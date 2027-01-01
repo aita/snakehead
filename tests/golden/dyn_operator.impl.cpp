@@ -16,6 +16,7 @@ import snakehead;
 import _dyn_builtins;
 import _dyn_functools;
 import _dyn_operator;
+import _dyn_snakehead_complex;
 import functools;
 import operator_;
 
@@ -256,70 +257,70 @@ SNK_SMALL Any local(Any xs)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 47, Any);  SNK_ROOTS((Any) add_1);
+    SNK_DEF("<lambda>", 47, Any);
 
     // L47: operator.add(1, "a")
     Any add_1 = ::snk::_dyn_operator::add(py::box(Int(1)), py::box(str("a")));
-            SNK_KEEP(add_1); SNK_CHECK_GC(47);
+            SNK_CHECK(47); SNK_GC_WITH(add_1);
     return add_1;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 47, Any);  SNK_ROOTS((Any) getitem_1);
+    SNK_DEF("<lambda>", 47, Any);
 
     // L47: operator.getitem([1], 4)
     Any getitem_1 = ::snk::_dyn_operator::getitem(py::box(list<Any>{py::box(Int(1))}),
-            py::box(Int(4)));  SNK_KEEP(getitem_1); SNK_CHECK_GC(47);
+            py::box(Int(4)));  SNK_CHECK(47); SNK_GC_WITH(getitem_1);
     return getitem_1;
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 47, Any);  SNK_ROOTS((Any) concat_1);
+    SNK_DEF("<lambda>", 47, Any);
 
     // L47: operator.concat(1, 2)
     Any concat_1 = ::snk::_dyn_operator::concat(py::box(Int(1)), py::box(Int(2)));
-            SNK_KEEP(concat_1); SNK_CHECK_GC(47);
+            SNK_CHECK(47); SNK_GC_WITH(concat_1);
     return concat_1;
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 48, Any);  SNK_ROOTS((Any) indexOf_1);
+    SNK_DEF("<lambda>", 48, Any);
 
     // L48: operator.indexOf([1], 3)
     Any indexOf_1 = ::snk::_dyn_operator::indexOf(py::box(list<Any>{py::box(Int(1))}),
-            py::box(Int(3)));  SNK_KEEP(indexOf_1); SNK_CHECK_GC(48);
+            py::box(Int(3)));  SNK_CHECK(48); SNK_GC_WITH(indexOf_1);
     return indexOf_1;
 }
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 48, Any);  SNK_ROOTS((::snk::_dyn_operator::attrgetter*) attrgetter_1);
+    SNK_DEF("<lambda>", 48, Any);
 
     // L48: operator.attrgetter(3)
     ::snk::_dyn_operator::attrgetter* attrgetter_1 =
             py::init_rooted(py::make<::snk::_dyn_operator::attrgetter>(), py::box(Int(3)),
-            tuple_of<Any>());  SNK_KEEP(attrgetter_1); SNK_CHECK_GC(48);
+            tuple_of<Any>());  SNK_CHECK(48); SNK_GC_WITH(attrgetter_1);
     return py::box(attrgetter_1);
 }
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 48, Any);  SNK_ROOTS((Any) neg_1);
+    SNK_DEF("<lambda>", 48, Any);
 
     // L48: operator.neg("a")
-    Any neg_1 = ::snk::_dyn_operator::neg(py::box(str("a")));  SNK_KEEP(neg_1); SNK_CHECK_GC(48);
+    Any neg_1 = ::snk::_dyn_operator::neg(py::box(str("a")));  SNK_CHECK(48); SNK_GC_WITH(neg_1);
     return neg_1;
 }
 
 Any lambda_closure_6::operator()(Any a, Any b)
 {
-    SNK_DEF("<lambda>", 68, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 68, Any);
 
     // L68: a + b
-    Any tmp_1 = py::dyn::add(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(68);
+    Any tmp_1 = py::dyn::add(a, b);  SNK_CHECK(68); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -397,7 +398,8 @@ void snk_h_top()
                     (py::shadow::ErasedWide) held_3, (Any) f_3, (Any) tmp_48, (Any) tmp_49,
                     (Any) held78_2, (Any) snk_u_11, (Any) tmp_50, (Any) held78_3),
                     ((Any) tmp_51, (Any) held78_4));
-    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(3);
     dyn_operator::xs = py::stored_global<Any>(py::dyn::unbound());
     dyn_operator::d = py::stored_global<Any>(py::dyn::unbound());
 
@@ -484,7 +486,7 @@ void snk_h_top()
     dyn_operator::w = py::stored_global<Any>(iadd_1);  SNK_CHECK(35);
     // L36: print(w is v, abs(v), operator.abs(v), operator.abs(-4), operator.abs(-0.5),
     //         operator.add(v, v))
-    bool held36 = py::any_is(dyn_operator::w, py::box(dyn_operator::v));  SNK_GC();
+    bool held36 = py::same_object(dyn_operator::w, dyn_operator::v);
     Any held36_2 = py::dyn::absolute(py::box(dyn_operator::v));
             SNK_KEEP(held36_2); SNK_CHECK_GC(36);
     Any held36_3 = ::snk::_dyn_operator::abs(py::box(dyn_operator::v));

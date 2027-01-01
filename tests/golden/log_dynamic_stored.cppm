@@ -21,7 +21,7 @@ import _snakehead_log;
 namespace snk::log_dynamic_stored {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Int, py::Object, py::str;
 
 }  // namespace snk::log_dynamic_stored
 
@@ -33,7 +33,6 @@ struct P : Object {
     static const py::Descriptor descriptor;
     Int x{};
     std::int64_t warning{};
-    Any dyn_attrs_{};
 
     // L8: def __init__(self, x):
     SNK_SMALL void init_(Int x);

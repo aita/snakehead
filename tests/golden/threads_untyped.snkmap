@@ -103,7 +103,7 @@ g 469
 470 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_untyped.cppm threads_untyped.py
 29 7 class Box:
-46 20 class Named(Box):
+45 20 class Named(Box):
 file threads_untyped.impl.cpp threads_untyped.py
 28 10 def __init__(self, v):
 32 11 self.v = v
@@ -160,9 +160,9 @@ f 125 262 38 work
 364 64 print(sorted(done), len(box[0].items), len(shared), len(shared[0]), len(table), repr(box[1:]))
 f 266 380 1 <module>
 384 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
-g 440
-441 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
-g 443
-444 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
-g 464
-465 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
+g 439
+440 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
+g 442
+443 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
+g 462
+463 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""

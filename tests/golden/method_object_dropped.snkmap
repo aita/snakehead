@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file method_object_dropped.cppm method_object_dropped.py
-29 4 class Holder:
-41 9 class Node:
+30 4 class Holder:
+42 9 class Node:
 file method_object_dropped.impl.cpp method_object_dropped.py
 26 5 def __init__(self) -> None:
 28 6 self.node: Node | None = None
@@ -17,19 +17,19 @@ f 33 39 10 __init__
 60 19 return f"{len(junk)} {more} {self.items}"
 f 43 63 15 leave
 66 21 def twice(self) -> int:
-70 22 a = self.grown(1)
-71 23 b = self.grown(a)
-72 24 return a + b + len(self.items)
-f 67 73 21 twice
-76 26 def grown(self, k: int) -> int:
-80 27 self.items = self.items + [k] * 3
-81 28 return len(self.items)
-f 77 82 26 grown
-85 31 def main() -> None:
-95 32 h = Holder()
-97 33 h.node = Node(h, "a")
-100 34 print(h.node.leave())
-104 35 print(Node(h, "b").leave(), Node(h, "c").twice(), Node(h, "d").twice())
-f 86 112 31 main
-115 38 main()
-f 116 120 1 <module>
+71 22 a = self.grown(1)
+74 23 b = self.grown(a)
+76 24 return a + b + len(self.items)
+f 67 77 21 twice
+80 26 def grown(self, k: int) -> int:
+84 27 self.items = self.items + [k] * 3
+85 28 return len(self.items)
+f 81 86 26 grown
+89 31 def main() -> None:
+99 32 h = Holder()
+101 33 h.node = Node(h, "a")
+104 34 print(h.node.leave())
+108 35 print(Node(h, "b").leave(), Node(h, "c").twice(), Node(h, "d").twice())
+f 90 116 31 main
+119 38 main()
+f 120 124 1 <module>

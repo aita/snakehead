@@ -262,7 +262,7 @@ SNK_SMALL bytes LZMAFile::_snk_packed(bytes data)
     SNK_LIB_FRAME(bytes);
 
     // L156: return b"" if self._compressor is None else self._compressor.compress(data)
-    bytes value_1;  SNK_ROOTS_IN(py::ctx(), this, data);
+    bytes value_1;  SNK_ROOTS_IN(py::ctx(), this);
     if (this->_compressor == none) {
         value_1 = py::bytes_literal<"">();
     } else {

@@ -53,10 +53,10 @@ void Level::snk_h_set_n(Int value)
 // L21: def text(value: int) -> str:
 SNK_SMALL str Level::text(Int value)
 {
-    SNK_DEF("text", 21, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("text", 21, str);
 
     // L22: return "level " + str(value)
-    str value_1 = py::format("level ", value);  SNK_KEEP(value_1); SNK_CHECK_GC(22);
+    str value_1 = py::format("level ", value);  SNK_CHECK(22); SNK_GC_WITH(value_1);
     return value_1;
 }
 

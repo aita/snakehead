@@ -1,6 +1,6 @@
 snakehead-interface 1
 module dynamic_bare_hints (dynamic_bare_hints.py)
-imports collections _dyn_collections
+imports collections _dyn_collections _dyn_cell
 class Bag: heap
   field items: list[Any]
   field seen: Any
@@ -27,6 +27,6 @@ def pairs(xs: list[tuple[Any, ...]], more: dict[str, list[Any]]) -> tuple[Any, .
 def numbered(s: Any, t: tuple[Any, ...]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes s, t
 def never_called(xs: list[Any], d: Any) -> list[Any]: noalloc; escapes xs
 def shown(x: Any, y: list[Any] | str) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x, y
-def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface e1dd2d00b466f1caa90ad2a1372f22d3
+def $init() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface b53538cc6fd1aa6dc68eec5fa2bd2f6b

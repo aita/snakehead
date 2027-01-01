@@ -61,7 +61,7 @@ no_hints.py: ok
      return "small"
 ```
 
-`annotate` also writes `snakehead.hints`, beside `snakehead.build` or else beside the program. It records
+`annotate` also writes `snakehead.hints`, beside `snakehead.toml` or else beside the program. It records
 the hints that `annotate` wrote, so that a later run may find them again where the calls changed. A hint you
 edit is yours and stays. **Commit the file with the source**; it is also one of a build's inputs.
 

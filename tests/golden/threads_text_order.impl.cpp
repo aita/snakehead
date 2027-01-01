@@ -96,9 +96,10 @@ SNK_SMALL str Swap::str_()
 {
     SNK_DEF("__str__", 41, str);
 
-    py::Unrooted unrooted_;
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     py::store(py::load(this->h)->s, py::init(py::make<Shown>(),
-            py::load(py::load(py::load(this->h)->s)->x) + 10));
+            py::counted_to(py::load(py::load(py::load(this->h)->s)->x) + 10, "Shown.__init__(x)")));
+            SNK_GC();
     py::store(py::load(this->h)->o, nullptr);
     py::store(py::load(this->h)->u, py::stored<std::variant<Shown*, Int>>(py::load(this->h),
             std::variant<Shown*, Int>{std::in_place_index<1>, 4}));
@@ -115,9 +116,9 @@ str Pop::format_(str)
 }
 
 // L8: def __init__(self, x: int) -> None:
-void Shown::init_(Int x)
+void Shown::init_(std::int64_t x)
 {
-    py::store(this, this->x, py::stored<Int>(this, x));
+    py::store(this->x, x);
     py::store(this->n, 0);
 }
 
@@ -126,13 +127,13 @@ str Shown::repr_()
 {
     SNK_DEF("__repr__", 12, str);
 
-    py::Unrooted unrooted_;
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
     py::store_global(threads_text_order::shown,
-            py::stored_global<Shown*>(py::init(py::make<Shown>(), py::load(this->x) + 1)));
+            py::stored_global<Shown*>(py::init(py::make<Shown>(),
+            py::counted_to(py::load(this->x) + 1, "Shown.__init__(x)"))));  SNK_GC();
     py::store_global(threads_text_order::count,
             py::stored_global<Int>(py::load_global(threads_text_order::count) + 1));
     py::store(this->n, py::counted(py::load(this->n), 1, "Shown.n"));
-            SNK_ROOTS(this, (str) value_1);
     // L17: return f"S{self.x}"
     str value_1 = py::format("S", py::load(this->x));  SNK_KEEP(value_1); SNK_CHECK_GC(17);
     return value_1;

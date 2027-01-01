@@ -50,7 +50,7 @@ inline list<Shape*> registry = list<Shape*>::of_object(nullptr);
 inline Int count{};
 
 // L17: def make_square(n: int) -> shapes_b.Square:
-SNK_SMALL ::snk::shapes_b::Square* make_square(Int n);
+SNK_SMALL ::snk::shapes_b::Square* make_square(std::int64_t n);
 
 // L25: def describe(s: Shape) -> str:
 SNK_SMALL str describe(Shape* s);
@@ -74,10 +74,10 @@ namespace snk::shapes_b {
 struct Square : ::snk::shapes_a::Shape {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int side{};
+    std::int64_t side{};
 
     // L10: def __init__(self, side: int) -> None:
-    SNK_SMALL void init_(Int side);
+    SNK_SMALL void init_(std::int64_t side);
 
     // L13: def area(self) -> int:
     SNK_SMALL Int area() override;

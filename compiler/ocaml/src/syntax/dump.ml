@@ -95,7 +95,11 @@ let rec expr ?(in_fstring = false) (e : expr) =
   | Tuple es -> n "Tuple" [ ("elts", list expr es) ]
   | Slice (a, b, c) -> n "Slice" [ ("lower", opt expr a); ("upper", opt expr b); ("step", opt expr c) ]
 
+(* (`async for`, `async with`: python.polypact's $async(e)) *)
+and unasync (e : expr) = match e.desc with Call ({ desc = Name "$async"; _ }, [ x ], []) -> (true, x) | _ -> (false, e)
+
 and comprehension (c : comprehension) =
+  let c = { c with iter = snd (unasync c.iter) } in
   node "comprehension" ""
     [ ("target", expr c.target); ("iter", expr c.iter); ("ifs", list expr c.ifs) ]
 
@@ -145,13 +149,17 @@ let rec stmt (s : stmt) =
       [ ("target", expr t); ("annotation", expr a); ("value", opt expr v);
         ("simple", if simple then "1" else "0") ]
   | For (t, it, b, e) ->
-    n "For" [ ("target", expr t); ("iter", expr it); ("body", body b); ("orelse", body e) ]
+    let is_async, it = unasync it in
+    n (if is_async then "AsyncFor" else "For") [ ("target", expr t); ("iter", expr it); ("body", body b); ("orelse", body e) ]
   | While (t, b, e) -> n "While" [ ("test", expr t); ("body", body b); ("orelse", body e) ]
   | If (t, b, e) -> n "If" [ ("test", expr t); ("body", body b); ("orelse", body e) ]
-  | With (items, b) -> n "With" [ ("items", list withitem items); ("body", body b) ]
+  | With (items, b) ->
+    let is_async = List.exists (fun (i : withitem) -> fst (unasync i.context_expr)) items in
+    let items = List.map (fun (i : withitem) -> { i with context_expr = snd (unasync i.context_expr) }) items in
+    n (if is_async then "AsyncWith" else "With") [ ("items", list withitem items); ("body", body b) ]
   | Raise (e, c) -> n "Raise" [ ("exc", opt expr e); ("cause", opt expr c) ]
   | Try (b, hs, e, f) ->
-    n "Try"
+    n (if List.exists is_star hs then "TryStar" else "Try")
       [ ("body", body b); ("handlers", list handler hs); ("orelse", body e); ("finalbody", body f) ]
   | Assert (t, m) -> n "Assert" [ ("test", expr t); ("msg", opt expr m) ]
   | Import names -> n "Import" [ ("names", list alias names) ]
@@ -186,6 +194,6 @@ and withitem (w : withitem) =
 
 and handler (h : handler) =
   node "ExceptHandler" (loc_text h.hloc)
-    [ ("type", opt expr h.htype); ("name", str_opt h.hname); ("body", list stmt h.hbody) ]
+    [ ("type", opt expr (star_type h)); ("name", str_opt h.hname); ("body", list stmt h.hbody) ]
 
 let module_ (m : module_) = node "Module" "" [ ("body", list stmt m.body); ("type_ignores", "[]") ]

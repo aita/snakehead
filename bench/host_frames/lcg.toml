@@ -1,0 +1,5 @@
+# The load lcg and its host.
+
+[host]
+enters = true
+main = "lcg_run.cpp"

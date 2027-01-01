@@ -1,2 +1,0 @@
-"""The load pool and its host."""
-build(host_enters=True, main="pool_run.cpp")

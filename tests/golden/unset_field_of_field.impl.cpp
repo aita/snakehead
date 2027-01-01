@@ -23,11 +23,11 @@ using py::Int, py::none, py::str;
 constexpr const char* snk_file_ = "unset_field_of_field.py";
 
 // L8: def __init__(self, k: int) -> None:
-SNK_SMALL void A::init_(Int k)
+SNK_SMALL void A::init_(std::int64_t k)
 {
     SNK_DEF("__init__", 8, void);
 
-    this->k = py::stored<Int>(this, k);
+    this->k = k;
     reset();  SNK_CHECK(10);
 }
 
@@ -35,15 +35,15 @@ SNK_SMALL void A::init_(Int k)
 void A::reset() {}
 
 // L19: def __init__(self, k: int) -> None:
-SNK_SMALL void Late::init_(Int k)
+SNK_SMALL void Late::init_(std::int64_t k)
 {
     SNK_DEF("__init__", 19, void);
 
     A::init_(k);  SNK_CHECK(20);
-    py::set_field(this, &Late::x, &Late::fields_set_, 1) = py::stored<Int>(this, k);
+    py::set_field(this, &Late::x, &Late::fields_set_, 1) = k;
     py::set_field(this, &Late::y, &Late::fields_set_, 2) = py::stored<str>(this, "s");
     if (k > 2) {
-        py::set_field(this, &Late::d, &Late::fields_set_, 0) = py::stored<Int>(this, k);
+        py::set_field(this, &Late::d, &Late::fields_set_, 0) = py::small(k);
     }
 }
 
@@ -56,7 +56,7 @@ SNK_SMALL void Late::reset()
 }
 
 // L52: def __init__(self, k: int) -> None:
-SNK_SMALL void Reader::init_(Int k)
+SNK_SMALL void Reader::init_(std::int64_t k)
 {
     SNK_DEF("__init__", 52, void);
 
@@ -65,7 +65,7 @@ SNK_SMALL void Reader::init_(Int k)
     } else {
         ::snk::io::IOBase::init_();
     }
-    this->k = py::stored<Int>(this, k);
+    this->k = k;
 }
 
 // L59: def readable(self) -> bool:
@@ -106,7 +106,7 @@ std::tuple<Int, Int, bool, bool> Holder::get()
 
     // L36: return (self.a.x, self.a.d, hasattr(self.a, "x"), hasattr(self.a, "d"))
     SNK_REQUIRE(py::field_set_ok(this->a, &Late::fields_set_, 1, "x"), 36);
-    Int tmp_1 = py::get_field(this->a, &Late::x, &Late::fields_set_, 1, "x");
+    std::int64_t tmp_1 = py::get_field(this->a, &Late::x, &Late::fields_set_, 1, "x");
     Late* attribute_of_0 = this->a;
     Int attribute_value_0;
     if (py::field_is_set(attribute_of_0, &Late::fields_set_, 0)) {
@@ -126,7 +126,8 @@ str Holder::change()
     py::set_field(this->a, &Late::x, &Late::fields_set_, 1) = 9;
     // L40: self.a.x += 1
     SNK_REQUIRE(py::field_set_ok(this->a, &Late::fields_set_, 1, "x"), 40);
-    py::get_field(this->a, &Late::x, &Late::fields_set_, 1, "x") += 1;
+    py::get_field(this->a, &Late::x, &Late::fields_set_, 1, "x") =
+            py::counted(py::get_field(this->a, &Late::x, &Late::fields_set_, 1, "x"), 1, "Late.x");
     // L41: self.a.d = self.a.d + 2
     Late* attribute_of_0 = this->a;
     Int attribute_value_0;
@@ -195,7 +196,7 @@ void snk_h_top()
     SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Outer>) outer_obj,
             (py::stack<Outer>) outer_obj_1, (py::stack<Reader>) reader_obj,
             (std::tuple<Int, Int, bool, bool>) get_1, (str) change_1,
-            (std::tuple<Int, Int, bool, bool>) get_2, (Int) snk_u, (Late*) late_3, (str) change_2,
+            (std::tuple<Int, Int, bool, bool>) get_2, (Late*) late_3, (str) change_2,
             (Reader*) reader_1, (std::tuple<bool, bool, Int>) state_1, (Reader*) reader_2,
             (std::tuple<bool, bool, Int>) state_2, (Reader*) reader_3);
 
@@ -218,8 +219,8 @@ void snk_h_top()
     std::tuple<Int, Int, bool, bool> get_2 = unset_field_of_field::h->get();
             SNK_KEEP(get_2); SNK_CHECK(74);
     SNK_REQUIRE(py::field_set_ok(unset_field_of_field::h->a, &Late::fields_set_, 1, "x"), 74);
-    Int snk_u = py::get_field(unset_field_of_field::h->a, &Late::x, &Late::fields_set_, 1, "x");
-            SNK_KEEP(snk_u);
+    std::int64_t snk_u = py::get_field(unset_field_of_field::h->a, &Late::x, &Late::fields_set_, 1,
+            "x");
     SNK_REQUIRE(py::field_set_ok(unset_field_of_field::h->a, &Late::fields_set_, 2, "y"), 74);
     py::print(get_1, change_1, get_2, snk_u,
             py::get_field(unset_field_of_field::h->a, &Late::y, &Late::fields_set_, 2, "y"));

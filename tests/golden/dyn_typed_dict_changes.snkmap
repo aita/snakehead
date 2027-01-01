@@ -2,17 +2,17 @@ snakehead-sourcemap 1
 file dyn_typed_dict_changes.cppm dyn_typed_dict_changes.py
 0 112 main()
 32 8 class Item:
-45 13 class Shop:
-96 85 both("words", lambda s: s.words, lambda: {"a": 1, "b": 2, "c": 3}, WORDS)
-110 86 both("names", lambda s: s.names, lambda: {3: "x", 1: "y", -1: "z"}, NAMES)
-127 64 ("put", lambda d: put(d, "z", 9)), ("put there", lambda d: put(d, "a", 9)), ("add", lambda d: add(d, "a", 4)), ("add none", lambda d: add(d, "q", 4)),
-155 65 ("del", lambda d: take(d, "b")), ("del none", lambda d: take(d, "q")), ("del list", lambda d: take(d, [])), ("del int", lambda d: take(d, 1)),
-183 66 ("pop", lambda d: d.pop("a")), ("pop none", lambda d: d.pop("q")), ("pop default", lambda d: d.pop("q", None)), ("pop list", lambda d: d.pop([], 1)),
-211 67 ("popitem", lambda d: d.popitem()), ("clear", lambda d: d.clear()), ("setdefault", lambda d: d.setdefault("a", 9)), ("setdefault new", twice),
-232 68 ("update", lambda d: d.update({"a": 7, "n": 8})), ("update pairs", lambda d: d.update([("p", 1)])), ("update names", lambda d: d.update(k=4)), ("update bad", lambda d: d.update([(1, 2, 3)])),
-260 69 ("merge", lambda d: merge(d, {"m": 1})), ("merge pairs", lambda d: merge(d, [("m", 1)])), ("while walked", lambda d: while_walked(d, "w", 1)), ("walked same", lambda d: while_walked(d, "a", 1)),
-288 70 ("put list", lambda d: put(d, [], 1)), ("put, del, put", lambda d: (put(d, "z", 1), take(d, "a"), put(d, "a", 5))),
-302 72 NAMES = [("put", lambda d: put(d, 7, "s")), ("put 1.0", lambda d: put(d, 1.0, "s")), ("del 1.0", lambda d: take(d, 1.0)), ("pop True", lambda d: d.pop(True)), ("popitem", lambda d: d.popitem())]
+44 13 class Shop:
+94 85 both("words", lambda s: s.words, lambda: {"a": 1, "b": 2, "c": 3}, WORDS)
+108 86 both("names", lambda s: s.names, lambda: {3: "x", 1: "y", -1: "z"}, NAMES)
+125 64 ("put", lambda d: put(d, "z", 9)), ("put there", lambda d: put(d, "a", 9)), ("add", lambda d: add(d, "a", 4)), ("add none", lambda d: add(d, "q", 4)),
+153 65 ("del", lambda d: take(d, "b")), ("del none", lambda d: take(d, "q")), ("del list", lambda d: take(d, [])), ("del int", lambda d: take(d, 1)),
+181 66 ("pop", lambda d: d.pop("a")), ("pop none", lambda d: d.pop("q")), ("pop default", lambda d: d.pop("q", None)), ("pop list", lambda d: d.pop([], 1)),
+209 67 ("popitem", lambda d: d.popitem()), ("clear", lambda d: d.clear()), ("setdefault", lambda d: d.setdefault("a", 9)), ("setdefault new", twice),
+230 68 ("update", lambda d: d.update({"a": 7, "n": 8})), ("update pairs", lambda d: d.update([("p", 1)])), ("update names", lambda d: d.update(k=4)), ("update bad", lambda d: d.update([(1, 2, 3)])),
+258 69 ("merge", lambda d: merge(d, {"m": 1})), ("merge pairs", lambda d: merge(d, [("m", 1)])), ("while walked", lambda d: while_walked(d, "w", 1)), ("walked same", lambda d: while_walked(d, "a", 1)),
+286 70 ("put list", lambda d: put(d, [], 1)), ("put, del, put", lambda d: (put(d, "z", 1), take(d, "a"), put(d, "a", 5))),
+300 72 NAMES = [("put", lambda d: put(d, 7, "s")), ("put 1.0", lambda d: put(d, 1.0, "s")), ("del 1.0", lambda d: take(d, 1.0)), ("pop True", lambda d: d.pop(True)), ("popitem", lambda d: d.popitem())]
 file dyn_typed_dict_changes.impl.cpp dyn_typed_dict_changes.py
 0 112 main()
 32 9 def __init__(self, n: int) -> None:
@@ -214,9 +214,9 @@ f 727 1042 1 <module>
 1046 0 
 1065 84 def main():
 1070 112 main()
-g 1176
-1177 112 main()
+g 1174
+1175 112 main()
+g 1251
+1252 112 main()
 g 1254
 1255 112 main()
-g 1257
-1258 112 main()

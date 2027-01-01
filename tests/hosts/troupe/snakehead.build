@@ -1,3 +1,0 @@
-"""The troupe test: a host that finds the script's functions and classes by name."""
-build(main="troupe_run.cpp", register=True)
-stubgen_files("circus.snkstub")

@@ -20,7 +20,7 @@ KeyError: 'zz'
 ['a', 'bb', 'ccc']
 sides 3
 18
-TypeError: missing argument unit
+TypeError: area() missing 1 required positional argument: 'unit'
 '9m9m'
 (0.5, 0.5, 32)
 4

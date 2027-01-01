@@ -13,6 +13,7 @@
 // - `x is not None` narrows x in the if and in a while.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -33,17 +34,17 @@ export namespace snk::locals {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int value{};
+    std::int64_t value{};
     py::member<Node> next{};
 
     // L12: def __init__(self, value: int) -> None:
-    SNK_SMALL void init_(Int value);
+    SNK_SMALL void init_(std::int64_t value);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L17: def sign(x: int) -> str:
-SNK_SMALL str sign(Int x);
+SNK_SMALL str sign(std::int64_t x);
 
 // L27: def bounds(xs: list[int]) -> tuple[int, int]:
 std::pair<Int, Int> bounds(list<Int> xs);
@@ -52,13 +53,13 @@ std::pair<Int, Int> bounds(list<Int> xs);
 Int last_even(list<Int> xs);
 
 // L46: def chain(n: int) -> Node:
-Node* chain(Int n);
+Node* chain(std::int64_t n);
 
 // L56: def total(node: Node | None) -> int:
 Int total(Node* node);
 
 // L64: def first_value(node: Node | None) -> int:
-SNK_SMALL Int first_value(Node* node);
+SNK_SMALL std::int64_t first_value(Node* node);
 
 // L70: def main() -> None:
 void main();

@@ -60,7 +60,8 @@ def names_of_fields() -> dict[int, str]:
 
 
 def state(jobs: int, shown: shard.Shard, tmp: Path) -> list[str]:
-    subprocess.run(["dune", "build", "./" + STATE.relative_to(ROOT / "_build" / "default").as_posix()], cwd=ROOT, check=True)
+    if shutil.which("dune"):   # (the CI has it built: .github/workflows/ci.yml)
+        subprocess.run(["dune", "build", "./" + STATE.relative_to(ROOT / "_build" / "default").as_posix()], cwd=ROOT, check=True)
     where = names_of_fields()
     # (the files are made from a copy of stdlib/, as those of a package are: no path of that place may be left in what a program here has)
     elsewhere = tmp / "made_from" / "stdlib"

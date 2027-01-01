@@ -232,14 +232,14 @@ Any Outer::make(Any xs)
 // L93: def points():
 Any Outer::points()
 {
-    SNK_DEF("points", 93, Any);  SNK_ROOTS((py::shadow::ErasedWide) held);
+    SNK_DEF("points", 93, Any);
 
     auto held = std::pair<snk_u_OuterZppointsZpZflocalsZgZpP*, snk_u_OuterZppointsZpZflocalsZgZpP*>{
             py::init_rooted(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 1, list<Any>::to_fill(),
             3), py::init_rooted(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 2,
-            list<Any>::to_fill(), 3)};  SNK_KEEP(held); SNK_GC();
+            list<Any>::to_fill(), 3)};  SNK_GC_WITH(held);
     auto& [p, q] = held;
-    p->tags.append(py::box(str("p")));  SNK_CHECK_GC(101);
+    p->tags.append(py::box(str("p")));  SNK_CHECK(101); SNK_GC_WITH(held);
     return py::box(std::pair<Any, Any>{py::box(p), py::box(q)});
 }
 
@@ -408,7 +408,9 @@ Any reduces()
     static constinit const py::dyn::Site site_b_3{"b"};
 
     Any c = py::dyn::unbound();
-            SNK_ROOTS(c, (snk_u_reducesZpZflocalsZgZpC*) c_1, (Any) d, (Any) tmp_1, (Any) tmp_2,
+
+    Any d = py::dyn::unbound();
+            SNK_ROOTS(c, d, (snk_u_reducesZpZflocalsZgZpC*) c_1, (Any) tmp_1, (Any) tmp_2,
                     (Any) tmp_3, (Any) tmp_6, (Any) tmp_7, (Any) tmp_9);
     // L48: c = C()
 
@@ -422,7 +424,7 @@ Any reduces()
             ? static_cast<void>(py::dyn::as_a<snk_u_reducesZpZflocalsZgZpC>(c)->a =
             py::stored<Any>(py::dyn::as_a<snk_u_reducesZpZflocalsZgZpC>(c), py::box(Int(7))))
             : py::dyn::setattr(site_a_1, c, py::box(Int(7))));  SNK_CHECK_GC(49);
-    Any d = ::snk::copy::deepcopy(c, Any());  SNK_KEEP(d); SNK_CHECK_GC(50);
+    d = ::snk::copy::deepcopy(c, Any());  SNK_KEEP(d); SNK_CHECK_GC(50);
     // L51: return d.a, d.b, d.b is c.b, type(d) is C
     Any tmp_1 = py::dyn::is_exactly<snk_u_simpleZpZflocalsZgZpC>(d)
             ? py::dyn::as_a<snk_u_simpleZpZflocalsZgZpC>(d)->a

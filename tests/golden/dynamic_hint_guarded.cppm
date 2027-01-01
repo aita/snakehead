@@ -58,7 +58,6 @@ struct Holder : Object {
     Int x{};
     Any v{};
     bool ok{};
-    Any dyn_attrs_{};
 
     // L96: def __init__(self, v):
     SNK_SMALL void init_(Any v);

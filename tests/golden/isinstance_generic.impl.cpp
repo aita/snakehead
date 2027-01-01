@@ -30,18 +30,16 @@ str A::name()
 // L38: def kind(a: A) -> str:
 SNK_SMALL str kind(A* a)
 {
-    SNK_DEF("kind", 38, str);  SNK_ROOTS(a, (str) name_1);
+    SNK_ROOTS_IN(py::ctx(), a, (str) name_1);
 
     if (py::is_of_generic(a, py::type_id("__main__", "Box"))) {
         // L40: return "box " + a.name()
         str name_1 = a->name();  SNK_KEEP(name_1);
         return "box " + name_1;
     }
-            SNK_GC();
     if (py::is_of_generic(a, py::type_id("__main__", "Num")) || py::is<Other>(a)) {
         return "num or other";
     }
-            SNK_DROP(a); SNK_GC();
     return "plain";
 }
 
@@ -149,7 +147,7 @@ void main()
     // L95: print([kind(a) for a in things], [isinstance(a, Num) for a in things])
     list<str> comp = list<str>::with_room(py::room_of(things));  SNK_KEEP(comp);
     for (A* a : things) {  SNK_KEEP(a); SNK_GC_POLL(95);
-        str kind_1 = isinstance_generic::kind(a);  SNK_CHECK(95);
+        str kind_1 = isinstance_generic::kind(a);
         comp.append(kind_1);
     }
     list<bool> comp_2 = list<bool>::with_room(py::room_of(things));  SNK_KEEP(comp_2);

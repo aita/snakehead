@@ -2668,9 +2668,9 @@ l 313 317
 342 401 _counter: int = 0
 347 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_reading.cppm threads_reading.py
-34 19 class Pieces(threading.Thread):
-51 30 class Appends(threading.Thread):
-67 43 class Waits(threading.Thread):
+35 19 class Pieces(threading.Thread):
+52 30 class Appends(threading.Thread):
+68 43 class Waits(threading.Thread):
 file threads_reading.impl.cpp threads_reading.py
 37 20 def __init__(self, file: io.BufferedReader) -> None:
 41 21 super().__init__()
@@ -2716,45 +2716,45 @@ l 164 169
 l 192 261
 272 68 with open(PATH, "w+b") as g:
 284 69 writers = [Appends(g, who) for who in range(1, 4)]
-295 70 for a in writers:
-297 71 a.start()
-299 72 for a in writers:
-301 73 a.join()
-303 74 g.seek(0)
-304 75 records = [g.read(9) for _ in range(900)]
-314 76 print(g.read(), [records.count(bytes([who]) * 9) for who in range(1, 4)])
-l 282 324
-326 79 out, into = os.pipe()
-328 80 first = Waits(out)
-329 81 first.start()
-332 82 with open(PATH, "rb") as f:
-346 83 print(len(f.read()))
-l 342 348
-354 84 with open(into, "wb") as end:
-365 85 for i in range(300):
-369 86 end.write(f"{i % 10}\n".encode())
-371 87 if i % 50 == 0:
-372 88 end.flush()
-l 363 376
-377 89 first.join()
-378 90 first.file.close()
-379 91 print(first.lines)
-380 92 os.remove(PATH)
-382 93 os.rmdir(ROOT)
-f 129 384 54 main
-387 1 """Threads that share one file object: each piece of a file they read goes to one of them, a record one of
-395 6 import os
-396 7 import tempfile
-397 8 import threading
-400 10 ROOT = tempfile.mkdtemp()
-404 11 PATH = os.path.join(ROOT, "shared.bin")
-411 12 LINES = 1500
-416 14 with open(PATH, "wb") as w:
-433 15 for i in range(LINES):
-450 16 w.write(f"{i} {'x' * (i % 70)}\n".encode())
-463 15 for i in range(LINES):
-466 16 w.write(f"{i} {'x' * (i % 70)}\n".encode())
-l 426 476
-478 96 main()
-f 388 479 1 <module>
-483 1 """Threads that share one file object: each piece of a file they read goes to one of them, a record one of
+294 70 for a in writers:
+296 71 a.start()
+298 72 for a in writers:
+300 73 a.join()
+302 74 g.seek(0)
+303 75 records = [g.read(9) for _ in range(900)]
+313 76 print(g.read(), [records.count(bytes([who]) * 9) for who in range(1, 4)])
+l 282 323
+325 79 out, into = os.pipe()
+327 80 first = Waits(out)
+328 81 first.start()
+331 82 with open(PATH, "rb") as f:
+345 83 print(len(f.read()))
+l 341 347
+353 84 with open(into, "wb") as end:
+364 85 for i in range(300):
+368 86 end.write(f"{i % 10}\n".encode())
+370 87 if i % 50 == 0:
+371 88 end.flush()
+l 362 375
+376 89 first.join()
+377 90 first.file.close()
+378 91 print(first.lines)
+379 92 os.remove(PATH)
+381 93 os.rmdir(ROOT)
+f 129 383 54 main
+386 1 """Threads that share one file object: each piece of a file they read goes to one of them, a record one of
+394 6 import os
+395 7 import tempfile
+396 8 import threading
+399 10 ROOT = tempfile.mkdtemp()
+403 11 PATH = os.path.join(ROOT, "shared.bin")
+410 12 LINES = 1500
+415 14 with open(PATH, "wb") as w:
+432 15 for i in range(LINES):
+449 16 w.write(f"{i} {'x' * (i % 70)}\n".encode())
+462 15 for i in range(LINES):
+465 16 w.write(f"{i} {'x' * (i % 70)}\n".encode())
+l 425 475
+477 96 main()
+f 387 478 1 <module>
+482 1 """Threads that share one file object: each piece of a file they read goes to one of them, a record one of

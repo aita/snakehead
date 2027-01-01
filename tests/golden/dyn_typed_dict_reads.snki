@@ -18,7 +18,7 @@ class Shop: heap
   field nums: set[int]
   def __init__() -> None: may raise RecursionError; may allocate
   def grow() -> None: may raise RecursionError; may allocate
-  def same(d: dict[str, int]) -> bool: may raise RecursionError; noalloc
+  def same(d: dict[str, int]) -> bool: noalloc
 def result(f: Any, _dyn_args: tuple[Any, ...]) -> str: may raise ValueError, RecursionError; may allocate; escapes f, _dyn_args
 def both(name: str, typed: Any, plain: Any, ops: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes typed, plain, ops
 def loop(d: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate; escapes d

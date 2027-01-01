@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -79,7 +80,7 @@ struct B2 : Object {
     SNK_SMALL void fill();
 
     // L14: def swap(self):
-    SNK_SMALL Int swap();
+    SNK_SMALL std::int64_t swap();
 
     void trace_fields(py::Tracer& t) const;
 };

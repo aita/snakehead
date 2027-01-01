@@ -103,9 +103,12 @@ def outside(recorded: dict[str, set[str]], sets: dict[str, set[str]]) -> tuple[i
             if kind in "vg":
                 continue   # (a variable of the function around it, which CPython shows in the inner one; a name an import binds)
             have = set()
+        if kind == "v" and " ".join([kind, *rest[:3], "_snk_cell_" + rest[3]]) in sets:
+            continue   # (a parameter that a generator inside stores too: a cell has it, of which the solver knows nothing)
         compared += 1
         if kind == "f":
-            have = have | sets.get("w " + rest[1], set())
+            # (what setattr() stores by a computed name, vars() too: any attribute of the class)
+            have = have | sets.get("w " + rest[1], set()) | sets.get(f"f {rest[0]} <any>", set())
         if "*" in have:
             continue
         if "<iterator>" in have:

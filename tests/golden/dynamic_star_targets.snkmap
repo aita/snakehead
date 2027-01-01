@@ -5,31 +5,31 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 39 70 return len(obj)
 file dynamic_star_targets.cppm dynamic_star_targets.py
 32 6 class Pair:
-72 55 def call(loops):
-97 83 def spread(t):
-101 84 a, *b = t
-108 85 return show(0, *b), show(a, *b, 9)
-g 115
-116 85 return show(0, *b), show(a, *b, 9)
-g 129
-130 85 return show(0, *b), show(a, *b, 9)
-f 98 139 83 spread
-141 83 def spread(t):
-145 84 a, *b = t
-153 85 return show(0, *b), show(a, *b, 9)
-g 160
-161 85 return show(0, *b), show(a, *b, 9)
-g 174
-175 85 return show(0, *b), show(a, *b, 9)
-f 142 184 83 spread
-186 83 def spread(t):
-190 84 a, *b = t
-197 85 return show(0, *b), show(a, *b, 9)
-g 204
-205 85 return show(0, *b), show(a, *b, 9)
-g 218
-219 85 return show(0, *b), show(a, *b, 9)
-f 187 228 83 spread
+71 55 def call(loops):
+96 83 def spread(t):
+100 84 a, *b = t
+107 85 return show(0, *b), show(a, *b, 9)
+g 114
+115 85 return show(0, *b), show(a, *b, 9)
+g 128
+129 85 return show(0, *b), show(a, *b, 9)
+f 97 138 83 spread
+140 83 def spread(t):
+144 84 a, *b = t
+152 85 return show(0, *b), show(a, *b, 9)
+g 159
+160 85 return show(0, *b), show(a, *b, 9)
+g 173
+174 85 return show(0, *b), show(a, *b, 9)
+f 141 183 83 spread
+185 83 def spread(t):
+189 84 a, *b = t
+196 85 return show(0, *b), show(a, *b, 9)
+g 203
+204 85 return show(0, *b), show(a, *b, 9)
+g 217
+218 85 return show(0, *b), show(a, *b, 9)
+f 186 227 83 spread
 file dynamic_star_targets.impl.cpp dynamic_star_targets.py
 29 7 def __init__(self, a, b):
 31 8 self.a = a
@@ -122,4 +122,4 @@ l 473 477
 l 478 479
 f 347 480 1 <module>
 484 0 
-g 536
+g 535

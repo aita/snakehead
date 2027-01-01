@@ -8,13 +8,13 @@ file gc.impl.cpp ../../stdlib/gc.py
 65 57 def collect(generation: int = 2) -> None:
 69 59 if generation < 0 or generation > 2:
 71 60 raise ValueError("invalid generation")
-74 61 _collect()
-81 64 def freeze() -> None:
-85 67 _freeze()
-90 70 def unfreeze() -> None:
-92 72 _unfreeze()
-97 75 def get_freeze_count() -> int:
-99 77 return _frozen()
+73 61 _collect()
+80 64 def freeze() -> None:
+84 67 _freeze()
+89 70 def unfreeze() -> None:
+91 72 _unfreeze()
+96 75 def get_freeze_count() -> int:
+98 77 return _frozen()
 file collections.cppm ../../stdlib/collections.py
 73 77 class deque[T]:
 177 49 def _deque_items[T](d: "deque[T]", state: int) -> Iterator[T]:
@@ -97,188 +97,188 @@ file collections.cppm ../../stdlib/collections.py
 561 167 return _deque_items(self, self._state)
 565 169 def _iter_of(self, other: "deque[T]") -> Iterator[T]:
 570 172 return iter(self._items()) if other is self else iter(other)
-584 174 def __reversed__(self) -> Iterator[T]:
-586 176 return _deque_items_reversed(self, self._state)
-590 178 def __getitem__(self, i: int, /) -> T:
-594 179 n = len(self._left)
-595 180 if i < 0:
-596 181 i += n + len(self._right)
-598 182 if i < 0 or i >= n + len(self._right):
-600 183 raise _bad_index(i)
-603 184 if i < n:
-604 185 return self._left[n - 1 - i]
-606 186 return self._right[i - n]
-610 188 def __setitem__(self, i: int, x: T, /) -> None:
-614 189 n = len(self._left)
-615 190 if i < 0:
-616 191 i += n + len(self._right)
-618 192 if i < 0 or i >= n + len(self._right):
-620 193 raise _bad_index(i)
-623 194 if i < n:
-624 195 self._left[n - 1 - i] = x
-626 197 self._right[i - n] = x
-631 199 def __delitem__(self, i: int, /) -> None:
-635 200 n = len(self._left)
-636 201 if i < 0:
-637 202 i += n + len(self._right)
-640 203 if i < 0 or i >= n + len(self._right):
-642 204 raise _bad_index(i)
-645 205 if i < n:
-646 206 del self._left[n - 1 - i]
-648 208 del self._right[i - n]
-650 209 self._state += 1
-654 211 def __contains__(self, x: T, /) -> bool:
-658 212 state = self._state
-666 213 for i in range(len(self)):
-680 214 item = (self[i],)
-682 215 found = x in item
-683 216 if self._state != state:
-685 217 raise RuntimeError("deque mutated during iteration")
-688 218 if found:
-689 219 return True
-695 214 item = (self[i],)
-697 215 found = x in item
-698 216 if self._state != state:
-700 217 raise RuntimeError("deque mutated during iteration")
-703 218 if found:
-704 219 return True
-708 220 return False
-712 222 def __repr__(self) -> str:
-718 223 if self._in_repr:   # it holds itself, as an item whose repr shows it
-719 224 return "[...]"
-721 225 self._in_repr = True
-724 226 try:
-725 227 if self._limit < 0:
-727 228 return f"deque({self._items()!r})"
-733 229 return f"deque({self._items()!r}, maxlen={self._limit})"
-l 725 738
-739 231 self._in_repr = False
-l 739 740
-741 226 try:
-746 233 def clear(self) -> None:
-748 235 if len(self) == 0:
-749 236 return
-751 237 self._left.clear()
-752 238 self._right.clear()
-753 239 self._state += 1
-758 241 def copy(self) -> "deque[T]":
-763 243 return deque(self._items(), self.maxlen)
-771 245 def __copy__(self) -> "deque[T]":
-776 247 return self.copy()
-782 249 def reverse(self) -> None:
-784 251 self._left, self._right = self._right, self._left
-791 253 def rotate(self, n: int = 1, /) -> None:
-795 255 size = len(self)
-796 256 _size(n)
-797 257 if size <= 1:
-798 258 return
-800 259 n %= size
-801 260 right = n <= size // 2
-802 261 if not right:
-803 262 n = size - n
-806 263 while n > 0:   # as many items at a time as one end's list has
-808 264 if right:
-809 265 if not self._right:
-810 266 self._fill_right()
-812 267 k = min(n, len(self._right))
-813 268 _move(self._right, self._left, k)
-815 270 if not self._left:
-816 271 self._fill_left()
-818 272 k = min(n, len(self._left))
-819 273 _move(self._left, self._right, k)
-821 274 n -= k
-823 275 self._state += 1
-828 277 def insert(self, i: int, x: T, /) -> None:
-832 279 _size(i)
-833 280 n = len(self._left)
-834 281 size = n + len(self._right)
-835 282 if size == self._limit:
-837 283 raise IndexError("deque already at its maximum size")
-840 284 if i < 0:
-841 285 i = max(i + size, 0)
-842 286 elif i > size:
-843 287 i = size
-845 288 if i <= n:
-846 289 self._left.insert(n - i, x)
-848 291 self._right.insert(i - n, x)
-850 292 self._state += 1
-855 294 def count(self, x: T, /) -> int:
-859 296 state = self._state
-860 297 n = 0
-867 298 for i in range(len(self)):
-881 299 item = (self[i],)
-883 300 if x in item:
-884 301 n += 1
-887 302 if self._state != state:
-889 303 raise RuntimeError("deque mutated during iteration")
-896 299 item = (self[i],)
-898 300 if x in item:
-899 301 n += 1
-902 302 if self._state != state:
-904 303 raise RuntimeError("deque mutated during iteration")
-909 304 return n
-916 306 def index(self, x: T, start: int = 0, stop: int | None = None, /) -> int:
-920 311 size = len(self)
-921 312 if start < 0:
-922 313 start = max(start + size, 0)
-926 314 end = size if stop is None else stop
-927 315 if end < 0:
-928 316 end += size
-930 317 state = self._state
-931 318 for i in range(start, min(end, size)):
-938 319 item = (self[i],)
-940 320 found = x in item
-941 321 if self._state != state:
-943 322 raise RuntimeError("deque mutated during iteration")
-946 323 if found:
-947 324 return i
-952 325 raise ValueError("deque.index(x): x not in deque")
-957 327 def remove(self, value: T, /) -> None:
-961 329 state = self._state
-970 330 for i in range(len(self)):
-984 331 item = (self[i],)
-986 332 found = value in item
-987 333 if self._state != state:
-989 334 raise IndexError("deque mutated during iteration")
-992 335 if found:
-993 336 del self[i]
-994 337 return
-1000 331 item = (self[i],)
-1002 332 found = value in item
-1003 333 if self._state != state:
-1005 334 raise IndexError("deque mutated during iteration")
-1008 335 if found:
-1009 336 del self[i]
-1010 337 return
-1015 338 raise ValueError("deque.remove(x): x not in deque")
-1019 340 def __iadd__(self, value: Iterable[T], /) -> "deque[T]":
-1023 341 self.extend(value)
-1024 342 return self
-1028 344 def __add__(self, value: "deque[T]", /) -> "deque[T]":
-1034 345 d = self.copy()
-1037 346 for x in value._items():
-1039 347 d.append(x)
-1041 348 return d
-1045 350 def __mul__(self, value: int, /) -> "deque[T]":
-1050 351 d = self.copy()
-1051 352 d *= value
-1052 353 return d
-1056 355 def __imul__(self, value: int, /) -> "deque[T]":
-1060 356 if value <= 0:
-1061 357 self.clear()
-1062 358 return self
-1066 359 items = self._items()
-1070 360 for _ in range(value - 1):
-1080 361 for x in items:
-1081 362 self.append(x)
-1086 361 for x in items:
-1087 362 self.append(x)
-1091 363 return self
-1095 365 def __eq__(self, other: object) -> bool:
-1101 368 return self._items() == other._items()
-1119 71 def _move[T](a: list[T], b: list[T], n: int) -> None:
-1125 73 for _ in range(n):
-1137 74 b.append(a.pop())
+583 174 def __reversed__(self) -> Iterator[T]:
+585 176 return _deque_items_reversed(self, self._state)
+589 178 def __getitem__(self, i: int, /) -> T:
+593 179 n = len(self._left)
+594 180 if i < 0:
+595 181 i += n + len(self._right)
+597 182 if i < 0 or i >= n + len(self._right):
+599 183 raise _bad_index(i)
+602 184 if i < n:
+603 185 return self._left[n - 1 - i]
+605 186 return self._right[i - n]
+609 188 def __setitem__(self, i: int, x: T, /) -> None:
+613 189 n = len(self._left)
+614 190 if i < 0:
+615 191 i += n + len(self._right)
+617 192 if i < 0 or i >= n + len(self._right):
+619 193 raise _bad_index(i)
+622 194 if i < n:
+623 195 self._left[n - 1 - i] = x
+625 197 self._right[i - n] = x
+630 199 def __delitem__(self, i: int, /) -> None:
+634 200 n = len(self._left)
+635 201 if i < 0:
+636 202 i += n + len(self._right)
+639 203 if i < 0 or i >= n + len(self._right):
+641 204 raise _bad_index(i)
+644 205 if i < n:
+645 206 del self._left[n - 1 - i]
+647 208 del self._right[i - n]
+649 209 self._state += 1
+653 211 def __contains__(self, x: T, /) -> bool:
+657 212 state = self._state
+665 213 for i in range(len(self)):
+679 214 item = (self[i],)
+681 215 found = x in item
+682 216 if self._state != state:
+684 217 raise RuntimeError("deque mutated during iteration")
+687 218 if found:
+688 219 return True
+694 214 item = (self[i],)
+696 215 found = x in item
+697 216 if self._state != state:
+699 217 raise RuntimeError("deque mutated during iteration")
+702 218 if found:
+703 219 return True
+707 220 return False
+711 222 def __repr__(self) -> str:
+717 223 if self._in_repr:   # it holds itself, as an item whose repr shows it
+718 224 return "[...]"
+720 225 self._in_repr = True
+723 226 try:
+724 227 if self._limit < 0:
+726 228 return f"deque({self._items()!r})"
+732 229 return f"deque({self._items()!r}, maxlen={self._limit})"
+l 724 737
+738 231 self._in_repr = False
+l 738 739
+740 226 try:
+745 233 def clear(self) -> None:
+747 235 if len(self) == 0:
+748 236 return
+750 237 self._left.clear()
+751 238 self._right.clear()
+752 239 self._state += 1
+757 241 def copy(self) -> "deque[T]":
+762 243 return deque(self._items(), self.maxlen)
+770 245 def __copy__(self) -> "deque[T]":
+775 247 return self.copy()
+781 249 def reverse(self) -> None:
+783 251 self._left, self._right = self._right, self._left
+790 253 def rotate(self, n: int = 1, /) -> None:
+794 255 size = len(self)
+795 256 _size(n)
+796 257 if size <= 1:
+797 258 return
+799 259 n %= size
+800 260 right = n <= size // 2
+801 261 if not right:
+802 262 n = size - n
+805 263 while n > 0:   # as many items at a time as one end's list has
+807 264 if right:
+808 265 if not self._right:
+809 266 self._fill_right()
+811 267 k = min(n, len(self._right))
+812 268 _move(self._right, self._left, k)
+814 270 if not self._left:
+815 271 self._fill_left()
+817 272 k = min(n, len(self._left))
+818 273 _move(self._left, self._right, k)
+820 274 n -= k
+822 275 self._state += 1
+827 277 def insert(self, i: int, x: T, /) -> None:
+831 279 _size(i)
+832 280 n = len(self._left)
+833 281 size = n + len(self._right)
+834 282 if size == self._limit:
+836 283 raise IndexError("deque already at its maximum size")
+839 284 if i < 0:
+840 285 i = max(i + size, 0)
+841 286 elif i > size:
+842 287 i = size
+844 288 if i <= n:
+845 289 self._left.insert(n - i, x)
+847 291 self._right.insert(i - n, x)
+849 292 self._state += 1
+854 294 def count(self, x: T, /) -> int:
+858 296 state = self._state
+859 297 n = 0
+866 298 for i in range(len(self)):
+880 299 item = (self[i],)
+882 300 if x in item:
+883 301 n += 1
+886 302 if self._state != state:
+888 303 raise RuntimeError("deque mutated during iteration")
+895 299 item = (self[i],)
+897 300 if x in item:
+898 301 n += 1
+901 302 if self._state != state:
+903 303 raise RuntimeError("deque mutated during iteration")
+908 304 return n
+915 306 def index(self, x: T, start: int = 0, stop: int | None = None, /) -> int:
+919 311 size = len(self)
+920 312 if start < 0:
+921 313 start = max(start + size, 0)
+925 314 end = size if stop is None else stop
+926 315 if end < 0:
+927 316 end += size
+929 317 state = self._state
+930 318 for i in range(start, min(end, size)):
+937 319 item = (self[i],)
+939 320 found = x in item
+940 321 if self._state != state:
+942 322 raise RuntimeError("deque mutated during iteration")
+945 323 if found:
+946 324 return i
+951 325 raise ValueError("deque.index(x): x not in deque")
+956 327 def remove(self, value: T, /) -> None:
+960 329 state = self._state
+969 330 for i in range(len(self)):
+983 331 item = (self[i],)
+985 332 found = value in item
+986 333 if self._state != state:
+988 334 raise IndexError("deque mutated during iteration")
+991 335 if found:
+992 336 del self[i]
+993 337 return
+999 331 item = (self[i],)
+1001 332 found = value in item
+1002 333 if self._state != state:
+1004 334 raise IndexError("deque mutated during iteration")
+1007 335 if found:
+1008 336 del self[i]
+1009 337 return
+1014 338 raise ValueError("deque.remove(x): x not in deque")
+1018 340 def __iadd__(self, value: Iterable[T], /) -> "deque[T]":
+1022 341 self.extend(value)
+1023 342 return self
+1027 344 def __add__(self, value: "deque[T]", /) -> "deque[T]":
+1033 345 d = self.copy()
+1036 346 for x in value._items():
+1038 347 d.append(x)
+1040 348 return d
+1044 350 def __mul__(self, value: int, /) -> "deque[T]":
+1049 351 d = self.copy()
+1050 352 d *= value
+1051 353 return d
+1055 355 def __imul__(self, value: int, /) -> "deque[T]":
+1059 356 if value <= 0:
+1060 357 self.clear()
+1061 358 return self
+1065 359 items = self._items()
+1069 360 for _ in range(value - 1):
+1079 361 for x in items:
+1080 362 self.append(x)
+1085 361 for x in items:
+1086 362 self.append(x)
+1090 363 return self
+1094 365 def __eq__(self, other: object) -> bool:
+1100 368 return self._items() == other._items()
+1118 71 def _move[T](a: list[T], b: list[T], n: int) -> None:
+1124 73 for _ in range(n):
+1136 74 b.append(a.pop())
 file collections.impl.cpp ../../stdlib/collections.py
 53 37 def _size(n: int) -> int:
 57 39 if not -sys.maxsize - 1 <= n <= sys.maxsize:
@@ -288,40 +288,40 @@ file collections.impl.cpp ../../stdlib/collections.py
 71 45 fits = -sys.maxsize - 1 <= i <= sys.maxsize
 73 46 return IndexError("deque index out of range" if fits else "cannot fit 'int' into an index-sized integer")
 file gc_freeze.cppm gc_freeze.py
-28 10 class Node:
-45 35 def numbers() -> Iterator[Node]:
-77 45 def step() -> Node:
-88 83 nodes.sort(key=lambda k: -k.n)
+29 10 class Node:
+46 35 def numbers() -> Iterator[Node]:
+78 45 def step() -> Node:
+89 83 nodes.sort(key=lambda k: -k.n)
 file gc_freeze.impl.cpp gc_freeze.py
 30 11 def __init__(self, n: int, next: Node | None = None) -> None:
 34 12 self.n = n
 35 13 self.next = next
-37 14 self.name = f"node {n}"
-39 15 self.tags: list[str] = []
-40 16 self.size = 1
-f 31 41 11 __init__
-57 36 last = Node(0)
-64 37 while True:
-66 38 last = Node(last.n + 1, last)
-69 39 yield last
-c 47 77 35 numbers
-104 19 def names(node: Node | None) -> list[str]:
-108 20 out: list[str] = []
-109 21 while node is not None:
-110 22 out.append(node.name)
-111 23 node = node.next
-113 24 return out
-f 105 114 19 names
-118 27 def churn() -> int:
-123 29 gc.collect()
-124 30 junk = [Node(i, Node(-i)) for i in range(400)]
-137 31 texts = [f"junk {i} {i * i}" for i in range(400)]
-142 32 return len(junk) + len(texts)
-f 119 143 27 churn
-145 45 def step() -> Node:
-150 47 held = Node(held.n + 1)
+36 14 self.name = f"node {n}"
+37 15 self.tags: list[str] = []
+38 16 self.size = 1
+f 31 39 11 __init__
+55 36 last = Node(0)
+62 37 while True:
+64 38 last = Node(last.n + 1, last)
+68 39 yield last
+c 45 76 35 numbers
+103 19 def names(node: Node | None) -> list[str]:
+107 20 out: list[str] = []
+108 21 while node is not None:
+109 22 out.append(node.name)
+110 23 node = node.next
+112 24 return out
+f 104 113 19 names
+117 27 def churn() -> int:
+122 29 gc.collect()
+123 30 junk = [Node(i, Node(-i)) for i in range(400)]
+136 31 texts = [f"junk {i} {i * i}" for i in range(400)]
+141 32 return len(junk) + len(texts)
+f 118 142 27 churn
+144 45 def step() -> Node:
+149 47 held = Node(held.n + 1)
 153 48 return held
-f 146 154 45 step
+f 145 154 45 step
 157 42 def counter() -> Callable[[], Node]:
 163 43 held = Node(100)
 167 45 def step() -> Node:
@@ -331,58 +331,58 @@ f 158 170 42 counter
 178 53 def main() -> None:
 196 54 print(gc.get_freeze_count())
 197 55 nodes = [Node(i) for i in range(50)]
-208 56 ints = [1, 2, 3]
-209 57 big = [10**30]
-214 58 table = {i: Node(i) for i in range(10)}
-225 59 counts: dict[str, int] = {}
-226 60 seen = {f"k{i}" for i in range(4)}
-232 61 line: deque[Node] = deque([Node(7)])
-237 62 gen = numbers()
-238 63 step = counter()
-239 64 next(gen)
-240 65 gc.freeze()
-241 66 print(gc.get_freeze_count() > 0)
-242 67 churn()
-244 69 nodes[3].next = Node(1003)
-250 70 nodes[4].name = "new " + str(nodes[4].n)
-256 71 nodes[5].tags.append("tag " + str(len(nodes)))
-260 72 nodes[6].size = 10**25
-267 73 nodes[7] = Node(1007)
-269 74 for i in range(300):
-273 75 nodes.append(Node(2000 + i))
-276 76 ints.append(i)
-277 77 big.append(10**20 + i)
-282 78 counts[f"key {i}"] = i
-283 79 seen.add(f"seen {i}")
-285 80 table[100 + i] = Node(i)
-288 81 line.append(Node(i))
-292 82 churn()
-293 83 nodes.sort(key=lambda k: -k.n)
-295 84 nodes.insert(1, Node(5))
-298 85 del nodes[2:20]
-299 86 line.popleft()
-301 87 a, b = next(gen), next(gen)
-306 88 c, d = step(), step()
-311 89 churn()
-313 90 print(sum(k.n for k in nodes), len(nodes), nodes[0].name, nodes[-1].name)
-324 91 print(nodes[-4].next is None, [names(k) for k in nodes if k.next is not None], [k.tags for k in nodes if k.tags], [k.size for k in nodes if k.size > 1])
-348 92 print(sum(ints), sum(big), len(counts), counts["key 299"], len(seen), "seen 77" in seen)
-356 93 print(sum(k.n for k in table.values()), sum(k.n for k in line), line[-1].name)
-389 94 print(a.name, b.name, b.next is a, c.name, d.name)
-390 96 gc.freeze()
-391 97 first = Node(1)
-393 98 nodes[0].next = first
-396 99 churn()
-398 100 first.next = Node(2)
-401 101 churn()
-403 102 print(names(nodes[0]))
-407 103 gc.unfreeze()
-408 104 print(gc.get_freeze_count())
-409 105 del nodes[5:]
-410 106 churn()
-412 107 print([k.name for k in nodes], names(nodes[0]), line[0].name)
-f 179 423 53 main
-426 5 import gc
-430 110 main()
-f 427 431 1 <module>
-435 5 import gc
+207 56 ints = [1, 2, 3]
+208 57 big = [10**30]
+213 58 table = {i: Node(i) for i in range(10)}
+223 59 counts: dict[str, int] = {}
+224 60 seen = {f"k{i}" for i in range(4)}
+230 61 line: deque[Node] = deque([Node(7)])
+235 62 gen = numbers()
+236 63 step = counter()
+237 64 next(gen)
+238 65 gc.freeze()
+239 66 print(gc.get_freeze_count() > 0)
+240 67 churn()
+242 69 nodes[3].next = Node(1003)
+248 70 nodes[4].name = "new " + str(nodes[4].n)
+254 71 nodes[5].tags.append("tag " + str(len(nodes)))
+258 72 nodes[6].size = 10**25
+265 73 nodes[7] = Node(1007)
+267 74 for i in range(300):
+271 75 nodes.append(Node(2000 + i))
+273 76 ints.append(i)
+274 77 big.append(10**20 + i)
+279 78 counts[f"key {i}"] = i
+280 79 seen.add(f"seen {i}")
+282 80 table[100 + i] = Node(i)
+285 81 line.append(Node(i))
+289 82 churn()
+290 83 nodes.sort(key=lambda k: -k.n)
+292 84 nodes.insert(1, Node(5))
+295 85 del nodes[2:20]
+296 86 line.popleft()
+298 87 a, b = next(gen), next(gen)
+303 88 c, d = step(), step()
+308 89 churn()
+310 90 print(sum(k.n for k in nodes), len(nodes), nodes[0].name, nodes[-1].name)
+321 91 print(nodes[-4].next is None, [names(k) for k in nodes if k.next is not None], [k.tags for k in nodes if k.tags], [k.size for k in nodes if k.size > 1])
+345 92 print(sum(ints), sum(big), len(counts), counts["key 299"], len(seen), "seen 77" in seen)
+353 93 print(sum(k.n for k in table.values()), sum(k.n for k in line), line[-1].name)
+386 94 print(a.name, b.name, b.next is a, c.name, d.name)
+387 96 gc.freeze()
+388 97 first = Node(1)
+390 98 nodes[0].next = first
+393 99 churn()
+395 100 first.next = Node(2)
+398 101 churn()
+400 102 print(names(nodes[0]))
+404 103 gc.unfreeze()
+405 104 print(gc.get_freeze_count())
+406 105 del nodes[5:]
+407 106 churn()
+409 107 print([k.name for k in nodes], names(nodes[0]), line[0].name)
+f 179 420 53 main
+423 5 import gc
+427 110 main()
+f 424 428 1 <module>
+432 5 import gc

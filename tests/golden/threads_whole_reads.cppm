@@ -9,6 +9,7 @@
 // (SPEC.md 5.3 T7): 64 elements come at a time, and all go at once.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <utility>
 #include <variant>
@@ -38,7 +39,7 @@ inline dict<Int, Int> TABLE = dict<Int, Int>::of_object(nullptr);
 void change(::snk::threading::Event* done);
 
 // L31: def count(*items: int) -> int:
-SNK_SMALL Int count(tuple_of<Int> items);
+SNK_SMALL std::int64_t count(tuple_of<Int> items);
 
 // L35: def look(done: Event, torn: list[str]) -> None:
 void look(::snk::threading::Event* done, list<str> torn);

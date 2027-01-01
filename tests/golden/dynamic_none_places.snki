@@ -1,11 +1,11 @@
 snakehead-interface 1
 module dynamic_none_places (dynamic_none_places.py)
-imports abc _dyn_typing
+imports _dyn_docs abc _dyn_typing
 class P: heap
   field n: int
   def __init__(n: int) -> None: noalloc; escapes n
   def me() -> P: noalloc; escapes self
-  def __repr__() -> str: may raise RecursionError; may allocate
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def pick(i: int) -> P | None: may raise RecursionError; may allocate; escapes i
 def num(i: int) -> int | None: noalloc; escapes i
 def tried(f: Callable[[], Any]) -> None: may raise BaseException, NameError, RecursionError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
@@ -40,4 +40,4 @@ class C(B): heap
   def g() -> P | None: may raise RecursionError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface fd83e8a6942bbed3562217c5c367a763
+cpp-interface 7927abae49b333c54be5468271c042a6

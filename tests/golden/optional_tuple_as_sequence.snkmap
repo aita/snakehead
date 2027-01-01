@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file optional_tuple_as_sequence.cppm optional_tuple_as_sequence.py
 31 7 class Row:
-57 24 print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
+56 24 print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
 file optional_tuple_as_sequence.impl.cpp optional_tuple_as_sequence.py
 31 8 def __init__(self) -> None:
 33 9 self.names: tuple[Any, ...] | None = None
@@ -31,7 +31,7 @@ l 292 296
 l 297 300
 f 103 301 1 <module>
 305 16 r = Row().fill(3)
-g 358
-359 16 r = Row().fill(3)
-g 361
-362 16 r = Row().fill(3)
+g 357
+358 16 r = Row().fill(3)
+g 360
+361 16 r = Row().fill(3)

@@ -1,6 +1,6 @@
 snakehead-interface 1
 module contextlib (../../stdlib/contextlib.py)
-imports 
+imports snakehead_group_parts
 class _SupportsClose: heap
   def close() -> None: virtual; noalloc; overridden in contextlib_suppress.Resource
 class closing: heap
@@ -20,5 +20,7 @@ class suppress: heap
   field _exceptions: tuple[type[BaseException], ...]
   def __init__(exceptions: tuple[type[BaseException], ...]) -> None: noalloc; escapes exceptions
   def __enter__() -> None: noalloc
-  def __exit__(exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> bool: noalloc; escapes exctype
-cpp-interface 6957d3792ba87e97b83864102c03bc47
+  def __exit__(exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> bool: may raise IndexError, BaseException; may allocate; escapes self, exctype, excinst
+  def _takes(exc: BaseException) -> bool: noalloc
+def $init() -> None: may allocate
+cpp-interface b52eb787daf91340cc21499b5c1bf312

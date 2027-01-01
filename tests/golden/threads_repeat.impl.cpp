@@ -26,9 +26,9 @@ constexpr const char* snk_file_ = "threads_repeat.py";
 // L6: def add(start: Event, ba: bytearray, xs: list[int]) -> None:
 void add(::snk::threading::Event* start, bytearray ba, list<Int> xs)
 {
-    SNK_DEF("add", 6, void);  SNK_ROOTS(start, ba, xs);
+    SNK_DEF("add", 6, void);  SNK_ROOTS(ba, xs);
 
-    start->wait(Optional<double>{py::nothing});  SNK_DROP(start); SNK_CHECK_GC(7);
+    start->wait(Optional<double>{py::nothing});  SNK_CHECK_GC(7);
     for (std::int64_t i = 0; i < 2000; i++) {  SNK_GC();
         ba.append(py::small(py::mod64(i, 256)));  SNK_CHECK(9);
         xs.append(py::small(i));
@@ -38,9 +38,9 @@ void add(::snk::threading::Event* start, bytearray ba, list<Int> xs)
 // L13: def repeat(start: Event, ba: bytearray, xs: list[int]) -> None:
 void repeat(::snk::threading::Event* start, bytearray ba, list<Int> xs)
 {
-    SNK_DEF("repeat", 13, void);  SNK_ROOTS(start, ba, xs);
+    SNK_DEF("repeat", 13, void);  SNK_ROOTS(ba, xs);
 
-    start->wait(Optional<double>{py::nothing});  SNK_DROP(start); SNK_CHECK_GC(14);
+    start->wait(Optional<double>{py::nothing});  SNK_CHECK_GC(14);
     for (std::int64_t _ = 0; _ < 300; _++) {  SNK_GC();
         ba *= 1;  SNK_KEEP(ba); SNK_CHECK(16);
         xs *= 1;  SNK_KEEP(xs); SNK_CHECK(17);

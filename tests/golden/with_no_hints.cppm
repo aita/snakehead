@@ -7,6 +7,7 @@
 // with of a class whose __enter__ and __exit__ have no hints: the statement says what they take.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module with_no_hints;
@@ -26,10 +27,10 @@ export namespace snk::with_no_hints {
 struct M : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L6: def __init__(self, n):
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L8: def __enter__(self):
     SNK_SMALL M* enter_();
@@ -67,7 +68,7 @@ inline M* s{};
 inline Int z{};
 
 // L28: def f():
-Int f();
+std::int64_t f();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

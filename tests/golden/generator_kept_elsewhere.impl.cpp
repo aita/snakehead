@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -304,19 +305,19 @@ list<Int> by_break()
 }
 
 // L31: def leave(k: K) -> int:
-Int leave(K* k)
+std::int64_t leave(K* k)
 {
-    SNK_DEF("leave", 31, Int);
+    SNK_DEF("leave", 31, std::int64_t);
 
-    Int x;  SNK_ROOTS(k, x, (Iterator<Int>*) keeper_1, (Iterator<Int>*) generator_1);
+    Int x;  SNK_ROOTS(x, (Iterator<Int>*) keeper_1, (Iterator<Int>*) generator_1);
     // L32: for x in k.keeper():
     //          if x == 8:
     //              return x
-    Iterator<Int>* keeper_1 = k->keeper();  SNK_KEEP(keeper_1); SNK_DROP(k); SNK_CHECK_GC(32);
+    Iterator<Int>* keeper_1 = k->keeper();  SNK_KEEP(keeper_1); SNK_CHECK_GC(32);
     Iterator<Int>* generator_1 = keeper_1;  SNK_KEEP(generator_1); SNK_DROP(keeper_1);
     while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(32);
         if (x == 8) {
-            return x;
+            return x.value();
         }
     }
             SNK_KEEP(x); SNK_CHECK(32);
@@ -503,10 +504,10 @@ list<Int> by_next_genexp()
 
 str lambda_closure_0::operator()(Int key)
 {
-    SNK_DEF("<lambda>", 96, str);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 96, str);
 
     // L96: str
-    str tmp_1 = py::to_str(key);  SNK_KEEP(tmp_1); SNK_CHECK_GC(96);
+    str tmp_1 = py::to_str(key);  SNK_CHECK(96); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

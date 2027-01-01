@@ -48,9 +48,9 @@ SNK_SMALL void Button::click()
 }
 
 // L70: def __init__(self, step: int) -> None:
-SNK_SMALL void Counter::init_(Int step)
+SNK_SMALL void Counter::init_(std::int64_t step)
 {
-    this->step = py::stored<Int>(this, step);
+    this->step = step;
     this->total = 0;
 }
 
@@ -87,22 +87,22 @@ fn<str(str)> Counter::label()
 // L76: lambda x:
 Int lambda_closure_11::operator()(Int x)
 {
-    return py::own::add<1>(x * self_->step, self_->total);
+    return py::own::add<1>(x * py::small(self_->step), self_->total);
 }
 
 // L79: def bump(x: int) -> None:
 void bump_closure_12::operator()(Int x)
 {
-    self_->total += x * self_->step;
+    self_->total += x * py::small(self_->step);
 }
 
 // L88: lambda:
 str lambda_closure_13::operator()()
 {
-    SNK_DEF("<lambda>", 88, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("<lambda>", 88, str);
 
     // L88: prefix + name + "=" + str(self.total)
-    str value_1 = py::format(prefix, name, "=", self_->total);  SNK_KEEP(value_1); SNK_CHECK_GC(88);
+    str value_1 = py::format(prefix, name, "=", self_->total);  SNK_CHECK(88); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -124,15 +124,14 @@ SNK_SMALL Int double_(Int x)
 }
 
 // L20: def apply_all(fs: list[Callable[[int], int]], x: int) -> list[int]:
-list<Int> apply_all(list<fn<Int(Int)>> fs, Int x)
+list<Int> apply_all(list<fn<Int(Int)>> fs, std::int64_t x)
 {
     SNK_DEF("apply_all", 20, list<Int>);
 
-    list<Int> out_ = list<Int>::with_room(py::room_of(fs));
-            SNK_ROOTS(fs, x, out_, (fn<Int(Int)>) f);
+    list<Int> out_ = list<Int>::with_room(py::room_of(fs));  SNK_ROOTS(fs, out_, (fn<Int(Int)>) f);
     for (fn<Int(Int)> f : fs) {  SNK_KEEP(f); SNK_GC_POLL(22);
         // L23: out.append(f(x))
-        Int result_1 = f(x);  SNK_CHECK(23);
+        Int result_1 = f(Int(x));  SNK_CHECK(23);
         out_.append(result_1);
     }
     return out_;
@@ -140,11 +139,11 @@ list<Int> apply_all(list<fn<Int(Int)>> fs, Int x)
 
 Int add_closure_0::operator()(Int x)
 {
-    return x + n;
+    return x + py::small(n);
 }
 
 // L27: def make_adder(n: int) -> Callable[[int], int]:
-fn<Int(Int)> make_adder(Int n)
+fn<Int(Int)> make_adder(std::int64_t n)
 {
     SNK_DEF("make_adder", 27, fn<Int(Int)>);
 
@@ -167,11 +166,11 @@ fn<double(double)> make_scaler(double k)
 
 Int lambda_closure_2::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("<lambda>", 38, Int);  SNK_ROOTS((Int) result_1, (Int) result_2);
+    SNK_DEF_RECURSIVE("<lambda>", 38, Int);
 
     // L38: g(f(x))
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(38);
-    Int result_2 = g(result_1);  SNK_KEEP(result_2); SNK_CHECK_GC(38);
+    Int result_1 = f(x);  SNK_CHECK(38); SNK_GC_WITH(result_1);
+    Int result_2 = g(result_1);  SNK_CHECK(38); SNK_GC_WITH(result_2);
     return result_2;
 }
 
@@ -184,9 +183,9 @@ fn<Int(Int)> compose(fn<Int(Int)> f, fn<Int(Int)> g)
 }
 
 // L41: def count_if(items: list[Item], test: Callable[[Item], bool]) -> int:
-Int count_if(list<Item*> items, fn<bool(Item*)> test)
+std::int64_t count_if(list<Item*> items, fn<bool(Item*)> test)
 {
-    SNK_DEF("count_if", 41, Int);
+    SNK_DEF("count_if", 41, std::int64_t);
 
     std::int64_t n = 0;  SNK_ROOTS(items, test, (Item*) it);
     for (Item* it : items) {  SNK_KEEP(it); SNK_GC_POLL(43);
@@ -194,15 +193,15 @@ Int count_if(list<Item*> items, fn<bool(Item*)> test)
             n += 1;
         }
     }
-    return py::small(n);
+    return n;
 }
 
 str inner_closure_3::operator()(Int j)
 {
-    SNK_DEF("inner", 53, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("inner", 53, str);
 
     // L54: return prefix + sep + str(j)
-    str value_1 = py::format(prefix, sep, j);  SNK_KEEP(value_1); SNK_CHECK_GC(54);
+    str value_1 = py::format(prefix, sep, j);  SNK_CHECK(54); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -287,10 +286,10 @@ void main()
     SNK_ROOTS((py::stack<Button>) button_obj, (py::stack<Button>) button_obj_1, (fn<Int(Int)>) add5,
             (Int) result_1, (fn<Int(Int)>) make_adder_1, (Int) result_2, (fn<Int(Int)>) tmp_1,
             (fn<Int(Int)>) tmp_2, (fn<double(double)>) half, (fn<Int(Int)>) both, (Int) result_3,
-            (fn<Int(Int)>) compose_1, (Int) result_4, (list<Item*>) items, (Int) count_if_1,
-            (fn<str(Int)>) t, (str) result_5, (Button*) b, (str) greeting, (Button*) b2,
-            (fn<Int(Int)>) f, (Int) result_6, (Counter*) c, (fn<Int(Int)>) add, (Int) result_7,
-            (Int) snk_u, (Int) result_8, (fn<str(str)>) label_1, (str) result_9, (fn<Int(Int)>) get,
+            (fn<Int(Int)>) compose_1, (Int) result_4, (list<Item*>) items, (fn<str(Int)>) t,
+            (str) result_5, (Button*) b, (str) greeting, (Button*) b2, (fn<Int(Int)>) f,
+            (Int) result_6, (Counter*) c, (fn<Int(Int)>) add, (Int) result_7, (Int) snk_u,
+            (Int) result_8, (fn<str(str)>) label_1, (str) result_9, (fn<Int(Int)>) get,
             (Int) result_10, (Int) result_11);
 
     py::stack<Button> button_obj;  SNK_KEEP(button_obj);
@@ -323,9 +322,8 @@ void main()
     std::int64_t limit = 100;
     // L111: print(count_if(items, lambda it: it.price > limit), count_if(items, lambda it:
     //         len(it.name) == 4))
-    Int count_if_1 = closures::count_if(items, lambda_closure_7{limit});
-            SNK_KEEP(count_if_1); SNK_CHECK(111);
-    Int count_if_2 = closures::count_if(items, lambda_closure_8{});
+    std::int64_t count_if_1 = closures::count_if(items, lambda_closure_7{limit});  SNK_CHECK(111);
+    std::int64_t count_if_2 = closures::count_if(items, lambda_closure_8{});
             SNK_DROP(items); SNK_CHECK(111);
     py::print(count_if_1, count_if_2);  SNK_CHECK_GC(111);
     fn<str(Int)> t = closures::make_counter_text("row");  SNK_KEEP(t); SNK_CHECK(112);

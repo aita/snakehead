@@ -18,63 +18,41 @@ import snakehead;
 namespace snk::class_constant_defaults {
 
 namespace py = snakehead;
-using py::Int, py::list, py::str;
+using py::list, py::str;
 
 constexpr const char* snk_file_ = "class_constant_defaults.py";
 
 // L10: def pick(self, xs: list[str], how: int = FIRST) -> str:
-SNK_SMALL str Walk::pick(list<str> xs, Int how)
+SNK_SMALL str Walk::pick(list<str> xs, std::int64_t how)
 {
-    SNK_DEF_LEAF("pick", 10, str);
-
-    // L11: return xs[how]
-    str item_1{};
-    SNK_REQUIRE(xs.item(how, item_1), 11);
-    return item_1;
+    return xs[how];
 }
 
 // L13: def last(self, xs: list[str], *, how: int = LAST) -> str:
-SNK_SMALL str Walk::last(list<str> xs, Int how)
+SNK_SMALL str Walk::last(list<str> xs, std::int64_t how)
 {
-    SNK_DEF_LEAF("last", 13, str);
-
-    // L14: return xs[how]
-    str item_1{};
-    SNK_REQUIRE(xs.item(how, item_1), 14);
-    return item_1;
+    return xs[how];
 }
 
 // L16: def scale(self, n: float, by: float = RATIO, more: int = WHERE) -> float:
-SNK_SMALL double Walk::scale(double n, double by, Int more)
+SNK_SMALL double Walk::scale(double n, double by, std::int64_t more)
 {
-    SNK_DEF_LEAF("scale", 16, double);
-
-    // L17: return n * by + more
-    double value_1{};
-    SNK_REQUIRE(py::to_float(more, value_1), 17);
-    return n * by + value_1;
+    return n * by + static_cast<double>(more);
 }
 
 // class_constant_defaults.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<Below>) below_obj, (str) pick_3);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<Below>) below_obj);
 
     py::stack<Below> below_obj;  SNK_KEEP(below_obj);
 
     class_constant_defaults::w = py::stored_global<Walk*>(py::make<Walk>());
-    // L25: print(w.pick(["a", "b", "c"]), w.pick(["a", "b", "c"], Walk.LAST), w.last(["a", "b",
-    //         "c"]), w.scale(3.0))
-    str pick_1 = class_constant_defaults::w->pick(list<str>{"a", "b", "c"}, 0);  SNK_CHECK(25);
-    str pick_2 = class_constant_defaults::w->pick(list<str>{"a", "b", "c"}, Walk::LAST);
-            SNK_CHECK(25);
-    str last_1 = class_constant_defaults::w->last(list<str>{"a", "b", "c"}, -1);  SNK_CHECK(25);
-    double scale_1 = class_constant_defaults::w->scale(3.0, 0.5, 3);  SNK_CHECK(25);
-    py::print(pick_1, pick_2, last_1, scale_1);  SNK_CHECK_GC(25);
-    // L26: print(Below().pick(["a", "b"]), Below.FIRST)
-    str pick_3 = below_obj.make()->pick(list<str>{"a", "b"}, 0);
-            SNK_KEEP(pick_3); SNK_CHECK_GC(26);
-    py::print(pick_3, Below::FIRST);  SNK_DROP(pick_3); SNK_CHECK_GC(26);
+    py::print(class_constant_defaults::w->pick(list<str>{"a", "b", "c"}, 0),
+            class_constant_defaults::w->pick(list<str>{"a", "b", "c"}, Walk::LAST),
+            class_constant_defaults::w->last(list<str>{"a", "b", "c"}, -1),
+            class_constant_defaults::w->scale(3.0, 0.5, 3));  SNK_CHECK_GC(25);
+    py::print(below_obj.make()->pick(list<str>{"a", "b"}, 0), Below::FIRST);  SNK_CHECK_GC(26);
 }
 
 // The module's initialisation (class_constant_defaults.py's top): it runs once, at the first import

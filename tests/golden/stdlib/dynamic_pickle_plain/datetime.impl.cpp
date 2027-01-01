@@ -920,9 +920,8 @@ str snk_h_type_date::ctime()
     SNK_REQUIRE(::snk::datetime::DAYNAMES_.item(weekday, item_1), 1120);
     str item_2{};
     SNK_REQUIRE(::snk::datetime::MONTHNAMES_.item(this->_month, item_2), 1120);
-            SNK_ROOTS_IN(py::ctx(), this, item_1, item_2, (str) tmp_1);
     str tmp_1 = py::format_int(
-            py::line_arg(this->_day), "2d");  SNK_KEEP(tmp_1); SNK_CHECK(1120);
+            py::line_arg(this->_day), "2d");  SNK_CHECK(1120);
     str tmp_2 = py::format_int(
             py::line_arg(this->_year), "04d");  SNK_CHECK(1120);
     return py::format(item_1, " ", item_2, " ", tmp_1, " 00:00:00 ", tmp_2);
@@ -961,11 +960,11 @@ str snk_h_type_date::format_(str fmt)
 // Return string in ISO 8601 format, YYYY-MM-DD.
 str snk_h_type_date::isoformat()
 {
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, (str) tmp_1, (str) tmp_2);
+    SNK_LIB_FRAME(str);
 
     // L1134: return f"{self._year:04d}-{self._month:02d}-{self._day:02d}"
-    str tmp_1 = py::format_int(this->_year, "04d");  SNK_KEEP(tmp_1); SNK_CHECK(1134);
-    str tmp_2 = py::format_int(this->_month, "02d");  SNK_KEEP(tmp_2); SNK_CHECK(1134);
+    str tmp_1 = py::format_int(this->_year, "04d");  SNK_CHECK(1134);
+    str tmp_2 = py::format_int(this->_month, "02d");  SNK_CHECK(1134);
     str tmp_3 = py::format_int(this->_day, "02d");  SNK_CHECK(1134);
     return py::format(tmp_1, "-", tmp_2, "-", tmp_3);
 }
@@ -1747,7 +1746,6 @@ Optional<str> snk_h_type_time::tzname()
     if (tz == none) {
         return Optional<str>{py::nothing};
     }
-            SNK_ROOTS_IN(py::ctx(), tz);
     // L1518: return tz.tzname(None)
     Optional<str> tzname_1 = tz->tzname(nullptr);  SNK_CHECK(1518);
     return tzname_1;
@@ -2391,7 +2389,7 @@ datetime* datetime::astimezone(snk_h_type_tzinfo* tz)
         }
         myoffset = mytz->utcoffset(this);  SNK_CHECK(1834);
     }
-            SNK_ROOTS_IN(py::ctx(), this, tz, myoffset, (datetime*) utc, (datetime*) replace_1,
+            SNK_ROOTS_IN(py::ctx(), this, tz, (datetime*) utc, (datetime*) replace_1,
                     (timezone*) local);
     datetime* utc;
     if (myoffset == none) {
@@ -2404,7 +2402,6 @@ datetime* datetime::astimezone(snk_h_type_tzinfo* tz)
         timedelta* _neg_1 = myoffset->snk_u_ZuZuneg_Zu();  SNK_CHECK(1841);
         utc = operator+(_neg_1);  SNK_KEEP(utc); SNK_CHECK(1841);
     }
-            SNK_DROP(myoffset);
     if (tz == none) {
         // L1843: local = utc.replace(tzinfo=timezone.utc)._local_timezone()
         datetime* replace_1 = utc->replace(Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
@@ -2447,15 +2444,13 @@ str datetime::ctime()
     SNK_REQUIRE(::snk::datetime::DAYNAMES_.item(weekday, item_1), 1853);
     str item_2{};
     SNK_REQUIRE(::snk::datetime::MONTHNAMES_.item(this->_month, item_2), 1853);
-            SNK_ROOTS_IN(py::ctx(), this, item_1, item_2, (str) tmp_1, (str) tmp_2, (str) tmp_3,
-                    (str) tmp_4);
-    str tmp_1 = py::format_int(this->_day, "2d");  SNK_KEEP(tmp_1); SNK_CHECK(1853);
+    str tmp_1 = py::format_int(this->_day, "2d");  SNK_CHECK(1853);
     str tmp_2 = py::format_int(
-            py::line_arg(this->_hour), "02d");  SNK_KEEP(tmp_2); SNK_CHECK(1853);
+            py::line_arg(this->_hour), "02d");  SNK_CHECK(1853);
     str tmp_3 = py::format_int(
-            py::line_arg(this->_minute), "02d");  SNK_KEEP(tmp_3); SNK_CHECK(1853);
+            py::line_arg(this->_minute), "02d");  SNK_CHECK(1853);
     str tmp_4 = py::format_int(
-            py::line_arg(this->_second), "02d");  SNK_KEEP(tmp_4); SNK_CHECK(1853);
+            py::line_arg(this->_second), "02d");  SNK_CHECK(1853);
     str tmp_5 = py::format_int(
             py::line_arg(this->_year), "04d");  SNK_CHECK(1853);
     return py::format(item_1, " ", item_2, " ", tmp_1, " ", tmp_2, ":", tmp_3, ":", tmp_4, " ",
@@ -2692,7 +2687,6 @@ Optional<str> datetime::tzname()
     if (tz == none) {
         return Optional<str>{py::nothing};
     }
-            SNK_ROOTS_IN(py::ctx(), tz);
     // L1933: return tz.tzname(self)
     Optional<str> tzname_1 = tz->tzname(this);  SNK_CHECK(1933);
     return tzname_1;
@@ -2934,10 +2928,10 @@ std::variant<datetime*, timedelta*> datetime::operator-(std::variant<datetime*, 
 // L2036: def _sub_by_timedelta(self, other: timedelta) -> datetime:
 datetime* datetime::_sub_by_timedelta(timedelta* other)
 {
-    SNK_LIB_FRAME(datetime*);  SNK_ROOTS_IN(py::ctx(), this, other);
+    SNK_LIB_FRAME(datetime*);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L2037: return self + -other
-    timedelta* _neg_1 = other->snk_u_ZuZuneg_Zu();  SNK_DROP(other); SNK_CHECK(2037);
+    timedelta* _neg_1 = other->snk_u_ZuZuneg_Zu();  SNK_CHECK(2037);
     datetime* _add_1 = operator+(_neg_1);  SNK_CHECK(2037);
     return _add_1;
 }

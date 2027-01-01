@@ -10,6 +10,7 @@
 // branch, a try's handler, a with's target, and a main guard that assigns before calling main.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module module_var_paths;
@@ -24,21 +25,21 @@ using py::BaseException, py::Exception, py::Int, py::list, py::str;
 constexpr const char* snk_file_ = "module_var_paths.py";
 
 // L11: def parse(s: str) -> int:
-Int parse(str s)
+std::int64_t parse(str s)
 {
-    SNK_DEF("parse", 11, Int);
+    SNK_DEF("parse", 11, std::int64_t);
 
     if (s == "x") {
         // L13: raise Skip()
         SNK_RAISE(py::make<Skip>(), 13);
     }
-    return py::len(s);
+    return py::len(s).value();
 }
 
 // L32: def report() -> str:
 SNK_SMALL str report()
 {
-    SNK_DEF("report", 32, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("report", 32, str);
 
     // L33: return f"{MODE} {ITEM} {VALUE} {WHOLE}"
     SNK_REQUIRE(py::var_is_set(module_var_paths::snk_h_set_MODE, py::FaultKind::NameError,
@@ -47,18 +48,18 @@ SNK_SMALL str report()
             "name 'ITEM' is not defined"), 33);  SNK_GC(); SNK_GC();
     str value_1 = py::format(module_var_paths::MODE, " ", module_var_paths::ITEM, " ",
             module_var_paths::VALUE, " ", module_var_paths::WHOLE);
-            SNK_KEEP(value_1); SNK_CHECK_GC(33);
+            SNK_CHECK(33); SNK_GC_WITH(value_1);
     return value_1;
 }
 
 // L36: def main() -> None:
 SNK_SMALL void main()
 {
-    SNK_DEF("main", 36, void);  SNK_ROOTS((str) report_1);
+    SNK_DEF("main", 36, void);
 
     // L37: print(report(), CFG)
-    str report_1 = module_var_paths::report();  SNK_KEEP(report_1); SNK_CHECK_GC(37);
-    py::print(report_1, module_var_paths::CFG);  SNK_DROP(report_1); SNK_CHECK_GC(37);
+    str report_1 = module_var_paths::report();  SNK_CHECK(37); SNK_GC_WITH(report_1);
+    py::print(report_1, module_var_paths::CFG);  SNK_CHECK_GC(37);
 }
 
 // module_var_paths.py's top, which the initialisation runs.
@@ -83,7 +84,7 @@ void snk_h_top()
     }
     SNK_TRY {
         // L24: VALUE: int = parse("x")
-        Int parse_1 = module_var_paths::parse("x");  SNK_CHECK(24);
+        std::int64_t parse_1 = module_var_paths::parse("x");  SNK_CHECK(24);
         module_var_paths::VALUE = py::stored_global<Int>(parse_1);  SNK_CHECK(24);
     } SNK_EXCEPT(Skip) {
         module_var_paths::VALUE = py::stored_global<Int>(-1);

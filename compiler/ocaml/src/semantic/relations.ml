@@ -39,7 +39,7 @@ let off = ref false
    which sets it again where an error could rest on such a proof). Lifetime: the process. *)
 let standard = ref true
 
-(* The host said that threads of its own run the program's code: build(host_threads=True), the
+(* The host said that threads of its own run the program's code: threads = true in [host], the
    option -X host-threads, or the program's HIR read back. Lifetime: the process. *)
 let host_threads = ref false
 
@@ -62,6 +62,21 @@ let few_hyps = 8
    module, a function (walk) *)
 let left = ref max_module
 let budget = ref max_spent
+
+(* -- what holds where a function starts (Entry_facts) -------------------------------------------------- *)
+
+(* The bounds of a parameter, and how long the lists are at least that a parameter or a field of `self` has when the function is
+   called: [starts] by the function's key. Known once the whole program was looked at, and nothing before that. Lifetime: one program *)
+type held = Parameter of int  (** by the variable's id *) | Own of string  (** a field of `self` *)
+let start_ints : (var -> (int option * int option) option) ref = ref (fun _ -> None)
+let starts : (string, (held * ty * int) list) Hashtbl.t = Hashtbl.create 16
+
+let forget_starts () = start_ints := (fun _ -> None); Hashtbl.reset starts
+
+(* For the pass that finds them: what a call of [callee] is asked about, its arguments and the fields of its receiver; and what is
+   told of each call met, with the least length of the list that an argument, or a field of an argument, is *)
+let asked_of_call : (callee -> expr list -> expr list * string list) ref = ref (fun _ _ -> ([], []))
+let on_call : (expr -> callee -> length:(int -> string option -> int) -> unit) option ref = ref None
 
 (* -- values and states ------------------------------------------------------------------ *)
 
@@ -1403,6 +1418,18 @@ and call fn (x : expr) c (xs : expr list) order any : value =
       (* a container a pure built-in gives back may be one it was given *)
       any ())
   | _ ->
+    (match !on_call with
+     | Some told when fn.record ->
+       let length i field =
+         let v = match value i, field with
+           | Obj r, Some f -> Option.value (FMap.find_opt (r, f) fn.cur.fields) ~default:Unknown
+           | v, None -> v
+           | _ -> Unknown in
+         match v with
+         | Obj o when has_len (obj fn o).oty -> max 0 (Option.value (fst (bounds fn fn.cur (len_of fn o))) ~default:0)
+         | _ -> 0 in
+       told x c ~length
+     | _ -> ());
     touch fn (Touches.of_call c xs) ~since:(since ("calls " ^ callee_text c));
     (match c with
      | Ctor _ -> any_value ~fresh:true fn x.ty text
@@ -2201,6 +2228,10 @@ let asked_about (body : stmt list) =
     | Compare (_, a, b) when open_ a && open_ b -> note a; note b
     | Chain (xs, _) when List.exists open_ xs -> List.iter note xs
     | Call (Builtin { info = { bcall = CMethod "pop"; _ }; _ }, l :: _, _) -> note l
+    | Call ((Func _ | Method _ | Super _) as c, xs, _) ->
+      let args, names = !asked_of_call c xs in
+      List.iter note args;
+      List.iter (fun f -> if not (Hashtbl.mem fields f) then begin Hashtbl.replace fields f (); grew := true end) names
     | _ -> () in
   let sets = ref [] in   (* what is assigned, and to what *)
   (* a counter of a while loop that ends at such a comparison: its range is a question too, as no
@@ -2237,7 +2268,7 @@ let forget (body : stmt list) =
           if Phys.mem expr_bounds y then Phys.replace expr_bounds y (None, None)) x) (block_exprs body);
   List.iter (iter_stmt (fun (s : stmt) -> Hashtbl.remove aug_bounds s.id)) body
 
-let walk ~name ~text ~(params : var list) (body : stmt list) =
+let walk ?key ~name ~text ~(params : var list) (body : stmt list) =
   let atoms = Hashtbl.create 64 in
   let log = if !C.file = None then None else Some (C.start name (fun a ->
       let i : atom_info = Hashtbl.find atoms a in
@@ -2261,7 +2292,18 @@ let walk ~name ~text ~(params : var list) (body : stmt list) =
        | Num { cs = [ (a, _) ]; _ } when not given -> Hashtbl.replace fn.unset a ()
        | Obj o when given && has_len v.vty -> ignore (len_of fn o)
        | _ -> ());
+      let x = match (if given && v.vty = TInt then !start_ints v else None) with Some (lo, hi) -> within fn ?lo ?hi v.vname | None -> x in
       fn.cur <- { fn.cur with vars = IMap.add v.vid x fn.cur.vars }) vars;
+  if !alone then
+    List.iter (fun (what, ty, least) ->
+        let long o = fn.cur <- with_len fn fn.cur o (L.atom (new_atom ~lo:least ~hi:len_max fn ("len(" ^ (obj fn o).oname ^ ")"))) in
+        match what with
+        | Parameter v -> (match IMap.find_opt v fn.cur.vars with Some (Obj o) when has_len (obj fn o).oty -> long o | _ -> ())
+        | Own f ->
+          let o = new_obj fn ty ("self." ^ f) in
+          if Hashtbl.mem fn.asked_fields f then Hashtbl.replace fn.asked_objs o ();
+          fn.cur <- { fn.cur with fields = FMap.add (0, f) (Obj o) fn.cur.fields };
+          long o) (Option.value (Option.bind key (Hashtbl.find_opt starts)) ~default:[]);
   (match block fn body with
   | () -> Option.iter (fun log -> C.funcs := (!cur_mod, log) :: !C.funcs) log
   | exception L.Big -> forget body);
@@ -2318,11 +2360,12 @@ let take_back (body : stmt list) =
       List.iter (fun t -> Phys.remove t y) [ nonzeros; counts; filled ])) (block_exprs body);
   List.iter (iter_stmt (fun (s : stmt) -> Hashtbl.remove aug_bounds s.id)) body
 
-let walk ~again ~name ~text ~params body =
+let walk_once = walk
+let walk ~key ~again ~name ~text ~params body =
   let anew () =
     if again then take_back body;
     Touches.given := [];
-    walk ~name ~text ~params body;
+    walk_once ~key ~name ~text ~params body;
     let answers_of = List.sort_uniq (fun (a, _) (b, _) -> compare a b) !Touches.given in
     Touches.given := [];
     match body with
@@ -2364,19 +2407,19 @@ let program ?(again = false) ~(text : string -> loc -> string) (p : program) =
       let () = enter_mod m.mod_name in
       left := max_module;
       let text = text m.source in
-      let one name params body = if has_questions body then walk ~again ~name ~text ~params body else if again then take_back body in
+      let one ~key name params body = if has_questions body then walk ~key ~again ~name ~text ~params body else if again then take_back body in
       let func name (f : func) =
         if f.extern = None then
           match f.mono with
-          | [] -> one name (vars f.fsig) f.body
-          | is -> List.iter (fun (_, (g : func)) -> one name (vars g.fsig) g.body) is in
+          | [] -> one ~key:(func_key f) name (vars f.fsig) f.body
+          | is -> List.iter (fun (_, (g : func)) -> one ~key:"" name (vars g.fsig) g.body) is in
       List.iter (function
           | IFunc f -> func f.name f
           | IClass c -> List.iter (fun (me : meth) ->
               let name = c.cname ^ "." ^ me.mname in
               match me.mmono with
-              | [] -> one name (vars me.msig) me.mbody
-              | is -> List.iter (fun (_, (g : meth)) -> one name (vars g.msig) g.mbody) is) c.methods
+              | [] -> one ~key:(meth_key me) name (vars me.msig) me.mbody
+              | is -> List.iter (fun (_, (g : meth)) -> one ~key:"" name (vars g.msig) g.mbody) is) c.methods
           | IConst _ | IEnum _ -> ()) m.items;
       List.iter (fun ((f : func), _) -> func (Printf.sprintf "%s (line %d)" f.name f.floc_.line) f) m.closures;
       List.iter (fun ((f : func), _) -> func (Printf.sprintf "%s (line %d)" f.name f.floc_.line) f) m.method_closures;
@@ -2384,6 +2427,13 @@ let program ?(again = false) ~(text : string -> loc -> string) (p : program) =
       | Some f when not (List.exists (function IFunc g -> g == f | _ -> false) m.items) -> func f.name f
       | _ -> ()) p.modules
   end
+
+(* One body again, whose answers are taken back first; for Entry_facts. (What was kept of the bodies walked is about the answers before) *)
+let again_of ~key ~name ~text ~params (body : stmt list) =
+  Hashtbl.reset walked;
+  left := max_module;
+  take_back body;
+  walk_once ~key ~name ~text ~params body
 
 (* What the back ends go by, from the tables they ask, for -X certificates: every check that is gone, and every range cut *)
 let relied_on () : C.answer list =

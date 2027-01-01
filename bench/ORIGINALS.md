@@ -116,8 +116,23 @@ pyperformance, without hints (three runs in turns; the older programs two):
 
 Geometric means of Snakehead / PyPy: 0.59 with the edited programs, 1.14 with the originals.
 
-The originals give Snakehead's inference less: the call and its arguments go through pyperf's `Runner` and `argparse`, which seems to leave
-the types open (not looked into). PyPy and CPython moved by 10% at most. This is what a user of these programs gets.
+PyPy and CPython moved by 10% at most. This is what a user of these programs got.
+
+**Why, and since 2027-01-01**: importing `argparse` made an `Any` of every field and every method's parameter, as its code stores attributes by names that
+it computes; `pyperf.perf_counter`, a name that pyperf only imports, kept the solver of types from running at all; and `BODIES[reference]`, with a key from the
+command line, made an `Any` of nbody's data. The compiler follows all three now ([flow-types.md](../docs/design/flow-types.md), 19); the programs and our `pyperf.py` are
+as they were. Milliseconds a call, before and after on one machine (a Xeon at 2.1 GHz):
+
+| program | before | now | before / PyPy | now / PyPy | VM with JIT, before | now |
+|---|---:|---:|---:|---:|---:|---:|
+| richards | 3.59 | 1.00 | 2.94 | 0.84 | 5.55 | 2.68 |
+| nqueens | 22.71 | 24.88 | 0.60 | 0.65 | 41.70 | 41.85 |
+| fannkuch | 50.25 | 49.52 | 0.65 | 0.62 | 142.58 | 142.92 |
+| nbody | 17.50 | 5.17 | 2.16 | 0.65 | 55.09 | 11.79 |
+| chaos | 5.62 | 3.82 | 0.67 | 0.44 | 10.49 | 9.55 |
+| deltablue | 0.43 | 0.20 | 1.39 | 0.63 | 0.66 | 0.49 |
+
+Geometric means: 1.15 of PyPy's time before, 0.63 now. (nqueens took 22.8 to 24.9 from run to run: its change is noise.) The VM with its JIT is slower than PyPy in all six, 1.49 times in the mean.
 
 are-we-fast-yet without hints and duum run the same code as before: no change but the machine's.
 

@@ -726,12 +726,12 @@ void recursion()
 // the first row of more, from a cursor that nothing holds afterwards
 SNK_SMALL list<str> first(::snk::sqlite3::Connection* con, str sql)
 {
-    SNK_DEF("first", 211, list<str>);  SNK_ROOTS(con, (::snk::sqlite3::Cursor*) execute_1);
+    SNK_DEF("first", 211, list<str>);  SNK_ROOTS((::snk::sqlite3::Cursor*) execute_1);
 
     // L213: return values_of(con.execute(sql).fetchone())
     ::snk::sqlite3::Cursor* execute_1 =
             con->execute(sql, ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
-            SNK_KEEP(execute_1); SNK_DROP(con); SNK_CHECK_GC(213);
+            SNK_KEEP(execute_1); SNK_CHECK_GC(213);
     Any fetchone_1 = execute_1->fetchone();  SNK_DROP(execute_1); SNK_CHECK(213);
     list<str> values_of_1 = std_sqlite3::values_of(fetchone_1);  SNK_CHECK(213);
     return values_of_1;
@@ -989,8 +989,8 @@ void shared()
 void many()
 {
     SNK_DEF("many", 312, void);
-    SNK_ROOTS((::snk::sqlite3::Connection*) con, (Int) total, (::snk::sqlite3::Cursor*) cur,
-            (Any) row, (Any) v, (::snk::sqlite3::Connection*) other, (list<std::tuple<str>>) comp,
+    SNK_ROOTS((::snk::sqlite3::Connection*) con, (Int) total, (Any) row, (Any) v,
+            (::snk::sqlite3::Connection*) other, (list<std::tuple<str>>) comp,
             (::snk::sqlite3::Cursor*) execute_1);
 
     ::snk::sqlite3::Connection* con =
@@ -1003,8 +1003,8 @@ void many()
             ::snk::sqlite3::Cursor* cur = con->execute(
                     py::format("select ", py::mod64(i, 40), " union all select 1000"),
                     ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
-                    SNK_KEEP(cur); SNK_CHECK(317);
-            Any row = cur->fetchone();  SNK_KEEP(row); SNK_DROP(cur); SNK_CHECK(318);
+                    SNK_CHECK(317);
+            Any row = cur->fetchone();  SNK_KEEP(row); SNK_CHECK(318);
             if (py::any_is_tuple(row)) {
                 // L320: v = row[0]
                 tuple_of<Any> tmp_1 = py::unbox_tuple(row, nullptr);  SNK_CHECK(320);

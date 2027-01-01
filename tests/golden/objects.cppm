@@ -10,6 +10,7 @@
 // tuples and frozen value dataclasses. The last line indexes past a list (IndexError).
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -32,10 +33,10 @@ struct Shape : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str name{};
-    Int sides{};
+    std::int64_t sides{};
 
     // L10: def __init__(self, name: str, sides: int) -> None:
-    SNK_SMALL void init_(str name, Int sides);
+    SNK_SMALL void init_(str name, std::int64_t sides);
 
     // L14: def describe(self) -> str:
     SNK_SMALL str describe();

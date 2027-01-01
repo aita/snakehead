@@ -2,7 +2,7 @@
 // The host of every load of this directory (<load>_run.cpp includes it after the imports, with
 // LOAD the script's module): the script's frame() under a host entry, once a frame, and a step
 // of the collector between two, as an engine does; it uses the script's objects inside entries alone and
-// says so (build(host_enters=True)). Prints report() on stdout (run.py is the CPython twin); with a second argument, the frames' times on stderr.
+// says so (enters = true in [host]). Prints report() on stdout (run.py is the CPython twin); with a second argument, the frames' times on stderr.
 //     <load> FRAMES [time]
 namespace {
 

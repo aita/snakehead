@@ -90,15 +90,15 @@ file heapq.cppm ../../stdlib/heapq.py
 file heapq.impl.cpp ../../stdlib/heapq.py
 file sort_listsort.cppm sort_listsort.py
 0 154 main()
-35 13 class Lcg:
-60 85 print(sorted(names, key=lambda s: keys[names.index(s)]))
-69 86 print(sorted(names, key=lambda s: keys[names.index(s)], reverse=True))
-78 88 idx.sort(key=lambda i: keys[i])
-86 92 print(sorted(words, key=len, reverse=True), sorted(words, key=len))
-100 94 print(sorted(pairs, key=lambda p: p[0], reverse=True))
-107 99 print(min(xs), max(xs), min(xs, key=lambda x: -x), max(xs, key=lambda x: -x))
-124 113 idx.sort(key=lambda i: xs[i])
-132 116 idx.sort(key=lambda i: xs[i], reverse=True)
+36 13 class Lcg:
+61 85 print(sorted(names, key=lambda s: keys[names.index(s)]))
+70 86 print(sorted(names, key=lambda s: keys[names.index(s)], reverse=True))
+79 88 idx.sort(key=lambda i: keys[i])
+87 92 print(sorted(words, key=len, reverse=True), sorted(words, key=len))
+101 94 print(sorted(pairs, key=lambda p: p[0], reverse=True))
+108 99 print(min(xs), max(xs), min(xs, key=lambda x: -x), max(xs, key=lambda x: -x))
+125 113 idx.sort(key=lambda i: xs[i])
+133 116 idx.sort(key=lambda i: xs[i], reverse=True)
 file sort_listsort.impl.cpp sort_listsort.py
 0 154 main()
 34 16 def __init__(self, seed: int) -> None:
@@ -210,36 +210,36 @@ f 343 350 116 <lambda>
 406 112 idx = [i for i in range(n)]
 408 113 idx.sort(key=lambda i: xs[i])
 410 114 row.append(index_signature(idx))
-412 115 idx = [i for i in range(n)]
-414 116 idx.sort(key=lambda i: xs[i], reverse=True)
-416 117 row.append(index_signature(idx))
-419 118 ys = list(xs)
-420 119 ys.sort()
-422 120 row.append(signature(ys))
-425 121 print(kind, row)
-f 354 428 103 big_cases
-431 124 def heapq_cases() -> None:
-441 125 nan = float("nan")
-442 126 xs = [3.0, nan, 1.0, 2.0, nan, 0.5]
-445 127 print(heapq.nsmallest(1, xs), heapq.nlargest(1, xs), heapq.nsmallest(6, xs), heapq.nlargest(9, xs))
-457 128 print(heapq.nsmallest(1, [nan, 1.0]), heapq.nlargest(1, [nan, 1.0]), heapq.nsmallest(0, xs))
-466 131 ys = [3.0, float("nan"), 1.0, 2.0]
-469 132 print(heapq.nsmallest(2, ys), heapq.nlargest(2, ys), heapq.nsmallest(3, [2, 1, 2, 1]))
-477 133 g = Lcg(11)
-478 134 total = 0
-479 135 for _ in range(2000):
-484 136 size = 2 + g.next() % 90
-486 137 zs: list[float] = []
-487 138 for _ in range(size):
-492 139 zs.append(float("nan") if g.next() % 10 == 0 else float(g.next() % 7))
-505 140 n = 2 + g.next() % size
-508 141 small = signature(heapq.nsmallest(n, zs))
-512 142 large = signature(heapq.nlargest(n, zs))
-515 143 total = (total * 31 + small * 7 + large) % 1000000007
-522 144 print("heap paths", total)
-f 432 523 124 heapq_cases
-526 147 def main() -> None:
-530 148 small_cases()
-531 149 heapq_cases()
-532 150 big_cases()
-f 527 533 147 main
+413 115 idx = [i for i in range(n)]
+415 116 idx.sort(key=lambda i: xs[i], reverse=True)
+417 117 row.append(index_signature(idx))
+420 118 ys = list(xs)
+421 119 ys.sort()
+423 120 row.append(signature(ys))
+427 121 print(kind, row)
+f 354 430 103 big_cases
+433 124 def heapq_cases() -> None:
+443 125 nan = float("nan")
+444 126 xs = [3.0, nan, 1.0, 2.0, nan, 0.5]
+447 127 print(heapq.nsmallest(1, xs), heapq.nlargest(1, xs), heapq.nsmallest(6, xs), heapq.nlargest(9, xs))
+459 128 print(heapq.nsmallest(1, [nan, 1.0]), heapq.nlargest(1, [nan, 1.0]), heapq.nsmallest(0, xs))
+468 131 ys = [3.0, float("nan"), 1.0, 2.0]
+471 132 print(heapq.nsmallest(2, ys), heapq.nlargest(2, ys), heapq.nsmallest(3, [2, 1, 2, 1]))
+479 133 g = Lcg(11)
+480 134 total = 0
+481 135 for _ in range(2000):
+486 136 size = 2 + g.next() % 90
+488 137 zs: list[float] = []
+489 138 for _ in range(size):
+494 139 zs.append(float("nan") if g.next() % 10 == 0 else float(g.next() % 7))
+507 140 n = 2 + g.next() % size
+510 141 small = signature(heapq.nsmallest(n, zs))
+515 142 large = signature(heapq.nlargest(n, zs))
+519 143 total = (total * 31 + small * 7 + large) % 1000000007
+523 144 print("heap paths", total)
+f 434 524 124 heapq_cases
+527 147 def main() -> None:
+531 148 small_cases()
+532 149 heapq_cases()
+533 150 big_cases()
+f 528 534 147 main

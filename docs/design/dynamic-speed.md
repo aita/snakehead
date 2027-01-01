@@ -103,7 +103,7 @@ before types are looked for, as an ordinary module leaves out a function without
 (`Unreached`). A name is mentioned as a name, an attribute, an import, in a class pattern, or by a str that is it
 (`getattr(o, "x")`); what a function mentions counts once the function itself is mentioned; a special method is its
 class's. Every function is kept where a name may be computed (`getattr(o, n)`, `vars()`, `dir()`, `__dict__`), and in a
-program with a host, `register=`, or modules that it loads.
+program with a host, `modules` in `[exports]`, or modules that it loads.
 
 **A record met again in the same run** (an empty list, dict or set, or a `None`, that a later statement fills). Since a run of
 dynamic code goes on past what it records, it may come to a second use of the same place with another class:
@@ -223,9 +223,11 @@ and a branch that it rules out is left out. A call that may pass several types, 
 At most four copies of a function, 64 of a program with those for constants.
 
 - The program is then loaded from the start with the copies, so the solver sees them: what a copy passes on has the types of its own
-  parameters, and its locals and result have theirs. That is about twice the loads for a program with such a function and such a call, and
-  nothing for any other. One that does not pass with the copies, or where a name
-  outside them is an `Any` that was none, is loaded once more without them. What is warned of is of the program as it is written.
+  parameters, and its locals and result have theirs. The loads go on from what the program without the copies came to (`Front.settled`): its
+  `Any`s, the names without the solver's hint and the declared attributes are the same again, as long as the solver has the same hint for the name, so only
+  what the copies change is looked for. (Found again from nothing, they took as many loads as the first time: duum 61 in all, now 33.) That is for a program
+  that took 16 loads and more, with the solver first: looked for anew, a few names more may lose their `Any` with the copies, so another takes about twice the loads, and one without such a function and such a call no more than before. One that does not
+  pass with the copies, or where a name outside them is an `Any` that was none, is loaded once more without them (one that went on is first looked at anew). What is warned of is of the program as it is written.
 - Which functions: one of a module's top, called by its name, and a method whose name one class alone defines. Not one that is
   used as a value (a str that is its name counts where the program looks something up by name or lists names: `getattr`, `vars()`, ...), bound twice, decorated (but `staticmethod` and `classmethod`), async or a generator; nor one with a def, a class, a lambda, an import,
   `global` or `nonlocal` in it, or that has a default that is neither a literal nor a name.
@@ -260,8 +262,8 @@ Inference is sound for the values that reach a name through code the compiler se
 | use | what it can do | rule |
 |---|---|---|
 | `o.m(x)`, `o.f = v` with `o` an `Any` | reach any class with that name | the name is constant: `x` and `v` join the parameter, or the field, of every class that has it |
-| `setattr(o, name, v)`, name not a constant | write any field | every field of the classes of marked modules is an `Any` |
-| `getattr(o, name)`, name not a constant | give any method, then called with anything | every parameter of those methods is an `Any` |
+| `setattr(o, name, v)`, name not a constant | write any field of `o` | every field of the classes that `o` may be of is an `Any` (section 4, "Names that are computed") |
+| `getattr(o, name)`, name not a constant | give any method of `o`, then called with anything | every parameter of the methods of those classes is an `Any` |
 | a function or a bound method as a value | called with anything | its parameters are `Any` (section 5 gives the typed body back) |
 | another module of the program | nothing unseen | none: the whole program is inferred at once |
 | a function a host may call, a REPL chunk | called with anything | as a function used as a value |
@@ -305,7 +307,7 @@ instructions, 2.5 s more of the checker's time.
 
 - **Whose name it is** (`Whose`, `Check.whose`): every class that defines it, in its body or by `self.pending = v`, has one type for it, one that an Any
   holds as it is (a number, a str, an object, or None beside one). Not a name that an object of a built-in type answers to (`Whose.built_in`), nor
-  any name of a program that has `setattr` with a computed name, `vars()` or `__dict__`, or that is typed at the prompt.
+  any name where `o` may be an object that a computed name is stored to (`setattr`, `vars()`, `__dict__`), or that is typed at the prompt.
 - **Of an object of a class that lacks it** (`d.count` of a `d` that is any of four data classes below `Record`): so too, asked of the classes below that
   one alone. A built-in type's names count for nothing there.
 - **A read** is the same look-up as it runs, so an object without the name says AttributeError. Its value is checked to be of the type. The C++
@@ -354,7 +356,8 @@ by copying. A copy that anything else can see is a wrong program. So:
    A list written in the operation that gives it (`h.xs = [i, 1]`, `rows.append([i])`, `f([i])` of a value `f`) has no other holder,
    so neither list is marked: `Opt.Lend` (`handing`) puts `dyn::hand` around the argument, with the levels of lists that are written there,
    and `dyn::handed_over` around the operation. The conversion finds the list among those handed at its own level of calls; the code that the
-   operation calls is at another, where the list is any other's (it may keep it), and a raise forgets them. Only for an operation that may
+   operation calls is at another, where the list is any other's (it may keep it), and a raise forgets them. So for what is put into a dict that typed
+   code has too (`d[k] = [i]`, `d.setdefault(k, []).append(i)`), in typed modules and in modules that a program loads too, where nothing else is marked so. Only for an operation that may
    reach typed code taking a list (an attribute, a method, a parameter of such a type, a typed list of lists). In instructions:
    `h.xs = [i, 1]` 1073 to 903 in C++ (no marks) and 3770 to 3943 in the VM; an `append([i, 1])` to a list of dynamic code 885 to 909 and 1371 to 1578.
 5. **A dict of dynamic code given where a hint says `dict[str, Any]`** becomes that dict: its values are `Any`s on both sides, and
@@ -432,9 +435,12 @@ the name another value, so the names it stores are collected before anything is 
 - **Typed code** calls such a method by the look-up too, with the arguments as they are written, and takes the result for the method's type. Where
   that is not possible yet it is an error: arguments or a result that no `Any` holds, the method read as a value, an object given as a
   Protocol that has the method. For a name that only a computed `setattr` may be, the method itself is taken there (docs/differences.md).
-- **`setattr` with a computed name**, or `setattr` as a value, may store any name: then every method is looked up. argparse's own such stores count
-  only where the program gives `parse_args` an object of its own. The prompt, which has not seen what comes, looks every method up.
+- **`setattr` with a computed name** may store any name, of the objects that it is used on alone: the next section. `setattr` as a value, which anything
+  may call, stores to any object: then every method is looked up. argparse's own such stores count only where the program gives `parse_args` an object of
+  its own. The prompt, which has not seen what comes, looks every method up.
 - **Before the arguments**: `o.step(f(o))` reads `o.step` and then runs `f`, for such a name. Where the arguments run nothing it is one call by name.
+  Where they do, the C++ holds the object itself in place of the method, if the method is its class's, and calls it as any other
+  (`Lexpr.kept_method`, `dyn::method_kept`): no method object is made.
 - **A function as a class attribute** (`take = other`, `take = lambda self, q: q`) is a method of the class's objects; a built-in or a class is not. The
   runtimes bind it where it is read (`of_class`), and a call passes the object without making the method object.
 - **A special method as a class attribute** (`__eq__ = same`): the class gets a def of the name that calls the value (`Dynamic.special_def`), so
@@ -447,6 +453,39 @@ the name another value, so the names it stores are collected before anything is 
   receiver goes through `method_there(o)`, which gives it back; its place keeps the type that it found to have the method.
 
 `tests/stored_methods_random_test.py` compares random classes with CPython.
+
+### Names that are computed
+
+`setattr(o, name, v)`, `getattr(o, name)`, `hasattr(o, name)`, `vars(o)` and `o.__dict__` may be of any attribute, but only of `o`. One of them
+used to take from the whole program what it knew: every method was looked up, every field was an `Any`, and the flow of types was not
+solved. Now the flow of types says which classes `o` may be of ([flow-types.md](flow-types.md), `Flow.of_any_name`), and the checker
+takes for unknown what is of those classes and of the ones above them (`Dynamic.know_names`):
+
+- **A store**, `vars(o)`, `o.__dict__`: their fields without a hint are `Any`s; a field with one tests what it is given, as ever.
+- **`setattr`** besides: their methods are looked up. The call asks whether the object has attributes of its own and calls the method directly if not.
+- **`getattr`**: the parameters of their methods are `Any`s, and their fields that an `Any` would hold as a copy.
+- **An `o` that may be anything**: every class of which an object has gone where the flow does not follow it. A parameter's hint that is a class
+  (`def flags(node: Node, names)`), a method's `self` and a local made by a call of a class (`p = Point(1, 2)`) say more.
+- **An `o` that may be a class** (`setattr(C, name, v)`), a program with a host, one that loads modules: nothing is known, as before.
+
+A field's name stands for the fields of that name in every class (`Anys.Field`), so `Options.name` made an `Any` makes `Node.name` one, if that has no hint.
+
+In ms, a program of 330 lines in mypy's style (types, visitors, `expand_type`, `is_subtype`), the best of 5 processes, before and after:
+
+| The program has once | with hints | | without | |
+|---|---:|---:|---:|---:|
+| no computed name | 0.12 | 0.12 | 0.20 | 0.20 |
+| `setattr(options, key, value)` | 1.29 | 0.12 | 1.18 | 0.20 |
+| the same in a method of `Options`, of `self` | 0.73 | 0.12 | | |
+| the same in a program with a dataclass | 1.28 | 0.12 | | |
+| `getattr(options, key)` | 0.38 | 0.12 | 0.46 | 0.20 |
+| `hasattr(options, key)`, `vars(options)` | 0.12 | 0.12 | 0.42 | 0.20 |
+| `options.__dict__[key] = v` | 0.49 | 0.30 | 0.48 | 0.20 |
+| `setattr(x, key, value)`, `x` anything | 1.31 | 0.56 | | |
+| `setattr(node, key, True)` of the types themselves | 1.30 | 0.57 | | |
+
+(0.30: the fields named `items` are `Any`s, as the dict that `__dict__` gives has a method of the name.) `tests/computed_names_random_test.py` compares
+random programs with CPython.
 
 ## 5. Tested entries
 

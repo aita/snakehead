@@ -79,7 +79,6 @@ struct Left : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // L22: def __init__(self, n: int) -> None:
     SNK_SMALL void init_(Int n);
@@ -95,7 +94,6 @@ struct Right : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str s{};
-    Any dyn_attrs_{};
 
     // L30: def __init__(self, s: str) -> None:
     SNK_SMALL void init_(str s);
@@ -110,12 +108,11 @@ struct Right : Object {
 struct Loose : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L38: def rank(self, other):
     SNK_SMALL str rank(std::variant<Left*, Loose*, Right*> other);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L42: class Best[T]:

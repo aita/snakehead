@@ -30,7 +30,6 @@ export namespace snk::dynamic_compare_types {
 struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L7: def __eq__(self, o):
     SNK_SMALL bool eq_(Any o);
@@ -38,35 +37,32 @@ struct C : Object {
     // L10: def __ne__(self, o):
     SNK_SMALL bool ne_(Any o);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L14: class A:
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L38: class N:
 struct N : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L39: def __ne__(self, o):
     SNK_SMALL bool ne_(Any o);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L50: class N2:
 struct N2 : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L51: def __ne__(self, o):
     SNK_SMALL bool ne_(Any o);
@@ -74,16 +70,15 @@ struct N2 : Object {
     // L54: def __eq__(self, o):
     SNK_SMALL bool eq_(Any o);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L58: class A2:
 struct A2 : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L18: def f(a, b):

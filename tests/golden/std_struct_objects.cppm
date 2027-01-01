@@ -29,7 +29,6 @@ struct I : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any v{};
-    Any dyn_attrs_{};
 
     // L9: def __init__(self, v):
     SNK_SMALL void init_(Any v);
@@ -44,36 +43,33 @@ struct I : Object {
 struct F : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L17: def __float__(self):
     SNK_SMALL double snk_u_ZuZufloat_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L21: class B:
 struct B : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L22: def __bool__(self):
     SNK_SMALL bool snk_u_ZuZubool_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L26: class Raises:
 struct Raises : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L27: def __index__(self):
     Int snk_u_ZuZuindex_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L74: class Grow:
@@ -82,7 +78,6 @@ struct Grow : Object {
     static const py::Descriptor descriptor;
     Any b{};
     Any grow{};
-    Any dyn_attrs_{};
 
     // L75: def __init__(self, b, grow):
     SNK_SMALL void init_(Any b, Any grow);

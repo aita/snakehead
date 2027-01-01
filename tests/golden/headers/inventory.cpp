@@ -11,16 +11,16 @@
 namespace snk::inventory {
 
 // L30: def __init__(self, kind: Kind, count: int) -> None:
-SNK_SMALL void Stock::init_(Kind kind, Int count)
+SNK_SMALL void Stock::init_(Kind kind, std::int64_t count)
 {
     this->kind = kind;
-    this->count = py::stored<Int>(this, count);
+    this->count = count;
 }
 
 // L34: def take(self, n: int) -> int:
-Int Stock::take(Int n)
+std::int64_t Stock::take(std::int64_t n)
 {
-    SNK_DEF("take", 34, Int);
+    SNK_DEF("take", 34, std::int64_t);
 
     if (n > this->count) {
         // L36: raise StockError()

@@ -1,80 +1,113 @@
 snakehead-sourcemap 1
+file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
+25 18 def attributes(f: Any, /) -> Any:
+file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
+file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
+29 11 def note(module, docs):
+36 12 for name in docs:
+48 13 held = _noted.setdefault(name, [])
+52 14 if (module, docs[name]) not in held:  # (each line of the prompt says it again)
+57 15 held.append((module, docs[name]))
+68 47 def module_of(x):
+75 48 """x.__module__, x maybe a function"""
+81 49 if isinstance(x, type):
+86 50 return x.__module__
+89 51 name = getattr(x, "__qualname__", None)
+91 52 if name is None:
+93 53 return type(x).__module__
+97 54 own = attributes(x)
+100 55 if own is not None and "__module__" in own:
+104 56 return own["__module__"]
+109 57 found = _noted.get(name)
+111 58 if found is None:
+113 59 raise TypeError(f"the __module__ of '{name}' is not supported by Snakehead yet")
+123 60 if len(found) > 1:
+129 62 f"the __module__ of '{name}', which several modules define, is not supported by Snakehead yet"
+130 61 raise TypeError(
+131 62 f"the __module__ of '{name}', which several modules define, is not supported by Snakehead yet"
+136 64 return found[0][0]
+166 6 from _dyn_class_parts import attributes
+170 0 
+173 8 _noted = {}
+179 6 from _dyn_class_parts import attributes
 file dynamic_none_classes.cppm dynamic_none_classes.py
 52 9 class P:
-69 26 class D:
-95 34 class Base:
-110 42 class Below(Base):
-124 50 class Prop:
-154 74 def inner(z: int = None) -> int:
-170 88 print(cb(), cb(None), cb(lambda q: 1 if q is None else 2))
+68 26 class D:
+93 34 class Base:
+107 42 class Below(Base):
+121 50 class Prop:
+150 74 def inner(z: int = None) -> int:
+166 88 print(cb(), cb(None), cb(lambda q: 1 if q is None else 2))
 file dynamic_none_classes.impl.cpp dynamic_none_classes.py
-28 10 def __init__(self, n: int) -> None:
-30 11 self.n = n
-34 9 class P:
-f 35 43 9 __repr__
-g 56
-g 78
-84 35 def run(self, p: P = None) -> str:
-86 36 return "base" if p is None else "p"
-90 38 def get(self) -> int:
-92 39 return None
-96 43 def run(self, p: P = None) -> str:
-100 44 return super().run(p) + "!"
-f 97 101 43 run
-104 46 def get(self) -> int:
-106 47 return 4
-110 51 def __init__(self) -> None:
-112 52 self._v: int = 0
-116 55 def v(self) -> int:
-118 56 return self._v
-122 59 def v(self, v: int) -> None:
-124 60 self._v = v
-128 14 def num(i: int) -> int | None:
-130 15 return i if i > 0 else None
-134 18 def tried(f: Callable[[], object]) -> None:
-138 19 try:
-140 20 print("gives", f())
-l 139 142
-144 22 print(type(e).__name__, e)
-l 143 146
-f 135 147 18 tried
-149 74 def inner(z: int = None) -> int:
-151 75 return 0 if z is None else z
-155 73 def outer(k: int = None) -> None:
-159 74 def inner(z: int = None) -> int:
-163 77 print(inner(), inner(k), inner(None), inner(7))
-f 156 169 73 outer
-172 84 def cb(f: Callable[[int], int] = None) -> int:
-177 85 return -1 if f is None else f(None)
-f 173 185 84 cb
-188 91 def one(i: int) -> int:
-190 92 return 8 if i is None else i
-193 88 print(cb(), cb(None), cb(lambda q: 1 if q is None else 2))
-199 63 print(D(), D(1), D(b=None, g=None))
-226 64 for b in [Base(), Below()]:
-232 65 print(b.run(), b.run(None), b.run(P(1)), b.get())
-246 66 p = Prop()
-249 67 p.v = None
-252 68 print(p.v)
-255 69 p.v = 3
-258 70 print(p.v + 1)
-264 80 outer()
-265 81 outer(2)
-268 88 print(cb(), cb(None), cb(lambda q: 1 if q is None else 2))
-274 95 print(cb(one))
-f 200 276 1 <module>
-280 63 print(D(), D(1), D(b=None, g=None))
-g 369
-370 63 print(D(), D(1), D(b=None, g=None))
-g 373
-374 63 print(D(), D(1), D(b=None, g=None))
-g 464
-465 63 print(D(), D(1), D(b=None, g=None))
-g 469
-470 63 print(D(), D(1), D(b=None, g=None))
-g 483
-484 63 print(D(), D(1), D(b=None, g=None))
-g 488
-489 63 print(D(), D(1), D(b=None, g=None))
-g 506
-507 63 print(D(), D(1), D(b=None, g=None))
+29 10 def __init__(self, n: int) -> None:
+31 11 self.n = n
+35 9 class P:
+f 36 63 9 __repr__
+g 76
+g 98
+104 35 def run(self, p: P = None) -> str:
+106 36 return "base" if p is None else "p"
+110 38 def get(self) -> int:
+112 39 return None
+116 43 def run(self, p: P = None) -> str:
+120 44 return super().run(p) + "!"
+f 117 121 43 run
+124 46 def get(self) -> int:
+126 47 return 4
+130 51 def __init__(self) -> None:
+132 52 self._v: int = 0
+136 55 def v(self) -> int:
+138 56 return self._v
+142 59 def v(self, v: int) -> None:
+144 60 self._v = v
+148 14 def num(i: int) -> int | None:
+150 15 return i if i > 0 else None
+154 18 def tried(f: Callable[[], object]) -> None:
+158 19 try:
+160 20 print("gives", f())
+l 159 162
+164 22 print(type(e).__name__, e)
+l 163 166
+f 155 167 18 tried
+169 74 def inner(z: int = None) -> int:
+171 75 return 0 if z is None else z
+175 73 def outer(k: int = None) -> None:
+179 74 def inner(z: int = None) -> int:
+183 77 print(inner(), inner(k), inner(None), inner(7))
+f 176 189 73 outer
+192 84 def cb(f: Callable[[int], int] = None) -> int:
+197 85 return -1 if f is None else f(None)
+f 193 205 84 cb
+208 91 def one(i: int) -> int:
+210 92 return 8 if i is None else i
+213 88 print(cb(), cb(None), cb(lambda q: 1 if q is None else 2))
+219 5 from dataclasses import dataclass
+245 63 print(D(), D(1), D(b=None, g=None))
+260 64 for b in [Base(), Below()]:
+266 65 print(b.run(), b.run(None), b.run(P(1)), b.get())
+280 66 p = Prop()
+283 67 p.v = None
+286 68 print(p.v)
+289 69 p.v = 3
+292 70 print(p.v + 1)
+300 80 outer()
+301 81 outer(2)
+304 88 print(cb(), cb(None), cb(lambda q: 1 if q is None else 2))
+310 95 print(cb(one))
+f 220 312 1 <module>
+316 5 from dataclasses import dataclass
+g 402
+403 5 from dataclasses import dataclass
+g 406
+407 5 from dataclasses import dataclass
+g 495
+496 5 from dataclasses import dataclass
+g 500
+501 5 from dataclasses import dataclass
+g 513
+514 5 from dataclasses import dataclass
+g 518
+519 5 from dataclasses import dataclass
+g 536
+537 5 from dataclasses import dataclass

@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file dynamic_match_args.cppm dynamic_match_args.py
 27 3 class Node:
-41 6 class Sub(Node): pass
-49 7 class Other(Node):
-57 9 class Empty:
-66 25 class Expr:
+40 6 class Sub(Node): pass
+48 7 class Other(Node):
+56 9 class Empty:
+64 25 class Expr:
 file dynamic_match_args.impl.cpp dynamic_match_args.py
 26 5 def __init__(self, op, *args): self.op, self.args = op, args
 f 27 36 5 __init__
@@ -53,5 +53,5 @@ l 1057 1058
 l 1059 1060
 f 940 1061 1 <module>
 1065 0 
-g 1147
-g 1217
+g 1145
+g 1213

@@ -595,12 +595,12 @@ SNK_SMALL bytes GzipFile::_snk_packed(bytes data)
 // L305: def _pack_waiting(self) -> bytes:
 bytes GzipFile::_pack_waiting()
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this, (bytes) data);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this);
 
     if (this->_deflate == none || !(this->_waits != 0)) {
         return py::bytes_literal<"">();
     }
-    bytes data = py::bytes_literal<"">().join(this->_waiting);  SNK_KEEP(data);
+    bytes data = py::bytes_literal<"">().join(this->_waiting);
     this->_waiting = py::stored<list<bytes>>(this, list<bytes>::to_fill());
     this->_waits = 0;
     this->_crc = py::stored<Int>(this, ::snk::zlib::crc32(data, this->_crc));
@@ -791,7 +791,7 @@ Int GzipFile::seek(Int offset, Int whence)
 {
     SNK_LIB_DEF_RECURSIVE(Int);
 
-    _check_not_closed();  SNK_CHECK(379);  SNK_ROOTS(this, offset, whence, (Int) seek_1);
+    _check_not_closed();  SNK_CHECK(379);  SNK_ROOTS(this, offset, (Int) seek_1);
     if (this->_gzip != none) {
         // L381: return self._gzip.seek(offset, whence)
         SNK_REQUIRE(py::not_none_attr_ok(this->_gzip, "seek"), 381);
@@ -805,7 +805,6 @@ Int GzipFile::seek(Int offset, Int whence)
         // L385: raise ValueError("Seek from end not supported")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("Seek from end not supported"))), 385);
     }
-            SNK_DROP(whence);
     if (offset < this->_written) {
         // L387: raise OSError("Negative seek in write mode")
         SNK_RAISE(py::exception_with<OSError>(py::box(str("Negative seek in write mode"))), 387);

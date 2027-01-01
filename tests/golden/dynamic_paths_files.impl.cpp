@@ -133,10 +133,10 @@ Any lambda_closure_5::operator()()
     SNK_DEF("<lambda>", 15, Any);
 
     // L15: len(glob.glob(q))
-    str tmp_1 = py::dyn::to_str(q->value);  SNK_CHECK(15);  SNK_ROOTS((list<str>) glob_1);
+    str tmp_1 = py::dyn::to_str(q->value);  SNK_CHECK(15);
     list<str> glob_1 = ::snk::glob::glob(tmp_1,
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
-            std::in_place_index<2>}, false, false);  SNK_KEEP(glob_1); SNK_CHECK_GC(15);
+            std::in_place_index<2>}, false, false);  SNK_CHECK(15); SNK_GC_WITH(glob_1);
     return py::box(py::len(glob_1));
 }
 

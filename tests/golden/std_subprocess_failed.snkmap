@@ -2665,40 +2665,40 @@ l 353 376
 l 377 380
 f 239 381 23 shown
 384 38 def start(case: int) -> None:
-410 39 if case == 0:
-412 40 subprocess.Popen(["cat"], stdin=PIPE, stdout=io.BytesIO())
-435 41 elif case == 1:
-437 42 subprocess.Popen(["cat"], stdin=PIPE, stdout=PIPE, stderr=io.BytesIO())
-461 43 elif case == 2:
-463 44 subprocess.Popen(["no-such-program"], stdin=PIPE, stdout=PIPE, stderr=PIPE)
-486 45 elif case == 3:
-488 46 subprocess.Popen(["cat"], stdin=PIPE, stdout=io.BytesIO(), text=True)
-511 47 elif case == 4:
-513 48 subprocess.Popen(["cat"], stdin=PIPE, stdout=PIPE, stderr=io.BytesIO(), text=True)
-537 49 elif case == 5:
-540 50 subprocess.Popen(["no-such-program"], stdin=PIPE, stdout=PIPE, stderr=PIPE, text=True)
-565 52 subprocess.run(["cat"], input=b"a", stdout=io.BytesIO())
-f 385 592 38 start
-595 55 def leaks() -> None:
-601 56 fds = "/proc/self/fd" if os.path.exists("/proc/self/fd") else "/dev/fd"
-605 57 for case in range(7):
-609 58 before = len(os.listdir(fds))
-613 59 told = ""
-614 60 for _ in range(20):
-617 61 try:
-618 62 start(case)
-l 618 619
-621 64 told = f"{type(e).__name__}: {e}"
-l 620 650
-654 65 print(case, told, "descriptors left:", len(os.listdir(fds)) - before)
-f 596 661 55 leaks
-664 1 """check_output() with an input of None, the repr of the exceptions with a command, and what a start that fails
-670 4 import io
-671 5 import os
-672 6 import subprocess
-673 7 from subprocess import PIPE, CalledProcessError, TimeoutExpired
-675 68 empty()
-676 69 shown()
-677 70 leaks()
-f 665 678 1 <module>
-682 1 """check_output() with an input of None, the repr of the exceptions with a command, and what a start that fails
+388 39 if case == 0:
+390 40 subprocess.Popen(["cat"], stdin=PIPE, stdout=io.BytesIO())
+412 41 elif case == 1:
+414 42 subprocess.Popen(["cat"], stdin=PIPE, stdout=PIPE, stderr=io.BytesIO())
+437 43 elif case == 2:
+439 44 subprocess.Popen(["no-such-program"], stdin=PIPE, stdout=PIPE, stderr=PIPE)
+461 45 elif case == 3:
+463 46 subprocess.Popen(["cat"], stdin=PIPE, stdout=io.BytesIO(), text=True)
+485 47 elif case == 4:
+487 48 subprocess.Popen(["cat"], stdin=PIPE, stdout=PIPE, stderr=io.BytesIO(), text=True)
+510 49 elif case == 5:
+513 50 subprocess.Popen(["no-such-program"], stdin=PIPE, stdout=PIPE, stderr=PIPE, text=True)
+537 52 subprocess.run(["cat"], input=b"a", stdout=io.BytesIO())
+f 385 564 38 start
+567 55 def leaks() -> None:
+573 56 fds = "/proc/self/fd" if os.path.exists("/proc/self/fd") else "/dev/fd"
+577 57 for case in range(7):
+581 58 before = len(os.listdir(fds))
+585 59 told = ""
+586 60 for _ in range(20):
+589 61 try:
+590 62 start(case)
+l 590 591
+593 64 told = f"{type(e).__name__}: {e}"
+l 592 622
+626 65 print(case, told, "descriptors left:", len(os.listdir(fds)) - before)
+f 568 633 55 leaks
+636 1 """check_output() with an input of None, the repr of the exceptions with a command, and what a start that fails
+642 4 import io
+643 5 import os
+644 6 import subprocess
+645 7 from subprocess import PIPE, CalledProcessError, TimeoutExpired
+647 68 empty()
+648 69 shown()
+649 70 leaks()
+f 637 650 1 <module>
+654 1 """check_output() with an input of None, the repr of the exceptions with a command, and what a start that fails

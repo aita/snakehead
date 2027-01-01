@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -63,10 +64,10 @@ export namespace snk::dynamic_hints_optional {
 struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L8: def __init__(self, n: int):
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -81,19 +82,19 @@ struct Vector : Object {
             snakehead::unfilled<snakehead::list<snakehead::Optional<snakehead::Int>>>();
 
     // L40: def __init__(self, size: int = 0):
-    SNK_SMALL void init_(Int size = 0);
+    SNK_SMALL void init_(std::int64_t size = 0);
 
     // L44: def at(self, i: int) -> T | None:
-    SNK_SMALL Optional<T> at(Int i);
+    SNK_SMALL Optional<T> at(std::int64_t i);
 
     // L47: def put(self, i: int, x: T) -> None:
-    SNK_SMALL void put(Int i, T x);
+    SNK_SMALL void put(std::int64_t i, T x);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L40: def __init__(self, size: int = 0):
-template <class T> SNK_SMALL void Vector<T>::init_(Int size)
+template <class T> SNK_SMALL void Vector<T>::init_(std::int64_t size)
 {
     SNK_DEF("__init__", 40, void);
 
@@ -102,20 +103,20 @@ template <class T> SNK_SMALL void Vector<T>::init_(Int size)
     if (size == 0) {
         value_1 = Optional<list<Optional<T>>>{py::nothing};
     } else {
-        list<Optional<T>> value_2 = list<Optional<T>>{py::none_of<T>()} * size;
-                SNK_CHECK(41); SNK_GC_WITH(this, size, value_2);
+        list<Optional<T>> value_2 = list<Optional<T>>::filled(size, py::none_of<T>());
+                SNK_CHECK(41); SNK_GC_WITH(this, value_2);
         value_1 = Optional<list<Optional<T>>>{py::some, value_2};
     }
     this->items = py::stored<Optional<list<Optional<T>>>>(this, value_1);
     // L42: self.pairs: list[int | None] = [None] * size * 2
-    list<Optional<Int>> value_3 = list<Optional<Int>>{Optional<Int>{py::nothing}} * size;
+    list<Optional<Int>> value_3 = list<Optional<Int>>::filled(size, Optional<Int>{py::nothing});
             SNK_CHECK(42); SNK_GC_WITH(this, value_3);
     list<Optional<Int>> value_4 = value_3 * 2;  SNK_CHECK(42); SNK_GC_WITH(this, value_4);
     this->pairs = py::stored<list<Optional<Int>>>(this, value_4);
 }
 
 // L44: def at(self, i: int) -> T | None:
-template <class T> SNK_SMALL Optional<T> Vector<T>::at(Int i)
+template <class T> SNK_SMALL Optional<T> Vector<T>::at(std::int64_t i)
 {
     SNK_DEF_LEAF("at", 44, Optional<T>);
 
@@ -127,14 +128,14 @@ template <class T> SNK_SMALL Optional<T> Vector<T>::at(Int i)
 }
 
 // L47: def put(self, i: int, x: T) -> None:
-template <class T> SNK_SMALL void Vector<T>::put(Int i, T x)
+template <class T> SNK_SMALL void Vector<T>::put(std::int64_t i, T x)
 {
     SNK_DEF("put", 47, void);
 
     if (this->items == none) {
         // L49: self.items = [None] * max(i + 1, 4)
-        list<Optional<T>> value_1 = list<Optional<T>>{py::none_of<T>()} * py::max_of<Int>(i + 1, 4);
-                SNK_CHECK(49); SNK_GC_WITH(this, i, x, value_1);
+        list<Optional<T>> value_1 = list<Optional<T>>::filled(py::max_of<Int>(i + 1, 4),
+                py::none_of<T>());  SNK_CHECK(49); SNK_GC_WITH(this, x, value_1);
         this->items = py::stored<Optional<list<Optional<T>>>>(this,
                 Optional<list<Optional<T>>>{py::some, value_1});
     }
@@ -160,11 +161,11 @@ template <class T> const py::Descriptor Vector<T>::descriptor{"Vector", nullptr,
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
     py::member<Node> left{};
 
     // L61: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     // L65: def succ(self) -> "Node | None":
     SNK_SMALL Node* succ();
@@ -360,19 +361,19 @@ inline Walk<Int>* walk{};
 inline Tree<Int, str>* t{};
 
 // L12: def pick(i: int) -> P | None:
-SNK_SMALL P* pick(Int i);
+SNK_SMALL P* pick(std::int64_t i);
 
 // L16: def show(p: P) -> int:
-SNK_SMALL Int show(P* p);
+SNK_SMALL std::int64_t show(P* p);
 
 // L20: def num(i: int) -> int | None:
-SNK_SMALL Optional<Int> num(Int i);
+SNK_SMALL Optional<Int> num(std::int64_t i);
 
 // L24: def inc(i: int) -> int:
 SNK_SMALL Int inc(Optional<Int> i);
 
 // L69: def go(z: Node, c: bool) -> int:
-SNK_SMALL Int go(Node* z, bool c);
+SNK_SMALL std::int64_t go(Node* z, bool c);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

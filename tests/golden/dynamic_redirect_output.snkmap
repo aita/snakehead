@@ -2213,29 +2213,55 @@ g 8730
 8731 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 8734
 8735 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+file snakehead_group_parts.cppm ../../stdlib/snakehead_group_parts.py
+file snakehead_group_parts.impl.cpp ../../stdlib/snakehead_group_parts.py
+24 10 _rest: list[Callable[[BaseException, Callable[[BaseException], bool]], BaseException | None]] = []
 file contextlib.cppm ../../stdlib/contextlib.py
 file contextlib.impl.cpp ../../stdlib/contextlib.py
+48 34 from snakehead_group_parts import group_size, rest_of
+file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
+file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
+file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
+27 6 from _dyn_class_parts import attributes
+31 0 
+34 8 _noted = {}
+40 6 from _dyn_class_parts import attributes
+file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
+file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
+39 15 from _dyn_class_parts import attributes as _attributes
+43 16 from _dyn_docs import doc_of as _doc_of
+44 0 
+50 18 _missing = object()
+53 21 def reduce(function, iterable, initial=_missing, /):
+57 38 _kwd_mark = (object(),)
+62 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+69 15 from _dyn_class_parts import attributes as _attributes
 file _dyn_contextlib.cppm ../../stdlib/_dyn_contextlib.py
-36 83 class RedirectStream:
-65 99 class redirect_stdout(RedirectStream):
-74 113 class redirect_stderr(RedirectStream):
+36 205 class RedirectStream:
+65 221 class redirect_stdout(RedirectStream):
+74 235 class redirect_stderr(RedirectStream):
 file _dyn_contextlib.impl.cpp ../../stdlib/_dyn_contextlib.py
-32 86 def __init__(self, new_target):
-41 87 if not hasattr(new_target, "_snk_redirect"):
-47 88 raise TypeError(f"the output goes to an io.StringIO or an open file here, not to {type(new_target).__name__!r}")
-54 89 self._new_target = new_target
-58 91 def __enter__(self):
-68 92 self._new_target._snk_redirect(self._snk_which, True)
-72 93 return self._new_target
-76 95 def __exit__(self, exctype, excinst, exctb):
-86 96 self._new_target._snk_redirect(self._snk_which, False)
-93 0 
-99 84 _snk_which = 1
-102 116 _snk_which = 2
-108 0 
-g 175
-g 178
-g 181
+33 208 def __init__(self, new_target):
+42 209 if not hasattr(new_target, "_snk_redirect"):
+48 210 raise TypeError(f"the output goes to an io.StringIO or an open file here, not to {type(new_target).__name__!r}")
+55 211 self._new_target = new_target
+59 213 def __enter__(self):
+69 214 self._new_target._snk_redirect(self._snk_which, True)
+73 215 return self._new_target
+77 217 def __exit__(self, exctype, excinst, exctb):
+87 218 self._new_target._snk_redirect(self._snk_which, False)
+94 11 from _dyn_functools import update_wrapper
+99 0 
+103 206 _snk_which = 1
+106 238 _snk_which = 2
+112 11 from _dyn_functools import update_wrapper
+g 179
+180 11 from _dyn_functools import update_wrapper
+g 182
+183 11 from _dyn_functools import update_wrapper
+g 185
+186 11 from _dyn_functools import update_wrapper
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 40 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
@@ -3037,65 +3063,65 @@ f 41 66 35 capture
 69 39 def add(x, y): print("adding", x, y); return x + y
 f 70 77 39 add
 80 3 import io, contextlib, sys
-128 0 
-130 4 buf = io.StringIO()
-137 5 with contextlib.redirect_stdout(buf):
-141 6 print("hidden"); print(1, 2, sep="-", end="!\n")
-l 140 143
-145 7 print("shown", repr(buf.getvalue()))
-148 13 f = StringIO()
-156 14 with redirect_stdout(f) as g:
-162 15 say(); sys.stdout.write("w\n")
-167 16 print("now", len(f.getvalue()), file=sys.stderr)
-173 17 f.write("own\n"); print("after")
-l 159 178
-180 18 print(f.getvalue().split(), g is f)
-189 19 e = StringIO()
-195 20 with redirect_stderr(e): print("err", file=sys.stderr); sys.stderr.write("x")
-l 198 203
-205 21 print(repr(e.getvalue()))
-208 22 b = StringIO()
-215 23 with redirect_stdout(b), redirect_stderr(b):
-226 24 print("1"); print("2", file=sys.stderr); print("3")
-l 225 229
-l 218 230
-232 25 print(repr(b.getvalue()))
-235 26 a1, a2 = StringIO(), StringIO()
-250 27 with redirect_stdout(a1):
-254 28 print("a")
-256 29 with redirect_stdout(a2): print("b")
-l 260 262
-263 30 print("c")
-l 253 264
-266 31 print(repr(a1.getvalue()), repr(a2.getvalue()))
-271 32 try:
-273 33 with redirect_stdout(a1): print("d"); raise ValueError("v")
-l 277 280
-l 272 281
-283 34 except ValueError as x: print("caught", x, repr(a1.getvalue()))
-l 282 287
-289 40 print(capture(add, 1, 2))
-g 295
-296 40 print(capture(add, 1, 2))
-306 42 import contextlib, io, os, sys, tempfile
-310 43 p = os.path.join(tempfile.gettempdir(), "snk_redirect.txt")
-321 44 with open(p, "w") as f, contextlib.redirect_stdout(f):
-340 45 print("to file"); f.write("own\n"); print("end")
-l 339 348
-l 331 349
-351 46 with open(p) as f: print(f.read().split("\n"))
-l 361 369
-370 47 os.remove(p)
-374 48 with open(os.devnull, "w") as n:
-387 49 with contextlib.redirect_stdout(n): print("gone")
-l 391 393
-l 383 394
-397 50 with contextlib.redirect_stdout(sys.stderr): print("to stderr"); print("and", file=sys.stderr)
-l 403 406
-408 51 r = contextlib.redirect_stdout(io.StringIO())
-419 52 with r as s: print("x"); print("y")
-l 420 425
-427 53 print(repr(s.getvalue()))
-433 54 s.seek(0); print(s.readline(), end=""); print(s.read(), end="")
-f 81 441 1 <module>
-445 3 import io, contextlib, sys
+129 0 
+131 4 buf = io.StringIO()
+138 5 with contextlib.redirect_stdout(buf):
+142 6 print("hidden"); print(1, 2, sep="-", end="!\n")
+l 141 144
+146 7 print("shown", repr(buf.getvalue()))
+149 13 f = StringIO()
+157 14 with redirect_stdout(f) as g:
+163 15 say(); sys.stdout.write("w\n")
+168 16 print("now", len(f.getvalue()), file=sys.stderr)
+174 17 f.write("own\n"); print("after")
+l 160 179
+181 18 print(f.getvalue().split(), g is f)
+190 19 e = StringIO()
+196 20 with redirect_stderr(e): print("err", file=sys.stderr); sys.stderr.write("x")
+l 199 204
+206 21 print(repr(e.getvalue()))
+209 22 b = StringIO()
+216 23 with redirect_stdout(b), redirect_stderr(b):
+227 24 print("1"); print("2", file=sys.stderr); print("3")
+l 226 230
+l 219 231
+233 25 print(repr(b.getvalue()))
+236 26 a1, a2 = StringIO(), StringIO()
+251 27 with redirect_stdout(a1):
+255 28 print("a")
+257 29 with redirect_stdout(a2): print("b")
+l 261 263
+264 30 print("c")
+l 254 265
+267 31 print(repr(a1.getvalue()), repr(a2.getvalue()))
+272 32 try:
+274 33 with redirect_stdout(a1): print("d"); raise ValueError("v")
+l 278 281
+l 273 282
+284 34 except ValueError as x: print("caught", x, repr(a1.getvalue()))
+l 283 288
+290 40 print(capture(add, 1, 2))
+g 296
+297 40 print(capture(add, 1, 2))
+307 42 import contextlib, io, os, sys, tempfile
+311 43 p = os.path.join(tempfile.gettempdir(), "snk_redirect.txt")
+322 44 with open(p, "w") as f, contextlib.redirect_stdout(f):
+341 45 print("to file"); f.write("own\n"); print("end")
+l 340 349
+l 332 350
+352 46 with open(p) as f: print(f.read().split("\n"))
+l 362 370
+371 47 os.remove(p)
+375 48 with open(os.devnull, "w") as n:
+388 49 with contextlib.redirect_stdout(n): print("gone")
+l 392 394
+l 384 395
+398 50 with contextlib.redirect_stdout(sys.stderr): print("to stderr"); print("and", file=sys.stderr)
+l 404 407
+409 51 r = contextlib.redirect_stdout(io.StringIO())
+420 52 with r as s: print("x"); print("y")
+l 421 426
+428 53 print(repr(s.getvalue()))
+434 54 s.seek(0); print(s.readline(), end=""); print(s.read(), end="")
+f 81 442 1 <module>
+446 3 import io, contextlib, sys

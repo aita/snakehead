@@ -1011,7 +1011,7 @@ every test program). What strict mypy rejects for implicit `Any`, Snakehead reje
 
 Two gaps were closed with it:
 
-- `# type: ignore` and type comments are rejected: mypy reports an ignore it does not need
+- `# type: ignore` and type comments are rejected in typed code (in dynamic code, `# snakehead: dynamic`, they are comments): mypy reports an ignore it does not need
   (`warn_unused_ignores`) and checks a type comment Snakehead never reads (`strict_type_ignore.py`,
   `strict_type_comment.py`);
 - no implicit re-export (`no_implicit_reexport`): a name a module imports is another module's
@@ -1120,9 +1120,7 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   the last run. So a body is checked in one run and in none after it, of this load of the program or of a later one, where its module and
   those it imports leave no hint out and are no dynamic modules, and where that check left nothing behind but numbers: no warning,
   no record read, no instance of a generic class (`Check.checked_once`, `Unchanged`). In practice those are the standard library's.
-  The check of the start's order (`Check.check_init_order`) follows calls into such a body, and has it checked then; in typed code a run
-  leaves the order to the check that counts, and is done once more with it where it ends in an error, as an error of the order may come first
-  (`Unchanged.leaves_order`). The check that counts leaves nothing out. `SNAKEHEAD_CHECK_AGAIN=1` checks every body in every run, and `tests/check_again_test.py` compares the two, by the whole
+  The check of the start's order (`Check.check_init_order`) follows calls into such a body, and has it checked then. The check that counts leaves nothing out. `SNAKEHEAD_CHECK_AGAIN=1` checks every body in every run, and `tests/check_again_test.py` compares the two, by the whole
   checked program (`snakehead emit hir`); `=verify` checks them too and tells of one that was not as before.
 - **Trees kept from load to load**. A program of dynamic code is loaded several times. A standard module that is no part of an
   import cycle, and imports only such modules, is rewritten once: the next load takes its tree and the names it binds (`Front.kept`), where the
@@ -1454,7 +1452,7 @@ program prints.
 | Structures | `NamedTuple` and `TypedDict` as a class and as a call, `total=`, `Required`, `NotRequired`, `ReadOnly`, a TypedDict below others of its module | a generic `NamedTuple`, `is_typeddict` |
 | Files, patterns | `IO`, `TextIO`, `BinaryIO`, `re.Pattern`, `re.Match` | |
 | Narrowing | `isinstance` (a class, a tuple, a union), `is None`, `match`, `assert_never`, `assert_type`, `cast` to what the value is already, `TypeIs` | `TypeGuard`, a `cast` that nothing shows to hold, `reveal_type` |
-| Types as values | `type[C]` of a class, `get_type_hints` of a dataclass | `get_origin`, `get_args`, `FunctionType`, `ModuleType`, `GenericAlias`, `UnionType`, `SimpleNamespace`, `MappingProxyType`, `new_class` |
+| Types as values | `type[C]` of a class, `get_type_hints` of a dataclass | `get_origin`, `get_args`, `FunctionType`, `ModuleType`, `GenericAlias`, `UnionType`, `new_class`; `SimpleNamespace`, `MappingProxyType`, `FunctionType` and `GeneratorType` in typed code alone (dynamic code has them) |
 
 `assert_never(x)` is accepted where the tests before leave nothing of `x`: of a union, a `T | None`, a Literal, an Enum and a
 bool. After a `match a, b:` it is refused, as mypy refuses it but where the cases tell one of the two alone.

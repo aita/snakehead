@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -59,10 +60,10 @@ struct F {
 struct Deep : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L139: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L142: def __add__(self, o: int) -> int:
     Int operator+(Int o);
@@ -71,7 +72,7 @@ struct Deep : Object {
 };
 
 // L35: def add(seen: list[str], x: str) -> int:
-SNK_SMALL Int add(list<str> seen, str x);
+SNK_SMALL std::int64_t add(list<str> seen, str x);
 
 // L40: def own(v: V) -> None:
 void own(V* v);

@@ -28,45 +28,41 @@ export namespace snk::dynamic_mul_errors {
 struct R : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L7: def __rmul__(self, o):
     SNK_SMALL std::pair<str, Any> snk_u_ZuZurmul_Zu(Any o);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L11: class M:
 struct M : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L12: def __mul__(self, o):
     SNK_SMALL std::pair<str, Any> operator*(Any o);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L16: class S:
 struct S : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L20: class Three:
 struct Three : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L21: def __index__(self):
     SNK_SMALL Int snk_u_ZuZuindex_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L29: lambda:

@@ -26,7 +26,7 @@ l 134 138
 147 28 print("aacaé".translate(c), c.asked)
 f 56 151 1 <module>
 155 17 text = "abcabcabc é€a\0b"
-g 203
-204 17 text = "abcabcabc é€a\0b"
-g 206
-207 17 text = "abcabcabc é€a\0b"
+g 202
+203 17 text = "abcabcabc é€a\0b"
+g 205
+206 17 text = "abcabcabc é€a\0b"

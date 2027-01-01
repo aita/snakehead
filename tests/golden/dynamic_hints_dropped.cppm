@@ -60,7 +60,6 @@ struct Row : Object {
     Any spans{};
     Any seen{};
     list<Any> notes{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(str name, Any spans, Any seen, list<Any> notes);
@@ -74,7 +73,6 @@ struct Tray : Object {
     static const py::Descriptor descriptor;
     Any span{};
     list<Int> xs = py::unfilled<list<Int>>();
-    Any dyn_attrs_{};
 
     // L21: def __init__(self, xs: list[int]) -> None:
     SNK_SMALL void init_(list<Int> xs);

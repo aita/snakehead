@@ -1,0 +1,5 @@
+snakehead-interface 1
+module _dyn_functools (../../stdlib/_dyn_functools.py)
+imports _dyn_class_parts _dyn_docs
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate
+cpp-interface 55759572bf877daa7346dabd75b7f716

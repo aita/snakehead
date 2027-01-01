@@ -400,11 +400,11 @@ bool W::snk_u_ZuZult_Zu(Any other)
 
 bool lambda_closure_0::operator()(V* left, V* right)
 {
-    SNK_DEF("<lambda>", 10, bool);  SNK_ROOTS(right, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 10, bool);
 
     // L10: max(V(1), V(3))
-    Any tmp_1 = py::box(left);  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
-    Any tmp_2 = py::box(right);  SNK_KEEP(tmp_2); SNK_DROP(right); SNK_CHECK_GC(10);
+    Any tmp_1 = py::box(left);  SNK_CHECK(10); SNK_GC_WITH(right, tmp_1);
+    Any tmp_2 = py::box(right);  SNK_CHECK(10); SNK_GC_WITH(tmp_1, tmp_2);
     bool tmp_3 = py::dyn::gt(tmp_1, tmp_2);  SNK_CHECK(10);
     return tmp_3;
 }
@@ -532,7 +532,6 @@ void snk_h_start()
 void V::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->p);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType V::gc_type{sizeof(V), &py::trace_object<V>, nullptr, false, 0, &V::descriptor};
@@ -542,7 +541,6 @@ const py::Descriptor V::descriptor{"V", nullptr, &V::gc_type, "__main__",
 void W::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType W::gc_type{sizeof(W), &py::trace_object<W>, nullptr, false, 0, &W::descriptor};
@@ -586,8 +584,7 @@ static const py::dyn::Method snk_dyn_V_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_V_init_[] = {{"_dyn_p", 3, false}};
 static const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 1,
-        snk_dyn_V_methods_, 6, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<V*>(o)->dyn_attrs_; }, snk_dyn_V_init_, 1,
+        snk_dyn_V_methods_, 6, nullptr, 0, nullptr, snk_dyn_V_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<V>(), a0_))); },
@@ -629,8 +626,7 @@ static const py::dyn::Method snk_dyn_W_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_W_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_W_{&W::descriptor, snk_dyn_W_fields_, 1,
-        snk_dyn_W_methods_, 6, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<W*>(o)->dyn_attrs_; }, snk_dyn_W_init_, 1,
+        snk_dyn_W_methods_, 6, nullptr, 0, nullptr, snk_dyn_W_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<W>(), a0_))); },

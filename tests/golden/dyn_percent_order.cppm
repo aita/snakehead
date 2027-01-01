@@ -29,7 +29,6 @@ struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     SNK_SMALL void init_(Int n);
 

@@ -8,6 +8,7 @@
 // for values alive together, the same each time it is asked, as CPython's.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -18,7 +19,7 @@ import snakehead;
 namespace snk::id_numbers {
 
 namespace py = snakehead;
-using py::Int, py::Object;
+using py::Object;
 
 }  // namespace snk::id_numbers
 
@@ -28,10 +29,10 @@ export namespace snk::id_numbers {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L6: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };

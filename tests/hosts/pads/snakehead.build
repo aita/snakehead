@@ -1,2 +1,0 @@
-"""The pads test (tests/corpus_test.py, tests/vm_test.py): host classes as containers."""
-stubgen_files("pads.snkstub")

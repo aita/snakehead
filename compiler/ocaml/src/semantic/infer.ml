@@ -31,7 +31,7 @@ type unit_in = {
   reachable : string list;
   imports : (string * (string * string)) list;  (** a name its imports bind -> (module, name) *)
   root : bool;  (** the program's first module *)
-  registered : string list;  (** its functions and classes a host finds by name (build(register=...)) *)
+  registered : string list;  (** its functions and classes a host finds by name (modules in [exports]) *)
 }
 
 (* One way to write a function's hints. *)
@@ -614,6 +614,7 @@ and hint_spelled (u : unit_in) (t : ty) : string =
     end else
       match List.find_opt (fun (_, (_, x)) -> x = c.cname) u.imports with
       | Some (n, _) -> n
+      | None when c.cname = "complex" && c.cmod = Syntax.Complex_forms.module_name -> c.cname
       | None -> not_imported u c.cmod c.cname in
   match t with
   | TClass { cself = true; _ } when List.exists (fun (n, (_, x)) -> n = "Self" && x = "Self") u.imports -> "Self"
@@ -1173,10 +1174,7 @@ let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : 
       incr runs;
       Implicit.start_run ~reuse;
       Implicit.active := true;
-      Unchanged.order_left_out := false;
       let again () = !Implicit.again > 0 || (!Implicit.reused > 0 && not !Anys.trial) in
-      (* (an error of the order of a module's top comes before one of a later module: the run is done with it) *)
-      let order_too () = !Unchanged.order_left_out && (Unchanged.order_too := true; true) in
       let settled n = if n > 500 then (incr Syntax.Check_counts.unsettled; failwith "type inference did not settle") in
       match (try check (List.map (fun (u : unit_in) -> u.ast) units)
              with Implicit.Unfilled (l, msg, file) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, msg))) with
@@ -1192,14 +1190,12 @@ let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : 
           | Some _ when Hashtbl.length Types.mixed_mods > 0 && Implicit.unsettled () <> None ->
             List.iter (fun k -> Implicit.set_partial k "Any") (Implicit.unsettled_each ());
             loop (n + 1) reuse
-          | Some _ when order_too () -> loop (n + 1) false
           | Some (l, msg, file) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, Implicit.reword msg))
           | None -> ())
       | exception (Implicit.Restart | Implicit.Settled) ->
         Implicit.active := false;
         settled n;
         loop (n + 1) (if !Implicit.local then Implicit.reuse_enabled () else reuse)
-      | exception (Syntax.Diag.Error _ | Failure _ | Implicit.Pending _) when not (again ()) && order_too () -> Implicit.active := false; loop (n + 1) false
       | exception Syntax.Diag.Error (l, msg) when not (again ()) -> Implicit.active := false; raise (Syntax.Diag.Error (l, Implicit.reword msg))
       (* (no function of that name was under way: what checked it stopped before its end) *)
       | exception Implicit.Pending k when not (again ()) ->
@@ -1209,7 +1205,6 @@ let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : 
       | exception ((Class_consts.Load_again | Class_consts.Together | Anys.Widened | Implicit.Endless) as e) -> Implicit.active := false; raise e   (* (the program is loaded anew) *)
       | exception e -> Implicit.active := false; if again () then (settled n; loop (n + 1) false) else raise e in
     Implicit.starts_over := false; Implicit.runs_checked := 0;
-    Unchanged.order_too := false;
     (try loop 0 (Implicit.reuse_enabled ())
      with Implicit.Endless ->
        Implicit.active := false;
@@ -1269,7 +1264,7 @@ let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : 
     List.iter (fun fi ->
         (* a module a host drives: its callers are not in the program (R1) *)
         if listed fi then
-          error fi.iu fi.istmt.sloc "%s is never called in the program, and register= in snakehead.build lists it for a host: its callers are not here, so it needs written hints"
+          error fi.iu fi.istmt.sloc "%s is never called in the program, and modules in [exports] of snakehead.toml lists it for a host: its callers are not here, so it needs written hints"
             fi.iqual;
         if fi.iu.root && W.main_guard fi.iu.ast.body = None && fi.icls = None && not (String.contains fi.ikey '@')
            && List.mem fi.idef.fname fi.iu.reachable then
@@ -1440,6 +1435,10 @@ let keep_cached (r : result) =
       | _ -> ()) r.fns;
   !kept
 
+(* The functions of the source, without those that Syntax.Complex_forms.both wrote beside them *)
+let shown (r : result) = List.filter (fun ff -> not (Syntax.Complex_forms.is_real ff.fdef.fname)) r.fns
+let shown_vars (r : result) = List.filter (fun v -> not (Syntax.Complex_forms.in_copy v.vloc)) r.vars
+
 (* Each filled signature and annotation, with its file and line, in source order. *)
 (* (a class's attribute, which a variable of the module holds: Class_consts) *)
 let shown_target t = Option.value (Hashtbl.find_opt Syntax.Diag.shown_names t) ~default:t
@@ -1451,8 +1450,8 @@ let report (r : result) =
       | [] -> []
       | fm :: _ ->
         let own = if fm.params <> [] || fm.ret <> None || fm.tparams <> [] then [ (ff.fu.display, ff.fstmt.sloc.line, signature_text ff fm) ] else [] in
-        own @ List.filter_map (fun (l, t) -> Option.map (fun tg -> (ff.fu.display, l.A.line, as_written (tg ^ ": " ^ t))) (target_at ff.fdef.body l)) fm.locals) r.fns
-              @ List.map (fun v -> (v.vu.display, v.vloc.line, as_written (shown_target v.vtarget ^ ": " ^ v.vhint))) r.vars
+        own @ List.filter_map (fun (l, t) -> Option.map (fun tg -> (ff.fu.display, l.A.line, as_written (tg ^ ": " ^ t))) (target_at ff.fdef.body l)) fm.locals) (shown r)
+              @ List.map (fun v -> (v.vu.display, v.vloc.line, as_written (shown_target v.vtarget ^ ": " ^ v.vhint))) (shown_vars r)
               @ Hashtbl.fold (fun (file, (at : A.loc)) (t : Syntax.Memo.types) acc -> (file, at.line, t.line) :: acc) Syntax.Memo.found [] in
   let order d = match List.find_index (fun (u : unit_in) -> u.display = d) r.units with Some i -> i | None -> 0 in
   let lines = List.stable_sort (fun (d, l, _) (d', l', _) -> compare (order d, l) (order d', l')) lines in
@@ -1532,8 +1531,8 @@ let annotated_source (r : result) (u : unit_in) =
         let close = skip_balanced !i '(' ')' 0 in
         (match fm.ret with Some t -> insert close (" -> " ^ t) | None -> ());
         List.iter (fun (l, t) -> name_hint l t) fm.locals
-      | _ -> ()) r.fns;
-  List.iter (fun v -> if v.vu.py = u.py then name_hint v.vloc v.vhint) r.vars;
+      | _ -> ()) (shown r);
+  List.iter (fun v -> if v.vu.py = u.py then name_hint v.vloc v.vhint) (shown_vars r);
   let orig = Syntax.Parse.module_ src in
   let doc, after = import_lines orig.body in
   let future = if needs_future r u orig.body then future_import ^ "\n" else "" in

@@ -17,8 +17,8 @@ type generated = {
       (** each unit's C++ name, header and source, each after the ones it includes (the header
           form): a module's; an import cycle's header, without a source; a member's forwarding
           header, with the member's source *)
-  main_cpp : string option;  (** none when snakehead.build names a hand-written main *)
-  register_cpp : string option;  (** the record of functions and classes for a host (build(register=...)) *)
+  main_cpp : string option;  (** none when snakehead.toml names a hand-written main *)
+  register_cpp : string option;  (** the record of functions and classes for a host (modules in [exports]) *)
   smap : string;
   header_dirs : string list;  (** directories of the host headers the modules include *)
   summaries : (string * string) list;  (** each module's interface summary (Summary) *)
@@ -54,9 +54,9 @@ let contains text part =
 let is_module_interface f = Filename.check_suffix f ".cppm" || Filename.check_suffix f ".ixx"
 
 (* The header form includes the runtime and the hosts as headers: a host given as a C++ module
-   (__cpp_module__, or a module interface in sources(...)) needs the module build. *)
+   (__cpp_module__, or a module interface in sources in [host]) needs the module build. *)
 let check_no_module_hosts (project : Semantic.Project.t) (p : Hir.program) =
-  let fail what = failwith (what ^ " is a C++ module: the header form (the default, build(cxx_modules=False), \
+  let fail what = failwith (what ^ " is a C++ module: the header form (the default, cxx-modules = false in [build], \
                             or --cc gcc) needs its host API as a header (__cpp_header__)") in
   List.iter (fun (m : Hir.module_) ->
       List.iter (function Hir.HostModule n -> fail ("the host API " ^ n ^ " that " ^ m.file ^ " imports") | Hir.HostHeader _ -> ())
@@ -161,16 +161,23 @@ let interface_cstdint (i : Cppgen.Cpp.file) text =
    (COMPILER.md "Build speed", S2, B4b). An import cycle's modules always move them, since
    another member's class a method uses may be defined after its own. [program]: [file]'s program,
    checked and analysed already (read back from its JSON, Hirjson.Read). *)
+(* What is built is the register VM's own library (Std_library): its unit of entries, by the root module's name *)
+let vm_library : (string -> string) option ref = ref None
+
 let generate ?program ?(loadable = false) ?(project = Semantic.Project.empty) ?(modules = false) ?(header_hosts = false) ?(split_members = true) file : generated =
   let p = match program with
     | Some (p : Hir.program) when List.exists (fun (m : Hir.module_) -> List.mem m.mod_name [ "importlib"; "_snakehead_path" ]) p.modules ->
       failwith "a program that loads modules (importlib.import_module) is compiled from its source: its HIR does not say what its modules export"
     | Some p -> p
-    | None -> if loadable then Exports.load_module ~project file else Exports.load ~project file in
+    | None -> if loadable && !vm_library = None then Exports.load_module ~project file else Exports.load ~project file in
   check_cycle_reads ();
   ignore (Opt.run p);
   Syntax.Timing.phase "field ranges" (fun () ->
       Semantic.Field_ranges.program ~unseen:(Semantic.Project.has_host project || project.register <> Reg_none) p);
+  (* (an index that is proven with what holds at the calls raises nothing: what may raise is found again) *)
+  if Syntax.Timing.phase "entry facts" (fun () -> Semantic.Entry_facts.program p) then
+    Syntax.Timing.phase "analyses" (fun () -> Semantic.Passes.analyse_again p);
+  Syntax.Timing.phase "field ranges" (fun () -> Semantic.Field_ranges.allocations p);
   if not modules then check_no_module_hosts project p else if not header_hosts || project.runner <> None || project.main <> None then check_header_hosts_in_modules p;
   let names = List.map (fun (m : Hir.module_) -> m.mod_name) p.modules in
   if not modules && List.mem (p.name ^ "_main") names then
@@ -436,7 +443,12 @@ let take_shared ~root_dir (lib : Library_files.t) (g : generated) =
       if not (Hashtbl.mem std m) then List.iter (fun n -> if List.mem n generic_containers && Hashtbl.mem std n then ignore (keep n "the program uses it, and its own is faster")) imports) g.imports;
   let rec spread () =
     let more = Hashtbl.fold (fun n () more ->
-        let bad d = Hashtbl.mem own d || (not (Hashtbl.mem std d) && needs_c d) in
+        (* (and what a module that the shared text alone imports comes to: it would be taken with it) *)
+        let seen = Hashtbl.create 8 in
+        let rec bad d =
+          Hashtbl.mem own d
+          || (not (Hashtbl.mem std d || Hashtbl.mem seen d)
+              && (Hashtbl.replace seen d (); needs_c d || List.exists bad (imports_in lib.units d @ List.filter_map (fun (m, u) -> if u = d then Some m else None) lib.members))) in
         let unit = match List.assoc_opt n g.owners with
           | Some u -> u :: List.filter_map (fun (m, u') -> if u' = u then Some m else None) g.owners
           | None -> List.filter_map (fun (m, u) -> if u = n then Some m else None) g.owners in
@@ -764,7 +776,12 @@ let jit_flags (t : Toolchain.t) ~runtime ~dir =
     let header = Filename.concat place "jit_stencils.h" in
     if not (Sys.file_exists header) then begin
       Toolchain.mkdir_p place;
-      match Stencils.make processor ~clang ~jit ~dir:place with
+      (* (Xcode's clang has refused them, LLVM's own takes them: Homebrew's, where it is; runtime/vm/build.py has the same list) *)
+      let homebrew = List.filter Sys.file_exists (List.map (fun v -> "/opt/homebrew/opt/llvm" ^ v ^ "/bin/clang++") [ ""; "@20"; "@19"; "@18"; "@17"; "@16" ]) in
+      let rec made_by clang others =
+        try Stencils.make processor ~clang ~jit ~dir:place
+        with (Failure _ | Sys_error _) as e -> (match others with next :: rest -> made_by next rest | [] -> raise e) in
+      match made_by clang homebrew with
       | text ->
         let made = Printf.sprintf "%s.%d" header (Unix.getpid ()) in
         Out_channel.with_open_bin made (fun oc -> output_string oc text);
@@ -1154,7 +1171,7 @@ let previous_inputs path =
 (* THIRD-PARTY-NOTICES.txt beside the program: the runtime's (runtime/THIRD-PARTY-NOTICES.txt:
    the notices of the runtime and the standard modules, which every
    program contains), then those of the C libraries whose code is in the program ([natives]: Native),
-   then each of the project's notices(...) files, a host's own.
+   then each of the project's notices in [host] files, a host's own.
    The same text as snakehead.third_party_notices() in the program when each host adds its file
    with add_third_party_notices. Written on every build, so that it is never missing. *)
 let notices_text ~runtime ~natives ~(project : Semantic.Project.t) =
@@ -1177,7 +1194,7 @@ let notices_text ~runtime ~natives ~(project : Semantic.Project.t) =
 let write_notices ~runtime ~natives ~project dir =
   write_if_changed (Filename.concat dir "THIRD-PARTY-NOTICES.txt") (notices_text ~runtime ~natives ~project)
 
-(* snakehead.ffi's library files on desktop (snakehead.build's ffi_library entries that are
+(* snakehead.ffi's library files on desktop ([ffi.libraries] of snakehead.toml entries that are
    files, of the generated modules the program imports), copied next to the executable, where the
    program opens them by their absolute path (the library is a build input). Copied when
    changed; two files of one name would be one file there. A WebAssembly build links them. *)
@@ -1185,7 +1202,7 @@ let copy_ffi_libraries dir =
   let files = if !Semantic.Ffi.web then [] else Semantic.Ffi.files () in
   List.iter (fun f ->
       if not (Sys.file_exists f) then
-        failwith (Printf.sprintf "snakehead.ffi: the library %s (snakehead.build's ffi_library) does not exist" f);
+        failwith (Printf.sprintf "snakehead.ffi: the library %s ([ffi.libraries] of snakehead.toml) does not exist" f);
       match List.find_opt (fun g -> g <> f && Filename.basename g = Filename.basename f) files with
       | Some g -> failwith (Printf.sprintf "snakehead.ffi: the libraries %s and %s would both be %s next to the executable" f g (Filename.basename f))
       | None ->
@@ -1194,7 +1211,7 @@ let copy_ffi_libraries dir =
         let same = Sys.file_exists dest && In_channel.with_open_bin dest In_channel.input_all = data in
         if not same then Out_channel.with_open_bin dest (fun oc -> Out_channel.output_string oc data)) files
 
-(* The project's data files (application(data=...)) laid in [dir], each with its path from the project
+(* The project's data files (data in [application]) laid in [dir], each with its path from the project
    file's directory, and the directories of the modules that ask for their __file__, which a path such as
    `dirname(__file__) + "/../images"` goes through. Copied when changed. *)
 let lay_data ~(project : Semantic.Project.t) dir =
@@ -1242,7 +1259,7 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
   if !Syntax.Timing.enabled then Syntax.Timing.reset ();
   reset_file_digests ();
   if shipping && project.main = None && project.runner = None then
-    failwith "--no-interrupt-checks builds a program under a host (build(main=...) or build(runner=...) in snakehead.build): a stand-alone program keeps its interrupt checks (SPEC.md 4.6)";
+    failwith "--no-interrupt-checks builds a program under a host (main or runner in [host] of snakehead.toml): a stand-alone program keeps its interrupt checks (SPEC.md 4.6)";
   let project = if shipping then { project with defines = project.defines @ [ "SNAKEHEAD_NO_INTERRUPT_CHECKS" ] } else project in
   (* GCC builds the header form only: --cc gcc chooses it *)
   let modules = modules && Toolchain.modules_supported t in
@@ -1291,14 +1308,16 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
     | _ -> t.profile <> Toolchain.Dev && (match t.kind with Emscripten _ -> false | Clang _ | Gcc _ | Msvc _ -> true) in
   (* the whole build's: these, and what only the link and the generated C++ depend on *)
   let opts = object_opts @
-             [ "load_native " ^ (match project.load_native with None -> "-" | Some b -> string_of_bool b);
+             [ (* (a setting of --config is in no file that is looked at) *)
+               "config " ^ String.concat " " (List.map fst !Semantic.Project.config);
+               "load_native " ^ (match project.load_native with None -> "-" | Some b -> string_of_bool b);
                "host_threads " ^ string_of_bool !Semantic.Relations.host_threads;
                "host_keeps " ^ string_of_bool (Semantic.Project.host_keeps project);
                "host_enters " ^ string_of_bool (Semantic.Project.enters project);
                "libs " ^ Native.mode_name libs;
                "libraries " ^ String.concat " " project.libraries;
                "link " ^ Toolchain.link_flags_key t ~libraries:project.libraries ~undefined:[];
-               "dynamic " ^ Semantic.Project.dynamic_key project.dynamic;
+               "dialects " ^ Semantic.Project.dialects_key project.dialects;
                "snakeheadpath " ^ Option.value (Sys.getenv_opt "SNAKEHEADPATH") ~default:"";
                "assert_ranges " ^ string_of_bool !Syntax.Int_mode.assert_ranges;
                "eager_free " ^ string_of_bool !Syntax.Int_mode.eager_free;
@@ -1351,8 +1370,9 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
     let loads = !Semantic.Front.loads && loadable = None in
     if loads || loadable <> None then check_loads t ~modules;
     if project.load_native = Some true && loadable = None && not loads then
-      failwith "load_native=True in snakehead.build is of a program that loads modules (importlib.import_module)";
+      failwith "native = true in [load] of snakehead.toml is of a program that loads modules (importlib.import_module)";
     if loadable = None then Option.iter (write_if_changed (Filename.concat dir (prog_name ^ ".exports"))) (Given_out.text ());
+    let vm_flags = if !vm_library <> None then Std_library.flags @ [ "-I" ^ Filename.concat runtime "vm" ] else vm_flags in
     Toolchain.vm_flags := (if loads || loadable <> None then vm_flags else []);
     (* what the program and a compiled module that it loads must have the same of (of the flags without those that the module has beside) *)
     (* (the runner of the program's tests loads its own files alone) *)
@@ -1364,7 +1384,7 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
       | None -> g
       | Some name ->
         Toolchain.vm_flags := vm_flags @ Loadable.flags;
-        { g with main_cpp = Some (Loadable.entry ~name ~key:native_key ~root:g.root_name ~sources:(Hashtbl.fold (fun _ (_, file, path) all ->
+        { g with register_cpp = None; main_cpp = Some (match !vm_library with Some unit -> unit g.root_name | None -> Loadable.entry ~name ~key:native_key ~root:g.root_name ~sources:(Hashtbl.fold (fun _ (_, file, path) all ->
             if Semantic.Front.in_loaded path then (file, Syntax.Parse.read_file path) :: all else all) Semantic.Log_calls.places [])) } in
     if !Syntax.Threads.on then begin
       (match t.kind with
@@ -1663,6 +1683,8 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
        C library's calls reach through this; it does not start in a browser (docs/design/files.md) *)
     let logs_to_file = lazy (List.exists (fun (n, t) -> n <> Semantic.Log_calls.log_module && contains t (Semantic.Log_calls.log_module ^ "::File"))
         (g.cppms @ g.impls @ List.concat_map (fun (n, h, c) -> (n, h) :: Option.to_list (Option.map (fun c -> (n, c)) c)) g.headers)) in
+    (* (the VM's own library takes the C++ library's functions from the VM, which may have it linked in: on such a machine there may be none) *)
+    let libraries = libraries @ (if !vm_library <> None && loadable <> None then [ "-nostdlib++"; "-static-libgcc" ] else []) in
     let libraries = libraries @ (if !Semantic.Ffi.web && (Semantic.Ffi.std_files () <> [] || Lazy.force logs_to_file) then [ "-sNODERAWFS=1" ] else []) in
     (* the looked-up functions, pulled from a static archive of the project's libraries when one
        defines them (Toolchain.link ~undefined) *)

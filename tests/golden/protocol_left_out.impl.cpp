@@ -27,7 +27,7 @@ Shape::Shape(str& name) : name(name) {}
 // L22: def twice(self) -> float:
 SNK_SMALL double Half::twice()
 {
-    SNK_DEF("twice", 22, double);
+    SNK_DEF_LEAF("twice", 22, double);
 
     // L23: return self.area() * 2
     double area_1 = area();  SNK_CHECK(23);
@@ -40,10 +40,11 @@ SNK_SMALL str Half::text()
     SNK_DEF("text", 25, str);
 
     // L26: return f"{self.sides} sides, {self.twice()}"
-    Int sides_1 = sides();  SNK_CHECK(26);  SNK_ROOTS(this, (Int) tmp_1, (str) value_1);
-    Int tmp_1 = py::int_text(sides_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
+    Int sides_1 = sides();  SNK_CHECK(26);
+    Int tmp_1 = py::int_text(sides_1);  SNK_CHECK(26); SNK_GC_WITH(this, tmp_1);
     double twice_1 = twice();  SNK_CHECK(26);
-    str value_1 = py::format(tmp_1, " sides, ", twice_1);  SNK_KEEP(value_1); SNK_CHECK_GC(26);
+    str value_1 = py::format(tmp_1, " sides, ", twice_1);
+            SNK_CHECK(26); SNK_GC_WITH(this, value_1);
     return value_1;
 }
 
@@ -126,7 +127,7 @@ SNK_SMALL Int Direct::sides()
 // L81: def both(self) -> str:
 SNK_SMALL str Words::both()
 {
-    SNK_DEF("both", 81, str);
+    SNK_DEF_LEAF("both", 81, str);
 
     // L82: return self.get() + self.get()
     str get_1 = get();  SNK_CHECK(82);
@@ -184,9 +185,9 @@ SNK_SMALL str through(Half* h)
 {
     SNK_DEF("through", 96, str);
 
-    h->drawn();  SNK_CHECK(97);  SNK_ROOTS(h, (str) text_1);
+    h->drawn();  SNK_CHECK(97);
     // L98: return h.text()
-    str text_1 = h->text();  SNK_KEEP(text_1); SNK_DROP(h); SNK_CHECK_GC(98);
+    str text_1 = h->text();  SNK_CHECK(98); SNK_GC_WITH(text_1);
     return text_1;
 }
 

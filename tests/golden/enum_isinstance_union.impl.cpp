@@ -68,7 +68,7 @@ SNK_SMALL str m(std::variant<bool, str> n)
 }
 
 // L45: def v(n: K | int | str) -> int:
-SNK_SMALL Int v(std::variant<K, Int, str> n)
+SNK_SMALL std::int64_t v(std::variant<K, Int, str> n)
 {
     if (n.index() == 0 || n.index() == 1) {
         return 1;

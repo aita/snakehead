@@ -205,22 +205,22 @@ inline bool snk_h_set_c{};
 SNK_SMALL str by_eq(Color c);
 
 // L28: def by_is(c: Color) -> int:
-SNK_SMALL Int by_is(Color c);
+SNK_SMALL std::int64_t by_is(Color c);
 
 // L37: def by_in(c: Color) -> int:
-SNK_SMALL Int by_in(Color c);
+SNK_SMALL std::int64_t by_in(Color c);
 
 // L44: def level(v: Level) -> str:
 SNK_SMALL str level(Level v);
 
 // L51: def lit(m: Literal["r", "w"]) -> int:
-SNK_SMALL Int lit(str m);
+SNK_SMALL std::int64_t lit(str m);
 
 // L58: def flag(b: bool) -> int:
-SNK_SMALL Int flag(bool b);
+SNK_SMALL std::int64_t flag(bool b);
 
 // L65: def truth(b: bool) -> int:
-SNK_SMALL Int truth(bool b);
+SNK_SMALL std::int64_t truth(bool b);
 
 // L72: def union(v: int | str | list[int]) -> str:
 SNK_SMALL str union_(std::variant<Int, list<Int>, str> v);
@@ -232,7 +232,7 @@ SNK_SMALL str optional(Optional<str> v);
 SNK_SMALL str objs(std::variant<A*, B*> v);
 
 // L103: def nested(c: Color, b: bool) -> int:
-SNK_SMALL Int nested(Color c, bool b);
+SNK_SMALL std::int64_t nested(Color c, bool b);
 
 // L115: def assigned(c: Color) -> str:
 SNK_SMALL str assigned(Color c);
@@ -241,10 +241,10 @@ SNK_SMALL str assigned(Color c);
 void never(str what);
 
 // L129: def with_never(c: Color) -> int:
-SNK_SMALL Int with_never(Color c);
+SNK_SMALL std::int64_t with_never(Color c);
 
 // L140: def with_own_never(v: int | str) -> int:
-SNK_SMALL Int with_own_never(std::variant<Int, str> v);
+SNK_SMALL std::int64_t with_own_never(std::variant<Int, str> v);
 
 // L180: def through(n: Node, log: list[str]) -> str:
 SNK_SMALL str through(Node* n, list<str> log);

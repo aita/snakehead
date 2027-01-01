@@ -41,9 +41,9 @@ SNK_SMALL std::variant<Int, list<std::tuple<str, Int, bytes>>> rows(Int k)
 SNK_SMALL list<std::tuple<str, Int, bytes>> add(list<std::tuple<str, Int, bytes>> xs,
         std::tuple<str, Int, bytes> t)
 {
-    SNK_DEF("add", 12, list<std::tuple<str, Int, bytes>>);  SNK_ROOTS(xs, t);
+    SNK_DEF_LEAF("add", 12, list<std::tuple<str, Int, bytes>>);  SNK_ROOTS_IN(py::ctx(), xs, t);
 
-    py::dyn::own_list(xs);  SNK_CHECK_GC(13);
+    py::dyn::own_list(xs);  SNK_CHECK(13);
     xs.append(t);
     return xs;
 }
@@ -64,10 +64,10 @@ Int total(list<std::tuple<str, Int, bytes>> xs)
 
 Any lambda_closure_0::operator()(Any _value)
 {
-    SNK_DEF("<lambda>", 28, Any);  SNK_ROOTS((Int) tmp_1);
+    SNK_DEF("<lambda>", 28, Any);
 
     // L28: len
-    Int tmp_1 = py::dyn::len(_value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
+    Int tmp_1 = py::dyn::len(_value);  SNK_CHECK(28); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
 }
 

@@ -1205,24 +1205,36 @@ SNK_SMALL void State::advance()
     reset();
 }
 
-// L1058: def match(self) -> bool:
+// L1058: def mark(self, k: int) -> i64:
+// Where group k // 2 starts, or for an odd k ends; -1: it took no part.
+SNK_SMALL std::int64_t State::mark(Int k)
+{
+    SNK_LIB_FRAME(std::int64_t);
+
+    // L1060: return self.marks[k]
+    std::int64_t item_1{};
+    SNK_REQUIRE(this->marks.item(k, item_1), 1060);
+    return item_1;
+}
+
+// L1062: def match(self) -> bool:
 SNK_SMALL bool State::match()
 {
     SNK_LIB_FRAME(bool);
 
     this->ptr = this->start;
-    // L1060: return _match(self, self.program.node, True)
-    bool _match_1 = _engine::_match(this, this->program->node, true);  SNK_CHECK(1060);
+    // L1064: return _match(self, self.program.node, True)
+    bool _match_1 = _engine::_match(this, this->program->node, true);  SNK_CHECK(1064);
     return _match_1;
 }
 
-// L1062: def search(self) -> bool:
+// L1066: def search(self) -> bool:
 SNK_SMALL bool State::search()
 {
     SNK_LIB_FRAME(bool);
 
-    // L1063: return _search(self)
-    bool _search_1 = _engine::_search(this);  SNK_CHECK(1063);
+    // L1067: return _search(self)
+    bool _search_1 = _engine::_search(this);  SNK_CHECK(1067);
     return _search_1;
 }
 
@@ -1997,12 +2009,12 @@ void _mark_alternative(Node_* alt)
     }
 }
 
-// L1066: def _save_marks(st: State, lastmark: i64) -> None:
+// L1070: def _save_marks(st: State, lastmark: i64) -> None:
 void _save_marks(State* st, std::int64_t lastmark)
 {
     SNK_LIB_FRAME(void);
 
-    // L1067: for i in range(int(lastmark) + 1):
+    // L1071: for i in range(int(lastmark) + 1):
     //            st.saved.append(st.marks[i])
     Int i_from_1 = Int(0);
     Int i_to_1 = py::add64(lastmark, 1);
@@ -2014,31 +2026,31 @@ void _save_marks(State* st, std::int64_t lastmark)
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
         Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {
-            // L1068: st.saved.append(st.marks[i])
+            // L1072: st.saved.append(st.marks[i])
             list<std::int64_t> snk_u_1 = st->saved;
             std::int64_t item_1{};
-            SNK_REQUIRE(st->marks.item(i_big_1, item_1), 1068);
+            SNK_REQUIRE(st->marks.item(i_big_1, item_1), 1072);
             snk_u_1.append(item_1);
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            // L1068: st.saved.append(st.marks[i])
+            // L1072: st.saved.append(st.marks[i])
             list<std::int64_t> snk_u = st->saved;
             std::int64_t item_2{};
-            SNK_REQUIRE(st->marks.item(i, item_2), 1068);
+            SNK_REQUIRE(st->marks.item(i, item_2), 1072);
             snk_u.append(item_2);
         }
     }
 }
 
-// L1071: def _restore_marks(st: State, lastmark: i64) -> None:
+// L1075: def _restore_marks(st: State, lastmark: i64) -> None:
 void _restore_marks(State* st, std::int64_t lastmark)
 {
     SNK_LIB_FRAME(void);
 
     Int n = py::add64(lastmark, 1);
     Int at = py::len(st->saved) - n;
-    // L1074: for i in range(n):
+    // L1078: for i in range(n):
     //            st.marks[i] = st.saved[at + i]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -2050,27 +2062,27 @@ void _restore_marks(State* st, std::int64_t lastmark)
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
         Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {
-            // L1075: st.marks[i] = st.saved[at + i]
+            // L1079: st.marks[i] = st.saved[at + i]
             std::int64_t item_1{};
-            SNK_REQUIRE(st->saved.item(at.value() + i_big_1.value(), item_1), 1075);
-            SNK_REQUIRE(st->marks.put(i_big_1, item_1), 1075);
+            SNK_REQUIRE(st->saved.item(at.value() + i_big_1.value(), item_1), 1079);
+            SNK_REQUIRE(st->marks.put(i_big_1, item_1), 1079);
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            // L1075: st.marks[i] = st.saved[at + i]
+            // L1079: st.marks[i] = st.saved[at + i]
             std::int64_t item_2{};
-            SNK_REQUIRE(st->saved.item(at.value() + i, item_2), 1075);
-            SNK_REQUIRE(st->marks.put(i, item_2), 1075);
+            SNK_REQUIRE(st->saved.item(at.value() + i, item_2), 1079);
+            SNK_REQUIRE(st->marks.put(i, item_2), 1079);
         }
     }
 }
 
-// L1078: def _drop_marks(st: State, lastmark: i64) -> None:
+// L1082: def _drop_marks(st: State, lastmark: i64) -> None:
 void _drop_marks(State* st, std::int64_t lastmark)
 {
     SNK_LIB_FRAME(void);
 
-    // L1079: for _ in range(int(lastmark) + 1):
+    // L1083: for _ in range(int(lastmark) + 1):
     //            st.saved.pop()
     Int _from_1 = Int(0);
     Int _to_1 = py::add64(lastmark, 1);
@@ -2083,16 +2095,16 @@ void _drop_marks(State* st, std::int64_t lastmark)
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);  SNK_KEEP(_range_1);
         Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {  SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1);
-            st->saved.pop();  SNK_CHECK(1080);
+            st->saved.pop();  SNK_CHECK(1084);
         }
     } else {
         for (std::int64_t _ = _a_1; _ < _b_1; _++) {
-            st->saved.pop();  SNK_CHECK(1080);
+            st->saved.pop();  SNK_CHECK(1084);
         }
     }
 }
 
-// L1083: def _is_word(st: State, at: i64, category: i64) -> bool:
+// L1087: def _is_word(st: State, at: i64, category: i64) -> bool:
 SNK_SMALL bool _is_word(State* st, std::int64_t at, std::int64_t category)
 {
     std::int64_t c = py::re::load(st->text, at);
@@ -2102,7 +2114,7 @@ SNK_SMALL bool _is_word(State* st, std::int64_t at, std::int64_t category)
     return py::re::in_category(category, c);
 }
 
-// L1090: def _at(st: State, ptr: i64, at: i64) -> bool:
+// L1094: def _at(st: State, ptr: i64, at: i64) -> bool:
 // Check if the place is at the given position (sre_lib.h's at).
 bool _at(State* st, std::int64_t ptr, std::int64_t at)
 {
@@ -2145,7 +2157,7 @@ bool _at(State* st, std::int64_t ptr, std::int64_t at)
     return before != here == boundary;
 }
 
-// L1116: def _one(st: State, node: _Node, ptr: i64) -> i64:
+// L1120: def _one(st: State, node: _Node, ptr: i64) -> i64:
 // The place after the character at ptr if the node matches it, else -1; ptr is before the end.
 std::int64_t _one(State* st, Node_* node, std::int64_t ptr)
 {
@@ -2163,11 +2175,11 @@ std::int64_t _one(State* st, Node_* node, std::int64_t ptr)
         if (c < 128 || node->high == HIGH_NONE_) {
             return static_cast<std::int64_t>(-1);
         }
-        // L1126: if node.high == _HIGH_ASK and not _in_set(node, _code_at(st.text, ptr)):
+        // L1130: if node.high == _HIGH_ASK and not _in_set(node, _code_at(st.text, ptr)):
         //            return i64(-1)
         if (node->high == HIGH_ASK_) {
             bool _in_set_1 = _engine::_in_set(node, py::re::code_at(st->text, ptr));
-                    SNK_CHECK(1126);
+                    SNK_CHECK(1130);
             if (!_in_set_1) {
                 return static_cast<std::int64_t>(-1);
             }
@@ -2179,7 +2191,7 @@ std::int64_t _one(State* st, Node_* node, std::int64_t ptr)
             : py::fixed_add<std::int64_t>(ptr, static_cast<std::int64_t>(1));
 }
 
-// L1133: def _is_at(st: State, node: _Node, ptr: i64) -> bool:
+// L1137: def _is_at(st: State, node: _Node, ptr: i64) -> bool:
 // Whether the node, one character or a text, matches at ptr.
 SNK_SMALL bool _is_at(State* st, Node_* node, std::int64_t ptr)
 {
@@ -2188,16 +2200,16 @@ SNK_SMALL bool _is_at(State* st, Node_* node, std::int64_t ptr)
     if (node->op == snk_u_ZuTEXT) {
         return py::re::has_at(st->text, ptr, st->end, node->text);
     }
-    // L1137: return ptr < st.end and _one(st, node, ptr) >= 0
+    // L1141: return ptr < st.end and _one(st, node, ptr) >= 0
     bool and_1 = ptr < st->end;
     if (and_1) {
-        std::int64_t _one_1 = _engine::_one(st, node, ptr);  SNK_CHECK(1137);
+        std::int64_t _one_1 = _engine::_one(st, node, ptr);  SNK_CHECK(1141);
         and_1 = _one_1 >= 0;
     }
     return and_1;
 }
 
-// L1140: def _count(st: State, node: _Node, ptr: i64, most: i64) -> i64:
+// L1144: def _count(st: State, node: _Node, ptr: i64, most: i64) -> i64:
 // The place after at most so many characters in a row that the node matches.
 std::int64_t _count(State* st, Node_* node, std::int64_t ptr, std::int64_t most)
 {
@@ -2223,10 +2235,10 @@ std::int64_t _count(State* st, Node_* node, std::int64_t ptr, std::int64_t most)
                 if (node->high != HIGH_ASK_ || ptr >= end || py::re::load(text, ptr) < 128) {
                     return ptr;
                 }
-                // L1159: if not _in_set(node, _code_at(text, ptr)):
+                // L1163: if not _in_set(node, _code_at(text, ptr)):
                 //            return ptr
                 bool _in_set_1 = _engine::_in_set(node, py::re::code_at(text, ptr));
-                        SNK_CHECK(1159);
+                        SNK_CHECK(1163);
                 if (!_in_set_1) {
                     return ptr;
                 }
@@ -2244,11 +2256,11 @@ std::int64_t _count(State* st, Node_* node, std::int64_t ptr, std::int64_t most)
                     py::re::load(text, ptr) < 128) {
                 return ptr;
             }
-            // L1168: if node.high == _HIGH_ASK and not _in_set(node, _code_at(text, ptr)):
+            // L1172: if node.high == _HIGH_ASK and not _in_set(node, _code_at(text, ptr)):
             //            return ptr
             if (node->high == HIGH_ASK_) {
                 bool _in_set_2 = _engine::_in_set(node, py::re::code_at(text, ptr));
-                        SNK_CHECK(1168);
+                        SNK_CHECK(1172);
                 if (!_in_set_2) {
                     return ptr;
                 }
@@ -2272,7 +2284,7 @@ std::int64_t _count(State* st, Node_* node, std::int64_t ptr, std::int64_t most)
     return ptr;
 }
 
-// L1184: def _forward(st: State, ptr: i64, stop: i64, n: i64) -> i64:
+// L1188: def _forward(st: State, ptr: i64, stop: i64, n: i64) -> i64:
 // The place n characters after ptr, or -1 where stop comes before it.
 std::int64_t _forward(State* st, std::int64_t ptr, std::int64_t stop, std::int64_t n)
 {
@@ -2291,7 +2303,7 @@ std::int64_t _forward(State* st, std::int64_t ptr, std::int64_t stop, std::int64
     return ptr;
 }
 
-// L1196: def _backward(st: State, ptr: i64, n: i64) -> i64:
+// L1200: def _backward(st: State, ptr: i64, n: i64) -> i64:
 // The place n characters before ptr, or -1 where the text begins after it.
 std::int64_t _backward(State* st, std::int64_t ptr, std::int64_t n)
 {
@@ -2312,7 +2324,7 @@ std::int64_t _backward(State* st, std::int64_t ptr, std::int64_t n)
     return ptr;
 }
 
-// L1210: def _same_group(st: State, node: _Node, ptr: i64) -> i64:
+// L1214: def _same_group(st: State, node: _Node, ptr: i64) -> i64:
 // The place after a group's text at ptr, or -1 (GROUPREF).
 std::int64_t _same_group(State* st, Node_* node, std::int64_t ptr)
 {
@@ -2322,13 +2334,13 @@ std::int64_t _same_group(State* st, Node_* node, std::int64_t ptr)
     if (node->arg >= st->lastmark) {
         return static_cast<std::int64_t>(-1);
     }
-    // L1215: p = st.marks[group]
+    // L1219: p = st.marks[group]
     std::int64_t item_1{};
-    SNK_REQUIRE(st->marks.item(group, item_1), 1215);
+    SNK_REQUIRE(st->marks.item(group, item_1), 1219);
     std::int64_t p = item_1;
-    // L1216: e = st.marks[group + 1]
+    // L1220: e = st.marks[group + 1]
     std::int64_t item_2{};
-    SNK_REQUIRE(st->marks.item(group + 1, item_2), 1216);
+    SNK_REQUIRE(st->marks.item(group + 1, item_2), 1220);
     std::int64_t e = item_2;
     if (p < 0 || e < p) {
         return static_cast<std::int64_t>(-1);
@@ -2371,23 +2383,23 @@ std::int64_t _same_group(State* st, Node_* node, std::int64_t ptr)
     return ptr;
 }
 
-// L1246: def _stands(st: State, node: _Node, ptr: i64) -> bool:
+// L1250: def _stands(st: State, node: _Node, ptr: i64) -> bool:
 // Whether an assertion about one character or a text (its lo is 1) holds at ptr.
 bool _stands(State* st, Node_* node, std::int64_t ptr)
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), st, node);
 
     std::int64_t i = _engine::_backward(st, ptr, node->arg);
-    // L1249: return (i >= 0 and _is_at(st, node.sub, i)) == (node.op == _ASSERT)
+    // L1253: return (i >= 0 and _is_at(st, node.sub, i)) == (node.op == _ASSERT)
     bool and_1 = i >= 0;
     if (and_1) {
-        bool _is_at_1 = _engine::_is_at(st, node->sub, i);  SNK_CHECK(1249);
+        bool _is_at_1 = _engine::_is_at(st, node->sub, i);  SNK_CHECK(1253);
         and_1 = _is_at_1;
     }
     return and_1 == (node->op == ASSERT_);
 }
 
-// L1252: def _wait(st: State, jump: i64, node: _Node, ptr: i64, toplevel: bool) -> _Frame:
+// L1256: def _wait(st: State, jump: i64, node: _Node, ptr: i64, toplevel: bool) -> _Frame:
 // A new context's place: what waits while the rest is matched (DO_JUMP).
 SNK_SMALL Frame_* _wait(State* st, std::int64_t jump, Node_* node, std::int64_t ptr, bool toplevel)
 {
@@ -2409,7 +2421,7 @@ SNK_SMALL Frame_* _wait(State* st, std::int64_t jump, Node_* node, std::int64_t 
     return f;
 }
 
-// L1270: def _next_alternative(st: State, node: _Node, i: i64, ptr: i64) -> i64:
+// L1274: def _next_alternative(st: State, node: _Node, i: i64, ptr: i64) -> i64:
 // The first alternative from the i-th that the byte at ptr does not rule out, or -1.
 std::int64_t _next_alternative(State* st, Node_* node, std::int64_t i, std::int64_t ptr)
 {
@@ -2421,9 +2433,9 @@ std::int64_t _next_alternative(State* st, Node_* node, std::int64_t i, std::int6
     std::int64_t c = ptr < st->end ? py::re::load(st->text, ptr) : static_cast<std::int64_t>(-1);
             SNK_DROP(st);
     while (i < n) {
-        // L1276: alt = alts[int(i)]
+        // L1280: alt = alts[int(i)]
         Node_* item_1 = nullptr;
-        SNK_REQUIRE(alts.item(i, item_1), 1276);
+        SNK_REQUIRE(alts.item(i, item_1), 1280);
         Node_* alt = item_1;  SNK_KEEP(alt);
         if (alt->arg == -1 || c >= 0 &&
                 (alt->arg == c || alt->arg == -2 && py::re::flag(alt->table, c))) {
@@ -2435,7 +2447,7 @@ std::int64_t _next_alternative(State* st, Node_* node, std::int64_t i, std::int6
     return static_cast<std::int64_t>(-1);
 }
 
-// L1283: def _match(st: State, node: _Node, toplevel: bool) -> bool:
+// L1287: def _match(st: State, node: _Node, toplevel: bool) -> bool:
 // Check if the text matches the pattern from st.ptr on; where it does, st.ptr is its end.
 bool _match(State* st, Node_* node, bool toplevel)
 {
@@ -2450,7 +2462,7 @@ bool _match(State* st, Node_* node, bool toplevel)
     while (true) {
         steps = py::fixed_add<std::int64_t>(steps, static_cast<std::int64_t>(1));
         if (py::fixed_and<std::int64_t>(steps, static_cast<std::int64_t>(4095)) == 0) {
-            py::re::poll();  SNK_CHECK(1293);
+            py::re::poll();  SNK_CHECK(1297);
         }
         bool ret = false;
         std::int64_t op = node->op;
@@ -2477,14 +2489,14 @@ bool _match(State* st, Node_* node, bool toplevel)
                         continue;
                     }
                     if (c >= 128 && node->high != HIGH_NONE_) {
-                        // L1311: if node.high == _HIGH_ALL or _in_set(node, _code_at(text, ptr)):
+                        // L1315: if node.high == _HIGH_ALL or _in_set(node, _code_at(text, ptr)):
                         //            ptr = _after(text, ptr)
                         //            node = node.nxt
                         //            continue
                         bool or_1 = node->high == HIGH_ALL_;
                         if (!or_1) {
                             bool _in_set_1 = _engine::_in_set(node, py::re::code_at(text, ptr));
-                                    SNK_CHECK(1311);
+                                    SNK_CHECK(1315);
                             or_1 = _in_set_1;
                         }
                         if (or_1) {
@@ -2510,12 +2522,12 @@ bool _match(State* st, Node_* node, bool toplevel)
                     std::int64_t j = py::fixed_add<std::int64_t>(st->lastmark,
                             static_cast<std::int64_t>(1));
                     while (j < i) {
-                        SNK_REQUIRE(st->marks.put(j, static_cast<std::int64_t>(-1)), 1333);
+                        SNK_REQUIRE(st->marks.put(j, static_cast<std::int64_t>(-1)), 1337);
                         j = py::fixed_add<std::int64_t>(j, static_cast<std::int64_t>(1));
                     }
                     st->lastmark = i;
                 }
-                SNK_REQUIRE(st->marks.put(i, ptr), 1336);
+                SNK_REQUIRE(st->marks.put(i, ptr), 1340);
                 node = node->nxt;  SNK_KEEP(node);
                 continue;
             } else {
@@ -2524,7 +2536,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                 if (op == REPEAT_ONE_) {
                     if (node->lo <= py::fixed_sub<std::int64_t>(end, ptr)) {
                         start = ptr;
-                        ptr = _engine::_count(st, node->sub, start, node->hi);  SNK_CHECK(1344);
+                        ptr = _engine::_count(st, node->sub, start, node->hi);  SNK_CHECK(1348);
                         floor = node->lo == 0 ? start : _engine::_forward(st, start, ptr, node->lo);
                         if (node->whole) {
                             if (floor >= 0 && ptr < end) {
@@ -2557,7 +2569,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                                     f->lastmark = st->lastmark;
                                     f->lastindex = st->lastindex;
                                     if (st->repeat != none) {
-                                        _engine::_save_marks(st, st->lastmark);  SNK_CHECK(1373);
+                                        _engine::_save_marks(st, st->lastmark);  SNK_CHECK(1377);
                                     }
                                     node = node->nxt;  SNK_KEEP(node);
                                     continue;
@@ -2571,15 +2583,15 @@ bool _match(State* st, Node_* node, bool toplevel)
                             st->start));
                 } else if (op == BRANCH_) {
                     i = _engine::_next_alternative(st, node, static_cast<std::int64_t>(0), ptr);
-                            SNK_CHECK(1384);
+                            SNK_CHECK(1388);
                     if (i >= 0) {
                         later = _engine::_next_alternative(st, node,
                                 py::fixed_add<std::int64_t>(i, static_cast<std::int64_t>(1)), ptr);
-                                SNK_CHECK(1386);
+                                SNK_CHECK(1390);
                         if (later < 0) {
-                            // L1388: node = node.alts[int(i)].nxt
+                            // L1392: node = node.alts[int(i)].nxt
                             Node_* item_1 = nullptr;
-                            SNK_REQUIRE(node->alts.item(i, item_1), 1388);
+                            SNK_REQUIRE(node->alts.item(i, item_1), 1392);
                             node = item_1->nxt;  SNK_KEEP(node);
                             continue;
                         }
@@ -2589,11 +2601,11 @@ bool _match(State* st, Node_* node, bool toplevel)
                         f->lastmark = st->lastmark;
                         f->lastindex = st->lastindex;
                         if (st->repeat != none) {
-                            _engine::_save_marks(st, st->lastmark);  SNK_CHECK(1395);
+                            _engine::_save_marks(st, st->lastmark);  SNK_CHECK(1399);
                         }
-                        // L1396: node = node.alts[int(i)].nxt
+                        // L1400: node = node.alts[int(i)].nxt
                         Node_* item_2 = nullptr;
-                        SNK_REQUIRE(node->alts.item(i, item_2), 1396);
+                        SNK_REQUIRE(node->alts.item(i, item_2), 1400);
                         node = item_2->nxt;  SNK_KEEP(node);
                         continue;
                     }
@@ -2615,9 +2627,9 @@ bool _match(State* st, Node_* node, bool toplevel)
                     if (op == MAX_UNTIL_) {
                         rep = st->repeat;  SNK_KEEP(rep);
                         if (rep == none) {
-                            // L1414: raise RuntimeError("invalid SRE code")
+                            // L1418: raise RuntimeError("invalid SRE code")
                             SNK_RAISE(py::exception_with<RuntimeError>(
-                                    py::box(str("invalid SRE code"))), 1414);
+                                    py::box(str("invalid SRE code"))), 1418);
                         }
                         count = py::fixed_add<std::int64_t>(rep->count,
                                 static_cast<std::int64_t>(1));
@@ -2640,7 +2652,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                             f->count = count;
                             f->lastmark = st->lastmark;
                             f->lastindex = st->lastindex;
-                            _engine::_save_marks(st, st->lastmark);  SNK_CHECK(1433);
+                            _engine::_save_marks(st, st->lastmark);  SNK_CHECK(1437);
                             f->last_ptr = rep->last_ptr;
                             rep->last_ptr = ptr;
                             node = rep->node->sub;  SNK_KEEP(node);
@@ -2665,7 +2677,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                             if (node->lo > 0) {
                                 start = ptr;
                                 ptr = _engine::_count(st, node->sub, start, node->lo);
-                                        SNK_CHECK(1463);
+                                        SNK_CHECK(1467);
                                 ptr = _engine::_forward(st, start, ptr, node->lo);
                             }
                             if (ptr >= 0) {
@@ -2681,7 +2693,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                                     f->lastmark = st->lastmark;
                                     f->lastindex = st->lastindex;
                                     if (st->repeat != none) {
-                                        _engine::_save_marks(st, st->lastmark);  SNK_CHECK(1477);
+                                        _engine::_save_marks(st, st->lastmark);  SNK_CHECK(1481);
                                     }
                                     node = node->nxt;  SNK_KEEP(node);
                                     continue;
@@ -2691,14 +2703,14 @@ bool _match(State* st, Node_* node, bool toplevel)
                     } else if (op == POSSESSIVE_REPEAT_ONE_) {
                         if (node->lo <= py::fixed_sub<std::int64_t>(end, ptr)) {
                             start = ptr;
-                            ptr = _engine::_count(st, node->sub, start, node->hi);  SNK_CHECK(1486);
+                            ptr = _engine::_count(st, node->sub, start, node->hi);  SNK_CHECK(1490);
                             if (node->lo == 0 || _engine::_forward(st, start, ptr, node->lo) >= 0) {
                                 node = node->nxt;  SNK_KEEP(node);
                                 continue;
                             }
                         }
                     } else if (op == GROUPREF_) {
-                        ptr = _engine::_same_group(st, node, ptr);  SNK_CHECK(1493);
+                        ptr = _engine::_same_group(st, node, ptr);  SNK_CHECK(1497);
                         if (ptr >= 0) {
                             node = node->nxt;  SNK_KEEP(node);
                             continue;
@@ -2706,28 +2718,28 @@ bool _match(State* st, Node_* node, bool toplevel)
                     } else if (op == GROUPREF_EXISTS_) {
                         i = static_cast<std::int64_t>(1);
                         if (node->arg < st->lastmark) {
-                            // L1501: p = st.marks[int(node.arg)]
+                            // L1505: p = st.marks[int(node.arg)]
                             std::int64_t item_3{};
-                            SNK_REQUIRE(st->marks.item(node->arg, item_3), 1501);
+                            SNK_REQUIRE(st->marks.item(node->arg, item_3), 1505);
                             std::int64_t p = item_3;
-                            // L1502: e = st.marks[int(node.arg) + 1]
+                            // L1506: e = st.marks[int(node.arg) + 1]
                             std::int64_t item_4{};
-                            SNK_REQUIRE(st->marks.item(node->arg + 1, item_4), 1502);
+                            SNK_REQUIRE(st->marks.item(node->arg + 1, item_4), 1506);
                             std::int64_t e = item_4;
                             if (p >= 0 && e >= p) {
                                 i = static_cast<std::int64_t>(0);
                             }
                         }
-                        // L1505: node = node.alts[int(i)].nxt
+                        // L1509: node = node.alts[int(i)].nxt
                         Node_* item_5 = nullptr;
-                        SNK_REQUIRE(node->alts.item(i, item_5), 1505);
+                        SNK_REQUIRE(node->alts.item(i, item_5), 1509);
                         node = item_5->nxt;  SNK_KEEP(node);
                         continue;
                     } else if (node->lo == 1 && (op == ASSERT_ || op == ASSERT_NOT_)) {
-                        // L1509: if _stands(st, node, ptr):
+                        // L1513: if _stands(st, node, ptr):
                         //            node = node.nxt
                         //            continue
-                        bool _stands_1 = _engine::_stands(st, node, ptr);  SNK_CHECK(1509);
+                        bool _stands_1 = _engine::_stands(st, node, ptr);  SNK_CHECK(1513);
                         if (_stands_1) {
                             node = node->nxt;  SNK_KEEP(node);
                             continue;
@@ -2753,7 +2765,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                         f->lastmark = st->lastmark;
                         f->lastindex = st->lastindex;
                         if (st->repeat != none) {
-                            _engine::_save_marks(st, st->lastmark);  SNK_CHECK(1533);
+                            _engine::_save_marks(st, st->lastmark);  SNK_CHECK(1537);
                         }
                         ptr = i;
                         toplevel = false;
@@ -2762,9 +2774,9 @@ bool _match(State* st, Node_* node, bool toplevel)
                     } else if (op == MIN_UNTIL_) {
                         rep = st->repeat;  SNK_KEEP(rep);
                         if (rep == none) {
-                            // L1543: raise RuntimeError("invalid SRE code")
+                            // L1547: raise RuntimeError("invalid SRE code")
                             SNK_RAISE(py::exception_with<RuntimeError>(
-                                    py::box(str("invalid SRE code"))), 1543);
+                                    py::box(str("invalid SRE code"))), 1547);
                         }
                         count = py::fixed_add<std::int64_t>(rep->count,
                                 static_cast<std::int64_t>(1));
@@ -2785,7 +2797,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                         f->lastmark = st->lastmark;
                         f->lastindex = st->lastindex;
                         if (st->repeat != none) {
-                            _engine::_save_marks(st, st->lastmark);  SNK_CHECK(1561);
+                            _engine::_save_marks(st, st->lastmark);  SNK_CHECK(1565);
                         }
                         node = node->nxt;  SNK_KEEP(node);
                         continue;
@@ -2830,12 +2842,12 @@ bool _match(State* st, Node_* node, bool toplevel)
             if (jump == J_BRANCH_) {
                 if (ret) {
                     if (st->repeat != none) {
-                        _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1601);
+                        _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1605);
                     }
                     continue;
                 }
                 if (st->repeat != none) {
-                    _engine::_restore_marks(st, f->lastmark);  SNK_CHECK(1604);
+                    _engine::_restore_marks(st, f->lastmark);  SNK_CHECK(1608);
                 }
                 st->lastmark = f->lastmark;
                 st->lastindex = f->lastindex;
@@ -2843,27 +2855,27 @@ bool _match(State* st, Node_* node, bool toplevel)
                 i = f->count;
                 later = _engine::_next_alternative(st, f->node,
                         py::fixed_add<std::int64_t>(i, static_cast<std::int64_t>(1)), ptr);
-                        SNK_CHECK(1609);
+                        SNK_CHECK(1613);
                 if (later >= 0) {
                     f->count = later;
                     st->top = f;
                 } else if (st->repeat != none) {
-                    _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1614);
+                    _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1618);
                 }
-                // L1615: node = f.node.alts[int(i)].nxt
+                // L1619: node = f.node.alts[int(i)].nxt
                 Node_* item_6 = nullptr;
-                SNK_REQUIRE(f->node->alts.item(i, item_6), 1615);
+                SNK_REQUIRE(f->node->alts.item(i, item_6), 1619);
                 node = item_6->nxt;  SNK_KEEP(node);
                 break;
             } else if (jump == J_REPEAT_ONE_) {
                 if (ret) {
                     if (st->repeat != none) {
-                        _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1621);
+                        _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1625);
                     }
                     continue;
                 }
                 if (st->repeat != none) {
-                    _engine::_restore_marks(st, f->lastmark);  SNK_CHECK(1624);
+                    _engine::_restore_marks(st, f->lastmark);  SNK_CHECK(1628);
                 }
                 st->lastmark = f->lastmark;
                 st->lastindex = f->lastindex;
@@ -2886,24 +2898,24 @@ bool _match(State* st, Node_* node, bool toplevel)
                     }
                 }
                 if (st->repeat != none) {
-                    _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1642);
+                    _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1646);
                 }
             } else if (jump == J_MIN_REPEAT_ONE_) {
                 if (ret) {
                     if (st->repeat != none) {
-                        _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1647);
+                        _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1651);
                     }
                     continue;
                 }
                 if (st->repeat != none) {
-                    _engine::_restore_marks(st, f->lastmark);  SNK_CHECK(1650);
+                    _engine::_restore_marks(st, f->lastmark);  SNK_CHECK(1654);
                 }
                 st->lastmark = f->lastmark;
                 st->lastindex = f->lastindex;
                 ptr = f->ptr;
                 node = f->node;  SNK_KEEP(node);
                 if (ptr < end && f->count < node->hi) {
-                    ptr = _engine::_one(st, node->sub, ptr);  SNK_CHECK(1656);
+                    ptr = _engine::_one(st, node->sub, ptr);  SNK_CHECK(1660);
                     if (ptr >= 0) {
                         f->count = py::fixed_add<std::int64_t>(f->count,
                                 static_cast<std::int64_t>(1));
@@ -2914,7 +2926,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                     }
                 }
                 if (st->repeat != none) {
-                    _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1664);
+                    _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1668);
                 }
             } else if (jump == J_REPEAT_) {
                 rep = f->rep;  SNK_KEEP(rep);
@@ -2932,11 +2944,11 @@ bool _match(State* st, Node_* node, bool toplevel)
                 if (rep != none) {
                     rep->last_ptr = f->last_ptr;
                     if (ret) {
-                        _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1681);
+                        _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1685);
                         continue;
                     }
-                    _engine::_restore_marks(st, f->lastmark);  SNK_CHECK(1683);
-                    _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1684);
+                    _engine::_restore_marks(st, f->lastmark);  SNK_CHECK(1687);
+                    _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1688);
                     st->lastmark = f->lastmark;
                     st->lastindex = f->lastindex;
                     rep->count = py::fixed_sub<std::int64_t>(f->count,
@@ -2957,13 +2969,13 @@ bool _match(State* st, Node_* node, bool toplevel)
                     st->repeat = rep;
                     if (ret) {
                         if (repeat_of_tail) {
-                            _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1707);
+                            _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1711);
                         }
                         continue;
                     }
                     if (repeat_of_tail) {
-                        _engine::_restore_marks(st, f->lastmark);  SNK_CHECK(1710);
-                        _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1711);
+                        _engine::_restore_marks(st, f->lastmark);  SNK_CHECK(1714);
+                        _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1715);
                     }
                     st->lastmark = f->lastmark;
                     st->lastindex = f->lastindex;
@@ -3009,12 +3021,12 @@ bool _match(State* st, Node_* node, bool toplevel)
                         f->ptr = static_cast<std::int64_t>(-1);
                         f->jump = static_cast<std::int64_t>(12);
                     } else if (ret) {
-                        _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1752);
+                        _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1756);
                         f->count = py::fixed_add<std::int64_t>(f->count,
                                 static_cast<std::int64_t>(1));
                     } else {
-                        _engine::_restore_marks(st, f->lastmark);  SNK_CHECK(1755);
-                        _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1756);
+                        _engine::_restore_marks(st, f->lastmark);  SNK_CHECK(1759);
+                        _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1760);
                         st->lastmark = f->lastmark;
                         st->lastindex = f->lastindex;
                         ptr = f->ptr;
@@ -3026,7 +3038,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                             f->ptr) {
                         f->lastmark = st->lastmark;
                         f->lastindex = st->lastindex;
-                        _engine::_save_marks(st, st->lastmark);  SNK_CHECK(1766);
+                        _engine::_save_marks(st, st->lastmark);  SNK_CHECK(1770);
                         f->ptr = ptr;
                         st->top = f;
                         toplevel = false;
@@ -3051,14 +3063,14 @@ bool _match(State* st, Node_* node, bool toplevel)
             } else if (jump == J_ASSERT_NOT_) {
                 if (ret) {
                     if (st->repeat != none) {
-                        _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1790);
+                        _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1794);
                     }
                     ret = false;
                     continue;
                 }
                 if (st->repeat != none) {
-                    _engine::_restore_marks(st, f->lastmark);  SNK_CHECK(1794);
-                    _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1795);
+                    _engine::_restore_marks(st, f->lastmark);  SNK_CHECK(1798);
+                    _engine::_drop_marks(st, f->lastmark);  SNK_CHECK(1799);
                 }
                 st->lastmark = f->lastmark;
                 st->lastindex = f->lastindex;
@@ -3073,7 +3085,7 @@ bool _match(State* st, Node_* node, bool toplevel)
     py::unreachable();
 }
 
-// L1803: def _search(st: State) -> bool:
+// L1807: def _search(st: State) -> bool:
 // Look for the first match from st.start on: where there is one, st.start is its start.
 bool _search(State* st)
 {
@@ -3109,9 +3121,9 @@ bool _search(State* st)
                 return true;
             }
             st->ptr = ptr;
-            // L1831: if _match(st, node, False):
+            // L1835: if _match(st, node, False):
             //            return True
-            bool _match_1 = _engine::_match(st, node, false);  SNK_CHECK(1831);
+            bool _match_1 = _engine::_match(st, node, false);  SNK_CHECK(1835);
             if (_match_1) {
                 return true;
             }
@@ -3153,18 +3165,18 @@ bool _search(State* st)
             if (ptr >= end) {
                 return false;
             }
-            // L1861: if asserts and not _stands(st, node, ptr):
+            // L1865: if asserts and not _stands(st, node, ptr):
             //            ptr = _after(text, ptr) if program.istext else ptr + 1
             //            continue
             if (asserts) {
-                bool _stands_1 = _engine::_stands(st, node, ptr);  SNK_CHECK(1861);
+                bool _stands_1 = _engine::_stands(st, node, ptr);  SNK_CHECK(1865);
                 if (!_stands_1) {
                     ptr = program->istext ? py::re::after(text, ptr)
                             : py::fixed_add<std::int64_t>(ptr, static_cast<std::int64_t>(1));
                     continue;
                 }
             }
-            // L1864: if (kind == _SEARCH_FIRST or program.set.high != _HIGH_ASK or _load(text, ptr)
+            // L1868: if (kind == _SEARCH_FIRST or program.set.high != _HIGH_ASK or _load(text, ptr)
             //         < 128
             //                or _in_set(program.set, _code_at(text, ptr))):
             //            st.start = ptr
@@ -3184,26 +3196,26 @@ bool _search(State* st)
             }
             if (!or_1) {
                 bool _in_set_1 = _engine::_in_set(program->set, py::re::code_at(text, ptr));
-                        SNK_CHECK(1865);
+                        SNK_CHECK(1869);
                 or_1 =
                         _in_set_1;
             }
             if (or_1) {
                 st->start = ptr;
                 st->ptr = ptr;
-                // L1868: if _match(st, node, False):
+                // L1872: if _match(st, node, False):
                 //            return True
-                bool _match_2 = _engine::_match(st, node, false);  SNK_CHECK(1868);
+                bool _match_2 = _engine::_match(st, node, false);  SNK_CHECK(1872);
                 if (_match_2) {
                     return true;
                 }
                 st->reset();
                 if (program->run != none) {
-                    // L1872: ptr = _after_run(st, program.run, ptr)
+                    // L1876: ptr = _after_run(st, program.run, ptr)
                     SNK_REQUIRE(py::not_none_ok(program->run, "field 'run' of 'Program'", "_Node"),
-                            1872);
+                            1876);
                     ptr = _engine::_after_run(st, py::not_none(program->run), ptr);
-                            SNK_CHECK(1872);
+                            SNK_CHECK(1876);
                     continue;
                 }
             }
@@ -3213,9 +3225,9 @@ bool _search(State* st)
     }
 
     st->ptr = ptr;
-    // L1878: if _match(st, node, True):
+    // L1882: if _match(st, node, True):
     //            return True
-    bool _match_3 = _engine::_match(st, node, true);  SNK_CHECK(1878);
+    bool _match_3 = _engine::_match(st, node, true);  SNK_CHECK(1882);
     if (_match_3) {
         return true;
     }
@@ -3232,9 +3244,9 @@ bool _search(State* st)
         st->reset();
         st->start = ptr;
         st->ptr = ptr;
-        // L1890: if _match(st, node, False):
+        // L1894: if _match(st, node, False):
         //            return True
-        bool _match_4 = _engine::_match(st, node, false);  SNK_CHECK(1890);
+        bool _match_4 = _engine::_match(st, node, false);  SNK_CHECK(1894);
         if (_match_4) {
             return true;
         }

@@ -59,7 +59,6 @@ struct Grid : Object {
     static const py::Descriptor descriptor;
     Int width{};
     list<double> cells{};
-    Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L7: def __init__(self, w, h):

@@ -54,18 +54,18 @@ struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Optional<Int> n{};
-    Any dyn_attrs_{};
 
     // L9: def __init__(self, n: int) -> None:
     SNK_SMALL void init_(Int n);
 
     // L8: class P:
-    SNK_SMALL str repr_();
+    str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 inline Any v{};
+inline bool snk_h_set_v{};
 inline Any w{};
 inline Optional<Int> x = Optional<Int>{std::monostate{}};
 inline list<Optional<Int>> xs = list<Optional<Int>>::of_object(nullptr);
@@ -182,7 +182,7 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L0: from __future__ import annotations from typing import Callable class P:
+// L5: from typing import Callable class P:
 void snk_h_start();
 
 }  // namespace snk::dynamic_none_returned

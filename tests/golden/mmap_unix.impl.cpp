@@ -8,6 +8,7 @@
 //         a close().
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -49,77 +50,77 @@ void error(str what, fn<Any()> f)
 }
 
 // L16: def put(m: mmap.mmap, i: int, x: int) -> int:
-SNK_SMALL Int put(::snk::mmap::mmap* m, Int i, Int x)
+SNK_SMALL std::int64_t put(::snk::mmap::mmap* m, std::int64_t i, std::int64_t x)
 {
-    SNK_DEF("put", 16, Int);  SNK_ROOTS(m, i, x);
+    SNK_DEF("put", 16, std::int64_t);  SNK_ROOTS(m);
 
     m->snk_u_ZuZusetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<0>, i}, std::variant<bytes, Int>{std::in_place_index<1>, x});
-            SNK_DROP(i, x); SNK_CHECK_GC(17);
+            SNK_CHECK_GC(17);
     return 0;
 }
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 22, Any);  SNK_ROOTS((::snk::mmap::mmap*) mmap_1);
+    SNK_DEF("<lambda>", 22, Any);
 
     // L22: mmap.mmap(fd, 100)
     ::snk::mmap::mmap* mmap_1 = py::init_rooted(py::make<::snk::mmap::mmap>(), fd, 100,
             Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, ::snk::mmap::ACCESS_DEFAULT, 0);
-            SNK_KEEP(mmap_1); SNK_CHECK_GC(22);
+            SNK_CHECK(22); SNK_GC_WITH(mmap_1);
     return py::box(mmap_1);
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 23, Any);  SNK_ROOTS((::snk::mmap::mmap*) mmap_1);
+    SNK_DEF("<lambda>", 23, Any);
 
     // L23: mmap.mmap(fd, 0, offset=mmap.ALLOCATIONGRANULARITY)
     ::snk::mmap::mmap* mmap_1 = py::init_rooted(py::make<::snk::mmap::mmap>(), fd, 0,
             Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, ::snk::mmap::ACCESS_DEFAULT,
-            ::snk::mmap::ALLOCATIONGRANULARITY);  SNK_KEEP(mmap_1); SNK_CHECK_GC(23);
+            ::snk::mmap::ALLOCATIONGRANULARITY);  SNK_CHECK(23); SNK_GC_WITH(mmap_1);
     return py::box(mmap_1);
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((::snk::mmap::mmap*) mmap_1);
+    SNK_DEF("<lambda>", 24, Any);
 
     // L24: mmap.mmap(fd, 3, offset=1)
     ::snk::mmap::mmap* mmap_1 = py::init_rooted(py::make<::snk::mmap::mmap>(), fd, 3,
             Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, ::snk::mmap::ACCESS_DEFAULT, 1);
-            SNK_KEEP(mmap_1); SNK_CHECK_GC(24);
+            SNK_CHECK(24); SNK_GC_WITH(mmap_1);
     return py::box(mmap_1);
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 25, Any);  SNK_ROOTS((::snk::mmap::mmap*) mmap_1);
+    SNK_DEF("<lambda>", 25, Any);
 
     // L25: mmap.mmap(-1, 0)
     ::snk::mmap::mmap* mmap_1 = py::init_rooted(py::make<::snk::mmap::mmap>(), -1, 0,
             Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, ::snk::mmap::ACCESS_DEFAULT, 0);
-            SNK_KEEP(mmap_1); SNK_CHECK_GC(25);
+            SNK_CHECK(25); SNK_GC_WITH(mmap_1);
     return py::box(mmap_1);
 }
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 26, Any);  SNK_ROOTS((::snk::mmap::mmap*) mmap_1);
+    SNK_DEF("<lambda>", 26, Any);
 
     // L26: mmap.mmap(fd, 5, access=mmap.ACCESS_READ, flags=mmap.MAP_PRIVATE)
     ::snk::mmap::mmap* mmap_1 = py::init_rooted(py::make<::snk::mmap::mmap>(), fd, 5,
             Optional<Int>{py::some, ::snk::mmap::MAP_PRIVATE_}, Optional<Int>{py::nothing},
-            ::snk::mmap::ACCESS_READ, 0);  SNK_KEEP(mmap_1); SNK_CHECK_GC(26);
+            ::snk::mmap::ACCESS_READ, 0);  SNK_CHECK(26); SNK_GC_WITH(mmap_1);
     return py::box(mmap_1);
 }
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 28, Any);  SNK_ROOTS((Int) size_1);
+    SNK_DEF("<lambda>", 28, Any);
 
     // L28: m.size()
-    Int size_1 = m->size();  SNK_KEEP(size_1); SNK_CHECK_GC(28);
+    Int size_1 = m->size();  SNK_CHECK(28); SNK_GC_WITH(size_1);
     return py::box(size_1);
 }
 
@@ -185,11 +186,11 @@ void dropped(Int fd)
 
 Any lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 48, Any);  SNK_ROOTS((Int) put_1);
+    SNK_DEF("<lambda>", 48, Any);
 
     // L48: put(p, 0, 1)
-    Int put_1 = mmap_unix::put(p, 0, 1);  SNK_KEEP(put_1); SNK_CHECK_GC(48);
-    return py::box(put_1);
+    std::int64_t put_1 = mmap_unix::put(p, 0, 1);  SNK_CHECK_GC(48);
+    return py::box(Int(put_1));
 }
 
 // L37: def main() -> None:

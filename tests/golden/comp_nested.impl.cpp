@@ -20,9 +20,9 @@ using py::Int, py::list;
 constexpr const char* snk_file_ = "comp_nested.py";
 
 // L3: def size(xs: list[int]) -> int:
-SNK_SMALL Int size(list<Int> xs)
+SNK_SMALL std::int64_t size(list<Int> xs)
 {
-    return py::len(xs);
+    return py::len(xs).value();
 }
 
 // L7: def main() -> None:

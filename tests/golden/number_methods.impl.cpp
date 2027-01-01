@@ -7,6 +7,7 @@
 // abs(), round(), int(), float() and divmod() of objects, through the methods of their class.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -98,15 +99,15 @@ SNK_SMALL std::pair<Int, Span*> Span::snk_u_ZuZudivmod_Zu(Span* other)
 }
 
 // L34: def __init__(self, n: int) -> None:
-SNK_SMALL void Index::init_(Int n)
+SNK_SMALL void Index::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L37: def __index__(self) -> int:
 SNK_SMALL Int Index::snk_u_ZuZuindex_Zu()
 {
-    return this->n;
+    return py::small(this->n);
 }
 
 // L42: def __init__(self, cents: int) -> None:
@@ -166,10 +167,10 @@ SNK_SMALL Money* Debt::snk_u_ZuZuabs_Zu()
 // L66: def total(m: Money) -> int:
 SNK_SMALL Int total(Money* m)
 {
-    SNK_DEF("total", 66, Int);  SNK_ROOTS(m, (Money*) _abs_1);
+    SNK_DEF("total", 66, Int);
 
     // L67: return abs(m).cents
-    Money* _abs_1 = m->snk_u_ZuZuabs_Zu();  SNK_KEEP(_abs_1); SNK_DROP(m); SNK_CHECK_GC(67);
+    Money* _abs_1 = m->snk_u_ZuZuabs_Zu();  SNK_CHECK(67); SNK_GC_WITH(_abs_1);
     return _abs_1->cents;
 }
 

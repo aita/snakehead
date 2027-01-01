@@ -2,4 +2,4 @@ snakehead-interface 1
 module delete_.errno_ (delete/errno.py)
 imports 
 def code() -> int: noalloc
-cpp-interface 8e4fd68d78f25bcd71895f232b178e14
+cpp-interface 9200681ad5d3de1afcb9f63c0325ac46

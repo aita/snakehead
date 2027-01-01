@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file for_tuple_items.cppm for_tuple_items.py
 0 41 main()
-55 5 class R:
-67 10 class S(R):
+56 5 class R:
+68 10 class S(R):
 file for_tuple_items.impl.cpp for_tuple_items.py
 0 41 main()
 30 6 def __init__(self, n: int) -> None:

@@ -46,6 +46,8 @@ deque.__le__: may raise TypeError, AttributeError, ValueError, IndexError, KeyEr
 deque.__gt__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 1210 calls deque._snk_items, which runs a dynamic operation, which may do anything (line 989)
 deque.__ge__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 1213 calls deque._snk_items, which runs a dynamic operation, which may do anything (line 989)
 $init: noraise; may allocate: line 28 allocates a _Nothing object (it escapes: stored in a module variable at line 28)
+[../../stdlib/_dyn_cell.py]
+field_value: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 38 runs a dynamic operation, which may do anything
 [dynamic_bare_hints.py]
 Bag.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 17 runs a dynamic operation, which may do anything
 Point._make: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 29 runs a dynamic operation, which may do anything

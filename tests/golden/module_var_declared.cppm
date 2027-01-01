@@ -9,6 +9,7 @@
 //         module's top assigns.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -52,7 +53,7 @@ inline Int opened{};
 SNK_SMALL str label();
 
 // L44: def add(key: str, n: int) -> None:
-SNK_SMALL void add(str key, Int n);
+SNK_SMALL void add(str key, std::int64_t n);
 
 // L48: def grow() -> None:
 SNK_SMALL void grow();

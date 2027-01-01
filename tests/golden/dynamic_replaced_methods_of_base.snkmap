@@ -66,14 +66,14 @@ g 420
 g 423
 file dynamic_replaced_methods_of_base.cppm dynamic_replaced_methods_of_base.py
 59 7 class Flat:
-81 30 class Rows(Flat):
-107 53 class Shape:
-129 67 class Square(Shape):
-146 78 class Middle(Shape):
-157 83 class Low(Middle):
-168 88 class Kept:
-183 96 class Half(Kept):
-199 21 def places(self):
+80 30 class Rows(Flat):
+106 53 class Shape:
+127 67 class Square(Shape):
+144 78 class Middle(Shape):
+155 83 class Low(Middle):
+166 88 class Kept:
+180 96 class Half(Kept):
+196 21 def places(self):
 file dynamic_replaced_methods_of_base.impl.cpp dynamic_replaced_methods_of_base.py
 33 31 def __init__(self, w, h):
 37 32 self.width = w
@@ -170,47 +170,47 @@ f 468 594 104 main
 603 122 main()
 f 598 606 1 <module>
 610 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 757
-758 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 760
-761 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 763
-764 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 766
-767 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 769
-770 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 788
-789 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 755
+756 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 758
+759 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 761
+762 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 764
+765 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 767
+768 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 785
+786 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 789
+790 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
 g 792
 793 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
 g 795
 796 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 798
-799 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 819
-820 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 816
+817 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 820
+821 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
 g 823
 824 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
 g 826
 827 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 829
-830 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 844
-845 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 847
-848 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 850
-851 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 864
-865 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 878
-879 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 892
-893 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 895
-896 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 914
-915 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 918
-919 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 840
+841 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 843
+844 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 846
+847 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 860
+861 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 874
+875 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 888
+889 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 891
+892 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 909
+910 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 913
+914 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""

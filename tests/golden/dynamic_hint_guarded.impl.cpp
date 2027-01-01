@@ -445,11 +445,11 @@ Any tried(Any v)
 // L83: def inner(x):
 SNK_SMALL Optional<Int> inner(Any x)
 {
-    SNK_DEF("inner", 83, Optional<Int>);  SNK_ROOTS((Optional<Int>) tmp_1);
+    SNK_DEF("inner", 83, Optional<Int>);
 
     // L84: return f(x)
     Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(x, "int | None");
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(84);
+            SNK_CHECK(84); SNK_GC_WITH(tmp_1);
     return dynamic_hint_guarded::f(tmp_1);
 }
 
@@ -497,11 +497,11 @@ SNK_SMALL std::variant<Int, str> by_name(Holder* o, Any v)
 // L120: def reads():
 SNK_SMALL Optional<Int> reads()
 {
-    SNK_DEF("reads", 120, Optional<Int>);  SNK_ROOTS((Optional<Int>) tmp_1);
+    SNK_DEF("reads", 120, Optional<Int>);
 
     // L121: return f(word)
     Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(dynamic_hint_guarded::word,
-            "int | None");  SNK_KEEP(tmp_1); SNK_CHECK_GC(121);
+            "int | None");  SNK_CHECK(121); SNK_GC_WITH(tmp_1);
     return dynamic_hint_guarded::f(tmp_1);
 }
 
@@ -606,7 +606,6 @@ void Holder::trace_fields(py::Tracer& t) const
     py::trace(t, this->x);
     py::trace(t, this->v);
     py::trace(t, this->ok);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Holder, "Holder", "__main__");
@@ -636,9 +635,7 @@ static const py::dyn::Method snk_dyn_Holder_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Holder_init_[] = {{"v", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Holder_{&Holder::descriptor, snk_dyn_Holder_fields_, 3,
-        snk_dyn_Holder_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Holder*>(o)->dyn_attrs_; },
-        snk_dyn_Holder_init_, 1,
+        snk_dyn_Holder_methods_, 3, nullptr, 0, nullptr, snk_dyn_Holder_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Holder>(), a[0]))); },
         "Holder.__init__", 0, nullptr, 0, &py::dyn::clone_object<Holder>};

@@ -9,6 +9,7 @@
 // nothing. snakehead.narrow is the checked form: the value as the class, or TypeError.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -62,7 +63,7 @@ SNK_SMALL Shape* maybe(Square* s)
 }
 
 // L35: def widen(n: int) -> int | str:
-SNK_SMALL std::variant<Int, str> widen(Int n)
+SNK_SMALL std::variant<Int, str> widen(std::int64_t n)
 {
     return std::variant<Int, str>{std::in_place_index<0>, n};
 }

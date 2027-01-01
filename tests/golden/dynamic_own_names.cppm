@@ -27,9 +27,8 @@ export namespace snk::dynamic_own_names {
 struct BaseException : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L16: class Bad:
@@ -37,7 +36,6 @@ struct Bad : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Optional<py::str> s{};
-    Any dyn_attrs_{};
 
     // L17: def __init__(self, s):
     SNK_SMALL void init_(Optional<py::str> s);
@@ -52,22 +50,20 @@ struct Bad : Object {
 struct T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     SNK_SMALL py::str str_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L28: class W:
 struct W : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     SNK_SMALL void write(Any s);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L33: class Pt:
@@ -75,7 +71,6 @@ struct Pt : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int x{};
-    Any dyn_attrs_{};
 
     // L35: def __init__(self, x):
     SNK_SMALL void init_(Int x);

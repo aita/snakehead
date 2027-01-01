@@ -34,7 +34,7 @@ struct Knobs : Object {
     Any dyn_attrs_{};
 
     // L9: def out(self, x):
-    SNK_SMALL Any out_(Any x);
+    SNK_SMALL Int out_(Int x);
 
     void trace_fields(py::Tracer& t) const;
 };

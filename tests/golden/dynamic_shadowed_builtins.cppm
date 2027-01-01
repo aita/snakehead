@@ -14,6 +14,7 @@ module;
 export module dynamic_shadowed_builtins;
 
 import snakehead;
+import _dyn_itertools;
 import _enum;
 import abc;
 import io;
@@ -21,7 +22,7 @@ import io;
 namespace snk::dynamic_shadowed_builtins {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::Object, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_shadowed_builtins
 
@@ -108,7 +109,7 @@ struct snk_u_OuterZpE : ::snk::_enum::StrEnum {
     static const py::Descriptor descriptor;
 
     // L51: class E(str, en.Enum):
-    SNK_SMALL str str_() override;
+    str str_() override;
 
     // L51: class E(str, en.Enum):
     SNK_SMALL str format_(str spec) override;
@@ -179,7 +180,7 @@ struct E2 : ::snk::_enum::IntEnum {
     static const py::Descriptor descriptor;
 
     // L94: class E2(int, en.Enum):
-    SNK_SMALL str str_() override;
+    str str_() override;
 
     // L94: class E2(int, en.Enum):
     SNK_SMALL str format_(str spec) override;
@@ -200,7 +201,7 @@ inline bool snk_h_set_Zudyncls_E2Zd_ZuZumembers_Zu{};
 inline ::snk::io::StringIO* buf{};
 inline snk_u_OuterZpE* snk_u_Zudyncls_OuterZpEZd_A{};
 inline bool snk_h_set_Zudyncls_OuterZpEZd_A{};
-inline Iterator<Int>* tw{};
+inline ::snk::_dyn_itertools::takewhile* tw{};
 inline CC* c{};
 inline bool snk_h_set_c{};
 inline E2* snk_u_Zudyncls_E2Zd_ONE{};
@@ -219,7 +220,7 @@ SNK_SMALL Any tuple(tuple_of<Any> _dyn_a);
 SNK_SMALL Any getattr(tuple_of<Any> _dyn_a);
 
 // L18: @w(f) def inner(*a, **k):
-struct _decorated_inner_closure_2 {
+struct _decorated_inner_closure_1 {
     Any f;
     Any operator()(tuple_of<Any> _dyn_a, py::dict<str, Any> _dyn_k);
 
@@ -230,7 +231,7 @@ struct _decorated_inner_closure_2 {
 Any deco(Any f);
 
 // L22: @ft.wraps(f) def inner(*a, **k):
-struct snk_u_Zudecorated_innerZd_2_closure_3 {
+struct snk_u_Zudecorated_innerZd_2_closure_2 {
     Any f;
     Any operator()(tuple_of<Any> _dyn_a, py::dict<str, Any> _dyn_k);
 
@@ -257,7 +258,7 @@ void g(const py::Descriptor* n);
 Any mm(Any x);
 
 // L77: def bad(x):
-bool bad(Int x);
+Any bad(Any x);
 
 // L87: def hasattr(*a):
 SNK_SMALL Any hasattr(tuple_of<Any> _dyn_a);
@@ -270,14 +271,7 @@ SNK_SMALL Any dict(tuple_of<Any> _dyn_a, py::dict<str, Any> _dyn_k);
 
 // L85: lambda v:
 struct lambda_closure_0 {
-    bool operator()(Int v);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L85: lambda v:
-struct lambda_closure_1 {
-    bool operator()(Int v);
+    Any operator()(Any v);
 
     void trace_fields(py::Tracer&) const;
 };

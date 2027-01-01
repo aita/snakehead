@@ -373,33 +373,16 @@ str spin(str s)
 }
 
 // L65: def grows(n: int) -> int:
-Int grows(Int n)
+std::int64_t grows(std::int64_t n)
 {
-    SNK_DEF("grows", 65, Int);
+    SNK_DEF("grows", 65, std::int64_t);
 
     std::uint64_t s_room = 0;
     s_room = 0;
-    str s = "é";
-    // L67: for i in range(n):
-    //          s += "漢"
-    //          for c in s:
-    //              if c == "é":
-    //                  s += c
-    //                  break
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(s, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (py::shadow::ErasedWide) held, (str) c, (py::shadow::ErasedWide) held_2);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(67);
+    str s = "é";  SNK_ROOTS(s, (py::shadow::ErasedWide) held, (str) c);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(67);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             s = py::own::append(s, s_room, "漢");  SNK_KEEP(s);
             {
                 auto&& held = py::own::share(s, s_room).each_char();  SNK_KEEP(held);
@@ -411,25 +394,8 @@ Int grows(Int n)
                 }
             }
         }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(67);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                s = py::own::append(s, s_room, "漢");  SNK_KEEP(s);
-                {
-                    auto&& held_2 = py::own::share(s, s_room).each_char();  SNK_KEEP(held_2);
-                    for (str c : held_2) {  SNK_KEEP(c); SNK_GC_POLL(69);
-                        if (c == "é") {
-                            s = py::own::append(s, s_room, c);  SNK_KEEP(s);
-                            break;
-                        }
-                    }
-                }
-            }
-        }
     }
-    return py::len(s);
+    return py::len(s).value();
 }
 
 // L76: def walked() -> None:
@@ -441,7 +407,7 @@ void walked()
     // L77: print(pieces("ab", "漢字"), spin("漢字😀" * 1000), grows(3000))
     str pieces_1 = str_walks::pieces("ab", "漢字");  SNK_KEEP(pieces_1); SNK_CHECK_GC(77);
     str spin_1 = str_walks::spin(str("漢字😀") * 1000);  SNK_KEEP(spin_1); SNK_CHECK_GC(77);
-    Int grows_1 = str_walks::grows(3000);  SNK_CHECK(77);
+    std::int64_t grows_1 = str_walks::grows(3000);  SNK_CHECK(77);
     py::print(pieces_1, spin_1, grows_1);  SNK_DROP(pieces_1, spin_1); SNK_CHECK_GC(77);
     Int total = 0;  SNK_KEEP(total);
     for (std::int64_t i = 0; i < 2000; ) {  SNK_GC_POLL(79);

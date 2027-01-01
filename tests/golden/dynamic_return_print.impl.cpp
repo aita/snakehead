@@ -41,11 +41,11 @@ SNK_SMALL void S::snk_u_ZuZudelitem_Zu(Any k)
 // L8: def say(self, k):
 Any S::say(Any k)
 {
-    SNK_DEF("say", 8, Any);  SNK_ROOTS((Any) part_none);
+    SNK_DEF("say", 8, Any);
 
     // L8: return print("say", k, sep=": ")
     py::print_with(": ", "\n", "say", k);  SNK_CHECK_GC(8);
-    Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
+    Any part_none = Any();  SNK_GC_WITH(part_none);
     return part_none;
 }
 
@@ -64,13 +64,12 @@ SNK_SMALL str T::repr_()
 // L16: def f(k):
 Any f(Any k)
 {
-    SNK_DEF("f", 16, Any);  SNK_ROOTS((Any) part_none);
+    SNK_DEF("f", 16, Any);
 
     // L16: return print("f", k)
-
     py::print("f", k);  SNK_CHECK_GC(16);
 
-    Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
+    Any part_none = Any();  SNK_GC_WITH(part_none);
 
     return part_none;
 }
@@ -80,45 +79,34 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    static constinit const py::dyn::Site site_say_1{"say"};
     static constinit const py::dyn::Site site_setitem_1{"__setitem__"};
-    dynamic_return_print::s = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_return_print::k = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_return_print::snk_h_set_k = false;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) _dyn_k_26_0_item_1, (Any) k_4,
-                    (Any) held29, (Any) held29_2, (Any) held29_3, (Any) held30, (Any) held30_2,
-                    (Any) held30_3);
 
-    dynamic_return_print::s = py::stored_global<Any>(py::box(py::make<S>()));  SNK_GC();
+    dynamic_return_print::s = py::stored_global<S*>(py::make<S>());
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) k_item_1, (Any) held29, (Any) held29_2,
+                    (Any) held29_3, (Any) held30, (Any) held30_2, (Any) held30_3);
     {
         auto&& held = list<Any>{py::box(Int(1)), py::box(str("a")), py::box(py::make<T>()),
                 py::box(list<Any>{py::box(py::make<T>()), py::box(Int(2))})};
                 SNK_KEEP(held); SNK_GC();
-        for (Any _dyn_k_26_0_item_1 : held) {  SNK_KEEP(_dyn_k_26_0_item_1); SNK_GC();
-            dynamic_return_print::_dyn_k_26_0 = _dyn_k_26_0_item_1;  SNK_POLL(26);
-            dynamic_return_print::snk_h_set_Zudyn_k_26_0 = true;
-            // L26: k
-            Any _dyn_k_26_0_1 = dynamic_return_print::_dyn_k_26_0;
-            dynamic_return_print::k = py::stored_global<Any>(_dyn_k_26_0_1);
+        for (Any k_item_1 : held) {  SNK_KEEP(k_item_1); SNK_GC();
+            dynamic_return_print::k = k_item_1;  SNK_POLL(26);
             dynamic_return_print::snk_h_set_k = true;
             // L27: s[k] = k
             Any k_1 = dynamic_return_print::k;
             Any k_2 = dynamic_return_print::k;
-            py::dyn::setitem(dynamic_return_print::s, k_2, k_1);  SNK_CHECK(27);
+            dynamic_return_print::s->snk_u_ZuZusetitem_Zu(k_2, k_1);  SNK_CHECK(27);
             // L28: del s[k]
             Any k_3 = dynamic_return_print::k;
-            py::dyn::delitem(dynamic_return_print::s, k_3);  SNK_CHECK(28);
+            dynamic_return_print::s->snk_u_ZuZudelitem_Zu(k_3);  SNK_CHECK(28);
             // L29: print(s.say(k), f(k), s.__setitem__(k, k))
-            Any k_4 = dynamic_return_print::k;  SNK_KEEP(k_4);
-            Any held29 = py::dyn::is_exactly_plainly<S>(dynamic_return_print::s)
-                    ? py::dyn::as_a<S>(dynamic_return_print::s)->say(k_4)
-                    : py::dyn::callmethod(site_say_1, dynamic_return_print::s, {k_4});
-                    SNK_KEEP(held29); SNK_DROP(k_4); SNK_CHECK(29);
+            Any k_4 = dynamic_return_print::k;
+            Any held29 = dynamic_return_print::s->say(k_4);  SNK_KEEP(held29); SNK_CHECK(29);
             Any k_5 = dynamic_return_print::k;
             Any held29_2 = dynamic_return_print::f(k_5);  SNK_KEEP(held29_2); SNK_CHECK(29);
+            Any snk_u = py::box(dynamic_return_print::s);
             Any k_6 = dynamic_return_print::k;
             Any k_7 = dynamic_return_print::k;
-            Any held29_3 = py::dyn::callmethod(site_setitem_1, dynamic_return_print::s, {k_6, k_7});
+            Any held29_3 = py::dyn::callmethod(site_setitem_1, snk_u, {k_6, k_7});
                     SNK_KEEP(held29_3); SNK_CHECK(29);
             py::print_in_turn(held29, held29_2, held29_3);
                     SNK_DROP(held29, held29_2, held29_3); SNK_CHECK(29);
@@ -152,29 +140,29 @@ void snk_h_init()
     }
 }
 
-// L0: """return print(a, b): None, whatever the values printed are.""" class S:
+// L25: s = S() for k in [1, "a", T(), [T(), 2]]:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_return_print::snk_h_init();  SNK_CHECK(0);
+    dynamic_return_print::snk_h_init();  SNK_CHECK(25);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void S::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void S::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(S, "S", "__main__");
+const py::GcType S::gc_type{sizeof(S), nullptr, nullptr, false, 0, &S::descriptor};
+const py::Descriptor S::descriptor{"S", nullptr, &S::gc_type, "__main__",
+        py::type_id("__main__", "S"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<S>};
 
-void T::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void T::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(T, "T", "__main__");
+const py::GcType T::gc_type{sizeof(T), nullptr, nullptr, false, 0, &T::descriptor};
+const py::Descriptor T::descriptor{"T", nullptr, &T::gc_type, "__main__",
+        py::type_id("__main__", "T"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<T>};
 // the names of class S for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_S_params0_[] = {{"k", 0, false}, {"v", 0, false}};
 static const py::dyn::Param snk_dyn_S_params1_[] = {{"k", 0, false}};
@@ -191,7 +179,7 @@ static const py::dyn::Method snk_dyn_S_methods_[] = {
         }},
 };
 static const py::dyn::ClassTable snk_dyn_S_{&S::descriptor, nullptr, 0, snk_dyn_S_methods_, 3,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<S*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<S>())); }, "S", 0, nullptr, 0,
         &py::dyn::clone_object<S>};
@@ -206,7 +194,7 @@ static const py::dyn::Method snk_dyn_T_methods_[] = {
          return py::box(static_cast<T*>(o)->repr_()); }},
 };
 static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, snk_dyn_T_methods_, 2,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<T>())); }, "T", 0, nullptr, 0,
         &py::dyn::clone_object<T>};

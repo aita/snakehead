@@ -1,8 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
-(* The project file `snakehead.build` and the stub generator's `.snkstub` files.
-   Both are Python syntax restricted to literals and a few known calls; they are
-   read by Snakehead's own parser, never executed. Paths are relative to the file
-   that writes them. *)
+(* The project file, `snakehead.toml` or [tool.snakehead] of a `pyproject.toml` (docs/options.md), and the stub
+   generator's `.snkstub` files: Python syntax restricted to literals and a few known calls, read by Snakehead's own
+   parser and never executed. Paths are relative to the file that writes them. *)
 
 module A = Syntax.Ast
 
@@ -49,7 +48,7 @@ let calls path =
       | A.Expr { desc = A.Constant (A.Str _); _ } -> None   (* a docstring *)
       | A.Expr { desc = A.Call ({ desc = A.Name f; _ }, args, kws); loc } ->
         Some (loc, f, List.map value args, keywords kws)
-      | _ -> error s.sloc "only calls such as build(...) are allowed in %s" (Filename.basename path)) m.body
+      | _ -> error s.sloc "only calls such as stubgen(...) are allowed in %s" (Filename.basename path)) m.body
 
 let str loc what = function VStr s -> s | _ -> error loc "%s must be a string" what
 let strs loc what = function VList xs -> List.map (str loc what) xs | VStr s -> [ s ] | _ -> error loc "%s must be a list of strings" what
@@ -143,9 +142,9 @@ let read_snkstub path : stubspec =
   | [] -> error A.no_loc "%s: expected one stubgen(...) call" path
   | (loc, _, _, _) :: _ -> error loc "a .snkstub file holds exactly one stubgen(...) call"
 
-(* -- snakehead.build ---------------------------------------------------------------- *)
+(* -- snakehead.toml ---------------------------------------------------------------- *)
 
-(* The system snakehead.ffi's libraries are chosen for (ffi_library's keywords) in a desktop
+(* The system snakehead.ffi's libraries are chosen for ([ffi.libraries]'s keywords) in a desktop
    build: the one the compiler runs on, which builds for it. A WebAssembly build takes the web=
    entry (Ffi.web). *)
 let ffi_system () =
@@ -153,7 +152,7 @@ let ffi_system () =
   else if Syntax.Seen.file_exists "/System/Library/CoreServices" then "macos"
   else "linux"
 
-(* A library of ffi_library: an entry with a directory part is a file of the project's, made
+(* A library of [ffi.libraries]: an entry with a directory part is a file of the project's, made
    absolute (with forward slashes; the loader turns them round on Windows); any other is a name
    the system's loader finds (ucrtbase.dll, libm.so.6), kept as written. *)
 let ffi_library_path dir l =
@@ -165,14 +164,44 @@ let ffi_library_path dir l =
     String.map (fun c -> if c = Char.chr 92 then '/' else c) f
   end
 
-(* Which modules are dynamic code (Dynamic) besides those that say so in a line of their own:
-   build(dynamic=True) and --dynamic, every module of the program; dynamic=["a", "b.c"] and
-   --dynamic=a,b.c, those *)
-type dynamic = Marked | Every | Named of string list
+(* Which modules an option is of besides those that say so in a line of their own: every module of the program (dynamic = true in
+   [build], --dynamic), or those named (dynamic = ["a", "b.c"], --dynamic=a,b.c) *)
+type modules =
+  | Marked
+  | Every
+  | Named of string list
+  | Ruled of modules * (string list * bool) list  (** what [[overrides]] say of some modules: the last that names one holds *)
+(* What the program's modules are written in where they do not say so themselves *)
+type dialects = (Syntax.Dialect.t * modules) list
+
+(* A group of modules with settings of its own: [[overrides]] *)
+type override = {
+  modules : string list;  (** a.b, or a.* for a and all below it (Syntax.Diag.names_module) *)
+  o_dynamic : bool option;
+  o_lints : (Syntax.Diag.tag * Syntax.Diag.mode) list;
+  o_pedantic : bool option;
+}
+
+(* What [profile.NAME] says; what it does not say is as in the profile that it inherits *)
+type level = Plain  (** 0: quick to compile *) | Speed  (** 3 *) | Size  (** "s" *)
+type profile = {
+  inherits : string option;
+  level : level option;
+  p_cpu : string option;  (** the processor it is for *)
+  apart : bool option;  (** separate-methods: compiled in their module alone *)
+  debug : bool option;  (** debug information *)
+  checks : bool option;  (** the runtime's debug checks *)
+}
+
+let no_profile = { inherits = None; level = None; p_cpu = None; apart = None; debug = None; checks = None }
+
+(* A program that the project names: [bin.NAME] *)
+type bin = { bname : string; bpath : string; bkeys : Syntax.Toml.table  (** path, and what it says otherwise than [build] *) }
+
 (* The files an executable is packed in *)
 let packs = Syntax.Options.(choices (Option.get (find "pack")))
 
-(* application(...): what a packed program says of itself to the system it is installed on *)
+(* [application]: what a packed program says of itself to the system it is installed on *)
 type application = {
   name : string option;  (** as people read it: "Star Chart" *)
   identifier : string option;  (** "org.example.starchart" *)
@@ -194,18 +223,20 @@ let is_identifier s =
 (* Which rewrites of the HIR run (docs/design/hir-opt.md): all, none, or those named *)
 type opt = Opt_all | Opt_none | Opt_only of string list
 
-(* Which of the program's own modules a host finds by name (build(register=...); Register_cpp) *)
+(* Which of the program's own modules a host finds by name (modules in [exports]; Register_cpp) *)
 type register = Reg_none | Reg_all | Reg_modules of string list
 
 type t = {
   pfile : string option;
-  pack : string list;  (** build(pack="appimage"), or a list: those of [packs] that snakehead build makes; none: file *)
+  bins : bin list;
+  overrides : override list;
+  pack : string list;  (** pack = "appimage" in [build], or a list: those of [packs] that snakehead build makes; none: file *)
   application : application option;
-  vm : bool;  (** build(vm=True): snakehead build makes an image for the register VM (docs/design/build-kinds.md) *)
-  standalone : bool;  (** build(vm=True, standalone=True): one file of the VM and the image *)
-  run_native : bool;  (** run(native=True): snakehead run compiles the program to C++, as with --native; --vm goes back *)
-  target : string option;  (** build(target="wasm"): compiled from C++ for WebAssembly *)
-  given : (Syntax.Options.t * string option) list;  (** the options that build(...) gives, as the command line has them *)
+  vm : bool;  (** vm = true in [build]: snakehead build makes an image for the register VM (docs/design/build-kinds.md) *)
+  standalone : bool;  (** vm = true, standalone = true in [build]: one file of the VM and the image *)
+  run_native : bool;  (** native = true in [run]: snakehead run compiles the program to C++, as with --native; --vm goes back *)
+  target : string option;  (** target = "wasm" in [build]: compiled from C++ for WebAssembly *)
+  given : (Syntax.Options.t * string option) list;  (** the options that [build] gives, as the command line has them *)
   entry : string option;  (** the C++ function the generated main calls *)
   runner : string option;
       (** a host function the generated main hands the entry to, runner(entry, argc, argv,
@@ -219,76 +250,92 @@ type t = {
   stubs : stubspec list;
   paths : string list;
       (** more directories to find the program's modules in, after its own; the standard modules' last (Stdmods) *)
-  modules : bool;  (** C++20 modules, or (the default) headers and sources: build(cxx_modules=True) *)
+  modules : bool;  (** C++20 modules, or (the default) headers and sources: cxx-modules = true in [build] *)
   include_dirs : string list;  (** more directories the program's C++ is compiled with: -I (/I) *)
   defines : string list;  (** more macros it is compiled with: NAME or NAME=VALUE, as -D (/D) *)
   libraries : string list;  (** more libraries it is linked with: a path, or a name the linker finds *)
-  static_cxx : bool;  (** the C++ standard library linked into the program: build(static_cxx=True) *)
-  release : bool;  (** the release profile by default: build(release=True) (--dev overrides it) *)
-  cpu : string option;  (** the processor a release build is for: build(cpu="x86-64-v3") (--cpu overrides it) *)
-  separate_methods : bool;  (** a release build's methods compiled in their module alone: build(separate_methods=True) *)
-  small : bool;  (** a release build for size before speed: build(size="small") (--size overrides it) *)
+  static_cxx : bool;  (** the C++ standard library linked into the program: static-cxx = true in [build] *)
+  profiles : (string * profile) list;  (** [profile.NAME] *)
+  profile : string option;  (** profile in [build] or [bin.NAME] *)
+  built : string * profile;  (** the profile of this build, with all that it inherits (choose_profile) *)
+  release : bool;  (** whether that one optimises *)
+  small : bool;  (** ... for size before speed (--size overrides it) *)
   int_size : Syntax.Int_mode.size option;
-      (** build(int="big" | "native" | 64 | 32) *)
+      (** int = "big" | "native" | 64 | 32 in [build] *)
   hash_seed : int option;
-      (** build(hash_seed=N): the seed of the hashes of strs and bytes, a constant of a program compiled to C++ (--hash-seed) *)
+      (** hash-seed in [build]: the seed of the hashes of strs and bytes, a constant of a program compiled to C++ (--hash-seed) *)
   host_threads : bool;
-      (** build(host_threads=True) (--host-threads): threads of the host's run the program's code,
+      (** threads = true in [host] (--host-threads): threads of the host's run the program's code,
           so what is proven of an object holds only of one no other thread can reach (Relations) *)
   host_shares : bool;
-      (** build(host_shares=True) (--host-shares): the host makes objects of the program any thread's
+      (** shares = true in [host] (--host-shares): the host makes objects of the program any thread's
           (Handle::share, begin_sharing), so none is proven to be one thread's own (Thread_types) *)
   host_enters : bool;
-      (** build(host_enters=True) (--host-enters): the host uses the program's objects inside its entries and by
+      (** enters = true in [host] (--host-enters): the host uses the program's objects inside its entries and by
           Handles alone, on its main thread too (docs/hosts.md) *)
   register : register;
-      (** build(register=True), or a list of modules' Python names: a record of their public functions and
+      (** modules = true in [exports], or a list of modules' Python names: a record of their public functions and
           classes for a host (docs/hosts.md) *)
   refuse : string list;
-      (** build(refuse=[...]): standard modules that the modules which the program loads while it runs may not import *)
-  open_exports : dynamic;
-      (** build(open_exports=True), or a list of modules' Python names, and --open-exports: of those that register= names, the ones
+      (** refuse in [load]: standard modules that the modules which the program loads while it runs may not import *)
+  open_exports : modules;
+      (** open = true in [exports], or a list of modules' Python names, and --open-exports: of those that register= names, the ones
           whose containers a module loaded while the program runs may put anything in, whatever their hints say (Syntax.Open_containers) *)
   load_native : bool option;
-      (** build(load_native=False): the program loads no modules that are compiled to C++ (Driver.Loadable), which nothing can check. None: it
+      (** native = false in [load]: the program loads no modules that are compiled to C++ (Driver.Loadable), which nothing can check. None: it
           loads them where they are supported; True: a build where they are not is an error *)
-  pedantic : bool;  (** build(pedantic=True) (--pedantic=off overrides it) *)
+  pedantic : bool;  (** pedantic = true in [lints] (--pedantic=off overrides it) *)
   warnings : (Syntax.Diag.tag * Syntax.Diag.mode) list;
       (** warnings(always_raises="error", ...): the mode of a tag, which the tag's own option overrides *)
-  opt : opt;  (** the rewrites of the HIR (docs/design/hir-opt.md): build(opt=...) *)
-  dynamic : dynamic;
+  opt : opt;  (** the rewrites of the HIR (docs/design/hir-opt.md): opt in [build] *)
+  dialects : dialects;
   notices : string list;
       (** the hosts' third-party notices (text files): snakehead build appends them to the
           runtime's in the THIRD-PARTY-NOTICES.txt it writes beside the program *)
   ffi_libraries : (string * ((string * string) list * string option)) list;
-      (** snakehead.ffi's libraries, ffi_library(key, ...): the key a cffi build file's
+      (** snakehead.ffi's libraries, [ffi.libraries]: the key a cffi build file's
           set_source(libraries=[...]) names, each system's entry (windows, linux, macos, web) and
           the one for every other system; an entry is an absolute path or a name the system's
           loader finds (ffi_library_path) *)
-  cffi_modules : string list;  (** snakehead.ffi's build files, absolute: cffi_modules(...) *)
+  cffi_modules : string list;  (** snakehead.ffi's build files, absolute: build-files in [ffi] *)
   libs : string option;
-      (** where the C libraries of standard modules come from (Driver.Native): build(c_libs="auto" |
-          "system" | "static" | "source"); --c-libs overrides it *)
-  gc : string option;  (** the collector, of the VM and of a program compiled to C++: build(gc="mini"); --gc overrides it *)
-  racy : bool;  (** build(threads="racy"): no locks in a program that imports threading; --threads overrides it *)
+      (** where the C libraries of standard modules come from (Driver.Native): c-libs = "auto" |
+          "system" | "static" | "source" in [build]; --c-libs overrides it *)
+  gc : string option;  (** the collector, of the VM and of a program compiled to C++: gc = "mini" in [build]; --gc overrides it *)
+  racy : bool;  (** threads = "racy" in [build]: no locks in a program that imports threading; --threads overrides it *)
   files : bool option;
-      (** build(files=True | False): whether the program has open() and the modules of the operating
+      (** files = true | false in [build]: whether the program has open() and the modules of the operating
           system ([has_files]) *)
   vm_profile : string option;
-      (** the register VM's options by profile: build(vm_profile="desktop" | "mcu" | "mcu-fast")
+      (** the register VM's options by profile: preset = "desktop" | "mcu" | "mcu-fast" in [vm]
           (runtime/vm/profiles.py; shvm's default is desktop) *)
   vm_options : string list;
-      (** the VM's options over the profile's: build(vm_options=["quicken=off", ...]), each
+      (** the VM's options over the profile's: [vm], each
           NAME=VALUE of runtime/vm/profiles.py (image, quicken, caches, hot_sram, dispatch) *)
 }
 
-let empty = { pfile = None; given = []; pack = []; application = None; vm = false; standalone = false; target = None; run_native = false; gc = None; racy = false; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; separate_methods = false; small = false; cpu = None; int_size = None; hash_seed = None; host_threads = false; host_shares = false; host_enters = false; register = Reg_none; refuse = []; open_exports = Marked; load_native = None; pedantic = false; warnings = []; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
+let empty = { pfile = None; bins = []; overrides = []; given = []; pack = []; application = None; vm = false; standalone = false; target = None; run_native = false; gc = None; racy = false; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
+          include_dirs = []; defines = []; libraries = []; profiles = []; profile = None; built = ("dev", { no_profile with level = Some Plain; debug = Some true; checks = Some true }); release = false; static_cxx = false; small = false; int_size = None; hash_seed = None; host_threads = false; host_shares = false; host_enters = false; register = Reg_none; refuse = []; open_exports = Marked; load_native = None; pedantic = false; warnings = []; dialects = []; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
 
 (* The modules of --dynamic=NAME[,NAME] *)
 let dynamic_named text = Named (List.filter (( <> ) "") (List.map String.trim (String.split_on_char ',' text)))
 
-let dynamic_key = function Marked -> "marked" | Every -> "every" | Named ns -> String.concat "," ns
+(* [d], and the modules [names] too *)
+let rec also d names = match d with
+  | Marked -> Named names
+  | Named ns -> Named (ns @ names)
+  | Every -> Every
+  | Ruled (d, rules) -> Ruled (also d names, rules @ [ (names, true) ])
+
+let rec modules_key = function
+  | Marked -> "marked" | Every -> "every" | Named ns -> String.concat "," ns
+  | Ruled (d, rules) -> String.concat ";" (modules_key d :: List.map (fun (ms, on) -> String.concat "," ms ^ (if on then "=on" else "=off")) rules)
+(* (for a cache's key: "python=every", "python=a,b") *)
+let dialects_key (ds : dialects) =
+  String.concat " " (List.filter_map (fun (d, m) -> if m = Marked then None else Some (Syntax.Dialect.name d ^ "=" ^ modules_key m)) ds)
+(* Which modules are written in [d]; ... [d] for [m] alone *)
+let said_of d (ds : dialects) = Option.value (List.assoc_opt d ds) ~default:Marked
+let with_dialect d m (ds : dialects) : dialects = List.sort compare ((d, m) :: List.remove_assoc d ds)
 
 (* The installed package that a path is in: its parts, to the name after site-packages; None: in none *)
 let installed path =
@@ -309,14 +356,20 @@ let main_path = ref ""
 let own_module path =
   not (Stdmods.in_dir path) && (match installed path with None -> true | package -> package = installed !main_path)
 
-(* Whether the module [name], a file at [path], is dynamic code by the option *)
-let takes_as_dynamic d ~name ~path =
+(* Whether the module [name], a file at [path], is among [d] *)
+let rec takes d ~name ~path =
   match d with
   | Marked -> false
   | Every -> own_module path
   | Named ns -> List.mem name ns
+  | Ruled (d, rules) ->
+    (match List.find_opt (fun (ms, _) -> Syntax.Diag.names_module ms name) (List.rev rules) with
+     | Some (_, on) -> on
+     | None -> takes d ~name ~path)
+(* What the module [name], a file at [path], is written in by the options; None: they do not say *)
+let dialect_of (ds : dialects) ~name ~path = Option.map fst (List.find_opt (fun (_, m) -> takes m ~name ~path) ds)
 
-(* Whether the build's program has files: as build(files=) says; else one with a generated main
+(* Whether the build's program has files: as files in [build] says; else one with a generated main
    does, and one that runs under a host has the host's (docs/design/files.md) *)
 let has_files (p : t) = Option.value p.files ~default:(p.main = None && p.runner = None)
 
@@ -326,26 +379,6 @@ let host_shares = ref false
 (* --host-enters *)
 let host_enters = ref false
 
-(* A keyword of build(...) that is an option too, of the values that the table of options has for it *)
-let dashed k = String.map (fun c -> if c = '_' then '-' else c) k
-let choice loc k v =
-  let vs = Syntax.Options.(choices (Option.get (find (dashed k)))) and s = str loc k v in
-  if not (List.mem s vs) then error loc "%s= takes %s, not %S" k (Syntax.Options.either (List.map (Printf.sprintf "%S") vs)) s;
-  s
-
-(* What a keyword of build(...) is as an option; none for one that is no option, or that leaves the default *)
-let option_of k v =
-  let find n = Syntax.Options.find (dashed n) in
-  let of_ name value = match find name with Some o -> [ (o, value) ] | None -> [] in
-  match k, v with
-  | "opt", VBool false -> of_ "no-opt" None
-  | ("opt" | "main" | "paths"), _ -> []
-  | ("int" | "hash_seed"), VInt n -> of_ k (Some (string_of_int n))
-  | _, VBool true -> of_ k None
-  | _, VStr s -> of_ k (Some s)
-  | _, VList vs -> of_ k (Some (String.concat "," (List.filter_map (function VStr s -> Some s | _ -> None) vs)))
-  | _ -> []
-
 let has_host p = p.entry <> None || p.runner <> None || p.main <> None || p.sources <> [] || p.stubs <> [] || p.libraries <> [] || p.cffi_modules <> []
 
 (* Whether the program has a host that says it shares no object of it *)
@@ -354,207 +387,351 @@ let host_keeps p = has_host p && not (p.host_shares || !host_shares || p.host_th
 (* Whether it has one that says it keeps to its entries *)
 let enters p = has_host p && (p.host_enters || !host_enters)
 
-let read path : t =
-  let dir = Filename.dirname path in
-  let p = ref { empty with pfile = Some path } in
-  let seen_build = ref false and seen_warnings = ref false in
-  List.iter (fun (loc, f, args, kws) ->
-      match f with
-      | "build" ->
-        if !seen_build then error loc "build(...) may appear only once";
-        seen_build := true;
-        if args <> [] then error loc "build(...) takes keyword arguments";
-        List.iter (fun (k, v) ->
-            p := { !p with given = !p.given @ option_of k v };
-            match k with
-            | "entry" -> p := { !p with entry = Some (str loc "entry" v) }
-            | "runner" -> p := { !p with runner = Some (str loc "runner" v) }
-            | "source_path" -> p := { !p with source_path = bool_ loc "source_path" v }
-            | "main" -> p := { !p with main = Some (resolve dir (str loc "main" v)) }
-            | "paths" -> p := { !p with paths = List.map (resolve dir) (strs loc "paths" v) @ Stdmods.search_dirs () }
-            | "cxx_modules" -> p := { !p with modules = bool_ loc k v }
-            | "vm" -> p := { !p with vm = bool_ loc k v }
-            | "standalone" -> p := { !p with standalone = bool_ loc k v }
-            | "target" -> p := { !p with target = Some (choice loc k v) }
-            | "gc" -> p := { !p with gc = Some (choice loc k v) }
-            | "threads" ->
-              (match str loc k v with
-               | "racy" -> p := { !p with racy = true }
-               | "atomic" -> ()
-               | t -> error loc "threads= takes \"racy\" or \"atomic\", not %S" t)
-            | "pack" ->
-              let ps = strs loc "pack" v in
-              List.iter (fun k -> if not (List.mem k packs) then
-                            error loc "pack= takes %s, or a list of them, not %S" (String.concat " or " (List.map (Printf.sprintf "%S") packs)) k) ps;
-              if ps = [] then error loc "pack= takes at least one packing";
-              p := { !p with pack = List.fold_left (fun acc k -> if List.mem k acc then acc else acc @ [ k ]) [] ps }
-            | "pedantic" -> p := { !p with pedantic = bool_ loc "pedantic" v }
-            | "release" -> p := { !p with release = bool_ loc "release" v }
-            | "dynamic" ->
-              p := { !p with dynamic = (match v with
-                  | VList _ | VStr _ -> Named (strs loc "dynamic" v)
-                  | _ -> if bool_ loc "dynamic" v then Every else Marked) }
-            | "int" ->
-              p := { !p with int_size = Some (match v with
-                  | VInt (32 | 64 as n) -> Syntax.Int_mode.Bits n
-                  | VStr "big" -> Big
-                  | VStr "native" -> Native
-                  | _ -> error loc "int= takes \"big\", \"native\", 64 or 32") }
-            | "size" ->
-              p := { !p with small = choice loc "size" v = "small" }
-            | "hash_seed" ->
-              p := { !p with hash_seed = (match v with
-                  | VInt n when n >= 0 && n <= 0xFFFF_FFFF -> Some n
-                  | _ -> error loc "hash_seed= takes a number, 0 to 4294967295") }
-            | "cpu" -> p := { !p with cpu = Some (str loc "cpu" v) }
-            | "separate_methods" -> p := { !p with separate_methods = bool_ loc "separate_methods" v }
-            | "static_cxx" -> p := { !p with static_cxx = bool_ loc "static_cxx" v }
-            | "c_libs" ->
-              p := { !p with libs = Some (choice loc k v) }
-            | "files" -> p := { !p with files = Some (bool_ loc "files" v) }
-            | "host_threads" -> p := { !p with host_threads = bool_ loc "host_threads" v }
-            | "host_shares" -> p := { !p with host_shares = bool_ loc "host_shares" v }
-            | "host_enters" -> p := { !p with host_enters = bool_ loc "host_enters" v }
-            | "register" ->
-              p := { !p with register = (match v with
-                  | VBool true -> Reg_all
-                  | VBool false -> Reg_none
-                  | VList (_ :: _) -> Reg_modules (strs loc "register" v)
-                  | _ -> error loc "register= takes True, False or a list of the names of modules") }
-            | "open_exports" ->
-              p := { !p with open_exports = (match v with
-                  | VList _ | VStr _ -> Named (strs loc "open_exports" v)
-                  | _ -> if bool_ loc "open_exports" v then Every else Marked) }
-            | "load_native" -> p := { !p with load_native = Some (bool_ loc "load_native" v) }
-            | "refuse" -> p := { !p with refuse = strs loc "refuse" v }
-            | "opt" ->
-              p := { !p with opt = (match v with
-                  | VBool true -> Opt_all
-                  | VBool false -> Opt_none
-                  | VList _ -> Opt_only (strs loc "opt" v)
-                  | _ -> error loc "opt must be True, False or a list of the rewrites' names") }
-            | "vm_profile" ->
-              let prof = str loc "vm_profile" v in
-              if not (List.mem prof [ "desktop"; "mcu"; "mcu-fast" ]) then
-                error loc "vm_profile= takes \"desktop\", \"mcu\" or \"mcu-fast\", not %S" prof;
-              p := { !p with vm_profile = Some prof }
-            | "vm_options" ->
-              let os = strs loc "vm_options" v in
-              let known = [ ("image", [ "ram"; "flash" ]); ("quicken", [ "on"; "off" ]); ("caches", [ "on"; "off" ]);
-                            ("hot_sram", [ "on"; "off" ]); ("dispatch", [ "goto"; "switch" ]) ] in
-              List.iter (fun o ->
-                  match String.index_opt o '=' with
-                  | Some k when (match List.assoc_opt (String.sub o 0 k) known with
-                      | Some vs -> List.mem (String.sub o (k + 1) (String.length o - k - 1)) vs
-                      | None -> false) -> ()
-                  | _ -> error loc "vm_options= takes NAME=VALUE: image=ram|flash, quicken=on|off, caches=on|off, hot_sram=on|off, dispatch=goto|switch; not %S" o) os;
-              p := { !p with vm_options = os }
-            | "include_dirs" -> p := { !p with include_dirs = List.map (resolve dir) (strs loc "include_dirs" v) }
-            | "defines" ->
-              let ds = strs loc "defines" v in
-              List.iter (fun d ->
-                  let name = match String.index_opt d '=' with Some k -> String.sub d 0 k | None -> d in
-                  let ident = name <> "" && not (name.[0] >= '0' && name.[0] <= '9')
-                              && String.for_all (fun c -> c = '_' || (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) name in
-                  if not ident then error loc "defines= takes NAME or NAME=VALUE, not %S" d) ds;
-              p := { !p with defines = ds }
-            | "libraries" ->
-              (* an entry with a directory part is a file of the project's; any other (m, ws2_32.lib)
-                 is a name for the linker, passed as written *)
-              let is_path l = String.contains l '/' || String.contains l (Char.chr 92) in
-              p := { !p with libraries = List.map (fun l -> if is_path l then resolve dir l else l) (strs loc "libraries" v) }
-            | "kind" -> error loc "there is no kind= any more: write vm=True, vm=True with standalone=True, or target=\"wasm\"; without them the program is compiled to C++"
-            | "modules" -> error loc "there is no modules= any more: write cxx_modules="
-            | "libs" -> error loc "there is no libs= any more: write c_libs="
-            | "bigint" -> error loc "there is no bigint= any more: write int=\"native\" for bigint=False, int=\"big\" for bigint=True"
-            | _ -> error loc "unknown build argument %s" k) kws;
-        if !p.standalone && not !p.vm then error loc "build(...) takes standalone= only with vm=True: a program compiled to C++ is one file already";
-        if !p.vm && !p.target <> None then error loc "build(...) takes vm= or target=, not both";
-        if !p.entry <> None && !p.main <> None then error loc "build(...) takes entry= or main=, not both";
-        if !p.runner <> None && !p.main <> None then error loc "build(...) takes runner= or main=, not both";
-        if !p.source_path && !p.runner = None then error loc "build(...) takes source_path= only with runner="
-      | "warnings" ->
-        (* a tag's name with _ for -, as a keyword is a name *)
-        if !seen_warnings then error loc "warnings(...) may appear only once";
-        seen_warnings := true;
-        if args <> [] then error loc "warnings(...) takes keyword arguments";
-        p := { !p with warnings = List.map (fun (k, v) ->
-            let dashed = dashed k in
-            match Syntax.Diag.tag_named dashed with
-            | None ->
-              error loc "there is no warning tag %s: warnings(...) takes %s" k
-                (String.concat ", " (List.map (String.map (fun c -> if c = '-' then '_' else c)) Syntax.Diag.tag_names))
-            | Some tag ->
-              match Syntax.Diag.mode_named (str loc k v) with
-              | Some mode -> (tag, mode)
-              | None -> error loc "%s= takes \"error\", \"warn\" or \"off\"" k) kws }
-      | "run" ->
-        if args <> [] || List.exists (fun (k, _) -> k <> "native") kws then error loc "run(...) takes native=True";
-        List.iter (fun (k, v) -> p := { !p with run_native = bool_ loc k v }) kws
-      | "application" ->
-        if !p.application <> None then error loc "application(...) may appear only once";
-        if args <> [] then error loc "application(...) takes keyword arguments";
-        let text k v =
-          let s = str loc k v in
-          if s = "" || String.exists (fun c -> Char.code c < 32) s then error loc "%s must be a line of text" k;
-          Some s in
-        p := { !p with application = Some (List.fold_left (fun a (k, v) ->
-            match k with
-            | "name" -> { a with name = text k v }
-            | "identifier" ->
-              let i = text k v in
-              if not (is_identifier (Option.get i)) then
-                error loc "identifier must be names with dots between, of letters, digits and -, as org.example.app";
-              { a with identifier = i }
-            | "version" -> { a with version = text k v }
-            | "icon" -> { a with icon = Some (resolve dir (str loc k v)) }
-            | "data" ->
-              { a with data = List.map (fun d ->
-                    let d = String.map (fun c -> if c = '\\' then '/' else c) d in
-                    let parts = List.filter (fun p -> p <> "" && p <> ".") (String.split_on_char '/' d) in
-                    if parts = [] || List.mem ".." parts || not (Filename.is_relative d) || String.contains d ':' then
-                      error loc "data= takes files and directories inside the project file's directory, not %S" d;
-                    let d = String.concat "/" parts in
-                    if not (Syntax.Seen.file_exists (Filename.concat dir d)) then error loc "data= names %s, which does not exist" d;
-                    d) (strs loc k v) }
-            | "terminal" -> { a with terminal = bool_ loc k v }
-            | _ -> error loc "unknown application argument %s" k) no_application kws) }
-      | "sources" ->
-        if kws <> [] then error loc "sources(...) takes file names";
-        p := { !p with sources = !p.sources @ List.map (fun v -> resolve dir (str loc "a source" v)) args }
-      | "stubgen_files" ->
-        if kws <> [] then error loc "stubgen_files(...) takes file names";
-        let files = List.map (fun v -> resolve dir (str loc "a .snkstub file" v)) args in
-        p := { !p with stubs = !p.stubs @ List.map read_snkstub files }
-      | "notices" ->
-        if kws <> [] then error loc "notices(...) takes file names";
-        p := { !p with notices = !p.notices @ List.map (fun v -> resolve dir (str loc "a notices file" v)) args }
-      | "ffi_library" ->
-        (* ffi_library("key", "path or name", windows=..., linux=..., macos=..., web=...): the
-           library a cffi build file's libraries=["key"] names; a keyword is that system's (web:
-           a static library a WebAssembly build links), the positional entry every other's *)
-        let key, common = match args with
-          | [ k ] -> (str loc "ffi_library's key" k, None)
-          | [ k; v ] -> (str loc "ffi_library's key" k, Some (ffi_library_path dir (str loc "ffi_library's library" v)))
-          | _ -> error loc "ffi_library(...) takes a key, then a library (a path or a name) or windows=, linux=, macos=, web=" in
-        let entries = List.map (fun (k, v) ->
-            if not (List.mem k [ "windows"; "linux"; "macos"; "web" ]) then error loc "unknown ffi_library argument %s (windows, linux, macos, web)" k;
-            (k, ffi_library_path dir (str loc ("ffi_library's " ^ k) v))) kws in
-        if List.mem_assoc key !p.ffi_libraries then error loc "ffi_library: the key %S is given twice" key;
-        p := { !p with ffi_libraries = !p.ffi_libraries @ [ (key, (entries, common)) ] }
-      | "cffi_modules" ->
-        (* cffi_modules("x_build.py", ...): the build files, as setuptools' cffi_modules= names
-           them ("x_build.py:ffibuilder" is read too) *)
-        if kws <> [] then error loc "cffi_modules(...) takes the build files' names";
-        let files = List.map (fun v ->
-            let f = str loc "a build file" v in
+(* -- snakehead.toml -------------------------------------------------------------------- *)
+
+module T = Syntax.Toml
+
+(* What reads a value, each with the key as the message names it *)
+let wants what key (v : T.value) = error v.loc "%s takes %s, not %s" key what (T.kind v)
+let t_str key (v : T.value) = match v.d with T.String s -> s | _ -> wants "a string" key v
+let t_bool key (v : T.value) = match v.d with T.Bool b -> b | _ -> wants "true or false" key v
+let t_strs key (v : T.value) = match v.d with
+  | T.Array vs -> List.map (fun (x : T.value) -> match x.d with T.String s -> s | _ -> error x.loc "%s takes an array of strings, and %s is in it" key (T.kind x)) vs
+  | _ -> wants "an array of strings" key v
+let t_table key (v : T.value) = match v.d with T.Table t -> t | _ -> wants "a table" key v
+let one_of vs key v =
+  let s = t_str key v in
+  if not (List.mem s vs) then error v.T.loc "%s takes %s, not %S" key (Syntax.Options.either (List.map (Printf.sprintf "%S") vs)) s;
+  s
+(* true, false, or the names of modules *)
+let t_modules key (v : T.value) = match v.d with
+  | T.Bool true -> Every
+  | T.Bool false -> Marked
+  | T.Array (_ :: _) -> Named (t_strs key v)
+  | _ -> error v.loc "%s takes true, false or an array with the names of modules" key
+
+(* The keys of a table, each with what it does; another is an error, with the nearest of them. [at]: the table's name *)
+let each_key at (known : (string * (string -> T.value -> unit)) list) (t : T.table) =
+  List.iter (fun (f : T.field) ->
+      match List.assoc_opt f.key known with
+      | Some set -> set (if at = "" then f.key else Printf.sprintf "%s in [%s]" f.key at) f.value
+      | None ->
+        let names = List.map fst known in
+        error f.at "there is no %s in %s%s" f.key (if at = "" then "the project file" else "[" ^ at ^ "]")
+          (match Syntax.Options.near f.key names with "" -> ": it has " ^ String.concat ", " names | near -> near)) (T.fields t)
+
+(* What the option [name] says as the command line has it, for `check --report=options` *)
+let option_of name (v : T.value) = match Syntax.Options.find name, v.d with
+  | Some o, T.Bool true -> [ (o, None) ]
+  | Some ({ values = Syntax.Options.Switch; _ } as o), T.Bool false -> [ (o, Some "off") ]
+  | Some o, T.String s -> [ (o, Some s) ]
+  | Some o, T.Int n -> [ (o, Some (string_of_int n)) ]
+  | Some o, T.Array vs -> [ (o, Some (String.concat "," (List.filter_map (fun (x : T.value) -> match x.d with T.String s -> Some s | _ -> None) vs))) ]
+  | _ -> []
+
+(* [p], whose file says this of the option [name], and nothing that it said of it before *)
+let saying (p : t) name said = { p with given = List.filter (fun ((o : Syntax.Options.t), _) -> o.name <> name) p.given @ said }
+
+(* pack's names, which stand once each *)
+let t_packs key (v : T.value) =
+  let ps = match v.d with T.String s -> [ s ] | _ -> t_strs key v in
+  List.iter (fun k -> if not (List.mem k packs) then
+                error v.loc "%s takes %s, or an array of them, not %S" key (Syntax.Options.either (List.map (Printf.sprintf "%S") packs)) k) ps;
+  if ps = [] then error v.loc "%s takes at least one packing" key;
+  List.fold_left (fun acc k -> if List.mem k acc then acc else acc @ [ k ]) [] ps
+
+(* [lints]: pedantic, and a level for each tag *)
+let lints at (p : (Syntax.Diag.tag * Syntax.Diag.mode) list ref) pedantic t =
+  each_key at (("pedantic", fun key v -> pedantic (t_bool key v))
+               :: List.map (fun (k : Syntax.Diag.kind) ->
+                   (k.name, fun key v ->
+                      match Syntax.Diag.mode_named (one_of [ "error"; "warn"; "off" ] key v) with
+                      | Some mode -> p := (k.tag, mode) :: List.remove_assoc k.tag !p
+                      | None -> ())) Syntax.Diag.kinds) t
+
+(* The keys of [build], which a [bin.NAME] has too: there they win *)
+let build_keys dir (p : t ref) =
+  let plain name set = (name, fun key v -> p := saying (set key v) name (option_of name v)) in
+  [ plain "vm" (fun key v -> { !p with vm = t_bool key v });
+    plain "standalone" (fun key v -> { !p with standalone = t_bool key v });
+    plain "target" (fun key v -> { !p with target = Some (one_of Syntax.Options.(choices (Option.get (find "target"))) key v) });
+    plain "pack" (fun key v -> { !p with pack = t_packs key v });
+    plain "profile" (fun key v -> { !p with profile = Some (t_str key v) });
+    plain "int" (fun key v -> { !p with int_size = Some (match v.d with
+        | T.Int (32 | 64 as n) -> Syntax.Int_mode.Bits n
+        | T.String "big" -> Big
+        | T.String "native" -> Native
+        | _ -> error v.loc "%s takes \"big\", \"native\", 64 or 32" key) });
+    plain "dynamic" (fun key v -> { !p with dialects = with_dialect Syntax.Dialect.Python (t_modules key v) !p.dialects });
+    plain "gc" (fun key v -> { !p with gc = Some (one_of Syntax.Options.(choices (Option.get (find "gc"))) key v) });
+    plain "threads" (fun key v -> { !p with racy = one_of [ "racy"; "atomic" ] key v = "racy" });
+    plain "hash-seed" (fun key v -> { !p with hash_seed = (match v.d with
+        | T.Int n when n >= 0 && n <= 0xFFFF_FFFF -> Some n
+        | _ -> error v.loc "%s takes a number, 0 to 4294967295" key) });
+    ("files", fun key v -> p := { !p with files = Some (t_bool key v) });
+    ("paths", fun key v -> p := { !p with paths = List.map (resolve dir) (t_strs key v) @ Stdmods.search_dirs () });
+    plain "c-libs" (fun key v -> { !p with libs = Some (one_of Syntax.Options.(choices (Option.get (find "c-libs"))) key v) });
+    plain "cxx-modules" (fun key v -> { !p with modules = t_bool key v });
+    plain "static-cxx" (fun key v -> { !p with static_cxx = t_bool key v });
+    ("opt", fun key v ->
+        let opt = match v.d with
+          | T.Bool true -> Opt_all | T.Bool false -> Opt_none | T.Array _ -> Opt_only (t_strs key v)
+          | _ -> error v.loc "%s takes true, false or an array with the rewrites' names" key in
+        p := saying { !p with opt } "no-opt" (if opt = Opt_none then option_of "no-opt" { v with d = T.Bool true } else [])) ]
+
+(* [profile.NAME], over what is said of it already *)
+let profile_keys (p : profile ref) =
+  [ ("inherits", fun key (v : T.value) -> p := { !p with inherits = Some (t_str key v) });
+    ("opt-level", fun key (v : T.value) ->
+        let level = match v.d with
+          | T.Int 0 -> Plain | T.Int 3 -> Speed | T.String "s" -> Size
+          | _ -> error v.loc "%s takes 0 (quick to compile), 3 (for speed) or \"s\" (for size)" key in
+        p := { !p with level = Some level });
+    ("debug", fun key v -> p := { !p with debug = Some (one_of [ "full"; "none" ] key v = "full") });
+    ("debug-checks", fun key v -> p := { !p with checks = Some (t_bool key v) });
+    ("cpu", fun key v -> p := { !p with p_cpu = Some (t_str key v) });
+    ("separate-methods", fun key v -> p := { !p with apart = Some (t_bool key v) }) ]
+
+(* The profiles that are there without being written, and what they inherit *)
+let own_profiles = [ ("dev", None); ("release", None); ("test", Some "release") ]
+
+let profiles_of (p : t) (t : T.table) =
+  List.fold_left (fun all (f : T.field) ->
+      let r = ref (Option.value (List.assoc_opt f.key all) ~default:no_profile) in
+      each_key ("profile." ^ f.key) (profile_keys r) (t_table ("[profile." ^ f.key ^ "]") f.value);
+      (match List.assoc_opt f.key own_profiles, !r.inherits with
+       | Some None, Some _ -> error f.at "[profile.%s] inherits nothing: it is what others inherit" f.key
+       | None, None -> error f.at "[profile.%s] needs inherits, the profile that it is like: inherits = \"release\"" f.key
+       | _ -> ());
+      (f.key, !r) :: List.remove_assoc f.key all) p.profiles (T.fields t)
+
+(* [p] built in the profile [name]. *)
+let choose_profile (p : t) name =
+  let first a b = match a with Some _ -> a | None -> b in
+  let rec whole seen name =
+    if List.mem name seen then failwith (Printf.sprintf "[profile.%s] inherits itself: %s" name (String.concat ", " (List.rev (name :: seen))));
+    let own = List.assoc_opt name p.profiles in
+    let q = Option.value own ~default:no_profile in
+    match q.inherits, List.assoc_opt name own_profiles with
+    | None, None ->
+      let names = List.sort_uniq compare (List.map fst own_profiles @ List.map fst p.profiles) in
+      failwith (Printf.sprintf "there is no profile %s%s" name
+                  (match Syntax.Options.near name names with
+                   | "" -> Printf.sprintf ": there is %s%s" (String.concat ", " names) (if p.pfile = None then "" else "; write [profile." ^ name ^ "] for another")
+                   | near -> near))
+    | None, Some None -> { q with inherits = Some name }   (* (the one at the root) *)
+    | Some above, _ | None, Some (Some above) ->
+      let a = whole (name :: seen) above in
+      { inherits = a.inherits; level = first q.level a.level; p_cpu = first q.p_cpu a.p_cpu; apart = first q.apart a.apart; debug = first q.debug a.debug; checks = first q.checks a.checks } in
+  let q = whole [] name in
+  let dev = q.inherits = Some "dev" in
+  let level = Option.value q.level ~default:(if dev then Plain else Speed) in
+  if level = Plain && (q.p_cpu <> None || q.apart = Some true) then
+    failwith (Printf.sprintf "the profile %s has %s, which is of an optimised build, and its opt-level is 0" name (if q.p_cpu <> None then "cpu" else "separate-methods"));
+  let debug = Option.value q.debug ~default:true in
+  (* (the checks of a dev build are read by its lines) *)
+  let checks = Option.value q.checks ~default:(dev && debug) in
+  { p with built = (name, { q with level = Some level; debug = Some debug; checks = Some checks }); release = level <> Plain; small = level = Size }
+
+let vm_keys (p : t ref) =
+  let add name value =
+    p := { !p with vm_options = List.filter (fun o -> not (String.starts_with ~prefix:(name ^ "=") o)) !p.vm_options @ [ name ^ "=" ^ value ] } in
+  let on name = (name, fun key v -> add (String.map (fun c -> if c = '-' then '_' else c) name) (if t_bool key v then "on" else "off")) in
+  [ ("preset", fun key v -> p := { !p with vm_profile = Some (one_of [ "desktop"; "mcu"; "mcu-fast" ] key v) });
+    ("image", fun key v -> add "image" (one_of [ "ram"; "flash" ] key v)); on "quicken"; on "caches"; on "hot-sram";
+    ("dispatch", fun key v -> add "dispatch" (one_of [ "goto"; "switch" ] key v)) ]
+
+(* NAME or NAME=VALUE, of -D *)
+let macro key (v : T.value) =
+  let d = t_str key v in
+  let name = match String.index_opt d '=' with Some k -> String.sub d 0 k | None -> d in
+  let ident = name <> "" && not (name.[0] >= '0' && name.[0] <= '9')
+              && String.for_all (fun c -> c = '_' || (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) name in
+  if not ident then error v.loc "%s takes NAME or NAME=VALUE, not %S" key d;
+  d
+
+let has_directory l = String.contains l '/' || String.contains l (Char.chr 92)
+
+let host_keys dir (p : t ref) =
+  let files key v = List.map (resolve dir) (t_strs key v) in
+  let internal name set = (name, fun key v -> p := saying (set (t_bool key v)) ("host-" ^ name) (option_of ("host-" ^ name) v)) in
+  [ ("main", fun key v -> p := { !p with main = Some (resolve dir (t_str key v)) });
+    ("runner", fun key v -> p := { !p with runner = Some (t_str key v) });
+    ("entry", fun key v -> p := { !p with entry = Some (t_str key v) });
+    ("source-path", fun key v -> p := { !p with source_path = t_bool key v });
+    ("sources", fun key v -> p := { !p with sources = files key v });
+    ("stubs", fun key v -> p := { !p with stubs = List.map read_snkstub (files key v) });
+    ("include-dirs", fun key v -> p := { !p with include_dirs = files key v });
+    ("defines", fun key v ->
+        ignore (t_strs key v);
+        p := { !p with defines = (match v.d with T.Array vs -> List.map (macro key) vs | _ -> []) });
+    (* (one with a directory part is a file of the project's; any other (m, ws2_32.lib) is a name for the linker) *)
+    ("libraries", fun key v -> p := { !p with libraries = List.map (fun l -> if has_directory l then resolve dir l else l) (t_strs key v) });
+    ("notices", fun key v -> p := { !p with notices = files key v });
+    internal "threads" (fun on -> { !p with host_threads = on });
+    internal "shares" (fun on -> { !p with host_shares = on });
+    internal "enters" (fun on -> { !p with host_enters = on }) ]
+
+(* [ffi]: the cffi build files, as setuptools' cffi_modules= names them ("x_build.py:ffibuilder" is read too), and the library
+   that each key of their libraries=[...] names: one for every system, or a table with one for each (web: a static library,
+   which a WebAssembly build links) and `default` for the others *)
+let ffi_keys dir (p : t ref) =
+  [ ("build-files", fun key v ->
+        let files = List.map (fun f ->
             let f = match String.rindex_opt f ':' with
               | Some k when k > 1 && Filename.check_suffix (String.sub f 0 k) ".py" -> String.sub f 0 k
               | _ -> f in
             let f = resolve dir f in
-            if Filename.is_relative f then Filename.concat (Sys.getcwd ()) f else f) args in
-        p := { !p with cffi_modules = !p.cffi_modules @ files }
-      | _ -> error loc "unknown call %s (snakehead.build knows build, run, warnings, application, sources, stubgen_files, notices, ffi_library, cffi_modules)" f) (calls path);
+            if Filename.is_relative f then Filename.concat (Sys.getcwd ()) f else f) (t_strs key v) in
+        p := { !p with cffi_modules = files });
+    ("libraries", fun key v ->
+        p := { !p with ffi_libraries = List.map (fun (f : T.field) ->
+            let library key v = ffi_library_path dir (t_str key v) in
+            match f.value.d with
+            | T.String _ -> (f.key, ([], Some (library f.key f.value)))
+            | T.Table t ->
+              let entries = ref [] and common = ref None in
+              each_key ("ffi.libraries." ^ f.key)
+                (("default", fun key v -> common := Some (library key v))
+                 :: List.map (fun s -> (s, fun key v -> entries := !entries @ [ (s, library key v) ])) [ "windows"; "linux"; "macos"; "web" ]) t;
+              (f.key, (!entries, !common))
+            | _ -> error f.value.loc "%s in [ffi.libraries] takes a library (a path or a name), or a table with windows, linux, macos, web or default" f.key) (T.fields (t_table key v)) }) ]
+
+(* [package]: the version in pyproject.toml's [project] *)
+let application_keys dir ~package (a : application ref) =
+  let text key (v : T.value) =
+    let s = t_str key v in
+    if s = "" || String.exists (fun c -> Char.code c < 32) s then error v.loc "%s must be a line of text" key;
+    Some s in
+  [ ("name", fun key v -> a := { !a with name = text key v });
+    ("identifier", fun key v ->
+        let i = text key v in
+        if not (is_identifier (Option.get i)) then
+          error v.loc "%s must be names with dots between, of letters, digits and -, as org.example.app" key;
+        a := { !a with identifier = i });
+    ("version", fun key v ->
+        if package <> None then error v.loc "%s: the version is in [project] of pyproject.toml already, and stands once: leave it out here" key;
+        a := { !a with version = text key v });
+    ("icon", fun key v -> a := { !a with icon = Some (resolve dir (t_str key v)) });
+    ("data", fun key v ->
+        a := { !a with data = List.map (fun d ->
+            let d = String.map (fun c -> if c = '\\' then '/' else c) d in
+            let parts = List.filter (fun p -> p <> "" && p <> ".") (String.split_on_char '/' d) in
+            if parts = [] || List.mem ".." parts || not (Filename.is_relative d) || String.contains d ':' then
+              error v.loc "%s takes files and directories inside the project file's directory, not %S" key d;
+            let d = String.concat "/" parts in
+            if not (Syntax.Seen.file_exists (Filename.concat dir d)) then error v.loc "%s names %s, which does not exist" key d;
+            d) (t_strs key v) });
+    ("terminal", fun key v -> a := { !a with terminal = t_bool key v }) ]
+
+(* [[overrides]]: what holds for some modules alone *)
+let override at (t : T.table) : override =
+  let modules = ref [] and dynamic = ref None and levels = ref [] and pedantic = ref None in
+  each_key "[overrides]" [
+    ("module", (fun key v ->
+         modules := (match v.d with T.String s -> [ s ] | _ -> t_strs key v);
+         List.iter (fun m ->
+             let name = if String.ends_with ~suffix:".*" m then String.sub m 0 (String.length m - 2) else m in
+             if name = "" || String.contains name '*' then error v.loc "%s takes a module's name (a.b), or with .* after it that module and all below it, not %S" key m) !modules));
+    ("dynamic", (fun key v -> dynamic := Some (t_bool key v)));
+    ("lints", (fun key v -> lints "overrides.lints" levels (fun b -> pedantic := Some b) (t_table key v))) ] t;
+  if !modules = [] then error at "[[overrides]] needs module, the names of modules";
+  { modules = !modules; o_dynamic = !dynamic; o_lints = !levels; o_pedantic = !pedantic }
+
+(* [bin.NAME] *)
+let bin dir (f : T.field) =
+  let t = t_table f.key f.value in
+  let path = match T.find t "path" with
+    | Some p -> resolve dir (t_str (Printf.sprintf "path in [bin.%s]" f.key) p.value)
+    | None -> error f.at "[bin.%s] needs path, the program's file" f.key in
+  { bname = f.key; bpath = path; bkeys = t }
+
+let check_build loc (p : t) =
+  if p.standalone && not p.vm then error loc "standalone goes with vm = true: a program compiled to C++ is one file already";
+  if p.vm && p.target <> None then error loc "vm and target: a program is an image for the VM, or compiled to C++";
+  if p.entry <> None && p.main <> None then error loc "[host] takes entry or main, not both";
+  if p.runner <> None && p.main <> None then error loc "[host] takes runner or main, not both";
+  if p.source_path && p.runner = None then error loc "source-path in [host] goes with runner"
+
+(* [f] with errors said to be in the file [path] *)
+let within path f =
+  let before = !Syntax.Diag.file in
+  let here = Sys.getcwd () ^ "/" in
+  Syntax.Diag.file := (if String.starts_with ~prefix:here path then String.sub path (String.length here) (String.length path - String.length here) else path);
+  let r = f () in
+  Syntax.Diag.file := before;
+  r
+
+(* What a file holds for Snakehead: all of a snakehead.toml, and [tool.snakehead] of a pyproject.toml, where it has one *)
+let is_pyproject path = Filename.basename path = "pyproject.toml"
+let settings path : T.table option = within path @@ fun () ->
+  let t = T.read (Syntax.Seen.read_file path) in
+  if not (is_pyproject path) then Some t
+  else match T.find t "tool" with
+    | Some { value = { d = T.Table tools; _ }; _ } -> Option.map (fun (f : T.field) -> t_table "tool.snakehead" f.value) (T.find tools "snakehead")
+    | _ -> None
+
+(* The version that [project] of the pyproject.toml in [dir] has *)
+let package_version dir =
+  let path = Filename.concat dir "pyproject.toml" in
+  if not (Syntax.Seen.file_exists path) then None
+  else within path @@ fun () ->
+    match T.find (T.read (Syntax.Seen.read_file path)) "project" with
+    | Some { value = { d = T.Table t; _ }; _ } ->
+      (match T.find t "version" with Some { value = { d = T.String v; _ }; _ } -> Some v | _ -> None)
+    | _ -> None
+
+(* [p] as the keys of [bin.NAME] have it, over those of [build] *)
+let with_bin (p : t) b =
+  let p' = ref p in
+  each_key ("bin." ^ b.bname) (("path", fun _ _ -> ()) :: build_keys (Filename.dirname (Option.value p.pfile ~default:"")) p') b.bkeys;
+  !p'
+
+(* The tables of a project file, into [p] *)
+let tables dir (p : t ref) =
+  let table name keys = (name, fun key v -> each_key name (keys ()) (t_table key v)) in
+  [
+    table "build" (fun () -> build_keys dir p);
+    table "run" (fun () -> [ ("native", fun key v -> p := { !p with run_native = t_bool key v }) ]);
+    ("profile", (fun key v -> p := { !p with profiles = profiles_of !p (t_table key v) }));
+    table "exports" (fun () -> [
+          ("modules", (fun key v ->
+               p := { !p with register = (match t_modules key v with Every -> Reg_all | Named ns -> Reg_modules ns | _ -> Reg_none) }));
+          ("open", fun key v -> p := saying { !p with open_exports = t_modules key v } "open-exports" (option_of "open-exports" v)) ]);
+    table "load" (fun () -> [
+          ("native", (fun key v -> p := { !p with load_native = Some (t_bool key v) }));
+          ("refuse", fun key v -> p := { !p with refuse = t_strs key v }) ]);
+    ("lints", (fun key v ->
+         let levels = ref !p.warnings and t = t_table key v in
+         lints "lints" levels (fun b -> p := { !p with pedantic = b }) t;
+         p := { !p with warnings = !levels };
+         List.iter (fun (f : T.field) ->
+             let name = if f.key = "pedantic" then "pedantic" else f.key ^ "-warnings" in
+             p := saying !p name (option_of name f.value)) (T.fields t)));
+    ("overrides", (fun key v -> match v.d with
+         | T.Tables ts -> p := { !p with overrides = !p.overrides @ List.rev_map (override v.loc) ts.all }
+         | _ -> error v.loc "%s is written [[%s]], once for each group of modules" key key));
+    table "host" (fun () -> host_keys dir p);
+    table "ffi" (fun () -> ffi_keys dir p);
+    table "vm" (fun () -> vm_keys p);
+    ("application", (fun key v ->
+         let package = package_version dir in
+         let was = Option.value !p.application ~default:no_application in
+         let a = ref { was with version = (match package with Some _ -> package | None -> was.version) } in
+         each_key "application" (application_keys dir ~package a) (t_table key v);
+         p := { !p with application = Some !a })) ]
+
+let read path : t =
+  let dir = Filename.dirname path in
+  let p = ref { empty with pfile = Some path } in
+  let t = match settings path with
+    | Some t -> t
+    | None -> failwith (path ^ " has no [tool.snakehead]") in
+  within path @@ fun () ->
+  each_key "" (tables dir p @ [ ("bin", fun key v -> p := { !p with bins = List.map (bin dir) (T.fields (t_table key v)) }) ]) t;
+  check_build A.no_loc !p;
+  (* (a program's own keys are read when it is chosen: here for their errors) *)
+  List.iter (fun b -> ignore (with_bin !p b)) !p.bins;
   (* one stub file per Python module *)
   let rec dups = function
     | [] -> ()
@@ -567,25 +744,102 @@ let read path : t =
   dups !p.stubs;
   !p
 
-(* snakehead.build in the source's directory or above it. *)
-let find_for source =
+(* The rules of [[overrides]] for dynamic code, over what [build] or the program's own table says *)
+let ruled (p : t) =
+  match List.filter_map (fun (o : override) -> Option.map (fun d -> (o.modules, d)) o.o_dynamic) p.overrides with
+  | [] -> p
+  | rules -> { p with dialects = with_dialect Syntax.Dialect.Python (Ruled (said_of Syntax.Dialect.Python p.dialects, rules)) p.dialects }
+
+(* What the project says of the warnings, where Diag looks for it *)
+let set_lints (p : t) =
+  Syntax.Diag.project.pedantic <- Some p.pedantic;
+  Syntax.Diag.project.modes <- p.warnings;
+  Syntax.Diag.overrides := List.map (fun (o : override) -> (o.modules, { Syntax.Diag.modes = o.o_lints; pedantic = o.o_pedantic })) p.overrides
+
+(* The project file for a program in [dir]: in it, or in the nearest directory above that has one: snakehead.toml, or a pyproject.toml
+   with [tool.snakehead] *)
+let find_in dir =
   let rec up d =
-    let cand = Filename.concat d "snakehead.build" in
-    if Syntax.Seen.file_exists cand then Some cand
+    let named n = Filename.concat d n in
+    let toml = named "snakehead.toml" and python = named "pyproject.toml" and old = named "snakehead.build" in
+    let ours = Syntax.Seen.file_exists toml in
+    let theirs = Syntax.Seen.file_exists python && Syntax.Find.first "snakehead" (Syntax.Seen.read_file python) 0 <> None && settings python <> None in
+    if ours then begin
+      if theirs then prerr_endline (Printf.sprintf "%s: warning: [tool.snakehead] is not read: %s is beside it" python (Filename.basename toml));
+      Some toml
+    end
+    else if theirs then Some python
+    else if Syntax.Seen.file_exists old then
+      failwith (old ^ " is no project file any more: write it as snakehead.toml (docs/options.md, \"The project file\")")
     else
       let parent = Filename.dirname d in
-      if parent = d then None else up parent
-  in
-  let dir = Filename.dirname source in
-  up (if Filename.is_relative dir then Filename.concat (Sys.getcwd ()) dir else dir)
+      if parent = d then None else up parent in
+  up (if dir = "." then Sys.getcwd () else if Filename.is_relative dir then Filename.concat (Sys.getcwd ()) dir else dir)
 
-(* snakehead.build's ffi_library entry for [key] on [system]: None when the key is not there,
+let find_for source = find_in (Filename.dirname source)
+
+(* [path] from the root, without . and .. *)
+let whole path =
+  let path = if Filename.is_relative path then Filename.concat (Sys.getcwd ()) path else path in
+  List.rev (List.fold_left (fun acc part -> match part, acc with
+      | ("" | "."), _ -> acc
+      | "..", _ :: above -> above
+      | _ -> part :: acc) [] (String.split_on_char '/' (String.map (fun c -> if c = '\\' && Sys.win32 then '/' else c) path)))
+
+(* The program [name] of the project [p]: [bin.NAME] *)
+let program (p : t) name =
+  match List.find_opt (fun b -> b.bname = name) p.bins with
+  | Some b -> b
+  | None ->
+    let names = List.map (fun b -> b.bname) p.bins and file = Option.value p.pfile ~default:"" in
+    failwith (Printf.sprintf "--bin %s: %s" name
+                (if names = [] then file ^ " names no program: write [bin." ^ name ^ "] with path = \"FILE.py\""
+                 else Printf.sprintf "%s has %s" file (String.concat ", " (List.map (fun n -> "[bin." ^ n ^ "]") names))))
+
+(* --config KEY=VALUE, each as TOML of its own ([gc], [build.gc="mini"]), over all that the project file says: its text, and what it holds.
+   Lifetime: the process, set by the command line *)
+let config : (string * T.table) list ref = ref []
+
+let with_config (p : t) =
+  List.fold_left (fun p (text, t) ->
+      let r = ref p in
+      (match each_key "" (tables (Sys.getcwd ()) r) t with
+       | () -> ()
+       | exception Syntax.Diag.Error (_, msg) -> failwith (Printf.sprintf "--config %s: %s" text msg));
+      !r) p !config
+
+(* One more --config, and the options that it is as the command line has them *)
+let add_config text =
+  let t = match T.read text with
+    | t -> t
+    | exception Syntax.Diag.Error (_, msg) -> failwith (Printf.sprintf "--config %s: %s" text msg) in
+  let before = !config in
+  config := [ (text, t) ];
+  let given = (with_config empty).given in
+  config := before @ [ (text, t) ];
+  given
+
+(* What the project file says of the program [source]: with [bin], or where one [bin.NAME] alone has it as its path, that table's too *)
+let load ?project ?bin source =
+  let done_ p = let p = with_config p in check_build A.no_loc p; ruled p in
+  match (match project with Some p -> Some p | None -> find_for source) with
+  | None ->
+    Option.iter (fun n -> failwith (Printf.sprintf "--bin %s names a program of a project file, and there is none" n)) bin;
+    done_ empty
+  | Some f ->
+    let p = read f in
+    let mine = match bin with
+      | Some n -> [ program p n ]
+      | None -> let at = whole source in List.filter (fun b -> whole b.bpath = at) p.bins in
+    within f @@ fun () ->
+    done_ (match mine with
+        | [ b ] -> with_bin p b
+        | [] -> p
+        | b :: c :: _ -> failwith (Printf.sprintf "%s: [bin.%s] and [bin.%s] both have the path %s: say which with --bin" f b.bname c.bname source))
+
+(* [ffi.libraries] of snakehead.toml entry for [key] on [system]: None when the key is not there,
    Some None when it names no library for that system. *)
 let ffi_library_for (p : t) ~system key =
   match List.assoc_opt key p.ffi_libraries with
   | None -> None
   | Some (entries, common) -> Some (match List.assoc_opt system entries with Some e -> Some e | None -> common)
-
-let load ?project source = match (match project with Some p -> Some p | None -> find_for source) with
-  | Some f -> read f
-  | None -> empty

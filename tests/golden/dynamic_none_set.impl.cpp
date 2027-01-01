@@ -28,18 +28,16 @@ constexpr const char* snk_file_ = "dynamic_none_set.py";
 // L8: def __init__(self, n: int) -> None:
 SNK_SMALL void P::init_(Int n)
 {
-    SNK_DEF("__init__", 8, void);
-
-    this->n = py::stored<Any>(this, py::box(n));
+    this->n = py::stored<Int>(this, n);
 }
 
 // L28: def __init__(self) -> None:
 SNK_SMALL void Q::init_()
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(2) && !py::shadow::step_due()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
-            py::quick_store<P*>(this, this->p, py::quick_made<P, &P::n>(py::box(Int(1))));
+            py::quick_store<P*>(this, this->p, py::quick_made<P, &P::n>(Int(1)));
             py::quick_store<Optional<Int>>(this, this->k, Optional<Int>{py::some, Int(2)});
             return;
         }
@@ -47,9 +45,7 @@ SNK_SMALL void Q::init_()
     static constexpr py::Function fn_{"__init__", snk_file_, 28};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L29: self.p: P = P(1)
-    P* p_1 = py::init(py::make<P>(), 1);  SNK_CHECK(29);
-    this->p = p_1;
+    this->p = py::init(py::make<P>(), 1);
     this->k = py::stored<Optional<Int>>(this, Optional<Int>{py::some, 2});
 }
 
@@ -64,13 +60,13 @@ SNK_SMALL void Q::put(P* p, Optional<Int> k)
 SNK_SMALL P* pick(Int i)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(2) && !py::shadow::step_due()) {
+    if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
             std::int64_t i_1 = 0;
             if (!py::quick_int(i, i_1))
                 break;
             if (i_1 > 0) {
-                return py::quick_made<P, &P::n>(py::box(Int(i_1)));
+                return py::quick_made<P, &P::n>(Int(i_1));
             }
             return nullptr;
         }
@@ -78,15 +74,7 @@ SNK_SMALL P* pick(Int i)
     static constexpr py::Function fn_{"pick", snk_file_, 12};
     SNK_FRAME(P*);
     SNK_ENTER();
-    // L13: return P(i) if i > 0 else None
-    P* value_1;
-    if (i > 0) {
-        P* p_1 = py::init(py::make<P>(), i);  SNK_CHECK(13);
-        value_1 = p_1;
-    } else {
-        value_1 = nullptr;
-    }
-    return value_1;
+    return i > 0 ? py::init(py::make<P>(), i) : nullptr;
 }
 
 // L16: def num(i: int) -> int | None:
@@ -131,22 +119,21 @@ P* use(Q* o, Int i)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 48, Any);  SNK_ROOTS((P*) use_1);
+    SNK_DEF("<lambda>", 48, Any);
 
     // L48: use(q, 0)
-
-    P* use_1 = dynamic_none_set::use(dynamic_none_set::q, 0);  SNK_KEEP(use_1); SNK_CHECK_GC(48);
+    P* use_1 = dynamic_none_set::use(dynamic_none_set::q, 0);  SNK_CHECK(48); SNK_GC_WITH(use_1);
     return py::box(use_1);
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 50, Any);  SNK_ROOTS((P*) use_1);
+    SNK_DEF("<lambda>", 50, Any);
 
     // L50: use(q, 3).n
-    P* use_1 = dynamic_none_set::use(dynamic_none_set::q, 3);  SNK_KEEP(use_1); SNK_CHECK(50);
-    SNK_REQUIRE(py::not_none_attr_ok(use_1, "n"), 50);  SNK_GC();
-    return py::not_none(use_1)->n;
+    P* use_1 = dynamic_none_set::use(dynamic_none_set::q, 3);  SNK_CHECK(50);
+    SNK_REQUIRE(py::not_none_attr_ok(use_1, "n"), 50);  SNK_GC_WITH(use_1);
+    return py::box(py::not_none(use_1)->n);
 }
 
 // dynamic_none_set.py's top, which the initialisation runs.
@@ -258,7 +245,9 @@ void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
 // the names of class P for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_P_fields_[] = {
-    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<P*>(o)->n; }),
+    {"n", [](Object* o) -> Any { return py::box(static_cast<P*>(o)->n); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<P*>(o)->n = py::stored<Int>(o, x); }, true},
 };
 static const py::dyn::Param snk_dyn_P_params0_[] = {{"n", 0, false}};
 static const py::dyn::Method snk_dyn_P_methods_[] = {

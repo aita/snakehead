@@ -42,9 +42,9 @@ SNK_SMALL Any either(Any a, Any b)
     }
     static constexpr py::Function fn_{"either", snk_file_, 13};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS((Any) tmp_1);
+    SNK_ENTER();
     // L14: return a | b
-    Any tmp_1 = py::dyn::bit_or(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+    Any tmp_1 = py::dyn::bit_or(a, b);  SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -614,15 +614,15 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void P::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void P::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(P, "P", "__main__");
+const py::GcType P::gc_type{sizeof(P), nullptr, nullptr, false, 0, &P::descriptor};
+const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
+        py::type_id("__main__", "P"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<P>};
 // the names of class P for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<P>())); }, "P", 0, nullptr, 0,
         &py::dyn::clone_object<P>};

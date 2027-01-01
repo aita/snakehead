@@ -230,33 +230,33 @@ f 327 402 167 __init__
 f 406 411 240 hook
 414 248 def describe(w: Wide) -> str:
 419 250 case Wide(f129=0):
-426 251 return "zero"
-427 252 case Wide(f129=n):
-432 253 return f"f129={n}"
-435 255 return "no f129"
-f 415 437 248 describe
-440 258 def main() -> None:
-444 259 a = Lazy(True)
-445 260 b = Lazy(False)
-447 261 print(a.f000, a.f063, a.f064, a.f127, a.f128, a.f129)
-465 262 print(hasattr(b, "f000"), hasattr(b, "f064"), hasattr(b, "f128"), getattr(b, "f129", -1))
-476 263 b.f064 = 7
-477 264 setattr(b, ["f128"][0], 8)
-486 265 print(
-489 269 hasattr(b, ["f128"][0]),
-490 270 b.f064,
-491 265 print(
-492 270 b.f064,
-493 271 b.f128,
-494 265 print(
-495 269 hasattr(b, ["f128"][0]),
-496 271 b.f128,
-497 265 print(
-499 273 print(f100_of(a), describe(a), describe(b), describe(Wide(0)))
-508 274 b.f129 = 0
-510 275 print(describe(b))
-512 276 c = Late()
-514 277 print(c.g00, c.g63, c.g64, c.g69, hasattr(c, ["g69"][0]))
-526 278 print(hasattr(b, ["f100"][0]), getattr(b, "f100", -1))
-536 279 print(f100_of(b))
-f 441 538 258 main
+425 251 return "zero"
+426 252 case Wide(f129=n):
+431 253 return f"f129={n}"
+434 255 return "no f129"
+f 415 436 248 describe
+439 258 def main() -> None:
+443 259 a = Lazy(True)
+444 260 b = Lazy(False)
+446 261 print(a.f000, a.f063, a.f064, a.f127, a.f128, a.f129)
+464 262 print(hasattr(b, "f000"), hasattr(b, "f064"), hasattr(b, "f128"), getattr(b, "f129", -1))
+475 263 b.f064 = 7
+476 264 setattr(b, ["f128"][0], 8)
+485 265 print(
+488 269 hasattr(b, ["f128"][0]),
+489 270 b.f064,
+490 265 print(
+491 270 b.f064,
+492 271 b.f128,
+493 265 print(
+494 269 hasattr(b, ["f128"][0]),
+495 271 b.f128,
+496 265 print(
+498 273 print(f100_of(a), describe(a), describe(b), describe(Wide(0)))
+507 274 b.f129 = 0
+509 275 print(describe(b))
+511 276 c = Late()
+513 277 print(c.g00, c.g63, c.g64, c.g69, hasattr(c, ["g69"][0]))
+525 278 print(hasattr(b, ["f100"][0]), getattr(b, "f100", -1))
+535 279 print(f100_of(b))
+f 440 537 258 main

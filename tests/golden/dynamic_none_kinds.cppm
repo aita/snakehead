@@ -90,7 +90,6 @@ struct A : Object {
     Optional<std::pair<Int, str>> t{};
     py::member<Color> e{};
     fn<void(Int)> cb{};
-    Any dyn_attrs_{};
 
     // L23: def __init__(self, m: dict[str, int] = None, al: Alias = None, a: Any = None, o: object
     //         = None, u: Num = None, t: tuple[int, str] = None,) -> None:

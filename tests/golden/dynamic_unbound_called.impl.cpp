@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_unbound_called;
@@ -78,8 +79,38 @@ void attempt(Any f, tuple_of<Any> _dyn_a)
 // L22: def keyed(x):
 SNK_SMALL Any keyed(Any x)
 {
-    SNK_DEF("keyed", 22, Any);  SNK_ROOTS(x, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (!dynamic_unbound_called::snk_h_set_factor)
+                break;
+            std::int64_t factor_2 = 0;
+            if (!py::quick_int(dynamic_unbound_called::factor, factor_2))
+                break;
+            double real_4 = 0.0;
+            if (!py::dyn::quick_float(x, real_4))
+                break;
+            double real_5 = 0.0;
+            if (!py::dyn::quick_exact(factor_2, real_5))
+                break;
+            const double real_6 = real_4 * real_5;
+            return py::box(real_6);
+        }
+        while (true) {
+            if (!dynamic_unbound_called::snk_h_set_factor)
+                break;
+            std::int64_t factor_3 = 0;
+            if (!py::quick_int(dynamic_unbound_called::factor, factor_3))
+                break;
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(x, py::box(Int(factor_3)), sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"keyed", snk_file_, 22};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(x, (Any) tmp_1);
     // L23: return x * factor
     SNK_REQUIRE(py::var_is_set(dynamic_unbound_called::snk_h_set_factor, py::FaultKind::NameError,
             "name 'factor' is not defined"), 23);  SNK_GC();
@@ -406,12 +437,12 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Shown::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Shown::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Shown, "Shown", "__main__");
+const py::GcType Shown::gc_type{sizeof(Shown), nullptr, nullptr, false, 0, &Shown::descriptor};
+const py::Descriptor Shown::descriptor{"Shown", nullptr, &Shown::gc_type, "__main__",
+        py::type_id("__main__", "Shown"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shown>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
@@ -447,8 +478,7 @@ static const py::dyn::Method snk_dyn_Shown_methods_[] = {
         }},
 };
 static const py::dyn::ClassTable snk_dyn_Shown_{&Shown::descriptor, nullptr, 0,
-        snk_dyn_Shown_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Shown*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Shown_methods_, 3, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Shown>())); }, "Shown", 0, nullptr, 0,
         &py::dyn::clone_object<Shown>};

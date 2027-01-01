@@ -64,7 +64,6 @@ struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // L8: def __init__(self, n: int) -> None:
     SNK_SMALL void init_(Int n);
@@ -100,7 +99,7 @@ template <class T> SNK_SMALL void Vec<T>::init_(Int n)
     SNK_DEF("__init__", 13, void);
 
     // L14: self.s: list[T | None] = [None] * n
-    list<Optional<T>> value_1 = list<Optional<T>>{py::none_of<T>()} * n;
+    list<Optional<T>> value_1 = list<Optional<T>>::filled(n, py::none_of<T>());
             SNK_CHECK(14); SNK_GC_WITH(this, value_1);
     this->s = py::stored<list<Optional<T>>>(this, value_1);
 }

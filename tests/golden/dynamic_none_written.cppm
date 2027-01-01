@@ -53,7 +53,6 @@ struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // L9: def __init__(self, n: int) -> None:
     SNK_SMALL void init_(Int n);
@@ -70,7 +69,6 @@ struct Node : Object {
     Optional<str> name{};
     Optional<list<Node*>> kids{};
     fn<Int(Int)> f{};
-    Any dyn_attrs_{};
 
     // L25: def __init__(self, v: int = None, next: Node = None, name: str = None) -> None:
     SNK_SMALL void init_(Optional<Int> v = Optional<Int>{py::nothing}, Node* next = nullptr,

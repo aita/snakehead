@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file dynamic_list_from_itself.cppm dynamic_list_from_itself.py
 27 8 class Widget:
-42 22 class Node:
-56 28 class Leaf(Node):
-64 40 class Counter:
-109 93 seen.add(max(seen) + 2 if seen else 1)
+41 22 class Node:
+54 28 class Leaf(Node):
+62 40 class Counter:
+106 93 seen.add(max(seen) + 2 if seen else 1)
 file dynamic_list_from_itself.impl.cpp dynamic_list_from_itself.py
 33 23 def __init__(self, name, seen):
 35 24 self.name = name
@@ -88,9 +88,9 @@ f 457 486 97 texts
 565 112 print(later(3), flags(3), reached(3), texts(3))
 f 490 573 1 <module>
 577 104 for w in widgets(4):
-g 705
-706 104 for w in widgets(4):
-g 741
-742 104 for w in widgets(4):
-g 744
-745 104 for w in widgets(4):
+g 701
+702 104 for w in widgets(4):
+g 736
+737 104 for w in widgets(4):
+g 739
+740 104 for w in widgets(4):

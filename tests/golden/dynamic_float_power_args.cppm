@@ -37,7 +37,8 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L4: import errno def power(x, y):
+// L2: """The OverflowError of a float power out of range has two args, the errno and the system's
+//         text of it.""" import errno def power(x, y):
 void snk_h_start();
 
 }  // namespace snk::dynamic_float_power_args

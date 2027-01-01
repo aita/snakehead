@@ -147,37 +147,37 @@ Any lambda_closure_2::operator()()
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 64, Any);  SNK_ROOTS((Int) result_1);
+    SNK_DEF("<lambda>", 64, Any);
 
     // L64: n.f(1)
     SNK_REQUIRE(py::not_none_or(dynamic_none_written::n->f, "'NoneType' object is not callable"),
             64);  SNK_GC();
     Int result_1 = py::not_none(dynamic_none_written::n->f)(Int(1));
-            SNK_KEEP(result_1); SNK_CHECK_GC(64);
+            SNK_CHECK(64); SNK_GC_WITH(result_1);
     return py::box(result_1);
 }
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 64, Any);  SNK_ROOTS((Int) result_1);
+    SNK_DEF("<lambda>", 64, Any);
 
     // L64: n.f(1)
     SNK_REQUIRE(py::not_none_or(dynamic_none_written::n->f, "'NoneType' object is not callable"),
             64);  SNK_GC();
     Int result_1 = py::not_none(dynamic_none_written::n->f)(Int(1));
-            SNK_KEEP(result_1); SNK_CHECK_GC(64);
+            SNK_CHECK(64); SNK_GC_WITH(result_1);
     return py::box(result_1);
 }
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 64, Any);  SNK_ROOTS((Int) result_1);
+    SNK_DEF("<lambda>", 64, Any);
 
     // L64: n.f(1)
     SNK_REQUIRE(py::not_none_or(dynamic_none_written::n->f, "'NoneType' object is not callable"),
             64);  SNK_GC();
     Int result_1 = py::not_none(dynamic_none_written::n->f)(Int(1));
-            SNK_KEEP(result_1); SNK_CHECK_GC(64);
+            SNK_CHECK(64); SNK_GC_WITH(result_1);
     return py::box(result_1);
 }
 
@@ -333,57 +333,57 @@ Any lambda_closure_20::operator()()
 
 Any lambda_closure_21::operator()()
 {
-    SNK_DEF("<lambda>", 70, Any);  SNK_ROOTS((Int) many_1);
+    SNK_DEF("<lambda>", 70, Any);
 
     // L70: many(None, P(1), None, a=None)
     Int many_1 = dynamic_none_written::many(
             tuple_of<P*>{nullptr, py::init(py::make<P>(), 1), nullptr},
             dict<str, Optional<Int>>{{"a", Optional<Int>{py::nothing}}});
-            SNK_KEEP(many_1); SNK_CHECK_GC(70);
+            SNK_CHECK(70); SNK_GC_WITH(many_1);
     return py::box(many_1);
 }
 
 Any lambda_closure_22::operator()()
 {
-    SNK_DEF("<lambda>", 70, Any);  SNK_ROOTS((Int) many_1);
+    SNK_DEF("<lambda>", 70, Any);
 
     // L70: many(None, P(1), None, a=None)
     Int many_1 = dynamic_none_written::many(
             tuple_of<P*>{nullptr, py::init(py::make<P>(), 1), nullptr},
             dict<str, Optional<Int>>{{"a", Optional<Int>{py::nothing}}});
-            SNK_KEEP(many_1); SNK_CHECK_GC(70);
+            SNK_CHECK(70); SNK_GC_WITH(many_1);
     return py::box(many_1);
 }
 
 Any lambda_closure_23::operator()()
 {
-    SNK_DEF("<lambda>", 70, Any);  SNK_ROOTS((Int) many_1);
+    SNK_DEF("<lambda>", 70, Any);
 
     // L70: many(None, P(1), None, a=None)
     Int many_1 = dynamic_none_written::many(
             tuple_of<P*>{nullptr, py::init(py::make<P>(), 1), nullptr},
             dict<str, Optional<Int>>{{"a", Optional<Int>{py::nothing}}});
-            SNK_KEEP(many_1); SNK_CHECK_GC(70);
+            SNK_CHECK(70); SNK_GC_WITH(many_1);
     return py::box(many_1);
 }
 
 Any lambda_closure_24::operator()()
 {
-    SNK_DEF("<lambda>", 71, Any);  SNK_ROOTS((Node*) make_1);
+    SNK_DEF("<lambda>", 71, Any);
 
     // L71: Node.make()
     Node* make_1 = Node::make(Optional<double>{py::nothing}, Optional<bool>{py::nothing});
-            SNK_KEEP(make_1); SNK_CHECK_GC(71);
+            SNK_CHECK(71); SNK_GC_WITH(make_1);
     return py::box(make_1);
 }
 
 Any lambda_closure_25::operator()()
 {
-    SNK_DEF("<lambda>", 72, Any);  SNK_ROOTS((Node*) make_1);
+    SNK_DEF("<lambda>", 72, Any);
 
     // L72: Node.make(None, flag=None)
     Node* make_1 = Node::make(Optional<double>{py::nothing}, Optional<bool>{py::nothing});
-            SNK_KEEP(make_1); SNK_CHECK_GC(72);
+            SNK_CHECK(72); SNK_GC_WITH(make_1);
     return py::box(make_1);
 }
 
@@ -478,7 +478,6 @@ void snk_h_start()
 void P::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");
@@ -490,7 +489,6 @@ void Node::trace_fields(py::Tracer& t) const
     py::trace(t, this->name);
     py::trace(t, this->kids);
     py::trace(t, this->f);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
@@ -562,8 +560,7 @@ static const py::dyn::Method snk_dyn_P_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_P_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1,
-        snk_dyn_P_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, snk_dyn_P_init_, 1,
+        snk_dyn_P_methods_, 1, nullptr, 0, nullptr, snk_dyn_P_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a0_))); },
@@ -632,8 +629,7 @@ static const py::dyn::Method snk_dyn_Node_methods_[] = {
 static const py::dyn::Param snk_dyn_Node_init_[] =
         {{"v", 0, true}, {"next", 0, true}, {"name", 0, true}};
 static const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 5,
-        snk_dyn_Node_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 3,
+        snk_dyn_Node_methods_, 3, nullptr, 0, nullptr, snk_dyn_Node_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})

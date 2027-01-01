@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file dynamic_operator_defaults.cppm dynamic_operator_defaults.py
 26 7 class Money:
-57 24 class Coin(Money):
-78 33 class Point:
+56 24 class Coin(Money):
+77 33 class Point:
 file dynamic_operator_defaults.impl.cpp dynamic_operator_defaults.py
 25 8 def __init__(self, n):
 27 9 self.n = n
@@ -32,14 +32,14 @@ f 218 223 28 __sub__
 320 37 return (self.x, o, more)
 f 316 321 36 __add__
 324 40 def main():
-331 41 for o in [Money(1), Coin(2)]:
-342 42 print(o + 3, o - 3, o * 3, o / 3)
-349 43 print(o.__add__(3), o.__add__(3, 4), o.__add__(3, more=5), o.__sub__(), o.__truediv__(1, 2, k=3))
-366 44 for p in [Point(1), Money(3)]:
-371 45 print(p + 2)
-f 325 375 40 main
-378 48 main()
-f 379 383 1 <module>
+334 41 for o in [Money(1), Coin(2)]:
+339 42 print(o + 3, o - 3, o * 3, o / 3)
+350 43 print(o.__add__(3), o.__add__(3, 4), o.__add__(3, more=5), o.__sub__(), o.__truediv__(1, 2, k=3))
+367 44 for p in [Point(1), Money(3)]:
+372 45 print(p + 2)
+f 325 376 40 main
+379 48 main()
+f 380 384 1 <module>
 g 452
 453 48 main()
 g 456
@@ -50,9 +50,9 @@ g 466
 467 48 main()
 g 470
 471 48 main()
-g 489
-490 48 main()
-g 494
-495 48 main()
-g 515
-516 48 main()
+g 488
+489 48 main()
+g 493
+494 48 main()
+g 514
+515 48 main()

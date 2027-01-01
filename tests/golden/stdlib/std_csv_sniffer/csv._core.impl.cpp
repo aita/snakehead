@@ -236,17 +236,13 @@ Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimit
 
     // L102: base = get_dialect(dialect) if isinstance(dialect, str) else dialect
     Dialect* value_1;
-            SNK_ROOTS_IN(py::ctx(), dialect, delimiter, quotechar, escapechar, lineterminator,
-                    quoting, (Dialect*) base, (str) d, (Optional<str>) q,
-                    (Optional<str>) attribute_value_17, (Optional<str>) e, (str) term, (Int) how);
     if (dialect.index() == 1) {
         Dialect* get_dialect_1 = _core::get_dialect(*std::get_if<1>(&dialect));  SNK_CHECK(102);
         value_1 = get_dialect_1;
     } else {
         value_1 = *std::get_if<0>(&dialect);
     }
-            SNK_DROP(dialect);
-    Dialect* base = value_1;  SNK_KEEP(base);
+    Dialect* base = value_1;
     // L103: if lineterminator is None and not base.lineterminator:
     //           raise TypeError('"lineterminator" must be a string')
     if (lineterminator == none) {
@@ -296,7 +292,7 @@ Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimit
     } else {
         value_2 = *delimiter;
     }
-    str d = _core::_one_char("delimiter", value_2, "");  SNK_KEEP(d); SNK_CHECK(107);
+    str d = _core::_one_char("delimiter", value_2, "");  SNK_CHECK(107);
     // L108: q = base.quotechar
     Optional<str> attribute_value_14;
     if (py::field_is_set(base, &Dialect::fields_set_, 1)) {
@@ -306,7 +302,7 @@ Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimit
     } else {
         attribute_value_14 = base->snk_h_get0_quotechar();
     }
-    Optional<str> q = attribute_value_14;  SNK_KEEP(q);
+    Optional<str> q = attribute_value_14;
     if (q != none) {
         _core::_one_char("quotechar", *q, " or None");  SNK_CHECK(110);
     }
@@ -322,25 +318,23 @@ Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimit
     }
     if (attribute_value_16 != none) {
         // L112: _one_char("escapechar", base.escapechar, " or None")
-        Optional<str> attribute_value_17;  SNK_KEEP(attribute_value_17);
+        Optional<str> attribute_value_17;
         if (py::field_is_set(base, &Dialect::fields_set_, 2)) {
             SNK_REQUIRE(py::field_set_ok(base, &Dialect::fields_set_, 2, "escapechar"), 112);
             attribute_value_17 = py::get_field(base, &Dialect::escapechar, &Dialect::fields_set_, 2,
-                    "escapechar");  SNK_KEEP(attribute_value_17);
+                    "escapechar");
         } else {
             attribute_value_17 = _core::snk_h_class_DialectZd_escapechar;
-                    SNK_KEEP(attribute_value_17);
         }
         SNK_REQUIRE(py::holds_member<0>(attribute_value_17, nullptr, "str", "str|NoneType"), 112);
-        _core::_one_char("escapechar", *attribute_value_17, " or None");
-                SNK_DROP(attribute_value_17); SNK_CHECK(112);
+        _core::_one_char("escapechar", *attribute_value_17, " or None");  SNK_CHECK(112);
     }
     if (quotechar == none) {
-        q = Optional<str>{py::nothing};  SNK_KEEP(q);
+        q = Optional<str>{py::nothing};
     } else if (*quotechar != "") {
         // L116: q = _one_char("quotechar", quotechar, " or None")
         str _one_char_1 = _core::_one_char("quotechar", *quotechar, " or None");  SNK_CHECK(116);
-        q = Optional<str>{py::some, _one_char_1};  SNK_KEEP(q);
+        q = Optional<str>{py::some, _one_char_1};
     }
     // L117: e = base.escapechar
     Optional<str> attribute_value_18;
@@ -351,13 +345,13 @@ Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimit
     } else {
         attribute_value_18 = _core::snk_h_class_DialectZd_escapechar;
     }
-    Optional<str> e = attribute_value_18;  SNK_KEEP(e);
+    Optional<str> e = attribute_value_18;
     if (escapechar == none) {
-        e = Optional<str>{py::nothing};  SNK_KEEP(e);
+        e = Optional<str>{py::nothing};
     } else if (*escapechar != "") {
         // L121: e = _one_char("escapechar", escapechar, " or None")
         str _one_char_2 = _core::_one_char("escapechar", *escapechar, " or None");  SNK_CHECK(121);
-        e = Optional<str>{py::some, _one_char_2};  SNK_KEEP(e);
+        e = Optional<str>{py::some, _one_char_2};
     }
     // L122: term = base.lineterminator if lineterminator is None else lineterminator
     str value_3;
@@ -374,8 +368,7 @@ Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimit
     } else {
         value_3 = *lineterminator;
     }
-            SNK_DROP(lineterminator);
-    str term = value_3;  SNK_KEEP(term);
+    str term = value_3;
     // L123: how = base.quoting if quoting is None else quoting
     Int value_4;
     if (quoting == none) {
@@ -391,7 +384,7 @@ Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimit
     } else {
         value_4 = *quoting;
     }
-    Int how = value_4;  SNK_KEEP(how);
+    Int how = value_4;
     // L124: skip = base.skipinitialspace if skipinitialspace is None else skipinitialspace
     bool value_5;
     if (skipinitialspace == none) {
@@ -413,14 +406,13 @@ Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimit
         SNK_RAISE(py::exception_with<TypeError>(py::box(str("bad \"quoting\" value"))), 126);
     }
     if (quotechar == none && quoting == none) {
-        how = QUOTE_NONE;  SNK_KEEP(how);
+        how = QUOTE_NONE;
     }
     if (how != QUOTE_NONE && q == none) {
         // L130: raise TypeError("quotechar must be set if quoting enabled")
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("quotechar must be set if quoting enabled"))), 130);
     }
-            SNK_DROP(quoting);
     _core::_check_char("delimiter", d, term, true);  SNK_CHECK(131);
     if (e != none) {
         _core::_check_char("escapechar", *e, term, !skip);  SNK_CHECK(133);
@@ -438,13 +430,11 @@ Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimit
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("bad delimiter or quotechar value"))),
                 139);
     }
-            SNK_DROP(delimiter);
     if (q != none && e != none && *e == *q) {
         // L141: raise ValueError("bad escapechar or quotechar value")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("bad escapechar or quotechar value"))),
                 141);
     }
-            SNK_DROP(escapechar, quotechar);
     // L142: return _settings(d, q, e, base.doublequote if doublequote is None else doublequote,
     //         skip, term, how,
     //                        base.strict if strict is None else strict)
@@ -476,7 +466,6 @@ Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimit
     } else {
         value_7 = *strict;
     }
-            SNK_DROP(base);
     return _core::_settings(d, q, e, value_6, skip, term, how, value_7);
 }
 

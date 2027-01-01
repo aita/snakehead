@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module ordered_listed;
@@ -61,10 +62,10 @@ struct D : Object {
 struct V : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L15: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L18: def __lt__(self, other: "V") -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(V* other);
@@ -122,20 +123,20 @@ template <class T> T middle(list<T> xs)
 // L39: def of_list[T: (int, D, V)](xs: list[T]) -> T:
 template <class T> SNK_SMALL T of_list(list<T> xs)
 {
-    SNK_DEF("of_list", 39, T);  SNK_ROOTS((T) middle_1);
+    SNK_DEF("of_list", 39, T);
 
     // L40: return middle(xs)
-    T middle_1 = ordered_listed::middle<T>(xs);  SNK_KEEP(middle_1); SNK_CHECK_GC(40);
+    T middle_1 = ordered_listed::middle<T>(xs);  SNK_CHECK(40); SNK_GC_WITH(middle_1);
     return middle_1;
 }
 
 // L43: def of_bound[T: V](xs: list[T]) -> T:
 template <class T> SNK_SMALL T of_bound(list<T> xs)
 {
-    SNK_DEF("of_bound", 43, T);  SNK_ROOTS((T) middle_1);
+    SNK_DEF("of_bound", 43, T);
 
     // L44: return middle(xs)
-    T middle_1 = ordered_listed::middle<T>(xs);  SNK_KEEP(middle_1); SNK_CHECK_GC(44);
+    T middle_1 = ordered_listed::middle<T>(xs);  SNK_CHECK(44); SNK_GC_WITH(middle_1);
     return middle_1;
 }
 

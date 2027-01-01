@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::any_callable_args {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::fn, py::str;
+using py::Int, py::Object, py::fn, py::str;
 
 }  // namespace snk::any_callable_args
 
@@ -26,7 +26,6 @@ struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str text{};
-    Any dyn_attrs_{};
 
     // L19: def __init__(self, text: str) -> None:
     SNK_SMALL void init_(str text);

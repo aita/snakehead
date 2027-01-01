@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_set_changed_by_eq {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::fn, py::list, py::str;
 
 }  // namespace snk::dynamic_set_changed_by_eq
 
@@ -28,7 +28,6 @@ struct K : Object {
     static const py::Descriptor descriptor;
     Int x{};
     Int h{};
-    Any dyn_attrs_{};
 
     SNK_SMALL void init_(Int x, Int h);
 
@@ -36,19 +35,19 @@ struct K : Object {
 
     SNK_SMALL Int hash_();
 
-    SNK_SMALL bool eq_(Any other);
+    bool eq_(Any other);
 
     void trace_fields(py::Tracer& t) const;
 };
 inline std::uint64_t hash_key(K* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 
-inline Any ACT{};
+inline list<fn<void()>> ACT = list<fn<void()>>::of_object(nullptr);
 
 // L25: lambda:
 struct lambda_closure_0 {
     py::Cell<Any>* big;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -56,7 +55,7 @@ struct lambda_closure_0 {
 // L33: lambda:
 struct lambda_closure_1 {
     py::Cell<Any>* s;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -64,7 +63,7 @@ struct lambda_closure_1 {
 // L33: lambda:
 struct lambda_closure_2 {
     py::Cell<Any>* s;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -72,7 +71,7 @@ struct lambda_closure_2 {
 // L33: lambda:
 struct lambda_closure_3 {
     py::Cell<Any>* s;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -80,39 +79,7 @@ struct lambda_closure_3 {
 // L33: lambda:
 struct lambda_closure_4 {
     py::Cell<Any>* s;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L33: lambda:
-struct lambda_closure_5 {
-    py::Cell<Any>* s;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L33: lambda:
-struct lambda_closure_6 {
-    py::Cell<Any>* s;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L33: lambda:
-struct lambda_closure_7 {
-    py::Cell<Any>* s;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L33: lambda:
-struct lambda_closure_8 {
-    py::Cell<Any>* s;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -133,7 +100,7 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L0: class K:
+// L20: ACT = [] def main():
 void snk_h_start();
 
 }  // namespace snk::dynamic_set_changed_by_eq

@@ -14,4 +14,4 @@ class FrameSummary: heap
   def __repr__() -> str: may raise ValueError; may allocate
 def extract_tb(tb: TracebackType | None, limit: int | None) -> list[FrameSummary]: may raise ValueError; may allocate; escapes limit
 def $init() -> None: noalloc
-cpp-interface f4d3bed64574f065da099dbf9f529eda
+cpp-interface f0b799e386f7554a1ce39068f99efb4e

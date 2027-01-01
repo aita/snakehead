@@ -366,7 +366,8 @@ void snk_h_top()
                     (Any) _dyn_with_got_21_5, (Any) q_1, (Any) tmp_11, (Any) tmp_13, (Any) tmp_14,
                     (Any) tmp_16, (Any) tmp_17, (Any) _dyn_with_mgr_27_5, (Any) tmp_18,
                     (Any) tmp_19, (Any) tmp_21);
-    ::snk::_dyn_contextlib::snk_h_init();  SNK_GC();
+    ::snk::_dyn_contextlib::snk_h_init();  SNK_CHECK_GC(2);
+    ::snk::contextlib::snk_h_init();
     dynamic_contextmanager::l = py::stored_global<Any>(py::dyn::unbound());
     dynamic_contextmanager::y = py::stored_global<Any>(py::dyn::unbound());
     dynamic_contextmanager::snk_h_set_y = false;

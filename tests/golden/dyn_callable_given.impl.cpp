@@ -26,8 +26,19 @@ constexpr const char* snk_file_ = "dyn_callable_given.py";
 // L46: def m(self, n: int) -> int:
 SNK_SMALL Int A::m(Optional<Int> n)
 {
-    SNK_DEF_LEAF("m", 46, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Any n_1 = py::dyn::quick_boxed(n);
+        std::int64_t n_2 = 0;
+        if (!py::dyn::quick_small(n_1, n_2))
+            break;
+        std::int64_t n_3 = 0;
+        if (!py::quick_mul(n_2, 3, n_3))
+            break;
+        return Int(n_3);
+    }
+    static constexpr py::Function fn_{"m", snk_file_, 46};
+    SNK_FRAME(Int);
     // L47: return n * 3
     SNK_REQUIRE(py::not_none_or(n, "unsupported operand type(s) for *: 'NoneType' and 'int'"), 47);
     return py::not_none(n) * 3;
@@ -182,8 +193,19 @@ SNK_SMALL Int maybe(fn<Int(list<Int>)> f)
 // L25: def inc(n: int) -> int:
 SNK_SMALL Int inc(Optional<Int> n)
 {
-    SNK_DEF_LEAF("inc", 25, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Any n_1 = py::dyn::quick_boxed(n);
+        std::int64_t n_2 = 0;
+        if (!py::dyn::quick_small(n_1, n_2))
+            break;
+        std::int64_t n_3 = 0;
+        if (!py::quick_add(n_2, 1, n_3))
+            break;
+        return Int(n_3);
+    }
+    static constexpr py::Function fn_{"inc", snk_file_, 25};
+    SNK_FRAME(Int);
     // L26: return n + 1
     SNK_REQUIRE(py::not_none_or(n, "unsupported operand type(s) for +: 'NoneType' and 'int'"), 26);
     return py::not_none(n) + 1;
@@ -272,13 +294,13 @@ Any lambda_closure_2::operator()(Any s, Any x)
 
 Any lambda_closure_3::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 70, Any);  SNK_ROOTS((Any) tmp_1, (Any) part_none);
+    SNK_DEF("<lambda>", 70, Any);
 
     // L70: seen.append(-n)
     // L70: seen.append(-n)
-    Any tmp_1 = py::dyn::neg(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(70);
-    dyn_callable_given::seen.append(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(70);
-    Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
+    Any tmp_1 = py::dyn::neg(n);  SNK_CHECK(70); SNK_GC_WITH(tmp_1);
+    dyn_callable_given::seen.append(tmp_1);  SNK_CHECK(70);
+    Any part_none = Any();  SNK_GC_WITH(part_none);
     return part_none;
 }
 
@@ -566,17 +588,16 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void A::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(A, "A", "__main__");
+const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<A>};
 
 void Adder::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->k);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Adder, "Adder", "__main__");
@@ -598,7 +619,7 @@ static const py::dyn::Method snk_dyn_A_methods_[] = {
         if (py::raised()) return Any(); return py::box(static_cast<A*>(o)->m(a0_)); }},
 };
 static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<A>())); }, "A", 0, nullptr, 0,
         &py::dyn::clone_object<A>};
@@ -627,9 +648,8 @@ static const py::dyn::Method snk_dyn_Adder_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Adder_init_[] = {{"k", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Adder_{&Adder::descriptor, snk_dyn_Adder_fields_, 1,
-        snk_dyn_Adder_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Adder*>(o)->dyn_attrs_; }, snk_dyn_Adder_init_,
-        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        snk_dyn_Adder_methods_, 3, nullptr, 0, nullptr, snk_dyn_Adder_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Adder>(), a0_))); },
         "Adder.__init__", 0, nullptr, 0, &py::dyn::clone_object<Adder>};

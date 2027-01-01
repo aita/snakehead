@@ -9,6 +9,7 @@
 // reported at its first raise, with its args and its cause set by `from`.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module reraise_uncaught;
@@ -18,7 +19,6 @@ import snakehead;
 namespace snk::reraise_uncaught {
 
 namespace py = snakehead;
-using py::Int;
 
 }  // namespace snk::reraise_uncaught
 
@@ -28,7 +28,7 @@ export namespace snk::reraise_uncaught {
 void rethrow();
 
 // L9: def check(n: int) -> int:
-Int check(Int n);
+std::int64_t check(std::int64_t n);
 
 // L15: def main() -> None:
 void main();

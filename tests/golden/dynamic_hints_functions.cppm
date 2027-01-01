@@ -29,7 +29,6 @@ struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // L9: def __init__(self, n: int) -> None:
     SNK_SMALL void init_(Int n);
@@ -42,7 +41,6 @@ struct B : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str s{};
-    Any dyn_attrs_{};
 
     // L14: def __init__(self, s: str) -> None:
     SNK_SMALL void init_(str s);
@@ -56,7 +54,6 @@ struct Task : Object {
     static const py::Descriptor descriptor;
     Any fn{};
     Any data{};
-    Any dyn_attrs_{};
 
     // L19: def __init__(self, fn, data):
     SNK_SMALL void init_(Any fn, Any data);
@@ -89,7 +86,6 @@ struct Sched : Object {
     static const py::Descriptor descriptor;
     Int total{};
     list<Task*> tasks = py::unfilled<list<Task*>>();
-    Any dyn_attrs_{};
 
     // L28: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -109,9 +105,8 @@ struct Sched : Object {
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L65: class Cat(Base):
@@ -152,7 +147,6 @@ struct Keeper : Object {
     static const py::Descriptor descriptor;
     py::member<Base> animal{};
     py::fn<Int(Int, Base*)> care{};
-    Any dyn_attrs_{};
 
     // L80: def __init__(self, animal, care):
     SNK_SMALL void init_(Base* animal, py::fn<Int(Int, Base*)> care);
@@ -190,10 +184,13 @@ template <class T> SNK_SMALL void Shelf<T>::init_()
 // L125: def each(self, fn: Callable[[T], None]) -> None:
 template <class T> void Shelf<T>::each(py::fn<void(T)> fn)
 {
-    SNK_DEF("each", 125, void);  SNK_ROOTS(this, fn, (T) x);
+    SNK_DEF("each", 125, void);  SNK_ROOTS(this, fn, (py::shadow::ErasedWide) held, (T) x);
 
-    for (T x : this->items) {  SNK_KEEP(x); SNK_GC_POLL(126);
-        fn(x);  SNK_CHECK(127);
+    {
+        auto&& held = this->items;  SNK_KEEP(held);
+        for (T x : held) {  SNK_KEEP(x); SNK_GC_POLL(126);
+            fn(x);  SNK_CHECK(127);
+        }
     }
 }
 
@@ -213,7 +210,6 @@ struct Table : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     dict<Int, str> d = py::unfilled<dict<Int, str>>();
-    Any dyn_attrs_{};
 
     // L131: def __init__(self) -> None:
     SNK_SMALL void init_();

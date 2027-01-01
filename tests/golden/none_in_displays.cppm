@@ -10,6 +10,7 @@
 // joins them, where nothing says the type.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <tuple>
 #include <utility>
@@ -23,7 +24,7 @@ import snakehead;
 namespace snk::none_in_displays {
 
 namespace py = snakehead;
-using py::Int, py::Object;
+using py::Object;
 
 }  // namespace snk::none_in_displays
 
@@ -33,10 +34,10 @@ export namespace snk::none_in_displays {
 struct Shape : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L6: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -58,7 +59,7 @@ struct Circle : Shape {
 };
 
 // L18: def area(s: Shape | None) -> int:
-SNK_SMALL Int area(Shape* s);
+SNK_SMALL std::int64_t area(Shape* s);
 
 // L22: def main() -> None:
 void main();

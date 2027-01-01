@@ -94,15 +94,15 @@ inline constexpr py::TypeTable Bag_table_{reflect_pool_, nullptr, nullptr, 0, nu
 #pragma GCC diagnostic pop
 #endif
 
-inline Any c{};
-inline Any b{};
-inline bool snk_h_set_b{};
+inline C* c{};
 inline Any k{};
 inline Any v{};
 inline bool snk_h_set_k{};
 inline bool snk_h_set_v{};
 inline Any d{};
 inline bool snk_h_set_d{};
+inline Bag* b{};
+inline bool snk_h_set_b{};
 inline Bag* e2{};
 inline bool snk_h_set_e2{};
 
@@ -116,10 +116,10 @@ SNK_SMALL Any g(dict<str, Any> _dyn_kw);
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, c);
-    py::trace(tracer, b);
     py::trace(tracer, k);
     py::trace(tracer, v);
     py::trace(tracer, d);
+    py::trace(tracer, b);
     py::trace(tracer, e2);
 }
 

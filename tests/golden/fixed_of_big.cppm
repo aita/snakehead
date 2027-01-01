@@ -29,10 +29,10 @@ inline list<std::int32_t> xs = list<std::int32_t>::of_object(nullptr);
 inline std::uint8_t y{};
 
 // L6: def big(n: int) -> int:
-SNK_SMALL Int big(Int n);
+SNK_SMALL Int big(std::int64_t n);
 
 // L10: def low(n: int) -> int:
-SNK_SMALL Int low(Int n);
+SNK_SMALL Int low(std::int64_t n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

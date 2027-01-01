@@ -55,17 +55,22 @@ void snk_h_top()
                     (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) held24_4, (Any) tmp_18,
                     (Any) tmp_19, (Any) tmp_20, (Any) held25, (Any) tmp_21, (Any) tmp_22,
                     (Any) tmp_23, (Any) held25_2, (Any) tmp_24, (Any) tmp_25, (Any) tmp_26,
-                    (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30, (Any) tmp_31,
-                    (Any) tmp_32, (Any) tmp_33, (Any) tmp_34, (Any) item_1, (dict<str, Int>) held34,
-                    (Any) tmp_36, (Int) held34_3, (Any) held34_4, (Any) tmp_37, (Any) held34_5,
-                    (Any) tmp_38, (Any) held36, (Any) held36_2, (dict<str, Int>) held36_3,
-                    (Any) item37_4, (Any) tmp_39, (py::dyn::Loop) loop_1, (Any) k_1, (Any) v_1,
-                    (Any) held38, (Any) item_2, (list<Int>) snk_u, (Any) tmp_42, (Int) tmp_44),
-                    ((Any) tmp_45, (Any) held45, (Any) item_3, (Any) held45_2, (Any) item_4,
-                    (Any) snk_u_1, (Any) tmp_47, (Any) object48_0, (Any) tmp_48,
-                    (dict<Int, Int>) item_5, (Any) tmp_49, (Any) item_6, (Any) held51, (Any) tmp_51,
-                    (Any) held51_2, (Any) held51_3, (Any) held51_4, (py::dyn::Loop) loop_2,
-                    (Any) pair_1, (Any) tmp_53, (dict<str, Int>) held56, (Any) held56_2));
+                    (Any) tmp_27, (dict<Int, std::pair<Int, Int>>) part_looked_in,
+                    (Any) part_looked_up, (Int) value_1, (list<Any>) comp, (Int) part_key_26_12,
+                    (Any) tmp_29, (std::pair<Int, Int>) item_1,
+                    (std::pair<Int, Int>) part_none_found_26_23, (dict<str, Int>) part_looked_in_2,
+                    (Any) part_looked_up_2, (str) value_2, (list<Any>) comp_2, (str) part_key_28_16,
+                    (Any) tmp_33, (Any) item_3, (dict<str, Int>) held34, (Any) tmp_36,
+                    (Int) held34_3, (Any) held34_4, (Any) tmp_37, (Any) held34_5, (Any) tmp_38,
+                    (Any) held36, (Any) held36_2, (dict<str, Int>) held36_3, (Any) item37_4,
+                    (Any) tmp_39, (py::dyn::Loop) loop_1),
+                    ((Any) k_1, (Any) v_1, (Any) held38, (Any) item_4, (list<Int>) snk_u,
+                    (Any) tmp_42, (Int) tmp_44, (Any) tmp_45, (Any) held45, (Any) item_5,
+                    (Any) held45_2, (Any) item_6, (Any) snk_u_1, (Any) tmp_47, (Any) object48_0,
+                    (Any) tmp_48, (dict<Int, Int>) item_7, (Any) tmp_49, (Any) item_8, (Any) held51,
+                    (Any) tmp_51, (Any) held51_2, (Any) held51_3, (Any) held51_4,
+                    (py::dyn::Loop) loop_2, (Any) pair_1, (Any) tmp_53, (dict<str, Int>) held56,
+                    (Any) held56_2));
     ::snk::json::snk_h_init();  SNK_CHECK_GC(4);
 
     dynamic_tables_held::sizes = py::stored_global<dict<Int, std::pair<Int, Int>>>(
@@ -175,29 +180,72 @@ void snk_h_top()
     bool held25_4 = py::dyn::is_in(tmp_26, tmp_27);  SNK_CHECK(25);
     py::print_in_turn(held25, held25_2, held25_3, held25_4);  SNK_CHECK_GC(25);
     // L26: print(sizes[raw["kind"]][0] + 1)
-    Any tmp_28 = py::dyn::boxed(dynamic_tables_held::sizes);  SNK_KEEP(tmp_28); SNK_CHECK_GC(26);
-    Any tmp_29 = py::dyn::getitem(dynamic_tables_held::raw, py::box(str("kind")));
-            SNK_KEEP(tmp_29); SNK_CHECK_GC(26);
-    Any tmp_30 = py::dyn::getitem(tmp_28, tmp_29);  SNK_KEEP(tmp_30); SNK_CHECK(26);
-    Any tmp_31 = py::dyn::getitem(tmp_30, py::box(Int(0)));  SNK_KEEP(tmp_31); SNK_CHECK_GC(26);
-    Any tmp_32 = py::dyn::add(tmp_31, py::box(Int(1)));  SNK_KEEP(tmp_32); SNK_CHECK_GC(26);
-    py::print(tmp_32);  SNK_CHECK_GC(26);
+    dict<Int, std::pair<Int, Int>> part_looked_in = dynamic_tables_held::sizes;
+            SNK_KEEP(part_looked_in);
+    Any part_looked_up = py::dyn::getitem(dynamic_tables_held::raw, py::box(str("kind")));
+            SNK_KEEP(part_looked_up); SNK_CHECK_GC(26);
+    Int value_1;  SNK_KEEP(value_1);
+    if (py::any_is_int(part_looked_up)) {
+        Int tmp_28 = py::dyn::to_int(part_looked_up);  SNK_CHECK(26);
+        value_1 = tmp_28;  SNK_KEEP(value_1);
+    } else {
+        list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
+        for (Int part_key_26_12 : part_looked_in) {  SNK_KEEP(part_key_26_12); SNK_GC_POLL(26);
+            comp.append(
+                    py::box(std::pair<Any, Any>{py::box(part_key_26_12), py::box(part_key_26_12)}));
+                    SNK_CHECK(26);
+        }
+                SNK_CHECK(26);
+        Any tmp_29 = py::dyn::run(py::dyn::Op(49), "dict", {py::box(comp)});
+                SNK_KEEP(tmp_29); SNK_DROP(comp); SNK_CHECK_GC(26);
+        Any tmp_30 = py::dyn::getitem(tmp_29, part_looked_up);  SNK_DROP(tmp_29); SNK_CHECK(26);
+        Int tmp_31 = py::dyn::to_int(tmp_30);  SNK_CHECK(26);
+        value_1 = tmp_31;  SNK_KEEP(value_1);
+    }
+            SNK_GC();
+    std::pair<Int, Int> item_1{};
+    SNK_REQUIRE(part_looked_in.item(value_1, item_1), 26);  SNK_KEEP(item_1);
+    std::pair<Int, Int> part_none_found_26_23 = item_1;  SNK_KEEP(part_none_found_26_23);
+    py::print(std::get<0>(part_none_found_26_23) + 1);  SNK_CHECK_GC(26);
     SNK_TRY {
         // L28: print(index[raw["none"]])
-        Any tmp_33 = py::dyn::boxed(dynamic_tables_held::index);
-                SNK_KEEP(tmp_33); SNK_CHECK_GC(28);
-        Any tmp_34 = py::dyn::getitem(dynamic_tables_held::raw, py::box(str("none")));
-                SNK_KEEP(tmp_34); SNK_CHECK_GC(28);
-        Any tmp_35 = py::dyn::getitem(tmp_33, tmp_34);  SNK_DROP(tmp_33, tmp_34); SNK_CHECK(28);
-        py::print(tmp_35);  SNK_CHECK_GC(28);
+        dict<str, Int> part_looked_in_2 = dynamic_tables_held::index;  SNK_KEEP(part_looked_in_2);
+        Any part_looked_up_2 = py::dyn::getitem(dynamic_tables_held::raw, py::box(str("none")));
+                SNK_KEEP(part_looked_up_2); SNK_CHECK_GC(28);
+        str value_2;  SNK_KEEP(value_2);
+        if (py::any_is_str(part_looked_up_2)) {
+            str tmp_32 = py::dyn::to_str(part_looked_up_2);  SNK_CHECK(28);
+            value_2 = tmp_32;  SNK_KEEP(value_2);
+        } else {
+            list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
+            for (str part_key_28_16 : part_looked_in_2) {
+                        SNK_KEEP(part_key_28_16); SNK_GC_POLL(28);
+                comp_2.append(
+                        py::box(std::pair<Any, Any>{py::box(part_key_28_16),
+                        py::box(part_key_28_16)}));  SNK_CHECK(28);
+            }
+                    SNK_CHECK(28);
+            Any tmp_33 = py::dyn::run(py::dyn::Op(49), "dict", {py::box(comp_2)});
+                    SNK_KEEP(tmp_33); SNK_DROP(comp_2); SNK_CHECK_GC(28);
+            Any tmp_34 = py::dyn::getitem(tmp_33, part_looked_up_2);
+                    SNK_DROP(tmp_33); SNK_CHECK(28);
+            str tmp_35 = py::dyn::to_str(tmp_34);  SNK_CHECK(28);
+            value_2 = tmp_35;  SNK_KEEP(value_2);
+        }
+                SNK_DROP(part_looked_up_2); SNK_GC();
+        Int item_2{};
+        SNK_REQUIRE(part_looked_in_2.item(value_2, item_2), 28);
+                SNK_DROP(part_looked_in_2, value_2);
+        Int part_none_found_28_27 = item_2;
+        py::print(part_none_found_28_27);  SNK_CHECK_GC(28);
     } SNK_EXCEPT(KeyError, e) {
         py::print("KeyError", py::text_of_exception(e));  SNK_CHECK_GC(30);
     } SNK_END_TRY
 
     // L32: d = held_index[0]
-    Any item_1{};
-    SNK_REQUIRE(dynamic_tables_held::held_index.item(0, item_1), 32);  SNK_KEEP(item_1);
-    dynamic_tables_held::d = py::stored_global<Any>(item_1);
+    Any item_3{};
+    SNK_REQUIRE(dynamic_tables_held::held_index.item(0, item_3), 32);  SNK_KEEP(item_3);
+    dynamic_tables_held::d = py::stored_global<Any>(item_3);
     py::dyn::setitem(dynamic_tables_held::d, py::box(str("z")), py::box(Int(25)));
             SNK_CHECK_GC(33);
     // L34: print(index, d is index, len(d), sorted(d), list(d.items()), d == index)
@@ -249,9 +297,9 @@ void snk_h_top()
     bool tmp_40 = py::dyn::is_in(py::box(str("b")), dynamic_tables_held::d);  SNK_CHECK_GC(40);
     py::print(dynamic_tables_held::index, tmp_40);  SNK_CHECK_GC(40);
     // L41: s = held_seen[0]
-    Any item_2{};
-    SNK_REQUIRE(dynamic_tables_held::held_seen.item(0, item_2), 41);  SNK_KEEP(item_2);
-    dynamic_tables_held::s = py::stored_global<Any>(item_2);
+    Any item_4{};
+    SNK_REQUIRE(dynamic_tables_held::held_seen.item(0, item_4), 41);  SNK_KEEP(item_4);
+    dynamic_tables_held::s = py::stored_global<Any>(item_4);
     py::dyn::callmethod(site_add_1, dynamic_tables_held::s, {py::box(Int(9))});  SNK_CHECK_GC(42);
     // L43: print(sorted(seen), 9 in s, s is seen, len(s), s == seen)
     list<Int> snk_u = dynamic_tables_held::seen.sorted();  SNK_KEEP(snk_u); SNK_GC();
@@ -266,15 +314,15 @@ void snk_h_top()
     // L45: print(sorted(s), sorted(held_frozen[0]))
     Any held45 = py::dyn::run(py::dyn::Op(49), "sorted", {dynamic_tables_held::s});
             SNK_KEEP(held45); SNK_CHECK_GC(45);
-    Any item_3{};
-    SNK_REQUIRE(dynamic_tables_held::held_frozen.item(0, item_3), 45);  SNK_KEEP(item_3);
-    Any held45_2 = py::dyn::run(py::dyn::Op(49), "sorted", {item_3});
+    Any item_5{};
+    SNK_REQUIRE(dynamic_tables_held::held_frozen.item(0, item_5), 45);  SNK_KEEP(item_5);
+    Any held45_2 = py::dyn::run(py::dyn::Op(49), "sorted", {item_5});
             SNK_KEEP(held45_2); SNK_CHECK_GC(45);
     py::print_in_turn(held45, held45_2);  SNK_CHECK_GC(45);
     // L46: n = held_nested[0]
-    Any item_4{};
-    SNK_REQUIRE(dynamic_tables_held::held_nested.item(0, item_4), 46);  SNK_KEEP(item_4);
-    dynamic_tables_held::n = py::stored_global<Any>(item_4);
+    Any item_6{};
+    SNK_REQUIRE(dynamic_tables_held::held_nested.item(0, item_6), 46);  SNK_KEEP(item_6);
+    dynamic_tables_held::n = py::stored_global<Any>(item_6);
     // L47: n["m"][5] = 6
     Any snk_u_1 = py::box(Int(6));  SNK_KEEP(snk_u_1); SNK_GC();
     Any tmp_47 = py::dyn::getitem(dynamic_tables_held::n, py::box(str("m")));
@@ -287,15 +335,15 @@ void snk_h_top()
     // L49: print(nested, n["m"] is nested["m"], n)
     Any tmp_48 = py::dyn::getitem(dynamic_tables_held::n, py::box(str("m")));
             SNK_KEEP(tmp_48); SNK_CHECK_GC(49);
-    dict<Int, Int> item_5 = py::unfilled<dict<Int, Int>>();
-    SNK_REQUIRE(dynamic_tables_held::nested.item("m", item_5), 49);  SNK_KEEP(item_5);
-    Any tmp_49 = py::dyn::boxed(item_5);  SNK_KEEP(tmp_49); SNK_CHECK_GC(49);
+    dict<Int, Int> item_7 = py::unfilled<dict<Int, Int>>();
+    SNK_REQUIRE(dynamic_tables_held::nested.item("m", item_7), 49);  SNK_KEEP(item_7);
+    Any tmp_49 = py::dyn::boxed(item_7);  SNK_KEEP(tmp_49); SNK_CHECK_GC(49);
     bool tmp_50 = py::dyn::is_same(tmp_48, tmp_49);  SNK_CHECK_GC(49);
     py::print(dynamic_tables_held::nested, tmp_50, dynamic_tables_held::n);  SNK_CHECK_GC(49);
     // L50: t = held_sizes[0]
-    Any item_6{};
-    SNK_REQUIRE(dynamic_tables_held::held_sizes.item(0, item_6), 50);  SNK_KEEP(item_6);
-    dynamic_tables_held::t = py::stored_global<Any>(item_6);
+    Any item_8{};
+    SNK_REQUIRE(dynamic_tables_held::held_sizes.item(0, item_8), 50);  SNK_KEEP(item_8);
+    dynamic_tables_held::t = py::stored_global<Any>(item_8);
     // L51: print(t[9], t[9][1], max(t), t)
     Any held51 = py::dyn::getitem(dynamic_tables_held::t, py::box(Int(9)));
             SNK_KEEP(held51); SNK_CHECK_GC(51);
@@ -304,15 +352,15 @@ void snk_h_top()
     Any held51_2 = py::dyn::getitem(tmp_51, py::box(Int(1)));  SNK_KEEP(held51_2); SNK_CHECK_GC(51);
     Any held51_3 = py::dyn::run(py::dyn::Op(49), "max", {dynamic_tables_held::t});
             SNK_KEEP(held51_3);
-            SNK_DROP(item_1, item_2, item_3, item_4, item_5, item_6, loads_1, loop_1);
-            SNK_DROP(held24_2, held24_3, held24, held24_4, held25_2, held25, held34_4, held34_5);
-            SNK_DROP(held34, held36_2, held36_3, held36, held45_2, held45, item37_4, object48_0);
-            SNK_DROP(snk_u, snk_u_1, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14);
-            SNK_DROP(tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21);
-            SNK_DROP(tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28, tmp_29);
-            SNK_DROP(tmp_3, tmp_30, tmp_31, tmp_32, tmp_36, tmp_37, tmp_38, tmp_39);
-            SNK_DROP(tmp_4, tmp_42, tmp_45, tmp_47, tmp_48, tmp_49, tmp_5, tmp_51);
-            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(51);
+            SNK_DROP(item_1, item_3, item_4, item_5, item_6, item_7, item_8, loads_1);
+            SNK_DROP(loop_1, held24_2, held24_3, held24, held24_4, held25_2, held25, held34_4);
+            SNK_DROP(held34_5, held34, held36_2, held36_3, held36, held45_2, held45, item37_4);
+            SNK_DROP(object48_0, part_looked_in, part_looked_up, part_none_found_26_23, snk_u);
+            SNK_DROP(snk_u_1, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);
+            SNK_DROP(tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22);
+            SNK_DROP(tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_3, tmp_36, tmp_37);
+            SNK_DROP(tmp_38, tmp_39, tmp_4, tmp_42, tmp_45, tmp_47, tmp_48, tmp_49);
+            SNK_DROP(tmp_5, tmp_51, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(51);
     Any held51_4 = dynamic_tables_held::t;  SNK_KEEP(held51_4);
     py::print_in_turn(held51, held51_2, held51_3, held51_4);
             SNK_DROP(held51_2, held51_3, held51_4, held51); SNK_CHECK_GC(51);

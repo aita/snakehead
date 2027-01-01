@@ -3,7 +3,7 @@
    them starts with.
 
    A test file is compiled to bytecode as a module that a program loads while it runs (`build --lib --vm`). The program is one
-   more module of dynamic code, written here: it imports the program's modules, which build(register=True) then gives
+   more module of dynamic code, written here: it imports the program's modules, which modules = true in [exports] then gives
    the files that it loads, and calls each file's tests. It is in no file, but beside the program's first module, where
    the program's modules are found (Front.given).
 
@@ -568,7 +568,7 @@ type t = {
 let prepare ~(project : Semantic.Project.t) ~given program =
   if Sys.file_exists program && Sys.is_directory program then failwith (program ^ " is a directory: name the program's first file");
   if not (Sys.file_exists program) then failwith ("no file " ^ program);
-  if Semantic.Project.has_host project then failwith "snakehead test: a program with a host is not tested this way yet (snakehead.build names the host's C++)";
+  if Semantic.Project.has_host project then failwith "snakehead test: a program with a host is not tested this way yet (snakehead.toml names the host's C++)";
   let first = Filename.remove_extension (Filename.basename program) in
   let ident = first <> "" && not (first.[0] >= '0' && first.[0] <= '9') && String.for_all (fun c -> c = '_' || (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || Char.code c >= 128) first in
   if not ident then failwith (Printf.sprintf "%s: %S is not a module's name, so no test can import it" program first);

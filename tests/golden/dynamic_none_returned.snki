@@ -1,0 +1,17 @@
+snakehead-interface 1
+module dynamic_none_returned (dynamic_none_returned.py)
+imports _dyn_docs
+class P: heap
+  field n: int | None
+  def __init__(n: int) -> None: noalloc; escapes n
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def num(i: int) -> int | None: noalloc; escapes i
+def tried(f: Callable[[], Any]) -> None: may raise BaseException, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+def local(c: bool) -> int | None: may raise ValueError, RecursionError; may allocate
+def ret(c: int) -> int | None: noalloc
+def only() -> P | None: noalloc
+def nothing(v: Any) -> Any: noalloc; escapes v
+def use(p: P | None) -> bool: noalloc
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError; may allocate
+cpp-interface 0206bc232fe84ac660a44f9edd935382

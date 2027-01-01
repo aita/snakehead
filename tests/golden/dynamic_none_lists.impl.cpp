@@ -51,9 +51,9 @@ void Piles::push(D* d, Int i)
 
     // L9: top = self.piles[i]
     SNK_REQUIRE(py::not_none_or(this->piles, "'NoneType' object is not subscriptable"), 9);
-    D* item_1 = nullptr;
-    SNK_REQUIRE(py::not_none(this->piles).item(i, item_1), 9);
-    D* top = item_1;
+    D* item_4 = nullptr;
+    SNK_REQUIRE(py::not_none(this->piles).item(i, item_4), 9);
+    D* top = item_4;
     if (top != none && d->n >= top->n) {
         // L10: raise Exception("big")
         SNK_RAISE(py::exception_with<Exception>(py::box(str("big"))), 10);
@@ -73,9 +73,9 @@ D* Piles::pop(Int i)
 
     // L14: top = self.piles[i]
     SNK_REQUIRE(py::not_none_or(this->piles, "'NoneType' object is not subscriptable"), 14);
-    D* item_1 = nullptr;
-    SNK_REQUIRE(py::not_none(this->piles).item(i, item_1), 14);
-    D* top = item_1;
+    D* item_4 = nullptr;
+    SNK_REQUIRE(py::not_none(this->piles).item(i, item_4), 14);
+    D* top = item_4;
     if (top == none) {
         // L15: raise Exception("empty")
         SNK_RAISE(py::exception_with<Exception>(py::box(str("empty"))), 15);
@@ -97,10 +97,57 @@ std::pair<Int, bool> Piles::go()
 
     this->piles = py::stored<Optional<list<D*>>>(this,
             Optional<list<D*>>{py::some, list<D*>{nullptr, nullptr, nullptr}});
-    for (std::int64_t i = 5; i > 0; ) {  SNK_GC_WITH(this); SNK_POLL(21);
+            SNK_ROOTS(this, (D*) item_2, (Int) tmp_1, (D*) item_3);
+    for (std::int64_t i = 5; i > 0; ) {  SNK_GC_POLL(21);
         const std::int64_t i_end_1 = py::range_block_end(i, 0, -1);
-        for (; i > i_end_1; i--) {  SNK_GC_WITH(this);
-            push(py::init(py::make<D>(), py::small(i)), 0);  SNK_CHECK(21);
+        for (; i > i_end_1; i--) {  SNK_GC();
+            bool quick_1 = false;
+            if (!py::shadow::step_due()) {
+                while (!quick_1) {
+                    const Optional<list<D*>> piles_1 = this->piles;
+                    if (piles_1 == none)
+                        break;
+                    std::int64_t at_1 = 0;
+                    if (!py::quick_index(0, py::dyn::quick_size(*piles_1), at_1))
+                        break;
+                    D* const item_1 = py::dyn::quick_item(*piles_1, at_1);
+                    if (item_1 != nullptr) {
+                        if (item_1 == nullptr)
+                            break;
+                        std::int64_t n_1 = 0;
+                        if (!py::quick_int(item_1->n, n_1))
+                            break;
+                        if (i >= n_1) {
+                            break;
+                        }
+                        if (piles_1 == none)
+                            break;
+                        std::int64_t at_2 = 0;
+                        if (!py::quick_index(0, py::dyn::quick_size(*piles_1), at_2))
+                            break;
+                        if (!py::dyn::quick_owned(*piles_1))
+                            break;
+                        py::dyn::quick_put<D*>(*piles_1, at_2,
+                                py::quick_made<D, &D::n, &D::next>(Int(i), item_1));
+                        quick_1 = true;
+                        break;
+                    }
+                    if (piles_1 == none)
+                        break;
+                    std::int64_t at_3 = 0;
+                    if (!py::quick_index(0, py::dyn::quick_size(*piles_1), at_3))
+                        break;
+                    if (!py::dyn::quick_owned(*piles_1))
+                        break;
+                    py::dyn::quick_put<D*>(*piles_1, at_3,
+                            py::quick_made<D, &D::n, &D::next>(Int(i), item_1));
+                    quick_1 = true;
+                    break;
+                }
+            }
+            if (!quick_1) {
+                push(py::init(py::make<D>(), py::small(i)), 0);  SNK_CHECK(21);
+            }
         }
     }
     // L22: self.push(self.pop(0), 1)
@@ -109,15 +156,15 @@ std::pair<Int, bool> Piles::go()
     // L23: return self.piles[1].n, self.piles[2] is None
     SNK_REQUIRE(py::holds_member<0>(this->piles, "field 'piles' of 'Piles'", "list",
             "list|NoneType"), 23);
-    D* item_1 = nullptr;
-    SNK_REQUIRE((*this->piles).item(1, item_1), 23);
-    SNK_REQUIRE(py::not_none_attr_ok(item_1, "n"), 23);  SNK_GC_WITH(this, item_1);
-    Int tmp_1 = py::not_none(item_1)->n;
+    D* item_2 = nullptr;
+    SNK_REQUIRE((*this->piles).item(1, item_2), 23);  SNK_KEEP(item_2);
+    SNK_REQUIRE(py::not_none_attr_ok(item_2, "n"), 23);  SNK_GC();
+    Int tmp_1 = py::not_none(item_2)->n;  SNK_KEEP(tmp_1); SNK_DROP(item_2);
     SNK_REQUIRE(py::holds_member<0>(this->piles, "field 'piles' of 'Piles'", "list",
             "list|NoneType"), 23);
-    D* item_2 = nullptr;
-    SNK_REQUIRE((*this->piles).item(2, item_2), 23);  SNK_GC_WITH(this, tmp_1, item_2);
-    return {tmp_1, item_2 == none};
+    D* item_3 = nullptr;
+    SNK_REQUIRE((*this->piles).item(2, item_3), 23);  SNK_KEEP(item_3); SNK_GC();
+    return {tmp_1, item_3 == none};
 }
 
 // L26: def __init__(self):
@@ -144,36 +191,10 @@ SNK_SMALL Int Late::go()
 // L33: def __init__(self, n):
 void Cells::init_(Int n)
 {
-    SNK_DEF("__init__", 33, void);
+    SNK_DEF("__init__", 33, void);  SNK_ROOTS(this, (list<Optional<Int>>) comp);
 
-    list<Optional<Int>> comp = list<Optional<Int>>::to_fill();
-    // L34: [None for _ in range(n)]
-    Int ZuZu34_21_from_1 = Int(0);
-    Int ZuZu34_21_to_1 = n;
-    std::int64_t ZuZu34_21_a_1 = 0;
-    std::int64_t ZuZu34_21_b_1 = 0;
-    bool ZuZu34_21_cut_1 = false;
-    py::range_bounds(ZuZu34_21_from_1, ZuZu34_21_to_1, 1, ZuZu34_21_a_1, ZuZu34_21_b_1, nullptr,
-            &ZuZu34_21_cut_1);
-    if (ZuZu34_21_cut_1) {
-        py::RangeLoop<true> ZuZu34_21_range_1 =
-                py::RangeLoop<true>(ZuZu34_21_from_1, ZuZu34_21_to_1, 1);
-                SNK_GC_WITH(this, comp, ZuZu34_21_range_1);
-        Int ZuZu34_21_big_1;
-        for (; ZuZu34_21_range_1.next(ZuZu34_21_big_1); ) {
-                    SNK_GC_WITH(this, comp, ZuZu34_21_range_1, ZuZu34_21_big_1); SNK_POLL(34);
-            comp.append(Optional<Int>{py::nothing});
-        }
-                SNK_GC_WITH(this, comp);
-    } else {
-        for (std::int64_t ZuZu34_21 = ZuZu34_21_a_1; ZuZu34_21 < ZuZu34_21_b_1; ) {
-                    SNK_GC_WITH(this, comp); SNK_POLL(34);
-            const std::int64_t ZuZu34_21_end_1 = py::range_block_end(ZuZu34_21, ZuZu34_21_b_1, 1);
-            for (; ZuZu34_21 < ZuZu34_21_end_1; ZuZu34_21++) {  SNK_GC_WITH(this, comp);
-                comp.append(Optional<Int>{py::nothing});
-            }
-        }
-    }
+    list<Optional<Int>> comp = list<Optional<Int>>::same(n, Optional<Int>{py::nothing});
+            SNK_KEEP(comp); SNK_GC();
     this->cells = py::stored<list<Optional<Int>>>(this, comp);
     this->rows = py::stored<Optional<dict<str, list<Int>>>>(this,
             Optional<dict<str, list<Int>>>{py::nothing});
@@ -250,36 +271,11 @@ std::pair<Int, Int> Cells::fill()
 list<Optional<str>> table(Int n)
 {
     SNK_DEF("table", 41, list<Optional<str>>);
+    SNK_ROOTS(n, (list<Optional<str>>) comp, (list<Optional<str>>) t,
+            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
-    list<Optional<str>> comp = list<Optional<str>>::to_fill();
-    // L42: [None for _ in range(n)]
-    Int ZuZu42_8_from_1 = Int(0);
-    Int ZuZu42_8_to_1 = n;
-    std::int64_t ZuZu42_8_a_1 = 0;
-    std::int64_t ZuZu42_8_b_1 = 0;
-    bool ZuZu42_8_cut_1 = false;
-    py::range_bounds(ZuZu42_8_from_1, ZuZu42_8_to_1, 1, ZuZu42_8_a_1, ZuZu42_8_b_1, nullptr,
-            &ZuZu42_8_cut_1);
-            SNK_ROOTS(n, comp, (py::RangeLoop<true>) ZuZu42_8_range_1, (Int) ZuZu42_8_big_1,
-                    (list<Optional<str>>) t, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
-    if (ZuZu42_8_cut_1) {
-        py::RangeLoop<true> ZuZu42_8_range_1 =
-                py::RangeLoop<true>(ZuZu42_8_from_1, ZuZu42_8_to_1, 1);
-                SNK_KEEP(ZuZu42_8_range_1); SNK_GC();
-        Int ZuZu42_8_big_1;  SNK_KEEP(ZuZu42_8_big_1);
-        for (; ZuZu42_8_range_1.next(ZuZu42_8_big_1); ) {
-                    SNK_KEEP(ZuZu42_8_big_1); SNK_KEEP_MOVED(ZuZu42_8_range_1); SNK_GC_POLL(42);
-            comp.append(Optional<str>{py::nothing});
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t ZuZu42_8 = ZuZu42_8_a_1; ZuZu42_8 < ZuZu42_8_b_1; ) {  SNK_GC_POLL(42);
-            const std::int64_t ZuZu42_8_end_1 = py::range_block_end(ZuZu42_8, ZuZu42_8_b_1, 1);
-            for (; ZuZu42_8 < ZuZu42_8_end_1; ZuZu42_8++) {  SNK_GC();
-                comp.append(Optional<str>{py::nothing});
-            }
-        }
-    }
+    list<Optional<str>> comp = list<Optional<str>>::same(n, Optional<str>{py::nothing});
+            SNK_KEEP(comp); SNK_GC();
     list<Optional<str>> t = comp;  SNK_KEEP(t); SNK_DROP(comp);
     // L43: for i in range(n): t[i] = str(i)
     Int i_from_1 = Int(0);
@@ -317,7 +313,7 @@ void early(Int n)
             (str) tmp_1, (Optional<Int>) value_2);
 
     // L46: xs = [None] * n
-    list<Optional<Int>> value_1 = list<Optional<Int>>{Optional<Int>{py::nothing}} * n;
+    list<Optional<Int>> value_1 = list<Optional<Int>>::filled(n, Optional<Int>{py::nothing});
             SNK_KEEP(value_1); SNK_CHECK_GC(46);
     list<Optional<Int>> xs = value_1;  SNK_KEEP(xs);
     SNK_TRY {
@@ -470,7 +466,6 @@ void D::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
     py::trace(t, this->next);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(D, "D", "__main__");
@@ -479,7 +474,6 @@ void Piles::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->piles);
     py::trace(t, this->count);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Piles, "Piles", "__main__");
@@ -487,7 +481,6 @@ SNK_CLASS_TABLES(Piles, "Piles", "__main__");
 void Late::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Late, "Late", "__main__");
@@ -496,7 +489,6 @@ void Cells::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->cells);
     py::trace(t, this->rows);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Cells, "Cells", "__main__");
@@ -518,8 +510,7 @@ static const py::dyn::Method snk_dyn_D_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_D_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, snk_dyn_D_fields_, 2,
-        snk_dyn_D_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<D*>(o)->dyn_attrs_; }, snk_dyn_D_init_, 1,
+        snk_dyn_D_methods_, 1, nullptr, 0, nullptr, snk_dyn_D_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<D>(), a0_))); },
@@ -563,8 +554,7 @@ static const py::dyn::Method snk_dyn_Piles_methods_[] = {
          return py::box(static_cast<Piles*>(o)->go()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Piles_{&Piles::descriptor, snk_dyn_Piles_fields_, 2,
-        snk_dyn_Piles_methods_, 4, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Piles*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Piles_methods_, 4, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Piles>()))); },
         "Piles.__init__", 0, nullptr, 0, &py::dyn::clone_object<Piles>};
@@ -592,8 +582,7 @@ static const py::dyn::Method snk_dyn_Late_methods_[] = {
          return py::box(static_cast<Late*>(o)->go()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Late_{&Late::descriptor, snk_dyn_Late_fields_, 1,
-        snk_dyn_Late_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Late*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Late_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Late>()))); },
         "Late.__init__", 0, nullptr, 0, &py::dyn::clone_object<Late>};
@@ -634,9 +623,8 @@ static const py::dyn::Method snk_dyn_Cells_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Cells_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Cells_{&Cells::descriptor, snk_dyn_Cells_fields_, 2,
-        snk_dyn_Cells_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Cells*>(o)->dyn_attrs_; }, snk_dyn_Cells_init_,
-        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        snk_dyn_Cells_methods_, 2, nullptr, 0, nullptr, snk_dyn_Cells_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Cells>(), a0_))); },
         "Cells.__init__", 0, nullptr, 0, &py::dyn::clone_object<Cells>};

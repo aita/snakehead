@@ -57,7 +57,6 @@ struct Shape : Object {
     static const py::Descriptor descriptor;
     Any sides{};
     py::array<double> lengths{};
-    Any dyn_attrs_{};
 
     // L11: def __init__(self, sides):
     SNK_SMALL void init_(Any sides);
@@ -74,7 +73,6 @@ struct Grid : Object {
     static const py::Descriptor descriptor;
     Int w{};
     Any data{};
-    Any dyn_attrs_{};
 
     // L37: def __init__(self, w, h, data=None):
     SNK_SMALL void init_(Int w, Int h,

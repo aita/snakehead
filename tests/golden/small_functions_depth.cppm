@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -23,30 +24,30 @@ using py::Int, py::Object;
 
 export namespace snk::small_functions_depth {
 
-bool odd(Int n);
+bool odd(std::int64_t n);
 
 // L8: class Table:
 struct Table : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int w{};
-    Int h{};
+    std::int64_t w{};
+    std::int64_t h{};
     py::array<double> data{};
 
     // L9: def __init__(self, w: int, h: int) -> None:
-    SNK_SMALL void init_(Int w, Int h);
+    SNK_SMALL void init_(std::int64_t w, std::int64_t h);
 
     // L14: def index(self, x: int, y: int) -> int:
-    Int index(Int x, Int y);
+    std::int64_t index(Int x, Int y);
 
     // L19: def get(self, xy: tuple[int, int]) -> float:
     SNK_SMALL double get(std::pair<Int, Int> xy);
 
     // L23: def put(self, x: int, y: int, v: float) -> None:
-    SNK_SMALL void put(Int x, Int y, double v);
+    SNK_SMALL void put(std::int64_t x, std::int64_t y, double v);
 
     // L26: def add(self, x: int, y: int, v: float) -> float:
-    double add(Int x, Int y, double v);
+    double add(std::int64_t x, std::int64_t y, double v);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -58,22 +59,22 @@ inline py::array<Int> whole = py::array<Int>::of_object(nullptr);
 inline bool snk_h_set_whole{};
 
 // L31: def even(n: int) -> bool:
-bool even(Int n);
+bool even(std::int64_t n);
 
 // L35: def odd(n: int) -> bool:
-bool odd(Int n);
+bool odd(std::int64_t n);
 
 // L39: def one(n: int) -> int:
-SNK_SMALL Int one(Int n);
+SNK_SMALL std::int64_t one(std::int64_t n);
 
 // L43: def two(n: int) -> int:
-SNK_SMALL Int two(Int n);
+SNK_SMALL std::int64_t two(std::int64_t n);
 
 // L47: def four(n: int) -> int:
-SNK_SMALL Int four(Int n);
+SNK_SMALL std::int64_t four(std::int64_t n);
 
 // L51: def down(n: int, t: Table) -> float:
-double down(Int n, Table* t);
+double down(std::int64_t n, Table* t);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

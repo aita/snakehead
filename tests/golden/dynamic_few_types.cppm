@@ -56,9 +56,8 @@ export namespace snk::dynamic_few_types {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline std::variant<Int, str> r{};

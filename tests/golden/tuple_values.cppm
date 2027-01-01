@@ -10,6 +10,7 @@
 // about, as a nan makes CPython's answer differ).
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -41,7 +42,7 @@ struct Point {
 };
 
 // L14: def single(x: int) -> tuple[int]:
-SNK_SMALL std::tuple<Int> single(Int x);
+SNK_SMALL std::tuple<Int> single(std::int64_t x);
 
 // L18: def main() -> None:
 void main();

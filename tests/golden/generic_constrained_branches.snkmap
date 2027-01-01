@@ -1,61 +1,61 @@
 snakehead-sourcemap 1
 file generic_constrained_branches.cppm generic_constrained_branches.py
-35 6 class Text[S: (str, bytes)]:
-56 7 def __init__(self, s: S) -> None:
-58 8 self.s: S = s
-62 10 def plain(self) -> str:
-67 11 return decoded(self.s)
-f 63 70 10 plain
-73 13 def part(self, a: int) -> S:
-78 14 return cut(self.s, a)
-f 74 81 13 part
-100 23 def ends[S: (str, bytes)](s: S) -> S:
-105 24 return cut(s, 0, 1) + cut(s, len(s) - 1)
-f 101 109 23 ends
-111 23 def ends[S: (str, bytes)](s: S) -> S:
-116 24 return cut(s, 0, 1) + cut(s, len(s) - 1)
-f 112 121 23 ends
-125 27 def cut[S: (str, bytes)](s: S, a: int, b: int = 1000) -> S:
-129 28 return s[a:b]
-f 126 130 27 cut
-132 27 def cut[S: (str, bytes)](s: S, a: int, b: int = 1000) -> S:
-136 28 return s[a:b]
-f 133 137 27 cut
-141 31 def decoded[S: (str, bytes)](s: S) -> str:
-145 33 return s
-f 142 146 31 decoded
-148 31 def decoded[S: (str, bytes)](s: S) -> str:
-152 34 return s.decode("latin-1")
-f 149 153 31 decoded
-157 37 def encoded[S: (str, bytes)](like: S, s: str) -> S:
-161 41 return s
-f 158 162 37 encoded
-164 37 def encoded[S: (str, bytes)](like: S, s: str) -> S:
-169 39 return s.encode("latin-1")
-f 165 171 37 encoded
-175 44 def kind[S: (str, bytes, int)](s: S) -> str:
-179 48 return "str " + s.upper()
-f 176 180 44 kind
-182 44 def kind[S: (str, bytes, int)](s: S) -> str:
-186 46 return "bytes " + s.hex()
-f 183 187 44 kind
-189 44 def kind[S: (str, bytes, int)](s: S) -> str:
-193 49 return "int"
-f 190 194 44 kind
+36 6 class Text[S: (str, bytes)]:
+57 7 def __init__(self, s: S) -> None:
+59 8 self.s: S = s
+63 10 def plain(self) -> str:
+68 11 return decoded(self.s)
+f 64 71 10 plain
+74 13 def part(self, a: int) -> S:
+79 14 return cut(self.s, a)
+f 75 82 13 part
+101 23 def ends[S: (str, bytes)](s: S) -> S:
+106 24 return cut(s, 0, 1) + cut(s, len(s) - 1)
+f 102 110 23 ends
+112 23 def ends[S: (str, bytes)](s: S) -> S:
+117 24 return cut(s, 0, 1) + cut(s, len(s) - 1)
+f 113 122 23 ends
+126 27 def cut[S: (str, bytes)](s: S, a: int, b: int = 1000) -> S:
+130 28 return s[a:b]
+f 127 131 27 cut
+133 27 def cut[S: (str, bytes)](s: S, a: int, b: int = 1000) -> S:
+137 28 return s[a:b]
+f 134 138 27 cut
+142 31 def decoded[S: (str, bytes)](s: S) -> str:
+146 33 return s
+f 143 147 31 decoded
+149 31 def decoded[S: (str, bytes)](s: S) -> str:
+153 34 return s.decode("latin-1")
+f 150 154 31 decoded
+158 37 def encoded[S: (str, bytes)](like: S, s: str) -> S:
+162 41 return s
+f 159 163 37 encoded
+165 37 def encoded[S: (str, bytes)](like: S, s: str) -> S:
+170 39 return s.encode("latin-1")
+f 166 172 37 encoded
+176 44 def kind[S: (str, bytes, int)](s: S) -> str:
+180 48 return "str " + s.upper()
+f 177 181 44 kind
+183 44 def kind[S: (str, bytes, int)](s: S) -> str:
+187 46 return "bytes " + s.hex()
+f 184 188 44 kind
+190 44 def kind[S: (str, bytes, int)](s: S) -> str:
+194 49 return "int"
+f 191 195 44 kind
 file generic_constrained_branches.impl.cpp generic_constrained_branches.py
-22 16 def code(self, i: int) -> int:
-26 17 s = self.s
-28 20 return ord(s[i])
-f 23 32 16 code
-35 16 def code(self, i: int) -> int:
-39 17 s = self.s
-41 19 return s[i]
-f 36 44 16 code
-47 52 def main() -> None:
-64 53 print(Text("abc").plain(), Text(b"abc").plain(), Text("abc").part(1), Text(b"abc").part(2))
-73 54 print(Text("abc").code(1), Text(b"abc").code(1))
-78 55 print(ends("hello"), ends(b"hello"), encoded("", "xé"), encoded(b"", "xé"))
-88 56 print(kind("a"), kind(b"a"))
-f 48 92 52 main
-95 59 main()
-f 96 100 1 <module>
+23 16 def code(self, i: int) -> int:
+27 17 s = self.s
+29 20 return ord(s[i])
+f 24 33 16 code
+36 16 def code(self, i: int) -> int:
+40 17 s = self.s
+42 19 return s[i]
+f 37 45 16 code
+48 52 def main() -> None:
+65 53 print(Text("abc").plain(), Text(b"abc").plain(), Text("abc").part(1), Text(b"abc").part(2))
+74 54 print(Text("abc").code(1), Text(b"abc").code(1))
+79 55 print(ends("hello"), ends(b"hello"), encoded("", "xé"), encoded(b"", "xé"))
+89 56 print(kind("a"), kind(b"a"))
+f 49 93 52 main
+96 59 main()
+f 97 101 1 <module>

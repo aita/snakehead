@@ -91,7 +91,7 @@ inline bool key_equal(Color a, Color b) { return a == b; }
 list<Color> reds(list<Color> cs);
 
 // L18: def repeated(c: Literal["a", "b", "c"], n: int) -> str:
-str repeated(str c, Int n);
+str repeated(str c, std::int64_t n);
 
 // L32: def main() -> None:
 void main();

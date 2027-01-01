@@ -28,13 +28,12 @@ struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     list<Node*> children = py::unfilled<list<Node*>>();
-    Any dyn_attrs_{};
 
     // L7: def __init__(self, size: int) -> None:
     void init_(Int size);
 
     // L6: class Node:
-    SNK_SMALL str repr_();
+    str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -71,12 +70,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L25: print(typed(3)) print(typed(0), typed(-4)) print(loose(3)) print(loose(-1)) print(others(4))
-//         root = Node(3) root.children[1] = Node(2) print(len(root.children), [c is None for c in
-//         root.children]) root.children.append(None) print(len(root.children)) a = [0 for _ in
-//         range(100)] b = [0 for _ in range(100)] a[99] = 1 a.append(2) print(sum(a), len(a),
-//         sum(b), len(b)) print(len([None for _ in range(5)]), sum([4 for _ in range(6)])) for bad
-//         in ("3", None, 2.0):
+// L6: class Node:
 void snk_h_start();
 
 }  // namespace snk::dynamic_same_items

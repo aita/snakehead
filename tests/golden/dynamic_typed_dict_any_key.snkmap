@@ -1,0 +1,83 @@
+snakehead-sourcemap 1
+file dynamic_typed_dict_any_key.cppm dynamic_typed_dict_any_key.py
+35 5 class Same:
+file dynamic_typed_dict_any_key.impl.cpp dynamic_typed_dict_any_key.py
+33 8 def __init__(self, name):
+35 9 self.name = name
+39 11 def __hash__(self):
+43 12 return hash(self.name)
+f 40 44 11 __hash__
+47 14 def __eq__(self, other):
+64 15 return self.name == other
+f 48 66 14 __eq__
+69 17 def __repr__(self):
+74 18 return f"Same({self.name})"
+f 70 75 17 __repr__
+78 26 def name_of(key):
+83 27 return NAMES[key]
+f 79 116 26 name_of
+119 30 def count_of(key):
+124 31 return COUNTS[key]
+f 120 151 30 count_of
+154 34 def row_of(key):
+177 35 return GRID[key]
+f 155 180 34 row_of
+183 38 def tried(f, key):
+187 39 try:
+189 40 print(f(key), end=" ")
+l 188 191
+193 42 print(type(e).__name__, e, end=" ")
+l 192 196
+f 184 197 38 tried
+200 45 def made(log):
+205 46 log.append("dict")
+207 47 return NAMES
+f 201 208 45 made
+211 50 def key(log):
+215 51 log.append("key")
+217 52 return "none"
+f 212 218 50 key
+221 55 def main():
+226 56 given = {"color": "red", "count": 1, "rest": [Same("red"), 2.5], "call": name_of}
+g 264
+265 56 given = {"color": "red", "count": 1, "rest": [Same("red"), 2.5], "call": name_of}
+270 57 color, count = given["color"], given["count"]
+275 58 row = NAMES[color]
+302 59 row[0] += 1.0
+309 60 print(NAMES, COUNTS[count])
+338 61 for k in [color, "none", "blue", 1, None, 2.5, [1], Same("red"), Same("x"), b"red", ("red",)]:
+352 62 tried(name_of, k)
+356 63 print()
+359 64 for k in [count, True, False, 1.0, 1.5, 10 ** 30, 1e30, "1", None, {}, 7, -1]:
+378 65 tried(count_of, k)
+382 66 print()
+383 67 for k in [(0, 1), (0, 2), "a", count]:
+389 68 tried(row_of, k)
+393 69 print()
+394 70 for k in [(0, 1), color]:
+399 71 try:
+401 72 r = row_of(k) if isinstance(k, tuple) else name_of(k)
+411 73 r[0] += 10
+413 74 r.append(7)
+414 75 print(r, GRID, NAMES)
+l 400 416
+418 77 print(e)
+l 417 420
+423 78 log = []
+424 79 try:
+426 80 made(log)[key(log) if count else color]
+l 425 463
+464 82 print(log, e)
+l 464 465
+f 222 466 55 main
+469 0 
+475 21 NAMES = {"red": [1.5], "blue": [2.5]}
+484 22 COUNTS = {1: "one", 0: "zero", 10 ** 30: "big"}
+493 23 GRID = {(0, 1): [1, 2], (1, 1): [3, 4]}
+501 85 main()
+f 470 502 1 <module>
+506 0 
+g 554
+g 558
+g 561
+g 564

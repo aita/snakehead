@@ -1,6 +1,6 @@
 snakehead-interface 1
 module contextlib (../../stdlib/contextlib.py)
-imports 
+imports snakehead_group_parts
 class _Redirectable: heap
   def _snk_redirect(which: int, on: bool) -> None: virtual; noalloc; overridden in io.StringIO, io.TextIOWrapper
 class redirect_stdout: heap
@@ -13,4 +13,5 @@ class redirect_stderr: heap
   def __init__(new_target: T) -> None: noalloc; escapes new_target
   def __enter__() -> T: may raise ValueError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, Exception, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, IndexError, TypeError, UnicodeDecodeError, OSError; may allocate
   def __exit__(exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, Exception, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, IndexError, TypeError, UnicodeDecodeError, OSError; may allocate
-cpp-interface 531e161e8a53d731d54d55a96edfc182
+def $init() -> None: may allocate
+cpp-interface 7cfca9cbdda4f470548ef7208bb8078c

@@ -82,7 +82,6 @@ struct T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     list<Any> xs = py::unfilled<list<Any>>();
-    Any dyn_attrs_{};
 
     // L4: def __init__(self, xs):
     SNK_SMALL void init_(list<Any> xs);

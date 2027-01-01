@@ -36,38 +36,38 @@ f 145 156 57 speed
 164 73 return x + x
 169 80 def find(k: int, missing_ok: bool = False) -> str | None:
 173 81 if k > 0:
-175 82 return "v" + str(k)
-178 83 if missing_ok:
-179 84 return None
-181 85 return "none"
-f 170 182 80 find
-185 88 def main() -> None:
-201 89 print(describe(Square(3.0)), describe(Circle(2.0)))
-206 90 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
-209 91 print([describe(s) for s in shapes])
-217 93 p = Point(1, 2)
-218 94 print(p, p[0], p[-1], p.norm1(), p == Point(1, 2), Point(1) < Point(1, 1))
-220 95 print(p._replace(y=9))
-221 96 seen = {p: "a"}
-223 97 print(seen[Point(1, 2)])
-227 99 m: Movie = {"title": "T"}
-228 100 print(m, "year" in m, m.get("year"), m.get("year", 0))
-232 101 m["year"] = 2020
-234 102 print(m, len(m), m["year"])
-237 103 o: Options = {"name": "n"}
-238 104 o["verbose"] = True
-239 105 print(o, "verbose" in o)
-240 106 del o["verbose"]
-241 107 print(o)
-242 108 print(m == {"title": "T", "year": 2020})
-245 110 print(speed("fast"), speed("slow"))
-249 111 print(double(4), double("ab"))
-257 112 print(find(1), find(-1, True), find(-1))
-267 114 v: Literal[1, 2] = 2
-268 115 if v == 1:
-269 116 print("one")
-270 117 elif v == 2:
-271 118 print("two")
-f 186 273 88 main
-276 121 main()
-f 277 281 1 <module>
+174 82 return "v" + str(k)
+176 83 if missing_ok:
+177 84 return None
+179 85 return "none"
+f 170 180 80 find
+183 88 def main() -> None:
+199 89 print(describe(Square(3.0)), describe(Circle(2.0)))
+204 90 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
+207 91 print([describe(s) for s in shapes])
+215 93 p = Point(1, 2)
+216 94 print(p, p[0], p[-1], p.norm1(), p == Point(1, 2), Point(1) < Point(1, 1))
+218 95 print(p._replace(y=9))
+219 96 seen = {p: "a"}
+221 97 print(seen[Point(1, 2)])
+225 99 m: Movie = {"title": "T"}
+226 100 print(m, "year" in m, m.get("year"), m.get("year", 0))
+230 101 m["year"] = 2020
+232 102 print(m, len(m), m["year"])
+235 103 o: Options = {"name": "n"}
+236 104 o["verbose"] = True
+237 105 print(o, "verbose" in o)
+238 106 del o["verbose"]
+239 107 print(o)
+240 108 print(m == {"title": "T", "year": 2020})
+243 110 print(speed("fast"), speed("slow"))
+247 111 print(double(4), double("ab"))
+255 112 print(find(1), find(-1, True), find(-1))
+265 114 v: Literal[1, 2] = 2
+266 115 if v == 1:
+267 116 print("one")
+268 117 elif v == 2:
+269 118 print("two")
+f 184 271 88 main
+274 121 main()
+f 275 279 1 <module>

@@ -1,3 +1,0 @@
-"""The program of tests/loading/given_app.py."""
-
-build(register=["given_api", "given_dicts", "given_calls"])

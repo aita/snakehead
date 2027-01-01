@@ -69,7 +69,7 @@ struct P : Object {
     SNK_SMALL P* me();
 
     // L11: class P:
-    SNK_SMALL str repr_();
+    str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };

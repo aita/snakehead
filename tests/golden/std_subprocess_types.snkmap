@@ -2610,7 +2610,7 @@ l 2980 2995
 3005 48 import os
 3010 8 """Subprocesses with accessible I/O streams
 file std_subprocess_types.cppm std_subprocess_types.py
-62 10 class Tool:
+63 10 class Tool:
 file std_subprocess_types.impl.cpp std_subprocess_types.py
 39 11 def __init__(self, name: str) -> None:
 49 12 self.child: Popen[str] = Popen([name], stdin=PIPE, stdout=PIPE, text=True)
@@ -2654,31 +2654,31 @@ f 183 212 47 let_go
 235 55 print(sizes([subprocess.run(["echo", "x" * n], stdout=PIPE) for n in range(3)]))
 272 56 p = Popen[bytes](["echo", "written out"], stdout=PIPE)
 295 57 print(p.communicate()[0], p.returncode, isinstance(p.returncode, int))
-302 58 before = open_files()
-303 59 failed = 0
-304 60 late = 0
-305 61 for i in range(60):
-308 62 if i % 3 == 0:
-310 63 subprocess.run(["true"], capture_output=True, input=b"x")
-338 64 elif i % 3 == 1:
-339 65 try:
-341 66 subprocess.run(["no-such-program"], capture_output=True)
-l 340 366
-367 68 failed += 1
-l 367 368
-370 70 try:
-372 71 subprocess.run(["sleep", "5"], capture_output=True, timeout=0.01)
-l 371 397
-398 73 late += 1
-l 398 399
-405 74 print(failed, late, open_files() == before)
-407 75 let_go()
-409 76 print(subprocess.call(["true"]))
-f 216 427 52 main
-430 1 """Popen[str] and Popen[bytes] by name: in annotations, in fields, written out in a call; a status that
-437 4 import os
-438 5 import subprocess
-439 6 from subprocess import PIPE, CompletedProcess, Popen
-441 79 main()
-f 431 442 1 <module>
-446 1 """Popen[str] and Popen[bytes] by name: in annotations, in fields, written out in a call; a status that
+303 58 before = open_files()
+305 59 failed = 0
+306 60 late = 0
+307 61 for i in range(60):
+310 62 if i % 3 == 0:
+312 63 subprocess.run(["true"], capture_output=True, input=b"x")
+340 64 elif i % 3 == 1:
+341 65 try:
+343 66 subprocess.run(["no-such-program"], capture_output=True)
+l 342 368
+369 68 failed += 1
+l 369 370
+372 70 try:
+374 71 subprocess.run(["sleep", "5"], capture_output=True, timeout=0.01)
+l 373 399
+400 73 late += 1
+l 400 401
+407 74 print(failed, late, open_files() == before)
+409 75 let_go()
+411 76 print(subprocess.call(["true"]))
+f 216 429 52 main
+432 1 """Popen[str] and Popen[bytes] by name: in annotations, in fields, written out in a call; a status that
+439 4 import os
+440 5 import subprocess
+441 6 from subprocess import PIPE, CompletedProcess, Popen
+443 79 main()
+f 433 444 1 <module>
+448 1 """Popen[str] and Popen[bytes] by name: in annotations, in fields, written out in a call; a status that

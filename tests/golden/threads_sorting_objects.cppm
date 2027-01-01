@@ -8,6 +8,7 @@
 // Objects ordered by their __lt__, sorted and searched by several threads at once.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -29,10 +30,10 @@ export namespace snk::threads_sorting_objects {
 struct V : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L8: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L11: def __lt__(self, o: "V") -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(V* o);

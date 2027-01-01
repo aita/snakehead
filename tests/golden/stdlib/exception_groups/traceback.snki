@@ -1,0 +1,5 @@
+snakehead-interface 1
+module traceback (../../stdlib/traceback.py)
+imports 
+def $init() -> None: noalloc
+cpp-interface f3b8f3e4ca652cc558936f781be0b994

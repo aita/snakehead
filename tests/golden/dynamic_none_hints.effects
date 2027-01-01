@@ -1,9 +1,16 @@
+[../../stdlib/_dyn_class_parts.py]
+attributes: noraise; may allocate: line 18 a dict
+[../../stdlib/_dyn_docs.py]
+note: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 12 runs a dynamic operation, which may do anything
+module_of: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 49 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 8 runs a dynamic operation, which may do anything
+[dynamic_none_hints.py]
 P.__init__: noraise; noalloc
 P.next: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 14 runs a dynamic operation, which may do anything
-P.__repr__: noraise; may allocate: line 9 allocates a str
+P.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 9 calls module_of, which runs a dynamic operation, which may do anything (line 49)
 Shape.name: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 19 runs a dynamic operation, which may do anything
 Shape.find: noraise; may allocate: line 22 allocates a P object (it escapes: returned at line 22)
-Round.name: noraise; may allocate: line 27 allocates a str
+Round.name: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 27 allocates a str
 Round.find: noraise; may allocate: line 30 calls pick, which allocates a P object (it escapes: returned at line 58) (line 58)
 Box.__init__: noraise; may allocate: line 37 allocates a list
 Box.keep: noraise; may allocate: line 41 appends to a list, which can allocate
@@ -23,8 +30,8 @@ each: may raise BaseException; may allocate: line 108 calls a function value, wh
 show: noraise; may allocate: line 112 makes the text it prints, which allocates
 give: may raise BaseException; may allocate: line 116 calls a function value, which may do anything
 shaped: may raise BaseException, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 151 makes a function value, which allocates
-$init: may raise BaseException, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, AttributeError; may allocate: line 119 makes a function value, which allocates
-$start: may raise BaseException, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, AttributeError; may allocate: line 119 calls $init, which makes a function value, which allocates (line 119)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, MemoryError; may allocate: line 5 calls $init, which runs a dynamic operation, which may do anything (line 8)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, MemoryError; may allocate: line 5 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 8)
 lambda (line 119): noraise; may allocate: line 119 calls returned, which calls pick, which allocates a P object (it escapes: returned at line 58) (line 58)
 lambda (line 119): noraise; may allocate: line 119 calls returned, which calls pick, which allocates a P object (it escapes: returned at line 58) (line 58)
 lambda (line 119): noraise; may allocate: line 119 calls returned, which calls pick, which allocates a P object (it escapes: returned at line 58) (line 58)

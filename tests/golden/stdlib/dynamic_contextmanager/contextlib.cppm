@@ -21,8 +21,7 @@
 // Protocol method's result must be the same as the implementation's) and keeps its argument's
 // type. Not yet (SPEC.md 3.4): ExitStack,
 // the async forms (with async with), chdir,
-// AbstractContextManager, ContextDecorator (a context manager as a function decorator), and
-// suppress of an ExceptionGroup's members.
+// AbstractContextManager and ContextDecorator (a context manager as a function decorator).
 //
 // _GeneratorContextManager, closing, nullcontext and suppress, and the public docstrings, are
 // adapted from CPython 3.14's Lib/contextlib.py. Copyright (c) 2001 Python Software Foundation;
@@ -31,7 +30,7 @@
 // made by the decorated function's caller (Syntax.Ctxmgr) instead of by the class from the
 // function and its arguments, so no _recreate_cm; __exit__ always given the exception object
 // (SPEC.md 4.2), so no typ() for a value of None; `exc.__traceback__ = traceback` written
-// exc.with_traceback(traceback); suppress's classes tested one by one, and no ExceptionGroup.
+// exc.with_traceback(traceback); suppress's classes tested one by one.
 module;
 
 #include "snakehead/check.hpp"
@@ -49,7 +48,7 @@ using py::BaseException, py::Object, py::tuple_of;
 
 export namespace snk::contextlib {
 
-// L276: class suppress:
+// L277: class suppress:
 // Context manager to suppress specified exceptions
 //
 // After the exception is suppressed, execution proceeds with the next
@@ -63,17 +62,27 @@ struct suppress : Object {
     static const py::Descriptor descriptor;
     tuple_of<const py::Descriptor*> _exceptions{};
 
-    // L292: def __init__(self, *exceptions: type[BaseException]) -> None:
+    // L293: def __init__(self, *exceptions: type[BaseException]) -> None:
     SNK_SMALL void init_(tuple_of<const py::Descriptor*> exceptions);
 
-    // L295: def __enter__(self) -> None:
+    // L296: def __enter__(self) -> None:
     SNK_SMALL void enter_();
 
-    // L298: def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
+    // L299: def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
     //         exctb: TracebackType | None) -> bool:
-    bool exit_(const py::Descriptor* exctype, BaseException*, py::Traceback*);
+    bool exit_(const py::Descriptor* exctype, BaseException* excinst, py::Traceback*);
+
+    // L313: def _takes(self, exc: BaseException) -> bool:
+    bool _takes(BaseException* exc);
 
     void trace_fields(py::Tracer& t) const;
 };
+
+// ../../stdlib/contextlib.py's top, which the initialisation runs.
+void snk_h_top();
+
+// The module's initialisation (../../stdlib/contextlib.py's top): it runs once, at the first import
+//         of the module (again after one that raised).
+void snk_h_init();
 
 }  // namespace snk::contextlib

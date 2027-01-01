@@ -34,7 +34,6 @@ struct Lexer : Object {
     Any rx{};
     Any m{};
     py::member<::snk::_dyn_collections::deque> q{};
-    Any dyn_attrs_{};
 
     // L7: def __init__(self, text, pat=None):
     SNK_SMALL void init_(str text, Any pat = Any());

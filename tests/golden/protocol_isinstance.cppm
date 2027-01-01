@@ -8,6 +8,7 @@
 // isinstance() of a value held as a Protocol: it asks the object, which it narrows to its class.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module protocol_isinstance;
@@ -132,11 +133,11 @@ concept Named_protocol = requires(T x) { x->area(); x->name; };
 struct Square : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int side{};
+    std::int64_t side{};
     str name{};
 
     // L18: def __init__(self, side: int) -> None:
-    SNK_SMALL void init_(Int side);
+    SNK_SMALL void init_(std::int64_t side);
 
     // L22: def area(self) -> int:
     virtual Int area();
@@ -184,7 +185,7 @@ struct Box : Object {
     SNK_SMALL str kind();
 
     // L51: def spare_side(self) -> int:
-    SNK_SMALL Int spare_side();
+    SNK_SMALL std::int64_t spare_side();
 
     void trace_fields(py::Tracer& t) const;
 };

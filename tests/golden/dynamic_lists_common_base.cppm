@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_lists_common_base;
@@ -26,7 +27,6 @@ struct Item : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any n{};
-    Any dyn_attrs_{};
 
     // L6: def __init__(self, n):
     SNK_SMALL void init_(Any n);
@@ -64,7 +64,6 @@ struct Apart : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any n{};
-    Any dyn_attrs_{};
 
     // L24: def __init__(self, n):
     SNK_SMALL void init_(Any n);
@@ -76,7 +75,7 @@ struct Apart : Object {
 };
 
 // L31: def poke(o, name):
-SNK_SMALL Any poke(Any o, str name);
+SNK_SMALL Any poke(std::variant<Apart*, Item*> o, str name);
 
 // L35: def base_first(n):
 list<Any> base_first(Int n);
@@ -88,7 +87,7 @@ list<Any> base_last(Int n);
 list<Any> siblings(Int n);
 
 // L62: def unrelated(n):
-list<Any> unrelated(Any n);
+list<Any> unrelated(Int n);
 
 // dynamic_lists_common_base.py's top, which the initialisation runs.
 void snk_h_top();

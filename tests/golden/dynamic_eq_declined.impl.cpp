@@ -148,12 +148,9 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void A::trace_fields(py::Tracer&) const {}
 
-const py::GcType A::gc_type{sizeof(A), &py::trace_object<A>, nullptr, false, 0, &A::descriptor};
+const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
 const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
         py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>};
 
@@ -162,18 +159,14 @@ void B::trace_fields(py::Tracer& t) const
     A::trace_fields(t);
 }
 
-const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
-        &B::descriptor};
+const py::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0, &B::descriptor};
 const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
         py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
         py::ancestors<A>};
 
-void C::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void C::trace_fields(py::Tracer&) const {}
 
-const py::GcType C::gc_type{sizeof(C), &py::trace_object<C>, nullptr, false, 0, &C::descriptor};
+const py::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
 const py::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
         py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>};
 
@@ -182,8 +175,7 @@ void D::trace_fields(py::Tracer& t) const
     C::trace_fields(t);
 }
 
-const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, C::gc_type.finalize, false, 0,
-        &D::descriptor};
+const py::GcType D::gc_type{sizeof(D), nullptr, C::gc_type.finalize, false, 0, &D::descriptor};
 const py::Descriptor D::descriptor{"D", &C::descriptor, &D::gc_type, "__main__",
         py::type_id("__main__", "D"), py::Kind::Class, 0, py::object_offset_of<D>, 1,
         py::ancestors<C>};
@@ -193,8 +185,7 @@ void E::trace_fields(py::Tracer& t) const
     A::trace_fields(t);
 }
 
-const py::GcType E::gc_type{sizeof(E), &py::trace_object<E>, A::gc_type.finalize, false, 0,
-        &E::descriptor};
+const py::GcType E::gc_type{sizeof(E), nullptr, A::gc_type.finalize, false, 0, &E::descriptor};
 const py::Descriptor E::descriptor{"E", &A::descriptor, &E::gc_type, "__main__",
         py::type_id("__main__", "E"), py::Kind::Class, 0, py::object_offset_of<E>, 1,
         py::ancestors<A>};
@@ -206,7 +197,7 @@ static const py::dyn::Method snk_dyn_A_methods_[] = {
          return py::box(static_cast<A*>(o)->A::eq_(a[0])); }},
 };
 static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<A>())); }, "A", 0, nullptr, 0,
         &py::dyn::clone_object<A>};
@@ -236,7 +227,7 @@ static const py::dyn::Method snk_dyn_C_methods_[] = {
          return py::box(static_cast<C*>(o)->ne_(a[0])); }},
 };
 static const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, snk_dyn_C_methods_, 2,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<C>())); }, "C", 0, nullptr, 0,
         &py::dyn::clone_object<C>};

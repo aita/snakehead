@@ -1,103 +1,103 @@
 snakehead-sourcemap 1
 file dynamic_hints_params.cppm dynamic_hints_params.py
 63 10 class Key:
-79 22 class Key2(Key):
-90 27 class Name:
-106 37 class Node[K, V]:
-122 38 def __init__(self, key: K, value: V) -> None:
-124 39 self.key = key
-125 40 self.value = value
-126 41 self.left: Node[K, V] | None = None
-127 42 self.right: Node[K, V] | None = None
-145 45 class Tree[K, V]:
-167 46 def __init__(self) -> None:
-169 47 self.root: Node[K, V] | None = None
-173 49 def get(self, key: K) -> V | None:
-179 50 cur = self.root
-180 51 while cur is not None:
-182 52 c = key.compare_to(cur.key)
-197 53 if c == 0:
-198 54 return cur.value
-200 55 if c < 0:
-201 56 cur = cur.left
-203 58 cur = cur.right
-206 59 return None
-f 174 207 49 get
-210 61 def put(self, key: K, value: V) -> None:
-216 62 if self.root is None:
-217 63 self.root = Node(key, value)
-218 64 return
-222 65 cur = self.root
-224 66 while True:
-226 67 c = key.compare_to(cur.key)
-241 68 if c == 0:
-242 69 cur.value = value
-243 70 return
-245 71 if c < 0:
-246 72 if cur.left is None:
-247 73 cur.left = Node(key, value)
-248 74 return
-251 75 cur = cur.left
-254 77 if cur.right is None:
-255 78 cur.right = Node(key, value)
-256 79 return
-259 80 cur = cur.right
-f 211 263 61 put
-266 82 def first(self):
-271 83 return self.root.key
-f 267 273 82 first
-287 96 class P:
-305 108 class Q:
-316 123 return all(map(lambda y: y != x, self.items))
-329 112 class Bag[T]:
-351 113 def __init__(self) -> None:
-355 114 self.items: list[T] = []
-f 352 356 113 __init__
-359 116 def has(self, x: T) -> bool:
-363 117 for y in self.items:
-366 118 if y == x:
-368 119 return True
-371 120 return False
-f 360 372 116 has
-375 122 def lacks(self, x: T) -> bool:
-380 123 return all(map(lambda y: y != x, self.items))
-l 387 389
-l 390 391
-f 376 401 122 lacks
-404 125 def add(self, x: T) -> None:
-410 126 if not self.has(x):
-412 127 self.items.append(x)
-f 405 414 125 add
-430 170 return self.has_some(lambda it: it == x)
-443 155 class Set[T]:
-465 156 def __init__(self, n: int = 4):
-469 157 self.items: list[T] = []
-f 466 470 156 __init__
-473 159 def has_some(self, fn: Callable[[T], bool]) -> bool:
-477 160 for x in self.items:
-480 161 if fn(x):
-482 162 return True
-485 163 return False
-f 474 486 159 has_some
-489 165 def add(self, x: T) -> None:
-495 166 if not self.contains(x):
-497 167 self.items.append(x)
-f 490 499 165 add
-502 169 def contains(self, x: T) -> bool:
-507 170 return self.has_some(lambda it: it == x)
-f 503 509 169 contains
-525 175 return self.has_some(lambda it: it is x)
-538 173 class IdSet(Set):
-553 174 def contains(self, x: Any) -> bool:
-570 175 return self.has_some(lambda it: it is x)
-f 566 573 174 contains
-589 178 class PP:
-625 123 return all(map(lambda y: y != x, self.items))
-f 626 632 123 <lambda>
-634 170 return self.has_some(lambda it: it == x)
-f 635 641 170 <lambda>
-643 175 return self.has_some(lambda it: it is x)
-f 644 651 175 <lambda>
+78 22 class Key2(Key):
+89 27 class Name:
+104 37 class Node[K, V]:
+120 38 def __init__(self, key: K, value: V) -> None:
+122 39 self.key = key
+123 40 self.value = value
+124 41 self.left: Node[K, V] | None = None
+125 42 self.right: Node[K, V] | None = None
+143 45 class Tree[K, V]:
+165 46 def __init__(self) -> None:
+167 47 self.root: Node[K, V] | None = None
+171 49 def get(self, key: K) -> V | None:
+177 50 cur = self.root
+178 51 while cur is not None:
+180 52 c = key.compare_to(cur.key)
+195 53 if c == 0:
+196 54 return cur.value
+198 55 if c < 0:
+199 56 cur = cur.left
+201 58 cur = cur.right
+204 59 return None
+f 172 205 49 get
+208 61 def put(self, key: K, value: V) -> None:
+214 62 if self.root is None:
+215 63 self.root = Node(key, value)
+216 64 return
+220 65 cur = self.root
+222 66 while True:
+224 67 c = key.compare_to(cur.key)
+239 68 if c == 0:
+240 69 cur.value = value
+241 70 return
+243 71 if c < 0:
+244 72 if cur.left is None:
+245 73 cur.left = Node(key, value)
+246 74 return
+249 75 cur = cur.left
+252 77 if cur.right is None:
+253 78 cur.right = Node(key, value)
+254 79 return
+257 80 cur = cur.right
+f 209 261 61 put
+264 82 def first(self):
+269 83 return self.root.key
+f 265 271 82 first
+285 96 class P:
+302 108 class Q:
+312 123 return all(map(lambda y: y != x, self.items))
+325 112 class Bag[T]:
+347 113 def __init__(self) -> None:
+351 114 self.items: list[T] = []
+f 348 352 113 __init__
+355 116 def has(self, x: T) -> bool:
+359 117 for y in self.items:
+364 118 if y == x:
+366 119 return True
+370 120 return False
+f 356 371 116 has
+374 122 def lacks(self, x: T) -> bool:
+379 123 return all(map(lambda y: y != x, self.items))
+l 386 388
+l 389 390
+f 375 400 122 lacks
+403 125 def add(self, x: T) -> None:
+409 126 if not self.has(x):
+411 127 self.items.append(x)
+f 404 413 125 add
+429 170 return self.has_some(lambda it: it == x)
+442 155 class Set[T]:
+464 156 def __init__(self, n: int = 4):
+468 157 self.items: list[T] = []
+f 465 469 156 __init__
+472 159 def has_some(self, fn: Callable[[T], bool]) -> bool:
+476 160 for x in self.items:
+481 161 if fn(x):
+483 162 return True
+487 163 return False
+f 473 488 159 has_some
+491 165 def add(self, x: T) -> None:
+497 166 if not self.contains(x):
+499 167 self.items.append(x)
+f 492 501 165 add
+504 169 def contains(self, x: T) -> bool:
+509 170 return self.has_some(lambda it: it == x)
+f 505 511 169 contains
+527 175 return self.has_some(lambda it: it is x)
+540 173 class IdSet(Set):
+555 174 def contains(self, x: Any) -> bool:
+572 175 return self.has_some(lambda it: it is x)
+f 568 575 174 contains
+591 178 class PP:
+626 123 return all(map(lambda y: y != x, self.items))
+f 627 633 123 <lambda>
+635 170 return self.has_some(lambda it: it == x)
+f 636 642 170 <lambda>
+644 175 return self.has_some(lambda it: it is x)
+f 645 652 175 <lambda>
 file dynamic_hints_params.impl.cpp dynamic_hints_params.py
 26 11 def __init__(self, v: int) -> None:
 28 12 self.number = v
@@ -176,21 +176,21 @@ l 352 353
 380 192 print(len(same.items), len(very.items), isinstance(very, Set))
 f 199 383 1 <module>
 387 86 t: Tree[Key, str] = Tree()
+g 474
+475 86 t: Tree[Key, str] = Tree()
 g 478
 479 86 t: Tree[Key, str] = Tree()
-g 482
-483 86 t: Tree[Key, str] = Tree()
-g 499
-500 86 t: Tree[Key, str] = Tree()
-g 521
-522 86 t: Tree[Key, str] = Tree()
-g 525
-526 86 t: Tree[Key, str] = Tree()
-g 548
-549 86 t: Tree[Key, str] = Tree()
-g 552
-553 86 t: Tree[Key, str] = Tree()
-g 581
-582 86 t: Tree[Key, str] = Tree()
-g 585
-586 86 t: Tree[Key, str] = Tree()
+g 494
+495 86 t: Tree[Key, str] = Tree()
+g 516
+517 86 t: Tree[Key, str] = Tree()
+g 520
+521 86 t: Tree[Key, str] = Tree()
+g 542
+543 86 t: Tree[Key, str] = Tree()
+g 546
+547 86 t: Tree[Key, str] = Tree()
+g 574
+575 86 t: Tree[Key, str] = Tree()
+g 578
+579 86 t: Tree[Key, str] = Tree()

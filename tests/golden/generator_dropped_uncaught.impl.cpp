@@ -226,19 +226,19 @@ void reader::snk_h_release()
 // L33: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 33, void);  SNK_ROOTS((Int) tmp_1, (Int) tmp_2, (Int) tmp_3);
+    SNK_DEF("main", 33, void);
 
     // L34: print(next(later))
     Int tmp_1 = py::next_or_stop(generator_dropped_uncaught::later);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
+            SNK_CHECK(34); SNK_GC_WITH(tmp_1);
     py::print(tmp_1);  SNK_CHECK_GC(34);
     Iterator<Int>* k = py::make<generator_dropped_uncaught::keeper>(41);
     // L36: print(next(k))
-    Int tmp_2 = py::next_or_stop(k);  SNK_KEEP(tmp_2); SNK_CHECK_GC(36);
+    Int tmp_2 = py::next_or_stop(k);  SNK_CHECK(36); SNK_GC_WITH(tmp_2);
     py::print(tmp_2);  SNK_CHECK_GC(36);
     Iterator<Int>* j = py::make<generator_dropped_uncaught::keeper>(42);
     // L38: print(next(j))
-    Int tmp_3 = py::next_or_stop(j);  SNK_KEEP(tmp_3); SNK_CHECK_GC(38);
+    Int tmp_3 = py::next_or_stop(j);  SNK_CHECK(38); SNK_GC_WITH(tmp_3);
     py::print(tmp_3);  SNK_CHECK_GC(38);
     // L39: raise KeyError("the end")
     SNK_RAISE(py::exception_with<KeyError>(py::box(str("the end"))), 39);

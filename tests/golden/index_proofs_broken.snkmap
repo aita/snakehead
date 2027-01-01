@@ -217,16 +217,16 @@ f 754 761 217 cut
 782 217 def cut(i: int) -> int:
 784 222 try:
 786 223 print(k, by(k, xs, p, cut), xs)
-l 785 789
-791 225 print(k, e, xs)
-l 790 794
-798 226 for k in range(4):
-801 227 for n in (1, 5, -3):
-804 228 try:
-806 229 print(strs(k, "ab漢def", n))
-l 805 809
-810 231 print(k, n, e)
-l 810 811
-f 765 816 212 main
-819 234 main()
-f 820 824 1 <module>
+l 785 788
+790 225 print(k, e, xs)
+l 789 793
+797 226 for k in range(4):
+800 227 for n in (1, 5, -3):
+803 228 try:
+805 229 print(strs(k, "ab漢def", n))
+l 804 807
+808 231 print(k, n, e)
+l 808 809
+f 765 814 212 main
+817 234 main()
+f 818 822 1 <module>

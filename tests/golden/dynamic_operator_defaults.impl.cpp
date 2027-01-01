@@ -328,41 +328,42 @@ void main()
     static constinit const py::dyn::Site site_add_1{"__add__"};
     static constinit const py::dyn::Site site_add_2{"__add__"};
     static constinit const py::dyn::Site site_sub_1{"__sub__"};
-    Any o = py::dyn::unbound();
-            SNK_ROOTS(o, (py::shadow::ErasedWide) held, (Money*) _dyn_o_41_4, (Any) held42,
-                    (Any) held42_2, (Any) held42_3, (Any) held42_4, (Any) held43, (Any) held43_2,
-                    (Any) held43_3, (Any) held43_4, (Any) held43_5, (py::shadow::ErasedWide) held_2,
-                    (Any) p);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Money*) o, (Any) held42, (Any) held42_2,
+                    (Any) held42_3, (Any) held42_4, (Any) held43, (Any) held43_2, (Any) held43_3,
+                    (Any) held43_4, (Any) held43_5, (py::shadow::ErasedWide) held_2, (Any) p);
     {
         auto&& held = list<Money*>{py::init(py::make<Money>(), 1), py::init(py::make<Coin>(), 2)};
                 SNK_KEEP(held);
-        for (Money* _dyn_o_41_4 : held) {  SNK_KEEP(_dyn_o_41_4); SNK_GC_POLL(41);
-            o = py::box(_dyn_o_41_4);  SNK_KEEP(o);
+        for (Money* o : held) {  SNK_KEEP(o); SNK_GC_POLL(41);
             // L42: print(o + 3, o - 3, o * 3, o / 3)
-            Any held42 = py::dyn::add(o, py::box(Int(3)));  SNK_KEEP(held42); SNK_CHECK(42);
-            Any held42_2 = py::dyn::sub(o, py::box(Int(3)));  SNK_KEEP(held42_2); SNK_CHECK(42);
-            Any held42_3 = py::dyn::mul(o, py::box(Int(3)));  SNK_KEEP(held42_3); SNK_CHECK(42);
-            Any held42_4 = py::dyn::truediv(o, py::box(Int(3)));  SNK_KEEP(held42_4); SNK_CHECK(42);
+            Any held42 = py::dyn::add(py::box(o), py::box(Int(3)));
+                    SNK_KEEP(held42); SNK_CHECK(42);
+            Any held42_2 = py::dyn::sub(py::box(o), py::box(Int(3)));
+                    SNK_KEEP(held42_2); SNK_CHECK(42);
+            Any held42_3 = py::dyn::mul(py::box(o), py::box(Int(3)));
+                    SNK_KEEP(held42_3); SNK_CHECK(42);
+            Any held42_4 = py::dyn::truediv(py::box(o), py::box(Int(3)));
+                    SNK_KEEP(held42_4); SNK_CHECK(42);
             py::print_in_turn(held42, held42_2, held42_3, held42_4);  SNK_CHECK(42);
             // L43: print(o.__add__(3), o.__add__(3, 4), o.__add__(3, more=5), o.__sub__(),
             //         o.__truediv__(1, 2, k=3))
-            Any held43 = py::dyn::callmethod(site_add_1, o, {py::box(Int(3))});
+            Any held43 = py::dyn::callmethod(site_add_1, py::box(o), {py::box(Int(3))});
                     SNK_KEEP(held43); SNK_CHECK(43);
-            Any held43_2 = py::dyn::callmethod(site_add_2, o, {py::box(Int(3)), py::box(Int(4))});
-                    SNK_KEEP(held43_2); SNK_CHECK(43);
+            Any held43_2 = py::dyn::callmethod(site_add_2, py::box(o),
+                    {py::box(Int(3)), py::box(Int(4))});  SNK_KEEP(held43_2); SNK_CHECK(43);
             Any held43_3 = py::dyn::run(py::dyn::Op(36), "__add__/more",
-                    {o, py::box(Int(3)), py::box(Int(5))});  SNK_KEEP(held43_3); SNK_CHECK(43);
-            Any held43_4 = py::dyn::callmethod(site_sub_1, o, {});
+                    {py::box(o), py::box(Int(3)), py::box(Int(5))});
+                    SNK_KEEP(held43_3); SNK_CHECK(43);
+            Any held43_4 = py::dyn::callmethod(site_sub_1, py::box(o), {});
                     SNK_KEEP(held43_4); SNK_CHECK(43);
             Any held43_5 = py::dyn::run(py::dyn::Op(36), "__truediv__/k",
-                    {o, py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
+                    {py::box(o), py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
                     SNK_KEEP(held43_5); SNK_DROP(held42, held42_2, held42_3, held42_4);
                     SNK_CHECK(43);
             py::print_in_turn(held43, held43_2, held43_3, held43_4, held43_5);
                     SNK_DROP(held43, held43_2, held43_3, held43_4, held43_5); SNK_CHECK(43);
         }
     }
-            SNK_DROP(o);
     {
         auto&& held_2 = list<Any>{py::box(py::init_rooted(py::make<Point>(), 1)),
                 py::box(py::init(py::make<Money>(), 3))};  SNK_KEEP(held_2); SNK_GC();
@@ -410,7 +411,6 @@ void snk_h_start()
 void Money::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Money, "Money", "__main__");
@@ -474,9 +474,8 @@ static const py::dyn::Method snk_dyn_Money_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Money_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Money_{&Money::descriptor, snk_dyn_Money_fields_, 1,
-        snk_dyn_Money_methods_, 5, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Money*>(o)->dyn_attrs_; }, snk_dyn_Money_init_,
-        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        snk_dyn_Money_methods_, 5, nullptr, 0, nullptr, snk_dyn_Money_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Money>(), a0_))); },
         "Money.__init__", 0, nullptr, 0, &py::dyn::clone_object<Money>};

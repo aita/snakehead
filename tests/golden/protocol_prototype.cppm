@@ -174,8 +174,7 @@ template <Goes_protocol Goes_o, Named_protocol Named_n> SNK_SMALL str both(Goes_
     // L19: return n.label() + str(distance(o))
     str label_1 = n->label();  SNK_CHECK(19);
     Int distance_1 = protocol_prototype::distance<Goes_o>(o);  SNK_CHECK(19);
-            SNK_ROOTS((str) value_1);
-    str value_1 = py::format(label_1, distance_1);  SNK_KEEP(value_1); SNK_CHECK_GC(19);
+    str value_1 = py::format(label_1, distance_1);  SNK_CHECK(19); SNK_GC_WITH(value_1);
     return value_1;
 }
 

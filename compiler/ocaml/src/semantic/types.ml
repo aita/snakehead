@@ -573,11 +573,6 @@ let is_numeric ts = ts == !numeric   (* (the list itself: a program's own list o
 let bound_only loc n =
   error loc "%s is a bound, not a type of its own: write def f[T: %s](x: T)" n n
 
-(* The modules written as dynamic code (`# snakehead: dynamic`, or a REPL chunk): their
-   unannotated names are Anys (Dynamic.module_), and an Any is used there without narrowing,
-   each use a dynamic operation (Dyn) that only the register VM runs. *)
-let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
-
 (* The generic types an annotation may name, with the form that gives their arguments. *)
 let bare_generics =
   [ ("list", "list[T]"); ("dict", "dict[K, V]"); ("set", "set[T]"); ("tuple", "tuple[A, B]");
@@ -652,9 +647,32 @@ let rec type_is_of menv (r : A.expr) = match r.desc with
    unannotated names are Anys (Dynamic.module_), and an Any is used there without narrowing,
    each use a dynamic operation (Dyn) that only the register VM runs. *)
 let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
+(* What each module is written in (Syntax.Dialect): one of dynamic code whose types are all known is no dynamic_mods'. None said: the default.
+   Lifetime: one load *)
+let dialects : (string, Syntax.Dialect.t) Hashtbl.t = Hashtbl.create 4
+let dialect_of m = Option.value (Hashtbl.find_opt dialects m) ~default:Syntax.Dialect.default
 
 (* The keys of TypedDicts that are ReadOnly[...]: the class's module and name, the key. Lifetime: one program *)
 let read_only : (string * string * string, unit) Hashtbl.t = Hashtbl.create 8
+
+(* The modules with the marker that are checked as ordinary ones (docs/design/dynamic-speed.md, 1): their
+   types are inferred, and an int never becomes a float in a place without a written hint, where an
+   ordinary module converts it and CPython does not. *)
+let marked_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
+(* The dynamic modules with types inferred but for some names (Anys), a part of dynamic_mods. In them a
+   conversion that CPython would not make is an error, which makes one of its names an Any: of an Any
+   to a type no hint gives, and a copy of a list made into an Any. *)
+let mixed_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
+
+(* The class or Enum [n] of a module of dynamic code, where the program has one of the name alone *)
+let class_elsewhere n : ty option =
+  let found = Hashtbl.fold (fun md g acc ->
+      if not (Hashtbl.mem mixed_mods md || Hashtbl.mem marked_mods md) then acc
+      else match Hashtbl.find_opt g n with
+        | Some (GClass c) when c.cmod = md && c.tparams = [] && c.chost = None && not c.cbuiltin -> TClass c :: acc
+        | Some (GEnum en) when en.emod = md -> TEnum en :: acc
+        | _ -> acc) pctx.module_globals [] in
+  match found with [ t ] -> Some t | _ -> None
 
 let rec ann_ty menv (e : A.expr) : ty =
   let of_typing n = Hashtbl.find_opt menv.globals n = Some (GTyping n) in
@@ -771,6 +789,10 @@ let rec ann_ty menv (e : A.expr) : ty =
     (* a cdata's class (Cdata_check), which a program cannot name: only in a type's own text
        (ty_name's), which the inference reads back, placed on line 1 *)
     | None when e.loc.line = 1 && !cdata_class n <> None -> TClass (Option.get (!cdata_class n))
+    (* (so is a class of another module of dynamic code, whose objects this one holds without an import of it: the only one of
+       the name in the program) *)
+    | None when e.loc.line = 1 && (Hashtbl.mem mixed_mods !cur_mod || Hashtbl.mem marked_mods !cur_mod) && class_elsewhere n <> None ->
+      Option.get (class_elsewhere n)
     | _ -> (
       (* a class of a module the program reads but this one does not import (a host stub's) *)
       match List.find_opt (fun (c : cls) -> c.cname = n && c.chost <> None) !all_classes with
@@ -790,6 +812,9 @@ let rec ann_ty menv (e : A.expr) : ty =
     when (match Hashtbl.find_opt menv.globals n with
         | Some (GClass c) -> List.mem c.cname [ "PathLike"; "DirEntry"; "TemporaryDirectory" ] && Stdmods.is_std_module c.cmod | _ -> false) ->
     ann_ty menv { e with desc = A.Name n }
+  (* ExceptionGroup[ValueError]: its exceptions are BaseExceptions to the checker *)
+  | A.Subscript (({ desc = A.Name n; _ } as c), _)
+    when (match Hashtbl.find_opt menv.globals n with Some (GClass c) -> is_group c || is_base_group c | _ -> false) -> ann_ty menv c
   | A.Subscript ({ desc = A.Name "list"; _ }, t) -> TList (ann_ty menv t)
   | A.Subscript ({ desc = A.Name "tuple"; _ }, { desc = A.Tuple [ t; { desc = A.Constant A.Ellipsis; _ } ]; _ }) ->
     TTupleOf (ann_ty menv t)
@@ -1245,7 +1270,7 @@ let rec unboxable (t : ty) =
     else None in
   match t with
   | TNone | TBool | TInt | TFloat | TStr | TBytes | TByteArray | TAny -> None
-  | TArray _ when Hashtbl.length dynamic_mods > 0 -> None
+  | TArray _ | TTraceback | TOptional TTraceback when Hashtbl.length dynamic_mods > 0 -> None
   | TLiteral (b, _) -> unboxable b
   | TMaybe t -> unboxable t
   | TVar n when Hashtbl.mem protocol_tvars n -> class_problem (Hashtbl.find protocol_tvars n)   (* a Protocol parameter *)
@@ -1286,10 +1311,6 @@ let any_reads_as (t : ty) =
 
 (* -- dynamic code (docs/design/microcontroller.md, 9.8) ----------------------------------- *)
 
-(* The modules with the marker that are checked as ordinary ones (docs/design/dynamic-speed.md, 1): their
-   types are inferred, and an int never becomes a float in a place without a written hint, where an
-   ordinary module converts it and CPython does not. *)
-let marked_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
 
 (* Whether a hint of the source gives its type to the place the value being checked goes to. What is not
    known to be hinted counts as not: a marked module then falls back to Anys, which is always right. *)
@@ -1310,10 +1331,8 @@ let into_ ?hint h f =
   end
 let into ?who ?hint hinted f = into_ ?hint:(if hinted then hint else None) (if hinted then Hinted else Inferred who) f
 
-(* The dynamic modules with types inferred but for some names (Anys), a part of dynamic_mods. In them a
-   conversion that CPython would not make is an error, which makes one of its names an Any: of an Any
-   to a type no hint gives, and a copy of a list made into an Any. *)
-let mixed_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
+(* Whether an object of dynamic code may be an int or a str: an IntEnum's member, one of a class below int (stdlib/_dyn_values.py) *)
+let objects_as_prims () = Hashtbl.mem dynamic_mods "_enum" || Hashtbl.mem dynamic_mods "_dyn_values"
 let suspect () = match !into_hinted with
   | Inferred (Some (Param (m, l))) -> Anys.suspect := Option.map (fun f -> Anys.Param_at (f, l)) (Hashtbl.find_opt mod_files m)
   | Inferred (Some (Attr f)) -> Anys.suspect := Some (Anys.Attr f)
@@ -1490,6 +1509,10 @@ let rec fresh (e : expr) =
       | _ -> false) -> true
   | Call (Builtin { bk = DynTo (TTuple _, _); _ }, [ { e = Call (Builtin { bk = AnyBox; _ }, [ { e = Call (Func f, _, _); _ } ], _); _ } ], _) ->
     Stdmods.is_std_module f.fmod && not (copied e.ty)
+  (* (statements before a value that is there already, `d[k]` of an Any k or of a d that may be None: no comprehension, whose last
+     statement is its loop) *)
+  | Comp (b, r) when (match List.rev b with { s = Assign (r', _); _ } :: _ -> r' == r | _ -> false) ->
+    (match List.rev b with { s = Assign (_, x); _ } :: _ -> fresh x | _ -> false)
   | Comp _ | Arith _ -> flat
   | Local v when Hidden.is_comp v.vname -> flat   (* (a comprehension whose loops come before the statement, read this once) *)
   | Or xs | And xs -> List.for_all (fun (x : expr) -> fresh x || not (copied x.ty)) xs
@@ -1687,6 +1710,12 @@ let boxed_in_dynamic (t : ty) =
   | TFunc _ | TGen _ | TIter _ -> true
   | t -> table t || unboxable t = None
 
+(* The standard modules that compute a name of an attribute, for what is not the program's: argparse does it for the
+   namespace, which is its own unless the program gives it one (Flow.gives_namespace), copy for what it copies (Flow.call_fn), dataclasses' functions
+   for objects of decorated classes, which are not followed. tempfile and configparser only have parameters called dir and vars *)
+let own_names = [ "argparse"; "copy"; "_dyn_dataclasses"; "tempfile"; "configparser" ]
+let names_its_own () = List.mem !cur_mod own_names && Stdmods.is_std_module !cur_mod
+
 (* What a dynamic operation may reach that the compiler does not see (Anys.close) *)
 let note_reach op (args : expr list) =
   (match String.index_opt op ':' with
@@ -1698,6 +1727,8 @@ let note_reach op (args : expr list) =
         Some (List.hd (String.split_on_char '/' n))
       else None in
     let note r = Anys.reach r; Anys.reach (Called "__getattr__") in   (* (asked where the object has no such attribute) *)
+    (* (a standard module's own, but for the dict that vars(o) is, is of what the program gave it) *)
+    let known () = !Anys.named_known <> None && (not (Stdmods.in_std_module ()) || !Hir.cur_mod = "_dyn_vars") in
     match (after "getattr:", after "setattr:", after "callmethod:") with
     | Some n, _, _ -> note (Read n)
     | _, Some n, _ -> note (Set n)
@@ -1707,8 +1738,8 @@ let note_reach op (args : expr list) =
       | ("builtin:getattr" | "builtin:method_held"), _ :: { e = Str n; _ } :: _ -> note (Read n)
       | "builtin:method_there", _ -> ()   (* (the call itself is noted) *)
       | "builtin:setattr", _ :: { e = Str n; _ } :: _ -> note (Set n)
-      | ("getattr" | "builtin:getattr"), _ -> note Any_read
-      | ("setattr" | "builtin:setattr"), _ -> note Any_set
+      | ("getattr" | "builtin:getattr"), _ -> note (if names_its_own () then Given_read else if known () then Read_known else Any_read)
+      | ("setattr" | "builtin:setattr"), _ -> note (if names_its_own () then Given_set else if known () then Set_known else Any_set)
       | _ -> ())
   end
 
@@ -1807,7 +1838,7 @@ let rec dyn_reads_as (t : ty) =
      its own types' values *)
   | TFunc (ps, r) -> List.for_all (fun p -> p = TAny) ps && (r = TAny || r = TNone)
   | TIter t | TGen (t, _, _) -> t = TAny
-  | TClass _ | TEnum _ -> unboxable t = None
+  | TClass _ | TEnum _ | TTraceback -> unboxable t = None
   | TTuple ts -> List.for_all dyn_reads_as ts   (* a copy *)
   (* (it becomes the typed one, or a copy where that is only read: Semantic.Given) *)
   | TDict (k, v) -> table t && dyn_reads_as k && dyn_reads_as v
@@ -2034,6 +2065,35 @@ let int_as_float (e : expr) =
   warn_int_as_float ~hint e.loc;
   mk (ToFloat e) TFloat e.loc
 
+(* A real number where a complex one is expected (the promotion of int and float to complex): snakehead_complex's for it, and a warning,
+   since CPython keeps what it is given. None where [target] is no complex number or the program has none *)
+let is_complex (c : cls) = c.cname = "complex" && c.cmod = Syntax.Complex_forms.module_name && Stdmods.is_std_module c.cmod
+let as_complex target (e : expr) =
+  match target, e.ty with
+  | TClass c, (TInt | TFloat | TBool) when is_complex c ->
+    Option.bind (Hashtbl.find_opt pctx.module_globals c.cmod) (fun g ->
+        match Hashtbl.find_opt g "snk_real_complex" with
+        | Some (GFunc g) ->
+          let x = match e.ty with
+            | TFloat -> e
+            | TBool -> mk (IfExp (e, mk (Float (1.0, "1.0")) TFloat e.loc, mk (Float (0.0, "0.0")) TFloat e.loc)) TFloat e.loc
+            | _ -> mk (ToFloat e) TFloat e.loc in
+          Some (mk (Call (Func g, [ x ], [ 0 ])) target e.loc)
+        | _ -> None)
+  | _ -> None
+let real_as_complex target (e : expr) =
+  let r = as_complex target e in
+  if r <> None then begin
+    if !into_hinted <> Hinted && (Hashtbl.mem marked_mods !cur_mod || !typed_only || mixed_now ()) && not (as_typed ()) then begin
+      suspect ();
+      error e.loc "a real number where only complex ones were seen: CPython keeps it as it is"
+    end;
+    Syntax.Diag.warn Syntax.Diag.Diff e.loc ~hint:"write complex(x) where it becomes one"
+      "%s where a complex is expected is converted to a complex number, which prints as one ((2+0j) where CPython keeps what it is given and prints 2)"
+      (match e.ty with TFloat -> "a float" | TBool -> "a bool" | _ -> "an int")
+  end;
+  r
+
 (* A bool where an int is expected (mypy accepts it, bool deriving from int): an int cannot
    hold a bool, which CPython keeps (it prints True), so it is rejected, saying how to write it. *)
 let bool_as_int_hint (target : ty) (t : ty) =
@@ -2225,6 +2285,9 @@ let spreads_as t u =
    where only the type was seen, in place of making an Any of the name it goes to. *)
 let proved : (string -> A.loc -> ty -> bool) ref = ref (fun _ _ _ -> false)
 let converted = ref 0
+(* Whether the expression at a place of a module may be an object that a computed name is stored to (setattr(o, n, v), vars(o)), as the flow of
+   types has it *)
+let stored_to_by_names : (string -> A.loc -> bool) ref = ref (fun _ _ -> true)
 (* What the solver says of a class below list: whether no class of its line, nor one below it, has another method of the name *)
 let lists_own : (string -> string -> string -> bool) ref = ref (fun _ _ _ -> false)
 (* The classes, each by its module and its name, that a local is ever an object of, and whether it is None too: by the place
@@ -2237,8 +2300,16 @@ let none_comes : (string -> A.loc -> ty -> bool) ref = ref (fun _ _ _ -> false)
 let proved_why : (string -> A.loc -> string) ref = ref (fun _ _ -> "")   (* what is there, for SNAKEHEAD_DYNAMIC_WHY=1 *)
 (* (the read is exact, an int is no float and a bool no int, and gives the object itself: a value that is not of the
    type, which would be a fault of the proof, is a TypeError, never another value) *)
+let plain_class = function TClass c -> c.ckind = CKPlain && not c.value && c.chost = None && unboxable (TClass c) = None | _ -> false
+let plain_object = function TOptional t | t -> plain_class t
+(* The call of a function that gives nothing, of its None as a value of dynamic code (Check.none_of_call, check_expr_), for a place that
+   wants no value: the return of another such function *)
+let call_alone (e : expr) = match e.e with
+  | Comp ([ { s = ExprStmt ({ ty = TNone; _ } as x); _ }; { s = Assign (v, _); _ } ], r)
+    when v == r && (v.vname = Context.Hidden.none_result e.loc || v.vname = Context.Hidden.shorter_value e.loc) -> x
+  | _ -> e
 let read_as_proved ~target (e : expr) =
-  let same_object = function TClass c -> c.ckind = CKPlain && not c.value && c.chost = None && unboxable (TClass c) = None | _ -> false in
+  let same_object = plain_class in
   let bk = match target with
     | TInt | TFloat | TBool | TStr | TBytes -> Some (AnyGet target)
     | TArray _ -> Some (DynTo (target, LKeep))
@@ -2259,7 +2330,7 @@ let read_as_proved ~target (e : expr) =
     if (match target with TUnion _ -> true | _ -> false) then Some (dyn_to e.loc ~target e) else
     (* (in a program with Enums of dynamic code the read takes an IntEnum's member as its int, a StrEnum's as its str) *)
     let e = match target with
-      | (TInt | TStr) when Hashtbl.mem dynamic_mods "_enum" -> dyn "builtin:exact" TAny e.loc [ e; mk (Str (ty_name target)) TStr e.loc ]
+      | (TInt | TStr) when objects_as_prims () -> dyn "builtin:exact" TAny e.loc [ e; mk (Str (ty_name target)) TStr e.loc ]
       | _ -> e in
     Some (Builtin_facts.call_ bk target e.loc [ e ] [ 0 ])
   (* (what the solver finds no way to: a base's __init__ that every class below replaces. Any type will do, and the test says one that comes) *)
@@ -2517,7 +2588,12 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
       (* an int where float | ... is expected: converted, as below *)
       let k = Option.get (List.find_index (fun t -> t = TFloat) ts) in
       mk (ToUnion (k, int_as_float e)) target e.loc
+    | None when List.exists (fun t -> as_complex t e <> None) ts ->
+      let k = Option.get (List.find_index (fun t -> as_complex t e <> None) ts) in
+      mk (ToUnion (k, Option.get (real_as_complex (List.nth ts k) e))) target e.loc
     | None -> error loc "expected %s, got %s%s" (ty_name target) (ty_name e.ty) (bool_as_int_hint target e.ty))
+  | TClass _, _ when as_complex target e <> None -> Option.get (real_as_complex target e)
+  | TOptional t, _ when as_complex t e <> None -> expect_ty loc ~target (Option.get (real_as_complex t e))
   | _ ->
     if not (assignable ~target e.ty) then begin
       match target with

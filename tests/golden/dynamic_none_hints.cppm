@@ -57,7 +57,6 @@ struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any n{};
-    Any dyn_attrs_{};
 
     // (object.__str__: its __repr__)
     str str_();
@@ -69,7 +68,7 @@ struct P : Object {
     SNK_SMALL Optional<Int> next(Int by);
 
     // L9: class P:
-    SNK_SMALL str repr_();
+    str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -78,7 +77,6 @@ struct P : Object {
 struct Shape : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L18: def name(self, p: P) -> str:
     virtual str name(P* p);
@@ -86,7 +84,7 @@ struct Shape : Object {
     // L21: def find(self, i: int) -> P:
     virtual P* find(Int i);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L25: class Round(Shape):
@@ -110,7 +108,6 @@ struct Box : Object {
     py::member<P> p{};
     py::member<P> best{};
     list<P*> seen = py::unfilled<list<P*>>();
-    Any dyn_attrs_{};
 
     // L34: def __init__(self, p: P) -> None:
     SNK_SMALL void init_(P* p);
@@ -128,7 +125,6 @@ struct Pair : Object {
     static const py::Descriptor descriptor;
     py::member<P> a{};
     Optional<Int> b{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(P* a, Optional<Int> b);
@@ -214,7 +210,7 @@ SNK_SMALL double half(Optional<double> x);
 void each(list<P*> xs, fn<void(P*)> f);
 
 // L111: def show(p: P) -> None:
-SNK_SMALL void show(P* p);
+void show(P* p);
 
 // L115: def give(f: Callable[[int], P], i: int) -> P:
 SNK_SMALL P* give(fn<P*(Int)> f, Int i);
@@ -490,16 +486,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L119: tried(lambda: returned(0) is None) tried(lambda: returned(2).n) tried(lambda:
-//         returned(0).n) tried(lambda: given(pick(1), pick(0))) tried(lambda: given(pick(0),
-//         pick(3))) tried(lambda: given(pick(0), q=pick(0), k=num(0))) tried(lambda: many(pick(0),
-//         P(4), pick(0))) tried(lambda: local(3)) tried(lambda: local(0)) tried(lambda:
-//         text(word(3))) tried(lambda: text(word(0))) tried(lambda: joined(word(0))) tried(lambda:
-//         half(num(0))) tried(lambda: half(num(3))) tried(lambda: [p is None for p in all_of(3)])
-//         each([P(1), None], show) tried(lambda: give(pick, 0)) tried(lambda: give(pick, 5).n) b =
-//         Box(pick(0)) print(b.p is None, b.best is None) b.keep(pick(4)) b.keep(pick(0))
-//         print(len(b.seen), b.seen[1] is None, b.seen[0].n) tried(lambda: b.best.n) tried(lambda:
-//         b.best.next(2)) d = Pair(pick(0), num(0)) print(d) tried(lambda: d.b + 1) shapes:
+// L5: from dataclasses import dataclass from typing import Callable
 void snk_h_start();
 
 }  // namespace snk::dynamic_none_hints

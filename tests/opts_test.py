@@ -62,11 +62,11 @@ def main() -> int:
         both.write_text("def f(xs: list[int]) -> int:\n    if not False:\n        xs = xs[1:]\n    return sum([x for x in xs])\n\n\nprint(f([1]))\n", encoding="utf-8")
 
         def ran(project: str, *options: str, no_opt: str = "") -> str:
-            (d / "snakehead.build").write_text(project, encoding="utf-8")
+            (d / "snakehead.toml").write_text(project, encoding="utf-8")
             code, got = check(both, "--report=rewrites", *options, no_opt=no_opt)
             met = {line.split(": ")[1] for line in got.splitlines()} if code == 0 else set()
             return " ".join(n for n in ("simplify", "fuse") if n in met) if code == 0 else got
-        plain = "build()\n"
+        plain = '\n'
         for want, got in [
             ("simplify fuse", ran(plain)),
             ("", ran(plain, "-X", "no-opt")),
@@ -75,18 +75,18 @@ def main() -> int:
             ("", ran(plain, no_opt="1")),
             ("fuse", ran(plain, no_opt="simplify")),
             ("simplify", ran(plain, "-X", "no-opt=fuse", no_opt="1")),
-            ("", ran("build(opt=False)\n")),
-            ("fuse", ran('build(opt=["fuse"])\n')),
-            ("simplify", ran("build(opt=False)\n", no_opt="fuse")),
-            ("simplify fuse", ran("build(opt=True)\n")),
+            ("", ran('[build]\nopt = false\n')),
+            ("fuse", ran('[build]\nopt = ["fuse"]\n')),
+            ("simplify", ran('[build]\nopt = false\n', no_opt="fuse")),
+            ("simplify fuse", ran('[build]\nopt = true\n')),
         ]:
             expect("switches", got == want, f"want {want!r}, got {got!r}")
-        for got in (ran(plain, "-X", "no-opt=fuze"), ran(plain, no_opt="fuze"), ran('build(opt=["fuze"])\n')):
+        for got in (ran(plain, "-X", "no-opt=fuze"), ran(plain, no_opt="fuze"), ran('[build]\nopt = ["fuze"]\n')):
             expect("an unknown name", 'there is no rewrite "fuze" (inline, simplify, literals, spread, fuse' in got, got)
 
         claim = d / "claim.py"
         claim.write_text(CLAIM, encoding="utf-8")
-        (d / "snakehead.build").write_text(plain, encoding="utf-8")
+        (d / "snakehead.toml").write_text(plain, encoding="utf-8")
         with_, without = check(claim), check(claim, "-X", "no-opt")
         expect("@noalloc", with_ == without and with_[0] == 1 and "@noalloc" in with_[1], with_[1] + without[1])
 

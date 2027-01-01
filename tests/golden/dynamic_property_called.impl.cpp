@@ -92,9 +92,9 @@ SNK_SMALL Any add(Any x, Any y)
     }
     static constexpr py::Function fn_{"add", snk_file_, 4};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS((Any) tmp_1);
+    SNK_ENTER();
     // L5: return x + y
-    Any tmp_1 = py::dyn::add(x, y);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
+    Any tmp_1 = py::dyn::add(x, y);  SNK_CHECK(5); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -108,13 +108,10 @@ void main()
     static constinit const py::dyn::Site site_g_1{"g"};
     static constinit const py::dyn::Site site_g_2{"g"};
     static constinit const py::dyn::Site site_f_3{"f"};
-    Any c = py::dyn::unbound();
-    Any d = py::dyn::unbound();
-    Any e1 = py::dyn::unbound();
     list<C*> unpacked26_4{py::init(py::make<C>(), 3), py::init(py::make<D>(), 5),
             py::init(py::make<C>(), 1)};
-            SNK_ROOTS(c, d, e1, unpacked26_4, (Any) held27, (Any) held27_2, (Any) held27_3,
-                    (Any) held27_4, (Any) held27_5, (str) tmp_1);
+            SNK_ROOTS(unpacked26_4, (C*) c, (C*) d, (C*) e1, (Any) held27, (Any) held27_2,
+                    (Any) held27_3, (Any) held27_4, (Any) held27_5, (str) tmp_1);
     if (py::len(unpacked26_4) < 3) {
         // L26: c, d, e1 = [C(3), D(5), C(1)]
         SNK_RAISE(py::exception_with<ValueError>(
@@ -127,24 +124,25 @@ void main()
                 py::box(py::format("too many values to unpack (expected 3, got ",
                 py::len(unpacked26_4), ")"))), 26);
     }
-    c = py::box(unpacked26_4.unchecked(0));  SNK_KEEP(c); SNK_GC();
-    d = py::box(unpacked26_4.unchecked(1));  SNK_KEEP(d); SNK_GC();
-    e1 = py::box(unpacked26_4.unchecked(2));  SNK_KEEP(e1); SNK_GC();
+    C* c = unpacked26_4.unchecked(0);  SNK_KEEP(c);
+    C* d = unpacked26_4.unchecked(1);  SNK_KEEP(d);
+    C* e1 = unpacked26_4.unchecked(2);  SNK_KEEP(e1);
     // L27: print(c.f(4), c.f(4, 5), c.f(4, y=6), c.g(2), d.g(2))
-    Any held27 = py::dyn::callmethod(site_f_1, c, {py::box(Int(4))});
+    Any held27 = py::dyn::callmethod(site_f_1, py::box(c), {py::box(Int(4))});
             SNK_KEEP(held27); SNK_CHECK_GC(27);
-    Any held27_2 = py::dyn::callmethod(site_f_2, c, {py::box(Int(4)), py::box(Int(5))});
+    Any held27_2 = py::dyn::callmethod(site_f_2, py::box(c), {py::box(Int(4)), py::box(Int(5))});
             SNK_KEEP(held27_2); SNK_CHECK_GC(27);
-    Any held27_3 = py::dyn::run(py::dyn::Op(36), "f/y", {c, py::box(Int(4)), py::box(Int(6))});
+    Any held27_3 = py::dyn::run(py::dyn::Op(36), "f/y",
+            {py::box(c), py::box(Int(4)), py::box(Int(6))});
             SNK_KEEP(held27_3); SNK_DROP(unpacked26_4); SNK_CHECK_GC(27);
-    Any held27_4 = py::dyn::callmethod(site_g_1, c, {py::box(Int(2))});
+    Any held27_4 = py::dyn::callmethod(site_g_1, py::box(c), {py::box(Int(2))});
             SNK_KEEP(held27_4); SNK_DROP(c); SNK_CHECK_GC(27);
-    Any held27_5 = py::dyn::callmethod(site_g_2, d, {py::box(Int(2))});
+    Any held27_5 = py::dyn::callmethod(site_g_2, py::box(d), {py::box(Int(2))});
             SNK_KEEP(held27_5); SNK_DROP(d); SNK_CHECK_GC(27);
     py::print_in_turn(held27, held27_2, held27_3, held27_4, held27_5);
             SNK_DROP(held27, held27_2, held27_3, held27_4, held27_5); SNK_CHECK_GC(27);
     SNK_TRY {
-        py::dyn::callmethod(site_f_3, e1, {});  SNK_CHECK(29);
+        py::dyn::callmethod(site_f_3, py::box(e1), {});  SNK_CHECK_GC(29);
     } SNK_EXCEPT(TypeError, e) {
         // L31: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
@@ -193,7 +191,6 @@ void lambda_closure_0::trace_fields(py::Tracer& t) const
 void C::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(C, "C", "__main__");
@@ -227,8 +224,7 @@ static const py::dyn::Field snk_dyn_C_attrs_[] = {
 };
 static const py::dyn::Param snk_dyn_C_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, snk_dyn_C_fields_, 1,
-        snk_dyn_C_methods_, 1, snk_dyn_C_attrs_, 2,
-        [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, snk_dyn_C_init_, 1,
+        snk_dyn_C_methods_, 1, snk_dyn_C_attrs_, 2, nullptr, snk_dyn_C_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<C>(), a0_))); },

@@ -76,14 +76,14 @@ def main() -> int:
         ("tests/cases", sorted(p for p in (ROOT / "tests" / "cases").glob("*.py") if not is_dynamic(p) and p.stem not in NOT_MYPYS and not p.stem.startswith("infer_")), ROOT, []),
     ]
     # programs of several modules, each from its own directory (where CPython finds its modules)
-    # (tests/modules/shelf also finds modules in tests/modules/shared, as its snakehead.build says)
+    # (tests/modules/shelf also finds modules in tests/modules/shared, as its snakehead.toml says)
     search_paths = {"shelf": [ROOT / "tests" / "modules" / "shared"]}
     for d in sorted(p for p in (ROOT / "tests" / "modules").iterdir() if p.is_dir()):
         if d.name in ("shadow", "shadow_math"):
             continue   # a module beside the program shadows (or would shadow) the standard one on
                        # purpose; mypy resolves files named like typing/random/math/sys there, so
                        # these programs are checked by the compiler and the corpus, not here
-        if any(is_dynamic(p) for p in d.rglob("*.py")) or any("dynamic=True" in p.read_text() for p in d.rglob("snakehead.build")):
+        if any(is_dynamic(p) for p in d.rglob("*.py")) or any(re.search(r"(?m)^dynamic = true", p.read_text()) for p in d.rglob("snakehead.toml")):
             continue   # (the modules of dynamic code, as above, and what calls their functions)
         if d.name in ("madelater", "uncalled", "hasnames", "hastypes", "importraise"):
             continue   # without hints, for inference across modules (infer_test.py checks what it writes); names bound on some paths only; a name imported in either of two ways
@@ -111,7 +111,7 @@ def main() -> int:
     for d in sorted(p for p in (ROOT / "tests" / "expect").iterdir() if p.is_dir()):
         stubs = [(d / m.group(1)).resolve().parent for s in d.glob("*.snkstub")
                  for m in [re.search(r'output="([^"]+)"', s.read_text(encoding="utf-8"))] if m]
-        groups.append((d.relative_to(ROOT).as_posix(), [p for p in sorted(d.glob("*.py")) if p.name not in ("vars_unordered.py", "vars_set_later.py", "class_attributes_refused.py")], d, [d, *stubs]))   # (without hints)
+        groups.append((d.relative_to(ROOT).as_posix(), [p for p in sorted(d.glob("*.py")) if p.name not in ("vars_unordered.py", "vars_set_later.py", "class_attributes_refused.py", "function_class_twice.py")], d, [d, *stubs]))   # (without hints)
     for d in sorted(p for p in (ROOT / "tests" / "hosts").iterdir() if p.is_dir()):
         twins = {p.with_suffix(".py") for p in d.glob("*.pyi")}
         scripts = [p for p in sorted(d.glob("*.py")) if p not in twins]
@@ -167,7 +167,7 @@ def main() -> int:
         if not ok:
             failed += 1
             print("    " + out.replace("\n", "\n    "))
-        ok, out = mypy(sorted(stubs.glob("*.py")) + sorted(p for p in pkg.rglob("*.py") if (p.name != "__init__.py" or p.parent != pkg) and not is_dynamic(p)),
+        ok, out = mypy(sorted(p for p in stubs.glob("*.py") if not is_dynamic(p)) + sorted(p for p in pkg.rglob("*.py") if (p.name != "__init__.py" or p.parent != pkg) and not is_dynamic(p)),
                        Path(tmp), [stubs])
         print(f"{'ok  ' if ok else 'FAIL'} stdlib")
         if not ok:

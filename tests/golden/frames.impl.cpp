@@ -64,8 +64,6 @@ SNK_SMALL void scale(Vec* v, double k)
 // L36: def total_area(s: Shape) -> float:
 SNK_SMALL double total_area(Shape* s)
 {
-    SNK_DEF("total_area", 36, double);
-
     return s->area();
 }
 
@@ -79,15 +77,12 @@ SNK_SMALL double dist2(double ax, double ay, double bx, double by)
 }
 
 // L46: def depth(n: int) -> int:
-Int depth(Int n)
+Int depth(std::int64_t n)
 {
-    SNK_DEF_RECURSIVE("depth", 46, Int);  SNK_ROOTS(n, (py::stack<Vec>) vec_obj, (Vec*) v);
+    SNK_DEF_RECURSIVE("depth", 46, Int);  SNK_ROOTS((py::stack<Vec>) vec_obj, (Vec*) v);
 
     py::stack<Vec> vec_obj;  SNK_KEEP(vec_obj);
-    // L47: v = Vec(float(n), 1.0)
-    double value_1{};
-    SNK_REQUIRE(py::to_float(n, value_1), 47);
-    Vec* v = py::init_rooted(vec_obj.make(), value_1, 1.0);  SNK_KEEP(v); SNK_GC();
+    Vec* v = py::init_rooted(vec_obj.make(), static_cast<double>(n), 1.0);  SNK_KEEP(v); SNK_GC();
     if (n == 0) {
         // L49: return int(v.x)
         Int tmp_1 = py::to_int(v->x);  SNK_CHECK(49);
@@ -135,7 +130,7 @@ void main()
                 s = py::init(circle_obj.make(), static_cast<double>(k));
             }
             // L69: shapes += total_area(s)
-            double total_area_1 = frames::total_area(s);  SNK_CHECK(69);
+            double total_area_1 = frames::total_area(s);
             shapes += total_area_1;
             // L70: print(k, s.area())
             double area_1 = s->area();

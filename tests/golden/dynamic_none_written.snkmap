@@ -1,17 +1,17 @@
 snakehead-sourcemap 1
 file dynamic_none_written.cppm dynamic_none_written.py
 52 8 class P:
-65 24 class Node:
-108 63 tried(lambda: n.v + 1)
-129 64 tried(lambda: n.f(1))
-150 65 tried(lambda: len(n.name))
-171 66 tried(lambda: f())
-192 67 tried(lambda: f(None, None, None))
-213 68 tried(lambda: f(P(1), s=None))
-234 69 tried(lambda: g(None))
-255 70 tried(lambda: many(None, P(1), None, a=None))
-276 71 tried(lambda: Node.make())
-283 72 tried(lambda: Node.make(None, flag=None))
+64 24 class Node:
+106 63 tried(lambda: n.v + 1)
+127 64 tried(lambda: n.f(1))
+148 65 tried(lambda: len(n.name))
+169 66 tried(lambda: f())
+190 67 tried(lambda: f(None, None, None))
+211 68 tried(lambda: f(P(1), s=None))
+232 69 tried(lambda: g(None))
+253 70 tried(lambda: many(None, P(1), None, a=None))
+274 71 tried(lambda: Node.make())
+281 72 tried(lambda: Node.make(None, flag=None))
 file dynamic_none_written.impl.cpp dynamic_none_written.py
 29 9 def __init__(self, n: int) -> None:
 31 10 self.n = n
@@ -103,11 +103,11 @@ f 381 388 72 <lambda>
 440 72 tried(lambda: Node.make(None, flag=None))
 f 392 441 1 <module>
 445 55 n = Node()
-g 559
-560 55 n = Node()
-g 608
-609 55 n = Node()
-g 619
-620 55 n = Node()
-g 623
-624 55 n = Node()
+g 557
+558 55 n = Node()
+g 605
+606 55 n = Node()
+g 616
+617 55 n = Node()
+g 620
+621 55 n = Node()

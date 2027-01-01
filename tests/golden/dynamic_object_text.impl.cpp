@@ -9,6 +9,7 @@
 //         dataclass and in a list too.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -30,9 +31,9 @@ str V::str_()
 }
 
 // L5: def __init__(self, x):
-SNK_SMALL void V::init_(Int x)
+SNK_SMALL void V::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L4: class V:

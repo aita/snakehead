@@ -115,7 +115,6 @@ struct Shape : Object {
     static const py::Descriptor descriptor;
     py::member<Vec> at{};
     std::variant<double, Int> size{};
-    Any dyn_attrs_{};
 
     // L95: def __init__(self, at, size):
     SNK_SMALL void init_(Vec* at, std::variant<double, Int> size);
@@ -149,12 +148,11 @@ struct Box : Shape {
 struct Odd : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L114: def hit(self, p):
     SNK_SMALL str hit(Vec* p);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L167: class Edge(object):
@@ -164,7 +162,6 @@ struct Edge : Object {
     py::member<Vec> a{};
     py::member<Vec> b{};
     Any way{};
-    Any dyn_attrs_{};
 
     // L168: def __init__(self, a, b):
     SNK_SMALL void init_(Vec* a, Vec* b);
@@ -186,7 +183,6 @@ struct Put : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int x{};
-    Any dyn_attrs_{};
 
     // L205: def __init__(self, x):
     SNK_SMALL void init_(Int x);
@@ -239,7 +235,7 @@ Any counted(Any n, Any start);
 Any deep(Any v, Any n);
 
 // L215: def put_two(o):
-SNK_SMALL Any put_two(Any o);
+SNK_SMALL Any put_two(Put* o);
 
 // L219: def put_one(o):
 SNK_SMALL Int put_one(Put* o);
@@ -248,10 +244,10 @@ SNK_SMALL Int put_one(Put* o);
 SNK_SMALL Int get_three(Put* o);
 
 // L227: def get_two(o):
-SNK_SMALL Any get_two(Any o);
+SNK_SMALL Any get_two(Put* o);
 
 // L231: def tells(f, o):
-std::variant<Int, str> tells(Any f, Put* o);
+Any tells(Any f, Put* o);
 
 // L67: lambda:
 struct lambda_closure_0 {

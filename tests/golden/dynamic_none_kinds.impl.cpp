@@ -543,7 +543,6 @@ void A::trace_fields(py::Tracer& t) const
     py::trace(t, this->t);
     py::trace(t, this->e);
     py::trace(t, this->cb);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(A, "A", "__main__");
@@ -704,8 +703,7 @@ static const py::dyn::Param snk_dyn_A_init_[] =
         {{"m", 0, true}, {"al", 0, true}, {"a", 0, true}, {"o", 0, true}, {"u", 0, true},
         {"t", 0, true}};
 static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, snk_dyn_A_fields_, 8,
-        snk_dyn_A_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, snk_dyn_A_init_, 6,
+        snk_dyn_A_methods_, 2, nullptr, 0, nullptr, snk_dyn_A_init_, 6,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<Optional<dict<str, Int>>>(Optional<dict<str, Int>>{py::nothing})

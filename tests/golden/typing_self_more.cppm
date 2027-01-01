@@ -80,7 +80,7 @@ struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     T x{};
-    Int n{};
+    std::int64_t n{};
 
     // L29: def __init__(self, x: T) -> None:
     SNK_SMALL void init_(T x);
@@ -105,7 +105,7 @@ template <class T> SNK_SMALL void Box<T>::init_(T x)
 template <class T> SNK_SMALL Box<T>* Box<T>::put(T x)
 {
     this->x = py::stored<T>(this, x);
-    this->n += 1;
+    this->n = py::counted(this->n, 1, "Box.n");
     return this;
 }
 
@@ -153,7 +153,7 @@ struct A : Object {
 
     SNK_SMALL void init_();
 
-    A* each(Int k);
+    A* each(std::int64_t k);
 
     SNK_SMALL A* pick(A* other = nullptr);
 

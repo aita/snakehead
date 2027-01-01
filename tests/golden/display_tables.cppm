@@ -61,10 +61,10 @@ SNK_SMALL dict<std::pair<Int, Int>, str> grid();
 std::tuple<list<std::int32_t>, list<std::uint8_t>, list<std::uint64_t>> fixed();
 
 // L68: def noisy(n: int) -> int:
-SNK_SMALL Int noisy(Int n);
+SNK_SMALL std::int64_t noisy(std::int64_t n);
 
 // L73: def total(xs: list[int], start: int) -> int:
-SNK_SMALL Int total(list<Int> xs, Int start);
+SNK_SMALL Int total(list<Int> xs, std::int64_t start);
 
 // L77: def rows_of_words() -> list[list[str]]:
 SNK_SMALL list<list<str>> rows_of_words();

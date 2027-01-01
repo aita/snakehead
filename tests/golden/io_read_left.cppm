@@ -7,6 +7,7 @@
 // Reads of a file that grows or is moved in between, whose size the reader has seen before.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -43,7 +44,7 @@ inline ::snk::io::BufferedRandom* h{};
 void fill(str path, Int n, str how = "wb");
 
 // L13: def look(path: str, size: int, first: int, change: int, step: int) -> str:
-str look(str path, Int size, Int first, Int change, Int step);
+str look(str path, Int size, Int first, Int change, std::int64_t step);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

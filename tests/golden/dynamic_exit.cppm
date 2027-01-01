@@ -29,12 +29,11 @@ export namespace snk::dynamic_exit {
 struct T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L5: def __bool__(self):
     bool snk_u_ZuZubool_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L10: class W:
@@ -42,7 +41,6 @@ struct W : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any r{};
-    Any dyn_attrs_{};
 
     // L11: def __init__(self, r):
     SNK_SMALL void init_(Any r);
@@ -71,7 +69,6 @@ struct V : W {
 struct Mixed : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L89: def __enter__(self):
     SNK_SMALL Int enter_();
@@ -79,14 +76,13 @@ struct Mixed : Object {
     // L92: def __exit__(self, t, v: BaseException | None, tb):
     SNK_SMALL Any exit_(const py::Descriptor* t_given, BaseException* v, py::Traceback* tb_given);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L98: class Bools:
 struct Bools : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L99: def __enter__(self):
     SNK_SMALL Bools* enter_();
@@ -94,14 +90,13 @@ struct Bools : Object {
     // L102: def __exit__(self, t, v, tb) -> bool:
     SNK_SMALL bool exit_(Any t, Any v, Any tb);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L108: class Nones:
 struct Nones : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L109: def __enter__(self):
     SNK_SMALL Nones* enter_();
@@ -109,7 +104,7 @@ struct Nones : Object {
     // L112: def __exit__(self, t, v, tb):
     SNK_SMALL void exit_(Any t, Any v, Any tb);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L128: class Keep:
@@ -117,7 +112,6 @@ struct Keep : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any seen{};
-    Any dyn_attrs_{};
 
     // L129: def __init__(self):
     SNK_SMALL void init_();
@@ -131,9 +125,9 @@ struct Keep : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any w{};
 inline Any r{};
 inline bool snk_h_set_r{};
+inline W* w{};
 inline Int three{};
 
 // L59: def gen(m: W):
@@ -180,7 +174,7 @@ Any noexc(W* m);
 Int fin(W* m);
 
 // L81: def callit(o):
-SNK_SMALL Any callit(Any o);
+SNK_SMALL Any callit(W* o);
 
 // L142: def keep(k: Keep):
 void keep(Keep* k);
@@ -188,8 +182,8 @@ void keep(Keep* k);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, w);
     py::trace(tracer, r);
+    py::trace(tracer, w);
     py::trace(tracer, three);
 }
 
@@ -200,8 +194,7 @@ void snk_h_top();
 //         module (again after one that raised).
 void snk_h_init();
 
-// L0: """The __exit__ of dynamic code: it takes any object and swallows the exception by the truth
-//         of what it returns, asked while the exception is handled.""" class T:
+// L66: for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
 void snk_h_start();
 
 }  // namespace snk::dynamic_exit

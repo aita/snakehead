@@ -77,9 +77,9 @@ SNK_SMALL bool Beta::snk_u_ZuZugt_Zu(Version* other)
 }
 
 // L45: def __init__(self, n: int) -> None:
-SNK_SMALL void Strict::init_(Int n)
+SNK_SMALL void Strict::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L48: def check(self, other: "Strict") -> None:

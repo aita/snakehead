@@ -595,13 +595,13 @@ str defaultdict::repr_()
 // D.copy() -> a shallow copy of D.
 Any defaultdict::copy()
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, (Any) cls, (Any) tmp_1);
+    SNK_LIB_FRAME(Any);
 
     // L169: return _new(type(self), self.default_factory, self)
-    Any cls = py::box(py::type_of(this));  SNK_KEEP(cls);
-    Any tmp_1 = this->default_factory;  SNK_KEEP(tmp_1);
+    Any cls = py::box(py::type_of(this));
+    Any tmp_1 = this->default_factory;
     Any tmp_2 = py::box(this);  SNK_CHECK(169);
-    tuple_of<Any> _dyn_args = tuple_of<Any>{tmp_1, tmp_2};  SNK_DROP(tmp_1);
+    tuple_of<Any> _dyn_args = tuple_of<Any>{tmp_1, tmp_2};
     Any _new_1 = _dyn_collections::_new(cls, _dyn_args);  SNK_CHECK(169);
     return _new_1;
 }

@@ -29,23 +29,24 @@ using py::Int, py::Object, py::dict, py::str;
 export namespace snk::dynamic_infer_cached {
 
 struct Grid;
-Int snk_h_cached_fib(Int snk_h_how, Int n);
-Int snk_h_cached_GridZd_paths(Int snk_h_how, Grid* snk_h_self, Int r, Int c);
+Int snk_h_cached_fib(std::int64_t snk_h_how, std::int64_t n);
+Int snk_h_cached_GridZd_paths(std::int64_t snk_h_how, Grid* snk_h_self, std::int64_t r,
+        std::int64_t c);
 
 // L18: class Grid:
 struct Grid : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int w{};
+    std::int64_t w{};
 
     // L19: def __init__(self, w):
-    SNK_SMALL void init_(Int w);
+    SNK_SMALL void init_(std::int64_t w);
 
     // L22: @cache def paths(self, r, c):
-    Int _cached_dynamic_infer_cached_4_Grid_paths(Int r, Int c);
+    Int _cached_dynamic_infer_cached_4_Grid_paths(std::int64_t r, std::int64_t c);
 
     // L22: cache def paths(self, r, c):
-    SNK_SMALL Int paths(Int r, Int c);
+    SNK_SMALL Int paths(std::int64_t r, std::int64_t c);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -72,20 +73,20 @@ inline Int snk_h_misses_GridZd_paths{};
 namespace snk::dynamic_infer_cached {
 
 // L7: @cache def fib(n):
-Int _decorated_fib(Int n);
+Int _decorated_fib(std::int64_t n);
 
 }  // namespace snk::dynamic_infer_cached
 
 export namespace snk::dynamic_infer_cached {
 
 // L7: e def fib(n):
-Int snk_h_cached_fib(Int snk_h_how, Int n);
+Int snk_h_cached_fib(std::int64_t snk_h_how, std::int64_t n);
 
 // L7: def fib(n):
-Int snk_h_value_fib(Int n);
+Int snk_h_value_fib(std::int64_t n);
 
 // L7: def fib(n):
-SNK_SMALL Int fib(Int n);
+SNK_SMALL Int fib(std::int64_t n);
 
 // L7: def fib(n):
 ::snk::functools::CacheInfo* snk_h_info_fib();
@@ -105,7 +106,7 @@ SNK_SMALL str _decorated_join(str a, str b = "x");
 export namespace snk::dynamic_infer_cached {
 
 // L12: cache(maxsize=2) def join(a, b="x"):
-str snk_h_cached_join(Int snk_h_how, str a, str b);
+str snk_h_cached_join(std::int64_t snk_h_how, str a, str b);
 
 // L12: ache(maxsize=2) def join(a, b="x"):
 str snk_h_value_join(str a, str b);
@@ -120,10 +121,11 @@ SNK_SMALL str join(str a, str b = "x");
 void snk_h_clear_join();
 
 // L22: e def paths(self, r, c):
-Int snk_h_cached_GridZd_paths(Int snk_h_how, Grid* snk_h_self, Int r, Int c);
+Int snk_h_cached_GridZd_paths(std::int64_t snk_h_how, Grid* snk_h_self, std::int64_t r,
+        std::int64_t c);
 
 // L22: def paths(self, r, c):
-Int snk_h_value_GridZd_paths(Grid* snk_h_self, Int r, Int c);
+Int snk_h_value_GridZd_paths(Grid* snk_h_self, std::int64_t r, std::int64_t c);
 
 // L22: def paths(self, r, c):
 ::snk::functools::CacheInfo* snk_h_info_GridZd_paths();

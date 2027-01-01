@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file exception_args_kinds.cppm exception_args_kinds.py
 0 46 main()
-28 6 class Odd(Exception):
+29 6 class Odd(Exception):
 file exception_args_kinds.impl.cpp exception_args_kinds.py
 0 46 main()
 28 10 def fail(k: int) -> None:

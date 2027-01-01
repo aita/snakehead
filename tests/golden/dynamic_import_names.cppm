@@ -98,7 +98,7 @@ struct S : ::snk::_enum::StrEnum {
     SNK_SMALL Any up();
 
     // L31: class S(str, enum.Enum):
-    SNK_SMALL str str_() override;
+    str str_() override;
 
     // L31: class S(str, enum.Enum):
     SNK_SMALL str format_(str spec) override;
@@ -112,7 +112,7 @@ struct N : ::snk::_enum::IntEnum {
     static const py::Descriptor descriptor;
 
     // L34: class N(int, enum.Enum):
-    SNK_SMALL str str_() override;
+    str str_() override;
 
     // L34: class N(int, enum.Enum):
     SNK_SMALL str format_(str spec) override;

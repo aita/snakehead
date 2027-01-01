@@ -30,155 +30,155 @@ file value_classes_generic.cppm value_classes_generic.py
 250 76 n.value = value
 251 77 return old
 253 78 n = n.next
-256 79 new = Node(key, value)
-258 80 if self.head is None:
-259 81 self.head = new
-262 83 last(self.head).next = new
-267 84 return None
-f 238 268 71 put
-271 86 def each(self, f: Callable[[K, T], None]) -> None:
-275 87 n = self.head
-276 88 while n is not None:
-277 89 f(n.key, n.value)
-278 90 n = n.next
-f 272 280 86 each
-283 92 def first(self) -> K:
-287 93 if self.head is None:
-289 94 raise LookupError("an empty Chain")
-292 95 return self.head.key
-f 284 294 92 first
-297 97 def ends(self) -> bool:
-302 98 return self.head is not None and last(self.head) is self.head
-f 298 311 97 ends
-325 67 class Chain[K: Ordered, T]:
-350 68 def __init__(self) -> None:
-352 69 self.head: Node[K, T] | None = None
-356 71 def put(self, key: K, value: T) -> T | None:
-360 72 n = self.head
-362 73 while n is not None:
-363 74 if key.compare_to(n.key) == 0:
-364 75 old = n.value
-365 76 n.value = value
-366 77 return old
-368 78 n = n.next
-371 79 new = Node(key, value)
-373 80 if self.head is None:
-374 81 self.head = new
-377 83 last(self.head).next = new
-384 84 return None
-f 357 385 71 put
-388 86 def each(self, f: Callable[[K, T], None]) -> None:
-392 87 n = self.head
-393 88 while n is not None:
-394 89 f(n.key, n.value)
-395 90 n = n.next
-f 389 397 86 each
-400 92 def first(self) -> K:
-404 93 if self.head is None:
-406 94 raise LookupError("an empty Chain")
-409 95 return self.head.key
-f 401 411 92 first
-414 97 def ends(self) -> bool:
-419 98 return self.head is not None and last(self.head) is self.head
-f 415 429 97 ends
-444 67 class Chain[K: Ordered, T]:
-469 68 def __init__(self) -> None:
-471 69 self.head: Node[K, T] | None = None
-475 71 def put(self, key: K, value: T) -> T | None:
-479 72 n = self.head
-480 73 while n is not None:
-481 74 if key.compare_to(n.key) == 0:
-482 75 old = n.value
-483 76 n.value = value
-484 77 return old
-486 78 n = n.next
-488 79 new = Node(key, value)
-490 80 if self.head is None:
-491 81 self.head = new
-494 83 last(self.head).next = new
-501 84 return None
-f 476 502 71 put
-505 86 def each(self, f: Callable[[K, T], None]) -> None:
-509 87 n = self.head
-510 88 while n is not None:
-511 89 f(n.key, n.value)
-512 90 n = n.next
-f 506 514 86 each
-517 92 def first(self) -> K:
-521 93 if self.head is None:
-523 94 raise LookupError("an empty Chain")
-526 95 return self.head.key
-f 518 528 92 first
-531 97 def ends(self) -> bool:
-536 98 return self.head is not None and last(self.head) is self.head
-f 532 546 97 ends
-562 135 class Cell:
-571 141 class Box[T]:
-588 142 def __init__(self, item: T) -> None:
-592 143 self.item = item
-593 144 self.all: list[T] = [item]
-f 589 594 142 __init__
-597 146 def swap(self, item: T) -> T:
-599 147 old = self.item
-600 148 self.item = item
-601 149 self.all.append(item)
-602 150 return old
-618 153 class Pair[T]:
-632 154 def __init__(self, a: T, b: T) -> None:
-637 155 self.a = Box(a)
-641 156 self.b = Box(b)
-f 633 644 154 __init__
-659 169 class InList:
-674 181 class Passed:
-686 190 class Moved:
-698 212 class Shape:
-709 217 class Square(Shape):
-724 225 class Round(Shape):
-739 233 class Tested:
-750 238 class Test(Tested):
-765 246 class Partly:
-779 254 class Part(Partly):
-794 262 class Named:
-806 267 class Tag(Named):
-817 275 class Holder[T: Named]:
-833 276 def __init__(self, x: T) -> None:
-835 277 self.x = x
-839 279 def __repr__(self) -> str:
-844 280 return f"{type(self).__name__} of {self.x.name()}"
-f 840 845 279 __repr__
-859 275 class Holder[T: Named]:
-878 296 class Hidden:
-890 305 class ByName:
-903 310 class Mirror:
-912 57 def last[K: Ordered, T](n: Node[K, T]) -> "Node[K, T]":
-916 58 while n.next is not None:
-918 59 n = n.next
-921 60 return n
-f 913 922 57 last
-925 57 def last[K: Ordered, T](n: Node[K, T]) -> "Node[K, T]":
-929 58 while n.next is not None:
-931 59 n = n.next
-934 60 return n
-f 926 935 57 last
-938 57 def last[K: Ordered, T](n: Node[K, T]) -> "Node[K, T]":
-942 58 while n.next is not None:
-944 59 n = n.next
-947 60 return n
-f 939 948 57 last
-951 63 def least[K: Ordered](a: K, b: K) -> K:
-956 64 return a if a.compare_to(b) <= 0 else b
-f 952 958 63 least
-967 119 def show(k: Point, v: Point) -> None:
-974 123 d.each(lambda k, v: print(k.n, k.hits, v.y))
-987 177 def holds[T](xs: list[T], x: T) -> bool:
-991 178 return x in xs
-f 988 992 177 holds
-995 186 def through[T](x: T, y: T) -> bool:
-1000 187 return holds([x], y)
-f 996 1002 186 through
-1005 195 def move[T: Moved](x: T) -> T:
-1007 196 x.n += 1
-1008 197 return x
+255 79 new = Node(key, value)
+256 80 if self.head is None:
+257 81 self.head = new
+260 83 last(self.head).next = new
+265 84 return None
+f 238 266 71 put
+269 86 def each(self, f: Callable[[K, T], None]) -> None:
+273 87 n = self.head
+274 88 while n is not None:
+275 89 f(n.key, n.value)
+276 90 n = n.next
+f 270 278 86 each
+281 92 def first(self) -> K:
+285 93 if self.head is None:
+287 94 raise LookupError("an empty Chain")
+290 95 return self.head.key
+f 282 292 92 first
+295 97 def ends(self) -> bool:
+300 98 return self.head is not None and last(self.head) is self.head
+f 296 309 97 ends
+323 67 class Chain[K: Ordered, T]:
+348 68 def __init__(self) -> None:
+350 69 self.head: Node[K, T] | None = None
+354 71 def put(self, key: K, value: T) -> T | None:
+358 72 n = self.head
+360 73 while n is not None:
+361 74 if key.compare_to(n.key) == 0:
+362 75 old = n.value
+363 76 n.value = value
+364 77 return old
+366 78 n = n.next
+369 79 new = Node(key, value)
+371 80 if self.head is None:
+372 81 self.head = new
+375 83 last(self.head).next = new
+382 84 return None
+f 355 383 71 put
+386 86 def each(self, f: Callable[[K, T], None]) -> None:
+390 87 n = self.head
+391 88 while n is not None:
+392 89 f(n.key, n.value)
+393 90 n = n.next
+f 387 395 86 each
+398 92 def first(self) -> K:
+402 93 if self.head is None:
+404 94 raise LookupError("an empty Chain")
+407 95 return self.head.key
+f 399 409 92 first
+412 97 def ends(self) -> bool:
+417 98 return self.head is not None and last(self.head) is self.head
+f 413 427 97 ends
+442 67 class Chain[K: Ordered, T]:
+467 68 def __init__(self) -> None:
+469 69 self.head: Node[K, T] | None = None
+473 71 def put(self, key: K, value: T) -> T | None:
+477 72 n = self.head
+478 73 while n is not None:
+479 74 if key.compare_to(n.key) == 0:
+480 75 old = n.value
+481 76 n.value = value
+482 77 return old
+484 78 n = n.next
+486 79 new = Node(key, value)
+488 80 if self.head is None:
+489 81 self.head = new
+492 83 last(self.head).next = new
+499 84 return None
+f 474 500 71 put
+503 86 def each(self, f: Callable[[K, T], None]) -> None:
+507 87 n = self.head
+508 88 while n is not None:
+509 89 f(n.key, n.value)
+510 90 n = n.next
+f 504 512 86 each
+515 92 def first(self) -> K:
+519 93 if self.head is None:
+521 94 raise LookupError("an empty Chain")
+524 95 return self.head.key
+f 516 526 92 first
+529 97 def ends(self) -> bool:
+534 98 return self.head is not None and last(self.head) is self.head
+f 530 544 97 ends
+560 135 class Cell:
+569 141 class Box[T]:
+586 142 def __init__(self, item: T) -> None:
+590 143 self.item = item
+591 144 self.all: list[T] = [item]
+f 587 592 142 __init__
+595 146 def swap(self, item: T) -> T:
+597 147 old = self.item
+598 148 self.item = item
+599 149 self.all.append(item)
+600 150 return old
+616 153 class Pair[T]:
+630 154 def __init__(self, a: T, b: T) -> None:
+635 155 self.a = Box(a)
+639 156 self.b = Box(b)
+f 631 642 154 __init__
+657 169 class InList:
+672 181 class Passed:
+684 190 class Moved:
+696 212 class Shape:
+707 217 class Square(Shape):
+722 225 class Round(Shape):
+737 233 class Tested:
+748 238 class Test(Tested):
+763 246 class Partly:
+777 254 class Part(Partly):
+792 262 class Named:
+804 267 class Tag(Named):
+815 275 class Holder[T: Named]:
+831 276 def __init__(self, x: T) -> None:
+833 277 self.x = x
+837 279 def __repr__(self) -> str:
+842 280 return f"{type(self).__name__} of {self.x.name()}"
+f 838 843 279 __repr__
+857 275 class Holder[T: Named]:
+876 296 class Hidden:
+888 305 class ByName:
+901 310 class Mirror:
+910 57 def last[K: Ordered, T](n: Node[K, T]) -> "Node[K, T]":
+914 58 while n.next is not None:
+916 59 n = n.next
+919 60 return n
+f 911 920 57 last
+923 57 def last[K: Ordered, T](n: Node[K, T]) -> "Node[K, T]":
+927 58 while n.next is not None:
+929 59 n = n.next
+932 60 return n
+f 924 933 57 last
+936 57 def last[K: Ordered, T](n: Node[K, T]) -> "Node[K, T]":
+940 58 while n.next is not None:
+942 59 n = n.next
+945 60 return n
+f 937 946 57 last
+949 63 def least[K: Ordered](a: K, b: K) -> K:
+954 64 return a if a.compare_to(b) <= 0 else b
+f 950 956 63 least
+965 119 def show(k: Point, v: Point) -> None:
+972 123 d.each(lambda k, v: print(k.n, k.hits, v.y))
+985 177 def holds[T](xs: list[T], x: T) -> bool:
+989 178 return x in xs
+f 986 990 177 holds
+993 186 def through[T](x: T, y: T) -> bool:
+998 187 return holds([x], y)
+f 994 1000 186 through
+1003 195 def move[T: Moved](x: T) -> T:
+1005 196 x.n += 1
+1006 197 return x
 file value_classes_generic.impl.cpp value_classes_generic.py
 28 8 def compare_to(self, other: "Ordered") -> int:
 33 9 raise NotImplementedError

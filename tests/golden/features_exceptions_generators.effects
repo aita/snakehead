@@ -1,8 +1,11 @@
+[../../stdlib/snakehead_group_parts.py]
+$init: noraise; may allocate: line 10 allocates a list
 [../../stdlib/contextlib.py]
 _GeneratorContextManager.__init__: noraise; noalloc
-_GeneratorContextManager.__enter__: may raise TypeError, ValueError, RuntimeError; may allocate: line 51 resumes a generator, which may do anything
-_GeneratorContextManager.__exit__: may raise ValueError, RuntimeError, BaseException, TypeError; may allocate: line 58 calls _GeneratorContextManager._finish, which resumes a generator, which may do anything (line 95)
-_GeneratorContextManager._finish: may raise TypeError, ValueError, RuntimeError; may allocate: line 95 resumes a generator, which may do anything
+_GeneratorContextManager.__enter__: may raise TypeError, ValueError, RuntimeError; may allocate: line 52 resumes a generator, which may do anything
+_GeneratorContextManager.__exit__: may raise ValueError, RuntimeError, BaseException, TypeError; may allocate: line 59 calls _GeneratorContextManager._finish, which resumes a generator, which may do anything (line 96)
+_GeneratorContextManager._finish: may raise TypeError, ValueError, RuntimeError; may allocate: line 96 resumes a generator, which may do anything
+$init: noraise; may allocate: line 34 calls $init, which allocates a list (line 10)
 [features_exceptions_generators.py]
 NotFound.__init__: noraise; may allocate: line 18 allocates a str
 Session.__init__: noraise; noalloc
@@ -20,5 +23,5 @@ inner: noraise; may allocate: line 108 is a generator, whose call allocates its 
 outer: noraise; may allocate: line 113 is a generator, whose call allocates its frame
 throwing: noraise; may allocate: line 119 is a generator, whose call allocates its frame
 main: may raise AppError, ValueError, RuntimeError, BaseException, TypeError, StopIteration, AssertionError; may allocate: line 129 calls catch, which allocates a str (line 58)
-$init: may raise AppError, ValueError, RuntimeError, BaseException, TypeError, StopIteration, AssertionError; may allocate: line 172 calls main, which calls catch, which allocates a str (line 58)
-$start: may raise AppError, ValueError, RuntimeError, BaseException, TypeError, StopIteration, AssertionError; may allocate: line 1 calls $init, which calls main, which calls catch, which allocates a str (line 58)
+$init: may raise AppError, ValueError, RuntimeError, BaseException, TypeError, StopIteration, AssertionError; may allocate: line 1 calls $init, which calls $init, which allocates a list (line 10)
+$start: may raise AppError, ValueError, RuntimeError, BaseException, TypeError, StopIteration, AssertionError; may allocate: line 1 calls $init, which calls $init, which calls $init, which allocates a list (line 10)

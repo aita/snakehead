@@ -180,9 +180,9 @@ SNK_SMALL str first(std::pair<Animal*, Any> pair)
 }
 
 // L58: def ints(t: tuple[int | str, ...]) -> int:
-Int ints(tuple_of<std::variant<Int, str>> t)
+std::int64_t ints(tuple_of<std::variant<Int, str>> t)
 {
-    SNK_DEF("ints", 58, Int);
+    SNK_DEF("ints", 58, std::int64_t);
 
     // L59: return sum(1 for x in t if isinstance(x, int))
     std::int64_t sum_of_comp = 0;
@@ -191,13 +191,13 @@ Int ints(tuple_of<std::variant<Int, str>> t)
             sum_of_comp += 1;
         }
     }
-    return py::small(sum_of_comp);
+    return sum_of_comp;
 }
 
 // L62: def some(t: tuple[int | None, ...] | None) -> int:
-Int some(Optional<tuple_of<Optional<Int>>> t)
+std::int64_t some(Optional<tuple_of<Optional<Int>>> t)
 {
-    SNK_DEF("some", 62, Int);
+    SNK_DEF("some", 62, std::int64_t);
 
     // L63: return -1 if t is None else sum(1 for x in t if x is not None)
     Int value_1;
@@ -215,11 +215,11 @@ Int some(Optional<tuple_of<Optional<Int>>> t)
         }
         value_1 = py::small(sum_of_comp);
     }
-    return value_1;
+    return value_1.value();
 }
 
 // L71: def wide(n: int) -> tuple[object, ...]:
-SNK_SMALL tuple_of<Any> wide(Int n)
+SNK_SMALL tuple_of<Any> wide(std::int64_t n)
 {
     SNK_DEF("wide", 71, tuple_of<Any>);
 
@@ -262,12 +262,11 @@ void snk_h_top()
                     (list<str>) sounds_1, (tuple_of<Dog*>) part_settled_6, (list<Animal*>) comp_4,
                     (Dog*) elt_4, (tuple_of<Animal*>) part_settled_result_6, (list<str>) sounds_2,
                     (str) first_1, (std::pair<Dog*, Dog*>) part_settled_7,
-                    (std::pair<Animal*, Any>) part_settled_result_7, (Int) ints_1,
-                    (tuple_of<Int>) part_settled_8, (list<std::variant<Int, str>>) comp_5,
-                    (Int) elt_5, (tuple_of<std::variant<Int, str>>) part_settled_result_8,
-                    (Int) ints_2, (Int) ints_3, (Int) some_1, (tuple_of<Int>) part_settled_9,
-                    (list<Optional<Int>>) comp_6, (Int) elt_6,
-                    (tuple_of<Optional<Int>>) part_settled_result_9, (Int) some_2, (Int) snk_u,
+                    (std::pair<Animal*, Any>) part_settled_result_7, (tuple_of<Int>) part_settled_8,
+                    (list<std::variant<Int, str>>) comp_5, (Int) elt_5,
+                    (tuple_of<std::variant<Int, str>>) part_settled_result_8,
+                    (tuple_of<Int>) part_settled_9, (list<Optional<Int>>) comp_6, (Int) elt_6,
+                    (tuple_of<Optional<Int>>) part_settled_result_9, (Int) snk_u,
                     (std::pair<Optional<Int>, str>) snk_u_1, (Int) snk_u_2, (list<Int>) comp_7,
                     (tuple_of<Any>) k, (tuple_wider_items::keys*) keys_1,
                     (tuple_of<Int>) part_settled_10, (list<Any>) comp_8, (Int) elt_7,
@@ -368,11 +367,11 @@ void snk_h_top()
     py::print(sounds_1, sounds_2, first_1, first_2);
             SNK_DROP(first_1, sounds_1, sounds_2); SNK_CHECK_GC(89);
     // L90: print(ints(ii), ints(run), ints((1, "a")), some(ii), some(run), some(None))
-    Int ints_1 = tuple_wider_items::ints(
+    std::int64_t ints_1 = tuple_wider_items::ints(
             tuple_of<std::variant<Int, str>>{
             std::variant<Int, str>{std::in_place_index<0>, std::get<0>(tuple_wider_items::ii)},
             std::variant<Int, str>{std::in_place_index<0>, std::get<1>(tuple_wider_items::ii)}});
-            SNK_KEEP(ints_1); SNK_CHECK_GC(90);
+            SNK_CHECK_GC(90);
     tuple_of<Int> part_settled_8 = tuple_wider_items::run;  SNK_KEEP(part_settled_8);
     list<std::variant<Int, str>> comp_5 =
             list<std::variant<Int, str>>::with_room(py::room_of(part_settled_8));  SNK_KEEP(comp_5);
@@ -382,16 +381,15 @@ void snk_h_top()
             SNK_DROP(part_settled_8);
     tuple_of<std::variant<Int, str>> part_settled_result_8 = py::to_tuple(comp_5);
             SNK_KEEP(part_settled_result_8); SNK_DROP(comp_5); SNK_GC();
-    Int ints_2 = tuple_wider_items::ints(part_settled_result_8);
-            SNK_KEEP(ints_2); SNK_DROP(part_settled_result_8); SNK_CHECK(90);
-    Int ints_3 = tuple_wider_items::ints(
+    std::int64_t ints_2 = tuple_wider_items::ints(part_settled_result_8);
+            SNK_DROP(part_settled_result_8); SNK_CHECK(90);
+    std::int64_t ints_3 = tuple_wider_items::ints(
             tuple_of<std::variant<Int, str>>{std::variant<Int, str>{std::in_place_index<0>, 1},
-            std::variant<Int, str>{std::in_place_index<1>, "a"}});  SNK_KEEP(ints_3); SNK_CHECK(90);
-    Int some_1 = tuple_wider_items::some(
+            std::variant<Int, str>{std::in_place_index<1>, "a"}});  SNK_CHECK(90);
+    std::int64_t some_1 = tuple_wider_items::some(
             Optional<tuple_of<Optional<Int>>>{py::some,
             tuple_of<Optional<Int>>{Optional<Int>{py::some, std::get<0>(tuple_wider_items::ii)},
-            Optional<Int>{py::some, std::get<1>(tuple_wider_items::ii)}}});
-            SNK_KEEP(some_1); SNK_CHECK_GC(90);
+            Optional<Int>{py::some, std::get<1>(tuple_wider_items::ii)}}});  SNK_CHECK_GC(90);
     tuple_of<Int> part_settled_9 = tuple_wider_items::run;  SNK_KEEP(part_settled_9);
     list<Optional<Int>> comp_6 = list<Optional<Int>>::with_room(py::room_of(part_settled_9));
             SNK_KEEP(comp_6);
@@ -401,10 +399,10 @@ void snk_h_top()
             SNK_DROP(part_settled_9);
     tuple_of<Optional<Int>> part_settled_result_9 = py::to_tuple(comp_6);
             SNK_KEEP(part_settled_result_9); SNK_DROP(comp_6); SNK_GC();
-    Int some_2 = tuple_wider_items::some(
+    std::int64_t some_2 = tuple_wider_items::some(
             Optional<tuple_of<Optional<Int>>>{py::some, part_settled_result_9});
-            SNK_KEEP(some_2); SNK_DROP(part_settled_result_9); SNK_CHECK(90);
-    Int some_3 = tuple_wider_items::some(Optional<tuple_of<Optional<Int>>>{py::nothing});
+            SNK_DROP(part_settled_result_9); SNK_CHECK(90);
+    std::int64_t some_3 = tuple_wider_items::some(Optional<tuple_of<Optional<Int>>>{py::nothing});
             SNK_CHECK(90);
     py::print(ints_1, ints_2, ints_3, some_1, some_2, some_3);  SNK_CHECK_GC(90);
     tuple_wider_items::record = py::stored_global<Record*>(

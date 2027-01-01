@@ -53,13 +53,12 @@ struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // L10: def __init__(self, n: int) -> None:
     SNK_SMALL void init_(Int n);
 
     // L9: class P:
-    SNK_SMALL str repr_();
+    str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -74,7 +73,6 @@ struct D : Object {
     py::member<P> c{};
     Optional<list<Int>> e{};
     Optional<Int> g{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(Optional<Int> a = Optional<Int>{py::nothing},
@@ -95,7 +93,6 @@ struct D : Object {
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L35: def run(self, p: P = None) -> str:
     virtual str run(P* p = nullptr);
@@ -103,7 +100,7 @@ struct Base : Object {
     // L38: def get(self) -> int:
     SNK_SMALL Optional<Int> get();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L42: class Below(Base):
@@ -125,7 +122,6 @@ struct Prop : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Optional<Int> _v{};
-    Any dyn_attrs_{};
 
     // L51: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -187,7 +183,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L63: print(D(), D(1), D(b=None, g=None)) for b in [Base(), Below()]:
+// L5: from dataclasses import dataclass from typing import Callable class P:
 void snk_h_start();
 
 }  // namespace snk::dynamic_none_classes

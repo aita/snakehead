@@ -17,22 +17,22 @@ f 38 50 12 on_one_path
 61 22 return y
 f 54 63 19 in_a_block
 65 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
-f 66 74 25 <lambda>
-f 77 85 25 <lambda>
-88 0 
-97 4 y: range = range(2)
-106 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
-g 111
-112 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
-g 116
-117 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
-g 121
-122 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
-136 26 try:
-138 27 print("no error", f())
-l 137 141
-143 29 print(e)
-l 142 145
-149 30 print(on_one_path(3), y)
-f 89 152 1 <module>
-156 0 
+f 66 73 25 <lambda>
+f 76 83 25 <lambda>
+86 0 
+95 4 y: range = range(2)
+104 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
+g 109
+110 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
+g 114
+115 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
+g 119
+120 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
+134 26 try:
+136 27 print("no error", f())
+l 135 139
+141 29 print(e)
+l 140 143
+147 30 print(on_one_path(3), y)
+f 87 150 1 <module>
+154 0 

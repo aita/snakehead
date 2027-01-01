@@ -52,27 +52,28 @@ str Box::show()
 }
 
 // L36: def count(self) -> int:
-Int Box::count()
+std::int64_t Box::count()
 {
-    return py::len(initorder::count);
+    return py::len(initorder::count).value();
 }
 
 // L41: def __init__(self, v: int) -> None:
-void Point::init_(Int v)
+void Point::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
 }
 
 // L44: def __eq__(self, other: object) -> bool:
 bool Point::eq_(Point* other)
 {
-    return this->v + py::len(initorder::ORIGIN) == other->v + py::len(initorder::ORIGIN);
+    return this->v + py::len(initorder::ORIGIN).value() == other->v +
+            py::len(initorder::ORIGIN).value();
 }
 
 // L47: def __hash__(self) -> int:
 Int Point::hash_()
 {
-    return this->v;
+    return py::small(this->v);
 }
 
 // L51: def helper() -> int:
@@ -82,10 +83,10 @@ SNK_SMALL Int helper()
 }
 
 // L67: def no_later() -> int:
-SNK_SMALL Int no_later()
+SNK_SMALL std::int64_t no_later()
 {
     Later* found = nullptr;
-    return found == none ? Int(0) : Int(1);
+    return (found == none ? Int(0) : Int(1)).value();
 }
 
 // L79: def load() -> int:
@@ -111,12 +112,12 @@ SNK_SMALL Int late_count()
 }
 
 // L94: def log(what: str) -> int:
-SNK_SMALL Int log(str what)
+SNK_SMALL std::int64_t log(str what)
 {
-    SNK_DEF("log", 94, Int);
+    SNK_DEF("log", 94, std::int64_t);
 
     py::print("top:", what);  SNK_CHECK(95);
-    return py::len(what);
+    return py::len(what).value();
 }
 
 // L99: def main() -> None:
@@ -143,7 +144,7 @@ void main()
     {
         auto&& held = initorder::SORTED;  SNK_KEEP(held);
         for (Point* p : held) {  SNK_KEEP(p); SNK_GC_POLL(104);
-            comp.append(p->v);
+            comp.append(py::small(p->v));
         }
     }
     py::print(initorder::FROM_HANDLER, initorder::FROM_CALLBACK, snk_u, comp, initorder::NO_LATER);
@@ -174,7 +175,7 @@ Int lambda_closure_1::operator()()
 
 Int lambda_closure_2::operator()(Point* p)
 {
-    return p->v;
+    return py::small(p->v);
 }
 
 // initorder.py's top, which the initialisation runs.
@@ -228,7 +229,7 @@ void snk_h_top()
 
     initorder::main();  SNK_CHECK(113);
     // L115: AFTER = log("after the main guard")
-    Int log_1 = initorder::log("after the main guard");  SNK_CHECK(115);
+    std::int64_t log_1 = initorder::log("after the main guard");  SNK_CHECK(115);
     initorder::AFTER = py::stored_global<Int>(log_1);  SNK_CHECK(115);
 }
 

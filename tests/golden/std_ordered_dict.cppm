@@ -8,6 +8,7 @@
 // collections.OrderedDict from snakehead's standard modules, against CPython's.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -56,11 +57,11 @@ export namespace snk::std_ordered_dict {
 struct LRU : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int size{};
+    std::int64_t size{};
     py::member<::snk::collections::OrderedDict<Int, str>> items{};
 
     // L34: def __init__(self, size: int) -> None:
-    SNK_SMALL void init_(Int size);
+    SNK_SMALL void init_(std::int64_t size);
 
     // L38: def get(self, k: int) -> str:
     str get(Int k);
@@ -72,7 +73,7 @@ struct LRU : Object {
 void show(::snk::collections::OrderedDict<str, Int>* o);
 
 // L11: def attempt(how: int) -> None:
-void attempt(Int how);
+void attempt(std::int64_t how);
 
 // L49: def main() -> None:
 void main();

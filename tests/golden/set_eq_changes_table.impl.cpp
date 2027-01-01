@@ -21,10 +21,10 @@ using py::Int, py::list, py::set, py::str;
 constexpr const char* snk_file_ = "set_eq_changes_table.py";
 
 // L4: def __init__(self, n: int, act: int) -> None:
-void K::init_(Int n, Int act)
+void K::init_(Int n, std::int64_t act)
 {
     this->n = py::stored<Int>(this, n);
-    this->act = py::stored<Int>(this, act);
+    this->act = act;
 }
 
 // L8: def __hash__(self) -> int:
@@ -70,7 +70,7 @@ void main()
                         const std::int64_t how_end_1 = py::range_block_end(how, 3, 1);
                         for (; how < how_end_1; how++) {  SNK_GC();
                             set_eq_changes_table::S.clear();
-                            set_eq_changes_table::S.add(py::init(py::make<K>(), 1, py::small(act)));
+                            set_eq_changes_table::S.add(py::init(py::make<K>(), 1, act));
                                     SNK_CHECK(37);
                             set_eq_changes_table::LOG.clear();
                             str r = "-";  SNK_KEEP(r);

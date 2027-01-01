@@ -80,63 +80,63 @@ l 313 317
 342 401 _counter: int = 0
 347 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_marked_none.cppm threads_marked_none.py
-32 8 class Leaf:
-45 14 class Slot:
+33 8 class Leaf:
+46 14 class Slot:
 file threads_marked_none.impl.cpp threads_marked_none.py
 31 9 def __init__(self, n: int) -> None:
 35 10 self.n = n
-37 11 self.text = f"leaf {n}"
-f 32 39 9 __init__
-42 15 def __init__(self, n: int) -> None:
-47 16 self.leaf: Leaf | None = Leaf(n)
-f 43 50 15 __init__
-53 24 def check(leaf: Leaf) -> None:
-59 25 if leaf.text != f"leaf {leaf.n}":
-62 26 WRONG.append("a leaf")
-f 54 64 24 check
-67 29 def move(shared: list[Slot], rounds: int) -> None:
-71 30 slots = [slot for slot in shared]
-82 31 held: dict[int, Leaf] = {}
-95 32 for r in range(rounds):
-108 34 slot = slots[r % 32]
-112 35 taken = slot.leaf
-113 36 slot.leaf = None
-114 37 if taken is not None:
-115 38 held[r % 32] = taken
-117 39 back = (r + 16) % 32
-118 40 if back in held:
-119 41 leaf = held.pop(back)
-120 42 check(leaf)
-122 43 slots[back].leaf = leaf
-133 34 slot = slots[r % 32]
-138 35 taken = slot.leaf
-139 36 slot.leaf = None
-140 37 if taken is not None:
-141 38 held[r % 32] = taken
-144 39 back = (r + 16) % 32
-146 40 if back in held:
-147 41 leaf = held.pop(back)
-148 42 check(leaf)
-150 43 slots[back].leaf = leaf
-157 44 for i in held:
-161 45 slots[i].leaf = held[i]
-167 44 for i in held:
-f 68 168 29 move
-171 2 """Threads that take objects out of shared ones and leave None there while the shared heap is marked (docs/design/threads-gc.md section
-185 19 MANY = [Slot(i) for i in range(600)]
-200 20 SLOTS = [[Slot(i) for i in range(32)] for _ in range(3)]
-219 21 WRONG: list[str] = []
-222 48 threads = [threading.Thread(target=move, args=(slots, 1500)) for slots in SLOTS]
-245 49 for t in threads:
-254 50 t.start()
-259 51 for t in threads:
-268 52 t.join()
-274 53 left = 0
-275 54 for slots in SLOTS:
-285 55 for slot in slots:
-294 56 if slot.leaf is not None:
-297 57 check(slot.leaf)
-302 58 left += 1
-310 59 print(WRONG[:3], left, len(MANY))
-f 172 313 1 <module>
-317 2 """Threads that take objects out of shared ones and leave None there while the shared heap is marked (docs/design/threads-gc.md section
+36 11 self.text = f"leaf {n}"
+f 32 37 9 __init__
+40 15 def __init__(self, n: int) -> None:
+45 16 self.leaf: Leaf | None = Leaf(n)
+f 41 47 15 __init__
+50 24 def check(leaf: Leaf) -> None:
+56 25 if leaf.text != f"leaf {leaf.n}":
+59 26 WRONG.append("a leaf")
+f 51 61 24 check
+64 29 def move(shared: list[Slot], rounds: int) -> None:
+68 30 slots = [slot for slot in shared]
+79 31 held: dict[int, Leaf] = {}
+92 32 for r in range(rounds):
+105 34 slot = slots[r % 32]
+109 35 taken = slot.leaf
+110 36 slot.leaf = None
+111 37 if taken is not None:
+112 38 held[r % 32] = taken
+114 39 back = (r + 16) % 32
+115 40 if back in held:
+116 41 leaf = held.pop(back)
+117 42 check(leaf)
+119 43 slots[back].leaf = leaf
+130 34 slot = slots[r % 32]
+135 35 taken = slot.leaf
+136 36 slot.leaf = None
+137 37 if taken is not None:
+138 38 held[r % 32] = taken
+141 39 back = (r + 16) % 32
+143 40 if back in held:
+144 41 leaf = held.pop(back)
+145 42 check(leaf)
+147 43 slots[back].leaf = leaf
+154 44 for i in held:
+158 45 slots[i].leaf = held[i]
+164 44 for i in held:
+f 65 165 29 move
+168 2 """Threads that take objects out of shared ones and leave None there while the shared heap is marked (docs/design/threads-gc.md section
+182 19 MANY = [Slot(i) for i in range(600)]
+197 20 SLOTS = [[Slot(i) for i in range(32)] for _ in range(3)]
+215 21 WRONG: list[str] = []
+218 48 threads = [threading.Thread(target=move, args=(slots, 1500)) for slots in SLOTS]
+241 49 for t in threads:
+250 50 t.start()
+255 51 for t in threads:
+264 52 t.join()
+270 53 left = 0
+271 54 for slots in SLOTS:
+281 55 for slot in slots:
+290 56 if slot.leaf is not None:
+293 57 check(slot.leaf)
+298 58 left += 1
+306 59 print(WRONG[:3], left, len(MANY))
+f 169 309 1 <module>
+313 2 """Threads that take objects out of shared ones and leave None there while the shared heap is marked (docs/design/threads-gc.md section

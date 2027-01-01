@@ -138,13 +138,10 @@ void Grid::copy_from(Grid* other)
 SNK_SMALL py::array<Int> canvas(Int width, Int height, Int fill)
 {
     SNK_DEF("canvas", 6, py::array<Int>);
-    SNK_ROOTS(width, height, fill, (list<Int>) value_1, (py::array<Int>) tmp_1);
 
     // L7: return array.array("B", [fill] * (width * height))
-    list<Int> value_1 = list<Int>{fill} * (width * height);
-            SNK_KEEP(value_1); SNK_DROP(fill, height, width); SNK_CHECK_GC(7);
-    py::array<Int> tmp_1 = py::array_of_list<Int, 'B'>(value_1);
-            SNK_KEEP(tmp_1); SNK_DROP(value_1); SNK_CHECK_GC(7);
+    list<Int> value_1 = list<Int>{fill} * (width * height);  SNK_CHECK(7); SNK_GC_WITH(value_1);
+    py::array<Int> tmp_1 = py::array_of_list<Int, 'B'>(value_1);  SNK_CHECK(7); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -355,7 +352,6 @@ void Shape::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->sides);
     py::trace(t, this->lengths);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Shape, "Shape", "__main__");
@@ -364,7 +360,6 @@ void Grid::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->w);
     py::trace(t, this->data);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Grid, "Grid", "__main__");
@@ -388,9 +383,7 @@ static const py::dyn::Method snk_dyn_Shape_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Shape_init_[] = {{"sides", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Shape_{&Shape::descriptor, snk_dyn_Shape_fields_, 2,
-        snk_dyn_Shape_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Shape*>(o)->dyn_attrs_; }, snk_dyn_Shape_init_,
-        1,
+        snk_dyn_Shape_methods_, 2, nullptr, 0, nullptr, snk_dyn_Shape_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Shape>(), a[0]))); },
         "Shape.__init__", 0, nullptr, 0, &py::dyn::clone_object<Shape>};
@@ -439,8 +432,7 @@ static const py::dyn::Method snk_dyn_Grid_methods_[] = {
 static const py::dyn::Param snk_dyn_Grid_init_[] =
         {{"w", 0, false}, {"h", 0, false}, {"data", 0, true}};
 static const py::dyn::ClassTable snk_dyn_Grid_{&Grid::descriptor, snk_dyn_Grid_fields_, 2,
-        snk_dyn_Grid_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Grid*>(o)->dyn_attrs_; }, snk_dyn_Grid_init_, 3,
+        snk_dyn_Grid_methods_, 3, nullptr, 0, nullptr, snk_dyn_Grid_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_int(a[1]);
         const auto a2_ = (py::dyn::missing(a[2])

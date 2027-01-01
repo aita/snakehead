@@ -18,4 +18,4 @@ def make(n: int) -> None: may raise ValueError, RecursionError, UnicodeEncodeErr
 def main() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyboardInterrupt; may allocate
-cpp-interface 68eed1a364899755d521a23469291711
+cpp-interface d214f15e9bb025fd90032019337dbee9

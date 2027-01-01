@@ -10,6 +10,7 @@
 // statement, a bare raise and `raise e` of one exception, and the module's top.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -30,16 +31,16 @@ export namespace snk::std_traceback_frames {
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L22: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L25: def get(self, i: int) -> int:
-    SNK_SMALL Int get(Int i);
+    SNK_SMALL Int get(std::int64_t i);
 
     // L29: def twice(self, i: int) -> int:
-    SNK_SMALL Int twice(Int i);
+    SNK_SMALL Int twice(std::int64_t i);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -54,10 +55,10 @@ list<Int> lines(py::Traceback* tb);
 list<str> names(BaseException* e);
 
 // L33: def fails(k: int) -> bool:
-bool fails(Int k);
+bool fails(std::int64_t k);
 
 // L39: def cleanup(k: int) -> int:
-Int cleanup(Int k);
+Int cleanup(std::int64_t k);
 
 // L46: def handler_raises() -> None:
 void handler_raises();

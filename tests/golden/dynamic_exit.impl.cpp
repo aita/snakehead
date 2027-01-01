@@ -373,13 +373,13 @@ Int fin(W* m)
 }
 
 // L81: def callit(o):
-SNK_SMALL Any callit(Any o)
+SNK_SMALL Any callit(W* o)
 {
     SNK_DEF("callit", 81, Any);
 
     static constinit const py::dyn::Site site_exit_1{"__exit__"};  SNK_ROOTS(o, (Any) tmp_1);
     // L82: return o.__exit__(1, "two", [3])
-    Any tmp_1 = py::dyn::callmethod(site_exit_1, o,
+    Any tmp_1 = py::dyn::callmethod(site_exit_1, py::box(o),
             {py::box(Int(1)), py::box(str("two")), py::box(list<Any>{py::box(Int(3))})});
             SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(82);
     return tmp_1;
@@ -429,7 +429,6 @@ void snk_h_top()
                     (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4,
                     (py::shadow::ErasedWide) held_5, (str) tmp_12, (Keep*) keep_1);
     py::stack<Mixed> mixed_obj;  SNK_KEEP(mixed_obj);
-    dynamic_exit::w = py::stored_global<Any>(py::dyn::unbound());
 
     // L66: for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
     //          go(W(r))
@@ -508,18 +507,17 @@ void snk_h_top()
                 SNK_KEEP(tmp_10); SNK_CHECK_GC(76);
         py::print(tmp_9, tmp_10);  SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(76);
     } SNK_END_TRY
-    dynamic_exit::w = py::stored_global<Any>(py::box(py::init(py::make<W>(), py::box(Int(5)))));
-            SNK_GC();
+    dynamic_exit::w = py::stored_global<W*>(py::init(py::make<W>(), py::box(Int(5))));  SNK_GC();
     // L78: print(w.__exit__(None, None, None))
-    Any tmp_11 = py::dyn::callmethod(site_exit_1, dynamic_exit::w, {Any(), Any(), Any()});
+    Any tmp_11 = py::dyn::callmethod(site_exit_1, py::box(dynamic_exit::w), {Any(), Any(), Any()});
             SNK_KEEP(tmp_11); SNK_CHECK_GC(78);
     py::print(tmp_11);  SNK_DROP(tmp_11); SNK_CHECK_GC(78);
 
     // L85: print(callit(W(7)), callit(V("s")))
-    Any held85 = dynamic_exit::callit(py::box(py::init(py::make<W>(), py::box(Int(7)))));
+    Any held85 = dynamic_exit::callit(py::init(py::make<W>(), py::box(Int(7))));
             SNK_KEEP(held85); SNK_CHECK_GC(85);
 
-    Any held85_2 = dynamic_exit::callit(py::box(py::init(py::make<V>(), py::box(str("s")))));
+    Any held85_2 = dynamic_exit::callit(py::init(py::make<V>(), py::box(str("s"))));
             SNK_KEEP(held85_2); SNK_CHECK_GC(85);
 
     py::print_in_turn(held85, held85_2);  SNK_DROP(held85_2, held85); SNK_CHECK_GC(85);
@@ -590,28 +588,26 @@ void snk_h_init()
     }
 }
 
-// L0: """The __exit__ of dynamic code: it takes any object and swallows the exception by the truth
-//         of what it returns, asked while the exception is handled.""" class T:
+// L66: for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_exit::snk_h_init();  SNK_CHECK(0);
+    dynamic_exit::snk_h_init();  SNK_CHECK(66);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void T::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void T::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(T, "T", "__main__");
+const py::GcType T::gc_type{sizeof(T), nullptr, nullptr, false, 0, &T::descriptor};
+const py::Descriptor T::descriptor{"T", nullptr, &T::gc_type, "__main__",
+        py::type_id("__main__", "T"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<T>};
 
 void W::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->r);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(W, "W", "__main__");
@@ -627,31 +623,30 @@ const py::Descriptor V::descriptor{"V", &W::descriptor, &V::gc_type, "__main__",
         py::type_id("__main__", "V"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<V>, 1, py::ancestors<W>};
 
-void Mixed::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Mixed::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Mixed, "Mixed", "__main__");
+const py::GcType Mixed::gc_type{sizeof(Mixed), nullptr, nullptr, false, 0, &Mixed::descriptor};
+const py::Descriptor Mixed::descriptor{"Mixed", nullptr, &Mixed::gc_type, "__main__",
+        py::type_id("__main__", "Mixed"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Mixed>};
 
-void Bools::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Bools::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Bools, "Bools", "__main__");
+const py::GcType Bools::gc_type{sizeof(Bools), nullptr, nullptr, false, 0, &Bools::descriptor};
+const py::Descriptor Bools::descriptor{"Bools", nullptr, &Bools::gc_type, "__main__",
+        py::type_id("__main__", "Bools"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Bools>};
 
-void Nones::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Nones::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Nones, "Nones", "__main__");
+const py::GcType Nones::gc_type{sizeof(Nones), nullptr, nullptr, false, 0, &Nones::descriptor};
+const py::Descriptor Nones::descriptor{"Nones", nullptr, &Nones::gc_type, "__main__",
+        py::type_id("__main__", "Nones"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Nones>};
 
 void Keep::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->seen);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Keep, "Keep", "__main__");
@@ -676,7 +671,7 @@ static const py::dyn::Method snk_dyn_T_methods_[] = {
          return py::box(static_cast<T*>(o)->snk_u_ZuZubool_Zu()); }},
 };
 static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, snk_dyn_T_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<T>())); }, "T", 0, nullptr, 0,
         &py::dyn::clone_object<T>};
@@ -701,8 +696,7 @@ static const py::dyn::Method snk_dyn_W_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_W_init_[] = {{"r", 0, false}};
 static const py::dyn::ClassTable snk_dyn_W_{&W::descriptor, snk_dyn_W_fields_, 1,
-        snk_dyn_W_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<W*>(o)->dyn_attrs_; }, snk_dyn_W_init_, 1,
+        snk_dyn_W_methods_, 3, nullptr, 0, nullptr, snk_dyn_W_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<W>(), a[0]))); },
         "W.__init__", 0, nullptr, 0, &py::dyn::clone_object<W>};
@@ -735,8 +729,7 @@ static const py::dyn::Method snk_dyn_Mixed_methods_[] = {
         py::dyn::to_object<BaseException>(a[1], true)); }},
 };
 static const py::dyn::ClassTable snk_dyn_Mixed_{&Mixed::descriptor, nullptr, 0,
-        snk_dyn_Mixed_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Mixed*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Mixed_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Mixed>())); }, "Mixed", 0, nullptr, 0,
         &py::dyn::clone_object<Mixed>};
@@ -753,8 +746,7 @@ static const py::dyn::Method snk_dyn_Bools_methods_[] = {
          return py::box(static_cast<Bools*>(o)->exit_(a[0], a[1], a[2])); }},
 };
 static const py::dyn::ClassTable snk_dyn_Bools_{&Bools::descriptor, nullptr, 0,
-        snk_dyn_Bools_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Bools*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Bools_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Bools>())); }, "Bools", 0, nullptr, 0,
         &py::dyn::clone_object<Bools>};
@@ -771,8 +763,7 @@ static const py::dyn::Method snk_dyn_Nones_methods_[] = {
          static_cast<Nones*>(o)->exit_(a[0], a[1], a[2]); return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Nones_{&Nones::descriptor, nullptr, 0,
-        snk_dyn_Nones_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Nones*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Nones_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Nones>())); }, "Nones", 0, nullptr, 0,
         &py::dyn::clone_object<Nones>};
@@ -795,8 +786,7 @@ static const py::dyn::Method snk_dyn_Keep_methods_[] = {
          return static_cast<Keep*>(o)->exit_(a[0], a[1], a[2]); }},
 };
 static const py::dyn::ClassTable snk_dyn_Keep_{&Keep::descriptor, snk_dyn_Keep_fields_, 1,
-        snk_dyn_Keep_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Keep*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Keep_methods_, 3, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Keep>()))); },
         "Keep.__init__", 0, nullptr, 0, &py::dyn::clone_object<Keep>};

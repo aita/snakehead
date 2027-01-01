@@ -14,6 +14,7 @@ module;
 module dynamic_none_classes;
 
 import snakehead;
+import _dyn_docs;
 
 namespace snk::dynamic_none_classes {
 
@@ -31,15 +32,34 @@ SNK_SMALL void P::init_(Int n)
 }
 
 // L9: class P:
-SNK_SMALL str P::repr_()
+str P::repr_()
 {
     SNK_DEF("__repr__", 9, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this);
+    py::Unrooted unrooted_;
+            SNK_ROOTS(this, (Any) snk_u, (Any) module_of_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
+                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
+    // L9: class P:
+    //         def __init__(self, n: int) -> None:
+    //             self.n = n
 
-    return py::format("<", py::type_attr_module(py::type_of(this)), ".",
-            py::type_attr_name(py::type_of(this)), " object at ",
-            py::format_int(py::id_of(this), "#x"), ">");
+    Any snk_u = py::box(str("<"));  SNK_KEEP(snk_u); SNK_GC();
+    Any module_of_1 = ::snk::_dyn_docs::module_of(py::box(py::type_of(this)));
+            SNK_KEEP(module_of_1); SNK_CHECK_GC(9);
+    Any tmp_1 = py::dyn::add(snk_u, module_of_1);
+            SNK_KEEP(tmp_1); SNK_DROP(module_of_1, snk_u); SNK_CHECK(9);
+    Any tmp_2 = py::dyn::add(tmp_1, py::box(str(".")));
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(9);
+    Any tmp_3 = py::dyn::add(tmp_2, py::box(py::type_attr_name(py::type_of(this))));
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(9);
+    Any tmp_4 = py::dyn::add(tmp_3, py::box(str(" object at ")));
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(9);
+    Any tmp_5 = py::dyn::add(tmp_4, py::box(py::format_int(py::id_of(this), "#x")));
+            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(9);
+    Any tmp_6 = py::dyn::add(tmp_5, py::box(str(">")));
+            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(9);
+    str tmp_7 = py::dyn::to_str(tmp_6);  SNK_CHECK(9);
+    return tmp_7;
 }
 
 // (the __init__ @dataclass generates)
@@ -199,13 +219,27 @@ Int lambda_closure_0::operator()(Optional<Int> q)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (D*) print_arg0, (D*) print_arg1, (D*) print_arg2,
-            (py::shadow::ErasedWide) held, (Base*) b_item_1, (Base*) b_1, (str) held65, (Base*) b_2,
-            (str) held65_2, (Base*) b_3, (str) held65_3, (Base*) b_4, (Any) held65_4, (Prop*) p_1,
-            (Prop*) p_2, (Prop*) p_3, (Prop*) p_4, (Optional<Int>) value_1, (Int) cb_1, (Int) cb_2);
+    SNK_ROOTS((py::stack<P>) p_obj, (Any) module_1, (Any) tmp_1, (D*) print_arg0, (D*) print_arg1,
+            (D*) print_arg2, (py::shadow::ErasedWide) held, (Base*) b_item_1, (Base*) b_1,
+            (str) held65, (Base*) b_2, (str) held65_2, (Base*) b_3, (str) held65_3, (Base*) b_4,
+            (Any) held65_4, (Prop*) p_1, (Prop*) p_2, (Prop*) p_3, (Prop*) p_4,
+            (Optional<Int>) value_1, (Int) cb_1, (Int) cb_2);
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
     static constinit const py::dyn::Site site_get_1{"get"};
+    ::snk::_dyn_docs::snk_h_init();  SNK_CHECK_GC(5);
+    // L5: from dataclasses import dataclass
+    Any module_1 = py::box(str("__main__"));  SNK_KEEP(module_1); SNK_GC();
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
+            {py::box(str("Base")), Any(), py::box(str("Base.get")), Any(), py::box(str("Base.run")),
+            Any(), py::box(str("Below")), Any(), py::box(str("Below.get")), Any(),
+            py::box(str("Below.run")), Any(), py::box(str("P")), Any(), py::box(str("P.__init__")),
+            Any(), py::box(str("P.__repr__")), Any(), py::box(str("Prop")), Any(),
+            py::box(str("Prop.__init__")), Any(), py::box(str("Prop.v")), Any(), py::box(str("cb")),
+            Any(), py::box(str("num")), Any(), py::box(str("one")), Any(), py::box(str("outer")),
+            Any(), py::box(str("outer.<locals>.inner")), Any(), py::box(str("tried")), Any()});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
+    ::snk::_dyn_docs::note(module_1, tmp_1);  SNK_CHECK(5);
 
     // L63: print(D(), D(1), D(b=None, g=None))
     D* print_arg0 = py::init_rooted(py::make<D>(), Optional<Int>{py::nothing},
@@ -258,7 +292,9 @@ void snk_h_top()
     Prop* p_4 = dynamic_none_classes::p;  SNK_KEEP(p_4);
     Optional<Int> value_1 = p_4->v();  SNK_KEEP(value_1);
     SNK_REQUIRE(py::not_none_or(value_1, "unsupported operand type(s) for +: 'NoneType' and 'int'"),
-            70);  SNK_DROP(p_1, p_2, p_3, p_4, print_arg0, print_arg1, print_arg2); SNK_GC();
+            70);
+            SNK_DROP(module_1, p_1, p_2, p_3, p_4, print_arg0, print_arg1, print_arg2);
+            SNK_DROP(tmp_1); SNK_GC();
     py::print(py::not_none(value_1) + 1);  SNK_DROP(value_1); SNK_CHECK_GC(70);
 
     dynamic_none_classes::outer(Optional<Int>{py::nothing});  SNK_CHECK(80);
@@ -295,12 +331,12 @@ void snk_h_init()
     }
 }
 
-// L63: print(D(), D(1), D(b=None, g=None)) for b in [Base(), Below()]:
+// L5: from dataclasses import dataclass from typing import Callable class P:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_none_classes::snk_h_init();  SNK_CHECK(63);
+    dynamic_none_classes::snk_h_init();  SNK_CHECK(5);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -308,7 +344,6 @@ void snk_h_start()
 void P::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");
@@ -320,27 +355,26 @@ void D::trace_fields(py::Tracer& t) const
     py::trace(t, this->c);
     py::trace(t, this->e);
     py::trace(t, this->g);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, nullptr, false, 0, &D::descriptor};
 const py::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
         py::type_id("__main__", "D"), py::Kind::Class, 0, py::object_offset_of<D>};
 
-void Base::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Base::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Base, "Base", "__main__");
+const py::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
+const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
+        py::type_id("__main__", "Base"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Base>};
 
 void Below::trace_fields(py::Tracer& t) const
 {
     Base::trace_fields(t);
 }
 
-const py::GcType Below::gc_type{sizeof(Below), &py::trace_object<Below>, Base::gc_type.finalize,
-        false, 0, &Below::descriptor};
+const py::GcType Below::gc_type{sizeof(Below), nullptr, Base::gc_type.finalize, false, 0,
+        &Below::descriptor};
 const py::Descriptor Below::descriptor{"Below", &Base::descriptor, &Below::gc_type, "__main__",
         py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Below>, 1, py::ancestors<Base>};
@@ -348,7 +382,6 @@ const py::Descriptor Below::descriptor{"Below", &Base::descriptor, &Below::gc_ty
 void Prop::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->_v);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Prop, "Prop", "__main__");
@@ -375,8 +408,7 @@ static const py::dyn::Method snk_dyn_P_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_P_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1,
-        snk_dyn_P_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, snk_dyn_P_init_, 1,
+        snk_dyn_P_methods_, 2, nullptr, 0, nullptr, snk_dyn_P_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a0_))); },
@@ -432,8 +464,7 @@ static const py::dyn::DataField snk_dyn_D_data_[] = {
     {"g", 15},
 };
 static const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, snk_dyn_D_fields_, 5, nullptr, 0,
-        snk_dyn_D_attrs_, 5, [](Object* o) -> Any* { return &static_cast<D*>(o)->dyn_attrs_; },
-        snk_dyn_D_init_, 5,
+        snk_dyn_D_attrs_, 5, nullptr, snk_dyn_D_init_, 5,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
@@ -470,8 +501,7 @@ static const py::dyn::Method snk_dyn_Base_methods_[] = {
          return py::dyn::boxed(static_cast<Base*>(o)->get()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Base_{&Base::descriptor, nullptr, 0, snk_dyn_Base_methods_,
-        2, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Base*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Base>())); }, "Base", 0, nullptr, 0,
         &py::dyn::clone_object<Base>};
@@ -514,8 +544,7 @@ static const py::dyn::Field snk_dyn_Prop_attrs_[] = {
         if (!py::raised()) static_cast<Prop*>(o)->snk_h_set_v(x_); }},
 };
 static const py::dyn::ClassTable snk_dyn_Prop_{&Prop::descriptor, snk_dyn_Prop_fields_, 1,
-        snk_dyn_Prop_methods_, 1, snk_dyn_Prop_attrs_, 1,
-        [](Object* o) -> Any* { return &static_cast<Prop*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Prop_methods_, 1, snk_dyn_Prop_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Prop>()))); },
         "Prop.__init__", 0, nullptr, 0, &py::dyn::clone_object<Prop>};

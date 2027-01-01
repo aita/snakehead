@@ -5,8 +5,8 @@
 //
 //   SNAKEHEAD_VM_LINKED_HOST        a program's host glue (`snakehead run` writes it): its natives and classes
 //   SNAKEHEAD_VM_LINKED_SYSTEM      the system's functions that stdlib/ calls (system.py writes them)
-//   SNAKEHEAD_VM_LINKED_PROGRAM     the glue has the program's image (build(main=...))
-//   SNAKEHEAD_VM_LINKED_RUNNER      the glue has the host's function that runs the body (build(runner=...))
+//   SNAKEHEAD_VM_LINKED_PROGRAM     the glue has the program's image (main in [host])
+//   SNAKEHEAD_VM_LINKED_RUNNER      the glue has the host's function that runs the body (runner in [host])
 //   SNAKEHEAD_VM_LINKED_STACK_LEFT  the platform says how much of the C stack is left (runtime/mcu)
 #include <cstddef>
 #include <cstdint>

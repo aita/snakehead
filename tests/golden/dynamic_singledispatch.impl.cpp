@@ -270,9 +270,9 @@ SNK_SMALL Any snk_u_Zudecorated_ZuZd_5(Any s)
     static constinit const py::dyn::Site site_a_1{"a"};  SNK_ROOTS(s, (Any) tmp_1, (Any) tmp_2);
     // L36: return s.a ** 2
     Any tmp_1 = py::dyn::is_exactly<Sq>(s) ? py::dyn::as_a<Sq>(s)->a
-            : py::dyn::getattr(site_a_1, s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
-    Any tmp_2 = py::dyn::arith(py::dyn::Op(7), tmp_1, py::box(Int(2)));
-            SNK_KEEP(tmp_2); SNK_DROP(s, tmp_1); SNK_CHECK_GC(36);
+            : py::dyn::getattr(site_a_1, s);  SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(36);
+    Any tmp_2 = py::dyn::power(tmp_1, py::box(Int(2)));
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(36);
     return tmp_2;
 }
 

@@ -62,60 +62,85 @@ file operator_.cppm ../../stdlib/operator.py
 50 61 def sub[T: (int, float)](a: T, b: T, /) -> T:
 52 63 return a - b
 file operator_.impl.cpp ../../stdlib/operator.py
+file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
+file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
+file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
+27 6 from _dyn_class_parts import attributes
+31 0 
+34 8 _noted = {}
+40 6 from _dyn_class_parts import attributes
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
-37 18 def reduce(function, iterable, initial=_missing, /):
-41 19 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
-48 18 def reduce(function, iterable, initial=_missing, /):
-52 20 try:
-54 21 it = iter(iterable)
-l 53 56
-58 23 raise TypeError("reduce() arg 2 must support iteration") from None
-l 57 61
-68 24 if initial is _missing:
-70 25 value = next(it, _missing)
-74 26 if value is _missing:
-77 27 raise TypeError("reduce() of empty iterable with no initial value")
-81 29 value = initial
-87 30 for element in it:
-90 31 value = function(value, element)
-93 32 return value
-97 0 
-107 15 _missing = object()
-110 18 def reduce(function, iterable, initial=_missing, /):
-114 35 _kwd_mark = (object(),)
-121 0 
+39 21 def reduce(function, iterable, initial=_missing, /):
+43 22 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
+50 21 def reduce(function, iterable, initial=_missing, /):
+54 23 try:
+56 24 it = iter(iterable)
+l 55 58
+60 26 raise TypeError("reduce() arg 2 must support iteration") from None
+l 59 63
+70 27 if initial is _missing:
+72 28 value = next(it, _missing)
+76 29 if value is _missing:
+79 30 raise TypeError("reduce() of empty iterable with no initial value")
+83 32 value = initial
+89 33 for element in it:
+92 34 value = function(value, element)
+95 35 return value
+99 15 from _dyn_class_parts import attributes as _attributes
+103 16 from _dyn_docs import doc_of as _doc_of
+104 0 
+110 18 _missing = object()
+113 21 def reduce(function, iterable, initial=_missing, /):
+117 38 _kwd_mark = (object(),)
+122 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+129 15 from _dyn_class_parts import attributes as _attributes
 file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
-39 46 def accumulate(iterable, func=None, *, initial=None):
-90 246 def _starred(function, iterable):
+42 49 class accumulate:
+63 357 class starmap:
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
-44 55 for element in it:
-46 56 total = total + element if func is None else func(total, element)
-63 57 yield total
-91 47 """Return series of accumulated sums (or other binary function results)."""
-95 48 it = iter(iterable)
-97 49 total = initial
-98 50 if initial is None:
-100 51 total = next(it, _missing)
-105 52 if total is _missing:
-108 53 return
-114 54 yield total
-120 55 for element in it:
-170 247 for args in iterable:
-171 248 try:
-172 249 value = function(*args)
-l 172 185
-187 251 return
-l 186 189
-190 248 try:
-199 252 yield value
-227 247 for args in iterable:
-273 22 def _starmap(function: Any, iterable: Any, /) -> Any: ...
-289 241 def starmap(function, iterable, /):
-294 243 return _starmap(function, iterable) or _starred(function, iterable)
-304 0 
-311 17 _missing = object()
-317 0 
+37 360 def __init__(self, function, iterable, /):
+42 361 self._snk_items = _starmap(function, iterable)
+44 362 self._snk_function = function
+46 363 self._snk_it = iter(iterable) if self._snk_items is None else None
+57 365 def __iter__(self):
+59 366 return self
+63 368 def __next__(self):
+68 369 if self._snk_items is not None:
+72 370 return next(self._snk_items)
+75 371 args = next(self._snk_it)
+77 372 return self._snk_function(*args)
+87 52 def __init__(self, iterable, func=None, *, initial=None):
+92 53 self._snk_it = iter(iterable)
+94 54 self._snk_func = func
+95 55 self._snk_total = _missing
+96 56 self._snk_initial = initial
+100 58 def __iter__(self):
+102 59 return self
+106 61 def __next__(self):
+110 62 total = self._snk_total
+122 63 if total is _missing:
+124 64 if self._snk_initial is not None:
+125 65 self._snk_total = self._snk_initial
+128 67 self._snk_total = next(self._snk_it)
+131 68 return self._snk_total
+138 69 for element in self._snk_it:
+141 70 func = self._snk_func
+143 71 self._snk_total = total = total + element if func is None else func(total, element)
+154 72 return total
+158 73 raise StopIteration
+166 25 def _starmap(function: Any, iterable: Any, /) -> Any: ...
+180 0 
+188 20 _missing = object()
+192 114 _nothing = iter(())
+198 0 
+g 261
+g 267
+g 270
+g 300
+g 303
+g 306
 file _dyn_math.cppm ../../stdlib/_dyn_math.py
 file _dyn_math.impl.cpp ../../stdlib/_dyn_math.py
 23 6 def prod(iterable, /, *, start=1):
@@ -133,17 +158,17 @@ file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 75 61 return a - b
 file dynamic_flow_containers_leave.cppm dynamic_flow_containers_leave.py
 26 11 class V:
-42 19 class S:
-58 27 class N:
-74 35 class R:
-93 46 class T:
-109 54 class D:
-125 62 class L:
-141 70 class A:
-157 78 class Box:
-170 112 class Kept:
-186 120 class Dropper:
-198 125 class Own(Exception):
+41 19 class S:
+56 27 class N:
+71 35 class R:
+89 46 class T:
+104 54 class D:
+119 62 class L:
+134 70 class A:
+149 78 class Box:
+161 112 class Kept:
+176 120 class Dropper:
+187 125 class Own(Exception):
 file dynamic_flow_containers_leave.impl.cpp dynamic_flow_containers_leave.py
 34 12 def __init__(self, x):
 36 13 self.x = x
@@ -204,75 +229,73 @@ f 347 356 121 __delitem__
 370 84 print(repr(x), type(x).__name__)
 f 366 374 83 show
 377 0 
-416 5 import functools
-417 6 import itertools
-418 0 
-421 87 show((V(1) + 2.5).x)
-425 88 show(functools.reduce(operator.add, [V(1), 2]).x)
-g 431
-432 88 show(functools.reduce(operator.add, [V(1), 2]).x)
-439 89 show((S(1) + 2).x)
-443 90 show(functools.reduce(operator.add, [S(1), "abc", "de"]).x)
-g 449
-450 90 show(functools.reduce(operator.add, [S(1), "abc", "de"]).x)
-458 91 show((N(1) - 2).x)
-462 92 show([q.x for q in itertools.starmap(operator.sub, [(N(1), "a")])])
-g 470
-471 92 show([q.x for q in itertools.starmap(operator.sub, [(N(1), "a")])])
-485 93 show((2 * R(1)).x)
-490 94 show((R(1) * 2).x)
-494 95 show(math.prod([R(4)], start=2.5).x)
-500 96 show((T(1) + 2.5).x)
-504 97 show(functools.reduce(operator.add, (T(1), 2)).x)
-g 510
-511 97 show(functools.reduce(operator.add, (T(1), 2)).x)
-519 98 show((D(1) + 2.5).x)
-522 99 held = {"k": [D(1), 2]}
-528 100 show(functools.reduce(operator.add, held["k"]).x)
-g 534
-535 100 show(functools.reduce(operator.add, held["k"]).x)
-543 101 show((L(1) + 2.5).x)
-546 102 box = Box([L(1)])
-549 103 box.xs.append(2)
-552 104 show(functools.reduce(operator.add, box.xs).x)
-g 558
-559 104 show(functools.reduce(operator.add, box.xs).x)
-565 105 show((A(1) + 2.5).x)
-568 106 mixed = [A(1), 2]
-573 107 mixed = mixed if len(mixed) > 1 else 3
-579 108 show([getattr(q, "x", q) for q in itertools.accumulate(mixed, operator.add)])
-g 587
-588 108 show([getattr(q, "x", q) for q in itertools.accumulate(mixed, operator.add)])
-l 598 603
-l 604 605
-609 130 print((Kept(1) + 2.5).x)
-612 131 d = Dropper()
-613 132 del d[Kept(4)]
-615 133 try:
-617 134 raise Own(Kept(5))
-l 616 619
-621 136 print(e.n, operator.add(e.args[0], 2).x)
-l 620 631
-f 378 632 1 <module>
-636 0 
-g 770
-g 773
-g 792
-g 795
-g 814
-g 817
-g 837
-g 840
-g 843
-g 864
-g 867
-g 888
-g 891
-g 910
-g 913
-g 932
-g 935
+418 5 import functools
+419 6 import itertools
+420 0 
+423 87 show((V(1) + 2.5).x)
+427 88 show(functools.reduce(operator.add, [V(1), 2]).x)
+g 433
+434 88 show(functools.reduce(operator.add, [V(1), 2]).x)
+441 89 show((S(1) + 2).x)
+445 90 show(functools.reduce(operator.add, [S(1), "abc", "de"]).x)
+g 451
+452 90 show(functools.reduce(operator.add, [S(1), "abc", "de"]).x)
+460 91 show((N(1) - 2).x)
+464 92 show([q.x for q in itertools.starmap(operator.sub, [(N(1), "a")])])
+g 472
+473 92 show([q.x for q in itertools.starmap(operator.sub, [(N(1), "a")])])
+488 93 show((2 * R(1)).x)
+493 94 show((R(1) * 2).x)
+497 95 show(math.prod([R(4)], start=2.5).x)
+503 96 show((T(1) + 2.5).x)
+507 97 show(functools.reduce(operator.add, (T(1), 2)).x)
+g 513
+514 97 show(functools.reduce(operator.add, (T(1), 2)).x)
+522 98 show((D(1) + 2.5).x)
+525 99 held = {"k": [D(1), 2]}
+531 100 show(functools.reduce(operator.add, held["k"]).x)
+g 537
+538 100 show(functools.reduce(operator.add, held["k"]).x)
+546 101 show((L(1) + 2.5).x)
+549 102 box = Box([L(1)])
+552 103 box.xs.append(2)
+555 104 show(functools.reduce(operator.add, box.xs).x)
+g 561
+562 104 show(functools.reduce(operator.add, box.xs).x)
+568 105 show((A(1) + 2.5).x)
+571 106 mixed = [A(1), 2]
+576 107 mixed = mixed if len(mixed) > 1 else 3
+582 108 show([getattr(q, "x", q) for q in itertools.accumulate(mixed, operator.add)])
+g 590
+591 108 show([getattr(q, "x", q) for q in itertools.accumulate(mixed, operator.add)])
+611 130 print((Kept(1) + 2.5).x)
+614 131 d = Dropper()
+615 132 del d[Kept(4)]
+617 133 try:
+619 134 raise Own(Kept(5))
+l 618 621
+623 136 print(e.n, operator.add(e.args[0], 2).x)
+l 622 633
+f 378 634 1 <module>
+638 0 
+g 763
+g 766
+g 784
+g 787
+g 805
+g 808
+g 827
+g 830
+g 833
+g 852
+g 855
+g 874
+g 877
+g 895
+g 898
+g 916
+g 919
+g 937
 g 955
-g 974
-g 977
-g 992
+g 958
+g 972

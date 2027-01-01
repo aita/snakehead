@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -141,7 +142,7 @@ list<Int> rest(K* k);
 list<Int> by_break();
 
 // L31: def leave(k: K) -> int:
-Int leave(K* k);
+std::int64_t leave(K* k);
 
 // L38: def by_return() -> list[int]:
 SNK_SMALL list<Int> by_return();

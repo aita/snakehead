@@ -1,0 +1,8 @@
+snakehead-sourcemap 1
+file dynamic_enum_member_typed.cppm dynamic_enum_member_typed.py
+file dynamic_enum_member_typed.impl.cpp dynamic_enum_member_typed.py
+27 11 xs = [A.name, "a", 1]
+36 12 xs.append(2.5)
+38 13 print(xs)
+f 28 39 1 <module>
+43 11 xs = [A.name, "a", 1]

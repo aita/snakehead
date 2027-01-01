@@ -7,11 +7,11 @@ class Held: heap
 class Bound: heap
   field held: Held
   def __init__() -> None: may raise RecursionError; may allocate
-  def go() -> None: may allocate
+  def go() -> None: noalloc
 class Own: heap
   field n: int
   def __init__(n: int) -> None: noalloc; escapes n
 def main() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
 def $init() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
 def $start() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
-cpp-interface 74e6b4e816ddeaa2998b995d670a6fb7
+cpp-interface ccac917378d5906c1bf1cb185637dab8
