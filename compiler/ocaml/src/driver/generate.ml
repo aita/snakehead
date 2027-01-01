@@ -225,6 +225,8 @@ let generate ?program ?(loadable = false) ?(project = Semantic.Project.empty) ?(
       let out = Syntax.Timing.phase ~m:m.mod_name "lower" (fun () ->
           Semantic.Settled.during @@ fun () ->
           Semantic.Runtime_calls.keeping_classes @@ fun () ->
+          (* (a record of the facts read has each of them) *)
+          (if !Syntax.Timing.enabled then (fun f -> f ()) else Semantic.Effects.keeping_answers) @@ fun () ->
           Lowering.Decls.lower_module ?entry:(if root then project.entry else None) ?runner:project.runner ~program_file:(if project.source_path then file else "")
             ~hand_written_main:((not root) || project.main <> None)
             ~registered:(Lowering.Register_cpp.wanted project.register m) m) in

@@ -594,6 +594,7 @@ let analyse_once ~trial ~again (p : program) =
     ~may_raise:(fun e -> Effects.expr_raises e <> []);
   Closure_frames.run p;
   if Hashtbl.length Types.dynamic_mods > 0 || Sys.getenv_opt "SNAKEHEAD_GIVEN" <> None then Given.run p;
+  Effects.keeping_answers @@ fun () ->   (* (what each function raises is found) *)
   let judged rule =
     let warned = !Syntax.Diag.warnings in
     match rule p with

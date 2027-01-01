@@ -325,15 +325,21 @@ let is_script_recursive_func (f : func) = Hashtbl.mem script_recursive (func_key
 let is_script_recursive_meth (m : meth) = Hashtbl.mem script_recursive (meth_key m)
 
 (* [a], and what [b] has beside it, in [b]'s order. (Sets of a large program's exceptions are joined at every expression: the classes of [a]
-   are marked, each join with a number of its own, and no list is searched.) *)
+   are marked, each join with a number of its own, and no list is searched. The sets joined last are remembered with what they
+   are in: the same callee's is met again and again in one body.) *)
+let joined_in : cls list ref = ref [] and joined : cls list list ref = ref []
 let union (a : cls list) (b : cls list) =
   if a == b || b = [] then a
   else if a = [] && (match b with [ _ ] -> true | _ -> false) then b
+  else if a == !joined_in && List.memq b !joined then a
   else begin
     let mark = new_mark () in
     List.iter (fun (c : cls) -> c.cmark <- mark) a;
     let more = List.filter (fun (c : cls) -> c.cmark <> mark && (c.cmark <- mark; true)) b in
-    if more = [] then a else if a = [] then more else a @ more
+    let r = if more = [] then a else if a = [] then more else a @ more in
+    joined := b :: (if a == !joined_in && List.compare_length_with !joined 8 < 0 then !joined else []);
+    joined_in := r;
+    r
   end
 
 (* Answers about a class that do not change within a computation ([keeping], raises_and_fails), which asks them of every
@@ -424,10 +430,13 @@ let rec hashed_in (t : ty) =
 
 (* What a generated method runs on the fields of its class: the same method of each object the
    fields may hold, and for __eq__ the __hash__ of the keys it looks up. *)
-let generated_callees n =
+let generated_callees ~(group : string list -> cls list -> Callgraph.node) n =
   let c, name = Hashtbl.find generated_of n in
+  (* (two fields of one type run the same: classes_in gives one list for it) *)
+  let met = ref [] in
+  let once (l : cls list) = if l = [] || List.memq l !met then [] else (met := l :: !met; [ group [ name ] l ]) in
   let runs (f : field) =
-    List.concat_map (fun k -> runtime_runs k name) (classes_in f.fty)
+    once (classes_in f.fty)
     @ (if name = "__repr__" then List.map (fun f -> Callgraph.F f) (enum_texts ~repr:true f.fty) else [])
     @ (if name = "__eq__" then List.concat_map (fun k -> runtime_runs k "__hash__") (hashed_in f.fty) else []) in
   List.concat_map runs (generic_of c).dfields
@@ -2213,7 +2222,9 @@ let with_overrides (m : meth) =
    the test; 3.12 does); what a host function that re-enters script code may run (an override
    of a host class's virtual method, a function value passed to the host); and from
    [first_value] on, one per function type called as a value: any function value of a type
-   that matches it (ty_match), as for its raise set (fn_raises). *)
+   that matches it (ty_match), as for its raise set (fn_raises); and, numbered among these, one per
+   list of classes and of names that the runtime may run of an object of any of them (a type of a large tree
+   has hundreds of methods so, and a program thousands of places where one is compared or shown). *)
 let resumed_by_call = 0
 let resumed_by_loop = 1
 let host_reentry = 2
@@ -2223,6 +2234,13 @@ let first_value = 3
 let direct_generator (g : expr) =
   match g.e with Call ((Func { generator = Some _; _ } | Generic ({ generator = Some _; _ }, _)), _, _) -> true | _ -> false
 
+(* Whether a body asks for the first time what the runtime runs by [names] on the classes of a type, by the one list that classes_in keeps of it:
+   a value of a large tree of classes runs hundreds of methods, and the nodes of a body count once *)
+let asked_first () =
+  let asked : (string list * bool option * cls list) list ref = ref [] in
+  fun names repr (classes : cls list) ->
+    classes = [] || (not (List.exists (fun (n, r, l) -> l == classes && r = repr && n = names) !asked) && (asked := (names, repr, classes) :: !asked; true))
+
 (* What a body calls, for the recursion test: the functions and methods its calls run (a
    method call as a virtual call: the method and its overrides), a constructor's __init__ (or
    the __post_init__ of a generated one), operators' methods, the __init__ super().__init__()
@@ -2230,12 +2248,18 @@ let direct_generator (g : expr) =
    prints, formats, compares or hashes, and the synthetic nodes above: a call of a function
    value ([value] of its type), a function value passed to a built-in or to the host (which
    may call it), a generator resumed by next() or a loop, a host function that re-enters. *)
-let calls_of ?(logged = true) ?(direct = fun (_ : var) -> None) ?lends ~(value : ty -> Callgraph.node) body =
+let calls_of ?(logged = true) ?(direct = fun (_ : var) -> None) ?lends ?group ~(value : ty -> Callgraph.node) body =
   let acc = ref [] in
   let add n = acc := n :: !acc in
+  let first = asked_first () in
   let runtime ?repr names (x : expr) =
-    if List.mem "__repr__" names then List.iter (fun f -> add (Callgraph.F f)) (enum_texts ?repr x.ty);
-    List.iter (fun c -> List.iter (fun n -> List.iter add (runtime_runs c n)) names) (classes_for names x.ty) in
+    let classes = classes_for names x.ty in
+    if first names repr classes then begin
+      if List.mem "__repr__" names then List.iter (fun f -> add (Callgraph.F f)) (enum_texts ?repr x.ty);
+      match group with
+      | Some node when classes <> [] -> add (node names classes)
+      | _ -> List.iter (fun c -> List.iter (fun n -> List.iter add (runtime_runs c n)) names) classes
+    end in
   let text ?repr = runtime ?repr [ "__str__"; "__repr__"; "__format__" ] and keys = runtime [ "__eq__"; "__hash__" ] in
   let callbacks = List.iter (fun (x : expr) -> match x.ty with TFunc _ -> add (value x.ty) | _ -> ()) in
   (* A function value given to a function that calls it through its parameter: what that call runs, as an edge from
@@ -2321,9 +2345,13 @@ let reads_of body =
     @ (if is_default_text m then List.map (fun h -> Callgraph.V h) (generated_text_runs m.mcls) @ List.map (fun f -> Callgraph.F f) (enum_texts ~repr:true (TClass m.mcls)) else []) in
   let meth m = acc := runs m @ !acc in
   (* the methods the runtime calls on the objects (runtime_calls_raises) *)
+  let first = asked_first () in
   let dunders ?repr names (x : expr) =
-    if List.mem "__repr__" names then List.iter (fun f -> acc := Callgraph.F f :: !acc) (enum_texts ?repr x.ty);
-    List.iter (fun c -> List.iter (fun n -> acc := runtime_dunder c n @ !acc) names) (classes_for names x.ty) in
+    let classes = classes_for names x.ty in
+    if first names repr classes then begin
+      if List.mem "__repr__" names then List.iter (fun f -> acc := Callgraph.F f :: !acc) (enum_texts ?repr x.ty);
+      List.iter (fun c -> List.iter (fun n -> acc := runtime_dunder c n @ !acc) names) classes
+    end in
   let rec e (x : expr) =
     (match x.e with
      | Call ((Func f | Generic (f, _)), _, _) -> acc := Callgraph.F f :: !acc
@@ -2417,6 +2445,16 @@ let raises_and_fails (p : program) =
     match List.find_opt (fun (t', _) -> equal_ty t t') (Hashtbl.find_all by_shape key) with
     | Some (_, k) -> Callgraph.S k
     | None -> let k = !next_value in incr next_value; Hashtbl.replace value_types k t; Hashtbl.add by_shape key (t, k); S k in
+  let groups : (string * int, string list * cls list * int) Hashtbl.t = Hashtbl.create 64 and grouped = Hashtbl.create 64 in
+  let group names (classes : cls list) =
+    let key = ((List.hd classes).cname, List.length classes) in
+    match List.find_opt (fun (n, l, _) -> l == classes && n = names) (Hashtbl.find_all groups key) with
+    | Some (_, _, k) -> Callgraph.S k
+    | None ->
+      let k = !next_value in
+      incr next_value;
+      Hashtbl.add groups key (names, classes, k); Hashtbl.replace grouped k (names, classes);
+      S k in
   let iterator_values () = List.map value (List.rev !iterator_fns) in
   (* the locals that only ever hold one nested function (its def, assigned once): a call of one
      runs that function (calls_of) *)
@@ -2457,8 +2495,11 @@ let raises_and_fails (p : program) =
         match m.mcls.dstr with
         | Some d when d == m -> runtime_runs m.mcls "__repr__"
         | _ -> (match str_method m.mcls with Some s -> [ Callgraph.V s ] | None -> []))
-      | F _ | M _ -> calls_of ~direct ~lends ~value (body_of n)
-      | S k when k < 0 -> generated_callees k
+      | F _ | M _ -> calls_of ~direct ~lends ~group ~value (body_of n)
+      | S k when k < 0 -> generated_callees ~group k
+      | S k when Hashtbl.mem grouped k ->
+        let names, classes = Hashtbl.find grouped k in
+        List.concat_map (fun c -> List.concat_map (runtime_runs c) names) classes
       | S k when k = resumed_by_call ->
         List.filter_map (fun (f : func) -> if f.generator <> None then Some (Callgraph.F f) else None) funcs @ iterator_values ()
       | S k when k = resumed_by_loop -> iterator_values ()
@@ -2534,6 +2575,8 @@ let raises_and_fails (p : program) =
   List.iter (fun (me : meth) -> if counts_meth me then mark_polling_loops me.mbody) meths;
   let rec_ = Array.init nroots (fun i ->
       match deps.nodes.(i) with F f -> counts_func f | M me -> counts_meth me | V _ | S _ -> false) in
+  let polls_ = Array.init nroots (fun i ->
+      match deps.nodes.(i) with F f -> polls_at_entry_func f | M me -> polls_at_entry_meth me | V _ | S _ -> false) in
   (* the nodes the shared sets are made of: the generators, and the function values' *)
   let feeds = Array.make (Callgraph.size deps) false in
   List.iter (fun (f : func) -> if f.generator <> None then List.iter (fun i -> feeds.(i) <- true) (Callgraph.find deps (F f))) funcs;
@@ -2577,7 +2620,7 @@ let raises_and_fails (p : program) =
       in_generator := f.generator <> None;
       let r, fl = with_ranges f.fsig.params f.body (fun () -> (block_raises f.body, block_fails f.body || rec_.(i))) in
       let r = if rec_.(i) then union r [ Exceptions.recursion_error ] else r in
-      let r = if polls_at_entry_func f then union r [ Exceptions.keyboard_interrupt ] else r in
+      let r = if polls_.(i) then union r [ Exceptions.keyboard_interrupt ] else r in
       let r = if f.generator <> None then pep479 r else r in
       if List.length r <> List.length f.raises || fl <> f.fails then (f.raises <- r; f.fails <- fl; changed i)
     | M me ->
@@ -2585,7 +2628,7 @@ let raises_and_fails (p : program) =
       in_generator := false;
       let r, fl = with_ranges me.msig.params me.mbody (fun () -> (block_raises me.mbody, block_fails me.mbody || rec_.(i))) in
       let r = if rec_.(i) then union r [ Exceptions.recursion_error ] else r in
-      let r = if polls_at_entry_meth me then union r [ Exceptions.keyboard_interrupt ] else r in
+      let r = if polls_.(i) then union r [ Exceptions.keyboard_interrupt ] else r in
       if List.length r <> List.length me.mraises || fl <> me.mfails then (me.mraises <- r; me.mfails <- fl; changed i)
     | V _ | S _ -> () in
   fn_raises := []; fn_numbers := ([], []); Hashtbl.reset fn_matches;

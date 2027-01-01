@@ -49,6 +49,16 @@ let module_names (m : module_) =
       | IConst k -> [ Semantic.Names.cpp k.kname ]
       | IEnum en -> [ enum_cpp en ]) m.items
 
+(* ... of the module being lowered, as the table that each of its functions' begins with *)
+let names_of : (item list * (string, unit) Hashtbl.t) ref = ref ([], Hashtbl.create 1)
+let module_table (m : module_) =
+  if fst !names_of != m.items || m.items = [] then begin
+    let t = Hashtbl.create 64 in
+    List.iter (fun n -> Hashtbl.replace t n ()) (module_names m);
+    names_of := (m.items, t)
+  end;
+  Hashtbl.copy (snd !names_of)
+
 let member_names (c : cls option) =
   match c with
   | None -> []
@@ -71,13 +81,13 @@ let frameless (m : module_) name =
   Semantic.Stdmods.is_std_module m.mod_name || String.ends_with ~suffix:Syntax.Iterclass.iterate_name name
 
 let make_fctx ?(captured = []) ?(frameless = false) (m : module_) src ~ret ~self_cls ~(params : param list) ~(body : stmt list) ~gen ~is_exit =
-  let names = Hashtbl.create 32 and shadow = Hashtbl.create 8 in
+  let names = module_table m and shadow = Hashtbl.create 8 in
   let pvars = List.map (fun p -> p.pvar) params in
   let vars = collect_vars pvars body in
   List.iter (fun v -> Hashtbl.replace var_table v.vid v) vars;
   Lexpr.note_def_closures body;
   let members = member_names self_cls in
-  List.iter (fun n -> Hashtbl.replace names n ()) (module_names m @ members);
+  List.iter (fun n -> Hashtbl.replace names n ()) members;
   List.iter (fun (v : var) ->
       Hashtbl.replace names v.cname_ ();
       if List.mem v.cname_ members then Hashtbl.replace shadow v.cname_ ()) vars;

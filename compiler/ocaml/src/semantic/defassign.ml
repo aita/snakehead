@@ -20,12 +20,14 @@ type state = (S.t * (int * bool) list) list
 
 let normalise (st : state) : state = match st with
   | [] | [ _ ] -> st
-  | [ (s, []); (s', []) ] -> [ (S.inter s s', []) ]
   | _ ->
-  let keys = List.sort_uniq compare (List.map snd st) in
-  List.map (fun k ->
-      let sets = List.filter_map (fun (s, k') -> if k' = k then Some s else None) st in
-      (List.fold_left S.inter (List.hd sets) (List.tl sets), k)) keys
+    (* (one state of each valuation, in their order) *)
+    let inter a b = if a == b then a else S.inter a b in
+    let rec merged = function
+      | (s, k) :: (s', k') :: rest when k = k' -> merged ((inter s s', k) :: rest)
+      | x :: rest -> x :: merged rest
+      | [] -> [] in
+    merged (List.stable_sort (fun (_, k) (_, k') -> compare k k') st)
 
 let join (a : state) (b : state) = normalise (a @ b)
 

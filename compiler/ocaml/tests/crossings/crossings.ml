@@ -74,14 +74,14 @@ let tests_of (b : A.stmt list) =
     (match s.s with
      | A.If (c, _, _) ->
        incr n;
-       (match List.find_opt (fun (e, _) -> e == c) !match_narrowing with
+       (match List.find_opt (fun (e, _) -> e == c) (Hashtbl.find_all match_narrowings c.loc) with
         | Some (_, ns) -> out := (!n, List.map (fun (id, t) -> let v, fs = path id in (v, fs, t)) ns) :: !out
         | None -> ())
      | _ -> ());
     match s.s with
     | A.If (_, x, y) -> block x; block y
     | _ -> () in
-  if !match_narrowing <> [] then block b;
+  if Hashtbl.length match_narrowings > 0 then block b;
   List.rev !out
 
 let question (asked : Crossing.asked) : question =
