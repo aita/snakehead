@@ -179,10 +179,12 @@ print(lib.parse("three") + 1)  # TypeError: expected int, got str
 
 Without a hint it is an `Any`, which typed code narrows first.
 
+The other way, a value that dynamic code gives to a hint of typed code is tested there. Where it is known before the run that it does not fit
+(`lib.typed("a")` of a `def typed(n: int)`), that is the warning `always-raises`, and a `TypeError` when it runs.
+
 **Hints of dynamic code still bind, for now**, where typed code needs them to know what something is: a generic class or function of the dynamic module
 (`Box[int]`), a method that a typed class overrides, a decorator or a class attribute that typed code uses. If the program does not compile without
-the hints, it is compiled with them, in all its modules. They bind too in a program that a host calls, whose C++ has their types, in one that names
-modules in `[exports]`, and at the REPL's prompt. A hint that Snakehead
+the hints, it is compiled with them, in all its modules. They bind too in a program that a host calls, whose C++ has their types. A hint that Snakehead
 cannot make a type of (`n: range`) counts as none there, and so does that of a name given an `Any` that cannot be read as its type
 (`words: list[list[bytes]]`, given a list whose items' type only the run knows). Any other keeps its meaning: `x: float` converts an int, one that the
 program contradicts (`n: int = "a"`) is an error, and a value of another type that only the run shows is a TypeError.

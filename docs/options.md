@@ -67,7 +67,8 @@ A module's mode is what the first of these says:
 3. `mode` in `[build]`, for your own modules;
 4. `--mode=python`, for your own modules;
 5. nothing: `snakehead`. A package in a `site-packages` or `dist-packages` directory is `python` from step 3 on, as it was written for CPython, and so
-   is a module of yours that imports `importlib`, and what you type at the REPL's prompt (`repl --mode=snakehead` checks it as typed code).
+   is a module of yours that imports `importlib`. What you type at the REPL's prompt is `python` too, and with it a module that the prompt imports
+   itself (`repl --mode=snakehead` checks what is typed as typed code).
 
 The modules of the standard library say their own.
 

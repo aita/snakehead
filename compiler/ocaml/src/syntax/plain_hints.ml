@@ -227,7 +227,7 @@ let module_ (m : A.module_) : A.module_ =
         | _ -> x in
       let c = { c with cdecorators = unheld c.cdecorators; cbody = List.map registered c.cbody } in
       let cbody_params = if reads c.ctype_params c.cbody then c.ctype_params else [] in
-      [ { s with s = A.ClassDef { c with ctype_params = cbody_params; bases = bases c.bases; cbody = block ~fields:(c.cdecorators <> [] || Loaded.reads_hints c) c.cbody } } ]
+      [ { s with s = A.ClassDef { c with ctype_params = cbody_params; bases = bases c.bases; cbody = block ~fields:(c.cdecorators <> [] || Loaded.reads_hints c || List.exists (is [ "<namedtuple>" ]) c.bases) c.cbody } } ]
     | A.AnnAssign (_, h, _, _) when special h -> [ s ]
     | A.AnnAssign (_, h, _, _) when is [ "TypeAlias" ] h -> [ s ]
     | A.AnnAssign (t, h, v, simple) when fields && not (class_var (written h)) -> [ { s with s = A.AnnAssign (t, field (last t) (written h), v, simple) } ]

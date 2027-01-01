@@ -645,8 +645,8 @@ let given_or_made path =
   | Some m -> Some m
   | None -> Option.map (fun (src, tree) -> (src, Some tree)) (!given path)
 
-(* What a module is written in, by its source, its tree and the options: dynamic code is one that says so, the REPL's, and one
-   without hints that the REPL's prompt imports (what its functions take would be inferred from the calls
+(* What a module is written in, by its source, its tree and the options: dynamic code is one that says so, the REPL's, one
+   that its prompt imports itself and, of the others there, one without hints (what its functions take would be inferred from the calls
    typed so far, another thing at each chunk); and one of the program's that imports importlib: what
    import_module gives has no type, and its names are read as dynamic code reads them *)
 let dialect_of (ds : Project.dialects) ~name path src (tree : A.module_) =
@@ -659,8 +659,13 @@ let dialect_of (ds : Project.dialects) ~name path src (tree : A.module_) =
   if List.mem path !Dynamic.forced then Syntax.Dialect.Python
   else match Syntax.Options.dialect src with
     | Some d -> d
-    | None when not (Stdmods.in_dir path) && (List.exists imports tree.body || (!Dynamic.late_names && Dynamic.lacks_hints tree.body)) -> Syntax.Dialect.Python
-    | None -> Option.value (Project.dialect_of ds ~name ~path) ~default:Syntax.Dialect.default
+    | None when Hashtbl.mem Dynamic.session_modes path -> Hashtbl.find Dynamic.session_modes path
+    | None when not (Stdmods.in_dir path) && List.exists imports tree.body -> Syntax.Dialect.Python
+    | None ->
+      match Project.dialect_of ds ~name ~path with
+      | Some d -> d
+      | None when !Dynamic.late_names && not (Stdmods.in_dir path) && (List.mem name !Dynamic.at_prompt || Dynamic.lacks_hints tree.body) -> Syntax.Dialect.Python
+      | None -> Syntax.Dialect.default
 let is_dynamic ds ~name path src tree = dialect_of ds ~name path src tree = Syntax.Dialect.Python
 
 (* The files as they are parsed, for the loads of one program (forget_sources) *)
@@ -4608,7 +4613,7 @@ let load_as_hinted ?(project : Project.t = Project.empty) source : program =
 (* ... and without the hints of its modules, where all of them are in python mode and nothing but they calls them (Syntax.Plain_hints) *)
 let load_program ?(project : Project.t = Project.empty) source : program =
   let alone = Syntax.Plain_hints.allowed && not (Project.has_host project) && !loaded = None
-              && not !Dynamic.late_names && !Dynamic.forced = [] && not !making_units
+              && not !making_units
               && Filename.basename source <> "<standard>.py" (* (the library's modules for a program that loads: what it writes itself has the hints it needs) *) in
   if not alone then load_as_hinted ~project source
   else
@@ -4640,16 +4645,20 @@ let load_program ?(project : Project.t = Project.empty) source : program =
       if !P.found = None then P.found := Some ([], []);
       again ();
       loaded () in
-    let both = function Syntax.Diag.Error _ | Failure _ -> !P.typed_code && !P.python_code | _ -> false in
+    (* (at the prompt never: a hint typed there would bind in some chunks and not in others) *)
+    let both = function Syntax.Diag.Error _ | Failure _ -> not !Dynamic.late_names && !P.typed_code && !P.python_code | _ -> false in
     match Syntax.Diag.held_back ~again:both loaded with
     | p -> p
     (* (with typed code in it: what goes between the two may need the hints still, as a generic class of dynamic code that typed code names with its
-       type arguments does. An error is what the program with its hints has) *)
+       type arguments does. One that does not compile with them either has the first error) *)
     | exception e when both e ->
       if !Dynamic.why then prerr_endline (Printf.sprintf "%s: its hints bind, for: %s" !Syntax.Diag.file (match e with Syntax.Diag.Error (l, m) -> Printf.sprintf "%d:%d: %s" l.line (l.col + 1) m | e -> Printexc.to_string e));
+      let file = !Syntax.Diag.file in
       again ();
       Hashtbl.reset P.shown;
-      load_as_hinted ~project source
+      match load_as_hinted ~project source with
+      | p -> p
+      | exception again_ when both again_ -> Syntax.Diag.file := file; raise e
 
 (* `snakehead library-unit NAME`: the standard module [name] and those that it imports, loaded by a program that does nothing else, and
    checked whole, in typed code and in dynamic code: gives the file of each, by its C++ name *)

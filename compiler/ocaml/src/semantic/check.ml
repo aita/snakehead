@@ -10693,6 +10693,7 @@ and overload_pick ?(skip = 0) fs loc name ~std (sigs : signature list) (impl : s
       Some (List.map (fun ((p : param), (x : expr)) ->
           (p.pname, into ?who:(param p.pvar) (hinted_var p.pvar) (fun () -> expect_ty x.loc ~target:p.pty (if std then std_float fs p.pty x else x)))) given)
     with Not_found | Syntax.Diag.Error _ -> None in
+  let try_sig sg = let was = !Syntax.Diag.probing in Syntax.Diag.probing := true; Fun.protect ~finally:(fun () -> Syntax.Diag.probing := was) (fun () -> try_sig sg) in
   let rec pick = function
     | [] when name = "open" && std
               && (match List.nth_opt pos 1 with Some x -> x.ty = TStr && lit_of_expr x = None

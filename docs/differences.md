@@ -363,8 +363,8 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   run when the `AttributeError` is raised; CPython raises it first.
 - In dynamic code `yield from x` in a generator whose hint is `Iterator[...]` or a `Generator` of no `Any` walks `x`: what is
   sent or thrown there does not reach `x`. Without the hint, or with `Generator[Any, Any, Any]`, it does, as in CPython.
-- In a program with typed code, one that a host calls and at the REPL's prompt, a value that conflicts with a hint is an error in dynamic code too, where
-  CPython checks no hint (in one that is dynamic code alone no hint is read: [no-hints.md](no-hints.md), "Hints in dynamic code"): a compile error where nothing that the value
+- In a program that a host calls, and in one with typed code that does not compile without the hints of its dynamic modules, a value that conflicts with a hint is an error in dynamic code too, where
+  CPython checks no hint (in any other none of theirs is read: [no-hints.md](no-hints.md), "Hints in dynamic code"): a compile error where nothing that the value
   can be fits (`v = "a"`, then `f(v)` of a `def f(n: int)`), also in a `try` with `except TypeError`; else a `TypeError` when it runs. A name
   hinted `Any` is always tested when it runs.
 - There, a hint with no arguments in dynamic code (`def f(xs: list)`) is checked like any other: a tuple given to that
@@ -505,9 +505,8 @@ is an error when it is typed, and nothing of that chunk runs:
   language, or what dynamic code can hold (a typed module's Flag in an untyped name, "Not yet" below).
 - `import threading` is refused, and a module that imports it: the prompt has no threads yet.
 - With `--mode=snakehead` a function that uses a name not bound yet is refused: define that first.
-- A hint that is a number's type, `str`, `bool` or a class is checked: `f("a")` of `def f(x: int)` is a
-  `TypeError`, and an int given for a `float` becomes one. Hints of containers and functions
-  (`list[int]`, `Callable[...]`) and type parameters (`class Box[T]`) say nothing there, as in CPython.
+- A hint that is typed there says nothing, as in CPython; a module in snakehead mode goes by its own (`mod.f("a")` of its `def f(x: int)` is a
+  `TypeError`, and an int given for a `float` becomes one). `%mode mod` says which mode a module is in.
 
 `dir()` and `vars()` without an argument give the session's names, without CPython's `__builtins__` and
 the like, and `vars()` no modules, which are no values here; `vars(x)` is a copy. `help(x)` shows the

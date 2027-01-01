@@ -121,6 +121,8 @@ a.pgo b.pgo -o app.pgo` joins the files of several runs. `build --pgo` is anothe
 - Ctrl-C stops what runs; `exit()`, `quit()` and Ctrl-D leave.
 - The keys are those of CPython's prompt, with history and Tab completion.
 - `import` finds the modules of the current directory; `%reload mod` loads one again.
+- The prompt is in python mode: a hint says nothing there. So is a module that the prompt imports itself and that does not say its mode, nor the project file for it; a module has the mode
+  it was first imported in until the session ends. `%mode` shows the prompt's mode, `%mode mod` a module's. `snakehead repl --mode=snakehead` checks what is typed as it does a program.
 - `snakehead repl FILE -- ARGS` runs the program first and keeps its names, as `python -i` does.
 
 What differs from CPython's prompt is in [Differences](differences.md#the-repl). Running on a board (a

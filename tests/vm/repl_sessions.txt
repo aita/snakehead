@@ -2233,3 +2233,27 @@ K().go()
 hasattr(m, "digits"), hasattr(xs[0], "gcd")
 math = 5
 xs[0].gcd(4, 6), math
+=== a hint says nothing
+x: int = "a"
+x
+def f(n: int, s: str = None) -> int: return n, s
+
+f("b"), f(1.5, 2)
+class P:
+    a: int = 3
+    def __init__(self, b: int) -> None:
+        self.b: int = b
+
+P("q").b, P.a
+from dataclasses import dataclass
+@dataclass
+class D:
+    n: int
+    xs: list[int]
+
+D("a", ["b"]), D(1, None).xs
+def g(n: float) -> float:
+    y: int = n
+    return y
+
+g(2), g("c")

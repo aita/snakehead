@@ -2286,6 +2286,23 @@ let read_as_number (e : expr) =
   if !proved !cur_mod e.loc TInt && !proved !cur_mod e.loc TFloat then None
   else List.find_map (fun target -> read_as_proved ~target e) [ TInt; TFloat ]
 
+(* A value of python mode of which no hint that it is given to can be true, and no name of the program could make it an Any: a literal, or any
+   value once every name of the module is an Any. CPython runs that far too: the value is tested, a TypeError (Hint_conflicts warns of it) *)
+let rec literal (e : expr) = match e.e with
+  | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ -> true
+  | TupleLit xs | ListLit xs | Call (Builtin { bk = DictLit | SetLit; _ }, xs, _) -> List.for_all literal xs
+  | Widen x -> literal x
+  | _ -> false
+(* ... and that value in an Any: a list's items each in one, as an Any holds a list[Any] *)
+let rec in_any loc (e : expr) = match e.e with
+  | ListLit xs when e.ty <> TList TAny && List.for_all (fun (x : expr) -> unboxable x.ty = None || (match x.e with ListLit _ -> true | _ -> false)) xs ->
+    to_any loc { e with e = ListLit (List.map (in_any loc) xs); ty = TList TAny }
+  | _ -> to_any loc e
+let tested_misfit ~target (e : expr) =
+  not !Syntax.Diag.probing && !Syntax.Plain_hints.on && dialect_of !cur_mod = Syntax.Dialect.Python && !into_hinted = Hinted
+  && dyn_reads_as target && (unboxable e.ty = None || (match e.e with ListLit _ -> literal e | _ -> false))
+  && (literal e || (match Hashtbl.find_opt mod_files !cur_mod with Some f -> Hashtbl.mem Anys.whole f | None -> false))
+
 let rec expect_ty (loc : A.loc) ~target (e : expr) =
   if !Implicit.active && (Implicit.mentions_placeholder target || Implicit.mentions_placeholder e.ty) then expect_placeholder loc ~target e
   else
@@ -2484,9 +2501,11 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     | None when List.exists (fun t -> as_complex t e <> None) ts ->
       let k = Option.get (List.find_index (fun t -> as_complex t e <> None) ts) in
       mk (ToUnion (k, Option.get (real_as_complex (List.nth ts k) e))) target e.loc
+    | None when tested_misfit ~target e -> dyn_to loc ~target (in_any loc e)
     | None -> error loc "expected %s, got %s%s" (ty_name target) (ty_name e.ty) (bool_as_int_hint target e.ty))
   | TClass _, _ when as_complex target e <> None -> Option.get (real_as_complex target e)
   | TOptional t, _ when as_complex t e <> None -> expect_ty loc ~target (Option.get (real_as_complex t e))
+  | _ when not (assignable ~target e.ty) && not (target = TFloat && e.ty = TInt) && tested_misfit ~target e -> dyn_to loc ~target (in_any loc e)
   | _ ->
     if not (assignable ~target e.ty) then begin
       match target with

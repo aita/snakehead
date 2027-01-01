@@ -309,6 +309,8 @@ let warn_before_error ~default f =
   file := saved
 
 (* [f ()] without the warnings it gives: a probe whose code is not compiled. *)
+let probing = ref false   (* (while it goes on: an error is the answer) *)
 let quietly f =
-  let saved = !warnings in
-  Fun.protect ~finally:(fun () -> warnings := saved) f
+  let saved = !warnings and was = !probing in
+  probing := true;
+  Fun.protect ~finally:(fun () -> warnings := saved; probing := was) f

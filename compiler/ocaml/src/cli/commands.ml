@@ -44,7 +44,8 @@ let table = [
              One process runs all the files, as with pytest.\n";
     takes = [ "vm"; "native"; "k"; "x"; "each-file"; "continue-on-collection-errors"; "shvm" ] @ compiling @ reading };
   { name = "repl"; args = "[FILE [-- ARGS]]"; summary = "the prompt, after FILE has run if one is given"; sources = false;
-    about = "Each chunk typed is compiled here and runs on the VM. %reload MODULE loads a changed module again.\n\
+    about = "Each chunk typed is compiled here and runs on the VM. %reload MODULE loads a changed module again,\n\
+      %mode MODULE says what it is written in.\n\
              What is typed is in python mode (names take anything), or with --mode=snakehead checked as a typed module.\n";
     takes = [ "device"; "shvm"; "gc"; "c-libs"; "int"; "mode"; "pedantic" ] @ reading
             @ List.map (fun (k : Syntax.Diag.kind) -> k.name ^ "-warnings") Syntax.Diag.kinds };

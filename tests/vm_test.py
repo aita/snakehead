@@ -615,6 +615,14 @@ def repl_reload(cmd: list[str], env: dict[str, str]) -> int:
         ("import m4, m5\ny = m4.x\ny.floor(2.5)\nm4.get().ceil(2.5), y is m4.get()\ny.gcd(4, 6)\nz = m5\nz.f(), z.k\n", ["2", "(3, True)", "2", "(1, 1)"]),
         {"m5.py": "k = 2\ndef f(): return k * 10\n"},
         ("%reload m5\nz.f(), z.k, y.floor(3.5)\n", ["(20, 2, 3)"]),
+        # (the modes: a module that says none is taken in the prompt's where the prompt imports it itself)
+        {"n1.py": "import n2\ndef f(n: int) -> int: return n\nxs: list[int] = []\ndef g(x: float) -> float: return n2.g(x)\n",
+         "n2.py": "def g(x: float) -> float: return x\ndef h(n: int) -> int: return n\n",
+         "n3.py": "# snakehead: mode=snakehead\ndef f(n: int) -> int: return n\nxs: list[int] = []\ndef g(x: float) -> float: return x\n"},
+        ("import n1, n3\nn1.f('a'), n1.g(1)\nn1.xs.append('b')\nn1.xs\nn3.g(2)\nn3.f('a')\nn3.xs.append('b')\nn3.f([1])\nimport n2\nn2.h('a')\n"
+         "x: int = 'a'\nx\n%mode\n%mode n1\n%mode n2\n%mode n3\n%mode math\n%mode none\n",
+         ["('a', 1.0)", "['b']", "2.0", "TypeError: expected int, got str", "TypeError: expected int, got str", "TypeError: expected int, got list", "TypeError: expected int, got str",
+          "'a'", "python", "n1: python", "n2: snakehead", "n3: snakehead", "math: of the standard library", "%mode: there is no module none"]),
     ]
     with tempfile.TemporaryDirectory() as d:
         p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=d, env=env)

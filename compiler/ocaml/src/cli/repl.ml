@@ -688,6 +688,17 @@ type typed = { from : int;   (* its first line in the session's text *)
                name : string;   (* "<stdin>-3" *)
                text : string }
 
+(* The modules that [body] names in its imports, with the packages they are in *)
+let prompt_imports body =
+  let rec within n = n :: (match String.rindex_opt n '.' with Some i -> within (String.sub n 0 i) | None -> []) in
+  let rec stmt (s : A.stmt) = match s.s with
+    | A.Import names -> List.concat_map (fun (a : A.alias) -> within a.aname) names
+    | A.ImportFrom (Some m, names, 0) -> within m @ List.map (fun (a : A.alias) -> m ^ "." ^ a.aname) names
+    | A.FunctionDef f -> List.concat_map stmt f.body
+    | A.ClassDef c -> List.concat_map stmt c.cbody
+    | _ -> List.concat_map (List.concat_map stmt) (W.blocks s) in
+  List.sort_uniq compare (List.concat_map stmt body)
+
 let run ~project ~device:cmd ~dynamic ~program:command () =
   (* a name for the session's file (there is none): in the current directory, or that of the program
      run first, whose modules an import finds, as `python` does *)
@@ -780,6 +791,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
     Semantic.Dynamic.late := [];
     let tree, vars = program ~dynamic ~whole p in
     Semantic.Dynamic.known := (if last_shown then "_" :: vars else vars);
+    Semantic.Dynamic.at_prompt := (if dynamic then prompt_imports tree.body else []);
     let given = (Buffer.contents text, tree) in
     Semantic.Front.given := (fun path -> if path = file then Some given else module_as_loaded ~whole path);
     (* (what differs from CPython is of interest in a program, and what always raises is about to) *)
@@ -790,6 +802,8 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
     if !Syntax.Threads.on then
       Diag.error (match p.body @ List.map (fun (c : cell) -> c.stmt) p.own with s :: _ -> s.sloc | [] -> A.no_loc)
         "import of threading: the prompt has no threads yet (snakehead run has)";
+    if dynamic then Hashtbl.iter (fun md path -> if path <> file && not (Hashtbl.mem Semantic.Dynamic.session_modes path) then
+        Hashtbl.replace Semantic.Dynamic.session_modes path (Semantic.Types.dialect_of md)) Hir.mod_files;
     Hashtbl.iter (fun md path -> Hashtbl.replace module_files md (path, Option.value (Hashtbl.find_opt Hir.mod_pynames md) ~default:md)) Hir.mod_files;
     let within cells (l : A.loc) = List.exists (fun c -> l.line >= c.first && l.line <= c.last) cells in
     incr sent;
@@ -1201,7 +1215,17 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
         let m = String.sub w 17 (String.length w - 18) in
         if Complete.identifier (String.map (fun c -> if c = '.' then '_' else c) m) then Some (Option.value (module_of m) ~default:m) else None
       | _ -> None in
+    (* `%mode`: the prompt's; `%mode m`: an imported module's *)
+    let mode_of m = match Complete.module_file m with
+      | None -> Printf.sprintf "%%mode: there is no module %s" m
+      | Some f ->
+        match Hashtbl.fold (fun md (path, _) found -> if path = f then Some md else found) module_files None with
+        | None -> Printf.sprintf "%%mode: %s is not imported" m
+        | Some _ when Semantic.Stdmods.in_dir f -> Printf.sprintf "%s: of the standard library" m
+        | Some md -> Printf.sprintf "%s: %s" m (Syntax.Dialect.name (Option.value (Hashtbl.find_opt Semantic.Dynamic.session_modes f) ~default:(Semantic.Types.dialect_of md))) in
     match reloaded with
+    | _ when words = [ "%mode" ] -> print_endline (if dynamic then "python" else "snakehead")
+    | _ when (match words with [ "%mode"; _ ] -> true | _ -> false) -> let m = List.nth words 1 in print_endline (mode_of (Option.value (module_of m) ~default:m))
     | Some m -> reload m
     | None when words = [ "import"; "importlib" ] && Complete.module_file "importlib" = None -> ()
     | None ->

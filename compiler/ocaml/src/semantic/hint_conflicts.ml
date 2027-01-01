@@ -65,7 +65,14 @@ let refuse (x : expr) target =
 let into target (x : expr) = match x.e with
   | Call (Builtin { bk = DynTo _; _ }, [ y ], _) ->
     (* (a union: its test stands in the conversion) *)
-    refuse (match y.e with Call (Builtin { bk = Dyn "builtin:union"; _ }, z :: _, _) -> bare z | _ -> bare y) target
+    let y = match y.e with Call (Builtin { bk = Dyn "builtin:union"; _ }, z :: _, _) -> bare z | _ -> bare y in
+    (* (a value that is no Any: Types.tested_misfit) *)
+    (match target, y.ty with
+     | _, TAny -> refuse y target
+     | TInt, TBool | TFloat, (TInt | TBool) -> ()
+     | _ when y.ty = TNone || Types.assignable ~target y.ty -> ()
+     | _ when Types.dialect_of !cur_mod = Syntax.Dialect.Python && Types.literal y -> conflict y target (ty_name y.ty)
+     | _ -> refuse y target)
   | _ -> ()
 
 let own m = not (Stdmods.is_std_module m)
@@ -150,10 +157,10 @@ let body (fast : H1.Tree.funcdef) ret b =
   List.iter (iter_stmt (stmt ~ret)) b
 
 let look (p : program) =
-  if !Flow.solved then begin
+  if !Flow.solved || !Syntax.Plain_hints.on then begin
     let file = !Syntax.Diag.file in
     List.iter (fun (m : module_) ->
-        if own m.mod_name && Hashtbl.mem Types.dynamic_mods m.mod_name then begin
+        if own m.mod_name && (Hashtbl.mem Types.dynamic_mods m.mod_name || Types.dialect_of m.mod_name = Syntax.Dialect.Python) then begin
           enter_mod m.mod_name;
           note_written m.source;
           let func (f : func) = body f.fast f.fsig.ret f.body in
