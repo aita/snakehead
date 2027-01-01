@@ -535,3 +535,22 @@ The owner's question: why is it slow? `are-we-fast-yet` without hints, the faste
 - **What is left in `richards`**: half is in `schedule`, its calls of a method by four classes among it (two are found in the code, the others by `mir_target`, 7%). Not looked into further.
 
 **Tested**: `test.py apart` is new (all that can be taken apart, iterators, loops in which the lists change, one to six classes at one place, bits of ints of all sizes), 158 ways, with the stress collector too; the other programs; some 350 random ones; the repository's, where none differs.
+
+## 17. The originals once more, and how much hangs on the types (2027-01-01, `claude/05-mir-objects`)
+
+As in section 16, the fastest of five runs by turns of at least a second each, ms; nothing else ran. "Before" is the VM of `f065786ca`; "now" has the changes of section 24 ([mir-functions.md](mir-functions.md)). The images are those of this branch's compiler, and those of this branch **merged with `claude/05-originals-speed`** (`433f429fb`; a trial that is not pushed):
+
+| | before | now | now, merged images | PyPy | PyPy / now | PyPy / now, merged |
+|---|---:|---:|---:|---:|---:|---:|
+| richards | 2.086 | 2.008 | 0.475 | 0.945 | 0.47 | 1.99 |
+| nqueens | 14.514 | 13.170 | 13.327 | 27.153 | 2.06 | 2.04 |
+| fannkuch | 35.552 | 27.528 | 27.474 | 60.555 | 2.20 | 2.20 |
+| nbody | 11.545 | 11.535 | 4.493 | 6.369 | 0.55 | 1.42 |
+| chaos | 6.989 | 6.793 | 2.547 | 6.630 | 0.98 | 2.60 |
+| deltablue | 0.293 | 0.286 | 0.160 | 0.263 | 0.92 | 1.65 |
+
+**The mean is 1.95 of PyPy with the merged compiler, and 1.01 with this branch's alone** (0.94 before, on this machine and day). None is behind PyPy when merged; twice PyPy and more are `nqueens`, `fannkuch` and `chaos`, `richards` just not.
+
+- **Most of it is types, not the JIT**: the merged images with the VM as it was before gave 1.63, and this work the rest. What gives the types is the inference of `claude/05-originals-speed` together with this branch's `taken_for` (`vmgen.ml`); either alone leaves `richards` above 2 ms.
+- **What is left**: `nbody`: 3.0 of its 4.5 ms are the C library's `pow`, which stays (the owner), so 1.42 is near what is to be had; `deltablue`: the growing of lists and `mir_records`, and its compiling takes 0.4 s.
+- `are-we-fast-yet` without hints is as it was: 1.3% slower in the mean than before the types came from memory, `Towers` 9%. That was measured with a build a few mendings older.
