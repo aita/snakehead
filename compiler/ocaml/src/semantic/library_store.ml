@@ -98,7 +98,7 @@ let tables =
   Syntax.[ Table { table = Diag.ignores; mine = (fun w f -> f = w.file) };
            Table { table = Diag.own; mine = (fun w f -> f = w.file) };
            Table { table = Options.modules; mine = (fun w f -> f = w.file) };
-           Table { table = Diag.shown_names; mine = by_name };
+           Table { table = Diag.shown_names; mine = (fun w n -> by_name w n && not (List.mem_assoc n (List.map (fun (a, b) -> (b, a)) Attribute_hooks.methods))) };   (* (those are of the program's classes, which stdlib/_dyn_attributes.py asks for them) *)
            Table { table = Class_consts.constant_of; mine = by_name };
            Table { table = Overloads.of_methods; mine = by_module };
            Table { table = Overloads.none_params; mine = by_file };
