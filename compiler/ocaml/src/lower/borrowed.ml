@@ -53,7 +53,7 @@ let start ~whole ~(func_variants : func -> func list) ~(meth_variants : meth -> 
                   List.iter (fun (q : param) -> Option.iter expr q.pdefault) me.msig.params;
                   let above = match c.base with Some b -> find_method b me.mname <> None | None -> false in
                   if mine c.cmod && c.chost = None && me.mhost = None && me.mmono = [] && (not me.mvirtual) && me.moverrides = [] && (not above) && not c.value
-                     && not (is_property me) && not (String.starts_with ~prefix:"__" me.mname) && meth_variants me = []
+                     && not (is_property me) && not (static_member me) && not (String.starts_with ~prefix:"__" me.mname) && meth_variants me = []
                      && not (Hashtbl.mem of_protocol me.mname) && not (Hashtbl.mem Semantic.Types.dynamic_mods c.cmod)
                      && c.ckind = CKPlain && not (List.exists (fun (a, b) -> a == me || b == me) !bridges) then
                     consider (Method me)) c.methods) m.items;

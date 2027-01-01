@@ -355,7 +355,8 @@ let mentions x s =
 let members : (string, unit) Hashtbl.t = Hashtbl.create 16
 let of_this s =
   Hashtbl.length members > 0
-  && (Hashtbl.mem members s
+  && (let s = if String.ends_with ~suffix:"_lent" s then String.sub s 0 (String.length s - 5) else s in
+      Hashtbl.mem members s
       || (match String.rindex_opt s ':' with
           | Some i when i > 1 && s.[i - 1] = ':' -> Hashtbl.mem members (String.sub s (i + 1) (String.length s - i - 1))
           | _ -> false))
@@ -420,7 +421,8 @@ let rec stmt_uses v (x : C.stmt) = List.exists (uses v) (own_exprs x) || List.ex
    (note_facts), [solve] finds what relies on what, and the second time the frames are made by it.
 
    The lowering puts a mark on each argument of such a call (Lexpr): the callee, the parameter's place and the C++ type. *)
-type lender = { callee : string; place : int; ctype : string; func : bool (* a function value: converted before it is kept *) }
+type lender = { callee : string; place : int; ctype : string; func : bool (* a function value: converted before it is kept *);
+                on_this : bool (* the mark is on the name of a method of `this` *) }
 type policy = Never | Always | Frameless  (* ... only where the callee then has no frame at all *)
 let policy = lazy (match Sys.getenv_opt "SNAKEHEAD_CALLER_ROOTS" with
     | Some ("1" | "on" | "frameless") -> Frameless
@@ -482,7 +484,7 @@ let marks_on v (e : C.expr) =
   let rec go (e : C.expr) = match e with
     | C.Lined (k, a) ->
       (match lender k with
-       | Some l -> if (match bare a with C.Id s -> s = v || (v = "this" && of_this s) | _ -> false) then acc := l :: !acc
+       | Some l -> if (match bare a with C.Id s -> if l.on_this then v = "this" else s = v | _ -> false) then acc := l :: !acc
        | None -> ());
       go a
     | C.Call (g, xs) -> go g; List.iter go xs
@@ -1272,8 +1274,10 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ?ke
           | Some l when not (!recording || relies l) -> Some a
           | Some l ->
             match bare a with
+            | C.Id _ when l.on_this ->
+              if not (Hashtbl.mem slots "this") then failwith ("caller roots: a call on `this` where no slot can be: " ^ l.callee);
+              None
             | C.Id s when Hashtbl.mem slots s && not (Hashtbl.mem hidden s) -> None
-            | C.Id s when of_this s && Hashtbl.mem slots "this" -> None
             | e when constant e -> Some a
             | _ ->
               would := (l.callee, l.place) :: !would;

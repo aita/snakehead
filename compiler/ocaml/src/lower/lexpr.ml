@@ -2988,16 +2988,22 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
         | Method m | GenericMethod (m, _) | Super m -> (m.msig.params, 1)
         | _ -> ([], 0) in
       fun i c ->
-        if i < first then C.Lined (Shadow.lender_mark { callee = key; place = 0; ctype = cty (List.hd args).ty; func = false }, c)
+        if i < first then C.Lined (Shadow.lender_mark { callee = key; place = 0; ctype = cty (List.hd args).ty; func = false; on_this = false }, c)
         else
           match List.nth_opt params (i - first), List.nth_opt args i with
           | Some q, Some (x : expr) when holds_references q.pty && not q.pvar.boxed && not (By_type.takes callee (i - first)) ->
-            C.Lined (Shadow.lender_mark { callee = key; place = i; ctype = cty x.ty; func = (match x.ty with TFunc _ -> true | _ -> false) }, c)
+            C.Lined (Shadow.lender_mark { callee = key; place = i; ctype = cty x.ty; func = (match x.ty with TFunc _ -> true | _ -> false); on_this = false }, c)
           | _ -> c in
   let cargs = match callee with
     | Func _ | Generic _ -> List.mapi lend cargs
     | Method _ | GenericMethod _ | Super _ -> List.mapi (fun i c -> if i = 0 then c else lend i c) cargs
     | _ -> cargs in
+  (* (a method of this object's: written by its name alone, or through what holds the object) *)
+  let lend_self (target : C.expr) = match target with
+    | C.Arrow (o, n) -> C.Arrow (lend 0 o, n)
+    | C.Id _ when Borrowed.is_closed callee ->
+      C.Lined (Shadow.lender_mark { callee = Option.get (Borrowed.key_of callee); place = 0; ctype = ""; func = false; on_this = true }, target)
+    | _ -> target in
   let lent_name = Borrowed.suffix callee in
   let mark = call_mark callee in
   let ce =
@@ -3025,7 +3031,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
          let target = match r.e with
            (* a static method no subclass overrides is a static member *)
            | Call (Builtin { bk = ClassObject c; _ }, [], _) when static_member m -> C.Id (cls_cpp c ^ "::" ^ name)
-           | Self -> lend 0 (self_member fx name)
+           | Self -> lend_self (self_member fx name)
            | _ -> (match r.ty with TClass c when c.value -> C.Dot (cr, name) | _ -> C.Arrow (lend 0 cr, name))
          in
          if is_protocol m.mcls && is_property m then
@@ -3052,7 +3058,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
           [ self; if unused = [] then b
                     else C.Call (C.Id "", [ List.fold_right (fun u rest -> C.Bin (",", u, rest)) unused b ]) ]   (* (a parenthesis) *)
         | _ -> cargs in
-      C.Call (mark (match r.e with Self -> lend 0 (self_member fx name) | _ -> C.Arrow (lend 0 cr, name)), List.tl cargs)
+      C.Call (mark (match r.e with Self -> lend_self (self_member fx name) | _ -> C.Arrow (lend 0 cr, name)), List.tl cargs)
     | Ctor (c, site) when is_typeddict c -> ctor_call fx c site (Structural.td_ctor_args c order cargs)
     (* a host class's constructor takes its arguments as a host function does (a str as
        std::string_view), also as the constructor of a script class that has no __init__ of its own *)
