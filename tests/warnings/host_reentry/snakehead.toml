@@ -1,4 +1,4 @@
 # host_reentry.py against the reentry test's host API (tests/hosts/reentry), whose emit re-enters.
 
 [host]
-stubs = ["../../hosts/reentry/host_stub.py"]
+stubs = ["../../hosts/reentry/host.stubgen.py"]

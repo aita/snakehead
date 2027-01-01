@@ -2,4 +2,4 @@
 
 [host]
 sources = ["../../hosts/entries/tasks.cppm"]
-stubs = ["tasks_stub.py"]
+stubs = ["tasks.stubgen.py"]

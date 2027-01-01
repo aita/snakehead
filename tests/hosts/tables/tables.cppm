@@ -26,7 +26,7 @@ using Grid = snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehea
 
 // -- dicts both ways ----------------------------------------------------------------------
 
-// A new dict of how often each word occurs, in first-seen order: @allocates (tables_stub.py).
+// A new dict of how often each word occurs, in first-seen order: @allocates (tables.stubgen.py).
 Counts tally(snakehead::list<snakehead::str> words) noexcept;
 
 // The sum of the counts.
@@ -106,7 +106,7 @@ struct Shelf : snakehead::Object {
     // How many times the label occurs in text (a view, valid for the call).
     std::int64_t mentions(std::string_view text) const noexcept;
 
-    // A new dict of what is on the shelf: @allocates (tables_stub.py).
+    // A new dict of what is on the shelf: @allocates (tables.stubgen.py).
     Counts contents() noexcept;
 
     // Takes what fits of wanted (a dict of counts) and leaves the rest in it: the script's dict
@@ -127,7 +127,7 @@ struct Shelf : snakehead::Object {
     // Left out of the stub, each with why:
     static Shelf* make_default() noexcept { return nullptr; }   // static
     std::int64_t risky() { return 0; }                          // not noexcept
-    bool replay() noexcept { return false; }                    // @reenters (tables_stub.py)
+    bool replay() noexcept { return false; }                    // @reenters (tables.stubgen.py)
 };
 
 // Left out of the stub, each with why (the stub's closing comment, checked by stubgen --check):

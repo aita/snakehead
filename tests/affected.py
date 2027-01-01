@@ -160,7 +160,7 @@ SUITES = [
     suite("argv", 5, DRIVER, r"runtime/src/(core|errors|str|text|modules)\.cpp"),
     suite("output", 15, DRIVER, r"runtime/(src|include/snakehead)/(builtins|text|core)"),
     suite("notices", 50, DRIVER, r"runtime/THIRD-PARTY-NOTICES", r"tests/cases/notices\.py", r"tools/notices\.py", r"runtime/src/notices"),
-    suite("stubgen", 110, r"compiler/ocaml/src/driver/stubgen\.ml", r"runtime/include/snakehead/(host|host_args)", r"tests/hosts/.*_stub\.py"),
+    suite("stubgen", 110, r"compiler/ocaml/src/driver/stubgen\.ml", r"runtime/include/snakehead/(host|host_args)", r"tests/hosts/.*\.stubgen\.py"),
     suite("debug", 40, r"runtime/debug/", r"tests/debug/", r"runtime/include/snakehead/int\.hpp"),
     suite("io", 180, r"runtime/src/(interrupt|modules|ffi)", r"stdlib/(io|snakehead_|os/)", r"runtime/vm/", r"tests/io/", DRIVER),
     suite("cache", 300, DRIVER, r"compiler/ocaml/src/cpp/", r"tests/cache/", r"compiler/ocaml/src/semantic/(front|project|infer)\.ml"),

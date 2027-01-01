@@ -1,6 +1,6 @@
 // The vectors test's host API as a header (hand-written host code): host classes with operators. In a
 // class that declares snakehead_operators add(), sub(), mul(), their reflected forms, neg(), eq() and
-// hash() are the operators; `snakehead stubgen` (vectors_stub.py) writes vectors.pyi and
+// hash() are the operators; `snakehead stubgen` (vectors.stubgen.py) writes vectors.pyi and
 // vectors_trace.cpp, and vectors.py is the CPython twin.
 #pragma once
 
@@ -158,7 +158,7 @@ private:
     std::optional<double> cap_;
 };
 
-// One whose init() makes an object of its own (vectors_stub.py: allocates=True), which a script
+// One whose init() makes an object of its own (vectors.stubgen.py: allocates=True), which a script
 // class's super().__init__() calls.
 struct Track : snakehead::Object {
     static const snakehead::GcType gc_type;

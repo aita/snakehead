@@ -1,5 +1,5 @@
 // The host API of docs/hosts.md, "Writing a host" (hand-written host code): a vector with operators, a
-// node that script classes derive from, and a scene that holds nodes. `snakehead stubgen` (arena_stub.py)
+// node that script classes derive from, and a scene that holds nodes. `snakehead stubgen` (arena.stubgen.py)
 // writes arena.pyi and arena_trace.cpp, and arena.py is the CPython twin.
 #pragma once
 

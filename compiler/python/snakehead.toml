@@ -1,4 +1,4 @@
 # The port of the C++ printer (docs/design/self-hosting.md) and its host functions.
 
 [host]
-stubs = ["base/hostio_stub.py"]
+stubs = ["base/hostio.stubgen.py"]

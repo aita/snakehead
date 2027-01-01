@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (* The project file, `snakehead.toml` or [tool.snakehead] of a `pyproject.toml` (docs/options.md), and the stub
-   generator's files NAME_stub.py: Python of literals and two known calls, read by Snakehead's own
+   generator's files NAME.stubgen.py: Python of literals and two known calls, read by Snakehead's own
    parser and never executed. Paths are relative to the file that writes them. *)
 
 module A = Syntax.Ast
@@ -69,7 +69,7 @@ let bool_ loc what = function VBool b -> b | _ -> error loc "%s must be True or 
 
 let resolve dir p = if Filename.is_relative p then Filename.concat dir p else p
 
-(* -- NAME_stub.py -------------------------------------------------------------------- *)
+(* -- NAME.stubgen.py -------------------------------------------------------------------- *)
 
 type fnspec = { reenters : bool; allocates : bool; rename : string option;
                 args : string option;  (** the parameter that is *args, a std::span<const T> *)

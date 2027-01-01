@@ -1,4 +1,4 @@
 # The check of a constructor claimed @noraise: its host's stub.
 
 [host]
-stubs = ["marks_stub.py"]
+stubs = ["marks.stubgen.py"]

@@ -2,4 +2,4 @@
 
 [host]
 include-dirs = ["../../boards/ps1", "../../host"]
-stubs = ["../../host/console_stub.py", "../../host/psx_stub.py"]
+stubs = ["../../host/console.stubgen.py", "../../host/psx.stubgen.py"]

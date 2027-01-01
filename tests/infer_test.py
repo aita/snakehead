@@ -196,7 +196,7 @@ def host_test(snakehead: str) -> int:
     with tempfile.TemporaryDirectory() as tmp:
         t = Path(tmp)
         (t / "snakehead.toml").write_text(f'[host]\nrunner = "shapes::run_program"\nsources = ["{attrs}/shapes.cppm"]\n'
-                                       f'stubs = ["{attrs}/shapes_stub.py"]\n', encoding="utf-8")
+                                       f'stubs = ["{attrs}/shapes.stubgen.py"]\n', encoding="utf-8")
         (t / "lens.py").write_text(LENS, encoding="utf-8")
         r = run([snakehead, "check", "-X", "no-ast-compare", "--report=types", "lens.py"], cwd=t)
         shown = "".join(ln + "\n" for ln in r.stdout.splitlines() if not ln.endswith(": ok"))

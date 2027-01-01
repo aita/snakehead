@@ -173,10 +173,10 @@ CONSTRUCTORS: list[tuple[str, str, set[str] | str]] = [
 
 def stub(snakehead: Path, clang: str, tmp: Path, header: str = HEADER, functions: str = "") -> tuple[int, str, str]:
     (tmp / "api.hpp").write_text(header)
-    (tmp / "api_stub.py").write_text(STUB_FILE.replace(')\n', f", attributes=True, functions={{{functions}}})\n") if functions else STUB_FILE)
+    (tmp / "api.stubgen.py").write_text(STUB_FILE.replace(')\n', f", attributes=True, functions={{{functions}}})\n") if functions else STUB_FILE)
     out = tmp / "api.pyi"
     out.unlink(missing_ok=True)
-    r = subprocess.run([str(snakehead), "stubgen", str(tmp / "api_stub.py"), "--cc", f"clang={clang}"],
+    r = subprocess.run([str(snakehead), "stubgen", str(tmp / "api.stubgen.py"), "--cc", f"clang={clang}"],
                        capture_output=True, text=True, stdin=subprocess.DEVNULL, cwd=tmp)
     return r.returncode, r.stdout + r.stderr, out.read_text() if out.exists() else ""
 
@@ -232,22 +232,22 @@ def main() -> None:
             code, log, text = stub(args.snakehead, clangs[0], tmp, CONSTRUCTOR_HEADER % declared, says)
             good = code != 0 and expected in log if isinstance(expected, str) else said(text).get("__init__") == expected
             report(f"constructors: {declared} {says}", "" if good else f"exit {code}, {log!r}, {text!r}, expected {expected!r}")
-        # the same file run by CPython writes the same stub, and does nothing where it is imported
+        # the same file run by CPython writes the same stub
         code, log, want = stub(args.snakehead, clangs[0], tmp)
         env = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat"), "SNAKEHEAD": str(args.snakehead), "PYTHONDONTWRITEBYTECODE": "1"}
         (tmp / "api.pyi").unlink()
-        python = [sys.executable, "-c", "import api_stub"], [sys.executable, "api_stub.py", "--check"], [sys.executable, "api_stub.py"]
+        python = [sys.executable, "api.stubgen.py", "--check"], [sys.executable, "api.stubgen.py"]
         ends = []
         for command in python:
             r = subprocess.run(command, capture_output=True, text=True, stdin=subprocess.DEVNULL, cwd=tmp, env=env)
             ends.append((r.returncode, (tmp / "api.pyi").read_text() if (tmp / "api.pyi").exists() else None))
-        report("python api_stub.py", "" if code == 0 and ends == [(0, None), (1, None), (0, want)] else f"{ends}, {log!r}")
-        for what, text, why in (("no import", 'stubgen(header="api.hpp", output="api.pyi", module="api")\n', "not_read_stub.py:1:1: error: stubgen is not imported"),
+        report("python api.stubgen.py", "" if code == 0 and ends == [(1, None), (0, want)] else f"{ends}, {log!r}")
+        for what, text, why in (("no import", 'stubgen(header="api.hpp", output="api.pyi", module="api")\n', "not_read.stubgen.py:1:1: error: stubgen is not imported"),
                                 ("function without its import", 'from snakehead.stubs import stubgen\nstubgen(functions={"f": function()})\n', ":2:25: error: function is not imported"),
                                 ("code", "import os\n", "is read, not run"),
                                 ("two calls", "from snakehead.stubs import stubgen\n" + 'stubgen(header="a", output="b", module="c")\n' * 2, "has one call stubgen(...)")):
-            (tmp / "not_read_stub.py").write_text(text, encoding="utf-8")
-            r = subprocess.run([str(args.snakehead), "stubgen", "not_read_stub.py"], capture_output=True, text=True, cwd=tmp)
+            (tmp / "not_read.stubgen.py").write_text(text, encoding="utf-8")
+            r = subprocess.run([str(args.snakehead), "stubgen", "not_read.stubgen.py"], capture_output=True, text=True, cwd=tmp)
             report(f"refused: {what}", "" if r.returncode == 1 and why in r.stderr else r.stderr)
         # a stub and a program of 0.2, whose names all came from the package itself
         old = tmp / "old"

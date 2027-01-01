@@ -659,7 +659,7 @@ let program_pch (t : Toolchain.t) ~runtime ~defines ~dir ~program ~base ~read ~(
     end
   | _ -> None
 
-(* snakehead stubgen: the stub of each NAME_stub.py, generated with clang (module interfaces
+(* snakehead stubgen: the stub of each NAME.stubgen.py, generated with clang (module interfaces
    importing `snakehead` read the runtime module built for that clang), with the project's
    include directories ([include_dirs]: the headers its C++ is compiled with). *)
 let stubgen (t : Toolchain.t) ?runtime ?(include_dirs = []) ~build_dir ~check (specs : Semantic.Project.stubspec list) =

@@ -3,4 +3,4 @@
 [host]
 main = "churn_run.cpp"
 sources = ["pool.cppm"]
-stubs = ["pool_stub.py"]
+stubs = ["pool.stubgen.py"]

@@ -3,4 +3,4 @@
 [host]
 main = "tables_run.cpp"
 sources = ["tables.cppm"]
-stubs = ["tables_stub.py"]
+stubs = ["tables.stubgen.py"]

@@ -35,7 +35,7 @@ class Ball(Node):
 | File | Written by | What it is |
 |---|---|---|
 | `arena.hpp` | you | the host's classes and functions |
-| `arena_stub.py` | you | what the C++ does not say: which functions allocate, which methods are properties |
+| `arena.stubgen.py` | you | what the C++ does not say: which functions allocate, which methods are properties |
 | `arena.pyi`, `arena_trace.cpp` | `snakehead stubgen` | the API as Python sees it, and the collector's tables; checked in, not edited |
 | `arena.py` | you | the same API in Python, so that a script also runs under CPython |
 | `snakehead.toml` | you | how the program is built |
@@ -169,7 +169,7 @@ private:
 ### The stub
 
 ```python
-# arena_stub.py
+# arena.stubgen.py
 from snakehead.stubs import function, stubgen
 
 stubgen(
@@ -188,8 +188,9 @@ stubgen(
 )
 ```
 
-`snakehead stubgen arena_stub.py` writes the stub (it needs clang), and so does `python arena_stub.py`, which runs that command. The
-compiler reads the file and does not run it: it has one call of `stubgen`, whose arguments are literals and `function(...)`. For `Scene`:
+`snakehead stubgen arena.stubgen.py` writes the stub (it needs clang), and so does `python arena.stubgen.py`, which runs that command. The
+compiler reads the file and does not run it: it has one call of `stubgen`, whose arguments are literals and `function(...)`. No `import` finds a
+file of such a name, so it may stand beside the host's own modules. For `Scene`:
 
 ```python
 @cpp("arena::Scene")
@@ -374,11 +375,11 @@ void run()
 
 [host]
 runner = "arena::run_program"
-stubs = ["arena_stub.py"]
+stubs = ["arena.stubgen.py"]
 ```
 
 ```
-snakehead stubgen arena_stub.py
+snakehead stubgen arena.stubgen.py
 snakehead run bounce.py
 ```
 
@@ -831,11 +832,11 @@ implemented and tested.
   also count the script depth (`snakehead::script_depth()`, 0 at an idle point).
 - **No `__del__`** (SPEC.md 5.2 A6): a class defining it is rejected.
 - **`snakehead stubgen`** generates the stub from a header or a module interface unit, read by
-  `clang++ -Xclang -ast-dump=json`, as a stub file `NAME_stub.py` directs (one Python module per file;
+  `clang++ -Xclang -ast-dump=json`, as a stub file `NAME.stubgen.py` directs (one Python module per file;
   several may share a directory):
 
   ```python
-  # host_stub.py
+  # host.stubgen.py
   from snakehead.stubs import function, stubgen
 
   stubgen(
@@ -871,7 +872,7 @@ implemented and tested.
   [host]
   main = "reentry_run.cpp"
   sources = ["host.cppm"]
-  stubs = ["host_stub.py"]
+  stubs = ["host.stubgen.py"]
   # the host's notices, appended to the program's
   notices = ["THIRD-PARTY-NOTICES.txt"]
 
@@ -970,7 +971,7 @@ implemented and tested.
   does not build it: a project that builds with several is generated for each.
 
   **`snakehead stubgen` with explicit files reads no project**: `snakehead stubgen
-  host_stub.py` takes the files' own `stubgen(...)` calls and none of a `snakehead.toml`'s
+  host.stubgen.py` takes the files' own `stubgen(...)` calls and none of a `snakehead.toml`'s
   `include_dirs`, so a header the C++ includes by a path relative to a directory such as the
   checkout's root is not found. Such a host is generated with `snakehead stubgen --manifest-path FILE`,
   or with no file named, from the `snakehead.toml` found upward (its `stubs` in `[host]` and
