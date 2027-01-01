@@ -4143,7 +4143,7 @@ let misfits cname (loc : A.loc) (t : Hir.ty) : string list option =
     | Some (Of x) when not (S.is_empty x) && S.for_all (never t) x ->
       let hints = !st in
       st := !full_state;
-      let names = List.sort_uniq compare (List.map type_name (S.elements x)) in
+      let names = List.sort_uniq compare (List.map type_name (S.elements (if S.cardinal x > 1 then S.remove None_ x else x))) in   (* (None is let through: Wider_hints) *)
       st := hints;
       Some names
     | _ -> None
@@ -4251,7 +4251,7 @@ let () =
   Anys.given_unseen := (fun path loc (f : A.funcdef) ->
       let id = if !solved && !st <> None then Hashtbl.find_opt fn_at_place (path, Anys.at loc) else None in
       let widen md i (x : A.arg) = match x.annotation with
-        | Some h when not (Wider_hints.says_none h) && (match id with Some id -> (match slot_set id i with Of v when S.is_empty (S.remove None_ v) -> false | v -> may_hold_none v) | None -> !Wider_hints.level = All) ->
+        | Some h when not (Wider_hints.says_none h) && (match id with Some id -> may_hold_none (slot_set id i) | None -> !Wider_hints.level = All) ->
           Option.iter (fun h -> ignore (Wider_hints.add h)) (Wider_hints.of_hint md h)
         | _ -> () in
       match id, Hashtbl.find_opt Wider_hints.modules path with
@@ -4581,8 +4581,11 @@ let only_boxed (p : Hir.program) (tried : Anys.key list) : Anys.key list =
   Hashtbl.iter (fun k n -> if n = Hashtbl.find uses k && List.mem k tried && not (Hashtbl.mem support k) then out := k :: !out) boxed;
   List.sort_uniq compare !out
 
-(* (where no type that comes fits the hint the program is refused: Hint_conflicts) *)
+(* (where something else comes too and no type of it fits the hint, the program is refused: Hint_conflicts) *)
 let () = if convert then Types.none_comes := (fun cname loc target ->
-    if not !solved then !Wider_hints.level = All else misfits cname loc target = None && (match !full_state with
-        | Some s -> (match Hashtbl.find_opt s.values (cname, loc) with Some v -> may_hold_none v | None -> !Wider_hints.level = All)
+    if not !solved then !Wider_hints.level = All else (match !full_state with
+        | Some s -> (match Hashtbl.find_opt s.values (cname, loc) with
+            | Some (Of v) when S.equal v (S.singleton None_) -> true
+            | _ when misfits cname loc target <> None -> false
+            | Some v -> may_hold_none v | None -> !Wider_hints.level = All)
         | None -> false))

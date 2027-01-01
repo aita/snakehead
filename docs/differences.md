@@ -334,8 +334,9 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - A value that conflicts with a hint is an error in dynamic code too, where CPython checks no hint: a compile error where nothing that the value
   can be fits (`v = "a"`, then `f(v)` of a `def f(n: int)`), also in a `try` with `except TypeError`; else a `TypeError` when it runs. A name
   hinted `Any` is always tested when it runs.
-- None passes in dynamic code where a hint says another type, as in CPython, but for four. A `None` written there, or a name that is never anything else,
-  is a compile error. These are a `TypeError` where the None comes to the hint (`expected int, got NoneType`): one given to typed code or a standard module;
+- None passes in dynamic code where a hint says another type, as in CPython, also one that is written there (`def f(p: P = None)`, `self.p: P = None`, `f(None)`).
+  But a field of a class's body (`class A: c: Color = None`) is refused as one of a `Color | None` is, and at the prompt so is a `None` written for a function of an earlier line.
+  These are a `TypeError` where the None comes to the hint (`expected int, got NoneType`): one given to typed code or a standard module;
   one that `setattr()` of a name computed as the program runs puts into a field, where nothing else gives the field a None; and any in a program that does
   not compile with the None let through, of which `SNAKEHEAD_DYNAMIC_WHY=1` says "the hints stay as they are written".
 - In dynamic code a function given where a hint says `Callable[[T], None]` gives its caller None, whatever it returns; and one held with others

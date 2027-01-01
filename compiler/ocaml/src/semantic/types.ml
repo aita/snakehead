@@ -1402,7 +1402,7 @@ let widen_hint (h : Wider_hints.t) =
 let hint_parts h ty =
   let part f t = Option.to_list (Option.map (fun h -> (h, t)) (f h)) in
   match ty with
-  | TOptional t -> [ (h, t) ]
+  | TOptional t | TUnion [ t; TNone ] -> [ (h, t) ]
   | TList t | TSet t | TDict (_, t) -> part Wider_hints.item t
   | TTupleOf t -> part (Wider_hints.component 0) t
   | TTuple ts -> List.concat (List.mapi (fun i t -> part (Wider_hints.component i) t) ts)
@@ -1420,7 +1420,7 @@ let rec widen_as h a b =
     if equal_ty (or_none a) b then widen_hint h
     else
       match a, b with
-      | TOptional a, TOptional b -> widen_as h a b
+      | (TOptional a | TUnion [ a; TNone ]), (TOptional b | TUnion [ b; TNone ]) -> widen_as h a b
       | _ ->
         let xs = hint_parts h a and ys = hint_parts h b in
         if List.length xs = List.length ys then List.iter2 (fun (h, a) (_, b) -> widen_as h a b) xs ys
@@ -2295,13 +2295,18 @@ let fits_but_none ~target (e : expr) =
 let rec expect_ty (loc : A.loc) ~target (e : expr) =
   (* (a container of dynamic code under two hints, one of which has its items None by what came to them) *)
   (match target, e.ty with
-   | (TList _ | TDict _ | TSet _ | TTuple _ | TTupleOf _ | TOptional _), (TList _ | TDict _ | TSet _ | TTuple _ | TTupleOf _ | TOptional _)
+   | (TList _ | TDict _ | TSet _ | TTuple _ | TTupleOf _ | TOptional _ | TUnion [ _; TNone ]), (TList _ | TDict _ | TSet _ | TTuple _ | TTupleOf _ | TOptional _ | TUnion [ _; TNone ])
      when Wider_hints.any () && not (equal_ty target e.ty) ->
      (match !hint_there with Some (h, t) when equal_ty t target -> widen_as h t e.ty | _ -> ());
-     Option.iter (fun h -> widen_as h e.ty target) (place_hint e)
+     (* (the value's own hint by its items alone: a list goes where a list or None is expected as it is) *)
+     let bare t = match but_none t with Some t -> t | None -> t in
+     Option.iter (fun h -> widen_as h (bare e.ty) (bare target)) (place_hint e)
    | _ -> ());
   (* (an Any that the flow of types knows to be None at times; in a module whose every name is an Any, a `T | None` too, of which only an
      Any can be used there) *)
+  (* (a None that is written there, as a default or an argument, also where the module may be an ordinary one yet) *)
+  if e.ty = TNone && (!into_hinted = Hinted || !hint_there <> None) && (dynamic_now () || Hashtbl.mem marked_mods !cur_mod) && not (takes_none target) then (Wider_hints.note_written (); hint_too_narrow target);
+  if !into_hinted <> Hinted && !hint_there <> None && dynamic_now () && fits_but_none ~target e && not (!proved !cur_mod e.loc target) then hint_too_narrow target;
   if !into_hinted = Hinted && !hint_there <> None && dynamic_now () && not (takes_none target)
      && (if e.ty = TAny then !none_comes !cur_mod e.loc target else but_none e.ty <> None && not (mixed_now ())) then hint_too_narrow target;
   if !Implicit.active && (Implicit.mentions_placeholder target || Implicit.mentions_placeholder e.ty) then expect_placeholder loc ~target e

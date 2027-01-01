@@ -4965,7 +4965,8 @@ and bind_args ?(floats = false) ?(held = fun _ -> None) ?(iters = `No) ?recv fs 
          | _ -> ());
         let t = match (List.nth params ki).pty with TDict (_, t) -> t | _ -> assert false in
         if !extra = [] then order := ki :: !order;
-        extra := (name, expect_ty k.value.loc ~target:t (std_arg t k.value)) :: !extra
+        let v = (List.nth params ki).pvar in
+        extra := (name, into ?hint:(var_hint v t) (floats || hinted_var v) (fun () -> expect_ty k.value.loc ~target:t (std_arg t k.value))) :: !extra
       | Some name -> (
         let rec find i = function
           | [] when name = "args" && List.exists (fun p -> p.pname = "_target_name") params ->
@@ -9450,7 +9451,7 @@ and store_by_name fs loc (b : expr) attr (value : A.expr) : expr option =
   match field_by_name fs loc b attr with
   | None -> None
   | Some (t, fields) ->
-    let x = check_expr fs ~expected:t value in
+    let x = into_ ?hint:(List.find_map (fun (c, f) -> with_type t (field_hint c f)) fields) !into_hinted (fun () -> check_expr fs ~expected:t value) in
     let same (u : ty) = equal_ty t u || (match t with TClass _ | TOptional _ -> assignable ~target:t u | _ -> false) in
     if !Implicit.active then begin
       let y = unwiden x in
@@ -15186,7 +15187,8 @@ and check_return fs loc (v : A.expr option) =
     | None when dynamic_now () && (match target with TOptional _ | TMaybe _ -> true | TUnion ts -> List.mem TNone ts | _ -> false) ->
       Some (expect_ty loc ~target (mk None_ TNone loc))
     | None when target = TAny && dynamic_now () -> Some (to_any loc (mk None_ TNone loc))
-    | None -> if target <> TNone then error loc "return without a value in a function returning %s" (ty_name target); None
+    | None -> if target <> TNone && (dynamic_now () || Hashtbl.mem marked_mods !cur_mod) then hint_too_narrow target;
+      if target <> TNone then error loc "return without a value in a function returning %s" (ty_name target); None
     | Some { desc = A.Constant A.None_; _ } when target = TNone -> None
     | Some v when (match fs.ret with TIter _ -> fs.gen_elt <> None | _ -> false) ->
       error v.loc "return with a value in a generator annotated Iterator[T]: annotate it Generator[Y, S, R]"

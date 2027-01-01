@@ -1607,7 +1607,7 @@ let factory_expr (v : A.expr) : A.expr =
 (* A dataclass field [f] of type [ty] with its default [d]: a constant, or field(...) with its
    options; [kw_default]: keyword-only unless field() says otherwise (kw_only=True on the
    class, or after KW_ONLY). *)
-let dc_field menv ~const ~kw_default ?(tags = []) (f : string) (loc : A.loc) ty ~initvar (d : A.expr option) : field =
+let dc_field menv ~const ~kw_default ?(tags = []) (f : string) (loc : A.loc) ty ~initvar ?hint (d : A.expr option) : field =
   let init = ref true and repr = ref true and compare = ref true and hash = ref None and kw = ref kw_default in
   let factory = ref None and default = ref None and meta = ref [] in
   let set_default (v : A.expr) =
@@ -1620,7 +1620,7 @@ let dc_field menv ~const ~kw_default ?(tags = []) (f : string) (loc : A.loc) ty 
      | _ -> ());
     in_field_default := true;
     let x = Fun.protect ~finally:(fun () -> in_field_default := false) (fun () -> at_def_time (fun () -> const menv v)) in
-    default := Some (into true (fun () -> expect_ty v.loc ~target:ty x)) in
+    default := Some (into ?hint true (fun () -> expect_ty v.loc ~target:ty x)) in
   (match d with
    | None -> ()
    | Some { desc = A.Call ({ desc = A.Name ("field", _); _ }, args, kws); loc = cl } when typing_name menv "field" ->
@@ -2052,7 +2052,7 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
         if tags <> [] && initvar then error ann.loc "an InitVar's Annotated extras are not supported";
         let ty = ann_ty menv ann in
         if List.exists (fun (g : field) -> g.fname = f) !own then error loc "field %s is defined twice" f;
-        let fld = dc_field menv ~const ~kw_default:(class_kw || !kw_marker) ~tags f loc ty ~initvar d in
+        let fld = dc_field menv ~const ~kw_default:(class_kw || !kw_marker) ~tags f loc ty ~initvar ?hint:(with_type ty (Wider_hints.of_hint !cur_mod whole)) d in
         note_field ~ann:whole cls.cmod fld;
         own := !own @ [ fld ];
         []

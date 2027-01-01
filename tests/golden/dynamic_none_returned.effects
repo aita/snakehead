@@ -1,0 +1,21 @@
+P.__init__: noraise; noalloc
+P.__repr__: noraise; may allocate: line 8 allocates a str
+num: noraise; noalloc
+tried: may raise BaseException, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 19 calls a function value, which may do anything
+local: noraise; may allocate: line 32 allocates a P object (its field n is a int | None)
+ret: noraise; noalloc
+only: noraise; noalloc
+nothing: noraise; noalloc
+use: noraise; noalloc
+$init: may raise TypeError, BaseException, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, AttributeError; may allocate: line 60 makes a function value, which allocates
+$start: may raise TypeError, BaseException, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, AttributeError; may allocate: line 0 calls $init, which makes a function value, which allocates (line 60)
+lambda (line 60): may raise TypeError; may allocate: line 60 calls local, which allocates a P object (its field n is a int | None) (line 32)
+lambda (line 60): may raise TypeError; may allocate: line 60 calls local, which allocates a P object (its field n is a int | None) (line 32)
+lambda (line 60): may raise TypeError; may allocate: line 60 calls local, which allocates a P object (its field n is a int | None) (line 32)
+lambda (line 61): may raise TypeError; may allocate: line 61 calls local, which allocates a P object (its field n is a int | None) (line 32)
+lambda (line 61): may raise TypeError; may allocate: line 61 calls local, which allocates a P object (its field n is a int | None) (line 32)
+lambda (line 61): may raise TypeError; may allocate: line 61 calls local, which allocates a P object (its field n is a int | None) (line 32)
+lambda (line 62): noraise; may allocate: line 62 allocates a list
+lambda (line 63): noraise; noalloc
+lambda (line 64): may raise AttributeError; noalloc
+lambda (line 74): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 74 runs a dynamic operation, which may do anything

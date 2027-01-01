@@ -1,0 +1,80 @@
+snakehead-sourcemap 1
+file dynamic_none_classes.cppm dynamic_none_classes.py
+52 9 class P:
+69 26 class D:
+95 34 class Base:
+110 42 class Below(Base):
+124 50 class Prop:
+154 74 def inner(z: int = None) -> int:
+170 88 print(cb(), cb(None), cb(lambda q: 1 if q is None else 2))
+file dynamic_none_classes.impl.cpp dynamic_none_classes.py
+28 10 def __init__(self, n: int) -> None:
+30 11 self.n = n
+34 9 class P:
+f 35 43 9 __repr__
+g 56
+g 78
+84 35 def run(self, p: P = None) -> str:
+86 36 return "base" if p is None else "p"
+90 38 def get(self) -> int:
+92 39 return None
+96 43 def run(self, p: P = None) -> str:
+100 44 return super().run(p) + "!"
+f 97 101 43 run
+104 46 def get(self) -> int:
+106 47 return 4
+110 51 def __init__(self) -> None:
+112 52 self._v: int = 0
+116 55 def v(self) -> int:
+118 56 return self._v
+122 59 def v(self, v: int) -> None:
+124 60 self._v = v
+128 14 def num(i: int) -> int | None:
+130 15 return i if i > 0 else None
+134 18 def tried(f: Callable[[], object]) -> None:
+138 19 try:
+140 20 print("gives", f())
+l 139 142
+144 22 print(type(e).__name__, e)
+l 143 146
+f 135 147 18 tried
+149 74 def inner(z: int = None) -> int:
+151 75 return 0 if z is None else z
+155 73 def outer(k: int = None) -> None:
+159 74 def inner(z: int = None) -> int:
+163 77 print(inner(), inner(k), inner(None), inner(7))
+f 156 169 73 outer
+172 84 def cb(f: Callable[[int], int] = None) -> int:
+177 85 return -1 if f is None else f(None)
+f 173 185 84 cb
+188 91 def one(i: int) -> int:
+190 92 return 8 if i is None else i
+193 88 print(cb(), cb(None), cb(lambda q: 1 if q is None else 2))
+199 63 print(D(), D(1), D(b=None, g=None))
+226 64 for b in [Base(), Below()]:
+232 65 print(b.run(), b.run(None), b.run(P(1)), b.get())
+246 66 p = Prop()
+249 67 p.v = None
+252 68 print(p.v)
+255 69 p.v = 3
+258 70 print(p.v + 1)
+264 80 outer()
+265 81 outer(2)
+268 88 print(cb(), cb(None), cb(lambda q: 1 if q is None else 2))
+274 95 print(cb(one))
+f 200 276 1 <module>
+280 63 print(D(), D(1), D(b=None, g=None))
+g 369
+370 63 print(D(), D(1), D(b=None, g=None))
+g 373
+374 63 print(D(), D(1), D(b=None, g=None))
+g 464
+465 63 print(D(), D(1), D(b=None, g=None))
+g 469
+470 63 print(D(), D(1), D(b=None, g=None))
+g 483
+484 63 print(D(), D(1), D(b=None, g=None))
+g 488
+489 63 print(D(), D(1), D(b=None, g=None))
+g 506
+507 63 print(D(), D(1), D(b=None, g=None))
