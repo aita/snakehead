@@ -171,11 +171,15 @@ def program(seed: int) -> str:
             emit("    " + l)
         emit("    return n\n\n")
         calls += [(i, lst(r, t), lst(r, t), t) for _ in range(6)]
-    emit("def main() -> None:")
-    for i, a, b, t in calls:
-        emit(f"    p{i}: list[{t}] = {a}\n    q{i}: list[{t}] = {b}" if calls.index((i, a, b, t)) % 6 == 0 else f"    p{i} = {a}\n    q{i} = {b}")
+    # (a function each: what a function of dynamic code has for its calls takes registers of the VM, which has 256 for one)
+    for k, (i, a, b, t) in enumerate(calls):
+        if k % 6 == 0:
+            emit(f"def main{i}() -> None:")
+        emit(f"    p{i}: list[{t}] = {a}\n    q{i}: list[{t}] = {b}" if k % 6 == 0 else f"    p{i} = {a}\n    q{i} = {b}")
         emit(f"    try:\n        print('=', f{i}(p{i}, q{i}), p{i}, q{i})\n    except (ValueError, IndexError, TypeError, RuntimeError, OverflowError, ZeroDivisionError, KeyError, StopIteration) as e:\n        print(type(e).__name__, e, p{i}, q{i})")
-    emit("\n\nmain()")
+    emit("\n")
+    for i in range(12):
+        emit(f"main{i}()")
     return "\n".join(text) + "\n"
 
 
@@ -190,7 +194,7 @@ def one(seed: int) -> tuple[list[str], int, int]:
     with tempfile.TemporaryDirectory() as made:
         d = Path(made)
         text = program(seed)
-        for name, first in (("typed", ""), ("untyped", "# snakehead: dynamic\n")):
+        for name, first in (("typed", ""), ("untyped", "# snakehead: dynamic, cpython-may-diff-warnings=off\n")):
             (d / f"{name}.py").write_text(first + text, encoding="utf-8")
         want = said(sys.executable, "typed.py", cwd=d)
         for name in ("typed", "untyped"):

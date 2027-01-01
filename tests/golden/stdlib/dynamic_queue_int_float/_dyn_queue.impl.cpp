@@ -1278,12 +1278,13 @@ SNK_SMALL void SimpleQueue::init_()
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L310: self._queue: deque[Any] = deque()
+    // L310: self._snk_queue: deque[Any] = deque()
     ::snk::collections::deque<Any>* deque_1 =
             py::init_rooted(py::make<::snk::collections::deque<Any>>(), nullptr,
             Optional<Int>{py::nothing});  SNK_CHECK(310);
-    py::store(this, this->_queue, deque_1);
-    py::store(this, this->_some, py::stored<Any>(this,
+    py::store(this, this->_snk_queue, deque_1);
+    py::store(this, this->_snk_some,
+            py::stored<Any>(this,
             py::box(py::init_rooted(py::make<::snk::threading::Condition>(),
             std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{
             std::in_place_index<2>}))));
@@ -1303,19 +1304,19 @@ void SimpleQueue::put(Any item, Any block, Any timeout)
     static constinit const py::dyn::Site site_exit_1{"__exit__"};
     static constinit const py::dyn::Site site_exit_2{"__exit__"};
     static constinit const py::dyn::Site site_exit_3{"__exit__"};
-    Any _dyn_with_mgr_319_13 = py::load(this->_some);
+    Any _dyn_with_mgr_319_13 = py::load(this->_snk_some);
             SNK_ROOTS_IN(py::ctx(), this, item, _dyn_with_mgr_319_13, (Any) tmp_1);
     py::dyn::callmethod(site_enter_1, _dyn_with_mgr_319_13, {});  SNK_CHECK(319);
     bool _dyn_with_left_319_13 = false;
     SNK_TRY {
         SNK_TRY {
-            py::load(this->_queue)->append(item);  SNK_CHECK(320);
-            py::dyn::callmethod(site_notify_1, py::load(this->_some), {});  SNK_CHECK(321);
+            py::load(this->_snk_queue)->append(item);  SNK_CHECK(320);
+            py::dyn::callmethod(site_notify_1, py::load(this->_snk_some), {});  SNK_CHECK(321);
         } SNK_EXCEPT(BaseException, _dyn_with_e_319_13) {
             _dyn_with_left_319_13 = true;
-            // L319: with self._some:
-            //           self._queue.append(item)
-            //           self._some.notify()
+            // L319: with self._snk_some:
+            //           self._snk_queue.append(item)
+            //           self._snk_some.notify()
             Any tmp_1 = py::dyn::method_there(site_exit_1, _dyn_with_mgr_319_13);
                     SNK_KEEP(tmp_1); SNK_CHECK(319);
             Any tmp_2 = py::dyn::callmethod(site_exit_2, tmp_1,
@@ -1323,9 +1324,9 @@ void SimpleQueue::put(Any item, Any block, Any timeout)
                     SNK_DROP(tmp_1); SNK_CHECK(319);
             bool tmp_3 = py::dyn::truth(tmp_2);  SNK_CHECK(319);
             if (!tmp_3) {
-                // L319: with self._some:
-                //           self._queue.append(item)
-                //           self._some.notify()
+                // L319: with self._snk_some:
+                //           self._snk_queue.append(item)
+                //           self._snk_some.notify()
                 py::raise(_dyn_with_e_319_13);  SNK_PASS();
             }
         } SNK_END_TRY
@@ -1364,18 +1365,18 @@ Any SimpleQueue::get(Any block, Any timeout)
                     py::box(str("'timeout' must be a non-negative number"))), 335);
         }
     }
-    Any _dyn_with_mgr_336_13 = py::load(this->_some);  SNK_KEEP(_dyn_with_mgr_336_13);
+    Any _dyn_with_mgr_336_13 = py::load(this->_snk_some);  SNK_KEEP(_dyn_with_mgr_336_13);
     py::dyn::callmethod(site_enter_1, _dyn_with_mgr_336_13, {});  SNK_CHECK(336);
     bool _dyn_with_left_336_13 = false;
     SNK_TRY {
         SNK_TRY {
             // L337: if block:
             //           end = None if timeout is None else time() + timeout
-            //           while not self._queue:
+            //           while not self._snk_queue:
             //               left = None if end is None else end - time()
             //               if left is not None and left <= 0:
             //                   break
-            //               self._some.wait(left)
+            //               self._snk_some.wait(left)
             bool tmp_3 = py::dyn::truth(block);  SNK_CHECK(337);
             if (tmp_3) {
                 // L338: end = None if timeout is None else time() + timeout
@@ -1388,7 +1389,7 @@ Any SimpleQueue::get(Any block, Any timeout)
                     value_1 = tmp_4;
                 }
                 end = value_1;  SNK_KEEP(end);
-                while (!(py::load(this->_queue)->snk_u_ZuZulen_Zu() != 0)) {
+                while (!(py::load(this->_snk_queue)->snk_u_ZuZulen_Zu() != 0)) {
                     // L340: left = None if end is None else end - time()
                     Any value_2;
                     if (end.is_none()) {
@@ -1407,32 +1408,32 @@ Any SimpleQueue::get(Any block, Any timeout)
                             break;
                         }
                     }
-                    py::dyn::callmethod(site_wait_1, py::load(this->_some), {left});
+                    py::dyn::callmethod(site_wait_1, py::load(this->_snk_some), {left});
                             SNK_CHECK(343);
                 }
             }
-            if (!(py::load(this->_queue)->snk_u_ZuZulen_Zu() != 0)) {
+            if (!(py::load(this->_snk_queue)->snk_u_ZuZulen_Zu() != 0)) {
                 // L345: raise Empty
                 SNK_RAISE(py::make<::snk::queue::Empty>(), 345);
             }
-            // L346: return self._queue.popleft()
-            Any popleft_1 = py::load(this->_queue)->popleft();  SNK_CHECK(346);
+            // L346: return self._snk_queue.popleft()
+            Any popleft_1 = py::load(this->_snk_queue)->popleft();  SNK_CHECK(346);
             result = popleft_1;  SNK_KEEP(result);
             returning = true;
         } SNK_EXCEPT(BaseException, _dyn_with_e_336_13) {
             returning = false;
             _dyn_with_left_336_13 = true;
-            // L336: with self._some:
+            // L336: with self._snk_some:
             //           if block:
             //               end = None if timeout is None else time() + timeout
-            //               while not self._queue:
+            //               while not self._snk_queue:
             //                   left = None if end is None else end - time()
             //                   if left is not None and left <= 0:
             //                       break
-            //                   self._some.wait(left)
-            //           if not self._queue:
+            //                   self._snk_some.wait(left)
+            //           if not self._snk_queue:
             //               raise Empty
-            //           return self._queue.popleft()
+            //           return self._snk_queue.popleft()
             Any tmp_7 = py::dyn::method_there(site_exit_1, _dyn_with_mgr_336_13);
                     SNK_KEEP(tmp_7); SNK_CHECK(336);
             Any tmp_8 = py::dyn::callmethod(site_exit_2, tmp_7,
@@ -1440,17 +1441,17 @@ Any SimpleQueue::get(Any block, Any timeout)
                     SNK_DROP(tmp_7); SNK_CHECK(336);
             bool tmp_9 = py::dyn::truth(tmp_8);  SNK_CHECK(336);
             if (!tmp_9) {
-                // L336: with self._some:
+                // L336: with self._snk_some:
                 //           if block:
                 //               end = None if timeout is None else time() + timeout
-                //               while not self._queue:
+                //               while not self._snk_queue:
                 //                   left = None if end is None else end - time()
                 //                   if left is not None and left <= 0:
                 //                       break
-                //                   self._some.wait(left)
-                //           if not self._queue:
+                //                   self._snk_some.wait(left)
+                //           if not self._snk_queue:
                 //               raise Empty
-                //           return self._queue.popleft()
+                //           return self._snk_queue.popleft()
                 py::raise(_dyn_with_e_336_13);  SNK_PASS();
             }
         } SNK_END_TRY
@@ -1497,14 +1498,14 @@ SNK_SMALL Any SimpleQueue::get_nowait()
 // Return True if the queue is empty, False otherwise (not reliable!).
 SNK_SMALL Any SimpleQueue::empty()
 {
-    return py::box(py::load(this->_queue)->snk_u_ZuZulen_Zu() == 0);
+    return py::box(py::load(this->_snk_queue)->snk_u_ZuZulen_Zu() == 0);
 }
 
 // L368: def qsize(self):
 // Return the approximate size of the queue (not reliable!).
 SNK_SMALL Any SimpleQueue::qsize()
 {
-    return py::box(py::load(this->_queue)->snk_u_ZuZulen_Zu());
+    return py::box(py::load(this->_snk_queue)->snk_u_ZuZulen_Zu());
 }
 
 // ../../stdlib/_dyn_queue.py's top, which the initialisation runs.
@@ -1560,8 +1561,8 @@ const py::Descriptor LifoQueue::descriptor{"queue.LifoQueue", &Queue::descriptor
 
 void SimpleQueue::trace_fields(py::Tracer& t) const
 {
-    py::trace(t, this->_queue);
-    py::trace(t, this->_some);
+    py::trace(t, this->_snk_queue);
+    py::trace(t, this->_snk_some);
     py::trace(t, this->dyn_attrs_);
 }
 
@@ -1710,15 +1711,15 @@ static const py::dyn::ClassTable snk_dyn_LifoQueue_{&LifoQueue::descriptor, null
 static const bool snk_dyn_LifoQueue_registered_ = py::dyn::register_class(&snk_dyn_LifoQueue_);
 // the names of class SimpleQueue for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_SimpleQueue_fields_[] = {
-    {"_queue",
+    {"_snk_queue",
         [](Object* o) -> Any { return py::box(
         static_cast<::snk::collections::deque<Any>*>(
-        py::load(static_cast<SimpleQueue*>(o)->_queue))); },
+        py::load(static_cast<SimpleQueue*>(o)->_snk_queue))); },
         [](Object* o, const Any& v) { const auto x =
         py::dyn::to_object<::snk::collections::deque<Any>>(v, false); if (py::raised()) return;
-        py::store(static_cast<SimpleQueue*>(o)->_queue, x); }},
-    py::dyn::any_field("_some", [](Object* o) -> Any* { return &static_cast<SimpleQueue*>(o)->_some;
-        }),
+        py::store(static_cast<SimpleQueue*>(o)->_snk_queue, x); }},
+    py::dyn::any_field("_snk_some",
+        [](Object* o) -> Any* { return &static_cast<SimpleQueue*>(o)->_snk_some; }),
 };
 static const py::dyn::Param snk_dyn_SimpleQueue_params1_[] =
         {{"item", 0, false}, {"block", 0, true}, {"timeout", 0, true}};

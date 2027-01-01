@@ -307,8 +307,8 @@ class SimpleQueue:
     '''Simple, unbounded FIFO queue.'''
 
     def __init__(self):
-        self._queue: deque[Any] = deque()
-        self._some = threading.Condition()
+        self._snk_queue: deque[Any] = deque()
+        self._snk_some = threading.Condition()
 
     def put(self, item, block=True, timeout=None):
         '''Put the item on the queue.
@@ -316,9 +316,9 @@ class SimpleQueue:
         The optional 'block' and 'timeout' arguments are ignored, as this method
         never blocks.  They are provided for compatibility with the Queue class.
         '''
-        with self._some:
-            self._queue.append(item)
-            self._some.notify()
+        with self._snk_some:
+            self._snk_queue.append(item)
+            self._snk_some.notify()
 
     def get(self, block=True, timeout=None):
         '''Remove and return an item from the queue.
@@ -333,17 +333,17 @@ class SimpleQueue:
         '''
         if block and timeout is not None and timeout < 0:
             raise ValueError("'timeout' must be a non-negative number")
-        with self._some:
+        with self._snk_some:
             if block:
                 end = None if timeout is None else time() + timeout
-                while not self._queue:
+                while not self._snk_queue:
                     left = None if end is None else end - time()
                     if left is not None and left <= 0:
                         break
-                    self._some.wait(left)
-            if not self._queue:
+                    self._snk_some.wait(left)
+            if not self._snk_queue:
                 raise Empty
-            return self._queue.popleft()
+            return self._snk_queue.popleft()
 
     def put_nowait(self, item):
         '''Put an item into the queue without blocking.
@@ -363,8 +363,8 @@ class SimpleQueue:
 
     def empty(self):
         '''Return True if the queue is empty, False otherwise (not reliable!).'''
-        return len(self._queue) == 0
+        return len(self._snk_queue) == 0
 
     def qsize(self):
         '''Return the approximate size of the queue (not reliable!).'''
-        return len(self._queue)
+        return len(self._snk_queue)

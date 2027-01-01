@@ -155,8 +155,8 @@ struct LifoQueue : Queue {
 struct SimpleQueue : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    py::member<::snk::collections::deque<Any>> _queue{};
-    SNK_FIELD(Any) _some{};
+    py::member<::snk::collections::deque<Any>> _snk_queue{};
+    SNK_FIELD(Any) _snk_some{};
     Any dyn_attrs_{};
 
     // L309: def __init__(self):

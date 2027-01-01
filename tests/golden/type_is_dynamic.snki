@@ -1,0 +1,50 @@
+snakehead-interface 1
+module type_is_dynamic (type_is_dynamic.py)
+imports _enum
+class Animal: heap
+  field name: str
+  def __init__(name: str) -> None: noalloc; escapes name
+class Dog(Animal): heap
+  def bark() -> str: may allocate
+class Color(_enum.Enum): heap
+def is_str(x: Any) -> bool: may raise RecursionError; noalloc
+def $ov200_is_str(x: str) -> bool: noalloc
+def $ov250_is_str(x: int) -> bool: noalloc
+def is_number(x: Any) -> bool: may raise RecursionError; noalloc
+def is_short(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def $ov200_is_short(x: str) -> bool: noalloc
+def $ov250_is_short(x: int) -> bool: noalloc
+def is_dog(a: Animal | None) -> bool: noalloc
+def is_nothing(x: Any) -> bool: noalloc
+def $ov200_is_nothing(x: str) -> bool: noalloc
+def $ov250_is_nothing(x: int) -> bool: noalloc
+def is_list(x: Any) -> bool: may raise RecursionError; noalloc
+def is_color(x: Color) -> bool: noalloc
+def $ov200_is_color(x: str) -> bool: may raise RecursionError; noalloc
+class Reader: heap
+  field v: Any
+  def __init__(v: Any) -> None: noalloc; escapes v
+  def is_int(x: int | str) -> bool: noalloc
+  def $ov200_is_int(x: int) -> bool: noalloc
+def union(x: Any) -> Any: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def $ov200_union(x: str) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def $ov250_union(x: int) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def object_(x: Any) -> Any: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def animal(a: Animal | None) -> str: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes a
+def color(c: Color) -> Color | str: may raise AttributeError, TypeError, RecursionError; noalloc; escapes c
+def $ov200_color(c: str) -> Any: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate; escapes c
+def short(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def $ov200_short(x: str) -> str: noalloc
+def $ov250_short(x: int) -> str: noalloc
+class V: heap dataclass frozen
+  field n: int
+  dataclass eq hash repr; init(n: int)
+class W: heap dataclass frozen
+  field s: str
+  dataclass eq hash repr; init(s: str)
+def is_v(x: V | W) -> bool: noalloc
+def of_values[T](x: T) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface 4178572791396970de8cfc98611df080

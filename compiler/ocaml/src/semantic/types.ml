@@ -1100,7 +1100,11 @@ let rec conform_error (c : cls) (p : cls) : string option =
         else if List.length cps = List.length pps && List.for_all2 equal_ty cps pps && ret_ok then
           Option.map (fun ((q : param), (r : param)) ->
               Printf.sprintf "the parameter %s of its method %s has no default value, where %s's %s has one" r.pname pm.mname p.cname q.pname) other_default
-        else Some (Printf.sprintf "its method %s is %s, where %s's is %s" pm.mname (sig_text cps cr) p.cname (sig_text pps pm.msig.ret)) in
+        else begin
+          let rec note (c : cls) = Hashtbl.replace Syntax.Plain_hints.unfit (c.cname, pm.mname) (); Option.iter note c.base in
+          if !Syntax.Plain_hints.on then note c;
+          Some (Printf.sprintf "its method %s is %s, where %s's is %s" pm.mname (sig_text cps cr) p.cname (sig_text pps pm.msig.ret))
+        end in
     match List.find_map field_err p.fields with
     | Some e -> Some e
     | None -> (

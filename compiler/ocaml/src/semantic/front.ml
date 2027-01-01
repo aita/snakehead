@@ -1163,6 +1163,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
         let parsed = if Stdmods.in_dir u.path then parsed else
             let dynamic = is_dynamic st.dialects ~name:u.pyname u.path src parsed in
             if !Syntax.Plain_hints.on && not dynamic then raise Syntax.Plain_hints.Typed_code;
+            if !Syntax.Plain_hints.on && !Syntax.Plain_hints.found = None && List.exists Syntax.Diag.anywhere Syntax.Plain_hints.of_hints then raise Syntax.Plain_hints.Hints_looked_at;
             let parsed = if !Syntax.Plain_hints.on then Syntax.Plain_hints.module_ (Syntax.Singledispatch.module_ parsed) else parsed in
             let parsed = if dynamic then Syntax.Type_aliases.module_ parsed else parsed in
             let parsed = if !Syntax.Plain_hints.on then Syntax.Plain_hints.without_unread parsed else parsed in
@@ -3835,10 +3836,22 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
             | Some (_, _, path), Some display when Project.own_module path ->
               List.map (fun (loc, name) -> (display, loc, name, true)) (Unreached.left_out found path (Syntax.Mangle.module_ (Syntax.Parse.module_ m.source)))
             | _ -> []) p.modules) in
-    let reported = Untyped.warn ~left_out p in
-    Hint_conflicts.check p;
-    Unchecked.warn ~reported p;
-    Syntax.Diag.flush_warnings ~judged:(judged_ignores p) ~default:source ();
+    let of_hints tag = List.mem tag Syntax.Plain_hints.of_hints in
+    let look () = let reported = Untyped.warn ~left_out p in Hint_conflicts.check p; Unchecked.warn ~reported p in
+    if !Syntax.Plain_hints.looking then begin
+      look ();
+      (* (one that was loaded before has had its say: load_as_hinted) *)
+      if not !Syntax.Diag.said then Syntax.Plain_hints.found := Some (List.filter (fun (w : Syntax.Diag.warning) -> of_hints w.wtag) !Syntax.Diag.warnings,
+                                        List.filter (fun (_, (i : Syntax.Diag.ignore_)) -> of_hints i.itag) (judged_ignores p))
+    end else begin
+      let judged = match !Syntax.Plain_hints.found with
+        | Some (ws, ignores) when !Syntax.Plain_hints.on ->
+          Hint_conflicts.check p;
+          Syntax.Diag.warnings := ws @ !Syntax.Diag.warnings;
+          ignores @ List.filter (fun (_, (i : Syntax.Diag.ignore_)) -> not (of_hints i.itag)) (judged_ignores p)
+        | _ -> look (); judged_ignores p in
+      Syntax.Diag.flush_warnings ~judged ~default:source ()
+    end;
     if Hashtbl.length Types.dynamic_mods > 0 then !lend p;
     if Lazy.force Syntax.Check_counts.enabled then Syntax.Check_counts.report ();
     p in
@@ -4533,18 +4546,41 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   if not alone then load_as_hinted ~project source
   else
     let warnings = !Syntax.Diag.warnings in
-    Hashtbl.reset Syntax.Plain_hints.unread; Syntax.Plain_hints.guessed := []; Syntax.Plain_hints.no_guess := false;
+    Hashtbl.reset Syntax.Plain_hints.unread; Hashtbl.reset Syntax.Plain_hints.unfit; Hashtbl.reset Syntax.Plain_hints.kept; Syntax.Plain_hints.found := None; Syntax.Plain_hints.guessed := []; Syntax.Plain_hints.no_guess := false;
     let plain () = Fun.protect ~finally:(fun () -> Syntax.Plain_hints.on := false) (fun () -> Syntax.Plain_hints.on := true; load_as_hinted ~project source) in
     let ids = !next_id, !next_site, Context.pctx.var_count in
-    match plain () with
+    let again () = let a, b, c = ids in next_id := a; next_site := b; Context.pctx.var_count <- c; reset_by_id (); Syntax.Diag.warnings := warnings in
+    let rec loaded () = match plain () with
     (* (a guess that is no field's fault leaves a program without any type: once more without the guesses) *)
     | p when !Syntax.Plain_hints.guessed <> [] && not !Syntax.Plain_hints.no_guess && Hashtbl.fold (fun path () any -> any || not (Stdmods.in_dir path)) Anys.whole false ->
-      let a, b, c = ids in
-      next_id := a; next_site := b; Context.pctx.var_count <- c; reset_by_id ();
-      Syntax.Diag.warnings := warnings;
+      again ();
       Syntax.Plain_hints.no_guess := true;
       ignore p;
       plain ()
+    | p -> p
+    | exception Syntax.Plain_hints.Hints_looked_at -> looked ()
+    (* (what its hints leave open, as its hints have it; where that is an error, so is a hint that the program contradicts) *)
+    and looked () =
+      let strict = List.exists (fun t -> Syntax.Diag.mode_of t = As_error || Hashtbl.fold (fun file _ any -> any || Syntax.Diag.mode_in file t = As_error) Syntax.Diag.own false)
+          Syntax.Plain_hints.of_hints in
+      Syntax.Diag.warnings := warnings;
+      Syntax.Plain_hints.looking := true;
+      (match Fun.protect ~finally:(fun () -> Syntax.Plain_hints.looking := false) (fun () -> load_as_hinted ~project source) with
+       | _ -> ()
+       | exception (Syntax.Diag.Error _ | Failure _) when not strict -> ());
+      if !Syntax.Plain_hints.found = None then Syntax.Plain_hints.found := Some ([], []);
+      again ();
+      loaded () in
+    let rec fitted () = match loaded () with
+      | p -> p
+      (* (a class whose methods must have the types of a Protocol: with their hints) *)
+      | exception (Syntax.Diag.Error _) when Hashtbl.fold (fun m () any -> any || not (Hashtbl.mem Syntax.Plain_hints.kept m)) Syntax.Plain_hints.unfit false ->
+        Hashtbl.iter (fun m () -> Hashtbl.replace Syntax.Plain_hints.kept m ()) Syntax.Plain_hints.unfit;
+        again ();
+        if Anys.why then prerr_endline "once more with the hints of the methods that a Protocol asks for";
+        Syntax.Plain_hints.no_guess := false; Syntax.Plain_hints.guessed := [];
+        fitted () in
+    match fitted () with
     | p -> p
     | exception Syntax.Plain_hints.Typed_code -> Syntax.Diag.warnings := warnings; load_as_hinted ~project source
 

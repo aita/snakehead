@@ -659,94 +659,94 @@ l 1215 1219
 1264 302 def _get(self):
 1269 303 return self.queue.pop()
 1277 309 def __init__(self):
-1282 310 self._queue: deque[Any] = deque()
-1286 311 self._some = threading.Condition()
-1297 313 def put(self, item, block=True, timeout=None):
-1306 319 with self._some:
-1312 320 self._queue.append(item)
-1313 321 self._some.notify()
-l 1312 1314
-1315 319 with self._some:
-l 1315 1331
-l 1311 1332
-l 1333 1337
-1341 323 def get(self, block=True, timeout=None):
-1352 324 '''Remove and return an item from the queue.
-1358 334 if block and timeout is not None and timeout < 0:
-1363 335 raise ValueError("'timeout' must be a non-negative number")
-1367 336 with self._some:
-1379 337 if block:
-1382 338 end = None if timeout is None else time() + timeout
-1391 339 while not self._queue:
-1393 340 left = None if end is None else end - time()
-1404 341 if left is not None and left <= 0:
-1407 342 break
-1410 343 self._some.wait(left)
-1414 344 if not self._queue:
-1416 345 raise Empty
-1419 346 return self._queue.popleft()
-l 1372 1422
-1424 336 with self._some:
-l 1423 1456
-l 1371 1459
-l 1460 1464
-1475 348 def put_nowait(self, item):
-1479 354 self.put(item, block=False)
-1487 356 def get_nowait(self):
-1492 362 return self.get(block=False)
-1498 364 def empty(self):
-1500 366 return len(self._queue) == 0
-1505 368 def qsize(self):
-1507 370 return len(self._queue)
-1511 8 import threading
-1514 10 from queue import Empty, Full, ShutDown
-1519 8 import threading
-g 1633
-1634 8 import threading
-g 1637
-1638 8 import threading
-g 1640
-1641 8 import threading
-g 1643
-1644 8 import threading
-g 1646
-1647 8 import threading
-g 1649
-1650 8 import threading
-g 1652
-1653 8 import threading
-g 1658
-1659 8 import threading
-g 1663
-1664 8 import threading
-g 1666
-1667 8 import threading
-g 1669
-1670 8 import threading
-g 1673
-1674 8 import threading
-g 1676
-1677 8 import threading
-g 1679
-1680 8 import threading
-g 1682
-1683 8 import threading
-g 1699
-1700 8 import threading
-g 1730
-1731 8 import threading
-g 1733
-1734 8 import threading
-g 1739
-1740 8 import threading
-g 1744
-1745 8 import threading
-g 1747
-1748 8 import threading
-g 1750
-1751 8 import threading
-g 1753
-1754 8 import threading
+1282 310 self._snk_queue: deque[Any] = deque()
+1286 311 self._snk_some = threading.Condition()
+1298 313 def put(self, item, block=True, timeout=None):
+1307 319 with self._snk_some:
+1313 320 self._snk_queue.append(item)
+1314 321 self._snk_some.notify()
+l 1313 1315
+1316 319 with self._snk_some:
+l 1316 1332
+l 1312 1333
+l 1334 1338
+1342 323 def get(self, block=True, timeout=None):
+1353 324 '''Remove and return an item from the queue.
+1359 334 if block and timeout is not None and timeout < 0:
+1364 335 raise ValueError("'timeout' must be a non-negative number")
+1368 336 with self._snk_some:
+1380 337 if block:
+1383 338 end = None if timeout is None else time() + timeout
+1392 339 while not self._snk_queue:
+1394 340 left = None if end is None else end - time()
+1405 341 if left is not None and left <= 0:
+1408 342 break
+1411 343 self._snk_some.wait(left)
+1415 344 if not self._snk_queue:
+1417 345 raise Empty
+1420 346 return self._snk_queue.popleft()
+l 1373 1423
+1425 336 with self._snk_some:
+l 1424 1457
+l 1372 1460
+l 1461 1465
+1476 348 def put_nowait(self, item):
+1480 354 self.put(item, block=False)
+1488 356 def get_nowait(self):
+1493 362 return self.get(block=False)
+1499 364 def empty(self):
+1501 366 return len(self._snk_queue) == 0
+1506 368 def qsize(self):
+1508 370 return len(self._snk_queue)
+1512 8 import threading
+1515 10 from queue import Empty, Full, ShutDown
+1520 8 import threading
+g 1634
+1635 8 import threading
+g 1638
+1639 8 import threading
+g 1641
+1642 8 import threading
+g 1644
+1645 8 import threading
+g 1647
+1648 8 import threading
+g 1650
+1651 8 import threading
+g 1653
+1654 8 import threading
+g 1659
+1660 8 import threading
+g 1664
+1665 8 import threading
+g 1667
+1668 8 import threading
+g 1670
+1671 8 import threading
+g 1674
+1675 8 import threading
+g 1677
+1678 8 import threading
+g 1680
+1681 8 import threading
+g 1683
+1684 8 import threading
+g 1700
+1701 8 import threading
+g 1731
+1732 8 import threading
+g 1734
+1735 8 import threading
+g 1740
+1741 8 import threading
+g 1745
+1746 8 import threading
+g 1748
+1749 8 import threading
+g 1751
+1752 8 import threading
+g 1754
+1755 8 import threading
 file dynamic_queue_int_float.cppm dynamic_queue_int_float.py
 file dynamic_queue_int_float.impl.cpp dynamic_queue_int_float.py
 28 3 import queue

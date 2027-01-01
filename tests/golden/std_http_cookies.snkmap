@@ -1,28 +1,10 @@
 snakehead-sourcemap 1
 file http.cppm ../../stdlib/http/__init__.py
 file http.impl.cpp ../../stdlib/http/__init__.py
-37 233 def phrase(self) -> str:
-42 234 return _PHRASES[self.value]
-48 237 def description(self) -> str:
-53 238 return _DESCRIPTIONS[self.value]
-59 241 def is_informational(self) -> bool:
-62 242 return 100 <= self.value <= 199
-67 245 def is_success(self) -> bool:
-70 246 return 200 <= self.value <= 299
-75 249 def is_redirection(self) -> bool:
-78 250 return 300 <= self.value <= 399
-83 253 def is_client_error(self) -> bool:
-86 254 return 400 <= self.value <= 499
-91 257 def is_server_error(self) -> bool:
-94 258 return 500 <= self.value <= 599
-99 278 def description(self) -> str:
-104 279 return _METHODS[self.value]
-110 274 def __repr__(self) -> str:
-112 275 return "<HTTPMethod." + self.name + ">"
-116 19 _PHRASES: dict[int, str] = {
-186 84 _DESCRIPTIONS: dict[int, str] = {
-257 149 _METHODS: dict[str, str] = {
-275 19 _PHRASES: dict[int, str] = {
+35 19 _PHRASES: dict[int, str] = {
+105 84 _DESCRIPTIONS: dict[int, str] = {
+176 149 _METHODS: dict[str, str] = {
+194 19 _PHRASES: dict[int, str] = {
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1594 34 def fspath(path: StrPath) -> str:
@@ -3950,307 +3932,307 @@ file http.cookies.impl.cpp ../../stdlib/http/cookies.py
 880 399 name = _RESERVED[key]
 892 400 if key == "expires" and isinstance(value, int):
 895 401 result.append("%s=%s" % (name, formatdate(time() + value, False, True)))
-917 402 elif key == "max-age" and isinstance(value, int):
-920 403 result.append("%s=%d" % (name, value))
-934 404 elif key == "comment" and isinstance(value, str):
-937 405 result.append("%s=%s" % (name, _quote(value)))
-953 406 elif key in _FLAGS:
-957 407 if value:
-959 408 result.append(name)
-963 410 result.append("%s=%s" % (name, value))
-980 413 return "; ".join(result)
-986 490 def __init__(self, input: Any = None) -> None:
-990 491 super().__init__()
-993 492 if input:
-995 493 self.load(input)
-1005 495 def value_decode(self, val: Any) -> Any:
-1009 502 return val, val
-1013 504 def value_encode(self, val: Any) -> Any:
-1017 505 """real_value, coded_value = value_encode(VALUE)
-1019 510 strval = str(val)
-1021 511 return strval, strval
-1025 513 def __getitem__(self, key: str) -> Morsel:
-1044 514 return self._snk_items[key]
-1050 516 def keys(self) -> list[str]:
-1055 517 return list(self._snk_items)
-1060 519 def values(self) -> list[Morsel]:
-1064 520 return [self._snk_items[k] for k in self._snk_items]
-1079 522 def items(self) -> list[tuple[str, Morsel]]:
-1083 523 return [(k, self._snk_items[k]) for k in self._snk_items]
-1099 525 def __set(self, key, real_value, coded_value):
-1105 526 """Private method for setting a cookie's value"""
-1106 527 M = self._snk_items.get(key)
-1107 528 if M is None:
-1109 529 M = Morsel()
-1112 530 M.set(key, real_value, coded_value)
-1113 531 self._snk_items[key] = M
-1117 533 def __setitem__(self, key: str, value: Any) -> None:
-1121 534 """Dictionary style assignment."""
-1124 535 if isinstance(value, Morsel):
-1125 537 self._snk_items[key] = value
-1128 539 rval, cval = self.value_encode(value)
-1133 540 self.__set(key, rval, cval)
-1138 542 def output(self, attrs: Any = None, header: str = "Set-Cookie:", sep: str = "\r\n") -> str:
-1145 543 """Return a string suitable for HTTP."""
-1150 544 result = []
-1157 545 for key in sorted(self._snk_items):
-1162 546 value_output = self._snk_items[key].output(attrs, header)
-1169 547 if _has_control_character(value_output):
-1174 548 raise CookieError("Control characters are not allowed in cookies")
-1177 549 result.append(value_output)
-1181 550 return sep.join(result)
-1187 552 def __str__(self) -> str:
-1193 553 return self.output()
-1198 555 def __repr__(self) -> str:
-1208 556 shown = []
-1216 557 for key in sorted(self._snk_items):
-1221 558 shown.append("%s=%s" % (key, repr(self._snk_items[key].value)))
-1232 559 return "<%s: %s>" % (self.__class__.__name__, " ".join(shown))
-1242 561 def js_output(self, attrs: Any = None) -> str:
-1250 562 """Return a string suitable for JavaScript."""
-1254 563 result = []
-1258 564 for key in sorted(self._snk_items):
-1263 565 result.append(self._snk_items[key].js_output(attrs))
-1275 566 return "".join(result)
-1281 568 def load(self, rawdata: Any) -> None:
-1286 569 """Load cookies from a string (presumably HTTP_COOKIE) or
-1290 574 if isinstance(rawdata, str):
-1291 575 self.__parse_string(rawdata)
-1296 577 for key, value in rawdata.items():
-1304 578 self[key] = value
-1312 580 def __parse_string(self, text):
-1324 581 i = 0                 # Our starting point
-1342 582 parsed_items = []     # Parsed (whether it is an attribute, key, value) triples
-1343 583 morsel_seen = False   # A key=value pair was previously encountered
-1378 588 while i < len(text):
-1383 590 found = _next_pair(text, i)
-1384 591 if found is None:
-1385 593 break
-1388 594 key, value, i = found
-1395 595 lower = key.lower()
-1396 596 if key[0] == "$":
-1424 597 if not morsel_seen:
-1426 601 continue
-1429 602 parsed_items.append((True, key[1:], value))
-1456 603 elif lower in _RESERVED:
-1461 604 if not morsel_seen:
-1463 606 return
-1465 607 if value is None:
-1471 608 if lower in _FLAGS:
-1473 609 parsed_items.append((True, key, True))
-1478 612 return
-1482 614 parsed_items.append((True, key, _unquote(value)))
-1491 615 elif value is not None:
-1493 616 parsed_items.append((False, key, self.value_decode(value)))
-1500 617 morsel_seen = True
-1502 620 return
-1507 623 M = None         # current morsel
-1516 624 for attribute, key, value in parsed_items:
-1532 625 if attribute:
-1534 626 M[key] = value
-1537 628 rval, cval = value
-1541 629 self.__set(key, rval, cval)
-1542 630 M = self._snk_items[key]
-1553 137 def _all_of(text, allowed):
-1557 138 for c in text:
-1568 139 if c not in allowed:
-1570 140 return False
-1574 141 return True
-1578 144 def _is_legal_key(text):
-1583 145 return len(text) > 0 and _all_of(text, _LEGAL)
-1594 148 def _has_control_character(*values):
-1601 149 """Detects control characters within a value.
-1608 152 for v in values:
-1614 153 for c in str(v):
-1619 154 if c < " " or c == "\x7f":
-1652 155 return True
-1658 156 return False
-1662 159 def _quote(text):
-1672 160 r"""Quote a string for use in a cookie header.
-1678 166 if text is None or _is_legal_key(text):
-1685 167 return text
-1687 168 out = []
-1696 169 for c in text:
-1699 170 if c == '"' or c == "\\":
-1733 171 out.append("\\" + c)
-1742 172 elif c in _UNESCAPED or c > "\xff":
-1749 173 out.append(c)
-1752 175 out.append("\\%03o" % ord(c))
-1765 176 return '"' + "".join(out) + '"'
-1771 179 def _unquote(text):
-1781 182 if text is None or len(text) < 2 or text[0] != '"' or text[-1] != '"':
-1860 183 return text
-1862 187 text = text[1:-1]
-1866 188 if "\\" not in text:
-1868 189 return text
-1870 190 out = []
-1871 191 i = 0
-1884 192 while i < len(text):
-1889 193 c = text[i]
-1891 194 digits = text[i + 1 : i + 4]
-1894 195 if c != "\\" or i + 1 == len(text) or digits[:1] == "\n":
-1969 196 out.append(c)
-1970 197 i += 1
-1972 198 elif len(digits) == 3 and digits[0] in "0123" and _all_of(digits, "01234567"):
-2002 199 out.append(chr(int(digits, 8)))
-2012 200 i += 4
-2015 202 out.append(digits[0])
-2020 203 i += 2
-2026 204 return "".join(out)
-2032 419 def _past_spaces(text, i):
-2038 420 while i < len(text) and text[i] in _SPACE:
-2049 421 i += 1
-2051 422 return i
-2055 425 def _ended(text, i):
-2059 426 """Where the next cookie begins after one that ends at i, before a space, a semicolon or the end; -1: it does not end there."""
-2061 427 j = _past_spaces(text, i)
-2062 428 if j < len(text) and text[j] == ";":
-2111 429 return j + 1
-2114 430 return j if j > i or j == len(text) else -1
-2157 433 def _date_end(text, i):
-2163 434 """The end of a date there, "Wed, 09-Jun-2027 10:18:14 GMT", or -1."""
-2172 435 comma = text.find(",", i)
-2175 436 day = text[i:comma] if comma > 0 else ""
-2187 437 if not _all_of(day, _LETTERS + "_") or not (len(day) == 3 or (6 <= len(day) <= 9 and day.endswith("day"))):
-2213 438 return -1
-2215 439 at = comma + 2
-2218 440 if text[comma + 1 : at] not in _SPACE or at > len(text):
-2228 441 return -1
-2230 442 for n in (11, 10, 9):
-2235 443 rest = text[at + n : at + n + 13]
-2241 444 if (len(rest) == 13 and _all_of(text[at : at + n], _LETTERS + "_-" + _SPACE) and rest[0] in _SPACE and _all_of(rest[1:9], "0123456789:")
-2280 445 and rest[9] in _SPACE and rest[10:] == "GMT"):
-2295 444 if (len(rest) == 13 and _all_of(text[at : at + n], _LETTERS + "_-" + _SPACE) and rest[0] in _SPACE and _all_of(rest[1:9], "0123456789:")
-2296 446 return at + n + 13
-2330 447 return -1
-2334 450 def _next_pair(text, i):
-2342 451 """A key, its value (None: there is none) and where the next pair begins; None where there is no cookie."""
-2353 452 start = _past_spaces(text, i)
-2354 453 end = start
-2382 454 while end < len(text) and text[end] in _KEY:
-2393 455 end += 1
-2394 456 j = _past_spaces(text, end)
-2395 457 if j < len(text) and text[j] == "=":
-2445 458 j = _past_spaces(text, j + 1)
-2447 459 ends = []
-2448 460 if j < len(text) and text[j] == '"':
-2497 461 k = j + 1
-2500 462 while k < len(text) and text[k] != '"':
-2512 463 k += 2 if text[k] == "\\" else 1
-2555 464 if k < len(text):
-2559 465 ends.append(k + 1)
-2566 467 k = _date_end(text, j)
-2569 468 if k >= 0:
-2571 469 ends.append(k)
-2573 470 k = j
-2576 471 while k < len(text) and text[k] in _VALUE:
-2587 472 k += 1
-2589 473 ends.append(k)
-2596 474 for k in ends:
-2599 475 after = _ended(text, k)
-2602 476 if after >= 0:
-2605 477 return text[start:end], text[j:k], after
-2614 478 after = _ended(text, end)
-2617 479 if after >= 0:
-2620 480 return text[start:end], None, after
-2625 481 return None
-2633 3 r"""
-2638 105 from urllib.parse import quote
-2640 107 from _http_message import formatdate
-2641 0 
-2646 125 _LETTERS: str = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-2648 126 _LEGAL: str = _LETTERS + "!#$%&'*+-.^_`|~:"
-2649 127 _UNESCAPED: str = _LEGAL + " ()/<=>?@[]{}"
-2650 132 _KEY: str = _LETTERS + "_!#%&'~`><@,:/$*+-.^|)(?}{="
-2651 133 _VALUE: str = _KEY + "[]"
-2652 134 _SPACE: str = " \t\n\r\f\v"
-2666 261 _RESERVED = {
-2675 273 _FLAGS = ("secure", "httponly", "partitioned")
-2682 3 r"""
-g 2805
-2806 3 r"""
-g 2808
-2809 3 r"""
-g 2811
-2812 3 r"""
-g 2814
-2815 3 r"""
-g 2817
-2818 3 r"""
-g 2820
-2821 3 r"""
-g 2823
-2824 3 r"""
+924 402 elif key == "max-age" and isinstance(value, int):
+927 403 result.append("%s=%d" % (name, value))
+941 404 elif key == "comment" and isinstance(value, str):
+944 405 result.append("%s=%s" % (name, _quote(value)))
+960 406 elif key in _FLAGS:
+964 407 if value:
+966 408 result.append(name)
+970 410 result.append("%s=%s" % (name, value))
+987 413 return "; ".join(result)
+993 490 def __init__(self, input: Any = None) -> None:
+997 491 super().__init__()
+1000 492 if input:
+1002 493 self.load(input)
+1012 495 def value_decode(self, val: Any) -> Any:
+1016 502 return val, val
+1020 504 def value_encode(self, val: Any) -> Any:
+1024 505 """real_value, coded_value = value_encode(VALUE)
+1026 510 strval = str(val)
+1028 511 return strval, strval
+1032 513 def __getitem__(self, key: str) -> Morsel:
+1051 514 return self._snk_items[key]
+1057 516 def keys(self) -> list[str]:
+1062 517 return list(self._snk_items)
+1067 519 def values(self) -> list[Morsel]:
+1071 520 return [self._snk_items[k] for k in self._snk_items]
+1086 522 def items(self) -> list[tuple[str, Morsel]]:
+1090 523 return [(k, self._snk_items[k]) for k in self._snk_items]
+1106 525 def __set(self, key, real_value, coded_value):
+1112 526 """Private method for setting a cookie's value"""
+1113 527 M = self._snk_items.get(key)
+1114 528 if M is None:
+1116 529 M = Morsel()
+1119 530 M.set(key, real_value, coded_value)
+1120 531 self._snk_items[key] = M
+1124 533 def __setitem__(self, key: str, value: Any) -> None:
+1128 534 """Dictionary style assignment."""
+1131 535 if isinstance(value, Morsel):
+1132 537 self._snk_items[key] = value
+1135 539 rval, cval = self.value_encode(value)
+1140 540 self.__set(key, rval, cval)
+1145 542 def output(self, attrs: Any = None, header: str = "Set-Cookie:", sep: str = "\r\n") -> str:
+1152 543 """Return a string suitable for HTTP."""
+1157 544 result = []
+1164 545 for key in sorted(self._snk_items):
+1169 546 value_output = self._snk_items[key].output(attrs, header)
+1176 547 if _has_control_character(value_output):
+1181 548 raise CookieError("Control characters are not allowed in cookies")
+1184 549 result.append(value_output)
+1188 550 return sep.join(result)
+1194 552 def __str__(self) -> str:
+1200 553 return self.output()
+1205 555 def __repr__(self) -> str:
+1215 556 shown = []
+1223 557 for key in sorted(self._snk_items):
+1228 558 shown.append("%s=%s" % (key, repr(self._snk_items[key].value)))
+1239 559 return "<%s: %s>" % (self.__class__.__name__, " ".join(shown))
+1249 561 def js_output(self, attrs: Any = None) -> str:
+1257 562 """Return a string suitable for JavaScript."""
+1261 563 result = []
+1265 564 for key in sorted(self._snk_items):
+1270 565 result.append(self._snk_items[key].js_output(attrs))
+1282 566 return "".join(result)
+1288 568 def load(self, rawdata: Any) -> None:
+1293 569 """Load cookies from a string (presumably HTTP_COOKIE) or
+1297 574 if isinstance(rawdata, str):
+1298 575 self.__parse_string(rawdata)
+1303 577 for key, value in rawdata.items():
+1311 578 self[key] = value
+1319 580 def __parse_string(self, text):
+1331 581 i = 0                 # Our starting point
+1349 582 parsed_items = []     # Parsed (whether it is an attribute, key, value) triples
+1350 583 morsel_seen = False   # A key=value pair was previously encountered
+1385 588 while i < len(text):
+1390 590 found = _next_pair(text, i)
+1391 591 if found is None:
+1392 593 break
+1395 594 key, value, i = found
+1402 595 lower = key.lower()
+1403 596 if key[0] == "$":
+1431 597 if not morsel_seen:
+1433 601 continue
+1436 602 parsed_items.append((True, key[1:], value))
+1463 603 elif lower in _RESERVED:
+1468 604 if not morsel_seen:
+1470 606 return
+1472 607 if value is None:
+1478 608 if lower in _FLAGS:
+1480 609 parsed_items.append((True, key, True))
+1485 612 return
+1489 614 parsed_items.append((True, key, _unquote(value)))
+1498 615 elif value is not None:
+1500 616 parsed_items.append((False, key, self.value_decode(value)))
+1507 617 morsel_seen = True
+1509 620 return
+1514 623 M = None         # current morsel
+1523 624 for attribute, key, value in parsed_items:
+1539 625 if attribute:
+1541 626 M[key] = value
+1544 628 rval, cval = value
+1548 629 self.__set(key, rval, cval)
+1549 630 M = self._snk_items[key]
+1560 137 def _all_of(text, allowed):
+1564 138 for c in text:
+1575 139 if c not in allowed:
+1577 140 return False
+1581 141 return True
+1585 144 def _is_legal_key(text):
+1590 145 return len(text) > 0 and _all_of(text, _LEGAL)
+1601 148 def _has_control_character(*values):
+1608 149 """Detects control characters within a value.
+1615 152 for v in values:
+1621 153 for c in str(v):
+1626 154 if c < " " or c == "\x7f":
+1659 155 return True
+1665 156 return False
+1669 159 def _quote(text):
+1679 160 r"""Quote a string for use in a cookie header.
+1685 166 if text is None or _is_legal_key(text):
+1692 167 return text
+1694 168 out = []
+1703 169 for c in text:
+1706 170 if c == '"' or c == "\\":
+1740 171 out.append("\\" + c)
+1749 172 elif c in _UNESCAPED or c > "\xff":
+1756 173 out.append(c)
+1759 175 out.append("\\%03o" % ord(c))
+1772 176 return '"' + "".join(out) + '"'
+1778 179 def _unquote(text):
+1788 182 if text is None or len(text) < 2 or text[0] != '"' or text[-1] != '"':
+1867 183 return text
+1869 187 text = text[1:-1]
+1873 188 if "\\" not in text:
+1875 189 return text
+1877 190 out = []
+1878 191 i = 0
+1891 192 while i < len(text):
+1896 193 c = text[i]
+1898 194 digits = text[i + 1 : i + 4]
+1901 195 if c != "\\" or i + 1 == len(text) or digits[:1] == "\n":
+1976 196 out.append(c)
+1977 197 i += 1
+1979 198 elif len(digits) == 3 and digits[0] in "0123" and _all_of(digits, "01234567"):
+2009 199 out.append(chr(int(digits, 8)))
+2019 200 i += 4
+2022 202 out.append(digits[0])
+2027 203 i += 2
+2033 204 return "".join(out)
+2039 419 def _past_spaces(text, i):
+2045 420 while i < len(text) and text[i] in _SPACE:
+2056 421 i += 1
+2058 422 return i
+2062 425 def _ended(text, i):
+2066 426 """Where the next cookie begins after one that ends at i, before a space, a semicolon or the end; -1: it does not end there."""
+2068 427 j = _past_spaces(text, i)
+2069 428 if j < len(text) and text[j] == ";":
+2118 429 return j + 1
+2121 430 return j if j > i or j == len(text) else -1
+2164 433 def _date_end(text, i):
+2170 434 """The end of a date there, "Wed, 09-Jun-2027 10:18:14 GMT", or -1."""
+2179 435 comma = text.find(",", i)
+2182 436 day = text[i:comma] if comma > 0 else ""
+2194 437 if not _all_of(day, _LETTERS + "_") or not (len(day) == 3 or (6 <= len(day) <= 9 and day.endswith("day"))):
+2220 438 return -1
+2222 439 at = comma + 2
+2225 440 if text[comma + 1 : at] not in _SPACE or at > len(text):
+2235 441 return -1
+2237 442 for n in (11, 10, 9):
+2242 443 rest = text[at + n : at + n + 13]
+2248 444 if (len(rest) == 13 and _all_of(text[at : at + n], _LETTERS + "_-" + _SPACE) and rest[0] in _SPACE and _all_of(rest[1:9], "0123456789:")
+2287 445 and rest[9] in _SPACE and rest[10:] == "GMT"):
+2302 444 if (len(rest) == 13 and _all_of(text[at : at + n], _LETTERS + "_-" + _SPACE) and rest[0] in _SPACE and _all_of(rest[1:9], "0123456789:")
+2303 446 return at + n + 13
+2337 447 return -1
+2341 450 def _next_pair(text, i):
+2349 451 """A key, its value (None: there is none) and where the next pair begins; None where there is no cookie."""
+2360 452 start = _past_spaces(text, i)
+2361 453 end = start
+2389 454 while end < len(text) and text[end] in _KEY:
+2400 455 end += 1
+2401 456 j = _past_spaces(text, end)
+2402 457 if j < len(text) and text[j] == "=":
+2452 458 j = _past_spaces(text, j + 1)
+2454 459 ends = []
+2455 460 if j < len(text) and text[j] == '"':
+2504 461 k = j + 1
+2507 462 while k < len(text) and text[k] != '"':
+2519 463 k += 2 if text[k] == "\\" else 1
+2562 464 if k < len(text):
+2566 465 ends.append(k + 1)
+2573 467 k = _date_end(text, j)
+2576 468 if k >= 0:
+2578 469 ends.append(k)
+2580 470 k = j
+2583 471 while k < len(text) and text[k] in _VALUE:
+2594 472 k += 1
+2596 473 ends.append(k)
+2603 474 for k in ends:
+2606 475 after = _ended(text, k)
+2609 476 if after >= 0:
+2612 477 return text[start:end], text[j:k], after
+2621 478 after = _ended(text, end)
+2624 479 if after >= 0:
+2627 480 return text[start:end], None, after
+2632 481 return None
+2640 3 r"""
+2645 105 from urllib.parse import quote
+2647 107 from _http_message import formatdate
+2648 0 
+2653 125 _LETTERS: str = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+2655 126 _LEGAL: str = _LETTERS + "!#$%&'*+-.^_`|~:"
+2656 127 _UNESCAPED: str = _LEGAL + " ()/<=>?@[]{}"
+2657 132 _KEY: str = _LETTERS + "_!#%&'~`><@,:/$*+-.^|)(?}{="
+2658 133 _VALUE: str = _KEY + "[]"
+2659 134 _SPACE: str = " \t\n\r\f\v"
+2673 261 _RESERVED = {
+2682 273 _FLAGS = ("secure", "httponly", "partitioned")
+2689 3 r"""
+g 2812
+2813 3 r"""
+g 2815
+2816 3 r"""
+g 2818
+2819 3 r"""
+g 2821
+2822 3 r"""
+g 2824
+2825 3 r"""
 g 2827
 2828 3 r"""
 g 2830
 2831 3 r"""
-g 2833
-2834 3 r"""
-g 2836
-2837 3 r"""
+g 2834
+2835 3 r"""
+g 2837
+2838 3 r"""
 g 2840
 2841 3 r"""
-g 2870
-2871 3 r"""
-g 2873
-2874 3 r"""
+g 2843
+2844 3 r"""
+g 2847
+2848 3 r"""
 g 2877
 2878 3 r"""
-g 2882
-2883 3 r"""
-g 2885
-2886 3 r"""
-g 2888
-2889 3 r"""
-g 2891
-2892 3 r"""
+g 2880
+2881 3 r"""
+g 2884
+2885 3 r"""
+g 2889
+2890 3 r"""
+g 2892
+2893 3 r"""
 g 2895
 2896 3 r"""
-g 2899
-2900 3 r"""
-g 2905
-2906 3 r"""
-g 2908
-2909 3 r"""
-g 2911
-2912 3 r"""
+g 2898
+2899 3 r"""
+g 2902
+2903 3 r"""
+g 2906
+2907 3 r"""
+g 2912
+2913 3 r"""
 g 2915
 2916 3 r"""
-g 2950
-2951 3 r"""
-g 2954
-2955 3 r"""
+g 2918
+2919 3 r"""
+g 2922
+2923 3 r"""
 g 2957
 2958 3 r"""
-g 2960
-2961 3 r"""
-g 2965
-2966 3 r"""
-g 2968
-2969 3 r"""
-g 2971
-2972 3 r"""
+g 2961
+2962 3 r"""
+g 2964
+2965 3 r"""
+g 2967
+2968 3 r"""
+g 2972
+2973 3 r"""
 g 2975
 2976 3 r"""
 g 2978
 2979 3 r"""
 g 2982
 2983 3 r"""
-g 2990
-2991 3 r"""
-g 2993
-2994 3 r"""
-g 2996
-2997 3 r"""
-g 3001
-3002 3 r"""
-g 3004
-3005 3 r"""
-g 3021
-3022 3 r"""
-g 3024
-3025 3 r"""
+g 2985
+2986 3 r"""
+g 2989
+2990 3 r"""
+g 2997
+2998 3 r"""
+g 3000
+3001 3 r"""
+g 3003
+3004 3 r"""
+g 3008
+3009 3 r"""
+g 3011
+3012 3 r"""
+g 3028
+3029 3 r"""
+g 3031
+3032 3 r"""
 file _snakehead_pickle.cppm ../../stdlib/_snakehead_pickle.py
 file _snakehead_pickle.impl.cpp ../../stdlib/_snakehead_pickle.py
 26 19 def blank(cls: Any, /) -> Any:
@@ -4963,128 +4945,126 @@ g 4541
 g 4545
 4546 195 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
 file _dyn_enums_http.cppm <http.py> (its Enums in dynamic code)
-31 162 
-61 261 
+30 162 
+60 261 
 file _dyn_enums_http.impl.cpp <http.py> (its Enums in dynamic code)
 25 233 
-126 162 
-f 26 131 233 phrase
-134 237 
-235 162 
-f 135 241 237 description
-244 241 
-345 162 
-f 245 349 241 is_informational
-352 245 
-453 162 
-f 353 457 245 is_success
-460 249 
-561 162 
-f 461 565 249 is_redirection
-568 253 
-669 162 
-f 569 673 253 is_client_error
-676 257 
-777 162 
-f 677 781 257 is_server_error
-784 274 
-809 261 
-f 785 813 274 __repr__
-816 278 
-840 261 
-f 817 846 278 description
-853 282 
-858 283 
-f 854 861 282 _own_HTTPStatus
-864 291 
-869 292 
-f 865 872 291 _own_HTTPMethod
-879 1 # snakehead: dynamic
-883 0 
-987 162 
-1223 165 
-1239 166 
-1256 167 
-1272 168 
-1288 169 
-1304 170 
-1320 171 
-1336 172 
-1353 173 
-1369 174 
-1386 175 
-1403 176 
-1420 177 
-1437 178 
-1453 179 
-1470 180 
-1487 181 
-1503 182 
-1519 183 
-1536 184 
-1552 185 
-1569 186 
-1586 187 
-1602 188 
-1619 189 
-1636 190 
-1652 191 
-1668 192 
-1685 193 
-1702 194 
-1719 195 
-1736 196 
-1752 197 
-1768 198 
-1785 199 
-1802 200 
-1819 201 
-1836 202 
-1853 203 
-1870 204 
-1887 205 
-1903 206 
-1920 207 
-1937 208 
-1953 209 
-1970 210 
-1986 211 
-2003 212 
-2020 213 
-2037 214 
-2054 215 
-2071 216 
-2088 217 
-2105 218 
-2121 219 
-2138 220 
-2155 221 
-2172 222 
-2189 223 
-2206 224 
-2223 225 
-2240 226 
-2257 227 
-2274 228 
-2291 229 
-2308 230 
-2343 261 
-2350 264 
-2366 265 
-2382 266 
-2398 267 
-2414 268 
-2430 269 
-2446 270 
-2462 271 
-2478 272 
-2493 286 
-2496 281 
-2809 290 
-f 880 2991 1 <module>
-2995 1 # snakehead: dynamic
-g 3356
-3357 1 # snakehead: dynamic
+128 162 
+f 26 132 233 phrase
+135 237 
+238 162 
+f 136 242 237 description
+245 241 
+349 162 
+f 246 353 241 is_informational
+356 245 
+459 162 
+f 357 463 245 is_success
+466 249 
+570 162 
+f 467 574 249 is_redirection
+577 253 
+681 162 
+f 578 685 253 is_client_error
+688 257 
+792 162 
+f 689 796 257 is_server_error
+799 274 
+824 261 
+f 800 828 274 __repr__
+831 278 
+856 261 
+f 832 860 278 description
+867 282 
+869 283 
+873 291 
+875 292 
+883 1 # snakehead: dynamic
+887 0 
+991 162 
+1227 165 
+1243 166 
+1260 167 
+1276 168 
+1292 169 
+1308 170 
+1324 171 
+1340 172 
+1357 173 
+1373 174 
+1390 175 
+1407 176 
+1424 177 
+1441 178 
+1457 179 
+1474 180 
+1491 181 
+1507 182 
+1523 183 
+1540 184 
+1556 185 
+1573 186 
+1590 187 
+1606 188 
+1623 189 
+1640 190 
+1656 191 
+1672 192 
+1689 193 
+1706 194 
+1723 195 
+1740 196 
+1756 197 
+1772 198 
+1789 199 
+1806 200 
+1823 201 
+1840 202 
+1857 203 
+1874 204 
+1891 205 
+1907 206 
+1924 207 
+1941 208 
+1957 209 
+1974 210 
+1990 211 
+2007 212 
+2024 213 
+2041 214 
+2058 215 
+2075 216 
+2092 217 
+2109 218 
+2125 219 
+2142 220 
+2159 221 
+2176 222 
+2193 223 
+2210 224 
+2227 225 
+2244 226 
+2261 227 
+2278 228 
+2295 229 
+2312 230 
+2347 261 
+2354 264 
+2370 265 
+2386 266 
+2402 267 
+2418 268 
+2434 269 
+2450 270 
+2466 271 
+2482 272 
+2497 286 
+2500 281 
+2813 290 
+f 884 2995 1 <module>
+2999 1 # snakehead: dynamic
+g 3360
+3361 1 # snakehead: dynamic
 file std_http_cookies.cppm std_http_cookies.py
 37 40 for f in (lambda: m.set("path", 1, 1), lambda: m.set("a b", 1, 1), lambda: m.set("a", "x\r", "x\r"), lambda: m.update({"nope": 1}), lambda: b.load("a=b; path=/\x01")):
 file std_http_cookies.impl.cpp std_http_cookies.py

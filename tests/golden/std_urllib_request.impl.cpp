@@ -622,8 +622,7 @@ void plain(Any base)
             {Any(), base, py::box(str("me")), py::box(str("pw"))});  SNK_CHECK_GC(158);
     // L159: opener = urllib.request.build_opener(urllib.request.HTTPBasicAuthHandler(m))
     ::snk::urllib::request::HTTPBasicAuthHandler* httpbasicauthhandler_1 =
-            py::init_rooted(py::make<::snk::urllib::request::HTTPBasicAuthHandler>(),
-            py::box(static_cast<::snk::urllib::request::HTTPPasswordMgrWithPriorAuth*>(m)));
+            py::init_rooted(py::make<::snk::urllib::request::HTTPBasicAuthHandler>(), py::box(m));
             SNK_KEEP(httpbasicauthhandler_1); SNK_CHECK_GC(159);
     opener = ::snk::urllib::request::build_opener(tuple_of<Any>{py::box(httpbasicauthhandler_1)});
             SNK_KEEP(opener); SNK_DROP(httpbasicauthhandler_1); SNK_CHECK_GC(159);

@@ -95,24 +95,6 @@ SNK_SMALL bool HTTPStatus_is_server_error(HTTPStatus self)
     return 500 <= tmp_1 && tmp_1 <= 599;
 }
 
-// L278: def description(self) -> str:
-SNK_SMALL str HTTPMethod_description(HTTPMethod self)
-{
-    SNK_LIB_FRAME(str);
-
-    // L279: return _METHODS[self.value]
-    str item_1{};  SNK_ROOTS_IN(py::ctx(), item_1);
-    SNK_REQUIRE(py::load_global(http::METHODS_).item(enum_value_(self), item_1), 279);
-            SNK_KEEP(item_1);
-    return item_1;
-}
-
-// L274: def __repr__(self) -> str:
-SNK_SMALL str HTTPMethod_repr_(HTTPMethod self)
-{
-    return py::format("<HTTPMethod.", str(enum_name_(self)), ">");
-}
-
 // ../../stdlib/http/__init__.py's top, which the initialisation runs.
 void snk_h_top()
 {

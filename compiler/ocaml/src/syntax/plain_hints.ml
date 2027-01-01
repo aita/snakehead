@@ -23,6 +23,13 @@ module W = Ast_walk
 (* Whether the program is one whose hints go, and whether a module was met that says it is not. Lifetime: one program *)
 let on = ref false
 exception Typed_code
+(* ... or that it asks what its hints leave open (the warnings untyped and unchecked-any): those are of the program as its hints have it *)
+exception Hints_looked_at
+let of_hints = [ Diag.Untyped; Diag.Unchecked_any ]
+(* whether this load is the one with the hints that only finds those, and what it found: the warnings, and the ignore comments of their tags that it
+   judged. Lifetime: one program *)
+let looking = ref false
+let found : (Diag.warning list * (string * Diag.ignore_) list) option ref = ref None
 
 (* (`snakehead check` and the tools may ask for the hints as they were: SNAKEHEAD_PLAIN_HINTS=0) *)
 let allowed = Sys.getenv_opt "SNAKEHEAD_PLAIN_HINTS" <> Some "0"
@@ -89,6 +96,21 @@ let with_order (c : A.classdef) loc : A.classdef =
     { c with cdecorators = List.map without c.cdecorators; cbody = c.cbody @ List.map meth orders }
   end
 
+(* The methods, by the names of their class and of themselves, that a Protocol of typed code asks for by types which they do not have without their hints
+   ([unfit]: snakehead.log's Json(Out())), and those that keep them for that ([kept]): an object becomes a Protocol only where its methods have the
+   Protocol's types, and no value is made another by them (one of float would make an int one). The load that fails is done again with those
+   (Front.load_program). Lifetime: one program *)
+let unfit : (string * string, unit) Hashtbl.t = Hashtbl.create 4
+let kept : (string * string, unit) Hashtbl.t = Hashtbl.create 4
+let keeps cls (f : A.funcdef) =
+  Hashtbl.mem kept (cls, f.fname)
+  && (let a = f.fargs in
+      let hints = Option.to_list f.returns @ List.filter_map (fun (x : A.arg) -> x.annotation) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg) in
+      not (List.exists (W.exists_expr (fun e -> match e.desc with
+          | A.Name ("float" | "complex") -> true
+          | A.Constant (A.Str s) -> List.exists (fun w -> Ast_walk.mentions_word w s) [ "float"; "complex" ]
+          | _ -> false)) hints))
+
 let module_ (m : A.module_) : A.module_ =
   used_order := false; used_any := false;
   (* the names of snakehead's own, whose decorators read hints *)
@@ -131,13 +153,14 @@ let module_ (m : A.module_) : A.module_ =
       { e with desc = A.Call (c, xs, kws) }
     | A.Subscript (({ desc = A.Name n; _ } as c), _) when Hashtbl.mem generic n -> c | _ -> e in
   let reads names (body : A.stmt list) = List.exists (fun (t : A.type_param) -> Implicit_import.reads t.tname body) names in
-  let rec block ?within ~fields body = match List.concat_map (stmt ?within ~fields) body, body with
+  let rec block ?within ?cls ~fields body = match List.concat_map (stmt ?within ?cls ~fields) body, body with
     | [], s :: _ -> [ { s with A.s = A.Pass } ]
     | ss, _ -> ss
-  and stmt ?within ~fields (s : A.stmt) : A.stmt list = match s.s with
+  and stmt ?within ?cls ~fields (s : A.stmt) : A.stmt list = match s.s with
     | A.FunctionDef f when List.exists (fun d -> Hashtbl.mem own (root d)) f.decorators -> [ s ]
     | A.FunctionDef f ->
       let body = block ~within:f ~fields:false f.body in
+      if Option.fold ~none:false ~some:(fun c -> keeps c f) cls then [ { s with s = A.FunctionDef { f with body } } ] else
       [ { s with s = A.FunctionDef { f with type_params = (if reads f.type_params body then f.type_params else []); fargs = arguments f.fargs; returns = hint f.returns; body } } ]
     | A.ClassDef c ->
       let c = with_order c s.sloc in
@@ -150,7 +173,7 @@ let module_ (m : A.module_) : A.module_ =
         | _ -> x in
       let c = { c with cbody = List.map registered c.cbody } in
       let cbody_params = if reads c.ctype_params c.cbody then c.ctype_params else [] in
-      [ { s with s = A.ClassDef { c with ctype_params = cbody_params; bases = bases c.bases; cbody = block ~fields:(c.cdecorators <> [] || Loaded.reads_hints c) c.cbody } } ]
+      [ { s with s = A.ClassDef { c with ctype_params = cbody_params; bases = bases c.bases; cbody = block ~cls:c.cname ~fields:(c.cdecorators <> [] || Loaded.reads_hints c) c.cbody } } ]
     | A.AnnAssign (_, h, _, _) when special h -> [ s ]
     | A.AnnAssign (_, h, _, _) when is [ "TypeAlias" ] h -> [ s ]
     | A.AnnAssign (t, h, v, simple) when fields && not (class_var (written h)) -> [ { s with s = A.AnnAssign (t, field (last t) (written h), v, simple) } ]

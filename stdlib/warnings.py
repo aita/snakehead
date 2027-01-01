@@ -287,7 +287,7 @@ class catch_warnings:
         self._record = record
         self._entered = False
         self._filter = None if action is None else (action, category, lineno, append)
-        self._saved = None
+        self._snk_saved = None
 
     def __repr__(self):
         return "%s(%s)" % (type(self).__name__, "record=True" if self._record else "")
@@ -298,7 +298,7 @@ class catch_warnings:
             raise RuntimeError("Cannot enter %r twice" % self)
         self._entered = True
         with _lock:
-            self._saved = (filters, showwarning, _log)
+            self._snk_saved = (filters, showwarning, _log)
             filters = filters[:]
             _filters_mutated()
             log = None
@@ -314,7 +314,7 @@ class catch_warnings:
         if not self._entered:
             raise RuntimeError("Cannot exit %r without entering first" % self)
         with _lock:
-            filters, showwarning, _log = self._saved
+            filters, showwarning, _log = self._snk_saved
             _filters_mutated()
 
 
