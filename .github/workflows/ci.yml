@@ -346,6 +346,12 @@ jobs:
           echo "$bin" >> "$GITHUB_PATH"
           "$bin/clang++" --version
           g++ --version
+      # (not on the PATH: runtime/vm/build.py looks for it there)
+      - name: LLVM 18 for the JIT's stencils (macOS)
+        if: contains(matrix.tools, 'stencils')
+        run: |
+          [ -x /opt/homebrew/opt/llvm@18/bin/clang++ ] || brew install llvm@18
+          /opt/homebrew/opt/llvm@18/bin/clang++ --version
       - name: gdb
         if: contains(matrix.tools, 'gdb')
         run: command -v gdb || { sudo apt-get update; sudo apt-get install -y gdb; }
