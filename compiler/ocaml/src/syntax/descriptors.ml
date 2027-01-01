@@ -361,6 +361,17 @@ let module_ (m : A.module_) : A.module_ =
         let at = { e.loc with A.col = e.loc.end_col + 1 } in
         let again (e : A.expr) = { e with A.loc = at } in
         { e with desc = A.Call (f, [ o; n; call at "given_store" [ again o; v; again n ] ], []) }
+      (* ... and of another o or n it is setattr(t := o, u := n, given_store(t, v, u)) *)
+      | A.Call (({ desc = A.Name "setattr"; _ } as f), [ o; n; v ], []) when not (Hashtbl.mem defined "setattr") && not (told v)
+          && not (List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) [ o; n; v ]) ->
+        let at = { e.loc with A.col = e.loc.end_col + 1 } in
+        let once what (x : A.expr) =
+          if quiet x then (x, { x with A.loc = at })
+          else
+            let t = A.Name (Printf.sprintf "_snk_%s_%d_%d" what e.loc.line e.loc.col) in
+            (A.mk (A.NamedExpr (A.mk t x.loc, x)) x.loc, A.mk t at) in
+        let o, o' = once "given_to" o and n, n' = once "given_as" n in
+        { e with desc = A.Call (f, [ o; n; call at "given_store" [ o'; v; n' ] ], []) }
       | A.Call (({ desc = A.Attribute (({ desc = A.Call ({ desc = A.Name "super"; _ }, _, _); _ } as o), n); _ } as f), args, kws) when List.mem_assoc n methods ->
         { e with desc = A.Call ({ f with desc = A.Attribute (o, List.assoc n methods) }, args, kws) }
       | A.Call ({ desc = A.Attribute (o, "__get__"); _ }, args, []) when args <> [] -> call e.loc "bind" (o :: args)

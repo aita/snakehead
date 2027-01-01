@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
 """str(), repr() and ascii() of dynamic code whose __str__ and __repr__ may give an object of a class below str
-(compiler/ocaml/src/syntax/str_results.ml): _snk_text_str and _snk_text_repr are those methods as the program wrote them.
+(compiler/ocaml/src/syntax/str_results.ml): _snk_text_str, _snk_text_repr and _snk_text_format are those methods as the program wrote them.
 """
 from _dyn_ascii import escaped
 
@@ -36,3 +36,17 @@ def ascii_of(x):
     """ascii(x)"""
     text = repr_of(x)
     return text if text.isascii() else escaped(text)
+
+
+def format_of(x, spec=""):
+    """format(x, spec)"""
+    if hasattr(type(x), "_snk_text_format"):
+        return checked(x._snk_text_format(spec), "__format__")
+    return str_of(x) if spec == "" else format(x, spec)
+
+
+def percent(x, how):
+    """"%s" % x, "%r" % x or "%a" % x, by the first letter of str, repr and ascii"""
+    if isinstance(x, tuple):
+        return "%s" % x if how == "s" else "%r" % x if how == "r" else "%a" % x
+    return str_of(x) if how == "s" else repr_of(x) if how == "r" else ascii_of(x)
