@@ -1308,7 +1308,13 @@ extern "C" MirFloat mir_pow(double x, double y)
 {
     if (!std::isfinite(x) || !std::isfinite(y))
         return {0, 0};
-    const double r = y == 2.0 ? snakehead::squared(x) : snakehead::library_pow(x, y);   // (as fpow)
+    const double r = snakehead::library_pow(x, y);   // (as fpow)
+    return {r, std::isfinite(r) ? 1u : 0u};
+}
+// ... and where y is a constant 2: the compiler asks for it
+extern "C" MirFloat mir_square(double x)
+{
+    const double r = snakehead::squared(x);
     return {r, std::isfinite(r) ? 1u : 0u};
 }
 // int.bit_length() of a small one; 1: it is large
@@ -1411,7 +1417,7 @@ const void* mir_place(std::int64_t which, MirLoop* loop)
                                                 &dyniter_class.gctype, &gen_class.gctype, reinterpret_cast<const void*>(&mir_gen_end), &ctx().handling,
                                                 reinterpret_cast<const void*>(&mir_box_typed), reinterpret_cast<const void*>(&mir_pow), reinterpret_cast<const void*>(&mir_to_int), reinterpret_cast<const void*>(&mir_bits),
                                                 reinterpret_cast<const void*>(&mir_random), reinterpret_cast<const void*>(&mir_step_gc), reinterpret_cast<const void*>(&mir_fill), reinterpret_cast<const void*>(&mir_taken), reinterpret_cast<const void*>(&mir_splice),
-                                                reinterpret_cast<const void*>(&mir_tuple_of), reinterpret_cast<const void*>(&mir_new_set), &set_class.gctype};
+                                                reinterpret_cast<const void*>(&mir_tuple_of), reinterpret_cast<const void*>(&mir_new_set), &set_class.gctype, reinterpret_cast<const void*>(&mir_square)};
             return quick[which - 60];
         }
         if (which < 60)

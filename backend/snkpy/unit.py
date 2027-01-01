@@ -20,7 +20,7 @@ What the VM enters is `entry`, which reads the arguments from the registers.  An
 from __future__ import annotations
 
 from snkbe.either import fewer_branches
-from snkbe.flat import INT, SYM, Flat
+from snkbe.flat import FLOAT, INT, SYM, Flat, float_word
 from snkbe.layout import MirError
 from snkbe.loads import forward_loads
 from snkbe.ranges import find_ranges
@@ -74,8 +74,8 @@ INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REG
 NEAR_PLACES = [x for x in PLACES if x not in ["vm.fails", "vm.last", "vm.loop", "vm.words", "vm.function"]]  # the VM's own variables and functions
 # functions of the VM's that take values, for what the VM's natives would do with registers (mir.inc)
 QUICK = 60
-Q_SLICE, Q_COPY, Q_EXTEND, Q_SET_SLICE, Q_POP, Q_INSERT, Q_METHOD, Q_ITERATOR, Q_GENERATOR, Q_GEN_END, Q_HANDLING, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_STEP, Q_FILL, Q_TAKEN, Q_SPLICE, Q_TUPLE_OF, Q_NEW_SET, Q_SET = range(QUICK, QUICK + 23)
-NEAR_QUICK = [f"vm {k}" for k in [*range(QUICK, Q_METHOD + 1), Q_GEN_END, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_FILL, Q_SPLICE, Q_TUPLE_OF, Q_NEW_SET]]
+Q_SLICE, Q_COPY, Q_EXTEND, Q_SET_SLICE, Q_POP, Q_INSERT, Q_METHOD, Q_ITERATOR, Q_GENERATOR, Q_GEN_END, Q_HANDLING, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_STEP, Q_FILL, Q_TAKEN, Q_SPLICE, Q_TUPLE_OF, Q_NEW_SET, Q_SET, Q_SQUARE = range(QUICK, QUICK + 24)
+NEAR_QUICK = [f"vm {k}" for k in [*range(QUICK, Q_METHOD + 1), Q_GEN_END, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_FILL, Q_SPLICE, Q_TUPLE_OF, Q_NEW_SET, Q_SQUARE]]
 METHODS = {"add": 1, "append": 2, "pop": 3, "remove": 4}  # of the VM's own sets and lists
 PURE = [MOV, LOADK, LOADI, LOADNIL, LOADB, ADDI, SUBI, NEGI, LLEN]  # what may stand between the operations on a list that is not made (held_from)
 MOST_HELD = 4  # such lists at once
@@ -630,7 +630,8 @@ class Unit(Front):
             return
         if op == DYN2 and gives == K_FLOAT and what == D_POW:
             self.fails()
-            out = self.runtime(f"vm {Q_POW}", [self.number(self.get(r), self.have(r), False) for r in [b, c]], [T_F64, T_F64], [T_F64, T_I64], [])
+            which, given = self.power(self.number(self.get(b), self.have(b), False), self.number(self.get(c), self.have(c), False))
+            out = self.runtime(f"vm {which}", given, [T_F64] * len(given), [T_F64, T_I64], [])
             self.guard(self.core("none of", [out + 1, m.number(T_I64, 0)]))
             self.env[a] = out
             return
@@ -929,6 +930,14 @@ class Unit(Front):
         self.dynamic_slow(pc)
         ways.append(m.go(-1, [self.core("load word in vm", [self.offset(self.file, 8 * a)])]))
         return m.enter([e for e in ways if e >= 0], [T_I64], 1)[0]
+
+    def power(self, x: int, y: int) -> tuple[int, list[int]]:
+        """The function for x ** y, and what it is given. Of a constant 2 a product, where that is what pow() gives (int.hpp, squared)."""
+        m = self.b
+        y = m.find(y)
+        if m.what[y] == FLOAT and m.num[y] == float_word(2.0):
+            return Q_SQUARE, [x]
+        return Q_POW, [x, y]
 
     def quickly(self, pc: int, which: int, floats: list[int], gives: int) -> int:
         """What a function gives for these floats, or where it has no answer the VM."""
@@ -1708,7 +1717,8 @@ class Unit(Front):
         elif op == RESUME:
             self.steps(pc)
         elif op == POWF and self.get(b) == K_FLOAT and self.get(c) == K_FLOAT:
-            self.env[a] = self.quickly(pc, Q_POW, [self.have(b), self.have(c)], K_FLOAT)
+            which, given = self.power(self.have(b), self.have(c))
+            self.env[a] = self.quickly(pc, which, given, K_FLOAT)
         elif op == F2I and self.get(b) == K_FLOAT:
             self.env[a] = self.quickly(pc, Q_TO_INT, [self.have(b)], K_INT)
         elif op == ISINST and (self.get(b) == K_NONE or self.k.mir[self.get(b)] == self.k.ref):

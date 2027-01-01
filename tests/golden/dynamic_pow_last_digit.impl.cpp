@@ -32,9 +32,9 @@ SNK_SMALL double square(double x)
     SNK_DEF_LEAF("square", 10, double);
 
     // L11: return x**2
-    double fpow_1{};
-    SNK_REQUIRE(py::fpow(x, 2.0, fpow_1), 11);
-    return fpow_1;
+    double fsquare_1{};
+    SNK_REQUIRE(py::fsquare(x, fsquare_1), 11);
+    return fsquare_1;
 }
 
 // L14: def square_by_float(x):
@@ -43,9 +43,9 @@ SNK_SMALL double square_by_float(double x)
     SNK_DEF_LEAF("square_by_float", 14, double);
 
     // L15: return x**2.0
-    double fpow_1{};
-    SNK_REQUIRE(py::fpow(x, 2.0, fpow_1), 15);
-    return fpow_1;
+    double fsquare_1{};
+    SNK_REQUIRE(py::fsquare(x, fsquare_1), 15);
+    return fsquare_1;
 }
 
 // L18: def inverse(x):

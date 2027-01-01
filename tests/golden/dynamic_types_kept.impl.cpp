@@ -434,9 +434,9 @@ void snk_h_top()
             SNK_KEEP(tmp_4); SNK_CHECK_GC(57);
     double fpow_1{};
     SNK_REQUIRE(py::fpow(2.0, static_cast<double>(-1), fpow_1), 57);  SNK_GC();
-    double fpow_2{};
-    SNK_REQUIRE(py::fpow(2.0, 2.0, fpow_2), 57);  SNK_GC();
-    py::print(tmp_1, tmp_2, 7, tmp_3, tmp_4, 8, fpow_1, fpow_2);  SNK_CHECK_GC(57);
+    double fsquare_1{};
+    SNK_REQUIRE(py::fsquare(2.0, fsquare_1), 57);  SNK_GC();
+    py::print(tmp_1, tmp_2, 7, tmp_3, tmp_4, 8, fpow_1, fsquare_1);  SNK_CHECK_GC(57);
     // L58: print(sorted([3, 1, 2]), sorted([2, 1.5, True]), sorted("cab"), list(range(3)), any([0,
     //         1]), all([]), str(True), chr(97), ord("a"), hex(255))
     list<Int> held58 = py::sorted(list<Int>{3, 1, 2}, false);  SNK_KEEP(held58); SNK_GC();

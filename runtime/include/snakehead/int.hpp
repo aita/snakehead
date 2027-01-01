@@ -1799,7 +1799,7 @@ SNAKEHEAD_INLINE double library_pow(double a, double b)
     return std::pow(x, y);
 #endif
 }
-// a ** 2.0 as the C library's pow() gives it. glibc's is off by less than 0.55 of the last place, so where the exact square is not near
+// a ** 2.0 as the C library's pow() gives it, for where a compiler saw that the exponent is 2: pow() itself does not ask. glibc's is off by less than 0.55 of the last place, so where the exact square is not near
 // the middle of two doubles that is a * a: its error, computed exactly, says so (about nine of ten). Another library's: its own.
 SNAKEHEAD_INLINE double squared(double a)
 {
@@ -1822,7 +1822,7 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool fpow(double a, double b, do
 {
     if (a == 0.0 && b < 0.0 && std::isfinite(b)) [[unlikely]]   // (to minus infinity: inf)
         return raise_kind(FaultKind::ZeroDivisionError, "zero to a negative power"), false;
-    const double r = b == 2.0 ? squared(a) : library_pow(a, b);
+    const double r = library_pow(a, b);
     if (std::isinf(r) && std::isfinite(a) && std::isfinite(b)) [[unlikely]]
         return raise_float_range(), false;
     out = r;
@@ -1832,6 +1832,21 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE double fpow(double a, double b)
 {
     double r = 0.0;
     (void)fpow(a, b, r);
+    return r;
+}
+// ... where the exponent is a constant 2
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool fsquare(double a, double& out)
+{
+    const double r = squared(a);
+    if (std::isinf(r) && std::isfinite(a)) [[unlikely]]
+        return raise_float_range(), false;
+    out = r;
+    return true;
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double fsquare(double a)
+{
+    double r = 0.0;
+    (void)fsquare(a, r);
     return r;
 }
 

@@ -125,7 +125,7 @@ void main()
     f = py::mod(f, 3.0);
     f = py::floordiv(f, 0.25);
     double r_1{};
-    SNK_REQUIRE(py::fpow(f, 2.0, r_1), 35);  SNK_GC();
+    SNK_REQUIRE(py::fsquare(f, r_1), 35);  SNK_GC();
     f = r_1;
     py::print(x, f);  SNK_CHECK_GC(36);
     // L37: print(squares(5), evens_of([1, 2, 3, 4, 6]), flags(0b10110001))
