@@ -443,7 +443,8 @@ JOBS = [
         py("runtime/tests/gc/build.py"),
         # (SNAKEHEAD_SHVM_JIT: no JIT is an error, not a note; not for vm_test, which builds VMs that have none)
         py("tests/vm_jit_test.py", SNAKEHEAD_SHVM_JIT="1"),
-        py("tests/vm_test.py", SNAKEHEAD_VM_JIT="1"),
+        # (some of its hosts are C++ modules, which Xcode's clang does not compile)
+        py("tests/vm_test.py", SNAKEHEAD_VM_JIT="1", CXX="/opt/homebrew/opt/llvm@18/bin/clang++"),
         py("tests/stubgen_test.py", "--hosts"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", sharded=True),
         py("tests/corpus_test.py", "--cc", "clang", "--only", "std_", sharded=True),
