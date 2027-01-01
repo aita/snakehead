@@ -5327,6 +5327,11 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
         return;
     if (is_typebox(v)) {   // C.n = x: C's own variable, and that of its copies
         const Descriptor* const own = reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p);
+        // (an Enum's member that is an Any: its class says which there are)
+        if (Word members; enum_members(v, &members) && dyn_contains(members, of_str(str(name))))
+            return snakehead::dyn::over_member(name);
+        if (raised())
+            return;
         bool there = false;
         for (const Descriptor* d = own; d != nullptr; d = snakehead::dyn::next_copy(own, d == own ? nullptr : d))
             for (auto& [n, c] : linker.classes)

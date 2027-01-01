@@ -90,10 +90,10 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   | (TTupleOf e | TOptional (TTupleOf e)) when parts [ e ] && (not field || by_reference e) -> boxed c
   | TUnion ts when parts (List.filter (fun t -> t <> TNone) ts) && (not field || List.for_all by_reference ts) -> boxed c
   (* a generator: an iterator of dynamic code over its values *)
-  | TGen (e, TAny, _) when not field && (e = TAny || parts [ e ]) -> Some ("snakehead::dyn::from_generator(" ^ c ^ ")")
-  | TGen (e, s, _) when not field && s <> TNone && (e = TAny || parts [ e ]) && !sent_text s "v" <> None ->
+  | TGen (e, TAny, _) when not field && (e = TAny || e = TNone || parts [ e ]) -> Some ("snakehead::dyn::from_generator(" ^ c ^ ")")
+  | TGen (e, s, _) when not field && s <> TNone && (e = TAny || e = TNone || parts [ e ]) && !sent_text s "v" <> None ->
     Some (Printf.sprintf "snakehead::dyn::from_generator(%s, [](const snakehead::Any& v) -> %s { return %s; })" c (cty s) (Option.get (!sent_text s "v")))
-  | (TIter e | TGen (e, _, _)) when not field && (e = TAny || parts [ e ]) -> Some ("snakehead::dyn::from_iterator(" ^ c ^ ")")
+  | (TIter e | TGen (e, _, _)) when not field && (e = TAny || e = TNone || parts [ e ]) -> Some ("snakehead::dyn::from_iterator(" ^ c ^ ")")
   | TLiteral (b, _) -> box_text ~field b c
   | TType _ when not field -> Some ("snakehead::Any::of_type(" ^ c ^ ")")
   | TFunc _ when !callables -> !function_box t c

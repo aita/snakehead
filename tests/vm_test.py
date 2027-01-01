@@ -35,7 +35,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import shard
-from corpus_test import KNOWN_STDOUT, PROGRAMS, SEARCH_PATHS, needs_python, program_env, python_command
+from corpus_test import KNOWN_STDOUT, PROGRAMS, SEARCH_PATHS, fused_output_known, needs_python, program_env, python_command
 from native_vm import shvm_with
 from oracle import require_oracle
 
@@ -301,7 +301,7 @@ def corpus(snakehead: Path, shvm: Path, out: Path, names: set[str] | None = None
         py = subprocess.run([*cmd, *args], capture_output=True, text=True, cwd=cwd, env=py_env, timeout=300)
         pinned = KNOWN_STDOUT.get(name)
         same = 0
-        if (vm_out == py.stdout or (pinned is not None and (vm_out, py.stdout) == pinned)) and vm_rc == py.returncode:
+        if (vm_out == py.stdout or fused_output_known(name, vm_out, py.stdout) or (pinned is not None and (vm_out, py.stdout) == pinned)) and vm_rc == py.returncode:
             same = 1
             if name in CORPUS_KNOWN:
                 said.append(f"note corpus {name}: now the same as CPython (drop it from CORPUS_KNOWN)")
@@ -788,7 +788,7 @@ def main() -> int:
         py = subprocess.run([sys.executable, str(case)], capture_output=True, text=True, cwd=CASES, timeout=300,
                             env=dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat")))
         problems = []
-        if vm.stdout != py.stdout:
+        if vm.stdout != py.stdout and not fused_output_known("vm_" + case.stem, vm.stdout, py.stdout):
             problems.append("stdout differs")
         if vm.returncode != py.returncode:
             problems.append(f"exit status {vm.returncode}, CPython {py.returncode}")

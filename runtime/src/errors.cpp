@@ -842,6 +842,15 @@ BaseException* make_os_error(std::int64_t code)
         return make<PermissionError>();
     case ESRCH: return make<ProcessLookupError>();
     case ETIMEDOUT: return make<TimeoutError>();
+#if defined(_WIN32)
+    // (the errno of a socket's error is Winsock's own number: errno_of_winerror)
+    case 10035: case 10036: case 10037: return make<BlockingIOError>();
+    case 10053: return make<ConnectionAbortedError>();
+    case 10054: return make<ConnectionResetError>();
+    case 10058: return make<BrokenPipeError>();
+    case 10060: return make<TimeoutError>();
+    case 10061: return make<ConnectionRefusedError>();
+#endif
     default: return make<OSError>();
     }
 }

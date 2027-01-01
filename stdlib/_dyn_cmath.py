@@ -7,7 +7,7 @@ under the PSF License Agreement, with the rest of CPython's LICENSE (stdlib/LICE
 """
 
 import cmath
-from _dyn_snakehead_complex import _number
+from _dyn_snakehead_complex import number as _number
 
 
 def acos(z, /):

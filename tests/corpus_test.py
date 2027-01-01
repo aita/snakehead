@@ -111,7 +111,9 @@ import argparse
 import functools
 import hashlib
 import json
+import math
 import os
+import platform
 import re
 import shutil
 import signal
@@ -724,6 +726,20 @@ WINDOWS_STATEMENT_LINES: dict[str, int] = {"fault_continuation_line": 7, "fault_
 # The same where the program prints the line itself, last on each line of its output: the operand's line, and
 # its statement's, which CodeView may give for it
 WINDOWS_STATEMENT_OUTPUT: dict[str, dict[int, int]] = {"lines_of_operations": {9: 8, 13: 12, 17: 16, 20: 19, 23: 22, 26: 25, 30: 29, 33: 32, 37: 36, 40: 39}}
+
+
+# CPython's own C code, as its builds for arm64 are compiled, multiplies and adds in one step, rounded once: the last digits of what these
+# programs print are others there. Snakehead's floats are the same on every processor (-ffp-contract=off).
+FUSED_IN_CPYTHON = {"math_log_bigint", "std_math_gamma", "std_statistics_normal", "vm_dynamic_compat_builtins"}
+
+
+def fused_output_known(program: str, out: str, py_out: str) -> bool:
+    """Whether the output is CPython's but for the last digits of floats, on arm64."""
+    if program not in FUSED_IN_CPYTHON or platform.machine() not in ("aarch64", "arm64"):
+        return False
+    number = re.compile(r"-?\d+\.\d+(?:e[+-]?\d+)?")
+    a, b = number.findall(out), number.findall(py_out)
+    return number.sub("#", out) == number.sub("#", py_out) and all(math.isclose(float(x), float(y), rel_tol=2e-15) for x, y in zip(a, b))
 
 
 def statement_output_known(program: str, out: str, py_out: str) -> bool:
@@ -1642,7 +1658,7 @@ def main() -> int:
             stdout_known = known_stdout is not None and (r.stdout, py.stdout) == known_stdout
             if args.gc_mini is not None and program in KNOWN_MINI_STDOUT:
                 stdout_known = (r.stdout, py.stdout) == KNOWN_MINI_STDOUT[program]
-            stdout_known = stdout_known or statement_output_known(program, r.stdout, py.stdout)
+            stdout_known = stdout_known or statement_output_known(program, r.stdout, py.stdout) or fused_output_known(program, r.stdout, py.stdout)
             # on WebAssembly, the depth of RecursionError (SPEC.md 8.1 item 3)
             wasm_known = exe.endswith(".js") and known_wasm_stdout(program, r.stdout, py.stdout)
             stdout_known = stdout_known or wasm_known
