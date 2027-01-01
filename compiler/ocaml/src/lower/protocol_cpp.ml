@@ -97,7 +97,8 @@ let lower_protocol src (p : cls) : C.decl list =
         C.MText "int snk_equal_(snakehead::Object* other, bool right) const override { return snakehead::object_equal(static_cast<T>(obj), other, right); }" ]
     @ [ C.MBlank;
         C.MFunc { comment = []; ret = "void"; name = "trace_fields"; params = [ "snakehead::Tracer& t" ]; qual = " const"; inits = [];
-                  body = [ C.s (C.ExprS (C.Call (C.Id "snakehead::trace", [ C.Id "t"; C.Id "this->obj" ]))) ]; fields = []; fsrc = None; prefix = "" } ] in
+                  body = [ C.s (C.ExprS (if Lazy.force Shadow.moving then C.Call (C.Id "snakehead::trace_wrapped", [ C.Id "t"; C.Id "*this"; C.Id "this->obj" ])
+                                             else C.Call (C.Id "snakehead::trace", [ C.Id "t"; C.Id "this->obj" ]))) ]; fields = []; fsrc = None; prefix = "" } ] in
   let wrap = C.DStruct ([ Printf.sprintf "a T that conforms to %s, stored as a %s (type erasure): its functions call the object's" p.cname p.cname ],
                         "template <class T> " ^ wrapper ^ " final", Some name, wmembers, None) in
   let gc_type = C.DText (Printf.sprintf "template <class T> const snakehead::GcType %s<T>::gc_type{sizeof(%s<T>), &snakehead::trace_object<%s<T>>, nullptr, false, 0, &%s<T>::descriptor};"

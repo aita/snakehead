@@ -1,0 +1,60 @@
+snakehead-sourcemap 1
+file gc.cppm ../../stdlib/gc.py
+file gc.impl.cpp ../../stdlib/gc.py
+32 19 def _collect() -> None: ...
+45 57 def collect(generation: int = 2) -> None:
+49 59 if generation < 0 or generation > 2:
+51 60 raise ValueError("invalid generation")
+53 61 _collect()
+file tables_on_freed_cells.cppm tables_on_freed_cells.py
+file tables_on_freed_cells.impl.cpp tables_on_freed_cells.py
+31 8 def fill(n: int) -> int:
+35 9 total = 0
+36 10 for i in range(n):
+39 11 junk = [7 + i + k for k in range(4 + i % 60)]
+47 12 total += len(junk)
+50 13 return total
+f 32 51 8 fill
+54 16 def tables(n: int) -> tuple[int, int, int]:
+58 17 found = 0
+59 18 held = 0
+60 19 looked = 0
+64 20 for i in range(n):
+67 21 some = {i, i + 1, i + 2}
+68 22 names = {str(i), "x"}
+69 23 by: dict[int, str] = {i: "a", i + 5: "b"}
+71 24 more = set(range(i % 40))
+79 25 found += (i + 1 in some) + ("x" in names) + (i + 5 in by) + (i + 9 in some) + (i + 9 in by)
+82 26 held += len(some) + len(names) + len(by) + len(more)
+86 27 for held_one in (more, some, set(by)):
+92 28 looked += sum([k for k in sorted(held_one)])
+104 29 return found, held, looked
+f 55 105 16 tables
+108 32 def zeros(n: int) -> int:
+113 33 return sum(sum([b for b in bytearray(k)]) for k in range(n))
+f 109 126 32 zeros
+129 36 def zero_lists(n: int) -> tuple[int, float, int]:
+133 37 ints = 0
+134 38 floats = 0.0
+135 39 nones = 0
+136 40 for i in range(n):
+139 41 size = 60 + i % 180
+140 42 junk = [7 + i + k for k in range(size)]
+149 43 ints += sum([0] * size) + len(junk)
+152 44 floats += sum([0.0] * size, 0.0)
+155 45 none: list[str | None] = [None] * size
+159 46 nones += sum([1 for x in none if x is None])
+168 47 return ints, floats, nones
+f 130 169 36 zero_lists
+172 50 def main() -> None:
+176 51 for _ in range(3):
+180 52 print(fill(3000))
+182 53 gc.collect()
+184 54 print(tables(300), zeros(300))
+189 55 print(zero_lists(600))
+192 56 gc.collect()
+f 173 195 50 main
+198 5 import gc
+202 59 main()
+f 199 203 1 <module>
+207 5 import gc
