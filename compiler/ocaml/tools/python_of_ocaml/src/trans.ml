@@ -604,6 +604,7 @@ let formatted loc s (vals : pe list) : pe =
         | 'L' -> "0xFFFFFFFFFFFFFFFF" | 'l' -> "0xFFFFFFFF"
         | 'n' when !i + 1 < n && String.contains "diuxXo" s.[!i + 1] -> "0xFFFFFFFFFFFFFFFF" | _ -> "0x7FFFFFFFFFFFFFFF" in
       if mask <> "0x7FFFFFFFFFFFFFFF" then incr i;
+      let wide mask = mask = "0xFFFFFFFFFFFFFFFF" in
       let c = s.[!i] in
       incr i;
       if c = '%' || c = '!' then (if c = '%' then Buffer.add_char text '%')
@@ -617,6 +618,8 @@ let formatted loc s (vals : pe list) : pe =
           | _ when String.contains flags '*' -> unsupported loc "%%%s%c in a format" flags c
           | 's', "" -> v
           (* (unsigned: a negative number's bits, 63 of an int) *)
+          | 'u', "" when wide mask -> call ~k:Const (rt "format_unsigned64") [ atom "\"\""; atom "\"d\""; v ]
+          | ('x' | 'X' | 'o'), _ when wide mask -> call ~k:Const (rt "format_unsigned64") [ atom (strf "%S" flags); atom (strf "\"%c\"" c); v ]
           | 'u', "" -> call ~k:Const (rt "string_of_int") [ binary "&" 8 v (atom mask) ]
           | 'd', "" | 'i', "" -> call ~k:Const (rt "string_of_int") [ v ]
           | 'c', "" -> call ~k:Const (rt "string_of_char") [ v ]

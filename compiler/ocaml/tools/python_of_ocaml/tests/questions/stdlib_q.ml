@@ -426,4 +426,29 @@ let () =
   let filled = found_by (fun () -> found := 1 :: !found; inner := found_by (fun () -> found := [ 5; 6 ]); found := 2 :: !found) in
   print_endline ("place.ref " ^ show_ints filled ^ " " ^ show_ints !inner ^ " " ^ show_ints !found);
   let count, last = noted { words = [ "x" ]; last = Some 1 } (fun n -> n.words <- "a" :: "b" :: n.words; n.last <- Some 3) in
-  print_endline ("place.field " ^ show_ints [ count; last ])
+  print_endline ("place.field " ^ show_ints [ count; last ]);
+  (* the edges of an int and of an int64: the runtime is compiled with ints of 64 bits that wrap too *)
+  let edges = [ 0; 1; -1; 2; -2; 7; -7; 10; 1000003; 0xFFFF_FFFF; -0x1_0000_0001; 1 lsl 61; max_int; max_int - 1; min_int; min_int + 1 ] in
+  let edges64 = [ 0L; 1L; -1L; 3L; -3L; 0xFFFF_FFFFL; Int64.max_int; Int64.sub Int64.max_int 1L; Int64.min_int; Int64.add Int64.min_int 1L ] in
+  let tried f = try string_of_int (f ()) with Division_by_zero -> "/0" in
+  let tried64 f = try Int64.to_string (f ()) with Division_by_zero -> "/0" in
+  List.iter (fun a ->
+      print_endline ("int.edge " ^ string_of_int a ^ " " ^ show_ints [ -a; abs a; succ a; pred a; lnot a; a lsl 1; a lsl 62; a lsr 1; a lsr 62; a asr 1; a asr 62; Hashtbl.hash a ]
+                     ^ Printf.sprintf " %d %x %X %o %u" a a a a a);
+      List.iter (fun b ->
+          print_endline (show_ints [ a + b; a - b; a * b; a land b; a lor b; a lxor b; compare a b ] ^ tried (fun () -> a / b) ^ " " ^ tried (fun () -> a mod b))) edges) edges;
+  List.iter (fun a ->
+      print_endline ("int64.edge " ^ Printf.sprintf "%Ld %Lx %LX %Lo %Lu %020Lx " a a a a a a
+                     ^ String.concat " " (List.map Int64.to_string [ Int64.neg a; Int64.lognot a; Int64.shift_left a 1; Int64.shift_left a 63; Int64.shift_right a 1; Int64.shift_right_logical a 1; Int64.shift_right_logical a 63; Int64.shift_right_logical a 0 ]));
+      List.iter (fun b ->
+          print_endline (String.concat " " (List.map Int64.to_string [ Int64.add a b; Int64.sub a b; Int64.mul a b; Int64.logand a b; Int64.logor a b; Int64.logxor a b ])
+                         ^ " " ^ tried64 (fun () -> Int64.div a b) ^ " " ^ tried64 (fun () -> Int64.rem a b) ^ " " ^ string_of_int (Int64.compare a b))) edges64) edges64;
+  List.iter (fun s ->
+      print_endline ("number " ^ s ^ " " ^ show_opt string_of_int (int_of_string_opt s) ^ " " ^ show_opt Int64.to_string (Int64.of_string_opt s)))
+    [ "0"; "-0"; "+7"; "1_000"; "_1"; ""; "-"; "0x"; "4611686018427387903"; "4611686018427387904"; "-4611686018427387904"; "-4611686018427387905"; "9223372036854775807";
+      "9223372036854775808"; "-9223372036854775808"; "-9223372036854775809"; "18446744073709551615"; "18446744073709551616"; "99999999999999999999999"; "0x7fffffffffffffff"; "0x8000000000000000";
+      "0xffffffffffffffff"; "-0xffffffffffffffff"; "0x10000000000000000"; "0x3fffffffffffffff"; "0x4000000000000000"; "0o777777777777777777777"; "0o1777777777777777777777"; "0o2000000000000000000000";
+      "0b101"; "0u12"; "0u9223372036854775807"; "0u9223372036854775808"; "0u18446744073709551615"; "0u18446744073709551616"; "-0u5"; "0u92233720368547758080"; "0xg"; "12a"; "0b2" ];
+  List.iter (fun x ->
+      print_endline ("float.bits " ^ Int64.to_string (Int64.bits_of_float x) ^ " " ^ string_of_int (Hashtbl.hash x) ^ Printf.sprintf " %h %.3h" x x))
+    [ 0.0; -0.0; 1.0; -1.5; 1e300; -1e-300; 5e-324; infinity; neg_infinity; 0.1 ]

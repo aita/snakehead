@@ -69,7 +69,8 @@ let import_names m used =
 
 (* The generated parser makes a list anew for each item put before it, and a loop's list for each item taken off it: a
    dict display of some thousand entries took their square. In the copy an action puts the item into the list it was
-   given, which nothing else has, and such a loop (_fn_each_N(xs, []), _fn_flat) counts through its list. *)
+   given, which nothing else has, and such a loop (_fn_each_N(xs, []), _fn_flat) counts through its list. And its _i64
+   writes no number past 64 bits, which a program whose ints have 64 (--int 64) cannot. *)
 let grown_in_place text =
   let find s p from =
     let n = String.length s and k = String.length p in
@@ -83,7 +84,8 @@ let grown_in_place text =
     go 0;
     Buffer.contents b in
   let each = ref false and flat = ref false in
-  String.split_on_char '\n' text
+  replace "((x + 0x8000000000000000) & 0xFFFFFFFFFFFFFFFF) - 0x8000000000000000" "(x & 0x7FFFFFFFFFFFFFFF) - ((x >> 63 & 1) << 63)" text
+  |> String.split_on_char '\n'
   |> List.map (fun l ->
       let starts p = String.starts_with ~prefix:p l in
       if starts "def " then begin

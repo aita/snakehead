@@ -83,7 +83,7 @@ def int_div(a: int, b: int) -> int:
 
 def _int_div_signed(a: int, b: int) -> int:
     q = abs(a) // abs(b)
-    return q if (a < 0) == (b < 0) else -q
+    return int_wrap(q) if (a < 0) == (b < 0) else -q
 
 
 def int_mod(a: int, b: int) -> int:
@@ -118,26 +118,23 @@ def compare_bytes(a: bytes, b: bytes) -> int:
     return -1 if a < b else 1 if a > b else 0
 
 
+# (Nothing here passes 64 bits that matter: compiled with ints that wrap at 64 bits (--int 64), which is faster, the same
+# numbers come out as with Python's.)
 def _of_string(s: bytes, bits: int) -> Some[int] | None:
-    """A decimal number of that many bits; or 0x, 0o, 0b and the bits, as OCaml reads them"""
+    """A decimal number of that many bits; or 0x, 0o, 0b, 0u and the bits, as OCaml reads them"""
     neg = s[:1] == b"-"
     t = s[1:] if neg or s[:1] == b"+" else s
-    base = 10
     prefix = t[:2].lower()
-    if prefix == b"0x":
-        base = 16
-    elif prefix == b"0o":
-        base = 8
-    elif prefix == b"0b":
-        base = 2
-    elif prefix == b"0u":
-        base = 11
-    if base != 10:
+    digit_bits = 4 if prefix == b"0x" else 3 if prefix == b"0o" else 1 if prefix == b"0b" else 0
+    unsigned = digit_bits != 0 or prefix == b"0u"
+    base = 1 << digit_bits if digit_bits != 0 else 10
+    if unsigned:
         t = t[2:]
-    limit = 1 << (bits - 1) if base == 10 else 1 << bits
-    base = 10 if base == 11 else base
     if len(t) == 0 or t[0] == 95:
         return None
+    most = (1 << (bits - 1)) - 1
+    tenth = most // 5 if unsigned else most // 10
+    last = 2 * (most - 5 * tenth) + 1 if unsigned else most - 10 * tenth + (1 if neg else 0)
     n = 0
     for c in t:
         if c == 95:
@@ -145,19 +142,18 @@ def _of_string(s: bytes, bits: int) -> Some[int] | None:
         d = c - 48 if 48 <= c <= 57 else (c | 32) - 87 if 97 <= (c | 32) <= 122 else 99
         if d >= base:
             return None
-        n = n * base + d
-        if n > limit:
-            return None
-    if base == 10 and limit == 1 << (bits - 1):
-        if n == limit and not neg:
-            return None
-        return Some(-n if neg else n)
-    if n >= limit:
-        return None
+        if digit_bits != 0:
+            if n >> (bits - digit_bits) & (base - 1) != 0:
+                return None
+            n = n << digit_bits | d
+        else:
+            # (a number already past the signed ones, which wrap, has one digit too many as well)
+            if n < 0 or n > tenth or (n == tenth and d > last):
+                return None
+            n = n * 10 + d
     if neg:
         n = -n
-    n &= (1 << bits) - 1
-    return Some(n - (1 << bits) if n >> (bits - 1) else n)
+    return Some(int_wrap(n) if bits == 63 else int64_wrap(n))
 
 
 def int_of_string_opt(s: bytes) -> Some[int] | None:
@@ -2242,8 +2238,27 @@ def int64_compare(a: int, b: int) -> int:
 
 
 def int64_wrap(n: int) -> int:
-    n &= 0xFFFFFFFFFFFFFFFF
-    return n - 0x10000000000000000 if n >> 63 else n
+    """The low 64 bits, the highest of them the sign"""
+    return (n & 0x7FFFFFFFFFFFFFFF) - ((n >> 63 & 1) << 63)
+
+
+def format_unsigned64(flags: str, kind: str, n: int) -> bytes:
+    """%Lu, %Lx, %LX, %Lo: the bits of an int64"""
+    if n >= 0:
+        return format(n, _format_spec(flags, kind)).encode()
+    base = 10 if kind == "d" else 8 if kind == "o" else 16
+    q = (n >> 1 & 0x7FFFFFFFFFFFFFFF) // (base // 2)
+    text = format(q, kind) + format(int64_wrap(n - q * base), kind)
+    return _fix_pad(flags, _leading_int(flags), text).encode()
+
+
+def _leading_int(flags: str) -> int:
+    """the width among printf's flags"""
+    w = 0
+    for c in flags:
+        if "0" <= c <= "9":
+            w = w * 10 + ord(c) - 48
+    return w
 
 
 def int64_add(a: int, b: int) -> int:
@@ -2267,7 +2282,7 @@ def int64_to_string(a: int) -> bytes:
 
 
 def int64_shift_right_logical(a: int, n: int) -> int:
-    return int64_wrap((a & 0xFFFFFFFFFFFFFFFF) >> n)
+    return int64_wrap(a) if n == 0 else a >> n & (1 << (64 - n)) - 1
 
 
 def int64_logxor(a: int, b: int) -> int:
@@ -2287,11 +2302,12 @@ def int64_shift_right(a: int, n: int) -> int:
 
 
 def int64_rem(a: int, b: int) -> int:
-    return int_mod(a, b)
+    return int64_wrap(a - int64_div(a, b) * b)
 
 
 def int64_div(a: int, b: int) -> int:
-    return int64_wrap(int_div(a, b))
+    q = a // b
+    return int64_wrap(q + 1 if q < 0 and q * b != a else q)
 
 
 def int64_min(a: int, b: int) -> int:
@@ -2340,7 +2356,7 @@ def format_d(flags: str, n: int) -> bytes:
 
 
 def format_x(flags: str, n: int) -> bytes:
-    return format(n if n >= 0 else n + (1 << 63), _format_spec(flags, "x")).encode()
+    return format(n & 0x7FFFFFFFFFFFFFFF, _format_spec(flags, "x")).encode()
 
 
 def _host_exponent(s: str) -> str:
@@ -2446,8 +2462,8 @@ def _hexstring_of_float(x: float, prec: int, sign_style: str) -> str:
     """caml_hexstring_of_float: "0x1.8p+0", the exponent decimal. A positive value takes the sign [sign_style]
     ('+', ' ' or none). A precision below 13 rounds the mantissa, ties to even; a negative precision writes as
     many digits as the value needs."""
-    bits = struct.unpack("<Q", struct.pack("<d", x))[0]
-    sign = bits >> 63
+    bits = struct.unpack("<q", struct.pack("<d", x))[0]
+    sign = bits < 0
     exp = (bits >> 52) & 0x7FF
     m = bits & ((1 << 52) - 1)
     out = "-" if sign else ("+" if sign_style == "+" else " " if sign_style == " " else "")
@@ -2659,7 +2675,8 @@ def array_mapi[A, B](a: list[A], f: Callable[[int, A], B]) -> list[B]:
 
 
 def int64_of_float(x: float) -> int:
-    return int64_wrap(int(x))
+    """(OCaml's answer past 64 bits is the processor's)"""
+    return int(x) if -9223372036854775808.0 <= x < 9223372036854775808.0 else -0x8000000000000000
 
 
 def float_of_string(s: bytes) -> float:
@@ -2739,9 +2756,9 @@ def _hash_mix_string(h: int, s: bytes) -> int:
 
 def _hash_mix_double(h: int, x: float) -> int:
     """caml_hash_mix_double: the two 32-bit halves, low first; every NaN and -0.0 made one"""
-    bits = struct.unpack("<Q", struct.pack("<d", x))[0]
+    bits = struct.unpack("<q", struct.pack("<d", x))[0]
     lo = bits & 0xFFFFFFFF
-    hi = bits >> 32
+    hi = bits >> 32 & 0xFFFFFFFF
     if (hi & 0x7FF00000) == 0x7FF00000 and (lo | (hi & 0xFFFFF)) != 0:
         hi = 0x7FF00000
         lo = 1
@@ -4361,11 +4378,15 @@ def _printf_int(conv: str, v: int, flags: str, width: int, prec: int, bits: int)
     """%d %i %u %x %X %o, by C's rules: %u and the unsigned ones see the pattern of so many bits as unsigned"""
     if conv in ("d", "i"):
         neg = v < 0
-        mag = -v if neg else v
+        mag = v
     else:
         neg = False
-        mag = v if v >= 0 else v + (1 << bits)
-    if conv == "x":
+        mag = v if v >= 0 else v & (0x7FFFFFFFFFFFFFFF if bits >= 63 else (1 << bits) - 1)
+    if neg:
+        digits = str(v)[1:]
+    elif bits == 64 and v < 0:
+        digits = format_unsigned64("", "d" if conv == "u" else conv, v).decode()
+    elif conv == "x":
         digits = format(mag, "x")
     elif conv == "X":
         digits = format(mag, "X")
@@ -4754,10 +4775,8 @@ def format_asprintf(fmt: bytes, args: list[object]) -> bytes:
 
 
 def int_wrap(n: int) -> int:
-    if -0x4000000000000000 <= n <= 0x3FFFFFFFFFFFFFFF:
-        return n
-    n &= (1 << 63) - 1
-    return n - (1 << 63) if n >= (1 << 62) else n
+    """The low 63 bits, the highest of them the sign"""
+    return (n & 0x7FFFFFFFFFFFFFFF ^ 0x4000000000000000) - 0x4000000000000000
 
 
 def int_add(a: int, b: int) -> int:
@@ -4972,7 +4991,7 @@ def string_get_int64_be(s: bytes, at: int) -> int:
     v = 0
     for k in range(8):
         v = v << 8 | s[at + k]
-    return v - 0x10000000000000000 if v >= 0x8000000000000000 else v
+    return int64_wrap(v)
 
 
 def string_get_int32_be(s: bytes, at: int) -> int:
@@ -4981,7 +5000,7 @@ def string_get_int32_be(s: bytes, at: int) -> int:
 
 def string_get_int64_le(s: bytes, at: int) -> int:
     v = _little(s, at, 8)
-    return v - 0x10000000000000000 if v >= 0x8000000000000000 else v
+    return int64_wrap(v)
 
 
 def bytes_get_int32_be(b: bytearray, at: int) -> int:
