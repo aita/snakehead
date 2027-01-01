@@ -73,92 +73,92 @@ f 77 81 60 __init__
 88 64 self.listeners.append(listener)
 f 85 89 63 on
 92 66 def emit(self, text):
-96 67 for listener in self.listeners:
-97 68 listener(text)
-f 93 99 66 emit
-102 72 def __init__(self, tag):
-106 73 self.tag = tag
-107 74 self.lines = []
-f 103 108 72 __init__
-111 76 def write(self, line):
-113 77 self.lines.append(self.tag + line)
-117 96 def __init__(self, clicked=None):
-119 97 self.clicked = clicked
-120 98 self.hook = None
-124 100 def click(self, v):
-128 101 if self.clicked is not None:
-130 102 self.clicked(v)
-134 103 if self.hook is not None:
-136 104 self.hook(v)
-f 125 140 100 click
-143 125 def on(self, name, f):
-147 126 self.handlers.setdefault(name, []).append(f)
-f 144 149 125 on
-152 128 def emit(self, name, x):
-157 129 for f in self.handlers.get(name, []):
-161 130 f(x)
-f 153 164 128 emit
-167 34 def apply(g, v):
-171 35 return g(v)
-f 168 172 34 apply
-175 38 def use(p):
-179 39 h = p.go
-180 40 return h(3)
-f 176 181 38 use
-184 43 def add(a, b):
-186 44 return a + b
-190 47 def square(x):
-192 48 return x * x
-196 80 def show(line):
-200 81 print("shown", line)
-f 197 201 80 show
-204 107 def one(n):
-208 108 print("one", n)
-f 205 209 107 one
-212 111 def two(n):
-216 112 print("two", n)
-f 213 217 111 two
-220 140 def once(f=None):
-224 141 if f is None:
-225 142 return 0
-228 143 return f(1)
-f 221 229 140 once
-232 146 def inc(x):
-234 147 return x + 1
-237 135 e.on("a", lambda v: print("lambda", v))
-f 238 242 135 <lambda>
-245 3 import itertools
-261 51 f = Scale(2).by
-264 52 print(f(1), apply(Scale(3).by, 5), list(map(Scale(4).by, [1, 2])))
-l 276 277
-l 278 279
-287 53 print(use(Plain()), use(Double(2)))
-293 54 print(sorted([3, 1, 2], key=Double(-1).go), max([1, -5], key=square), sorted([3, -4, 1], key=square))
-303 55 print(reduce(add, [1, 2, 3]), reduce(Scale(1).both, [1, 2, 3], 2), list(filter(Scale(2).even, [1, 2, 3, 4])))
-l 338 340
-l 341 342
-353 56 print(list(itertools.takewhile(Scale(1).even, [1, 2])), list(itertools.accumulate([1, 2, 3], add)))
-l 361 363
-l 364 365
-391 84 bus = Bus()
-394 85 log = Log("> ")
-396 86 bus.on(log.write)
-398 87 bus.on(show)
-399 88 bus.emit("hi")
-400 89 print(log.lines)
-402 91 table = {"x": Double(2).go, "y": Double(3).go}
-407 92 print(table["x"](4), table["y"](4))
-415 115 b = Button(one)
-417 116 b.click(1)
-418 117 Button().click(2)
-419 118 b.hook = two
-421 119 b.click(3)
-422 123 handlers = {}
-428 133 e = Emitter()
-429 134 e.on("a", one)
-430 135 e.on("a", lambda v: print("lambda", v))
-431 136 e.emit("a", 1)
-432 137 e.emit("b", 2)
-435 150 print(once(), once(inc))
-f 246 438 1 <module>
-442 3 import itertools
+97 67 for listener in self.listeners:
+100 68 listener(text)
+f 93 103 66 emit
+106 72 def __init__(self, tag):
+110 73 self.tag = tag
+111 74 self.lines = []
+f 107 112 72 __init__
+115 76 def write(self, line):
+117 77 self.lines.append(self.tag + line)
+121 96 def __init__(self, clicked=None):
+123 97 self.clicked = clicked
+124 98 self.hook = None
+128 100 def click(self, v):
+132 101 if self.clicked is not None:
+134 102 self.clicked(v)
+138 103 if self.hook is not None:
+140 104 self.hook(v)
+f 129 144 100 click
+147 125 def on(self, name, f):
+151 126 self.handlers.setdefault(name, []).append(f)
+f 148 153 125 on
+156 128 def emit(self, name, x):
+161 129 for f in self.handlers.get(name, []):
+165 130 f(x)
+f 157 168 128 emit
+171 34 def apply(g, v):
+175 35 return g(v)
+f 172 176 34 apply
+179 38 def use(p):
+183 39 h = p.go
+184 40 return h(3)
+f 180 185 38 use
+188 43 def add(a, b):
+190 44 return a + b
+194 47 def square(x):
+196 48 return x * x
+200 80 def show(line):
+204 81 print("shown", line)
+f 201 205 80 show
+208 107 def one(n):
+212 108 print("one", n)
+f 209 213 107 one
+216 111 def two(n):
+220 112 print("two", n)
+f 217 221 111 two
+224 140 def once(f=None):
+228 141 if f is None:
+229 142 return 0
+232 143 return f(1)
+f 225 233 140 once
+236 146 def inc(x):
+238 147 return x + 1
+241 135 e.on("a", lambda v: print("lambda", v))
+f 242 246 135 <lambda>
+249 3 import itertools
+265 51 f = Scale(2).by
+268 52 print(f(1), apply(Scale(3).by, 5), list(map(Scale(4).by, [1, 2])))
+l 280 281
+l 282 283
+291 53 print(use(Plain()), use(Double(2)))
+297 54 print(sorted([3, 1, 2], key=Double(-1).go), max([1, -5], key=square), sorted([3, -4, 1], key=square))
+307 55 print(reduce(add, [1, 2, 3]), reduce(Scale(1).both, [1, 2, 3], 2), list(filter(Scale(2).even, [1, 2, 3, 4])))
+l 342 344
+l 345 346
+357 56 print(list(itertools.takewhile(Scale(1).even, [1, 2])), list(itertools.accumulate([1, 2, 3], add)))
+l 365 367
+l 368 369
+395 84 bus = Bus()
+398 85 log = Log("> ")
+400 86 bus.on(log.write)
+402 87 bus.on(show)
+403 88 bus.emit("hi")
+404 89 print(log.lines)
+406 91 table = {"x": Double(2).go, "y": Double(3).go}
+411 92 print(table["x"](4), table["y"](4))
+419 115 b = Button(one)
+421 116 b.click(1)
+422 117 Button().click(2)
+423 118 b.hook = two
+425 119 b.click(3)
+426 123 handlers = {}
+432 133 e = Emitter()
+433 134 e.on("a", one)
+434 135 e.on("a", lambda v: print("lambda", v))
+435 136 e.emit("a", 1)
+436 137 e.emit("b", 2)
+439 150 print(once(), once(inc))
+f 250 442 1 <module>
+446 3 import itertools

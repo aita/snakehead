@@ -173,24 +173,24 @@ file contextlib.impl.cpp ../../stdlib/contextlib.py
 64 301 if exctype is None:
 65 302 return False
 68 303 for e in self._exceptions:
-69 304 if issubclass(exctype, e):
-70 305 return True
-73 306 if excinst is not None and group_size(excinst) >= 0:
-74 307 rest = rest_of(excinst, self._takes)
-76 308 if rest is None:
-77 309 return True
-80 310 raise rest
-82 311 return False
-86 313 def _takes(self, exc: BaseException) -> bool:
-88 314 for e in self._exceptions:
-89 315 if issubclass(type(exc), e):
-90 316 return True
-93 317 return False
-97 34 from snakehead_group_parts import group_size, rest_of
-g 141
-142 34 from snakehead_group_parts import group_size, rest_of
+71 304 if issubclass(exctype, e):
+72 305 return True
+76 306 if excinst is not None and group_size(excinst) >= 0:
+77 307 rest = rest_of(excinst, self._takes)
+79 308 if rest is None:
+80 309 return True
+83 310 raise rest
+85 311 return False
+89 313 def _takes(self, exc: BaseException) -> bool:
+91 314 for e in self._exceptions:
+92 315 if issubclass(type(exc), e):
+93 316 return True
+96 317 return False
+100 34 from snakehead_group_parts import group_size, rest_of
 g 144
 145 34 from snakehead_group_parts import group_size, rest_of
+g 147
+148 34 from snakehead_group_parts import group_size, rest_of
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
 file dynamic_contextmanager.cppm dynamic_contextmanager.py

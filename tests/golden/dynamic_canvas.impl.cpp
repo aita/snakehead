@@ -218,8 +218,11 @@ Int Canvas::total()
     SNK_DEF("total", 72, Int);
 
     Int s = 0;
-    for (Int b : this->buf) {  SNK_GC_WITH(this, s, b); SNK_POLL(74);
-        s = py::own::add<1>(s, b);
+    {
+        auto held = this->buf;
+        for (Int b : held) {  SNK_GC_WITH(this, s, held, b); SNK_POLL(74);
+            s = py::own::add<1>(s, b);
+        }
     }
     return s;
 }

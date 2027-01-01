@@ -61,15 +61,21 @@ std::int64_t Box::count(std::int64_t n)
 
     // L42: return len([x for x in self.xs if x > n]) + sum(1 for x in self.xs if x < n)
     std::int64_t len_of_comp = 0;
-    for (Int x : this->xs) {  SNK_POLL(42);
-        if (x > py::small(n)) {
-            len_of_comp += 1;
+    {
+        auto&& held = this->xs;
+        for (Int x : held) {  SNK_POLL(42);
+            if (x > py::small(n)) {
+                len_of_comp += 1;
+            }
         }
     }
     std::int64_t sum_of_comp = 0;
-    for (Int x_2 : this->xs) {  SNK_POLL(42);
-        if (x_2 < py::small(n)) {
-            sum_of_comp += 1;
+    {
+        auto&& held_2 = this->xs;
+        for (Int x_2 : held_2) {  SNK_POLL(42);
+            if (x_2 < py::small(n)) {
+                sum_of_comp += 1;
+            }
         }
     }
     return len_of_comp + sum_of_comp;
@@ -179,9 +185,12 @@ list<Int> lambda_closure_0::operator()(Int n)
 
     // L79: [x for x in ws if x > n]
     list<Int> comp = list<Int>::to_fill();
-    for (Int x : ws) {  SNK_POLL(79);
-        if (x > n) {  SNK_GC_WITH(n, comp, x);
-            comp.append(x);
+    {
+        auto held = ws;
+        for (Int x : held) {  SNK_POLL(79);
+            if (x > n) {  SNK_GC_WITH(n, comp, held, x);
+                comp.append(x);
+            }
         }
     }
     return comp;

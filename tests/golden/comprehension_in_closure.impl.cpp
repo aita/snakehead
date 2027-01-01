@@ -94,9 +94,12 @@ list<Int> lambda_closure_2::operator()()
 
     // L22: [v for e in d for v in e]
     list<Int> comp = list<Int>::to_fill();
-    for (list<Int> e : d) {  SNK_GC_WITH(comp, e); SNK_POLL(22);
-        for (Int v : e) {  SNK_GC_WITH(comp, e, v); SNK_POLL(22);
-            comp.append(v);
+    {
+        auto held = d;
+        for (list<Int> e : held) {  SNK_GC_WITH(comp, held, e); SNK_POLL(22);
+            for (Int v : e) {  SNK_GC_WITH(comp, held, e, v); SNK_POLL(22);
+                comp.append(v);
+            }
         }
     }
     return comp;
@@ -280,10 +283,13 @@ set<Int> lambda_closure_7::operator()()
     SNK_DEF("<lambda>", 54, set<Int>);
 
     // L54: {v for e in d for v in e}
-    set<Int> comp;  SNK_ROOTS(comp, (list<Int>) e, (Int) v);
-    for (list<Int> e : d) {  SNK_KEEP(e); SNK_GC_POLL(54);
-        for (Int v : e) {  SNK_KEEP(v); SNK_GC_POLL(54);
-            comp.add(v);
+    set<Int> comp;  SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (list<Int>) e, (Int) v);
+    {
+        auto&& held = d;  SNK_KEEP(held);
+        for (list<Int> e : held) {  SNK_KEEP(e); SNK_GC_POLL(54);
+            for (Int v : e) {  SNK_KEEP(v); SNK_GC_POLL(54);
+                comp.add(v);
+            }
         }
     }
     return comp;
@@ -318,8 +324,9 @@ Int g_closure_8::operator()()
 
     // L65: t = sum(v for e in d for v in e)
     Int sum_of_comp = 0;
-            SNK_ROOTS(sum_of_comp, (list<Int>) e, (Int) t, (Int) len_of_comp, (list<Int>) e_2,
-                    (set<Int>) comp, (list<Int>) e_3, (Int) v_4, (Int) tmp_1,
+            SNK_ROOTS(sum_of_comp, (list<Int>) e, (Int) t, (Int) len_of_comp,
+                    (py::shadow::ErasedWide) held, (list<Int>) e_2, (set<Int>) comp,
+                    (py::shadow::ErasedWide) held_2, (list<Int>) e_3, (Int) v_4, (Int) tmp_1,
                     (dict<Int, Int>) comp_2, (list<Int>) item_1, (Int) v_5, (list<Int>) item_2);
     for (list<Int> e : d) {  SNK_KEEP(e); SNK_GC_POLL(65);
         for (Int v_2 : e) {  SNK_POLL(65);
@@ -330,15 +337,21 @@ Int g_closure_8::operator()()
     // L66: t += len([v for e in d for v in e]) + len({v for e in d for v in e}) + len({v: e for e
     //         in range(2) for v in d[e]})
     Int len_of_comp = 0;  SNK_KEEP(len_of_comp);
-    for (list<Int> e_2 : d) {  SNK_KEEP(e_2); SNK_GC_POLL(66);
-        for (Int v_3 : e_2) {  SNK_GC_POLL(66);
-            len_of_comp = py::own::add<1>(len_of_comp, Int(1));  SNK_KEEP(len_of_comp);
+    {
+        auto&& held = d;  SNK_KEEP(held);
+        for (list<Int> e_2 : held) {  SNK_KEEP(e_2); SNK_GC_POLL(66);
+            for (Int v_3 : e_2) {  SNK_GC_POLL(66);
+                len_of_comp = py::own::add<1>(len_of_comp, Int(1));  SNK_KEEP(len_of_comp);
+            }
         }
     }
     set<Int> comp;  SNK_KEEP(comp);
-    for (list<Int> e_3 : d) {  SNK_KEEP(e_3); SNK_GC_POLL(66);
-        for (Int v_4 : e_3) {  SNK_KEEP(v_4); SNK_GC_POLL(66);
-            comp.add(v_4);
+    {
+        auto&& held_2 = d;  SNK_KEEP(held_2);
+        for (list<Int> e_3 : held_2) {  SNK_KEEP(e_3); SNK_GC_POLL(66);
+            for (Int v_4 : e_3) {  SNK_KEEP(v_4); SNK_GC_POLL(66);
+                comp.add(v_4);
+            }
         }
     }
     Int tmp_1 = len_of_comp + py::len(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp);
@@ -373,19 +386,23 @@ list<Int> lambda_closure_9::operator()()
     // L71: [v for e in d for w in e for v in [w, w]]
     list<Int> comp = list<Int>::to_fill();
 
-    for (list<Int> e : d) {  SNK_GC_WITH(comp, e); SNK_POLL(71);
+    {
+        auto held = d;
+
+        for (list<Int> e : held) {  SNK_GC_WITH(comp, held, e); SNK_POLL(71);
 
 
-        for (Int w : e) {  SNK_GC_WITH(comp, e, w); SNK_POLL(71);
+            for (Int w : e) {  SNK_GC_WITH(comp, held, e, w); SNK_POLL(71);
 
 
-            {
-                auto held = list<Int>{w, w};
+                {
+                    auto held_2 = list<Int>{w, w};
 
-                for (Int v : held) {  SNK_GC_WITH(comp, e, w, held, v); SNK_POLL(71);
+                    for (Int v : held_2) {  SNK_GC_WITH(comp, held, e, w, held_2, v); SNK_POLL(71);
 
 
-                    comp.append(v);
+                        comp.append(v);
+                    }
                 }
             }
         }

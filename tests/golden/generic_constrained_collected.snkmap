@@ -31,24 +31,24 @@ file generic_constrained_collected.impl.cpp generic_constrained_collected.py
 46 37 n += len(node.text)
 47 38 node = node.next
 51 39 return n + sum([len(y) for y in out])
-f 35 56 31 length
-59 31 def length(self, x: T, k: int) -> int:
-65 32 out, chain = self.parts(x, k)
-67 33 churn(20)
-68 34 n = 0
-69 35 node: Node | None = chain
-70 36 while node is not None:
-71 37 n += len(node.text)
-72 38 node = node.next
-76 39 return n + sum([len(y) for y in out])
-f 60 81 31 length
-84 11 def churn(n: int) -> int:
-88 12 kept: list[Node] = []
-89 13 for i in range(n):
-92 14 kept.append(Node("n" + str(i), None))
-95 15 return len(kept)
-f 85 96 11 churn
-99 42 def main() -> None:
-108 43 print(Joiner("-").length("abc", 12))
-112 44 print(Joiner(b"-").length(b"abc", 12))
-f 100 116 42 main
+f 35 59 31 length
+62 31 def length(self, x: T, k: int) -> int:
+68 32 out, chain = self.parts(x, k)
+70 33 churn(20)
+71 34 n = 0
+72 35 node: Node | None = chain
+73 36 while node is not None:
+74 37 n += len(node.text)
+75 38 node = node.next
+79 39 return n + sum([len(y) for y in out])
+f 63 87 31 length
+90 11 def churn(n: int) -> int:
+94 12 kept: list[Node] = []
+95 13 for i in range(n):
+98 14 kept.append(Node("n" + str(i), None))
+101 15 return len(kept)
+f 91 102 11 churn
+105 42 def main() -> None:
+114 43 print(Joiner("-").length("abc", 12))
+118 44 print(Joiner(b"-").length(b"abc", 12))
+f 106 122 42 main

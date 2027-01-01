@@ -96,27 +96,35 @@ void clean()
     ::snk::os::walk* walk_1 = py::make<::snk::os::walk>(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             std_glob::ROOT}, false, nullptr, false);
-            SNK_ROOTS(item27_8, walk_1, (py::shadow::ErasedWide) held, (str) f, (str) d);
+            SNK_ROOTS(item27_8, walk_1, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (str) f, (py::shadow::ErasedWide) held_3,
+                    (str) d);
     while (walk_1->snk_h_next(item27_8)) {  SNK_KEEP(item27_8); SNK_GC_POLL(27);
         auto held = item27_8;  SNK_KEEP(held);
         auto& [top, dirs, files] = held;
-        for (str f : files) {  SNK_KEEP(f); SNK_GC_POLL(28);
-            ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, str>{
-                    std::in_place_index<1>,
-                    ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, str>{
-                    std::in_place_index<1>, top},
-                    tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
-                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                    f}})});  SNK_CHECK(29);
+        {
+            auto&& held_2 = files;  SNK_KEEP(held_2);
+            for (str f : held_2) {  SNK_KEEP(f); SNK_GC_POLL(28);
+                ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, str>{
+                        std::in_place_index<1>,
+                        ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, str>{
+                        std::in_place_index<1>, top},
+                        tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
+                        std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                        f}})});  SNK_CHECK(29);
+            }
         }
-        for (str d : dirs) {  SNK_KEEP(d); SNK_GC_POLL(30);
-            ::snk::os::rmdir(std::variant<::snk::snakehead_files::PathLike*, str>{
-                    std::in_place_index<1>,
-                    ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, str>{
-                    std::in_place_index<1>, top},
-                    tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
-                    std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                    d}})});  SNK_CHECK(31);
+        {
+            auto&& held_3 = dirs;  SNK_KEEP(held_3);
+            for (str d : held_3) {  SNK_KEEP(d); SNK_GC_POLL(30);
+                ::snk::os::rmdir(std::variant<::snk::snakehead_files::PathLike*, str>{
+                        std::in_place_index<1>,
+                        ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, str>{
+                        std::in_place_index<1>, top},
+                        tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
+                        std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
+                        d}})});  SNK_CHECK(31);
+            }
         }
     }
             SNK_DROP(item27_8, walk_1); SNK_CHECK_GC(27);

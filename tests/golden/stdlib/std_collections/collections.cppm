@@ -3424,22 +3424,26 @@ template <class K> bool Counter<K>::snk_u_ZuZule_Zu(Counter<K>* other)
     SNK_LIB_DEF_RECURSIVE(bool);
 
     K elem = py::unset<K>();
-            SNK_ROOTS(this, other, elem, (K) elem_item_1, (Int) _getitem_1,
-                    (py::shadow::ErasedWide) held, (K) elem_item_2, (Int) _getitem_3);
-    for (K elem_item_1 : this->_d) {  SNK_KEEP(elem_item_1); SNK_GC();
-        elem = elem_item_1;  SNK_KEEP(elem); SNK_POLL(890);
-        // L891: if self[elem] > other[elem]:
-        //           return False
-        Int _getitem_1 = snk_u_ZuZugetitem_Zu(elem);  SNK_KEEP(_getitem_1); SNK_CHECK(891);
-        Int _getitem_2 = other->snk_u_ZuZugetitem_Zu(elem);  SNK_CHECK(891);
-        if (_getitem_1 > _getitem_2) {
-            return false;
+            SNK_ROOTS(this, other, elem, (py::shadow::ErasedWide) held, (K) elem_item_1,
+                    (Int) _getitem_1, (py::shadow::ErasedWide) held_2, (K) elem_item_2,
+                    (Int) _getitem_3);
+    {
+        auto&& held = this->_d;  SNK_KEEP(held);
+        for (K elem_item_1 : held) {  SNK_KEEP(elem_item_1); SNK_GC();
+            elem = elem_item_1;  SNK_KEEP(elem); SNK_POLL(890);
+            // L891: if self[elem] > other[elem]:
+            //           return False
+            Int _getitem_1 = snk_u_ZuZugetitem_Zu(elem);  SNK_KEEP(_getitem_1); SNK_CHECK(891);
+            Int _getitem_2 = other->snk_u_ZuZugetitem_Zu(elem);  SNK_CHECK(891);
+            if (_getitem_1 > _getitem_2) {
+                return false;
+            }
         }
     }
             SNK_CHECK(890);
     {
-        auto&& held = other->_d;  SNK_KEEP(held);
-        for (K elem_item_2 : held) {  SNK_KEEP(elem_item_2); SNK_GC();
+        auto&& held_2 = other->_d;  SNK_KEEP(held_2);
+        for (K elem_item_2 : held_2) {  SNK_KEEP(elem_item_2); SNK_GC();
             elem = elem_item_2;  SNK_KEEP(elem); SNK_POLL(893);
             // L894: if self[elem] > other[elem]:
             //           return False

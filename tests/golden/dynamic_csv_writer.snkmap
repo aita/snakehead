@@ -1930,80 +1930,80 @@ l 1085 1092
 1513 571 return known
 1515 572 literals, groups = parse_template(_decoded(repl), self._istext, self.groups, self._names)
 1519 573 t = _Template([_encoded(repl, x) for x in literals], groups)
-1526 574 if len(self._templates) >= _MAXTEMPLATES:
-1527 575 self._templates.clear()
-1529 576 self._templates[repl] = t
-1530 577 return t
-1542 587 def __repr__(self) -> str:
-1547 589 flags = self.flags
-1548 590 if self._istext and flags & (4 | 32 | 256) == 32:
-1549 591 flags &= ~32
-1554 592 text = repr(self.pattern)[:200]
-1558 593 return f"re.compile({text}, {_flags_text(flags)})" if flags != 0 else f"re.compile({text})"
-1577 598 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
-1579 600 return True
-1582 598 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
-1584 602 return False
-1590 605 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
-1595 606 n = len(string)
-1597 608 text = text_of_str(string)
-1598 609 begin = str_start()
-1599 610 start = begin
-1600 611 end = begin + str_size(string)
-1601 612 if pos > 0:
-1602 613 start = begin + offset_of_index(string, i64(min(pos, n)))
-1607 614 if endpos < n:
-1608 615 end = begin + offset_of_index(string, i64(max(0, endpos)))
-1613 621 if st is None:
-1615 622 return State(program, text, begin, start, end)
-1619 623 st.again(text, begin, start, end)
-1620 624 return st
-1623 605 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
-1628 606 n = len(string)
-1630 617 text = text_of_bytes(string)
-1631 618 begin = bytes_start()
-1632 619 start = begin + i64(max(0, min(pos, n)))
-1635 620 end = begin + i64(max(0, min(endpos, n)))
-1638 621 if st is None:
-1640 622 return State(program, text, begin, start, end)
-1644 623 st.again(text, begin, start, end)
-1645 624 return st
-1650 627 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
-1652 630 return part_of(string, a, b)
-1655 627 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
-1659 632 return string[int(a):int(b)]
-1664 635 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
-1670 637 if 2 * i < st.lastmark and st.mark(2 * i) >= 0 and st.mark(2 * i + 1) >= 0:
-1677 638 return _cut(string, st.mark(2 * i) - st.begin, st.mark(2 * i + 1) - st.begin)
-1684 639 return string[:0]
-1687 635 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
-1693 637 if 2 * i < st.lastmark and st.mark(2 * i) >= 0 and st.mark(2 * i + 1) >= 0:
-1700 638 return _cut(string, st.mark(2 * i) - st.begin, st.mark(2 * i + 1) - st.begin)
-1707 639 return string[:0]
-1712 642 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
-1714 644 if at < 0:
-1715 645 return -1
-1717 647 return int(index_of_offset(string, at))
-1720 642 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
-1722 644 if at < 0:
-1723 645 return -1
-1725 649 return int(at)
-1730 652 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
-1732 653 if len(parts) == 1:
-1733 654 return parts[0]
-1736 655 return like[:0].join(parts)
-1739 652 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
-1741 653 if len(parts) == 1:
-1742 654 return parts[0]
-1745 655 return like[:0].join(parts)
-1750 658 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
-1752 660 return s
-1755 658 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
-1759 662 return s.decode("latin-1")
-1764 665 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
-1766 667 return s
-1769 665 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
-1774 669 return s.encode("latin-1")
+1529 574 if len(self._templates) >= _MAXTEMPLATES:
+1530 575 self._templates.clear()
+1532 576 self._templates[repl] = t
+1533 577 return t
+1545 587 def __repr__(self) -> str:
+1550 589 flags = self.flags
+1551 590 if self._istext and flags & (4 | 32 | 256) == 32:
+1552 591 flags &= ~32
+1557 592 text = repr(self.pattern)[:200]
+1561 593 return f"re.compile({text}, {_flags_text(flags)})" if flags != 0 else f"re.compile({text})"
+1580 598 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
+1582 600 return True
+1585 598 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
+1587 602 return False
+1593 605 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
+1598 606 n = len(string)
+1600 608 text = text_of_str(string)
+1601 609 begin = str_start()
+1602 610 start = begin
+1603 611 end = begin + str_size(string)
+1604 612 if pos > 0:
+1605 613 start = begin + offset_of_index(string, i64(min(pos, n)))
+1610 614 if endpos < n:
+1611 615 end = begin + offset_of_index(string, i64(max(0, endpos)))
+1616 621 if st is None:
+1618 622 return State(program, text, begin, start, end)
+1622 623 st.again(text, begin, start, end)
+1623 624 return st
+1626 605 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
+1631 606 n = len(string)
+1633 617 text = text_of_bytes(string)
+1634 618 begin = bytes_start()
+1635 619 start = begin + i64(max(0, min(pos, n)))
+1638 620 end = begin + i64(max(0, min(endpos, n)))
+1641 621 if st is None:
+1643 622 return State(program, text, begin, start, end)
+1647 623 st.again(text, begin, start, end)
+1648 624 return st
+1653 627 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
+1655 630 return part_of(string, a, b)
+1658 627 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
+1662 632 return string[int(a):int(b)]
+1667 635 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
+1673 637 if 2 * i < st.lastmark and st.mark(2 * i) >= 0 and st.mark(2 * i + 1) >= 0:
+1680 638 return _cut(string, st.mark(2 * i) - st.begin, st.mark(2 * i + 1) - st.begin)
+1687 639 return string[:0]
+1690 635 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
+1696 637 if 2 * i < st.lastmark and st.mark(2 * i) >= 0 and st.mark(2 * i + 1) >= 0:
+1703 638 return _cut(string, st.mark(2 * i) - st.begin, st.mark(2 * i + 1) - st.begin)
+1710 639 return string[:0]
+1715 642 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
+1717 644 if at < 0:
+1718 645 return -1
+1720 647 return int(index_of_offset(string, at))
+1723 642 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
+1725 644 if at < 0:
+1726 645 return -1
+1728 649 return int(at)
+1733 652 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
+1735 653 if len(parts) == 1:
+1736 654 return parts[0]
+1739 655 return like[:0].join(parts)
+1742 652 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
+1744 653 if len(parts) == 1:
+1745 654 return parts[0]
+1748 655 return like[:0].join(parts)
+1753 658 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
+1755 660 return s
+1758 658 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
+1762 662 return s.decode("latin-1")
+1767 665 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
+1769 667 return s
+1772 665 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
+1777 669 return s.encode("latin-1")
 file re.impl.cpp ../../stdlib/re/__init__.py
 147 407 def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
 152 408 n = len(string)
