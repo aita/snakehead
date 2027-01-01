@@ -21,6 +21,8 @@ let module_aliases : (string, string) Hashtbl.t = Hashtbl.create 8
 let module_name m = Option.value (Hashtbl.find_opt module_aliases (py_module m)) ~default:(py_module m)
 
 let qualify m n = if m.mname = !out_mod.mname then n else (Hashtbl.replace mods_used m.mname m; module_name m ^ "." ^ n)
+(* A function of the module that is given for Host_unix, or where there is none ocaml_rt's *)
+let of_host name = if Hashtbl.mem units "Host_unix" && Hashtbl.mem given "Host_unix" then qualify (load "Host_unix") name else rt name
 
 (* The classes of polymorphic variants, of all modules together (poly.py): the tag, and whether it holds a value *)
 let poly : (string, bool) Hashtbl.t = Hashtbl.create 32
@@ -2157,7 +2159,7 @@ and std_function loc n =
   | "Hashtbl.hash" -> rt "ocaml_hash"
   | "Filename.dir_sep" -> strf "%s()" (rt "filename_dir_sep")
   | "Seq.exists" -> rt "list_exists"
-  | "Sys.executable_name" when Hashtbl.mem units "Host_unix" && Hashtbl.mem given "Host_unix" -> qualify (load "Host_unix") "executable_name" ^ "()"
+  | "Sys.executable_name" when Hashtbl.mem units "Host_unix" && Hashtbl.mem given "Host_unix" -> of_host "executable_name" ^ "()"
   | "Sys.executable_name" -> strf "%s()" (rt "sys_executable_name")
   | "Sys.argv" -> strf "%s()" (rt "sys_argv")
   (* Int.min and Int.max: Python's own *)
@@ -2353,8 +2355,9 @@ and stdcall ?result ~params env n f args : block * pe =
   (* (the program's own input and output are Python's) *)
   | "flush", [ a ] when List.mem (std_ident a) [ Some "stdout"; Some "stderr" ] -> ([ L (rt "flush_std" ^ "()") ], none)
   | "set_binary_mode_out", [ a; _ ] when List.mem (std_ident a) [ Some "stdout"; Some "stderr" ] -> ([], none)
-  | "In_channel.input_all", [ a ] when std_ident a = Some "stdin" -> ([], call ~k:Eff (rt "stdin_all") [])
-  | "In_channel.input_line", [ a ] when std_ident a = Some "stdin" -> ([], call ~k:Eff (rt "stdin_line") [])
+  (* (by the module that stands for Host_unix, where there is one: a signal's function runs while it waits) *)
+  | "In_channel.input_all", [ a ] when std_ident a = Some "stdin" -> ([], call ~k:Eff (of_host "stdin_all") [])
+  | "In_channel.input_line", [ a ] when std_ident a = Some "stdin" -> ([], call ~k:Eff (of_host "stdin_line") [])
   (* (a character is its code here; a constant one is written as it is, any other is Char.chr's check) *)
   | "Char.chr", [ { exp_desc = Texp_constant _; _ } ] -> one (fun a -> a)
   | ("string_of_int" | "Int.to_string"), _ -> one (fun a -> call ~k:Const (rt "string_of_int") [ a ])

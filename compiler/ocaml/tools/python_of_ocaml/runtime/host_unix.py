@@ -398,6 +398,49 @@ def read(fd: int, b: bytearray, at: int, n: int) -> int:
     return len(got)
 
 
+# -- the program's input by lines: a signal that comes while one is waited for has its function run, as OCaml's does
+
+_typed = bytearray()   # what was read and not given yet, from _given on
+_given = ocaml_rt.Ref(0)
+
+
+def _more() -> bool:
+    """Reads what has come; False at the end"""
+    if _given.v > 0:
+        del _typed[:_given.v]
+        _given.v = 0
+    signals()
+    while True:
+        r = _readable(0, 0.25)
+        signals()
+        if r != 0:
+            break
+    got = os.read(0, 65536)
+    _typed.extend(got)
+    return len(got) > 0
+
+
+def stdin_line() -> ocaml_rt.Some[bytes] | None:
+    end = _typed.find(b"\n", _given.v)
+    while end < 0:
+        if not _more():
+            if len(_typed) == 0:
+                return None
+            _given.v = len(_typed)
+            return ocaml_rt.Some(bytes(_typed))
+        end = _typed.find(b"\n")
+    line = bytes(_typed[_given.v:end])
+    _given.v = end + 1
+    return ocaml_rt.Some(line[:-1] if ocaml_rt.sys_win32() and line.endswith(b"\r") else line)
+
+
+def stdin_all() -> bytes:
+    while _more():
+        pass
+    _given.v = len(_typed)
+    return bytes(_typed)
+
+
 def write_substring(fd: int, s: bytes, at: int, n: int) -> int:
     try:
         return os.write(fd, s[at:at + n])
@@ -480,6 +523,8 @@ class Wait_flag(Enum):
 
 
 def waitpid(flags: Cons[Wait_flag] | None, pid: int) -> tuple[int, Process_status]:
+    if pid == -1 and flags is None:
+        return wait()
     r = _checked(_wait(pid, flags is None), b"waitpid", b"")
     if r == 0:
         return (0, WEXITED(0))

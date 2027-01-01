@@ -3256,7 +3256,14 @@ def result_get_error[A, E](r: Ok[A] | Error[E]) -> E:
 
 
 def sys_is_directory(path: bytes) -> bool:
-    return os.path.isdir(path.decode("utf-8", "surrogateescape"))
+    name = path.decode("utf-8", "surrogateescape")
+    if os.path.isdir(name):
+        return True
+    try:
+        os.stat(name)   # (OCaml's fails where nothing is there)
+    except OSError as e:
+        raise _sys_error(path, e) from e
+    return False
 
 
 def filename_dir_sep() -> bytes:
@@ -3293,7 +3300,11 @@ def eprintf_bytes(s: bytes) -> None:
 
 
 def sys_readdir(path: bytes) -> list[bytes]:
-    return [name.encode("utf-8", "surrogateescape") for name in os.listdir(path.decode("utf-8", "surrogateescape"))]
+    try:
+        names = os.listdir(path.decode("utf-8", "surrogateescape"))
+    except OSError as e:
+        raise _sys_error(path, e) from e
+    return [name.encode("utf-8", "surrogateescape") for name in names]
 
 
 def filename_chop_suffix(name: bytes, suffix: bytes) -> bytes:
