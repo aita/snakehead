@@ -3615,6 +3615,18 @@ let on_loaded : (unit -> unit) ref = ref ignore
 exception Turned_gave_up
 let extra_loads = ref 0
 
+(* The types of what the program gives by name to the modules that it loads (build(register=...)); and a module's path, by its C++ name *)
+let exported_types () =
+  List.concat_map (fun (e : export) -> if not e.shown then [] else List.concat_map (fun (_, (t : export_target), _) -> match t with
+        | Defined (m, x) -> (match Option.bind (Hashtbl.find_opt Context.pctx.module_globals m) (fun g -> Hashtbl.find_opt g x) with
+            | Some (Context.GVar v) -> [ v.vty ]
+            | Some (GConst c) -> [ c.kty ]
+            | Some (GFunc f) -> [ f.fsig.ret ]
+            | Some (GClass c) -> [ TClass c ]
+            | _ -> [])
+        | _ -> []) e.binds) !exports
+let path_of_module md = Option.map (fun (_, _, path) -> path) (Hashtbl.find_opt Log_calls.places md)
+
 (* The program of [source]. The marker of dynamic code is a permission (SPEC.md 3.2): a module with it is
    checked as an ordinary one first, its types inferred; one that does not pass is taken again with the names
    concerned as Anys, more of them until it does, at last all of them (Anys). The error of a program that does
@@ -3645,16 +3657,26 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     any in
   (* In a program that loads modules, the hints that say the items of a list, in its own dynamic code (Dropped_hints.without_lists). Asked after each
      load: whether it loads any is known then *)
-  let drop_lists ~passed =
-    let of_unit (u : unit_) =
-      not (Stdmods.in_dir u.path) && not (made u) && (List.mem u.path !Dynamic.forced || Hashtbl.mem Anys.some u.path || Hashtbl.mem Anys.whole u.path || Hashtbl.mem Types.marked_mods u.cname)
-      && begin
-        let globals = Hashtbl.find_opt Context.pctx.module_globals u.cname in
-        let alias n = match Option.bind globals (fun g -> Hashtbl.find_opt g n) with Some (Context.GAlias t) -> Some t | _ -> None in
-        Dropped_hints.without_lists u.path ~alias u.parsed
-      end in
-    not !Dropped_hints.keep_lists && !loaded = None && (if passed then !loads else may_load ())
-    && Hashtbl.fold (fun _ (u : unit_) any -> of_unit u || any) !all_units false
+  let drop_lists (passed : program option) =
+    let own (u : unit_) =
+      not (Stdmods.in_dir u.path) && not (made u) && (List.mem u.path !Dynamic.forced || Hashtbl.mem Anys.some u.path || Hashtbl.mem Anys.whole u.path || Hashtbl.mem Types.marked_mods u.cname) in
+    let ask goes =
+      Hashtbl.fold (fun _ (u : unit_) any ->
+          (own u && begin
+              let globals = Hashtbl.find_opt Context.pctx.module_globals u.cname in
+              let alias n = match Option.bind globals (fun g -> Hashtbl.find_opt g n) with Some (Context.GAlias t) -> Some t | _ -> None in
+              Dropped_hints.without_lists u.path ~alias ~goes u.parsed
+            end) || any) !all_units false in
+    not !Dropped_hints.keep_lists && !loaded = None && (if passed <> None then !loads else may_load ())
+    && begin
+      Dropped_hints.any_lists := false;
+      (* (asked first for whether there are such hints, and whose they are) *)
+      ignore (ask (fun _ -> false));
+      !Dropped_hints.any_lists && (match passed with
+          | _ when !Dropped_hints.all_lists -> ask (fun _ -> true)
+          | None -> false
+          | Some p -> ask (Dropped_hints.shown ~file_of:path_of_module ~given:(exported_types ()) p))
+    end
     && begin
       (* (a module that passed as an ordinary one is dynamic code from now on, where hints are left out) *)
       Hashtbl.iter (fun _ path -> if Hashtbl.fold (fun (p, _) _ any -> any || p = path) Dropped_hints.dropped false then Hashtbl.replace Anys.some path ()) Anys.marked;
@@ -3662,7 +3684,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     end in
   (* ... and those of them that a name has which gives its list to typed code, which would make a copy of a list of dynamic code *)
   let lists_back p =
-    let back = Dropped_hints.given_to_typed ~file_of:(fun md -> Option.map (fun (_, _, path) -> path) (Hashtbl.find_opt Log_calls.places md)) p in
+    let back = Dropped_hints.given_to_typed ~file_of:path_of_module p in
     back && !Dropped_hints.lists_dropped in
   (* whether the statement of a failure, or its message, speaks of an attribute `.f` *)
   let speaks (file, (l : A.loc), m, _) f =
@@ -3700,8 +3722,8 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     | exception (Syntax.Diag.Error _ | Failure _ | Anys.Widened) when Syntax.Memo.refuse_asked () -> go true
     (* (a standard module is dynamic code's from now on: what this load found of names was of the other form) *)
     | exception (Syntax.Diag.Error _ | Failure _ | Anys.Widened) when Hashtbl.length Anys.std_added > 0 -> once_more (); go false
-    | _ when drop_lists ~passed:true -> once_more (); go false
-    | exception (Syntax.Diag.Error _ | Failure _ | Anys.Widened) when drop_lists ~passed:false -> once_more (); go false
+    | p when drop_lists (Some p) -> once_more (); go false
+    | exception (Syntax.Diag.Error _ | Failure _ | Anys.Widened) when drop_lists None -> once_more (); go false
     | p when !Dropped_hints.lists_dropped && lists_back p -> once_more (); go false
     | _ when lay_back None -> go false
     | exception ((Syntax.Diag.Error _ | Failure _ | Anys.Widened) as e) when lay_back (Some e) -> go false
@@ -4041,14 +4063,7 @@ and lists_handed_out (p : program) =
   let reach r = Dropped_hints.lists_dropped := true; Anys.reach r in
   if !loads && !loaded = None && not !Dropped_hints.keep_lists then begin
     let own c = Hashtbl.mem Types.mixed_mods c.cmod in
-    let given = List.concat_map (fun (e : export) -> if not e.shown then [] else List.concat_map (fun (_, (t : export_target), _) -> match t with
-        | Defined (m, x) -> (match Option.bind (Hashtbl.find_opt Context.pctx.module_globals m) (fun g -> Hashtbl.find_opt g x) with
-            | Some (Context.GVar v) -> [ v.vty ]
-            | Some (GConst c) -> [ c.kty ]
-            | Some (GFunc f) -> [ f.fsig.ret ]
-            | Some (GClass c) -> [ TClass c ]
-            | _ -> [])
-        | _ -> []) e.binds) !exports in
+    let given = exported_types () in
     (* (what it imports: a variable that it sets, a function that it calls) *)
     let imported (e : export) =
       if e.shown then List.iter (fun (_, (t : export_target), _) -> match t with
@@ -4538,14 +4553,19 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   let from_start () = let a, b, c = ids in next_id := a; next_site := b; Context.pctx.var_count <- c; reset_by_id () in
   let load_program ~project source =
     let load () = Flow.gave_up := false; load_program ~project source in
-    Dropped_hints.keep_lists := false; Dropped_hints.lists_dropped := false;
+    Dropped_hints.keep_lists := false; Dropped_hints.all_lists := false; Dropped_hints.lists_dropped := false; Dropped_hints.any_lists := false;
+    let again flag =
+      flag := true;
+      from_start ();
+      Fun.protect ~finally:(fun () -> flag := false) load in
     match load () with
     | p -> p
-    (* (a program that loads modules and compiles with the hints of its lists alone has them, and copies: Dropped_hints.without_lists) *)
-    | exception (Syntax.Diag.Error _ | Failure _) when !Dropped_hints.lists_dropped ->
-      Dropped_hints.keep_lists := true;
-      from_start ();
-      Fun.protect ~finally:(fun () -> Dropped_hints.keep_lists := false) load in
+    (* (a program that loads modules and does not compile with the hints of the lists that stay, or with none of them: Dropped_hints, "the lists of a
+       program that loads modules") *)
+    | exception (Syntax.Diag.Error _ | Failure _) when !Dropped_hints.any_lists ->
+      (match again Dropped_hints.all_lists with
+       | p -> p
+       | exception (Syntax.Diag.Error _ | Failure _) -> again Dropped_hints.keep_lists) in
   let as_written () = Bare_hints.keep_any := true; Fun.protect ~finally:(fun () -> Bare_hints.keep_any := false) (fun () -> load_program ~project source) in
   Bare_hints.any_seen := false;
   let p = as_written () in

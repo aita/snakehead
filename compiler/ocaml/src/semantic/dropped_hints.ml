@@ -177,6 +177,9 @@ let unreadable (file, (l : A.loc), msg, _) =
 (* Whether such hints stay, as the program does not compile without them; and whether the load has left out any, or made a name of a typed list an Any *)
 let keep_lists = ref false
 let lists_dropped = ref false
+(* Whether all of them go: the program does not compile with those of lists that no loaded module can get at (shown). And whether there are any *)
+let all_lists = ref false
+let any_lists = ref false
 
 let lists = [ "list"; "List"; "Sequence"; "MutableSequence"; "Collection"; "Iterable"; "Reversible"; "Container" ]
 
@@ -247,11 +250,11 @@ let owned (m : A.module_) =
   !out
 
 (* Drops those of a module; whether there was one that had not been *)
-let without_lists path ~alias (m : A.module_) =
+let without_lists path ~alias ~goes (m : A.module_) =
   let params = type_params m in
   List.iter (fun (h, o) -> if gives_items ~alias ~params h then Hashtbl.replace owners (key path h) o) (owned m);
   List.fold_left (fun any (h, what) ->
-      (gives_items ~alias ~params h && not (Hashtbl.mem kept (key path h))
+      (gives_items ~alias ~params h && (any_lists := true; true) && not (Hashtbl.mem kept (key path h)) && goes (key path h)
        && drop path h what "a list of that type would be a copy of the one that a module loaded while the program runs has"
        && (Option.iter (Hashtbl.replace in_place (key path h)) (callable (gives_items ~alias ~params) h); lists_dropped := true; true))
       || any) false (hints m)
@@ -286,6 +289,128 @@ let handed_out ~(given : Hir.ty list) (p : Hir.program) =
   List.iter (fun (f : func) -> body f.body) (program_funcs p);
   List.iter (fun (m : meth) -> body m.mbody) (program_meths p);
   Hashtbl.fold (fun _ c l -> c :: l) found []
+
+(* -- the lists that others get at ------------------------------------------------------------------
+
+   Whether the list of a name with a hint may be one that a loaded module has, or comes to have: the hint of another stays, and its list is as fast
+   as in typed code. The places that hold lists, variables, fields by their names, results, are put together where one's list may be the other's, or in it:
+   by an assignment, an argument, a result, a store into a container. Such a group is shown where one of them is made into an Any, or is given one; what the
+   objects hold that loaded modules may have (handed_out), and what functions take and give that are values. What is not understood is shown. *)
+
+type place = Var of int | Of_objects of string | Result_of of string | Shown
+
+let rec lists (t : Hir.ty) = match t with
+  | TDictView (_, a, b) -> lists a || lists b
+  | TGen (a, b, c) -> List.exists lists [ a; b; c ]
+  | TIter t | TCoro t | TJob t -> lists t
+  | TVar _ -> true
+  | t -> holds_list t
+
+let shown ~(file_of : string -> string option) ~(given : Hir.ty list) (p : Hir.program) : (string * (int * int)) -> bool =
+  let open Hir in
+  let parent : (place, place) Hashtbl.t = Hashtbl.create 64 in
+  let rec root x = match Hashtbl.find_opt parent x with
+    | None -> x
+    | Some y -> let r = root y in if r <> y then Hashtbl.replace parent x r; r in
+  let join a b = let a = root a and b = root b in if a <> b then Hashtbl.replace parent a b in
+  let together = function x :: rest -> List.iter (join x) rest | [] -> () in
+  (* (the variables, by what the hints call them: the module's path, the name, and a place of it) *)
+  let variables : (string * string, int * A.loc option) Hashtbl.t = Hashtbl.create 64 and known = Hashtbl.create 64 and seen = Hashtbl.create 16 in
+  let here = ref None in
+  let var ?at (v : var) =
+    (match v.vglobal with
+     | Some md -> Option.iter (fun path -> if not (Hashtbl.mem known (v.vid, 0)) then (Hashtbl.replace known (v.vid, 0) (); Hashtbl.add variables (path, v.vname) (v.vid, None))) (file_of md)
+     | None -> Option.iter (fun path ->
+         Option.iter (fun (l : A.loc) ->
+             let l = A.written l in
+             if not (Hashtbl.mem known (v.vid, l.line)) then (Hashtbl.replace known (v.vid, l.line) (); Hashtbl.add variables (path, v.vname) (v.vid, Some l))) at) !here);
+    Var v.vid in
+  let named x = Hashtbl.replace seen x (); x in
+  let rec roots (x : expr) =
+    if not (lists x.ty) then []
+    else match x.e with
+      | Local v | Comp (_, v) -> [ var ~at:x.loc v ]
+      | Field (_, _, f) -> [ named (Of_objects f.fname) ]
+      | Call (Builtin { bk = DynTo _; _ }, _, _) -> [ Shown ]
+      | Call ((Func f | Generic (f, _)), _, _) -> [ named (Result_of f.name) ]
+      | Call ((Method m | GenericMethod (m, _) | Super m), _, _) -> [ named (Result_of m.mname) ]
+      | CallValue _ | Const _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ -> [ Shown ]
+      | _ -> List.concat_map roots (children x) in
+  let show xs = List.iter (join Shown) xs in
+  let param (v : param) = if lists v.pty then [ var v.pvar ] else [] in
+  let params_of at md (ps : param list) =
+    let was = !here in
+    here := file_of md;
+    let r = List.map (fun (p : param) -> if lists p.pty then [ var ~at p.pvar ] else []) ps in
+    here := was; r in
+  let value_of_func (f : func) = show (List.concat (params_of f.floc_ f.fmod f.fsig.params)); if lists f.fsig.ret then show [ named (Result_of f.name) ] in
+  let value_of_meth (m : meth) = show (List.concat (params_of m.mloc m.mcls.cmod m.msig.params)); if lists m.msig.ret then show [ named (Result_of m.mname) ] in
+  let args params xs =
+    if List.length params = List.length xs then List.iter2 (fun p x -> together (p @ roots x)) params xs
+    else show (List.concat params @ List.concat_map roots xs) in
+  let rec family (m : meth) = m :: List.concat_map family m.moverrides in
+  let call_meth (m : meth) xs = List.iter (fun (m : meth) -> args (params_of m.mloc m.mcls.cmod m.msig.params) xs) (family m) in
+  (* (an operation of dynamic code that leaves nothing of its operands anywhere) *)
+  let leaves_none spec = List.mem spec [ "len"; "truth"; "repr"; "str"; "format"; "contains"; "notcontains"; "eq"; "ne"; "builtin:len"; "builtin:repr"; "builtin:str"; "builtin:print"; "builtin:bool" ] in
+  let expr (x : expr) = match x.e with
+    | Call (Builtin { bk = AnyBox; _ }, [ { e = (FuncRef _ | Closure _ | BoundMethod _); _ } ], _) -> ()   (* (below) *)
+    | Call (Builtin { bk = Dyn spec; _ }, _, _) when leaves_none spec -> ()
+    | Call (Builtin { bk = AnyBox | Dyn _ | Reflect _; _ }, xs, _) -> show (List.concat_map roots xs)
+    | Call (Builtin b, xs, _) -> if b.info.writes_receiver then together (List.concat_map roots xs)
+    | Call ((Func f | Generic (f, _)), xs, _) -> args (params_of f.floc_ f.fmod f.fsig.params) xs
+    | Call ((Method m | GenericMethod (m, _)), _ :: xs, _) -> call_meth m xs
+    | Call (Super m, _ :: xs, _) -> args (params_of m.mloc m.mcls.cmod m.msig.params) xs
+    | Call ((Method _ | GenericMethod _ | Super _), [], _) -> ()
+    | Call (Ctor (c, _), xs, _) -> (
+      match init_source c with
+      | `Own m when not (is_dinit m) -> args (params_of m.mloc m.mcls.cmod m.msig.params) xs
+      | _ ->
+        let of_fields = List.filter_map (fun (f : field) -> if lists f.fty then Some (named (Of_objects f.fname)) else None) (c.dfields @ c.fields) in
+        together (of_fields @ List.concat_map roots xs))
+    | CallValue (_, xs, _) -> show (List.concat_map roots xs)
+    | FuncRef f | GenericRef (f, _) | Closure f -> value_of_func f
+    | BoundMethod (_, m) -> List.iter value_of_meth (family m)
+    | ListLit _ | TupleLit _ | IfExp _ | Or _ | And _ -> together (roots x)
+    | _ -> () in
+  let body ~ret b =
+    let rec stmt (s : stmt) =
+      let bound (v : var) = if lists v.vty then [ var ~at:s.sloc v ] else [] in
+      (match s.s with
+       | Assign (v, x) | AugLocal (v, _, x) | ForList (v, x, _) | ForIter (v, x, _) -> together (bound v @ roots x)
+       | Unpack (vs, x) -> together (List.concat_map bound vs @ roots x)
+       | SetField (_, _, f, x) | AugField (_, _, f, _, x) -> if lists f.fty then together (named (Of_objects f.fname) :: roots x)
+       | SetIndex (l, i, x) | AugIndex (l, i, _, x) -> together (roots l @ roots i @ roots x)
+       | Return (Some x) -> together (ret @ roots x)
+       | Yield (x, v) | YieldFrom (x, v) | Await (x, v) -> together (ret @ roots x @ List.concat_map bound (Option.to_list v))
+       | BaseInit (m, xs, _) -> if is_dinit m then show (List.concat_map roots xs) else args (params_of m.mloc m.mcls.cmod m.msig.params) xs
+       | _ -> ());
+      List.iter (iter_expr expr) (stmt_exprs s);
+      List.iter (List.iter stmt) (sub_blocks s) in
+    List.iter stmt b in
+  ignore param;
+  let func (f : func) =
+    here := file_of f.fmod;
+    ignore (params_of f.floc_ f.fmod f.fsig.params);
+    body ~ret:(if lists f.fsig.ret || f.generator <> None then [ named (Result_of f.name) ] else []) f.body in
+  List.iter func (program_funcs p);
+  List.iter (fun (m : module_) -> Option.iter func m.main) p.modules;
+  List.iter (fun (m : meth) ->
+      here := file_of m.mcls.cmod;
+      ignore (params_of m.mloc m.mcls.cmod m.msig.params);
+      body ~ret:(if lists m.msig.ret then [ named (Result_of m.mname) ] else []) m.mbody) (program_meths p);
+  List.iter (fun (c : cls) ->
+      List.iter (fun (f : field) -> if lists f.fty then show [ named (Of_objects f.fname) ]) c.fields;
+      List.iter value_of_meth c.methods) (handed_out ~given p);
+  let is x = root x = root Shown in
+  fun ((path, _) as k) -> match Hashtbl.find_opt owners k with
+    | None -> true
+    | Some (Attribute n) -> not (Hashtbl.mem seen (Of_objects n)) || is (Of_objects n)
+    | Some (Gives n) -> not (Hashtbl.mem seen (Result_of n)) || is (Result_of n)
+    | Some (Variable (n, None)) ->
+      (match List.filter (fun (_, at) -> at = None) (Hashtbl.find_all variables (path, n)) with [] -> true | vs -> List.exists (fun (v, _) -> is (Var v)) vs)
+    | Some (Variable (n, Some f)) ->
+      let inside = List.filter (fun (_, at) -> match at with Some l -> holds l { A.desc = A.Constant A.None_; loc = f } | None -> false) (Hashtbl.find_all variables (path, n)) in
+      inside = [] || List.exists (fun (v, _) -> is (Var v)) inside
 
 (* The hints of a list that the name [o] has, in the module [path] or in any: they are back. Whether there was one *)
 let back path o =
