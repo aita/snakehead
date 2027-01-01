@@ -1068,11 +1068,11 @@ void _leaves(Any e, Any found)
         // L167: for item in e.exceptions:
         //           _leaves(item, found)
         BaseExceptionGroup* tmp_1 = py::unbox_object<BaseExceptionGroup>(e, nullptr);
-                SNK_CHECK(167); SNK_GC_WITH(item, tmp_1);
+                SNK_CHECK(167); SNK_GC_WITH(tmp_1);
         list<BaseException*> exceptions_1 = tmp_1->exceptions();
                 SNK_KEEP(exceptions_1); SNK_CHECK(167);
         for (BaseException* _dyn_item_167_8 : exceptions_1) {
-                    SNK_GC_WITH(item, _dyn_item_167_8); SNK_POLL(167);
+                    SNK_GC_WITH(_dyn_item_167_8); SNK_POLL(167);
             item = py::box(_dyn_item_167_8);
             snakehead_groups::_leaves(item, found);  SNK_CHECK(168);
         }

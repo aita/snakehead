@@ -77,7 +77,7 @@ Any Money::operator+(Any other)
         if (!quick_1) {
             Any tmp_1 = py::dyn::add(this->cents, other);  SNK_CHECK(17);
             Any tmp_2 = py::box(py::init(py::make<Money>(), tmp_1, this->cur));
-                    SNK_CHECK(17); SNK_GC_WITH(value_1, tmp_2);
+                    SNK_CHECK(17); SNK_GC_WITH(tmp_2);
             value_1 = tmp_2;  SNK_CHECK(17);
         }
         return value_1;
@@ -125,7 +125,7 @@ Any Money::operator+(Any other)
                 : py::dyn::getattr(site_cents_1, other);  SNK_CHECK(18);
         Any tmp_4 = py::dyn::add(snk_u, tmp_3);  SNK_DROP(snk_u); SNK_CHECK(18);
         Any tmp_5 = py::box(py::init(py::make<Money>(), tmp_4, this->cur));
-                SNK_CHECK(18); SNK_GC_WITH(value_2, tmp_5);
+                SNK_CHECK(18); SNK_GC_WITH(tmp_5);
         value_2 = tmp_5;  SNK_CHECK(18);
     }
     return value_2;
@@ -412,7 +412,7 @@ Money* Money::scaled(std::variant<double, Int> k, str rounding)
         Int tmp_3 = py::dyn::whole_of(v);  SNK_CHECK(46);
         value_3 = tmp_3;
     } else {
-        Any tmp_4 = py::dyn::add(v, py::box(0.5));  SNK_CHECK(46); SNK_GC_WITH(value_3, tmp_4);
+        Any tmp_4 = py::dyn::add(v, py::box(0.5));  SNK_CHECK(46); SNK_GC_WITH(tmp_4);
         Int tmp_5 = py::dyn::whole_of(tmp_4);  SNK_CHECK(46);
         value_3 = tmp_5;
     }

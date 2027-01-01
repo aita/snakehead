@@ -367,20 +367,20 @@ Any Seq::snk_u_ZuZugetitem_Zu(Any i)
     // L56: return ("slice", i.start, i.stop, i.step) if isinstance(i, slice) else self.xs[i]
     Any value_1;  SNK_ROOTS(this, i, (Any) tmp_1, (Any) tmp_3, (Any) tmp_5);
     if (py::any_is_object<::snk::_dyn_slice::slice>(i)) {
-        Any tmp_1 = py::box(str("slice"));  SNK_KEEP(tmp_1); SNK_GC_WITH(value_1);
+        Any tmp_1 = py::box(str("slice"));  SNK_KEEP(tmp_1); SNK_GC();
         ::snk::_dyn_slice::slice* tmp_2 = py::unbox_object<::snk::_dyn_slice::slice>(i, nullptr);
-                SNK_CHECK(56); SNK_GC_WITH(value_1, tmp_2);
+                SNK_CHECK(56); SNK_GC_WITH(tmp_2);
         Any tmp_3 = tmp_2->start;  SNK_KEEP(tmp_3);
         ::snk::_dyn_slice::slice* tmp_4 = py::unbox_object<::snk::_dyn_slice::slice>(i, nullptr);
-                SNK_CHECK(56); SNK_GC_WITH(value_1, tmp_4);
+                SNK_CHECK(56); SNK_GC_WITH(tmp_4);
         Any tmp_5 = tmp_4->stop;  SNK_KEEP(tmp_5);
         ::snk::_dyn_slice::slice* tmp_6 = py::unbox_object<::snk::_dyn_slice::slice>(i, nullptr);
-                SNK_CHECK(56); SNK_GC_WITH(value_1, tmp_6);
+                SNK_CHECK(56); SNK_GC_WITH(tmp_6);
         Any tmp_7 = tmp_6->step;
         value_1 = py::box(std::tuple<Any, Any, Any, Any>{tmp_1, tmp_3, tmp_5, tmp_7});
                 SNK_DROP(tmp_1, tmp_3, tmp_5); SNK_GC_WITH(value_1);
     } else {
-        Any tmp_8 = py::dyn::getitem(this->xs, i);  SNK_CHECK(56); SNK_GC_WITH(value_1, tmp_8);
+        Any tmp_8 = py::dyn::getitem(this->xs, i);  SNK_CHECK(56); SNK_GC_WITH(tmp_8);
         value_1 = tmp_8;
     }
             SNK_GC_WITH(value_1);

@@ -530,7 +530,7 @@ std::pair<str, Int> leaves(Int n, Int step)
                 SNK_GC_WITH(i, part_range_step, part_range_at_range_1);
         Int part_range_at_big_1;
         for (; part_range_at_range_1.next(part_range_at_big_1); ) {
-                    SNK_GC_WITH(i, part_range_step, part_range_at_range_1, part_range_at_big_1);
+                    SNK_GC_WITH(part_range_step, part_range_at_range_1, part_range_at_big_1);
                     SNK_POLL(35);
             i = py::own::add<2>(py::small(part_range_start), part_range_at_big_1 * part_range_step);
             if (i == 6) {
@@ -544,7 +544,7 @@ std::pair<str, Int> leaves(Int n, Int step)
                 SNK_GC_WITH(i);
     } else {
         for (std::int64_t part_range_at = part_range_at_a_1; part_range_at < part_range_at_b_1;
-                part_range_at++) {  SNK_GC_WITH(i, part_range_step); SNK_POLL(35);
+                part_range_at++) {  SNK_GC_WITH(part_range_step); SNK_POLL(35);
             i = py::own::add<2>(py::small(part_range_start), Int(part_range_at) * part_range_step);
             if (i == 6) {
                 broke35_4_2 = true;
@@ -607,8 +607,7 @@ std::tuple<list<Int>, Int, Int> changed(Int n, Int step)
                 SNK_GC_WITH(n, i, out_, part_range_step, part_range_at_range_1);
         Int part_range_at_big_1;
         for (; part_range_at_range_1.next(part_range_at_big_1); ) {
-                    SNK_GC_WITH(n, i, out_, part_range_step, part_range_at_range_1,
-                            part_range_at_big_1);
+                    SNK_GC_WITH(out_, part_range_step, part_range_at_range_1, part_range_at_big_1);
                     SNK_POLL(47);
             i = py::own::add<2>(py::small(part_range_start), part_range_at_big_1 * part_range_step);
             is_set_i = true;
@@ -624,7 +623,7 @@ std::tuple<list<Int>, Int, Int> changed(Int n, Int step)
             const std::int64_t part_range_at_end_1 =
                     py::range_block_end(part_range_at, part_range_at_b_1, 1);
             for (; part_range_at < part_range_at_end_1; part_range_at++) {
-                        SNK_GC_WITH(n, i, out_, part_range_step);
+                        SNK_GC_WITH(out_, part_range_step);
                 i = py::own::add<2>(py::small(part_range_start),
                         Int(part_range_at) * part_range_step);
                 is_set_i = true;

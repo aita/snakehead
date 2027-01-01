@@ -160,8 +160,7 @@ SNK_SMALL Any _snk_lambda_10_38(tuple_of<Any> _dyn_a)
     }
             SNK_GC_WITH(value_1);
     if (!quick_1) {
-        Any tmp_1 = py::dyn::getitem(a, py::box(Int(0)));
-                SNK_CHECK(10); SNK_GC_WITH(value_1, tmp_1);
+        Any tmp_1 = py::dyn::getitem(a, py::box(Int(0)));  SNK_CHECK(10); SNK_GC_WITH(tmp_1);
         Any tmp_2 = py::dyn::neg(tmp_1);  SNK_CHECK(10);
         value_1 = tmp_2;  SNK_CHECK(10);
     }

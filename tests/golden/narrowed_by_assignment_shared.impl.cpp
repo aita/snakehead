@@ -57,7 +57,7 @@ SNK_SMALL str show(C* c)
     if (c == none) {
         value_1 = "none";
     } else {  SNK_ROOTS(c);
-        str tmp_1 = py::to_str(Int(c->k));  SNK_DROP(c); SNK_CHECK(29); SNK_GC_WITH(value_1, tmp_1);
+        str tmp_1 = py::to_str(Int(c->k));  SNK_DROP(c); SNK_CHECK(29); SNK_GC_WITH(tmp_1);
         value_1 = tmp_1;
     }
     return value_1;

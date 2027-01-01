@@ -265,10 +265,8 @@ Any mixed(bool k)
     }
             SNK_GC_WITH(value_1);
     if (!quick_1) {
-        Any tmp_3 = py::dyn::getitem(c, py::box(Int(0)));
-                SNK_KEEP(tmp_3); SNK_CHECK(56); SNK_GC_WITH(value_1);
-        Any tmp_4 = py::dyn::getitem(d, py::box(Int(0)));
-                SNK_KEEP(tmp_4); SNK_CHECK(56); SNK_GC_WITH(value_1);
+        Any tmp_3 = py::dyn::getitem(c, py::box(Int(0)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(56);
+        Any tmp_4 = py::dyn::getitem(d, py::box(Int(0)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(56);
         bool tmp_5 = py::dyn::eq(c, d);  SNK_CHECK(56);
         value_1 = py::box(std::tuple<Any, Any, Any, Any, Any>{c, d, tmp_3, tmp_4, py::box(tmp_5)});
                 SNK_DROP(tmp_3, tmp_4); SNK_GC_WITH(value_1);

@@ -107,8 +107,7 @@ double Rows::snk_u_ZuZugetitem_Zu(Any i)
     }
             SNK_GC_WITH(value_2);
     if (!quick_2) {
-        Any tmp_1 = py::dyn::getitem(i, py::box(Int(1)));
-                SNK_CHECK(38); SNK_GC_WITH(value_2, tmp_1);
+        Any tmp_1 = py::dyn::getitem(i, py::box(Int(1)));  SNK_CHECK(38); SNK_GC_WITH(tmp_1);
         Any tmp_2 = py::dyn::getitem(part_sliced, tmp_1);  SNK_CHECK(38);
         value_2 = tmp_2;  SNK_CHECK(38);
     }
@@ -169,8 +168,7 @@ void Rows::snk_u_ZuZusetitem_Zu(Any i, Any val)
     }
             SNK_GC_WITH(value_1);
     if (!quick_1) {
-        Any tmp_1 = py::dyn::getitem(i, py::box(Int(1)));
-                SNK_CHECK(44); SNK_GC_WITH(value_1, tmp_1);
+        Any tmp_1 = py::dyn::getitem(i, py::box(Int(1)));  SNK_CHECK(44); SNK_GC_WITH(tmp_1);
         Any tmp_2 = py::dyn::getitem(part_sliced6, tmp_1);  SNK_CHECK(44);
         value_1 = tmp_2;  SNK_CHECK(44);
     }

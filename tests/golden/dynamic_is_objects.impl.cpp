@@ -123,7 +123,7 @@ void main()
     Any y = py::dyn::unbound();
     Any z = py::dyn::unbound();
     Box* x = py::init(py::make<Box>(), 1);
-    y = py::box(py::init(py::make<Box>(), 1));  SNK_GC_WITH(y, z, x);
+    y = py::box(py::init(py::make<Box>(), 1));  SNK_GC_WITH(y, x);
     z = py::box(py::init(py::make<Lid>(), 1));  SNK_GC_WITH(y, z, x);
     list<Int> xs{1};
     // L44: things = [x, y, z, None, True, False, "a", xs, [1], f, g, Box, Lid]

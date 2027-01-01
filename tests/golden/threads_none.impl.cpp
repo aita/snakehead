@@ -154,7 +154,7 @@ void main()
             Optional<str>{py::nothing}, "flips");
             SNK_KEEP(writer); SNK_DROP(_call1_1); SNK_CHECK(50);
     ::snk::threading::Thread* t = nullptr;
-    for (::snk::threading::Thread* t_item_1 : readers) {  SNK_GC_WITH(t, t_item_1);
+    for (::snk::threading::Thread* t_item_1 : readers) {  SNK_GC_WITH(t_item_1);
         t = t_item_1;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 51);
         t->start();  SNK_CHECK(52);
@@ -162,7 +162,7 @@ void main()
     writer->start();  SNK_CHECK(53);
     writer->join(Optional<double>{py::nothing});  SNK_DROP(writer); SNK_CHECK(54);
     py::store_global(threads_none::stop, true);
-    for (::snk::threading::Thread* t_item_2 : readers) {  SNK_GC_WITH(t, t_item_2);
+    for (::snk::threading::Thread* t_item_2 : readers) {  SNK_GC_WITH(t_item_2);
         t = t_item_2;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 56);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(57);

@@ -253,13 +253,13 @@ f 126 144 34 feed
 176 44 threads = [threading.Thread(target=pack, args=(s,)) for s in (3, 5, 7)] + [threading.Thread(target=churn, args=(20000,))]
 204 45 threads += [threading.Thread(target=feed, args=(n,)) for n in range(3)]
 223 46 for t in threads:
-233 47 t.start()
-237 48 for t in threads:
-247 49 t.join()
-252 50 print(len(results), all(len(zlib.decompress(r)) == 120000 for r in results))
-l 255 266
-l 267 270
-273 51 last = shared.flush()
-276 52 print(len(pieces), zlib.decompress(b"".join(pieces) + last) == b"%" * 600)
-f 148 283 1 <module>
-287 3 import threading
+232 47 t.start()
+236 48 for t in threads:
+245 49 t.join()
+250 50 print(len(results), all(len(zlib.decompress(r)) == 120000 for r in results))
+l 253 264
+l 265 268
+271 51 last = shared.flush()
+274 52 print(len(pieces), zlib.decompress(b"".join(pieces) + last) == b"%" * 600)
+f 148 281 1 <module>
+285 3 import threading

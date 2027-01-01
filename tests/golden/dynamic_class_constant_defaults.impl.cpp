@@ -68,12 +68,10 @@ Any Search::go(Any xs, Any how, Any n)
             SNK_CHECK_GC(11);
     Any value_1;
     if (tmp_1) {
-        Any tmp_2 = py::dyn::getitem(xs, py::box(Int(0)));
-                SNK_CHECK(11); SNK_GC_WITH(value_1, tmp_2);
+        Any tmp_2 = py::dyn::getitem(xs, py::box(Int(0)));  SNK_CHECK(11); SNK_GC_WITH(tmp_2);
         value_1 = tmp_2;
     } else {
-        Any tmp_3 = py::dyn::getitem(xs, py::box(Int(-1)));
-                SNK_CHECK(11); SNK_GC_WITH(value_1, tmp_3);
+        Any tmp_3 = py::dyn::getitem(xs, py::box(Int(-1)));  SNK_CHECK(11); SNK_GC_WITH(tmp_3);
         value_1 = tmp_3;
     }
     return py::box(std::tuple<Any, Any, Any>{value_1, how, n});

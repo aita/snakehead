@@ -351,7 +351,7 @@ void main()
     Int state1_k = from1_k->_state;
     std::int64_t n1_k = py::len(from1_k->_left).value() + py::len(from1_k->_right).value();
     for (std::int64_t k1_k = 0; k1_k < n1_k + 1; k1_k++) {  SNK_POLL(93);
-        if (from1_k->_state != state1_k) {  SNK_GC_WITH(from1_k, state1_k);
+        if (from1_k->_state != state1_k) {  SNK_GC();
             SNK_RAISE(py::exception_with<RuntimeError>(
                     py::box(str("deque mutated during iteration"))), 93);
         }

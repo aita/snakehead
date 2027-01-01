@@ -185,7 +185,7 @@ Int inner_closure_1::operator()(P2* a, P2* b)
 
     if (a->x > b->x) {
         // L38: return f(b, a)
-        Int result_1 = f(b, a);  SNK_CHECK(38); SNK_GC_WITH(a, b, result_1);
+        Int result_1 = f(b, a);  SNK_CHECK(38); SNK_GC_WITH(result_1);
         return result_1;
     }
     // L39: return f(a, b)

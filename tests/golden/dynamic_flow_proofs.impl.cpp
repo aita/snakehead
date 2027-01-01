@@ -111,8 +111,7 @@ SNK_SMALL void Sink::write(str s)
     if (this->text.is_none()) {
         value_1 = py::box(s);  SNK_GC_WITH(value_1);
     } else {
-        Any tmp_1 = py::dyn::add(this->text, py::box(s));
-                SNK_CHECK(39); SNK_GC_WITH(value_1, tmp_1);
+        Any tmp_1 = py::dyn::add(this->text, py::box(s));  SNK_CHECK(39); SNK_GC_WITH(tmp_1);
         value_1 = tmp_1;
     }
             SNK_DROP(s); SNK_GC_WITH(value_1);

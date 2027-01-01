@@ -57,7 +57,7 @@ Any f(Int px, Int py)
     list<Any> comp = list<Any>::to_fill();
     {
         auto held = list<Int>{0, 90};
-        for (Int a : held) {  SNK_GC_WITH(px, py, spots, comp, held, a); SNK_POLL(6);
+        for (Int a : held) {  SNK_GC_WITH(px, py, comp, held, a); SNK_POLL(6);
             comp.append(py::box(std::tuple<Any, Any, Any>{py::box(px), py::box(py), py::box(a)}));
                     SNK_CHECK(6);
         }

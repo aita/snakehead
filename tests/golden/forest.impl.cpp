@@ -251,7 +251,7 @@ tree::TreeNode* pick(tree::TreeNode* root, Int seed)
     // L106: while child_count(n) > 0 and s % 5 != 0:
     //           n = child(n, s % child_count(n))
     //           s = s // 2
-    while (true) {  SNK_GC_WITH(root);
+    while (true) {  SNK_GC();
         std::int64_t child_count_1 = py::host_call(tree::child_count, n);  SNK_CHECK(106);
         if (!(child_count_1 > 0 && s % 5 != 0))
             break;  SNK_POLL(106);

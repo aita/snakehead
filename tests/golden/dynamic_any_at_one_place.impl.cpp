@@ -172,7 +172,7 @@ SNK_SMALL Any Buf::put1(Any v)
         value_1 = tmp_1;
     } else {  SNK_ROOTS(this, v);
         Any tmp_2 = py::box(py::dyn::index_value(v));
-                SNK_DROP(v); SNK_CHECK(47); SNK_GC_WITH(value_1, tmp_2);
+                SNK_DROP(v); SNK_CHECK(47); SNK_GC_WITH(tmp_2);
         Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_CHECK(47);
         value_1 = tmp_3;
     }
@@ -387,8 +387,7 @@ Any Buf::add1(Any v)
         Int tmp_1 = py::dyn::to_int(part_byte);  SNK_CHECK(65);
         value_1 = tmp_1;
     } else {
-        Any tmp_2 = py::box(py::dyn::index_value(part_byte));
-                SNK_CHECK(65); SNK_GC_WITH(value_1, tmp_2);
+        Any tmp_2 = py::box(py::dyn::index_value(part_byte));  SNK_CHECK(65); SNK_GC_WITH(tmp_2);
         Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_CHECK(65);
         value_1 = tmp_3;
     }
@@ -653,9 +652,9 @@ Any lambda_closure_14::operator()()
     Any value_1;
     if (dynamic_any_at_one_place::k != "ix") {
         SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
-                "name 'k' is not defined"), 92);  SNK_GC_WITH(value_1);
+                "name 'k' is not defined"), 92);  SNK_GC();
         Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d,
-                py::box(dynamic_any_at_one_place::k));  SNK_CHECK(92); SNK_GC_WITH(value_1, tmp_1);
+                py::box(dynamic_any_at_one_place::k));  SNK_CHECK(92); SNK_GC_WITH(tmp_1);
         value_1 = tmp_1;
     } else {
         value_1 = Any();  SNK_GC_WITH(value_1);

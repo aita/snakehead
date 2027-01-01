@@ -736,15 +736,14 @@ Any _deepcopy_dict(Any x, Any memo)
     y = py::dyn::empty_dict();  SNK_CHECK(223);
             SNK_ROOTS(x, memo, y, key, (Any) item225_8, (py::dyn::Loop) loop_1, (Any) _deepcopy_1);
     // L224: memo[id(x)] = y
-    Any tmp_1 = py::dyn::id_of(x);  SNK_CHECK(224); SNK_GC_WITH(value, tmp_1);
+    Any tmp_1 = py::dyn::id_of(x);  SNK_CHECK(224); SNK_GC_WITH(tmp_1);
     py::dyn::setitem(memo, tmp_1, y);  SNK_CHECK(224);
     Any item225_8;  SNK_KEEP(item225_8);
     // L225: for key, value in x.items():
     //           y[_deepcopy(key, memo)] = _deepcopy(value, memo)
     Any tmp_2 = py::dyn::callmethod(site_items_1, x, {});  SNK_DROP(x); SNK_CHECK(225);
-    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_2);
-            SNK_KEEP(loop_1); SNK_CHECK(225); SNK_GC_WITH(value);
-    while (loop_1.next(item225_8)) {  SNK_KEEP(item225_8); SNK_GC_WITH(value); SNK_POLL(225);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(225);
+    while (loop_1.next(item225_8)) {  SNK_KEEP(item225_8); SNK_GC_POLL(225);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item225_8, 2));
         auto& [_dyn_key_225_4, _dyn_value_225_4] = held;  SNK_CHECK(225);
         key = _dyn_key_225_4;  SNK_KEEP(key);

@@ -347,7 +347,7 @@ void two_types(Int n)
         value_1 = a;
     } else {
         Any tmp_1 = py::dyn::is_a<Shape>(a) ? py::box(py::dyn::as_a<Shape>(a)->name)
-                : py::dyn::getattr(site_name_1, a);  SNK_CHECK(60); SNK_GC_WITH(value_1, tmp_1);
+                : py::dyn::getattr(site_name_1, a);  SNK_CHECK(60); SNK_GC_WITH(tmp_1);
         value_1 = tmp_1;
     }
             SNK_GC_WITH(value_1);

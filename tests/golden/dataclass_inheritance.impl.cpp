@@ -403,11 +403,11 @@ void main()
     // L114: print(leaf, leaf.parent, Leaf(3, leaf))
     Node* print_arg1_4 = leaf->parent;  SNK_KEEP(print_arg1_4, leaf_obj);
     Leaf* print_arg2_4 = py::init_fresh(leaf_obj.make(), 3, leaf, 0.0);
-            SNK_KEEP(print_arg2_4); SNK_GC_WITH(root);
-    py::print_with(" ", " ", py::text_of(leaf));  SNK_DROP(leaf); SNK_CHECK(114); SNK_GC_WITH(root);
+            SNK_KEEP(print_arg2_4); SNK_GC();
+    py::print_with(" ", " ", py::text_of(leaf));  SNK_DROP(leaf); SNK_CHECK_GC(114);
     // L114: print(leaf, leaf.parent, Leaf(3, leaf))
     str value_1 = py::format(print_arg1_4);
-            SNK_DROP(print_arg1_4); SNK_CHECK(114); SNK_GC_WITH(root, value_1);
+            SNK_DROP(print_arg1_4); SNK_CHECK(114); SNK_GC_WITH(value_1);
     str print_text1 = value_1;  SNK_KEEP(print_text1);
     py::print(print_text1, py::text_of(print_arg2_4));
             SNK_DROP(print_arg2_4, print_text1); SNK_CHECK_GC(114);

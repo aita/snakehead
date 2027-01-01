@@ -105,8 +105,7 @@ SNK_SMALL Any of(Any t, tuple_of<Any> _dyn_args)
         if (tmp_1 != 1) {
             value_2 = args;
         } else {
-            Any tmp_2 = py::dyn::getitem(args, py::box(Int(0)));
-                    SNK_CHECK(18); SNK_GC_WITH(value_1, value_2, tmp_2);
+            Any tmp_2 = py::dyn::getitem(args, py::box(Int(0)));  SNK_CHECK(18); SNK_GC_WITH(tmp_2);
             value_2 = tmp_2;
         }
         Any tmp_3 = py::dyn::getitem(t, value_2);  SNK_CHECK(18);

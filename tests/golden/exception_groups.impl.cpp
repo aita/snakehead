@@ -353,8 +353,7 @@ void snk_h_top()
                 value_1 = _str_1;
             } else {
                 BaseException* first_3 = exception_groups::first;
-                str tmp_5 = py::exception_own_str(first_3);
-                        SNK_CHECK(36); SNK_GC_WITH(value_1, tmp_5);
+                str tmp_5 = py::exception_own_str(first_3);  SNK_CHECK(36); SNK_GC_WITH(tmp_5);
                 value_1 = tmp_5;
             }
             str print_text1 = value_1;
@@ -462,8 +461,7 @@ void snk_h_top()
                 value_2 = _repr_3;
             } else {
                 BaseException* w_4 = exception_groups::w;
-                str tmp_7 = py::exception_own_repr(w_4);
-                        SNK_CHECK(50); SNK_GC_WITH(value_2, tmp_7);
+                str tmp_7 = py::exception_own_repr(w_4);  SNK_CHECK(50); SNK_GC_WITH(tmp_7);
                 value_2 = tmp_7;
             }
             py::print(value_2);  SNK_CHECK_GC(50);

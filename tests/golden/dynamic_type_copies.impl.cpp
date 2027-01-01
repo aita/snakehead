@@ -134,11 +134,11 @@ SNK_SMALL Any Box::shown(Any x)
     // L158: return x + 1 if isinstance(x, int) else x + "+"
     Any value_1;
     if (py::any_is_int(x)) {
-        Int tmp_1 = py::unbox_int(x, nullptr);  SNK_CHECK(158); SNK_GC_WITH(value_1, tmp_1);
+        Int tmp_1 = py::unbox_int(x, nullptr);  SNK_CHECK(158); SNK_GC_WITH(tmp_1);
         value_1 = py::box(tmp_1 + 1);  SNK_GC_WITH(value_1);
     } else {  SNK_ROOTS(x);
         Any tmp_2 = py::dyn::add(x, py::box(str("+")));
-                SNK_DROP(x); SNK_CHECK(158); SNK_GC_WITH(value_1, tmp_2);
+                SNK_DROP(x); SNK_CHECK(158); SNK_GC_WITH(tmp_2);
         value_1 = tmp_2;
     }
     return value_1;
@@ -518,7 +518,7 @@ str outer(Any x, Int n)
 
     if (n == 0) {
         // L45: return kind(x)
-        str kind_1 = dynamic_type_copies::kind(x);  SNK_CHECK(45); SNK_GC_WITH(x, kind_1);
+        str kind_1 = dynamic_type_copies::kind(x);  SNK_CHECK(45); SNK_GC_WITH(kind_1);
         return kind_1;
     }
             SNK_ROOTS(n);
@@ -777,11 +777,10 @@ Any _decorated_cached(Any x)
     // L122: return x + 1 if isinstance(x, int) else x + "1"
     Any value_1;
     if (py::any_is_int(x)) {
-        Int tmp_1 = py::unbox_int(x, nullptr);  SNK_CHECK(122); SNK_GC_WITH(value_1, tmp_1);
+        Int tmp_1 = py::unbox_int(x, nullptr);  SNK_CHECK(122); SNK_GC_WITH(tmp_1);
         value_1 = py::box(tmp_1 + 1);  SNK_GC_WITH(value_1);
     } else {
-        Any tmp_2 = py::dyn::add(x, py::box(str("1")));
-                SNK_CHECK(122); SNK_GC_WITH(value_1, tmp_2);
+        Any tmp_2 = py::dyn::add(x, py::box(str("1")));  SNK_CHECK(122); SNK_GC_WITH(tmp_2);
         value_1 = tmp_2;
     }
     return value_1;
@@ -797,7 +796,7 @@ std::variant<Int, str> inner_closure_0::operator()(Int y)
         value_1 = std::variant<Int, str>{std::in_place_index<0>, *std::get_if<0>(&x) + y};
     } else {  SNK_ROOTS(y);
         str value_2 = py::format(*std::get_if<1>(&x), y);
-                SNK_DROP(y); SNK_CHECK(127); SNK_GC_WITH(value_1, value_2);
+                SNK_DROP(y); SNK_CHECK(127); SNK_GC_WITH(value_2);
         value_1 = std::variant<Int, str>{std::in_place_index<1>, value_2};
     }
     return value_1;
@@ -879,7 +878,7 @@ SNK_SMALL Any fails(Any x)
     const py::call_level level_;
     if (py::any_is_int(x)) {
         // L171: return 1 // x
-        Int tmp_1 = py::unbox_int(x, nullptr);  SNK_CHECK(171); SNK_GC_WITH(x, tmp_1);
+        Int tmp_1 = py::unbox_int(x, nullptr);  SNK_CHECK(171); SNK_GC_WITH(tmp_1);
         Int floordiv_1{};
         SNK_REQUIRE(py::floordiv(Int(1), tmp_1, floordiv_1), 171);
         return py::box(floordiv_1);
@@ -917,7 +916,7 @@ SNK_SMALL Any deep(Any x)
 
     if (py::any_is_int(x)) {  SNK_ROOTS((Int) tmp_1);
         // L177: return deep(x + 1 - 1)
-        Int tmp_1 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK(177); SNK_GC_WITH(x);
+        Int tmp_1 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(177);
         Any ov200_deep_1 = dynamic_type_copies::snk_h_ov200_deep(
                 py::own::sub<1>(tmp_1 + 1, Int(1)));  SNK_CHECK(177);
         return ov200_deep_1;

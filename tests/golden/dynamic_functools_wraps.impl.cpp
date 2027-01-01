@@ -198,9 +198,9 @@ SNK_SMALL Any _decorated_fact(Any n)
         value_1 = py::box(Int(1));  SNK_GC_WITH(value_1);
     } else {
         SNK_REQUIRE(py::var_is_set(dynamic_functools_wraps::snk_h_set_fact,
-                py::FaultKind::NameError, "name 'fact' is not defined"), 25);  SNK_GC_WITH(value_1);
+                py::FaultKind::NameError, "name 'fact' is not defined"), 25);  SNK_GC();
         Any snk_u = dynamic_functools_wraps::fact;  SNK_KEEP(snk_u);
-        Any tmp_2 = py::dyn::sub(n, py::box(Int(1)));  SNK_CHECK(25); SNK_GC_WITH(value_1, tmp_2);
+        Any tmp_2 = py::dyn::sub(n, py::box(Int(1)));  SNK_CHECK(25); SNK_GC_WITH(tmp_2);
         Any tmp_3 = py::dyn::call(snk_u, {tmp_2});  SNK_DROP(snk_u); SNK_CHECK(25);
         Any tmp_4 = py::dyn::mul(n, tmp_3);  SNK_CHECK(25);
         value_1 = tmp_4;

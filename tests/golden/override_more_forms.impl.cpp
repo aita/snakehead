@@ -203,7 +203,7 @@ str through(Node* node)
     // L44: seen = v if isinstance(v, int) else -1
     Int value_1;  SNK_ROOTS(node, (Int) tmp_2, (Int) tmp_3);
     if (py::any_is_int(v)) {
-        Int tmp_1 = py::unbox_int(v, nullptr);  SNK_CHECK(44); SNK_GC_WITH(value_1, tmp_1);
+        Int tmp_1 = py::unbox_int(v, nullptr);  SNK_CHECK(44); SNK_GC_WITH(tmp_1);
         value_1 = tmp_1;
     } else {
         value_1 = Int(-1);

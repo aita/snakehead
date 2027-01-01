@@ -76,8 +76,7 @@ SNK_SMALL Vec* Vec::operator+(Any other)
         value_1 = Int(0);
     } else {
         Int tmp_2 = py::dyn::is_exactly<Vec>(other) ? py::dyn::as_a<Vec>(other)->x
-                : py::dyn::attr_as<Int>(site_x_1, other);
-                SNK_CHECK(21); SNK_GC_WITH(value_1, tmp_2);
+                : py::dyn::attr_as<Int>(site_x_1, other);  SNK_CHECK(21); SNK_GC_WITH(tmp_2);
         value_1 = tmp_2;
     }
             SNK_DROP(other); SNK_GC_WITH(value_1);

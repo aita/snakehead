@@ -243,10 +243,10 @@ Token* Parser::peek()
     SNK_DEF("peek", 18, Token*);
 
     // L18: return self.toks[0] if self.toks else None
-    Token* value_2 = nullptr;
+    Token* value_2;
     if (this->toks->snk_u_ZuZulen_Zu() != 0) {  SNK_ROOTS(this);
         Token* _getitem_1 = this->toks->snk_u_ZuZugetitem_Zu(0);
-                SNK_CHECK(18); SNK_GC_WITH(value_2, _getitem_1);
+                SNK_CHECK(18); SNK_GC_WITH(_getitem_1);
         value_2 = _getitem_1;
     } else {
         value_2 = nullptr;

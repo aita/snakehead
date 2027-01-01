@@ -178,7 +178,7 @@ Optional<Int> snk_h_ov250_first_over(list<Int> xs, double least)
     py::ListNote xs_own_1 = xs.look();
     for (Int x : xs.each_asked(xs_own_1)) {
         SNK_REQUIRE(SNK_POLLED_WITH(xs, x), 29);
-        if (x > least) {  SNK_GC_WITH(xs, x);
+        if (x > least) {  SNK_GC_WITH(x);
             return Optional<Int>{py::some, x};
         }
     }
@@ -623,12 +623,12 @@ void main()
     }
     list<::snk::threading::Thread*> threads = comp_4;  SNK_KEEP(threads); SNK_DROP(comp_4);
     ::snk::threading::Thread* th = nullptr;
-    for (::snk::threading::Thread* th_item_1 : threads) {  SNK_GC_WITH(th, th_item_1);
+    for (::snk::threading::Thread* th_item_1 : threads) {  SNK_GC_WITH(th_item_1);
         th = th_item_1;
         SNK_REQUIRE(SNK_POLLED_WITH(th), 101);
         th->start();  SNK_CHECK(102);
     }
-    for (::snk::threading::Thread* th_item_2 : threads) {  SNK_GC_WITH(th, th_item_2);
+    for (::snk::threading::Thread* th_item_2 : threads) {  SNK_GC_WITH(th_item_2);
         th = th_item_2;
         SNK_REQUIRE(SNK_POLLED_WITH(th), 103);
         th->join(Optional<double>{py::nothing});  SNK_CHECK(104);

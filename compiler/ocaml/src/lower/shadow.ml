@@ -985,6 +985,9 @@ let in_words s =
 let mentions_in (es : C.expr list) =
   let any = ref false and names = ref Names.empty in
   let rec go (e : C.expr) = match e with
+    (* (what this pass puts in: root<k> is no mention of a local named root) *)
+    | C.Id s when is_root_fn s || starts "snakehead::shadow::" s -> ()
+    | C.Call (C.Id f, [ _; C.Call (C.Id "snakehead::Int", []) ]) when is_root_fn f -> ()
     | C.Id s ->
       let opaque, words = in_words s in
       if opaque then any := true;
@@ -1038,15 +1041,111 @@ let rec keep_stmts (keep : C.stmt -> bool) (xs : C.stmt list) : C.stmt list =
           | C.WithGuard (m, t, v, a, c, l) -> C.WithGuard (m, t, v, go a, go c, l)
           | st -> st) }) xs
 
-let points_given ~candidate ~always ~rooted ~bare ~null ~(params : string list) (body : C.stmt list) : C.stmt list =
+(* What is read after each of the function's own safe points before it is bound again, among [all]: the safe points numbered (in an
+   argument of theirs, which points_given takes out), and by number the names. One that is mentioned after a safe point but given another
+   value first ([x = make(); use(x)] in a loop, at its head) is not read there: a collection under use(x) may have let go of what it
+   holds, as live_across has it, and the safe point may not be given it. *)
+let point_mark = "#"
+let line_step = 10_000_000
+let read_after_points ~(all : Names.t) (body : C.stmt list) : C.stmt list * (int, Names.t) Hashtbl.t =
+  let n = ref 0 and table = Hashtbl.create 16 in
+  let rec number (x : C.stmt) =
+    let go = List.map number in
+    match x.st with
+    | C.Test (C.TSafepoint l) -> incr n; { x with st = C.Test (C.TSafepoint (!n * line_step + l)) }
+    | C.ExprS (C.Call (C.Id f, xs)) when f = safe_point_fn || f = safe_point_big_fn ->
+      incr n; { x with st = C.ExprS (C.Call (C.Id f, xs @ [ C.Id (point_mark ^ string_of_int !n) ])) }
+    | C.If (c, a, d) -> let a = go a in { x with st = C.If (c, a, go d) }
+    | C.Check (c, one) -> { x with st = C.Check (c, number one) }
+    | C.While (c, a) -> { x with st = C.While (c, go a) }
+    | C.For (h, a) -> { x with st = C.For (h, go a) }
+    | C.ForEach (t, v, r, a) -> { x with st = C.ForEach (t, v, r, go a) }
+    | C.Block a -> { x with st = C.Block (go a) }
+    | C.TryGuard (a, hs, o, fin) -> { x with st = C.TryGuard (go a, List.map (fun (t, v, h) -> (t, v, go h)) hs, Option.map go o, Option.map go fin) }
+    | C.WithGuard (m, t, v, a, c, l) -> { x with st = C.WithGuard (m, t, v, go a, go c, l) }
+    | C.Switch _ | C.Case _ -> raise Framed
+    | _ -> x in
+  let body = List.map number body in
+  let of_mentions m = if m.any then all else Names.inter all m.names in
+  let own x f = Names.union f (of_mentions (mentions_in (own_exprs x))) in
+  let recording = ref true and rounds = ref [] in
+  (* what is read past a block, of which the block's own locals are none: text that the lowering wrote may mention anything *)
+  let past (b : C.stmt list) out =
+    let rec own acc (x : C.stmt) =
+      let acc = match x.st with C.Decl (_, v, _) | C.ForEach (_, v, _, _) -> Names.remove v acc | _ -> acc in
+      List.fold_left own acc (sub_stmts x) in
+    List.fold_left own out b in
+  let note point f = if !recording then Hashtbl.replace table point f in
+  (* [leave]: read after a return or an exception goes; [thrown]: in a guard's block, whence any statement may *)
+  let rec block ~leave ~brk ~cont ~thrown xs f =
+    List.fold_left (fun f x -> Names.union thrown (step ~leave ~brk ~cont ~thrown x f)) f (List.rev xs)
+  and step ~leave ~brk ~cont ~thrown (x : C.stmt) f =
+    let go = block ~leave ~brk ~cont ~thrown in
+    match x.st with
+    | C.Test (C.TSafepoint l) -> note (l / line_step) f; Names.union f leave
+    | C.ExprS (C.Call (C.Id fn, xs)) when fn = safe_point_fn || fn = safe_point_big_fn ->
+      (match List.rev xs with
+       | C.Id m :: _ -> note (int_of_string (String.sub m 1 (String.length m - 1))) f
+       | _ -> ());
+      own x f
+    | C.ExprS (C.Bin ("=", C.Id v, r)) -> own { x with st = C.ExprS r } (Names.remove v f)
+    | C.Decl (_, v, _) -> own x (Names.remove v f)
+    | C.Return _ | C.Test (C.TRaise _) -> own x leave
+    | C.Test _ -> own x (Names.union f leave)
+    | C.Break -> brk
+    | C.Continue -> cont
+    | C.If (_, a, d) -> own x (Names.union (go a f) (go d f))
+    | C.Check (_, one) -> own x (Names.union f (go [ one ] f))
+    | C.Block a -> go a f
+    | C.While (_, a) | C.For (_, a) | C.ForEach (_, _, _, a) ->
+      let head = List.fold_left Names.union (own x f) [ round x a; leave; thrown ] in
+      (* (each body is gone through once to record, and once for [round], however deep the loops are) *)
+      if !recording then begin
+        let turn = past a head in
+        ignore (block ~leave ~brk:(past a f) ~cont:turn ~thrown a turn)
+      end;
+      head
+    | C.TryGuard (a, hs, o, fin) ->
+      let guard t b = let t = past b t in block ~leave:t ~brk:t ~cont:t ~thrown:t b t in
+      let around = List.fold_left Names.union f [ leave; brk; cont; thrown ] in
+      let last = Option.fold ~none:around ~some:(guard around) fin in
+      let other = Option.fold ~none:last ~some:(guard last) o in
+      let handled = List.fold_left (fun t (_, _, h) -> Names.union t (guard last h)) (Names.union last other) hs in
+      guard handled a
+    | C.WithGuard (_, _, _, a, c, _) ->
+      let out = List.fold_left Names.union (go c f) [ f; leave; brk; cont; thrown ] in
+      let out = past a out in
+      own x (block ~leave:out ~brk:out ~cont:out ~thrown:out a out)
+    | C.Switch _ | C.Case _ -> raise Framed
+    | C.ExprS _ | C.Comment _ | C.Blank -> own x f
+  (* what a turn of a loop, its body [a], reads before it binds it *)
+  and round (x : C.stmt) a =
+    match List.assq_opt x !rounds with
+    | Some r -> r
+    | None ->
+      let was = !recording in
+      recording := false;
+      let none = Names.empty in
+      let r = block ~leave:none ~brk:none ~cont:none ~thrown:none a none in
+      recording := was;
+      let r = past a (match x.st with C.ForEach (_, v, _, _) -> Names.remove v r | _ -> r) in
+      rounds := (x, r) :: !rounds;
+      r in
+  let none = Names.empty in
+  ignore (block ~leave:none ~brk:none ~cont:none ~thrown:none body none);
+  (body, table)
+
+let points_given ~all ~candidate ~always ~rooted ~bare ~null ~(params : string list) (body : C.stmt list) : C.stmt list =
+  let body, read = read_after_points ~all body in
   let given = Hashtbl.create 8 in
-  let live scopes =
+  let live point scopes =
+    let read = Option.value (Hashtbl.find_opt read point) ~default:all in
     (* from the innermost scope out: what follows in each, and the loops entered since the name's declaration *)
     let rec go later acc = function
       | [] -> acc
       | s :: out ->
         let later = both s.rest later in
-        go (both s.around later) (List.filter (fun v -> always v || mentioned v later) (List.rev s.declared) @ acc) out in
+        go (both s.around later) (List.filter (fun v -> always v || mentioned v later && Names.mem v read) (List.rev s.declared) @ acc) out in
     go nothing [] scopes in
   let without held vs =
     let vs = List.filter (fun v -> not (List.mem v held)) vs in
@@ -1069,16 +1168,21 @@ let points_given ~candidate ~always ~rooted ~bare ~null ~(params : string list) 
         x') (with_rest xs)
   and one scopes held (x : C.stmt) =
     match x.st with
-    | C.Test (C.TSafepoint l) when !Syntax.Threads.on ->
-      let vs = without held (live scopes) in
-      if vs = [] && not bare then x
+    | C.Test (C.TSafepoint l) when not !Syntax.Threads.on -> { x with st = C.Test (C.TSafepoint (l mod line_step)) }
+    | C.Test (C.TSafepoint l) ->
+      let point = l / line_step and l = l mod line_step in
+      let vs = without held (live point scopes) in
+      if vs = [] && not bare then { x with st = C.Test (C.TSafepoint l) }
       else begin
         List.iter (fun v -> Hashtbl.replace given v ()) vs;
         { x with st = C.Test (C.TRequire (C.Call (C.Id polled_with, List.map (fun v -> C.Id v) vs), l)) }
       end
-    | C.ExprS (C.Call (C.Id f, xs)) when f = safe_point_fn || f = safe_point_big_fn && not !Syntax.Threads.on ->
-      let vs = without held (live scopes) in
-      if vs = [] && not bare then x
+    | C.ExprS (C.Call (C.Id f, xs)) when f = safe_point_fn || f = safe_point_big_fn ->
+      let point, xs = match List.rev xs with
+        | C.Id m :: xs when starts point_mark m -> (int_of_string (String.sub m 1 (String.length m - 1)), List.rev xs)
+        | _ -> (0, xs) in
+      let vs = if f = safe_point_big_fn && !Syntax.Threads.on then [] else without held (live point scopes) in
+      if (vs = [] && not bare) || (f = safe_point_big_fn && !Syntax.Threads.on) then { x with st = C.ExprS (C.Call (C.Id f, xs)) }
       else begin
         List.iter (fun v -> Hashtbl.replace given v ()) vs;
         let f = if f = safe_point_fn then safe_point_with_fn else safe_point_big_with_fn in
@@ -1920,7 +2024,8 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(by_name = false) ?(rec
           let calls = List.exists calls body in
           let out = place ~held:params ~after:[] body in
           let bare = !frames = [] && not calls && Lazy.force checked in
-          let out = points_given ~candidate ~params ~rooted:(fun x -> Option.value (List.assq_opt x !frames) ~default:[]) ~bare
+          let all = Hashtbl.fold (fun v _ s -> Names.add v s) every Names.empty in
+          let out = points_given ~all ~candidate ~params ~rooted:(fun x -> Option.value (List.assq_opt x !frames) ~default:[]) ~bare
               ~always:(fun v -> (v = "this" && not calls) || refers v) ~null:(Hashtbl.mem nulls) out in
           let out = keep_stmts without_roots out in
           if !frames = [] && not calls then no_step out else out

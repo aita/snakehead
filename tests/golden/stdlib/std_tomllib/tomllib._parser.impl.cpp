@@ -1542,21 +1542,21 @@ Any parse_array(Any src, Any pos, Any parse_float)
     Any c = py::dyn::unbound();
             SNK_ROOTS(src, pos, parse_float, c, (list<Any>) array, (Any) parse_value_1, (Any) tmp_4,
                     (str) tmp_8, (Int) tmp_10);
-    pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(466); SNK_GC_WITH(val);
+    pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK_GC(466);
     list<Any> array = list<Any>::to_fill();  SNK_KEEP(array);
 
     pos = _parser::skip_comments_and_array_ws(src, pos);  SNK_KEEP(pos); SNK_CHECK(469);
     // L470: if src.startswith("]", pos):
     //           return pos + 1, array
     Any tmp_1 = py::dyn::callmethod(site_startswith_1, src, {py::box(str("]")), pos});
-            SNK_CHECK(470); SNK_GC_WITH(val, tmp_1);
+            SNK_CHECK(470); SNK_GC_WITH(tmp_1);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(470);
     if (tmp_2) {
         // L471: return pos + 1, array
-        Any tmp_3 = py::dyn::add(pos, py::box(Int(1)));  SNK_CHECK(471); SNK_GC_WITH(val, tmp_3);
+        Any tmp_3 = py::dyn::add(pos, py::box(Int(1)));  SNK_CHECK(471); SNK_GC_WITH(tmp_3);
         return py::box(std::pair<Any, Any>{tmp_3, py::box(array)});
     }
-    while (true) {  SNK_GC_WITH(val); SNK_POLL(472);
+    while (true) {  SNK_GC_POLL(472);
         // L473: pos, val = parse_value(src, pos, parse_float)
         Any parse_value_1 = _parser::parse_value(src, pos, parse_float);
                 SNK_KEEP(parse_value_1); SNK_CHECK(473);

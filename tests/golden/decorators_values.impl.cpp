@@ -127,8 +127,7 @@ Int _decorated_fib(Int n)
     if (n < 2) {
         value_1 = n;
     } else {  SNK_ROOTS(n, (Int) result_1);
-        Int result_1 = decorators_values::fib(n - 1);
-                SNK_KEEP(result_1); SNK_CHECK(50); SNK_GC_WITH(value_1);
+        Int result_1 = decorators_values::fib(n - 1);  SNK_KEEP(result_1); SNK_CHECK_GC(50);
         Int result_2 = decorators_values::fib(n - 2);  SNK_CHECK(50);
         value_1 = result_1 + result_2;
     }

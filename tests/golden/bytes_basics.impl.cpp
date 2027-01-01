@@ -199,7 +199,7 @@ void main()
     }
     bytes s = py::bytes_literal<"x">();
     s += py::bytes_literal<"y">();
-    bytes r_1 = s * 3;  SNK_CHECK(80); SNK_GC_WITH(s, r_1);
+    bytes r_1 = s * 3;  SNK_CHECK(80); SNK_GC_WITH(r_1);
     s = r_1;
     py::print(s);  SNK_GC();
 }

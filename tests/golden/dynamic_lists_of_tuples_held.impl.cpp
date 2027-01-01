@@ -208,14 +208,14 @@ void snk_h_top()
     if (dynamic_lists_of_tuples_held::r.index() == 0) {
         Any tmp_18 = py::dyn::callmethod(site_pop_1,
                 py::box(*std::get_if<0>(&dynamic_lists_of_tuples_held::r)), {});
-                SNK_CHECK(36); SNK_GC_WITH(value_3, tmp_18);
+                SNK_CHECK(36); SNK_GC_WITH(tmp_18);
         value_3 = tmp_18;
     } else {
         list<std::tuple<str, Int, bytes>> own36 = *std::get_if<1>(&dynamic_lists_of_tuples_held::r);
                 SNK_KEEP(own36);
-        py::dyn::own_list(own36);  SNK_CHECK(36); SNK_GC_WITH(value_3);
+        py::dyn::own_list(own36);  SNK_CHECK_GC(36);
         std::tuple<str, Int, bytes> tmp_19 = own36.pop();
-                SNK_DROP(own36); SNK_CHECK(36); SNK_GC_WITH(value_3, tmp_19);
+                SNK_DROP(own36); SNK_CHECK(36); SNK_GC_WITH(tmp_19);
         value_3 = py::box(tmp_19);  SNK_GC();
     }
     py::print(py::len(dynamic_lists_of_tuples_held::table),

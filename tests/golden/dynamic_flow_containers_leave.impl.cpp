@@ -85,10 +85,10 @@ SNK_SMALL S* S::operator+(Any o)
     Any snk_u = this->x;
     Int value_2;  SNK_ROOTS(snk_u);
     if (py::any_is_int(o)) {
-        Int tmp_1 = py::unbox_int(o, nullptr);  SNK_CHECK(24); SNK_GC_WITH(value_2, tmp_1);
+        Int tmp_1 = py::unbox_int(o, nullptr);  SNK_CHECK(24); SNK_GC_WITH(tmp_1);
         value_2 = tmp_1;
     } else {
-        Int tmp_2 = py::dyn::len(o);  SNK_CHECK(24); SNK_GC_WITH(value_2, tmp_2);
+        Int tmp_2 = py::dyn::len(o);  SNK_CHECK(24); SNK_GC_WITH(tmp_2);
         value_2 = tmp_2;
     }
     Any snk_u_1 = py::box(value_2);  SNK_GC_WITH(snk_u_1);

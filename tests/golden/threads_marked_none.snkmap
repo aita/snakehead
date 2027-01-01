@@ -128,15 +128,15 @@ f 65 164 29 move
 211 21 WRONG: list[str] = []
 214 48 threads = [threading.Thread(target=move, args=(slots, 1500)) for slots in SLOTS]
 238 49 for t in threads:
-248 50 t.start()
-253 51 for t in threads:
-263 52 t.join()
-268 53 left = 0
-269 54 for slots in SLOTS:
-280 55 for slot in slots:
-290 56 if slot.leaf is not None:
-293 57 check(slot.leaf)
-298 58 left += 1
-306 59 print(WRONG[:3], left, len(MANY))
-f 168 309 1 <module>
-313 2 """Threads that take objects out of shared ones and leave None there while the shared heap is marked (docs/design/threads-gc.md section
+247 50 t.start()
+252 51 for t in threads:
+261 52 t.join()
+266 53 left = 0
+267 54 for slots in SLOTS:
+278 55 for slot in slots:
+288 56 if slot.leaf is not None:
+291 57 check(slot.leaf)
+296 58 left += 1
+304 59 print(WRONG[:3], left, len(MANY))
+f 168 307 1 <module>
+311 2 """Threads that take objects out of shared ones and leave None there while the shared heap is marked (docs/design/threads-gc.md section

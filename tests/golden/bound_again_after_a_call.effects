@@ -1,0 +1,7 @@
+Node.__init__: noraise; may allocate: line 7 allocates a str
+use: noraise; may allocate: line 15 allocates a str
+make: noraise; may allocate: line 20 allocates a Node object (it escapes: stored in a list at line 22)
+walk: noraise; may allocate: line 28 allocates a list
+main: noraise; may allocate: line 43 calls walk, which allocates a list (line 28)
+$init: noraise; may allocate: line 46 calls main, which calls walk, which allocates a list (line 28)
+$start: noraise; may allocate: line 46 calls $init, which calls main, which calls walk, which allocates a list (line 28)

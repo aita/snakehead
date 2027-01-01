@@ -131,7 +131,7 @@ void drop_first()
     //          break
     dict<K*, Int> item_1 = py::unfilled<dict<K*, Int>>();
     SNK_REQUIRE(dict_changed_in_eq::D.item(0, item_1), 50);  SNK_ROOTS((K*) k);
-    for (K* k : item_1) {  SNK_KEEP(k); SNK_GC_WITH(item_1); SNK_POLL(50);
+    for (K* k : item_1) {  SNK_KEEP(k); SNK_GC_POLL(50);
         dict_changed_in_eq::D.unchecked(0).erase(k);  SNK_CHECK(51);
         break;
     }

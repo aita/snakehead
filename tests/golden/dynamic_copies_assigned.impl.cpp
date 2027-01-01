@@ -576,7 +576,7 @@ SNK_SMALL std::variant<double, Int, str> texts(std::variant<double, Int, str> x)
     }
     if (x.index() == 2) {
         // L34: return x * 2
-        str value_2 = *std::get_if<2>(&x) * 2;  SNK_CHECK(34); SNK_GC_WITH(x, value_2);
+        str value_2 = *std::get_if<2>(&x) * 2;  SNK_CHECK(34); SNK_GC_WITH(value_2);
         return std::variant<double, Int, str>{std::in_place_index<2>, value_2};
     }
     return x;
@@ -594,7 +594,7 @@ std::variant<Int, str> snk_h_ov200_texts(std::variant<Int, str> x)
     }
     if (x.index() == 1) {
         // L34: return x * 2
-        str value_2 = *std::get_if<1>(&x) * 2;  SNK_CHECK(34); SNK_GC_WITH(x, value_2);
+        str value_2 = *std::get_if<1>(&x) * 2;  SNK_CHECK(34); SNK_GC_WITH(value_2);
         return std::variant<Int, str>{std::in_place_index<1>, value_2};
     }
     return x;

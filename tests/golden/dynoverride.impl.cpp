@@ -285,7 +285,7 @@ SNK_SMALL Any A::snk_h_own_5_maybe_A(Any x)
     bool tmp_1 = py::dyn::gt(x, py::box(Int(1)));  SNK_CHECK_GC(24);
     Any value_1;
     if (tmp_1) {
-        Any tmp_2 = py::dyn::mul(x, py::box(Int(2)));  SNK_CHECK(24); SNK_GC_WITH(value_1, tmp_2);
+        Any tmp_2 = py::dyn::mul(x, py::box(Int(2)));  SNK_CHECK(24); SNK_GC_WITH(tmp_2);
         Int tmp_3 = py::dyn::whole_of(tmp_2);  SNK_CHECK(24);
         value_1 = py::box(tmp_3);  SNK_GC_WITH(value_1);
     } else {

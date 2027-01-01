@@ -80,7 +80,7 @@ void loops()
         auto held = list<std::tuple<Int, Int, Int>>{unpack_same_name::ints(),
                 std::tuple<Int, Int, Int>{4, 5, 6}};
         for (std::tuple<Int, Int, Int> item38_8 : held) {
-                    SNK_GC_WITH(total, _, held, item38_8); SNK_POLL(38);
+                    SNK_GC_WITH(total, held, item38_8); SNK_POLL(38);
             // L38: for a, _, _ in [ints(), (4, 5, 6)]:
             std::tuple<Int, Int, Int> values_1 = item38_8;
             Int a = std::get<0>(values_1);
@@ -91,13 +91,13 @@ void loops()
     }
             SNK_ROOTS((py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_9,
                     (py::shadow::ErasedWide) held_10);
-    py::print(total);  SNK_CHECK(40); SNK_GC_WITH(_);
+    py::print(total);  SNK_CHECK_GC(40);
     std::int64_t count41_24 = 0;
     {
         auto&& held_2 = list<std::tuple<Int, Int, Int>>{unpack_same_name::ints(),
                 std::tuple<Int, Int, Int>{4, 5, 6}};  SNK_KEEP(held_2);
         for (std::tuple<Int, Int, Int> counted41_24 : held_2) {
-                    SNK_GC_WITH(_, counted41_24); SNK_POLL(41);
+                    SNK_GC_WITH(counted41_24); SNK_POLL(41);
             Int unpacked41 = py::small(count41_24);
             std::tuple<Int, Int, Int> unpacked41_2 = counted41_24;
             Int i = unpacked41;

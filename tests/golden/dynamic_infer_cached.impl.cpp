@@ -77,7 +77,7 @@ Int _decorated_fib(std::int64_t n)
         value_1 = py::small(n);
     } else {  SNK_ROOTS((Int) cached_fib_1);
         Int cached_fib_1 = dynamic_infer_cached::snk_h_cached_fib(2, n - 1);
-                SNK_KEEP(cached_fib_1); SNK_CHECK(9); SNK_GC_WITH(value_1);
+                SNK_KEEP(cached_fib_1); SNK_CHECK_GC(9);
         Int cached_fib_2 = dynamic_infer_cached::snk_h_cached_fib(2, n - 2);  SNK_CHECK(9);
         value_1 = cached_fib_1 + cached_fib_2;
     }

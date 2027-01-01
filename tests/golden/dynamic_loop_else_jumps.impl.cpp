@@ -48,8 +48,7 @@ Any next_round(Any i)
                 Int ZuZu12_8 = 0;
                 Int i_2 = py::unbox_int(i, nullptr);  SNK_KEEP(i_2); SNK_CHECK(12);
                 bool broke12_900000008 = false;
-                for (std::int64_t ZuZu12_8_i_1 = 0; ZuZu12_8_i_1 < 1; ZuZu12_8_i_1++) {
-                            SNK_GC_WITH(ZuZu12_8);
+                for (std::int64_t ZuZu12_8_i_1 = 0; ZuZu12_8_i_1 < 1; ZuZu12_8_i_1++) {  SNK_GC();
                     ZuZu12_8 = ZuZu12_8_i_1;
                     i_2 += 1;  SNK_KEEP(i_2);
                     if (i_2 % 3 == 0) {
@@ -595,7 +594,7 @@ std::pair<list<std::pair<Int, Int>>, Int> finds(Int limit)
                     py::RangeLoop<true> b_range_1 = py::RangeLoop<true>(b_from_1, b_to_1, 1);
                     Int b_big_1;
                     for (; b_range_1.next(b_big_1); ) {
-                                SNK_GC_WITH(found, last, a_range_1, a_big_1, b_range_1, b_big_1);
+                                SNK_GC_WITH(found, a_range_1, a_big_1, b_range_1, b_big_1);
                                 SNK_POLL(51);
                         last = py::own::add<3>(py::own::sub<3>(a_big_1 * b_big_1, b_big_1 * 2),
                                 a_big_1 % b_big_1);

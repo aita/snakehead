@@ -409,7 +409,7 @@ void show(str name, B* o)
     //         hasattr(o, "y") else "-")
     str value_3;
     if (py::any_is_str(by_name)) {
-        str tmp_2 = py::unbox_str(by_name, nullptr);  SNK_CHECK(191); SNK_GC_WITH(value_3, tmp_2);
+        str tmp_2 = py::unbox_str(by_name, nullptr);  SNK_CHECK(191); SNK_GC_WITH(tmp_2);
         value_3 = tmp_2;
     } else {
         value_3 = "";

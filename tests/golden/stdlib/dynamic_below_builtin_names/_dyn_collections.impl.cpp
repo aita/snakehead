@@ -1992,8 +1992,7 @@ void Counter::update(Any iterable, dict<str, Any> _dyn_kwds)
         value_1 = py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d");
     } else {
         Any tmp_1 = py::box(this);
-                SNK_CHECK(463);
-                SNK_GC_WITH(this, iterable, _dyn_kwds, kwds, counts, elem, count, value_1, tmp_1);
+                SNK_CHECK(463); SNK_GC_WITH(this, iterable, _dyn_kwds, kwds, elem, count, tmp_1);
         value_1 = tmp_1;
     }
     counts = value_1;
@@ -2296,19 +2295,18 @@ bool Counter::eq_(Any other)
     if (!py::any_is_object<Counter>(other)) {
         // L515: return DictBase.__eq__(self, other)   # (as the dict they both are, which == then
         //         asks)
-        bool _eq_1 = DictBase::eq_(other);  SNK_CHECK(515); SNK_GC_WITH(c);
+        bool _eq_1 = DictBase::eq_(other);  SNK_CHECK_GC(515);
         return _eq_1;
     }
-            SNK_GC_WITH(c);
+            SNK_GC();
     // L516: for c in (self, other):
     //           for e in c._snk_d:
     //               if self[e] != other[e]:
     //                   return False
-    Counter* tmp_1 = py::unbox_object<Counter>(other, nullptr);
-            SNK_KEEP(tmp_1); SNK_CHECK(516); SNK_GC_WITH(c);
+    Counter* tmp_1 = py::unbox_object<Counter>(other, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(516);
     {
         auto&& held = list<Counter*>{this, tmp_1};  SNK_KEEP(held);
-        for (Counter* _dyn_c_516_8 : held) {  SNK_GC_WITH(c, _dyn_c_516_8); SNK_POLL(516);
+        for (Counter* _dyn_c_516_8 : held) {  SNK_GC_WITH(_dyn_c_516_8); SNK_POLL(516);
             c = py::box(_dyn_c_516_8);  SNK_CHECK(516);
             Any _dyn_e_517_12;  SNK_KEEP(_dyn_e_517_12);
             // L517: for e in c._snk_d:
@@ -2316,8 +2314,7 @@ bool Counter::eq_(Any other)
             //               return False
             Any tmp_2 = py::dyn::getattr(site_snk_d_1, c);  SNK_CHECK(517);
             py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK(517);
-            while (loop_1.next(_dyn_e_517_12)) {
-                        SNK_KEEP(_dyn_e_517_12); SNK_GC_WITH(c); SNK_POLL(517);
+            while (loop_1.next(_dyn_e_517_12)) {  SNK_KEEP(_dyn_e_517_12); SNK_GC_POLL(517);
                 e = _dyn_e_517_12;  SNK_KEEP(e);
                 // L518: if self[e] != other[e]:
                 //           return False

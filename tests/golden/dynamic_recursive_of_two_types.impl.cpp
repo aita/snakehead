@@ -57,8 +57,7 @@ SNK_SMALL bool Num::snk_u_ZuZugt_Zu(Any other)
     Any snk_u = this->n;
     Any value_1;  SNK_ROOTS(other, snk_u);
     if (py::any_is_object<Num>(other)) {
-        Num* tmp_1 = py::unbox_object<Num>(other, nullptr);
-                SNK_CHECK(11); SNK_GC_WITH(value_1, tmp_1);
+        Num* tmp_1 = py::unbox_object<Num>(other, nullptr);  SNK_CHECK(11); SNK_GC_WITH(tmp_1);
         value_1 = tmp_1->n;
     } else {
         value_1 = other;
@@ -100,8 +99,7 @@ SNK_SMALL bool Num::snk_u_ZuZult_Zu(Any other)
     Any snk_u = this->n;
     Any value_1;  SNK_ROOTS(other, snk_u);
     if (py::any_is_object<Num>(other)) {
-        Num* tmp_1 = py::unbox_object<Num>(other, nullptr);
-                SNK_CHECK(14); SNK_GC_WITH(value_1, tmp_1);
+        Num* tmp_1 = py::unbox_object<Num>(other, nullptr);  SNK_CHECK(14); SNK_GC_WITH(tmp_1);
         value_1 = tmp_1->n;
     } else {
         value_1 = other;
@@ -143,8 +141,7 @@ SNK_SMALL bool Num::eq_(Any other)
     Any snk_u = this->n;
     Any value_1;  SNK_ROOTS(other, snk_u);
     if (py::any_is_object<Num>(other)) {
-        Num* tmp_1 = py::unbox_object<Num>(other, nullptr);
-                SNK_CHECK(17); SNK_GC_WITH(value_1, tmp_1);
+        Num* tmp_1 = py::unbox_object<Num>(other, nullptr);  SNK_CHECK(17); SNK_GC_WITH(tmp_1);
         value_1 = tmp_1->n;
     } else {
         value_1 = other;
@@ -207,8 +204,7 @@ SNK_SMALL Num* Num::operator+(Any other)
     Any snk_u = this->n;
     Any value_1;  SNK_ROOTS(other, snk_u);
     if (py::any_is_object<Num>(other)) {
-        Num* tmp_1 = py::unbox_object<Num>(other, nullptr);
-                SNK_CHECK(20); SNK_GC_WITH(value_1, tmp_1);
+        Num* tmp_1 = py::unbox_object<Num>(other, nullptr);  SNK_CHECK(20); SNK_GC_WITH(tmp_1);
         value_1 = tmp_1->n;
     } else {
         value_1 = other;
@@ -292,8 +288,7 @@ SNK_SMALL Num* Num::snk_u_ZuZufloordiv_Zu(Any other)
     Any snk_u = this->n;
     Any value_1;  SNK_ROOTS(other, snk_u);
     if (py::any_is_object<Num>(other)) {
-        Num* tmp_1 = py::unbox_object<Num>(other, nullptr);
-                SNK_CHECK(26); SNK_GC_WITH(value_1, tmp_1);
+        Num* tmp_1 = py::unbox_object<Num>(other, nullptr);  SNK_CHECK(26); SNK_GC_WITH(tmp_1);
         value_1 = tmp_1->n;
     } else {
         value_1 = other;
@@ -356,8 +351,7 @@ SNK_SMALL Num* Num::operator*(Any other)
     Any snk_u = this->n;
     Any value_1;  SNK_ROOTS(other, snk_u);
     if (py::any_is_object<Num>(other)) {
-        Num* tmp_1 = py::unbox_object<Num>(other, nullptr);
-                SNK_CHECK(29); SNK_GC_WITH(value_1, tmp_1);
+        Num* tmp_1 = py::unbox_object<Num>(other, nullptr);  SNK_CHECK(29); SNK_GC_WITH(tmp_1);
         value_1 = tmp_1->n;
     } else {
         value_1 = other;

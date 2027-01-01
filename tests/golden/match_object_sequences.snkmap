@@ -14,59 +14,59 @@ file match_object_sequences.impl.cpp match_object_sequences.py
 58 22 case bytes(b):
 60 23 return repr(b)
 62 24 case []:
-87 25 return "[]"
-91 24 case []:
-93 26 case [a]:
-120 27 return f"[{shown(a)}]"
-125 26 case [a]:
-126 28 case [a, *rest]:
-156 29 return f"{shown(a)}, " + shown(rest)
-164 28 case [a, *rest]:
-166 30 case {"k": [p, q]}:
-206 31 return f"map {shown(p)} {shown(q)}"
-217 30 case {"k": [p, q]}:
-218 33 return "other"
-230 15 match o:
-f 37 231 14 shown
-234 36 def kind(o: object) -> str:
-238 37 match o:
-245 38 case [int(a), str(b)]:
-275 39 return f"pair {a + 1} {b.upper()}"
-286 38 case [int(a), str(b)]:
-287 40 case (int(x), [int(y), *_]):
-343 41 return f"nested {x + y}"
-356 40 case (int(x), [int(y), *_]):
-357 42 case [*_, None]:
-380 43 return "ends in None"
-385 42 case [*_, None]:
-386 44 case [(str() | bytes()) as s, _, *more] if len(more) < 2:
-418 45 return f"{isinstance(s, str)} {len(more)}"
-427 44 case [(str() | bytes()) as s, _, *more] if len(more) < 2:
-428 46 case [_, _, _]:
-453 47 return "three"
-457 46 case [_, _, _]:
-458 48 case [*all_]:
-484 49 return f"any {len(all_)}"
-492 50 return "no sequence"
-f 235 493 36 kind
-496 53 def walk(x: Any) -> int:
-500 54 match x:
-502 55 case []:
-525 56 return 0
-529 55 case []:
-530 57 case [first, *rest]:
-558 58 return walk(first) + walk(rest)
-565 57 case [first, *rest]:
-566 59 case int(n):
-568 60 return n
-570 62 return 100
-574 54 match x:
-f 497 575 53 walk
-578 65 print(shown([]), shown([1]), shown([1, "a", 2.5]), shown((1, 2, 3)), shown("abc"), shown(b"ab"), shown(Other()), shown(None))
-608 66 print(shown({"k": (1, 2)}), shown({"k": [1]}), shown([[1, 2], ("x",)]))
-618 67 vs: list[object] = [[1, "z"], (1, "z"), [1, [2, 3, 4]], (1, (2, 3)), [4, 4, 4, None], [5, None], ["a", 1], ["b", 1, 2, 3, 4], [1, 2, 3], "ab", None, [], (), P(3, "w"), Other()]
-632 68 for v in vs:
-638 69 print(kind(v))
-644 70 print(walk([1, [2, 3, [4]], (5, 6), "s"]))
-f 579 650 1 <module>
-654 65 print(shown([]), shown([1]), shown([1, "a", 2.5]), shown((1, 2, 3)), shown("abc"), shown(b"ab"), shown(Other()), shown(None))
+85 25 return "[]"
+89 24 case []:
+91 26 case [a]:
+116 27 return f"[{shown(a)}]"
+121 26 case [a]:
+122 28 case [a, *rest]:
+151 29 return f"{shown(a)}, " + shown(rest)
+159 28 case [a, *rest]:
+161 30 case {"k": [p, q]}:
+199 31 return f"map {shown(p)} {shown(q)}"
+210 30 case {"k": [p, q]}:
+211 33 return "other"
+223 15 match o:
+f 37 224 14 shown
+227 36 def kind(o: object) -> str:
+231 37 match o:
+238 38 case [int(a), str(b)]:
+266 39 return f"pair {a + 1} {b.upper()}"
+277 38 case [int(a), str(b)]:
+278 40 case (int(x), [int(y), *_]):
+331 41 return f"nested {x + y}"
+344 40 case (int(x), [int(y), *_]):
+345 42 case [*_, None]:
+368 43 return "ends in None"
+373 42 case [*_, None]:
+374 44 case [(str() | bytes()) as s, _, *more] if len(more) < 2:
+404 45 return f"{isinstance(s, str)} {len(more)}"
+413 44 case [(str() | bytes()) as s, _, *more] if len(more) < 2:
+414 46 case [_, _, _]:
+437 47 return "three"
+441 46 case [_, _, _]:
+442 48 case [*all_]:
+467 49 return f"any {len(all_)}"
+475 50 return "no sequence"
+f 228 476 36 kind
+479 53 def walk(x: Any) -> int:
+483 54 match x:
+485 55 case []:
+506 56 return 0
+510 55 case []:
+511 57 case [first, *rest]:
+538 58 return walk(first) + walk(rest)
+545 57 case [first, *rest]:
+546 59 case int(n):
+548 60 return n
+550 62 return 100
+554 54 match x:
+f 480 555 53 walk
+558 65 print(shown([]), shown([1]), shown([1, "a", 2.5]), shown((1, 2, 3)), shown("abc"), shown(b"ab"), shown(Other()), shown(None))
+588 66 print(shown({"k": (1, 2)}), shown({"k": [1]}), shown([[1, 2], ("x",)]))
+598 67 vs: list[object] = [[1, "z"], (1, "z"), [1, [2, 3, 4]], (1, (2, 3)), [4, 4, 4, None], [5, None], ["a", 1], ["b", 1, 2, 3, 4], [1, 2, 3], "ab", None, [], (), P(3, "w"), Other()]
+612 68 for v in vs:
+618 69 print(kind(v))
+624 70 print(walk([1, [2, 3, [4]], (5, 6), "s"]))
+f 559 630 1 <module>
+634 65 print(shown([]), shown([1]), shown([1, "a", 2.5]), shown((1, 2, 3)), shown("abc"), shown(b"ab"), shown(Other()), shown(None))

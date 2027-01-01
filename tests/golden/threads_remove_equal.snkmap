@@ -104,9 +104,9 @@ f 48 70 28 work
 121 25 NS = [i % 7 for i in range(1400)]
 128 38 ts = [Thread(target=work) for _ in range(4)]
 149 39 for t in ts:
-159 40 t.start()
-164 41 for t in ts:
-174 42 t.join()
-181 43 print(len(PS), P(True, 1) in PS, len(SS), [s.n for s in SS].count(0), len(US), US.count("other"), len(NS), NS.count(3))
-f 74 201 1 <module>
-205 2 """xs.remove(x) by threads at once, where the elements compare by their __eq__: one equal element goes for each."""
+158 40 t.start()
+163 41 for t in ts:
+172 42 t.join()
+179 43 print(len(PS), P(True, 1) in PS, len(SS), [s.n for s in SS].count(0), len(US), US.count("other"), len(NS), NS.count(3))
+f 74 199 1 <module>
+203 2 """xs.remove(x) by threads at once, where the elements compare by their __eq__: one equal element goes for each."""

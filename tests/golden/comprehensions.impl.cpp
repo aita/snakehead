@@ -428,13 +428,13 @@ void main()
     list<Int> value_1 = py::unset<list<Int>>();
     if (n > 2) {
         list<Int> comp_18 = list<Int>::with_room(py::room_of(xs));
-        for (Int x_18 : xs) {  SNK_GC_WITH(value_1, comp_18, x_18); SNK_POLL(62);
+        for (Int x_18 : xs) {  SNK_GC_WITH(comp_18, x_18); SNK_POLL(62);
             comp_18.append(x_18);
         }
         value_1 = comp_18;
     } else {
         list<Int> comp_19 = list<Int>::with_room(py::room_of(xs));
-        for (Int x_19 : xs) {  SNK_GC_WITH(value_1, comp_19, x_19); SNK_POLL(62);
+        for (Int x_19 : xs) {  SNK_GC_WITH(comp_19, x_19); SNK_POLL(62);
             Int noisy_4 = comprehensions::noisy(x_19);  SNK_CHECK(62);
             comp_19.append(noisy_4);
         }

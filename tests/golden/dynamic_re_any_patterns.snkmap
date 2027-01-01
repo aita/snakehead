@@ -3726,152 +3726,152 @@ file _dyn_re.impl.cpp ../../stdlib/_dyn_re.py
 1558 339 out.append(string[last:])
 1564 340 return string[:0].join(out), n
 1571 342 def __eq__(self, other):
-1577 343 if not isinstance(other, Pattern):
-1579 344 return NotImplemented
-1586 345 if self is other:
-1588 346 return True
-1592 347 return self.flags == other.flags and type(self.pattern) is type(other.pattern) and self.pattern == other.pattern
-1619 349 def __hash__(self):
-1625 350 return hash((self.flags, self.pattern))
-1634 352 def __repr__(self):
-1640 353 return repr(self._snk_s) if self._snk_s is not None else repr(self._snk_of_b())
-1669 18 def _no_text(string, of_str):
-1673 20 if isinstance(string, str):
-1674 21 return TypeError("cannot use a bytes pattern on a string-like object")
-1679 22 if of_str and isinstance(string, (bytes, bytearray)):
-1692 23 return TypeError("cannot use a string pattern on a bytes-like object")
-1697 24 return TypeError(f"expected string or bytes-like object, got '{type(string).__name__}'")
-1704 27 def _str(string) -> str:
-1708 28 if isinstance(string, str):
-1710 29 return string
-1714 30 raise _no_text(string, True)
-1722 33 def _bytes(string) -> bytes:
-1728 34 if isinstance(string, bytes):
-1733 35 return string
-1738 36 if isinstance(string, bytearray):
-1743 37 return bytes(string)
-1748 38 raise _no_text(string, False)
-1758 41 def _group(group):
-1762 43 if isinstance(group, (int, str)):
-1763 44 return group
-1766 45 raise IndexError("no such group")
-1774 360 def compile(pattern, flags: int = 0):
-1780 361 "Compile a regular expression pattern, returning a Pattern object."
-1783 362 if isinstance(pattern, Pattern):
-1784 363 if flags:
-1786 364 raise ValueError("cannot process flags argument with a compiled pattern")
-1789 365 return pattern
-1793 366 if not isinstance(pattern, (str, bytes)):
-1802 367 raise TypeError("first argument must be string or compiled pattern")
-1805 368 bits = flags
-1807 369 key = (type(pattern), pattern, bits)
-1809 370 p = _known.get(key)
-1810 371 if p is None:
-1813 372 p = Pattern(re.compile(_str(pattern), bits), None) if isinstance(pattern, str) else Pattern(None, re.compile(_bytes(pattern), bits))
-1837 373 if len(_known) >= _MAXCACHE:
-1840 374 _known.clear()
-1844 375 if not bits & 128:   # (DEBUG)
-1847 376 _known[key] = p
-1850 377 return p
-1854 12 import re
-1859 0 
-1870 15 _END = 9223372036854775807
-1873 267 def match(self, string, pos=0, endpos=_END):
-1875 273 def fullmatch(self, string, pos=0, endpos=_END):
-1877 279 def search(self, string, pos=0, endpos=_END):
-1879 287 def finditer(self, string, pos=0, endpos=_END):
-1881 295 def findall(self, string, pos=0, endpos=_END):
-1883 356 _MAXCACHE = 512
-1885 357 _known = {}
-1891 12 import re
-g 2001
-2002 12 import re
-g 2004
-2005 12 import re
-g 2007
-2008 12 import re
-g 2010
-2011 12 import re
-g 2013
-2014 12 import re
-g 2016
-2017 12 import re
-g 2019
-2020 12 import re
-g 2022
-2023 12 import re
-g 2025
-2026 12 import re
-g 2028
-2029 12 import re
-g 2031
-2032 12 import re
-g 2034
-2035 12 import re
-g 2037
-2038 12 import re
-g 2041
-2042 12 import re
-g 2044
-2045 12 import re
-g 2047
-2048 12 import re
-g 2050
-2051 12 import re
-g 2094
-2095 12 import re
-g 2100
-2101 12 import re
-g 2103
-2104 12 import re
-g 2106
-2107 12 import re
-g 2110
-2111 12 import re
-g 2113
-2114 12 import re
-g 2117
-2118 12 import re
-g 2121
-2122 12 import re
-g 2125
-2126 12 import re
-g 2129
-2130 12 import re
-g 2133
-2134 12 import re
-g 2136
-2137 12 import re
-g 2213
-2214 12 import re
-g 2218
-2219 12 import re
-g 2221
-2222 12 import re
-g 2225
-2226 12 import re
-g 2230
-2231 12 import re
-g 2236
-2237 12 import re
-g 2242
-2243 12 import re
-g 2248
-2249 12 import re
-g 2254
-2255 12 import re
-g 2260
-2261 12 import re
-g 2264
-2265 12 import re
-g 2268
-2269 12 import re
-g 2272
-2273 12 import re
-g 2275
-2276 12 import re
-g 2278
-2279 12 import re
+1576 343 if not isinstance(other, Pattern):
+1578 344 return NotImplemented
+1585 345 if self is other:
+1587 346 return True
+1591 347 return self.flags == other.flags and type(self.pattern) is type(other.pattern) and self.pattern == other.pattern
+1618 349 def __hash__(self):
+1624 350 return hash((self.flags, self.pattern))
+1633 352 def __repr__(self):
+1639 353 return repr(self._snk_s) if self._snk_s is not None else repr(self._snk_of_b())
+1668 18 def _no_text(string, of_str):
+1672 20 if isinstance(string, str):
+1673 21 return TypeError("cannot use a bytes pattern on a string-like object")
+1678 22 if of_str and isinstance(string, (bytes, bytearray)):
+1691 23 return TypeError("cannot use a string pattern on a bytes-like object")
+1696 24 return TypeError(f"expected string or bytes-like object, got '{type(string).__name__}'")
+1703 27 def _str(string) -> str:
+1707 28 if isinstance(string, str):
+1709 29 return string
+1713 30 raise _no_text(string, True)
+1721 33 def _bytes(string) -> bytes:
+1727 34 if isinstance(string, bytes):
+1732 35 return string
+1737 36 if isinstance(string, bytearray):
+1742 37 return bytes(string)
+1747 38 raise _no_text(string, False)
+1757 41 def _group(group):
+1761 43 if isinstance(group, (int, str)):
+1762 44 return group
+1765 45 raise IndexError("no such group")
+1773 360 def compile(pattern, flags: int = 0):
+1779 361 "Compile a regular expression pattern, returning a Pattern object."
+1782 362 if isinstance(pattern, Pattern):
+1783 363 if flags:
+1785 364 raise ValueError("cannot process flags argument with a compiled pattern")
+1788 365 return pattern
+1792 366 if not isinstance(pattern, (str, bytes)):
+1801 367 raise TypeError("first argument must be string or compiled pattern")
+1804 368 bits = flags
+1806 369 key = (type(pattern), pattern, bits)
+1808 370 p = _known.get(key)
+1809 371 if p is None:
+1812 372 p = Pattern(re.compile(_str(pattern), bits), None) if isinstance(pattern, str) else Pattern(None, re.compile(_bytes(pattern), bits))
+1836 373 if len(_known) >= _MAXCACHE:
+1839 374 _known.clear()
+1843 375 if not bits & 128:   # (DEBUG)
+1846 376 _known[key] = p
+1849 377 return p
+1853 12 import re
+1858 0 
+1869 15 _END = 9223372036854775807
+1872 267 def match(self, string, pos=0, endpos=_END):
+1874 273 def fullmatch(self, string, pos=0, endpos=_END):
+1876 279 def search(self, string, pos=0, endpos=_END):
+1878 287 def finditer(self, string, pos=0, endpos=_END):
+1880 295 def findall(self, string, pos=0, endpos=_END):
+1882 356 _MAXCACHE = 512
+1884 357 _known = {}
+1890 12 import re
+g 2000
+2001 12 import re
+g 2003
+2004 12 import re
+g 2006
+2007 12 import re
+g 2009
+2010 12 import re
+g 2012
+2013 12 import re
+g 2015
+2016 12 import re
+g 2018
+2019 12 import re
+g 2021
+2022 12 import re
+g 2024
+2025 12 import re
+g 2027
+2028 12 import re
+g 2030
+2031 12 import re
+g 2033
+2034 12 import re
+g 2036
+2037 12 import re
+g 2040
+2041 12 import re
+g 2043
+2044 12 import re
+g 2046
+2047 12 import re
+g 2049
+2050 12 import re
+g 2093
+2094 12 import re
+g 2099
+2100 12 import re
+g 2102
+2103 12 import re
+g 2105
+2106 12 import re
+g 2109
+2110 12 import re
+g 2112
+2113 12 import re
+g 2116
+2117 12 import re
+g 2120
+2121 12 import re
+g 2124
+2125 12 import re
+g 2128
+2129 12 import re
+g 2132
+2133 12 import re
+g 2135
+2136 12 import re
+g 2212
+2213 12 import re
+g 2217
+2218 12 import re
+g 2220
+2221 12 import re
+g 2224
+2225 12 import re
+g 2229
+2230 12 import re
+g 2235
+2236 12 import re
+g 2241
+2242 12 import re
+g 2247
+2248 12 import re
+g 2253
+2254 12 import re
+g 2259
+2260 12 import re
+g 2263
+2264 12 import re
+g 2267
+2268 12 import re
+g 2271
+2272 12 import re
+g 2274
+2275 12 import re
+g 2277
+2278 12 import re
 file collections.cppm ../../stdlib/collections.py
 file collections.impl.cpp ../../stdlib/collections.py
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
@@ -3965,621 +3965,621 @@ g 38
 654 424 self._snk_d = {}
 657 425 self.update(iterable, **kwds)
 667 427 def __getitem__(self, key):
-673 428 value = self._snk_d.get(key, _nothing)
-679 429 return value if value is not _nothing else getattr(self, "__missing__")(key)
-694 432 def _snk_bump(self, key, n) -> None:
-698 433 _bump(self._snk_d, key, n)
-703 435 def __missing__(self, key) -> object:
-705 437 return 0   # (and it is not added)
-710 439 def __delitem__(self, elem):
-725 441 if elem in self._snk_d:
-727 442 del self._snk_d[elem]
-733 444 def total(self):
-740 446 return sum(self._snk_d.values())
-749 448 def most_common(self, n=None):
-754 449 """List the n most common elements and their counts from the most
-758 452 items = sorted(self._snk_d.items(), key=_count_of, reverse=True)
-g 767
-768 452 items = sorted(self._snk_d.items(), key=_count_of, reverse=True)
-772 453 return items if n is None else items[:max(n, 0)]
-785 455 def elements(self):
-791 461 def update(self, iterable=None, /, **kwds):
-801 462 """Like dict.update() but add counts instead of replacing them."""
-806 463 counts = self._snk_d if type(self) is Counter else self   # (a subclass may have a __setitem__ of its own)
-820 464 if iterable is not None:
-833 465 if isinstance(iterable, dict) and not self._snk_d:
-846 466 _fill(self._snk_d, iterable)   # (values that are no numbers too)
-858 467 elif isinstance(iterable, dict):
-869 468 for elem, count in iterable.items():
-880 469 counts[elem] = count + counts.get(elem, 0)
-888 471 if type(self) is Counter:
-892 472 for elem in iterable:
-897 473 _bump(counts, elem, 1)
-904 475 for elem in iterable:
-910 476 counts[elem] = counts.get(elem, 0) + 1
-925 477 if kwds:
-927 478 self.update(kwds)
-932 480 def subtract(self, iterable=None, /, **kwds):
-942 481 """Like dict.update() but subtracts counts instead of replacing them.
-947 485 counts = self._snk_d if type(self) is Counter else self   # (a subclass may have a __setitem__ of its own)
-959 486 if iterable is not None:
-966 487 if isinstance(iterable, dict):
-977 488 for elem, count in iterable.items():
-987 489 counts[elem] = counts.get(elem, 0) - count
-999 491 for elem in iterable:
-1003 492 counts[elem] = counts.get(elem, 0) - 1
-1017 493 for elem in kwds:
-1021 494 counts[elem] = counts.get(elem, 0) - kwds[elem]
-1029 493 for elem in kwds:
-1034 496 def copy(self):
-1039 498 return _new(type(self), self)
-1047 500 def __copy__(self):
-1052 501 return self.copy()
-1057 503 def __repr__(self):
-1062 504 if not self._snk_d:
-1068 505 return f"{type(self).__name__}()"
-1070 506 try:
-1073 507 d = dict(self.most_common())   # dict() preserves the ordering returned by most_common()
-l 1071 1077
-1078 509 d = self._snk_d                    # handle case where values are not orderable
-l 1078 1079
-1081 510 return f"{type(self).__name__}({d!r})"
-1087 512 def __eq__(self, other):
-1094 513 "True if all counts agree. Missing counts are treated as zero."
-1099 514 if not isinstance(other, Counter):
-1102 515 return DictBase.__eq__(self, other)   # (as the dict they both are, which == then asks)
-1110 516 for c in (self, other):
-1119 517 for e in c._snk_d:
-1126 518 if self[e] != other[e]:
-1133 519 return False
-1139 520 return True
-1143 522 def __le__(self, other):
-1148 523 "True if all counts in self are a subset of those in other."
-1153 524 if not isinstance(other, Counter):
-1155 525 return NotImplemented
-1163 526 for c in (self, other):
-1172 527 for e in c._snk_d:
-1179 528 if self[e] > other[e]:
-1186 529 return False
-1192 530 return True
-1197 532 def __lt__(self, other):
-1204 534 if not isinstance(other, Counter):
-1206 535 return NotImplemented
-1211 536 return self <= other and self != other
-1230 538 def __ge__(self, other):
-1234 540 if not isinstance(other, Counter):
-1236 541 return NotImplemented
-1241 542 return other <= self
-1251 544 def __gt__(self, other):
-1257 546 if not isinstance(other, Counter):
-1259 547 return NotImplemented
-1264 548 return other <= self and self != other
-1282 550 def __add__(self, other):
-1289 551 """Add counts from two counters."""
-1296 552 if not isinstance(other, Counter):
-1298 553 return NotImplemented
-1302 554 result = Counter()
-1310 555 for elem, count in self._snk_d.items():
-1320 556 newcount = count + other[elem]
-1326 557 if newcount > 0:
-1328 558 result[elem] = newcount
-1336 559 for elem, count in other._snk_held().items():
-1348 560 if elem not in self._snk_d and count > 0:
-1352 561 result[elem] = count
-1356 559 for elem, count in other._snk_held().items():
-1357 562 return result
-1361 564 def __sub__(self, other):
-1368 565 """Subtract count, but keep only results with positive counts."""
-1375 566 if not isinstance(other, Counter):
-1377 567 return NotImplemented
-1381 568 result = Counter()
-1389 569 for elem, count in self._snk_d.items():
-1399 570 newcount = count - other[elem]
-1405 571 if newcount > 0:
-1407 572 result[elem] = newcount
-1415 573 for elem, count in other._snk_held().items():
-1427 574 if elem not in self._snk_d and count < 0:
-1432 575 result[elem] = 0 - count
-1437 573 for elem, count in other._snk_held().items():
-1438 576 return result
-1442 578 def __or__(self, other):
-1448 579 """Union is the maximum of value in either of the input counters."""
-1456 580 if not isinstance(other, Counter):
-1458 581 return NotImplemented
-1462 582 result = Counter()
-1471 583 for elem, count in self._snk_d.items():
-1481 584 other_count = other[elem]
-1486 585 newcount = other_count if count < other_count else count
-1490 586 if newcount > 0:
-1492 587 result[elem] = newcount
-1500 588 for elem, count in other._snk_held().items():
-1512 589 if elem not in self._snk_d and count > 0:
-1516 590 result[elem] = count
-1520 588 for elem, count in other._snk_held().items():
-1521 591 return result
-1525 593 def __and__(self, other):
-1530 594 """Intersection is the minimum of corresponding counts."""
-1537 595 if not isinstance(other, Counter):
-1539 596 return NotImplemented
-1543 597 result = Counter()
-1552 598 for elem, count in self._snk_d.items():
-1562 599 other_count = other[elem]
-1567 600 newcount = count if count < other_count else other_count
-1571 601 if newcount > 0:
-1573 602 result[elem] = newcount
-1576 598 for elem, count in self._snk_d.items():
-1577 603 return result
-1581 605 def __pos__(self):
-1586 606 "Adds an empty counter, effectively stripping negative and zero counts"
-1592 607 result = Counter()
-1599 608 for elem, count in self._snk_d.items():
-1610 609 if count > 0:
-1612 610 result[elem] = count
-1615 608 for elem, count in self._snk_d.items():
-1616 611 return result
-1620 613 def __neg__(self):
-1625 614 """Subtracts from an empty counter.  Strips positive and zero counts,
-1631 617 result = Counter()
-1638 618 for elem, count in self._snk_d.items():
-1649 619 if count < 0:
-1652 620 result[elem] = 0 - count
-1656 618 for elem, count in self._snk_d.items():
-1657 621 return result
-1661 623 def _keep_positive(self):
-1666 624 """Internal method to strip elements with a negative or zero count"""
-1669 625 for elem in [e for e, count in self._snk_d.items() if not count > 0]:
-1688 626 del self._snk_d[elem]
-1691 627 return self
-1696 629 def __iadd__(self, other):
-1701 630 "Inplace add from another counter, keeping only positive counts."
-1707 631 for elem, count in other.items():
-1715 632 self[elem] += count
-1721 633 return self._keep_positive()
-1726 635 def __isub__(self, other):
-1731 636 "Inplace subtract counter, but keep only results with positive counts."
-1737 637 for elem, count in other.items():
-1745 638 self[elem] -= count
-1751 639 return self._keep_positive()
-1756 641 def __ior__(self, other):
-1761 642 "Inplace union is the maximum of value from either counter."
-1771 643 for elem, other_count in other.items():
-1779 644 count = self[elem]
-1782 645 if other_count > count:
-1784 646 self[elem] = other_count
-1789 647 return self._keep_positive()
-1794 649 def __iand__(self, other):
-1799 650 "Inplace intersection is the minimum of corresponding counts."
-1809 651 for elem, count in list(self._snk_d.items()):
-1819 652 other_count = other[elem]
-1822 653 if other_count < count:
-1824 654 self[elem] = other_count
-1829 655 return self._keep_positive()
-1834 913 def __init__(self, iterable=None, maxlen=None):
-1838 914 if maxlen is not None:
-1839 915 if not isinstance(maxlen, int):
-1841 916 raise TypeError("an integer is required")
-1845 917 if _size(maxlen) < 0:
-1849 918 raise ValueError("maxlen must be non-negative")
-1853 919 self._snk_left = []
-1854 920 self._snk_right = []
-1856 921 self._snk_limit: int = -1 if maxlen is None else maxlen
-1859 922 self._snk_state: int = 0
-1860 923 self._snk_in_repr = False
-1861 924 if iterable is not None:
-1862 925 self.extend(iterable)
-1868 928 def maxlen(self):
-1870 930 return None if self._snk_limit < 0 else self._snk_limit
-1874 932 def _snk_fill_left(self):
-1880 933 """Move the first half of _right (one item at least) to _left, which is empty."""
-1887 934 n = (len(self._snk_right) + 1) // 2
-1889 935 for i in range(n - 1, -1, -1):
-1903 936 self._snk_left.append(self._snk_right[i])
-1912 937 del self._snk_right[:n]
-1916 939 def _snk_fill_right(self):
-1922 940 """Move the last half of _left (one item at least) to _right, which is empty."""
-1929 941 n = (len(self._snk_left) + 1) // 2
-1931 942 for i in range(n - 1, -1, -1):
-1945 943 self._snk_right.append(self._snk_left[i])
-1954 944 del self._snk_left[:n]
-1959 946 def append(self, x, /):
-1964 948 self._snk_right.append(x)
-1968 949 self._snk_state += 1
-1971 950 if self._snk_limit >= 0 and len(self) > self._snk_limit:
-1975 951 self.popleft()
-1982 953 def appendleft(self, x, /):
-1987 955 self._snk_left.append(x)
-1991 956 self._snk_state += 1
-1994 957 if self._snk_limit >= 0 and len(self) > self._snk_limit:
-1998 958 self.pop()
-2005 960 def pop(self):
-2014 962 if not self._snk_right:
-2018 963 if not self._snk_left:
-2021 964 raise IndexError("pop from an empty deque")
-2023 965 self._snk_fill_right()
-2025 966 self._snk_state += 1
-2027 967 return self._snk_right.pop()
-2035 969 def popleft(self):
-2044 971 if not self._snk_left:
-2048 972 if not self._snk_right:
-2051 973 raise IndexError("pop from an empty deque")
-2053 974 self._snk_fill_left()
-2055 975 self._snk_state += 1
-2057 976 return self._snk_left.pop()
-2064 978 def extend(self, iterable, /):
-2068 979 """Extend the right side of the deque with elements from the iterable."""
-2072 980 for x in self._snk_items() if iterable is self else iterable:
-2082 981 self.append(x)
-2084 980 for x in self._snk_items() if iterable is self else iterable:
-2088 983 def extendleft(self, iterable, /):
-2092 984 """Extend the left side of the deque with elements from the iterable."""
-2096 985 for x in self._snk_items() if iterable is self else iterable:
-2106 986 self.appendleft(x)
-2108 985 for x in self._snk_items() if iterable is self else iterable:
-2112 988 def _snk_items(self):
-2118 989 items = self._snk_left[::-1]
-2122 990 items.extend(self._snk_right)
-2126 991 return items
-2130 993 def __len__(self):
-2149 994 return len(self._snk_left) + len(self._snk_right)
-2155 996 def __iter__(self):
-2160 997 return _deque_items(self, self._snk_state)
-2167 999 def __reversed__(self):
-2172 1001 return _deque_items_reversed(self, self._snk_state)
-2178 1003 def __getitem__(self, i, /):
-2182 1004 n = len(self._snk_left)
-2188 1005 i = _place(i)
-2191 1006 if i < 0:
-2194 1007 i += n + len(self._snk_right)
-2198 1008 if i < 0 or i >= n + len(self._snk_right):
-2275 1009 raise _bad_index(i)
-2284 1010 if i < n:
-2286 1011 return self._snk_left[n - 1 - i]
-2319 1012 return self._snk_right[i - n]
-2350 1014 def __setitem__(self, i, x, /):
-2354 1015 n = len(self._snk_left)
-2360 1016 i = _place(i)
-2363 1017 if i < 0:
-2366 1018 i += n + len(self._snk_right)
-2370 1019 if i < 0 or i >= n + len(self._snk_right):
-2447 1020 raise _bad_index(i)
-2458 1021 if i < n:
-2461 1022 self._snk_left[n - 1 - i] = x
-2467 1024 self._snk_right[i - n] = x
-2474 1026 def __delitem__(self, i, /):
-2478 1027 n = len(self._snk_left)
-2484 1028 i = _place(i)
-2487 1029 if i < 0:
-2490 1030 i += n + len(self._snk_right)
-2494 1031 if i < 0 or i >= n + len(self._snk_right):
-2571 1032 raise _bad_index(i)
-2582 1033 if i < n:
-2585 1034 del self._snk_left[n - 1 - i]
-2591 1036 del self._snk_right[i - n]
-2595 1037 self._snk_state += 1
-2599 1039 def __contains__(self, x, /):
-2603 1040 state = self._snk_state
-2615 1041 for i in range(len(self)):
-2635 1042 item = (self[i],)
-2638 1043 found = x in item
-2642 1044 if self._snk_state != state:
-2645 1045 raise RuntimeError("deque mutated during iteration")
-2650 1046 if found:
-2652 1047 return True
-2658 1041 for i in range(len(self)):
-2660 1042 item = (self[i],)
-2663 1043 found = x in item
-2667 1044 if self._snk_state != state:
-2670 1045 raise RuntimeError("deque mutated during iteration")
-2675 1046 if found:
-2677 1047 return True
-2681 1048 return False
-2685 1050 def __repr__(self):
-2705 1051 if self._snk_in_repr:   # it holds itself, as an item whose repr shows it
-2707 1052 return "[...]"
-2709 1053 self._snk_in_repr = True
-2710 1054 try:
-2711 1055 if self._snk_limit < 0:
-2713 1056 return f"{type(self).__name__}({self._snk_items()!r})"
-2721 1057 return f"{type(self).__name__}({self._snk_items()!r}, maxlen={self._snk_limit})"
-l 2711 2728
-2729 1059 self._snk_in_repr = False
-l 2729 2730
-2731 1054 try:
-2736 1061 def clear(self):
-2744 1063 if len(self) == 0:
-2747 1064 return
-2749 1065 self._snk_left.clear()
-2754 1066 self._snk_right.clear()
-2759 1067 self._snk_state += 1
-2764 1069 def copy(self):
-2769 1071 return _new(type(self), self._snk_items(), self.maxlen)
-2778 1073 def __copy__(self):
-2783 1075 return self.copy()
-2789 1077 def reverse(self):
-2791 1079 self._snk_left, self._snk_right = self._snk_right, self._snk_left
-2798 1081 def rotate(self, n=1, /):
-2802 1082 """Rotate the deque n steps to the right.  If n is negative, rotates left."""
-2806 1083 size = len(self)
-2811 1084 _size(n)
-2814 1085 if size <= 1:
-2816 1086 return
-2818 1087 n %= size
-2819 1088 right = n <= size // 2
-2843 1089 if not right:
-2845 1090 n = size - n
-2860 1091 while n > 0:   # as many items at a time as one end's list has
-2874 1092 if right:
-2878 1093 if not self._snk_right:
-2880 1094 self._snk_fill_right()
-2883 1095 k = min(n, len(self._snk_right))
-2885 1096 _move(self._snk_right, self._snk_left, k)
-2889 1098 if not self._snk_left:
-2891 1099 self._snk_fill_left()
-2894 1100 k = min(n, len(self._snk_left))
-2896 1101 _move(self._snk_left, self._snk_right, k)
-2898 1102 n -= k
-2900 1103 self._snk_state += 1
-2904 1105 def insert(self, i, x, /):
-2912 1106 """Insert value before index."""
-2916 1107 _size(i)
-2918 1108 n = len(self._snk_left)
-2921 1109 size = n + len(self._snk_right)
-2925 1110 if size == self._snk_limit:
-2928 1111 raise IndexError("deque already at its maximum size")
-2935 1112 if i < 0:
-2938 1113 i = max(i + size, 0)
-2944 1114 elif i > size:
-2946 1115 i = size
-2953 1116 if i <= n:
-2956 1117 self._snk_left.insert(n - i, x)
-2964 1119 self._snk_right.insert(i - n, x)
-2971 1120 self._snk_state += 1
-2975 1122 def count(self, x, /):
-2979 1123 """Return number of occurrences of value."""
-2983 1124 state = self._snk_state
-2984 1125 n = 0
-2991 1126 for i in range(len(self)):
-3011 1127 item = (self[i],)
-3015 1128 if x in item:
-3017 1129 n += 1
-3021 1130 if self._snk_state != state:
-3024 1131 raise RuntimeError("deque mutated during iteration")
-3031 1126 for i in range(len(self)):
-3033 1127 item = (self[i],)
-3037 1128 if x in item:
-3039 1129 n += 1
-3043 1130 if self._snk_state != state:
-3046 1131 raise RuntimeError("deque mutated during iteration")
-3051 1132 return n
-3055 1134 def index(self, x, start=0, stop=None, /):
-3059 1135 """Return first index of value.
-3066 1139 size = len(self)
-3076 1140 if start < 0:
-3079 1141 start = max(start + size, 0)
-3083 1142 end = size if stop is None else stop
-3086 1143 if end < 0:
-3088 1144 end += size
-3090 1145 state = self._snk_state
-3091 1146 for i in range(start, min(end, size)):
-3108 1147 item = (self[i],)
-3111 1148 found = x in item
-3115 1149 if self._snk_state != state:
-3118 1150 raise RuntimeError("deque mutated during iteration")
-3123 1151 if found:
-3125 1152 return i
-3130 1153 raise ValueError("deque.index(x): x not in deque")
-3134 1155 def remove(self, value, /):
-3138 1156 """Remove first occurrence of value."""
-3142 1157 state = self._snk_state
-3151 1158 for i in range(len(self)):
-3173 1159 item = (self[i],)
-3176 1160 found = value in item
-3180 1161 if self._snk_state != state:
-3183 1162 raise IndexError("deque mutated during iteration")
-3189 1163 if found:
-3191 1164 del self[i]
-3192 1165 return
-3198 1158 for i in range(len(self)):
-3200 1159 item = (self[i],)
-3203 1160 found = value in item
-3207 1161 if self._snk_state != state:
-3210 1162 raise IndexError("deque mutated during iteration")
-3216 1163 if found:
-3218 1164 del self[i]
-3219 1165 return
-3224 1166 raise ValueError("deque.remove(x): x not in deque")
-3229 1168 def __iadd__(self, value, /):
-3233 1169 self.extend(value)
-3235 1170 return self
-3240 1172 def __add__(self, value, /):
-3246 1173 if not isinstance(value, deque):
-3253 1174 raise TypeError(f'can only concatenate deque (not "{type(value).__name__}") to deque')
-3259 1175 d = self.copy()
-3263 1176 for x in value._snk_items():
-3268 1177 d.append(x)
-3272 1176 for x in value._snk_items():
-3273 1178 return d
-3277 1180 def __mul__(self, value, /):
-3282 1181 d = self.copy()
-3284 1182 d *= value
-3285 1183 return d
-3289 1185 def __rmul__(self, value, /):
-3294 1186 return self * value
-3300 1188 def __imul__(self, value, /):
-3304 1189 if value <= 0:
-3316 1190 self.clear()
-3318 1191 return self
-3321 1192 items = self._snk_items()
-3325 1193 for _ in range(value - 1):
-3349 1194 for x in items:
-3352 1195 self.append(x)
-3358 1196 return self
-3363 1198 def __eq__(self, other):
-3369 1199 if not isinstance(other, deque):
-3371 1200 return NotImplemented
-3376 1201 return self._snk_items() == other._snk_items()
-3385 1203 def __lt__(self, other):
-3392 1204 return self._snk_items() < other._snk_items() if isinstance(other, deque) else NotImplemented
-3408 1206 def __le__(self, other):
-3414 1207 return self._snk_items() <= other._snk_items() if isinstance(other, deque) else NotImplemented
-3430 1209 def __gt__(self, other):
-3436 1210 return self._snk_items() > other._snk_items() if isinstance(other, deque) else NotImplemented
-3452 1212 def __ge__(self, other):
-3458 1213 return self._snk_items() >= other._snk_items() if isinstance(other, deque) else NotImplemented
-3478 21 def _bump(d: Any, key: Any, n: Any, /) -> None: ...
-3487 111 def _fill(d, other):
-3495 113 if isinstance(other, DictBase):
-3497 114 d.update(other._snk_held())
-3502 116 d.update(other)
-3507 119 def _new(cls, *args):
-3513 121 return cls(*args)
-3521 413 def _count_of(item):
-3536 414 return item[1]
-3542 857 def _size(n):
-3548 859 if not -sys.maxsize - 1 <= n <= sys.maxsize:
-3575 860 raise OverflowError("Python int too large to convert to C ssize_t")
-3578 861 return n
-3583 864 def _place(i):
-3587 866 if not isinstance(i, int):
-3589 867 raise TypeError(f"sequence index must be integer, not '{type(i).__name__}'")
-3594 868 return i
-3598 871 def _bad_index(i):
-3602 872 fits = -sys.maxsize - 1 <= i <= sys.maxsize
-3633 873 return IndexError("deque index out of range" if fits else "cannot fit 'int' into an index-sized integer")
-3640 898 def _move(a, b, n):
-3650 899 """Pop n items of a, one after another, onto b."""
-3653 900 for _ in range(n):
-3679 901 b.append(a.pop())
-3690 900 for _ in range(n):
-3692 901 b.append(a.pop())
-3708 0 
-3714 28 _nothing = _Nothing()   # (what no dict of the program's holds)
-3716 826 def update(self, other=(), /, **kwds):
-3722 0 
-g 3890
-g 3893
-g 3896
-g 3899
-g 3902
-g 3905
-g 3908
-g 3911
-g 3914
-g 3917
-g 3920
-g 3923
-g 3926
-g 3929
+672 428 value = self._snk_d.get(key, _nothing)
+678 429 return value if value is not _nothing else getattr(self, "__missing__")(key)
+693 432 def _snk_bump(self, key, n) -> None:
+697 433 _bump(self._snk_d, key, n)
+702 435 def __missing__(self, key) -> object:
+704 437 return 0   # (and it is not added)
+709 439 def __delitem__(self, elem):
+724 441 if elem in self._snk_d:
+726 442 del self._snk_d[elem]
+732 444 def total(self):
+739 446 return sum(self._snk_d.values())
+748 448 def most_common(self, n=None):
+753 449 """List the n most common elements and their counts from the most
+757 452 items = sorted(self._snk_d.items(), key=_count_of, reverse=True)
+g 766
+767 452 items = sorted(self._snk_d.items(), key=_count_of, reverse=True)
+771 453 return items if n is None else items[:max(n, 0)]
+784 455 def elements(self):
+790 461 def update(self, iterable=None, /, **kwds):
+799 462 """Like dict.update() but add counts instead of replacing them."""
+804 463 counts = self._snk_d if type(self) is Counter else self   # (a subclass may have a __setitem__ of its own)
+817 464 if iterable is not None:
+830 465 if isinstance(iterable, dict) and not self._snk_d:
+843 466 _fill(self._snk_d, iterable)   # (values that are no numbers too)
+855 467 elif isinstance(iterable, dict):
+866 468 for elem, count in iterable.items():
+877 469 counts[elem] = count + counts.get(elem, 0)
+885 471 if type(self) is Counter:
+889 472 for elem in iterable:
+894 473 _bump(counts, elem, 1)
+901 475 for elem in iterable:
+907 476 counts[elem] = counts.get(elem, 0) + 1
+922 477 if kwds:
+924 478 self.update(kwds)
+929 480 def subtract(self, iterable=None, /, **kwds):
+939 481 """Like dict.update() but subtracts counts instead of replacing them.
+944 485 counts = self._snk_d if type(self) is Counter else self   # (a subclass may have a __setitem__ of its own)
+956 486 if iterable is not None:
+963 487 if isinstance(iterable, dict):
+974 488 for elem, count in iterable.items():
+984 489 counts[elem] = counts.get(elem, 0) - count
+996 491 for elem in iterable:
+1000 492 counts[elem] = counts.get(elem, 0) - 1
+1014 493 for elem in kwds:
+1018 494 counts[elem] = counts.get(elem, 0) - kwds[elem]
+1026 493 for elem in kwds:
+1031 496 def copy(self):
+1036 498 return _new(type(self), self)
+1044 500 def __copy__(self):
+1049 501 return self.copy()
+1054 503 def __repr__(self):
+1059 504 if not self._snk_d:
+1065 505 return f"{type(self).__name__}()"
+1067 506 try:
+1070 507 d = dict(self.most_common())   # dict() preserves the ordering returned by most_common()
+l 1068 1074
+1075 509 d = self._snk_d                    # handle case where values are not orderable
+l 1075 1076
+1078 510 return f"{type(self).__name__}({d!r})"
+1084 512 def __eq__(self, other):
+1090 513 "True if all counts agree. Missing counts are treated as zero."
+1095 514 if not isinstance(other, Counter):
+1098 515 return DictBase.__eq__(self, other)   # (as the dict they both are, which == then asks)
+1106 516 for c in (self, other):
+1115 517 for e in c._snk_d:
+1122 518 if self[e] != other[e]:
+1129 519 return False
+1135 520 return True
+1139 522 def __le__(self, other):
+1144 523 "True if all counts in self are a subset of those in other."
+1149 524 if not isinstance(other, Counter):
+1151 525 return NotImplemented
+1159 526 for c in (self, other):
+1168 527 for e in c._snk_d:
+1175 528 if self[e] > other[e]:
+1182 529 return False
+1188 530 return True
+1193 532 def __lt__(self, other):
+1200 534 if not isinstance(other, Counter):
+1202 535 return NotImplemented
+1207 536 return self <= other and self != other
+1226 538 def __ge__(self, other):
+1230 540 if not isinstance(other, Counter):
+1232 541 return NotImplemented
+1237 542 return other <= self
+1247 544 def __gt__(self, other):
+1253 546 if not isinstance(other, Counter):
+1255 547 return NotImplemented
+1260 548 return other <= self and self != other
+1278 550 def __add__(self, other):
+1285 551 """Add counts from two counters."""
+1292 552 if not isinstance(other, Counter):
+1294 553 return NotImplemented
+1298 554 result = Counter()
+1306 555 for elem, count in self._snk_d.items():
+1316 556 newcount = count + other[elem]
+1322 557 if newcount > 0:
+1324 558 result[elem] = newcount
+1332 559 for elem, count in other._snk_held().items():
+1344 560 if elem not in self._snk_d and count > 0:
+1348 561 result[elem] = count
+1352 559 for elem, count in other._snk_held().items():
+1353 562 return result
+1357 564 def __sub__(self, other):
+1364 565 """Subtract count, but keep only results with positive counts."""
+1371 566 if not isinstance(other, Counter):
+1373 567 return NotImplemented
+1377 568 result = Counter()
+1385 569 for elem, count in self._snk_d.items():
+1395 570 newcount = count - other[elem]
+1401 571 if newcount > 0:
+1403 572 result[elem] = newcount
+1411 573 for elem, count in other._snk_held().items():
+1423 574 if elem not in self._snk_d and count < 0:
+1428 575 result[elem] = 0 - count
+1433 573 for elem, count in other._snk_held().items():
+1434 576 return result
+1438 578 def __or__(self, other):
+1444 579 """Union is the maximum of value in either of the input counters."""
+1452 580 if not isinstance(other, Counter):
+1454 581 return NotImplemented
+1458 582 result = Counter()
+1467 583 for elem, count in self._snk_d.items():
+1477 584 other_count = other[elem]
+1482 585 newcount = other_count if count < other_count else count
+1486 586 if newcount > 0:
+1488 587 result[elem] = newcount
+1496 588 for elem, count in other._snk_held().items():
+1508 589 if elem not in self._snk_d and count > 0:
+1512 590 result[elem] = count
+1516 588 for elem, count in other._snk_held().items():
+1517 591 return result
+1521 593 def __and__(self, other):
+1526 594 """Intersection is the minimum of corresponding counts."""
+1533 595 if not isinstance(other, Counter):
+1535 596 return NotImplemented
+1539 597 result = Counter()
+1548 598 for elem, count in self._snk_d.items():
+1558 599 other_count = other[elem]
+1563 600 newcount = count if count < other_count else other_count
+1567 601 if newcount > 0:
+1569 602 result[elem] = newcount
+1572 598 for elem, count in self._snk_d.items():
+1573 603 return result
+1577 605 def __pos__(self):
+1582 606 "Adds an empty counter, effectively stripping negative and zero counts"
+1588 607 result = Counter()
+1595 608 for elem, count in self._snk_d.items():
+1606 609 if count > 0:
+1608 610 result[elem] = count
+1611 608 for elem, count in self._snk_d.items():
+1612 611 return result
+1616 613 def __neg__(self):
+1621 614 """Subtracts from an empty counter.  Strips positive and zero counts,
+1627 617 result = Counter()
+1634 618 for elem, count in self._snk_d.items():
+1645 619 if count < 0:
+1648 620 result[elem] = 0 - count
+1652 618 for elem, count in self._snk_d.items():
+1653 621 return result
+1657 623 def _keep_positive(self):
+1662 624 """Internal method to strip elements with a negative or zero count"""
+1665 625 for elem in [e for e, count in self._snk_d.items() if not count > 0]:
+1684 626 del self._snk_d[elem]
+1687 627 return self
+1692 629 def __iadd__(self, other):
+1697 630 "Inplace add from another counter, keeping only positive counts."
+1703 631 for elem, count in other.items():
+1711 632 self[elem] += count
+1717 633 return self._keep_positive()
+1722 635 def __isub__(self, other):
+1727 636 "Inplace subtract counter, but keep only results with positive counts."
+1733 637 for elem, count in other.items():
+1741 638 self[elem] -= count
+1747 639 return self._keep_positive()
+1752 641 def __ior__(self, other):
+1757 642 "Inplace union is the maximum of value from either counter."
+1767 643 for elem, other_count in other.items():
+1775 644 count = self[elem]
+1778 645 if other_count > count:
+1780 646 self[elem] = other_count
+1785 647 return self._keep_positive()
+1790 649 def __iand__(self, other):
+1795 650 "Inplace intersection is the minimum of corresponding counts."
+1805 651 for elem, count in list(self._snk_d.items()):
+1815 652 other_count = other[elem]
+1818 653 if other_count < count:
+1820 654 self[elem] = other_count
+1825 655 return self._keep_positive()
+1830 913 def __init__(self, iterable=None, maxlen=None):
+1834 914 if maxlen is not None:
+1835 915 if not isinstance(maxlen, int):
+1837 916 raise TypeError("an integer is required")
+1841 917 if _size(maxlen) < 0:
+1845 918 raise ValueError("maxlen must be non-negative")
+1849 919 self._snk_left = []
+1850 920 self._snk_right = []
+1852 921 self._snk_limit: int = -1 if maxlen is None else maxlen
+1855 922 self._snk_state: int = 0
+1856 923 self._snk_in_repr = False
+1857 924 if iterable is not None:
+1858 925 self.extend(iterable)
+1864 928 def maxlen(self):
+1866 930 return None if self._snk_limit < 0 else self._snk_limit
+1870 932 def _snk_fill_left(self):
+1876 933 """Move the first half of _right (one item at least) to _left, which is empty."""
+1883 934 n = (len(self._snk_right) + 1) // 2
+1885 935 for i in range(n - 1, -1, -1):
+1899 936 self._snk_left.append(self._snk_right[i])
+1908 937 del self._snk_right[:n]
+1912 939 def _snk_fill_right(self):
+1918 940 """Move the last half of _left (one item at least) to _right, which is empty."""
+1925 941 n = (len(self._snk_left) + 1) // 2
+1927 942 for i in range(n - 1, -1, -1):
+1941 943 self._snk_right.append(self._snk_left[i])
+1950 944 del self._snk_left[:n]
+1955 946 def append(self, x, /):
+1960 948 self._snk_right.append(x)
+1964 949 self._snk_state += 1
+1967 950 if self._snk_limit >= 0 and len(self) > self._snk_limit:
+1971 951 self.popleft()
+1978 953 def appendleft(self, x, /):
+1983 955 self._snk_left.append(x)
+1987 956 self._snk_state += 1
+1990 957 if self._snk_limit >= 0 and len(self) > self._snk_limit:
+1994 958 self.pop()
+2001 960 def pop(self):
+2010 962 if not self._snk_right:
+2014 963 if not self._snk_left:
+2017 964 raise IndexError("pop from an empty deque")
+2019 965 self._snk_fill_right()
+2021 966 self._snk_state += 1
+2023 967 return self._snk_right.pop()
+2031 969 def popleft(self):
+2040 971 if not self._snk_left:
+2044 972 if not self._snk_right:
+2047 973 raise IndexError("pop from an empty deque")
+2049 974 self._snk_fill_left()
+2051 975 self._snk_state += 1
+2053 976 return self._snk_left.pop()
+2060 978 def extend(self, iterable, /):
+2064 979 """Extend the right side of the deque with elements from the iterable."""
+2068 980 for x in self._snk_items() if iterable is self else iterable:
+2078 981 self.append(x)
+2080 980 for x in self._snk_items() if iterable is self else iterable:
+2084 983 def extendleft(self, iterable, /):
+2088 984 """Extend the left side of the deque with elements from the iterable."""
+2092 985 for x in self._snk_items() if iterable is self else iterable:
+2102 986 self.appendleft(x)
+2104 985 for x in self._snk_items() if iterable is self else iterable:
+2108 988 def _snk_items(self):
+2114 989 items = self._snk_left[::-1]
+2118 990 items.extend(self._snk_right)
+2122 991 return items
+2126 993 def __len__(self):
+2145 994 return len(self._snk_left) + len(self._snk_right)
+2151 996 def __iter__(self):
+2156 997 return _deque_items(self, self._snk_state)
+2163 999 def __reversed__(self):
+2168 1001 return _deque_items_reversed(self, self._snk_state)
+2174 1003 def __getitem__(self, i, /):
+2178 1004 n = len(self._snk_left)
+2184 1005 i = _place(i)
+2187 1006 if i < 0:
+2190 1007 i += n + len(self._snk_right)
+2194 1008 if i < 0 or i >= n + len(self._snk_right):
+2271 1009 raise _bad_index(i)
+2280 1010 if i < n:
+2282 1011 return self._snk_left[n - 1 - i]
+2315 1012 return self._snk_right[i - n]
+2346 1014 def __setitem__(self, i, x, /):
+2350 1015 n = len(self._snk_left)
+2356 1016 i = _place(i)
+2359 1017 if i < 0:
+2362 1018 i += n + len(self._snk_right)
+2366 1019 if i < 0 or i >= n + len(self._snk_right):
+2443 1020 raise _bad_index(i)
+2454 1021 if i < n:
+2457 1022 self._snk_left[n - 1 - i] = x
+2463 1024 self._snk_right[i - n] = x
+2470 1026 def __delitem__(self, i, /):
+2474 1027 n = len(self._snk_left)
+2480 1028 i = _place(i)
+2483 1029 if i < 0:
+2486 1030 i += n + len(self._snk_right)
+2490 1031 if i < 0 or i >= n + len(self._snk_right):
+2567 1032 raise _bad_index(i)
+2578 1033 if i < n:
+2581 1034 del self._snk_left[n - 1 - i]
+2587 1036 del self._snk_right[i - n]
+2591 1037 self._snk_state += 1
+2595 1039 def __contains__(self, x, /):
+2599 1040 state = self._snk_state
+2611 1041 for i in range(len(self)):
+2631 1042 item = (self[i],)
+2634 1043 found = x in item
+2638 1044 if self._snk_state != state:
+2641 1045 raise RuntimeError("deque mutated during iteration")
+2646 1046 if found:
+2648 1047 return True
+2654 1041 for i in range(len(self)):
+2656 1042 item = (self[i],)
+2659 1043 found = x in item
+2663 1044 if self._snk_state != state:
+2666 1045 raise RuntimeError("deque mutated during iteration")
+2671 1046 if found:
+2673 1047 return True
+2677 1048 return False
+2681 1050 def __repr__(self):
+2701 1051 if self._snk_in_repr:   # it holds itself, as an item whose repr shows it
+2703 1052 return "[...]"
+2705 1053 self._snk_in_repr = True
+2706 1054 try:
+2707 1055 if self._snk_limit < 0:
+2709 1056 return f"{type(self).__name__}({self._snk_items()!r})"
+2717 1057 return f"{type(self).__name__}({self._snk_items()!r}, maxlen={self._snk_limit})"
+l 2707 2724
+2725 1059 self._snk_in_repr = False
+l 2725 2726
+2727 1054 try:
+2732 1061 def clear(self):
+2740 1063 if len(self) == 0:
+2743 1064 return
+2745 1065 self._snk_left.clear()
+2750 1066 self._snk_right.clear()
+2755 1067 self._snk_state += 1
+2760 1069 def copy(self):
+2765 1071 return _new(type(self), self._snk_items(), self.maxlen)
+2774 1073 def __copy__(self):
+2779 1075 return self.copy()
+2785 1077 def reverse(self):
+2787 1079 self._snk_left, self._snk_right = self._snk_right, self._snk_left
+2794 1081 def rotate(self, n=1, /):
+2798 1082 """Rotate the deque n steps to the right.  If n is negative, rotates left."""
+2802 1083 size = len(self)
+2807 1084 _size(n)
+2810 1085 if size <= 1:
+2812 1086 return
+2814 1087 n %= size
+2815 1088 right = n <= size // 2
+2839 1089 if not right:
+2841 1090 n = size - n
+2856 1091 while n > 0:   # as many items at a time as one end's list has
+2870 1092 if right:
+2874 1093 if not self._snk_right:
+2876 1094 self._snk_fill_right()
+2879 1095 k = min(n, len(self._snk_right))
+2881 1096 _move(self._snk_right, self._snk_left, k)
+2885 1098 if not self._snk_left:
+2887 1099 self._snk_fill_left()
+2890 1100 k = min(n, len(self._snk_left))
+2892 1101 _move(self._snk_left, self._snk_right, k)
+2894 1102 n -= k
+2896 1103 self._snk_state += 1
+2900 1105 def insert(self, i, x, /):
+2908 1106 """Insert value before index."""
+2912 1107 _size(i)
+2914 1108 n = len(self._snk_left)
+2917 1109 size = n + len(self._snk_right)
+2921 1110 if size == self._snk_limit:
+2924 1111 raise IndexError("deque already at its maximum size")
+2931 1112 if i < 0:
+2934 1113 i = max(i + size, 0)
+2940 1114 elif i > size:
+2942 1115 i = size
+2949 1116 if i <= n:
+2952 1117 self._snk_left.insert(n - i, x)
+2960 1119 self._snk_right.insert(i - n, x)
+2967 1120 self._snk_state += 1
+2971 1122 def count(self, x, /):
+2975 1123 """Return number of occurrences of value."""
+2979 1124 state = self._snk_state
+2980 1125 n = 0
+2987 1126 for i in range(len(self)):
+3007 1127 item = (self[i],)
+3011 1128 if x in item:
+3013 1129 n += 1
+3017 1130 if self._snk_state != state:
+3020 1131 raise RuntimeError("deque mutated during iteration")
+3027 1126 for i in range(len(self)):
+3029 1127 item = (self[i],)
+3033 1128 if x in item:
+3035 1129 n += 1
+3039 1130 if self._snk_state != state:
+3042 1131 raise RuntimeError("deque mutated during iteration")
+3047 1132 return n
+3051 1134 def index(self, x, start=0, stop=None, /):
+3055 1135 """Return first index of value.
+3062 1139 size = len(self)
+3072 1140 if start < 0:
+3075 1141 start = max(start + size, 0)
+3079 1142 end = size if stop is None else stop
+3082 1143 if end < 0:
+3084 1144 end += size
+3086 1145 state = self._snk_state
+3087 1146 for i in range(start, min(end, size)):
+3104 1147 item = (self[i],)
+3107 1148 found = x in item
+3111 1149 if self._snk_state != state:
+3114 1150 raise RuntimeError("deque mutated during iteration")
+3119 1151 if found:
+3121 1152 return i
+3126 1153 raise ValueError("deque.index(x): x not in deque")
+3130 1155 def remove(self, value, /):
+3134 1156 """Remove first occurrence of value."""
+3138 1157 state = self._snk_state
+3147 1158 for i in range(len(self)):
+3169 1159 item = (self[i],)
+3172 1160 found = value in item
+3176 1161 if self._snk_state != state:
+3179 1162 raise IndexError("deque mutated during iteration")
+3185 1163 if found:
+3187 1164 del self[i]
+3188 1165 return
+3194 1158 for i in range(len(self)):
+3196 1159 item = (self[i],)
+3199 1160 found = value in item
+3203 1161 if self._snk_state != state:
+3206 1162 raise IndexError("deque mutated during iteration")
+3212 1163 if found:
+3214 1164 del self[i]
+3215 1165 return
+3220 1166 raise ValueError("deque.remove(x): x not in deque")
+3225 1168 def __iadd__(self, value, /):
+3229 1169 self.extend(value)
+3231 1170 return self
+3236 1172 def __add__(self, value, /):
+3242 1173 if not isinstance(value, deque):
+3249 1174 raise TypeError(f'can only concatenate deque (not "{type(value).__name__}") to deque')
+3255 1175 d = self.copy()
+3259 1176 for x in value._snk_items():
+3264 1177 d.append(x)
+3268 1176 for x in value._snk_items():
+3269 1178 return d
+3273 1180 def __mul__(self, value, /):
+3278 1181 d = self.copy()
+3280 1182 d *= value
+3281 1183 return d
+3285 1185 def __rmul__(self, value, /):
+3290 1186 return self * value
+3296 1188 def __imul__(self, value, /):
+3300 1189 if value <= 0:
+3312 1190 self.clear()
+3314 1191 return self
+3317 1192 items = self._snk_items()
+3321 1193 for _ in range(value - 1):
+3345 1194 for x in items:
+3348 1195 self.append(x)
+3354 1196 return self
+3359 1198 def __eq__(self, other):
+3365 1199 if not isinstance(other, deque):
+3367 1200 return NotImplemented
+3372 1201 return self._snk_items() == other._snk_items()
+3381 1203 def __lt__(self, other):
+3388 1204 return self._snk_items() < other._snk_items() if isinstance(other, deque) else NotImplemented
+3404 1206 def __le__(self, other):
+3410 1207 return self._snk_items() <= other._snk_items() if isinstance(other, deque) else NotImplemented
+3426 1209 def __gt__(self, other):
+3432 1210 return self._snk_items() > other._snk_items() if isinstance(other, deque) else NotImplemented
+3448 1212 def __ge__(self, other):
+3454 1213 return self._snk_items() >= other._snk_items() if isinstance(other, deque) else NotImplemented
+3474 21 def _bump(d: Any, key: Any, n: Any, /) -> None: ...
+3483 111 def _fill(d, other):
+3491 113 if isinstance(other, DictBase):
+3493 114 d.update(other._snk_held())
+3498 116 d.update(other)
+3503 119 def _new(cls, *args):
+3509 121 return cls(*args)
+3517 413 def _count_of(item):
+3532 414 return item[1]
+3538 857 def _size(n):
+3544 859 if not -sys.maxsize - 1 <= n <= sys.maxsize:
+3571 860 raise OverflowError("Python int too large to convert to C ssize_t")
+3574 861 return n
+3579 864 def _place(i):
+3583 866 if not isinstance(i, int):
+3585 867 raise TypeError(f"sequence index must be integer, not '{type(i).__name__}'")
+3590 868 return i
+3594 871 def _bad_index(i):
+3598 872 fits = -sys.maxsize - 1 <= i <= sys.maxsize
+3629 873 return IndexError("deque index out of range" if fits else "cannot fit 'int' into an index-sized integer")
+3636 898 def _move(a, b, n):
+3646 899 """Pop n items of a, one after another, onto b."""
+3649 900 for _ in range(n):
+3675 901 b.append(a.pop())
+3686 900 for _ in range(n):
+3688 901 b.append(a.pop())
+3704 0 
+3710 28 _nothing = _Nothing()   # (what no dict of the program's holds)
+3712 826 def update(self, other=(), /, **kwds):
+3718 0 
+g 3886
+g 3889
+g 3892
+g 3895
+g 3898
+g 3901
+g 3904
+g 3907
+g 3910
+g 3913
+g 3916
+g 3919
+g 3922
+g 3925
+g 3928
 g 3932
 g 3936
 g 3940
-g 3944
-g 3947
-g 3950
-g 3955
-g 3992
-g 3997
-g 4000
-g 4003
-g 4006
-g 4009
+g 3943
+g 3946
+g 3951
+g 3988
+g 3993
+g 3996
+g 3999
+g 4002
+g 4005
+g 4008
 g 4012
-g 4016
-g 4019
-g 4024
-g 4029
-g 4032
-g 4035
-g 4038
-g 4041
-g 4044
-g 4047
-g 4050
-g 4053
-g 4056
-g 4059
-g 4062
-g 4065
-g 4068
-g 4071
-g 4074
-g 4077
-g 4080
-g 4083
-g 4138
-g 4143
-g 4146
-g 4149
-g 4152
-g 4155
-g 4158
-g 4161
-g 4164
-g 4167
-g 4170
-g 4173
-g 4176
-g 4179
-g 4182
-g 4185
-g 4188
-g 4191
-g 4194
-g 4197
-g 4200
-g 4203
+g 4015
+g 4020
+g 4025
+g 4028
+g 4031
+g 4034
+g 4037
+g 4040
+g 4043
+g 4046
+g 4049
+g 4052
+g 4055
+g 4058
+g 4061
+g 4064
+g 4067
+g 4070
+g 4073
+g 4076
+g 4079
+g 4134
+g 4139
+g 4142
+g 4145
+g 4148
+g 4151
+g 4154
+g 4157
+g 4160
+g 4163
+g 4166
+g 4169
+g 4172
+g 4175
+g 4178
+g 4181
+g 4184
+g 4187
+g 4190
+g 4193
+g 4196
+g 4199
+g 4202
 g 4206
-g 4210
-g 4213
-g 4216
-g 4221
-g 4224
-g 4227
-g 4230
-g 4233
-g 4236
-g 4239
-g 4242
-g 4245
-g 4248
-g 4251
+g 4209
+g 4212
+g 4217
+g 4220
+g 4223
+g 4226
+g 4229
+g 4232
+g 4235
+g 4238
+g 4241
+g 4244
+g 4247
 file dynamic_re_any_patterns.cppm dynamic_re_any_patterns.py
 58 13 print(re.search(x, "baac").group(), rx(x).sub(lambda m: m.group().upper(), "baac"))
 66 22 fs = [R.match, R.search, collections.deque]
 file dynamic_re_any_patterns.impl.cpp dynamic_re_any_patterns.py
 33 5 def rx(p):
-63 6 if p not in cache: cache[p] = re.compile(p)
-69 7 return cache[p]
-f 34 71 5 rx
-74 8 def f(p, s): return re.match(p, s), re.sub(p, "-", s), re.split(p, s), re.findall(p, s)
-f 75 88 8 f
-95 22 fs = [R.match, R.search, collections.deque]
-122 13 print(re.search(x, "baac").group(), rx(x).sub(lambda m: m.group().upper(), "baac"))
-f 123 133 13 <lambda>
-135 22 fs = [R.match, R.search, collections.deque]
-f 136 145 22 <lambda>
-148 3 import re
-173 0 
-176 4 cache = {}
-179 9 r = f("a", "banab")
-182 10 print(r[0], r[1:])
-187 11 x = 1
-189 12 x = "a+"
-192 13 print(re.search(x, "baac").group(), rx(x).sub(lambda m: m.group().upper(), "baac"))
-g 201
-202 13 print(re.search(x, "baac").group(), rx(x).sub(lambda m: m.group().upper(), "baac"))
-207 14 print(rx("(?P<k>b)").match("b").groupdict(), rx(x).pattern)
-216 15 import collections
-218 17 q = collections.deque([1])
-223 18 q.append("a")
-225 19 print(q, isinstance(q, collections.deque), R.compile("a", R.I).match("A").group())
-233 20 dq: collections.deque[int] = q
-237 21 print([m.group() for m in R.finditer("a|b", "cab", flags=R.M)], collections.Counter(R.findall("[a-z]", "abca")).most_common(1))
-256 22 fs = [R.match, R.search, collections.deque]
-g 263
-264 22 fs = [R.match, R.search, collections.deque]
-g 274
-275 22 fs = [R.match, R.search, collections.deque]
-285 23 print(fs[0]("a", "ab"), fs[1]("b", "ab").start(), fs[2]("ab"))
-f 149 298 1 <module>
-302 3 import re
+62 6 if p not in cache: cache[p] = re.compile(p)
+68 7 return cache[p]
+f 34 70 5 rx
+73 8 def f(p, s): return re.match(p, s), re.sub(p, "-", s), re.split(p, s), re.findall(p, s)
+f 74 87 8 f
+94 22 fs = [R.match, R.search, collections.deque]
+121 13 print(re.search(x, "baac").group(), rx(x).sub(lambda m: m.group().upper(), "baac"))
+f 122 131 13 <lambda>
+133 22 fs = [R.match, R.search, collections.deque]
+f 134 142 22 <lambda>
+145 3 import re
+169 0 
+172 4 cache = {}
+175 9 r = f("a", "banab")
+178 10 print(r[0], r[1:])
+183 11 x = 1
+185 12 x = "a+"
+188 13 print(re.search(x, "baac").group(), rx(x).sub(lambda m: m.group().upper(), "baac"))
+g 197
+198 13 print(re.search(x, "baac").group(), rx(x).sub(lambda m: m.group().upper(), "baac"))
+203 14 print(rx("(?P<k>b)").match("b").groupdict(), rx(x).pattern)
+212 15 import collections
+214 17 q = collections.deque([1])
+219 18 q.append("a")
+221 19 print(q, isinstance(q, collections.deque), R.compile("a", R.I).match("A").group())
+229 20 dq: collections.deque[int] = q
+233 21 print([m.group() for m in R.finditer("a|b", "cab", flags=R.M)], collections.Counter(R.findall("[a-z]", "abca")).most_common(1))
+252 22 fs = [R.match, R.search, collections.deque]
+g 259
+260 22 fs = [R.match, R.search, collections.deque]
+g 270
+271 22 fs = [R.match, R.search, collections.deque]
+281 23 print(fs[0]("a", "ab"), fs[1]("b", "ab").start(), fs[2]("ab"))
+f 146 294 1 <module>
+298 3 import re

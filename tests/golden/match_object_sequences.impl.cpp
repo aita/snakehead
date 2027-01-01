@@ -64,20 +64,18 @@ str shown(Any o)
                         list<Any> value_1 = py::unset<list<Any>>();
                         if (py::any_is_list(o)) {
                             list<Any> tmp_2 = py::unbox_list(o, nullptr);
-                                    SNK_CHECK(24); SNK_GC_WITH(value_1, tmp_2);
+                                    SNK_CHECK(24); SNK_GC_WITH(tmp_2);
                             value_1 = tmp_2;
                         } else {
                             list<Any> value_2 = py::unset<list<Any>>();
                             if (py::any_is_tuple(o)) {
                                 list<Any> tmp_3 = py::unbox_tuple(o, nullptr);
-                                        SNK_KEEP(tmp_3); SNK_CHECK(24);
-                                        SNK_GC_WITH(value_1, value_2);
-                                value_2 = tmp_3.copy();
-                                        SNK_DROP(tmp_3); SNK_GC_WITH(value_1, value_2);
+                                        SNK_KEEP(tmp_3); SNK_CHECK_GC(24);
+                                value_2 = tmp_3.copy();  SNK_DROP(tmp_3); SNK_GC_WITH(value_2);
                             } else {
                                 value_2 = list<Any>::to_fill();
                             }
-                                    SNK_GC_WITH(value_1, value_2);
+                                    SNK_GC_WITH(value_2);
                             value_1 = value_2;
                         }
                                 SNK_GC_WITH(value_1);
@@ -95,23 +93,21 @@ str shown(Any o)
                             list<Any> value_3 = py::unset<list<Any>>();
                             if (py::any_is_list(o)) {
                                 list<Any> tmp_4 = py::unbox_list(o, nullptr);
-                                        SNK_CHECK(26); SNK_GC_WITH(a, value_3, tmp_4);
+                                        SNK_CHECK(26); SNK_GC_WITH(tmp_4);
                                 value_3 = tmp_4;
                             } else {
                                 list<Any> value_4 = py::unset<list<Any>>();
                                 if (py::any_is_tuple(o)) {
                                     list<Any> tmp_5 = py::unbox_tuple(o, nullptr);
-                                            SNK_KEEP(tmp_5); SNK_CHECK(26);
-                                            SNK_GC_WITH(a, value_3, value_4);
-                                    value_4 = tmp_5.copy();
-                                            SNK_DROP(tmp_5); SNK_GC_WITH(a, value_3, value_4);
+                                            SNK_KEEP(tmp_5); SNK_CHECK_GC(26);
+                                    value_4 = tmp_5.copy();  SNK_DROP(tmp_5); SNK_GC_WITH(value_4);
                                 } else {
                                     value_4 = list<Any>::to_fill();
                                 }
-                                        SNK_GC_WITH(a, value_3, value_4);
+                                        SNK_GC_WITH(value_4);
                                 value_3 = value_4;
                             }
-                                    SNK_GC_WITH(a, value_3);
+                                    SNK_GC_WITH(value_3);
                             list<Any> part_sequence_2 = value_3;
                             if (py::len(part_sequence_2) == 1) {
                                 a = part_sequence_2.unchecked(0);
@@ -121,30 +117,29 @@ str shown(Any o)
                                 return py::format("[", shown_1, "]");
                             }
                         }
-                                SNK_GC_WITH(a);
+                                SNK_GC();
                         if (!matched) {
                             if (py::any_is_list(o) || py::any_is_tuple(o)) {
                                 // L28: [a, *rest]
                                 list<Any> value_5 = py::unset<list<Any>>();
                                 if (py::any_is_list(o)) {
                                     list<Any> tmp_6 = py::unbox_list(o, nullptr);
-                                            SNK_CHECK(28); SNK_GC_WITH(a, value_5, tmp_6);
+                                            SNK_CHECK(28); SNK_GC_WITH(tmp_6);
                                     value_5 = tmp_6;
                                 } else {
                                     list<Any> value_6 = py::unset<list<Any>>();
                                     if (py::any_is_tuple(o)) {
                                         list<Any> tmp_7 = py::unbox_tuple(o, nullptr);
-                                                SNK_KEEP(tmp_7); SNK_CHECK(28);
-                                                SNK_GC_WITH(a, value_5, value_6);
+                                                SNK_KEEP(tmp_7); SNK_CHECK_GC(28);
                                         value_6 = tmp_7.copy();
-                                                SNK_DROP(tmp_7); SNK_GC_WITH(a, value_5, value_6);
+                                                SNK_DROP(tmp_7); SNK_GC_WITH(value_6);
                                     } else {
                                         value_6 = list<Any>::to_fill();
                                     }
-                                            SNK_GC_WITH(a, value_5, value_6);
+                                            SNK_GC_WITH(value_6);
                                     value_5 = value_6;
                                 }
-                                        SNK_GC_WITH(a, value_5);
+                                        SNK_GC_WITH(value_5);
                                 list<Any> part_sequence_3 = value_5;
                                 if (py::len(part_sequence_3) >= 1) {
                                     a = part_sequence_3.unchecked(0);
@@ -178,22 +173,20 @@ str shown(Any o)
                                             if (py::any_is_list(part_value)) {
                                                 list<Any> tmp_10 =
                                                         py::unbox_list(part_value, nullptr);
-                                                        SNK_CHECK(30); SNK_GC_WITH(value_7, tmp_10);
+                                                        SNK_CHECK(30); SNK_GC_WITH(tmp_10);
                                                 value_7 = tmp_10;
                                             } else {
                                                 list<Any> value_8 = py::unset<list<Any>>();
                                                 if (py::any_is_tuple(part_value)) {
                                                     list<Any> tmp_11 =
                                                             py::unbox_tuple(part_value, nullptr);
-                                                            SNK_KEEP(tmp_11); SNK_CHECK(30);
-                                                            SNK_GC_WITH(value_7, value_8);
+                                                            SNK_KEEP(tmp_11); SNK_CHECK_GC(30);
                                                     value_8 = tmp_11.copy();
-                                                            SNK_DROP(tmp_11);
-                                                            SNK_GC_WITH(value_7, value_8);
+                                                            SNK_DROP(tmp_11); SNK_GC_WITH(value_8);
                                                 } else {
                                                     value_8 = list<Any>::to_fill();
                                                 }
-                                                        SNK_GC_WITH(value_7, value_8);
+                                                        SNK_GC_WITH(value_8);
                                                 value_7 = value_8;
                                             }
                                                     SNK_GC_WITH(value_7);
@@ -246,19 +239,17 @@ str kind(Any o)
         // L38: [int(a), str(b)]
         list<Any> value_1 = py::unset<list<Any>>();
         if (py::any_is_list(o)) {
-            list<Any> tmp_1 = py::unbox_list(o, nullptr);
-                    SNK_CHECK(38); SNK_GC_WITH(value_1, tmp_1);
+            list<Any> tmp_1 = py::unbox_list(o, nullptr);  SNK_CHECK(38); SNK_GC_WITH(tmp_1);
             value_1 = tmp_1;
         } else {
             list<Any> value_2 = py::unset<list<Any>>();
             if (py::any_is_tuple(o)) {
-                list<Any> tmp_2 = py::unbox_tuple(o, nullptr);
-                        SNK_KEEP(tmp_2); SNK_CHECK(38); SNK_GC_WITH(value_1, value_2);
-                value_2 = tmp_2.copy();  SNK_DROP(tmp_2); SNK_GC_WITH(value_1, value_2);
+                list<Any> tmp_2 = py::unbox_tuple(o, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
+                value_2 = tmp_2.copy();  SNK_DROP(tmp_2); SNK_GC_WITH(value_2);
             } else {
                 value_2 = list<Any>::to_fill();
             }
-                    SNK_GC_WITH(value_1, value_2);
+                    SNK_GC_WITH(value_2);
             value_1 = value_2;
         }
                 SNK_GC_WITH(value_1);
@@ -288,19 +279,18 @@ str kind(Any o)
             // L40: (int(x), [int(y), *_])
             list<Any> value_4 = py::unset<list<Any>>();
             if (py::any_is_list(o)) {
-                list<Any> tmp_4 = py::unbox_list(o, nullptr);
-                        SNK_CHECK(40); SNK_GC_WITH(value_4, tmp_4);
+                list<Any> tmp_4 = py::unbox_list(o, nullptr);  SNK_CHECK(40); SNK_GC_WITH(tmp_4);
                 value_4 = tmp_4;
             } else {
                 list<Any> value_5 = py::unset<list<Any>>();
                 if (py::any_is_tuple(o)) {
                     list<Any> tmp_5 = py::unbox_tuple(o, nullptr);
-                            SNK_KEEP(tmp_5); SNK_CHECK(40); SNK_GC_WITH(value_4, value_5);
-                    value_5 = tmp_5.copy();  SNK_DROP(tmp_5); SNK_GC_WITH(value_4, value_5);
+                            SNK_KEEP(tmp_5); SNK_CHECK_GC(40);
+                    value_5 = tmp_5.copy();  SNK_DROP(tmp_5); SNK_GC_WITH(value_5);
                 } else {
                     value_5 = list<Any>::to_fill();
                 }
-                        SNK_GC_WITH(value_4, value_5);
+                        SNK_GC_WITH(value_5);
                 value_4 = value_5;
             }
                     SNK_GC_WITH(value_4);
@@ -313,20 +303,18 @@ str kind(Any o)
                         list<Any> value_6 = py::unset<list<Any>>();
                         if (py::any_is_list(part_item_4)) {
                             list<Any> tmp_6 = py::unbox_list(part_item_4, nullptr);
-                                    SNK_CHECK(40); SNK_GC_WITH(value_6, tmp_6);
+                                    SNK_CHECK(40); SNK_GC_WITH(tmp_6);
                             value_6 = tmp_6;
                         } else {
                             list<Any> value_7 = py::unset<list<Any>>();
                             if (py::any_is_tuple(part_item_4)) {
                                 list<Any> tmp_7 = py::unbox_tuple(part_item_4, nullptr);
-                                        SNK_KEEP(tmp_7); SNK_CHECK(40);
-                                        SNK_GC_WITH(value_6, value_7);
-                                value_7 = tmp_7.copy();
-                                        SNK_DROP(tmp_7); SNK_GC_WITH(value_6, value_7);
+                                        SNK_KEEP(tmp_7); SNK_CHECK_GC(40);
+                                value_7 = tmp_7.copy();  SNK_DROP(tmp_7); SNK_GC_WITH(value_7);
                             } else {
                                 value_7 = list<Any>::to_fill();
                             }
-                                    SNK_GC_WITH(value_6, value_7);
+                                    SNK_GC_WITH(value_7);
                             value_6 = value_7;
                         }
                                 SNK_GC_WITH(value_6);
@@ -359,18 +347,18 @@ str kind(Any o)
                 list<Any> value_9 = py::unset<list<Any>>();
                 if (py::any_is_list(o)) {
                     list<Any> tmp_8 = py::unbox_list(o, nullptr);
-                            SNK_CHECK(42); SNK_GC_WITH(value_9, tmp_8);
+                            SNK_CHECK(42); SNK_GC_WITH(tmp_8);
                     value_9 = tmp_8;
                 } else {
                     list<Any> value_10 = py::unset<list<Any>>();
                     if (py::any_is_tuple(o)) {
                         list<Any> tmp_9 = py::unbox_tuple(o, nullptr);
-                                SNK_KEEP(tmp_9); SNK_CHECK(42); SNK_GC_WITH(value_9, value_10);
-                        value_10 = tmp_9.copy();  SNK_DROP(tmp_9); SNK_GC_WITH(value_9, value_10);
+                                SNK_KEEP(tmp_9); SNK_CHECK_GC(42);
+                        value_10 = tmp_9.copy();  SNK_DROP(tmp_9); SNK_GC_WITH(value_10);
                     } else {
                         value_10 = list<Any>::to_fill();
                     }
-                            SNK_GC_WITH(value_9, value_10);
+                            SNK_GC_WITH(value_10);
                     value_9 = value_10;
                 }
                         SNK_GC_WITH(value_9);
@@ -388,20 +376,18 @@ str kind(Any o)
                     list<Any> value_11 = py::unset<list<Any>>();
                     if (py::any_is_list(o)) {
                         list<Any> tmp_10 = py::unbox_list(o, nullptr);
-                                SNK_CHECK(44); SNK_GC_WITH(value_11, tmp_10);
+                                SNK_CHECK(44); SNK_GC_WITH(tmp_10);
                         value_11 = tmp_10;
                     } else {
                         list<Any> value_12 = py::unset<list<Any>>();
                         if (py::any_is_tuple(o)) {
                             list<Any> tmp_11 = py::unbox_tuple(o, nullptr);
-                                    SNK_KEEP(tmp_11); SNK_CHECK(44);
-                                    SNK_GC_WITH(value_11, value_12);
-                            value_12 = tmp_11.copy();
-                                    SNK_DROP(tmp_11); SNK_GC_WITH(value_11, value_12);
+                                    SNK_KEEP(tmp_11); SNK_CHECK_GC(44);
+                            value_12 = tmp_11.copy();  SNK_DROP(tmp_11); SNK_GC_WITH(value_12);
                         } else {
                             value_12 = list<Any>::to_fill();
                         }
-                                SNK_GC_WITH(value_11, value_12);
+                                SNK_GC_WITH(value_12);
                         value_11 = value_12;
                     }
                             SNK_GC_WITH(value_11);
@@ -430,20 +416,18 @@ str kind(Any o)
                         list<Any> value_13 = py::unset<list<Any>>();
                         if (py::any_is_list(o)) {
                             list<Any> tmp_12 = py::unbox_list(o, nullptr);
-                                    SNK_CHECK(46); SNK_GC_WITH(value_13, tmp_12);
+                                    SNK_CHECK(46); SNK_GC_WITH(tmp_12);
                             value_13 = tmp_12;
                         } else {
                             list<Any> value_14 = py::unset<list<Any>>();
                             if (py::any_is_tuple(o)) {
                                 list<Any> tmp_13 = py::unbox_tuple(o, nullptr);
-                                        SNK_KEEP(tmp_13); SNK_CHECK(46);
-                                        SNK_GC_WITH(value_13, value_14);
-                                value_14 = tmp_13.copy();
-                                        SNK_DROP(tmp_13); SNK_GC_WITH(value_13, value_14);
+                                        SNK_KEEP(tmp_13); SNK_CHECK_GC(46);
+                                value_14 = tmp_13.copy();  SNK_DROP(tmp_13); SNK_GC_WITH(value_14);
                             } else {
                                 value_14 = list<Any>::to_fill();
                             }
-                                    SNK_GC_WITH(value_13, value_14);
+                                    SNK_GC_WITH(value_14);
                             value_13 = value_14;
                         }
                                 SNK_GC_WITH(value_13);
@@ -460,20 +444,19 @@ str kind(Any o)
                             list<Any> value_15 = py::unset<list<Any>>();
                             if (py::any_is_list(o)) {
                                 list<Any> tmp_14 = py::unbox_list(o, nullptr);
-                                        SNK_CHECK(48); SNK_GC_WITH(value_15, tmp_14);
+                                        SNK_CHECK(48); SNK_GC_WITH(tmp_14);
                                 value_15 = tmp_14;
                             } else {
                                 list<Any> value_16 = py::unset<list<Any>>();
                                 if (py::any_is_tuple(o)) {
                                     list<Any> tmp_15 = py::unbox_tuple(o, nullptr);
-                                            SNK_KEEP(tmp_15); SNK_CHECK(48);
-                                            SNK_GC_WITH(value_15, value_16);
+                                            SNK_KEEP(tmp_15); SNK_CHECK_GC(48);
                                     value_16 = tmp_15.copy();
-                                            SNK_DROP(tmp_15); SNK_GC_WITH(value_15, value_16);
+                                            SNK_DROP(tmp_15); SNK_GC_WITH(value_16);
                                 } else {
                                     value_16 = list<Any>::to_fill();
                                 }
-                                        SNK_GC_WITH(value_15, value_16);
+                                        SNK_GC_WITH(value_16);
                                 value_15 = value_16;
                             }
                                     SNK_GC_WITH(value_15);
@@ -503,19 +486,17 @@ Int walk(Any x)
         // L55: []
         list<Any> value_1 = py::unset<list<Any>>();
         if (py::any_is_list(x)) {
-            list<Any> tmp_1 = py::unbox_list(x, nullptr);
-                    SNK_CHECK(55); SNK_GC_WITH(value_1, tmp_1);
+            list<Any> tmp_1 = py::unbox_list(x, nullptr);  SNK_CHECK(55); SNK_GC_WITH(tmp_1);
             value_1 = tmp_1;
         } else {
             list<Any> value_2 = py::unset<list<Any>>();
             if (py::any_is_tuple(x)) {
-                list<Any> tmp_2 = py::unbox_tuple(x, nullptr);
-                        SNK_KEEP(tmp_2); SNK_CHECK(55); SNK_GC_WITH(value_1, value_2);
-                value_2 = tmp_2.copy();  SNK_DROP(tmp_2); SNK_GC_WITH(value_1, value_2);
+                list<Any> tmp_2 = py::unbox_tuple(x, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(55);
+                value_2 = tmp_2.copy();  SNK_DROP(tmp_2); SNK_GC_WITH(value_2);
             } else {
                 value_2 = list<Any>::to_fill();
             }
-                    SNK_GC_WITH(value_1, value_2);
+                    SNK_GC_WITH(value_2);
             value_1 = value_2;
         }
                 SNK_GC_WITH(value_1);
@@ -531,19 +512,18 @@ Int walk(Any x)
             // L57: [first, *rest]
             list<Any> value_3 = py::unset<list<Any>>();
             if (py::any_is_list(x)) {
-                list<Any> tmp_3 = py::unbox_list(x, nullptr);
-                        SNK_CHECK(57); SNK_GC_WITH(value_3, tmp_3);
+                list<Any> tmp_3 = py::unbox_list(x, nullptr);  SNK_CHECK(57); SNK_GC_WITH(tmp_3);
                 value_3 = tmp_3;
             } else {
                 list<Any> value_4 = py::unset<list<Any>>();
                 if (py::any_is_tuple(x)) {
                     list<Any> tmp_4 = py::unbox_tuple(x, nullptr);
-                            SNK_KEEP(tmp_4); SNK_CHECK(57); SNK_GC_WITH(value_3, value_4);
-                    value_4 = tmp_4.copy();  SNK_DROP(tmp_4); SNK_GC_WITH(value_3, value_4);
+                            SNK_KEEP(tmp_4); SNK_CHECK_GC(57);
+                    value_4 = tmp_4.copy();  SNK_DROP(tmp_4); SNK_GC_WITH(value_4);
                 } else {
                     value_4 = list<Any>::to_fill();
                 }
-                        SNK_GC_WITH(value_3, value_4);
+                        SNK_GC_WITH(value_4);
                 value_3 = value_4;
             }
                     SNK_GC_WITH(value_3);

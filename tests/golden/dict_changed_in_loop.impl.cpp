@@ -107,8 +107,7 @@ void main()
                         if (how == 0) {
                             {
                                 auto&& held = d->value;  SNK_KEEP(held);
-                                for (std::pair<Int, str> k_item_1 : held) {
-                                            SNK_GC_WITH(k, k_item_1);
+                                for (std::pair<Int, str> k_item_1 : held) {  SNK_GC_WITH(k_item_1);
                                     k = k_item_1;  SNK_POLL(35);
                                     seen->value += 1;
                                     change();  SNK_CHECK(37);
@@ -119,7 +118,7 @@ void main()
                             {
                                 auto&& held_2 = d->value.keys();  SNK_KEEP(held_2);
                                 for (std::pair<Int, str> k_item_2 : held_2) {
-                                            SNK_GC_WITH(k, k_item_2);
+                                            SNK_GC_WITH(k_item_2);
                                     k = k_item_2;  SNK_POLL(39);
                                     seen->value += 1;
                                     change();  SNK_CHECK(41);
@@ -131,7 +130,7 @@ void main()
                             if (how == 2) {
                                 {
                                     auto&& held_3 = d->value.values();  SNK_KEEP(held_3);
-                                    for (Int v_item_1 : held_3) {  SNK_GC_WITH(v, v_item_1);
+                                    for (Int v_item_1 : held_3) {  SNK_GC_WITH(v_item_1);
                                         v = v_item_1;  SNK_POLL(43);
                                         seen->value += v;
                                         change();  SNK_CHECK(45);
@@ -142,7 +141,7 @@ void main()
                                 {
                                     auto&& held_4 = d->value.items();  SNK_KEEP(held_4);
                                     for (std::pair<std::pair<Int, str>, Int> item47_24 : held_4) {
-                                                SNK_GC_WITH(k, v, item47_24); SNK_POLL(47);
+                                                SNK_GC_WITH(item47_24); SNK_POLL(47);
                                         // L47: for k, v in d.items():
                                         std::pair<std::pair<Int, str>, Int> values_1 = item47_24;
                                         k = values_1.first;
@@ -157,7 +156,7 @@ void main()
                                 {
                                     auto&& held_5 = d->value;  SNK_KEEP(held_5);
                                     for (std::pair<Int, str> counted51_32 : held_5) {
-                                                SNK_GC_WITH(k, counted51_32); SNK_POLL(51);
+                                                SNK_GC_WITH(counted51_32); SNK_POLL(51);
                                         // L51: for i, k in enumerate(d):
                                         std::pair<Int, std::pair<Int, str>> values_2 =
                                                 std::pair<Int, std::pair<Int, str>>{count51_32,
@@ -184,9 +183,9 @@ void main()
                                 py::print(comp);  SNK_DROP(comp);
                             } else if (how == 6) {
                                 {
-                                    auto held_7 = d->value;
+                                    auto&& held_7 = d->value;
                                     for (std::pair<Int, str> k_item_3 : held_7) {
-                                                SNK_GC_WITH(k, held_7, k_item_3);
+                                                SNK_GC_WITH(k_item_3);
                                         k = k_item_3;  SNK_POLL(57);
                                         seen->value += 1;
                                         change();  SNK_CHECK(59);
@@ -198,14 +197,14 @@ void main()
                                 {
                                     auto&& held_8 = d->value;  SNK_KEEP(held_8);
                                     for (std::pair<Int, str> k_item_4 : held_8) {
-                                                SNK_GC_WITH(k, v, k_item_4);
+                                                SNK_GC_WITH(k_item_4);
                                         k = k_item_4;  SNK_POLL(62);
                                         {
                                             auto held_9 = d->value.values();
                                             for (Int v_item_2 : held_9) {
                                                 v = v_item_2;  SNK_POLL(63);
                                                 seen->value += v;
-                                                        SNK_GC_BIG_WITH(seen->value, k, v, held_9);
+                                                        SNK_GC_BIG_WITH(seen->value, held_9);
                                             }
                                         }
                                         change();  SNK_CHECK(65);

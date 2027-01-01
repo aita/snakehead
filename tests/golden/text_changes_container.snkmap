@@ -112,17 +112,17 @@ f 175 389 53 attempt
 405 104 W.xs = [Item(i + 1) for i in range(5)]
 414 105 W.d = {i: Item(i) for i in range(5)}
 424 106 W.k = {Item(i): i for i in range(4)} if k == 15 else {}
-440 107 W.how = how
-441 108 W.calls = 0
-443 109 try:
-445 110 r = attempt(k)
-l 444 447
-449 112 r = f"{type(e).__name__} {e}"
-l 448 452
-453 113 W.calls = 99
-454 114 print(how, k, r[:300], len(W.xs), len(W.d))
-f 393 460 99 main
-463 31 W = World()
-471 117 main()
-f 464 472 1 <module>
-476 31 W = World()
+439 107 W.how = how
+440 108 W.calls = 0
+442 109 try:
+444 110 r = attempt(k)
+l 443 446
+448 112 r = f"{type(e).__name__} {e}"
+l 447 451
+452 113 W.calls = 99
+453 114 print(how, k, r[:300], len(W.xs), len(W.d))
+f 393 459 99 main
+462 31 W = World()
+470 117 main()
+f 463 471 1 <module>
+475 31 W = World()

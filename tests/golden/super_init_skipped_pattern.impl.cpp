@@ -265,11 +265,11 @@ void main()
     Int k;
     if (!matched) {
         k = py::small(subject->k);
-        py::print("quiet", k);  SNK_CHECK(119); SNK_GC_WITH(k);
+        py::print("quiet", k);  SNK_CHECK_GC(119);
     }
     {
         auto&& held_2 = list<Int>{0, 1};  SNK_KEEP(held_2);
-        for (Int k_item_1 : held_2) {  SNK_GC_WITH(k, k_item_1);
+        for (Int k_item_1 : held_2) {  SNK_GC_WITH(k_item_1);
             k = k_item_1;  SNK_POLL(120); SNK_KEEP(child_obj);
             Base* d = py::init(child_obj.make(), k);  SNK_CHECK(121);
             // L123: Base(n=0)

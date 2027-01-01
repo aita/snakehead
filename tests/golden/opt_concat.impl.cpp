@@ -361,7 +361,7 @@ str named(Int n)
     str held_read132_11 = s;
     Int held_read132_19 = n;
     Int tmp_1 = py::int_text(held_read132_19);
-            SNK_CHECK(132); SNK_GC_WITH(n, s, held_read132_11, held_read132_19, tmp_1);
+            SNK_CHECK(132); SNK_GC_WITH(n, held_read132_11, held_read132_19, tmp_1);
     s = "t";
     n = n + 1;  SNK_ROOTS(n, s);
     str value_1 = py::format(held_read132_11, tmp_1, s, s, n, n, ".");

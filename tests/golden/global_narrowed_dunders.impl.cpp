@@ -135,7 +135,7 @@ Int Clearing::make(Int w)
         // L87: c = (cls(), cur.k)
         Clearing* new_0_Clearing = snk_h_new_0_Clearing_0();  SNK_CHECK(87);
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 87);
-                SNK_GC_WITH(w, new_0_Clearing);
+                SNK_GC_WITH(new_0_Clearing);
         std::pair<Clearing*, Int> c = std::pair<Clearing*, Int>{new_0_Clearing,
                 py::not_none(global_narrowed_dunders::cur)->k};
         return std::get<1>(c);

@@ -202,9 +202,9 @@ Any churn()
     Any index = py::dyn::unbound();
     Any more = py::dyn::unbound();
     list<Any> comp = list<Any>::to_fill();
-    for (std::int64_t i_2 = 0; i_2 < 300; ) {  SNK_GC_WITH(kept, index, more, comp); SNK_POLL(82);
+    for (std::int64_t i_2 = 0; i_2 < 300; ) {  SNK_GC_WITH(index, more, comp); SNK_POLL(82);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 300, 1);
-        for (; i_2 < i_end_1_2; i_2++) {  SNK_GC_WITH(kept, index, more, comp);
+        for (; i_2 < i_end_1_2; i_2++) {  SNK_GC_WITH(index, more, comp);
             // L82: [Node(i) for i in range(300)]
             Any tmp_1 = py::box(py::init(py::make<Node>(), py::box(Int(i_2))));  SNK_CHECK(82);
             comp.append(tmp_1);  SNK_CHECK(82);

@@ -105,10 +105,10 @@ void garbage()
     py::stack<Vector<Obj*>> vector_obj;  SNK_ROOTS(vector_obj, (list<Held<Eq*>*>) held);
     Vector<Obj*>* v = py::init_rooted(vector_obj.make(), 2);  SNK_CHECK_GC(240);
     list<Held<Eq*>*> held = list<Held<Eq*>*>::to_fill();  SNK_KEEP(held);
-    Obj* o = nullptr;
-    for (std::int64_t i = 0; i < 300; ) {  SNK_GC_WITH(o); SNK_POLL(242);
+    Obj* o;
+    for (std::int64_t i = 0; i < 300; ) {  SNK_GC_POLL(242);
         const std::int64_t i_end_1 = py::range_block_end(i, 300, 1);
-        for (; i < i_end_1; i++) {  SNK_GC_WITH(o);
+        for (; i < i_end_1; i++) {  SNK_GC();
             v->append(py::init(py::make<Obj>(), i));  SNK_CHECK(243);
             o = v->at(i);  SNK_CHECK(244);
             if (o != none) {
@@ -123,7 +123,7 @@ void garbage()
         }
     }
     Int t = 0;
-    while (true) {  SNK_GC_WITH(o, t); SNK_POLL(249);
+    while (true) {  SNK_GC_WITH(t); SNK_POLL(249);
         o = v->remove_first();  SNK_CHECK(250);
         if (o == none) {
             break;
@@ -272,8 +272,7 @@ str lambda_closure_16::operator()(Eq* x)
     if (x == none) {
         value_1 = "none";
     } else {  SNK_ROOTS(x);
-        str tmp_1 = py::to_str(Int(x->v));
-                SNK_DROP(x); SNK_CHECK(282); SNK_GC_WITH(value_1, tmp_1);
+        str tmp_1 = py::to_str(Int(x->v));  SNK_DROP(x); SNK_CHECK(282); SNK_GC_WITH(tmp_1);
         value_1 = tmp_1;
     }
     return value_1;
@@ -288,7 +287,7 @@ str lambda_closure_17::operator()(Optional<Int> x)
     if (x == none) {
         value_1 = "none";
     } else {  SNK_ROOTS(x);
-        str tmp_1 = py::to_str(*x);  SNK_DROP(x); SNK_CHECK(282); SNK_GC_WITH(value_1, tmp_1);
+        str tmp_1 = py::to_str(*x);  SNK_DROP(x); SNK_CHECK(282); SNK_GC_WITH(tmp_1);
         value_1 = tmp_1;
     }
     return value_1;

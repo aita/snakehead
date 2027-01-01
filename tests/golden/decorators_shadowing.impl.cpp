@@ -243,7 +243,7 @@ Int inner_closure_15::operator()(Int x)
 
     if (n == 0) {
         // L85: return -f(x)
-        Int result_1 = f(x);  SNK_CHECK(85); SNK_GC_WITH(x, result_1);
+        Int result_1 = f(x);  SNK_CHECK(85); SNK_GC_WITH(result_1);
         return -result_1;
     }
     // L86: return f(x) // n + int(scale)
