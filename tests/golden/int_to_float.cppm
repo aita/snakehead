@@ -8,6 +8,7 @@
 // Each value printed here is a float on both sides, so CPython and the compiled program agree.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -21,7 +22,7 @@ import snakehead;
 namespace snk::int_to_float {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::Optional;
+using py::Object, py::Optional;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -86,10 +87,10 @@ struct Mover : Object {
 SNK_SMALL double scale(double v, double k = 2.0);
 
 // L26: def half(n: int) -> float:
-SNK_SMALL double half(Int n);
+SNK_SMALL double half(std::int64_t n);
 
 // L32: def maybe(n: int) -> float | None:
-SNK_SMALL Optional<double> maybe(Int n);
+SNK_SMALL Optional<double> maybe(std::int64_t n);
 
 // L38: def main() -> None:
 void main();

@@ -31,24 +31,19 @@ Int A::v()
 SNK_SMALL Int A::w()
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1)) {
-        while (true) {
-            const py::Descriptor* type_1 = py::type_of(this);
-            if (type_1 == &A::descriptor) {
-                return Int(5);
-            }
-            if (type_1 == &B::descriptor) {
-                return Int(5);
-            }
-            if (type_1 == &C::descriptor) {
-                return Int(6);
-            }
-            break;
+    while (true) {
+        const py::Descriptor* type_1 = py::type_of(this);
+        if (type_1 == &A::descriptor) {
+            return Int(5);
         }
+        if (type_1 == &B::descriptor) {
+            return Int(5);
+        }
+        if (type_1 == &C::descriptor) {
+            return Int(6);
+        }
+        break;
     }
-    static constexpr py::Function fn_{"w", snk_file_, 9};
-    SNK_FRAME(Int);
-    SNK_ENTER();
     return v();
 }
 
@@ -67,8 +62,7 @@ std::tuple<Int, Int, bool, Int> f(B* o)
     static constinit const py::dyn::Site site_zz_1{"zz"};
     // L23: return o.v(), o.w(), hasattr(o, "v"), getattr(o, "zz", 1)
     Int v_1 = o->v();
-    Int w_1 = o->w();  SNK_CHECK(23);
-            SNK_ROOTS(o, v_1, w_1, (Any) tmp_1, (Any) tmp_3, (Int) tmp_4);
+    Int w_1 = o->w();  SNK_ROOTS(o, v_1, w_1, (Any) tmp_1, (Any) tmp_3, (Int) tmp_4);
     Any tmp_1 = py::box(py::dyn::hasattr_of(site_v_1, py::box(o)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
     bool tmp_2 = py::unbox_bool(tmp_1, nullptr);  SNK_DROP(tmp_1); SNK_CHECK_GC(23);
@@ -92,7 +86,7 @@ void snk_h_top()
             SNK_KEEP(f_1); SNK_CHECK_GC(26);
     std::tuple<Int, Int, bool, Int> f_2 = dynamic_generic_base::f(py::make<C>());
             SNK_KEEP(f_2); SNK_CHECK(26);
-    Int w_1 = b_obj.make()->w();  SNK_KEEP(w_1); SNK_CHECK_GC(26);
+    Int w_1 = b_obj.make()->w();  SNK_KEEP(w_1); SNK_GC();
     py::print(f_1, f_2, w_1);  SNK_DROP(f_1, f_2); SNK_CHECK_GC(26);
 }
 
@@ -121,20 +115,19 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void A::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(A, "A", "__main__");
+const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<A>};
 
 void B::trace_fields(py::Tracer& t) const
 {
     A::trace_fields(t);
 }
 
-const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
-        &B::descriptor};
+const py::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0, &B::descriptor};
 const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
         py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<B>, 1, py::ancestors<A>};
@@ -144,8 +137,7 @@ void C::trace_fields(py::Tracer& t) const
     B::trace_fields(t);
 }
 
-const py::GcType C::gc_type{sizeof(C), &py::trace_object<C>, B::gc_type.finalize, false, 0,
-        &C::descriptor};
+const py::GcType C::gc_type{sizeof(C), nullptr, B::gc_type.finalize, false, 0, &C::descriptor};
 const py::Descriptor C::descriptor{"C", &B::descriptor, &C::gc_type, "__main__",
         py::type_id("__main__", "C"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<C>, 2, py::ancestors<A, B>};
@@ -159,7 +151,7 @@ static const py::dyn::Method snk_dyn_A_methods_[] = {
          return py::box(static_cast<A*>(o)->w()); }},
 };
 static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 2,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<A>())); }, "A", 0, nullptr, 0,
         &py::dyn::clone_object<A>};

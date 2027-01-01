@@ -35,11 +35,11 @@ l 177 180
 211 201 thrown = e
 file dynamic_yield_from_iter.cppm dynamic_yield_from_iter.py
 33 9 class Tree:
-49 30 class Loud(Tree):
-69 38 def sent(t: Tree) -> Generator[int, int, int]:
-105 43 def always(t: "Tree | None") -> Iterator[int]:
-141 15 def __iter__(self) -> Iterator[int]:
-188 31 def __iter__(self) -> Iterator[int]:
+48 30 class Loud(Tree):
+68 38 def sent(t: Tree) -> Generator[int, int, int]:
+104 43 def always(t: "Tree | None") -> Iterator[int]:
+140 15 def __iter__(self) -> Iterator[int]:
+187 31 def __iter__(self) -> Iterator[int]:
 file dynamic_yield_from_iter.impl.cpp dynamic_yield_from_iter.py
 39 39 yield from t
 c 33 62 38 sent
@@ -123,6 +123,6 @@ l 783 787
 l 788 789
 f 561 791 1 <module>
 795 0 
-g 934
-g 940
-g 959
+g 933
+g 939
+g 957

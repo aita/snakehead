@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file dynamic_match_args_dataclass.cppm dynamic_match_args_dataclass.py
 27 4 class Base:
-37 9 class D(Base): c: int = 5
-50 11 class E(Base): c: int = 5
-62 13 class G(D): __match_args__ = ("b",)
+36 9 class D(Base): c: int = 5
+49 11 class E(Base): c: int = 5
+61 13 class G(D): __match_args__ = ("b",)
 file dynamic_match_args_dataclass.impl.cpp dynamic_match_args_dataclass.py
 37 14 def f(x):
 43 15 match x:

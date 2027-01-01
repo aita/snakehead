@@ -1,0 +1,6 @@
+# The finalizer check: its host module and driver.
+
+[host]
+main = "greedy_run.cpp"
+sources = ["greedy.cppm"]
+stubs = ["greedy.snkstub"]

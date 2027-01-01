@@ -28,4 +28,4 @@ def nested(a: Any) -> Any: may raise TypeError, AttributeError, ValueError, Inde
 def attempt(f: Any, _dyn_args: tuple[Any, ...]) -> None: may raise UnicodeEncodeError, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, UnboundLocalError; may allocate; escapes f, _dyn_args
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, UnicodeEncodeError, UnboundLocalError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, UnicodeEncodeError, UnboundLocalError; may allocate
-cpp-interface dfbfb7a630421cbe2705c22ea833d41c
+cpp-interface 0131fb650f6b9d61517997dad316774c

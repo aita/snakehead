@@ -28,12 +28,11 @@ export namespace snk::dynamic_override_defaults {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L7: def label(self):
     SNK_SMALL str label();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L11: class B(A):

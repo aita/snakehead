@@ -1,0 +1,7 @@
+# The roster test: register= as a list, of the modules a host may use by name.
+
+[exports]
+modules = ["roster", "kit.tools"]
+
+[host]
+main = "roster_run.cpp"

@@ -60,33 +60,33 @@ f 179 194 71 caught
 197 49 calls = 0
 202 50 level = 3
 206 78 print([in_set(k) for k in range(8)], [in_list(k) for k in range(8)], in_set(10**20), in_set(-(10**30)))
-244 79 print(word("if"), word("fo"), word("for"), word(""), word("a longer word than sixty-four characters, which is no short literal of the runtime's"))
-251 80 print(in_dict("a"), in_dict("c"), item("s"), item("n"), name(1), name(-3), ratio(1), ratio(5), maybe("x"), maybe("y"), maybe(""))
-267 81 print(flag("yes"), flag("no"), near(0.5), near(-0.0), near(float("nan")), near(float("inf")), twice("a"), twice("b"))
-281 82 print(called(3) in {1, 2, 3}, called(4) in [1, 2, 3], {1: "x", 5: "y"}.get(called(5)), calls)
-291 83 print(level in {1, 2, 3}, level in [4, 5], {3: "three"}[level])
-297 84 print(char_kinds("(a + b) - [c]\t"))
-303 85 print(caught("a"), caught("zz"), caught(""))
-307 86 for w in ("one", "two"):
-316 87 if w in {"one"}:
-318 88 print("just one")
-322 89 elif w not in {"three": 3, "four": 4}:
-324 90 print("neither")
-331 91 try:
-333 92 print(item("missing"))
-l 332 335
-336 94 print("KeyError", e)
-l 336 337
-338 95 try:
-340 96 print(name(7))
-l 339 342
-343 98 print("KeyError", e)
-l 343 344
-347 99 print("a" in {"a", "b"}, "c" in ["a", "b"], {"a": 1}.get("a"), {"a": 1}.get("b"), 3 in {3, 4}, {1: "x"}[1])
-356 100 try:
-358 101 print({"a": 1, "it's": 2}["missing"])
-l 357 361
-363 103 print("KeyError", e, repr(e))
-l 362 366
-f 198 367 1 <module>
-371 49 calls = 0
+243 79 print(word("if"), word("fo"), word("for"), word(""), word("a longer word than sixty-four characters, which is no short literal of the runtime's"))
+250 80 print(in_dict("a"), in_dict("c"), item("s"), item("n"), name(1), name(-3), ratio(1), ratio(5), maybe("x"), maybe("y"), maybe(""))
+266 81 print(flag("yes"), flag("no"), near(0.5), near(-0.0), near(float("nan")), near(float("inf")), twice("a"), twice("b"))
+280 82 print(called(3) in {1, 2, 3}, called(4) in [1, 2, 3], {1: "x", 5: "y"}.get(called(5)), calls)
+290 83 print(level in {1, 2, 3}, level in [4, 5], {3: "three"}[level])
+296 84 print(char_kinds("(a + b) - [c]\t"))
+302 85 print(caught("a"), caught("zz"), caught(""))
+306 86 for w in ("one", "two"):
+315 87 if w in {"one"}:
+317 88 print("just one")
+321 89 elif w not in {"three": 3, "four": 4}:
+323 90 print("neither")
+330 91 try:
+332 92 print(item("missing"))
+l 331 334
+335 94 print("KeyError", e)
+l 335 336
+337 95 try:
+339 96 print(name(7))
+l 338 341
+342 98 print("KeyError", e)
+l 342 343
+346 99 print("a" in {"a", "b"}, "c" in ["a", "b"], {"a": 1}.get("a"), {"a": 1}.get("b"), 3 in {3, 4}, {1: "x"}[1])
+355 100 try:
+357 101 print({"a": 1, "it's": 2}["missing"])
+l 356 360
+362 103 print("KeyError", e, repr(e))
+l 361 365
+f 198 366 1 <module>
+370 49 calls = 0

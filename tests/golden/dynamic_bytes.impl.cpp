@@ -264,8 +264,40 @@ SNK_SMALL str pair(std::pair<bytes, Int> x)
 // L89: def rest(*xs: bytes) -> int:
 Int rest(tuple_of<Any> xs)
 {
-    SNK_DEF("rest", 89, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool left_1 = false;
+            std::int64_t sum_of_comp_90 = 0;
+            for (std::int64_t i_1 = 0; i_1 < py::dyn::quick_size(xs); i_1++) {
+                if (py::quick_poll()) {
+                    left_1 = true;
+                    break;
+                }
+                const std::int64_t sum_of_comp_90_2 = sum_of_comp_90;
+                const Any x_1 = py::dyn::quick_item(xs, i_1);
+                std::int64_t size_1 = 0;
+                if (!py::dyn::quick_length(x_1, size_1)) {
+                    left_1 = true;
+                    break;
+                }
+                std::int64_t n_1 = 0;
+                if (!py::quick_add(sum_of_comp_90_2, size_1, n_1)) {
+                    left_1 = true;
+                    break;
+                }
+                sum_of_comp_90 = n_1;
+                continue;
+            }
+            if (left_1)
+                break;
+            const std::int64_t sum_of_comp_90_3 = sum_of_comp_90;
+            return Int(sum_of_comp_90_3);
+        }
+    }
+    static constexpr py::Function fn_{"rest", snk_file_, 89};
+    SNK_FRAME(Int);
+    SNK_ENTER();
     // L90: return sum([len(x) for x in xs])
     Int sum_of_comp = 0;  SNK_ROOTS(xs, sum_of_comp, (Any) x);
     for (Any x : xs) {  SNK_KEEP(x); SNK_GC_POLL(90);
@@ -289,11 +321,11 @@ SNK_SMALL bytes make(Int k)
 // L97: def parts() -> list[bytes]:
 SNK_SMALL list<bytes> parts()
 {
-    SNK_DEF("parts", 97, list<bytes>);  SNK_ROOTS((list<bytes>) tmp_1);
+    SNK_DEF("parts", 97, list<bytes>);
 
     // L98: return b"a,b,c".split(b",")
     list<bytes> tmp_1 = py::bytes_literal<"a,b,c">().split(py::bytes_literal<",">());
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(98);
+            SNK_CHECK(98); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

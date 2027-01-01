@@ -29,7 +29,6 @@ export namespace snk::dynamic_named_arguments {
 struct Whole : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L13: def __round__(self, n=None):
     SNK_SMALL Any snk_u_ZuZuround_Zu(Any n = Any());
@@ -37,7 +36,7 @@ struct Whole : Object {
     // L16: def __pow__(self, e, m=None):
     SNK_SMALL std::tuple<str, Any, Any> snk_u_ZuZupow_Zu(Any e, Any m = Any());
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L5: def attempt(f):

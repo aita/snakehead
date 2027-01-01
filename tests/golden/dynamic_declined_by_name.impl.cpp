@@ -221,22 +221,22 @@ SNK_SMALL bool M::snk_u_ZuZule_Zu(std::variant<M*, Int> o)
 // L35: def div(a, b):
 SNK_SMALL Int div(A* a, A* b)
 {
-    SNK_DEF("div", 35, Int);  SNK_ROOTS(a, b, (Int) _truediv_1);
+    SNK_DEF("div", 35, Int);  SNK_ROOTS(b, (Int) _truediv_1);
 
     // L36: return a / b
     Int _truediv_1 = a->operator/(std::variant<A*, Int>{std::in_place_index<0>, b});
-            SNK_KEEP(_truediv_1); SNK_DROP(a, b); SNK_CHECK_GC(36);
+            SNK_KEEP(_truediv_1); SNK_DROP(b); SNK_CHECK_GC(36);
     return _truediv_1;
 }
 
 // L35: def div(a, b):
 Int snk_h_ov200_div(A* a, Int b)
 {
-    SNK_DEF("div", 35, Int);  SNK_ROOTS(a, b, (Int) _truediv_1);
+    SNK_DEF("div", 35, Int);  SNK_ROOTS(b, (Int) _truediv_1);
 
     // L36: return a / b
     Int _truediv_1 = a->operator/(std::variant<A*, Int>{std::in_place_index<1>, b});
-            SNK_KEEP(_truediv_1); SNK_DROP(a, b); SNK_CHECK_GC(36);
+            SNK_KEEP(_truediv_1); SNK_DROP(b); SNK_CHECK_GC(36);
     return _truediv_1;
 }
 
@@ -256,10 +256,10 @@ SNK_SMALL bool add(A* a, Int b)
 // L43: def less(a, b):
 SNK_SMALL bool less(T* a, T* b)
 {
-    SNK_DEF("less", 43, bool);  SNK_ROOTS(a);
+    SNK_DEF("less", 43, bool);
 
     // L44: return a < b
-    bool _lt_1 = a->snk_u_ZuZult_Zu(b);  SNK_DROP(a); SNK_CHECK_GC(44);
+    bool _lt_1 = a->snk_u_ZuZult_Zu(b);  SNK_CHECK_GC(44);
     return _lt_1;
 }
 
@@ -338,9 +338,9 @@ SNK_SMALL Any taken(Any o)
 {
     SNK_DEF("taken", 104, Any);
 
-    static constinit const py::dyn::Site site_eq_1{"__eq__"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_eq_1{"__eq__"};
     // L105: return o.__eq__
-    Any tmp_1 = py::dyn::getattr(site_eq_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(105);
+    Any tmp_1 = py::dyn::getattr(site_eq_1, o);  SNK_CHECK(105); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -482,26 +482,21 @@ void snk_h_start()
 void A::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType A::gc_type{sizeof(A), &py::trace_object<A>, nullptr, false, 0, &A::descriptor};
 const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
         py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>};
 
-void T::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void T::trace_fields(py::Tracer&) const {}
 
-const py::GcType T::gc_type{sizeof(T), &py::trace_object<T>, nullptr, false, 0, &T::descriptor};
+const py::GcType T::gc_type{sizeof(T), nullptr, nullptr, false, 0, &T::descriptor};
 const py::Descriptor T::descriptor{"T", nullptr, &T::gc_type, "__main__",
         py::type_id("__main__", "T"), py::Kind::Class, 0, py::object_offset_of<T>};
 
 void M::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType M::gc_type{sizeof(M), &py::trace_object<M>, nullptr, false, 0, &M::descriptor};
@@ -536,8 +531,7 @@ static const py::dyn::Method snk_dyn_A_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_A_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, snk_dyn_A_fields_, 1,
-        snk_dyn_A_methods_, 4, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, snk_dyn_A_init_, 1,
+        snk_dyn_A_methods_, 4, nullptr, 0, nullptr, snk_dyn_A_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<A>(), a0_))); },
@@ -556,7 +550,7 @@ static const py::dyn::Method snk_dyn_T_methods_[] = {
         return py::box(static_cast<T*>(o)->snk_u_ZuZult_Zu(a0_)); }},
 };
 static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, snk_dyn_T_methods_, 2,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<T>())); }, "T", 0, nullptr, 0,
         &py::dyn::clone_object<T>};
@@ -595,8 +589,7 @@ static const py::dyn::Method snk_dyn_M_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_M_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_M_{&M::descriptor, snk_dyn_M_fields_, 1,
-        snk_dyn_M_methods_, 5, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<M*>(o)->dyn_attrs_; }, snk_dyn_M_init_, 1,
+        snk_dyn_M_methods_, 5, nullptr, 0, nullptr, snk_dyn_M_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<M>(), a0_))); },

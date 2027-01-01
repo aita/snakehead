@@ -304,44 +304,44 @@ f 111 139 18 l
 150 20 for self in os: print(dict.get(self, "a"), dict.__len__(self))
 f 143 163 19 f
 166 8 class D(dict):
-189 25 def __len__(self): print("len"); return 0
-f 190 195 25 __len__
-198 24 class Zero(dict):
-211 27 def __len__(self): return 1
-217 26 class One(dict):
-229 38 def update(self, other=None, /, **kwds): print("own"); super().update(other or {}, **kwds)
-f 230 269 38 update
-272 13 def h(self, k): return dict.get(self, k)
-f 273 285 13 h
-288 28 def matched(x):
-296 29 match x:
-302 30 case {"a": v, "b": w}: return v, w
-328 31 case {"a": v}: return v
-350 32 case {**r}: return "rest", r
-375 33 case _: return "no"
-379 29 match x:
-f 289 380 28 matched
-383 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
-408 5 from collections import defaultdict
-409 0 
-412 21 d = D(); print(d.m({"a": 4}), d.r({"a": 5}), d.l([{"a": 6}, {}])); d.f([{"a": 7}, d]); print(D({"q": 1}))
-455 34 print(matched(Zero(a=1)), matched({"a": 1}), matched(One(a=1, b=2)), matched({"a": 1, "b": 2, "c": 3}), matched(3), matched([1]))
-478 39 x = X(int); x.update({"a": 1}, b=2); x["c"] += 1; print(dict(x)); defaultdict.update(x, {"q": 1}); dict.update(x, z=1); print(len(x))
-f 384 520 1 <module>
-524 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
-g 610
-611 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
-g 614
-615 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
-g 617
-618 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
-g 620
-621 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
-g 623
-624 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
-g 637
-638 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
-g 653
-654 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
-g 670
-671 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+188 25 def __len__(self): print("len"); return 0
+f 189 194 25 __len__
+197 24 class Zero(dict):
+209 27 def __len__(self): return 1
+215 26 class One(dict):
+227 38 def update(self, other=None, /, **kwds): print("own"); super().update(other or {}, **kwds)
+f 228 267 38 update
+270 13 def h(self, k): return dict.get(self, k)
+f 271 283 13 h
+286 28 def matched(x):
+294 29 match x:
+300 30 case {"a": v, "b": w}: return v, w
+326 31 case {"a": v}: return v
+348 32 case {**r}: return "rest", r
+373 33 case _: return "no"
+377 29 match x:
+f 287 378 28 matched
+381 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+406 5 from collections import defaultdict
+407 0 
+410 21 d = D(); print(d.m({"a": 4}), d.r({"a": 5}), d.l([{"a": 6}, {}])); d.f([{"a": 7}, d]); print(D({"q": 1}))
+453 34 print(matched(Zero(a=1)), matched({"a": 1}), matched(One(a=1, b=2)), matched({"a": 1, "b": 2, "c": 3}), matched(3), matched([1]))
+476 39 x = X(int); x.update({"a": 1}, b=2); x["c"] += 1; print(dict(x)); defaultdict.update(x, {"q": 1}); dict.update(x, z=1); print(len(x))
+f 382 518 1 <module>
+522 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+g 608
+609 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+g 612
+613 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+g 615
+616 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+g 618
+619 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+g 621
+622 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+g 635
+636 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+g 651
+652 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
+g 668
+669 3 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an

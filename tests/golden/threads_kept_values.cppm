@@ -12,6 +12,7 @@
 // an object that another thread published in between.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -39,7 +40,7 @@ struct Node : Object {
     bool on{};
 
     // L10: def __init__(self, n: int, x: float) -> None:
-    SNK_SMALL void init_(Int n, double x);
+    SNK_SMALL void init_(std::int64_t n, double x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -50,7 +51,7 @@ struct Shared : Object {
     static const py::Descriptor descriptor;
     bool done{};
     bool ready{};
-    Int count{};
+    std::int64_t count{};
     double total{};
     py::member<Node> last{};
     py::member<Node> box{};
@@ -70,7 +71,7 @@ inline Int BIG{};
 SNK_SMALL Int two_names(Node* a, Node* b);
 
 // L45: def set_n(a: Node, n: int) -> int:
-SNK_SMALL Int set_n(Node* a, Int n);
+SNK_SMALL std::int64_t set_n(Node* a, std::int64_t n);
 
 // L50: def through_calls(a: Node) -> int:
 SNK_SMALL Int through_calls(Node* a);
@@ -82,10 +83,10 @@ SNK_SMALL bool big(Node* a);
 SNK_SMALL Int chain(Node* a);
 
 // L80: def branches(a: Node, k: int) -> int:
-Int branches(Node* a, Int k);
+Int branches(Node* a, std::int64_t k);
 
 // L94: def poll(s: Shared) -> int:
-Int poll(Shared* s);
+std::int64_t poll(Shared* s);
 
 // L102: def poll_counted(s: Shared) -> bool:
 bool poll_counted(Shared* s);

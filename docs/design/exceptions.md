@@ -1400,7 +1400,7 @@ the header and of two lines per function, not of the tests.
   `runtime_called` in decls.ml): one on a cycle of calls polls at its entry, and the runtime returns
   with a `KeyboardInterrupt` pending there as with any exception they raise.
 - **Shipping builds:** the generated C++ is the same; `snakehead build --no-interrupt-checks` (and
-  `run`; only under a host: `build(main=...)` or `build(runner=...)`; refused on `check` and
+  `run`; only under a host: `main` or `runner` in `[host]`; refused on `check` and
   `cpp`) compiles every unit it compiles for the program (its modules, the host's sources and
   main) with `SNAKEHEAD_NO_INTERRUPT_CHECKS`, which turns `SNK_ENTER_POLL` into `SNK_ENTER`
   (the depth alone) and `SNK_POLLED()` into `true`, in a build directory of its own

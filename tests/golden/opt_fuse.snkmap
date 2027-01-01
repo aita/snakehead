@@ -24,152 +24,146 @@ file opt_fuse.impl.cpp opt_fuse.py
 f 33 42 109 total
 45 112 def widest(self) -> int:
 50 113 return max([len(str(c)) for c in self.cells], default=0)
-f 46 66 112 widest
-84 125 for k in range(len(xs)):
-92 126 yield sum([x for x in xs[: k + 1]])
-105 127 yield max(x for x in xs[: k + 1])
-129 125 for k in range(len(xs)):
-135 128 yield len([x for x in xs if x > 3]) if xs else 0
-c 72 163 124 running
-190 11 def noted(x: int) -> int:
-195 12 LOG.append(f"e{x}")
-197 13 if x == 13:
-199 14 raise ValueError("thirteen")
-201 15 return x
-f 191 202 11 noted
-205 18 def shown(what: str) -> None:
-209 19 print(what, " ".join(LOG))
-210 20 LOG.clear()
-f 206 211 18 shown
-213 27 print(sorted(x * 7 % 5 for x in xs), sorted([x % 3 for x in xs], reverse=True), sorted([x for x in xs], key=lambda x: (x % 3, -x)))
-219 23 def ints(xs: list[int]) -> None:
-223 24 start = 100
-226 25 print(sum(x * x for x in xs), sum([x for x in xs if x % 2 == 0]), sum([x for x in xs], 7), sum((x for x in xs), start=start))
-256 26 print(len([x for x in xs]), len([x for x in xs if x > 3]), len([(x, y) for x in xs for y in range(x) if y != 2]))
-298 27 print(sorted(x * 7 % 5 for x in xs), sorted([x % 3 for x in xs], reverse=True), sorted([x for x in xs], key=lambda x: (x % 3, -x)))
-315 28 print(max([x % 4 for x in xs], default=-1), min((x % 4 for x in xs), default=start))
-346 29 if xs:
-348 30 print(min(x * 3 for x in xs), max([-x for x in xs]))
-f 220 380 23 ints
-383 33 def big(n: int) -> None:
-389 34 print(sum([1 << (k * 20) for k in range(n)]), max([(1 << (k * 20)) % 1000003 for k in range(n)]))
-460 35 print(min([-(1 << (k * 20)) for k in range(n)]))
-f 384 501 33 big
-505 38 def kept(n: int) -> None:
-509 40 sums: list[int] = []
-510 41 last = 0
-518 42 for k in range(1, n):
-537 43 total = sum([(1 << 80) + x for x in range(k)])
-557 44 sums.append(total)
-559 45 most = max([(1 << 90) - x * k for x in range(k)])
-591 46 if k % 2 == 0:
-592 47 last = most
-595 48 sums.append(sum([(1 << 70) * x for x in range(k)], total) + 1)
-622 43 total = sum([(1 << 80) + x for x in range(k)])
-634 44 sums.append(total)
-636 45 most = max([(1 << 90) - x * k for x in range(k)])
-659 46 if k % 2 == 0:
-660 47 last = most
-663 48 sums.append(sum([(1 << 70) * x for x in range(k)], total) + 1)
-680 49 print(sums, last, sum([x // (1 << 60) for x in sums]) / 2, 1.5 + sum([x for x in range(n)]))
-f 506 715 38 kept
-718 52 def floats(xs: list[float]) -> None:
-724 53 print(sum([x for x in xs], 0.0), sum((x * 0.1 for x in xs), 0.5), sum([x for x in xs], -0.0))
-768 54 if xs:
-770 55 print(min(x for x in xs), max([x for x in xs]))
-f 719 798 52 floats
-801 58 def strs(xs: list[str]) -> None:
-806 59 print(min(x for x in xs), max([x.lower() for x in xs]), sorted([x.upper() for x in xs]))
-844 60 print(min([(len(x), x) for x in xs]), max((len(x), x) for x in xs))
-877 61 print(max([x + "!" for x in xs if x == "none"], default="nothing"))
-f 802 895 58 strs
-898 64 def later() -> int:
-900 65 LOG.append("later")
-901 66 return 5
-905 69 def effects() -> None:
-910 70 shown(str(sum([noted(x) for x in [3, 1, 2]])))
-930 71 shown(str(sum([noted(x) for x in [3, 1, 2]], later())))
-942 72 shown(str(len([noted(x) for x in [4, 5]])))
-953 73 shown(str(min(noted(x) for x in [3, 1, 2])))
-973 74 shown(str(max([noted(x) for x in [3, 1, 2]], default=later())))
-986 75 shown(str(sorted([noted(x) for x in [3, 1, 2]], reverse=later() > 9)))
-998 76 for which in range(5):
-1001 77 xs = [1, 13, 2]
-1002 78 try:
-1003 79 if which == 0:
-1005 80 print(sum([noted(x) for x in xs]))
-1011 81 elif which == 1:
-1013 82 print(len([noted(x) for x in xs]))
-1019 83 elif which == 2:
-1021 84 print(max([noted(x) for x in xs]))
-1037 85 elif which == 3:
-1039 86 print(sorted(noted(x) for x in xs))
-1048 88 print(sum([float(noted(x)) for x in xs], 0.0))
-l 1003 1068
-1070 90 shown(str(e))
-l 1069 1072
-f 906 1075 69 effects
-1078 93 def empty(xs: list[int]) -> None:
-1084 94 try:
-1086 95 print(min([x for x in xs]))
-l 1085 1101
-1103 97 print(e)
-l 1102 1105
-1106 98 try:
-1108 99 print(max(str(x) for x in xs))
-l 1107 1124
-1126 101 print(e)
-l 1125 1128
-1131 102 print(sum([x for x in xs]), sum([float(x) for x in xs], 1.5), len([x for x in xs]), sorted([x for x in xs]))
-f 1079 1163 93 empty
-1166 116 def nested(rows: list[Row]) -> None:
-1172 117 print(sum([sum([c * 2 for c in r.cells]) for r in rows]), max(min(c for c in r.cells) for r in rows))
-1218 118 print([sum([c for c in r.cells if c > k]) for r in rows for k in range(2)])
-1240 119 print({len([c for c in r.cells if c > 1]): r.widest() for r in rows}, [r.total() for r in rows])
-1260 120 if 0 < sum([c for r in rows for c in r.cells]) <= max([c for r in rows for c in r.cells]) * 9 and len([r for r in rows]) == 3:
-1294 121 print("in a condition")
-f 1167 1297 116 nested
-1299 134 def add(x: int) -> int:
-1301 136 total += x
-1302 137 return total
-1306 131 def shared(xs: list[int]) -> int:
-1311 132 total = 1
-1313 134 def add(x: int) -> int:
-1316 139 return sum([add(x) for x in xs], total)
-f 1307 1325 131 shared
-1329 150 def named(xs: list[int]) -> None:
-1333 152 y = -1
-1335 153 print(len([(y := x) for x in xs]), y, sum([(y := x * 2) for x in xs], y), y)
-1354 154 print(max([(y := -x) for x in xs]), y, sum([x for x in xs if (y := x) > 1]) + y)
-1383 155 print(len(kept := [x + 1 for x in xs]), kept, sorted(kept2 := [-x for x in xs]), kept2, sum(kept3 := [x for x in xs]), kept3)
-f 1330 1404 150 named
-1407 158 def main() -> None:
-1414 159 print(TOTAL, WORDS)
-1415 160 lists: list[list[int]] = [[5, 3, 8, 1, 3, 9, 2], [4], []]
-1417 161 for xs in lists:
-1418 162 ints(xs)
-1421 163 big(9)
-1422 164 kept(7)
-1423 165 nan, inf = math.nan, math.inf
-1425 166 fss: list[list[float]] = [[0.1] * 10, [1e100, 1.0, -1e100, 1.0], [0.0, -0.0], [-0.0, 0.0], [-0.0], [], [inf, 1.0], [inf, -inf], [1e308, 1e308, -1e308],
-1431 168 for fs in fss:
-1432 169 floats(fs)
-1435 170 strs(["pear", "Fig", "apple", "Kiwi", "fig"])
-1436 171 effects()
-1437 172 empty([1][1:])
-1439 173 nested([Row([1, 2, 3]), Row([10, 0]), Row([7, 7, 7, 7])])
-1443 174 print(list(running([2, 9, 4])))
-1453 175 print(shared([1, 2, 3]))
-1456 176 print(largest([3, 9, 4]), largest(["a", "c", "b"]))
-1460 177 named([3, 1, 2])
-1461 178 LOG.clear()
-1463 179 print(min([x for x in LOG]))  # the report of the exception is the call's line
-f 1408 1477 158 main
-1480 4 import math
-1486 8 LOG: list[str] = []
-1489 146 TOTAL = sum([x * x for x in range(10)])
-1497 147 WORDS = sorted([w.strip() for w in " b, a ,c".split(",")])
-f 1481 1505 1 <module>
-1509 4 import math
-1528 158 def main() -> None:
-1533 183 main()
+f 46 69 112 widest
+87 125 for k in range(len(xs)):
+95 126 yield sum([x for x in xs[: k + 1]])
+108 127 yield max(x for x in xs[: k + 1])
+132 125 for k in range(len(xs)):
+138 128 yield len([x for x in xs if x > 3]) if xs else 0
+c 75 166 124 running
+193 11 def noted(x: int) -> int:
+198 12 LOG.append(f"e{x}")
+200 13 if x == 13:
+202 14 raise ValueError("thirteen")
+204 15 return x
+f 194 205 11 noted
+208 18 def shown(what: str) -> None:
+212 19 print(what, " ".join(LOG))
+213 20 LOG.clear()
+f 209 214 18 shown
+216 27 print(sorted(x * 7 % 5 for x in xs), sorted([x % 3 for x in xs], reverse=True), sorted([x for x in xs], key=lambda x: (x % 3, -x)))
+222 23 def ints(xs: list[int]) -> None:
+226 24 start = 100
+229 25 print(sum(x * x for x in xs), sum([x for x in xs if x % 2 == 0]), sum([x for x in xs], 7), sum((x for x in xs), start=start))
+259 26 print(len([x for x in xs]), len([x for x in xs if x > 3]), len([(x, y) for x in xs for y in range(x) if y != 2]))
+301 27 print(sorted(x * 7 % 5 for x in xs), sorted([x % 3 for x in xs], reverse=True), sorted([x for x in xs], key=lambda x: (x % 3, -x)))
+318 28 print(max([x % 4 for x in xs], default=-1), min((x % 4 for x in xs), default=start))
+349 29 if xs:
+351 30 print(min(x * 3 for x in xs), max([-x for x in xs]))
+f 223 383 23 ints
+386 33 def big(n: int) -> None:
+392 34 print(sum([1 << (k * 20) for k in range(n)]), max([(1 << (k * 20)) % 1000003 for k in range(n)]))
+419 35 print(min([-(1 << (k * 20)) for k in range(n)]))
+f 387 437 33 big
+441 38 def kept(n: int) -> None:
+445 40 sums: list[int] = []
+446 41 last = 0
+449 42 for k in range(1, n):
+453 43 total = sum([(1 << 80) + x for x in range(k)])
+464 44 sums.append(total)
+466 45 most = max([(1 << 90) - x * k for x in range(k)])
+490 46 if k % 2 == 0:
+491 47 last = most
+494 48 sums.append(sum([(1 << 70) * x for x in range(k)], total) + 1)
+509 49 print(sums, last, sum([x // (1 << 60) for x in sums]) / 2, 1.5 + sum([x for x in range(n)]))
+f 442 526 38 kept
+529 52 def floats(xs: list[float]) -> None:
+535 53 print(sum([x for x in xs], 0.0), sum((x * 0.1 for x in xs), 0.5), sum([x for x in xs], -0.0))
+579 54 if xs:
+581 55 print(min(x for x in xs), max([x for x in xs]))
+f 530 609 52 floats
+612 58 def strs(xs: list[str]) -> None:
+617 59 print(min(x for x in xs), max([x.lower() for x in xs]), sorted([x.upper() for x in xs]))
+655 60 print(min([(len(x), x) for x in xs]), max((len(x), x) for x in xs))
+688 61 print(max([x + "!" for x in xs if x == "none"], default="nothing"))
+f 613 706 58 strs
+709 64 def later() -> int:
+711 65 LOG.append("later")
+712 66 return 5
+716 69 def effects() -> None:
+721 70 shown(str(sum([noted(x) for x in [3, 1, 2]])))
+740 71 shown(str(sum([noted(x) for x in [3, 1, 2]], later())))
+752 72 shown(str(len([noted(x) for x in [4, 5]])))
+763 73 shown(str(min(noted(x) for x in [3, 1, 2])))
+783 74 shown(str(max([noted(x) for x in [3, 1, 2]], default=later())))
+796 75 shown(str(sorted([noted(x) for x in [3, 1, 2]], reverse=later() > 9)))
+808 76 for which in range(5):
+811 77 xs = [1, 13, 2]
+812 78 try:
+813 79 if which == 0:
+815 80 print(sum([noted(x) for x in xs]))
+821 81 elif which == 1:
+823 82 print(len([noted(x) for x in xs]))
+829 83 elif which == 2:
+831 84 print(max([noted(x) for x in xs]))
+847 85 elif which == 3:
+849 86 print(sorted(noted(x) for x in xs))
+858 88 print(sum([float(noted(x)) for x in xs], 0.0))
+l 813 878
+880 90 shown(str(e))
+l 879 882
+f 717 885 69 effects
+888 93 def empty(xs: list[int]) -> None:
+894 94 try:
+896 95 print(min([x for x in xs]))
+l 895 911
+913 97 print(e)
+l 912 915
+916 98 try:
+918 99 print(max(str(x) for x in xs))
+l 917 934
+936 101 print(e)
+l 935 938
+941 102 print(sum([x for x in xs]), sum([float(x) for x in xs], 1.5), len([x for x in xs]), sorted([x for x in xs]))
+f 889 973 93 empty
+976 116 def nested(rows: list[Row]) -> None:
+982 117 print(sum([sum([c * 2 for c in r.cells]) for r in rows]), max(min(c for c in r.cells) for r in rows))
+1028 118 print([sum([c for c in r.cells if c > k]) for r in rows for k in range(2)])
+1050 119 print({len([c for c in r.cells if c > 1]): r.widest() for r in rows}, [r.total() for r in rows])
+1070 120 if 0 < sum([c for r in rows for c in r.cells]) <= max([c for r in rows for c in r.cells]) * 9 and len([r for r in rows]) == 3:
+1104 121 print("in a condition")
+f 977 1107 116 nested
+1109 134 def add(x: int) -> int:
+1111 136 total += x
+1112 137 return total
+1116 131 def shared(xs: list[int]) -> int:
+1121 132 total = 1
+1123 134 def add(x: int) -> int:
+1126 139 return sum([add(x) for x in xs], total)
+f 1117 1135 131 shared
+1139 150 def named(xs: list[int]) -> None:
+1143 152 y = -1
+1145 153 print(len([(y := x) for x in xs]), y, sum([(y := x * 2) for x in xs], y), y)
+1164 154 print(max([(y := -x) for x in xs]), y, sum([x for x in xs if (y := x) > 1]) + y)
+1193 155 print(len(kept := [x + 1 for x in xs]), kept, sorted(kept2 := [-x for x in xs]), kept2, sum(kept3 := [x for x in xs]), kept3)
+f 1140 1214 150 named
+1217 158 def main() -> None:
+1224 159 print(TOTAL, WORDS)
+1225 160 lists: list[list[int]] = [[5, 3, 8, 1, 3, 9, 2], [4], []]
+1227 161 for xs in lists:
+1228 162 ints(xs)
+1231 163 big(9)
+1232 164 kept(7)
+1233 165 nan, inf = math.nan, math.inf
+1235 166 fss: list[list[float]] = [[0.1] * 10, [1e100, 1.0, -1e100, 1.0], [0.0, -0.0], [-0.0, 0.0], [-0.0], [], [inf, 1.0], [inf, -inf], [1e308, 1e308, -1e308],
+1241 168 for fs in fss:
+1242 169 floats(fs)
+1245 170 strs(["pear", "Fig", "apple", "Kiwi", "fig"])
+1246 171 effects()
+1247 172 empty([1][1:])
+1249 173 nested([Row([1, 2, 3]), Row([10, 0]), Row([7, 7, 7, 7])])
+1253 174 print(list(running([2, 9, 4])))
+1263 175 print(shared([1, 2, 3]))
+1266 176 print(largest([3, 9, 4]), largest(["a", "c", "b"]))
+1270 177 named([3, 1, 2])
+1271 178 LOG.clear()
+1273 179 print(min([x for x in LOG]))  # the report of the exception is the call's line
+f 1218 1287 158 main
+1290 4 import math
+1296 8 LOG: list[str] = []
+1299 146 TOTAL = sum([x * x for x in range(10)])
+1307 147 WORDS = sorted([w.strip() for w in " b, a ,c".split(",")])
+f 1291 1315 1 <module>
+1319 4 import math
+1338 158 def main() -> None:
+1343 183 main()

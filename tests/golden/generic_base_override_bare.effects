@@ -1,12 +1,13 @@
 Base.__init__: noraise; may allocate: line 9 allocates a list
 Base._put: noraise; may allocate: line 12 appends to a list, which can allocate
-Base.put: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 runs a dynamic operation, which may do anything
-Base.$ov200_put: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 runs a dynamic operation, which may do anything
-Base.$ov250_put: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 runs a dynamic operation, which may do anything
+Base.put: noraise; may allocate: line 15 calls Base._put, which appends to a list, which can allocate (line 12)
+Base$901.__init__: noraise; may allocate: line 9 allocates a list
+Base$901._put: noraise; may allocate: line 12 appends to a list, which can allocate
+Base$901.put: noraise; may allocate: line 15 calls Base$901._put, which appends to a list, which can allocate (line 12)
 Numbers._put: noraise; may allocate: line 24 makes an int that has no range (`item` is a parameter of plain int), which may be a big int, which allocates
 Texts._put: noraise; may allocate: line 29 allocates a str
 Pairs.shown: noraise; noalloc
 Pairs.text: noraise; may allocate: line 37 calls Own.shown, which allocates a str (line 42)
 Own.shown: noraise; may allocate: line 42 allocates a str
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 45 allocates a Numbers object (it escapes: stored in a module variable at line 45)
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 45 calls $init, which allocates a Numbers object (it escapes: stored in a module variable at line 45) (line 45)
+$init: noraise; may allocate: line 45 allocates a Numbers object (it escapes: stored in a module variable at line 45)
+$start: noraise; may allocate: line 45 calls $init, which allocates a Numbers object (it escapes: stored in a module variable at line 45) (line 45)

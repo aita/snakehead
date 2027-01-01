@@ -36,7 +36,7 @@ int run(Image* image, bool program = true);
 // is kept in the module's $last) and `features`, each after a space, and status 0.
 void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data, const char* features = "");
 
-// For a host that drives the program itself (build(main=...)): the program's image, which
+// For a host that drives the program itself (main in [host]): the program's image, which
 // `snakehead run` links into the executable, is loaded and its modules' top level run at the
 // first call; then the function `name` ("mod.f") is called with its arguments' words, and its
 // result's word returned. An exception leaving it stays pending (for the host's

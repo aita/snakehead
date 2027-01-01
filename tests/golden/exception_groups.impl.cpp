@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -202,13 +203,13 @@ SNK_SMALL str f(Exception* x)
 }
 
 // L51: def h(x: ExceptionGroup[ValueError]) -> int:
-SNK_SMALL Int h(::snk::snakehead_groups::ExceptionGroup* x)
+SNK_SMALL std::int64_t h(::snk::snakehead_groups::ExceptionGroup* x)
 {
-    SNK_DEF_LEAF("h", 51, Int);
+    SNK_DEF_LEAF("h", 51, std::int64_t);
 
     // L51: return len(x.exceptions)
     list<BaseException*> exceptions_1 = x->exceptions();  SNK_CHECK(51);
-    return py::len(exceptions_1);
+    return py::len(exceptions_1).value();
 }
 
 Any lambda_closure_0::operator()(Any e)
@@ -482,7 +483,8 @@ void snk_h_top()
             py::init_rooted(py::make<::snk::snakehead_groups::ExceptionGroup>(), message_3,
             exceptions_4);
             SNK_KEEP(exceptiongroup_3); SNK_DROP(exceptions_4, message_3); SNK_CHECK_GC(52);
-    Int h_1 = exception_groups::h(exceptiongroup_3);  SNK_DROP(exceptiongroup_3); SNK_CHECK(52);
+    std::int64_t h_1 = exception_groups::h(exceptiongroup_3);
+            SNK_DROP(exceptiongroup_3); SNK_CHECK(52);
     py::print(h_1);  SNK_CHECK_GC(52);
     // L53: b2 = BaseExceptionGroup("z", [ValueError()])
     Any message_4 = py::box(str("z"));  SNK_KEEP(message_4); SNK_GC();

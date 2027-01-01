@@ -558,7 +558,6 @@ void Bag::trace_fields(py::Tracer& t) const
     py::trace(t, this->seen);
     py::trace(t, this->names);
     py::trace(t, this->one);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Bag, "Bag", "__main__");
@@ -568,7 +567,6 @@ void Row::trace_fields(py::Tracer& t) const
     py::trace(t, this->cells);
     py::trace(t, this->by_name);
     py::trace(t, this->where);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Row::gc_type{sizeof(Row), &py::trace_object<Row>, nullptr, false, 0,
@@ -588,12 +586,12 @@ const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__mai
         py::type_id("__main__", "Point"), py::Kind::Class, 0, py::object_offset_of<Point>, 0,
         nullptr, nullptr, &py::detail::namedtuple_items<Point>};
 
-void Shape::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Shape::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Shape, "Shape", "__main__");
+const py::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0, &Shape::descriptor};
+const py::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
+        py::type_id("__main__", "Shape"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shape>};
 // the names of class Bag for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Bag_fields_[] = {
     py::dyn::any_field("items", [](Object* o) -> Any* { return &static_cast<Bag*>(o)->items; }),
@@ -614,8 +612,7 @@ static const py::dyn::Method snk_dyn_Bag_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Bag_init_[] = {{"items", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Bag_{&Bag::descriptor, snk_dyn_Bag_fields_, 4,
-        snk_dyn_Bag_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Bag*>(o)->dyn_attrs_; }, snk_dyn_Bag_init_, 1,
+        snk_dyn_Bag_methods_, 1, nullptr, 0, nullptr, snk_dyn_Bag_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
         [](const Any& v) -> list<std::variant<double, Int, str>> {
@@ -649,8 +646,7 @@ static const py::dyn::DataField snk_dyn_Row_data_[] = {
     {"where", 15},
 };
 static const py::dyn::ClassTable snk_dyn_Row_{&Row::descriptor, snk_dyn_Row_fields_, 3, nullptr, 0,
-        snk_dyn_Row_attrs_, 1, [](Object* o) -> Any* { return &static_cast<Row*>(o)->dyn_attrs_; },
-        snk_dyn_Row_init_, 3,
+        snk_dyn_Row_attrs_, 1, nullptr, snk_dyn_Row_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_list(a[0]);
         const auto a2_ = (py::dyn::missing(a[2])
         ? static_cast<tuple_of<Any>>(dynamic_bare_hints::snk_u_Zudyndef_RowZd_where)
@@ -708,8 +704,7 @@ static const py::dyn::Field snk_dyn_Shape_attrs_[] = {
         &dynamic_bare_hints::snk_u_Zudyncls_ShapeZd_order},
 };
 static const py::dyn::ClassTable snk_dyn_Shape_{&Shape::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_Shape_attrs_, 3, [](Object* o) -> Any* { return &static_cast<Shape*>(o)->dyn_attrs_;
-        }, nullptr, 0,
+        snk_dyn_Shape_attrs_, 3, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Shape>())); }, "Shape", 0, nullptr, 0,
         &py::dyn::clone_object<Shape>};

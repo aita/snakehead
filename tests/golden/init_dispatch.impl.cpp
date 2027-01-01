@@ -29,8 +29,6 @@ constexpr const char* snk_file_ = "init_dispatch.py";
 // L11: def __init__(self) -> None:
 SNK_SMALL void Base::init_()
 {
-    SNK_DEF("__init__", 11, void);
-
     this->name = py::stored<str>(this, "");
     // L13: self.name = self.describe()
     str describe_1 = describe();
@@ -50,21 +48,21 @@ SNK_SMALL str Derived::describe()
 }
 
 // L29: def __init__(self, n: int) -> None:
-void Widget::init_(Int n)
+void Widget::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 29, void);
 
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
     this->label = py::stored<str>(this, "");
-    this->size = 0;  SNK_ROOTS(this, n, (str) label_of_1, (fn<Int(Int)>) grow, (Int) result_1);
+    this->size = 0;  SNK_ROOTS(this, (str) label_of_1, (fn<Int(Int)>) grow, (Int) result_1);
     // L33: self.label = label_of(self)
-    str label_of_1 = init_dispatch::label_of(this);  SNK_KEEP(label_of_1); SNK_CHECK_GC(33);
+    str label_of_1 = init_dispatch::label_of(this);  SNK_KEEP(label_of_1); SNK_GC();
     this->label = py::stored<str>(this, label_of_1);  SNK_DROP(label_of_1);
 
     fn<Int(Int)> grow = grow_closure_0{this};  SNK_KEEP(grow);
 
     // L38: self.size = grow(n)
-    Int result_1 = grow(n);  SNK_KEEP(result_1); SNK_DROP(grow, n); SNK_CHECK_GC(38);
+    Int result_1 = grow(Int(n));  SNK_KEEP(result_1); SNK_DROP(grow); SNK_CHECK_GC(38);
     this->size = py::stored<Int>(this, result_1);
 }
 
@@ -126,8 +124,6 @@ void Shape::init_(str name, double area)
 // L74: def __post_init__(self) -> None:
 SNK_SMALL void Shape::post_init_()
 {
-    SNK_DEF("__post_init__", 74, void);
-
     // L75: self.area = self.compute()
     double compute_1 = compute();
     this->area = compute_1;
@@ -163,11 +159,9 @@ SNK_SMALL double Circle::compute()
 // L95: def __init__(self) -> None:
 SNK_SMALL void Root::init_()
 {
-    SNK_DEF("__init__", 95, void);
-
-    this->tag = py::stored<str>(this, "");  SNK_ROOTS(this, (str) kind_1);
+    this->tag = py::stored<str>(this, "");  SNK_ROOTS_IN(py::ctx(), this);
     // L97: self.tag = self.kind()
-    str kind_1 = kind();  SNK_KEEP(kind_1); SNK_GC();
+    str kind_1 = kind();
     this->tag = py::stored<str>(this, kind_1);
 }
 
@@ -183,7 +177,7 @@ SNK_SMALL void Middle::init_(str k)
     SNK_DEF("__init__", 104, void);
 
     this->k = py::stored<str>(this, k);
-    Root::init_();  SNK_CHECK_GC(106);
+    Root::init_();  SNK_GC();
 }
 
 // L108: def kind(self) -> str:
@@ -206,8 +200,8 @@ SNK_SMALL void Box::init_(list<Int> xs)
     // L124: self.n = xs[0] + grow_list(xs)
     Int item_1{};
     SNK_REQUIRE(xs.item(0, item_1), 124);  SNK_ROOTS_IN(py::ctx(), this, item_1);
-    Int grow_list_1 = init_dispatch::grow_list(xs);
-    this->n = py::stored<Int>(this, item_1 + grow_list_1);
+    std::int64_t grow_list_1 = init_dispatch::grow_list(xs);
+    this->n = py::stored<Int>(this, item_1 + py::small(grow_list_1));
 }
 
 // L128: def __init__(self, n: int) -> None:
@@ -223,9 +217,9 @@ SNK_SMALL void FromOrder::init_(list<Int> xs)
 
     // L134: super().__init__(xs[0] + grow_list(xs))
     Int item_1{};
-    SNK_REQUIRE(xs.item(0, item_1), 134);  SNK_ROOTS(this, item_1, (Int) grow_list_1);
-    Int grow_list_1 = init_dispatch::grow_list(xs);  SNK_KEEP(grow_list_1); SNK_GC();
-    Counted::init_(item_1 + grow_list_1);  SNK_GC();
+    SNK_REQUIRE(xs.item(0, item_1), 134);  SNK_ROOTS(this, item_1);
+    std::int64_t grow_list_1 = init_dispatch::grow_list(xs);  SNK_GC();
+    Counted::init_(item_1 + py::small(grow_list_1));  SNK_GC();
 }
 
 // L138: def __init__(self, xs: list[int]) -> None:
@@ -238,7 +232,8 @@ void FromComprehension::init_(list<Int> xs)
     for (Int x : xs) {  SNK_POLL(139);
         len_of_comp += 1;
     }
-    Counted::init_(len_of_comp);  SNK_GC();
+            SNK_ROOTS(this);
+    Counted::init_(py::small(len_of_comp));  SNK_GC();
 }
 
 // L35: def grow(k: int) -> int:
@@ -254,18 +249,16 @@ Int grow_closure_0::operator()(Int k)
 // L24: def label_of(w: "Widget") -> str:
 SNK_SMALL str label_of(Widget* w)
 {
-    SNK_DEF("label_of", 24, str);
-
     // L25: return "widget of " + w.kind()
     str kind_1 = w->kind();
     return "widget of " + kind_1;
 }
 
 // L117: def grow_list(xs: list[int]) -> int:
-SNK_SMALL Int grow_list(list<Int> xs)
+SNK_SMALL std::int64_t grow_list(list<Int> xs)
 {
     xs.append(1);
-    return py::len(xs);
+    return py::len(xs).value();
 }
 
 // L142: def main() -> None:
@@ -278,11 +271,10 @@ void main()
             (py::stack<Shape>) shape_obj, (py::stack<Leaf>) leaf_obj,
             (py::stack<Middle>) middle_obj, (py::stack<Root>) root_obj, (py::stack<Box>) box_obj,
             (py::stack<FromOrder>) fromorder_obj,
-            (py::stack<FromComprehension>) fromcomprehension_obj, (Derived*) derived_1, (str) snk_u,
-            (Base*) base_1, (BigWidget*) big, (Widget*) plain, (Special*) special_1, (str) snk_u_2,
-            (Named*) named_1, (Square*) square_1, (Circle*) circle_1, (Shape*) shape_1,
-            (Leaf*) leaf_1, (str) snk_u_7, (Middle*) middle_1, (str) snk_u_8, (Root*) root_1,
-            (Box*) box_1, (Int) snk_u_10, (FromOrder*) fromorder_1, (Int) snk_u_11,
+            (py::stack<FromComprehension>) fromcomprehension_obj, (str) snk_u, (str) snk_u_1,
+            (BigWidget*) big, (Widget*) plain, (Special*) special_1, (str) snk_u_2,
+            (Named*) named_1, (Leaf*) leaf_1, (str) snk_u_7, (Middle*) middle_1, (str) snk_u_8,
+            (str) snk_u_9, (Box*) box_1, (Int) snk_u_10, (FromOrder*) fromorder_1, (Int) snk_u_11,
             (FromComprehension*) fromcomprehension_1);
 
     py::stack<Derived> derived_obj;  SNK_KEEP(derived_obj);
@@ -299,11 +291,9 @@ void main()
     py::stack<FromOrder> fromorder_obj;  SNK_KEEP(fromorder_obj);
     py::stack<FromComprehension> fromcomprehension_obj;  SNK_KEEP(fromcomprehension_obj);
     // L143: print(Derived().name, Base().name)
-    Derived* derived_1 = py::init(derived_obj.make());  SNK_KEEP(derived_1); SNK_CHECK_GC(143);
-    str snk_u = derived_1->name;  SNK_KEEP(snk_u); SNK_DROP(derived_1);
-    Base* base_1 = py::init(base_obj.make());  SNK_KEEP(base_1); SNK_CHECK_GC(143);
-    str snk_u_1 = base_1->name;  SNK_DROP(base_1);
-    py::print(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK_GC(143);
+    str snk_u = py::init(derived_obj.make())->name;  SNK_KEEP(snk_u); SNK_GC();
+    str snk_u_1 = py::init(base_obj.make())->name;  SNK_KEEP(snk_u_1); SNK_GC();
+    py::print(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(143);
     BigWidget* big = py::init_rooted(py::make<BigWidget>(), 3);  SNK_KEEP(big); SNK_CHECK_GC(144);
     Widget* plain = py::init_rooted(py::make<Widget>(), 3);  SNK_KEEP(plain); SNK_CHECK_GC(145);
     py::print(big->label, big->size, plain->label, plain->size);
@@ -316,15 +306,9 @@ void main()
     str snk_u_3 = named_1->text;  SNK_DROP(named_1);
     py::print(snk_u_2, snk_u_3);  SNK_DROP(snk_u_2); SNK_CHECK_GC(147);
     // L148: print(Square("sq", side=3.0).area, Circle("c").area, Shape("s").area)
-    Square* square_1 = py::init_rooted(square_obj.make(), "sq", 0.0, 3.0);
-            SNK_KEEP(square_1); SNK_CHECK_GC(148);
-    double snk_u_4 = square_1->area;  SNK_DROP(square_1);
-    Circle* circle_1 = py::init_rooted(circle_obj.make(), "c", 0.0);
-            SNK_KEEP(circle_1); SNK_CHECK_GC(148);
-    double snk_u_5 = circle_1->area;  SNK_DROP(circle_1);
-    Shape* shape_1 = py::init_rooted(shape_obj.make(), "s", 0.0);
-            SNK_KEEP(shape_1); SNK_CHECK_GC(148);
-    double snk_u_6 = shape_1->area;  SNK_DROP(shape_1);
+    double snk_u_4 = py::init_rooted(square_obj.make(), "sq", 0.0, 3.0)->area;  SNK_GC();
+    double snk_u_5 = py::init_rooted(circle_obj.make(), "c", 0.0)->area;  SNK_GC();
+    double snk_u_6 = py::init_rooted(shape_obj.make(), "s", 0.0)->area;  SNK_GC();
     py::print(snk_u_4, snk_u_5, snk_u_6);  SNK_GC();
     // L149: print(Leaf("x").tag, Middle("y").tag, Root().tag)
     Leaf* leaf_1 = py::init_rooted(leaf_obj.make(), "x");  SNK_KEEP(leaf_1); SNK_CHECK_GC(149);
@@ -332,9 +316,8 @@ void main()
     Middle* middle_1 = py::init_rooted(middle_obj.make(), "y");
             SNK_KEEP(middle_1); SNK_CHECK_GC(149);
     str snk_u_8 = middle_1->tag;  SNK_KEEP(snk_u_8); SNK_DROP(middle_1);
-    Root* root_1 = py::init_rooted(root_obj.make());  SNK_KEEP(root_1); SNK_CHECK_GC(149);
-    str snk_u_9 = root_1->tag;  SNK_DROP(root_1);
-    py::print(snk_u_7, snk_u_8, snk_u_9);  SNK_DROP(snk_u_7, snk_u_8); SNK_CHECK_GC(149);
+    str snk_u_9 = py::init_rooted(root_obj.make())->tag;  SNK_KEEP(snk_u_9); SNK_GC();
+    py::print(snk_u_7, snk_u_8, snk_u_9);  SNK_DROP(snk_u_7, snk_u_8, snk_u_9); SNK_CHECK_GC(149);
     // L150: print(Box([1, 2]).n, FromOrder([1, 2]).n, FromComprehension([1, 2]).n)
     Box* box_1 = py::init_rooted(box_obj.make(), list<Int>{1, 2});
             SNK_KEEP(box_1); SNK_CHECK_GC(150);

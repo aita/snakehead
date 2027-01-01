@@ -323,10 +323,10 @@ SNK_SMALL Any popped(Any d)
 
 Any lambda_closure_91::operator()()
 {
-    SNK_DEF("<lambda>", 141, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 141, Any);
 
     // L141: next(steps)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {steps});  SNK_KEEP(tmp_1); SNK_CHECK_GC(141);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {steps});  SNK_CHECK(141); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -520,10 +520,10 @@ void main()
 
 Any lambda_closure_0::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 97, Any);  SNK_ROOTS((Int) tmp_1);
+    SNK_DEF("<lambda>", 97, Any);
 
     // L97: len(d)
-    Int tmp_1 = py::dyn::len(d);  SNK_KEEP(tmp_1); SNK_CHECK_GC(97);
+    Int tmp_1 = py::dyn::len(d);  SNK_CHECK(97); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
 }
 
@@ -754,9 +754,9 @@ Any lambda_closure_24::operator()(Any d)
 {
     SNK_DEF("<lambda>", 103, Any);
 
-    static constinit const py::dyn::Site site_keys_1{"keys"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_keys_1{"keys"};
     // L103: d.keys()
-    Any tmp_1 = py::dyn::callmethod(site_keys_1, d, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(103);
+    Any tmp_1 = py::dyn::callmethod(site_keys_1, d, {});  SNK_CHECK(103); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -764,9 +764,9 @@ Any lambda_closure_25::operator()(Any d)
 {
     SNK_DEF("<lambda>", 103, Any);
 
-    static constinit const py::dyn::Site site_values_1{"values"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_values_1{"values"};
     // L103: d.values()
-    Any tmp_1 = py::dyn::callmethod(site_values_1, d, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(103);
+    Any tmp_1 = py::dyn::callmethod(site_values_1, d, {});  SNK_CHECK(103); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -774,9 +774,9 @@ Any lambda_closure_26::operator()(Any d)
 {
     SNK_DEF("<lambda>", 103, Any);
 
-    static constinit const py::dyn::Site site_items_1{"items"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_items_1{"items"};
     // L103: d.items()
-    Any tmp_1 = py::dyn::callmethod(site_items_1, d, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(103);
+    Any tmp_1 = py::dyn::callmethod(site_items_1, d, {});  SNK_CHECK(103); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -784,10 +784,10 @@ Any lambda_closure_27::operator()(Any d)
 {
     SNK_DEF("<lambda>", 104, Any);
 
-    static constinit const py::dyn::Site site_keys_1{"keys"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_keys_1{"keys"};
     // L104: len(d.keys())
-    Any tmp_1 = py::dyn::callmethod(site_keys_1, d, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(104);
-    Int tmp_2 = py::dyn::len(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(104);
+    Any tmp_1 = py::dyn::callmethod(site_keys_1, d, {});  SNK_CHECK(104); SNK_GC_WITH(tmp_1);
+    Int tmp_2 = py::dyn::len(tmp_1);  SNK_CHECK(104);
     return py::box(tmp_2);
 }
 
@@ -1153,9 +1153,9 @@ Any lambda_closure_55::operator()(Any d)
 {
     SNK_DEF("<lambda>", 111, Any);
 
-    static constinit const py::dyn::Site site_copy_1{"copy"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_copy_1{"copy"};
     // L111: d.copy()
-    Any tmp_1 = py::dyn::callmethod(site_copy_1, d, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(111);
+    Any tmp_1 = py::dyn::callmethod(site_copy_1, d, {});  SNK_CHECK(111); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -1392,37 +1392,37 @@ Any lambda_closure_76::operator()(Any d)
 
 Any lambda_closure_77::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 116, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 116, Any);
 
     // L116: d()
-    Any tmp_1 = py::dyn::call(d, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(116);
+    Any tmp_1 = py::dyn::call(d, {});  SNK_CHECK(116); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_78::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 116, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 116, Any);
 
     // L116: d + d
-    Any tmp_1 = py::dyn::add(d, d);  SNK_KEEP(tmp_1); SNK_CHECK_GC(116);
+    Any tmp_1 = py::dyn::add(d, d);  SNK_CHECK(116); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_79::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 116, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 116, Any);
 
     // L116: -d
-    Any tmp_1 = py::dyn::neg(d);  SNK_KEEP(tmp_1); SNK_CHECK_GC(116);
+    Any tmp_1 = py::dyn::neg(d);  SNK_CHECK(116); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_80::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 116, Any);  SNK_ROOTS((Int) tmp_1);
+    SNK_DEF("<lambda>", 116, Any);
 
     // L116: int(d)
-    Int tmp_1 = py::dyn::whole_of(d);  SNK_KEEP(tmp_1); SNK_CHECK_GC(116);
+    Int tmp_1 = py::dyn::whole_of(d);  SNK_CHECK(116); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
 }
 
@@ -1430,9 +1430,9 @@ Any lambda_closure_81::operator()(Any d)
 {
     SNK_DEF("<lambda>", 117, Any);
 
-    static constinit const py::dyn::Site site_nothing_1{"nothing"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_nothing_1{"nothing"};
     // L117: d.nothing
-    Any tmp_1 = py::dyn::getattr(site_nothing_1, d);  SNK_KEEP(tmp_1); SNK_CHECK_GC(117);
+    Any tmp_1 = py::dyn::getattr(site_nothing_1, d);  SNK_CHECK(117); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -1440,18 +1440,18 @@ Any lambda_closure_82::operator()(Any d)
 {
     SNK_DEF("<lambda>", 117, Any);
 
-    static constinit const py::dyn::Site site_get_1{"get"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_get_1{"get"};
     // L117: d.get()
-    Any tmp_1 = py::dyn::callmethod(site_get_1, d, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(117);
+    Any tmp_1 = py::dyn::callmethod(site_get_1, d, {});  SNK_CHECK(117); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_83::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 118, Any);  SNK_ROOTS((Any) copy_1);
+    SNK_DEF("<lambda>", 118, Any);
 
     // L118: copy.copy(d)
-    Any copy_1 = ::snk::copy::copy(d);  SNK_KEEP(copy_1); SNK_CHECK_GC(118);
+    Any copy_1 = ::snk::copy::copy(d);  SNK_CHECK(118); SNK_GC_WITH(copy_1);
     return copy_1;
 }
 

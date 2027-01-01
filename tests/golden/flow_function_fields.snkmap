@@ -1,22 +1,22 @@
 snakehead-sourcemap 1
 file flow_function_fields.cppm flow_function_fields.py
 33 7 class Record:
-46 12 class Task:
-67 26 def add(record, step):
-74 30 def double(record, step):
-85 39 def each(xs, f):
+45 12 class Task:
+65 26 def add(record, step):
+72 30 def double(record, step):
+84 39 def each(xs, f):
 89 40 out = []
 91 41 for x in xs:
 93 42 out.append(f(x))
-96 43 return out
-f 86 97 39 each
-99 39 def each(xs, f):
-103 40 out = []
-105 41 for x in xs:
-107 42 out.append(f(x))
-110 43 return out
-f 100 111 39 each
-114 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
+97 43 return out
+f 86 98 39 each
+100 39 def each(xs, f):
+105 40 out = []
+107 41 for x in xs:
+109 42 out.append(f(x))
+113 43 return out
+f 102 114 39 each
+117 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
 file flow_function_fields.impl.cpp flow_function_fields.py
 28 8 def __init__(self):
 30 9 self.count = 0
@@ -49,24 +49,26 @@ g 130
 135 36 return t
 f 103 136 25 chain
 138 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
-149 46 def main():
-159 47 t = chain()
-164 48 total = 0
-165 49 while t is not None:
-166 50 for i in range(3):
-168 51 total += t.run(i + 1)
-176 52 print(t.record.count, t.fn_of() is t.fn)
-187 53 t = t.link
-193 54 print(total)
-195 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
-f 150 204 46 main
-207 58 main()
-f 208 212 1 <module>
-g 273
-274 58 main()
-g 299
-300 58 main()
-g 304
-305 58 main()
-g 308
-309 58 main()
+f 139 149 55 <lambda>
+f 152 162 55 <lambda>
+165 46 def main():
+175 47 t = chain()
+180 48 total = 0
+181 49 while t is not None:
+182 50 for i in range(3):
+184 51 total += t.run(i + 1)
+192 52 print(t.record.count, t.fn_of() is t.fn)
+203 53 t = t.link
+209 54 print(total)
+211 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
+f 166 220 46 main
+223 58 main()
+f 224 228 1 <module>
+g 287
+288 58 main()
+g 312
+313 58 main()
+g 317
+318 58 main()
+g 321
+322 58 main()

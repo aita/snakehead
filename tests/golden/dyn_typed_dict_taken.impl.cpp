@@ -261,9 +261,9 @@ SNK_SMALL Int frozen(Any s)
     }
     static constexpr py::Function fn_{"frozen", snk_file_, 70};
     SNK_FRAME(Int);
-    SNK_ENTER();  SNK_ROOTS((Int) tmp_1);
+    SNK_ENTER();
     // L71: return len(s)
-    Int tmp_1 = py::dyn::len(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(71);
+    Int tmp_1 = py::dyn::len(s);  SNK_CHECK(71); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -305,19 +305,19 @@ Any failed(Any f, tuple_of<Any> _dyn_args)
 
 Any lambda_closure_0::operator()(Any _value)
 {
-    SNK_DEF("<lambda>", 105, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 105, Any);
 
     // L105: iter
-    Any tmp_1 = py::dyn::iterator_of(_value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(105);
+    Any tmp_1 = py::dyn::iterator_of(_value);  SNK_CHECK(105); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_1::operator()(Any _value)
 {
-    SNK_DEF("<lambda>", 132, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 132, Any);
 
     // L132: iter
-    Any tmp_1 = py::dyn::iterator_of(_value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(132);
+    Any tmp_1 = py::dyn::iterator_of(_value);  SNK_CHECK(132); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -531,7 +531,6 @@ void Names::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->names);
     py::trace(t, this->tags);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Names, "Names", "__main__");
@@ -575,9 +574,7 @@ static const py::dyn::Method snk_dyn_Names_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Names_init_[] = {{"names", 0, false}, {"tags", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Names_{&Names::descriptor, snk_dyn_Names_fields_, 2,
-        snk_dyn_Names_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Names*>(o)->dyn_attrs_; }, snk_dyn_Names_init_,
-        2,
+        snk_dyn_Names_methods_, 3, nullptr, 0, nullptr, snk_dyn_Names_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_dict_by<str, Int>(a[0], "dict[str, int]",
         py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },

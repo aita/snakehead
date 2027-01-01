@@ -53,22 +53,20 @@ Iterator<double>* Up::snk_u_ZuZuiter_Zu()
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(15);
+                SNK_GC_WITH(comp, i_range_1);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(comp, i_range_1, i_big_1); SNK_POLL(15);
             double value_1{};
             SNK_REQUIRE(py::to_float(i_big_1, value_1), 15);
             comp.append(value_1 + 0.5);
         }
-                SNK_GC();
+                SNK_GC_WITH(comp);
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(15);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(comp); SNK_POLL(15);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
                 comp.append(static_cast<double>(i) + 0.5);
             }
         }
@@ -574,7 +572,6 @@ void snk_h_start()
 void Up::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Up, "Up", "__main__");
@@ -617,8 +614,7 @@ static const py::dyn::Method snk_dyn_Up_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Up_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Up_{&Up::descriptor, snk_dyn_Up_fields_, 1,
-        snk_dyn_Up_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Up*>(o)->dyn_attrs_; }, snk_dyn_Up_init_, 1,
+        snk_dyn_Up_methods_, 2, nullptr, 0, nullptr, snk_dyn_Up_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Up>(), a0_))); },

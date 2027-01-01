@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module next_default_order;
@@ -56,7 +57,7 @@ struct gen final : Generator<Int, py::NoneType, py::NoneType> {
 SNK_SMALL Int d(Int n);
 
 // L19: def bad() -> int:
-Int bad();
+std::int64_t bad();
 
 // L31: lambda x:
 struct lambda_closure_0 {

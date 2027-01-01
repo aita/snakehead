@@ -435,7 +435,7 @@ SNK_SMALL void starmap::init_(Any function, Any iterable)
 // L365: def __iter__(self):
 SNK_SMALL Any starmap::snk_u_ZuZuiter_Zu()
 {
-    return this->_snk_items.is_none() ? py::box(this) : this->_snk_items;
+    return py::box(this);
 }
 
 // L368: def __next__(self):
@@ -678,7 +678,7 @@ Any chain::from_iterable(Any iterable)
 // L96: def __iter__(self):
 Any chain::snk_u_ZuZuiter_Zu()
 {
-    return this->_snk_items.is_none() ? py::box(this) : this->_snk_items;
+    return py::box(this);
 }
 
 // L99: def __next__(self):
@@ -835,7 +835,7 @@ Any _grouper::snk_u_ZuZunext_Zu()
     //           raise StopIteration
     Any tmp_1 = py::dyn::is_exactly<groupby>(parent) ? py::dyn::as_a<groupby>(parent)->_snk_group
             : py::dyn::getattr(site_snk_group_1, parent);  SNK_KEEP(tmp_1); SNK_CHECK(344);
-    if (!py::any_is(tmp_1, py::box(this))) {
+    if (!py::same_object(tmp_1, this)) {
         // L345: raise StopIteration
         SNK_RAISE(py::exception_with<StopIteration>(), 345);
     }
@@ -976,7 +976,7 @@ void zip_longest::init_(tuple_of<Any> _dyn_iterables, Any fillvalue)
 // L456: def __iter__(self):
 Any zip_longest::snk_u_ZuZuiter_Zu()
 {
-    return this->_snk_items.is_none() ? py::box(this) : this->_snk_items;
+    return py::box(this);
 }
 
 // L459: def __next__(self):

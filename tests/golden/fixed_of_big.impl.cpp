@@ -23,19 +23,19 @@ using py::Int, py::ValueError, py::list, py::str;
 constexpr const char* snk_file_ = "fixed_of_big.py";
 
 // L6: def big(n: int) -> int:
-SNK_SMALL Int big(Int n)
+SNK_SMALL Int big(std::int64_t n)
 {
     return (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()) + n;
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()) + py::small(n);
 }
 
 // L10: def low(n: int) -> int:
-SNK_SMALL Int low(Int n)
+SNK_SMALL Int low(std::int64_t n)
 {
     return (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            -3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()) - n;
+            -3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()) - py::small(n);
 }
 
 // fixed_of_big.py's top, which the initialisation runs.

@@ -5,9 +5,9 @@ class Page: heap dataclass
   field title: Template | None
   field parts: list[Template]
   dataclass eq repr; init(title: Template | None, parts: list[Template])
-def shifted(math: int) -> int: may allocate
+def shifted(math: int) -> int: noalloc
 def squares() -> list[int]: may raise RecursionError; may allocate
 def main() -> None: may raise ValueError, RecursionError; may allocate
 def $init() -> None: noalloc
 def $start() -> None: may raise ValueError, RecursionError; may allocate
-cpp-interface b9715c3c531882728c92c070b7568a44
+cpp-interface bc207b27fcf2ebac48211f51c25e9b27

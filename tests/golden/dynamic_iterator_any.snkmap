@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file dynamic_iterator_any.cppm dynamic_iterator_any.py
 56 40 class Reader:
-72 92 class Up:
-102 18 def gen():
-125 48 def ints():
-149 106 def bad():
-173 99 def __next__(self):
-216 31 first(map(str, [1])),
+71 92 class Up:
+100 18 def gen():
+123 48 def ints():
+147 106 def bad():
+171 99 def __next__(self):
+214 31 first(map(str, [1])),
 file dynamic_iterator_any.impl.cpp dynamic_iterator_any.py
 29 41 def __init__(self, lines: Iterator[Any]) -> None:
 31 42 self.lines = lines
@@ -115,8 +115,8 @@ l 615 618
 672 125 print([first_or(k) for _ in range(6)])
 f 436 682 1 <module>
 686 0 
-g 775
+g 773
+g 790
 g 794
-g 798
-g 801
-g 804
+g 797
+g 800

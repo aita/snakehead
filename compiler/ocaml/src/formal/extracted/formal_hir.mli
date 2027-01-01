@@ -2116,7 +2116,9 @@ val clocals : cnd -> int list
 
 val local_of : exp -> int option
 
-val cut_of : cmp -> range -> range
+val cut_apart : range -> Big_int_Z.big_int -> range
+
+val cut_of : cmp -> range -> range -> range
 
 val turned : cmp -> cmp
 

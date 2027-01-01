@@ -174,7 +174,42 @@ void main()
     for (std::int64_t _ = 0; _ < 3; ) {  SNK_GC_POLL(42);
         const std::int64_t _end_1 = py::range_block_end(_, 3, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
-            h->hit();
+            bool quick_1 = false;
+            while (!quick_1) {
+                const std::int64_t seen_1 = h->seen;
+                std::int64_t n_1 = 0;
+                if (!py::quick_add(seen_1, 1, n_1))
+                    break;
+                if (!py::quick_fits(n_1))
+                    break;
+                const std::int64_t left_1 = h->left;
+                std::int64_t n_2 = 0;
+                if (!py::quick_sub(left_1, 256, n_2))
+                    break;
+                if (!py::quick_fits(n_2))
+                    break;
+                std::int64_t poked_1 = 0;
+                if (!py::quick_int(h->poked, poked_1))
+                    break;
+                std::int64_t n_3 = 0;
+                if (!py::quick_add(poked_1, 1, n_3))
+                    break;
+                std::int64_t named_1 = 0;
+                if (!py::quick_int(h->named, named_1))
+                    break;
+                std::int64_t n_4 = 0;
+                if (!py::quick_add(named_1, 1, n_4))
+                    break;
+                h->seen = n_1;
+                h->left = n_2;
+                py::quick_store<Int>(h, h->poked, Int(n_3));
+                py::quick_store<Int>(h, h->named, Int(n_4));
+                quick_1 = true;
+                break;
+            }
+            if (!quick_1) {
+                h->hit();
+            }
         }
     }
     field_counters_dynamic::read(h);  SNK_CHECK_GC(44);

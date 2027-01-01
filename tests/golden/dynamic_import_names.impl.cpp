@@ -241,10 +241,10 @@ SNK_SMALL Any S::up()
     SNK_DEF("up", 33, Any);
 
     static constinit const py::dyn::Site site_value_1{"value"};
-    static constinit const py::dyn::Site site_upper_1{"upper"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_upper_1{"upper"};
     // L33: return self.value.upper()
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
-    Any tmp_2 = py::dyn::getattr(site_value_1, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(33);
+    Any tmp_1 = py::box(this);  SNK_CHECK(33); SNK_GC_WITH(tmp_1);
+    Any tmp_2 = py::dyn::getattr(site_value_1, tmp_1);  SNK_CHECK(33);
     Any tmp_3 = py::dyn::callmethod(site_upper_1, tmp_2, {});  SNK_CHECK(33);
     return tmp_3;
 }

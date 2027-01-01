@@ -106,13 +106,13 @@ g 269
 270 45 _RECURSIVE_CUTOFF = 3
 file dynamic_index_apart.cppm dynamic_index_apart.py
 55 8 class Flat(object):
-81 27 class Rows(Flat):
-99 46 class Early:
-119 74 class Below(Early):
-128 78 class Gone:
-141 89 class Unsure:
-154 98 class Named:
-180 116 class Late(Flat):
+80 27 class Rows(Flat):
+98 46 class Early:
+117 74 class Below(Early):
+126 78 class Gone:
+138 89 class Unsure:
+150 98 class Named:
+175 116 class Late(Flat):
 file dynamic_index_apart.impl.cpp dynamic_index_apart.py
 32 9 def __init__(self, w, h):
 36 10 self.width = w
@@ -302,39 +302,39 @@ g 1169
 1216 229 print(late.read(), late.width)
 f 975 1222 1 <module>
 1226 5 import traceback
-g 1358
-1359 5 import traceback
+g 1355
+1356 5 import traceback
+g 1359
+1360 5 import traceback
 g 1362
 1363 5 import traceback
 g 1365
 1366 5 import traceback
-g 1368
-1369 5 import traceback
+g 1382
+1383 5 import traceback
 g 1386
 1387 5 import traceback
-g 1390
-1391 5 import traceback
-g 1393
-1394 5 import traceback
-g 1421
-1422 5 import traceback
-g 1424
-1425 5 import traceback
-g 1427
-1428 5 import traceback
-g 1448
-1449 5 import traceback
-g 1462
-1463 5 import traceback
-g 1485
-1486 5 import traceback
+g 1389
+1390 5 import traceback
+g 1417
+1418 5 import traceback
+g 1420
+1421 5 import traceback
+g 1423
+1424 5 import traceback
+g 1443
+1444 5 import traceback
+g 1456
+1457 5 import traceback
+g 1478
+1479 5 import traceback
+g 1481
+1482 5 import traceback
 g 1488
 1489 5 import traceback
-g 1495
-1496 5 import traceback
-g 1512
-1513 5 import traceback
-g 1515
-1516 5 import traceback
-g 1518
-1519 5 import traceback
+g 1504
+1505 5 import traceback
+g 1507
+1508 5 import traceback
+g 1510
+1511 5 import traceback

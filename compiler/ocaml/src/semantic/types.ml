@@ -652,6 +652,25 @@ let dialect_of m = Option.value (Hashtbl.find_opt dialects m) ~default:Syntax.Di
 (* The keys of TypedDicts that are ReadOnly[...]: the class's module and name, the key. Lifetime: one program *)
 let read_only : (string * string * string, unit) Hashtbl.t = Hashtbl.create 8
 
+(* The modules with the marker that are checked as ordinary ones (docs/design/dynamic-speed.md, 1): their
+   types are inferred, and an int never becomes a float in a place without a written hint, where an
+   ordinary module converts it and CPython does not. *)
+let marked_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
+(* The dynamic modules with types inferred but for some names (Anys), a part of dynamic_mods. In them a
+   conversion that CPython would not make is an error, which makes one of its names an Any: of an Any
+   to a type no hint gives, and a copy of a list made into an Any. *)
+let mixed_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
+
+(* The class or Enum [n] of a module of dynamic code, where the program has one of the name alone *)
+let class_elsewhere n : ty option =
+  let found = Hashtbl.fold (fun md g acc ->
+      if not (Hashtbl.mem mixed_mods md || Hashtbl.mem marked_mods md) then acc
+      else match Hashtbl.find_opt g n with
+        | Some (GClass c) when c.cmod = md && c.tparams = [] && c.chost = None && not c.cbuiltin -> TClass c :: acc
+        | Some (GEnum en) when en.emod = md -> TEnum en :: acc
+        | _ -> acc) pctx.module_globals [] in
+  match found with [ t ] -> Some t | _ -> None
+
 let rec ann_ty menv (e : A.expr) : ty =
   let of_typing n = Hashtbl.find_opt menv.globals n = Some (GTyping n) in
   (* a Protocol says nothing in dynamic code, as in CPython (Syntax.Dyn_protocols) *)
@@ -767,6 +786,10 @@ let rec ann_ty menv (e : A.expr) : ty =
     (* a cdata's class (Cdata_check), which a program cannot name: only in a type's own text
        (ty_name's), which the inference reads back, placed on line 1 *)
     | None when e.loc.line = 1 && !cdata_class n <> None -> TClass (Option.get (!cdata_class n))
+    (* (so is a class of another module of dynamic code, whose objects this one holds without an import of it: the only one of
+       the name in the program) *)
+    | None when e.loc.line = 1 && (Hashtbl.mem mixed_mods !cur_mod || Hashtbl.mem marked_mods !cur_mod) && class_elsewhere n <> None ->
+      Option.get (class_elsewhere n)
     | _ -> (
       (* a class of a module the program reads but this one does not import (a host stub's) *)
       match List.find_opt (fun (c : cls) -> c.cname = n && c.chost <> None) !all_classes with
@@ -1021,6 +1044,26 @@ let member_of_union ~target (t : ty) =
 
 (* -- Protocols ------------------------------------------------------------------------ *)
 
+(* The methods of classes of dynamic code whose objects a Protocol of typed code takes, with other types than the Protocol's: by the class's module,
+   its name and the method, the Protocol's module and name, and the signature where that names no class. The program is loaded again, with a
+   bridge of the Protocol's signature over each (Decl.protocol_bridges). Lifetime: one program *)
+let wanted_bridges : (string * string * string, string * string * signature option) Hashtbl.t = Hashtbl.create 4
+let want_bridge (c : cls) (p : cls) (pm : meth) (cm : meth) =
+  let c = generic_of c and key = (cm.mcls.cmod, cm.mcls.cname, cm.mname) in
+  let open_ (s : signature) = List.exists Implicit.open_param s.params || Implicit.is_placeholder s.ret in
+  let rec plain = function
+    | TInt | TFloat | TBool | TStr | TBytes | TNone | TAny -> true
+    | TList t | TOptional t | TTupleOf t | TSet t -> plain t
+    | TTuple ts | TUnion ts -> List.for_all plain ts
+    | TDict (k, v) -> plain k && plain v
+    | _ -> false in
+  if (Hashtbl.mem dynamic_mods c.cmod || Hashtbl.mem mixed_mods c.cmod) && Hashtbl.mem dynamic_mods cm.mcls.cmod && not (Hashtbl.mem wanted_bridges key)
+     && not (open_ pm.msig || open_ cm.msig) then begin
+    let shape = if List.for_all (fun (q : param) -> plain q.pty && q.pdefault = None) pm.msig.params && plain pm.msig.ret then Some pm.msig else None in
+    Hashtbl.replace wanted_bridges key (p.cmod, p.cname, shape);
+    raise Class_consts.Load_again
+  end
+
 (* Why class [c] does not conform to Protocol [p] (None when it does): every attribute of p is
    one of c's of the same type (mypy's invariance), every method of p one of c's taking the same
    types and giving the same type (or a subclass of a class). A class conforms by its members
@@ -1058,8 +1101,10 @@ let rec conform_error (c : cls) (p : cls) : string option =
     let gives t u = equal_ty t u || (match (u, t) with TClass b, TClass d -> not (is_protocol b) && subclass d b | _ -> false) in
     (* (what is only read: an object where one or None is expected too, the same pointer) *)
     let reads t u = gives t u || (match (u, t) with TOptional (TClass _ as b), (TClass _ as d | TOptional (TClass _ as d)) -> gives d b | _ -> false) in
+    (* (a bridge of the Protocol's types over a method of dynamic code is what the call through the Protocol takes) *)
+    let method_of n = match plain_method c n with Some m when List.mem_assq m !Hir.bridges -> Some m | _ -> find_method c n in
     let meth_err (pm : meth) =
-      match find_method c pm.mname with
+      match method_of pm.mname with
       (* a property is only read: a property of the class or a field gives it, of its type or of a class below it *)
       | found when is_property pm ->
         let had what t =
@@ -1100,7 +1145,10 @@ let rec conform_error (c : cls) (p : cls) : string option =
         else if List.length cps = List.length pps && List.for_all2 equal_ty cps pps && ret_ok then
           Option.map (fun ((q : param), (r : param)) ->
               Printf.sprintf "the parameter %s of its method %s has no default value, where %s's %s has one" r.pname pm.mname p.cname q.pname) other_default
-        else Some (Printf.sprintf "its method %s is %s, where %s's is %s" pm.mname (sig_text cps cr) p.cname (sig_text pps pm.msig.ret)) in
+        else begin
+          want_bridge c p pm cm;
+          Some (Printf.sprintf "its method %s is %s, where %s's is %s" pm.mname (sig_text cps cr) p.cname (sig_text pps pm.msig.ret))
+        end in
     match List.find_map field_err p.fields with
     | Some e -> Some e
     | None -> (
@@ -1111,7 +1159,7 @@ let rec conform_error (c : cls) (p : cls) : string option =
             Implicit.touch ();
             pm.mvirtual <- true;
             (* (none: a field, which gives a property) *)
-            Option.iter (fun cm -> if not (List.memq cm pm.moverrides) then pm.moverrides <- pm.moverrides @ [ cm ]) (find_method c pm.mname)) p.methods;
+            Option.iter (fun cm -> if not (List.memq cm pm.moverrides) then pm.moverrides <- pm.moverrides @ [ cm ]) (method_of pm.mname)) p.methods;
         None)
   end
 
@@ -1266,10 +1314,6 @@ let any_reads_as (t : ty) =
 
 (* -- dynamic code (docs/design/microcontroller.md, 9.8) ----------------------------------- *)
 
-(* The modules with the marker that are checked as ordinary ones (docs/design/dynamic-speed.md, 1): their
-   types are inferred, and an int never becomes a float in a place without a written hint, where an
-   ordinary module converts it and CPython does not. *)
-let marked_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
 
 (* Whether a hint of the source gives its type to the place the value being checked goes to. What is not
    known to be hinted counts as not: a marked module then falls back to Anys, which is always right. *)
@@ -1292,10 +1336,6 @@ let into_ h f =
   end
 let into ?who hinted f = into_ (if hinted then Hinted else Inferred who) f
 
-(* The dynamic modules with types inferred but for some names (Anys), a part of dynamic_mods. In them a
-   conversion that CPython would not make is an error, which makes one of its names an Any: of an Any
-   to a type no hint gives, and a copy of a list made into an Any. *)
-let mixed_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
 (* Whether an object of dynamic code may be an int or a str: an IntEnum's member, one of a class below int (stdlib/_dyn_values.py) *)
 let objects_as_prims () = Hashtbl.mem dynamic_mods "_enum" || Hashtbl.mem dynamic_mods "_dyn_values"
 let suspect () = match !into_hinted with
@@ -1431,6 +1471,10 @@ let rec fresh (e : expr) =
       | _ -> false) -> true
   | Call (Builtin { bk = DynTo (TTuple _, _); _ }, [ { e = Call (Builtin { bk = AnyBox; _ }, [ { e = Call (Func f, _, _); _ } ], _); _ } ], _) ->
     Stdmods.is_std_module f.fmod && not (copied e.ty)
+  (* (statements before a value that is there already, `d[k]` of an Any k or of a d that may be None: no comprehension, whose last
+     statement is its loop) *)
+  | Comp (b, r) when (match List.rev b with { s = Assign (r', _); _ } :: _ -> r' == r | _ -> false) ->
+    (match List.rev b with { s = Assign (_, x); _ } :: _ -> fresh x | _ -> false)
   | Comp _ | Arith _ -> flat
   | Local v when Hidden.is_comp v.vname -> flat   (* (a comprehension whose loops come before the statement, read this once) *)
   | Or xs | And xs -> List.for_all (fun (x : expr) -> fresh x || not (copied x.ty)) xs
@@ -1622,6 +1666,12 @@ let boxed_in_dynamic (t : ty) =
   | TFunc _ | TGen _ | TIter _ -> true
   | t -> table t || unboxable t = None
 
+(* The standard modules that compute a name of an attribute, for what is not the program's: argparse does it for the
+   namespace, which is its own unless the program gives it one (Flow.gives_namespace), copy for what it copies (Flow.call_fn), dataclasses' functions
+   for objects of decorated classes, which are not followed. tempfile and configparser only have parameters called dir and vars *)
+let own_names = [ "argparse"; "copy"; "_dyn_dataclasses"; "tempfile"; "configparser" ]
+let names_its_own () = List.mem !cur_mod own_names && Stdmods.is_std_module !cur_mod
+
 (* What a dynamic operation may reach that the compiler does not see (Anys.close) *)
 let note_reach op (args : expr list) =
   (match String.index_opt op ':' with
@@ -1633,6 +1683,8 @@ let note_reach op (args : expr list) =
         Some (List.hd (String.split_on_char '/' n))
       else None in
     let note r = Anys.reach r; Anys.reach (Called "__getattr__") in   (* (asked where the object has no such attribute) *)
+    (* (a standard module's own, but for the dict that vars(o) is, is of what the program gave it) *)
+    let known () = !Anys.named_known <> None && (not (Stdmods.in_std_module ()) || !Hir.cur_mod = "_dyn_vars") in
     match (after "getattr:", after "setattr:", after "callmethod:") with
     | Some n, _, _ -> note (Read n)
     | _, Some n, _ -> note (Set n)
@@ -1642,8 +1694,8 @@ let note_reach op (args : expr list) =
       | ("builtin:getattr" | "builtin:method_held"), _ :: { e = Str n; _ } :: _ -> note (Read n)
       | "builtin:method_there", _ -> ()   (* (the call itself is noted) *)
       | "builtin:setattr", _ :: { e = Str n; _ } :: _ -> note (Set n)
-      | ("getattr" | "builtin:getattr"), _ -> note Any_read
-      | ("setattr" | "builtin:setattr"), _ -> note Any_set
+      | ("getattr" | "builtin:getattr"), _ -> note (if names_its_own () then Given_read else if known () then Read_known else Any_read)
+      | ("setattr" | "builtin:setattr"), _ -> note (if names_its_own () then Given_set else if known () then Set_known else Any_set)
       | _ -> ())
   end
 
@@ -2176,6 +2228,9 @@ let spreads_as t u =
    where only the type was seen, in place of making an Any of the name it goes to. *)
 let proved : (string -> A.loc -> ty -> bool) ref = ref (fun _ _ _ -> false)
 let converted = ref 0
+(* Whether the expression at a place of a module may be an object that a computed name is stored to (setattr(o, n, v), vars(o)), as the flow of
+   types has it *)
+let stored_to_by_names : (string -> A.loc -> bool) ref = ref (fun _ _ -> true)
 (* What the solver says of a class below list: whether no class of its line, nor one below it, has another method of the name *)
 let lists_own : (string -> string -> string -> bool) ref = ref (fun _ _ _ -> false)
 (* The classes, each by its module and its name, that a local is ever an object of, and whether it is None too: by the place
@@ -2186,8 +2241,16 @@ let never_comes : (string -> A.loc -> bool) ref = ref (fun _ _ -> false)
 let proved_why : (string -> A.loc -> string) ref = ref (fun _ _ -> "")   (* what is there, for SNAKEHEAD_DYNAMIC_WHY=1 *)
 (* (the read is exact, an int is no float and a bool no int, and gives the object itself: a value that is not of the
    type, which would be a fault of the proof, is a TypeError, never another value) *)
+let plain_class = function TClass c -> c.ckind = CKPlain && not c.value && c.chost = None && unboxable (TClass c) = None | _ -> false
+let plain_object = function TOptional t | t -> plain_class t
+(* The call of a function that gives nothing, of its None as a value of dynamic code (Check.none_of_call, check_expr_), for a place that
+   wants no value: the return of another such function *)
+let call_alone (e : expr) = match e.e with
+  | Comp ([ { s = ExprStmt ({ ty = TNone; _ } as x); _ }; { s = Assign (v, _); _ } ], r)
+    when v == r && (v.vname = Context.Hidden.none_result e.loc || v.vname = Context.Hidden.shorter_value e.loc) -> x
+  | _ -> e
 let read_as_proved ~target (e : expr) =
-  let same_object = function TClass c -> c.ckind = CKPlain && not c.value && c.chost = None && unboxable (TClass c) = None | _ -> false in
+  let same_object = plain_class in
   let bk = match target with
     | TInt | TFloat | TBool | TStr | TBytes -> Some (AnyGet target)
     | TArray _ -> Some (DynTo (target, LKeep))

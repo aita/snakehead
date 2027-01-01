@@ -98,7 +98,7 @@ let tables =
   Syntax.[ Table { table = Diag.ignores; mine = (fun w f -> f = w.file) };
            Table { table = Diag.own; mine = (fun w f -> f = w.file) };
            Table { table = Options.modules; mine = (fun w f -> f = w.file) };
-           Table { table = Diag.shown_names; mine = by_name };
+           Table { table = Diag.shown_names; mine = (fun w n -> by_name w n && not (List.mem_assoc n (List.map (fun (a, b) -> (b, a)) Attribute_hooks.methods))) };   (* (those are of the program's classes, which stdlib/_dyn_attributes.py asks for them) *)
            Table { table = Class_consts.constant_of; mine = by_name };
            Table { table = Overloads.of_methods; mine = by_module };
            Table { table = Overloads.none_params; mine = by_file };
@@ -113,7 +113,8 @@ let tables =
            Table { table = Dynamic.own_enums; mine = by_file };
            Table { table = Dynamic.flag_enums; mine = by_file };
            Table { table = Dynamic.enum_values; mine = by_file };
-           Table { table = Typed_loops.made; mine = by_file3 } ]
+           Table { table = Typed_loops.made; mine = by_file3 };
+           Table { table = Dyn_protocols.names; mine = by_module } ]
 
 (* What a module told: the entries of each of [tables], the attributes without an order (Dynamic.not_in_order), whether it has a := *)
 type told = { entries : (Obj.t * Obj.t) list list; unordered : (string * string list) list; walrus : bool }

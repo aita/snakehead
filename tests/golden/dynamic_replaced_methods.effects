@@ -39,7 +39,6 @@ $init: may raise BaseException, TypeError, AttributeError, ValueError, IndexErro
 $start: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which allocates a Task object (it escapes: stored in a literal at line 19) (line 19)
 lambda (line 22): noraise; noalloc
 lambda (line 67): noraise; noalloc
-lambda (line 67): noraise; noalloc
 lambda (line 107): noraise; noalloc
 lambda (line 108): noraise; noalloc
 lambda (line 145): noraise; noalloc

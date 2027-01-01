@@ -496,8 +496,8 @@ module was the root.
 
 - **Files** ([design/files.md](design/files.md)): `open()` is `io.open`, which a module that uses the
   name imports by itself (`Syntax.Implicit_import`). A program with a generated main has files;
-  one that runs under a host has none unless `snakehead.build` says `build(files=True)`, and
-  `build(files=False)` takes them from any program: an error at the import of `io`, `os`, `errno`,
+  one that runs under a host has none unless `snakehead.toml` says `files = true` in `[build]`, and
+  `files = false` in `[build]` takes them from any program: an error at the import of `io`, `os`, `errno`,
   `ntpath`, `glob`, `shutil`, `tempfile`, `pathlib`, `subprocess` or `mmap`, or at the call of `open()`. `fnmatch` is there without
   files, and so is `posixpath`, with the functions that read the string alone, and `gzip`, `bz2`, `lzma` and
   `compression.zstd`, with what is of bytes alone (`stdlib/nofiles/`).
@@ -586,7 +586,7 @@ module was the root.
 - **THIRD-PARTY-NOTICES.txt**. A program contains the runtime and the standard modules
   it imports, so it carries their notices: `snakehead build` writes `THIRD-PARTY-NOTICES.txt`
   beside every executable (and beside a WebAssembly build's `.js`), on every build. It is the
-  runtime's `runtime/THIRD-PARTY-NOTICES.txt` followed by the project file's `notices(...)`
+  runtime's `runtime/THIRD-PARTY-NOTICES.txt` followed by the project file's `notices` in `[host]`
   files (a host's own). `from snakehead.runtime import third_party_notices`
   gives a program the same text for a credits screen (compiled: the runtime's part, then what
   each host added with `snakehead::add_third_party_notices`; under CPython: the runtime's part,

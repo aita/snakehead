@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file classes.cppm classes.py
 0 86 main()
-36 16 class P:
-52 28 class Item:
-71 33 class Box:
-85 40 class Shelf:
-98 48 class Base:
-113 56 class Derived(Base):
-124 61 class Cursor:
+37 16 class P:
+53 28 class Item:
+72 33 class Box:
+86 40 class Shelf:
+99 48 class Base:
+114 56 class Derived(Base):
+125 61 class Cursor:
 file classes.impl.cpp classes.py
 0 86 main()
 34 20 def __add__(self, o: "P") -> "P":
@@ -23,32 +23,32 @@ g 59
 f 66 72 34 __init__
 75 41 def __init__(self, n: int) -> None:
 79 42 self.boxes: list[Box] = []
-82 43 for i in range(n):
-97 44 self.boxes.append(Box(i + 1))
-113 45 self.total = n
-f 76 114 41 __init__
-117 49 def __init__(self, tag: int) -> None:
-119 50 self.tag = tag
-123 52 def describe(self) -> int:
-125 53 return self.tag * 10
-129 57 def twice(self) -> int:
-131 58 return self.describe() * 2
-135 62 def __init__(self) -> None:
-137 63 self.x = 0
-141 65 def move(self, x: int) -> int:
-143 66 self.x += x
-144 67 return self.x
-148 70 def main() -> None:
-159 71 p = P(1.0, -2.0) + P(0.5, 0.5)
-160 72 print(p.x, p.y, p.norm1())
-161 73 b = Box(3)
-162 74 b.items.append(Item(2))
-163 75 b.items.append(Item(5, 0.25))
-165 76 print(b.size, len(b.items), b.items[1], b.opened)
-171 77 s = Shelf(3)
-173 78 print(s.total, s.boxes[2].size)
-177 79 print(Derived(4).twice())
-178 80 c = Cursor()
-179 81 c.move(3)
-181 82 print(c.move(4))
-f 149 183 70 main
+81 43 for i in range(n):
+85 44 self.boxes.append(Box(i + 1))
+90 45 self.total = n
+f 76 91 41 __init__
+94 49 def __init__(self, tag: int) -> None:
+96 50 self.tag = tag
+100 52 def describe(self) -> int:
+102 53 return self.tag * 10
+106 57 def twice(self) -> int:
+108 58 return self.describe() * 2
+112 62 def __init__(self) -> None:
+114 63 self.x = 0
+118 65 def move(self, x: int) -> int:
+120 66 self.x += x
+121 67 return self.x
+125 70 def main() -> None:
+136 71 p = P(1.0, -2.0) + P(0.5, 0.5)
+137 72 print(p.x, p.y, p.norm1())
+138 73 b = Box(3)
+139 74 b.items.append(Item(2))
+140 75 b.items.append(Item(5, 0.25))
+142 76 print(b.size, len(b.items), b.items[1], b.opened)
+148 77 s = Shelf(3)
+150 78 print(s.total, s.boxes[2].size)
+154 79 print(Derived(4).twice())
+155 80 c = Cursor()
+156 81 c.move(3)
+158 82 print(c.move(4))
+f 126 160 70 main

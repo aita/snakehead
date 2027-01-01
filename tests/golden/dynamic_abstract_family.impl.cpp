@@ -54,60 +54,57 @@ str Shape::describe(str prefix)
 SNK_SMALL Int Shape::twice()
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1)) {
-        while (true) {
-            const py::Descriptor* type_1 = py::type_of(this);
-            if (type_1 == &Shape::descriptor) {
-                break;
-            }
-            if (type_1 == &Square::descriptor) {
-                std::int64_t side_1 = 0;
-                if (!py::quick_int(static_cast<Square*>(this)->side, side_1))
-                    break;
-                std::int64_t n_1 = 0;
-                if (!py::quick_mul(side_1, side_1, n_1))
-                    break;
-                std::int64_t n_2 = 0;
-                if (!py::quick_mul(n_1, 2, n_2))
-                    break;
-                return Int(n_2);
-            }
-            if (type_1 == &Circle::descriptor) {
-                std::int64_t r_1 = 0;
-                if (!py::quick_int(static_cast<Circle*>(this)->r, r_1))
-                    break;
-                std::int64_t n_3 = 0;
-                if (!py::quick_mul(3, r_1, n_3))
-                    break;
-                std::int64_t n_4 = 0;
-                if (!py::quick_mul(n_3, r_1, n_4))
-                    break;
-                std::int64_t n_5 = 0;
-                if (!py::quick_mul(n_4, 2, n_5))
-                    break;
-                return Int(n_5);
-            }
-            if (type_1 == &Dot::descriptor) {
-                std::int64_t r_2 = 0;
-                if (!py::quick_int(static_cast<Dot*>(this)->r, r_2))
-                    break;
-                std::int64_t n_6 = 0;
-                if (!py::quick_mul(3, r_2, n_6))
-                    break;
-                std::int64_t n_7 = 0;
-                if (!py::quick_mul(n_6, r_2, n_7))
-                    break;
-                std::int64_t n_8 = 0;
-                if (!py::quick_mul(n_7, 2, n_8))
-                    break;
-                return Int(n_8);
-            }
+    while (true) {
+        const py::Descriptor* type_1 = py::type_of(this);
+        if (type_1 == &Shape::descriptor) {
             break;
         }
+        if (type_1 == &Square::descriptor) {
+            std::int64_t side_1 = 0;
+            if (!py::quick_int(static_cast<Square*>(this)->side, side_1))
+                break;
+            std::int64_t n_1 = 0;
+            if (!py::quick_mul(side_1, side_1, n_1))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::quick_mul(n_1, 2, n_2))
+                break;
+            return Int(n_2);
+        }
+        if (type_1 == &Circle::descriptor) {
+            std::int64_t r_1 = 0;
+            if (!py::quick_int(static_cast<Circle*>(this)->r, r_1))
+                break;
+            std::int64_t n_3 = 0;
+            if (!py::quick_mul(3, r_1, n_3))
+                break;
+            std::int64_t n_4 = 0;
+            if (!py::quick_mul(n_3, r_1, n_4))
+                break;
+            std::int64_t n_5 = 0;
+            if (!py::quick_mul(n_4, 2, n_5))
+                break;
+            return Int(n_5);
+        }
+        if (type_1 == &Dot::descriptor) {
+            std::int64_t r_2 = 0;
+            if (!py::quick_int(static_cast<Dot*>(this)->r, r_2))
+                break;
+            std::int64_t n_6 = 0;
+            if (!py::quick_mul(3, r_2, n_6))
+                break;
+            std::int64_t n_7 = 0;
+            if (!py::quick_mul(n_6, r_2, n_7))
+                break;
+            std::int64_t n_8 = 0;
+            if (!py::quick_mul(n_7, 2, n_8))
+                break;
+            return Int(n_8);
+        }
+        break;
     }
     static constexpr py::Function fn_{"twice", snk_file_, 21};
     SNK_FRAME(Int);
-    SNK_ENTER();
     // L22: return self.area() * 2
     Int area_1 = area();  SNK_CHECK(22);
     return area_1 * 2;
@@ -426,12 +423,12 @@ const py::Descriptor Dot::descriptor{"Dot", &Circle::descriptor, &Dot::gc_type, 
         py::type_id("__main__", "Dot"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Dot>, 3, py::ancestors<::snk::abc::ABC, Shape, Circle>};
 
-void Other::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Other::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Other, "Other", "__main__");
+const py::GcType Other::gc_type{sizeof(Other), nullptr, nullptr, false, 0, &Other::descriptor};
+const py::Descriptor Other::descriptor{"Other", nullptr, &Other::gc_type, "__main__",
+        py::type_id("__main__", "Other"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Other>};
 // the names of class Shape for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Shape_fields_[] = {
     {"name", [](Object* o) -> Any { return py::box(static_cast<Shape*>(o)->name); },
@@ -542,8 +539,7 @@ static const py::dyn::Method snk_dyn_Other_methods_[] = {
         return py::box(static_cast<Other*>(o)->describe(a0_)); }},
 };
 static const py::dyn::ClassTable snk_dyn_Other_{&Other::descriptor, nullptr, 0,
-        snk_dyn_Other_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Other*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Other_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Other>())); }, "Other", 0, nullptr, 0,
         &py::dyn::clone_object<Other>};

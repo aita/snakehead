@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <tuple>
 #include <utility>
@@ -27,7 +28,7 @@ export namespace snk::raising_operand_order {
 inline list<str> LOG = list<str>::of_object(nullptr);
 
 // L6: def tick(s: str) -> int:
-SNK_SMALL Int tick(str s);
+SNK_SMALL std::int64_t tick(str s);
 
 // L11: def show(a: float, b: float, c: float) -> str:
 SNK_SMALL str show(double a, double b, double c);
@@ -37,7 +38,7 @@ SNK_SMALL str strs(str a, str b);
 
 // L19: def attempt(k: int, n: int, z: int, xs: list[int], s: str, d: dict[str, int], b: bytes) ->
 //         str:
-str attempt(Int k, Int n, Int z, list<Int> xs, str s, dict<str, Int> d, bytes b);
+str attempt(std::int64_t k, Int n, std::int64_t z, list<Int> xs, str s, dict<str, Int> d, bytes b);
 
 // L63: def main() -> None:
 void main();

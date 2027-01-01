@@ -145,61 +145,61 @@ g 574
 972 262 return None
 976 263 return held
 980 266 def _keep_alive(x, memo):
-986 267 """Keeps a reference to the object x in the memo.
-989 276 kept = memo.get(id(memo), _nil)
-1000 277 if kept is not _nil:
-1002 278 kept.append(x)
-1005 281 memo[id(memo)]=[x]
-1012 284 def _reconstruct(x, memo, func, args,
-1022 286 deep = memo is not None
-1046 287 if type(args) is tuple and len(args) == 0:
-1055 288 y = func()
-1059 290 if deep and args:
-1063 291 args = [_deepcopy(arg, memo) for arg in args]
-1075 292 y = func(*args)
-1083 293 if deep:
-1086 294 memo[id(x)] = y
-1090 296 if state is not None:
-1094 297 if deep:
-1096 298 flat = _flat_attributes(state)
-1098 299 state = flat if flat is not None else _deepcopy(state, memo)
-1121 300 if hasattr(y, '__setstate__'):
-1125 301 y.__setstate__(state)
-1131 303 if isinstance(state, tuple) and len(state) == 2:
-1139 304 state, slotstate = state
-1144 306 slotstate = None
-1146 307 if state is not None:
-1150 308 for key, value in state.items():
-1159 309 __put__(y, key, value)
-1164 310 if slotstate is not None:
-1168 311 for key, value in slotstate.items():
-1178 312 __put__(y, key, value)
-1188 314 if listiter is not None:
-1196 315 if deep:
-1202 316 for item in listiter:
-1205 317 item = _deepcopy(item, memo)
-1206 318 y.append(item)
-1213 320 for item in listiter:
-1216 321 y.append(item)
-1222 322 if dictiter is not None:
-1231 323 if deep:
-1238 324 for key, value in dictiter:
-1245 325 key = _deepcopy(key, memo)
-1246 326 value = _deepcopy(value, memo)
-1247 327 y[key] = value
-1254 329 for key, value in dictiter:
-1261 330 y[key] = value
-1267 331 return y
-1275 334 def replace(obj: Any, /, **changes: Any) -> Any:
-1279 335 """Return a new object replacing specified fields with new values.
-1281 340 func = getattr(obj, '__replace__', None)
-1283 341 if func is None:
-1285 342 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
-1292 343 return func(**changes)
-1299 0 
-1305 74 error = Error   # backward compatibility
-1307 140 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
-1312 0 
+987 267 """Keeps a reference to the object x in the memo.
+990 276 kept = memo.get(id(memo), _nil)
+1001 277 if kept is not _nil:
+1003 278 kept.append(x)
+1006 281 memo[id(memo)]=[x]
+1013 284 def _reconstruct(x, memo, func, args,
+1023 286 deep = memo is not None
+1047 287 if type(args) is tuple and len(args) == 0:
+1056 288 y = func()
+1060 290 if deep and args:
+1064 291 args = [_deepcopy(arg, memo) for arg in args]
+1076 292 y = func(*args)
+1084 293 if deep:
+1087 294 memo[id(x)] = y
+1091 296 if state is not None:
+1095 297 if deep:
+1097 298 flat = _flat_attributes(state)
+1099 299 state = flat if flat is not None else _deepcopy(state, memo)
+1122 300 if hasattr(y, '__setstate__'):
+1126 301 y.__setstate__(state)
+1132 303 if isinstance(state, tuple) and len(state) == 2:
+1140 304 state, slotstate = state
+1145 306 slotstate = None
+1147 307 if state is not None:
+1151 308 for key, value in state.items():
+1160 309 __put__(y, key, value)
+1165 310 if slotstate is not None:
+1169 311 for key, value in slotstate.items():
+1179 312 __put__(y, key, value)
+1189 314 if listiter is not None:
+1197 315 if deep:
+1203 316 for item in listiter:
+1206 317 item = _deepcopy(item, memo)
+1207 318 y.append(item)
+1214 320 for item in listiter:
+1217 321 y.append(item)
+1223 322 if dictiter is not None:
+1232 323 if deep:
+1239 324 for key, value in dictiter:
+1246 325 key = _deepcopy(key, memo)
+1247 326 value = _deepcopy(value, memo)
+1248 327 y[key] = value
+1255 329 for key, value in dictiter:
+1262 330 y[key] = value
+1268 331 return y
+1276 334 def replace(obj: Any, /, **changes: Any) -> Any:
+1280 335 """Return a new object replacing specified fields with new values.
+1282 340 func = getattr(obj, '__replace__', None)
+1284 341 if func is None:
+1286 342 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1293 343 return func(**changes)
+1300 0 
+1306 74 error = Error   # backward compatibility
+1308 140 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
+1313 0 
 file dynamic_copy_frozen.cppm dynamic_copy_frozen.py
 27 9 class P(NamedTuple):
 51 17 class F:

@@ -680,7 +680,7 @@ and with_typed_functions_ fs (e : A.expr) : A.expr =
         | Some _ -> e
         | None -> Anys.ask_typed_function m n; e) e
 
-and note_ordinary loc = let file = !Syntax.Diag.file in if not (List.mem loc (Hashtbl.find_all Anys.ordinary file)) then Hashtbl.add Anys.ordinary file loc
+and note_ordinary loc = Anys.note_ordinary !Syntax.Diag.file loc
 
 (* [f ()] by the rules of an ordinary module; None, and nothing is narrowed by it, where that stops *)
 and as_ordinary : 'a. fscope -> (unit -> 'a) -> 'a option = fun fs f ->
@@ -722,7 +722,7 @@ and reads_any_ fs (e : A.expr) =
       (* (rng.sample(range(10 ** 9), 3): an ordinary module makes a list of it) *)
       | A.Call ({ desc = A.Attribute (_, ("sample" | "choice" | "choices")); _ }, { desc = A.Call ({ desc = A.Name ("range", _); _ }, _, _); _ } :: _, _) -> true
       | A.Attribute ({ desc = A.Name (("copy" | "pickle" | "dataclasses" as m), _); _ }, _) when lookup_local fs m = None && Stdmods.is_std_module m -> true
-      | A.Attribute (_, x) -> Dynamic.is_class_stored x || !Dynamic.any_stored || !Dynamic.any_own_stored || (Dynamic.is_stored x && List.mem x [ "add_note"; "with_traceback"; "args" ])   (* (an exception's own) *)
+      | A.Attribute (_, x) -> Dynamic.is_class_stored x || Dynamic.any_name_stored () || (Dynamic.is_stored x && List.mem x [ "add_note"; "with_traceback"; "args" ])   (* (an exception's own) *)
                               || (Dynamic.is_stored x && List.exists (fun (c : cls) -> not (Stdmods.is_std_module c.cmod) && List.exists (fun (m : meth) -> m.mname = x) c.methods) !all_classes)
       | _ -> Anys.is_display !Syntax.Diag.file (A.written_there e.loc)) e
 
@@ -1249,8 +1249,13 @@ and check_binop_expr fs ?expected loc (a : A.expr) op (b : A.expr) =
   (* each operand checked once (checking makes closures, and a chain of | would take
      exponential time), then the operator chosen by their types; the right one first, as
      before (the order a closure lists its captures in) *)
-  (* ([0] * n where a list[int] is expected: dynamic code's display is else one of Anys; [None] * n where a list[T | None] is) *)
-  let held e = match expected with Some (TList t) when op = A.Mult && t <> TAny && list_display e && (dynamic_now () || takes_none t) -> expected | _ -> None in
+  (* ([0] * n where a list[int] is expected: dynamic code's display is else one of Anys; [None] * n where a list[T | None] or a list[Any]
+     is, or a union of one such list and others) *)
+  let wanted = match expected with
+    | Some (TOptional (TList _ as l)) -> Some l
+    | Some (TUnion ts) when op = A.Mult -> (match List.filter (function TList _ -> true | _ -> false) ts with [ l ] -> Some l | _ -> expected)
+    | _ -> expected in
+  let held e = match wanted with Some (TList t) when op = A.Mult && list_display e && (if t = TAny then not (dynamic_now ()) else dynamic_now () || takes_none t) -> wanted | _ -> None in
   let y = check_expr fs ?expected:(held b) b in
   let x = check_expr fs ?expected:(held a) a in
   let y = beside_any fs x b y in
@@ -1711,6 +1716,14 @@ and check_subscript_ fs loc (v : expr) (i : A.expr) =
     let last = mk_stmt (Assign (res, x)) loc in
     mk (Comp (pre @ [ last ], res)) x.ty loc
   | _, A.Slice _ -> error loc "slices of a %s are not supported yet (str, list and tuple[T, ...] slices are)" (ty_name v.ty)
+  | TDict ((TStr | TInt) as k, t), _
+    when mixed_now () && !into_hinted <> Hinted && not (Stdmods.in_std_module ())
+         && (match v.e with Call (Builtin { bk = DictLit; _ }, _, _) -> false | _ -> true)   (* (a display: dynamic code's own) *)
+         && (let x = check_expr fs ~expected:k i in x.ty = TAny && not (!proved !cur_mod x.loc k)) ->
+    let (d, first), (key, second) = held_part fs loc "looked_in" i.loc v, held_part fs loc "looked_up" i.loc (check_expr fs ~expected:k i) in
+    let found = mk (Index (check_expr fs d, equal_key fs i.loc d key k)) t loc in
+    let res, last = hold_none fs loc "found" i.loc found in
+    mk (Comp ([ first; second; last ], res)) t loc
   | TDict (k, t), _ ->
     let i' = expect_read i.loc ~target:k (check_expr fs ~expected:k i) in
     (* d[m] with a u64 read as an int: looked up by its value where it is lowered (Lexpr.u64_key) *)
@@ -1761,6 +1774,25 @@ and check_subscript_ fs loc (v : expr) (i : A.expr) =
   | _ -> error loc "indexing a %s is not supported yet" (ty_name v.ty)
 
 (* An index: a bool is the int it is, ("no", "yes")[ok] *)
+(* A value in a hidden local of its own, and its name *)
+and held_part fs loc what (at : A.loc) (x : expr) =
+  let n = Hidden.part what at in
+  let var = new_var n x.ty in
+  Hashtbl.replace fs.vars n var;
+  (a_name n at, mk_stmt (Assign (var, x)) loc)
+
+(* The key of the dict [d], of type [k], that is equal to the Any [key]: itself, where it is one of that type. Else what a dict of the
+   same keys that holds them as Anys has for it, which is asked as any other of dynamic code: 1 for 1.0, the str for an object that says
+   it is equal to it; or the KeyError, the TypeError of what has no hash *)
+and equal_key fs loc (d : A.expr) (key : A.expr) k =
+  let x = check_expr fs key in
+  (* (the keys, each beside itself: two lists would be two comprehensions at one place) *)
+  let n = a_name (Hidden.part "key" loc) loc in
+  let pairs = to_any loc (check_expr fs ~expected:TAny
+    (A.mk (A.Comp (`List, [ A.mk (A.Tuple [ n; n ]) loc ], [ { A.target = n; iter = d; ifs = [] } ])) loc)) in
+  let table = dyn "builtin:dict" TAny loc [ pairs ] in
+  mk (IfExp (call_builtin (AnyIs k) TBool loc [ x ], dyn_to loc ~target:k x, dyn_to loc ~target:k (dyn "getitem" TAny loc [ table; x ]))) k loc
+
 and check_index fs (i : A.expr) =
   let x = check_expr fs i in
   if x.ty = TBool then check_expr fs (a_call (own_builtin fs "int") [ i ] i.loc) else x
@@ -1816,11 +1848,7 @@ and view_bounds lo hi st loc =
 (* [v], a list, a str, a tuple or bytes, and the slice object [i]: the statements that hold them (in this order) and the
    slice's bounds for its length, and v[a:b:c] of those *)
 and sliced_by fs loc (v : expr) (i : A.expr) =
-  let hold what (x : expr) =
-    let n = Hidden.part what i.loc in
-    let var = new_var n x.ty in
-    Hashtbl.replace fs.vars n var;
-    (a_name n i.loc, mk_stmt (Assign (var, x)) loc) in
+  let hold what x = held_part fs loc what i.loc x in
   let whole, first = hold "sliced" v in
   let by, second = hold "slice" (check_expr fs i) in
   let bounds, third = hold "slice_bounds" (check_expr fs (A.mk (A.Call (A.mk (A.Attribute (by, "_snk_bounds")) i.loc, [ a_call (own_builtin fs "len") [ whole ] i.loc ], [])) i.loc)) in
@@ -4367,6 +4395,16 @@ and compare_checked fs loc ops xs =
     when mixed_now () && (let typed (x : expr) = match (x.ty, x.e) with (TTuple _ | TTupleOf _), TupleLit _ -> false | (TTuple _ | TTupleOf _), _ -> true | _ -> false in
                           typed x || typed y) ->
     error loc "`is` of a tuple with a type, which is no object"   (* (made into an Any it is a new one each time) *)
+  (* (an object of a class of the program, or None, beside an Any or another such: the pointers alone, and no Any is made) *)
+  | [ (A.Is | A.IsNot) as op ], [ x; y ]
+    when dynamic_now () && (match (x.ty, y.ty) with
+        | TAny, TAny -> false
+        | TAny, t | t, TAny -> plain_object t
+        | t, u -> plain_object t && plain_object u && (match (identity_class t, identity_class u) with
+            | Some a, Some b -> subclass a b || subclass b a
+            | _ -> false)) ->
+    let same = call_rt (runtime ~allocates:nothing ~level:Pure ~escape:ArgsPrinted (CFunc "snakehead::same_object")) TBool loc [ x; y ] in
+    if op = A.IsNot then mk (Not same) TBool loc else same
   | [ (A.Is | A.IsNot) as op ], [ x; y ] when x.ty = TAny || y.ty = TAny ->
     (* x is obj of an Any and an object: whether the box holds that very object *)
     let other = if x.ty = TAny then y else x in
@@ -9425,7 +9463,12 @@ and kept_in_any (t : ty) = match t with
    may have it with a value of another kind *)
 and whose (b : expr) attr : cls list =
   let above = match b.ty with TClass c -> Some (generic_of c) | _ -> None in
-  if !Dynamic.any_stored || !Dynamic.any_own_stored || !Dynamic.late_names || !Whose.by_dict || Hashtbl.mem Anys.reached Anys.Any_set
+  (* (a computed name may be this one, of the objects that it is stored to) *)
+  let by_a_name = match !Anys.named_known, above with
+    | Some _, Some c when Dynamic.known_alone () -> Anys.may_be_set (Syntax.Nested.own_name c.cname)
+    | Some _, None when Dynamic.known_alone () -> !stored_to_by_names !cur_mod b.loc
+    | _ -> Dynamic.any_name_stored () || !Whose.by_dict in
+  if by_a_name || !Dynamic.late_names || Hashtbl.mem Anys.reached Anys.Any_set || Hashtbl.mem Anys.reached Anys.Given_set
      || (match above with None -> Whose.is_built_in attr | Some c -> String.starts_with ~prefix:"__" attr || subclass c Exceptions.base_exc) then []
   else
     let names = Hashtbl.find_all Whose.definers attr in
@@ -9480,7 +9523,7 @@ and unread_number attr (t : expr) = match t.e with
    as a constant: of constants, of such attributes before it and of float() of them. None for any other value *)
 and class_number fs var loc : A.expr option =
   let rec value var = match Syntax.Made.parts var with
-    | Some (kind, [ cls; n ]) when kind = Syntax.Made.class_attr && Dynamic.bound_once n ->
+    | Some (kind, [ cls; n ]) when kind = Syntax.Made.class_attr && Dynamic.bound_once ~cls n ->
       Option.bind (Hashtbl.find_opt Dynamic.attr_values (!Syntax.Diag.file, cls, n)) (fun v -> W.const_value (constants (Lower.of_syntax v)))
     | _ -> None
   and constants (e : A.expr) = match e.desc with
@@ -9514,7 +9557,7 @@ and read_by_name fs loc (b : expr) attr =
         | Some var ->
           (* (not where it may be a function, or an object with a __get__: self.f binds those) *)
           let unbound (t : ty) = match t with TInt | TFloat | TBool | TStr | TBytes | TNone | TList _ | TTuple _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _ | TArray _ | TEnum _ -> true | _ -> false in
-          let x = if b.e = Self && Dynamic.bound_once attr && not !Whose.by_dict && find_method c "__getattribute__" = None then begin
+          let x = if b.e = Self && Dynamic.bound_once ~cls:c.cname attr && not !Whose.by_dict && find_method c "__getattribute__" = None then begin
               let read = check_expr fs (match class_number fs var loc with Some n -> n | None -> A.mk (A.Name (var, A.Made)) loc) in
               if unbound read.ty then read
               else match read_as_number read with Some y -> y | None -> x
@@ -12482,7 +12525,7 @@ and module_menv fs m = match Hashtbl.find_opt pctx.module_globals m with Some g 
 (* A type of the inference's records read back; one that names a class [menv]'s module does not
    import is an error at [at], the place that needs the type *)
 and parse_ty ~at menv text =
-  let read menv = ann_ty menv (Syntax.Ast_walk.expr_of_text text) in
+  let read menv = ann_ty menv (Syntax.Ast_walk.expr_of_text ~made:true text) in
   try
     try read menv
     with Syntax.Diag.Error (l, _) when l.line = 1 && types_looked_for () ->
@@ -13519,7 +13562,11 @@ and take_any fs loc =
    `xs.append(Square())`): where the two join (a common base class, T | None), the record is the join from the next run on *)
 and widen_settled fs (st : A.stmt) =
   let rec key (e : A.expr) = match e.desc with
-    | A.Name (n, _) -> Hashtbl.find_opt Implicit.partial_names ((match Implicit.current () with Some i -> i.key | None -> ""), n)
+    | A.Name (n, _) ->
+      let inst = Implicit.current () in
+      (match Hashtbl.find_opt Implicit.partial_names ((match inst with Some i -> i.key | None -> ""), n) with
+       | None when inst = None && lookup_local fs n = None -> Hashtbl.find_opt Implicit.top_names (!cur_mod, n)
+       | found -> found)
     | A.Attribute ({ desc = A.Name _; _ } as b, f) -> (
       match (check_expr_ fs b).ty with
       | TClass c -> Option.map (fun (o : cls) -> "field@" ^ (generic_of o).cmod ^ "." ^ o.cname ^ "." ^ f) (field_owner c f)
@@ -15336,6 +15383,7 @@ and check_return fs loc (v : A.expr option) =
          warn_return_any rejects returning it where the result is not Any *)
       if target <> TAny && mypy_reads_as_any v then
         error v.loc "returning getattr()'s result directly: mypy --strict reads it as Any (warn_return_any); assign it to an annotated variable first";
+      let x = if target = TNone then call_alone x else x in
       let x = expect_ty v.loc ~target (as_iterator target x) in
       Some (match fctx.meth with
           | Some { mname = "__eq__" | "__ne__"; _ } when fs.outer = None -> Dunders.answer x
@@ -16477,7 +16525,7 @@ and nested_def fs loc (f : A.funcdef) =
               match (x.annotation, List.nth_opt tys k) with
               | None, Some t ->
                 let text = ty_name t in
-                { x with annotation = Some (try Syntax.Ast_walk.expr_of_text text with _ -> S.mk (S.Name text) loc) }
+                { x with annotation = Some (try Syntax.Ast_walk.expr_of_text ~made:true text with _ -> S.mk (S.Name text) loc) }
               | _ -> x) f.fargs.args in
           let f' = { f with fname = f.fname ^ "'" ^ string_of_int !count; fargs = { f.fargs with args };
                             returns = (match f.returns with Some r -> Some r | None -> Some (S.mk (S.Name (match retv with TVar n -> n | _ -> "?")) loc)) } in
@@ -17165,7 +17213,10 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
     | A.Name (n, _) when lookup_local fs n = None && fs.comp_state = None ->
       let inst = match Implicit.current () with Some i -> i.key | None -> "" in
       let key = local_key loc n in
-      if !Implicit.active && empty_container value then Hashtbl.replace Implicit.partial_names (inst, n) key;
+      if !Implicit.active && empty_container value then begin
+        Hashtbl.replace Implicit.partial_names (inst, n) key;
+        if (match !top_scope with Some t -> t == fs | None -> false) then Hashtbl.replace Implicit.top_names (!cur_mod, n) key
+      end;
       (match partial_value fs value ~key ~stmt:loc ~target:n with
        | Some x -> Some (n, x)
        | None -> (
@@ -17235,6 +17286,7 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
   | A.Attribute (b, f) when !Implicit.active && is_self fs b && fs.in_init
                             && (generic_of (Option.get fs.self_cls)).tparams = []
                             && (match find_field (Option.get fs.self_cls) f with
+                                | Some _ when nones value -> false   (* ([None] * n: a list as the field's type says, assign_field) *)
                                 | Some fld ->
                                   let x = unwiden (check_expr fs value) in
                                   not (Implicit.mentions_placeholder fld.fty || Implicit.mentions_placeholder x.ty)
@@ -18375,7 +18427,7 @@ let import_module menv ~stub_for (names : A.alias list) =
           error a.alias_loc "import %s: No module named '%s'; 'sys' is not a package (CPython's ModuleNotFoundError)" n n
         | n ->
           if stub_for n <> None then error a.alias_loc "import %s: write `from %s import name` for a host API" n n
-          else error a.alias_loc "import %s: there is no such module: neither a standard one Snakehead has (docs/stdlib.md), nor a host API (stubs in snakehead.build), nor one of the program's own (no %s.py beside it)" n n in
+          else error a.alias_loc "import %s: there is no such module: neither a standard one Snakehead has (docs/stdlib.md), nor a host API (stubs in snakehead.toml), nor one of the program's own (no %s.py beside it)" n n in
       Hashtbl.replace menv.globals (Option.value a.asname ~default:a.aname) (GModule r)) names
 
 (* `from m import x` of a host API's stub: its names, and where its C++ comes from. *)
@@ -18397,7 +18449,7 @@ let import_cffi menv mod_name modname (names : A.alias list) =
   let m = Ffi.find modname in
   (* those a program calls through a library that ffi.dlopen opened: one for each type of function *)
   let fns = if Ffi.by_dlopen m then List.map (fun f -> { (Ffi.with_callee f) with name = f.Cdef.name }) (Ffi.callers m) else m.fns in
-  (* its libraries' keys are in snakehead.build (an error in the build file otherwise) *)
+  (* its libraries' keys are in snakehead.toml (an error in the build file otherwise) *)
   ignore (Ffi.libs m);
   if not (Hashtbl.fold (fun (md, mn, _) _ acc -> acc || (md = mod_name && mn = modname)) cffi_funcs false) then
     List.iter (fun (f : Cdef.fn) ->
@@ -18467,7 +18519,7 @@ let import_names menv modname (names : A.alias list) =
           error a.alias_loc "from %s import %s as %s is not supported yet: import %s by its own name" modname a.aname (Option.get a.asname) a.aname
         else if modname = "snakehead" || modname = "snakehead.pragma" then
           if List.mem a.aname [ "cpp"; "virtual"; "reenters"; "allocates"; "not_overridable" ] then
-            error a.alias_loc "from %s import %s: %s is for a standard module's own code only (a program's host functions come from snakehead.build)" modname a.aname a.aname
+            error a.alias_loc "from %s import %s: %s is for a standard module's own code only (a program's host functions come from snakehead.toml)" modname a.aname a.aname
           else if modname = "snakehead" then error a.alias_loc "from snakehead import %s: the support package has no %s" a.aname a.aname
           else error a.alias_loc "from snakehead.pragma import %s: the module has no %s (it has noalloc and noraise)" a.aname a.aname
         else if modname = "snakehead.types" && not ok then
@@ -18488,8 +18540,8 @@ let import_names menv modname (names : A.alias list) =
               | "ContextManager" -> ": write the class of the objects, or a base class of theirs with __enter__ and __exit__"
               | "get_origin" | "get_args" | "GenericAlias" | "UnionType" | "FunctionType" | "MethodType" | "BuiltinFunctionType" | "ModuleType" -> ": types are read when compiling, and are no values of the program"
               | _ -> "")
-        else if builtin then error a.alias_loc "from %s import %s is not supported (a host API needs its stub in snakehead.build)" modname a.aname
-        else error a.alias_loc "from %s import %s: no module %s beside the program, and no host API stub for it in snakehead.build" modname a.aname modname
+        else if builtin then error a.alias_loc "from %s import %s is not supported (a host API needs its stub in snakehead.toml)" modname a.aname
+        else error a.alias_loc "from %s import %s: no module %s beside the program, and no host API stub for it in snakehead.toml" modname a.aname modname
       end;
       if modname = "dataclasses" && a.aname = "FrozenInstanceError" then
         Hashtbl.replace menv.globals a.aname (GClass Exceptions.frozen_instance_error)
@@ -19573,7 +19625,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
       (* (a class's constant held in a variable of the module is as public as its class) *)
       let n = match Hashtbl.find_opt Class_consts.constant_of n with Some (c, _) -> c | None -> n in
       (* (a computed default is read where another module's call leaves the argument out) *)
-      Def_defaults.is_hidden n || Syntax.Module_stores.is_setter n || Context.sets_for_loaded n || Hashtbl.mem Types.opened (mod_name, n) || (Context.kept_for_tests ~private_:(W.is_private n) n && not (Stdmods.is_std_module mod_name)) || (match all with Some names -> List.mem n names | None -> not (W.is_private n)) in
+      Def_defaults.is_hidden n || Syntax.Module_stores.is_setter n || Context.sets_for_loaded n || Hashtbl.mem Types.opened (mod_name, n) || Context.wanted_elsewhere mod_name n || (Context.kept_for_tests ~private_:(W.is_private n) n && not (Stdmods.is_std_module mod_name)) || (match all with Some names -> List.mem n names | None -> not (W.is_private n)) in
     let doc = W.docstring m.body in
     let closures, method_closures = !bodies in
     let init_fn, init_vars, init_closures = !init_result in
@@ -19593,7 +19645,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     (* (a chunk of the REPL runs after all that was typed before it, in whatever order the program has it) *)
     let in_order = not (root && !Class_consts.open_ended) in
     let typed = !Implicit.active && Hashtbl.length Types.mixed_mods = 0 && Hashtbl.length Types.marked_mods = 0 in
-    if order_stmts <> [] && in_order && not (Unchanged.leaves_order ~typed) then check_init_order ~cyclic ~read_later:(Early_reads.may_read ~beside m.body) ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars;
+    if order_stmts <> [] && in_order then check_init_order ~cyclic ~read_later:(Early_reads.may_read ~beside m.body) ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars;
     Option.iter (fun (i : func) -> if List.exists (fun (v : var) -> v.vmaybe) init_vars then i.body <- set_flags i.body) init_fn;
     (* a function that rebinds such a variable (`global x`) sets its flag too *)
     let flag_functions = List.exists (fun (v : var) -> v.vmaybe && is_rebound v) init_vars in

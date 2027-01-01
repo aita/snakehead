@@ -719,26 +719,25 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Kind::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Kind::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Kind, "Kind", "__main__");
+const py::GcType Kind::gc_type{sizeof(Kind), nullptr, nullptr, false, 0, &Kind::descriptor};
+const py::Descriptor Kind::descriptor{"Kind", nullptr, &Kind::gc_type, "__main__",
+        py::type_id("__main__", "Kind"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Kind>};
 
-void Late::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Late::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Late, "Late", "__main__");
+const py::GcType Late::gc_type{sizeof(Late), nullptr, nullptr, false, 0, &Late::descriptor};
+const py::Descriptor Late::descriptor{"Late", nullptr, &Late::gc_type, "__main__",
+        py::type_id("__main__", "Late"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Late>};
 
 void Shape::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->name);
     py::trace(t, this->kind);
     py::trace(t, this->next);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Shape, "Shape", "__main__");
@@ -800,8 +799,7 @@ static const py::dyn::Field snk_dyn_Kind_attrs_[] = {
         &dynamic_target_types::snk_u_Zudyncls_KindZd_TEXT},
 };
 static const py::dyn::ClassTable snk_dyn_Kind_{&Kind::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_Kind_attrs_, 4, [](Object* o) -> Any* { return &static_cast<Kind*>(o)->dyn_attrs_;
-        }, nullptr, 0,
+        snk_dyn_Kind_attrs_, 4, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Kind>())); }, "Kind", 0, nullptr, 0,
         &py::dyn::clone_object<Kind>};
@@ -814,8 +812,7 @@ static const py::dyn::Field snk_dyn_Late_attrs_[] = {
         &dynamic_target_types::snk_u_Zudyncls_LateZd_COUNT},
 };
 static const py::dyn::ClassTable snk_dyn_Late_{&Late::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_Late_attrs_, 1, [](Object* o) -> Any* { return &static_cast<Late*>(o)->dyn_attrs_;
-        }, nullptr, 0,
+        snk_dyn_Late_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Late>())); }, "Late", 0, nullptr, 0,
         &py::dyn::clone_object<Late>};
@@ -845,9 +842,8 @@ static const py::dyn::Method snk_dyn_Shape_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Shape_init_[] = {{"name", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Shape_{&Shape::descriptor, snk_dyn_Shape_fields_, 3,
-        snk_dyn_Shape_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Shape*>(o)->dyn_attrs_; }, snk_dyn_Shape_init_,
-        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        snk_dyn_Shape_methods_, 2, nullptr, 0, nullptr, snk_dyn_Shape_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Shape>(), a0_))); },
         "Shape.__init__", 0, nullptr, 0, &py::dyn::clone_object<Shape>};

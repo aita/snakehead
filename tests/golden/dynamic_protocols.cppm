@@ -27,12 +27,11 @@ export namespace snk::dynamic_protocols {
 struct HasArea : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L11: def area(self):
     virtual Any area();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L15: class Named(HasArea, Protocol):
@@ -51,12 +50,11 @@ struct Named : HasArea {
 struct Sized : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L23: def size(self) -> int:
     SNK_SMALL void size();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L28: class Sq:
@@ -64,7 +62,6 @@ struct Sq : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int a{};
-    Any dyn_attrs_{};
 
     // L31: def __init__(self, a):
     SNK_SMALL void init_(Int a);

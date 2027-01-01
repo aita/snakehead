@@ -34,8 +34,6 @@ HasTag::HasTag(str& tag, py::SetBit tag_set) : tag(tag), tag_set_(tag_set) {}
 // L16: def __init__(self) -> None:
 SNK_SMALL void Root::init_()
 {
-    SNK_DEF("__init__", 16, void);
-
     py::set_field(this, &Root::tag, &Root::fields_set_, 0, &Root::fields_order_, 0) =
             py::stored<str>(this, "r");
     ping();
@@ -51,7 +49,7 @@ SNK_SMALL void Mid::init_(bool go)
 
     py::stamp_field(this->mid, this->fields_order_, 1) = 1;
     if (go) {
-        Root::init_();  SNK_CHECK(28);
+        Root::init_();
     }
 }
 
@@ -147,8 +145,8 @@ void main()
     // L66: print(names(a), names(b), names(Root()))
     list<str> names_1 = vars_assignment_order_mixed::names(a);  SNK_KEEP(names_1); SNK_CHECK_GC(66);
     list<str> names_2 = vars_assignment_order_mixed::names(b);  SNK_KEEP(names_2); SNK_CHECK(66);
-    Root* root_1 = py::init(py::make<Root>());  SNK_CHECK(66);
-    list<str> names_3 = vars_assignment_order_mixed::names(root_1);  SNK_CHECK(66);
+    list<str> names_3 = vars_assignment_order_mixed::names(py::init(py::make<Root>()));
+            SNK_CHECK(66);
     py::print(names_1, names_2, names_3);  SNK_DROP(names_1, names_2); SNK_CHECK_GC(66);
     vars_assignment_order_mixed::retag<Leaf*>(b, "p");  SNK_CHECK(67);
     // L68: print(names(b), b.tag)

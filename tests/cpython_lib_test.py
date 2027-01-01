@@ -1495,7 +1495,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "repr_common"
         ).split()},
         **{f"PathWalkTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "walk_bad_dir walk_many_open_files walk_symlink_location"
+            "walk_many_open_files walk_symlink_location"
         ).split()},
         **{f"PurePosixPathTest.test_{t}": "does not run under CPython as cut here" for t in (
             "bytes bytes_exc_message relative_to_common is_relative_to_common"
@@ -1522,7 +1522,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         ).split()},
         "PureWindowsPathTest.test_concrete_parser": "a module as a value",
         **{f"PathWalkTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "walk_bad_dir walk_many_open_files walk_symlink_location"
+            "walk_many_open_files walk_symlink_location"
         ).split()},
         **{f"PureWindowsPathTest.test_{t}": "reads what is private to CPython's module" for t in (
             "parse_path_common repr_roundtrips parse_path_windows"
@@ -1590,9 +1590,6 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         ).split()},
         **{f"PathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "glob_pathlike rglob_pathlike"
-        ).split()},
-        **{f"PathWalkTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "walk_bad_dir"
         ).split()},
         **{f"PathTest.test_{t}": "dir_fd=, follow_symlinks= or onerror=" for t in (
             "chmod_follow_symlinks_true owner_no_follow_symlinks group_no_follow_symlinks"

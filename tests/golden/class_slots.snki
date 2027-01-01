@@ -25,7 +25,7 @@ class Shape(abc.ABC): heap
 class Square(Shape): heap
   field side: int
   def __init__(side: int) -> None: noalloc; escapes side
-  def area() -> int: may allocate
+  def area() -> int: noalloc
 class Node: heap
   field value: T
   field next: Node[T] | None
@@ -41,4 +41,4 @@ class Err(Exception): heap
 def main() -> None: may raise ValueError, AttributeError, UnicodeEncodeError, RecursionError; may allocate
 def $init() -> None: may raise ValueError, AttributeError, UnicodeEncodeError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, AttributeError, UnicodeEncodeError, RecursionError; may allocate
-cpp-interface ba04813898d90f7c489d28c2e1a1fdd3
+cpp-interface 31bb08c5a613640670c52028e558722b

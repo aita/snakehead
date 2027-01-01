@@ -22,9 +22,9 @@ def letters(s: str, i: int) -> str: may raise RecursionError; may allocate
 def octets(b: bytes, i: int) -> int: may raise RecursionError; noalloc
 def many(t: tuple[int, ...], i: int) -> int: may raise RecursionError; noalloc
 def far(xs: list[int], i: int) -> str: may raise RecursionError; may allocate
-def share(a: int, b: int) -> int: may raise RecursionError; may allocate
+def share(a: int, b: int) -> int: may raise RecursionError; noalloc
 def part(a: float, b: float) -> float: may raise RecursionError; noalloc
-def raised(n: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+def raised(n: int) -> int: may raise KeyboardInterrupt, RecursionError; noalloc
 def order(d: dict[int, int], k: int) -> int: may raise ValueError, RecursionError; may allocate; escapes k
 def say(n: int) -> int: may raise ValueError, RecursionError; noalloc; escapes n
 def constructed(i: int) -> str: may raise RecursionError; noalloc; escapes i
@@ -46,12 +46,12 @@ def steps(n: int) -> Iterator[int]: generator; may raise KeyboardInterrupt, Recu
 def looped(d: dict[int, int]) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def gives(d: dict[int, int]) -> Iterator[int]: generator; may raise RecursionError; noalloc; escapes d
 def comprehended(d: dict[int, int], ks: list[int]) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
-def either(d: dict[int, int], k: int) -> int: may raise RecursionError; may allocate; escapes k
+def either(d: dict[int, int], k: int) -> int: may raise RecursionError; noalloc; escapes k
 def closure(d: dict[int, int], k: int) -> int: may raise RecursionError; may allocate; escapes d, k
 def below(d: dict[int, int], k: int) -> int: may raise RecursionError; may allocate; escapes k
-def deep(d: dict[int, int], k: int) -> int: may raise KeyError, RecursionError; may allocate
+def deep(d: dict[int, int], k: int) -> int: may raise KeyError, RecursionError; noalloc
 def tail(d: dict[int, int], k: int) -> None: may raise ValueError, RecursionError; noalloc; escapes k
 def main() -> None: may raise RecursionError, UnicodeEncodeError, KeyboardInterrupt, KeyError, BaseException, ValueError; may allocate
 def $init() -> None: may raise RecursionError, UnicodeEncodeError, KeyboardInterrupt, KeyError, BaseException, ValueError; may allocate
 def $start() -> None: may raise RecursionError, UnicodeEncodeError, KeyboardInterrupt, KeyError, BaseException, ValueError; may allocate
-cpp-interface 63797780be91a7e84f6aaa27b7f8068a
+cpp-interface 41b48080364b80656732406d71cf9a71

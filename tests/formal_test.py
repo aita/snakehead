@@ -725,7 +725,7 @@ def controls(exe: Path, update: bool) -> int:
                 continue
             a, b, c, d = map(int, m.groups())
             total.update(locals=b, expressions=d)
-            if b - a > WIDER.get((f.name, bool(mode)), 0) or c != d:
+            if b - a > WIDER.get((f.name, bool(mode)), 0) or d - c > WIDER_EXPRESSIONS.get(f.name, 0):
                 print(f"FAIL {f.name} {' '.join(mode)}: a range narrower by one passes: {m.group(0)}")
                 failed += 1
         if total["locals"] < 130 or total["expressions"] < 1500:
@@ -755,8 +755,10 @@ NOT_OF_THE_SHAPE = {"Named", "Below", "Self1"}
 NEVER_A_VALUE = {"NeverIn", "NeverIndex", "NeverCount", "NeverRemoved", "NeverKey", "NeverMember", "NeverList", "NeverTuple"}
 
 
-# The fields' ends that pass narrower by one: the range found is wider than the rules need
-WIDER_FIELDS = {"claims.py": ["Body.steps held high", "Body.steps settled high"]}
+# The fields' and parameters' ends that pass narrower by one: the range found is wider than the rules need
+WIDER_FIELDS = {
+    "claims.py": ["Body.steps held high", "Body.steps settled high"],
+}
 
 
 def fields_narrower(exe: Path) -> int:
@@ -885,6 +887,8 @@ def as_built(snakehead: Path, exe: Path, python: str, f: Path, plain: subprocess
 
 # The locals' ends that pass narrower by one: the compiler's range is wider than the rules' there.
 WIDER = {("examples.py", False): 1}
+# and of expressions: after `if n == 0: return` the rules know that n is not 0, its range's end, and Semantic.Ranges does not
+WIDER_EXPRESSIONS = {"user_exceptions.py": 1}
 
 
 def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) -> tuple[Counter[str], Counter[str], str, list[str]]:

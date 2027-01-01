@@ -453,30 +453,30 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 40, Any);
 
-    static constinit const py::dyn::Site site_m_1{"m"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_m_1{"m"};
     // L40: K().m()
     Any tmp_1 = py::dyn::callmethod(site_m_1, py::box(py::make<K>()), {});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
+            SNK_CHECK(40); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 40, Any);  SNK_ROOTS((Any) f_1);
+    SNK_DEF("<lambda>", 40, Any);
 
     // L40: f()()
-    Any f_1 = dynamic_decorated_attributes::f();  SNK_KEEP(f_1); SNK_CHECK_GC(40);
+    Any f_1 = dynamic_decorated_attributes::f();  SNK_CHECK(40); SNK_GC_WITH(f_1);
     Any tmp_1 = py::dyn::call(f_1, {});  SNK_CHECK(40);
     return tmp_1;
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 40, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 40, Any);
 
     // L40: top(1)
     Any tmp_1 = py::dyn::call(dynamic_decorated_attributes::top, {py::box(Int(1))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
+            SNK_CHECK(40); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -484,10 +484,10 @@ Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 40, Any);
 
-    static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_n_1{"n"};
     // L40: K().n(2)
     Any tmp_1 = py::dyn::callmethod(site_n_1, py::box(py::make<K>()), {py::box(Int(2))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
+            SNK_CHECK(40); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

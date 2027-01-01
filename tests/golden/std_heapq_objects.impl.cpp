@@ -173,9 +173,9 @@ Job* Queue::pop()
 
     // L38: return heapq.heappop(self.heap)
     list<Job*> heap_1 = this->heap;
-    fn<bool(Job*, Job*)> less = lambda_closure_15{};  SNK_ROOTS((Job*) _heappop_objects_1);
+    fn<bool(Job*, Job*)> less = lambda_closure_15{};
     Job* _heappop_objects_1 = ::snk::heapq::_heappop_objects<Job*>(heap_1, less);
-            SNK_KEEP(_heappop_objects_1); SNK_CHECK_GC(38);
+            SNK_CHECK(38); SNK_GC_WITH(_heappop_objects_1);
     return _heappop_objects_1;
 }
 

@@ -151,11 +151,11 @@ str Draw::text()
 // L70: def __init__(self):
 void Counted::init_()
 {
-    SNK_DEF("__init__", 70, void);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("__init__", 70, void);
 
     // L71: Counted.made += 1
     Any tmp_1 = py::dyn::iadd(dynamic_class_constants::snk_u_Zudyncls_CountedZd_made,
-            py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(71);
+            py::box(Int(1)));  SNK_CHECK(71); SNK_GC_WITH(tmp_1);
     dynamic_class_constants::snk_u_Zudyncls_CountedZd_made = py::stored_global<Any>(tmp_1);
             SNK_CHECK(71);
 }

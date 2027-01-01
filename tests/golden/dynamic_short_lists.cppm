@@ -35,7 +35,6 @@ struct P : Object {
     static const py::Descriptor descriptor;
     std::int64_t z{};
     Int x{};
-    Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L12: def __init__(self, x):
@@ -100,7 +99,6 @@ struct B : Object {
     static const py::Descriptor descriptor;
     Int v{};
     list<std::variant<B*, Int>> l = py::unfilled<list<std::variant<B*, Int>>>();
-    Any dyn_attrs_{};
 
     // L101: def __init__(self, v, l):
     SNK_SMALL void init_(Int v, list<std::variant<B*, Int>> l);
@@ -115,12 +113,11 @@ struct B : Object {
 struct R : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L126: def __bool__(self):
     bool snk_u_ZuZubool_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L136: class H:
@@ -128,7 +125,6 @@ struct H : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     list<std::variant<H*, Int>> l = py::unfilled<list<std::variant<H*, Int>>>();
-    Any dyn_attrs_{};
 
     // L137: def __init__(self, l):
     SNK_SMALL void init_(list<std::variant<H*, Int>> l);

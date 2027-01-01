@@ -24,6 +24,7 @@
 
 #include "any.hpp"
 #include "array.hpp"
+#include "builtins.hpp"
 #include "bytes.hpp"
 #include "generators.hpp"
 #include "str.hpp"
@@ -2628,6 +2629,18 @@ template <class T>
 SNAKEHEAD_INLINE std::int64_t quick_size(const list<T>& l) { return static_cast<std::int64_t>(l.object()->items.size()); }
 template <class T>
 SNAKEHEAD_INLINE const T& quick_item(const list<T>& l, std::int64_t i) { return snakehead::detail::ListSlot<T>::get(l.object()->items.begin()[i]); }
+// A list that is changed as it is: no copy of a list of dynamic code's (own_list)
+template <class T>
+SNAKEHEAD_INLINE bool quick_owned(const list<T>& l)
+{
+    const Object* const o = l.object();
+    return o != nullptr && o->type == &ListObject<T>::gc_type;
+}
+template <class T>
+SNAKEHEAD_INLINE void quick_put(const list<T>& l, std::int64_t i, std::type_identity_t<T> v)
+{
+    l.object()->items.in_place(static_cast<std::size_t>(i)) = typename snakehead::detail::ListSlot<T>::type(l.in_place(v));
+}
 
 // A local of dynamic code before its first assignment: a value no script makes. bound: its read
 // where that may come first (an UnboundLocalError pending); free: the same in a closure.
@@ -2844,6 +2857,23 @@ SNAKEHEAD_INLINE Any method_held(const Site& s, Any o)
     if (o.type() == a->reads) [[likely]]
         return load(*reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->offset));
     return method_held_of(s, o);
+}
+// The same where nothing but the call reads it: o itself where that is a method of o's class (call_kept), so that no object is made for it
+Any method_kept_of(const Site& s, Any o);
+SNAKEHEAD_INLINE Any method_kept(const Site& s, Any o)
+{
+    if (o.type() == s.last.load(std::memory_order_acquire)->calls) [[likely]]
+        return o;
+    return method_kept_of(s, o);
+}
+// ... and the call: of the method of the object's class, whatever attribute the object was given since
+Any call_kept_of(const Site& s, Any held, std::initializer_list<Any> args);
+SNAKEHEAD_INLINE Any call_kept(const Site& s, Any held, std::initializer_list<Any> args)
+{
+    const Answer* const a = s.last.load(std::memory_order_acquire);
+    if (held.type() == a->calls && args.size() == a->nparams) [[likely]]
+        return a->call(held.object_unchecked(), args.begin());
+    return call_kept_of(s, held, args);
 }
 // o itself, for a call o.m(...) whose arguments do something: CPython's AttributeError where o has no m, raised before they run
 Any method_there_of(const Site& s, Any o);
@@ -3636,5 +3666,20 @@ inline std::string to_text(const Any& a) { return dyn::text(a, true); }
 inline std::string repr_text(const Any& a) { return dyn::text(a, false); }
 // repr() of an Any the shared runtime makes itself (errors.cpp)
 std::string any_repr_text(const Any& a);
+
+// x is o, of an Any and an object of a class (or None): whether the Any holds that very object.
+template <class B>
+    requires(!std::is_same_v<B, Any>)
+SNAKEHEAD_INLINE bool same_object(const Any& a, const B& b)
+{
+    const auto p = detail::object_pointer(b);
+    return p != nullptr ? a.object() == static_cast<const Object*>(p) : a.kind() == Kind::None;
+}
+template <class B>
+    requires(!std::is_same_v<B, Any>)
+SNAKEHEAD_INLINE bool same_object(const B& b, const Any& a)
+{
+    return same_object(a, b);
+}
 
 }  // namespace snakehead

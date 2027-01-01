@@ -117,7 +117,7 @@ inline list<str> NAMES = list<str>::of_object(nullptr);
 inline Tour* tour{};
 
 // L34: def stop(code: int) -> NoReturn:
-void stop(Int code);
+void stop(std::int64_t code);
 
 // L41: def twice(x: Text) -> Text:
 template <class Text> SNK_SMALL Text twice(Text x)
@@ -131,7 +131,7 @@ template <class Text> SNK_SMALL Text twice(Text x)
 SNK_SMALL std::variant<Int, str> size(std::variant<Int, str> x);
 
 // L53: def local() -> int:
-SNK_SMALL Int local();
+SNK_SMALL std::int64_t local();
 
 // L59: def types(a: int | str, b: list[str] | None, c: dict[str, tuple[int, ...]], mode:
 //         Literal["r", "w"], d: Any) -> None:

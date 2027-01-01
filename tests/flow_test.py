@@ -103,9 +103,12 @@ def outside(recorded: dict[str, set[str]], sets: dict[str, set[str]]) -> tuple[i
             if kind in "vg":
                 continue   # (a variable of the function around it, which CPython shows in the inner one; a name an import binds)
             have = set()
+        if kind == "v" and " ".join([kind, *rest[:3], "_snk_cell_" + rest[3]]) in sets:
+            continue   # (a parameter that a generator inside stores too: a cell has it, of which the solver knows nothing)
         compared += 1
         if kind == "f":
-            have = have | sets.get("w " + rest[1], set())
+            # (what setattr() stores by a computed name, vars() too: any attribute of the class)
+            have = have | sets.get("w " + rest[1], set()) | sets.get(f"f {rest[0]} <any>", set())
         if "*" in have:
             continue
         if "<iterator>" in have:
@@ -261,19 +264,8 @@ def awfy(tmp: str) -> list[tuple[Path, list[str]]]:
     sys.path.insert(0, str(ROOT / "bench" / "awfy"))
     import measure   # noqa: PLC0415
 
-    source = measure.python_files()
-    out = []
-    for name in measure.PROGRAMS:
-        copy = Path(tmp) / "awfy" / name
-        for p in source.rglob("*.py"):
-            text = p.read_text(encoding="utf-8")
-            if p == source / "run.py":
-                text = text.replace(measure.LOAD, f"    from {name.lower()} import {name}\n\n    return {name}\n")
-            to = copy / p.relative_to(source)
-            to.parent.mkdir(parents=True, exist_ok=True)
-            to.write_text(text, encoding="utf-8")
-        out.append((copy / "harness.py", [name, "1", "10" if name == "CD" else "1"]))
-    return out
+    suite = measure.Suite({})
+    return [(suite.copy(name, False, Path(tmp) / "awfy" / name), [name, "1", "10" if name == "CD" else "1"]) for name in measure.PROGRAMS]
 
 
 def main() -> int:

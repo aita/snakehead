@@ -12,4 +12,4 @@ def $called_crc32_of_zlib(data: Any, value: Any) -> Any: may raise TypeError, At
 def $called_adler32_of_zlib(data: Any, value: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, zlib.error; may allocate; escapes data, value
 def $init() -> None: may raise Exception, IndexError, OverflowError, ValueError, TypeError, MemoryError, zlib.error, NameError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, BaseException; may allocate
 def $start() -> None: may raise Exception, IndexError, OverflowError, ValueError, TypeError, MemoryError, zlib.error, NameError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, BaseException; may allocate
-cpp-interface 2bbd643bae6616e76333f5519d18567a
+cpp-interface e2e54fac6645345ea8a88bbe54696aca

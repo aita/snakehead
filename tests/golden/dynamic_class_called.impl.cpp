@@ -188,10 +188,10 @@ Copied* Copied::snk_u_ZuZudeepcopy_Zu(Any memo)
 // L77: def __init__(self, x):
 SNK_SMALL void First::init_(Any x)
 {
-    SNK_DEF("__init__", 77, void);  SNK_ROOTS(this, x);
+    SNK_DEF("__init__", 77, void);
 
-    this->x = py::stored<Any>(this, py::box(list<Any>{x}));  SNK_DROP(x); SNK_GC();
-    dynamic_class_called::churn(py::box(Int(50)));  SNK_CHECK_GC(79);
+    this->x = py::stored<Any>(this, py::box(list<Any>{x}));  SNK_GC_WITH(this);
+    dynamic_class_called::churn(py::box(Int(50)));  SNK_CHECK(79); SNK_GC_WITH(this);
 }
 
 // L83: def __init__(self, x):
@@ -230,10 +230,10 @@ SNK_SMALL void Quiet::init_(Any what)
 // L95: def __init__(self, x):
 SNK_SMALL void Stored::init_(Any x)
 {
-    SNK_DEF("__init__", 95, void);  SNK_ROOTS(this, x);
+    SNK_DEF("__init__", 95, void);
 
-    this->x = py::stored<Any>(this, py::box(list<Any>{x}));  SNK_DROP(x); SNK_GC();
-    dynamic_class_called::churn(py::box(Int(5)));  SNK_CHECK_GC(97);
+    this->x = py::stored<Any>(this, py::box(list<Any>{x}));  SNK_GC_WITH(this);
+    dynamic_class_called::churn(py::box(Int(5)));  SNK_CHECK(97); SNK_GC_WITH(this);
 }
 
 // L99: def __copy__(self):
@@ -578,7 +578,7 @@ void main()
 // dynamic_class_called.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((K*) k_1);
+    SNK_DEF("<module>", 1, void);
 
     ::snk::copy::snk_h_init();  SNK_GC();
     dynamic_class_called::snk_u_Zudyncls_PairZd_Zufields =
@@ -591,8 +591,8 @@ void snk_h_top()
             std::pair<Any, Any>{py::box(str("a")), py::box(str("b"))}));  SNK_GC();
 
     // L106: K0 = K(None)
-    K* k_1 = py::init_rooted(py::make<K>(), Any());  SNK_KEEP(k_1); SNK_CHECK_GC(106);
-    dynamic_class_called::K0 = py::stored_global<Any>(py::box(k_1));  SNK_DROP(k_1); SNK_GC();
+    K* k_1 = py::init_rooted(py::make<K>(), Any());  SNK_CHECK(106); SNK_GC_WITH(k_1);
+    dynamic_class_called::K0 = py::stored_global<Any>(py::box(k_1));  SNK_GC();
 
     dynamic_class_called::snk_h_set_K0 = true;
 

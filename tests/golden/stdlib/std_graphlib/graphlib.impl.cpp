@@ -390,8 +390,24 @@ bool TopologicalSorter::is_active()
 // L187: def __bool__(self) -> bool:
 bool TopologicalSorter::snk_u_ZuZubool_Zu()
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Optional<list<Any>> _ready_nodes_1 = this->_ready_nodes;
+        if (_ready_nodes_1 == none) {
+            break;
+        }
+        std::int64_t _nfinished_1 = 0;
+        if (!py::quick_int(this->_nfinished, _nfinished_1))
+            break;
+        std::int64_t _npassedout_1 = 0;
+        if (!py::quick_int(this->_npassedout, _npassedout_1))
+            break;
+        if (_nfinished_1 < _npassedout_1) {
+            return true;
+        }
+        break;
+    }
     SNK_LIB_FRAME(bool);
-
     // L188: return self.is_active()
     bool is_active_1 = is_active();  SNK_CHECK(188);
     return is_active_1;

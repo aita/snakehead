@@ -576,6 +576,11 @@ std::atomic<Any (*)(const Object* o, const str* name, bool* found)> dyn_extras_h
 bool (*own_text_hook)(BaseException* e, bool as_str, str& out) = nullptr;
 // The same of an object of another class
 bool (*object_text_hook)(Object* o, bool as_str, str& out) = nullptr;
+#if defined(SNAKEHEAD_MCU)
+// The text of exceptions among which a group may be: set where one is made, so that a program without any does not link it (2 KB)
+std::string (*group_text_hook)(const BaseException* top) = nullptr;
+std::string format_group_text(const BaseException* top);   // report.cpp
+#endif
 
 namespace {
 
@@ -842,6 +847,15 @@ BaseException* make_os_error(std::int64_t code)
         return make<PermissionError>();
     case ESRCH: return make<ProcessLookupError>();
     case ETIMEDOUT: return make<TimeoutError>();
+#if defined(_WIN32)
+    // (the errno of a socket's error is Winsock's own number: errno_of_winerror)
+    case 10035: case 10036: case 10037: return make<BlockingIOError>();
+    case 10053: return make<ConnectionAbortedError>();
+    case 10054: return make<ConnectionResetError>();
+    case 10058: return make<BrokenPipeError>();
+    case 10060: return make<TimeoutError>();
+    case 10061: return make<ConnectionRefusedError>();
+#endif
     default: return make<OSError>();
     }
 }
@@ -996,6 +1010,9 @@ void group_begin(BaseException* e, const str& message)
     list<Any> parts;
     parts.append(box(message));
     e->is_group = true;
+#if defined(SNAKEHEAD_MCU)
+    group_text_hook = format_group_text;
+#endif
     store(e->os_error_, stored(e, static_cast<Object*>(parts.object())));
 }
 

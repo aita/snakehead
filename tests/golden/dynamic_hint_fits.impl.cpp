@@ -105,9 +105,9 @@ SNK_SMALL Int size(Any xs)
     }
     static constexpr py::Function fn_{"size", snk_file_, 33};
     SNK_FRAME(Int);
-    SNK_ENTER();  SNK_ROOTS((Int) tmp_1);
+    SNK_ENTER();
     // L34: return len(xs)
-    Int tmp_1 = py::dyn::len(xs);  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
+    Int tmp_1 = py::dyn::len(xs);  SNK_CHECK(34); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

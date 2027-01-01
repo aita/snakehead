@@ -231,7 +231,6 @@ void snk_h_start()
 void Vec::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->items);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Vec, "Vec", "__main__");
@@ -260,8 +259,7 @@ static const py::dyn::Method snk_dyn_Vec_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Vec_init_[] = {{"size", 0, true}, {"fill", 0, true}};
 static const py::dyn::ClassTable snk_dyn_Vec_{&Vec::descriptor, snk_dyn_Vec_fields_, 1,
-        snk_dyn_Vec_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Vec*>(o)->dyn_attrs_; }, snk_dyn_Vec_init_, 2,
+        snk_dyn_Vec_methods_, 2, nullptr, 0, nullptr, snk_dyn_Vec_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
         const auto a1_ = (py::dyn::missing(a[1])

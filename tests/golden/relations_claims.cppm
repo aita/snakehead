@@ -37,7 +37,7 @@ struct Ring : Object {
     std::int64_t at{};
 
     // L77: def __init__(self, size: int) -> None:
-    SNK_SMALL void init_(Int size);
+    SNK_SMALL void init_(std::int64_t size);
 
     // L81: @noraise
     // L82: def push(self, x: int) -> None:
@@ -80,7 +80,7 @@ SNK_SMALL Int spread(Int total, Int parts);
 
 // L88: def caught(xs: list[int], i: int) -> int:
 // An index that is not proven still raises, and one after it is.
-Int caught(list<Int> xs, Int i);
+Int caught(list<Int> xs, std::int64_t i);
 
 // L98: def changed(xs: list[int], ys: list[int]) -> int:
 // ys may be xs: its length is not known after the pop().

@@ -126,10 +126,10 @@ str complex::format_(str spec)
 {
     SNK_LIB_DEF_RECURSIVE(str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((str) _formatted_1);
+    py::Unrooted unrooted_;
     // L108: return _formatted(self, spec)
     str _formatted_1 = snakehead_complex::_formatted(this, spec);
-            SNK_KEEP(_formatted_1); SNK_CHECK_GC(108);
+            SNK_CHECK(108); SNK_GC_WITH(_formatted_1);
     return _formatted_1;
 }
 

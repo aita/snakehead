@@ -394,13 +394,13 @@ struct Quiet : Object {
 };
 
 // L63: def optional(n: int) -> int | None:
-SNK_SMALL Optional<Int> optional(Int n);
+SNK_SMALL Optional<Int> optional(std::int64_t n);
 
 // L67: def either(n: int) -> int | str:
-SNK_SMALL std::variant<Int, str> either(Int n);
+SNK_SMALL std::variant<Int, str> either(std::int64_t n);
 
 // L71: def fail(depth: int) -> None:
-void fail(Int depth);
+void fail(std::int64_t depth);
 
 // L77: def scalars() -> None:
 void scalars();

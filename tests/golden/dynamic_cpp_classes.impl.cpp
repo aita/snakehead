@@ -604,30 +604,30 @@ SNK_SMALL Int Square::area()
 
 bool lambda_closure_0::operator()(Money* left, Money* right)
 {
-    SNK_DEF("<lambda>", 114, bool);  SNK_ROOTS(left, (Any) tmp_1);
+    SNK_DEF("<lambda>", 114, bool);
 
     // L114: sorted([b, a, Money(1)])
-    Any tmp_1 = py::box(right);  SNK_KEEP(tmp_1); SNK_CHECK_GC(114);
+    Any tmp_1 = py::box(right);  SNK_CHECK(114); SNK_GC_WITH(left, tmp_1);
     bool _lt_1 = left->snk_u_ZuZult_Zu(tmp_1);  SNK_CHECK(114);
     return _lt_1;
 }
 
 bool lambda_closure_1::operator()(Money* left, Money* right)
 {
-    SNK_DEF("<lambda>", 114, bool);  SNK_ROOTS(right, (Any) tmp_1);
+    SNK_DEF("<lambda>", 114, bool);
 
     // L114: max(a, b)
-    Any tmp_1 = py::box(left);  SNK_KEEP(tmp_1); SNK_CHECK_GC(114);
+    Any tmp_1 = py::box(left);  SNK_CHECK(114); SNK_GC_WITH(right, tmp_1);
     bool _lt_1 = right->snk_u_ZuZult_Zu(tmp_1);  SNK_CHECK(114);
     return _lt_1;
 }
 
 bool lambda_closure_2::operator()(Money* left, Money* right)
 {
-    SNK_DEF("<lambda>", 114, bool);  SNK_ROOTS(left, (Any) tmp_1);
+    SNK_DEF("<lambda>", 114, bool);
 
     // L114: min([b, a])
-    Any tmp_1 = py::box(right);  SNK_KEEP(tmp_1); SNK_CHECK_GC(114);
+    Any tmp_1 = py::box(right);  SNK_CHECK(114); SNK_GC_WITH(left, tmp_1);
     bool _lt_1 = left->snk_u_ZuZult_Zu(tmp_1);  SNK_CHECK(114);
     return _lt_1;
 }

@@ -2,7 +2,7 @@ snakehead-sourcemap 1
 file dynamic_property_called.cppm dynamic_property_called.py
 29 18 return lambda x: x * self.n
 36 8 class C:
-55 21 class D(C):
+54 21 class D(C):
 file dynamic_property_called.impl.cpp dynamic_property_called.py
 24 9 def __init__(self, n):
 26 10 self.n = n
@@ -31,5 +31,5 @@ l 147 150
 f 103 151 25 main
 154 34 main()
 f 155 159 1 <module>
-g 218
-219 34 main()
+g 217
+218 34 main()

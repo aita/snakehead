@@ -41,10 +41,10 @@ Int Node::size(Int n)
 // L12: def text(self, n: int) -> str:
 str Node::text(Int n)
 {
-    SNK_DEF("text", 12, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("text", 12, str);
 
     // L13: return f"node {n}"
-    str value_1 = py::format("node ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(13);
+    str value_1 = py::format("node ", n);  SNK_CHECK(13); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -184,14 +184,14 @@ SNK_SMALL Int Loud::size(Int n)
 }
 
 // L36: def size(self, n: int, step: int = 3, *more: int, loud: bool = False) -> int:
-SNK_SMALL Int Loud::snk_h_own_4_size_Loud(Int n, Int step, tuple_of<Int> more, bool loud)
+SNK_SMALL Int Loud::snk_h_own_4_size_Loud(Int n, std::int64_t step, tuple_of<Int> more, bool loud)
 {
-    SNK_DEF("size", 36, Int);  SNK_ROOTS(n, step);
+    SNK_DEF("size", 36, Int);  SNK_ROOTS(n);
 
     if (loud) {
         py::print("size", n, step, more);  SNK_CHECK_GC(38);
     }
-    return n + step;
+    return n + py::small(step);
 }
 
 // L42: def through(node: Node) -> str:

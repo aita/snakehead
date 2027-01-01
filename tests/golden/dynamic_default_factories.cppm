@@ -33,7 +33,6 @@ struct T : Object {
     Any d{};
     Any e{};
     Any f{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(Any a, Any b, Any c, Any d, Any e, Any f);

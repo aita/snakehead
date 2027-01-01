@@ -30,7 +30,7 @@ the C library, Win32
   result below zero is an error: `-errno`, or `-(0x10000 + GetLastError())` for a Win32 call, which
   is how `os` and `open()` differ under CPython (`[WinError 2]` against `[Errno 2]`).
 - **What this asks of `snakehead.ffi`**: the standard library has build files of its own, found
-  beside its modules, not named in `snakehead.build`; the C unit is compiled with `_GNU_SOURCE`, as
+  beside its modules, not named in `snakehead.toml`; the C unit is compiled with `_GNU_SOURCE`, as
   `Python.h` compiles cffi's; and `ffi.gc(cdata, lib.f)`, cffi's own function (section 4).
 - **What must be the runtime's**: the fields of `OSError` and the choice of its subclass by errno
   (section 7); the codecs, which it has (section 5); the standard output `print()` writes to.
@@ -210,15 +210,15 @@ results are different classes; an iterator class (`next(f)`; `iter(f)` is a gene
 
 ## 9. Which builds have files
 
-**[Decided]** One key of `snakehead.build`, `build(files=True | False)`.
+**[Decided]** One key of `snakehead.toml`, `files = true | false` in `[build]`.
 
 - Not given, it is True for a program with a generated `main`, and False for one that runs under a
-  host (`build(main=...)` or `build(runner=...)`).
+  host (`main` or `runner` in `[host]`).
 - False is a compile error at the import or the call, with its hint; a host that wants its
   scripts to have files says `files=True`, and a sandboxed program says `files=False`.
 - It covers `open()`, `input()` and every module of section 1. It is no sandbox by itself: a program
   may still name C functions through `snakehead.ffi`, so a build that must be closed also names no
-  `cffi_modules`.
+  `build-files` in `[ffi]`.
 
 The other choices: a command-line option (easy to forget, and not kept with the project), or taking
 it from whether a host API is imported (a tool with one C++ helper would lose its files).

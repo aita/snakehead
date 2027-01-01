@@ -9,6 +9,7 @@
 // a field, an item, one narrowed from None, a module's.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -44,7 +45,7 @@ struct Box : Object {
 inline list<Int> EMPTY = list<Int>::of_object(nullptr);
 
 // L14: def grown(xs: list[int], n: int) -> list[int]:
-SNK_SMALL list<Int> grown(list<Int> xs, Int n);
+SNK_SMALL list<Int> grown(list<Int> xs, std::int64_t n);
 
 // L18: def pick(xs: list[int] | None, ys: list[int]) -> bool:
 SNK_SMALL bool pick(Optional<list<Int>> xs, list<Int> ys);

@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file dynamic_typed_list_reads.cppm dynamic_typed_list_reads.py
 29 6 class C:
-45 14 class T:
+44 14 class T:
 file dynamic_typed_list_reads.impl.cpp dynamic_typed_list_reads.py
 28 7 def __init__(self, n):
 30 8 self.n = n
@@ -78,9 +78,9 @@ l 295 296
 l 297 301
 f 234 302 1 <module>
 306 66 t = T()
-g 366
-367 66 t = T()
-g 370
-371 66 t = T()
-g 404
-405 66 t = T()
+g 364
+365 66 t = T()
+g 368
+369 66 t = T()
+g 401
+402 66 t = T()

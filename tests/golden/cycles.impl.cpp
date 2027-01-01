@@ -30,10 +30,10 @@ constexpr const char* snk_file_ = "cycles.py";
 // L15: def visit(self, depth: int) -> int:
 Int Deep::visit(Int depth)
 {
-    SNK_DEF_RECURSIVE("visit", 15, Int);  SNK_ROOTS((Int) walk_1);
+    SNK_DEF_RECURSIVE("visit", 15, Int);
 
     // L16: return walk(self, depth)
-    Int walk_1 = ::snk::walker::walk(this, depth);  SNK_KEEP(walk_1); SNK_CHECK_GC(16);
+    Int walk_1 = ::snk::walker::walk(this, depth);  SNK_CHECK(16); SNK_GC_WITH(walk_1);
     return walk_1;
 }
 
@@ -50,27 +50,26 @@ SNK_SMALL void Counter::init_()
 }
 
 // L46: def down(self, n: int) -> int:
-Int Counter::down(Int n)
+std::int64_t Counter::down(std::int64_t n)
 {
-    SNK_DEF_RECURSIVE("down", 46, Int);
+    SNK_DEF_RECURSIVE("down", 46, std::int64_t);
 
     this->calls = py::counted(this->calls, 1, "Counter.calls");
     if (n == 0) {
         return 0;
     }
-            SNK_ROOTS(this, n, (Int) down_1);
     // L50: return self.down(n - 1) + 1
-    Int down_1 = down(n - 1);  SNK_KEEP(down_1); SNK_DROP(n); SNK_CHECK_GC(50);
-    return down_1 + 1;
+    std::int64_t down_1 = down(n - 1);  SNK_CHECK(50);
+    return py::counted_to(down_1 + 1, "Counter.down(return)");
 }
 
 // L54: def __init__(self, n: int) -> None:
-void Chain::init_(Int n)
+void Chain::init_(std::int64_t n)
 {
     SNK_DEF_RECURSIVE("__init__", 54, void);
 
-    this->n = py::stored<Int>(this, n);
-    this->next = nullptr;  SNK_ROOTS(this, n, (Chain*) chain_1);
+    this->n = n;
+    this->next = nullptr;  SNK_ROOTS(this, (Chain*) chain_1);
     if (n > 0) {
         // L58: self.next = Chain(n - 1)
         Chain* chain_1 = py::init_rooted(py::make<Chain>(), n - 1);
@@ -86,20 +85,20 @@ Int Chain::length()
 
     Chain* nxt = this->next;
     // L62: return 1 if nxt is None else 1 + nxt.length()
-    Int value_1;  SNK_ROOTS(nxt, (Int) length_1);
+    Int value_1;
     if (nxt == none) {
         value_1 = Int(1);
     } else {
-        Int length_1 = nxt->length();  SNK_KEEP(length_1); SNK_CHECK_GC(62);
+        Int length_1 = nxt->length();  SNK_CHECK(62); SNK_GC_WITH(length_1);
         value_1 = 1 + length_1;
     }
     return value_1;
 }
 
 // L24: def ping(n: int) -> int:
-Int ping(Int n)
+std::int64_t ping(Int n)
 {
-    SNK_DEF_RECURSIVE("ping", 24, Int);
+    SNK_DEF_RECURSIVE("ping", 24, std::int64_t);
 
     if (n == 1) {
         // L26: raise Other()
@@ -108,36 +107,36 @@ Int ping(Int n)
     if (n <= 0) {
         return 0;
     }
-            SNK_ROOTS(n, (Int) pong_1);
+            SNK_ROOTS(n);
     // L29: return pong(n - 1)
-    Int pong_1 = cycles::pong(n - 1);  SNK_KEEP(pong_1); SNK_DROP(n); SNK_CHECK_GC(29);
+    std::int64_t pong_1 = cycles::pong(n - 1);  SNK_DROP(n); SNK_CHECK_GC(29);
     return pong_1;
 }
 
 // L32: def pong(n: int) -> int:
-Int pong(Int n)
+std::int64_t pong(Int n)
 {
-    SNK_DEF_RECURSIVE("pong", 32, Int);
+    SNK_DEF_RECURSIVE("pong", 32, std::int64_t);
 
     if (n == 7) {
         // L34: raise Bad()
         SNK_RAISE(py::make<::snk::walker::Bad>(), 34);
     }
-            SNK_ROOTS(n, (Int) ping_1);
+            SNK_ROOTS(n);
     // L35: return ping(n - 1) + countdown(n)
-    Int ping_1 = cycles::ping(n - 1);  SNK_KEEP(ping_1); SNK_CHECK_GC(35);
-    Int countdown_1 = ::snk::walker::countdown(n);  SNK_CHECK(35);
+    std::int64_t ping_1 = cycles::ping(n - 1);  SNK_CHECK_GC(35);
+    std::int64_t countdown_1 = ::snk::walker::countdown(n);  SNK_CHECK(35);
     return ping_1 + countdown_1;
 }
 
 // L38: def caller(n: int) -> int:
-SNK_SMALL Int caller(Int n)
+SNK_SMALL Int caller(std::int64_t n)
 {
-    SNK_DEF("caller", 38, Int);  SNK_ROOTS(n, (Int) ping_1);
+    SNK_DEF("caller", 38, Int);
 
     // L39: return ping(n) + twice(n)
-    Int ping_1 = cycles::ping(n);  SNK_KEEP(ping_1); SNK_CHECK_GC(39);
-    return ping_1 + ::snk::walker::twice(n);
+    std::int64_t ping_1 = cycles::ping(py::small(n));  SNK_CHECK_GC(39);
+    return py::small(ping_1) + ::snk::walker::twice(n);
 }
 
 // L65: def main() -> None:
@@ -147,7 +146,7 @@ void main()
     SNK_ROOTS((py::stack<Deep>) deep_obj, (py::stack<Shallow>) shallow_obj,
             (py::stack<::snk::walker::Node>) node_obj, (py::stack<Counter>) counter_obj,
             (py::stack<Chain>) chain_obj, (Int) walk_1, (Int) walk_2, (Int) walk_3,
-            (py::shadow::ErasedWide) held, (Int) n, (Int) ping_1, (Counter*) c, (Chain*) chain_1);
+            (py::shadow::ErasedWide) held, (Int) n, (Counter*) c, (Chain*) chain_1);
 
     py::stack<Deep> deep_obj;  SNK_KEEP(deep_obj);
     py::stack<Shallow> shallow_obj;  SNK_KEEP(shallow_obj);
@@ -170,8 +169,8 @@ void main()
         for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(68);
             SNK_TRY {
                 // L70: print(ping(n), countdown(n))
-                Int ping_1 = cycles::ping(n);  SNK_KEEP(ping_1); SNK_CHECK(70);
-                Int countdown_1 = ::snk::walker::countdown(n);  SNK_CHECK(70);
+                std::int64_t ping_1 = cycles::ping(n);  SNK_CHECK(70);
+                std::int64_t countdown_1 = ::snk::walker::countdown(n);  SNK_CHECK(70);
                 py::print(ping_1, countdown_1);  SNK_CHECK(70);
             } SNK_EXCEPT(Other) {
                 py::print("other", n);  SNK_CHECK(72);
@@ -182,7 +181,7 @@ void main()
     }
     Counter* c = py::init(counter_obj.make());  SNK_KEEP(c); SNK_GC();
     // L76: print(c.down(5), c.calls)
-    Int down_1 = c->down(5);  SNK_CHECK(76);
+    std::int64_t down_1 = c->down(5);  SNK_CHECK(76);
     py::print(down_1, c->calls);  SNK_DROP(c); SNK_CHECK_GC(76);
     // L77: print(Chain(4).length())
     Chain* chain_1 = py::init_rooted(chain_obj.make(), 4);  SNK_KEEP(chain_1); SNK_CHECK_GC(77);

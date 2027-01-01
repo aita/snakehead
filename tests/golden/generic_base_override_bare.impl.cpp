@@ -10,7 +10,7 @@
 // base's own calls find it.
 module;
 
-#include <variant>
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module generic_base_override_bare;
@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::generic_base_override_bare {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "generic_base_override_bare.py";
 
@@ -29,43 +29,43 @@ SNK_SMALL void Base::init_()
 {
     SNK_DEF("__init__", 8, void);
 
-    this->xs = py::stored<list<std::variant<Int, str>>>(this,
-            list<std::variant<Int, str>>::to_fill());
+    this->xs = py::stored<list<Int>>(this, list<Int>::to_fill());
 }
 
 // L11: def _put(self, item: T) -> None:
-SNK_SMALL void Base::_put(std::variant<Int, str> item)
+void Base::_put(Int item)
 {
     this->xs.append(item);
 }
 
 // L14: def put(self, item: T) -> None:
-SNK_SMALL void Base::put(Any item)
+SNK_SMALL void Base::put(std::int64_t item)
 {
-    SNK_DEF("put", 14, void);
+    SNK_DEF("put", 14, void);  SNK_ROOTS(this);
 
-    static constinit const py::dyn::Site site_put_1{"_put"};  SNK_ROOTS(this, item);
-    py::dyn::callmethod(site_put_1, py::box(this), {item});  SNK_DROP(item); SNK_CHECK_GC(15);
+    _put(py::small(item));  SNK_CHECK_GC(15);
+}
+
+// L8: def __init__(self) -> None:
+SNK_SMALL void snk_u_BaseZd901::init_()
+{
+    SNK_DEF("__init__", 8, void);
+
+    this->xs = py::stored<list<str>>(this, list<str>::to_fill());
+}
+
+// L11: def _put(self, item: T) -> None:
+void snk_u_BaseZd901::_put(str item)
+{
+    this->xs.append(item);
 }
 
 // L14: def put(self, item: T) -> None:
-SNK_SMALL void Base::snk_h_ov200_put(Int item)
+SNK_SMALL void snk_u_BaseZd901::put(str item)
 {
-    SNK_DEF("put", 14, void);
+    SNK_DEF("put", 14, void);  SNK_ROOTS(this);
 
-    static constinit const py::dyn::Site site_put_1{"_put"};  SNK_ROOTS(this, item);
-    py::dyn::callmethod(site_put_1, py::box(this), {py::box(item)});
-            SNK_DROP(item); SNK_CHECK_GC(15);
-}
-
-// L14: def put(self, item: T) -> None:
-SNK_SMALL void Base::snk_h_ov250_put(str item)
-{
-    SNK_DEF("put", 14, void);
-
-    static constinit const py::dyn::Site site_put_1{"_put"};  SNK_ROOTS(this, item);
-    py::dyn::callmethod(site_put_1, py::box(this), {py::box(item)});
-            SNK_DROP(item); SNK_CHECK_GC(15);
+    _put(item);  SNK_CHECK_GC(15);
 }
 
 // L23: def _put(self, item):
@@ -73,7 +73,7 @@ SNK_SMALL void Numbers::_put(Int item)
 {
     SNK_DEF("_put", 23, void);  SNK_ROOTS(this, item);
 
-    Base::_put(std::variant<Int, str>{std::in_place_index<0>, item + 1});  SNK_DROP(item); SNK_GC();
+    Base::_put(item + 1);  SNK_DROP(item); SNK_GC();
 }
 
 // L28: def _put(self, item):
@@ -81,8 +81,7 @@ SNK_SMALL void Texts::_put(str item)
 {
     SNK_DEF("_put", 28, void);  SNK_ROOTS(this, item);
 
-    Base::_put(std::variant<Int, str>{std::in_place_index<1>, item + "!"});
-            SNK_DROP(item); SNK_GC();
+    snk_u_BaseZd901::_put(item + "!");  SNK_DROP(item); SNK_GC();
 }
 
 // L33: def shown(self, key: K, value: V) -> str:
@@ -92,33 +91,32 @@ str Pairs::shown(str key, Int value)
 }
 
 // L36: def text(self, key: K, value: V) -> str:
-SNK_SMALL str Pairs::text(str key, Int value)
+SNK_SMALL str Pairs::text(str key, std::int64_t value)
 {
-    SNK_DEF("text", 36, str);  SNK_ROOTS(this, (str) shown_1);
+    SNK_DEF("text", 36, str);  SNK_ROOTS(this, key, (str) shown_1);
 
     // L37: return "<" + self.shown(key, value) + ">"
-    str shown_1 = shown(key, value);  SNK_KEEP(shown_1); SNK_CHECK_GC(37);
+    str shown_1 = shown(key, py::small(value));  SNK_KEEP(shown_1); SNK_DROP(key); SNK_CHECK_GC(37);
     return py::format("<", shown_1, ">");
 }
 
 // L41: def shown(self, key, value):
 SNK_SMALL str Own::shown(str key, Int value)
 {
-    SNK_DEF("shown", 41, str);  SNK_ROOTS(key, value, (str) value_4);
+    SNK_DEF("shown", 41, str);  SNK_ROOTS(key, value, (str) value_1);
 
     // L42: return key.upper() + str(value + 1)
-    str value_4 = py::format(key.upper(), value + 1);
-            SNK_KEEP(value_4); SNK_DROP(key, value); SNK_CHECK_GC(42);
-    return value_4;
+    str value_1 = py::format(key.upper(), value + 1);
+            SNK_KEEP(value_1); SNK_DROP(key, value); SNK_CHECK_GC(42);
+    return value_1;
 }
 
 // generic_base_override_bare.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Own>) own_obj, (Numbers*) numbers_1, (Texts*) texts_1,
-            (list<std::variant<Int, str>>) snk_u, (list<std::variant<Int, str>>) snk_u_1,
-            (str) text_1);
+    SNK_ROOTS((py::stack<Own>) own_obj, (Numbers*) numbers_1, (Texts*) texts_1, (list<Int>) snk_u,
+            (list<str>) snk_u_1, (str) text_1);
 
     py::stack<Own> own_obj;  SNK_KEEP(own_obj);
 
@@ -127,15 +125,15 @@ void snk_h_top()
             SNK_KEEP(numbers_1); SNK_CHECK_GC(45);
     generic_base_override_bare::n = py::stored_global<Numbers*>(numbers_1);
             SNK_DROP(numbers_1); SNK_CHECK(45);
-    generic_base_override_bare::n->snk_h_ov200_put(1);  SNK_CHECK(46);
+    generic_base_override_bare::n->put(1);  SNK_CHECK(46);
     // L47: t = Texts()
     Texts* texts_1 = py::init_rooted(py::make<Texts>());  SNK_KEEP(texts_1); SNK_CHECK_GC(47);
     generic_base_override_bare::t = py::stored_global<Texts*>(texts_1);
             SNK_DROP(texts_1); SNK_CHECK(47);
-    generic_base_override_bare::t->snk_h_ov250_put("a");  SNK_CHECK(48);
+    generic_base_override_bare::t->put("a");  SNK_CHECK(48);
     // L49: print(n.xs, t.xs, Own().text("k", 1))
-    list<std::variant<Int, str>> snk_u = generic_base_override_bare::n->xs;  SNK_KEEP(snk_u);
-    list<std::variant<Int, str>> snk_u_1 = generic_base_override_bare::t->xs;  SNK_KEEP(snk_u_1);
+    list<Int> snk_u = generic_base_override_bare::n->xs;  SNK_KEEP(snk_u);
+    list<str> snk_u_1 = generic_base_override_bare::t->xs;  SNK_KEEP(snk_u_1);
     str text_1 = own_obj.make()->text("k", 1);  SNK_KEEP(text_1); SNK_CHECK_GC(49);
     py::print(snk_u, snk_u_1, text_1);  SNK_DROP(snk_u, snk_u_1, text_1); SNK_CHECK_GC(49);
 }
@@ -173,21 +171,31 @@ void snk_h_start()
 void Base::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->xs);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Base, "Base", "__main__");
 
-void Middle::trace_fields(py::Tracer& t) const
+void snk_u_BaseZd901::trace_fields(py::Tracer& t) const
 {
-    Base::trace_fields(t);
+    py::trace(t, this->xs);
 }
 
-const py::GcType Middle::gc_type{sizeof(Middle), &py::trace_object<Middle>, Base::gc_type.finalize,
-        false, 0, &Middle::descriptor};
-const py::Descriptor Middle::descriptor{"Middle", &Base::descriptor, &Middle::gc_type, "__main__",
-        py::type_id("__main__", "Middle"), py::Kind::Class, py::DescFlags::identity_eq,
-        py::object_offset_of<Middle>, 1, py::ancestors<Base>};
+const py::GcType snk_u_BaseZd901::gc_type{sizeof(snk_u_BaseZd901),
+        &py::trace_object<snk_u_BaseZd901>, nullptr, false, 0, &snk_u_BaseZd901::descriptor};
+const py::Descriptor snk_u_BaseZd901::descriptor{"Base", nullptr, &snk_u_BaseZd901::gc_type,
+        "__main__", py::type_id("__main__", "Base$901"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<snk_u_BaseZd901>};
+
+void Middle::trace_fields(py::Tracer& t) const
+{
+    snk_u_BaseZd901::trace_fields(t);
+}
+
+const py::GcType Middle::gc_type{sizeof(Middle), &py::trace_object<Middle>,
+        snk_u_BaseZd901::gc_type.finalize, false, 0, &Middle::descriptor};
+const py::Descriptor Middle::descriptor{"Middle", &snk_u_BaseZd901::descriptor, &Middle::gc_type,
+        "__main__", py::type_id("__main__", "Middle"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Middle>, 1, py::ancestors<snk_u_BaseZd901>};
 
 void Numbers::trace_fields(py::Tracer& t) const
 {
@@ -209,130 +217,24 @@ const py::GcType Texts::gc_type{sizeof(Texts), &py::trace_object<Texts>, Middle:
         false, 0, &Texts::descriptor};
 const py::Descriptor Texts::descriptor{"Texts", &Middle::descriptor, &Texts::gc_type, "__main__",
         py::type_id("__main__", "Texts"), py::Kind::Class, py::DescFlags::identity_eq,
-        py::object_offset_of<Texts>, 2, py::ancestors<Base, Middle>};
+        py::object_offset_of<Texts>, 2, py::ancestors<snk_u_BaseZd901, Middle>};
 
-void Pairs::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Pairs::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Pairs, "Pairs", "__main__");
+const py::GcType Pairs::gc_type{sizeof(Pairs), nullptr, nullptr, false, 0, &Pairs::descriptor};
+const py::Descriptor Pairs::descriptor{"Pairs", nullptr, &Pairs::gc_type, "__main__",
+        py::type_id("__main__", "Pairs"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Pairs>};
 
 void Own::trace_fields(py::Tracer& t) const
 {
     Pairs::trace_fields(t);
 }
 
-const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>, Pairs::gc_type.finalize, false,
-        0, &Own::descriptor};
+const py::GcType Own::gc_type{sizeof(Own), nullptr, Pairs::gc_type.finalize, false, 0,
+        &Own::descriptor};
 const py::Descriptor Own::descriptor{"Own", &Pairs::descriptor, &Own::gc_type, "__main__",
         py::type_id("__main__", "Own"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Own>, 1, py::ancestors<Pairs>};
-// the names of class Base for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Field snk_dyn_Base_fields_[] = {
-    {"xs",
-        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Base*>(o)->xs,
-        "list[int | str]"); }, [](Object* o,
-        const Any& v) { const auto x = py::dyn::given<py::dyn::Given::Keep>(v,
-        [](const Any& v) -> list<std::variant<Int, str>> {
-         return py::dyn::to_list_by<std::variant<Int, str>>(v, "list[int | str]",
-        [](const Any& x) -> std::variant<Int, str> {
-         return py::dyn::to_union<std::variant<Int, str>>(x, "int | str"); }); });
-        if (py::raised()) return; static_cast<Base*>(o)->xs =
-        py::stored<list<std::variant<Int, str>>>(o, x); }, false,
-        [](Object* o, Object* set, bool fill) {
-         return py::dyn::field_list(o, static_cast<Base*>(o)->xs, set, fill); }},
-};
-static const py::dyn::Param snk_dyn_Base_params1_[] = {{"item", 0, false}};
-static const py::dyn::Param snk_dyn_Base_params2_[] = {{"item", 0, false}};
-static const py::dyn::Method snk_dyn_Base_methods_[] = {
-    {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Base*>(o)->init_();
-        return Any(); }},
-    {"_put", snk_dyn_Base_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_union<std::variant<Int, str>>(a[0], "int | str");
-        if (py::raised()) return Any(); static_cast<Base*>(o)->_put(a0_); return Any(); }},
-    {"put", snk_dyn_Base_params2_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Base*>(o)->put(a[0]);
-        return Any(); }},
-};
-static const py::dyn::ClassTable snk_dyn_Base_{&Base::descriptor, snk_dyn_Base_fields_, 1,
-        snk_dyn_Base_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Base*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Base>()))); },
-        "Base.__init__", 0, nullptr, 0, &py::dyn::clone_object<Base>};
-static const bool snk_dyn_Base_registered_ = py::dyn::register_class(&snk_dyn_Base_);
-// the names of class Middle for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::ClassTable snk_dyn_Middle_{&Middle::descriptor, nullptr, 0, nullptr, 0,
-        nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Middle>()))); },
-        "Base.__init__", 0, nullptr, 0, &py::dyn::clone_object<Middle>};
-static const bool snk_dyn_Middle_registered_ = py::dyn::register_class(&snk_dyn_Middle_);
-// the names of class Numbers for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Param snk_dyn_Numbers_params0_[] = {{"item", 0, false}};
-static const py::dyn::Method snk_dyn_Numbers_methods_[] = {
-    {"_put", snk_dyn_Numbers_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<Numbers*>(o)->_put(a0_); return Any(); }},
-};
-static const py::dyn::ClassTable snk_dyn_Numbers_{&Numbers::descriptor, nullptr, 0,
-        snk_dyn_Numbers_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Numbers>()))); },
-        "Base.__init__", 0, nullptr, 0, &py::dyn::clone_object<Numbers>};
-static const bool snk_dyn_Numbers_registered_ = py::dyn::register_class(&snk_dyn_Numbers_);
-// the names of class Texts for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Param snk_dyn_Texts_params0_[] = {{"item", 0, false}};
-static const py::dyn::Method snk_dyn_Texts_methods_[] = {
-    {"_put", snk_dyn_Texts_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
-        static_cast<Texts*>(o)->_put(a0_); return Any(); }},
-};
-static const py::dyn::ClassTable snk_dyn_Texts_{&Texts::descriptor, nullptr, 0,
-        snk_dyn_Texts_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Texts>()))); },
-        "Base.__init__", 0, nullptr, 0, &py::dyn::clone_object<Texts>};
-static const bool snk_dyn_Texts_registered_ = py::dyn::register_class(&snk_dyn_Texts_);
-// the names of class Pairs for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Param snk_dyn_Pairs_params0_[] = {{"key", 0, false}, {"value", 0, false}};
-static const py::dyn::Param snk_dyn_Pairs_params1_[] = {{"key", 0, false}, {"value", 0, false}};
-static const py::dyn::Method snk_dyn_Pairs_methods_[] = {
-    {"shown", snk_dyn_Pairs_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<Pairs*>(o)->Pairs::shown(a0_, a1_)); }},
-    {"text", snk_dyn_Pairs_params1_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
-        if (py::raised()) return Any(); return py::box(static_cast<Pairs*>(o)->text(a0_, a1_)); }},
-};
-static const py::dyn::ClassTable snk_dyn_Pairs_{&Pairs::descriptor, nullptr, 0,
-        snk_dyn_Pairs_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Pairs*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Pairs>())); }, "Pairs", 0, nullptr, 0,
-        &py::dyn::clone_object<Pairs>};
-static const bool snk_dyn_Pairs_registered_ = py::dyn::register_class(&snk_dyn_Pairs_);
-// the names of class Own for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Param snk_dyn_Own_params0_[] = {{"key", 0, false}, {"value", 0, false}};
-static const py::dyn::Method snk_dyn_Own_methods_[] = {
-    {"shown", snk_dyn_Own_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
-        if (py::raised()) return Any(); return py::box(static_cast<Own*>(o)->shown(a0_, a1_)); }},
-};
-static const py::dyn::ClassTable snk_dyn_Own_{&Own::descriptor, nullptr, 0, snk_dyn_Own_methods_, 1,
-        nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Own>())); }, "Own", 0, nullptr, 0,
-        &py::dyn::clone_object<Own>};
-static const bool snk_dyn_Own_registered_ = py::dyn::register_class(&snk_dyn_Own_);
 
 }  // namespace snk::generic_base_override_bare

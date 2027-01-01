@@ -272,11 +272,11 @@ bool Pair::snk_u_ZuZuge_Zu(Any other)
 // L17: def __post_init__(self):
 void Post::post_init_()
 {
-    SNK_DEF("__post_init__", 17, void);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("__post_init__", 17, void);
 
     // L18: Counted.made += 1
     Any tmp_1 = py::dyn::iadd(dynamic_dataclass_super_init::snk_u_Zudyncls_CountedZd_made,
-            py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
+            py::box(Int(1)));  SNK_CHECK(18); SNK_GC_WITH(tmp_1);
     dynamic_dataclass_super_init::snk_u_Zudyncls_CountedZd_made = py::stored_global<Any>(tmp_1);
             SNK_CHECK(18);
 }
@@ -392,17 +392,17 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Counted::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Counted::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Counted, "Counted", "__main__");
+const py::GcType Counted::gc_type{sizeof(Counted), nullptr, nullptr, false, 0,
+        &Counted::descriptor};
+const py::Descriptor Counted::descriptor{"Counted", nullptr, &Counted::gc_type, "__main__",
+        py::type_id("__main__", "Counted"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Counted>};
 
 void Post::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->k);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Post::gc_type{sizeof(Post), &py::trace_object<Post>, nullptr, false, 0,
@@ -436,7 +436,6 @@ void Pair::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->a);
     py::trace(t, this->b);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Pair::gc_type{sizeof(Pair), &py::trace_object<Pair>, nullptr, false, 0,
@@ -452,8 +451,7 @@ static const py::dyn::Field snk_dyn_Counted_attrs_[] = {
         &dynamic_dataclass_super_init::snk_u_Zudyncls_CountedZd_made},
 };
 static const py::dyn::ClassTable snk_dyn_Counted_{&Counted::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_Counted_attrs_, 1,
-        [](Object* o) -> Any* { return &static_cast<Counted*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Counted_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Counted>())); }, "Counted", 0, nullptr,
         0, &py::dyn::clone_object<Counted>};
@@ -474,8 +472,7 @@ static const py::dyn::DataField snk_dyn_Post_data_[] = {
     {"k", 15},
 };
 static const py::dyn::ClassTable snk_dyn_Post_{&Post::descriptor, snk_dyn_Post_fields_, 1,
-        snk_dyn_Post_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Post*>(o)->dyn_attrs_; }, snk_dyn_Post_init_, 1,
+        snk_dyn_Post_methods_, 1, nullptr, 0, nullptr, snk_dyn_Post_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Post>(), a0_))); },
@@ -557,8 +554,7 @@ static const py::dyn::DataField snk_dyn_Pair_data_[] = {
     {"b", 15},
 };
 static const py::dyn::ClassTable snk_dyn_Pair_{&Pair::descriptor, snk_dyn_Pair_fields_, 2,
-        snk_dyn_Pair_methods_, 5, snk_dyn_Pair_attrs_, 1,
-        [](Object* o) -> Any* { return &static_cast<Pair*>(o)->dyn_attrs_; }, snk_dyn_Pair_init_, 2,
+        snk_dyn_Pair_methods_, 5, snk_dyn_Pair_attrs_, 1, nullptr, snk_dyn_Pair_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("b") : py::dyn::to_str(a[1]));
         if (py::raised()) return Any();

@@ -27,17 +27,17 @@ using py::operator*;
 constexpr const char* snk_file_ = "threads_pop_none.py";
 
 // L7: def __init__(self, v: int) -> None:
-SNK_SMALL void Node::init_(Int v)
+SNK_SMALL void Node::init_(std::int64_t v)
 {
-    py::store(this, this->v, py::stored<Int>(this, v));
+    py::store(this->v, v);
 }
 
 // L16: def take(start: Event, out: list[int]) -> None:
 void take(::snk::threading::Event* start, list<Int> out_)
 {
-    SNK_DEF("take", 16, void);  SNK_ROOTS(start, out_, (Int) s, (Optional<Int>) n);
+    SNK_DEF("take", 16, void);  SNK_ROOTS(out_, (Int) s, (Optional<Int>) n);
 
-    start->wait(Optional<double>{py::nothing});  SNK_DROP(start); SNK_CHECK_GC(17);
+    start->wait(Optional<double>{py::nothing});  SNK_CHECK_GC(17);
     std::int64_t got = 0;
     Int s = 0;  SNK_KEEP(s);
     for (std::int64_t i = 0; i < 3000; i++) {  SNK_GC();
@@ -74,7 +74,7 @@ void main()
         for (; i < i_end_1; i++) {  SNK_GC();
             py::load_global(threads_pop_none::NUMBERS).set(i, 2 * i);
             py::load_global(threads_pop_none::NODES).set(py::format("k", i),
-                    py::init(py::make<Node>(), py::small(i)));
+                    py::init(py::make<Node>(), i));
         }
     }
     ::snk::threading::Event* start = py::init_rooted(py::make<::snk::threading::Event>());

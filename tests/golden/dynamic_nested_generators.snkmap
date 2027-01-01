@@ -37,38 +37,38 @@ file dynamic_nested_generators.cppm dynamic_nested_generators.py
 33 32 def children():
 40 42 def pick(k):
 48 26 class Tree:
-73 32 def children():
-111 42 def pick(k):
-155 7 def inner(m):
-183 18 def joined():
-211 52 def gen(x):
-236 60 def gen():
-259 69 def gen(n):
-285 83 def gen(n):
-325 98 def gen():
-359 109 def gen(n):
-387 114 def outer(n):
-416 122 def gen():
-445 130 def gen(q):
-469 138 def inner(k):
-497 137 def outer(m):
-538 150 def powers(k):
-567 160 def gen():
-599 7 def inner(m):
-609 18 def joined():
-621 52 def gen(x):
-634 60 def gen():
-644 69 def gen(n):
-654 83 def gen(n):
-665 98 def gen():
-675 109 def gen(n):
-682 114 def outer(n):
-693 122 def gen():
-704 130 def gen(q):
-714 138 def inner(k):
-721 137 def outer(m):
-731 150 def powers(k):
-741 160 def gen():
+72 32 def children():
+110 42 def pick(k):
+154 7 def inner(m):
+182 18 def joined():
+210 52 def gen(x):
+235 60 def gen():
+258 69 def gen(n):
+284 83 def gen(n):
+324 98 def gen():
+358 109 def gen(n):
+386 114 def outer(n):
+415 122 def gen():
+444 130 def gen(q):
+468 138 def inner(k):
+496 137 def outer(m):
+537 150 def powers(k):
+566 160 def gen():
+598 7 def inner(m):
+608 18 def joined():
+620 52 def gen(x):
+633 60 def gen():
+643 69 def gen(n):
+653 83 def gen(n):
+664 98 def gen():
+674 109 def gen(n):
+681 114 def outer(n):
+692 122 def gen():
+703 130 def gen(q):
+713 138 def inner(k):
+720 137 def outer(m):
+730 150 def powers(k):
+740 160 def gen():
 file dynamic_nested_generators.impl.cpp dynamic_nested_generators.py
 29 27 def __init__(self, value, below):
 31 28 self.value = value
@@ -312,6 +312,6 @@ f 1923 2037 173 main
 2044 193 main()
 f 2041 2045 1 <module>
 2049 0 
-g 2381
-g 2385
-g 2388
+g 2380
+g 2384
+g 2387

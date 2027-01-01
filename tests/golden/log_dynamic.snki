@@ -2,16 +2,15 @@ snakehead-interface 1
 module log_dynamic (log_dynamic.py)
 imports _snakehead_log
 class P: heap
-  field x: int
-  def __init__(x: int) -> None: noalloc; escapes x
-  def __repr__() -> str: may raise ValueError, RecursionError; may allocate
+  field x: Any
+  def __init__(x: Any) -> None: noalloc; escapes x
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 class Out: heap
-  def write(s: str) -> int: may raise UnicodeEncodeError, ValueError, RecursionError; may allocate; escapes s
-def keep(r: Record) -> None: may raise ValueError, RecursionError; may allocate
+  def write(s: str) -> int: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes s
+  def $own_5_write_Out(s: Any) -> Any: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes s
+def keep(r: Record) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def work(a: Any, b: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate; escapes a, b
-def $ov200_work(a: int, b: int) -> float | None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate; escapes a, b
-def $ov250_work(a: int, b: float) -> float | None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate; escapes a, b
 def main() -> None: may raise RuntimeError, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise RuntimeError, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise RuntimeError, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 28ae6d4307884c307f3fe783ea071a37
+cpp-interface 90317d4916d74cdbe68e074d50827d53

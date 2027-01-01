@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file dynamic_special_results.cppm dynamic_special_results.py
 27 12 class A:
-47 24 class C:
-69 41 attempt(lambda: len(a))
-93 42 attempt(lambda: len(A(True)))
-114 43 attempt(lambda: float(a))
-122 44 attempt(lambda: bool(C(-1)))
-143 45 attempt(lambda: bool(C(0)))
-164 46 attempt(lambda: "yes" if C(-2) else "no")
+46 24 class C:
+67 41 attempt(lambda: len(a))
+91 42 attempt(lambda: len(A(True)))
+112 43 attempt(lambda: float(a))
+120 44 attempt(lambda: bool(C(-1)))
+141 45 attempt(lambda: bool(C(0)))
+162 46 attempt(lambda: "yes" if C(-2) else "no")
 file dynamic_special_results.impl.cpp dynamic_special_results.py
 24 13 def __init__(self, n):
 37 14 self.n = n
@@ -65,13 +65,13 @@ f 263 270 46 <lambda>
 f 274 284 39 main
 287 49 main()
 f 288 292 1 <module>
-g 388
-389 49 main()
-g 391
-392 49 main()
-g 394
-395 49 main()
-g 414
-415 49 main()
-g 418
-419 49 main()
+g 386
+387 49 main()
+g 389
+390 49 main()
+g 392
+393 49 main()
+g 411
+412 49 main()
+g 415
+416 49 main()

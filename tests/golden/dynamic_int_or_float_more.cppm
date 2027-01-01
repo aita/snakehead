@@ -55,7 +55,6 @@ struct Node : Object {
     static const py::Descriptor descriptor;
     SNK_FIELD(Any) value{};
     py::member<Node> next{};
-    Any dyn_attrs_{};
 
     // L9: def __init__(self, value, next=None):
     SNK_SMALL void init_(Any value, Node* next = nullptr);

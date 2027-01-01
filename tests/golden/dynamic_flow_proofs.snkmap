@@ -746,10 +746,10 @@ file dynamic_flow_proofs.cppm dynamic_flow_proofs.py
 33 9 class IE(IntEnum):
 41 13 class SE(StrEnum):
 49 17 class Box:
-62 22 class Other:
-75 27 class N:
-92 33 class Sink:
-112 45 class Asked:
+61 22 class Other:
+73 27 class N:
+89 33 class Sink:
+108 45 class Asked:
 file dynamic_flow_proofs.impl.cpp dynamic_flow_proofs.py
 33 18 def __init__(self, v):
 35 19 self.v = v
@@ -882,19 +882,19 @@ f 502 591 154 through_an_else
 720 167 show(none.v)
 f 595 722 1 <module>
 726 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
-g 870
-871 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
-g 892
-893 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
-g 920
-921 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
-g 924
-925 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
-g 945
-946 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
-g 948
-949 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
-g 952
-953 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
-g 968
-969 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
+g 865
+866 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
+g 886
+887 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
+g 912
+913 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
+g 916
+917 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
+g 936
+937 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
+g 939
+940 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
+g 943
+944 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
+g 958
+959 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the

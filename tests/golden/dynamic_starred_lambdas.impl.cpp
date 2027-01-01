@@ -188,8 +188,21 @@ SNK_SMALL Any _snk_lambda_16_4(tuple_of<Any> _dyn_a)
 // L19: le (lambda *a: i < 2)():
 SNK_SMALL Any _snk_lambda_19_7(tuple_of<Any> _dyn_a)
 {
-    SNK_DEF("<lambda>", 19, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (!dynamic_starred_lambdas::snk_h_set_i)
+                break;
+            const Any i_1 = dynamic_starred_lambdas::i;
+            bool is_1 = false;
+            if (!py::dyn::quick_lt(i_1, py::box(Int(2)), is_1))
+                break;
+            return py::box(is_1);
+        }
+    }
+    static constexpr py::Function fn_{"<lambda>", snk_file_, 19};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     Any a = py::box(_dyn_a);  SNK_GC();
     // L19: i < 2
     SNK_REQUIRE(py::var_is_set(dynamic_starred_lambdas::snk_h_set_i, py::FaultKind::NameError,
@@ -489,12 +502,12 @@ void _snk_lambda_22_29_closure_3::trace_fields(py::Tracer& t) const
     py::trace(t, this->a);
 }
 
-void C::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void C::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(C, "C", "__main__");
+const py::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
+const py::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
+        py::type_id("__main__", "C"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<C>};
 
 void _snk_lambda_7_8_closure_2::trace_fields(py::Tracer& t) const
 {
@@ -520,8 +533,7 @@ static const py::dyn::Field snk_dyn_C_attrs_[] = {
         &dynamic_starred_lambdas::snk_u_Zudyncls_CZd_n},
 };
 static const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, snk_dyn_C_methods_, 1,
-        snk_dyn_C_attrs_, 1, [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        snk_dyn_C_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<C>())); }, "C", 0, nullptr, 0,
         &py::dyn::clone_object<C>};

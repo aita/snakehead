@@ -121,10 +121,10 @@ Any _snk_function_dynamic_functools_wraps_M_snk_as_go()
 
 Any snk_u_Zudecorated_wZd_2_closure_5::operator()(Any x)
 {
-    SNK_DEF("w", 18, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("w", 18, Any);
 
     // L21: return f(f(x))
-    Any tmp_1 = py::dyn::call(f, {x});  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
+    Any tmp_1 = py::dyn::call(f, {x});  SNK_CHECK(21); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::call(f, {tmp_1});  SNK_CHECK(21);
     return tmp_2;
 }
@@ -166,6 +166,15 @@ SNK_SMALL Any _decorated_fact(Any n)
             if (!py::dyn::quick_lt(n, py::box(Int(2)), is_1))
                 break;
             if (is_1) {
+                return py::box(Int(1));
+            }
+            break;
+        }
+        while (true) {
+            bool is_3 = false;
+            if (!py::dyn::quick_lt(n, py::box(Int(2)), is_3))
+                break;
+            if (is_3) {
                 return py::box(Int(1));
             }
             break;
@@ -217,7 +226,7 @@ Any lambda_closure_0::operator()(Any x)
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 38, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 38, Any);
 
     // L38: bare
     Any tmp_1 =
@@ -228,7 +237,7 @@ Any lambda_closure_1::operator()()
             static constexpr py::dyn::FuncInfo info{"bare", ps, 1}; return &info; }(),
             [](const fn<Any(tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_tuple(a[0]); if (py::raised()) return Any();
-            return f(a0_); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
+            return f(a0_); });  SNK_CHECK(38); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

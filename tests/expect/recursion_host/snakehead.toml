@@ -1,0 +1,4 @@
+# Recursion through a host function that calls back into the program (hop.hpp).
+
+[host]
+stubs = ["hop.snkstub"]

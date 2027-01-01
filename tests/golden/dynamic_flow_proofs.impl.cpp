@@ -780,7 +780,6 @@ const py::Descriptor SE::descriptor{"SE", &::snk::_enum::StrEnum::descriptor, &S
 void Box::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Box, "Box", "__main__");
@@ -788,7 +787,6 @@ SNK_CLASS_TABLES(Box, "Box", "__main__");
 void Other::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Other, "Other", "__main__");
@@ -797,7 +795,6 @@ void N::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
     py::trace(t, this->nx);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(N, "N", "__main__");
@@ -806,7 +803,6 @@ void Sink::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->text);
     py::trace(t, this->flushed);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Sink, "Sink", "__main__");
@@ -814,7 +810,6 @@ SNK_CLASS_TABLES(Sink, "Sink", "__main__");
 void Asked::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->times);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Asked, "Asked", "__main__");
@@ -872,8 +867,7 @@ static const py::dyn::Method snk_dyn_Box_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Box_init_[] = {{"v", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 1,
-        snk_dyn_Box_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, snk_dyn_Box_init_, 1,
+        snk_dyn_Box_methods_, 1, nullptr, 0, nullptr, snk_dyn_Box_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a[0]))); },
         "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};
@@ -896,9 +890,7 @@ static const py::dyn::Method snk_dyn_Other_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Other_init_[] = {{"v", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Other_{&Other::descriptor, snk_dyn_Other_fields_, 1,
-        snk_dyn_Other_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Other*>(o)->dyn_attrs_; }, snk_dyn_Other_init_,
-        1,
+        snk_dyn_Other_methods_, 1, nullptr, 0, nullptr, snk_dyn_Other_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<std::variant<Int, str, std::monostate>>(a[0],
         "int | str | None"); if (py::raised()) return Any();
@@ -926,8 +918,7 @@ static const py::dyn::Method snk_dyn_N_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_N_init_[] = {{"v", 0, false}, {"nx", 0, false}};
 static const py::dyn::ClassTable snk_dyn_N_{&N::descriptor, snk_dyn_N_fields_, 2,
-        snk_dyn_N_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<N*>(o)->dyn_attrs_; }, snk_dyn_N_init_, 2,
+        snk_dyn_N_methods_, 2, nullptr, 0, nullptr, snk_dyn_N_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_object<N>(a[1], true); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<N>(), a0_, a1_))); },
@@ -953,8 +944,7 @@ static const py::dyn::Method snk_dyn_Sink_methods_[] = {
         return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Sink_{&Sink::descriptor, snk_dyn_Sink_fields_, 2,
-        snk_dyn_Sink_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Sink*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Sink_methods_, 3, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Sink>()))); },
         "Sink.__init__", 0, nullptr, 0, &py::dyn::clone_object<Sink>};
@@ -973,8 +963,7 @@ static const py::dyn::Field snk_dyn_Asked_attrs_[] = {
         &py::dyn::property_set},
 };
 static const py::dyn::ClassTable snk_dyn_Asked_{&Asked::descriptor, snk_dyn_Asked_fields_, 1,
-        snk_dyn_Asked_methods_, 1, snk_dyn_Asked_attrs_, 1,
-        [](Object* o) -> Any* { return &static_cast<Asked*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Asked_methods_, 1, snk_dyn_Asked_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Asked>()))); },
         "Asked.__init__", 0, nullptr, 0, &py::dyn::clone_object<Asked>};

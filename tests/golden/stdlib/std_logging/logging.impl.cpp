@@ -664,20 +664,18 @@ bool Logger::hasHandlers()
 // L267: def getChild(self, suffix: str) -> Any:
 Any Logger::getChild(str suffix)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, suffix, (Any) snk_u, (Any) tmp_1);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, suffix, (Any) tmp_1);
 
     // L268: if self is not root:
     //           suffix = self.name + "." + suffix
-    Any snk_u = py::box(this);  SNK_KEEP(snk_u);
     SNK_REQUIRE(py::var_is_set(logging::snk_h_set_root, py::FaultKind::NameError,
             "name 'root' is not defined"), 268);
-    if (!py::any_is(snk_u, logging::root)) {
+    if (!py::same_object(this, logging::root)) {
         // L269: suffix = self.name + "." + suffix
         Any tmp_1 = py::dyn::add(this->name, py::box(str(".")));  SNK_KEEP(tmp_1); SNK_CHECK(269);
         Any tmp_2 = py::dyn::add(tmp_1, py::box(suffix));  SNK_DROP(tmp_1); SNK_CHECK(269);
         suffix = py::dyn::to_str(tmp_2);  SNK_KEEP(suffix); SNK_CHECK(269);
     }
-            SNK_DROP(snk_u);
     // L270: return getLogger(suffix)
     Logger* getLogger_1 = logging::getLogger(Optional<str>{py::some, suffix});
             SNK_DROP(suffix); SNK_CHECK(270);

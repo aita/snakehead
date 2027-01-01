@@ -112,9 +112,9 @@ f 375 384 124 asks
 410 132 print(Holder("a").go(), by_name(Holder("a"), "b"), asks())
 f 388 418 1 <module>
 422 117 word = "a"
-g 476
-477 117 word = "a"
-g 480
-481 117 word = "a"
-g 483
-484 117 word = "a"
+g 475
+476 117 word = "a"
+g 479
+480 117 word = "a"
+g 482
+483 117 word = "a"

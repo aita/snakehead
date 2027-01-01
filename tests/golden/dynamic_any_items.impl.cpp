@@ -155,9 +155,9 @@ SNK_SMALL Int never(Any xs)
     }
     static constexpr py::Function fn_{"never", snk_file_, 44};
     SNK_FRAME(Int);
-    SNK_ENTER();  SNK_ROOTS((Int) tmp_1);
+    SNK_ENTER();
     // L45: return len(xs)
-    Int tmp_1 = py::dyn::len(xs);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
+    Int tmp_1 = py::dyn::len(xs);  SNK_CHECK(45); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -262,7 +262,6 @@ void Bag::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->items);
     py::trace(t, this->named);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Bag, "Bag", "__main__");
@@ -296,8 +295,7 @@ static const py::dyn::Method snk_dyn_Bag_methods_[] = {
          return py::dyn::boxed(static_cast<Bag*>(o)->names()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Bag_{&Bag::descriptor, snk_dyn_Bag_fields_, 2,
-        snk_dyn_Bag_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Bag*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Bag_methods_, 3, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Bag>()))); },
         "Bag.__init__", 0, nullptr, 0, &py::dyn::clone_object<Bag>};

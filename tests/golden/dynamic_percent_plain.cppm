@@ -30,12 +30,11 @@ export namespace snk::dynamic_percent_plain {
 struct Shown : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L7: def __str__(self):
     SNK_SMALL str str_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Int big{};

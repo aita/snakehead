@@ -632,66 +632,66 @@ l 55 58
 61 17 print(name, x, "; ".join(row))
 f 30 64 9 show
 66 20 show("acos", lambda z: cmath.acos(z))
-f 68 77 20 <lambda>
-79 21 show("acosh", lambda z: cmath.acosh(z))
-f 81 89 21 <lambda>
-91 22 show("asin", lambda z: cmath.asin(z))
-f 93 101 22 <lambda>
-103 23 show("asinh", lambda z: cmath.asinh(z))
-f 105 113 23 <lambda>
-115 24 show("atan", lambda z: cmath.atan(z))
-f 117 125 24 <lambda>
-127 25 show("atanh", lambda z: cmath.atanh(z))
-f 129 137 25 <lambda>
-139 26 show("cos", lambda z: cmath.cos(z))
-f 141 149 26 <lambda>
-151 27 show("cosh", lambda z: cmath.cosh(z))
-f 153 161 27 <lambda>
-163 28 show("exp", lambda z: cmath.exp(z))
-f 165 173 28 <lambda>
-175 29 show("log", lambda z: cmath.log(z))
-f 177 185 29 <lambda>
-187 30 show("log10", lambda z: cmath.log10(z))
-f 189 197 30 <lambda>
-199 31 show("sin", lambda z: cmath.sin(z))
-f 201 209 31 <lambda>
-211 32 show("sinh", lambda z: cmath.sinh(z))
-f 213 221 32 <lambda>
-223 33 show("sqrt", lambda z: cmath.sqrt(z))
-f 225 233 33 <lambda>
-235 34 show("tan", lambda z: cmath.tan(z))
-f 237 245 34 <lambda>
-247 35 show("tanh", lambda z: cmath.tanh(z))
-f 249 257 35 <lambda>
-259 36 show("square", lambda z: z * z)
-f 261 270 36 <lambda>
-272 37 show("inverse", lambda z: 1 / z if z else z)
-f 274 289 37 <lambda>
-291 38 show("power", lambda z: z ** (0.5 + 1j) if z else z)
-f 293 312 38 <lambda>
-315 2 """cmath in typed code, against CPython at the special values of each function."""
-331 3 import cmath
-333 6 VALUES = [0.0, -0.0, 1.0, -1.0, 0.5, -3.5, 100.0, 1e308, -1e308, 5e-324, 1e-310, 710.0, -710.5, float("inf"), float("-inf"), float("nan")]
-355 20 show("acos", lambda z: cmath.acos(z))
-356 21 show("acosh", lambda z: cmath.acosh(z))
-357 22 show("asin", lambda z: cmath.asin(z))
-358 23 show("asinh", lambda z: cmath.asinh(z))
-359 24 show("atan", lambda z: cmath.atan(z))
-360 25 show("atanh", lambda z: cmath.atanh(z))
-361 26 show("cos", lambda z: cmath.cos(z))
-362 27 show("cosh", lambda z: cmath.cosh(z))
-363 28 show("exp", lambda z: cmath.exp(z))
-364 29 show("log", lambda z: cmath.log(z))
-365 30 show("log10", lambda z: cmath.log10(z))
-366 31 show("sin", lambda z: cmath.sin(z))
-367 32 show("sinh", lambda z: cmath.sinh(z))
-368 33 show("sqrt", lambda z: cmath.sqrt(z))
-369 34 show("tan", lambda z: cmath.tan(z))
-370 35 show("tanh", lambda z: cmath.tanh(z))
-371 36 show("square", lambda z: z * z)
-372 37 show("inverse", lambda z: 1 / z if z else z)
-373 38 show("power", lambda z: z ** (0.5 + 1j) if z else z)
-375 40 z = 1 + 1j
-382 41 print(cmath.sqrt(-1 + 0j), cmath.exp(1j * cmath.pi), phase(z), polar(z), rect(1.0, 2.0), cmath.log(z), cmath.log(z, 2 + 0j), cmath.sin(z), cmath.isclose(z, z), cmath.isnan(z), cmath.sqrt(4), cmath.exp(0.5), cmath.inf, cmath.infj, cmath.nanj)
-f 316 422 1 <module>
-426 2 """cmath in typed code, against CPython at the special values of each function."""
+f 68 75 20 <lambda>
+77 21 show("acosh", lambda z: cmath.acosh(z))
+f 79 86 21 <lambda>
+88 22 show("asin", lambda z: cmath.asin(z))
+f 90 97 22 <lambda>
+99 23 show("asinh", lambda z: cmath.asinh(z))
+f 101 108 23 <lambda>
+110 24 show("atan", lambda z: cmath.atan(z))
+f 112 119 24 <lambda>
+121 25 show("atanh", lambda z: cmath.atanh(z))
+f 123 130 25 <lambda>
+132 26 show("cos", lambda z: cmath.cos(z))
+f 134 141 26 <lambda>
+143 27 show("cosh", lambda z: cmath.cosh(z))
+f 145 152 27 <lambda>
+154 28 show("exp", lambda z: cmath.exp(z))
+f 156 163 28 <lambda>
+165 29 show("log", lambda z: cmath.log(z))
+f 167 174 29 <lambda>
+176 30 show("log10", lambda z: cmath.log10(z))
+f 178 185 30 <lambda>
+187 31 show("sin", lambda z: cmath.sin(z))
+f 189 196 31 <lambda>
+198 32 show("sinh", lambda z: cmath.sinh(z))
+f 200 207 32 <lambda>
+209 33 show("sqrt", lambda z: cmath.sqrt(z))
+f 211 218 33 <lambda>
+220 34 show("tan", lambda z: cmath.tan(z))
+f 222 229 34 <lambda>
+231 35 show("tanh", lambda z: cmath.tanh(z))
+f 233 240 35 <lambda>
+242 36 show("square", lambda z: z * z)
+f 244 252 36 <lambda>
+254 37 show("inverse", lambda z: 1 / z if z else z)
+f 256 270 37 <lambda>
+272 38 show("power", lambda z: z ** (0.5 + 1j) if z else z)
+f 274 293 38 <lambda>
+296 2 """cmath in typed code, against CPython at the special values of each function."""
+312 3 import cmath
+314 6 VALUES = [0.0, -0.0, 1.0, -1.0, 0.5, -3.5, 100.0, 1e308, -1e308, 5e-324, 1e-310, 710.0, -710.5, float("inf"), float("-inf"), float("nan")]
+336 20 show("acos", lambda z: cmath.acos(z))
+337 21 show("acosh", lambda z: cmath.acosh(z))
+338 22 show("asin", lambda z: cmath.asin(z))
+339 23 show("asinh", lambda z: cmath.asinh(z))
+340 24 show("atan", lambda z: cmath.atan(z))
+341 25 show("atanh", lambda z: cmath.atanh(z))
+342 26 show("cos", lambda z: cmath.cos(z))
+343 27 show("cosh", lambda z: cmath.cosh(z))
+344 28 show("exp", lambda z: cmath.exp(z))
+345 29 show("log", lambda z: cmath.log(z))
+346 30 show("log10", lambda z: cmath.log10(z))
+347 31 show("sin", lambda z: cmath.sin(z))
+348 32 show("sinh", lambda z: cmath.sinh(z))
+349 33 show("sqrt", lambda z: cmath.sqrt(z))
+350 34 show("tan", lambda z: cmath.tan(z))
+351 35 show("tanh", lambda z: cmath.tanh(z))
+352 36 show("square", lambda z: z * z)
+353 37 show("inverse", lambda z: 1 / z if z else z)
+354 38 show("power", lambda z: z ** (0.5 + 1j) if z else z)
+356 40 z = 1 + 1j
+363 41 print(cmath.sqrt(-1 + 0j), cmath.exp(1j * cmath.pi), phase(z), polar(z), rect(1.0, 2.0), cmath.log(z), cmath.log(z, 2 + 0j), cmath.sin(z), cmath.isclose(z, z), cmath.isnan(z), cmath.sqrt(4), cmath.exp(0.5), cmath.inf, cmath.infj, cmath.nanj)
+f 297 403 1 <module>
+407 2 """cmath in typed code, against CPython at the special values of each function."""

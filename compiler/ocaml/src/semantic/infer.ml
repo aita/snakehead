@@ -31,7 +31,7 @@ type unit_in = {
   reachable : string list;
   imports : (string * (string * string)) list;  (** a name its imports bind -> (module, name) *)
   root : bool;  (** the program's first module *)
-  registered : string list;  (** its functions and classes a host finds by name (build(register=...)) *)
+  registered : string list;  (** its functions and classes a host finds by name (modules in [exports]) *)
 }
 
 (* One way to write a function's hints. *)
@@ -1171,10 +1171,7 @@ let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : 
       incr runs;
       Implicit.start_run ~reuse;
       Implicit.active := true;
-      Unchanged.order_left_out := false;
       let again () = !Implicit.again > 0 || (!Implicit.reused > 0 && not !Anys.trial) in
-      (* (an error of the order of a module's top comes before one of a later module: the run is done with it) *)
-      let order_too () = !Unchanged.order_left_out && (Unchanged.order_too := true; true) in
       let settled n = if n > 500 then (incr Syntax.Check_counts.unsettled; failwith "type inference did not settle") in
       match (try check (List.map (fun (u : unit_in) -> u.ast) units)
              with Implicit.Unfilled (l, msg, file) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, msg))) with
@@ -1190,14 +1187,12 @@ let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : 
           | Some _ when Hashtbl.length Types.mixed_mods > 0 && Implicit.unsettled () <> None ->
             List.iter (fun k -> Implicit.set_partial k "Any") (Implicit.unsettled_each ());
             loop (n + 1) reuse
-          | Some _ when order_too () -> loop (n + 1) false
           | Some (l, msg, file) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, Implicit.reword msg))
           | None -> ())
       | exception (Implicit.Restart | Implicit.Settled) ->
         Implicit.active := false;
         settled n;
         loop (n + 1) (if !Implicit.local then Implicit.reuse_enabled () else reuse)
-      | exception (Syntax.Diag.Error _ | Failure _ | Implicit.Pending _) when not (again ()) && order_too () -> Implicit.active := false; loop (n + 1) false
       | exception Syntax.Diag.Error (l, msg) when not (again ()) -> Implicit.active := false; raise (Syntax.Diag.Error (l, Implicit.reword msg))
       (* (no function of that name was under way: what checked it stopped before its end) *)
       | exception Implicit.Pending k when not (again ()) ->
@@ -1207,7 +1202,6 @@ let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : 
       | exception ((Class_consts.Load_again | Class_consts.Together | Anys.Widened | Implicit.Endless) as e) -> Implicit.active := false; raise e   (* (the program is loaded anew) *)
       | exception e -> Implicit.active := false; if again () then (settled n; loop (n + 1) false) else raise e in
     Implicit.starts_over := false; Implicit.runs_checked := 0;
-    Unchanged.order_too := false;
     (try loop 0 (Implicit.reuse_enabled ())
      with Implicit.Endless ->
        Implicit.active := false;
@@ -1267,7 +1261,7 @@ let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : 
     List.iter (fun fi ->
         (* a module a host drives: its callers are not in the program (R1) *)
         if listed fi then
-          error fi.iu fi.istmt.sloc "%s is never called in the program, and register= in snakehead.build lists it for a host: its callers are not here, so it needs written hints"
+          error fi.iu fi.istmt.sloc "%s is never called in the program, and modules in [exports] of snakehead.toml lists it for a host: its callers are not here, so it needs written hints"
             fi.iqual;
         if fi.iu.root && W.main_guard fi.iu.ast.body = None && fi.icls = None && not (String.contains fi.ikey '@')
            && List.mem fi.idef.fname fi.iu.reachable then

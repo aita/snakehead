@@ -27,9 +27,9 @@ namespace py = snakehead;
 using py::Int, py::Optional, py::ValueError, py::fn, py::list, py::none, py::str;
 
 // L7: def __init__(self, n: int) -> None:
-SNK_SMALL void Node::init_(Int n)
+SNK_SMALL void Node::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
     this->next = nullptr;
 }
 
@@ -42,11 +42,11 @@ void Split::init_(str head, list<str> rest, double weight)
 }
 
 // L79: def __init__(self, first: Node, last: "Node | None", n: int) -> None:
-SNK_SMALL void Ends::init_(Node* first, Node* last, Int n)
+SNK_SMALL void Ends::init_(Node* first, Node* last, std::int64_t n)
 {
     this->_first = first;
     this->_last = last;
-    this->_n = py::stored<Int>(this, n);
+    this->_n = n;
 }
 
 // L98: def __init__(self, a: list[int], b: list[int]) -> None:
@@ -239,62 +239,33 @@ str longest(list<str> words)
 }
 
 // L73: def step(n: int) -> int:
-SNK_SMALL Int step(Int n)
+SNK_SMALL std::int64_t step(std::int64_t n)
 {
-    SNK_DEF("step", 73, Int);
+    SNK_DEF("step", 73, std::int64_t);
 
-    py::print("step", n);  SNK_CHECK(74);
+    py::print("step", n);
     return n;
 }
 
 // L85: def ends(n: int) -> int:
-Int ends(Int n)
+std::int64_t ends(std::int64_t n)
 {
-    SNK_DEF("ends", 85, Int);
-    SNK_ROOTS((py::stack<Node>) node_obj, (Int) total, (py::RangeLoop<true>) i_range_1,
-            (Int) i_big_1, (Int) step_1, (Int) step_2);
+    SNK_DEF("ends", 85, std::int64_t);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    Int total = 0;  SNK_KEEP(total);
-    // L87: for i in range(n):
-    //          e = Ends(Node(step(i)), None, step(i * 10))
-    //          if e._last is None:
-    //              total += e._first.n + e._n
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(87);
+    py::stack<Node> node_obj;
+    std::int64_t total = 0;
+    for (std::int64_t i = 0; i < n; ) {  SNK_POLL(87);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {
             // L88: e = Ends(Node(step(i)), None, step(i * 10))
-            Int step_1 = value_classes_apart::step(i_big_1);  SNK_KEEP(step_1); SNK_CHECK(88);
+            std::int64_t step_1 = value_classes_apart::step(i);  SNK_CHECK(88);
             Node* snk_u_eZd_first = py::init(node_obj.make(), step_1);
             Node* snk_u_eZd_last = nullptr;
-            Int snk_u_eZd_n = value_classes_apart::step(i_big_1 * 10);  SNK_CHECK(88);
+            // L88: e = Ends(Node(step(i)), None, step(i * 10))
+            std::int64_t step_2 = value_classes_apart::step(i * 10);  SNK_CHECK(88);
+            std::int64_t snk_u_eZd_n = step_2;
             if (snk_u_eZd_last == none) {
-                total = py::own::add<3>(total, snk_u_eZd_first->n + snk_u_eZd_n);  SNK_KEEP(total);
-            }
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(87);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                // L88: e = Ends(Node(step(i)), None, step(i * 10))
-                Int step_2 = value_classes_apart::step(i);  SNK_KEEP(step_2); SNK_CHECK(88);
-                Node* snk_u_eZd_first = py::init(node_obj.make(), step_2);
-                Node* snk_u_eZd_last = nullptr;
-                Int snk_u_eZd_n = value_classes_apart::step(Int(i) * 10);  SNK_CHECK(88);
-                if (snk_u_eZd_last == none) {
-                    total = py::own::add<3>(total, snk_u_eZd_first->n + snk_u_eZd_n);
-                            SNK_KEEP(total);
-                }
+                total += snk_u_eZd_first->n + snk_u_eZd_n;
             }
         }
     }
@@ -302,7 +273,7 @@ Int ends(Int n)
 }
 
 // L106: def pair(n: int) -> Pair:
-SNK_SMALL Pair* pair(Int n)
+SNK_SMALL Pair* pair(std::int64_t n)
 {
     SNK_DEF("pair", 106, Pair*);
 
@@ -310,9 +281,9 @@ SNK_SMALL Pair* pair(Int n)
 }
 
 // L110: def passed(p: Pair) -> int:
-SNK_SMALL Int passed(Pair* p)
+SNK_SMALL std::int64_t passed(Pair* p)
 {
-    return py::len(p->b);
+    return py::len(p->b).value();
 }
 
 // L119: def kept(n: int) -> Kept:
@@ -381,9 +352,9 @@ void compared()
             (py::stack<Listed>) listed_obj_1, (py::stack<Listed>) listed_obj_2,
             (py::stack<Listed>) listed_obj_3, (py::stack<Own>) own_obj, (py::stack<Own>) own_obj_1,
             (py::stack<Own>) own_obj_2, (py::stack<Own>) own_obj_3, (py::stack<Item>) item_obj,
-            (py::stack<Item>) item_obj_1, (std::pair<Int, str>) tmp_1, (Int) step_1,
-            (str) snk_u_aZdname, (Int) snk_u_bZdrank, (str) snk_u_bZdname, (Int) snk_u_cZdrank,
-            (str) snk_u_cZdname, (Measure*) r, (Measure*) same, (ById*) x, (ById*) y);
+            (py::stack<Item>) item_obj_1, (std::pair<Int, str>) tmp_1, (str) snk_u_aZdname,
+            (Int) snk_u_bZdrank, (str) snk_u_bZdname, (Int) snk_u_cZdrank, (str) snk_u_cZdname,
+            (Measure*) r, (Measure*) same, (ById*) x, (ById*) y);
 
     py::stack<Measure> measure_obj;  SNK_KEEP(measure_obj);
     py::stack<ById> byid_obj;  SNK_KEEP(byid_obj);
@@ -406,7 +377,7 @@ void compared()
                     std::pair<Int, str>{3, "x"})).value();
             // L193: t += Item(i, name="x") != Item(rank=step(i))
             std::pair<Int, str> tmp_1 = std::pair<Int, str>{i, "x"};  SNK_KEEP(tmp_1);
-            Int step_1 = value_classes_apart::step(py::small(i));  SNK_KEEP(step_1); SNK_CHECK(193);
+            std::int64_t step_1 = value_classes_apart::step(i);  SNK_CHECK(193);
             t += Int(!py::py_eq(tmp_1, std::pair<Int, str>{step_1, "x"})).value();  SNK_DROP(tmp_1);
         }
     }
@@ -476,10 +447,9 @@ void main()
     SNK_DEF("main", 217, void);
     SNK_ROOTS((py::stack<Table<str>>) table_obj, (py::stack<Table<double>>) table_obj_1,
             (Table<str>*) t, (Optional<str>) put_1, (Optional<str>) put_2, (Optional<str>) put_3,
-            (Int) touch_1, (Int) touch_2, (list<str>) snk_u_1, (Node*) snk_u, (Node*) item_2,
-            (Table<double>*) u, (Optional<double>) put_4, (Optional<double>) put_5,
-            (py::shadow::ErasedWide) held, (str) tmp_1, (Shown*) print_arg0,
-            (list<Shown*>) print_arg1);
+            (list<str>) snk_u_1, (Node*) snk_u, (Node*) item_2, (Table<double>*) u,
+            (Optional<double>) put_4, (Optional<double>) put_5, (py::shadow::ErasedWide) held,
+            (str) tmp_1, (Shown*) print_arg0, (list<Shown*>) print_arg1);
 
     py::stack<Table<str>> table_obj;  SNK_KEEP(table_obj);
     py::stack<Table<double>> table_obj_1;  SNK_KEEP(table_obj_1);
@@ -488,8 +458,8 @@ void main()
     Optional<str> put_1 = t->put(1, "a");  SNK_KEEP(put_1); SNK_CHECK(219);
     Optional<str> put_2 = t->put(2, "b");  SNK_KEEP(put_2); SNK_CHECK(219);
     Optional<str> put_3 = t->put(1, "c");  SNK_KEEP(put_3); SNK_CHECK(219);
-    Int touch_1 = t->touch(2, "d");  SNK_KEEP(touch_1); SNK_CHECK(219);
-    Int touch_2 = t->touch(3, "e");  SNK_KEEP(touch_2); SNK_CHECK(219);
+    std::int64_t touch_1 = t->touch(2, "d");  SNK_CHECK(219);
+    std::int64_t touch_2 = t->touch(3, "e");  SNK_CHECK(219);
     py::print(value_classes_apart::union_text_(put_1), value_classes_apart::union_text_(put_2),
             value_classes_apart::union_text_(put_3), touch_1, touch_2);
             SNK_DROP(put_1, put_2, put_3); SNK_CHECK_GC(219);
@@ -521,7 +491,7 @@ void main()
         py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(228);
     } SNK_END_TRY
     // L229: print(ends(3))
-    Int ends_1 = value_classes_apart::ends(3);  SNK_CHECK(229);
+    std::int64_t ends_1 = value_classes_apart::ends(3);  SNK_CHECK(229);
     py::print(ends_1);  SNK_CHECK_GC(229);
     value_classes_apart::objects();  SNK_CHECK(230);
     // L231: print(shown(), [shown()])

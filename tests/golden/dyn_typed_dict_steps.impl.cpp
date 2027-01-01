@@ -72,19 +72,19 @@ void show(Any it)
 
 Any lambda_closure_0::operator()(Any _value)
 {
-    SNK_DEF("<lambda>", 35, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 35, Any);
 
     // L35: iter
-    Any tmp_1 = py::dyn::iterator_of(_value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
+    Any tmp_1 = py::dyn::iterator_of(_value);  SNK_CHECK(35); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_1::operator()(Any _value)
 {
-    SNK_DEF("<lambda>", 40, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 40, Any);
 
     // L40: iter
-    Any tmp_1 = py::dyn::iterator_of(_value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
+    Any tmp_1 = py::dyn::iterator_of(_value);  SNK_CHECK(40); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

@@ -35,10 +35,10 @@ l 177 180
 211 201 thrown = e
 file dynamic_spread_order.cppm dynamic_spread_order.py
 32 24 class M:
-44 51 class Items:
-62 52 def __iter__(self):
-93 65 for xs in (["a"], ("b", "c"), "de", {"k": 1}, {"s"}, Items(), (x for x in ["g"]), [], 5, None):
-206 70 print(max(*[3, 1], key=lambda v: -v), sorted(*[[2, 1]], reverse=True))
+43 51 class Items:
+60 52 def __iter__(self):
+91 65 for xs in (["a"], ("b", "c"), "de", {"k": 1}, {"s"}, Items(), (x for x in ["g"]), [], 5, None):
+204 70 print(max(*[3, 1], key=lambda v: -v), sorted(*[[2, 1]], reverse=True))
 file dynamic_spread_order.impl.cpp dynamic_spread_order.py
 29 25 def only(self, *a, end=""):
 38 26 return ",".join(list(a)) + end

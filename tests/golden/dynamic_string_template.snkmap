@@ -101,31 +101,31 @@ l 587 588
 669 130 ids.append(name)
 674 131 return ids
 682 15 def _is_start(c):
-690 16 return c == "_" or c.isascii() and c.isalpha()
-707 19 def _is_id(c):
-715 20 return c == "_" or c.isascii() and c.isalnum()
-736 12 from _dyn_ascii import ascii
-740 0 
-747 23 _nothing = {}
-750 91 def substitute(self, mapping=_nothing, /, **kws):
-753 104 def safe_substitute(self, mapping=_nothing, /, **kws):
-759 12 from _dyn_ascii import ascii
-g 876
-877 12 from _dyn_ascii import ascii
-g 879
-880 12 from _dyn_ascii import ascii
-g 882
-883 12 from _dyn_ascii import ascii
-g 885
-886 12 from _dyn_ascii import ascii
-g 888
-889 12 from _dyn_ascii import ascii
+699 16 return c == "_" or c.isascii() and c.isalpha()
+716 19 def _is_id(c):
+733 20 return c == "_" or c.isascii() and c.isalnum()
+754 12 from _dyn_ascii import ascii
+758 0 
+765 23 _nothing = {}
+768 91 def substitute(self, mapping=_nothing, /, **kws):
+771 104 def safe_substitute(self, mapping=_nothing, /, **kws):
+777 12 from _dyn_ascii import ascii
 g 894
 895 12 from _dyn_ascii import ascii
+g 897
+898 12 from _dyn_ascii import ascii
 g 900
 901 12 from _dyn_ascii import ascii
 g 903
 904 12 from _dyn_ascii import ascii
+g 906
+907 12 from _dyn_ascii import ascii
+g 912
+913 12 from _dyn_ascii import ascii
+g 918
+919 12 from _dyn_ascii import ascii
+g 921
+922 12 from _dyn_ascii import ascii
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
 38 24 class _Nothing:
 52 31 class DictBase:

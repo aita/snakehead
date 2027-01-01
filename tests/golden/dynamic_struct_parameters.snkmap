@@ -162,15 +162,15 @@ file _dyn_math.impl.cpp ../../stdlib/_dyn_math.py
 57 9 import math
 file dynamic_struct_parameters.cppm dynamic_struct_parameters.py
 29 53 class M:
-47 9 def g(x):
-57 18 def g():
-67 24 def g():
-74 27 def w():
-81 29 def nn():
-89 33 def fmt(): return "fn"
-96 32 def dd():
-103 35 def ii():
-110 39 r = a, g(), w(), dd(), ii(), [fmt for fmt in "ab"], (lambda fmt: fmt)(9)
+46 9 def g(x):
+56 18 def g():
+66 24 def g():
+73 27 def w():
+80 29 def nn():
+88 33 def fmt(): return "fn"
+95 32 def dd():
+102 35 def ii():
+109 39 r = a, g(), w(), dd(), ii(), [fmt for fmt in "ab"], (lambda fmt: fmt)(9)
 file dynamic_struct_parameters.impl.cpp dynamic_struct_parameters.py
 32 54 def acc2(self, d, fmt, *, got={}):
 48 55 got[fmt] = struct.unpack_from(fmt, d)[0]

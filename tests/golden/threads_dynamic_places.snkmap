@@ -103,8 +103,8 @@ g 469
 470 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_dynamic_places.cppm threads_dynamic_places.py
 28 8 class A:
-52 24 class B:
-75 39 class C:
+51 24 class B:
+73 39 class C:
 file threads_dynamic_places.impl.cpp threads_dynamic_places.py
 27 9 def __init__(self, n):
 31 10 self.pad = None
@@ -170,27 +170,27 @@ f 197 241 70 main
 254 81 main()
 f 245 255 1 <module>
 259 5 import threading
+g 322
+323 5 import threading
 g 325
 326 5 import threading
 g 328
 329 5 import threading
 g 331
 332 5 import threading
-g 334
-335 5 import threading
-g 357
-358 5 import threading
-g 360
-361 5 import threading
-g 363
-364 5 import threading
-g 366
-367 5 import threading
-g 397
-398 5 import threading
-g 400
-401 5 import threading
-g 403
-404 5 import threading
-g 406
-407 5 import threading
+g 352
+353 5 import threading
+g 355
+356 5 import threading
+g 358
+359 5 import threading
+g 361
+362 5 import threading
+g 390
+391 5 import threading
+g 393
+394 5 import threading
+g 396
+397 5 import threading
+g 399
+400 5 import threading

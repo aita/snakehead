@@ -66,7 +66,12 @@ let list_of (x : expr) =
   | Call (Builtin { bk = IterOp "iter"; _ }, [ ({ ty = TList _; _ } as l) ], _) -> Some l
   | _ -> (match x.ty with TList _ -> Some x | _ -> None)
 
-let source (x : expr) = match list_of x with Some l -> l | None -> refuse "a source is not a list"
+(* (with threads: another may make the list shorter between the test of its length and the read of the element, which the
+   iterator does as one) *)
+let source (x : expr) = match list_of x with
+  | Some _ when !Syntax.Threads.on -> refuse "another thread may change the list"
+  | Some l -> l
+  | None -> refuse "a source is not a list"
 let element (l : expr) = match l.ty with TList t -> t | _ -> assert false
 let item (l : expr) i = mk (Index (l, i)) (element l) l.loc
 

@@ -113,7 +113,7 @@ file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 44 362 self._snk_function = function
 46 363 self._snk_it = iter(iterable) if self._snk_items is None else None
 57 365 def __iter__(self):
-59 366 return self if self._snk_items is None else self._snk_items   # (the runtime's own, which goes on where this does)
+59 366 return self
 63 368 def __next__(self):
 68 369 if self._snk_items is not None:
 72 370 return next(self._snk_items)
@@ -171,17 +171,17 @@ file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 75 61 return a - b
 file dynamic_flow_containers_leave.cppm dynamic_flow_containers_leave.py
 26 11 class V:
-42 19 class S:
-58 27 class N:
-74 35 class R:
-93 46 class T:
-109 54 class D:
-125 62 class L:
-141 70 class A:
-157 78 class Box:
-170 112 class Kept:
-186 120 class Dropper:
-198 125 class Own(Exception):
+41 19 class S:
+56 27 class N:
+71 35 class R:
+89 46 class T:
+104 54 class D:
+119 62 class L:
+134 70 class A:
+149 78 class Box:
+161 112 class Kept:
+176 120 class Dropper:
+187 125 class Own(Exception):
 file dynamic_flow_containers_leave.impl.cpp dynamic_flow_containers_leave.py
 34 12 def __init__(self, x):
 36 13 self.x = x
@@ -292,24 +292,24 @@ l 620 623
 l 624 635
 f 378 636 1 <module>
 640 0 
-g 774
-g 777
-g 796
-g 799
-g 818
-g 821
-g 841
-g 844
-g 847
-g 868
-g 871
-g 892
-g 895
-g 914
-g 917
-g 936
+g 765
+g 768
+g 786
+g 789
+g 807
+g 810
+g 829
+g 832
+g 835
+g 854
+g 857
+g 876
+g 879
+g 897
+g 900
+g 918
+g 921
 g 939
-g 959
-g 978
-g 981
-g 996
+g 957
+g 960
+g 974

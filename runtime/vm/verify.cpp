@@ -48,10 +48,13 @@ constexpr NativeRule native_rules[] = {
     {"b.lower", "Bi>B"}, {"b.mul", "Bii>B"}, {"b.to_list", "Bi>J"}, {"b.upper", "Bi>B"}, {"bytearray.fromhex", "s>A"},
     {"bytearray.new", ">A"}, {"bytearray.of_count", "i>A"}, {"bytearray.of_ints", "J>A"}, {"bytearray.of_view", "B>A"},
     {"bytes.fromhex", "s>M"}, {"bytes.new", ">M"}, {"bytes.of_count", "i>M"}, {"bytes.of_ints", "J>M"}, {"bytes.of_view", "B>M"},
-    {"chr", "i>s"}, {"decline", ">b"}, {"divmod_f", "ff>f"}, {"encode_ascii", "s>M"}, {"encode_latin1", "s>M"}, {"encode_named", "sss>M"},
-    {"encode_utf8", "s>M"}, {"exc.cause", "e>E"}, {"exc.context", "e>E"}, {"exc.enter", "E>E"}, {"exc.handling", ">E"}, {"exc.group_begin", "es>n"}, {"exc.group_add", "ee>n"}, {"exc.group_size", "e>i"}, {"exc.group_item", "ei>e"},
-    {"exc.copy_metadata", "ee>n"}, {"exc.same_metadata", "ee>b"}, {"exc.handle_now", "e>n"},
-    {"dyn.has_vars", "a>b"}, {"dyn.known_vars", "a>a"}, {"dyn.module_is", "as>b"}, {"dyn.note_ordered", "a>n"}, {"dyn.note_vars", "a>n"}, {"dyn.own_names", "a>b"}, {"dyn.set_vars", "aa>b"}, {"dyn.bump", "aaa>n"}, {"dyn.chain", "a>a"}, {"dyn.heap_down", "aiib>b"}, {"dyn.heap_up", "aib>b"}, {"dyn.starmap", "aa>a"}, {"dyn.zip_longest", "aa>a"},
+    {"chr", "i>s"}, {"decline", ">b"}, {"divmod_f", "ff>f"},
+    {"dyn.hand", "ai>a"}, {"dyn.handed", "a>a"}, {"dyn.has_vars", "a>b"}, {"dyn.known_vars", "a>a"}, {"dyn.module_is", "as>b"}, {"dyn.note_ordered", "a>n"}, {"dyn.note_vars", "a>n"},
+    {"dyn.own_names", "a>b"}, {"dyn.set_vars", "aa>b"}, {"dyn.bump", "aaa>n"},
+    {"encode_ascii", "s>M"}, {"encode_latin1", "s>M"}, {"encode_named", "sss>M"},
+    {"dyn.chain", "a>a"}, {"dyn.heap_down", "aiib>b"}, {"dyn.heap_up", "aib>b"},
+    {"dyn.starmap", "aa>a"}, {"dyn.zip_longest", "aa>a"},
+    {"encode_utf8", "s>M"}, {"exc.cause", "e>E"}, {"exc.context", "e>E"}, {"exc.enter", "E>E"}, {"exc.handling", ">E"},
     {"exc.leave", "E>n"}, {"exc.own_repr", "E>s"}, {"exc.own_str", "E>s"}, {"exc.repr", "e>s"}, {"exc.repr_or_none", "E>s"},
     {"exc.reraise", ">e"}, {"exc.set_cause", "eE>n"}, {"exc.set_context", "eE>n"}, {"exc.set_suppress", "eb>n"}, {"exc.set_value", "eia>n"},
     {"exc.str_or_none", "E>s"}, {"exc.suppress_context", "e>b"}, {"exc.system_exit", "a>e"},
@@ -90,6 +93,8 @@ constexpr NativeRule native_rules[] = {
     {"tdesc.qualname", "T>s"}, {"tdesc.repr", "T>s"}, {"tdesc.sub", "TT>b"}, {"time.perf_counter", ">f"}, {"time.perf_counter_ns", ">i"},
     {"time.sleep", "f>n"}, {"time.sleep_any", "a>n"}, {"time.time", ">f"}, {"time.time_ns", ">i"}, {"type.name", "o>s"},
     {"type.of", "o>T"}, {"undeclined", "b>b"},
+    {"exc.group_begin", "es>n"}, {"exc.group_add", "ee>n"}, {"exc.group_size", "e>i"}, {"exc.group_item", "ei>e"}, {"exc.copy_metadata", "ee>n"},
+    {"exc.same_metadata", "ee>b"}, {"exc.handle_now", "e>n"},
 };
 
 // The dynamic operation "builtin", by the function's name: how many arguments it takes at least and at most, and the

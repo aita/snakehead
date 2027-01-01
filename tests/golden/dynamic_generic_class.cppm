@@ -6,9 +6,7 @@
 // does not read like the Python.
 module;
 
-#include <string>
-#include <type_traits>
-#include <variant>
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module dynamic_generic_class;
@@ -18,31 +16,7 @@ import snakehead;
 namespace snk::dynamic_generic_class {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
-
-template <class... Ts>
-std::string union_text_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return str_text(x);
-    }, v);
-}
-
-template <class... Ts>
-std::string union_repr_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return repr_text(x);
-    }, v);
-}
+using py::Object, py::str;
 
 }  // namespace snk::dynamic_generic_class
 
@@ -52,23 +26,37 @@ export namespace snk::dynamic_generic_class {
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    std::variant<Int, str> v{};
-    Any dyn_attrs_{};
+    std::int64_t v{};
 
     // L8: def __init__(self, v: T) -> None:
-    SNK_SMALL void init_(std::variant<Int, str> v);
+    SNK_SMALL void init_(std::int64_t v);
 
     // L11: def get(self) -> T:
-    SNK_SMALL std::variant<Int, str> get();
+    SNK_SMALL std::int64_t get();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L7: class Box[T]:
+struct snk_u_BoxZd901 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str v{};
+
+    // L8: def __init__(self, v: T) -> None:
+    SNK_SMALL void init_(str v);
+
+    // L11: def get(self) -> T:
+    SNK_SMALL str get();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L15: def second(box: Box[Any], y: Any) -> Any:
-SNK_SMALL Int second(Box* box, Int y);
+SNK_SMALL std::int64_t second(Box* box, std::int64_t y);
 
 // L19: def inside(box: Box[Any]) -> Any:
-SNK_SMALL std::variant<Int, str> inside(Box* box);
+SNK_SMALL str inside(snk_u_BoxZd901* box);
 
 // dynamic_generic_class.py's top, which the initialisation runs.
 void snk_h_top();

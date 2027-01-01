@@ -2,11 +2,11 @@ snakehead-interface 1
 module threads_recursion_limit (threads_recursion_limit.py)
 imports threading
 def down(n: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
-def endless(n: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
+def endless(n: int) -> int: may raise RecursionError, KeyboardInterrupt; noalloc
 def ask(n: int, out: list[str]) -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
 def run_off(out: list[str]) -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
 def in_threads(n: int) -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError; may allocate; escapes n
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError, UnicodeEncodeError; may allocate
-cpp-interface 2d2210bda553afcede47c8bf8f810337
+cpp-interface 14d44b56ad6f3759e2e5f1fc02d1225a

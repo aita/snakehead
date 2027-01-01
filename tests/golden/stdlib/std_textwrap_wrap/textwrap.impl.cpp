@@ -513,7 +513,6 @@ list<str> wrap(str text, Int width, str initial_indent, str subsequent_indent, b
     TextWrapper* w = py::init(py::make<TextWrapper>(), width, initial_indent, subsequent_indent,
             expand_tabs, replace_whitespace, fix_sentence_endings, break_long_words,
             drop_whitespace, break_on_hyphens, tabsize, max_lines, placeholder);
-            SNK_ROOTS_IN(py::ctx(), w);
     // L300: return w.wrap(text)
     list<str> wrap_1 = w->wrap(text);  SNK_CHECK(300);
     return wrap_1;
@@ -535,7 +534,6 @@ str fill(str text, Int width, str initial_indent, str subsequent_indent, bool ex
     TextWrapper* w = py::init(py::make<TextWrapper>(), width, initial_indent, subsequent_indent,
             expand_tabs, replace_whitespace, fix_sentence_endings, break_long_words,
             drop_whitespace, break_on_hyphens, tabsize, max_lines, placeholder);
-            SNK_ROOTS_IN(py::ctx(), w);
     // L311: return w.fill(text)
     str fill_1 = w->fill(text);  SNK_CHECK(311);
     return fill_1;

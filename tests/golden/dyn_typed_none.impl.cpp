@@ -379,9 +379,9 @@ SNK_SMALL Any take_o(Any d)
     }
     static constexpr py::Function fn_{"take_o", snk_file_, 80};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS((Int) tmp_1);
+    SNK_ENTER();
     // L81: return len(d)
-    Int tmp_1 = py::dyn::len(d);  SNK_KEEP(tmp_1); SNK_CHECK_GC(81);
+    Int tmp_1 = py::dyn::len(d);  SNK_CHECK(81); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
 }
 

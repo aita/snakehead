@@ -33,7 +33,6 @@ struct Ix : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int v{};
-    Any dyn_attrs_{};
 
     // L8: def __init__(self, v):
     SNK_SMALL void init_(Int v);
@@ -52,7 +51,6 @@ struct Buf : Object {
     list<Int> xs = py::unfilled<list<Int>>();
     str t{};
     bytes raw{};
-    Any dyn_attrs_{};
 
     // L24: def __init__(self, n):
     SNK_SMALL void init_(Int n);

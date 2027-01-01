@@ -412,7 +412,6 @@ const py::Descriptor IE::descriptor{"IE", &::snk::_enum::IntEnum::descriptor, &I
 void Own::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Own, "Own", "__main__");
@@ -487,8 +486,7 @@ static const py::dyn::Method snk_dyn_Own_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Own_init_[] = {{"x", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Own_{&Own::descriptor, snk_dyn_Own_fields_, 1,
-        snk_dyn_Own_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Own*>(o)->dyn_attrs_; }, snk_dyn_Own_init_, 1,
+        snk_dyn_Own_methods_, 3, nullptr, 0, nullptr, snk_dyn_Own_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Own>(), a[0]))); },
         "Own.__init__", 0, nullptr, 0, &py::dyn::clone_object<Own>};

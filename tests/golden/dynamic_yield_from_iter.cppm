@@ -36,7 +36,6 @@ struct Tree : Object {
     py::member<Tree> left{};
     Int value{};
     py::member<Tree> right{};
-    Any dyn_attrs_{};
 
     SNK_SMALL void init_(Tree* left, Int value, Tree* right);
 

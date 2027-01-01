@@ -2,7 +2,7 @@
 
 How a program of several files is put together. In short: give the compiler the first module, and it finds
 what that imports beside it, as CPython does ([tutorial](tutorial.md#2-several-files)). Packages, relative
-imports and `from m import *` work. A module elsewhere is found through `build(paths=[...])` or
+imports and `from m import *` work. A module elsewhere is found through `paths` in `[build]` or
 `SNAKEHEADPATH`. The rest of this page is the rules in detail.
 
 A program is its first module, the file given (or a package directory's `__main__.py`, which
@@ -13,13 +13,13 @@ CPython finds them with the first module's directory first on `sys.path` (a pack
 package). `import m`, `import pkg.m`, `import pkg.m as m`, `from m import x`, `from pkg import
 m` (a submodule) and relative imports inside a package (`from .board import Board`, `from .
 import SIZE`) work; a name may be re-exported (`from geometry.vec import Vec` in
-`geometry/__init__.py`). The host APIs of snakehead.build and the modules CPython has built in
+`geometry/__init__.py`). The host APIs of snakehead.toml and the modules CPython has built in
 (`sys`, `math`, `time`, `itertools`, `abc`, `gc`) come first, the other standard modules last ("Shadowing", below).
 Through them a program uses another module's functions, classes (and subclasses them),
 constants, Enums, exceptions, generators and generic functions, as in one module.
 
-- **The search path**: the program's directory first, then the directories `build(paths=[...])`
-  in snakehead.build names (relative to it), then those of `SNAKEHEADPATH` (separated as PYTHONPATH's
+- **The search path**: the program's directory first, then the directories `paths` in `[build]`
+  in snakehead.toml names (relative to it), then those of `SNAKEHEADPATH` (separated as PYTHONPATH's
   are), the first that has the module winning. A module from another directory is named in
   tracebacks and the source map by its path from the program's directory (`../shared/m.py`);
   `tests/modules/shelf` finds `tests/modules/shared/measures.py` so, and CPython on PYTHONPATH.
@@ -69,7 +69,7 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   uses, `tests/cases/type_checking_reads.py` and `tests/warnings/type_checking_reads.py` the
   reads, `tests/expect/raise/type_checking_{base,alias,default}.py` the module-level ones.
 - **Shadowing** (SPEC.md 3.4). The search path is the program's
-  directory, the user's paths (`paths=`, `SNAKEHEADPATH`), then `stdlib/` (`Front.search_dirs`).
+  directory, the user's paths (`paths` in `[build]`, `SNAKEHEADPATH`), then `stdlib/` (`Front.search_dirs`).
   A module beside the program shadows the standard module of the same name, as CPython's
   `sys.path[0]` does: `random.py` next to the entry is the program's `random`, and `typing.py`
   shadows the typing names, each with a `cpython-may-diff` warning that carries CPython 3.13's
@@ -381,7 +381,7 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   another module prints as CPython prints it, `inventory.StockError`.
 - `tests/modules/`: `zoo` (a first module beside a package and a module), `arcade` (a whole
   package with relative imports), `shelf` (star imports, imports inside functions, names
-  hiding modules, a module on snakehead.build's paths) and `names` (`__name__` and
+  hiding modules, a module on snakehead.toml's paths) and `names` (`__name__` and
   `m.__name__`, a submodule of `names.kin` importing its sibling while the package loads); `tests/hosts/counter/report.py` is two
   modules against one host API, whose stub they share; `tests/rejects/modules/` the rejects
   (`self_import.py` and `assign_name_imported.py` among them, with

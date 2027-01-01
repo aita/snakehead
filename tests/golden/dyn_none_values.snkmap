@@ -43,9 +43,9 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 512 246 return values
 file dyn_none_values.cppm dyn_none_values.py
 54 4 class B:
-72 18 class S(B):
-86 26 class T(S):
-97 41 class U(T):
+71 18 class S(B):
+85 26 class T(S):
+96 41 class U(T):
 file dyn_none_values.impl.cpp dyn_none_values.py
 28 5 def bench(self):
 33 6 raise NotImplementedError
@@ -90,10 +90,10 @@ f 301 305 37 show
 329 52 print(U().many(2), U().many(0))
 f 309 334 1 <module>
 338 0 
+g 402
 g 405
 g 408
-g 411
+g 422
 g 425
-g 428
-g 441
-g 454
+g 438
+g 451

@@ -818,21 +818,21 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 35, Any);  SNK_ROOTS((Any) with_default_1);
+    SNK_DEF("<lambda>", 35, Any);
 
     // L35: c.with_default(1, *(2,))
     Any with_default_1 = dynamic_ways_at_once::c->with_default(1, 2, 9);
-            SNK_KEEP(with_default_1); SNK_CHECK_GC(35);
+            SNK_CHECK(35); SNK_GC_WITH(with_default_1);
     return with_default_1;
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 36, Any);  SNK_ROOTS((Any) with_default_1);
+    SNK_DEF("<lambda>", 36, Any);
 
     // L36: c.with_default(1, *(2, 3))
     Any with_default_1 = dynamic_ways_at_once::c->with_default(1, 2, 3);
-            SNK_KEEP(with_default_1); SNK_CHECK_GC(36);
+            SNK_CHECK(36); SNK_GC_WITH(with_default_1);
     return with_default_1;
 }
 
@@ -840,24 +840,24 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 38, Any);
 
-    static constinit const py::dyn::Site site_plot_1{"plot"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_plot_1{"plot"};
     // L38: c.plot(0, 1, *(1, 2, 3))
     Any tmp_1 = py::dyn::is_exactly_plainly<Canvas>(py::box(dynamic_ways_at_once::c))
             ? py::box(static_cast<Canvas*>(dynamic_ways_at_once::c)->plot(py::box(Int(0)),
             py::box(Int(1)), py::box(Int(1)), py::box(Int(2)), py::box(Int(3))))
             : py::dyn::callmethod(site_plot_1, py::box(dynamic_ways_at_once::c),
             {py::box(Int(0)), py::box(Int(1)), py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
+            SNK_CHECK(38); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 40, Any);  SNK_ROOTS((Any) with_default_1);
+    SNK_DEF("<lambda>", 40, Any);
 
     // L40: c.with_default(*(1, 2, 3))
     Any with_default_1 = dynamic_ways_at_once::c->with_default(1, 2, 3);
-            SNK_KEEP(with_default_1); SNK_CHECK_GC(40);
+            SNK_CHECK(40); SNK_GC_WITH(with_default_1);
     return with_default_1;
 }
 
@@ -865,11 +865,11 @@ Any lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 119, Any);
 
-    static constinit const py::dyn::Site site_sort_1{"sort"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_sort_1{"sort"};
     // L119: ["b", 1, "a"].sort()
     Any tmp_1 = py::dyn::callmethod(site_sort_1,
             py::box(list<Any>{py::box(str("b")), py::box(Int(1)), py::box(str("a"))}), {});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(119);
+            SNK_CHECK(119); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -1259,17 +1259,16 @@ const py::Descriptor Counting::descriptor{"Counting", &::snk::_dyn_bases::ListOb
         &Counting::gc_type, "__main__", py::type_id("__main__", "Counting"), py::Kind::Class, 0,
         py::object_offset_of<Counting>, 1, py::ancestors<::snk::_dyn_bases::ListObject>};
 
-void Holder::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Holder::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Holder, "Holder", "__main__");
+const py::GcType Holder::gc_type{sizeof(Holder), nullptr, nullptr, false, 0, &Holder::descriptor};
+const py::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_type, "__main__",
+        py::type_id("__main__", "Holder"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Holder>};
 
 void Item::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Item, "Item", "__main__");
@@ -1397,8 +1396,7 @@ static const py::dyn::Method snk_dyn_Holder_methods_[] = {
          return static_cast<Holder*>(o)->snk_u_ZuZuiter_Zu(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Holder_{&Holder::descriptor, nullptr, 0,
-        snk_dyn_Holder_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Holder*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Holder_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Holder>())); }, "Holder", 0, nullptr, 0,
         &py::dyn::clone_object<Holder>};
@@ -1418,8 +1416,7 @@ static const py::dyn::Method snk_dyn_Item_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Item_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Item_{&Item::descriptor, snk_dyn_Item_fields_, 1,
-        snk_dyn_Item_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Item*>(o)->dyn_attrs_; }, snk_dyn_Item_init_, 1,
+        snk_dyn_Item_methods_, 1, nullptr, 0, nullptr, snk_dyn_Item_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Item>(), a0_))); },

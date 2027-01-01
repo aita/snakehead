@@ -27,7 +27,6 @@ struct P : Object {
     static const py::Descriptor descriptor;
     Any x{};
     Any items{};
-    Any dyn_attrs_{};
 
     // L6: def __init__(self, x):
     SNK_SMALL void init_(Any x);
@@ -36,7 +35,7 @@ struct P : Object {
     virtual Any twice(Any n);
 
     // L11: def wide(self, a, b=2):
-    SNK_SMALL list<Any> wide(Any a, Any b = py::box(Int(2)));
+    SNK_SMALL Any wide(Any a, Any b = py::box(Int(2)));
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -56,16 +55,16 @@ inline Any snk_u_Zudyncls_PZd_kind{};
 inline P* p{};
 
 // L16: def show(o, names):
-void show(P* o, list<str> names);
+void show(Any o, list<str> names);
 
 // L19: def call(o, n, *a):
 SNK_SMALL Any call(Any o, Any n, tuple_of<Any> _dyn_a);
 
 // L19: def call(o, n, *a):
-Any snk_h_ov200_call(P* o, str n, tuple_of<Any> _dyn_a);
+Any snk_h_ov200_call(Any o, str n, tuple_of<Any> _dyn_a);
 
 // L19: def call(o, n, *a):
-Any snk_h_ov250_call(P* o, str n, tuple_of<Int> a);
+Any snk_h_ov250_call(Any o, str n, tuple_of<Any> _dyn_a);
 
 // L21: def fib(n):
 Int fib(Int n);

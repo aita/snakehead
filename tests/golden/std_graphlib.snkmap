@@ -112,90 +112,90 @@ file graphlib.impl.cpp ../../stdlib/graphlib.py
 377 184 raise ValueError("prepare() must be called first")
 381 185 return self._nfinished < self._npassedout or bool(self._ready_nodes)
 391 187 def __bool__(self) -> bool:
-396 188 return self.is_active()
-401 190 def done(self, *nodes: Any) -> None:
-406 191 """Marks a set of nodes returned by "get_ready" as processed.
-412 202 if self._ready_nodes is None:
-414 203 raise ValueError("prepare() must be called first")
-418 205 for node in nodes:
-422 208 found = self._snk_node2number.get(node)
-424 209 if found is None:
-426 210 raise ValueError(f"node {node!r} was not added using add()")
-430 211 number: int = int(found)
-433 214 stat: int = self._snk_npredecessors[number]
-436 215 if stat != _NODE_OUT:
-437 216 if stat >= 0:
-441 218 f"node {node!r} was not passed out (still not ready)"
-443 217 raise ValueError(
-444 218 f"node {node!r} was not passed out (still not ready)"
-445 220 elif stat == _NODE_DONE:
-447 221 raise ValueError(f"node {node!r} was already marked done")
-453 223 assert False, f"node {node!r}: unknown status {stat}"
-460 226 self._snk_npredecessors[number] = _NODE_DONE
-463 230 successors: list[int] = self._snk_successors[number]
-466 231 i: int = 0
-467 232 while i < len(successors):
-468 233 successor: int = successors[i]
-470 234 left: int = self._snk_npredecessors[successor] - 1
-473 235 self._snk_npredecessors[successor] = left
-474 236 if left == 0:
-476 237 self._ready_nodes.append(self._snk_given[number][i])
-486 238 i += 1
-489 239 self._nfinished += 1
-494 241 def _find_cycle(self) -> list[Any] | None:
-498 244 count: int = len(self._snk_nodes)
-503 245 place: list[int] = [_UNSEEN] * count
-506 246 taken: list[int] = [0] * count   # how many successors it has gone to
-508 247 stack: list[int] = []
-509 248 reached: list[Any] = []   # the nodes of the stack as they were given
-511 250 first: int = 0
-512 251 at: int = 0
-513 252 i: int = 0
-514 253 while first < count:
-515 254 at = first
-516 255 first += 1
-517 256 if place[at] != _UNSEEN:
-518 257 continue
-521 259 node = self._snk_nodes[at]
-522 260 while True:
-530 261 if place[at] == _UNSEEN:
-533 262 place[at] = len(stack)
-534 263 stack.append(at)
-535 264 reached.append(node)
-536 265 elif place[at] != _LEFT:
-537 267 return reached[place[at] :] + [node]
-542 271 while stack:
-545 272 at = stack[-1]
-547 273 i = taken[at]
-555 274 if i < len(self._snk_successors[at]):
-558 275 taken[at] = i + 1
-560 276 node = self._snk_given[at][i]
-566 277 at = self._snk_successors[at][i]
-569 278 break
-572 279 place[at] = _LEFT
-573 280 stack.pop()
-574 281 reached.pop()
-577 271 while stack:
-578 283 break
-582 284 return None
-586 286 def static_order(self) -> Iterator[Any]:
-592 0 
-597 21 _NODE_OUT: int = -1
-598 22 _NODE_DONE: int = -2
-600 25 _UNSEEN: int = -1
-601 26 _LEFT: int = -2
-606 0 
-g 758
-g 763
-g 766
-g 770
+412 188 return self.is_active()
+417 190 def done(self, *nodes: Any) -> None:
+422 191 """Marks a set of nodes returned by "get_ready" as processed.
+428 202 if self._ready_nodes is None:
+430 203 raise ValueError("prepare() must be called first")
+434 205 for node in nodes:
+438 208 found = self._snk_node2number.get(node)
+440 209 if found is None:
+442 210 raise ValueError(f"node {node!r} was not added using add()")
+446 211 number: int = int(found)
+449 214 stat: int = self._snk_npredecessors[number]
+452 215 if stat != _NODE_OUT:
+453 216 if stat >= 0:
+457 218 f"node {node!r} was not passed out (still not ready)"
+459 217 raise ValueError(
+460 218 f"node {node!r} was not passed out (still not ready)"
+461 220 elif stat == _NODE_DONE:
+463 221 raise ValueError(f"node {node!r} was already marked done")
+469 223 assert False, f"node {node!r}: unknown status {stat}"
+476 226 self._snk_npredecessors[number] = _NODE_DONE
+479 230 successors: list[int] = self._snk_successors[number]
+482 231 i: int = 0
+483 232 while i < len(successors):
+484 233 successor: int = successors[i]
+486 234 left: int = self._snk_npredecessors[successor] - 1
+489 235 self._snk_npredecessors[successor] = left
+490 236 if left == 0:
+492 237 self._ready_nodes.append(self._snk_given[number][i])
+502 238 i += 1
+505 239 self._nfinished += 1
+510 241 def _find_cycle(self) -> list[Any] | None:
+514 244 count: int = len(self._snk_nodes)
+519 245 place: list[int] = [_UNSEEN] * count
+522 246 taken: list[int] = [0] * count   # how many successors it has gone to
+524 247 stack: list[int] = []
+525 248 reached: list[Any] = []   # the nodes of the stack as they were given
+527 250 first: int = 0
+528 251 at: int = 0
+529 252 i: int = 0
+530 253 while first < count:
+531 254 at = first
+532 255 first += 1
+533 256 if place[at] != _UNSEEN:
+534 257 continue
+537 259 node = self._snk_nodes[at]
+538 260 while True:
+546 261 if place[at] == _UNSEEN:
+549 262 place[at] = len(stack)
+550 263 stack.append(at)
+551 264 reached.append(node)
+552 265 elif place[at] != _LEFT:
+553 267 return reached[place[at] :] + [node]
+558 271 while stack:
+561 272 at = stack[-1]
+563 273 i = taken[at]
+571 274 if i < len(self._snk_successors[at]):
+574 275 taken[at] = i + 1
+576 276 node = self._snk_given[at][i]
+582 277 at = self._snk_successors[at][i]
+585 278 break
+588 279 place[at] = _LEFT
+589 280 stack.pop()
+590 281 reached.pop()
+593 271 while stack:
+594 283 break
+598 284 return None
+602 286 def static_order(self) -> Iterator[Any]:
+608 0 
+613 21 _NODE_OUT: int = -1
+614 22 _NODE_DONE: int = -2
+616 25 _UNSEEN: int = -1
+617 26 _LEFT: int = -2
+622 0 
 g 774
-g 777
-g 780
-g 783
+g 779
+g 782
 g 786
 g 790
 g 793
+g 796
+g 799
+g 802
+g 806
+g 809
 file std_graphlib.cppm std_graphlib.py
 0 39 main()
 file std_graphlib.impl.cpp std_graphlib.py

@@ -328,38 +328,38 @@ f 223 232 15 __round__
 241 17 def __invert__(self): return Vec(self.y, self.x)
 f 242 255 17 __invert__
 258 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
-f 259 269 11 __add__
-g 284
-285 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
-f 272 293 11 <lambda>
-296 0 
-310 4 import copy, operator, functools
-312 0 
-318 6 __slots__ = ("x", "y")
-322 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
-g 326
-327 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
-332 18 v = Vec(3, 4)
-336 19 print(v + Vec(1, 1), abs(v), v @ v, round(v / 3, 2), ~v, +v is v, v == (3, 4), copy.copy(v), copy.deepcopy([v, v])[0] == v, functools.reduce(operator.add, [v] * 3))
-g 372
-373 19 print(v + Vec(1, 1), abs(v), v @ v, round(v / 3, 2), ~v, +v is v, v == (3, 4), copy.copy(v), copy.deepcopy([v, v])[0] == v, functools.reduce(operator.add, [v] * 3))
-381 20 try: v.z = 1
-l 382 385
-387 21 except AttributeError as e: print(e)
-l 386 389
-391 22 x, y = v; print(x, y, *v, [*v, 5], max(v), dict(zip("xy", v)))
-g 408
-409 22 x, y = v; print(x, y, *v, [*v, 5], max(v), dict(zip("xy", v)))
-f 297 442 1 <module>
-446 0 
-g 511
-g 516
-g 519
-g 522
-g 525
-g 528
-g 531
-g 534
-g 539
-g 542
-g 545
+f 259 268 11 __add__
+g 283
+284 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
+f 271 292 11 <lambda>
+295 0 
+309 4 import copy, operator, functools
+311 0 
+317 6 __slots__ = ("x", "y")
+321 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
+g 325
+326 11 __add__ = lambda s, o: Vec(*map(operator.add, s, o))
+331 18 v = Vec(3, 4)
+335 19 print(v + Vec(1, 1), abs(v), v @ v, round(v / 3, 2), ~v, +v is v, v == (3, 4), copy.copy(v), copy.deepcopy([v, v])[0] == v, functools.reduce(operator.add, [v] * 3))
+g 371
+372 19 print(v + Vec(1, 1), abs(v), v @ v, round(v / 3, 2), ~v, +v is v, v == (3, 4), copy.copy(v), copy.deepcopy([v, v])[0] == v, functools.reduce(operator.add, [v] * 3))
+380 20 try: v.z = 1
+l 381 384
+386 21 except AttributeError as e: print(e)
+l 385 388
+390 22 x, y = v; print(x, y, *v, [*v, 5], max(v), dict(zip("xy", v)))
+g 407
+408 22 x, y = v; print(x, y, *v, [*v, 5], max(v), dict(zip("xy", v)))
+f 296 441 1 <module>
+445 0 
+g 510
+g 515
+g 518
+g 521
+g 524
+g 527
+g 530
+g 533
+g 538
+g 541
+g 544

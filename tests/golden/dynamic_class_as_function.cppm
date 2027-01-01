@@ -27,7 +27,6 @@ struct V : Object {
     static const py::Descriptor descriptor;
     Any y{};
     Any x{};
-    Any dyn_attrs_{};
 
     // L6: def __init__(self, x):
     void init_(Any x);

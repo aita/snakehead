@@ -35,7 +35,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import shard
-from corpus_test import KNOWN_STDOUT, PROGRAMS, SEARCH_PATHS, needs_python, program_env, python_command
+from corpus_test import KNOWN_STDOUT, PROGRAMS, SEARCH_PATHS, fused_output_known, needs_python, program_env, python_command
 from native_vm import shvm_with
 from oracle import require_oracle
 
@@ -121,7 +121,7 @@ HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/m
                  ("tests/hosts/tables/run.py", "tests/hosts/tables/ledger.py"),
                  ("tests/hosts/reentry/run.py", "tests/hosts/reentry/reentry.py")]
 HOST_REFUSED = [("tests/hosts/vectors/cells.py", "not supported by the VM yet: Vec, whose objects a host's __eq__ compares"),
-                ("tests/hosts/troupe/troupe.py", "not supported by the VM yet: register= in snakehead.build"),
+                ("tests/hosts/troupe/troupe.py", "not supported by the VM yet: modules in [exports] of snakehead.toml"),
                 ("tests/ffi/tiny.py", "the VM has no snakehead.ffi")]
 
 
@@ -294,14 +294,14 @@ def corpus(snakehead: Path, shvm: Path, out: Path, names: set[str] | None = None
             vm_out, vm_rc = vm.stdout, vm.returncode
         except subprocess.TimeoutExpired:
             vm_out, vm_rc = "", "timeout"
-        # (snakehead.build's paths= of a program: on CPython's PYTHONPATH, as corpus_test's)
+        # (paths in [build] of snakehead.toml of a program: on CPython's PYTHONPATH, as corpus_test's)
         py_env = {**run_env, "PYTHONPATH": os.pathsep.join([env["PYTHONPATH"], *(str(ROOT / d) for d in SEARCH_PATHS.get(name, []))])}
         # (a package: compiled as its directory, which CPython runs as `python -m package`)
         cmd, cwd, _ = python_command(py_file)
         py = subprocess.run([*cmd, *args], capture_output=True, text=True, cwd=cwd, env=py_env, timeout=300)
         pinned = KNOWN_STDOUT.get(name)
         same = 0
-        if (vm_out == py.stdout or (pinned is not None and (vm_out, py.stdout) == pinned)) and vm_rc == py.returncode:
+        if (vm_out == py.stdout or fused_output_known(name, vm_out, py.stdout) or (pinned is not None and (vm_out, py.stdout) == pinned)) and vm_rc == py.returncode:
             same = 1
             if name in CORPUS_KNOWN:
                 said.append(f"note corpus {name}: now the same as CPython (drop it from CORPUS_KNOWN)")
@@ -482,8 +482,7 @@ def verify_check(snakehead: Path, shvm: Path, out: Path, ops: list[str]) -> int:
     return 0
 
 
-TYPED_DICT_PROGRAM = """# snakehead: dynamic
-class A:
+TYPED_DICT_CLASS = """class A:
     def __init__(self) -> None:
         self.d: dict[KEY, VALUE] = {FIRST: ONE}
 
@@ -496,6 +495,10 @@ class A:
     @property
     def p(self) -> list[dict[KEY, VALUE]]:
         return [self.d]
+"""
+
+TYPED_DICT_PROGRAM = """# snakehead: dynamic
+from typed_dict_class import A
 
 
 def f(a):
@@ -522,15 +525,15 @@ change(A())
 
 
 def typed_dict_check(snakehead: Path, env: dict[str, str], out: Path) -> int:
-    """A typed dict of plain words read and changed by dynamic code (a field, a result, a property): what CPython shows, and
+    """A typed module's dict of plain words read and changed by dynamic code (a field, a result, a property): what CPython shows, and
     a value of another type is a TypeError, at the latest where typed code reads it."""
     src = out / "typed_dict.py"
     for key, value, first, second, one, two in (("int", "int", "1", "2", "3", "4"), ("str", "int", "'a'", "'b'", "3", "-4"), ("str", "float", "'a'", "'b'", "1.5", "2.0"),
                                                 ("str", "bool", "'a'", "'b'", "True", "False"), ("bool", "str", "True", "False", "'x'", "'y'")):
-        text = TYPED_DICT_PROGRAM
-        for name, given in (("KEY", key), ("VALUE", value), ("FIRST", first), ("SECOND", second), ("ONE", one), ("TWO", two)):
-            text = text.replace(name, given)
-        src.write_text(text)
+        for to, text in ((src, TYPED_DICT_PROGRAM), (out / "typed_dict_class.py", TYPED_DICT_CLASS)):
+            for name, given in (("KEY", key), ("VALUE", value), ("FIRST", first), ("SECOND", second), ("ONE", one), ("TWO", two)):
+                text = text.replace(name, given)
+            to.write_text(text)
         r = subprocess.run([str(snakehead), "run", str(src), "--build-dir", str(out / "run")],
                            capture_output=True, text=True, env=env, timeout=300)
         want = f"{{{first}: {one}}}\n" * 2 + f"[{{{first}: {one}}}]\n{{{first}: {one}, {second}: {two}}} {two.strip(chr(39))}\nrefused\n"
@@ -792,7 +795,7 @@ def main() -> int:
         py = subprocess.run([sys.executable, str(case)], capture_output=True, text=True, cwd=CASES, timeout=300,
                             env=dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat")))
         problems = []
-        if vm.stdout != py.stdout:
+        if vm.stdout != py.stdout and not fused_output_known("vm_" + case.stem, vm.stdout, py.stdout):
             problems.append("stdout differs")
         if vm.returncode != py.returncode:
             problems.append(f"exit status {vm.returncode}, CPython {py.returncode}")

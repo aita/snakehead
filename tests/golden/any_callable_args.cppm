@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::any_callable_args {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::fn, py::str;
+using py::Int, py::Object, py::fn, py::str;
 
 }  // namespace snk::any_callable_args
 
@@ -26,7 +26,6 @@ struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str text{};
-    Any dyn_attrs_{};
 
     // L19: def __init__(self, text: str) -> None:
     SNK_SMALL void init_(str text);
@@ -41,7 +40,7 @@ struct Box : Object {
 SNK_SMALL Int twice(fn<Int(Int)> f, Int x);
 
 // L11: def maybe(f: Callable[[str], None] | None) -> str:
-SNK_SMALL str maybe(Any f);
+SNK_SMALL str maybe(fn<void(str)> f);
 
 // L30: lambda n:
 struct lambda_closure_0 {
@@ -59,7 +58,7 @@ struct lambda_closure_1 {
 
 // L32: lambda s:
 struct lambda_closure_2 {
-    Any operator()(Any s);
+    void operator()(str s);
 
     void trace_fields(py::Tracer&) const;
 };

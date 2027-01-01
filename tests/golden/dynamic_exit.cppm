@@ -29,12 +29,11 @@ export namespace snk::dynamic_exit {
 struct T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L5: def __bool__(self):
     bool snk_u_ZuZubool_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L10: class W:
@@ -42,7 +41,6 @@ struct W : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any r{};
-    Any dyn_attrs_{};
 
     // L11: def __init__(self, r):
     SNK_SMALL void init_(Any r);
@@ -71,7 +69,6 @@ struct V : W {
 struct Mixed : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L89: def __enter__(self):
     SNK_SMALL Int enter_();
@@ -79,14 +76,13 @@ struct Mixed : Object {
     // L92: def __exit__(self, t, v: BaseException | None, tb):
     SNK_SMALL Any exit_(Any t, Any v, Any tb);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L98: class Bools:
 struct Bools : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L99: def __enter__(self):
     SNK_SMALL Bools* enter_();
@@ -94,14 +90,13 @@ struct Bools : Object {
     // L102: def __exit__(self, t, v, tb) -> bool:
     SNK_SMALL Any exit_(Any t, Any v, Any tb);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L108: class Nones:
 struct Nones : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L109: def __enter__(self):
     SNK_SMALL Nones* enter_();
@@ -109,7 +104,7 @@ struct Nones : Object {
     // L112: def __exit__(self, t, v, tb):
     SNK_SMALL void exit_(Any t, Any v, Any tb);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L128: class Keep:
@@ -117,7 +112,6 @@ struct Keep : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any seen{};
-    Any dyn_attrs_{};
 
     // L129: def __init__(self):
     SNK_SMALL void init_();

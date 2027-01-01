@@ -1,0 +1,4 @@
+# The program of callbacks.py.
+
+[exports]
+modules = ["typed"]

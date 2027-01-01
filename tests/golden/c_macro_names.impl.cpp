@@ -24,14 +24,14 @@ using py::Int, py::list;
 constexpr const char* snk_file_ = "c_macro_names.py";
 
 // L22: def __init__(self, EPERM: int) -> None:
-SNK_SMALL void CLOCK_REALTIME_::init_(Int EPERM_)
+SNK_SMALL void CLOCK_REALTIME_::init_(std::int64_t EPERM_)
 {
-    this->EACCES_ = py::stored<Int>(this, EPERM_ + 1);
+    this->EACCES_ = EPERM_ + 1;
     this->M_E_ = 2.71;
 }
 
 // L26: def stdout(self, R_OK: int) -> int:
-SNK_SMALL Int CLOCK_REALTIME_::stdout_(Int R_OK_)
+SNK_SMALL std::int64_t CLOCK_REALTIME_::stdout_(std::int64_t R_OK_)
 {
     return this->EACCES_ + R_OK_;
 }
@@ -47,24 +47,24 @@ SNK_SMALL void snk_u_PATH_MAX_::init_()
 namespace snk::c_macro_names {
 
 // L46: def __init__(self, _super: int) -> None:
-SNK_SMALL void Based_::init_(Int snk_u_Zusuper)
+SNK_SMALL void Based_::init_(std::int64_t snk_u_Zusuper)
 {
     SNK_DEF("__init__", 46, void);
 
-    this->snk_u_Zuasm = py::stored<Int>(this, snk_u_Zusuper);
+    this->snk_u_Zuasm = snk_u_Zusuper;
     this->snk_u_Zuexcept = py::stored<list<Int>>(this, list<Int>{snk_u_Zusuper});
 }
 
 // L50: def _raise(self, _inline: int) -> int:
-SNK_SMALL Int Based_::snk_u_Zuraise(Int snk_u_Zuinline)
+SNK_SMALL Int Based_::snk_u_Zuraise(std::int64_t snk_u_Zuinline)
 {
     SNK_DEF_LEAF("_raise", 50, Int);
 
     // L51: return self._asm + _inline + self._except[0]
-    Int tmp_1 = this->snk_u_Zuasm + snk_u_Zuinline;
+    std::int64_t tmp_1 = this->snk_u_Zuasm + snk_u_Zuinline;
     Int item_1{};
     SNK_REQUIRE(this->snk_u_Zuexcept.item(0, item_1), 51);
-    return py::own::add<1>(tmp_1, item_1);
+    return py::small(tmp_1) + item_1;
 }
 
 }  // namespace snk::c_macro_names
@@ -72,14 +72,14 @@ SNK_SMALL Int Based_::snk_u_Zuraise(Int snk_u_Zuinline)
 namespace snk::c_macro_names {
 
 // L12: def FLT_MAX(EOF: int, NULL: int = 7) -> int:
-SNK_SMALL Int FLT_MAX_(Int EOF_, Int NULL_)
+SNK_SMALL std::int64_t FLT_MAX_(std::int64_t EOF_, std::int64_t NULL_)
 {
-    Int ULONG_MAX_ = EOF_ + NULL_;
+    std::int64_t ULONG_MAX_ = EOF_ + NULL_;
     return ULONG_MAX_;
 }
 
 // L17: def errno(stdin: int) -> int:
-SNK_SMALL Int errno_(Int stdin_)
+SNK_SMALL std::int64_t errno_(std::int64_t stdin_)
 {
     return stdin_ * 2;
 }
@@ -89,9 +89,9 @@ SNK_SMALL Int errno_(Int stdin_)
 namespace snk::c_macro_names {
 
 // L40: def _leave(_try: int, _finally: int = 2) -> int:
-SNK_SMALL Int snk_u_Zuleave(Int snk_u_Zutry, Int snk_u_Zufinally)
+SNK_SMALL std::int64_t snk_u_Zuleave(std::int64_t snk_u_Zutry, std::int64_t snk_u_Zufinally)
 {
-    Int snk_u_Zuint64 = snk_u_Zutry + snk_u_Zufinally;
+    std::int64_t snk_u_Zuint64 = snk_u_Zutry + snk_u_Zufinally;
     return snk_u_Zuint64;
 }
 
@@ -105,16 +105,16 @@ void main()
     SNK_DEF("main", 54, void);
     SNK_ROOTS((py::stack<Based_>) _based_obj, (py::stack<CLOCK_REALTIME_>) clock_realtime_obj,
             (py::stack<INTPTR_MAX_>) intptr_max_obj, (py::stack<snk_u_PATH_MAX_>) path_max_obj,
-            (Int) snk_u, (Int) snk_u_1, (Based_*) _based_1, (CLOCK_REALTIME_*) c, (INTPTR_MAX_*) d,
-            (list<Int>) STDIN_FILENO_, (list<Int>) comp);
+            (Based_*) _based_1, (CLOCK_REALTIME_*) c, (INTPTR_MAX_*) d, (list<Int>) STDIN_FILENO_,
+            (list<Int>) comp);
 
     py::stack<Based_> _based_obj;  SNK_KEEP(_based_obj);
     py::stack<CLOCK_REALTIME_> clock_realtime_obj;  SNK_KEEP(clock_realtime_obj);
     py::stack<INTPTR_MAX_> intptr_max_obj;  SNK_KEEP(intptr_max_obj);
     py::stack<snk_u_PATH_MAX_> path_max_obj;  SNK_KEEP(path_max_obj);
     // L55: print(_leave(1), _leave(1, _finally=5), _Based(3)._raise(4))
-    Int snk_u = c_macro_names::snk_u_Zuleave(1, 2);  SNK_KEEP(snk_u);
-    Int snk_u_1 = c_macro_names::snk_u_Zuleave(1, 5);  SNK_KEEP(snk_u_1);
+    std::int64_t snk_u = c_macro_names::snk_u_Zuleave(1, 2);
+    std::int64_t snk_u_1 = c_macro_names::snk_u_Zuleave(1, 5);
     Based_* _based_1 = py::init_rooted(_based_obj.make(), 3);  SNK_KEEP(_based_1); SNK_CHECK_GC(55);
     Int _raise_1 = _based_1->snk_u_Zuraise(4);  SNK_DROP(_based_1); SNK_CHECK(55);
     py::print(snk_u, snk_u_1, _raise_1);  SNK_CHECK_GC(55);

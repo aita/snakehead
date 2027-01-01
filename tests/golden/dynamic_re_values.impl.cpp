@@ -91,11 +91,11 @@ Any lambda_closure_1::operator()(Any m)
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 13, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 13, Any);
 
     // L13: m[2]
     Any tmp_1 = py::dyn::getitem(dynamic_re_values::m, py::box(Int(2)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
+            SNK_CHECK(13); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -103,12 +103,12 @@ Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 13, Any);
 
-    static constinit const py::dyn::Site site_re_1{"re"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_re_1{"re"};
     // L13: m.re is p
     Any tmp_1 = py::dyn::is_exactly<::snk::_dyn_re::Match>(dynamic_re_values::m)
             ? py::dyn::as_a<::snk::_dyn_re::Match>(dynamic_re_values::m)->re
-            : py::dyn::getattr(site_re_1, dynamic_re_values::m);  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
-    bool tmp_2 = py::dyn::is_same(tmp_1, dynamic_re_values::p);  SNK_DROP(tmp_1); SNK_CHECK_GC(13);
+            : py::dyn::getattr(site_re_1, dynamic_re_values::m);  SNK_CHECK(13); SNK_GC_WITH(tmp_1);
+    bool tmp_2 = py::dyn::is_same(tmp_1, dynamic_re_values::p);  SNK_CHECK_GC(13);
     return py::box(tmp_2);
 }
 
@@ -178,23 +178,22 @@ Any lambda_closure_5::operator()()
 
 Any lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 16, Any);  SNK_ROOTS((Any) compile_1);
+    SNK_DEF("<lambda>", 16, Any);
 
     // L16: re.compile(p, re.I)
     Any compile_1 = ::snk::_dyn_re::compile(dynamic_re_values::p, enum_value_(::snk::re::I));
-            SNK_KEEP(compile_1); SNK_CHECK_GC(16);
+            SNK_CHECK(16); SNK_GC_WITH(compile_1);
     return compile_1;
 }
 
 Any lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 16, Any);  SNK_ROOTS((Any) compile_1);
+    SNK_DEF("<lambda>", 16, Any);
 
     // L16: re.compile(p) is p
     Any compile_1 = ::snk::_dyn_re::compile(dynamic_re_values::p, 0);
-            SNK_KEEP(compile_1); SNK_CHECK_GC(16);
-    bool tmp_1 = py::dyn::is_same(compile_1, dynamic_re_values::p);
-            SNK_DROP(compile_1); SNK_CHECK_GC(16);
+            SNK_CHECK(16); SNK_GC_WITH(compile_1);
+    bool tmp_1 = py::dyn::is_same(compile_1, dynamic_re_values::p);  SNK_CHECK_GC(16);
     return py::box(tmp_1);
 }
 
@@ -237,11 +236,11 @@ Any lambda_closure_11::operator()()
 
 Any lambda_closure_12::operator()()
 {
-    SNK_DEF("<lambda>", 18, Any);  SNK_ROOTS((Any) compile_1);
+    SNK_DEF("<lambda>", 18, Any);
 
     // L18: re.compile("a", re.I | re.M)
     Any compile_1 = ::snk::_dyn_re::compile(py::box(str("a")),
-            enum_value_(::snk::re::I | ::snk::re::M));  SNK_KEEP(compile_1); SNK_CHECK_GC(18);
+            enum_value_(::snk::re::I | ::snk::re::M));  SNK_CHECK(18); SNK_GC_WITH(compile_1);
     return compile_1;
 }
 
@@ -311,10 +310,10 @@ Any lambda_closure_17::operator()()
 {
     SNK_DEF("<lambda>", 20, Any);
 
-    static constinit const py::dyn::Site site_split_1{"split"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_split_1{"split"};
     // L20: p.split("a1b2")
     Any tmp_1 = py::dyn::callmethod(site_split_1, dynamic_re_values::p, {py::box(str("a1b2"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
+            SNK_CHECK(20); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -322,61 +321,61 @@ Any lambda_closure_18::operator()()
 {
     SNK_DEF("<lambda>", 20, Any);
 
-    static constinit const py::dyn::Site site_findall_1{"findall"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_findall_1{"findall"};
     // L20: p.findall("a1b2c")
     Any tmp_1 = py::dyn::callmethod(site_findall_1, dynamic_re_values::p, {py::box(str("a1b2c"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
+            SNK_CHECK(20); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_19::operator()()
 {
-    SNK_DEF("<lambda>", 20, Any);  SNK_ROOTS((Any) findall_1);
+    SNK_DEF("<lambda>", 20, Any);
 
     // L20: re.findall(r"\d", "a1b2")
     Any findall_1 = ::snk::_dyn_re::findall(py::box(str("\\d")), py::box(str("a1b2")), 0);
-            SNK_KEEP(findall_1); SNK_CHECK_GC(20);
+            SNK_CHECK(20); SNK_GC_WITH(findall_1);
     return findall_1;
 }
 
 Any lambda_closure_20::operator()()
 {
-    SNK_DEF("<lambda>", 20, Any);  SNK_ROOTS((Any) split_1);
+    SNK_DEF("<lambda>", 20, Any);
 
     // L20: re.split(",", "a,b,c", maxsplit=1)
     Any split_1 = ::snk::_dyn_re::split(py::box(str(",")), py::box(str("a,b,c")), py::box(Int(1)),
-            0);  SNK_KEEP(split_1); SNK_CHECK_GC(20);
+            0);  SNK_CHECK(20); SNK_GC_WITH(split_1);
     return split_1;
 }
 
 Any lambda_closure_21::operator()()
 {
-    SNK_DEF("<lambda>", 21, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 21, Any);
 
     // L21: p.sub(r"\2", "a1b", count=1)
     Any tmp_1 = py::dyn::run(py::dyn::Op(36), "sub/count",
             {dynamic_re_values::p, py::box(str("\\2")), py::box(str("a1b")), py::box(Int(1))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
+            SNK_CHECK(21); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_22::operator()()
 {
-    SNK_DEF("<lambda>", 21, Any);  SNK_ROOTS((Any) subn_1);
+    SNK_DEF("<lambda>", 21, Any);
 
     // L21: re.subn("a", "b", "aaa", 2)
     Any subn_1 = ::snk::_dyn_re::subn(py::box(str("a")), py::box(str("b")), py::box(str("aaa")),
-            py::box(Int(2)), 0);  SNK_KEEP(subn_1); SNK_CHECK_GC(21);
+            py::box(Int(2)), 0);  SNK_CHECK(21); SNK_GC_WITH(subn_1);
     return subn_1;
 }
 
 Any lambda_closure_23::operator()()
 {
-    SNK_DEF("<lambda>", 21, Any);  SNK_ROOTS((Any) escape_1);
+    SNK_DEF("<lambda>", 21, Any);
 
     // L21: re.escape("a.b")
     Any escape_1 = ::snk::_dyn_re::escape(py::box(str("a.b")));
-            SNK_KEEP(escape_1); SNK_CHECK_GC(21);
+            SNK_CHECK(21); SNK_GC_WITH(escape_1);
     return escape_1;
 }
 
@@ -434,12 +433,12 @@ Any lambda_closure_28::operator()()
 
 Any lambda_closure_29::operator()()
 {
-    SNK_DEF("<lambda>", 22, Any);  SNK_ROOTS((Any) compile_1);
+    SNK_DEF("<lambda>", 22, Any);
 
     // L22: p == re.compile("a")
     Any compile_1 = ::snk::_dyn_re::compile(py::box(str("a")), 0);
-            SNK_KEEP(compile_1); SNK_CHECK_GC(22);
-    bool tmp_1 = py::dyn::eq(dynamic_re_values::p, compile_1);  SNK_DROP(compile_1); SNK_CHECK(22);
+            SNK_CHECK(22); SNK_GC_WITH(compile_1);
+    bool tmp_1 = py::dyn::eq(dynamic_re_values::p, compile_1);  SNK_CHECK(22);
     return py::box(tmp_1);
 }
 
@@ -486,10 +485,10 @@ Any lambda_closure_32::operator()()
     SNK_DEF("<lambda>", 23, Any);
 
     static constinit const py::dyn::Site site_match_1{"match"};
-    static constinit const py::dyn::Site site_span_1{"span"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_span_1{"span"};
     // L23: p.match("abc", 1).span()
     Any tmp_1 = py::dyn::callmethod(site_match_1, dynamic_re_values::p,
-            {py::box(str("abc")), py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
+            {py::box(str("abc")), py::box(Int(1))});  SNK_CHECK(23); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::callmethod(site_span_1, tmp_1, {});  SNK_CHECK(23);
     return tmp_2;
 }
@@ -498,11 +497,11 @@ Any lambda_closure_33::operator()()
 {
     SNK_DEF("<lambda>", 23, Any);
 
-    static constinit const py::dyn::Site site_group_1{"group"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_group_1{"group"};
     // L23: p.match("abc", pos=2, endpos=3).group()
     Any tmp_1 = py::dyn::run(py::dyn::Op(36), "match/pos,endpos",
             {dynamic_re_values::p, py::box(str("abc")), py::box(Int(2)), py::box(Int(3))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
+            SNK_CHECK(23); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::callmethod(site_group_1, tmp_1, {});  SNK_CHECK(23);
     return tmp_2;
 }

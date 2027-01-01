@@ -2535,6 +2535,7 @@ Int SSLSocket::recv_into(Any buffer, Int nbytes, Int flags)
     SNK_LIB_FRAME(Int);
 
     static constinit const py::dyn::Site site_read_1{"read"};
+    static constinit const py::dyn::Site site_read_2{"read"};
             SNK_ROOTS_IN(py::ctx(), this, buffer, nbytes, flags, (Any) attribute_of_3,
                     (Any) boolop);
     if (py::load(this->_snk_tls).is_none()) {
@@ -2544,7 +2545,7 @@ Int SSLSocket::recv_into(Any buffer, Int nbytes, Int flags)
     }
     _snk_no_flags(py::box(flags), py::box(str("recv_into")));  SNK_DROP(flags); SNK_CHECK(1156);
     // L1157: return self.read(nbytes or len(buffer) or 1024, buffer)
-    Any attribute_of_3 = py::dyn::getattr(site_read_1, py::box(this));
+    Any attribute_of_3 = py::dyn::method_kept(site_read_1, py::box(this));
             SNK_KEEP(attribute_of_3); SNK_CHECK(1157);
     Any boolop = py::box(nbytes);  SNK_KEEP(boolop); SNK_DROP(nbytes);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(1157);
@@ -2556,7 +2557,8 @@ Int SSLSocket::recv_into(Any buffer, Int nbytes, Int flags)
             boolop = py::box(Int(1024));  SNK_KEEP(boolop);
         }
     }
-    Any attribute_value_3 = py::dyn::call(attribute_of_3, {boolop, buffer});  SNK_CHECK(1157);
+    Any attribute_value_3 = py::dyn::call_kept(site_read_2, attribute_of_3, {boolop, buffer});
+            SNK_CHECK(1157);
     Int tmp_4 = py::dyn::to_int(attribute_value_3);  SNK_CHECK(1157);
     return tmp_4;
 }
@@ -2910,11 +2912,12 @@ std::pair<::snk::socket::socket*, Any> SSLSocket::accept()
     static constinit const py::dyn::Site site_wrap_socket_1{"wrap_socket"};
     static constinit const py::dyn::Site site_do_handshake_on_connect_1{"do_handshake_on_connect"};
     static constinit const py::dyn::Site site_suppress_ragged_eofs_1{"suppress_ragged_eofs"};
+    static constinit const py::dyn::Site site_wrap_socket_2{"wrap_socket"};
     Any newsock = py::dyn::unbound();
     Any addr = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, newsock, addr,
                     (std::pair<::snk::socket::socket*, Any>) accept_1, (Any) attribute_of_2,
-                    (Any) snk_u, (Any) tmp_2);
+                    (Any) tmp_2, (Any) tmp_3);
     // L1271: newsock, addr = super().accept()
     std::pair<::snk::socket::socket*, Any> accept_1 = ::snk::socket::socket::accept();
             SNK_KEEP(accept_1); SNK_CHECK(1271);
@@ -2925,14 +2928,15 @@ std::pair<::snk::socket::socket*, Any> SSLSocket::accept()
     // L1272: return self._context.wrap_socket(newsock, True, self.do_handshake_on_connect,
     //         self.suppress_ragged_eofs), addr
     Any tmp_1 = py::dyn::getattr(site_context_1, py::box(this));  SNK_CHECK(1272);
-    Any attribute_of_2 = py::dyn::method_held(site_wrap_socket_1, tmp_1);
+    Any attribute_of_2 = py::dyn::method_kept(site_wrap_socket_1, tmp_1);
             SNK_KEEP(attribute_of_2); SNK_CHECK(1272);
-    Any snk_u = py::box(true);  SNK_KEEP(snk_u);
     Any tmp_2 = py::dyn::getattr(site_do_handshake_on_connect_1, py::box(this));
             SNK_KEEP(tmp_2); SNK_CHECK(1272);
-    Any tmp_3 = py::dyn::getattr(site_suppress_ragged_eofs_1, py::box(this));  SNK_CHECK(1272);
-    Any attribute_value_2 = py::dyn::call(attribute_of_2, {newsock, snk_u, tmp_2, tmp_3});
-            SNK_DROP(attribute_of_2, snk_u, tmp_2); SNK_CHECK(1272);
+    Any tmp_3 = py::dyn::getattr(site_suppress_ragged_eofs_1, py::box(this));
+            SNK_KEEP(tmp_3); SNK_CHECK(1272);
+    Any attribute_value_2 = py::dyn::call_kept(site_wrap_socket_2, attribute_of_2,
+            {newsock, py::box(true), tmp_2, tmp_3});
+            SNK_DROP(attribute_of_2, tmp_2, tmp_3); SNK_CHECK(1272);
     ::snk::socket::socket* tmp_4 = py::dyn::to_object<::snk::socket::socket>(attribute_value_2,
             false);  SNK_CHECK(1272);
     return {tmp_4, addr};
@@ -3410,6 +3414,7 @@ Any _words(Any data)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};
+    static constinit const py::dyn::Site site_from_bytes_2{"from_bytes"};
     static constinit const py::dyn::Site site_append_1{"append"};
     Any out_ = py::dyn::unbound();
     Any at = py::dyn::unbound();
@@ -3430,12 +3435,12 @@ Any _words(Any data)
         // L392: n = int.from_bytes(data[at : at + 4], sys.byteorder)
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
                 SNK_CHECK(392);
-        Any attribute_of_4 = py::dyn::method_held(site_from_bytes_1, tmp_3);
+        Any attribute_of_4 = py::dyn::method_kept(site_from_bytes_1, tmp_3);
                 SNK_KEEP(attribute_of_4); SNK_CHECK(392);
         Any tmp_4 = py::dyn::add(at, py::box(Int(4)));  SNK_KEEP(tmp_4); SNK_CHECK(392);
         Any tmp_5 = py::dyn::getslice(data, at, tmp_4, Any());
                 SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK(392);
-        Any attribute_value_4 = py::dyn::call(attribute_of_4,
+        Any attribute_value_4 = py::dyn::call_kept(site_from_bytes_2, attribute_of_4,
                 {tmp_5, py::box(py::load_global(::snk::snakehead_sys::_sys_byteorder))});
                 SNK_DROP(attribute_of_4, tmp_5); SNK_CHECK(392);
         n = attribute_value_4;  SNK_KEEP(n);
@@ -4242,6 +4247,7 @@ Int cert_time_to_seconds(str cert_time)
     static constinit const py::dyn::Site site_upper_1{"upper"};
     static constinit const py::dyn::Site site_isdigit_1{"isdigit"};
     static constinit const py::dyn::Site site_index_1{"index"};
+    static constinit const py::dyn::Site site_index_2{"index"};
             SNK_ROOTS_IN(py::ctx(), cert_time,
                     (py::stack<::snk::datetime::snk_h_type_date>) date_obj, (Any) words,
                     (Any) clock, (Any) month, (Any) day, (Any) hour, (Any) minute, (Any) second,
@@ -4313,10 +4319,10 @@ Int cert_time_to_seconds(str cert_time)
                 bool tmp_14 = py::dyn::truth(tmp_13);  SNK_CHECK(1331);
                 if (tmp_14) {
                     // L1332: month = _MONTHS.index(cert_time[:3].title()) + 1
-                    Any attribute_of_9 = py::dyn::method_held(site_index_1,
+                    Any attribute_of_9 = py::dyn::method_kept(site_index_1,
                             py::load_global(ssl::MONTHS_));
                             SNK_KEEP(attribute_of_9); SNK_CHECK(1332);
-                    Any attribute_value_9 = py::dyn::call(attribute_of_9,
+                    Any attribute_value_9 = py::dyn::call_kept(site_index_2, attribute_of_9,
                             {py::box(cert_time.slice(0, 3).title())});
                             SNK_KEEP(attribute_value_9); SNK_DROP(attribute_of_9); SNK_CHECK(1332);
                     month = py::dyn::add(attribute_value_9, py::box(Int(1)));

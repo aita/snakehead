@@ -58,7 +58,6 @@ struct Holder : Object {
     std::variant<Int, str> x{};
     str v{};
     bool ok{};
-    Any dyn_attrs_{};
 
     // L96: def __init__(self, v):
     SNK_SMALL void init_(str v);

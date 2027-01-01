@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_generic_base {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Int, py::Object;
 
 }  // namespace snk::dynamic_generic_base
 
@@ -26,7 +26,6 @@ export namespace snk::dynamic_generic_base {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L6: def v(self) -> int:
     virtual Int v();
@@ -34,7 +33,7 @@ struct A : Object {
     // L9: def w(self):
     SNK_SMALL Int w();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L13: class B(A[int]):

@@ -83,6 +83,7 @@ from hir.hir import (
     Widen,
     children,
     ctor_meth,
+    find_method,
     generic_of,
     is_default_text,
     stmt_exprs,
@@ -136,6 +137,25 @@ def generated_ctor(c: Cls) -> bool:
             return all(f.init or f.factory is None for f in k.dfields)
         k = None if k.base is None else generic_of(k.base)
     return True
+
+
+def every_override(m: Meth) -> list[Meth]:
+    found: list[Meth] = []
+    for o in m.overrides:
+        found.append(o)
+        found += every_override(o)
+    return found
+
+
+def compared(c: Cls) -> bool:
+    """Whether an object of c, or of a class below it, has an __eq__ or an __ne__."""
+    if find_method(c, "__eq__") is not None or find_method(c, "__ne__") is not None:
+        return True
+    return any(compared(d) for d in generic_of(c).subclasses)
+
+
+def generates(c: Cls) -> bool:
+    return c.dataclass or any(generates(d) for d in c.subclasses)
 
 
 def unboxed(x: Expr) -> Expr:
@@ -238,14 +258,40 @@ class Leaves:
         for y in children(x):
             self.value(y)
 
-    def calls(self, key: str) -> bool:
+    def calls(self, keys: list[str]) -> bool:
+        """Whether a call of one of them begins no activation."""
         if self.asked in self.given:
             return False
-        n = self.room(key)
-        if n is None:
+        most = 0
+        known = True
+        for key in keys:
+            n = self.room(key)
+            if n is None:
+                known = False
+            else:
+                most = max(most, n)
+        if not known:
             return False
-        self.below += n
+        self.below += most
         return True
+
+    def by_identity(self, t: Ty) -> bool:
+        """Whether == of two such objects asks which they are."""
+        match t:
+            case TOptional(of):
+                return self.by_identity(of)
+            case TNone():
+                return True
+            case TClass(i):
+                c = self.program.classes[i]
+                k: Cls | None = c
+                while k is not None:
+                    if k.kind != "plain" or k.value or k.host or k.builtin or k.dataclass:
+                        return False
+                    k = k.base
+                return not generates(c) and not compared(generic_of(c))
+            case _:
+                return False
 
     def quiet_all(self, xs: list[Expr]) -> bool:
         return all(self.quiet(x) for x in xs)
@@ -261,6 +307,8 @@ class Leaves:
                 return const.runtime == "" and plain(const.ty)
             case Field(o, _, k):
                 return own(k) and self.quiet(o)
+            case Compare("eq" | "ne", a, b) if not (plain(a.ty) and plain(b.ty)):
+                return self.by_identity(a.ty) and self.by_identity(b.ty) and self.quiet(a) and self.quiet(b)
             case Arith(_, a, b) | Compare(_, a, b):
                 return plain(a.ty) and plain(b.ty) and self.quiet(a) and self.quiet(b)
             case Neg(a) | ToFloat(a) | Widen(a):
@@ -282,9 +330,10 @@ class Leaves:
             case Call(CCtor(k), xs):
                 return own(k) and generated_ctor(k) and self.quiet_all(xs)
             case Call(CFunc(f), xs):
-                return self.calls(func_key(f)) and self.quiet_all(xs)
+                return self.calls([func_key(f)]) and self.quiet_all(xs)
             case Call(CMethod(m), xs):
-                return not m.is_virtual and not m.host and self.calls(meth_key(m)) and self.quiet_all(xs)
+                every = [m] + every_override(m)  # (a virtual one: whichever of them it comes to)
+                return not any(o.host for o in every) and self.calls([meth_key(o) for o in every]) and self.quiet_all(xs)
             case Call(CBuiltin(Builtin("len")), [a]):
                 return sized(a.ty) and self.quiet(a)
             case Call(CBuiltin(Builtin("abs")), [a]):
@@ -295,6 +344,8 @@ class Leaves:
                 return t is not None and plain(t) and self.quiet(a)
             case Call(CBuiltin(Builtin("runtime", cpp="snakehead::abs_int")), [a]):  # (abs() of an int)
                 return self.quiet(a)
+            case Call(CBuiltin(Builtin("runtime", cpp="snakehead::same_object" | "snakehead::dyn::own_list")), xs):
+                return self.quiet_all(xs)
             case _:
                 return False
 

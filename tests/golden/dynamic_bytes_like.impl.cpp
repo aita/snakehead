@@ -444,7 +444,6 @@ void snk_h_start()
 void Other::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->got);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Other, "Other", "__main__");
@@ -468,8 +467,7 @@ static const py::dyn::Method snk_dyn_Other_methods_[] = {
         return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Other_{&Other::descriptor, snk_dyn_Other_fields_, 1,
-        snk_dyn_Other_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Other*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Other_methods_, 3, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Other>()))); },
         "Other.__init__", 0, nullptr, 0, &py::dyn::clone_object<Other>};

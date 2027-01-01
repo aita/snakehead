@@ -2,7 +2,7 @@
 (* What a program compiled to C++ gives the modules that it loads while it runs (docs/design/vm-in-programs.md, 3).
 
    The VM that it holds has to find `api.note` by name in a module of the program's. So the program has one more module,
-   of dynamic code, written here: a function for each module that build(register=...) names, which gives a name's value as
+   of dynamic code, written here: a function for each module that modules in [exports] names, which gives a name's value as
    dynamic code reads it, and a call that hands it to the VM (importlib._provide). The program's first module imports it
    before all others, as one of them may load a module at its top. So it imports none of the program's modules itself: the
    function does, when a loaded module imports one (then with no name, ""), and that runs it where the program has not yet.
@@ -133,7 +133,7 @@ let beside (project : Semantic.Project.t) = (Semantic.Given_std.alone (), projec
 let check_refused (project : Semantic.Project.t) =
   List.iter (fun m ->
       if not (Semantic.Given_std.has m) || List.mem m Syntax.Loaded.compiled then
-        failwith (Printf.sprintf "snakehead.build: refuse= names %s, which is %s" m
+        failwith (Printf.sprintf "refuse in [load] of snakehead.toml names %s, which is %s" m
                     (if List.mem m Syntax.Loaded.compiled then "compiled into each module that uses it: it is not the program's to refuse"
                      else "no standard module that a program gives to the modules that it loads"))) project.refuse
 
@@ -242,15 +242,14 @@ let first_opened ~more ~(project : Semantic.Project.t) ~view file =
     let loads = match first with Ok _ -> !Front.loads | Error _ -> Front.may_load () in
     if project.register = Reg_none || not loads then begin
       ignore (as_it_is ());
-      failwith "--open-exports (open_exports= in snakehead.build) is of a program that loads modules (importlib.import_module), and of what they may import: build(register=[...])"
+      failwith "--open-exports (open in [exports] of snakehead.toml) is of a program that loads modules (importlib.import_module), and of what they may import: modules in [exports]"
     end;
     match Front.open_exports project with
     | [] -> as_it_is ()
     | found ->
       Syntax.Open_containers.files := List.map snd found;
       let names = more @ List.map fst found in
-      let given = Option.value (List.assoc_opt Syntax.Dialect.Python project.dialects) ~default:Marked in
-      let given : Semantic.Project.modules = match given with Marked -> Named names | Named ns -> Named (ns @ names) | Every -> Every in
+      let given = Semantic.Project.also (Semantic.Project.said_of Syntax.Dialect.Python project.dialects) names in
       load { project with dialects = Semantic.Project.with_dialect Syntax.Dialect.Python given project.dialects }
   end
 

@@ -7,4 +7,4 @@ class Whole: heap
   def __pow__(e: Any, m: Any) -> tuple[str, Any, Any]: noalloc; escapes e, m
 def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, BaseException; may allocate
 def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, BaseException; may allocate
-cpp-interface 1f9548a61b17efcb94a1363b36808ff5
+cpp-interface 295521b152dbaaa4d81de82b19842a22

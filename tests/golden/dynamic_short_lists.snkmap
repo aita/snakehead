@@ -712,13 +712,13 @@ g 4560
 4561 195 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
 file dynamic_short_lists.cppm dynamic_short_lists.py
 33 9 class P:
-54 23 class G(P):
-65 30 class E(ValueError):
-74 34 class N(NamedTuple):
-90 38 class C(enum.Enum):
-98 100 class B:
-115 125 class R:
-127 136 class H:
+53 23 class G(P):
+64 30 class E(ValueError):
+73 34 class N(NamedTuple):
+89 38 class C(enum.Enum):
+97 100 class B:
+113 125 class R:
+124 136 class H:
 file dynamic_short_lists.impl.cpp dynamic_short_lists.py
 33 12 def __init__(self, x):
 35 13 self.x = x
@@ -901,19 +901,19 @@ l 995 1006
 l 1007 1010
 f 266 1011 1 <module>
 1015 6 import enum
-g 1129
-1130 6 import enum
-g 1133
-1134 6 import enum
-g 1156
-1157 6 import enum
-g 1240
-1241 6 import enum
-g 1249
-1250 6 import enum
-g 1269
-1270 6 import enum
-g 1296
-1297 6 import enum
-g 1304
-1305 6 import enum
+g 1126
+1127 6 import enum
+g 1130
+1131 6 import enum
+g 1152
+1153 6 import enum
+g 1236
+1237 6 import enum
+g 1245
+1246 6 import enum
+g 1264
+1265 6 import enum
+g 1291
+1292 6 import enum
+g 1299
+1300 6 import enum

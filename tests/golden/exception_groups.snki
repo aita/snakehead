@@ -12,4 +12,4 @@ def f(x: Exception) -> str: may raise AttributeError; may allocate
 def h(x: ExceptionGroup) -> int: may raise AttributeError; noalloc
 def $init() -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface e62db7f89d9ef8769467ae840737d09f
+cpp-interface 8a74a7cab3a79bc2279af4661531a1f6

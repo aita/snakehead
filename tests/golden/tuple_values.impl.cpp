@@ -33,7 +33,7 @@ bool Point::eq_(const Point& other) const
 }
 
 // L14: def single(x: int) -> tuple[int]:
-SNK_SMALL std::tuple<Int> single(Int x)
+SNK_SMALL std::tuple<Int> single(std::int64_t x)
 {
     return {x};
 }

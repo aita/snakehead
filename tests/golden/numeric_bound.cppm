@@ -150,10 +150,9 @@ template <> inline Int dot<Int>(list<Int> a, list<Int> b, Int zero)
     list<Int> comp = list<Int>::to_fill();
     list<Int> from0_1_item18_28 = a;
     list<Int> from1_1_item18_28 = b;
-            SNK_ROOTS(zero, comp, from0_1_item18_28, from1_1_item18_28,
-                    (py::shadow::ErasedWide) held, (Int) total_1);
     for (std::int64_t k1_item18_28 = 0; k1_item18_28 < std::int64_t{1152921504606846975};
-            k1_item18_28++) {  SNK_GC_POLL(18);
+            k1_item18_28++) {
+                SNK_GC_WITH(zero, comp, from0_1_item18_28, from1_1_item18_28); SNK_POLL(18);
         if (py::small(k1_item18_28) >= py::len(from0_1_item18_28)) {
             break;
         }
@@ -163,13 +162,11 @@ template <> inline Int dot<Int>(list<Int> a, list<Int> b, Int zero)
         }
         Int now1_1_item18_28 = from1_1_item18_28.unchecked(k1_item18_28);
         std::pair<Int, Int> item18_28 = std::pair<Int, Int>{now0_1_item18_28, now1_1_item18_28};
-        auto held = item18_28;  SNK_KEEP(held);
+        auto held = item18_28;
         auto& [x, y] = held;
         comp.append(x * y);
     }
-            SNK_DROP(from0_1_item18_28, from1_1_item18_28);
-    Int total_1 = numeric_bound::total<Int>(comp, zero);
-            SNK_KEEP(total_1); SNK_DROP(comp, zero); SNK_CHECK_GC(18);
+    Int total_1 = numeric_bound::total<Int>(comp, zero);  SNK_CHECK(18); SNK_GC_WITH(total_1);
     return total_1;
 }
 
@@ -182,9 +179,9 @@ template <> inline std::int8_t dot<std::int8_t>(list<std::int8_t> a, list<std::i
     list<std::int8_t> comp = list<std::int8_t>::to_fill();
     list<std::int8_t> from0_1_item18_28 = a;
     list<std::int8_t> from1_1_item18_28 = b;
-            SNK_ROOTS(comp, from0_1_item18_28, from1_1_item18_28, (py::shadow::ErasedWide) held);
     for (std::int64_t k1_item18_28 = 0; k1_item18_28 < std::int64_t{1152921504606846975};
-            k1_item18_28++) {  SNK_GC_POLL(18);
+            k1_item18_28++) {
+                SNK_GC_WITH(comp, from0_1_item18_28, from1_1_item18_28); SNK_POLL(18);
         if (py::small(k1_item18_28) >= py::len(from0_1_item18_28)) {
             break;
         }
@@ -195,13 +192,11 @@ template <> inline std::int8_t dot<std::int8_t>(list<std::int8_t> a, list<std::i
         std::int8_t now1_1_item18_28 = from1_1_item18_28.unchecked(k1_item18_28);
         std::pair<std::int8_t, std::int8_t> item18_28 =
                 std::pair<std::int8_t, std::int8_t>{now0_1_item18_28, now1_1_item18_28};
-        auto held = item18_28;  SNK_KEEP(held);
+        auto held = item18_28;
         auto& [x, y] = held;
         comp.append(py::fixed_mul<std::int8_t>(x, y));
     }
-            SNK_DROP(from0_1_item18_28, from1_1_item18_28);
-    std::int8_t total_1 = numeric_bound::total<std::int8_t>(comp, zero);
-            SNK_DROP(comp); SNK_CHECK_GC(18);
+    std::int8_t total_1 = numeric_bound::total<std::int8_t>(comp, zero);  SNK_CHECK_GC(18);
     return total_1;
 }
 

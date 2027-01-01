@@ -61,11 +61,11 @@ bool C::exit_(const py::Descriptor*, BaseException* b, py::Traceback*)
 {
     SNK_DEF("__exit__", 26, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((str) print_text1);
+    py::Unrooted unrooted_;
     // L32: print("C", b)
     py::print_with(" ", " ", "C");  SNK_GC();
-    str print_text1 = py::exception_str_or_none(b);  SNK_KEEP(print_text1); SNK_CHECK_GC(32);
-    py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(32);
+    str print_text1 = py::exception_str_or_none(b);  SNK_CHECK(32); SNK_GC_WITH(print_text1);
+    py::print(print_text1);  SNK_CHECK_GC(32);
     return py::is<KeyError>(b);
 }
 
@@ -135,11 +135,11 @@ bool Typed::exit_(BaseException* b)
 {
     SNK_DEF("__exit__", 69, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((str) print_text1);
+    py::Unrooted unrooted_;
     // L75: print("Typed", b)
     py::print_with(" ", " ", "Typed");  SNK_GC();
-    str print_text1 = py::exception_str_or_none(b);  SNK_KEEP(print_text1); SNK_CHECK_GC(75);
-    py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(75);
+    str print_text1 = py::exception_str_or_none(b);  SNK_CHECK(75); SNK_GC_WITH(print_text1);
+    py::print(print_text1);  SNK_CHECK_GC(75);
     return false;
 }
 

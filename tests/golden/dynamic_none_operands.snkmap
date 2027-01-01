@@ -82,86 +82,86 @@ f 753 787 34 by_sum
 796 39 return q.xs[ONE + 1]
 f 791 802 38 by_object
 805 42 def by_unset(q):
-813 43 if q.xs is not None and len(q.xs) > 5:
-823 44 i = 1
-829 45 return q.xs[i]
-f 806 841 42 by_unset
-844 48 def by_slice(q, a="a", b=2):
-851 49 return q.xs[a * b:b]
-f 845 857 48 by_slice
-860 52 def by_loop(q):
-867 53 return [q.xs[i] for i in range(2)], q.xs[-1]
-f 861 881 52 by_loop
-884 56 def store(q):
-892 57 q.xs[q.at] = 5
-898 58 return q.xs
-f 885 901 56 store
-904 61 def store_sum(q, a=1, c="x"):
-911 62 q.xs[a + c] = 1
-f 905 916 61 store_sum
-919 65 def change(q):
-927 66 q.xs[q.at] += 1
-933 67 return q.xs
-f 920 936 65 change
-939 70 def change_sum(q, a=1, c="x"):
-945 71 q.xs[a + c] += 1
-f 940 950 70 change_sum
-953 74 def remove(q):
-961 75 del q.xs[q.at]
-966 76 return q.xs
-f 954 969 74 remove
-972 79 def remove_sum(q, a=1, c="x"):
-978 80 del q.xs[a + c]
-f 973 982 79 remove_sum
-985 84 def every():
-994 85 for name in ("by_property", "by_sum", "by_object", "by_unset", "by_slice", "by_loop", "store", "store_sum", "change", "change_sum", "remove", "remove_sum"):
-1013 86 f = globals()[name]
-1020 87 for s in (S(), S().fill()):
-1026 88 try:
-1028 89 print(f.__name__, f(s))
-l 1027 1034
-1036 91 print(f.__name__, type(e).__name__, e)
-l 1035 1041
-f 986 1047 84 every
-1050 109 def at(k):
-1052 110 return k
-1056 113 def say(x):
-1060 114 print("argument", x)
-1061 115 return x
-f 1057 1062 113 say
-1065 118 def chain(a):
-1114 119 return a.l[at(0)].l[at(0)].v
-f 1066 1126 118 chain
-1129 122 def swapped(q):
-1140 123 q.xs[0], q.xs[1] = at(q.xs[1]), at(8)
-1157 124 return q.xs
-f 1130 1160 122 swapped
-1163 27 ONE = I(1)
-1209 127 print(chain(N(1).add(N(2).add(N(3)))), swapped(S().fill()))
-1226 128 n = N(1).add(N(2))
-1232 129 print(n.nx.get(say(3)))
-1238 130 try:
-1240 131 n.nx.nx.get(say(4))
-l 1239 1249
-1251 133 print(e)
-l 1250 1253
-1255 134 loop = N(7)
-1257 135 loop.add(loop)
-1259 136 print(loop.l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].v)
-1376 137 every()
-f 1164 1377 1 <module>
-1381 27 ONE = I(1)
-g 1440
-1441 27 ONE = I(1)
-g 1443
-1444 27 ONE = I(1)
-g 1465
-1466 27 ONE = I(1)
-g 1468
-1469 27 ONE = I(1)
+840 43 if q.xs is not None and len(q.xs) > 5:
+850 44 i = 1
+856 45 return q.xs[i]
+f 806 868 42 by_unset
+871 48 def by_slice(q, a="a", b=2):
+878 49 return q.xs[a * b:b]
+f 872 884 48 by_slice
+887 52 def by_loop(q):
+894 53 return [q.xs[i] for i in range(2)], q.xs[-1]
+f 888 908 52 by_loop
+911 56 def store(q):
+919 57 q.xs[q.at] = 5
+925 58 return q.xs
+f 912 928 56 store
+931 61 def store_sum(q, a=1, c="x"):
+938 62 q.xs[a + c] = 1
+f 932 943 61 store_sum
+946 65 def change(q):
+954 66 q.xs[q.at] += 1
+960 67 return q.xs
+f 947 963 65 change
+966 70 def change_sum(q, a=1, c="x"):
+972 71 q.xs[a + c] += 1
+f 967 977 70 change_sum
+980 74 def remove(q):
+988 75 del q.xs[q.at]
+993 76 return q.xs
+f 981 996 74 remove
+999 79 def remove_sum(q, a=1, c="x"):
+1005 80 del q.xs[a + c]
+f 1000 1009 79 remove_sum
+1012 84 def every():
+1021 85 for name in ("by_property", "by_sum", "by_object", "by_unset", "by_slice", "by_loop", "store", "store_sum", "change", "change_sum", "remove", "remove_sum"):
+1040 86 f = globals()[name]
+1047 87 for s in (S(), S().fill()):
+1053 88 try:
+1055 89 print(f.__name__, f(s))
+l 1054 1061
+1063 91 print(f.__name__, type(e).__name__, e)
+l 1062 1068
+f 1013 1074 84 every
+1077 109 def at(k):
+1079 110 return k
+1083 113 def say(x):
+1087 114 print("argument", x)
+1088 115 return x
+f 1084 1089 113 say
+1092 118 def chain(a):
+1141 119 return a.l[at(0)].l[at(0)].v
+f 1093 1153 118 chain
+1156 122 def swapped(q):
+1167 123 q.xs[0], q.xs[1] = at(q.xs[1]), at(8)
+1184 124 return q.xs
+f 1157 1187 122 swapped
+1190 27 ONE = I(1)
+1236 127 print(chain(N(1).add(N(2).add(N(3)))), swapped(S().fill()))
+1253 128 n = N(1).add(N(2))
+1259 129 print(n.nx.get(say(3)))
+1265 130 try:
+1267 131 n.nx.nx.get(say(4))
+l 1266 1276
+1278 133 print(e)
+l 1277 1280
+1282 134 loop = N(7)
+1284 135 loop.add(loop)
+1286 136 print(loop.l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].l[at(0)].v)
+1403 137 every()
+f 1191 1404 1 <module>
+1408 27 ONE = I(1)
+g 1467
+1468 27 ONE = I(1)
+g 1470
+1471 27 ONE = I(1)
 g 1492
 1493 27 ONE = I(1)
 g 1495
 1496 27 ONE = I(1)
-g 1499
-1500 27 ONE = I(1)
+g 1519
+1520 27 ONE = I(1)
+g 1522
+1523 27 ONE = I(1)
+g 1526
+1527 27 ONE = I(1)

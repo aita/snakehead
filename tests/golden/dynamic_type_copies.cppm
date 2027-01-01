@@ -76,9 +76,6 @@ struct Node : Object {
     // L26: def __init__(self, v):
     SNK_SMALL void init_(std::variant<Int, str> v);
 
-    // L25: class Node:
-    str repr_();
-
     void trace_fields(py::Tracer& t) const;
 };
 
@@ -114,19 +111,12 @@ struct Box : Object {
 };
 
 inline Any snk_u_Zudyndef_gathersZd_into{};
-inline bool snk_h_set_Zudyndef_gathersZd_into{};
 inline str only{};
-inline bool snk_h_set_only{};
 inline Int snk_u_Zudyn_attr_countedZdcalls{};
-inline bool snk_h_set_Zudyn_attr_countedZdcalls{};
 inline fn<std::variant<Int, str>(std::variant<Int, str>)> twice{};
-inline bool snk_h_set_twice{};
 inline std::pair<std::variant<Int, str>, std::variant<Int, str>> first{};
-inline bool snk_h_set_first{};
 inline Any cached{};
-inline bool snk_h_set_cached{};
 inline Int total{};
-inline bool snk_h_set_total{};
 
 // L131: def yields(x):
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -324,7 +314,7 @@ str outer(Any x, Int n);
 Int flat(Any x);
 
 // L50: def flat(x):
-Int snk_h_ov200_flat(Any x);
+Int snk_h_ov200_flat(list<Any> x);
 
 // L50: def flat(x):
 Int snk_h_ov250_flat(Int x);
@@ -437,8 +427,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L2: """A function that some calls give an int and others a str: a copy for each type that a
-//         call's argument has.""" import functools import traceback def size(x, k):
+// L3: import functools import traceback def size(x, k):
 void snk_h_start();
 
 }  // namespace snk::dynamic_type_copies

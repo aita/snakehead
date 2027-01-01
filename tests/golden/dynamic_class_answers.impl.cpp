@@ -104,10 +104,8 @@ Vec* Point::operator-(Point* o)
     //      else:
     //          return Point(self.x - o.x, self.y - o.y)
     SNK_REQUIRE(py::not_none_attr_ok(o, "is_point"), 33);
-            SNK_ROOTS(o, (std::variant<double, Int>) x_7, (std::variant<double, Int>) snk_u,
-                    (std::variant<double, Int>) tmp_2, (Int) x_8,
-                    (std::variant<double, Int>) snk_u_1, (std::variant<double, Int>) tmp_4,
-                    (Vec*) tmp_5);
+            SNK_ROOTS(o, (std::variant<double, Int>) x_7, (std::variant<double, Int>) tmp_2,
+                    (Int) x_8, (std::variant<double, Int>) tmp_4, (Vec*) tmp_5);
     if (py::not_none(o)->is_point()) {
         // L34: return Vec(self.x - o.x, self.y - o.y)
         Int tmp_1 = this->x;
@@ -115,20 +113,20 @@ Vec* Point::operator-(Point* o)
         std::variant<double, Int> x_7 =
                 std::variant<double, Int>{std::in_place_index<1>, tmp_1 - py::not_none(o)->x};
                 SNK_KEEP(x_7);
-        std::variant<double, Int> snk_u = this->y;  SNK_KEEP(snk_u);
+        std::variant<double, Int> snk_u = this->y;
         SNK_REQUIRE(py::not_none_attr_ok(o, "y"), 34);
         std::variant<double, Int> tmp_2 = py::num::sub(snk_u, py::not_none(o)->y);
-                SNK_KEEP(tmp_2); SNK_DROP(snk_u); SNK_CHECK_GC(34);
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(34);
         return py::init(py::make<Vec>(), x_7, tmp_2);
     } else {
         // L36: return Point(self.x - o.x, self.y - o.y)
         Int tmp_3 = this->x;
         SNK_REQUIRE(py::not_none_attr_ok(o, "x"), 36);
         Int x_8 = tmp_3 - py::not_none(o)->x;  SNK_KEEP(x_8);
-        std::variant<double, Int> snk_u_1 = this->y;  SNK_KEEP(snk_u_1);
+        std::variant<double, Int> snk_u_1 = this->y;
         SNK_REQUIRE(py::not_none_attr_ok(o, "y"), 36);
         std::variant<double, Int> tmp_4 = py::num::sub(snk_u_1, py::not_none(o)->y);
-                SNK_KEEP(tmp_4); SNK_DROP(snk_u_1); SNK_CHECK_GC(36);
+                SNK_KEEP(tmp_4); SNK_CHECK_GC(36);
         Vec* tmp_5 = py::dyn::to_object<Vec>(py::box(py::init(py::make<Point>(), x_8, tmp_4)),
                 false);  SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(36);
         return tmp_5;
@@ -211,9 +209,9 @@ SNK_SMALL void Ray::init_(Point* start, Point* end)
     static constexpr py::Function fn_{"__init__", snk_file_, 46};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->start = start;  SNK_ROOTS(this, end, (Vec*) _sub_1);
+    this->start = start;  SNK_ROOTS(this, (Vec*) _sub_1);
     // L48: self.way = end - start
-    Vec* _sub_1 = end->operator-(start);  SNK_KEEP(_sub_1); SNK_DROP(end); SNK_CHECK_GC(48);
+    Vec* _sub_1 = end->operator-(start);  SNK_KEEP(_sub_1); SNK_CHECK_GC(48);
     this->way = _sub_1;
 }
 
@@ -723,36 +721,36 @@ void tried(fn<Vec*()> f)
 
 Vec* lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 96, Vec*);  SNK_ROOTS((Optional<double>) first_time_1);
+    SNK_DEF("<lambda>", 96, Vec*);
 
     // L96: r.at(first_time([None]))
     Optional<double> first_time_1 = dynamic_class_answers::first_time(py::box(list<Any>{Any()}));
-            SNK_KEEP(first_time_1); SNK_CHECK_GC(96);
+            SNK_CHECK(96); SNK_GC_WITH(first_time_1);
     Vec* at_1 = dynamic_class_answers::r->at(first_time_1);  SNK_CHECK(96);
     return at_1;
 }
 
 Vec* lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 98, Vec*);  SNK_ROOTS((Vec*) _sub_1);
+    SNK_DEF("<lambda>", 98, Vec*);
 
     // L98: Vec(1, 2) - Point(1, 2)
     Vec* _sub_1 = py::init(py::make<Vec>(), std::variant<double, Int>{std::in_place_index<1>, 1},
             std::variant<double, Int>{std::in_place_index<1>, 2})->operator-(
             std::variant<Point*, Vec*>{std::in_place_index<0>,
             py::init(py::make<Point>(), 1, std::variant<double, Int>{std::in_place_index<1>, 2})});
-            SNK_KEEP(_sub_1); SNK_CHECK_GC(98);
+            SNK_CHECK(98); SNK_GC_WITH(_sub_1);
     return _sub_1;
 }
 
 Vec* lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 99, Vec*);  SNK_ROOTS((Vec*) _sub_1);
+    SNK_DEF("<lambda>", 99, Vec*);
 
     // L99: Point(1, 2) - None
     Vec* _sub_1 = py::init(py::make<Point>(), 1,
             std::variant<double, Int>{std::in_place_index<1>, 2})->operator-(nullptr);
-            SNK_KEEP(_sub_1); SNK_CHECK_GC(99);
+            SNK_CHECK(99); SNK_GC_WITH(_sub_1);
     return _sub_1;
 }
 
@@ -866,7 +864,6 @@ void Vec::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
     py::trace(t, this->y);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Vec, "Vec", "__main__");
@@ -875,7 +872,6 @@ void Point::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
     py::trace(t, this->y);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Point, "Point", "__main__");
@@ -884,7 +880,6 @@ void Ray::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->start);
     py::trace(t, this->way);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Ray, "Ray", "__main__");
@@ -968,8 +963,7 @@ static const py::dyn::Method snk_dyn_Vec_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Vec_init_[] = {{"x", 0, false}, {"y", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Vec_{&Vec::descriptor, snk_dyn_Vec_fields_, 2,
-        snk_dyn_Vec_methods_, 5, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Vec*>(o)->dyn_attrs_; }, snk_dyn_Vec_init_, 2,
+        snk_dyn_Vec_methods_, 5, nullptr, 0, nullptr, snk_dyn_Vec_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
         const auto a1_ = py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int");
@@ -1008,9 +1002,8 @@ static const py::dyn::Method snk_dyn_Point_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Point_init_[] = {{"x", 0, false}, {"y", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Point_fields_, 2,
-        snk_dyn_Point_methods_, 4, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Point*>(o)->dyn_attrs_; }, snk_dyn_Point_init_,
-        2, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        snk_dyn_Point_methods_, 4, nullptr, 0, nullptr, snk_dyn_Point_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int");
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Point>(), a0_, a1_))); },
@@ -1041,8 +1034,7 @@ static const py::dyn::Method snk_dyn_Ray_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Ray_init_[] = {{"start", 0, false}, {"end", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Ray_{&Ray::descriptor, snk_dyn_Ray_fields_, 2,
-        snk_dyn_Ray_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Ray*>(o)->dyn_attrs_; }, snk_dyn_Ray_init_, 2,
+        snk_dyn_Ray_methods_, 2, nullptr, 0, nullptr, snk_dyn_Ray_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<Point>(a[0], false);
         const auto a1_ = py::dyn::to_object<Point>(a[1], false); if (py::raised()) return Any();

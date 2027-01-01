@@ -8,6 +8,7 @@
 // or after, keeps its text; and indexing a long str that is not all ASCII.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -19,7 +20,7 @@ import snakehead;
 namespace snk::str_grow {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
+using py::Object, py::list, py::str;
 
 }  // namespace snk::str_grow
 
@@ -55,10 +56,10 @@ void itself();
 void calls();
 
 // L89: def final(n: int) -> str:
-str final(Int n);
+str final(std::int64_t n);
 
 // L102: def grow_param(s: str, n: int) -> str:
-str grow_param(str s, Int n);
+str grow_param(str s, std::int64_t n);
 
 // L108: def loops() -> None:
 void loops();
@@ -84,7 +85,7 @@ void closures();
 
 // L143: def multiplied(n: int) -> None:
 // s *= k gives s another object: what it had to spare is not the new one's.
-void multiplied(Int n);
+void multiplied(std::int64_t n);
 
 // L157: def matched(s: str) -> None:
 SNK_SMALL void matched(str s);

@@ -2207,12 +2207,11 @@ namespace snk::calendar {
 // Return weekday (0-6 ~ Mon-Sun) for year, month (1-12), day (1-31).
 Int weekday(Int year, Int month, Int day)
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), (str) value_1);
+    SNK_LIB_FRAME(Int);
 
     if (!(1 <= month && month <= 12)) {
         // L162: raise ValueError(f"month must be in 1..12, not {month}")
-        str value_1 = py::format("month must be in 1..12, not ", month);
-                SNK_KEEP(value_1); SNK_CHECK(162);
+        str value_1 = py::format("month must be in 1..12, not ", month);  SNK_CHECK(162);
         SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 162);
     }
     if (!(1 <= year && year <= 9999)) {

@@ -12,7 +12,7 @@ file contextlib.cppm ../../stdlib/contextlib.py
 file contextlib.impl.cpp ../../stdlib/contextlib.py
 48 34 from snakehead_group_parts import group_size, rest_of
 file module_var_declared.cppm module_var_declared.py
-29 6 class Node:
+30 6 class Node:
 file module_var_declared.impl.cpp module_var_declared.py
 29 7 def __init__(self, name: str) -> None:
 31 8 self.name = name

@@ -50,17 +50,17 @@ ValueError* raiser(const py::Descriptor* t, str msg)
 // exception_type_call.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((ValueError*) raiser_1, (str) tmp_1, (str) tmp_2);
+    SNK_DEF("<module>", 1, void);
 
     // L3: print(repr(raiser(ValueError, "a")))
     ValueError* raiser_1 = exception_type_call::raiser(&ValueError::descriptor, "a");
-            SNK_KEEP(raiser_1); SNK_CHECK_GC(3);
-    str tmp_1 = py::exception_repr(raiser_1);  SNK_KEEP(tmp_1); SNK_DROP(raiser_1); SNK_CHECK_GC(3);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(3);
+            SNK_CHECK(3); SNK_GC_WITH(raiser_1);
+    str tmp_1 = py::exception_repr(raiser_1);  SNK_CHECK(3); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(3);
     // L5: print(repr(raiser(E, "a")))
     ValueError* raiser_2 = exception_type_call::raiser(&E::descriptor, "a");  SNK_CHECK(5);
-    str tmp_2 = py::exception_repr(raiser_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(5);
-    py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(5);
+    str tmp_2 = py::exception_repr(raiser_2);  SNK_CHECK(5); SNK_GC_WITH(tmp_2);
+    py::print(tmp_2);  SNK_CHECK_GC(5);
 }
 
 // The module's initialisation (exception_type_call.py's top): it runs once, at the first import of

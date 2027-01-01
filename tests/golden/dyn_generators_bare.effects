@@ -1,0 +1,4 @@
+waits: noraise; may allocate: line 6 is a generator, whose call allocates its frame
+nested: may raise BaseException; may allocate: line 15 is a generator, whose call allocates its frame
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 26 creates a generator, which allocates its frame
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 0 calls $init, which creates a generator, which allocates its frame (line 26)

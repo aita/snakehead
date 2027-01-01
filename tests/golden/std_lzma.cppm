@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <utility>
 #include <variant>
@@ -28,11 +29,11 @@ inline str HELLO_XZ{};
 inline str HELLO_ALONE{};
 
 // L8: def tried(data: bytes, format: int = lzma.FORMAT_AUTO, memlimit: int | None = None) -> str:
-str tried(bytes data, Int format = ::snk::_lzma::FORMAT_AUTO,
+str tried(bytes data, std::int64_t format = ::snk::_lzma::FORMAT_AUTO,
         Optional<Int> memlimit = Optional<Int>{py::nothing});
 
 // L15: def chain(filters: list[Any] | None, format: int = lzma.FORMAT_RAW) -> str:
-str chain(Optional<list<Any>> filters, Int format = ::snk::_lzma::FORMAT_RAW);
+str chain(Optional<list<Any>> filters, std::int64_t format = ::snk::_lzma::FORMAT_RAW);
 
 // L28: def main() -> None:
 void main();

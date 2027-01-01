@@ -29,7 +29,7 @@ using py::Generator, py::Int, py::Object, py::dict, py::list, py::str;
 
 export namespace snk::unpacked_loop_roots {
 
-Int waste(Int n);
+std::int64_t waste(std::int64_t n);
 
 // L9: class Node:
 struct Node : Object {
@@ -77,34 +77,34 @@ struct nodes final : Generator<Node*, py::NoneType, py::NoneType> {
 };
 
 // L16: def waste(n: int) -> int:
-Int waste(Int n);
+std::int64_t waste(std::int64_t n);
 
 // L22: def whole(n: Node, v: int) -> bool:
 SNK_SMALL bool whole(Node* n, Int v);
 
 // L26: def items(rounds: int) -> tuple[int, int]:
-std::pair<Int, Int> items(Int rounds);
+std::pair<Int, Int> items(std::int64_t rounds);
 
 // L39: def pairs(rounds: int) -> int:
-Int pairs(Int rounds);
+std::int64_t pairs(std::int64_t rounds);
 
 // L58: def enumerated(rounds: int) -> int:
-Int enumerated(Int rounds);
+Int enumerated(std::int64_t rounds);
 
 // L79: def replaced(d: dict[int, Node], k: int, n: Node) -> int:
 SNK_SMALL Int replaced(dict<Int, Node*> d, Int k, Node* n);
 
 // L84: def comprehended(rounds: int) -> int:
-Int comprehended(Int rounds);
+Int comprehended(std::int64_t rounds);
 
 // L93: def many() -> tuple[str, str, str, str, str, str, str, str, str, str]:
 std::tuple<str, str, str, str, str, str, str, str, str, str> many();
 
 // L98: def wide(rounds: int) -> int:
-Int wide(Int rounds);
+Int wide(std::int64_t rounds);
 
 // L119: def generated(rounds: int) -> int:
-Int generated(Int rounds);
+Int generated(std::int64_t rounds);
 
 // L132: def main() -> None:
 void main();

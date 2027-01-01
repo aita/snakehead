@@ -101,10 +101,10 @@ struct IntBox : Box<Int> {
 struct Named : Box<str> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L70: def __init__(self, name: str, n: int) -> None:
-    SNK_SMALL void init_(str name, Int n);
+    SNK_SMALL void init_(str name, std::int64_t n);
 
     // L74: def get(self) -> str:
     SNK_SMALL str get() override;
@@ -129,10 +129,10 @@ template <class T>
 struct Stack : Box<T> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int limit{};
+    std::int64_t limit{};
 
     // L86: def __init__(self, item: T, limit: int = 3) -> None:
-    SNK_SMALL void init_(T item, Int limit = 3);
+    SNK_SMALL void init_(T item, std::int64_t limit = 3);
 
     // L90: def push(self, item: T) -> bool:
     SNK_SMALL bool push(T item);
@@ -144,12 +144,12 @@ struct Stack : Box<T> {
 };
 
 // L86: def __init__(self, item: T, limit: int = 3) -> None:
-template <class T> SNK_SMALL void Stack<T>::init_(T item, Int limit)
+template <class T> SNK_SMALL void Stack<T>::init_(T item, std::int64_t limit)
 {
-    SNK_DEF("__init__", 86, void);  SNK_ROOTS(this, limit);
+    SNK_DEF("__init__", 86, void);  SNK_ROOTS(this);
 
     Box<T>::init_(item);  SNK_CHECK_GC(87);
-    this->limit = py::stored<Int>(this, limit);
+    this->limit = limit;
 }
 
 // L90: def push(self, item: T) -> bool:
@@ -157,7 +157,7 @@ template <class T> SNK_SMALL bool Stack<T>::push(T item)
 {
     SNK_DEF("push", 90, bool);
 
-    if (this->size() >= this->limit) {
+    if (this->size() >= py::small(this->limit)) {
         return false;
     }
             SNK_ROOTS(this);
@@ -279,10 +279,10 @@ struct Words : Lists<str> {
 struct Item : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int w{};
+    std::int64_t w{};
 
     // L119: def __init__(self, w: int) -> None:
-    SNK_SMALL void init_(Int w);
+    SNK_SMALL void init_(std::int64_t w);
 
     void trace_fields(py::Tracer& t) const;
 };

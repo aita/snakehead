@@ -2190,15 +2190,20 @@ let class_attrs (body : A.stmt list) =
 (* The names of attributes that dynamic code of the program stores: o.m = v of any o, m = v in a class, setattr(o, "m", v). A
    method of such a name is not known by its object's class alone: a call or a read of it goes by CPython's whole look-up
    (Check.stored_over), and one of any other name goes to the method itself. [any_stored]: a name made as the program runs is
-   stored, which may be any. Lifetime: a build. *)
+   stored, which may be any; [any_called], so by a call setattr(o, n, v), until the flow of types has told the classes of which o
+   may be ([known_stored], know_names). Lifetime: a build. *)
 let stored : (string, unit) Hashtbl.t = Hashtbl.create 64
 let any_stored = ref false
 let any_own_stored = ref false
+let any_called = ref false
+let known_stored : (string, unit) Hashtbl.t = Hashtbl.create 8   (* the classes, by their own names *)
+let any_name_stored () = !any_stored || !any_own_stored || !any_called || Hashtbl.length known_stored > 0
+let known_alone () = not (!any_stored || !any_own_stored || !any_called)
 (* (at the prompt a later chunk may store any; a standard module's own code calls its own methods all the same) *)
 (* (nor the generator that Syntax.Ctxmgr makes of a @contextmanager method: CPython has no attribute of its name) *)
 let is_stored n =
   not (String.starts_with ~prefix:"_contextmanager_" n)
-  && (!any_stored || !any_own_stored || (!late_names && not (Stdmods.in_std_module ())) || Hashtbl.mem stored n)
+  && (any_name_stored () || (!late_names && not (Stdmods.in_std_module ())) || Hashtbl.mem stored n)
 (* ... in a class body: what may hide a property, which goes before an object's own attribute *)
 let class_stored : (string, unit) Hashtbl.t = Hashtbl.create 64
 let is_class_stored n = !late_names || Hashtbl.mem class_stored n || is_given n
@@ -2214,7 +2219,7 @@ let bases : (string, string) Hashtbl.t = Hashtbl.create 64        (* a class, ea
 
 (* What the value of a member of [c] is, where the class's body says it *)
 let enum_value (c : Hir.cls) : Hir.ty option =
-  if not (is_enum_class c) || is_value_enum c || !any_stored || Hashtbl.mem loose "_value_" || Hashtbl.mem loose "value" then None
+  if not (is_enum_class c) || is_value_enum c || !any_stored || !any_called || Hashtbl.mem known_stored (Syntax.Nested.own_name c.cname) || Hashtbl.mem loose "_value_" || Hashtbl.mem loose "value" then None
   else Option.map (function `Int -> Hir.TInt | `Float -> TFloat | `Str -> TStr)
       (Option.bind (Hashtbl.find_opt Hir.mod_files c.cmod) (fun file -> Hashtbl.find_opt enum_values (file, c.cname)))
 
@@ -2258,26 +2263,29 @@ let class_value cname f = Hashtbl.fold (fun (c, n) () found -> found || (n = f &
 (* Whether an object of the class [cname] may have a value of its own for [n], or one of a class below, over a method of the class. [first]: the
    class or one above it is dynamic code's, so that each of its objects takes attributes; else those of a class of dynamic code below
    it do. [known]: only what the program stores, not what a line of the prompt may store later. *)
+let known_name ~first cname = Hashtbl.fold (fun d () found -> found || (first && d = cname) || derives d cname) known_stored false
 let given ~first ~known cname n =
   let cname = Syntax.Nested.own_name cname in
   let of_class d = if first then d = cname || derives d cname || derives cname d else derives d cname in
   (!late_names && not known)
   || (Hashtbl.mem stored n && List.exists of_class (List.sort_uniq compare (Hashtbl.find_all own_values n)))
-  || ((Hashtbl.mem loose n || !any_stored) && (first || Hashtbl.fold (fun d () found -> found || derives d cname) dynamic_classes false))
+  || ((Hashtbl.mem loose n || !any_stored || !any_called) && (first || Hashtbl.fold (fun d () found -> found || derives d cname) dynamic_classes false))
   || (Hashtbl.fold (fun d () found -> found || of_class d) any_own false)
+  || known_name ~first cname
 
 (* The statements that store a name, the first two, by their places: a module is read again by each load of the program *)
 let store_places : (string, string * A.loc option) Hashtbl.t = Hashtbl.create 64
 
 (* Whether one statement of the program alone stores the name [n], in the body of a class *)
-let bound_once n =
-  not (!any_stored || !any_own_stored || !late_names || Hashtbl.mem loose n)
+let bound_once ~cls n =
+  let cls = Syntax.Nested.own_name cls in
+  not (!any_stored || !any_own_stored || !any_called || known_name ~first:true cls || !late_names || Hashtbl.mem loose n)
   && Hashtbl.mem class_stored n && List.compare_length_with (Hashtbl.find_all store_places n) 1 = 0
 
 (* argparse sets its results by computed names, on the object the caller gives it if one is given *)
 let own_namespace = ref false
 let computed_std = ref false
-let forget_stored () = List.iter Hashtbl.reset [ any_own; loose; dynamic_classes; getters ]; Hashtbl.reset bases; Hashtbl.reset class_values; Hashtbl.reset own_values; Hashtbl.reset store_places; Hashtbl.reset stored; Hashtbl.reset class_stored; any_stored := false; any_own_stored := false; own_namespace := false; computed_std := false
+let forget_stored () = List.iter Hashtbl.reset [ any_own; loose; dynamic_classes; getters ]; Hashtbl.reset bases; Hashtbl.reset class_values; Hashtbl.reset own_values; Hashtbl.reset store_places; Hashtbl.reset stored; Hashtbl.reset class_stored; any_stored := false; any_own_stored := false; any_called := false; Hashtbl.reset known_stored; Anys.named_known := None; own_namespace := false; computed_std := false
 
 (* Whether the module being read has the classes below the program's for those of loaded modules (Driver.Adapters): the attributes that an
    object of theirs is given are none that typed code asks for *)
@@ -2306,6 +2314,7 @@ let note_stores ~std (body : A.stmt list) =
       (match name.desc, of_self o with
        | A.Constant (A.Str n), c -> store n; give c n
        | _, Some c when not std -> Hashtbl.replace any_own c (); any_own_stored := true
+       | _ when not std && Unreached.is_followed e && (match e.desc with A.Call ({ desc = A.Name _; _ }, _, _) -> true | _ -> false) -> any_called := true
        | _ -> computed ());
       List.iter expr (name :: rest); List.iter (fun (k : A.keyword) -> expr k.value) kws
     | A.Name "setattr" | A.Attribute (_, "__setattr__") -> computed ()   (* (a value, called elsewhere) *)
@@ -2350,6 +2359,26 @@ let note_stores ~std (body : A.stmt list) =
       itself := outer
     | _ -> List.iter (List.iter (stmt ~in_class)) (Ast_walk.blocks s) in
   List.iter (stmt ~in_class:false) body
+
+(* What the flow of types found of the names that are computed (Flow.any_names): the classes whose objects setattr(o, n, v) stores to, those
+   asked for vars(), those that getattr(o, n) reads. The objects of the others have no attribute that the program's text does not show *)
+let know_names (found : ((string * string) list option * (string * string) list option * (string * string) list option) option) =
+  match found with
+  | Some (Some sets, Some dicts, Some reads) ->
+    let names l = List.sort_uniq compare (List.map (fun (_, c) -> Syntax.Nested.own_name c) l) in
+    let sets = names sets in
+    if !why then List.iter (fun (what, l) -> if l <> [] then prerr_endline (Printf.sprintf "a computed name may be an attribute of, %s: %s" what (String.concat ", " l)))
+        [ ("stored", sets); ("vars()", names dicts); ("read", names reads) ];
+    if !any_called || !any_own_stored then begin
+      any_called := false; any_own_stored := false; Hashtbl.reset any_own;
+      List.iter (fun c -> Hashtbl.replace known_stored c ()) sets
+    end;
+    let among l = let known = Hashtbl.create 16 in
+      fun c -> match Hashtbl.find_opt known c with
+        | Some b -> b
+        | None -> let b = List.exists (fun d -> d = c || derives d c) l in Hashtbl.replace known c b; b in
+    Anys.named_known := Some { sets = among sets; dicts = among (names dicts); reads = among (names reads) }
+  | _ -> ()
 
 (* A parameter's default that is no constant (def f(x=[]), def f(x=n * 2)) is one value, made when the
    def runs, which every call without that argument gets:

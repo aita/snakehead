@@ -356,37 +356,37 @@ std::variant<double, Int> Parser::expr(Int p)
 
 Any lambda_closure_0::operator()(Any a, Any b)
 {
-    SNK_DEF("<lambda>", 16, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 16, Any);
 
     // L16: a + b
-    Any tmp_1 = py::dyn::add(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    Any tmp_1 = py::dyn::add(a, b);  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_1::operator()(Any a, Any b)
 {
-    SNK_DEF("<lambda>", 16, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 16, Any);
 
     // L16: a - b
-    Any tmp_1 = py::dyn::sub(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    Any tmp_1 = py::dyn::sub(a, b);  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_2::operator()(Any a, Any b)
 {
-    SNK_DEF("<lambda>", 16, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 16, Any);
 
     // L16: a * b
-    Any tmp_1 = py::dyn::mul(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    Any tmp_1 = py::dyn::mul(a, b);  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_3::operator()(Any a, Any b)
 {
-    SNK_DEF("<lambda>", 16, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 16, Any);
 
     // L16: a / b
-    Any tmp_1 = py::dyn::truediv(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    Any tmp_1 = py::dyn::truediv(a, b);  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -555,7 +555,6 @@ void Token::trace_fields(py::Tracer& t) const
     py::trace(t, this->kind);
     py::trace(t, this->val);
     py::trace(t, this->pos);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Token, "Token", "__main__");
@@ -563,7 +562,6 @@ SNK_CLASS_TABLES(Token, "Token", "__main__");
 void Lexer::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->s);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Lexer, "Lexer", "__main__");
@@ -572,7 +570,6 @@ void Parser::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->toks);
     py::trace(t, this->env);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Parser, "Parser", "__main__");
@@ -630,9 +627,7 @@ static const py::dyn::Method snk_dyn_Token_methods_[] = {
 static const py::dyn::Param snk_dyn_Token_init_[] =
         {{"kind", 0, false}, {"val", 0, false}, {"pos", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Token_{&Token::descriptor, snk_dyn_Token_fields_, 3,
-        snk_dyn_Token_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Token*>(o)->dyn_attrs_; }, snk_dyn_Token_init_,
-        3,
+        snk_dyn_Token_methods_, 2, nullptr, 0, nullptr, snk_dyn_Token_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<Token>(), a[0], a[1], a[2]))); }, "Token.__init__", 0, nullptr, 0,
@@ -666,9 +661,8 @@ static const py::dyn::Field snk_dyn_Lexer_attrs_[] = {
 };
 static const py::dyn::Param snk_dyn_Lexer_init_[] = {{"s", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Lexer_{&Lexer::descriptor, snk_dyn_Lexer_fields_, 1,
-        snk_dyn_Lexer_methods_, 2, snk_dyn_Lexer_attrs_, 2,
-        [](Object* o) -> Any* { return &static_cast<Lexer*>(o)->dyn_attrs_; }, snk_dyn_Lexer_init_,
-        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        snk_dyn_Lexer_methods_, 2, snk_dyn_Lexer_attrs_, 2, nullptr, snk_dyn_Lexer_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Lexer>(), a0_))); },
         "Lexer.__init__", 0, nullptr, 0, &py::dyn::clone_object<Lexer>};
@@ -711,9 +705,7 @@ static const py::dyn::Field snk_dyn_Parser_attrs_[] = {
 };
 static const py::dyn::Param snk_dyn_Parser_init_[] = {{"s", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Parser_{&Parser::descriptor, snk_dyn_Parser_fields_, 2,
-        snk_dyn_Parser_methods_, 3, snk_dyn_Parser_attrs_, 2,
-        [](Object* o) -> Any* { return &static_cast<Parser*>(o)->dyn_attrs_; },
-        snk_dyn_Parser_init_, 1,
+        snk_dyn_Parser_methods_, 3, snk_dyn_Parser_attrs_, 2, nullptr, snk_dyn_Parser_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Parser>(), a0_))); },

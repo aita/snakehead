@@ -11,6 +11,7 @@
 // methods as values; the order arguments are evaluated in.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -41,19 +42,19 @@ SNK_SMALL str Greeter::greet(str name, bool loud)
 }
 
 // L95: def __init__(self, n: int) -> None:
-SNK_SMALL void Plain::init_(Int n)
+SNK_SMALL void Plain::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L98: def add(self, x: int) -> int:
 SNK_SMALL Int Plain::add(Int x)
 {
-    return this->n + x;
+    return py::small(this->n) + x;
 }
 
 // L11: def bump(step: int = 1) -> int:
-SNK_SMALL Int bump(Int step)
+SNK_SMALL Int bump(std::int64_t step)
 {
     features_params_calls::COUNTER += step;
     features_params_calls::COUNTER = py::stored_global<Int>(features_params_calls::COUNTER);
@@ -68,11 +69,11 @@ SNK_SMALL str set_label(str text)
 }
 
 // L23: def sum_all(*xs: int, start: int = 0) -> int:
-Int sum_all(tuple_of<Int> xs, Int start)
+Int sum_all(tuple_of<Int> xs, std::int64_t start)
 {
     SNK_DEF("sum_all", 23, Int);
 
-    Int total = start;
+    Int total = py::small(start);
     for (Int x : xs) {  SNK_POLL(25);
         total += x;  SNK_GC_BIG_WITH(total, xs, total);
     }
@@ -95,10 +96,9 @@ str tag(str name, tuple_of<str> values, str sep, str prefix, str end)
 }
 
 // L34: def divide(a: int, b: int, /, mode: str = "text") -> str:
-SNK_SMALL str divide(Int a, Int b, str mode)
+SNK_SMALL str divide(std::int64_t a, std::int64_t b, str mode)
 {
-    SNK_DEF("divide", 34, str);
-    SNK_ROOTS(a, b, mode, (py::shadow::ErasedWide) held, (str) value_1);
+    SNK_DEF("divide", 34, str);  SNK_ROOTS(mode, (py::shadow::ErasedWide) held, (str) value_1);
 
     auto held = py::divmod_int(a, b);  SNK_KEEP(held); SNK_GC();
     auto& [q, r] = held;  SNK_CHECK(35);
@@ -110,7 +110,7 @@ SNK_SMALL str divide(Int a, Int b, str mode)
             SNK_DROP(mode);
     // L38: return str(a / b)
     double truediv_1{};
-    SNK_REQUIRE(py::truediv(a, b, truediv_1), 38);  SNK_DROP(a, b);
+    SNK_REQUIRE(py::truediv(a, b, truediv_1), 38);
     return py::to_str(truediv_1);
 }
 
@@ -121,7 +121,7 @@ Int step_closure_0::operator()(Int by)
 }
 
 // L41: def make_counter(start: int) -> Callable[[int], int]:
-fn<Int(Int)> make_counter(Int start)
+fn<Int(Int)> make_counter(std::int64_t start)
 {
     SNK_DEF("make_counter", 41, fn<Int(Int)>);
 
@@ -135,11 +135,11 @@ fn<Int(Int)> make_counter(Int start)
 
 Int lambda_closure_1::operator()(Int x)
 {
-    return x + n;
+    return x + py::small(n);
 }
 
 // L52: def make_adder(n: int) -> Callable[[int], int]:
-fn<Int(Int)> make_adder(Int n)
+fn<Int(Int)> make_adder(std::int64_t n)
 {
     SNK_DEF("make_adder", 52, fn<Int(Int)>);
 
@@ -148,11 +148,11 @@ fn<Int(Int)> make_adder(Int n)
 
 Int lambda_closure_2::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("<lambda>", 57, Int);  SNK_ROOTS((Int) result_1, (Int) result_2);
+    SNK_DEF_RECURSIVE("<lambda>", 57, Int);
 
     // L57: f(g(x))
-    Int result_1 = g(x);  SNK_KEEP(result_1); SNK_CHECK_GC(57);
-    Int result_2 = f(result_1);  SNK_KEEP(result_2); SNK_CHECK_GC(57);
+    Int result_1 = g(x);  SNK_CHECK(57); SNK_GC_WITH(result_1);
+    Int result_2 = f(result_1);  SNK_CHECK(57); SNK_GC_WITH(result_2);
     return result_2;
 }
 
@@ -166,12 +166,12 @@ fn<Int(Int)> compose(fn<Int(Int)> f, fn<Int(Int)> g)
 
 Int inner_closure_3::operator()(Int x)
 {
-    acc->value += x * n;
+    acc->value += x * py::small(n);
     return acc->value;
 }
 
 // L60: def outer(n: int) -> int:
-Int outer(Int n)
+Int outer(std::int64_t n)
 {
     SNK_DEF("outer", 60, Int);
 
@@ -207,22 +207,21 @@ Int go_closure_4::operator()(Int k, Int acc)
 }
 
 // L73: def fact(n: int) -> int:
-Int fact(Int n)
+Int fact(std::int64_t n)
 {
     SNK_DEF("fact", 73, Int);
 
     py::Cell<fn<Int(Int, Int)>>* go = py::make<py::Cell<fn<Int(Int, Int)>>>();
-    go->value = py::stored<fn<Int(Int, Int)>>(go, go_closure_4{go});
-            SNK_ROOTS(n, go, (Int) result_1);
+    go->value = py::stored<fn<Int(Int, Int)>>(go, go_closure_4{go});  SNK_ROOTS(go, (Int) result_1);
     // L78: return go(n)
-    Int result_1 = go->value(n, Int(1));  SNK_KEEP(result_1); SNK_DROP(go, n); SNK_CHECK_GC(78);
+    Int result_1 = go->value(Int(n), Int(1));  SNK_KEEP(result_1); SNK_DROP(go); SNK_CHECK_GC(78);
     return result_1;
 }
 
 // L81: def defaults(x: int, scale: int = 10, offset: int = -1) -> int:
-SNK_SMALL Int defaults(Int x, Int scale, Int offset)
+SNK_SMALL std::int64_t defaults(std::int64_t x, std::int64_t scale, std::int64_t offset)
 {
-    return py::own::add<1>(x * scale, offset);
+    return x * scale + offset;
 }
 
 // L102: def apply(f: Callable[[int], int], xs: list[int]) -> list[int]:
@@ -240,12 +239,12 @@ list<Int> apply(fn<Int(Int)> f, list<Int> xs)
 }
 
 // L106: def order(tag_name: str) -> int:
-SNK_SMALL Int order(str tag_name)
+SNK_SMALL std::int64_t order(str tag_name)
 {
-    SNK_DEF("order", 106, Int);
+    SNK_DEF("order", 106, std::int64_t);
 
     py::print("eval", tag_name);  SNK_CHECK(107);
-    return py::len(tag_name);
+    return py::len(tag_name).value();
 }
 
 Int lambda_closure_5::operator()(Int x)
@@ -288,8 +287,8 @@ void main()
             (fn<Int(Int)>) make_counter_1, (Int) result_4, (fn<Int(Int)>) add5, (Int) result_5,
             (fn<Int(Int)>) compose_1, (Int) result_6, (Int) outer_1, (Int) fact_1, (Greeter*) g,
             (str) greet_1, (Plain*) p, (fn<Int(Int)>) method, (Int) result_7, (list<Int>) apply_1,
-            (Int) order_1, (Int) order_2, (fn<Int(Int)>) nested, (Int) result_8, (fn<Int(Int)>) f,
-            (fn<Int(Int, Int)>) mul, (Int) result_9, (Int) result_10);
+            (fn<Int(Int)>) nested, (Int) result_8, (fn<Int(Int)>) f, (fn<Int(Int, Int)>) mul,
+            (Int) result_9, (Int) result_10);
 
     py::stack<Greeter> greeter_obj;  SNK_KEEP(greeter_obj);
     // L112: print(bump(), bump(2), COUNTER, bump())
@@ -373,8 +372,8 @@ void main()
     py::print(apply_1, apply_2);  SNK_DROP(apply_1); SNK_CHECK_GC(127);
 
     // L130: print(order("a") + order("bb"))
-    Int order_1 = features_params_calls::order("a");  SNK_KEEP(order_1); SNK_CHECK(130);
-    Int order_2 = features_params_calls::order("bb");  SNK_KEEP(order_2); SNK_CHECK(130);
+    std::int64_t order_1 = features_params_calls::order("a");  SNK_CHECK(130);
+    std::int64_t order_2 = features_params_calls::order("bb");  SNK_CHECK(130);
     py::print(order_1 + order_2);  SNK_CHECK_GC(130);
 
     fn<Int(Int)> nested = nested_closure_7{};  SNK_KEEP(nested);

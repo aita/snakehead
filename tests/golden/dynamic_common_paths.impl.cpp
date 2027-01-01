@@ -692,9 +692,9 @@ SNK_SMALL Any bound(Any it)
 {
     SNK_DEF("bound", 63, Any);
 
-    static constinit const py::dyn::Site site_next_1{"__next__"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_next_1{"__next__"};
     // L64: return it.__next__
-    Any tmp_1 = py::dyn::getattr(site_next_1, it);  SNK_KEEP(tmp_1); SNK_CHECK_GC(64);
+    Any tmp_1 = py::dyn::getattr(site_next_1, it);  SNK_CHECK(64); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

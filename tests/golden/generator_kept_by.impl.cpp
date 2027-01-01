@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -154,9 +155,9 @@ Iterator<Int>* Holds::items()
 namespace snk::generator_kept_by {
 
 // L8: @cache def cached(n: int) -> Iterator[int]:
-SNK_SMALL Iterator<Int>* _decorated_cached(Int n)
+SNK_SMALL Iterator<Int>* _decorated_cached(std::int64_t n)
 {
-    SNK_DEF("cached", 8, Iterator<Int>*);  SNK_ROOTS(n);
+    SNK_DEF("cached", 8, Iterator<Int>*);
 
     return py::iter_list(list<Int>{n, n + 1, n + 2});
 }
@@ -166,11 +167,11 @@ SNK_SMALL Iterator<Int>* _decorated_cached(Int n)
 namespace snk::generator_kept_by {
 
 // L8: e def cached(n: int) -> Iterator[int]:
-Iterator<Int>* snk_h_cached_cached(Int how, Int n)
+Iterator<Int>* snk_h_cached_cached(std::int64_t how, std::int64_t n)
 {
     SNK_LIB_FRAME(Iterator<Int>*);
 
-    std::pair<Int, Int> key = std::pair<Int, Int>{how, n};  SNK_ROOTS_IN(py::ctx(), n, key);
+    std::pair<Int, Int> key = std::pair<Int, Int>{how, n};  SNK_ROOTS_IN(py::ctx(), key);
 
     if (generator_kept_by::snk_h_cache_cached.contains(key)) {
         generator_kept_by::snk_h_hits_cached += 1;
@@ -195,7 +196,7 @@ Iterator<Int>* snk_h_cached_cached(Int how, Int n)
 }
 
 // L8: def cached(n: int) -> Iterator[int]:
-Iterator<Int>* snk_h_value_cached(Int n)
+Iterator<Int>* snk_h_value_cached(std::int64_t n)
 {
     SNK_LIB_FRAME(Iterator<Int>*);
 
@@ -205,14 +206,13 @@ Iterator<Int>* snk_h_value_cached(Int n)
 }
 
 // L8: def cached(n: int) -> Iterator[int]:
-SNK_SMALL Iterator<Int>* cached(Int n)
+SNK_SMALL Iterator<Int>* cached(std::int64_t n)
 {
-    SNK_DEF("cached", 8, Iterator<Int>*);  SNK_ROOTS((Iterator<Int>*) cached_cached_1);
+    SNK_DEF("cached", 8, Iterator<Int>*);
 
     // L8: cache
-
     Iterator<Int>* cached_cached_1 = generator_kept_by::snk_h_cached_cached(2, n);
-            SNK_KEEP(cached_cached_1); SNK_CHECK_GC(8);
+            SNK_CHECK(8); SNK_GC_WITH(cached_cached_1);
     return cached_cached_1;
 }
 
@@ -242,10 +242,10 @@ SNK_SMALL Iterator<Int>* same(Iterator<Int>* g)
 
 Int step_closure_0::operator()()
 {
-    SNK_DEF("step", 91, Int);  SNK_ROOTS((Int) tmp_1);
+    SNK_DEF("step", 91, Int);
 
     // L92: return next(g)
-    Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(92);
+    Int tmp_1 = py::next_or_stop(g);  SNK_CHECK(92); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -263,10 +263,10 @@ std::pair<Iterator<Int>*, fn<Int()>> captured()
 
 Int step_closure_1::operator()()
 {
-    SNK_DEF("step", 100, Int);  SNK_ROOTS((Int) tmp_1);
+    SNK_DEF("step", 100, Int);
 
     // L101: return next(g)
-    Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(101);
+    Int tmp_1 = py::next_or_stop(g);  SNK_CHECK(101); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

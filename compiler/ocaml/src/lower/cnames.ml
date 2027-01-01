@@ -25,7 +25,7 @@ let eq_other (k : cls) o =
    Snakehead asks so at run time (snakehead::reflected_first: one descriptor compare) for
    objects of a class with subclasses whose __eq__ (or __ne__) is the program's own; elsewhere
    the left operand's is called, with nothing to ask. *)
-(* Whether the program has a record for a host (build(register=...), Register_cpp), whose calls take and give Anys *)
+(* Whether the program has a record for a host (modules in [exports], Register_cpp), whose calls take and give Anys *)
 let registers = ref false
 
 (* Whether values of [c], a value class, go into an Any, in a snakehead::ValueBox *)
@@ -345,6 +345,7 @@ let field_ty (t : ty) =
 (* A raw local's machine integer (the header form's header always includes <cstdint>: Build) *)
 let var_ty (v : var) =
   if v.raw then raw_int ()
+  else if Hashtbl.mem Semantic.Direct_fns.locals v.vid then closure_struct (Hashtbl.find Semantic.Direct_fns.locals v.vid)
   else if v.boxed then "snakehead::Cell<" ^ cty v.vty ^ ">*"   (* shared with a closure *)
   else cty v.vty
 

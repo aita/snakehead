@@ -2383,6 +2383,25 @@ let behind_bridges (cls : cls) (b : cls) (bm : meth) (m : meth) =
   cls.methods <- List.concat_map (fun x -> if x == m then made @ [ renamed ] else [ x ]) cls.methods;
   renamed
 
+(* The bridges that Protocols of typed code want over methods of dynamic code's classes (Types.want_bridge) *)
+let protocol_bridges classes =
+  if Hashtbl.length Types.wanted_bridges > 0 then
+    List.iter (fun ((cls : cls), _, _) ->
+        List.iter (fun (m : meth) ->
+            match Hashtbl.find_opt Types.wanted_bridges (cls.cmod, cls.cname, m.mname) with
+            | None -> ()
+            | Some (md, name, shape) ->
+              let seen = match shape with
+                | Some s -> Some s
+                | None -> Option.bind (List.find_opt (fun (p : cls) -> p.cmod = md && p.cname = name) !all_classes)
+                            (fun p -> Option.map (fun (pm : meth) -> pm.msig) (find_method p m.mname)) in
+              match seen with
+              | Some seen when not (overrides_signature seen m.msig) && not (is_class_level m) && m.mast.type_params = [] && cls.tparams = []
+                               && not (Hashtbl.mem overloads (meth_key m)) && not (is_user_property m)
+                               && widens ~dynamic:true ~stars:(match m.mast.fargs.vararg with Some x -> x.annotation <> None | None -> true) seen m.msig ->
+                ignore (make_bridge cls seen m)
+              | _ -> ()) cls.methods) classes
+
 (* A method a subclass overrides is virtual: same signature (the "may raise" part is checked
    with the effects). *)
 let overrides classes =
@@ -2535,6 +2554,7 @@ let overrides classes =
   if not !Dynamic.found_more then hooks_called classes;
   Dynamic.found_more := false;
   (* (another method's error may be one the next load has not) *)
+  protocol_bridges classes;
   try overrides classes with Syntax.Diag.Error _ when !Dynamic.found_more -> raise Class_consts.Load_again
 
 (* The generic methods of a standard module's classes for dynamic code, which looks a method up by name

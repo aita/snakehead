@@ -10,19 +10,19 @@ file dynamic_quick_functions.cppm dynamic_quick_functions.py
 59 8 class Vec(object):
 102 42 class Loud(Vec):
 113 94 class Shape(object):
-127 100 class Disc(Shape):
-138 106 class Box(Shape):
-149 113 class Odd(object):
-161 167 class Edge(object):
-185 204 class Put(object):
-257 67 show(lambda: v + Vec(1, 0.5))
-278 68 show(lambda: v == Vec(x, y))
-285 78 show(lambda: v)
-306 82 show(lambda: v)
-327 87 u.kind = lambda: "own"
-334 90 w.kind = lambda: "own too"
-341 190 show(lambda: e.a)
-362 191 show(lambda: e.b)
+126 100 class Disc(Shape):
+137 106 class Box(Shape):
+148 113 class Odd(object):
+159 167 class Edge(object):
+182 204 class Put(object):
+253 67 show(lambda: v + Vec(1, 0.5))
+274 68 show(lambda: v == Vec(x, y))
+281 78 show(lambda: v)
+302 82 show(lambda: v)
+323 87 u.kind = lambda: "own"
+330 90 w.kind = lambda: "own too"
+337 190 show(lambda: e.a)
+358 191 show(lambda: e.b)
 file dynamic_quick_functions.impl.cpp dynamic_quick_functions.py
 36 9 def __init__(self, x, y):
 38 10 self.x = x
@@ -277,8 +277,10 @@ g 1670
 1671 238 print([tells(f, Put(5)) for f in (put_two, put_one, get_three, get_two)])
 f 1218 1692 1 <module>
 1696 5 import math
-g 1855
-1856 5 import math
+g 1852
+1853 5 import math
+g 1856
+1857 5 import math
 g 1859
 1860 5 import math
 g 1862
@@ -287,37 +289,35 @@ g 1865
 1866 5 import math
 g 1868
 1869 5 import math
-g 1871
-1872 5 import math
+g 1872
+1873 5 import math
 g 1875
 1876 5 import math
-g 1878
-1879 5 import math
+g 1880
+1881 5 import math
 g 1883
 1884 5 import math
-g 1886
-1887 5 import math
-g 1902
-1903 5 import math
-g 1927
-1928 5 import math
-g 1948
-1949 5 import math
-g 1966
-1967 5 import math
-g 1984
-1985 5 import math
+g 1899
+1900 5 import math
+g 1924
+1925 5 import math
+g 1943
+1944 5 import math
+g 1961
+1962 5 import math
+g 1979
+1980 5 import math
+g 2002
+2003 5 import math
 g 2007
 2008 5 import math
-g 2012
-2013 5 import math
-g 2015
-2016 5 import math
-g 2018
-2019 5 import math
-g 2042
-2043 5 import math
-g 2046
-2047 5 import math
-g 2051
-2052 5 import math
+g 2010
+2011 5 import math
+g 2013
+2014 5 import math
+g 2036
+2037 5 import math
+g 2040
+2041 5 import math
+g 2045
+2046 5 import math

@@ -615,7 +615,6 @@ void Loud::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
     py::trace(t, this->log);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Loud::gc_type{sizeof(Loud), &py::trace_object<Loud>, nullptr, false, 0,
@@ -654,8 +653,7 @@ static const py::dyn::Method snk_dyn_Loud_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Loud_init_[] = {{"n", 0, false}, {"log", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Loud_{&Loud::descriptor, snk_dyn_Loud_fields_, 2,
-        snk_dyn_Loud_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Loud*>(o)->dyn_attrs_; }, snk_dyn_Loud_init_, 2,
+        snk_dyn_Loud_methods_, 3, nullptr, 0, nullptr, snk_dyn_Loud_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::given<py::dyn::Given::Keep>(a[1],
         [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });

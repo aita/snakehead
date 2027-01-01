@@ -67,12 +67,10 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
         ::snk::snakehead_complex::complex* z)
 {
     SNK_DEF("<lambda>", 20, ::snk::snakehead_complex::complex*);
-    SNK_ROOTS((::snk::snakehead_complex::complex*) acos_1);
 
     // L20: cmath.acos(z)
-
     ::snk::snakehead_complex::complex* acos_1 = ::snk::cmath::acos(z);
-            SNK_KEEP(acos_1); SNK_CHECK_GC(20);
+            SNK_CHECK(20); SNK_GC_WITH(acos_1);
     return acos_1;
 }
 
@@ -80,11 +78,10 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
         ::snk::snakehead_complex::complex* z)
 {
     SNK_DEF("<lambda>", 21, ::snk::snakehead_complex::complex*);
-    SNK_ROOTS((::snk::snakehead_complex::complex*) acosh_1);
 
     // L21: cmath.acosh(z)
     ::snk::snakehead_complex::complex* acosh_1 = ::snk::cmath::acosh(z);
-            SNK_KEEP(acosh_1); SNK_CHECK_GC(21);
+            SNK_CHECK(21); SNK_GC_WITH(acosh_1);
     return acosh_1;
 }
 
@@ -92,11 +89,10 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
         ::snk::snakehead_complex::complex* z)
 {
     SNK_DEF("<lambda>", 22, ::snk::snakehead_complex::complex*);
-    SNK_ROOTS((::snk::snakehead_complex::complex*) asin_1);
 
     // L22: cmath.asin(z)
     ::snk::snakehead_complex::complex* asin_1 = ::snk::cmath::asin(z);
-            SNK_KEEP(asin_1); SNK_CHECK_GC(22);
+            SNK_CHECK(22); SNK_GC_WITH(asin_1);
     return asin_1;
 }
 
@@ -104,11 +100,10 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
         ::snk::snakehead_complex::complex* z)
 {
     SNK_DEF("<lambda>", 23, ::snk::snakehead_complex::complex*);
-    SNK_ROOTS((::snk::snakehead_complex::complex*) asinh_1);
 
     // L23: cmath.asinh(z)
     ::snk::snakehead_complex::complex* asinh_1 = ::snk::cmath::asinh(z);
-            SNK_KEEP(asinh_1); SNK_CHECK_GC(23);
+            SNK_CHECK(23); SNK_GC_WITH(asinh_1);
     return asinh_1;
 }
 
@@ -116,11 +111,10 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
         ::snk::snakehead_complex::complex* z)
 {
     SNK_DEF("<lambda>", 24, ::snk::snakehead_complex::complex*);
-    SNK_ROOTS((::snk::snakehead_complex::complex*) atan_1);
 
     // L24: cmath.atan(z)
     ::snk::snakehead_complex::complex* atan_1 = ::snk::cmath::atan(z);
-            SNK_KEEP(atan_1); SNK_CHECK_GC(24);
+            SNK_CHECK(24); SNK_GC_WITH(atan_1);
     return atan_1;
 }
 
@@ -128,11 +122,10 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
         ::snk::snakehead_complex::complex* z)
 {
     SNK_DEF("<lambda>", 25, ::snk::snakehead_complex::complex*);
-    SNK_ROOTS((::snk::snakehead_complex::complex*) atanh_1);
 
     // L25: cmath.atanh(z)
     ::snk::snakehead_complex::complex* atanh_1 = ::snk::cmath::atanh(z);
-            SNK_KEEP(atanh_1); SNK_CHECK_GC(25);
+            SNK_CHECK(25); SNK_GC_WITH(atanh_1);
     return atanh_1;
 }
 
@@ -140,11 +133,10 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
         ::snk::snakehead_complex::complex* z)
 {
     SNK_DEF("<lambda>", 26, ::snk::snakehead_complex::complex*);
-    SNK_ROOTS((::snk::snakehead_complex::complex*) cos_1);
 
     // L26: cmath.cos(z)
     ::snk::snakehead_complex::complex* cos_1 = ::snk::cmath::cos(z);
-            SNK_KEEP(cos_1); SNK_CHECK_GC(26);
+            SNK_CHECK(26); SNK_GC_WITH(cos_1);
     return cos_1;
 }
 
@@ -152,11 +144,10 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
         ::snk::snakehead_complex::complex* z)
 {
     SNK_DEF("<lambda>", 27, ::snk::snakehead_complex::complex*);
-    SNK_ROOTS((::snk::snakehead_complex::complex*) cosh_1);
 
     // L27: cmath.cosh(z)
     ::snk::snakehead_complex::complex* cosh_1 = ::snk::cmath::cosh(z);
-            SNK_KEEP(cosh_1); SNK_CHECK_GC(27);
+            SNK_CHECK(27); SNK_GC_WITH(cosh_1);
     return cosh_1;
 }
 
@@ -164,11 +155,10 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
         ::snk::snakehead_complex::complex* z)
 {
     SNK_DEF("<lambda>", 28, ::snk::snakehead_complex::complex*);
-    SNK_ROOTS((::snk::snakehead_complex::complex*) exp_1);
 
     // L28: cmath.exp(z)
     ::snk::snakehead_complex::complex* exp_1 = ::snk::cmath::exp(z);
-            SNK_KEEP(exp_1); SNK_CHECK_GC(28);
+            SNK_CHECK(28); SNK_GC_WITH(exp_1);
     return exp_1;
 }
 
@@ -176,11 +166,10 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
         ::snk::snakehead_complex::complex* z)
 {
     SNK_DEF("<lambda>", 29, ::snk::snakehead_complex::complex*);
-    SNK_ROOTS((::snk::snakehead_complex::complex*) log_1);
 
     // L29: cmath.log(z)
     ::snk::snakehead_complex::complex* log_1 = ::snk::cmath::log(z, nullptr);
-            SNK_KEEP(log_1); SNK_CHECK_GC(29);
+            SNK_CHECK(29); SNK_GC_WITH(log_1);
     return log_1;
 }
 
@@ -188,11 +177,10 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
         ::snk::snakehead_complex::complex* z)
 {
     SNK_DEF("<lambda>", 30, ::snk::snakehead_complex::complex*);
-    SNK_ROOTS((::snk::snakehead_complex::complex*) log10_1);
 
     // L30: cmath.log10(z)
     ::snk::snakehead_complex::complex* log10_1 = ::snk::cmath::log10(z);
-            SNK_KEEP(log10_1); SNK_CHECK_GC(30);
+            SNK_CHECK(30); SNK_GC_WITH(log10_1);
     return log10_1;
 }
 
@@ -200,11 +188,10 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
         ::snk::snakehead_complex::complex* z)
 {
     SNK_DEF("<lambda>", 31, ::snk::snakehead_complex::complex*);
-    SNK_ROOTS((::snk::snakehead_complex::complex*) sin_1);
 
     // L31: cmath.sin(z)
     ::snk::snakehead_complex::complex* sin_1 = ::snk::cmath::sin(z);
-            SNK_KEEP(sin_1); SNK_CHECK_GC(31);
+            SNK_CHECK(31); SNK_GC_WITH(sin_1);
     return sin_1;
 }
 
@@ -212,11 +199,10 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
         ::snk::snakehead_complex::complex* z)
 {
     SNK_DEF("<lambda>", 32, ::snk::snakehead_complex::complex*);
-    SNK_ROOTS((::snk::snakehead_complex::complex*) sinh_1);
 
     // L32: cmath.sinh(z)
     ::snk::snakehead_complex::complex* sinh_1 = ::snk::cmath::sinh(z);
-            SNK_KEEP(sinh_1); SNK_CHECK_GC(32);
+            SNK_CHECK(32); SNK_GC_WITH(sinh_1);
     return sinh_1;
 }
 
@@ -224,11 +210,10 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
         ::snk::snakehead_complex::complex* z)
 {
     SNK_DEF("<lambda>", 33, ::snk::snakehead_complex::complex*);
-    SNK_ROOTS((::snk::snakehead_complex::complex*) sqrt_1);
 
     // L33: cmath.sqrt(z)
     ::snk::snakehead_complex::complex* sqrt_1 = ::snk::cmath::sqrt(z);
-            SNK_KEEP(sqrt_1); SNK_CHECK_GC(33);
+            SNK_CHECK(33); SNK_GC_WITH(sqrt_1);
     return sqrt_1;
 }
 
@@ -236,11 +221,10 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
         ::snk::snakehead_complex::complex* z)
 {
     SNK_DEF("<lambda>", 34, ::snk::snakehead_complex::complex*);
-    SNK_ROOTS((::snk::snakehead_complex::complex*) tan_1);
 
     // L34: cmath.tan(z)
     ::snk::snakehead_complex::complex* tan_1 = ::snk::cmath::tan(z);
-            SNK_KEEP(tan_1); SNK_CHECK_GC(34);
+            SNK_CHECK(34); SNK_GC_WITH(tan_1);
     return tan_1;
 }
 
@@ -248,11 +232,10 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
         ::snk::snakehead_complex::complex* z)
 {
     SNK_DEF("<lambda>", 35, ::snk::snakehead_complex::complex*);
-    SNK_ROOTS((::snk::snakehead_complex::complex*) tanh_1);
 
     // L35: cmath.tanh(z)
     ::snk::snakehead_complex::complex* tanh_1 = ::snk::cmath::tanh(z);
-            SNK_KEEP(tanh_1); SNK_CHECK_GC(35);
+            SNK_CHECK(35); SNK_GC_WITH(tanh_1);
     return tanh_1;
 }
 
@@ -260,12 +243,11 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
         ::snk::snakehead_complex::complex* z)
 {
     SNK_DEF("<lambda>", 36, ::snk::snakehead_complex::complex*);
-    SNK_ROOTS(z, (::snk::snakehead_complex::complex*) _mul_1);
 
     // L36: z * z
     ::snk::snakehead_complex::complex* _mul_1 =
             z->operator*(std::variant<::snk::snakehead_complex::complex*, double, Int>{
-            std::in_place_index<0>, z});  SNK_KEEP(_mul_1); SNK_DROP(z); SNK_CHECK_GC(36);
+            std::in_place_index<0>, z});  SNK_CHECK(36); SNK_GC_WITH(_mul_1);
     return _mul_1;
 }
 
@@ -276,11 +258,10 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
 
     // L37: 1 / z if z else z
     ::snk::snakehead_complex::complex* value_1;
-            SNK_ROOTS(z, (::snk::snakehead_complex::complex*) _rtruediv_1);
     if (z->snk_u_ZuZubool_Zu()) {
         ::snk::snakehead_complex::complex* _rtruediv_1 =
                 z->snk_u_ZuZurtruediv_Zu(std::variant<double, Int>{std::in_place_index<1>, 1});
-                SNK_KEEP(_rtruediv_1); SNK_CHECK_GC(37);
+                SNK_CHECK(37); SNK_GC_WITH(_rtruediv_1);
         value_1 = _rtruediv_1;
     } else {
         value_1 = z;

@@ -126,8 +126,8 @@ let atoms ns exported (ds : decl list) =
   flush ();
   List.rev !out
 
-(* The names of namespace [ns] that [text] uses (`::ns::Name`), each with whether a `*`
-   follows it (a pointer: a declaration of its class is enough). *)
+(* The names of namespace [ns] that [text] uses (`::ns::Name`), each with whether it is of a pointer, for which a declaration of
+   its class is enough: a `*` follows it, or it is the class of a `member<...>`. *)
 let uses_of ns text =
   let pat = "::" ^ ns ^ "::" in
   let n = String.length text and k = String.length pat in
@@ -139,7 +139,10 @@ let uses_of ns text =
       let name = String.sub text (i + k) (!j - i - k) in
       let e = ref !j in
       while !e < n && text.[!e] = ' ' do incr e done;
-      let pointer = !e < n && text.[!e] = '*' in
+      (* (snakehead::member<C>: a field that is a pointer to an object of C) *)
+      let member = "member<" in
+      let l = String.length member in
+      let pointer = !e < n && (text.[!e] = '*' || (text.[!e] = '>' && i >= l && String.sub text (i - l) l = member)) in
       go !j (if name = "" then acc else (name, pointer) :: acc)
     end
     else go (i + 1) acc in

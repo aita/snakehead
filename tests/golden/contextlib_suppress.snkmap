@@ -31,20 +31,20 @@ file contextlib.impl.cpp ../../stdlib/contextlib.py
 74 301 if exctype is None:
 75 302 return False
 78 303 for e in self._exceptions:
-79 304 if issubclass(exctype, e):
-80 305 return True
-83 306 if excinst is not None and group_size(excinst) >= 0:
-84 307 rest = rest_of(excinst, self._takes)
-86 308 if rest is None:
-87 309 return True
-90 310 raise rest
-92 311 return False
-96 313 def _takes(self, exc: BaseException) -> bool:
-98 314 for e in self._exceptions:
-99 315 if issubclass(type(exc), e):
-100 316 return True
-103 317 return False
-107 34 from snakehead_group_parts import group_size, rest_of
+81 304 if issubclass(exctype, e):
+82 305 return True
+86 306 if excinst is not None and group_size(excinst) >= 0:
+87 307 rest = rest_of(excinst, self._takes)
+89 308 if rest is None:
+90 309 return True
+93 310 raise rest
+95 311 return False
+99 313 def _takes(self, exc: BaseException) -> bool:
+101 314 for e in self._exceptions:
+102 315 if issubclass(type(exc), e):
+103 316 return True
+106 317 return False
+110 34 from snakehead_group_parts import group_size, rest_of
 file contextlib_suppress.cppm contextlib_suppress.py
 31 11 class AppError(Exception):
 39 15 class DiskError(AppError):

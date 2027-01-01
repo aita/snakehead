@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (* The compiler's options, in one table: the command line (Main.parse_opts), the comment `# snakehead: OPTION, ...` at
-   a file's top (docs/design/source-options.md) and the project file's build(...) read their names and values here. *)
+   a file's top (docs/design/source-options.md) and the project file's [build] read their names and values here. *)
 
 (* What an option is about, which says where the comment may have it: a module; what the program does; how it is
    built; its profile, chosen at each build; the machine, or what a command prints. *)
@@ -19,7 +19,7 @@ type t = {
   values : values;
   scope : scope;
   cpp : bool;  (** of a program compiled to C++ alone *)
-  key : string option;  (** as build(...) in the project file has it *)
+  key : string option;  (** as [build] of the project file has it *)
   internal : bool;  (** for work on the compiler and its tests: the command line has it as -X NAME[=VALUE] *)
 }
 
@@ -38,42 +38,45 @@ let hash_seed_of_text s =
   else None
 
 let table =
-  [ valued Of_module "dynamic" (Flag_or "the names of modules") ~key:"dynamic=True"; valued Of_module "pedantic" Switch ~key:"pedantic=True" ]
+  [ valued Of_module "dynamic" (Flag_or "the names of modules") ~key:"dynamic = true in [build]"; valued Of_module "pedantic" Switch ~key:"pedantic = true in [lints]" ]
   @ List.map (fun (k : Diag.kind) -> valued Of_module (k.name ^ "-warnings") (One [ "error"; "warn"; "off" ])) Diag.kinds
   @ [
-    valued Meaning "int" (One [ "big"; "native"; "64"; "32" ]) ~key:"int=...";
-    valued Meaning "open-exports" (Flag_or "the names of modules") ~key:"open_exports=True";
-    valued Meaning "threads" (One [ "racy"; "atomic"; "always" ]) ~cpp:true ~key:"threads=\"racy\"";   (* (always: a test's) *)
+    valued Meaning "int" (One [ "big"; "native"; "64"; "32" ]) ~key:"int in [build]";
+    valued Meaning "open-exports" (Flag_or "the names of modules") ~key:"open = true in [exports]";
+    valued Meaning "threads" (One [ "racy"; "atomic"; "always" ]) ~cpp:true ~key:"threads = \"racy\" in [build]";   (* (always: a test's) *)
     (* the form a program is built in (docs/design/build-kinds.md) *)
-    flag Build "vm" ~key:"vm=True";
-    flag Build "standalone" ~key:"standalone=True";
-    valued Build "target" (One [ "wasm" ]) ~key:"target=\"wasm\"";
-    valued Build "gc" (One [ "mini"; "incremental"; "default" ]) ~key:"gc=...";
-    valued Build "c-libs" (One [ "auto"; "system"; "static"; "source" ]) ~key:"c_libs=...";
-    flag Build "static-cxx" ~cpp:true ~key:"static_cxx=True";
-    flag Build "separate-methods" ~cpp:true ~key:"separate_methods=True";
-    valued Build "cxx-modules" Switch ~cpp:true ~key:"cxx_modules=True";
-    valued Build "hash-seed" (Text "a number, 0 to 4294967295") ~cpp:true ~key:"hash_seed=...";
+    flag Build "vm" ~key:"vm = true in [build]";
+    flag Build "standalone" ~key:"standalone = true in [build]";
+    valued Build "target" (One [ "wasm" ]) ~key:"target = \"wasm\" in [build]";
+    valued Build "gc" (One [ "mini"; "incremental"; "default" ]) ~key:"gc in [build]";
+    valued Build "c-libs" (One [ "auto"; "system"; "static"; "source" ]) ~key:"c-libs in [build]";
+    flag Build "static-cxx" ~cpp:true ~key:"static-cxx = true in [build]";
+    flag Build "separate-methods" ~cpp:true ~key:"separate-methods = true in [profile.release]";
+    valued Build "cxx-modules" Switch ~cpp:true ~key:"cxx-modules = true in [build]";
+    valued Build "hash-seed" (Text "a number, 0 to 4294967295") ~cpp:true ~key:"hash-seed in [build]";
     internal (flag Build "no-eager-free" ~cpp:true);
     internal (flag Build "assert-ranges" ~cpp:true);
-    internal (flag Build "host-threads" ~key:"host_threads=True");
-    internal (flag Build "host-shares" ~key:"host_shares=True");
-    internal (flag Build "host-enters" ~key:"host_enters=True");
-    flag Profile "release" ~cpp:true ~key:"release=True";
+    internal (flag Build "host-threads" ~key:"threads = true in [host]");
+    internal (flag Build "host-shares" ~key:"shares = true in [host]");
+    internal (flag Build "host-enters" ~key:"enters = true in [host]");
+    valued Profile "profile" (Text "a profile's name") ~cpp:true ~key:"profile in [build]";
+    flag Profile "release" ~cpp:true ~key:"profile = \"release\" in [build]";
     flag Profile "dev" ~cpp:true;
-    valued Profile "size" (One [ "small"; "normal" ]) ~cpp:true ~key:"size=...";
+    valued Profile "size" (One [ "small"; "normal" ]) ~cpp:true ~key:"opt-level = \"s\" in [profile.release]";
     flag Profile "debug-checks" ~cpp:true;
     flag Profile "no-debug" ~cpp:true;
     flag Machine "native";
     flag Machine "lib";
-    valued Machine "pack" (Several [ "file"; "appimage"; "app" ]) ~key:"pack=...";
+    valued Machine "pack" (Several [ "file"; "appimage"; "app" ]) ~key:"pack in [build]";
     valued Machine "project" (Text "a project file");
+    valued Machine "bin" (Text "a program that the project file names");
+    valued Machine "config" (Text "a setting of the project file: KEY=VALUE, as in TOML");
     valued Machine "build-dir" (Text "a directory");
     valued Machine "cc" (Text "a C++ compiler") ~cpp:true;
     valued Machine "runtime" (Text "a directory");
     valued Machine "shvm" (Text "a VM");
     valued Machine "device" (Text "a command");
-    valued Machine "cpu" (Text "a processor's name") ~cpp:true ~key:"cpu=...";
+    valued Machine "cpu" (Text "a processor's name") ~cpp:true ~key:"cpu in [profile.release]";
     flag Machine "pgo" ~cpp:true;
     valued Machine "pgo-generate" (Flag_or "a file");
     flag Machine "no-interrupt-checks" ~cpp:true;
@@ -91,7 +94,7 @@ let table =
        valued Machine "dump-cpp-tree" (Text "a file");
        valued Machine "uses" (Text "a file");
        valued Machine "library-cpp" (Text "a kind of the library's C++");
-       valued Machine "no-opt" (Flag_or "the rewrites' names") ~key:"opt=..." ]
+       valued Machine "no-opt" (Flag_or "the rewrites' names") ~key:"opt in [build]" ]
      @ List.map (flag Machine) [ "for-tests"; "from-hir"; "analyse"; "host-glue"; "value-classes"; "ast-compare"; "no-ast-compare"; "no-relations"; "emit-annotated"; "unit" ])
 
 let find name = List.find_opt (fun o -> o.name = name) table
@@ -107,7 +110,7 @@ let says o value =
   let value = Option.value value ~default:"on" in
   match o.name with
   | "native" -> ("vm", "off")
-  | "dev" -> ("release", "off")
+  | "release" | "dev" -> ("profile", o.name)
   | n -> (n, value)
 let subject o = fst (says o None)
 
@@ -235,7 +238,7 @@ let of_words (words : (Ast.loc * string) list) : word list =
       | Some ({ scope = (Profile | Machine) as scope; _ } as o) ->
         error loc "%s is no option of the source, %s: give %s on the command line%s" name
           (if scope = Profile then "as the same program is built both ways" else "but of the machine or of one command")
-          (as_given o None) (match o.key with Some k -> Printf.sprintf ", or build(%s) in snakehead.build" k | None -> "")
+          (as_given o None) (match o.key with Some k -> Printf.sprintf ", or write %s of snakehead.toml" k | None -> "")
       | Some o ->
         let more, rest = match o.values, value with
           | Several vs, Some _ ->
@@ -297,7 +300,7 @@ let speaks text =
   else
     let j = blanks (i + n) in
     let colon = j < String.length text && text.[j] = ':' in
-    if not colon && j = i + n && j < String.length text then None   (* (snakehead.build, snakehead's) *)
+    if not colon && j = i + n && j < String.length text then None   (* (snakehead.toml, snakehead's) *)
     else let k = blanks (if colon then j + 1 else j) in Some (colon, String.sub text k (String.length text - k))
 
 (* The places of a source where a # has that word after it: in a comment, or a str that looks like one *)
@@ -387,7 +390,7 @@ let set_warnings (s : Diag.settings) o value =
 (* Whether it is what the compiler does with no option *)
 let is_default o value =
   match says o value with
-  | ("int", "big") | ("threads", "atomic") | ("gc", "default") | ("c-libs", "auto") | ("size", "normal") | (("cxx-modules" | "pedantic" | "release" | "vm"), "off") -> true
+  | ("int", "big") | ("threads", "atomic") | ("gc", "default") | ("c-libs", "auto") | ("size", "normal") | (("cxx-modules" | "pedantic" | "vm"), "off") | ("profile", "dev") -> true
   | about, answer when String.ends_with ~suffix:"-warnings" about ->
     (match Diag.tag_named (String.sub about 0 (String.length about - 9)) with
      | Some tag -> Diag.mode_name (Diag.kind_of tag).default = answer

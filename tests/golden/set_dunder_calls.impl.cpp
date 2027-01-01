@@ -25,10 +25,10 @@ using py::Int, py::KeyError, py::ValueError, py::list, py::set, py::str;
 constexpr const char* snk_file_ = "set_dunder_calls.py";
 
 // L8: def __init__(self, n: int, h: int) -> None:
-SNK_SMALL void K::init_(Int n, Int h)
+SNK_SMALL void K::init_(std::int64_t n, std::int64_t h)
 {
-    this->n = py::stored<Int>(this, n);
-    this->h = py::stored<Int>(this, h);
+    this->n = n;
+    this->h = h;
 }
 
 // L12: def __hash__(self) -> int:
@@ -41,7 +41,7 @@ Int K::hash_()
         // L15: raise ValueError("no hash")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("no hash"))), 15);
     }
-    return this->h;
+    return py::small(this->h);
 }
 
 // L18: def __eq__(self, other: object) -> bool:

@@ -135,7 +135,7 @@ g 469
 470 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_dynamic_pop.cppm threads_dynamic_pop.py
 30 39 class Same:
-74 73 print(k, len(ITEMS), sorted(ITEMS, key=lambda x: int(x)) == ALL)
+73 73 print(k, len(ITEMS), sorted(ITEMS, key=lambda x: int(x)) == ALL)
 file threads_dynamic_pop.impl.cpp threads_dynamic_pop.py
 31 40 def __init__(self, n):
 33 41 self.n = n
@@ -211,9 +211,9 @@ f 381 487 66 main
 552 82 main()
 f 491 553 1 <module>
 557 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
-g 608
-609 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
-g 612
-613 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
-g 615
-616 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
+g 607
+608 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
+g 611
+612 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
+g 614
+615 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so

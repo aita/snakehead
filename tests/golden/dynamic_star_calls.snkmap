@@ -424,7 +424,7 @@ file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 44 362 self._snk_function = function
 46 363 self._snk_it = iter(iterable) if self._snk_items is None else None
 57 365 def __iter__(self):
-59 366 return self if self._snk_items is None else self._snk_items   # (the runtime's own, which goes on where this does)
+59 366 return self
 63 368 def __next__(self):
 68 369 if self._snk_items is not None:
 72 370 return next(self._snk_items)
@@ -597,31 +597,31 @@ l 587 588
 669 130 ids.append(name)
 674 131 return ids
 682 15 def _is_start(c):
-690 16 return c == "_" or c.isascii() and c.isalpha()
-707 19 def _is_id(c):
-715 20 return c == "_" or c.isascii() and c.isalnum()
-736 12 from _dyn_ascii import ascii
-740 0 
-747 23 _nothing = {}
-750 91 def substitute(self, mapping=_nothing, /, **kws):
-753 104 def safe_substitute(self, mapping=_nothing, /, **kws):
-759 12 from _dyn_ascii import ascii
-g 876
-877 12 from _dyn_ascii import ascii
-g 879
-880 12 from _dyn_ascii import ascii
-g 882
-883 12 from _dyn_ascii import ascii
-g 885
-886 12 from _dyn_ascii import ascii
-g 888
-889 12 from _dyn_ascii import ascii
+699 16 return c == "_" or c.isascii() and c.isalpha()
+716 19 def _is_id(c):
+733 20 return c == "_" or c.isascii() and c.isalnum()
+754 12 from _dyn_ascii import ascii
+758 0 
+765 23 _nothing = {}
+768 91 def substitute(self, mapping=_nothing, /, **kws):
+771 104 def safe_substitute(self, mapping=_nothing, /, **kws):
+777 12 from _dyn_ascii import ascii
 g 894
 895 12 from _dyn_ascii import ascii
+g 897
+898 12 from _dyn_ascii import ascii
 g 900
 901 12 from _dyn_ascii import ascii
 g 903
 904 12 from _dyn_ascii import ascii
+g 906
+907 12 from _dyn_ascii import ascii
+g 912
+913 12 from _dyn_ascii import ascii
+g 918
+919 12 from _dyn_ascii import ascii
+g 921
+922 12 from _dyn_ascii import ascii
 file dynamic_star_calls.cppm dynamic_star_calls.py
 34 18 class C:
 64 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))

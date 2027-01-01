@@ -3978,31 +3978,32 @@ g 5543
 file std_socket_typed.cppm std_socket_typed.py
 file std_socket_typed.impl.cpp std_socket_typed.py
 31 6 def serve(srv: socket.socket) -> None:
-35 7 conn, addr = srv.accept()
-37 8 with conn:
-38 9 while True:
-39 10 data = conn.recv(1000)
-40 11 if not data:
-41 12 break
-43 13 conn.sendall(data.upper())
-l 37 45
-f 32 46 6 serve
-49 2 import socket
-64 16 srv = socket.create_server(("127.0.0.1", 0))
-72 17 t = threading.Thread(target=serve, args=(srv,))
-80 18 t.start()
-82 19 name = srv.getsockname()
-84 20 assert isinstance(name, tuple)
-89 21 port = name[1]
-94 22 assert isinstance(port, int)
-99 23 c = socket.create_connection(("127.0.0.1", port), timeout=5)
-107 24 c.sendall(b"hello")
-110 25 print(c.recv(100))
-112 26 c.shutdown(socket.SHUT_WR)
-115 27 print(c.recv(100), c.family, repr(c.family), repr(c.type), c.gettimeout())
-127 28 t.join()
-128 29 c.close()
-129 30 srv.close()
-131 31 print(repr(c))
-f 50 134 1 <module>
-138 2 import socket
+36 7 conn, addr = srv.accept()
+38 8 with conn:
+41 9 while True:
+42 10 data = conn.recv(1000)
+43 11 if not data:
+44 12 break
+46 13 conn.sendall(data.upper())
+l 40 48
+50 8 with conn:
+f 32 51 6 serve
+54 2 import socket
+69 16 srv = socket.create_server(("127.0.0.1", 0))
+77 17 t = threading.Thread(target=serve, args=(srv,))
+85 18 t.start()
+87 19 name = srv.getsockname()
+89 20 assert isinstance(name, tuple)
+94 21 port = name[1]
+99 22 assert isinstance(port, int)
+104 23 c = socket.create_connection(("127.0.0.1", port), timeout=5)
+112 24 c.sendall(b"hello")
+115 25 print(c.recv(100))
+117 26 c.shutdown(socket.SHUT_WR)
+120 27 print(c.recv(100), c.family, repr(c.family), repr(c.type), c.gettimeout())
+132 28 t.join()
+133 29 c.close()
+134 30 srv.close()
+136 31 print(repr(c))
+f 55 139 1 <module>
+143 2 import socket

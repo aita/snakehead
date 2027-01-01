@@ -8,6 +8,7 @@
 // A name that every break of a loop and the loop's else give a value has one after the loop.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -25,13 +26,13 @@ using py::Int, py::list, py::str;
 export namespace snk::loop_else_assigned {
 
 // L5: def index(xs: list[int], u: int) -> int:
-Int index(list<Int> xs, Int u);
+std::int64_t index(list<Int> xs, std::int64_t u);
 
 // L15: def first(xs: list[str], prefix: str) -> str:
 str first(list<str> xs, str prefix);
 
 // L24: def nested(rows: list[list[int]], n: int) -> str:
-str nested(list<list<Int>> rows, Int n);
+str nested(list<list<Int>> rows, std::int64_t n);
 
 // L41: def halves(n: int) -> tuple[int, int]:
 std::pair<Int, Int> halves(Int n);

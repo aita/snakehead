@@ -10,7 +10,7 @@
 // base's own calls find it.
 module;
 
-#include <variant>
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module generic_base_override_bare;
@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::generic_base_override_bare {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::generic_base_override_bare
 
@@ -30,29 +30,40 @@ export namespace snk::generic_base_override_bare {
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<std::variant<Int, str>> xs = py::unfilled<list<std::variant<Int, str>>>();
-    Any dyn_attrs_{};
+    list<Int> xs = py::unfilled<list<Int>>();
 
     // L8: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L11: def _put(self, item: T) -> None:
-    SNK_SMALL void _put(std::variant<Int, str> item);
+    virtual void _put(Int item);
 
     // L14: def put(self, item: T) -> None:
-    SNK_SMALL void put(Any item);
+    SNK_SMALL void put(std::int64_t item);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L7: class Base[T]:
+struct snk_u_BaseZd901 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<str> xs = py::unfilled<list<str>>();
+
+    // L8: def __init__(self) -> None:
+    SNK_SMALL void init_();
+
+    // L11: def _put(self, item: T) -> None:
+    virtual void _put(str item);
 
     // L14: def put(self, item: T) -> None:
-    SNK_SMALL void snk_h_ov200_put(Int item);
-
-    // L14: def put(self, item: T) -> None:
-    SNK_SMALL void snk_h_ov250_put(str item);
+    SNK_SMALL void put(str item);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L18: class Middle[T](Base[T]):
-struct Middle : Base {
+struct Middle : snk_u_BaseZd901 {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
@@ -65,7 +76,7 @@ struct Numbers : Base {
     static const py::Descriptor descriptor;
 
     // L23: def _put(self, item):
-    SNK_SMALL void _put(Int item);
+    SNK_SMALL void _put(Int item) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -76,7 +87,7 @@ struct Texts : Middle {
     static const py::Descriptor descriptor;
 
     // L28: def _put(self, item):
-    SNK_SMALL void _put(str item);
+    SNK_SMALL void _put(str item) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -85,15 +96,14 @@ struct Texts : Middle {
 struct Pairs : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L33: def shown(self, key: K, value: V) -> str:
     virtual str shown(str key, Int value);
 
     // L36: def text(self, key: K, value: V) -> str:
-    SNK_SMALL str text(str key, Int value);
+    SNK_SMALL str text(str key, std::int64_t value);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L40: class Own(Pairs[str, int]):

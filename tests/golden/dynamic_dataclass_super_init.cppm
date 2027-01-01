@@ -33,9 +33,8 @@ inline constexpr const char* snk_file_ = "dynamic_dataclass_super_init.py";
 struct Counted : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L13: @dataclass
@@ -44,7 +43,6 @@ struct Post : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int k{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(Int k);
@@ -91,7 +89,6 @@ struct Pair : Object {
     static const py::Descriptor descriptor;
     Int a{};
     str b{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(Int a, str b = "b");

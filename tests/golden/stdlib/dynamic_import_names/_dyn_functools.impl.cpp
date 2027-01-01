@@ -232,10 +232,10 @@ SNK_SMALL str singledispatch::repr_()
 // L203: lambda f:
 Any lambda_closure_0::operator()(Any f)
 {
-    SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS((Any) register_1);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L203: self.register(cls, f)
-    Any register_1 = self_->register_(cls, f);  SNK_KEEP(register_1); SNK_CHECK_GC(203);
+    Any register_1 = self_->register_(cls, f);  SNK_CHECK(203); SNK_GC_WITH(register_1);
     return register_1;
 }
 

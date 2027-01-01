@@ -53,10 +53,10 @@ SNK_SMALL str Plain::twice()
 // L10: def name(i: int) -> str:
 SNK_SMALL str name(Int i)
 {
-    SNK_DEF("name", 10, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("name", 10, str);
 
     // L11: return "key" + str(i)
-    str value_1 = py::format("key", i);  SNK_KEEP(value_1); SNK_CHECK_GC(11);
+    str value_1 = py::format("key", i);  SNK_CHECK(11); SNK_GC_WITH(value_1);
     return value_1;
 }
 

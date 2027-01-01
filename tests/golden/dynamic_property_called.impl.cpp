@@ -92,9 +92,9 @@ SNK_SMALL Any add(Any x, Any y)
     }
     static constexpr py::Function fn_{"add", snk_file_, 4};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS((Any) tmp_1);
+    SNK_ENTER();
     // L5: return x + y
-    Any tmp_1 = py::dyn::add(x, y);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
+    Any tmp_1 = py::dyn::add(x, y);  SNK_CHECK(5); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -191,7 +191,6 @@ void lambda_closure_0::trace_fields(py::Tracer& t) const
 void C::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(C, "C", "__main__");
@@ -225,8 +224,7 @@ static const py::dyn::Field snk_dyn_C_attrs_[] = {
 };
 static const py::dyn::Param snk_dyn_C_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, snk_dyn_C_fields_, 1,
-        snk_dyn_C_methods_, 1, snk_dyn_C_attrs_, 2,
-        [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, snk_dyn_C_init_, 1,
+        snk_dyn_C_methods_, 1, snk_dyn_C_attrs_, 2, nullptr, snk_dyn_C_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<C>(), a0_))); },

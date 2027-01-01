@@ -24,9 +24,9 @@ using py::Int, py::dict, py::list, py::str;
 constexpr const char* snk_file_ = "complex_values.py";
 
 // L10: def mandel(c: complex) -> int:
-Int mandel(::snk::snakehead_complex::complex* c)
+std::int64_t mandel(::snk::snakehead_complex::complex* c)
 {
-    SNK_DEF("mandel", 10, Int);
+    SNK_DEF("mandel", 10, std::int64_t);
     SNK_ROOTS(c, (::snk::snakehead_complex::complex*) z,
             (::snk::snakehead_complex::complex*) _mul_1);
 
@@ -39,7 +39,7 @@ Int mandel(::snk::snakehead_complex::complex* c)
             //          return i
             double _abs_1 = z->snk_u_ZuZuabs_Zu();  SNK_CHECK(13);
             if (_abs_1 > 2) {
-                return py::small(i);
+                return i;
             }
             // L15: z = z * z + c
             ::snk::snakehead_complex::complex* _mul_1 =
@@ -102,7 +102,7 @@ void snk_h_top()
                     (str) held7_7, (str) held7_8, (str) held7_9,
                     (::snk::snakehead_complex::complex*) held7_10,
                     (::snk::snakehead_complex::complex*) held7_11,
-                    (::snk::snakehead_complex::complex*) held7_12, (Int) sum_of_comp);
+                    (::snk::snakehead_complex::complex*) held7_12);
     // L3: a = 1.5 - 2j
     ::snk::snakehead_complex::complex* _rsub_1 =
             ::snk::snakehead_complex::imaginary(2.0)->snk_u_ZuZursub_Zu(
@@ -231,7 +231,7 @@ void snk_h_top()
 
     // L19: print(sum(mandel(complex(x / 40 - 2, y / 20 - 1)) for x in range(120) for y in
     //         range(40)))
-    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+    std::int64_t sum_of_comp = 0;
 
     for (std::int64_t x = 0; x < 120; ) {  SNK_GC_POLL(19);
 
@@ -250,8 +250,8 @@ void snk_h_top()
                             std::variant<::snk::snakehead_complex::complex*, double, Int,
                             std::monostate>{std::in_place_index<1>, py::truediv(y, 20) - 1.0});
                             SNK_CHECK(19);
-                    Int mandel_1 = complex_values::mandel(make_2);  SNK_CHECK(19);
-                    sum_of_comp += mandel_1;  SNK_KEEP(sum_of_comp);
+                    std::int64_t mandel_1 = complex_values::mandel(make_2);  SNK_CHECK(19);
+                    sum_of_comp += mandel_1;
                 }
             }
         }

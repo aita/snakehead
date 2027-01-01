@@ -46,9 +46,9 @@ str P::str_()
 {
     SNK_DEF("__str__", 8, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((str) value_1);
+    py::Unrooted unrooted_;
     // L9: return f"P{n}"
-    str value_1 = py::format("P", print_top_order::n);  SNK_KEEP(value_1); SNK_CHECK_GC(9);
+    str value_1 = py::format("P", print_top_order::n);  SNK_CHECK(9); SNK_GC_WITH(value_1);
     return value_1;
 }
 

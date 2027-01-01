@@ -202,38 +202,53 @@ g 574
 1311 0 
 file dynamic_deepcopy_fields.cppm dynamic_deepcopy_fields.py
 27 7 class K:
-40 12 class T:
+53 12 class T:
 file dynamic_deepcopy_fields.impl.cpp dynamic_deepcopy_fields.py
 26 8 def __init__(self, a):
 28 9 self.a = a
-32 13 def __init__(self):
-39 14 self.ints = {"a": 1}
-43 15 self.lists = {"a": [1]}
-48 16 self.objects = {"a": K(1)}
-53 17 self.inner = [{"a": K(2)}]
-58 18 self.pair = (1, {"b": [2]})
-64 19 self.some = {1, 2}
-67 20 self.plain = [1, 2]
-f 33 69 13 __init__
-72 23 def main(how):
-88 24 a = T()
-90 25 b = how(a)
-93 26 b.lists["a"].append("s")
-96 27 b.objects["a"].a = 2.5
-101 28 b.ints["c"] = None
-103 29 print(a.ints, a.lists, a.objects["a"].a, a.inner[0]["a"].a, a.pair, a.some, a.plain)
-118 30 print(b.ints, b.lists, b.objects["a"].a, b.inner[0]["a"].a, b.pair, b.some, b.plain)
-133 31 print(a.lists is b.lists, len(b.ints), sorted(b.ints))
-f 73 141 23 main
-144 4 import copy
-153 34 mixed = [1, "a", None]
-160 35 main(copy.deepcopy)
-g 166
-167 35 main(copy.deepcopy)
-172 36 print(copy.deepcopy(T()).objects["a"].a)
-f 145 184 1 <module>
-188 4 import copy
-g 244
+32 8 def __init__(self, a):
+34 9 self.a = a
+38 13 def __init__(self):
+45 14 self.ints = {"a": 1}
+49 15 self.lists = {"a": [1]}
+54 16 self.objects = {"a": K(1)}
+59 17 self.inner = [{"a": K(2)}]
+64 18 self.pair = (1, {"b": [2]})
+70 19 self.some = {1, 2}
+73 20 self.plain = [1, 2]
+f 39 75 13 __init__
+78 13 def __init__(self):
+85 14 self.ints = {"a": 1}
+89 15 self.lists = {"a": [1]}
+94 16 self.objects = {"a": K(1)}
+99 17 self.inner = [{"a": K(2)}]
+104 18 self.pair = (1, {"b": [2]})
+110 19 self.some = {1, 2}
+113 20 self.plain = [1, 2]
+f 79 115 13 __init__
+118 23 def main(how):
+134 24 a = T()
+136 25 b = how(a)
+140 26 b.lists["a"].append("s")
+143 27 b.objects["a"].a = 2.5
+151 28 b.ints["c"] = None
+153 29 print(a.ints, a.lists, a.objects["a"].a, a.inner[0]["a"].a, a.pair, a.some, a.plain)
+170 30 print(b.ints, b.lists, b.objects["a"].a, b.inner[0]["a"].a, b.pair, b.some, b.plain)
+187 31 print(a.lists is b.lists, len(b.ints), sorted(b.ints))
+f 119 195 23 main
+198 4 import copy
+207 34 mixed = [1, "a", None]
+214 35 main(copy.deepcopy)
+g 220
+221 35 main(copy.deepcopy)
+226 36 print(copy.deepcopy(T()).objects["a"].a)
+f 199 241 1 <module>
 245 4 import copy
-g 267
-268 4 import copy
+g 331
+332 4 import copy
+g 349
+350 4 import copy
+g 375
+376 4 import copy
+g 404
+405 4 import copy

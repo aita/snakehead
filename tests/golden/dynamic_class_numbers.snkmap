@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file dynamic_class_numbers.cppm dynamic_class_numbers.py
 30 6 class Numbers(object):
-47 46 class Made(object):
-58 56 class Stored(object):
+46 46 class Made(object):
+56 56 class Stored(object):
 file dynamic_class_numbers.impl.cpp dynamic_class_numbers.py
 29 31 def all(self):
 42 32 return [self.bits, self.top, self.scale, self.third, self.down, self.rest, self.halves, self.left, self.zero, self.minus, self.huge,
@@ -69,7 +69,7 @@ f 193 204 60 read
 398 66 print(Stored().read())
 f 208 400 1 <module>
 404 0 
-g 457
-g 460
+g 458
+g 461
 g 570
-g 601
+g 600

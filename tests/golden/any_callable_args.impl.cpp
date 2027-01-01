@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::any_callable_args {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::TypeError, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Object, py::TypeError, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "any_callable_args.py";
 
@@ -47,15 +47,15 @@ SNK_SMALL Int twice(fn<Int(Int)> f, Int x)
 }
 
 // L11: def maybe(f: Callable[[str], None] | None) -> str:
-SNK_SMALL str maybe(Any f)
+SNK_SMALL str maybe(fn<void(str)> f)
 {
-    SNK_DEF("maybe", 11, str);  SNK_ROOTS(f);
+    SNK_DEF("maybe", 11, str);
 
-    if (f.is_none()) {
+    if (f == none) {
         return "none";
     }
-            SNK_GC();
-    py::dyn::call(f, {py::box(str("called"))});  SNK_DROP(f); SNK_CHECK_GC(14);
+            SNK_ROOTS(f);
+    f("called");  SNK_DROP(f); SNK_CHECK_GC(14);
     return "some";
 }
 
@@ -71,45 +71,36 @@ str lambda_closure_1::operator()(str n)
     return py::format("<", n, ">");
 }
 
-Any lambda_closure_2::operator()(Any s)
+void lambda_closure_2::operator()(str s)
 {
-    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) part_none);
+    SNK_DEF("<lambda>", 32, void);
 
-    // L32: print(s)
-    py::print(s);  SNK_CHECK_GC(32);
-    Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
-    return part_none;
+    py::print(s);  SNK_CHECK(32);
 }
 
 // L26: def main() -> None:
 void main()
 {
     SNK_DEF("main", 26, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (Any) say, (fn<Int(fn<Int(Int)>, Int)>) t, (fn<str(Any)>) m,
-            (const py::Descriptor*) b, (fn<Int(Int)>) double_, (fn<str(str)>) show, (Int) result_1,
-            (Any) tmp_1, (str) result_2, (Any) tmp_2, (str) result_3, (Any) tmp_3,
-            (py::shadow::ErasedWide) held, (Any) r, (Box*) tcall_value,
-            (const py::Descriptor*) tcall_type, (str) tcall_arg0, (Box*) x);
+    SNK_ROOTS((py::stack<Box>) box_obj, (fn<Int(fn<Int(Int)>, Int)>) t, (fn<str(fn<void(str)>)>) m,
+            (const py::Descriptor*) b, (fn<Int(Int)>) double_, (fn<str(str)>) show,
+            (fn<void(str)>) say, (Int) result_1, (Any) tmp_1, (str) result_2, (Any) tmp_2,
+            (str) result_3, (Any) tmp_3, (py::shadow::ErasedWide) held, (Any) r, (Box*) tcall_value,
+            (const py::Descriptor*) tcall_type, (str) tcall_arg0);
 
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    Any say = py::dyn::unbound();  SNK_KEEP(say);
     fn<Int(fn<Int(Int)>, Int)> t = any_callable_args::twice;  SNK_KEEP(t);
-    fn<str(Any)> m = any_callable_args::maybe;  SNK_KEEP(m);
+    fn<str(fn<void(str)>)> m = any_callable_args::maybe;  SNK_KEEP(m);
     const py::Descriptor* b = &Box::descriptor;  SNK_KEEP(b);
     fn<Int(Int)> double_ = lambda_closure_0{};  SNK_KEEP(double_);
     fn<str(str)> show = lambda_closure_1{};  SNK_KEEP(show);
-    say = py::dyn::function(fn<Any(Any)>(lambda_closure_2{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"s", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1}; return &info;
-            }(), [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-            });  SNK_KEEP(say); SNK_CHECK_GC(32);
+    fn<void(str)> say = lambda_closure_2{};  SNK_KEEP(say);
     // L33: for r in (t(double, 5), m(None), m(say)):
     //          if isinstance(r, (int, str)):
     //              print(r)
     Int result_1 = t(double_, Int(5));  SNK_KEEP(result_1); SNK_CHECK_GC(33);
     Any tmp_1 = py::box(result_1);  SNK_KEEP(tmp_1); SNK_GC();
-    str result_2 = m(Any());  SNK_KEEP(result_2); SNK_CHECK_GC(33);
+    str result_2 = m(nullptr);  SNK_KEEP(result_2); SNK_CHECK_GC(33);
     Any tmp_2 = py::box(result_2);  SNK_KEEP(tmp_2); SNK_GC();
     str result_3 = m(say);  SNK_KEEP(result_3); SNK_CHECK_GC(33);
     Any tmp_3 = py::box(result_3);  SNK_KEEP(tmp_3); SNK_GC();
@@ -135,8 +126,8 @@ void main()
                 36);
     }
             SNK_DROP(b, double_, m, result_2, result_3, say, tcall_arg0, tcall_type); SNK_DROP(t);
-    Box* x = tcall_value;  SNK_KEEP(x); SNK_DROP(tcall_value);
-    str r2 = x->show(show);  SNK_DROP(show, x); SNK_CHECK(37);
+    Box* x = tcall_value;  SNK_DROP(tcall_value);
+    str r2 = x->show(show);  SNK_DROP(show); SNK_CHECK(37);
     py::print(r2);  SNK_CHECK_GC(39);
 }
 
@@ -176,7 +167,6 @@ void snk_h_start()
 void Box::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->text);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Box, "Box", "__main__");
@@ -209,8 +199,7 @@ static const py::dyn::Method snk_dyn_Box_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Box_init_[] = {{"text", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 1,
-        snk_dyn_Box_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, snk_dyn_Box_init_, 1,
+        snk_dyn_Box_methods_, 2, nullptr, 0, nullptr, snk_dyn_Box_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a0_))); },

@@ -66,86 +66,86 @@ file contextlib.impl.cpp ../../stdlib/contextlib.py
 64 301 if exctype is None:
 65 302 return False
 68 303 for e in self._exceptions:
-69 304 if issubclass(exctype, e):
-70 305 return True
-73 306 if excinst is not None and group_size(excinst) >= 0:
-74 307 rest = rest_of(excinst, self._takes)
-76 308 if rest is None:
-77 309 return True
-80 310 raise rest
-82 311 return False
-86 313 def _takes(self, exc: BaseException) -> bool:
-88 314 for e in self._exceptions:
-89 315 if issubclass(type(exc), e):
-90 316 return True
-93 317 return False
-97 34 from snakehead_group_parts import group_size, rest_of
+71 304 if issubclass(exctype, e):
+72 305 return True
+76 306 if excinst is not None and group_size(excinst) >= 0:
+77 307 rest = rest_of(excinst, self._takes)
+79 308 if rest is None:
+80 309 return True
+83 310 raise rest
+85 311 return False
+89 313 def _takes(self, exc: BaseException) -> bool:
+91 314 for e in self._exceptions:
+92 315 if issubclass(type(exc), e):
+93 316 return True
+96 317 return False
+100 34 from snakehead_group_parts import group_size, rest_of
 file with_reraising_manager.cppm with_reraising_manager.py
-35 32 @contextmanager
+36 32 @contextmanager
 file with_reraising_manager.impl.cpp with_reraising_manager.py
-36 34 try:
-45 37 print("value", e)
-61 38 raise RuntimeError(name) from e
-66 34 try:
-70 40 raise
-74 34 try:
-c 30 81 32 logged
-91 35 yield name
-c 85 103 32 logged
-118 34 try:
-126 42 print("end", name)
-132 34 try:
-c 107 141 32 logged
-183 5 def boom(n: int) -> int:
-187 6 if n > 1:
-189 7 raise ValueError("boom")
-191 8 return n
-f 184 192 5 boom
-195 11 def a(x: int | str, n: int) -> str:
-199 12 if isinstance(x, int):
-200 13 with suppress(ValueError):
-201 14 x = "s"
-202 15 boom(n)
-203 16 x = 3
-l 201 204
-l 205 205
-207 17 return "?" if isinstance(x, str) else str(x + 1)
-216 18 return x
-f 196 217 11 a
-220 21 def b(x: int | None, n: int) -> int:
-224 22 if x is not None:
-225 23 with suppress(ValueError):
-227 24 x += boom(n)
-229 25 if n == 0:
-230 26 x = 100
-232 27 boom(n + 1)
-l 226 233
-l 234 234
-235 28 return x + 1
-237 29 return 0
-f 221 238 21 b
-241 33 def logged(name: str) -> Iterator[str]:
-f 242 247 33 logged
-250 45 def c(n: int) -> int:
-259 46 with logged("c"):
-263 47 return boom(n) + 10
-l 261 266
-270 46 with logged("c"):
-f 251 273 45 c
-276 50 def d(n: int) -> int:
-286 51 with logged("d") as s:
-292 52 k = boom(n)
-l 288 294
-295 53 return k + len(s)
-f 277 296 50 d
-299 1 from collections.abc import Iterator
-309 56 print(a(1, 1), a(1, 2), a("t", 0), b(5, 0), b(5, 1), b(5, 2), b(None, 0))
-324 57 print(c(1), d(1))
-327 58 for f in (c, d):
-333 59 try:
-335 60 f(2)
-l 334 337
-339 62 print(repr(e), repr(e.__cause__))
-l 338 342
-f 300 345 1 <module>
-349 1 from collections.abc import Iterator
+37 34 try:
+46 37 print("value", e)
+62 38 raise RuntimeError(name) from e
+67 34 try:
+71 40 raise
+75 34 try:
+c 31 82 32 logged
+92 35 yield name
+c 86 104 32 logged
+119 34 try:
+127 42 print("end", name)
+133 34 try:
+c 108 142 32 logged
+184 5 def boom(n: int) -> int:
+188 6 if n > 1:
+190 7 raise ValueError("boom")
+192 8 return n
+f 185 193 5 boom
+196 11 def a(x: int | str, n: int) -> str:
+200 12 if isinstance(x, int):
+201 13 with suppress(ValueError):
+202 14 x = "s"
+203 15 boom(n)
+204 16 x = 3
+l 202 205
+l 206 206
+208 17 return "?" if isinstance(x, str) else str(x + 1)
+217 18 return x
+f 197 218 11 a
+221 21 def b(x: int | None, n: int) -> int:
+225 22 if x is not None:
+226 23 with suppress(ValueError):
+228 24 x += boom(n)
+231 25 if n == 0:
+232 26 x = 100
+234 27 boom(n + 1)
+l 227 235
+l 236 236
+237 28 return x + 1
+239 29 return 0
+f 222 240 21 b
+243 33 def logged(name: str) -> Iterator[str]:
+f 244 249 33 logged
+252 45 def c(n: int) -> int:
+261 46 with logged("c"):
+265 47 return boom(n) + 10
+l 263 268
+272 46 with logged("c"):
+f 253 275 45 c
+278 50 def d(n: int) -> int:
+288 51 with logged("d") as s:
+294 52 k = boom(n)
+l 290 296
+297 53 return k + len(s)
+f 279 298 50 d
+301 1 from collections.abc import Iterator
+311 56 print(a(1, 1), a(1, 2), a("t", 0), b(5, 0), b(5, 1), b(5, 2), b(None, 0))
+326 57 print(c(1), d(1))
+329 58 for f in (c, d):
+335 59 try:
+337 60 f(2)
+l 336 339
+341 62 print(repr(e), repr(e.__cause__))
+l 340 344
+f 302 347 1 <module>
+351 1 from collections.abc import Iterator

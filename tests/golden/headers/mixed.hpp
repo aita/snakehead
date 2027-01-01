@@ -50,11 +50,11 @@ struct Item : Object {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int value{};
+    std::int64_t value{};
     py::member<Node> next{};
 
     // L21: def __init__(self, value: int) -> None:
-    SNK_SMALL void init_(Int value);
+    SNK_SMALL void init_(std::int64_t value);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -85,13 +85,13 @@ struct evens final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L26: def tick(label: str, n: int) -> int:
-SNK_SMALL Int tick(str label, Int n);
+SNK_SMALL std::int64_t tick(str label, std::int64_t n);
 
 // L31: def make(n: int, weight: float = 2.5, tag: int = 7) -> Item:
-SNK_SMALL Item* make(Int n, double weight = 2.5, Int tag = 7);
+SNK_SMALL Item* make(std::int64_t n, double weight = 2.5, std::int64_t tag = 7);
 
 // L35: def chain(n: int) -> Node:
-Node* chain(Int n);
+Node* chain(std::int64_t n);
 
 // L45: def length(node: Node | None) -> int:
 Int length(Node* node);

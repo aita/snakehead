@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::threads_dynamic_fields {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Object, py::str;
 
 }  // namespace snk::threads_dynamic_fields
 
@@ -31,10 +31,10 @@ struct Node : Object {
     SNK_FIELD(Any) v{};
     SNK_FIELD(Any) name{};
     SNK_FIELD(Any) next{};
-    Int n{};
+    SNK_FIELD(Any) n{};
     double f{};
     str s{};
-    list<Int> xs = py::unfilled<list<Int>>();
+    SNK_FIELD(Any) xs{};
     Any dyn_attrs_{};
 
     // L11: def __init__(self, v):

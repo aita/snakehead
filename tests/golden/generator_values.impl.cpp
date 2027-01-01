@@ -1313,9 +1313,9 @@ bool Square_corners::next(Int& out)
 }
 
 // L103: def __init__(self, value: int, kids: list["Tree"]) -> None:
-void Tree::init_(Int value, list<Tree*> kids)
+void Tree::init_(std::int64_t value, list<Tree*> kids)
 {
-    this->value = py::stored<Int>(this, value);
+    this->value = value;
     this->kids = py::stored<list<Tree*>>(this, kids);
 }
 

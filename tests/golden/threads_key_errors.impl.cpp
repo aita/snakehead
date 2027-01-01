@@ -74,12 +74,12 @@ bool Pair::eq_(const Pair& other) const
 }
 
 // L36: def attempt(k: int, key: Key) -> str:
-str attempt(Int k, Key* key)
+str attempt(std::int64_t k, Key* key)
 {
     SNK_DEF("attempt", 36, str);
 
     str result = {};
-            SNK_ROOTS(k, key, result, (Int) item_1, (str) tmp_1, (Optional<Int>) tmp_2, (str) tmp_3,
+            SNK_ROOTS(key, result, (Int) item_1, (str) tmp_1, (Optional<Int>) tmp_2, (str) tmp_3,
                     (Int) tmp_5, (str) tmp_6, (Int) tmp_7, (str) tmp_8, (Int) item_2,
                     (Optional<Int>) tmp_10, (str) tmp_11, (str) tmp_12, (str) tmp_13);
     SNK_TRY {
@@ -157,9 +157,9 @@ str attempt(Int k, Key* key)
 void fail(::snk::threading::Event* start, list<str> out_)
 {
     SNK_DEF("fail", 63, void);
-    SNK_ROOTS(start, out_, (dict<str, Int>) seen, (py::shadow::ErasedWide) held, (str) bad);
+    SNK_ROOTS(out_, (dict<str, Int>) seen, (py::shadow::ErasedWide) held, (str) bad);
 
-    start->wait(Optional<double>{py::nothing});  SNK_DROP(start); SNK_CHECK_GC(64);
+    start->wait(Optional<double>{py::nothing});  SNK_CHECK_GC(64);
     dict<str, Int> seen;  SNK_KEEP(seen);
     for (std::int64_t _ = 0; _ < 60; ) {  SNK_GC_POLL(66);
         const std::int64_t _end_1 = py::range_block_end(_, 60, 1);
@@ -172,7 +172,7 @@ void fail(::snk::threading::Event* start, list<str> out_)
                         for (str bad : held) {  SNK_KEEP(bad); SNK_GC_POLL(68);
                             // L69: r = f"{k} {bad} {attempt(k, Key(1000, bad))}"
                             std::int64_t tmp_1 = k;
-                            str attempt_1 = threads_key_errors::attempt(py::small(k),
+                            str attempt_1 = threads_key_errors::attempt(k,
                                     py::init(py::make<Key>(), 1000, bad));  SNK_CHECK(69);
                             str value_1 = py::format(tmp_1, " ", bad, " ", attempt_1);
                                     SNK_CHECK(69);
@@ -190,9 +190,9 @@ void fail(::snk::threading::Event* start, list<str> out_)
 // L74: def work(start: Event, first: int, out: list[str]) -> None:
 void work(::snk::threading::Event* start, Int first, list<str> out_)
 {
-    SNK_DEF("work", 74, void);  SNK_ROOTS(start, first, out_, (Key*) k, (str) item_1);
+    SNK_DEF("work", 74, void);  SNK_ROOTS(first, out_, (Key*) k, (str) item_1);
 
-    start->wait(Optional<double>{py::nothing});  SNK_DROP(start); SNK_CHECK_GC(75);
+    start->wait(Optional<double>{py::nothing});  SNK_CHECK_GC(75);
     std::int64_t wrong = 0;
     for (std::int64_t i = 0; i < 1500; ) {  SNK_GC_POLL(77);
         const std::int64_t i_end_1 = py::range_block_end(i, 1500, 1);

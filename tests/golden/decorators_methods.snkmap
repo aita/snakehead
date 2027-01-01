@@ -5,19 +5,19 @@ file abc.cppm ../../stdlib/abc.py
 70 49 return funcobj
 file abc.impl.cpp ../../stdlib/abc.py
 file decorators_methods.cppm decorators_methods.py
-29 44 class C:
-78 88 class D(C):
-95 97 class A(ABC):
-109 104 class B(A):
-129 21 def inner(c: "C", x: int) -> int:
-138 20 def deco(f: Callable[["C", int], int]) -> Callable[["C", int], int]:
-149 34 def inner(self: "C") -> str:
-158 33 def deco(f: Callable[["C"], str]) -> Callable[["C"], str]:
-172 52 @times(3)
-179 58 @times(2)
-186 63 @note("ab")
-193 67 @times(1)
-200 71 @note(None)
+30 44 class C:
+79 88 class D(C):
+96 97 class A(ABC):
+110 104 class B(A):
+130 21 def inner(c: "C", x: int) -> int:
+139 20 def deco(f: Callable[["C", int], int]) -> Callable[["C", int], int]:
+150 34 def inner(self: "C") -> str:
+159 33 def deco(f: Callable[["C"], str]) -> Callable[["C"], str]:
+173 52 @times(3)
+180 58 @times(2)
+187 63 @note("ab")
+194 67 @times(1)
+201 71 @note(None)
 file decorators_methods.impl.cpp decorators_methods.py
 29 89 @log
 34 91 return super().add(x, y, z=z) * 2
@@ -65,121 +65,121 @@ f 111 118 48 wrapper
 132 22 t = 0
 135 23 for _ in range(n):
 147 24 t += f(c, x)
-161 25 return t + c.k
-f 129 162 52 inner
-165 57 @log
-167 60 return x * 10
-171 58 @times(2)
-175 22 t = 0
-178 23 for _ in range(n):
-189 24 t += f(c, x)
-200 25 return t + c.k
-f 172 201 58 inner
-204 57 @log
-208 11 print("call", f.__name__)
-209 12 r = f(*args, **kwargs)
-211 13 print("done", f.__name__)
-212 14 return r
-f 205 213 57 wrapper
-216 62 @property
-221 65 return "c" + str(self.k)
-f 217 223 62 name
-226 63 @note("ab")
-230 35 if n is not None:
-237 36 return n.upper() + f(self)
-244 37 return f(self)
-f 227 247 63 inner
-250 67 @times(1)
-252 69 return x + y + len(rest)
-256 67 @times(1)
-260 22 t = 0
-263 23 for _ in range(n):
-276 24 t += f(c, x)
-290 25 return t + c.k
-f 257 291 67 inner
-294 71 @note(None)
-296 73 return "plain"
-300 71 @note(None)
-304 35 if n is not None:
-308 36 return n.upper() + f(self)
-311 37 return f(self)
-f 301 312 71 inner
-315 75 @log
-320 77 return 1 if n <= 1 else n * self.fact(n - 1)
-f 316 328 75 fact
-331 75 @log
-335 11 print("call", f.__name__)
-336 12 r = f(*args, **kwargs)
-337 13 print("done", f.__name__)
-338 14 return r
-f 332 339 75 wrapper
-342 79 @log
-346 81 print("hi", self.k)
-f 343 347 79 say
-350 79 @log
-354 11 print("call", f.__name__)
-355 12 r = f(*args, **kwargs)
-357 13 print("done", f.__name__)
-f 351 359 79 wrapper
-362 83 @log
-367 85 return f"C({self.k})"
-f 363 369 83 __str__
-372 83 @log
-377 11 print("call", f.__name__)
-378 12 r = f(*args, **kwargs)
-379 13 print("done", f.__name__)
-380 14 return r
-f 373 381 83 wrapper
-383 21 def inner(c: "C", x: int) -> int:
-387 22 t = 0
+163 25 return t + c.k
+f 129 164 52 inner
+167 57 @log
+169 60 return x * 10
+173 58 @times(2)
+177 22 t = 0
+180 23 for _ in range(n):
+191 24 t += f(c, x)
+202 25 return t + c.k
+f 174 203 58 inner
+206 57 @log
+210 11 print("call", f.__name__)
+211 12 r = f(*args, **kwargs)
+212 13 print("done", f.__name__)
+213 14 return r
+f 207 214 57 wrapper
+217 62 @property
+222 65 return "c" + str(self.k)
+f 218 224 62 name
+227 63 @note("ab")
+231 35 if n is not None:
+238 36 return n.upper() + f(self)
+245 37 return f(self)
+f 228 248 63 inner
+251 67 @times(1)
+253 69 return x + y + len(rest)
+257 67 @times(1)
+261 22 t = 0
+264 23 for _ in range(n):
+277 24 t += f(c, x)
+292 25 return t + c.k
+f 258 293 67 inner
+296 71 @note(None)
+298 73 return "plain"
+302 71 @note(None)
+306 35 if n is not None:
+310 36 return n.upper() + f(self)
+313 37 return f(self)
+f 303 314 71 inner
+317 75 @log
+322 77 return 1 if n <= 1 else n * self.fact(n - 1)
+f 318 330 75 fact
+333 75 @log
+337 11 print("call", f.__name__)
+338 12 r = f(*args, **kwargs)
+339 13 print("done", f.__name__)
+340 14 return r
+f 334 341 75 wrapper
+344 79 @log
+348 81 print("hi", self.k)
+f 345 349 79 say
+352 79 @log
+356 11 print("call", f.__name__)
+357 12 r = f(*args, **kwargs)
+359 13 print("done", f.__name__)
+f 353 361 79 wrapper
+364 83 @log
+369 85 return f"C({self.k})"
+f 365 371 83 __str__
+374 83 @log
+379 11 print("call", f.__name__)
+380 12 r = f(*args, **kwargs)
+381 13 print("done", f.__name__)
+382 14 return r
+f 375 383 83 wrapper
+385 21 def inner(c: "C", x: int) -> int:
+389 22 t = 0
 390 23 for _ in range(n):
-404 24 t += f(c, x)
-418 25 return t + c.k
-f 384 419 21 inner
-421 20 def deco(f: Callable[["C", int], int]) -> Callable[["C", int], int]:
-425 21 def inner(c: "C", x: int) -> int:
-427 27 return inner
-f 422 428 20 deco
-431 19 def times(n: int) -> Callable[[Callable[["C", int], int]], Callable[["C", int], int]]:
-435 20 def deco(f: Callable[["C", int], int]) -> Callable[["C", int], int]:
-437 29 return deco
-f 432 438 19 times
+394 24 t += f(c, x)
+398 25 return t + c.k
+f 386 399 21 inner
+401 20 def deco(f: Callable[["C", int], int]) -> Callable[["C", int], int]:
+405 21 def inner(c: "C", x: int) -> int:
+407 27 return inner
+f 402 408 20 deco
+411 19 def times(n: int) -> Callable[[Callable[["C", int], int]], Callable[["C", int], int]]:
+415 20 def deco(f: Callable[["C", int], int]) -> Callable[["C", int], int]:
+417 29 return deco
+f 412 418 19 times
+420 34 def inner(self: "C") -> str:
+425 35 if n is not None:
+427 36 return n.upper() + f(self)
+432 37 return f(self)
+f 421 434 34 inner
+436 33 def deco(f: Callable[["C"], str]) -> Callable[["C"], str]:
 440 34 def inner(self: "C") -> str:
-445 35 if n is not None:
-447 36 return n.upper() + f(self)
-452 37 return f(self)
-f 441 454 34 inner
-456 33 def deco(f: Callable[["C"], str]) -> Callable[["C"], str]:
-460 34 def inner(self: "C") -> str:
-462 39 return inner
-f 457 463 33 deco
-466 32 def note(n: str | None) -> Callable[[Callable[["C"], str]], Callable[["C"], str]]:
-470 33 def deco(f: Callable[["C"], str]) -> Callable[["C"], str]:
-472 41 return deco
-f 467 473 32 note
-476 110 def main() -> None:
-485 111 for c in [C(1), D(2)]:
-490 112 print(c.add(1), c.add(1, z=9))
-494 113 print(c.m(5), c.both(3), c.name, c.plain(), c.more(1))
-502 114 print(c.fact(3))
-504 115 c.say()
-506 116 print(c, str(c))
-511 117 print(B().go())
-514 118 print(C(1).add(y=1, x=2))
-f 477 516 110 main
-518 52 @times(3)
-523 58 @times(2)
-528 63 @note("ab")
-f 529 536 63 <lambda>
-538 67 @times(1)
-f 539 543 67 <lambda>
-545 71 @note(None)
-551 3 from abc import ABC, abstractmethod
-555 52 @times(3)
-556 58 @times(2)
-557 63 @note("ab")
-560 67 @times(1)
-562 71 @note(None)
-565 121 main()
-f 552 566 1 <module>
-570 3 from abc import ABC, abstractmethod
+442 39 return inner
+f 437 443 33 deco
+446 32 def note(n: str | None) -> Callable[[Callable[["C"], str]], Callable[["C"], str]]:
+450 33 def deco(f: Callable[["C"], str]) -> Callable[["C"], str]:
+452 41 return deco
+f 447 453 32 note
+456 110 def main() -> None:
+465 111 for c in [C(1), D(2)]:
+470 112 print(c.add(1), c.add(1, z=9))
+474 113 print(c.m(5), c.both(3), c.name, c.plain(), c.more(1))
+482 114 print(c.fact(3))
+484 115 c.say()
+486 116 print(c, str(c))
+491 117 print(B().go())
+494 118 print(C(1).add(y=1, x=2))
+f 457 496 110 main
+498 52 @times(3)
+503 58 @times(2)
+508 63 @note("ab")
+f 509 516 63 <lambda>
+518 67 @times(1)
+f 519 523 67 <lambda>
+525 71 @note(None)
+531 3 from abc import ABC, abstractmethod
+535 52 @times(3)
+536 58 @times(2)
+537 63 @note("ab")
+540 67 @times(1)
+542 71 @note(None)
+545 121 main()
+f 532 546 1 <module>
+550 3 from abc import ABC, abstractmethod

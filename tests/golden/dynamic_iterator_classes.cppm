@@ -34,9 +34,9 @@ struct R : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     std::int64_t i{};
-    Int n{};
+    std::int64_t n{};
 
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     SNK_SMALL R* snk_u_ZuZuiter_Zu();
 
@@ -81,10 +81,10 @@ struct Even : R {
 struct Bag : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L43: def __init__(self, n):
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L46: def __iter__(self):
     SNK_SMALL R* snk_u_ZuZuiter_Zu();
@@ -96,10 +96,10 @@ struct Bag : Object {
 struct M : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L75: def __init__(self, n):
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L77: def __enter__(self):
     SNK_SMALL M* enter_();
@@ -139,7 +139,7 @@ struct Base : Object {
     Int n{};
 
     // L112: def __init__(self, n):
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L115: def grow(self, k):
     virtual Int grow(Int k);
@@ -154,10 +154,10 @@ struct Base : Object {
 struct Above : Base {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int m{};
+    std::int64_t m{};
 
     // L124: def __init__(self, n, m):
-    SNK_SMALL void init_(Int n, Int m);
+    SNK_SMALL void init_(std::int64_t n, std::int64_t m);
 
     // L128: def grow(self, k):
     SNK_SMALL Int grow(Int k) override;
@@ -264,10 +264,10 @@ struct Even_Zusnk_iterate final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L50: def total(n):
-Int total(Int n);
+Int total(std::int64_t n);
 
 // L97: def f():
-Int f();
+std::int64_t f();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

@@ -9,6 +9,7 @@
 // that never runs is checked with the declared type, and says nothing of what holds after it.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -39,7 +40,7 @@ struct B : A {
     static const py::Descriptor descriptor;
 
     // L11: def g(self) -> int:
-    SNK_SMALL Int g();
+    SNK_SMALL std::int64_t g();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -69,10 +70,10 @@ SNK_SMALL Int compared(A* p, Optional<Int> v);
 SNK_SMALL void displays(std::variant<Int, str> v);
 
 // L73: def subclass(p: A | None, q: A | int) -> int:
-SNK_SMALL Int subclass(A* p, std::variant<A*, Int> q);
+SNK_SMALL std::int64_t subclass(A* p, std::variant<A*, Int> q);
 
 // L80: def looked_up(d: dict[int, int], k: int) -> int:
-SNK_SMALL Int looked_up(dict<Int, Int> d, Int k);
+SNK_SMALL Int looked_up(dict<Int, Int> d, std::int64_t k);
 
 // L88: def floats(q: float | None) -> float:
 SNK_SMALL double floats(Optional<double> q);

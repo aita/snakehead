@@ -585,7 +585,6 @@ void snk_h_start()
 void Same::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Same::gc_type = py::by_words(
@@ -617,8 +616,7 @@ static const py::dyn::Method snk_dyn_Same_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Same_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Same_{&Same::descriptor, snk_dyn_Same_fields_, 1,
-        snk_dyn_Same_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Same*>(o)->dyn_attrs_; }, snk_dyn_Same_init_, 1,
+        snk_dyn_Same_methods_, 3, nullptr, 0, nullptr, snk_dyn_Same_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Same>(), a0_))); },

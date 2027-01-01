@@ -115,7 +115,6 @@ struct Shape : Object {
     static const py::Descriptor descriptor;
     py::member<Vec> at{};
     std::variant<double, Int> size{};
-    Any dyn_attrs_{};
 
     // L95: def __init__(self, at, size):
     SNK_SMALL void init_(Vec* at, std::variant<double, Int> size);
@@ -149,12 +148,11 @@ struct Box : Shape {
 struct Odd : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L114: def hit(self, p):
     SNK_SMALL str hit(Vec* p);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L167: class Edge(object):
@@ -164,7 +162,6 @@ struct Edge : Object {
     py::member<Vec> a{};
     py::member<Vec> b{};
     Any way{};
-    Any dyn_attrs_{};
 
     // L168: def __init__(self, a, b):
     SNK_SMALL void init_(Vec* a, Vec* b);
@@ -186,7 +183,6 @@ struct Put : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int x{};
-    Any dyn_attrs_{};
 
     // L205: def __init__(self, x):
     SNK_SMALL void init_(Int x);

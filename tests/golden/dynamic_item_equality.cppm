@@ -29,7 +29,6 @@ struct K : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any x{};
-    Any dyn_attrs_{};
 
     // L7: def __init__(self, x):
     SNK_SMALL void init_(Any x);
@@ -52,7 +51,6 @@ inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 struct Never : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L21: def __eq__(self, other):
     SNK_SMALL bool eq_(Any other);
@@ -63,7 +61,7 @@ struct Never : Object {
     // L27: def __lt__(self, other):
     SNK_SMALL bool snk_u_ZuZult_Zu(Any other);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 inline std::uint64_t hash_key(Never* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(Never* a, Never* b) { return py::py_eq(a, b); }
@@ -74,7 +72,6 @@ struct D : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any a{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(Any a);

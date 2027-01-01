@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file dynamic_typed_list_changes.cppm dynamic_typed_list_changes.py
 30 6 class T:
-45 13 class I:
-67 47 l.extend(x for x in [n])
+44 13 class I:
+65 47 l.extend(x for x in [n])
 file dynamic_typed_list_changes.impl.cpp dynamic_typed_list_changes.py
 28 7 def __init__(self):
 32 8 self.xs: list[int] = [1, 2, 3, 4, 5, 6]
@@ -121,5 +121,5 @@ g 606
 611 81 print(t.ps, t.xs)
 f 576 613 1 <module>
 617 0 
-g 725
-g 738
+g 724
+g 736

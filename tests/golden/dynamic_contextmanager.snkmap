@@ -107,65 +107,65 @@ l 78 82
 l 83 88
 89 31 try:
 95 36 def __exit__(self, typ, value, traceback):
-105 37 if typ is None:
-106 38 try:
-107 39 next(self.gen)
-l 107 108
-109 41 return False
-l 109 111
-112 38 try:
-114 42 try:
-116 43 raise RuntimeError("generator didn't stop")
-l 115 117
-118 45 self.gen.close()
-l 118 119
-121 46 try:
-122 47 self.gen.throw(value)
-l 122 123
-124 52 return exc is not value
-l 124 126
-127 55 if exc is value:
-128 56 return False
-134 60 if isinstance(value, StopIteration) and exc.__cause__ is value:
-137 61 return False
-143 62 raise
-l 127 144
-145 67 if exc is not value:
-147 68 raise
-149 69 return False
-l 145 151
-152 46 try:
-154 70 try:
-156 71 raise RuntimeError("generator didn't stop after throw()")
-l 155 158
-159 73 self.gen.close()
-l 159 160
-161 70 try:
-165 24 def inner(*args, **kwds):
-180 25 with GeneratorContextManager(self.func, self.args, self.kwds):
-185 26 return func(*args, **kwds)
-l 183 189
-193 25 with GeneratorContextManager(self.func, self.args, self.kwds):
-198 79 def helper(*args, **kwds):
-206 80 return GeneratorContextManager(func, args, kwds)
-214 76 def contextmanager(func):
-218 79 def helper(*args, **kwds):
-222 82 return update_wrapper(helper, func)
-g 229
-230 82 return update_wrapper(helper, func)
-239 11 from _dyn_functools import update_wrapper
-244 0 
-248 206 _snk_which = 1
-251 238 _snk_which = 2
-257 11 from _dyn_functools import update_wrapper
-g 323
-324 11 from _dyn_functools import update_wrapper
+106 37 if typ is None:
+107 38 try:
+108 39 next(self.gen)
+l 108 109
+110 41 return False
+l 110 112
+113 38 try:
+115 42 try:
+117 43 raise RuntimeError("generator didn't stop")
+l 116 118
+119 45 self.gen.close()
+l 119 120
+122 46 try:
+123 47 self.gen.throw(value)
+l 123 124
+125 52 return exc is not value
+l 125 127
+128 55 if exc is value:
+129 56 return False
+135 60 if isinstance(value, StopIteration) and exc.__cause__ is value:
+139 61 return False
+146 62 raise
+l 128 147
+148 67 if exc is not value:
+150 68 raise
+152 69 return False
+l 148 154
+155 46 try:
+157 70 try:
+159 71 raise RuntimeError("generator didn't stop after throw()")
+l 158 161
+162 73 self.gen.close()
+l 162 163
+164 70 try:
+168 24 def inner(*args, **kwds):
+183 25 with GeneratorContextManager(self.func, self.args, self.kwds):
+188 26 return func(*args, **kwds)
+l 186 192
+196 25 with GeneratorContextManager(self.func, self.args, self.kwds):
+201 79 def helper(*args, **kwds):
+209 80 return GeneratorContextManager(func, args, kwds)
+217 76 def contextmanager(func):
+221 79 def helper(*args, **kwds):
+225 82 return update_wrapper(helper, func)
+g 232
+233 82 return update_wrapper(helper, func)
+242 11 from _dyn_functools import update_wrapper
+247 0 
+251 206 _snk_which = 1
+254 238 _snk_which = 2
+260 11 from _dyn_functools import update_wrapper
 g 326
 327 11 from _dyn_functools import update_wrapper
 g 329
 330 11 from _dyn_functools import update_wrapper
 g 332
 333 11 from _dyn_functools import update_wrapper
+g 335
+336 11 from _dyn_functools import update_wrapper
 file snakehead_group_parts.cppm ../../stdlib/snakehead_group_parts.py
 file snakehead_group_parts.impl.cpp ../../stdlib/snakehead_group_parts.py
 25 38 def group_size(exc: BaseException, /) -> int:
@@ -182,24 +182,24 @@ file contextlib.impl.cpp ../../stdlib/contextlib.py
 64 301 if exctype is None:
 65 302 return False
 68 303 for e in self._exceptions:
-69 304 if issubclass(exctype, e):
-70 305 return True
-73 306 if excinst is not None and group_size(excinst) >= 0:
-74 307 rest = rest_of(excinst, self._takes)
-76 308 if rest is None:
-77 309 return True
-80 310 raise rest
-82 311 return False
-86 313 def _takes(self, exc: BaseException) -> bool:
-88 314 for e in self._exceptions:
-89 315 if issubclass(type(exc), e):
-90 316 return True
-93 317 return False
-97 34 from snakehead_group_parts import group_size, rest_of
-g 141
-142 34 from snakehead_group_parts import group_size, rest_of
+71 304 if issubclass(exctype, e):
+72 305 return True
+76 306 if excinst is not None and group_size(excinst) >= 0:
+77 307 rest = rest_of(excinst, self._takes)
+79 308 if rest is None:
+80 309 return True
+83 310 raise rest
+85 311 return False
+89 313 def _takes(self, exc: BaseException) -> bool:
+91 314 for e in self._exceptions:
+92 315 if issubclass(type(exc), e):
+93 316 return True
+96 317 return False
+100 34 from snakehead_group_parts import group_size, rest_of
 g 144
 145 34 from snakehead_group_parts import group_size, rest_of
+g 147
+148 34 from snakehead_group_parts import group_size, rest_of
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
 file dynamic_contextmanager.cppm dynamic_contextmanager.py

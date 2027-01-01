@@ -168,10 +168,10 @@ Int lambda_closure_4::operator()(Int x)
 
 str lambda_closure_5::operator()(Int x, str y)
 {
-    SNK_DEF("<lambda>", 33, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("<lambda>", 33, str);
 
     // L33: str(x) + y
-    str value_1 = py::format(x, y);  SNK_KEEP(value_1); SNK_CHECK_GC(33);
+    str value_1 = py::format(x, y);  SNK_CHECK(33); SNK_GC_WITH(value_1);
     return value_1;
 }
 

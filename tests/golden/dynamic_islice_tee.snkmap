@@ -230,7 +230,7 @@ g 1072
 g 1075
 file dynamic_islice_tee.cppm dynamic_islice_tee.py
 30 7 class Place:
-67 58 def boom():
+66 58 def boom():
 file dynamic_islice_tee.impl.cpp dynamic_islice_tee.py
 31 8 def __init__(self, n):
 33 9 self.n = n
@@ -303,5 +303,5 @@ l 469 470
 490 71 print(list(compress("abcdef", [1, 0, "", "x", None, 2.5])), list(itertools.compress([1, 2], [True])))
 f 142 512 1 <module>
 516 0 
-g 568
-g 572
+g 567
+g 571

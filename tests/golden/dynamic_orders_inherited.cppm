@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module dynamic_orders_inherited;
@@ -15,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_orders_inherited {
 
 namespace py = snakehead;
-using py::Int, py::Object;
+using py::Object;
 
 }  // namespace snk::dynamic_orders_inherited
 
@@ -25,12 +26,12 @@ export namespace snk::dynamic_orders_inherited {
 struct B : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
     // L5: def __init__(self, v):
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     // L6: def __eq__(self, o):
     SNK_SMALL bool eq_(B* o);

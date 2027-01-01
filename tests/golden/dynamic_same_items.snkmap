@@ -41,5 +41,5 @@ l 340 341
 345 49 print(loose(True)[0])
 f 262 349 1 <module>
 353 25 print(typed(3))
-g 409
-410 25 print(typed(3))
+g 408
+409 25 print(typed(3))

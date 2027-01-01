@@ -64,20 +64,20 @@ SNK_SMALL A* Low::snk_h_new_0_A_1(Int maker_arg0)
 // L54: def unit(cls) -> Self:
 SNK_SMALL Shape* Shape::unit()
 {
-    SNK_DEF("unit", 54, Shape*);  SNK_ROOTS(this, (Shape*) new_1_Shape);
+    SNK_DEF_LEAF("unit", 54, Shape*);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L55: return cls()
-    Shape* new_1_Shape = snk_h_new_1_Shape_0();  SNK_KEEP(new_1_Shape); SNK_CHECK_GC(55);
+    Shape* new_1_Shape = snk_h_new_1_Shape_0();  SNK_CHECK(55);
     return new_1_Shape;
 }
 
 // L57: def another(self) -> Self:
 SNK_SMALL Shape* Shape::another()
 {
-    SNK_DEF("another", 57, Shape*);  SNK_ROOTS(this, (Shape*) new_1_Shape);
+    SNK_DEF_LEAF("another", 57, Shape*);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L58: return type(self)()
-    Shape* new_1_Shape = snk_h_new_1_Shape_0();  SNK_KEEP(new_1_Shape); SNK_CHECK_GC(58);
+    Shape* new_1_Shape = snk_h_new_1_Shape_0();  SNK_CHECK(58);
     return new_1_Shape;
 }
 
@@ -145,8 +145,6 @@ A* A::own(Int x)
 // L22: def count(cls) -> int:
 Int A::count()
 {
-    SNK_DEF("count", 22, Int);
-
     // L23: return len(cls.names)
     list<str> get0_names_1 = snk_h_get0_names();
     return py::len(get0_names_1);
@@ -209,7 +207,7 @@ void snk_h_top()
     A* make_1 = py::class_object<A>()->make(1);  SNK_KEEP(make_1); SNK_CHECK_GC(29);
     str snk_u = py::type_attr_name(py::type_of(make_1));
             SNK_KEEP(snk_u); SNK_DROP(make_1); SNK_GC();
-    Int count_1 = py::class_object<A>()->count();  SNK_KEEP(count_1); SNK_CHECK_GC(29);
+    Int count_1 = py::class_object<A>()->count();  SNK_KEEP(count_1); SNK_GC();
     py::print(snk_u, count_1);  SNK_DROP(snk_u); SNK_CHECK_GC(29);
     class_level_final::snk_h_class_LastZd_names = py::stored_global<list<str>>(list<str>{"l", "m"});
 
@@ -222,7 +220,7 @@ void snk_h_top()
             SNK_KEEP(tmp_1); SNK_DROP(own_1); SNK_CHECK_GC(70);
     str snk_u_2 = py::type_attr_name(py::type_of(tmp_1));
             SNK_KEEP(snk_u_2); SNK_DROP(tmp_1); SNK_GC();
-    Int count_2 = py::class_object<Last>()->count();  SNK_KEEP(count_2); SNK_CHECK_GC(70);
+    Int count_2 = py::class_object<Last>()->count();  SNK_KEEP(count_2); SNK_GC();
     py::print(snk_u_1, snk_u_2, count_2);  SNK_DROP(snk_u_1, snk_u_2); SNK_CHECK_GC(70);
     // L71: print(type(Low.make(2)).__name__, Low.own(3).twice(), Low.low().x)
     A* make_3 = py::class_object<Low>()->make(2);  SNK_KEEP(make_3); SNK_CHECK_GC(71);

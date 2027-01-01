@@ -9,4 +9,4 @@ class C: heap
   def __setstate__(state: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Exception; may allocate; escapes self, state
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Exception, BaseException, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Exception, BaseException, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface 28a2b83c1e5d0a9112940b90a7182ff4
+cpp-interface 4fad976d0c686887d9261a511e17ed3f

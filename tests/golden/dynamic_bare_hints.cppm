@@ -33,7 +33,6 @@ struct Bag : Object {
     Any seen{};
     Any names{};
     Any one{};
-    Any dyn_attrs_{};
 
     // L15: def __init__(self, items: list) -> None:
     SNK_SMALL void init_(list<std::variant<double, Int, str>> items);
@@ -49,7 +48,6 @@ struct Row : Object {
     list<Any> cells{};
     Any by_name{};
     tuple_of<Any> where{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(list<Any> cells, Any by_name, tuple_of<Any> where);
@@ -79,9 +77,8 @@ inline std::pair<tuple_of<Any>, list<Any>> as_tuple_(const Point* o) { return {o
 struct Shape : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any snk_u_Zudyncls_PointZd_Zufields{};

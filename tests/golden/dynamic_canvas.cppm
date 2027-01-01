@@ -9,6 +9,7 @@
 //         fields'.
 module;
 
+#include <cstdint>
 #include <string>
 #include <tuple>
 #include <type_traits>
@@ -22,7 +23,7 @@ import snakehead;
 namespace snk::dynamic_canvas {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::bytearray, py::bytes, py::list, py::str;
+using py::Int, py::Object, py::bytearray, py::bytes, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -56,26 +57,25 @@ export namespace snk::dynamic_canvas {
 struct Canvas : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int w{};
-    Int h{};
+    std::int64_t w{};
+    std::int64_t h{};
     bytearray buf{};
     list<double> depth = py::unfilled<list<double>>();
-    Any dyn_attrs_{};
 
     // L12: def __init__(self, w=W, h=H):
-    SNK_SMALL void init_(Int w, Int h);
+    SNK_SMALL void init_(std::int64_t w = 64, std::int64_t h = 40);
 
     // L18: def clear(self, rgb):
     void clear(std::tuple<Int, Int, Int> rgb);
 
     // L31: def column(self, x, top, bottom, tex, u, shade):
-    void column(Int x, double top, double bottom, bytes tex, Int u, double shade);
+    void column(std::int64_t x, double top, double bottom, bytes tex, std::int64_t u, double shade);
 
     // L52: def rect(self, x0, y0, x1, y1, rgb):
     void rect(Int x0, Int y0, Int x1, Int y1, std::tuple<Int, Int, Int> rgb);
 
     // L66: def blend(self, x, y, rgb, a):
-    void blend(Int x, Int y, std::tuple<Int, Int, Int> rgb, double a);
+    void blend(std::int64_t x, std::int64_t y, std::tuple<Int, Int, Int> rgb, double a);
 
     // L72: def total(self):
     Int total();
@@ -86,8 +86,6 @@ struct Canvas : Object {
 inline Int W{};
 inline Int H{};
 inline std::variant<Int, str> label{};
-inline Int snk_h_default_CanvasZd_ZuZuinit_ZuZd_w{};
-inline Int snk_h_default_CanvasZd_ZuZuinit_ZuZd_h{};
 
 // L79: def main():
 void main();
@@ -98,8 +96,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, W);
     py::trace(tracer, H);
     py::trace(tracer, label);
-    py::trace(tracer, snk_h_default_CanvasZd_ZuZuinit_ZuZd_w);
-    py::trace(tracer, snk_h_default_CanvasZd_ZuZuinit_ZuZd_h);
 }
 
 // dynamic_canvas.py's top, which the initialisation runs.

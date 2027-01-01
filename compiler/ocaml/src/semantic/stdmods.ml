@@ -67,7 +67,7 @@ let is_std_module m = match Hashtbl.find_opt Hir.mod_files m with Some f -> in_d
 
 (* The standard modules that are engines, a loop over a program of their own that everything else
    waits for: the dev profile optimises them too (Toolchain.opt_flags ~engine). C++ module names. *)
-let engines = [ "re._engine" ]
+let engines = [ "re._engine"; "re._parser"; "re._compiler"; "json._scan"; "json._encode" ]
 let is_engine m = List.mem m engines && is_std_module m
 
 (* Whether the module being checked is a standard module: it may take Iterable[T] parameters. *)
@@ -219,21 +219,21 @@ let gives_none (body : A.stmt list) =
 
 (* The CPython modules Snakehead does not support, with what to use instead (no OS, file
    or network modules; no asyncio): what Snakehead offers, or a host API (a stub
-   named in snakehead.build), naming no host. *)
-let files = "files and storage come from a host API, a stub named in snakehead.build"
+   named in snakehead.toml), naming no host. *)
+let files = "files and storage come from a host API, a stub named in snakehead.toml"
 let jobs = "write `from concurrent.futures import InterpreterPoolExecutor, Future` (or ThreadPoolExecutor), or use async def and await of a host API's awaitables"
 
 let unsupported = [
    
   ("signal", "a compiled program does not handle signals");
   ("asyncio", jobs); ("multiprocessing", jobs); ("concurrent", jobs);
-  ("ctypes", "use snakehead.ffi, a static subset of cffi's API mode: a build file with cdef and set_source, named in snakehead.build's cffi_modules(...), and `from _mod import lib` (ctypes itself waits for the register VM)");
+  ("ctypes", "use snakehead.ffi, a static subset of cffi's API mode: a build file with cdef and set_source, named in build-files in [ffi] of snakehead.toml, and `from _mod import lib` (ctypes itself waits for the register VM)");
 ]
 
 let top n = List.hd (String.split_on_char '.' n)
 
 (* Files and the operating system (docs/design/files.md): open() and these modules, for a program
-   with a generated main, or as build(files=True | False) of snakehead.build says
+   with a generated main, or as files = true | false in [build] of snakehead.toml says
    (Project.has_files; Front.load_program sets it). Without them, the import is the error above. *)
 let files_modules = [ "io"; "os"; "errno"; "ntpath"; "glob"; "shutil"; "tempfile"; "pathlib"; "subprocess"; "mmap"; "socket"; "ssl"; "socketserver"; "http.client"; "http.server"; "urllib.request"; "wsgiref" ]
 let files_allowed = ref true
@@ -242,7 +242,7 @@ let files_allowed = ref true
 let without_files dirs =
   if !files_allowed then dirs
   else List.concat_map (fun d -> if Some d = Lazy.force dir then [ Filename.concat d "nofiles"; d ] else [ d ]) dirs
-let files_refused = files ^ "; build(files=True) in snakehead.build gives a program that runs under a host files of its own"
+let files_refused = files ^ "; files = true in [build] of snakehead.toml gives a program that runs under a host files of its own"
 
 let unsupported_message n =
   (* concurrent.futures is supported: its InterpreterPoolExecutor and Future (jobs, SPEC.md 5.3) *)

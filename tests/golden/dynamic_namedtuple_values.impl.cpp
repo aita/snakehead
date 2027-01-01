@@ -483,9 +483,9 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 60, Any);
 
-    static constinit const py::dyn::Site site_c_1{"c"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_c_1{"c"};
     // L60: mk(1).c
-    Any tmp_1 = py::dyn::call(mk, {py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
+    Any tmp_1 = py::dyn::call(mk, {py::box(Int(1))});  SNK_CHECK(60); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::getattr(site_c_1, tmp_1);  SNK_CHECK(60);
     return tmp_2;
 }
@@ -513,10 +513,10 @@ Any lambda_closure_3::operator()()
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 63, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 63, Any);
 
     // L63: q["a"]
-    Any tmp_1 = py::dyn::getitem(q->value, py::box(str("a")));  SNK_KEEP(tmp_1); SNK_CHECK_GC(63);
+    Any tmp_1 = py::dyn::getitem(q->value, py::box(str("a")));  SNK_CHECK(63); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -534,21 +534,21 @@ Any lambda_closure_5::operator()()
 
 Any lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 65, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 65, Any);
 
     // L65: hash(q)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {q->value});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(65);
+            SNK_CHECK(65); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 71, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 71, Any);
 
     // L71: isinstance(mk(1), tuple)
-    Any tmp_1 = py::dyn::call(mk, {py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(71);
-    bool tmp_2 = py::dyn::is_tuple_value(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(71);
+    Any tmp_1 = py::dyn::call(mk, {py::box(Int(1))});  SNK_CHECK(71); SNK_GC_WITH(tmp_1);
+    bool tmp_2 = py::dyn::is_tuple_value(tmp_1);  SNK_CHECK(71);
     return py::box(tmp_2);
 }
 
@@ -1002,7 +1002,6 @@ void Q::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->k);
     py::trace(t, this->items);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Q::gc_type{sizeof(Q), &py::trace_object<Q>, nullptr, false, 0, &Q::descriptor};
@@ -1129,8 +1128,7 @@ static const py::dyn::DataField snk_dyn_Q_data_[] = {
     {"items", 9},
 };
 static const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 2,
-        snk_dyn_Q_methods_, 8, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Q*>(o)->dyn_attrs_; }, snk_dyn_Q_init_, 2,
+        snk_dyn_Q_methods_, 8, nullptr, 0, nullptr, snk_dyn_Q_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
         const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(list<Any>::to_fill()))

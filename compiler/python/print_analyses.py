@@ -40,7 +40,7 @@ from semantic.cpp_place import (
 from semantic.cpp_shape import Shape
 from semantic.effects import FOLDING, Effects
 from semantic.escape import Escape
-from semantic.field_ranges import FieldRanges
+from semantic.field_ranges import FieldRanges, written_name
 from semantic.hashed_keys import HashedClasses, HashedTypes
 from semantic.instances import Instances
 from semantic.levels import Levels
@@ -94,6 +94,10 @@ class CppPrinter:
         for at in sorted(self.fields.counters):
             module, name, field = at
             self.out.append(f"counter {module}.{name}.{field}: {bounds(self.fields.counters[at])}")
+        for at in sorted(self.fields.params):
+            module, name, param = at
+            stepped = " stepped" if at in self.fields.stepped else ""
+            self.out.append(f"param {module}.{written_name(name)}({param}): {bounds(self.fields.params[at])}{stepped}")
 
     def expr(self, x: Expr, codes: list[str]) -> None:
         """Two hexadecimal digits: a bit for each answer."""
@@ -132,7 +136,7 @@ class CppPrinter:
         self.out.append(f"locals of {key}")
         self.out.append(f"  mentions {ids(every)}")
         self.out.append(f"  given {ids(given)}")
-        place = Place(Ranges(FOLDING.ints), self.p.enums, given, generator, body, self.fields.range)
+        place = Place(Ranges(FOLDING.ints), self.p.enums, given, generator, body, self.fields.whole())
         place.run()
         for i in sorted(place.decisions):
             kind, at = place.decisions[i]

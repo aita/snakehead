@@ -43,10 +43,11 @@ Snakehead does not use what `pip` installed. It compiles source, so:
 
 - A package with **C extensions** (NumPy and most of the scientific stack) cannot be used.
 - A **pure Python** package can be compiled if it stays within what Snakehead supports. Many do not.
-  Name the directory that holds it, in `snakehead.build`:
+  Name the directory that holds it, in `snakehead.toml`:
 
-  ```python
-  build(paths=["../venv/lib/python3.14/site-packages"])
+  ```toml
+  [build]
+  paths = ["../venv/lib/python3.14/site-packages"]
   ```
 
   or in the variable `SNAKEHEADPATH`. `snakehead check` then says what in it is refused. You may also try

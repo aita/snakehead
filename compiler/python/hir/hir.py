@@ -404,6 +404,7 @@ class Func:
     allocates: bool = False  # a host's: its stub says @allocates
     noalloc: tuple[int, int] | None = None  # where it is claimed @noalloc
     noraise: tuple[int, int] | None = None
+    decorated: bool = False
     constraints: dict[str, list[str]] = field(default_factory=dict)
 
 
@@ -428,6 +429,7 @@ class Meth:
     user_property: bool = False  # the program's: decorated @property
     class_level: bool = False  # the program's: decorated @staticmethod or @classmethod
     static: bool = False  # @staticmethod
+    decorated: bool = False  # by anything
     tparams: list[str] = field(default_factory=list)
     constrained: list[bool] = field(default_factory=list)
     setter: "Meth | None" = None

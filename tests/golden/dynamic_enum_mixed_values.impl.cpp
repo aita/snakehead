@@ -226,9 +226,9 @@ Any g_closure_0::operator()(Any self)
 {
     SNK_DEF("g", 18, Any);
 
-    static constinit const py::dyn::Site site_upper_1{"upper"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_upper_1{"upper"};
     // L18: return f(self).upper()
-    Any tmp_1 = py::dyn::call(f, {self});  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
+    Any tmp_1 = py::dyn::call(f, {self});  SNK_CHECK(18); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::callmethod(site_upper_1, tmp_1, {});  SNK_CHECK(18);
     return tmp_2;
 }

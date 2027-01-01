@@ -488,19 +488,19 @@ f 41 50 12 __reduce__
 60 16 self.__dict__.update(state)
 f 54 63 15 __setstate__
 66 4 import copy
-84 0 
-90 19 c = C()
-95 20 for d in (copy.copy(c.__dict__), copy.deepcopy(c.__dict__), copy.deepcopy(vars(c))):
-114 21 d["a"] = 5
-118 22 print(d, c.a, d["b"] is c.b)
-133 23 c.a = 7
-139 24 e = copy.deepcopy(c)
-145 25 print(e.a, e.b, e.b is c.b)
-f 67 159 1 <module>
-163 4 import copy
-g 211
-212 4 import copy
-g 214
-215 4 import copy
-g 217
-218 4 import copy
+80 0 
+85 19 c = C()
+90 20 for d in (copy.copy(c.__dict__), copy.deepcopy(c.__dict__), copy.deepcopy(vars(c))):
+111 21 d["a"] = 5
+115 22 print(d, c.a, d["b"] is c.b)
+123 23 c.a = 7
+125 24 e = copy.deepcopy(c)
+131 25 print(e.a, e.b, e.b is c.b)
+f 67 142 1 <module>
+146 4 import copy
+g 194
+195 4 import copy
+g 197
+198 4 import copy
+g 200
+201 4 import copy

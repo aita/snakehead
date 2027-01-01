@@ -30,7 +30,6 @@ export namespace snk::dynamic_class_numbers {
 struct Numbers : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     Any all();
 
@@ -40,29 +39,27 @@ struct Numbers : Object {
 
     std::tuple<double, double, Int, Int, Int, double> snk_h_ov250_used(double k);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L46: class Made(object):
 struct Made : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     SNK_SMALL std::tuple<Int, Int, Int, double> read();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L56: class Stored(object):
 struct Stored : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     SNK_SMALL std::pair<Int, double> read();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any snk_u_Zudyncls_NumbersZd_bits{};

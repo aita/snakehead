@@ -95,7 +95,7 @@ SNK_SMALL Int Match::snk_u_ZuZulen_Zu()
 // L67: def __getitem__(self, i):
 Any Match::snk_u_ZuZugetitem_Zu(Any i)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, i);
+    SNK_LIB_FRAME(Any);
 
     // L68: return (self.a, self.b, self.size)[i]
     Any part_sliced =

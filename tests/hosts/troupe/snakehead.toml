@@ -1,0 +1,8 @@
+# The troupe test: a host that finds the script's functions and classes by name.
+
+[exports]
+modules = true
+
+[host]
+main = "troupe_run.cpp"
+stubs = ["circus.snkstub"]

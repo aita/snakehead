@@ -54,8 +54,8 @@ SNK_SMALL Any Kind::_snk_plain_dynamic_enum_flow_Kind_snk_as_text(Any end)
     SNK_FRAME(Any);
     SNK_ENTER();
     // L18: return self.value + end
-    Any value_1 = value();  SNK_CHECK(18);  SNK_ROOTS((Any) tmp_1);
-    Any tmp_1 = py::dyn::add(value_1, end);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
+    Any value_1 = value();  SNK_CHECK(18);
+    Any tmp_1 = py::dyn::add(value_1, end);  SNK_CHECK(18); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -175,9 +175,9 @@ SNK_SMALL Any show(Any k)
 {
     SNK_DEF("show", 24, Any);
 
-    static constinit const py::dyn::Site site_text_1{"text"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_text_1{"text"};
     // L25: return k.text()
-    Any tmp_1 = py::dyn::callmethod(site_text_1, k, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
+    Any tmp_1 = py::dyn::callmethod(site_text_1, k, {});  SNK_CHECK(25); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

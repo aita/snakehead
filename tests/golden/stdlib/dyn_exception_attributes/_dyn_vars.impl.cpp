@@ -371,16 +371,12 @@ Any ObjectDict::snk_u_ZuZuror_Zu(Any other)
 // L130: def __ior__(self, other):
 Any ObjectDict::snk_u_ZuZuior_Zu(Any other)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, other);
 
-    static constinit const py::dyn::Site site_update_1{"update"};
-            SNK_ROOTS_IN(py::ctx(), this, other);
-    // L131: self.update(other)
-    Any tmp_1 = py::box(this);  SNK_CHECK(131);
-    py::dyn::callmethod(site_update_1, tmp_1, {other});  SNK_DROP(other); SNK_CHECK(131);
+    update(tuple_of<Any>{other}, dict<str, Any>());  SNK_DROP(other); SNK_CHECK(131);
     // L132: return self
-    Any tmp_2 = py::box(this);  SNK_CHECK(132);
-    return tmp_2;
+    Any tmp_1 = py::box(this);  SNK_CHECK(132);
+    return tmp_1;
 }
 
 // L134: def copy(self):

@@ -1,6 +1,7 @@
 Place.__init__: noraise; noalloc
+Place$901.__init__: noraise; noalloc
 pick: noraise; noalloc
 rows: noraise; may allocate: line 27 makes an object of what it stores as Any, which allocates
 same: noraise; noalloc
-$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 14 makes an object of what it stores as Any, which allocates
-$start: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which makes an object of what it stores as Any, which allocates (line 14)
+$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 14 allocates a Place object (its field pos is a tuple[int, int])
+$start: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which allocates a Place object (its field pos is a tuple[int, int]) (line 14)

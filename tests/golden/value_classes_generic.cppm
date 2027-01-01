@@ -80,11 +80,11 @@ struct Number {
 struct Counted : Ordered {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     std::int64_t hits{};
 
     // L40: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L44: def compare_to(self, other: Ordered) -> int:
     SNK_SMALL Int compare_to(Ordered* other) override;
@@ -238,8 +238,8 @@ template <class K, class T> Optional<T> Chain<K, T>::put(K key, T value)
 {
     SNK_DEF("put", 71, Optional<T>);
 
-    Node<K, T>* n = this->head;  SNK_ROOTS(this, key, value, n, (Node<K, T>*) new_);
-    while (n != none) {  SNK_GC_POLL(73);
+    Node<K, T>* n = this->head;
+    while (n != none) {  SNK_POLL(73);
         // L74: if key.compare_to(n.key) == 0:
         //          old = n.value
         //          n.value = value
@@ -250,11 +250,9 @@ template <class K, class T> Optional<T> Chain<K, T>::put(K key, T value)
             n->value = py::stored<T>(n, value);
             return py::some_of<T>(old);
         }
-        n = n->next;  SNK_KEEP(n);
+        n = n->next;
     }
-            SNK_DROP(n);
-    Node<K, T>* new_ = py::init(py::make<Node<K, T>>(), key, value);
-            SNK_KEEP(new_); SNK_DROP(key, value);
+    Node<K, T>* new_ = py::init(py::make<Node<K, T>>(), key, value);  SNK_ROOTS(this, new_);
     if (this->head == none) {
         this->head = new_;
     } else {
@@ -659,10 +657,10 @@ template <class T> const py::Descriptor Pair<T>::descriptor{"Pair", nullptr, &Pa
 struct InList : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L170: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L173: def __eq__(self, o: object) -> bool:
     SNK_SMALL bool eq_(InList* o);
@@ -674,10 +672,10 @@ struct InList : Object {
 struct Passed : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L182: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -686,10 +684,10 @@ struct Passed : Object {
 struct Moved : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L191: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -750,10 +748,10 @@ struct Tested : Object {
 struct Test : Tested {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L239: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L242: def kind(self) -> str:
     SNK_SMALL str kind() override;
@@ -770,7 +768,7 @@ struct Partly : Object {
     virtual Int one();
 
     // L250: def two(self) -> int:
-    SNK_SMALL Int two();
+    SNK_SMALL std::int64_t two();
 
     void trace_fields(py::Tracer&) const;
 };
@@ -779,10 +777,10 @@ struct Partly : Object {
 struct Part : Partly {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L255: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L258: def one(self) -> int:
     SNK_SMALL Int one() override;
@@ -890,10 +888,10 @@ struct Hidden {
 struct ByName : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int _n{};
+    std::int64_t _n{};
 
     // L306: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -1004,7 +1002,7 @@ template <class T> SNK_SMALL bool through(T x, T y)
 // L195: def move[T: Moved](x: T) -> T:
 template <class T> SNK_SMALL T move(T x)
 {
-    x->n += 1;
+    x->n = py::counted(x->n, 1, "Moved.n");
     return x;
 }
 

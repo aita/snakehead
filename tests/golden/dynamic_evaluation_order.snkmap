@@ -43,13 +43,13 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 512 246 return values
 file dynamic_evaluation_order.cppm dynamic_evaluation_order.py
 33 5 class Square:
-52 13 class Tile(Square):
-66 46 class Row:
-79 51 class Wide(Row):
-90 71 class Bag:
-107 65 def gen(n):
-135 72 def __iter__(self):
-173 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+51 13 class Tile(Square):
+65 46 class Row:
+77 51 class Wide(Row):
+88 71 class Bag:
+104 65 def gen(n):
+132 72 def __iter__(self):
+170 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
 file dynamic_evaluation_order.impl.cpp dynamic_evaluation_order.py
 31 6 def __init__(self, n):
 33 7 self.n = n
@@ -125,11 +125,11 @@ g 486
 g 659
 660 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
 675 84 print(list(enumerate(b, tr(9, 1))))
-f 375 690 1 <module>
-694 0 
-g 809
-g 813
-g 833
-g 853
-g 872
-g 885
+f 375 689 1 <module>
+693 0 
+g 806
+g 810
+g 828
+g 848
+g 866
+g 879

@@ -712,15 +712,15 @@ g 4548
 4549 195 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
 file dynamic_nested_class_names.cppm dynamic_nested_class_names.py
 26 15 class Deep:
-40 11 class Item:
-54 19 class Color(Enum):
-62 22 class Num(IntEnum):
-70 25 class Error(Exception):
-79 9 class Outer:
-89 30 class Sub(Outer.Item):
-116 46 attempt(lambda: Outer.Color(5))
-123 47 attempt(lambda: color("a"))
-131 48 attempt(lambda: Outer.Num(5))
+39 11 class Item:
+52 19 class Color(Enum):
+60 22 class Num(IntEnum):
+68 25 class Error(Exception):
+77 9 class Outer:
+86 30 class Sub(Outer.Item):
+113 46 attempt(lambda: Outer.Color(5))
+120 47 attempt(lambda: color("a"))
+128 48 attempt(lambda: Outer.Num(5))
 file dynamic_nested_class_names.impl.cpp dynamic_nested_class_names.py
 24 16 def __init__(self, v):
 28 17 self.v = v
@@ -754,14 +754,14 @@ l 163 168
 f 96 169 41 main
 172 6 from enum import Enum, IntEnum
 176 0 
-192 17 self.v = v
-197 19 class Color(Enum):
-201 20 RED = 1
-217 22 class Num(IntEnum):
-221 23 ONE = 1
-233 26 pass
-242 55 main()
-f 173 243 1 <module>
-247 6 from enum import Enum, IntEnum
-g 370
-371 6 from enum import Enum, IntEnum
+190 17 self.v = v
+195 19 class Color(Enum):
+199 20 RED = 1
+215 22 class Num(IntEnum):
+219 23 ONE = 1
+231 26 pass
+240 55 main()
+f 173 241 1 <module>
+245 6 from enum import Enum, IntEnum
+g 366
+367 6 from enum import Enum, IntEnum

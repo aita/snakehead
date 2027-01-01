@@ -32,7 +32,6 @@ struct Bag : Object {
     static const py::Descriptor descriptor;
     list<Int> items = py::unfilled<list<Int>>();
     dict<str, Int> named = py::unfilled<dict<str, Int>>();
-    Any dyn_attrs_{};
 
     // L8: def __init__(self) -> None:
     SNK_SMALL void init_();

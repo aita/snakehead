@@ -315,9 +315,9 @@ l 404 405
 411 49 print(strict(b"ab"))
 f 112 412 1 <module>
 416 4 import hashlib
-g 461
-462 4 import hashlib
-g 464
-465 4 import hashlib
-g 467
-468 4 import hashlib
+g 460
+461 4 import hashlib
+g 463
+464 4 import hashlib
+g 466
+467 4 import hashlib

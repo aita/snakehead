@@ -64,10 +64,10 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 28, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 28, Any);
 
     // L28: l
-    Any tmp_1 = py::dyn::box_list(l, "list[int]");  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
+    Any tmp_1 = py::dyn::box_list(l, "list[int]");  SNK_CHECK(28); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

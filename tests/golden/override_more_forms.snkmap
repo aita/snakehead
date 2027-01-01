@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file override_more_forms.cppm override_more_forms.py
-29 5 class Node:
-46 16 class Total(Node):
-75 27 class Twice(Total):
-92 35 class Loud(Node):
+30 5 class Node:
+47 16 class Total(Node):
+76 27 class Twice(Total):
+93 35 class Loud(Node):
 file override_more_forms.impl.cpp override_more_forms.py
 28 6 def visit(self, value: int) -> object:
 32 7 return value

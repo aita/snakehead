@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file default_text_raises.cppm default_text_raises.py
-29 7 class A:
-50 17 class B(A):
-62 25 class P:
-85 31 class Q(P):
+30 7 class A:
+51 17 class B(A):
+63 25 class P:
+86 31 class Q(P):
 file default_text_raises.impl.cpp default_text_raises.py
 g 28
 g 34

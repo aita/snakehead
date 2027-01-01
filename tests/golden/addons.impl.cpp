@@ -7,6 +7,7 @@
 // Plugins in a module of their own, found by name with reflect.find_type.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module addons;
@@ -21,9 +22,9 @@ using py::Int, py::str;
 constexpr const char* snk_file_ = "addons.py";
 
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void Plugin::init_(Int n)
+SNK_SMALL void Plugin::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L9: def run(self) -> str:

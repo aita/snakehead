@@ -54,7 +54,6 @@ struct Key : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     std::variant<Int, str> of{};
-    Any dyn_attrs_{};
 
     SNK_SMALL void init_(std::variant<Int, str> of);
 
@@ -71,7 +70,6 @@ inline bool key_equal(Key* a, Key* b) { return py::py_eq(a, b); }
 struct Bad : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L23: def __hash__(self):
     SNK_SMALL Int hash_();
@@ -79,7 +77,7 @@ struct Bad : Object {
     // L26: def __eq__(self, other):
     bool eq_(Any other);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 inline std::uint64_t hash_key(Bad* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(Bad* a, Bad* b) { return py::py_eq(a, b); }

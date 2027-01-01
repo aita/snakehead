@@ -330,10 +330,9 @@ void colours()
     Any total = py::dyn::unbound();
             SNK_ROOTS(total, (Colour*) c, (Any) tmp_1, (list<Any>) tmp_2, (Any) member40_13,
                     (Any) tmp_3, (str) print_arg2, (Any) value_2, (Any) value_3, (Any) tmp_4,
-                    (Int) print_arg4, (Any) tmp_5, (Any) tmp_6, (dict<Colour*, Int>) tmp_7,
-                    (Int) item_1, (Int) print_arg6, (list<Any>) comp, (Any) tmp_8,
-                    (list<Any>) tmp_9, (Any) member44_28, (Any) held44, (Any) held44_2,
-                    (Any) tmp_10, (Any) held44_3);
+                    (Int) print_arg4, (Any) tmp_5, (dict<Colour*, Int>) tmp_6, (Int) item_1,
+                    (Int) print_arg6, (list<Any>) comp, (Any) tmp_7, (list<Any>) tmp_8,
+                    (Any) member44_28, (Any) held44, (Any) held44_2, (Any) tmp_9, (Any) held44_3);
     total = py::box(Int(0));  SNK_KEEP(total); SNK_GC();
     Colour* c;
     // L40: for c in Colour:
@@ -392,33 +391,31 @@ void colours()
     SNK_REQUIRE(py::var_is_set(dynamic_beside_any::snk_h_set_Zudyncls_ColourZd_RED,
             py::FaultKind::NameError, "name '_dyncls_Colour$_RED' is not defined"), 43);
             SNK_GC(); SNK_GC();
-    Any tmp_6 = py::box(dynamic_beside_any::snk_u_Zudyncls_ColourZd_RED);
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(43);
-    bool print_arg5 = py::any_is(tmp_5, tmp_6);  SNK_GC();
+    bool print_arg5 = py::same_object(tmp_5, dynamic_beside_any::snk_u_Zudyncls_ColourZd_RED);
     SNK_REQUIRE(py::var_is_set(dynamic_beside_any::snk_h_set_Zudyncls_ColourZd_RED,
             py::FaultKind::NameError, "name '_dyncls_Colour$_RED' is not defined"), 43);  SNK_GC();
-    dict<Colour*, Int> tmp_7 = dict<Colour*, Int>{
-            {dynamic_beside_any::snk_u_Zudyncls_ColourZd_RED, 5}};  SNK_KEEP(tmp_7); SNK_CHECK(43);
+    dict<Colour*, Int> tmp_6 = dict<Colour*, Int>{
+            {dynamic_beside_any::snk_u_Zudyncls_ColourZd_RED, 5}};  SNK_KEEP(tmp_6); SNK_CHECK(43);
     SNK_REQUIRE(py::var_is_set(dynamic_beside_any::snk_h_set_Zudyncls_ColourZd_RED,
             py::FaultKind::NameError, "name '_dyncls_Colour$_RED' is not defined"), 43);  SNK_GC();
     Int item_1{};
-    SNK_REQUIRE(tmp_7.item(dynamic_beside_any::snk_u_Zudyncls_ColourZd_RED, item_1), 43);
+    SNK_REQUIRE(tmp_6.item(dynamic_beside_any::snk_u_Zudyncls_ColourZd_RED, item_1), 43);
             SNK_KEEP(item_1); SNK_GC();
     Int print_arg6 = item_1;  SNK_KEEP(print_arg6);
     py::print_in_turn(total, py::text_of(c), print_arg2, value_2, print_arg4, print_arg5,
             print_arg6);  SNK_CHECK_GC(43);
     // L44: print([m.value for m in Mixed], Pair.A.value, Pair.A.x + Pair.A.y)
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "list", {py::box(&Mixed::descriptor)});
-            SNK_KEEP(tmp_8); SNK_DROP(c, print_arg2, tmp_1, tmp_2, tmp_3, tmp_5, tmp_6, tmp_7);
-            SNK_DROP(total, value_2); SNK_CHECK_GC(44);
-    list<Any> tmp_9 = py::dyn::to_list(tmp_8);  SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK_GC(44);
-    for (Any member44_28 : tmp_9) {  SNK_KEEP(member44_28); SNK_GC_POLL(44);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "list", {py::box(&Mixed::descriptor)});
+            SNK_KEEP(tmp_7); SNK_DROP(c, print_arg2, tmp_1, tmp_2, tmp_3, tmp_5, tmp_6, total);
+            SNK_DROP(value_2); SNK_CHECK_GC(44);
+    list<Any> tmp_8 = py::dyn::to_list(tmp_7);  SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK_GC(44);
+    for (Any member44_28 : tmp_8) {  SNK_KEEP(member44_28); SNK_GC_POLL(44);
         Mixed* m = py::dyn::to_object<Mixed>(member44_28, false);  SNK_CHECK(44);
         Any value_4 = m->value();  SNK_CHECK(44);
         comp.append(value_4);  SNK_CHECK(44);
     }
-            SNK_DROP(tmp_9);
+            SNK_DROP(tmp_8);
     Any held44 = py::box(comp);  SNK_KEEP(held44); SNK_DROP(comp); SNK_GC();
     SNK_REQUIRE(py::var_is_set(dynamic_beside_any::snk_h_set_Zudyncls_PairZd_A,
             py::FaultKind::NameError, "name '_dyncls_Pair$_A' is not defined"), 44);  SNK_GC();
@@ -426,14 +423,13 @@ void colours()
             SNK_KEEP(held44_2); SNK_CHECK(44);
     SNK_REQUIRE(py::var_is_set(dynamic_beside_any::snk_h_set_Zudyncls_PairZd_A,
             py::FaultKind::NameError, "name '_dyncls_Pair$_A' is not defined"), 44);  SNK_GC();
-    Any tmp_10 = py::dyn::getattr(site_x_1, dynamic_beside_any::snk_u_Zudyncls_PairZd_A);
-            SNK_KEEP(tmp_10); SNK_CHECK(44);
+    Any tmp_9 = py::dyn::getattr(site_x_1, dynamic_beside_any::snk_u_Zudyncls_PairZd_A);
+            SNK_KEEP(tmp_9); SNK_CHECK(44);
     SNK_REQUIRE(py::var_is_set(dynamic_beside_any::snk_h_set_Zudyncls_PairZd_A,
             py::FaultKind::NameError, "name '_dyncls_Pair$_A' is not defined"), 44);  SNK_GC();
-    Any tmp_11 = py::dyn::getattr(site_y_1, dynamic_beside_any::snk_u_Zudyncls_PairZd_A);
+    Any tmp_10 = py::dyn::getattr(site_y_1, dynamic_beside_any::snk_u_Zudyncls_PairZd_A);
             SNK_CHECK(44);
-    Any held44_3 = py::dyn::add(tmp_10, tmp_11);
-            SNK_KEEP(held44_3); SNK_DROP(tmp_10); SNK_CHECK(44);
+    Any held44_3 = py::dyn::add(tmp_9, tmp_10);  SNK_KEEP(held44_3); SNK_DROP(tmp_9); SNK_CHECK(44);
     py::print_in_turn(held44, held44_2, held44_3);
             SNK_DROP(held44, held44_2, held44_3); SNK_CHECK_GC(44);
 }
@@ -458,60 +454,60 @@ std::variant<bool, str> less(Maybe* a, Maybe* b)
 
 bool lambda_closure_0::operator()(Job* left, Job* right)
 {
-    SNK_DEF("<lambda>", 75, bool);  SNK_ROOTS(left, (Any) tmp_1);
+    SNK_DEF("<lambda>", 75, bool);
 
     // L75: heapq.heapify(jobs)
-    Any tmp_1 = py::box(right);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
+    Any tmp_1 = py::box(right);  SNK_CHECK(75); SNK_GC_WITH(left, tmp_1);
     bool _lt_1 = left->snk_u_ZuZult_Zu(tmp_1);  SNK_CHECK(75);
     return _lt_1;
 }
 
 bool lambda_closure_1::operator()(Job* left, Job* right)
 {
-    SNK_DEF("<lambda>", 76, bool);  SNK_ROOTS(left, (Any) tmp_1);
+    SNK_DEF("<lambda>", 76, bool);
 
     // L76: heapq.heappush(jobs, Job(0))
-    Any tmp_1 = py::box(right);  SNK_KEEP(tmp_1); SNK_CHECK_GC(76);
+    Any tmp_1 = py::box(right);  SNK_CHECK(76); SNK_GC_WITH(left, tmp_1);
     bool _lt_1 = left->snk_u_ZuZult_Zu(tmp_1);  SNK_CHECK(76);
     return _lt_1;
 }
 
 bool lambda_closure_2::operator()(Job* left, Job* right)
 {
-    SNK_DEF("<lambda>", 77, bool);  SNK_ROOTS(left, (Any) tmp_1);
+    SNK_DEF("<lambda>", 77, bool);
 
     // L77: heapq.heappop(jobs)
-    Any tmp_1 = py::box(right);  SNK_KEEP(tmp_1); SNK_CHECK_GC(77);
+    Any tmp_1 = py::box(right);  SNK_CHECK(77); SNK_GC_WITH(left, tmp_1);
     bool _lt_1 = left->snk_u_ZuZult_Zu(tmp_1);  SNK_CHECK(77);
     return _lt_1;
 }
 
 bool lambda_closure_3::operator()(Job* left, Job* right)
 {
-    SNK_DEF("<lambda>", 78, bool);  SNK_ROOTS(left, (Any) tmp_1);
+    SNK_DEF("<lambda>", 78, bool);
 
     // L78: sorted(jobs)
-    Any tmp_1 = py::box(right);  SNK_KEEP(tmp_1); SNK_CHECK_GC(78);
+    Any tmp_1 = py::box(right);  SNK_CHECK(78); SNK_GC_WITH(left, tmp_1);
     bool _lt_1 = left->snk_u_ZuZult_Zu(tmp_1);  SNK_CHECK(78);
     return _lt_1;
 }
 
 bool lambda_closure_4::operator()(Job* left, Job* right)
 {
-    SNK_DEF("<lambda>", 78, bool);  SNK_ROOTS(right, (Any) tmp_1);
+    SNK_DEF("<lambda>", 78, bool);
 
     // L78: max(jobs)
-    Any tmp_1 = py::box(left);  SNK_KEEP(tmp_1); SNK_CHECK_GC(78);
+    Any tmp_1 = py::box(left);  SNK_CHECK(78); SNK_GC_WITH(right, tmp_1);
     bool _lt_1 = right->snk_u_ZuZult_Zu(tmp_1);  SNK_CHECK(78);
     return _lt_1;
 }
 
 bool lambda_closure_5::operator()(Job* left, Job* right)
 {
-    SNK_DEF("<lambda>", 78, bool);  SNK_ROOTS(left, (Any) tmp_1);
+    SNK_DEF("<lambda>", 78, bool);
 
     // L78: min(Job(5), Job(4))
-    Any tmp_1 = py::box(right);  SNK_KEEP(tmp_1); SNK_CHECK_GC(78);
+    Any tmp_1 = py::box(right);  SNK_CHECK(78); SNK_GC_WITH(left, tmp_1);
     bool _lt_1 = left->snk_u_ZuZult_Zu(tmp_1);  SNK_CHECK(78);
     return _lt_1;
 }
@@ -961,7 +957,6 @@ const py::Descriptor Pair::descriptor{"Pair", &::snk::_enum::Enum::descriptor, &
 void Job::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Job::gc_type{sizeof(Job), &py::trace_object<Job>, nullptr, false, 0,
@@ -972,7 +967,6 @@ const py::Descriptor Job::descriptor{"Job", nullptr, &Job::gc_type, "__main__",
 void Maybe::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Maybe, "Maybe", "__main__");
@@ -980,25 +974,24 @@ SNK_CLASS_TABLES(Maybe, "Maybe", "__main__");
 void Countdown::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Countdown, "Countdown", "__main__");
 
-void Base::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Base::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Base, "Base", "__main__");
+const py::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
+const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
+        py::type_id("__main__", "Base"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Base>};
 
 void NoHash::trace_fields(py::Tracer& t) const
 {
     Base::trace_fields(t);
 }
 
-const py::GcType NoHash::gc_type{sizeof(NoHash), &py::trace_object<NoHash>, Base::gc_type.finalize,
-        false, 0, &NoHash::descriptor};
+const py::GcType NoHash::gc_type{sizeof(NoHash), nullptr, Base::gc_type.finalize, false, 0,
+        &NoHash::descriptor};
 const py::Descriptor NoHash::descriptor{"NoHash", &Base::descriptor, &NoHash::gc_type, "__main__",
         py::type_id("__main__", "NoHash"), py::Kind::Class, 0, py::object_offset_of<NoHash>, 1,
         py::ancestors<Base>};
@@ -1144,8 +1137,7 @@ static const py::dyn::Method snk_dyn_Job_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Job_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Job_{&Job::descriptor, snk_dyn_Job_fields_, 1,
-        snk_dyn_Job_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Job*>(o)->dyn_attrs_; }, snk_dyn_Job_init_, 1,
+        snk_dyn_Job_methods_, 3, nullptr, 0, nullptr, snk_dyn_Job_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Job>(), a0_))); },
@@ -1170,9 +1162,8 @@ static const py::dyn::Method snk_dyn_Maybe_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Maybe_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Maybe_{&Maybe::descriptor, snk_dyn_Maybe_fields_, 1,
-        snk_dyn_Maybe_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Maybe*>(o)->dyn_attrs_; }, snk_dyn_Maybe_init_,
-        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        snk_dyn_Maybe_methods_, 2, nullptr, 0, nullptr, snk_dyn_Maybe_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Maybe>(), a0_))); },
         "Maybe.__init__", 0, nullptr, 0, &py::dyn::clone_object<Maybe>};
@@ -1195,8 +1186,7 @@ static const py::dyn::Method snk_dyn_Countdown_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Countdown_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Countdown_{&Countdown::descriptor,
-        snk_dyn_Countdown_fields_, 1, snk_dyn_Countdown_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Countdown*>(o)->dyn_attrs_; },
+        snk_dyn_Countdown_fields_, 1, snk_dyn_Countdown_methods_, 2, nullptr, 0, nullptr,
         snk_dyn_Countdown_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
@@ -1210,8 +1200,7 @@ static const py::dyn::Method snk_dyn_Base_methods_[] = {
          return py::box(static_cast<Base*>(o)->hash_()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Base_{&Base::descriptor, nullptr, 0, snk_dyn_Base_methods_,
-        1, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Base*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Base>())); }, "Base", 0, nullptr, 0,
         &py::dyn::clone_object<Base>};

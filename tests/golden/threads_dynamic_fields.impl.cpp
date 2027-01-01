@@ -32,10 +32,10 @@ SNK_SMALL void Node::init_(Any v)
     py::store(this, this->v, py::stored<Any>(this, v));  SNK_ROOTS(this);
     py::store(this, this->name, py::stored<Any>(this, py::box(str("n"))));  SNK_GC();
     py::store(this, this->next, py::stored<Any>(this, Any()));  SNK_GC();
-    py::store(this, this->n, 0);
+    py::store(this, this->n, py::stored<Any>(this, py::box(Int(0))));  SNK_GC();
     py::store(this->f, 0.0);
     py::store(this, this->s, py::stored<str>(this, ""));
-    py::store(this, this->xs, py::stored<list<Int>>(this, list<Int>::to_fill()));
+    py::store(this, this->xs, py::stored<Any>(this, py::box(list<Any>::to_fill())));  SNK_GC();
 }
 
 // L21: def work(o, k, bad):
@@ -77,8 +77,8 @@ void work(Any o, Any k, Any bad)
                     (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (str) tmp_12, (Any) tmp_21,
                     (Any) tmp_25, (Any) tmp_28, (Any) snk_u_1, (str) tmp_31, (str) value_5,
                     (Any) snk_u_2, (Any) tmp_32, (Any) tmp_34, (Any) tmp_35, (str) tmp_37,
-                    (str) value_6, (Int) tmp_38, (Any) snk_u_3, (Any) tmp_39, (str) tmp_42,
-                    (Any) tmp_45, (Any) tmp_48, (Any) tmp_49, (Any) tmp_50, (Any) tmp_52);
+                    (str) value_6, (Any) tmp_38, (Any) tmp_39, (Any) tmp_40, (str) tmp_43,
+                    (Any) tmp_46, (Any) tmp_49, (Any) tmp_50, (Any) tmp_51, (Any) tmp_53);
     // L22: values = [k, float(k), "s" * (k + 1), (k, k), [k], None, 10**20 + k, Node(k)]
     double tmp_1 = py::dyn::number_of(k);  SNK_CHECK_GC(22);
     Any tmp_2 = py::box(tmp_1);  SNK_KEEP(tmp_2); SNK_GC();
@@ -201,64 +201,63 @@ void work(Any o, Any k, Any bad)
         str tmp_37 = py::dyn::as_str(py::dyn::str_text(k));  SNK_KEEP(tmp_37); SNK_CHECK(41);
         str value_6 = tmp_37 * 20;  SNK_KEEP(value_6); SNK_CHECK(41);
         py::dyn::setattr(site_s_1, o, py::box(value_6));  SNK_CHECK(41);
-        py::dyn::setattr(site_xs_1, o, py::dyn::hand(py::box(list<Any>{k, k}), 1));  SNK_CHECK(42);
-        py::dyn::handed_over(Any());
+        py::dyn::setattr(site_xs_1, o, py::box(list<Any>{k, k}));  SNK_CHECK(42);
         // L43: if o.n % 10**25 not in range(4) or o.f > 3.0 or len(set(o.s)) != 1 or len(set(o.xs))
         //         != 1:
         //          bad.append("typed")
-        Int tmp_38 = py::dyn::attr_as<Int>(site_n_2, o);  SNK_KEEP(tmp_38); SNK_CHECK(43);
-        Any snk_u_3 =
+        Any tmp_38 = py::dyn::getattr(site_n_2, o);  SNK_KEEP(tmp_38); SNK_CHECK(43);
+        Any tmp_39 = py::dyn::mod(tmp_38,
                 py::box(
-                tmp_38 % (
+                (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {167772160u, 407897377u, 8673617u}};
-                return py::bigint::constant_int(k); }()));  SNK_KEEP(snk_u_3);
-        Any tmp_39 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(4))});
-                SNK_KEEP(tmp_39); SNK_CHECK(43);
-        bool tmp_40 = py::dyn::is_not_in(snk_u_3, tmp_39);  SNK_CHECK(43);
-        bool or_1 = tmp_40;
+                return py::bigint::constant_int(k); }())));  SNK_KEEP(tmp_39); SNK_CHECK(43);
+        Any tmp_40 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(4))});
+                SNK_KEEP(tmp_40); SNK_CHECK(43);
+        bool tmp_41 = py::dyn::is_not_in(tmp_39, tmp_40);  SNK_CHECK(43);
+        bool or_1 = tmp_41;
         if (!or_1) {
-            double tmp_41 = py::dyn::attr_as<double>(site_f_2, o);  SNK_CHECK(43);
-            or_1 = tmp_41 > 3.0;
+            double tmp_42 = py::dyn::attr_as<double>(site_f_2, o);  SNK_CHECK(43);
+            or_1 = tmp_42 > 3.0;
         }
         if (!or_1) {
-            str tmp_42 = py::dyn::attr_as<str>(site_s_2, o);  SNK_KEEP(tmp_42); SNK_CHECK(43);
-            Any tmp_43 = py::dyn::run(py::dyn::Op(49), "set", {py::box(tmp_42)});
-                    SNK_DROP(tmp_42); SNK_CHECK(43);
-            Int tmp_44 = py::dyn::len(tmp_43);  SNK_CHECK(43);
-            or_1 = tmp_44 != 1;
+            str tmp_43 = py::dyn::attr_as<str>(site_s_2, o);  SNK_KEEP(tmp_43); SNK_CHECK(43);
+            Any tmp_44 = py::dyn::run(py::dyn::Op(49), "set", {py::box(tmp_43)});
+                    SNK_DROP(tmp_43); SNK_CHECK(43);
+            Int tmp_45 = py::dyn::len(tmp_44);  SNK_CHECK(43);
+            or_1 = tmp_45 != 1;
         }
         if (!or_1) {
-            Any tmp_45 = py::dyn::getattr(site_xs_2, o);  SNK_KEEP(tmp_45); SNK_CHECK(43);
-            Any tmp_46 = py::dyn::run(py::dyn::Op(49), "set", {tmp_45});
-                    SNK_DROP(tmp_45); SNK_CHECK(43);
-            Int tmp_47 = py::dyn::len(tmp_46);  SNK_CHECK(43);
-            or_1 = tmp_47 != 1;
+            Any tmp_46 = py::dyn::getattr(site_xs_2, o);  SNK_KEEP(tmp_46); SNK_CHECK(43);
+            Any tmp_47 = py::dyn::run(py::dyn::Op(49), "set", {tmp_46});
+                    SNK_DROP(tmp_46); SNK_CHECK(43);
+            Int tmp_48 = py::dyn::len(tmp_47);  SNK_CHECK(43);
+            or_1 = tmp_48 != 1;
         }
         if (or_1) {
             py::dyn::callmethod(site_append_6, bad, {py::box(str("typed"))});  SNK_CHECK(44);
         }
         // L45: if o.next.v not in range(4):
         //          bad.append("next")
-        Any tmp_48 = py::dyn::getattr(site_next_2, o);  SNK_KEEP(tmp_48); SNK_CHECK(45);
-        Any tmp_49 = py::dyn::getattr(site_v_4, tmp_48);  SNK_KEEP(tmp_49); SNK_CHECK(45);
-        Any tmp_50 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(4))});
-                SNK_KEEP(tmp_50); SNK_CHECK(45);
-        bool tmp_51 = py::dyn::is_not_in(tmp_49, tmp_50);  SNK_CHECK(45);
-        if (tmp_51) {
+        Any tmp_49 = py::dyn::getattr(site_next_2, o);  SNK_KEEP(tmp_49); SNK_CHECK(45);
+        Any tmp_50 = py::dyn::getattr(site_v_4, tmp_49);  SNK_KEEP(tmp_50); SNK_CHECK(45);
+        Any tmp_51 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(4))});
+                SNK_KEEP(tmp_51); SNK_CHECK(45);
+        bool tmp_52 = py::dyn::is_not_in(tmp_50, tmp_51);  SNK_CHECK(45);
+        if (tmp_52) {
             py::dyn::callmethod(site_append_7, bad, {py::box(str("next"))});  SNK_CHECK(46);
         }
         py::store_global(threads_dynamic_fields::snk_u_Zudyncls_NodeZd_count,
                 py::stored_global<Any>(k));
         // L48: if o.count not in range(4):
         //          bad.append("count")
-        Any tmp_52 = py::dyn::getattr(site_count_1, o);  SNK_KEEP(tmp_52); SNK_CHECK(48);
-        Any tmp_53 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(4))});
-                SNK_DROP(snk_u_1, snk_u_2, snk_u_3, tmp_10, tmp_11, tmp_12, tmp_31, tmp_32);
-                SNK_DROP(tmp_34, tmp_35, tmp_37, tmp_39, tmp_48, tmp_49, tmp_50, value_5);
-                SNK_DROP(value_6); SNK_CHECK(48);
-        bool tmp_54 = py::dyn::is_not_in(tmp_52, tmp_53);  SNK_DROP(tmp_52); SNK_CHECK(48);
-        if (tmp_54) {
+        Any tmp_53 = py::dyn::getattr(site_count_1, o);  SNK_KEEP(tmp_53); SNK_CHECK(48);
+        Any tmp_54 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(4))});
+                SNK_DROP(snk_u_1, snk_u_2, tmp_10, tmp_11, tmp_12, tmp_31, tmp_32, tmp_34);
+                SNK_DROP(tmp_35, tmp_37, tmp_38, tmp_39, tmp_40, tmp_49, tmp_50, tmp_51);
+                SNK_DROP(value_5, value_6); SNK_CHECK(48);
+        bool tmp_55 = py::dyn::is_not_in(tmp_53, tmp_54);  SNK_DROP(tmp_53); SNK_CHECK(48);
+        if (tmp_55) {
             py::dyn::callmethod(site_append_8, bad, {py::box(str("count"))});  SNK_CHECK(49);
         }
     }
@@ -373,24 +372,14 @@ static const py::dyn::Field snk_dyn_Node_fields_[] = {
     py::dyn::any_field("v", [](Object* o) -> Any* { return &static_cast<Node*>(o)->v; }),
     py::dyn::any_field("name", [](Object* o) -> Any* { return &static_cast<Node*>(o)->name; }),
     py::dyn::any_field("next", [](Object* o) -> Any* { return &static_cast<Node*>(o)->next; }),
-    {"n", [](Object* o) -> Any { return py::box(py::load(static_cast<Node*>(o)->n)); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        py::store(static_cast<Node*>(o)->n, py::stored<Int>(o, x)); }, true},
+    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<Node*>(o)->n; }),
     {"f", [](Object* o) -> Any { return py::box(py::load(static_cast<Node*>(o)->f)); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_float(v); if (py::raised()) return;
         py::store(static_cast<Node*>(o)->f, x); }, true},
     {"s", [](Object* o) -> Any { return py::box(py::load(static_cast<Node*>(o)->s)); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
         py::store(static_cast<Node*>(o)->s, py::stored<str>(o, x)); }, true},
-    {"xs",
-        [](Object* o) -> Any { return py::dyn::box_list(py::load(static_cast<Node*>(o)->xs),
-        "list[int]"); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::given<py::dyn::Given::Keep>(v,
-        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
-        if (py::raised()) return; py::store(static_cast<Node*>(o)->xs, py::stored<list<Int>>(o, x));
-        }, false, [](Object* o, Object* set,
-        bool fill) { return py::dyn::field_list(o, static_cast<Node*>(o)->xs, set, fill); }},
+    py::dyn::any_field("xs", [](Object* o) -> Any* { return &static_cast<Node*>(o)->xs; }),
 };
 static const py::dyn::Param snk_dyn_Node_params0_[] = {{"v", 0, false}};
 static const py::dyn::Method snk_dyn_Node_methods_[] = {

@@ -4,26 +4,29 @@ file dynamic_tuple_boxes.cppm dynamic_tuple_boxes.py
 file dynamic_tuple_boxes.impl.cpp dynamic_tuple_boxes.py
 25 5 def __init__(self, pos):
 27 6 self.pos = pos
-31 9 def pick(k, a, b):
-33 10 return a if k else b
-37 26 def rows(n: int) -> list[tuple[int, ...]]:
-41 27 return [(1, 2), (n,)]
-f 38 43 26 rows
-46 30 def same(x):
-48 31 return x
-52 0 
-60 13 p = (1, 2)
-66 14 b = Place(p)
-68 15 c = Place("s")
-70 16 xs = [p, "x"]
-73 17 nan = (float("nan"), 1)
-76 18 ys = [nan, "x"]
-79 19 print(b.pos == p, xs, pick(0, p, "z"), c.pos)
-86 20 print(pick(1, p, "z"), p in xs, xs.index(p), {p: 1}[xs[0]], nan in ys, hash(xs[0]) == hash(p))
-106 21 print(b.pos is None, xs[1] is not None)
-111 22 xs[0] += (3,)
-117 23 print(xs, p)
-121 34 print(same(rows(3)), same(None), [t for t in same(rows(4))], {"a": rows(5)}, [rows(6), "x"])
-f 53 155 1 <module>
-159 0 
-g 201
+31 5 def __init__(self, pos):
+33 6 self.pos = pos
+37 9 def pick(k, a, b):
+39 10 return a if k else b
+43 26 def rows(n: int) -> list[tuple[int, ...]]:
+47 27 return [(1, 2), (n,)]
+f 44 49 26 rows
+52 30 def same(x):
+54 31 return x
+58 0 
+66 13 p = (1, 2)
+67 14 b = Place(p)
+69 15 c = Place("s")
+76 16 xs = [p, "x"]
+79 17 nan = (float("nan"), 1)
+82 18 ys = [nan, "x"]
+84 19 print(b.pos == p, xs, pick(0, p, "z"), c.pos)
+89 20 print(pick(1, p, "z"), p in xs, xs.index(p), {p: 1}[xs[0]], nan in ys, hash(xs[0]) == hash(p))
+109 21 print(b.pos is None, xs[1] is not None)
+114 22 xs[0] += (3,)
+120 23 print(xs, p)
+124 34 print(same(rows(3)), same(None), [t for t in same(rows(4))], {"a": rows(5)}, [rows(6), "x"])
+f 59 158 1 <module>
+162 0 
+g 219
+g 245

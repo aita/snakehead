@@ -31,16 +31,12 @@ SNK_SMALL void Noisy::init_(str name)
 }
 
 // L10: def three(n: int) -> tuple[int, str, float]:
-SNK_SMALL std::tuple<Int, str, double> three(Int n)
+SNK_SMALL std::tuple<Int, str, double> three(std::int64_t n)
 {
-    SNK_DEF("three", 10, std::tuple<Int, str, double>);  SNK_ROOTS(n, (str) tmp_1);
+    SNK_DEF("three", 10, std::tuple<Int, str, double>);
 
-    py::print("three", n);  SNK_CHECK_GC(11);
-    // L12: return n, str(n), n / 2
-    str tmp_1 = py::to_str(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
-    double truediv_1{};
-    SNK_REQUIRE(py::truediv(n, 2, truediv_1), 12);
-    return {n, tmp_1, truediv_1};
+    py::print("three", n);  SNK_GC();
+    return {n, py::to_str(Int(n)), py::truediv(n, 2)};
 }
 
 // L15: def ints() -> tuple[int, int, int]:

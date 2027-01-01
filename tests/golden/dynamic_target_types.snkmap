@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file dynamic_target_types.cppm dynamic_target_types.py
 28 6 class Kind(object):
-37 13 class Late(object):
-46 17 class Shape:
-62 28 class Round(Shape):
-85 115 for t in (x for x in shapes):
-130 68 def get():
-151 115 for t in (x for x in shapes):
+36 13 class Late(object):
+44 17 class Shape:
+59 28 class Round(Shape):
+82 115 for t in (x for x in shapes):
+127 68 def get():
+148 115 for t in (x for x in shapes):
 file dynamic_target_types.impl.cpp dynamic_target_types.py
 27 18 def __init__(self, name):
 42 19 self.name = name
@@ -119,6 +119,6 @@ f 585 648 108 items
 687 129 items([Shape("1"), Round("2")])
 f 652 690 1 <module>
 694 0 
-g 839
-g 843
-g 859
+g 836
+g 840
+g 855

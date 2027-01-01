@@ -33,19 +33,19 @@ file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
 179 6 from _dyn_class_parts import attributes
 file dynamic_reached_end.cppm dynamic_reached_end.py
 66 25 class Node:
-86 38 class Reader:
-115 11 def first(xs, want):
-119 12 for i, x in enumerate(xs):
-123 13 if x == want:
-124 14 return i
-127 12 for i, x in enumerate(xs):
-f 116 128 11 first
-130 11 def first(xs, want):
-134 12 for i, x in enumerate(xs):
-138 13 if x == want:
-139 14 return i
-142 12 for i, x in enumerate(xs):
-f 131 143 11 first
+85 38 class Reader:
+113 11 def first(xs, want):
+117 12 for i, x in enumerate(xs):
+121 13 if x == want:
+122 14 return i
+125 12 for i, x in enumerate(xs):
+f 114 126 11 first
+128 11 def first(xs, want):
+132 12 for i, x in enumerate(xs):
+136 13 if x == want:
+137 14 return i
+140 12 for i, x in enumerate(xs):
+f 129 141 11 first
 file dynamic_reached_end.impl.cpp dynamic_reached_end.py
 31 26 def __init__(self, key, next):
 33 27 self.key = key
@@ -111,15 +111,15 @@ l 253 260
 l 261 264
 f 168 265 1 <module>
 269 3 """A function that gives a value on some paths and reaches its end on another gives None there."""
-g 327
-328 3 """A function that gives a value on some paths and reaches its end on another gives None there."""
-g 332
-333 3 """A function that gives a value on some paths and reaches its end on another gives None there."""
-g 336
-337 3 """A function that gives a value on some paths and reaches its end on another gives None there."""
-g 357
-358 3 """A function that gives a value on some paths and reaches its end on another gives None there."""
+g 325
+326 3 """A function that gives a value on some paths and reaches its end on another gives None there."""
+g 330
+331 3 """A function that gives a value on some paths and reaches its end on another gives None there."""
+g 334
+335 3 """A function that gives a value on some paths and reaches its end on another gives None there."""
+g 354
+355 3 """A function that gives a value on some paths and reaches its end on another gives None there."""
+g 358
+359 3 """A function that gives a value on some paths and reaches its end on another gives None there."""
 g 361
 362 3 """A function that gives a value on some paths and reaches its end on another gives None there."""
-g 364
-365 3 """A function that gives a value on some paths and reaches its end on another gives None there."""

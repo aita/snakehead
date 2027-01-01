@@ -2,7 +2,7 @@
 (* A module's __file__ (docs/design/build-kinds.md, section 7). In a program that runs from its source
    tree (snakehead run, a dev build), the source's own path, absolute, as CPython gives it. In one
    built to be moved, where the source would be beside the files laid with the program
-   (application(data=...)): stdlib/snakehead_place.py's _program_file(NAME), found when it runs; the
+   (data in [application]): stdlib/snakehead_place.py's _program_file(NAME), found when it runs; the
    path on this machine is then nowhere in the program. *)
 
 module A = Ast

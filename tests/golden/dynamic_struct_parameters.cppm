@@ -29,11 +29,10 @@ export namespace snk::dynamic_struct_parameters {
 struct M : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     Any acc2(bytes d, str fmt, Any got = Any::of_type(&py::dyn::omitted));
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any snk_u_Zudyndef_accZd_got{};

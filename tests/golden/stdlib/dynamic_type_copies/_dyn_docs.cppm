@@ -11,7 +11,6 @@
 //         __qualname__.
 module;
 
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module _dyn_docs;
@@ -28,12 +27,6 @@ using py::Any;
 export namespace snk::_dyn_docs {
 
 inline Any _noted{};
-
-// L11: def note(module, docs):
-void note(Any module_, Any docs);
-
-// L47: def module_of(x):
-Any module_of(Any x);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

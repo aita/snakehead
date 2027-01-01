@@ -712,9 +712,9 @@ g 4548
 4549 195 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
 file dynamic_class_scope.cppm dynamic_class_scope.py
 27 6 class C:
-36 18 class E(Enum):
-66 12 t = (lambda: x)()
-73 15 q = lambda x=x: x
+35 18 class E(Enum):
+65 12 t = (lambda: x)()
+72 15 q = lambda x=x: x
 file dynamic_class_scope.impl.cpp dynamic_class_scope.py
 25 12 t = (lambda: x)()
 f 26 30 12 <lambda>

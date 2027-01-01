@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::class_constant_defaults {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
+using py::Object, py::list, py::str;
 
 }  // namespace snk::class_constant_defaults
 
@@ -34,13 +34,13 @@ struct Walk : Object {
     static constexpr std::int64_t WHERE = 3;
 
     // L10: def pick(self, xs: list[str], how: int = FIRST) -> str:
-    SNK_SMALL str pick(list<str> xs, Int how = 0);
+    SNK_SMALL str pick(list<str> xs, std::int64_t how = 0);
 
     // L13: def last(self, xs: list[str], *, how: int = LAST) -> str:
-    SNK_SMALL str last(list<str> xs, Int how = -1);
+    SNK_SMALL str last(list<str> xs, std::int64_t how = -1);
 
     // L16: def scale(self, n: float, by: float = RATIO, more: int = WHERE) -> float:
-    SNK_SMALL double scale(double n, double by = 0.5, Int more = 3);
+    SNK_SMALL double scale(double n, double by = 0.5, std::int64_t more = 3);
 
     void trace_fields(py::Tracer&) const;
 };

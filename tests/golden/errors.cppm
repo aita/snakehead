@@ -68,10 +68,10 @@ struct Scope : Object {
 Int check(Int n);
 
 // L39: def total(limit: int) -> int:
-Int total(Int limit);
+Int total(std::int64_t limit);
 
 // L58: def first_big(xs: list[int], bound: int) -> int:
-Int first_big(list<Int> xs, Int bound);
+Int first_big(list<Int> xs, std::int64_t bound);
 
 // L66: def relay(n: int) -> int:
 Int relay(Int n);

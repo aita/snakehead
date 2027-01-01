@@ -430,26 +430,27 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Numbers::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Numbers::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Numbers, "Numbers", "__main__");
+const py::GcType Numbers::gc_type{sizeof(Numbers), nullptr, nullptr, false, 0,
+        &Numbers::descriptor};
+const py::Descriptor Numbers::descriptor{"Numbers", nullptr, &Numbers::gc_type, "__main__",
+        py::type_id("__main__", "Numbers"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Numbers>};
 
-void Made::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Made::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Made, "Made", "__main__");
+const py::GcType Made::gc_type{sizeof(Made), nullptr, nullptr, false, 0, &Made::descriptor};
+const py::Descriptor Made::descriptor{"Made", nullptr, &Made::gc_type, "__main__",
+        py::type_id("__main__", "Made"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Made>};
 
-void Stored::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Stored::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Stored, "Stored", "__main__");
+const py::GcType Stored::gc_type{sizeof(Stored), nullptr, nullptr, false, 0, &Stored::descriptor};
+const py::Descriptor Stored::descriptor{"Stored", nullptr, &Stored::gc_type, "__main__",
+        py::type_id("__main__", "Stored"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Stored>};
 // the names of class Numbers for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_Numbers_params1_[] = {{"k", 0, false}};
 static const py::dyn::Method snk_dyn_Numbers_methods_[] = {
@@ -558,8 +559,7 @@ static const py::dyn::Field snk_dyn_Numbers_attrs_[] = {
         &dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_flagged},
 };
 static const py::dyn::ClassTable snk_dyn_Numbers_{&Numbers::descriptor, nullptr, 0,
-        snk_dyn_Numbers_methods_, 2, snk_dyn_Numbers_attrs_, 23,
-        [](Object* o) -> Any* { return &static_cast<Numbers*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Numbers_methods_, 2, snk_dyn_Numbers_attrs_, 23, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Numbers>())); }, "Numbers", 0, nullptr,
         0, &py::dyn::clone_object<Numbers>};
@@ -589,8 +589,7 @@ static const py::dyn::Field snk_dyn_Made_attrs_[] = {
         &dynamic_class_numbers::snk_u_Zudyncls_MadeZd_first},
 };
 static const py::dyn::ClassTable snk_dyn_Made_{&Made::descriptor, nullptr, 0, snk_dyn_Made_methods_,
-        1, snk_dyn_Made_attrs_, 4,
-        [](Object* o) -> Any* { return &static_cast<Made*>(o)->dyn_attrs_; }, nullptr, 0,
+        1, snk_dyn_Made_attrs_, 4, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Made>())); }, "Made", 0, nullptr, 0,
         &py::dyn::clone_object<Made>};
@@ -612,8 +611,7 @@ static const py::dyn::Field snk_dyn_Stored_attrs_[] = {
         &dynamic_class_numbers::snk_u_Zudyncls_StoredZd_half},
 };
 static const py::dyn::ClassTable snk_dyn_Stored_{&Stored::descriptor, nullptr, 0,
-        snk_dyn_Stored_methods_, 1, snk_dyn_Stored_attrs_, 2,
-        [](Object* o) -> Any* { return &static_cast<Stored*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Stored_methods_, 1, snk_dyn_Stored_attrs_, 2, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Stored>())); }, "Stored", 0, nullptr, 0,
         &py::dyn::clone_object<Stored>};

@@ -299,7 +299,6 @@ void Node::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->key);
     py::trace(t, this->next);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
@@ -307,7 +306,6 @@ SNK_CLASS_TABLES(Node, "Node", "__main__");
 void Reader::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->text);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Reader, "Reader", "__main__");
@@ -338,8 +336,7 @@ static const py::dyn::Method snk_dyn_Node_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Node_init_[] = {{"key", 0, false}, {"next", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 2,
-        snk_dyn_Node_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 2,
+        snk_dyn_Node_methods_, 3, nullptr, 0, nullptr, snk_dyn_Node_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_object<Node>(a[1], true); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Node>(), a0_, a1_))); },
@@ -366,9 +363,7 @@ static const py::dyn::Method snk_dyn_Reader_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Reader_init_[] = {{"text", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Reader_{&Reader::descriptor, snk_dyn_Reader_fields_, 1,
-        snk_dyn_Reader_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Reader*>(o)->dyn_attrs_; },
-        snk_dyn_Reader_init_, 1,
+        snk_dyn_Reader_methods_, 3, nullptr, 0, nullptr, snk_dyn_Reader_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Reader>(), a0_))); },

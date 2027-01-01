@@ -96,13 +96,13 @@ struct drip final : Generator<Int, py::NoneType, py::NoneType> {
 str tests(Timer* t);
 
 // L48: def nested(h: Holder, n: int) -> int:
-Int nested(Holder* h, Int n);
+std::int64_t nested(Holder* h, std::int64_t n);
 
 // L60: def across(t: Timer, n: int, step_up: bool) -> list[int]:
-list<Int> across(Timer* t, Int n, bool step_up);
+list<Int> across(Timer* t, std::int64_t n, bool step_up);
 
 // L74: def count_only(t: Timer, n: int) -> int:
-Int count_only(Timer* t, Int n);
+std::int64_t count_only(Timer* t, std::int64_t n);
 
 // L105: def main() -> None:
 void main();

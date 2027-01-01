@@ -2084,7 +2084,6 @@ void Tree::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->value);
     py::trace(t, this->below);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Tree, "Tree", "__main__");
@@ -2391,8 +2390,7 @@ static const py::dyn::Method snk_dyn_Tree_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Tree_init_[] = {{"value", 0, false}, {"below", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Tree_{&Tree::descriptor, snk_dyn_Tree_fields_, 2,
-        snk_dyn_Tree_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Tree*>(o)->dyn_attrs_; }, snk_dyn_Tree_init_, 2,
+        snk_dyn_Tree_methods_, 3, nullptr, 0, nullptr, snk_dyn_Tree_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Tree>(), a0_, a[1]))); },

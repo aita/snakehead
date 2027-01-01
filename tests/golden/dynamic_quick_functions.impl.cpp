@@ -1001,7 +1001,7 @@ Any tells(Any f, Put* o)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 67, Any);  SNK_ROOTS((Vec*) _add_1, (Any) tmp_1);
+    SNK_DEF("<lambda>", 67, Any);
 
     // L67: v + Vec(1, 0.5)
     SNK_REQUIRE(py::var_is_set(dynamic_quick_functions::snk_h_set_v, py::FaultKind::NameError,
@@ -1009,14 +1009,14 @@ Any lambda_closure_0::operator()()
     Vec* _add_1 = dynamic_quick_functions::v->operator+(
             py::init(py::make<Vec>(), py::box(Int(1)),
             std::variant<double, Int>{std::in_place_index<0>, 0.5}));
-            SNK_KEEP(_add_1); SNK_CHECK_GC(67);
-    Any tmp_1 = py::box(_add_1);  SNK_KEEP(tmp_1); SNK_DROP(_add_1); SNK_CHECK_GC(67);
+            SNK_CHECK(67); SNK_GC_WITH(_add_1);
+    Any tmp_1 = py::box(_add_1);  SNK_CHECK(67); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 67, Any);  SNK_ROOTS((Vec*) _add_1, (Any) tmp_1);
+    SNK_DEF("<lambda>", 67, Any);
 
     // L67: v + Vec(1, 0.5)
     SNK_REQUIRE(py::var_is_set(dynamic_quick_functions::snk_h_set_v, py::FaultKind::NameError,
@@ -1024,14 +1024,14 @@ Any lambda_closure_1::operator()()
     Vec* _add_1 = dynamic_quick_functions::v->operator+(
             py::init(py::make<Vec>(), py::box(Int(1)),
             std::variant<double, Int>{std::in_place_index<0>, 0.5}));
-            SNK_KEEP(_add_1); SNK_CHECK_GC(67);
-    Any tmp_1 = py::box(_add_1);  SNK_KEEP(tmp_1); SNK_DROP(_add_1); SNK_CHECK_GC(67);
+            SNK_CHECK(67); SNK_GC_WITH(_add_1);
+    Any tmp_1 = py::box(_add_1);  SNK_CHECK(67); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 67, Any);  SNK_ROOTS((Vec*) _add_1, (Any) tmp_1);
+    SNK_DEF("<lambda>", 67, Any);
 
     // L67: v + Vec(1, 0.5)
     SNK_REQUIRE(py::var_is_set(dynamic_quick_functions::snk_h_set_v, py::FaultKind::NameError,
@@ -1039,8 +1039,8 @@ Any lambda_closure_2::operator()()
     Vec* _add_1 = dynamic_quick_functions::v->operator+(
             py::init(py::make<Vec>(), py::box(Int(1)),
             std::variant<double, Int>{std::in_place_index<0>, 0.5}));
-            SNK_KEEP(_add_1); SNK_CHECK_GC(67);
-    Any tmp_1 = py::box(_add_1);  SNK_KEEP(tmp_1); SNK_DROP(_add_1); SNK_CHECK_GC(67);
+            SNK_CHECK(67); SNK_GC_WITH(_add_1);
+    Any tmp_1 = py::box(_add_1);  SNK_CHECK(67); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -1748,7 +1748,6 @@ void Shape::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->at);
     py::trace(t, this->size);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Shape, "Shape", "__main__");
@@ -1775,19 +1774,18 @@ const py::Descriptor Box::descriptor{"Box", &Shape::descriptor, &Box::gc_type, "
         py::type_id("__main__", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Box>, 1, py::ancestors<Shape>};
 
-void Odd::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Odd::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Odd, "Odd", "__main__");
+const py::GcType Odd::gc_type{sizeof(Odd), nullptr, nullptr, false, 0, &Odd::descriptor};
+const py::Descriptor Odd::descriptor{"Odd", nullptr, &Odd::gc_type, "__main__",
+        py::type_id("__main__", "Odd"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Odd>};
 
 void Edge::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->a);
     py::trace(t, this->b);
     py::trace(t, this->way);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Edge, "Edge", "__main__");
@@ -1795,7 +1793,6 @@ SNK_CLASS_TABLES(Edge, "Edge", "__main__");
 void Put::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Put, "Put", "__main__");
@@ -1931,9 +1928,7 @@ static const py::dyn::Method snk_dyn_Shape_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Shape_init_[] = {{"at", 0, false}, {"size", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Shape_{&Shape::descriptor, snk_dyn_Shape_fields_, 2,
-        snk_dyn_Shape_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Shape*>(o)->dyn_attrs_; }, snk_dyn_Shape_init_,
-        2,
+        snk_dyn_Shape_methods_, 1, nullptr, 0, nullptr, snk_dyn_Shape_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<Vec>(a[0], false);
         const auto a1_ = py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int");
@@ -1986,7 +1981,7 @@ static const py::dyn::Method snk_dyn_Odd_methods_[] = {
         return py::box(static_cast<Odd*>(o)->hit(a0_)); }},
 };
 static const py::dyn::ClassTable snk_dyn_Odd_{&Odd::descriptor, nullptr, 0, snk_dyn_Odd_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Odd*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Odd>())); }, "Odd", 0, nullptr, 0,
         &py::dyn::clone_object<Odd>};
@@ -2020,8 +2015,7 @@ static const py::dyn::Method snk_dyn_Edge_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Edge_init_[] = {{"a", 0, false}, {"b", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Edge_{&Edge::descriptor, snk_dyn_Edge_fields_, 3,
-        snk_dyn_Edge_methods_, 4, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Edge*>(o)->dyn_attrs_; }, snk_dyn_Edge_init_, 2,
+        snk_dyn_Edge_methods_, 4, nullptr, 0, nullptr, snk_dyn_Edge_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<Vec>(a[0], false);
         const auto a1_ = py::dyn::to_object<Vec>(a[1], false); if (py::raised()) return Any();
@@ -2054,8 +2048,7 @@ static const py::dyn::Method snk_dyn_Put_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Put_init_[] = {{"x", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Put_{&Put::descriptor, snk_dyn_Put_fields_, 1,
-        snk_dyn_Put_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Put*>(o)->dyn_attrs_; }, snk_dyn_Put_init_, 1,
+        snk_dyn_Put_methods_, 3, nullptr, 0, nullptr, snk_dyn_Put_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Put>(), a0_))); },

@@ -191,6 +191,12 @@ let system_wrapper = "ffi_fn_snakehead_system_"
 
 (* the native of host call c, the glue's *)
 let host_native (c : Host_glue.call) =
+  match c with
+  | Fn (_, { cpp; _ }) | Meth (_, { cpp; _ }) when Std_so.is_name cpp -> cpp
+  | New k when Std_so.is_class k -> Std_so.member k "__init__"
+  | Get (k, f) when Std_so.is_class k -> Std_so.member k f.fname
+  | Set (k, f) when Std_so.is_class k -> Std_so.member k f.fname ^ "="
+  | _ ->
   if not (List.exists (Host_glue.same c) !host_calls) then host_calls := !host_calls @ [ c ];
   Host_glue.native_name c
 
@@ -202,6 +208,7 @@ let host_tuple_item = function TInt | TFloat | TBool | TStr -> true | _ -> false
 let host_field loc (c : cls) (f : field) =
   match f.fty with
   | TInt | TFloat | TBool | TStr | TFixed _ -> ()
+  | t when Std_so.is_class c && Std_so.crosses t -> ()
   | TTuple ts when List.for_all host_tuple_item ts -> ()
   | t -> unsupported loc "a host field of type %s (%s.%s) in the VM" (ty_name t) c.cname f.fname
 
@@ -241,6 +248,9 @@ and host_item_ok (t : ty) =
   | TList _ | TDict _ | TSet _ -> host_type_ok ~result:true t
   | _ -> false
 
+let std_check loc name (params : param list) ret =
+  List.iter (fun t -> if not (Std_so.crosses t) then unsupported loc "%s of the VM's own library, with a %s" name (ty_name t)) (ret :: List.map (fun (p : param) -> p.pty) params)
+
 let host_check_sig loc what (params : param list) ret =
   List.iter (fun (p : param) ->
       let p = Semantic.Host_spans.wire p in
@@ -249,7 +259,9 @@ let host_check_sig loc what (params : param list) ret =
   if not (host_type_ok ~result:true ret) then
     unsupported loc "%s returning a %s in the VM" what (ty_name ret)
 
-let host_check loc (f : func) = host_check_sig loc "a host function" f.fsig.params f.fsig.ret
+let host_check loc (f : func) = match f.extern with
+  | Some { cpp; _ } when Std_so.is_name cpp -> std_check loc cpp f.fsig.params f.fsig.ret
+  | _ -> host_check_sig loc "a host function" f.fsig.params f.fsig.ret
 
 let is_exception_class (c : cls) =
   let rec up (c : cls) = (c.cbuiltin && c.cname = "BaseException") || match c.base with Some b -> up b | None -> false in
@@ -426,7 +438,7 @@ let any_box (x : expr) = match base_ty x.ty with
   | TAny when not (!shared_dicts && is_adict x.ty) -> x
   | TList (TTuple _ | TTupleOf _) when not !shared_dicts -> Semantic.Builtin_facts.call (Dyn as_it_is) TAny x.loc [ x ]
   (* (dynamic code that finds it in a dict has the list itself, and changes it by the types of its items) *)
-  | _ when !shared_dicts && (is_adict x.ty || (match base_ty x.ty with TList _ -> true | _ -> false)) -> Semantic.Builtin_facts.call (Dyn "reflist") TAny x.loc [ x ]
+  | _ when !shared_dicts && is_adict x.ty || (!shared_dicts || Hashtbl.length Semantic.Types.dynamic_mods > 0) && (match base_ty x.ty with TList _ -> true | _ -> false) -> Semantic.Builtin_facts.call (Dyn "reflist") TAny x.loc [ x ]
   | _ -> Semantic.Builtin_facts.call AnyBox TAny x.loc [ x ]
 
 (* The key of an operation on a dict of dynamic code where that is a tuple of typed code, of 8 items at most, and the native
@@ -602,7 +614,7 @@ let rec typed_inside (t : ty) =
 (* whether an element of type t is such a word itself *)
 and typed_word (t : ty) =
   enum_of t <> None || flag_of t <> None
-  || (match base_ty t with TTuple _ | TTupleOf _ -> true | TOptional e -> typed_word e | _ -> false)
+  || (match base_ty t with TTuple _ | TTupleOf _ | TType _ | TExcType -> true | TOptional e -> typed_word e | _ -> false)
 
 (* A dict in a value of type t whose words have no tags, which dynamic code cannot read here yet: a TypeError when it runs (docs/design/typed-tables.md); one of
    keys that are no strs and no ints is a dict of dynamic code already, as every set is *)
@@ -2252,7 +2264,7 @@ and call fc loc ty callee args order d =
   | Method ({ mhost = Some x; _ } as m) ->
     (* a host class's method (a property's getter and setter too): the glue's native, the
        receiver first *)
-    host_check_sig loc "a host method" m.msig.params m.msig.ret;
+    if Std_so.is_name x.cpp then std_check loc x.cpp m.msig.params m.msig.ret else host_check_sig loc "a host method" m.msig.params m.msig.ret;
     if List.length args <> 1 + List.length m.msig.params then unsupported loc "this call of a host method in the VM";
     let base = window fc loc args order in
     abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (Host_glue.param_types m.msig.params @ [ m.msig.ret ]));
@@ -2269,7 +2281,7 @@ and call fc loc ty callee args order d =
   | Ctor (c, _) when is_host_class c ->
     (* a host class's object, made with its constructor (the glue's native) *)
     let params = Semantic.Check.ctor_params c in
-    host_check_sig loc ("a constructor of " ^ c.cname) params TNone;
+    if Std_so.is_class c then std_check loc (Option.get c.chost) params TNone else host_check_sig loc ("a constructor of " ^ c.cname) params TNone;
     if List.length args <> List.length params then unsupported loc "this construction of %s in the VM" c.cname;
     let base = window fc loc args order in
     abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (Host_glue.param_types params @ [ TClass c ]));
@@ -5463,6 +5475,7 @@ let compile_program ~(leave_out : module_ -> bool) ~entry:(entry_of : unit -> st
   host_calls := [];
   Queue.clear pending_instances;
   Hashtbl.reset requested_instances;
+  Std_so.mark p;
   register_closures p;
   (* the first module by its name alone; a package's __main__.py with the package's, as its other modules *)
   let file_of (m : module_) =
@@ -5494,6 +5507,9 @@ let compile_program ~(leave_out : module_ -> bool) ~entry:(entry_of : unit -> st
   if entry_of () = None && loads_modules () then request_offered ();
   compile_instances ();
   emit_typed_functions ();
+  (* (what the image's part of the standard library that is compiled to C++ was made of) *)
+  List.iter (fun md -> Option.iter (fun d -> ignore (native (Std_so.source_name (md, d)))) (List.assoc_opt md !Std_so.sources))
+    (List.sort_uniq String.compare (List.filter_map (fun n -> if Std_so.is_name n then Std_so.module_of n else None) (items !img.natives)));
   (* reflect.FieldInfo and dataclasses.Field, where reflection lists fields *)
   if !reflect_records then List.iter emit_class [ Semantic.Reflect_types.field_info; Semantic.Reflect_types.dc_field ];
   (* (of a loaded module: Compile_loaded) *)
@@ -5559,6 +5575,10 @@ let compile_standard (p : program) : string =
   Hashtbl.reset emitted;
   Fun.protect ~finally:(fun () -> private_link := Fun.id) (fun () -> compile ~shared:true p)
 
+(* Whether the image just made calls the VM's own library of standard modules (Std_so) *)
+let uses_std () = List.exists Std_so.is_name (items !img.natives)
+let natives_used () = items !img.natives
+
 (* the host glue (Host_glue), for the vm command *)
 module Host_glue = Host_glue
 
@@ -5570,3 +5590,6 @@ module Seen = Seen
 
 (* what a chunk of the REPL changes in the code (Chunk), for the REPL *)
 module Chunk = Chunk
+
+(* the standard modules that the VM has compiled to C++ *)
+module Std_so = Std_so

@@ -248,17 +248,16 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Key::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Key::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Key, "Key", "__main__");
+const py::GcType Key::gc_type{sizeof(Key), nullptr, nullptr, false, 0, &Key::descriptor};
+const py::Descriptor Key::descriptor{"Key", nullptr, &Key::gc_type, "__main__",
+        py::type_id("__main__", "Key"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Key>};
 
 void Counted::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->asked);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Counted, "Counted", "__main__");
@@ -268,25 +267,25 @@ void Named::trace_fields(py::Tracer& t) const
     Key::trace_fields(t);
 }
 
-const py::GcType Named::gc_type{sizeof(Named), &py::trace_object<Named>, Key::gc_type.finalize,
-        false, 0, &Named::descriptor};
+const py::GcType Named::gc_type{sizeof(Named), nullptr, Key::gc_type.finalize, false, 0,
+        &Named::descriptor};
 const py::Descriptor Named::descriptor{"Named", &Key::descriptor, &Named::gc_type, "__main__",
         py::type_id("__main__", "Named"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Named>, 1, py::ancestors<Key>};
 
-void Later::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Later::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Later, "Later", "__main__");
+const py::GcType Later::gc_type{sizeof(Later), nullptr, nullptr, false, 0, &Later::descriptor};
+const py::Descriptor Later::descriptor{"Later", nullptr, &Later::gc_type, "__main__",
+        py::type_id("__main__", "Later"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Later>};
 
-void Shown::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Shown::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Shown, "Shown", "__main__");
+const py::GcType Shown::gc_type{sizeof(Shown), nullptr, nullptr, false, 0, &Shown::descriptor};
+const py::Descriptor Shown::descriptor{"Shown", nullptr, &Shown::gc_type, "__main__",
+        py::type_id("__main__", "Shown"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shown>};
 static const bool Shown_repr_registered_ =
         py::register_object_repr(&Shown::descriptor,
         [](Object* o) -> str { return static_cast<Shown*>(o)->repr_(); });
@@ -298,7 +297,7 @@ static const py::dyn::Method snk_dyn_Key_methods_[] = {
          return static_cast<Key*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
 };
 static const py::dyn::ClassTable snk_dyn_Key_{&Key::descriptor, nullptr, 0, snk_dyn_Key_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Key*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Key>())); }, "Key", 0, nullptr, 0,
         &py::dyn::clone_object<Key>};
@@ -318,8 +317,7 @@ static const py::dyn::Method snk_dyn_Counted_methods_[] = {
          return static_cast<Counted*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
 };
 static const py::dyn::ClassTable snk_dyn_Counted_{&Counted::descriptor, snk_dyn_Counted_fields_, 1,
-        snk_dyn_Counted_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Counted*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Counted_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Counted>()))); },
         "Counted.__init__", 0, nullptr, 0, &py::dyn::clone_object<Counted>};
@@ -344,8 +342,7 @@ static const py::dyn::Method snk_dyn_Later_methods_[] = {
          return static_cast<Later*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
 };
 static const py::dyn::ClassTable snk_dyn_Later_{&Later::descriptor, nullptr, 0,
-        snk_dyn_Later_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Later*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Later_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Later>())); }, "Later", 0, nullptr, 0,
         &py::dyn::clone_object<Later>};
@@ -361,8 +358,7 @@ static const py::dyn::Method snk_dyn_Shown_methods_[] = {
          return py::box(static_cast<Shown*>(o)->repr_()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Shown_{&Shown::descriptor, nullptr, 0,
-        snk_dyn_Shown_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Shown*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Shown_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Shown>())); }, "Shown", 0, nullptr, 0,
         &py::dyn::clone_object<Shown>};

@@ -204,7 +204,7 @@ g 1097
 file log_values_raise.cppm log_values_raise.py
 0 55 main()
 30 11 class Leaves:
-42 16 class Fails:
+41 16 class Fails:
 file log_values_raise.impl.cpp log_values_raise.py
 0 55 main()
 32 12 def __repr__(self) -> str:
@@ -248,5 +248,5 @@ f 209 213 1 <module>
 236 55 main()
 g 263
 264 55 main()
-g 276
-277 55 main()
+g 275
+276 55 main()

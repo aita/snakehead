@@ -110,11 +110,11 @@ SNK_SMALL str Color::hex()
     SNK_DEF("hex", 18, str);
 
     // L18: return {1: "f00", 2: "0f0", 3: "00f"}[self.value]
-    Any value_1 = value();  SNK_CHECK(18);  SNK_ROOTS((Any) tmp_1, (str) tmp_3);
-    Any tmp_1 = py::dyn::exact_int(value_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(18);
+    Any value_1 = value();  SNK_CHECK(18);
+    Any tmp_1 = py::dyn::exact_int(value_1);  SNK_CHECK(18); SNK_GC_WITH(tmp_1);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(18);
     str tmp_3 = py::literal_item(tmp_2, 1, "f00", 2, "0f0", 3, "00f");
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
+            SNK_CHECK(18); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
