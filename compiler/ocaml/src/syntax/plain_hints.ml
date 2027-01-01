@@ -14,15 +14,15 @@
    Type arguments of a base go as well, and Generic, which gives nothing but them: `class A(Generic[T], Base[int])` is `class A(Base)`. `A[int]` of such
    a class is A.
 
-   Only in a program all of whose own modules are in that mode and that no host calls. Where typed code imports such a module, its functions have
-   the types that their hints say, until the values that go from one to the other are looked at there (Front.load_program). *)
+   Typed code that imports such a module takes what it gets of it to be what the hints there say ([shown]), and has it tested (Semantic.Border).
+   Not in a program that a host calls, whose C++ has the types of the hints (Front.load_program). *)
 
 module A = Ast
 module W = Ast_walk
 
-(* Whether the program is one whose hints go, and whether a module was met that says it is not. Lifetime: one program *)
+(* Whether the program is one whose hints go, and whether it has typed code. Lifetime: one program *)
 let on = ref false
-exception Typed_code
+let typed_code = ref false
 
 (* (`snakehead check` and the tools may ask for the hints as they were: SNAKEHEAD_PLAIN_HINTS=0) *)
 let allowed = Sys.getenv_opt "SNAKEHEAD_PLAIN_HINTS" <> Some "0"
@@ -89,8 +89,34 @@ let with_order (c : A.classdef) loc : A.classdef =
     { c with cdecorators = List.map without c.cdecorators; cbody = c.cbody @ List.map meth orders }
   end
 
+(* What typed code is told of a module's names, by the file as errors name it and the name there: the result of "f" or "C.m", the field "C.x", the
+   variable "x"; and by what its imports bind, `if TYPE_CHECKING:`'s too, where each name of such a hint is from. Lifetime: one program *)
+let shown : (string * string, A.expr) Hashtbl.t = Hashtbl.create 16
+let origins : (string * string, string * string) Hashtbl.t = Hashtbl.create 16
+let note_shown (m : A.module_) =
+  let file = !Diag.file in
+  let note n h = Hashtbl.replace shown (file, n) h in
+  let rec own pre (s : A.stmt) = match s.s with
+    | A.AnnAssign ({ desc = A.Attribute ({ desc = A.Name "self"; _ }, f); _ }, h, _, _) -> note (pre ^ f) h
+    | A.FunctionDef _ | A.ClassDef _ -> ()
+    | _ -> List.iter (List.iter (own pre)) (W.blocks s) in
+  let rec stmt pre (s : A.stmt) = match s.s with
+    (* (one that has several: overloads, a property's setter after its getter) *)
+    | A.FunctionDef f when List.exists (fun (d : A.expr) -> match d.desc with A.Attribute (_, ("setter" | "deleter")) -> true | _ -> is [ "overload" ] d) f.decorators -> ()
+    | A.FunctionDef f ->
+      (match f.returns with
+       | Some h when not (f.is_async || W.contains_yield f.body) -> note (pre ^ f.fname) h
+       | _ -> Hashtbl.remove shown (file, pre ^ f.fname));
+      if pre <> "" then List.iter (own pre) f.body
+    | A.ClassDef c -> List.iter (stmt (pre ^ c.cname ^ ".")) c.cbody
+    | A.AnnAssign ({ desc = A.Name n; _ }, h, _, _) -> if not (is [ "TypeAlias" ] h) then note (pre ^ n) h
+    | A.ImportFrom (Some src, als, 0) when pre = "" -> List.iter (fun (a : A.alias) -> Hashtbl.replace origins (file, Option.value a.asname ~default:a.aname) (src, a.aname)) als
+    | _ -> List.iter (List.iter (stmt pre)) (W.blocks s) in
+  List.iter (stmt "") m.body
+
 let module_ (m : A.module_) : A.module_ =
   used_order := false; used_any := false;
+  note_shown m;
   (* the names of snakehead's own, whose decorators read hints *)
   let own = Hashtbl.create 4 in
   let rec imports (s : A.stmt) =

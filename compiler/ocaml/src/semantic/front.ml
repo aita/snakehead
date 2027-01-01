@@ -1164,10 +1164,12 @@ and load_unit_anew ~again ~may st (u : unit_) =
         let parsed = if Stdmods.in_dir u.path || in_loaded u.path then parsed else Syntax.Implicit_import.on_some_systems (Syntax.Network_names.module_ parsed) in
         let parsed = if Stdmods.in_dir u.path then parsed else
             let dynamic = is_dynamic st.dialects ~name:u.pyname u.path src parsed in
-            if !Syntax.Plain_hints.on && not dynamic then raise Syntax.Plain_hints.Typed_code;
-            let parsed = if !Syntax.Plain_hints.on then Syntax.Plain_hints.module_ (Syntax.Singledispatch.module_ parsed) else parsed in
+            (* (a typed module's Enums as dynamic code has them, Enum_twins, keep its hints) *)
+            let plain = !Syntax.Plain_hints.on && dynamic && not (Enum_twins.is_twin u.pyname) in
+            if !Syntax.Plain_hints.on && not dynamic then Syntax.Plain_hints.typed_code := true;
+            let parsed = if plain then Syntax.Plain_hints.module_ (Syntax.Singledispatch.module_ parsed) else parsed in
             let parsed = if dynamic then Syntax.Type_aliases.module_ parsed else parsed in
-            let parsed = if !Syntax.Plain_hints.on then Syntax.Plain_hints.without_unread parsed else parsed in
+            let parsed = if plain then Syntax.Plain_hints.without_unread parsed else parsed in
             Syntax.Complex_forms.module_ ~dynamic ~loaded:(in_loaded u.path) (Syntax.Except_star.module_ ~dynamic parsed) in
         let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Std_names.module_ ~dynamic:(is_dynamic st.dialects ~name:u.pyname u.path src parsed)
             ~up:(List.length (String.split_on_char '.' u.pyname) - if Filename.basename u.path = "__init__.py" && not (String.ends_with ~suffix:"__init__" u.pyname) then 0 else 1) parsed in
@@ -4607,20 +4609,28 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   if not alone then load_as_hinted ~project source
   else
     let warnings = !Syntax.Diag.warnings in
-    Hashtbl.reset Syntax.Plain_hints.unread; Syntax.Plain_hints.guessed := []; Syntax.Plain_hints.no_guess := false;
-    let plain () = Fun.protect ~finally:(fun () -> Syntax.Plain_hints.on := false) (fun () -> Syntax.Plain_hints.on := true; load_as_hinted ~project source) in
+    let module P = Syntax.Plain_hints in
+    Hashtbl.reset P.unread; P.guessed := []; P.no_guess := false; P.typed_code := false;
+    let plain () =
+      Hashtbl.reset P.shown; Hashtbl.reset P.origins;
+      Fun.protect ~finally:(fun () -> P.on := false) (fun () -> P.on := true; load_as_hinted ~project source) in
     let ids = !next_id, !next_site, Context.pctx.var_count in
+    let again () = let a, b, c = ids in next_id := a; next_site := b; Context.pctx.var_count <- c; reset_by_id (); Syntax.Diag.warnings := warnings in
     match plain () with
     (* (a guess that is no field's fault leaves a program without any type: once more without the guesses) *)
-    | p when !Syntax.Plain_hints.guessed <> [] && not !Syntax.Plain_hints.no_guess && Hashtbl.fold (fun path () any -> any || not (Stdmods.in_dir path)) Anys.whole false ->
-      let a, b, c = ids in
-      next_id := a; next_site := b; Context.pctx.var_count <- c; reset_by_id ();
-      Syntax.Diag.warnings := warnings;
-      Syntax.Plain_hints.no_guess := true;
+    | p when !P.guessed <> [] && not !P.no_guess && Hashtbl.fold (fun path () any -> any || not (Stdmods.in_dir path)) Anys.whole false ->
+      again ();
+      P.no_guess := true;
       ignore p;
       plain ()
     | p -> p
-    | exception Syntax.Plain_hints.Typed_code -> Syntax.Diag.warnings := warnings; load_as_hinted ~project source
+    (* (with typed code in it: what goes between the two may need the hints still, as a generic class of dynamic code that typed code names with its
+       type arguments does. An error is what the program with its hints has) *)
+    | exception ((Syntax.Diag.Error _ | Failure _) as e) when !P.typed_code ->
+      if !Dynamic.why then prerr_endline (Printf.sprintf "%s: its hints bind, for: %s" !Syntax.Diag.file (match e with Syntax.Diag.Error (l, m) -> Printf.sprintf "%d:%d: %s" l.line (l.col + 1) m | e -> Printexc.to_string e));
+      again ();
+      Hashtbl.reset P.shown;
+      load_as_hinted ~project source
 
 (* `snakehead library-unit NAME`: the standard module [name] and those that it imports, loaded by a program that does nothing else, and
    checked whole, in typed code and in dynamic code: gives the file of each, by its C++ name *)

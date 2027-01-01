@@ -571,18 +571,37 @@ and boxed_unions fs (e : A.expr) (f : unit -> expr) : expr =
        | exception (Syntax.Diag.Error _ as failed) -> give_up failed)
 
 and check_expr_ fs ?expected (e : A.expr) : expr =
+  let x = check_expr_as_held fs ?expected e in
+  if Hashtbl.length Syntax.Plain_hints.shown = 0 || Hashtbl.mem dynamic_mods !cur_mod || Stdmods.in_std_module ()
+     || (match !stmt_call with Some s -> s == e | None -> false) then x
+  else
+    (* (a method called by its name, as the program stores others by computed ones: by the class of its object) *)
+    let named = match x.ty, e.desc with
+      | TAny, (A.Call ({ desc = A.Attribute (b, n); _ }, _, _) | A.Attribute (b, n)) when Border.hint_of x = None ->
+        (match (check_expr_as_held fs b).ty with
+         | TClass c -> Some (c, n)
+         | _ -> None
+         | exception Syntax.Diag.Error _ -> None)
+      | _ -> None in
+    Border.value ?named ~alone:(none_of_a_call fs e.loc) e.loc x
+
+(* the None that a call gives, as a value of dynamic code: the call, then the value *)
+and none_of_a_call fs loc (x : expr) =
+  let v = new_var (Hidden.shorter_value loc) TAny in
+  Hashtbl.replace fs.vars v.vname v;
+  let first = mk_stmt (ExprStmt x) loc in
+  let second = mk_stmt (Assign (v, to_any loc (mk None_ TNone loc))) loc in
+  mk (Comp ([ first; second ], v)) TAny loc
+
+(* ... what comes of a module of dynamic code as it is held there (Border): the place of a store *)
+and check_expr_as_held fs ?expected (e : A.expr) : expr =
   let x = match e.desc with
     | A.Name _ | A.Constant _ | A.Lambda _ -> check_expr_into fs ?expected e
     | _ -> boxed_unions fs e (fun () -> check_expr_into fs ?expected e) in
   let x = if !boxed_operands <> [] && List.memq e !boxed_operands && (operand_union x || may_be_none x || operand_held x) then to_any e.loc x else x in
   match (x.e, x.ty) with
   | Call ((Func _ | Method _), _, _), TNone when mixed_now () && (match !stmt_call with Some s -> s != e | None -> true) ->
-    (* the None that a call gives, as a value of dynamic code: the call, then the value *)
-    let v = new_var (Hidden.shorter_value e.loc) TAny in
-    Hashtbl.replace fs.vars v.vname v;
-    let first = mk_stmt (ExprStmt x) e.loc in
-    let second = mk_stmt (Assign (v, to_any e.loc (mk None_ TNone e.loc))) e.loc in
-    mk (Comp ([ first; second ], v)) TAny e.loc
+    none_of_a_call fs e.loc x
   | _ -> x
 
 and check_expr_into fs ?expected (e : A.expr) : expr =
@@ -17394,7 +17413,7 @@ and assign_field_ fs loc (target : A.expr) f (value : A.expr) =
     (* (a store does not ask for the type that a read of a SystemExit's code would have: known_when_run) *)
     | A.Attribute (b, "code") when (match (check_expr_ fs b).ty with TClass c -> held_by_exception c f | _ -> false) ->
       call_rt (runtime ~allocates:nothing (CFunc "snakehead::exception_value")) TAny loc [ check_expr fs b ]
-    | _ -> check_expr_ fs target in
+    | _ -> check_expr_as_held fs target in
   (* the field itself, not what a narrowing reads it as *)
   let t = match t.e with
     | NotNone (x, _) | UnionGet (({ e = Field _; _ } as x), _) | NarrowedAs (x, _, None, _)
