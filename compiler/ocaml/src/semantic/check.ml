@@ -2069,8 +2069,13 @@ and joined_classes (a : ty) (b : ty) : ty option =
 and shows_any ?(seen = []) (t : ty) =
   let any = shows_any ~seen in
   match t with
-  | TClass c -> c.dataclass && c.drepr && (not (List.memq c seen)) && find_method c "__repr__" = None
-                && List.exists (fun (f : field) -> f.fopts.frepr && (mentions_any f.fty || shows_any ~seen:(c :: seen) f.fty)) (dc_fields c)
+  | TClass c ->
+    (* (a class below a dataclass has its __repr__) *)
+    let rec nearest (k : cls) = if k.dataclass && k.drepr then Some k else if k.dataclass then None else Option.bind k.base nearest in
+    (not (List.memq c seen)) && find_method c "__repr__" = None
+    && (match nearest c with
+        | Some k -> List.exists (fun (f : field) -> f.fopts.frepr && (mentions_any f.fty || shows_any ~seen:(c :: seen) f.fty)) (dc_fields k)
+        | None -> false)
   | TOptional t | TList t | TTupleOf t | TDict (_, t) -> any t
   | TTuple ts | TUnion ts -> List.exists any ts
   | _ -> false

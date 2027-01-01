@@ -39,8 +39,7 @@ the others at most 1.4 times, most the same. Not measured: the public benchmarks
 ## To do first
 
 1. Typed test programs run with `--mode=python` that print something else than CPython: `genexp_stop_consumer` (a `StopIteration` from `__bool__` in `any()`),
-   `yield_from_iterators` (`iter(d.keys())` held as a value is a generator), `eq_reflected` (`s == d`, the class of `d` below that of `s`, asks `s` first, in a program with a
-   dataclass that has a field of their base) and `numeric_bound` (`i32(n)` given to a function without hints no longer wraps).
+   `yield_from_iterators` (`iter(d.keys())` held as a value is a generator) and `numeric_bound` (`i32(n)` given to a function without hints no longer wraps).
 2. A list that dynamic code made with a hint and that typed code keeps is no longer one list (`tests/modules/dynkept`), until B6.
 3. A function of dynamic code with many calls in `try` needs more than the VM's 256 registers sooner than with its hints read, and is refused
    (`e` and the names that the compiler makes for a call's arguments take one each, for the whole function): names of parts that never

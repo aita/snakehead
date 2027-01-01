@@ -208,6 +208,15 @@ let decide (units : unit_in list) used =
       && k.cdef.cdecorators = [] && k.cdef.keywords = [] && k.cdef.ctype_params = []
       && List.for_all (fun (b : A.expr) -> match b.desc with A.Name _ -> true | _ -> false) k.cdef.bases
       && List.for_all plain_body k.cdef.cbody && named_only k.cu k.cdef.cname) in
+  (* (of two operands CPython asks the one first whose class derives from the other's: not where classes with such methods do, as a copy of
+     one derives from a copy of the other alone) *)
+  let asked_first = Array.init s.ncls (fun c -> List.exists (fun (b : A.stmt) -> match b.s with
+      | A.FunctionDef { fname = n; _ } -> List.mem n [ "__eq__"; "__ne__"; "__lt__"; "__le__"; "__gt__"; "__ge__" ] || (String.length n > 5 && String.starts_with ~prefix:"__r" n && not (List.mem n [ "__repr__"; "__reversed__"; "__round__" ]))
+      | _ -> false) (cls_of c).cdef.cbody) in
+  for c = 0 to s.ncls - 1 do
+    let mro = (cls_of c).mro in
+    if List.exists (fun b -> asked_first.(b)) mro && List.exists (fun b -> b <> c && copyable.(b)) mro then List.iter (fun b -> copyable.(b) <- false) (c :: mro)
+  done;
   let family c = List.filter (fun b -> copyable.(b)) (cls_of c).mro in
   let objects = Hashtbl.create 64 in   (* the classes and contexts of what is made *)
   for c = 0 to s.ncls - 1 do

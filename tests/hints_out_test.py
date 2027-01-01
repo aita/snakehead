@@ -32,12 +32,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
 FOLDERS = ("corpus", "cases", "vm/cases", "infer")
-GENERATOR = "send(), throw() or close() of a generator by dynamic code is a TypeError yet"
 # (in both back ends)
 GAPS = {
     "cases/generator_scope_exit": "a generator that nothing holds is closed later (a warning, docs/differences.md)",
     "cases/hunt_accepts": "a default that is no constant, of a function called as a value, is a TypeError yet",
-    "cases/identity_containers": "typed code that would change a copy of a list is a TypeError (docs/differences.md)",
     "cases/nan_tuples_by_value": "two nans of the same bits are one in a tuple (docs/differences.md)",
     "cases/yield_from_iterators": "an iterator of a dict that a function returns beside a generator is over after a close() (docs/differences.md)",
 }
@@ -71,61 +69,27 @@ GENERIC = "a generic function or class with hand-written type parameters, given 
 DECORATED = "a decorator on a method, which needs its hints"
 GENERATOR_HINT = "a generator, a @contextmanager function or an __iter__ whose result must be written"
 NO_ANY = "a value no Any holds yet"
-NEVER = "assert_never(), which needs the types that were taken out"
-INIT_VAR = "a dataclass's InitVar, whose type __post_init__ must repeat"
 TYPING_VALUE = "a type written as a value: typing's names, a class in a class"
-CLASS_ATTRIBUTE = "a class attribute whose use needs its declaration"
 REFUSED: dict[str, str] = {
     **dict.fromkeys((
         "cases/memoryview_bytes", "cases/memoryview_cast", "cases/mmap_unix", "cases/std_mmap",
         "cases/threads_memoryview", "cases/threads_mmap", "cases/threads_views_released"), MEMORYVIEW),
     **dict.fromkeys((
-        "cases/assignment_expr_constrained", "cases/bytes_unions",
-        "cases/callable_objects_kinds", "cases/class_declared_fields", "cases/class_slots",
-        "cases/functions_by_type", "cases/generator_generic",
-        "cases/generic_base", "cases/generic_base_match",
-        "cases/generic_base_members", "cases/generic_base_operators", "cases/generic_class_bounds",
-        "cases/generic_class_constrained", "cases/generic_constrained_branches",
-        "cases/generic_constrained_closure", "cases/generic_constrained_collected",
-        "cases/generic_constrained_shapes", "cases/generic_optional_param",
-        "cases/generic_param_unions", "cases/generic_protocol_bound", "cases/generic_recursion",
-        "cases/hashable_listed", "cases/init_fields_in_branches", "cases/isinstance_generic",
-        "cases/isinstance_generic_below",
-        "cases/special_methods_generic",
-        "cases/std_collections_more",
         "cases/thread_pool", "cases/thread_pool_calls", "cases/threads_alone",
         "cases/threads_unshared", "cases/threads_unshared_fixed", "cases/threads_unshared_function",
-        "cases/threads_unshared_more", "infer/generic_constrained"), GENERIC),
-    **dict.fromkeys((
-        "cases/decorators_methods", "cases/decorators_methods_overrides",
-        "cases/decorators_paramspec_state", "cases/identity_keys",
-        "cases/threads_cache", "vm/cases/decorated_abstract"), DECORATED),
+        "cases/threads_unshared_more"), GENERIC),
+    "cases/threads_cache": DECORATED,
     **dict.fromkeys((
         "cases/genexp_stop_consumer",
         "cases/threads_globals"), GENERATOR_HINT),
     **dict.fromkeys((
-        "cases/features_structural", "cases/jobs_generic", "cases/os_files",
-        "cases/overloads",
+        "cases/jobs_generic",
         "cases/std_csv_sniffer",
         "cases/std_zstd", "cases/threads_array",
         "cases/threads_futures", "cases/threads_opt", "cases/threads_struct_array",
         "corpus/mandel_jobs"), NO_ANY),
-    **dict.fromkeys((
-        "cases/attr_narrowing", "cases/exhausted_cases", "cases/if_covers_every_value",
-        "cases/type_statement"), NEVER),
-    **dict.fromkeys((
-        "cases/dataclass_fields", "cases/dataclass_inheritance", "cases/features_classes_rtti"), INIT_VAR),
-    **dict.fromkeys((
-        "cases/literals", "cases/nested_classes",
-        "cases/type_aliases", "cases/typevar_generics", "cases/typing_checker_rules"), TYPING_VALUE),
-    **dict.fromkeys((
-        "cases/class_constants", "cases/property_setters"), CLASS_ATTRIBUTE),
-    "cases/exception_late_parts": "a traceback, which no Any holds yet",
-    "cases/functools_reduce_initial": "reduce(initial=...)",
+    "cases/nested_classes": TYPING_VALUE,
     "cases/slice_objects": "isinstance() of a slice",
-    "cases/std_counted_args": "reduce(initial=...)",
-    "cases/typing_self_more": "add_note() of an Any",
-    **dict.fromkeys(("cases/generic_generator_methods", "cases/generic_optional", "cases/protocol_generic", "cases/value_classes_generic"), GENERIC),
 }
 # (read by CPython when the program runs)
 FIELDS = {"NamedTuple", "TypedDict", "Protocol"}

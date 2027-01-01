@@ -37,14 +37,14 @@ BOUNDS = {
     "tests/cases/dynamic_field_of_base_joined.py": (13, 244, 0),   # (7 and 125 without the copies of its two classes: Class_copies)
     "tests/cases/dynamic_paths_files.py": (18, 1265, 133407),
     "tests/cases/dynamic_csv_writer.py": (9, 426, 35201),
-    "tests/cases/dynamic_program_parser.py": (6, 641, 42815),
+    "tests/cases/dynamic_program_parser.py": (5, 418, 27176),
     "tests/cases/dynamic_re_lexer.py": (10, 434, 59320),
     "tests/cases/dynamic_sort_calls.py": (10, 3109, 12976),
     "tests/cases/dynamic_list_of_tuples.py": (34, 3603, 0),
-    "tests/vm/cases/dynamic_range_past_memory.py": (18, 2902, 0),
+    "tests/vm/cases/dynamic_range_past_memory.py": (14, 2102, 0),
     "tests/vm/cases/dynamic_cycles.py": (7, 924, 0),
-    "tests/vm/cases/dynamic_library.py": (13, 5865, 6922),
-    "compiler/python/print_checker_parts.py": (1, 10974, 2966),
+    "tests/vm/cases/dynamic_library.py": (13, 6645, 8067),
+    "compiler/python/print_checker_parts.py": (1, 11058, 2666),
 }
 
 GROWN = '''
