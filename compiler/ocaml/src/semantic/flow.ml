@@ -131,6 +131,9 @@ type gone = { mutable what : S.t; mutable any : bool }
 (* A name that argparse stores (each with what those before it do): as it is; one more than what is there (`count`); a copy of what is there, with more in it (`append`) *)
 type dest_kind = Put | One_more | Longer
 
+(* What the names that an expression computes may be: all of them, or what each begins with *)
+type names_known = Texts of string list | Begin of string list
+
 type state = {
   units : (string, unit_in) Hashtbl.t;   (** by Python name *)
   by_cname : (string, unit_in) Hashtbl.t;
@@ -2310,10 +2313,10 @@ and computes ctx (e : A.expr) (f : A.expr) v only prefixes =
   match v with Top -> if not (List.mem only !any) then any := only :: !any | Of x -> S.iter (function Obj (c, _) | Cls c -> Hashtbl.replace classes c () | _ -> ()) x
 
 (* What the names that an expression gives begin with: each whole name where they are all known *)
-and names_of ctx (e : A.expr) : [ `Texts of string list | `Begin of string list ] =
-  let both a b = match a, b with
-    | `Texts a, `Texts b -> `Texts (a @ b)
-    | (`Texts a | `Begin a), (`Texts b | `Begin b) -> `Begin (a @ b) in
+and names_of ctx (e : A.expr) : names_known =
+  let both (a : names_known) (b : names_known) : names_known = match a, b with
+    | Texts a, Texts b -> Texts (a @ b)
+    | (Texts a | Begin a), (Texts b | Begin b) -> Begin (a @ b) in
   let consts (xs : A.expr list) = let ts = List.filter_map (fun (x : A.expr) -> match x.desc with A.Constant (A.Str t) -> Some t | _ -> None) xs in
     if xs <> [] && List.length ts = List.length xs then Some ts else None in
   let rec display depth (x : A.expr) = match x.desc with
@@ -2326,16 +2329,16 @@ and names_of ctx (e : A.expr) : [ `Texts of string list | `Begin of string list 
     | Place (Glob (m, k)) -> let f = fn_of ctx.f in k = n && f.u.cname = m && (match f.body with Module _ -> true | _ -> false) && not (Hashtbl.mem (rebound f.orig) n) && empty (get (Foreign (m, n)))
     | _ -> false in
   let rec go depth (e : A.expr) = match e.desc with
-    | A.Constant (A.Str t) -> `Texts [ t ]
+    | A.Constant (A.Str t) -> Texts [ t ]
     | A.IfExp (_, a, b) when depth < 6 -> both (go (depth + 1) a) (go (depth + 1) b)
     | A.Name n when depth < 6 ->
       (match only_value ctx n with
        | Some x -> go (depth + 1) x
        | None ->
          (match List.find_opt (fun ((t : A.expr), _, body) -> t.desc = A.Name n && (narrowable ctx n || at_top n) && W.binding_sites body n = 0) ctx.loops with
-          | Some (_, it, _) -> (match display 0 it with Some ts -> `Texts ts | None -> `Begin [ "" ])
-          | None -> `Begin [ "" ]))
-    | _ -> `Begin [ Unreached.begins e ] in
+          | Some (_, it, _) -> (match display 0 it with Some ts -> Texts ts | None -> Begin [ "" ])
+          | None -> Begin [ "" ]))
+    | _ -> Begin [ Unreached.begins e ] in
   go 0 e
 
 (* A call of the function [id]: its parameters take the arguments, by place and by name; one that is not
@@ -3445,8 +3448,8 @@ and call_with ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.keywor
     (match args with
      | o :: name :: rest when n = "setattr" || n = "delattr" ->
        (match names_of ctx name with
-        | `Texts ts -> let ov = eval ctx o in store_named ov (surely ctx o ov) (List.map exactly ts) (match rest with v :: _ -> eval ctx v | [] -> none)
-        | `Begin _ -> ())
+        | Texts ts -> let ov = eval ctx o in store_named ov (surely ctx o ov) (List.map exactly ts) (match rest with v :: _ -> eval ctx v | [] -> none)
+        | Begin _ -> ())
      | _ -> ());
     call_built_in ctx e (A.mk (A.Name n) f.loc) args [] [] ~way ~items
   | None -> by_any_name ctx f; call_built_in ctx e f args kws more ~way ~items
@@ -3574,10 +3577,10 @@ and call_built_in ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.ke
      | ("getattr" | "hasattr"), o :: n :: rest when not (star || starred) && kws = [] && List.compare_length_with rest 2 < 0 ->
        let ov = ev o in
        ignore (ev n);
-       let v = match (match dests_of ctx n with Some ts -> `Texts ts | None -> names_of ctx n) with
-         | `Texts ts -> List.iter (fun t -> Hashtbl.replace (s ()).by_name t ()) ts; joins (List.map (attribute ov) ts)
-         | `Begin prefixes when f.desc = A.Name "hasattr" -> has_named ov prefixes; one Bool
-         | `Begin prefixes -> let only = surely ctx o ov in computes ctx e f ov only prefixes; read_named ov only prefixes in
+       let v = match (match dests_of ctx n with Some ts -> Texts ts | None -> names_of ctx n) with
+         | Texts ts -> List.iter (fun t -> Hashtbl.replace (s ()).by_name t ()) ts; joins (List.map (attribute ov) ts)
+         | Begin prefixes when f.desc = A.Name "hasattr" -> has_named ov prefixes; one Bool
+         | Begin prefixes -> let only = surely ctx o ov in computes ctx e f ov only prefixes; read_named ov only prefixes in
        let v = List.fold_left (fun v d -> join v (ev d)) v rest in
        if f.desc = A.Name "hasattr" then one Bool else v
      | "setattr", [ o; n; v ] when not (star || starred) && kws = [] ->
@@ -3588,15 +3591,15 @@ and call_built_in ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.ke
           let v = ev v in
           let apart = match ov with Top -> ov | Of x -> Of (S.remove (Std ("argparse", "Namespace")) x) in
           List.iter (fun t -> Hashtbl.replace (s ()).by_name t (); store ov t v; if not (empty apart) then store_named apart (surely ctx o apart) [ exactly t ] v) (Option.get (dests_of ctx n))
-        | `Texts ts -> List.iter (fun t -> Hashtbl.replace (s ()).by_name t (); store ov t (ev v)) ts
-        | `Begin prefixes -> let only = surely ctx o ov in computes ctx e f ov only prefixes; store_named ov only prefixes (ev v));
+        | Texts ts -> List.iter (fun t -> Hashtbl.replace (s ()).by_name t (); store ov t (ev v)) ts
+        | Begin prefixes -> let only = surely ctx o ov in computes ctx e f ov only prefixes; store_named ov only prefixes (ev v));
        one None_
      | "delattr", [ o; n ] when not (star || starred) && kws = [] ->
        let ov = ev o in
        ignore (ev n);
        (match names_of ctx n with
-        | `Texts ts -> List.iter (fun t -> Hashtbl.replace (s ()).by_name t (); deletes t) ts
-        | `Begin prefixes -> computes ctx e f ov (surely ctx o ov) prefixes; store_named ov (surely ctx o ov) prefixes none;
+        | Texts ts -> List.iter (fun t -> Hashtbl.replace (s ()).by_name t (); deletes t) ts
+        | Begin prefixes -> computes ctx e f ov (surely ctx o ov) prefixes; store_named ov (surely ctx o ov) prefixes none;
           ignore (get1 (Wild "*"));
           let of_it k = match k, ov with
             | (Field (c, _, _) | Cattr (c, _)), Of x -> S.exists (function Obj (d, _) -> c = d || List.mem c (cls_of d).mro | Cls d -> c = d | _ -> false) x
@@ -3616,8 +3619,8 @@ and call_built_in ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.ke
        ignore (ev n);
        (match names_of ctx n with
         (* (a standard module does it: its store may be of any name) *)
-        | `Texts ts -> let v = ev v in List.iter (fun t -> Hashtbl.replace (s ()).by_name t (); store ov t v) ts; store_named ov (surely ctx o ov) ts v
-        | `Begin prefixes -> let only = surely ctx o ov in computes ctx e { f with desc = A.Name "object.__setattr__" } ov only prefixes; store_named ov only prefixes (ev v));
+        | Texts ts -> let v = ev v in List.iter (fun t -> Hashtbl.replace (s ()).by_name t (); store ov t v) ts; store_named ov (surely ctx o ov) ts v
+        | Begin prefixes -> let only = surely ctx o ov in computes ctx e { f with desc = A.Name "object.__setattr__" } ov only prefixes; store_named ov only prefixes (ev v));
        one None_
      | _ -> Top)
   | A.Attribute (o, n) ->
@@ -5702,7 +5705,7 @@ let may_come m =
 (* Whether a dynamic operation of the module [origin] (its C++ name; "" of the program) may be given an object of the class [name] of the module at
    [path] (Anys.reaches). [computed]: getattr() or setattr() of a name that is computed *)
 let reach_known : (state * (string, (int, unit) Hashtbl.t option) Hashtbl.t) option ref = ref None
-let may_reach ~origin ~computed path name =
+let may_reach ~origin ~(computed : [ `Reads | `Stores ] option) path name =
   match !full_state with
   | Some s when !solved ->
     let was = !st in
