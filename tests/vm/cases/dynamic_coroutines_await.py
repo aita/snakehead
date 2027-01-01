@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
-# Coroutines that a program drives itself: await of objects with __await__
+# Coroutines that a program drives itself: await of objects with __await__, async with
 class Aw:
     def __init__(self, v): self.v = v
     def __await__(self):
@@ -20,6 +20,14 @@ c = f(2); c.send(None)
 try: c.throw(ValueError("t"))
 except ValueError as e: print("V", e)
 c = f(3); c.close()
+async def h():
+    async with CM() as z: print("body", z)
+    return 5
+class CM:
+    async def __aenter__(self): return "ent"
+    async def __aexit__(self, *a): print("exit", a[0]); return True
+try: h().send(None)
+except StopIteration as e: print(e.value)
 print(type(c).__name__)
 def gen():
     r = yield from f(9).__await__()

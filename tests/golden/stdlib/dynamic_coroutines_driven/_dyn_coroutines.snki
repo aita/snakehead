@@ -1,6 +1,6 @@
 snakehead-interface 1
 module _dyn_coroutines (../../stdlib/_dyn_coroutines.py)
-imports 
+imports _dyn_builtins
 class coroutine: heap
   field _snk_gen: Any
   field _snk_state: Any
@@ -23,4 +23,16 @@ class coroutine_wrapper: heap
   def throw(value: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes value
   def close() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def awaited(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
-cpp-interface 8f062b3f4ac046ea49edbf02b8a1f789
+class async_generator_asend: heap
+  field _snk_gen: Any
+  field _snk_name: Any
+  field _snk_begun: Any
+  def __init__(gen: Any, name: Any) -> None: noalloc; escapes gen, name
+  def __await__() -> Any: noalloc; escapes self
+  def __iter__() -> Any: noalloc; escapes self
+  def __next__() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+  def send(value: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes value
+  def throw(value: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes value
+  def close() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+cpp-interface 8e8c7181a3f4ef50c3e3b660245613c1

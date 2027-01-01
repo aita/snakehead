@@ -374,6 +374,41 @@ fn except_type(t: (Expr, bool), n: Option<string>) -> Expr =
   | ((e, true), Some(_)) -> fail("multiple exception types must be parenthesized when using 'as'", loc: loc_of(e))
   | ((e, _), _) -> e
 
+// `async for x in e`, `async with e`: $async(e), a name that no program has (syntax/coroutines.ml)
+fn asynced(e: Expr) -> Expr = at(loc_of(e), Call(at(loc_of(e), Name("$async")), [e], []))
+
+fn funcdef_of(ds: List<Expr>, d: Def) -> Stmt =
+  at(
+    d.dloc,
+    FunctionDef(
+      Funcdef {
+        fname: d.dname,
+        fargs: build_arguments(d.dloc, d.dparams),
+        body: d.dbody,
+        decorators: ds,
+        returns: d.dreturns,
+        type_params: d.dtparams,
+        is_async: d.dasync,
+      }
+    )
+  )
+
+fn classdef_of(ds: List<Expr>, c: Cdef) -> Stmt =
+  check_order(c.kargs, false, false)
+  at(
+    c.kloc_,
+    ClassDef(
+      Classdef {
+        cname: c.kname,
+        bases: positional(c.kargs),
+        keywords: keywords_of(c.kargs),
+        cbody: c.kbody,
+        cdecorators: ds,
+        ctype_params: c.ktparams,
+      }
+    )
+  )
+
 fn starred(e: Expr) -> Expr = at(loc_of(e), Starred(e))
 
 fn is_star_handler(h: Handler) -> bool = match h.htype with Some(t) -> is_starred(t) | None -> false
@@ -545,41 +580,20 @@ rule compound_stmt =
   | "for" t=exprlist "in" it=testlist_star_expr ":" b=block e=else_block? ->
       check_assign(t)
       For(t, it, b, or_nil(e))
+  | "async" "for" t=exprlist "in" it=testlist_star_expr ":" b=block e=else_block? ->
+      check_assign(t)
+      For(t, asynced(it), b, or_nil(e))
   | "try" ":" b=block hs=handler+ e=else_block? f=finally_block? ->
       match hs with [h, ..r] -> check_handlers(r, is_star_handler(h)) | [] -> ()
       Try(b, hs, or_nil(e), or_nil(f))
   | "try" ":" b=block f=finally_block                  -> Try(b, [], [], f)
   | "with" items=with_items ":" b=block                -> With(items, b)
-  | ds=decorator* d=function_def ->
-      at(
-        d.dloc,
-        FunctionDef(
-          Funcdef {
-            fname: d.dname,
-            fargs: build_arguments($loc, d.dparams),
-            body: d.dbody,
-            decorators: ds,
-            returns: d.dreturns,
-            type_params: d.dtparams,
-            is_async: d.dasync,
-          }
-        )
-      )
-  | ds=decorator* c=class_def ->
-      check_order(c.kargs, false, false)
-      at(
-        c.kloc_,
-        ClassDef(
-          Classdef {
-            cname: c.kname,
-            bases: positional(c.kargs),
-            keywords: keywords_of(c.kargs),
-            cbody: c.kbody,
-            cdecorators: ds,
-            ctype_params: c.ktparams,
-          }
-        )
-      )
+  | "async" "with" items=with_items ":" b=block ->
+      With([Withitem { context_expr: asynced(w.context_expr), optional_vars: w.optional_vars } | w <- items], b)
+  | d=function_def                                     -> funcdef_of([], d)
+  | ds=decorator+ d=function_def                       -> funcdef_of(ds, d)
+  | c=class_def                                        -> classdef_of([], c)
+  | ds=decorator+ c=class_def                          -> classdef_of(ds, c)
 
 rule finally_block = | "finally" ":" b=block -> b
 
@@ -922,6 +936,9 @@ rule dict_item = | k=test ":" v=test -> (Some(k), v) | "**" v=expr -> (None, v)
 rule string = | s=STRING -> S(s) | f=FSTRING -> F(f)
 
 rule comp_for =
+  | "async" "for" t=exprlist "in" it=or_test ifs=preceded("if", or_test)* rest=loption(comp_for) ->
+      check_assign(t)
+      [Comprehension { target: t, iter: asynced(it), ifs: ifs }, ..rest]
   | "for" t=exprlist "in" it=or_test ifs=preceded("if", or_test)* rest=loption(comp_for) ->
       check_assign(t)
       [Comprehension { target: t, iter: it, ifs: ifs }, ..rest]

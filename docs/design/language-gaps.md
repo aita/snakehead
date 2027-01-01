@@ -63,11 +63,11 @@ The first four rows are in 0.4.0, the rest is for 0.5. Each in dynamic code, on 
 | a Decimal, a Fraction, an object with `__float__` or `__index__` as a standard function's number | `semantic/check.ml` (`std_float`), `builtin:real` |
 | names of `types`: `MethodType` (called too), `CoroutineType`, `coroutine`, `NoneType`, `EllipsisType`, `NotImplementedType`, `ModuleType`, `UnionType` | `stdlib/_dyn_types.py` |
 | `sys` as a value (`getattr(sys, name)`), `sys.version_info` and `sys.version` as values, `exc_info()`, `int_info`, `intern()`, `from sys import maxsize`; `ascii()` and `!a`; `string.Formatter`; `contextlib.ExitStack`; `x.__exit__(...)` and the like by name | `syntax/sys_forms.ml`, `stdlib/_dyn_sys.py`, `_dyn_ascii.py`, `_dyn_string.py`, `_dyn_contextlib.py` |
-| `with (a as b, c as d):` | `compiler/polypact/python.polypact` |
+| async generators, `async for`, `async with`, async comprehensions, `aiter()`, `anext()`, `asynccontextmanager`, in dynamic code that drives its coroutines itself; `with (a as b, c as d):` | `syntax/coroutines.ml`, `stdlib/_dyn_coroutines.py`, `compiler/polypact/python.polypact` |
 | the rest of `enum`: `Flag` and `IntFlag` as values of dynamic code with every boundary, `__new__`, `_missing_`, `_generate_next_value_`, `_ignore_`, `nonmember()`, `unique()`, `verify()`, members from any expression, `A = B = 1`, `A, B = 1, 2` | `semantic/dynamic.ml` (`enum_class`), `stdlib/_enum.py`, `stdlib/_flags.py` |
 | `complex`, `cmath`, a negative number to a fractional power (typed code has the first two) | `syntax/complex_forms.ml`, `stdlib/snakehead_complex.py` |
 
-Async generators wait for an event loop, without which a program can drive one only by hand.
+There is no event loop (`asyncio`): a program drives its coroutines and async generators by hand, with `send()`.
 
 ## Accepted, or run, with another result
 
@@ -87,7 +87,6 @@ Async generators wait for an event loop, without which a program can drive one o
 | `def f` twice in a module or a block of it | 34 | small |
 | `from typing import` and `import types` inside a function; `import collections.abc`, its classes as values | 40 | small |
 | `del x` of a variable, `del o.a`, `delattr()` | 36 | medium |
-| async generators, `async` comprehensions over them | 34 | medium |
 | a nested generator that shares a variable assigned again, or has `nonlocal`; a closure that reads a nested generator defined later | 44 | medium |
 | deriving from `int`, `str`, `tuple`, `float` | 40 | large |
 | `__new__` | 25 | medium |

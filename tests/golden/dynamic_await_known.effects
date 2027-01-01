@@ -1,21 +1,29 @@
-[../../stdlib/_dyn_coroutines.py]
-coroutine.__init__: noraise; noalloc
-coroutine.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 16 runs a dynamic operation, which may do anything
-coroutine.__await__: noraise; may allocate: line 19 allocates a coroutine_wrapper object (it escapes: returned at line 19)
-coroutine.__iter__: may raise TypeError; noalloc
-coroutine._snk_go: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 25 runs a dynamic operation, which may do anything
-coroutine.send: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 29 calls coroutine._snk_go, which runs a dynamic operation, which may do anything (line 25)
-coroutine.throw: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 40 calls coroutine._snk_go, which runs a dynamic operation, which may do anything (line 25)
-coroutine.close: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 50 runs a dynamic operation, which may do anything
-coroutine_wrapper.__init__: noraise; noalloc
-coroutine_wrapper.__iter__: noraise; noalloc
-coroutine_wrapper.__next__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 63 runs a dynamic operation, which may do anything
-coroutine_wrapper.send: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 66 runs a dynamic operation, which may do anything
-coroutine_wrapper.throw: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 69 runs a dynamic operation, which may do anything
-coroutine_wrapper.close: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 72 runs a dynamic operation, which may do anything
-awaited: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 77 runs a dynamic operation, which may do anything
 [../../stdlib/_dyn_builtins.py]
 delegate_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 164 is a generator, whose call allocates its frame
+[../../stdlib/_dyn_coroutines.py]
+coroutine.__init__: noraise; noalloc
+coroutine.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 19 runs a dynamic operation, which may do anything
+coroutine.__await__: noraise; may allocate: line 22 allocates a coroutine_wrapper object (it escapes: returned at line 22)
+coroutine.__iter__: may raise TypeError; noalloc
+coroutine._snk_go: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 28 runs a dynamic operation, which may do anything
+coroutine.send: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 32 calls coroutine._snk_go, which runs a dynamic operation, which may do anything (line 28)
+coroutine.throw: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 43 calls coroutine._snk_go, which runs a dynamic operation, which may do anything (line 28)
+coroutine.close: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 53 runs a dynamic operation, which may do anything
+coroutine_wrapper.__init__: noraise; noalloc
+coroutine_wrapper.__iter__: noraise; noalloc
+coroutine_wrapper.__next__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 66 runs a dynamic operation, which may do anything
+coroutine_wrapper.send: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 69 runs a dynamic operation, which may do anything
+coroutine_wrapper.throw: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 72 runs a dynamic operation, which may do anything
+coroutine_wrapper.close: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 75 runs a dynamic operation, which may do anything
+awaited: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 80 runs a dynamic operation, which may do anything
+async_generator_asend.__init__: noraise; noalloc
+async_generator_asend.__await__: noraise; noalloc
+async_generator_asend.__iter__: noraise; noalloc
+async_generator_asend.__next__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 216 calls async_generator_asend.send, which runs a dynamic operation, which may do anything (line 220)
+async_generator_asend.send: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 220 runs a dynamic operation, which may do anything
+async_generator_asend.throw: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 224 runs a dynamic operation, which may do anything
+async_generator_asend.close: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 227 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 104 makes an object of what it stores as Any, which allocates
 [dynamic_await_known.py]
 Wait.__init__: noraise; noalloc
 Wait.__await__: noraise; may allocate: line 10 creates a generator, which allocates its frame
@@ -44,6 +52,6 @@ _dyn_co_thrown: may raise TypeError, AttributeError, ValueError, IndexError, Zer
 thrown: noraise; may allocate: line 74 creates a generator, which allocates its frame
 drive: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 81 runs a dynamic operation, which may do anything
 Wait___await__: noraise; may allocate: line 10 is a generator, whose call allocates its frame
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 81 makes an object of what it stores as Any, which allocates
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which makes an object of what it stores as Any, which allocates (line 81)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which makes an object of what it stores as Any, which allocates (line 104)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which calls $init, which makes an object of what it stores as Any, which allocates (line 104)
 say (line 46): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 47 runs a dynamic operation, which may do anything

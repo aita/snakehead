@@ -736,7 +736,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   is supported), and one in a generator that reads a parameter the generator changes.
 - Assignment expressions (`x := e`) in a class body, a default value, a decorator or a class's
   bases, and in a form the checker decides when compiling.
-- Coroutines beyond the supported part (each waits on a decision): async generators and `async
+- Coroutines of typed code beyond the supported part (each waits on a decision; dynamic code that drives its coroutines itself has the first three): async generators and `async
   for`, `async with`, script classes with `__await__` (only host awaitables and coroutines are
   awaited), and awaitables other than host classes deriving from `snakehead::Awaitable` (a
   host's generic `Future[T]` is SPEC.md 9.5 S2).
