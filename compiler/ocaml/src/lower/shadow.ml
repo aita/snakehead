@@ -918,23 +918,32 @@ let nothing = { any = false; names = Names.empty }
 let both a b = if a == nothing then b else if b == nothing then a else { any = a.any || b.any; names = Names.union a.names b.names }
 let mentioned v m = m.any || Names.mem v m.names
 
-let mentions_in (es : C.expr list) =
-  let any = ref false and names = ref Names.empty in
-  let word s =
+(* (the same few texts are in every statement: whether one is opaque, and its words) *)
+let words_of : (string, bool * string list) Hashtbl.t = Hashtbl.create 1024
+let in_words s =
+  match Hashtbl.find_opt words_of s with
+  | Some r -> r
+  | None ->
     let n = String.length s in
     let rec from i =
-      if i < n then begin
+      if i >= n then []
+      else begin
         let j = ref i in
         while !j < n && Syntax.Lexer.is_ident_char s.[!j] do incr j done;
-        if !j > i then begin
-          let w = String.sub s i (!j - i) in
-          names := List.fold_left (fun ns v -> Names.add v ns) (Names.add w !names) (Hashtbl.find_all whole_of w)
-        end;
-        from (!j + 1)
+        if !j > i then String.sub s i (!j - i) :: from (!j + 1) else from (!j + 1)
       end in
-    from 0 in
+    let r = (opaque s, from 0) in
+    Hashtbl.replace words_of s r;
+    r
+
+let mentions_in (es : C.expr list) =
+  let any = ref false and names = ref Names.empty in
   let rec go (e : C.expr) = match e with
-    | C.Id s -> if opaque s then any := true; word s; if of_this s then names := Names.add "this" !names
+    | C.Id s ->
+      let opaque, words = in_words s in
+      if opaque then any := true;
+      List.iter (fun w -> names := List.fold_left (fun ns v -> Names.add v ns) (Names.add w !names) (Hashtbl.find_all whole_of w)) words;
+      if of_this s then names := Names.add "this" !names
     | C.Line _ | C.Rows _ -> ()
     | C.Call (g, xs) -> go g; List.iter go xs
     | C.Bin (_, a, b) | C.Index (a, b) -> go a; go b

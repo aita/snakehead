@@ -168,6 +168,7 @@ and cls = {
           __repr__, where it has no __format__: object.__format__, which is str(self) for an
           empty spec. In no method list; written once called ([dfmt_used]) *)
   mutable dfmt_used : bool;
+  mutable mark : int;  (** of no meaning but to the function that is joining sets of classes ([new_mark]) *)
 }
 
 (* What a class statement declares besides a plain class or dataclass (COMPILER.md, "Structural
@@ -1028,6 +1029,10 @@ let or_none = function
 
 (* (a `T | Any` is the type a `T | None` is: mypy takes either for the other, inside a container
    too, and they are held alike) *)
+(* A number that no class has as its mark yet: the classes that are given it are those of one set, until the next is asked for *)
+let last_mark = ref 0
+let new_mark () = incr last_mark; !last_mark
+
 let rec equal_ty a b =
   match (a, b) with
   | TMaybe x, _ -> equal_ty (or_none x) b

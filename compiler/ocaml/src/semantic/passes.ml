@@ -91,7 +91,11 @@ let rec check_meth (m : meth) =
     if not (List.for_all2 (fun b (_, (g : meth)) -> b == g.mbody) before m.mmono) then m.mbody <- Numeric_args.meth_body m
   end
 
-(* [again]: of a program that has been through it (analyse_again), whose flags are in it *)
+(* The bodies that have been through it. Lifetime: one program *)
+let assigned_in : unit Effects.Bodies.t = Effects.Bodies.create 64
+
+(* [again]: of a program that has been through it (analyse_again), whose flags are in it: what is asked of a body of typed code is of it
+   alone, so that one which is as it was is not asked again *)
 let definite_assignment ~again (p : program) =
   Hashtbl.reset Defassign.unbound_globals;
   List.iter (fun (m : module_) ->
@@ -99,6 +103,10 @@ let definite_assignment ~again (p : program) =
           | IFunc f when f.name = Names.hidden "init" -> Defassign.note_unbound_globals f
           | _ -> ()) m.items) p.modules;
   Hashtbl.reset Defassign.maybe_free;
+  if not again then Effects.Bodies.reset assigned_in;
+  let as_it_was body = again && Hashtbl.length Types.dynamic_mods = 0 && Effects.Bodies.mem assigned_in body in
+  let check_func (f : func) = if not (as_it_was f.body) then (check_func f; Effects.Bodies.replace assigned_in f.body ()) in
+  let check_meth (m : meth) = if not (as_it_was m.mbody) then (check_meth m; Effects.Bodies.replace assigned_in m.mbody ()) in
   let check () = List.iter (fun (m : module_) ->
       enter_mod m.mod_name;
       List.iter (function
@@ -571,13 +579,13 @@ let given : program option ref = ref None
 (* What an error or a warning of the effects may rest on: a proof that was left out *)
 exception Unproven
 
-let analyse_once ~trial ~again (p : program) =
+let analyse_once ~trial ~again ~rewritten (p : program) =
   Runtime_calls.keeping_classes @@ fun () ->
   given := Some p;
   Instances.check p;   (* first: what follows the instances ends *)
   Eq_object.program p;
   Numeric_args.program p;
-  hashed_type_args p;
+  if not rewritten then hashed_type_args p;   (* (no rewrite gives generic code another type) *)
   compared_functions p;
   check_hashed p;
   Any_args.program p;
@@ -589,7 +597,7 @@ let analyse_once ~trial ~again (p : program) =
   Unset.classes p;
   Cdata_views.program p;
   Relations.program p ~again ~texts:(Ranges.source_texts p);
-  Effects.raises_and_fails p;
+  Effects.raises_and_fails ~again p;
   Escape.run p ~is_recursive:(function `F f -> Effects.is_recursive_func f | `M m -> Effects.is_recursive_meth m)
     ~may_raise:(fun e -> Effects.expr_raises e <> []);
   Closure_frames.run p;
@@ -620,22 +628,22 @@ let forget (p : program) =
 
 (* Without the proofs of the standard library (Relations.standard) a function may raise more, never less. So what the effects
    refuse or warn of then is judged again with all of them, and `check` says what `build` does. *)
-let analyse ?(trial = false) ?(again = false) (p : program) =
+let analyse ?(trial = false) ?(again = false) ?(rewritten = false) (p : program) =
   if not again then Hashtbl.reset Effects.leaf_as_written;
   let warnings = !Syntax.Diag.warnings and file = !Syntax.Diag.file in
-  try analyse_once ~trial ~again p with Unproven ->
+  try analyse_once ~trial ~again ~rewritten p with Unproven ->
     Relations.standard := true;
     Syntax.Diag.warnings := warnings; Syntax.Diag.file := file;
     forget p;
-    analyse_once ~trial ~again p
+    analyse_once ~trial ~again ~rewritten p
 
 (* The analyses once more, of a program they ran on whose bodies a rewrite changed (Opt), or read
    back from its JSON (Hirjson): the facts in the HIR again (what each function raises, why it may
    allocate...), and the tables the lowering reads. Effects computes both from what a function
    had, which is nothing after the checker: what it has is forgotten first, or a function that
    changed would keep facts of its old body. No warnings: they were given when the program was
-   checked. *)
-let analyse_again (p : program) =
+   checked. [rewritten]: it is the program they ran on last. *)
+let analyse_again ?(rewritten = false) (p : program) =
   forget p;
-  analyse ~again:true p;
+  analyse ~again:true ~rewritten p;
   Syntax.Diag.reset_warnings ()

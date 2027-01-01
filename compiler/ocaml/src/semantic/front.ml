@@ -214,12 +214,19 @@ let cpythons_modules =
 
 (* The file of module [pyname] in the first of [dirs] that has it, a package's __init__.py
    before a module of the same name, as CPython. *)
-let find_in dirs pyname =
+let found_in : (string, (string list * (string * bool) option) list) Hashtbl.t = Hashtbl.create 64
+let find_in_ dirs pyname =
   List.find_map (fun base ->
       let init = base ^ "/__init__.py" in
       if Syntax.Seen.file_exists init then Some (init, true)
       else if Syntax.Seen.file_exists (base ^ ".py") then Some (base ^ ".py", false)
       else None) (candidates_in dirs pyname)
+(* ... asked of each dotted name of a program, so the answer is kept for the load *)
+let find_in dirs pyname =
+  let known = Option.value (Hashtbl.find_opt found_in pyname) ~default:[] in
+  match List.assoc_opt dirs known with
+  | Some r -> r
+  | None -> let r = find_in_ dirs pyname in Hashtbl.replace found_in pyname ((dirs, r) :: known); r
 
 (* A module that the compiler writes for the program, its name and its path for [given]: what a program that loads
    modules gives them (Driver.Exports) *)
@@ -322,9 +329,12 @@ type bind = BMod of string | BKey of string | BLocal
 (* [top]: the module's own scope's entry (a def, a class, an import at the top), not a local's. *)
 type entry = { bind : bind; since : A.loc option; top : bool }
 
-type env = (string * entry) list
+module Scope = Map.Make (String)
+type env = entry Scope.t
 
-let lookup (env : env) n = List.assoc_opt n env
+(* [names] in the scope [env]: of two of a name the first counts, and before any of [env] *)
+let within (env : env) (names : (string * entry) list) : env = List.fold_left (fun env (n, e) -> Scope.add n e env) env (List.rev names)
+let lookup (env : env) n = Scope.find_opt n env
 
 let module_of env n = match lookup env n with Some { bind = BMod m; _ } -> Some m | _ -> None
 
@@ -917,7 +927,7 @@ and decided_imports st (u : unit_) (m : A.module_) : A.module_ =
   (* the modules that these imports bind *)
   let bound (imports : A.stmt list) : env =
     let entry n m = (n, { bind = BMod m; since = None; top = true }) in
-    List.concat_map (fun (s : A.stmt) -> match s.s with
+    within Scope.empty @@ List.concat_map (fun (s : A.stmt) -> match s.s with
         | A.Import names -> List.concat_map (fun (a : A.alias) -> match a.asname with
             | Some n -> [ entry n a.aname ]
             | None -> if String.contains a.aname '.' then [] else [ entry a.aname a.aname ]) names
@@ -1541,8 +1551,8 @@ and load_unit_anew ~again ~may st (u : unit_) =
             error s.sloc "%s is both imported (line %d) and assigned at the module's top: not supported (rename one)" n line
           | _ -> ()) targets) body;
   (* the module's own scope: its definitions hide modules of the same name *)
-  let env = Hashtbl.fold (fun d _ acc -> (d, { bind = BLocal; since = None; top = true }) :: acc) u.defs []
-            @ Hashtbl.fold (fun k m acc -> (k, { bind = BMod m; since = None; top = true }) :: acc) u.aliases [] in
+  let env = Hashtbl.fold (fun d _ env -> Scope.add d { bind = BLocal; since = None; top = true } env) u.defs
+      (Hashtbl.fold (fun k m env -> Scope.add k { bind = BMod m; since = None; top = true } env) u.aliases Scope.empty) in
   (* m.x in expressions: the name "m.x" *)
   (* a top-level def's decorators and defaults run where the def is, its body where it is called:
      two scopes (W.def_time); the main guard, `if __name__ == "__main__": main()`, stays as
@@ -2075,7 +2085,7 @@ and rewrite_expr st u (env : env) (e : A.expr) : A.expr =
   | A.BinOp (a, o, b) -> { e with desc = A.BinOp (r a, o, r b) }
   | A.UnaryOp (o, a) -> { e with desc = A.UnaryOp (o, r a) }
   | A.Lambda (args, b) ->
-    let inner = List.map (fun n -> (n, { bind = BLocal; since = None; top = false })) (arg_names args) @ env in
+    let inner = within env (List.map (fun n -> (n, { bind = BLocal; since = None; top = false })) (arg_names args)) in
     let args = rewrite_args st u env args in
     let kept = match !receiver with Some (n, _) when List.mem n (arg_names args) -> None | r -> r in
     { e with desc = A.Lambda (args, with_receiver kept (fun () -> in_scope e.loc (fun () -> rewrite_expr st u inner b))) }
@@ -2113,7 +2123,7 @@ and rewrite_comps st u env (cs : A.comprehension list) =
   let inner = ref env in
   let cs = List.mapi (fun i (c : A.comprehension) ->
       let iter = rewrite_expr st u (if i = 0 then env else !inner) c.iter in
-      inner := List.map (fun n -> (n, { bind = BLocal; since = None; top = false })) (target_names c.target) @ !inner;
+      inner := within !inner (List.map (fun n -> (n, { bind = BLocal; since = None; top = false })) (target_names c.target));
       { A.target = c.target; iter; ifs = List.map (rewrite_expr st u !inner) c.ifs }) cs in
   (cs, !inner)
 
@@ -2208,7 +2218,7 @@ and rewrite_stmt st u (env : env) ~(fn_env : env) (s : A.stmt) : A.stmt =
           if List.mem n locals then
             error (Option.value e.since ~default:s.sloc) "%s is both imported and assigned in %s: not supported (rename one)" n f.fname)
         imported;
-      let inner = imported @ List.map (fun n -> (n, { bind = BLocal; since = None; top = false })) locals @ fn_env in
+      let inner = within fn_env (imported @ List.map (fun n -> (n, { bind = BLocal; since = None; top = false })) locals) in
       let kept = match !receiver with Some (n, _) when not !method_def && List.mem n locals -> None | r -> r in
       method_def := false;
       let body = with_receiver kept (fun () -> in_scope s.sloc (fun () -> List.concat_map (fun (st' : A.stmt) ->
@@ -2219,7 +2229,7 @@ and rewrite_stmt st u (env : env) ~(fn_env : env) (s : A.stmt) : A.stmt =
                              returns = Option.map (fun a -> in_annotation (fun () -> r a)) f.returns }
     | A.ClassDef c ->
       let assigned, _ = scope_names c.cbody in
-      let inner = List.map (fun n -> (n, { bind = BLocal; since = None; top = false })) assigned @ env in
+      let inner = within env (List.map (fun n -> (n, { bind = BLocal; since = None; top = false })) assigned) in
       let cbody = List.map (fun (st' : A.stmt) ->
           match st'.s with
           | A.Import _ | A.ImportFrom _ -> error st'.sloc "an import in a class body is not supported: import at the top of the module"
@@ -2517,7 +2527,10 @@ let reach ?(register = Project.Reg_none) st (root : unit_) =
        List.iter (List.iter look) (W.blocks s);
        match s.s with A.FunctionDef f -> List.iter look f.body | A.ClassDef c -> List.iter look c.cbody | _ -> () in
      List.iter (fun (u : unit_) -> if not (Stdmods.in_dir u.path) then List.iter look u.ast.body) st.order);
-  fun (u : unit_) -> List.sort compare (Hashtbl.fold (fun (m, n) () acc -> if m = u.pyname then n :: acc else acc) seen [])
+  let of_module = Hashtbl.create 64 in
+  Hashtbl.iter (fun (m, n) () -> Hashtbl.replace of_module m (n :: Option.value (Hashtbl.find_opt of_module m) ~default:[])) seen;
+  Hashtbl.filter_map_inplace (fun _ l -> Some (List.sort compare l)) of_module;
+  fun (u : unit_) -> Option.value (Hashtbl.find_opt of_module u.pyname) ~default:[]
 
 (* -- reads of a module still initialising (PR 4b, 4c) ------------------------- *)
 
@@ -3562,6 +3575,7 @@ let lend : (program -> unit) ref = ref ignore
 
 (* What is read from the files once for a program, which may be loaded several times *)
 let forget_sources () =
+  Hashtbl.reset found_in;
   Hashtbl.reset Given.fixed;
   Hashtbl.reset read_trees; Hashtbl.reset parsed_files; Hashtbl.reset pool_errors;
   not_there := []; Syntax.Place.named := []; Syntax.Implicit_import.unclosed := []; Syntax.Implicit_import.uncaught := []
@@ -4069,6 +4083,7 @@ and load_program_once ~first ~again ~project source : program =
   ne_defaults := [];
   Type_args.reset (); Numeric_args.reset (); Decl.protocol_calls := []; Eq_object.reset (); Closed_world.reset ();
   let path, root_dir, pyname, package, prog_name, rel = root_of source in
+  Hashtbl.reset found_in;
   let st = { root_dir; root_py = pyname; dirs = search_dirs ~project source; stubs = project.stubs; dynamic = project.dynamic; units = Hashtbl.create 8;
              order = []; stack = []; hoisted = []; provisional = Hashtbl.create 8; incomplete = Hashtbl.create 8; strict = false } in
   all_units := st.units;
@@ -4264,6 +4279,8 @@ and load_program_once ~first ~again ~project source : program =
     let imported (u : unit_) = Hashtbl.fold (fun k _ acc -> k :: acc) u.names [] @ Hashtbl.fold (fun k _ acc -> k :: acc) u.aliases [] in
     let checked : (string, module_) Hashtbl.t = Hashtbl.create 8 in
     (* (what a run of the inference need not check again: Unchanged) *)
+    let program = lazy (List.map (fun (u : unit_) -> u.h1) st.order) in
+    let waiting = lazy (Infer.waiting (Lazy.force program)) in
     Unchanged.start_check ();
     Init_facts.start_check ();
     let state = [ Hashtbl.length Types.mixed_mods > 0; Hashtbl.length Types.dynamic_mods > 0; Hashtbl.length Types.marked_mods > 0; !Types.identity_asked;
@@ -4282,6 +4299,8 @@ and load_program_once ~first ~again ~project source : program =
               | Mod _ -> acc) u.names [] in
           if !Implicit.active then
             Unchanged.note ~path:u.path ~cname:u.cname ~tree:u.h1 ~deps:(List.map cname_of u.deps) ~state ~stored:(bodies_known u ~state)
+              ~bodies:(if Hashtbl.length Types.mixed_mods = 0 && Hashtbl.length Types.marked_mods = 0 && Hashtbl.length Types.dynamic_mods = 0 then
+                         Some (Lazy.force waiting, Infer.complete (Lazy.force program) u.h1) else None)
               (if dynamic u then None else Some (fun () -> Infer.is_settled (List.map (fun (u : unit_) -> u.h1) st.order) u.h1));
           let m = Check.check_module ~mod_name:u.cname ~file:u.rel ~source:(source_of u) ~stubs:project.stubs
               ~bindings ~reachable:(reachable u) ~root:(u == root) ~imports:(List.map cname_of u.deps) ~imported:(imported u) u.h1 in

@@ -246,7 +246,7 @@ and cls_row w
     { cname; cloc; cbuiltin; chost; base; dataclass; frozen; value; fields; methods; fields_done; decorators; doc; printed;
       compared; host_export; cmod; two_phase; init_skipped; skips_base_init; maybe_unset; tparams; targs; origin; deq; dorder;
       dhash; drepr; dfields; classvars; subclasses; dinit; dnoinit; ordered; hashed; ckind; dslots; dstr; dstr_used; dfmt;
-      dfmt_used; cself; selfty; moved; finals } : json =
+      dfmt_used; cself; selfty; moved; finals; mark = _ } : json =
   let kind = match ckind with
     | CKPlain -> node "plain" []
     | CKNamedTuple -> node "named_tuple" []

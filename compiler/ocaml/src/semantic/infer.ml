@@ -145,8 +145,8 @@ let makes_empty (program : A.module_ list) =
 (* Whether any module leaves out a hint the checker needs: a parameter or a result, or an
    empty container bound to a name or a field. Where none does, no inference run happens and
    the program is checked exactly as written. *)
-let has_gaps (units : unit_in list) =
-  let makes_empty = makes_empty (List.map (fun (u : unit_in) -> u.ast) units) in
+let gaps (program : A.module_ list) =
+  let makes_empty = makes_empty program in
   let rec fn ~is_method (f : A.funcdef) =
     f.returns = None || List.exists (fun (x : A.arg) -> x.annotation = None) (own_params ~is_method f) || body f.body
   and body (b : A.stmt list) =
@@ -161,7 +161,56 @@ let has_gaps (units : unit_in list) =
         | A.Assign ([ { desc = A.Name _; _ } ], { desc = A.Lambda _; _ }) -> true
         | A.Assign ([ { desc = A.Name _ | A.Attribute _; _ } ], v) when W.displays_lambda v -> true
         | _ -> List.exists body (W.blocks s)) b in
+  (fn, body)
+let has_gaps (units : unit_in list) =
+  let _, body = gaps (List.map (fun (u : unit_in) -> u.ast) units) in
   List.exists (fun (u : unit_in) -> body u.ast.body) units
+
+(* The names of the functions and variables of the modules' tops that wait for a record (Unchanged). None: a class has such a field or method,
+   which a body may come to without naming it. *)
+let waiting (program : A.module_ list) : string list option =
+  let makes_empty = makes_empty program in
+  let empty v = B.empty_or_none v || W.displays_lambda v || makes_empty v || (match v.A.desc with A.Lambda _ -> true | _ -> false) in
+  let gap (s : A.stmt) = Unchanged.declares_gaps ~constrained:constrained_fields ~empty { A.body = [ s ] } in
+  let contains_locals n = match String.index_opt n '<' with Some i -> String.starts_with ~prefix:"<locals>." (String.sub n i (String.length n - i)) | None -> false in
+  let one (m : A.module_) =
+    let rec names acc (b : A.stmt list) = List.fold_left (fun acc (s : A.stmt) -> match s.s with
+        | A.FunctionDef f ->
+          if f.returns = None || List.exists (fun (x : A.arg) -> x.annotation = None) (own_params ~is_method:false f) then f.fname :: acc else acc
+        | A.Assign (ts, v) when empty v ->
+          List.fold_left (fun acc (t : A.expr) -> match t.desc with A.Name (n, _) -> n :: acc | _ -> raise Exit) acc ts
+        | A.ClassDef c when gap s ->
+          (* (one made in a function, whose objects are of its base's type outside it: that function names it) *)
+          let rest = List.filter (fun (d : A.stmt) -> match d.s with A.FunctionDef f -> f.fname <> "__init__" | _ -> true) c.cbody in
+          if contains_locals c.cname && not (gap { s with s = A.ClassDef { c with cbody = rest } }) then c.cname :: acc else raise Exit
+        | A.AnnAssign (_, ann, None, _) when Late_attributes.is_mark ann -> raise Exit
+        | _ -> List.fold_left names acc (W.blocks s)) acc b in
+    names [] m.body in
+  match List.concat_map one program with
+  | exception Exit -> None
+  | [] -> Some []
+  | found ->
+    (* ... and by the names that an import gives them *)
+    let given (m : A.module_) = List.concat_map (fun (s : A.stmt) -> match s.s with
+        | A.ImportFrom (_, names, _) -> List.filter_map (fun (a : S.alias) -> if List.mem a.aname found then a.asname else None) names
+        | _ -> []) m.body in
+    Some (List.sort_uniq compare (found @ List.concat_map given program))
+
+(* The places of the functions of the module's top and of its classes' methods in which there is no gap, and none of the names [waiting] (Unchanged) *)
+let complete (program : A.module_ list) (m : A.module_) waiting =
+  let fn, _ = gaps program in
+  let known = Hashtbl.create 16 in
+  List.iter (fun n -> Hashtbl.replace known n ()) waiting;
+  let waits = W.exists_expr (fun (e : A.expr) -> match e.desc with A.Name (n, _) | A.Attribute (_, n) -> Hashtbl.mem known n | _ -> false) in
+  let rec names (s : A.stmt) = List.exists waits (W.stmt_exprs s) || List.exists (List.exists names) (W.blocks s) || (match s.s with
+      | A.FunctionDef f -> List.exists names f.body
+      | A.ClassDef c -> List.exists names c.cbody
+      | _ -> false) in
+  let defs ~is_method = List.filter_map (fun (s : A.stmt) -> match s.s with
+      | A.FunctionDef f when not (fn ~is_method f) && not (waiting <> [] && List.exists names (s :: f.body)) -> Some s.sloc
+      | _ -> None) in
+  defs ~is_method:false m.body
+  @ List.concat_map (fun (s : A.stmt) -> match s.s with A.ClassDef c -> defs ~is_method:true c.cbody | _ -> []) m.body
 
 (* Whether what the module [m] of the [program] declares waits for no record (Unchanged) *)
 let is_settled (program : A.module_ list) (m : A.module_) =
@@ -1170,10 +1219,14 @@ let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : 
       incr runs;
       Implicit.start_run ~reuse;
       Implicit.active := true;
-      Unchanged.order_left_out := false;
+      Unchanged.order_left_out := false; Unchanged.complete_left_out := false;
       let again () = !Implicit.again > 0 || (!Implicit.reused > 0 && not !Anys.trial) in
       (* (an error of the order of a module's top comes before one of a later module: the run is done with it) *)
-      let order_too () = !Unchanged.order_left_out && (Unchanged.order_too := true; true) in
+      let order_too () =
+        let order = !Unchanged.order_left_out and complete = !Unchanged.complete_left_out in
+        if order then Unchanged.order_too := true;
+        if complete then Unchanged.complete_too := true;
+        order || complete in
       let settled n = if n > 500 then (incr Syntax.Check_counts.unsettled; failwith "type inference did not settle") in
       match (try check (List.map (fun (u : unit_in) -> u.ast) units)
              with Implicit.Unfilled (l, msg, file) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, msg))) with
@@ -1206,7 +1259,7 @@ let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : 
       | exception ((Class_consts.Load_again | Class_consts.Together | Anys.Widened | Implicit.Endless) as e) -> Implicit.active := false; raise e   (* (the program is loaded anew) *)
       | exception e -> Implicit.active := false; if again () then (settled n; loop (n + 1) false) else raise e in
     Implicit.starts_over := false; Implicit.runs_checked := 0;
-    Unchanged.order_too := false;
+    Unchanged.order_too := false; Unchanged.complete_too := false;
     (try loop 0 (Implicit.reuse_enabled ())
      with Implicit.Endless ->
        Implicit.active := false;

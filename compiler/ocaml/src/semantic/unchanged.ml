@@ -42,6 +42,16 @@ let passed : (int * string * A.loc, pass) Hashtbl.t = Hashtbl.create 256
 (* Those left out of this run, by the module, the name and the place: what checks each. Lifetime: one check of the program *)
 let waiting : (string * string * A.loc, unit -> unit) Hashtbl.t = Hashtbl.create 256
 
+(* A body in which nothing is inferred, no parameter, result, local or nested function's, and which names nothing that waits for a record
+   (Infer.complete), is left out of the first run of typed code too, as a program without any gap has no run at all: what its check would do for
+   the other bodies, it does not do there either. Whether any was ([complete_left_out]): a run that ends in an error is done once more with them ([complete_too], Infer.run), for an
+   error in one of these may come first. *)
+let complete : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 256   (* (by the module's C++ name and the def's place) *)
+let complete_of : (string, A.module_ * string list option * A.loc list) Hashtbl.t = Hashtbl.create 16   (* (of a tree, by the path) Lifetime: one program *)
+let complete_too = ref false
+let complete_left_out = ref false
+let is_complete md loc = Hashtbl.mem complete (md, loc) && (complete_left_out := true; true)
+
 (* The modules of this check so far, the last first *)
 let so_far : (string * int) list ref = ref []
 
@@ -55,8 +65,8 @@ let order_too = ref false
 let order_left_out = ref false
 let leaves_order ~typed = Lazy.force enabled && not (Lazy.force verified) && typed && not !order_too && (order_left_out := true; true)
 
-let start_check () = so_far := []; Hashtbl.reset stamps; Hashtbl.reset waiting
-let reset () = start_check (); Hashtbl.reset known; Hashtbl.reset passed; Hashtbl.reset from_store
+let start_check () = so_far := []; Hashtbl.reset stamps; Hashtbl.reset waiting; Hashtbl.reset complete
+let reset () = start_check (); Hashtbl.reset complete_of; Hashtbl.reset known; Hashtbl.reset passed; Hashtbl.reset from_store
 
 let ask md name loc =
   match Hashtbl.find_opt waiting (md, name, loc) with
@@ -121,8 +131,9 @@ let bodies_of cname = Option.map (fun stamp ->
     Hashtbl.fold (fun (s, name, loc) p l -> if s = stamp then (name, loc, p) :: l else l) passed []) (Hashtbl.find_opt stamps cname)
 
 (* The module [cname] at [path] is about to be checked with [tree]; [deps]: the C++ names of those it imports; [settled]: whether it may be
-   (None: it may not); [stored]: what is known of the bodies of a standard one *)
-let note ~path ~cname ~(tree : A.module_) ~deps ~state ~stored settled =
+   (None: it may not); [stored]: what is known of the bodies of a standard one; [bodies]: in typed code, the names of the program's
+   that wait for a record (None: it is not known which bodies come to one), and the places of the bodies that name none of them, or all without a gap *)
+let note ~path ~cname ~(tree : A.module_) ~deps ~state ~stored ~bodies settled =
   if Lazy.force enabled then begin
     let stamp = match settled with
       | Some _ when stored <> None && List.for_all (Hashtbl.mem stamps) deps -> known_bodies ~path (Option.get stored)
@@ -137,5 +148,13 @@ let note ~path ~cname ~(tree : A.module_) ~deps ~state ~stored settled =
            stamp)
       | _ -> 0 in
     if stamp > 0 then Hashtbl.replace stamps cname stamp;
+    (match bodies with
+     | Some (waiting, without) when not (!complete_too || Lazy.force verified) && (stamp > 0 || waiting <> None) ->
+       let waiting = if stamp > 0 then Some [] else waiting in
+       let places = match Hashtbl.find_opt complete_of path with
+         | Some (t, w, l) when t == tree && w = waiting -> l
+         | _ -> let l = without (Option.get waiting) in Hashtbl.replace complete_of path (tree, waiting, l); l in
+       List.iter (fun loc -> Hashtbl.replace complete (cname, loc) ()) places
+     | _ -> ());
     so_far := (cname, stamp) :: !so_far
   end

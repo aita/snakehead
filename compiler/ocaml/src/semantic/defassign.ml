@@ -11,14 +11,17 @@
 
 open Hir
 
-module S = Set.Make (Int)
+module S = Id_set
 
 (* The paths reaching a point: for each valuation of the match flags known on them (flag
    variable id -> value, sorted), the locals assigned on all of them. [] when the point is
    unreachable (after return, raise, break...). *)
 type state = (S.t * (int * bool) list) list
 
-let normalise (st : state) : state =
+let normalise (st : state) : state = match st with
+  | [] | [ _ ] -> st
+  | (s, []) :: rest when List.for_all (function (_, []) -> true | _ -> false) rest -> [ (List.fold_left (fun a (b, _) -> if a == b then a else S.inter a b) s rest, []) ]
+  | _ ->
   let keys = List.sort_uniq compare (List.map snd st) in
   List.map (fun k ->
       let sets = List.filter_map (fun (s, k') -> if k' = k then Some s else None) st in
