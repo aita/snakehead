@@ -503,7 +503,6 @@ void Vec::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
     py::trace(t, this->y);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Vec::gc_type{sizeof(Vec), &py::trace_object<Vec>, nullptr, false, 0,
@@ -530,8 +529,7 @@ static const py::dyn::DataField snk_dyn_Vec_data_[] = {
     {"y", 15},
 };
 static const py::dyn::ClassTable snk_dyn_Vec_{&Vec::descriptor, snk_dyn_Vec_fields_, 2,
-        snk_dyn_Vec_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Vec*>(o)->dyn_attrs_; }, snk_dyn_Vec_init_, 2,
+        snk_dyn_Vec_methods_, 2, nullptr, 0, nullptr, snk_dyn_Vec_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Vec>(), a[0], a[1])));
         }, "Vec.__init__", 131, snk_dyn_Vec_data_, 2, &py::dyn::clone_object<Vec>};

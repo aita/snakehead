@@ -156,8 +156,33 @@ fast, and dropped where the program gives the field a value that is not shown to
 Where a Protocol of a typed module is asked for (the `write(self, s: str) -> int` of what `snakehead.log` writes to), the methods of the class given
 keep their hints, as it is by them that the class fits; not one with a `float` in them.
 
-**Where typed code is in the program, hints bind in its dynamic modules too, for now**: a function's hints are the types that typed code sees. So
-it is with a program that a host calls or that `build(register=...)` names modules of, and at the REPL's prompt. A hint that Snakehead
+`Final` and `@final` hold no one to anything either; a frozen dataclass is frozen. A fixed width (`x: i32`) is the one hint that would change what is
+computed, so it is an error here.
+
+**Typed code goes by the hints of a dynamic module that it uses.** In the module they are comments; what typed code gets of a function, a method, an
+attribute or a variable there has the type that the hint says, and is tested as it comes:
+
+```python
+# lib.py
+# snakehead: mode=python
+def parse(text: str) -> int:
+    return int(text) if text.isdigit() else text
+```
+
+```python
+# app.py
+import lib
+
+print(lib.parse("3") + 1)      # 4
+print(lib.parse("three") + 1)  # TypeError: expected int, got str
+```
+
+Without a hint it is an `Any`, which typed code narrows first.
+
+**Hints of dynamic code still bind, for now**, where typed code needs them to know what something is: a generic class or function of the dynamic module
+(`Box[int]`), a method that a typed class overrides, a decorator or a class attribute that typed code uses. If the program does not compile without
+the hints, it is compiled with them, in all its modules. They bind too in a program that a host calls, whose C++ has their types, in one that names
+modules in `[exports]`, and at the REPL's prompt. A hint that Snakehead
 cannot make a type of (`n: range`) counts as none there, and so does that of a name given an `Any` that cannot be read as its type
 (`words: list[list[bytes]]`, given a list whose items' type only the run knows). Any other keeps its meaning: `x: float` converts an int, one that the
 program contradicts (`n: int = "a"`) is an error, and a value of another type that only the run shows is a TypeError.

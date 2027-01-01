@@ -753,8 +753,8 @@ str Morsel::OutputString(Any attrs)
     Any name = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, attrs, result, key, value, name, (Any) tmp_1, (str) tmp_2,
                     (str) tmp_3, (Any) _dyn_key_395_8, (py::dyn::Loop) loop_1, (Any) tmp_8,
-                    (str) tmp_9, (str) formatdate_1, (Any) tmp_13, (Any) tmp_16, (str) tmp_17,
-                    (Any) _quote_1, (str) tmp_18, (Any) tmp_21, (str) tmp_22, (str) tmp_23);
+                    (str) tmp_9, (str) formatdate_1, (Any) tmp_14, (Any) tmp_17, (str) tmp_18,
+                    (Any) _quote_1, (str) tmp_19, (Any) tmp_22, (str) tmp_23, (str) tmp_24);
     result = py::box(list<Any>::to_fill());  SNK_KEEP(result);
 
     // L390: result.append("%s=%s" % (self._key, self._coded_value))
@@ -823,10 +823,17 @@ str Morsel::OutputString(Any attrs)
                     SNK_KEEP(tmp_8); SNK_CHECK(401);
             str tmp_9 = py::dyn::as_str(py::dyn::str_text(name));  SNK_KEEP(tmp_9); SNK_CHECK(401);
             double tmp_10 = py::time::time();
-            Int tmp_11 = py::dyn::to_int(value);  SNK_CHECK(401);
-            double value_1{};
-            SNK_REQUIRE(py::to_float(tmp_11, value_1), 401);
-            str formatdate_1 = ::snk::_http_message::formatdate(py::box(tmp_10 + value_1), false,
+            Int value_1;
+            if (py::any_is_bool(value)) {
+                bool tmp_11 = py::unbox_bool(value, nullptr);  SNK_CHECK(401);
+                value_1 = Int(tmp_11);
+            } else {
+                Int tmp_12 = py::dyn::to_int(value);  SNK_CHECK(401);
+                value_1 = tmp_12;
+            }
+            double value_2{};
+            SNK_REQUIRE(py::to_float(value_1, value_2), 401);
+            str formatdate_1 = ::snk::_http_message::formatdate(py::box(tmp_10 + value_2), false,
                     true);  SNK_KEEP(formatdate_1); SNK_CHECK(401);
             py::dyn::callmethod(site_append_4, tmp_8,
                     {py::box(py::format(tmp_9, "=", formatdate_1))});
@@ -841,15 +848,15 @@ str Morsel::OutputString(Any attrs)
             //               result.append(name)
             //       else:
             //           result.append("%s=%s" % (name, value))
-            bool tmp_12 = py::dyn::eq(key, py::box(str("max-age")));  SNK_CHECK(402);
-            if (tmp_12 && py::dyn::is_int(value)) {
+            bool tmp_13 = py::dyn::eq(key, py::box(str("max-age")));  SNK_CHECK(402);
+            if (tmp_13 && py::dyn::is_int(value)) {
                 // L403: result.append("%s=%d" % (name, value))
-                Any tmp_13 = py::dyn::method_there(site_append_5, result);
-                        SNK_KEEP(tmp_13); SNK_CHECK(403);
-                Any tmp_14 = py::dyn::mod(py::box(str("%s=%d")),
+                Any tmp_14 = py::dyn::method_there(site_append_5, result);
+                        SNK_KEEP(tmp_14); SNK_CHECK(403);
+                Any tmp_15 = py::dyn::mod(py::box(str("%s=%d")),
                         py::box(std::pair<Any, Any>{name, value}));  SNK_CHECK(403);
-                py::dyn::callmethod(site_append_6, tmp_13, {tmp_14});
-                        SNK_DROP(tmp_13); SNK_CHECK(403);
+                py::dyn::callmethod(site_append_6, tmp_14, {tmp_15});
+                        SNK_DROP(tmp_14); SNK_CHECK(403);
             } else {
                 // L404: elif key == "comment" and isinstance(value, str):
                 //           result.append("%s=%s" % (name, _quote(value)))
@@ -858,45 +865,45 @@ str Morsel::OutputString(Any attrs)
                 //               result.append(name)
                 //       else:
                 //           result.append("%s=%s" % (name, value))
-                bool tmp_15 = py::dyn::eq(key, py::box(str("comment")));  SNK_CHECK(404);
-                if (tmp_15 && py::dyn::is_str(value)) {
+                bool tmp_16 = py::dyn::eq(key, py::box(str("comment")));  SNK_CHECK(404);
+                if (tmp_16 && py::dyn::is_str(value)) {
                     // L405: result.append("%s=%s" % (name, _quote(value)))
-                    Any tmp_16 = py::dyn::method_there(site_append_7, result);
-                            SNK_KEEP(tmp_16); SNK_CHECK(405);
-                    str tmp_17 = py::dyn::as_str(py::dyn::str_text(name));
+                    Any tmp_17 = py::dyn::method_there(site_append_7, result);
                             SNK_KEEP(tmp_17); SNK_CHECK(405);
+                    str tmp_18 = py::dyn::as_str(py::dyn::str_text(name));
+                            SNK_KEEP(tmp_18); SNK_CHECK(405);
                     Any _quote_1 = cookies::_quote(value);  SNK_KEEP(_quote_1); SNK_CHECK(405);
-                    str tmp_18 = py::dyn::as_str(py::dyn::str_text(_quote_1));
-                            SNK_KEEP(tmp_18); SNK_DROP(_quote_1); SNK_CHECK(405);
-                    py::dyn::callmethod(site_append_8, tmp_16,
-                            {py::box(py::format(tmp_17, "=", tmp_18))});
-                            SNK_DROP(tmp_16, tmp_17, tmp_18); SNK_CHECK(405);
+                    str tmp_19 = py::dyn::as_str(py::dyn::str_text(_quote_1));
+                            SNK_KEEP(tmp_19); SNK_DROP(_quote_1); SNK_CHECK(405);
+                    py::dyn::callmethod(site_append_8, tmp_17,
+                            {py::box(py::format(tmp_18, "=", tmp_19))});
+                            SNK_DROP(tmp_17, tmp_18, tmp_19); SNK_CHECK(405);
                 } else {
                     // L406: elif key in _FLAGS:
                     //           if value:
                     //               result.append(name)
                     //       else:
                     //           result.append("%s=%s" % (name, value))
-                    bool tmp_19 = py::dyn::is_in(key, py::load_global(cookies::FLAGS_));
+                    bool tmp_20 = py::dyn::is_in(key, py::load_global(cookies::FLAGS_));
                             SNK_CHECK(406);
-                    if (tmp_19) {
+                    if (tmp_20) {
                         // L407: if value:
                         //           result.append(name)
-                        bool tmp_20 = py::dyn::truth(value);  SNK_CHECK(407);
-                        if (tmp_20) {
+                        bool tmp_21 = py::dyn::truth(value);  SNK_CHECK(407);
+                        if (tmp_21) {
                             py::dyn::callmethod(site_append_9, result, {name});  SNK_CHECK(408);
                         }
                     } else {
                         // L410: result.append("%s=%s" % (name, value))
-                        Any tmp_21 = py::dyn::method_there(site_append_10, result);
-                                SNK_KEEP(tmp_21); SNK_CHECK(410);
-                        str tmp_22 = py::dyn::as_str(py::dyn::str_text(name));
+                        Any tmp_22 = py::dyn::method_there(site_append_10, result);
                                 SNK_KEEP(tmp_22); SNK_CHECK(410);
-                        str tmp_23 = py::dyn::as_str(py::dyn::str_text(value));
+                        str tmp_23 = py::dyn::as_str(py::dyn::str_text(name));
                                 SNK_KEEP(tmp_23); SNK_CHECK(410);
-                        py::dyn::callmethod(site_append_11, tmp_21,
-                                {py::box(py::format(tmp_22, "=", tmp_23))});
-                                SNK_DROP(tmp_21, tmp_22, tmp_23); SNK_CHECK(410);
+                        str tmp_24 = py::dyn::as_str(py::dyn::str_text(value));
+                                SNK_KEEP(tmp_24); SNK_CHECK(410);
+                        py::dyn::callmethod(site_append_11, tmp_22,
+                                {py::box(py::format(tmp_23, "=", tmp_24))});
+                                SNK_DROP(tmp_22, tmp_23, tmp_24); SNK_CHECK(410);
                     }
                 }
             }
@@ -905,9 +912,9 @@ str Morsel::OutputString(Any attrs)
             SNK_KEEP(_dyn_key_395_8); SNK_DROP(loop_1); SNK_CHECK(395);
 
     // L413: return "; ".join(result)
-    str tmp_24 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("; ")), {result}));
+    str tmp_25 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("; ")), {result}));
             SNK_CHECK(413);
-    return tmp_24;
+    return tmp_25;
 }
 
 // L490: def __init__(self, input: Any = None) -> None:

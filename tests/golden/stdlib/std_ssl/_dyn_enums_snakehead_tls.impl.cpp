@@ -25,8 +25,8 @@ constexpr const char* snk_file_ = "<snakehead_tls.py> (its Enums in dynamic code
 SNK_SMALL Any Purpose::oid()
 {
     SNK_DEF("oid", 76, Any);
+    SNK_ROOTS((Any) tmp_1, (::snk::snakehead_tls::Purpose) _own_Purpose_1);
 
-    static constinit const py::dyn::Site site_oid_1{"oid"};  SNK_ROOTS((Any) tmp_1);
     // L69:
     //
     //
@@ -50,17 +50,17 @@ SNK_SMALL Any Purpose::oid()
     //
 
     Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(69);
-    Any tmp_2 = py::dyn::getattr(site_oid_1, _dyn_enums_snakehead_tls::_own_Purpose(tmp_1));
-            SNK_CHECK(69);
-    return tmp_2;
+    ::snk::snakehead_tls::Purpose _own_Purpose_1 = _dyn_enums_snakehead_tls::_own_Purpose(tmp_1);
+            SNK_KEEP(_own_Purpose_1); SNK_DROP(tmp_1); SNK_CHECK(69);
+    return py::box(::snk::snakehead_tls::Purpose_oid(_own_Purpose_1));
 }
 
 // L80: 
 SNK_SMALL Any Purpose::nid()
 {
     SNK_DEF("nid", 80, Any);
+    SNK_ROOTS((Any) tmp_1, (::snk::snakehead_tls::Purpose) _own_Purpose_1);
 
-    static constinit const py::dyn::Site site_nid_1{"nid"};  SNK_ROOTS((Any) tmp_1);
     // L69:
     //
     //
@@ -84,17 +84,17 @@ SNK_SMALL Any Purpose::nid()
     //
 
     Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(69);
-    Any tmp_2 = py::dyn::getattr(site_nid_1, _dyn_enums_snakehead_tls::_own_Purpose(tmp_1));
-            SNK_CHECK(69);
-    return tmp_2;
+    ::snk::snakehead_tls::Purpose _own_Purpose_1 = _dyn_enums_snakehead_tls::_own_Purpose(tmp_1);
+            SNK_KEEP(_own_Purpose_1); SNK_DROP(tmp_1); SNK_CHECK(69);
+    return py::box(::snk::snakehead_tls::Purpose_nid(_own_Purpose_1));
 }
 
 // L84: 
 SNK_SMALL Any Purpose::shortname()
 {
     SNK_DEF("shortname", 84, Any);
+    SNK_ROOTS((Any) tmp_1, (::snk::snakehead_tls::Purpose) _own_Purpose_1);
 
-    static constinit const py::dyn::Site site_shortname_1{"shortname"};  SNK_ROOTS((Any) tmp_1);
     // L69:
     //
     //
@@ -118,17 +118,17 @@ SNK_SMALL Any Purpose::shortname()
     //
 
     Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(69);
-    Any tmp_2 = py::dyn::getattr(site_shortname_1, _dyn_enums_snakehead_tls::_own_Purpose(tmp_1));
-            SNK_CHECK(69);
-    return tmp_2;
+    ::snk::snakehead_tls::Purpose _own_Purpose_1 = _dyn_enums_snakehead_tls::_own_Purpose(tmp_1);
+            SNK_KEEP(_own_Purpose_1); SNK_DROP(tmp_1); SNK_CHECK(69);
+    return py::box(::snk::snakehead_tls::Purpose_shortname(_own_Purpose_1));
 }
 
 // L88: 
 SNK_SMALL Any Purpose::longname()
 {
     SNK_DEF("longname", 88, Any);
+    SNK_ROOTS((Any) tmp_1, (::snk::snakehead_tls::Purpose) _own_Purpose_1);
 
-    static constinit const py::dyn::Site site_longname_1{"longname"};  SNK_ROOTS((Any) tmp_1);
     // L69:
     //
     //
@@ -152,9 +152,9 @@ SNK_SMALL Any Purpose::longname()
     //
 
     Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(69);
-    Any tmp_2 = py::dyn::getattr(site_longname_1, _dyn_enums_snakehead_tls::_own_Purpose(tmp_1));
-            SNK_CHECK(69);
-    return tmp_2;
+    ::snk::snakehead_tls::Purpose _own_Purpose_1 = _dyn_enums_snakehead_tls::_own_Purpose(tmp_1);
+            SNK_KEEP(_own_Purpose_1); SNK_DROP(tmp_1); SNK_CHECK(69);
+    return py::box(::snk::snakehead_tls::Purpose_longname(_own_Purpose_1));
 }
 
 }  // namespace snk::_dyn_enums_snakehead_tls
@@ -162,9 +162,14 @@ SNK_SMALL Any Purpose::longname()
 namespace snk::_dyn_enums_snakehead_tls {
 
 // L218: 
-SNK_SMALL Any _own_Purpose(Any m)
+SNK_SMALL ::snk::snakehead_tls::Purpose _own_Purpose(Any m)
 {
-    return m;
+    SNK_DEF("_own_Purpose", 218, ::snk::snakehead_tls::Purpose);
+
+    // L219:
+    ::snk::snakehead_tls::Purpose tmp_1 =
+            py::dyn::to_enum<::snk::snakehead_tls::Purpose>(m, "Purpose");  SNK_CHECK(219);
+    return tmp_1;
 }
 
 }  // namespace snk::_dyn_enums_snakehead_tls

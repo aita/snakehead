@@ -9,6 +9,8 @@ enum HTTPStatus(IntEnum): CONTINUE = 100, SWITCHING_PROTOCOLS = 101, PROCESSING 
   method def HTTPStatus_is_redirection(self: HTTPStatus) -> bool: noalloc; escapes self
   method def HTTPStatus_is_client_error(self: HTTPStatus) -> bool: noalloc; escapes self
   method def HTTPStatus_is_server_error(self: HTTPStatus) -> bool: noalloc; escapes self
+enum HTTPMethod(StrEnum): CONNECT = "CONNECT", DELETE = "DELETE", GET = "GET", HEAD = "HEAD", OPTIONS = "OPTIONS", PATCH = "PATCH", POST = "POST", PUT = "PUT", TRACE = "TRACE"
+  method def HTTPMethod_description(self: HTTPMethod) -> str: may raise KeyError; may allocate; escapes self
 def HTTPStatus_phrase(self: HTTPStatus) -> str: may raise KeyError; noalloc; escapes self
 def HTTPStatus_description(self: HTTPStatus) -> str: may raise KeyError; noalloc; escapes self
 def HTTPStatus_is_informational(self: HTTPStatus) -> bool: noalloc; escapes self
@@ -16,5 +18,7 @@ def HTTPStatus_is_success(self: HTTPStatus) -> bool: noalloc; escapes self
 def HTTPStatus_is_redirection(self: HTTPStatus) -> bool: noalloc; escapes self
 def HTTPStatus_is_client_error(self: HTTPStatus) -> bool: noalloc; escapes self
 def HTTPStatus_is_server_error(self: HTTPStatus) -> bool: noalloc; escapes self
+def HTTPMethod_description(self: HTTPMethod) -> str: may raise KeyError; may allocate; escapes self
+def HTTPMethod_repr_(self: HTTPMethod) -> str: may allocate; escapes self
 def $init() -> None: may allocate
-cpp-interface 05d42034d075904db9138141b23b8137
+cpp-interface 5522d346d5172b2a898be8b500a392da

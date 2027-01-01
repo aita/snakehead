@@ -322,11 +322,11 @@ Any snk_h_ov200_color(str c)
 // L94: def short(x: int | str) -> str:
 SNK_SMALL Any short_(Any x)
 {
-    SNK_DEF("short", 94, Any);  SNK_ROOTS((Any) is_short_1);
+    SNK_DEF("short", 94, Any);
 
     // L95: return "short" if is_short(x) else "long or int"
-    Any is_short_1 = type_is_dynamic::is_short(x);  SNK_KEEP(is_short_1); SNK_CHECK_GC(95);
-    bool tmp_1 = py::dyn::truth(is_short_1);  SNK_DROP(is_short_1); SNK_CHECK(95);
+    Any is_short_1 = type_is_dynamic::is_short(x);  SNK_CHECK(95); SNK_GC_WITH(is_short_1);
+    bool tmp_1 = py::dyn::truth(is_short_1);  SNK_CHECK(95);
     return py::box(tmp_1 ? str("short") : str("long or int"));
 }
 
@@ -588,7 +588,6 @@ void snk_h_start()
 void Animal::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->name);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Animal, "Animal", "__main__");
@@ -618,7 +617,6 @@ const py::Descriptor Color::descriptor{"Color", &::snk::_enum::Enum::descriptor,
 void Reader::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Reader, "Reader", "__main__");
@@ -655,9 +653,7 @@ static const py::dyn::Method snk_dyn_Animal_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Animal_init_[] = {{"name", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Animal_{&Animal::descriptor, snk_dyn_Animal_fields_, 1,
-        snk_dyn_Animal_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Animal*>(o)->dyn_attrs_; },
-        snk_dyn_Animal_init_, 1,
+        snk_dyn_Animal_methods_, 1, nullptr, 0, nullptr, snk_dyn_Animal_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Animal>(), a0_))); },
@@ -720,9 +716,7 @@ static const py::dyn::Method snk_dyn_Reader_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Reader_init_[] = {{"v", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Reader_{&Reader::descriptor, snk_dyn_Reader_fields_, 1,
-        snk_dyn_Reader_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Reader*>(o)->dyn_attrs_; },
-        snk_dyn_Reader_init_, 1,
+        snk_dyn_Reader_methods_, 2, nullptr, 0, nullptr, snk_dyn_Reader_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Reader>(), a[0]))); },
         "Reader.__init__", 0, nullptr, 0, &py::dyn::clone_object<Reader>, false,

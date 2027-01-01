@@ -7,9 +7,6 @@
 // A class of dynamic code with a property that has a setter, and tuples it gives.
 module;
 
-#include <string>
-#include <type_traits>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module box;
@@ -19,31 +16,7 @@ import snakehead;
 namespace snk::box {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::str;
-
-template <class... Ts>
-std::string union_text_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return str_text(x);
-    }, v);
-}
-
-template <class... Ts>
-std::string union_repr_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return repr_text(x);
-    }, v);
-}
+using py::Any, py::Object;
 
 }  // namespace snk::box
 
@@ -53,8 +26,8 @@ export namespace snk::box {
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Optional<str> _level{};
-    Int stores{};
+    Any _level{};
+    Any stores{};
     Any anything{};
     Any dyn_attrs_{};
 
@@ -62,13 +35,13 @@ struct Box : Object {
     SNK_SMALL void init_();
 
     // L14: def level(self) -> str | None:
-    virtual Optional<str> level();
+    virtual Any level();
 
     // L18: def level(self, value: str | None) -> None:
-    virtual void snk_h_set_level(Optional<str> value);
+    virtual void snk_h_set_level(Any value);
 
     // L25: def fixed(self) -> int:
-    SNK_SMALL Int fixed();
+    SNK_SMALL Any fixed();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -79,10 +52,10 @@ struct Loud : Box {
     static const py::Descriptor descriptor;
 
     // L31: def level(self) -> str | None:
-    SNK_SMALL Optional<str> level() override;
+    SNK_SMALL Any level() override;
 
     // L35: def level(self, value: str | None) -> None:
-    SNK_SMALL void snk_h_set_level(Optional<str> value) override;
+    SNK_SMALL void snk_h_set_level(Any value) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -91,12 +64,12 @@ struct Loud : Box {
 SNK_SMALL void store(Any o, Any value);
 
 // L44: def by_name(o: Any, name: str, value: Any) -> None:
-SNK_SMALL void by_name(Any o, str name, Any value);
+SNK_SMALL void by_name(Any o, Any name, Any value);
 
 // L48: def row(n: int) -> Any:
-Any row(Int n);
+Any row(Any n);
 
 // L52: def other(n: int) -> Any:
-SNK_SMALL Any other(Int n);
+SNK_SMALL Any other(Any n);
 
 }  // namespace snk::box

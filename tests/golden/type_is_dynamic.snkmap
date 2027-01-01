@@ -712,21 +712,21 @@ g 4548
 4549 195 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
 file type_is_dynamic.cppm type_is_dynamic.py
 62 10 class Animal:
-75 15 class Dog(Animal):
-86 20 class Color(enum.Enum):
-94 54 class Reader:
-114 99 class V:
-127 104 class W:
-225 112 def of_values(x: V | W) -> str:
-230 113 if is_v(x):
-232 114 return str(x.n)
-236 115 return x.s
-f 226 239 112 of_values
-241 112 def of_values(x: V | W) -> str:
-246 113 if is_v(x):
-248 114 return str(x.n)
-252 115 return x.s
-f 242 253 112 of_values
+74 15 class Dog(Animal):
+85 20 class Color(enum.Enum):
+93 54 class Reader:
+112 99 class V:
+125 104 class W:
+223 112 def of_values(x: V | W) -> str:
+228 113 if is_v(x):
+230 114 return str(x.n)
+234 115 return x.s
+f 224 237 112 of_values
+239 112 def of_values(x: V | W) -> str:
+244 113 if is_v(x):
+246 114 return str(x.n)
+250 115 return x.s
+f 240 251 112 of_values
 file type_is_dynamic.impl.cpp type_is_dynamic.py
 25 11 def __init__(self, name: str) -> None:
 27 12 self.name = name
@@ -849,11 +849,11 @@ f 360 507 118 main
 555 139 main()
 f 511 556 1 <module>
 560 5 import enum
-g 652
-653 5 import enum
-g 669
-670 5 import enum
-g 713
-714 5 import enum
-g 716
-717 5 import enum
+g 650
+651 5 import enum
+g 665
+666 5 import enum
+g 709
+710 5 import enum
+g 712
+713 5 import enum

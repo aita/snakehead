@@ -1,4 +1,13 @@
 [../../stdlib/http/__init__.py]
+HTTPStatus_phrase: may raise KeyError; noalloc
+HTTPStatus_description: may raise KeyError; noalloc
+HTTPStatus_is_informational: noraise; noalloc
+HTTPStatus_is_success: noraise; noalloc
+HTTPStatus_is_redirection: noraise; noalloc
+HTTPStatus_is_client_error: noraise; noalloc
+HTTPStatus_is_server_error: noraise; noalloc
+HTTPMethod_description: may raise KeyError; may allocate: line 279 allocates a str
+HTTPMethod_repr_: noraise; may allocate: line 275 allocates a str
 $init: noraise; may allocate: line 19 allocates a dict
 [../../stdlib/snakehead_files.py]
 PathLike.__fspath__: noraise; noalloc
@@ -730,17 +739,17 @@ StrEnum.translate: may raise AttributeError, TypeError, ValueError, IndexError, 
 StrEnum.upper: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, CookieError; may allocate: line 625 runs a dynamic operation, which may do anything
 StrEnum.zfill: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, CookieError; may allocate: line 628 runs a dynamic operation, which may do anything
 [<http.py> (its Enums in dynamic code)]
-HTTPStatus.phrase: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, CookieError; may allocate: line 162 runs a dynamic operation, which may do anything
-HTTPStatus.description: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, CookieError; may allocate: line 162 runs a dynamic operation, which may do anything
-HTTPStatus.is_informational: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, CookieError; may allocate: line 162 runs a dynamic operation, which may do anything
-HTTPStatus.is_success: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, CookieError; may allocate: line 162 runs a dynamic operation, which may do anything
-HTTPStatus.is_redirection: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, CookieError; may allocate: line 162 runs a dynamic operation, which may do anything
-HTTPStatus.is_client_error: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, CookieError; may allocate: line 162 runs a dynamic operation, which may do anything
-HTTPStatus.is_server_error: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, CookieError; may allocate: line 162 runs a dynamic operation, which may do anything
-HTTPMethod.__repr__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, CookieError; may allocate: line 261 runs a dynamic operation, which may do anything
-HTTPMethod.description: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, CookieError; may allocate: line 261 runs a dynamic operation, which may do anything
-_own_HTTPStatus: noraise; noalloc
-_own_HTTPMethod: noraise; noalloc
+HTTPStatus.phrase: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, CookieError; noalloc
+HTTPStatus.description: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, CookieError; noalloc
+HTTPStatus.is_informational: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, CookieError; noalloc
+HTTPStatus.is_success: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, CookieError; noalloc
+HTTPStatus.is_redirection: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, CookieError; noalloc
+HTTPStatus.is_client_error: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, CookieError; noalloc
+HTTPStatus.is_server_error: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, CookieError; noalloc
+HTTPMethod.__repr__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, CookieError; may allocate: line 261 allocates a str
+HTTPMethod.description: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, CookieError; may allocate: line 261 calls HTTPMethod_description, which allocates a str (line 279)
+_own_HTTPStatus: may raise TypeError; noalloc
+_own_HTTPMethod: may raise TypeError; noalloc
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, CookieError, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException; may allocate: line 162 runs a dynamic operation, which may do anything
 [std_http_cookies.py]
 $init: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, CookieError, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException; may allocate: line 3 calls $init, which allocates a dict (line 19)

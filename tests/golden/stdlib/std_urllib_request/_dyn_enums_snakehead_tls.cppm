@@ -12,13 +12,14 @@ export module _dyn_enums_snakehead_tls;
 
 import snakehead;
 import _enum;
+import snakehead_tls;
 
 namespace snk::_dyn_enums_snakehead_tls {
 
 namespace py = snakehead;
 using py::Any;
 
-Any _own_Purpose(Any m);
+::snk::snakehead_tls::Purpose _own_Purpose(Any m);
 
 // L32: 
 struct SSLMethod_ : ::snk::_enum::IntEnum {
@@ -219,7 +220,7 @@ inline bool snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNKNOWN_PSK_
 namespace snk::_dyn_enums_snakehead_tls {
 
 // L218: 
-SNK_SMALL Any _own_Purpose(Any m);
+SNK_SMALL ::snk::snakehead_tls::Purpose _own_Purpose(Any m);
 
 }  // namespace snk::_dyn_enums_snakehead_tls
 

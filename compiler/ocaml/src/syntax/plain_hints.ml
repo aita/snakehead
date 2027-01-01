@@ -232,7 +232,13 @@ let module_ (m : A.module_) : A.module_ =
     | A.If (t, _, orelse) when is [ "TYPE_CHECKING" ] t -> List.concat_map (stmt ?within ~fields) orelse
     | A.If ({ desc = A.UnaryOp (A.Not, t); _ }, body, _) when is [ "TYPE_CHECKING" ] t -> List.concat_map (stmt ?within ~fields) body
     | _ -> [ W.map_blocks (fun b -> if b = [] then [] else block ?within ~fields b) s ] in
-  let body = List.concat_map (stmt ~fields:false) m.body in
+  (* (a block of imports for type checkers stays where the module reads one of their names as it runs: that read is CPython's NameError,
+     Front.type_only_guards) *)
+  let top (s : A.stmt) = if W.type_checking_block s <> None then [ s ] else stmt ~fields:false s in
+  let body = List.concat_map top m.body in
+  let body = List.concat_map (fun (s : A.stmt) -> match W.type_checking_block s with
+      | Some block when not (List.exists (fun n -> Implicit_import.reads n (List.filter (fun t -> W.type_checking_block t = None) body)) (List.concat_map W.import_names block)) -> []
+      | _ -> [ s ]) body in
   let body = List.map (Ctxmgr.map_stmt expr) body in
   let body = if !used_any && not (Implicit_import.binds "Any" body) then Implicit_import.add ~m:"typing" "Any" body else body in
   { A.body = if !used_order then Implicit_import.add ~m:"_dyn_dataclasses" ~as_:"_snk_dataclass_order" "_order" body else body }
