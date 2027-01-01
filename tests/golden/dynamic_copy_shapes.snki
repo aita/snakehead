@@ -43,4 +43,4 @@ class BelowAsked(Asked): heap
 def _genexpr_118_17_gen(_gen_iter: Any) -> Iterator[Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate; escapes _gen_iter
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
-cpp-interface 0a9c7b8774a939f40ba16cbfdef159c8
+cpp-interface 497002c80dc0cbc4f5618485c5772fb0

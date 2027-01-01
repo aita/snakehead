@@ -31,25 +31,22 @@ void main()
     dict<std::pair<Int, str>, Int> e =
             dict<std::pair<Int, str>, Int>{{std::pair<Int, str>{2, "b"}, 5},
             {std::pair<Int, str>{3, "c"}, 3}};
-            SNK_ROOTS(d, e, (dict<std::pair<Int, str>, Int>) snk_u,
-                    (dict<std::pair<Int, str>, Int>) snk_u_1,
-                    (dict<std::pair<Int, str>, Int>) snk_u_2,
-                    (dict<std::pair<Int, str>, Int>) snk_u_3, (dict<std::pair<Int, str>, Int>) f,
+            SNK_ROOTS(d, e, (dict<std::pair<Int, str>, Int>) snk_u_1,
+                    (dict<std::pair<Int, str>, Int>) snk_u_2, (dict<std::pair<Int, str>, Int>) f,
                     (list<dict<std::pair<Int, str>, Int>>) xs,
                     (dict<std::pair<Int, str>, Int>) old_1);
     // L5: print(d | e, {**d, (9, "z"): 0, **e}, {**d})
     dict<std::pair<Int, str>, Int> snk_u =
-            py::dict_merged(dict<std::pair<Int, str>, Int>(), d.copy());  SNK_KEEP(snk_u); SNK_GC();
+            py::dict_merged(dict<std::pair<Int, str>, Int>(), d.copy());  SNK_GC_WITH(snk_u);
     dict<std::pair<Int, str>, Int> snk_u_1 =
             py::dict_merged(snk_u,
             dict<std::pair<Int, str>, Int>{{std::pair<Int, str>{9, "z"}, 0}});
-            SNK_KEEP(snk_u_1); SNK_DROP(snk_u); SNK_GC();
+            SNK_KEEP(snk_u_1); SNK_GC();
     dict<std::pair<Int, str>, Int> snk_u_2 = py::dict_merged(snk_u_1, e.copy());
             SNK_KEEP(snk_u_2); SNK_DROP(snk_u_1); SNK_GC();
     dict<std::pair<Int, str>, Int> snk_u_3 =
-            py::dict_merged(dict<std::pair<Int, str>, Int>(), d.copy());
-            SNK_KEEP(snk_u_3); SNK_GC();
-    py::print(d | e, snk_u_2, snk_u_3);  SNK_DROP(snk_u_2, snk_u_3); SNK_CHECK_GC(5);
+            py::dict_merged(dict<std::pair<Int, str>, Int>(), d.copy());  SNK_GC_WITH(snk_u_3);
+    py::print(d | e, snk_u_2, snk_u_3);  SNK_DROP(snk_u_2); SNK_CHECK_GC(5);
     dict<std::pair<Int, str>, Int> f = d;  SNK_KEEP(f);
     f |= e;  SNK_KEEP(f); SNK_GC();
     py::print(d, f, e);  SNK_DROP(e, f); SNK_CHECK_GC(8);
@@ -67,7 +64,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dict_union_other_keys::main();  SNK_CHECK_GC(14);
+    dict_union_other_keys::main();  SNK_CHECK(14);
 }
 
 // The module's initialisation (dict_union_other_keys.py's top): it runs once, at the first import

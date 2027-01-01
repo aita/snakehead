@@ -27,4 +27,4 @@ class S: heap
   field a: Any
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
-cpp-interface 15d502400e1470bea3f487f5591cdb7d
+cpp-interface c558aaf8b2327590660ba34498aafc94

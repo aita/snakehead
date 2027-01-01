@@ -9,7 +9,6 @@
 module;
 
 #include <string>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -162,6 +161,7 @@ struct Lexer_ZuZuiter_Zu final : Generator<Token*, py::NoneType, py::NoneType> {
 
 // L16: lambda a, b:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any a, Any b);
 
     void trace_fields(py::Tracer&) const;
@@ -169,6 +169,7 @@ struct lambda_closure_0 {
 
 // L16: lambda a, b:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any a, Any b);
 
     void trace_fields(py::Tracer&) const;
@@ -176,6 +177,7 @@ struct lambda_closure_1 {
 
 // L16: lambda a, b:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()(Any a, Any b);
 
     void trace_fields(py::Tracer&) const;
@@ -183,6 +185,7 @@ struct lambda_closure_2 {
 
 // L16: lambda a, b:
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     Any operator()(Any a, Any b);
 
     void trace_fields(py::Tracer&) const;

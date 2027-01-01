@@ -45,13 +45,12 @@ template <> inline Any note<str>(Any e, str text)
     SNK_DEF("note", 9, Any);
 
     static constinit const py::dyn::Site site_add_note_1{"add_note"};
-    static constinit const py::dyn::Site site_add_note_2{"add_note"};
-            SNK_ROOTS(e, text, (Any) tmp_1);
+    static constinit const py::dyn::Site site_add_note_2{"add_note"};  SNK_ROOTS(e, text);
     // L10: if hasattr(e, "add_note"):
     //          e.add_note(text)
     Any tmp_1 = py::box(py::dyn::hasattr_of(site_add_note_1, e));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
-    bool tmp_2 = py::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(10);
+            SNK_CHECK(10); SNK_GC_WITH(tmp_1);
+    bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(10);
     if (tmp_2) {
         py::dyn::callmethod(site_add_note_2, e, {py::box(text)});  SNK_CHECK_GC(11);
     }
@@ -63,13 +62,12 @@ template <> inline Any note<Int>(Any e, Int text)
     SNK_DEF("note", 9, Any);
 
     static constinit const py::dyn::Site site_add_note_1{"add_note"};
-    static constinit const py::dyn::Site site_add_note_2{"add_note"};
-            SNK_ROOTS(e, text, (Any) tmp_1);
+    static constinit const py::dyn::Site site_add_note_2{"add_note"};  SNK_ROOTS(e, text);
     // L10: if hasattr(e, "add_note"):
     //          e.add_note(text)
     Any tmp_1 = py::box(py::dyn::hasattr_of(site_add_note_1, e));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
-    bool tmp_2 = py::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(10);
+            SNK_CHECK(10); SNK_GC_WITH(tmp_1);
+    bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(10);
     if (tmp_2) {
         py::dyn::callmethod(site_add_note_2, e, {py::box(text)});  SNK_CHECK_GC(11);
     }

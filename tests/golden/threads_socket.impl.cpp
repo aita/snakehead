@@ -42,12 +42,12 @@ Int garbage(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(n, total, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Any) tmp_1, (Any) tmp_2, (list<Any>) x, (Any) tmp_4, (Any) tmp_5);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, total, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;
+                SNK_ROOTS(n, total, i_from_1, i_to_1, i_range_1, i_big_1, (Any) tmp_1, (Any) tmp_2,
+                        (list<Any>) x);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(11);
             // L12: x = [i, [i], {"a": i}]
@@ -58,8 +58,8 @@ Int garbage(Int n)
             list<Any> x{tmp_1, tmp_2, tmp_3};  SNK_KEEP(x); SNK_DROP(tmp_1, tmp_2);
             total = py::own::add<1>(total, py::len(x));  SNK_KEEP(total);
         }
-                SNK_GC();
-    } else {
+                SNK_DROP(n); SNK_GC();
+    } else {  SNK_ROOTS(n, total, i_from_1, i_to_1, (list<Any>) x, (Any) tmp_4, (Any) tmp_5);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(11);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -82,13 +82,13 @@ void note(Any x)
     SNK_DEF("note", 25, void);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-            SNK_ROOTS(x, (py::shadow::ErasedWide) held);
     {
-        auto held = py::load_global(threads_socket::lock);  SNK_KEEP(held);
+        auto held = py::load_global(threads_socket::lock);
+                SNK_ROOTS(x, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 26, bool) {
             py::dyn::callmethod(site_append_1, py::load_global(threads_socket::out_), {x});
-                    SNK_CHECK_GC(27);
-        } SNK_END_WITH  SNK_GC();
+                    SNK_CHECK(27);
+        } SNK_END_WITH
     }
             SNK_PASS();
 }
@@ -96,10 +96,10 @@ void note(Any x)
 // L30: def reading():
 SNK_SMALL void reading()
 {
-    SNK_DEF("reading", 30, void);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("reading", 30, void);
 
     // L31: note(("recv", a.recv(10)))
-    Any tmp_1 = py::box(str("recv"));  SNK_KEEP(tmp_1); SNK_GC();
+    Any tmp_1 = py::box(str("recv"));  SNK_GC_WITH(tmp_1);  SNK_ROOTS(tmp_1, (Any) tmp_2);
     bytes recv_1 = py::load_global(threads_socket::a)->recv(10, 0);  SNK_CHECK(31);
     Any tmp_2 = py::box(recv_1);  SNK_KEEP(tmp_2); SNK_GC();
     threads_socket::note(py::box(std::pair<Any, Any>{tmp_1, tmp_2}));
@@ -127,13 +127,12 @@ void accepting()
 SNK_SMALL void datagram()
 {
     SNK_DEF("datagram", 40, void);
-    SNK_ROOTS((Any) tmp_1, (std::pair<bytes, Any>) recvfrom_1, (Any) tmp_2);
 
     // L41: note(("recvfrom", u.recvfrom(10)[0]))
-    Any tmp_1 = py::box(str("recvfrom"));  SNK_KEEP(tmp_1); SNK_GC();
+    Any tmp_1 = py::box(str("recvfrom"));  SNK_GC_WITH(tmp_1);  SNK_ROOTS(tmp_1, (Any) tmp_2);
     std::pair<bytes, Any> recvfrom_1 = py::load_global(threads_socket::u)->recvfrom(10, 0);
-            SNK_KEEP(recvfrom_1); SNK_CHECK(41);
-    Any tmp_2 = py::box(std::get<0>(recvfrom_1));  SNK_KEEP(tmp_2); SNK_DROP(recvfrom_1); SNK_GC();
+            SNK_CHECK(41);
+    Any tmp_2 = py::box(std::get<0>(recvfrom_1));  SNK_KEEP(tmp_2); SNK_GC();
     threads_socket::note(py::box(std::pair<Any, Any>{tmp_1, tmp_2}));
             SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(41);
 }
@@ -141,10 +140,10 @@ SNK_SMALL void datagram()
 // L44: def working():
 SNK_SMALL void working()
 {
-    SNK_DEF("working", 44, void);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("working", 44, void);
 
     // L45: note(("work", garbage(5000)))
-    Any tmp_1 = py::box(str("work"));  SNK_KEEP(tmp_1); SNK_GC();
+    Any tmp_1 = py::box(str("work"));  SNK_GC_WITH(tmp_1);  SNK_ROOTS(tmp_1, (Any) tmp_2);
     Int garbage_1 = threads_socket::garbage(5000);  SNK_CHECK(45);
     Any tmp_2 = py::box(garbage_1);  SNK_KEEP(tmp_2); SNK_GC();
     threads_socket::note(py::box(std::pair<Any, Any>{tmp_1, tmp_2}));
@@ -170,8 +169,8 @@ void one(Any conn)
     static constinit const py::dyn::Site site_exit_6{"__exit__"};
     Any _dyn_with_mgr_77_9 = conn;
             SNK_ROOTS(conn, _dyn_with_mgr_77_9, (Any) _dyn_with_mgr_77_15,
-                    (Any) _dyn_with_got_77_15, (Any) f, (Any) line, (Any) tmp_1, (Any) tmp_2,
-                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_6, (Any) tmp_7);
+                    (Any) _dyn_with_got_77_15, (Any) f, (Any) line, (Any) tmp_1, (Any) tmp_3,
+                    (Any) tmp_6);
     py::dyn::callmethod(site_enter_1, _dyn_with_mgr_77_9, {});  SNK_CHECK_GC(77);
     bool _dyn_with_left_77_9 = false;
     SNK_TRY {
@@ -190,7 +189,7 @@ void one(Any conn)
                     Any tmp_1 = py::dyn::method_there(site_sendall_1, conn);
                             SNK_KEEP(tmp_1); SNK_CHECK(79);
                     Any tmp_2 = py::dyn::getslice(line, Any(), Any(), py::box(Int(-1)));
-                            SNK_KEEP(tmp_2); SNK_CHECK_GC(79);
+                            SNK_CHECK(79); SNK_GC_WITH(tmp_2);
                     py::dyn::callmethod(site_sendall_2, tmp_1, {tmp_2});  SNK_CHECK(79);
                 } SNK_EXCEPT(BaseException, _dyn_with_e_77_15) {
                     _dyn_with_left_77_15 = true;
@@ -201,8 +200,8 @@ void one(Any conn)
                             SNK_KEEP(tmp_3); SNK_CHECK(77);
                     Any tmp_4 = py::dyn::callmethod(site_exit_2, tmp_3,
                             {py::box(py::type_of(_dyn_with_e_77_15)), py::box(_dyn_with_e_77_15),
-                            Any()});  SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(77);
-                    bool tmp_5 = py::dyn::truth(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(77);
+                            Any()});  SNK_DROP(tmp_3); SNK_CHECK(77); SNK_GC_WITH(tmp_4);
+                    bool tmp_5 = py::dyn::truth(tmp_4);  SNK_CHECK(77);
                     if (!tmp_5) {
                         // L77: with conn, conn.makefile("rb") as f:
                         //          line = f.readline()
@@ -225,8 +224,8 @@ void one(Any conn)
                     SNK_KEEP(tmp_6); SNK_CHECK(77);
             Any tmp_7 = py::dyn::callmethod(site_exit_5, tmp_6,
                     {py::box(py::type_of(_dyn_with_e_77_9)), py::box(_dyn_with_e_77_9), Any()});
-                    SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK_GC(77);
-            bool tmp_8 = py::dyn::truth(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK(77);
+                    SNK_DROP(tmp_6); SNK_CHECK(77); SNK_GC_WITH(tmp_7);
+            bool tmp_8 = py::dyn::truth(tmp_7);  SNK_CHECK(77);
             if (!tmp_8) {
                 // L77: with conn, conn.makefile("rb") as f:
                 //          line = f.readline()
@@ -256,25 +255,25 @@ void serve(Int n)
     Any _ = py::dyn::unbound();
     Any conn = py::dyn::unbound();
     Any t = py::dyn::unbound();
-            SNK_ROOTS(n, ts, _, conn, t, (py::RangeLoop<true>) snk_u_Zudyn_ZuZu84_4_range_1,
-                    (Int) snk_u_Zudyn_ZuZu84_4_big_1,
-                    (std::pair<::snk::socket::socket*, Any>) accept_1, (fn<void()>) _call1_1,
-                    (std::pair<::snk::socket::socket*, Any>) accept_2, (fn<void()>) _call1_2,
-                    (Any) _dyn_t_89_4, (py::dyn::Loop) loop_1);
-    ts = py::box(list<Any>::to_fill());  SNK_KEEP(ts); SNK_GC();
+    ts = py::box(list<Any>::to_fill());  SNK_GC_WITH(n, ts, _, conn, t);
     // L84: for _ in range(n):
     //          conn, _ = srv.accept()
     //          t = threading.Thread(target=one, args=(conn,))
     //          t.start()
     //          ts.append(t)
     Int snk_u_Zudyn_ZuZu84_4_from_1 = Int(0);
-    Int snk_u_Zudyn_ZuZu84_4_to_1 = n;  SNK_DROP(n);
+    Int snk_u_Zudyn_ZuZu84_4_to_1 = n;
     std::int64_t snk_u_Zudyn_ZuZu84_4_a_1 = 0;
     std::int64_t snk_u_Zudyn_ZuZu84_4_b_1 = 0;
     bool snk_u_Zudyn_ZuZu84_4_cut_1 = false;
     py::range_bounds(snk_u_Zudyn_ZuZu84_4_from_1, snk_u_Zudyn_ZuZu84_4_to_1, 1,
             snk_u_Zudyn_ZuZu84_4_a_1, snk_u_Zudyn_ZuZu84_4_b_1, nullptr,
             &snk_u_Zudyn_ZuZu84_4_cut_1);
+            SNK_ROOTS(ts, _, conn, t, (py::RangeLoop<true>) snk_u_Zudyn_ZuZu84_4_range_1,
+                    (Int) snk_u_Zudyn_ZuZu84_4_big_1,
+                    (std::pair<::snk::socket::socket*, Any>) accept_1, (fn<void()>) _call1_1,
+                    (std::pair<::snk::socket::socket*, Any>) accept_2, (fn<void()>) _call1_2,
+                    (Any) _dyn_t_89_4, (py::dyn::Loop) loop_1);
     if (snk_u_Zudyn_ZuZu84_4_cut_1) {
         py::RangeLoop<true> snk_u_Zudyn_ZuZu84_4_range_1 =
                 py::RangeLoop<true>(snk_u_Zudyn_ZuZu84_4_from_1, snk_u_Zudyn_ZuZu84_4_to_1, 1);
@@ -376,7 +375,7 @@ void client(Int i)
         bytes tmp_2 = py::encode_utf8(py::format("client ", tmp_1, "\n"));
                 SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(95);
         c->sendall(py::box(tmp_2), 0);  SNK_DROP(tmp_2); SNK_CHECK_GC(95);
-        bytes got = py::bytes_literal<"">();  SNK_KEEP(got); SNK_GC();
+        bytes got = py::bytes_literal<"">();  SNK_KEEP(got);
         while (true) {  SNK_GC_POLL(97);
             bytes more = c->recv(100, 0);  SNK_CHECK(98);
             if (py::len(more) == 0) {
@@ -403,25 +402,20 @@ void snk_h_top()
                     (::snk::threading::Thread*) thread_1, (fn<void()>) _call0_2,
                     (::snk::threading::Thread*) thread_2, (fn<void()>) _call0_3,
                     (::snk::threading::Thread*) thread_3, (::snk::threading::Thread*) t_value,
-                    (py::shadow::ErasedWide) held_2, (::snk::threading::Thread*) t_value_item_1,
-                    (list<::snk::threading::Thread*>) comp, (fn<void()>) _call0_4,
-                    (py::shadow::ErasedWide) held_3, (::snk::threading::Thread*) t_value_item_2,
-                    (py::shadow::ErasedWide) held_4, (::snk::threading::Thread*) t_value_item_3,
-                    (Any) getsockname_1, (::snk::socket::socket*) create_connection_1,
-                    (::snk::socket::socket*) socket_2, (Any) data, (Any) getsockname_2,
-                    (py::shadow::ErasedWide) held_5, (::snk::threading::Thread*) t_value_item_4,
-                    (Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held_6,
+                    (py::shadow::ErasedWide) held_2, (list<::snk::threading::Thread*>) comp,
+                    (fn<void()>) _call0_4, (py::shadow::ErasedWide) held_3,
+                    (py::shadow::ErasedWide) held_4, (Any) getsockname_1,
+                    (::snk::socket::socket*) create_connection_1, (::snk::socket::socket*) socket_2,
+                    (Any) data, (Any) getsockname_2, (py::shadow::ErasedWide) held_5, (Any) tmp_1,
+                    (Any) tmp_2, (py::shadow::ErasedWide) held_6,
                     (::snk::socket::socket*) _dyn_x_69_0_value,
-                    (::snk::socket::socket*) _dyn_x_69_0_1,
                     (::snk::socket::socket*) create_server_2, (fn<void()>) _call1_1,
                     (::snk::threading::Thread*) thread_5, (list<::snk::threading::Thread*>) comp_2,
                     (fn<void()>) _call1_2, (list<::snk::threading::Thread*>) ts_1,
                     (::snk::threading::Thread*) _dyn_x_110_0_value,
-                    (::snk::threading::Thread*) _dyn_x_110_0_1,
                     (list<::snk::threading::Thread*>) ts_2,
-                    (::snk::threading::Thread*) _dyn_x_112_0_value,
-                    (::snk::threading::Thread*) _dyn_x_112_0_1, (Any) tmp_3);
-    ::snk::threading::snk_h_init();  SNK_GC();
+                    (::snk::threading::Thread*) _dyn_x_112_0_value);
+    ::snk::threading::snk_h_init();
     ::snk::socket::snk_h_init();  SNK_CHECK(3);
     py::store_global(threads_socket::out_, py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(threads_socket::x, py::stored_global<Any>(py::dyn::unbound()));
@@ -464,25 +458,24 @@ void snk_h_top()
             SNK_KEEP(_call0_1);
     ::snk::threading::Thread* thread_1 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
-            Optional<str>{py::nothing}, "reading");  SNK_KEEP(thread_1); SNK_CHECK_GC(48);
+            Optional<str>{py::nothing}, "reading");  SNK_KEEP(thread_1); SNK_CHECK(48);
     fn<void()> _call0_2 = ::snk::threading::_call0<bool>(threads_socket::accepting, false);
             SNK_KEEP(_call0_2);
     ::snk::threading::Thread* thread_2 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call0_2,
-            Optional<str>{py::nothing}, "accepting");  SNK_KEEP(thread_2); SNK_CHECK_GC(48);
+            Optional<str>{py::nothing}, "accepting");  SNK_KEEP(thread_2); SNK_CHECK(48);
     fn<void()> _call0_3 = ::snk::threading::_call0<bool>(threads_socket::datagram, false);
             SNK_KEEP(_call0_3);
     ::snk::threading::Thread* thread_3 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call0_3,
-            Optional<str>{py::nothing}, "datagram");  SNK_KEEP(thread_3); SNK_CHECK_GC(48);
+            Optional<str>{py::nothing}, "datagram");  SNK_KEEP(thread_3); SNK_CHECK(48);
     py::store_global(threads_socket::threads,
             py::stored_global<list<::snk::threading::Thread*>>(
             list<::snk::threading::Thread*>{thread_1, thread_2, thread_3}));
     ::snk::threading::Thread* t_value;
     {
         auto held_2 = py::load_global(threads_socket::threads);  SNK_KEEP(held_2);
-        for (::snk::threading::Thread* t_value_item_1 : held_2) {
-                    SNK_KEEP(t_value_item_1); SNK_GC();
+        for (::snk::threading::Thread* t_value_item_1 : held_2) {  SNK_GC_WITH(t_value_item_1);
             t_value = t_value_item_1;  SNK_KEEP(t_value); SNK_POLL(49);
             py::store_global(threads_socket::t,
                     py::stored_global<::snk::threading::Thread*>(t_value));
@@ -509,8 +502,7 @@ void snk_h_top()
             py::stored_global<list<::snk::threading::Thread*>>(comp));
     {
         auto held_3 = py::load_global(threads_socket::work);  SNK_KEEP(held_3);
-        for (::snk::threading::Thread* t_value_item_2 : held_3) {
-                    SNK_KEEP(t_value_item_2); SNK_GC();
+        for (::snk::threading::Thread* t_value_item_2 : held_3) {  SNK_GC_WITH(t_value_item_2);
             t_value = t_value_item_2;  SNK_KEEP(t_value); SNK_POLL(54);
             py::store_global(threads_socket::t,
                     py::stored_global<::snk::threading::Thread*>(t_value));
@@ -519,8 +511,7 @@ void snk_h_top()
     }
     {
         auto held_4 = py::load_global(threads_socket::work);  SNK_KEEP(held_4);
-        for (::snk::threading::Thread* t_value_item_3 : held_4) {
-                    SNK_KEEP(t_value_item_3); SNK_GC();
+        for (::snk::threading::Thread* t_value_item_3 : held_4) {  SNK_GC_WITH(t_value_item_3);
             t_value = t_value_item_3;  SNK_KEEP(t_value); SNK_POLL(56);
             py::store_global(threads_socket::t,
                     py::stored_global<::snk::threading::Thread*>(t_value));
@@ -566,8 +557,7 @@ void snk_h_top()
     py::load_global(threads_socket::s)->sendto(data, getsockname_2, Any());  SNK_CHECK_GC(65);
     {
         auto held_5 = py::load_global(threads_socket::threads);  SNK_KEEP(held_5);
-        for (::snk::threading::Thread* t_value_item_4 : held_5) {
-                    SNK_KEEP(t_value_item_4); SNK_GC();
+        for (::snk::threading::Thread* t_value_item_4 : held_5) {  SNK_GC_WITH(t_value_item_4);
             t_value = t_value_item_4;  SNK_KEEP(t_value); SNK_POLL(66);
             py::store_global(threads_socket::t,
                     py::stored_global<::snk::threading::Thread*>(t_value));
@@ -592,9 +582,7 @@ void snk_h_top()
             py::store_global(threads_socket::snk_h_set_Zudyn_x_69_0, true);
             // L69: x
             ::snk::socket::socket* _dyn_x_69_0_1 = py::load_global(threads_socket::_dyn_x_69_0);
-                    SNK_KEEP(_dyn_x_69_0_1);
             py::store_global(threads_socket::x, py::stored_global<Any>(py::box(_dyn_x_69_0_1)));
-                    SNK_DROP(_dyn_x_69_0_1);
             py::store_global(threads_socket::snk_h_set_x, true);
             // L70: x.close()
             Any x_1 = py::load_global(threads_socket::x);
@@ -617,7 +605,7 @@ void snk_h_top()
             SNK_KEEP(_call1_1);
     ::snk::threading::Thread* thread_5 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
-            Optional<str>{py::nothing}, "serve");  SNK_KEEP(thread_5); SNK_CHECK_GC(107);
+            Optional<str>{py::nothing}, "serve");  SNK_KEEP(thread_5); SNK_CHECK(107);
     py::store_global(threads_socket::t, py::stored_global<::snk::threading::Thread*>(thread_5));
             SNK_CHECK(107);
     py::load_global(threads_socket::t)->start();  SNK_CHECK(108);
@@ -647,9 +635,7 @@ void snk_h_top()
                 py::stored_global<::snk::threading::Thread*>(_dyn_x_110_0_value));
         py::store_global(threads_socket::snk_h_set_Zudyn_x_110_0, true);
         ::snk::threading::Thread* _dyn_x_110_0_1 = py::load_global(threads_socket::_dyn_x_110_0);
-                SNK_KEEP(_dyn_x_110_0_1);
         py::store_global(threads_socket::x, py::stored_global<Any>(py::box(_dyn_x_110_0_1)));
-                SNK_DROP(_dyn_x_110_0_1);
         py::store_global(threads_socket::snk_h_set_x, true);
         // L111: x.start()
         Any x_2 = py::load_global(threads_socket::x);
@@ -664,9 +650,7 @@ void snk_h_top()
                 py::stored_global<::snk::threading::Thread*>(_dyn_x_112_0_value));
         py::store_global(threads_socket::snk_h_set_Zudyn_x_112_0, true);
         ::snk::threading::Thread* _dyn_x_112_0_1 = py::load_global(threads_socket::_dyn_x_112_0);
-                SNK_KEEP(_dyn_x_112_0_1);
         py::store_global(threads_socket::x, py::stored_global<Any>(py::box(_dyn_x_112_0_1)));
-                SNK_DROP(_dyn_x_112_0_1);
         py::store_global(threads_socket::snk_h_set_x, true);
         // L113: x.join()
         Any x_3 = py::load_global(threads_socket::x);
@@ -676,12 +660,11 @@ void snk_h_top()
     py::load_global(threads_socket::srv)->close();  SNK_CHECK(115);
     // L116: print(sorted(out))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sorted", {py::load_global(threads_socket::out_)});
-            SNK_KEEP(tmp_3);
             SNK_DROP(_call0_1, _call0_2, _call0_3, _call1_1, create_connection_1, create_server_1);
             SNK_DROP(create_server_2, data, getsockname_1, getsockname_2, comp_2, comp, socket_1);
             SNK_DROP(socket_2, thread_1, thread_2, thread_3, thread_5, tmp_1, tmp_2, ts_1);
-            SNK_DROP(ts_2); SNK_CHECK_GC(116);
-    py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(116);
+            SNK_DROP(ts_2); SNK_CHECK(116); SNK_GC_WITH(tmp_3);
+    py::print(tmp_3);  SNK_CHECK_GC(116);
 }
 
 // The module's initialisation (threads_socket.py's top): it runs once, at the first import of the

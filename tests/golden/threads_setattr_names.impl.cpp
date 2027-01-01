@@ -47,7 +47,7 @@ void write(Any c, Any names, Any values, Any n)
                     (Any) tmp_8, (Int) tmp_9, (Int) mod_4, (Any) tmp_10);
     Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(15);
-    Int i_to_1 = tmp_2;  SNK_KEEP(i_to_1);
+    Int i_to_1 = tmp_2;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
@@ -114,7 +114,7 @@ void read(Any c, Any names, Any n, Any out_)
                     (Any) attribute_of_7);
     Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(21);
-    Int i_to_1 = tmp_2;  SNK_KEEP(i_to_1);
+    Int i_to_1 = tmp_2;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
@@ -185,13 +185,11 @@ void main()
 
     Any names = py::dyn::unbound();
     Cell* c = py::init(py::make<Cell>());  SNK_CHECK(31);
-            SNK_ROOTS(names, c, (list<Any>) out_, (fn<void()>) _call4_1,
+            SNK_ROOTS((Any) names, c, (list<Any>) out_, (fn<void()>) _call4_1,
                     (::snk::threading::Thread*) thread_1, (fn<void()>) _call4_2,
                     (::snk::threading::Thread*) thread_2, (fn<void()>) _call4_3,
                     (::snk::threading::Thread*) thread_3, (fn<void()>) _call4_4,
-                    (::snk::threading::Thread*) thread_4, (list<::snk::threading::Thread*>) ts,
-                    (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
-                    (::snk::threading::Thread*) t_item_2);
+                    (list<::snk::threading::Thread*>) ts);
     names =
             py::box(list<Any>{py::box(str("").join(list<str>{"", "a"})),
             py::box(str("").join(list<str>{"", "b"}))});  SNK_KEEP(names); SNK_GC();
@@ -209,7 +207,7 @@ void main()
     ::snk::threading::Thread* thread_1 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call4_1,
             Optional<str>{py::nothing}, "write");
-            SNK_KEEP(thread_1); SNK_DROP(_call4_1); SNK_CHECK_GC(35);
+            SNK_KEEP(thread_1); SNK_DROP(_call4_1); SNK_CHECK(35);
     fn<void()> _call4_2 = ::snk::threading::_call4<Any, Any, Any, Any>(threads_setattr_names::write,
             py::box(c), names,
             py::box(list<Any>{py::box(list<Any>{py::box(Int(3))}), py::box(2.5),
@@ -221,35 +219,36 @@ void main()
     ::snk::threading::Thread* thread_2 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call4_2,
             Optional<str>{py::nothing}, "write");
-            SNK_KEEP(thread_2); SNK_DROP(_call4_2); SNK_CHECK_GC(36);
+            SNK_KEEP(thread_2); SNK_DROP(_call4_2); SNK_CHECK(36);
     fn<void()> _call4_3 = ::snk::threading::_call4<Any, Any, Any, Any>(threads_setattr_names::read,
             py::box(c), names, py::box(Int(20000)), py::box(out_));  SNK_KEEP(_call4_3); SNK_GC();
     ::snk::threading::Thread* thread_3 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call4_3,
             Optional<str>{py::nothing}, "read");
-            SNK_KEEP(thread_3); SNK_DROP(_call4_3); SNK_CHECK_GC(37);
+            SNK_KEEP(thread_3); SNK_DROP(_call4_3); SNK_CHECK(37);
     fn<void()> _call4_4 = ::snk::threading::_call4<Any, Any, Any, Any>(threads_setattr_names::read,
             py::box(c), names, py::box(Int(20000)), py::box(out_));
             SNK_KEEP(_call4_4); SNK_DROP(c, names); SNK_GC();
     ::snk::threading::Thread* thread_4 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call4_4,
-            Optional<str>{py::nothing}, "read");
-            SNK_KEEP(thread_4); SNK_DROP(_call4_4); SNK_CHECK_GC(38);
+            Optional<str>{py::nothing}, "read");  SNK_DROP(_call4_4); SNK_CHECK(38);
     list<::snk::threading::Thread*> ts{
             thread_1,
             thread_2,
             thread_3,
-            thread_4};  SNK_KEEP(ts); SNK_DROP(thread_1, thread_2, thread_3, thread_4);
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(40);
+            thread_4};  SNK_KEEP(ts); SNK_DROP(thread_1, thread_2, thread_3);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 40);
         t->start();  SNK_CHECK(41);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(42);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 42);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(43);
     }
-            SNK_DROP(t, ts);
+            SNK_DROP(ts);
     py::print(py::box(out_));  SNK_DROP(out_); SNK_CHECK_GC(44);
 }
 
@@ -258,7 +257,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     threads_setattr_names::main();  SNK_CHECK(47);
 }

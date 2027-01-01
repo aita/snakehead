@@ -87,13 +87,6 @@ SNK_SMALL str _platform()
 
 namespace snk::snakehead_sys {
 
-// L58: def _sys_getdefaultencoding() -> str:
-// Return the current default encoding used by the Unicode implementation.
-SNK_SMALL str _sys_getdefaultencoding()
-{
-    return "utf-8";
-}
-
 // L68: def _sys_exit(status: int | str | None = None, /) -> None:
 // Exit the interpreter by raising SystemExit(status).
 //

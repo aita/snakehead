@@ -13,33 +13,33 @@ f 31 43 22 go
 f 47 59 37 by_name
 62 40 def by_place(self, k, o=None):
 67 41 return (k, o) if k > 5 else self.by_place(k + 1)
-f 63 75 40 by_place
-78 5 def through(x, acc=None):
-82 6 if not x:
-83 7 return acc
-87 8 return through(x - 1, acc)
-f 79 90 5 through
-93 11 def grown(xs, acc=()):
+f 63 76 40 by_place
+79 5 def through(x, acc=None):
+83 6 if not x:
+84 7 return acc
+88 8 return through(x - 1, acc)
+f 80 91 5 through
+94 11 def grown(xs, acc=()):
 104 12 return acc if not xs else grown(xs[1:], acc + (xs[0] * 2,))
-f 94 136 11 grown
+f 95 136 11 grown
 139 15 def swapped(x, a=None, b=None):
 143 16 if not x:
 145 17 return a is b
-150 18 return swapped(x - 1, b, a)
-f 140 152 15 swapped
-155 26 def main():
-164 27 print(through(3), grown([1, 2, 3]), grown("ab"), grown(()), swapped(3), swapped(3, 1), Walk().go(3))
-f 156 179 26 main
-182 0 
-192 11 def grown(xs, acc=()):
-195 30 if __name__ == "__main__":
-198 44 print(Steps().by_name(1), Steps().by_place(1))
-f 183 202 1 <module>
-206 0 
-225 26 def main():
-g 251
-252 26 def main():
-g 267
-268 26 def main():
-g 272
-273 26 def main():
+151 18 return swapped(x - 1, b, a)
+f 140 153 15 swapped
+156 26 def main():
+165 27 print(through(3), grown([1, 2, 3]), grown("ab"), grown(()), swapped(3), swapped(3, 1), Walk().go(3))
+f 157 180 26 main
+183 0 
+191 11 def grown(xs, acc=()):
+196 30 if __name__ == "__main__":
+199 44 print(Steps().by_name(1), Steps().by_place(1))
+f 184 204 1 <module>
+208 0 
+227 26 def main():
+g 253
+254 26 def main():
+g 269
+270 26 def main():
+g 274
+275 26 def main():

@@ -214,12 +214,19 @@ let cpythons_modules =
 
 (* The file of module [pyname] in the first of [dirs] that has it, a package's __init__.py
    before a module of the same name, as CPython. *)
-let find_in dirs pyname =
+let found_in : (string, (string list * (string * bool) option) list) Hashtbl.t = Hashtbl.create 64
+let find_in_ dirs pyname =
   List.find_map (fun base ->
       let init = base ^ "/__init__.py" in
       if Syntax.Seen.file_exists init then Some (init, true)
       else if Syntax.Seen.file_exists (base ^ ".py") then Some (base ^ ".py", false)
       else None) (candidates_in dirs pyname)
+(* ... asked of each dotted name of a program, so the answer is kept for the load *)
+let find_in dirs pyname =
+  let known = Option.value (Hashtbl.find_opt found_in pyname) ~default:[] in
+  match List.assoc_opt dirs known with
+  | Some r -> r
+  | None -> let r = find_in_ dirs pyname in Hashtbl.replace found_in pyname ((dirs, r) :: known); r
 
 (* A module that the compiler writes for the program, its name and its path for [given]: what a program that loads
    modules gives them (Driver.Exports) *)
@@ -322,9 +329,12 @@ type bind = BMod of string | BKey of string | BLocal
 (* [top]: the module's own scope's entry (a def, a class, an import at the top), not a local's. *)
 type entry = { bind : bind; since : A.loc option; top : bool }
 
-type env = (string * entry) list
+module Scope = Map.Make (String)
+type env = entry Scope.t
 
-let lookup (env : env) n = List.assoc_opt n env
+(* [names] in the scope [env]: of two of a name the first counts, and before any of [env] *)
+let within (env : env) (names : (string * entry) list) : env = List.fold_left (fun env (n, e) -> Scope.add n e env) env (List.rev names)
+let lookup (env : env) n = Scope.find_opt n env
 
 let module_of env n = match lookup env n with Some { bind = BMod m; _ } -> Some m | _ -> None
 
@@ -749,6 +759,9 @@ and kept_key = { held : Class_consts.held; defaults : (string * int * int) list;
 and dynamic_key = { more : (string * (int * int)) list; hooks : ((string * string) * (string * string) option) list; loops : (string * int * int) list;
                     dropped : (int * int) list; imports : (string * string) list; patched : string list }
 
+(* Whether two loads kept different things (Unchanged.verified, for the tests): Driver.Kept_same, which compares values of any type *)
+let kept_differ : (kept -> kept -> bool) ref = ref (fun (_ : kept) (_ : kept) -> false)
+
 let kept_units : (string, kept) Hashtbl.t = Hashtbl.create 16   (* by path: the last *)
 let versions = ref 0
 (* the version of each module of this load that has one, by its Python name *)
@@ -777,14 +790,14 @@ let recorded_bodies : (string * bool list, Unchanged.stored) Hashtbl.t = Hashtbl
    that at the next load of the program these may have more than its loading told *)
 let compared : (string, unit) Hashtbl.t = Hashtbl.create 16
 
-let file_of (u : unit_) : (stored, Unchanged.stored) Library_store.file option =
-  Library_store.find ~parts:(fun s -> [ Obj.repr s.unit_.key; Obj.repr s.said ]) ~pyname:u.pyname ~cname:u.cname ~source_path:u.path
-
-(* What a kept module is, to compare two *)
-let as_text k =
-  let bindings t = List.sort compare (Hashtbl.fold (fun k v l -> (k, v) :: l) t []) in
-  (k.kast, k.kparsed, (bindings k.kdefs, bindings k.kdefs0, bindings k.knames, bindings k.kaliases, bindings k.kexported),
-   (bindings k.ktop_lines, bindings k.kforeign), (k.noted, k.constants, k.scanned, k.dyn), k.kreads, List.sort compare k.kuses, k.told)
+(* What reads, makes and compares them (Driver.Library_bytes): the file of a module, a stamp of its source's digest, its state and what it imports, what its
+   loading told, and that told again *)
+let file_of : (unit_ -> (stored, Unchanged.stored) Library_store.file option) ref = ref (fun (_ : unit_) -> (None : (stored, Unchanged.stored) Library_store.file option))
+let stamp : (string -> kept_key -> (string * string) list -> string) ref = ref (fun _ (_ : kept_key) _ -> "")
+let said : (file:string -> cname:string -> unordered:(string * string list) list -> A.module_ list -> Library_store.told) ref =
+  ref (fun ~file:_ ~cname:_ ~unordered _ -> { Library_store.entries = Library_store.no_entries; unordered; walrus = false })
+let say : (Library_store.told -> unit) ref = ref (fun (_ : Library_store.told) -> ())
+let same_said : (first:bool -> Library_store.told -> Library_store.told -> bool) ref = ref (fun ~first:_ (_ : Library_store.told) (_ : Library_store.told) -> true)
 
 let key_now (u : unit_) =
   { held = Class_consts.held ~md:u.cname; defaults = Def_defaults.computed_in u.display;
@@ -917,7 +930,7 @@ and decided_imports st (u : unit_) (m : A.module_) : A.module_ =
   (* the modules that these imports bind *)
   let bound (imports : A.stmt list) : env =
     let entry n m = (n, { bind = BMod m; since = None; top = true }) in
-    List.concat_map (fun (s : A.stmt) -> match s.s with
+    within Scope.empty @@ List.concat_map (fun (s : A.stmt) -> match s.s with
         | A.Import names -> List.concat_map (fun (a : A.alias) -> match a.asname with
             | Some n -> [ entry n a.aname ]
             | None -> if String.contains a.aname '.' then [] else [ entry a.aname a.aname ]) names
@@ -1015,26 +1028,23 @@ and load_unit ?(again = false) st (u : unit_) =
 
 (* The variant of [u] in its file for the state that the program has *)
 and stored_variant (u : unit_) =
-  match file_of u with
+  match !file_of u with
   | Some { variants = _ :: _ as l; _ } -> let key = key_now u in List.find_opt (fun s -> s.unit_.key = key) l
   | _ -> None
 
 and take_stored st (u : unit_) s =
   let k = { s.unit_ with version = version_for s.stamp; kdeps = List.map (fun (n, d) -> (n, version_for d)) s.on } in
-  take_kept st u k && (Library_store.tell s.said; Hashtbl.replace kept_units u.path k; true)
+  take_kept st u k && (!say s.said; Hashtbl.replace kept_units u.path k; true)
 
 (* (SNAKEHEAD_LIBRARY_STORE=verify) [u], just made, and its file's variant *)
 and compare_stored (u : unit_) =
-  match Hashtbl.find_opt kept_units u.path, file_of u with
+  match Hashtbl.find_opt kept_units u.path, !file_of u with
   | Some k, Some f when Hashtbl.mem version_of u.pyname ->
     (match List.find_opt (fun s -> s.unit_.key = k.key) f.variants with
      | Some s when List.for_all (fun (n, d) -> Option.bind (Hashtbl.find_opt version_of n) (Hashtbl.find_opt stamp_of) = Some d) s.on ->
        let now : Library_store.told = said_of u k and first = not (Hashtbl.mem compared u.path) in
        Hashtbl.replace compared u.path ();
-       let told = now.unordered = s.said.unordered && now.walrus = s.said.walrus
-                  && List.for_all2 (fun now kept -> List.for_all (fun e -> List.exists (fun x -> compare x e = 0) now) kept
-                                                    && (not first || List.compare_lengths now kept = 0)) now.entries s.said.entries in
-       let same = List.map fst k.kdeps = List.map fst s.on && compare (as_text k) (as_text s.unit_) = 0 && told in
+       let same = List.map fst k.kdeps = List.map fst s.on && not (!kept_differ k s.unit_) && !same_said ~first now s.said in
        if same then begin
          let version = version_for s.stamp in
          Hashtbl.replace version_of u.pyname version; Hashtbl.replace kept_units u.path { k with version }
@@ -1044,7 +1054,7 @@ and compare_stored (u : unit_) =
   | _ -> ()
 
 and said_of (u : unit_) (k : kept) =
-  Library_store.told ~file:u.display ~cname:u.cname ~unordered:!unordered_last
+  !said ~file:u.display ~cname:u.cname ~unordered:!unordered_last
     (k.kast :: k.kparsed :: k.noted :: k.scanned :: (match k.dyn with Some (a, b) -> [ a; b ] | None -> []))
 
 (* [u] as [k] has it; whether it could be: a module that it imports may be another now, and [u] is loaded then *)
@@ -1103,7 +1113,7 @@ and keep st (u : unit_) key dyn (noted, constants, scanned) =
               told = Class_consts.told ~md:u.cname; dyn } in
     let version = match Hashtbl.find_opt kept_units u.path with
       | Some b when Lazy.force Unchanged.verified && b.key = key && b.kdeps = k.kdeps ->
-        if compare (as_text b) (as_text k) <> 0 then
+        if !kept_differ b k then
           prerr_endline (Printf.sprintf "%s: internal error: the module %s is not loaded as it was in the load before" u.display u.pyname);
         b.version
       | _ -> k.version in
@@ -1111,7 +1121,7 @@ and keep st (u : unit_) key dyn (noted, constants, scanned) =
     Hashtbl.replace version_of u.pyname version;
     if !making_units then begin
       let on = List.map (fun (n, v) -> (n, Hashtbl.find stamp_of v)) k.kdeps in
-      let stamp = Digest.to_hex (Digest.string (Marshal.to_string (Digest.file u.path, Library_store.anywhere key, on) [ Marshal.No_sharing ])) in
+      let stamp = !stamp (Digest.file u.path) key on in
       Hashtbl.replace stamp_of version stamp;
       let made = Option.value (Hashtbl.find_opt recorded u.cname) ~default:[] in
       if not (List.exists (fun s -> s.stamp = stamp) made) then
@@ -1562,8 +1572,8 @@ and load_unit_anew ~again ~may st (u : unit_) =
             error s.sloc "%s is both imported (line %d) and assigned at the module's top: not supported (rename one)" n line
           | _ -> ()) targets) body;
   (* the module's own scope: its definitions hide modules of the same name *)
-  let env = Hashtbl.fold (fun d _ acc -> (d, { bind = BLocal; since = None; top = true }) :: acc) u.defs []
-            @ Hashtbl.fold (fun k m acc -> (k, { bind = BMod m; since = None; top = true }) :: acc) u.aliases [] in
+  let env = Hashtbl.fold (fun d _ env -> Scope.add d { bind = BLocal; since = None; top = true } env) u.defs
+      (Hashtbl.fold (fun k m env -> Scope.add k { bind = BMod m; since = None; top = true } env) u.aliases Scope.empty) in
   (* m.x in expressions: the name "m.x" *)
   (* a top-level def's decorators and defaults run where the def is, its body where it is called:
      two scopes (W.def_time); the main guard, `if __name__ == "__main__": main()`, stays as
@@ -2105,7 +2115,7 @@ and rewrite_expr st u (env : env) (e : A.expr) : A.expr =
   | A.BinOp (a, o, b) -> { e with desc = A.BinOp (r a, o, r b) }
   | A.UnaryOp (o, a) -> { e with desc = A.UnaryOp (o, r a) }
   | A.Lambda (args, b) ->
-    let inner = List.map (fun n -> (n, { bind = BLocal; since = None; top = false })) (arg_names args) @ env in
+    let inner = within env (List.map (fun n -> (n, { bind = BLocal; since = None; top = false })) (arg_names args)) in
     let args = rewrite_args st u env args in
     let kept = match !receiver with Some (n, _) when List.mem n (arg_names args) -> None | r -> r in
     { e with desc = A.Lambda (args, with_receiver kept (fun () -> in_scope e.loc (fun () -> rewrite_expr st u inner b))) }
@@ -2143,7 +2153,7 @@ and rewrite_comps st u env (cs : A.comprehension list) =
   let inner = ref env in
   let cs = List.mapi (fun i (c : A.comprehension) ->
       let iter = rewrite_expr st u (if i = 0 then env else !inner) c.iter in
-      inner := List.map (fun n -> (n, { bind = BLocal; since = None; top = false })) (target_names c.target) @ !inner;
+      inner := within !inner (List.map (fun n -> (n, { bind = BLocal; since = None; top = false })) (target_names c.target));
       { A.target = c.target; iter; ifs = List.map (rewrite_expr st u !inner) c.ifs }) cs in
   (cs, !inner)
 
@@ -2238,7 +2248,7 @@ and rewrite_stmt st u (env : env) ~(fn_env : env) (s : A.stmt) : A.stmt =
           if List.mem n locals then
             error (Option.value e.since ~default:s.sloc) "%s is both imported and assigned in %s: not supported (rename one)" n f.fname)
         imported;
-      let inner = imported @ List.map (fun n -> (n, { bind = BLocal; since = None; top = false })) locals @ fn_env in
+      let inner = within fn_env (imported @ List.map (fun n -> (n, { bind = BLocal; since = None; top = false })) locals) in
       let kept = match !receiver with Some (n, _) when not !method_def && List.mem n locals -> None | r -> r in
       method_def := false;
       let body = with_receiver kept (fun () -> in_scope s.sloc (fun () -> List.concat_map (fun (st' : A.stmt) ->
@@ -2249,7 +2259,7 @@ and rewrite_stmt st u (env : env) ~(fn_env : env) (s : A.stmt) : A.stmt =
                              returns = Option.map (fun a -> in_annotation (fun () -> r a)) f.returns }
     | A.ClassDef c ->
       let assigned, _ = scope_names c.cbody in
-      let inner = List.map (fun n -> (n, { bind = BLocal; since = None; top = false })) assigned @ env in
+      let inner = within env (List.map (fun n -> (n, { bind = BLocal; since = None; top = false })) assigned) in
       let cbody = List.map (fun (st' : A.stmt) ->
           match st'.s with
           | A.Import _ | A.ImportFrom _ -> error st'.sloc "an import in a class body is not supported: import at the top of the module"
@@ -2547,7 +2557,10 @@ let reach ?(register = Project.Reg_none) st (root : unit_) =
        List.iter (List.iter look) (W.blocks s);
        match s.s with A.FunctionDef f -> List.iter look f.body | A.ClassDef c -> List.iter look c.cbody | _ -> () in
      List.iter (fun (u : unit_) -> if not (Stdmods.in_dir u.path) then List.iter look u.ast.body) st.order);
-  fun (u : unit_) -> List.sort compare (Hashtbl.fold (fun (m, n) () acc -> if m = u.pyname then n :: acc else acc) seen [])
+  let of_module = Hashtbl.create 64 in
+  Hashtbl.iter (fun (m, n) () -> Hashtbl.replace of_module m (n :: Option.value (Hashtbl.find_opt of_module m) ~default:[])) seen;
+  Hashtbl.filter_map_inplace (fun _ l -> Some (List.sort compare l)) of_module;
+  fun (u : unit_) -> Option.value (Hashtbl.find_opt of_module u.pyname) ~default:[]
 
 (* -- reads of a module still initialising (PR 4b, 4c) ------------------------- *)
 
@@ -2573,6 +2586,9 @@ let earlier a b =
 (* A read a top-level statement makes itself: `m.x` (in the statement's HIR, or only in its
    source: a class's bases, a def's decorators and defaults), or `from m import x`. *)
 type top_read = TRead of A.loc | TSource of A.loc | TImport of int  (** the import's line *)
+
+(* a function or a method, for its body *)
+type bodied = Of_func of func | Of_meth of meth
 
 (* Which reads need a check, found by running the tops as CPython does, from the first module's
    top (the import markers, depth first: a module not started runs its top in place, one running
@@ -2660,11 +2676,8 @@ let type_only_guards (checked : (unit_ * module_) list) =
                         Try (x, hs, o, sub f)
                       | d -> d) } in
                   if !inner then [ s' ] else [ g; s' ]) b) in
-        let bodies : (unit -> stmt list) list * (stmt list -> unit) list =
-          ( List.map (fun ((f : func), _) () -> f.body) m.closures @ List.map (fun ((f : func), _) () -> f.body) m.method_closures
-            @ List.map (fun (mt : meth) () -> mt.mbody) meths @ List.map (fun (f : func) () -> f.body) funcs,
-            List.map (fun ((f : func), _) b -> f.body <- b) m.closures @ List.map (fun ((f : func), _) b -> f.body <- b) m.method_closures
-            @ List.map (fun (mt : meth) b -> mt.mbody <- b) meths @ List.map (fun (f : func) b -> f.body <- b) funcs ) in
+        let bodies = List.map (fun ((f : func), _) -> Of_func f) m.closures @ List.map (fun ((f : func), _) -> Of_func f) m.method_closures
+                     @ List.map (fun mt -> Of_meth mt) meths @ List.map (fun f -> Of_func f) funcs in
         (* whether a line is inside a def's body (not its decorators or defaults) *)
         let rec in_body line (b : H1.Tree.stmt list) =
           List.exists (fun (s : H1.Tree.stmt) ->
@@ -2676,15 +2689,17 @@ let type_only_guards (checked : (unit_ * module_) list) =
         let top = ref [] in
         List.iter (fun (n, (l : A.loc)) ->
             let g = Guards.guard (read n) l in
-            let rec go gets sets =
-              match (gets, sets) with
-              | get :: gets, set :: sets -> (match place l.line g (get ()) with Some b -> set b | None -> go gets sets)
-              | _ ->
+            let rec go = function
+              | of_ :: rest ->
+                (match place l.line g (match of_ with Of_func f -> f.body | Of_meth mt -> mt.mbody) with
+                 | Some b -> (match of_ with Of_func f -> f.body <- b | Of_meth mt -> mt.mbody <- b)
+                 | None -> go rest)
+              | [] ->
                 (* a class's base, a def's decorator or default, an alias's value: the def or
                    class statement has none of its own; the read raises before the first
                    statement after it *)
                 if not (in_body l.line u.h1.body) then top := (l.line, [ g ]) :: !top in
-            go (fst bodies) (snd bodies)) left;
+            go bodies) left;
         if !top <> [] then
           match List.find_opt (fun (f : func) -> f.name = Names.hidden "init" && f.extern = None) funcs with
           | Some f -> f.body <- Guards.before_lines (List.rev !top) f.body
@@ -3590,6 +3605,7 @@ let lend : (program -> unit) ref = ref ignore
 
 (* What is read from the files once for a program, which may be loaded several times *)
 let forget_sources () =
+  Hashtbl.reset found_in;
   Hashtbl.reset Given.fixed;
   Hashtbl.reset read_trees; Hashtbl.reset parsed_files; Hashtbl.reset pool_errors;
   not_there := []; Syntax.Place.named := []; Syntax.Implicit_import.unclosed := []; Syntax.Implicit_import.uncaught := []
@@ -3631,7 +3647,7 @@ let bodies_known (u : unit_) ~state =
   if !making_units || Lazy.force Unchanged.verified || Lazy.force Library_store.verified || not (Stdmods.in_dir u.path) then None
   else match Option.bind (Hashtbl.find_opt version_of u.pyname) (Hashtbl.find_opt stamp_of), Hashtbl.find_opt kept_units u.path with
     | Some stamp, Some k when k.kast == u.ast ->
-      Option.bind (file_of u) (fun f -> List.find_opt (fun (b : Unchanged.stored) -> b.of_stamp = stamp && b.in_state = state) f.bodies)
+      Option.bind (!file_of u) (fun f -> List.find_opt (fun (b : Unchanged.stored) -> b.of_stamp = stamp && b.in_state = state) f.bodies)
     | _ -> None
 
 let record_bodies ~state (u : unit_) =
@@ -3721,7 +3737,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
      Where it does not, the solver's hints come into the next) *)
   let hints_wait = ref (Flow.first () && not (Flow.off ())) in
   let loop_refused (l : A.loc) m = if !Dynamic.why then prerr_endline (Printf.sprintf "%d line %d: this loop is written once, for: %s" !runs l.line m) in
-  let drop_hint ((file, (l : A.loc), m, _) as f) =
+  let drop_hint ((file, (l : A.loc), m, (_ : Anys.blamed option)) as f) =
     let any = Dropped_hints.unmade f || Dropped_hints.unreadable f in
     if any && !Dynamic.why then prerr_endline (Printf.sprintf "%d %s:%d:%d: a hint dropped, for: %s" !runs file l.line (l.col + 1) m);
     any in
@@ -4246,6 +4262,7 @@ and load_program_once ~first ~again ~project source : program =
   ne_defaults := [];
   Type_args.reset (); Numeric_args.reset (); Decl.protocol_calls := []; Eq_object.reset (); Closed_world.reset ();
   let path, root_dir, pyname, package, prog_name, rel = root_of source in
+  Hashtbl.reset found_in;
   let st = { root_dir; root_py = pyname; dirs = search_dirs ~project source; stubs = project.stubs; dialects = project.dialects; units = Hashtbl.create 8;
              order = []; stack = []; hoisted = []; provisional = Hashtbl.create 8; incomplete = Hashtbl.create 8; strict = false } in
   all_units := st.units;
@@ -4401,7 +4418,7 @@ and load_program_once ~first ~again ~project source : program =
       let id, site, vars, gens = !snapshot in
       next_id := id; next_site := site; Context.pctx.var_count <- vars; Context.pctx.generic_count <- gens;
       reset_by_id (); Effects.runtime_text := [];
-      Context.pctx.instances <- []; Hashtbl.reset Types.read_only; Hashtbl.reset Syntax.Typing_forms.declared_twice; Hashtbl.reset Context.pctx.module_globals;
+      Context.pctx.instances <- []; Hashtbl.reset Types.instance_table; Hashtbl.reset Types.read_only; Hashtbl.reset Syntax.Typing_forms.declared_twice; Hashtbl.reset Context.pctx.module_globals;
       Hashtbl.reset mod_private; Hashtbl.reset nt_order_used; Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset Context.erased; Hashtbl.reset Context.mod_inits;
       Hashtbl.reset Context.overloads; Hashtbl.reset Stubs.cache; Hir.bridges := [];
       Context.match_narrowing := []; Narrow.always_so := []; reset_generic_tables (); Decl.dc_unsafe_hash := []; Decl.dc_kw_only := []; Decl.dc_no_match_args := [];
@@ -4441,6 +4458,11 @@ and load_program_once ~first ~again ~project source : program =
     let imported (u : unit_) = Hashtbl.fold (fun k _ acc -> k :: acc) u.names [] @ Hashtbl.fold (fun k _ acc -> k :: acc) u.aliases [] in
     let checked : (string, module_) Hashtbl.t = Hashtbl.create 8 in
     (* (what a run of the inference need not check again: Unchanged) *)
+    let program = lazy (List.map (fun (u : unit_) -> u.h1) st.order) in
+    let waiting = lazy (
+      let imported = List.concat_map (fun (u : unit_) ->
+          Hashtbl.fold (fun local (t, _) acc -> match t with Def (_, n) when n <> local -> (local, n) :: acc | _ -> acc) u.names []) st.order in
+      Infer.waiting ~imported (Lazy.force program)) in
     Unchanged.start_check ();
     Init_facts.start_check ();
     let state = [ Hashtbl.length Types.mixed_mods > 0; Hashtbl.length Types.dynamic_mods > 0; Hashtbl.length Types.marked_mods > 0; !Types.identity_asked;
@@ -4459,6 +4481,8 @@ and load_program_once ~first ~again ~project source : program =
               | Mod _ -> acc) u.names [] in
           if !Implicit.active then
             Unchanged.note ~path:u.path ~cname:u.cname ~tree:u.h1 ~deps:(List.map cname_of u.deps) ~state ~stored:(bodies_known u ~state)
+              ~bodies:(if Hashtbl.length Types.mixed_mods = 0 && Hashtbl.length Types.marked_mods = 0 && Hashtbl.length Types.dynamic_mods = 0 then
+                         Some (Lazy.force waiting, Infer.complete (Lazy.force program) u.h1) else None)
               (if dynamic u then None else Some (fun () -> Infer.is_settled (List.map (fun (u : unit_) -> u.h1) st.order) u.h1));
           let m = Check.check_module ~mod_name:u.cname ~file:u.rel ~source:(source_of u) ~stubs:project.stubs
               ~bindings ~reachable:(reachable u) ~root:(u == root) ~imports:(List.map cname_of u.deps) ~imported:(imported u) u.h1 in
@@ -4698,7 +4722,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
 let library_unit ~project name : (string * (stored, Unchanged.stored) Library_store.file) list =
   making_units := true;
   let units = Hashtbl.create 16 in
-  let program = Filename.concat (Filename.concat Filename.current_dir_name "<library>") "unit.py" in
+  let program = Filename.concat (Filename.concat "." "<library>") "unit.py" in
   (* (its function without hints is there for the inference to run) *)
   let text = Printf.sprintf "import %s\n\n\ndef same(x):\n    return x\n\n\nsame(1)\n" name in
   let load marker =

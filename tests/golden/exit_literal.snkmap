@@ -12,34 +12,34 @@ file exit_literal.impl.cpp exit_literal.py
 44 20 return False
 f 40 45 18 __exit__
 48 23 def after() -> int:
-57 24 y = 1
-58 25 with Quiet():
-62 26 y = int("a")
-64 27 return 5
-l 60 66
-70 25 with Quiet():
-73 28 return y + 1
-f 49 74 23 after
-77 31 def narrowed() -> str:
-84 32 x: int | None = None
-85 33 with Quiet():
-89 34 print(int("b"))
-91 35 x = 1
-l 87 92
-94 33 with Quiet():
-96 36 return "none" if x is None else str(x + 1)
-f 78 104 31 narrowed
-107 39 def loud(text: str) -> int:
-115 40 with Loud():
-119 41 return int(text)
-l 117 121
-123 40 with Loud():
-f 108 125 39 loud
-128 44 print(after(), narrowed(), loud("3"))
-138 45 try:
-139 46 loud("c")
-l 139 140
-142 48 print(e)
-l 141 144
-f 129 145 1 <module>
-149 44 print(after(), narrowed(), loud("3"))
+55 24 y = 1
+56 25 with Quiet():
+60 26 y = int("a")
+62 27 return 5
+l 58 64
+68 25 with Quiet():
+71 28 return y + 1
+f 49 72 23 after
+75 31 def narrowed() -> str:
+80 32 x: int | None = None
+81 33 with Quiet():
+85 34 print(int("b"))
+87 35 x = 1
+l 83 88
+90 33 with Quiet():
+92 36 return "none" if x is None else str(x + 1)
+f 76 100 31 narrowed
+103 39 def loud(text: str) -> int:
+109 40 with Loud():
+113 41 return int(text)
+l 111 115
+117 40 with Loud():
+f 104 119 39 loud
+122 44 print(after(), narrowed(), loud("3"))
+132 45 try:
+133 46 loud("c")
+l 133 134
+136 48 print(e)
+l 135 138
+f 123 139 1 <module>
+143 44 print(after(), narrowed(), loud("3"))

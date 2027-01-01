@@ -219,24 +219,25 @@ str User::names()
 void main()
 {
     SNK_DEF("main", 52, void);
-    SNK_ROOTS((py::stack<User>) user_obj, (py::stack<Tagged<str>>) tagged_obj,
-            (py::stack<Tagged<double>>) tagged_obj_1, (User*) user, (Int) total_1,
-            (list<Int>) squares_1, (list<str>) tags_1, (Int) highest_1);
 
-    py::stack<User> user_obj;  SNK_KEEP(user_obj);
-    py::stack<Tagged<str>> tagged_obj;  SNK_KEEP(tagged_obj);
-    py::stack<Tagged<double>> tagged_obj_1;  SNK_KEEP(tagged_obj_1);
-    User* user = py::init(user_obj.make(), py::init(py::make<Bag>(), 6));  SNK_KEEP(user); SNK_GC();
+    py::stack<User> user_obj;
+    py::stack<Tagged<str>> tagged_obj;
+    py::stack<Tagged<double>> tagged_obj_1;
+            SNK_ROOTS(user_obj, (py::stack<Tagged<str>>) tagged_obj,
+                    (py::stack<Tagged<double>>) tagged_obj_1, (Int) total_1, (list<Int>) squares_1,
+                    (list<str>) tags_1);
+    User* user = py::init(user_obj.make(), py::init(py::make<Bag>(), 6));  SNK_GC();
     // L54: print(user.total(), user.squares(), user.names())
     Int total_1 = user->total();  SNK_KEEP(total_1); SNK_CHECK(54);
     list<Int> squares_1 = user->squares();  SNK_KEEP(squares_1); SNK_CHECK(54);
-    str names_1 = user->names();  SNK_DROP(user); SNK_CHECK(54);
-    py::print(total_1, squares_1, names_1);  SNK_DROP(squares_1); SNK_CHECK_GC(54);
+    str names_1 = user->names();  SNK_CHECK(54);
+    py::print(total_1, squares_1, names_1);
+            SNK_DROP(squares_1); SNK_CHECK_GC(54); SNK_KEEP(tagged_obj);
     // L55: print(Tagged(Bag(3), "x").tags(), Tagged(Bag(4), 1.5).highest())
     list<str> tags_1 = py::init(tagged_obj.make(), py::init(py::make<Bag>(), 3), "x")->tags();
-            SNK_KEEP(tags_1); SNK_CHECK_GC(55);
+            SNK_KEEP(tags_1); SNK_CHECK_GC(55); SNK_KEEP(tagged_obj_1);
     Int highest_1 = py::init(tagged_obj_1.make(), py::init(py::make<Bag>(), 4), 1.5)->highest();
-            SNK_KEEP(highest_1); SNK_CHECK_GC(55);
+            SNK_CHECK(55); SNK_GC_WITH(highest_1);
     py::print(tags_1, highest_1);  SNK_DROP(tags_1); SNK_CHECK_GC(55);
 }
 
@@ -245,7 +246,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    generator_method_later::main();  SNK_CHECK_GC(58);
+    generator_method_later::main();  SNK_CHECK(58);
 }
 
 // The module's initialisation (generator_method_later.py's top): it runs once, at the first import

@@ -32,15 +32,15 @@ SNK_SMALL void double_()
 void main()
 {
     SNK_DEF("main", 14, void);
-    SNK_ROOTS((py::stack<::snk::score::Board>) board_obj, (list<Int>) comp, (Int) elt,
-            (::snk::score::ticker*) ticker_1, (Int) snk_u);
 
-    py::stack<::snk::score::Board> board_obj;  SNK_KEEP(board_obj);
-    ::snk::score::add(3);  SNK_GC();
+    py::stack<::snk::score::Board> board_obj;
+            SNK_ROOTS((py::stack<::snk::score::Board>) board_obj, (list<Int>) comp, (Int) elt,
+                    (::snk::score::ticker*) ticker_1, (Int) snk_u);
+    ::snk::score::add(3);
     ::snk::score::add(4);
     ::snk::score::rename("hero");
     py::print(::snk::score::SCORE, globals::SCORE, ::snk::score::HISTORY, globals::HISTORY,
-            ::snk::score::NAME, globals::NAME);  SNK_CHECK_GC(18);
+            ::snk::score::NAME, globals::NAME);  SNK_CHECK_GC(18); SNK_KEEP(board_obj);
     board_obj.make()->reset();  SNK_CHECK_GC(19);
     py::print(::snk::score::SCORE, ::snk::score::HISTORY, globals::HISTORY);  SNK_CHECK_GC(20);
     // L21: print(list(ticker(3)), score.TICKS, score.counter(), score.TICKS)
@@ -64,7 +64,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::score::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::score::snk_h_init();  SNK_CHECK(3);
     globals::HISTORY = py::stored_global<list<Int>>(::snk::score::HISTORY);
     globals::NAME = py::stored_global<str>(::snk::score::NAME);
     globals::SCORE = py::stored_global<Int>(::snk::score::SCORE);

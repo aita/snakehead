@@ -46,4 +46,4 @@ def dup(fd: int) -> int: may raise Exception, IndexError, RuntimeError, Overflow
 def fsencode(filename: PathLike | str) -> bytes: may raise UnicodeEncodeError, LookupError, ValueError; may allocate; escapes filename
 def ScandirIterator__snk_iterate(self: ScandirIterator) -> Iterator[DirEntry]: generator; may raise IndexError; may allocate; escapes self
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
-cpp-interface e15a6c126488adc489435f3a97499d1c
+cpp-interface d9c4a9b51a847e886066f90dbf5d7869

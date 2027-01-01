@@ -188,6 +188,7 @@ Any call(Any xs);
 
 // L65: (x for x in ["g"])
 struct _genexpr_65_62_closure_0 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -195,6 +196,7 @@ struct _genexpr_65_62_closure_0 {
 
 // L65: (x for x in ["g"])
 struct _genexpr_65_62_closure_1 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -202,6 +204,7 @@ struct _genexpr_65_62_closure_1 {
 
 // L70: lambda v:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Int operator()(Int v);
 
     void trace_fields(py::Tracer&) const;

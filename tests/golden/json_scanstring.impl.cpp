@@ -27,12 +27,12 @@ constexpr const char* snk_file_ = "json_scanstring.py";
 // L8: def at(s, n):
 void at(str s, Int n)
 {
-    SNK_DEF("at", 8, void);  SNK_ROOTS(s, n, (Any) r, (str) print_arg1);
+    SNK_DEF("at", 8, void);  SNK_ROOTS(s, n, (str) print_arg1);
 
     SNK_TRY {
         Any r = py::dyn::call(::snk::json::decoder::scanstring, {py::box(s), py::box(n)});
-                SNK_KEEP(r); SNK_CHECK_GC(10);
-        py::print(n, r);  SNK_DROP(r); SNK_CHECK_GC(11);
+                SNK_CHECK(10); SNK_GC_WITH(r);
+        py::print(n, r);  SNK_CHECK_GC(11);
     } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
         // L13: print(n, type(e).__name__, e)
         str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1); SNK_GC();
@@ -46,7 +46,7 @@ void main()
     SNK_DEF("main", 16, void);
 
     Int n;
-            SNK_ROOTS(n, (list<Int>) comp, (py::shadow::ErasedWide) held, (Int) n_item_1,
+            SNK_ROOTS(n, (list<Int>) comp, (py::shadow::ErasedWide) held,
                     (::snk::json::decoder::JSONDecoder*) jsondecoder_1, (Any) held23,
                     (str) print_arg1);
     // L17: for n in list(range(-9, 9)) + [10 ** 20]:
@@ -60,7 +60,7 @@ void main()
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {588251136u, 790460597u, 86u}};
                 return py::bigint::constant_int(k); }())};  SNK_KEEP(held); SNK_GC();
-        for (Int n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
+        for (Int n_item_1 : held) {  SNK_GC_WITH(n_item_1);
             n = n_item_1;  SNK_KEEP(n); SNK_POLL(17);
             json_scanstring::at("ab\"cd\"", n);  SNK_CHECK(18);
             json_scanstring::at("é\"日本\"", n);  SNK_CHECK(19);
@@ -95,7 +95,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::json::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::json::snk_h_init();  SNK_CHECK(4);
     ::snk::json::decoder::snk_h_init();  SNK_CHECK(5);
 }
 

@@ -44,6 +44,11 @@ struct snk_u_OuterZpItem : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int k, Int n = 0);
+    inline void init_fresh_(Int k, Int n = 0)
+    {
+        this->k = py::stored_fresh<Int>(this, k);
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -90,6 +95,12 @@ struct Sub : snk_u_OuterZpItem {
 
     // (the __init__ @dataclass generates)
     void init_(Int k, Int n = 0, Int z = 5);
+    inline void init_fresh_(Int k, Int n = 0, Int z = 5)
+    {
+        this->k = py::stored_fresh<Int>(this, k);
+        this->n = py::stored_fresh<Int>(this, n);
+        this->z = py::stored_fresh<Int>(this, z);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -111,6 +122,7 @@ void attempt(fn<Any()> f);
 
 // L46: lambda:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -126,6 +138,7 @@ struct lambda_closure_1 {
 
 // L48: lambda:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

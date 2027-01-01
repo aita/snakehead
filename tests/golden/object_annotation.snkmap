@@ -17,10 +17,10 @@ f 41 58 14 f
 67 26 def h(a: Any) -> object:
 69 27 return a
 73 30 y: object = 3
-82 31 with N() as n:
-87 32 print(n)
-l 84 88
-90 31 with N() as n:
-92 33 print(f(1), f("a"), f(1.5), g([1, "b"]), f(h(4)), f(y))
-f 74 101 1 <module>
-105 30 y: object = 3
+81 31 with N() as n:
+86 32 print(n)
+l 83 87
+89 31 with N() as n:
+91 33 print(f(1), f("a"), f(1.5), g([1, "b"]), f(h(4)), f(y))
+f 74 100 1 <module>
+104 30 y: object = 3

@@ -11,7 +11,6 @@ module;
 #include <array>
 #include <cstdint>
 #include <string>
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module decorators_methods_classes;
@@ -191,6 +190,10 @@ struct P2 : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x);
+    inline void init_fresh_(Int x)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+    }
 
     // L48: @swap def dist(self, o: "P2") -> int:
     SNK_SMALL Int _decorated_decorators_methods_classes_2_P2_dist(P2* o);

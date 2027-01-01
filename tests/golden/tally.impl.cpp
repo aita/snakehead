@@ -35,7 +35,7 @@ namespace snk::tally {
 // L11: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 11, void);  SNK_ROOTS((str) label_1, (Int) print_arg2);
+    SNK_DEF("main", 11, void);  SNK_ROOTS((Int) print_arg2);
 
     for (std::int64_t i = 0; i < 10; ) {  SNK_GC_POLL(12);
         const std::int64_t i_end_1 = py::range_block_end(i, 10, 1);
@@ -49,8 +49,8 @@ void main()
     std::int64_t total_3 = py::host_call(counter::total);  SNK_CHECK_GC(14);
     py::print("total", total_1, Int(total_2) * Int(total_3));  SNK_CHECK_GC(14);
     // L15: print(label("tally"))
-    str label_1 = str(py::host_call(counter::label, "tally"));  SNK_KEEP(label_1); SNK_CHECK_GC(15);
-    py::print(label_1);  SNK_DROP(label_1); SNK_CHECK_GC(15);
+    str label_1 = str(py::host_call(counter::label, "tally"));  SNK_CHECK(15); SNK_GC_WITH(label_1);
+    py::print(label_1);  SNK_CHECK_GC(15);
     float half = py::host_call(counter::scale, static_cast<float>(0.5));  SNK_CHECK_GC(16);
     // L17: print(half, scale(f32(0.1)), half * 2.0)
     float scale_1 = py::host_call(counter::scale, static_cast<float>(0.1));  SNK_CHECK_GC(17);

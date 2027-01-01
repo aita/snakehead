@@ -3,6 +3,7 @@ file math.cppm ../../stdlib/math.py
 63 598 def prod[T: (int, float)](iterable: Iterable[T], /, *, start: T = 1) -> T:
 70 607 for x in iterable:
 72 608 start = start * x
+74 607 for x in iterable:
 75 609 return start
 file math.impl.cpp ../../stdlib/math.py
 49 46 inf: Final = float("inf")
@@ -19,17 +20,17 @@ f 26 38 6 total
 41 2 import math
 49 10 print(prod([1, 2, 3]), prod([1.5, 2.0]), prod(range(1, 25)), prod([2, 3], start=4), prod([2.0], start=3), total([]))
 51 598 
-58 10 print(prod([1, 2, 3]), prod([1.5, 2.0]), prod(range(1, 25)), prod([2, 3], start=4), prod([2.0], start=3), total([]))
-67 598 
-69 10 print(prod([1, 2, 3]), prod([1.5, 2.0]), prod(range(1, 25)), prod([2, 3], start=4), prod([2.0], start=3), total([]))
-78 598 
-80 10 print(prod([1, 2, 3]), prod([1.5, 2.0]), prod(range(1, 25)), prod([2, 3], start=4), prod([2.0], start=3), total([]))
-111 11 print(math.prod([x * x for x in (1, 2, 3)]), prod((0.5, 4.0)), prod((1, 1, 0)))
+53 10 print(prod([1, 2, 3]), prod([1.5, 2.0]), prod(range(1, 25)), prod([2, 3], start=4), prod([2.0], start=3), total([]))
+61 598 
+63 10 print(prod([1, 2, 3]), prod([1.5, 2.0]), prod(range(1, 25)), prod([2, 3], start=4), prod([2.0], start=3), total([]))
+73 598 
+75 10 print(prod([1, 2, 3]), prod([1.5, 2.0]), prod(range(1, 25)), prod([2, 3], start=4), prod([2.0], start=3), total([]))
+104 11 print(math.prod([x * x for x in (1, 2, 3)]), prod((0.5, 4.0)), prod((1, 1, 0)))
+113 598 
+114 11 print(math.prod([x * x for x in (1, 2, 3)]), prod((0.5, 4.0)), prod((1, 1, 0)))
 120 598 
 121 11 print(math.prod([x * x for x in (1, 2, 3)]), prod((0.5, 4.0)), prod((1, 1, 0)))
-128 598 
-129 11 print(math.prod([x * x for x in (1, 2, 3)]), prod((0.5, 4.0)), prod((1, 1, 0)))
-134 598 
-135 11 print(math.prod([x * x for x in (1, 2, 3)]), prod((0.5, 4.0)), prod((1, 1, 0)))
-f 42 141 1 <module>
-145 2 import math
+126 598 
+127 11 print(math.prod([x * x for x in (1, 2, 3)]), prod((0.5, 4.0)), prod((1, 1, 0)))
+f 42 132 1 <module>
+136 2 import math

@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file properties.cppm properties.py
 55 7 class Rect:
-80 20 class Square(Rect):
-94 29 class Counter:
+85 20 class Square(Rect):
+99 29 class Counter:
 file properties.impl.cpp properties.py
 g 35
 g 41
@@ -29,19 +29,19 @@ f 86 90 34 total
 105 43 return self.items[-1]
 f 101 108 42 last
 111 46 shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]
-124 47 for s in shapes:
-130 48 print(s.label, s.area)
-137 49 print(shapes[0], shapes[0].area * 2)
-141 50 c = Counter()
-145 51 print(c.total, c.first)
-147 52 c.items.append(5)
-148 53 c.items.append(7)
-150 54 print(c.total, c.first, c.last)
-155 55 c2 = Counter()
-158 56 try:
-160 57 print(c2.last)
-l 159 162
-163 59 print("IndexError", e)
-l 163 164
-f 112 165 1 <module>
-169 46 shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]
+122 47 for s in shapes:
+128 48 print(s.label, s.area)
+135 49 print(shapes[0], shapes[0].area * 2)
+139 50 c = Counter()
+142 51 print(c.total, c.first)
+144 52 c.items.append(5)
+145 53 c.items.append(7)
+147 54 print(c.total, c.first, c.last)
+152 55 c2 = Counter()
+154 56 try:
+156 57 print(c2.last)
+l 155 158
+159 59 print("IndexError", e)
+l 159 160
+f 112 161 1 <module>
+165 46 shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]

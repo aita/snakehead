@@ -9,7 +9,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -29,23 +28,18 @@ constexpr const char* snk_file_ = "std_permutations_all.py";
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<Int>) comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) n_2,
-            (list<tuple_of<Int>>) comp_2, (tuple_of<Int>) elt, (Int) r_1,
+    SNK_ROOTS((Int) n_2, (list<tuple_of<Int>>) comp_2, (tuple_of<Int>) elt, (Int) r_1,
             (Iterator<tuple_of<Int>>*) generator_1, (list<tuple_of<Int>>) comp_3,
             (tuple_of<Int>) elt_2, (Iterator<tuple_of<Int>>*) generator_2,
             (list<tuple_of<Int>>) comp_4, (tuple_of<Int>) elt_3, (Iterator<Int>*) iterable_2,
             (Int) r_3, (Iterator<tuple_of<Int>>*) generator_3, (list<tuple_of<Int>>) ps_1,
-            (list<tuple_of<Int>>) ps_2, (Int) sum_of_comp, (list<tuple_of<Int>>) ps_3,
-            (tuple_of<Int>) counted12_58, (py::shadow::ErasedWide) held, (Int) n_3, (Int) r_4,
-            (Int) snk_u_1, (Int) snk_u_2, (Int) snk_u_3, (list<tuple_of<Int>>) ps_5,
-            (list<tuple_of<Int>>) snk_u_4, (list<tuple_of<Int>>) ps_6,
-            (list<tuple_of<Int>>) snk_u_5, (list<tuple_of<Int>>) cs_2,
+            (list<tuple_of<Int>>) ps_2, (Int) n_3, (Int) r_4, (Int) snk_u_1, (Int) snk_u_2,
+            (Int) snk_u_3, (list<tuple_of<Int>>) snk_u_4, (list<tuple_of<Int>>) snk_u_5,
             (list<tuple_of<Int>>) snk_u_6, (list<tuple_of<Int>>) ws_2, (list<tuple_of<Int>>) ps_7,
             (list<tuple_of<Int>>) ps_8, (Int) tmp_2, (list<tuple_of<Int>>) ps_10,
             (list<tuple_of<str>>) comp_5, (tuple_of<str>) elt_4,
-            (Iterator<tuple_of<str>>*) permutations_2, (Iterator<tuple_of<str>>*) generator_4,
-            (Int) len_of_comp, (tuple_of<Int>) elt_5, (list<Int>) comp_6,
-            (Iterator<tuple_of<Int>>*) permutations_3, (Iterator<tuple_of<Int>>*) generator_5);
+            (Iterator<tuple_of<str>>*) generator_4, (Int) len_of_comp, (tuple_of<Int>) elt_5,
+            (list<Int>) comp_6, (Iterator<tuple_of<Int>>*) generator_5);
 
     for (std::int64_t n_i_1 = 0; n_i_1 < 6; ) {  SNK_GC_POLL(6);
 
@@ -54,32 +48,16 @@ void snk_h_top()
             std_permutations_all::n = n_i_1;
 
             std_permutations_all::snk_h_set_n = true;
-            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
+            list<Int> comp = list<Int>::to_fill();
             // L7: [i * i for i in range(n)]
-            Int i_from_1 = Int(0);
             Int n_1 = std_permutations_all::n;
-            Int i_to_1 = n_1;
-            std::int64_t i_a_1 = 0;
-            std::int64_t i_b_1 = 0;
-            bool i_cut_1 = false;
-            py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            if (i_cut_1) {
-                py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                        SNK_KEEP(i_range_1);
-                Int i_big_1;  SNK_KEEP(i_big_1);
-                for (; i_range_1.next(i_big_1); ) {
-                            SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(7);
-                    comp.append(py::small(i_big_1.value() * i_big_1.value()));
-                }
-            } else {
-                for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(7);
-                    const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-                    for (; i < i_end_1; i++) {  SNK_GC();
-                        comp.append(py::small(i * i));
-                    }
+            for (std::int64_t i = 0; i < n_1.value(); ) {  SNK_GC_WITH(comp, n_1); SNK_POLL(7);
+                const std::int64_t i_end_1 = py::range_block_end(i, n_1.value(), 1);
+                for (; i < i_end_1; i++) {  SNK_GC_WITH(comp, n_1);
+                    comp.append(py::small(i * i));
                 }
             }
-            std_permutations_all::pool = py::stored_global<list<Int>>(comp);  SNK_DROP(comp);
+            std_permutations_all::pool = py::stored_global<list<Int>>(comp);
             std_permutations_all::snk_h_set_pool = true;
             Int n_2 = std_permutations_all::n;  SNK_KEEP(n_2);
             for (std::int64_t r_i_1 = 0; r_i_1 < n_2.value() + 2; ) {  SNK_GC_POLL(8);
@@ -101,7 +79,6 @@ void snk_h_top()
                         while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(9);
                             comp_2.append(elt);
                         }
-                                SNK_KEEP(elt);
                     } SNK_FINALLY {
                         py::close_generator(generator_1);
                     } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(9);
@@ -121,7 +98,6 @@ void snk_h_top()
                         while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(10);
                             comp_3.append(elt_2);
                         }
-                                SNK_KEEP(elt_2);
                     } SNK_FINALLY {
                         py::close_generator(generator_2);
                     } SNK_END_GUARD  SNK_DROP(generator_2, elt_2); SNK_CHECK(10);
@@ -143,7 +119,6 @@ void snk_h_top()
                         while (generator_3->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(11);
                             comp_4.append(elt_3);
                         }
-                                SNK_KEEP(elt_3);
                     } SNK_FINALLY {
                         py::close_generator(generator_3);
                     } SNK_END_GUARD  SNK_DROP(generator_3, elt_3); SNK_CHECK(11);
@@ -154,20 +129,17 @@ void snk_h_top()
                     list<tuple_of<Int>> ps_1 = std_permutations_all::ps;  SNK_KEEP(ps_1);
                     list<tuple_of<Int>> ps_2 = std_permutations_all::ps;  SNK_KEEP(ps_2);
                     bool snk_u = py::py_eq(ps_1, py::sorted(ps_2, false));  SNK_DROP(ps_1, ps_2);
-                    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+                    Int sum_of_comp = 0;
                     std::int64_t count12_58 = 0;
-                    list<tuple_of<Int>> ps_3 = std_permutations_all::ps;  SNK_KEEP(ps_3);
-                    for (tuple_of<Int> counted12_58 : ps_3) {
-                                SNK_KEEP(counted12_58); SNK_GC_POLL(12);
-                        auto held = std::pair<Int, tuple_of<Int>>{count12_58, counted12_58};
-                                SNK_KEEP(held);
-                        auto& [k, p] = held;
+                    list<tuple_of<Int>> ps_3 = std_permutations_all::ps;
+                    for (tuple_of<Int> counted12_58 : ps_3) {  SNK_POLL(12);
+                        Int k = py::small(count12_58);
+                        tuple_of<Int> p = counted12_58;
                         count12_58 += 1;
-                        if (py::len(p) != 0) {
-                            sum_of_comp += p[0] * k;  SNK_KEEP(sum_of_comp);
+                        if (py::len(p) != 0) {  SNK_GC_WITH(sum_of_comp, ps_3, k, p);
+                            sum_of_comp += p[0] * k;
                         }
                     }
-                            SNK_DROP(ps_3);
                     py::print(snk_u, sum_of_comp);  SNK_CHECK(12);
                     // L13: print(n, r, len(ps), len(cs), len(ws), ps[:3], ps[-2:], cs[-1:],
                     //         ws[-1:])
@@ -179,17 +151,16 @@ void snk_h_top()
                     Int snk_u_2 = py::len(cs_1);  SNK_KEEP(snk_u_2);
                     list<tuple_of<Int>> ws_1 = std_permutations_all::ws;
                     Int snk_u_3 = py::len(ws_1);  SNK_KEEP(snk_u_3);
-                    list<tuple_of<Int>> ps_5 = std_permutations_all::ps;  SNK_KEEP(ps_5);
-                    list<tuple_of<Int>> snk_u_4 = ps_5.slice(0, 3);
-                            SNK_KEEP(snk_u_4); SNK_DROP(ps_5);
-                    list<tuple_of<Int>> ps_6 = std_permutations_all::ps;  SNK_KEEP(ps_6);
+                    list<tuple_of<Int>> ps_5 = std_permutations_all::ps;
+                    list<tuple_of<Int>> snk_u_4 = ps_5.slice(0, 3);  SNK_KEEP(snk_u_4);
+                    list<tuple_of<Int>> ps_6 = std_permutations_all::ps;
                     list<tuple_of<Int>> snk_u_5 =
                             ps_6.slice(-2, py::int_constant<std::int64_t{9223372036854775807}>());
-                            SNK_KEEP(snk_u_5); SNK_DROP(ps_6);
-                    list<tuple_of<Int>> cs_2 = std_permutations_all::cs;  SNK_KEEP(cs_2);
+                            SNK_KEEP(snk_u_5);
+                    list<tuple_of<Int>> cs_2 = std_permutations_all::cs;
                     list<tuple_of<Int>> snk_u_6 =
                             cs_2.slice(-1, py::int_constant<std::int64_t{9223372036854775807}>());
-                            SNK_KEEP(snk_u_6); SNK_DROP(cs_2);
+                            SNK_KEEP(snk_u_6);
                     list<tuple_of<Int>> ws_2 = std_permutations_all::ws;  SNK_KEEP(ws_2);
                     py::print(n_3, r_4, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6,
                             ws_2.slice(-1, py::int_constant<std::int64_t{9223372036854775807}>()));
@@ -216,14 +187,12 @@ void snk_h_top()
     tuple_of<str> elt_4 = py::unset<tuple_of<str>>();  SNK_KEEP(elt_4);
     Iterator<tuple_of<str>>* permutations_2 =
             ::snk::itertools::permutations<str>(py::iter_list(str("abc").chars()),
-            Optional<Int>{py::nothing});  SNK_KEEP(permutations_2); SNK_CHECK_GC(18);
-    Iterator<tuple_of<str>>* generator_4 = permutations_2;
-            SNK_KEEP(generator_4); SNK_DROP(permutations_2);
+            Optional<Int>{py::nothing});  SNK_CHECK(18); SNK_GC_WITH(permutations_2);
+    Iterator<tuple_of<str>>* generator_4 = permutations_2;  SNK_KEEP(generator_4);
     SNK_TRY {
         while (generator_4->next(elt_4)) {  SNK_KEEP(elt_4); SNK_GC_POLL(18);
             comp_5.append(elt_4);
         }
-                SNK_KEEP(elt_4);
     } SNK_FINALLY {
         py::close_generator(generator_4);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_4, elt_4); SNK_CHECK(18);
@@ -232,14 +201,12 @@ void snk_h_top()
     list<Int> comp_6 = py::range_list(0, 7, 1);  SNK_KEEP(comp_6); SNK_GC();
     Iterator<tuple_of<Int>>* permutations_3 =
             ::snk::itertools::permutations<Int>(py::iter_list(comp_6), Optional<Int>{py::nothing});
-            SNK_KEEP(permutations_3); SNK_DROP(comp_6); SNK_CHECK_GC(18);
-    Iterator<tuple_of<Int>>* generator_5 = permutations_3;
-            SNK_KEEP(generator_5); SNK_DROP(permutations_3);
+            SNK_DROP(comp_6); SNK_CHECK(18); SNK_GC_WITH(permutations_3);
+    Iterator<tuple_of<Int>>* generator_5 = permutations_3;  SNK_KEEP(generator_5);
     SNK_TRY {
         while (generator_5->next(elt_5)) {  SNK_KEEP(elt_5); SNK_GC_POLL(18);
             len_of_comp += 1;  SNK_KEEP(len_of_comp);
         }
-                SNK_KEEP(elt_5);
     } SNK_FINALLY {
         py::close_generator(generator_5);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_5, elt_5); SNK_CHECK(18);

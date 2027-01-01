@@ -44,10 +44,10 @@ SNK_SMALL str Maybe::describe()
 
     // L16: return "maybe " + str(self.n)
     SNK_REQUIRE(py::field_set_ok(this, &::snk::parts::Part::fields_set_, 0, "n"), 16);
-            SNK_ROOTS(this, (str) value_1);
+            SNK_ROOTS(this);
     str value_1 = py::format("maybe ",
             py::get_field(this, &::snk::parts::Part::n, &::snk::parts::Part::fields_set_, 0, "n"));
-            SNK_KEEP(value_1); SNK_CHECK_GC(16);
+            SNK_CHECK(16); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -61,37 +61,34 @@ SNK_SMALL void Own::init_()
 void main()
 {
     SNK_DEF("main", 24, void);
-    SNK_ROOTS((py::stack<Maybe>) maybe_obj, (py::stack<::snk::parts::Part>) part_obj,
-            (py::stack<Maybe>) maybe_obj_1, (py::stack<Own>) own_obj, (Maybe*) maybe_1,
-            (str) show_1, (::snk::parts::Part*) part_1, (Maybe*) m, (Own*) o);
 
-    py::stack<Maybe> maybe_obj;  SNK_KEEP(maybe_obj);
-    py::stack<::snk::parts::Part> part_obj;  SNK_KEEP(part_obj);
-    py::stack<Maybe> maybe_obj_1;  SNK_KEEP(maybe_obj_1);
-    py::stack<Own> own_obj;  SNK_KEEP(own_obj);
+    py::stack<Maybe> maybe_obj;
+    py::stack<::snk::parts::Part> part_obj;
+    py::stack<Maybe> maybe_obj_1;
+    py::stack<Own> own_obj;
+            SNK_ROOTS(maybe_obj, (py::stack<::snk::parts::Part>) part_obj,
+                    (py::stack<Maybe>) maybe_obj_1, (py::stack<Own>) own_obj, (str) show_1);
     // L25: print(show(Maybe(2, True)), show(Part(1)))
-    Maybe* maybe_1 = py::init_rooted(maybe_obj.make(), 2, true);
-            SNK_KEEP(maybe_1); SNK_CHECK_GC(25);
-    str show_1 = ::snk::parts::show(maybe_1);  SNK_KEEP(show_1); SNK_DROP(maybe_1); SNK_CHECK(25);
-    ::snk::parts::Part* part_1 = py::init_rooted(part_obj.make(), 1);
-            SNK_KEEP(part_1); SNK_CHECK_GC(25);
-    str show_2 = ::snk::parts::show(part_1);  SNK_DROP(part_1); SNK_CHECK(25);
-    py::print(show_1, show_2);  SNK_DROP(show_1); SNK_CHECK_GC(25);
-    Maybe* m = py::init_rooted(maybe_obj_1.make(), 5, false);  SNK_KEEP(m); SNK_CHECK_GC(26);
+    Maybe* maybe_1 = py::init_rooted(maybe_obj.make(), 2, true);  SNK_CHECK_GC(25);
+    str show_1 = ::snk::parts::show(maybe_1);  SNK_KEEP(show_1); SNK_CHECK(25); SNK_KEEP(part_obj);
+    ::snk::parts::Part* part_1 = py::init_rooted(part_obj.make(), 1);  SNK_CHECK_GC(25);
+    str show_2 = ::snk::parts::show(part_1);  SNK_CHECK(25);
+    py::print(show_1, show_2);  SNK_DROP(show_1); SNK_CHECK_GC(25); SNK_KEEP(maybe_obj_1);
+    Maybe* m = py::init_rooted(maybe_obj_1.make(), 5, false);  SNK_CHECK_GC(26);
     py::print(m->ready);  SNK_GC();
     py::set_field(m, &::snk::parts::Part::label, &::snk::parts::Part::fields_set_, 1) =
             py::stored<str>(m, "set later");
     py::set_field(m, &::snk::parts::Part::n, &::snk::parts::Part::fields_set_, 0) = 6;
     // L30: print(show(m))
-    str show_3 = ::snk::parts::show(m);  SNK_DROP(m); SNK_CHECK(30);
-    py::print(show_3);  SNK_CHECK_GC(30);
-    Own* o = py::init(own_obj.make());  SNK_KEEP(o); SNK_GC();
+    str show_3 = ::snk::parts::show(m);  SNK_CHECK(30);
+    py::print(show_3);  SNK_CHECK_GC(30); SNK_KEEP(own_obj);
+    Own* o = py::init(own_obj.make());  SNK_GC();
     // L32: print(o.n)
     SNK_REQUIRE(py::field_set_ok(o, &::snk::parts::Part::fields_set_, 0, "n"), 32);
     py::print(py::get_field(o, &::snk::parts::Part::n, &::snk::parts::Part::fields_set_, 0, "n"));
             SNK_CHECK_GC(32);
     // L33: print(show(o))
-    str show_4 = ::snk::parts::show(o);  SNK_DROP(o); SNK_CHECK(33);
+    str show_4 = ::snk::parts::show(o);  SNK_CHECK(33);
     py::print(show_4);  SNK_CHECK_GC(33);
 }
 

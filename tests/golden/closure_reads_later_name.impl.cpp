@@ -33,13 +33,14 @@ Int f()
 {
     SNK_DEF("f", 6, Int);
 
-    py::Cell<Int>* n = py::make<py::Cell<Int>>();
+    py::stack<py::fn_object<fn<Int()>, g_closure_0>> g_frame;
     py::Cell<bool>* bound_n = py::make<py::Cell<bool>>();
-    fn<Int()> g = g_closure_0{n, bound_n};
+    py::Cell<Int>* n = py::make<py::Cell<Int>>();  SNK_ROOTS(g_frame);
+    fn<Int()> g = py::in_frame(g_frame.make(g_closure_0{n, bound_n}));
     n->value = 5;
-    bound_n->value = true;  SNK_ROOTS(g, (Int) result_1);
+    bound_n->value = true;
     // L10: return g()
-    Int result_1 = g();  SNK_KEEP(result_1); SNK_DROP(g); SNK_CHECK_GC(10);
+    Int result_1 = g();  SNK_CHECK(10); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -51,7 +52,7 @@ void snk_h_top()
     closure_reads_later_name::n = 7;
 
     // L13: print(f())
-    Int f_1 = closure_reads_later_name::f();  SNK_CHECK(13); SNK_GC_WITH(f_1);
+    Int f_1 = closure_reads_later_name::f();  SNK_CHECK(13);
     py::print(f_1);  SNK_CHECK_GC(13);
 }
 

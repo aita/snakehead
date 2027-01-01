@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+29 18 def attributes(f: Any, /) -> Any:
 file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
-25 18 def attributes(f: Any, /) -> Any:
 file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
 file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
 29 11 def note(module, docs):
@@ -9,6 +9,7 @@ file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
 48 13 held = _noted.setdefault(name, [])
 52 14 if (module, docs[name]) not in held:  # (each line of the prompt says it again)
 57 15 held.append((module, docs[name]))
+64 12 for name in docs:
 68 47 def module_of(x):
 75 48 """x.__module__, x maybe a function"""
 81 49 if isinstance(x, type):
@@ -38,45 +39,45 @@ file dynamic_same_items.impl.cpp dynamic_same_items.py
 31 8 self.children: list[Node | None] = [None for _ in range(size)]
 f 28 33 7 __init__
 36 6 class Node:
-f 37 64 6 __repr__
-68 11 def typed(n: int) -> tuple[list[int], list[float], list[bool], list[int | None], list[Node | None]]:
-77 12 return ([7 for _ in range(n)], [0.5 for _ in range(n)], [True for _ in range(0, n)], [None for _ in range(n)], [None for _ in range(n)])
-f 69 84 11 typed
-87 15 def loose(n):
-98 16 return [None for _ in range(n)], [2**70 for _ in range(n)], ["ab" for _ in range(n)], [-1 for _ in range(n)]
-f 88 177 15 loose
-180 19 def others(n: int) -> list[list[int]]:
-184 20 rows = [[0 for _ in range(n)] for _ in range(2)]   # two lists, not one twice
-199 21 rows[0][1] = 5
-204 22 return rows + [[3 for _ in range(1, n)], [3 for _ in range(0, n, 2)], [3 for i in range(n) if i != 1]]
-f 181 288 19 others
-291 6 class Node:
-317 25 print(typed(3))
-321 26 print(typed(0), typed(-4))
-327 27 print(loose(3))
-330 28 print(loose(-1))
-333 29 print(others(4))
-337 31 root = Node(3)
-340 32 root.children[1] = Node(2)
-343 33 print(len(root.children), [c is None for c in root.children])
-352 34 root.children.append(None)
-353 35 print(len(root.children))
-355 37 a = [0 for _ in range(100)]
-358 38 b = [0 for _ in range(100)]
-360 39 a[99] = 1
-361 40 a.append(2)
-362 41 print(sum(a), len(a), sum(b), len(b))
-365 42 print(len([None for _ in range(5)]), sum([4 for _ in range(6)]))
-375 44 for bad in ("3", None, 2.0):
-384 45 try:
-386 46 loose(bad)
-l 385 388
-389 48 print("TypeError:", e)
-l 389 390
-394 49 print(loose(True)[0])
-f 292 398 1 <module>
-402 6 class Node:
-g 452
-453 6 class Node:
-g 456
-457 6 class Node:
+f 37 62 6 __repr__
+66 11 def typed(n: int) -> tuple[list[int], list[float], list[bool], list[int | None], list[Node | None]]:
+75 12 return ([7 for _ in range(n)], [0.5 for _ in range(n)], [True for _ in range(0, n)], [None for _ in range(n)], [None for _ in range(n)])
+f 67 82 11 typed
+85 15 def loose(n):
+93 16 return [None for _ in range(n)], [2**70 for _ in range(n)], ["ab" for _ in range(n)], [-1 for _ in range(n)]
+f 86 172 15 loose
+175 19 def others(n: int) -> list[list[int]]:
+179 20 rows = [[0 for _ in range(n)] for _ in range(2)]   # two lists, not one twice
+190 21 rows[0][1] = 5
+195 22 return rows + [[3 for _ in range(1, n)], [3 for _ in range(0, n, 2)], [3 for i in range(n) if i != 1]]
+f 176 281 19 others
+284 6 class Node:
+307 25 print(typed(3))
+311 26 print(typed(0), typed(-4))
+317 27 print(loose(3))
+320 28 print(loose(-1))
+323 29 print(others(4))
+327 31 root = Node(3)
+330 32 root.children[1] = Node(2)
+333 33 print(len(root.children), [c is None for c in root.children])
+342 34 root.children.append(None)
+343 35 print(len(root.children))
+345 37 a = [0 for _ in range(100)]
+348 38 b = [0 for _ in range(100)]
+350 39 a[99] = 1
+351 40 a.append(2)
+352 41 print(sum(a), len(a), sum(b), len(b))
+355 42 print(len([None for _ in range(5)]), sum([4 for _ in range(6)]))
+365 44 for bad in ("3", None, 2.0):
+374 45 try:
+376 46 loose(bad)
+l 375 378
+379 48 print("TypeError:", e)
+l 379 380
+384 49 print(loose(True)[0])
+f 285 388 1 <module>
+392 6 class Node:
+g 442
+443 6 class Node:
+g 446
+447 6 class Node:

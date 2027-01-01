@@ -56,11 +56,26 @@ inline Int COMB_SMALL_{};
 // Fused multiply-add operation.
 //
 // Compute (x * y) + z with a single round.
-SNK_SMALL double fma(double x, double y, double z);
+inline SNK_SMALL double fma(double x, double y, double z)
+{
+    SNK_LIB_FRAME(double);
+
+    // L474: def fma(x: float, y: float, z: float, /) -> float:
+    //           """Fused multiply-add operation.
+    //
+    //           Compute (x * y) + z with a single round.
+    //           """
+    //           ...
+    double tmp_1 = py::math::fma(x, y, z);  SNK_CHECK(474);
+    return tmp_1;
+}
 
 // L552: def isnan(x: float, /) -> bool:
 // Return True if x is a NaN (not a number), and False otherwise.
-SNK_SMALL bool isnan(double x);
+inline SNK_SMALL bool isnan(double x)
+{
+    return py::math::isnan(x);
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

@@ -297,7 +297,7 @@ Int first(Iterator<Int>* xs)
     while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(39);
         return x;
     }
-            SNK_KEEP(x); SNK_DROP(generator_1); SNK_CHECK_GC(39);
+            SNK_CHECK(39);
     return -1;
 }
 
@@ -312,20 +312,18 @@ Iterator<Int>* local_closure_1::operator()()
 void leave(Int which)
 {
     SNK_DEF("leave", 44, void);
-    SNK_ROOTS(which, (py::stack<B>) b_obj, (Int) x, (Iterator<Int>*) plain_1,
-            (Iterator<Int>*) generator_1, (Iterator<Int>*) primed_1, (Iterator<Int>*) generator_2,
-            (Iterator<Int>*) mapped_1, (Iterator<Int>*) generator_3, (A*) a,
-            (Iterator<Int>*) generator_4, (fn<Iterator<Int>*()>) local, (Iterator<Int>*) result_1,
-            (Iterator<Int>*) generator_5, (Iterator<Int>*) generator_6);
 
-    py::stack<B> b_obj;  SNK_KEEP(b_obj);
-    Int x;  SNK_KEEP(x);
+    py::stack<B> b_obj;
+    Int x;
+            SNK_ROOTS(which, (py::stack<B>) b_obj, x, (Iterator<Int>*) generator_1,
+                    (Iterator<Int>*) generator_2, (Iterator<Int>*) generator_3,
+                    (Iterator<Int>*) generator_4, (fn<Iterator<Int>*()>) local,
+                    (Iterator<Int>*) generator_5, (Iterator<Int>*) generator_6);
     if (which == 0) {
         // L46: for x in plain(5):
         //          break
-        Iterator<Int>* plain_1 = generator_made_for_loop::plain(5);
-                SNK_KEEP(plain_1); SNK_CHECK_GC(46);
-        Iterator<Int>* generator_1 = plain_1;  SNK_KEEP(generator_1); SNK_DROP(plain_1);
+        Iterator<Int>* plain_1 = generator_made_for_loop::plain(5);  SNK_CHECK(46);
+        Iterator<Int>* generator_1 = plain_1;  SNK_KEEP(generator_1);
         SNK_TRY {
             while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(46);
                 break;
@@ -337,9 +335,8 @@ void leave(Int which)
     } else if (which == 1) {
         // L49: for x in primed(5):
         //          break
-        Iterator<Int>* primed_1 = generator_made_for_loop::primed(5);
-                SNK_KEEP(primed_1); SNK_CHECK_GC(49);
-        Iterator<Int>* generator_2 = primed_1;  SNK_KEEP(generator_2); SNK_DROP(primed_1);
+        Iterator<Int>* primed_1 = generator_made_for_loop::primed(5);  SNK_CHECK(49);
+        Iterator<Int>* generator_2 = primed_1;  SNK_KEEP(generator_2);
         SNK_TRY {
             while (generator_2->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(49);
                 break;
@@ -351,9 +348,8 @@ void leave(Int which)
     } else if (which == 2) {
         // L52: for x in mapped(5):
         //          break
-        Iterator<Int>* mapped_1 = generator_made_for_loop::mapped(5);
-                SNK_KEEP(mapped_1); SNK_CHECK_GC(52);
-        Iterator<Int>* generator_3 = mapped_1;  SNK_KEEP(generator_3); SNK_DROP(mapped_1);
+        Iterator<Int>* mapped_1 = generator_made_for_loop::mapped(5);  SNK_CHECK(52);
+        Iterator<Int>* generator_3 = mapped_1;  SNK_KEEP(generator_3);
         SNK_TRY {
             while (generator_3->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(52);
                 break;
@@ -362,11 +358,11 @@ void leave(Int which)
         } SNK_FINALLY {
             py::close_generator(generator_3);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(generator_3); SNK_CHECK(52);
-    } else if (which == 3) {
-        A* a = b_obj.make();  SNK_KEEP(a); SNK_GC();
+    } else if (which == 3) {  SNK_KEEP(b_obj);
+        A* a = b_obj.make();  SNK_GC();
         // L56: for x in a.items():
         //          break
-        Iterator<Int>* items_1 = a->items();  SNK_DROP(a); SNK_CHECK(56);
+        Iterator<Int>* items_1 = a->items();  SNK_CHECK(56);
         Iterator<Int>* generator_4 = items_1;  SNK_KEEP(generator_4);
         SNK_TRY {
             while (generator_4->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(56);
@@ -380,8 +376,8 @@ void leave(Int which)
         fn<Iterator<Int>*()> local = local_closure_1{};  SNK_KEEP(local);
         // L65: for x in local():
         //          break
-        Iterator<Int>* result_1 = local();  SNK_KEEP(result_1); SNK_DROP(local); SNK_CHECK_GC(65);
-        Iterator<Int>* generator_5 = result_1;  SNK_KEEP(generator_5); SNK_DROP(result_1);
+        Iterator<Int>* result_1 = local();  SNK_DROP(local); SNK_CHECK(65); SNK_GC_WITH(result_1);
+        Iterator<Int>* generator_5 = result_1;  SNK_KEEP(generator_5);
         SNK_TRY {
             while (generator_5->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(65);
                 break;
@@ -399,7 +395,7 @@ void leave(Int which)
             while (generator_6->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(68);
                 break;
             }
-                    SNK_KEEP(x); SNK_GC();
+                    SNK_KEEP(x);
         } SNK_FINALLY {
             py::close_generator(generator_6);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(generator_6); SNK_CHECK(68);
@@ -440,7 +436,7 @@ void snk_h_top()
         generator_made_for_loop::snk_h_set_x = true;
         break;
     }
-            SNK_DROP(generator_1); SNK_CHECK_GC(77);
+            SNK_DROP(generator_1); SNK_CHECK(77);
     // L79: print(list(held[0]))
     list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);

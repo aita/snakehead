@@ -134,9 +134,8 @@ bool gen::next(Int& out)
 std::int64_t plain()
 {
     SNK_DEF("plain", 29, std::int64_t);
-    SNK_ROOTS((Res*) r, (py::shadow::ErasedWide) held, (Res*) r_1);
 
-    Res* r;
+    Res* r = nullptr;  SNK_ROOTS(r, (py::shadow::ErasedWide) held, (Res*) r_1);
     {
         auto&& held = py::init(py::make<Res>());  SNK_KEEP(held);
         py::with_(held, [&](Res* r_1) {
@@ -153,12 +152,11 @@ std::int64_t plain()
 Int swallowed()
 {
     SNK_DEF("swallowed", 35, Int);
-    SNK_ROOTS((py::stack<N>) n_obj, (Int) n, (py::shadow::ErasedWide) held, (Int) n_1);
 
-    py::stack<N> n_obj;  SNK_KEEP(n_obj);
-    Int n;  SNK_KEEP(n);
-    {
-        auto&& held = n_obj.make();  SNK_KEEP(held); SNK_GC();
+    py::stack<N> n_obj;
+    Int n;
+    {  SNK_ROOTS(n_obj, n, (Int) n_1);
+        auto&& held = n_obj.make();  SNK_GC();
         SNK_WITH(held, 36, Int n_1) {
                     SNK_KEEP(n_1);
             n = n_1;  SNK_KEEP(n);
@@ -174,12 +172,11 @@ Int swallowed()
 Int maybe(bool flag)
 {
     SNK_DEF("maybe", 41, Int);
-    SNK_ROOTS((py::stack<N>) n_obj, (Int) n, (py::shadow::ErasedWide) held, (Int) n_1);
 
-    py::stack<N> n_obj;  SNK_KEEP(n_obj);
-    Int n;  SNK_KEEP(n);
-    {
-        auto&& held = n_obj.make();  SNK_KEEP(held); SNK_GC();
+    py::stack<N> n_obj;
+    Int n;
+    {  SNK_ROOTS(n_obj, n, (Int) n_1);
+        auto&& held = n_obj.make();  SNK_GC();
         SNK_WITH(held, 42, Int n_1) {
                     SNK_KEEP(n_1);
             n = n_1;  SNK_KEEP(n);
@@ -203,22 +200,24 @@ Int get_closure_0::operator()()
 Int shared()
 {
     SNK_DEF("shared", 49, Int);
-    SNK_ROOTS((Res*) r, (fn<Int()>) get, (py::shadow::ErasedWide) held, (Res*) r_1, (Int) tmp_1);
 
-    Res* r;
-    fn<Int()> get;  SNK_KEEP(get);
+    py::stack<py::fn_object<fn<Int()>, get_closure_0>> get_frame;
+    Res* r = nullptr;
+    fn<Int()> get;
+            SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, get_closure_0>>) get_frame, r, get,
+                    (py::shadow::ErasedWide) held, (Res*) r_1);
     {
         auto&& held = py::init(py::make<Res>());  SNK_KEEP(held);
         py::with_(held, [&](Res* r_1) {
                     SNK_KEEP(r_1);
-            r = r_1;  SNK_KEEP(r);
-            get = get_closure_0{r};  SNK_KEEP(get);
+            r = r_1;  SNK_KEEP(r, get_frame);
+            get = py::in_frame(get_frame.make(get_closure_0{r}));  SNK_KEEP(get);
         });
     }
             py::expect_none_left(); SNK_GC();
     r->n = 5;
     // L54: return get() + r.n
-    Int tmp_1 = get();  SNK_KEEP(tmp_1); SNK_DROP(get); SNK_GC();
+    Int tmp_1 = get();  SNK_DROP(get); SNK_GC_WITH(tmp_1);
     return tmp_1 + py::small(r->n);
 }
 
@@ -231,7 +230,7 @@ void snk_h_top()
 
     // L64: print(plain(), swallowed(), maybe(True), maybe(False), shared(), list(gen()))
 
-    std::int64_t plain_1 = with_target_after::plain();  SNK_CHECK_GC(64);
+    std::int64_t plain_1 = with_target_after::plain();  SNK_CHECK(64);
     Int swallowed_1 = with_target_after::swallowed();  SNK_KEEP(swallowed_1); SNK_CHECK(64);
     Int maybe_1 = with_target_after::maybe(true);  SNK_KEEP(maybe_1); SNK_CHECK(64);
     Int maybe_2 = with_target_after::maybe(false);  SNK_KEEP(maybe_2); SNK_CHECK(64);

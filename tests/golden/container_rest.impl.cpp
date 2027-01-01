@@ -115,8 +115,7 @@ void keys()
     std::pair<std::pair<Int, Int>, str> target_1 =
             std::pair<std::pair<Int, Int>, str>{std::pair<Int, Int>{1, 2}, "a"};
             SNK_ROOTS(grid, (set<std::pair<Int, std::pair<Int, std::pair<Int, str>>>>) seen,
-                    (dict<Cell, str>) where, (str) item_2, (set<Tag>) tags, (list<Int>) comp,
-                    (const Cell&) c);
+                    (dict<Cell, str>) where, (str) item_2, (set<Tag>) tags, (list<Int>) comp);
     SNK_REQUIRE(grid.update(target_1, py::aug_add{}, 10), 75);  SNK_GC();
     py::print(grid,
             grid.contains(std::pair<std::pair<Int, Int>, str>{std::pair<Int, Int>{1, 2}, "a"}),
@@ -146,7 +145,7 @@ void keys()
             tags.contains(Tag{2, Cell{1, 3}, 5}));  SNK_DROP(tags); SNK_GC();
     // L85: print(sorted([c.x for c in where]))
     list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
-    for (const Cell& c : where) {  SNK_KEEP(c); SNK_GC_POLL(85);
+    for (const Cell& c : where) {  SNK_GC_WITH(c); SNK_POLL(85);
         comp.append(c.x);
     }
             SNK_DROP(where);
@@ -198,13 +197,13 @@ SNK_SMALL void no_key()
 {
     SNK_DEF("no_key", 100, void);
 
-    list<Int> xs{3, 1, 2};  SNK_ROOTS(xs, (list<Int>) snk_u, (Int) tmp_1, (Int) tmp_2);
+    list<Int> xs{3, 1, 2};  SNK_ROOTS(xs, (list<Int>) snk_u, (Int) tmp_1);
     xs.sort(false);  SNK_GC();
     // L103: print(xs, sorted([5, 4], key=None, reverse=True), min(xs, key=None), max([1, 9],
     //         key=None))
     list<Int> snk_u = py::sorted(list<Int>{5, 4}, true);  SNK_KEEP(snk_u); SNK_GC();
     Int tmp_1 = py::list_min(xs);  SNK_KEEP(tmp_1); SNK_CHECK_GC(103);
-    Int tmp_2 = py::list_max(list<Int>{1, 9});  SNK_KEEP(tmp_2); SNK_CHECK_GC(103);
+    Int tmp_2 = py::list_max(list<Int>{1, 9});  SNK_CHECK(103); SNK_GC_WITH(tmp_2);
     py::print(xs, snk_u, tmp_1, tmp_2);  SNK_DROP(snk_u, xs); SNK_CHECK_GC(103);
 }
 
@@ -229,13 +228,10 @@ void chains()
     std::int64_t n = 2;
     // L112: print(0 < len([c for c in "abc"]) <= 3, 0 < n < len([c for c in "ab"]))
     bool chain_1 = false;
-    std::int64_t len_of_comp = 0;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-                    (py::shadow::ErasedWide) held_3, (Int) k, (list<str>) words, (str) tmp_12,
-                    (str) tmp_13);
+    std::int64_t len_of_comp = 0;  SNK_ROOTS((py::shadow::ErasedWide) held_3, (Int) k);
     {
-        auto&& held = str("abc").each_char();  SNK_KEEP(held); SNK_GC();
-        for (str c : held) {  SNK_GC_POLL(112);
+        auto held = str("abc").each_char();  SNK_GC_WITH(held);
+        for (str c : held) {  SNK_GC_WITH(held); SNK_POLL(112);
             len_of_comp += 1;
         }
     }
@@ -249,8 +245,8 @@ void chains()
     if (chain_2) {
         std::int64_t len_of_comp_2 = 0;
         {
-            auto&& held_2 = str("ab").each_char();  SNK_KEEP(held_2); SNK_GC();
-            for (str c_2 : held_2) {  SNK_GC_POLL(112);
+            auto held_2 = str("ab").each_char();  SNK_GC_WITH(held_2);
+            for (str c_2 : held_2) {  SNK_GC_WITH(held_2); SNK_POLL(112);
                 len_of_comp_2 += 1;
             }
         }
@@ -343,20 +339,19 @@ void chains()
             } SNK_END_TRY
         }
     }
-    list<str> words{"a", "bb"};  SNK_KEEP(words);
+    list<str> words{"a", "bb"};
     // L121: print("a" < words[0] + "b" <= "ab" < max(words, key=len))
     bool chain_9 = false;
-    str tmp_12 = words.unchecked(0) + "b";  SNK_KEEP(tmp_12); SNK_GC();
+    str tmp_12 = words.unchecked(0) + "b";  SNK_GC_WITH(words, tmp_12);
     chain_9 = "a" < tmp_12;
     if (chain_9) {
         chain_9 = tmp_12 <= "ab";
         if (chain_9) {
             str tmp_13 = py::list_max_by(words, lambda_closure_0{});
-                    SNK_KEEP(tmp_13); SNK_CHECK_GC(121);
-            chain_9 = "ab" < tmp_13;  SNK_DROP(tmp_13);
+                    SNK_CHECK(121); SNK_GC_WITH(tmp_13);
+            chain_9 = "ab" < tmp_13;
         }
     }
-            SNK_DROP(tmp_12, words);
     py::print(chain_9);  SNK_GC();
 }
 
@@ -366,9 +361,8 @@ void flags()
     SNK_DEF("flags", 124, void);
 
     Color v = Color::BLUE | Color::RED;
-            SNK_ROOTS(v, (Int) snk_u, (py::shadow::ErasedWide) held, (Color) c, (list<Color>) comp,
-                    (py::shadow::ErasedWide) held_2, (Color) c_2, (Perm) tmp_1, (Perm) p,
-                    (Int) snk_u_1, (list<Perm>) comp_2, (py::shadow::ErasedWide) held_3, (Perm) m);
+            SNK_ROOTS(v, (Int) snk_u, (py::shadow::ErasedWide) held, (list<Color>) comp,
+                    (Perm) tmp_1, (Perm) p, (Int) snk_u_1, (list<Perm>) comp_2);
     // L126: print(len(v), len(Color(0)), len(Color.PURPLE), len(Color.GREEN))
     Int snk_u = enum_bit_count_(v);  SNK_KEEP(snk_u); SNK_GC();
     std::int64_t member_1 = enum_index_(Color{}, 0);  SNK_GC();
@@ -380,16 +374,15 @@ void flags()
             enum_bit_count_(Color::GREEN));  SNK_CHECK_GC(126);
     {
         auto&& held = enum_value_members_(v);  SNK_KEEP(held); SNK_GC();
-        for (Color c : held) {  SNK_KEEP(c); SNK_GC_POLL(127);
+        for (Color c : held) {  SNK_GC_WITH(c); SNK_POLL(127);
             py::print(c);
         }
     }
     // L129: print([c for c in Color.PURPLE | Color.GREEN])
     list<Color> comp = list<Color>::to_fill();  SNK_KEEP(comp);
     {
-        auto&& held_2 = enum_value_members_(Color::PURPLE | Color::GREEN);
-                SNK_KEEP(held_2); SNK_GC();
-        for (Color c_2 : held_2) {  SNK_KEEP(c_2); SNK_GC_POLL(129);
+        auto held_2 = enum_value_members_(Color::PURPLE | Color::GREEN);  SNK_GC_WITH(held_2);
+        for (Color c_2 : held_2) {  SNK_GC_WITH(held_2, c_2); SNK_POLL(129);
             comp.append(c_2);
         }
     }
@@ -406,8 +399,8 @@ void flags()
     Int snk_u_1 = enum_bit_count_(p);  SNK_KEEP(snk_u_1); SNK_GC();
     list<Perm> comp_2 = list<Perm>::to_fill();  SNK_KEEP(comp_2);
     {
-        auto&& held_3 = enum_value_members_(p);  SNK_KEEP(held_3); SNK_GC();
-        for (Perm m : held_3) {  SNK_KEEP(m); SNK_GC_POLL(131);
+        auto held_3 = enum_value_members_(p);  SNK_GC_WITH(held_3);
+        for (Perm m : held_3) {  SNK_GC_WITH(held_3, m); SNK_POLL(131);
             comp_2.append(m);
         }
     }
@@ -419,7 +412,7 @@ void main()
 {
     SNK_DEF("main", 134, void);
 
-    container_rest::equality();  SNK_CHECK_GC(135);
+    container_rest::equality();  SNK_CHECK(135);
     container_rest::keys();  SNK_CHECK(136);
     container_rest::fixed();  SNK_CHECK(137);
     container_rest::no_key();  SNK_CHECK(138);

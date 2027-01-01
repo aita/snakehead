@@ -106,13 +106,12 @@ void main()
     SNK_DEF("main", 54, void);
 
     dict<P*, Int> comp;
-            SNK_ROOTS(comp, (dict<P*, Int>) d, (Int) item_1, (dict<T*, Int>) comp_2,
-                    (dict<T*, Int>) t, (dict<N*, Int>) comp_3, (dict<N*, Int>) n, (set<S*>) comp_4,
-                    (P*) p, (set<S*>) s);
+            SNK_ROOTS(comp, (dict<P*, Int>) d, (Int) item_1, (dict<T*, Int>) t, (dict<N*, Int>) n,
+                    (set<S*>) comp_4, (P*) p, (set<S*>) s);
     for (std::int64_t i = 0; i < 10; ) {  SNK_GC_POLL(55);
         const std::int64_t i_end_1 = py::range_block_end(i, 10, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            comp.set(py::init_rooted(py::make<P>(), py::init(py::make<K>(), i), py::small(i),
+            comp.set(py::init_fresh(py::make<P>(), py::init(py::make<K>(), i), py::small(i),
                     py::to_str(Int(i)), std::pair<Int, str>{i, "a"}, i > 2), i);
         }
     }
@@ -122,36 +121,36 @@ void main()
     // L58: print(d[P(K(3), 3, "3", (3, "a"), True)], LOG)
     Int item_1{};
     SNK_REQUIRE(
-            d.item(py::init_rooted(py::make<P>(), py::init(py::make<K>(), 3), 3, "3",
+            d.item(py::init_fresh(py::make<P>(), py::init(py::make<K>(), 3), 3, "3",
             std::pair<Int, str>{3, "a"}, true), item_1), 58);  SNK_KEEP(item_1); SNK_GC();
     py::print(item_1, dataclass_hash_fields::LOG);  SNK_CHECK_GC(58);
     dataclass_hash_fields::LOG.clear();  SNK_GC();
-    dict<T*, Int> comp_2;  SNK_KEEP(comp_2);
-    for (std::int64_t i_2 = 0; i_2 < 12; ) {  SNK_GC_POLL(60);
+    dict<T*, Int> comp_2;
+    for (std::int64_t i_2 = 0; i_2 < 12; ) {  SNK_GC_WITH(comp_2); SNK_POLL(60);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 12, 1);
-        for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
-            comp_2.set(py::init_rooted(py::make<T>(), py::small(i_2),
+        for (; i_2 < i_end_1_2; i_2++) {  SNK_GC_WITH(comp_2);
+            comp_2.set(py::init_fresh(py::make<T>(), py::small(i_2),
                     py::init(py::make<K>(), py::mod64(i_2, 3))), i_2);
         }
     }
-    dict<T*, Int> t = comp_2;  SNK_KEEP(t); SNK_DROP(comp_2);
+    dict<T*, Int> t = comp_2;  SNK_KEEP(t);
     py::print(py::len(t), dataclass_hash_fields::LOG);  SNK_DROP(t); SNK_CHECK_GC(61);
     dataclass_hash_fields::LOG.clear();  SNK_GC();
-    dict<N*, Int> comp_3;  SNK_KEEP(comp_3);
-    for (std::int64_t i_3 = 0; i_3 < 9; ) {  SNK_GC_POLL(63);
+    dict<N*, Int> comp_3;
+    for (std::int64_t i_3 = 0; i_3 < 9; ) {  SNK_GC_WITH(comp_3); SNK_POLL(63);
         const std::int64_t i_end_1_3 = py::range_block_end(i_3, 9, 1);
-        for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
-            comp_3.set(py::init_rooted(py::make<N>(),
-                    py::init_rooted(py::make<T>(), py::small(i_3),
+        for (; i_3 < i_end_1_3; i_3++) {  SNK_GC_WITH(comp_3);
+            comp_3.set(py::init_fresh(py::make<N>(),
+                    py::init_fresh(py::make<T>(), py::small(i_3),
                     py::init(py::make<K>(), py::mod64(i_3, 3)))), i_3);
         }
     }
-    dict<N*, Int> n = comp_3;  SNK_KEEP(n); SNK_DROP(comp_3);
+    dict<N*, Int> n = comp_3;  SNK_KEEP(n);
     py::print(py::len(n), dataclass_hash_fields::LOG);  SNK_DROP(n); SNK_CHECK_GC(64);
     dataclass_hash_fields::LOG.clear();  SNK_GC();
     set<S*> comp_4;  SNK_KEEP(comp_4);
     for (P* p : d) {  SNK_KEEP(p); SNK_GC_POLL(66);
-        comp_4.add(py::init_rooted(py::make<S>(), p));
+        comp_4.add(py::init_fresh(py::make<S>(), p));
     }
             SNK_DROP(d); SNK_CHECK(66);
     set<S*> s = comp_4;  SNK_KEEP(s); SNK_DROP(comp_4);
@@ -166,7 +165,7 @@ void snk_h_top()
 
     dataclass_hash_fields::LOG = py::stored_global<list<Int>>(list<Int>::to_fill());
 
-    dataclass_hash_fields::main();  SNK_CHECK_GC(71);
+    dataclass_hash_fields::main();  SNK_CHECK(71);
 }
 
 // The module's initialisation (dataclass_hash_fields.py's top): it runs once, at the first import

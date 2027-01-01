@@ -29,18 +29,18 @@ SNK_SMALL void snk_h_type_T::init_(Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<snk_h_type_T>) t_obj, (py::stack<snk_h_type_T>) t_obj_1,
-            (list<Int>) parameter_1, (list<Int>) local_1, (Int) of_hint_1, (str) of_hint_2,
-            (list<Int>) nested_1, (Int) kept_1, (str) kept_2, (list<Int>) made_1);
 
-    py::stack<snk_h_type_T> t_obj;  SNK_KEEP(t_obj);
-    py::stack<snk_h_type_T> t_obj_1;  SNK_KEEP(t_obj_1);
+    py::stack<snk_h_type_T> t_obj;
+    py::stack<snk_h_type_T> t_obj_1;
 
     dynamic_type_parameter_names::V = 40;
-
+            SNK_ROOTS((py::stack<snk_h_type_T>) t_obj, (py::stack<snk_h_type_T>) t_obj_1,
+                    (list<Int>) parameter_1, (list<Int>) local_1, (list<Int>) nested_1,
+                    (Int) kept_1, (str) kept_2, (list<Int>) made_1);
     // L72: print(parameter(1, 2), parameter("a", 3))
+
     list<Int> parameter_1 = dynamic_type_parameter_names::parameter<Int>(1, 2);
-            SNK_KEEP(parameter_1); SNK_CHECK_GC(72);
+            SNK_KEEP(parameter_1); SNK_CHECK(72);
     list<str> parameter_2 = dynamic_type_parameter_names::parameter<str>("a", 3);  SNK_CHECK(72);
     py::print(parameter_1, parameter_2);  SNK_DROP(parameter_1); SNK_CHECK_GC(72);
     // L73: print(local(1), local("a"))
@@ -51,13 +51,13 @@ void snk_h_top()
     // L74: print(of_class(1), of_class("a"))
     Int of_class_1 = dynamic_type_parameter_names::of_class<Int>(1);  SNK_CHECK(74);
     str of_class_2 = dynamic_type_parameter_names::of_class<str>("a");  SNK_CHECK(74);
-    py::print(of_class_1, of_class_2);  SNK_CHECK_GC(74);
+    py::print(of_class_1, of_class_2);  SNK_CHECK_GC(74); SNK_KEEP(t_obj);
     // L75: print(of_hint(1, T(4)), of_hint("a", T(5)))
     Int of_hint_1 = dynamic_type_parameter_names::of_hint<Int>(1, py::init(t_obj.make(), 4));
-            SNK_KEEP(of_hint_1); SNK_CHECK_GC(75);
+            SNK_CHECK(75); SNK_GC_WITH(of_hint_1); SNK_KEEP(t_obj_1);
     str of_hint_2 = dynamic_type_parameter_names::of_hint<str>("a", py::init(t_obj_1.make(), 5));
-            SNK_KEEP(of_hint_2); SNK_CHECK_GC(75);
-    py::print(of_hint_1, of_hint_2);  SNK_DROP(of_hint_2); SNK_CHECK_GC(75);
+            SNK_CHECK(75); SNK_GC_WITH(of_hint_1, of_hint_2);
+    py::print(of_hint_1, of_hint_2);  SNK_CHECK_GC(75);
     // L76: print(of_variable(1, 2.5), of_variable("a", "b"))
     double of_variable_1 = dynamic_type_parameter_names::of_variable<Int, double>(1, 2.5);
             SNK_CHECK(76);

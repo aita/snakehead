@@ -24,12 +24,12 @@ constexpr const char* snk_file_ = "str_find_periodic.py";
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<str>) tmp_1, (Int) snk_u, (Int) snk_u_1, (std::tuple<str, str, str>) tmp_2,
-            (Int) snk_u_2, (Int) snk_u_3, (Int) tmp_3);
 
     str_find_periodic::s = py::stored_global<str>(str("abcab") * 200000 + "da");  SNK_GC();
     str_find_periodic::n = py::stored_global<str>(str("abcab") * 100000 + "da");  SNK_GC();
     str_find_periodic::r = py::stored_global<str>("ad" + str("bacba") * 100000);  SNK_GC();
+            SNK_ROOTS((Int) snk_u, (Int) snk_u_1, (std::tuple<str, str, str>) tmp_2, (Int) snk_u_2,
+                    (Int) snk_u_3, (Int) tmp_3);
     py::print(str_find_periodic::s.find(str_find_periodic::n),
             str_find_periodic::s.slice(0, -1).find(str_find_periodic::n),
             str_find_periodic::s.rfind(str_find_periodic::n),
@@ -39,8 +39,8 @@ void snk_h_top()
     // L8: print(len(s.split(n)), len(s.replace(n, "x")), s.partition(n)[2], s.find(n, 10, 900000),
     //         s.rfind(n, 5))
     list<str> tmp_1 = str_find_periodic::s.split(str_find_periodic::n);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
-    Int snk_u = py::len(tmp_1);  SNK_KEEP(snk_u); SNK_DROP(tmp_1);
+            SNK_CHECK(8); SNK_GC_WITH(tmp_1);
+    Int snk_u = py::len(tmp_1);  SNK_KEEP(snk_u);
     Int snk_u_1 = py::len(str_find_periodic::s.replace(str_find_periodic::n, "x"));
             SNK_KEEP(snk_u_1); SNK_GC();
     std::tuple<str, str, str> tmp_2 = str_find_periodic::s.partition(str_find_periodic::n);

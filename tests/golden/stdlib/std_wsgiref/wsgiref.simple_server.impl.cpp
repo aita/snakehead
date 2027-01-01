@@ -154,8 +154,8 @@ Any WSGIRequestHandler::get_environ()
     Any v = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, env, path, query, length, k, v, (Any) tmp_1, (Any) tmp_2,
                     (Any) tmp_4, (Any) snk_u, (Any) tmp_6, (Any) get_1, (Any) snk_u_1,
-                    (Any) _getitem_1, (list<std::pair<str, str>>) items_1,
-                    (py::shadow::ErasedWide) held, (Any) key110_20, (Any) aug_item110_16);
+                    (Any) _getitem_1, (list<std::pair<str, str>>) items_1, (Any) key110_20,
+                    (Any) aug_item110_16);
     // L83: env = dict(self.server.base_environ)
     Any tmp_1 = py::dyn::getattr(site_base_environ_1, py::load(this->server));
             SNK_KEEP(tmp_1); SNK_CHECK(83);
@@ -236,7 +236,7 @@ Any WSGIRequestHandler::get_environ()
     //               env['HTTP_'+k] = v
     list<std::pair<str, str>> items_1 = py::load(this->headers)->items();
             SNK_KEEP(items_1); SNK_CHECK(105);
-    for (auto held : items_1) {  SNK_KEEP(held);
+    for (auto held : items_1) {
         auto& [_dyn_k_105_8, _dyn_v_105_8] = held;
 
         k = py::box(_dyn_k_105_8);  SNK_KEEP(k);
@@ -266,8 +266,7 @@ Any WSGIRequestHandler::get_environ()
                     SNK_KEEP(aug_item110_16); SNK_CHECK(110);
             // L110: env['HTTP_'+k] += ','+v     # comma-separate multiple headers
             Any tmp_12 = py::dyn::add(py::box(str(",")), v);  SNK_CHECK(110);
-            aug_item110_16 = py::dyn::iadd(aug_item110_16, tmp_12);
-                    SNK_KEEP(aug_item110_16); SNK_CHECK(110);
+            aug_item110_16 = py::dyn::iadd(aug_item110_16, tmp_12);  SNK_CHECK(110);
             py::dyn::setitem(env, key110_20, aug_item110_16);
                     SNK_DROP(aug_item110_16, key110_20); SNK_CHECK(110);
         } else {
@@ -300,7 +299,7 @@ void WSGIRequestHandler::handle()
     static constinit const py::dyn::Site site_run_2{"run"};
     Any handler = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, handler, (Any) stdin_1, (Any) stdout_1,
-                    (Any) get_stderr_1, (Any) get_environ_1, (Any) tmp_1);
+                    (Any) get_stderr_1, (Any) tmp_1);
     // L121: self.raw_requestline = self.rfile.readline(65537)
 
     bytes readline_1 = py::load(this->rfile)->readline(Optional<Int>{py::some, 65537});
@@ -331,11 +330,11 @@ void WSGIRequestHandler::handle()
     Any stdout_1 = py::box(
             py::line_arg(py::load(this->wfile)));  SNK_KEEP(stdout_1);
     Any get_stderr_1 = get_stderr();  SNK_KEEP(get_stderr_1); SNK_CHECK(133);
-    Any get_environ_1 = get_environ();  SNK_KEEP(get_environ_1); SNK_CHECK(133);
+    Any get_environ_1 = get_environ();  SNK_CHECK(133);
     handler = py::box(py::init(py::make<ServerHandler>(), stdin_1, stdout_1,
             py::line_arg(get_stderr_1),
             py::line_arg(get_environ_1), false, false));
-            SNK_KEEP(handler); SNK_DROP(get_environ_1, get_stderr_1, stdin_1, stdout_1);
+            SNK_KEEP(handler); SNK_DROP(get_stderr_1, stdin_1, stdout_1);
     py::dyn::setattr(site_request_handler_1, handler, py::box(this));  SNK_CHECK(136);
     // L137: handler.run(self.server.get_app())
     Any tmp_1 = py::dyn::method_there(site_run_1, handler);  SNK_KEEP(tmp_1); SNK_CHECK(137);
@@ -353,11 +352,10 @@ Any demo_app(Any environ_, Any start_response)
     static constinit const py::dyn::Site site_join_1{"join"};
     Any lines = py::dyn::unbound();
     Any k = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), environ_, start_response, lines, k, (Any) _dyn_k_143_4,
-                    (py::dyn::Loop) loop_1, (Any) tmp_2, (str) tmp_3, (Any) tmp_4, (str) tmp_5,
-                    (str) tmp_7, (bytes) tmp_8);
-    lines = py::box(list<Any>{py::box(str("Hello world!")), py::box(str(""))});  SNK_KEEP(lines);
-    Any _dyn_k_143_4;  SNK_KEEP(_dyn_k_143_4);
+    lines = py::box(list<Any>{py::box(str("Hello world!")), py::box(str(""))});
+    Any _dyn_k_143_4;
+            SNK_ROOTS_IN(py::ctx(), environ_, start_response, lines, k, _dyn_k_143_4,
+                    (py::dyn::Loop) loop_1, (Any) tmp_2, (str) tmp_3, (Any) tmp_4, (str) tmp_5);
     // L143: for k in sorted(environ):
     //           lines.append("%s = %r" % (k, environ[k]))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted", {environ_});  SNK_CHECK(143);
@@ -385,8 +383,8 @@ Any demo_app(Any environ_, Any start_response)
     py::dyn::handed_over(tmp_6);
     // L146: return [("\n".join(lines) + "\n").encode("utf-8")]
     str tmp_7 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("\n")), {lines}));
-            SNK_KEEP(tmp_7); SNK_CHECK(146);
-    bytes tmp_8 = py::encode_utf8(tmp_7 + "\n");  SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK(146);
+            SNK_CHECK(146);
+    bytes tmp_8 = py::encode_utf8(tmp_7 + "\n");  SNK_CHECK(146);
     return py::box(list<Any>{py::box(tmp_8)});
 }
 

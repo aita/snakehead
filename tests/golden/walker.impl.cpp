@@ -43,9 +43,9 @@ Int walk(Node* node, Int depth)
     if (depth > 3) {
         return depth;
     }
-            SNK_ROOTS(depth, (Int) visit_1);
+            SNK_ROOTS(depth);
     // L21: return node.visit(depth + 1)
-    Int visit_1 = node->visit(depth + 1);  SNK_KEEP(visit_1); SNK_DROP(depth); SNK_CHECK_GC(21);
+    Int visit_1 = node->visit(depth + 1);  SNK_DROP(depth); SNK_CHECK(21); SNK_GC_WITH(visit_1);
     return visit_1;
 }
 
@@ -65,18 +65,6 @@ std::int64_t countdown(Int n)
     // L29: return countdown(n - 1)
     std::int64_t countdown_1 = walker::countdown(n - 1);  SNK_DROP(n); SNK_CHECK_GC(29);
     return countdown_1;
-}
-
-// L32: def leaf(n: int) -> int:
-SNK_SMALL Int leaf(Int n)
-{
-    return n + 1;
-}
-
-// L36: def twice(n: int) -> int:
-SNK_SMALL Int twice(std::int64_t n)
-{
-    return walker::leaf(walker::leaf(py::small(n)));
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

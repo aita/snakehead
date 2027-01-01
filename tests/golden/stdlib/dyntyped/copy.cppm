@@ -151,7 +151,22 @@ export namespace snk::copy {
 // Deep copy operation on arbitrary Python objects.
 //
 // See the module's __doc__ string for more info.
-SNK_SMALL Any deepcopy(Any x, Any memo = Any());
+inline SNK_SMALL Any deepcopy(Any x, Any memo = Any())
+{
+    SNK_LIB_FRAME(Any);
+
+    // L133: return _deepcopy(x, {} if memo is None else memo)
+    Any value_1;  SNK_ROOTS_IN(py::ctx(), x, memo);
+    if (memo.is_none()) {
+        Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(133);
+        value_1 = tmp_1;
+    } else {
+        value_1 = memo;
+    }
+            SNK_DROP(memo);
+    Any _deepcopy_1 = copy::_deepcopy(x, value_1);  SNK_CHECK(133);
+    return _deepcopy_1;
+}
 
 }  // namespace snk::copy
 

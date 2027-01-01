@@ -184,16 +184,18 @@ let make (k : kind) dir =
   Syntax.Diag.warning_view := (fun _ -> None);
   let g = Build.generate ~project:Semantic.Project.empty root in
   (* (one whose code holds its file's name, which a program has from where it lies: that is each program's own) *)
-  let placed n = List.exists (fun (n', h, c) -> n = n' && (Build.contains h "\"stdlib/" || Build.contains (Option.value c ~default:"") "\"stdlib/")) g.headers in
+  (* (the text of a source, in however many files) *)
+  let source c = String.concat "" (List.map snd c) in
+  let placed n = List.exists (fun (n', h, c) -> n = n' && (Build.contains h "\"stdlib/" || Build.contains (source c) "\"stdlib/")) g.headers in
   let space = "::" ^ Hir.namespace_of g.root_name ^ "::" in
   List.iter (fun (n, h, c) ->
-      if n <> g.root_name && (Build.contains h space || Build.contains (Option.value c ~default:"") space) then
+      if n <> g.root_name && (Build.contains h space || Build.contains (source c) space) then
         failwith ("internal error: the library's " ^ n ^ " names the class that stands for its users")) g.headers;
   let std n = n <> g.root_name && not (placed n) in
   List.iter (fun (n, h, c) ->
       if std n then begin
         Toolchain.write_file (path (n ^ ".hpp")) h;
-        Option.iter (Toolchain.write_file (path (n ^ ".cpp"))) c;
+        if c <> [] then Toolchain.write_file (path (n ^ ".cpp")) (source c);
         Toolchain.write_file (path (n ^ ".map")) (Build.map_of g.smap n);
         Option.iter (fun d -> Toolchain.write_file (path (n ^ ".declared")) (String.concat "\n" d)) (List.assoc_opt n g.declared)
       end) g.headers;

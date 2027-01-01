@@ -216,17 +216,18 @@ template <class T> T Random::choice(list<T> seq)
 // Shuffle list x in place, and return None.
 template <class T> void Random::shuffle(list<T> x)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, x, (py::shadow::ErasedWide) held);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, x);
 
     for (std::int64_t i = py::len(x).value() - 1; i > 0; i--) {
         Int j = _randbelow(py::small(i + 1));  SNK_CHECK(371);
         // L372: x[i], x[j] = x[j], x[i]
         T item_1 = py::unfilled<T>();
         SNK_REQUIRE(x.item(j, item_1), 372);
+        T unpacked372 = item_1;
+        // L372: x[i], x[j] = x[j], x[i]
         T item_2 = py::unfilled<T>();
         SNK_REQUIRE(x.item(i, item_2), 372);
-        auto held = std::pair<T, T>{item_1, item_2};  SNK_KEEP(held);
-        auto& [unpacked372, unpacked372_2] = held;
+        T unpacked372_2 = item_2;
         x.set_unchecked(i, unpacked372);
         x.set(j, unpacked372_2);
     }
@@ -329,7 +330,10 @@ export namespace snk::random {
 
 // L81: def random() -> float:
 // random() -> x in the interval [0, 1).
-SNK_SMALL double random();
+inline SNK_SMALL double random()
+{
+    return py::random::random();
+}
 
 }  // namespace snk::random
 
@@ -484,7 +488,10 @@ template <class T> list<T> choices(list<T> population, Iterator<double>* weights
 
 // L685: def uniform(a: float, b: float) -> float:
 // Get a random number in the range [a, b) or [a, b] depending on rounding.
-SNK_SMALL double uniform(double a, double b);
+inline SNK_SMALL double uniform(double a, double b)
+{
+    return a + (b - a) * py::random::random();
+}
 
 // L690: def triangular(low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float:
 // Triangular distribution.

@@ -75,7 +75,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    bool_arithmetic::main();  SNK_CHECK_GC(21);
+    bool_arithmetic::main();  SNK_CHECK(21);
 }
 
 // The module's initialisation (bool_arithmetic.py's top): it runs once, at the first import of the

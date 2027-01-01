@@ -54,33 +54,33 @@ f 132 146 27 thrown
 f 160 183 37 one
 185 66 doubled = map(lambda x: x * 2, source)
 191 55 for k in range(7):
-210 56 print(k, looped(one(k)), closed(one(k)), thrown(one(k)))
-223 57 pairs = zip([1, 2], ["a", "b"])
-226 58 for p in outer(pairs):
-232 59 break
-l 230 235
-l 236 237
-239 60 print(next(pairs))
-242 61 numbered = enumerate(["a", "b"])
-245 62 for p in outer(numbered):
-251 63 break
-l 249 254
-l 255 256
-258 64 print(next(numbered))
-261 65 source = gen()
-264 66 doubled = map(lambda x: x * 2, source)
-268 67 for x in outer(doubled):
-274 68 break
-l 272 277
-l 278 279
-281 69 print(next(doubled), next(source))
-284 70 try:
-287 71 for x in outer(one(0)):
-294 72 raise KeyError(x)
-l 291 298
-l 299 300
-l 285 301
-302 74 print("KeyError", e)
-l 302 303
-f 192 304 1 <module>
-308 55 for k in range(7):
+208 56 print(k, looped(one(k)), closed(one(k)), thrown(one(k)))
+221 57 pairs = zip([1, 2], ["a", "b"])
+224 58 for p in outer(pairs):
+230 59 break
+l 228 233
+l 234 235
+237 60 print(next(pairs))
+240 61 numbered = enumerate(["a", "b"])
+243 62 for p in outer(numbered):
+249 63 break
+l 247 252
+l 253 254
+256 64 print(next(numbered))
+259 65 source = gen()
+262 66 doubled = map(lambda x: x * 2, source)
+266 67 for x in outer(doubled):
+272 68 break
+l 270 275
+l 276 277
+279 69 print(next(doubled), next(source))
+282 70 try:
+285 71 for x in outer(one(0)):
+292 72 raise KeyError(x)
+l 289 296
+l 297 298
+l 283 299
+300 74 print("KeyError", e)
+l 300 301
+f 192 302 1 <module>
+306 55 for k in range(7):

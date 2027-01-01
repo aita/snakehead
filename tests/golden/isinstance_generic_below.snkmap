@@ -39,7 +39,7 @@ file isinstance_generic_below.impl.cpp isinstance_generic_below.py
 47 55 return "none"
 f 31 48 50 kind
 51 58 def main() -> None:
-62 59 a: Base[int] = Sub(1, "x")
+58 59 a: Base[int] = Sub(1, "x")
 63 60 print(isinstance(a, Sub), isinstance(a, Fixed), isinstance(a, Base))
 65 61 b: Base[int] = Fixed("x")
 66 62 print(isinstance(b, Sub), isinstance(b, Fixed))

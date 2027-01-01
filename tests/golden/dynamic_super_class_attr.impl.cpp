@@ -28,12 +28,12 @@ str A::run()
 // L20: def run(self):
 str C::run()
 {
-    SNK_DEF("run", 20, str);  SNK_ROOTS(this, (Any) tmp_1, (str) tmp_2);
+    SNK_DEF("run", 20, str);  SNK_ROOTS(this);
 
     // L21: return super().run()
     Any tmp_1 = py::dyn::call(dynamic_super_class_attr::snk_u_Zudyncls_BZd_run, {py::box(this)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
-    str tmp_2 = py::unbox_str(tmp_1, nullptr);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(21);
+            SNK_CHECK(21); SNK_GC_WITH(tmp_1);
+    str tmp_2 = py::unbox_str(tmp_1, nullptr);  SNK_CHECK(21); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -50,7 +50,7 @@ Any make()
     SNK_DEF("make", 3, Any);
 
     // L4: return lambda self: "other"
-    Any tmp_1 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
+    Any tmp_1 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
             static constexpr py::dyn::FuncInfo info{"make.<locals>.<lambda>", ps, 1}; return &info;
@@ -69,7 +69,7 @@ void snk_h_top()
     dynamic_super_class_attr::snk_u_Zudyncls_BZd_run = py::stored_global<Any>(py::dyn::unbound());
 
     // L7: other = make()
-    Any make_1 = dynamic_super_class_attr::make();  SNK_CHECK(7); SNK_GC_WITH(make_1);
+    Any make_1 = dynamic_super_class_attr::make();  SNK_CHECK(7);
     dynamic_super_class_attr::other = py::stored_global<Any>(make_1);  SNK_CHECK(7);
     dynamic_super_class_attr::snk_u_Zudyncls_BZd_run =
             py::stored_global<Any>(dynamic_super_class_attr::other);

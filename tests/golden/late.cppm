@@ -23,13 +23,23 @@ using py::Int, py::list, py::str;
 
 export namespace snk::late {
 
+inline constexpr const char* snk_file_ = "late.py";
+
 inline list<str> WORDS = list<str>::of_object(nullptr);
 
 // L8: def longest() -> int:
 Int longest();
 
 // L12: def count() -> int:
-SNK_SMALL Int count();
+inline SNK_SMALL Int count()
+{
+    SNK_DEF("count", 12, Int);
+
+    // L13: return len(WORDS) + longest()
+    Int tmp_1 = py::len(late::WORDS);  SNK_ROOTS(tmp_1);
+    Int longest_1 = late::longest();  SNK_CHECK(13);
+    return tmp_1 + longest_1;
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

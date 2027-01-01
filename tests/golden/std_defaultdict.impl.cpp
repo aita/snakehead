@@ -55,7 +55,7 @@ list<str> lambda_closure_0::operator()()
     ::snk::collections::defaultdict<Int, list<str>>* out_ =
             py::init_rooted(py::make<::snk::collections::defaultdict<Int, list<str>>>(),
             lambda_closure_0{}, nullptr, Optional<dict<Int, list<str>>>{py::nothing},
-            "<class 'list'>");  SNK_KEEP(out_); SNK_CHECK_GC(16);
+            "<class 'list'>");  SNK_KEEP(out_); SNK_CHECK(16);
     for (str w : words) {  SNK_KEEP(w); SNK_GC_POLL(17);
         // L18: out[len(w)].append(w)
         list<str> _getitem_1 = out_->snk_u_ZuZugetitem_Zu(py::len(w));  SNK_CHECK(18);
@@ -142,8 +142,21 @@ void main()
     SNK_DEF("main", 22, void);
 
     std::uint64_t aug_item82_4_room = 0;
-            SNK_ROOTS_GROUPS(
-                    ((py::stack<::snk::collections::defaultdict<str, Int>>) defaultdict_obj,
+    py::stack<::snk::collections::defaultdict<str, Int>> defaultdict_obj;
+    py::stack<::snk::collections::defaultdict<str, set<Int>>> defaultdict_obj_1;
+    py::stack<::snk::collections::defaultdict<str, Int>> defaultdict_obj_2;
+    py::stack<::snk::collections::defaultdict<str, double>> defaultdict_obj_3;
+    py::stack<::snk::collections::defaultdict<str,
+            ::snk::collections::defaultdict<str, Int>*>> defaultdict_obj_4;
+    py::stack<::snk::collections::defaultdict<Int, P*>> defaultdict_obj_5;
+    py::stack<::snk::collections::defaultdict<str,
+            ::snk::collections::deque<Int>*>> defaultdict_obj_6;
+    py::stack<::snk::collections::defaultdict<str, Int>> defaultdict_obj_7;
+    py::stack<::snk::collections::defaultdict<str, Int>> defaultdict_obj_8;
+    py::stack<::snk::collections::defaultdict<str, Int>> defaultdict_obj_9;
+    py::stack<::snk::collections::defaultdict<str, Int>> defaultdict_obj_10;
+    py::stack<::snk::collections::defaultdict<std::pair<Int, Int>, str>> defaultdict_obj_11;
+            SNK_ROOTS(defaultdict_obj,
                     (py::stack<::snk::collections::defaultdict<str, set<Int>>>) defaultdict_obj_1,
                     (py::stack<::snk::collections::defaultdict<str, Int>>) defaultdict_obj_2,
                     (py::stack<::snk::collections::defaultdict<str, double>>) defaultdict_obj_3,
@@ -160,71 +173,32 @@ void main()
                     (py::stack<::snk::collections::defaultdict<str, Int>>) defaultdict_obj_10,
                     (
                     py::stack<::snk::collections::defaultdict<std::pair<Int, Int>,
-                    str>>) defaultdict_obj_11, (::snk::collections::defaultdict<str, Int>*) d,
-                    (py::shadow::ErasedWide) held, (str) ch, (Int) print_arg1, (list<str>) comp,
-                    (str) elt, (Iterator<str>*) generator_1, (list<str>) print_arg2,
-                    (Optional<Int>) print_arg5, (Int) print_arg6, (str) print_text0,
-                    (::snk::collections::defaultdict<Int, list<str>>*) g, (list<str>) print_arg1_2,
-                    (list<str>) print_arg2_2, (list<Int>) comp_2, (Int) elt_2,
-                    (Iterator<Int>*) generator_2, (list<Int>) print_arg3_2,
-                    (dict<Int, list<str>>) print_arg4_2, (list<str>) before,
-                    (list<str>) aug_item30_4, (Int) k, (py::shadow::ErasedWide) held_2,
-                    (std::pair<Int, list<str>>) item33_8, (Iterator<Int>*) generator_3,
-                    (::snk::collections::defaultdict<str, set<Int>>*) s, (set<Int>) _getitem_2,
-                    (set<Int>) _getitem_3, (Int) snk_u, (Int) snk_u_1, (set<Int>) _getitem_6,
-                    (list<Int>) snk_u_2, (::snk::collections::defaultdict<str, Int>*) f,
-                    (Int) _getitem_7, (Int) _getitem_8,
-                    (::snk::collections::defaultdict<str, double>*) lam,
-                    (
-                    ::snk::collections::defaultdict<str,
-                    ::snk::collections::defaultdict<str, Int>*>*) dd,
+                    str>>) defaultdict_obj_11, (py::shadow::ErasedWide) held, (str) ch,
+                    (Int) print_arg1, (list<str>) comp, (str) elt, (Iterator<str>*) generator_1,
+                    (list<str>) print_arg2, (Optional<Int>) print_arg5, (Int) print_arg6,
+                    (str) print_text0, (::snk::collections::defaultdict<Int, list<str>>*) g,
+                    (list<str>) print_arg1_2, (list<str>) print_arg2_2, (list<Int>) comp_2,
+                    (Int) elt_2, (Iterator<Int>*) generator_2, (list<Int>) print_arg3_2,
+                    (dict<Int, list<str>>) print_arg4_2, (list<str>) before, (Int) k,
+                    (py::shadow::ErasedWide) held_2, (Iterator<Int>*) generator_3,
+                    (set<Int>) _getitem_2, (set<Int>) _getitem_3, (Int) snk_u, (Int) snk_u_1,
+                    (set<Int>) _getitem_6, (Int) _getitem_7, (Int) _getitem_8,
                     (::snk::collections::defaultdict<str, Int>*) object48_4,
                     (::snk::collections::defaultdict<str, Int>*) print_arg0,
                     (::snk::collections::defaultdict<str, Int>*) _getitem_10, (Int) print_arg1_3,
-                    (Int) print_arg2_3, (::snk::collections::defaultdict<Int, P*>*) p,
-                    (P*) _getitem_15,
-                    (::snk::collections::defaultdict<str, ::snk::collections::deque<Int>*>*) q,
+                    (Int) print_arg2_3, (P*) _getitem_15,
                     (::snk::collections::deque<Int>*) _getitem_17,
                     (::snk::collections::deque<Int>*) _getitem_18,
-                    (::snk::collections::defaultdict<str, Int>*) n, (Int) _getitem_20,
-                    (fn<Int()>) default_factory, (::snk::collections::defaultdict<str, Int>*) m,
-                    (::snk::collections::defaultdict<str, Int>*) c),
-                    ((Int) print_arg3_3, (std::pair<str, Int>) print_arg4_3, (Int) print_arg6_2,
+                    (::snk::collections::deque<Int>*) _getitem_19, (Int) _getitem_20,
+                    (fn<Int()>) default_factory, (::snk::collections::defaultdict<str, Int>*) c,
+                    (Int) print_arg3_3, (std::pair<str, Int>) print_arg4_3, (Int) print_arg6_2,
                     (::snk::collections::defaultdict<str, Int>*) print_arg2_5,
-                    (fn<Int()>) default_factory_1, (::snk::collections::defaultdict<str, Int>*) k2,
-                    (fn<Int()>) default_factory_2,
-                    (::snk::collections::defaultdict<str, Int>*) defaultdict_1, (str) key,
-                    (Iterator<str>*) generator_4, (str) tmp_1,
-                    (::snk::collections::defaultdict<std::pair<Int, Int>, str>*) t,
-                    (std::pair<Int, Int>) key82_6, (str) aug_item82_4));
-    py::stack<::snk::collections::defaultdict<str, Int>> defaultdict_obj;
-            SNK_KEEP(defaultdict_obj);
-    py::stack<::snk::collections::defaultdict<str, set<Int>>> defaultdict_obj_1;
-            SNK_KEEP(defaultdict_obj_1);
-    py::stack<::snk::collections::defaultdict<str, Int>> defaultdict_obj_2;
-            SNK_KEEP(defaultdict_obj_2);
-    py::stack<::snk::collections::defaultdict<str, double>> defaultdict_obj_3;
-            SNK_KEEP(defaultdict_obj_3);
-    py::stack<::snk::collections::defaultdict<str,
-            ::snk::collections::defaultdict<str, Int>*>> defaultdict_obj_4;
-            SNK_KEEP(defaultdict_obj_4);
-    py::stack<::snk::collections::defaultdict<Int, P*>> defaultdict_obj_5;
-            SNK_KEEP(defaultdict_obj_5);
-    py::stack<::snk::collections::defaultdict<str,
-            ::snk::collections::deque<Int>*>> defaultdict_obj_6;  SNK_KEEP(defaultdict_obj_6);
-    py::stack<::snk::collections::defaultdict<str, Int>> defaultdict_obj_7;
-            SNK_KEEP(defaultdict_obj_7);
-    py::stack<::snk::collections::defaultdict<str, Int>> defaultdict_obj_8;
-            SNK_KEEP(defaultdict_obj_8);
-    py::stack<::snk::collections::defaultdict<str, Int>> defaultdict_obj_9;
-            SNK_KEEP(defaultdict_obj_9);
-    py::stack<::snk::collections::defaultdict<str, Int>> defaultdict_obj_10;
-            SNK_KEEP(defaultdict_obj_10);
-    py::stack<::snk::collections::defaultdict<std::pair<Int, Int>, str>> defaultdict_obj_11;
-            SNK_KEEP(defaultdict_obj_11);
+                    (fn<Int()>) default_factory_1, (fn<Int()>) default_factory_2, (str) key,
+                    (Iterator<str>*) generator_4, (std::pair<Int, Int>) key82_6,
+                    (str) aug_item82_4);
     ::snk::collections::defaultdict<str, Int>* d =
             py::init_rooted(defaultdict_obj.make(), lambda_closure_1{}, nullptr,
-            Optional<dict<str, Int>>{py::nothing}, "<class 'int'>");  SNK_KEEP(d); SNK_CHECK_GC(23);
+            Optional<dict<str, Int>>{py::nothing}, "<class 'int'>");  SNK_CHECK_GC(23);
     {
         auto&& held = str("hello").each_char();  SNK_KEEP(held); SNK_GC();
         for (str ch : held) {  SNK_KEEP(ch); SNK_GC_POLL(24);
@@ -246,10 +220,10 @@ void main()
     list<str> print_arg2 = comp;  SNK_KEEP(print_arg2); SNK_DROP(comp);
     bool print_arg3 = d->snk_u_ZuZucontains_Zu("h");  SNK_CHECK(26);
     bool print_arg4 = d->snk_u_ZuZucontains_Zu("z");  SNK_CHECK(26);
-    Optional<Int> print_arg5 = d->_dict().get_or_none("z");  SNK_KEEP(print_arg5); SNK_GC();
+    Optional<Int> print_arg5 = d->_dict().get_or_none("z");  SNK_KEEP(print_arg5);
     Int print_arg6 = d->snk_u_ZuZugetitem_Zu("z");  SNK_KEEP(print_arg6); SNK_CHECK(26);
     bool print_arg7 = d->snk_u_ZuZucontains_Zu("z");  SNK_CHECK(26);
-    str print_text0 = d->str_();  SNK_KEEP(print_text0); SNK_DROP(d); SNK_CHECK(26);
+    str print_text0 = d->str_();  SNK_KEEP(print_text0); SNK_CHECK(26);
     py::print(print_text0, print_arg1, print_arg2, print_arg3, print_arg4,
             std_defaultdict::union_text_(print_arg5), print_arg6, print_arg7);
             SNK_DROP(print_arg2, print_arg5, print_text0); SNK_CHECK_GC(26);
@@ -272,9 +246,9 @@ void main()
     py::print(py::text_of(g), print_arg1_2, print_arg2_2, print_arg3_2, print_arg4_2);
             SNK_DROP(print_arg1_2, print_arg2_2, print_arg3_2, print_arg4_2); SNK_CHECK_GC(28);
     list<str> before = g->snk_u_ZuZugetitem_Zu(1);  SNK_KEEP(before); SNK_CHECK(29);
-    list<str> aug_item30_4 = g->snk_u_ZuZugetitem_Zu(1);  SNK_KEEP(aug_item30_4); SNK_CHECK(30);
-    aug_item30_4 += list<str>{"x"};  SNK_KEEP(aug_item30_4); SNK_GC();
-    g->snk_u_ZuZusetitem_Zu(1, aug_item30_4);  SNK_DROP(aug_item30_4); SNK_CHECK(30);
+    list<str> aug_item30_4 = g->snk_u_ZuZugetitem_Zu(1);  SNK_CHECK(30);
+    aug_item30_4 += list<str>{"x"};  SNK_GC_WITH(aug_item30_4);
+    g->snk_u_ZuZusetitem_Zu(1, aug_item30_4);  SNK_CHECK(30);
     before.append("y");
     // L32: print(g[1], before)
     list<str> _getitem_1 = g->snk_u_ZuZugetitem_Zu(1);  SNK_CHECK(32);
@@ -282,7 +256,7 @@ void main()
     Int k;  SNK_KEEP(k);
     {
         auto&& held_2 = g->_dict().items_view();  SNK_KEEP(held_2); SNK_GC();
-        for (std::pair<Int, list<str>> item33_8 : held_2) {  SNK_KEEP(item33_8); SNK_GC_POLL(33);
+        for (std::pair<Int, list<str>> item33_8 : held_2) {  SNK_GC_WITH(item33_8); SNK_POLL(33);
             // L33: for k, v in g.items():
             std::pair<Int, list<str>> values_1 = item33_8;
             k = values_1.first;  SNK_KEEP(k);
@@ -298,11 +272,11 @@ void main()
         py::print_with(" ", " ", k);  SNK_CHECK(36);
     }
             SNK_KEEP(k); SNK_DROP(generator_3); SNK_CHECK(35);
-    py::print(g->_dict().values_view().list(), g->_dict().items_view().list());  SNK_CHECK_GC(37);
+    py::print(g->_dict().values_view().list(), g->_dict().items_view().list());
+            SNK_CHECK_GC(37); SNK_KEEP(defaultdict_obj_1);
     ::snk::collections::defaultdict<str, set<Int>>* s =
             py::init_rooted(defaultdict_obj_1.make(), lambda_closure_2{}, nullptr,
-            Optional<dict<str, set<Int>>>{py::nothing}, "<class 'set'>");
-            SNK_KEEP(s); SNK_CHECK_GC(38);
+            Optional<dict<str, set<Int>>>{py::nothing}, "<class 'set'>");  SNK_CHECK_GC(38);
     // L39: s["a"].add(1)
     set<Int> _getitem_2 = s->snk_u_ZuZugetitem_Zu("a");  SNK_KEEP(_getitem_2); SNK_CHECK(39);
     _getitem_2.add(1);  SNK_DROP(_getitem_2); SNK_GC();
@@ -314,13 +288,12 @@ void main()
     Int snk_u = py::len(_getitem_4);  SNK_KEEP(snk_u);
     set<Int> _getitem_5 = s->snk_u_ZuZugetitem_Zu("b");  SNK_CHECK(41);
     Int snk_u_1 = py::len(_getitem_5);  SNK_KEEP(snk_u_1);
-    set<Int> _getitem_6 = s->snk_u_ZuZugetitem_Zu("a");
-            SNK_KEEP(_getitem_6); SNK_DROP(s); SNK_CHECK(41);
-    list<Int> snk_u_2 = _getitem_6.sorted();  SNK_KEEP(snk_u_2); SNK_DROP(_getitem_6); SNK_GC();
-    py::print(snk_u, snk_u_1, snk_u_2);  SNK_DROP(snk_u_2); SNK_CHECK_GC(41);
+    set<Int> _getitem_6 = s->snk_u_ZuZugetitem_Zu("a");  SNK_KEEP(_getitem_6); SNK_CHECK(41);
+    list<Int> snk_u_2 = _getitem_6.sorted();  SNK_DROP(_getitem_6); SNK_GC_WITH(snk_u_2);
+    py::print(snk_u, snk_u_1, snk_u_2);  SNK_CHECK_GC(41); SNK_KEEP(defaultdict_obj_2);
     ::snk::collections::defaultdict<str, Int>* f =
             py::init_rooted(defaultdict_obj_2.make(), std_defaultdict::seven, nullptr,
-            Optional<dict<str, Int>>{py::nothing}, "<function>");  SNK_KEEP(f); SNK_CHECK_GC(42);
+            Optional<dict<str, Int>>{py::nothing}, "<function>");  SNK_CHECK_GC(42);
     Int aug_item43_4 = f->snk_u_ZuZugetitem_Zu("q");  SNK_CHECK(43);
     aug_item43_4 -= 1;
     f->snk_u_ZuZusetitem_Zu("q", aug_item43_4);  SNK_CHECK(43);
@@ -328,18 +301,18 @@ void main()
     Int _getitem_7 = f->snk_u_ZuZugetitem_Zu("q");  SNK_KEEP(_getitem_7); SNK_CHECK(44);
     Int _getitem_8 = f->snk_u_ZuZugetitem_Zu("r");  SNK_KEEP(_getitem_8); SNK_CHECK(44);
     py::print(_getitem_7, _getitem_8, py::py_eq(f->_as_dict(), dict<str, Int>{{"q", 6}, {"r", 7}}),
-            !py::py_eq(f->_as_dict(), dict<str, Int>{{"q", 6}}));  SNK_DROP(f); SNK_CHECK_GC(44);
+            !py::py_eq(f->_as_dict(), dict<str, Int>{{"q", 6}}));
+            SNK_CHECK_GC(44); SNK_KEEP(defaultdict_obj_3);
     ::snk::collections::defaultdict<str, double>* lam =
             py::init_rooted(defaultdict_obj_3.make(), lambda_closure_3{}, nullptr,
-            Optional<dict<str, double>>{py::nothing}, "<function>");
-            SNK_KEEP(lam); SNK_CHECK_GC(45);
+            Optional<dict<str, double>>{py::nothing}, "<function>");  SNK_CHECK_GC(45);
     // L46: print(lam["x"] * 2)
-    double _getitem_9 = lam->snk_u_ZuZugetitem_Zu("x");  SNK_DROP(lam); SNK_CHECK(46);
-    py::print(_getitem_9 * 2.0);  SNK_GC();
+    double _getitem_9 = lam->snk_u_ZuZugetitem_Zu("x");  SNK_CHECK(46);
+    py::print(_getitem_9 * 2.0);  SNK_GC(); SNK_KEEP(defaultdict_obj_4);
     ::snk::collections::defaultdict<str, ::snk::collections::defaultdict<str, Int>*>* dd =
             py::init_rooted(defaultdict_obj_4.make(), lambda_closure_5{}, nullptr,
             Optional<dict<str, ::snk::collections::defaultdict<str, Int>*>>{py::nothing},
-            "<function>");  SNK_KEEP(dd); SNK_CHECK_GC(47);
+            "<function>");  SNK_CHECK_GC(47);
     ::snk::collections::defaultdict<str, Int>* object48_4 = dd->snk_u_ZuZugetitem_Zu("a");
             SNK_KEEP(object48_4); SNK_CHECK(48);
     Int aug_item48_4 = object48_4->snk_u_ZuZugetitem_Zu("b");  SNK_CHECK(48);
@@ -353,14 +326,13 @@ void main()
     Int print_arg1_3 = _getitem_10->snk_u_ZuZugetitem_Zu("b");
             SNK_KEEP(print_arg1_3); SNK_DROP(_getitem_10); SNK_CHECK(49);
     ::snk::collections::defaultdict<str, Int>* _getitem_11 = dd->snk_u_ZuZugetitem_Zu("c");
-            SNK_DROP(dd); SNK_CHECK(49);
+            SNK_CHECK(49);
     Int print_arg2_3 = _getitem_11->snk_u_ZuZulen_Zu();  SNK_KEEP(print_arg2_3); SNK_CHECK(49);
     py::print(py::text_of(print_arg0), print_arg1_3, print_arg2_3);
-            SNK_DROP(print_arg0); SNK_CHECK_GC(49);
+            SNK_DROP(print_arg0); SNK_CHECK_GC(49); SNK_KEEP(defaultdict_obj_5);
     ::snk::collections::defaultdict<Int, P*>* p =
             py::init_rooted(defaultdict_obj_5.make(), lambda_closure_6{}, nullptr,
-            Optional<dict<Int, P*>>{py::nothing}, "<class '__main__.P'>");
-            SNK_KEEP(p); SNK_CHECK_GC(50);
+            Optional<dict<Int, P*>>{py::nothing}, "<class '__main__.P'>");  SNK_CHECK_GC(50);
     // L51: p[1].n += 3
     P* _getitem_12 = p->snk_u_ZuZugetitem_Zu(1);  SNK_CHECK(51);
     _getitem_12->n = py::counted(_getitem_12->n, 3, "P.n");
@@ -370,13 +342,13 @@ void main()
     P* _getitem_14 = p->snk_u_ZuZugetitem_Zu(2);  SNK_CHECK(52);
     std::int64_t snk_u_4 = _getitem_14->n;
     P* _getitem_15 = p->snk_u_ZuZugetitem_Zu(1);  SNK_KEEP(_getitem_15); SNK_CHECK(52);
-    P* _getitem_16 = p->snk_u_ZuZugetitem_Zu(1);  SNK_DROP(p); SNK_CHECK(52);
+    P* _getitem_16 = p->snk_u_ZuZugetitem_Zu(1);  SNK_CHECK(52);
     bool snk_u_5 = py::same_object(_getitem_15, _getitem_16);  SNK_DROP(_getitem_15);
-    py::print(snk_u_3, snk_u_4, snk_u_5);  SNK_CHECK_GC(52);
+    py::print(snk_u_3, snk_u_4, snk_u_5);  SNK_CHECK_GC(52); SNK_KEEP(defaultdict_obj_6);
     ::snk::collections::defaultdict<str, ::snk::collections::deque<Int>*>* q =
             py::init_rooted(defaultdict_obj_6.make(), lambda_closure_7{}, nullptr,
             Optional<dict<str, ::snk::collections::deque<Int>*>>{py::nothing},
-            "<class 'collections.deque'>");  SNK_KEEP(q); SNK_CHECK_GC(53);
+            "<class 'collections.deque'>");  SNK_CHECK_GC(53);
     // L54: q["a"].append(1)
     ::snk::collections::deque<Int>* _getitem_17 = q->snk_u_ZuZugetitem_Zu("a");
             SNK_KEEP(_getitem_17); SNK_CHECK(54);
@@ -387,13 +359,13 @@ void main()
     _getitem_18->appendleft(0);  SNK_DROP(_getitem_18); SNK_CHECK(55);
     // L56: print(q["a"])
     ::snk::collections::deque<Int>* _getitem_19 = q->snk_u_ZuZugetitem_Zu("a");
-            SNK_DROP(q); SNK_CHECK(56);
-    str _str_1 = _getitem_19->str_();  SNK_CHECK(56);
-    py::print(_str_1);  SNK_CHECK_GC(56);
+            SNK_KEEP(_getitem_19); SNK_CHECK(56);
+    str _str_1 = _getitem_19->str_();  SNK_DROP(_getitem_19); SNK_CHECK(56);
+    py::print(_str_1);  SNK_CHECK_GC(56); SNK_KEEP(defaultdict_obj_7);
     ::snk::collections::defaultdict<str, Int>* n =
             py::init_rooted(defaultdict_obj_7.make(), nullptr, nullptr,
             Optional<dict<str, Int>>{py::some, dict<str, Int>{{"a", 1}}}, "<function>");
-            SNK_KEEP(n); SNK_CHECK_GC(57);
+            SNK_CHECK_GC(57);
     SNK_TRY {
         // L59: print(n["a"], n["b"])
         Int _getitem_20 = n->snk_u_ZuZugetitem_Zu("a");  SNK_KEEP(_getitem_20); SNK_CHECK(59);
@@ -401,13 +373,13 @@ void main()
         py::print(_getitem_20, _getitem_21);  SNK_CHECK_GC(59);
     } SNK_EXCEPT(KeyError, e) {
         py::print("KeyError", py::text_of_exception(e), py::text_of(n));  SNK_CHECK_GC(61);
-    } SNK_END_GUARD  SNK_DROP(n); SNK_PASS();
+    } SNK_END_TRY
     // L62: m = defaultdict(int, {"a": 1})
-    fn<Int()> default_factory = lambda_closure_8{};  SNK_KEEP(default_factory);
+    fn<Int()> default_factory = lambda_closure_8{};  SNK_KEEP(default_factory, defaultdict_obj_8);
     ::snk::collections::defaultdict<str, Int>* m =
             py::init_rooted(defaultdict_obj_8.make(), default_factory, nullptr,
             Optional<dict<str, Int>>{py::some, dict<str, Int>{{"a", 1}}}, "<class 'int'>");
-            SNK_KEEP(m); SNK_DROP(default_factory); SNK_CHECK_GC(62);
+            SNK_DROP(default_factory); SNK_CHECK_GC(62);
     ::snk::collections::defaultdict<str, Int>* c = m->copy();  SNK_KEEP(c); SNK_CHECK(63);
     Int aug_item64_4 = c->snk_u_ZuZugetitem_Zu("b");  SNK_CHECK(64);
     aug_item64_4 += 1;
@@ -430,22 +402,23 @@ void main()
     py::print(py::text_of(m), print_arg1_4, py::text_of(print_arg2_5));
             SNK_DROP(print_arg2_5); SNK_CHECK_GC(69);
     // L70: k2 = defaultdict(int, [("a", 1), ("b", 2)])
-    fn<Int()> default_factory_1 = lambda_closure_9{};  SNK_KEEP(default_factory_1);
+    fn<Int()> default_factory_1 = lambda_closure_9{};
+            SNK_KEEP(default_factory_1, defaultdict_obj_9);
     ::snk::collections::defaultdict<str, Int>* k2 =
             py::init_rooted(defaultdict_obj_9.make(), default_factory_1,
             py::iter_list(list<std::pair<str, Int>>{std::pair<str, Int>{"a", 1},
             std::pair<str, Int>{"b", 2}}), Optional<dict<str, Int>>{py::nothing}, "<class 'int'>");
-            SNK_KEEP(k2); SNK_DROP(default_factory_1); SNK_CHECK_GC(70);
+            SNK_DROP(default_factory_1); SNK_CHECK_GC(70);
     // L71: print(k2, defaultdict(int, a=1, b=2) == k2)
-    fn<Int()> default_factory_2 = lambda_closure_10{};  SNK_KEEP(default_factory_2);
+    fn<Int()> default_factory_2 = lambda_closure_10{};
+            SNK_KEEP(default_factory_2, defaultdict_obj_10);
     ::snk::collections::defaultdict<str, Int>* defaultdict_1 =
             py::init_rooted(defaultdict_obj_10.make(), default_factory_2, nullptr,
             Optional<dict<str, Int>>{py::some, dict<str, Int>{{"a", 1}, {"b", 2}}},
-            "<class 'int'>");
-            SNK_KEEP(defaultdict_1); SNK_DROP(default_factory_2); SNK_CHECK_GC(71);
-    bool eq_2 = defaultdict_1->eq_(k2);  SNK_KEEP(k2); SNK_DROP(defaultdict_1); SNK_CHECK(71);
+            "<class 'int'>");  SNK_DROP(default_factory_2); SNK_CHECK_GC(71);
+    bool eq_2 = defaultdict_1->eq_(k2);  SNK_CHECK(71);
     bool print_arg1_5 = eq_2;
-    py::print(py::text_of(k2), print_arg1_5);  SNK_DROP(k2); SNK_CHECK_GC(71);
+    py::print(py::text_of(k2), print_arg1_5);  SNK_CHECK_GC(71);
     SNK_TRY {
         m->snk_u_ZuZudelitem_Zu("nope");  SNK_CHECK(73);
     } SNK_EXCEPT(KeyError, e) {
@@ -463,22 +436,22 @@ void main()
                 SNK_DROP(generator_4, key); SNK_CHECK(77);
     } SNK_EXCEPT(RuntimeError, e2) {
         // L80: print(e2)
-        str tmp_1 = py::exception_str(e2);  SNK_KEEP(tmp_1); SNK_CHECK_GC(80);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(80);
-    } SNK_END_GUARD  SNK_DROP(m); SNK_PASS();
+        str tmp_1 = py::exception_str(e2);  SNK_CHECK(80); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(80);
+    } SNK_END_TRY  SNK_KEEP(defaultdict_obj_11);
     ::snk::collections::defaultdict<std::pair<Int, Int>, str>* t =
             py::init_rooted(defaultdict_obj_11.make(), lambda_closure_11{}, nullptr,
             Optional<dict<std::pair<Int, Int>, str>>{py::nothing}, "<class 'str'>");
-            SNK_KEEP(t); SNK_CHECK_GC(81);
+            SNK_CHECK_GC(81);
     std::pair<Int, Int> key82_6 = std::pair<Int, Int>{1, 2};  SNK_KEEP(key82_6);
     aug_item82_4_room = 0;
-    str aug_item82_4 = t->snk_u_ZuZugetitem_Zu(key82_6);  SNK_KEEP(aug_item82_4); SNK_CHECK(82);
+    str aug_item82_4 = t->snk_u_ZuZugetitem_Zu(key82_6);  SNK_CHECK(82);
     aug_item82_4 = py::own::append(aug_item82_4, aug_item82_4_room, "ab");
             SNK_KEEP(aug_item82_4); SNK_GC();
     t->snk_u_ZuZusetitem_Zu(key82_6, py::own::share(aug_item82_4, aug_item82_4_room));
             SNK_DROP(aug_item82_4, key82_6); SNK_CHECK(82);
     // L83: print(t)
-    str _str_2 = t->str_();  SNK_DROP(t); SNK_CHECK(83);
+    str _str_2 = t->str_();  SNK_CHECK(83);
     py::print(_str_2);  SNK_CHECK_GC(83);
 }
 
@@ -487,7 +460,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    std_defaultdict::main();  SNK_CHECK_GC(86);
+    std_defaultdict::main();  SNK_CHECK(86);
 }
 
 // The module's initialisation (std_defaultdict.py's top): it runs once, at the first import of the

@@ -1,29 +1,29 @@
 snakehead-sourcemap 1
 file overload_shadowed.cppm overload_shadowed.py
-30 17 def told(y: int | str) -> bool:
-39 18 return isinstance(y, str)
-45 11 def count[T](x: list[T] | dict[str, T], y: int) -> int:
-49 12 mixed: list[int | str] = [1, "a", 2, "b", "c"]
-54 13 texts = [1 for y in mixed if isinstance(y, str)]
-65 14 is_text = {i: isinstance(y, str) for i, y in enumerate(mixed)}
-76 15 any_int = any(isinstance(y, int) for y in mixed)
-86 17 def told(y: int | str) -> bool:
-90 20 return y * 1000 + len(texts) * 100 + sum(1 for v in is_text.values() if v) * 10 + (1 if any_int else 0) + (5 if told("a") else 0) + len(x)
-f 46 112 11 count
-115 17 def told(y: int | str) -> bool:
-124 18 return isinstance(y, str)
-130 11 def count[T](x: list[T] | dict[str, T], y: int) -> int:
-134 12 mixed: list[int | str] = [1, "a", 2, "b", "c"]
-139 13 texts = [1 for y in mixed if isinstance(y, str)]
-150 14 is_text = {i: isinstance(y, str) for i, y in enumerate(mixed)}
-162 15 any_int = any(isinstance(y, int) for y in mixed)
-172 17 def told(y: int | str) -> bool:
-176 20 return y * 1000 + len(texts) * 100 + sum(1 for v in is_text.values() if v) * 10 + (1 if any_int else 0) + (5 if told("a") else 0) + len(x)
-f 131 198 11 count
+29 17 def told(y: int | str) -> bool:
+38 18 return isinstance(y, str)
+44 11 def count[T](x: list[T] | dict[str, T], y: int) -> int:
+48 12 mixed: list[int | str] = [1, "a", 2, "b", "c"]
+53 13 texts = [1 for y in mixed if isinstance(y, str)]
+60 14 is_text = {i: isinstance(y, str) for i, y in enumerate(mixed)}
+71 15 any_int = any(isinstance(y, int) for y in mixed)
+80 17 def told(y: int | str) -> bool:
+84 20 return y * 1000 + len(texts) * 100 + sum(1 for v in is_text.values() if v) * 10 + (1 if any_int else 0) + (5 if told("a") else 0) + len(x)
+f 45 105 11 count
+108 17 def told(y: int | str) -> bool:
+117 18 return isinstance(y, str)
+123 11 def count[T](x: list[T] | dict[str, T], y: int) -> int:
+127 12 mixed: list[int | str] = [1, "a", 2, "b", "c"]
+132 13 texts = [1 for y in mixed if isinstance(y, str)]
+139 14 is_text = {i: isinstance(y, str) for i, y in enumerate(mixed)}
+150 15 any_int = any(isinstance(y, int) for y in mixed)
+159 17 def told(y: int | str) -> bool:
+163 20 return y * 1000 + len(texts) * 100 + sum(1 for v in is_text.values() if v) * 10 + (1 if any_int else 0) + (5 if told("a") else 0) + len(x)
+f 124 184 11 count
 file overload_shadowed.impl.cpp overload_shadowed.py
-24 23 def main() -> None:
-29 24 print(count([1, 2], 3))
-33 25 print(count({"a": 1}, 4))
-f 25 36 23 main
-39 28 main()
-f 40 44 1 <module>
+23 23 def main() -> None:
+28 24 print(count([1, 2], 3))
+31 25 print(count({"a": 1}, 4))
+f 24 34 23 main
+37 28 main()
+f 38 42 1 <module>

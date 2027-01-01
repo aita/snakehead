@@ -9,28 +9,28 @@ file nonlocal_narrowed_lazily.impl.cpp nonlocal_narrowed_lazily.py
 30 8 x = None
 31 9 return 1
 35 5 def outer(x: int | None) -> int:
-41 6 def f() -> int:
-43 11 if x is None:
-44 12 x = 10
-47 13 y = x + f()
+42 6 def f() -> int:
+44 11 if x is None:
+45 12 x = 10
+48 13 y = x + f()
 52 14 return y
 f 36 53 5 outer
 55 21 def f() -> int:
 57 23 x = None
 58 24 return 1
 62 20 def two(x: int | None) -> int:
-68 21 def f() -> int:
-70 26 if x is None:
-71 27 return 0
-74 28 return x + f()
+69 21 def f() -> int:
+71 26 if x is None:
+72 27 return 0
+75 28 return x + f()
 f 63 79 20 two
 81 37 def clear() -> None:
 83 39 x = None
 87 34 def f() -> int:
-92 35 x: int | None = None
-94 37 def clear() -> None:
-96 41 if x is None:
-97 42 x = 3
+93 35 x: int | None = None
+95 37 def clear() -> None:
+97 41 if x is None:
+98 42 x = 3
 100 43 clear()
 102 44 x += 1
 105 45 return x
@@ -38,11 +38,11 @@ f 88 107 34 f
 109 51 def clear() -> None:
 111 53 x = None
 115 48 def g() -> int:
-120 49 x: int | None = None
-122 51 def clear() -> None:
-124 55 if x is None:
-125 56 x = 3
-128 57 x += 1
+121 49 x: int | None = None
+123 51 def clear() -> None:
+125 55 if x is None:
+126 56 x = 3
+129 57 x += 1
 131 58 clear()
 133 59 return x + 1
 f 116 135 48 g

@@ -46,11 +46,10 @@ list<str> job(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, comp, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(comp, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(14);
             // L14: [f"r{i}" for i in range(n)]
@@ -58,7 +57,7 @@ list<str> job(Int n)
             comp.append(value_1, py::Asked{comp_own_1});
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS(comp);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(14);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -72,7 +71,7 @@ list<str> job(Int n)
 // L17: def small(n: int) -> str:
 SNK_SMALL str small(Int n)
 {
-    SNK_DEF_LEAF("small", 17, str);  SNK_ROOTS_IN(py::ctx(), n);
+    SNK_DEF_LEAF("small", 17, str);
 
     // L18: return "s" * n
     str value_1 = str("s") * n;  SNK_CHECK(18);
@@ -82,11 +81,11 @@ SNK_SMALL str small(Int n)
 // L21: def fails(n: int) -> int:
 Int fails(Int n)
 {
-    SNK_DEF("fails", 21, Int);  SNK_ROOTS((str) value_1);
+    SNK_DEF("fails", 21, Int);
 
     if (static_cast<std::int64_t>(n.low_bits() & 1ULL) == 0) {
         // L23: raise ValueError(f"no {n}")
-        str value_1 = py::format("no ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(23);
+        str value_1 = py::format("no ", n);  SNK_CHECK(23); SNK_GC_WITH(value_1);
         SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 23);
     }
     // L24: return [1, 2][n + 5]
@@ -134,18 +133,18 @@ void watch(py::Future<list<str>>* f, list<Int> out_)
 // L43: def take_error(f: Future[int], out: list[str]) -> None:
 void take_error(py::Future<Int>* f, list<str> out_)
 {
-    SNK_DEF("take_error", 43, void);  SNK_ROOTS(f, out_, (str) tmp_1, (str) tmp_2);
+    SNK_DEF("take_error", 43, void);  SNK_ROOTS(f, out_);
 
     SNK_TRY {
         f->result();  SNK_CHECK_GC(45);
         out_.append("nothing");
     } SNK_EXCEPT(ValueError, e) {
         // L48: out.append(str(e))
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(48); SNK_GC_WITH(tmp_1);
         out_.append(tmp_1);
     } SNK_EXCEPT(IndexError, e) {
         // L50: out.append(str(e))
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(50);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(50); SNK_GC_WITH(tmp_2);
         out_.append(tmp_2);
     } SNK_END_TRY
 }
@@ -218,11 +217,11 @@ Int lambda_closure_0::operator()(Int x)
 // L69: def by_result(pool: InterpreterPoolExecutor, xs: list[int]) -> list[int]:
 list<Int> by_result(py::Executor* pool, list<Int> xs)
 {
-    SNK_DEF("by_result", 69, list<Int>);  SNK_ROOTS(pool, (list<Int>) tmp_1);
+    SNK_DEF("by_result", 69, list<Int>);  SNK_ROOTS(pool);
 
     // L70: return sorted(xs, key=lambda x: len(pool.submit(job, x).result()))
     list<Int> tmp_1 = py::sorted_by(xs, lambda_closure_0{pool}, false);
-            SNK_KEEP(tmp_1); SNK_DROP(pool); SNK_CHECK_GC(70);
+            SNK_DROP(pool); SNK_CHECK(70); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -239,15 +238,12 @@ void main()
                     (py::Future<list<str>>*) f, (py::Future<str>*) g, (py::Future<Int>*) e,
                     (list<::snk::threading::Thread*>) comp, (fn<void()>) _call3_1,
                     (fn<void()>) _call2_1, (list<::snk::threading::Thread*>) comp_2,
-                    (fn<void()>) _call2_2, (::snk::threading::Thread*) t_item_1,
-                    (::snk::threading::Thread*) t_item_2, (Int) snk_u, (Int) snk_u_1, (Int) tmp_1,
-                    (Int) snk_u_2, (set<str>) tmp_2, (list<Int>) totals, (list<Int>) made,
+                    (fn<void()>) _call2_2, (Int) snk_u, (Int) snk_u_1, (Int) tmp_1, (Int) snk_u_2,
+                    (set<str>) tmp_2, (list<Int>) totals, (list<Int>) made,
                     (::snk::threading::Lock*) lock, (py::Executor*) executor_2,
                     (list<::snk::threading::Thread*>) comp_3, (fn<void()>) _call4_1,
                     (list<::snk::threading::Thread*>) comp_4, (fn<void()>) _call1_1,
-                    (::snk::threading::Thread*) t_item_3, (list<Int>) comp_5,
-                    (list<Int>) by_result_1, (list<Int>) comp_6,
-                    (::snk::threading::Thread*) t_item_4);
+                    (list<Int>) by_result_1, (list<Int>) comp_6);
     py::Executor* executor = py::make_executor(2);  SNK_KEEP(executor); SNK_CHECK_GC(77);
     py::Executor* pool;
     list<::snk::threading::Thread*> ts = py::unset<list<::snk::threading::Thread*>>();
@@ -309,11 +305,11 @@ void main()
                 }
                         SNK_DROP(e);
                 ts += comp_2;  SNK_KEEP(ts); SNK_DROP(comp_2);
-                for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
+                for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t_item_1);
                     t = t_item_1;  SNK_KEEP(t); SNK_POLL(85);
                     t->start();  SNK_CHECK(86);
                 }
-                for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
+                for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t_item_2);
                     t = t_item_2;  SNK_KEEP(t); SNK_POLL(87);
                     t->join(Optional<double>{py::nothing});  SNK_CHECK(88);
                 }
@@ -371,22 +367,22 @@ void main()
             }
         }
         ts += comp_4;  SNK_KEEP(ts); SNK_DROP(comp_4); SNK_GC();
-        for (::snk::threading::Thread* t_item_3 : ts) {  SNK_KEEP(t_item_3); SNK_GC();
+        for (::snk::threading::Thread* t_item_3 : ts) {  SNK_GC_WITH(t_item_3);
             t = t_item_3;  SNK_KEEP(t); SNK_POLL(98);
             t->start();  SNK_CHECK(99);
         }
         // L100: print(by_result(pool, [(i * 37) % 41 for i in range(41)]) == [i for i in
         //         range(41)])
-        list<Int> comp_5 = list<Int>::to_fill();  SNK_KEEP(comp_5);
+        list<Int> comp_5 = list<Int>::to_fill();
         py::ListNote comp_own_1 = comp_5.look();
-        for (std::int64_t i = 0; i < 41; i++) {  SNK_GC();
+        for (std::int64_t i = 0; i < 41; i++) {  SNK_GC_WITH(comp_5);
             comp_5.append(py::small(py::mod64(i * 37, 41)), py::Asked{comp_own_1});
         }
         list<Int> by_result_1 = threads_futures::by_result(pool, comp_5);
-                SNK_KEEP(by_result_1); SNK_DROP(comp_5); SNK_CHECK(100);
+                SNK_KEEP(by_result_1); SNK_CHECK(100);
         list<Int> comp_6 = py::range_list(0, 41, 1);  SNK_KEEP(comp_6); SNK_GC();
         py::print(py::py_eq(by_result_1, comp_6));  SNK_DROP(by_result_1, comp_6); SNK_GC();
-        for (::snk::threading::Thread* t_item_4 : ts) {  SNK_KEEP(t_item_4); SNK_GC();
+        for (::snk::threading::Thread* t_item_4 : ts) {  SNK_GC_WITH(t_item_4);
             t = t_item_4;  SNK_KEEP(t); SNK_POLL(101);
             t->join(Optional<double>{py::nothing});  SNK_CHECK(102);
         }
@@ -402,7 +398,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 }
 
 // The module's initialisation (threads_futures.py's top): it runs once, at the first import of the

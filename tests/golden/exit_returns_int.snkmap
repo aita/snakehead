@@ -36,31 +36,31 @@ l 95 103
 109 46 return n
 f 89 110 40 tries
 113 49 def text(s: str) -> str:
-119 50 with Text(s):
-123 51 raise KeyError(s)
-l 121 124
-126 50 with Text(s):
-127 52 return "after " + s
-f 114 128 49 text
-131 55 t = Tries(3)
-137 56 for _ in range(4):
-142 57 try:
-144 58 print(tries(t))
-l 143 146
-147 60 print("out", e)
-l 147 148
-152 61 print(text("x"))
-154 62 try:
-155 63 text("")
-l 155 156
-157 65 print("out", e)
-l 157 158
-160 66 items = Items()
-162 67 items.seen.append("first")
-163 68 with items:
-167 69 raise OSError("second")
-l 165 168
-170 68 with items:
-171 70 print(items.seen)
-f 132 172 1 <module>
-176 55 t = Tries(3)
+118 50 with Text(s):
+122 51 raise KeyError(s)
+l 120 123
+125 50 with Text(s):
+126 52 return "after " + s
+f 114 127 49 text
+130 55 t = Tries(3)
+136 56 for _ in range(4):
+141 57 try:
+143 58 print(tries(t))
+l 142 145
+146 60 print("out", e)
+l 146 147
+151 61 print(text("x"))
+153 62 try:
+154 63 text("")
+l 154 155
+156 65 print("out", e)
+l 156 157
+159 66 items = Items()
+161 67 items.seen.append("first")
+162 68 with items:
+166 69 raise OSError("second")
+l 164 167
+169 68 with items:
+170 70 print(items.seen)
+f 131 171 1 <module>
+175 55 t = Tries(3)

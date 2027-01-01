@@ -54,8 +54,7 @@ SNK_SMALL void KindError::init_(Kind kind, std::pair<Int, Int> where)
 // L31: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 31, void);
-    SNK_ROOTS((KindError*) kinderror_1, (Kind) print_arg0, (str) print_arg2);
+    SNK_DEF("main", 31, void);  SNK_ROOTS((Kind) print_arg0, (str) print_arg2);
 
     SNK_TRY {
         // L33: raise ParseError(Pos(1, 2), ["a", "b"])
@@ -66,7 +65,7 @@ void main()
     SNK_TRY {
         // L37: raise KindError(Kind.PARSE, (3, 4))
         KindError* kinderror_1 = py::init_rooted(py::make<KindError>(), Kind::PARSE,
-                std::pair<Int, Int>{3, 4});  SNK_KEEP(kinderror_1); SNK_CHECK_GC(37);
+                std::pair<Int, Int>{3, 4});  SNK_CHECK(37);
         SNK_RAISE(kinderror_1, 37);
     } SNK_EXCEPT(KindError, k) {
         // L39: print(k.kind, k, repr(k), len(k.args))
@@ -83,7 +82,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    exception_args_unboxed::main();  SNK_CHECK_GC(42);
+    exception_args_unboxed::main();  SNK_CHECK(42);
 }
 
 // The module's initialisation (exception_args_unboxed.py's top): it runs once, at the first import

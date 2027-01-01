@@ -60,24 +60,23 @@ SNK_SMALL bytes pick(Int k)
 bytes joined(Int rounds)
 {
     SNK_DEF("joined", 22, bytes);
-    SNK_ROOTS(rounds, (bytes) out_, (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (bytes) piece);
 
-    bytes out_ = py::bytes_literal<"">();  SNK_KEEP(out_); SNK_GC();
+    bytes out_ = py::bytes_literal<"">();
     // L24: for k in range(rounds):
     //          out += pick(k) + b"|"
     //          piece = b"some bytes"
     //          if piece.startswith(b"some") and b"\0" not in piece:
     //              out += piece[k % 5 : 7]
     Int k_from_1 = Int(0);
-    Int k_to_1 = rounds;  SNK_DROP(rounds);
+    Int k_to_1 = rounds;
     std::int64_t k_a_1 = 0;
     std::int64_t k_b_1 = 0;
     bool k_cut_1 = false;
     py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
     if (k_cut_1) {
         py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
-                SNK_KEEP(k_range_1); SNK_GC();
-        Int k_big_1;  SNK_KEEP(k_big_1);
+                SNK_GC_WITH(rounds, out_, k_from_1, k_to_1, k_range_1);
+        Int k_big_1;  SNK_ROOTS(out_, k_range_1, k_big_1, (bytes) piece);
         for (; k_range_1.next(k_big_1); ) {
                     SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1); SNK_GC_POLL(24);
             out_ += bytes_literals::pick(k_big_1) + py::bytes_literal<"|">();  SNK_KEEP(out_);
@@ -89,7 +88,7 @@ bytes joined(Int rounds)
                     SNK_DROP(piece);
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS(out_, (bytes) piece);
         for (std::int64_t k = k_a_1; k < k_b_1; ) {  SNK_GC_POLL(24);
             const std::int64_t k_end_1 = py::range_block_end(k, k_b_1, 1);
             for (; k < k_end_1; k++) {  SNK_GC();
@@ -121,19 +120,19 @@ SNK_SMALL str in_a_job(Int rounds)
 void main()
 {
     SNK_DEF("main", 37, void);
-    SNK_ROOTS((py::stack<Packet>) packet_obj, (py::stack<Packet>) packet_obj_1, (Int) snk_u,
-            (Int) item_1, (bytes) joined_1, (list<bytes>) comp, (list<bytes>) kept,
-            (list<bytes>) comp_2, (list<bytes>) garbage, (Int) item_2, (Int) item_3, (Int) snk_u_1,
-            (dict<bytes, Int>) comp_3, (Packet*) p, (bytearray) changed, (py::Executor*) executor,
-            (py::Executor*) pool, (list<py::Future<str>*>) comp_4, (list<py::Future<str>*>) jobs,
-            (list<str>) comp_5, (py::Future<str>*) j);
 
-    py::stack<Packet> packet_obj;  SNK_KEEP(packet_obj);
-    py::stack<Packet> packet_obj_1;  SNK_KEEP(packet_obj_1);
+    py::stack<Packet> packet_obj;
+    py::stack<Packet> packet_obj_1;
     // L38: print(MAGIC, len(MAGIC), MAGIC[0], MAGIC[1:4])
-    Int snk_u = py::len(bytes_literals::MAGIC);  SNK_KEEP(snk_u);
+    Int snk_u = py::len(bytes_literals::MAGIC);
     Int item_1{};
-    SNK_REQUIRE(bytes_literals::MAGIC.item(0, item_1), 38);  SNK_KEEP(item_1);
+    SNK_REQUIRE(bytes_literals::MAGIC.item(0, item_1), 38);
+            SNK_ROOTS((py::stack<Packet>) packet_obj, (py::stack<Packet>) packet_obj_1, snk_u,
+                    item_1, (bytes) joined_1, (list<bytes>) comp, (list<bytes>) kept, (Int) item_2,
+                    (Int) item_3, (Int) snk_u_1, (dict<bytes, Int>) comp_3, (Packet*) p,
+                    (bytearray) changed, (py::Executor*) executor, (py::Executor*) pool,
+                    (list<py::Future<str>*>) comp_4, (list<py::Future<str>*>) jobs,
+                    (list<str>) comp_5, (py::Future<str>*) j);
     py::print(bytes_literals::MAGIC, snk_u, item_1, bytes_literals::MAGIC.slice(1, 4));
             SNK_CHECK_GC(38);
     // L39: print(joined(9))
@@ -150,12 +149,12 @@ void main()
     for (std::int64_t _ = 0; _ < 3; ) {  SNK_GC_POLL(41);
         const std::int64_t _end_1 = py::range_block_end(_, 3, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
-            list<bytes> comp_2 = list<bytes>::to_fill();  SNK_KEEP(comp_2);
-            for (std::int64_t ZuZu42_18 = 0; ZuZu42_18 < 2000; ZuZu42_18++) {  SNK_GC();
+            list<bytes> comp_2 = list<bytes>::to_fill();
+            for (std::int64_t ZuZu42_18 = 0; ZuZu42_18 < 2000; ZuZu42_18++) {  SNK_GC_WITH(comp_2);
                 comp_2.append(py::bytes_literal<"x">() * 1000);
             }
-            list<bytes> garbage = comp_2;  SNK_KEEP(garbage); SNK_DROP(comp_2);
-            kept.append(garbage[-1].slice(0, 2));  SNK_DROP(garbage);
+            list<bytes> garbage = comp_2;
+            kept.append(garbage[-1].slice(0, 2));
         }
     }
     py::print(kept, kept.unchecked(0) == kept.unchecked(3),
@@ -176,12 +175,12 @@ void main()
             comp_3.set(bytes_literals::pick(py::small(k_2)), k_2);
         }
     }
-    py::print(item_2, item_3, snk_u_1, comp_3);  SNK_CHECK_GC(45);
-    Packet* p = py::init_rooted(packet_obj.make(), py::bytes_literal<"h">(),
-            py::bytes_literal<"\377\000\"\?\\">());  SNK_KEEP(p); SNK_GC();
+    py::print(item_2, item_3, snk_u_1, comp_3);  SNK_CHECK_GC(45); SNK_KEEP(packet_obj);
+    Packet* p = py::init_fresh(packet_obj.make(), py::bytes_literal<"h">(),
+            py::bytes_literal<"\377\000\"\?\\">());  SNK_KEEP(p); SNK_GC(); SNK_KEEP(packet_obj_1);
     // L47: print(p, p == Packet(b"h", b"\xff\0\"?\\"), hash(p.body) == hash(b"\xff\0\"?\\"))
     bool print_arg1 =
-            p->eq_(py::init_rooted(packet_obj_1.make(), py::bytes_literal<"h">(),
+            p->eq_(py::init_fresh(packet_obj_1.make(), py::bytes_literal<"h">(),
             py::bytes_literal<"\377\000\"\?\\">()));  SNK_GC();
     bool print_arg2 = py::hash_bytes(p->body) ==
             py::hash_bytes(py::bytes_literal<"\377\000\"\?\\">());  SNK_GC();
@@ -224,10 +223,10 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     bytes_literals::MAGIC = py::stored_global<bytes>(
-            py::bytes_literal<"\211PNG\015\012\032\012">());  SNK_GC();
+            py::bytes_literal<"\211PNG\015\012\032\012">());
     bytes_literals::TABLE = py::stored_global<dict<bytes, Int>>(
             dict<bytes, Int>{{py::bytes_literal<"one">(), 1}, {py::bytes_literal<"\000">(), 0},
-            {py::bytes_literal<"">(), -1}});  SNK_GC();
+            {py::bytes_literal<"">(), -1}});
 }
 
 // The module's initialisation (bytes_literals.py's top): it runs once, at the first import of the

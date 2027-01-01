@@ -96,11 +96,10 @@ SNK_SMALL dict<str, Int> rebind_dict(Box* box)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((C*) c_1, (set<Int>) old_1, (set<Int>) item_1, (Box*) box_1, (set<Int>) old_2,
-            (set<Int>) rebind_set_1, (list<Int>) old_3, (list<Int>) rebind_list_1,
-            (list<Int>) old_4, (dict<str, Int>) old_5, (dict<str, Int>) rebind_dict_1,
-            (list<Int>) old_6, (list<Int>) old_7, (set<Int>) old_8, (set<Int>) old_9,
-            (list<Int>) snk_u, (set<Int>) item_6);
+    SNK_ROOTS((set<Int>) old_1, (set<Int>) item_1, (set<Int>) old_2, (set<Int>) rebind_set_1,
+            (list<Int>) old_3, (list<Int>) old_4, (dict<str, Int>) old_5,
+            (dict<str, Int>) rebind_dict_1, (set<Int>) old_8, (set<Int>) old_9, (list<Int>) snk_u,
+            (set<Int>) item_6);
 
     set_aug_in_place::s = py::stored_global<set<Int>>(py::set_constant<Int>({1, 2, 3}));  SNK_GC();
     set_aug_in_place::a = py::stored_global<set<Int>>(set_aug_in_place::s);
@@ -142,8 +141,8 @@ void snk_h_top()
     set_aug_in_place::x = py::stored_global<set<Int>>(set_aug_in_place::x);
     py::print(set_aug_in_place::x.sorted());  SNK_CHECK_GC(28);
     // L34: c = C()
-    C* c_1 = py::init_rooted(py::make<C>());  SNK_KEEP(c_1); SNK_CHECK_GC(34);
-    set_aug_in_place::c = py::stored_global<C*>(c_1);  SNK_DROP(c_1); SNK_CHECK(34);
+    C* c_1 = py::init_rooted(py::make<C>());  SNK_CHECK(34);
+    set_aug_in_place::c = py::stored_global<C*>(c_1);  SNK_CHECK(34);
     set_aug_in_place::al = py::stored_global<set<Int>>(set_aug_in_place::c->s);
     set_aug_in_place::c->s |= set<Int>{2};  SNK_GC();
     py::print(set_aug_in_place::al.sorted());  SNK_CHECK_GC(37);
@@ -203,8 +202,8 @@ void snk_h_top()
     set_aug_in_place::local(list<Int>{1, 2, 3});  SNK_CHECK(94);
 
     // L105: box = Box()
-    Box* box_1 = py::init_rooted(py::make<Box>());  SNK_KEEP(box_1); SNK_CHECK_GC(105);
-    set_aug_in_place::box = py::stored_global<Box*>(box_1);  SNK_DROP(box_1); SNK_CHECK(105);
+    Box* box_1 = py::init_rooted(py::make<Box>());  SNK_CHECK(105);
+    set_aug_in_place::box = py::stored_global<Box*>(box_1);  SNK_CHECK(105);
 
     set_aug_in_place::old_s = py::stored_global<set<Int>>(set_aug_in_place::box->s);
     // L124: box.s |= rebind_set(box)
@@ -218,9 +217,8 @@ void snk_h_top()
     set_aug_in_place::old_items = py::stored_global<list<Int>>(set_aug_in_place::box->items);
     // L127: box.items += rebind_list(box)
     list<Int> old_3 = set_aug_in_place::box->items;  SNK_KEEP(old_3);
-    list<Int> rebind_list_1 = set_aug_in_place::rebind_list(set_aug_in_place::box);
-            SNK_KEEP(rebind_list_1); SNK_CHECK(127);
-    old_3 += rebind_list_1;  SNK_KEEP(old_3); SNK_DROP(rebind_list_1); SNK_GC();
+    list<Int> rebind_list_1 = set_aug_in_place::rebind_list(set_aug_in_place::box);  SNK_CHECK(127);
+    old_3 += rebind_list_1;  SNK_KEEP(old_3); SNK_GC();
     set_aug_in_place::box->items = old_3;  SNK_DROP(old_3);
     py::print(set_aug_in_place::box->items, set_aug_in_place::old_items);  SNK_CHECK_GC(128);
     set_aug_in_place::old_items = py::stored_global<list<Int>>(set_aug_in_place::box->items);
@@ -244,15 +242,15 @@ void snk_h_top()
             list<list<Int>>{list<Int>{1}, list<Int>{2}});
     set_aug_in_place::row0 = py::stored_global<list<Int>>(set_aug_in_place::rows.unchecked(0));
     // L139: rows[0] += [9]
-    list<Int> old_6 = set_aug_in_place::rows.unchecked(0);  SNK_KEEP(old_6);
-    old_6 += list<Int>{9};  SNK_KEEP(old_6); SNK_GC();
-    set_aug_in_place::rows.set_unchecked(0, old_6);  SNK_DROP(old_6);
+    list<Int> old_6 = set_aug_in_place::rows.unchecked(0);
+    old_6 += list<Int>{9};  SNK_GC_WITH(old_6);
+    set_aug_in_place::rows.set_unchecked(0, old_6);
     // L140: rows[1] *= 2
     list<Int> item_2 = py::unfilled<list<Int>>();
     SNK_REQUIRE(set_aug_in_place::rows.item(1, item_2), 140);
-    list<Int> old_7 = item_2;  SNK_KEEP(old_7);
-    old_7 *= 2;  SNK_KEEP(old_7); SNK_CHECK(140);
-    SNK_REQUIRE(set_aug_in_place::rows.put(1, old_7), 140);  SNK_DROP(old_7); SNK_GC();
+    list<Int> old_7 = item_2;
+    old_7 *= 2;  SNK_CHECK(140);
+    SNK_REQUIRE(set_aug_in_place::rows.put(1, old_7), 140);  SNK_GC();
     py::print(set_aug_in_place::rows, set_aug_in_place::row0);  SNK_CHECK_GC(141);
     set_aug_in_place::dd = py::stored_global<dict<str, set<Int>>>(
             dict<str, set<Int>>{{"k", set<Int>{1}}});

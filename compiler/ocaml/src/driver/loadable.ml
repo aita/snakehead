@@ -7,6 +7,8 @@
    names that the program's linker keeps for it, and shares the layouts, the inline functions and the templates of its headers. So the two are
    compiled by the same compiler with the same options from the same runtime, which the key says that each has in it. *)
 
+module Unix = Host_unix
+
 (* The system's own name for a library, which CPython takes for no module (docs/design/libraries.md, 5.2); as runtime/vm/loading.inc has it *)
 let file_name name = if Sys.win32 then name ^ ".dll" else if Lazy.force Toolchain.elf then "lib" ^ name ^ ".so" else "lib" ^ name ^ ".dylib"
 
@@ -17,9 +19,9 @@ let mark = "\nsnakehead-module-key\n"
 let key_of path =
   if not (Sys.file_exists path) then None else
     let text = In_channel.with_open_bin path In_channel.input_all in
-    match Str.search_forward (Str.regexp_string mark) text 0 with
-    | exception Not_found -> None
-    | at -> let from = at + String.length mark in
+    match Syntax.Find.first mark text 0 with
+    | None -> None
+    | Some at -> let from = at + String.length mark in
       Some (String.split_on_char '\n' (String.sub text from (String.index_from text from '\000' - from)) |> List.filter (fun l -> not (String.starts_with ~prefix:"source " l)))
 
 (* What stands in the way of the library of [name] in [dir]: on Linux CPython would take it for the module lib[name]; and a library that is not
@@ -35,9 +37,9 @@ let check_place ~dir name =
                       path (Filename.concat dir f) other)) [ other ^ ".py"; other ];
   if Sys.file_exists path then
     let text = In_channel.with_open_bin path In_channel.input_all in
-    match Str.search_forward (Str.regexp_string mark) text 0 with
-    | _ -> ()
-    | exception Not_found -> failwith (Printf.sprintf "build --lib: %s is there already, and is no library of Snakehead's: it is not written over" path)
+    match Syntax.Find.first mark text 0 with
+    | Some _ -> ()
+    | None -> failwith (Printf.sprintf "build --lib: %s is there already, and is no library of Snakehead's: it is not written over" path)
 
 (* What a module's units are compiled with beside a program's. The state of a thread is the program's (errors.hpp, gc.hpp: SNAKEHEAD_NATIVE_MODULE),
    which was there when the thread began: reached without a call *)

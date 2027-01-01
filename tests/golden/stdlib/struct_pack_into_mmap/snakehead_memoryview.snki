@@ -101,4 +101,4 @@ class memoryview: heap
 def memoryview___iter__(self: memoryview) -> Iterator[int]: generator; may raise ValueError, ZeroDivisionError, IndexError, Exception; may allocate; escapes self
 def memoryview___reversed__(self: memoryview) -> Iterator[int]: generator; may raise ValueError, ZeroDivisionError, IndexError, Exception; may allocate; escapes self
 def $init() -> None: may allocate
-cpp-interface 62a53263c17fd005bfe5697bd64ea26e
+cpp-interface 1bc72ceafc272ed041a008c6c9985deb

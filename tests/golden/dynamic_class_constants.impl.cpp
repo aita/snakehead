@@ -28,12 +28,11 @@ std::variant<double, Int> Below::twice()
 {
     SNK_DEF("twice", 37, std::variant<double, Int>);
 
-    static constinit const py::dyn::Site site_unit_1{"unit"};
-            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_unit_1{"unit"};  SNK_ROOTS(this, (Any) tmp_1);
     // L38: return self.unit * 2
     Any tmp_1 = py::dyn::getattr(site_unit_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
     Any tmp_2 = py::dyn::mul(tmp_1, py::box(Int(2)));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(38);
+            SNK_DROP(tmp_1); SNK_CHECK(38); SNK_GC_WITH(tmp_2);
     std::variant<double, Int> tmp_3 = py::num::read(tmp_2);  SNK_CHECK(38);
     return tmp_3;
 }
@@ -43,11 +42,10 @@ SNK_SMALL Int Own::get()
 {
     SNK_DEF("get", 55, Int);
 
-    static constinit const py::dyn::Site site_rate_1{"rate"};
-            SNK_ROOTS(this, (Any) tmp_1, (Int) tmp_2);
+    static constinit const py::dyn::Site site_rate_1{"rate"};  SNK_ROOTS(this);
     // L56: return self.rate + 1
-    Any tmp_1 = py::dyn::getattr(site_rate_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
-    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(56);
+    Any tmp_1 = py::dyn::getattr(site_rate_1, py::box(this));  SNK_CHECK(56); SNK_GC_WITH(tmp_1);
+    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_CHECK(56); SNK_GC_WITH(tmp_2);
     return tmp_2 + 1;
 }
 
@@ -59,16 +57,15 @@ Int Itself::spend()
     static constinit const py::dyn::Site site_turns_1{"turns"};
     static constinit const py::dyn::Site site_turns_2{"turns"};
     static constinit const py::dyn::Site site_turns_3{"turns"};
-            SNK_ROOTS(this, (Any) tmp_1, (Int) aug_item86_8, (Any) tmp_2, (Int) tmp_3);
+            SNK_ROOTS(this, (Int) aug_item86_8);
     // L86: self.turns -= 1
-    Any tmp_1 = py::dyn::getattr(site_turns_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(86);
-    Int aug_item86_8 = py::unbox_int(tmp_1, nullptr);
-            SNK_KEEP(aug_item86_8); SNK_DROP(tmp_1); SNK_CHECK_GC(86);
+    Any tmp_1 = py::dyn::getattr(site_turns_1, py::box(this));  SNK_CHECK(86); SNK_GC_WITH(tmp_1);
+    Int aug_item86_8 = py::unbox_int(tmp_1, nullptr);  SNK_KEEP(aug_item86_8); SNK_CHECK_GC(86);
     aug_item86_8 -= 1;  SNK_KEEP(aug_item86_8);
     py::dyn::setattr(site_turns_2, py::box(this), py::box(aug_item86_8));  SNK_CHECK_GC(86);
     // L87: return self.turns
-    Any tmp_2 = py::dyn::getattr(site_turns_3, py::box(this));  SNK_KEEP(tmp_2); SNK_CHECK_GC(87);
-    Int tmp_3 = py::unbox_int(tmp_2, nullptr);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(87);
+    Any tmp_2 = py::dyn::getattr(site_turns_3, py::box(this));  SNK_CHECK(87); SNK_GC_WITH(tmp_2);
+    Int tmp_3 = py::unbox_int(tmp_2, nullptr);  SNK_CHECK(87); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -77,12 +74,11 @@ SNK_SMALL std::variant<Int, str> Given::show()
 {
     SNK_DEF("show", 97, std::variant<Int, str>);
 
-    static constinit const py::dyn::Site site_mark_1{"mark"};
-            SNK_ROOTS(this, (Any) tmp_1, (std::variant<Int, str>) tmp_2);
+    static constinit const py::dyn::Site site_mark_1{"mark"};  SNK_ROOTS(this);
     // L98: return self.mark
-    Any tmp_1 = py::dyn::getattr(site_mark_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(98);
+    Any tmp_1 = py::dyn::getattr(site_mark_1, py::box(this));  SNK_CHECK(98); SNK_GC_WITH(tmp_1);
     std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(98);
+            SNK_CHECK(98); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -126,15 +122,15 @@ str Draw::text()
     SNK_DEF("text", 26, str);
 
     static constinit const py::dyn::Site site_label_1{"label"};
-            SNK_ROOTS(this, (Any) tmp_1, (Int) tmp_2, (str) tmp_3, (Any) tmp_4, (str) tmp_5);
+            SNK_ROOTS(this, (Any) tmp_1, (Int) tmp_2, (str) tmp_3);
     // L27: return self.label + str(self.big + 1)
     Any tmp_1 = py::dyn::getattr(site_label_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
     Int tmp_2 = py::unbox_int(dynamic_class_constants::snk_u_Zudyncls_DrawZd_big, nullptr);
             SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
     str tmp_3 = py::to_str(tmp_2 + 1);  SNK_KEEP(tmp_3); SNK_CHECK_GC(27);
     Any tmp_4 = py::dyn::add(tmp_1, py::box(tmp_3));
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_1, tmp_3); SNK_CHECK_GC(27);
-    str tmp_5 = py::unbox_str(tmp_4, nullptr);  SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(27);
+            SNK_DROP(tmp_1, tmp_3); SNK_CHECK(27); SNK_GC_WITH(tmp_4);
+    str tmp_5 = py::unbox_str(tmp_4, nullptr);  SNK_CHECK(27); SNK_GC_WITH(tmp_5);
     return tmp_5;
 }
 
@@ -155,11 +151,10 @@ Int Counted::count()
 {
     SNK_DEF("count", 73, Int);
 
-    static constinit const py::dyn::Site site_made_1{"made"};
-            SNK_ROOTS(this, (Any) tmp_1, (Int) tmp_2);
+    static constinit const py::dyn::Site site_made_1{"made"};  SNK_ROOTS(this);
     // L74: return self.made
-    Any tmp_1 = py::dyn::getattr(site_made_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(74);
-    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(74);
+    Any tmp_1 = py::dyn::getattr(site_made_1, py::box(this));  SNK_CHECK(74); SNK_GC_WITH(tmp_1);
+    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_CHECK(74); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -170,14 +165,7 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_rate_1{"rate"};
     static constinit const py::dyn::Site site_rate_2{"rate"};
-            SNK_ROOTS((py::stack<Counted>) counted_obj, (Any) snk_u, (Any) tmp_1, (Any) tmp_2,
-                    (Any) snk_u_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (list<Any>) comp,
-                    (Any) snk_u_2, (str) text_1, (str) snk_u_3, (std::variant<double, Int>) twice_1,
-                    (std::variant<double, Int>) twice_2, (std::variant<double, Int>) twice_3,
-                    (Int) get_1, (Counted*) counted_1, (Int) count_1, (Counted*) counted_2,
-                    (Int) count_2, (Int) spend_1, (Int) spend_2, (Int) tmp_9,
-                    (std::variant<Int, str>) show_1, (std::variant<Int, str>) show_2);
-    py::stack<Counted> counted_obj;  SNK_KEEP(counted_obj);
+    py::stack<Counted> counted_obj;
     static constinit const py::dyn::Site site_mark_1{"mark"};
     dynamic_class_constants::snk_u_Zudyncls_DrawZd_BITS =
             py::stored_global<Any>(py::dyn::unbound());
@@ -201,19 +189,23 @@ void snk_h_top()
     dynamic_class_constants::snk_u_Zudyncls_DrawZd_BITS = py::stored_global<Any>(py::box(Int(32)));
             SNK_GC();
     // L8: top = (1 << (BITS - 2)) + ((1 << (BITS - 2)) - 1)
-    Any snk_u = py::box(Int(1));  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u = py::box(Int(1));  SNK_GC_WITH(snk_u);
+            SNK_ROOTS((py::stack<Counted>) counted_obj, snk_u, (Any) tmp_2, (Any) snk_u_1,
+                    (Any) tmp_4, (list<Any>) comp, (Any) snk_u_2, (str) text_1,
+                    (std::variant<double, Int>) twice_1, (std::variant<double, Int>) twice_2,
+                    (std::variant<double, Int>) twice_3, (Int) get_1, (Int) count_1,
+                    (Counted*) counted_2, (Int) count_2, (Int) spend_1, (Int) spend_2, (Int) tmp_9,
+                    (std::variant<Int, str>) show_1, (std::variant<Int, str>) show_2);
     Any tmp_1 = py::dyn::sub(dynamic_class_constants::snk_u_Zudyncls_DrawZd_BITS, py::box(Int(2)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
-    Any tmp_2 = py::dyn::lshift(snk_u, tmp_1);
-            SNK_KEEP(tmp_2); SNK_DROP(snk_u, tmp_1); SNK_CHECK(8);
+            SNK_CHECK(8); SNK_GC_WITH(tmp_1);
+    Any tmp_2 = py::dyn::lshift(snk_u, tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(snk_u); SNK_CHECK(8);
     Any snk_u_1 = py::box(Int(1));  SNK_KEEP(snk_u_1); SNK_GC();
     Any tmp_3 = py::dyn::sub(dynamic_class_constants::snk_u_Zudyncls_DrawZd_BITS, py::box(Int(2)));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(8);
-    Any tmp_4 = py::dyn::lshift(snk_u_1, tmp_3);
-            SNK_KEEP(tmp_4); SNK_DROP(snk_u_1, tmp_3); SNK_CHECK(8);
+            SNK_CHECK(8); SNK_GC_WITH(tmp_3);
+    Any tmp_4 = py::dyn::lshift(snk_u_1, tmp_3);  SNK_KEEP(tmp_4); SNK_DROP(snk_u_1); SNK_CHECK(8);
     Any tmp_5 = py::dyn::sub(tmp_4, py::box(Int(1)));
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(8);
-    Any tmp_6 = py::dyn::add(tmp_2, tmp_5);  SNK_DROP(tmp_2, tmp_5); SNK_CHECK(8);
+            SNK_DROP(tmp_4); SNK_CHECK(8); SNK_GC_WITH(tmp_5);
+    Any tmp_6 = py::dyn::add(tmp_2, tmp_5);  SNK_DROP(tmp_2); SNK_CHECK(8);
     dynamic_class_constants::snk_u_Zudyncls_DrawZd_top = py::stored_global<Any>(tmp_6);
             SNK_CHECK(8);
     // L9: scale = 1.0 / float(top)
@@ -247,8 +239,8 @@ void snk_h_top()
     Any snk_u_2 = py::box(comp);  SNK_KEEP(snk_u_2); SNK_DROP(comp); SNK_GC();
     str text_1 = dynamic_class_constants::d->text();  SNK_KEEP(text_1); SNK_CHECK(31);
     SNK_REQUIRE(py::field_set_ok(dynamic_class_constants::d, &Draw::fields_set_, 0, "k"), 31);
-    str snk_u_3 = py::type_attr_name(&py::float_type);  SNK_KEEP(snk_u_3); SNK_GC();
-    py::print(snk_u_2, text_1, snk_u_3);  SNK_DROP(snk_u_2, snk_u_3, text_1); SNK_CHECK_GC(31);
+    str snk_u_3 = py::type_attr_name(&py::float_type);  SNK_GC_WITH(snk_u_3);
+    py::print(snk_u_2, text_1, snk_u_3);  SNK_DROP(snk_u_2, text_1); SNK_CHECK_GC(31);
     dynamic_class_constants::snk_u_Zudyncls_BelowZd_unit = py::stored_global<Any>(py::box(Int(2)));
             SNK_GC();
     dynamic_class_constants::snk_u_Zudyncls_UnderZd_unit = py::stored_global<Any>(py::box(2.5));
@@ -282,18 +274,15 @@ void snk_h_top()
     Int get_3 = dynamic_class_constants::b->get();  SNK_CHECK(64);
     py::print(get_3);  SNK_CHECK_GC(64);
     dynamic_class_constants::snk_u_Zudyncls_CountedZd_made =
-            py::stored_global<Any>(py::box(Int(0)));  SNK_GC();
+            py::stored_global<Any>(py::box(Int(0)));  SNK_GC(); SNK_KEEP(counted_obj);
 
     py::init_rooted(counted_obj.make());  SNK_CHECK_GC(77);
     // L78: c = Counted()
-    Counted* counted_1 = py::init_rooted(py::make<Counted>());
-            SNK_KEEP(counted_1); SNK_CHECK_GC(78);
-    dynamic_class_constants::c = py::stored_global<Counted*>(counted_1);
-            SNK_DROP(counted_1); SNK_CHECK(78);
+    Counted* counted_1 = py::init_rooted(py::make<Counted>());  SNK_CHECK(78);
+    dynamic_class_constants::c = py::stored_global<Counted*>(counted_1);  SNK_CHECK(78);
     // L79: print(c.count(), Counted().count(), c.count())
     Int count_1 = dynamic_class_constants::c->count();  SNK_KEEP(count_1); SNK_CHECK(79);
-    Counted* counted_2 = py::init_rooted(py::make<Counted>());
-            SNK_KEEP(counted_2); SNK_CHECK_GC(79);
+    Counted* counted_2 = py::init_rooted(py::make<Counted>());  SNK_KEEP(counted_2); SNK_CHECK(79);
     Int count_2 = counted_2->count();  SNK_KEEP(count_2); SNK_DROP(counted_2); SNK_CHECK(79);
     Int count_3 = dynamic_class_constants::c->count();  SNK_CHECK(79);
     py::print(count_1, count_2, count_3);  SNK_CHECK_GC(79);

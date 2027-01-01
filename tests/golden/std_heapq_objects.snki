@@ -18,4 +18,4 @@ class Queue: heap
   def pop() -> Job: may raise IndexError, ValueError, RecursionError, RuntimeError; may allocate
 def $init() -> None: may raise RecursionError, NameError, ValueError, KeyboardInterrupt, UnicodeEncodeError, IndexError, RuntimeError, OverflowError; may allocate
 def $start() -> None: may raise RecursionError, NameError, ValueError, KeyboardInterrupt, UnicodeEncodeError, IndexError, RuntimeError, OverflowError; may allocate
-cpp-interface 3f918de84afe17c3f2c347f3ea22f629
+cpp-interface 20697f0a31d9e4bfb08643cc09b70546

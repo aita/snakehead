@@ -52,23 +52,23 @@ f 129 133 64 text
 140 82 made: list[Derived] = []
 141 83 below: list[Below] = []
 142 84 points: list[Point] = []
-148 85 for i in range(5):
-152 86 made.append(Derived(i + 100))
-155 87 below.append(Below(i + 200))
-158 88 points.append(Named(i, i * i, "n" + str(i)))
-162 89 points.append(Placed(i + 50))
-167 90 print([d.k for d in made])
-174 91 print([(b.k, b.twice) for b in below])
-182 92 print([(p.x, p.y) for p in points])
-189 93 kept: list[Strict] = []
-190 94 for i in range(4):
-193 95 try:
-195 96 kept.append(Strict(1 - i))
-l 194 197
-199 98 print("ValueError", str(e)[:8])
-l 198 201
-205 99 print([(s.k, s.tag) for s in kept])
-f 137 212 81 main
-215 17 quiet = Quiet()
-241 81 def main() -> None:
-246 103 main()
+144 85 for i in range(5):
+148 86 made.append(Derived(i + 100))
+151 87 below.append(Below(i + 200))
+154 88 points.append(Named(i, i * i, "n" + str(i)))
+158 89 points.append(Placed(i + 50))
+163 90 print([d.k for d in made])
+170 91 print([(b.k, b.twice) for b in below])
+177 92 print([(p.x, p.y) for p in points])
+183 93 kept: list[Strict] = []
+184 94 for i in range(4):
+187 95 try:
+189 96 kept.append(Strict(1 - i))
+l 188 191
+193 98 print("ValueError", str(e)[:8])
+l 192 195
+199 99 print([(s.k, s.tag) for s in kept])
+f 137 205 81 main
+208 17 quiet = Quiet()
+234 81 def main() -> None:
+239 103 main()

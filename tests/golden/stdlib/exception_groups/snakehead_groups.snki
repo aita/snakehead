@@ -35,4 +35,4 @@ class Star: heap
   def ends() -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine, KeyboardInterrupt, BaseException; may allocate
   def _snk_left() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine, KeyboardInterrupt, BaseException; may allocate
 def $init() -> None: may allocate
-cpp-interface 7832c3b58af4186214dcd4cb9ad7bddf
+cpp-interface c50a9bbba08965d94e9a4286f6557292

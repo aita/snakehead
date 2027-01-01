@@ -77,21 +77,19 @@ template <class S> SNK_SMALL Int size(std::variant<Pattern<S>*, S> p, S s);
 
 template <> inline Int size<str>(std::variant<Pattern<str>*, str> p, str s)
 {
-    SNK_DEF("size", 21, Int);  SNK_ROOTS(s, (Pattern<str>*) compiled_1);
+    SNK_DEF("size", 21, Int);  SNK_ROOTS(s);
 
     // L22: return len(compiled(p).text) * 100 + len(s)
-    Pattern<str>* compiled_1 = generic_param_unions::compiled<str>(p);
-            SNK_KEEP(compiled_1); SNK_CHECK_GC(22);
+    Pattern<str>* compiled_1 = generic_param_unions::compiled<str>(p);  SNK_CHECK(22);
     return py::small(py::len(compiled_1->text).value() * 100 + py::len(s).value());
 }
 
 template <> inline Int size<bytes>(std::variant<Pattern<bytes>*, bytes> p, bytes s)
 {
-    SNK_DEF("size", 21, Int);  SNK_ROOTS(s, (Pattern<bytes>*) compiled_1);
+    SNK_DEF("size", 21, Int);  SNK_ROOTS(s);
 
     // L22: return len(compiled(p).text) * 100 + len(s)
-    Pattern<bytes>* compiled_1 = generic_param_unions::compiled<bytes>(p);
-            SNK_KEEP(compiled_1); SNK_CHECK_GC(22);
+    Pattern<bytes>* compiled_1 = generic_param_unions::compiled<bytes>(p);  SNK_CHECK(22);
     return py::small(py::len(compiled_1->text).value() * 100 + py::len(s).value());
 }
 
@@ -104,7 +102,6 @@ template <> inline str first<str>(std::variant<Pattern<str>*, str, std::monostat
     if (p == none) {
         return other;
     }
-            SNK_ROOTS(p);
     if (p.index() == 0) {
         return (*std::get_if<0>(&p))->text.slice(0, 1);
     }
@@ -119,7 +116,6 @@ template <> inline bytes first<bytes>(std::variant<Pattern<bytes>*, bytes, std::
     if (p == none) {
         return other;
     }
-            SNK_ROOTS(p);
     if (p.index() == 0) {
         return (*std::get_if<0>(&p))->text.slice(0, 1);
     }

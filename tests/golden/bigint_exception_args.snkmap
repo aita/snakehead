@@ -7,19 +7,19 @@ file bigint_exception_args.impl.cpp bigint_exception_args.py
 37 6 return n
 f 25 38 3 f
 41 7 try:
-48 8 f(2**70)
-l 48 53
-55 10 print(e)
-58 11 print(repr(e))
-l 54 60
-61 12 xs = [2**80, -2**90]
-69 13 print(xs, (2**80, 1), {2**80: 1})
-80 14 d = {2**80: 1}
-86 15 try:
-88 16 d[2**81]
-l 87 94
-96 18 print(e)
-l 95 98
-100 19 print(f"{2**80} {2**80!r} {2**80:x} {-2**80:,}")
-f 42 127 1 <module>
-131 7 try:
+46 8 f(2**70)
+l 46 51
+53 10 print(e)
+56 11 print(repr(e))
+l 52 58
+59 12 xs = [2**80, -2**90]
+67 13 print(xs, (2**80, 1), {2**80: 1})
+78 14 d = {2**80: 1}
+84 15 try:
+86 16 d[2**81]
+l 85 92
+94 18 print(e)
+l 93 96
+98 19 print(f"{2**80} {2**80!r} {2**80:x} {-2**80:,}")
+f 42 125 1 <module>
+129 7 try:

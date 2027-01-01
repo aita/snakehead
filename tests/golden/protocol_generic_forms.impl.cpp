@@ -122,10 +122,10 @@ SNK_SMALL Int Holder::both()
 
     // L93: return self.s.get() + (len(self.t.get()) if self.t is not None else 0)
     Int get_1 = this->s->get();  SNK_CHECK(93);
-    Int value_1;  SNK_ROOTS(this, get_1, (list<Int>) get_2);
+    Int value_1;
     if (this->t != none) {
-        SNK_REQUIRE(py::not_none_attr_ok(this->t, "get"), 93);
-        list<Int> get_2 = py::not_none(this->t)->get();  SNK_KEEP(get_2); SNK_CHECK_GC(93);
+        SNK_REQUIRE(py::not_none_attr_ok(this->t, "get"), 93);  SNK_ROOTS(this, get_1);
+        list<Int> get_2 = py::not_none(this->t)->get();  SNK_CHECK(93); SNK_GC_WITH(get_2);
         value_1 = py::len(get_2);
     } else {
         value_1 = Int(0);
@@ -166,29 +166,30 @@ str joined(Node_str_* n)
 void main()
 {
     SNK_DEF("main", 143, void);
-    SNK_ROOTS((py::stack<Node_of_str_<Link*>>) node_of_str_obj, (py::stack<Colors>) colors_obj,
-            (py::stack<Deep>) deep_obj, (py::stack<Holder>) holder_obj, (Queue*) q, (str) joined_1,
-            (str) color_1, (Int) deep_1, (str) maybe_1, (Holder*) h, (dict<str, Source_int_*>) d,
-            (Int) get_1, (list<Int>) comp, (py::shadow::ErasedWide) held, (Source_int_*) s);
 
-    py::stack<Node_of_str_<Link*>> node_of_str_obj;  SNK_KEEP(node_of_str_obj);
-    py::stack<Colors> colors_obj;  SNK_KEEP(colors_obj);
-    py::stack<Deep> deep_obj;  SNK_KEEP(deep_obj);
-    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
-    Queue* q = py::init_rooted(py::make<Queue>());  SNK_KEEP(q); SNK_CHECK_GC(144);
+    py::stack<Node_of_str_<Link*>> node_of_str_obj;
+    py::stack<Colors> colors_obj;
+    py::stack<Deep> deep_obj;
+    py::stack<Holder> holder_obj;
+            SNK_ROOTS((py::stack<Node_of_str_<Link*>>) node_of_str_obj,
+                    (py::stack<Colors>) colors_obj, (py::stack<Deep>) deep_obj,
+                    (py::stack<Holder>) holder_obj, (Queue*) q, (str) joined_1, (str) color_1,
+                    (Int) deep_1, (str) maybe_1, (dict<str, Source_int_*>) d, (Int) get_1,
+                    (list<Int>) comp);
+    Queue* q = py::init_rooted(py::make<Queue>());  SNK_KEEP(q); SNK_CHECK(144);
     q->put(1);
     // L146: print(through(q), two(q), q.size)
     Int through_1 = protocol_generic_forms::through<Queue*>(q);  SNK_CHECK(146);
     Int two_1 = protocol_generic_forms::two<Queue*>(q);  SNK_CHECK(146);
-    py::print(through_1, two_1, q->size);  SNK_CHECK_GC(146);
+    py::print(through_1, two_1, q->size);  SNK_CHECK_GC(146); SNK_KEEP(node_of_str_obj);
     // L147: print(joined(Link("a", Link("b", Link("c")))), color(Colors()), deep(Deep()),
     //         maybe(Maybe(None)), maybe(Maybe(4)))
     str joined_1 = protocol_generic_forms::joined(
             node_of_str_obj.make(py::init(py::make<Link>(), "a",
             py::init(py::make<Link>(), "b", py::init(py::make<Link>(), "c", nullptr)))));
-            SNK_KEEP(joined_1); SNK_CHECK_GC(147);
+            SNK_KEEP(joined_1); SNK_CHECK_GC(147); SNK_KEEP(colors_obj);
     str color_1 = protocol_generic_forms::color<Colors*>(colors_obj.make());
-            SNK_KEEP(color_1); SNK_CHECK_GC(147);
+            SNK_KEEP(color_1); SNK_CHECK_GC(147); SNK_KEEP(deep_obj);
     Int deep_1 = protocol_generic_forms::deep<Deep*>(deep_obj.make());
             SNK_KEEP(deep_1); SNK_CHECK_GC(147);
     str maybe_1 = protocol_generic_forms::maybe<Maybe*>(
@@ -199,15 +200,14 @@ void main()
     py::print(joined_1, color_1, deep_1, maybe_1, maybe_2);
             SNK_DROP(color_1, joined_1, maybe_1); SNK_CHECK_GC(147);
     q->put(5);
-    q->put(6);
-    Holder* h = py::init(holder_obj.make(), py::make<Source_of_int_<Queue*>>(q));
-            SNK_KEEP(h); SNK_GC();
+    q->put(6);  SNK_KEEP(holder_obj);
+    Holder* h = py::init(holder_obj.make(), py::make<Source_of_int_<Queue*>>(q));  SNK_GC();
     // L151: print(h.both())
     Int both_1 = h->both();  SNK_CHECK(151);
     py::print(both_1);  SNK_CHECK_GC(151);
     h->t = py::make<Source_of_list_int_<Lists*>>(py::make<Lists>());
     // L153: print(h.both())
-    Int both_2 = h->both();  SNK_DROP(h); SNK_CHECK(153);
+    Int both_2 = h->both();  SNK_CHECK(153);
     py::print(both_2);  SNK_CHECK_GC(153);
     q->put(7);
     // L155: print(apply(plus, q))
@@ -225,8 +225,8 @@ void main()
     if (q->size != 0) {
         list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
         {
-            auto&& held = d.values();  SNK_KEEP(held); SNK_GC();
-            for (Source_int_* s : held) {  SNK_KEEP(s); SNK_GC_POLL(158);
+            auto held = d.values();  SNK_GC_WITH(held);
+            for (Source_int_* s : held) {  SNK_GC_WITH(held, s); SNK_POLL(158);
                 Int get_2 = s->get();  SNK_CHECK(158);
                 comp.append(get_2);
             }
@@ -245,7 +245,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    protocol_generic_forms::main();  SNK_CHECK_GC(161);
+    protocol_generic_forms::main();  SNK_CHECK(161);
 }
 
 // The module's initialisation (protocol_generic_forms.py's top): it runs once, at the first import

@@ -327,9 +327,9 @@ bool walk::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        left = std::get<0>(values_1);  SNK_GC();
-        v = std::get<1>(values_1);  SNK_GC();
-        right = std::get<2>(values_1);  SNK_GC();
+        left = std::get<0>(values_1);
+        v = std::get<1>(values_1);
+        right = std::get<2>(values_1);
         // L38: yield from walk(left)
         inner_1 = py::make<dynamic_generators_from::walk>(left);
     case 1:;
@@ -856,7 +856,7 @@ Int total()
     while (h_1->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(16);
         t = py::own::add<1>(t, x);  SNK_KEEP(t);
     }
-            SNK_KEEP(x); SNK_DROP(h_1); SNK_CHECK_GC(16);
+            SNK_CHECK(16);
     return t;
 }
 
@@ -866,14 +866,14 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Int) total_1, (list<Int>) comp, (Int) elt, (dynamic_generators_from::h*) h_1,
             (dynamic_generators_from::outer*) outer_1, (Any) tmp_1, (list<str>) comp_2, (str) elt_2,
-            (dynamic_generators_from::words*) words_1, (Any) tmp_2, (list<Int>) comp_3, (Int) elt_3,
+            (dynamic_generators_from::words*) words_1, (list<Int>) comp_3, (Int) elt_3,
             (dynamic_generators_from::Tree_walk*) Tree_walk_1, (list<Int>) comp_4, (Int) elt_4,
             (dynamic_generators_from::down*) down_1, (list<Int>) comp_5, (Int) elt_5,
             (dynamic_generators_from::digits*) digits_1);
 
     // L59: print(total(), list(h()))
 
-    Int total_1 = dynamic_generators_from::total();  SNK_KEEP(total_1); SNK_CHECK_GC(59);
+    Int total_1 = dynamic_generators_from::total();  SNK_KEEP(total_1); SNK_CHECK(59);
 
     list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
@@ -923,9 +923,9 @@ void snk_h_top()
             py::box(std::tuple<Any, Any, Any>{
             py::box(std::tuple<Any, Any, Any>{Any(), py::box(Int(1)), Any()}), py::box(Int(2)),
             Any()})))});
-            SNK_KEEP(tmp_2); SNK_DROP(h_1, outer_1, comp, comp_2, elt_2, tmp_1, words_1);
-            SNK_CHECK_GC(64);
-    py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(64);
+            SNK_DROP(h_1, outer_1, comp, comp_2, elt_2, tmp_1, words_1); SNK_CHECK(64);
+            SNK_GC_WITH(tmp_2);
+    py::print(tmp_2);  SNK_CHECK_GC(64);
 
     // L94: print(list(Tree(2, Tree(1), Tree(3)).walk()))
     list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);

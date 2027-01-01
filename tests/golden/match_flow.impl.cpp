@@ -60,14 +60,14 @@ SNK_SMALL str Machine::step()
 {
     SNK_DEF("step", 47, str);
 
-    State subject = this->state_;  SNK_ROOTS(this, (str) value_1);
+    State subject = this->state_;
     if (subject == State::IDLE) {
         this->state_ = State::RUNNING;
         return "start";
     } else if (subject == State::RUNNING && this->steps < 2) {
-        this->steps = py::counted(this->steps, 1, "Machine.steps");
+        this->steps = py::counted(this->steps, 1, "Machine.steps");  SNK_ROOTS(this);
         // L54: return f"run {self.steps}"
-        str value_1 = py::format("run ", this->steps);  SNK_KEEP(value_1); SNK_CHECK_GC(54);
+        str value_1 = py::format("run ", this->steps);  SNK_CHECK(54); SNK_GC_WITH(value_1);
         return value_1;
     } else if (subject == State::RUNNING) {
         this->state_ = State::DONE;
@@ -203,19 +203,18 @@ std::tuple<Int, Int, Int> run(list<std::variant<Move*, Quit*, Say*>> commands)
     Int x = 0;
     Int y = 0;
     Int code = 0;
-            SNK_ROOTS(commands, x, y, code, (std::variant<Move*, Quit*, Say*>) c, (Int) dx,
-                    (str) text);
-    for (std::variant<Move*, Quit*, Say*> c : commands) {  SNK_KEEP(c); SNK_GC_POLL(86);
+            SNK_ROOTS(commands, x, y, code, (std::variant<Move*, Quit*, Say*>) c, (str) text);
+    for (std::variant<Move*, Quit*, Say*> c : commands) {  SNK_KEEP(c); SNK_POLL(86);
         bool matched = false;
         if (c.index() == 0 && (*std::get_if<0>(&c))->dx == 0 && (*std::get_if<0>(&c))->dy == 0) {
             continue;
         } else if (c.index() == 0) {
-            Int dx = (*std::get_if<0>(&c))->dx;  SNK_KEEP(dx);
+            Int dx = (*std::get_if<0>(&c))->dx;
             Int dy = (*std::get_if<0>(&c))->dy;
-            x += dx;  SNK_KEEP(x);
-            y += dy;  SNK_KEEP(y);
-        } else {
-            str text;  SNK_KEEP(text);
+            x += dx;  SNK_KEEP(x); SNK_GC_BIG_WITH(x, dy);
+            y += dy;  SNK_KEEP(y); SNK_GC_BIG(y);
+        } else {  SNK_GC();
+            str text;
             if (c.index() == 2) {
                 text = (*std::get_if<2>(&c))->text;  SNK_KEEP(text);
                 if (text == "") {
@@ -225,10 +224,10 @@ std::tuple<Int, Int, Int> run(list<std::variant<Move*, Quit*, Say*>> commands)
             }
             if (!matched) {
                 if (c.index() == 2) {
-                    text = (*std::get_if<2>(&c))->text;  SNK_KEEP(text);
+                    text = (*std::get_if<2>(&c))->text;
                     py::print("say", text);  SNK_CHECK(96);
                 } else {
-                    code = (*std::get_if<1>(&c))->code;  SNK_KEEP(code);
+                    code = (*std::get_if<1>(&c))->code;
                     break;
                 }
             }
@@ -243,38 +242,36 @@ str nested(std::variant<Int, str, std::monostate> v, Optional<Int> w)
 {
     SNK_DEF("nested", 115, str);
 
-    bool matched = false;  SNK_ROOTS(v, w, (Int) n, (str) value_1, (Int) m, (str) value_2, (str) s);
+    bool matched = false;
     if (v.index() == 0) {
-        Int n = *std::get_if<0>(&v);  SNK_KEEP(n); SNK_GC();
+        Int n = *std::get_if<0>(&v);
         if (n > 0) {
             matched = true;
-            if (w == none) {
+            if (w == none) {  SNK_ROOTS(w);
                 // L120: return f"positive {n}, no w"
                 str value_1 = py::format("positive ", n, ", no w");
-                        SNK_KEEP(value_1); SNK_CHECK_GC(120);
+                        SNK_DROP(w); SNK_CHECK(120); SNK_GC_WITH(value_1);
                 return value_1;
             } else {
-                Int m = *w;  SNK_KEEP(m); SNK_GC();
+                Int m = *w;  SNK_ROOTS(w);
                 // L122: return f"positive {n}, w {m}"
                 str value_2 = py::format("positive ", n, ", w ", m);
-                        SNK_KEEP(value_2); SNK_CHECK_GC(122);
+                        SNK_DROP(w); SNK_CHECK(122); SNK_GC_WITH(value_2);
                 return value_2;
             }
         }
     }
-            SNK_DROP(w);
     if (!matched) {
         if (v.index() == 0) {
             return "not positive";
         } else if (v.index() == 1) {
-            str s = *std::get_if<1>(&v);  SNK_KEEP(s); SNK_GC();
+            str s = *std::get_if<1>(&v);
             return "text " + s;
         } else {
             return "none";
         }
     }
-            SNK_DROP(v);
-    py::unreachable();  SNK_GC();
+    py::unreachable();
 }
 
 // L131: def level(lv: Level) -> str:
@@ -291,14 +288,14 @@ SNK_SMALL str level(Level lv)
 void main()
 {
     SNK_DEF("main", 139, void);
-    SNK_ROOTS((py::stack<Machine>) machine_obj, (Machine*) m, (str) evaluated_once_1,
-            (str) evaluated_once_2, (str) evaluated_once_3, (std::tuple<Int, Int, Int>) run_1,
-            (std::tuple<Int, Int, Int>) run_2, (list<str>) out_, (str) t,
-            (match_flow::tokens*) tokens_1, (str) nested_1, (str) nested_2, (str) nested_3,
-            (str) nested_4);
 
-    py::stack<Machine> machine_obj;  SNK_KEEP(machine_obj);
-    Machine* m = py::init(machine_obj.make());  SNK_KEEP(m); SNK_GC();
+    py::stack<Machine> machine_obj;
+            SNK_ROOTS(machine_obj, (str) evaluated_once_1, (str) evaluated_once_2,
+                    (str) evaluated_once_3, (std::tuple<Int, Int, Int>) run_1,
+                    (std::tuple<Int, Int, Int>) run_2, (list<str>) out_, (str) t,
+                    (match_flow::tokens*) tokens_1, (str) nested_1, (str) nested_2, (str) nested_3,
+                    (str) nested_4);
+    Machine* m = py::init(machine_obj.make());  SNK_GC();
     for (std::int64_t _ = 0; _ < 6; ) {  SNK_GC_POLL(141);
         const std::int64_t _end_1 = py::range_block_end(_, 6, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
@@ -321,33 +318,32 @@ void main()
     std::tuple<Int, Int, Int> run_1 =
             match_flow::run(list<std::variant<Move*, Quit*, Say*>>{
             std::variant<Move*, Quit*, Say*>{std::in_place_index<0>,
-            py::init_rooted(py::make<Move>(), 1, 2)},
+            py::init_fresh(py::make<Move>(), 1, 2)},
             std::variant<Move*, Quit*, Say*>{std::in_place_index<0>,
-            py::init_rooted(py::make<Move>(), 0, 0)},
+            py::init_fresh(py::make<Move>(), 0, 0)},
             std::variant<Move*, Quit*, Say*>{std::in_place_index<2>,
-            py::init_rooted(py::make<Say>(), "")},
+            py::init_fresh(py::make<Say>(), "")},
             std::variant<Move*, Quit*, Say*>{std::in_place_index<2>,
-            py::init_rooted(py::make<Say>(), "hi")},
+            py::init_fresh(py::make<Say>(), "hi")},
             std::variant<Move*, Quit*, Say*>{std::in_place_index<0>,
-            py::init_rooted(py::make<Move>(), 3, 3)},
+            py::init_fresh(py::make<Move>(), 3, 3)},
             std::variant<Move*, Quit*, Say*>{std::in_place_index<1>,
-            py::init_rooted(py::make<Quit>(), 4)},
+            py::init_fresh(py::make<Quit>(), 4)},
             std::variant<Move*, Quit*, Say*>{std::in_place_index<0>,
-            py::init_rooted(py::make<Move>(), 100, 100)}});  SNK_KEEP(run_1); SNK_CHECK_GC(145);
+            py::init_fresh(py::make<Move>(), 100, 100)}});  SNK_KEEP(run_1); SNK_CHECK(145);
     py::print(run_1);  SNK_CHECK_GC(145);
     // L146: print(run([Move(1, 1)]))
     std::tuple<Int, Int, Int> run_2 =
             match_flow::run(list<std::variant<Move*, Quit*, Say*>>{
             std::variant<Move*, Quit*, Say*>{std::in_place_index<0>,
-            py::init_rooted(py::make<Move>(), 1, 1)}});  SNK_KEEP(run_2); SNK_CHECK_GC(146);
+            py::init_fresh(py::make<Move>(), 1, 1)}});  SNK_KEEP(run_2); SNK_CHECK(146);
     py::print(run_2);  SNK_CHECK_GC(146);
     list<str> out_ = list<str>::to_fill();  SNK_KEEP(out_);
     str t;  SNK_KEEP(t);
     match_flow::tokens* tokens_1 = py::make<match_flow::tokens>(
             list<str>{"(", "a", "+", "12", ")", "-"});
             SNK_KEEP(tokens_1);
-            SNK_DROP(evaluated_once_1, evaluated_once_2, evaluated_once_3, m, run_1, run_2);
-            SNK_GC();
+            SNK_DROP(evaluated_once_1, evaluated_once_2, evaluated_once_3, run_1, run_2); SNK_GC();
     while (tokens_1->snk_h_next(t)) {  SNK_KEEP(t); SNK_GC_POLL(148);
         out_.append(t);
     }

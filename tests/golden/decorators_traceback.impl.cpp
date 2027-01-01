@@ -127,11 +127,11 @@ namespace snk::decorators_traceback {
 // L39: def show(f: Callable[[int], int], x: int) -> None:
 void show(fn<Int(Int)> f, std::int64_t x)
 {
-    SNK_DEF("show", 39, void);  SNK_ROOTS(f, (Int) result_1, (str) print_arg0);
+    SNK_DEF("show", 39, void);  SNK_ROOTS(f, (str) print_arg0);
 
     SNK_TRY {
         // L41: print(f(x))
-        Int result_1 = f(Int(x));  SNK_KEEP(result_1); SNK_CHECK_GC(41);
+        Int result_1 = f(Int(x));  SNK_CHECK(41); SNK_GC_WITH(result_1);
         py::print(result_1);  SNK_CHECK_GC(41);
     } SNK_EXCEPT_OF(Exception, (ValueError, KeyError), e) {
         // L43: print(type(e).__name__, e)
@@ -147,7 +147,7 @@ void snk_h_top()
 
     // L34: guard
     fn<Int(Int)> guard_1 = decorators_traceback::guard(decorators_traceback::_decorated_other);
-            SNK_KEEP(guard_1); SNK_CHECK_GC(34);
+            SNK_KEEP(guard_1); SNK_CHECK(34);
     decorators_traceback::snk_u_Zudecorated_otherZd_2 = py::stored_global<fn<Int(Int)>>(guard_1);
             SNK_CHECK(34);
 

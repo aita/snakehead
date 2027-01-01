@@ -34,7 +34,7 @@ void main()
     py::print(a, py::len(a));  SNK_CHECK_GC(7);
     str b = "\\x41 \\N{BULLET} \\U0001F600 \\u00e9";  SNK_KEEP(b);
     py::print(b, py::len(b));  SNK_CHECK_GC(9);
-    bytes c = py::bytes_literal<"a\\ub \\x41 \\N{x}">();  SNK_KEEP(c); SNK_GC();
+    bytes c = py::bytes_literal<"a\\ub \\x41 \\N{x}">();  SNK_KEEP(c);
     py::print(c, py::len(c));  SNK_DROP(c); SNK_GC();
     str d = "a\\\\ub \\x41 \\N{x}";  SNK_KEEP(d);
     py::print(d, py::len(d));  SNK_DROP(d); SNK_CHECK_GC(13);
@@ -44,7 +44,7 @@ void main()
     py::print(f, py::len(f));  SNK_DROP(f); SNK_CHECK_GC(18);
     str g = py::format("\\", a);  SNK_KEEP(g); SNK_DROP(a); SNK_GC();
     py::print(g, py::len(g));  SNK_DROP(g); SNK_CHECK_GC(20);
-    bytes h = py::bytes_literal<"\\\\u\\x41">();  SNK_KEEP(h); SNK_GC();
+    bytes h = py::bytes_literal<"\\\\u\\x41">();  SNK_KEEP(h);
     py::print(h, py::len(h));  SNK_DROP(h); SNK_GC();
     str i = "\\é\\\\u";  SNK_KEEP(i);
     py::print(i, py::len(i), py::repr(i));  SNK_DROP(i); SNK_CHECK_GC(24);
@@ -55,7 +55,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    escaped_backslash::main();  SNK_CHECK_GC(27);
+    escaped_backslash::main();  SNK_CHECK(27);
 }
 
 // The module's initialisation (escaped_backslash.py's top): it runs once, at the first import of

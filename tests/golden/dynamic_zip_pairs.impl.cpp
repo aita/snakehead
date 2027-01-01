@@ -128,12 +128,12 @@ bool raising::next(Int& out)
 // L13: def pairs(a, b):
 SNK_SMALL Any pairs(Any a, Any b)
 {
-    SNK_DEF("pairs", 13, Any);  SNK_ROOTS(a, b, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("pairs", 13, Any);  SNK_ROOTS(a, b, (Any) tmp_1);
 
     // L14: return list(zip(a, b))
-    Any tmp_1 = py::dyn::zip_of(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+    Any tmp_1 = py::dyn::zip_of(a, b);  SNK_KEEP(tmp_1); SNK_CHECK(14);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});
-            SNK_KEEP(tmp_2); SNK_DROP(a, b, tmp_1); SNK_CHECK_GC(14);
+            SNK_DROP(a, b, tmp_1); SNK_CHECK(14); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -157,11 +157,10 @@ void snk_h_top()
                     (list<Int>) held19_2, (Any) a, (Any) tmp_3, (Any) held19_3,
                     (list<std::tuple<Int>>) comp_3, (list<Int>) from0_2_elt,
                     (list<std::tuple<Int>>) held19_4, (py::shadow::ErasedWide) held, (Any) item20_4,
-                    (Any) a_2, (Any) b, (str) tmp_5, (Any) tmp_6, (Any) tmp_7, (str) tmp_8,
-                    (Any) item34_4, (py::dyn::Loop) loop_1, (Any) tmp_11, (Any) a_3, (Any) a_4,
-                    (Any) b_2, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
-                    (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22,
-                    (py::shadow::ErasedWide) held_2, (Any) c_item_1,
+                    (Any) a_2, (Any) tmp_6, (Any) item34_4, (py::dyn::Loop) loop_1, (Any) tmp_11,
+                    (Any) a_3, (Any) a_4, (Any) b_2, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15,
+                    (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20,
+                    (Any) tmp_21, (Any) tmp_22, (py::shadow::ErasedWide) held_2,
                     (std::tuple<bool, bool, bool>) same_1, (std::tuple<bool, bool, bool>) same_2);
     // L17: print(pairs([1, 2, 3], (4, 5)), pairs("ab", [1]), pairs([], [1]), pairs(range(3), {"x":
     //         1}), list(zip([1], [2], [3], [4], [5])))
@@ -300,14 +299,13 @@ void snk_h_top()
     SNK_TRY {
         // L26: print(pairs([1, 2], raising()))
         Any a_2 = py::box(list<Any>{py::box(Int(1)), py::box(Int(2))});  SNK_KEEP(a_2); SNK_GC();
-        Any b = py::dyn::from_iterator(py::make<dynamic_zip_pairs::raising>());
-                SNK_KEEP(b); SNK_GC();
-        Any pairs_2 = dynamic_zip_pairs::pairs(a_2, b);  SNK_DROP(a_2, b); SNK_CHECK(26);
+        Any b = py::dyn::from_iterator(py::make<dynamic_zip_pairs::raising>());  SNK_GC_WITH(b);
+        Any pairs_2 = dynamic_zip_pairs::pairs(a_2, b);  SNK_DROP(a_2); SNK_CHECK(26);
         py::print(pairs_2);  SNK_CHECK_GC(26);
     } SNK_EXCEPT(ValueError, e) {
         // L28: print(e)
-        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(28);
-        py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(28);
+        str tmp_5 = py::exception_str(e);  SNK_CHECK(28); SNK_GC_WITH(tmp_5);
+        py::print(tmp_5);  SNK_CHECK_GC(28);
     } SNK_END_TRY
     SNK_TRY {
         // L30: print(list(zip([1, 2], [3], strict=True)))
@@ -316,12 +314,12 @@ void snk_h_top()
                 py::box(list<Any>{py::box(Int(3))}), py::box(true)});
                 SNK_KEEP(tmp_6); SNK_CHECK_GC(30);
         Any tmp_7 = py::dyn::run(py::dyn::Op(49), "list", {tmp_6});
-                SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK_GC(30);
-        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(30);
+                SNK_DROP(tmp_6); SNK_CHECK(30); SNK_GC_WITH(tmp_7);
+        py::print(tmp_7);  SNK_CHECK_GC(30);
     } SNK_EXCEPT(ValueError, e) {
         // L32: print(e)
-        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(32);
-        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(32);
+        str tmp_8 = py::exception_str(e);  SNK_CHECK(32); SNK_GC_WITH(tmp_8);
+        py::print(tmp_8);  SNK_CHECK_GC(32);
     } SNK_END_GUARD
             SNK_DROP(generator_1, comp, comp_2, comp_3, from0_1_elt, from0_2_elt, from1_1_elt);
             SNK_DROP(from2_1_elt, from3_1_elt, from4_1_elt, held17_2, held17_3, held17_4, held17);
@@ -381,7 +379,7 @@ void snk_h_top()
     Any tmp_18 = py::dyn::box_copy(list<Int>{1, 2});  SNK_KEEP(tmp_18); SNK_CHECK_GC(53);
     Any tmp_19 = Any();  SNK_KEEP(tmp_19); SNK_GC();
     Any tmp_20 = py::box(Int(3));  SNK_KEEP(tmp_20); SNK_GC();
-    Any tmp_21 = py::box(py::init_rooted(py::make<Two>(), py::box(Int(1)), py::box(Int(2))));
+    Any tmp_21 = py::box(py::init_fresh(py::make<Two>(), py::box(Int(1)), py::box(Int(2))));
             SNK_KEEP(tmp_21); SNK_GC();
     Any tmp_22 = py::box(std::pair<Odd*, Odd*>{py::make<Odd>(), py::make<Odd>()});
             SNK_KEEP(tmp_22); SNK_CHECK_GC(53);
@@ -390,7 +388,7 @@ void snk_h_top()
                 tmp_21, tmp_22, py::box(std::pair<bool, Int>{true, 2}), py::box(str("ab"))};
                 SNK_KEEP(held_2); SNK_GC();
 
-        for (Any c_item_1 : held_2) {  SNK_KEEP(c_item_1); SNK_GC();
+        for (Any c_item_1 : held_2) {  SNK_GC_WITH(c_item_1);
             dynamic_zip_pairs::c = c_item_1;  SNK_POLL(53);
 
 

@@ -3,136 +3,129 @@ file str_index_compare.cppm str_index_compare.py
 0 138 main()
 file str_index_compare.impl.cpp str_index_compare.py
 0 138 main()
-31 6 def kind(s: str, i: int) -> str:
-36 7 c = s[i]
-39 8 if s[i] == "(" or "[" == s[i]:
-40 9 return "open"
-43 10 if c in ")]" or s[i] in "":
-44 11 return "close"
-46 12 if s[i] in " \t\n" or c == "\u3000":
-47 13 return "space"
-49 14 if s[i] == "é" or s[i] in "ñ漢😀":
-50 15 return "wide"
-52 16 if s[i] == "'" or s[i] == "\\" or s[i] == '"':
-53 17 return "quote"
-55 18 if s[i] != "x" and s[i] not in "yz":
-56 19 return "other"
-58 20 if s[i] == "xy" or s[i] == "":
-59 21 return "never"
-61 22 return "xyz"
-f 32 62 6 kind
-65 25 def same(s: str) -> bool:
-69 26 chars = [c for c in s]
-79 27 n = len(chars)
-80 28 if n != len(s):
-81 29 return False
-84 30 for i in range(n):
-88 31 if s[i] != chars[i] or s[i - n] != chars[i] or not s[i] == chars[i]:
-91 32 return False
-95 33 i = 0
-96 34 while i < n:
-97 35 j = (i * 7 + 3) % n
-98 36 a, b = min(i, j), max(i, j)
-101 37 if s[a:b] != "".join(chars[a:b]) or s[j] != chars[j]:
-103 38 return False
-109 39 if s[a:b:3] != "".join(chars[a:b:3]) or s.find(chars[j], a) != index_from(
-115 40 chars, chars[j], a
-118 39 if s[a:b:3] != "".join(chars[a:b:3]) or s.find(chars[j], a) != index_from(
-119 42 return False
-121 43 i += 5
-123 44 return True
-f 66 124 25 same
-127 47 def index_from(chars: list[str], c: str, start: int) -> int:
-134 48 for i in range(start, len(chars)):
-144 49 if chars[i] == c:
-145 50 return i
-152 49 if chars[i] == c:
-153 50 return i
-158 51 return -1
-f 128 159 47 index_from
-162 54 def brackets(s: str) -> int:
-166 55 depth = 0
-167 56 deepest = 0
-168 57 i = 0
-169 58 while i < len(s):
-170 59 c = s[i]
-171 60 if c == "(":
-172 61 depth += 1
-173 62 deepest = max(deepest, depth)
-174 63 elif c == ")":
-175 64 depth -= 1
-178 65 i += 1
-180 66 return deepest
-f 163 181 54 brackets
-184 69 def grow(piece: str, n: int) -> tuple[int, int, int]:
-189 70 s = ""
-191 71 quotes = same = word = 0
-195 72 for i in range(n):
-204 73 s += piece
-207 74 if s[-1] == "é":
-210 75 quotes += 1
-214 76 if s[i // 2] != "a":
-217 77 same += 1
-221 78 if s[i] in "ab€":
-224 79 word += 1
-228 80 if "é" == s[len(s) - 1] and s[0] == s[1]:
-233 81 same += 100
-238 72 for i in range(n):
-245 73 s += piece
-248 74 if s[-1] == "é":
-251 75 quotes += 1
-255 76 if s[i // 2] != "a":
-258 77 same += 1
-262 78 if s[i] in "ab€":
-265 79 word += 1
-269 80 if "é" == s[len(s) - 1] and s[0] == s[1]:
-274 81 same += 100
-280 82 return quotes, same, word
-f 185 281 69 grow
-284 85 def after(n: int) -> str:
-290 86 s = "é"
-295 87 for i in range(n):
-299 88 s += "x€"[i % 2]
-304 89 out = ""
-313 90 for i in range(0, len(s), 37):
-325 91 if s[i] == "€":
-326 92 out += "e"
-327 93 elif s[i] in "xyz":
-328 94 out += s[i]
-331 96 out += "?"
-339 91 if s[i] == "€":
-340 92 out += "e"
-341 93 elif s[i] in "xyz":
-342 94 out += s[i]
-344 96 out += "?"
-349 97 try:
-351 98 print(s[n + 5] == "a")
-l 350 354
-356 100 print(e)
-l 355 358
-359 101 return out
-f 285 360 85 after
-363 104 def main() -> None:
-374 105 text = "([ )]\t\n\u3000éñ漢😀'\\\"xyzw\x00"
-377 106 print([kind(text, i) for i in range(len(text))])
-406 107 print(kind(text, -1), kind(text, -2), text[-1] == "\x00", text[18] in "w\x00")
-415 108 for unit in [
-430 118 for n in [1, 62, 63, 64, 65, 126, 127, 128, 129, 130, 191, 192, 193, 256, 700]:
-453 119 s = (unit * n)[:n]
-457 120 if not same(s) or not same("a" * (n % 70) + s + "z"):
-467 121 print("differs", len(unit), n)
-478 123 brackets("(é(" * 500 + ")" * 1000),
-481 124 ("é" * 200)[199] == "é",
-483 122 print(
-484 125 ("a" * 127 + "é")[127] == "é",
-486 122 print(
-487 123 brackets("(é(" * 500 + ")" * 1000),
-489 127 for bad in [200, -201]:
-492 128 try:
-494 129 print(("é" * 200)[bad] == "é")
-l 493 497
-498 131 print("IndexError", e)
-l 498 499
-503 133 print(grow("a", 300), grow("aé", 300), grow("€b", 300))
-510 134 print(after(400), after(10))
-f 364 513 104 main
+30 6 def kind(s: str, i: int) -> str:
+35 7 c = s[i]
+38 8 if s[i] == "(" or "[" == s[i]:
+39 9 return "open"
+42 10 if c in ")]" or s[i] in "":
+43 11 return "close"
+45 12 if s[i] in " \t\n" or c == "\u3000":
+46 13 return "space"
+48 14 if s[i] == "é" or s[i] in "ñ漢😀":
+49 15 return "wide"
+51 16 if s[i] == "'" or s[i] == "\\" or s[i] == '"':
+52 17 return "quote"
+54 18 if s[i] != "x" and s[i] not in "yz":
+55 19 return "other"
+57 20 if s[i] == "xy" or s[i] == "":
+58 21 return "never"
+60 22 return "xyz"
+f 31 61 6 kind
+64 25 def same(s: str) -> bool:
+68 26 chars = [c for c in s]
+78 27 n = len(chars)
+79 28 if n != len(s):
+80 29 return False
+83 30 for i in range(n):
+87 31 if s[i] != chars[i] or s[i - n] != chars[i] or not s[i] == chars[i]:
+90 32 return False
+94 33 i = 0
+95 34 while i < n:
+96 35 j = (i * 7 + 3) % n
+97 36 a, b = min(i, j), max(i, j)
+99 37 if s[a:b] != "".join(chars[a:b]) or s[j] != chars[j]:
+101 38 return False
+107 39 if s[a:b:3] != "".join(chars[a:b:3]) or s.find(chars[j], a) != index_from(
+113 40 chars, chars[j], a
+116 39 if s[a:b:3] != "".join(chars[a:b:3]) or s.find(chars[j], a) != index_from(
+117 42 return False
+119 43 i += 5
+121 44 return True
+f 65 122 25 same
+125 47 def index_from(chars: list[str], c: str, start: int) -> int:
+129 48 for i in range(start, len(chars)):
+132 49 if chars[i] == c:
+133 50 return i
+137 51 return -1
+f 126 138 47 index_from
+141 54 def brackets(s: str) -> int:
+145 55 depth = 0
+146 56 deepest = 0
+147 57 i = 0
+148 58 while i < len(s):
+149 59 c = s[i]
+150 60 if c == "(":
+151 61 depth += 1
+152 62 deepest = max(deepest, depth)
+153 63 elif c == ")":
+154 64 depth -= 1
+157 65 i += 1
+159 66 return deepest
+f 142 160 54 brackets
+163 69 def grow(piece: str, n: int) -> tuple[int, int, int]:
+168 70 s = ""
+170 71 quotes = same = word = 0
+174 72 for i in range(n):
+183 73 s += piece
+186 74 if s[-1] == "é":
+189 75 quotes += 1
+193 76 if s[i // 2] != "a":
+196 77 same += 1
+200 78 if s[i] in "ab€":
+203 79 word += 1
+207 80 if "é" == s[len(s) - 1] and s[0] == s[1]:
+212 81 same += 100
+217 72 for i in range(n):
+224 73 s += piece
+227 74 if s[-1] == "é":
+230 75 quotes += 1
+234 76 if s[i // 2] != "a":
+237 77 same += 1
+241 78 if s[i] in "ab€":
+244 79 word += 1
+248 80 if "é" == s[len(s) - 1] and s[0] == s[1]:
+253 81 same += 100
+259 82 return quotes, same, word
+f 164 260 69 grow
+263 85 def after(n: int) -> str:
+269 86 s = "é"
+272 87 for i in range(n):
+276 88 s += "x€"[i % 2]
+281 89 out = ""
+290 90 for i in range(0, len(s), 37):
+294 91 if s[i] == "€":
+295 92 out += "e"
+296 93 elif s[i] in "xyz":
+297 94 out += s[i]
+299 96 out += "?"
+304 97 try:
+306 98 print(s[n + 5] == "a")
+l 305 309
+311 100 print(e)
+l 310 313
+314 101 return out
+f 264 315 85 after
+318 104 def main() -> None:
+327 105 text = "([ )]\t\n\u3000éñ漢😀'\\\"xyzw\x00"
+330 106 print([kind(text, i) for i in range(len(text))])
+341 107 print(kind(text, -1), kind(text, -2), text[-1] == "\x00", text[18] in "w\x00")
+350 108 for unit in [
+365 118 for n in [1, 62, 63, 64, 65, 126, 127, 128, 129, 130, 191, 192, 193, 256, 700]:
+388 119 s = (unit * n)[:n]
+392 120 if not same(s) or not same("a" * (n % 70) + s + "z"):
+402 121 print("differs", len(unit), n)
+413 123 brackets("(é(" * 500 + ")" * 1000),
+416 124 ("é" * 200)[199] == "é",
+418 122 print(
+419 125 ("a" * 127 + "é")[127] == "é",
+421 122 print(
+422 123 brackets("(é(" * 500 + ")" * 1000),
+424 127 for bad in [200, -201]:
+427 128 try:
+429 129 print(("é" * 200)[bad] == "é")
+l 428 432
+433 131 print("IndexError", e)
+l 433 434
+438 133 print(grow("a", 300), grow("aé", 300), grow("€b", 300))
+445 134 print(after(400), after(10))
+f 319 448 104 main

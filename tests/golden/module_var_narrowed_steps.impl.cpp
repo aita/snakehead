@@ -58,7 +58,7 @@ bool steps::snk_h_step(Int& out)
                 state = -1;
                 return py::raised_out(this);
             }
-            out = *std::get_if<0>(&module_var_narrowed_steps::value) + 1;  SNK_KEEP(out); SNK_GC();
+            out = *std::get_if<0>(&module_var_narrowed_steps::value) + 1;  SNK_KEEP(out);
             state = 1;
             return true;
         case 1:;
@@ -73,7 +73,7 @@ bool steps::snk_h_step(Int& out)
                 state = -1;
                 return py::raised_out(this);
             }
-            out = *std::get_if<0>(&module_var_narrowed_steps::value) + 1;  SNK_KEEP(out); SNK_GC();
+            out = *std::get_if<0>(&module_var_narrowed_steps::value) + 1;  SNK_KEEP(out);
             state = 2;
             return true;
         case 2:;
@@ -259,7 +259,7 @@ bool Reader_steps::snk_h_step(Int& out)
                 state = -1;
                 return py::raised_out(this);
             }
-            out = *std::get_if<0>(&module_var_narrowed_steps::value) + 2;  SNK_KEEP(out); SNK_GC();
+            out = *std::get_if<0>(&module_var_narrowed_steps::value) + 2;  SNK_KEEP(out);
             state = 1;
             return true;
         case 1:;
@@ -274,7 +274,7 @@ bool Reader_steps::snk_h_step(Int& out)
                 state = -1;
                 return py::raised_out(this);
             }
-            out = *std::get_if<0>(&module_var_narrowed_steps::value) + 2;  SNK_KEEP(out); SNK_GC();
+            out = *std::get_if<0>(&module_var_narrowed_steps::value) + 2;  SNK_KEEP(out);
             state = 2;
             return true;
         case 2:;
@@ -343,7 +343,7 @@ SNK_SMALL Int resumed()
         Int tmp_1 = first + py::small(put_1);
         SNK_REQUIRE(py::holds_member<0>(module_var_narrowed_steps::value, nullptr, "int",
                 "int|str"), 50);
-        Int tmp_2 = *std::get_if<0>(&module_var_narrowed_steps::value);  SNK_GC_WITH(tmp_1, tmp_2);
+        Int tmp_2 = *std::get_if<0>(&module_var_narrowed_steps::value);
         return py::own::add<1>(tmp_1, tmp_2);
     }
     return 0;
@@ -353,12 +353,11 @@ SNK_SMALL Int resumed()
 Int after_with()
 {
     SNK_DEF("after_with", 62, Int);
-    SNK_ROOTS((py::stack<Putting>) putting_obj, (py::shadow::ErasedWide) held);
 
-    py::stack<Putting> putting_obj;  SNK_KEEP(putting_obj);
+    py::stack<Putting> putting_obj;
     if (module_var_narrowed_steps::value.index() == 0) {
-        {
-            auto&& held = putting_obj.make();  SNK_KEEP(held); SNK_GC();
+        {  SNK_ROOTS(putting_obj);
+            auto&& held = putting_obj.make();  SNK_GC();
             SNK_WITH(held, 64, void) {
                 // L65: print("inside", value + 1)
                 SNK_REQUIRE(py::holds_member<0>(module_var_narrowed_steps::value, nullptr, "int",
@@ -379,11 +378,11 @@ Int after_with()
 // L70: def attempt(f: Callable[[], int]) -> None:
 void attempt(fn<Int()> f)
 {
-    SNK_DEF("attempt", 70, void);  SNK_ROOTS(f, (Int) result_1);
+    SNK_DEF("attempt", 70, void);  SNK_ROOTS(f);
 
     SNK_TRY {
         // L72: print(f())
-        Int result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(72);
+        Int result_1 = f();  SNK_CHECK(72); SNK_GC_WITH(result_1);
         py::print(result_1);  SNK_CHECK_GC(72);
     } SNK_EXCEPT(TypeError) {
         py::print("TypeError");  SNK_GC();
@@ -404,7 +403,7 @@ void advance(Iterator<Int>* g)
 {
     SNK_DEF("advance", 77, void);  SNK_ROOTS(g);
 
-    module_var_narrowed_steps::attempt(lambda_closure_0{g});  SNK_DROP(g); SNK_CHECK_GC(78);
+    module_var_narrowed_steps::attempt(lambda_closure_0{g});  SNK_CHECK(78);
 }
 
 // module_var_narrowed_steps.py's top, which the initialisation runs.
@@ -421,17 +420,14 @@ void snk_h_top()
             py::stored_global<Iterator<Int>*>(py::make<module_var_narrowed_steps::steps>());
     module_var_narrowed_steps::two =
             py::stored_global<Iterator<Int>*>(py::make<module_var_narrowed_steps::forever>());
-            SNK_ROOTS((Iterator<Int>*) steps_1, (py::shadow::ErasedWide) held,
-                    (Iterator<Int>*) g_item_1, (py::shadow::ErasedWide) held_2,
-                    (Iterator<Int>*) g_item_2, (Int) tmp_1, (Int) tmp_2, (str) tmp_3);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     // L83: three = Reader().steps()
-    Iterator<Int>* steps_1 = py::make<Reader>()->steps();  SNK_KEEP(steps_1); SNK_CHECK_GC(83);
-    module_var_narrowed_steps::three = py::stored_global<Iterator<Int>*>(steps_1);
-            SNK_DROP(steps_1); SNK_CHECK(83);
+    Iterator<Int>* steps_1 = py::make<Reader>()->steps();  SNK_CHECK(83);
+    module_var_narrowed_steps::three = py::stored_global<Iterator<Int>*>(steps_1);  SNK_CHECK(83);
     {
         auto&& held = list<Iterator<Int>*>{module_var_narrowed_steps::one,
                 module_var_narrowed_steps::two, module_var_narrowed_steps::three};  SNK_KEEP(held);
-        for (Iterator<Int>* g_item_1 : held) {  SNK_KEEP(g_item_1); SNK_GC();
+        for (Iterator<Int>* g_item_1 : held) {  SNK_GC_WITH(g_item_1);
             module_var_narrowed_steps::g = g_item_1;  SNK_POLL(84);
             module_var_narrowed_steps::snk_h_set_g = true;
             // L85: advance(g)
@@ -450,7 +446,7 @@ void snk_h_top()
         auto&& held_2 = list<Iterator<Int>*>{module_var_narrowed_steps::one,
                 module_var_narrowed_steps::two, module_var_narrowed_steps::three};
                 SNK_KEEP(held_2);
-        for (Iterator<Int>* g_item_2 : held_2) {  SNK_KEEP(g_item_2); SNK_GC();
+        for (Iterator<Int>* g_item_2 : held_2) {  SNK_GC_WITH(g_item_2);
             module_var_narrowed_steps::g = g_item_2;  SNK_POLL(89);
             module_var_narrowed_steps::snk_h_set_g = true;
             // L90: advance(g)
@@ -463,18 +459,18 @@ void snk_h_top()
             py::stored_global<Iterator<Int>*>(py::make<module_var_narrowed_steps::numbers>());
     // L93: print(next(four))
     Int tmp_1 = py::next_or_stop(module_var_narrowed_steps::four);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(93);
+            SNK_CHECK(93); SNK_GC_WITH(tmp_1);
     py::print(tmp_1);  SNK_CHECK_GC(93);
     module_var_narrowed_steps::current = py::stored_global<Node*>(nullptr);
     SNK_TRY {
         // L96: print(next(four))
         Int tmp_2 = py::next_or_stop(module_var_narrowed_steps::four);
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(96);
+                SNK_CHECK(96); SNK_GC_WITH(tmp_2);
         py::print(tmp_2);  SNK_CHECK_GC(96);
     } SNK_EXCEPT(AttributeError, e) {
         // L98: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(98);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(98);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(98); SNK_GC_WITH(tmp_3);
+        py::print(tmp_3);  SNK_CHECK_GC(98);
     } SNK_END_TRY
 
     module_var_narrowed_steps::value =

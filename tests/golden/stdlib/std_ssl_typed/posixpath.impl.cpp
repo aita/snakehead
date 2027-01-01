@@ -39,13 +39,12 @@ bool isfile(std::variant<::snk::snakehead_files::PathLike*, Int, str> path)
 
     bool result = false;
     bool returning = false;
-            SNK_ROOTS_IN(py::ctx(), path, (::snk::snakehead_osbase::stat_result*) st);
-    ::snk::snakehead_osbase::stat_result* st;
+    ::snk::snakehead_osbase::stat_result* st = nullptr;  SNK_ROOTS_IN(py::ctx(), path, st);
     SNK_TRY {
         // L333: st = stat(path)
         ::snk::snakehead_osbase::stat_result* stat_1 = ::snk::snakehead_osbase::stat(path, true);
                 SNK_CHECK(333);
-        st = stat_1;  SNK_KEEP(st);
+        st = stat_1;
     } SNK_EXCEPT_OF(Exception, (OSError, ValueError)) {
         result = false;
         returning = true;
@@ -62,13 +61,13 @@ bool isdir(std::variant<::snk::snakehead_files::PathLike*, Int, str> s)
     SNK_LIB_FRAME(bool);
 
     bool result = false;
-    bool returning = false;  SNK_ROOTS_IN(py::ctx(), s, (::snk::snakehead_osbase::stat_result*) st);
-    ::snk::snakehead_osbase::stat_result* st;
+    bool returning = false;
+    ::snk::snakehead_osbase::stat_result* st = nullptr;  SNK_ROOTS_IN(py::ctx(), s, st);
     SNK_TRY {
         // L342: st = stat(s)
         ::snk::snakehead_osbase::stat_result* stat_1 = ::snk::snakehead_osbase::stat(s, true);
                 SNK_CHECK(342);
-        st = stat_1;  SNK_KEEP(st);
+        st = stat_1;
     } SNK_EXCEPT_OF(Exception, (OSError, ValueError)) {
         result = false;
         returning = true;

@@ -271,7 +271,10 @@ SNK_SMALL Decompress_* decompressobj(Int wbits = 15, bytes zdict = py::bytes_lit
 // Starting value of the checksum.
 //
 // The returned checksum is an integer.
-SNK_SMALL Int crc32(bytes data, Int value = 0);
+inline SNK_SMALL Int crc32(bytes data, Int value = 0)
+{
+    return py::zlib::crc32(data, static_cast<std::int64_t>(value.low_bits() & 4294967295ULL));
+}
 
 // L443: def adler32(data: bytes, value: int = 1, /) -> int:
 // Compute an Adler-32 checksum of data.
@@ -280,7 +283,10 @@ SNK_SMALL Int crc32(bytes data, Int value = 0);
 // Starting value of the checksum.
 //
 // The returned checksum is an integer.
-SNK_SMALL Int adler32(bytes data, Int value = 1);
+inline SNK_SMALL Int adler32(bytes data, Int value = 1)
+{
+    return py::zlib::adler32(data, static_cast<std::int64_t>(value.low_bits() & 4294967295ULL));
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

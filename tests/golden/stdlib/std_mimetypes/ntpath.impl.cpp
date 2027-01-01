@@ -1590,18 +1590,6 @@ py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_export_count_(const py::
 
 namespace snk::ntpath {
 
-// L82: def splitdrive(p: StrPath) -> tuple[str, str]:
-// Split a pathname into drive/UNC sharepoint and relative path specifiers.
-// Returns a 2-tuple (drive_or_unc, path); either part may be empty.
-SNK_SMALL std::pair<str, str> splitdrive(std::variant<::snk::snakehead_files::PathLike*, str> p)
-{
-    SNK_ROOTS_IN(py::ctx(), p, (py::shadow::ErasedWide) held);
-
-    auto held = ntpath::splitroot(p);  SNK_KEEP(held);
-    auto& [drive, root, tail] = held;
-    return {drive, root + tail};
-}
-
 // L89: def splitroot(p: StrPath) -> tuple[str, str, str]:
 // Split a pathname into drive, root and tail.
 //
@@ -1609,7 +1597,7 @@ SNK_SMALL std::pair<str, str> splitdrive(std::variant<::snk::snakehead_files::Pa
 std::tuple<str, str, str> splitroot(std::variant<::snk::snakehead_files::PathLike*, str> p)
 {
     str name = ::snk::snakehead_files::fspath(p);
-            SNK_ROOTS_IN(py::ctx(), p, name, (str) norm, (Int) index, (Int) index2);
+            SNK_ROOTS_IN(py::ctx(), p, name, (str) norm, (Int) index);
     str norm = name.replace("/", "\\");  SNK_KEEP(norm);
     if (norm.startswith("\\")) {
         if (norm.startswith("\\\\")) {
@@ -1619,7 +1607,7 @@ std::tuple<str, str, str> splitroot(std::variant<::snk::snakehead_files::PathLik
             if (index == -1) {
                 return {name, "", ""};
             }
-            Int index2 = norm.find("\\", index + 1);  SNK_KEEP(index2);
+            Int index2 = norm.find("\\", index + 1);
             if (index2 == -1) {
                 return {name, "", ""};
             }
@@ -1664,9 +1652,9 @@ std::pair<str, str> splitext(std::variant<::snk::snakehead_files::PathLike*, str
 {
     SNK_LIB_FRAME(std::pair<str, str>);
 
-    str name = ::snk::snakehead_files::fspath(p);  SNK_ROOTS_IN(py::ctx(), p, name, (Int) dot);
+    str name = ::snk::snakehead_files::fspath(p);  SNK_ROOTS_IN(py::ctx(), p, name);
     std::int64_t start = py::max_of<Int>(name.rfind("/"), name.rfind("\\")).value() + 1;
-    Int dot = name.rfind(".");  SNK_KEEP(dot);
+    Int dot = name.rfind(".");
     if (dot >= py::small(start)) {
         std::int64_t i = start;
         while (py::small(i) < dot) {

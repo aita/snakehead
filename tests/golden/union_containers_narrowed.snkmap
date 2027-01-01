@@ -2,7 +2,7 @@ snakehead-sourcemap 1
 file union_containers_narrowed.cppm union_containers_narrowed.py
 0 144 main()
 32 8 class A:
-60 13 class B:
+64 13 class B:
 file union_containers_narrowed.impl.cpp union_containers_narrowed.py
 0 144 main()
 g 36
@@ -90,7 +90,7 @@ f 237 254 107 pair_or_str
 269 117 return t
 f 258 270 114 of_dicts
 273 120 def main() -> None:
-282 121 shared = {1: 2}
+278 121 shared = {1: 2}
 284 122 print(ints(shared), ints({1: 3}), ints(None), shared)
 293 123 print(strs({"a": 1, "b": 2}), strs(5))
 300 124 print(objects({"a": A(3)}), objects(A(4)), objects(None))

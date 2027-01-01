@@ -94,8 +94,18 @@
 #endif
 #define SNK_LARGE_FRAME(bytes, ...)                                                                \
     if (!snakehead::enter_room(snakehead::frame_room(bytes))) [[unlikely]]                         \
-        return __VA_ARGS__();                                                                      \
+        return snakehead::ResultOf<__VA_ARGS__>();                                                 \
     return [&]() SNK_APART_ -> __VA_ARGS__ {
+// The same where the frame is large only in a build without optimisation: an optimised one's is well inside what
+// every counted entry keeps free (Semantic.Effects.large_frame_dev), so the body is the function's own.
+#if defined(__clang__) && defined(__OPTIMIZE__)
+#if !__has_feature(address_sanitizer)
+#define SNK_LARGE_FRAME_DEV(bytes, ...) return [&]() __attribute__((always_inline)) -> __VA_ARGS__ {
+#endif
+#endif
+#if !defined(SNK_LARGE_FRAME_DEV)
+#define SNK_LARGE_FRAME_DEV(bytes, ...) SNK_LARGE_FRAME(bytes, __VA_ARGS__)
+#endif
 #define SNK_LARGE_FRAME_END()                                                                      \
     }                                                                                              \
     ()
@@ -133,12 +143,15 @@
 #if defined(SNAKEHEAD_NO_INTERRUPT_CHECKS)
 #define SNK_ENTER_POLL() SNK_ENTER()
 #define SNK_POLLED() true
+#define SNK_POLLED_WITH(...) true
 #else
 #define SNK_ENTER_POLL()                                                                           \
     if (!snakehead::enter_and_poll()) [[unlikely]]                                                 \
         return snk_ret_();                                                                         \
     snakehead::activation depth_
 #define SNK_POLLED() snakehead::safepoint()
+// (in a program with threads: with the references that are used after it and have no slot, as SNK_GC_WITH)
+#define SNK_POLLED_WITH(...) snakehead::shadow::polled_with(__VA_ARGS__)
 #endif
 
 // After a call, and after an operation whose failure only the flag shows.

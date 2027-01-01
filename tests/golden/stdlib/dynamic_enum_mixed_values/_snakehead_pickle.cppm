@@ -27,6 +27,9 @@ export namespace snk::_snakehead_pickle {
 // An object of the class with no field set: it is to be reached by no code of the program before
 //         they are.
 // None: none can be made
-SNK_SMALL Any blank(Any cls);
+inline SNK_SMALL Any blank(Any cls)
+{
+    return py::pickle::blank(cls);
+}
 
 }  // namespace snk::_snakehead_pickle

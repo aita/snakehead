@@ -174,13 +174,12 @@ template <> inline std::variant<double, Int> poly<Int>(Int x, Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(x, t, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(x, n, t, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(x, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(19);
+                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_WITH(t); SNK_POLL(19);
             // L20: t = t * 0.5 + x * x - i
             double tmp_1 = py::num::to_float(t);  SNK_CHECK(20);
             double value_1{};
@@ -188,19 +187,18 @@ template <> inline std::variant<double, Int> poly<Int>(Int x, Int n)
             double value_2{};
             SNK_REQUIRE(py::to_float(i_big_1, value_2), 20);
             t = std::variant<double, Int>{std::in_place_index<0>, tmp_1 * 0.5 + value_1 - value_2};
-                    SNK_KEEP(t);
         }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(19);
+                SNK_DROP(x); SNK_GC_WITH(t);
+    } else {  SNK_ROOTS(x);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(t); SNK_POLL(19);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(t);
                 // L20: t = t * 0.5 + x * x - i
                 double tmp_2 = py::num::to_float(t);  SNK_CHECK(20);
                 double value_3{};
                 SNK_REQUIRE(py::to_float(x * x, value_3), 20);
                 t = std::variant<double, Int>{std::in_place_index<0>,
-                        tmp_2 * 0.5 + value_3 - static_cast<double>(i)};  SNK_KEEP(t);
+                        tmp_2 * 0.5 + value_3 - static_cast<double>(i)};
             }
         }
     }
@@ -220,29 +218,28 @@ template <> inline std::variant<double, Int> poly<double>(double x, Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(t, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, t, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(19);
+                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_WITH(t); SNK_POLL(19);
             // L20: t = t * 0.5 + x * x - i
             double tmp_1 = py::num::to_float(t);  SNK_CHECK(20);
             double tmp_2 = tmp_1 * 0.5 + x * x;
             double value_1{};
             SNK_REQUIRE(py::to_float(i_big_1, value_1), 20);
-            t = std::variant<double, Int>{std::in_place_index<0>, tmp_2 - value_1};  SNK_KEEP(t);
+            t = std::variant<double, Int>{std::in_place_index<0>, tmp_2 - value_1};
         }
-                SNK_GC();
+                SNK_GC_WITH(t);
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(19);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(t); SNK_POLL(19);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(t);
                 // L20: t = t * 0.5 + x * x - i
                 double tmp_3 = py::num::to_float(t);  SNK_CHECK(20);
                 t = std::variant<double, Int>{std::in_place_index<0>,
-                        tmp_3 * 0.5 + x * x - static_cast<double>(i)};  SNK_KEEP(t);
+                        tmp_3 * 0.5 + x * x - static_cast<double>(i)};
             }
         }
     }
@@ -262,30 +259,29 @@ template <> inline std::variant<double, Int> poly<bool>(bool x, Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(t, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, t, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(19);
+                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_WITH(t); SNK_POLL(19);
             // L20: t = t * 0.5 + x * x - i
             double tmp_1 = py::num::to_float(t);  SNK_CHECK(20);
             double tmp_2 = tmp_1 * 0.5 + static_cast<double>(Int(x).value() * Int(x).value());
             double value_1{};
             SNK_REQUIRE(py::to_float(i_big_1, value_1), 20);
-            t = std::variant<double, Int>{std::in_place_index<0>, tmp_2 - value_1};  SNK_KEEP(t);
+            t = std::variant<double, Int>{std::in_place_index<0>, tmp_2 - value_1};
         }
-                SNK_GC();
+                SNK_GC_WITH(t);
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(19);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(t); SNK_POLL(19);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(t);
                 // L20: t = t * 0.5 + x * x - i
                 double tmp_3 = py::num::to_float(t);  SNK_CHECK(20);
                 t = std::variant<double, Int>{std::in_place_index<0>,
                         tmp_3 * 0.5 + static_cast<double>(Int(x).value() * Int(x).value()) -
-                        static_cast<double>(i)};  SNK_KEEP(t);
+                        static_cast<double>(i)};
             }
         }
     }

@@ -189,7 +189,7 @@ type profile = {
   level : level option;
   p_cpu : string option;  (** the processor it is for *)
   apart : bool option;  (** separate-methods: compiled in their module alone *)
-  debug : bool option;  (** debug information *)
+  debug : string option;  (** the debug information: full, lines or none; None: as the toolchain has it *)
   checks : bool option;  (** the runtime's debug checks *)
 }
 
@@ -315,7 +315,7 @@ type t = {
 }
 
 let empty = { pfile = None; bins = []; overrides = []; given = []; pack = []; application = None; vm = false; standalone = false; target = None; run_native = false; gc = None; racy = false; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; profiles = []; profile = None; built = ("dev", { no_profile with level = Some Plain; debug = Some true; checks = Some true }); release = false; static_cxx = false; small = false; int_size = None; hash_seed = None; host_threads = false; host_shares = false; host_enters = false; register = Reg_none; refuse = []; open_exports = Marked; load_native = None; pedantic = false; warnings = []; dialects = []; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; profiles = []; profile = None; built = ("dev", { no_profile with level = Some Plain; debug = None; checks = Some true }); release = false; static_cxx = false; small = false; int_size = None; hash_seed = None; host_threads = false; host_shares = false; host_enters = false; register = Reg_none; refuse = []; open_exports = Marked; load_native = None; pedantic = false; warnings = []; dialects = []; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
 
 (* The modules of --dynamic=NAME[,NAME] *)
 let dynamic_named text = Named (List.filter (( <> ) "") (List.map String.trim (String.split_on_char ',' text)))
@@ -487,7 +487,7 @@ let profile_keys (p : profile ref) =
           | T.Int 0 -> Plain | T.Int 3 -> Speed | T.String "s" -> Size
           | _ -> error v.loc "%s takes 0 (quick to compile), 3 (for speed) or \"s\" (for size)" key in
         p := { !p with level = Some level });
-    ("debug", fun key v -> p := { !p with debug = Some (one_of [ "full"; "none" ] key v = "full") });
+    ("debug", fun key v -> p := { !p with debug = Some (one_of [ "full"; "lines"; "none" ] key v) });
     ("debug-checks", fun key v -> p := { !p with checks = Some (t_bool key v) });
     ("cpu", fun key v -> p := { !p with p_cpu = Some (t_str key v) });
     ("separate-methods", fun key v -> p := { !p with apart = Some (t_bool key v) }) ]
@@ -528,10 +528,9 @@ let choose_profile (p : t) name =
   let level = Option.value q.level ~default:(if dev then Plain else Speed) in
   if level = Plain && (q.p_cpu <> None || q.apart = Some true) then
     failwith (Printf.sprintf "the profile %s has %s, which is of an optimised build, and its opt-level is 0" name (if q.p_cpu <> None then "cpu" else "separate-methods"));
-  let debug = Option.value q.debug ~default:true in
   (* (the checks of a dev build are read by its lines) *)
-  let checks = Option.value q.checks ~default:(dev && debug) in
-  { p with built = (name, { q with level = Some level; debug = Some debug; checks = Some checks }); release = level <> Plain; small = level = Size }
+  let checks = Option.value q.checks ~default:(dev && q.debug <> Some "none") in
+  { p with built = (name, { q with level = Some level; checks = Some checks }); release = level <> Plain; small = level = Size }
 
 let vm_keys (p : t ref) =
   let add name value =

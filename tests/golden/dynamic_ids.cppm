@@ -82,6 +82,7 @@ SNK_SMALL void function();
 
 // L17: (i for i in [])
 struct _genexpr_17_77_closure_0 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;

@@ -51,9 +51,9 @@ SNK_SMALL str describe(Box* b)
     if (b == none || b->v < 0) {
         return "none or negative";
     }
-            SNK_ROOTS(b, (str) value_1);
+            SNK_ROOTS(b);
     // L23: return "box " + str(b.v)
-    str value_1 = py::format("box ", b->v);  SNK_KEEP(value_1); SNK_DROP(b); SNK_CHECK_GC(23);
+    str value_1 = py::format("box ", b->v);  SNK_DROP(b); SNK_CHECK(23); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -61,13 +61,12 @@ SNK_SMALL str describe(Box* b)
 void main()
 {
     SNK_DEF("main", 26, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (str) s, (py::shadow::ErasedWide) held, (str) s_item_1,
-            (str) snk_u, (py::shadow::ErasedWide) held_2, (str) s_item_2, (str) snk_u_1,
-            (str) describe_1, (str) describe_2, (str) describe_3, (list<str>) words, (Int) tmp_3,
-            (Int) tmp_4, (Int) tmp_5);
 
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    str s;  SNK_KEEP(s);
+    py::stack<Box> box_obj;
+    str s;
+            SNK_ROOTS((py::stack<Box>) box_obj, s, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (str) snk_u_1, (str) describe_1,
+                    (str) describe_2, (Int) tmp_3, (Int) tmp_4);
     {
         auto&& held = [] {
             static constexpr py::TextRow snk_rows_[] = {
@@ -84,18 +83,18 @@ void main()
             };
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held);
-        for (str s_item_1 : held) {  SNK_KEEP(s_item_1); SNK_GC();
+        for (str s_item_1 : held) {  SNK_GC_WITH(s_item_1);
             s = s_item_1;  SNK_KEEP(s); SNK_POLL(27);
             // L28: print(repr(s), int(s))
-            str snk_u = py::repr(s);  SNK_KEEP(snk_u);
+            str snk_u = py::repr(s);
             Int tmp_1 = py::parse_int(s);  SNK_CHECK(28);
-            py::print(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(28);
+            py::print(snk_u, tmp_1);  SNK_CHECK(28);
         }
     }
     {
         auto&& held_2 = list<str>{"1.5", " -2e3 ", "1_0.2_5", "inf", "-Infinity", ".5", "5."};
                 SNK_KEEP(held_2);
-        for (str s_item_2 : held_2) {  SNK_KEEP(s_item_2); SNK_GC();
+        for (str s_item_2 : held_2) {  SNK_GC_WITH(s_item_2);
             s = s_item_2;  SNK_KEEP(s); SNK_POLL(29);
             // L30: print(repr(s), float(s))
             str snk_u_1 = py::repr(s);  SNK_KEEP(snk_u_1);
@@ -108,19 +107,22 @@ void main()
             parsing::biggest(list<Box*>{py::init(py::make<Box>(), 3), py::init(py::make<Box>(), 9),
             py::init(py::make<Box>(), 4)});  SNK_CHECK(31);
     // L32: print(describe(b), describe(None), describe(Box(-1)))
-    str describe_1 = parsing::describe(b);  SNK_KEEP(describe_1); SNK_CHECK_GC(32);
-    str describe_2 = parsing::describe(nullptr);  SNK_KEEP(describe_2); SNK_CHECK(32);
+    str describe_1 = parsing::describe(b);  SNK_KEEP(describe_1); SNK_CHECK(32);
+    str describe_2 = parsing::describe(nullptr);
+            SNK_KEEP(describe_2); SNK_CHECK(32); SNK_KEEP(box_obj);
     str describe_3 = parsing::describe(py::init(box_obj.make(), -1));
-            SNK_KEEP(describe_3); SNK_CHECK_GC(32);
+            SNK_CHECK(32); SNK_GC_WITH(describe_3);
     py::print(describe_1, describe_2, describe_3);
-            SNK_DROP(describe_1, describe_2, describe_3); SNK_CHECK_GC(32);
-    list<str> words{"12", "x", "34"};  SNK_KEEP(words);
+            SNK_DROP(describe_1, describe_2); SNK_CHECK_GC(32);
+    list<str> words{"12", "x", "34"};
     // L34: print(int(words[0]) + int(words[2]), int(words[len(sys.argv)]))
-    Int tmp_3 = py::parse_int(words.unchecked(0));  SNK_KEEP(tmp_3); SNK_CHECK_GC(34);
-    Int tmp_4 = py::parse_int(words.unchecked(2));  SNK_KEEP(tmp_4); SNK_CHECK_GC(34);
+    Int tmp_3 = py::parse_int(words.unchecked(0));
+            SNK_KEEP(tmp_3); SNK_CHECK(34); SNK_GC_WITH(words);
+    Int tmp_4 = py::parse_int(words.unchecked(2));
+            SNK_KEEP(tmp_4); SNK_CHECK(34); SNK_GC_WITH(words);
     str item_1{};
-    SNK_REQUIRE(words.item(py::len(py::sys::argv), item_1), 34);  SNK_DROP(words);
-    Int tmp_5 = py::parse_int(item_1);  SNK_KEEP(tmp_5); SNK_CHECK_GC(34);
+    SNK_REQUIRE(words.item(py::len(py::sys::argv), item_1), 34);
+    Int tmp_5 = py::parse_int(item_1);  SNK_CHECK(34); SNK_GC_WITH(tmp_5);
     py::print(tmp_3 + tmp_4, tmp_5);  SNK_CHECK_GC(34);
 }
 

@@ -45,7 +45,7 @@ SNK_SMALL str D::label(str end, tuple_of<Any> _dyn_more)
 {
     SNK_DEF("label", 22, str);
 
-    Any more = py::box(_dyn_more);  SNK_GC_WITH(end);
+    Any more = py::box(_dyn_more);  SNK_GC_WITH(this, end);
     return "D" + end;
 }
 
@@ -54,11 +54,11 @@ SNK_SMALL void show(B* s)
 {
     SNK_DEF("show", 26, void);
 
-    static constinit const py::dyn::Site site_label_1{"label"};  SNK_ROOTS(s, (Any) tmp_1);
+    static constinit const py::dyn::Site site_label_1{"label"};  SNK_ROOTS(s);
     // L27: print(s.label())
     Any tmp_1 = py::dyn::callmethod(site_label_1, py::box(s), {});
-            SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(27);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(27);
+            SNK_DROP(s); SNK_CHECK(27); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(27);
 }
 
 // L30: def of_a(s: A):
@@ -66,11 +66,11 @@ SNK_SMALL void of_a(A* s)
 {
     SNK_DEF("of_a", 30, void);
 
-    static constinit const py::dyn::Site site_label_1{"label"};  SNK_ROOTS(s, (Any) tmp_1);
+    static constinit const py::dyn::Site site_label_1{"label"};  SNK_ROOTS(s);
     // L31: print(s.label())
     Any tmp_1 = py::dyn::callmethod(site_label_1, py::box(s), {});
-            SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(31);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(31);
+            SNK_DROP(s); SNK_CHECK(31); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(31);
 }
 
 // L34: def of_b(s: B):
@@ -98,13 +98,13 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_label_1{"label"};
-            SNK_ROOTS((py::shadow::ErasedWide) held, (B*) o_item_1, (list<Any>) comp,
+            SNK_ROOTS((py::shadow::ErasedWide) held, (list<Any>) comp,
                     (py::shadow::ErasedWide) held_2, (A*) x);
 
     {
         auto&& held = list<B*>{py::make<B>(), py::make<C>(), py::make<D>()};  SNK_KEEP(held);
 
-        for (B* o_item_1 : held) {  SNK_KEEP(o_item_1); SNK_GC();
+        for (B* o_item_1 : held) {  SNK_GC_WITH(o_item_1);
             dynamic_override_defaults::o = o_item_1;  SNK_POLL(38);
 
 

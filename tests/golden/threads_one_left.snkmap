@@ -2,11 +2,12 @@ snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
 56 92 class Lock:
 96 577 class Thread:
-197 670 def run() -> None:
-212 671 function(a, b, c)
-225 669 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
-227 670 def run() -> None:
-228 672 return run
+156 34 def get_ident() -> int:
+200 670 def run() -> None:
+215 671 function(a, b, c)
+228 669 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
+230 670 def run() -> None:
+231 672 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0
@@ -36,49 +37,48 @@ file threading.impl.cpp ../../stdlib/threading.py
 166 619 def join(self, timeout: float | None = None) -> None:
 170 626 if self._started == 0:
 172 627 raise RuntimeError("cannot join thread before it is started")
-175 628 if self._ident == get_ident():
-177 629 raise RuntimeError("cannot join current thread")
-180 630 if timeout is None:
-181 631 _thread_join(self, -1.0)
-183 633 _check_range(timeout)
-184 634 _thread_join(self, max(timeout, 0.0))
-190 637 def ident(self) -> int | None:
-192 639 ident = self._ident
-193 640 return ident if ident != 0 else None
-198 642 def is_alive(self) -> bool:
-200 644 return self._started != 0 and not _thread_done(self)
-206 34 def get_ident() -> int:
-216 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-226 49 def _lock_release(lock: Lock) -> None: ...
-234 53 def _lock_locked(lock: Lock) -> bool: ...
-240 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-248 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-258 70 def _thread_done(thread: Thread) -> bool: ...
-264 74 def _isnan(x: float) -> bool: ...
-270 77 def _check_range(timeout: float) -> None:
-274 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-276 79 raise ValueError("Invalid value NaN (not a number)")
-279 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-282 81 raise OverflowError("timestamp out of range for platform time_t")
-288 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-292 85 _check_range(timeout)
-293 86 if not blocking and timeout != -1.0:
-295 87 raise ValueError("can't specify a timeout for a non-blocking call")
-298 88 if timeout < 0 and timeout != -1.0:
-300 89 raise ValueError("timeout value must be a non-negative number")
-306 567 def _newname(target: str) -> str:
-311 569 with _counter_lock:
-314 570 _counter += 1
-316 571 n = _counter
-l 313 317
-319 569 with _counter_lock:
-320 572 if target != "":
-322 573 return f"Thread-{n} ({target})"
-327 574 return f"Thread-{n}"
-336 30 TIMEOUT_MAX: float = 9223372036.0
-340 400 _counter_lock = Lock()
-342 401 _counter: int = 0
-347 30 TIMEOUT_MAX: float = 9223372036.0
+176 628 if self._ident == get_ident():
+178 629 raise RuntimeError("cannot join current thread")
+181 630 if timeout is None:
+182 631 _thread_join(self, -1.0)
+184 633 _check_range(timeout)
+185 634 _thread_join(self, max(timeout, 0.0))
+191 637 def ident(self) -> int | None:
+193 639 ident = self._ident
+194 640 return ident if ident != 0 else None
+199 642 def is_alive(self) -> bool:
+201 644 return self._started != 0 and not _thread_done(self)
+209 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+219 49 def _lock_release(lock: Lock) -> None: ...
+227 53 def _lock_locked(lock: Lock) -> bool: ...
+233 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+241 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+251 70 def _thread_done(thread: Thread) -> bool: ...
+257 74 def _isnan(x: float) -> bool: ...
+263 77 def _check_range(timeout: float) -> None:
+267 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+269 79 raise ValueError("Invalid value NaN (not a number)")
+272 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+275 81 raise OverflowError("timestamp out of range for platform time_t")
+281 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+285 85 _check_range(timeout)
+286 86 if not blocking and timeout != -1.0:
+288 87 raise ValueError("can't specify a timeout for a non-blocking call")
+291 88 if timeout < 0 and timeout != -1.0:
+293 89 raise ValueError("timeout value must be a non-negative number")
+299 567 def _newname(target: str) -> str:
+304 569 with _counter_lock:
+307 570 _counter += 1
+309 571 n = _counter
+l 306 310
+312 569 with _counter_lock:
+313 572 if target != "":
+315 573 return f"Thread-{n} ({target})"
+320 574 return f"Thread-{n}"
+329 30 TIMEOUT_MAX: float = 9223372036.0
+333 400 _counter_lock = Lock()
+335 401 _counter: int = 0
+340 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_one_left.cppm threads_one_left.py
 31 7 class Note:
 44 13 class Board:
@@ -111,33 +111,33 @@ f 74 88 35 nested
 91 46 def main() -> None:
 95 47 b = BOARD
 96 48 at = 0
-102 49 for _ in range(30):
-105 51 change(b, at, 40)
-106 52 at += 40
-108 54 t = threading.Thread(target=change, args=(b, at, 200))
-113 55 t.start()
-114 56 change(b, at + 200, 200)
-115 57 t.join()
-116 58 at += 400
-117 60 change(b, at, 40)
-118 61 at += 40
-120 63 u = threading.Thread(target=nested, args=(b, at, 100))
-125 64 u.start()
-126 65 change(b, at + 200, 100)
-127 66 u.join()
-128 67 for k in KEPT:
+101 49 for _ in range(30):
+104 51 change(b, at, 40)
+105 52 at += 40
+107 54 t = threading.Thread(target=change, args=(b, at, 200))
+112 55 t.start()
+113 56 change(b, at + 200, 200)
+114 57 t.join()
+115 58 at += 400
+116 60 change(b, at, 40)
+117 61 at += 40
+119 63 u = threading.Thread(target=nested, args=(b, at, 100))
+124 64 u.start()
+125 65 change(b, at + 200, 100)
+126 66 u.join()
+127 67 for k in KEPT:
 131 68 k.join()
 134 69 KEPT.clear()
 135 70 at += 300
 138 71 print(at, len(b.items), len(b.names), len(b.notes), len(b.seen))
 141 72 print(sum(b.items) == at * (at - 1) // 2, sum(n.n for n in b.notes) == sum(b.items))
-153 73 print(all(n.before is not None and n.before.n == -n.n for n in b.notes))
-170 74 b.items.sort()
-172 75 print(b.items == list(range(at)))
-f 92 175 46 main
-178 2 """One thread left, several, and one again: what the runtime leaves out for a thread that is alone (an object's lock,
-185 22 BOARD = Board()
-189 43 KEPT: list[threading.Thread] = []
-193 78 main()
-f 179 194 1 <module>
-198 2 """One thread left, several, and one again: what the runtime leaves out for a thread that is alone (an object's lock,
+154 73 print(all(n.before is not None and n.before.n == -n.n for n in b.notes))
+172 74 b.items.sort()
+174 75 print(b.items == list(range(at)))
+f 92 177 46 main
+180 2 """One thread left, several, and one again: what the runtime leaves out for a thread that is alone (an object's lock,
+187 22 BOARD = Board()
+191 43 KEPT: list[threading.Thread] = []
+195 78 main()
+f 181 196 1 <module>
+200 2 """One thread left, several, and one again: what the runtime leaves out for a thread that is alone (an object's lock,

@@ -3,15 +3,15 @@ file dynamic_exception_notes.cppm dynamic_exception_notes.py
 0 37 main()
 30 15 class Own(Exception):
 43 9 def note(e, text):
-52 10 if hasattr(e, "add_note"):
-56 11 e.add_note(text)
-58 12 return e
-f 44 59 9 note
-61 9 def note(e, text):
-70 10 if hasattr(e, "add_note"):
-74 11 e.add_note(text)
-76 12 return e
-f 62 77 9 note
+51 10 if hasattr(e, "add_note"):
+55 11 e.add_note(text)
+57 12 return e
+f 44 58 9 note
+60 9 def note(e, text):
+68 10 if hasattr(e, "add_note"):
+72 11 e.add_note(text)
+74 12 return e
+f 61 75 9 note
 file dynamic_exception_notes.impl.cpp dynamic_exception_notes.py
 0 37 main()
 25 5 def notes(e):
@@ -19,27 +19,27 @@ file dynamic_exception_notes.impl.cpp dynamic_exception_notes.py
 f 26 35 5 notes
 38 19 def main():
 48 20 for e in (ValueError("a"), Own("b"), OSError(2, "c")):
-70 21 print(notes(e))
-72 22 note(e, "n1")
-74 23 print(notes(e))
-76 24 note(e, "n2")
-79 25 print(e.__notes__, len(e.__notes__), "n2" in e.__notes__, [n.upper() for n in e.__notes__])
-99 26 try:
-100 27 note(KeyError("k"), 5)
-l 100 102
-103 28 except TypeError as e:
-106 29 print(e)
-l 104 108
-109 28 except TypeError as e:
-l 109 110
-l 103 111
-112 30 try:
-114 31 notes(ValueError())[0].x
-l 113 119
-120 32 except AttributeError as e:
-123 33 print(e)
-l 121 125
-126 32 except AttributeError as e:
-l 126 127
-l 120 128
-f 39 129 19 main
+68 21 print(notes(e))
+70 22 note(e, "n1")
+72 23 print(notes(e))
+74 24 note(e, "n2")
+77 25 print(e.__notes__, len(e.__notes__), "n2" in e.__notes__, [n.upper() for n in e.__notes__])
+97 26 try:
+98 27 note(KeyError("k"), 5)
+l 98 100
+101 28 except TypeError as e:
+104 29 print(e)
+l 102 106
+107 28 except TypeError as e:
+l 107 108
+l 101 109
+110 30 try:
+112 31 notes(ValueError())[0].x
+l 111 117
+118 32 except AttributeError as e:
+121 33 print(e)
+l 119 123
+124 32 except AttributeError as e:
+l 124 125
+l 118 126
+f 39 127 19 main

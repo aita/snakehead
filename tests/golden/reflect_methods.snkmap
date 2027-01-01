@@ -62,5 +62,5 @@ l 458 508
 509 72 print("TypeError:", e)
 l 509 510
 511 73 ms: list[reflect.Method0[int]] = [reflect.method(s, n, int) for n in ["area"]]
-569 74 print(ms[0]())
-f 144 571 47 main
+568 74 print(ms[0]())
+f 144 570 47 main

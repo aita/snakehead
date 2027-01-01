@@ -41,12 +41,12 @@ SNK_SMALL void Task::init_(Task* link, Record* record, Any fn)
 // L18: def run(self, step):
 SNK_SMALL Int Task::run(Int step)
 {
-    SNK_DEF("run", 18, Int);  SNK_ROOTS(this, step, (Any) tmp_1, (Int) tmp_2);
+    SNK_DEF("run", 18, Int);  SNK_ROOTS(this, step);
 
     // L19: return self.fn(self.record, step)
     Any tmp_1 = py::dyn::call(this->fn, {py::box(this->record), py::box(step)});
-            SNK_KEEP(tmp_1); SNK_DROP(step); SNK_CHECK_GC(19);
-    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(19);
+            SNK_DROP(step); SNK_CHECK(19); SNK_GC_WITH(tmp_1);
+    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_CHECK(19); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -62,17 +62,16 @@ Any add_closure_0::operator()(Any record, Any step)
 
     static constinit const py::dyn::Site site_count_1{"count"};
     static constinit const py::dyn::Site site_count_2{"count"};
-    static constinit const py::dyn::Site site_count_3{"count"};
-            SNK_ROOTS(record, step, (Any) tmp_1, (Any) tmp_3);
+    static constinit const py::dyn::Site site_count_3{"count"};  SNK_ROOTS(record, step);
     // L27: record.count = record.count + step
     Any tmp_1 = py::dyn::is_exactly<Record>(record) ? py::box(py::dyn::as_a<Record>(record)->count)
-            : py::dyn::getattr(site_count_1, record);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
-    Any tmp_2 = py::dyn::add(tmp_1, step);  SNK_DROP(step, tmp_1); SNK_CHECK(27);
+            : py::dyn::getattr(site_count_1, record);  SNK_CHECK(27); SNK_GC_WITH(tmp_1);
+    Any tmp_2 = py::dyn::add(tmp_1, step);  SNK_DROP(step); SNK_CHECK(27);
     py::dyn::setattr(site_count_2, record, tmp_2);  SNK_CHECK(27);
     // L28: return record.count
     Any tmp_3 = py::dyn::is_exactly<Record>(record) ? py::box(py::dyn::as_a<Record>(record)->count)
             : py::dyn::getattr(site_count_3, record);
-            SNK_KEEP(tmp_3); SNK_DROP(record); SNK_CHECK_GC(28);
+            SNK_DROP(record); SNK_CHECK(28); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -83,18 +82,18 @@ Any double_closure_1::operator()(Any record, Any step)
     static constinit const py::dyn::Site site_count_1{"count"};
     static constinit const py::dyn::Site site_count_2{"count"};
     static constinit const py::dyn::Site site_count_3{"count"};
-            SNK_ROOTS(record, step, (Any) tmp_1, (Any) tmp_2, (Any) tmp_4);
+            SNK_ROOTS(record, step, (Any) tmp_1);
     // L31: record.count = record.count * 2 + step
     Any tmp_1 = py::dyn::is_exactly<Record>(record) ? py::box(py::dyn::as_a<Record>(record)->count)
             : py::dyn::getattr(site_count_1, record);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
     Any tmp_2 = py::dyn::mul(tmp_1, py::box(Int(2)));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(31);
-    Any tmp_3 = py::dyn::add(tmp_2, step);  SNK_DROP(step, tmp_2); SNK_CHECK(31);
+            SNK_DROP(tmp_1); SNK_CHECK(31); SNK_GC_WITH(tmp_2);
+    Any tmp_3 = py::dyn::add(tmp_2, step);  SNK_DROP(step); SNK_CHECK(31);
     py::dyn::setattr(site_count_2, record, tmp_3);  SNK_CHECK(31);
     // L32: return record.count
     Any tmp_4 = py::dyn::is_exactly<Record>(record) ? py::box(py::dyn::as_a<Record>(record)->count)
             : py::dyn::getattr(site_count_3, record);
-            SNK_KEEP(tmp_4); SNK_DROP(record); SNK_CHECK_GC(32);
+            SNK_DROP(record); SNK_CHECK(32); SNK_GC_WITH(tmp_4);
     return tmp_4;
 }
 
@@ -104,14 +103,16 @@ Any chain()
     SNK_DEF("chain", 25, Any);
 
     Any t = py::dyn::unbound();
-    py::fn<Any(Any, Any)> add = add_closure_0{};
+            SNK_ROOTS(t, (py::fn<Any(Any, Any)>) add, (py::fn<Any(Any, Any)>) double_,
+                    (Record*) record, (Any) tmp_1, (Task*) tmp_2, (Record*) record_1);
+    py::fn<Any(Any, Any)> add = py::fn<Any(Any, Any)>::anew(add_closure_0{});
+            SNK_KEEP(add); SNK_GC();
 
-    py::fn<Any(Any, Any)> double_ = double_closure_1{};
+    py::fn<Any(Any, Any)> double_ = py::fn<Any(Any, Any)>::anew(double_closure_1{});
+            SNK_KEEP(double_); SNK_GC();
 
     // L34: t = Task(None, Record(), add)
-    Record* record = py::init(py::make<Record>());
-            SNK_ROOTS(t, add, double_, record, (Any) tmp_1, (Task*) tmp_2, (Record*) record_1,
-                    (Any) tmp_3);
+    Record* record = py::init(py::make<Record>());  SNK_KEEP(record);
     Any tmp_1 = py::dyn::function(py::fn<Any(Any, Any)>(add),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"record", 0, false}, {"step", 0, false}};
@@ -129,35 +130,33 @@ Any chain()
             }(),
             [](const py::fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });
-            SNK_KEEP(tmp_3); SNK_DROP(add, double_, record, tmp_1); SNK_CHECK_GC(35);
+            SNK_DROP(add, double_, record, tmp_1); SNK_CHECK(35); SNK_GC_WITH(tmp_3);
     t = py::box(py::init(py::make<Task>(), tmp_2, record_1, tmp_3));
-            SNK_KEEP(t); SNK_DROP(record_1, tmp_2, tmp_3); SNK_GC();
+            SNK_KEEP(t); SNK_DROP(record_1, tmp_2); SNK_GC();
     return t;
 }
 
 std::variant<Int, str> lambda_closure_2::operator()(std::variant<Int, str> x)
 {
-    SNK_DEF("<lambda>", 55, std::variant<Int, str>);
-    SNK_ROOTS(x, (Any) tmp_1, (std::variant<Int, str>) tmp_2);
+    SNK_DEF("<lambda>", 55, std::variant<Int, str>);  SNK_ROOTS(x);
 
     // L55: x * 2
     Any tmp_1 = py::dyn::mul(std::visit([](const auto& v) { return py::box(v); }, x),
-            py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(55);
+            py::box(Int(2)));  SNK_DROP(x); SNK_CHECK(55); SNK_GC_WITH(tmp_1);
     std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(55);
+            SNK_CHECK(55); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
 std::variant<Int, str> lambda_closure_3::operator()(std::variant<Int, str> s)
 {
-    SNK_DEF("<lambda>", 55, std::variant<Int, str>);
-    SNK_ROOTS(s, (Any) tmp_1, (std::variant<Int, str>) tmp_2);
+    SNK_DEF("<lambda>", 55, std::variant<Int, str>);  SNK_ROOTS(s);
 
     // L55: s + "!"
     Any tmp_1 = py::dyn::add(std::visit([](const auto& v) { return py::box(v); }, s),
-            py::box(str("!")));  SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(55);
+            py::box(str("!")));  SNK_DROP(s); SNK_CHECK(55); SNK_GC_WITH(tmp_1);
     std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(55);
+            SNK_CHECK(55); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -174,9 +173,10 @@ void main()
     static constinit const py::dyn::Site site_link_1{"link"};
     Any t = py::dyn::unbound();
     Any total = py::dyn::unbound();
-            SNK_ROOTS(t, total, (Any) tmp_1, (Int) snk_u, (Any) tmp_4,
-                    (list<std::variant<Int, str>>) each_1);
-    t = flow_function_fields::chain();  SNK_KEEP(t); SNK_CHECK_GC(47);
+            SNK_ROOTS((Any) t, (Any) total, (Any) tmp_1, (Int) snk_u, (Any) tmp_4, (list<Int>) xs,
+                    (py::fn<std::variant<Int, str>(std::variant<Int, str>)>) f,
+                    (list<std::variant<Int, str>>) each_1, (list<str>) xs_1);
+    t = flow_function_fields::chain();  SNK_KEEP(t); SNK_CHECK(47);
     total = py::box(Int(0));  SNK_KEEP(total); SNK_GC();
     while (!t.is_none()) {  SNK_GC_POLL(49);
         for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
@@ -205,17 +205,21 @@ void main()
                 : py::dyn::object_attr<Task>(site_link_1, t, true);  SNK_CHECK(53);
         t = py::box(tmp_7);  SNK_KEEP(t);
     }
-            SNK_DROP(t); SNK_GC();
-    py::print(total);  SNK_DROP(total); SNK_CHECK_GC(54);
+            SNK_GC();
+    py::print(total);  SNK_CHECK_GC(54);
     // L55: print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
-    list<Int> xs = list<Int>{1, 2, 3};
-    py::fn<std::variant<Int, str>(std::variant<Int, str>)> f = lambda_closure_2{};
+    list<Int> xs = list<Int>{1, 2, 3};  SNK_KEEP(xs);
+    py::fn<std::variant<Int, str>(std::variant<Int, str>)> f =
+            py::fn<std::variant<Int, str>(std::variant<Int, str>)>::anew(lambda_closure_2{});
+            SNK_KEEP(f); SNK_GC();
     list<std::variant<Int, str>> each_1 = flow_function_fields::each<Int>(xs, f);
             SNK_KEEP(each_1); SNK_CHECK(55);
-    list<str> xs_1 = list<str>{"a", "b"};
-    py::fn<std::variant<Int, str>(std::variant<Int, str>)> f_1 = lambda_closure_3{};
+    list<str> xs_1 = list<str>{"a", "b"};  SNK_KEEP(xs_1);
+    py::fn<std::variant<Int, str>(std::variant<Int, str>)> f_1 =
+            py::fn<std::variant<Int, str>(std::variant<Int, str>)>::anew(lambda_closure_3{});
+            SNK_DROP(f, t, total, xs); SNK_GC_WITH(f_1);
     list<std::variant<Int, str>> each_2 = flow_function_fields::each<str>(xs_1, f_1);
-            SNK_CHECK(55);
+            SNK_DROP(xs_1); SNK_CHECK(55);
     py::print(each_1, each_2);  SNK_DROP(each_1); SNK_CHECK_GC(55);
 }
 
@@ -224,7 +228,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    flow_function_fields::main();  SNK_CHECK_GC(58);
+    flow_function_fields::main();  SNK_CHECK(58);
 }
 
 // The module's initialisation (flow_function_fields.py's top): it runs once, at the first import of

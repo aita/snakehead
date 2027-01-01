@@ -37,18 +37,17 @@ Any P::_make(std::pair<Int, Int> iterable)
     SNK_DEF("_make", 5, Any);
 
     const py::Descriptor* made = py::type_of(this);
-            SNK_ROOTS(this, iterable, made, (Any) snk_u, (std::pair<Int, Int>) taken5_0,
-                    (list<Int>) taken_items5_0, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L5: P
-    Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
-    std::pair<Int, Int> taken5_0 = iterable;  SNK_KEEP(taken5_0);
+    Any snk_u = py::box(made);  SNK_GC_WITH(this, iterable, made, snk_u);
+    std::pair<Int, Int> taken5_0 = iterable;
     list<Int> taken_items5_0{std::get<0>(taken5_0), std::get<1>(taken5_0)};
-            SNK_KEEP(taken_items5_0); SNK_GC();
+            SNK_ROOTS(this, iterable, made, snk_u, taken5_0, taken_items5_0, (Any) tmp_1,
+                    (Any) tmp_2);
     Any tmp_1 = py::dyn::box_copy(taken_items5_0);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
     Any tmp_2 = py::dyn::positional_of(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(5);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-            SNK_KEEP(tmp_3); SNK_DROP(iterable, made, taken5_0, taken_items5_0, tmp_1);
-            SNK_CHECK_GC(5);
+            SNK_DROP(iterable, made, taken5_0, taken_items5_0, tmp_1); SNK_CHECK(5);
+            SNK_GC_WITH(tmp_3);
     Any tmp_4 = py::dyn::call_spread(snk_u, tmp_2, tmp_3);  SNK_CHECK(5);
     return tmp_4;
 }
@@ -92,20 +91,19 @@ Any Q::_make(std::pair<Int, str> iterable)
     SNK_DEF("_make", 13, Any);
 
     const py::Descriptor* made = py::type_of(this);
-            SNK_ROOTS(this, iterable, made, (Any) snk_u, (std::pair<Int, str>) taken13_8,
-                    (list<Any>) taken_items13_8, (Any) tmp_1, (Any) tmp_2);
+
     // L13: NamedTuple
+    Any snk_u = py::box(made);  SNK_GC_WITH(this, iterable, made, snk_u);
 
-    Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
-
-    std::pair<Int, str> taken13_8 = iterable;  SNK_KEEP(taken13_8);
+    std::pair<Int, str> taken13_8 = iterable;
 
     list<Any> taken_items13_8{py::box(std::get<0>(taken13_8)), py::box(std::get<1>(taken13_8))};
-            SNK_KEEP(taken_items13_8); SNK_GC();
+            SNK_GC_WITH(this, iterable, made, snk_u, taken13_8, taken_items13_8);
+            SNK_ROOTS(this, iterable, made, snk_u, taken13_8, taken_items13_8, (Any) tmp_1);
     Any tmp_1 = py::dyn::positional_of(py::box(taken_items13_8));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-            SNK_KEEP(tmp_2); SNK_DROP(iterable, made, taken13_8, taken_items13_8); SNK_CHECK_GC(13);
+            SNK_DROP(iterable, made, taken13_8, taken_items13_8); SNK_CHECK(13); SNK_GC_WITH(tmp_2);
     Any tmp_3 = py::dyn::call_spread(snk_u, tmp_1, tmp_2);  SNK_CHECK(13);
     return tmp_3;
 }
@@ -119,7 +117,7 @@ Any f(P* p)
     static constinit const py::dyn::Site site_fields_1{"_fields"};
     static constinit const py::dyn::Site site_count_1{"count"};
     static constinit const py::dyn::Site site_index_1{"index"};
-            SNK_ROOTS(p, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) _make_1);
+            SNK_ROOTS(p, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     // L9: return p._asdict(), p._fields, p.count(1), p.index(1), type(p)._make((3, 4)),
     //         [p._replace(x=9)]
 
@@ -130,9 +128,9 @@ Any f(P* p)
             SNK_KEEP(tmp_3); SNK_CHECK_GC(9);
     Any tmp_4 = py::dyn::callmethod(site_index_1, py::box(p), {py::box(Int(1))});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(9);
-    Any _make_1 = p->_make(std::pair<Int, Int>{3, 4});  SNK_KEEP(_make_1); SNK_CHECK(9);
+    Any _make_1 = p->_make(std::pair<Int, Int>{3, 4});  SNK_CHECK(9);
     return py::box(std::tuple<Any, Any, Any, Any, Any, Any>{tmp_1, tmp_2, tmp_3, tmp_4, _make_1,
-            py::box(list<Any>{py::box(py::init_rooted(py::make<P>(), py::box(Int(9)), p->y))})});
+            py::box(list<Any>{py::box(py::init_fresh(py::make<P>(), py::box(Int(9)), p->y))})});
 }
 
 // dynamic_namedtuple_asdict.py's top, which the initialisation runs.
@@ -144,11 +142,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_asdict_2{"_asdict"};
     static constinit const py::dyn::Site site_asdict_3{"_asdict"};
     static constinit const py::dyn::Site site_fields_1{"_fields"};
-            SNK_ROOTS((py::stack<Q>) q_obj, (Any) held6, (Any) tmp_1, (Any) held6_2, (Any) f_1,
-                    (Any) held18, (Any) _dyncls_Q_fields_1, (Any) held18_2,
-                    (std::pair<Int, str>) held18_3, (Any) held18_4, (Any) tmp_2, (Any) tmp_3,
-                    (Any) held18_5, (Q*) held18_6);
-    py::stack<Q> q_obj;  SNK_KEEP(q_obj);
+    py::stack<Q> q_obj;
     dynamic_namedtuple_asdict::snk_u_Zudyncls_PZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_namedtuple_asdict::snk_u_Zudyncls_QZd_Zufields =
@@ -157,18 +151,22 @@ void snk_h_top()
     dynamic_namedtuple_asdict::snk_u_Zudyncls_PZd_Zufields =
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("x")), py::box(str("y"))}));  SNK_GC();
+            SNK_ROOTS((py::stack<Q>) q_obj, (Any) held6, (Any) tmp_1, (Any) held6_2, (Any) f_1,
+                    (Any) held18, (Any) _dyncls_Q_fields_1, (Any) held18_2,
+                    (std::pair<Int, str>) held18_3, (Any) held18_4, (Any) tmp_2, (Any) tmp_3,
+                    (Any) held18_5, (Q*) held18_6);
     // L6: print(P(1)._asdict(), P(1, "a")._asdict()["y"])
     Any held6 = py::dyn::callmethod(site_asdict_1,
-            py::box(py::init_rooted(py::make<P>(), py::box(Int(1)), py::box(Int(0)))), {});
+            py::box(py::init_fresh(py::make<P>(), py::box(Int(1)), py::box(Int(0)))), {});
             SNK_KEEP(held6); SNK_CHECK_GC(6);
     Any tmp_1 = py::dyn::callmethod(site_asdict_2,
-            py::box(py::init_rooted(py::make<P>(), py::box(Int(1)), py::box(str("a")))), {});
+            py::box(py::init_fresh(py::make<P>(), py::box(Int(1)), py::box(str("a")))), {});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
     Any held6_2 = py::dyn::getitem(tmp_1, py::box(str("y")));  SNK_KEEP(held6_2); SNK_CHECK_GC(6);
     py::print_in_turn(held6, held6_2);  SNK_CHECK_GC(6);
     // L10: print(f(P(1, 1)))
     Any f_1 = dynamic_namedtuple_asdict::f(
-            py::init_rooted(py::make<P>(), py::box(Int(1)), py::box(Int(1))));
+            py::init_fresh(py::make<P>(), py::box(Int(1)), py::box(Int(1))));
             SNK_KEEP(f_1); SNK_CHECK_GC(10);
     py::print(f_1);  SNK_CHECK_GC(10);
 
@@ -177,8 +175,7 @@ void snk_h_top()
             std::pair<Any, Any>{py::box(str("a")), py::box(str("b"))}));  SNK_GC();
 
     dynamic_namedtuple_asdict::snk_h_set_Zudyncls_QZd_Zufields = true;
-    dynamic_namedtuple_asdict::q = py::stored_global<Q*>(py::init_rooted(py::make<Q>(), 1, "z"));
-            SNK_GC();
+    dynamic_namedtuple_asdict::q = py::stored_global<Q*>(py::init_fresh(py::make<Q>(), 1, "z"));
     // L18: print(q._asdict(), Q._fields, q.both(), Q._make((2, "k")), dict(zip(q._fields, q)),
     //         q._replace(b="y"), Q.__name__)
     Any held18 = py::dyn::callmethod(site_asdict_3, py::box(dynamic_namedtuple_asdict::q), {});
@@ -196,8 +193,8 @@ void snk_h_top()
     Any held18_5 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_3});
             SNK_KEEP(held18_5);
             SNK_DROP(_dyncls_Q_fields_1, f_1, held6_2, held6, tmp_1, tmp_2, tmp_3);
-            SNK_CHECK_GC(18);
-    Q* held18_6 = py::init_rooted(q_obj.make(), dynamic_namedtuple_asdict::q->a, "y");
+            SNK_CHECK_GC(18); SNK_KEEP(q_obj);
+    Q* held18_6 = py::init_fresh(q_obj.make(), dynamic_namedtuple_asdict::q->a, "y");
             SNK_KEEP(held18_6); SNK_GC();
     py::print_in_turn(held18, held18_2, held18_3, held18_4, held18_5, held18_6, "Q");
             SNK_DROP(held18_2, held18_3, held18_4, held18_5, held18, held18_6); SNK_CHECK_GC(18);

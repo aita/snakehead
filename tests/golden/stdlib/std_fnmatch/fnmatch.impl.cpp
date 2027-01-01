@@ -37,9 +37,7 @@ using py::Iterator, py::dict, py::list, py::none, py::str;
 // os.path.normcase(), without the rest of os.path.
 SNK_SMALL str _normcase(str s)
 {
-    SNK_ROOTS_IN(py::ctx(), s);
-
-    if (::snk::snakehead_sys::_sys_platform == "win32") {
+    if (::snk::snakehead_sys::_sys_platform == "win32") {  SNK_ROOTS_IN(py::ctx(), s);
         return s.replace("/", "\\").lower();
     }
     return s;
@@ -49,11 +47,10 @@ SNK_SMALL str _normcase(str s)
 SNK_SMALL ::snk::snakehead_pattern::Pattern* _pattern(str pat)
 {
     SNK_LIB_FRAME(::snk::snakehead_pattern::Pattern*);
-    SNK_ROOTS_IN(py::ctx(), pat, (::snk::snakehead_pattern::Pattern*) pattern);
 
     ::snk::snakehead_pattern::Pattern* pattern = fnmatch::_kept.get_or_none(pat);
-            SNK_KEEP(pattern);
     if (pattern == none) {
+                SNK_ROOTS_IN(py::ctx(), pat, (::snk::snakehead_pattern::Pattern*) pattern);
         pattern = py::init_rooted(py::make<::snk::snakehead_pattern::Pattern>(), pat, false, "");
                 SNK_KEEP(pattern); SNK_CHECK(38);
         if (py::len(fnmatch::_kept) >= 256) {
@@ -115,7 +112,7 @@ list<str> filter(Iterator<str>* names, str pat)
             comp.append(name);
         }
     }
-            SNK_KEEP(name); SNK_CHECK(66);
+            SNK_CHECK(66);
     return comp;
 }
 
@@ -140,7 +137,7 @@ list<str> filterfalse(Iterator<str>* names, str pat)
             comp.append(name);
         }
     }
-            SNK_KEEP(name); SNK_CHECK(72);
+            SNK_CHECK(72);
     return comp;
 }
 

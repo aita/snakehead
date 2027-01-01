@@ -66,6 +66,13 @@ struct Record : Object {
     // (the __init__ @dataclass generates)
     void init_(tuple_of<Any> key, std::pair<Optional<Int>, str> note =
             std::pair<Optional<Int>, str>{Optional<Int>{py::some, 0}, ""});
+    inline void init_fresh_(tuple_of<Any> key,
+            std::pair<Optional<Int>, str> note =
+            std::pair<Optional<Int>, str>{Optional<Int>{py::some, 0}, ""})
+    {
+        this->key = py::stored_fresh<tuple_of<Any>>(this, key);
+        this->note = py::stored_fresh<std::pair<Optional<Int>, str>>(this, note);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -81,6 +81,11 @@ struct D : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int a, str b);
+    inline void init_fresh_(Int a, str b)
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+        this->b = py::stored_fresh<str>(this, b);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -306,11 +311,11 @@ template <class T> void lambda_closure_0<T>::trace_fields(py::Tracer&) const {}
 // L43: def middle[T: Ordered](xs: list[T]) -> T:
 template <class T> T middle(list<T> xs)
 {
-    SNK_DEF("middle", 43, T);  SNK_ROOTS(xs, (list<T>) tmp_1);
+    SNK_DEF("middle", 43, T);  SNK_ROOTS(xs);
 
     // L44: return sorted(xs)[len(xs) // 2]
     list<T> tmp_1 = py::sorted_less(xs, lambda_closure_0<T>{}, false);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
+            SNK_CHECK(44); SNK_GC_WITH(tmp_1);
     T item_1 = py::unfilled<T>();
     SNK_REQUIRE(tmp_1.item(py::floordiv64(py::len(xs).value(), 2), item_1), 44);
     return item_1;
@@ -322,7 +327,7 @@ template <class T> SNK_SMALL T outer(list<T> xs)
     SNK_DEF("outer", 47, T);
 
     // L48: return middle(xs)
-    T middle_1 = ordered_sorting::middle<T>(xs);  SNK_CHECK(48); SNK_GC_WITH(middle_1);
+    T middle_1 = ordered_sorting::middle<T>(xs);  SNK_CHECK(48);
     return middle_1;
 }
 
@@ -367,12 +372,12 @@ template <class T> void lambda_closure_2<T>::trace_fields(py::Tracer&) const {}
 // L51: def ends[T: Ordered](xs: list[T]) -> tuple[T, T]:
 template <class T> std::pair<T, T> ends(list<T> xs)
 {
-    SNK_DEF("ends", 51, std::pair<T, T>);  SNK_ROOTS(xs, (T) tmp_1, (T) tmp_2);
+    SNK_DEF("ends", 51, std::pair<T, T>);  SNK_ROOTS(xs, (T) tmp_1);
 
     // L52: return min(xs), max(xs)
     T tmp_1 = py::list_min_less(xs, lambda_closure_1<T>{});  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
     T tmp_2 = py::list_max_less(xs, lambda_closure_2<T>{});
-            SNK_KEEP(tmp_2); SNK_DROP(xs); SNK_CHECK_GC(52);
+            SNK_DROP(xs); SNK_CHECK(52); SNK_GC_WITH(tmp_2);
     return {tmp_1, tmp_2};
 }
 

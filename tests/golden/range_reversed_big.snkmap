@@ -8,52 +8,52 @@ c 27 50 40 gen
 77 6 def back(a: int, z: int) -> list[int]:
 81 7 out: list[int] = []
 86 8 for i in reversed(range(a, z)):
-99 9 out.append(i)
-100 10 if len(out) == 4:
-101 11 break
-109 9 out.append(i)
-110 10 if len(out) == 4:
-111 11 break
-116 12 return out
-f 78 117 6 back
-120 15 def by(a: int, z: int) -> list[int]:
-125 16 return [i for i in reversed(range(a, z, 3))] + [i for i in reversed(range(z, a, -3))]
-f 121 129 15 by
-132 19 def total(n: int) -> int:
-136 20 t = 0
-143 21 for i in reversed(range(n)):
-156 22 if i % 2 == 0:
-157 23 continue
-159 24 t += i * (n - i)
-160 25 if n - i > 9:
-161 26 return t
-172 22 if i % 2 == 0:
-173 23 continue
-175 24 t += i * (n - i)
-176 25 if n - i > 9:
-177 26 return t
-183 27 return t
-f 133 184 19 total
-187 30 def reassigned(a: int, z: int) -> list[int]:
-191 31 out: list[int] = []
-192 32 i = 5
-193 33 for i in reversed(range(a, z)):
-198 34 i *= 2
-199 35 out.append(i)
-202 36 out.append(i)
-203 37 return out
-f 188 204 30 reassigned
-207 45 def main() -> None:
-218 46 for base in (0, -3, 2**31, 2**62 - 2, 2**62, 2**63 - 2, 2**63, 2**64, -(2**62) - 1, -(2**63) - 2, 2**100):
-241 47 print(back(base, base + 5), by(base, base + 8), reassigned(base, base + 3), list(gen(base, base + 3)))
-258 48 print(back(base, base), by(base, base - 1), reassigned(base, base - 5), [i for i in gen(base, base)])
-276 49 print(total(6), total(2**62 + 1), total(2**70))
-286 50 print(back(-(2**70), 3), back(3, 2**70), back(-(2**63), 2**63), back(-(2**63) - 1, 2**63 - 1))
-308 51 for i in reversed(range(2**63 - 3, 2**63 + 2)):
-325 52 print(i, end=" ")
-340 53 print()
-341 54 xs = [1, 2, 3]
-343 55 print([xs[i] for i in reversed(range(len(xs)))])
-f 208 358 45 main
-361 58 main()
-f 362 366 1 <module>
+96 9 out.append(i)
+97 10 if len(out) == 4:
+98 11 break
+106 9 out.append(i)
+107 10 if len(out) == 4:
+108 11 break
+113 12 return out
+f 78 114 6 back
+117 15 def by(a: int, z: int) -> list[int]:
+122 16 return [i for i in reversed(range(a, z, 3))] + [i for i in reversed(range(z, a, -3))]
+f 118 126 15 by
+129 19 def total(n: int) -> int:
+133 20 t = 0
+140 21 for i in reversed(range(n)):
+150 22 if i % 2 == 0:
+151 23 continue
+153 24 t += i * (n - i)
+154 25 if n - i > 9:
+155 26 return t
+166 22 if i % 2 == 0:
+167 23 continue
+169 24 t += i * (n - i)
+170 25 if n - i > 9:
+171 26 return t
+177 27 return t
+f 130 178 19 total
+181 30 def reassigned(a: int, z: int) -> list[int]:
+185 31 out: list[int] = []
+186 32 i = 5
+187 33 for i in reversed(range(a, z)):
+192 34 i *= 2
+193 35 out.append(i)
+196 36 out.append(i)
+197 37 return out
+f 182 198 30 reassigned
+201 45 def main() -> None:
+212 46 for base in (0, -3, 2**31, 2**62 - 2, 2**62, 2**63 - 2, 2**63, 2**64, -(2**62) - 1, -(2**63) - 2, 2**100):
+235 47 print(back(base, base + 5), by(base, base + 8), reassigned(base, base + 3), list(gen(base, base + 3)))
+252 48 print(back(base, base), by(base, base - 1), reassigned(base, base - 5), [i for i in gen(base, base)])
+270 49 print(total(6), total(2**62 + 1), total(2**70))
+280 50 print(back(-(2**70), 3), back(3, 2**70), back(-(2**63), 2**63), back(-(2**63) - 1, 2**63 - 1))
+302 51 for i in reversed(range(2**63 - 3, 2**63 + 2)):
+319 52 print(i, end=" ")
+334 53 print()
+335 54 xs = [1, 2, 3]
+337 55 print([xs[i] for i in reversed(range(len(xs)))])
+f 202 352 45 main
+355 58 main()
+f 356 360 1 <module>

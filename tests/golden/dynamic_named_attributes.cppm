@@ -88,6 +88,10 @@ struct F : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x);
+    inline void init_fresh_(Int x)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -221,6 +225,7 @@ Any look(Any o);
 
 // L78: lambda:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

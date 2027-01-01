@@ -37,6 +37,7 @@ void show(Any it);
 //         show(reversed(d)) it = iter(d) next(it) del d[1] d[5] = 6 show(it) it = iter(d) d.clear()
 //         show(it) show(frozenset({4})) for k in {"p": 1, 2: 3}:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any _value);
 
     void trace_fields(py::Tracer&) const;
@@ -47,6 +48,7 @@ struct lambda_closure_0 {
 //         d[5] = 6 show(it) it = iter(d) d.clear() show(it) show(frozenset({4})) for k in {"p": 1,
 //         2: 3}:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any _value);
 
     void trace_fields(py::Tracer&) const;
@@ -56,6 +58,7 @@ struct lambda_closure_1 {
 //         it = iter(d) next(it) del d[1] d[5] = 6 show(it) it = iter(d) d.clear() show(it)
 //         show(frozenset({4})) for k in {"p": 1, 2: 3}:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()(Any _value);
 
     void trace_fields(py::Tracer&) const;

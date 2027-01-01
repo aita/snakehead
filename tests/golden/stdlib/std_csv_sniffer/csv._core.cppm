@@ -23,7 +23,8 @@ import snakehead;
 namespace snk::csv::_core {
 
 namespace py = snakehead;
-using py::Exception, py::Int, py::Object, py::Optional, py::dict, py::list, py::str;
+using py::Exception, py::Int, py::Object, py::Optional, py::dict, py::list, py::none, py::str;
+using py::operator*;
 
 }  // namespace snk::csv::_core
 
@@ -228,7 +229,7 @@ export namespace snk::csv::_core {
 //         None = None, skipinitialspace: bool | None = None, lineterminator: str | None = None,
 //         quoting: int | None = None, strict: bool | None = None) -> None:
 // Create a mapping from a string name to a CSV dialect.
-SNK_SMALL void register_dialect(str name,
+inline SNK_SMALL void register_dialect(str name,
         std::variant<Dialect*, str> dialect =
         std::variant<Dialect*, str>{std::in_place_index<1>, "excel"},
         Optional<str> delimiter = Optional<str>{py::nothing},
@@ -238,15 +239,40 @@ SNK_SMALL void register_dialect(str name,
         Optional<bool> skipinitialspace = Optional<bool>{py::nothing},
         Optional<str> lineterminator = Optional<str>{py::nothing},
         Optional<Int> quoting = Optional<Int>{py::nothing},
-        Optional<bool> strict = Optional<bool>{py::nothing});
+        Optional<bool> strict = Optional<bool>{py::nothing})
+{
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), name);
+
+    // L158: _dialects[name] = make_dialect(dialect, delimiter, quotechar, escapechar, doublequote,
+    //         skipinitialspace,
+    //                                      lineterminator, quoting, strict)
+    Dialect* make_dialect_1 = _core::make_dialect(dialect, delimiter, quotechar, escapechar,
+            doublequote, skipinitialspace, lineterminator, quoting, strict);  SNK_CHECK(158);
+    _core::_dialects.set(name, make_dialect_1);
+}
 
 // L169: def list_dialects() -> list[str]:
 // Return a list of all known dialect names.
-SNK_SMALL list<str> list_dialects();
+inline SNK_SMALL list<str> list_dialects()
+{
+    return _core::_dialects.keys_view().list();
+}
 
 // L177: def field_size_limit(new_limit: int | None = None) -> int:
 // Sets an upper limit on parsed fields.
-SNK_SMALL Int field_size_limit(Optional<Int> new_limit = Optional<Int>{py::nothing});
+inline SNK_SMALL Int field_size_limit(Optional<Int> new_limit = Optional<Int>{py::nothing})
+{
+    SNK_LIB_FRAME(Int);
+
+    // L179: old = _limit[0]
+    Int item_1{};
+    SNK_REQUIRE(_core::_limit.item(0, item_1), 179);
+    Int old = item_1;
+    if (new_limit != none) {
+        _core::_limit.set_unchecked(0, *new_limit);
+    }
+    return old;
+}
 
 // L185: def join_strs(row: list[str], d: Dialect) -> str:
 // the line of a row of strs

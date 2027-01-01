@@ -26,6 +26,11 @@ export namespace snk::_dyn_class_parts {
 // L18: def attributes(f: Any, /) -> Any:
 // The dict of the attributes that the program gave the function f, f's own. None: f is no function
 //         of the program's
-SNK_SMALL Any attributes(Any f);
+inline SNK_SMALL Any attributes(Any f)
+{
+    SNK_ROOTS_IN(py::ctx(), f);
+
+    return py::dyn::function_attributes(f);
+}
 
 }  // namespace snk::_dyn_class_parts

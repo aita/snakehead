@@ -47,9 +47,9 @@ Any sample(Any population, Any k)
     Any j = py::dyn::unbound();
     Any selected = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), population, k, n, result, setsize, pool, i, j, selected,
-                    (Int) tmp_6, (Any) overload_arg0, (Int) ceil_1, (Int) ipow_1,
-                    (Int) _dyn_i_39_8_from_1, (py::RangeLoop<true>) _dyn_i_39_8_range_1,
-                    (Int) _dyn_i_39_8_big_1, (Any) tmp_16, (Any) tmp_20, (Int) _dyn_i_45_8_from_1,
+                    (Int) tmp_6, (Any) overload_arg0, (Int) ipow_1, (Int) _dyn_i_39_8_from_1,
+                    (py::RangeLoop<true>) _dyn_i_39_8_range_1, (Int) _dyn_i_39_8_big_1,
+                    (Any) tmp_16, (Any) tmp_20, (Int) _dyn_i_45_8_from_1,
                     (py::RangeLoop<true>) _dyn_i_45_8_range_1, (Int) _dyn_i_45_8_big_1);
     // L26: if isinstance(population, (dict, set, frozenset)) or not hasattr(population,
     //         "__getitem__"):
@@ -157,7 +157,7 @@ Any sample(Any population, Any k)
         double overload_result0 = value_3;
         Int ceil_1 = ::snk::math::ceil(
                 std::variant<double, Int>{std::in_place_index<0>, overload_result0});
-                SNK_KEEP(ceil_1); SNK_CHECK(34);
+                SNK_CHECK(34);
         Int ipow_1{};
         SNK_REQUIRE(py::ipow(Int(4), ceil_1, ipow_1), 34);  SNK_KEEP(ipow_1);
         setsize = py::dyn::iadd(setsize, py::box(ipow_1));  SNK_KEEP(setsize); SNK_CHECK(34);

@@ -78,7 +78,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    enumerate_big_start::main();  SNK_CHECK_GC(23);
+    enumerate_big_start::main();  SNK_CHECK(23);
 }
 
 // The module's initialisation (enumerate_big_start.py's top): it runs once, at the first import of

@@ -32,19 +32,17 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::urllib::parse::snk_h_init();
-            SNK_ROOTS((py::shadow::ErasedWide) held, (str) s_item_1, (str) s_1, (str) quote_1,
-                    (str) s_2, (str) quote_2, (str) s_3, (str) quote_plus_1, (bytes) tmp_1,
-                    (str) quote_3, (str) s_6, (str) unquote_1, (str) s_7, (str) s_8,
-                    (str) unquote_plus_1, (str) s_9, (str) s_10, (str) quote_5, (str) unquote_2,
-                    (str) snk_u, (str) quote_6, (str) urlencode_1, (str) urlencode_2,
+            SNK_ROOTS((py::shadow::ErasedWide) held, (str) s_1, (str) quote_1, (str) s_2,
+                    (str) quote_2, (str) s_3, (str) quote_plus_1, (bytes) tmp_1, (str) quote_3,
+                    (str) s_6, (str) unquote_1, (str) s_7, (str) s_8, (str) unquote_plus_1,
+                    (str) s_9, (str) s_10, (str) quote_5, (str) unquote_2, (str) snk_u,
+                    (str) quote_6, (str) urlencode_1, (str) urlencode_2,
                     (dict<str, list<str>>) parse_qs_1, (list<std::pair<str, str>>) parse_qsl_1,
-                    (py::shadow::ErasedWide) held_2, (str) bad_item_1, (str) tmp_4,
-                    (Optional<str>) username_1, (Optional<str>) password_1,
-                    (Optional<str>) hostname_1, (Optional<Int>) port_1,
+                    (py::shadow::ErasedWide) held_2, (Optional<str>) username_1,
+                    (Optional<str>) password_1, (Optional<str>) hostname_1, (Optional<Int>) port_1,
                     (::snk::urllib::parse::DefragResult*) urldefrag_1,
                     (::snk::urllib::parse::DefragResult*) urldefrag_2,
-                    (py::shadow::ErasedWide) held_3, (str) ref_item_1, (str) snk_u_1,
-                    (py::shadow::ErasedWide) held_4, (str) bad_item_2,
+                    (py::shadow::ErasedWide) held_3, (str) snk_u_1, (py::shadow::ErasedWide) held_4,
                     (::snk::urllib::parse::SplitResult*) parts_1, (Optional<str>) hostname_2,
                     (::snk::urllib::parse::SplitResult*) parts_2, (Optional<Int>) port_2);
 
@@ -52,7 +50,7 @@ void snk_h_top()
         auto&& held = list<str>{"", "abc def", "a/b?c=d&e", "é あ ~_.-", "100%", "a+b c"};
                 SNK_KEEP(held);
 
-        for (str s_item_1 : held) {  SNK_KEEP(s_item_1); SNK_GC();
+        for (str s_item_1 : held) {  SNK_GC_WITH(s_item_1);
             std_urllib_parse::s = s_item_1;  SNK_POLL(5);
 
 
@@ -119,7 +117,7 @@ void snk_h_top()
     // L8: print(unquote("%e3%81%82%zz%4 %FF"), repr(unquote("%FF", errors="ignore")),
     //         unquote("%e9", encoding="latin-1"))
     str unquote_2 = ::snk::urllib::parse::unquote("%e3%81%82%zz%4 %FF", "utf-8", "replace");
-            SNK_KEEP(unquote_2); SNK_CHECK_GC(8);
+            SNK_KEEP(unquote_2); SNK_CHECK(8);
     str unquote_3 = ::snk::urllib::parse::unquote("%FF", "utf-8", "ignore");  SNK_CHECK(8);
     str snk_u = py::repr(unquote_3);  SNK_KEEP(snk_u); SNK_GC();
     str unquote_4 = ::snk::urllib::parse::unquote("%e9", "latin-1", "replace");  SNK_CHECK(8);
@@ -162,7 +160,7 @@ void snk_h_top()
             SNK_DROP(parse_qs_1, parse_qsl_1); SNK_CHECK_GC(12);
     {
         auto&& held_2 = list<str>{"a=1&d", "&"};  SNK_KEEP(held_2);
-        for (str bad_item_1 : held_2) {  SNK_KEEP(bad_item_1); SNK_GC();
+        for (str bad_item_1 : held_2) {  SNK_GC_WITH(bad_item_1);
             std_urllib_parse::bad = bad_item_1;  SNK_POLL(13);
             std_urllib_parse::snk_h_set_bad = true;
             SNK_TRY {
@@ -184,8 +182,8 @@ void snk_h_top()
                 Optional<Int>{py::some, 2}, "&");  SNK_CHECK(19);
     } SNK_EXCEPT(ValueError, e) {
         // L21: print(e)
-        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(21);
-        py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(21);
+        str tmp_4 = py::exception_str(e);  SNK_CHECK(21); SNK_GC_WITH(tmp_4);
+        py::print(tmp_4);  SNK_CHECK_GC(21);
     } SNK_END_TRY
 
     std_urllib_parse::URL = py::stored_global<str>(
@@ -266,7 +264,7 @@ void snk_h_top()
             };
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held_3);
-        for (str ref_item_1 : held_3) {  SNK_KEEP(ref_item_1); SNK_GC();
+        for (str ref_item_1 : held_3) {  SNK_GC_WITH(ref_item_1);
             std_urllib_parse::ref = ref_item_1;  SNK_POLL(32);
             std_urllib_parse::snk_h_set_ref = true;
             // L34: print(repr(ref), urljoin("http://a/b/c/d;p?q", ref))
@@ -281,7 +279,7 @@ void snk_h_top()
     {
         auto&& held_4 = list<str>{"http://[::1", "http://[1.2.3.4]/", "http://[zz]/",
                 "http://a＃b/", "http://[v1.x]/", "http://[::1]:x/"};  SNK_KEEP(held_4);
-        for (str bad_item_2 : held_4) {  SNK_KEEP(bad_item_2); SNK_GC();
+        for (str bad_item_2 : held_4) {  SNK_GC_WITH(bad_item_2);
             std_urllib_parse::bad = bad_item_2;  SNK_POLL(35);
             std_urllib_parse::snk_h_set_bad = true;
             SNK_TRY {

@@ -3,25 +3,25 @@ file storage_given_back.cppm storage_given_back.py
 file storage_given_back.impl.cpp storage_given_back.py
 26 4 def strs(z: str, one: int, zero: int) -> None:
 31 5 s = "abc漢"
-38 6 s += z + "d"
-40 7 a = s * one
-42 8 s += "1"
-43 9 b = s + z
-44 10 s += "2"
-45 11 c = z + s
-46 12 s += "3"
-47 13 d = s[zero:]
-48 14 s += "4"
-49 15 e = s[:]
-50 16 s += "5"
-51 17 f = s[::one]
-52 18 s += "6"
-53 19 g = s if one else z
-54 20 s += "7"
-55 21 h = s if s else z
-56 22 s += "8"
-57 23 xs = [s]
-58 24 s += "9"
+33 6 s += z + "d"
+35 7 a = s * one
+37 8 s += "1"
+38 9 b = s + z
+39 10 s += "2"
+40 11 c = z + s
+41 12 s += "3"
+42 13 d = s[zero:]
+43 14 s += "4"
+44 15 e = s[:]
+45 16 s += "5"
+46 17 f = s[::one]
+48 18 s += "6"
+49 19 g = s if one else z
+50 20 s += "7"
+51 21 h = s if s else z
+52 22 s += "8"
+53 23 xs = [s]
+54 24 s += "9"
 59 25 i = s.replace("Q", "R")
 60 26 s += "a"
 61 27 j = s.strip()
@@ -71,139 +71,139 @@ f 27 107 4 strs
 126 72 s += "é"
 128 73 d = s[1]
 131 74 s += "y"
-132 75 print(a, b, c, d, s)
-f 111 133 65 one_char
-136 78 def loops(xs: list[str], z: str) -> list[str]:
-142 79 out: list[str] = []
-143 80 s = ""
-147 81 for x in xs:
-148 82 s += x
-149 83 if len(s) == 3:
-150 84 out.append(s)
-151 85 continue
-153 86 if len(s) == 5:
-154 87 t = s
-155 88 s += "!"
-156 89 out.append(t)
-158 90 s = s + x + z
-159 91 for ch in s:
-162 92 s += ch
-163 93 if len(s) > 12:
-164 94 break
-170 95 out.append(s)
-171 96 s2 = s
-173 97 while len(s2) < 40:
-175 98 s2 += s2
-176 99 if len(s2) > 30:
-177 100 out.append(s2)
-178 101 break
-182 97 while len(s2) < 40:
-183 103 out.append("else")
-185 104 return out + [s, s2]
-f 137 186 78 loops
-189 107 def raising(xs: list[str], z: str) -> str:
-194 108 s = "ab" + z
-196 109 keep = s
-197 110 for x in xs:
-198 111 try:
-200 112 s += x + str(int(x))
-l 199 203
-204 114 s += "?"
-205 115 keep = s
-l 204 206
-207 117 s += "."
-l 207 208
-211 118 return keep + "|" + s
-f 190 212 107 raising
-215 121 def ints(a: int, n1: int, n0: int) -> None:
-219 122 held = a
-220 123 x = a + n0
-221 124 x += n0
-222 125 y = x * n1
-223 126 y -= n0
-225 127 z = a**n1
-228 128 z += n1
-230 129 w = a // n1
-233 130 w += n1
-235 131 v = a << n0
-238 132 v += n1
-240 133 u = a >> n0
-243 134 u ^= n1
-244 135 t = a | n0
-245 136 t += n1
-246 137 s = a & a
-247 138 s += n1
-249 139 r = a % (a + n1)
-252 140 r += n1
-253 141 q = -a
-254 142 q = -q
-255 143 q += n1
-256 144 p = a ^ n0
-257 145 p *= p
-258 146 print(held == a, x, y, z, w, v, u, t, s, r, q, p, a)
-f 216 259 121 ints
-262 149 def int_errors(a: int, zero: int) -> None:
-266 150 x = a + 1
-267 151 try:
-268 152 x = x * a
-269 153 x //= zero
-l 268 272
-273 155 print("div", x)
-274 156 x += 1
-l 273 275
-276 157 try:
-277 158 x <<= zero - 1
-l 277 280
-281 160 print("shift", x)
-l 281 282
-283 161 try:
-285 162 x = x % zero
-l 284 288
-289 164 x = x - 1
-l 289 290
-291 165 print(x)
-f 263 292 149 int_errors
-295 168 def fibs(n: int) -> tuple[int, int]:
-299 169 a, b = 0, 1
-301 170 p = 0
-302 171 for i in range(n):
-304 172 a, b = b, a + b
-307 173 if i % 50 == 7:
-308 174 p = a
-310 175 if i == n - 3:
-311 176 break
-313 177 p = p + b
-315 178 b, a = b, a
-319 179 return a, p
-f 296 320 168 fibs
-323 182 def moves(n: int) -> int:
-327 183 a = 2**70 + n
-331 184 b = 0
-332 185 t = 0
-333 186 while n > 0:
-334 187 b = a
-336 188 a = b * 3 + n
-337 189 n -= 1
-338 190 if n % 3 == 0:
-339 191 t = b
-340 192 continue
-342 193 if n % 7 == 0:
-343 194 a = t + 2**65
-350 195 b = t - a
-351 196 if b < 0 - 2**200:
-356 197 break
-359 198 return a + b + t
-f 324 360 182 moves
-363 201 def main() -> None:
-368 202 strs("", 1, 0)
-369 203 one_char("")
-371 204 print(loops(["a", "bé", "c", "漢", "de"], ""))
-375 205 print(raising(["1", "x", "22", "y", "3"], ""))
-378 206 for a in (2**64 + 5, -(2**90), 7, 2**62):
-391 207 ints(a, 1, 0)
-392 208 int_errors(a, 0)
-396 209 print(fibs(300), fibs(5))
-400 210 print(moves(5), moves(100))
-f 364 403 201 main
-406 213 main()
-f 407 411 1 <module>
+133 75 print(a, b, c, d, s)
+f 111 134 65 one_char
+137 78 def loops(xs: list[str], z: str) -> list[str]:
+143 79 out: list[str] = []
+144 80 s = ""
+146 81 for x in xs:
+147 82 s += x
+148 83 if len(s) == 3:
+149 84 out.append(s)
+150 85 continue
+152 86 if len(s) == 5:
+153 87 t = s
+154 88 s += "!"
+155 89 out.append(t)
+157 90 s = s + x + z
+158 91 for ch in s:
+161 92 s += ch
+162 93 if len(s) > 12:
+163 94 break
+169 95 out.append(s)
+170 96 s2 = s
+172 97 while len(s2) < 40:
+174 98 s2 += s2
+175 99 if len(s2) > 30:
+176 100 out.append(s2)
+177 101 break
+181 97 while len(s2) < 40:
+182 103 out.append("else")
+184 104 return out + [s, s2]
+f 138 185 78 loops
+188 107 def raising(xs: list[str], z: str) -> str:
+193 108 s = "ab" + z
+195 109 keep = s
+196 110 for x in xs:
+197 111 try:
+199 112 s += x + str(int(x))
+l 198 202
+203 114 s += "?"
+204 115 keep = s
+l 203 205
+206 117 s += "."
+l 206 207
+210 118 return keep + "|" + s
+f 189 211 107 raising
+214 121 def ints(a: int, n1: int, n0: int) -> None:
+218 122 held = a
+219 123 x = a + n0
+220 124 x += n0
+221 125 y = x * n1
+222 126 y -= n0
+224 127 z = a**n1
+227 128 z += n1
+229 129 w = a // n1
+232 130 w += n1
+234 131 v = a << n0
+237 132 v += n1
+239 133 u = a >> n0
+242 134 u ^= n1
+243 135 t = a | n0
+244 136 t += n1
+245 137 s = a & a
+246 138 s += n1
+248 139 r = a % (a + n1)
+251 140 r += n1
+252 141 q = -a
+253 142 q = -q
+254 143 q += n1
+255 144 p = a ^ n0
+256 145 p *= p
+257 146 print(held == a, x, y, z, w, v, u, t, s, r, q, p, a)
+f 215 258 121 ints
+261 149 def int_errors(a: int, zero: int) -> None:
+265 150 x = a + 1
+266 151 try:
+267 152 x = x * a
+268 153 x //= zero
+l 267 271
+272 155 print("div", x)
+273 156 x += 1
+l 272 274
+275 157 try:
+276 158 x <<= zero - 1
+l 276 279
+280 160 print("shift", x)
+l 280 281
+282 161 try:
+284 162 x = x % zero
+l 283 287
+288 164 x = x - 1
+l 288 289
+290 165 print(x)
+f 262 291 149 int_errors
+294 168 def fibs(n: int) -> tuple[int, int]:
+298 169 a, b = 0, 1
+300 170 p = 0
+301 171 for i in range(n):
+303 172 a, b = b, a + b
+306 173 if i % 50 == 7:
+307 174 p = a
+309 175 if i == n - 3:
+310 176 break
+312 177 p = p + b
+314 178 b, a = b, a
+318 179 return a, p
+f 295 319 168 fibs
+322 182 def moves(n: int) -> int:
+326 183 a = 2**70 + n
+330 184 b = 0
+331 185 t = 0
+332 186 while n > 0:
+333 187 b = a
+335 188 a = b * 3 + n
+336 189 n -= 1
+337 190 if n % 3 == 0:
+338 191 t = b
+339 192 continue
+341 193 if n % 7 == 0:
+342 194 a = t + 2**65
+349 195 b = t - a
+350 196 if b < 0 - 2**200:
+355 197 break
+358 198 return a + b + t
+f 323 359 182 moves
+362 201 def main() -> None:
+367 202 strs("", 1, 0)
+368 203 one_char("")
+370 204 print(loops(["a", "bé", "c", "漢", "de"], ""))
+374 205 print(raising(["1", "x", "22", "y", "3"], ""))
+377 206 for a in (2**64 + 5, -(2**90), 7, 2**62):
+390 207 ints(a, 1, 0)
+391 208 int_errors(a, 0)
+395 209 print(fibs(300), fibs(5))
+399 210 print(moves(5), moves(100))
+f 363 402 201 main
+405 213 main()
+f 406 410 1 <module>

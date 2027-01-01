@@ -39,41 +39,38 @@ constexpr const char* snk_file_ = "io_memoryview.py";
 void written(str path, bytearray a)
 {
     SNK_DEF("written", 11, void);
-    SNK_ROOTS(path, a, (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj,
-            (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj_1,
-            (py::stack<::snk::pathlib::Path>) path_obj,
-            (py::stack<::snk::pathlib::Path>) path_obj_1,
-            (py::stack<::snk::pathlib::Path>) path_obj_2,
-            (py::stack<::snk::pathlib::Path>) path_obj_3,
-            (::snk::snakehead_memoryview::memoryview*) v, (::snk::io::BufferedWriter*) tmp_1,
-            (::snk::io::BufferedWriter*) f, (Int) write_1, (Int) write_2,
-            (::snk::snakehead_memoryview::memoryview*) _part_1, (Int) write_3,
-            (::snk::snakehead_memoryview::memoryview*) cast_1, (Int) write_4,
-            (::snk::snakehead_memoryview::memoryview*) _part_2, (Int) write_5,
-            (::snk::snakehead_memoryview::memoryview*) memoryview_1,
-            (::snk::snakehead_memoryview::memoryview*) _part_3, (::snk::io::FileIO*) tmp_2,
-            (::snk::io::FileIO*) raw, (Int) write_7,
-            (::snk::snakehead_memoryview::memoryview*) _part_4, (::snk::io::BufferedRandom*) tmp_3,
-            (::snk::io::BufferedRandom*) g, (::snk::snakehead_memoryview::memoryview*) _part_5,
-            (Int) write_9, (Int) write_10, (::snk::pathlib::Path*) path_1, (bytes) read_bytes_1,
-            (::snk::pathlib::Path*) path_2, (::snk::pathlib::Path*) self_1,
-            (::snk::snakehead_memoryview::memoryview*) _part_6, (Int) write_bytes_1,
-            (::snk::pathlib::Path*) path_3, (Int) fd,
-            (::snk::snakehead_memoryview::memoryview*) _part_7, (Int) write_11, (Int) write_12,
-            (::snk::pathlib::Path*) path_4, (bytes) read_bytes_3);
 
-    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;
     py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj_1;
-            SNK_KEEP(memoryview_obj_1);
-    py::stack<::snk::pathlib::Path> path_obj;  SNK_KEEP(path_obj);
-    py::stack<::snk::pathlib::Path> path_obj_1;  SNK_KEEP(path_obj_1);
-    py::stack<::snk::pathlib::Path> path_obj_2;  SNK_KEEP(path_obj_2);
-    py::stack<::snk::pathlib::Path> path_obj_3;  SNK_KEEP(path_obj_3);
+    py::stack<::snk::pathlib::Path> path_obj;
+    py::stack<::snk::pathlib::Path> path_obj_1;
+    py::stack<::snk::pathlib::Path> path_obj_2;
+    py::stack<::snk::pathlib::Path> path_obj_3;
+            SNK_ROOTS(path, a, memoryview_obj,
+                    (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj_1,
+                    (py::stack<::snk::pathlib::Path>) path_obj,
+                    (py::stack<::snk::pathlib::Path>) path_obj_1,
+                    (py::stack<::snk::pathlib::Path>) path_obj_2,
+                    (py::stack<::snk::pathlib::Path>) path_obj_3,
+                    (::snk::io::BufferedWriter*) tmp_1, (::snk::io::BufferedWriter*) f,
+                    (Int) write_1, (Int) write_2,
+                    (::snk::snakehead_memoryview::memoryview*) _part_1, (Int) write_3,
+                    (::snk::snakehead_memoryview::memoryview*) cast_1, (Int) write_4,
+                    (::snk::snakehead_memoryview::memoryview*) _part_2, (Int) write_5,
+                    (::snk::snakehead_memoryview::memoryview*) _part_3, (::snk::io::FileIO*) tmp_2,
+                    (::snk::io::FileIO*) raw, (Int) write_7,
+                    (::snk::snakehead_memoryview::memoryview*) _part_4,
+                    (::snk::io::BufferedRandom*) tmp_3, (::snk::io::BufferedRandom*) g,
+                    (::snk::snakehead_memoryview::memoryview*) _part_5, (Int) write_9,
+                    (bytes) read_bytes_1, (::snk::pathlib::Path*) self_1,
+                    (::snk::snakehead_memoryview::memoryview*) _part_6, (Int) write_bytes_1,
+                    (Int) fd, (::snk::snakehead_memoryview::memoryview*) _part_7, (Int) write_11,
+                    (bytes) read_bytes_3);
     ::snk::snakehead_memoryview::memoryview* v =
             py::init_rooted(memoryview_obj.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>, a});
-            SNK_KEEP(v); SNK_CHECK_GC(12);
+            SNK_CHECK_GC(12);
     // L13: with open(path, "wb") as f:
     //          print(f.write(a), f.write(v), f.write(v[2:6]), f.write(v.cast("I")),
     //         f.write(v[3:3]), f.write(memoryview(b"abc")[1:]))
@@ -106,15 +103,16 @@ void written(str path, bytearray a)
                 v->_part(Optional<Int>{py::some, 3}, Optional<Int>{py::some, 3});
                 SNK_KEEP(_part_2); SNK_CHECK(14);
         bytes _bytes_4 = _part_2->_bytes();  SNK_DROP(_part_2); SNK_CHECK(14);
-        Int write_5 = f->write(_bytes_4);  SNK_KEEP(write_5); SNK_CHECK(14);
+        Int write_5 = f->write(_bytes_4);
+                SNK_KEEP(write_5); SNK_CHECK(14); SNK_KEEP(memoryview_obj_1);
         ::snk::snakehead_memoryview::memoryview* memoryview_1 =
                 py::init_rooted(memoryview_obj_1.make(),
                 std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
                 ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<2>,
-                py::bytes_literal<"abc">()});  SNK_KEEP(memoryview_1); SNK_CHECK_GC(14);
+                py::bytes_literal<"abc">()});  SNK_CHECK_GC(14);
         ::snk::snakehead_memoryview::memoryview* _part_3 =
                 memoryview_1->_part(Optional<Int>{py::some, 1}, Optional<Int>{py::nothing});
-                SNK_KEEP(_part_3); SNK_DROP(memoryview_1); SNK_CHECK(14);
+                SNK_KEEP(_part_3); SNK_CHECK(14);
         bytes _bytes_5 = _part_3->_bytes();  SNK_DROP(_part_3); SNK_CHECK(14);
         Int write_6 = f->write(_bytes_5);  SNK_CHECK(14);
         py::print(write_1, write_2, write_3, write_4, write_5, write_6);  SNK_CHECK_GC(14);
@@ -161,34 +159,33 @@ void written(str path, bytearray a)
                 SNK_KEEP(_part_5); SNK_CHECK(19);
         bytes _bytes_7 = _part_5->_bytes();  SNK_DROP(_part_5); SNK_CHECK(19);
         Int write_9 = g->write(_bytes_7);  SNK_KEEP(write_9); SNK_CHECK(19);
-        Int write_10 = g->write(bytes::of_view(a));  SNK_KEEP(write_10); SNK_CHECK_GC(19);
+        Int write_10 = g->write(bytes::of_view(a));  SNK_CHECK(19); SNK_GC_WITH(write_10);
         py::print(write_9, write_10);  SNK_CHECK_GC(19);
-    } SNK_END_WITH  SNK_PASS();
+    } SNK_END_WITH  SNK_PASS(); SNK_KEEP(path_obj);
     // L20: print(Path(path).read_bytes().hex())
     ::snk::pathlib::Path* path_1 = py::init_rooted(path_obj.make(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
             str>>{std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
-            std::in_place_index<2>, path}});  SNK_KEEP(path_1); SNK_CHECK_GC(20);
-    bytes read_bytes_1 = path_1->read_bytes();
-            SNK_KEEP(read_bytes_1); SNK_DROP(path_1); SNK_CHECK(20);
-    py::print(read_bytes_1.hex());  SNK_DROP(read_bytes_1); SNK_CHECK_GC(20);
+            std::in_place_index<2>, path}});  SNK_CHECK_GC(20);
+    bytes read_bytes_1 = path_1->read_bytes();  SNK_KEEP(read_bytes_1); SNK_CHECK(20);
+    py::print(read_bytes_1.hex());  SNK_DROP(read_bytes_1); SNK_CHECK_GC(20); SNK_KEEP(path_obj_1);
     // L21: print(Path(path).write_bytes(v[4:9]), Path(path).read_bytes())
     ::snk::pathlib::Path* path_2 = py::init_rooted(path_obj_1.make(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
             str>>{std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
-            std::in_place_index<2>, path}});  SNK_KEEP(path_2); SNK_CHECK_GC(21);
-    ::snk::pathlib::Path* self_1 = path_2;  SNK_KEEP(self_1); SNK_DROP(path_2);
+            std::in_place_index<2>, path}});  SNK_CHECK_GC(21);
+    ::snk::pathlib::Path* self_1 = path_2;  SNK_KEEP(self_1);
     ::snk::snakehead_memoryview::memoryview* _part_6 =
             v->_part(Optional<Int>{py::some, 4}, Optional<Int>{py::some, 9});
             SNK_KEEP(_part_6); SNK_CHECK(21);
     bytes _bytes_8 = _part_6->_bytes();  SNK_DROP(_part_6); SNK_CHECK(21);
     Int write_bytes_1 = self_1->write_bytes(_bytes_8);
-            SNK_KEEP(write_bytes_1); SNK_DROP(self_1); SNK_CHECK(21);
+            SNK_KEEP(write_bytes_1); SNK_DROP(self_1); SNK_CHECK(21); SNK_KEEP(path_obj_2);
     ::snk::pathlib::Path* path_3 = py::init_rooted(path_obj_2.make(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
             str>>{std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
-            std::in_place_index<2>, path}});  SNK_KEEP(path_3); SNK_CHECK_GC(21);
-    bytes read_bytes_2 = path_3->read_bytes();  SNK_DROP(path_3); SNK_CHECK(21);
+            std::in_place_index<2>, path}});  SNK_CHECK_GC(21);
+    bytes read_bytes_2 = path_3->read_bytes();  SNK_CHECK(21);
     py::print(write_bytes_1, read_bytes_2);  SNK_CHECK_GC(21);
     Int fd =
             ::snk::os::open(std::variant<::snk::snakehead_files::PathLike*, str>{
@@ -196,20 +193,19 @@ void written(str path, bytearray a)
     // L23: print(os.write(fd, v[:3]), os.write(fd, a))
     ::snk::snakehead_memoryview::memoryview* _part_7 =
             v->_part(Optional<Int>{py::nothing}, Optional<Int>{py::some, 3});
-            SNK_KEEP(_part_7); SNK_DROP(v); SNK_CHECK(23);
+            SNK_KEEP(_part_7); SNK_CHECK(23);
     bytes _bytes_9 = _part_7->_bytes();  SNK_DROP(_part_7); SNK_CHECK(23);
     Int write_11 = ::snk::os::write(fd, _bytes_9);  SNK_KEEP(write_11); SNK_CHECK(23);
     Int write_12 = ::snk::os::write(fd, bytes::of_view(a));
-            SNK_KEEP(write_12); SNK_DROP(a); SNK_CHECK_GC(23);
+            SNK_DROP(a); SNK_CHECK(23); SNK_GC_WITH(write_12);
     py::print(write_11, write_12);  SNK_CHECK_GC(23);
-    ::snk::os::close(fd);  SNK_CHECK(24);
+    ::snk::os::close(fd);  SNK_CHECK(24); SNK_KEEP(path_obj_3);
     // L25: print(Path(path).read_bytes().hex())
     ::snk::pathlib::Path* path_4 = py::init_rooted(path_obj_3.make(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
             str>>{std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
-            std::in_place_index<2>, path}});  SNK_KEEP(path_4); SNK_DROP(path); SNK_CHECK_GC(25);
-    bytes read_bytes_3 = path_4->read_bytes();
-            SNK_KEEP(read_bytes_3); SNK_DROP(path_4); SNK_CHECK(25);
+            std::in_place_index<2>, path}});  SNK_DROP(path); SNK_CHECK_GC(25);
+    bytes read_bytes_3 = path_4->read_bytes();  SNK_KEEP(read_bytes_3); SNK_CHECK(25);
     py::print(read_bytes_3.hex());  SNK_DROP(read_bytes_3); SNK_CHECK_GC(25);
 }
 
@@ -217,48 +213,48 @@ void written(str path, bytearray a)
 void read(str path, bytearray a)
 {
     SNK_DEF("read", 28, void);
-    SNK_ROOTS(path, a, (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj,
-            (py::stack<::snk::pathlib::Path>) path_obj,
-            (py::stack<::snk::pathlib::Path>) path_obj_1,
-            (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj_1,
-            (::snk::snakehead_memoryview::memoryview*) v, (::snk::pathlib::Path*) path_1,
-            (::snk::pathlib::Path*) self_1, (list<Int>) comp, (bytes) tmp_1,
-            (::snk::io::BufferedReader*) f, (::snk::io::BufferedReader*) tmp_2,
-            (::snk::io::BufferedReader*) f_1, (fn<Int(bytearray)>) readinto,
-            (::snk::snakehead_memoryview::memoryview*) _part_1, (Int) _filled_by_1,
-            (fn<Int(bytearray)>) readinto_1, (::snk::snakehead_memoryview::memoryview*) cast_1,
-            (Int) _filled_by_2, (fn<Int(bytearray)>) readinto_2,
-            (::snk::snakehead_memoryview::memoryview*) _part_2, (Int) _filled_by_3,
-            (fn<Int(bytearray)>) readinto_3, (::snk::snakehead_memoryview::memoryview*) _part_3,
-            (Int) _filled_by_4, (Int) _filled_by_5, (fn<Int(bytearray)>) readinto_4,
-            (::snk::snakehead_memoryview::memoryview*) toreadonly_1, (str) tmp_3,
-            (::snk::io::FileIO*) tmp_4, (::snk::io::FileIO*) raw, (fn<Int(bytearray)>) readinto_5,
-            (::snk::snakehead_memoryview::memoryview*) _part_4, (Int) _filled_by_6, (bytearray) big,
-            (::snk::pathlib::Path*) path_2, (::snk::pathlib::Path*) self_2, (list<Int>) comp_2,
-            (bytes) tmp_5, (::snk::snakehead_memoryview::memoryview*) whole, (Int) at,
-            (::snk::io::BufferedReader*) tmp_6, (::snk::io::BufferedReader*) f_2,
-            (fn<Int(bytearray)>) readinto_6, (::snk::snakehead_memoryview::memoryview*) _part_5,
-            (Int) snk_u, (Int) crc32_1, (Int) crc32_2);
 
-    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
-    py::stack<::snk::pathlib::Path> path_obj;  SNK_KEEP(path_obj);
-    py::stack<::snk::pathlib::Path> path_obj_1;  SNK_KEEP(path_obj_1);
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;
+    py::stack<::snk::pathlib::Path> path_obj;
+    py::stack<::snk::pathlib::Path> path_obj_1;
     py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj_1;
-            SNK_KEEP(memoryview_obj_1);
+            SNK_ROOTS(path, a, memoryview_obj, (py::stack<::snk::pathlib::Path>) path_obj,
+                    (py::stack<::snk::pathlib::Path>) path_obj_1,
+                    (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj_1,
+                    (::snk::pathlib::Path*) self_1, (::snk::io::BufferedReader*) f,
+                    (::snk::io::BufferedReader*) tmp_2, (::snk::io::BufferedReader*) f_1,
+                    (fn<Int(bytearray)>) readinto,
+                    (::snk::snakehead_memoryview::memoryview*) _part_1, (Int) _filled_by_1,
+                    (fn<Int(bytearray)>) readinto_1,
+                    (::snk::snakehead_memoryview::memoryview*) cast_1, (Int) _filled_by_2,
+                    (fn<Int(bytearray)>) readinto_2,
+                    (::snk::snakehead_memoryview::memoryview*) _part_2, (Int) _filled_by_3,
+                    (fn<Int(bytearray)>) readinto_3,
+                    (::snk::snakehead_memoryview::memoryview*) _part_3, (Int) _filled_by_4,
+                    (Int) _filled_by_5, (fn<Int(bytearray)>) readinto_4,
+                    (::snk::snakehead_memoryview::memoryview*) toreadonly_1,
+                    (::snk::io::FileIO*) tmp_4, (::snk::io::FileIO*) raw,
+                    (fn<Int(bytearray)>) readinto_5,
+                    (::snk::snakehead_memoryview::memoryview*) _part_4, (Int) _filled_by_6,
+                    (bytearray) big, (::snk::pathlib::Path*) self_2, (Int) at,
+                    (::snk::io::BufferedReader*) tmp_6, (::snk::io::BufferedReader*) f_2,
+                    (fn<Int(bytearray)>) readinto_6,
+                    (::snk::snakehead_memoryview::memoryview*) _part_5, (Int) crc32_1,
+                    (Int) crc32_2);
     ::snk::snakehead_memoryview::memoryview* v =
             py::init_rooted(memoryview_obj.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>, a});
-            SNK_KEEP(v); SNK_CHECK_GC(29);
+            SNK_CHECK_GC(29); SNK_KEEP(path_obj);
     // L30: Path(path).write_bytes(bytes(range(100, 130)))
     ::snk::pathlib::Path* path_1 = py::init_rooted(path_obj.make(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
             str>>{std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
-            std::in_place_index<2>, path}});  SNK_KEEP(path_1); SNK_CHECK_GC(30);
-    ::snk::pathlib::Path* self_1 = path_1;  SNK_KEEP(self_1); SNK_DROP(path_1);
-    list<Int> comp = py::range_list(100, 130, 1);  SNK_KEEP(comp); SNK_GC();
-    bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK_GC(30);
-    self_1->write_bytes(tmp_1);  SNK_DROP(self_1, tmp_1); SNK_CHECK(30);
+            std::in_place_index<2>, path}});  SNK_CHECK_GC(30);
+    ::snk::pathlib::Path* self_1 = path_1;  SNK_KEEP(self_1);
+    list<Int> comp = py::range_list(100, 130, 1);  SNK_GC_WITH(comp);
+    bytes tmp_1 = bytes::of_ints(comp);  SNK_CHECK(30); SNK_GC_WITH(tmp_1);
+    self_1->write_bytes(tmp_1);  SNK_DROP(self_1); SNK_CHECK(30);
     ::snk::io::BufferedReader* f;
     // L31: with open(path, "rb") as f:
     //          print(f.readinto(v[1:5]), a.hex())
@@ -331,8 +327,8 @@ void read(str path, bytearray a)
                     SNK_DROP(readinto_4, toreadonly_1); SNK_CHECK(38);
         } SNK_EXCEPT(TypeError, e) {
             // L40: print(e)
-            str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(40);
-            py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(40);
+            str tmp_3 = py::exception_str(e);  SNK_CHECK(40); SNK_GC_WITH(tmp_3);
+            py::print(tmp_3);  SNK_CHECK_GC(40);
         } SNK_END_GUARD  SNK_DROP(readinto); SNK_PASS();
     } SNK_END_WITH  SNK_PASS();
     // L41: with open(path, "rb", buffering=0) as raw:
@@ -356,28 +352,29 @@ void read(str path, bytearray a)
         Int _filled_by_6 = _part_4->_filled_by(readinto_5);
                 SNK_KEEP(_filled_by_6); SNK_DROP(_part_4, readinto_5); SNK_CHECK(42);
         py::print(_filled_by_6, a.hex());  SNK_CHECK_GC(42);
-    } SNK_END_WITH  SNK_DROP(a, v); SNK_PASS();
-    bytearray big = bytearray::of_count(20000);  SNK_KEEP(big); SNK_CHECK_GC(43);
+    } SNK_END_WITH  SNK_DROP(a); SNK_PASS();
+    bytearray big = bytearray::of_count(20000);
+            SNK_KEEP(big); SNK_CHECK_GC(43); SNK_KEEP(path_obj_1);
     // L44: Path(path).write_bytes(bytes(i % 251 for i in range(20_000)))
     ::snk::pathlib::Path* path_2 = py::init_rooted(path_obj_1.make(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
             str>>{std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
-            std::in_place_index<2>, path}});  SNK_KEEP(path_2); SNK_CHECK_GC(44);
-    ::snk::pathlib::Path* self_2 = path_2;  SNK_KEEP(self_2); SNK_DROP(path_2);
-    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
-    for (std::int64_t i = 0; i < 20000; ) {  SNK_GC_POLL(44);
+            std::in_place_index<2>, path}});  SNK_CHECK_GC(44);
+    ::snk::pathlib::Path* self_2 = path_2;  SNK_KEEP(self_2);
+    list<Int> comp_2 = list<Int>::to_fill();
+    for (std::int64_t i = 0; i < 20000; ) {  SNK_GC_WITH(comp_2); SNK_POLL(44);
         const std::int64_t i_end_1 = py::range_block_end(i, 20000, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(comp_2);
             comp_2.append(py::small(py::mod64(i, 251)));
         }
     }
-    bytes tmp_5 = bytes::of_ints(comp_2);  SNK_KEEP(tmp_5); SNK_DROP(comp_2); SNK_CHECK_GC(44);
-    self_2->write_bytes(tmp_5);  SNK_DROP(self_2, tmp_5); SNK_CHECK(44);
+    bytes tmp_5 = bytes::of_ints(comp_2);  SNK_CHECK(44); SNK_GC_WITH(tmp_5);
+    self_2->write_bytes(tmp_5);  SNK_DROP(self_2); SNK_CHECK(44); SNK_KEEP(memoryview_obj_1);
     ::snk::snakehead_memoryview::memoryview* whole =
             py::init_rooted(memoryview_obj_1.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>, big});
-            SNK_KEEP(whole); SNK_CHECK_GC(45);
+            SNK_CHECK_GC(45);
     Int at;  SNK_KEEP(at);
     // L46: with open(path, "rb") as f:
     //          at = 0
@@ -415,11 +412,12 @@ void read(str path, bytearray a)
         }
     } SNK_END_WITH  SNK_PASS();
     // L50: print(at, zlib.crc32(whole), zlib.crc32(big) == zlib.crc32(bytes(big)))
-    bytes _bytes_1 = whole->_bytes();  SNK_DROP(whole); SNK_CHECK(50);
-    Int snk_u = ::snk::zlib::crc32(_bytes_1, 0);  SNK_KEEP(snk_u);
-    Int crc32_1 = ::snk::zlib::crc32(bytes::of_view(big), 0);  SNK_KEEP(crc32_1); SNK_GC();
+    bytes _bytes_1 = whole->_bytes();  SNK_CHECK(50);
+    Int snk_u = ::snk::zlib::crc32(_bytes_1, 0);
+    Int crc32_1 = ::snk::zlib::crc32(bytes::of_view(big), 0);
+            SNK_KEEP(crc32_1); SNK_GC_WITH(snk_u);
     Int crc32_2 = ::snk::zlib::crc32(bytes::of_view(big), 0);
-            SNK_KEEP(crc32_2); SNK_DROP(big); SNK_GC();
+            SNK_KEEP(crc32_2); SNK_DROP(big); SNK_GC_WITH(snk_u);
     py::print(at, snk_u, crc32_1 == crc32_2);  SNK_CHECK_GC(50);
 }
 
@@ -427,21 +425,20 @@ void read(str path, bytearray a)
 void in_memory(bytearray a)
 {
     SNK_DEF("in_memory", 53, void);
-    SNK_ROOTS(a, (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj,
-            (::snk::snakehead_memoryview::memoryview*) v, (::snk::io::BytesIO*) b,
-            (::snk::snakehead_memoryview::memoryview*) _part_1, (Int) write_1, (Int) write_2,
-            (bytes) getvalue_1, (fn<Int(bytearray)>) readinto,
-            (::snk::snakehead_memoryview::memoryview*) _part_2, (Int) _filled_by_1,
-            (str) print_arg0);
 
-    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;
+            SNK_ROOTS(a, memoryview_obj, (::snk::io::BytesIO*) b,
+                    (::snk::snakehead_memoryview::memoryview*) _part_1, (Int) write_1,
+                    (Int) write_2, (bytes) getvalue_1, (fn<Int(bytearray)>) readinto,
+                    (::snk::snakehead_memoryview::memoryview*) _part_2, (Int) _filled_by_1,
+                    (str) print_arg0);
     ::snk::snakehead_memoryview::memoryview* v =
             py::init_rooted(memoryview_obj.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>, a});
-            SNK_KEEP(v); SNK_CHECK_GC(54);
+            SNK_CHECK_GC(54);
     ::snk::io::BytesIO* b = py::init_rooted(py::make<::snk::io::BytesIO>(),
-            py::bytes_literal<"">());  SNK_KEEP(b); SNK_GC();
+            py::bytes_literal<"">());  SNK_KEEP(b);
     // L56: print(b.write(v[1:3]), b.write(a), b.getvalue().hex())
     ::snk::snakehead_memoryview::memoryview* _part_1 =
             v->_part(Optional<Int>{py::some, 1}, Optional<Int>{py::some, 3});
@@ -493,22 +490,20 @@ void in_memory(bytearray a)
 void others(bytearray a)
 {
     SNK_DEF("others", 67, void);
-    SNK_ROOTS(a, (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj,
-            (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj_1,
-            (::snk::snakehead_memoryview::memoryview*) v,
-            (::snk::snakehead_memoryview::memoryview*) _part_1, (::snk::hashlib::Hash_*) h,
-            (str) hexdigest_1, (::snk::hashlib::Hash_*) sha256_1, (str) hexdigest_2,
-            (::snk::snakehead_memoryview::memoryview*) _part_2, (bytes) hexlify_1, (Int) crc32_1,
-            (bytes) compress_1, (::snk::snakehead_memoryview::memoryview*) memoryview_1);
 
-    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;
     py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj_1;
-            SNK_KEEP(memoryview_obj_1);
+            SNK_ROOTS(a, memoryview_obj,
+                    (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj_1,
+                    (::snk::snakehead_memoryview::memoryview*) _part_1, (::snk::hashlib::Hash_*) h,
+                    (str) hexdigest_1, (::snk::hashlib::Hash_*) sha256_1, (str) hexdigest_2,
+                    (::snk::snakehead_memoryview::memoryview*) _part_2, (bytes) hexlify_1,
+                    (bytes) compress_1);
     ::snk::snakehead_memoryview::memoryview* v =
             py::init_rooted(memoryview_obj.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>, a});
-            SNK_KEEP(v); SNK_CHECK_GC(68);
+            SNK_CHECK_GC(68);
     // L69: h = hashlib.sha256(v[2:])
     ::snk::snakehead_memoryview::memoryview* _part_1 =
             v->_part(Optional<Int>{py::some, 2}, Optional<Int>{py::nothing});
@@ -535,17 +530,17 @@ void others(bytearray a)
     bytes hexlify_1 = ::snk::binascii::hexlify(_bytes_2, "", 1);
             SNK_KEEP(hexlify_1); SNK_CHECK(72);
     bytes _bytes_3 = v->_bytes();  SNK_CHECK(72);
-    Int crc32_1 = ::snk::binascii::crc32(_bytes_3, 0);  SNK_KEEP(crc32_1); SNK_CHECK(72);
+    Int crc32_1 = ::snk::binascii::crc32(_bytes_3, 0);  SNK_CHECK(72);
     bool snk_u = crc32_1 == ::snk::zlib::crc32(bytes::of_view(a), 0);  SNK_GC();
-    bytes _bytes_4 = v->_bytes();  SNK_DROP(v); SNK_CHECK(72);
+    bytes _bytes_4 = v->_bytes();  SNK_CHECK(72);
     bytes compress_1 = ::snk::zlib::compress(_bytes_4, -1, 15);
-            SNK_KEEP(compress_1); SNK_CHECK(72);
+            SNK_KEEP(compress_1); SNK_CHECK(72); SNK_KEEP(memoryview_obj_1);
     ::snk::snakehead_memoryview::memoryview* memoryview_1 =
             py::init_rooted(memoryview_obj_1.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<2>, compress_1});
-            SNK_KEEP(memoryview_1); SNK_DROP(compress_1); SNK_CHECK_GC(72);
-    bytes _bytes_5 = memoryview_1->_bytes();  SNK_DROP(memoryview_1); SNK_CHECK(72);
+            SNK_DROP(compress_1); SNK_CHECK_GC(72);
+    bytes _bytes_5 = memoryview_1->_bytes();  SNK_CHECK(72);
     bytes decompress_1 = ::snk::zlib::decompress(_bytes_5, 15, 16384);  SNK_CHECK(72);
     bool snk_u_1 = decompress_1 == a;  SNK_DROP(a);
     py::print(hexlify_1, snk_u, snk_u_1);  SNK_DROP(hexlify_1); SNK_GC();
@@ -555,13 +550,9 @@ void others(bytearray a)
 void main()
 {
     SNK_DEF("main", 75, void);
-    SNK_ROOTS((py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj,
-            (::snk::tempfile::TemporaryDirectory*) temporarydirectory_1, (str) d, (str) path,
-            (list<Int>) comp, (bytearray) tmp_1, (bytearray) tmp_2, (list<Int>) comp_2,
-            (bytearray) tmp_3, (list<Int>) comp_3, (bytearray) tmp_4);
 
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
-            SNK_KEEP(temporarydirectory_obj);
+            SNK_ROOTS(temporarydirectory_obj, (str) d, (str) path);
     // L76: with tempfile.TemporaryDirectory() as d:
     //          path = os.path.join(d, "x")
     //          written(path, bytearray(range(1, 13)))
@@ -570,8 +561,7 @@ void main()
             py::init_rooted(temporarydirectory_obj.make(), Optional<str>{py::nothing},
             Optional<str>{py::nothing},
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
-            std::in_place_index<2>}, false, true);
-            SNK_KEEP(temporarydirectory_1); SNK_CHECK_GC(76);
+            std::in_place_index<2>}, false, true);  SNK_CHECK_GC(76);
     SNK_WITH(temporarydirectory_1, 76, str d) {
                 SNK_KEEP(d);
         str path = ::snk::os::path::join(
@@ -580,23 +570,20 @@ void main()
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, "x"}});
                 SNK_KEEP(path);
         // L78: written(path, bytearray(range(1, 13)))
-        list<Int> comp = py::range_list(1, 13, 1);  SNK_KEEP(comp); SNK_GC();
-        bytearray tmp_1 = bytearray::of_ints(comp);
-                SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK_GC(78);
-        io_memoryview::written(path, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(78);
+        list<Int> comp = py::range_list(1, 13, 1);  SNK_GC_WITH(comp);
+        bytearray tmp_1 = bytearray::of_ints(comp);  SNK_CHECK(78); SNK_GC_WITH(tmp_1);
+        io_memoryview::written(path, tmp_1);  SNK_CHECK(78);
         // L79: read(path, bytearray(12))
-        bytearray tmp_2 = bytearray::of_count(12);  SNK_KEEP(tmp_2); SNK_CHECK_GC(79);
-        io_memoryview::read(path, tmp_2);  SNK_DROP(path, tmp_2); SNK_CHECK(79);
+        bytearray tmp_2 = bytearray::of_count(12);  SNK_CHECK(79); SNK_GC_WITH(tmp_2);
+        io_memoryview::read(path, tmp_2);  SNK_DROP(path); SNK_CHECK(79);
     } SNK_END_WITH  SNK_PASS();
     // L80: in_memory(bytearray(range(8)))
-    list<Int> comp_2 = py::range_list(0, 8, 1);  SNK_KEEP(comp_2); SNK_GC();
-    bytearray tmp_3 = bytearray::of_ints(comp_2);
-            SNK_KEEP(tmp_3); SNK_DROP(comp_2); SNK_CHECK_GC(80);
-    io_memoryview::in_memory(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(80);
+    list<Int> comp_2 = py::range_list(0, 8, 1);  SNK_GC_WITH(comp_2);
+    bytearray tmp_3 = bytearray::of_ints(comp_2);  SNK_CHECK(80); SNK_GC_WITH(tmp_3);
+    io_memoryview::in_memory(tmp_3);  SNK_CHECK(80);
     // L81: others(bytearray(range(50, 80)))
-    list<Int> comp_3 = py::range_list(50, 80, 1);  SNK_KEEP(comp_3); SNK_GC();
-    bytearray tmp_4 = bytearray::of_ints(comp_3);
-            SNK_KEEP(tmp_4); SNK_DROP(comp_3); SNK_CHECK_GC(81);
+    list<Int> comp_3 = py::range_list(50, 80, 1);  SNK_GC_WITH(comp_3);
+    bytearray tmp_4 = bytearray::of_ints(comp_3);  SNK_CHECK(81); SNK_GC_WITH(tmp_4);
     io_memoryview::others(tmp_4);  SNK_CHECK(81);
 }
 
@@ -605,7 +592,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::snakehead_memoryview::snk_h_init();  SNK_GC();
+    ::snk::snakehead_memoryview::snk_h_init();
     ::snk::io::snk_h_init();
     ::snk::binascii::snk_h_init();
     ::snk::hashlib::snk_h_init();  SNK_CHECK(3);

@@ -58,6 +58,11 @@ struct P : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any v, Any n);
+    inline void init_fresh_(Any v, Any n)
+    {
+        this->v = py::stored_fresh<Any>(this, v);
+        this->n = py::stored_fresh<Any>(this, n);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -72,6 +77,11 @@ struct Q : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any v, Any n);
+    inline void init_fresh_(Any v, Any n)
+    {
+        this->v = py::stored_fresh<Any>(this, v);
+        this->n = py::stored_fresh<Any>(this, n);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -101,6 +111,11 @@ struct N : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any v, Any n);
+    inline void init_fresh_(Any v, Any n)
+    {
+        this->v = py::stored_fresh<Any>(this, v);
+        this->n = py::stored_fresh<Any>(this, n);
+    }
 
     // L34: NamedTuple
     SNK_SMALL str repr_();

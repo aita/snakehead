@@ -1067,7 +1067,10 @@ and run st env (body : stmt list) : C.stmt list =
       eval st env x (fun env x -> arith st env op old x (fun env value -> assign env v value go))
     | Unpack (vs, x) -> eval st env x (fun env value -> match value with
         | Tup values when List.length values = List.length vs ->
-          List.fold_right2 (fun v value next env -> assign env v value next) vs values go env
+          let rec each vs values env = match vs, values with
+            | v :: vs, value :: values -> assign env v value (each vs values)
+            | _ -> go env in
+          each vs values env
         | _ -> raise No)
     | ExprStmt { e = Str _ | None_; _ } -> go env
     | ExprStmt x -> eval st env x (fun env _ -> go env)
@@ -1254,15 +1257,18 @@ let finish ?(machine = false) t st env (v : value) ~(how : C.expr option -> C.st
   (* (a field stored twice in one object: the last alone) *)
   let rec last seen = function
     | [] -> []
-    | Kept s :: more when List.exists (fun (obj, fld) -> obj = s.obj && fld == s.fld) seen -> last seen more
-    | (Kept s as one) :: more -> one :: last ((s.obj, s.fld) :: seen) more
-    | one :: more -> one :: last seen more in
+    | one :: more ->
+      (match one with
+       | Kept s ->
+         let obj = s.obj and fld = s.fld in
+         if List.exists (fun (o, f) -> o = obj && f == fld) seen then last seen more else one :: last ((obj, fld) :: seen) more
+       | Put _ -> one :: last seen more) in
   let stores = List.rev_map (function
       | Kept { obj; fld; machine = true; what = Num n } -> line (C.ExprS (C.Bin ("=", C.Arrow (obj, Semantic.Names.cpp fld.fname), n)))
       | Kept s ->
         line (C.ExprS (C.Call (id (Printf.sprintf "snakehead::quick_store<%s>" (cty s.fld.fty)),
                                [ s.obj; C.Arrow (s.obj, Semantic.Names.cpp s.fld.fname); as_type st env s.fld.fty s.what ])))
-      | Put s -> line (C.ExprS (dyn (Printf.sprintf "quick_put<%s>" (cty s.elem)) [ s.list; s.at; as_type st env s.elem s.what ]))) (last [] env.stores) in
+      | Put p -> line (C.ExprS (dyn (Printf.sprintf "quick_put<%s>" (cty p.elem)) [ p.list; p.at; as_type st env p.elem p.what ]))) (last [] env.stores) in
   (* (an object made for the result is made after what was stored, and reads none of it) *)
   List.rev env.changes @ stores @ how result
 

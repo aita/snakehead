@@ -1,0 +1,7 @@
+Holder.__init__: noraise; noalloc
+made: noraise; may allocate: line 13 allocates a Holder object (it escapes: stored in a list at line 14)
+held: noraise; may allocate: line 20 calls made, which allocates a Holder object (it escapes: stored in a list at line 14) (line 13)
+root_each: noraise; may allocate: line 26 allocates a list
+step_with: may raise IndexError; may allocate: line 30 calls root_each, which allocates a list (line 26)
+$init: may raise IndexError; may allocate: line 9 allocates a list
+$start: may raise IndexError; may allocate: line 9 calls $init, which allocates a list (line 9)

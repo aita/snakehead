@@ -9,32 +9,32 @@ file int_text_order.impl.cpp int_text_order.py
 38 11 raise KeyError("k")
 f 33 39 9 bad
 42 14 def f(k: int, n: int, z: int) -> str:
-49 15 if k == 0:
-51 16 return f"{n}{note('b')}"
-56 17 if k == 1:
-58 18 return f"{note('a')}{n + 1}{bad()}"
-65 19 if k == 2:
-67 20 return f"{n}{1 // z}"
-73 21 if k == 3:
-75 22 return f"{[n]}{bad()}"
-81 23 if k == 4:
-83 24 return f"{1 // z}{n}"
-88 25 if k == 5:
-90 26 return "{}{}".format(n, bad())
-96 27 if k == 6:
-98 28 return f"{n:>5}{bad()}"
-104 29 if k == 7:
-106 30 return f"{(n, 1)!r}{note('c')}{n}"
-114 31 return f"{n}{z}"
-f 43 116 14 f
-119 1 log: list[str] = []
-127 34 for big in (3, 10**5000):
-204 35 for k in range(9):
-209 36 log.clear()
-210 37 try:
-212 38 print(k, f(k, big, 0), log)
-l 211 217
-219 40 print(k, type(e).__name__, str(e)[:20], log)
-l 218 224
-f 120 229 1 <module>
-233 1 log: list[str] = []
+46 15 if k == 0:
+48 16 return f"{n}{note('b')}"
+53 17 if k == 1:
+55 18 return f"{note('a')}{n + 1}{bad()}"
+62 19 if k == 2:
+64 20 return f"{n}{1 // z}"
+70 21 if k == 3:
+72 22 return f"{[n]}{bad()}"
+78 23 if k == 4:
+80 24 return f"{1 // z}{n}"
+85 25 if k == 5:
+87 26 return "{}{}".format(n, bad())
+93 27 if k == 6:
+95 28 return f"{n:>5}{bad()}"
+102 29 if k == 7:
+104 30 return f"{(n, 1)!r}{note('c')}{n}"
+112 31 return f"{n}{z}"
+f 43 114 14 f
+117 1 log: list[str] = []
+123 34 for big in (3, 10**5000):
+203 35 for k in range(9):
+208 36 log.clear()
+209 37 try:
+211 38 print(k, f(k, big, 0), log)
+l 210 216
+218 40 print(k, type(e).__name__, str(e)[:20], log)
+l 217 223
+f 118 228 1 <module>
+232 1 log: list[str] = []

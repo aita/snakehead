@@ -183,17 +183,15 @@ void kept()
     std::pair<std::uint8_t, std::uint8_t> t =
             std::pair<std::uint8_t, std::uint8_t>{static_cast<std::uint8_t>(255),
             static_cast<std::uint8_t>(1)};
-    auto held = std::pair<std::uint8_t, std::uint8_t>{static_cast<std::uint8_t>(255),
-            static_cast<std::uint8_t>(1)};
-    auto& [p, q] = held;
-    auto held_2 = t;
-    auto& [a, b] = held_2;
-            SNK_ROOTS(t, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-                    (list<Int>) xs, (dict<Int, Int>) d, (Int) tmp_7, (Int) tmp_8, (Int) snk_u_2,
-                    (Int) snk_u_3, (Int) item_1, (set<Int>) s, (Int) snk_u_7, (Int) snk_u_8,
-                    (dict<Int, Int>) dd, (Int) item_2, (Int) item_3, (str) snk_u_9, (str) tmp_9,
-                    (str) formatted);
-            SNK_KEEP(held, held_2);
+    std::uint8_t p = static_cast<std::uint8_t>(255);
+    std::uint8_t q = static_cast<std::uint8_t>(1);
+    auto held = t;
+    auto& [a, b] = held;
+            SNK_ROOTS(t, (py::shadow::ErasedWide) held, (list<Int>) xs, (dict<Int, Int>) d,
+                    (Int) tmp_7, (Int) tmp_8, (Int) snk_u_2, (Int) snk_u_3, (Int) item_1,
+                    (set<Int>) s, (Int) snk_u_7, (Int) snk_u_8, (dict<Int, Int>) dd, (Int) item_2,
+                    (Int) item_3, (str) snk_u_9, (str) formatted);
+            SNK_KEEP(held);
     py::print(static_cast<std::int64_t>(
             py::fixed_add<std::uint8_t>(std::get<0>(t), static_cast<std::uint8_t>(1))), t,
             static_cast<std::int64_t>(py::fixed_add<std::uint8_t>(p, static_cast<std::uint8_t>(1))),
@@ -237,7 +235,7 @@ void kept()
     // L98: print(xs.pop(n), n in xs, xs.index(n), xs.count(n), d.get(n, 0), d[n], n in d,
     //         "ab".zfill(n + 2))
     Int tmp_7 = xs.pop(static_cast<std::int64_t>(n));  SNK_KEEP(tmp_7); SNK_CHECK_GC(98);
-    bool snk_u_1 = xs.contains(static_cast<std::int64_t>(n));  SNK_GC();
+    bool snk_u_1 = xs.contains(static_cast<std::int64_t>(n));
     Int tmp_8 = xs.index(static_cast<std::int64_t>(n));  SNK_KEEP(tmp_8); SNK_CHECK_GC(98);
     Int snk_u_2 = xs.count(static_cast<std::int64_t>(n));  SNK_KEEP(snk_u_2); SNK_GC();
     Int snk_u_3 = d.get(static_cast<std::int64_t>(n), 0);  SNK_KEEP(snk_u_3); SNK_GC();
@@ -286,8 +284,8 @@ void kept()
     std::uint8_t arg2 = static_cast<std::uint8_t>(7);
     str tmp_9 = py::format_int(static_cast<std::int64_t>(arg2),
             py::format(py::percent_spec("", "d", "d", static_cast<std::int64_t>(arg1), false, 0)));
-            SNK_KEEP(tmp_9); SNK_DROP(d); SNK_CHECK_GC(110);
-    str formatted = py::format(tmp_9, "|");  SNK_KEEP(formatted); SNK_DROP(tmp_9); SNK_GC();
+            SNK_DROP(d); SNK_CHECK(110); SNK_GC_WITH(tmp_9);
+    str formatted = py::format(tmp_9, "|");  SNK_KEEP(formatted); SNK_GC();
     py::print(r + 10, Int::from_u64(py::fixed_rshift<std::uint64_t>(m, 2)) + 1, snk_u_9, formatted);
             SNK_DROP(formatted, snk_u_9); SNK_CHECK_GC(110);
 }
@@ -296,11 +294,11 @@ void kept()
 void main()
 {
     SNK_DEF("main", 113, void);
-    SNK_ROOTS((py::stack<Board>) board_obj, (Board*) b, (Int) print_arg1, (Int) print_arg2,
-            (Int) print_arg3, (Int) print_arg4, (list<Int>) squares_2, (list<Int>) squares_3,
-            (list<std::uint8_t>) counts, (Drone*) d);
 
-    py::stack<Board> board_obj;  SNK_KEEP(board_obj);
+    py::stack<Board> board_obj;
+            SNK_ROOTS((py::stack<Board>) board_obj, (Board*) b, (Int) print_arg1, (Int) print_arg2,
+                    (Int) print_arg3, (Int) print_arg4, (list<Int>) squares_2,
+                    (list<Int>) squares_3, (list<std::uint8_t>) counts, (Drone*) d);
     py::print(FILE_A, FILE_H, RANK_8, ALL);  SNK_GC();
     py::print(py::cmp_eq(ALL, std::uint64_t{18446744073709551615ULL}), py::cmp_gt(ALL, 0),
             py::cmp_gt(RANK_8, FILE_A), py::cmp_eq(ALL,
@@ -310,8 +308,9 @@ void main()
     std::uint64_t snk_u = fixed_wrap::north(RANK_8);
     std::uint64_t west_1 = fixed_wrap::west(h8);  SNK_CHECK(117);
     std::uint64_t east_1 = fixed_wrap::east(h8);  SNK_CHECK(117);
-    py::print(h8, py::fixed_lshift<std::uint64_t>(h8, 1), snk_u, west_1, east_1);  SNK_GC();
-    Board* b = py::init_rooted(board_obj.make(), static_cast<std::uint64_t>(65535),
+    py::print(h8, py::fixed_lshift<std::uint64_t>(h8, 1), snk_u, west_1, east_1);
+            SNK_GC(); SNK_KEEP(board_obj);
+    Board* b = py::init_fresh(board_obj.make(), static_cast<std::uint64_t>(65535),
             py::fixed_or<std::uint64_t>(RANK_8, static_cast<std::uint64_t>(71776119061217280)));
             SNK_KEEP(b); SNK_GC();
     std::uint64_t occ = b->occupied();
@@ -395,8 +394,7 @@ void main()
             static_cast<std::uint8_t>(3)));
     py::print(counts, py::sorted(list<std::uint64_t>{h8, static_cast<std::uint64_t>(1), ALL},
             false));  SNK_DROP(counts); SNK_GC();
-    Drone* d = py::init_rooted(py::make<Drone>(), static_cast<std::int32_t>(5));
-            SNK_KEEP(d); SNK_GC();
+    Drone* d = py::init_fresh(py::make<Drone>(), static_cast<std::int32_t>(5));  SNK_KEEP(d);
     py::reflect::set(d, "armour", py::box(Int(std::int64_t{1099511627783})));  SNK_CHECK_GC(139);
     // L140: print(d.armour, d)
     std::int64_t print_arg0 = static_cast<std::int64_t>(d->armour);

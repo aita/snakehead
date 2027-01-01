@@ -19,4 +19,5 @@ c 29 95 7 g
 122 19 def main() -> None:
 127 20 for v in g():
 130 21 print(v)
+132 20 for v in g():
 f 123 133 19 main

@@ -108,13 +108,13 @@ f 978 984 96 new_saved
 f 988 1001 134 saved_total
 1005 141 def garbage(seed: int) -> Payload:
 1010 143 return Payload(seed)
-f 1006 1013 141 garbage
-1017 146 def churn(r: int) -> int:
-1021 148 junk: list[str] = []
-1022 149 for k in range(200):
-1024 150 junk.append(f"j{r}-{k}")
-1028 151 total = 0
-1029 152 for s in junk:
-1030 153 total += len(s)
-1032 154 return total
-f 1018 1033 146 churn
+f 1006 1012 141 garbage
+1016 146 def churn(r: int) -> int:
+1020 148 junk: list[str] = []
+1021 149 for k in range(200):
+1023 150 junk.append(f"j{r}-{k}")
+1027 151 total = 0
+1028 152 for s in junk:
+1029 153 total += len(s)
+1031 154 return total
+f 1017 1032 146 churn

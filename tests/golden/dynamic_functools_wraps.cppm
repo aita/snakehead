@@ -62,6 +62,7 @@ SNK_SMALL Any plain(Any x);
 
 // L14: og def go(self, x):
 struct go_closure_4 {
+    static constexpr bool made_anew = true;
     Any operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
     void trace_fields(py::Tracer&) const;
@@ -92,6 +93,7 @@ SNK_SMALL Any bare(tuple_of<Any> _dyn_a);
 
 // L23: lambda x:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
@@ -99,6 +101,7 @@ struct lambda_closure_0 {
 
 // L38: lambda:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -106,6 +109,7 @@ struct lambda_closure_1 {
 
 // L38: lambda x:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;

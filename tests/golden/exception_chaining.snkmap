@@ -14,82 +14,82 @@ f 47 58 7 describe
 66 12 raise RuntimeError("from a call")
 f 62 67 11 fail_inside
 70 23 def main() -> None:
-77 24 try:
-78 25 try:
-80 26 raise KeyError("k")
-l 79 81
-83 28 raise ValueError("v") from k
-l 82 84
-l 78 85
-86 30 describe(v)
-87 31 print(v.__cause__ is v.__context__)
-l 86 88
-89 32 try:
-90 33 try:
-92 34 raise KeyError("k")
-l 91 93
-95 36 raise ValueError("v") from None
-l 94 97
-l 90 98
-99 38 describe(v)
-l 99 100
-101 39 try:
-103 40 raise ValueError("v") from KeyError
-l 102 107
-108 42 describe(v)
-l 108 109
-110 43 try:
-111 44 cause = OSError("disk")
-114 45 raise ValueError("v") from cause
-l 111 115
-116 47 describe(v)
-l 116 117
-118 48 try:
-119 49 try:
-121 50 raise KeyError("k")
-l 120 122
-124 52 raise ValueError("ctx")
-l 123 125
-l 119 126
-127 54 describe(v)
-l 127 128
-129 55 try:
-130 56 try:
-132 57 raise KeyError("k")
-l 131 133
-134 59 fail_inside()
-l 134 135
-l 130 136
-137 61 describe(r)
-l 137 138
-139 62 try:
-140 63 try:
-142 64 raise KeyError("in try")
-l 141 143
-145 66 raise ValueError("in finally")
-l 144 146
-l 140 147
-148 68 describe(v)
-l 148 149
-150 69 try:
-151 70 with Exit():
-155 71 raise KeyError("in with")
-l 153 156
-158 70 with Exit():
-l 151 159
-160 73 describe(e)
-l 160 161
-162 74 try:
-163 75 try:
-165 76 raise KeyError("k")
-l 164 166
-168 78 raise k from k
-l 167 169
-l 163 170
-172 80 print(again.__cause__ is again, again.__context__)
-l 171 178
-179 81 plain = ValueError("never raised")
-181 82 describe(plain)
-f 71 182 23 main
-185 85 main()
-f 186 190 1 <module>
+75 24 try:
+76 25 try:
+78 26 raise KeyError("k")
+l 77 79
+81 28 raise ValueError("v") from k
+l 80 82
+l 76 83
+84 30 describe(v)
+85 31 print(v.__cause__ is v.__context__)
+l 84 86
+87 32 try:
+88 33 try:
+90 34 raise KeyError("k")
+l 89 91
+93 36 raise ValueError("v") from None
+l 92 95
+l 88 96
+97 38 describe(v)
+l 97 98
+99 39 try:
+101 40 raise ValueError("v") from KeyError
+l 100 104
+105 42 describe(v)
+l 105 106
+107 43 try:
+108 44 cause = OSError("disk")
+110 45 raise ValueError("v") from cause
+l 108 111
+112 47 describe(v)
+l 112 113
+114 48 try:
+115 49 try:
+117 50 raise KeyError("k")
+l 116 118
+120 52 raise ValueError("ctx")
+l 119 121
+l 115 122
+123 54 describe(v)
+l 123 124
+125 55 try:
+126 56 try:
+128 57 raise KeyError("k")
+l 127 129
+130 59 fail_inside()
+l 130 131
+l 126 132
+133 61 describe(r)
+l 133 134
+135 62 try:
+136 63 try:
+138 64 raise KeyError("in try")
+l 137 139
+141 66 raise ValueError("in finally")
+l 140 142
+l 136 143
+144 68 describe(v)
+l 144 145
+146 69 try:
+147 70 with Exit():
+151 71 raise KeyError("in with")
+l 149 152
+154 70 with Exit():
+l 147 155
+156 73 describe(e)
+l 156 157
+158 74 try:
+159 75 try:
+161 76 raise KeyError("k")
+l 160 162
+164 78 raise k from k
+l 163 165
+l 159 166
+168 80 print(again.__cause__ is again, again.__context__)
+l 167 174
+175 81 plain = ValueError("never raised")
+177 82 describe(plain)
+f 71 178 23 main
+181 85 main()
+f 182 186 1 <module>

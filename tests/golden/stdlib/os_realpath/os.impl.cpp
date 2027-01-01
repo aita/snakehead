@@ -1643,7 +1643,7 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, str> name, Int mod
         std::pair<str, str> values_1 = os::path::split(
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, head});
                 SNK_CHECK(111);
-        head = values_1.first;  SNK_KEEP(held);
+        head = values_1.first;
         tail = values_1.second;  SNK_KEEP(held);
     }
     // L112: if head and tail and not path.exists(head):
@@ -1719,17 +1719,17 @@ namespace snk::os {
 std::pair<str, list<str>> _entries(str p)
 {
     SNK_LIB_FRAME(std::pair<str, list<str>>);
-    SNK_ROOTS_IN(py::ctx(), p, (bytes) encoded, (str) decode_name_1, (list<str>) names);
+    SNK_ROOTS_IN(py::ctx(), p, (bytes) encoded, (Int) n, (str) decode_name_1, (list<str>) names);
 
     bytes encoded = ::snk::snakehead_files::encode_path(p);  SNK_KEEP(encoded); SNK_CHECK(161);
     Int n =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_listdir_,
-            py::ffi::of_bytes(encoded)));  SNK_CHECK(162);
+            py::ffi::of_bytes(encoded)));  SNK_KEEP(n); SNK_CHECK(162);
     while (n == ::snk::snakehead_files::EINTR_) {
         py::check_signals();  SNK_CHECK(164);
         n =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_listdir_,
-                py::ffi::of_bytes(encoded)));  SNK_CHECK(165);
+                py::ffi::of_bytes(encoded)));  SNK_KEEP(n); SNK_CHECK(165);
     }
             SNK_DROP(encoded);
     if (n < 0) {

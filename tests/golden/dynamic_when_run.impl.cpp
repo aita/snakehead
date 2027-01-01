@@ -31,11 +31,11 @@ constexpr const char* snk_file_ = "dynamic_when_run.py";
 // L9: def p(a, b):
 SNK_SMALL std::variant<double, Int> p(Int a, Int b)
 {
-    SNK_DEF("p", 9, std::variant<double, Int>);  SNK_ROOTS(a, b, (Any) tmp_1);
+    SNK_DEF("p", 9, std::variant<double, Int>);  SNK_ROOTS(a, b);
 
     // L10: return a**b
     Any tmp_1 = py::dyn::power(py::box(a), py::box(b));
-            SNK_KEEP(tmp_1); SNK_DROP(a, b); SNK_CHECK_GC(10);
+            SNK_DROP(a, b); SNK_CHECK(10); SNK_GC_WITH(tmp_1);
     std::variant<double, Int> tmp_2 = py::num::read(tmp_1);  SNK_CHECK(10);
     return tmp_2;
 }
@@ -43,12 +43,12 @@ SNK_SMALL std::variant<double, Int> p(Int a, Int b)
 // L13: def ip(x, e):
 std::variant<double, Int> snk_h_ov200_ip(std::variant<double, Int> x, Int e)
 {
-    SNK_DEF("ip", 13, std::variant<double, Int>);  SNK_ROOTS(x, e, (Any) tmp_1);
+    SNK_DEF("ip", 13, std::variant<double, Int>);  SNK_ROOTS(x, e);
 
     // L14: x **= e
     Any tmp_1 = py::dyn::power(std::visit([](const auto& v) { return py::box(v); }, x), py::box(e));
-            SNK_KEEP(tmp_1); SNK_DROP(e); SNK_CHECK_GC(14);
-    x = py::num::read(tmp_1);  SNK_KEEP(x); SNK_CHECK(14);
+            SNK_DROP(e); SNK_CHECK(14); SNK_GC_WITH(tmp_1);
+    x = py::num::read(tmp_1);  SNK_CHECK(14);
     return x;
 }
 
@@ -59,13 +59,13 @@ Any code(fn<void()> f)
 
     static constinit const py::dyn::Site site_code_1{"code"};
     Any result = {};
-    bool returning = false;  SNK_ROOTS(f, result, (Any) tmp_1);
+    bool returning = false;  SNK_ROOTS(f, result);
     SNK_TRY {
         f();  SNK_CHECK_GC(20);
     } SNK_EXCEPT(SystemExit, e) {
         // L22: return e.code
-        Any tmp_1 = py::dyn::getattr(site_code_1, py::box(e));  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
-        result = tmp_1;  SNK_KEEP(result); SNK_DROP(tmp_1);
+        Any tmp_1 = py::dyn::getattr(site_code_1, py::box(e));  SNK_CHECK(22); SNK_GC_WITH(tmp_1);
+        result = tmp_1;
         returning = true;
     } SNK_END_GUARD  SNK_DROP(f); SNK_PASS();
     if (returning)
@@ -119,7 +119,7 @@ void snk_h_top()
             (Int) tmp_1, (Any) held41_5, (Any) snk_u_1, (Int) tmp_2, (Any) held41_6, (Any) held42,
             (Any) held42_2, (Any) held42_3, (Any) held42_4);
 
-    ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK(3);
 
     // L41: print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
     std::variant<double, Int> held41 = dynamic_when_run::p(2, -1);  SNK_KEEP(held41); SNK_CHECK(41);

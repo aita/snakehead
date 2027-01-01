@@ -125,37 +125,37 @@ SNK_SMALL Int Cursor::move(std::int64_t x)
 void main()
 {
     SNK_DEF("main", 70, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Shelf>) shelf_obj,
-            (py::stack<Derived>) derived_obj, (py::stack<Cursor>) cursor_obj, (P) p, (Box*) b,
-            (Item*) print_arg2, (Shelf*) s, (Box*) item_1, (Cursor*) c);
 
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Shelf> shelf_obj;  SNK_KEEP(shelf_obj);
-    py::stack<Derived> derived_obj;  SNK_KEEP(derived_obj);
-    py::stack<Cursor> cursor_obj;  SNK_KEEP(cursor_obj);
-    P p = P{1.0, -2.0}.operator+(P{0.5, 0.5});  SNK_KEEP(p);
-    py::print(p.x, p.y, p.norm1());  SNK_DROP(p); SNK_GC();
-    Box* b = py::init_rooted(box_obj.make(), 3);  SNK_KEEP(b); SNK_CHECK_GC(73);
-    b->items.append(py::init_rooted(py::make<Item>(), 2, 1.0));  SNK_GC();
-    b->items.append(py::init_rooted(py::make<Item>(), 5, 0.25));  SNK_GC();
+    py::stack<Box> box_obj;
+    py::stack<Shelf> shelf_obj;
+    py::stack<Derived> derived_obj;
+    py::stack<Cursor> cursor_obj;
+    P p = P{1.0, -2.0}.operator+(P{0.5, 0.5});
+            SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Shelf>) shelf_obj,
+                    (py::stack<Derived>) derived_obj, (py::stack<Cursor>) cursor_obj, p,
+                    (Item*) print_arg2, (Box*) item_1);
+    py::print(p.x, p.y, p.norm1());  SNK_DROP(p); SNK_GC(); SNK_KEEP(box_obj);
+    Box* b = py::init_rooted(box_obj.make(), 3);  SNK_CHECK_GC(73);
+    b->items.append(py::init_fresh(py::make<Item>(), 2, 1.0));
+    b->items.append(py::init_fresh(py::make<Item>(), 5, 0.25));
     // L76: print(b.size, len(b.items), b.items[1], b.opened)
     std::int64_t print_arg0 = b->size;
     std::int64_t print_arg1 = py::len(b->items).value();
     Item* print_arg2 = b->items.unchecked(1);  SNK_KEEP(print_arg2);
-    bool print_arg3 = b->opened;  SNK_DROP(b);
+    bool print_arg3 = b->opened;
     py::print(print_arg0, print_arg1, py::text_of(print_arg2), print_arg3);
-            SNK_DROP(print_arg2); SNK_CHECK_GC(76);
-    Shelf* s = py::init_rooted(shelf_obj.make(), 3);  SNK_KEEP(s); SNK_CHECK_GC(77);
+            SNK_DROP(print_arg2); SNK_CHECK_GC(76); SNK_KEEP(shelf_obj);
+    Shelf* s = py::init_rooted(shelf_obj.make(), 3);  SNK_CHECK_GC(77);
     // L78: print(s.total, s.boxes[2].size)
     std::int64_t snk_u = s->total;
     Box* item_1 = nullptr;
-    SNK_REQUIRE(s->boxes.item(2, item_1), 78);  SNK_KEEP(item_1); SNK_DROP(s);
-    py::print(snk_u, item_1->size);  SNK_DROP(item_1); SNK_CHECK_GC(78);
-    py::print(py::init(derived_obj.make(), 4)->twice());  SNK_CHECK_GC(79);
-    Cursor* c = py::init(cursor_obj.make());  SNK_KEEP(c); SNK_GC();
+    SNK_REQUIRE(s->boxes.item(2, item_1), 78);  SNK_KEEP(item_1);
+    py::print(snk_u, item_1->size);  SNK_DROP(item_1); SNK_CHECK_GC(78); SNK_KEEP(derived_obj);
+    py::print(py::init(derived_obj.make(), 4)->twice());  SNK_CHECK_GC(79); SNK_KEEP(cursor_obj);
+    Cursor* c = py::init(cursor_obj.make());  SNK_GC();
     c->move(3);
     // L82: print(c.move(4))
-    Int move_1 = c->move(4);  SNK_DROP(c);
+    Int move_1 = c->move(4);
     py::print(move_1);  SNK_CHECK_GC(82);
 }
 

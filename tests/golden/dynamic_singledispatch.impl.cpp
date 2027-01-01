@@ -187,20 +187,17 @@ Any _decorated_show_seq(Any x, Any sep)
 
     static constinit const py::dyn::Site site_join_1{"join"};
     static constinit const py::dyn::Site site_join_2{"join"};
-            SNK_ROOTS(x, sep, (Any) snk_u, (Any) tmp_1, (fn<Iterator<Any>*(Any)>) _genexpr_15_50,
-                    (Any) tmp_2, (Iterator<Any>*) result_1, (Any) genexpr_15_50);
     // L15: return "seq " + sep.join(show(i) for i in x)
-    Any snk_u = py::box(str("seq "));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::method_there(site_join_1, sep);
-            SNK_KEEP(tmp_1); SNK_DROP(sep); SNK_CHECK(15);
+    Any snk_u = py::box(str("seq "));  SNK_GC_WITH(x, sep, snk_u);
+            SNK_ROOTS(x, snk_u, (Any) tmp_1, (fn<Iterator<Any>*(Any)>) _genexpr_15_50);
+    Any tmp_1 = py::dyn::method_there(site_join_1, sep);  SNK_KEEP(tmp_1); SNK_CHECK(15);
     fn<Iterator<Any>*(Any)> _genexpr_15_50 = _genexpr_15_50_closure_1{};  SNK_KEEP(_genexpr_15_50);
-    Any tmp_2 = py::dyn::iterator_of(x);  SNK_KEEP(tmp_2); SNK_DROP(x); SNK_CHECK_GC(15);
+    Any tmp_2 = py::dyn::iterator_of(x);  SNK_DROP(x); SNK_CHECK(15); SNK_GC_WITH(tmp_2);
     Iterator<Any>* result_1 = _genexpr_15_50(tmp_2);
-            SNK_KEEP(result_1); SNK_DROP(_genexpr_15_50, tmp_2); SNK_CHECK_GC(15);
-    Any genexpr_15_50 = py::dyn::from_iterator(result_1);
-            SNK_KEEP(genexpr_15_50); SNK_DROP(result_1); SNK_GC();
+            SNK_DROP(_genexpr_15_50); SNK_CHECK(15); SNK_GC_WITH(result_1);
+    Any genexpr_15_50 = py::dyn::from_iterator(result_1);  SNK_GC_WITH(genexpr_15_50);
     Any tmp_3 = py::dyn::callmethod(site_join_2, tmp_1, {genexpr_15_50});
-            SNK_DROP(genexpr_15_50, tmp_1); SNK_CHECK(15);
+            SNK_DROP(tmp_1); SNK_CHECK(15);
     Any tmp_4 = py::dyn::add(snk_u, tmp_3);  SNK_CHECK(15);
     return tmp_4;
 }
@@ -224,11 +221,11 @@ SNK_SMALL Any snk_u_Zudecorated_ZuZd_4(Any x, Any sep)
 // L31: @functools.singledispatch def area(s):
 void _decorated_area(Any s)
 {
-    SNK_DEF("area", 31, void);  SNK_ROOTS(s, (str) tmp_1);
+    SNK_DEF("area", 31, void);  SNK_ROOTS(s);
 
     // L32: raise NotImplementedError(type(s).__name__)
     str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {s}));
-            SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(32);
+            SNK_DROP(s); SNK_CHECK(32); SNK_GC_WITH(tmp_1);
     SNK_RAISE(py::exception_with<NotImplementedError>(py::box(tmp_1)), 32);
 }
 
@@ -257,10 +254,10 @@ SNK_SMALL Any snk_u_Zudecorated_ZuZd_5(Sq* s)
     }
     static constexpr py::Function fn_{"_", snk_file_, 35};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(s, (Any) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(s);
     // L36: return s.a ** 2
     Any tmp_1 = py::dyn::power(s->a, py::box(Int(2)));
-            SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(36);
+            SNK_DROP(s); SNK_CHECK(36); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -304,10 +301,9 @@ void snk_h_top()
                     (Any) tmp_21, (Any) tmp_22, (Any) held24, (Any) held24_2, (Any) tmp_23,
                     (Any) tmp_24, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Int) held24_4,
                     (Any) held24_5, (Any) held24_6, (Any) tmp_28, (Any) snk_u, (Any) tmp_29,
-                    (Any) tmp_30, (str) tmp_31, (str) tmp_32, (Any) tmp_33,
-                    (::snk::_dyn_functools::singledispatch*) singledispatch_2, (Any) tmp_34,
-                    (Any) tmp_35, (Any) tmp_37);
-    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK_GC(3);
+                    (Any) tmp_30, (Any) tmp_33,
+                    (::snk::_dyn_functools::singledispatch*) singledispatch_2, (Any) tmp_34);
+    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(3);
     dynamic_singledispatch::snk_u_Zudecorated_show_seqZd_2 =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_singledispatch::snk_h_set_Zudecorated_show_seqZd_2 = false;
@@ -330,7 +326,7 @@ void snk_h_top()
             SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
     ::snk::_dyn_functools::singledispatch* singledispatch_1 =
             py::init_rooted(py::make<::snk::_dyn_functools::singledispatch>(), tmp_1);
-            SNK_KEEP(singledispatch_1); SNK_CHECK_GC(5);
+            SNK_KEEP(singledispatch_1); SNK_CHECK(5);
     dynamic_singledispatch::show = py::stored_global<Any>(py::box(singledispatch_1));  SNK_GC();
     // L9: show.register(int)
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
@@ -497,7 +493,7 @@ void snk_h_top()
     Any tmp_28 = py::dyn::method_there(site_register_7, dynamic_singledispatch::show);
             SNK_KEEP(tmp_28); SNK_CHECK(25);
     Any snk_u = py::box(&py::none_type);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_29 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_0{}),
+    Any tmp_29 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"sep", 0, true}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 2}; return &info; }(),
@@ -517,16 +513,16 @@ void snk_h_top()
         py::dyn::call(dynamic_singledispatch::show, {});  SNK_CHECK(27);
     } SNK_EXCEPT(TypeError, e) {
         // L28: print(e)
-        str tmp_31 = py::exception_str(e);  SNK_KEEP(tmp_31); SNK_CHECK_GC(28);
-        py::print(tmp_31);  SNK_DROP(tmp_31); SNK_CHECK_GC(28);
+        str tmp_31 = py::exception_str(e);  SNK_CHECK(28); SNK_GC_WITH(tmp_31);
+        py::print(tmp_31);  SNK_CHECK_GC(28);
     } SNK_END_TRY
     SNK_TRY {
         py::dyn::callmethod(site_register_9, dynamic_singledispatch::show, {py::box(Int(3))});
                 SNK_CHECK_GC(29);
     } SNK_EXCEPT(TypeError, e) {
         // L30: print(e)
-        str tmp_32 = py::exception_str(e);  SNK_KEEP(tmp_32); SNK_CHECK_GC(30);
-        py::print(tmp_32);  SNK_DROP(tmp_32); SNK_CHECK_GC(30);
+        str tmp_32 = py::exception_str(e);  SNK_CHECK(30); SNK_GC_WITH(tmp_32);
+        py::print(tmp_32);  SNK_CHECK_GC(30);
     } SNK_END_TRY
     // L31: functools.singledispatch
     Any tmp_33 =
@@ -539,7 +535,7 @@ void snk_h_top()
             return Any(); });  SNK_KEEP(tmp_33); SNK_CHECK_GC(31);
     ::snk::_dyn_functools::singledispatch* singledispatch_2 =
             py::init_rooted(py::make<::snk::_dyn_functools::singledispatch>(), tmp_33);
-            SNK_KEEP(singledispatch_2); SNK_CHECK_GC(31);
+            SNK_KEEP(singledispatch_2); SNK_CHECK(31);
     dynamic_singledispatch::area = py::stored_global<Any>(py::box(singledispatch_2));  SNK_GC();
     // L35: area.register
     Any tmp_34 = py::dyn::callmethod(site_register_10, dynamic_singledispatch::area,
@@ -553,21 +549,20 @@ void snk_h_top()
             [](const fn<Any(Sq*)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_object<Sq>(a[0], false); if (py::raised()) return Any();
             return f(a0_); });
-            SNK_KEEP(tmp_35);
             SNK_DROP(_decorated_show_seq_2_1, _decorated_show_seq_3_1, _decorated_show_seq_4_1);
             SNK_DROP(singledispatch_1, singledispatch_2, held21_2, held21_3, held21_4, held21);
             SNK_DROP(held21_5, held21_6, held24_6, held24_2, held24, held24_5, snk_u, tmp_1);
             SNK_DROP(tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17);
             SNK_DROP(tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24);
             SNK_DROP(tmp_25, tmp_26, tmp_27, tmp_28, tmp_29, tmp_3, tmp_30, tmp_33);
-            SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(35);
-    Any tmp_36 = py::dyn::call(tmp_34, {tmp_35});  SNK_DROP(tmp_34, tmp_35); SNK_CHECK(35);
+            SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(35); SNK_GC_WITH(tmp_35);
+    Any tmp_36 = py::dyn::call(tmp_34, {tmp_35});  SNK_DROP(tmp_34); SNK_CHECK(35);
     dynamic_singledispatch::_ = py::stored_global<Any>(tmp_36);  SNK_CHECK(35);
     // L37: print(area(Sq(3)))
     Any tmp_37 = py::dyn::call(dynamic_singledispatch::area,
             {py::box(py::init(py::make<Sq>(), py::box(Int(3))))});
-            SNK_KEEP(tmp_37); SNK_CHECK_GC(37);
-    py::print(tmp_37);  SNK_DROP(tmp_37); SNK_CHECK_GC(37);
+            SNK_CHECK(37); SNK_GC_WITH(tmp_37);
+    py::print(tmp_37);  SNK_CHECK_GC(37);
     SNK_TRY {
         py::dyn::call(dynamic_singledispatch::area, {py::box(1.5)});  SNK_CHECK_GC(38);
     } SNK_EXCEPT(NotImplementedError, e) {

@@ -17,4 +17,4 @@ def lists(n: Any) -> None: may raise TypeError, AttributeError, ValueError, Inde
 def main() -> None: may raise ValueError, TypeError, AttributeError, KeyError, IndexError, RecursionError, UnicodeEncodeError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError; may allocate
-cpp-interface 60f75c66869ea8a1f63452645988feb5
+cpp-interface 538a3c7b47751894da7412bf44dd1d18

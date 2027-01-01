@@ -13,23 +13,23 @@ f 33 39 10 __init__
 42 15 def leave(self) -> str:
 46 16 self.holder.node = None
 47 17 junk = [[i] for i in range(50)]
-54 18 more = [str(i) + self.name for i in range(3)]
-60 19 return f"{len(junk)} {more} {self.items}"
-f 43 63 15 leave
-66 21 def twice(self) -> int:
-71 22 a = self.grown(1)
-74 23 b = self.grown(a)
-76 24 return a + b + len(self.items)
-f 67 77 21 twice
-80 26 def grown(self, k: int) -> int:
-84 27 self.items = self.items + [k] * 3
-85 28 return len(self.items)
-f 81 86 26 grown
-89 31 def main() -> None:
-99 32 h = Holder()
-101 33 h.node = Node(h, "a")
-104 34 print(h.node.leave())
-108 35 print(Node(h, "b").leave(), Node(h, "c").twice(), Node(h, "d").twice())
-f 90 116 31 main
-119 38 main()
-f 120 124 1 <module>
+52 18 more = [str(i) + self.name for i in range(3)]
+58 19 return f"{len(junk)} {more} {self.items}"
+f 43 61 15 leave
+64 21 def twice(self) -> int:
+69 22 a = self.grown(1)
+72 23 b = self.grown(a)
+74 24 return a + b + len(self.items)
+f 65 75 21 twice
+78 26 def grown(self, k: int) -> int:
+82 27 self.items = self.items + [k] * 3
+83 28 return len(self.items)
+f 79 84 26 grown
+87 31 def main() -> None:
+94 32 h = Holder()
+98 33 h.node = Node(h, "a")
+101 34 print(h.node.leave())
+105 35 print(Node(h, "b").leave(), Node(h, "c").twice(), Node(h, "d").twice())
+f 88 112 31 main
+115 38 main()
+f 116 120 1 <module>

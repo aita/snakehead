@@ -4,8 +4,8 @@ file quick_stores_of_a_field.cppm quick_stores_of_a_field.py
 41 10 def __init__(self, v: T) -> None:
 43 11 self.v = v
 59 15 class Some[T]:
-89 19 class Name:
-102 27 class State:
+93 19 class Name:
+106 27 class State:
 file quick_stores_of_a_field.impl.cpp quick_stores_of_a_field.py
 27 22 def __init__(self, text: str) -> None:
 29 23 self.text = text
@@ -23,16 +23,16 @@ f 35 40 30 __init__
 58 43 name = r
 60 45 r = Name(text)
 61 46 s.result.v = same(Some(r))
-64 47 name = r
-66 48 s.names.append(name)
-67 49 return name
-f 50 68 39 result_of
-71 52 def main() -> None:
-77 53 s = State(Ref[Some[Name] | None](None))
-79 54 for i in range(5):
-83 55 print(result_of(s, str(i)).text)
-88 56 s.result.v = None
-90 57 print(result_of(s, "last").text, len(s.names))
-f 72 93 52 main
-96 60 main()
-f 97 101 1 <module>
+63 47 name = r
+65 48 s.names.append(name)
+66 49 return name
+f 50 67 39 result_of
+70 52 def main() -> None:
+75 53 s = State(Ref[Some[Name] | None](None))
+77 54 for i in range(5):
+81 55 print(result_of(s, str(i)).text)
+86 56 s.result.v = None
+88 57 print(result_of(s, "last").text, len(s.names))
+f 71 91 52 main
+94 60 main()
+f 95 99 1 <module>

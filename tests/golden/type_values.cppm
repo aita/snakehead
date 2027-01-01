@@ -129,6 +129,11 @@ struct Factory : Object {
 
     // (the __init__ @dataclass generates)
     void init_(const py::Descriptor* kind, const py::Descriptor* fallback = nullptr);
+    inline void init_fresh_(const py::Descriptor* kind, const py::Descriptor* fallback = nullptr)
+    {
+        this->kind = kind;
+        this->fallback = py::stored_fresh<const py::Descriptor*>(this, fallback);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

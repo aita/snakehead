@@ -5,9 +5,9 @@ file id_numbers.impl.cpp id_numbers.py
 27 6 def __init__(self, n: int) -> None:
 29 7 self.n = n
 33 10 def main() -> None:
-44 11 xs: list[Node] = []
-45 12 for i in range(100):
-48 13 xs.append(Node(i))
+38 11 xs: list[Node] = []
+39 12 for i in range(100):
+42 13 xs.append(Node(i))
 51 14 local = Node(-1)
 52 15 ids = [id(x) for x in xs]
 57 16 d: dict[int, int] = {}

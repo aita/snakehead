@@ -50,7 +50,7 @@ Int snk_h_cached_deep(std::int64_t how, std::int64_t n)
 {
     SNK_LIB_FRAME(Int);
 
-    std::pair<Int, Int> key = std::pair<Int, Int>{how, n};  SNK_ROOTS_IN(py::ctx(), key);
+    std::pair<Int, Int> key = std::pair<Int, Int>{how, n};
 
     if (functools_cache_depth::snk_h_cache_deep.contains(key)) {
         functools_cache_depth::snk_h_hits_deep += 1;
@@ -66,6 +66,7 @@ Int snk_h_cached_deep(std::int64_t how, std::int64_t n)
     functools_cache_depth::snk_h_misses_deep += 1;
     functools_cache_depth::snk_h_misses_deep =
             py::stored_global<Int>(functools_cache_depth::snk_h_misses_deep);
+            SNK_ROOTS_IN(py::ctx(), key);
 
     Int result = functools_cache_depth::_decorated_deep(n);  SNK_CHECK(7);
 
@@ -90,15 +91,14 @@ SNK_SMALL Int deep(std::int64_t n)
     SNK_DEF("deep", 7, Int);
 
     // L7: cache
-    Int cached_deep_1 = functools_cache_depth::snk_h_cached_deep(2, n);
-            SNK_CHECK(7); SNK_GC_WITH(cached_deep_1);
+    Int cached_deep_1 = functools_cache_depth::snk_h_cached_deep(2, n);  SNK_CHECK(7);
     return cached_deep_1;
 }
 
 // L7: def deep(n: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_deep()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(),
             functools_cache_depth::snk_h_hits_deep, functools_cache_depth::snk_h_misses_deep,
             Optional<Int>{py::nothing}, py::len(functools_cache_depth::snk_h_cache_deep));
 }

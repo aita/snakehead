@@ -2,4 +2,4 @@ snakehead-interface 1
 module _dyn_builtins (../../stdlib/_dyn_builtins.py)
 imports 
 def id_(obj: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes obj
-cpp-interface 79c032d49f11aaf0867ecb664fe1fbea
+cpp-interface 15289bb77d95eb6ed96b8c306c5d941f

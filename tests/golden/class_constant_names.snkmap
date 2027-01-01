@@ -7,9 +7,9 @@ file class_constant_names.cppm class_constant_names.py
 68 21 self.v = v
 83 24 class IB(Box[int]):
 96 40 class Entry:
-109 45 class Low(Entry):
-118 52 class Tag:
-131 67 class Own:
+114 45 class Low(Entry):
+123 52 class Tag:
+136 67 class Own:
 file class_constant_names.impl.cpp class_constant_names.py
 27 8 def __init__(self) -> None:
 29 9 self.x = 1

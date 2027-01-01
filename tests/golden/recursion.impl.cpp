@@ -36,17 +36,17 @@ Int Tree::size()
     SNK_DEF_RECURSIVE("size", 11, Int);
 
     Int n = 1;
-    Tree* left = this->left;  SNK_ROOTS(this, n, (Int) size_1, (Int) size_2);
+    Tree* left = this->left;  SNK_ROOTS(this, n);
     if (left != none) {
         // L15: n += left.size()
-        Int size_1 = left->size();  SNK_KEEP(size_1); SNK_CHECK_GC(15);
+        Int size_1 = left->size();  SNK_CHECK(15); SNK_GC_WITH(size_1);
         n = py::own::add<1>(n, size_1);  SNK_KEEP(n);
     }
     Tree* right = this->right;
     if (right != none) {
         // L18: n += right.size()
-        Int size_2 = right->size();  SNK_KEEP(size_2); SNK_CHECK_GC(18);
-        n = py::own::add<1>(n, size_2);  SNK_KEEP(n);
+        Int size_2 = right->size();  SNK_CHECK(18); SNK_GC_WITH(size_2);
+        n = py::own::add<1>(n, size_2);
     }
     return n;
 }
@@ -56,11 +56,11 @@ Tree* build(std::int64_t depth)
 {
     SNK_DEF_RECURSIVE("build", 22, Tree*);
 
-    Tree* t = py::init(py::make<Tree>(), depth);  SNK_ROOTS(t, (Tree*) build_1);
-    if (depth > 0) {
+    Tree* t = py::init(py::make<Tree>(), depth);
+    if (depth > 0) {  SNK_ROOTS(t);
         // L25: t.left = build(depth - 1)
-        Tree* build_1 = recursion::build(depth - 1);  SNK_KEEP(build_1); SNK_CHECK_GC(25);
-        t->left = build_1;  SNK_DROP(build_1);
+        Tree* build_1 = recursion::build(depth - 1);  SNK_CHECK(25); SNK_GC_WITH(build_1);
+        t->left = build_1;
         // L26: t.right = build(depth - 1)
         Tree* build_2 = recursion::build(depth - 1);  SNK_CHECK(26);
         t->right = build_2;
@@ -121,7 +121,7 @@ SNK_SMALL void main()
     SNK_DEF("main", 52, void);  SNK_ROOTS((Int) fib_1, (Tree*) build_1);
 
     // L53: print(fib(20), is_even(10), is_odd(7), square(9))
-    Int fib_1 = recursion::fib(20);  SNK_KEEP(fib_1); SNK_CHECK_GC(53);
+    Int fib_1 = recursion::fib(20);  SNK_KEEP(fib_1); SNK_CHECK(53);
     bool is_even_1 = recursion::is_even(10);  SNK_CHECK(53);
     bool is_odd_1 = recursion::is_odd(7);  SNK_CHECK(53);
     py::print(fib_1, is_even_1, is_odd_1, recursion::square(9));  SNK_CHECK_GC(53);

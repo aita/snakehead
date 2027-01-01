@@ -117,12 +117,12 @@ SNK_SMALL Int digits()
 // L18: def show(name: str, f: Callable[[], str]) -> None:
 void show(str name, fn<str()> f)
 {
-    SNK_DEF("show", 18, void);  SNK_ROOTS(name, f, (str) result_1, (str) print_arg1);
+    SNK_DEF("show", 18, void);  SNK_ROOTS(name, f, (str) print_arg1);
 
     SNK_TRY {
         // L20: print(name, f())
-        str result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(20);
-        py::print(name, result_1);  SNK_DROP(result_1); SNK_CHECK_GC(20);
+        str result_1 = f();  SNK_CHECK(20); SNK_GC_WITH(result_1);
+        py::print(name, result_1);  SNK_CHECK_GC(20);
     } SNK_EXCEPT(Exception, e) {
         // L22: print(name, type(e).__name__, e)
         str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1); SNK_GC();
@@ -177,17 +177,16 @@ str in_list()
     SNK_DEF("in_list", 44, str);
 
     list<double> comp = list<double>::to_fill();
-            SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (Int) k, (list<double>) ys);
     {
-        auto&& held = list<Int>{1, int_big_conversions::huge()};  SNK_KEEP(held);
-        for (Int k : held) {  SNK_KEEP(k); SNK_GC_POLL(45);
+        auto held = list<Int>{1, int_big_conversions::huge()};
+        for (Int k : held) {  SNK_GC_WITH(comp, held, k); SNK_POLL(45);
             // L45: [float(k) for k in [1, huge()]]
             double value_1{};
             SNK_REQUIRE(py::to_float(k, value_1), 45);
             comp.append(value_1);
         }
     }
-    list<double> ys = comp;  SNK_KEEP(ys); SNK_DROP(comp);
+    list<double> ys = comp;  SNK_ROOTS(ys);
     py::print("after");  SNK_GC();
     return str(repr_text(ys));
 }
@@ -209,7 +208,7 @@ str in_finally()
 
     str result = {};
     bool returning = false;
-    double y;  SNK_ROOTS(result, (str) tmp_1);
+    double y;  SNK_ROOTS(result);
     SNK_TRY {
         SNK_TRY {
             // L59: y = float(huge())
@@ -222,8 +221,8 @@ str in_finally()
         } SNK_END_TRY
     } SNK_EXCEPT(OverflowError, e) {
         // L64: return f"caught {e}"
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(64);
-        result = py::format("caught ", tmp_1);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(64); SNK_GC_WITH(tmp_1);
+        result = py::format("caught ", tmp_1);  SNK_KEEP(result); SNK_GC();
         returning = true;
     } SNK_END_TRY
     if (returning)
@@ -237,32 +236,32 @@ str slices()
     SNK_DEF("slices", 68, str);
 
     list<Int> xs{1, 2, 3};
-            SNK_ROOTS(xs, (list<Int>) tmp_1, (list<Int>) tmp_2, (list<Int>) tmp_3,
-                    (list<Int>) tmp_4, (list<Int>) tmp_5, (list<list<Int>>) ys, (str) tmp_6,
-                    (str) tmp_7, (str) tmp_8, (str) tmp_9, (bytes) tmp_10, (str) tmp_11);
     // L70: ys = [xs[big(1) : 2], xs[big(1) :], xs[: -big(5)], xs[:: -big(5)], xs[big(5) :: 1]]
-    list<Int> tmp_1 = xs.slice(int_big_conversions::big(1), 2);  SNK_KEEP(tmp_1); SNK_GC();
+    list<Int> tmp_1 = xs.slice(int_big_conversions::big(1), 2);  SNK_GC_WITH(xs, tmp_1);
     list<Int> tmp_2 = xs.slice(int_big_conversions::big(1),
-            py::int_constant<std::int64_t{9223372036854775807}>());  SNK_KEEP(tmp_2); SNK_GC();
-    list<Int> tmp_3 = xs.slice(0, -int_big_conversions::big(5));  SNK_KEEP(tmp_3); SNK_GC();
+            py::int_constant<std::int64_t{9223372036854775807}>());  SNK_GC_WITH(xs, tmp_1, tmp_2);
+    list<Int> tmp_3 = xs.slice(0, -int_big_conversions::big(5));
+            SNK_GC_WITH(xs, tmp_1, tmp_2, tmp_3);
     list<Int> tmp_4 = xs.slice(nullptr, nullptr, -int_big_conversions::big(5));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(70);
+            SNK_CHECK(70); SNK_GC_WITH(xs, tmp_1, tmp_2, tmp_3, tmp_4);
     list<Int> tmp_5 = xs.slice(int_big_conversions::big(5), nullptr, 1);
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(70);
+            SNK_CHECK(70); SNK_GC_WITH(xs, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
     list<list<Int>> ys{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5};
-            SNK_KEEP(ys); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
-    xs.erase_slice(int_big_conversions::big(4), 1);  SNK_CHECK_GC(71);
+    xs.erase_slice(int_big_conversions::big(4), 1);
+            SNK_CHECK(71); SNK_GC_WITH(xs, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, ys);
+            SNK_ROOTS(xs, ys, (str) tmp_6);
     xs.set_slice(int_big_conversions::big(4), 1, list<Int>{7});  SNK_CHECK_GC(72);
     // L73: return f"{ys} {xs} {'abc'[big(1) : 2]} {'abc'[: -big(5)]} {b'abc'[big(1) : 2]!r}
     //         {'abc'[2 : 0 : big(5)]}"
     str tmp_6 = str(repr_text(ys));  SNK_KEEP(tmp_6); SNK_DROP(ys); SNK_CHECK_GC(73);
-    str tmp_7 = str(repr_text(xs));  SNK_KEEP(tmp_7); SNK_DROP(xs); SNK_CHECK_GC(73);
-    str tmp_8 = str("abc").slice(int_big_conversions::big(1), 2);  SNK_KEEP(tmp_8); SNK_GC();
-    str tmp_9 = str("abc").slice(0, -int_big_conversions::big(5));  SNK_KEEP(tmp_9); SNK_GC();
+    str tmp_7 = str(repr_text(xs));  SNK_DROP(xs); SNK_CHECK(73); SNK_GC_WITH(tmp_7);
+    str tmp_8 = str("abc").slice(int_big_conversions::big(1), 2);  SNK_GC_WITH(tmp_7, tmp_8);
+    str tmp_9 = str("abc").slice(0, -int_big_conversions::big(5));
+            SNK_GC_WITH(tmp_7, tmp_8, tmp_9);
     bytes tmp_10 = py::bytes_literal<"abc">().slice(int_big_conversions::big(1), 2);
-            SNK_KEEP(tmp_10); SNK_GC();
+            SNK_GC_WITH(tmp_7, tmp_8, tmp_9, tmp_10);
     str tmp_11 = str("abc").slice(2, 0, int_big_conversions::big(5));
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(73);
+            SNK_CHECK(73); SNK_GC_WITH(tmp_7, tmp_8, tmp_9, tmp_10, tmp_11);
     return py::format(tmp_6, " ", tmp_7, " ", tmp_8, " ", tmp_9, " ", tmp_10, " ", tmp_11);
 }
 
@@ -295,10 +294,9 @@ SNK_SMALL str get_byte()
     SNK_DEF("get_byte", 84, str);
 
     // L85: return str(b"abc"[-big(1)])
-    Int item_1{};  SNK_ROOTS(item_1, (str) tmp_1);
+    Int item_1{};
     SNK_REQUIRE(py::bytes_literal<"abc">().item(-int_big_conversions::big(1), item_1), 85);
-            SNK_KEEP(item_1); SNK_GC();
-    str tmp_1 = py::to_str(item_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(85);
+    str tmp_1 = py::to_str(item_1);  SNK_CHECK(85); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -308,9 +306,9 @@ SNK_SMALL str set_item()
     SNK_DEF("set_item", 88, str);
 
     list<Int> xs{1, 2};
-    SNK_REQUIRE(xs.put(int_big_conversions::big(1), 5), 90);  SNK_ROOTS(xs, (str) tmp_1);
+    SNK_REQUIRE(xs.put(int_big_conversions::big(1), 5), 90);  SNK_ROOTS(xs);
     // L91: return str(xs)
-    str tmp_1 = str(repr_text(xs));  SNK_KEEP(tmp_1); SNK_DROP(xs); SNK_CHECK_GC(91);
+    str tmp_1 = str(repr_text(xs));  SNK_DROP(xs); SNK_CHECK(91); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -319,10 +317,10 @@ SNK_SMALL str del_item()
 {
     SNK_DEF("del_item", 94, str);
 
-    list<Int> xs{1, 2};  SNK_ROOTS(xs, (str) tmp_1);
+    list<Int> xs{1, 2};  SNK_ROOTS(xs);
     xs.erase(int_big_conversions::big(1));  SNK_CHECK_GC(96);
     // L97: return str(xs)
-    str tmp_1 = str(repr_text(xs));  SNK_KEEP(tmp_1); SNK_DROP(xs); SNK_CHECK_GC(97);
+    str tmp_1 = str(repr_text(xs));  SNK_DROP(xs); SNK_CHECK(97); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -331,10 +329,10 @@ SNK_SMALL str del_past()
 {
     SNK_DEF("del_past", 100, str);
 
-    list<Int> xs{1, 2};  SNK_ROOTS(xs, (str) tmp_1);
+    list<Int> xs{1, 2};  SNK_ROOTS(xs);
     xs.erase(2);  SNK_CHECK_GC(102);
     // L103: return str(xs)
-    str tmp_1 = str(repr_text(xs));  SNK_KEEP(tmp_1); SNK_DROP(xs); SNK_CHECK_GC(103);
+    str tmp_1 = str(repr_text(xs));  SNK_DROP(xs); SNK_CHECK(103); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -355,10 +353,10 @@ SNK_SMALL str pop_none()
 {
     SNK_DEF("pop_none", 110, str);
 
-    list<Int> xs = list<Int>::to_fill();  SNK_ROOTS(xs, (Int) tmp_1, (str) tmp_2);
+    list<Int> xs = list<Int>::to_fill();  SNK_ROOTS(xs);
     // L112: return str(xs.pop(3))
-    Int tmp_1 = xs.pop(3);  SNK_KEEP(tmp_1); SNK_DROP(xs); SNK_CHECK_GC(112);
-    str tmp_2 = py::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(112);
+    Int tmp_1 = xs.pop(3);  SNK_DROP(xs); SNK_CHECK(112); SNK_GC_WITH(tmp_1);
+    str tmp_2 = py::to_str(tmp_1);  SNK_CHECK(112); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -375,12 +373,12 @@ SNK_SMALL str repeat_str()
 // L119: def repeat_list() -> str:
 SNK_SMALL str repeat_list()
 {
-    SNK_DEF("repeat_list", 119, str);  SNK_ROOTS((list<Int>) value_1, (str) tmp_1);
+    SNK_DEF("repeat_list", 119, str);
 
     // L120: return str([1] * big(1))
     list<Int> value_1 = list<Int>::filled(int_big_conversions::big(1), 1);
-            SNK_KEEP(value_1); SNK_CHECK_GC(120);
-    str tmp_1 = str(repr_text(value_1));  SNK_KEEP(tmp_1); SNK_DROP(value_1); SNK_CHECK_GC(120);
+            SNK_CHECK(120); SNK_GC_WITH(value_1);  SNK_ROOTS(value_1);
+    str tmp_1 = str(repr_text(value_1));  SNK_DROP(value_1); SNK_CHECK(120); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -398,11 +396,11 @@ SNK_SMALL str zeros()
 // L127: def byte_values() -> str:
 SNK_SMALL str byte_values()
 {
-    SNK_DEF("byte_values", 127, str);  SNK_ROOTS((bytes) tmp_1);
+    SNK_DEF("byte_values", 127, str);
 
     // L128: return str(bytes([1, -big(1)]))
     bytes tmp_1 = bytes::of_ints(list<Int>{1, -int_big_conversions::big(1)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(128);
+            SNK_CHECK(128); SNK_GC_WITH(tmp_1);  SNK_ROOTS(tmp_1);
     return str(repr_text(tmp_1));
 }
 
@@ -412,7 +410,7 @@ SNK_SMALL str code_point()
     SNK_DEF("code_point", 131, str);
 
     // L132: return chr(-big(1))
-    str tmp_1 = py::chr(-int_big_conversions::big(1));  SNK_CHECK(132); SNK_GC_WITH(tmp_1);
+    str tmp_1 = py::chr(-int_big_conversions::big(1));  SNK_CHECK(132);
     return tmp_1;
 }
 
@@ -455,7 +453,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    int_big_conversions::show("as_float", int_big_conversions::as_float);  SNK_CHECK_GC(147);
+    int_big_conversions::show("as_float", int_big_conversions::as_float);  SNK_CHECK(147);
     int_big_conversions::show("divided", int_big_conversions::divided);  SNK_CHECK(148);
     int_big_conversions::show("mixed", int_big_conversions::mixed);  SNK_CHECK(149);
     int_big_conversions::show("in_list", int_big_conversions::in_list);  SNK_CHECK(150);

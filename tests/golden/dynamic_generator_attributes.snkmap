@@ -7,7 +7,7 @@ file dynamic_generator_attributes.cppm dynamic_generator_attributes.py
 125 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
 161 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
 209 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-216 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+217 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
 file dynamic_generator_attributes.impl.cpp dynamic_generator_attributes.py
 41 7 n = 0
 42 8 while n < 3:
@@ -70,13 +70,13 @@ f 579 583 31 <genexpr>
 585 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
 f 586 590 49 <genexpr>
 593 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-624 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
-646 66 bound(values())
-f 594 649 1 <module>
-653 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-g 752
-753 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-g 755
-756 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-g 758
-759 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+621 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+642 66 bound(values())
+f 594 645 1 <module>
+649 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+g 748
+749 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+g 751
+752 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+g 754
+755 31 print(sends(plain()), sends(x for x in [4, 5, 6]))

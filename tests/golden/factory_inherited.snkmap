@@ -12,7 +12,7 @@ g 39
 f 46 50 18 total
 g 61
 67 27 s = S(2)
-82 28 s.s.append(4)
-84 29 print(s, S(3), T(5, [1, 2]).total(), U(1), T().s == S().s)
-f 68 95 1 <module>
-99 27 s = S(2)
+78 28 s.s.append(4)
+80 29 print(s, S(3), T(5, [1, 2]).total(), U(1), T().s == S().s)
+f 68 92 1 <module>
+96 27 s = S(2)

@@ -41,17 +41,17 @@ f 110 114 46 is_list
 128 68 return x.upper()
 130 69 if is_nothing(x):
 131 70 return "nothing"
-134 71 return str(x + 1)
-f 124 137 66 union
-140 74 def object_(x: object) -> str:
-146 75 if is_str(x) and len(x) > 1:
-150 76 return x.lower()
+135 71 return str(x + 1)
+f 124 138 66 union
+141 74 def object_(x: object) -> str:
+147 75 if is_str(x) and len(x) > 1:
+151 76 return x.lower()
 156 77 if is_list(x):
 158 78 return str(len(x))
 164 79 if is_number(x):
 166 80 return "number"
 168 81 return "other"
-f 141 169 74 object_
+f 142 169 74 object_
 172 84 def animal(a: Animal | None) -> str:
 174 85 if not is_dog(a):
 175 86 return "no dog"
@@ -73,20 +73,20 @@ f 208 217 112 of_values
 236 119 print(of_values(V(1)), of_values(W("a")), is_v(V(3)))
 245 120 print(union("a"), union(4), union(None))
 257 121 print(object_("ABC"), object_("a"), object_([1, 2]), object_(3), object_(2.5), object_(None))
-268 122 print(animal(Dog("Rex")), animal(Animal("Tom")), animal(None))
-272 123 print(color(Color.RED), color("green"))
-278 124 xs: list[int | str] = [1, "a", 2, "b"]
-284 125 print([x + "." for x in xs if is_str(x)], [x + 1 for x in xs if not is_str(x)], [x for x in xs if Reader.is_int(x)])
-306 126 y: int | str = xs[1]
-307 127 b = is_str(y) and y == "a"
-309 128 print(b, is_str(y), short("abc"), short(1), short("long text"))
-321 129 i = 0
-322 130 v: int | str = "x"
-323 131 while is_str(v):
-324 132 i += 1
-325 133 v = v + "x" if i < 4 else i
-328 134 print(v)
-330 136 print(v, Reader.is_int(x=3))
-f 221 332 118 main
-335 139 main()
-f 336 340 1 <module>
+269 122 print(animal(Dog("Rex")), animal(Animal("Tom")), animal(None))
+273 123 print(color(Color.RED), color("green"))
+279 124 xs: list[int | str] = [1, "a", 2, "b"]
+285 125 print([x + "." for x in xs if is_str(x)], [x + 1 for x in xs if not is_str(x)], [x for x in xs if Reader.is_int(x)])
+307 126 y: int | str = xs[1]
+308 127 b = is_str(y) and y == "a"
+310 128 print(b, is_str(y), short("abc"), short(1), short("long text"))
+322 129 i = 0
+323 130 v: int | str = "x"
+324 131 while is_str(v):
+325 132 i += 1
+326 133 v = v + "x" if i < 4 else i
+329 134 print(v)
+331 136 print(v, Reader.is_int(x=3))
+f 221 333 118 main
+336 139 main()
+f 337 341 1 <module>

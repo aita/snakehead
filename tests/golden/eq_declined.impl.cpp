@@ -7,7 +7,6 @@ module;
 
 #include <cstdint>
 #include <string>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -151,33 +150,30 @@ SNK_SMALL Int Kennel::hash_()
 void main()
 {
     SNK_DEF("main", 76, void);
-    SNK_ROOTS((py::stack<Pen>) pen_obj, (py::stack<Pen>) pen_obj_1, (py::stack<Pen>) pen_obj_2,
-            (py::stack<Pen>) pen_obj_3, (py::stack<Odd>) odd_obj, (Animal*) animal_1, (Dog*) dog_1,
-            (Dog*) dog_2, (py::shadow::ErasedWide) held, (Kennel*) kennel_1, (list<Animal*>) all_,
-            (py::shadow::ErasedWide) held_2, (Animal*) a, (list<bool>) comp, (Animal*) b,
-            (list<bool>) comp_2, (Animal*) b_2, (list<Animal*>) dogs, (Int) tmp_2, (Int) tmp_3,
-            (dict<Animal*, Int>) owners, (Optional<Int>) tmp_6, (set<Animal*>) tmp_7, (Int) tmp_8,
-            (py::shadow::ErasedWide) held_3, (Int) tmp_11, (py::shadow::ErasedWide) held_4);
 
-    py::stack<Pen> pen_obj;  SNK_KEEP(pen_obj);
-    py::stack<Pen> pen_obj_1;  SNK_KEEP(pen_obj_1);
-    py::stack<Pen> pen_obj_2;  SNK_KEEP(pen_obj_2);
-    py::stack<Pen> pen_obj_3;  SNK_KEEP(pen_obj_3);
-    py::stack<Odd> odd_obj;  SNK_KEEP(odd_obj);
-    // L77: rex, dog, pug, cat = Animal("rex"), Dog("rex", "lab"), Dog("rex", "pug"), Cat("rex")
-    Animal* animal_1 = py::init(py::make<Animal>(), "rex");  SNK_KEEP(animal_1);
-    Dog* dog_1 = py::init(py::make<Dog>(), "rex", "lab");  SNK_KEEP(dog_1); SNK_CHECK(77);
-    Dog* dog_2 = py::init(py::make<Dog>(), "rex", "pug");  SNK_KEEP(dog_2); SNK_CHECK(77);
-    auto held = std::tuple<Animal*, Dog*, Dog*, Cat*>{animal_1, dog_1, dog_2,
-            py::init(py::make<Cat>(), "rex")};  SNK_KEEP(held);
-    auto& [rex, dog, pug, cat] = held;
+    py::stack<Pen> pen_obj;
+    py::stack<Pen> pen_obj_1;
+    py::stack<Pen> pen_obj_2;
+    py::stack<Pen> pen_obj_3;
+    py::stack<Odd> odd_obj;
+    Animal* rex = py::init(py::make<Animal>(), "rex");
+    Dog* dog = py::init(py::make<Dog>(), "rex", "lab");  SNK_CHECK(77);
+    Dog* pug = py::init(py::make<Dog>(), "rex", "pug");  SNK_CHECK(77);
+    Cat* cat = py::init(py::make<Cat>(), "rex");
     // L78: all_: list[Animal] = [rex, dog, pug, cat, Kennel("rex", "lab")]
-    Kennel* kennel_1 = py::init(py::make<Kennel>(), "rex", "lab");
-            SNK_KEEP(kennel_1); SNK_CHECK(78);
-    list<Animal*> all_{rex, dog, pug, cat, kennel_1};  SNK_KEEP(all_);
+    Kennel* kennel_1 = py::init(py::make<Kennel>(), "rex", "lab");  SNK_CHECK(78);
+    list<Animal*> all_{rex, dog, pug, cat, kennel_1};
+            SNK_ROOTS((py::stack<Pen>) pen_obj, (py::stack<Pen>) pen_obj_1,
+                    (py::stack<Pen>) pen_obj_2, (py::stack<Pen>) pen_obj_3,
+                    (py::stack<Odd>) odd_obj, rex, dog, pug, cat, kennel_1, all_,
+                    (py::shadow::ErasedWide) held, (Animal*) a, (list<bool>) comp, (Animal*) b,
+                    (list<bool>) comp_2, (Animal*) b_2, (list<Animal*>) dogs, (Int) tmp_2,
+                    (Int) tmp_3, (dict<Animal*, Int>) owners, (Optional<Int>) tmp_6,
+                    (set<Animal*>) tmp_7, (Int) tmp_8, (Draft*) none, (Draft*) other, (Draft*) one,
+                    (Int) tmp_11, (Odd*) o, (Odd*) z);
     {
-        auto&& held_2 = all_;  SNK_KEEP(held_2);
-        for (Animal* a : held_2) {  SNK_KEEP(a); SNK_GC_POLL(79);
+        auto&& held = all_;  SNK_KEEP(held);
+        for (Animal* a : held) {  SNK_KEEP(a); SNK_GC_POLL(79);
             // L80: print([a == b for b in all_], [a != b for b in all_])
             list<bool> comp = list<bool>::with_room(py::room_of(all_));  SNK_KEEP(comp);
             for (Animal* b : all_) {  SNK_KEEP(b); SNK_GC_POLL(80);
@@ -218,11 +214,13 @@ void main()
     py::print(tmp_1, tmp_2, tmp_3, value_1, value_2);  SNK_CHECK_GC(83);
     // L84: print((rex, 1) == (dog, 1), Pen(rex, 1) == Pen(dog, 1), Pen(dog, 1) == Pen(pug, 1))
     bool value_3 = py::py_eq(std::pair<Animal*, Int>{rex, 1},
-            std::pair<Animal*, Int>{static_cast<Animal*>(dog), 1});  SNK_CHECK_GC(84);
-    bool eq_5 = py::init_rooted(pen_obj.make(), rex,
-            1)->eq_(py::init_rooted(pen_obj_1.make(), dog, 1));  SNK_CHECK_GC(84);
-    bool eq_6 = py::init_rooted(pen_obj_2.make(), dog,
-            1)->eq_(py::init_rooted(pen_obj_3.make(), pug, 1));  SNK_CHECK_GC(84);
+            std::pair<Animal*, Int>{static_cast<Animal*>(dog), 1});
+            SNK_CHECK_GC(84); SNK_KEEP(pen_obj, pen_obj_1);
+    bool eq_5 = py::init_fresh(pen_obj.make(), rex,
+            1)->eq_(py::init_fresh(pen_obj_1.make(), dog, 1));
+            SNK_CHECK_GC(84); SNK_KEEP(pen_obj_2, pen_obj_3);
+    bool eq_6 = py::init_fresh(pen_obj_2.make(), dog,
+            1)->eq_(py::init_fresh(pen_obj_3.make(), pug, 1));  SNK_CHECK_GC(84);
     py::print(value_3, eq_5, eq_6);  SNK_GC();
     dict<Animal*, Int> owners = dict<Animal*, Int>{{dog, 1}};  SNK_KEEP(owners); SNK_CHECK(85);
     // L86: print(rex in owners, pug in owners, owners.get(cat), len({rex, dog, pug}))
@@ -232,11 +230,9 @@ void main()
     set<Animal*> tmp_7 = set<Animal*>{rex, dog, pug};  SNK_KEEP(tmp_7); SNK_CHECK(86);
     Int tmp_8 = py::len(tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK(86);
     py::print(tmp_4, tmp_5, eq_declined::union_text_(tmp_6), tmp_8);  SNK_CHECK_GC(86);
-    auto held_3 = std::tuple<Draft*, Draft*, Draft*>{
-            py::init(py::make<Draft>(), Optional<Int>{py::nothing}),
-            py::init(py::make<Draft>(), Optional<Int>{py::nothing}),
-            py::init(py::make<Draft>(), Optional<Int>{py::some, 1})};  SNK_KEEP(held_3);
-    auto& [none, other, one] = held_3;
+    Draft* none = py::init(py::make<Draft>(), Optional<Int>{py::nothing});  SNK_KEEP(none);
+    Draft* other = py::init(py::make<Draft>(), Optional<Int>{py::nothing});  SNK_KEEP(other);
+    Draft* one = py::init(py::make<Draft>(), Optional<Int>{py::some, 1});  SNK_KEEP(one);
     // L88: print(none == none, none == other, none != none, none != other)
     bool eq_7 = py::asked<false>(none, none,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(88);
@@ -262,22 +258,22 @@ void main()
     bool tmp_10 = py::py_contains(list<Draft*>{other}, none);  SNK_CHECK_GC(90);
     Int tmp_11 = py::py_index(list<Draft*>{none}, none);  SNK_KEEP(tmp_11); SNK_CHECK_GC(90);
     py::print(tmp_9, tmp_10, tmp_11);  SNK_CHECK_GC(90);
-    auto held_4 = std::pair<Odd*, Odd*>{py::init(py::make<Odd>(), 1), py::init(py::make<Odd>(), 0)};
-            SNK_KEEP(held_4);
-    auto& [o, z] = held_4;
+    Odd* o = py::init(py::make<Odd>(), 1);  SNK_KEEP(o);
+    Odd* z = py::init(py::make<Odd>(), 0);  SNK_KEEP(z);
     // L92: print(o != z, z != o, z != z, z != Odd(0), o != o)
     bool ne_7 = py::asked<true>(o, z,
             [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r)); });  SNK_CHECK_GC(92);
     bool ne_8 = py::asked<true>(z, o,
             [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r)); });  SNK_CHECK_GC(92);
     bool ne_9 = py::asked<true>(z, z,
-            [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r)); });  SNK_CHECK_GC(92);
+            [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r)); });
+            SNK_CHECK_GC(92); SNK_KEEP(odd_obj);
     bool ne_10 = py::asked<true>(z, py::init(odd_obj.make(), 0),
             [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r)); });  SNK_CHECK_GC(92);
     bool ne_11 = py::asked<true>(o, o,
             [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r)); });
-            SNK_DROP(animal_1, dog_1, dog_2, dogs, kennel_1, owners, tmp_6, tmp_7);
-            SNK_CHECK_GC(92);
+            SNK_DROP(cat, dog, dogs, kennel_1, none, o, one, other);
+            SNK_DROP(owners, pug, rex, tmp_6, tmp_7, z); SNK_CHECK_GC(92);
     py::print(ne_7, ne_8, ne_9, ne_10, ne_11);  SNK_GC();
 }
 
@@ -286,7 +282,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    eq_declined::main();  SNK_CHECK_GC(95);
+    eq_declined::main();  SNK_CHECK(95);
 }
 
 // The module's initialisation (eq_declined.py's top): it runs once, at the first import of the

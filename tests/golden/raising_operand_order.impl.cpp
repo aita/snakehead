@@ -50,15 +50,6 @@ SNK_SMALL str strs(str a, str b)
 str attempt(std::int64_t k, Int n, std::int64_t z, list<Int> xs, str s, dict<str, Int> d, bytes b)
 {
     SNK_DEF("attempt", 19, str);
-    SNK_ROOTS(n, xs, s, d, b, (Int) tmp_1, (str) tmp_2, (Int) item_3, (str) tmp_3, (Int) item_4,
-            (str) tmp_4, (str) item_5, (str) tmp_5, (str) tmp_6, (Int) item_7, (str) tmp_7,
-            (Int) tmp_9, (str) tmp_10, (str) tmp_11, (Int) tmp_12, (Int) min_of_comp, (Int) tmp_13,
-            (str) value_26, (str) tmp_14, (Int) tmp_15, (str) value_29, (Int) tmp_16,
-            (str) value_30, (Int) item_10, (Int) tmp_18, (Int) item_12, (str) tmp_19, (str) tmp_20,
-            (str) a, (str) tmp_21, (str) tmp_22, (str) tmp_23, (list<str>) tmp_24, (str) a_1,
-            (str) tmp_25, (list<Int>) tmp_26, (str) tmp_27, (str) value_31, (Int) tmp_28,
-            (Int) tmp_29, (str) tmp_30, (std::pair<Int, Int>) tmp_32, (Int) tmp_33, (str) tmp_34,
-            (str) tmp_35, (str) a_2, (str) tmp_36, (str) tmp_37, (str) tmp_38);
 
     if (k == 0) {
         // L20: return show(xs[n % 100], tick("a"), 1)
@@ -66,14 +57,14 @@ str attempt(std::int64_t k, Int n, std::int64_t z, list<Int> xs, str s, dict<str
         SNK_REQUIRE(xs.item(n % 100, item_1), 20);
         double value_1{};
         SNK_REQUIRE(py::to_float(item_1, value_1), 20);
-        std::int64_t tick_1 = raising_operand_order::tick("a");  SNK_GC();
+        std::int64_t tick_1 = raising_operand_order::tick("a");
         double value_2 = static_cast<double>(tick_1);
         str show_1 = raising_operand_order::show(value_1, value_2, 1.0);  SNK_CHECK(20);
         return show_1;
     }
-    if (k == 1) {
+    if (k == 1) {  SNK_ROOTS(n, xs, b);
         // L21: return show(tick("a"), xs[n % 100], tick("b"))
-        std::int64_t tick_2 = raising_operand_order::tick("a");  SNK_GC();
+        std::int64_t tick_2 = raising_operand_order::tick("a");
         double value_3 = static_cast<double>(tick_2);
         Int item_2{};
         SNK_REQUIRE(xs.item(n % 100, item_2), 21);
@@ -88,14 +79,14 @@ str attempt(std::int64_t k, Int n, std::int64_t z, list<Int> xs, str s, dict<str
         // L22: return show(n * 1.5, tick("a"), 1)
         double value_6{};
         SNK_REQUIRE(py::to_float(n, value_6), 22);
-        std::int64_t tick_4 = raising_operand_order::tick("a");  SNK_GC();
+        std::int64_t tick_4 = raising_operand_order::tick("a");
         double value_7 = static_cast<double>(tick_4);
         str show_3 = raising_operand_order::show(value_6 * 1.5, value_7, 1.0);  SNK_CHECK(22);
         return show_3;
     }
-    if (k == 3) {
+    if (k == 3) {  SNK_ROOTS(n, b);
         // L23: return show(tick("a"), n / 2, tick("b"))
-        std::int64_t tick_5 = raising_operand_order::tick("a");  SNK_GC();
+        std::int64_t tick_5 = raising_operand_order::tick("a");
         double value_8 = static_cast<double>(tick_5);
         double truediv_1{};
         SNK_REQUIRE(py::truediv(n, 2, truediv_1), 23);
@@ -108,26 +99,26 @@ str attempt(std::int64_t k, Int n, std::int64_t z, list<Int> xs, str s, dict<str
         // L24: return str(n * 0.5 + tick("a"))
         double value_10{};
         SNK_REQUIRE(py::to_float(n, value_10), 24);
-        std::int64_t tick_7 = raising_operand_order::tick("a");  SNK_GC();
+        std::int64_t tick_7 = raising_operand_order::tick("a");
         double value_11 = static_cast<double>(tick_7);
         return py::to_str(value_10 * 0.5 + value_11);
     }
-    if (k == 5) {
+    if (k == 5) {  SNK_ROOTS(b, (Int) tmp_1);
         // L25: return str(tick("a") + 1 // z + tick("b"))
-        std::int64_t tick_8 = raising_operand_order::tick("a");  SNK_GC();
+        std::int64_t tick_8 = raising_operand_order::tick("a");
         Int floordiv_1{};
         SNK_REQUIRE(py::floordiv(Int(1), py::small(z), floordiv_1), 25);
         Int tmp_1 = py::own::add<2>(py::small(tick_8), floordiv_1);  SNK_KEEP(tmp_1);
         std::int64_t tick_9 = raising_operand_order::tick("b");
         str tmp_2 = py::to_str(py::own::add<1>(tmp_1, py::small(tick_9)));
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(25);
+                SNK_CHECK(25); SNK_GC_WITH(tmp_2);
         return tmp_2;
     }
     if (k == 6) {
         // L26: return show(1 % z, tick("a"), 1)
         std::int64_t mod64_1{};
         SNK_REQUIRE(py::mod64(1, z, mod64_1), 26);
-        std::int64_t tick_10 = raising_operand_order::tick("a");  SNK_GC();
+        std::int64_t tick_10 = raising_operand_order::tick("a");
         double value_12 = static_cast<double>(tick_10);
         str show_5 = raising_operand_order::show(static_cast<double>(mod64_1), value_12, 1.0);
                 SNK_CHECK(26);
@@ -136,45 +127,45 @@ str attempt(std::int64_t k, Int n, std::int64_t z, list<Int> xs, str s, dict<str
     if (k == 7) {
         // L27: return str([d["zz"], tick("a")])
         Int item_3{};
-        SNK_REQUIRE(d.item("zz", item_3), 27);  SNK_KEEP(item_3);
-        std::int64_t tick_11 = raising_operand_order::tick("a");  SNK_GC();
-        str tmp_3 = str(repr_text(list<Int>{item_3, tick_11}));  SNK_KEEP(tmp_3); SNK_CHECK_GC(27);
+        SNK_REQUIRE(d.item("zz", item_3), 27);  SNK_ROOTS(item_3);
+        std::int64_t tick_11 = raising_operand_order::tick("a");
+        str tmp_3 = str(repr_text(list<Int>{item_3, tick_11}));  SNK_CHECK(27); SNK_GC_WITH(tmp_3);
         return tmp_3;
     }
-    if (k == 8) {
+    if (k == 8) {  SNK_ROOTS(d, b, (Int) item_4);
         // L28: return str((tick("a"), d["zz"], tick("b")))
-        std::int64_t tick_12 = raising_operand_order::tick("a");  SNK_GC();
+        std::int64_t tick_12 = raising_operand_order::tick("a");
         Int item_4{};
         SNK_REQUIRE(d.item("zz", item_4), 28);  SNK_KEEP(item_4);
         std::int64_t tick_13 = raising_operand_order::tick("b");
         str tmp_4 = str(py::repr_text(std::tuple<Int, Int, Int>{tick_12, item_4, tick_13}));
-                SNK_KEEP(tmp_4); SNK_CHECK_GC(28);
+                SNK_CHECK(28); SNK_GC_WITH(tmp_4);
         return tmp_4;
     }
     if (k == 9) {
         // L29: return strs(s[n % 100], str(tick("a")))
         str item_5{};
-        SNK_REQUIRE(s.item(n % 100, item_5), 29);  SNK_KEEP(item_5);
-        std::int64_t tick_14 = raising_operand_order::tick("a");  SNK_GC();
-        str tmp_5 = py::to_str(Int(tick_14));  SNK_KEEP(tmp_5); SNK_CHECK_GC(29);
+        SNK_REQUIRE(s.item(n % 100, item_5), 29);  SNK_ROOTS(item_5);
+        std::int64_t tick_14 = raising_operand_order::tick("a");
+        str tmp_5 = py::to_str(Int(tick_14));  SNK_CHECK(29); SNK_GC_WITH(tmp_5);
         return raising_operand_order::strs(item_5, tmp_5);
     }
-    if (k == 10) {
+    if (k == 10) {  SNK_ROOTS(n, s);
         // L30: return strs(str(tick("a")), s[n % 100])
-        std::int64_t tick_15 = raising_operand_order::tick("a");  SNK_GC();
-        str tmp_6 = py::to_str(Int(tick_15));  SNK_KEEP(tmp_6); SNK_CHECK_GC(30);
+        std::int64_t tick_15 = raising_operand_order::tick("a");
+        str tmp_6 = py::to_str(Int(tick_15));  SNK_CHECK(30); SNK_GC_WITH(tmp_6);
         str item_6{};
         SNK_REQUIRE(s.item(n % 100, item_6), 30);
         return raising_operand_order::strs(tmp_6, item_6);
     }
-    if (k == 11) {
+    if (k == 11) {  SNK_ROOTS(xs, b, (Int) item_7);
         // L31: return str({tick("a"): xs[90], tick("b"): 1})
-        std::int64_t tick_16 = raising_operand_order::tick("a");  SNK_GC();
+        std::int64_t tick_16 = raising_operand_order::tick("a");
         Int item_7{};
         SNK_REQUIRE(xs.item(90, item_7), 31);  SNK_KEEP(item_7);
         std::int64_t tick_17 = raising_operand_order::tick("b");
         str tmp_7 = str(repr_text(dict<Int, Int>{{tick_16, item_7}, {tick_17, 1}}));
-                SNK_KEEP(tmp_7); SNK_CHECK_GC(31);
+                SNK_CHECK(31); SNK_GC_WITH(tmp_7);
         return tmp_7;
     }
     if (k == 12) {
@@ -187,7 +178,7 @@ str attempt(std::int64_t k, Int n, std::int64_t z, list<Int> xs, str s, dict<str
     }
     if (k == 13) {
         // L33: return show(int(s), tick("a"), 1)
-        Int tmp_9 = py::parse_int(s);  SNK_KEEP(tmp_9); SNK_CHECK_GC(33);
+        Int tmp_9 = py::parse_int(s);  SNK_CHECK(33); SNK_GC_WITH(n, xs, s, d, b, tmp_9);
         double value_14{};
         SNK_REQUIRE(py::to_float(tmp_9, value_14), 33);
         std::int64_t tick_19 = raising_operand_order::tick("a");
@@ -197,9 +188,9 @@ str attempt(std::int64_t k, Int n, std::int64_t z, list<Int> xs, str s, dict<str
     }
     if (k == 14) {
         // L34: return strs(chr(n), str(tick("a")))
-        str tmp_10 = py::chr(n);  SNK_KEEP(tmp_10); SNK_CHECK_GC(34);
+        str tmp_10 = py::chr(n);  SNK_CHECK(34);  SNK_ROOTS(tmp_10);
         std::int64_t tick_20 = raising_operand_order::tick("a");
-        str tmp_11 = py::to_str(Int(tick_20));  SNK_KEEP(tmp_11); SNK_CHECK_GC(34);
+        str tmp_11 = py::to_str(Int(tick_20));  SNK_CHECK(34); SNK_GC_WITH(tmp_11);
         return raising_operand_order::strs(tmp_10, tmp_11);
     }
     if (k == 15) {
@@ -208,7 +199,7 @@ str attempt(std::int64_t k, Int n, std::int64_t z, list<Int> xs, str s, dict<str
         SNK_REQUIRE(py::lshift(Int(1), py::small(z - 1), lshift_1), 35);
         double value_16{};
         SNK_REQUIRE(py::to_float(lshift_1, value_16), 35);
-        std::int64_t tick_21 = raising_operand_order::tick("a");  SNK_GC();
+        std::int64_t tick_21 = raising_operand_order::tick("a");
         double value_17 = static_cast<double>(tick_21);
         str show_8 = raising_operand_order::show(value_16, value_17, 1.0);  SNK_CHECK(35);
         return show_8;
@@ -219,14 +210,14 @@ str attempt(std::int64_t k, Int n, std::int64_t z, list<Int> xs, str s, dict<str
         SNK_REQUIRE(b.item(50, item_8), 36);
         double value_18{};
         SNK_REQUIRE(py::to_float(item_8, value_18), 36);
-        std::int64_t tick_22 = raising_operand_order::tick("a");  SNK_GC();
+        std::int64_t tick_22 = raising_operand_order::tick("a");
         double value_19 = static_cast<double>(tick_22);
         str show_9 = raising_operand_order::show(value_18, value_19, 1.0);  SNK_CHECK(36);
         return show_9;
     }
-    if (k == 17) {
+    if (k == 17) {  SNK_ROOTS(xs);
         // L37: return show(xs.index(77), tick("a"), 1)
-        Int tmp_12 = xs.index(77);  SNK_KEEP(tmp_12); SNK_CHECK_GC(37);
+        Int tmp_12 = xs.index(77);  SNK_CHECK(37); SNK_GC_WITH(tmp_12);
         double value_20{};
         SNK_REQUIRE(py::to_float(tmp_12, value_20), 37);
         std::int64_t tick_23 = raising_operand_order::tick("a");
@@ -236,32 +227,32 @@ str attempt(std::int64_t k, Int n, std::int64_t z, list<Int> xs, str s, dict<str
     }
     if (k == 18) {
         // L38: return show(min([x for x in xs if x > 9]), tick("a"), 1)
-        Int min_of_comp = 0;  SNK_KEEP(min_of_comp);
+        Int min_of_comp = 0;
         bool seen_of_comp = false;
         for (Int x : xs) {  SNK_POLL(38);
             if (x > 9) {
                 if (!seen_of_comp) {
-                    min_of_comp = x;  SNK_KEEP(min_of_comp);
+                    min_of_comp = x;
                     seen_of_comp = true;
                 } else if (x < min_of_comp) {
-                    min_of_comp = x;  SNK_KEEP(min_of_comp);
+                    min_of_comp = x;
                 }
             }
         }
         if (!seen_of_comp) {
             min_of_comp = py::list_min(list<Int>::to_fill());
-                    SNK_KEEP(min_of_comp); SNK_CHECK_GC(38);
+                    SNK_CHECK(38); SNK_GC_WITH(min_of_comp);
         }
         double value_22{};
         SNK_REQUIRE(py::to_float(min_of_comp, value_22), 38);
-        std::int64_t tick_24 = raising_operand_order::tick("a");  SNK_GC();
+        std::int64_t tick_24 = raising_operand_order::tick("a");
         double value_23 = static_cast<double>(tick_24);
         str show_11 = raising_operand_order::show(value_22, value_23, 1.0);  SNK_CHECK(38);
         return show_11;
     }
-    if (k == 19) {
+    if (k == 19) {  SNK_ROOTS(xs);
         // L39: return show(xs.pop(50), tick("a"), 1)
-        Int tmp_13 = xs.pop(50);  SNK_KEEP(tmp_13); SNK_CHECK_GC(39);
+        Int tmp_13 = xs.pop(50);  SNK_CHECK(39); SNK_GC_WITH(tmp_13);
         double value_24{};
         SNK_REQUIRE(py::to_float(tmp_13, value_24), 39);
         std::int64_t tick_25 = raising_operand_order::tick("a");
@@ -271,9 +262,10 @@ str attempt(std::int64_t k, Int n, std::int64_t z, list<Int> xs, str s, dict<str
     }
     if (k == 20) {
         // L40: return strs(s * n, str(tick("a")))
-        str value_26 = s * n;  SNK_KEEP(value_26); SNK_CHECK_GC(40);
+        str value_26 = s * n;  SNK_CHECK(40); SNK_GC_WITH(n, xs, s, d, b, value_26);
+                SNK_ROOTS(value_26);
         std::int64_t tick_26 = raising_operand_order::tick("a");
-        str tmp_14 = py::to_str(Int(tick_26));  SNK_KEEP(tmp_14); SNK_CHECK_GC(40);
+        str tmp_14 = py::to_str(Int(tick_26));  SNK_CHECK(40); SNK_GC_WITH(tmp_14);
         return raising_operand_order::strs(value_26, tmp_14);
     }
     if (k == 21) {
@@ -289,7 +281,7 @@ str attempt(std::int64_t k, Int n, std::int64_t z, list<Int> xs, str s, dict<str
         // L42: return show(1.5 / z, tick("a"), 1)
         double div_1{};
         SNK_REQUIRE(py::div(1.5, static_cast<double>(z), div_1), 42);
-        std::int64_t tick_28 = raising_operand_order::tick("a");  SNK_GC();
+        std::int64_t tick_28 = raising_operand_order::tick("a");
         double value_28 = static_cast<double>(tick_28);
         str show_14 = raising_operand_order::show(div_1, value_28, 1.0);  SNK_CHECK(42);
         return show_14;
@@ -298,32 +290,33 @@ str attempt(std::int64_t k, Int n, std::int64_t z, list<Int> xs, str s, dict<str
         // L43: return f"{xs[90]} {tick('a')}"
         Int item_9{};
         SNK_REQUIRE(xs.item(90, item_9), 43);
-        Int tmp_15 = py::int_text(item_9);  SNK_KEEP(tmp_15); SNK_CHECK_GC(43);
+        Int tmp_15 = py::int_text(item_9);
+                SNK_CHECK(43); SNK_GC_WITH(n, xs, s, d, b, item_9, tmp_15);  SNK_ROOTS(tmp_15);
         std::int64_t tick_29 = raising_operand_order::tick("a");
-        str value_29 = py::format(tmp_15, " ", tick_29);  SNK_KEEP(value_29); SNK_CHECK_GC(43);
+        str value_29 = py::format(tmp_15, " ", tick_29);  SNK_CHECK(43); SNK_GC_WITH(value_29);
         return value_29;
     }
-    if (k == 24) {
+    if (k == 24) {  SNK_ROOTS(n, b, (Int) tmp_16);
         // L44: return f"{tick('a')} {n / 3} {tick('b')}"
-        std::int64_t tick_30 = raising_operand_order::tick("a");  SNK_GC();
+        std::int64_t tick_30 = raising_operand_order::tick("a");
         Int tmp_16 = py::int_text(tick_30);  SNK_KEEP(tmp_16); SNK_CHECK_GC(44);
         double truediv_2{};
         SNK_REQUIRE(py::truediv(n, 3, truediv_2), 44);
         std::int64_t tick_31 = raising_operand_order::tick("b");
         str value_30 = py::format(tmp_16, " ", truediv_2, " ", tick_31);
-                SNK_KEEP(value_30); SNK_CHECK_GC(44);
+                SNK_CHECK(44); SNK_GC_WITH(value_30);
         return value_30;
     }
     if (k == 25) {
         // L45: return str(xs[90] < tick("a"))
         Int item_10{};
-        SNK_REQUIRE(xs.item(90, item_10), 45);  SNK_KEEP(item_10);
-        std::int64_t tick_32 = raising_operand_order::tick("a");  SNK_GC();
+        SNK_REQUIRE(xs.item(90, item_10), 45);  SNK_ROOTS(item_10);
+        std::int64_t tick_32 = raising_operand_order::tick("a");
         return py::to_str(item_10 < py::small(tick_32));
     }
-    if (k == 26) {
+    if (k == 26) {  SNK_ROOTS(xs, b, (Int) tmp_18);
         // L46: return str(tick("a") < xs[90] < tick("b"))
-        std::int64_t tick_33 = raising_operand_order::tick("a");  SNK_GC();
+        std::int64_t tick_33 = raising_operand_order::tick("a");
         std::int64_t tmp_17 = tick_33;
         bool chain_1 = false;
         Int item_11{};
@@ -339,51 +332,51 @@ str attempt(std::int64_t k, Int n, std::int64_t z, list<Int> xs, str s, dict<str
     if (k == 27) {
         // L47: return str(max(xs[90], tick("a")))
         Int item_12{};
-        SNK_REQUIRE(xs.item(90, item_12), 47);  SNK_KEEP(item_12);
-        std::int64_t tick_35 = raising_operand_order::tick("a");  SNK_GC();
+        SNK_REQUIRE(xs.item(90, item_12), 47);  SNK_ROOTS(item_12);
+        std::int64_t tick_35 = raising_operand_order::tick("a");
         str tmp_19 = py::to_str(py::max_of<Int>(item_12, tick_35));
-                SNK_KEEP(tmp_19); SNK_CHECK_GC(47);
+                SNK_CHECK(47); SNK_GC_WITH(tmp_19);
         return tmp_19;
     }
     if (k == 28) {
         // L48: return strs(f"{n:c}", str(tick("a")))
-        str tmp_20 = py::format_int(n, "c");  SNK_KEEP(tmp_20); SNK_CHECK_GC(48);
-        str a = py::format(tmp_20);  SNK_KEEP(a); SNK_DROP(tmp_20); SNK_GC();
+        str tmp_20 = py::format_int(n, "c");  SNK_CHECK(48); SNK_GC_WITH(n, xs, s, d, b, tmp_20);
+                SNK_ROOTS((str) a);
+        str a = py::format(tmp_20);  SNK_KEEP(a); SNK_GC();
         std::int64_t tick_36 = raising_operand_order::tick("a");
-        str tmp_21 = py::to_str(Int(tick_36));  SNK_KEEP(tmp_21); SNK_CHECK_GC(48);
+        str tmp_21 = py::to_str(Int(tick_36));  SNK_CHECK(48); SNK_GC_WITH(tmp_21);
         return raising_operand_order::strs(a, tmp_21);
     }
-    if (k == 29) {
+    if (k == 29) {  SNK_ROOTS((str) tmp_22);
         // L49: return strs(b"\xff".decode(), str(tick("a")))
         str tmp_22 = py::bytes_literal<"\377">().decode_utf8();  SNK_KEEP(tmp_22); SNK_CHECK_GC(49);
         std::int64_t tick_37 = raising_operand_order::tick("a");
-        str tmp_23 = py::to_str(Int(tick_37));  SNK_KEEP(tmp_23); SNK_CHECK_GC(49);
+        str tmp_23 = py::to_str(Int(tick_37));  SNK_CHECK(49); SNK_GC_WITH(tmp_23);
         return raising_operand_order::strs(tmp_22, tmp_23);
     }
-    if (k == 30) {
+    if (k == 30) {  SNK_ROOTS(s, (str) a_1);
         // L50: return strs(s.split("")[0], str(tick("a")))
-        list<str> tmp_24 = s.split("");  SNK_KEEP(tmp_24); SNK_CHECK_GC(50);
-        str a_1 = tmp_24.unchecked(0);  SNK_KEEP(a_1); SNK_DROP(tmp_24);
+        list<str> tmp_24 = s.split("");  SNK_CHECK(50); SNK_GC_WITH(tmp_24);
+        str a_1 = tmp_24.unchecked(0);  SNK_KEEP(a_1);
         std::int64_t tick_38 = raising_operand_order::tick("a");
-        str tmp_25 = py::to_str(Int(tick_38));  SNK_KEEP(tmp_25); SNK_CHECK_GC(50);
+        str tmp_25 = py::to_str(Int(tick_38));  SNK_CHECK(50); SNK_GC_WITH(tmp_25);
         return raising_operand_order::strs(a_1, tmp_25);
     }
-    if (k == 31) {
+    if (k == 31) {  SNK_ROOTS(xs, b, (list<Int>) tmp_26, (str) tmp_27);
         // L51: return str(xs[tick("a"):z:z]) + str(tick("b"))
-        std::int64_t tick_39 = raising_operand_order::tick("a");  SNK_GC();
+        std::int64_t tick_39 = raising_operand_order::tick("a");
         list<Int> tmp_26 = xs.slice(tick_39, z, z);  SNK_KEEP(tmp_26); SNK_CHECK_GC(51);
         str tmp_27 = str(repr_text(tmp_26));  SNK_KEEP(tmp_27); SNK_DROP(tmp_26); SNK_CHECK_GC(51);
-        std::int64_t tick_40 = raising_operand_order::tick("b");
+        std::int64_t tick_40 = raising_operand_order::tick("b");  SNK_DROP(b);
         str value_31 = py::format(tmp_27, tick_40);
-                SNK_KEEP(value_31); SNK_DROP(tmp_27); SNK_CHECK_GC(51);
+                SNK_DROP(tmp_27); SNK_CHECK(51); SNK_GC_WITH(value_31);
         return value_31;
     }
-            SNK_DROP(b);
     if (k == 32) {
         // L52: return show(round(n * 1.0), tick("a"), 1)
         double value_32{};
         SNK_REQUIRE(py::to_float(n, value_32), 52);
-        Int tmp_28 = py::round_float(value_32 * 1.0);  SNK_KEEP(tmp_28); SNK_CHECK_GC(52);
+        Int tmp_28 = py::round_float(value_32 * 1.0);  SNK_CHECK(52); SNK_GC_WITH(tmp_28);
         double value_33{};
         SNK_REQUIRE(py::to_float(tmp_28, value_33), 52);
         std::int64_t tick_41 = raising_operand_order::tick("a");
@@ -395,15 +388,15 @@ str attempt(std::int64_t k, Int n, std::int64_t z, list<Int> xs, str s, dict<str
         // L53: return str([n * 1.5, float(tick("a"))])
         double value_35{};
         SNK_REQUIRE(py::to_float(n, value_35), 53);
-        std::int64_t tick_42 = raising_operand_order::tick("a");  SNK_GC();
+        std::int64_t tick_42 = raising_operand_order::tick("a");
         double value_36 = static_cast<double>(tick_42);
         return str(repr_text(list<double>{value_35 * 1.5, value_36}));
     }
-    if (k == 34) {
+    if (k == 34) {  SNK_ROOTS((Int) tmp_29);
         // L54: return str(pow(3, -1, z) + tick("a"))
         Int tmp_29 = py::pow_mod(3, -1, z);  SNK_KEEP(tmp_29); SNK_CHECK_GC(54);
         std::int64_t tick_43 = raising_operand_order::tick("a");
-        str tmp_30 = py::to_str(Int(tmp_29.value() + tick_43));  SNK_KEEP(tmp_30); SNK_CHECK_GC(54);
+        str tmp_30 = py::to_str(Int(tmp_29.value() + tick_43));  SNK_CHECK(54); SNK_GC_WITH(tmp_30);
         return tmp_30;
     }
     if (k == 35) {
@@ -420,34 +413,34 @@ str attempt(std::int64_t k, Int n, std::int64_t z, list<Int> xs, str s, dict<str
         // L56: return str(-(n / 2) - tick("a"))
         double truediv_3{};
         SNK_REQUIRE(py::truediv(n, 2, truediv_3), 56);
-        std::int64_t tick_45 = raising_operand_order::tick("a");  SNK_GC();
+        std::int64_t tick_45 = raising_operand_order::tick("a");
         double value_39 = static_cast<double>(tick_45);
         return py::to_str(-truediv_3 - value_39);
     }
-    if (k == 37) {
+    if (k == 37) {  SNK_ROOTS((Int) tmp_33);
         // L57: return str(divmod(5, z)[0] + tick("a"))
-        std::pair<Int, Int> tmp_32 = py::divmod_int(5, z);  SNK_KEEP(tmp_32); SNK_CHECK_GC(57);
-        Int tmp_33 = std::get<0>(tmp_32);  SNK_KEEP(tmp_33); SNK_DROP(tmp_32); SNK_GC();
+        std::pair<Int, Int> tmp_32 = py::divmod_int(5, z);  SNK_CHECK(57); SNK_GC_WITH(tmp_32);
+        Int tmp_33 = std::get<0>(tmp_32);  SNK_KEEP(tmp_33);
         std::int64_t tick_46 = raising_operand_order::tick("a");
-        str tmp_34 = py::to_str(tmp_33 + py::small(tick_46));  SNK_KEEP(tmp_34); SNK_CHECK_GC(57);
+        str tmp_34 = py::to_str(tmp_33 + py::small(tick_46));  SNK_CHECK(57); SNK_GC_WITH(tmp_34);
         return tmp_34;
     }
     if (k == 38) {
         // L58: return strs("%d" % xs[90], str(tick("a")))
         Int item_13{};
         SNK_REQUIRE(xs.item(90, item_13), 58);
-        str tmp_35 = py::format_int(item_13, "d");  SNK_KEEP(tmp_35); SNK_CHECK_GC(58);
-        str a_2 = py::format(tmp_35);  SNK_KEEP(a_2); SNK_DROP(tmp_35); SNK_GC();
+        str tmp_35 = py::format_int(item_13, "d");
+                SNK_CHECK(58); SNK_GC_WITH(n, xs, s, d, b, item_13, tmp_35);  SNK_ROOTS((str) a_2);
+        str a_2 = py::format(tmp_35);  SNK_KEEP(a_2); SNK_GC();
         std::int64_t tick_47 = raising_operand_order::tick("a");
-        str tmp_36 = py::to_str(Int(tick_47));  SNK_KEEP(tmp_36); SNK_CHECK_GC(58);
+        str tmp_36 = py::to_str(Int(tick_47));  SNK_CHECK(58); SNK_GC_WITH(tmp_36);
         return raising_operand_order::strs(a_2, tmp_36);
     }
-            SNK_DROP(d, xs);
-    if (k == 39) {
+    if (k == 39) {  SNK_ROOTS(s, (str) tmp_37);
         // L59: return strs(s.center(n), str(tick("a")))
-        str tmp_37 = s.center(n);  SNK_KEEP(tmp_37); SNK_CHECK_GC(59);
+        str tmp_37 = s.center(n);  SNK_KEEP(tmp_37); SNK_DROP(s); SNK_CHECK_GC(59);
         std::int64_t tick_48 = raising_operand_order::tick("a");
-        str tmp_38 = py::to_str(Int(tick_48));  SNK_KEEP(tmp_38); SNK_CHECK_GC(59);
+        str tmp_38 = py::to_str(Int(tick_48));  SNK_CHECK(59); SNK_GC_WITH(tmp_38);
         return raising_operand_order::strs(tmp_37, tmp_38);
     }
     return "?";
@@ -494,7 +487,7 @@ void snk_h_top()
 
     raising_operand_order::LOG = py::stored_global<list<str>>(list<str>::to_fill());
 
-    raising_operand_order::main();  SNK_CHECK_GC(73);
+    raising_operand_order::main();  SNK_CHECK(73);
 }
 
 // The module's initialisation (raising_operand_order.py's top): it runs once, at the first import

@@ -10,7 +10,7 @@ file dynamic_loop_over_replaced.impl.cpp dynamic_loop_over_replaced.py
 28 9 self.v = v
 32 20 def __init__(self):
 36 21 self.data = [Node(i) for i in range(40)]
-46 22 self.table = {str(i): Node(i) for i in range(40)}
+44 22 self.table = {str(i): Node(i) for i in range(40)}
 54 23 self.pairs = [(Node(i), str(i) * 20) for i in range(40)]
 65 24 self.names = [str(i) * 30 for i in range(40)]
 73 25 self.fixed = tuple([Node(i) for i in range(40)])
@@ -33,192 +33,192 @@ f 153 165 30 drop
 168 39 def walk(self):
 172 40 t = 0
 173 41 for c in self.data:
-176 42 if c.v == 0:
-177 43 self.drop()
-179 44 t += c.v
-182 45 return t
-f 169 183 39 walk
-186 47 def walk_index(self):
-190 48 t = 0
-191 49 for i, c in enumerate(self.data):
-200 50 if i == 0:
-201 51 self.drop()
-203 52 t += c.v + i
-206 53 return t
-f 187 207 47 walk_index
-210 55 def walk_table(self):
-214 56 t = 0
-216 57 for k, c in self.table.items():
-220 58 if t == 0:
-221 59 t = 1
-222 60 self.give()
-224 61 t += c.v + len(k)
-227 57 for k, c in self.table.items():
-228 62 return t
-f 211 229 55 walk_table
-232 64 def give(self):
-236 65 self.table = dict(self.table)
-237 66 churn()
-f 233 238 64 give
-241 68 def walk_pairs(self):
-245 69 t = 0
-247 70 for c, n in self.pairs:
-251 71 if t == 0:
-252 72 self.drop()
-254 73 t += c.v + len(n)
-257 74 return t
-f 242 258 68 walk_pairs
-261 76 def walk_names(self):
-266 77 s = ''
-268 78 for n in self.names:
-271 79 if s == '':
-272 80 self.drop()
-275 81 s += n[0]
-280 82 return s
-f 262 281 76 walk_names
-284 84 def walk_local(self):
-288 85 xs = self.data
-289 86 t = 0
-290 87 for c in xs:
-291 88 if c.v == 0:
-292 89 self.drop()
-294 90 t += c.v
-296 91 return t
-f 285 297 84 walk_local
-300 93 def first(self):
-305 94 c = self.data[0]
-308 95 self.drop()
-309 96 return c.v
-f 301 310 93 first
-313 98 def built(self):
-317 99 return [self.seen(c) for c in self.data]
-f 314 328 98 built
-331 101 def built_dict(self):
-335 102 return {self.seen(c): c.v * 2 for c in self.data}
-f 332 345 101 built_dict
-348 104 def built_set(self):
-353 105 return len({self.seen(c) for c in self.data})
-f 349 362 104 built_set
-365 107 def built_if(self):
-369 108 return [c.v for c in self.data if self.seen(c) % 2 == 0]
-f 366 382 107 built_if
-385 110 def summed(self):
-390 111 return sum((self.seen(c) for c in self.data))
-f 386 399 110 summed
-402 113 def all_any(self):
-408 114 return (all((self.seen(c) >= 0 for c in self.data)), any((self.seen(c) > 50 for c in self.fixed)))
-f 403 433 113 all_any
-436 116 def most(self):
-441 117 return max((self.seen(c) for c in self.fixed))
-f 437 461 116 most
-464 119 def joined(self):
-469 120 return ','.join((str(self.seen(c)) for c in self.data))
-f 465 480 119 joined
-483 122 def walk_fixed(self):
-487 123 t = 0
-488 124 for c in self.fixed:
-492 125 t += self.seen(c) + c.v
-496 126 return t
-f 484 497 122 walk_fixed
-500 128 def walk_inner(self):
-504 129 t = 0
-505 130 for c in self.one[0]:
-509 131 t += self.seen(c) + c.v
-513 132 return t
-f 501 514 128 walk_inner
-517 134 def walk_reversed(self):
-521 135 t = 0
-522 136 for c in reversed(self.data):
-530 137 if c.v == 39:
-531 138 self.drop()
-533 139 t += c.v
-535 140 return t
-f 518 536 134 walk_reversed
-539 142 def walk_other(self, other):
-543 143 t = 0
-544 144 for c in other.data:
-547 145 if c.v == 0:
-548 146 other.drop()
-550 147 t += c.v
-553 148 return t
-f 540 554 142 walk_other
-557 150 def walk_twice(self):
-561 151 t = 0
-564 152 for c in self.data:
-567 153 for d in self.fixed:
-570 154 if c.v == 0 and d.v == 0:
-571 155 self.drop()
-573 156 t += c.v * d.v
-578 157 return t
-f 558 579 150 walk_twice
-582 159 def seen(self, c):
-586 160 if c.v == 0:
-587 161 self.drop()
-589 162 return c.v
-f 583 590 159 seen
-593 164 def zipped(self):
-597 165 t = 0
-598 166 for c, n in zip(self.data, self.names):
-616 167 if t == 0:
-617 168 self.drop()
-619 169 t += c.v + len(n)
-621 170 return t
-f 594 622 164 zipped
-625 172 def each(self):
-f 626 630 172 each
-633 178 def given(self):
-638 179 return total(self.data, self)
-f 634 641 178 given
-644 11 def churn():
-648 12 keep = []
-649 13 for i in range(3000):
-652 14 keep.append([Node(i), Node(i + 1)])
-654 15 if len(keep) > 50:
-655 16 keep = []
-f 645 659 11 churn
-662 181 def total(xs, h):
-666 182 t = 0
-667 183 for c in xs:
-668 184 if c.v == 0:
-669 185 h.drop()
-671 186 t += c.v
-673 187 return t
-f 663 674 181 total
-677 190 def drop_held():
-681 192 held = []
-682 193 churn()
-f 678 683 190 drop_held
-686 195 def walk_global():
-690 196 t = 0
-691 197 for c in held:
-694 198 if c.v == 0:
-695 199 drop_held()
-697 200 t += c.v
-700 201 return t
-f 687 701 195 walk_global
-703 206 def drop():
-707 208 xs = []
-708 209 churn()
-f 704 709 206 drop
-712 203 def walk_closure():
-717 204 xs = [Node(i) for i in range(40)]
-727 206 def drop():
-728 210 t = 0
-729 211 for c in xs:
-732 212 if c.v == 0:
-733 213 drop()
-735 214 t += c.v
-738 215 return t
-f 713 739 203 walk_closure
-742 217 def main():
-760 218 print(Holder().walk(), Holder().walk_index(), Holder().walk_table(), Holder().walk_pairs())
-772 219 print(Holder().walk_names(), Holder().walk_local(), Holder().first(), Holder().built())
-786 220 print(Holder().zipped(), Holder().given(), walk_global(), walk_closure(), sum(Holder().each()))
-809 221 print(Holder().built_dict(), Holder().built_set(), Holder().built_if(), Holder().summed(), Holder().all_any(), Holder().most())
+177 42 if c.v == 0:
+178 43 self.drop()
+180 44 t += c.v
+183 45 return t
+f 169 184 39 walk
+187 47 def walk_index(self):
+191 48 t = 0
+192 49 for i, c in enumerate(self.data):
+201 50 if i == 0:
+202 51 self.drop()
+204 52 t += c.v + i
+207 53 return t
+f 188 208 47 walk_index
+211 55 def walk_table(self):
+215 56 t = 0
+217 57 for k, c in self.table.items():
+221 58 if t == 0:
+222 59 t = 1
+223 60 self.give()
+225 61 t += c.v + len(k)
+228 57 for k, c in self.table.items():
+229 62 return t
+f 212 230 55 walk_table
+233 64 def give(self):
+237 65 self.table = dict(self.table)
+238 66 churn()
+f 234 239 64 give
+242 68 def walk_pairs(self):
+246 69 t = 0
+248 70 for c, n in self.pairs:
+254 71 if t == 0:
+255 72 self.drop()
+257 73 t += c.v + len(n)
+260 74 return t
+f 243 261 68 walk_pairs
+264 76 def walk_names(self):
+269 77 s = ''
+271 78 for n in self.names:
+275 79 if s == '':
+276 80 self.drop()
+279 81 s += n[0]
+284 82 return s
+f 265 285 76 walk_names
+288 84 def walk_local(self):
+292 85 xs = self.data
+293 86 t = 0
+294 87 for c in xs:
+295 88 if c.v == 0:
+296 89 self.drop()
+298 90 t += c.v
+300 91 return t
+f 289 301 84 walk_local
+304 93 def first(self):
+309 94 c = self.data[0]
+312 95 self.drop()
+313 96 return c.v
+f 305 314 93 first
+317 98 def built(self):
+321 99 return [self.seen(c) for c in self.data]
+f 318 332 98 built
+335 101 def built_dict(self):
+339 102 return {self.seen(c): c.v * 2 for c in self.data}
+f 336 350 101 built_dict
+353 104 def built_set(self):
+358 105 return len({self.seen(c) for c in self.data})
+f 354 368 104 built_set
+371 107 def built_if(self):
+375 108 return [c.v for c in self.data if self.seen(c) % 2 == 0]
+f 372 388 107 built_if
+391 110 def summed(self):
+396 111 return sum((self.seen(c) for c in self.data))
+f 392 405 110 summed
+408 113 def all_any(self):
+414 114 return (all((self.seen(c) >= 0 for c in self.data)), any((self.seen(c) > 50 for c in self.fixed)))
+f 409 438 113 all_any
+441 116 def most(self):
+446 117 return max((self.seen(c) for c in self.fixed))
+f 442 465 116 most
+468 119 def joined(self):
+473 120 return ','.join((str(self.seen(c)) for c in self.data))
+f 469 483 119 joined
+486 122 def walk_fixed(self):
+490 123 t = 0
+491 124 for c in self.fixed:
+496 125 t += self.seen(c) + c.v
+500 126 return t
+f 487 501 122 walk_fixed
+504 128 def walk_inner(self):
+508 129 t = 0
+509 130 for c in self.one[0]:
+514 131 t += self.seen(c) + c.v
+518 132 return t
+f 505 519 128 walk_inner
+522 134 def walk_reversed(self):
+526 135 t = 0
+527 136 for c in reversed(self.data):
+535 137 if c.v == 39:
+536 138 self.drop()
+538 139 t += c.v
+540 140 return t
+f 523 541 134 walk_reversed
+544 142 def walk_other(self, other):
+548 143 t = 0
+549 144 for c in other.data:
+553 145 if c.v == 0:
+554 146 other.drop()
+556 147 t += c.v
+559 148 return t
+f 545 560 142 walk_other
+563 150 def walk_twice(self):
+567 151 t = 0
+568 152 for c in self.data:
+574 153 for d in self.fixed:
+577 154 if c.v == 0 and d.v == 0:
+578 155 self.drop()
+580 156 t += c.v * d.v
+585 157 return t
+f 564 586 150 walk_twice
+589 159 def seen(self, c):
+593 160 if c.v == 0:
+594 161 self.drop()
+596 162 return c.v
+f 590 597 159 seen
+600 164 def zipped(self):
+604 165 t = 0
+605 166 for c, n in zip(self.data, self.names):
+623 167 if t == 0:
+624 168 self.drop()
+626 169 t += c.v + len(n)
+628 170 return t
+f 601 629 164 zipped
+632 172 def each(self):
+f 633 637 172 each
+640 178 def given(self):
+645 179 return total(self.data, self)
+f 641 648 178 given
+651 11 def churn():
+655 12 keep = []
+656 13 for i in range(3000):
+659 14 keep.append([Node(i), Node(i + 1)])
+661 15 if len(keep) > 50:
+662 16 keep = []
+f 652 666 11 churn
+669 181 def total(xs, h):
+673 182 t = 0
+674 183 for c in xs:
+675 184 if c.v == 0:
+676 185 h.drop()
+678 186 t += c.v
+680 187 return t
+f 670 681 181 total
+684 190 def drop_held():
+688 192 held = []
+689 193 churn()
+f 685 690 190 drop_held
+693 195 def walk_global():
+697 196 t = 0
+698 197 for c in held:
+702 198 if c.v == 0:
+703 199 drop_held()
+705 200 t += c.v
+708 201 return t
+f 694 709 195 walk_global
+711 206 def drop():
+715 208 xs = []
+716 209 churn()
+f 712 717 206 drop
+720 203 def walk_closure():
+725 204 xs = [Node(i) for i in range(40)]
+736 206 def drop():
+737 210 t = 0
+738 211 for c in xs:
+741 212 if c.v == 0:
+742 213 drop()
+744 214 t += c.v
+747 215 return t
+f 721 748 203 walk_closure
+751 217 def main():
+769 218 print(Holder().walk(), Holder().walk_index(), Holder().walk_table(), Holder().walk_pairs())
+781 219 print(Holder().walk_names(), Holder().walk_local(), Holder().first(), Holder().built())
+795 220 print(Holder().zipped(), Holder().given(), walk_global(), walk_closure(), sum(Holder().each()))
+815 221 print(Holder().built_dict(), Holder().built_set(), Holder().built_if(), Holder().summed(), Holder().all_any(), Holder().most())
 834 222 print(Holder().joined(), Holder().walk_fixed(), Holder().walk_inner(), Holder().walk_reversed(), Holder().walk_other(Holder()))
-858 223 print(Holder().walk_twice())
-f 743 862 217 main
-865 188 held = [Node(i) for i in range(40)]
-877 224 main()
-f 866 878 1 <module>
-882 188 held = [Node(i) for i in range(40)]
+852 223 print(Holder().walk_twice())
+f 752 855 217 main
+858 188 held = [Node(i) for i in range(40)]
+870 224 main()
+f 859 871 1 <module>
+875 188 held = [Node(i) for i in range(40)]

@@ -141,7 +141,7 @@ void main()
             py::print(n);  SNK_CHECK(26);
             break;
         }
-                SNK_KEEP(n); SNK_CHECK_GC(25);
+                SNK_KEEP(n); SNK_CHECK(25);
     } SNK_FINALLY {
         py::close_generator(fragile_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(fragile_1); SNK_PASS();

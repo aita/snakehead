@@ -7,4 +7,4 @@ def isinf(x: float) -> bool: noalloc
 def isfinite(x: float) -> bool: noalloc
 def fsum(seq: Iterator[float]) -> float: may raise ValueError, RuntimeError, OverflowError; may allocate
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface 08299b0a288614cd3cfc8ab30d50116a
+cpp-interface 6d439893a16231d3d67d8eee89d8b0b5

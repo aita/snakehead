@@ -35,13 +35,13 @@ std::tuple<Int, Int, bool, Int> f(B* o)
     static constinit const py::dyn::Site site_zz_1{"zz"};
     // L23: return o.v(), o.w(), hasattr(o, "v"), getattr(o, "zz", 1)
     Int v_1 = o->v();
-    Int w_1 = o->w();  SNK_ROOTS(o, v_1, w_1, (Any) tmp_1, (Any) tmp_3, (Int) tmp_4);
+    Int w_1 = o->w();  SNK_ROOTS(o, v_1, w_1);
     Any tmp_1 = py::box(py::dyn::hasattr_of(site_v_1, py::box(o)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
-    bool tmp_2 = py::unbox_bool(tmp_1, nullptr);  SNK_DROP(tmp_1); SNK_CHECK_GC(23);
+            SNK_CHECK(23); SNK_GC_WITH(tmp_1);
+    bool tmp_2 = py::unbox_bool(tmp_1, nullptr);  SNK_CHECK_GC(23);
     Any tmp_3 = py::dyn::getattr_or(site_zz_1, py::box(o), py::box(Int(1)));
-            SNK_KEEP(tmp_3); SNK_DROP(o); SNK_CHECK_GC(23);
-    Int tmp_4 = py::unbox_int(tmp_3, nullptr);  SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(23);
+            SNK_DROP(o); SNK_CHECK(23); SNK_GC_WITH(tmp_3);
+    Int tmp_4 = py::unbox_int(tmp_3, nullptr);  SNK_CHECK(23); SNK_GC_WITH(tmp_4);
     return {v_1, w_1, tmp_2, tmp_4};
 }
 
@@ -49,18 +49,16 @@ std::tuple<Int, Int, bool, Int> f(B* o)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<B>) b_obj, (std::tuple<Int, Int, bool, Int>) f_1,
-            (std::tuple<Int, Int, bool, Int>) f_2, (Int) w_1);
 
-    py::stack<B> b_obj;  SNK_KEEP(b_obj);
-
+    py::stack<B> b_obj;  SNK_ROOTS((py::stack<B>) b_obj, (std::tuple<Int, Int, bool, Int>) f_1);
     // L26: print(f(B()), f(C()), B().w())
+
     std::tuple<Int, Int, bool, Int> f_1 = dynamic_generic_base::f(py::make<B>());
-            SNK_KEEP(f_1); SNK_CHECK_GC(26);
+            SNK_KEEP(f_1); SNK_CHECK(26);
     std::tuple<Int, Int, bool, Int> f_2 = dynamic_generic_base::f(py::make<C>());
-            SNK_KEEP(f_2); SNK_CHECK(26);
-    Int w_1 = b_obj.make()->w();  SNK_KEEP(w_1); SNK_GC();
-    py::print(f_1, f_2, w_1);  SNK_DROP(f_1, f_2); SNK_CHECK_GC(26);
+            SNK_CHECK(26); SNK_KEEP(b_obj);
+    Int w_1 = b_obj.make()->w();  SNK_GC_WITH(f_2, w_1);
+    py::print(f_1, f_2, w_1);  SNK_DROP(f_1); SNK_CHECK_GC(26);
 }
 
 // The module's initialisation (dynamic_generic_base.py's top): it runs once, at the first import of

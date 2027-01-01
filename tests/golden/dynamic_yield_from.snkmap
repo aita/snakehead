@@ -115,7 +115,7 @@ f 993 1002 49 __next__
 1005 49 def __next__(self):
 f 1006 1010 49 _snk_iterate
 1013 29 def use(g, *vs):
-1032 30 out = []
+1030 30 out = []
 1034 31 try:
 1036 32 out.append(next(g))
 1042 33 for v in vs:

@@ -51,11 +51,10 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L14: print(f(1), g("hi"))
-    Int f_1 = assert_narrowing::f(Optional<Int>{py::some, 1});  SNK_CHECK(14);
-            SNK_ROOTS(f_1, (str) g_1);
+    Int f_1 = assert_narrowing::f(Optional<Int>{py::some, 1});  SNK_CHECK(14);  SNK_ROOTS(f_1);
     str g_1 = assert_narrowing::g(std::variant<Int, str>{std::in_place_index<1>, "hi"});
-            SNK_KEEP(g_1); SNK_CHECK_GC(14);
-    py::print(f_1, g_1);  SNK_DROP(g_1); SNK_CHECK_GC(14);
+            SNK_CHECK(14);
+    py::print(f_1, g_1);  SNK_CHECK_GC(14);
 }
 
 // The module's initialisation (assert_narrowing.py's top): it runs once, at the first import of the

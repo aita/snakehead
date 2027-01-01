@@ -349,6 +349,11 @@ struct Point : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, str password);
+    inline void init_fresh_(Int x, str password)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->password = py::stored_fresh<str>(this, password);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

@@ -155,14 +155,12 @@ template <> inline list<str> names<Either*>(Either* o)
 {
     SNK_DEF("names", 37, list<str>);
 
-    list<str> comp = list<str>::to_fill();
-            SNK_ROOTS(comp, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2);
+    list<str> comp = list<str>::to_fill();  SNK_ROOTS(comp, (dict<str, Any>) tmp_1);
     // L38: [k for k, v in vars(o).items()]
     dict<str, Any> tmp_1 = py::reflect::vars(o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
     {
-        auto&& held = tmp_1.items();  SNK_KEEP(held); SNK_GC();
-        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+        auto held = tmp_1.items();  SNK_GC_WITH(held);
+        for (auto held_2 : held) {  SNK_GC_WITH(held, held_2);
             auto& [k, v] = held_2;  SNK_POLL(38);
             comp.append(k);
         }
@@ -175,14 +173,12 @@ template <> inline list<str> names<Tried*>(Tried* o)
 {
     SNK_DEF("names", 37, list<str>);
 
-    list<str> comp = list<str>::to_fill();
-            SNK_ROOTS(comp, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2);
+    list<str> comp = list<str>::to_fill();  SNK_ROOTS(comp, (dict<str, Any>) tmp_1);
     // L38: [k for k, v in vars(o).items()]
     dict<str, Any> tmp_1 = py::reflect::vars(o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
     {
-        auto&& held = tmp_1.items();  SNK_KEEP(held); SNK_GC();
-        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+        auto held = tmp_1.items();  SNK_GC_WITH(held);
+        for (auto held_2 : held) {  SNK_GC_WITH(held, held_2);
             auto& [k, v] = held_2;  SNK_POLL(38);
             comp.append(k);
         }
@@ -195,14 +191,12 @@ template <> inline list<str> names<Below*>(Below* o)
 {
     SNK_DEF("names", 37, list<str>);
 
-    list<str> comp = list<str>::to_fill();
-            SNK_ROOTS(comp, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2);
+    list<str> comp = list<str>::to_fill();  SNK_ROOTS(comp, (dict<str, Any>) tmp_1);
     // L38: [k for k, v in vars(o).items()]
     dict<str, Any> tmp_1 = py::reflect::vars(o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
     {
-        auto&& held = tmp_1.items();  SNK_KEEP(held); SNK_GC();
-        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+        auto held = tmp_1.items();  SNK_GC_WITH(held);
+        for (auto held_2 : held) {  SNK_GC_WITH(held, held_2);
             auto& [k, v] = held_2;  SNK_POLL(38);
             comp.append(k);
         }

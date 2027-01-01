@@ -35,12 +35,10 @@ SNK_SMALL Any inside(Box<Any>* box)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Box<Any>>) box_obj, (py::stack<Box<Any>>) box_obj_1,
-            (py::stack<Box<Int>>) box_obj_2);
 
-    py::stack<Box<Any>> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box<Any>> box_obj_1;  SNK_KEEP(box_obj_1);
-    py::stack<Box<Int>> box_obj_2;  SNK_KEEP(box_obj_2);
+    py::stack<Box<Any>> box_obj;
+    py::stack<Box<Any>> box_obj_1;
+    py::stack<Box<Int>> box_obj_2;  SNK_ROOTS(box_obj, box_obj_1, box_obj_2);
 
     py::print(dynamic_generic_class::second(py::init(box_obj.make(), py::box(Int(1))), 2),
             dynamic_generic_class::inside(py::init(box_obj_1.make(), py::box(str("text")))),

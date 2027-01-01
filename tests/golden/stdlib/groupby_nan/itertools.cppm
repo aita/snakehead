@@ -702,7 +702,7 @@ template <class T> bool GroupBy_<T>::advance()
         }
         this->fresh = true;
         fn<T(T)> k = this->key;  SNK_KEEP(k);
-        T now = k == none ? v : k(v);  SNK_DROP(k);
+        T now = k == none ? v : k(v);
         if (py::len(this->currkey) != 0) {
             this->currkey.set_unchecked(0, now);
         } else {
@@ -711,7 +711,7 @@ template <class T> bool GroupBy_<T>::advance()
         this->same = false;
         return true;
     }
-            SNK_KEEP(v); SNK_CHECK(247);
+            SNK_CHECK(247);
     return false;
 }
 
@@ -829,10 +829,10 @@ template <class T> list<T> _take(Iterator<T>* it)
     // L459: for x in it:
     //           return [x]
     Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(py::ctx(), x, generator_1);
-    while (generator_1->next(x)) {  SNK_KEEP(x);
+    while (generator_1->next(x)) {
         return list<T>{x};
     }
-            SNK_KEEP(x); SNK_CHECK(459);
+            SNK_CHECK(459);
     return list<T>::to_fill();
 }
 

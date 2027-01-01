@@ -48,10 +48,9 @@ void every(list<fn<void()>> fs)
 // threads_given_list_argument.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((fn<void()>) _call1_1, (::snk::threading::Thread*) thread_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((fn<void()>) _call1_1);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(threads_given_list_argument::SEEN,
             py::stored_global<list<str>>(list<str>::to_fill()));
@@ -68,11 +67,9 @@ void snk_h_top()
             SNK_KEEP(_call1_1);
     ::snk::threading::Thread* thread_1 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
-            Optional<str>{py::nothing}, "every");
-            SNK_KEEP(thread_1); SNK_DROP(_call1_1); SNK_CHECK_GC(25);
+            Optional<str>{py::nothing}, "every");  SNK_DROP(_call1_1); SNK_CHECK(25);
     py::store_global(threads_given_list_argument::t,
-            py::stored_own_global<::snk::threading::Thread*>(thread_1));
-            SNK_DROP(thread_1); SNK_CHECK(25);
+            py::stored_own_global<::snk::threading::Thread*>(thread_1));  SNK_CHECK(25);
     py::load_own_global(threads_given_list_argument::t)->start();  SNK_CHECK(26);
     py::load_own_global(threads_given_list_argument::t)->join(Optional<double>{py::nothing});
             SNK_CHECK(27);

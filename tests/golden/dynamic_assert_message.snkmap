@@ -11,12 +11,12 @@ f 27 47 3 f
 50 8 def made(): print("made"); return [1]
 f 51 56 8 made
 59 9 def g(x):
-65 10 try: assert x, made()
-l 66 73
-75 11 except AssertionError as e: print(e.args)
-l 74 77
-f 60 78 9 g
-81 7 f(0, 3); f(0, "a"); f(0, None); f([], (1, 2)); f(1, 2); f(0, ValueError("x"))
-95 12 g(1); g(0)
-f 82 97 1 <module>
-101 7 f(0, 3); f(0, "a"); f(0, None); f([], (1, 2)); f(1, 2); f(0, ValueError("x"))
+64 10 try: assert x, made()
+l 65 72
+74 11 except AssertionError as e: print(e.args)
+l 73 76
+f 60 77 9 g
+80 7 f(0, 3); f(0, "a"); f(0, None); f([], (1, 2)); f(1, 2); f(0, ValueError("x"))
+94 12 g(1); g(0)
+f 81 96 1 <module>
+100 7 f(0, 3); f(0, "a"); f(0, None); f([], (1, 2)); f(1, 2); f(0, ValueError("x"))

@@ -94,15 +94,15 @@ SNK_SMALL std::int64_t loc(M* x)
 // narrowed_lazily.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<H>) h_obj);
+    SNK_DEF("<module>", 1, void);
 
-    py::stack<H> h_obj;  SNK_KEEP(h_obj);
+    py::stack<H> h_obj;
     narrowed_lazily::snk_h_class_CZd_cur = py::stored_global<N*>(nullptr);
 
-    narrowed_lazily::g = py::stored_global<N*>(nullptr);
-
+    narrowed_lazily::g = py::stored_global<N*>(nullptr);  SNK_ROOTS((py::stack<H>) h_obj);
     // L30: print(lazy(), lazy(), lazy_g())
-    std::int64_t lazy_1 = narrowed_lazily::lazy();  SNK_CHECK_GC(30);
+
+    std::int64_t lazy_1 = narrowed_lazily::lazy();  SNK_CHECK(30);
     std::int64_t lazy_2 = narrowed_lazily::lazy();  SNK_CHECK(30);
     std::int64_t lazy_g_1 = narrowed_lazily::lazy_g();  SNK_CHECK(30);
     py::print(lazy_1, lazy_2, lazy_g_1);  SNK_CHECK_GC(30);
@@ -121,7 +121,7 @@ void snk_h_top()
     py::print(py::not_none(narrowed_lazily::snk_h_class_CZd_cur)->k);  SNK_CHECK_GC(38);
 
     // L62: print(loc(None), H().f())
-    std::int64_t loc_1 = narrowed_lazily::loc(nullptr);  SNK_CHECK(62);
+    std::int64_t loc_1 = narrowed_lazily::loc(nullptr);  SNK_CHECK(62); SNK_KEEP(h_obj);
     std::int64_t f_1 = py::init(h_obj.make())->f();  SNK_CHECK_GC(62);
     py::print(loc_1, f_1);  SNK_CHECK_GC(62);
 }

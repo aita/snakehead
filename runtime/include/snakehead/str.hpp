@@ -125,7 +125,7 @@ struct str_each;
 
 class str {
 public:
-    inline str() : o_(nullptr) {}
+    inline constexpr str() : o_(nullptr) {}
     // Assigned only as a variable, never as a temporary: a container gives an element as a
     // value, and xs[i] = v on it would store nothing (set() stores; SPEC.md 5.3 T7).
     str(const str&) = default;
@@ -360,7 +360,7 @@ public:
 
     // Its heap object (null: the empty str), and a str of one: how snakehead::Any holds a str.
     inline StrObject* object() const { return o_; }
-    static inline str of_object(StrObject* o)
+    static inline constexpr str of_object(StrObject* o)
     {
         str s;
         s.o_ = o;
@@ -911,18 +911,27 @@ template <class T>
 using eq_family_t = typename EqFamily<T>::type;
 template <class A, class B>
 inline constexpr bool one_family = !std::is_same_v<A, B> && !std::is_void_v<eq_family_t<A>> && std::is_same_v<eq_family_t<A>, eq_family_t<B>>;
-// f(x, y) of two members of one family; false for others
+// Whether a union has two members of one family
+template <class A, class... Ts>
+inline constexpr bool has_family = !std::is_void_v<eq_family_t<A>> && (one_family<A, Ts> || ...);
+template <class... Ts>
+inline constexpr bool any_family = (has_family<Ts, Ts...> || ...);
+// f(x, y) of two members of one family; false for others. A union with no such two makes no code for its pairs: they
+// are the square of its members, 900 functions for one of 30.
 template <class F, class... Ts>
 bool of_family(const std::variant<Ts...>& a, const std::variant<Ts...>& b, F f)
 {
-    return std::visit([&](const auto& x, const auto& y) -> bool {
-        using X = std::decay_t<decltype(x)>;
-        using Y = std::decay_t<decltype(y)>;
-        if constexpr (one_family<X, Y>)
-            return f(static_cast<eq_family_t<X>*>(x), static_cast<eq_family_t<X>*>(y));
-        else
-            return false;
-    }, a, b);
+    if constexpr (any_family<Ts...>)
+        return std::visit([&](const auto& x, const auto& y) -> bool {
+            using X = std::decay_t<decltype(x)>;
+            using Y = std::decay_t<decltype(y)>;
+            if constexpr (one_family<X, Y>)
+                return f(static_cast<eq_family_t<X>*>(x), static_cast<eq_family_t<X>*>(y));
+            else
+                return false;
+        }, a, b);
+    else
+        return false;
 }
 }  // namespace detail
 template <class... Ts>

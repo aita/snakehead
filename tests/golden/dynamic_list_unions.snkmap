@@ -33,23 +33,23 @@ f 78 89 28 pick
 f 92 98 45 <lambda>
 101 36 keep = ["a"]
 110 37 print(flat([1, 2]), flat(3), names(), names("q"), names(keep), keep)
-139 38 for i in range(3):
-145 39 p = pick(i)
-152 40 print(p, repr(p), f"{p}", isinstance(p, T), type(p).__name__)
-172 41 if isinstance(p, list):
-175 42 p.append(4)
-180 43 print(p, len(p), p[0] + 1)
-187 44 try:
-189 45 print(len(p))
-l 188 193
-195 47 print(e)
-l 194 197
-203 48 vals = [1, "a", [1, 2]]
-206 49 vals[2].append(3)
-208 50 print(vals)
-f 102 209 1 <module>
-213 36 keep = ["a"]
-g 262
-263 36 keep = ["a"]
-g 266
-267 36 keep = ["a"]
+138 38 for i in range(3):
+144 39 p = pick(i)
+151 40 print(p, repr(p), f"{p}", isinstance(p, T), type(p).__name__)
+171 41 if isinstance(p, list):
+174 42 p.append(4)
+179 43 print(p, len(p), p[0] + 1)
+186 44 try:
+188 45 print(len(p))
+l 187 192
+194 47 print(e)
+l 193 196
+202 48 vals = [1, "a", [1, 2]]
+205 49 vals[2].append(3)
+207 50 print(vals)
+f 102 208 1 <module>
+212 36 keep = ["a"]
+g 261
+262 36 keep = ["a"]
+g 265
+266 36 keep = ["a"]

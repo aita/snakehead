@@ -62,7 +62,7 @@ let named_first own (f : A.funcdef) : A.funcdef =
     else
       let rename = List.map (Ctxmgr.map_stmt (fun (e : A.expr) -> match e.desc with A.Name x when x = name -> { e with desc = A.Name own } | _ -> e)) in
       let first (xs : A.arg list) = match xs with x :: rest -> { x with name = own } :: rest | [] -> [] in
-      { f with body = rename f.body; fargs = (if a.posonlyargs <> [] then { a with posonlyargs = first a.posonlyargs } else { a with args = first a.args }) }
+      { f with body = rename f.body; fargs = { a with posonlyargs = first a.posonlyargs; args = (if a.posonlyargs <> [] then a.args else first a.args) } }
   | [], Some v when not (List.exists (fun (x : A.arg) -> x.name = own) (a.kwonlyargs @ Option.to_list a.kwarg) || v.name = own || mentions own f.body) ->
     let e d = A.mk d v.aloc in
     let whole = { A.sloc = v.aloc; s = A.Assign ([ e (A.Name v.name) ], e (A.Tuple [ e (A.Name own); e (A.Starred (e (A.Name v.name))) ])) } in

@@ -113,17 +113,17 @@ Int walk(Node* node)
 void main()
 {
     SNK_DEF("main", 46, void);
-    SNK_ROOTS((py::stack<Node>) node_obj, (Node*) m, (Node*) n, (Int) k,
-            (py::shadow::ErasedWide) held, (Int) k_item_1, (Bag*) b,
-            (py::shadow::ErasedWide) held_2, (Int) k_item_2,
-            (std::variant<Int, str, std::monostate>) x, (std::variant<Int, str, std::monostate>) y,
-            (Int) walk_1, (Int) q, (Node*) node, (Optional<Int>) w);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    Node* m;
+    py::stack<Node> node_obj;
+    Node* m = nullptr;
+            SNK_ROOTS((py::stack<Node>) node_obj, (Node*) m, (Node*) n, (Int) k,
+                    (py::shadow::ErasedWide) held, (Bag*) b, (py::shadow::ErasedWide) held_2,
+                    (std::variant<Int, str, std::monostate>) x,
+                    (std::variant<Int, str, std::monostate>) y, (Int) walk_1, (Int) q, (Node*) node,
+                    (Optional<Int>) w);
     // L47: if (m := find(2)) is not None:
     //          print(m.v)
-    m = assignment_expr_narrowing::find(2);  SNK_KEEP(m); SNK_CHECK_GC(47);
+    m = assignment_expr_narrowing::find(2);  SNK_KEEP(m); SNK_CHECK(47);
     if (m != none) {
         py::print(m->v);  SNK_CHECK_GC(48);
     }
@@ -152,7 +152,7 @@ void main()
             SNK_DROP(n);
     // L55: if (m := find(1)) is None or m.v == 1:
     //          print("or")
-    m = assignment_expr_narrowing::find(1);  SNK_KEEP(m); SNK_CHECK(55);
+    m = assignment_expr_narrowing::find(1);  SNK_CHECK(55);
     if (m == none || m->v == 1) {
         py::print("or");  SNK_GC();
     }
@@ -162,7 +162,7 @@ void main()
     Int k;  SNK_KEEP(k);
     {
         auto&& held = list<Int>{-1, 0, 1};  SNK_KEEP(held);
-        for (Int k_item_1 : held) {  SNK_KEEP(k_item_1); SNK_GC();
+        for (Int k_item_1 : held) {  SNK_GC_WITH(k_item_1);
             k = k_item_1;  SNK_KEEP(k); SNK_POLL(58);
             Bag* b;
             // L59: if b := bag(k):
@@ -185,9 +185,9 @@ void main()
     }
     {
         auto&& held_2 = list<Int>{-2, 0, 5};  SNK_KEEP(held_2);
-        for (Int k_item_2 : held_2) {  SNK_KEEP(k_item_2); SNK_GC();
+        for (Int k_item_2 : held_2) {  SNK_GC_WITH(k_item_2);
             k = k_item_2;  SNK_KEEP(k); SNK_POLL(63);
-            std::variant<Int, str, std::monostate> x;  SNK_KEEP(x);
+            std::variant<Int, str, std::monostate> x;
             // L64: if isinstance(x := val(k), int):
             //          print("int", x + 1)
             //      elif x is not None:
@@ -199,7 +199,7 @@ void main()
                 py::print("str", *std::get_if<1>(&x) + "!");  SNK_CHECK(67);
             }
                     SNK_DROP(x);
-            std::variant<Int, str, std::monostate> y;  SNK_KEEP(y);
+            std::variant<Int, str, std::monostate> y;
             // L68: if isinstance((y := val(k)), (int, str)):
             //          print(y)
             y = assignment_expr_narrowing::val(k);  SNK_KEEP(y); SNK_CHECK(68);
@@ -216,6 +216,7 @@ void main()
             }
         }
     }
+            SNK_KEEP(node_obj);
     // L72: print(walk(Node(1, Node(2, Node(3)))), walk(None))
     Int walk_1 = assignment_expr_narrowing::walk(
             py::init(node_obj.make(), 1, py::init(py::make<Node>(), 2,
@@ -257,7 +258,7 @@ void main()
     if (c == 1 || c == 3) {
         py::print("in", c);  SNK_GC();
     }
-    Optional<Int> w = Optional<Int>{py::nothing};  SNK_KEEP(w);
+    Optional<Int> w = Optional<Int>{py::nothing};
     // L86: print((w := 5) + 1, w)
     std::int64_t walrus86_11 = 5;
     w = Optional<Int>{py::some, walrus86_11};  SNK_KEEP(w);

@@ -49,4 +49,4 @@ def Bag___iter__(self: Bag) -> Generator[Any, Any, Any]: generator; may raise Ty
 def Turns__snk_iterate(self: Turns) -> Generator[Any, Any, Any]: generator; may raise KeyboardInterrupt, RecursionError; noalloc; escapes self
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Known, Below, Low, UnicodeEncodeError, KeyboardInterrupt, BaseException, UnboundLocalError, UnicodeDecodeError, MemoryError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Known, Below, Low, UnicodeEncodeError, KeyboardInterrupt, BaseException, UnboundLocalError, UnicodeDecodeError, MemoryError; may allocate
-cpp-interface 84086315a82507167ee48a62c323dee3
+cpp-interface 2d6d7d3b0e897857266824036d1b1ab8

@@ -64,6 +64,11 @@ struct Point : Object {
 
     // (the __init__ @dataclass generates)
     void init_(tuple_of<Any> at, list<Any> tags);
+    inline void init_fresh_(tuple_of<Any> at, list<Any> tags)
+    {
+        this->at = py::stored_fresh<tuple_of<Any>>(this, at);
+        this->tags = py::stored_fresh<list<Any>>(this, tags);
+    }
 
     // L29: NamedTuple
     SNK_SMALL Any _make(Any iterable);

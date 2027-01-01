@@ -1,0 +1,33 @@
+snakehead-sourcemap 1
+file names_of_the_runtime.cppm names_of_the_runtime.py
+25 4 class Holder:
+file names_of_the_runtime.impl.cpp names_of_the_runtime.py
+24 5 def __init__(self, n: int) -> None:
+26 6 self.n = n
+30 12 def made(n: int) -> Holder:
+34 13 h = Holder(n)
+35 14 kept.append(h)
+36 15 h.n += 1
+37 16 return h
+f 31 38 12 made
+41 19 def held(h: Holder) -> None:
+45 20 other = made(h.n)
+46 21 third = made(other.n)
+47 22 print(h.n, other.n, third.n)
+f 42 48 19 held
+51 25 def root_each(h: Holder) -> list[Holder]:
+55 26 return [made(h.n + i) for i in range(3)]
+f 52 65 25 root_each
+68 29 def step_with(h: Holder) -> int:
+72 30 a = root_each(h)
+74 31 b = root_each(a[0])
+78 32 return a[1].n + b[2].n + h.n
+f 69 84 29 step_with
+87 9 kept: list[Holder] = []
+93 35 holder = Holder(5)
+94 36 held(holder)
+96 37 print(step_with(holder))
+99 38 kept[0].n += 1
+103 39 print([h.n for h in kept])
+f 88 111 1 <module>
+115 9 kept: list[Holder] = []

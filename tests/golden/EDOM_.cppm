@@ -34,6 +34,9 @@ struct Err : Object {
 };
 
 // L1: def code() -> int:
-SNK_SMALL std::int64_t code();
+inline SNK_SMALL std::int64_t code()
+{
+    return 2;
+}
 
 }  // namespace snk::EDOM_

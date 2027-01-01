@@ -331,15 +331,15 @@ void main()
     SNK_DEF("main", 47, void);
 
     Generator<Int, Int, py::NoneType>* g = py::make<yield_into_places::acc>();
-            SNK_ROOTS(g, (Int) snk_u, (Int) tmp_1, (Int) v, (yield_into_places::outer*) outer_1,
+            SNK_ROOTS(g, (Int) snk_u, (Int) v, (yield_into_places::outer*) outer_1,
                     (Generator<Int, py::NoneType, str>*) r,
                     (Generator<Int, py::NoneType, str>*) generator_1,
-                    (Generator<Int, Int, py::NoneType>*) c, (Int) tmp_2, (Int) tmp_3, (Int) tmp_4);
+                    (Generator<Int, Int, py::NoneType>*) c, (Int) tmp_2, (Int) tmp_3);
     py::next_or_stop(g);  SNK_CHECK_GC(49);
     py::send(g, 5);  SNK_CHECK_GC(50);
     // L51: print(total, g.send(7), total)
     Int snk_u = yield_into_places::total;  SNK_KEEP(snk_u);
-    Int tmp_1 = py::send(g, 7);  SNK_KEEP(tmp_1); SNK_DROP(g); SNK_CHECK_GC(51);
+    Int tmp_1 = py::send(g, 7);  SNK_DROP(g); SNK_CHECK(51); SNK_GC_WITH(tmp_1);
     py::print(snk_u, tmp_1, yield_into_places::total);  SNK_CHECK_GC(51);
     Int v;  SNK_KEEP(v);
     yield_into_places::outer* outer_1 = py::make<yield_into_places::outer>();  SNK_KEEP(outer_1);
@@ -360,7 +360,7 @@ void main()
     // L59: print(next(c), c.send(10), c.send(20))
     Int tmp_2 = py::next_or_stop(c);  SNK_KEEP(tmp_2); SNK_CHECK_GC(59);
     Int tmp_3 = py::send(c, 10);  SNK_KEEP(tmp_3); SNK_CHECK_GC(59);
-    Int tmp_4 = py::send(c, 20);  SNK_KEEP(tmp_4); SNK_CHECK_GC(59);
+    Int tmp_4 = py::send(c, 20);  SNK_CHECK(59); SNK_GC_WITH(tmp_4);
     py::print(tmp_2, tmp_3, tmp_4);  SNK_CHECK_GC(59);
     SNK_TRY {
         py::send(c, 40);  SNK_CHECK_GC(61);

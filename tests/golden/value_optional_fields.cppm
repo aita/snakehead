@@ -78,6 +78,11 @@ struct Mem : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Optional<Reg> base, Int disp);
+    inline void init_fresh_(Optional<Reg> base, Int disp)
+    {
+        this->base = py::stored_fresh<Optional<Reg>>(this, base);
+        this->disp = py::stored_fresh<Int>(this, disp);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -100,6 +105,10 @@ struct Slot : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Optional<Reg> reg = Optional<Reg>{py::nothing});
+    inline void init_fresh_(Optional<Reg> reg = Optional<Reg>{py::nothing})
+    {
+        this->reg = py::stored_fresh<Optional<Reg>>(this, reg);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

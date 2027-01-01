@@ -51,12 +51,12 @@ SNK_SMALL ::snk::_snakehead_log::Record* no_heartbeat(::snk::_snakehead_log::Rec
 // L21: def adds(r: log.Record) -> log.Record | None:
 SNK_SMALL ::snk::_snakehead_log::Record* adds(::snk::_snakehead_log::Record* r)
 {
-    SNK_DEF("adds", 21, ::snk::_snakehead_log::Record*);  SNK_ROOTS(r, (dict<str, Any>) tmp_1);
+    SNK_DEF("adds", 21, ::snk::_snakehead_log::Record*);  SNK_ROOTS(r);
 
     // L22: return r.with_values(password="added", host="h1", items=[1, (2, 3)], a=0)
     dict<str, Any> tmp_1 = py::log::converted("password host items a", "added", "h1",
             list<Any>{py::box(Int(1)), py::box(list<Any>{py::box(Int(2)), py::box(Int(3))})}, 0);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
+            SNK_CHECK(22); SNK_GC_WITH(tmp_1);
     ::snk::_snakehead_log::Record* _with_values_1 = r->_with_values(tmp_1);  SNK_CHECK(22);
     return _with_values_1;
 }
@@ -65,20 +65,17 @@ SNK_SMALL ::snk::_snakehead_log::Record* adds(::snk::_snakehead_log::Record* r)
 SNK_SMALL ::snk::_snakehead_log::Record* no_peer(::snk::_snakehead_log::Record* r)
 {
     SNK_DEF("no_peer", 25, ::snk::_snakehead_log::Record*);
-    SNK_ROOTS(r, (::snk::_snakehead_log::Record*) value_1,
-            (::snk::_snakehead_log::Record*) _with_values_1);
 
     // L26: return r.with_values(peer="-") if "peer" in r.values else r
     ::snk::_snakehead_log::Record* value_1;
-    if (r->values.contains("peer")) {
+    if (r->values.contains("peer")) {  SNK_ROOTS(r);
         ::snk::_snakehead_log::Record* _with_values_1 =
                 r->_with_values(py::log::converted("peer", "-"));
-                SNK_KEEP(_with_values_1); SNK_CHECK_GC(26);
-        value_1 = _with_values_1;  SNK_KEEP(value_1); SNK_DROP(_with_values_1);
+                SNK_DROP(r); SNK_CHECK(26); SNK_GC_WITH(_with_values_1);
+        value_1 = _with_values_1;
     } else {
-        value_1 = r;  SNK_KEEP(value_1);
+        value_1 = r;
     }
-            SNK_DROP(r); SNK_GC();
     return value_1;
 }
 
@@ -126,12 +123,12 @@ void main()
             (Optional<dict<str, Any>>) made_54_39_, (::snk::_snakehead_log::Capture*) cap,
             (py::shadow::ErasedWide) held, (::snk::_snakehead_log::Capture*) cap_1,
             (Optional<dict<str, Any>>) made_56_34_, (::snk::_snakehead_log::Record*) logger_57_44_,
-            (::snk::_snakehead_log::Record*) part_log_made, (::snk::_snakehead_log::Record*) r,
-            (list<str>) snk_u, (Int) number_1, (Int) number_2, (Int) number_3);
+            (::snk::_snakehead_log::Record*) r, (list<str>) snk_u, (Int) number_1, (Int) number_2,
+            (Int) number_3);
 
     fn<void(::snk::_snakehead_log::Record*)> out_ =
             ::snk::_snakehead_log::Text(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
-            py::make<Out>()), false, false);  SNK_KEEP(out_); SNK_CHECK_GC(41);
+            py::make<Out>()), false, false);  SNK_KEEP(out_); SNK_CHECK(41);
     ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
             Optional<dict<str, Int>>{py::nothing},
             ::snk::_snakehead_log::pipe(out_,
@@ -145,7 +142,7 @@ void main()
                 "s");  SNK_KEEP(made_43_38_); SNK_GC();
         if (made_43_38_ != none) {
             ::snk::_snakehead_log::_deliver(*made_43_38_, "log_pipe", 20, "first", "log_pipe.py",
-                    43, "main");  SNK_CHECK_GC(43);
+                    43, "main");  SNK_CHECK(43);
         }
                 SNK_DROP(made_43_38_);
     }
@@ -156,7 +153,7 @@ void main()
                 SNK_KEEP(made_44_25_); SNK_GC();
         if (made_44_25_ != none) {
             ::snk::_snakehead_log::_deliver(*made_44_25_, "log_pipe", 20, "heartbeat",
-                    "log_pipe.py", 44, "main");  SNK_CHECK_GC(44);
+                    "log_pipe.py", 44, "main");  SNK_CHECK(44);
         }
                 SNK_DROP(made_44_25_);
     }
@@ -167,7 +164,7 @@ void main()
                 SNK_KEEP(made_45_27_); SNK_GC();
         if (made_45_27_ != none) {
             ::snk::_snakehead_log::_deliver(*made_45_27_, "log_pipe", 10, "not wanted",
-                    "log_pipe.py", 45, "main");  SNK_CHECK_GC(45);
+                    "log_pipe.py", 45, "main");  SNK_CHECK(45);
         }
                 SNK_DROP(made_45_27_);
     }
@@ -184,7 +181,7 @@ void main()
                 "10.0.0.7", 2);  SNK_KEEP(made_47_44_); SNK_GC();
         if (made_47_44_ != none) {
             ::snk::_snakehead_log::_deliver(*made_47_44_, "log_pipe", 20, "masked", "log_pipe.py",
-                    47, "main");  SNK_CHECK_GC(47);
+                    47, "main");  SNK_CHECK(47);
         }
                 SNK_DROP(made_47_44_);
     }
@@ -195,7 +192,7 @@ void main()
                 "main", "1234");  SNK_KEEP(made_48_51_); SNK_GC();
         if (made_48_51_ != none) {
             ::snk::_snakehead_log::_deliver(*made_48_51_, "log_pipe", 20, "never written unmasked",
-                    "log_pipe.py", 48, "main");  SNK_CHECK_GC(48);
+                    "log_pipe.py", 48, "main");  SNK_CHECK(48);
         }
                 SNK_DROP(made_48_51_);
     }
@@ -206,7 +203,7 @@ void main()
                 "5678");  SNK_KEEP(made_49_37_); SNK_GC();
         if (made_49_37_ != none) {
             ::snk::_snakehead_log::_deliver(*made_49_37_, "log_pipe", 20, "nor this", "log_pipe.py",
-                    49, "main");  SNK_CHECK_GC(49);
+                    49, "main");  SNK_CHECK(49);
         }
                 SNK_DROP(made_49_37_);
     }
@@ -217,7 +214,7 @@ void main()
                 SNK_KEEP(made_50_36_); SNK_GC();
         if (made_50_36_ != none) {
             ::snk::_snakehead_log::_deliver(*made_50_36_, "log_pipe", 20, "the next one is",
-                    "log_pipe.py", 50, "main");  SNK_CHECK_GC(50);
+                    "log_pipe.py", 50, "main");  SNK_CHECK(50);
         }
                 SNK_DROP(made_50_36_);
     }
@@ -236,7 +233,7 @@ void main()
                 SNK_KEEP(made_52_79_); SNK_CHECK_GC(52);
         if (made_52_79_ != none) {
             ::snk::_snakehead_log::_deliver(*made_52_79_, "log_pipe", 20, "another list",
-                    "log_pipe.py", 52, "main");  SNK_CHECK_GC(52);
+                    "log_pipe.py", 52, "main");  SNK_CHECK(52);
         }
                 SNK_DROP(made_52_79_);
     }
@@ -251,7 +248,7 @@ void main()
                 "p");  SNK_KEEP(made_54_39_); SNK_GC();
         if (made_54_39_ != none) {
             ::snk::_snakehead_log::_deliver(*made_54_39_, "log_pipe", 20, "none", "log_pipe.py", 54,
-                    "main");  SNK_CHECK_GC(54);
+                    "main");  SNK_CHECK(54);
         }
                 SNK_DROP(made_54_39_);
     }
@@ -268,7 +265,7 @@ void main()
                         2);  SNK_KEEP(made_56_34_); SNK_GC();
                 if (made_56_34_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_56_34_, "log_pipe", 20, "kept",
-                            "log_pipe.py", 56, "main");  SNK_CHECK_GC(56);
+                            "log_pipe.py", 56, "main");  SNK_CHECK(56);
                 }
                         SNK_DROP(made_56_34_);
             }
@@ -282,8 +279,8 @@ void main()
     ::snk::_snakehead_log::Record* logger_57_44_ = item_1;  SNK_KEEP(logger_57_44_);
     ::snk::_snakehead_log::Record* part_log_made =
             logger_57_44_->_with_values(py::log::converted("b c", 3, 4));
-            SNK_KEEP(part_log_made); SNK_DROP(logger_57_44_); SNK_CHECK_GC(57);
-    ::snk::_snakehead_log::Record* r = part_log_made;  SNK_KEEP(r); SNK_DROP(part_log_made);
+            SNK_DROP(logger_57_44_); SNK_CHECK(57); SNK_GC_WITH(part_log_made);
+    ::snk::_snakehead_log::Record* r = part_log_made;  SNK_KEEP(r);
     // L58: print(sorted(r.values), number(r, "a"), number(r, "b"), number(cap.records[0], "b"),
     //         r.msg == "kept", r.line == cap.records[0].line)
     list<str> snk_u = py::sorted(r->values.keys_view().list(), false);  SNK_KEEP(snk_u); SNK_GC();
@@ -301,7 +298,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::_snakehead_log::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::_snakehead_log::snk_h_init();  SNK_CHECK(3);
 }
 
 // The module's initialisation (log_pipe.py's top): it runs once, at the first import of the module

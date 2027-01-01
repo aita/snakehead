@@ -38,11 +38,11 @@ SNK_SMALL void Base::init_(std::variant<Int, str> v)
 // L13: def name(self) -> str:
 str Sub::name()
 {
-    SNK_DEF("name", 13, str);  SNK_ROOTS(this, (str) value_1);
+    SNK_DEF("name", 13, str);  SNK_ROOTS(this);
 
     // L14: return f"sub {self.v}"
     str value_1 = py::format("sub ", threads_union_field_base::union_text_(py::load(this->v)));
-            SNK_KEEP(value_1); SNK_CHECK_GC(14);
+            SNK_CHECK(14); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -58,11 +58,11 @@ SNK_SMALL void Deep::init_(std::variant<Int, str> v, std::pair<Int, Int> w)
 // L22: def name(self) -> str:
 SNK_SMALL str Deep::name()
 {
-    SNK_DEF("name", 22, str);  SNK_ROOTS(this, (str) value_1);
+    SNK_DEF("name", 22, str);  SNK_ROOTS(this);
 
     // L23: return f"deep {self.v} {self.w}"
     str value_1 = py::format("deep ", threads_union_field_base::union_text_(py::load(this->v)), " ",
-            py::load(this->w));  SNK_KEEP(value_1); SNK_CHECK_GC(23);
+            py::load(this->w));  SNK_CHECK(23); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -94,16 +94,13 @@ void fill(list<Sub*> out_, Int k)
 void main()
 {
     SNK_DEF("main", 31, void);
-    SNK_ROOTS((list<Sub*>) out_, (list<::snk::threading::Thread*>) comp, (fn<void()>) _call2_1,
-            (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
-            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
-            (Int) sum_of_comp, (Sub*) s, (Sub*) item_1, (str) name_2, (Sub*) item_2);
 
     list<Sub*> out_ =
             list<Sub*>{py::init(py::make<Sub>(),
-            std::variant<Int, str>{std::in_place_index<0>, 0})} * 800;  SNK_KEEP(out_); SNK_GC();
+            std::variant<Int, str>{std::in_place_index<0>, 0})} * 800;  SNK_GC_WITH(out_);
     list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
-            SNK_KEEP(comp);
+            SNK_ROOTS(out_, comp, (fn<void()>) _call2_1, (list<::snk::threading::Thread*>) ts,
+                    (Int) sum_of_comp, (Sub*) item_1, (str) name_2, (Sub*) item_2);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(33);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -117,20 +114,23 @@ void main()
         }
     }
     list<::snk::threading::Thread*> ts = comp;  SNK_KEEP(ts); SNK_DROP(comp);
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(34);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 34);
         t->start();  SNK_CHECK(35);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(36);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 36);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(37);
     }
-            SNK_DROP(t, ts);
+            SNK_DROP(ts);
     // L38: print(sum(len(s.name()) for s in out), out[1].name(), out[798].name())
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     py::ListNote out_own_1 = out_.look();
-    for (Sub* s : out_.each_asked(out_own_1)) {  SNK_KEEP(s); SNK_GC_POLL(38);
+    for (Sub* s : out_.each_asked(out_own_1)) {  SNK_GC_WITH(s);
+        SNK_REQUIRE(SNK_POLLED_WITH(s), 38);
         str name_1 = s->name();  SNK_CHECK(38);
         sum_of_comp += py::len(name_1);  SNK_KEEP(sum_of_comp);
     }
@@ -148,7 +148,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     threads_union_field_base::main();  SNK_CHECK(41);
 }

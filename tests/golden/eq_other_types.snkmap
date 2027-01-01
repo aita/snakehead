@@ -4,10 +4,10 @@ file eq_other_types.cppm eq_other_types.py
 46 18 class B:
 61 26 class C:
 73 34 class D:
-88 38 def say[T](text: str, x: T) -> T:
-92 39 print(text)
-93 40 return x
-f 89 94 38 say
+92 38 def say[T](text: str, x: T) -> T:
+96 39 print(text)
+97 40 return x
+f 93 98 38 say
 file eq_other_types.impl.cpp eq_other_types.py
 25 9 def __init__(self, n: int) -> None:
 27 10 self.n = n
@@ -20,7 +20,7 @@ file eq_other_types.impl.cpp eq_other_types.py
 49 27 def __eq__(self, other: object) -> bool:
 51 29 return True
 61 43 a = A(1)
-78 44 b = B(1)
+75 44 b = B(1)
 79 45 print(a == 1, a != 1, 1 == a, a == "1", a == A(1), a != A(2))
 82 46 print(a == b, b == a, b != C(), C() == C(), C() == 1.5)
 91 47 print(D(1) == a, a == D(1), a == [1], (1, 2) != b)

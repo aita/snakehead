@@ -7,11 +7,11 @@ file dynamic_unhashable_below.cppm dynamic_unhashable_below.py
 83 13 class G(E):
 96 15 class K(E): pass
 105 17 class D1(H0):
-118 20 class D2:
-131 23 class D5:
-148 26 class D6(D5): pass
-157 28 class D7(D5):
-170 31 class D8(H0):
+122 20 class D2:
+139 23 class D5:
+160 26 class D6(D5): pass
+169 28 class D7(D5):
+187 31 class D8(H0):
 file dynamic_unhashable_below.impl.cpp dynamic_unhashable_below.py
 30 6 def __init__(self, a): self.a = a
 36 7 def __hash__(self): return 1
@@ -20,29 +20,29 @@ file dynamic_unhashable_below.impl.cpp dynamic_unhashable_below.py
 54 14 def __hash__(self): return 5
 78 25 def __hash__(self): return 9
 97 33 def f(h):
-106 34 try: hash(h)
-l 107 108
-110 35 except TypeError as e: r = str(e)
-l 109 112
-113 36 else: r = "hashed"
-l 113 114
-115 37 try: return r, len({h}), {h: 1}[h]
-l 116 128
-130 38 except TypeError as e: return r, "no key"
-l 129 133
-134 37 try: return r, len({h}), {h: 1}[h]
-f 98 137 33 f
-140 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
-f 141 173 1 <module>
-g 334
-335 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
-g 337
-338 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
-g 350
-351 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
-g 363
-364 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
-g 384
-385 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
-g 436
-437 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
+104 34 try: hash(h)
+l 105 106
+108 35 except TypeError as e: r = str(e)
+l 107 110
+111 36 else: r = "hashed"
+l 111 112
+113 37 try: return r, len({h}), {h: 1}[h]
+l 114 126
+128 38 except TypeError as e: return r, "no key"
+l 127 131
+132 37 try: return r, len({h}), {h: 1}[h]
+f 98 135 33 f
+138 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
+f 139 172 1 <module>
+g 333
+334 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
+g 336
+337 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
+g 349
+350 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
+g 362
+363 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
+g 383
+384 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
+g 435
+436 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))

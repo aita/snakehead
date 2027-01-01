@@ -1,6 +1,7 @@
 snakehead-sourcemap 1
 file _snakehead_heap.cppm ../../stdlib/_snakehead_heap.py
 32 15 class HeapInfo:
+84 63 def collect_for(us: int) -> bool:
 file _snakehead_heap.impl.cpp ../../stdlib/_snakehead_heap.py
 25 29 def _live_bytes() -> int: ...
 31 33 def _used_bytes() -> int: ...
@@ -11,7 +12,6 @@ file _snakehead_heap.impl.cpp ../../stdlib/_snakehead_heap.py
 61 53 def _longest_pause() -> float: ...
 72 56 def heap_info() -> HeapInfo:
 77 58 return HeapInfo(_live_bytes(), _used_bytes(), _collections(), _shared_bytes(), _shared_collections(),
-94 63 def collect_for(us: int) -> bool:
 file heap_figures.cppm heap_figures.py
 0 66 main()
 29 8 class Node:

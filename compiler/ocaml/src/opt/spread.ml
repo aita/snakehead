@@ -192,7 +192,7 @@ let chain name (sources : expr list) at =
 let pairwise name (x : expr) at =
   let from, l = list name x in
   let t = match l.vty with TList t -> t | _ -> assert false in
-  let none = Fuse.some_value at t in
+  let none = Fuse_prints.some_value at t in
   let over (v : var) b =
     let old = name "old" t and now = name "now" t and first = name "first" TBool in
     [ set first (bool_ true at); set old none ]
@@ -308,7 +308,7 @@ let adding name (f : expr) t at =
 (* accumulate(xs, f) *)
 let accumulate name (from : loop) (f : expr) t at =
   let held, step = adding name f t at in
-  let none = Fuse.some_value at t in
+  let none = Fuse_prints.some_value at t in
   let over v b =
     let total = name "total" t and first = name "first" TBool and now = name "now" t in
     [ set total none; set first (bool_ true at) ]

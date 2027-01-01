@@ -50,9 +50,8 @@ SNK_SMALL void main()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (str) w_item_1, (Int) tmp_1);
 
-    ::snk::counts::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::counts::snk_h_init();  SNK_CHECK(4);
     ::snk::guarded::snk_h_init();  SNK_CHECK(5);
     ::snk::stage::snk_h_init();  SNK_CHECK(6);
     ::snk::stage::lights::snk_h_init();  SNK_CHECK(6);
@@ -69,8 +68,8 @@ void snk_h_top()
     }
     toplevel::NAMES = py::stored_global<list<str>>(list<str>::to_fill());
     {
-        auto&& held = list<str>{"a", "bb", "ccc"};  SNK_KEEP(held);
-        for (str w_item_1 : held) {  SNK_KEEP(w_item_1); SNK_GC();
+        auto held = list<str>{"a", "bb", "ccc"};
+        for (str w_item_1 : held) {  SNK_GC_WITH(held, w_item_1);
             toplevel::w = w_item_1;  SNK_POLL(14);
             toplevel::snk_h_set_w = true;
             // L15: NAMES.append(w)
@@ -100,7 +99,7 @@ void snk_h_top()
     }
     SNK_TRY {
         // L28: VAL = int("12")
-        Int tmp_1 = py::parse_int("12");  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
+        Int tmp_1 = py::parse_int("12");  SNK_CHECK(28); SNK_GC_WITH(tmp_1);
         toplevel::VAL = py::stored_global<Int>(tmp_1);  SNK_CHECK(28);
     } SNK_FINALLY {
         py::print("finally");  SNK_GC();

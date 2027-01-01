@@ -183,29 +183,27 @@ void lookups::snk_h_release()
 void main()
 {
     SNK_DEF("main", 55, void);
-    SNK_ROOTS((py::stack<::snk::contextlib::closing<Resource*>>) closing_obj,
-            (py::stack<::snk::contextlib::closing<Resource*>>) closing_obj_1,
-            (py::stack<::snk::contextlib::NullContext_>) _nullcontext_obj,
-            (py::stack<::snk::contextlib::nullcontext<Int>>) nullcontext_obj,
-            (py::stack<::snk::contextlib::nullcontext<str>>) nullcontext_obj_1, (dict<str, Int>) d,
-            (list<Int>) items_1, (str) tmp_1, (str) tmp_2, (list<Int>) comp, (Int) elt,
-            (contextlib_suppress::lookups*) lookups_1, (Resource*) r, (py::shadow::ErasedWide) held,
-            (Resource*) same, (py::shadow::ErasedWide) held_2, (str) tmp_3,
-            (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4, (Int) seven,
-            (py::shadow::ErasedWide) held_5, (str) s, (py::shadow::ErasedWide) held_6,
-            (py::shadow::ErasedWide) held_7, (py::shadow::ErasedWide) held_8, (str) tmp_4);
 
-    py::stack<::snk::contextlib::closing<Resource*>> closing_obj;  SNK_KEEP(closing_obj);
-    py::stack<::snk::contextlib::closing<Resource*>> closing_obj_1;  SNK_KEEP(closing_obj_1);
-    py::stack<::snk::contextlib::NullContext_> _nullcontext_obj;  SNK_KEEP(_nullcontext_obj);
-    py::stack<::snk::contextlib::nullcontext<Int>> nullcontext_obj;  SNK_KEEP(nullcontext_obj);
-    py::stack<::snk::contextlib::nullcontext<str>> nullcontext_obj_1;  SNK_KEEP(nullcontext_obj_1);
+    py::stack<::snk::contextlib::closing<Resource*>> closing_obj;
+    py::stack<::snk::contextlib::closing<Resource*>> closing_obj_1;
+    py::stack<::snk::contextlib::NullContext_> _nullcontext_obj;
+    py::stack<::snk::contextlib::nullcontext<Int>> nullcontext_obj;
+    py::stack<::snk::contextlib::nullcontext<str>> nullcontext_obj_1;
     bool missed = false;
+            SNK_ROOTS((py::stack<::snk::contextlib::closing<Resource*>>) closing_obj,
+                    (py::stack<::snk::contextlib::closing<Resource*>>) closing_obj_1,
+                    (py::stack<::snk::contextlib::NullContext_>) _nullcontext_obj,
+                    (py::stack<::snk::contextlib::nullcontext<Int>>) nullcontext_obj,
+                    (py::stack<::snk::contextlib::nullcontext<str>>) nullcontext_obj_1,
+                    (list<Int>) items_1, (list<Int>) comp, (Int) elt,
+                    (contextlib_suppress::lookups*) lookups_1, (Resource*) r, (Resource*) same,
+                    (Int) seven, (str) s, (py::shadow::ErasedWide) held_6,
+                    (py::shadow::ErasedWide) held_7, (py::shadow::ErasedWide) held_8);
     SNK_TRY {
-        dict<str, Int> d;  SNK_KEEP(d);
+        dict<str, Int> d;
         // L58: print(d["missing"])
         Int item_1{};
-        SNK_MISSED(d.found("missing", item_1), missed);  SNK_DROP(d);
+        SNK_MISSED(d.found("missing", item_1), missed);
         py::print(item_1);  SNK_CHECK_GC(58);
     } SNK_EXCEPT_OF(LookupError, (KeyError, IndexError)) {
         missed = true;
@@ -245,16 +243,16 @@ void main()
         } SNK_END_TRY
     } SNK_EXCEPT(AppError, e) {
         // L70: print("passed", repr(e))
-        str tmp_1 = py::exception_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(70);
-        py::print("passed", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(70);
+        str tmp_1 = py::exception_repr(e);  SNK_CHECK(70); SNK_GC_WITH(tmp_1);
+        py::print("passed", tmp_1);  SNK_CHECK_GC(70);
     } SNK_END_TRY
     SNK_TRY {
         // L73: raise ValueError("none suppressed")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("none suppressed"))), 73);
     } SNK_EXCEPT(ValueError, e) {
         // L75: print("passed", repr(e))
-        str tmp_2 = py::exception_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(75);
-        py::print("passed", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(75);
+        str tmp_2 = py::exception_repr(e);  SNK_CHECK(75); SNK_GC_WITH(tmp_2);
+        py::print("passed", tmp_2);  SNK_CHECK_GC(75);
     } SNK_END_TRY
     SNK_TRY {
         SNK_TRY {
@@ -302,8 +300,8 @@ void main()
             SNK_KEEP(elt); SNK_DROP(lookups_1); SNK_CHECK(87);
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(87);
     Resource* r = py::init(py::make<Resource>(), "a");  SNK_KEEP(r);
-    {
-        auto&& held = py::init(closing_obj.make(), r);  SNK_KEEP(held); SNK_GC();
+    {  SNK_KEEP(closing_obj);
+        auto&& held = py::init(closing_obj.make(), r);  SNK_GC();
         SNK_WITH(held, 89, Resource* same) {
                     SNK_KEEP(same);
             py::print("using", same->name, py::same_object(same, r));  SNK_CHECK_GC(90);
@@ -312,9 +310,9 @@ void main()
             SNK_PASS();
     py::print(r->closed);  SNK_GC();
     SNK_TRY {
-        {
+        {  SNK_KEEP(closing_obj_1);
             auto&& held_2 = py::init(closing_obj_1.make(), py::init(py::make<Resource>(), "b"));
-                    SNK_KEEP(held_2); SNK_GC();
+                    SNK_GC();
             SNK_WITH(held_2, 93, Resource*) {
                 // L94: raise KeyError("b")
                 SNK_RAISE(py::exception_with<KeyError>(py::box(str("b"))), 94);
@@ -323,26 +321,26 @@ void main()
                 SNK_PASS();
     } SNK_EXCEPT(KeyError, e) {
         // L96: print("after", repr(e))
-        str tmp_3 = py::exception_repr(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(96);
-        py::print("after", tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(96);
+        str tmp_3 = py::exception_repr(e);  SNK_CHECK(96); SNK_GC_WITH(tmp_3);
+        py::print("after", tmp_3);  SNK_CHECK_GC(96);
     } SNK_END_TRY
-    {
-        auto&& held_3 = _nullcontext_obj.make();  SNK_KEEP(held_3); SNK_GC();
+    {  SNK_KEEP(_nullcontext_obj);
+        auto&& held_3 = _nullcontext_obj.make();  SNK_GC();
         py::with_(held_3, [&](void) {
             py::print("nothing");  SNK_GC();
         });
     }
             py::expect_none_left(); SNK_GC();
-    {
-        auto&& held_4 = py::init(nullcontext_obj.make(), 7);  SNK_KEEP(held_4); SNK_GC();
+    {  SNK_KEEP(nullcontext_obj);
+        auto&& held_4 = py::init(nullcontext_obj.make(), 7);  SNK_GC();
         SNK_WITH(held_4, 99, Int seven) {
                     SNK_KEEP(seven);
             py::print(seven + 1);  SNK_CHECK_GC(100);
         } SNK_END_WITH
     }
             SNK_PASS();
-    {
-        auto&& held_5 = py::init(nullcontext_obj_1.make(), "s");  SNK_KEEP(held_5); SNK_GC();
+    {  SNK_KEEP(nullcontext_obj_1);
+        auto&& held_5 = py::init(nullcontext_obj_1.make(), "s");  SNK_GC();
         SNK_WITH(held_5, 101, str s) {
                     SNK_KEEP(s);
             bool missed_5 = false;
@@ -388,8 +386,8 @@ void main()
                 SNK_PASS();
     } SNK_EXCEPT(AppError, e) {
         // L112: print("passed", repr(e))
-        str tmp_4 = py::exception_repr(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(112);
-        py::print("passed", tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(112);
+        str tmp_4 = py::exception_repr(e);  SNK_CHECK(112); SNK_GC_WITH(tmp_4);
+        py::print("passed", tmp_4);  SNK_CHECK_GC(112);
     } SNK_END_TRY
     SNK_TRY {
         // L114: raise IndexError("uncaught")
@@ -403,7 +401,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::contextlib::snk_h_init();  SNK_GC();
+    ::snk::contextlib::snk_h_init();
 
     contextlib_suppress::main();  SNK_CHECK(117);
 }

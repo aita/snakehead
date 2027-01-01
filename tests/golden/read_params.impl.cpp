@@ -68,8 +68,8 @@ bool Bag::has_all(list<Int> xs)
     SNK_DEF("has_all", 83, bool);
 
     // L84: return all(x in self.items for x in xs) and len(xs) <= len(self.items)
-    bool comp = true;  SNK_ROOTS(this, xs, (Int) x);
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(84);
+    bool comp = true;
+    for (Int x : xs) {  SNK_POLL(84);
         if (!this->items.contains(x)) {
             comp = false;
             break;
@@ -84,8 +84,8 @@ bool Bag::snk_h_ov1_has_all(tuple_of<Int> xs)
     SNK_DEF("has_all", 83, bool);
 
     // L84: return all(x in self.items for x in xs) and len(xs) <= len(self.items)
-    bool comp = true;  SNK_ROOTS(this, xs, (Int) x);
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(84);
+    bool comp = true;
+    for (Int x : xs) {  SNK_POLL(84);
         if (!this->items.contains(x)) {
             comp = false;
             break;
@@ -429,7 +429,7 @@ Int snk_h_ov2_total(Iterator<Int>* xs)
     while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(11);
         n = py::own::add<1>(n, x);  SNK_KEEP(n);
     }
-            SNK_KEEP(x); SNK_DROP(generator_1); SNK_CHECK_GC(11);
+            SNK_CHECK(11);
     return n;
 }
 
@@ -471,7 +471,7 @@ std::pair<Int, Int> snk_h_ov2_spread(Iterator<Int>* xs)
             min_of_comp = elt;  SNK_KEEP(min_of_comp);
         }
     }
-            SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK_GC(17);
+            SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(17);
     if (!seen_of_comp) {
         min_of_comp = py::list_min(list<Int>::to_fill());  SNK_KEEP(min_of_comp); SNK_CHECK_GC(17);
     }
@@ -483,7 +483,7 @@ std::pair<Int, Int> snk_h_ov2_spread(Iterator<Int>* xs)
     while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(18);
         sum_of_comp += elt_2;  SNK_KEEP(sum_of_comp);
     }
-            SNK_KEEP(elt_2); SNK_CHECK(18);
+            SNK_CHECK(18);
     return {lo, sum_of_comp};
 }
 
@@ -525,7 +525,7 @@ double snk_h_ov2_mean(Iterator<double>* xs)
     while (generator_1->next(elt)) {  SNK_GC_POLL(22);
         comp.append(elt);
     }
-            SNK_DROP(generator_1); SNK_CHECK_GC(22);
+            SNK_DROP(generator_1); SNK_CHECK(22);
     list<double> xs_2 = comp;  SNK_KEEP(xs_2); SNK_DROP(comp);
     // L23: return sum(xs, 0.0) / len(xs)
     double div_1{};
@@ -587,17 +587,17 @@ Int snk_h_ov2_maybe(Iterator<Int>* xs)
     SNK_DEF("maybe", 58, Int);
 
     // L59: return -1 if xs is None else sum(xs)
-    Int value_1;  SNK_ROOTS((Int) sum_of_comp, (Int) elt, (Iterator<Int>*) generator_1);
+    Int value_1;
     if (xs == none) {
         value_1 = Int(-1);
     } else {
-        Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-        Int elt;  SNK_KEEP(elt);
-        Iterator<Int>* generator_1 = xs;  SNK_KEEP(generator_1);
+        Int sum_of_comp = 0;
+        Int elt;
+        Iterator<Int>* generator_1 = xs;  SNK_ROOTS(sum_of_comp, elt, generator_1);
         while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(59);
             sum_of_comp += elt;  SNK_KEEP(sum_of_comp);
         }
-                SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK_GC(59);
+                SNK_CHECK(59);
         value_1 = sum_of_comp;
     }
     return value_1;
@@ -631,7 +631,7 @@ str snk_h_ov2_words(Iterator<str>* xs, str sep)
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(63);
         comp.append(elt);
     }
-            SNK_DROP(generator_1, elt); SNK_CHECK_GC(63);
+            SNK_DROP(generator_1, elt); SNK_CHECK(63);
     return sep.join(comp);
 }
 
@@ -641,8 +641,8 @@ std::int64_t count(list<Int> xs, fn<bool(Int)> keep)
     SNK_DEF("count", 71, std::int64_t);
 
     // L72: return sum(1 for x in xs if keep(x))
-    std::int64_t sum_of_comp = 0;  SNK_ROOTS(xs, keep, (Int) x);
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(72);
+    std::int64_t sum_of_comp = 0;  SNK_ROOTS(xs, keep);
+    for (Int x : xs) {  SNK_GC_WITH(x); SNK_POLL(72);
         if (keep(x)) {
             sum_of_comp += 1;
         }
@@ -656,8 +656,8 @@ std::int64_t snk_h_ov1_count(tuple_of<Int> xs, fn<bool(Int)> keep)
     SNK_DEF("count", 71, std::int64_t);
 
     // L72: return sum(1 for x in xs if keep(x))
-    std::int64_t sum_of_comp = 0;  SNK_ROOTS(xs, keep, (Int) x);
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(72);
+    std::int64_t sum_of_comp = 0;  SNK_ROOTS(xs, keep);
+    for (Int x : xs) {  SNK_GC_WITH(x); SNK_POLL(72);
         if (keep(x)) {
             sum_of_comp += 1;
         }
@@ -679,7 +679,7 @@ Int snk_h_ov2_count(Iterator<Int>* xs, fn<bool(Int)> keep)
             sum_of_comp += 1;  SNK_KEEP(sum_of_comp);
         }
     }
-            SNK_KEEP(x); SNK_DROP(generator_1, keep); SNK_CHECK_GC(72);
+            SNK_CHECK(72);
     return sum_of_comp;
 }
 
@@ -704,19 +704,17 @@ void snk_h_top()
                     (std::pair<Int, Int>) spread_1, (std::pair<Int, Int>) ov1_spread_1,
                     (str) ov2_first_1, (Int) first_1, (str) ov2_first_2, (str) ov2_first_3,
                     (list<std::pair<Int, str>>) ov2_pairs_1,
-                    (list<std::pair<Int, bool>>) ov3_pairs_1, (list<Int>) comp_2,
-                    (Iterator<Int>*) xs, (Int) middle_1, (list<Int>) snk_u, (tuple_of<Int>) snk_u_1,
-                    (list<std::pair<Int, str>>) swapped_1, (Int) price_1, (Int) price_2,
-                    (Int) maybe_1, (Int) maybe_2, (Int) ov1_maybe_1, (list<Int>) comp_3,
-                    (Int) ov2_maybe_1, (str) ov2_words_1, (str) words_1, (str) ov1_words_1,
-                    (list<Int>) comp_4, (Int) elt, (read_params::doubled*) doubled_1,
-                    (list<Int>) comp_5, (Int) elt_2,
+                    (list<std::pair<Int, bool>>) ov3_pairs_1, (Int) middle_1, (list<Int>) snk_u,
+                    (tuple_of<Int>) snk_u_1, (list<std::pair<Int, str>>) swapped_1, (Int) price_1,
+                    (Int) price_2, (Int) maybe_1, (Int) maybe_2, (Int) ov1_maybe_1,
+                    (list<Int>) comp_3, (Int) ov2_maybe_1, (str) ov2_words_1, (str) words_1,
+                    (str) ov1_words_1, (list<Int>) comp_4, (Int) elt,
+                    (read_params::doubled*) doubled_1, (list<Int>) comp_5, (Int) elt_2,
                     (read_params::snk_h_ov1_doubled*) ov1_doubled_1, (list<Int>) comp_6,
                     (Int) elt_3, (list<Int>) comp_7,
-                    (read_params::snk_h_ov2_doubled*) ov2_doubled_1, (list<Int>) comp_8,
-                    (Iterator<Int>*) xs_1, (Int) ov2_count_1, (Bag*) bag_1, (Bag*) add_all_1,
-                    (Bag*) self_1, (list<Int>) comp_9, (Bag*) ov2_add_all_1, (list<Int>) snk_u_2,
-                    (Loud*) loud_1);
+                    (read_params::snk_h_ov2_doubled*) ov2_doubled_1, (Int) ov2_count_1,
+                    (Bag*) bag_1, (Bag*) add_all_1, (Bag*) self_1, (list<Int>) comp_9,
+                    (list<Int>) snk_u_2, (Loud*) loud_1);
     // L99: print(
     //          total([1, 2]),
     //          total((3, 4)),
@@ -726,7 +724,7 @@ void snk_h_top()
     //          total(d.keys()),
     //          total([]),
     //      )
-    Int total_1 = read_params::total(list<Int>{1, 2});  SNK_KEEP(total_1); SNK_CHECK_GC(100);
+    Int total_1 = read_params::total(list<Int>{1, 2});  SNK_KEEP(total_1); SNK_CHECK(100);
     Int ov1_total_1 = read_params::snk_h_ov1_total(tuple_of<Int>{3, 4});
             SNK_KEEP(ov1_total_1); SNK_CHECK(101);
     Int ov2_total_1 = read_params::snk_h_ov2_total(py::make<read_params::numbers>());
@@ -787,11 +785,11 @@ void snk_h_top()
     list<std::pair<Int, bool>> ov3_pairs_1 =
             read_params::snk_h_ov3_pairs<Int, bool>(tuple_of<Int>{1, 2}, list<bool>{true, false});
             SNK_KEEP(ov3_pairs_1); SNK_CHECK(116);
-    list<Int> comp_2 = py::range_list(0, 2, 1);  SNK_KEEP(comp_2); SNK_GC();
-    Iterator<Int>* xs = py::iter_list(comp_2);  SNK_KEEP(xs); SNK_DROP(comp_2); SNK_GC();
+    list<Int> comp_2 = py::range_list(0, 2, 1);  SNK_GC_WITH(comp_2);
+    Iterator<Int>* xs = py::iter_list(comp_2);  SNK_GC_WITH(xs);
     Iterator<Int>* ys = py::make<read_params::numbers>();
     list<std::pair<Int, Int>> ov8_pairs_1 = read_params::snk_h_ov8_pairs<Int, Int>(xs, ys);
-            SNK_DROP(xs); SNK_CHECK(116);
+            SNK_CHECK(116);
     py::print(ov2_pairs_1, ov3_pairs_1, ov8_pairs_1);
             SNK_DROP(ov2_pairs_1, ov3_pairs_1); SNK_CHECK_GC(116);
     // L117: print(middle([3, 1, 2]), middle(("b", "a", "c")), ends([1, 2, 3]), ends((1.5, 2.5)))
@@ -891,15 +889,15 @@ void snk_h_top()
     } SNK_FINALLY {
         py::close_generator(ov2_doubled_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(ov2_doubled_1); SNK_PASS();
-    list<Int> comp_8 = py::range_list(0, 10, 1);  SNK_KEEP(comp_8); SNK_GC();
-    Iterator<Int>* xs_1 = py::iter_list(comp_8);  SNK_KEEP(xs_1); SNK_DROP(comp_8); SNK_GC();
+    list<Int> comp_8 = py::range_list(0, 10, 1);  SNK_GC_WITH(comp_8);
+    Iterator<Int>* xs_1 = py::iter_list(comp_8);  SNK_GC_WITH(xs_1);
     fn<bool(Int)> keep = lambda_closure_1{};
     Int ov2_count_1 = read_params::snk_h_ov2_count(xs_1, keep);
-            SNK_KEEP(ov2_count_1); SNK_DROP(xs_1); SNK_CHECK(138);
+            SNK_KEEP(ov2_count_1); SNK_CHECK(138);
     py::print(comp_4, comp_5, comp_6,
             py::line_arg(ov2_count_1));  SNK_DROP(comp_4, comp_5, comp_6); SNK_CHECK_GC(134);
     // L140: b = Bag().add_all([1, 2]).add_all((3,)).add_all(range(4, 6))
-    Bag* bag_1 = py::init_rooted(py::make<Bag>());  SNK_KEEP(bag_1); SNK_CHECK_GC(140);
+    Bag* bag_1 = py::init_rooted(py::make<Bag>());  SNK_KEEP(bag_1); SNK_CHECK(140);
     Bag* add_all_1 = bag_1->add_all(list<Int>{1, 2});
             SNK_KEEP(add_all_1); SNK_DROP(bag_1); SNK_CHECK(140);
     Bag* ov1_add_all_1 = add_all_1->snk_h_ov1_add_all(tuple_of<Int>{3});
@@ -907,14 +905,13 @@ void snk_h_top()
     Bag* self_1 = ov1_add_all_1;  SNK_KEEP(self_1);
     list<Int> comp_9 = py::range_list(4, 6, 1);  SNK_KEEP(comp_9); SNK_GC();
     Bag* ov2_add_all_1 = self_1->snk_h_ov2_add_all(py::iter_list(comp_9));
-            SNK_KEEP(ov2_add_all_1); SNK_DROP(self_1, comp_9); SNK_CHECK_GC(140);
-    read_params::b = py::stored_global<Bag*>(ov2_add_all_1);
-            SNK_DROP(ov2_add_all_1); SNK_CHECK(140);
+            SNK_DROP(self_1, comp_9); SNK_CHECK(140); SNK_GC_WITH(ov2_add_all_1);
+    read_params::b = py::stored_global<Bag*>(ov2_add_all_1);  SNK_CHECK(140);
     // L141: print(b.items, b.has_all((1, 5)), b.has_all([7]), Loud().add_all((1, 2)).items)
     list<Int> snk_u_2 = read_params::b->items;  SNK_KEEP(snk_u_2);
     bool ov1_has_all_1 = read_params::b->snk_h_ov1_has_all(tuple_of<Int>{1, 5});  SNK_CHECK(141);
     bool has_all_1 = read_params::b->has_all(list<Int>{7});  SNK_CHECK(141);
-    Loud* loud_1 = py::init_rooted(py::make<Loud>());  SNK_KEEP(loud_1); SNK_CHECK_GC(141);
+    Loud* loud_1 = py::init_rooted(py::make<Loud>());  SNK_KEEP(loud_1); SNK_CHECK(141);
     Bag* ov1_add_all_2 = loud_1->snk_h_ov1_add_all(tuple_of<Int>{1, 2});
             SNK_DROP(loud_1); SNK_CHECK(141);
     list<Int> snk_u_3 = ov1_add_all_2->items;

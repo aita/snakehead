@@ -93,12 +93,12 @@ SNK_SMALL str HTTPError::str_()
     py::Unrooted unrooted_;
     // L50: return "HTTP Error %s: %s" % (self.code, self.msg)
     SNK_REQUIRE(py::field_set_ok(this, &HTTPError::fields_set_, 1, "code"), 50);
-            SNK_ROOTS_IN(py::ctx(), this, (Int) tmp_1);
     Int tmp_1 =
             py::int_text(
             py::load(py::get_field(this, &HTTPError::code, &HTTPError::fields_set_, 1, "code")));
-            SNK_KEEP(tmp_1); SNK_CHECK(50);
+            SNK_CHECK(50);
     SNK_REQUIRE(py::field_set_ok(this, &HTTPError::fields_set_, 2, "msg"), 50);
+            SNK_ROOTS_IN(py::ctx(), this, tmp_1);
     str tmp_2 =
             py::dyn::as_str(py::dyn::str_text(
             py::load(py::get_field(this, &HTTPError::msg, &HTTPError::fields_set_, 2, "msg"))));
@@ -115,12 +115,12 @@ SNK_SMALL str HTTPError::repr_()
     py::Unrooted unrooted_;
     // L53: return "<HTTPError %s: %r>" % (self.code, self.msg)
     SNK_REQUIRE(py::field_set_ok(this, &HTTPError::fields_set_, 1, "code"), 53);
-            SNK_ROOTS_IN(py::ctx(), this, (Int) tmp_1);
     Int tmp_1 =
             py::int_text(
             py::load(py::get_field(this, &HTTPError::code, &HTTPError::fields_set_, 1, "code")));
-            SNK_KEEP(tmp_1); SNK_CHECK(53);
+            SNK_CHECK(53);
     SNK_REQUIRE(py::field_set_ok(this, &HTTPError::fields_set_, 2, "msg"), 53);
+            SNK_ROOTS_IN(py::ctx(), this, tmp_1);
     str tmp_2 =
             py::dyn::as_str(py::dyn::repr_text(
             py::load(py::get_field(this, &HTTPError::msg, &HTTPError::fields_set_, 2, "msg"))));
@@ -226,8 +226,8 @@ Any HTTPError::readlines()
     static constinit const py::dyn::Site site_readline_1{"readline"};
     static constinit const py::dyn::Site site_append_1{"append"};
     Any out_ = py::dyn::unbound();
-    Any line = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, out_, line);
-    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_);
+    Any line = py::dyn::unbound();
+    out_ = py::box(list<Any>::to_fill());  SNK_ROOTS_IN(py::ctx(), this, out_, line);
     while (true) {
         // L81: line = self.fp.readline()
         SNK_REQUIRE(py::field_set_ok(this, &HTTPError::fields_set_, 5, "fp"), 81);

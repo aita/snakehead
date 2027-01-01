@@ -45,15 +45,28 @@ export namespace snk::snakehead_group_parts {
 
 // L26: def handle(exc: BaseException, /) -> None:
 // The exception being handled, until the end of the except clause this is called in.
-SNK_SMALL void handle(BaseException* exc);
+inline SNK_SMALL void handle(BaseException* exc)
+{
+    py::handle_now(exc);
+}
 
 // L32: def handled() -> BaseException | None:
 // The exception being handled.
-SNK_SMALL BaseException* handled();
+inline SNK_SMALL BaseException* handled()
+{
+    return py::handling();
+}
 
 // L43: def set_rest(f: Callable[[BaseException, Callable[[BaseException], bool]], BaseException |
 //         None]) -> None:
-SNK_SMALL void set_rest(fn<BaseException*(BaseException*, fn<bool(BaseException*)>)> f);
+inline SNK_SMALL void set_rest(fn<BaseException*(BaseException*, fn<bool(BaseException*)>)> f)
+{
+    SNK_LIB_FRAME(void);
+
+    if (py::len(snakehead_group_parts::_rest) == 0) {
+        snakehead_group_parts::_rest.append(f);  SNK_CHECK(45);
+    }
+}
 
 // L53: def as_tuple(group: BaseException, message: str, items: list[BaseException]) ->
 //         tuple[BaseException, ...]:
@@ -62,12 +75,18 @@ tuple_of<BaseException*> as_tuple(BaseException* group, str message, list<BaseEx
 // L61: def copy_metadata(old: BaseException, new: BaseException, /) -> None:
 // What a part of a group keeps of it: its traceback, context, cause and notes (CPython's
 //         exceptiongroup_subset).
-SNK_SMALL void copy_metadata(BaseException* old, BaseException* new_);
+inline SNK_SMALL void copy_metadata(BaseException* old, BaseException* new_)
+{
+    py::copy_metadata(old, new_);
+}
 
 // L67: def same_metadata(a: BaseException, b: BaseException, /) -> bool:
 // Whether a has the very ones of b: it was raised again, not raised anew
 //         (is_same_exception_metadata).
-SNK_SMALL bool same_metadata(BaseException* a, BaseException* b);
+inline SNK_SMALL bool same_metadata(BaseException* a, BaseException* b)
+{
+    return py::same_metadata(a, b);
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

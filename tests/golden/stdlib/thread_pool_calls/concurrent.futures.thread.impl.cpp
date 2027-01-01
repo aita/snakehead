@@ -84,9 +84,11 @@ Int Pools_::number()
 {
     SNK_LIB_FRAME(Int);
 
-    Int result = 0;  SNK_ROOTS_IN(py::ctx(), this, result, (py::shadow::ErasedWide) held);
+    Int result = 0;
     {
-        auto held = py::load(this->lock);  SNK_KEEP(held);
+        auto held = py::load(this->lock);
+                SNK_ROOTS_IN(py::ctx(), this, result, (py::shadow::ErasedWide) held);
+                SNK_KEEP(held);
         SNK_WITH(held, 177, bool) {
             py::store(this, this->made, py::stored<Int>(this, py::load(this->made) + 1));
             result = py::load(this->made) - 1;  SNK_KEEP(result);
@@ -99,10 +101,11 @@ Int Pools_::number()
 // L181: def opened(self, executor: ThreadPoolExecutor) -> None:
 void Pools_::opened(ThreadPoolExecutor* executor)
 {
-    SNK_LIB_DEF_RECURSIVE(void);  SNK_ROOTS(this, executor, (py::shadow::ErasedWide) held);
+    SNK_LIB_DEF_RECURSIVE(void);
 
     {
-        auto held = py::load(this->lock);  SNK_KEEP(held);
+        auto held = py::load(this->lock);
+                SNK_ROOTS(this, executor, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 182, bool) {
             py::load(this->open).append(executor);
             if (!py::load(this->told)) {
@@ -117,10 +120,12 @@ void Pools_::opened(ThreadPoolExecutor* executor)
 // L188: def closed(self, executor: ThreadPoolExecutor) -> None:
 void Pools_::closed(ThreadPoolExecutor* executor)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, executor, (py::shadow::ErasedWide) held);
+    SNK_LIB_FRAME(void);
 
     {
-        auto held = py::load(this->lock);  SNK_KEEP(held);
+        auto held = py::load(this->lock);
+                SNK_ROOTS_IN(py::ctx(), this, executor, (py::shadow::ErasedWide) held);
+                SNK_KEEP(held);
         SNK_WITH(held, 189, bool) {
             if (py::load(this->open).contains(executor)) {
                 py::load(this->open).remove(executor);  SNK_CHECK(191);
@@ -164,11 +169,11 @@ namespace snk::concurrent::futures::thread {
 // thread_name_prefix: An optional name prefix to give our threads.
 void ThreadPoolExecutor::init_(Optional<Int> max_workers, str thread_name_prefix)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, max_workers, thread_name_prefix);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, thread_name_prefix);
 
     if (max_workers == none) {
         max_workers = Optional<Int>{py::some,
-                py::min_of<Int>(32, py::threading::usable_cores() + 4)};  SNK_KEEP(max_workers);
+                py::min_of<Int>(32, py::threading::usable_cores() + 4)};
     }
     if (*max_workers <= 0) {
         // L84: raise ValueError("max_workers must be greater than 0")
@@ -176,7 +181,6 @@ void ThreadPoolExecutor::init_(Optional<Int> max_workers, str thread_name_prefix
                 py::box(str("max_workers must be greater than 0"))), 84);
     }
     py::store(this, this->_max_workers, py::stored<Int>(this, *max_workers));
-            SNK_DROP(max_workers);
     // L86: self._work: deque[_Work] = deque()
     ::snk::collections::deque<Work_*>* deque_1 =
             py::init_rooted(py::make<::snk::collections::deque<Work_*>>(), nullptr,
@@ -205,11 +209,12 @@ void ThreadPoolExecutor::init_(Optional<Int> max_workers, str thread_name_prefix
 void ThreadPoolExecutor::_put(Work_* work)
 {
     SNK_LIB_DEF_RECURSIVE(void);
-    SNK_ROOTS(this, work, (py::shadow::ErasedWide) held, (Optional<str>) name,
-            (py::fn<void()>) _call0_1, (::snk::threading::Thread*) thread);
 
     {
-        auto held = py::load(this->_changed);  SNK_KEEP(held);
+        auto held = py::load(this->_changed);
+                SNK_ROOTS(this, work, (py::shadow::ErasedWide) held, (Optional<str>) name,
+                        (py::fn<void()>) _call0_1, (::snk::threading::Thread*) thread);
+                SNK_KEEP(held);
         SNK_WITH(held, 94, bool) {
             if (py::load(this->_shutdown)) {
                 // L96: raise RuntimeError("cannot schedule new futures after shutdown")
@@ -241,7 +246,7 @@ void ThreadPoolExecutor::_put(Work_* work)
                         SNK_KEEP(_call0_1); SNK_GC();
                 ::snk::threading::Thread* thread =
                         py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1, name,
-                        "_worker");  SNK_KEEP(thread); SNK_DROP(_call0_1, name); SNK_CHECK_GC(106);
+                        "_worker");  SNK_KEEP(thread); SNK_DROP(_call0_1, name); SNK_CHECK(106);
                 thread->start();  SNK_CHECK(107);
                 py::load(this->_threads).append(thread);
             }
@@ -256,9 +261,11 @@ Work_* ThreadPoolExecutor::_next()
 {
     SNK_LIB_FRAME(Work_*);
 
-    Work_* result = nullptr;  SNK_ROOTS_IN(py::ctx(), this, result, (py::shadow::ErasedWide) held);
+    Work_* result = nullptr;
     {
-        auto held = py::load(this->_changed);  SNK_KEEP(held);
+        auto held = py::load(this->_changed);
+                SNK_ROOTS_IN(py::ctx(), this, result, (py::shadow::ErasedWide) held);
+                SNK_KEEP(held);
         SNK_WITH(held, 112, bool) {
             while (py::load(this->_work)->snk_u_ZuZulen_Zu() == 0) {
                 if (py::load(this->_shutdown) || py::load(py::load_global(thread::_pools)->ended)) {
@@ -294,10 +301,11 @@ void ThreadPoolExecutor::_worker()
 // L127: def _wake(self) -> None:
 void ThreadPoolExecutor::_wake()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
+    SNK_LIB_FRAME(void);
 
     {
-        auto held = py::load(this->_changed);  SNK_KEEP(held);
+        auto held = py::load(this->_changed);
+                SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 128, bool) {
             py::load(this->_changed)->notify_all();  SNK_CHECK(129);
         } SNK_END_WITH

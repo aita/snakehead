@@ -24,47 +24,47 @@ f 111 117 43 <lambda>
 124 23 xs = [1, 2, 3, 4]
 125 24 g = one()
 127 25 print(list(map(lambda _: next(g), xs)))
-l 156 158
-l 159 160
-168 26 print(list(map(stop, xs)))
-l 174 176
-l 177 178
-186 27 print(list(filter(keep, xs)))
-l 192 194
-l 195 196
-206 28 print(dict(zip(map(stop, xs), xs)))
-220 29 print(list(zip(xs, map(stop, xs))))
-233 30 print(list(enumerate(map(stop, xs))))
-l 240 242
-l 243 244
-254 31 print(sum(map(stop, xs)), max(map(stop, xs)), sorted(map(stop, xs)))
-l 260 262
-l 263 264
-l 277 279
-l 280 281
-l 301 303
-l 304 305
-314 32 print([x for x in map(stop, xs)])
-l 320 322
-l 323 324
-331 33 for x in map(stop, xs):
-l 336 339
-l 340 341
-345 34 print(x)
-347 35 it = map(stop, xs)
-350 36 print(next(it), next(it), next(it, -1))
-354 37 a, *b = map(stop, xs)
-378 38 print(a, b)
-379 39 try:
-381 40 print([stop(x) for x in xs])
-l 380 387
-389 42 print("stop", repr(e))
-l 388 391
-393 43 print(tuple(map(stop, xs)), ",".join(map(str, map(stop, xs))))
-l 399 401
-l 402 403
-l 418 420
-l 421 422
-f 121 433 22 main
-436 46 main()
-f 437 441 1 <module>
+l 153 155
+l 156 157
+165 26 print(list(map(stop, xs)))
+l 171 173
+l 174 175
+183 27 print(list(filter(keep, xs)))
+l 189 191
+l 192 193
+203 28 print(dict(zip(map(stop, xs), xs)))
+217 29 print(list(zip(xs, map(stop, xs))))
+230 30 print(list(enumerate(map(stop, xs))))
+l 237 239
+l 240 241
+251 31 print(sum(map(stop, xs)), max(map(stop, xs)), sorted(map(stop, xs)))
+l 257 259
+l 260 261
+l 274 276
+l 277 278
+l 298 300
+l 301 302
+311 32 print([x for x in map(stop, xs)])
+l 317 319
+l 320 321
+328 33 for x in map(stop, xs):
+l 333 336
+l 337 338
+342 34 print(x)
+344 35 it = map(stop, xs)
+347 36 print(next(it), next(it), next(it, -1))
+351 37 a, *b = map(stop, xs)
+375 38 print(a, b)
+376 39 try:
+378 40 print([stop(x) for x in xs])
+l 377 384
+386 42 print("stop", repr(e))
+l 385 388
+390 43 print(tuple(map(stop, xs)), ",".join(map(str, map(stop, xs))))
+l 396 398
+l 399 400
+l 415 417
+l 418 419
+f 121 430 22 main
+433 46 main()
+f 434 438 1 <module>

@@ -122,11 +122,11 @@ SNK_SMALL str Money::str_() const
     SNK_DEF("__str__", 59, str);
 
     py::Unrooted unrooted_;
-    const Money self = *this;  SNK_ROOTS(self, (str) value_1);
+    const Money self = *this;  SNK_ROOTS(self);
     // L60: return "$" + str(self.cents // 100) + "." + str(self.cents % 100).zfill(2)
     str value_1 = py::format("$", py::floordiv(self.cents, Int(100)), ".",
             py::to_str(self.cents % 100).zfill(2));
-            SNK_KEEP(value_1); SNK_DROP(self); SNK_CHECK_GC(60);
+            SNK_DROP(self); SNK_CHECK(60); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -136,10 +136,10 @@ SNK_SMALL str Money::repr_() const
     SNK_DEF("__repr__", 62, str);
 
     py::Unrooted unrooted_;
-    const Money self = *this;  SNK_ROOTS(self, (str) value_1);
+    const Money self = *this;  SNK_ROOTS(self);
     // L63: return "Money(" + str(self.cents) + ")"
     str value_1 = py::format("Money(", self.cents, ")");
-            SNK_KEEP(value_1); SNK_DROP(self); SNK_CHECK_GC(63);
+            SNK_DROP(self); SNK_CHECK(63); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -147,76 +147,76 @@ SNK_SMALL str Money::repr_() const
 void main()
 {
     SNK_DEF("main", 66, void);
-    SNK_ROOTS((py::stack<Bag>) bag_obj, (py::stack<Bag>) bag_obj_1, (py::stack<Bag>) bag_obj_2,
-            (py::stack<Bag>) bag_obj_3, (py::stack<Key>) key_obj, (py::stack<Key>) key_obj_1,
-            (py::stack<Key>) key_obj_2, (py::stack<Key>) key_obj_3, (py::stack<Point>) point_obj,
-            (py::stack<Point>) point_obj_1, (py::stack<Point>) point_obj_2,
-            (py::stack<Point>) point_obj_3, (Item*) a, (str) print_arg1, (Int) print_arg2,
-            (Item*) b, (Item*) c, (Bag*) bag1, (Item*) item_1, (Bag*) bag2, (Bag*) bag3,
-            (list<Item*>) items, (Item*) item_2, (Item*) item_3, (Item*) item_4, (Int) tmp_1,
-            (Int) snk_u_2, (Item*) item_5, (Item*) item_6, (Key*) k1, (dict<Key*, str>) seen,
-            (Int) snk_u_3, (str) item_7, (set<Point*>) pts, (Money) m, (str) print_arg1_2,
-            (str) print_arg2_2, (str) print_arg3, (list<Money>) print_arg4, (str) print_text0,
-            (Item*) item_8);
 
-    py::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
-    py::stack<Bag> bag_obj_1;  SNK_KEEP(bag_obj_1);
-    py::stack<Bag> bag_obj_2;  SNK_KEEP(bag_obj_2);
-    py::stack<Bag> bag_obj_3;  SNK_KEEP(bag_obj_3);
-    py::stack<Key> key_obj;  SNK_KEEP(key_obj);
-    py::stack<Key> key_obj_1;  SNK_KEEP(key_obj_1);
-    py::stack<Key> key_obj_2;  SNK_KEEP(key_obj_2);
-    py::stack<Key> key_obj_3;  SNK_KEEP(key_obj_3);
-    py::stack<Point> point_obj;  SNK_KEEP(point_obj);
-    py::stack<Point> point_obj_1;  SNK_KEEP(point_obj_1);
-    py::stack<Point> point_obj_2;  SNK_KEEP(point_obj_2);
-    py::stack<Point> point_obj_3;  SNK_KEEP(point_obj_3);
+    py::stack<Bag> bag_obj;
+    py::stack<Bag> bag_obj_1;
+    py::stack<Bag> bag_obj_2;
+    py::stack<Bag> bag_obj_3;
+    py::stack<Key> key_obj;
+    py::stack<Key> key_obj_1;
+    py::stack<Key> key_obj_2;
+    py::stack<Key> key_obj_3;
+    py::stack<Point> point_obj;
+    py::stack<Point> point_obj_1;
+    py::stack<Point> point_obj_2;
+    py::stack<Point> point_obj_3;
+            SNK_ROOTS((py::stack<Bag>) bag_obj, (py::stack<Bag>) bag_obj_1,
+                    (py::stack<Bag>) bag_obj_2, (py::stack<Bag>) bag_obj_3,
+                    (py::stack<Key>) key_obj, (py::stack<Key>) key_obj_1,
+                    (py::stack<Key>) key_obj_2, (py::stack<Key>) key_obj_3,
+                    (py::stack<Point>) point_obj, (py::stack<Point>) point_obj_1,
+                    (py::stack<Point>) point_obj_2, (py::stack<Point>) point_obj_3, (Item*) a,
+                    (str) print_arg1, (Int) print_arg2, (Item*) b, (Item*) c, (Bag*) bag1,
+                    (Bag*) bag2, (Bag*) bag3, (list<Item*>) items, (Item*) item_3, (Int) tmp_1,
+                    (Int) snk_u_2, (Item*) item_5, (Key*) k1, (dict<Key*, str>) seen, (Int) snk_u_3,
+                    (str) item_7, (set<Point*>) pts, (Money) m, (str) print_arg1_2,
+                    (str) print_arg2_2, (str) print_arg3, (list<Money>) print_arg4,
+                    (str) print_text0);
     Item* a = py::init_rooted(py::make<Item>(), "  Apple ", list<str>{"red"}, 0);
-            SNK_KEEP(a); SNK_CHECK_GC(67);
+            SNK_KEEP(a); SNK_CHECK(67);
     // L68: print(a, a.name, a.qty)
     str print_arg1 = a->name;  SNK_KEEP(print_arg1);
     Int print_arg2 = a->qty;  SNK_KEEP(print_arg2);
     py::print(py::text_of(a), print_arg1, print_arg2);  SNK_DROP(print_arg1); SNK_CHECK_GC(68);
     Item* b = py::init_rooted(py::make<Item>(), "apple", list<str>{"red"}, 1);
-            SNK_KEEP(b); SNK_CHECK_GC(69);
+            SNK_KEEP(b); SNK_CHECK(69);
     Item* c = py::init_rooted(py::make<Item>(), "apple", list<str>{"green"}, 1);
-            SNK_KEEP(c); SNK_CHECK_GC(70);
-    py::print(a->eq_(b), a->eq_(c), !a->eq_(c));  SNK_KEEP(b, c); SNK_GC();
-    Bag* bag1 = py::init_rooted(bag_obj.make(), list<Item*>{a, c}, dict<str, Int>{{"x", 1}},
+            SNK_KEEP(c); SNK_CHECK(70);
+    py::print(a->eq_(b), a->eq_(c), !a->eq_(c));  SNK_KEEP(b, c); SNK_GC(); SNK_KEEP(bag_obj);
+    Bag* bag1 = py::init_fresh(bag_obj.make(), list<Item*>{a, c}, dict<str, Int>{{"x", 1}},
             nullptr);  SNK_KEEP(bag1); SNK_GC();
     // L73: bag2 = Bag([b, Item("APPLE", ["green"])], {"x": 1})
     Item* item_1 = py::init_rooted(py::make<Item>(), "APPLE", list<str>{"green"}, 1);
-            SNK_KEEP(item_1); SNK_CHECK_GC(73);
-    Bag* bag2 = py::init_rooted(bag_obj_1.make(), list<Item*>{b, item_1}, dict<str, Int>{{"x", 1}},
-            nullptr);  SNK_KEEP(bag2); SNK_DROP(item_1); SNK_GC();
-    Bag* bag3 = py::init_rooted(bag_obj_2.make(), list<Item*>{b}, dict<str, Int>{{"x", 2}},
-            nullptr);  SNK_KEEP(bag3); SNK_GC();
+            SNK_CHECK(73); SNK_KEEP(bag_obj_1);
+    Bag* bag2 = py::init_fresh(bag_obj_1.make(), list<Item*>{b, item_1}, dict<str, Int>{{"x", 1}},
+            nullptr);  SNK_KEEP(bag2); SNK_GC(); SNK_KEEP(bag_obj_2);
+    Bag* bag3 = py::init_fresh(bag_obj_2.make(), list<Item*>{b}, dict<str, Int>{{"x", 2}}, nullptr);
+            SNK_KEEP(bag3); SNK_GC(); SNK_KEEP(bag_obj_3);
     py::print(bag1->eq_(bag2), bag1->eq_(bag3),
-            bag1->eq_(py::init_rooted(bag_obj_3.make(), list<Item*>{a, c}, dict<str, Int>{{"x", 1}},
+            bag1->eq_(py::init_fresh(bag_obj_3.make(), list<Item*>{a, c}, dict<str, Int>{{"x", 1}},
             a)));  SNK_DROP(bag1, bag2, bag3); SNK_GC();
     list<Item*> items{a, c};  SNK_KEEP(items); SNK_DROP(c);
     // L77: print(b in items, Item("pear", []) in items, Item("pear", []) not in items)
     bool snk_u = py::py_contains(items, b);  SNK_GC();
     Item* item_2 = py::init_rooted(py::make<Item>(), "pear", list<str>::to_fill(), 1);
-            SNK_KEEP(item_2); SNK_CHECK_GC(77);
-    bool snk_u_1 = py::py_contains(items, item_2);  SNK_DROP(item_2); SNK_GC();
+            SNK_CHECK(77);
+    bool snk_u_1 = py::py_contains(items, item_2);  SNK_GC();
     Item* item_3 = py::init_rooted(py::make<Item>(), "pear", list<str>::to_fill(), 1);
-            SNK_KEEP(item_3); SNK_CHECK_GC(77);
+            SNK_KEEP(item_3); SNK_CHECK(77);
     py::print(snk_u, snk_u_1, !py::py_contains(items, item_3));  SNK_DROP(item_3); SNK_GC();
     // L78: print(items.index(Item("apple", ["green"])), items.count(b), items.count(Item("x", [])))
     Item* item_4 = py::init_rooted(py::make<Item>(), "apple", list<str>{"green"}, 1);
-            SNK_KEEP(item_4); SNK_CHECK_GC(78);
-    Int tmp_1 = py::py_index(items, item_4);  SNK_KEEP(tmp_1); SNK_DROP(item_4); SNK_CHECK_GC(78);
+            SNK_CHECK(78);
+    Int tmp_1 = py::py_index(items, item_4);  SNK_KEEP(tmp_1); SNK_CHECK_GC(78);
     Int snk_u_2 = py::py_count(items, b);  SNK_KEEP(snk_u_2); SNK_GC();
     Item* item_5 = py::init_rooted(py::make<Item>(), "x", list<str>::to_fill(), 1);
-            SNK_KEEP(item_5); SNK_CHECK_GC(78);
+            SNK_KEEP(item_5); SNK_CHECK(78);
     py::print(tmp_1, snk_u_2, py::py_count(items, item_5));  SNK_DROP(item_5); SNK_CHECK_GC(78);
     // L79: items.remove(Item("apple", ["red"]))
-    Item* item_6 = py::init_rooted(py::make<Item>(), "apple", list<str>{"red"}, 1);
-            SNK_KEEP(item_6); SNK_CHECK_GC(79);
-    py::py_remove(items, item_6);  SNK_DROP(item_6); SNK_CHECK_GC(79);
+    Item* item_6 = py::init_rooted(py::make<Item>(), "apple", list<str>{"red"}, 1);  SNK_CHECK(79);
+    py::py_remove(items, item_6);  SNK_CHECK_GC(79);
     py::print(items);  SNK_CHECK_GC(80);
-    Key* k1 = py::init(py::make<Key>(), 1, "a");  SNK_KEEP(k1);
+    Key* k1 = py::init(py::make<Key>(), 1, "a");  SNK_KEEP(k1, key_obj, key_obj_1, key_obj_2);
     py::print(k1->eq_(py::init(key_obj.make(), 1, "a")),
             k1->eq_(py::init(key_obj_1.make(), 2, "a")),
             !k1->eq_(py::init(key_obj_2.make(), 1, "b")));  SNK_GC();
@@ -227,16 +227,16 @@ void main()
     Int snk_u_3 = py::len(seen);  SNK_KEEP(snk_u_3);
     str item_7{};
     SNK_REQUIRE(seen.item(py::init(py::make<Key>(), 1, "a"), item_7), 86);
-            SNK_KEEP(item_7); SNK_DROP(a); SNK_GC();
+            SNK_KEEP(item_7); SNK_DROP(a); SNK_GC(); SNK_KEEP(key_obj_3);
     py::print(snk_u_3, item_7, seen.contains(py::init(key_obj_3.make(), 2, "b")));
             SNK_DROP(b, item_7, seen); SNK_CHECK_GC(86);
-    set<Point*> pts = set<Point*>{py::init_rooted(py::make<Point>(), 1, 2),
-            py::init_rooted(py::make<Point>(), 2, 1), py::init_rooted(py::make<Point>(), 0, 5)};
-            SNK_KEEP(pts); SNK_GC();
-    py::print(py::len(pts), pts.contains(py::init_rooted(point_obj.make(), 3, 0)),
-            pts.contains(py::init_rooted(point_obj_1.make(), 1, 1)),
-            py::init_rooted(point_obj_2.make(), 1,
-            2)->eq_(py::init_rooted(point_obj_3.make(), 3, 0)));  SNK_DROP(pts); SNK_GC();
+    set<Point*> pts = set<Point*>{py::init_fresh(py::make<Point>(), 1, 2),
+            py::init_fresh(py::make<Point>(), 2, 1), py::init_fresh(py::make<Point>(), 0, 5)};
+            SNK_KEEP(pts, point_obj, point_obj_1, point_obj_2, point_obj_3);
+    py::print(py::len(pts), pts.contains(py::init_fresh(point_obj.make(), 3, 0)),
+            pts.contains(py::init_fresh(point_obj_1.make(), 1, 1)),
+            py::init_fresh(point_obj_2.make(), 1,
+            2)->eq_(py::init_fresh(point_obj_3.make(), 3, 0)));  SNK_DROP(pts); SNK_GC();
     Money m{1234};  SNK_KEEP(m);
     // L90: print(m, repr(m), str(m), f"{m}", [m, Money(5)])
     str print_arg1_2 = str(py::repr_text(m));  SNK_KEEP(print_arg1_2); SNK_CHECK_GC(90);
@@ -250,8 +250,8 @@ void main()
             SNK_CHECK_GC(90);
     // L91: items.remove(Item("pear", []))
     Item* item_8 = py::init_rooted(py::make<Item>(), "pear", list<str>::to_fill(), 1);
-            SNK_KEEP(item_8); SNK_CHECK_GC(91);
-    py::py_remove(items, item_8);  SNK_DROP(item_8, items); SNK_CHECK_GC(91);
+            SNK_CHECK(91);
+    py::py_remove(items, item_8);  SNK_DROP(items); SNK_CHECK_GC(91);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

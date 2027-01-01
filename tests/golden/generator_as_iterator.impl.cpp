@@ -227,16 +227,15 @@ void snk_h_top()
     Int elt;
 
     Generator<Int, py::NoneType, py::NoneType>* iterable = py::make<generator_as_iterator::upto>(5);
-            SNK_ROOTS(comp, elt, (Iterator<Int>*) islice_1, (Iterator<Int>*) generator_1,
-                    (list<Int>) comp_2, (Int) elt_2, (Iterator<Int>*) generator_2,
-                    (list<str>) comp_3, (str) elt_3, (Iterator<str>*) generator_3,
-                    (list<std::pair<Int, Int>>) comp_4, (std::pair<Int, Int>) elt_4,
-                    (::snk::itertools::pairwise<Int>*) pairwise_1, (list<Int>) comp_5, (Int) elt_5,
-                    (::snk::itertools::chain<Int>*) chain_1, (str) tmp_1, (str) tmp_2);
+            SNK_ROOTS(comp, elt, (Iterator<Int>*) generator_1, (list<Int>) comp_2, (Int) elt_2,
+                    (Iterator<Int>*) generator_2, (list<str>) comp_3, (str) elt_3,
+                    (Iterator<str>*) generator_3, (list<std::pair<Int, Int>>) comp_4,
+                    (std::pair<Int, Int>) elt_4, (::snk::itertools::pairwise<Int>*) pairwise_1,
+                    (list<Int>) comp_5, (Int) elt_5, (::snk::itertools::chain<Int>*) chain_1,
+                    (str) tmp_1);
     Iterator<Int>* islice_1 = ::snk::itertools::islice<Int>(iterable,
-            tuple_of<Optional<Int>>{Optional<Int>{py::some, 2}});
-            SNK_KEEP(islice_1); SNK_CHECK_GC(22);
-    Iterator<Int>* generator_1 = islice_1;  SNK_KEEP(generator_1); SNK_DROP(islice_1);
+            tuple_of<Optional<Int>>{Optional<Int>{py::some, 2}});  SNK_CHECK(22);
+    Iterator<Int>* generator_1 = islice_1;  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(22);
 
@@ -281,7 +280,6 @@ void snk_h_top()
 
             comp_3.append(elt_3);
         }
-                SNK_KEEP(elt_3);
     } SNK_FINALLY {
         py::close_generator(generator_3);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_3, elt_3); SNK_CHECK(22);
@@ -296,7 +294,7 @@ void snk_h_top()
         while (pairwise_1->snk_h_next(elt_4)) {  SNK_KEEP(elt_4); SNK_GC_POLL(23);
             comp_4.append(elt_4);
         }
-                SNK_KEEP(elt_4); SNK_CHECK(23);
+                SNK_CHECK(23);
     } SNK_FINALLY {
         py::close_generator(pairwise_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(pairwise_1, elt_4); SNK_PASS();
@@ -320,8 +318,8 @@ void snk_h_top()
             py::make<generator_as_iterator::echo>());
     // L25: print(next(e), e.send(5))
     str tmp_1 = py::next_or_stop(generator_as_iterator::e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
-    str tmp_2 = py::send(generator_as_iterator::e, 5);  SNK_KEEP(tmp_2); SNK_CHECK_GC(25);
-    py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(25);
+    str tmp_2 = py::send(generator_as_iterator::e, 5);  SNK_CHECK(25); SNK_GC_WITH(tmp_2);
+    py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK_GC(25);
 }
 
 // The module's initialisation (generator_as_iterator.py's top): it runs once, at the first import

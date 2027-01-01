@@ -86,8 +86,7 @@ bool count::next(Int& out)
 // L26: def size(s: str) -> tuple[int, int]:
 std::pair<Int, Int> size(str s)
 {
-    SNK_DEF("size", 26, std::pair<Int, Int>);
-    SNK_ROOTS(s, (list<str>) unpacked27_4, (str) b, (Int) tmp_1, (Int) tmp_2);
+    SNK_DEF("size", 26, std::pair<Int, Int>);  SNK_ROOTS(s, (list<str>) unpacked27_4);
 
     list<str> unpacked27_4 = s.split("x");  SNK_KEEP(unpacked27_4); SNK_CHECK_GC(27);
     if (py::len(unpacked27_4) < 2) {
@@ -104,10 +103,10 @@ std::pair<Int, Int> size(str s)
     }
             SNK_DROP(s);
     str a = unpacked27_4.unchecked(0);
-    str b = unpacked27_4.unchecked(1);  SNK_KEEP(b); SNK_DROP(unpacked27_4);
+    str b = unpacked27_4.unchecked(1);  SNK_DROP(unpacked27_4);
     // L28: return int(a), int(b)
-    Int tmp_1 = py::parse_int(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
-    Int tmp_2 = py::parse_int(b);  SNK_KEEP(tmp_2); SNK_DROP(b); SNK_CHECK_GC(28);
+    Int tmp_1 = py::parse_int(a);  SNK_CHECK(28); SNK_GC_WITH(b, tmp_1);
+    Int tmp_2 = py::parse_int(b);  SNK_CHECK(28); SNK_GC_WITH(tmp_1, tmp_2);
     return {tmp_1, tmp_2};
 }
 
@@ -120,16 +119,14 @@ void attempt(std::int64_t k)
             SNK_ROOTS(xs, (tuple_of<Int>) t, (dict<str, Int>) d, (list<Int>) one, (Int) a, (Int) b,
                     (list<Int>) unpacked38_12, (list<Int>) unpacked40_12,
                     (tuple_of<Int>) unpacked42_12, (str) c, (str) e, (dict<str, Int>) unpacked44_12,
-                    (list<str>) items44_12, (str) part_item, (list<Int>) items46_12,
-                    (list<Int>) items48_12, (Iterator<Int>*) unpacked50_12, (list<Int>) items50_12,
-                    (Int) part_item_4, (Iterator<Int>*) generator_1,
-                    (py::dict_values<str, Int>) unpacked52_12, (list<Int>) items52_12,
-                    (Int) part_item_5, (Iterator<Int>*) unpacked54_12, (list<Int>) items54_12,
+                    (list<str>) items44_12, (list<Int>) items46_12, (list<Int>) items48_12,
+                    (Iterator<Int>*) unpacked50_12, (list<Int>) items50_12, (Int) part_item_4,
+                    (Iterator<Int>*) generator_1, (py::dict_values<str, Int>) unpacked52_12,
+                    (list<Int>) items52_12, (Iterator<Int>*) unpacked54_12, (list<Int>) items54_12,
                     (Int) part_item_6, (Iterator<Int>*) generator_2,
                     (py::dict_items<str, Int>) unpacked56_12,
-                    (list<std::pair<str, Int>>) items56_12, (std::pair<str, Int>) part_item_7,
-                    (list<Int>) unpacked58_12, (list<Int>) comp, (Int) x,
-                    (list<Int>) unpacked60_12);
+                    (list<std::pair<str, Int>>) items56_12, (list<Int>) unpacked58_12,
+                    (list<Int>) comp, (list<Int>) unpacked60_12);
     tuple_of<Int> t = py::to_tuple(xs);  SNK_KEEP(t); SNK_GC();
     dict<str, Int> d = dict<str, Int>{{"a", 1}, {"b", 2}, {"c", 3}};  SNK_KEEP(d);
     list<Int> one{1};  SNK_KEEP(one);
@@ -220,7 +217,7 @@ void attempt(std::int64_t k)
                             py::len(unpacked44_12), ")"))), 44);
                 }
                 list<str> items44_12 = list<str>::to_fill();  SNK_KEEP(items44_12);
-                for (str part_item : unpacked44_12) {  SNK_KEEP(part_item); SNK_GC_POLL(44);
+                for (str part_item : unpacked44_12) {  SNK_GC_WITH(part_item); SNK_POLL(44);
                     items44_12.append(part_item);
                     if (py::len(items44_12) > 2) {
                         break;
@@ -238,8 +235,8 @@ void attempt(std::int64_t k)
                             py::box(str("too many values to unpack (expected 2)"))), 44);
                 }
                         SNK_DROP(unpacked44_12);
-                c = items44_12.unchecked(0);  SNK_KEEP(c);
-                e = items44_12.unchecked(1);  SNK_KEEP(e); SNK_DROP(items44_12);
+                c = items44_12.unchecked(0);
+                e = items44_12.unchecked(1);  SNK_DROP(items44_12);
             } else if (k == 4) {
                 list<Int> items46_12 = list<Int>::to_fill();  SNK_KEEP(items46_12);
                 for (std::int64_t part_item_2 = 0; part_item_2 < 3; part_item_2++) {  SNK_GC();
@@ -314,7 +311,7 @@ void attempt(std::int64_t k)
                 py::dict_values<str, Int> unpacked52_12 = d.values_view();
                         SNK_KEEP(unpacked52_12); SNK_GC();
                 list<Int> items52_12 = list<Int>::to_fill();  SNK_KEEP(items52_12);
-                for (Int part_item_5 : unpacked52_12) {  SNK_KEEP(part_item_5); SNK_GC_POLL(52);
+                for (Int part_item_5 : unpacked52_12) {  SNK_GC_WITH(part_item_5); SNK_POLL(52);
                     items52_12.append(part_item_5);
                     if (py::len(items52_12) > 2) {
                         break;
@@ -368,7 +365,7 @@ void attempt(std::int64_t k)
                 list<std::pair<str, Int>> items56_12 = list<std::pair<str, Int>>::to_fill();
                         SNK_KEEP(items56_12);
                 for (std::pair<str, Int> part_item_7 : unpacked56_12) {
-                            SNK_KEEP(part_item_7); SNK_GC_POLL(56);
+                            SNK_GC_WITH(part_item_7); SNK_POLL(56);
                     items56_12.append(part_item_7);
                     if (py::len(items56_12) > 2) {
                         break;
@@ -390,11 +387,11 @@ void attempt(std::int64_t k)
                 std::pair<str, Int> unpacked56_2 = items56_12.unchecked(1);  SNK_DROP(items56_12);
                 // L56: (c, a), (e, b) = d.items()
                 std::pair<str, Int> values_1 = unpacked56;
-                c = values_1.first;  SNK_KEEP(c);
+                c = values_1.first;
                 a = values_1.second;  SNK_KEEP(a);
                 // L56: (c, a), (e, b) = d.items()
                 std::pair<str, Int> values_2 = unpacked56_2;
-                e = values_2.first;  SNK_KEEP(e);
+                e = values_2.first;
                 b = values_2.second;  SNK_KEEP(b);
             } else if (k == 10) {
                 list<Int> unpacked58_12 = set<Int>{5}.sorted();  SNK_KEEP(unpacked58_12); SNK_GC();
@@ -414,8 +411,8 @@ void attempt(std::int64_t k)
                 b = unpacked58_12.unchecked(1);  SNK_KEEP(b); SNK_DROP(unpacked58_12);
             } else if (k == 11) {
                 list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
-                for (Int x : xs) {  SNK_KEEP(x); SNK_POLL(60);
-                    if (x > 5) {  SNK_GC();
+                for (Int x : xs) {  SNK_POLL(60);
+                    if (x > 5) {  SNK_GC_WITH(x);
                         comp.append(x);
                     }
                 }
@@ -457,23 +454,25 @@ Int lambda_closure_0::operator()(str key)
 void main()
 {
     SNK_DEF("main", 66, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (std::pair<Int, Int>) size_1, (P*) p, (list<Int>) unpacked69_4,
-            (Int) unpacked69, (Int) unpacked69_2, (list<Int>) xs, (list<Int>) unpacked72_4, (Int) a,
-            (Int) b, (list<Int>) unpacked73_4, (Int) unpacked73, (Int) unpacked73_2,
-            (py::shadow::ErasedWide) held, (list<Int>) item75_8, (list<Int>) unpacked75_8, (Int) i,
-            (Int) j, (list<Int>) comp, (py::shadow::ErasedWide) held_2, (list<Int>) item77_21,
-            (list<Int>) unpacked77_21, (py::shadow::ErasedWide) held_3, (list<Int>) unpacked78_5,
-            (Int) m, (Int) n, (Int) o, (list<Int>) unpacked80_4, (Int) unpacked80, (Int) y, (Int) _,
-            (dict<str, Int>) unpacked82_4, (list<str>) items82_4, (str) part_item, (str) k, (str) v,
-            (fn<Int(str)>) snk_u, (Iterator<Int>*) unpacked84_4, (list<Int>) items84_4,
-            (Int) part_item_2, (Iterator<Int>*) generator_1, (Int) f, (Int) g,
-            (list<Int>) unpacked86_4, (Int) unpacked86, (list<Int>) unpacked88_4);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
+    py::stack<P> p_obj;
+            SNK_ROOTS((py::stack<P>) p_obj, (std::pair<Int, Int>) size_1, (list<Int>) unpacked69_4,
+                    (Int) unpacked69, (Int) unpacked69_2, (list<Int>) xs, (list<Int>) unpacked72_4,
+                    (Int) a, (Int) b, (list<Int>) unpacked73_4, (Int) unpacked73,
+                    (Int) unpacked73_2, (py::shadow::ErasedWide) held, (list<Int>) item75_8,
+                    (list<Int>) unpacked75_8, (Int) i, (Int) j, (list<Int>) comp,
+                    (py::shadow::ErasedWide) held_2, (list<Int>) item77_21,
+                    (list<Int>) unpacked77_21, (list<Int>) unpacked78, (Int) unpacked78_2,
+                    (list<Int>) unpacked78_5, (Int) m, (Int) n, (Int) o, (list<Int>) unpacked80_4,
+                    (Int) unpacked80, (Int) y, (Int) _, (dict<str, Int>) unpacked82_4,
+                    (list<str>) items82_4, (str) k, (str) v, (fn<Int(str)>) snk_u,
+                    (Iterator<Int>*) unpacked84_4, (list<Int>) items84_4, (Int) part_item_2,
+                    (Iterator<Int>*) generator_1, (Int) f, (Int) g, (list<Int>) unpacked86_4,
+                    (Int) unpacked86, (list<Int>) unpacked88_4);
     // L67: print(size("3x4"))
-    std::pair<Int, Int> size_1 = unpack_counted::size("3x4");  SNK_KEEP(size_1); SNK_CHECK_GC(67);
-    py::print(size_1);  SNK_CHECK_GC(67);
-    P* p = py::init(p_obj.make());  SNK_KEEP(p); SNK_GC();
+    std::pair<Int, Int> size_1 = unpack_counted::size("3x4");  SNK_KEEP(size_1); SNK_CHECK(67);
+    py::print(size_1);  SNK_CHECK_GC(67); SNK_KEEP(p_obj);
+    P* p = py::init(p_obj.make());  SNK_GC();
     list<Int> unpacked69_4{5, 6};  SNK_KEEP(unpacked69_4);
     if (py::len(unpacked69_4) < 2) {
         // L69: p.x, p.y = [5, 6]
@@ -569,8 +568,8 @@ void main()
         }
     }
     py::print(comp);  SNK_CHECK_GC(77);
-    auto held_3 = std::pair<list<Int>, Int>{list<Int>{7, 8}, 9};  SNK_KEEP(held_3);
-    auto& [unpacked78, unpacked78_2] = held_3;
+    list<Int> unpacked78{7, 8};  SNK_KEEP(unpacked78);
+    Int unpacked78_2 = 9;  SNK_KEEP(unpacked78_2);
     list<Int> unpacked78_5 = unpacked78;  SNK_KEEP(unpacked78_5);
     if (py::len(unpacked78_5) < 2) {
         // L78: (m, n), o = [7, 8], 9
@@ -619,7 +618,7 @@ void main()
                 py::len(unpacked82_4), ")"))), 82);
     }
     list<str> items82_4 = list<str>::to_fill();  SNK_KEEP(items82_4);
-    for (str part_item : unpacked82_4) {  SNK_KEEP(part_item); SNK_GC_POLL(82);
+    for (str part_item : unpacked82_4) {  SNK_GC_WITH(part_item); SNK_POLL(82);
         items82_4.append(part_item);
         if (py::len(items82_4) > 2) {
             break;
@@ -697,9 +696,9 @@ void main()
                 py::box(py::format("too many values to unpack (expected 2, got ",
                 py::len(unpacked88_4), ")"))), 88);
     }
-            SNK_DROP(generator_1, k, p, size_1, comp, items82_4, items84_4, unpacked69_4);
-            SNK_DROP(unpacked72_4, unpacked73_4, unpacked78_5, unpacked80_4, unpacked82_4);
-            SNK_DROP(unpacked84_4, unpacked86_4, snk_u, v, xs);
+            SNK_DROP(generator_1, k, size_1, comp, items82_4, items84_4, unpacked69_4);
+            SNK_DROP(unpacked72_4, unpacked73_4, unpacked78, unpacked78_5, unpacked80_4);
+            SNK_DROP(unpacked82_4, unpacked84_4, unpacked86_4, snk_u, v, xs);
     Int q = unpacked88_4.unchecked(0);
     Int r = unpacked88_4.unchecked(1);  SNK_DROP(unpacked88_4);
     py::print(q, r);  SNK_CHECK_GC(89);
@@ -716,9 +715,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    list<Int> items15_0 = list<Int>::to_fill();  SNK_ROOTS(items15_0, (list<str>) unpacked16_0);
+    list<Int> items15_0 = list<Int>::to_fill();
 
-    for (std::int64_t part_item = 0; part_item < 3; part_item++) {  SNK_GC();
+    for (std::int64_t part_item = 0; part_item < 3; part_item++) {  SNK_GC_WITH(items15_0);
 
         items15_0.append(py::small(part_item));
 
@@ -727,15 +726,17 @@ void snk_h_top()
         }
     }
 
-    if (py::len(items15_0) < 3) {
+    if (py::len(items15_0) < 3) {  SNK_ROOTS(items15_0);
         // L15: A, B, C = range(3)
+
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(py::format("not enough values to unpack (expected 3, got ",
                 py::len(items15_0), ")"))), 15);
     }
 
-    if (py::len(items15_0) > 3) {
+    if (py::len(items15_0) > 3) {  SNK_ROOTS(items15_0);
         // L15: A, B, C = range(3)
+
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("too many values to unpack (expected 3)"))), 15);
     }
@@ -745,6 +746,7 @@ void snk_h_top()
     unpack_counted::B = py::stored_global<Int>(items15_0.unchecked(1));
 
     unpack_counted::C = py::stored_global<Int>(items15_0.unchecked(2));
+            SNK_ROOTS(items15_0, (list<str>) unpacked16_0);
     list<str> unpacked16_0 = str("640x480").split("x");  SNK_KEEP(unpacked16_0); SNK_CHECK_GC(16);
     if (py::len(unpacked16_0) < 2) {
         // L16: w, h = "640x480".split("x")

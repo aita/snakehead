@@ -41,4 +41,4 @@ class _Text: heap
 def format_exception(exc: BaseException | None, limit: int | None, chain: bool) -> list[str]: may raise TypeError, KeyboardInterrupt, MemoryError, OverflowError, ValueError, IndexError, RecursionError; may allocate; escapes exc, limit, chain
 def format_exc(limit: int | None, chain: bool) -> str: may raise TypeError, KeyboardInterrupt, MemoryError, OverflowError, ValueError, IndexError, RecursionError; may allocate; escapes limit, chain
 def $init() -> None: noalloc
-cpp-interface b1c78f9dc477e7638616eaef314e9ed5
+cpp-interface 56a36ee2c74a5d26e961a3f8aa3e05e2

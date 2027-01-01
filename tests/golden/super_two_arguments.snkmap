@@ -22,4 +22,4 @@ f 59 63 21 __init__
 71 25 return "C" + super(C, self).m()
 f 67 73 24 m
 76 28 print(A(1).m(), B(1).m(), C(1).m())
-f 77 93 1 <module>
+f 77 92 1 <module>

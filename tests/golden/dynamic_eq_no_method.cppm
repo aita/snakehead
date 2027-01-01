@@ -10,7 +10,6 @@
 // one, or inherits one, or gets one from @dataclass, is asked, from either side, as CPython asks.
 module;
 
-#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -104,6 +103,11 @@ struct Point : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, Int y);
+    inline void init_fresh_(Int x, Int y)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->y = py::stored_fresh<Int>(this, y);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

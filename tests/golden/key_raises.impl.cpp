@@ -86,7 +86,7 @@ void sorts()
 {
     SNK_DEF("sorts", 21, void);
 
-    list<Int> xs{3, 2, 1, 4};  SNK_ROOTS(xs, (list<Int>) tmp_1, (Int) tmp_2, (Int) tmp_3);
+    list<Int> xs{3, 2, 1, 4};  SNK_ROOTS(xs);
     SNK_TRY {
         xs.sort_by(key_raises::key, false);  SNK_CHECK_GC(24);
     } SNK_EXCEPT(ValueError) {
@@ -105,21 +105,21 @@ void sorts()
     SNK_TRY {
         // L36: print(sorted(xs, key=key))
         list<Int> tmp_1 = py::sorted_by(xs, key_raises::key, false);
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(36);
+                SNK_CHECK(36); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(36);
     } SNK_EXCEPT(ValueError) {
         py::print("sorted: ValueError", xs);  SNK_CHECK_GC(38);
     } SNK_END_TRY
     SNK_TRY {
         // L40: print(min(xs, key=key))
-        Int tmp_2 = py::list_min_by(xs, key_raises::key);  SNK_KEEP(tmp_2); SNK_CHECK_GC(40);
+        Int tmp_2 = py::list_min_by(xs, key_raises::key);  SNK_CHECK(40); SNK_GC_WITH(tmp_2);
         py::print(tmp_2);  SNK_CHECK_GC(40);
     } SNK_EXCEPT(ValueError) {
         py::print("min: ValueError");  SNK_GC();
     } SNK_END_TRY
     SNK_TRY {
         // L44: print(max(5, 2, 7, key=key))
-        Int tmp_3 = py::max_by(key_raises::key, 5, 2, 7);  SNK_KEEP(tmp_3); SNK_CHECK_GC(44);
+        Int tmp_3 = py::max_by(key_raises::key, 5, 2, 7);  SNK_CHECK(44); SNK_GC_WITH(tmp_3);
         py::print(tmp_3);  SNK_CHECK_GC(44);
     } SNK_EXCEPT(ValueError) {
         py::print("max: ValueError");  SNK_GC();
@@ -140,11 +140,10 @@ SNK_SMALL void note(str s)
 void exits()
 {
     SNK_DEF("exits", 64, void);
-    SNK_ROOTS((py::stack<Quiet>) quiet_obj, (py::shadow::ErasedWide) held);
 
-    py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
-    {
-        auto&& held = quiet_obj.make();  SNK_KEEP(held); SNK_GC();
+    py::stack<Quiet> quiet_obj;
+    {  SNK_ROOTS(quiet_obj);
+        auto&& held = quiet_obj.make();  SNK_GC();
         SNK_WITH(held, 65, void) {
             py::print("in");  SNK_GC();
         } SNK_END_WITH
@@ -157,7 +156,7 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 69, void);
 
-    key_raises::sorts();  SNK_CHECK_GC(70);
+    key_raises::sorts();  SNK_CHECK(70);
     key_raises::exits();  SNK_CHECK(71);
 }
 
@@ -166,7 +165,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    key_raises::main();  SNK_CHECK_GC(74);
+    key_raises::main();  SNK_CHECK(74);
 }
 
 // The module's initialisation (key_raises.py's top): it runs once, at the first import of the

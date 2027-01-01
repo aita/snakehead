@@ -6,8 +6,8 @@ class Item: heap
   field held: list[Item]
   def __init__(value: int, held: list[Item]) -> None: noalloc; escapes value, held
 def total(items: list[Item]) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
-def nest(depth: int, width: int) -> list[Item]: may raise KeyboardInterrupt, RecursionError; may allocate
-def main() -> None: may raise KeyboardInterrupt, RecursionError, ValueError; may allocate
-def $init() -> None: may raise KeyboardInterrupt, RecursionError, ValueError; may allocate
-def $start() -> None: may raise KeyboardInterrupt, RecursionError, ValueError; may allocate
+def nest(depth: int, width: int) -> list[Item]: may raise KeyboardInterrupt, IndexError, RecursionError; may allocate
+def main() -> None: may raise KeyboardInterrupt, IndexError, RecursionError, ValueError; may allocate
+def $init() -> None: may raise KeyboardInterrupt, IndexError, RecursionError, ValueError; may allocate
+def $start() -> None: may raise KeyboardInterrupt, IndexError, RecursionError, ValueError; may allocate
 cpp-interface 0b69a7ab51c9ca789c2d7fef2008eb02

@@ -87,7 +87,7 @@ str snk_h_cached_RepoZd_load(std::int64_t how, Repo* self, std::int64_t k)
     SNK_LIB_FRAME(str);
 
     std::tuple<Int, Repo*, Int> key = std::tuple<Int, Repo*, Int>{how, self, k};
-            SNK_ROOTS_IN(py::ctx(), self, key, (str) item_1);
+            SNK_ROOTS_IN(py::ctx(), self, key);
 
     if (identity_keys::snk_h_cache_RepoZd_load.contains(key)) {
         identity_keys::snk_h_hits_RepoZd_load += 1;
@@ -97,7 +97,6 @@ str snk_h_cached_RepoZd_load(std::int64_t how, Repo* self, std::int64_t k)
         // L12: cache
         str item_1{};
         SNK_REQUIRE(identity_keys::snk_h_cache_RepoZd_load.item(key, item_1), 12);
-                SNK_KEEP(item_1);
         return item_1;
     }
 
@@ -125,7 +124,7 @@ str snk_h_value_RepoZd_load(Repo* self, std::int64_t k)
 // L12: def load(self, k: int) -> str:
 ::snk::functools::CacheInfo* snk_h_info_RepoZd_load()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(),
             identity_keys::snk_h_hits_RepoZd_load, identity_keys::snk_h_misses_RepoZd_load,
             Optional<Int>{py::nothing}, py::len(identity_keys::snk_h_cache_RepoZd_load));
 }
@@ -178,7 +177,7 @@ void snk_h_value_RepoZd_note(Repo* self)
 // L17: def note(self) -> "None":
 ::snk::functools::CacheInfo* snk_h_info_RepoZd_note()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(),
             identity_keys::snk_h_hits_RepoZd_note, identity_keys::snk_h_misses_RepoZd_note,
             Optional<Int>{py::nothing}, py::len(identity_keys::snk_h_cache_RepoZd_note));
 }
@@ -197,26 +196,25 @@ void snk_h_clear_RepoZd_note()
 void main()
 {
     SNK_DEF("main", 42, void);
-    SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Repo>) repo_obj, (py::shadow::ErasedWide) held,
-            (str) cached_RepoZd_load_1, (str) cached_RepoZd_load_2, (str) cached_RepoZd_load_3,
-            (str) cached_RepoZd_load_4, (str) cached_RepoZd_load_5,
-            (::snk::functools::CacheInfo*) snk_u_2, (Int) snk_u_3, (dict<Node*, Int>) seen,
-            (list<Node*>) comp, (list<Node*>) nodes, (Node*) counted50_16,
-            (py::shadow::ErasedWide) held_2, (Node*) counted52_39, (py::shadow::ErasedWide) held_3,
-            (Int) item_1, (set<Node*>) s, (Int) snk_u_4, (Node*) item_6,
-            (dict<std::pair<Int, str>, Int>) t, (set<Repo*>) pairs, (Int) snk_u_6,
-            (dict<Box<Int>*, str>) boxes, (py::shadow::ErasedWide) held_4);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    py::stack<Repo> repo_obj;  SNK_KEEP(repo_obj);
-    auto held = std::tuple<Repo*, Repo*, Sub*>{py::init(py::make<Repo>(), "a"),
-            py::init(py::make<Repo>(), "a"), py::init(py::make<Sub>(), "s")};  SNK_KEEP(held);
-    auto& [a, b, c] = held;
+    py::stack<Node> node_obj;
+    py::stack<Repo> repo_obj;
+    Repo* a = py::init(py::make<Repo>(), "a");
+    Repo* b = py::init(py::make<Repo>(), "a");
+    Sub* c = py::init(py::make<Sub>(), "s");
+            SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Repo>) repo_obj, a, b, c,
+                    (str) cached_RepoZd_load_1, (str) cached_RepoZd_load_2,
+                    (str) cached_RepoZd_load_3, (str) cached_RepoZd_load_4,
+                    (str) cached_RepoZd_load_5, (::snk::functools::CacheInfo*) snk_u_2,
+                    (Int) snk_u_3, (dict<Node*, Int>) seen, (list<Node*>) nodes, (Int) i_2,
+                    (Int) item_1, (set<Node*>) s, (Int) snk_u_4, (Node*) item_6,
+                    (dict<std::pair<Int, str>, Int>) t, (set<Repo*>) pairs, (Int) snk_u_6,
+                    (dict<Box<Int>*, str>) boxes, (Box<Int>*) x, (Box<Int>*) y);
     // L44: print(
     //          a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
     //      )
     str cached_RepoZd_load_1 = identity_keys::snk_h_cached_RepoZd_load(3, a, 1);
-            SNK_KEEP(cached_RepoZd_load_1); SNK_CHECK_GC(45);
+            SNK_KEEP(cached_RepoZd_load_1); SNK_CHECK(45);
     str cached_RepoZd_load_2 = identity_keys::snk_h_cached_RepoZd_load(3, a, 1);
             SNK_KEEP(cached_RepoZd_load_2); SNK_CHECK(45);
     str cached_RepoZd_load_3 = identity_keys::snk_h_cached_RepoZd_load(3, b, 1);
@@ -245,27 +243,27 @@ void main()
     Int forget_1 = a->forget();  SNK_CHECK(47);
     py::print(snk_u_2, snk_u_3, forget_1);  SNK_DROP(snk_u_2); SNK_CHECK_GC(47);
     dict<Node*, Int> seen;  SNK_KEEP(seen);
-    list<Node*> comp = list<Node*>::to_fill();  SNK_KEEP(comp);
-    for (std::int64_t ZuZu49_12 = 0; ZuZu49_12 < 1000; ) {  SNK_GC_POLL(49);
+    list<Node*> comp = list<Node*>::to_fill();
+    for (std::int64_t ZuZu49_12 = 0; ZuZu49_12 < 1000; ) {  SNK_GC_WITH(comp); SNK_POLL(49);
         const std::int64_t ZuZu49_12_end_1 = py::range_block_end(ZuZu49_12, 1000, 1);
-        for (; ZuZu49_12 < ZuZu49_12_end_1; ZuZu49_12++) {  SNK_GC();
+        for (; ZuZu49_12 < ZuZu49_12_end_1; ZuZu49_12++) {  SNK_GC_WITH(comp);
             comp.append(py::make<Node>());
         }
     }
-    list<Node*> nodes = comp;  SNK_KEEP(nodes); SNK_DROP(comp);
+    list<Node*> nodes = comp;  SNK_KEEP(nodes);
     std::int64_t count50_16 = 0;
-    for (Node* counted50_16 : nodes) {  SNK_KEEP(counted50_16); SNK_GC_POLL(50);
-        auto held_2 = std::pair<Int, Node*>{count50_16, counted50_16};  SNK_KEEP(held_2);
-        auto& [i, n] = held_2;
+    for (Node* counted50_16 : nodes) {  SNK_GC_WITH(counted50_16); SNK_POLL(50);
+        Int i = py::small(count50_16);
+        Node* n = counted50_16;
         count50_16 += 1;
         seen.set(n, i);
     }
     // L52: print(all(seen[n] == i for i, n in enumerate(nodes)), Node() in seen, len(seen))
     bool comp_2 = true;
     std::int64_t count52_39 = 0;
-    for (Node* counted52_39 : nodes) {  SNK_KEEP(counted52_39); SNK_GC_POLL(52);
-        auto held_3 = std::pair<Int, Node*>{count52_39, counted52_39};  SNK_KEEP(held_3);
-        auto& [i_2, n_2] = held_3;
+    for (Node* counted52_39 : nodes) {  SNK_GC_WITH(counted52_39); SNK_POLL(52);
+        Int i_2 = py::small(count52_39);  SNK_KEEP(i_2);
+        Node* n_2 = counted52_39;
         count52_39 += 1;
         Int item_1{};
         SNK_REQUIRE(seen.item(n_2, item_1), 52);  SNK_KEEP(item_1);
@@ -274,6 +272,7 @@ void main()
             break;
         }
     }
+            SNK_KEEP(node_obj);
     py::print(comp_2, seen.contains(node_obj.make()), py::len(seen));  SNK_GC();
     // L53: s = {nodes[0], nodes[1], nodes[0]}
     Node* item_2 = nullptr;
@@ -295,21 +294,20 @@ void main()
     py::print(snk_u_4, snk_u_5, s.contains(item_6));  SNK_DROP(item_6, s); SNK_GC();
     dict<std::pair<Int, str>, Int> t =
             dict<std::pair<Int, str>, Int>{{std::pair<Int, str>{1, "a"}, 2}};  SNK_KEEP(t);
-    set<Repo*> pairs = set<Repo*>{a, b, c};  SNK_KEEP(pairs);
+    set<Repo*> pairs = set<Repo*>{a, b, c};  SNK_KEEP(pairs); SNK_DROP(b, c);
     // L58: print(len(pairs), a in pairs, Repo("a") in pairs, t[(1, "a")])
     Int snk_u_6 = py::len(pairs);  SNK_KEEP(snk_u_6);
-    bool snk_u_7 = pairs.contains(a);  SNK_GC();
+    bool snk_u_7 = pairs.contains(a);  SNK_GC(); SNK_KEEP(repo_obj);
     bool snk_u_8 = pairs.contains(py::init(repo_obj.make(), "a"));  SNK_DROP(pairs); SNK_GC();
     Int item_7{};
-    SNK_REQUIRE(t.item(std::pair<Int, str>{1, "a"}, item_7), 58);  SNK_DROP(t);
+    SNK_REQUIRE(t.item(std::pair<Int, str>{1, "a"}, item_7), 58);  SNK_DROP(a, t);
     py::print(snk_u_6, snk_u_7, snk_u_8, item_7);  SNK_CHECK_GC(58);
     dict<Box<Int>*, str> boxes;  SNK_KEEP(boxes);
-    auto held_4 = std::pair<Box<Int>*, Box<Int>*>{py::init(py::make<Box<Int>>(), 1),
-            py::init(py::make<Box<Int>>(), 1)};  SNK_KEEP(held_4);
-    auto& [x, y] = held_4;
+    Box<Int>* x = py::init(py::make<Box<Int>>(), 1);  SNK_KEEP(x);
+    Box<Int>* y = py::init(py::make<Box<Int>>(), 1);  SNK_KEEP(y);
     boxes.set(x, "x");
     py::print(boxes.contains(x), boxes.contains(y), boxes.get(y, "none"));
-            SNK_DROP(boxes); SNK_CHECK_GC(62);
+            SNK_DROP(boxes, x, y); SNK_CHECK_GC(62);
     SNK_TRY {
         seen.erase(py::make<Node>());  SNK_CHECK_GC(64);
     } SNK_EXCEPT(KeyError) {

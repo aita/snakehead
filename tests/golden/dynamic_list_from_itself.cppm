@@ -33,6 +33,12 @@ struct Widget : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int number, list<Int> before, list<Widget*> parts);
+    inline void init_fresh_(Int number, list<Int> before, list<Widget*> parts)
+    {
+        this->number = py::stored_fresh<Int>(this, number);
+        this->before = py::stored_fresh<list<Int>>(this, before);
+        this->parts = py::stored_fresh<list<Widget*>>(this, parts);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -104,6 +110,7 @@ Any flags(Int n);
 
 // L93: max(seen) + 2 if seen else 1
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any _value);
 
     void trace_fields(py::Tracer&) const;

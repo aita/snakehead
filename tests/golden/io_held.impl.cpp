@@ -38,12 +38,9 @@ constexpr const char* snk_file_ = "io_held.py";
 void show(str path, bytes data, list<Int> sizes, str encoding, Optional<str> newline)
 {
     SNK_DEF("show", 8, void);
-    SNK_ROOTS(path, data, sizes, encoding, newline,
-            (
-            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-            ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>) open_1,
-            (::snk::io::BufferedWriter*) tmp_1, (::snk::io::BufferedWriter*) f,
-            (::snk::io::TextIOWrapper*) tmp_2, (::snk::io::TextIOWrapper*) t, (Int) n, (str) got);
+    SNK_ROOTS(path, data, sizes, encoding, newline, (::snk::io::BufferedWriter*) tmp_1,
+            (::snk::io::BufferedWriter*) f, (::snk::io::TextIOWrapper*) tmp_2,
+            (::snk::io::TextIOWrapper*) t, (Int) n, (str) got);
 
     // L9: with open(path, "wb") as f:
     //         f.write(data)
@@ -51,12 +48,11 @@ void show(str path, bytes data, list<Int> sizes, str encoding, Optional<str> new
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 =
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
             std::in_place_index<2>, path}, "wb", -1, Optional<str>{py::nothing},
-            Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);
-            SNK_KEEP(open_1); SNK_CHECK_GC(9);
+            Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);  SNK_CHECK(9);
     ::snk::io::BufferedWriter* tmp_1 =
             py::overload_member<2>(open_1, "open", "BufferedWriter",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1); SNK_DROP(open_1); SNK_CHECK_GC(9);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
     SNK_WITH(tmp_1, 9, ::snk::io::BufferedWriter* f) {
                 SNK_KEEP(f);
         f->write(data);  SNK_CHECK(10);
@@ -117,15 +113,13 @@ void show(str path, bytes data, list<Int> sizes, str encoding, Optional<str> new
 void main()
 {
     SNK_DEF("main", 21, void);
-    SNK_ROOTS((py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj,
-            (bytes) long_, (::snk::tempfile::TemporaryDirectory*) temporarydirectory_1, (str) d,
-            (str) path, (py::shadow::ErasedWide) held, (Optional<str>) newline,
-            (py::shadow::ErasedWide) held_2, (::snk::io::TextIOWrapper*) tmp_1,
-            (::snk::io::TextIOWrapper*) p, (str) readline_1, (str) snk_u, (str) snk_u_1);
 
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
-            SNK_KEEP(temporarydirectory_obj);
-    bytes long_ = py::bytes_literal<"x">() * 8191;  SNK_KEEP(long_); SNK_GC();
+    bytes long_ = py::bytes_literal<"x">() * 8191;  SNK_GC_WITH(long_);
+            SNK_ROOTS(temporarydirectory_obj, long_, (str) d, (str) path,
+                    (py::shadow::ErasedWide) held, (Optional<str>) newline,
+                    (py::shadow::ErasedWide) held_2, (::snk::io::TextIOWrapper*) tmp_1,
+                    (::snk::io::TextIOWrapper*) p, (str) readline_1, (str) snk_u);
     // L23: with tempfile.TemporaryDirectory() as d:
     //          path = os.path.join(d, "held")
     //          for newline in (None, "", "\n", "\r", "\r\n"):
@@ -148,8 +142,7 @@ void main()
             py::init_rooted(temporarydirectory_obj.make(), Optional<str>{py::nothing},
             Optional<str>{py::nothing},
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
-            std::in_place_index<2>}, false, true);
-            SNK_KEEP(temporarydirectory_1); SNK_CHECK_GC(23);
+            std::in_place_index<2>}, false, true);  SNK_CHECK_GC(23);
     SNK_WITH(temporarydirectory_1, 23, str d) {
                 SNK_KEEP(d);
         str path = ::snk::os::path::join(
@@ -204,13 +197,13 @@ void main()
             }
         }
         io_held::show(path, py::bytes_literal<"\357\273\277\015\343\201">(), list<Int>{-1, -1},
-                "utf-8-sig", Optional<str>{py::nothing});  SNK_CHECK_GC(39);
+                "utf-8-sig", Optional<str>{py::nothing});  SNK_CHECK(39);
         io_held::show(path, py::bytes_literal<"\357\273">(), list<Int>{-1, -1}, "utf-8-sig",
-                Optional<str>{py::nothing});  SNK_DROP(path); SNK_CHECK_GC(40);
+                Optional<str>{py::nothing});  SNK_DROP(path); SNK_CHECK(40);
     } SNK_END_WITH  SNK_DROP(long_); SNK_PASS();
     auto held_2 = ::snk::os::pipe();  SNK_KEEP(held_2);
     auto& [r, w] = held_2;  SNK_CHECK(41);
-    ::snk::os::write(w, py::bytes_literal<"hi\012">());  SNK_CHECK_GC(42);
+    ::snk::os::write(w, py::bytes_literal<"hi\012">());  SNK_CHECK(42);
     // L43: with open(r) as p:
     //          print(repr(p.readline(0)))
     //          os.write(w, b"more\n")
@@ -230,14 +223,14 @@ void main()
         // L44: print(repr(p.readline(0)))
         str readline_1 = p->readline(0);  SNK_KEEP(readline_1); SNK_CHECK(44);
         py::print(py::repr(readline_1));  SNK_DROP(readline_1); SNK_CHECK_GC(44);
-        ::snk::os::write(w, py::bytes_literal<"more\012">());  SNK_CHECK_GC(45);
+        ::snk::os::write(w, py::bytes_literal<"more\012">());  SNK_CHECK(45);
         ::snk::os::close(w);  SNK_CHECK(46);
         // L47: print(repr(p.readline()), repr(p.read()))
         str readline_2 = p->readline(-1);  SNK_CHECK(47);
         str snk_u = py::repr(readline_2);  SNK_KEEP(snk_u); SNK_GC();
         str read_1 = p->read(Optional<Int>{py::some, -1});  SNK_CHECK(47);
-        str snk_u_1 = py::repr(read_1);  SNK_KEEP(snk_u_1); SNK_GC();
-        py::print(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(47);
+        str snk_u_1 = py::repr(read_1);  SNK_GC_WITH(snk_u_1);
+        py::print(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK_GC(47);
     } SNK_END_WITH  SNK_PASS();
 }
 
@@ -248,7 +241,7 @@ void snk_h_top()
 
     ::snk::io::snk_h_init();
 
-    ::snk::os::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::os::snk_h_init();  SNK_CHECK(4);
     ::snk::tempfile::snk_h_init();  SNK_CHECK(5);
 
     io_held::main();  SNK_CHECK(50);

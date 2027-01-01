@@ -35,21 +35,19 @@ constexpr const char* snk_file_ = "mmap_two_maps.py";
 void main()
 {
     SNK_DEF("main", 7, void);
-    SNK_ROOTS((py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj,
-            (::snk::tempfile::TemporaryDirectory*) temporarydirectory_1, (str) d, (str) path,
-            (::snk::io::BufferedWriter*) tmp_1, (::snk::io::BufferedWriter*) out_,
-            (::snk::io::BufferedRandom*) tmp_2, (::snk::io::BufferedRandom*) f, (Int) fileno_1,
-            (::snk::mmap::mmap*) a, (Int) fileno_2, (::snk::mmap::mmap*) b, (Int) fileno_3,
-            (::snk::mmap::mmap*) c, (Int) tmp_3, (Int) tmp_4, (Int) tmp_5, (Int) tmp_6, (Int) tmp_7,
-            (Int) tmp_8, (::snk::snakehead_memoryview::memoryview*) memoryview_1,
-            (::snk::snakehead_memoryview::memoryview*) v,
-            (::snk::snakehead_memoryview::memoryview*) memoryview_2,
-            (::snk::snakehead_memoryview::memoryview*) w, (Int) _item_1,
-            (::snk::snakehead_slice::slice*) slice_1, (bytes) tmp_9, (py::shadow::ErasedWide) held,
-            (::snk::mmap::mmap*) m);
 
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
-            SNK_KEEP(temporarydirectory_obj);
+            SNK_ROOTS(temporarydirectory_obj, (str) d, (str) path,
+                    (::snk::io::BufferedWriter*) tmp_1, (::snk::io::BufferedWriter*) out_,
+                    (::snk::io::BufferedRandom*) tmp_2, (::snk::io::BufferedRandom*) f,
+                    (Int) fileno_1, (::snk::mmap::mmap*) a, (Int) fileno_2, (::snk::mmap::mmap*) b,
+                    (Int) fileno_3, (::snk::mmap::mmap*) c, (Int) tmp_3, (Int) tmp_4, (Int) tmp_6,
+                    (Int) tmp_7, (::snk::snakehead_memoryview::memoryview*) memoryview_1,
+                    (::snk::snakehead_memoryview::memoryview*) v,
+                    (::snk::snakehead_memoryview::memoryview*) memoryview_2,
+                    (::snk::snakehead_memoryview::memoryview*) w, (Int) _item_1,
+                    (::snk::snakehead_slice::slice*) slice_1, (bytes) tmp_9,
+                    (py::shadow::ErasedWide) held, (::snk::mmap::mmap*) m);
     // L8: with tempfile.TemporaryDirectory() as d:
     //         path = os.path.join(d, "x")
     //         with open(path, "wb") as out:
@@ -71,7 +69,7 @@ void main()
             py::init_rooted(temporarydirectory_obj.make(), Optional<str>{py::nothing},
             Optional<str>{py::nothing},
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
-            std::in_place_index<2>}, false, true);  SNK_KEEP(temporarydirectory_1); SNK_CHECK_GC(8);
+            std::in_place_index<2>}, false, true);  SNK_CHECK_GC(8);
     SNK_WITH(temporarydirectory_1, 8, str d) {
                 SNK_KEEP(d);
         str path = ::snk::os::path::join(
@@ -93,7 +91,7 @@ void main()
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
         SNK_WITH(tmp_1, 10, ::snk::io::BufferedWriter* out_) {
                     SNK_KEEP(out_);
-            out_->write(py::bytes_literal<"hello\012world\012abc">());  SNK_CHECK_GC(11);
+            out_->write(py::bytes_literal<"hello\012world\012abc">());  SNK_CHECK(11);
         } SNK_END_WITH  SNK_PASS();
         // L12: with open(path, "r+b") as f:
         //          a = mmap.mmap(f.fileno(), 0)
@@ -125,17 +123,17 @@ void main()
             Int fileno_1 = f->fileno();  SNK_KEEP(fileno_1); SNK_CHECK(13);
             ::snk::mmap::mmap* a = py::init_rooted(py::make<::snk::mmap::mmap>(), fileno_1, 0,
                     Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
-                    ::snk::mmap::ACCESS_DEFAULT, 0);  SNK_KEEP(a); SNK_CHECK_GC(13);
+                    ::snk::mmap::ACCESS_DEFAULT, 0);  SNK_KEEP(a); SNK_CHECK(13);
             // L14: b = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
             Int fileno_2 = f->fileno();  SNK_KEEP(fileno_2); SNK_CHECK(14);
             ::snk::mmap::mmap* b = py::init_rooted(py::make<::snk::mmap::mmap>(), fileno_2, 0,
                     Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
-                    ::snk::mmap::ACCESS_READ, 0);  SNK_KEEP(b); SNK_CHECK_GC(14);
+                    ::snk::mmap::ACCESS_READ, 0);  SNK_KEEP(b); SNK_CHECK(14);
             // L15: c = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_COPY)
             Int fileno_3 = f->fileno();  SNK_KEEP(fileno_3); SNK_CHECK(15);
             ::snk::mmap::mmap* c = py::init_rooted(py::make<::snk::mmap::mmap>(), fileno_3, 0,
                     Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
-                    ::snk::mmap::ACCESS_COPY, 0);  SNK_KEEP(c); SNK_CHECK_GC(15);
+                    ::snk::mmap::ACCESS_COPY, 0);  SNK_KEEP(c); SNK_CHECK(15);
             a->snk_u_ZuZusetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
                     std::in_place_index<0>, 0},
                     std::variant<bytes, Int>{std::in_place_index<1>, 90});  SNK_CHECK(16);
@@ -154,7 +152,7 @@ void main()
                     c->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
                     std::in_place_index<0>, 0});  SNK_CHECK(17);
             Int tmp_5 = py::overload_member<1>(_getitem_3, "mmap.__getitem__", "int", "bytes|int");
-                    SNK_KEEP(tmp_5); SNK_CHECK_GC(17);
+                    SNK_CHECK(17); SNK_GC_WITH(tmp_5);
             py::print(tmp_3, tmp_4, tmp_5);  SNK_CHECK_GC(17);
             c->snk_u_ZuZusetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
                     std::in_place_index<0>, 0},
@@ -174,7 +172,7 @@ void main()
                     c->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
                     std::in_place_index<0>, 0});  SNK_CHECK(19);
             Int tmp_8 = py::overload_member<1>(_getitem_6, "mmap.__getitem__", "int", "bytes|int");
-                    SNK_KEEP(tmp_8); SNK_CHECK_GC(19);
+                    SNK_CHECK(19); SNK_GC_WITH(tmp_8);
             py::print(tmp_6, tmp_7, tmp_8);  SNK_CHECK_GC(19);
             // L20: with memoryview(b) as v, memoryview(a) as w:
             //          w[1:3] = b"--"
@@ -183,7 +181,7 @@ void main()
                     py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
                     std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
                     ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<0>, b});
-                    SNK_KEEP(memoryview_1); SNK_CHECK_GC(20);
+                    SNK_KEEP(memoryview_1); SNK_CHECK(20);
             SNK_WITH(memoryview_1, 20, ::snk::snakehead_memoryview::memoryview* v) {
                         SNK_KEEP(v);
                 // L20: with memoryview(b) as v, memoryview(a) as w:
@@ -193,13 +191,13 @@ void main()
                         py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
                         std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
                         ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<0>, a});
-                        SNK_KEEP(memoryview_2); SNK_CHECK_GC(20);
+                        SNK_KEEP(memoryview_2); SNK_CHECK(20);
                 SNK_WITH(memoryview_2, 20, ::snk::snakehead_memoryview::memoryview* w) {
                             SNK_KEEP(w);
                     w->_put_part(Optional<Int>{py::some, 1}, Optional<Int>{py::some, 3},
                             std::variant<bytearray, bytes,
                             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>,
-                            py::bytes_literal<"--">()});  SNK_CHECK_GC(21);
+                            py::bytes_literal<"--">()});  SNK_CHECK(21);
                     // L22: print(v[1], b[:], v == w)
                     Int _item_1 = v->_item(1);  SNK_KEEP(_item_1); SNK_CHECK(22);
                     ::snk::snakehead_slice::slice* slice_1 =
@@ -232,7 +230,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::snakehead_memoryview::snk_h_init();  SNK_GC();
+    ::snk::snakehead_memoryview::snk_h_init();
     ::snk::io::snk_h_init();
     ::snk::mmap::snk_h_init();  SNK_CHECK(2);
     ::snk::os::snk_h_init();  SNK_CHECK(3);

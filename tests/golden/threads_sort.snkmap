@@ -2,16 +2,17 @@ snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
 56 92 class Lock:
 96 577 class Thread:
-197 664 def run() -> None:
-211 665 function(a, b)
-222 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
-224 664 def run() -> None:
-225 666 return run
-229 676 def run() -> None:
-245 677 function(a, b, c, d)
-260 675 def _call4[A, B, C, D](function: Callable[[A, B, C, D], None], a: A, b: B, c: C, d: D) -> Callable[[], None]:
-263 676 def run() -> None:
-264 678 return run
+156 34 def get_ident() -> int:
+200 664 def run() -> None:
+214 665 function(a, b)
+225 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+227 664 def run() -> None:
+228 666 return run
+232 676 def run() -> None:
+248 677 function(a, b, c, d)
+263 675 def _call4[A, B, C, D](function: Callable[[A, B, C, D], None], a: A, b: B, c: C, d: D) -> Callable[[], None]:
+266 676 def run() -> None:
+267 678 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0
@@ -41,49 +42,48 @@ file threading.impl.cpp ../../stdlib/threading.py
 166 619 def join(self, timeout: float | None = None) -> None:
 170 626 if self._started == 0:
 172 627 raise RuntimeError("cannot join thread before it is started")
-175 628 if self._ident == get_ident():
-177 629 raise RuntimeError("cannot join current thread")
-180 630 if timeout is None:
-181 631 _thread_join(self, -1.0)
-183 633 _check_range(timeout)
-184 634 _thread_join(self, max(timeout, 0.0))
-190 637 def ident(self) -> int | None:
-192 639 ident = self._ident
-193 640 return ident if ident != 0 else None
-198 642 def is_alive(self) -> bool:
-200 644 return self._started != 0 and not _thread_done(self)
-206 34 def get_ident() -> int:
-216 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-226 49 def _lock_release(lock: Lock) -> None: ...
-234 53 def _lock_locked(lock: Lock) -> bool: ...
-240 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-248 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-258 70 def _thread_done(thread: Thread) -> bool: ...
-264 74 def _isnan(x: float) -> bool: ...
-270 77 def _check_range(timeout: float) -> None:
-274 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-276 79 raise ValueError("Invalid value NaN (not a number)")
-279 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-282 81 raise OverflowError("timestamp out of range for platform time_t")
-288 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-292 85 _check_range(timeout)
-293 86 if not blocking and timeout != -1.0:
-295 87 raise ValueError("can't specify a timeout for a non-blocking call")
-298 88 if timeout < 0 and timeout != -1.0:
-300 89 raise ValueError("timeout value must be a non-negative number")
-306 567 def _newname(target: str) -> str:
-311 569 with _counter_lock:
-314 570 _counter += 1
-316 571 n = _counter
-l 313 317
-319 569 with _counter_lock:
-320 572 if target != "":
-322 573 return f"Thread-{n} ({target})"
-327 574 return f"Thread-{n}"
-336 30 TIMEOUT_MAX: float = 9223372036.0
-340 400 _counter_lock = Lock()
-342 401 _counter: int = 0
-347 30 TIMEOUT_MAX: float = 9223372036.0
+176 628 if self._ident == get_ident():
+178 629 raise RuntimeError("cannot join current thread")
+181 630 if timeout is None:
+182 631 _thread_join(self, -1.0)
+184 633 _check_range(timeout)
+185 634 _thread_join(self, max(timeout, 0.0))
+191 637 def ident(self) -> int | None:
+193 639 ident = self._ident
+194 640 return ident if ident != 0 else None
+199 642 def is_alive(self) -> bool:
+201 644 return self._started != 0 and not _thread_done(self)
+209 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+219 49 def _lock_release(lock: Lock) -> None: ...
+227 53 def _lock_locked(lock: Lock) -> bool: ...
+233 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+241 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+251 70 def _thread_done(thread: Thread) -> bool: ...
+257 74 def _isnan(x: float) -> bool: ...
+263 77 def _check_range(timeout: float) -> None:
+267 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+269 79 raise ValueError("Invalid value NaN (not a number)")
+272 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+275 81 raise OverflowError("timestamp out of range for platform time_t")
+281 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+285 85 _check_range(timeout)
+286 86 if not blocking and timeout != -1.0:
+288 87 raise ValueError("can't specify a timeout for a non-blocking call")
+291 88 if timeout < 0 and timeout != -1.0:
+293 89 raise ValueError("timeout value must be a non-negative number")
+299 567 def _newname(target: str) -> str:
+304 569 with _counter_lock:
+307 570 _counter += 1
+309 571 n = _counter
+l 306 310
+312 569 with _counter_lock:
+313 572 if target != "":
+315 573 return f"Thread-{n} ({target})"
+320 574 return f"Thread-{n}"
+329 30 TIMEOUT_MAX: float = 9223372036.0
+333 400 _counter_lock = Lock()
+335 401 _counter: int = 0
+340 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_sort.cppm threads_sort.py
 0 84 main()
 29 5 class Item:
@@ -102,59 +102,59 @@ f 28 33 6 __init__
 f 37 42 12 __init__
 44 20 xs.sort(key=lambda x: (x.n * (i + 1)) % 53)
 51 17 def sorts(xs: list[Item], rounds: int) -> None:
-61 18 for i in range(rounds):
+60 18 for i in range(rounds):
 76 19 try:
 77 20 xs.sort(key=lambda x: (x.n * (i + 1)) % 53)
 l 77 78
 l 79 79
-86 18 for i in range(rounds):
-87 19 try:
-88 20 xs.sort(key=lambda x: (x.n * (i + 1)) % 53)
-l 88 89
-l 90 90
-f 52 94 17 sorts
-97 25 def reads(xs: list[Item], rounds: int, lock: Lock, out: list[int]) -> None:
-101 26 wrong = 0
-102 27 made: list[str] = []
-103 28 for i in range(rounds):
-124 29 for x in xs.copy():
-129 30 if x.word != f"w{x.n}":
-132 31 wrong += 1
-138 32 made.append("m" * (i % 50))
-146 29 for x in xs.copy():
-151 30 if x.word != f"w{x.n}":
-154 31 wrong += 1
-160 32 made.append("m" * (i % 50))
-166 33 with lock:
-167 34 out.append(wrong)
-l 166 168
-f 98 169 25 reads
-172 37 def publishes(shelf: Shelf, xs: list[Item], x: Item) -> int:
-174 38 if len(shelf.lists) == 0:
-175 39 shelf.lists.append(xs)
-177 40 return -x.n
-181 43 def churn(rounds: int) -> int:
-185 44 kept: list[list[int]] = []
-186 45 for i in range(rounds):
-190 46 kept.append([i, i + 1])
-191 47 if len(kept) > 50:
-192 48 kept.clear()
-196 49 return len(kept)
-f 182 197 43 churn
-199 56 mine.sort(key=lambda x: publishes(shelf, mine, x))
-f 200 204 56 <lambda>
-207 52 def own(shelf: Shelf, rounds: int) -> None:
+87 18 for i in range(rounds):
+88 19 try:
+89 20 xs.sort(key=lambda x: (x.n * (i + 1)) % 53)
+l 89 90
+l 91 91
+f 52 95 17 sorts
+98 25 def reads(xs: list[Item], rounds: int, lock: Lock, out: list[int]) -> None:
+102 26 wrong = 0
+103 27 made: list[str] = []
+104 28 for i in range(rounds):
+125 29 for x in xs.copy():
+130 30 if x.word != f"w{x.n}":
+133 31 wrong += 1
+139 32 made.append("m" * (i % 50))
+147 29 for x in xs.copy():
+152 30 if x.word != f"w{x.n}":
+155 31 wrong += 1
+161 32 made.append("m" * (i % 50))
+167 33 with lock:
+168 34 out.append(wrong)
+l 167 169
+f 99 170 25 reads
+173 37 def publishes(shelf: Shelf, xs: list[Item], x: Item) -> int:
+175 38 if len(shelf.lists) == 0:
+176 39 shelf.lists.append(xs)
+178 40 return -x.n
+182 43 def churn(rounds: int) -> int:
+186 44 kept: list[list[int]] = []
+187 45 for i in range(rounds):
+191 46 kept.append([i, i + 1])
+192 47 if len(kept) > 50:
+193 48 kept.clear()
+197 49 return len(kept)
+f 183 198 43 churn
+200 56 mine.sort(key=lambda x: publishes(shelf, mine, x))
+f 201 205 56 <lambda>
+208 52 def own(shelf: Shelf, rounds: int) -> None:
 217 53 for _ in range(rounds):
 231 54 mine = [Item(i) for i in range(40)]
 240 55 shelf.lists.clear()
 242 56 mine.sort(key=lambda x: publishes(shelf, mine, x))
 245 57 churn(200)
-252 54 mine = [Item(i) for i in range(40)]
-262 55 shelf.lists.clear()
-264 56 mine.sort(key=lambda x: publishes(shelf, mine, x))
-267 57 churn(200)
-f 208 271 52 own
-274 60 def main() -> None:
+254 54 mine = [Item(i) for i in range(40)]
+264 55 shelf.lists.clear()
+266 56 mine.sort(key=lambda x: publishes(shelf, mine, x))
+269 57 churn(200)
+f 209 273 52 own
+276 60 def main() -> None:
 288 61 shelf = Shelf()
 289 62 shelf.items = [Item(i) for i in range(200)]
 299 63 lock = Lock()
@@ -166,16 +166,16 @@ f 208 271 52 own
 339 69 for t in ts:
 341 70 t.join()
 345 71 print(out, all(x.word == f"w{x.n}" for x in shelf.items))
-361 73 other = Shelf()
-363 74 t = Thread(target=own, args=(other, 20))
-367 75 t.start()
-368 76 churn(20000)
-369 77 t.join()
-370 78 churn(20000)
-372 79 last = other.lists[0]
-376 80 print(len(last), last[0].word, last[-1].word, all(x.word == f"w{x.n}" for x in last))
-f 275 396 60 main
-399 1 """list.sort(key=) on a list that other threads use, or that its key function makes shared."""
-f 400 404 1 <module>
-419 60 def main() -> None:
-424 84 main()
+360 73 other = Shelf()
+362 74 t = Thread(target=own, args=(other, 20))
+366 75 t.start()
+367 76 churn(20000)
+368 77 t.join()
+369 78 churn(20000)
+371 79 last = other.lists[0]
+375 80 print(len(last), last[0].word, last[-1].word, all(x.word == f"w{x.n}" for x in last))
+f 277 395 60 main
+398 1 """list.sort(key=) on a list that other threads use, or that its key function makes shared."""
+f 399 403 1 <module>
+418 60 def main() -> None:
+423 84 main()

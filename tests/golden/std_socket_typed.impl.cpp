@@ -54,14 +54,12 @@ void serve(::snk::socket::socket* srv)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((::snk::socket::socket*) create_server_1, (fn<void()>) _call1_1,
-            (::snk::threading::Thread*) thread_1, (tuple_of<Any>) tmp_1, (Int) tmp_2,
-            (::snk::socket::socket*) create_connection_1, (bytes) recv_2,
+    SNK_ROOTS((fn<void()>) _call1_1, (Int) tmp_2, (bytes) recv_2,
             (::snk::snakehead_sockets::AddressFamily) family_1,
             (::snk::snakehead_sockets::AddressFamily) family_2, (str) snk_u,
-            (::snk::snakehead_sockets::SocketKind) type_1, (str) tmp_3);
+            (::snk::snakehead_sockets::SocketKind) type_1);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
     ::snk::socket::snk_h_init();  SNK_CHECK(2);
     ::snk::socket::_snk_on_this_system();  SNK_CHECK(2);
 
@@ -69,19 +67,17 @@ void snk_h_top()
     ::snk::socket::socket* create_server_1 =
             ::snk::socket::create_server(py::box(std::pair<str, Int>{"127.0.0.1", 0}),
             py::box(Int(2)), Optional<Int>{py::nothing}, false, false);
-            SNK_KEEP(create_server_1); SNK_CHECK_GC(16);
+            SNK_CHECK(16); SNK_GC_WITH(create_server_1);
     py::store_global(std_socket_typed::srv,
-            py::stored_global<::snk::socket::socket*>(create_server_1));
-            SNK_DROP(create_server_1); SNK_CHECK(16);
+            py::stored_global<::snk::socket::socket*>(create_server_1));  SNK_CHECK(16);
     // L17: t = threading.Thread(target=serve, args=(srv,))
     fn<void()> _call1_1 = ::snk::threading::_call1<::snk::socket::socket*>(std_socket_typed::serve,
             py::load_global(std_socket_typed::srv));  SNK_KEEP(_call1_1);
     ::snk::threading::Thread* thread_1 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
-            Optional<str>{py::nothing}, "serve");
-            SNK_KEEP(thread_1); SNK_DROP(_call1_1); SNK_CHECK_GC(17);
+            Optional<str>{py::nothing}, "serve");  SNK_DROP(_call1_1); SNK_CHECK(17);
     py::store_global(std_socket_typed::t, py::stored_global<::snk::threading::Thread*>(thread_1));
-            SNK_DROP(thread_1); SNK_CHECK(17);
+            SNK_CHECK(17);
     py::load_global(std_socket_typed::t)->start();  SNK_CHECK(18);
     // L19: name = srv.getsockname()
     Any getsockname_1 = py::load_global(std_socket_typed::srv)->getsockname();  SNK_CHECK(19);
@@ -92,9 +88,9 @@ void snk_h_top()
             SNK_GC();
     // L21: port = name[1]
     tuple_of<Any> tmp_1 = py::unbox_tuple(py::load_global(std_socket_typed::name), nullptr);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
+            SNK_CHECK(21); SNK_GC_WITH(tmp_1);
     Any item_1{};
-    SNK_REQUIRE(tmp_1.item(1, item_1), 21);  SNK_DROP(tmp_1);
+    SNK_REQUIRE(tmp_1.item(1, item_1), 21);
     py::store_global(std_socket_typed::port, py::stored_global<Any>(item_1));
     if (!py::dyn::is_int(py::load_global(std_socket_typed::port))) {
         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(22);
@@ -105,10 +101,9 @@ void snk_h_top()
             SNK_KEEP(tmp_2); SNK_CHECK(23);
     ::snk::socket::socket* create_connection_1 =
             ::snk::socket::create_connection(py::box(std::pair<str, Int>{"127.0.0.1", tmp_2}),
-            py::box(Int(5)), Any(), false);  SNK_KEEP(create_connection_1); SNK_CHECK_GC(23);
+            py::box(Int(5)), Any(), false);  SNK_CHECK(23); SNK_GC_WITH(create_connection_1);
     py::store_global(std_socket_typed::c,
-            py::stored_global<::snk::socket::socket*>(create_connection_1));
-            SNK_DROP(create_connection_1); SNK_CHECK(23);
+            py::stored_global<::snk::socket::socket*>(create_connection_1));  SNK_CHECK(23);
     py::load_global(std_socket_typed::c)->sendall(py::box(py::bytes_literal<"hello">()), 0);
             SNK_CHECK_GC(24);
     // L25: print(c.recv(100))
@@ -134,8 +129,8 @@ void snk_h_top()
     py::load_global(std_socket_typed::srv)->close();  SNK_CHECK(30);
     // L31: print(repr(c))
     str tmp_3 = str(repr_text(py::load_global(std_socket_typed::c)));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(31);
-    py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(31);
+            SNK_CHECK(31); SNK_GC_WITH(tmp_3);
+    py::print(tmp_3);  SNK_CHECK_GC(31);
 }
 
 // The module's initialisation (std_socket_typed.py's top): it runs once, at the first import of the

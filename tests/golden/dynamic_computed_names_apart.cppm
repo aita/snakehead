@@ -87,6 +87,11 @@ struct Point : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any x = py::box(Int(1)), Any y = py::box(Int(2)));
+    inline void init_fresh_(Any x = py::box(Int(1)), Any y = py::box(Int(2)))
+    {
+        this->x = py::stored_fresh<Any>(this, x);
+        this->y = py::stored_fresh<Any>(this, y);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -273,6 +278,7 @@ void flags(Point* p, list<str> names);
 
 // L83: lambda:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

@@ -38,6 +38,9 @@ struct Box {
 };
 
 // L9: def area(w: float, h: float) -> float:
-SNK_SMALL double area(double w, double h);
+inline SNK_SMALL double area(double w, double h)
+{
+    return w * h * UNIT;
+}
 
 }  // namespace snk::measures

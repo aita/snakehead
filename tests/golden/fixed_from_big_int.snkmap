@@ -25,47 +25,47 @@ file fixed_from_big_int.impl.cpp fixed_from_big_int.py
 83 27 if k == 16: return str(u8(v & 255)) + str(i64(v % 2**63))
 88 28 if k == 17: return str(u64(v % 2**64))
 92 29 if k == 18: return str(c < 2**63) + str(v == c)
-101 30 return str(max(int(c), 3))
-f 25 104 6 f
-107 33 def main() -> None:
-111 34 for k in range(20):
-114 35 for v in (5, 2**63 + 9, -3, 2**70 - 1):
-126 36 try:
-128 37 print(k, v, f(k, v))
-l 127 130
-131 39 print(k, v, e)
-l 131 132
-f 108 137 33 main
-140 45 def widths() -> None:
-144 47 for v in (2**64 + 2**31 + 200, -(2**70) - 5, 2**63, -(2**63) - 1, 255, -129, 2**62):
-167 48 print(i8(v), i16(v), i32(v), i64(v), u8(v), u16(v), u32(v), u64(v), i64(v) + i64(1))
-f 141 186 45 widths
-189 51 def shifts(n: int) -> None:
-195 52 for k in range(6):
-198 53 try:
-199 54 if k == 0: print(i32(3) << n)
-206 55 if k == 1: print(i64(-3) >> n)
-213 56 if k == 2: print(u64(3) >> n)
-220 57 if k == 3: print(u8(3) << n)
-227 58 if k == 4: print(i64(3) + i64(n), i32(n) * i32(n))
-237 59 if k == 5: print([u8(x) for x in (n, n + 1, -n)], u64(n) == n, i64(n) < 5)
-l 199 252
-254 61 print(k, type(e).__name__, e)
-l 253 257
-260 62 try:
-261 63 x = i32(5)
-262 64 x <<= n
-265 65 print(x)
-266 66 y = u64(2**64 - 1)
-268 67 y >>= n
-271 68 print(y)
-l 261 272
-273 70 print("aug", e)
-l 273 274
-f 190 275 51 shifts
-278 42 main()
-284 73 widths()
-285 74 for count in (1, 40, 64, 2**64 + 1, -1, -(2**70)):
-299 75 shifts(count)
-f 279 303 1 <module>
-307 42 main()
+100 30 return str(max(int(c), 3))
+f 25 103 6 f
+106 33 def main() -> None:
+110 34 for k in range(20):
+113 35 for v in (5, 2**63 + 9, -3, 2**70 - 1):
+125 36 try:
+127 37 print(k, v, f(k, v))
+l 126 129
+130 39 print(k, v, e)
+l 130 131
+f 107 136 33 main
+139 45 def widths() -> None:
+143 47 for v in (2**64 + 2**31 + 200, -(2**70) - 5, 2**63, -(2**63) - 1, 255, -129, 2**62):
+166 48 print(i8(v), i16(v), i32(v), i64(v), u8(v), u16(v), u32(v), u64(v), i64(v) + i64(1))
+f 140 185 45 widths
+188 51 def shifts(n: int) -> None:
+192 52 for k in range(6):
+195 53 try:
+196 54 if k == 0: print(i32(3) << n)
+203 55 if k == 1: print(i64(-3) >> n)
+210 56 if k == 2: print(u64(3) >> n)
+217 57 if k == 3: print(u8(3) << n)
+224 58 if k == 4: print(i64(3) + i64(n), i32(n) * i32(n))
+234 59 if k == 5: print([u8(x) for x in (n, n + 1, -n)], u64(n) == n, i64(n) < 5)
+l 196 249
+251 61 print(k, type(e).__name__, e)
+l 250 254
+257 62 try:
+258 63 x = i32(5)
+259 64 x <<= n
+262 65 print(x)
+263 66 y = u64(2**64 - 1)
+265 67 y >>= n
+268 68 print(y)
+l 258 269
+270 70 print("aug", e)
+l 270 271
+f 189 272 51 shifts
+275 42 main()
+281 73 widths()
+282 74 for count in (1, 40, 64, 2**64 + 1, -1, -(2**70)):
+296 75 shifts(count)
+f 276 300 1 <module>
+304 42 main()

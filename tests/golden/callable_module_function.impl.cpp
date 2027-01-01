@@ -76,14 +76,15 @@ SNK_SMALL bool no()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Opts>) opts_obj, (Cell*) cell_1, (list<bool>) comp,
-            (py::shadow::ErasedWide) held, (fn<bool()>) f, (list<std::pair<str, bool>>) comp_2,
-            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3);
 
-    py::stack<Opts> opts_obj;  SNK_KEEP(opts_obj);
-
+    py::stack<Opts> opts_obj;
+            SNK_ROOTS((py::stack<Opts>) opts_obj, (Cell*) cell_1, (list<bool>) comp,
+                    (py::shadow::ErasedWide) held, (fn<bool()>) f,
+                    (list<std::pair<str, bool>>) comp_2, (py::shadow::ErasedWide) held_2,
+                    (py::shadow::ErasedWide) held_3);
     // L42: c = Cell()
-    Cell* cell_1 = py::init_rooted(py::make<Cell>());  SNK_KEEP(cell_1); SNK_CHECK_GC(42);
+
+    Cell* cell_1 = py::init_rooted(py::make<Cell>());  SNK_KEEP(cell_1); SNK_CHECK(42);
     callable_module_function::c = py::stored_global<Cell*>(cell_1);  SNK_CHECK(42);
     py::print(callable_module_function::c->f());  SNK_GC();
     callable_module_function::c->f =
@@ -126,10 +127,10 @@ void snk_h_top()
     py::print(comp_2);  SNK_CHECK_GC(53);
 
     callable_module_function::o = py::stored_global<Opts*>(
-            py::init_rooted(py::make<Opts>(), callable_module_function::yes, "o"));  SNK_GC();
+            py::init_fresh(py::make<Opts>(), callable_module_function::yes, "o"));
     // L56: print(o.check(), Opts(no).check())
-    bool snk_u_1 = callable_module_function::o->check();
-    bool snk_u_2 = py::init_rooted(opts_obj.make(), callable_module_function::no, "o")->check();
+    bool snk_u_1 = callable_module_function::o->check();  SNK_KEEP(opts_obj);
+    bool snk_u_2 = py::init_fresh(opts_obj.make(), callable_module_function::no, "o")->check();
             SNK_GC();
     py::print(snk_u_1, snk_u_2);  SNK_GC();
 

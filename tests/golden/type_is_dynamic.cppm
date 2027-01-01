@@ -142,6 +142,10 @@ struct W : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str s);
+    inline void init_fresh_(str s)
+    {
+        this->s = py::stored_fresh<str>(this, s);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

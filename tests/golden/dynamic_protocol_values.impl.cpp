@@ -47,9 +47,9 @@ SNK_SMALL Int PropX::x()
 // L46: def __init__(self):
 void Late::init_()
 {
-    SNK_DEF("__init__", 46, void);  SNK_ROOTS(this, (py::shadow::ErasedWide) held, (str) name);
+    SNK_DEF("__init__", 46, void);
 
-    {
+    {  SNK_ROOTS(this, (py::shadow::ErasedWide) held, (str) name);
         auto&& held = str("xy").each_char();  SNK_KEEP(held); SNK_GC();
         for (str name : held) {  SNK_KEEP(name); SNK_GC_POLL(47);
             py::dyn::run(py::dyn::Op(49), "setattr",
@@ -89,22 +89,22 @@ Any attempt(Any f, tuple_of<Any> _dyn_a)
 
     Any result = {};
     bool returning = false;
-            SNK_ROOTS(f, _dyn_a, result, (Any) a, (Any) tmp_1, (Any) tmp_2, (str) tmp_4);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, result, a);
+            SNK_ROOTS(f, _dyn_a, result, a, (Any) tmp_1);
     SNK_TRY {
         // L89: return f(*a)
         Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(89);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(89);
-        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(89);
+                SNK_CHECK(89); SNK_GC_WITH(tmp_2);
+        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(89);
         result = tmp_3;  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(TypeError, e) {
         returning = false;
         // L91: return str(e)
-        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(91);
-        result = py::box(tmp_4);  SNK_KEEP(result); SNK_DROP(tmp_4); SNK_GC();
+        str tmp_4 = py::exception_str(e);  SNK_CHECK(91); SNK_GC_WITH(tmp_4);
+        result = py::box(tmp_4);  SNK_KEEP(result); SNK_GC();
         returning = true;
     } SNK_END_GUARD  SNK_DROP(_dyn_a, a, f); SNK_PASS();
     if (returning)
@@ -128,16 +128,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
-            SNK_ROOTS((py::stack<NominalX>) nominalx_obj, (list<Any>) comp,
-                    (py::shadow::ErasedWide) held, (Any) cls, (py::shadow::ErasedWide) held_2,
-                    (Any) p_item_1, (Any) p_1, (Any) held82, (list<Any>) comp_2,
-                    (list<Any>) values_1, (Any) v, (Any) p_2, (Any) held82_2, (list<bool>) comp_3,
-                    (list<Any>) values_2, (Any) v_2, (py::shadow::ErasedWide) held_3, (Any) p,
-                    (list<Any>) comp_4, (py::shadow::ErasedWide) held_4, (Any) c, (Any) held84,
-                    (Any) held84_2, (Any) tmp_5, (Any) attempt_1, (py::shadow::ErasedWide) held_5,
-                    (Any) p_item_2, (Any) snk_u, (Any) p_3, (Any) snk_u_1, (Any) item_1,
-                    (WithX*) withx_1);
-    py::stack<NominalX> nominalx_obj;  SNK_KEEP(nominalx_obj);
+    py::stack<NominalX> nominalx_obj;
     dynamic_protocol_values::snk_u_Zudyncls_ClassXZd_x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_protocol_values::snk_h_set_Zudyncls_ClassXZd_x = false;
     dynamic_protocol_values::snk_u_Zudyncls_RunnerYZd_y =
@@ -145,6 +136,14 @@ void snk_h_top()
     dynamic_protocol_values::snk_h_set_Zudyncls_RunnerYZd_y = false;
     dynamic_protocol_values::snk_u_Zudyncls_NoStopZd_stop =
             py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS((py::stack<NominalX>) nominalx_obj, (list<Any>) comp,
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Any) p_item_1,
+                    (Any) p_1, (Any) held82, (list<Any>) comp_2, (list<Any>) values_1, (Any) v,
+                    (Any) p_2, (Any) held82_2, (list<bool>) comp_3, (list<Any>) values_2, (Any) v_2,
+                    (py::shadow::ErasedWide) held_3, (Any) p, (list<Any>) comp_4,
+                    (py::shadow::ErasedWide) held_4, (Any) c, (Any) held84, (Any) held84_2,
+                    (Any) tmp_5, (Any) attempt_1, (py::shadow::ErasedWide) held_5, (Any) p_item_2,
+                    (Any) snk_u, (Any) p_3, (Any) snk_u_1, (Any) item_1, (WithX*) withx_1);
     py::dyn::run(py::dyn::Op(49), "protocol",
             {py::box(&HasX::descriptor), py::box(str("")), py::box(str("x")), py::box(true)});
             SNK_CHECK_GC(8);
@@ -178,7 +177,7 @@ void snk_h_top()
                 py::box(&Late::descriptor), py::box(&Runner::descriptor),
                 py::box(&RunnerY::descriptor), py::box(&NoStop::descriptor),
                 py::box(&Nominal::descriptor)};  SNK_KEEP(held); SNK_GC();
-        for (Any cls : held) {  SNK_KEEP(cls); SNK_GC_POLL(80);
+        for (Any cls : held) {  SNK_GC_WITH(cls); SNK_POLL(80);
             Any tmp_1 = py::dyn::call(cls, {});  SNK_CHECK(80);
             comp.append(tmp_1);  SNK_CHECK(80);
         }
@@ -236,12 +235,12 @@ void snk_h_top()
             comp_4.append(py::box(tmp_4));  SNK_CHECK(84);
         }
     }
-    Any held84 = py::box(comp_4);  SNK_KEEP(held84); SNK_GC();
+    Any held84 = py::box(comp_4);  SNK_KEEP(held84); SNK_GC(); SNK_KEEP(nominalx_obj);
     Any held84_2 = py::init(nominalx_obj.make(), py::box(Int(4)))->x;  SNK_KEEP(held84_2); SNK_GC();
     py::print(held84, held84_2);  SNK_CHECK_GC(84);
 
     // L94: print(attempt(lambda: 1 + "a"))
-    Any tmp_5 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
+    Any tmp_5 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });

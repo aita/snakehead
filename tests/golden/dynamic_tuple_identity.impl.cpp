@@ -42,11 +42,11 @@ SNK_SMALL bool same(Node* a, Node* b)
 // L17: def pair(n):
 SNK_SMALL std::tuple<Int, str, bytes> pair(Int n)
 {
-    SNK_DEF("pair", 17, std::tuple<Int, str, bytes>);  SNK_ROOTS(n, (str) tmp_1, (bytes) value_1);
+    SNK_DEF("pair", 17, std::tuple<Int, str, bytes>);  SNK_ROOTS(n);
 
     // L18: return (n, str(n), b"x" * n)
-    str tmp_1 = py::to_str(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
-    bytes value_1 = py::bytes_literal<"x">() * n;  SNK_KEEP(value_1); SNK_CHECK_GC(18);
+    str tmp_1 = py::to_str(n);  SNK_CHECK(18); SNK_GC_WITH(tmp_1);
+    bytes value_1 = py::bytes_literal<"x">() * n;  SNK_CHECK(18); SNK_GC_WITH(tmp_1, value_1);
     return {n, tmp_1, value_1};
 }
 
@@ -65,10 +65,10 @@ SNK_SMALL Any first(std::tuple<Int, str, bytes> p, Any extra)
 // L38: def sides(n):
 SNK_SMALL std::pair<Int, bytearray> sides(Int n)
 {
-    SNK_DEF("sides", 38, std::pair<Int, bytearray>);  SNK_ROOTS(n, (bytearray) tmp_1);
+    SNK_DEF("sides", 38, std::pair<Int, bytearray>);  SNK_ROOTS(n);
 
     // L39: return (n, bytearray(n))
-    bytearray tmp_1 = bytearray::of_count(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
+    bytearray tmp_1 = bytearray::of_count(n);  SNK_CHECK(39); SNK_GC_WITH(tmp_1);
     return {n, tmp_1};
 }
 
@@ -78,12 +78,12 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-            SNK_ROOTS((Any) loads_1, (std::tuple<Int, str, bytes>) pair_1, (Any) held33,
+            SNK_ROOTS((std::tuple<Int, str, bytes>) pair_1, (Any) held33,
                     (std::tuple<Int, str, bytes>) pair_2, (Any) held33_2,
-                    (std::tuple<Int, str, bytes>) pair_3, (Any) tmp_1, (Any) held33_3, (Any) tmp_2,
-                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_6, (Any) tmp_8, (Any) tmp_9,
-                    (std::pair<Int, bytearray>) held46, (Any) held46_2);
-    ::snk::json::snk_h_init();  SNK_CHECK_GC(4);
+                    (std::tuple<Int, str, bytes>) pair_3, (Any) held33_3, (Any) tmp_2, (Any) tmp_3,
+                    (Any) tmp_6, (Any) tmp_8, (Any) tmp_9, (std::pair<Int, bytearray>) held46,
+                    (Any) held46_2);
+    ::snk::json::snk_h_init();  SNK_CHECK(4);
 
     dynamic_tuple_identity::x = py::stored_global<Node*>(py::init(py::make<Node>(), 1));
     dynamic_tuple_identity::y = py::stored_global<Node*>(py::init(py::make<Node>(), 2));
@@ -96,9 +96,8 @@ void snk_h_top()
             dynamic_tuple_identity::y));  SNK_GC();
     // L31: held = json.loads('{"a": 1}')
     Any loads_1 = ::snk::json::loads("{\"a\": 1}", Any(), Any(), Any(), Any(), Any(), Any(),
-            dict<str, Any>());  SNK_KEEP(loads_1); SNK_CHECK_GC(31);
-    dynamic_tuple_identity::held = py::stored_global<Any>(loads_1);
-            SNK_DROP(loads_1); SNK_CHECK(31);
+            dict<str, Any>());  SNK_CHECK(31); SNK_GC_WITH(loads_1);
+    dynamic_tuple_identity::held = py::stored_global<Any>(loads_1);  SNK_CHECK(31);
     // L32: held["p"] = pair(3)
     std::tuple<Int, str, bytes> pair_1 = dynamic_tuple_identity::pair(3);
             SNK_KEEP(pair_1); SNK_CHECK(32);
@@ -114,9 +113,9 @@ void snk_h_top()
     std::tuple<Int, str, bytes> pair_3 = dynamic_tuple_identity::pair(2);
             SNK_KEEP(pair_3); SNK_CHECK(33);
     Any tmp_1 = py::dyn::getitem(dynamic_tuple_identity::held, py::box(str("a")));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
+            SNK_CHECK(33); SNK_GC_WITH(tmp_1);
     Any held33_3 = dynamic_tuple_identity::first(pair_3, tmp_1);
-            SNK_KEEP(held33_3); SNK_DROP(pair_3, tmp_1); SNK_CHECK(33);
+            SNK_KEEP(held33_3); SNK_DROP(pair_3); SNK_CHECK(33);
     py::print_in_turn(held33, held33_2, held33_3);
             SNK_DROP(held33_2, held33_3, held33); SNK_CHECK_GC(33);
     // L34: held["q"] = held["p"]
@@ -128,8 +127,8 @@ void snk_h_top()
     Any tmp_3 = py::dyn::getitem(dynamic_tuple_identity::held, py::box(str("p")));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(35);
     Any tmp_4 = py::dyn::getitem(dynamic_tuple_identity::held, py::box(str("q")));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(35);
-    bool tmp_5 = py::dyn::eq(tmp_3, tmp_4);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK(35);
+            SNK_CHECK(35); SNK_GC_WITH(tmp_4);
+    bool tmp_5 = py::dyn::eq(tmp_3, tmp_4);  SNK_DROP(tmp_3); SNK_CHECK(35);
     Any tmp_6 = py::dyn::getitem(dynamic_tuple_identity::held, py::box(str("q")));
             SNK_KEEP(tmp_6); SNK_CHECK_GC(35);
     str tmp_7 = py::dyn::as_str(py::dyn::repr_text(tmp_6));  SNK_DROP(tmp_6); SNK_CHECK(35);
@@ -141,7 +140,7 @@ void snk_h_top()
             SNK_CHECK(42);
     py::dyn::setitem(dynamic_tuple_identity::held, py::box(str("s")),
             py::box(dynamic_tuple_identity::s));  SNK_CHECK(43);
-    SNK_REQUIRE(std::get<1>(dynamic_tuple_identity::s).put(0, 7), 44);  SNK_GC(); SNK_GC();
+    SNK_REQUIRE(std::get<1>(dynamic_tuple_identity::s).put(0, 7), 44);  SNK_GC();
     // L45: held["s"][1].append(9)
     Any tmp_8 = py::dyn::getitem(dynamic_tuple_identity::held, py::box(str("s")));
             SNK_KEEP(tmp_8); SNK_CHECK_GC(45);
@@ -153,7 +152,7 @@ void snk_h_top()
     std::pair<Int, bytearray> held46 = dynamic_tuple_identity::s;  SNK_KEEP(held46);
     Any held46_2 = py::dyn::getitem(dynamic_tuple_identity::held, py::box(str("s")));
             SNK_KEEP(held46_2); SNK_CHECK_GC(46);
-    std::int64_t held46_3 = py::len(std::get<1>(dynamic_tuple_identity::s)).value();  SNK_GC();
+    std::int64_t held46_3 = py::len(std::get<1>(dynamic_tuple_identity::s)).value();
     py::print_in_turn(held46, held46_2, held46_3);  SNK_DROP(held46, held46_2); SNK_CHECK_GC(46);
 }
 

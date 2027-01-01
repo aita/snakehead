@@ -27,9 +27,9 @@ SNK_SMALL Any Late::read()
 {
     SNK_DEF("read", 14, Any);
 
-    static constinit const py::dyn::Site site_named_1{"named"};  SNK_ROOTS(this, (Any) tmp_1);
+    static constinit const py::dyn::Site site_named_1{"named"};  SNK_ROOTS(this);
     // L15: return self.named, self.size
-    Any tmp_1 = py::dyn::getattr(site_named_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+    Any tmp_1 = py::dyn::getattr(site_named_1, py::box(this));  SNK_CHECK(15); SNK_GC_WITH(tmp_1);
     return py::box(std::pair<Any, Any>{tmp_1, py::box(Int(4))});
 }
 

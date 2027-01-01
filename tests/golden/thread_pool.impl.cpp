@@ -59,11 +59,11 @@ void lambda_closure_0::operator()(::snk::concurrent::futures::_base::Future<Int>
 
 void lambda_closure_1::operator()(::snk::concurrent::futures::_base::Future<Int>* f)
 {
-    SNK_DEF("<lambda>", 27, void);  SNK_ROOTS(f, (Int) result_1, (str) value_1);
+    SNK_DEF("<lambda>", 27, void);  SNK_ROOTS(f);
 
     // L27: log.append("a done " + str(f.result()))
-    Int result_1 = f->result(Optional<double>{py::nothing});  SNK_KEEP(result_1); SNK_CHECK_GC(27);
-    str value_1 = py::format("a done ", result_1);  SNK_KEEP(value_1); SNK_CHECK_GC(27);
+    Int result_1 = f->result(Optional<double>{py::nothing});  SNK_CHECK(27); SNK_GC_WITH(result_1);
+    str value_1 = py::format("a done ", result_1);  SNK_CHECK(27); SNK_GC_WITH(value_1);
     log.append(value_1);
 }
 
@@ -71,33 +71,30 @@ void lambda_closure_1::operator()(::snk::concurrent::futures::_base::Future<Int>
 void main()
 {
     SNK_DEF("main", 20, void);
-    SNK_ROOTS(
-            (
-            py::stack<::snk::concurrent::futures::thread::ThreadPoolExecutor>) threadpoolexecutor_obj,
-            (::snk::threading::Event*) ev,
-            (::snk::concurrent::futures::thread::ThreadPoolExecutor*) ex,
-            (::snk::concurrent::futures::_base::Future<Int>*) a,
-            (::snk::concurrent::futures::_base::Future<Int>*) b, (list<str>) log,
-            (::snk::concurrent::futures::_base::Future<Int>*) part_pool_3,
-            (::snk::concurrent::futures::_base::Future<Int>*) part_pool_4, (str) tmp_1, (str) tmp_2,
-            (str) tmp_3, (::snk::concurrent::futures::_base::Future<Int>*) f,
-            (::snk::concurrent::futures::_base::as_completed<Int>*) as_completed_1, (str) tmp_4,
-            (Int) print_arg0, (BaseException*) print_arg2, (str) print_text2,
-            (::snk::concurrent::futures::_base::DoneAndNotDoneFutures<Int>*) wait_1,
-            (py::shadow::ErasedWide) held, (::snk::concurrent::futures::_base::Future<Int>*) c,
-            (str) tmp_5, (::snk::concurrent::futures::_base::DoneAndNotDoneFutures<Int>*) wait_2,
-            (py::shadow::ErasedWide) held_2,
-            (::snk::concurrent::futures::thread::ThreadPoolExecutor*) part_pool_6,
-            (::snk::concurrent::futures::_base::Future<Any>*) part_pool_result_6, (str) tmp_6,
-            (::snk::concurrent::futures::_base::Future<Int>*) g, (str) tmp_7, (str) tmp_8);
 
     py::stack<::snk::concurrent::futures::thread::ThreadPoolExecutor> threadpoolexecutor_obj;
-            SNK_KEEP(threadpoolexecutor_obj);
+            SNK_ROOTS(
+                    (
+                    py::stack<::snk::concurrent::futures::thread::ThreadPoolExecutor>) threadpoolexecutor_obj,
+                    (::snk::threading::Event*) ev,
+                    (::snk::concurrent::futures::thread::ThreadPoolExecutor*) ex,
+                    (::snk::concurrent::futures::_base::Future<Int>*) a,
+                    (::snk::concurrent::futures::_base::Future<Int>*) b, (list<str>) log,
+                    (::snk::concurrent::futures::_base::Future<Int>*) part_pool_3,
+                    (::snk::concurrent::futures::_base::Future<Int>*) part_pool_4, (str) tmp_2,
+                    (str) tmp_3, (::snk::concurrent::futures::_base::Future<Int>*) f,
+                    (::snk::concurrent::futures::_base::as_completed<Int>*) as_completed_1,
+                    (Int) print_arg0, (BaseException*) print_arg2, (py::shadow::ErasedWide) held,
+                    (::snk::concurrent::futures::_base::Future<Int>*) c,
+                    (py::shadow::ErasedWide) held_2,
+                    (::snk::concurrent::futures::thread::ThreadPoolExecutor*) part_pool_6,
+                    (::snk::concurrent::futures::_base::Future<Any>*) part_pool_result_6,
+                    (::snk::concurrent::futures::_base::Future<Int>*) g, (str) tmp_7);
     ::snk::threading::Event* ev = py::init_rooted(py::make<::snk::threading::Event>());
-            SNK_KEEP(ev); SNK_GC();
+            SNK_KEEP(ev);
     ::snk::concurrent::futures::thread::ThreadPoolExecutor* ex =
             py::init_rooted(py::make<::snk::concurrent::futures::thread::ThreadPoolExecutor>(),
-            Optional<Int>{py::some, 1}, "w");  SNK_KEEP(ex); SNK_CHECK_GC(22);
+            Optional<Int>{py::some, 1}, "w");  SNK_KEEP(ex); SNK_CHECK(22);
     // L23: a = ex.submit(slow, ev)
     ::snk::concurrent::futures::thread::ThreadPoolExecutor* part_pool = ex;
     ::snk::concurrent::futures::_base::Future<Int>* part_pool_result =
@@ -140,8 +137,8 @@ void main()
         b->result(Optional<double>{py::nothing});  SNK_CHECK(30);
     } SNK_EXCEPT(::snk::concurrent::futures::_base::CancelledError, e) {
         // L32: print("cancelled", repr(e))
-        str tmp_1 = py::exception_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
-        py::print("cancelled", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(32);
+        str tmp_1 = py::exception_repr(e);  SNK_CHECK(32); SNK_GC_WITH(tmp_1);
+        py::print("cancelled", tmp_1);  SNK_CHECK_GC(32);
     } SNK_END_TRY
     SNK_TRY {
         a->result(Optional<double>{py::some, 0.01});  SNK_CHECK(34);
@@ -167,8 +164,8 @@ void main()
         } SNK_END_GUARD  SNK_DROP(as_completed_1); SNK_PASS();
     } SNK_EXCEPT(TimeoutError, e) {
         // L41: print(e)
-        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(41);
-        py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(41);
+        str tmp_4 = py::exception_str(e);  SNK_CHECK(41); SNK_GC_WITH(tmp_4);
+        py::print(tmp_4);  SNK_CHECK_GC(41);
     } SNK_END_TRY
     ev->set();  SNK_DROP(ev); SNK_CHECK(42);
     // L43: print(a.result(), a.cancel(), a.exception())
@@ -178,14 +175,14 @@ void main()
             SNK_KEEP(print_arg2); SNK_CHECK(43);
     py::print_with(" ", " ", print_arg0, print_arg1);  SNK_CHECK_GC(43);
     str print_text2 = py::exception_str_or_none(print_arg2);
-            SNK_KEEP(print_text2); SNK_DROP(print_arg2); SNK_CHECK_GC(43);
-    py::print(print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(43);
+            SNK_DROP(print_arg2); SNK_CHECK(43); SNK_GC_WITH(print_text2);
+    py::print(print_text2);  SNK_CHECK_GC(43);
     // L44: done, rest = wait([a, b], return_when=ALL_COMPLETED)
     ::snk::concurrent::futures::_base::DoneAndNotDoneFutures<Int>* wait_1 =
             ::snk::concurrent::futures::_base::wait<Int>(
             py::iter_list(list<::snk::concurrent::futures::_base::Future<Int>*>{a, b}),
-            Optional<double>{py::nothing}, "ALL_COMPLETED");  SNK_KEEP(wait_1); SNK_CHECK_GC(44);
-    auto held = wait_1->_pair();  SNK_KEEP(held); SNK_DROP(wait_1);
+            Optional<double>{py::nothing}, "ALL_COMPLETED");  SNK_CHECK(44); SNK_GC_WITH(wait_1);
+    auto held = wait_1->_pair();  SNK_KEEP(held);
     auto& [done, rest] = held;
     py::print(py::len(done.items()), py::len(rest.items()));  SNK_GC();
     // L46: c = ex.submit(boom)
@@ -196,14 +193,14 @@ void main()
     ::snk::concurrent::futures::_base::Future<Int>* c = part_pool_result_5;  SNK_KEEP(c);
     // L47: print(repr(c.exception()))
     BaseException* exception_1 = c->exception(Optional<double>{py::nothing});  SNK_CHECK(47);
-    str tmp_5 = py::exception_repr_or_none(exception_1);  SNK_KEEP(tmp_5); SNK_CHECK_GC(47);
-    py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(47);
+    str tmp_5 = py::exception_repr_or_none(exception_1);  SNK_CHECK(47); SNK_GC_WITH(tmp_5);
+    py::print(tmp_5);  SNK_CHECK_GC(47);
     // L48: d, r = wait([c, a], return_when=FIRST_EXCEPTION)
     ::snk::concurrent::futures::_base::DoneAndNotDoneFutures<Int>* wait_2 =
             ::snk::concurrent::futures::_base::wait<Int>(
             py::iter_list(list<::snk::concurrent::futures::_base::Future<Int>*>{c, a}),
-            Optional<double>{py::nothing}, "FIRST_EXCEPTION");  SNK_KEEP(wait_2); SNK_CHECK_GC(48);
-    auto held_2 = wait_2->_pair();  SNK_KEEP(held_2); SNK_DROP(wait_2);
+            Optional<double>{py::nothing}, "FIRST_EXCEPTION");  SNK_CHECK(48); SNK_GC_WITH(wait_2);
+    auto held_2 = wait_2->_pair();  SNK_KEEP(held_2);
     auto& [d, r] = held_2;
     py::print(py::len(d.items()) >= 1, py::len(d.items()).value() + py::len(r.items()).value());
             SNK_GC();
@@ -224,12 +221,12 @@ void main()
                 SNK_DROP(part_pool_result_6); SNK_CHECK_GC(51);
     } SNK_EXCEPT(ValueError, e) {
         // L53: print(e)
-        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(53);
-        py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(53);
+        str tmp_6 = py::exception_str(e);  SNK_CHECK(53); SNK_GC_WITH(tmp_6);
+        py::print(tmp_6);  SNK_CHECK_GC(53);
     } SNK_END_TRY
     ::snk::concurrent::futures::_base::Future<Int>* g =
             py::init_rooted(py::make<::snk::concurrent::futures::_base::Future<Int>>());
-            SNK_KEEP(g); SNK_GC();
+            SNK_KEEP(g);
     g->set_result(3);  SNK_CHECK(55);
     SNK_TRY {
         g->set_result(4);  SNK_CHECK(57);
@@ -240,12 +237,13 @@ void main()
     } SNK_END_TRY
     py::print(log);  SNK_DROP(log); SNK_CHECK_GC(60);
     SNK_TRY {
+                SNK_KEEP(threadpoolexecutor_obj);
         py::init_rooted(threadpoolexecutor_obj.make(), Optional<Int>{py::some, 0}, "");
                 SNK_CHECK_GC(62);
     } SNK_EXCEPT(ValueError, e) {
         // L64: print(e)
-        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(64);
-        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(64);
+        str tmp_8 = py::exception_str(e);  SNK_CHECK(64); SNK_GC_WITH(tmp_8);
+        py::print(tmp_8);  SNK_CHECK_GC(64);
     } SNK_END_TRY
     py::print("end");  SNK_GC();
 }
@@ -255,7 +253,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
     ::snk::concurrent::futures::snk_h_init();
 }
 

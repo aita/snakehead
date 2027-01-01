@@ -134,7 +134,7 @@ Any Writer::writerow(Any row)
         str join_strs_1 = ::snk::csv::_core::join_strs(fields, tmp_7);
                 SNK_KEEP(join_strs_1); SNK_CHECK(32);
         Any tmp_8 = py::dyn::callmethod(site_write_2, tmp_6, {py::box(join_strs_1)});
-                SNK_DROP(join_strs_1, tmp_6); SNK_CHECK(32);
+                SNK_CHECK(32);
         return tmp_8;
     }
     list<bool> quoted = list<bool>::to_fill();  SNK_KEEP(quoted);

@@ -79,36 +79,36 @@ f 161 167 89 __init__
 172 95 return v + 1
 176 98 def heavy(self, q: int) -> int:
 180 99 self.pad = []
-182 100 gc.collect()
-183 101 gc.collect()
-184 102 self.five = [Five(i) for i in range(20000)]
-192 103 gc.collect()
-193 104 self.five = []
-194 105 gc.collect()
-195 106 self.one = [One(i) for i in range(20000)]
-203 107 gc.collect()
-204 108 self.one = []
-205 109 return q
-f 177 206 98 heavy
-209 66 def products(a: int, k: Keep, rounds: int) -> int:
-213 67 t = 0
-214 68 for _ in range(rounds):
-218 69 q = a * a * k.f(a) * k.f(a)
-223 70 t += k.f(q)
-227 71 return t
-f 210 228 66 products
-231 112 def paged(a: int, k: Pages) -> int:
-235 113 t = 0
-236 114 for _ in range(3):
-239 115 k.pad = [a * a * a + j for j in range(300)]
-244 116 q = a * a * k.f(a) * k.f(a)
-246 117 t += k.heavy(q)
-250 118 return t
-f 232 251 112 paged
-254 121 def main() -> None:
-266 122 for e in range(20, 81, 10):
-272 123 print(e, products(2**e, Keep(False), 6) % 1000003, products(2**e, Keep(True), 2) % 1000003)
-285 124 k = Pages()
-286 125 for e in (100, 300, 500, 600, 1300, 1500):
-291 126 print(e, paged(2**e, k) % 1000003)
-f 255 297 121 main
+181 100 gc.collect()
+182 101 gc.collect()
+183 102 self.five = [Five(i) for i in range(20000)]
+191 103 gc.collect()
+192 104 self.five = []
+193 105 gc.collect()
+194 106 self.one = [One(i) for i in range(20000)]
+202 107 gc.collect()
+203 108 self.one = []
+204 109 return q
+f 177 205 98 heavy
+208 66 def products(a: int, k: Keep, rounds: int) -> int:
+212 67 t = 0
+213 68 for _ in range(rounds):
+217 69 q = a * a * k.f(a) * k.f(a)
+222 70 t += k.f(q)
+226 71 return t
+f 209 227 66 products
+230 112 def paged(a: int, k: Pages) -> int:
+234 113 t = 0
+235 114 for _ in range(3):
+238 115 k.pad = [a * a * a + j for j in range(300)]
+243 116 q = a * a * k.f(a) * k.f(a)
+245 117 t += k.heavy(q)
+249 118 return t
+f 231 250 112 paged
+253 121 def main() -> None:
+264 122 for e in range(20, 81, 10):
+270 123 print(e, products(2**e, Keep(False), 6) % 1000003, products(2**e, Keep(True), 2) % 1000003)
+284 124 k = Pages()
+285 125 for e in (100, 300, 500, 600, 1300, 1500):
+290 126 print(e, paged(2**e, k) % 1000003)
+f 254 296 121 main

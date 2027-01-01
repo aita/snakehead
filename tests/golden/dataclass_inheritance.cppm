@@ -186,6 +186,11 @@ struct Base : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, Int y = 0);
+    inline void init_fresh_(Int x, Int y = 0)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->y = py::stored_fresh<Int>(this, y);
+    }
 
     // (the __repr__ @dataclass generates)
     virtual str repr_() const;
@@ -208,6 +213,12 @@ struct Derived : Base {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, Int y = 0, Int z = 0);
+    inline void init_fresh_(Int x, Int y = 0, Int z = 0)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->y = py::stored_fresh<Int>(this, y);
+        this->z = py::stored_fresh<Int>(this, z);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const override;
@@ -228,6 +239,11 @@ struct Node : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int value, Node* parent = nullptr);
+    inline void init_fresh_(Int value, Node* parent = nullptr)
+    {
+        this->value = py::stored_fresh<Int>(this, value);
+        this->parent.fresh(parent);
+    }
 
     // (the __repr__ @dataclass generates)
     virtual str repr_() const;
@@ -247,6 +263,12 @@ struct Leaf : Node {
 
     // (the __init__ @dataclass generates)
     void init_(Int value, Node* parent = nullptr, double weight = 0.0);
+    inline void init_fresh_(Int value, Node* parent = nullptr, double weight = 0.0)
+    {
+        this->value = py::stored_fresh<Int>(this, value);
+        this->parent.fresh(parent);
+        this->weight = weight;
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const override;

@@ -77,10 +77,10 @@ l 193 194
 200 90 setattr(q, "items", [4, 2])
 203 91 print(q.items)
 208 92 o = Shortened(seen, False)
-211 93 print(o.extra)
-214 94 s = Shortened(seen, True)
-216 95 s.extra = 9
-218 96 print(s.extra)
-221 97 g = Grand(seen)
-223 98 print(g.early, g.late, g.depth, len(seen))
-f 130 229 66 main
+210 93 print(o.extra)
+213 94 s = Shortened(seen, True)
+214 95 s.extra = 9
+216 96 print(s.extra)
+219 97 g = Grand(seen)
+221 98 print(g.early, g.late, g.depth, len(seen))
+f 130 227 66 main

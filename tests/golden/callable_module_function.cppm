@@ -53,6 +53,11 @@ struct Opts : Object {
 
     // (the __init__ @dataclass generates)
     void init_(fn<bool()> check, str name = "o");
+    inline void init_fresh_(fn<bool()> check, str name = "o")
+    {
+        this->check = py::stored_fresh<fn<bool()>>(this, check);
+        this->name = py::stored_fresh<str>(this, name);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

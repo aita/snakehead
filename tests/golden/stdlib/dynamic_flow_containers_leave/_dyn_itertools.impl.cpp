@@ -136,7 +136,7 @@ Any accumulate::snk_u_ZuZunext_Zu()
     //          self._snk_total = total = total + element if func is None else func(total, element)
     //          return total
     py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_it);  SNK_KEEP(loop_1); SNK_CHECK(69);
-    while (loop_1.next(_dyn_element_69_8)) {  SNK_KEEP(_dyn_element_69_8);
+    while (loop_1.next(_dyn_element_69_8)) {
         element = _dyn_element_69_8;  SNK_KEEP(element);
         func = this->_snk_func;  SNK_KEEP(func);
         // L71: self._snk_total = total = total + element if func is None else func(total, element)
@@ -150,10 +150,10 @@ Any accumulate::snk_u_ZuZunext_Zu()
         }
         Any chained71_12 = value_1;
         this->_snk_total = py::stored<Any>(this, chained71_12);
-        total = chained71_12;  SNK_KEEP(total);
+        total = chained71_12;
         return total;
     }
-            SNK_DROP(_dyn_element_69_8, element, func, loop_1, total); SNK_CHECK(69);
+            SNK_CHECK(69);
     // L73: raise StopIteration
     SNK_RAISE(py::exception_with<StopIteration>(), 73);
 }

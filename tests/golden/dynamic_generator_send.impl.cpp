@@ -110,7 +110,7 @@ void main()
     static constinit const py::dyn::Site site_send_2{"send"};
     static constinit const py::dyn::Site site_send_3{"send"};
     Any g = py::dyn::unbound();
-            SNK_ROOTS(g, (str) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) v,
+            SNK_ROOTS((Any) g, (Any) tmp_2, (Any) tmp_3, (Any) v,
                     (dynamic_generator_send::echo*) echo_1, (Generator<Any, Any, Int>*) h,
                     (Any) held33, (Any) held33_2, (Int) sum_of_comp, (Any) ZuZu38_13,
                     (dynamic_generator_send::echo*) echo_2);
@@ -119,8 +119,8 @@ void main()
         py::dyn::callmethod(site_send_1, g, {py::box(Int(1))});  SNK_CHECK_GC(17);
     } SNK_EXCEPT(TypeError, e) {
         // L19: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(19);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(19); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(19);
     } SNK_END_TRY
     // L20: print(next(g))
     Any tmp_2 = py::dyn::run(py::dyn::Op(42), "", {g});  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
@@ -174,7 +174,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_generator_send::main();  SNK_CHECK_GC(41);
+    dynamic_generator_send::main();  SNK_CHECK(41);
 }
 
 // The module's initialisation (dynamic_generator_send.py's top): it runs once, at the first import

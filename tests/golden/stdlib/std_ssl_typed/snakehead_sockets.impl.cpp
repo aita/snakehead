@@ -63,7 +63,7 @@ SNK_SMALL Int Endpoint::fileno()
 // the remote end is closed and all data is read, return the empty string.
 bytes Endpoint::recv(Int bufsize, Int flags)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this, bufsize, flags, (Any) reply);
+    SNK_LIB_FRAME(bytes);
 
     if (bufsize < 0) {
         // L130: raise ValueError("negative buffersize in recv")
@@ -71,6 +71,7 @@ bytes Endpoint::recv(Int bufsize, Int flags)
     }
     double seconds = this->_snk_seconds;
     double until = snakehead_sockets::deadline(seconds);
+            SNK_ROOTS_IN(py::ctx(), this, bufsize, flags, (Any) reply);
     while (true) {
         Any reply = py::socket::recv(this->_snk_fd, bufsize, flags, seconds);  SNK_KEEP(reply);
         Int r = py::socket::left(reply);  SNK_CHECK(135);
@@ -81,7 +82,6 @@ bytes Endpoint::recv(Int bufsize, Int flags)
         }
         seconds = snakehead_sockets::again(r, seconds, until);  SNK_CHECK(138);
     }
-            SNK_DROP(bufsize, flags);
     py::unreachable();
 }
 
@@ -100,7 +100,6 @@ Int Endpoint::_snk_sent(bytes data, Int at, Int flags, bytes address, double sec
         }
         seconds = snakehead_sockets::again(r, seconds, until);  SNK_CHECK(146);
     }
-            SNK_DROP(address, at, data, flags);
     py::unreachable();
 }
 
@@ -168,14 +167,15 @@ void Endpoint::_decref_socketios() {}
 // L189: def __init__(self, sock: Endpoint, mode: str) -> None:
 void SocketIO::init_(Endpoint* sock, str mode)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, sock, mode);
+    SNK_LIB_FRAME(void);
 
     if (mode != "r" && mode != "w" && mode != "rw" && mode != "rb" && mode != "wb" &&
-            mode != "rwb") {
+            mode != "rwb") {  SNK_ROOTS_IN(py::ctx(), this, sock, mode);
         // L191: raise ValueError("invalid mode: %r" % mode)
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(py::format("invalid mode: ", py::repr(mode)))), 191);
     }
+            SNK_ROOTS_IN(py::ctx(), this, sock, mode);
     ::snk::io::FileIO::init_(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
             std::in_place_index<1>, -5459531},
             mode.contains("r") && mode.contains("w") ? "r+" : mode.contains("w") ? str("a")
@@ -323,12 +323,13 @@ bytes SocketIO::_take(Int n)
 {
     SNK_LIB_FRAME(bytes);
 
-    bytes result = {};  SNK_ROOTS_IN(py::ctx(), this, n, result);
+    bytes result = {};
     if (this->_timeout_occurred) {
         // L246: raise OSError("cannot read from timed out object")
         SNK_RAISE(py::exception_with<OSError>(py::box(str("cannot read from timed out object"))),
                 246);
     }
+            SNK_ROOTS_IN(py::ctx(), this, result);
     SNK_TRY {
         // L248: return self._sock.recv(n)
         bytes recv_1 = this->_sock->recv(n, 0);  SNK_CHECK(248);
@@ -366,7 +367,6 @@ bytes SocketIO::readall()
         }
         parts.append(data);
     }
-            SNK_DROP(parts);
     py::unreachable();
 }
 
@@ -404,9 +404,9 @@ SNK_SMALL Int SocketIO::_pending()
 // L284: def _put(self, data: bytes) -> None:
 void SocketIO::_put(bytes data)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, data);
+    SNK_LIB_FRAME(void);
 
-    if (this->_waiting + py::len(data) > this->_size) {
+    if (this->_waiting + py::len(data) > this->_size) {  SNK_ROOTS_IN(py::ctx(), this, data);
         _flush_pending();  SNK_CHECK(286);
         if (py::len(data) >= this->_size) {
             this->_sock->_snk_sendall(data, 0);  SNK_CHECK(288);
@@ -420,9 +420,9 @@ void SocketIO::_put(bytes data)
 // L293: def _flush_pending(self) -> None:
 SNK_SMALL void SocketIO::_flush_pending()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_FRAME(void);
 
-    if (this->_waiting != 0) {
+    if (this->_waiting != 0) {  SNK_ROOTS_IN(py::ctx(), this);
         bytes data = py::bytes_literal<"">().join(this->_parts);
         this->_parts = py::stored<list<bytes>>(this, list<bytes>::to_fill());
         this->_waiting = 0;
@@ -433,10 +433,10 @@ SNK_SMALL void SocketIO::_flush_pending()
 // L300: def _end(self, drain: bool) -> None:
 void SocketIO::_end(bool drain)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (Endpoint*) sock);
+    SNK_LIB_FRAME(void);
 
     if (!this->_closed) {
-        Endpoint* sock = this->_sock;  SNK_KEEP(sock);
+        Endpoint* sock = this->_sock;  SNK_ROOTS_IN(py::ctx(), this, sock);
         SNK_TRY {
             if (drain) {
                 _flush_pending();  SNK_CHECK(305);
@@ -446,34 +446,6 @@ void SocketIO::_end(bool drain)
             sock->_decref_socketios();  SNK_CHECK(308);
         } SNK_END_TRY
     }
-}
-
-// L55: def kind_of(number: int) -> SocketKind:
-SNK_SMALL SocketKind kind_of(Int number)
-{
-    SNK_LIB_FRAME(SocketKind);
-
-    // L56: return SocketKind(number)
-    int member_1 = enum_index_(SocketKind{}, number);
-    if (member_1 < 0) {
-        py::raise_kind(py::FaultKind::ValueError, enum_missing_(SocketKind{}, number, 56));
-                SNK_CHECK(56);
-    }
-    return static_cast<SocketKind>(member_1);
-}
-
-// L59: def family_of(number: int) -> AddressFamily:
-SNK_SMALL AddressFamily family_of(Int number)
-{
-    SNK_LIB_FRAME(AddressFamily);
-
-    // L60: return AddressFamily(number)
-    int member_1 = enum_index_(AddressFamily{}, number);
-    if (member_1 < 0) {
-        py::raise_kind(py::FaultKind::ValueError, enum_missing_(AddressFamily{}, number, 60));
-                SNK_CHECK(60);
-    }
-    return static_cast<AddressFamily>(member_1);
 }
 
 }  // namespace snk::snakehead_sockets
@@ -521,13 +493,6 @@ SNK_SMALL Int _wait(Int fd, bool writing, double timeout)
 }  // namespace snk::snakehead_sockets
 
 namespace snk::snakehead_sockets {
-
-// L92: def deadline(seconds: float) -> float:
-// When an operation with this timeout ends; only one that waits has an end.
-SNK_SMALL double deadline(double seconds)
-{
-    return seconds > 0.0 ? py::time::perf_counter() + seconds : 0.0;
-}
 
 // L97: def again(r: int, seconds: float, until: float) -> float:
 // After a call that failed: the time left where a signal interrupted it, or the error.

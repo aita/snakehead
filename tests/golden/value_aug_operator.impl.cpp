@@ -69,23 +69,23 @@ void Body::step()
 // L33: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 33, void);  SNK_ROOTS((py::stack<Body>) body_obj, (Body*) b);
+    SNK_DEF("main", 33, void);
 
-    py::stack<Body> body_obj;  SNK_KEEP(body_obj);
+    py::stack<Body> body_obj;
     Vec a{1.0, 2.0};
     Vec same = a;
     a = a.operator+(Vec{3.0, 4.0});
     a = a.operator-(Vec{0.5, 0.5});
-    a = a.operator*(2.0);
-    py::print(a, same);  SNK_CHECK_GC(39);
-    Body* b = py::init(body_obj.make());  SNK_KEEP(b); SNK_GC();
+    a = a.operator*(2.0);  SNK_ROOTS((py::stack<Body>) body_obj);
+    py::print(a, same);  SNK_CHECK_GC(39); SNK_KEEP(body_obj);
+    Body* b = py::init(body_obj.make());  SNK_GC();
     for (std::int64_t _ = 0; _ < 3; ) {  SNK_POLL(41);
         const std::int64_t _end_1 = py::range_block_end(_, 3, 1);
         for (; _ < _end_1; _++) {
             b->step();
         }
     }
-    py::print(b->pos, b->vel);  SNK_DROP(b); SNK_CHECK_GC(43);
+    py::print(b->pos, b->vel);  SNK_CHECK_GC(43);
     list<Vec> vs{Vec{1.0, 1.0}, Vec{2.0, 2.0}};
     Vec aug_item45_4 = vs.unchecked(1);
     aug_item45_4 = aug_item45_4.operator+(vs.unchecked(0));

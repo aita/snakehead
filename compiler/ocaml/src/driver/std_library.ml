@@ -7,6 +7,8 @@
    (Project.register), so nothing that the analyses find rests on who calls it. Its entries are natives of the VM's
    (vm_host.hpp's Entry), which take the VM's words (runtime/vm/std_entry.hpp). *)
 
+module Unix = Host_unix
+
 module A = Syntax.Ast
 
 (* The name by which `snakehead build --lib` knows it, and its root module's file *)
@@ -132,10 +134,10 @@ let lacks names = List.exists (fun n -> Vmgen.Std_so.is_name n && not (String.co
 
 (* Whether the library in [file] was made of the sources of the program just loaded, as far as it uses it *)
 let fits file =
-  let text = In_channel.with_open_bin file In_channel.input_all in
-  match Str.search_forward (Str.regexp_string sources_mark) text 0 with
-  | exception Not_found -> false
-  | at ->
+  let text = Syntax.Parse.read_file file in
+  match Syntax.Find.first sources_mark text 0 with
+  | None -> false
+  | Some at ->
     let from = at + String.length sources_mark in
     let lines = String.split_on_char '\n' (String.sub text from (String.index_from text from '\000' - from)) in
     Hashtbl.reset entries;
@@ -228,16 +230,15 @@ let beside shvm =
   let file = Filename.concat (Filename.dirname shvm) "libsnakehead_std.so" in
   if not (Sys.file_exists file) then (log ("there is no " ^ file); None)
   else
-    let text f = In_channel.with_open_bin f In_channel.input_all in
-    let library = text file in
-    match Str.search_forward (Str.regexp_string (key_mark ^ "\n")) library 0 with
-    | exception Not_found -> log (file ^ " is not that library"); None
-    | at ->
+    let library = Syntax.Parse.read_file file in
+    match Syntax.Find.first (key_mark ^ "\n") library 0 with
+    | None -> log (file ^ " is not that library"); None
+    | Some at ->
       let key = String.sub library at (String.index_from library at '\000' - at) in
-      (match Str.search_forward (Str.regexp_string key) (text shvm) 0 with
-       | _ when fits file -> Vmgen.Std_so.sources := sources (); Some file
-       | _ -> log (file ^ " was made of other sources"); None
-       | exception Not_found -> log (file ^ " was not made for " ^ shvm); None)
+      (match Syntax.Find.first key (Syntax.Parse.read_file shvm) 0 with
+       | Some _ when fits file -> Vmgen.Std_so.sources := sources (); Some file
+       | Some _ -> log (file ^ " was made of other sources"); None
+       | None -> log (file ^ " was not made for " ^ shvm); None)
 
 (* The library for the program just loaded, whose image then calls it, or None: the modules' bytecode is used *)
 let find t ~key =

@@ -69,14 +69,15 @@ str K::repr_()
 {
     SNK_DEF("__repr__", 29, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1, (str) value_2);
-    if (this->bad) {
+    py::Unrooted unrooted_;
+    if (this->bad) {  SNK_ROOTS(this, (str) value_1);
         // L31: raise Bad(f"repr {self.n}")
         str value_1 = py::format("repr ", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(31);
         SNK_RAISE(py::exception_with<Bad>(py::box(value_1)), 31);
     }
+            SNK_ROOTS(this);
     // L32: return f"K({self.n})"
-    str value_2 = py::format("K(", this->n, ")");  SNK_KEEP(value_2); SNK_CHECK_GC(32);
+    str value_2 = py::format("K(", this->n, ")");  SNK_CHECK(32); SNK_GC_WITH(value_2);
     return value_2;
 }
 
@@ -145,10 +146,10 @@ Int index(list<K*> ks, K* k)
 {
     SNK_DEF("index", 56, Int);
 
-    Int result = 0;  SNK_ROOTS(ks, k, result, (Int) tmp_1);
+    Int result = 0;  SNK_ROOTS(result);
     SNK_TRY {
         // L58: return ks.index(k)
-        Int tmp_1 = py::py_index(ks, k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
+        Int tmp_1 = py::py_index(ks, k);  SNK_CHECK(58); SNK_GC_WITH(tmp_1);
         result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT(Bad, e) {
         py::print("index", py::text_of_exception(e));  SNK_CHECK_GC(60);
@@ -201,26 +202,25 @@ bool lambda_closure_1::operator()(K* left, K* right)
 void main()
 {
     SNK_DEF("main", 74, void);
-    SNK_ROOTS((py::stack<D>) d_obj, (py::stack<D>) d_obj_1, (py::stack<D>) d_obj_2, (K*) a, (K*) b,
-            (K*) c, (Int) index_1, (dict<K*, Int>) d, (Int) tmp_3, (set<K*>) s, (str) _str_1,
-            (list<K*>) ks, (K*) tmp_7);
 
-    py::stack<D> d_obj;  SNK_KEEP(d_obj);
-    py::stack<D> d_obj_1;  SNK_KEEP(d_obj_1);
-    py::stack<D> d_obj_2;  SNK_KEEP(d_obj_2);
-    K* a = py::init(py::make<K>(), 1, false);  SNK_KEEP(a);
-    K* b = py::init(py::make<K>(), 2, true);  SNK_KEEP(b);
-    K* c = py::init(py::make<K>(), -3, false);  SNK_KEEP(c);
+    py::stack<D> d_obj;
+    py::stack<D> d_obj_1;
+    py::stack<D> d_obj_2;
+    K* a = py::init(py::make<K>(), 1, false);
+    K* b = py::init(py::make<K>(), 2, true);
+    K* c = py::init(py::make<K>(), -3, false);
+            SNK_ROOTS((py::stack<D>) d_obj, (py::stack<D>) d_obj_1, (py::stack<D>) d_obj_2, a, b, c,
+                    (Int) index_1, (dict<K*, Int>) d, (set<K*>) s, (list<K*>) ks, (K*) tmp_7,
+                    (K*) item_1);
     SNK_TRY {
         // L79: print(a == b)
-        bool eq_1 = a->eq_(b);  SNK_KEEP(b); SNK_CHECK_GC(79);
+        bool eq_1 = a->eq_(b);  SNK_KEEP(b); SNK_CHECK(79);
         py::print(eq_1);  SNK_GC();
     } SNK_EXCEPT(Bad, e) {
         py::print("eq", py::text_of_exception(e));  SNK_CHECK_GC(81);
     } SNK_END_TRY
     // L82: print(index([a], b), index([a], a))
-    Int index_1 = runtime_called_raises::index(list<K*>{a}, b);
-            SNK_KEEP(index_1); SNK_CHECK_GC(82);
+    Int index_1 = runtime_called_raises::index(list<K*>{a}, b);  SNK_KEEP(index_1); SNK_CHECK(82);
     Int index_2 = runtime_called_raises::index(list<K*>{a}, a);  SNK_CHECK(82);
     py::print(index_1, index_2);  SNK_CHECK_GC(82);
     SNK_TRY {
@@ -250,7 +250,7 @@ void main()
     } SNK_END_GUARD  SNK_DROP(c); SNK_PASS();
     SNK_TRY {
         // L97: print(d.get(b, 0))
-        Int tmp_3 = d.get(b, 0);  SNK_KEEP(tmp_3); SNK_CHECK_GC(97);
+        Int tmp_3 = d.get(b, 0);  SNK_CHECK(97); SNK_GC_WITH(tmp_3);
         py::print(tmp_3);  SNK_CHECK_GC(97);
     } SNK_EXCEPT(Bad, e) {
         py::print("get", py::text_of_exception(e));  SNK_CHECK_GC(99);
@@ -290,10 +290,11 @@ void main()
         py::print("fstr", py::text_of_exception(e));  SNK_CHECK_GC(121);
     } SNK_END_TRY
     SNK_TRY {
+                SNK_KEEP(d_obj);
         // L123: print(D(b, 1))
-        str _str_1 = py::init_rooted(d_obj.make(), b, 1)->str_();
-                SNK_KEEP(_str_1); SNK_CHECK_GC(123);
-        py::print(_str_1);  SNK_DROP(_str_1); SNK_CHECK_GC(123);
+        str _str_1 = py::init_fresh(d_obj.make(), b, 1)->str_();
+                SNK_CHECK(123); SNK_GC_WITH(_str_1);
+        py::print(_str_1);  SNK_CHECK_GC(123);
     } SNK_EXCEPT(Bad, e) {
         py::print("dc", py::text_of_exception(e));  SNK_CHECK_GC(125);
     } SNK_END_TRY
@@ -307,9 +308,10 @@ void main()
         py::print("leq", py::text_of_exception(e));  SNK_CHECK_GC(129);
     } SNK_END_TRY
     SNK_TRY {
+                SNK_KEEP(d_obj_1, d_obj_2);
         // L131: print(D(a, 1) == D(b, 1))
-        bool eq_2 = py::init_rooted(d_obj_1.make(), a,
-                1)->eq_(py::init_rooted(d_obj_2.make(), b, 1));  SNK_CHECK_GC(131);
+        bool eq_2 = py::init_fresh(d_obj_1.make(), a, 1)->eq_(py::init_fresh(d_obj_2.make(), b, 1));
+                SNK_CHECK_GC(131);
         py::print(eq_2);  SNK_GC();
     } SNK_EXCEPT(Bad, e) {
         py::print("deq", py::text_of_exception(e));  SNK_CHECK_GC(133);
@@ -363,8 +365,8 @@ void main()
     py::print(d);  SNK_DROP(d); SNK_CHECK_GC(157);
     // L158: print(ks[0], end="; ")
     K* item_1 = nullptr;
-    SNK_REQUIRE(ks.item(0, item_1), 158);  SNK_DROP(ks);
-    str _str_3 = item_1->str_();  SNK_CHECK(158);
+    SNK_REQUIRE(ks.item(0, item_1), 158);  SNK_KEEP(item_1); SNK_DROP(ks);
+    str _str_3 = item_1->str_();  SNK_DROP(item_1); SNK_CHECK(158);
     py::print_with(" ", "; ", _str_3);  SNK_CHECK_GC(158);
     py::print(list<K*>{b});  SNK_DROP(b); SNK_CHECK_GC(159);
 }
@@ -374,7 +376,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    runtime_called_raises::main();  SNK_CHECK_GC(162);
+    runtime_called_raises::main();  SNK_CHECK(162);
 }
 
 // The module's initialisation (runtime_called_raises.py's top): it runs once, at the first import
