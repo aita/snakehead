@@ -32,6 +32,16 @@ for one in ONE_MORE:
 LENGTHS[UNBOX] = 3
 
 
+# the operators of dynamic code, in the order of its operations (runtime/include/snakehead/dynamic.hpp, Op), by their methods' names
+OPERATORS = ["add", "sub", "mul", "matmul", "truediv", "floordiv", "mod", "pow", "lshift", "rshift", "and", "or", "xor"]
+
+
+def operator(w: int) -> str:
+    """The method that a DYN2 of this word asks the first operand for; "": it is no such operation. Of `a += b` the one that `a + b` has."""
+    what = w - 50 if w >= 50 else w
+    return f"__{OPERATORS[what]}__" if 0 <= what < len(OPERATORS) else ""
+
+
 class Code:
     """A function's instructions, and its blocks from `entry` on."""
 
@@ -57,6 +67,9 @@ class Code:
             return [a + 1, a + 2, a + 5, a + 6]
         if op == APPEND:  # (how long the str's object may be)
             return [c]
+        if op == DYN2 and pc in self.f.cases:  # (the arguments of the method that went in)
+            shift = self.f.regions[self.f.cases[pc][0][1]].shift
+            return [shift, shift + 1]
         return [b] if op == SHARE else []
 
     def rooms(self, pc: int) -> list[int]:

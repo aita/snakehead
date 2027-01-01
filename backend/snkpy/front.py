@@ -263,7 +263,7 @@ class Front(Code):
                     if WRITES[w & 255]:
                         bit = 1 << (w >> 8 & 255)
                         now = (now | bit) - bit
-                    if w & 255 in [RESUME, CALLN, APPEND, SHARE]:
+                    if w & 255 in [RESUME, CALLN, APPEND, SHARE, DYN2]:
                         for r in self.beside(pc):
                             now = (now | 1 << r) - (1 << r)
                     now |= self.masks[pc]

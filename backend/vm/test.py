@@ -15,6 +15,7 @@ python backend/vm/test.py ... entries   # loops over dicts that change or not, a
 python backend/vm/test.py ... random [--seeds 200] [--first 0]  # random loops over ints and floats
     python backend/vm/test.py ... lose [--seeds 60]                 # an exit without one register must be noticed
     python backend/vm/test.py ... apart                             # `a, b = x` of all kinds of values, and loops that do it
+    python backend/vm/test.py ... operators                         # a - b and a(b) of the program's own objects, NotImplemented, -x
     python backend/vm/test.py ... memory                            # what was let go of is free: the peak of a program that makes graphs
     python backend/vm/test.py ... corpus                            # the repository's own programs
 """
@@ -3735,6 +3736,304 @@ def one_program(t: Runner, d: Path, name: str, text: str, *more: str) -> int:
     return bad
 
 
+OPERATED = '''
+class V:
+    def __init__(self, x=0, y=0):
+        self.x = x
+        self.y = y
+
+    def __add__(self, o):
+        if not isinstance(o, V):
+            return NotImplemented
+        return V(self.x + o.x, self.y + o.y)
+
+    def __sub__(self, o):
+        return self + o * -1
+
+    def __mul__(self, k):
+        return V(self.x * k, self.y * k)
+
+    __rmul__ = __mul__
+
+    def __truediv__(self, k):
+        if k == 7:
+            raise ValueError("by seven " + str(self.x))
+        if k == 5:
+            return None
+        return V(self.x / k, self.y / k)
+
+    def __mod__(self, o):
+        return o if o != 3 else NotImplemented
+
+    def __call__(self, t, more=None):
+        if more is not None:
+            return more
+        return V(self.x + t, self.y)
+
+    def size(self):
+        return abs(self.x) + abs(self.y)
+
+    def __repr__(self):
+        return "V(%s, %s)" % (self.x, self.y)
+
+
+class W(V):
+    def __add__(self, o):
+        return W(self.x + 1, self.y)
+
+    def __radd__(self, o):
+        return W(-o.x, 2)
+
+    def __rmod__(self, o):
+        return "W" + str(o)
+
+
+class In:
+    def __init__(self, n):
+        self.n = n
+
+    def __add__(self, k):
+        return In(self.n + k)
+
+    def __iadd__(self, k):
+        if k % 11 == 10:
+            return NotImplemented
+        self.n += k
+        return self
+
+    def __and__(self, o):
+        return self.n & o.n if isinstance(o, In) else NotImplemented
+
+    def __or__(self, o):
+        return float(self.n)
+
+    def __repr__(self):
+        return "In(" + str(self.n) + ")"
+
+
+class Right:
+    def __rtruediv__(self, o):
+        return o
+
+    def __radd__(self, o):
+        return 3 if isinstance(o, V) else "right"
+
+    def __rand__(self, o):
+        return [type(o).__name__]
+
+    def __repr__(self):
+        return "Right"
+
+
+class Spline:
+    def __init__(self, points):
+        self.points = points
+        self.degree = len(points) - 1
+
+    def __call__(self, u):
+        d = list(self.points)
+        for k in range(self.degree):
+            for i in range(self.degree - k):
+                d[i] = d[i] * (1 - u) + d[i + 1] * u
+        return d[0]
+
+
+def typed(n):
+    a = V(1, 2.5)
+    b = V(0.5, 3)
+    s = 0
+    for i in range(n):
+        c = a - b
+        a = c * 0.5 + b
+        b = b - a * 0.25
+        a = a + V(i % 3, -1)
+        s += c.size() + (a / 2).y
+    return s, a, b
+
+
+def same(n):
+    a = V(1, 2)
+    for i in range(n):
+        a = a + a
+        if a.x > 1000:
+            a = a - a
+            a = a(i)
+    return a
+
+
+def minus(x, n):
+    s = 0
+    for i in range(n):
+        x = -x
+        s += x * i
+        y = -(x + i)
+        s -= y
+    return s, x
+
+
+def called(all, n):
+    s = 0
+    for i in range(n):
+        o = all[i % len(all)]
+        p = o(i * 0.125)
+        s += p.x
+        q = all[0](i % 4 / 4)
+        s -= q.size()
+    return s
+
+
+def one_called(n):
+    f = Spline([V(1, 2), V(3, 1), V(0.5, 0), V(2, 2)])
+    g = V(1, 1)
+    s = 0.0
+    for i in range(n):
+        s += f(i / n).x - (f(0.25) - f(0.5)).size()
+        s += g(i).x
+        if i % 50 == 9:
+            s += len(g(1, "more"))
+    return s
+
+
+def mixed(xs, ys, n):
+    out = []
+    for i in range(n):
+        x = xs[i % len(xs)]
+        y = ys[i % len(ys)]
+        try:
+            r = x + y if i % 2 else x % y
+            if i % 5 == 0:
+                r = x / y
+            if i % 7 == 0:
+                r = x & y
+            if i % 11 == 0:
+                r = x | y
+        except (TypeError, ValueError, ZeroDivisionError) as e:
+            r = type(e).__name__ + " " + str(e)
+        out.append(str(r))
+    return " ".join(out)
+
+
+def by_class(o, ys, n):
+    v = V(3, 4)
+    out = []
+    for i in range(n):
+        y = ys[i % len(ys)]
+        try:
+            out.append(str(v + y))
+            out.append(str(v % y))
+            out.append(str(v / y))
+        except (TypeError, ValueError, ZeroDivisionError) as e:
+            out.append(type(e).__name__ + " " + str(e))
+        if i == n // 2 and o:
+            o.extend(out)
+    return " ".join(out)
+
+
+def in_place(a, b, n):
+    kept = a
+    s = 0
+    for i in range(n):
+        try:
+            a += i
+            b += b
+            s += (kept | 1) + (a | 1)
+        except TypeError as e:
+            s += len(str(e))
+        if i % 9 == 8:
+            a = a + 1
+            b = b - b
+    return s, a, kept, b
+
+
+def raises(n):
+    v = V(1, 2)
+    s = 0
+    for i in range(n):
+        try:
+            w = v / (i % 9 + 1)
+            s += 1 if w is None else w.x
+        except ValueError as e:
+            s += len(str(e))
+    return s
+
+
+def deeper(v, d):
+    if d == 0:
+        return v
+    return deeper(v + V(d, 1), d - 1) - v * 0.5
+
+
+class Rec:
+    def __init__(self, d):
+        self.d = d
+
+    def __add__(self, k):
+        if self.d == 0:
+            return k
+        return Rec(self.d - 1) + (k + 1)
+
+    def __sub__(self, k):
+        return self - k
+
+
+def deep():
+    try:
+        return Rec(1) - 1
+    except RecursionError:
+        return "deep"
+
+
+def chosen(n, w):
+    im = [[1] * 8 for i in range(8)]
+    for i in range(n):
+        x = int(i * 0.5) % 8
+        if x == w:
+            x -= 1
+        im[x][8 - x - 1] = 0 if i % 3 else 2.5
+        k = 1.0 if i & 1 else 2
+        im[x][0] = k
+    return im
+
+
+class Own:
+    def __init__(self, k):
+        self.k = k
+
+    def __add__(self, o):
+        return self.k + 1
+
+    def __call__(self, x):
+        return self.k * x
+
+
+def hidden(n):
+    o = Own(2)
+    s = 0
+    for i in range(n):
+        s += (o + 1) + o(3)
+        if i == n // 2:
+            o.__add__ = lambda x: 1000   # (an operator asks the class)
+            o.__call__ = lambda x: 5
+    return s
+
+
+def main():
+    print(typed(300), same(200), minus(1.5, 300), minus(3, 300), minus(1 << 46, 90), minus((1 << 47) - 1, 7), minus(-(1 << 47), 7), minus(0.0, 3))
+    f = Spline([V(1, 2), V(3, 1), V(0.5, 0), V(2, 2)])
+    print(called([f, V(1, 2)], 300), called([f], 50), called([V(1, 1), lambda t: V(t, t), W(1, 2)], 90), one_called(300))
+    some = [V(1, 2), W(3, 4), In(5), 7, 2.5, "a%s", None, Right(), [1, 2], (1,), True]
+    print(mixed(some, [V(5, 6), 3, W(1, 1), 7, "b", Right(), 0, In(3), 5, None, (2,), [3]], 800))
+    print(mixed([V(1, 2)], [V(5, 6), 2], 100), mixed([1, 2.5], [3, 0.5], 50), mixed(["a", "%s"], ["b"], 50))
+    print(by_class([], [V(1, 2), 3, 4.5, V(3, 1)], 120))
+    print(by_class([], [V(1, 2), W(1, 2), 5, 7, None, "s", Right(), 3, 0], 160))
+    print(in_place(In(1), V(1, 2), 200), in_place(2.5, 1, 20), in_place(5, 1, 20), raises(200), deeper(V(1, 2), 40), Rec(30) + 1, deep())
+    print(chosen(200, 7), chosen(60, 2.5), hidden(200))
+
+
+main()
+'''
+
+
 APART = '''
 class Point:
     def __init__(self, x, y):
@@ -4145,7 +4444,7 @@ def corpus(t: Runner, d: Path, images: Path | None) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators", "mixed", "cases", "entries", "apart", "memory", "random", "lose", "corpus"])
+    ap.add_argument("what", choices=["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators", "mixed", "cases", "entries", "apart", "operators", "memory", "random", "lose", "corpus"])
     ap.add_argument("--shvm", required=True)
     ap.add_argument("--snakehead", required=True)
     ap.add_argument("--seeds", type=int, default=100)
@@ -4181,6 +4480,8 @@ def main() -> int:
                 bad += one_program(t, d, "cases_anys", CASES_ANYS, "--dynamic") + one_program(t, d, "cases_named", CASES_NAMED, "--dynamic")
         elif a.what == "apart":
             bad = one_program(t, d, "apart_anys", APART, "--dynamic")
+        elif a.what == "operators":
+            bad = one_program(t, d, "operators_anys", OPERATED, "--dynamic")
         elif a.what == "memory":
             bad = memory(t, d)
         elif a.what == "corpus":

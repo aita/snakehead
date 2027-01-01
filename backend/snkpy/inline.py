@@ -112,28 +112,26 @@ class Inliner:
         """The few classes that may be meant where dynamic code calls a method by its name, each with its function: a guess, which the VM looks at when it
         puts the code in place (mir.inc, mir_made)."""
         none: list[tuple[int, str]] = []
-        _, _, b, c = func.code[pc] & 255, 0, func.code[pc] >> 16 & 255, func.code[pc] >> 24
-        name = str(self.image.constants[(func.code[pc + 1] >> 8) - 1])
-        if "/" in name or not known or known[b] < 0:
+        b, c, w = func.code[pc] >> 16 & 255, func.code[pc] >> 24, func.code[pc + 1]
+        two = func.code[pc] & 255 == DYN2
+        name = operator(w) if two else "__call__" if w & 255 == 37 and w >> 8 == 0 else str(self.image.constants[(w >> 8) - 1]) if w >> 8 else ""
+        if not name or "/" in name or not known or known[b] < 0:
             return none
-        if not self.named:
-            for k in self.image.classes:
-                for f in self.image.classes[k].vtable:
-                    last = f.rsplit(".", 1)[-1]
-                    if last not in self.named:
-                        self.named[last] = []
-                    self.named[last].append((k, f))
+        of_class = two or w & 255 == 37  # (what the operation asks the object's class for: a guess only where that is known)
+        c = 2 if two else c
         t = self.k.all[known[b]]
         if t[0] == im.OPT:
             t = self.image.types[t[1]]
         top = self.image.classrefs[t[1]] if t[0] == im.CLASS and t[1] < len(self.image.classrefs) else ""
-        if not top and known[b] != K_ANY:
+        if not top and (known[b] != K_ANY or of_class) or of_class and not self.plain(top):
             return none
         out: list[tuple[int, str]] = []
-        for k, f in self.named.get(name, []):
+        for k, f in self.having(name):
             if not self.is_made(k) or top and not self.derives(k, top):
                 continue
             if k not in self.image.classrefs or f not in self.image.functions or len(self.image.functions[f].params) != c or len(out) == MOST_CLASSES:
+                return none
+            if two and (min(self.image.functions[f].params) < 0 or w >= 50 and any([x == k for x, _ in self.having("__i" + name[2:])]) or not self.settles(f)):
                 return none
             p = self.image.functions[f].params[0]
             of = self.image.types[p] if p >= 0 else [-1]
@@ -141,6 +139,58 @@ class Inliner:
                 return none
             out.append((self.image.classrefs.index(k), f))
         return out
+
+    def having(self, name: str) -> list[tuple[str, str]]:
+        """The classes that have a method of this name, each with its function."""
+        if not self.named:
+            for k in self.image.classes:
+                for f in self.image.classes[k].vtable:
+                    last = f.rsplit(".", 1)[-1]
+                    if last not in self.named:
+                        self.named[last] = []
+                    self.named[last].append((k, f))
+        return self.named.get(name, [])
+
+    def plain(self, name: str) -> bool:
+        """A class of the image's whose bases all are."""
+        for _ in range(100):
+            if name not in self.image.classes:
+                return name == ""
+            name = self.image.classes[name].base
+        return False
+
+    def answers(self, t: list[int], name: str) -> bool:
+        """Whether an object of type t, a class's, may have this method for an operation (`a - b`, `a(b)`)."""
+        if t[0] == im.OPT:
+            t = self.image.types[t[1]]
+        if t[0] != im.CLASS or t[1] >= len(self.image.classrefs) or not self.plain(self.image.classrefs[t[1]]):
+            return False
+        return any([self.derives(k, self.image.classrefs[t[1]]) for k, _ in self.having(name)])
+
+    def settles(self, name: str) -> bool:
+        """Whether an operator's method never gives NotImplemented, by a look at it."""
+        f = self.image.functions[name]
+        if self.image.types[f.result][0] in [im.INT, im.FLOAT, im.CLASS, im.STR, im.LIST]:
+            return True
+        code = Code(f)
+        code.decode()
+        for s in code.starts:
+            pcs = code.block(s)
+            if f.code[pcs[-1]] & 255 != RET:
+                continue
+            r = f.code[pcs[-1]] >> 8 & 255
+            good = False
+            for pc in reversed(pcs[:-1]):
+                w = f.code[pc]
+                if WRITES[w & 255] and w >> 8 & 255 == r:
+                    if w & 255 == MOV:
+                        r = w >> 16 & 255
+                        continue
+                    good = w & 255 in [BOX, LOADNIL] or w & 255 == DYN2 and operator(f.code[pc + 1]) != ""
+                    break
+            if not good:
+                return False
+        return True
 
     def gives_any(self, t: int) -> bool:
         """Whether a result of this type is an Any's by a look at it."""
@@ -162,12 +212,14 @@ class Inliner:
     def calls(self, func: Func, pc: int) -> bool:
         """Whether an instruction is a call whose function's body may go in."""
         op = func.code[pc] & 255
-        return op in [CALL, CALLV] or op == DYN and func.code[pc + 1] & 255 == 36  # (a method, by its name)
+        if op == DYN2:
+            return operator(func.code[pc + 1]) != "" and len(self.having(operator(func.code[pc + 1]))) > 0
+        return op in [CALL, CALLV] or op == DYN and func.code[pc + 1] & 255 in [36, 37]  # (a method, by its name; an object's __call__)
 
     def callee(self, func: Func, pc: int, known: list[list[int]]) -> str:
         """The function that a call leads to, if that is known; `known`: the registers' types before each instruction."""
         w = func.code[pc]
-        if w & 255 == DYN:
+        if w & 255 == DYN or w & 255 == DYN2:
             return ""
         if w & 255 == CALL:
             return self.image.funcrefs[func.code[pc + 1]]
@@ -230,7 +282,7 @@ class Inliner:
         out: list[tuple[int, str]] = []
         if not known or not known[pc]:
             return out
-        if func.code[pc] & 255 == DYN:
+        if func.code[pc] & 255 in [DYN, DYN2]:
             some = self.by_name(func, pc, known[pc])
         elif func.code[pc] & 255 != CALLV or known[pc][func.code[pc] >> 8 & 255] < 0:
             return out
@@ -275,8 +327,10 @@ class Inliner:
                 opened.append(out.regions[up].name)
                 up = out.regions[up].parent
             if not name and inside.name in types and depth <= DEEPEST:
-                named = out.code[pc] & 255 == DYN
+                named = out.code[pc] & 255 in [DYN, DYN2]
                 base = out.code[pc] >> (16 if named else 8) & 255
+                if out.code[pc] & 255 == DYN2:  # (behind the registers of the function that it is in)
+                    base = func.nregs if parent < 0 else out.regions[parent].shift + inside.nregs
                 bodies: dict[str, int] = {}
                 for number, to in self.cases(inside, own, types[inside.name], types, base):
                     # (not a function within itself: each time it would bring the others again)
@@ -317,6 +371,7 @@ class Inliner:
         start = len(out.code)
         back = pc + 2
         slot = out.code[pc + 1] if out.code[pc] & 255 == CALLV else -1
+        operands = [out.code[pc] >> 16 & 255, out.code[pc] >> 24] if out.code[pc] & 255 == DYN2 else []
         code = Code(f)
         code.decode()
         words = list(f.code)
@@ -343,7 +398,7 @@ class Inliner:
             out.code[pc + 1] = start
         out.code += words + stubs
         out.nregs = max(out.nregs, shift + f.nregs)
-        out.regions.append(Region(start, start + n, f.name, self.image.places[f.name], parent, pc, shift, f.nregs, f.params, f.result, f.declared, start + n + len(stubs), slot, into, named))
+        out.regions.append(Region(start, start + n, f.name, self.image.places[f.name], parent, pc, shift, f.nregs, f.params, f.result, f.declared, start + n + len(stubs), slot, into, named, operands))
 
 
 def jump_to(pc: int, to: int) -> int:

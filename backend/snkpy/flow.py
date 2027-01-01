@@ -43,6 +43,7 @@ class Flow(Code):
         self.before: dict[int, Types] = {}
         self.regs: Types = {}
         self.at_write = False  # the instruction before wrote a register
+        self.anys: list[int] = []  # the pcs of constants that are words of Anys, and are read behind a branch
 
     def typed(self, i: int) -> list[int]:
         return self.image.types[i] if 0 <= i < len(self.image.types) else UNKNOWN
@@ -88,7 +89,7 @@ class Flow(Code):
         if op == LOADK:
             x = self.image.constants[bx]
             if bx in self.image.raw:  # (a float, or an Any's word: whoever reads it knows)
-                return T_FLOAT
+                return T_ANY if pc in self.anys else T_FLOAT
             return T_INT if isinstance(x, int) else T_STR if isinstance(x, str) else T_BYTES
         if op == GETG:
             return self.typed(self.image.globals[bx][1])
@@ -276,6 +277,7 @@ class Flow(Code):
 
     def run(self) -> None:
         self.decode()
+        self.regs = {}
         for i in range(len(self.f.params)):
             self.regs[i] = self.typed(self.f.params[i])
         first = dict(self.regs)

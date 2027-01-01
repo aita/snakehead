@@ -23,6 +23,7 @@ constexpr int mir_turns = 8;              // ... and because it is entered with 
 constexpr int mir_tries = 3;              // how often a loop is compiled, each time for what it holds then
 constexpr int mir_waits = 2000;           // ... and how often one may be left for a function that has no code yet
 constexpr std::int64_t avoid = std::int64_t{1} << 46;   // (unit.py, AVOID)
+constexpr std::int64_t mir_general = -2;   // (unit.py, GENERAL)
 constexpr std::int64_t not_seen = 1;     // (no Any's word)
 constexpr std::int64_t mir_again = 16, mir_seldom = 4096;    // rounds or calls until it is asked again whether an answer is there
 #if defined(SNAKEHEAD_GC_MINI)
@@ -172,6 +173,36 @@ extern "C" const Func* mir_target(Word* R, const std::uint32_t* ip, const Func* 
     if (o == nullptr)
         same = Found{ip, x[0].p->type, to, mir_epoch};
     return keep(key, to);
+}
+// The function that an operation is asked for by its first operand, an object: a - b, a(b). As mir_target
+extern "C" const Func* mir_object_target(Word* R, const std::uint32_t* ip, const Func* f, Cell* cell, Cell* second)
+{
+    const std::uint32_t ins = *ip, w = dyn_word(f->image, ip);
+    const Word a = R[opB(ins)];
+    const VClass* const c = script_class(a);
+    if (c == nullptr || snakehead::load(c->hides) || hidden_methods(c))
+        return nullptr;
+    std::uint8_t flags = 0;
+    const Func* to;
+    if ((ins & 0xff) == DYN2) {
+        const Word b = R[opC(ins)];
+        const VClass* const d = script_class(b);
+        bool own = false;
+        to = d != nullptr && d != c ? nullptr : operator_method(static_cast<DOp>(w & 0xff), a, b, &flags, &own);
+        if (own)   // (NotImplemented from it leads elsewhere: M_OPERIN)
+            return nullptr;
+    } else {
+        to = call_method(a, opC(ins), &flags);
+    }
+    if (to == nullptr || (flags & ~(D_BOX | D_CONVERT)) != D_DIRECT || to->rtype == 0)
+        return nullptr;
+    const auto key = reinterpret_cast<std::uint64_t>(a.p->type);
+    if (cell->place[0] != 0 && cell->place[0] != key)
+        cell = second;
+    cell->place[0] = key;
+    cell->place[1] = reinterpret_cast<std::uint64_t>(to);
+    cell->place[2] = mir_epoch;
+    return to;
 }
 // Whether the word is an Any that parameter i takes as it is; the cell learns its type
 extern "C" std::int64_t mir_param(const Func* f, std::uint64_t i, std::uint64_t word, Cell* cell)
@@ -1120,8 +1151,17 @@ void mir_step(Word* R, std::uint32_t ins, std::uint32_t how, Cell* cell)
 
 // A call that a unit asks the VM to make, for a function without one: 0, with the result in its register; 1 if it raised; 2, with nothing
 // done, if the unit had better be left. `frame`: where the function's frame would be, had each unit under way written its own
+// (`to` is 1: an operator's method said NotImplemented, which is behind the function's registers)
 extern "C" std::int64_t mir_outside(Word* R, const std::uint32_t* ip, const Func* f, Frame* frame, MirLoop* loop, const Func* to)
 {
+    const bool declined = reinterpret_cast<std::uintptr_t>(to) == 1;
+    if (declined) {
+        to = nullptr;
+        if (reinterpret_cast<const Descriptor*>(fields_of(R[f->nregs].p)[0].p) != &snakehead::dyn::not_implemented) {   // (another type)
+            R[opA(*ip)] = R[f->nregs];
+            return 0;
+        }
+    }
     const bool resumes = (*ip & 0xff) == RESUME;   // (`to` is its cell)
     if (to != nullptr && ((*ip & 0xff) == CALL || (*ip & 0xff) == CALLV || (*ip & 0xff) == CALLF) && (to->code[0] & 0xff) == GEN) {   // a generator: its arguments, and what the function value holds
         const bool value = (*ip & 0xff) == CALLF;
@@ -1137,7 +1177,7 @@ extern "C" std::int64_t mir_outside(Word* R, const std::uint32_t* ip, const Func
         R[opA(*ip)] = wp(g);
         return 0;
     }
-    if (mir_under_way.depth >= mir_deep || (to != nullptr && !resumes && !to->no_unit && to->unit == nullptr && (mir_pending(to) || ++loop->waits <= mir_waits))) {
+    if ((mir_under_way.depth >= mir_deep && !declined) || (to != nullptr && !resumes && !to->no_unit && to->unit == nullptr && (mir_pending(to) || ++loop->waits <= mir_waits))) {
         mir_under_way.deep = mir_under_way.depth >= mir_deep;
         return 2;
     }
@@ -1183,7 +1223,12 @@ extern "C" std::int64_t mir_outside(Word* R, const std::uint32_t* ip, const Func
         const std::uint32_t w = dyn_word(im, ip);
         Word two[2] = {R[opB(ins)], R[opC(ins)]};
         const bool pair = (ins & 0xff) == DYN2;
-        v = dyn_exec(static_cast<DOp>(w & 0xff), const_name(im, w >> 8), pair ? two : R + opB(ins), pair ? 2 : opC(ins));
+        if (declined) {   // (as operator_result)
+            const auto what = static_cast<int>(w & 0xff), in = static_cast<int>(DOp::IAdd);
+            v = dyn_binary(static_cast<DOp>(what >= in ? what - in : what), two[0], two[1], what >= in, 1);
+        } else {
+            v = dyn_exec(static_cast<DOp>(w & 0xff), const_name(im, w >> 8), pair ? two : R + opB(ins), pair ? 2 : opC(ins));
+        }
         nframes--;
         }
     } else {
@@ -1291,12 +1336,15 @@ const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
     case 13: {   // (inline.py, by_name: the method that this name means for the class's objects, or no object's type)
         const VClass* const c = im->classrefs[n >> 20].vc;
         const Func* const f = im->funcs[n & 0xFFFFF];
-        if (c == nullptr || c->image == nullptr || snakehead::load(c->hides) || hidden_methods(c) || called_method(c, std::string_view(f->name).substr(f->name.rfind('.') + 1)) != f
+        // (an operator's: operator_method)
+        const bool operates = std::string_view(f->name).substr(f->name.rfind('.') + 1).starts_with("__");
+        if (c == nullptr || c->image == nullptr || (operates && snakehead::dyn::of_declining_module(c->descp)) || snakehead::load(c->hides) || hidden_methods(c) || called_method(c, std::string_view(f->name).substr(f->name.rfind('.') + 1)) != f
             || (direct_flags(f, f->nparams, 1) & ~(D_BOX | D_CONVERT)) != D_DIRECT || f->rtype == 0)
             return none;
         return &c->gctype;
     }
     case 14: return reinterpret_cast<const void*>(mir_epoch);
+    case 15: return &typebox_class.gctype;
     case 9: init_tuple_class(); return &tuple_class.gctype;
     default: break;
     }
@@ -1479,6 +1527,7 @@ const void* mir_place(std::int64_t which, MirLoop* loop)
     case 27: return reinterpret_cast<const void*>(&mir_closed);
     case 25: return &fn_class_gctype();
     case 30: return mir_notes(loop);
+    case 31: return reinterpret_cast<const void*>(&mir_object_target);
     default:
         if (which >= std::int64_t{1} << 44)
             return mir_made(which >> 40 & 15, static_cast<std::uint32_t>(which), loop->fn->image);
@@ -1876,6 +1925,12 @@ const void* mir_optimise(Word* R, MirLoop* loop)
                 loop->known.insert(loop->known.end(), {loop->last, no_number, loop->last | std::int64_t{1} << 44, 0});
                 mixed = true;
             }
+        }
+        // (or by an operation of Anys of which nothing is to be learnt: with the VM for those)
+        if (loop->known.size() == before && !mixed && loop->last < 0 && -1 - loop->last < static_cast<std::int64_t>(loop->fn->ncode) && !loop->general) {
+            loop->known.insert(loop->known.end(), {mir_general, 1});
+            loop->general = mixed = true;
+            loop->last = 0;
         }
         // (it was left for good in a body that went in: that function stays a call; unit.py, avoids)
         if (loop->known.size() == before && !mixed && loop->last < 0 && -1 - loop->last >= static_cast<std::int64_t>(loop->fn->ncode) && loop->avoided < mir_learns) {

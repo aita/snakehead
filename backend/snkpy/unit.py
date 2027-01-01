@@ -60,7 +60,7 @@ for number in [DLEN, DGET, DSET, DIN, LIN, ISINST, POWI, POWF, FDIVF, MODF, PARS
 # dynamic operations (runtime/include/snakehead/dynamic.hpp, Op)
 D_IS, D_ISNOT, D_NEG, D_TRUTH, D_GETATTR, D_SETATTR, D_METHOD, D_CALL, D_SETITEM = 21, 22, 23, 27, 34, 35, 36, 37, 39
 D_UNPACK = 48
-D_IN, D_NOTIN, D_INT, D_FLOAT, D_POW = 19, 20, 31, 32, 7
+D_IN, D_NOTIN, D_MINUS, D_INT, D_FLOAT, D_POW = 19, 20, 23, 31, 32, 7
 D_ITER = 43
 OF_VM = [3, *range(7, 13), D_IN, D_NOTIN, 23, 24, 25, 26, 29, 30, D_INT, D_FLOAT, 33, 40, 42, 43, 44, 45, 46, 47]  # @, ** .. ^, in, not in, -x, +x, ~x, abs, str, repr, int, float, format, a list of, next, iter, slices, del
 BUILTINS = ["tuple", "list", "range", "dict", "frozenset", "sorted", "sum", "min", "max", "any", "all", "abs", "divmod", "enumerate", "zip", "reversed", "map", "filter", "ord", "chr", "hash", "round"]  # what the VM calls, whose result is an Any
@@ -70,8 +70,8 @@ FLOAT_READERS = [*range(ADDF, DIVF + 1), *range(EQF, GEF + 1), *range(JFEQF, JFG
 for number in [CALL, CALLV, CALLF, RET, RET0, ABSI]:
     ALLOWED[number] = True
 ALLOWED[RESUME] = ALLOWED[GEN] = ALLOWED[YIELD] = ALLOWED[APPEND] = ALLOWED[SHARE] = True
-PLACES = ["vm.interrupt", "vm.to_step", "vm.fails", "vm.count", "vm.marking", "vm.words", "vm.last", "vm.nframes", "vm.frame_last", "vm.regs_end", "vm.regs_used", "vm.do", "vm.do_apart", "vm.unit_last", "vm.left", "vm.loop", "vm.unbox", "vm.shade", "vm.eqt", "vm.str", "vm.dyn", "vm.target", "vm.param", "vm.box", "vm.epoch", "vm.function", "vm.dyn_changes", "vm.closed", "vm.outside", "vm.records", "vm.notes"]
-INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REGS_END, REGS_USED, DO, DO_APART, UNIT_LAST, LEFT, THIS, UNBOXES, SHADE, EQUAL, TEXT, DYNAMIC, TARGET, PARAM, BOXES, EPOCH, FN_TYPE, DYN_CHANGES, CLOSED, OUTSIDE, RECORDS, NOTES = range(31)
+PLACES = ["vm.interrupt", "vm.to_step", "vm.fails", "vm.count", "vm.marking", "vm.words", "vm.last", "vm.nframes", "vm.frame_last", "vm.regs_end", "vm.regs_used", "vm.do", "vm.do_apart", "vm.unit_last", "vm.left", "vm.loop", "vm.unbox", "vm.shade", "vm.eqt", "vm.str", "vm.dyn", "vm.target", "vm.param", "vm.box", "vm.epoch", "vm.function", "vm.dyn_changes", "vm.closed", "vm.outside", "vm.records", "vm.notes", "vm.object_target"]
+INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REGS_END, REGS_USED, DO, DO_APART, UNIT_LAST, LEFT, THIS, UNBOXES, SHADE, EQUAL, TEXT, DYNAMIC, TARGET, PARAM, BOXES, EPOCH, FN_TYPE, DYN_CHANGES, CLOSED, OUTSIDE, RECORDS, NOTES, OBJECT_TARGET = range(32)
 NEAR_PLACES = [x for x in PLACES if x not in ["vm.fails", "vm.last", "vm.loop", "vm.words", "vm.function"]]  # the VM's own variables and functions
 # functions of the VM's that take values, for what the VM's natives would do with registers (mir.inc)
 QUICK = 60
@@ -87,13 +87,15 @@ FUNCTION = 1 << 40  # and up: its functions' records, and
 NEGATIVE = 1 << 45  # with a pc: ... that an index was negative there, or none of the list's
 AVOID = 1 << 46  # with a pc: ... that the unit was left for good there, in a body that went in
 NO_MORE = -1  # in what is known: nothing is asked for
+GENERAL = -2  # ... the unit was left for good before an operation of Anys: the VM may do them
 MET = 1 << 44  # with a pc: in what is known, a type
 MADE = 1 << 44  # and up: what new objects need: 1 << 40 times which of these
 # a class's type, the free cells for its objects, a list's type by its kind, that of a list's items' block, the free cells of a size; type.ref(n)
 # and that as an Any; a function as a value; what a tuple of a type has behind its number of fields, and a tuple's type;
 # the default that says that an argument was left out; the free cells for an iterator of dynamic code, and the type of its ranges;
-# a class's type, if a method of its name is this function (1 << 20 times the class, and the function), and the count of such changes until now
-MADE_TYPE, MADE_ROOM, MADE_LIST, MADE_BLOCK, MADE_CLASS, TYPE_OF, TYPE_AS_ANY, FUNCTION_VALUE, TUPLE_SHAPE, TUPLE_TYPE, OMITTED, ITERATOR_ROOM, RANGE_TYPE, METHOD_TYPE, EPOCH_NOW = range(15)
+# a class's type, if a method of its name is this function (1 << 20 times the class, and the function), and the count of such changes until now;
+# the type of what an Any has for a type, and for NotImplemented
+MADE_TYPE, MADE_ROOM, MADE_LIST, MADE_BLOCK, MADE_CLASS, TYPE_OF, TYPE_AS_ANY, FUNCTION_VALUE, TUPLE_SHAPE, TUPLE_TYPE, OMITTED, ITERATOR_ROOM, RANGE_TYPE, METHOD_TYPE, EPOCH_NOW, BOX_TYPE = range(16)
 CELL = 1 << 43  # and up: by pc, the types that an UNBOX met
 UNIT = 1 << 42  # ... the place that says where a function's own unit is
 WORD = 1 << 41  # ... a word of the code of one, 1 << 20 times the function and the word's place
@@ -103,6 +105,7 @@ FN_SIZE = 64  # a function value's, before what it holds of others' variables (m
 GONE = 1 << 33  # in a status: the unit was left (beside the pc and 1 << 32, that an exception is on its way)
 OTHER = 1 << 35  # ... of a unit for Anys: with nothing done, as an argument is not what the function takes
 BOXRET = 8 << 16  # a frame's mode, beside its result's register: the result is made an Any
+OPER = 10 << 16  # ... and it is an operator's method: NotImplemented is no result
 DONE = 1 << 34  # what the VM gets of a function that came to its end
 NESTED = 1000  # units that may be under way at once: the native stack is not without end
 ENDS = 1 << 36  # ... of a generator's: it came to its end
@@ -311,14 +314,16 @@ class Unit(Front):
             return a + 1
         if op == DYN and self.f.code[pc + 1] & 255 in [D_METHOD, D_CALL]:
             return b
+        if op == DYN2 and len(self.inliner.having(operator(self.f.code[pc + 1]))) > 0:
+            return self.above(pc)
         if op == RESUME and self.f.code[pc + 1] & 127 != 5:
             return self.above(pc)
         return -1
 
     def above(self, pc: int) -> int:
-        """The first register behind the function's."""
+        """The first register behind those of the function that the instruction is in, as the VM has it (not behind what went in)."""
         regions = self.open_at(pc)
-        return self.f.regions[regions[-1]].shift + self.f.regions[regions[-1]].nregs if regions else self.f.nregs
+        return self.f.regions[regions[-1]].shift + self.f.regions[regions[-1]].nregs if regions else self.image.functions[self.f.name].nregs
 
     def kind_now(self, r: int) -> int:
         """What register r is taken to hold at the head."""
@@ -626,6 +631,10 @@ class Unit(Front):
         if op == DYN and what == D_BUILTIN and self.image.constants[(self.f.code[pc + 1] >> 8) - 1] == "unbound":
             return K_ANY
         first, second = self.get(b) if op == DYN2 or c else K_NONE, self.get(c if op == DYN2 else b + 1) if op == DYN2 or c > 1 else K_NONE
+        if op == DYN and what == D_MINUS and first in [K_SMALL, K_FLOAT]:
+            return first
+        if op == DYN2 and self.operates(pc):
+            return K_ANY if second <= K_ANY or self.k.mir[second] == self.k.ref else UNSET
         if first <= K_FLOAT and second <= K_FLOAT:
             if op == DYN2 and what == D_POW and K_INT not in [first, second] and K_FLOAT in [first, second]:
                 return K_FLOAT
@@ -684,6 +693,13 @@ class Unit(Front):
             return UNSET
         return K_BOOL if D_EQ <= what <= D_GE else K_ANY
 
+    def operates(self, pc: int) -> bool:
+        """Whether an operation is asked of an object of the program's, whose class may have a method for it: a - b, a(b)."""
+        op, _, b, _ = self.parts(pc)
+        w = self.f.code[pc + 1]
+        name = operator(w) if op == DYN2 else "__call__" if op == DYN and w == D_CALL else ""
+        return name != "" and self.get(b) > K_ANY and self.header == 16 and self.inliner.answers(self.k.all[self.get(b)], name)
+
     def is_below(self, t: list[int], of: list[int]) -> bool:
         """Whether an object of type t is always one of type `of`, a class or that or None."""
         if of[0] == im.OPT:
@@ -731,7 +747,7 @@ class Unit(Front):
                 self.env[a] = self.have(b)
                 return
             there = name == "method_there"
-        if op == DYN and what in [D_METHOD, D_CALL]:
+        if op == DYN and what in [D_METHOD, D_CALL] or op == DYN2 and (self.operates(pc) or self.get(b) == K_ANY and len(self.inliner.having(operator(what))) > 0):
             self.call_any(pc)
             return
         if op == DYN and what == D_UNPACK:
@@ -765,6 +781,13 @@ class Unit(Front):
             out = self.runtime(f"vm {which}", given, [T_F64] * len(given), [T_F64, T_I64], [])
             self.guard(self.core("none of", [out + 1, m.number(T_I64, 0)]))
             self.env[a] = out
+            return
+        if op == DYN and what == D_MINUS and gives in [K_SMALL, K_FLOAT]:
+            if gives == K_FLOAT:
+                self.env[a] = self.core("fneg", [self.have(b)])
+                return
+            self.fails()
+            self.env[a] = self.tested("py::int::try_short", [self.tried("py::int::sub", [m.number(T_I64, 0), self.have(b)], True)])[0]
             return
         if op == DYN and what == D_INT and self.get(b) == K_FLOAT:
             self.env[a] = self.quickly(pc, Q_TO_INT, [self.have(b)], K_INT)
@@ -1348,8 +1371,14 @@ class Unit(Front):
 
     def wants_any(self, pc: int) -> bool:
         """As Front's, but refused where it cannot be told: the VM's registers hold the two in different ways."""
-        r = self.f.code[pc] >> 8 & 255
-        pc = self.at[pc]
+        t = self.read_as(self.at[pc], self.f.code[pc] >> 8 & 255, 4)
+        if t == K_ANY or t == K_FLOAT:
+            return t == K_ANY
+        raise Refused("a constant of which it is not known whether it is an Any")
+
+    def read_as(self, pc: int, r: int, steps: int) -> int:
+        """What whoever reads register r first, from pc on, takes it for: K_ANY or K_FLOAT; K_NONE: nobody does; UNSET: that is not told. `steps`: so
+        many branches are followed, both ways."""
         while pc < len(self.f.code):
             op, a, b, c = self.parts(pc)
             word = self.f.code[pc + 1] if self.at[pc] > pc + 1 else 0
@@ -1372,7 +1401,7 @@ class Unit(Front):
                     if i >= 0 and pc >= self.f.regions[i].end:  # (what a body gives)
                         t = self.k.at(self.f.regions[i].result)
                     if t == UNSET:  # (a temporary: whoever reads that)
-                        return self.wants_any(pc)
+                        return self.read_as(self.at[pc], a, steps)
                 elif op == INTO:
                     t = self.k.at(self.f.regions[self.f.region(self.jump(pc))].params[r - a])
                 elif op == CALL:
@@ -1400,16 +1429,18 @@ class Unit(Front):
                     if r == a + 1 and self.image.natives[word] == "list.fill" and self.known[pc] and self.known[pc][a] >= 0:
                         of = self.k.all[self.known[pc][a]]
                         t = [K_ANY, UNSET, K_FLOAT][of[2]] if of[0] == im.LIST and 0 <= of[2] <= 2 else UNSET
-                if t != K_FLOAT and t != K_ANY:
-                    break
-                return t == K_ANY
+                return t if t == K_FLOAT or t == K_ANY else UNSET
+            if op in LEAVES:
+                return K_NONE
+            if self.jump(pc) >= 0 and self.declared(pc, r) == UNSET and self.f.code[pc] & 255 != INTO and steps > 0:
+                # (a temporary's: whoever reads it behind the branch, on either way)
+                some = [t for t in [self.read_as(to, r, steps - 1) for to in self.ends(pc)] if t != K_NONE]
+                return some[0] if some and all([t == some[0] for t in some]) else UNSET if some else K_NONE
             if self.jump(pc) >= 0 or self.writes(pc) == r or r in self.beside(pc):
                 t = self.declared(pc, r)
-                if t != K_FLOAT and t != K_ANY:
-                    break
-                return t == K_ANY
+                return t if t == K_FLOAT or t == K_ANY else K_NONE if t == UNSET and self.jump(pc) < 0 else UNSET
             pc = self.at[pc]
-        raise Refused("a constant of which it is not known whether it is an Any")
+        return UNSET
 
     def reads_any(self, pc: int) -> bool:
         try:
@@ -1520,6 +1551,8 @@ class Unit(Front):
         """What the registers hold where the body for the objects of one class begins; []: it takes an argument as something else."""
         into = self.f.regions[self.f.region(to)]
         out = list(regs)
+        for i in range(len(into.operands)):
+            out[into.shift + i] = regs[into.operands[i]]
         for i in range(len(into.params)):
             r = into.shift + i
             if into.boxed and i:  # (dynamic code's call: what the function takes has to be what is there, or an Any)
@@ -2927,13 +2960,16 @@ class Unit(Front):
             out, status = both[0], both[-1]
         way = self.leaves(pc, self.regs, False)
         for r in [*range(window, len(way.env)), a]:
-            way.env[r] = -1
-            way.kinds[r] = UNSET
             self.dirty |= 1 << r
+            if mode != OPER or r >= window or r not in [self.parts(pc)[2], self.parts(pc)[3]]:  # (the operands are asked again if the method says NotImplemented)
+                way.env[r] = -1
+                way.kinds[r] = UNSET
         way.status, way.window, way.mode = status, window, mode
         no: list[int] = []
         _, on = m.branch(self.core("set", [status, m.number(T_I64, 0)]), way.block, no, -1, no)
         m.enter([on] if on >= 0 else no, no, 0)
+        if mode == OPER:
+            out = self.accepted(pc, out)
         if result == K_NONE:
             self.env[a] = -1
         elif result == K_ANY:
@@ -2941,6 +2977,22 @@ class Unit(Front):
             self.env[a] = self.recorded_as(pc, out, self.regs_after[a])
         else:
             self.env[a] = out
+
+    def accepted(self, pc: int, x: int) -> int:
+        """What an operator's method gave; where that is NotImplemented, what the VM makes of the operation without it."""
+        m = self.b
+        no: list[int] = []
+        number, on = m.branch(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, [x], -1, no)
+        m.enter([on] if on >= 0 else no, no, 0)
+        far, good = m.branch(self.core("none of", [self.core("load word in fixed", [x]), self.core("word of", [self.need(BOX_TYPE, 0)])]), -1, no, -1, [x])
+        m.enter([far] if far >= 0 else no, no, 0)
+        self.hand_over(pc)
+        self.core("store word in vm", [x, self.offset(self.file, 8 * self.above(pc))])
+        self.raises_if(pc, self.asks_vm(pc, m.number(T_I64, 1)))
+        a = self.f.code[pc] >> 8 & 255
+        self.dirty |= 1 << a
+        last = m.go(-1, [self.core("load word in vm", [self.offset(self.file, 8 * a)])])
+        return m.enter([e for e in [number, good, last] if e >= 0], [T_I64], 1)[0]
 
     def call_value(self, pc: int) -> None:
         """CALLF: a call of a function value's unit, if it takes its arguments as the one did that was met here."""
@@ -2999,17 +3051,26 @@ class Unit(Front):
         """A method of an Any's, or an Any that is a function, called with Anys: the function is found by the object's type, which the cell
         keeps, and has a unit for such calls."""
         m = self.b
-        _, a, b, c = self.parts(pc)
-        method = self.f.code[pc + 1] & 255 == D_METHOD
+        op, a, b, c = self.parts(pc)
+        operates = op == DYN2 or self.operates(pc)  # (an operator's method or __call__, found by the object's type too)
+        method = op == DYN and self.f.code[pc + 1] & 255 == D_METHOD or operates
         self.calls = True
         no: list[int] = []
         slow: list[int] = []
-        args = [self.stored(b + i, K_ANY) if self.get(b + i) != K_NONE else m.number(T_I64, 0) for i in range(c)]
+        args = [self.stored(r, K_ANY) if self.get(r) != K_NONE else m.number(T_I64, 0) for r in ([b, c] if op == DYN2 else [b + i for i in range(c)])]
         x = args[0]
         left, on = m.branch(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, no, -1, no)
-        slow.append(left)
+        others: list[int] = []  # the ways of an operation whose first operand may be no object of the program's: the VM does it
+        (others if op == DYN2 and self.get(b) == K_ANY else slow).append(left)
         m.enter([on], no, 0)
         key = self.core("load word", [x])
+        if op == DYN2 and (self.get(c) == K_ANY or self.k.all[self.get(c)][0] in [im.CLASS, im.OPT]):
+            # (an object of another class might be asked first)
+            number, on = m.branch(self.core("not under", [self.core("add", [args[1], m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, no, -1, no)
+            m.enter([on] if on >= 0 else no, no, 0)
+            left, on = m.branch(self.core("is set", [self.core("load word", [args[1]]), key]), -1, no, -1, no)
+            slow.append(left)
+            m.enter([e for e in [number, on] if e >= 0], no, 0)
         if pc in self.f.cases:
             self.told_by_type(pc, key, b)
         if not method:
@@ -3037,7 +3098,7 @@ class Unit(Front):
         m.enter([on], no, 0)
         ways = [m.go(-1, [self.core("load word", [self.offset(known, 8)])])]
         m.enter(slow, no, 0)
-        name = str(self.image.constants[(self.f.code[pc + 1] >> 8) - 1]) if method else ""
+        name = str(self.image.constants[(self.f.code[pc + 1] >> 8) - 1]) if method and not operates else ""
         self.done_here = []
         if name in METHODS and c <= 2:
             out = self.runtime(f"vm {Q_METHOD}", [x, args[1] if c > 1 else m.number(T_I64, 0), m.number(T_I64, METHODS[name] + (256 if c > 1 else 0))], [T_I64, T_I64, T_I64], [T_I64, T_I64])
@@ -3045,17 +3106,27 @@ class Unit(Front):
             self.done_here.append(on)
             m.enter([left] if left >= 0 else no, no, 0)
         self.hand_over(pc)
-        found = self.runtime(f"vm {TARGET}", [*self.where(pc), cell, second], [T_PTR, T_PTR, T_PTR, T_PTR, T_PTR], [T_I64], ["raises", "writes(vm)"])
-        absent = [self.unless(found, m.number(T_I64, 0))]  # (another way than a function's of the program, taking and giving Anys)
-        ways.append(m.go(-1, [found]))
+        found = self.runtime(f"vm {OBJECT_TARGET if operates else TARGET}", [*self.where(pc), cell, second], [T_PTR, T_PTR, T_PTR, T_PTR, T_PTR], [T_I64], ["raises", "writes(vm)"])
+        absent: list[int] = []
+        if others:
+            left, on = m.branch(self.core("none of", [found, m.number(T_I64, 0)]), -1, no, -1, no)
+            others.append(left)
+            m.enter([on] if on >= 0 else no, no, 0)
+            ways.append(m.go(-1, [found]))
+            m.enter([e for e in others if e >= 0], no, 0)
+            self.dynamic_slow(pc)
+            self.done_here.append(m.go(-1, [self.core("load word in vm", [self.offset(self.file, 8 * a)]), m.number(T_I64, 0)]))
+        else:
+            absent.append(self.unless(found, m.number(T_I64, 0)))  # (another way than a function's of the program, taking and giving Anys)
+            ways.append(m.go(-1, [found]))
         to = m.enter(ways, [T_I64], 1)[0]
         unit = self.core("load word", [self.offset(to, self.unit_at + 24)])
         absent.append(self.unless(unit, to))
         self.other = to
-        window = b if method else b + 1
+        window = self.above(pc) if op == DYN2 else b if method else b + 1
         places = [self.offset(self.file, 8 * window), self.offset(self.frame, FRAME * (len(self.open_at(pc)) + 1))]
         out = self.runtime("@", [unit] + places + args, [T_I64, T_PTR, T_PTR] + [T_I64] * len(args), [T_I64, T_I64])
-        self.after_call(pc, a, window, BOXRET, out, K_ANY, absent)
+        self.after_call(pc, a, window, OPER if op == DYN2 else BOXRET, out, K_ANY, absent)
 
     def told_by_type(self, pc: int, key: int, b: int) -> None:
         """A method that dynamic code calls by its name: to its body, where the object is of one of the classes that were guessed."""
@@ -3075,11 +3146,14 @@ class Unit(Front):
             m.enter([on] if on >= 0 else no, no, 0)
             self.env = list(env)
             for k in range(len(into.params)):
-                r = b + k
+                r = into.operands[k] if into.operands else b + k
+                to = into.shift + k
                 if k == 0:
-                    self.env[r] = self.core("ref of", [env[r]]) if self.get(r) == K_ANY else env[r]
-                elif there[r] == K_ANY:
-                    self.env[r] = self.stored(r, K_ANY) if self.get(r) != K_NONE else m.number(T_I64, 0)
+                    self.env[to] = self.core("ref of", [env[r]]) if self.get(r) == K_ANY else env[r]
+                elif there[to] == K_ANY:
+                    self.env[to] = self.stored(r, K_ANY) if self.get(r) != K_NONE else m.number(T_I64, 0)
+                else:
+                    self.env[to] = env[r]
             self.regs_after = there
             self.go(into.start)
             self.regs_after, self.env = after, env
@@ -3274,7 +3348,7 @@ class Unit(Front):
             self.core("store word in vm", [self.core("word of", [self.place(WORD + (inner << 20) + x.call + 2 - base)]), self.offset(fp, 8)])
             fp = self.offset(fp, FRAME)
             words = [(0, self.core("word of", [self.place(FUNCTION + x.function)])), (16, self.core("word of", [self.offset(self.file, 8 * x.shift)]))]
-            words += [(24, m.number(T_I64, x.into - shift | (BOXRET if x.boxed else 0))), (32, m.number(T_I64, 0)), (40, m.number(T_I64, 0))]
+            words += [(24, m.number(T_I64, x.into - shift | (OPER if x.operands else BOXRET if x.boxed else 0))), (32, m.number(T_I64, 0)), (40, m.number(T_I64, 0))]
             for at, value in words:
                 self.core("store word in vm", [value, self.offset(fp, at)])
             inner, base, shift = x.function, x.start, x.shift
@@ -3676,6 +3750,8 @@ class Unit(Front):
             # (a call that was left: what is read behind it)
             at_pc = self.at[w.pc] if w.status >= 0 else w.pc
             live = self.live[at_pc]
+            if w.mode == OPER:
+                live |= self.masks[w.pc]
             if w.status >= 0:  # (and if it raised: what a handler reads)
                 caught = 0
                 for h in self.f.handlers:
@@ -3896,7 +3972,7 @@ class Session:
                     if op == FUNC and c:
                         sites[image.funcrefs[func.code[pc + 1]]] = (name, pc, b)
                         catching[image.funcrefs[func.code[pc + 1]]] = c
-                    elif op == DYN and func.code[pc + 1] & 255 in [D_METHOD, D_CALL]:
+                    elif op == DYN and func.code[pc + 1] & 255 in [D_METHOD, D_CALL] or op == DYN2 and len(self.inliners[-1].having(operator(func.code[pc + 1]))) > 0:
                         serves = True
         self.catching.append(catching)
         self.sites.append(sites)
@@ -3936,6 +4012,16 @@ class Session:
                 ask.masks[pc] = ask.read_mask(pc)
         # (what reads a constant may ask for the types there: a second time with what the constants are)
         for again in [False, True]:
+            if again:
+                # (one that is read behind a branch is an Any there too: once more from the start)
+                for s in flow.starts:
+                    pcs = flow.block(s)
+                    for pc in pcs:
+                        w = func.code[pc]
+                        if w & 255 == LOADK and w >> 16 in kinds.image.raw and out[pc] and all([not ask.masks[p] >> (w >> 8 & 255) & 1 and (p <= pc or ask.writes(p) != w >> 8 & 255) for p in pcs if p > pc]) and ask.reads_any(pc):
+                            flow.anys.append(pc)
+                if flow.anys:
+                    flow.run()
             for s in flow.before:
                 flow.enter(s)
                 for pc in flow.block(s):
@@ -3991,7 +4077,7 @@ class Session:
             c.decode()
             places = sites if name == func.name else list(range(len(f.code)))
             for pc in places:
-                if c.at[pc] >= 0 and f.code[pc] & 255 == DYN and inliner.calls(f, pc) and known:
+                if c.at[pc] >= 0 and f.code[pc] & 255 in [DYN, DYN2] and inliner.calls(f, pc) and known:
                     todo += [x for _, x in inliner.by_name(f, pc, known[pc])]
                 elif c.at[pc] >= 0 and f.code[pc] & 255 in [CALL, CALLV]:
                     to = inliner.callee(f, pc, known)

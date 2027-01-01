@@ -92,7 +92,7 @@ struct MirLoop : Loop {
     const Func* fn = nullptr;
     std::shared_ptr<MirAsk> ask;   // the compiler's thread has it, or its answer waits
     std::uint32_t pc = 0;
-    bool asked = false;
+    bool asked = false, general = false;
     int tries = 0, learns = 0, turned = 0, waits = 0, avoided = 0;
     std::int64_t last = 0;            // where the code was left last by a guard: a pc, or -1 - pc before an instruction it does not have
     std::uint32_t at = 0, size = 0;   // the code's place in the cache

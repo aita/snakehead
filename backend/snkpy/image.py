@@ -43,6 +43,7 @@ class Region:
     slot: int  # a method's; -1: none
     into: int  # the register that gets its result, among all
     boxed: bool  # ... as an Any
+    operands: list[int]  # of an operator's method (a - b): the registers of the two, among all; they are no arguments in the VM's registers
 
 
 @dataclass
