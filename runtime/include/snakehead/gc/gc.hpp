@@ -1083,6 +1083,10 @@ inline void step_within(std::uint64_t bytes) noexcept
  * that nothing reads the object again: freeing early is never needed for
  * correctness, only for memory. One mutator thread per heap (S1). */
 void release(const void *p) noexcept;
+#if defined(SNAKEHEAD_GC_MOVING)
+/* C has the address p from here on: where it is in the heap, nothing is moved any more. */
+void keep_still(const void *p) noexcept;
+#endif
 
 /* -- allocation ------------------------------------------------------------ */
 

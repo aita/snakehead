@@ -1686,6 +1686,14 @@ void mark_range(Tracer &t, const void *lo, const void *hi, const Type *block) no
 }  // namespace conservative
 #endif
 
+#if defined(SNAKEHEAD_GC_MOVING)
+void keep_still(const void *p) noexcept
+{
+    if (Heap &h = *detail::current; h.records != nullptr && contains(h, p))
+        h.records->gen.moving = false;
+}
+#endif
+
 bool contains(Heap &h, const void *p) noexcept
 {
     /* the side table names the heap of every page, the pages of a run included */
