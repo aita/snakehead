@@ -58,7 +58,6 @@ void aliases()
     std::uint64_t s_room = 0;
     std::uint64_t a_room = 0;
     std::uint64_t k_room = 0;
-    std::uint64_t s_room = 0;
     py::stack<Box> box_obj;
     s_room = 0;
     str s = "";
