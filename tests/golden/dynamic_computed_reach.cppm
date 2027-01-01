@@ -236,7 +236,7 @@ inline constexpr py::TypeTable Plain_table_{reflect_pool_, Plain_members_, Plain
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any a{};
+    Int a{};
     Any dyn_attrs_{};
 
     // L69: def __init__(self):
@@ -255,7 +255,7 @@ struct Base : Object {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr py::FieldType Base_types_[] = {{py::Kind::Any, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::FieldType Base_types_[] = {{py::Kind::Int, 0, false, 0, nullptr, nullptr}};
 inline constexpr py::Member Base_members_[] =
         {{93, py::MemberKind::Field, 1038, &Base_types_[0],
         static_cast<std::uint32_t>(offsetof(Base, a) - py::object_offset_of<Base>), 0, 0, 0, 0,

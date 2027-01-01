@@ -13,8 +13,8 @@ class T: heap
   field objects: Any
   field inner: Any
   field pair: Any
-  field some: set[int]
-  field plain: list[int]
+  field some: Any
+  field plain: Any
   def __init__() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate
 class T$901: heap
   field ints: Any
@@ -22,10 +22,10 @@ class T$901: heap
   field objects: Any
   field inner: Any
   field pair: Any
-  field some: set[int]
-  field plain: list[int]
+  field some: Any
+  field plain: Any
   def __init__() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate
 def main(how: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError; may allocate; escapes how
 def $init() -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 6f91a2d1ea978e5e6f6b5b5839de21f8
+cpp-interface 8f1a156b1ba5786dd0ea980370559690

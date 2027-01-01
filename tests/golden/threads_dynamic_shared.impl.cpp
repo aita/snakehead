@@ -76,34 +76,31 @@ void one_thread()
 {
     SNK_DEF("one_thread", 25, void);
 
-    static constinit const py::dyn::Site site_b_1{"b"};
-    static constinit const py::dyn::Site site_b_2{"b"};
-    std::int64_t bad = 0;  SNK_ROOTS((Any) tmp_1, (Any) tmp_3, (Int) snk_u, (list<str>) snk_u_1);
+    std::int64_t bad = 0;  SNK_ROOTS((Any) tmp_1, (Int) snk_u, (list<str>) snk_u_1);
     for (std::int64_t i = 0; i < 60; ) {  SNK_GC_POLL(27);
         const std::int64_t i_end_1 = py::range_block_end(i, 60, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             py::load_global(threads_dynamic_shared::SEEN).add(py::format("key-", i));
-            py::dyn::setattr(site_b_1, py::box(py::load_global(threads_dynamic_shared::OBJ)),
-                    py::box(py::format("val-", i)));  SNK_CHECK(29);
+            py::store_set_field(py::stored<str>(py::load_global(threads_dynamic_shared::OBJ),
+                    py::format("val-", i)), py::load_global(threads_dynamic_shared::OBJ), &Thing::b,
+                    &Thing::fields_set_, 0);
             py::dyn::setitem(py::load_global(threads_dynamic_shared::KEYED),
                     py::box(std::pair<Any, Any>{py::box(Int(i)), py::box(str("k"))}),
                     py::box(list<Any>{py::box(py::format("v", i))}));  SNK_CHECK(30);
             threads_dynamic_shared::churn(200);  SNK_CHECK(31);
             // L32: if OBJ.b != "val-" + str(i) or KEYED[(i, "k")] != ["v" + str(i)]:
             //          bad += 1
-            Any tmp_1 = py::dyn::getattr(site_b_2,
-                    py::box(py::load_global(threads_dynamic_shared::OBJ)));
-                    SNK_KEEP(tmp_1); SNK_CHECK(32);
-            bool tmp_2 = py::dyn::ne(tmp_1, py::box(py::format("val-", i)));
-                    SNK_DROP(tmp_1); SNK_CHECK(32);
-            bool or_1 = tmp_2;
+            Thing* value_2 = py::load_global(threads_dynamic_shared::OBJ);
+            SNK_REQUIRE(py::field_set_ok(value_2, &Thing::fields_set_, 0, "b"), 32);
+            bool or_1 = py::load(py::get_field(value_2, &Thing::b, &Thing::fields_set_, 0, "b")) !=
+                    py::format("val-", i);
             if (!or_1) {
-                Any tmp_3 = py::dyn::getitem(py::load_global(threads_dynamic_shared::KEYED),
+                Any tmp_1 = py::dyn::getitem(py::load_global(threads_dynamic_shared::KEYED),
                         py::box(std::pair<Any, Any>{py::box(Int(i)), py::box(str("k"))}));
-                        SNK_KEEP(tmp_3); SNK_CHECK(32);
-                bool tmp_4 = py::dyn::ne(tmp_3, py::box(list<Any>{py::box(py::format("v", i))}));
-                        SNK_DROP(tmp_3); SNK_CHECK(32);
-                or_1 = tmp_4;
+                        SNK_KEEP(tmp_1); SNK_CHECK(32);
+                bool tmp_2 = py::dyn::ne(tmp_1, py::box(list<Any>{py::box(py::format("v", i))}));
+                        SNK_DROP(tmp_1); SNK_CHECK(32);
+                or_1 = tmp_2;
             }
             if (or_1) {
                 bad += 1;
@@ -114,8 +111,8 @@ void one_thread()
     Int snk_u = py::len(py::load_global(threads_dynamic_shared::SEEN));  SNK_KEEP(snk_u);
     list<str> snk_u_1 = py::load_global(threads_dynamic_shared::SEEN).sorted().slice(0, 3);
             SNK_KEEP(snk_u_1); SNK_GC();
-    Int tmp_5 = py::dyn::len(py::load_global(threads_dynamic_shared::KEYED));  SNK_CHECK(34);
-    py::print(bad, snk_u, snk_u_1, tmp_5);  SNK_DROP(snk_u_1); SNK_CHECK_GC(34);
+    Int tmp_3 = py::dyn::len(py::load_global(threads_dynamic_shared::KEYED));  SNK_CHECK(34);
+    py::print(bad, snk_u, snk_u_1, tmp_3);  SNK_DROP(snk_u_1); SNK_CHECK_GC(34);
 }
 
 // L37: def change(who):
@@ -489,13 +486,23 @@ void snk_h_start()
 
 void Thing::trace_fields(py::Tracer& t) const
 {
+    py::trace(t, this->b);
     py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES_BY_WORDS(Thing, "Thing", "__main__");
 // the names of class Thing for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::ClassTable snk_dyn_Thing_{&Thing::descriptor, nullptr, 0, nullptr, 0, nullptr,
-        0, [](Object* o) -> Any* { return &static_cast<Thing*>(o)->dyn_attrs_; }, nullptr, 0,
+static const py::dyn::Field snk_dyn_Thing_fields_[] = {
+    {"b", [](Object* o) -> Any { return py::box(py::load(static_cast<Thing*>(o)->b)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        py::store_set_field(py::stored<str>(o, x), static_cast<Thing*>(o), &Thing::b,
+        &Thing::fields_set_, 0); }, true, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<Thing*>(o), &Thing::fields_set_,
+        0); }},
+};
+static const py::dyn::ClassTable snk_dyn_Thing_{&Thing::descriptor, snk_dyn_Thing_fields_, 1,
+        nullptr, 0, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Thing*>(o)->dyn_attrs_;
+        }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Thing>())); }, "Thing", 0, nullptr, 0,
         &py::dyn::clone_object<Thing>};

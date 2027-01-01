@@ -4087,18 +4087,20 @@ and dynamic_copies () =
   (* (a tuple would be another object each time) *)
   let tuple = function Hir.TTuple _ | TTupleOf _ | TOptional (TTuple _ | TTupleOf _) -> true | _ -> false in
   let hidden t = not (Implicit.mentions_placeholder t) && (Types.copied t || tuple t || Types.unboxable t <> None) in
-  let own (c : cls) = Syntax.Nested.own_name c.cname in
   let path_of cmod = Hashtbl.fold (fun _ (u : unit_) p -> if u.cname = cmod then u.path else p) !all_units "" in
   List.iter (fun (c : cls) ->
       (* (a module with every name an Any, as the standard library's dynamic code is, has nothing more to give up) *)
       if Hashtbl.mem Types.mixed_mods c.cmod && not (Hashtbl.mem Anys.whole (path_of c.cmod)) then begin
         (* (by a name that is computed) *)
         let by r = Anys.reached_of r (path_of c.cmod) c.cname in
-        let set_any = by Anys.Any_set and read_any = by Anys.Any_read in
+        let set_by_any = List.filter (fun origin -> Anys.reaches_by ~origin Anys.Any_set (path_of c.cmod) c.cname) (Anys.from Anys.Any_set) in
+        let set_any n = List.exists (fun origin -> origin <> "" || !Dynamic.stores_so ~cname:(Syntax.Nested.own_name c.cname) n) set_by_any and read_any = by Anys.Any_read in
         let reached n = by (Anys.Called n) || by (Anys.Read n) in
         let stored_by_std n = List.exists (fun o -> o <> "" && Anys.reaches_by ~origin:o (Anys.Set n) (path_of c.cmod) c.cname) (Anys.from (Anys.Set n)) in
+        (* (copy.deepcopy stores lists and dicts of its own making into the copy: a typed list made of one would refuse a change) *)
+        let deep_copied = !Anys.reaches ~origin:Flow.deep_copied ~computed:None (path_of c.cmod) c.cname in
         (* (a field with a hint keeps its type: a list goes by reference) *)
-        List.iter (fun (f : field) -> if not (Types.hinted_field c f) && (set_any || stored_by_std f.fname || hidden f.fty && (read_any || reached f.fname)) then
+        List.iter (fun (f : field) -> if not (Types.hinted_field c f) && (set_any f.fname || stored_by_std f.fname || hidden f.fty && (read_any || deep_copied || reached f.fname)) then
                       begin
                         (* (and `o.t is o.t`, where the program asks, would say False: its hint goes too) *)
                         if tuple f.fty then (if !Types.identity_asked then Hashtbl.replace Anys.remade f.fname () else Types.tuples_made := true);

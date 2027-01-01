@@ -216,41 +216,41 @@ f 35 39 8 __init__
 58 16 self.objects = {"a": K(1)}
 64 17 self.inner = [{"a": K(2)}]
 70 18 self.pair = (1, {"b": [2]})
-77 19 self.some = {1, 2}
-78 20 self.plain = [1, 2]
-f 43 79 13 __init__
-82 13 def __init__(self):
-89 14 self.ints = {"a": 1}
-93 15 self.lists = {"a": [1]}
-98 16 self.objects = {"a": K(1)}
-104 17 self.inner = [{"a": K(2)}]
-110 18 self.pair = (1, {"b": [2]})
-117 19 self.some = {1, 2}
-118 20 self.plain = [1, 2]
-f 83 119 13 __init__
-122 23 def main(how):
-139 24 a = T()
-141 25 b = how(a)
-145 26 b.lists["a"].append("s")
-148 27 b.objects["a"].a = 2.5
-156 28 b.ints["c"] = None
-158 29 print(a.ints, a.lists, a.objects["a"].a, a.inner[0]["a"].a, a.pair, a.some, a.plain)
-175 30 print(b.ints, b.lists, b.objects["a"].a, b.inner[0]["a"].a, b.pair, b.some, b.plain)
-192 31 print(a.lists is b.lists, len(b.ints), sorted(b.ints))
-f 123 200 23 main
-203 4 import copy
-212 34 mixed = [1, "a", None]
-219 35 main(copy.deepcopy)
-g 225
-226 35 main(copy.deepcopy)
-231 36 print(copy.deepcopy(T()).objects["a"].a)
-f 204 246 1 <module>
-250 4 import copy
-g 336
-337 4 import copy
-g 356
-357 4 import copy
-g 394
-395 4 import copy
-g 434
-435 4 import copy
+76 19 self.some = {1, 2}
+80 20 self.plain = [1, 2]
+f 43 82 13 __init__
+85 13 def __init__(self):
+92 14 self.ints = {"a": 1}
+96 15 self.lists = {"a": [1]}
+101 16 self.objects = {"a": K(1)}
+107 17 self.inner = [{"a": K(2)}]
+113 18 self.pair = (1, {"b": [2]})
+119 19 self.some = {1, 2}
+123 20 self.plain = [1, 2]
+f 86 125 13 __init__
+128 23 def main(how):
+144 24 a = T()
+146 25 b = how(a)
+150 26 b.lists["a"].append("s")
+153 27 b.objects["a"].a = 2.5
+161 28 b.ints["c"] = None
+163 29 print(a.ints, a.lists, a.objects["a"].a, a.inner[0]["a"].a, a.pair, a.some, a.plain)
+180 30 print(b.ints, b.lists, b.objects["a"].a, b.inner[0]["a"].a, b.pair, b.some, b.plain)
+197 31 print(a.lists is b.lists, len(b.ints), sorted(b.ints))
+f 129 205 23 main
+208 4 import copy
+217 34 mixed = [1, "a", None]
+224 35 main(copy.deepcopy)
+g 230
+231 35 main(copy.deepcopy)
+236 36 print(copy.deepcopy(T()).objects["a"].a)
+f 209 251 1 <module>
+255 4 import copy
+g 341
+342 4 import copy
+g 361
+362 4 import copy
+g 388
+389 4 import copy
+g 417
+418 4 import copy

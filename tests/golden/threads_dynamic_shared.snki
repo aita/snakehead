@@ -2,6 +2,7 @@ snakehead-interface 1
 module threads_dynamic_shared (threads_dynamic_shared.py)
 imports threading
 class Thing: heap
+  field b: str
 def churn(n: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
 def one_thread() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
 def change(who: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes who
@@ -9,4 +10,4 @@ def look(bad: list[str]) -> None: may raise TypeError, AttributeError, ValueErro
 def step(out: list[bool]) -> None: may raise ValueError, RuntimeError, KeyboardInterrupt, TypeError, RecursionError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, UnicodeEncodeError; may allocate
-cpp-interface fbdcc3481aab52e137eb3bd8887537e8
+cpp-interface 79ab3baf03fe33c3738d93275d9ed9ac

@@ -90,99 +90,98 @@ f 216 237 52 twice
 276 65 return self.x
 f 248 277 63 move
 280 69 def __init__(self):
-284 70 self.a = 1
-f 281 285 69 __init__
-288 72 def set(self, n, v):
-293 73 setattr(self, "opt_" + n, v)
-f 289 297 72 set
-300 75 def get(self, n):
-307 76 return getattr(self, "opt_" + n, None)
-f 301 319 75 get
-322 82 def __init__(self):
-335 83 super().__init__()
-336 84 self.opt_a = 5
-f 323 337 82 __init__
-340 88 def __init__(self):
-355 89 self.it = Plain(7, "held")
-358 90 self.n = 3
-f 341 359 88 __init__
-362 93 def fields(o, names):
-366 94 return [getattr(o, n) for n in names]
-f 363 377 93 fields
-380 97 def both(o, n, v):
-384 98 setattr(o, n, v)
-386 99 return getattr(o, n)
-f 381 389 97 both
-392 102 def tries(f, *a):
-400 103 try:
-402 104 return f(*a)
-l 401 408
-410 106 return type(e).__name__
-l 409 412
-413 103 try:
-f 393 416 102 tries
-418 116 b = Bag(size=lambda: "own")
-f 419 423 116 <lambda>
-425 132 print(functools.reduce(lambda a, n: getattr(a, n), ["it", "x"], h))
-f 426 433 132 <lambda>
-436 4 import functools
-479 0 
-482 37 limit = 10
-484 80 opt_b = "class's"
-488 109 v = Visitor(0)
-491 110 tree = Node("add", None, Node("num", 2), Node("add", None, Node("num", 3), Node("num", 4)))
-498 111 print(v.visit(tree), v.depth, v.log, v.visit(Node("mul")))
-510 112 b = Bag(count=4, tag="x")
-516 113 print(b.count, b.tag, b.size(), b.twice, b.limit)
-532 114 b = Bag(count="text", twice=9, limit=None)
-538 115 print(b.count, b.size(), b.limit, Bag.limit)
-551 116 b = Bag(size=lambda: "own")
-g 554
-555 116 b = Bag(size=lambda: "own")
-561 117 print(b.size(), b.count)
-568 118 p = Plain(1, "p")
-572 119 print(p.move(2), p.x, p.name)
-580 120 o = Below()
-584 121 print(o.opt_a + 1, o.get("a"), o.get("b"), o.opt_b, o.get("c"))
-603 122 o.set("a", "text"); o.set("b", 2.5)
-608 123 print(o.opt_a, o.get("a"), o.opt_b, Below.opt_b, o.a)
-623 124 h = Holder()
-627 125 got = fields(h, ["it", "n"])
-634 126 got[0].x = "changed"
-642 127 print(h.it.x, got[1] + 1, h.it.name)
-655 128 print(both(Holder(), "n", "s"), both(Holder(), "new", [1]), tries(both, None, "x", 1) != "", tries(fields, None, ["x"]))
-g 668
-669 128 print(both(Holder(), "n", "s"), both(Holder(), "new", [1]), tries(both, None, "x", 1) != "", tries(fields, None, ["x"]))
-g 680
-681 128 print(both(Holder(), "n", "s"), both(Holder(), "new", [1]), tries(both, None, "x", 1) != "", tries(fields, None, ["x"]))
-686 129 for name in ("x", "name"):
-692 130 setattr(p, name, name * 2)
-703 131 print(p.x, p.name, [hasattr(p, n) for n in ("x", "y", "move")])
-720 132 print(functools.reduce(lambda a, n: getattr(a, n), ["it", "x"], h))
-g 724
-725 132 print(functools.reduce(lambda a, n: getattr(a, n), ["it", "x"], h))
-f 437 743 1 <module>
-747 4 import functools
-g 888
-889 4 import functools
-g 891
-892 4 import functools
-g 894
-895 4 import functools
-g 897
-898 4 import functools
-g 900
-901 4 import functools
-g 933
-934 4 import functools
-g 968
-969 4 import functools
-g 972
-973 4 import functools
-g 1003
-1004 4 import functools
-g 1006
-1007 4 import functools
+282 70 self.a = 1
+286 72 def set(self, n, v):
+291 73 setattr(self, "opt_" + n, v)
+f 287 295 72 set
+298 75 def get(self, n):
+305 76 return getattr(self, "opt_" + n, None)
+f 299 317 75 get
+320 82 def __init__(self):
+333 83 super().__init__()
+334 84 self.opt_a = 5
+f 321 335 82 __init__
+338 88 def __init__(self):
+353 89 self.it = Plain(7, "held")
+356 90 self.n = 3
+f 339 357 88 __init__
+360 93 def fields(o, names):
+364 94 return [getattr(o, n) for n in names]
+f 361 375 93 fields
+378 97 def both(o, n, v):
+382 98 setattr(o, n, v)
+384 99 return getattr(o, n)
+f 379 387 97 both
+390 102 def tries(f, *a):
+398 103 try:
+400 104 return f(*a)
+l 399 406
+408 106 return type(e).__name__
+l 407 410
+411 103 try:
+f 391 414 102 tries
+416 116 b = Bag(size=lambda: "own")
+f 417 421 116 <lambda>
+423 132 print(functools.reduce(lambda a, n: getattr(a, n), ["it", "x"], h))
+f 424 431 132 <lambda>
+434 4 import functools
+477 0 
+480 37 limit = 10
+482 80 opt_b = "class's"
+486 109 v = Visitor(0)
+489 110 tree = Node("add", None, Node("num", 2), Node("add", None, Node("num", 3), Node("num", 4)))
+496 111 print(v.visit(tree), v.depth, v.log, v.visit(Node("mul")))
+508 112 b = Bag(count=4, tag="x")
+514 113 print(b.count, b.tag, b.size(), b.twice, b.limit)
+530 114 b = Bag(count="text", twice=9, limit=None)
+536 115 print(b.count, b.size(), b.limit, Bag.limit)
+549 116 b = Bag(size=lambda: "own")
+g 552
+553 116 b = Bag(size=lambda: "own")
+559 117 print(b.size(), b.count)
+566 118 p = Plain(1, "p")
+570 119 print(p.move(2), p.x, p.name)
+578 120 o = Below()
+582 121 print(o.opt_a + 1, o.get("a"), o.get("b"), o.opt_b, o.get("c"))
+601 122 o.set("a", "text"); o.set("b", 2.5)
+606 123 print(o.opt_a, o.get("a"), o.opt_b, Below.opt_b, o.a)
+621 124 h = Holder()
+625 125 got = fields(h, ["it", "n"])
+632 126 got[0].x = "changed"
+640 127 print(h.it.x, got[1] + 1, h.it.name)
+653 128 print(both(Holder(), "n", "s"), both(Holder(), "new", [1]), tries(both, None, "x", 1) != "", tries(fields, None, ["x"]))
+g 666
+667 128 print(both(Holder(), "n", "s"), both(Holder(), "new", [1]), tries(both, None, "x", 1) != "", tries(fields, None, ["x"]))
+g 678
+679 128 print(both(Holder(), "n", "s"), both(Holder(), "new", [1]), tries(both, None, "x", 1) != "", tries(fields, None, ["x"]))
+684 129 for name in ("x", "name"):
+690 130 setattr(p, name, name * 2)
+701 131 print(p.x, p.name, [hasattr(p, n) for n in ("x", "y", "move")])
+718 132 print(functools.reduce(lambda a, n: getattr(a, n), ["it", "x"], h))
+g 722
+723 132 print(functools.reduce(lambda a, n: getattr(a, n), ["it", "x"], h))
+f 435 741 1 <module>
+745 4 import functools
+g 886
+887 4 import functools
+g 889
+890 4 import functools
+g 892
+893 4 import functools
+g 895
+896 4 import functools
+g 898
+899 4 import functools
+g 931
+932 4 import functools
+g 966
+967 4 import functools
+g 970
+971 4 import functools
+g 1001
+1002 4 import functools
+g 1004
+1005 4 import functools
 g 1026
 1027 4 import functools
 g 1029

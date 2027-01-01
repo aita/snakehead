@@ -924,6 +924,21 @@ what it does with anything that is not followed counts as given to that module. 
 
 In a program that is not solved the text says it (`may_come`): a module that no module of the program leads to is given nothing, and so is `argparse` where it gets constants and built-ins alone.
 
+**What `parse_args()` gives** (`Flow.parsed`, `adds_argument`). `args.count` is an `int` where `add_argument("--count", type=int, default=3)` says so, and a function that is given it has its types from it.
+A name of the result holds what any `add_argument()` of the program may put there: what `type` gives (a function of the program's too), `default` (a text is converted as one of the command line is), `const`, `bool` of a
+`store_true`, `int` of a `count`, a subcommand's name, what `set_defaults()` gives and what the program stores there. `None` stays where the option may be left out. Which parser is not asked, so groups and subcommands
+need nothing of their own. Only numbers, texts, `bool` and `None` are told: `nargs="*"` and `append` make lists of dynamic code. Nothing is told (`unparsed`), and all is an `Any` as before, where the program
+
+- names an argument, a `dest` or an `action` by what is not written there, spreads `**kw`, or has an action or a parser class of its own;
+- gives a parser `argument_default`, `prefix_chars` or another `error`, or puts a function in place of `sys.exit`;
+- stores into an action or a parser, also by what may be anything, or takes its private parts;
+- stores into `vars(args)` or `setattr(args, n, v)` by a computed name, or gives the result to a standard module that does.
+
+Reading `vars(args)` is no store (`note_only_read`). A program that gives `parse_args` a namespace is not solved at all.
+
+**`copy.deepcopy`** stores lists and dicts that it makes itself into the copy. A typed field made one of dynamic code's list a copy that refused the next `append`, so the fields of lists and dicts of a class that is copied so are
+`Any`s (`Front.dynamic_copies`), and those alone.
+
 **Three more ways that an import took types**:
 
 - a function that nothing calls stayed, and its types with it, where a standard module computes a name or says the function's. It goes as without the import (`Unreached.find`); a method that only a library names goes
@@ -956,4 +971,5 @@ Names of the program that are `Any`s, before and after:
 | the 40 programs of pyperformance of one file that compile | 3,035 | 931 | 669 |
 
 Tests: `tests/import_types_test.py` checks that programs have the types with an import of `argparse`, `copy`, `functools` and others that they have without; `tests/computed_reach_random_test.py` and `computed_names_random_test.py` write programs that read and store by computed names
-and compare them with CPython; `tests/cases/dynamic_computed_reach.py`, `dynamic_slots_followed.py`, `dynamic_narrower_override.py`, `dynamic_class_of_any.py`, `tests/corpus/dynamic_argparse_given.py`, `tests/vm/cases/dynamic_argparse_action.py`.
+and compare them with CPython; `tests/cases/dynamic_computed_reach.py`, `dynamic_slots_followed.py`, `dynamic_narrower_override.py`, `dynamic_class_of_any.py`, `dynamic_deepcopy_lists.py`, `tests/corpus/dynamic_argparse_given.py`, `dynamic_argparse_types.py`, `dynamic_argparse_changed.py`,
+`tests/vm/cases/dynamic_argparse_action.py`, and `tests/argparse_types_random_test.py`, which writes random parsers and compares them with CPython.

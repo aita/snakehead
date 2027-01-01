@@ -279,9 +279,7 @@ SNK_SMALL Any Plain::move(Any d)
 // L69: def __init__(self):
 SNK_SMALL void Base::init_()
 {
-    SNK_DEF("__init__", 69, void);
-
-    this->a = py::stored<Any>(this, py::box(Int(1)));
+    this->a = 1;
 }
 
 // L72: def set(self, n, v):
@@ -322,9 +320,9 @@ std::variant<double, Int, str, std::monostate> Base::get(Any n)
 SNK_SMALL void Below::init_()
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(2)) {
+    if (py::quick_room(1)) {
         while (true) {
-            py::quick_store<Any>(this, this->a, py::box(Int(1)));
+            py::quick_store<Int>(this, this->a, Int(1));
             py::quick_store<Any>(this, this->opt_a, py::box(Int(5)));
             return;
         }
@@ -332,7 +330,7 @@ SNK_SMALL void Below::init_()
     static constexpr py::Function fn_{"__init__", snk_file_, 82};
     SNK_FRAME(void);
     SNK_ENTER();
-    Base::init_();  SNK_CHECK(83);
+    Base::init_();
     this->opt_a = py::stored<Any>(this, py::box(Int(5)));
 }
 
@@ -464,7 +462,7 @@ void snk_h_top()
                     (std::variant<double, Int, str, std::monostate>) held121_5, (Below*) o_6,
                     (Below*) o_7, (Below*) o_8, (Any) held123, (Below*) o_9,
                     (std::variant<double, Int, str, std::monostate>) held123_2, (Below*) o_10,
-                    (Any) held123_3, (Any) held123_4, (Below*) o_11, (Any) held123_5,
+                    (Any) held123_3, (Any) held123_4, (Below*) o_11, (Int) held123_5,
                     (Holder*) holder_1, (Holder*) h_1, (list<Any>) fields_1, (list<Any>) got_1,
                     (Any) item_1, (Holder*) h_2),
                     ((Any) held127, (list<Any>) got_2, (Any) item_2, (Any) held127_2, (Holder*) h_3,
@@ -615,7 +613,7 @@ void snk_h_top()
             SNK_KEEP(held123_3); SNK_CHECK_GC(123);
     Any held123_4 = dynamic_computed_reach::snk_u_Zudyncls_BelowZd_opt_b;  SNK_KEEP(held123_4);
     Below* o_11 = dynamic_computed_reach::o;  SNK_KEEP(o_11);
-    Any held123_5 = o_11->a;  SNK_KEEP(held123_5);
+    Int held123_5 = o_11->a;  SNK_KEEP(held123_5);
     py::print_with(" ", " ", held123, dynamic_computed_reach::union_text_(held123_2));
             SNK_CHECK_GC(123);
     py::print(held123_3, held123_4, held123_5);  SNK_CHECK_GC(123);
@@ -731,9 +729,9 @@ void snk_h_top()
             SNK_DROP(p_6, comp, held113_2, held113_3, held113_4, held113_5, held113, held115_2);
             SNK_DROP(held115_3, held115, held117_2, held117, held119_2, held119_3, held119);
             SNK_DROP(held121_2, held121_3, held121_4, held121_5, held121, held123_2, held123_3);
-            SNK_DROP(held123_4, held123_5, held123, held127_2, held127_3, held127, held128_2);
-            SNK_DROP(held128, held128_4, held131_2, held131_3, held131, snk_u, snk_u_1, tmp_1);
-            SNK_DROP(tmp_2, tmp_3, tries_1, visit_1, visit_2, visitor_1); SNK_CHECK_GC(132);
+            SNK_DROP(held123_4, held123, held127_2, held127_3, held127, held128_2, held128);
+            SNK_DROP(held128_4, held131_2, held131_3, held131, snk_u, snk_u_1, tmp_1, tmp_2);
+            SNK_DROP(tmp_3, tries_1, visit_1, visit_2, visitor_1); SNK_CHECK_GC(132);
     Any iterable = py::box(list<Any>{py::box(str("it")), py::box(str("x"))});
             SNK_KEEP(iterable); SNK_GC();
     Holder* h_4 = dynamic_computed_reach::h;  SNK_KEEP(h_4);
@@ -1017,7 +1015,9 @@ static const py::dyn::ClassTable snk_dyn_Plain_{&Plain::descriptor, snk_dyn_Plai
 static const bool snk_dyn_Plain_registered_ = py::dyn::register_class(&snk_dyn_Plain_);
 // the names of class Base for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Base_fields_[] = {
-    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<Base*>(o)->a; }),
+    {"a", [](Object* o) -> Any { return py::box(static_cast<Base*>(o)->a); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Base*>(o)->a = py::stored<Int>(o, x); }, true},
 };
 static const py::dyn::Param snk_dyn_Base_params1_[] = {{"n", 0, false}, {"v", 0, false}};
 static const py::dyn::Param snk_dyn_Base_params2_[] = {{"n", 0, false}};

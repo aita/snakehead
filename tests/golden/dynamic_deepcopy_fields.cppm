@@ -58,8 +58,8 @@ struct T : Object {
     Any objects{};
     Any inner{};
     Any pair{};
-    py::set<Int> some = py::unfilled<py::set<Int>>();
-    list<Int> plain = py::unfilled<list<Int>>();
+    Any some{};
+    Any plain{};
     Any dyn_attrs_{};
 
     // L13: def __init__(self):
@@ -77,8 +77,8 @@ struct snk_u_TZd901 : Object {
     Any objects{};
     Any inner{};
     Any pair{};
-    py::set<Int> some = py::unfilled<py::set<Int>>();
-    list<Int> plain = py::unfilled<list<Int>>();
+    Any some{};
+    Any plain{};
     Any dyn_attrs_{};
 
     // L13: def __init__(self):

@@ -177,6 +177,7 @@ JOBS = [
         py("tests/flow_tables_random_test.py", "--count", "200"),
         py("tests/index_apart_random_test.py"),
         py("tests/computed_reach_random_test.py", "--seeds", "0:200"),
+        py("tests/argparse_types_random_test.py", "--seeds", "0:150"),
         py("tests/import_types_test.py", "--every", "10", "--use", "argparse"),
         py("tests/table_calls_test.py"),
         py("tests/dynamic_random_test.py", "--seeds", "0:300"),

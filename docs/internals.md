@@ -324,6 +324,7 @@ python tests/hints_out_test.py [--native N --seed S] [NAME ...]  # the tests' pr
 python tests/dynamic_random_test.py [--seeds A:B] [--cpp]  # random programs without hints that mix types, against CPython
 python tests/typed_loops_random_test.py [--seeds A:B] [--cpp]  # random loops that the compiler writes twice, against CPython
 python tests/stored_methods_random_test.py [--seeds A:B] [--cpp]  # random classes whose methods the program stores over, against CPython
+python tests/argparse_types_random_test.py [--seeds A:B] [--cpp]  # random parsers of argparse, whose results' types the compiler tells, against CPython
 python tests/computed_reach_random_test.py [--seeds A:B] [--cc]  # random programs that read and store attributes of several classes by names that they compute, against CPython
 python tests/computed_names_random_test.py [--seeds A:B] [--cpp]  # random classes whose attributes are named as the program runs (setattr(o, n, v), vars(o)), against CPython
 python tests/whose_random_test.py [--seeds A:B] [--cpp]  # random classes whose attributes are used through values of no known class, against CPython

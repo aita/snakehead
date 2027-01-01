@@ -30,7 +30,7 @@ def main() -> int:
     files = [(f, "--report=bounds", f.with_suffix(".txt")) for f in sorted(checks.glob("*.py"))]
     files += [(ROOT / "tests" / "cases" / f"{t.stem}.py", "--report=values", t) for t in sorted((checks / "values").glob("*.txt"))]
     for t in sorted((checks / "inferred").glob("*.txt")):
-        case = ROOT / "tests" / "cases" / f"{t.stem}.py"
+        case = next((p for d in ("cases", "corpus") if (p := ROOT / "tests" / d / f"{t.stem}.py").exists()), ROOT / "none")
         files.append((case if case.exists() else ROOT / "tests" / "modules" / f"dyn{t.stem}" / f"{t.stem}.py", "--report=types", t))
     for f, report, expected in files:
         r = subprocess.run([str(args.snakehead), "check", "-X", "no-ast-compare", report, f.name], capture_output=True, text=True, cwd=f.parent,

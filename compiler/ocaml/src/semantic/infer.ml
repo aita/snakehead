@@ -1246,7 +1246,7 @@ let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : 
       List.iter (fun (u : unit_in) -> if Hashtbl.mem Types.dynamic_mods u.cname then begin
           of_unit := (if Stdmods.in_dir u.path then u.cname else ""); List.iter stmt u.ast.body end) units;
       List.iter (fun fi -> if Hashtbl.mem Types.marked_mods fi.iu.cname && fi.icls <> None
-                                   && List.exists (fun o -> o = "" || !Anys.reaches ~origin:o ~computed:false fi.iu.path (Option.get fi.icls)) (Hashtbl.find_all names fi.idef.fname) then
+                                   && List.exists (fun o -> o = "" || !Anys.reaches ~origin:o ~computed:None fi.iu.path (Option.get fi.icls)) (Hashtbl.find_all names fi.idef.fname) then
                     error fi.iu fi.istmt.sloc "is never called but by its name, by dynamic code") uncalled
     end;
     Anys.finish_run ();

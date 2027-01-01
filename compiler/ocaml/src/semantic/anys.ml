@@ -58,7 +58,7 @@ let origins : (string, unit) Hashtbl.t = Hashtbl.create 8
 let origin : (unit -> string) ref = ref (fun () -> "")
 (* Whether an operation of the code of [origin] may be given an object of the class, by its module's path and its name (Flow.may_reach).
    An operation of the program's on a name that is written there may be, whatever the object *)
-let reaches : (origin:string -> computed:bool -> string -> string -> bool) ref = ref (fun ~origin:_ ~computed:_ _ _ -> true)
+let reaches : (origin:string -> computed:[ `Reads | `Stores ] option -> string -> string -> bool) ref = ref (fun ~origin:_ ~computed:_ _ _ -> true)
 (* Whether a store by a name that is computed, of the code of [origin], may give the attribute to an object that may be anything to the program *)
 let stored_so : (origin:string -> string -> bool) ref = ref (fun ~origin:_ _ -> true)
 (* Whether what may be anything to the program may be an object of a class of the standard module, by its C++ name *)
@@ -72,7 +72,7 @@ let reach ?by r =
   if not (Hashtbl.mem reached k) then (Hashtbl.replace reached k (); Hashtbl.replace origins (snd k) (); new_ := k :: !new_)
 let from r = Hashtbl.fold (fun o () l -> if Hashtbl.mem reached (r, o) then o :: l else l) origins []
 let is_reached r = from r <> []
-let reaches_by ~origin r path cls = (origin = "" && r <> Any_read && r <> Any_set) || !reaches ~origin ~computed:(r = Any_read || r = Any_set) path cls
+let reaches_by ~origin r path cls = (origin = "" && r <> Any_read && r <> Any_set) || !reaches ~origin ~computed:(match r with Any_read -> Some `Reads | Any_set -> Some `Stores | _ -> None) path cls
 (* ... an attribute of the class [cls] of the module at [path], by what [r] says *)
 let reached_of r path cls = List.exists (fun origin -> reaches_by ~origin r path cls) (from r)
 
