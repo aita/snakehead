@@ -1776,10 +1776,11 @@ and held_part fs loc what (at : A.loc) (x : expr) =
    it is equal to it; or the KeyError, the TypeError of what has no hash *)
 and equal_key fs loc (d : A.expr) (key : A.expr) k =
   let x = check_expr fs key in
-  let n = Hidden.part "key" loc in
-  let keys () = to_any loc (check_expr fs ~expected:TAny
-    (A.mk (A.Comp (`List, [ a_name n loc ], [ { A.target = a_name n loc; iter = d; ifs = [] } ])) loc)) in
-  let table = dyn "builtin:dict" TAny loc [ dyn "builtin:zip" TAny loc [ keys (); keys () ] ] in
+  (* (the keys, each beside itself: two lists would be two comprehensions at one place) *)
+  let n = a_name (Hidden.part "key" loc) loc in
+  let pairs = to_any loc (check_expr fs ~expected:TAny
+    (A.mk (A.Comp (`List, [ A.mk (A.Tuple [ n; n ]) loc ], [ { A.target = n; iter = d; ifs = [] } ])) loc)) in
+  let table = dyn "builtin:dict" TAny loc [ pairs ] in
   mk (IfExp (call_builtin (AnyIs k) TBool loc [ x ], dyn_to loc ~target:k x, dyn_to loc ~target:k (dyn "getitem" TAny loc [ table; x ]))) k loc
 
 and check_index fs (i : A.expr) =
