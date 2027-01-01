@@ -367,18 +367,18 @@ let check_hashed (p : program) =
    __eq__ and __repr__ dataclasses generate are written where it may run them, and an instance
    printed through a __repr__ that shows values of its type parameters shows printable ones. *)
 let check_type_args (p : program) =
-  List.iter (fun (n, (file, loc)) ->
+  List.iter (fun (((_, n, _) as k), (file, loc)) ->
       let fits = function
         | TClass c | TOptional (TClass c) -> not (is_protocol c || is_typeddict c || c.value || c.chost <> None || c.cbuiltin)
         | TInt | TFloat | TBool | TStr | TBytes | TAny -> true
         | _ -> false in
-      match List.find_opt (fun t -> not (fits t)) (Type_args.stands_for n) with
+      match List.find_opt (fun t -> not (fits t)) (Type_args.stands_for k) with
       | Some t ->
         Syntax.Diag.file := file;
         Syntax.Diag.error loc "an attribute of a value of the type parameter %s, which stands for %s here, is not supported yet: give it a bound (a class that has the attribute)" n (ty_name t)
       | None -> ()) !Type_args.boxed;
-  List.iter (fun (n, (file, loc)) ->
-      match List.find_opt Types.takes_none (Type_args.stands_for n) with
+  List.iter (fun (((_, n, _) as k), (file, loc)) ->
+      match List.find_opt Types.takes_none (Type_args.stands_for k) with
       | Some t ->
         Syntax.Diag.file := file;
         Syntax.Diag.error loc "expected %s, got %s | None: %s stands for %s here, whose None is no error, which is not supported yet: write %s | None in the hint" n n n (ty_name t) n

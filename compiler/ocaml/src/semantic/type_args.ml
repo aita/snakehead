@@ -16,24 +16,35 @@ let note (tys : ty list) =
   let add c = if not (List.memq c !classes) then classes := c :: !classes in
   List.iter (fun t -> List.iter add (classes_in_ty [] t)) tys
 
-(* The type parameters, by name, whose values dynamic code makes Anys of (Types.param_any), and what each name stands for. *)
-let boxed : (string * (string * A.loc)) list ref = ref []
-let box loc n = if not (List.mem_assoc n !boxed) then boxed := (n, (!Syntax.Diag.file, loc)) :: !boxed
-let given : (string * ty) list ref = ref []
-let give names tys = List.iter2 (fun n t -> if not (List.exists (fun (m, u) -> m = n && equal_ty t u) !given) then given := (n, t) :: !given) names tys
-(* ... and those a `T | None` is read as, None being an error (Types.expect_ty): none may stand for a type that holds None itself *)
-let unwrapped : (string * (string * A.loc)) list ref = ref []
-let unwrap loc n = if not (List.mem_assoc n !unwrapped) then unwrapped := (n, (!Syntax.Diag.file, loc)) :: !unwrapped
+(* A type parameter: the module, the name and the place of its class or function, as many have the name T. [None] as the place: one met
+   where the code being checked is of no class or function that has it, which may be any of the name *)
+type key = string * string * A.loc option
+let key md (p : A.type_param) : key = (md, p.tname, Some p.tloc)
+(* ... that [n] is in the code being checked *)
+let here n : key = match List.find_opt (fun (p : A.type_param) -> p.tname = n) Context.fctx.type_params with
+  | Some p -> key !cur_mod p
+  | None -> (!cur_mod, n, None)
+(* Those whose values dynamic code makes Anys of (Types.to_any), and those a `T | None` is read as, None being an error (Types.expect_ty): none of
+   these may stand for a type that holds None itself. And what each stands for. *)
+let boxed : (key * (string * A.loc)) list ref = ref []
+let unwrapped : (key * (string * A.loc)) list ref = ref []
+let note_use uses loc n = let k = here n in if not (List.mem_assoc k !uses) then uses := (k, (!Syntax.Diag.file, loc)) :: !uses
+let given : (key * ty, key option) Hashtbl.t = Hashtbl.create 32
+let give md (ps : A.type_param list) tys =
+  List.iter2 (fun p t ->
+      let of_ = match t with TVar n -> Some (here n) | TOptional (TVar n) | TUnion [ TVar n; TNone ] -> Some (here n) | _ -> None in
+      if not (List.mem of_ (Hashtbl.find_all given (key md p, t))) then Hashtbl.add given (key md p, t) of_) ps tys
 (* ... through the parameters that stand for it in turn (`_Node[K, V]` in a `_RedBlackTree[K, V]`) *)
-let stands_for n =
+let stands_for (k : key) =
+  let same (m, n, l) (m', n', l') = n = n' && (l = None || l' = None || m = m' && l = l') in
   let rec go seen = function
     | [] -> []
-    | n :: rest when List.mem n seen -> go seen rest
-    | n :: rest ->
-      let tys = List.filter_map (fun (m, t) -> if m = n then Some t else None) !given in
-      List.filter (function TVar _ -> false | _ -> true) tys
-      @ go (n :: seen) (List.filter_map (function TVar m -> Some m | _ -> None) tys @ rest) in
-  go [] [ n ]
+    | k :: rest when List.mem k seen -> go seen rest
+    | k :: rest ->
+      let tys, next = Hashtbl.fold (fun (k', t) of_ (tys, next) -> if not (same k k') then (tys, next) else
+                                       ((match t with TVar _ -> tys | _ -> t :: tys), Option.to_list of_ @ next)) given ([], []) in
+      tys @ go (k :: seen) (next @ rest) in
+  go [] [ k ]
 
 (* Whether some generic code compares values of a type parameter by their __eq__. *)
 let compared = ref false
@@ -65,5 +76,5 @@ let print loc (c : cls) = printed := (!cur_mod, loc, c) :: !printed
 let inferred : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 8
 
 let reset () =
-  boxed := []; unwrapped := []; given := [];
+  boxed := []; unwrapped := []; Hashtbl.reset given;
   classes := []; compared := false; in_repr := None; showing := []; printed := []

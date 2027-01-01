@@ -524,6 +524,7 @@ and checked fs ?expected (e : A.expr) : expr =
   let outer = !Types.scope in
   Types.scope := Some fs;
   let x = widen (check_expr_ fs ?expected e) in
+  let x = if (match expected with Some t -> takes_none t | None -> false) then as_none x else x in
   if outer <> None then Types.scope := outer;
   let x = callable_wanted fs ?expected x in
   if !typed_only && (mentions_any x.ty || of_dynamic_std x.ty) then error x.loc "a %s in an expression of known types" (ty_name x.ty);
@@ -4380,6 +4381,12 @@ and dyn_chain fs loc xs ops =
 
 (* The same of operands already checked *)
 and compare_checked fs loc ops xs =
+  let xs = match xs with
+    | _ when not (List.for_all (fun op -> op = A.Eq || op = A.NotEq) ops) -> xs
+    | [ { ty = (TClass _ | TAny); _ }; _ ] | [ _; { ty = (TClass _ | TAny); _ } ] -> xs
+    | [ x; y ] when as_none x != x && as_none y == y -> [ y; as_none x ]   (* (None's own == says nothing: the other is asked, as here) *)
+    | [ x; y ] when as_none y != y && as_none x == x -> [ x; as_none y ]
+    | _ -> xs in
   let one s = [ mk_stmt s loc ] in
   List.iteri (fun k op -> match op with
       | A.Is | A.IsNot ->
@@ -10890,7 +10897,7 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
            | TOrdered -> "bound Ordered (int, float, str, bool, fixed-width numbers, tuples of int, float, str and bool, and classes with __lt__, __le__, __gt__ and __ge__)")
       | _ -> ()) fresh tys;
   Type_args.note tys;
-  Type_args.give (List.map fst fresh) tys;
+  Type_args.give (Option.value home ~default:!cur_mod) tps tys;
   let slots = Array.make n None in
   let pack = ref [] in
   List.iter (fun (i, ((a : A.expr), (x : expr), how)) ->

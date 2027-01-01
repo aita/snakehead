@@ -83,12 +83,12 @@ let rec instantiate (g : cls) (args : ty list) : cls =
   if (match fctx.cls with Some c -> c == g | None -> false) && List.length args = List.length own && List.for_all2 equal_ty own args then g   (* Box[T] in Box itself *)
   else
     match List.find_opt (fun i -> (match i.origin with Some g' -> g' == g | None -> false) && List.for_all2 equal_ty i.targs args) pctx.instances with
-    | Some i -> i
+    | Some i -> if List.exists has_type_var args then Type_args.give g.cmod g.tparams args; i
     | None ->
       let i = { g with targs = args; origin = Some g; selfty = None; base = instance_base g args; fields = []; methods = []; tparams = [] } in
       pctx.instances <- i :: pctx.instances;
       Type_args.note args;
-      Type_args.give (List.map (fun (p : A.type_param) -> p.tname) g.tparams) args;
+      Type_args.give g.cmod g.tparams args;
       i
 
 (* A generic class NAME of stdlib/ whose instances differ in more than a type argument (subprocess's Popen, whose
@@ -1613,7 +1613,7 @@ let to_any loc (e : expr) =
   (* a function or a generator in dynamic code: an object, as it is *)
   | _, (TFunc _ | TGen _ | TIter _) when dynamic_now () -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   | _, TVar n when dynamic_now () && written_param n && unboxable e.ty <> None ->
-    Type_args.box loc n;
+    Type_args.(note_use boxed) loc n;
     Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   | _, t -> (
     match unboxable t with
@@ -2224,6 +2224,13 @@ let below ~target (t : ty) = match t with
     plain c && plain target && c != target && subclass target c
   | _ -> false
 
+(* A module's variable of dynamic code whose hint says `C | None` and that never holds anything but None (`_NO_WORK: _Packet | None = None`), as
+   the None it is: by what the flow of types found *)
+let only_none : (string -> string -> bool) ref = ref (fun _ _ -> false)
+let as_none (x : expr) = match x.e with
+  | Local { vglobal = Some m; vname; vty = TOptional (TClass _); _ } when types_looked_for () && !only_none m vname -> mk None_ TNone x.loc
+  | _ -> x
+
 (* None where a [target] is expected *)
 let none_where target = Printf.sprintf "expected %s, got NoneType" (ty_name target)
 
@@ -2250,7 +2257,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
   (* a `T | None` of dynamic code where a hint says T: None there is found when it runs, as of an Any *)
   (* (... or where a name without one is given what the flow of types has proved to be no None) *)
   | _ when fits_but_none ~target e && (!into_hinted = Hinted || !proved !cur_mod e.loc target) ->
-    (match target with TVar n -> Type_args.unwrap loc n | _ -> ());
+    (match target with TVar n -> Type_args.(note_use unwrapped) loc n | _ -> ());
     expect_ty loc ~target (settle (Raises (none_where target)) e)
   | (TClass c | TOptional (TClass c)), _ when e.ty = TAny && (is_protocol c || is_typeddict c) ->
     error loc "an Any value where %s is expected: an Any cannot become a %s (isinstance() with one is not supported); narrow it to a class first"
