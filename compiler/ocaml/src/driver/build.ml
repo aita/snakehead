@@ -391,7 +391,7 @@ let jit_flags (t : Toolchain.t) ~runtime ~dir =
         Sys.rename made header
       | exception ((Failure _ | Sys_error _) as e) ->
         let why = match e with Failure why | Sys_error why -> why | _ -> "" in
-        prerr_endline ("note: the register VM that runs loaded modules is built without its JIT, so it only interprets: its stencils were not made (docs/design/jit.md): " ^ why)
+        Syntax.Diag.notice ("note: the register VM that runs loaded modules is built without its JIT, so it only interprets: its stencils were not made (docs/design/jit.md): " ^ why)
     end;
     if Sys.file_exists header then [ "-DSNAKEHEAD_VM_JIT=1"; "-I" ^ place ] else []
   | None -> []
