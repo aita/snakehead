@@ -801,18 +801,18 @@ l 344 345
 397 101 print(d)
 399 102 d.default_factory = int
 405 103 print(d, d["new"])
-408 104 other: defaultdict[str, int] = defaultdict(d.default_factory)
-413 105 print(other)
-415 106 d.default_factory = one
-420 107 made: Callable[[], int] | None = d.default_factory
-422 108 print(made is None, d["newer"])
-424 109 d.default_factory = other.default_factory
-435 110 print(d, d.copy())
-440 112 x = Counter(a=2, b=-3, c=0)
-445 113 print(+x, -x, x)
-453 114 print(OrderedDict(a=1) == Counter(a=1), Counter(a=1) == OrderedDict(a=2), Counter(a=1) != defaultdict(int, a=1))
-f 143 488 42 main
-491 4 from collections import Counter, OrderedDict, defaultdict, deque
-495 117 main()
-f 492 496 1 <module>
-500 4 from collections import Counter, OrderedDict, defaultdict, deque
+407 104 other: defaultdict[str, int] = defaultdict(d.default_factory)
+411 105 print(other)
+413 106 d.default_factory = one
+418 107 made: Callable[[], int] | None = d.default_factory
+420 108 print(made is None, d["newer"])
+422 109 d.default_factory = other.default_factory
+433 110 print(d, d.copy())
+438 112 x = Counter(a=2, b=-3, c=0)
+443 113 print(+x, -x, x)
+451 114 print(OrderedDict(a=1) == Counter(a=1), Counter(a=1) == OrderedDict(a=2), Counter(a=1) != defaultdict(int, a=1))
+f 143 486 42 main
+489 4 from collections import Counter, OrderedDict, defaultdict, deque
+493 117 main()
+f 490 494 1 <module>
+498 4 from collections import Counter, OrderedDict, defaultdict, deque

@@ -343,8 +343,7 @@ list<Item*> found(Int which)
     // L145: return held.items if isinstance(held, Bag) else []
     list<Item*> value_1 = py::unset<list<Item*>>();  SNK_ROOTS(held);
     if (py::any_is_object<Bag>(held)) {
-        Bag* tmp_1 = py::unbox_object<Bag>(held, nullptr);
-                SNK_CHECK(145); SNK_GC_WITH(value_1, tmp_1);
+        Bag* tmp_1 = py::unbox_object<Bag>(held, nullptr);  SNK_CHECK(145); SNK_GC_WITH(tmp_1);
         value_1 = py::load(tmp_1->items);
     } else {
         value_1 = list<Item*>::to_fill();

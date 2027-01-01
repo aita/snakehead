@@ -441,12 +441,12 @@ void main()
             Optional<str>{py::nothing}, "write");  SNK_DROP(_call1_1); SNK_CHECK(140);
     ts.append(thread_2);
     ::snk::threading::Thread* t = nullptr;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t, t_item_1);
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t_item_1);
         t = t_item_1;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 141);
         t->start();  SNK_CHECK(142);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t, t_item_2);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t_item_2);
         t = t_item_2;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 143);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(144);

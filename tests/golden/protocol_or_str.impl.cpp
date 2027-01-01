@@ -66,7 +66,7 @@ SNK_SMALL str second(str a, std::variant<PathLike*, str, std::monostate> p)
         value_1 = a;
     } else {  SNK_ROOTS(a, p);
         str path_of_1 = protocol_or_str::path_of(py::union_cast<std::variant<PathLike*, str>>(p));
-                SNK_DROP(p); SNK_CHECK(30); SNK_GC_WITH(value_1, path_of_1);
+                SNK_DROP(p); SNK_CHECK(30); SNK_GC_WITH(path_of_1);
         value_1 = a + path_of_1;  SNK_DROP(a); SNK_GC_WITH(value_1);
     }
     return value_1;

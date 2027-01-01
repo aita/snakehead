@@ -252,22 +252,22 @@ f 40 48 19 change_top
 88 27 t.start()
 90 28 seen: set[int] = set()
 91 29 for _ in range(200_000):
-96 30 seen.add(int.from_bytes(b[o : o + 4], "little"))
-100 31 seen.add(int.from_bytes(b[at_top : at_top + 4], "little"))
-105 32 try:
-107 33 seen.add(struct.unpack_from("<I", b, o)[0])
-124 34 seen.add(struct.unpack_from("<I", b, at_top)[0])
-l 106 141
-l 142 142
-146 37 going = False
-147 38 for t in threads:
-150 39 t.join()
-153 41 whole = int.from_bytes(b, "little")
-156 42 print([x for x in sorted(seen) if x not in (0, 0x03020100) and x != whole])
-f 52 169 8 main
-172 1 """An offset (a captured one, a global one) that another thread changes between the test of a word's bytes and their read."""
-177 2 import struct
-179 5 at_top = 0
-181 45 main()
-f 173 182 1 <module>
-186 1 """An offset (a captured one, a global one) that another thread changes between the test of a word's bytes and their read."""
+95 30 seen.add(int.from_bytes(b[o : o + 4], "little"))
+99 31 seen.add(int.from_bytes(b[at_top : at_top + 4], "little"))
+104 32 try:
+106 33 seen.add(struct.unpack_from("<I", b, o)[0])
+123 34 seen.add(struct.unpack_from("<I", b, at_top)[0])
+l 105 140
+l 141 141
+145 37 going = False
+146 38 for t in threads:
+149 39 t.join()
+152 41 whole = int.from_bytes(b, "little")
+155 42 print([x for x in sorted(seen) if x not in (0, 0x03020100) and x != whole])
+f 52 168 8 main
+171 1 """An offset (a captured one, a global one) that another thread changes between the test of a word's bytes and their read."""
+176 2 import struct
+178 5 at_top = 0
+180 45 main()
+f 172 181 1 <module>
+185 1 """An offset (a captured one, a global one) that another thread changes between the test of a word's bytes and their read."""

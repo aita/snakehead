@@ -269,9 +269,9 @@ list<Int> rest(K* k)
         list<Int> comp = list<Int>::to_fill();
         Int elt;  SNK_ROOTS(k, comp, elt, (Iterator<Int>*) generator_1);
         SNK_REQUIRE(py::not_none_ok(k->kept, "field 'kept' of 'K'", "Iterator[int]"), 20);
-                SNK_GC_WITH(value_1);
+                SNK_GC();
         Iterator<Int>* generator_1 = py::not_none(k->kept);  SNK_KEEP(generator_1); SNK_DROP(k);
-        while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_WITH(value_1); SNK_POLL(20);
+        while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(20);
             comp.append(elt);
         }
                 SNK_CHECK(20);

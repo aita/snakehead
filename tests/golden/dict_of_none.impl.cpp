@@ -29,8 +29,8 @@ void first(dict<str, py::NoneType> d)
     py::print(py::len(d), d.contains("a"));  SNK_GC();
     py::NoneType v;
     {
-        auto&& held = d.items();  SNK_KEEP(held); SNK_GC_WITH(v);
-        for (std::pair<str, py::NoneType> item3_8 : held) {  SNK_GC_WITH(v, item3_8); SNK_POLL(3);
+        auto&& held = d.items();  SNK_KEEP(held); SNK_GC();
+        for (std::pair<str, py::NoneType> item3_8 : held) {  SNK_GC_WITH(item3_8); SNK_POLL(3);
             // L3: for k, v in d.items():
             std::pair<str, py::NoneType> values_1 = item3_8;
             str k = values_1.first;
@@ -38,21 +38,21 @@ void first(dict<str, py::NoneType> d)
             py::print(k, nullptr);  SNK_CHECK(4);
         }
     }
-    dict<str, py::NoneType> e = d.copy();  SNK_KEEP(e); SNK_GC_WITH(v);
+    dict<str, py::NoneType> e = d.copy();  SNK_KEEP(e); SNK_GC();
     e.set("z", nullptr);
     py::print(py::len(e), py::sorted(e.keys_view().list(), false), py::len(e | d));
-            SNK_CHECK(7); SNK_GC_WITH(v);
-    e.update(d);  SNK_GC_WITH(v);
-    e.setdefault("q", nullptr);  SNK_GC_WITH(v);
-    e.pop("q");  SNK_CHECK(10); SNK_GC_WITH(v);
+            SNK_CHECK_GC(7);
+    e.update(d);  SNK_GC();
+    e.setdefault("q", nullptr);  SNK_GC();
+    e.pop("q");  SNK_CHECK_GC(10);
     // L11: print(len(e), e.popitem()[0])
     Int snk_u = py::len(e);  SNK_KEEP(snk_u);
-    std::pair<str, py::NoneType> tmp_1 = e.popitem();  SNK_CHECK(11); SNK_GC_WITH(v, tmp_1);
+    std::pair<str, py::NoneType> tmp_1 = e.popitem();  SNK_CHECK(11); SNK_GC_WITH(tmp_1);
     str snk_u_1 = std::get<0>(tmp_1);
-    py::print(snk_u, snk_u_1);  SNK_CHECK(11); SNK_GC_WITH(v);
+    py::print(snk_u, snk_u_1);  SNK_CHECK_GC(11);
     {
-        auto&& held_2 = e.values();  SNK_KEEP(held_2); SNK_GC_WITH(v);
-        for (py::NoneType v_item_1 : held_2) {  SNK_GC_WITH(v, v_item_1);
+        auto&& held_2 = e.values();  SNK_KEEP(held_2); SNK_GC();
+        for (py::NoneType v_item_1 : held_2) {  SNK_GC_WITH(v_item_1);
             v = v_item_1;  SNK_POLL(12);
             py::print(nullptr);
         }

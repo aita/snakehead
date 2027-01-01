@@ -261,7 +261,8 @@ and bounds_test (c : expr) =
   | Chain ([ { e = Int lo; _ }; { e = Local _; _ }; { e = Int hi; _ } ], [ LtE; LtE ]) -> Syntax.Ast.in_loop_copy c.loc && lo = Int64.neg hi
   | _ -> false
 
-and lstmt_ fx sx (s : stmt) : C.stmt list =
+(* [part]: one of the assignments that a statement is made into, which has the declarations before it *)
+and lstmt_ ?(part = false) fx sx (s : stmt) : C.stmt list =
   let src = Some s.id in
   let mark = with_src s.id in
   Shadow.note_makes fx.place.ranges s;
@@ -273,7 +274,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     if fx.gen <> None && List.exists (fun (x : C.stmt) -> match x.st with C.Decl _ -> true | _ -> false) pre
     then [ { C.st = C.Block out; src } ] else out
   in
-  let decls_before = before_decls fx s in
+  let decls_before = if part then [] else before_decls fx s in
   (* a str that grows in place (Eager.grow) given another value: not one that may grow *)
   let decls_before = match Eager.resets s with
     | Some room -> decls_before @ mark [ C.s (C.ExprS (C.Bin ("=", C.Id room, C.Id "0"))) ]
@@ -616,7 +617,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         else C.s (C.ExprS (C.Call (C.Id "snakehead::replace", [ C.Id (var_id v); C.Id t ])))) vs items in
     split (List.concat_map snd items) stores
   | Unpack (vs, { e = TupleLit xs; _ }) when Semantic.Cpp_shape.declares_apart ~generator:(fx.gen <> None) fx.place.decisions s vs xs ->
-    List.concat (List.map2 (fun v x -> lstmt_ fx sx { s with s = Assign (v, x) }) vs xs)
+    List.concat (List.map2 (fun v x -> lstmt_ ~part:true fx sx { s with s = Assign (v, x) }) vs xs)
   | Unpack (vs, x) ->
     need_parts x.ty;
     let all_init = List.for_all (fun v -> Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) vs && fx.gen = None in

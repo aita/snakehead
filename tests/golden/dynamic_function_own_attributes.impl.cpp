@@ -355,7 +355,7 @@ Int fact(Int n)
         value_1 = Int(1);
     } else {  SNK_ROOTS(n);
         Int fact_1 = dynamic_function_own_attributes::fact(n - 1);
-                SNK_CHECK(38); SNK_GC_WITH(value_1, fact_1);
+                SNK_CHECK(38); SNK_GC_WITH(fact_1);
         value_1 = n * fact_1;
     }
     return value_1;

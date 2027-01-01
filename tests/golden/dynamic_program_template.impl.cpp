@@ -89,7 +89,7 @@ Any Template::parse(tuple_of<Any> ends)
     //                 if e == "else": other, _ = self.parse("endif")
     //                 out.append(("if", w[1], body, other))
     //         elif t: out.append(("text", t))
-    while (true) {  SNK_GC_WITH(_);
+    while (true) {  SNK_GC();
         SNK_REQUIRE(py::field_set_ok(this, &Template::fields_set_, 1, "pos"), 9);
         std::int64_t tmp_1 = py::get_field(this, &Template::pos, &Template::fields_set_, 1, "pos");
         SNK_REQUIRE(py::field_set_ok(this, &Template::fields_set_, 0, "tokens"), 9);

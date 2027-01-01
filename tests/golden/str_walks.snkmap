@@ -26,85 +26,85 @@ file str_walks.impl.cpp str_walks.py
 234 23 for c in s:
 239 24 h = (h * 31 + ord(c)) % 1000003
 243 25 for k, c in enumerate(s):
-254 26 h = (h + k * ord(c)) % 1000003
-259 27 t = s
-261 28 for c in t:
-265 29 if len(t) < 3 * n:
-266 30 t += c
-270 31 h = (h * 31 + len(t)) % 1000003
-271 32 u = "".join([s, "é"])
-273 33 for c in u:
-277 34 u += "x"
-280 35 h = (h * 31 + len(u)) % 1000003
-281 36 last = ""
-282 37 for c in s + "漢":
-286 38 last = c
-291 39 print(n, h, last, len([c for c in s if c != "a"]), sum(1 for c in s if c == "€"))
-310 40 try:
-312 41 print(ord(s[n]))
-l 311 316
-318 43 print(e)
-l 317 320
-321 44 try:
-323 45 print(ord(s[-n - 1]))
-l 322 327
-329 47 print(e)
-l 328 331
-f 31 334 7 places
-337 50 def pieces(a: str, b: str) -> str:
-341 51 last = ""
-342 52 for c in a + b:
-345 53 last = c
-348 54 return last
-f 338 349 50 pieces
-352 57 def spin(s: str) -> str:
-356 58 last = ""
-357 59 for _ in range(300):
-360 60 for c in s:
-363 61 last = c
-368 62 return last
-f 353 369 57 spin
-372 65 def grows(n: int) -> int:
-377 66 s = "é"
-379 67 for i in range(n):
-382 68 s += "漢"
-383 69 for c in s:
-386 70 if c == "é":
-387 71 s += c
-388 72 break
-394 73 return len(s)
-f 373 395 65 grows
-398 76 def walked() -> None:
-403 77 print(pieces("ab", "漢字"), spin("漢字😀" * 1000), grows(3000))
-407 78 total = 0
-408 79 for i in range(2000):
-411 80 for c in "é" + str(i) + "漢" * 50:
-415 81 total += ord(c)
-421 82 print(total)
-f 399 422 76 walked
-424 95 ys.sort(key=lambda v: -v)
-430 85 def lists() -> None:
-434 86 kept: list[list[int]] = []
-435 87 pairs: list[tuple[int, str]] = []
-438 88 for i in range(3000):
-441 89 xs: list[int] = []
-442 90 for k in range(i % 11):
-445 91 xs.append(i * k)
-448 92 ys = [i, i + 1, i + 2][: i % 4]
-449 93 ys.extend(xs)
-450 94 ys.insert(0, -i)
-451 95 ys.sort(key=lambda v: -v)
-452 96 kept.append(ys)
-453 97 pairs.append((i, str(i) + "é"))
-454 98 one = [str(i)]
-456 99 one += [c for c in "漢字"]
-464 100 xs[:0] = [1, 2, 3, 4, 5]
-465 101 xs.reverse()
-466 102 assert len(one) == 3 and len(xs) == 5 + i % 11
-473 103 print(sum(sum(ys) for ys in kept), sum(len(p[1]) + p[0] for p in pairs))
-f 431 484 85 lists
-487 106 places()
-492 107 walked()
-493 108 lists()
-f 488 494 1 <module>
-498 106 places()
+253 26 h = (h + k * ord(c)) % 1000003
+258 27 t = s
+260 28 for c in t:
+264 29 if len(t) < 3 * n:
+265 30 t += c
+269 31 h = (h * 31 + len(t)) % 1000003
+270 32 u = "".join([s, "é"])
+272 33 for c in u:
+276 34 u += "x"
+279 35 h = (h * 31 + len(u)) % 1000003
+280 36 last = ""
+281 37 for c in s + "漢":
+285 38 last = c
+290 39 print(n, h, last, len([c for c in s if c != "a"]), sum(1 for c in s if c == "€"))
+309 40 try:
+311 41 print(ord(s[n]))
+l 310 315
+317 43 print(e)
+l 316 319
+320 44 try:
+322 45 print(ord(s[-n - 1]))
+l 321 326
+328 47 print(e)
+l 327 330
+f 31 333 7 places
+336 50 def pieces(a: str, b: str) -> str:
+340 51 last = ""
+341 52 for c in a + b:
+344 53 last = c
+347 54 return last
+f 337 348 50 pieces
+351 57 def spin(s: str) -> str:
+355 58 last = ""
+356 59 for _ in range(300):
+359 60 for c in s:
+362 61 last = c
+367 62 return last
+f 352 368 57 spin
+371 65 def grows(n: int) -> int:
+376 66 s = "é"
+378 67 for i in range(n):
+381 68 s += "漢"
+382 69 for c in s:
+385 70 if c == "é":
+386 71 s += c
+387 72 break
+393 73 return len(s)
+f 372 394 65 grows
+397 76 def walked() -> None:
+402 77 print(pieces("ab", "漢字"), spin("漢字😀" * 1000), grows(3000))
+406 78 total = 0
+407 79 for i in range(2000):
+410 80 for c in "é" + str(i) + "漢" * 50:
+414 81 total += ord(c)
+420 82 print(total)
+f 398 421 76 walked
+423 95 ys.sort(key=lambda v: -v)
+429 85 def lists() -> None:
+433 86 kept: list[list[int]] = []
+434 87 pairs: list[tuple[int, str]] = []
+437 88 for i in range(3000):
+440 89 xs: list[int] = []
+441 90 for k in range(i % 11):
+444 91 xs.append(i * k)
+447 92 ys = [i, i + 1, i + 2][: i % 4]
+448 93 ys.extend(xs)
+449 94 ys.insert(0, -i)
+450 95 ys.sort(key=lambda v: -v)
+451 96 kept.append(ys)
+452 97 pairs.append((i, str(i) + "é"))
+453 98 one = [str(i)]
+455 99 one += [c for c in "漢字"]
+463 100 xs[:0] = [1, 2, 3, 4, 5]
+464 101 xs.reverse()
+465 102 assert len(one) == 3 and len(xs) == 5 + i % 11
+472 103 print(sum(sum(ys) for ys in kept), sum(len(p[1]) + p[0] for p in pairs))
+f 430 483 85 lists
+486 106 places()
+491 107 walked()
+492 108 lists()
+f 487 493 1 <module>
+497 106 places()

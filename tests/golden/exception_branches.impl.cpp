@@ -306,10 +306,10 @@ SNK_SMALL str handled()
     if (e == none) {
         value_1 = "nothing";
     } else {
-        str tmp_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_1); SNK_GC_WITH(value_1);
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK(37); SNK_GC_WITH(value_1);
+        str tmp_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_1); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(37);
         str tmp_3 = py::exception_repr_or_none(py::exception_context(e));
-                SNK_CHECK(37); SNK_GC_WITH(value_1, tmp_3);
+                SNK_CHECK(37); SNK_GC_WITH(tmp_3);
         value_1 = py::format(tmp_1, " ", tmp_2, " ", tmp_3);
                 SNK_DROP(tmp_1, tmp_2); SNK_GC_WITH(value_1);
     }

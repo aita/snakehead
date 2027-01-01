@@ -90,11 +90,11 @@ void main()
                             // L22: empty: list[Node | None] = [None] * n
                             list<Node*> value_1 = list<Node*>::filled(n, nullptr);  SNK_CHECK(22);
                             list<Node*> empty = value_1;
-                            Node* x = nullptr;
+                            Node* x;
                             for (Node* x_item_1 : empty) {
                                 x = x_item_1;  SNK_POLL(23);
                                 if (x != none) {
-                                    wrong += 1;  SNK_KEEP(wrong); SNK_GC_BIG_WITH(wrong, empty, x);
+                                    wrong += 1;  SNK_KEEP(wrong); SNK_GC_BIG_WITH(wrong, empty);
                                 }
                             }
                             // L26: counts = [0] * n
@@ -102,7 +102,7 @@ void main()
                             list<Int> counts = value_2;
                             for (Int c : counts) {  SNK_POLL(27);
                                 if (c != 0) {
-                                    wrong += 1;  SNK_KEEP(wrong); SNK_GC_BIG_WITH(wrong, x, counts);
+                                    wrong += 1;  SNK_KEEP(wrong); SNK_GC_BIG_WITH(wrong, counts);
                                 }
                             }
                             // L30: parts = [0.0] * n
@@ -110,7 +110,7 @@ void main()
                             list<double> parts = value_3;
                             for (double p : parts) {  SNK_POLL(31);
                                 if (p != 0.0) {
-                                    wrong += 1;  SNK_KEEP(wrong); SNK_GC_BIG_WITH(wrong, x, parts);
+                                    wrong += 1;  SNK_KEEP(wrong); SNK_GC_BIG_WITH(wrong, parts);
                                 }
                             }
                             list<Node*> comp_2 = list<Node*>::same(n, none);
@@ -118,7 +118,7 @@ void main()
                             for (Node* x_item_2 : again) {
                                 x = x_item_2;  SNK_POLL(35);
                                 if (x != none) {
-                                    wrong += 1;  SNK_KEEP(wrong); SNK_GC_BIG_WITH(wrong, x, again);
+                                    wrong += 1;  SNK_KEEP(wrong); SNK_GC_BIG_WITH(wrong, again);
                                 }
                             }
                         }

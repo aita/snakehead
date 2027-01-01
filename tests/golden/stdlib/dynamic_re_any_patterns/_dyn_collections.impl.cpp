@@ -806,8 +806,7 @@ void Counter::update(Any iterable, dict<str, Any> _dyn_kwds)
         value_1 = this->_snk_d;
     } else {
         Any tmp_1 = py::box(this);
-                SNK_CHECK(463);
-                SNK_GC_WITH(this, iterable, _dyn_kwds, kwds, counts, elem, count, value_1, tmp_1);
+                SNK_CHECK(463); SNK_GC_WITH(this, iterable, _dyn_kwds, kwds, elem, count, tmp_1);
         value_1 = tmp_1;
     }
     counts = value_1;

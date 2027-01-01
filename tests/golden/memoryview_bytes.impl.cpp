@@ -803,7 +803,7 @@ void stores()
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<2>,
             py::bytes_literal<"abc">()});  SNK_KEEP(ro); SNK_CHECK(95);
-    ::snk::snakehead_memoryview::memoryview* m_value = nullptr;
+    ::snk::snakehead_memoryview::memoryview* m_value;
     Int i_value;
     // L96: for m, i, n in ((ro, 0, 1), (ro, 99, 1), (v, 99, 1), (v, 99, 300), (v, -7, 300), (v, 0,
     //         300), (v, 0, -1), (v, 0, 2**70), (v, 2**70, 0), (v.toreadonly(), 0, 1)):
@@ -851,7 +851,7 @@ void stores()
         auto&& held = list<std::tuple<::snk::snakehead_memoryview::memoryview*, Int, Int>>{tmp_1,
                 tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10};  SNK_KEEP(held);
         for (std::tuple<::snk::snakehead_memoryview::memoryview*, Int, Int> item96_8 : held) {
-                    SNK_GC_WITH(m_value, i_value, item96_8); SNK_POLL(96);
+                    SNK_GC_WITH(item96_8); SNK_POLL(96);
             // L96: for m, i, n in ((ro, 0, 1), (ro, 99, 1), (v, 99, 1), (v, 99, 300), (v, -7, 300),
             //         (v, 0, 300), (v, 0, -1), (v, 0, 2**70), (v, 2**70, 0), (v.toreadonly(), 0,
             //         1)):
@@ -898,7 +898,7 @@ void stores()
         auto&& held_2 = list<std::tuple<::snk::snakehead_memoryview::memoryview*, Int, Int, bytes>>{
                 tmp_11, tmp_12, tmp_13, tmp_14, tmp_15};  SNK_KEEP(held_2);
         for (std::tuple<::snk::snakehead_memoryview::memoryview*, Int, Int, bytes> item98_8
-                : held_2) {  SNK_GC_WITH(m_value, i_value, item98_8); SNK_POLL(98);
+                : held_2) {  SNK_GC_WITH(item98_8); SNK_POLL(98);
             // L98: for m, i, j, p in ((ro, 0, 1, b"x"), (v, 0, 2, b"x"), (v, 0, 2, b"xyz"), (v, 9,
             //         12, b"x"), (v[1:1], 0, 1, b"")):
             std::tuple<::snk::snakehead_memoryview::memoryview*, Int, Int, bytes> values_2 =

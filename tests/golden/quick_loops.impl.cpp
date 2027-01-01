@@ -682,8 +682,7 @@ std::int64_t deep(Int n, Grid* g)
 
     if (n > 0) {  SNK_ROOTS(n);
         // L187: return deep(n - 1, g)
-        std::int64_t deep_1 = quick_loops::deep(n - 1, g);
-                SNK_DROP(n); SNK_CHECK(187); SNK_GC_WITH(g);
+        std::int64_t deep_1 = quick_loops::deep(n - 1, g);  SNK_DROP(n); SNK_CHECK_GC(187);
         return deep_1;
     }
     quick_loops::relax(1.0, g, 1, 5, 1, 4);  SNK_CHECK_GC(188);

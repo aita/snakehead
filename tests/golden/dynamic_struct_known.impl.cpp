@@ -392,7 +392,7 @@ SNK_SMALL Int local(bytes d)
     if (!quick_1) {
         Any tmp_1 = py::dyn::add(a, b);  SNK_CHECK(14);
         Any tmp_2 = py::dyn::add(tmp_1, c);  SNK_CHECK(14);
-        Int tmp_3 = py::unbox_int(tmp_2, nullptr);  SNK_CHECK(14); SNK_GC_WITH(value_1, tmp_3);
+        Int tmp_3 = py::unbox_int(tmp_2, nullptr);  SNK_CHECK(14); SNK_GC_WITH(tmp_3);
         value_1 = tmp_3;  SNK_CHECK(14);
     }
     return value_1;

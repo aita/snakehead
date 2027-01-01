@@ -884,8 +884,7 @@ void empty(list<Int> xs)
             }
         }
         if (!seen_of_comp) {
-            Int tmp_1 = py::list_min(list<Int>::to_fill());
-                    SNK_CHECK(95); SNK_GC_WITH(min_of_comp, tmp_1);
+            Int tmp_1 = py::list_min(list<Int>::to_fill());  SNK_CHECK(95); SNK_GC_WITH(tmp_1);
             min_of_comp = tmp_1;
         }
         py::print(min_of_comp);  SNK_CHECK_GC(95);
@@ -1130,7 +1129,7 @@ void named(list<Int> xs)
     }
     Int held_read153_39 = y;
     Int sum_of_comp = 0;
-    for (Int x_2 : xs) {  SNK_GC_WITH(xs, y, held_read153_39, sum_of_comp, x_2); SNK_POLL(153);
+    for (Int x_2 : xs) {  SNK_GC_WITH(xs, held_read153_39, sum_of_comp, x_2); SNK_POLL(153);
         y = x_2 * 2;
         sum_of_comp = py::own::add<1>(sum_of_comp, y);
     }

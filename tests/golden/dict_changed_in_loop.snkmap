@@ -31,62 +31,62 @@ f 54 70 22 change
 105 33 try:
 107 34 if how == 0:
 108 35 for k in d:
-113 36 seen += 1
-114 37 change()
-117 35 for k in d:
-118 38 elif how == 1:
-119 39 for k in d.keys():
-124 40 seen += 1
-125 41 change()
-128 39 for k in d.keys():
-131 42 elif how == 2:
-132 43 for v in d.values():
-136 44 seen += v
-137 45 change()
-140 43 for v in d.values():
-141 46 elif how == 3:
-142 47 for k, v in d.items():
-150 48 seen += v
-151 49 change()
-154 47 for k, v in d.items():
-155 50 elif how == 4:
-156 51 for i, k in enumerate(d):
-168 52 seen += i
-169 53 change()
-172 51 for i, k in enumerate(d):
-173 54 elif how == 5:
-175 55 print([bool(d.pop(k, 0)) for k in d])
-185 56 elif how == 6:
-186 57 for k in d:
-191 58 seen += 1
-192 59 change()
-193 60 break
-196 57 for k in d:
-198 62 for k in d:
-203 63 for v in d.values():
-207 64 seen += v
-211 65 change()
-214 62 for k in d:
-217 66 print(act, how, seen, d)
-l 106 218
-220 68 print(act, how, seen, e, d)
-l 219 225
-230 69 o = {K(1): 1, K(2): 2}
-232 70 try:
-233 71 for q in o:
-234 72 o[K(q.x + 10)] = 1
-236 71 for q in o:
-l 233 237
-239 74 print(e, o)
-l 238 241
-242 75 f = {1.5: 1}
-243 76 try:
-244 77 for g in f.keys():
-247 78 f.clear()
-250 77 for g in f.keys():
-l 244 251
-253 80 print(e, f)
-l 252 255
-f 74 256 16 main
-259 83 main()
-f 260 264 1 <module>
+112 36 seen += 1
+113 37 change()
+116 35 for k in d:
+117 38 elif how == 1:
+118 39 for k in d.keys():
+123 40 seen += 1
+124 41 change()
+127 39 for k in d.keys():
+130 42 elif how == 2:
+131 43 for v in d.values():
+135 44 seen += v
+136 45 change()
+139 43 for v in d.values():
+140 46 elif how == 3:
+141 47 for k, v in d.items():
+149 48 seen += v
+150 49 change()
+153 47 for k, v in d.items():
+154 50 elif how == 4:
+155 51 for i, k in enumerate(d):
+167 52 seen += i
+168 53 change()
+171 51 for i, k in enumerate(d):
+172 54 elif how == 5:
+174 55 print([bool(d.pop(k, 0)) for k in d])
+184 56 elif how == 6:
+185 57 for k in d:
+190 58 seen += 1
+191 59 change()
+192 60 break
+195 57 for k in d:
+197 62 for k in d:
+202 63 for v in d.values():
+206 64 seen += v
+210 65 change()
+213 62 for k in d:
+216 66 print(act, how, seen, d)
+l 106 217
+219 68 print(act, how, seen, e, d)
+l 218 224
+229 69 o = {K(1): 1, K(2): 2}
+231 70 try:
+232 71 for q in o:
+233 72 o[K(q.x + 10)] = 1
+235 71 for q in o:
+l 232 236
+238 74 print(e, o)
+l 237 240
+241 75 f = {1.5: 1}
+242 76 try:
+243 77 for g in f.keys():
+246 78 f.clear()
+249 77 for g in f.keys():
+l 243 250
+252 80 print(e, f)
+l 251 254
+f 74 255 16 main
+258 83 main()
+f 259 263 1 <module>

@@ -610,7 +610,7 @@ list<Int> f14(std::int64_t k)
         for (; i < i_end_1; i++) {  SNK_GC_WITH(n);
             for (std::int64_t j = 0; j < 3; ) {  SNK_GC_WITH(n); SNK_POLL(225);
                 const std::int64_t j_end_1 = py::range_block_end(j, 3, 1);
-                for (; j < j_end_1; j++) {  SNK_GC_WITH(n); SNK_KEEP(node_obj_1);
+                for (; j < j_end_1; j++) {  SNK_GC(); SNK_KEEP(node_obj_1);
                     n = py::init_rooted(node_obj_1.make(), py::small(i * j), nullptr);
                             SNK_CHECK(226);
                     if (j == 1) {
@@ -633,9 +633,9 @@ list<Int> f15(std::int64_t k)
     Node* c = py::init_rooted(py::make<Node>(), 1, nullptr);  SNK_CHECK(235);
     Node* d = c;  SNK_KEEP(d);
     list<Int> out_ = list<Int>::to_fill();  SNK_KEEP(out_);
-    for (std::int64_t i = 0; i < k; ) {  SNK_GC_WITH(c); SNK_POLL(238);
+    for (std::int64_t i = 0; i < k; ) {  SNK_GC_POLL(238);
         const std::int64_t i_end_1 = py::range_block_end(i, k, 1);
-        for (; i < i_end_1; i++) {  SNK_GC_WITH(c);
+        for (; i < i_end_1; i++) {  SNK_GC();
             Node* t = py::init_rooted(py::make<Node>(), d->n + py::small(i), nullptr);
                     SNK_CHECK(239);
             // L240: d, c = t, d

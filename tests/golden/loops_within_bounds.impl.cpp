@@ -94,7 +94,7 @@ std::tuple<Int, Int, Int> after(Int n, Int k)
         t = py::small(t_2);
     }
     if (rest) {
-        while (i < n) {  SNK_GC_WITH(n, k, i, y, t); SNK_POLL(27);
+        while (i < n) {  SNK_GC_WITH(n, k, i, t); SNK_POLL(27);
             y = py::own::add<1>(i * k, Int(1));
             t += py::own::add<3>(py::own::sub<3>(y * 5, py::rshift(y, Int(2))), i * i);
             i += 1;
@@ -170,7 +170,7 @@ void glob(Int n, Int k)
         std::int64_t i_2 = i.value();
         while (i_2 < n_2) {  SNK_POLL(50);
             loops_within_bounds::total += i_2 * k_2 + py::rshift64(k_2, 1) * 3;
-                    SNK_GC_BIG_WITH(loops_within_bounds::total, i);
+                    SNK_GC_BIG(loops_within_bounds::total);
             loops_within_bounds::total = py::stored_global<Int>(loops_within_bounds::total);
             i_2 += 1;
         }
@@ -200,7 +200,7 @@ Int ranged(Int n, Int k)
         for (std::int64_t i_2 = 0; i_2 < n_2; i_2++) {  SNK_POLL(58);
             std::int64_t y_2 = i_2 * k_2 + 3;
             y = py::small(y_2);
-            t_2 += y_2 * 2 - (y_2 & 31) + k_2 * 5;  SNK_GC_BIG_WITH(t_2, k, t, y, t_2);
+            t_2 += y_2 * 2 - (y_2 & 31) + k_2 * 5;  SNK_GC_BIG_WITH(t_2, k, y, t_2);
             if (t_2 >
                     (
                     []() noexcept { static constexpr py::bigint::Constant<3> k{
@@ -227,7 +227,7 @@ Int ranged(Int n, Int k)
                     SNK_GC_WITH(k, t, y, i_range_1);
             Int i_big_1;
             for (; i_range_1.next(i_big_1); ) {
-                        SNK_GC_WITH(k, t, y, i_range_1, i_big_1); SNK_POLL(58);
+                        SNK_GC_WITH(k, t, i_range_1, i_big_1); SNK_POLL(58);
                 y = py::own::add<1>(i_big_1 * k, Int(3));
                 t += py::own::add<3>(py::own::sub<1>(y * 2,
                         py::small(static_cast<std::int64_t>(y.low_bits() & 31ULL))), k * 5);
@@ -241,7 +241,7 @@ Int ranged(Int n, Int k)
             }
                     SNK_GC_WITH(t, y);
         } else {
-            for (std::int64_t i = i_a_1; i < i_b_1; i++) {  SNK_GC_WITH(k, t, y); SNK_POLL(58);
+            for (std::int64_t i = i_a_1; i < i_b_1; i++) {  SNK_GC_WITH(k, t); SNK_POLL(58);
                 y = py::own::add<1>(Int(i) * k, Int(3));
                 t += py::own::add<3>(py::own::sub<1>(y * 2,
                         py::small(static_cast<std::int64_t>(y.low_bits() & 31ULL))), k * 5);
@@ -298,7 +298,7 @@ std::pair<Int, Int> made(std::int64_t n, double d)
         std::int64_t n_2 = n;
         std::int64_t i_2 = i;
         std::int64_t t_2 = t.value();
-        while (i_2 < n_2) {  SNK_GC_WITH(t, a); SNK_POLL(82);
+        while (i_2 < n_2) {  SNK_GC_WITH(a); SNK_POLL(82);
             if (!py::within<47>(t_2)) {
                 rest = true;
                 break;
@@ -317,7 +317,7 @@ std::pair<Int, Int> made(std::int64_t n, double d)
         t = py::small(t_2);
     }
     if (rest) {
-        while (i < n) {  SNK_GC_WITH(t, a); SNK_POLL(82);
+        while (i < n) {  SNK_GC_WITH(t); SNK_POLL(82);
             a = py::to_int(static_cast<double>(i) * d);  SNK_CHECK(83);
             t += py::own::add<3>(py::own::sub<1>(a * 3,
                     py::small(static_cast<std::int64_t>(a.low_bits() & 7ULL))), py::small(i) * a);

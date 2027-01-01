@@ -166,8 +166,7 @@ void snk_h_top()
     ::snk::threading::Thread* t_value = nullptr;
     {
         auto held = py::load_own_global(threads_sorting_objects::ts);  SNK_KEEP(held);
-        for (::snk::threading::Thread* t_value_item_1 : held) {
-                    SNK_GC_WITH(t_value, t_value_item_1);
+        for (::snk::threading::Thread* t_value_item_1 : held) {  SNK_GC_WITH(t_value_item_1);
             t_value = t_value_item_1;
             SNK_REQUIRE(SNK_POLLED_WITH(t_value), 26);
             py::store_global(threads_sorting_objects::t,
@@ -181,8 +180,7 @@ void snk_h_top()
     }
     {
         auto held_2 = py::load_own_global(threads_sorting_objects::ts);  SNK_KEEP(held_2);
-        for (::snk::threading::Thread* t_value_item_2 : held_2) {
-                    SNK_GC_WITH(t_value, t_value_item_2);
+        for (::snk::threading::Thread* t_value_item_2 : held_2) {  SNK_GC_WITH(t_value_item_2);
             t_value = t_value_item_2;
             SNK_REQUIRE(SNK_POLLED_WITH(t_value), 28);
             py::store_global(threads_sorting_objects::t,
@@ -195,7 +193,7 @@ void snk_h_top()
         }
     }
     py::load_global(threads_sorting_objects::shared).sort_less(lambda_closure_0{}, false);
-            SNK_CHECK(30); SNK_GC_WITH(t_value);
+            SNK_CHECK_GC(30);
     // L31: print(out, shared[0].n, shared[-1].n)
     V* item_1 = nullptr;
     SNK_REQUIRE(py::load_global(threads_sorting_objects::shared).item(0, item_1), 31);
@@ -204,15 +202,15 @@ void snk_h_top()
     SNK_REQUIRE(py::load_global(threads_sorting_objects::shared).item(-1, item_2), 31);
             SNK_KEEP(item_2);
     py::print(py::load_global(threads_sorting_objects::out_), snk_u, py::load(item_2->n));
-            SNK_DROP(item_2); SNK_CHECK(31); SNK_GC_WITH(t_value);
+            SNK_DROP(item_2); SNK_CHECK_GC(31);
 
     list<V*> comp_3 = list<V*>::to_fill();
 
-    for (std::int64_t i_3 = 0; i_3 < 50; ) {  SNK_GC_WITH(t_value, comp_3);
+    for (std::int64_t i_3 = 0; i_3 < 50; ) {  SNK_GC_WITH(comp_3);
 
-        SNK_REQUIRE(SNK_POLLED_WITH(t_value, comp_3), 33);
+        SNK_REQUIRE(SNK_POLLED_WITH(comp_3), 33);
         const std::int64_t i_end_1_3 = py::range_block_end(i_3, 50, 1);
-        for (; i_3 < i_end_1_3; i_3++) {  SNK_GC_WITH(t_value, comp_3);
+        for (; i_3 < i_end_1_3; i_3++) {  SNK_GC_WITH(comp_3);
 
             comp_3.append(py::init(py::make<V>(), py::mod64(i_3, 7)));
         }
@@ -223,11 +221,10 @@ void snk_h_top()
     list<::snk::threading::Thread*> comp_4 = list<::snk::threading::Thread*>::to_fill();
             SNK_KEEP(comp_4);
 
-    for (std::int64_t k = 0; k < 2; ) {  SNK_GC_WITH(t_value);
+    for (std::int64_t k = 0; k < 2; ) {  SNK_GC_POLL(45);
 
-        SNK_REQUIRE(SNK_POLLED_WITH(t_value), 45);
         const std::int64_t k_end_1 = py::range_block_end(k, 2, 1);
-        for (; k < k_end_1; k++) {  SNK_GC_WITH(t_value);
+        for (; k < k_end_1; k++) {  SNK_GC();
 
             // L45: [threading.Thread(target=sorts, args=(k,)) for k in range(2)]
             fn<void()> _call1_2 = ::snk::threading::_call1<Int>(threads_sorting_objects::sorts,
@@ -243,8 +240,7 @@ void snk_h_top()
             py::stored_own_global<list<::snk::threading::Thread*>>(comp_4));  SNK_DROP(comp_4);
     {
         auto held_3 = py::load_own_global(threads_sorting_objects::ps);  SNK_KEEP(held_3);
-        for (::snk::threading::Thread* t_value_item_3 : held_3) {
-                    SNK_GC_WITH(t_value, t_value_item_3);
+        for (::snk::threading::Thread* t_value_item_3 : held_3) {  SNK_GC_WITH(t_value_item_3);
             t_value = t_value_item_3;
             SNK_REQUIRE(SNK_POLLED_WITH(t_value), 46);
             py::store_global(threads_sorting_objects::t,
@@ -258,8 +254,7 @@ void snk_h_top()
     }
     {
         auto held_4 = py::load_own_global(threads_sorting_objects::ps);  SNK_KEEP(held_4);
-        for (::snk::threading::Thread* t_value_item_4 : held_4) {
-                    SNK_GC_WITH(t_value, t_value_item_4);
+        for (::snk::threading::Thread* t_value_item_4 : held_4) {  SNK_GC_WITH(t_value_item_4);
             t_value = t_value_item_4;
             SNK_REQUIRE(SNK_POLLED_WITH(t_value), 48);
             py::store_global(threads_sorting_objects::t,

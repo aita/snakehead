@@ -42,16 +42,14 @@ bool K::eq_(K* o)
     set_eq_changes_table::LOG.append(this->n);
     if (this->act == 1) {
         this->act = 0;
-        set_eq_changes_table::S.clear();  SNK_GC_WITH(this, o);
-        set_eq_changes_table::S.add(py::init(py::make<K>(), 9, 0));
-                SNK_CHECK(18); SNK_GC_WITH(this, o);
+        set_eq_changes_table::S.clear();  SNK_GC();
+        set_eq_changes_table::S.add(py::init(py::make<K>(), 9, 0));  SNK_CHECK_GC(18);
         return true;
     }
     if (this->act == 2) {
         this->act = 0;
-        set_eq_changes_table::S.discard(this);  SNK_CHECK(22); SNK_GC_WITH(this, o);
-        set_eq_changes_table::S.add(py::init(py::make<K>(), 8, 0));
-                SNK_CHECK(23); SNK_GC_WITH(this, o);
+        set_eq_changes_table::S.discard(this);  SNK_CHECK_GC(22);
+        set_eq_changes_table::S.add(py::init(py::make<K>(), 8, 0));  SNK_CHECK_GC(23);
         return true;
     }
     return this->n == o->n;

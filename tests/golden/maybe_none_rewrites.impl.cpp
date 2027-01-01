@@ -87,7 +87,7 @@ SNK_SMALL Optional<str> text(Int x)
     if (x < 0) {
         value_1 = Optional<str>{py::nothing};
     } else {
-        str value_2 = py::format("t", x);  SNK_CHECK(36); SNK_GC_WITH(value_1, value_2);
+        str value_2 = py::format("t", x);  SNK_CHECK(36); SNK_GC_WITH(value_2);
         value_1 = Optional<str>{py::some, value_2};
     }
     return value_1;

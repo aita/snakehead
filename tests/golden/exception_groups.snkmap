@@ -322,31 +322,31 @@ g 315
 325 34 if c is not None:
 328 35 first = c.exceptions[0]
 335 36 print(c.message, first)
-l 278 360
-363 41 print(f(ValueError()), f(ExceptionGroup("g", [ValueError()])), f(Mine("m", [ValueError()])))
-379 42 try:
-380 43 try:
-382 44 raise Stop()
-l 381 383
-384 45 except* Stop as s:
+l 278 359
+362 41 print(f(ValueError()), f(ExceptionGroup("g", [ValueError()])), f(Mine("m", [ValueError()])))
+378 42 try:
+379 43 try:
+381 44 raise Stop()
+l 380 382
+383 45 except* Stop as s:
+l 388 388
 l 389 389
-l 390 390
-g 400
-401 45 except* Stop as s:
-l 407 411
-413 46 print(repr(s))
-416 47 raise ValueError(2)
-l 412 417
-l 406 418
-422 45 except* Stop as s:
-l 419 426
-l 384 440
-l 380 441
-442 49 w = v.__context__
-446 50 if w is not None: print(repr(w))
-l 442 468
-473 52 print(h(ExceptionGroup("q", [ValueError(), ValueError()])))
-483 53 b2 = BaseExceptionGroup("z", [ValueError()])
-488 54 print(isinstance(b2, ExceptionGroup))
-f 227 490 1 <module>
-494 1 import traceback
+g 399
+400 45 except* Stop as s:
+l 406 410
+412 46 print(repr(s))
+415 47 raise ValueError(2)
+l 411 416
+l 405 417
+421 45 except* Stop as s:
+l 418 425
+l 383 439
+l 379 440
+441 49 w = v.__context__
+445 50 if w is not None: print(repr(w))
+l 441 466
+471 52 print(h(ExceptionGroup("q", [ValueError(), ValueError()])))
+481 53 b2 = BaseExceptionGroup("z", [ValueError()])
+486 54 print(isinstance(b2, ExceptionGroup))
+f 227 488 1 <module>
+492 1 import traceback

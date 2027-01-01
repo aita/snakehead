@@ -206,7 +206,7 @@ void read_after()
     SNK_DEF("read_after", 13, void);
 
     Any value = py::dyn::unbound();
-    value = py::box(list<Any>{py::box(Int(1)), py::box(Int(2))});  SNK_GC_WITH(value);
+    value = py::box(list<Any>{py::box(Int(1)), py::box(Int(2))});  SNK_GC();
     // L15: del value
     value = py::dyn::unbound();  SNK_ROOTS(value, (str) print_arg0, (str) print_arg0_2);
     SNK_TRY {

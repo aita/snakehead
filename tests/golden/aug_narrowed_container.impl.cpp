@@ -42,10 +42,10 @@ SNK_SMALL void opt(Optional<bytearray> y)
 
     if (y != none) {
         bytearray held_object16_8 = *y;
-        held_object16_8 += py::bytes_literal<"n">();  SNK_GC_WITH(y, held_object16_8);
+        held_object16_8 += py::bytes_literal<"n">();  SNK_GC_WITH(held_object16_8);
         y = Optional<bytearray>{py::some, held_object16_8};
         bytearray held_object17_8 = *y;
-        held_object17_8 *= 2;  SNK_CHECK(17); SNK_GC_WITH(y, held_object16_8, held_object17_8);
+        held_object17_8 *= 2;  SNK_CHECK(17); SNK_GC_WITH(held_object16_8, held_object17_8);
         y = Optional<bytearray>{py::some, held_object17_8};  SNK_ROOTS(y);
         py::print(*y);  SNK_DROP(y); SNK_GC();
     }
@@ -58,10 +58,10 @@ SNK_SMALL void uni(std::variant<bytearray, Int> y)
 
     if (y.index() == 0) {
         bytearray held_object23_8 = *std::get_if<0>(&y);
-        held_object23_8 += py::bytes_literal<"n">();  SNK_GC_WITH(y, held_object23_8);
+        held_object23_8 += py::bytes_literal<"n">();  SNK_GC_WITH(held_object23_8);
         y = std::variant<bytearray, Int>{std::in_place_index<0>, held_object23_8};
         bytearray held_object24_8 = *std::get_if<0>(&y);
-        held_object24_8 *= 2;  SNK_CHECK(24); SNK_GC_WITH(y, held_object23_8, held_object24_8);
+        held_object24_8 *= 2;  SNK_CHECK(24); SNK_GC_WITH(held_object23_8, held_object24_8);
         y = std::variant<bytearray, Int>{std::in_place_index<0>, held_object24_8};  SNK_ROOTS(y);
         py::print(*std::get_if<0>(&y));  SNK_DROP(y); SNK_GC();
     } else {
@@ -163,10 +163,10 @@ SNK_SMALL void olist(Optional<list<Int>> y)
 
     if (y != none) {
         list<Int> held_object60_8 = *y;
-        held_object60_8 += list<Int>{7};  SNK_GC_WITH(y, held_object60_8);
+        held_object60_8 += list<Int>{7};  SNK_GC_WITH(held_object60_8);
         y = Optional<list<Int>>{py::some, held_object60_8};
         list<Int> held_object61_8 = *y;
-        held_object61_8 *= 2;  SNK_CHECK(61); SNK_GC_WITH(y, held_object61_8);
+        held_object61_8 *= 2;  SNK_CHECK(61); SNK_GC_WITH(held_object61_8);
         y = Optional<list<Int>>{py::some, held_object61_8};
     }
 }
@@ -210,11 +210,11 @@ SNK_SMALL Optional<bytearray> rebound(Optional<bytearray> y)
 
     if (y != none) {
         bytearray held_object76_8 = *y;
-        held_object76_8 += py::bytes_literal<"1">();  SNK_GC_WITH(y, held_object76_8);
+        held_object76_8 += py::bytes_literal<"1">();  SNK_GC_WITH(held_object76_8);
         y = Optional<bytearray>{py::some, held_object76_8};
         y = Optional<bytearray>{py::some, *y + py::bytes_literal<"2">()};  SNK_GC_WITH(y);
         bytearray held_object78_8 = *y;
-        held_object78_8 += py::bytes_literal<"3">();  SNK_GC_WITH(y, held_object78_8);
+        held_object78_8 += py::bytes_literal<"3">();  SNK_GC_WITH(held_object78_8);
         y = Optional<bytearray>{py::some, held_object78_8};
     }
     return y;

@@ -73,9 +73,9 @@ str nested(list<list<Int>> rows, std::int64_t n)
     for (list<Int> row : rows) {  SNK_KEEP(row); SNK_GC_WITH(found); SNK_POLL(25);
         bool broke26_8 = false;
         {
-            auto held = row;
+            auto&& held = row;
             for (Int v : held) {  SNK_POLL(26);
-                if (v == py::small(n)) {  SNK_GC_WITH(found, held);
+                if (v == py::small(n)) {  SNK_GC();
                     // L28: found = f"in {row}"
                     str value_1 = py::format("in ", row);  SNK_CHECK(28);
                     found = value_1;

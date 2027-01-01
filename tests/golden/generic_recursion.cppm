@@ -122,7 +122,7 @@ template <class A> str fixed(A a, Int n)
 
     if (n == 0) {
         // L15: return str(n)
-        str tmp_1 = py::to_str(n);  SNK_CHECK(15); SNK_GC_WITH(a, tmp_1);
+        str tmp_1 = py::to_str(n);  SNK_CHECK(15); SNK_GC_WITH(tmp_1);
         return tmp_1;
     }
             SNK_ROOTS(n);

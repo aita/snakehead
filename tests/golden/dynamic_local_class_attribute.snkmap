@@ -31,16 +31,16 @@ file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
 159 36 if docs is None:
 161 37 raise TypeError(f"the __doc__ of '{name}' is not supported by Snakehead yet")
 167 38 doc = docs[0][1]
-204 39 for other in docs:
-207 40 if other[1] != doc:
-234 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
-236 41 raise TypeError(
-237 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
-243 44 return doc
-247 6 from _dyn_class_parts import attributes
-251 0 
-254 8 _noted = {}
-260 6 from _dyn_class_parts import attributes
+203 39 for other in docs:
+206 40 if other[1] != doc:
+233 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+235 41 raise TypeError(
+236 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+242 44 return doc
+246 6 from _dyn_class_parts import attributes
+250 0 
+253 8 _noted = {}
+259 6 from _dyn_class_parts import attributes
 file dynamic_local_class_attribute.cppm dynamic_local_class_attribute.py
 29 7 class Said:
 file dynamic_local_class_attribute.impl.cpp dynamic_local_class_attribute.py

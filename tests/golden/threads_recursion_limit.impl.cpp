@@ -36,7 +36,7 @@ Int down(Int n)
         value_1 = Int(0);
     } else {  SNK_ROOTS(n);
         Int down_1 = threads_recursion_limit::down(n - 1);
-                SNK_DROP(n); SNK_CHECK(9); SNK_GC_WITH(value_1, down_1);
+                SNK_DROP(n); SNK_CHECK(9); SNK_GC_WITH(down_1);
         value_1 = 1 + down_1;
     }
     return value_1;
@@ -117,12 +117,12 @@ void in_threads(std::int64_t n)
     }
     list<::snk::threading::Thread*> ts = comp_2;  SNK_KEEP(ts); SNK_DROP(comp_2);
     ::snk::threading::Thread* t = nullptr;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t, t_item_1);
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t_item_1);
         t = t_item_1;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 35);
         t->start();  SNK_CHECK(36);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t, t_item_2);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t_item_2);
         t = t_item_2;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 37);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(38);
@@ -163,12 +163,12 @@ void main()
     }
     list<::snk::threading::Thread*> ts = comp_2;  SNK_KEEP(ts); SNK_DROP(comp_2);
     ::snk::threading::Thread* t = nullptr;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t, t_item_1);
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t_item_1);
         t = t_item_1;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 50);
         t->start();  SNK_CHECK(51);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t, t_item_2);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t_item_2);
         t = t_item_2;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 52);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(53);

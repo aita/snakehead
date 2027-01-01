@@ -298,7 +298,7 @@ str of_big(std::variant<V, W*> x)
     str value_1;
     if (part_is) {  SNK_ROOTS(x);
         str tmp_1 = py::to_str((*std::get_if<0>(&x)).n);
-                SNK_DROP(x); SNK_CHECK(128); SNK_GC_WITH(value_1, tmp_1);
+                SNK_DROP(x); SNK_CHECK(128); SNK_GC_WITH(tmp_1);
         value_1 = tmp_1;
     } else {
         value_1 = "w";

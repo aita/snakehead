@@ -121,12 +121,10 @@ Any Rows::snk_u_ZuZugetitem_Zu(Any at)
                 SNK_GC_WITH(value_1);
         if (!quick_1) {
             Any snk_u = this->data;  SNK_KEEP(snk_u);
-            Any tmp_2 = py::dyn::getitem(at, py::box(Int(1)));
-                    SNK_CHECK(16); SNK_GC_WITH(value_1, tmp_2);
+            Any tmp_2 = py::dyn::getitem(at, py::box(Int(1)));  SNK_CHECK(16); SNK_GC_WITH(tmp_2);
             Any tmp_3 = py::dyn::getitem(snk_u, tmp_2);
                     SNK_KEEP(tmp_3); SNK_DROP(snk_u); SNK_CHECK(16);
-            Any tmp_4 = py::dyn::getitem(at, py::box(Int(0)));
-                    SNK_CHECK(16); SNK_GC_WITH(value_1, tmp_4);
+            Any tmp_4 = py::dyn::getitem(at, py::box(Int(0)));  SNK_CHECK(16); SNK_GC_WITH(tmp_4);
             Any tmp_5 = py::dyn::getitem(tmp_3, tmp_4);  SNK_CHECK(16);
             value_1 = tmp_5;  SNK_CHECK(16);
         }

@@ -502,20 +502,19 @@ void main()
                     SNK_DROP(thread_1, thread_2, thread_3, thread_4, thread_5, thread_6, thread_7);
                     SNK_DROP(thread_8);
             ::snk::threading::Thread* t = nullptr;
-            for (::snk::threading::Thread* t_item_1 : threads) {  SNK_GC_WITH(t, t_item_1);
+            for (::snk::threading::Thread* t_item_1 : threads) {  SNK_GC_WITH(t_item_1);
                 t = t_item_1;
                 SNK_REQUIRE(SNK_POLLED_WITH(t), 205);
                 t->start();  SNK_CHECK(206);
             }
-            for (std::int64_t _i_1 = 0; _i_1 < 20; ) {  SNK_GC_WITH(t);
-                SNK_REQUIRE(SNK_POLLED_WITH(t), 207);
+            for (std::int64_t _i_1 = 0; _i_1 < 20; ) {  SNK_GC_POLL(207);
                 const std::int64_t _i_1_end_1 = py::range_block_end(_i_1, 20, 1);
-                for (; _i_1 < _i_1_end_1; _i_1++) {  SNK_GC_WITH(t);
+                for (; _i_1 < _i_1_end_1; _i_1++) {  SNK_GC();
                     _ = _i_1;  SNK_KEEP(_);
                     threads_vars::tick();  SNK_CHECK(208);
                 }
             }
-            for (::snk::threading::Thread* t_item_2 : threads) {  SNK_GC_WITH(t, t_item_2);
+            for (::snk::threading::Thread* t_item_2 : threads) {  SNK_GC_WITH(t_item_2);
                 t = t_item_2;
                 SNK_REQUIRE(SNK_POLLED_WITH(t), 209);
                 t->join(Optional<double>{py::nothing});  SNK_CHECK(210);

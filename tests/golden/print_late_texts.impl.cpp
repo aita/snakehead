@@ -91,7 +91,7 @@ void show(Loud* a)
             str _str_1 = py::narrowed_cast<Own, ValueError>(e)->str_();  SNK_CHECK(33);
             value_1 = _str_1;
         } else {
-            str tmp_1 = py::exception_own_str(e);  SNK_CHECK(33); SNK_GC_WITH(value_1, tmp_1);
+            str tmp_1 = py::exception_own_str(e);  SNK_CHECK(33); SNK_GC_WITH(tmp_1);
             value_1 = tmp_1;
         }
         str print_text1 = value_1;
@@ -105,7 +105,7 @@ void show(Loud* a)
             str _str_2 = py::narrowed_cast<Own, ValueError>(e)->str_();  SNK_CHECK(34);
             value_2 = _str_2;
         } else {
-            str tmp_2 = py::exception_own_str(e);  SNK_CHECK(34); SNK_GC_WITH(value_2, tmp_2);
+            str tmp_2 = py::exception_own_str(e);  SNK_CHECK(34); SNK_GC_WITH(tmp_2);
             value_2 = tmp_2;
         }
         str print_text1_2 = value_2;
@@ -119,7 +119,7 @@ void show(Loud* a)
             str _str_3 = py::narrowed_cast<Own, ValueError>(e)->str_();  SNK_CHECK(35);
             value_3 = _str_3;
         } else {
-            str tmp_3 = py::exception_own_str(e);  SNK_CHECK(35); SNK_GC_WITH(value_3, tmp_3);
+            str tmp_3 = py::exception_own_str(e);  SNK_CHECK(35); SNK_GC_WITH(tmp_3);
             value_3 = tmp_3;
         }
         str print_text1_3 = value_3;
@@ -146,7 +146,7 @@ void own(bool two)
             str _str_1 = py::narrowed_cast<Own, ValueError>(e)->str_();  SNK_CHECK(42);
             value_1 = _str_1;
         } else {
-            str tmp_1 = py::exception_own_str(e);  SNK_CHECK(42); SNK_GC_WITH(value_1, tmp_1);
+            str tmp_1 = py::exception_own_str(e);  SNK_CHECK(42); SNK_GC_WITH(tmp_1);
             value_1 = tmp_1;
         }
         str print_text1 = value_1;

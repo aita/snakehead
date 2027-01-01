@@ -1115,626 +1115,626 @@ l 2211 2222
 3779 395 flag = ""
 3780 396 upper = False
 3781 397 while i < n and format[i] in "-_0^#":
-3783 398 if format[i] == "^":
-3784 399 upper = True
-3785 400 elif format[i] != "#":
-3786 401 flag = format[i]
-3788 402 i += 1
-3790 403 width = 0
-3791 404 while i < n and format[i] in "0123456789" and width < 1000000:
-3794 405 width = width * 10 + ord(format[i]) - ord("0")
-3798 406 i += 1
-3800 407 modifier = ""
-3801 408 if i < n and format[i] in "EO":
-3802 409 modifier = format[i]
-3803 410 i += 1
-3805 411 if i >= n:
-3807 412 out.append(_text(format[start:], flag, width))
-3810 413 break
-3812 414 ch = format[i]
-3813 415 i += 1
-3814 416 done = len(out)
-3815 417 if modifier == "E" and ch not in "cCnpPrRstTuxXyYzZ%" or (
-3818 419 out.append(_text(format[start:i], flag, width))
-3821 420 elif ch == "Y":
-3823 421 out.append(_number(year, 1, "0", flag, width))
-3825 422 elif ch == "m":
-3827 423 out.append(_number(month, 2, "0", flag, width))
-3829 424 elif ch == "d":
-3831 425 out.append(_number(day, 2, "0", flag, width))
-3833 426 elif ch == "H":
-3835 427 out.append(_number(hour, 2, "0", flag, width))
-3837 428 elif ch == "M":
-3839 429 out.append(_number(minute, 2, "0", flag, width))
-3841 430 elif ch == "S":
-3843 431 out.append(_number(second, 2, "0", flag, width))
-3845 432 elif ch == "y":
-3847 433 out.append(_number(year % 100, 2, "0", flag, width))
-3850 434 elif ch == "C":
-3852 435 out.append(_number(year // 100, 1, "0", flag, width))
-3855 436 elif ch == "j":
-3857 437 out.append(_number(yday, 3, "0", flag, width))
-3859 438 elif ch == "e":
-3861 439 out.append(_number(day, 2, " ", flag, width))
-3863 440 elif ch == "k":
-3865 441 out.append(_number(hour, 2, " ", flag, width))
-3867 442 elif ch == "I":
-3869 443 out.append(_number(hour12, 2, "0", flag, width))
-3872 444 elif ch == "l":
-3874 445 out.append(_number(hour12, 2, " ", flag, width))
-3877 446 elif ch == "U":
-3879 447 out.append(_number((yday + 6 - (weekday + 1) % 7) // 7, 2, "0", flag, width))
-3884 448 elif ch == "W":
-3886 449 out.append(_number((yday + 6 - weekday) // 7, 2, "0", flag, width))
-3890 450 elif ch == "V":
-3892 451 out.append(_number(week, 2, "0", flag, width))
-3894 452 elif ch == "G":
-3896 453 out.append(_number(iso_year, 1, "0", flag, width))
-3899 454 elif ch == "g":
-3901 455 out.append(_number(iso_year % 100, 2, "0", flag, width))
-3904 456 elif ch == "u":
-3906 457 out.append(_number(weekday + 1, 1, "0", flag, width))
-3909 458 elif ch == "w":
-3911 459 out.append(_number((weekday + 1) % 7, 1, "0", flag, width))
-3914 460 elif ch == "s":
-3915 461 naive = (ordinal - _EPOCH_ORDINAL) * _DAY_SECONDS + hour * 3600 + minute * 60 + second
-3920 462 out.append(_number(_mktime(naive, 0), 1, " ", flag, width))
-3924 463 elif ch == "a":
-3926 464 out.append(_text(_DAYNAMES[weekday + 1], flag, width))
-3930 465 elif ch == "A":
-3932 466 out.append(_text(_FULL_DAYNAMES[weekday + 1], flag, width))
-3936 467 elif ch == "b" or ch == "h":
-3938 468 out.append(_text(_MONTHNAMES[month], flag, width))
-3942 469 elif ch == "B":
-3944 470 out.append(_text(_FULL_MONTHNAMES[month], flag, width))
-3948 471 elif ch == "p":
-3950 472 out.append(_text("AM" if hour < 12 else "PM", flag, width))
-3953 473 elif ch == "P":
-3955 474 out.append(_text("am" if hour < 12 else "pm", flag, width))
-3958 475 upper = False
-3959 476 elif ch == "n":
-3961 477 out.append(_text("\n", flag, width))
-3963 478 elif ch == "t":
-3965 479 out.append(_text("\t", flag, width))
-3967 480 elif ch == "%":
-3969 481 out.append(_text("%", flag, width))
-3971 482 elif ch == "z":
-3972 484 out.append("")
-3973 485 elif ch == "Z":
-3975 486 out.append(_text("", "" if flag == "-" else flag, 0 if flag == "-" else width))
-3978 487 elif ch == "F":
-3980 489 text = _pad(str(year), width - 6, "0" if flag == "0" else " ")
-3984 490 out.append(f"{text}-{month:02d}-{day:02d}")
-3988 492 composite = ""
-3989 493 if ch == "D" or ch == "x":
-3990 494 composite = "%m/%d/%y"
-3991 495 elif ch == "T" or ch == "X":
-3992 496 composite = "%H:%M:%S"
-3993 497 elif ch == "R":
-3994 498 composite = "%H:%M"
-3995 499 elif ch == "r":
-3996 500 composite = "%I:%M:%S %p"
-3997 501 elif ch == "c":
-3998 503 composite = "%a %b %e %H:%M:%S %-Y"
-4000 504 if composite:
-4004 505 out.append(_text(_strftime(composite, year, month, day, hour, minute, second),
-4010 508 out.append(_text(format[start:i], flag, width))
-4016 509 if upper:
-4019 510 for k in range(done, len(out)):
-4023 511 out[k] = out[k].upper()
-4029 512 return "".join(out)
-4033 515 def _format_time(hh: int, mm: int, ss: int, us: int, timespec: str) -> str:
-4037 516 if timespec == "auto":
-4038 518 timespec = "microseconds" if us else "seconds"
-4040 519 if timespec == "hours":
-4042 520 return f"{hh:02d}"
-4045 521 if timespec == "minutes":
-4047 522 return f"{hh:02d}:{mm:02d}"
-4051 523 if timespec == "seconds":
-4053 524 return f"{hh:02d}:{mm:02d}:{ss:02d}"
-4058 525 if timespec == "milliseconds":
-4060 526 return f"{hh:02d}:{mm:02d}:{ss:02d}.{us // 1000:03d}"
-4066 527 if timespec == "microseconds":
-4068 528 return f"{hh:02d}:{mm:02d}:{ss:02d}.{us:06d}"
-4075 529 raise ValueError("Unknown timespec value")
-4079 532 def _format_offset(off: timedelta | None, sep: str) -> str:
-4084 533 if off is None:
-4085 534 return ""
-4087 535 us = off._to_microseconds()
-4088 536 sign = "+"
-4089 537 if us < 0:
-4090 538 sign = "-"
-4091 539 us = -us
-4096 540 hh, us = divmod(us, 3600 * _US)
-4100 541 mm, us = divmod(us, 60 * _US)
-4104 542 ss, us = divmod(us, _US)
-4107 543 s = f"{sign}{hh:02d}{sep}{mm:02d}"
-4112 544 if ss or us:
-4114 545 s += f"{sep}{ss:02d}"
-4116 546 if us:
-4118 547 s += f".{us:06d}"
-4122 548 return s
-4126 553 def _is_ascii_digit(c: str) -> bool:
-4128 554 return c != "" and c in "0123456789"
-4133 558 def _digits_at(s: str, pos: int, count: int, /) -> int:
-4140 563 def _digits(s: str, pos: int, count: int) -> int:
-4144 565 value = _digits_at(s, pos, count)
-4145 566 if value < 0:
-4147 567 raise ValueError("Invalid isoformat string")
-4149 568 return value
-4156 571 def _parse_plain(s: str) -> _DateTime | None:
-4160 574 size = len(s)
-4161 575 if size != 19 and size != 26 and size != 23:
-4162 576 return None
-4164 577 if s[4] != "-" or s[7] != "-" or s[13] != ":" or s[16] != ":":
-4166 578 return None
-4170 579 year = _digits_at(s, 0, 4)
-4171 580 month = _digits_at(s, 5, 2)
-4172 581 day = _digits_at(s, 8, 2)
-4173 582 hour = _digits_at(s, 11, 2)
-4174 583 minute = _digits_at(s, 14, 2)
-4175 584 second = _digits_at(s, 17, 2)
-4176 585 us = 0
-4177 586 if size > 19:
-4178 587 if s[19] != "." and s[19] != ",":
-4179 588 return None
-4181 589 us = _digits_at(s, 20, size - 20)
-4182 590 if size == 23:
-4183 591 us *= 1000
-4186 592 if year < 0 or month < 0 or day < 0 or not 0 <= hour < 24 or minute < 0 or second < 0 or us < 0:
-4188 593 return None
-4191 594 return datetime(year, month, day, hour, minute, second, us)
-4197 597 def _find_isoformat_datetime_separator(dtstr: str) -> int:
-4201 599 len_dtstr = len(dtstr)
-4202 600 if len_dtstr == 7:
-4203 601 return 7
-4219 602 if dtstr[4] == "-":
-4233 603 if dtstr[5] == "W":
-4236 604 if len_dtstr < 8:
-4238 605 raise ValueError("Invalid isoformat string")
-4241 606 if len_dtstr > 8 and dtstr[8] == "-":
-4242 607 if len_dtstr == 9:
-4244 608 raise ValueError("Invalid isoformat string")
-4247 609 if len_dtstr > 10 and _is_ascii_digit(dtstr[10]):
-4248 610 return 8
-4250 611 return 10
-4252 613 return 8
-4254 615 return 10
-4256 616 if dtstr[4] == "W":
-4257 618 idx = 7
-4258 619 while idx < len_dtstr:
-4259 620 if not _is_ascii_digit(dtstr[idx]):
-4260 621 break
-4262 622 idx += 1
-4264 623 if idx < 9:
-4265 624 return idx
-4267 625 if idx % 2 == 0:
-4268 626 return 7
-4270 627 return 8
-4272 629 return 8
-4276 632 def _parse_isoformat_date(dtstr: str) -> tuple[int, int, int]:
-4280 633 if len(dtstr) != 7 and len(dtstr) != 8 and len(dtstr) != 10:
-4282 634 raise ValueError("Invalid isoformat string")
-4284 635 year = _digits(dtstr, 0, 4)
-4285 636 has_sep = dtstr[4] == "-"
-4286 637 pos = 5 if has_sep else 4
-4287 638 if dtstr[pos:pos + 1] == "W":
-4288 640 pos += 1
-4289 641 weekno = _digits(dtstr, pos, 2)
-4290 642 pos += 2
-4291 643 dayno = 1
-4292 644 if len(dtstr) > pos:
-4293 645 if (dtstr[pos:pos + 1] == "-") != has_sep:
-4295 646 raise ValueError("Invalid isoformat string")
-4298 647 pos += 1 if has_sep else 0
-4299 648 dayno = _digits(dtstr, pos, 1)
-4301 649 y, m, d = _isoweek_to_gregorian(year, weekno, dayno)
-4303 650 return y, m, d
-4305 651 month = _digits(dtstr, pos, 2)
-4306 652 pos += 2
-4307 653 if (dtstr[pos:pos + 1] == "-") != has_sep:
-4309 654 raise ValueError("Invalid isoformat string")
-4311 655 pos += 1 if has_sep else 0
-4312 657 day = _digits(dtstr, pos, 2)
-4313 658 return year, month, day
-4319 661 def _parse_hh_mm_ss_ff(tstr: str) -> tuple[list[int], bool]:
-4323 664 len_str = len(tstr)
-4324 665 comps = [0, 0, 0, 0]
-4325 666 pos = 0
-4326 667 has_sep = False
-4327 668 for comp in range(0, 3):
-4329 669 comps[comp] = _digits(tstr, pos, 2)
-4331 670 pos += 2
-4332 671 if comp == 0:
-4333 672 has_sep = tstr[pos:pos + 1] == ":"
-4335 673 if pos >= len_str:
-4336 674 return comps, False
-4338 675 c = tstr[pos]
-4339 676 pos += 1
-4340 677 if pos >= len_str:
-4341 678 return comps, True
-4343 679 if has_sep and c == ":" and comp < 2:
-4344 680 continue
-4346 681 if c == "." or c == ",":
-4347 682 if comp < 2:
-4349 683 raise ValueError("Invalid isoformat string")
-4352 684 break
-4354 685 if has_sep:
-4356 686 raise ValueError("Invalid isoformat string")
-4359 687 pos -= 1
-4361 688 count = min(len_str - pos, 6)
-4362 689 value = _digits(tstr, pos, count)
-4363 690 pos += count
-4364 691 for k in range(count, 6):
-4365 692 value *= 10
-4367 693 comps[3] = value
-4370 694 while pos < len_str and tstr[pos] in "0123456789":
-4379 695 pos += 1
-4381 696 return comps, pos < len_str
-4387 699 def _parse_isoformat_time(tstr: str, alone: bool) -> tuple[int, int, int, int, tzinfo | None, bool]:
-4391 701 len_str = len(tstr)
-4392 702 if len_str < 2:
-4394 703 raise ValueError("Invalid isoformat string")
-4398 704 tz_pos = tstr.find("-") + 1
-4399 705 if tz_pos == 0:
-4400 706 tz_pos = tstr.find("+") + 1
-4402 707 if tz_pos == 0:
-4403 708 tz_pos = tstr.find("Z") + 1
-4405 709 timestr = tstr[:tz_pos - 1] if tz_pos > 0 else tstr
-4406 710 comps, leftover = _parse_hh_mm_ss_ff(timestr)
-4408 711 if leftover and tz_pos == 0:
-4410 712 raise ValueError("Invalid isoformat string")
-4413 713 hour, minute, second, microsecond = comps[0], comps[1], comps[2], comps[3]
-4428 714 next_day = False
-4429 715 if hour == 24:
-4430 716 if minute == 0 and second == 0 and microsecond == 0:
-4431 717 hour = 0
-4432 718 next_day = True
-4435 719 bad_hour = alone and hour == 24
-4436 720 tzi: tzinfo | None = None
-4437 721 if tz_pos == len_str and tstr[-1] == "Z":
-4438 722 if bad_hour:
-4440 723 raise ValueError(_HOUR_24)
-4444 724 tzi = timezone.utc
-4445 725 elif tz_pos > 0:
-4446 726 tzstr = tstr[tz_pos:]
-4450 727 if len(tzstr) == 0 or len(tzstr) == 1 or len(tzstr) == 3 or tstr[tz_pos - 1] == "Z":
-4464 728 raise ValueError("Invalid isoformat string")
-4468 729 offs, leftover = _parse_hh_mm_ss_ff(tzstr)
-4472 730 if leftover:
-4474 731 raise ValueError("Invalid isoformat string")
-4478 732 th, tm, ts, tus = offs[0], offs[1], offs[2], offs[3]
-4493 733 if bad_hour:
-4495 734 raise ValueError(_HOUR_24)
-4499 736 if th == 0 and tm == 0 and ts == 0:
-4500 737 tzi = timezone.utc
-4502 739 sign = -1 if tstr[tz_pos - 1] == "-" else 1
-4504 740 total = sign * ((th * 3600 + tm * 60 + ts) * _US + tus)
-4509 741 tzi = timezone(timedelta(microseconds=total))
-4521 742 if bad_hour:
-4523 743 raise ValueError(_HOUR_24)
-4526 744 return hour, minute, second, microsecond, tzi, next_day
-4530 747 def _check_finite(x: float) -> None:
-4534 748 if _math.isnan(x):
-4536 749 raise ValueError("cannot convert float NaN to integer")
-4539 750 if _math.isinf(x):
-4541 751 raise OverflowError("cannot convert float infinity to integer")
-4547 1203 def _floor_seconds(timestamp: int | float) -> int:
-4551 1204 if isinstance(timestamp, float):
-4552 1205 if _math.isnan(timestamp):
-4554 1206 raise ValueError("Invalid value NaN (not a number)")
-4557 1207 if not -1e17 < timestamp < 1e17:
-4559 1208 raise OverflowError("timestamp out of range for platform time_t")
-4563 1209 return _math.floor(timestamp)
-4566 1210 if not -100000000000000000 < timestamp < 100000000000000000:
-4569 1211 raise OverflowError("timestamp out of range for platform time_t")
-4572 1212 return timestamp
-4576 1215 def _check_utc_offset(offset: timedelta | None) -> timedelta | None:
-4580 1216 if offset is None:
-4581 1217 return None
-4583 1218 us = offset._to_microseconds()
-4584 1219 if not -_DAY_SECONDS * _US < us < _DAY_SECONDS * _US:
-4587 1220 raise ValueError("offset must be a timedelta strictly between "
-4594 1222 return offset
-4599 1539 def _replaced_tz(new: tzinfo | bool | None, old: tzinfo | None) -> tzinfo | None:
-4604 1541 if new is None:
-4605 1542 return None
-4607 1543 if isinstance(new, tzinfo):
-4608 1544 return new
-4610 1545 if not new:
-4613 1546 raise TypeError("tzinfo argument must be None or of a tzinfo subclass, not type 'bool'")
-4618 1547 return old
-4622 1550 def _same_offset(a: timedelta | None, b: timedelta | None) -> bool:
-4624 1551 if a is None or b is None:
-4625 1552 return a is None and b is None
-4627 1553 return a == b
-4632 2073 def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime:
-4638 2075 days, rem = divmod(t, _DAY_SECONDS)
-4640 2076 ordinal = days + _EPOCH_ORDINAL
-4641 2077 _check_ordinal(ordinal)
-4642 2078 y, m, d = _ord2ymd(ordinal)
-4645 2079 hh, rem = divmod(rem, 3600)
-4648 2080 mm, ss = divmod(rem, 60)
-4651 2081 return datetime(y, m, d, hh, mm, ss, us, tz, fold=fold)
-4658 2084 def _mktime(t: int, fold: int) -> int:
-4662 2086 max_fold_seconds = 24 * 3600
-4664 2088 a = _local_offset(t)
-4665 2089 u1 = t - a
-4667 2090 t1 = u1 + _local_offset(u1)
-4669 2091 b = 0
-4671 2092 if t1 == t:
-4672 2096 u2 = u1 + (max_fold_seconds if fold else -max_fold_seconds)
-4673 2097 b = _local_offset(u2)
-4674 2098 if a == b:
-4675 2099 return u1
-4678 2101 b = t1 - u1
-4680 2102 u2 = t - b
-4682 2103 t2 = u2 + _local_offset(u2)
-4684 2104 if t2 == t:
-4685 2105 return u2
-4687 2106 if t1 == t:
-4688 2107 return u1
-4690 2111 return min(u1, u2) if fold else max(u1, u2)
-4698 33 import math as _math
-4703 49 _FIXED: Final[bool] = _sys.maxsize + 1 < 0  # whether an int has a fixed size
-4707 50 _MAX_DAYS: Final[int] = 106481480 if _FIXED else 999999999
-4710 54 _DAYS_IN_MONTH: Final = [-1, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
-4728 55 _DAYS_BEFORE_MONTH: Final = [-1, 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
-4747 57 _MONTHNAMES: Final = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-4765 59 _DAYNAMES: Final = ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-4778 60 _FULL_MONTHNAMES: Final = ["", "January", "February", "March", "April", "May", "June", "July",
-4796 62 _FULL_DAYNAMES: Final = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
-4811 767 min: ClassVar[timedelta] = timedelta(-_MAX_DAYS)
-4823 768 max: ClassVar[timedelta] = timedelta(days=_MAX_DAYS, hours=23, minutes=59, seconds=59,
-4834 770 resolution: ClassVar[timedelta] = timedelta(microseconds=1)
-4846 1008 min: ClassVar[date] = date(1, 1, 1)
-4850 1009 max: ClassVar[date] = date(9999, 12, 31)
-4854 1010 resolution: ClassVar[timedelta] = timedelta(days=1)
-4866 1267 utc: ClassVar[timezone] = timezone(timedelta(0))
-4879 1271 min: ClassVar[timezone] = timezone(timedelta(microseconds=-86340000000))
-4892 1272 max: ClassVar[timezone] = timezone(timedelta(microseconds=86340000000))
-4905 1330 UTC: timezone = timezone.utc
-4909 1342 min: ClassVar[time] = time(0, 0, 0)
-4914 1343 max: ClassVar[time] = time(23, 59, 59, 999999)
-4919 1344 resolution: ClassVar[timedelta] = timedelta(microseconds=1)
-4931 1569 min: ClassVar[datetime] = datetime(1, 1, 1)
-4936 1570 max: ClassVar[datetime] = datetime(9999, 12, 31, 23, 59, 59, 999999)
-4941 1571 resolution: ClassVar[timedelta] = timedelta(microseconds=1)
-4955 33 import math as _math
-g 5127
-5128 33 import math as _math
-g 5159
-5160 33 import math as _math
-g 5162
-5163 33 import math as _math
-g 5165
-5166 33 import math as _math
-g 5169
-5170 33 import math as _math
-g 5172
-5173 33 import math as _math
-g 5177
-5178 33 import math as _math
-g 5182
-5183 33 import math as _math
-g 5185
-5186 33 import math as _math
-g 5188
-5189 33 import math as _math
-g 5191
-5192 33 import math as _math
-g 5196
-5197 33 import math as _math
-g 5201
-5202 33 import math as _math
-g 5206
-5207 33 import math as _math
-g 5211
-5212 33 import math as _math
-g 5216
-5217 33 import math as _math
-g 5221
-5222 33 import math as _math
-g 5226
-5227 33 import math as _math
-g 5231
-5232 33 import math as _math
-g 5236
-5237 33 import math as _math
-g 5241
-5242 33 import math as _math
-g 5246
-5247 33 import math as _math
-g 5249
-5250 33 import math as _math
-g 5317
-5318 33 import math as _math
-g 5360
-5361 33 import math as _math
-g 5365
-5366 33 import math as _math
-g 5368
-5369 33 import math as _math
-g 5371
-5372 33 import math as _math
-g 5374
-5375 33 import math as _math
-g 5377
-5378 33 import math as _math
-g 5382
-5383 33 import math as _math
-g 5385
-5386 33 import math as _math
-g 5389
-5390 33 import math as _math
-g 5393
-5394 33 import math as _math
-g 5398
-5399 33 import math as _math
-g 5401
-5402 33 import math as _math
-g 5404
-5405 33 import math as _math
-g 5408
-5409 33 import math as _math
-g 5412
-5413 33 import math as _math
-g 5415
-5416 33 import math as _math
-g 5418
-5419 33 import math as _math
-g 5430
-5431 33 import math as _math
-g 5436
-5437 33 import math as _math
-g 5441
-5442 33 import math as _math
-g 5446
-5447 33 import math as _math
-g 5451
-5452 33 import math as _math
-g 5456
-5457 33 import math as _math
-g 5459
-5460 33 import math as _math
-g 5464
-5465 33 import math as _math
-g 5469
-5470 33 import math as _math
-g 5504
-5505 33 import math as _math
-g 5507
-5508 33 import math as _math
-g 5512
-5513 33 import math as _math
-g 5516
-5517 33 import math as _math
-g 5520
-5521 33 import math as _math
-g 5539
-5540 33 import math as _math
-g 5546
-5547 33 import math as _math
-g 5551
-5552 33 import math as _math
-g 5554
-5555 33 import math as _math
-g 5557
-5558 33 import math as _math
-g 5560
-5561 33 import math as _math
-g 5564
-5565 33 import math as _math
-g 5568
-5569 33 import math as _math
-g 5572
-5573 33 import math as _math
-g 5606
-5607 33 import math as _math
-g 5617
-5618 33 import math as _math
-g 5621
-5622 33 import math as _math
-g 5627
-5628 33 import math as _math
-g 5632
-5633 33 import math as _math
-g 5637
-5638 33 import math as _math
-g 5642
-5643 33 import math as _math
-g 5647
-5648 33 import math as _math
-g 5650
-5651 33 import math as _math
-g 5653
-5654 33 import math as _math
-g 5658
-5659 33 import math as _math
-g 5661
-5662 33 import math as _math
-g 5665
-5666 33 import math as _math
-g 5669
-5670 33 import math as _math
-g 5672
-5673 33 import math as _math
-g 5675
-5676 33 import math as _math
-g 5678
-5679 33 import math as _math
-g 5767
-5768 33 import math as _math
-g 5781
-5782 33 import math as _math
-g 5784
-5785 33 import math as _math
-g 5787
-5788 33 import math as _math
-g 5790
-5791 33 import math as _math
-g 5793
-5794 33 import math as _math
-g 5799
-5800 33 import math as _math
-g 5804
-5805 33 import math as _math
-g 5807
-5808 33 import math as _math
-g 5811
-5812 33 import math as _math
-g 5816
-5817 33 import math as _math
-g 5826
-5827 33 import math as _math
-g 5830
-5831 33 import math as _math
-g 5833
-5834 33 import math as _math
-g 5836
-5837 33 import math as _math
-g 5839
-5840 33 import math as _math
-g 5871
-5872 33 import math as _math
-g 5876
-5877 33 import math as _math
-g 5879
-5880 33 import math as _math
-g 5885
-5886 33 import math as _math
-g 5888
-5889 33 import math as _math
-g 5891
-5892 33 import math as _math
-g 5895
-5896 33 import math as _math
-g 5899
-5900 33 import math as _math
-g 5902
-5903 33 import math as _math
-g 5905
-5906 33 import math as _math
-g 5908
-5909 33 import math as _math
-g 5911
-5912 33 import math as _math
-g 5916
-5917 33 import math as _math
-g 5920
-5921 33 import math as _math
-g 5924
-5925 33 import math as _math
-g 5928
-5929 33 import math as _math
-g 5932
-5933 33 import math as _math
-g 5937
-5938 33 import math as _math
-g 5942
-5943 33 import math as _math
-g 5947
-5948 33 import math as _math
+3782 398 if format[i] == "^":
+3783 399 upper = True
+3784 400 elif format[i] != "#":
+3785 401 flag = format[i]
+3787 402 i += 1
+3789 403 width = 0
+3790 404 while i < n and format[i] in "0123456789" and width < 1000000:
+3793 405 width = width * 10 + ord(format[i]) - ord("0")
+3797 406 i += 1
+3799 407 modifier = ""
+3800 408 if i < n and format[i] in "EO":
+3801 409 modifier = format[i]
+3802 410 i += 1
+3804 411 if i >= n:
+3806 412 out.append(_text(format[start:], flag, width))
+3809 413 break
+3811 414 ch = format[i]
+3812 415 i += 1
+3813 416 done = len(out)
+3814 417 if modifier == "E" and ch not in "cCnpPrRstTuxXyYzZ%" or (
+3817 419 out.append(_text(format[start:i], flag, width))
+3820 420 elif ch == "Y":
+3822 421 out.append(_number(year, 1, "0", flag, width))
+3824 422 elif ch == "m":
+3826 423 out.append(_number(month, 2, "0", flag, width))
+3828 424 elif ch == "d":
+3830 425 out.append(_number(day, 2, "0", flag, width))
+3832 426 elif ch == "H":
+3834 427 out.append(_number(hour, 2, "0", flag, width))
+3836 428 elif ch == "M":
+3838 429 out.append(_number(minute, 2, "0", flag, width))
+3840 430 elif ch == "S":
+3842 431 out.append(_number(second, 2, "0", flag, width))
+3844 432 elif ch == "y":
+3846 433 out.append(_number(year % 100, 2, "0", flag, width))
+3849 434 elif ch == "C":
+3851 435 out.append(_number(year // 100, 1, "0", flag, width))
+3854 436 elif ch == "j":
+3856 437 out.append(_number(yday, 3, "0", flag, width))
+3858 438 elif ch == "e":
+3860 439 out.append(_number(day, 2, " ", flag, width))
+3862 440 elif ch == "k":
+3864 441 out.append(_number(hour, 2, " ", flag, width))
+3866 442 elif ch == "I":
+3868 443 out.append(_number(hour12, 2, "0", flag, width))
+3871 444 elif ch == "l":
+3873 445 out.append(_number(hour12, 2, " ", flag, width))
+3876 446 elif ch == "U":
+3878 447 out.append(_number((yday + 6 - (weekday + 1) % 7) // 7, 2, "0", flag, width))
+3883 448 elif ch == "W":
+3885 449 out.append(_number((yday + 6 - weekday) // 7, 2, "0", flag, width))
+3889 450 elif ch == "V":
+3891 451 out.append(_number(week, 2, "0", flag, width))
+3893 452 elif ch == "G":
+3895 453 out.append(_number(iso_year, 1, "0", flag, width))
+3898 454 elif ch == "g":
+3900 455 out.append(_number(iso_year % 100, 2, "0", flag, width))
+3903 456 elif ch == "u":
+3905 457 out.append(_number(weekday + 1, 1, "0", flag, width))
+3908 458 elif ch == "w":
+3910 459 out.append(_number((weekday + 1) % 7, 1, "0", flag, width))
+3913 460 elif ch == "s":
+3914 461 naive = (ordinal - _EPOCH_ORDINAL) * _DAY_SECONDS + hour * 3600 + minute * 60 + second
+3919 462 out.append(_number(_mktime(naive, 0), 1, " ", flag, width))
+3923 463 elif ch == "a":
+3925 464 out.append(_text(_DAYNAMES[weekday + 1], flag, width))
+3929 465 elif ch == "A":
+3931 466 out.append(_text(_FULL_DAYNAMES[weekday + 1], flag, width))
+3935 467 elif ch == "b" or ch == "h":
+3937 468 out.append(_text(_MONTHNAMES[month], flag, width))
+3941 469 elif ch == "B":
+3943 470 out.append(_text(_FULL_MONTHNAMES[month], flag, width))
+3947 471 elif ch == "p":
+3949 472 out.append(_text("AM" if hour < 12 else "PM", flag, width))
+3952 473 elif ch == "P":
+3954 474 out.append(_text("am" if hour < 12 else "pm", flag, width))
+3957 475 upper = False
+3958 476 elif ch == "n":
+3960 477 out.append(_text("\n", flag, width))
+3962 478 elif ch == "t":
+3964 479 out.append(_text("\t", flag, width))
+3966 480 elif ch == "%":
+3968 481 out.append(_text("%", flag, width))
+3970 482 elif ch == "z":
+3971 484 out.append("")
+3972 485 elif ch == "Z":
+3974 486 out.append(_text("", "" if flag == "-" else flag, 0 if flag == "-" else width))
+3977 487 elif ch == "F":
+3979 489 text = _pad(str(year), width - 6, "0" if flag == "0" else " ")
+3983 490 out.append(f"{text}-{month:02d}-{day:02d}")
+3987 492 composite = ""
+3988 493 if ch == "D" or ch == "x":
+3989 494 composite = "%m/%d/%y"
+3990 495 elif ch == "T" or ch == "X":
+3991 496 composite = "%H:%M:%S"
+3992 497 elif ch == "R":
+3993 498 composite = "%H:%M"
+3994 499 elif ch == "r":
+3995 500 composite = "%I:%M:%S %p"
+3996 501 elif ch == "c":
+3997 503 composite = "%a %b %e %H:%M:%S %-Y"
+3999 504 if composite:
+4003 505 out.append(_text(_strftime(composite, year, month, day, hour, minute, second),
+4009 508 out.append(_text(format[start:i], flag, width))
+4015 509 if upper:
+4018 510 for k in range(done, len(out)):
+4022 511 out[k] = out[k].upper()
+4028 512 return "".join(out)
+4032 515 def _format_time(hh: int, mm: int, ss: int, us: int, timespec: str) -> str:
+4036 516 if timespec == "auto":
+4037 518 timespec = "microseconds" if us else "seconds"
+4039 519 if timespec == "hours":
+4041 520 return f"{hh:02d}"
+4044 521 if timespec == "minutes":
+4046 522 return f"{hh:02d}:{mm:02d}"
+4050 523 if timespec == "seconds":
+4052 524 return f"{hh:02d}:{mm:02d}:{ss:02d}"
+4057 525 if timespec == "milliseconds":
+4059 526 return f"{hh:02d}:{mm:02d}:{ss:02d}.{us // 1000:03d}"
+4065 527 if timespec == "microseconds":
+4067 528 return f"{hh:02d}:{mm:02d}:{ss:02d}.{us:06d}"
+4074 529 raise ValueError("Unknown timespec value")
+4078 532 def _format_offset(off: timedelta | None, sep: str) -> str:
+4083 533 if off is None:
+4084 534 return ""
+4086 535 us = off._to_microseconds()
+4087 536 sign = "+"
+4088 537 if us < 0:
+4089 538 sign = "-"
+4090 539 us = -us
+4095 540 hh, us = divmod(us, 3600 * _US)
+4099 541 mm, us = divmod(us, 60 * _US)
+4103 542 ss, us = divmod(us, _US)
+4106 543 s = f"{sign}{hh:02d}{sep}{mm:02d}"
+4111 544 if ss or us:
+4113 545 s += f"{sep}{ss:02d}"
+4115 546 if us:
+4117 547 s += f".{us:06d}"
+4121 548 return s
+4125 553 def _is_ascii_digit(c: str) -> bool:
+4127 554 return c != "" and c in "0123456789"
+4132 558 def _digits_at(s: str, pos: int, count: int, /) -> int:
+4139 563 def _digits(s: str, pos: int, count: int) -> int:
+4143 565 value = _digits_at(s, pos, count)
+4144 566 if value < 0:
+4146 567 raise ValueError("Invalid isoformat string")
+4148 568 return value
+4155 571 def _parse_plain(s: str) -> _DateTime | None:
+4159 574 size = len(s)
+4160 575 if size != 19 and size != 26 and size != 23:
+4161 576 return None
+4163 577 if s[4] != "-" or s[7] != "-" or s[13] != ":" or s[16] != ":":
+4165 578 return None
+4169 579 year = _digits_at(s, 0, 4)
+4170 580 month = _digits_at(s, 5, 2)
+4171 581 day = _digits_at(s, 8, 2)
+4172 582 hour = _digits_at(s, 11, 2)
+4173 583 minute = _digits_at(s, 14, 2)
+4174 584 second = _digits_at(s, 17, 2)
+4175 585 us = 0
+4176 586 if size > 19:
+4177 587 if s[19] != "." and s[19] != ",":
+4178 588 return None
+4180 589 us = _digits_at(s, 20, size - 20)
+4181 590 if size == 23:
+4182 591 us *= 1000
+4185 592 if year < 0 or month < 0 or day < 0 or not 0 <= hour < 24 or minute < 0 or second < 0 or us < 0:
+4187 593 return None
+4190 594 return datetime(year, month, day, hour, minute, second, us)
+4196 597 def _find_isoformat_datetime_separator(dtstr: str) -> int:
+4200 599 len_dtstr = len(dtstr)
+4201 600 if len_dtstr == 7:
+4202 601 return 7
+4218 602 if dtstr[4] == "-":
+4232 603 if dtstr[5] == "W":
+4235 604 if len_dtstr < 8:
+4237 605 raise ValueError("Invalid isoformat string")
+4240 606 if len_dtstr > 8 and dtstr[8] == "-":
+4241 607 if len_dtstr == 9:
+4243 608 raise ValueError("Invalid isoformat string")
+4246 609 if len_dtstr > 10 and _is_ascii_digit(dtstr[10]):
+4247 610 return 8
+4249 611 return 10
+4251 613 return 8
+4253 615 return 10
+4255 616 if dtstr[4] == "W":
+4256 618 idx = 7
+4257 619 while idx < len_dtstr:
+4258 620 if not _is_ascii_digit(dtstr[idx]):
+4259 621 break
+4261 622 idx += 1
+4263 623 if idx < 9:
+4264 624 return idx
+4266 625 if idx % 2 == 0:
+4267 626 return 7
+4269 627 return 8
+4271 629 return 8
+4275 632 def _parse_isoformat_date(dtstr: str) -> tuple[int, int, int]:
+4279 633 if len(dtstr) != 7 and len(dtstr) != 8 and len(dtstr) != 10:
+4281 634 raise ValueError("Invalid isoformat string")
+4283 635 year = _digits(dtstr, 0, 4)
+4284 636 has_sep = dtstr[4] == "-"
+4285 637 pos = 5 if has_sep else 4
+4286 638 if dtstr[pos:pos + 1] == "W":
+4287 640 pos += 1
+4288 641 weekno = _digits(dtstr, pos, 2)
+4289 642 pos += 2
+4290 643 dayno = 1
+4291 644 if len(dtstr) > pos:
+4292 645 if (dtstr[pos:pos + 1] == "-") != has_sep:
+4294 646 raise ValueError("Invalid isoformat string")
+4297 647 pos += 1 if has_sep else 0
+4298 648 dayno = _digits(dtstr, pos, 1)
+4300 649 y, m, d = _isoweek_to_gregorian(year, weekno, dayno)
+4302 650 return y, m, d
+4304 651 month = _digits(dtstr, pos, 2)
+4305 652 pos += 2
+4306 653 if (dtstr[pos:pos + 1] == "-") != has_sep:
+4308 654 raise ValueError("Invalid isoformat string")
+4310 655 pos += 1 if has_sep else 0
+4311 657 day = _digits(dtstr, pos, 2)
+4312 658 return year, month, day
+4318 661 def _parse_hh_mm_ss_ff(tstr: str) -> tuple[list[int], bool]:
+4322 664 len_str = len(tstr)
+4323 665 comps = [0, 0, 0, 0]
+4324 666 pos = 0
+4325 667 has_sep = False
+4326 668 for comp in range(0, 3):
+4328 669 comps[comp] = _digits(tstr, pos, 2)
+4330 670 pos += 2
+4331 671 if comp == 0:
+4332 672 has_sep = tstr[pos:pos + 1] == ":"
+4334 673 if pos >= len_str:
+4335 674 return comps, False
+4337 675 c = tstr[pos]
+4338 676 pos += 1
+4339 677 if pos >= len_str:
+4340 678 return comps, True
+4342 679 if has_sep and c == ":" and comp < 2:
+4343 680 continue
+4345 681 if c == "." or c == ",":
+4346 682 if comp < 2:
+4348 683 raise ValueError("Invalid isoformat string")
+4351 684 break
+4353 685 if has_sep:
+4355 686 raise ValueError("Invalid isoformat string")
+4358 687 pos -= 1
+4360 688 count = min(len_str - pos, 6)
+4361 689 value = _digits(tstr, pos, count)
+4362 690 pos += count
+4363 691 for k in range(count, 6):
+4364 692 value *= 10
+4366 693 comps[3] = value
+4369 694 while pos < len_str and tstr[pos] in "0123456789":
+4378 695 pos += 1
+4380 696 return comps, pos < len_str
+4386 699 def _parse_isoformat_time(tstr: str, alone: bool) -> tuple[int, int, int, int, tzinfo | None, bool]:
+4390 701 len_str = len(tstr)
+4391 702 if len_str < 2:
+4393 703 raise ValueError("Invalid isoformat string")
+4397 704 tz_pos = tstr.find("-") + 1
+4398 705 if tz_pos == 0:
+4399 706 tz_pos = tstr.find("+") + 1
+4401 707 if tz_pos == 0:
+4402 708 tz_pos = tstr.find("Z") + 1
+4404 709 timestr = tstr[:tz_pos - 1] if tz_pos > 0 else tstr
+4405 710 comps, leftover = _parse_hh_mm_ss_ff(timestr)
+4407 711 if leftover and tz_pos == 0:
+4409 712 raise ValueError("Invalid isoformat string")
+4412 713 hour, minute, second, microsecond = comps[0], comps[1], comps[2], comps[3]
+4427 714 next_day = False
+4428 715 if hour == 24:
+4429 716 if minute == 0 and second == 0 and microsecond == 0:
+4430 717 hour = 0
+4431 718 next_day = True
+4434 719 bad_hour = alone and hour == 24
+4435 720 tzi: tzinfo | None = None
+4436 721 if tz_pos == len_str and tstr[-1] == "Z":
+4437 722 if bad_hour:
+4439 723 raise ValueError(_HOUR_24)
+4443 724 tzi = timezone.utc
+4444 725 elif tz_pos > 0:
+4445 726 tzstr = tstr[tz_pos:]
+4449 727 if len(tzstr) == 0 or len(tzstr) == 1 or len(tzstr) == 3 or tstr[tz_pos - 1] == "Z":
+4463 728 raise ValueError("Invalid isoformat string")
+4467 729 offs, leftover = _parse_hh_mm_ss_ff(tzstr)
+4471 730 if leftover:
+4473 731 raise ValueError("Invalid isoformat string")
+4477 732 th, tm, ts, tus = offs[0], offs[1], offs[2], offs[3]
+4492 733 if bad_hour:
+4494 734 raise ValueError(_HOUR_24)
+4498 736 if th == 0 and tm == 0 and ts == 0:
+4499 737 tzi = timezone.utc
+4501 739 sign = -1 if tstr[tz_pos - 1] == "-" else 1
+4503 740 total = sign * ((th * 3600 + tm * 60 + ts) * _US + tus)
+4508 741 tzi = timezone(timedelta(microseconds=total))
+4520 742 if bad_hour:
+4522 743 raise ValueError(_HOUR_24)
+4525 744 return hour, minute, second, microsecond, tzi, next_day
+4529 747 def _check_finite(x: float) -> None:
+4533 748 if _math.isnan(x):
+4535 749 raise ValueError("cannot convert float NaN to integer")
+4538 750 if _math.isinf(x):
+4540 751 raise OverflowError("cannot convert float infinity to integer")
+4546 1203 def _floor_seconds(timestamp: int | float) -> int:
+4550 1204 if isinstance(timestamp, float):
+4551 1205 if _math.isnan(timestamp):
+4553 1206 raise ValueError("Invalid value NaN (not a number)")
+4556 1207 if not -1e17 < timestamp < 1e17:
+4558 1208 raise OverflowError("timestamp out of range for platform time_t")
+4562 1209 return _math.floor(timestamp)
+4565 1210 if not -100000000000000000 < timestamp < 100000000000000000:
+4568 1211 raise OverflowError("timestamp out of range for platform time_t")
+4571 1212 return timestamp
+4575 1215 def _check_utc_offset(offset: timedelta | None) -> timedelta | None:
+4579 1216 if offset is None:
+4580 1217 return None
+4582 1218 us = offset._to_microseconds()
+4583 1219 if not -_DAY_SECONDS * _US < us < _DAY_SECONDS * _US:
+4586 1220 raise ValueError("offset must be a timedelta strictly between "
+4593 1222 return offset
+4598 1539 def _replaced_tz(new: tzinfo | bool | None, old: tzinfo | None) -> tzinfo | None:
+4603 1541 if new is None:
+4604 1542 return None
+4606 1543 if isinstance(new, tzinfo):
+4607 1544 return new
+4609 1545 if not new:
+4612 1546 raise TypeError("tzinfo argument must be None or of a tzinfo subclass, not type 'bool'")
+4617 1547 return old
+4621 1550 def _same_offset(a: timedelta | None, b: timedelta | None) -> bool:
+4623 1551 if a is None or b is None:
+4624 1552 return a is None and b is None
+4626 1553 return a == b
+4631 2073 def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime:
+4637 2075 days, rem = divmod(t, _DAY_SECONDS)
+4639 2076 ordinal = days + _EPOCH_ORDINAL
+4640 2077 _check_ordinal(ordinal)
+4641 2078 y, m, d = _ord2ymd(ordinal)
+4644 2079 hh, rem = divmod(rem, 3600)
+4647 2080 mm, ss = divmod(rem, 60)
+4650 2081 return datetime(y, m, d, hh, mm, ss, us, tz, fold=fold)
+4657 2084 def _mktime(t: int, fold: int) -> int:
+4661 2086 max_fold_seconds = 24 * 3600
+4663 2088 a = _local_offset(t)
+4664 2089 u1 = t - a
+4666 2090 t1 = u1 + _local_offset(u1)
+4668 2091 b = 0
+4670 2092 if t1 == t:
+4671 2096 u2 = u1 + (max_fold_seconds if fold else -max_fold_seconds)
+4672 2097 b = _local_offset(u2)
+4673 2098 if a == b:
+4674 2099 return u1
+4677 2101 b = t1 - u1
+4679 2102 u2 = t - b
+4681 2103 t2 = u2 + _local_offset(u2)
+4683 2104 if t2 == t:
+4684 2105 return u2
+4686 2106 if t1 == t:
+4687 2107 return u1
+4689 2111 return min(u1, u2) if fold else max(u1, u2)
+4697 33 import math as _math
+4702 49 _FIXED: Final[bool] = _sys.maxsize + 1 < 0  # whether an int has a fixed size
+4706 50 _MAX_DAYS: Final[int] = 106481480 if _FIXED else 999999999
+4709 54 _DAYS_IN_MONTH: Final = [-1, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+4727 55 _DAYS_BEFORE_MONTH: Final = [-1, 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
+4746 57 _MONTHNAMES: Final = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+4764 59 _DAYNAMES: Final = ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+4777 60 _FULL_MONTHNAMES: Final = ["", "January", "February", "March", "April", "May", "June", "July",
+4795 62 _FULL_DAYNAMES: Final = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
+4810 767 min: ClassVar[timedelta] = timedelta(-_MAX_DAYS)
+4822 768 max: ClassVar[timedelta] = timedelta(days=_MAX_DAYS, hours=23, minutes=59, seconds=59,
+4833 770 resolution: ClassVar[timedelta] = timedelta(microseconds=1)
+4845 1008 min: ClassVar[date] = date(1, 1, 1)
+4849 1009 max: ClassVar[date] = date(9999, 12, 31)
+4853 1010 resolution: ClassVar[timedelta] = timedelta(days=1)
+4865 1267 utc: ClassVar[timezone] = timezone(timedelta(0))
+4878 1271 min: ClassVar[timezone] = timezone(timedelta(microseconds=-86340000000))
+4891 1272 max: ClassVar[timezone] = timezone(timedelta(microseconds=86340000000))
+4904 1330 UTC: timezone = timezone.utc
+4908 1342 min: ClassVar[time] = time(0, 0, 0)
+4913 1343 max: ClassVar[time] = time(23, 59, 59, 999999)
+4918 1344 resolution: ClassVar[timedelta] = timedelta(microseconds=1)
+4930 1569 min: ClassVar[datetime] = datetime(1, 1, 1)
+4935 1570 max: ClassVar[datetime] = datetime(9999, 12, 31, 23, 59, 59, 999999)
+4940 1571 resolution: ClassVar[timedelta] = timedelta(microseconds=1)
+4954 33 import math as _math
+g 5126
+5127 33 import math as _math
+g 5158
+5159 33 import math as _math
+g 5161
+5162 33 import math as _math
+g 5164
+5165 33 import math as _math
+g 5168
+5169 33 import math as _math
+g 5171
+5172 33 import math as _math
+g 5176
+5177 33 import math as _math
+g 5181
+5182 33 import math as _math
+g 5184
+5185 33 import math as _math
+g 5187
+5188 33 import math as _math
+g 5190
+5191 33 import math as _math
+g 5195
+5196 33 import math as _math
+g 5200
+5201 33 import math as _math
+g 5205
+5206 33 import math as _math
+g 5210
+5211 33 import math as _math
+g 5215
+5216 33 import math as _math
+g 5220
+5221 33 import math as _math
+g 5225
+5226 33 import math as _math
+g 5230
+5231 33 import math as _math
+g 5235
+5236 33 import math as _math
+g 5240
+5241 33 import math as _math
+g 5245
+5246 33 import math as _math
+g 5248
+5249 33 import math as _math
+g 5316
+5317 33 import math as _math
+g 5359
+5360 33 import math as _math
+g 5364
+5365 33 import math as _math
+g 5367
+5368 33 import math as _math
+g 5370
+5371 33 import math as _math
+g 5373
+5374 33 import math as _math
+g 5376
+5377 33 import math as _math
+g 5381
+5382 33 import math as _math
+g 5384
+5385 33 import math as _math
+g 5388
+5389 33 import math as _math
+g 5392
+5393 33 import math as _math
+g 5397
+5398 33 import math as _math
+g 5400
+5401 33 import math as _math
+g 5403
+5404 33 import math as _math
+g 5407
+5408 33 import math as _math
+g 5411
+5412 33 import math as _math
+g 5414
+5415 33 import math as _math
+g 5417
+5418 33 import math as _math
+g 5429
+5430 33 import math as _math
+g 5435
+5436 33 import math as _math
+g 5440
+5441 33 import math as _math
+g 5445
+5446 33 import math as _math
+g 5450
+5451 33 import math as _math
+g 5455
+5456 33 import math as _math
+g 5458
+5459 33 import math as _math
+g 5463
+5464 33 import math as _math
+g 5468
+5469 33 import math as _math
+g 5503
+5504 33 import math as _math
+g 5506
+5507 33 import math as _math
+g 5511
+5512 33 import math as _math
+g 5515
+5516 33 import math as _math
+g 5519
+5520 33 import math as _math
+g 5538
+5539 33 import math as _math
+g 5545
+5546 33 import math as _math
+g 5550
+5551 33 import math as _math
+g 5553
+5554 33 import math as _math
+g 5556
+5557 33 import math as _math
+g 5559
+5560 33 import math as _math
+g 5563
+5564 33 import math as _math
+g 5567
+5568 33 import math as _math
+g 5571
+5572 33 import math as _math
+g 5605
+5606 33 import math as _math
+g 5616
+5617 33 import math as _math
+g 5620
+5621 33 import math as _math
+g 5626
+5627 33 import math as _math
+g 5631
+5632 33 import math as _math
+g 5636
+5637 33 import math as _math
+g 5641
+5642 33 import math as _math
+g 5646
+5647 33 import math as _math
+g 5649
+5650 33 import math as _math
+g 5652
+5653 33 import math as _math
+g 5657
+5658 33 import math as _math
+g 5660
+5661 33 import math as _math
+g 5664
+5665 33 import math as _math
+g 5668
+5669 33 import math as _math
+g 5671
+5672 33 import math as _math
+g 5674
+5675 33 import math as _math
+g 5677
+5678 33 import math as _math
+g 5766
+5767 33 import math as _math
+g 5780
+5781 33 import math as _math
+g 5783
+5784 33 import math as _math
+g 5786
+5787 33 import math as _math
+g 5789
+5790 33 import math as _math
+g 5792
+5793 33 import math as _math
+g 5798
+5799 33 import math as _math
+g 5803
+5804 33 import math as _math
+g 5806
+5807 33 import math as _math
+g 5810
+5811 33 import math as _math
+g 5815
+5816 33 import math as _math
+g 5825
+5826 33 import math as _math
+g 5829
+5830 33 import math as _math
+g 5832
+5833 33 import math as _math
+g 5835
+5836 33 import math as _math
+g 5838
+5839 33 import math as _math
+g 5870
+5871 33 import math as _math
+g 5875
+5876 33 import math as _math
+g 5878
+5879 33 import math as _math
+g 5884
+5885 33 import math as _math
+g 5887
+5888 33 import math as _math
+g 5890
+5891 33 import math as _math
+g 5894
+5895 33 import math as _math
+g 5898
+5899 33 import math as _math
+g 5901
+5902 33 import math as _math
+g 5904
+5905 33 import math as _math
+g 5907
+5908 33 import math as _math
+g 5910
+5911 33 import math as _math
+g 5915
+5916 33 import math as _math
+g 5919
+5920 33 import math as _math
+g 5923
+5924 33 import math as _math
+g 5927
+5928 33 import math as _math
+g 5931
+5932 33 import math as _math
+g 5936
+5937 33 import math as _math
+g 5941
+5942 33 import math as _math
+g 5946
+5947 33 import math as _math
 file struct_.cppm ../../stdlib/struct.py
 73 52 class error(Exception):
 98 59 def _snapshot(buffer: bytearray, /) -> bytearray: ...
@@ -3296,311 +3296,313 @@ g 9797
 10517 176 kind = text[i]
 10520 177 if kind == ".":
 10523 178 return None, i + 1
-10530 179 if kind == "s":
-10533 180 return ("s", None), i + 1
-10542 181 if kind in "ldu":
-10545 182 items, i = _parsed(text, i + 1)
-10552 183 return (kind, items), i
-10554 184 all = []
-10555 185 i += 1
-10559 186 while text[i] not in ")>":
-10565 187 one, i = _parsed(text, i)
-10570 188 all.append(one)
-10574 189 return (kind, all), i + 1
-10582 195 def _form(held, kind):
-10586 196 """The form in which a place that is held so takes a value of the kind; None: as it is"""
-10587 197 if held is not None and held[0] == "<":
-10630 198 for one in held[1]:
-10634 199 if one is not None and _forms[one[0]] is kind:
-10655 200 return one
-10659 201 return None
-10662 202 return held if held is not None and _forms[held[0]] is kind else None
-10687 209 def _method_of(cls, name):
-10692 211 return hasattr(cls, name) and callable(getattr(cls, name))
-10704 217 def _class_of(cls):
-10708 218 """cls as a _Class; None: it is none of the program's"""
-10712 219 if cls in _known:
-10715 220 return _known[cls]
-10718 221 facts = _snakehead_pickle.facts(cls)
-10720 222 c = _Class(cls, facts) if facts is not None else None
-10729 223 _known[cls] = c
-10730 224 return c
-10734 230 def _find(module, name):
-10747 231 """The class of the program's that the module has by the name, or None"""
-10757 232 if not _named or _library_modules != "" and (module, name) not in _named:
-10776 233 for cls in _snakehead_pickle.classes():
-10784 234 if (_is_program(cls.__module__) or cls.__module__ == "datetime" and cls.__qualname__ == "date") and "<locals>" not in cls.__qualname__:
-10809 235 _named.setdefault((cls.__module__, cls.__qualname__), cls)   # (a program and the library that it loads may each have one)
-10825 236 return _named.get((module, name))
-10831 738 def _raw_unicode_escape(s):
-10842 739 """The text of an UNICODE opcode: CPython's raw-unicode-escape, and escapes for what ends a line"""
-10846 740 out = []
-10847 741 plain = True
-10861 742 for c in s:
-10864 743 k = ord(c)
-10873 744 if k >= 0x10000:
-10876 745 out.append("\\U%08x" % k)
-10880 746 plain = False
-10882 747 elif k >= 256 or c == "\\" or c == "\0" or c == "\n" or c == "\r" or c == "\x1a":
-10965 748 out.append("\\u%04x" % k)
-10970 749 plain = False
-10972 751 out.append(c)
-10978 752 return (s if plain else "".join(out)).encode("latin-1")
-10994 757 def _digits(line):
-11005 758 """The int of a line of protocol 0, with CPython's message for what is none"""
-11011 759 nul = line.find(b"\0")   # (C reads as far as that)
-11015 760 if nul >= 0:
-11017 761 line = line[:nul]
-11020 762 text = line.decode("latin-1").strip(" \t\n\r\x0b\x0c")
-11025 763 digits = text[1:] if text[:1] == "-" or text[:1] == "+" else text
-11047 764 if digits[:1] == "_" or digits[-1:] == "_" or "__" in digits or not digits.isascii() or not digits.replace("_", "").isdigit():
-11076 765 raise ValueError("invalid literal for int() with base 10: %.200s" % repr(line[:200].decode("utf-8")))
-11089 766 return int(text)
-11095 769 def _type_name(x):
-11101 771 return "builtin_function_or_method" if x is _codecs_encode or x is _getattr else type(x).__name__
-g 11108
-11109 771 return "builtin_function_or_method" if x is _codecs_encode or x is _getattr else type(x).__name__
-g 11123
-11124 771 return "builtin_function_or_method" if x is _codecs_encode or x is _getattr else type(x).__name__
-11140 774 def _no_attribute(x, name):
-11150 775 if type(x) is type(int):
-11157 776 return AttributeError("type object '%s' has no attribute '%s'" % (x.__name__, name))
-11165 777 return AttributeError("'%s' object has no attribute '%s'" % (_type_name(x), name))
-11175 780 def _not_decoded(line, start, end, why):
-11179 781 if end - start == 1:
-11215 782 return UnicodeDecodeError("'rawunicodeescape' codec can't decode byte 0x%02x in position %d: %s" % (line[start], start, why))
-11227 783 return UnicodeDecodeError("'rawunicodeescape' codec can't decode bytes in position %d-%d: %s" % (start, end - 1, why))
-11236 786 def _place(name):
-11247 787 return "a dict or a list" if name is None else "the attribute '%s' of an object" % name
-11259 790 def _shared(value, name):
-11268 792 "pickle of Snakehead does not load that yet" % (type(value).__name__, _place(name)))
-11273 791 return UnpicklingError("a %s in %s, whose hint makes it one of its own, is also elsewhere in the stream: "
-11274 792 "pickle of Snakehead does not load that yet" % (type(value).__name__, _place(name)))
-11280 795 def _truncated():
-11282 796 return UnpicklingError("pickle data was truncated")
-11286 1658 def _raw_unicode_unescape(line):
-11301 1659 """The str of an UNICODE opcode's line"""
-11317 1660 text = line.decode("latin-1")
-11321 1661 if "\\" not in text:
-11323 1662 return text
-11325 1663 out = []
-11326 1664 i = 0
-11328 1665 n = len(text)
-11354 1666 while i < n:
-11358 1667 at = text.find("\\", i)
-11362 1668 if at < 0:
-11364 1669 break
-11366 1671 if at + 1 < n and (text[at + 1] == "u" or text[at + 1] == "U"):
-11464 1672 width = 4 if text[at + 1] == "u" else 8
-11502 1673 digits = text[at + 2:at + 2 + width]
-11507 1674 good = 0
-11510 1675 while good < len(digits) and digits[good] in "0123456789abcdefABCDEF":
-11521 1676 good += 1
-11526 1677 if good < width:
-11530 1678 raise _not_decoded(line, at, at + 2 + good, "truncated \\uXXXX escape" if width == 4 else "truncated \\UXXXXXXXX escape")
-11544 1679 k = int(digits, 16)
-11551 1680 if k > 0x10ffff:
-11554 1681 raise _not_decoded(line, at, at + 10, "\\Uxxxxxxxx out of range")
-11565 1682 out.append(text[i:at])
-11570 1683 out.append(chr(k))
-11577 1684 i = at + 2 + width
-11610 1686 step = 2 if at + 1 < n else 1
-11654 1687 out.append(text[i:at + step])
-11661 1688 i = at + step
-11666 1689 out.append(text[i:])
-11670 1690 return "".join(out)
-11676 1696 def _escape_decode(s):
-11691 1697 """The bytes of a Python 2 str's literal"""
-11704 1698 if s.find(b"\\") < 0:
-11708 1699 return s
-11710 1700 out = bytearray()
-11711 1701 i = 0
-11713 1702 n = len(s)
-11746 1703 while i < n:
-11750 1704 c = s[i]
-11751 1705 i += 1
-11755 1706 if c != 0x5c:
-11757 1707 out.append(c)
-11758 1708 continue
-11762 1709 if i >= n:
-11765 1710 raise ValueError("Trailing \\ in string")
-11767 1711 c = s[i]
-11768 1712 i += 1
-11790 1713 if c in _escapes:
-11795 1714 out.append(_escapes[c])
-11821 1715 elif c == 10:
-11824 1717 elif 0x30 <= c <= 0x37:
-11857 1718 k = c - 0x30
-11859 1719 end = min(i + 2, n)
-11861 1720 while i < end and 0x30 <= s[i] <= 0x37:
-11898 1721 k = k * 8 + s[i] - 0x30
-11901 1722 i += 1
-11903 1720 while i < end and 0x30 <= s[i] <= 0x37:
-11962 1721 k = k * 8 + s[i] - 0x30
-12023 1722 i += 1
-12027 1723 out.append(k & 0xff)
-12044 1724 elif c == 0x78:
-12047 1725 digits = s[i:i + 2].decode("latin-1")
-12053 1726 if len(digits) < 2 or digits[0] not in "0123456789abcdefABCDEF" or digits[1] not in "0123456789abcdefABCDEF":
-12086 1727 raise ValueError("invalid \\x escape at position %d" % (i - 2))
-12093 1728 out.append(int(digits, 16))
-12102 1729 i += 2
-12104 1731 out.append(0x5c)
-12106 1732 out.append(c)
-12113 1733 return bytes(out)
-12118 1739 def _codecs_encode(s, encoding="utf-8", errors="strict"):
-12128 1740 if type(s) is not str or type(encoding) is not str or type(errors) is not str:
-12147 1741 raise TypeError("a call of _codecs.encode() with these arguments is not supported by Snakehead's pickle")
-12155 1742 if not encoding.isascii():
-12159 1743 raise LookupError("unknown encoding: " + encoding)
-12163 1744 return s.encode(encoding, errors)
-12168 1747 def _getattr(cls, name):
-12174 1748 """getattr() of a class of the program's: a class in it"""
-12181 1749 if type(cls) is type(int) and type(name) is str:
-12192 1750 found = _find(cls.__module__, cls.__qualname__ + "." + name)
-12197 1751 if found is not None:
-12198 1752 return found
-12204 1753 raise UnpicklingError("a stream takes from a class only a class in it, in pickle of Snakehead")
-12213 1756 def _reconstructor(cls, base, state):
-12219 1759 raise TypeError("copyreg._reconstructor() is not supported by Snakehead but in a stream")
-12225 1789 def _only_ints(items):
-12229 1790 """What becomes an index or a byte: of an object of the program's, its __index__() would be asked"""
-12235 1791 for x in items:
-12238 1792 if not isinstance(x, int):
-12241 1793 raise TypeError("'%s' object cannot be interpreted as an integer" % _type_name(x))
-12248 1791 for x in items:
-12253 1796 def _held(x):
-12258 1798 return isinstance(x, (list, tuple, dict, set, frozenset, str, bytes, bytearray))
-12304 1801 def _call(func, args):
-12312 1802 if func is _codecs_encode or func is _getattr:
-g 12332
-12333 1802 if func is _codecs_encode or func is _getattr:
-g 12347
-12348 1802 if func is _codecs_encode or func is _getattr:
-12354 1803 return func(*args)
-12360 1804 n = len(args)
-12362 1805 first = args[0] if n > 0 else None
-12447 1806 if func is type(int):
-12454 1807 if n == 1 and (first is None or first is NotImplemented):
-12464 1808 return type(first)
-12516 1809 elif func is range:
-12520 1810 _only_ints(args)
-12523 1811 if n == 1:
-12526 1812 return range(first)
-12531 1813 if n == 2:
-12534 1814 return range(first, args[1])
-12542 1815 if n == 3:
-12545 1816 return range(first, args[1], args[2])
-12555 1817 raise TypeError("range expected at least 1 argument, got 0" if n == 0 else "range expected at most 3 arguments, got %d" % n)
-12604 1818 elif func is dict:
-12607 1819 if n == 0 or (n == 1 and type(first) is dict):
-12645 1820 return dict() if n == 0 else dict(first)
-12693 1821 elif func is list or func is tuple or func is set or func is frozenset:
-12713 1822 if n == 0 or (n == 1 and _held(first)):
-12750 1823 return func(*args)
-12792 1824 elif func is bytearray or func is bytes:
-12803 1825 if n == 0 or (n == 1 and _held(first)) or (n > 1 and type(first) is str):
-12857 1826 if n == 1 and not isinstance(first, (bytes, bytearray, str)):
-12873 1827 _only_ints(first)
-12877 1828 return func(*args)
-12915 1829 elif func is int or func is float or func is bool:
-12929 1830 if n == 0 or (n == 1 and isinstance(first, (int, float, str, bytes))):
-12979 1831 return func(*args)
-13014 1832 elif func is str:
-13017 1833 if n == 0 or (n == 1 and isinstance(first, (int, float, str))) or (n > 1 and isinstance(first, (bytes, bytearray))):
-13078 1834 return func(*args)
-13112 1835 elif func is object:
-13119 1836 if n == 0:
-13122 1837 return object()
-13150 1838 elif func is type(None) or func is type(NotImplemented):
-13165 1839 if n == 0:
-13170 1840 return None if func is type(None) else NotImplemented
-13184 1841 raise TypeError("%s takes no arguments" % func.__name__)
-13208 1842 elif type(func) is type(int):
-13218 1843 c = _class_of(func)
-13228 1844 if c is not None and c.date:
-13243 1845 if n != 1 or type(first) is not bytes or len(first) != 4 or not 1 <= first[2] <= 12:
-13320 1846 raise TypeError("a call of datetime.date() with these arguments is not supported by Snakehead's pickle")
-13327 1847 return func(first[0] << 8 | first[1], first[2], first[3])
-13355 1848 raise UnpicklingError("a stream that calls %s(): pickle of Snakehead makes objects of classes without a __reduce__() alone" % func.__name__)
-13368 1850 raise TypeError("'%s' object is not callable" % type(func).__name__)
-13395 1851 raise TypeError("a call of %s() with these arguments is not supported by Snakehead's pickle" % func.__name__)
-13405 1856 def _protocol(protocol):
-13409 1857 proto = DEFAULT_PROTOCOL if protocol is None else protocol
-13413 1858 if proto < 0:
-13415 1859 return HIGHEST_PROTOCOL
-13419 1860 if proto > HIGHEST_PROTOCOL:
-13422 1861 raise ValueError("pickle protocol must be <= %d" % HIGHEST_PROTOCOL)
-13426 1862 return proto
-13439 1903 def dump(obj: Any, file: Any, protocol: int | None = None, *, fix_imports: bool = True) -> None:
-13444 1909 Pickler(file, protocol, fix_imports).dump(obj)
-13450 1912 def dumps(obj: Any, protocol: int | None = None, *, fix_imports: bool = True) -> bytes:
-13455 1913 """Return the pickled representation of the object as a bytes object.
-13458 1928 proto = _protocol(protocol)
-13464 1929 if proto >= 4:
-13467 1930 data = _snakehead_pickle.plain_dumps(obj, proto, _program_modules)
-13471 1931 if data is not None:
-13473 1932 return data
-13479 1933 return _Writer(proto, fix_imports).dump(obj)
-13488 1936 def loads(data: bytes | bytearray, /, *, fix_imports: bool = True, encoding: str = "ASCII", errors: str = "strict") -> Any:
-13492 1937 """Read and return an object from the given pickle data.
-13494 1952 stream = data if isinstance(data, bytes) else bytes(data)
-13498 1953 plain = _snakehead_pickle.plain_loads(stream, _program_modules)
-13501 1954 return plain[0] if plain is not None else _Reader(stream, fix_imports, encoding, errors).load()
-13534 31 import struct
-13644 34 import _compat_pickle
-13645 0 
-13695 40 format_version = "5.0"                  # File format version we write
-13696 41 compatible_formats = ["1.0",            # Original protocol 0
-13701 52 HIGHEST_PROTOCOL: int = 5
-13703 55 DEFAULT_PROTOCOL: int = 5
-13705 83 _FRAME_SIZE_MIN = 4
-13706 84 _FRAME_SIZE_TARGET = 64 * 1024
-13707 85 _BATCHSIZE = 1000
-13709 88 _INT = 1
-13710 89 _STR = 2
-13711 90 _FLOAT = 3
-13712 91 _BOOL = 4
-13713 92 _NONE = 5
-13714 93 _BYTES = 6
-13715 94 _LIST = 7
-13716 95 _DICT = 8
-13717 96 _TUPLE = 9
-13718 97 _SET = 10
-13719 98 _FROZENSET = 11
-13720 99 _BYTEARRAY = 12
-13721 100 _RANGE = 13
-13722 101 _TYPE = 14
-13728 103 _kinds = {int: _INT, str: _STR, float: _FLOAT, bool: _BOOL, type(None): _NONE, bytes: _BYTES, list: _LIST, dict: _DICT,
-13741 104 tuple: _TUPLE, set: _SET, frozenset: _FROZENSET, bytearray: _BYTEARRAY, range: _RANGE, type(int): _TYPE}
-13752 103 _kinds = {int: _INT, str: _STR, float: _FLOAT, bool: _BOOL, type(None): _NONE, bytes: _BYTES, list: _LIST, dict: _DICT,
-13755 104 tuple: _TUPLE, set: _SET, frozenset: _FROZENSET, bytearray: _BYTEARRAY, range: _RANGE, type(int): _TYPE}
-13761 103 _kinds = {int: _INT, str: _STR, float: _FLOAT, bool: _BOOL, type(None): _NONE, bytes: _BYTES, list: _LIST, dict: _DICT,
-13763 107 _ITEMS = 1       # the items of a list, a dict or a set, in batches
-13764 108 _ONE_BY_ONE = 2  # the same in protocol 0, which has no batches
-13765 109 _WHOLE = 3       # the items of a tuple or a frozenset, made once they are all written
-13766 110 _ACTIONS = 4     # a list of what to do, two entries each: _SAVE and a value, _WRITE and bytes, _MEMO and a value
-13768 112 _SAVE = 1
-13769 113 _WRITE = 2
-13770 114 _MEMO = 3
-13771 115 _NAME = 4        # and a module with a name, which is not remembered
-13773 119 _program_modules = ""
-13774 121 _library_modules = ""
-13776 129 _special = ("__reduce__", "__reduce_ex__", "__getstate__", "__setstate__", "__getnewargs__", "__getnewargs_ex__", "__getinitargs__", "__new__",
-13787 192 _forms = {"l": list, "d": dict, "s": set, "u": tuple, "(": tuple}
-13802 205 _cached = "_snk_cached_"   # before the name of the field that holds a cached_property's value
-13805 214 _known = {}     # each class seen, and its _Class or None
-13809 227 _named = {}     # the program's classes by module and name, once a name was looked for
+10529 179 if kind == "s":
+10532 180 return ("s", None), i + 1
+10540 181 if kind in "ldu":
+10543 182 items, i = _parsed(text, i + 1)
+10549 183 return (kind, items), i
+10551 184 all = []
+10552 185 i += 1
+10556 186 while text[i] not in ")>":
+10562 187 one, i = _parsed(text, i)
+10567 188 all.append(one)
+10571 189 return (kind, all), i + 1
+10579 195 def _form(held, kind):
+10583 196 """The form in which a place that is held so takes a value of the kind; None: as it is"""
+10584 197 if held is not None and held[0] == "<":
+10627 198 for one in held[1]:
+10631 199 if one is not None and _forms[one[0]] is kind:
+10652 200 return one
+10656 201 return None
+10659 202 return held if held is not None and _forms[held[0]] is kind else None
+10684 209 def _method_of(cls, name):
+10689 211 return hasattr(cls, name) and callable(getattr(cls, name))
+10701 217 def _class_of(cls):
+10705 218 """cls as a _Class; None: it is none of the program's"""
+10709 219 if cls in _known:
+10712 220 return _known[cls]
+10715 221 facts = _snakehead_pickle.facts(cls)
+10717 222 c = _Class(cls, facts) if facts is not None else None
+10726 223 _known[cls] = c
+10727 224 return c
+10731 230 def _find(module, name):
+10744 231 """The class of the program's that the module has by the name, or None"""
+10754 232 if not _named or _library_modules != "" and (module, name) not in _named:
+10773 233 for cls in _snakehead_pickle.classes():
+10781 234 if (_is_program(cls.__module__) or cls.__module__ == "datetime" and cls.__qualname__ == "date") and "<locals>" not in cls.__qualname__:
+10806 235 _named.setdefault((cls.__module__, cls.__qualname__), cls)   # (a program and the library that it loads may each have one)
+10822 236 return _named.get((module, name))
+10828 738 def _raw_unicode_escape(s):
+10839 739 """The text of an UNICODE opcode: CPython's raw-unicode-escape, and escapes for what ends a line"""
+10843 740 out = []
+10844 741 plain = True
+10858 742 for c in s:
+10861 743 k = ord(c)
+10870 744 if k >= 0x10000:
+10873 745 out.append("\\U%08x" % k)
+10877 746 plain = False
+10879 747 elif k >= 256 or c == "\\" or c == "\0" or c == "\n" or c == "\r" or c == "\x1a":
+10962 748 out.append("\\u%04x" % k)
+10967 749 plain = False
+10969 751 out.append(c)
+10975 752 return (s if plain else "".join(out)).encode("latin-1")
+10991 757 def _digits(line):
+11002 758 """The int of a line of protocol 0, with CPython's message for what is none"""
+11008 759 nul = line.find(b"\0")   # (C reads as far as that)
+11012 760 if nul >= 0:
+11014 761 line = line[:nul]
+11017 762 text = line.decode("latin-1").strip(" \t\n\r\x0b\x0c")
+11022 763 digits = text[1:] if text[:1] == "-" or text[:1] == "+" else text
+11044 764 if digits[:1] == "_" or digits[-1:] == "_" or "__" in digits or not digits.isascii() or not digits.replace("_", "").isdigit():
+11073 765 raise ValueError("invalid literal for int() with base 10: %.200s" % repr(line[:200].decode("utf-8")))
+11086 766 return int(text)
+11092 769 def _type_name(x):
+11098 771 return "builtin_function_or_method" if x is _codecs_encode or x is _getattr else type(x).__name__
+g 11105
+11106 771 return "builtin_function_or_method" if x is _codecs_encode or x is _getattr else type(x).__name__
+g 11120
+11121 771 return "builtin_function_or_method" if x is _codecs_encode or x is _getattr else type(x).__name__
+11137 774 def _no_attribute(x, name):
+11147 775 if type(x) is type(int):
+11154 776 return AttributeError("type object '%s' has no attribute '%s'" % (x.__name__, name))
+11162 777 return AttributeError("'%s' object has no attribute '%s'" % (_type_name(x), name))
+11172 780 def _not_decoded(line, start, end, why):
+11176 781 if end - start == 1:
+11212 782 return UnicodeDecodeError("'rawunicodeescape' codec can't decode byte 0x%02x in position %d: %s" % (line[start], start, why))
+11224 783 return UnicodeDecodeError("'rawunicodeescape' codec can't decode bytes in position %d-%d: %s" % (start, end - 1, why))
+11233 786 def _place(name):
+11244 787 return "a dict or a list" if name is None else "the attribute '%s' of an object" % name
+11256 790 def _shared(value, name):
+11265 792 "pickle of Snakehead does not load that yet" % (type(value).__name__, _place(name)))
+11270 791 return UnpicklingError("a %s in %s, whose hint makes it one of its own, is also elsewhere in the stream: "
+11271 792 "pickle of Snakehead does not load that yet" % (type(value).__name__, _place(name)))
+11277 795 def _truncated():
+11279 796 return UnpicklingError("pickle data was truncated")
+11283 1658 def _raw_unicode_unescape(line):
+11298 1659 """The str of an UNICODE opcode's line"""
+11314 1660 text = line.decode("latin-1")
+11318 1661 if "\\" not in text:
+11320 1662 return text
+11322 1663 out = []
+11323 1664 i = 0
+11325 1665 n = len(text)
+11351 1666 while i < n:
+11355 1667 at = text.find("\\", i)
+11359 1668 if at < 0:
+11361 1669 break
+11363 1671 if at + 1 < n and (text[at + 1] == "u" or text[at + 1] == "U"):
+11461 1672 width = 4 if text[at + 1] == "u" else 8
+11499 1673 digits = text[at + 2:at + 2 + width]
+11504 1674 good = 0
+11507 1675 while good < len(digits) and digits[good] in "0123456789abcdefABCDEF":
+11518 1676 good += 1
+11523 1677 if good < width:
+11527 1678 raise _not_decoded(line, at, at + 2 + good, "truncated \\uXXXX escape" if width == 4 else "truncated \\UXXXXXXXX escape")
+11541 1679 k = int(digits, 16)
+11548 1680 if k > 0x10ffff:
+11551 1681 raise _not_decoded(line, at, at + 10, "\\Uxxxxxxxx out of range")
+11562 1682 out.append(text[i:at])
+11567 1683 out.append(chr(k))
+11574 1684 i = at + 2 + width
+11607 1686 step = 2 if at + 1 < n else 1
+11651 1687 out.append(text[i:at + step])
+11658 1688 i = at + step
+11663 1689 out.append(text[i:])
+11667 1690 return "".join(out)
+11673 1696 def _escape_decode(s):
+11688 1697 """The bytes of a Python 2 str's literal"""
+11701 1698 if s.find(b"\\") < 0:
+11705 1699 return s
+11707 1700 out = bytearray()
+11708 1701 i = 0
+11710 1702 n = len(s)
+11743 1703 while i < n:
+11747 1704 c = s[i]
+11748 1705 i += 1
+11752 1706 if c != 0x5c:
+11754 1707 out.append(c)
+11755 1708 continue
+11759 1709 if i >= n:
+11762 1710 raise ValueError("Trailing \\ in string")
+11764 1711 c = s[i]
+11765 1712 i += 1
+11787 1713 if c in _escapes:
+11792 1714 out.append(_escapes[c])
+11818 1715 elif c == 10:
+11821 1717 elif 0x30 <= c <= 0x37:
+11854 1718 k = c - 0x30
+11856 1719 end = min(i + 2, n)
+11858 1720 while i < end and 0x30 <= s[i] <= 0x37:
+11895 1721 k = k * 8 + s[i] - 0x30
+11898 1722 i += 1
+11900 1720 while i < end and 0x30 <= s[i] <= 0x37:
+11959 1721 k = k * 8 + s[i] - 0x30
+12020 1722 i += 1
+12024 1723 out.append(k & 0xff)
+12041 1724 elif c == 0x78:
+12044 1725 digits = s[i:i + 2].decode("latin-1")
+12050 1726 if len(digits) < 2 or digits[0] not in "0123456789abcdefABCDEF" or digits[1] not in "0123456789abcdefABCDEF":
+12083 1727 raise ValueError("invalid \\x escape at position %d" % (i - 2))
+12090 1728 out.append(int(digits, 16))
+12099 1729 i += 2
+12101 1731 out.append(0x5c)
+12103 1732 out.append(c)
+12110 1733 return bytes(out)
+12115 1739 def _codecs_encode(s, encoding="utf-8", errors="strict"):
+12125 1740 if type(s) is not str or type(encoding) is not str or type(errors) is not str:
+12144 1741 raise TypeError("a call of _codecs.encode() with these arguments is not supported by Snakehead's pickle")
+12152 1742 if not encoding.isascii():
+12156 1743 raise LookupError("unknown encoding: " + encoding)
+12160 1744 return s.encode(encoding, errors)
+12165 1747 def _getattr(cls, name):
+12171 1748 """getattr() of a class of the program's: a class in it"""
+12178 1749 if type(cls) is type(int) and type(name) is str:
+12189 1750 found = _find(cls.__module__, cls.__qualname__ + "." + name)
+12194 1751 if found is not None:
+12195 1752 return found
+12201 1753 raise UnpicklingError("a stream takes from a class only a class in it, in pickle of Snakehead")
+12210 1756 def _reconstructor(cls, base, state):
+12216 1759 raise TypeError("copyreg._reconstructor() is not supported by Snakehead but in a stream")
+12222 1789 def _only_ints(items):
+12226 1790 """What becomes an index or a byte: of an object of the program's, its __index__() would be asked"""
+12232 1791 for x in items:
+12235 1792 if not isinstance(x, int):
+12238 1793 raise TypeError("'%s' object cannot be interpreted as an integer" % _type_name(x))
+12245 1791 for x in items:
+12250 1796 def _held(x):
+12255 1798 return isinstance(x, (list, tuple, dict, set, frozenset, str, bytes, bytearray))
+12301 1801 def _call(func, args):
+12309 1802 if func is _codecs_encode or func is _getattr:
+g 12329
+12330 1802 if func is _codecs_encode or func is _getattr:
+g 12344
+12345 1802 if func is _codecs_encode or func is _getattr:
+12351 1803 return func(*args)
+12357 1804 n = len(args)
+12359 1805 first = args[0] if n > 0 else None
+12444 1806 if func is type(int):
+12451 1807 if n == 1 and (first is None or first is NotImplemented):
+12461 1808 return type(first)
+12513 1809 elif func is range:
+12517 1810 _only_ints(args)
+12520 1811 if n == 1:
+12523 1812 return range(first)
+12528 1813 if n == 2:
+12531 1814 return range(first, args[1])
+12539 1815 if n == 3:
+12542 1816 return range(first, args[1], args[2])
+12552 1817 raise TypeError("range expected at least 1 argument, got 0" if n == 0 else "range expected at most 3 arguments, got %d" % n)
+12601 1818 elif func is dict:
+12604 1819 if n == 0 or (n == 1 and type(first) is dict):
+12642 1820 return dict() if n == 0 else dict(first)
+12690 1821 elif func is list or func is tuple or func is set or func is frozenset:
+12710 1822 if n == 0 or (n == 1 and _held(first)):
+12747 1823 return func(*args)
+12789 1824 elif func is bytearray or func is bytes:
+12800 1825 if n == 0 or (n == 1 and _held(first)) or (n > 1 and type(first) is str):
+12854 1826 if n == 1 and not isinstance(first, (bytes, bytearray, str)):
+12870 1827 _only_ints(first)
+12874 1828 return func(*args)
+12912 1829 elif func is int or func is float or func is bool:
+12926 1830 if n == 0 or (n == 1 and isinstance(first, (int, float, str, bytes))):
+12976 1831 return func(*args)
+13011 1832 elif func is str:
+13014 1833 if n == 0 or (n == 1 and isinstance(first, (int, float, str))) or (n > 1 and isinstance(first, (bytes, bytearray))):
+13075 1834 return func(*args)
+13109 1835 elif func is object:
+13116 1836 if n == 0:
+13119 1837 return object()
+13147 1838 elif func is type(None) or func is type(NotImplemented):
+13162 1839 if n == 0:
+13167 1840 return None if func is type(None) else NotImplemented
+13181 1841 raise TypeError("%s takes no arguments" % func.__name__)
+13205 1842 elif type(func) is type(int):
+13215 1843 c = _class_of(func)
+13225 1844 if c is not None and c.date:
+13240 1845 if n != 1 or type(first) is not bytes or len(first) != 4 or not 1 <= first[2] <= 12:
+13317 1846 raise TypeError("a call of datetime.date() with these arguments is not supported by Snakehead's pickle")
+13324 1847 return func(first[0] << 8 | first[1], first[2], first[3])
+13352 1848 raise UnpicklingError("a stream that calls %s(): pickle of Snakehead makes objects of classes without a __reduce__() alone" % func.__name__)
+13365 1850 raise TypeError("'%s' object is not callable" % type(func).__name__)
+13392 1851 raise TypeError("a call of %s() with these arguments is not supported by Snakehead's pickle" % func.__name__)
+13402 1856 def _protocol(protocol):
+13406 1857 proto = DEFAULT_PROTOCOL if protocol is None else protocol
+13410 1858 if proto < 0:
+13412 1859 return HIGHEST_PROTOCOL
+13416 1860 if proto > HIGHEST_PROTOCOL:
+13419 1861 raise ValueError("pickle protocol must be <= %d" % HIGHEST_PROTOCOL)
+13423 1862 return proto
+13436 1903 def dump(obj: Any, file: Any, protocol: int | None = None, *, fix_imports: bool = True) -> None:
+13441 1909 Pickler(file, protocol, fix_imports).dump(obj)
+13447 1912 def dumps(obj: Any, protocol: int | None = None, *, fix_imports: bool = True) -> bytes:
+13452 1913 """Return the pickled representation of the object as a bytes object.
+13455 1928 proto = _protocol(protocol)
+13461 1929 if proto >= 4:
+13464 1930 data = _snakehead_pickle.plain_dumps(obj, proto, _program_modules)
+13468 1931 if data is not None:
+13470 1932 return data
+13476 1933 return _Writer(proto, fix_imports).dump(obj)
+13485 1936 def loads(data: bytes | bytearray, /, *, fix_imports: bool = True, encoding: str = "ASCII", errors: str = "strict") -> Any:
+13489 1937 """Read and return an object from the given pickle data.
+13491 1952 stream = data if isinstance(data, bytes) else bytes(data)
+13495 1953 plain = _snakehead_pickle.plain_loads(stream, _program_modules)
+13498 1954 return plain[0] if plain is not None else _Reader(stream, fix_imports, encoding, errors).load()
+13531 31 import struct
+13641 34 import _compat_pickle
+13642 0 
+13692 40 format_version = "5.0"                  # File format version we write
+13693 41 compatible_formats = ["1.0",            # Original protocol 0
+13698 52 HIGHEST_PROTOCOL: int = 5
+13700 55 DEFAULT_PROTOCOL: int = 5
+13702 83 _FRAME_SIZE_MIN = 4
+13703 84 _FRAME_SIZE_TARGET = 64 * 1024
+13704 85 _BATCHSIZE = 1000
+13706 88 _INT = 1
+13707 89 _STR = 2
+13708 90 _FLOAT = 3
+13709 91 _BOOL = 4
+13710 92 _NONE = 5
+13711 93 _BYTES = 6
+13712 94 _LIST = 7
+13713 95 _DICT = 8
+13714 96 _TUPLE = 9
+13715 97 _SET = 10
+13716 98 _FROZENSET = 11
+13717 99 _BYTEARRAY = 12
+13718 100 _RANGE = 13
+13719 101 _TYPE = 14
+13725 103 _kinds = {int: _INT, str: _STR, float: _FLOAT, bool: _BOOL, type(None): _NONE, bytes: _BYTES, list: _LIST, dict: _DICT,
+13738 104 tuple: _TUPLE, set: _SET, frozenset: _FROZENSET, bytearray: _BYTEARRAY, range: _RANGE, type(int): _TYPE}
+13749 103 _kinds = {int: _INT, str: _STR, float: _FLOAT, bool: _BOOL, type(None): _NONE, bytes: _BYTES, list: _LIST, dict: _DICT,
+13752 104 tuple: _TUPLE, set: _SET, frozenset: _FROZENSET, bytearray: _BYTEARRAY, range: _RANGE, type(int): _TYPE}
+13758 103 _kinds = {int: _INT, str: _STR, float: _FLOAT, bool: _BOOL, type(None): _NONE, bytes: _BYTES, list: _LIST, dict: _DICT,
+13760 107 _ITEMS = 1       # the items of a list, a dict or a set, in batches
+13761 108 _ONE_BY_ONE = 2  # the same in protocol 0, which has no batches
+13762 109 _WHOLE = 3       # the items of a tuple or a frozenset, made once they are all written
+13763 110 _ACTIONS = 4     # a list of what to do, two entries each: _SAVE and a value, _WRITE and bytes, _MEMO and a value
+13765 112 _SAVE = 1
+13766 113 _WRITE = 2
+13767 114 _MEMO = 3
+13768 115 _NAME = 4        # and a module with a name, which is not remembered
+13770 119 _program_modules = ""
+13771 121 _library_modules = ""
+13773 129 _special = ("__reduce__", "__reduce_ex__", "__getstate__", "__setstate__", "__getnewargs__", "__getnewargs_ex__", "__getinitargs__", "__new__",
+13784 192 _forms = {"l": list, "d": dict, "s": set, "u": tuple, "(": tuple}
+13799 205 _cached = "_snk_cached_"   # before the name of the field that holds a cached_property's value
+13802 214 _known = {}     # each class seen, and its _Class or None
+13806 227 _named = {}     # the program's classes by module and name, once a name was looked for
+13831 1635 _opcodes = {
+13832 1636 0x80: _Reader.load_proto, 0x95: _Reader.load_frame,
 13834 1635 _opcodes = {
 13835 1636 0x80: _Reader.load_proto, 0x95: _Reader.load_frame,
 13837 1635 _opcodes = {
-13838 1636 0x80: _Reader.load_proto, 0x95: _Reader.load_frame,
+13838 1637 0x4e: _Reader.load_none, 0x88: _Reader.load_true, 0x89: _Reader.load_false,
 13840 1635 _opcodes = {
 13841 1637 0x4e: _Reader.load_none, 0x88: _Reader.load_true, 0x89: _Reader.load_false,
 13843 1635 _opcodes = {
 13844 1637 0x4e: _Reader.load_none, 0x88: _Reader.load_true, 0x89: _Reader.load_false,
 13846 1635 _opcodes = {
-13847 1637 0x4e: _Reader.load_none, 0x88: _Reader.load_true, 0x89: _Reader.load_false,
+13847 1638 0x49: _Reader.load_int, 0x4c: _Reader.load_long, 0x8a: _Reader.load_long1, 0x8b: _Reader.load_long4,
 13849 1635 _opcodes = {
 13850 1638 0x49: _Reader.load_int, 0x4c: _Reader.load_long, 0x8a: _Reader.load_long1, 0x8b: _Reader.load_long4,
 13852 1635 _opcodes = {
@@ -3608,23 +3610,23 @@ g 12347
 13855 1635 _opcodes = {
 13856 1638 0x49: _Reader.load_int, 0x4c: _Reader.load_long, 0x8a: _Reader.load_long1, 0x8b: _Reader.load_long4,
 13858 1635 _opcodes = {
-13859 1638 0x49: _Reader.load_int, 0x4c: _Reader.load_long, 0x8a: _Reader.load_long1, 0x8b: _Reader.load_long4,
+13859 1639 0x46: _Reader.load_float, 0x47: _Reader.load_binfloat,
 13861 1635 _opcodes = {
 13862 1639 0x46: _Reader.load_float, 0x47: _Reader.load_binfloat,
 13864 1635 _opcodes = {
-13865 1639 0x46: _Reader.load_float, 0x47: _Reader.load_binfloat,
+13865 1640 0x53: _Reader.load_string, 0x54: _Reader.load_binstring, 0x55: _Reader.load_short_binstring,
 13867 1635 _opcodes = {
 13868 1640 0x53: _Reader.load_string, 0x54: _Reader.load_binstring, 0x55: _Reader.load_short_binstring,
 13870 1635 _opcodes = {
 13871 1640 0x53: _Reader.load_string, 0x54: _Reader.load_binstring, 0x55: _Reader.load_short_binstring,
 13873 1635 _opcodes = {
-13874 1640 0x53: _Reader.load_string, 0x54: _Reader.load_binstring, 0x55: _Reader.load_short_binstring,
+13874 1641 0x56: _Reader.load_unicode, 0x58: _Reader.load_binunicode, 0x8d: _Reader.load_binunicode8,
 13876 1635 _opcodes = {
 13877 1641 0x56: _Reader.load_unicode, 0x58: _Reader.load_binunicode, 0x8d: _Reader.load_binunicode8,
 13879 1635 _opcodes = {
 13880 1641 0x56: _Reader.load_unicode, 0x58: _Reader.load_binunicode, 0x8d: _Reader.load_binunicode8,
 13882 1635 _opcodes = {
-13883 1641 0x56: _Reader.load_unicode, 0x58: _Reader.load_binunicode, 0x8d: _Reader.load_binunicode8,
+13883 1642 0x43: _Reader.load_short_binbytes, 0x42: _Reader.load_binbytes, 0x8e: _Reader.load_binbytes8, 0x96: _Reader.load_bytearray8,
 13885 1635 _opcodes = {
 13886 1642 0x43: _Reader.load_short_binbytes, 0x42: _Reader.load_binbytes, 0x8e: _Reader.load_binbytes8, 0x96: _Reader.load_bytearray8,
 13888 1635 _opcodes = {
@@ -3632,11 +3634,11 @@ g 12347
 13891 1635 _opcodes = {
 13892 1642 0x43: _Reader.load_short_binbytes, 0x42: _Reader.load_binbytes, 0x8e: _Reader.load_binbytes8, 0x96: _Reader.load_bytearray8,
 13894 1635 _opcodes = {
-13895 1642 0x43: _Reader.load_short_binbytes, 0x42: _Reader.load_binbytes, 0x8e: _Reader.load_binbytes8, 0x96: _Reader.load_bytearray8,
+13895 1643 0x97: _Reader.load_next_buffer, 0x98: _Reader.load_readonly_buffer,
 13897 1635 _opcodes = {
 13898 1643 0x97: _Reader.load_next_buffer, 0x98: _Reader.load_readonly_buffer,
 13900 1635 _opcodes = {
-13901 1643 0x97: _Reader.load_next_buffer, 0x98: _Reader.load_readonly_buffer,
+13901 1644 0x74: _Reader.load_tuple, 0x29: _Reader.load_empty_tuple, 0x85: _Reader.load_tuple1, 0x86: _Reader.load_tuple2, 0x87: _Reader.load_tuple3,
 13903 1635 _opcodes = {
 13904 1644 0x74: _Reader.load_tuple, 0x29: _Reader.load_empty_tuple, 0x85: _Reader.load_tuple1, 0x86: _Reader.load_tuple2, 0x87: _Reader.load_tuple3,
 13906 1635 _opcodes = {
@@ -3646,7 +3648,7 @@ g 12347
 13912 1635 _opcodes = {
 13913 1644 0x74: _Reader.load_tuple, 0x29: _Reader.load_empty_tuple, 0x85: _Reader.load_tuple1, 0x86: _Reader.load_tuple2, 0x87: _Reader.load_tuple3,
 13915 1635 _opcodes = {
-13916 1644 0x74: _Reader.load_tuple, 0x29: _Reader.load_empty_tuple, 0x85: _Reader.load_tuple1, 0x86: _Reader.load_tuple2, 0x87: _Reader.load_tuple3,
+13916 1645 0x5d: _Reader.load_empty_list, 0x6c: _Reader.load_list, 0x61: _Reader.load_append, 0x65: _Reader.load_appends,
 13918 1635 _opcodes = {
 13919 1645 0x5d: _Reader.load_empty_list, 0x6c: _Reader.load_list, 0x61: _Reader.load_append, 0x65: _Reader.load_appends,
 13921 1635 _opcodes = {
@@ -3654,7 +3656,7 @@ g 12347
 13924 1635 _opcodes = {
 13925 1645 0x5d: _Reader.load_empty_list, 0x6c: _Reader.load_list, 0x61: _Reader.load_append, 0x65: _Reader.load_appends,
 13927 1635 _opcodes = {
-13928 1645 0x5d: _Reader.load_empty_list, 0x6c: _Reader.load_list, 0x61: _Reader.load_append, 0x65: _Reader.load_appends,
+13928 1646 0x7d: _Reader.load_empty_dict, 0x64: _Reader.load_dict, 0x73: _Reader.load_setitem, 0x75: _Reader.load_setitems,
 13930 1635 _opcodes = {
 13931 1646 0x7d: _Reader.load_empty_dict, 0x64: _Reader.load_dict, 0x73: _Reader.load_setitem, 0x75: _Reader.load_setitems,
 13933 1635 _opcodes = {
@@ -3662,33 +3664,33 @@ g 12347
 13936 1635 _opcodes = {
 13937 1646 0x7d: _Reader.load_empty_dict, 0x64: _Reader.load_dict, 0x73: _Reader.load_setitem, 0x75: _Reader.load_setitems,
 13939 1635 _opcodes = {
-13940 1646 0x7d: _Reader.load_empty_dict, 0x64: _Reader.load_dict, 0x73: _Reader.load_setitem, 0x75: _Reader.load_setitems,
+13940 1647 0x8f: _Reader.load_empty_set, 0x90: _Reader.load_additems, 0x91: _Reader.load_frozenset,
 13942 1635 _opcodes = {
 13943 1647 0x8f: _Reader.load_empty_set, 0x90: _Reader.load_additems, 0x91: _Reader.load_frozenset,
 13945 1635 _opcodes = {
 13946 1647 0x8f: _Reader.load_empty_set, 0x90: _Reader.load_additems, 0x91: _Reader.load_frozenset,
 13948 1635 _opcodes = {
-13949 1647 0x8f: _Reader.load_empty_set, 0x90: _Reader.load_additems, 0x91: _Reader.load_frozenset,
-13951 1635 _opcodes = {
-13952 1636 0x80: _Reader.load_proto, 0x95: _Reader.load_frame,
-13954 1637 0x4e: _Reader.load_none, 0x88: _Reader.load_true, 0x89: _Reader.load_false,
-13957 1638 0x49: _Reader.load_int, 0x4c: _Reader.load_long, 0x8a: _Reader.load_long1, 0x8b: _Reader.load_long4,
-13961 1639 0x46: _Reader.load_float, 0x47: _Reader.load_binfloat,
-13963 1640 0x53: _Reader.load_string, 0x54: _Reader.load_binstring, 0x55: _Reader.load_short_binstring,
-13966 1641 0x56: _Reader.load_unicode, 0x58: _Reader.load_binunicode, 0x8d: _Reader.load_binunicode8,
-13969 1642 0x43: _Reader.load_short_binbytes, 0x42: _Reader.load_binbytes, 0x8e: _Reader.load_binbytes8, 0x96: _Reader.load_bytearray8,
-13973 1643 0x97: _Reader.load_next_buffer, 0x98: _Reader.load_readonly_buffer,
-13975 1644 0x74: _Reader.load_tuple, 0x29: _Reader.load_empty_tuple, 0x85: _Reader.load_tuple1, 0x86: _Reader.load_tuple2, 0x87: _Reader.load_tuple3,
-13980 1645 0x5d: _Reader.load_empty_list, 0x6c: _Reader.load_list, 0x61: _Reader.load_append, 0x65: _Reader.load_appends,
-13984 1646 0x7d: _Reader.load_empty_dict, 0x64: _Reader.load_dict, 0x73: _Reader.load_setitem, 0x75: _Reader.load_setitems,
-13988 1647 0x8f: _Reader.load_empty_set, 0x90: _Reader.load_additems, 0x91: _Reader.load_frozenset,
-13991 1635 _opcodes = {
-14004 1649 _opcodes.update({
+13949 1636 0x80: _Reader.load_proto, 0x95: _Reader.load_frame,
+13951 1637 0x4e: _Reader.load_none, 0x88: _Reader.load_true, 0x89: _Reader.load_false,
+13954 1638 0x49: _Reader.load_int, 0x4c: _Reader.load_long, 0x8a: _Reader.load_long1, 0x8b: _Reader.load_long4,
+13958 1639 0x46: _Reader.load_float, 0x47: _Reader.load_binfloat,
+13960 1640 0x53: _Reader.load_string, 0x54: _Reader.load_binstring, 0x55: _Reader.load_short_binstring,
+13963 1641 0x56: _Reader.load_unicode, 0x58: _Reader.load_binunicode, 0x8d: _Reader.load_binunicode8,
+13966 1642 0x43: _Reader.load_short_binbytes, 0x42: _Reader.load_binbytes, 0x8e: _Reader.load_binbytes8, 0x96: _Reader.load_bytearray8,
+13970 1643 0x97: _Reader.load_next_buffer, 0x98: _Reader.load_readonly_buffer,
+13972 1644 0x74: _Reader.load_tuple, 0x29: _Reader.load_empty_tuple, 0x85: _Reader.load_tuple1, 0x86: _Reader.load_tuple2, 0x87: _Reader.load_tuple3,
+13977 1645 0x5d: _Reader.load_empty_list, 0x6c: _Reader.load_list, 0x61: _Reader.load_append, 0x65: _Reader.load_appends,
+13981 1646 0x7d: _Reader.load_empty_dict, 0x64: _Reader.load_dict, 0x73: _Reader.load_setitem, 0x75: _Reader.load_setitems,
+13985 1647 0x8f: _Reader.load_empty_set, 0x90: _Reader.load_additems, 0x91: _Reader.load_frozenset,
+13988 1635 _opcodes = {
+14001 1649 _opcodes.update({
+14005 1650 0x30: _Reader.load_pop, 0x31: _Reader.load_pop_mark, 0x32: _Reader.load_dup,
+14007 1649 _opcodes.update({
 14008 1650 0x30: _Reader.load_pop, 0x31: _Reader.load_pop_mark, 0x32: _Reader.load_dup,
 14010 1649 _opcodes.update({
 14011 1650 0x30: _Reader.load_pop, 0x31: _Reader.load_pop_mark, 0x32: _Reader.load_dup,
 14013 1649 _opcodes.update({
-14014 1650 0x30: _Reader.load_pop, 0x31: _Reader.load_pop_mark, 0x32: _Reader.load_dup,
+14014 1651 0x67: _Reader.load_get, 0x70: _Reader.load_put, 0x71: _Reader.load_binput, 0x72: _Reader.load_long_binput,
 14016 1649 _opcodes.update({
 14017 1651 0x67: _Reader.load_get, 0x70: _Reader.load_put, 0x71: _Reader.load_binput, 0x72: _Reader.load_long_binput,
 14019 1649 _opcodes.update({
@@ -3696,7 +3698,7 @@ g 12347
 14022 1649 _opcodes.update({
 14023 1651 0x67: _Reader.load_get, 0x70: _Reader.load_put, 0x71: _Reader.load_binput, 0x72: _Reader.load_long_binput,
 14025 1649 _opcodes.update({
-14026 1651 0x67: _Reader.load_get, 0x70: _Reader.load_put, 0x71: _Reader.load_binput, 0x72: _Reader.load_long_binput,
+14026 1652 0x63: _Reader.load_global, 0x93: _Reader.load_stack_global, 0x52: _Reader.load_reduce, 0x81: _Reader.load_newobj, 0x92: _Reader.load_newobj_ex,
 14028 1649 _opcodes.update({
 14029 1652 0x63: _Reader.load_global, 0x93: _Reader.load_stack_global, 0x52: _Reader.load_reduce, 0x81: _Reader.load_newobj, 0x92: _Reader.load_newobj_ex,
 14031 1649 _opcodes.update({
@@ -3706,13 +3708,13 @@ g 12347
 14037 1649 _opcodes.update({
 14038 1652 0x63: _Reader.load_global, 0x93: _Reader.load_stack_global, 0x52: _Reader.load_reduce, 0x81: _Reader.load_newobj, 0x92: _Reader.load_newobj_ex,
 14040 1649 _opcodes.update({
-14041 1652 0x63: _Reader.load_global, 0x93: _Reader.load_stack_global, 0x52: _Reader.load_reduce, 0x81: _Reader.load_newobj, 0x92: _Reader.load_newobj_ex,
+14041 1653 0x69: _Reader.load_inst, 0x6f: _Reader.load_obj, 0x62: _Reader.load_build,
 14043 1649 _opcodes.update({
 14044 1653 0x69: _Reader.load_inst, 0x6f: _Reader.load_obj, 0x62: _Reader.load_build,
 14046 1649 _opcodes.update({
 14047 1653 0x69: _Reader.load_inst, 0x6f: _Reader.load_obj, 0x62: _Reader.load_build,
 14049 1649 _opcodes.update({
-14050 1653 0x69: _Reader.load_inst, 0x6f: _Reader.load_obj, 0x62: _Reader.load_build,
+14050 1654 0x82: _Reader.load_ext1, 0x83: _Reader.load_ext2, 0x84: _Reader.load_ext4, 0x50: _Reader.load_persid, 0x51: _Reader.load_binpersid,
 14052 1649 _opcodes.update({
 14053 1654 0x82: _Reader.load_ext1, 0x83: _Reader.load_ext2, 0x84: _Reader.load_ext4, 0x50: _Reader.load_persid, 0x51: _Reader.load_binpersid,
 14055 1649 _opcodes.update({
@@ -3722,40 +3724,40 @@ g 12347
 14061 1649 _opcodes.update({
 14062 1654 0x82: _Reader.load_ext1, 0x83: _Reader.load_ext2, 0x84: _Reader.load_ext4, 0x50: _Reader.load_persid, 0x51: _Reader.load_binpersid,
 14064 1649 _opcodes.update({
-14065 1654 0x82: _Reader.load_ext1, 0x83: _Reader.load_ext2, 0x84: _Reader.load_ext4, 0x50: _Reader.load_persid, 0x51: _Reader.load_binpersid,
-14067 1649 _opcodes.update({
-14068 1650 0x30: _Reader.load_pop, 0x31: _Reader.load_pop_mark, 0x32: _Reader.load_dup,
-14071 1651 0x67: _Reader.load_get, 0x70: _Reader.load_put, 0x71: _Reader.load_binput, 0x72: _Reader.load_long_binput,
-14075 1652 0x63: _Reader.load_global, 0x93: _Reader.load_stack_global, 0x52: _Reader.load_reduce, 0x81: _Reader.load_newobj, 0x92: _Reader.load_newobj_ex,
-14080 1653 0x69: _Reader.load_inst, 0x6f: _Reader.load_obj, 0x62: _Reader.load_build,
-14083 1654 0x82: _Reader.load_ext1, 0x83: _Reader.load_ext2, 0x84: _Reader.load_ext4, 0x50: _Reader.load_persid, 0x51: _Reader.load_binpersid,
-14088 1649 _opcodes.update({
-14092 1693 _escapes = {0x5c: 0x5c, 0x27: 0x27, 0x22: 0x22, 0x62: 8, 0x66: 12, 0x74: 9, 0x6e: 10, 0x72: 13, 0x76: 11, 0x61: 7}
-14105 1762 _plain = {int: 1, str: 1, float: 1, bool: 1, type(None): 1, bytes: 1}   # whose hash and == are the runtime's
-14128 1763 _holders = {list: 1, dict: 1, tuple: 1, set: 1}
-14145 1766 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
-14168 1767 "tuple": tuple, "set": set, "frozenset": frozenset, "range": range, "type": type(int), "object": object}
-14169 1766 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
-14170 1767 "tuple": tuple, "set": set, "frozenset": frozenset, "range": range, "type": type(int), "object": object}
+14065 1650 0x30: _Reader.load_pop, 0x31: _Reader.load_pop_mark, 0x32: _Reader.load_dup,
+14068 1651 0x67: _Reader.load_get, 0x70: _Reader.load_put, 0x71: _Reader.load_binput, 0x72: _Reader.load_long_binput,
+14072 1652 0x63: _Reader.load_global, 0x93: _Reader.load_stack_global, 0x52: _Reader.load_reduce, 0x81: _Reader.load_newobj, 0x92: _Reader.load_newobj_ex,
+14077 1653 0x69: _Reader.load_inst, 0x6f: _Reader.load_obj, 0x62: _Reader.load_build,
+14080 1654 0x82: _Reader.load_ext1, 0x83: _Reader.load_ext2, 0x84: _Reader.load_ext4, 0x50: _Reader.load_persid, 0x51: _Reader.load_binpersid,
+14085 1649 _opcodes.update({
+14089 1693 _escapes = {0x5c: 0x5c, 0x27: 0x27, 0x22: 0x22, 0x62: 8, 0x66: 12, 0x74: 9, 0x6e: 10, 0x72: 13, 0x76: 11, 0x61: 7}
+14102 1762 _plain = {int: 1, str: 1, float: 1, bool: 1, type(None): 1, bytes: 1}   # whose hash and == are the runtime's
+14125 1763 _holders = {list: 1, dict: 1, tuple: 1, set: 1}
+14142 1766 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
+14165 1767 "tuple": tuple, "set": set, "frozenset": frozenset, "range": range, "type": type(int), "object": object}
+14166 1766 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
+14167 1767 "tuple": tuple, "set": set, "frozenset": frozenset, "range": range, "type": type(int), "object": object}
+14168 1766 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
+14169 1767 "tuple": tuple, "set": set, "frozenset": frozenset, "range": range, "type": type(int), "object": object}
 14171 1766 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
 14172 1767 "tuple": tuple, "set": set, "frozenset": frozenset, "range": range, "type": type(int), "object": object}
 14174 1766 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
 14175 1767 "tuple": tuple, "set": set, "frozenset": frozenset, "range": range, "type": type(int), "object": object}
-14177 1766 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
-14178 1767 "tuple": tuple, "set": set, "frozenset": frozenset, "range": range, "type": type(int), "object": object}
+14178 1766 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
+14179 1767 "tuple": tuple, "set": set, "frozenset": frozenset, "range": range, "type": type(int), "object": object}
 14181 1766 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
-14182 1767 "tuple": tuple, "set": set, "frozenset": frozenset, "range": range, "type": type(int), "object": object}
-14184 1766 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
-14187 1767 "tuple": tuple, "set": set, "frozenset": frozenset, "range": range, "type": type(int), "object": object}
-14193 1766 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
-14197 1771 _other_builtins = (
-14207 31 import struct
-g 14414
-14415 31 import struct
+14184 1767 "tuple": tuple, "set": set, "frozenset": frozenset, "range": range, "type": type(int), "object": object}
+14190 1766 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
+14194 1771 _other_builtins = (
+14204 31 import struct
+g 14411
+14412 31 import struct
+g 14440
+14441 31 import struct
 g 14443
 14444 31 import struct
-g 14446
-14447 31 import struct
+g 14506
+14507 31 import struct
 g 14509
 14510 31 import struct
 g 14512
@@ -3792,16 +3794,16 @@ g 14557
 14558 31 import struct
 g 14560
 14561 31 import struct
-g 14563
-14564 31 import struct
+g 14564
+14565 31 import struct
 g 14567
 14568 31 import struct
 g 14570
 14571 31 import struct
 g 14573
 14574 31 import struct
-g 14576
-14577 31 import struct
+g 14646
+14647 31 import struct
 g 14649
 14650 31 import struct
 g 14652
@@ -3984,14 +3986,12 @@ g 14916
 14917 31 import struct
 g 14919
 14920 31 import struct
-g 14922
-14923 31 import struct
-g 14957
-14958 31 import struct
+g 14954
+14955 31 import struct
+g 14962
+14963 31 import struct
 g 14965
 14966 31 import struct
-g 14968
-14969 31 import struct
 file dynamic_pickle_plain.cppm dynamic_pickle_plain.py
 file dynamic_pickle_plain.impl.cpp dynamic_pickle_plain.py
 36 9 def digest(value):

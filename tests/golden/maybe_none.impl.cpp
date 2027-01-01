@@ -127,7 +127,7 @@ SNK_SMALL Optional<str> text(Int x)
     if (x < 0) {
         value_1 = Optional<str>{py::nothing};
     } else {
-        str value_2 = py::format("text", x);  SNK_CHECK(25); SNK_GC_WITH(value_1, value_2);
+        str value_2 = py::format("text", x);  SNK_CHECK(25); SNK_GC_WITH(value_2);
         value_1 = Optional<str>{py::some, value_2};
     }
     return value_1;
@@ -159,7 +159,7 @@ SNK_SMALL Optional<list<str>> words(std::int64_t x)
     if (x < 0) {
         value_1 = Optional<list<str>>{py::nothing};
     } else {
-        list<str> value_2 = list<str>{"a", "b"} * x;  SNK_CHECK(37); SNK_GC_WITH(value_1, value_2);
+        list<str> value_2 = list<str>{"a", "b"} * x;  SNK_CHECK(37); SNK_GC_WITH(value_2);
         value_1 = Optional<list<str>>{py::some, value_2};
     }
     return value_1;

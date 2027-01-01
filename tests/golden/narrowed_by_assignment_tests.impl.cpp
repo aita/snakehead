@@ -161,7 +161,7 @@ Int loop()
     Optional<str> last = Optional<str>{py::nothing};
     last = Optional<str>{py::some, "z"};
     Int n = py::len(*last);
-    while (last != none) {  SNK_GC_WITH(best, last, n); SNK_POLL(89);
+    while (last != none) {  SNK_GC_WITH(best, n); SNK_POLL(89);
         n += 1;
         last = Optional<str>{py::nothing};
     }

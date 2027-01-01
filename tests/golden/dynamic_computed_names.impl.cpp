@@ -147,8 +147,7 @@ Int fib(Int n)
     if (n < 2) {
         value_2 = n;
     } else {  SNK_ROOTS(n, (Int) fib_1);
-        Int fib_1 = dynamic_computed_names::fib(n - 1);
-                SNK_KEEP(fib_1); SNK_CHECK(22); SNK_GC_WITH(value_2);
+        Int fib_1 = dynamic_computed_names::fib(n - 1);  SNK_KEEP(fib_1); SNK_CHECK_GC(22);
         Int fib_2 = dynamic_computed_names::fib(n - 2);  SNK_CHECK(22);
         value_2 = fib_1 + fib_2;
     }

@@ -140,7 +140,7 @@ str use(std::int64_t how, std::int64_t n, set<K*> s, dict<K*, Int> d, frozenset<
     if (how == 9) {
         // L51: print(R(n))
         str _str_3 = py::init(py::make<R>(), py::small(n))->str_();  SNK_CHECK(51);
-        py::print(_str_3);  SNK_CHECK(51); SNK_GC_WITH(fs);
+        py::print(_str_3);  SNK_CHECK_GC(51);
         return "";
     }
     if (how == 10) {
@@ -156,39 +156,38 @@ str use(std::int64_t how, std::int64_t n, set<K*> s, dict<K*, Int> d, frozenset<
     if (how == 12) {
         // L55: return f"{R(n)!r}"
         str tmp_1 = str(repr_text(py::init(py::make<R>(), py::small(n))));
-                SNK_CHECK(55); SNK_GC_WITH(fs, tmp_1);
+                SNK_CHECK(55); SNK_GC_WITH(tmp_1);
         return py::format(tmp_1);
     }
     if (how == 13) {
         // L56: return "{}".format(R(n))
         R* arg0 = py::init(py::make<R>(), py::small(n));
         str _format_5 = arg0->format_("");  SNK_CHECK(56);
-        str formatted = py::format(_format_5);  SNK_GC_WITH(fs, formatted);
+        str formatted = py::format(_format_5);  SNK_GC_WITH(formatted);
         return formatted;
     }
     if (how == 14) {  SNK_ROOTS(d);
         // L57: return str(d.get(K(n), 5))
         str tmp_2 = py::to_str(d.get(py::init(py::make<K>(), n), 5));
-                SNK_DROP(d); SNK_CHECK(57); SNK_GC_WITH(fs, tmp_2);
+                SNK_DROP(d); SNK_CHECK(57); SNK_GC_WITH(tmp_2);
         return tmp_2;
     }
     if (how == 15) {  SNK_ROOTS(xs);
         // L58: return str(xs.count(K(n)))
         str tmp_3 = py::to_str(py::py_count(xs, py::init(py::make<K>(), n)));
-                SNK_DROP(xs); SNK_CHECK(58); SNK_GC_WITH(d, fs, tmp_3);
+                SNK_DROP(xs); SNK_CHECK(58); SNK_GC_WITH(tmp_3);
         return tmp_3;
     }
     if (how == 16) {
         // L59: return str([R(n)])
         str tmp_4 = str(repr_text(list<R*>{py::init(py::make<R>(), py::small(n))}));
-                SNK_CHECK(59); SNK_GC_WITH(d, fs, xs, tmp_4);
+                SNK_CHECK(59); SNK_GC_WITH(tmp_4);
         return tmp_4;
     }
     if (how == 17) {  SNK_ROOTS((Int) _hash_1);
         // L60: return str(hash(K(n)))
         Int _hash_1 = py::init(py::make<K>(), n)->hash_();  SNK_KEEP(_hash_1);
-        str tmp_5 = py::to_str(py::hash_result(_hash_1));
-                SNK_CHECK(60); SNK_GC_WITH(d, fs, xs, tmp_5);
+        str tmp_5 = py::to_str(py::hash_result(_hash_1));  SNK_CHECK(60); SNK_GC_WITH(tmp_5);
         return tmp_5;
     }
     if (how == 18) {
@@ -196,8 +195,8 @@ str use(std::int64_t how, std::int64_t n, set<K*> s, dict<K*, Int> d, frozenset<
         dict<K*, Int> snk_u = dict<K*, Int>{{py::init(py::make<K>(), n), 1},
                 {py::init(py::make<K>(), n + 1), 2}};  SNK_ROOTS(snk_u);
         Int tmp_6 = snk_u.pop(py::init(py::make<K>(), n));
-                SNK_DROP(snk_u); SNK_CHECK(61); SNK_GC_WITH(d, fs, xs, tmp_6);
-        str tmp_7 = py::to_str(tmp_6);  SNK_CHECK(61); SNK_GC_WITH(d, fs, xs, tmp_7);
+                SNK_DROP(snk_u); SNK_CHECK(61); SNK_GC_WITH(tmp_6);
+        str tmp_7 = py::to_str(tmp_6);  SNK_CHECK(61); SNK_GC_WITH(tmp_7);
         return tmp_7;
     }
     if (how == 19) {  SNK_ROOTS(s);

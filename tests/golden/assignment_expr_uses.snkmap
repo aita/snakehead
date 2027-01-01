@@ -112,22 +112,22 @@ f 247 258 146 <lambda>
 371 141 print(u + 1)
 377 142 tup = (p := 1, q := 2)
 382 143 print(tup, p, q, (pair := (1, "a"))[1], pair)
-387 144 c, d = (e := 3), e + 1
-391 145 print(c, d, e)
-392 146 f: Callable[[int], int] = lambda s: s + (s := s + 1) + (r := s) * r
-394 147 print(f(2))
-396 148 fwd()
-397 149 fl: float = 0.5
-399 150 print(fl + (fl := 1.5), (fl := 2.5) * 2)
-406 151 by = b"ab"
-408 152 print(by + (by := b"c") + by)
-411 153 st = {1, 2}
-413 154 print(sorted(st | (st := {5}) | st))
-417 155 dd = {"a": 1}
-419 156 dd["b"] = (dd := {"z": 0})["z"]
-424 157 print(dd)
-427 158 print(f"{(w := 10)} {w:>{(w := 4)}} {(w := 3)!r}")
-440 159 print(not (g := False), g, (g := True) and g)
-450 160 print("x" * (nn := 3) + str(nn), end=(en := "!\n"))
-455 161 print(en == "!\n")
-f 262 456 117 main
+386 144 c, d = (e := 3), e + 1
+389 145 print(c, d, e)
+390 146 f: Callable[[int], int] = lambda s: s + (s := s + 1) + (r := s) * r
+392 147 print(f(2))
+394 148 fwd()
+395 149 fl: float = 0.5
+397 150 print(fl + (fl := 1.5), (fl := 2.5) * 2)
+404 151 by = b"ab"
+406 152 print(by + (by := b"c") + by)
+409 153 st = {1, 2}
+411 154 print(sorted(st | (st := {5}) | st))
+415 155 dd = {"a": 1}
+417 156 dd["b"] = (dd := {"z": 0})["z"]
+422 157 print(dd)
+425 158 print(f"{(w := 10)} {w:>{(w := 4)}} {(w := 3)!r}")
+438 159 print(not (g := False), g, (g := True) and g)
+448 160 print("x" * (nn := 3) + str(nn), end=(en := "!\n"))
+453 161 print(en == "!\n")
+f 262 454 117 main

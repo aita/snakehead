@@ -259,7 +259,7 @@ void narrowed_updates()
     }
     Optional<double> f = Optional<double>{py::nothing};
     for (std::int64_t i = 0; i < 3; i++) {
-        if (f == none) {  SNK_GC_WITH(v, w, u, f);
+        if (f == none) {  SNK_GC_WITH(v, w, u);
             f = Optional<double>{py::some, 0.5};
         } else {  SNK_GC_WITH(v, w, u, f);
             f = Optional<double>{py::some, *f + static_cast<double>(i)};

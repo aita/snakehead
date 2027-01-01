@@ -151,7 +151,7 @@ SNK_SMALL Any k(Any a, Any b, Any c)
         quick_1 = true;
         break;
     }
-            SNK_GC_WITH(r, value_1);
+            SNK_GC_WITH(value_1);
     if (!quick_1) {
         bool tmp_1 = py::dyn::le(a, b);  SNK_CHECK(12);
         bool and_1 = tmp_1;
@@ -159,7 +159,7 @@ SNK_SMALL Any k(Any a, Any b, Any c)
             bool tmp_2 = py::dyn::le(b, c);  SNK_CHECK(12);
             and_1 = tmp_2;
         }
-        value_1 = py::box(and_1);  SNK_GC_WITH(r, value_1);
+        value_1 = py::box(and_1);  SNK_GC_WITH(value_1);
     }
     r = value_1;
     return r;

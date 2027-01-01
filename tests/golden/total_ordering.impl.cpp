@@ -848,11 +848,11 @@ void snk_h_top()
     Int print_arg0_2 = largest_1->n;  SNK_KEEP(print_arg0_2);
     fn<Version*(Version*, Version*)> step1_reduced = lambda_closure_2{};  SNK_KEEP(step1_reduced);
     list<Version*> from1_reduced = total_ordering::vs;  SNK_KEEP(from1_reduced);
-    Version* value_2 = nullptr;
+    Version* value_2;
     if (py::len(from1_reduced) == 0) {
         Version* reduce_1 = ::snk::functools::reduce<Version*>(step1_reduced,
                 py::iter_list(list<Version*>::to_fill()), tuple_of<Version*>());
-                SNK_CHECK(149); SNK_GC_WITH(value_2, reduce_1);
+                SNK_CHECK(149); SNK_GC_WITH(reduce_1);
         value_2 = reduce_1;
     } else {
         value_2 = from1_reduced.unchecked(0);

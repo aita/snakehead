@@ -82,135 +82,135 @@ file dynamic_replaced_methods_of_base.impl.cpp dynamic_replaced_methods_of_base.
 f 34 73 31 __init__
 76 36 def __getitem__(self, i):
 82 38 return self.data[i[1]][i[0]]
-f 77 123 36 __getitem__
-126 36 def __getitem__(self, i):
-131 40 return self.data[i]
-f 127 134 36 __getitem__
-137 42 def __setitem__(self, i, val):
-143 44 self.data[i[1]][i[0]] = val
-f 138 181 42 __setitem__
-184 42 def __setitem__(self, i, val):
-188 46 self.data[i] = val
-f 185 190 42 __setitem__
-193 48 def copy_from(self, other):
-197 49 for a, b in zip(self.data, other.data):
-214 50 a[:] = b
-f 194 216 48 copy_from
-219 54 def __init__(self, n):
-221 55 self.n = n
-225 57 def area(self):
-230 58 return self.n * 10
-f 226 231 57 area
-234 60 def name(self):
-239 61 return "shape " + str(self.n)
-f 235 241 60 name
-244 63 def sides(self):
-246 64 return self.n + 100
-250 68 def area(self):
-252 69 return self.n * self.n
-256 71 def name(self):
-261 72 return "square of " + super().name()
-f 257 263 71 name
-266 74 def sides(self):
-268 75 return 4
-272 79 def area(self):
-277 80 return self.n / 2
-f 273 280 79 area
-283 84 def name(self):
-285 85 return "low"
-289 89 def value(self):
-295 90 return self.n
-f 290 298 89 value
-301 92 def other(self):
-307 93 return self.n + 1
-f 302 310 92 other
-313 97 def __init__(self, n):
-315 98 self.n = n
-319 100 def value(self):
-340 101 return Kept.other(self) * 2
-f 320 342 100 value
-357 22 for y in range(self.height):
-361 23 for x in range(self.width):
-366 24 yield x, y
-c 348 376 21 Flat_places
-403 8 def __init__(self, w, h):
-410 9 self.width = w
-413 10 self.height = h
-416 11 self.data = array("d", [0]) * (w * h)
-f 404 427 8 __init__
-430 13 def __getitem__(self, x_y):
-435 14 (x, y) = x_y
-f 431 436 13 __getitem__
-439 17 def __setitem__(self, x_y, val):
-444 18 (x, y) = x_y
-f 440 445 17 __setitem__
-448 21 def places(self):
-f 449 453 21 places
-456 26 def copy_from(self, other):
-461 27 self.data[:] = other.data[:]
-f 457 462 26 copy_from
-465 104 def main():
-470 105 a = Rows(3, 3)
-479 106 n = 0.5
-481 107 for x, y in a.places():
-486 108 a[x, y] = n
-488 109 n += 1.25
-491 110 b = Rows(3, 3)
-492 111 b.copy_from(a)
-493 112 b[0], b[2] = b[2], b[0]
-497 113 for j in range(3):
-502 114 for i in range(3):
-539 115 b[j][i] -= b[1][i] * b[j][0]
-558 116 print([list(r) for r in b.data], a[1, 2], len(a[1]))
-574 117 for s in (Square(3), Low(5), Middle(7)):
-581 118 print(s.area(), s.name(), s.sides())
-589 119 print(Half(2).value(), Half(2).other())
-f 466 592 104 main
-595 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-601 122 main()
-f 596 604 1 <module>
-608 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 753
-754 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 756
-757 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 759
-760 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 762
-763 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 765
-766 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 783
-784 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 787
-788 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 790
-791 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 793
-794 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 814
-815 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 818
-819 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 821
-822 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 824
-825 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 838
-839 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 841
-842 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 844
-845 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 858
-859 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 872
-873 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 886
-887 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 889
-890 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 907
-908 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
-g 911
-912 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+f 77 122 36 __getitem__
+125 36 def __getitem__(self, i):
+130 40 return self.data[i]
+f 126 133 36 __getitem__
+136 42 def __setitem__(self, i, val):
+142 44 self.data[i[1]][i[0]] = val
+f 137 179 42 __setitem__
+182 42 def __setitem__(self, i, val):
+186 46 self.data[i] = val
+f 183 188 42 __setitem__
+191 48 def copy_from(self, other):
+195 49 for a, b in zip(self.data, other.data):
+212 50 a[:] = b
+f 192 214 48 copy_from
+217 54 def __init__(self, n):
+219 55 self.n = n
+223 57 def area(self):
+228 58 return self.n * 10
+f 224 229 57 area
+232 60 def name(self):
+237 61 return "shape " + str(self.n)
+f 233 239 60 name
+242 63 def sides(self):
+244 64 return self.n + 100
+248 68 def area(self):
+250 69 return self.n * self.n
+254 71 def name(self):
+259 72 return "square of " + super().name()
+f 255 261 71 name
+264 74 def sides(self):
+266 75 return 4
+270 79 def area(self):
+275 80 return self.n / 2
+f 271 278 79 area
+281 84 def name(self):
+283 85 return "low"
+287 89 def value(self):
+293 90 return self.n
+f 288 296 89 value
+299 92 def other(self):
+305 93 return self.n + 1
+f 300 308 92 other
+311 97 def __init__(self, n):
+313 98 self.n = n
+317 100 def value(self):
+338 101 return Kept.other(self) * 2
+f 318 340 100 value
+355 22 for y in range(self.height):
+359 23 for x in range(self.width):
+364 24 yield x, y
+c 346 374 21 Flat_places
+401 8 def __init__(self, w, h):
+408 9 self.width = w
+411 10 self.height = h
+414 11 self.data = array("d", [0]) * (w * h)
+f 402 425 8 __init__
+428 13 def __getitem__(self, x_y):
+433 14 (x, y) = x_y
+f 429 434 13 __getitem__
+437 17 def __setitem__(self, x_y, val):
+442 18 (x, y) = x_y
+f 438 443 17 __setitem__
+446 21 def places(self):
+f 447 451 21 places
+454 26 def copy_from(self, other):
+459 27 self.data[:] = other.data[:]
+f 455 460 26 copy_from
+463 104 def main():
+468 105 a = Rows(3, 3)
+477 106 n = 0.5
+479 107 for x, y in a.places():
+484 108 a[x, y] = n
+486 109 n += 1.25
+489 110 b = Rows(3, 3)
+490 111 b.copy_from(a)
+491 112 b[0], b[2] = b[2], b[0]
+495 113 for j in range(3):
+500 114 for i in range(3):
+537 115 b[j][i] -= b[1][i] * b[j][0]
+556 116 print([list(r) for r in b.data], a[1, 2], len(a[1]))
+572 117 for s in (Square(3), Low(5), Middle(7)):
+579 118 print(s.area(), s.name(), s.sides())
+587 119 print(Half(2).value(), Half(2).other())
+f 464 590 104 main
+593 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+599 122 main()
+f 594 602 1 <module>
+606 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 751
+752 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 754
+755 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 757
+758 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 760
+761 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 763
+764 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 781
+782 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 785
+786 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 788
+789 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 791
+792 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 812
+813 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 816
+817 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 819
+820 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 822
+823 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 836
+837 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 839
+840 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 842
+843 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 856
+857 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 870
+871 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 884
+885 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 887
+888 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 905
+906 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
+g 909
+910 3 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
