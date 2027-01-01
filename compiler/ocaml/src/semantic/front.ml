@@ -4573,9 +4573,13 @@ let load_program ?(project : Project.t = Project.empty) source : program =
     | exception ((Syntax.Diag.Error _ | Failure _) as e) when !Dropped_hints.any_lists ->
       if !Dynamic.why then
         prerr_endline ("without all hints of lists, for: " ^ (match e with Syntax.Diag.Error (l, m) -> Printf.sprintf "%s:%d: %s" !Syntax.Diag.file l.line m | e -> Printexc.to_string e));
+      let file = !Syntax.Diag.file in
       (match again Dropped_hints.all_lists with
        | p -> p
-       | exception (Syntax.Diag.Error _ | Failure _) -> again Dropped_hints.keep_lists) in
+       | exception (Syntax.Diag.Error _ | Failure _) ->
+         (match again Dropped_hints.keep_lists with
+          | p -> p
+          | exception (Syntax.Diag.Error _ | Failure _) -> Syntax.Diag.file := file; raise e)) in
   let as_written () = Bare_hints.keep_any := true; Fun.protect ~finally:(fun () -> Bare_hints.keep_any := false) (fun () -> load_program ~project source) in
   Bare_hints.any_seen := false;
   let p = as_written () in

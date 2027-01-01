@@ -9873,6 +9873,7 @@ Any typed_list_by(const Any& x, const char* text, Is is, To to)
         made.append(to(v));
     const Any r = box_list(made, text);
     static_cast<FieldList*>(r.object())->loose = true;
+    static_cast<FieldList*>(r.object())->plain = plain_of<T>;
     return r;
 }
 }  // namespace
@@ -9884,6 +9885,7 @@ void loosen(const Any& a)
     const list<Any> items = field_list_items(a);
     store(f->of, static_cast<Object*>(items.object()));
     f->kind = &list_kind<false, Any>;
+    f->plain = FieldList::Other;
     f->text = "list[Any]";
 }
 Any typed_list_of(Any x, Int items)

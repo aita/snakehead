@@ -1263,6 +1263,13 @@ struct Verifier {
         return e;
     }
     // ... of one of a fixed width, whose kind the instruction names (a tuple's type says none)
+    // (LGETV's and LSETV's of an Any)
+    std::uint32_t number_item(std::uint32_t word) const
+    {
+        const std::uint32_t t = type_of_word(word & ~any_list);
+        need(of(t).tag == T_INT || of(t).tag == T_FLOAT, "an item of another type than an int or a float");
+        return t;
+    }
     std::uint32_t narrow_elements(std::uint32_t reg, std::uint32_t kind) const
     {
         const std::uint32_t e = elements(reg, nothing);
@@ -2202,10 +2209,20 @@ bool Verifier::step(std::uint32_t ins, std::uint32_t here, std::uint32_t next)
         return true;
     case LGETV:
         want(c, T_INT);
+        if ((w & any_list) != 0) {
+            want_any(b);
+            write(a, value_of(number_item(w)));
+            return true;
+        }
         write(a, value_of(narrow_elements(b, w)));
         return true;
     case LSETV:
         want(b, T_INT);
+        if ((w & any_list) != 0) {
+            want_any(a);
+            want_type(c, number_item(w));
+            return true;
+        }
         want_type(c, narrow_elements(a, w));
         return true;
     case LAPPENDV: want_type(b, narrow_elements(a, w)); return true;

@@ -206,6 +206,8 @@ struct FieldList final : ListObject<Any> {
     const ListKind* kind = nullptr;
     const char* text = nullptr;   // "list[int]"
     bool loose = false;   // no typed code holds `of`: a value of another type makes it a list of Anys (dynamic.hpp, loosen)
+    enum Plain : std::uint8_t { Other, Ints, Floats, Strs };
+    Plain plain = Other;   // ... and what its items are: no mark is on such a list (plain_list)
     inline void trace_fields(Tracer& t) const
     {
         ListObject<Any>::trace_fields(t);

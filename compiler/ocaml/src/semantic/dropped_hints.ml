@@ -109,7 +109,7 @@ let without path (m : A.module_) : A.module_ =
             List.iter (fun (s : A.stmt) -> match s.s with A.Assign ([ { desc = A.Name x; _ } ], v) when x = n && W.type_alias m.body s <> None -> of_hint v | _ -> ()) m.body
           | A.Constant (A.Str s) -> (match W.parse_string_annotation e.loc s with e -> of_hint e | exception Diag.Error _ -> ())
           | _ -> ()); false) h) in
-    List.iter (fun (h, _) -> if gone path h then of_hint h) (hints m);
+    List.iter (fun (h, _) -> of_hint h) (hints m);
     let alias (s : A.stmt) = match s.s with
       | A.Assign ([ ({ desc = A.Name n; _ } as t) ], v) when Hashtbl.mem named n && W.type_alias m.body s <> None ->
         { s with s = A.AnnAssign (t, A.mk (A.Name "TypeAlias") A.no_loc, Some v, true) }

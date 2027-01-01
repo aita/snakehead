@@ -669,7 +669,6 @@ bool can_go(Word w)
 
 // A list that typed code of the VM's holds (FieldListW, a list by reference) is one of the runtime's for the program, the same list: what is
 // done with that one goes through this table, whose `of` is the VM's object
-FieldListW* typed_behind(Object* of) { return static_cast<FieldListW*>(of); }
 bool typed_fits(const Any&) { return true; }   // (any item goes on, and the VM looks at it: item_for)
 // (one that is a list of Anys by now, loosen: as any other that the program is given)
 bool loosened(const Object* of) { return !is_typed_ref(of); }
@@ -677,7 +676,7 @@ const snakehead::ListKind typed_kind{
     &FieldListW::descriptor,   // (no list of the program's: typed code of its own that takes one has a copy)
     [](Object* of) {
         const Entered entered;
-        return static_cast<std::size_t>(loosened(of) ? snakehead::dyn::len(over(wp(of))).value() : list_size(typed_behind(of)->of));
+        return static_cast<std::size_t>(loosened(of) ? snakehead::dyn::len(over(wp(of))).value() : list_size(of));
     },
     [](Object* of, std::size_t i, Any& out) {
         const Entered entered;
@@ -688,7 +687,7 @@ const snakehead::ListKind typed_kind{
             out = snakehead::dyn::getitem(xs, snakehead::box(Int(static_cast<std::int64_t>(i))));
             return true;
         }
-        if (i >= static_cast<std::size_t>(list_size(typed_behind(of)->of)))
+        if (i >= static_cast<std::size_t>(list_size(of)))
             return false;
         const Word x = typed_ref_item(of, static_cast<std::int64_t>(i));
         out = raised() ? Any() : over(x);
@@ -698,9 +697,8 @@ const snakehead::ListKind typed_kind{
         const Entered entered;
         if (loosened(of))
             return snakehead::box(snakehead::unbox_list(over(wp(of))).slice(lo, hi, step));
-        const FieldListW* const f = typed_behind(of);
-        Object* const part = visit_list(f->of, [&](auto l) -> Object* { return l.slice(lo, hi, step).object(); });
-        return raised() ? Any() : over(wp(any_list_of(box_field(wp(part), f->im, f->t).p)));
+        Object* const part = typed_part(of, lo, hi, step);
+        return raised() ? Any() : over(wp(part));
     },
     [](Object* of, snakehead::Bound lo, snakehead::Bound hi, Int step) {
         const Entered entered;
@@ -735,7 +733,7 @@ const snakehead::ListKind typed_kind{
 Any typed_over(Word w)
 {
     static std::unordered_set<std::string> texts;   // (a FieldList has the text alone; there are as many as types)
-    const FieldListW* const typed = typed_behind(w.p);
+    const RefPart* const typed = &ref_part(w.p);
     auto* const f = snakehead::make<snakehead::FieldList>();
     f->of = snakehead::stored_new(f, w.p);
     f->kind = &typed_kind;
@@ -870,7 +868,7 @@ Any dict_by_reference(Object* o) { return to_any(wp(o)); }
 Object* dict_behind(const Any&) { return nullptr; }
 bool typed_codes_dict(const Object*) { return false; }
 #endif
-const Object* list_behind_typed(const Object* of) { return of->type == &FieldListW::gc_type ? static_cast<const FieldListW*>(of)->of : of; }
+const Object* list_behind_typed(const Object* of) { return is_typed_ref(of) ? identity_of_list(of) : of; }
 
 static_assert(sizeof(ListObject<Word>) == sizeof(ListObject<Any>));
 // A list of the VM's becomes the runtime's list[Any]. What it held is in a list of the VM's meanwhile.

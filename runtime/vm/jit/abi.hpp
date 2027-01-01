@@ -45,14 +45,6 @@ struct L {
     std::size_t capacity;
 };
 
-// what an Any's reference to a typed list (FieldListW) says of it
-struct TypedRef {
-    const void* of;      // the list
-    const void* type;    // ... and its type while no copy of it is out: with another one its items are the runtime's to ask for
-    std::uint32_t plain; // what its items are as an Any's
-};
-constexpr std::uint32_t plain_other = 0, plain_int = 1, plain_float = 2, plain_str = 3, plain_object = 4;
-
 // an iterator of dynamic code (DynIter), as far as a step over a list reads it
 struct Walk {
     const void* type;

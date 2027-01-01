@@ -295,7 +295,7 @@ def listing(im: Image, f: Func) -> list[str]:
         elif op in ("BOX", "EQT", "LIN", "TOSTR", "REPR", "TRUTH", "DYNTO", "ORD", "NEWTUP", "DITEMS"):
             text += f"  {type_name(im, w[0] & 0x3FFFFFFF)}"
         elif op in ("LGETV", "LSETV", "LAPPENDV"):
-            text += f"  kind {w[0]}"
+            text += f"  kind {w[0]}" if w[0] < 1 << 31 else f"  {type_name(im, w[0] & 0x3FFFFFFF)} of Any"
         elif op in ("ANYIS", "UNBOX"):
             text += f"  {type_name(im, w[0]) if not c & 1 else im.classrefs[w[0]]}" + (f" where {w[1]}" if n == 2 else "")
         elif op in ("NEWEXC", "ISINST"):

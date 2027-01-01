@@ -26,8 +26,6 @@ static_assert(sizeof(F) == sizeof(Frame) && offsetof(F, fn) == offsetof(Frame, f
               && offsetof(F, jret) == offsetof(Frame, jret) && offsetof(F, mode) == offsetof(F, ret) + 2);
 static_assert(M_NEXT == 0 && sizeof(W) == sizeof(Word));
 static_assert(offsetof(TupleHead, n) == offsetof(VObj, nfields));
-static_assert(offsetof(FieldListW, own) == offsetof(FieldListW, of) + offsetof(TypedRef, type) && offsetof(FieldListW, plain) == offsetof(FieldListW, of) + offsetof(TypedRef, plain)
-              && FieldListW::Ints == plain_int && FieldListW::Floats == plain_float && FieldListW::Strs == plain_str && FieldListW::Objects == plain_object);
 static_assert(offsetof(Walk, src) == offsetof(DynIter, src) && offsetof(Walk, index) == offsetof(DynIter, index) && offsetof(Walk, kind) == offsetof(DynIter, kind)
               && offsetof(Walk, back) == offsetof(DynIter, back) && walks_sequence == DI_SEQ);
 static_assert(sizeof(BytesObject) == bytes_head && offsetof(BytesObject, size) == 8);
@@ -479,6 +477,9 @@ JH(h_lgetv)
     R[opA(ins)] = v;
     return 0;
 }
+// (LGETV and LSETV of an Any)
+JH(h_lget_any) { return item_of_any(R[opB(ins)], iv(R[opC(ins)]), im, ip[1] & ~any_list, &R[opA(ins)]) ? 0 : 1; }
+JH(h_lset_any) { return set_item_of_any(R[opA(ins)], iv(R[opB(ins)]), R[opC(ins)], im, ip[1] & ~any_list) ? 0 : 1; }
 JH(h_lsetv) { list_set_checked(R[opA(ins)].p, iv(R[opB(ins)]), R[opC(ins)]); return raised() ? 1 : 0; }
 JH(h_is) { R[opA(ins)] = wi(R[opB(ins)].u == R[opC(ins)].u || same_typebox(R[opB(ins)], R[opC(ins)])); return 0; }
 JH(h_newtup)
@@ -723,8 +724,8 @@ std::uint8_t boxes_of(const Func* f)
 }
 const Target* target_of(const VClass* c, const Func* f, bool box, bool convert)
 {
-    if (box)
-        (void)boxes_of(f);
+    if (box)   // (None, a str and an object are an Any's words as they are)
+        box = boxes_of(f) != box_same;
     const std::lock_guard<std::mutex> held(targets_lock);
     if (c != nullptr && snakehead::load(c->hides))   // (set by another thread since h_fill asked: hides() voids what is here, and no more after)
         return &no_target;
@@ -1403,19 +1404,6 @@ std::uint64_t h_arith(Word* R, Frame* fr)
     R[opA(ins)] = v;
     return 0;
 }
-// DAPPEND's and DPOP's (stencils.cpp)
-std::uint64_t h_typed_append(const Word* x) { return typed_ref_append(static_cast<const FieldListW*>(x[0].p), x[1]); }
-std::uint64_t h_any_pop(std::uint64_t x)
-{
-    Word b, out;
-    b.u = x;
-    if (is_typed_ref(b.p))
-        return typed_ref_pop(static_cast<const FieldListW*>(b.p), &out) ? out.u : 0;
-    const auto& items = static_cast<ListObject<Word>*>(b.p)->items;
-    if (items_locked || items.size() == 0 || items[items.size() - 1].u == 0)
-        return 0;
-    return list_at<Word>(b.p).pop().u;
-}
 // COMPARE_JUMP's: whether the comparison holds
 std::uint64_t h_holds(Word* R, std::uint32_t ins)
 {
@@ -2077,8 +2065,7 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
     case DOp::Neg: by_dyn(emit(ST_DNEG, pc)); wrote_t(a); return true;
     case DOp::Int: by_dyn(emit(ST_DINT, pc)); wrote_t(a); return true;
     case DOp::Len:
-        by_dyn(emit(ST_DLEN, pc));
-        pieces.back().v[H_OFS] = offsetof(FieldListW, of);
+        by_dyn(emit(now.in_t(b) ? ST_DLEN_T : ST_DLEN_M, pc));
         wrote_t(a);
         return true;
     case DOp::Truth:
@@ -2098,8 +2085,7 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
         emit(now.in_t(b) ? ST_DGETITEM_TM : now.in_t(c) ? ST_DGETITEM_MT : ST_DGETITEM_MM, pc).v[H_C] = reg(c);
         pieces.back().v[H_OFS] = align8(sizeof(VTuple));   // (tuple_class's field_offset, which the first tuple sets)
         by_dyn(pieces.back());
-        pieces.back().more = ST_TYPED_GET;
-        pieces.back().v[H_N2] = offsetof(FieldListW, of);
+        pieces.back().more = ST_LOOSE_GET;
         wrote_t(a);
         return true;
     case DOp::SetItem:
@@ -2108,8 +2094,7 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
             return true;
         }
         by_dyn(emit(ST_DSETITEM, pc));   // (a store while the collector marks too)
-        pieces.back().more = ST_TYPED_SET;
-        pieces.back().v[H_N2] = offsetof(FieldListW, of);
+        pieces.back().more = ST_LOOSE_SET;
         wrote_t(a);
         return true;
     case DOp::GetAttr:
@@ -2400,8 +2385,6 @@ void Compiler::instruction(std::uint32_t pc)
     case RESUME:
         if (const auto mode = static_cast<ResumeMode>(fn->code[pc + 1] & 0x7f); mode == M_FOR || mode == M_FORANY) {
             Piece& p = emit(ST_RESUME_FOR, pc);
-            p.more = ST_RESUME_TYPED;
-            p.v[H_N2] = offsetof(FieldListW, of);
             p.slow = ST_RESUME;
         } else {
             emit(ST_RESUME, pc);
@@ -2557,6 +2540,17 @@ void Compiler::instruction(std::uint32_t pc)
     case LLEN: emit(now.in_t(b) ? ST_LLEN_T : ST_LLEN_M, pc); wrote_t(a); break;
     case LGETV: {
         static constexpr StencilId s[] = {ST_LGET_I8, ST_LGET_U8, ST_LGET_I16, ST_LGET_U16, ST_LGET_I32, ST_LGET_U32, ST_LGET_F32};
+        if ((w & any_list) != 0) {
+            const bool t = now.in_t(b);
+            if (im->types[w & ~any_list].tag == T_INT) {
+                kept(emit(t ? ST_ITEM_INT_T : ST_ITEM_INT_M, pc), &h_lget_any);
+                wrote_t(a);
+            } else {
+                kept(emit(t ? ST_ITEM_FLOAT_T : ST_ITEM_FLOAT_M, pc), &h_lget_any, ST_KEEPF);
+                wrote_f(a);
+            }
+            break;
+        }
         const GcType* const type = narrow_type(w);
         if (type == nullptr) {
             helper(pc, &h_lgetv, a);
@@ -2571,6 +2565,11 @@ void Compiler::instruction(std::uint32_t pc)
     }
     case LSETV: {
         static constexpr StencilId s[] = {ST_LSET_8, ST_LSET_8, ST_LSET_16, ST_LSET_16, ST_LSET_32, ST_LSET_32, ST_LSET_F32};
+        if ((w & any_list) != 0) {
+            const bool t = now.in_t(a);
+            kept(emit(im->types[w & ~any_list].tag == T_INT ? (t ? ST_ITEM_SET_INT_T : ST_ITEM_SET_INT_M) : t ? ST_ITEM_SET_FLOAT_T : ST_ITEM_SET_FLOAT_M, pc), &h_lset_any, ST_KEEPS);
+            break;
+        }
         const GcType* const type = narrow_type(w);
         if (type == nullptr) {
             helper(pc, &h_lsetv, 256);
@@ -2772,9 +2771,9 @@ bool Compiler::run(FnCode* out)
 #endif
         case H_new: v = reinterpret_cast<std::uint64_t>(&h_new); break;
         case H_arith: v = reinterpret_cast<std::uint64_t>(&h_arith); break;
-        case H_typed_ref_type: v = reinterpret_cast<std::uint64_t>(&FieldListW::gc_type); break;
-        case H_typed_append: v = reinterpret_cast<std::uint64_t>(&h_typed_append); break;
-        case H_any_pop: v = reinterpret_cast<std::uint64_t>(&h_any_pop); break;
+        case H_loose_ints: v = reinterpret_cast<std::uint64_t>(&LooseList<Int>::gc_type); break;
+        case H_loose_floats: v = reinterpret_cast<std::uint64_t>(&LooseList<double>::gc_type); break;
+        case H_loose_refs: v = reinterpret_cast<std::uint64_t>(&LooseList<Object*>::gc_type); break;
         case H_holds: v = reinterpret_cast<std::uint64_t>(&h_holds); break;
         case H_resume: v = reinterpret_cast<std::uint64_t>(&h_resume); break;
         case H_suspend: v = reinterpret_cast<std::uint64_t>(&h_suspend); break;

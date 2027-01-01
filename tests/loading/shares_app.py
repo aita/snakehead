@@ -288,6 +288,110 @@ class Lists:
         return t, u, n
 
 
+class Ops:
+    def __init__(self) -> None:
+        self.ints: list[int] = [1, 2, 3]
+        self.floats: list[float] = [0.5, 1.5]
+        self.strs: list[str] = ["a", "b"]
+        self.total: int = 0
+
+    def get(self, i: int) -> int:
+        return self.ints[i]
+
+    def real(self, i: int) -> float:
+        return self.floats[i]
+
+    def put(self, i: int, x: int) -> None:
+        self.ints[i] = x
+
+    def put_real(self, i: int, x: float) -> None:
+        self.floats[i] = x
+
+    def add(self, x: int) -> None:
+        self.ints.append(x)
+
+    def take(self) -> int:
+        return self.ints.pop()
+
+    def move(self) -> None:
+        """Several changes in one: what is read after one is the list as it is then."""
+        self.ints.append(self.ints.pop() + 1)
+        self.ints[0] = len(self.ints)
+        self.ints.append(self.ints[0])
+
+    def text(self, s: str) -> str:
+        self.strs.append(s)
+        return self.strs.pop()
+
+    def size(self) -> int:
+        return len(self.ints) + len(self.floats) + len(self.strs)
+
+    def note(self, x: Any) -> None:
+        self.total += int(x)
+
+    def sums(self) -> int:
+        t = 0
+        for x in self.ints:
+            t += x
+        return t
+
+
+def each(xs: list[int], f: Callable[[int], None]) -> None:
+    for x in xs:
+        f(x)
+
+
+def singles(m: Any) -> None:
+    """One operation at a time, between loops that take the whole list."""
+    o = Ops()
+    m.hold(o.ints)
+    for n in range(300):
+        o.add(n)
+        o.put(n % 3, o.get(-1) + o.get(0))
+        if n % 50 == 0:
+            o.note(o.sums())
+            m.push(n)
+            o.move()
+        o.note(o.take())
+    print(o.total, o.size(), o.sums(), len(o.ints), o.ints[:5], m.same(o.ints, o.ints))
+    for i in (len(o.ints), -len(o.ints) - 1, 10 ** 30):
+        for f in (lambda: o.get(i), lambda: o.put(i, 1), lambda: o.real(i), lambda: o.put_real(i, 1.5)):
+            try:
+                print(f())
+            except IndexError as e:
+                print(type(e).__name__, e)
+    o.put(0, 2 ** 70)
+    o.add(-2 ** 62)
+    o.add(2 ** 47)
+    print(o.get(0), o.get(-2), o.take(), o.take(), o.ints[0] == 2 ** 70)
+    o.put_real(1, float("nan"))
+    o.put_real(0, 2.5)
+    print(o.real(0), o.real(1), o.text("z"), o.strs)
+
+    def again(x: int) -> None:
+        if len(o.ints) < 12:
+            o.add(o.get(1))
+
+    each(o.ints, again)
+    for x in o.ints[-3:]:
+        o.note(x)
+    for y in o.ints:
+        if len(o.ints) < 60:
+            o.add(len(o.ints))
+        o.note(1 if y else 0)
+    print(len(o.ints), o.take(), o.sums() > 0)
+    empty = Ops()
+    empty.ints.clear()
+    m.hold(empty.ints)
+    try:
+        empty.take()
+    except IndexError as e:
+        print(e)
+    m.push("s")
+    print(empty.ints, empty.size(), empty.ints.pop(), empty.ints)
+    m.drop()
+
+
 def misfits(m: Any) -> None:
     """Values that the hint of a list does not say: CPython looks at no hint."""
     o = Lists()
@@ -360,7 +464,7 @@ def main() -> None:
     fs: list[Callable[[Any], None]] = [var_in_dict, any_var, any_dict, inner, inner_kept, attr, module_gives, callback, appends, dict_of_module]
     for f in fs:
         f(m)
-    for f in (own, marked, hooks, others, misfits, typed):
+    for f in (own, marked, hooks, others, singles, misfits, typed):
         f(m)
     print(shares_api.store.xs)
 
