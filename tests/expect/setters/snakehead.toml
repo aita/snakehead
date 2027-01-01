@@ -1,0 +1,7 @@
+# The programs that stop in a host property's setter: the attrs test's host module and stub
+# (tests/hosts/attrs).
+
+[host]
+runner = "shapes::run_program"
+sources = ["../../hosts/attrs/shapes.cppm"]
+stubs = ["shapes.snkstub"]

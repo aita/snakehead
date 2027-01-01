@@ -56,11 +56,11 @@ list<Int> remainders(Int a, Int b);
 SNK_SMALL std::tuple<std::uint8_t, std::int32_t, std::uint32_t, std::uint64_t> widths(Int a, Int b);
 
 // L47: def shifted(a: int, n: int) -> int:
-SNK_SMALL Int shifted(Int a, Int n);
+SNK_SMALL std::int64_t shifted(Int a, Int n);
 
 // L51: def one_value(a: int) -> int:
 // The mask of a value on its own, held as a machine integer after it.
-SNK_SMALL Int one_value(Int a);
+SNK_SMALL std::int64_t one_value(Int a);
 
 // L58: def main() -> None:
 void main();

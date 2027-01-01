@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -52,36 +53,36 @@ export namespace snk::dynamic_fall_off {
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
 
     // L26: def __init__(self, v):
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     // L29: def get(self, want):
-    SNK_SMALL Optional<Int> get(Int want);
+    SNK_SMALL Optional<Int> get(std::int64_t want);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L5: def sign(x):
-SNK_SMALL Optional<str> sign(Int x);
+SNK_SMALL Optional<str> sign(std::int64_t x);
 
 // L12: def find(xs, y):
-Optional<Int> find(list<Int> xs, Int y);
+Optional<Int> find(list<Int> xs, std::int64_t y);
 
 // L18: def tried(s):
 Optional<Int> tried(str s);
 
 // L35: def inner(m):
 struct inner_closure_0 {
-    Int n;
+    std::int64_t n;
     Optional<Int> operator()(Int m);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L34: def outer(n):
-list<Optional<Int>> outer(Int n);
+list<Optional<Int>> outer(std::int64_t n);
 
 // dynamic_fall_off.py's top, which the initialisation runs.
 void snk_h_top();

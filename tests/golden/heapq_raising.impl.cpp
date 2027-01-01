@@ -47,9 +47,9 @@ bool Job::snk_u_ZuZult_Zu(Job* other)
 }
 
 // L22: def __init__(self, n: int, how: str = "") -> None:
-void Grows::init_(Int n, str how)
+void Grows::init_(std::int64_t n, str how)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
     this->how = py::stored<str>(this, how);
 }
 
@@ -196,44 +196,44 @@ void tried(str what)
 
 bool lambda_closure_5::operator()(Grows* left, Grows* right)
 {
-    SNK_DEF("<lambda>", 67, bool);  SNK_ROOTS(left);
+    SNK_DEF("<lambda>", 67, bool);
 
     // L67: heapq.heappush(held, Grows(n, how))
-    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(67);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK_GC(67);
     return _lt_1;
 }
 
 bool lambda_closure_6::operator()(Grows* left, Grows* right)
 {
-    SNK_DEF("<lambda>", 74, bool);  SNK_ROOTS(left);
+    SNK_DEF("<lambda>", 74, bool);
 
     // L74: heapq.heappop(held)
-    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(74);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK_GC(74);
     return _lt_1;
 }
 
 bool lambda_closure_7::operator()(Grows* left, Grows* right)
 {
-    SNK_DEF("<lambda>", 80, bool);  SNK_ROOTS(left);
+    SNK_DEF("<lambda>", 80, bool);
 
     // L80: heapq.heappushpop(held, Grows(n))
-    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(80);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK_GC(80);
     return _lt_1;
 }
 
 // L64: def grown(how: str, n: int) -> None:
-void grown(str how, Int n)
+void grown(str how, std::int64_t n)
 {
     SNK_DEF("grown", 64, void);
 
     list<Grows*> comp = list<Grows*>::to_fill();
-            SNK_ROOTS(how, n, comp, (str) print_arg0, (list<Grows*>) comp_2,
+            SNK_ROOTS(how, comp, (str) print_arg0, (list<Grows*>) comp_2,
                     (Grows*) _heappop_objects_1, (str) print_arg0_2, (list<Grows*>) comp_3,
                     (Grows*) _heappushpop_objects_1, (str) print_arg0_3);
     for (std::int64_t k = 0; k < 6; ) {  SNK_GC_POLL(65);
         const std::int64_t k_end_1 = py::range_block_end(k, 6, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
-            comp.append(py::init(py::make<Grows>(), py::small(k), ""));
+            comp.append(py::init(py::make<Grows>(), k, ""));
         }
     }
     heapq_raising::held.set_slice(nullptr, nullptr, comp);  SNK_DROP(comp); SNK_CHECK_GC(65);
@@ -254,7 +254,7 @@ void grown(str how, Int n)
     for (std::int64_t k_2 = 0; k_2 < 6; ) {  SNK_GC_POLL(71);
         const std::int64_t k_end_1_2 = py::range_block_end(k_2, 6, 1);
         for (; k_2 < k_end_1_2; k_2++) {  SNK_GC();
-            comp_2.append(py::init(py::make<Grows>(), py::small(k_2), ""));
+            comp_2.append(py::init(py::make<Grows>(), k_2, ""));
         }
     }
     heapq_raising::held.set_slice(nullptr, nullptr, comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(71);
@@ -278,7 +278,7 @@ void grown(str how, Int n)
     for (std::int64_t k_3 = 0; k_3 < 6; ) {  SNK_GC_POLL(77);
         const std::int64_t k_end_1_3 = py::range_block_end(k_3, 6, 1);
         for (; k_3 < k_end_1_3; k_3++) {  SNK_GC();
-            comp_3.append(py::init(py::make<Grows>(), py::small(k_3), ""));
+            comp_3.append(py::init(py::make<Grows>(), k_3, ""));
         }
     }
     heapq_raising::held.set_slice(nullptr, nullptr, comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(77);

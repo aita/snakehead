@@ -36,11 +36,6 @@
 // Snakehead subset, with type annotations; groupby's state in a class whose lists stand for
 // CPython's NULL pointers; tuples built with a helper, and slice assignment and for-else as plain
 // loops.
-module;
-
-#include <utility>
-#include "snakehead/check.hpp"
-
 module itertools;
 
 import snakehead;

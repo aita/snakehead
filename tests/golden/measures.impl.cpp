@@ -5,7 +5,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A module of tests/modules/shelf found through its snakehead.build's paths= (PYTHONPATH under
+// A module of tests/modules/shelf found through its snakehead.toml's paths= (PYTHONPATH under
 // CPython).
 module;
 

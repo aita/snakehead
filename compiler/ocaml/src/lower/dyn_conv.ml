@@ -77,6 +77,7 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   (* a typed list: the list itself, by reference *)
   | TList e when (match e with TInt | TFloat | TBool | TStr | TBytes | TByteArray | TClass _ | TOptional (TClass _) | TTuple _ | TList _ | TEnum _ | TTupleOf TAny -> box_text e "" <> None | _ -> false) ->
     Some (list_text e c)
+  | TTraceback | TOptional TTraceback -> Some ("snakehead::box(static_cast<const snakehead::Object*>(" ^ c ^ "))")
   | TClass k when value_boxes k -> Some ("snakehead::box(" ^ c ^ ")")   (* (in a box, a copy) *)
   | (TClass k | TOptional (TClass k)) when not k.value && not field -> Some ("snakehead::box(" ^ c ^ ")")
   | (TClass k | TOptional (TClass k)) when not k.value && not k.cbuiltin && k.chost = None && k.tparams = [] ->
@@ -89,10 +90,10 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   | (TTupleOf e | TOptional (TTupleOf e)) when parts [ e ] && (not field || by_reference e) -> boxed c
   | TUnion ts when parts (List.filter (fun t -> t <> TNone) ts) && (not field || List.for_all by_reference ts) -> boxed c
   (* a generator: an iterator of dynamic code over its values *)
-  | TGen (e, TAny, _) when not field && (e = TAny || parts [ e ]) -> Some ("snakehead::dyn::from_generator(" ^ c ^ ")")
-  | TGen (e, s, _) when not field && s <> TNone && (e = TAny || parts [ e ]) && !sent_text s "v" <> None ->
+  | TGen (e, TAny, _) when not field && (e = TAny || e = TNone || parts [ e ]) -> Some ("snakehead::dyn::from_generator(" ^ c ^ ")")
+  | TGen (e, s, _) when not field && s <> TNone && (e = TAny || e = TNone || parts [ e ]) && !sent_text s "v" <> None ->
     Some (Printf.sprintf "snakehead::dyn::from_generator(%s, [](const snakehead::Any& v) -> %s { return %s; })" c (cty s) (Option.get (!sent_text s "v")))
-  | (TIter e | TGen (e, _, _)) when not field && (e = TAny || parts [ e ]) -> Some ("snakehead::dyn::from_iterator(" ^ c ^ ")")
+  | (TIter e | TGen (e, _, _)) when not field && (e = TAny || e = TNone || parts [ e ]) -> Some ("snakehead::dyn::from_iterator(" ^ c ^ ")")
   | TLiteral (b, _) -> box_text ~field b c
   | TType _ when not field -> Some ("snakehead::Any::of_type(" ^ c ^ ")")
   | TFunc _ when !callables -> !function_box t c
@@ -155,6 +156,7 @@ let rec to_text (t : ty) (v : string) =
     Some (Printf.sprintf "snakehead::dyn::to_union<%s>(snakehead::dyn::fspath(%s), %s)" (cty t) v (c_string (ty_name t)))
   | (TClass k | TOptional (TClass k)) when not k.value && not k.cbuiltin && k.chost = None && not (is_protocol k) ->
     Some (Printf.sprintf "snakehead::dyn::to_object<%s>(%s, %b)" (cls_cpp k) v (match t with TOptional _ -> true | _ -> false))
+  | TTraceback | TOptional TTraceback -> Some (Printf.sprintf "snakehead::dyn::traceback_of(%s, %b)" v (t <> TTraceback))
   (* raise x of an Any *)
   | (TClass k | TOptional (TClass k)) when k.cbuiltin && k.cname = "BaseException" ->
     Some (Printf.sprintf "snakehead::dyn::to_object<snakehead::BaseException>(%s, %b)" v (match t with TOptional _ -> true | _ -> false))
@@ -351,11 +353,12 @@ let () = function_box := fun t c ->
   | _ -> None
 
 (* Whether objects of [c] keep the attributes set after __init__ in [c]'s own dyn_attrs_: the first class of dynamic code
-   in a chain of plain classes and exceptions (no dataclass that is frozen or has slots, not all with __slots__), as Vmgen.carries_attrs. *)
+   in a chain of plain classes and exceptions (no dataclass that is frozen or has slots, not all with __slots__), as Vmgen.carries_attrs. Not one
+   that never has any (Semantic.Extras). *)
 let rec carries_extras (c : cls) =
   let rec plain (c : cls) = match c.base with
     | None -> true
     | Some b when b.cbuiltin -> subclass b Semantic.Exceptions.base_exc
     | Some b -> b.chost = None && b.tparams = [] && b.targs = [] && not (carries_extras b) && plain b in
   Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && not (c.dataclass && (c.frozen || c.dslots)) && c.tparams = [] && c.chost = None
-  && Semantic.Decl.family_has_dict c && plain c
+  && Semantic.Decl.family_has_dict c && plain c && not (Semantic.Extras.never c)

@@ -1,0 +1,4 @@
+# A program without files, as one that runs under a host has none unless it asks.
+
+[build]
+files = false

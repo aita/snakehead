@@ -119,12 +119,13 @@ let definite_assignment ~again (p : program) =
 (* A call that returns None as an operand (`print(xs.remove(x))`, `str(f())`): C++ has no
    value of a void call, and mypy rejects it too (func-returns-value). Only as a statement,
    or as what a function returning None returns (a lambda's body). After the restrictions,
-   whose messages say more of the cases they know (a raising call, a re-entering host call). *)
-let none_values (m : module_) =
+   whose messages say more of the cases they know (a raising call, a re-entering host call). The first is the error; those after it in
+   dynamic code are noted with it, so that one more load of the program answers all of them (Front.load_program). *)
+let none_places (m : module_) =
+  let found = ref [] in
   let returns_none (x : expr) = match x.e with Call _ | CallValue _ | Comp _ -> x.ty = TNone | _ -> false in
   let rec operand (x : expr) =
-    if returns_none x then
-      Syntax.Diag.error x.loc "this call returns None, which is not a value: make the call a statement of its own";
+    if returns_none x then found := (!Syntax.Diag.file, x.loc) :: !found;
     List.iter operand (children x)
   in
   let top (x : expr) = if returns_none x then List.iter operand (children x) else operand x in
@@ -139,7 +140,17 @@ let none_values (m : module_) =
       | IClass c -> List.iter (fun me -> body me.mbody) c.methods
       | IConst _ | IEnum _ -> ()) m.items;
   List.iter (fun ((f : func), _) -> body f.body) m.closures;
-  List.iter (fun ((f : func), _) -> body f.body) m.method_closures
+  List.iter (fun ((f : func), _) -> body f.body) m.method_closures;
+  List.rev !found
+
+let refuse_none_values = function
+  | [] -> ()
+  | (file, loc) :: others ->
+    let message = "this call returns None, which is not a value: make the call a statement of its own" in
+    List.iter (fun (file, loc) -> if Anys.ours file then Anys.fail file loc message) others;
+    Syntax.Diag.file := file;
+    Syntax.Diag.error loc "%s" message
+let none_values (m : module_) = refuse_none_values (none_places m)
 
 (* The types that generic code hashes: a type parameter that is a dict key or a set element in a
    generic function or class (in its signature, its fields, its bodies) must stand for a hashable type
@@ -447,7 +458,7 @@ let cpython_diffs (p : program) =
         | _, None -> true)
     && (match base with Some f -> f < 0.0 | None -> true) in
   let row5 loc =
-    may loc ~hint:"use math.sqrt() or math.pow(), which raise ValueError as CPython's do, or test the base first"
+    if not (Syntax.Complex_forms.in_copy loc) then may loc ~hint:"use math.sqrt() or math.pow(), which raise ValueError as CPython's do, or test the base first"
       "a negative float to a fractional power is a nan, where CPython gives a complex number (SPEC.md 4.3 row 5)" in
   let rec has_str = function
     | TStr -> true
@@ -587,6 +598,7 @@ let analyse_once ~trial ~again (p : program) =
   Jobs_check.program p;
   Unset.classes p;
   Cdata_views.program p;
+  if not again then Relations.forget_starts ();   (* (what the calls of another program say) *)
   Relations.program p ~again ~text:Ranges.source_text;
   Effects.raises_and_fails p;
   Escape.run p ~is_recursive:(function `F f -> Effects.is_recursive_func f | `M m -> Effects.is_recursive_meth m)
@@ -607,8 +619,10 @@ let analyse_once ~trial ~again (p : program) =
   (* before the lowering reads the C++ names: a generator's fields must differ *)
   List.iter Cpp_shape.unique_generator_locals (program_funcs p);
   Levels.compute p;
+  Extras.program p;
+  Direct_fns.program p;
   judged Restrictions.program;
-  List.iter (fun (m : module_) -> enter_mod m.mod_name; none_values m) p.modules;
+  refuse_none_values (List.concat_map (fun (m : module_) -> enter_mod m.mod_name; none_places m) p.modules);
   cpython_diffs p
   end
 

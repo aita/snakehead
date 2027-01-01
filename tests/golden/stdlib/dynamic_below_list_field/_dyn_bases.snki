@@ -1,6 +1,6 @@
 snakehead-interface 1
 module _dyn_bases (../../stdlib/_dyn_bases.py)
-imports _dyn_collections
+imports _dyn_collections _dyn_slice
 class DictObject(_dyn_collections.DictBase): heap
   def __init__(_dyn_args: tuple[Any, ...], _dyn_kwds: dict[str, Any]) -> None: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes _dyn_args, _dyn_kwds
   def _snk_own() -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
@@ -56,5 +56,5 @@ class ListObject: heap
   def sort(key: Any, reverse: Any) -> None: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes key, reverse
   def reverse() -> None: may raise AttributeError, TypeError; noalloc
   def copy() -> Any: may raise AttributeError; may allocate
-def $init() -> None: may allocate
-cpp-interface afb4f8f7d120052a9223a97b6797e3ae
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+cpp-interface 801132167a3d2f67c0668d7d86dc7e51

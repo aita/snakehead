@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (* The variables of a program that the modules it loads while it runs may set (`api.LIMIT = 5`): those of the modules that
-   build(register=...) names (docs/design/loading.md, 3).
+   modules in [exports] names (docs/design/loading.md, 3).
 
    Each gets a function in its module, which no one but the loader calls:
 

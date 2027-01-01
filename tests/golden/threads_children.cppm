@@ -10,6 +10,7 @@
 // for by them all.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -59,11 +60,11 @@ export namespace snk::threads_children {
 struct Runs : ::snk::threading::Thread {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int who{};
+    std::int64_t who{};
     Int right{};
 
     // L10: def __init__(self, who: int) -> None:
-    SNK_SMALL void init_(Int who);
+    SNK_SMALL void init_(std::int64_t who);
 
     // L15: def run(self) -> None:
     void run() override;
@@ -88,7 +89,7 @@ struct Waits : ::snk::threading::Thread {
 };
 
 // L34: def garbage(turns: int) -> int:
-Int garbage(Int turns);
+Int garbage(std::int64_t turns);
 
 // L45: def main() -> None:
 void main();

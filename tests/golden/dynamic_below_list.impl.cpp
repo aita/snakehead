@@ -31,11 +31,11 @@ constexpr const char* snk_file_ = "dynamic_below_list.py";
 // L5: class D(dict):
 SNK_SMALL ::snk::_dyn_bases::DictObject* D::snk_h_new_1_DictObject_0()
 {
-    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);  SNK_ROOTS((D*) d_1);
+    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);
 
     // L5: class D(dict): pass
     D* d_1 = py::init_rooted(py::make<D>(), tuple_of<Any>(), dict<str, Any>());
-            SNK_KEEP(d_1); SNK_CHECK_GC(5);
+            SNK_CHECK(5); SNK_GC_WITH(d_1);
     return d_1;
 }
 
@@ -196,7 +196,7 @@ void snk_h_top()
     py::stack<L> l_obj_2;  SNK_KEEP(l_obj_2);
     py::stack<L> l_obj_3;  SNK_KEEP(l_obj_3);
     py::stack<L> l_obj_4;  SNK_KEEP(l_obj_4);
-    ::snk::_dyn_bases::snk_h_init();  SNK_GC();
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK_GC(3);
     dynamic_below_list::a = py::stored_global<Any>(py::dyn::unbound());
     dynamic_below_list::m = py::stored_global<Any>(py::dyn::unbound());
     dynamic_below_list::d = py::stored_global<Any>(py::dyn::unbound());

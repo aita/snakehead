@@ -88,7 +88,6 @@ void snk_h_top()
     dynamic_hasattr_every::snk_u_Zudyncls_BelowZd_x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_hasattr_every::snk_u_Zudyncls_SlotsZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) o, (Any) o_1);
     dynamic_hasattr_every::snk_u_Zudyncls_BelowZd_x = py::stored_global<Any>(py::box(Int(3)));
             SNK_GC();
     dynamic_hasattr_every::snk_u_Zudyncls_SlotsZd_ZuZuslots_Zu =
@@ -119,28 +118,27 @@ void snk_h_top()
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"numbers", nullptr, 0}; return &info; }(),
             [](const fn<Iterator<Int>*()>& f, [[maybe_unused]] const Any* a) -> Any {
-             return py::dyn::from_iterator(f()); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
+             return py::dyn::from_iterator(f()); });  SNK_CHECK(33); SNK_GC_WITH(tmp_1);
     dynamic_hasattr_every::shown<std::tuple<str, str, str, str, str, str, str>>(tmp_1,
             std::tuple<str, str, str, str, str, str, str>{"__name__", "__call__", "__code__",
-            "__defaults__", "__closure__", "__iter__", "name"});  SNK_DROP(tmp_1); SNK_CHECK(33);
+            "__defaults__", "__closure__", "__iter__", "name"});  SNK_CHECK(33);
     // L34: shown(Plain().m, ("__self__", "__func__", "__name__", "__call__", "__len__"))
     Any tmp_2 = py::dyn::getattr(site_m_1, py::box(py::make<Plain>()));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(34);
+            SNK_CHECK(34); SNK_GC_WITH(tmp_2);
     dynamic_hasattr_every::shown<std::tuple<str, str, str, str, str>>(tmp_2,
             std::tuple<str, str, str, str, str>{"__self__", "__func__", "__name__", "__call__",
-            "__len__"});  SNK_DROP(tmp_2); SNK_CHECK(34);
+            "__len__"});  SNK_CHECK(34);
     // L35: shown(numbers(), ("send", "__next__", "__iter__", "__name__", "__len__"))
-    Any o = py::dyn::from_iterator(py::make<dynamic_hasattr_every::numbers>());
-            SNK_KEEP(o); SNK_GC();
+    Any o = py::dyn::from_iterator(py::make<dynamic_hasattr_every::numbers>());  SNK_GC_WITH(o);
     dynamic_hasattr_every::shown<std::tuple<str, str, str, str, str>>(o,
             std::tuple<str, str, str, str, str>{"send", "__next__", "__iter__", "__name__",
-            "__len__"});  SNK_DROP(o); SNK_CHECK(35);
+            "__len__"});  SNK_CHECK(35);
     // L36: shown(ValueError("a"), ("args", "__cause__", "__context__", "__traceback__",
     //         "__class__", "code"))
-    Any o_1 = py::box(py::exception_with<ValueError>(py::box(str("a"))));  SNK_KEEP(o_1); SNK_GC();
+    Any o_1 = py::box(py::exception_with<ValueError>(py::box(str("a"))));  SNK_GC_WITH(o_1);
     dynamic_hasattr_every::shown<std::tuple<str, str, str, str, str, str>>(o_1,
             std::tuple<str, str, str, str, str, str>{"args", "__cause__", "__context__",
-            "__traceback__", "__class__", "code"});  SNK_DROP(o_1); SNK_CHECK(36);
+            "__traceback__", "__class__", "code"});  SNK_CHECK(36);
     dynamic_hasattr_every::shown<std::tuple<str, str, str>>(Any(),
             std::tuple<str, str, str>{"__class__", "__bool__", "x"});  SNK_CHECK_GC(37);
 }
@@ -176,20 +174,20 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Plain::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Plain::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Plain, "Plain", "__main__");
+const py::GcType Plain::gc_type{sizeof(Plain), nullptr, nullptr, false, 0, &Plain::descriptor};
+const py::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
+        py::type_id("__main__", "Plain"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Plain>};
 
 void Below::trace_fields(py::Tracer& t) const
 {
     Plain::trace_fields(t);
 }
 
-const py::GcType Below::gc_type{sizeof(Below), &py::trace_object<Below>, Plain::gc_type.finalize,
-        false, 0, &Below::descriptor};
+const py::GcType Below::gc_type{sizeof(Below), nullptr, Plain::gc_type.finalize, false, 0,
+        &Below::descriptor};
 const py::Descriptor Below::descriptor{"Below", &Plain::descriptor, &Below::gc_type, "__main__",
         py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Below>, 1, py::ancestors<Plain>};
@@ -214,8 +212,7 @@ static const py::dyn::Method snk_dyn_Plain_methods_[] = {
          return py::box(static_cast<Plain*>(o)->m()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Plain_{&Plain::descriptor, nullptr, 0,
-        snk_dyn_Plain_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Plain*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Plain_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Plain>())); }, "Plain", 0, nullptr, 0,
         &py::dyn::clone_object<Plain>};

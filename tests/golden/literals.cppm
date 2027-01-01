@@ -109,10 +109,10 @@ struct Job : Object {
 };
 
 // L20: def speed(m: Literal["fast", "slow"]) -> int:
-SNK_SMALL Int speed(str m);
+SNK_SMALL std::int64_t speed(str m);
 
 // L29: def pick(n: int) -> Literal["fast", "slow"]:
-SNK_SMALL str pick(Int n);
+SNK_SMALL str pick(std::int64_t n);
 
 // L35: def shade(c: Color) -> str:
 SNK_SMALL str shade(Color c);

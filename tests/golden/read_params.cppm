@@ -443,9 +443,9 @@ template <class S, class T> list<std::pair<S, T>> snk_h_ov8_pairs(Iterator<S>* x
 // L36: def middle[T: Ordered](xs: Sequence[T]) -> T:
 template <class T> SNK_SMALL T middle(list<T> xs)
 {
-    SNK_DEF("middle", 36, T);  SNK_ROOTS((list<T>) s);
+    SNK_DEF("middle", 36, T);
 
-    list<T> s = py::sorted(xs, false);  SNK_KEEP(s); SNK_GC();
+    list<T> s = py::sorted(xs, false);  SNK_GC_WITH(s);
     // L38: return s[len(s) // 2]
     T item_1 = py::unfilled<T>();
     SNK_REQUIRE(s.item(py::floordiv64(py::len(s).value(), 2), item_1), 38);
@@ -455,9 +455,9 @@ template <class T> SNK_SMALL T middle(list<T> xs)
 // L36: def middle[T: Ordered](xs: Sequence[T]) -> T:
 template <class T> T snk_h_ov1_middle(tuple_of<T> xs)
 {
-    SNK_DEF("middle", 36, T);  SNK_ROOTS((list<T>) s);
+    SNK_DEF("middle", 36, T);
 
-    list<T> s = py::sorted(xs, false);  SNK_KEEP(s); SNK_GC();
+    list<T> s = py::sorted(xs, false);  SNK_GC_WITH(s);
     // L38: return s[len(s) // 2]
     T item_1 = py::unfilled<T>();
     SNK_REQUIRE(s.item(py::floordiv64(py::len(s).value(), 2), item_1), 38);
@@ -533,10 +533,10 @@ str snk_h_ov1_words(tuple_of<str> xs, str sep = "-");
 str snk_h_ov2_words(Iterator<str>* xs, str sep = "-");
 
 // L71: def count(xs: Iterable[int], keep: Callable[[int], bool]) -> int:
-Int count(list<Int> xs, fn<bool(Int)> keep);
+std::int64_t count(list<Int> xs, fn<bool(Int)> keep);
 
 // L71: def count(xs: Iterable[int], keep: Callable[[int], bool]) -> int:
-Int snk_h_ov1_count(tuple_of<Int> xs, fn<bool(Int)> keep);
+std::int64_t snk_h_ov1_count(tuple_of<Int> xs, fn<bool(Int)> keep);
 
 // L71: def count(xs: Iterable[int], keep: Callable[[int], bool]) -> int:
 Int snk_h_ov2_count(Iterator<Int>* xs, fn<bool(Int)> keep);

@@ -4,7 +4,7 @@
 
     python tests/given_out_test.py [--snakehead EXE]
 
-- `snakehead build --vm` of a program with build(register=...) writes the file: the public names of the registered modules, with what they take.
+- `snakehead build --vm` of a program with modules in [exports] writes the file: the public names of the registered modules, with what they take.
 - Each wrong module of WRONG is an error at the place where it asks for what the program does not give; without --against it compiles.
 - The plug-ins of tests/loading that go with a program are without an error against it, and RIGHT is; their images are the same with
   the file and without.
@@ -131,7 +131,7 @@ def main() -> int:
 
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
-        for name, text in (("api.py", API), ("app.py", APP), ("deep.py", DEEP), ("snakehead.build", 'build(register=["api", "deep"])\n')):
+        for name, text in (("api.py", API), ("app.py", APP), ("deep.py", DEEP), ("snakehead.toml", '[exports]\nmodules = ["api", "deep"]\n')):
             (d / name).write_text(text)
         code, said = run("build", "--vm", "app.py", "-o", "app.shbc", cwd=d)
         if code != 0:
@@ -164,7 +164,7 @@ def main() -> int:
         count = 0
         for app in ("derive", "given"):
             out = d / f"{app}.shbc"
-            code, said = run("build", "--vm", str(LOADING / f"{app}_app.py"), "--project", str(LOADING / f"{app}.build"), "-o", str(out), cwd=ROOT)
+            code, said = run("build", "--vm", str(LOADING / f"{app}_app.py"), "--project", str(LOADING / f"{app}.toml"), "-o", str(out), cwd=ROOT)
             if code != 0:
                 failed.append(f"{app}_app.py: {said}")
                 continue

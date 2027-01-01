@@ -41,11 +41,11 @@ SNK_SMALL void Node::init_(str name)
 // L21: def describe(self) -> str:
 SNK_SMALL str Node::describe()
 {
-    SNK_DEF("describe", 21, str);  SNK_ROOTS(this, (str) tmp_1);
+    SNK_DEF("describe", 21, str);  SNK_ROOTS(this);
 
     if (this->next != none) {
         // L23: return self.name + "->" + self.next.name
-        str tmp_1 = this->name;  SNK_KEEP(tmp_1);
+        str tmp_1 = this->name;
         SNK_REQUIRE(py::not_none_attr_ok(this->next, "name"), 23);
         return py::format(tmp_1, "->", py::not_none(this->next)->name);
     }

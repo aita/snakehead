@@ -24,7 +24,7 @@ f 51 85 18 show
 126 29 print(seen[0], g, seen[1])
 f 89 135 1 <module>
 139 4 g = None
-g 183
-184 4 g = None
-g 187
-188 4 g = None
+g 182
+183 4 g = None
+g 186
+187 4 g = None

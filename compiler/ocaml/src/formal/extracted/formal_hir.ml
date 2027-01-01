@@ -42701,9 +42701,23 @@ let rec local_of = function
 | EMeet (_, a) -> local_of a
 | _ -> None
 
-(** val cut_of : cmp -> range -> range **)
+(** val cut_apart : range -> Big_int_Z.big_int -> range **)
 
-let cut_of o r =
+let cut_apart mine n0 =
+  { lo =
+    (match mine.lo with
+     | Fin0 l ->
+       if Z.eqb l n0 then Fin0 (Z.add n0 Big_int_Z.unit_big_int) else NegInf
+     | _ -> NegInf);
+    hi =
+    (match mine.hi with
+     | Fin0 h ->
+       if Z.eqb h n0 then Fin0 (Z.sub n0 Big_int_Z.unit_big_int) else PosInf
+     | _ -> PosInf) }
+
+(** val cut_of : cmp -> range -> range -> range **)
+
+let cut_of o mine r =
   match o with
   | CLt ->
     { lo = NegInf; hi =
@@ -42712,7 +42726,13 @@ let cut_of o r =
   | CGt -> { lo = (badd r.lo (Fin0 Big_int_Z.unit_big_int)); hi = PosInf }
   | CGe -> { lo = r.lo; hi = PosInf }
   | CEq -> r
-  | CNe -> none
+  | CNe ->
+    (match r.lo with
+     | Fin0 l ->
+       (match r.hi with
+        | Fin0 h -> if Z.eqb l h then cut_apart mine l else none
+        | _ -> none)
+     | _ -> none)
 
 (** val turned : cmp -> cmp **)
 
@@ -42736,13 +42756,13 @@ let opposite = function
 (** val facts_of : cmp -> exp -> exp -> range -> range -> fact0 list **)
 
 let facts_of o a b ra rb =
-  let one = fun x o' other r ->
+  let one = fun x o' other mine r ->
     match local_of x with
     | Some v ->
-      { fv = v; fr = (cut_of o' r); fds = (v :: (locals other)) } :: []
+      { fv = v; fr = (cut_of o' mine r); fds = (v :: (locals other)) } :: []
     | None -> []
   in
-  app (one a o b rb) (one b (turned o) a ra)
+  app (one a o b ra rb) (one b (turned o) a rb ra)
 
 (** val cut : fact0 list -> int -> range -> range **)
 

@@ -22,7 +22,7 @@ import snakehead;
 namespace snk::super_init_skipped {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::str;
+using py::Object, py::str;
 
 }  // namespace snk::super_init_skipped
 
@@ -32,12 +32,12 @@ export namespace snk::super_init_skipped {
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     str label{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L9: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L14: def describe(self) -> str:
     virtual str describe();
@@ -52,7 +52,7 @@ struct Maybe : Base {
     bool ready{};
 
     // L19: def __init__(self, n: int, ready: bool) -> None:
-    SNK_SMALL void init_(Int n, bool ready);
+    SNK_SMALL void init_(std::int64_t n, bool ready);
 
     // L24: def describe(self) -> str:
     SNK_SMALL str describe() override;
@@ -64,10 +64,10 @@ struct Maybe : Base {
 struct Retry : Base {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int tries{};
+    std::int64_t tries{};
 
     // L29: def __init__(self, tries: int) -> None:
-    void init_(Int tries);
+    void init_(std::int64_t tries);
 
     // L34: def describe(self) -> str:
     SNK_SMALL str describe() override;

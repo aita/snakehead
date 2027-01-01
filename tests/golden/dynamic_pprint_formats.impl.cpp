@@ -90,11 +90,11 @@ SNK_SMALL Any bad_not(Any x, Any c)
 
 Any lambda_closure_0::operator()(Any object, Any context, Any maxlevels, Any level)
 {
-    SNK_DEF("<lambda>", 46, Any);  SNK_ROOTS((Any) tmp_2);
+    SNK_DEF("<lambda>", 46, Any);
 
     // L46: ("X" if level else "XX", True, False)
     bool tmp_1 = py::dyn::truth(level);  SNK_CHECK_GC(46);
-    Any tmp_2 = py::box(tmp_1 ? str("X") : str("XX"));  SNK_KEEP(tmp_2); SNK_GC();
+    Any tmp_2 = py::box(tmp_1 ? str("X") : str("XX"));  SNK_GC_WITH(tmp_2);
     return py::box(std::tuple<Any, Any, Any>{tmp_2, py::box(true), py::box(false)});
 }
 

@@ -26,9 +26,9 @@ using py::BaseException, py::Exception, py::Generator, py::Int, py::Object, py::
 
 export namespace snk::exception_branches {
 
-Int say(Int n);
+std::int64_t say(std::int64_t n);
 void throws(ValueError* e);
-Int deep(dict<Int, Int> d, Int k);
+Int deep(dict<Int, Int> d, std::int64_t k);
 
 // L8: class Own(Exception):
 struct Own : Exception {
@@ -61,10 +61,10 @@ struct Made : Exception {
 struct Key : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L23: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L26: def __hash__(self) -> int:
     Int hash_();
@@ -174,55 +174,55 @@ struct gives final : Generator<Int, py::NoneType, py::NoneType> {
 SNK_SMALL str handled();
 
 // L40: def key(d: dict[int, int], k: int) -> int:
-Int key(dict<Int, Int> d, Int k);
+Int key(dict<Int, Int> d, std::int64_t k);
 
 // L53: def names(d: dict[str, str], k: str) -> str:
 str names(dict<str, str> d, str k);
 
 // L60: def pairs(d: dict[tuple[int, str], float], a: int, b: str) -> float:
-double pairs(dict<std::pair<Int, str>, double> d, Int a, str b);
+double pairs(dict<std::pair<Int, str>, double> d, std::int64_t a, str b);
 
 // L67: def count(words: list[str]) -> dict[str, int]:
 dict<str, Int> count(list<str> words);
 
 // L77: def nested(d: dict[int, dict[str, int]], k: int, s: str) -> int:
-Int nested(dict<Int, dict<str, Int>> d, Int k, str s);
+Int nested(dict<Int, dict<str, Int>> d, std::int64_t k, str s);
 
 // L85: def item(xs: list[int], i: int) -> int:
-Int item(list<Int> xs, Int i);
+Int item(list<Int> xs, std::int64_t i);
 
 // L92: def store(xs: list[int], i: int) -> int:
-Int store(list<Int> xs, Int i);
+Int store(list<Int> xs, std::int64_t i);
 
 // L101: def letters(s: str, i: int) -> str:
-str letters(str s, Int i);
+str letters(str s, std::int64_t i);
 
 // L108: def octets(b: bytes, i: int) -> int:
-Int octets(bytes b, Int i);
+std::int64_t octets(bytes b, std::int64_t i);
 
 // L115: def many(t: tuple[int, ...], i: int) -> int:
-Int many(tuple_of<Int> t, Int i);
+Int many(tuple_of<Int> t, std::int64_t i);
 
 // L122: def far(xs: list[int], i: int) -> str:
-str far_(list<Int> xs, Int i);
+str far_(list<Int> xs, std::int64_t i);
 
 // L130: def share(a: int, b: int) -> int:
-Int share(Int a, Int b);
+std::int64_t share(std::int64_t a, std::int64_t b);
 
 // L137: def part(a: float, b: float) -> float:
 double part(double a, double b);
 
 // L144: def raised(n: int) -> int:
-Int raised(Int n);
+std::int64_t raised(std::int64_t n);
 
 // L173: def order(d: dict[int, int], k: int) -> int:
-Int order(dict<Int, Int> d, Int k);
+Int order(dict<Int, Int> d, std::int64_t k);
 
 // L180: def say(n: int) -> int:
-SNK_SMALL Int say(Int n);
+SNK_SMALL std::int64_t say(std::int64_t n);
 
 // L185: def constructed(i: int) -> str:
-str constructed(Int i);
+str constructed(std::int64_t i);
 
 // L196: def digits(n: int) -> str:
 str digits(Int n);
@@ -234,7 +234,7 @@ str of_errno();
 str first_clause(dict<Int, Int> d, list<Int> xs);
 
 // L223: def keyed(d: dict[Key, int], n: int) -> int:
-Int keyed(dict<Key*, Int> d, Int n);
+Int keyed(dict<Key*, Int> d, std::int64_t n);
 
 // L231: def seen(d: dict[int, int]) -> None:
 void seen(dict<Int, Int> d);
@@ -249,13 +249,13 @@ void held(dict<Int, Int> d);
 void throws(ValueError* e);
 
 // L299: def last(d: dict[int, int], k: int) -> int:
-Int last(dict<Int, Int> d, Int k);
+Int last(dict<Int, Int> d, std::int64_t k);
 
 // L312: def inner_finally(d: dict[int, int], k: int) -> int:
-Int inner_finally(dict<Int, Int> d, Int k);
+Int inner_finally(dict<Int, Int> d, std::int64_t k);
 
 // L333: def managed(d: dict[int, int], k: int) -> int:
-Int managed(dict<Int, Int> d, Int k);
+Int managed(dict<Int, Int> d, std::int64_t k);
 
 // L349: def looped(d: dict[int, int]) -> int:
 Int looped(dict<Int, Int> d);
@@ -264,29 +264,29 @@ Int looped(dict<Int, Int> d);
 Int comprehended(dict<Int, Int> d, list<Int> ks);
 
 // L379: def either(d: dict[int, int], k: int) -> int:
-Int either(dict<Int, Int> d, Int k);
+std::int64_t either(dict<Int, Int> d, std::int64_t k);
 
 // L389: def add() -> None:
 struct add_closure_0 {
     py::Cell<Int>* t;
     dict<Int, Int> d;
-    Int k;
+    std::int64_t k;
     void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L386: def closure(d: dict[int, int], k: int) -> int:
-Int closure(dict<Int, Int> d, Int k);
+Int closure(dict<Int, Int> d, std::int64_t k);
 
 // L401: def below(d: dict[int, int], k: int) -> int:
-Int below(dict<Int, Int> d, Int k);
+Int below(dict<Int, Int> d, std::int64_t k);
 
 // L408: def deep(d: dict[int, int], k: int) -> int:
-SNK_SMALL Int deep(dict<Int, Int> d, Int k);
+SNK_SMALL Int deep(dict<Int, Int> d, std::int64_t k);
 
 // L412: def tail(d: dict[int, int], k: int) -> None:
-void tail(dict<Int, Int> d, Int k);
+void tail(dict<Int, Int> d, std::int64_t k);
 
 // L421: def main() -> None:
 void main();

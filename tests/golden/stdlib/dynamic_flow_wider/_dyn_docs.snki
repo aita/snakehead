@@ -1,0 +1,5 @@
+snakehead-interface 1
+module _dyn_docs (../../stdlib/_dyn_docs.py)
+imports _dyn_class_parts
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Known, Below, Low; may allocate
+cpp-interface 292d0b088481c1b5f45fdd6caecea6f1

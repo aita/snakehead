@@ -9,6 +9,7 @@
 //         its own.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -27,7 +28,7 @@ using py::operator*;
 export namespace snk::infer_empty_for_optional {
 
 // L5: def count(xs: list[str] | None) -> int:
-SNK_SMALL Int count(Optional<list<str>> xs);
+SNK_SMALL std::int64_t count(Optional<list<str>> xs);
 
 // L9: def first[T](xs: list[T] | None, d: T) -> T:
 template <class T> SNK_SMALL T first(Optional<list<T>> xs, T d)
@@ -36,7 +37,7 @@ template <class T> SNK_SMALL T first(Optional<list<T>> xs, T d)
 }
 
 // L13: def sizes(d: dict[str, int] | None, s: set[int] | None = None) -> int:
-SNK_SMALL Int sizes(Optional<dict<str, Int>> d,
+SNK_SMALL std::int64_t sizes(Optional<dict<str, Int>> d,
         Optional<set<Int>> s = Optional<set<Int>>{py::nothing});
 
 // L17: def main():

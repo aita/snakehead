@@ -1,2 +1,0 @@
-"""The consoles' measurements: programs against the host API console."""
-stubgen_files("../host/console.snkstub")

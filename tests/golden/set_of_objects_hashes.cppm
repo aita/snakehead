@@ -29,10 +29,10 @@ export namespace snk::set_of_objects_hashes {
 struct Known : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L9: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -64,10 +64,10 @@ inline bool key_equal(const Fields& a, const Fields& b) { return py::py_eq(a, b)
 struct Hashed : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L19: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L22: def __hash__(self) -> int:
     SNK_SMALL Int hash_();

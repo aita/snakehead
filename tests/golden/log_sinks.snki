@@ -8,7 +8,7 @@ class Out: heap
 class Counter: heap
   field n: int
   def __init__() -> None: noalloc
-  def count(r: Record) -> None: may raise ValueError, RecursionError; may allocate
+  def count(r: Record) -> None: may raise ValueError, RecursionError; noalloc
 def shown(r: Record) -> None: may raise ValueError, RecursionError; may allocate
 def kinds() -> None: may raise RecursionError, IndexError, KeyError, RuntimeError, ValueError, TypeError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def tees() -> None: may raise IndexError, KeyError, RuntimeError, ValueError, TypeError, RecursionError, KeyboardInterrupt, UnicodeEncodeError; may allocate

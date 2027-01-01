@@ -1,37 +1,37 @@
 snakehead-sourcemap 1
 file narrowed_lazily.cppm narrowed_lazily.py
-27 5 class N:
-39 10 class C:
-47 41 class M:
-59 52 class H:
+28 5 class N:
+40 10 class C:
+48 41 class M:
+60 52 class H:
 file narrowed_lazily.impl.cpp narrowed_lazily.py
-25 6 def __init__(self, k: int) -> None:
-27 7 self.k = k
-31 42 def __init__(self, k: int) -> None:
-33 43 self.k = k
-37 53 def __init__(self) -> None:
-39 54 self.c: M | None = None
-43 56 def f(self) -> int:
-47 57 if self.c is None:
-48 58 self.c = M(3)
-51 59 return self.c.k
-f 44 53 56 f
-56 17 def lazy() -> int:
-60 18 if C.cur is None:
-61 19 C.cur = N(4)
-64 20 return C.cur.k
-f 57 66 17 lazy
-69 23 def lazy_g() -> int:
-73 25 if g is None:
-74 26 g = N(6)
-77 27 return g.k
-f 70 79 23 lazy_g
-82 46 def loc(x: M | None) -> int:
-87 47 if x is None:
-88 48 x = M(4)
-90 49 return x.k
-f 83 91 46 loc
-94 11 cur: N | None = None
+26 6 def __init__(self, k: int) -> None:
+28 7 self.k = k
+32 42 def __init__(self, k: int) -> None:
+34 43 self.k = k
+38 53 def __init__(self) -> None:
+40 54 self.c: M | None = None
+44 56 def f(self) -> int:
+48 57 if self.c is None:
+49 58 self.c = M(3)
+52 59 return self.c.k
+f 45 54 56 f
+57 17 def lazy() -> int:
+61 18 if C.cur is None:
+62 19 C.cur = N(4)
+65 20 return C.cur.k
+f 58 67 17 lazy
+70 23 def lazy_g() -> int:
+74 25 if g is None:
+75 26 g = N(6)
+78 27 return g.k
+f 71 80 23 lazy_g
+83 46 def loc(x: M | None) -> int:
+88 47 if x is None:
+89 48 x = M(4)
+91 49 return x.k
+f 84 92 46 loc
+95 11 cur: N | None = None
 102 14 g: N | None = None
 105 30 print(lazy(), lazy(), lazy_g())
 109 31 if g is None:
@@ -43,5 +43,5 @@ f 83 91 46 loc
 117 37 C.cur = N(9)
 120 38 print(C.cur.k)
 124 62 print(loc(None), H().f())
-f 95 127 1 <module>
+f 96 127 1 <module>
 131 11 cur: N | None = None

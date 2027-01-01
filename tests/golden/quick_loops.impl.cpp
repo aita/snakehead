@@ -25,18 +25,18 @@ using py::Exception, py::IndexError, py::Int, py::KeyError, py::Optional, py::Re
 constexpr const char* snk_file_ = "quick_loops.py";
 
 // L11: def __init__(self, w: int, h: int) -> None:
-SNK_SMALL void Grid::init_(Int w, Int h)
+SNK_SMALL void Grid::init_(std::int64_t w, std::int64_t h)
 {
     SNK_DEF("__init__", 11, void);
 
-    py::set_field(this, &Grid::width, &Grid::fields_set_, 0) = py::stored<Int>(this, w);
-    py::set_field(this, &Grid::height, &Grid::fields_set_, 1) = py::stored<Int>(this, h);
-            SNK_ROOTS(this, w, h, (py::array<double>) tmp_1, (py::array<double>) value_1);
+    py::set_field(this, &Grid::width, &Grid::fields_set_, 0) = py::small(w);
+    py::set_field(this, &Grid::height, &Grid::fields_set_, 1) = py::small(h);
+            SNK_ROOTS(this, (py::array<double>) tmp_1, (py::array<double>) value_1);
     // L14: self.data = array("d", [0.0]) * (w * h)
     py::array<double> tmp_1 = py::array_of_list<double, 'd'>(list<double>{0.0});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
     py::array<double> value_1 = tmp_1 * (w * h);
-            SNK_KEEP(value_1); SNK_DROP(h, tmp_1, w); SNK_CHECK_GC(14);
+            SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(14);
     py::set_field(this, &Grid::data, &Grid::fields_set_, 2) =
             py::stored<py::array<double>>(this, value_1);
 }
@@ -117,32 +117,32 @@ void Loud::snk_u_ZuZusetitem_Zu(std::pair<Int, Int> x_y, double val)
 }
 
 // L39: def __init__(self, w: int, h: int) -> None:
-SNK_SMALL void Late::init_(Int w, Int h)
+SNK_SMALL void Late::init_(std::int64_t w, std::int64_t h)
 {
     SNK_DEF("__init__", 39, void);
 
-    py::set_field(this, &Grid::width, &Grid::fields_set_, 0) = py::stored<Int>(this, w);
-            SNK_ROOTS(this, w, h, (py::array<double>) tmp_1, (py::array<double>) value_1);
+    py::set_field(this, &Grid::width, &Grid::fields_set_, 0) = py::small(w);
+            SNK_ROOTS(this, (py::array<double>) tmp_1, (py::array<double>) value_1);
     // L41: self.data = array("d", [1.5]) * (w * h)
     py::array<double> tmp_1 = py::array_of_list<double, 'd'>(list<double>{1.5});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
     py::array<double> value_1 = tmp_1 * (w * h);
-            SNK_KEEP(value_1); SNK_DROP(h, tmp_1, w); SNK_CHECK_GC(41);
+            SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(41);
     py::set_field(this, &Grid::data, &Grid::fields_set_, 2) =
             py::stored<py::array<double>>(this, value_1);
 }
 
 // L47: def __init__(self, n: int) -> None:
-SNK_SMALL void Checked::init_(Int n)
+SNK_SMALL void Checked::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 47, void);
 
-    this->n = py::stored<Int>(this, n);
-    this->scale = 0.5;  SNK_ROOTS(this, n, (py::array<double>) tmp_1, (py::array<double>) value_1);
+    this->n = n;
+    this->scale = 0.5;  SNK_ROOTS(this, (py::array<double>) tmp_1, (py::array<double>) value_1);
     // L50: self.items = array("d", [1.0]) * n
     py::array<double> tmp_1 = py::array_of_list<double, 'd'>(list<double>{1.0});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(50);
-    py::array<double> value_1 = tmp_1 * n;  SNK_KEEP(value_1); SNK_DROP(n, tmp_1); SNK_CHECK_GC(50);
+    py::array<double> value_1 = tmp_1 * n;  SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(50);
     this->items = py::stored<py::array<double>>(this, value_1);
 }
 
@@ -151,7 +151,7 @@ void Checked::put(Int i, double v)
 {
     SNK_DEF_LEAF("put", 52, void);
 
-    if (i < 0 || i == this->n - 2) {
+    if (i < 0 || i == py::small(this->n - 2)) {
         // L54: raise ValueError("not there")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("not there"))), 54);
     }
@@ -401,18 +401,18 @@ void relaxed(double omega, Grid* g, Int x0, Int x1, Int y0, Int y1)
 }
 
 // L119: def along(xs: array[float], ys: array[float], k: float, n: int) -> None:
-void along(py::array<double> xs, py::array<double> ys, double k, Int n)
+void along(py::array<double> xs, py::array<double> ys, double k, std::int64_t n)
 {
     SNK_DEF("along", 119, void);
 
     // L120: for i in range(n):
     //           ys[i] = xs[i] * k + ys[i]
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
+    std::int64_t i_from_1 = 0;
+    const std::int64_t i_to_1 = n;
     // The rounds with small ints and indexes in range; the loop below goes on where this one stops.
-    std::int64_t i_quick_1 = 0;
-    std::int64_t i_stop_1 = 0;
-    if (py::quick_int(i_from_1, i_quick_1) && py::quick_int(i_to_1, i_stop_1)) {
+    std::int64_t i_quick_1 = i_from_1;
+    const std::int64_t i_stop_1 = i_to_1;
+    if (i_quick_1 < i_stop_1) {
         for (; i_quick_1 < i_stop_1; ) {  SNK_POLL(120);
             double* items_1 = nullptr;
             std::int64_t items_len_1 = 0;
@@ -435,51 +435,35 @@ void along(py::array<double> xs, py::array<double> ys, double k, Int n)
             if (i_quick_1 < i_end_1)
                 break;
         }
-        i_from_1 = Int(i_quick_1);
+        i_from_1 = i_quick_1;
     }
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(120);
+    for (std::int64_t i = i_from_1; i < i_to_1; ) {  SNK_POLL(120);
+        const std::int64_t i_end_2 = py::range_block_end(i, i_to_1, 1);
+        for (; i < i_end_2; i++) {
             // L121: ys[i] = xs[i] * k + ys[i]
             double item_1{};
-            SNK_REQUIRE(xs.item(i_big_1, item_1), 121);
+            SNK_REQUIRE(xs.item(i, item_1), 121);
             double tmp_1 = item_1 * k;
             double item_2{};
-            SNK_REQUIRE(ys.item(i_big_1, item_2), 121);
-            SNK_REQUIRE(ys.put(i_big_1, tmp_1 + item_2), 121);
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(120);
-            const std::int64_t i_end_2 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_2; i++) {
-                // L121: ys[i] = xs[i] * k + ys[i]
-                double item_5{};
-                SNK_REQUIRE(xs.item(i, item_5), 121);
-                double tmp_2 = item_5 * k;
-                double item_6{};
-                SNK_REQUIRE(ys.item(i, item_6), 121);
-                SNK_REQUIRE(ys.put(i, tmp_2 + item_6), 121);
-            }
+            SNK_REQUIRE(ys.item(i, item_2), 121);
+            SNK_REQUIRE(ys.put(i, tmp_1 + item_2), 121);
         }
     }
 }
 
 // L124: def carried(xs: array[float], k: float, a: int, b: int) -> None:
-void carried(py::array<double> xs, double k, Int a, Int b)
+void carried(py::array<double> xs, double k, std::int64_t a, std::int64_t b)
 {
     SNK_DEF("carried", 124, void);
 
-    Int i_from_1 = a;
-    Int i_to_1 = b;
+    // L125: for i in range(a, b):
+    //           xs[i] = xs[i - 1] * k + xs[i]
+    std::int64_t i_from_1 = a;
+    const std::int64_t i_to_1 = b;
     // The rounds with small ints and indexes in range; the loop below goes on where this one stops.
-    std::int64_t i_quick_1 = 0;
-    std::int64_t i_stop_1 = 0;
-    if (py::quick_int(i_from_1, i_quick_1) && py::quick_int(i_to_1, i_stop_1)) {
+    std::int64_t i_quick_1 = i_from_1;
+    const std::int64_t i_stop_1 = i_to_1;
+    if (i_quick_1 < i_stop_1) {
         for (; i_quick_1 < i_stop_1; ) {  SNK_POLL(125);
             double* items_1 = nullptr;
             std::int64_t items_len_1 = 0;
@@ -506,13 +490,11 @@ void carried(py::array<double> xs, double k, Int a, Int b)
             if (i_quick_1 < i_end_1)
                 break;
         }
-        i_from_1 = Int(i_quick_1);
+        i_from_1 = i_quick_1;
     }
-    py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-            SNK_GC_WITH(xs, i_range_1);
-    {
-        Int i;
-        for (; i_range_1.next(i); ) {  SNK_GC_WITH(xs, i_range_1, i); SNK_POLL(125);
+    for (std::int64_t i = i_from_1; i < i_to_1; ) {  SNK_POLL(125);
+        const std::int64_t i_end_2 = py::range_block_end(i, i_to_1, 1);
+        for (; i < i_end_2; i++) {
             // L126: xs[i] = xs[i - 1] * k + xs[i]
             double item_1{};
             SNK_REQUIRE(xs.item(i - 1, item_1), 126);
@@ -521,23 +503,22 @@ void carried(py::array<double> xs, double k, Int a, Int b)
             SNK_REQUIRE(xs.item(i, item_2), 126);
             SNK_REQUIRE(xs.put(i, tmp_1 + item_2), 126);
         }
-                SNK_GC();
     }
 }
 
 // L129: def beside(xs: array[float], ys: array[float], b: int) -> None:
-void beside(py::array<double> xs, py::array<double> ys, Int b)
+void beside(py::array<double> xs, py::array<double> ys, std::int64_t b)
 {
     SNK_DEF("beside", 129, void);
 
     // L130: for i in range(1, b):
     //           xs[i] = ys[i - 1] + xs[i - 1]
-    Int i_from_1 = Int(1);
-    Int i_to_1 = b;
+    std::int64_t i_from_1 = 1;
+    const std::int64_t i_to_1 = b;
     // The rounds with small ints and indexes in range; the loop below goes on where this one stops.
-    std::int64_t i_quick_1 = 0;
-    std::int64_t i_stop_1 = 0;
-    if (py::quick_int(i_from_1, i_quick_1) && py::quick_int(i_to_1, i_stop_1)) {
+    std::int64_t i_quick_1 = i_from_1;
+    const std::int64_t i_stop_1 = i_to_1;
+    if (i_quick_1 < i_stop_1) {
         for (; i_quick_1 < i_stop_1; ) {  SNK_POLL(130);
             double* items_1 = nullptr;
             std::int64_t items_len_1 = 0;
@@ -568,60 +549,38 @@ void beside(py::array<double> xs, py::array<double> ys, Int b)
             if (i_quick_1 < i_end_1)
                 break;
         }
-        i_from_1 = Int(i_quick_1);
+        i_from_1 = i_quick_1;
     }
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(xs, ys, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(xs, ys, i_range_1, i_big_1); SNK_POLL(130);
+    for (std::int64_t i = i_from_1; i < i_to_1; ) {  SNK_POLL(130);
+        const std::int64_t i_end_2 = py::range_block_end(i, i_to_1, 1);
+        for (; i < i_end_2; i++) {
             // L131: xs[i] = ys[i - 1] + xs[i - 1]
             double item_1{};
-            SNK_REQUIRE(ys.item(i_big_1 - 1, item_1), 131);
+            SNK_REQUIRE(ys.item(i - 1, item_1), 131);
             double item_2{};
-            SNK_REQUIRE(xs.item(i_big_1 - 1, item_2), 131);
-            SNK_REQUIRE(xs.put(i_big_1, item_1 + item_2), 131);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(xs, ys); SNK_POLL(130);
-            const std::int64_t i_end_2 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_2; i++) {  SNK_GC_WITH(xs, ys);
-                // L131: xs[i] = ys[i - 1] + xs[i - 1]
-                double item_5{};
-                SNK_REQUIRE(ys.item(Int(i) - 1, item_5), 131);
-                double item_6{};
-                SNK_REQUIRE(xs.item(Int(i) - 1, item_6), 131);
-                SNK_REQUIRE(xs.put(i, item_5 + item_6), 131);
-            }
+            SNK_REQUIRE(xs.item(i - 1, item_2), 131);
+            SNK_REQUIRE(xs.put(i, item_1 + item_2), 131);
         }
     }
 }
 
 // L134: def onto_one(xs: array[float], ys: array[float], j: int, b: int) -> None:
-void onto_one(py::array<double> xs, py::array<double> ys, Int j, Int b)
+void onto_one(py::array<double> xs, py::array<double> ys, std::int64_t j, std::int64_t b)
 {
     SNK_DEF("onto_one", 134, void);
 
     // L135: for i in range(b):
     //           xs[j] = xs[j] + ys[i]
-    Int i_from_1 = Int(0);
-    Int i_to_1 = b;
+    std::int64_t i_from_1 = 0;
+    const std::int64_t i_to_1 = b;
     // The rounds with small ints and indexes in range; the loop below goes on where this one stops.
-    std::int64_t i_quick_1 = 0;
-    std::int64_t i_stop_1 = 0;
-    if (py::quick_int(i_from_1, i_quick_1) && py::quick_int(i_to_1, i_stop_1)) {
+    std::int64_t i_quick_1 = i_from_1;
+    const std::int64_t i_stop_1 = i_to_1;
+    if (i_quick_1 < i_stop_1) {
         for (; i_quick_1 < i_stop_1; ) {  SNK_POLL(135);
             double* items_1 = nullptr;
             std::int64_t items_len_1 = 0;
-            if (!py::quick_items(xs, items_1, items_len_1))
-                break;
-            std::int64_t j_1 = 0;
-            if (!py::quick_int(j, j_1) || !py::quick_inside(j_1, items_len_1))
+            if (!py::quick_items(xs, items_1, items_len_1) || !py::quick_inside(j, items_len_1))
                 break;
             double* items_2 = nullptr;
             std::int64_t items_len_2 = 0;
@@ -634,46 +593,29 @@ void onto_one(py::array<double> xs, py::array<double> ys, Int j, Int b)
                 if (!py::quick_inside(i_quick_1, items_len_2))
                     break;
                 double item_3 = last_1;
-                if (j_1 != last_at_1) {
-                    item_3 = items_1[j_1];
+                if (j != last_at_1) {
+                    item_3 = items_1[j];
                 }
                 const double item_4 = items_2[i_quick_1];
                 const double value_1 = item_3 + item_4;
-                items_1[j_1] = value_1;
+                items_1[j] = value_1;
                 last_1 = value_1;
-                last_at_1 = j_1;
+                last_at_1 = j;
             }
             if (i_quick_1 < i_end_1)
                 break;
         }
-        i_from_1 = Int(i_quick_1);
+        i_from_1 = i_quick_1;
     }
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(135);
+    for (std::int64_t i = i_from_1; i < i_to_1; ) {  SNK_POLL(135);
+        const std::int64_t i_end_2 = py::range_block_end(i, i_to_1, 1);
+        for (; i < i_end_2; i++) {
             // L136: xs[j] = xs[j] + ys[i]
             double item_1{};
             SNK_REQUIRE(xs.item(j, item_1), 136);
             double item_2{};
-            SNK_REQUIRE(ys.item(i_big_1, item_2), 136);
+            SNK_REQUIRE(ys.item(i, item_2), 136);
             SNK_REQUIRE(xs.put(j, item_1 + item_2), 136);
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(135);
-            const std::int64_t i_end_2 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_2; i++) {
-                // L136: xs[j] = xs[j] + ys[i]
-                double item_5{};
-                SNK_REQUIRE(xs.item(j, item_5), 136);
-                double item_6{};
-                SNK_REQUIRE(ys.item(i, item_6), 136);
-                SNK_REQUIRE(xs.put(j, item_5 + item_6), 136);
-            }
         }
     }
 }
@@ -694,9 +636,7 @@ void put_two(Checked* c, Int a, Int b)
             std::int64_t items_len_1 = 0;
             if (!py::quick_items(c->items, items_1, items_len_1))
                 break;
-            std::int64_t n_1 = 0;
-            if (!py::quick_int(c->n, n_1))
-                break;
+            const std::int64_t n_1 = c->n;
             const std::int64_t n_2 = n_1 - 2;
             const double scale_1 = c->scale;
             const std::int64_t i_end_1 = py::range_block_end(i_quick_1, i_stop_1, 1);
@@ -747,13 +687,13 @@ void put_all(Int a, Int b)
 }
 
 // L185: def deep(n: int, g: Grid) -> int:
-Int deep(Int n, Grid* g)
+std::int64_t deep(Int n, Grid* g)
 {
-    SNK_DEF_RECURSIVE("deep", 185, Int);  SNK_ROOTS(n, (Int) deep_1);
+    SNK_DEF_RECURSIVE("deep", 185, std::int64_t);  SNK_ROOTS(n);
 
     if (n > 0) {
         // L187: return deep(n - 1, g)
-        Int deep_1 = quick_loops::deep(n - 1, g);  SNK_KEEP(deep_1); SNK_CHECK_GC(187);
+        std::int64_t deep_1 = quick_loops::deep(n - 1, g);  SNK_CHECK_GC(187);
         return deep_1;
     }
             SNK_DROP(n);
@@ -788,11 +728,11 @@ bool deepest()
 
 void lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 157, void);  SNK_ROOTS((py::array<double>) tmp_1);
+    SNK_DEF("<lambda>", 157, void);
 
     // L157: along(xs, array("d", [1.0, 1.0]), 2.0, 4)
     py::array<double> tmp_1 = py::array_of_list<double, 'd'>(list<double>{1.0, 1.0});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(157);
+            SNK_CHECK(157); SNK_GC_WITH(tmp_1);
     quick_loops::along(quick_loops::xs, tmp_1, 2.0, 4);  SNK_CHECK(157);
 }
 
@@ -800,7 +740,7 @@ void lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 160, void);
 
-    quick_loops::carried(quick_loops::xs, 0.5, -3, 6);  SNK_CHECK_GC(160);
+    quick_loops::carried(quick_loops::xs, 0.5, -3, 6);  SNK_CHECK(160);
 }
 
 void lambda_closure_2::operator()()
@@ -1005,7 +945,7 @@ void snk_h_top()
     py::array<double> value_1 = tmp_7 * 9000;
             SNK_KEEP(value_1); SNK_DROP(tmp_7); SNK_CHECK_GC(179);
     quick_loops::long_ = py::stored_global<py::array<double>>(value_1);  SNK_DROP(value_1);
-    quick_loops::carried(quick_loops::long_, 0.999, 1, py::len(quick_loops::long_));
+    quick_loops::carried(quick_loops::long_, 0.999, 1, py::len(quick_loops::long_).value());
             SNK_CHECK(180);
     // L181: print(long[1], long[4095], long[4096], long[4097], long[8999])
     double item_1{};

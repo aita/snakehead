@@ -10,6 +10,7 @@
 // fields read after them.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module replace_of_expression;
@@ -72,7 +73,7 @@ SNK_SMALL A* mk();
 SNK_SMALL H* ch(H* h);
 
 // L33: def later(h: H) -> int:
-SNK_SMALL Int later(H* h);
+SNK_SMALL std::int64_t later(H* h);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

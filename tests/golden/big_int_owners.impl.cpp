@@ -25,7 +25,7 @@ using py::Int, py::fn, py::list;
 constexpr const char* snk_file_ = "big_int_owners.py";
 
 // L6: def twice(n: int) -> None:
-void twice(Int n)
+void twice(std::int64_t n)
 {
     SNK_DEF("twice", 6, void);
 
@@ -34,20 +34,21 @@ void twice(Int n)
             []() noexcept { static constexpr py::bigint::Constant<11> k{&py::bigint::Big::gc_type,
             11, 11, {720941217u, 803994746u, 175825445u, 993902009u, 906409603u, 258341137u,
             875757527u, 618569148u, 111067674u, 418446017u, 130392u}};
-            return py::bigint::constant_int(k); }()) + n;
+            return py::bigint::constant_int(k); }()) + py::small(n);
     Int b =
             (
             []() noexcept { static constexpr py::bigint::Constant<16> k{&py::bigint::Big::gc_type,
             16, 16, {1018802913u, 235545044u, 1020522857u, 577572506u, 144607198u, 557126936u,
             498753734u, 153412735u, 686560223u, 286301377u, 337570203u, 850455968u, 301029378u,
-            378234273u, 416798562u, 21404u}}; return py::bigint::constant_int(k); }()) + n;
+            378234273u, 416798562u, 21404u}}; return py::bigint::constant_int(k); }()) +
+            py::small(n);
     Int c =
             (
             []() noexcept { static constexpr py::bigint::Constant<19> k{&py::bigint::Big::gc_type,
             19, 19, {816568513u, 285646928u, 13678993u, 63641017u, 1061198470u, 825885231u,
             961155110u, 982479119u, 803692695u, 345324024u, 953651430u, 617752326u, 37656898u,
             40744444u, 19312732u, 858070866u, 825349533u, 885530585u, 2906767u}};
-            return py::bigint::constant_int(k); }()) + n;
+            return py::bigint::constant_int(k); }()) + py::small(n);
     Int d;  SNK_ROOTS(a, b, c, d, (std::tuple<Int, Int, Int>) values_1);
     for (std::int64_t _ = 0; _ < 4; _++) {  SNK_GC();
         // L11: a, b, c = c, c, a + 1
@@ -75,7 +76,7 @@ Int lambda_closure_0::operator()()
 }
 
 // L17: def shared(n: int) -> Callable[[], int]:
-fn<Int()> shared(Int n)
+fn<Int()> shared(std::int64_t n)
 {
     SNK_DEF("shared", 17, fn<Int()>);
 
@@ -86,17 +87,18 @@ fn<Int()> shared(Int n)
             []() noexcept { static constexpr py::bigint::Constant<11> k{&py::bigint::Big::gc_type,
             11, 11, {720941217u, 803994746u, 175825445u, 993902009u, 906409603u, 258341137u,
             875757527u, 618569148u, 111067674u, 418446017u, 130392u}};
-            return py::bigint::constant_int(k); }()) + n,
+            return py::bigint::constant_int(k); }()) + py::small(n),
             (
             []() noexcept { static constexpr py::bigint::Constant<16> k{&py::bigint::Big::gc_type,
             16, 16, {1018802913u, 235545044u, 1020522857u, 577572506u, 144607198u, 557126936u,
             498753734u, 153412735u, 686560223u, 286301377u, 337570203u, 850455968u, 301029378u,
-            378234273u, 416798562u, 21404u}}; return py::bigint::constant_int(k); }()) + n};
+            378234273u, 416798562u, 21404u}}; return py::bigint::constant_int(k); }()) +
+            py::small(n)};
     auto& [a_value, b_value] = held;
     a->value = py::stored<Int>(a, a_value);
     b->value = py::stored<Int>(b, b_value);
     fn<Int()> get = lambda_closure_0{b, a};
-            SNK_ROOTS(n, a, b, (py::shadow::ErasedWide) held, (fn<Int()>) get, (list<Int>) keep,
+            SNK_ROOTS(a, b, (py::shadow::ErasedWide) held, (fn<Int()>) get, (list<Int>) keep,
                     (Int) x, (Int) y);
             SNK_KEEP(held, get);
     for (std::int64_t i = 0; i < 6; ) {  SNK_GC_POLL(20);
@@ -121,13 +123,14 @@ fn<Int()> shared(Int n)
             19, 19, {816568513u, 285646928u, 13678993u, 63641017u, 1061198470u, 825885231u,
             961155110u, 982479119u, 803692695u, 345324024u, 953651430u, 617752326u, 37656898u,
             40744444u, 19312732u, 858070866u, 825349533u, 885530585u, 2906767u}};
-            return py::bigint::constant_int(k); }()) + n,
+            return py::bigint::constant_int(k); }()) + py::small(n),
             (
             []() noexcept { static constexpr py::bigint::Constant<24> k{&py::bigint::Big::gc_type,
             24, 24, {439786593u, 4294413u, 433233259u, 768011746u, 1047274034u, 619359934u,
             36959859u, 633672584u, 581356651u, 92509886u, 9184925u, 56172087u, 1058152476u,
             1072506991u, 276132082u, 537636843u, 76223451u, 607123001u, 410104114u, 334034797u,
-            378766409u, 68632952u, 748311885u, 3u}}; return py::bigint::constant_int(k); }()) + n};
+            378766409u, 68632952u, 748311885u, 3u}}; return py::bigint::constant_int(k); }()) +
+            py::small(n)};
     a_value = values_2.first;  SNK_KEEP(held);
     b_value = values_2.second;  SNK_KEEP(held);
     a->value = py::stored<Int>(a, a_value);  SNK_DROP(a);
@@ -139,7 +142,7 @@ fn<Int()> shared(Int n)
             674834893u, 589658667u, 834516155u, 992650530u, 650138439u, 975162316u, 340536583u,
             405569917u, 521855468u, 325798511u, 740265927u, 262136414u, 732004004u, 411772329u,
             161575002u, 484273527u, 433614417u, 8680u}}; return py::bigint::constant_int(k); }()) +
-            n;  SNK_KEEP(x);
+            py::small(n);  SNK_KEEP(x);
     Int y =
             (
             []() noexcept { static constexpr py::bigint::Constant<26> k{&py::bigint::Big::gc_type,
@@ -147,14 +150,14 @@ fn<Int()> shared(Int n)
             133770234u, 660956243u, 230338422u, 550439799u, 633450164u, 327204375u, 426637047u,
             277709246u, 768753092u, 533112831u, 630816075u, 329292111u, 710995631u, 10995984u,
             403197227u, 340538988u, 541612222u, 94571589u, 85681297u, 102990772u}};
-            return py::bigint::constant_int(k); }()) + n;  SNK_KEEP(y); SNK_DROP(n);
+            return py::bigint::constant_int(k); }()) + py::small(n);  SNK_KEEP(y);
     py::print(keep.unchecked(0) % 1000003, keep.unchecked(1) % 1000003, x % 1000003, y % 1000003);
             SNK_DROP(keep); SNK_GC();
     return get;
 }
 
 // L31: def rotated(n: int) -> None:
-void rotated(Int n)
+void rotated(std::int64_t n)
 {
     SNK_DEF("rotated", 31, void);
 
@@ -162,18 +165,18 @@ void rotated(Int n)
             (
             []() noexcept { static constexpr py::bigint::Constant<6> k{&py::bigint::Big::gc_type, 6,
             6, {443025051u, 147192946u, 1007320351u, 793293276u, 393298807u, 120u}};
-            return py::bigint::constant_int(k); }()) + n;
+            return py::bigint::constant_int(k); }()) + py::small(n);
     Int b =
             (
             []() noexcept { static constexpr py::bigint::Constant<8> k{&py::bigint::Big::gc_type, 8,
             8, {679515389u, 1002183923u, 691655192u, 691787827u, 41272972u, 841413933u, 340849637u,
-            958807u}}; return py::bigint::constant_int(k); }()) + n;
+            958807u}}; return py::bigint::constant_int(k); }()) + py::small(n);
     Int c =
             (
             []() noexcept { static constexpr py::bigint::Constant<10> k{&py::bigint::Big::gc_type,
             10, 10, {146745431u, 496055996u, 567873264u, 1047758616u, 26857815u, 743954097u,
             984083531u, 588336756u, 601998010u, 243u}}; return py::bigint::constant_int(k); }()) +
-            n;  SNK_ROOTS(a, b, c, (std::tuple<Int, Int, Int>) values_1);
+            py::small(n);  SNK_ROOTS(a, b, c, (std::tuple<Int, Int, Int>) values_1);
     for (std::int64_t i = 0; i < 5; i++) {  SNK_GC();
         // L36: a, b, c = b, c, a
         std::tuple<Int, Int, Int> values_1 = std::tuple<Int, Int, Int>{b, c, a};

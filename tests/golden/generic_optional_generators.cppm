@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module generic_optional_generators;
@@ -15,7 +16,7 @@ import snakehead;
 namespace snk::generic_optional_generators {
 
 namespace py = snakehead;
-using py::Generator, py::Int, py::Iterator, py::Object, py::Optional, py::list;
+using py::Generator, py::Iterator, py::Object, py::Optional, py::list;
 
 }  // namespace snk::generic_optional_generators
 
@@ -29,10 +30,10 @@ template <class T> struct Box;
 struct Ref : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L5: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };

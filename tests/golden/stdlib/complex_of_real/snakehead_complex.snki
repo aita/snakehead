@@ -1,0 +1,45 @@
+snakehead-interface 1
+module snakehead_complex (../../stdlib/snakehead_complex.py)
+imports math
+def c_hypot(x: float, y: float) -> float: noalloc
+def snk_real_complex(x: float) -> complex: may allocate; escapes x
+def imaginary(x: float) -> complex: may allocate; escapes x
+def _boxed(x: float) -> float: noalloc
+def _no_nan(x: float) -> float: noalloc; escapes x
+def _float(x: float | int) -> float: may raise OverflowError; noalloc; escapes x
+def _shown(x: float, sign: bool) -> str: may raise IndexError; may allocate
+class complex: heap dataclass frozen
+  field real: float
+  field imag: float
+  dataclass eq repr; init(real: float, imag: float)
+  def __repr__() -> str: may raise IndexError; may allocate
+  def __eq__(other: complex) -> bool: noalloc
+  def __hash__() -> int: may allocate
+  def __bool__() -> bool: noalloc
+  def __neg__() -> complex: may allocate
+  def __pos__() -> complex: noalloc; escapes self
+  def __abs__() -> float: may raise OverflowError; noalloc
+  def __format__(spec: str) -> str: may raise IndexError, KeyboardInterrupt, ValueError, MemoryError, OverflowError, RecursionError; may allocate; escapes spec
+  def __complex__() -> complex: noalloc; escapes self
+  def conjugate() -> complex: may allocate
+  def __add__(other: complex | float | int) -> complex: may raise OverflowError; may allocate; escapes other
+  def __radd__(other: float | int) -> complex: may raise OverflowError; may allocate; escapes other
+  def __sub__(other: complex | float | int) -> complex: may raise OverflowError; may allocate; escapes other
+  def __rsub__(other: float | int) -> complex: may raise OverflowError; may allocate; escapes other
+  def __mul__(other: complex | float | int) -> complex: may raise OverflowError; may allocate; escapes other
+  def __rmul__(other: float | int) -> complex: may raise OverflowError; may allocate; escapes other
+  def __truediv__(other: complex | float | int) -> complex: may raise ZeroDivisionError, OverflowError; may allocate; escapes other
+  def __rtruediv__(other: float | int) -> complex: may raise OverflowError, ZeroDivisionError; may allocate; escapes other
+  def __pow__(other: complex | float | int) -> complex: may raise OverflowError, ValueError, ZeroDivisionError; may allocate; escapes self, other
+  def __rpow__(other: float | int) -> complex: may raise OverflowError, ValueError, ZeroDivisionError; may allocate; escapes other
+  def $eq_object(other: Any) -> bool | None: may raise TypeError, AttributeError; noalloc; escapes other
+def _prod(z: complex, w: complex) -> complex: may allocate
+def quot(a: complex, b: complex) -> complex: may raise ZeroDivisionError; may allocate
+def _real_quot(a: float, b: complex) -> complex: may raise ZeroDivisionError; may allocate
+def _raised(x: float, y: float) -> float: may raise ValueError; noalloc
+def _pow(a: complex, b: complex) -> complex: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes a
+def _whole_pow(x: complex, n: int) -> complex: may allocate; escapes x
+def _formatted(z: complex, spec: str) -> str: may raise IndexError, KeyboardInterrupt, ValueError, MemoryError, OverflowError, RecursionError; may allocate; escapes spec
+def _no_zero(s: str, point: bool) -> str: may allocate; escapes s
+def $init() -> None: may raise ValueError; noalloc
+cpp-interface 8c27b0988a374d798fd33f4ee15bd0d0

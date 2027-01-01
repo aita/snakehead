@@ -21,8 +21,7 @@
 // Protocol method's result must be the same as the implementation's) and keeps its argument's
 // type. Not yet (SPEC.md 3.4): ExitStack,
 // the async forms (with async with), chdir,
-// AbstractContextManager, ContextDecorator (a context manager as a function decorator), and
-// suppress of an ExceptionGroup's members.
+// AbstractContextManager and ContextDecorator (a context manager as a function decorator).
 //
 // _GeneratorContextManager, closing, nullcontext and suppress, and the public docstrings, are
 // adapted from CPython 3.14's Lib/contextlib.py. Copyright (c) 2001 Python Software Foundation;
@@ -31,7 +30,7 @@
 // made by the decorated function's caller (Syntax.Ctxmgr) instead of by the class from the
 // function and its arguments, so no _recreate_cm; __exit__ always given the exception object
 // (SPEC.md 4.2), so no typ() for a value of None; `exc.__traceback__ = traceback` written
-// exc.with_traceback(traceback); suppress's classes tested one by one, and no ExceptionGroup.
+// exc.with_traceback(traceback); suppress's classes tested one by one.
 module;
 
 #include "snakehead/check.hpp"
@@ -49,11 +48,11 @@ using py::BaseException, py::Int, py::Object;
 
 export namespace snk::contextlib {
 
-// L308: class _Redirectable(Protocol):
+// L320: class _Redirectable(Protocol):
 // What the standard output may go to: an io.StringIO, an open file, sys.stdout or sys.stderr.
 struct Redirectable_ : Object {
 
-    // L311: def _snk_redirect(self, which: int, on: bool, /) -> None:
+    // L323: def _snk_redirect(self, which: int, on: bool, /) -> None:
     virtual void _snk_redirect(Int which, bool on) = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
@@ -102,7 +101,7 @@ template <class T> const py::Descriptor Redirectable_of_<T>::descriptor{"_Redire
 template <class T>
 concept Redirectable_Zuprotocol = requires(T x, Int a1, bool a2) { x->_snk_redirect(a1, a2); };
 
-// L314: class redirect_stdout[T: _Redirectable]:
+// L326: class redirect_stdout[T: _Redirectable]:
 // Context manager for temporarily redirecting stdout to another file.
 //
 // # How to send help() to stderr
@@ -119,43 +118,43 @@ struct redirect_stdout : Object {
     static const py::Descriptor descriptor;
     T _new_target{};
 
-    // L329: def __init__(self, new_target: T) -> None:
+    // L341: def __init__(self, new_target: T) -> None:
     SNK_SMALL void init_(T new_target);
 
-    // L332: def __enter__(self) -> T:
+    // L344: def __enter__(self) -> T:
     SNK_SMALL T enter_();
 
-    // L336: def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
+    // L348: def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
     //         exctb: TracebackType | None) -> None:
     SNK_SMALL bool exit_(BaseException*);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L329: def __init__(self, new_target: T) -> None:
+// L341: def __init__(self, new_target: T) -> None:
 template <class T> SNK_SMALL void redirect_stdout<T>::init_(T new_target)
 {
     this->_new_target = py::stored<T>(this, new_target);
 }
 
-// L332: def __enter__(self) -> T:
+// L344: def __enter__(self) -> T:
 template <class T> SNK_SMALL T redirect_stdout<T>::enter_()
 {
     SNK_LIB_FRAME(T);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
-    this->_new_target->_snk_redirect(1, true);  SNK_CHECK(333);
+    this->_new_target->_snk_redirect(1, true);  SNK_CHECK(345);
     return this->_new_target;
 }
 
-// L336: def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
+// L348: def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
 //         exctb: TracebackType | None) -> None:
 template <class T> SNK_SMALL bool redirect_stdout<T>::exit_(BaseException*)
 {
     SNK_LIB_FRAME(bool);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
-    this->_new_target->_snk_redirect(1, false);  SNK_CHECK(338);
+    this->_new_target->_snk_redirect(1, false);  SNK_CHECK(350);
     return false;
 }
 
@@ -171,7 +170,7 @@ template <class T> const py::Descriptor redirect_stdout<T>::descriptor{"contextl
         py::type_id("contextlib", "redirect_stdout"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<redirect_stdout<T>>};
 
-// L341: class redirect_stderr[T: _Redirectable]:
+// L353: class redirect_stderr[T: _Redirectable]:
 // Context manager for temporarily redirecting stderr to another file.
 template <class T>
 struct redirect_stderr : Object {
@@ -179,43 +178,43 @@ struct redirect_stderr : Object {
     static const py::Descriptor descriptor;
     T _new_target{};
 
-    // L344: def __init__(self, new_target: T) -> None:
+    // L356: def __init__(self, new_target: T) -> None:
     SNK_SMALL void init_(T new_target);
 
-    // L347: def __enter__(self) -> T:
+    // L359: def __enter__(self) -> T:
     SNK_SMALL T enter_();
 
-    // L351: def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
+    // L363: def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
     //         exctb: TracebackType | None) -> None:
     SNK_SMALL bool exit_(BaseException*);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L344: def __init__(self, new_target: T) -> None:
+// L356: def __init__(self, new_target: T) -> None:
 template <class T> SNK_SMALL void redirect_stderr<T>::init_(T new_target)
 {
     this->_new_target = py::stored<T>(this, new_target);
 }
 
-// L347: def __enter__(self) -> T:
+// L359: def __enter__(self) -> T:
 template <class T> SNK_SMALL T redirect_stderr<T>::enter_()
 {
     SNK_LIB_FRAME(T);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
-    this->_new_target->_snk_redirect(2, true);  SNK_CHECK(348);
+    this->_new_target->_snk_redirect(2, true);  SNK_CHECK(360);
     return this->_new_target;
 }
 
-// L351: def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
+// L363: def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
 //         exctb: TracebackType | None) -> None:
 template <class T> SNK_SMALL bool redirect_stderr<T>::exit_(BaseException*)
 {
     SNK_LIB_FRAME(bool);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
-    this->_new_target->_snk_redirect(2, false);  SNK_CHECK(353);
+    this->_new_target->_snk_redirect(2, false);  SNK_CHECK(365);
     return false;
 }
 
@@ -230,5 +229,12 @@ template <class T> const py::Descriptor redirect_stderr<T>::descriptor{"contextl
         nullptr, &redirect_stderr<T>::gc_type, "contextlib",
         py::type_id("contextlib", "redirect_stderr"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<redirect_stderr<T>>};
+
+// ../../stdlib/contextlib.py's top, which the initialisation runs.
+void snk_h_top();
+
+// The module's initialisation (../../stdlib/contextlib.py's top): it runs once, at the first import
+//         of the module (again after one that raised).
+void snk_h_init();
 
 }  // namespace snk::contextlib

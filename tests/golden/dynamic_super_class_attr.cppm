@@ -25,12 +25,11 @@ export namespace snk::dynamic_super_class_attr {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L11: def run(self):
     virtual str run();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L15: class B(A):

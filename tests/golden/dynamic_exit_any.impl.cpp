@@ -88,10 +88,10 @@ SNK_SMALL bool T::exit_(BaseException* v)
 {
     SNK_DEF("__exit__", 27, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((str) tmp_1);
+    py::Unrooted unrooted_;
     // L28: print("T", repr(v))
-    str tmp_1 = py::exception_repr_or_none(v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
-    py::print("T", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(28);
+    str tmp_1 = py::exception_repr_or_none(v);  SNK_CHECK(28); SNK_GC_WITH(tmp_1);
+    py::print("T", tmp_1);  SNK_CHECK_GC(28);
     return false;
 }
 

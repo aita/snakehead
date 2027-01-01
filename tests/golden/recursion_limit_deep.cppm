@@ -129,7 +129,7 @@ struct count final : Generator<Int, py::NoneType, py::NoneType> {
 Int total(std::variant<Leaf, Sum*> e);
 
 // L29: def nested(n: int) -> Leaf | Sum:
-std::variant<Leaf, Sum*> nested(Int n);
+std::variant<Leaf, Sum*> nested(std::int64_t n);
 
 // L42: def deep() -> None:
 void deep();

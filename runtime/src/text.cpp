@@ -768,7 +768,7 @@ void write_text(Stream stream, const std::string& text)
 
 bool detail::stand_alone = false;
 
-int detail::write_whole(bool err, std::string_view text)
+extern "C++" int detail::write_whole(bool err, std::string_view text)
 {
     const Stream stream = err ? Stream::err : Stream::out;
     const Writing hold(stream);

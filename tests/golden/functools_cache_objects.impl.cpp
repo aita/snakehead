@@ -46,9 +46,9 @@ bool P::eq_(const P* other) const
 }
 
 // L14: def __init__(self, k: int) -> None:
-SNK_SMALL void Q::init_(Int k)
+SNK_SMALL void Q::init_(std::int64_t k)
 {
-    this->k = py::stored<Int>(this, k);
+    this->k = k;
 }
 
 // L17: def __hash__(self) -> int:
@@ -68,11 +68,11 @@ SNK_SMALL bool Q::eq_(Q* o)
 // L23: def twice(self) -> int:
 SNK_SMALL Int Q::twice()
 {
-    SNK_DEF("twice", 23, Int);  SNK_ROOTS((Int) cached_double_1);
+    SNK_DEF("twice", 23, Int);
 
     // L24: return double(self, self.k)
     Int cached_double_1 = functools_cache_objects::snk_h_cached_double(3, this, this->k);
-            SNK_KEEP(cached_double_1); SNK_CHECK_GC(24);
+            SNK_CHECK(24); SNK_GC_WITH(cached_double_1);
     return cached_double_1;
 }
 
@@ -81,13 +81,13 @@ SNK_SMALL Int Q::twice()
 namespace snk::functools_cache_objects {
 
 // L27: @functools.cache def show(p: P, n: int = 1) -> str:
-SNK_SMALL str _decorated_show(P* p, Int n)
+SNK_SMALL str _decorated_show(P* p, std::int64_t n)
 {
-    SNK_DEF("show", 27, str);  SNK_ROOTS(p, n, (str) value_1);
+    SNK_DEF("show", 27, str);  SNK_ROOTS(p, (str) value_1);
 
     py::print("show", p, n);  SNK_CHECK_GC(29);
     // L30: return p.y * n
-    str value_1 = p->y * n;  SNK_KEEP(value_1); SNK_DROP(n, p); SNK_CHECK_GC(30);
+    str value_1 = p->y * n;  SNK_KEEP(value_1); SNK_DROP(p); SNK_CHECK_GC(30);
     return value_1;
 }
 
@@ -96,12 +96,12 @@ SNK_SMALL str _decorated_show(P* p, Int n)
 namespace snk::functools_cache_objects {
 
 // L27: tools.cache def show(p: P, n: int = 1) -> str:
-str snk_h_cached_show(Int how, P* p, Int n)
+str snk_h_cached_show(std::int64_t how, P* p, std::int64_t n)
 {
     SNK_LIB_FRAME(str);
 
     std::tuple<Int, P*, Int> key = std::tuple<Int, P*, Int>{how, p, n};
-            SNK_ROOTS_IN(py::ctx(), p, n, key, (str) item_1);
+            SNK_ROOTS_IN(py::ctx(), p, key, (str) item_1);
 
     if (functools_cache_objects::snk_h_cache_show.contains(key)) {
         functools_cache_objects::snk_h_hits_show += 1;
@@ -127,7 +127,7 @@ str snk_h_cached_show(Int how, P* p, Int n)
 }
 
 // L27: ools.cache def show(p: P, n: int = 1) -> str:
-str snk_h_value_show(P* p, Int n)
+str snk_h_value_show(P* p, std::int64_t n)
 {
     SNK_LIB_FRAME(str);
 
@@ -137,14 +137,13 @@ str snk_h_value_show(P* p, Int n)
 }
 
 // L27: ols.cache def show(p: P, n: int = 1) -> str:
-SNK_SMALL str show(P* p, Int n)
+SNK_SMALL str show(P* p, std::int64_t n)
 {
-    SNK_DEF("show", 27, str);  SNK_ROOTS((str) cached_show_1);
+    SNK_DEF("show", 27, str);
 
     // L27: functools.cache
-
     str cached_show_1 = functools_cache_objects::snk_h_cached_show(3, p, n);
-            SNK_KEEP(cached_show_1); SNK_CHECK_GC(27);
+            SNK_CHECK(27); SNK_GC_WITH(cached_show_1);
     return cached_show_1;
 }
 
@@ -171,9 +170,9 @@ void snk_h_clear_show()
 namespace snk::functools_cache_objects {
 
 // L33: @functools.lru_cache(maxsize=3, typed=False) def double(q: Q, k: int) -> int:
-SNK_SMALL Int _decorated_double(Q* q, Int k)
+SNK_SMALL std::int64_t _decorated_double(Q* q, std::int64_t k)
 {
-    SNK_DEF("double", 33, Int);
+    SNK_DEF("double", 33, std::int64_t);
 
     py::print("double", q->k);  SNK_CHECK(35);
     return q->k + k;
@@ -184,12 +183,12 @@ SNK_SMALL Int _decorated_double(Q* q, Int k)
 namespace snk::functools_cache_objects {
 
 // L33: tools.lru_cache(maxsize=3, typed=False) def double(q: Q, k: int) -> int:
-Int snk_h_cached_double(Int how, Q* q, Int k)
+Int snk_h_cached_double(std::int64_t how, Q* q, std::int64_t k)
 {
     SNK_LIB_FRAME(Int);
 
     std::tuple<Int, Q*, Int> key = std::tuple<Int, Q*, Int>{how, q, k};
-    Int result;  SNK_ROOTS_IN(py::ctx(), q, k, key, result);
+    Int result;  SNK_ROOTS_IN(py::ctx(), q, key, result);
     // L33: functools.lru_cache(maxsize=3, typed=False)
 
     bool tmp_1 = functools_cache_objects::snk_h_cache_double.contains(key);  SNK_CHECK(33);
@@ -210,8 +209,8 @@ Int snk_h_cached_double(Int how, Q* q, Int k)
     functools_cache_objects::snk_h_misses_double =
             py::stored_global<Int>(functools_cache_objects::snk_h_misses_double);
 
-    result = functools_cache_objects::_decorated_double(q, k);
-            SNK_KEEP(result); SNK_DROP(k, q); SNK_CHECK(33);
+    result = py::small(functools_cache_objects::_decorated_double(q, k));
+            SNK_KEEP(result); SNK_DROP(q); SNK_CHECK(33);
 
     // L33: functools.lru_cache(maxsize=3, typed=False)
     bool tmp_2 = !functools_cache_objects::snk_h_cache_double.contains(key);  SNK_CHECK(33);
@@ -229,7 +228,7 @@ Int snk_h_cached_double(Int how, Q* q, Int k)
 }
 
 // L33: ools.lru_cache(maxsize=3, typed=False) def double(q: Q, k: int) -> int:
-Int snk_h_value_double(Q* q, Int k)
+Int snk_h_value_double(Q* q, std::int64_t k)
 {
     SNK_LIB_FRAME(Int);
 
@@ -239,14 +238,13 @@ Int snk_h_value_double(Q* q, Int k)
 }
 
 // L33: ols.lru_cache(maxsize=3, typed=False) def double(q: Q, k: int) -> int:
-SNK_SMALL Int double_(Q* q, Int k)
+SNK_SMALL Int double_(Q* q, std::int64_t k)
 {
-    SNK_DEF("double", 33, Int);  SNK_ROOTS((Int) cached_double_1);
+    SNK_DEF("double", 33, Int);
 
     // L33: functools.lru_cache(maxsize=3, typed=False)
-
     Int cached_double_1 = functools_cache_objects::snk_h_cached_double(3, q, k);
-            SNK_KEEP(cached_double_1); SNK_CHECK_GC(33);
+            SNK_CHECK(33); SNK_GC_WITH(cached_double_1);
     return cached_double_1;
 }
 
@@ -279,7 +277,7 @@ void snk_h_clear_double()
 namespace snk::functools_cache_objects {
 
 // L39: @functools.cache def edges(n: int) -> list[int]:
-SNK_SMALL list<Int> _decorated_edges(Int n)
+SNK_SMALL list<Int> _decorated_edges(std::int64_t n)
 {
     SNK_DEF("edges", 39, list<Int>);
 
@@ -291,11 +289,11 @@ SNK_SMALL list<Int> _decorated_edges(Int n)
 namespace snk::functools_cache_objects {
 
 // L39: tools.cache def edges(n: int) -> list[int]:
-list<Int> snk_h_cached_edges(Int how, Int n)
+list<Int> snk_h_cached_edges(std::int64_t how, std::int64_t n)
 {
     SNK_LIB_FRAME(list<Int>);
 
-    std::pair<Int, Int> key = std::pair<Int, Int>{how, n};  SNK_ROOTS_IN(py::ctx(), n, key);
+    std::pair<Int, Int> key = std::pair<Int, Int>{how, n};  SNK_ROOTS_IN(py::ctx(), key);
 
     if (functools_cache_objects::snk_h_cache_edges.contains(key)) {
         functools_cache_objects::snk_h_hits_edges += 1;
@@ -320,7 +318,7 @@ list<Int> snk_h_cached_edges(Int how, Int n)
 }
 
 // L39: ools.cache def edges(n: int) -> list[int]:
-list<Int> snk_h_value_edges(Int n)
+list<Int> snk_h_value_edges(std::int64_t n)
 {
     SNK_LIB_FRAME(list<Int>);
 
@@ -330,14 +328,13 @@ list<Int> snk_h_value_edges(Int n)
 }
 
 // L39: ols.cache def edges(n: int) -> list[int]:
-SNK_SMALL list<Int> edges(Int n)
+SNK_SMALL list<Int> edges(std::int64_t n)
 {
-    SNK_DEF("edges", 39, list<Int>);  SNK_ROOTS((list<Int>) cached_edges_1);
+    SNK_DEF("edges", 39, list<Int>);
 
     // L39: functools.cache
-
     list<Int> cached_edges_1 = functools_cache_objects::snk_h_cached_edges(2, n);
-            SNK_KEEP(cached_edges_1); SNK_CHECK_GC(39);
+            SNK_CHECK(39); SNK_GC_WITH(cached_edges_1);
     return cached_edges_1;
 }
 
@@ -377,7 +374,7 @@ SNK_SMALL Int _decorated_words(std::pair<str, Int> xs, frozenset<Int> fs)
 namespace snk::functools_cache_objects {
 
 // L44: tools.cache def words(xs: tuple[str, int], fs: frozenset[int]) -> int:
-Int snk_h_cached_words(Int how, std::pair<str, Int> xs, frozenset<Int> fs)
+Int snk_h_cached_words(std::int64_t how, std::pair<str, Int> xs, frozenset<Int> fs)
 {
     SNK_LIB_FRAME(Int);
 
@@ -420,12 +417,11 @@ Int snk_h_value_words(std::pair<str, Int> xs, frozenset<Int> fs)
 // L44: ols.cache def words(xs: tuple[str, int], fs: frozenset[int]) -> int:
 SNK_SMALL Int words(std::pair<str, Int> xs, frozenset<Int> fs)
 {
-    SNK_DEF("words", 44, Int);  SNK_ROOTS((Int) cached_words_1);
+    SNK_DEF("words", 44, Int);
 
     // L44: functools.cache
-
     Int cached_words_1 = functools_cache_objects::snk_h_cached_words(3, xs, fs);
-            SNK_KEEP(cached_words_1); SNK_CHECK_GC(44);
+            SNK_CHECK(44); SNK_GC_WITH(cached_words_1);
     return cached_words_1;
 }
 

@@ -135,14 +135,30 @@ Any chain()
     return t;
 }
 
-Int lambda_closure_2::operator()(Int x)
+std::variant<Int, str> lambda_closure_2::operator()(std::variant<Int, str> x)
 {
-    return x * 2;
+    SNK_DEF("<lambda>", 55, std::variant<Int, str>);
+    SNK_ROOTS(x, (Any) tmp_1, (std::variant<Int, str>) tmp_2);
+
+    // L55: x * 2
+    Any tmp_1 = py::dyn::mul(std::visit([](const auto& v) { return py::box(v); }, x),
+            py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(55);
+    std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(55);
+    return tmp_2;
 }
 
-str lambda_closure_3::operator()(str s)
+std::variant<Int, str> lambda_closure_3::operator()(std::variant<Int, str> s)
 {
-    return s + "!";
+    SNK_DEF("<lambda>", 55, std::variant<Int, str>);
+    SNK_ROOTS(s, (Any) tmp_1, (std::variant<Int, str>) tmp_2);
+
+    // L55: s + "!"
+    Any tmp_1 = py::dyn::add(std::visit([](const auto& v) { return py::box(v); }, s),
+            py::box(str("!")));  SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(55);
+    std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(55);
+    return tmp_2;
 }
 
 // L46: def main():
@@ -193,11 +209,11 @@ void main()
     py::print(total);  SNK_DROP(total); SNK_CHECK_GC(54);
     // L55: print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
     list<Int> xs = list<Int>{1, 2, 3};
-    py::fn<Int(Int)> f = lambda_closure_2{};
+    py::fn<std::variant<Int, str>(std::variant<Int, str>)> f = lambda_closure_2{};
     list<std::variant<Int, str>> each_1 = flow_function_fields::each<Int>(xs, f);
             SNK_KEEP(each_1); SNK_CHECK(55);
     list<str> xs_1 = list<str>{"a", "b"};
-    py::fn<str(str)> f_1 = lambda_closure_3{};
+    py::fn<std::variant<Int, str>(std::variant<Int, str>)> f_1 = lambda_closure_3{};
     list<std::variant<Int, str>> each_2 = flow_function_fields::each<str>(xs_1, f_1);
             SNK_CHECK(55);
     py::print(each_1, each_2);  SNK_DROP(each_1); SNK_CHECK_GC(55);
@@ -239,7 +255,6 @@ void snk_h_start()
 void Record::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->count);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Record, "Record", "__main__");
@@ -249,7 +264,6 @@ void Task::trace_fields(py::Tracer& t) const
     py::trace(t, this->link);
     py::trace(t, this->record);
     py::trace(t, this->fn);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Task, "Task", "__main__");
@@ -274,8 +288,7 @@ static const py::dyn::Method snk_dyn_Record_methods_[] = {
         return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Record_{&Record::descriptor, snk_dyn_Record_fields_, 1,
-        snk_dyn_Record_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Record*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Record_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Record>()))); },
         "Record.__init__", 0, nullptr, 0, &py::dyn::clone_object<Record>};
@@ -311,8 +324,7 @@ static const py::dyn::Method snk_dyn_Task_methods_[] = {
 static const py::dyn::Param snk_dyn_Task_init_[] =
         {{"link", 0, false}, {"record", 0, false}, {"fn", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Task_{&Task::descriptor, snk_dyn_Task_fields_, 3,
-        snk_dyn_Task_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Task*>(o)->dyn_attrs_; }, snk_dyn_Task_init_, 3,
+        snk_dyn_Task_methods_, 3, nullptr, 0, nullptr, snk_dyn_Task_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<Task>(a[0], true);
         const auto a1_ = py::dyn::to_object<Record>(a[1], false); if (py::raised()) return Any();

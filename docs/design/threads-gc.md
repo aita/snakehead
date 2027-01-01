@@ -603,7 +603,7 @@ The fields of every other class are plain ones, and a store into one asks nothin
 - A field counts as its declaring class's, so that each access of it, through whichever class, is of one kind.
 - **A hole in the proof ends the program**, in a release build too: the type of such a class has an `on_share` that is a fatal error
   naming the class (`snakehead::never_shared`), called before another thread can reach the object. It costs nothing otherwise.
-- **Under a host** that says `build(host_shares=True)` nothing is left out: `Handle::share()` and `begin_sharing()` may share anything.
+- **Under a host** that says `shares = true` in `[host]` nothing is left out: `Handle::share()` and `begin_sharing()` may share anything.
   One that does not say it is refused both where they could (`tests/host_shares_test.py`), and the walk decides as in a stand-alone program.
 
 `tests/cases/threads_unshared.py` has an object for each way to another thread, and `threads_unshared_bound.py` one more; with a rule of the
@@ -1042,7 +1042,7 @@ count, each run fails. ThreadSanitizer does not look into the instruction, so un
 **The question.** Sections 10, 14 and 15 made a shared list's elements cheap to read and to store, and still a stand-alone `tiles` took three times as long as without threads: each read looks at the lock before
 and after, each store says that it is under way. Most of such lists are made once and never change their length again. If one knew that, nothing would be left to ask.
 
-**Built, for lists whose elements are one word, in stand-alone programs and under a host that says `build(host_enters=True)`.** After every 1024 elements that a thread read or stored one by one the long way, it *opens* the list it is at (`open_sometimes`,
+**Built, for lists whose elements are one word, in stand-alone programs and under a host that says `enters = true` in `[host]`.** After every 1024 elements that a thread read or stored one by one the long way, it *opens* the list it is at (`open_sometimes`,
 `begin_opening`):
 
 - *Open*, a shared list shows its length again (`HeapVec`, `size_`), so that an element is read, and a small int, a float or a bool stored, on the way of a list that nobody else reaches. The two are one load with
@@ -1061,7 +1061,7 @@ threads asked for were closed (and eight).
 *What a program may see.* Nothing else than before: each element is read and stored in one piece, in the order of release and acquire, and an operation on the whole list is of one moment.
 
 **Under a host only if it says so** (decided, 2026-12-30). The host's main thread may use the program's objects outside its entries (docs/hosts.md), where it comes to no safe point: whether it is at an element
-nobody could know. With `build(host_enters=True)` the host promises that it does not, and lists are opened. Its steps of the collector between two entries look at open lists all the same, so
+nobody could know. With `enters = true` in `[host]` the host promises that it does not, and lists are opened. Its steps of the collector between two entries look at open lists all the same, so
 who closes one waits for the end of such a step (`Record::collects`). A host that opens or closes a list outside its entries is stopped with a fatal error; a mere read or store there nobody sees.
 Times of `bench/host_frames`, whose host says it, a second thread there, us a frame before and after: `tiles` 69 and 30, `pool` 6.2 and 5.2, `lcg` 60 and 49, `entities` 20 and 18.
 

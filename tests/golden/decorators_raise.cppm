@@ -8,6 +8,7 @@
 // A decorator that raises while the module is initialised, at its own line of a stack.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module decorators_raise;
@@ -32,14 +33,14 @@ inline fn<Int(Int)> f{};
 
 // L7: def deco(f: Callable[[int], int]) -> Callable[[int], int]:
 struct deco_closure_0 {
-    Int k;
+    std::int64_t k;
     fn<Int(Int)> operator()(fn<Int(Int)> f);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L6: def bad(k: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-fn<fn<Int(Int)>(fn<Int(Int)>)> bad(Int k);
+fn<fn<Int(Int)>(fn<Int(Int)>)> bad(std::int64_t k);
 
 }  // namespace snk::decorators_raise
 

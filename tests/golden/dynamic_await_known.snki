@@ -30,6 +30,6 @@ def _dyn_co_thrown() -> Generator[Any, Any, Any]: generator; may raise TypeError
 def thrown() -> Any: may raise RecursionError; may allocate
 def drive(coro: Any, answers: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes coro, answers
 def Wait___await__(self: Wait) -> Generator[Any, Any, Any]: generator; may raise RecursionError; noalloc; escapes self
-def $init() -> None: may raise UnicodeEncodeError, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException; may allocate
-def $start() -> None: may raise UnicodeEncodeError, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
 cpp-interface c3e4c595be6be206bef66818981b6df5

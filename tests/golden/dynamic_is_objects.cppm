@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_is_objects {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list;
+using py::Any, py::Int, py::Object;
 
 }  // namespace snk::dynamic_is_objects
 
@@ -30,7 +30,6 @@ struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int v{};
-    Any dyn_attrs_{};
 
     // L8: def __init__(self, v):
     SNK_SMALL void init_(Int v);
@@ -59,7 +58,7 @@ SNK_SMALL Int f();
 SNK_SMALL Int g();
 
 // L32: def find(items, wanted):
-Int find(list<Any> items, Any wanted);
+Int find(Any items, Any wanted);
 
 // L39: def main():
 void main();

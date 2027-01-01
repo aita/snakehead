@@ -11,6 +11,7 @@
 // tests/expect/threads/files_lines.py, as CPython's readline() may cut one, or give it twice.)
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -52,10 +53,10 @@ struct Appends : ::snk::threading::Thread {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     py::member<::snk::io::BufferedRandom> file{};
-    Int who{};
+    std::int64_t who{};
 
     // L33: def __init__(self, file: io.BufferedRandom, who: int) -> None:
-    SNK_SMALL void init_(::snk::io::BufferedRandom* file, Int who);
+    SNK_SMALL void init_(::snk::io::BufferedRandom* file, std::int64_t who);
 
     // L38: def run(self) -> None:
     void run() override;

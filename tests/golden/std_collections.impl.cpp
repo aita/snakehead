@@ -162,12 +162,11 @@ SNK_SMALL void remember(str s)
 ::snk::collections::deque<str>* lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 66, ::snk::collections::deque<str>*);
-    SNK_ROOTS((::snk::collections::deque<str>*) deque_1);
 
     // L66: deque(maxlen=2)
     ::snk::collections::deque<str>* deque_1 =
             py::init_rooted(py::make<::snk::collections::deque<str>>(), nullptr,
-            Optional<Int>{py::some, 2});  SNK_KEEP(deque_1); SNK_CHECK_GC(66);
+            Optional<Int>{py::some, 2});  SNK_CHECK(66); SNK_GC_WITH(deque_1);
     return deque_1;
 }
 

@@ -1,2 +1,0 @@
-# The modules in lib/ come before the standard modules.
-build(paths=["lib"])

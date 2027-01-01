@@ -1,4 +1,4 @@
-# differs: typed dynamic
+# differs: typed
 # a nan where CPython gives a complex, with a warning
 def root(x, n):
     return x ** (1 / n)

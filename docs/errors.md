@@ -119,7 +119,7 @@ A compiled program has no compiler in it. To run code that arrives later, see
 
 <!-- from: examples/err_import.err -->
 ```
-err_import.py:1:8: error: import numpy: there is no such module: neither a standard one Snakehead has (docs/stdlib.md), nor a host API (stubs in snakehead.build), nor one of the program's own (no numpy.py beside it)
+err_import.py:1:8: error: import numpy: there is no such module: neither a standard one Snakehead has (docs/stdlib.md), nor a host API (stubs in snakehead.toml), nor one of the program's own (no numpy.py beside it)
 ```
 
 <!-- from: examples/err_module.err -->

@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file dynamic_top_lambdas.cppm dynamic_top_lambdas.py
 29 7 class C:
-41 12 class D:
-62 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+40 12 class D:
+60 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
 file dynamic_top_lambdas.impl.cpp dynamic_top_lambdas.py
 25 8 def go(self, n: Any) -> Any:
 27 9 return ("C", n)

@@ -26,7 +26,7 @@ using py::Int, py::Optional, py::dict, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "decorators_paramspec_threads.py";
 
 // L40: @locked def work(k: int) -> None:
-SNK_SMALL void _decorated_work(Int k)
+SNK_SMALL void _decorated_work(std::int64_t k)
 {
     py::store_global(decorators_paramspec_threads::done,
             py::stored_global<Int>(py::load_global(decorators_paramspec_threads::done) + k));
@@ -37,9 +37,9 @@ SNK_SMALL void _decorated_work(Int k)
 namespace snk::decorators_paramspec_threads {
 
 // L40: locked def work(k: int) -> None:
-void work(Int k)
+void work(std::int64_t k)
 {
-    SNK_DEF("wrapper", 40, void);  SNK_ROOTS(k, (py::shadow::ErasedWide) held);
+    SNK_DEF("wrapper", 40, void);  SNK_ROOTS((py::shadow::ErasedWide) held);
 
     double start = py::time::perf_counter();  SNK_GC();
     {
@@ -94,9 +94,9 @@ void work(Int k)
 namespace snk::decorators_paramspec_threads {
 
 // L46: @locked def other(k: int, pair: int, total: str) -> str:
-SNK_SMALL str _decorated_other(Int k, Int pair, str total)
+SNK_SMALL str _decorated_other(std::int64_t k, std::int64_t pair, str total)
 {
-    SNK_DEF_LEAF("other", 46, str);  SNK_ROOTS_IN(py::ctx(), k, pair, total);
+    SNK_DEF_LEAF("other", 46, str);  SNK_ROOTS_IN(py::ctx(), total);
 
     // L48: return total * (k + pair)
     str value_1 = total * (k + pair);  SNK_CHECK(48);
@@ -108,11 +108,11 @@ SNK_SMALL str _decorated_other(Int k, Int pair, str total)
 namespace snk::decorators_paramspec_threads {
 
 // L46: locked def other(k: int, pair: int, total: str) -> str:
-str other(Int k, Int pair, str total)
+str other(std::int64_t k, std::int64_t pair, str total)
 {
     SNK_DEF("wrapper", 46, str);
 
-    str result = {};  SNK_ROOTS(k, pair, total, result, (py::shadow::ErasedWide) held);
+    str result = {};  SNK_ROOTS(total, result, (py::shadow::ErasedWide) held);
     double start = py::time::perf_counter();  SNK_GC();
     {
         auto held = py::load_own_global(

@@ -121,11 +121,11 @@ SNK_SMALL bool in_dict(Any x)
 // L46: def item(x):
 SNK_SMALL Any item(Any x)
 {
-    SNK_DEF("item", 46, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("item", 46, Any);
 
     // L47: return {"n": 1, "e": "x", 7: None, "f": 2.5, "t": True}[x]
     Any tmp_1 = py::dyn::literal_item(x, "n", 1, "e", "x", 7, nullptr, "f", 2.5, "t", true);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
+            SNK_CHECK(47); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -133,25 +133,24 @@ SNK_SMALL Any item(Any x)
 SNK_SMALL std::variant<Int, str, std::monostate> get(Any x)
 {
     SNK_DEF("get", 50, std::variant<Int, str, std::monostate>);
-    SNK_ROOTS((Any) tmp_1, (std::variant<Int, str, std::monostate>) tmp_2);
 
     // L51: return {"n": 1, "e": "x", 7: None}.get(x)
     Any tmp_1 = py::dyn::literal_get_or_none(x, "n", 1, "e", "x", 7, nullptr);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
+            SNK_CHECK(51); SNK_GC_WITH(tmp_1);
     std::variant<Int, str, std::monostate> tmp_2 =
             py::dyn::to_union<std::variant<Int, str, std::monostate>>(tmp_1, "int | str | None");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(51);
+            SNK_CHECK(51); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
 // L54: def get_or(x, y):
 SNK_SMALL Any get_or(Any x, Any y)
 {
-    SNK_DEF("get_or", 54, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("get_or", 54, Any);
 
     // L55: return {"n": 1, "e": "x", 7: None}.get(x, y)
     Any tmp_1 = py::dyn::literal_get(x, y, "n", 1, "e", "x", 7, nullptr);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
+            SNK_CHECK(55); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -186,9 +185,9 @@ str attempt(Any f, tuple_of<Any> _dyn_args)
 
 str note_closure_0::operator()(str x)
 {
-    SNK_DEF("note", 79, str);  SNK_ROOTS(x);
+    SNK_DEF_LEAF("note", 79, str);  SNK_ROOTS_IN(py::ctx(), x);
 
-    py::dyn::own_list(log);  SNK_CHECK_GC(80);
+    py::dyn::own_list(log);  SNK_CHECK(80);
     log.append(x);
     return x;
 }
@@ -607,7 +606,6 @@ void Loud::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->h);
     py::trace(t, this->equal);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Loud::gc_type{sizeof(Loud), &py::trace_object<Loud>, nullptr, false, 0,
@@ -615,22 +613,18 @@ const py::GcType Loud::gc_type{sizeof(Loud), &py::trace_object<Loud>, nullptr, f
 const py::Descriptor Loud::descriptor{"Loud", nullptr, &Loud::gc_type, "__main__",
         py::type_id("__main__", "Loud"), py::Kind::Class, 0, py::object_offset_of<Loud>};
 
-void NoHash::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void NoHash::trace_fields(py::Tracer&) const {}
 
-const py::GcType NoHash::gc_type{sizeof(NoHash), &py::trace_object<NoHash>, nullptr, false, 0,
-        &NoHash::descriptor};
+const py::GcType NoHash::gc_type{sizeof(NoHash), nullptr, nullptr, false, 0, &NoHash::descriptor};
 const py::Descriptor NoHash::descriptor{"NoHash", nullptr, &NoHash::gc_type, "__main__",
         py::type_id("__main__", "NoHash"), py::Kind::Class, 0, py::object_offset_of<NoHash>};
 
-void Broken::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Broken::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Broken, "Broken", "__main__");
+const py::GcType Broken::gc_type{sizeof(Broken), nullptr, nullptr, false, 0, &Broken::descriptor};
+const py::Descriptor Broken::descriptor{"Broken", nullptr, &Broken::gc_type, "__main__",
+        py::type_id("__main__", "Broken"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Broken>};
 
 void note_closure_0::trace_fields(py::Tracer& t) const
 {
@@ -661,8 +655,7 @@ static const py::dyn::Method snk_dyn_Loud_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Loud_init_[] = {{"h", 0, false}, {"equal", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Loud_{&Loud::descriptor, snk_dyn_Loud_fields_, 2,
-        snk_dyn_Loud_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Loud*>(o)->dyn_attrs_; }, snk_dyn_Loud_init_, 2,
+        snk_dyn_Loud_methods_, 3, nullptr, 0, nullptr, snk_dyn_Loud_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<std::variant<Int, str>>(a[0], "int | str");
         const auto a1_ = py::dyn::to_bool(a[1]); if (py::raised()) return Any();
@@ -677,8 +670,7 @@ static const py::dyn::Method snk_dyn_NoHash_methods_[] = {
          return py::box(static_cast<NoHash*>(o)->eq_(a[0])); }},
 };
 static const py::dyn::ClassTable snk_dyn_NoHash_{&NoHash::descriptor, nullptr, 0,
-        snk_dyn_NoHash_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<NoHash*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_NoHash_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<NoHash>())); }, "NoHash", 0, nullptr, 0,
         &py::dyn::clone_object<NoHash>};
@@ -690,8 +682,7 @@ static const py::dyn::Method snk_dyn_Broken_methods_[] = {
          return py::box(static_cast<Broken*>(o)->hash_()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Broken_{&Broken::descriptor, nullptr, 0,
-        snk_dyn_Broken_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Broken*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Broken_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Broken>())); }, "Broken", 0, nullptr, 0,
         &py::dyn::clone_object<Broken>};

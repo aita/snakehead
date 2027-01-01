@@ -172,8 +172,8 @@ def atoms(ns: str, exported: bool, ds: list[Decl]) -> list[Atom]:
 
 @dataclass
 class Use:
-    """A name of another member's namespace, and whether a `*` follows it (a pointer: a declaration
-    of its class is enough)."""
+    """A name of another member's namespace, and whether it is of a pointer, for which a declaration of its class is
+    enough: a `*` follows it, or it is the class of a `member<...>`."""
 
     name: str
     pointer: bool
@@ -197,7 +197,8 @@ def uses_of(ns: str, text: bytes) -> list[Use]:
         while e < n and text[e] == SPACE:
             e += 1
         if j > start:
-            out.append(Use(text[start:j].decode("ascii"), e < n and text[e] == 0x2A))
+            member = e < n and text[e] == 0x3E and i >= 7 and text[i - 7 : i] == b"member<"
+            out.append(Use(text[start:j].decode("ascii"), member or (e < n and text[e] == 0x2A)))
         i = text.find(pat, j)
     return out
 

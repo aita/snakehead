@@ -44,13 +44,12 @@ namespace snk::gc {
 // A whole collection, whichever generation is named: the collector has none.
 void collect(Int generation)
 {
-    SNK_LIB_DEF_RECURSIVE(void);  SNK_ROOTS(generation);
+    SNK_LIB_DEF_RECURSIVE(void);
 
     if (generation < 0 || generation > 2) {
         // L60: raise ValueError("invalid generation")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("invalid generation"))), 60);
     }
-            SNK_DROP(generation);
     py::heap::collect();  SNK_CHECK_GC(61);
 }
 

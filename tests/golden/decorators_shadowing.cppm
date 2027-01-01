@@ -8,6 +8,7 @@
 // Names of a decorator bound again inside its wrapper, and arguments its tests narrow.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -59,7 +60,7 @@ struct deco_closure_2 {
 };
 
 // L6: def times(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-fn<fn<Int(Int)>(fn<Int(Int)>)> times(Int n);
+fn<fn<Int(Int)>(fn<Int(Int)>)> times(std::int64_t n);
 
 // L22: lambda n:
 struct lambda_closure_3 {
@@ -70,7 +71,7 @@ struct lambda_closure_3 {
 
 // L21: def inner(x: int) -> int:
 struct inner_closure_4 {
-    Int n;
+    std::int64_t n;
     fn<Int(Int)> f;
     Int operator()(Int x);
 
@@ -79,18 +80,18 @@ struct inner_closure_4 {
 
 // L20: def deco(f: Callable[[int], int]) -> Callable[[int], int]:
 struct deco_closure_5 {
-    Int n;
+    std::int64_t n;
     fn<Int(Int)> operator()(fn<Int(Int)> f);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L19: def lam(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-fn<fn<Int(Int)>(fn<Int(Int)>)> lam(Int n);
+fn<fn<Int(Int)>(fn<Int(Int)>)> lam(std::int64_t n);
 
 // L32: def inner(x: int) -> int:
 struct inner_closure_6 {
-    Int n;
+    std::int64_t n;
     fn<Int(Int)> f;
     Int operator()(Int x);
 
@@ -99,14 +100,14 @@ struct inner_closure_6 {
 
 // L31: def deco(f: Callable[[int], int]) -> Callable[[int], int]:
 struct deco_closure_7 {
-    Int n;
+    std::int64_t n;
     fn<Int(Int)> operator()(fn<Int(Int)> f);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L30: def comp(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-fn<fn<Int(Int)>(fn<Int(Int)>)> comp(Int n);
+fn<fn<Int(Int)>(fn<Int(Int)>)> comp(std::int64_t n);
 
 // L43: def risky(s: str) -> str:
 struct risky_closure_8 {
@@ -117,7 +118,7 @@ struct risky_closure_8 {
 
 // L42: def inner(x: int) -> int:
 struct inner_closure_9 {
-    Int n;
+    std::int64_t n;
     fn<Int(Int)> f;
     Int operator()(Int x);
 
@@ -126,14 +127,14 @@ struct inner_closure_9 {
 
 // L41: def deco(f: Callable[[int], int]) -> Callable[[int], int]:
 struct deco_closure_10 {
-    Int n;
+    std::int64_t n;
     fn<Int(Int)> operator()(fn<Int(Int)> f);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L40: def caught(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-fn<fn<Int(Int)>(fn<Int(Int)>)> caught(Int n);
+fn<fn<Int(Int)>(fn<Int(Int)>)> caught(std::int64_t n);
 
 // L59: def helper(f: int) -> int:
 struct helper_closure_11 {
@@ -175,7 +176,7 @@ fn<fn<Int(Int)>(fn<Int(Int)>)> opt(Optional<str> pre);
 
 // L83: def inner(x: int) -> int:
 struct inner_closure_15 {
-    Int n;
+    std::int64_t n;
     fn<Int(Int)> f;
     double scale;
     Int operator()(Int x);
@@ -185,7 +186,7 @@ struct inner_closure_15 {
 
 // L82: def deco(f: Callable[[int], int]) -> Callable[[int], int]:
 struct deco_closure_16 {
-    Int n;
+    std::int64_t n;
     double scale;
     fn<Int(Int)> operator()(fn<Int(Int)> f);
 
@@ -194,7 +195,7 @@ struct deco_closure_16 {
 
 // L79: def limit(n: int = 0, scale: float = 1.5) -> Callable[[Callable[[int], int]],
 //         Callable[[int], int]]:
-fn<fn<Int(Int)>(fn<Int(Int)>)> limit(Int n = 0, double scale = 1.5);
+fn<fn<Int(Int)>(fn<Int(Int)>)> limit(std::int64_t n = 0, double scale = 1.5);
 
 }  // namespace snk::decorators_shadowing
 
@@ -216,45 +217,45 @@ SNK_SMALL Int _decorated_d(Int x);
 SNK_SMALL Int _decorated_caught_one(Int x);
 
 // L148: @opt("a") @opt(None) def e(x: int) -> int:
-SNK_SMALL Int _decorated_e(Int x);
+SNK_SMALL std::int64_t _decorated_e(std::int64_t x);
 
 // L149: opt(None) def e(x: int) -> int:
-SNK_SMALL Int snk_u_Zudecorated_eZd_2(Int x);
+SNK_SMALL std::int64_t snk_u_Zudecorated_eZd_2(std::int64_t x);
 
 }  // namespace snk::decorators_shadowing
 
 export namespace snk::decorators_shadowing {
 
 // L148: opt("a") @opt(None) def e(x: int) -> int:
-SNK_SMALL Int e(Int x);
+SNK_SMALL std::int64_t e(std::int64_t x);
 
 }  // namespace snk::decorators_shadowing
 
 namespace snk::decorators_shadowing {
 
 // L154: @limit(0) def g(x: int) -> int:
-SNK_SMALL Int _decorated_g(Int x);
+SNK_SMALL std::int64_t _decorated_g(std::int64_t x);
 
 }  // namespace snk::decorators_shadowing
 
 export namespace snk::decorators_shadowing {
 
 // L154: limit(0) def g(x: int) -> int:
-SNK_SMALL Int g(Int x);
+SNK_SMALL Int g(std::int64_t x);
 
 }  // namespace snk::decorators_shadowing
 
 namespace snk::decorators_shadowing {
 
 // L159: @limit(2, scale=2.5) def h(x: int) -> int:
-SNK_SMALL Int _decorated_h(Int x);
+SNK_SMALL std::int64_t _decorated_h(std::int64_t x);
 
 }  // namespace snk::decorators_shadowing
 
 export namespace snk::decorators_shadowing {
 
 // L159: limit(2, scale=2.5) def h(x: int) -> int:
-SNK_SMALL Int h(Int x);
+SNK_SMALL Int h(std::int64_t x);
 
 }  // namespace snk::decorators_shadowing
 

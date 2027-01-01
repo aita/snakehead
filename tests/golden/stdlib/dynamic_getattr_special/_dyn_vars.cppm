@@ -35,7 +35,7 @@ export namespace snk::_dyn_vars {
 
 Any attributes_to_sort(Any of);
 
-// L40: class ObjectDict(DictBase):
+// L41: class ObjectDict(DictBase):
 struct ObjectDict : ::snk::_dyn_collections::DictBase {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -65,7 +65,7 @@ struct ObjectDict : ::snk::_dyn_collections::DictBase {
 
     SNK_SMALL Any get(Any key, Any default_ = Any()) override;
 
-    SNK_SMALL void snk_u_ZuZusetitem_Zu(Any key, Any value) override;
+    void snk_u_ZuZusetitem_Zu(Any key, Any value) override;
 
     void snk_u_ZuZudelitem_Zu(Any key) override;
 
@@ -81,7 +81,7 @@ struct ObjectDict : ::snk::_dyn_collections::DictBase {
 
     SNK_SMALL Any copy();
 
-    Any setdefault(Any key, Any default_ = Any()) override;
+    SNK_SMALL Any setdefault(Any key, Any default_ = Any()) override;
 
     Any pop(Any key, tuple_of<Any> _dyn_default) override;
 
@@ -129,35 +129,35 @@ inline Any _no_items{};
 
 namespace snk::_dyn_vars {
 
-// L15: def _has_vars(of: Any, /) -> bool:
+// L16: def _has_vars(of: Any, /) -> bool:
 SNK_SMALL bool _has_vars(Any of);
 
-// L17: def _note_vars(of: Any, /) -> None:
+// L18: def _note_vars(of: Any, /) -> None:
 SNK_SMALL void _note_vars(Any of);
 
-// L22: def _known_vars(of: Any, /) -> Any:
+// L23: def _known_vars(of: Any, /) -> Any:
 SNK_SMALL Any _known_vars(Any of);
 
-// L24: def _note_ordered(of: Any, /) -> None:
+// L25: def _note_ordered(of: Any, /) -> None:
 SNK_SMALL void _note_ordered(Any of);
 
-// L29: def _set_vars(of: Any, d: Any, /) -> bool:
+// L30: def _set_vars(of: Any, d: Any, /) -> bool:
 SNK_SMALL bool _set_vars(Any of, Any d);
 
-// L34: def _own_names(d: Any, /) -> bool:
+// L35: def _own_names(d: Any, /) -> bool:
 SNK_SMALL bool _own_names(Any d);
 
 }  // namespace snk::_dyn_vars
 
 export namespace snk::_dyn_vars {
 
-// L154: def attributes_to_sort(of):
+// L172: def attributes_to_sort(of):
 Any attributes_to_sort(Any of);
 
-// L160: def object_dict(of):
+// L178: def object_dict(of):
 Any object_dict(Any of);
 
-// L172: def object_dict_or(of, default, /):
+// L193: def object_dict_or(of, default, /):
 // getattr(of, "__dict__", default)
 SNK_SMALL Any object_dict_or(Any of, Any default_);
 

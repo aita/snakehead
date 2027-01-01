@@ -1,0 +1,7 @@
+# How the attrs test is built: the script with a generated main that hands its main to the host's
+# runner (build(runner=...)), the host module and its stub.
+
+[host]
+runner = "shapes::run_program"
+sources = ["shapes.cppm"]
+stubs = ["shapes.snkstub"]

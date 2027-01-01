@@ -70,7 +70,7 @@ def check(snakehead: Path, clang: str, pchs: dict[bool, Path], work: Path, file:
     (d / file.name).write_text(with_import(file.read_text(encoding="utf-8")), encoding="utf-8")
     (d / f"{PROBE}.py").write_text("# snakehead: dynamic\nx = 1\n", encoding="utf-8")
     env = dict(os.environ, SNAKEHEADPATH=str(file.parent))
-    r = subprocess.run([str(snakehead), "emit", "cpp", str(d / file.name), "--cxx-modules=off", "-X", "no-ast-compare", "-o", str(d / "cpp")],
+    r = subprocess.run([str(snakehead), "emit", "cpp", str(d / file.name), "--cxx-modules=off", "-o", str(d / "cpp")],
                        capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL, env=env)
     if r.returncode != 0:
         return f"snakehead emit cpp: {(r.stdout + r.stderr)[-1500:]}"

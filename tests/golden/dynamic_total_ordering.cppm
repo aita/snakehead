@@ -27,7 +27,6 @@ struct V : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any p{};
-    Any dyn_attrs_{};
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
@@ -57,7 +56,6 @@ struct W : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // L15: def __init__(self, n):
     SNK_SMALL void init_(Int n);

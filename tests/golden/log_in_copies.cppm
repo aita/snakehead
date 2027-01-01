@@ -9,6 +9,7 @@
 // once for each function it is on, and it is `deco.<locals>.inner` in each.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -52,28 +53,28 @@ py::fn<void(Int)> deco(py::fn<Int(Int)> fn);
 namespace snk::log_in_copies {
 
 // L21: @deco def one(x: int) -> int:
-SNK_SMALL Int _decorated_one(Int x);
+SNK_SMALL std::int64_t _decorated_one(std::int64_t x);
 
 }  // namespace snk::log_in_copies
 
 export namespace snk::log_in_copies {
 
 // L21: deco def one(x: int) -> int:
-SNK_SMALL void one(Int x);
+SNK_SMALL void one(std::int64_t x);
 
 }  // namespace snk::log_in_copies
 
 namespace snk::log_in_copies {
 
 // L26: @deco def two(x: int) -> int:
-SNK_SMALL Int _decorated_two(Int x);
+SNK_SMALL std::int64_t _decorated_two(std::int64_t x);
 
 }  // namespace snk::log_in_copies
 
 export namespace snk::log_in_copies {
 
 // L26: deco def two(x: int) -> int:
-SNK_SMALL void two(Int x);
+SNK_SMALL void two(std::int64_t x);
 
 // log_in_copies.py's top, which the initialisation runs.
 void snk_h_top();

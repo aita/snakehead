@@ -7,6 +7,7 @@
 // A module a's annotations name, imported there only for types.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module tcheck_shapes;
@@ -16,7 +17,7 @@ import snakehead;
 namespace snk::tcheck_shapes {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::str;
+using py::Object, py::str;
 
 }  // namespace snk::tcheck_shapes
 
@@ -26,10 +27,10 @@ export namespace snk::tcheck_shapes {
 struct Shape : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int sides{};
+    std::int64_t sides{};
 
     // L6: def __init__(self, sides: int) -> None:
-    SNK_SMALL void init_(Int sides);
+    SNK_SMALL void init_(std::int64_t sides);
 
     // L9: def label(self) -> str:
     SNK_SMALL str label();

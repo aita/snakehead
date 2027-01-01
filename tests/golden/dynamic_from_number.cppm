@@ -28,24 +28,22 @@ export namespace snk::dynamic_from_number {
 struct Index : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L6: def __index__(self):
     SNK_SMALL Int snk_u_ZuZuindex_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L10: class Float:
 struct Float : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L11: def __float__(self):
     SNK_SMALL double snk_u_ZuZufloat_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any x{};

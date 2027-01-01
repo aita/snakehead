@@ -6,8 +6,12 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
+#include <string>
 #include <tuple>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_replaced_methods;
@@ -19,6 +23,30 @@ namespace snk::dynamic_replaced_methods {
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::str;
 
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
+
 }  // namespace snk::dynamic_replaced_methods
 
 export namespace snk::dynamic_replaced_methods {
@@ -27,17 +55,17 @@ export namespace snk::dynamic_replaced_methods {
 struct Task : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any n{};
+    Int n{};
     Any dyn_attrs_{};
 
     // L5: def __init__(self, n):
     SNK_SMALL void init_(Int n);
 
     // L8: def total(self):
-    SNK_SMALL Any total();
+    SNK_SMALL std::variant<double, Int> total();
 
     // L11: def twice(self):
-    SNK_SMALL Any twice();
+    std::variant<double, Int> twice();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -58,7 +86,7 @@ struct Chosen : Object {
     SNK_SMALL str quick();
 
     // L39: def go(self):
-    SNK_SMALL Any go();
+    SNK_SMALL str go();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -99,14 +127,14 @@ struct Always : Object {
 struct Sized : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any size{};
+    Int size{};
     Any dyn_attrs_{};
 
     // L71: def __init__(self, n):
     SNK_SMALL void init_(Int n);
 
     // L74: def show(self):
-    SNK_SMALL Any show();
+    SNK_SMALL Int show();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -114,7 +142,7 @@ struct Sized : Object {
 struct Lengthy;
 
 // L83: lambda:
-struct lambda_closure_15 {
+struct lambda_closure_14 {
     Any operator()();
     void trace_fields(py::Tracer&) const;
 };
@@ -164,7 +192,7 @@ struct Kept : Object {
     SNK_SMALL Int total();
 
     // L120: def go(self):
-    SNK_SMALL Any go();
+    SNK_SMALL Int go();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -185,7 +213,7 @@ struct A : Object {
 struct snk_u_BZprun : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any k{};
+    std::int64_t k{};
     Any dyn_attrs_{};
 
     // L133: def __init__(self):
@@ -235,7 +263,7 @@ struct Base : Object {
 struct K2;
 
 // L143: lambda:
-struct lambda_closure_14 {
+struct lambda_closure_13 {
     Any operator()();
     void trace_fields(py::Tracer&) const;
 };
@@ -284,7 +312,7 @@ inline Kinds* k{};
 inline Kept* p{};
 
 // L16: lambda:
-struct lambda_closure_13 {
+struct lambda_closure_12 {
     Int v;
     Any operator()();
 
@@ -317,21 +345,21 @@ struct lambda_closure_1 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L67: lambda:
+// L107: lambda:
 struct lambda_closure_2 {
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L107: lambda:
+// L108: lambda:
 struct lambda_closure_3 {
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L108: lambda:
+// L145: lambda:
 struct lambda_closure_4 {
     Any operator()();
 
@@ -352,7 +380,7 @@ struct lambda_closure_6 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L145: lambda:
+// L155: lambda:
 struct lambda_closure_7 {
     Any operator()();
 
@@ -382,13 +410,6 @@ struct lambda_closure_10 {
 
 // L155: lambda:
 struct lambda_closure_11 {
-    Any operator()();
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L155: lambda:
-struct lambda_closure_12 {
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

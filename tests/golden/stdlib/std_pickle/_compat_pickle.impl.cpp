@@ -317,12 +317,12 @@ std::pair<str, str> new_name(str module_, str name)
 {
     SNK_LIB_FRAME(std::pair<str, str>);
 
-    Table_* table = _compat_pickle::_new;  SNK_ROOTS_IN(py::ctx(), module_, name, table);
+    Table_* table = _compat_pickle::_new;  SNK_ROOTS_IN(py::ctx(), module_, name);
     if (table == none) {
         Table_* chained254_8 = py::init(py::make<Table_>(),
                 _compat_pickle::_names() | _compat_pickle::_names_read(),
                 _compat_pickle::_modules() | _compat_pickle::_modules_read());
-        table = chained254_8;  SNK_KEEP(table);
+        table = chained254_8;
         _compat_pickle::_new = py::stored_global<Table_*>(chained254_8);
     }
     // L255: return table.find(module, name)
@@ -337,7 +337,7 @@ std::pair<str, str> old_name(str module_, str name)
     SNK_LIB_FRAME(std::pair<str, str>);
 
     Table_* table = _compat_pickle::_old;
-            SNK_ROOTS_IN(py::ctx(), module_, name, table, (dict<str, str>) _turned_1,
+            SNK_ROOTS_IN(py::ctx(), module_, name, (dict<str, str>) _turned_1,
                     (dict<str, str>) names, (dict<str, str>) _turned_2);
     if (table == none) {
         // L263: table = _old = _Table(_turned(_names()) | _names_written(), _turned(_modules()) |
@@ -351,7 +351,7 @@ std::pair<str, str> old_name(str module_, str name)
         dict<str, str> modules = _turned_2 | _compat_pickle::_modules_written();
                 SNK_DROP(_turned_2);
         Table_* chained263_8 = py::init(py::make<Table_>(), names, modules);  SNK_DROP(names);
-        table = chained263_8;  SNK_KEEP(table);
+        table = chained263_8;
         _compat_pickle::_old = py::stored_global<Table_*>(chained263_8);
     }
     // L264: return table.find(module, name)

@@ -84,6 +84,7 @@ struct BaseException : Object {
 #endif
     Lone lone_ = Lone::none;
     bool suppress_context = false;          // __suppress_context__, set by `raise ... from`
+    bool is_group = false;                  // an exception group (stdlib/snakehead_groups.py): os_error_ is its message and its exceptions
     bool was_raised = false;                // raise() had it: a host hands it on as it is (raise_from_host)
     // The text a KeyError's key had when it was raised (a StrObject; raise_key_with_text): its repr, for
     // a key that args cannot hold as it was. Null for every other exception.
@@ -156,8 +157,8 @@ struct BaseException : Object {
     inline void trace_fields(Tracer&) const {}
 };
 
-// CPython's built-in exceptions (3.14's hierarchy, without the groups, which 4.2 leaves for
-// later): each a class with its descriptor, so that `except LookupError` is is_instance.
+// CPython's built-in exceptions (3.14's hierarchy, without the groups, which are classes of
+// stdlib/snakehead_groups.py): each a class with its descriptor, so that `except LookupError` is is_instance.
 #define SNAKEHEAD_EXCEPTION_CLASS(Name, Base)                                                       \
     struct Name : Base {                                                                           \
         static const GcType gc_type;                                                               \

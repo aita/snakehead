@@ -14,30 +14,30 @@ file measures.impl.cpp ../shared/measures.py
 29 9 def area(w: float, h: float) -> float:
 31 10 return w * h * UNIT
 file tools.cppm tools.py
-28 17 class Counter:
+29 17 class Counter:
 file tools.impl.cpp tools.py
-24 18 def __init__(self, n: int) -> None:
-26 19 self.n = n
-30 21 def bump(self) -> int:
-32 22 self.n = helper(self.n)
-33 23 return self.n
-37 5 def double(n: int) -> int:
-39 6 return n * 2
-43 9 def triple(n: int) -> int:
-45 10 return n * 3
-53 13 def helper(n: int) -> int:
-55 14 return n + 1
-63 26 def lookup(key: str) -> int:
-67 27 table = {"one": 1, "two": 2}
-69 28 return table[key]
-f 64 72 26 lookup
+25 18 def __init__(self, n: int) -> None:
+27 19 self.n = n
+31 21 def bump(self) -> int:
+33 22 self.n = helper(self.n)
+34 23 return self.n
+38 5 def double(n: int) -> int:
+40 6 return n * 2
+44 9 def triple(n: int) -> int:
+46 10 return n * 3
+54 13 def helper(n: int) -> int:
+56 14 return n + 1
+64 26 def lookup(key: str) -> int:
+68 27 table = {"one": 1, "two": 2}
+70 28 return table[key]
+f 65 73 26 lookup
 file colors.cppm colors.py
 file colors.impl.cpp colors.py
 25 15 def mix(a: int, b: int) -> int:
 27 16 return a * _BASE + b
 file shelf.cppm shelf.py
 0 65 main()
-47 49 def inner(k: int) -> int:
+48 49 def inner(k: int) -> int:
 file shelf.impl.cpp shelf.py
 0 65 main()
 34 13 def count_items(tools: list[int]) -> int:
@@ -67,14 +67,14 @@ f 82 86 49 inner
 96 52 return inner(1)
 f 90 98 46 nested
 101 55 def main() -> None:
-109 56 print(RED, GREEN, mix(RED, GREEN), Shade.DARK, Shade.LIGHT.value)
-114 57 print(double(4), triple(2), Counter(3).bump(), tools.double(5))
-120 58 print(count_items([1, 2, 3]), shadowed(), lazy_area(2.0, 3.5), lazy_root(16.0), lazy_module(21), nested(4))
-130 59 print([tools * 2 for tools in range(3)], [measures for measures in "ab"])
-142 60 print(measures.UNIT, measures.area(1.0, 2.0), measures.Box(2.0).volume())
-144 61 tools.lookup("missing")
-f 102 145 55 main
-148 5 import math as m
-f 149 153 1 <module>
-171 55 def main() -> None:
-176 65 main()
+108 56 print(RED, GREEN, mix(RED, GREEN), Shade.DARK, Shade.LIGHT.value)
+113 57 print(double(4), triple(2), Counter(3).bump(), tools.double(5))
+119 58 print(count_items([1, 2, 3]), shadowed(), lazy_area(2.0, 3.5), lazy_root(16.0), lazy_module(21), nested(4))
+129 59 print([tools * 2 for tools in range(3)], [measures for measures in "ab"])
+141 60 print(measures.UNIT, measures.area(1.0, 2.0), measures.Box(2.0).volume())
+143 61 tools.lookup("missing")
+f 102 144 55 main
+147 5 import math as m
+f 148 152 1 <module>
+170 55 def main() -> None:
+175 65 main()

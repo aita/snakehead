@@ -1577,7 +1577,7 @@ for reloadable modules), the debugger views. It needs I3; C9a then needs I3 only
 
 Decided after this note (SPEC.md 3.3): a build option keeps Snakehead 0.1's `int`, 64 bits that
 wrap, for a program that wants no tag test and no allocation in its integer arithmetic. Its
-name is `--int=native`, and `build(int="native")` in the project file. What it means for the
+name is `--int=native`, and `int = "native"` in `[build]` of the project file. What it means for the
 tasks:
 
 - **The runtime** chooses `Int` by a macro (`SNAKEHEAD_INT_BITS`, 0 by default): 0 is the word
@@ -1593,7 +1593,7 @@ tasks:
 - **Tests**: the corpus runs both ways; a program whose output differs between them is one
   that overflows 64 bits, and the `cpython-diff` warning of 8.1 item 20 is what says so.
 - **Who does it**: C9a, which made the word, added the macro and the flag. The tests whose
-  expected output is the wrapped one live in `tests/expect/no_bigint/` (its `snakehead.build`
+  expected output is the wrapped one live in `tests/expect/no_bigint/` (its `snakehead.toml`
   turns the option off); `tests/warnings_test.py` and `tests/runtime_test.py` take a
   `no-bigint` mark in a test's docstring.
 

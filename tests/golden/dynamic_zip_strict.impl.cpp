@@ -163,31 +163,31 @@ SNK_SMALL Any total(tuple_of<Any> _dyn_a)
 // L26: def count(*a):
 SNK_SMALL Any count(tuple_of<Any> _dyn_a)
 {
-    SNK_DEF("count", 26, Any);  SNK_ROOTS((Any) a);
+    SNK_DEF("count", 26, Any);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(a);
     // L27: return len(a)
-    Int tmp_1 = py::dyn::len(a);  SNK_DROP(a); SNK_CHECK(27);
+    Int tmp_1 = py::dyn::len(a);  SNK_CHECK(27);
     return py::box(tmp_1);
 }
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 50, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 50, Any);
 
     // L50: next(z)
     Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {dynamic_zip_strict::z});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(50);
+            SNK_CHECK(50); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 50, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 50, Any);
 
     // L50: next(z, "over")
     Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {dynamic_zip_strict::z, py::box(str("over"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(50);
+            SNK_CHECK(50); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -529,12 +529,12 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Yes::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Yes::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Yes, "Yes", "__main__");
+const py::GcType Yes::gc_type{sizeof(Yes), nullptr, nullptr, false, 0, &Yes::descriptor};
+const py::Descriptor Yes::descriptor{"Yes", nullptr, &Yes::gc_type, "__main__",
+        py::type_id("__main__", "Yes"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Yes>};
 
 void numbers::trace_fields(py::Tracer& t) const
 {
@@ -561,7 +561,7 @@ static const py::dyn::Method snk_dyn_Yes_methods_[] = {
          return py::box(static_cast<Yes*>(o)->snk_u_ZuZubool_Zu()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Yes_{&Yes::descriptor, nullptr, 0, snk_dyn_Yes_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Yes*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Yes>())); }, "Yes", 0, nullptr, 0,
         &py::dyn::clone_object<Yes>};

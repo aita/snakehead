@@ -37,11 +37,11 @@ Any nest(Int n)
 // L12: def main() -> None:
 SNK_SMALL void main()
 {
-    SNK_DEF("main", 12, void);  SNK_ROOTS((Any) nest_1);
+    SNK_DEF("main", 12, void);
 
     // L13: print(nest(3))
-    Any nest_1 = dynamic_growing_result::nest(3);  SNK_KEEP(nest_1); SNK_CHECK_GC(13);
-    py::print(nest_1);  SNK_DROP(nest_1); SNK_CHECK_GC(13);
+    Any nest_1 = dynamic_growing_result::nest(3);  SNK_CHECK(13); SNK_GC_WITH(nest_1);
+    py::print(nest_1);  SNK_CHECK_GC(13);
 }
 
 // dynamic_growing_result.py's top, which the initialisation runs.

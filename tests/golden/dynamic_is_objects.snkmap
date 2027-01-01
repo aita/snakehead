@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file dynamic_is_objects.cppm dynamic_is_objects.py
 29 7 class Box:
-42 12 class Lid(Box):
+41 12 class Lid(Box):
 file dynamic_is_objects.impl.cpp dynamic_is_objects.py
 28 8 def __init__(self, v):
 30 9 self.v = v
@@ -17,9 +17,9 @@ f 45 51 20 other
 62 29 return 2
 66 32 def find(items, wanted):
 73 33 for i in range(len(items)):
-88 34 if items[i] is wanted:
-92 35 return i
-102 34 if items[i] is wanted:
+90 34 if items[i] is wanted:
+93 35 return i
+103 34 if items[i] is wanted:
 106 35 return i
 111 36 return -1
 f 67 112 32 find
@@ -49,11 +49,11 @@ g 192
 g 198
 199 51 print(same(x, x), same(x, y), other(x, y), same(None, None), same(f, f), same(f, g), same(x, None), same(None, x))
 205 52 print(find(things, y), find(things, xs), find(things, Lid), find(things, Box(1)))
-216 53 w = x
-217 54 w.v = 7
-219 55 print(same(w, x), x.v)
-f 116 221 39 main
-224 58 main()
-f 225 229 1 <module>
+217 53 w = x
+218 54 w.v = 7
+220 55 print(same(w, x), x.v)
+f 116 222 39 main
+225 58 main()
+f 226 230 1 <module>
 g 283
 284 58 main()

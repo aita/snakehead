@@ -8,7 +8,7 @@ These modules can be imported. Many are **partly** supported: [Standard modules]
 what works, what takes fewer types and what is missing. `snakehead check` reports the first thing it
 refuses.
 
-`abc`, `argparse`, `array`, `base64`, `binascii`, `bisect`, `bz2`, `calendar`, `collections`, `colorsys`,
+`abc`, `argparse`, `array`, `base64`, `binascii`, `bisect`, `bz2`, `calendar`, `cmath`, `collections`, `colorsys`,
 `compression.zstd`, `concurrent.futures`¹, `configparser`, `contextlib`, `copy`, `csv`, `dataclasses`,
 `datetime`, `decimal`, `difflib`, `enum`, `errno`, `fnmatch`, `fractions`, `functools`, `gc`, `getopt`,
 `glob`, `graphlib`, `gzip`, `hashlib`, `heapq`, `hmac`, `html`, `http`, `http.client`², `http.cookies`, `http.server`²,
@@ -43,10 +43,11 @@ Snakehead does not use what `pip` installed. It compiles source, so:
 
 - A package with **C extensions** (NumPy and most of the scientific stack) cannot be used.
 - A **pure Python** package can be compiled if it stays within what Snakehead supports. Many do not.
-  Name the directory that holds it, in `snakehead.build`:
+  Name the directory that holds it, in `snakehead.toml`:
 
-  ```python
-  build(paths=["../venv/lib/python3.14/site-packages"])
+  ```toml
+  [build]
+  paths = ["../venv/lib/python3.14/site-packages"]
   ```
 
   or in the variable `SNAKEHEADPATH`. `snakehead check` then says what in it is refused. You may also try

@@ -25,48 +25,44 @@ export namespace snk::dyn_own_bytes {
 struct B : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L5: def __bytes__(self):
     SNK_SMALL bytes snk_u_ZuZubytes_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L9: class I:
 struct I : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L10: def __index__(self):
     SNK_SMALL Int snk_u_ZuZuindex_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L14: class L:
 struct L : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L15: def __iter__(self):
     SNK_SMALL Iterator<Int>* snk_u_ZuZuiter_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L19: class Bad:
 struct Bad : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L20: def __bytes__(self):
     SNK_SMALL str snk_u_ZuZubytes_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any b{};

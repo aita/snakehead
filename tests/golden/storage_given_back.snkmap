@@ -157,61 +157,53 @@ l 277 280
 281 160 print("shift", x)
 l 281 282
 283 161 try:
-286 162 x = x % zero
-l 285 290
-l 291 292
-293 161 try:
-294 164 x = x - 1
-296 165 print(x)
-f 263 297 149 int_errors
-300 168 def fibs(n: int) -> tuple[int, int]:
-304 169 a, b = 0, 1
-306 170 p = 0
-315 171 for i in range(n):
-328 172 a, b = b, a + b
-331 173 if i % 50 == 7:
-332 174 p = a
-334 175 if i == n - 3:
-335 176 break
-337 177 p = p + b
-339 178 b, a = b, a
-347 172 a, b = b, a + b
-350 173 if i % 50 == 7:
-351 174 p = a
-353 175 if i == n - 3:
-354 176 break
-356 177 p = p + b
-358 178 b, a = b, a
-363 179 return a, p
-f 301 364 168 fibs
-367 182 def moves(n: int) -> int:
-371 183 a = 2**70 + n
-375 184 b = 0
-376 185 t = 0
-377 186 while n > 0:
-378 187 b = a
-380 188 a = b * 3 + n
-381 189 n -= 1
-382 190 if n % 3 == 0:
-383 191 t = b
-384 192 continue
-386 193 if n % 7 == 0:
-387 194 a = t + 2**65
-394 195 b = t - a
-395 196 if b < 0 - 2**200:
-400 197 break
-403 198 return a + b + t
-f 368 404 182 moves
-407 201 def main() -> None:
-412 202 strs("", 1, 0)
-413 203 one_char("")
-415 204 print(loops(["a", "bé", "c", "漢", "de"], ""))
-419 205 print(raising(["1", "x", "22", "y", "3"], ""))
-422 206 for a in (2**64 + 5, -(2**90), 7, 2**62):
-435 207 ints(a, 1, 0)
-436 208 int_errors(a, 0)
-440 209 print(fibs(300), fibs(5))
-444 210 print(moves(5), moves(100))
-f 408 447 201 main
-450 213 main()
-f 451 455 1 <module>
+285 162 x = x % zero
+l 284 288
+289 164 x = x - 1
+l 289 290
+291 165 print(x)
+f 263 292 149 int_errors
+295 168 def fibs(n: int) -> tuple[int, int]:
+299 169 a, b = 0, 1
+301 170 p = 0
+302 171 for i in range(n):
+304 172 a, b = b, a + b
+307 173 if i % 50 == 7:
+308 174 p = a
+310 175 if i == n - 3:
+311 176 break
+313 177 p = p + b
+315 178 b, a = b, a
+319 179 return a, p
+f 296 320 168 fibs
+323 182 def moves(n: int) -> int:
+327 183 a = 2**70 + n
+331 184 b = 0
+332 185 t = 0
+333 186 while n > 0:
+334 187 b = a
+336 188 a = b * 3 + n
+337 189 n -= 1
+338 190 if n % 3 == 0:
+339 191 t = b
+340 192 continue
+342 193 if n % 7 == 0:
+343 194 a = t + 2**65
+350 195 b = t - a
+351 196 if b < 0 - 2**200:
+356 197 break
+359 198 return a + b + t
+f 324 360 182 moves
+363 201 def main() -> None:
+368 202 strs("", 1, 0)
+369 203 one_char("")
+371 204 print(loops(["a", "bé", "c", "漢", "de"], ""))
+375 205 print(raising(["1", "x", "22", "y", "3"], ""))
+378 206 for a in (2**64 + 5, -(2**90), 7, 2**62):
+391 207 ints(a, 1, 0)
+392 208 int_errors(a, 0)
+396 209 print(fibs(300), fibs(5))
+400 210 print(moves(5), moves(100))
+f 364 403 201 main
+406 213 main()
+f 407 411 1 <module>

@@ -211,9 +211,9 @@ SNK_SMALL Any _decorated_neg(Any a)
     }
     static constexpr py::Function fn_{"neg", snk_file_, 34};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS((Any) tmp_1);
+    SNK_ENTER();
     // L36: return -a
-    Any tmp_1 = py::dyn::neg(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
+    Any tmp_1 = py::dyn::neg(a);  SNK_CHECK(36); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

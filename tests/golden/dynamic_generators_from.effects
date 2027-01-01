@@ -1,5 +1,5 @@
 [../../stdlib/_dyn_builtins.py]
-delegate_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 178 is a generator, whose call allocates its frame
+delegate_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 164 is a generator, whose call allocates its frame
 [dynamic_generators_from.py]
 g: noraise; may allocate: line 4 is a generator, whose call allocates its frame
 h: noraise; may allocate: line 9 is a generator, whose call allocates its frame

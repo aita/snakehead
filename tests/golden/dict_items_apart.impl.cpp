@@ -342,10 +342,10 @@ Optional<str> torn(Any d)
 
 Any lambda_closure_0::operator()(Any k)
 {
-    SNK_DEF("<lambda>", 75, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 75, Any);
 
     // L75: t[k]
-    Any tmp_1 = py::dyn::getitem(dict_items_apart::t, k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
+    Any tmp_1 = py::dyn::getitem(dict_items_apart::t, k);  SNK_CHECK(75); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -353,10 +353,10 @@ Any lambda_closure_1::operator()(Any k)
 {
     SNK_DEF("<lambda>", 75, Any);
 
-    static constinit const py::dyn::Site site_get_1{"get"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_get_1{"get"};
     // L75: t.get(k)
     Any tmp_1 = py::dyn::callmethod(site_get_1, dict_items_apart::t, {k});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
+            SNK_CHECK(75); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

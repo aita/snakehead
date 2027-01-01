@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module generator_nested_closures;
@@ -117,7 +118,7 @@ struct h_closure_3 {
 };
 
 // L6: def outer(n: int) -> list[int]:
-list<Int> outer(Int n);
+list<Int> outer(std::int64_t n);
 
 // generator_nested_closures.py's top, which the initialisation runs.
 void snk_h_top();

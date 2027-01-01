@@ -1,4 +1,4 @@
-# error: 6:16: Fraction cannot derive from itself
+# error: 8:27: Fraction is both imported (line 3) and assigned at the module's top: not supported
 # snakehead: dynamic
 from fractions import Fraction
 

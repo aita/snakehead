@@ -21,8 +21,7 @@
 // Protocol method's result must be the same as the implementation's) and keeps its argument's
 // type. Not yet (SPEC.md 3.4): ExitStack,
 // the async forms (with async with), chdir,
-// AbstractContextManager, ContextDecorator (a context manager as a function decorator), and
-// suppress of an ExceptionGroup's members.
+// AbstractContextManager and ContextDecorator (a context manager as a function decorator).
 //
 // _GeneratorContextManager, closing, nullcontext and suppress, and the public docstrings, are
 // adapted from CPython 3.14's Lib/contextlib.py. Copyright (c) 2001 Python Software Foundation;
@@ -31,7 +30,7 @@
 // made by the decorated function's caller (Syntax.Ctxmgr) instead of by the class from the
 // function and its arguments, so no _recreate_cm; __exit__ always given the exception object
 // (SPEC.md 4.2), so no typ() for a value of None; `exc.__traceback__ = traceback` written
-// exc.with_traceback(traceback); suppress's classes tested one by one, and no ExceptionGroup.
+// exc.with_traceback(traceback); suppress's classes tested one by one.
 module;
 
 #include "snakehead/check.hpp"
@@ -49,7 +48,7 @@ using py::BaseException, py::Object;
 
 export namespace snk::contextlib {
 
-// L241: class nullcontext[T]:
+// L242: class nullcontext[T]:
 // Context manager that does no additional processing.
 //
 // Used as a stand-in for a normal context manager, when a particular
@@ -64,32 +63,32 @@ struct nullcontext : Object {
     static const py::Descriptor descriptor;
     T enter_result{};
 
-    // L254: def __init__(self, enter_result: T) -> None:
+    // L255: def __init__(self, enter_result: T) -> None:
     SNK_SMALL void init_(T enter_result);
 
-    // L257: def __enter__(self) -> T:
+    // L258: def __enter__(self) -> T:
     SNK_SMALL T enter_();
 
-    // L260: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
+    // L261: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
     //         traceback: TracebackType | None) -> None:
     SNK_SMALL bool exit_(BaseException*);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L254: def __init__(self, enter_result: T) -> None:
+// L255: def __init__(self, enter_result: T) -> None:
 template <class T> SNK_SMALL void nullcontext<T>::init_(T enter_result)
 {
     this->enter_result = py::stored<T>(this, enter_result);
 }
 
-// L257: def __enter__(self) -> T:
+// L258: def __enter__(self) -> T:
 template <class T> SNK_SMALL T nullcontext<T>::enter_()
 {
     return this->enter_result;
 }
 
-// L260: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback:
+// L261: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback:
 //         TracebackType | None) -> None:
 template <class T> SNK_SMALL bool nullcontext<T>::exit_(BaseException*)
 {
@@ -106,5 +105,12 @@ template <class T> const py::GcType nullcontext<T>::gc_type{sizeof(nullcontext<T
 template <class T> const py::Descriptor nullcontext<T>::descriptor{"contextlib.nullcontext",
         nullptr, &nullcontext<T>::gc_type, "contextlib", py::type_id("contextlib", "nullcontext"),
         py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<nullcontext<T>>};
+
+// ../../stdlib/contextlib.py's top, which the initialisation runs.
+void snk_h_top();
+
+// The module's initialisation (../../stdlib/contextlib.py's top): it runs once, at the first import
+//         of the module (again after one that raised).
+void snk_h_init();
 
 }  // namespace snk::contextlib

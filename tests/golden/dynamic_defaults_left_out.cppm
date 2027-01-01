@@ -33,7 +33,6 @@ struct Vec : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any items{};
-    Any dyn_attrs_{};
 
     // L6: def __init__(self, size=0, fill=None):
     SNK_SMALL void init_(Int size = 0,

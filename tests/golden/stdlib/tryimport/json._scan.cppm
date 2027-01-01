@@ -19,7 +19,7 @@
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
 // this repository). Changes: a class over bytes instead of closures over regular expressions; an
-// error is a ScanError, which json.decoder raises as a JSONDecodeError.
+// error is a ScanError inside, which json.decoder raises as a JSONDecodeError.
 module;
 
 #include <cstdint>
@@ -37,10 +37,6 @@ using py::Any, py::Exception, py::Int, py::Object, py::dict, py::list, py::str;
 bool _says(str text, std::int64_t pos, str word);
 Int _hex_digit(Int c);
 
-}  // namespace snk::json::_scan
-
-export namespace snk::json::_scan {
-
 // L89: class ScanError(Exception):
 // The document is not JSON at place pos (a byte's): msg as CPython says it. msg is "" where no
 // value starts at pos (CPython's StopIteration, whose message its caller gives).
@@ -56,6 +52,10 @@ struct ScanError : Exception {
     void trace_fields(py::Tracer& t) const;
 };
 
+}  // namespace snk::json::_scan
+
+export namespace snk::json::_scan {
+
 // L109: class Scanner:
 struct Scanner : Object {
     static const py::GcType gc_type;
@@ -67,14 +67,19 @@ struct Scanner : Object {
     list<str> names = py::unfilled<list<str>>();
     std::int64_t found{};
     std::int64_t end{};
+    bool failed{};
+    str msg{};
+    Int at{};
 
-    SNK_SMALL void init_(str text, bool strict);
+    void init_(str text, bool strict);
 
     Any document();
 
-    SNK_SMALL Any value_from(Int place);
+    Any value_from(Int place);
 
-    SNK_SMALL str string_from(Int place);
+    str string_from(Int place);
+
+    SNK_SMALL void fail(ScanError* e);
 
     SNK_SMALL Int stop();
 

@@ -1,6 +1,6 @@
 snakehead-interface 1
 module _dyn_vars (../../stdlib/_dyn_vars.py)
-imports _dyn_collections
+imports _dyn_class_parts _dyn_collections
 def _has_vars(of: Any) -> bool: noalloc
 def _note_vars(of: Any) -> None: noalloc
 def _known_vars(of: Any) -> Any: may raise Exception; may allocate; escapes of
@@ -37,4 +37,4 @@ class ObjectDict(_dyn_collections.DictBase): heap
 def attributes_to_sort(of: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Os, Below, End; may allocate; escapes of
 def object_dict(of: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Os, Below, End, Exception; may allocate; escapes of
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Os, Below, End; may allocate
-cpp-interface 73515294929538eb2192df47417949ce
+cpp-interface c76f9b4806efb8d7497cf5b1a493a007

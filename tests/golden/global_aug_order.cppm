@@ -9,6 +9,7 @@
 // side runs, as CPython does.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module global_aug_order;
@@ -31,7 +32,7 @@ struct C : Object {
     Int v{};
 
     // L6: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -41,13 +42,13 @@ inline C* gv{};
 inline list<Int> gl = list<Int>::of_object(nullptr);
 
 // L13: def bump() -> int:
-SNK_SMALL Int bump();
+SNK_SMALL std::int64_t bump();
 
 // L25: def rebind() -> int:
-SNK_SMALL Int rebind();
+SNK_SMALL std::int64_t rebind();
 
 // L37: def rebind_list() -> int:
-SNK_SMALL Int rebind_list();
+SNK_SMALL std::int64_t rebind_list();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

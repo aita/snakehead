@@ -1,0 +1,8 @@
+Slots.__init__: may raise MemoryError; may allocate: line 7 allocates a list
+Slots.add: may raise MemoryError, IndexError; may allocate: line 13 allocates a list
+Node.__init__: noraise; noalloc
+Node.__repr__: noraise; noalloc
+either: may raise MemoryError; may allocate: line 35 allocates a list
+tree: noraise; may allocate: line 61 allocates a list
+$init: may raise NameError, MemoryError, IndexError; may allocate: line 38 allocates a Slots object (its field items is a list[int | None] | None)
+$start: may raise NameError, MemoryError, IndexError; may allocate: line 38 calls $init, which allocates a Slots object (its field items is a list[int | None] | None) (line 38)

@@ -27,13 +27,12 @@ export namespace snk::dynamic_init_subclass {
 struct Runner : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     void _snk_init_subclass_dynamic_init_subclass_of_Runner(dict<str, Any> _dyn_kwargs);
 
     virtual Any run();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L9: class RA(Runner):
@@ -67,12 +66,11 @@ struct RC : RB {
 struct Shape : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L18: def __init_subclass__(cls):
     SNK_SMALL void _snk_init_subclass_dynamic_init_subclass_of_Shape();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L20: class Sq(Shape):
@@ -109,11 +107,10 @@ struct Ci : Shape {
 struct Tagged : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     void _snk_init_subclass_dynamic_init_subclass_of_Tagged(Any tag, dict<str, Any> _dyn_kw);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L41: class T1(Tagged, tag="one"):

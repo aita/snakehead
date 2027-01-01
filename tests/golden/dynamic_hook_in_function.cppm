@@ -26,11 +26,10 @@ export namespace snk::dynamic_hook_in_function {
 struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     void _snk_init_subclass_dynamic_hook_in_function_of_P(Any tag, dict<str, Any> k);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L10: class A(P, tag=i * 2):
@@ -72,12 +71,11 @@ struct snk_u_decoZpZflocalsZgZpinnerZpZflocalsZgZpD : P {
 struct snk_u_ownZpZflocalsZgZpQ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L28: def __init_subclass__(cls):
     SNK_SMALL void snk_u_Zusnk_init_subclass_dynamic_hook_in_function_of_own_Zulocals_ZuQ();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L29: class R(Q):
@@ -100,12 +98,11 @@ struct snk_u_HZpmZpZflocalsZgZpE : P {
 struct H : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L33: def m(self, t):
     SNK_SMALL const py::Descriptor* m(str t);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any snk_u_Zudyncls_PZd_seen{};

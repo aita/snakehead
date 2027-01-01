@@ -38,7 +38,7 @@ struct Tally : Object {
     Int longer{};
     Int shifted{};
     Int given{};
-    Int summed{};
+    std::int64_t summed{};
     std::int64_t fixed{};
 
     // L11: def __init__(self) -> None:

@@ -5,7 +5,7 @@ against CPython's cffi.
     python tests/ffi_test.py [--cc clang] [--cc msvc] [--cc gcc] [--cc wasm] [--no-modules]
                              [--snakehead PATH] [--update-expected]
 
-Builds tests/ffi/tiny.c as a shared library (build/ffi/, where tests/ffi/snakehead.build's
+Builds tests/ffi/tiny.c as a shared library (build/ffi/, where tests/ffi/snakehead.toml's
 ffi_library("tiny", ...) finds it) with clang, or cc on Linux, and, for --target=wasm, as a static
 library with emcc. When cffi is installed, CPython builds the modules of the build files both
 sides run (CPYTHON_BUILD_FILES) with it (build/ffi-cpython/; on Windows with MSVC's environment). Then, for each
@@ -60,7 +60,7 @@ toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of t
   (a weak symbol; on the web a link error, as cffi's);
 - overflow.py, an unsigned 64-bit result above 2**63 - 1: the int, as CPython gives it;
 - archive/archive.py, a looked-up function that set_source's library lacks and a static archive
-  of the project (build(libraries=)) defines: linked from the archive, as cffi links it
+  of the project (libraries in [host]) defines: linked from the archive, as cffi links it
   (desktop);
 - structs.py, structs and unions: their members, arrays of them, by value: the same as
   CPython, and with a collection at every safe point too;

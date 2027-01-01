@@ -98,7 +98,7 @@ and cls = {
   cname : string;
   cloc : loc;
   cbuiltin : bool;  (** BaseException, Exception *)
-  chost : string option;  (** a host class (from a stub): its C++ name *)
+  mutable chost : string option;  (** a host class (from a stub): its C++ name; or one of the standard library's in the VM's own library (Vmgen.Std_so) *)
   mutable base : cls option;
   mutable dataclass : bool;
   mutable frozen : bool;
@@ -235,7 +235,7 @@ and meth = {
   mnoalloc : loc option;  (** claimed @noalloc (SPEC.md 4.5) *)
   mnoraise : loc option;  (** claimed @noraise (SPEC.md 4.5) *)
   mutable munsafe : unsafe option;  (** why it may allocate (the @noalloc claim) *)
-  mhost : extern option;
+  mutable mhost : extern option;
       (** a host class's method (from a stub): its C++ name (Class::name) and @allocates, called
           through snakehead::host_call, or host_method_virtual (specification 5.2 B17, B18) *)
   mutable mmono : (ty list * meth) list;
@@ -289,7 +289,7 @@ and func = {
   generator : ty option;  (** the element type of a generator *)
   mutable raises : cls list;
   mutable fails : bool;
-  extern : extern option;  (** a host function *)
+  mutable extern : extern option;  (** a host function *)
   noalloc : loc option;  (** claimed @noalloc (SPEC.md 4.5) *)
   noraise : loc option;  (** claimed @noraise (SPEC.md 4.5) *)
   mutable unsafe : unsafe option;  (** why it may allocate (the @noalloc claim) *)
@@ -684,7 +684,7 @@ let func_shown (f : func) =
 (* A class's name as CPython prints an uncaught exception of it. *)
 let exc_type_name (c : cls) =
   let n = Syntax.Redefined.written_name c.cname in
-  match class_module c with Some p -> p ^ "." ^ n | None -> n
+  match class_module c with Some p when p <> "builtins" -> p ^ "." ^ n | _ -> n
 
 (* Each host class's Python module (its stub's), by its C++ name. Lifetime: the process (a
    stub is read once). *)
@@ -878,13 +878,25 @@ let exception_sites : (int, exception_args) Hashtbl.t = Hashtbl.create 16
 let func_key (f : func) = Printf.sprintf "f:%s:%s:%d:%d" f.fmod f.name f.floc_.line f.floc_.col
 let meth_key (m : meth) = Printf.sprintf "m:%s:%s.%s" m.mcls.cmod m.mcls.cname m.mname
 
-let rec subclass c d = c == d || match c.base with Some b -> subclass b d | None -> false
+(* The built-in exception groups, classes of stdlib/snakehead_groups.py (Syntax.Except_star). ExceptionGroup has a second base, as no
+   other class has: it is an Exception *)
+let groups_module = "snakehead_groups"
+let is_base_group c = c.cmod = groups_module && c.cname = "BaseExceptionGroup"
+let is_group c = c.cmod = groups_module && c.cname = "ExceptionGroup"
+let is_exception d = d.cbuiltin && d.cname = "Exception"
+
+let rec subclass c d = c == d || (is_group c && is_exception d) || match c.base with Some b -> subclass b d | None -> false
 
 (* Whether an except clause takes an exception of class [c]. *)
 let handles (h : handler) c = List.exists (fun d -> subclass c d) h.hclasses
 
 (* The nearest class both [c] and [d] derive from (a tuple clause's `as` name). *)
-let rec common_base c d = if subclass d c then c else match c.base with Some b -> common_base b d | None -> c
+let rec common_base c d =
+  if subclass d c then c
+  else match (is_group c, List.find_opt is_exception (d :: strict_ancestors d), c.base) with
+    | true, Some e, _ -> e
+    | _, _, Some b -> common_base b d
+    | _ -> c
 
 (* Whether class [k] declares attribute [a] itself: a field, a method or a ClassVar. *)
 let own_attribute (k : cls) a =
@@ -931,7 +943,8 @@ let given_name (c : cls) =
 let new_type_mark = "$new:"
 let is_new_type = function LStr s -> String.starts_with ~prefix:new_type_mark s | _ -> false
 
-let rec ty_name = function
+(* A type as Python writes it; [q]: what a class or an enum of a module is called (the module, its name) *)
+let rec ty_name_by q = function
   | TClass { cself = true; _ } -> "Self"
   | TClass c when given_name c <> None -> let g, a = Option.get (given_name c) in g ^ "[" ^ a ^ "]"
   | TInt -> "int"
@@ -940,40 +953,40 @@ let rec ty_name = function
   | TStr -> "str"
   | TBytes -> "bytes"
   | TByteArray -> "bytearray"
-  | TArray t -> "array[" ^ ty_name t ^ "]"
+  | TArray t -> "array[" ^ ty_name_by q t ^ "]"
   | TNone -> "None"
-  | TList t -> "list[" ^ ty_name t ^ "]"
-  | TTuple ts -> "tuple[" ^ String.concat ", " (List.map ty_name ts) ^ "]"
-  | TTupleOf t -> "tuple[" ^ ty_name t ^ ", ...]"
-  | TClass { origin = Some g; targs; _ } -> g.cname ^ "[" ^ String.concat ", " (List.map ty_name targs) ^ "]"
+  | TList t -> "list[" ^ ty_name_by q t ^ "]"
+  | TTuple ts -> "tuple[" ^ String.concat ", " (List.map (ty_name_by q) ts) ^ "]"
+  | TTupleOf t -> "tuple[" ^ ty_name_by q t ^ ", ...]"
+  | TClass { origin = Some g; targs; _ } -> q g.cmod g.cname ^ "[" ^ String.concat ", " (List.map (ty_name_by q) targs) ^ "]"
   | TClass ({ tparams = _ :: _; _ } as c) ->   (* the generic class itself, in its own members *)
-    c.cname ^ "[" ^ String.concat ", " (List.map (fun (p : Syntax.Ast.type_param) -> p.tname) c.tparams) ^ "]"
-  | TClass c -> c.cname
-  | TOptional t -> ty_name t ^ " | None"
-  | TIter t -> "Iterator[" ^ ty_name t ^ "]"
-  | TGen (y, s, r) -> "Generator[" ^ ty_name y ^ ", " ^ ty_name s ^ ", " ^ ty_name r ^ "]"
-  | TCoro t -> "Coroutine[None, None, " ^ ty_name t ^ "]"
-  | TJob t -> "Future[" ^ ty_name t ^ "]"
+    q c.cmod c.cname ^ "[" ^ String.concat ", " (List.map (fun (p : Syntax.Ast.type_param) -> p.tname) c.tparams) ^ "]"
+  | TClass c -> if c.cbuiltin then c.cname else q c.cmod c.cname
+  | TOptional t -> ty_name_by q t ^ " | None"
+  | TIter t -> "Iterator[" ^ ty_name_by q t ^ "]"
+  | TGen (y, s, r) -> "Generator[" ^ ty_name_by q y ^ ", " ^ ty_name_by q s ^ ", " ^ ty_name_by q r ^ "]"
+  | TCoro t -> "Coroutine[None, None, " ^ ty_name_by q t ^ "]"
+  | TJob t -> "Future[" ^ ty_name_by q t ^ "]"
   | TExecutor -> "InterpreterPoolExecutor"
-  | TDict (k, v) -> "dict[" ^ ty_name k ^ ", " ^ ty_name v ^ "]"
-  | TDictView (w, k, v) -> dview_name w ^ "[" ^ ty_name k ^ ", " ^ ty_name v ^ "]"
-  | TSet t -> "set[" ^ ty_name t ^ "]"
-  | TFrozenSet t -> "frozenset[" ^ ty_name t ^ "]"
+  | TDict (k, v) -> "dict[" ^ ty_name_by q k ^ ", " ^ ty_name_by q v ^ "]"
+  | TDictView (w, k, v) -> dview_name w ^ "[" ^ ty_name_by q k ^ ", " ^ ty_name_by q v ^ "]"
+  | TSet t -> "set[" ^ ty_name_by q t ^ "]"
+  | TFrozenSet t -> "frozenset[" ^ ty_name_by q t ^ "]"
   | TExcType -> "type[BaseException]"
   | TTraceback -> "TracebackType"
-  | TEnum e -> e.ename
+  | TEnum e -> q e.emod e.ename
   | TFixed k -> fixed_name k
-  | TUnion ts -> String.concat " | " (List.map ty_name ts)
-  | TFunc (ps, r) -> "Callable[[" ^ String.concat ", " (List.map ty_name ps) ^ "], " ^ ty_name r ^ "]"
+  | TUnion ts -> String.concat " | " (List.map (ty_name_by q) ts)
+  | TFunc (ps, r) -> "Callable[[" ^ String.concat ", " (List.map (ty_name_by q) ps) ^ "], " ^ ty_name_by q r ^ "]"
   | TAny -> "Any"
   | TVar n when Hashtbl.mem protocol_tvars n -> (Hashtbl.find protocol_tvars n).cname
   | TVar n -> (match String.index_opt n '\'' with Some i -> String.sub n 0 i | None -> n)
-  | TType t -> "type[" ^ ty_name t ^ "]"
+  | TType t -> "type[" ^ ty_name_by q t ^ "]"
   | TLiteral (_, []) -> "Never"
   | TLiteral (_, ls) when List.exists is_new_type ls ->
     String.concat " | " (List.map (function LStr s as l when is_new_type l -> (let k = String.rindex s '.' in String.sub s (k + 1) (String.length s - k - 1)) | l -> lit_name (TNone) l) ls)
   | TLiteral (b, ls) -> "Literal[" ^ String.concat ", " (List.map (lit_name b) ls) ^ "]"
-  | TMaybe t -> ty_name t ^ " | Any"
+  | TMaybe t -> ty_name_by q t ^ " | Any"
 
 (* A Literal's value as Python writes it (mypy's form: 'a', 1, True, Color.RED). *)
 and lit_name b = function
@@ -985,6 +998,8 @@ and lit_name b = function
 and fixed_name = function
   | I8 -> "i8" | I16 -> "i16" | I32 -> "i32" | I64 -> "i64"
   | U8 -> "u8" | U16 -> "u16" | U32 -> "u32" | U64 -> "u64" | F32 -> "f32" | F64 -> "f64"
+
+let ty_name t = ty_name_by (fun _ name -> name) t
 
 let fixed_of_name = function
   | "i8" -> Some I8 | "i16" -> Some I16 | "i32" -> Some I32 | "i64" -> Some I64

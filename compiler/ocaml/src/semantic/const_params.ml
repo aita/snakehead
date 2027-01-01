@@ -46,6 +46,9 @@ type call = { called : string;  (** the function's own name, the last of m.f *)
               copy : string }
 let calls : (string * A.loc, call) Hashtbl.t = Hashtbl.create 16
 let imports : (string * string, string) Hashtbl.t = Hashtbl.create 8
+(* The defaults of parameters without a hint that are a name of such a constant, `def f(size=SIZE)` below `SIZE = 10` or an import of it,
+   by the file and the default's place: the value, which stands there. (A default that a def computes is an Any: Dynamic.defaults.) *)
+let defaults : (string * A.loc, A.expr) Hashtbl.t = Hashtbl.create 8
 let general : (string, unit) Hashtbl.t = Hashtbl.create 4
 let barred : (string * A.loc, (string * A.expr) list) Hashtbl.t = Hashtbl.create 4   (* the copies that did not pass, by their constants *)
 let met : (string * A.loc * string, unit) Hashtbl.t = Hashtbl.create 4   (* the errors of copies in the loads before *)
@@ -57,7 +60,7 @@ let forgotten = ref false   (* some copies were left out again since the last lo
 
 (* (what an error in one adds to the Anys is of that copy alone: those for types are never left out for it) *)
 let keep = ref false   (* the program is loaded from the start with the copies that are there (Type_copies). Lifetime: that load *)
-let reset () = if not !keep then (Hashtbl.reset copies; Hashtbl.reset calls; Hashtbl.reset imports; round := 0; made := 0; Hashtbl.reset general; Hashtbl.reset barred; Hashtbl.reset met; forgotten := false)
+let reset () = if not !keep then (Hashtbl.reset defaults; Hashtbl.reset copies; Hashtbl.reset calls; Hashtbl.reset imports; round := 0; made := 0; Hashtbl.reset general; Hashtbl.reset barred; Hashtbl.reset met; forgotten := false)
 
 let written n = match O.variant_of n with Some (k, name) when k >= first -> Some name | _ -> None
 let is_copy n = written n <> None
@@ -139,6 +142,15 @@ let default_of t (d : A.expr) =
 
 (* A module's tree with its copies, each beside its function, and the calls and the imports of them *)
 let module_ ~file (m : A.module_) : A.module_ =
+  let known (s : A.stmt) = match s.s with
+    | A.FunctionDef f ->
+      let own (d : A.expr) = Option.value (Hashtbl.find_opt defaults (file, d.loc)) ~default:d in
+      { s with s = A.FunctionDef { f with fargs = { f.fargs with defaults = List.map own f.fargs.defaults; kw_defaults = List.map (Option.map own) f.fargs.kw_defaults } } }
+    | _ -> s in
+  let m = if Hashtbl.length defaults = 0 then m else
+      { A.body = List.map (fun (s : A.stmt) -> match s.s with
+            | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = List.map known c.cbody } }
+            | _ -> known s) m.body } in
   if Hashtbl.length copies = 0 then m
   else begin
     let copy (s : A.stmt) (f : A.funcdef) (c : copy) =
@@ -391,6 +403,38 @@ let rec constant units u ?(depth = 0) ~local (e : A.expr) : A.expr option =
       | None, _ -> None)
     | _ -> None)
   | _ -> None
+
+(* Notes the defaults that are names of constants (defaults). Whether there are more than before *)
+let find_defaults (units : unit_in list) =
+  let more = ref false in
+  let value u (d : A.expr) =
+    let once v n = match bindings v n with
+      | [ { A.s = A.Assign ([ { desc = A.Name _; _ } ], x) | A.AnnAssign ({ desc = A.Name _; _ }, _, Some x, _); _ } ]
+        when Def_defaults.literal x && bound_once v n && before_all units v n -> Some { x with loc = d.loc }
+      | _ -> None in
+    match d.desc with
+    | A.Name n when not (String.contains n '$') -> (
+      match u.imported n with
+      | Some (m, x) when u.by_from n -> Option.bind (List.find_opt (fun v -> v.name = m) units) (fun v -> once v x)
+      | Some _ -> None
+      | None -> once u n)
+    | _ -> None in
+  let def u ~own (f : A.funcdef) =
+    let a = f.fargs in
+    let pos = a.posonlyargs @ a.args in
+    let from = List.length pos - List.length a.defaults in
+    let one (x : A.arg) (d : A.expr) =
+      if x.annotation = None && not (Hashtbl.mem defaults (u.file, d.loc)) && (match d.desc with A.Name n -> not (own n) | _ -> false) then
+        Option.iter (fun v -> Hashtbl.replace defaults (u.file, d.loc) v; more := true) (value u d) in
+    List.iteri (fun i d -> one (List.nth pos (from + i)) d) a.defaults;
+    List.iter2 (fun x d -> Option.iter (one x) d) a.kwonlyargs a.kw_defaults in
+  List.iter (fun u -> if u.takes_part then List.iter (fun (s : A.stmt) -> match s.s with
+      | A.FunctionDef f -> def u ~own:(fun _ -> false) f
+      | A.ClassDef c ->
+        let own = bound_inside c.cbody in
+        List.iter (fun (m : A.stmt) -> match m.s with A.FunctionDef f -> def u ~own f | _ -> ()) c.cbody
+      | _ -> ()) u.ast.body) units;
+  !more
 
 let find_stores (units : unit_in list) =
   Hashtbl.reset stores; by_name := false;

@@ -9,6 +9,7 @@
 // @noalloc function that makes one, and a fault while some are alive.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module frames;
@@ -78,7 +79,7 @@ SNK_SMALL double total_area(Shape* s);
 SNK_SMALL double dist2(double ax, double ay, double bx, double by);
 
 // L46: def depth(n: int) -> int:
-Int depth(Int n);
+Int depth(std::int64_t n);
 
 // L53: def main() -> None:
 void main();

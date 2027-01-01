@@ -153,7 +153,7 @@ EXCEPTION_TEXTS = [
 ]
 
 # a dict's views and clear() run no method of its keys
-NO_KEY_RUN = ["keys", "values", "items", "keys_view", "values_view", "items_view", "clear"]
+NO_KEY_RUN = ["keys", "values", "items", "keys_view", "values_view", "items_view", "clear", "snakehead::same_object", "snakehead::dyn::own_list"]
 
 # the built-in exceptions the pass names, each after its base
 BUILTIN_BASES = [

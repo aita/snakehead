@@ -9,6 +9,7 @@
 // an x that may be None already.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -103,13 +104,13 @@ struct Sub : Base {
 };
 
 // L28: def pair(k: int) -> tuple[str, int | None]:
-SNK_SMALL std::pair<str, Optional<Int>> pair(Int k);
+SNK_SMALL std::pair<str, Optional<Int>> pair(std::int64_t k);
 
 // L34: def show(t: tuple[str, A | B | None]) -> str:
 SNK_SMALL str show(std::pair<str, std::variant<A, B*, std::monostate>> t);
 
 // L39: def maybe(k: int) -> tuple[A | B, str] | None:
-SNK_SMALL Optional<std::pair<std::variant<A, B*>, str>> maybe(Int k);
+SNK_SMALL Optional<std::pair<std::variant<A, B*>, str>> maybe(std::int64_t k);
 
 // L43: def main() -> None:
 void main();

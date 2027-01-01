@@ -29,12 +29,11 @@ export namespace snk::dynamic_protocol_none_member {
 struct Goes : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L9: def go(self):
     SNK_SMALL void go();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L13: class Sized(Goes, Protocol):
@@ -49,21 +48,19 @@ struct Sized : Goes {
 struct No : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L21: class Yes:
 struct Yes : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L24: def go(self):
     SNK_SMALL Int go();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L28: class Below(Yes):

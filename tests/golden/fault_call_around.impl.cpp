@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module fault_call_around;
@@ -32,13 +33,13 @@ Int half(Int n)
 }
 
 // L12: def f(n: int) -> int:
-SNK_SMALL Int f(Int n)
+SNK_SMALL Int f(std::int64_t n)
 {
-    return n;
+    return py::small(n);
 }
 
 // L16: def g(k: int) -> int:
-SNK_SMALL Int g(Int k)
+SNK_SMALL Int g(std::int64_t k)
 {
     SNK_DEF_LEAF("g", 16, Int);
 
@@ -49,7 +50,7 @@ SNK_SMALL Int g(Int k)
     //          ),
     //      )
     Int f_1 = fault_call_around::f(k);
-    Int half_1 = fault_call_around::half(k);  SNK_CHECK(19);
+    Int half_1 = fault_call_around::half(py::small(k));  SNK_CHECK(19);
     Int half_2 = fault_call_around::half(f_1 +
             half_1);  SNK_CHECK(17);
     return half_2;
@@ -61,7 +62,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L25: print(g(len(sys.argv) + 2))
-    Int g_1 = fault_call_around::g(py::small(py::len(py::sys::argv).value() + 2));  SNK_CHECK(25);
+    Int g_1 = fault_call_around::g(py::len(py::sys::argv).value() + 2);  SNK_CHECK(25);
     py::print(g_1);  SNK_CHECK(25);
 }
 

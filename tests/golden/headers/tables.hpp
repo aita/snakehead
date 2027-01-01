@@ -60,7 +60,7 @@ inline Int START{};
 SNK_SMALL Int area();
 
 // L41: def counted() -> int:
-SNK_SMALL Int counted();
+SNK_SMALL std::int64_t counted();
 
 // L47: def main() -> None:
 void main();

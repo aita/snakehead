@@ -159,11 +159,11 @@ f 370 383 193 elif_after_call
 f 387 419 204 show
 422 213 def more(t: Top) -> None:
 427 214 print(leaf_else(t), survives_plain_code(t, [1, 2]), one_constant(t))
-435 215 print(leaving_branch_runs_code(t), elif_after_call(t), assigned_path(t))
-f 423 442 213 more
-445 218 def main() -> None:
-455 219 for t in [Top(Leaf(3), "walk"), Top(None, "run"), Top(Leaf(7), "swim")]:
-464 220 show(t)
-465 221 more(t)
-469 222 print(Cursor(Node(1, Node(2, Node(3, None)))).walk_to_end())
-f 446 474 218 main
+434 215 print(leaving_branch_runs_code(t), elif_after_call(t), assigned_path(t))
+f 423 440 213 more
+443 218 def main() -> None:
+453 219 for t in [Top(Leaf(3), "walk"), Top(None, "run"), Top(Leaf(7), "swim")]:
+462 220 show(t)
+463 221 more(t)
+467 222 print(Cursor(Node(1, Node(2, Node(3, None)))).walk_to_end())
+f 444 471 218 main

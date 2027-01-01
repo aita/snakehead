@@ -1,0 +1,5 @@
+snakehead-interface 1
+module _dyn_coroutines (../../stdlib/_dyn_coroutines.py)
+imports _dyn_builtins
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate
+cpp-interface 94156e36dbe92a0b6a2a9c5f7ef5cf3c

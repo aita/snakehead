@@ -1,4 +1,4 @@
-# error: 6:48: the library "absent" is not in snakehead.build for
+# error: 6:48: the library "absent" is not in snakehead.toml for
 from _nokey import lib
 
 def main() -> None:

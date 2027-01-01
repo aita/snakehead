@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -49,10 +50,10 @@ inline bool snk_h_set_seed{};
 void check(dict<str, Int> d, Model* m);
 
 // L26: def random_ops(seed: int, names: int, steps: int) -> int:
-Int random_ops(Int seed, Int names, Int steps);
+Int random_ops(Int seed, Int names, std::int64_t steps);
 
 // L66: def literals(i: int, s: str) -> None:
-void literals(Int i, str s);
+void literals(std::int64_t i, str s);
 
 // L88: def while_iterating() -> None:
 void while_iterating();

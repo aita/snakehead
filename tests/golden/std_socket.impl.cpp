@@ -811,25 +811,23 @@ void bad()
             SNK_CHECK_GC(184);
     // L185: show(socket.htons, 70000)
     Any tmp_18 =
-            py::dyn::module_function<py::dyn::FunctionTag<&::snk::socket::htons>, fn<Int(Int)>>(
-            ::snk::socket::htons,
+            py::dyn::module_function<py::dyn::FunctionTag<&std_socket::snk_h_called_htons_of_socket>,
+            fn<Any(Any)>>(std_socket::snk_h_called_htons_of_socket,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 1, false}};
             static constexpr py::dyn::FuncInfo info{"htons", ps, 1}; return &info; }(),
-            [](const fn<Int(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-            return py::box(f(a0_)); });  SNK_KEEP(tmp_18); SNK_CHECK_GC(185);
+            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
+            SNK_KEEP(tmp_18); SNK_CHECK_GC(185);
     std_socket::show(tmp_18, tuple_of<Any>{py::box(Int(70000))});  SNK_CHECK_GC(185);
     // L186: show(socket.htons, -1)
     Any tmp_19 =
-            py::dyn::module_function<py::dyn::FunctionTag<&::snk::socket::htons>, fn<Int(Int)>>(
-            ::snk::socket::htons,
+            py::dyn::module_function<py::dyn::FunctionTag<&std_socket::snk_h_called_htons_of_socket>,
+            fn<Any(Any)>>(std_socket::snk_h_called_htons_of_socket,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 1, false}};
             static constexpr py::dyn::FuncInfo info{"htons", ps, 1}; return &info; }(),
-            [](const fn<Int(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-            return py::box(f(a0_)); });  SNK_KEEP(tmp_19); SNK_CHECK_GC(186);
+            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
+            SNK_KEEP(tmp_19); SNK_CHECK_GC(186);
     std_socket::show(tmp_19, tuple_of<Any>{py::box(Int(-1))});  SNK_CHECK_GC(186);
     // L187: show(socket.getservbyname, "nonesuch")
     Any tmp_20 =
@@ -868,8 +866,9 @@ void bad()
             SNK_TRY {
                 // L191: socket.getaddrinfo(*args)
                 Any tmp_22 =
-                        py::dyn::module_function<py::dyn::FunctionTag<&::snk::socket::getaddrinfo>,
-                        fn<list<Any>(Any, Any, Any, Any, Int, Int)>>(::snk::socket::getaddrinfo,
+                        py::dyn::module_function<py::dyn::FunctionTag<&std_socket::snk_h_called_getaddrinfo_of_socket>,
+                        fn<Any(Any, Any, Any, Any, Any, Any)>>(
+                        std_socket::snk_h_called_getaddrinfo_of_socket,
                         []() -> const py::dyn::FuncInfo* {
                          static constexpr py::dyn::Param ps[] =
                         {{"host", 0, false}, {"port", 0, false}, {"family", 0, true},
@@ -877,17 +876,17 @@ void bad()
                         static constexpr py::dyn::FuncInfo info{"getaddrinfo", ps, 6}; return &info;
                         }(),
                         [](
-                        const fn<list<Any>(Any, Any, Any, Any, Int,
-                        Int)>& f, [[maybe_unused]] const Any* a) -> Any {
+                        const fn<Any(Any, Any, Any, Any, Any,
+                        Any)>& f, [[maybe_unused]] const Any* a) -> Any {
                          const auto a2_ = (py::dyn::missing(a[2])
                         ? static_cast<Any>(py::box(Int(0))) : a[2]);
                         const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(py::box(Int(0)))
                         : a[3]);
-                        const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Int>(0)
-                        : py::dyn::to_int(a[4])); const auto a5_ =
-                        (py::dyn::missing(a[5]) ? static_cast<Int>(0) : py::dyn::to_int(a[5]));
-                        if (py::raised()) return Any();
-                        return py::box(f(a[0], a[1], a2_, a3_, a4_, a5_)); });
+                        const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Any>(py::box(Int(0)))
+                        : a[4]);
+                        const auto a5_ = (py::dyn::missing(a[5]) ? static_cast<Any>(py::box(Int(0)))
+                        : a[5]); if (py::raised()) return Any();
+                        return f(a[0], a[1], a2_, a3_, a4_, a5_); });
                         SNK_KEEP(tmp_22); SNK_CHECK(191);
                 Any tmp_23 = py::dyn::positional_of(args);  SNK_KEEP(tmp_23); SNK_CHECK(191);
                 Any tmp_24 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_CHECK(191);
@@ -909,6 +908,43 @@ void bad()
         }
     }
 }
+
+}  // namespace snk::std_socket
+
+namespace snk::std_socket {
+
+// L185: socket.htons
+Any snk_h_called_htons_of_socket(Any x)
+{
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), x);
+
+    // L185: socket.htons
+    Any tmp_1 = py::box(py::dyn::index_value(x));  SNK_CHECK(185);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(185);
+    Int htons_1 = ::snk::socket::htons(tmp_2);  SNK_CHECK(185);
+    return py::box(htons_1);
+}
+
+// L191: socket.getaddrinfo(*args) except socket.gaierror as e:
+Any snk_h_called_getaddrinfo_of_socket(Any host, Any port, Any family, Any type_, Any proto,
+        Any flags)
+{
+    SNK_LIB_FRAME(Any);
+    SNK_ROOTS_IN(py::ctx(), host, port, family, type_, proto, flags, (Int) tmp_2);
+
+    // L191: socket.getaddrinfo
+    Any tmp_1 = py::box(py::dyn::index_value(proto));  SNK_CHECK(191);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(191);
+    Any tmp_3 = py::box(py::dyn::index_value(flags));  SNK_CHECK(191);
+    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_CHECK(191);
+    list<Any> getaddrinfo_1 = ::snk::socket::getaddrinfo(host, port, family, type_, tmp_2, tmp_4);
+            SNK_CHECK(191);
+    return py::box(getaddrinfo_1);
+}
+
+}  // namespace snk::std_socket
+
+namespace snk::std_socket {
 
 // std_socket.py's top, which the initialisation runs.
 void snk_h_top()

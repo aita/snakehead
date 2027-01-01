@@ -139,7 +139,7 @@ struct gen final : Generator<str, py::NoneType, py::NoneType> {
 };
 
 // L17: def t(i: int) -> T10:
-SNK_SMALL std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> t(Int i);
+SNK_SMALL std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> t(std::int64_t i);
 
 // L21: def s(x: int) -> str:
 SNK_SMALL str s(Int x);

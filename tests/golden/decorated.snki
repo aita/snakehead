@@ -8,4 +8,4 @@ class K: heap
 def main() -> None: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, ValueError, KeyboardInterrupt; may allocate
-cpp-interface 058ea3d38727d8dfbf64d4d4102ef6d7
+cpp-interface cdd46c8d5d2173c6d4cb4ad28b872dfa

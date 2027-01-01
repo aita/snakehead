@@ -8,6 +8,7 @@
 // by then), and a function reading shapes_a's variable when it is called.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module shapes_b.cycle_;
@@ -22,25 +23,25 @@ using py::Int, py::str;
 constexpr const char* snk_file_ = "shapes_b.py";
 
 // L10: def __init__(self, side: int) -> None:
-SNK_SMALL void Square::init_(Int side)
+SNK_SMALL void Square::init_(std::int64_t side)
 {
-    this->side = py::stored<Int>(this, side);
+    this->side = side;
 }
 
 // L13: def area(self) -> int:
 SNK_SMALL Int Square::area()
 {
-    return this->side * this->side;
+    return py::small(this->side * this->side);
 }
 
 // L17: def label(s: Shape) -> str:
 SNK_SMALL str label(::snk::shapes_a::Shape* s)
 {
-    SNK_DEF("label", 17, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("label", 17, str);
 
     // L18: return "shape #" + str(shapes_a.count)
     str value_1 = py::format("shape #", ::snk::shapes_a::count);
-            SNK_KEEP(value_1); SNK_CHECK_GC(18);
+            SNK_CHECK(18); SNK_GC_WITH(value_1);
     return value_1;
 }
 

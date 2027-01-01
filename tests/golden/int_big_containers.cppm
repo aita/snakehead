@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -64,7 +65,7 @@ struct lambda_closure_1 {
 };
 
 // L3: def attempt(k: int, a: int) -> None:
-void attempt(Int k, Int a);
+void attempt(std::int64_t k, Int a);
 
 // L48: def main() -> None:
 void main();

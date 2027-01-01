@@ -33,14 +33,14 @@ Int walk(::snk::arcade::board::Board* b, list<Move> moves)
     std::int64_t row = 0;
     std::int64_t col = 0;
     std::int64_t step = 1;
-    for (Move m : moves) {  SNK_GC_WITH(b, moves, m); SNK_POLL(18);
+    for (Move m : moves) {  SNK_POLL(18);
         if (m == Move::RIGHT) {
             col += 1;
         } else {
             row += 1;
         }
-        b->put(py::small(py::mod64(row, ::snk::arcade::SIZE)),
-                py::small(py::mod64(col, ::snk::arcade::SIZE)), py::small(step));  SNK_CHECK(23);
+        b->put(py::mod64(row, ::snk::arcade::SIZE), py::mod64(col, ::snk::arcade::SIZE), step);
+                SNK_CHECK(23);
         step += 1;
     }
     // L25: return b.score()

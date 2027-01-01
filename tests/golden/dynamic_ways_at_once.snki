@@ -26,6 +26,6 @@ def outer() -> Generator[Any, Any, None]: generator; may raise TypeError, Attrib
 class Item: heap
   field n: int
   def __init__(n: int) -> None: noalloc; escapes n
-def $init() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError, KeyboardInterrupt, MemoryError, UnboundLocalError; may allocate
-def $start() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError, KeyboardInterrupt, MemoryError, UnboundLocalError; may allocate
-cpp-interface db0e62b299ab67d16aa0a2dec4d8e2c5
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError, KeyboardInterrupt, MemoryError, UnboundLocalError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError, KeyboardInterrupt, MemoryError, UnboundLocalError; may allocate
+cpp-interface 2008bc25b5f0bf8f9c9156b4e1ded187

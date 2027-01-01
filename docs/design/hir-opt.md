@@ -56,7 +56,7 @@ must be so after. The second run checks it, since it judges the claims too.
 | `-X no-opt` | no rewrite |
 | `-X no-opt=NAME[,NAME]` | all but these; `quick`: no quick copies of loops and no quick ways through functions, which are the lowering's ([quick-loops.md](quick-loops.md), [quick-functions.md](quick-functions.md)); `branch`: an exception object wherever something fails, which the back ends else leave out where the clause cannot tell ([exceptions.md](exceptions.md)) |
 | `SNAKEHEAD_NO_OPT=1`, `SNAKEHEAD_NO_OPT=NAME,...` | the same, for a test suite |
-| `build(opt=False)`, `build(opt=["NAME", ...])` | in `snakehead.build`: no rewrite, or these alone |
+| `opt = false` in `[build]`, `opt = ["NAME", ...]` in `[build]` | in `snakehead.toml`: no rewrite, or these alone |
 | `snakehead check --report=rewrites FILE` | each rewrite applied, with its line, and each candidate turned down with the first precondition that failed |
 
 The command line is over the environment, which is over the project file. An unknown name is

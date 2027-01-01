@@ -79,9 +79,9 @@ F F::operator-(Int o) const
 }
 
 // L139: def __init__(self, n: int) -> None:
-SNK_SMALL void Deep::init_(Int n)
+SNK_SMALL void Deep::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L142: def __add__(self, o: int) -> int:
@@ -95,13 +95,14 @@ Int Deep::operator+(Int o)
         return o;
     }
     // L145: return Deep(self.n - 1) + (o + 1)
-    Int _add_1 = py::init(deep_obj.make(), this->n - 1)->operator+(o + 1);
+    Int _add_1 = py::init(deep_obj.make(),
+            py::counted_to(this->n - 1, "Deep.__init__(n)"))->operator+(o + 1);
             SNK_KEEP(_add_1); SNK_DROP(o); SNK_CHECK_GC(145);
     return _add_1;
 }
 
 // L35: def add(seen: list[str], x: str) -> int:
-SNK_SMALL Int add(list<str> seen, str x)
+SNK_SMALL std::int64_t add(list<str> seen, str x)
 {
     seen.append(x);
     return 1;
@@ -116,7 +117,7 @@ void own(V* v)
             SNK_ROOTS(v, seen, (str) tmp_1, (str) tmp_2, (str) tmp_3, (V*) w, (V*) _sub_1,
                     (str) tmp_4, (V*) _sub_2, (str) tmp_5, (V*) _sub_3, (V*) _sub_4, (str) tmp_6,
                     (str) tmp_7, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) tmp_8,
-                    (Int) _add_3, (Int) add_1, (str) tmp_9);
+                    (Int) _add_3, (str) tmp_9);
     SNK_TRY {
         v->operator+(2);  SNK_CHECK(43);
         seen.append("after a statement");
@@ -217,7 +218,7 @@ void own(V* v)
     SNK_TRY {
         // L82: t = (v + 2, add(seen, "a later part"))
         Int _add_3 = v->operator+(2);  SNK_KEEP(_add_3); SNK_CHECK(82);
-        Int add_1 = value_operators_raise::add(seen, "a later part");  SNK_KEEP(add_1); SNK_GC();
+        std::int64_t add_1 = value_operators_raise::add(seen, "a later part");  SNK_GC();
         std::pair<Int, Int> t = std::pair<Int, Int>{_add_3, add_1};
         py::print(2);  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
@@ -237,7 +238,7 @@ void frozen(const F& v)
             SNK_ROOTS(v, seen, (str) tmp_1, (str) tmp_2, (str) tmp_3, (F) w, (str) tmp_4,
                     (str) tmp_5, (F) _sub_4, (str) tmp_6, (str) tmp_7,
                     (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) tmp_8, (Int) _add_3,
-                    (Int) add_1, (str) tmp_9);
+                    (str) tmp_9);
     SNK_TRY {
         v.operator+(2);  SNK_CHECK(92);
         seen.append("after a statement");
@@ -338,7 +339,7 @@ void frozen(const F& v)
     SNK_TRY {
         // L131: t = (v + 2, add(seen, "a later part"))
         Int _add_3 = v.operator+(2);  SNK_KEEP(_add_3); SNK_CHECK(131);
-        Int add_1 = value_operators_raise::add(seen, "a later part");  SNK_KEEP(add_1); SNK_GC();
+        std::int64_t add_1 = value_operators_raise::add(seen, "a later part");  SNK_GC();
         std::pair<Int, Int> t = std::pair<Int, Int>{_add_3, add_1};
         py::print(2);  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {

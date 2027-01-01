@@ -44,7 +44,7 @@ struct FfiError : Exception {
 
 SNAKEHEAD_EXPORT namespace snakehead::ffi {
 
-// The library [name] for snakehead.build's ffi_library(key, ...): with [beside] a file the build
+// The library [name] for [ffi.libraries] of snakehead.toml: with [beside] a file the build
 // copied next to the executable, opened by its absolute path there (the library is a build input);
 // otherwise a name the system's loader finds (ucrtbase.dll, libm.so.6). A library that does
 // not load stops the program with a fatal error that names the key and the path: this runs

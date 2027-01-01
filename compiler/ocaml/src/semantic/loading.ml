@@ -34,4 +34,4 @@ let check_compiled (p : Hir.program) =
   if !Syntax.Threads.on then
     refuse ~tested:"the program imports threading, and the register VM that the tests run on has one thread" "a program that imports threading cannot load modules (importlib.import_module, sys.path) yet: the bytecode they are in runs on one thread";
   if not !Syntax.Int_mode.bigint && !Syntax.Int_mode.bits = 32 then   (* (its instructions have ints of 64 bits for the ends of slices and the like) *)
-    refuse ~tested:"the register VM that the tests run on has no ints of 32 bits: not with --int 32 (build(int=...) in the project file)" "importlib.import_module and sys.path load bytecode, whose ints have 64 bits at least: not with --int 32 (build(int=...) in the project file)"
+    refuse ~tested:"the register VM that the tests run on has no ints of 32 bits: not with --int 32 (int in [build] of the project file)" "importlib.import_module and sys.path load bytecode, whose ints have 64 bits at least: not with --int 32 (int in [build] of the project file)"

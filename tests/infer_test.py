@@ -195,8 +195,8 @@ def host_test(snakehead: str) -> int:
     attrs = (ROOT / "tests" / "hosts" / "attrs").as_posix()
     with tempfile.TemporaryDirectory() as tmp:
         t = Path(tmp)
-        (t / "snakehead.build").write_text(f'build(runner="shapes::run_program")\nsources("{attrs}/shapes.cppm")\n'
-                                       f'stubgen_files("{attrs}/shapes.snkstub")\n', encoding="utf-8")
+        (t / "snakehead.toml").write_text(f'[host]\nrunner = "shapes::run_program"\nsources = ["{attrs}/shapes.cppm"]\n'
+                                       f'stubs = ["{attrs}/shapes.snkstub"]\n', encoding="utf-8")
         (t / "lens.py").write_text(LENS, encoding="utf-8")
         r = run([snakehead, "check", "-X", "no-ast-compare", "--report=types", "lens.py"], cwd=t)
         shown = "".join(ln + "\n" for ln in r.stdout.splitlines() if not ln.endswith(": ok"))
@@ -206,7 +206,7 @@ def host_test(snakehead: str) -> int:
         ann = run([snakehead, "check", "-X", "no-ast-compare", "-X", "emit-annotated", "lens.py"], cwd=t)
         (t / "annotated").mkdir()
         (t / "annotated" / "lens.py").write_bytes(ann.stdout.encode("utf-8"))
-        again = run([snakehead, "check", "-X", "no-ast-compare", "--project", str(t / "snakehead.build"), str(t / "annotated" / "lens.py")])
+        again = run([snakehead, "check", "-X", "no-ast-compare", "--project", str(t / "snakehead.toml"), str(t / "annotated" / "lens.py")])
         if ann.returncode != 0 or again.returncode != 0:
             print(f"FAIL host properties: the annotated source is not accepted\n{ann.stderr}{again.stderr}")
             return 1

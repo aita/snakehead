@@ -1,0 +1,4 @@
+# The program that loads modules (tests/loading_test.py).
+
+[exports]
+modules = ["api"]

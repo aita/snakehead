@@ -90,10 +90,10 @@ SNK_SMALL std::variant<T*, list<Int>, str> pick(Int k)
 
 Any lambda_closure_0::operator()(Any _value)
 {
-    SNK_DEF("<lambda>", 45, Any);  SNK_ROOTS((Int) tmp_1);
+    SNK_DEF("<lambda>", 45, Any);
 
     // L45: len
-    Int tmp_1 = py::dyn::len(_value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
+    Int tmp_1 = py::dyn::len(_value);  SNK_CHECK(45); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
 }
 
@@ -243,7 +243,6 @@ void T::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
     py::trace(t, this->kids);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(T, "T", "__main__");
@@ -269,8 +268,7 @@ static const py::dyn::Method snk_dyn_T_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_T_init_[] = {{"v", 0, false}, {"kids", 0, false}};
 static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, snk_dyn_T_fields_, 2,
-        snk_dyn_T_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; }, snk_dyn_T_init_, 2,
+        snk_dyn_T_methods_, 2, nullptr, 0, nullptr, snk_dyn_T_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<T>(), a0_, a[1]))); },

@@ -365,7 +365,7 @@ docs/build.md), with three profiles:
 | `mcu-fast` | copied into RAM | on | off | on |
 
 An option given overrides its profile's (`--caches on`), and a project file chooses them with
-`build(vm_profile="mcu", vm_options=["caches=on"])`. `--quicken on` needs `--image ram`. The
+`preset = "mcu"` in `[vm]`. `--quicken on` needs `--image ram`. The
 bytecode an image holds is the same in every profile; a quickened instruction (`QDYN`) exists
 only in RAM, and the loader refuses an image that holds one. `--hot-sram` puts the dispatch
 loop and its helpers in a section `.time_critical.shvm`, which pico-sdk's linker script (and
@@ -1800,7 +1800,7 @@ loader resolves a class `host:<name>` there, so a script raises a host's excepti
 host function raised, and derives its own classes from one. A script class that derives from a host exception
 with fields of its own is refused at load: the VM's exception object has the base `Exception`'s fields only.
 
-**Embedding.** A project built with `build(main="driver.cpp")` is the host's own program calling
+**Embedding.** A project built with `main = "driver.cpp"` in `[host]` is the host's own program calling
 the script: its driver calls the script's functions as the C++ path's driver would
 (`import snk.<module>;` then `snk::<module>::f(...)`). `snakehead run` writes that module,
 `<image>.entry.cppm`: one wrapper per function of plain types (no generic, generator or host
@@ -1841,7 +1841,7 @@ from generated code's `std::variant` (`union_from_word`, `snakehead::vm::box_val
 field `tuple[int, int]`, a `std::pair`) is converted item by item; one the host gives is made
 with the image's type of the tuple, which the VM passes the native after its arguments. A host's
 module variable (`counter: Annotated[Counter, cpp("shapes::counter")]`) is a native reading it
-at each use. With `build(runner=...)` the glue defines `snakehead_vm_runner`, and shvm's `main`
+at each use. With `runner` in `[host]` the glue defines `snakehead_vm_runner`, and shvm's `main`
 hands its body (loading and running the image) to the host's function, as the C++ path's
 generated main hands it the program's entry. A host's field read through a script subclass
 (`self.x` of a class deriving from `Point`) is the glue's read of the host object's field; the

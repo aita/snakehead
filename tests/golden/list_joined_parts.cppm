@@ -12,6 +12,7 @@
 // parts, and where the length changes.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -32,10 +33,10 @@ export namespace snk::list_joined_parts {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L8: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -44,16 +45,16 @@ struct Node : Object {
 SNK_SMALL void to_front(list<Int> xs, Int c);
 
 // L16: def objects_to_front(xs: list[Node], c: int) -> None:
-SNK_SMALL void objects_to_front(list<Node*> xs, Int c);
+SNK_SMALL void objects_to_front(list<Node*> xs, std::int64_t c);
 
 // L20: def joined(xs: list[int], ys: list[int], a: int, b: int) -> list[int]:
 SNK_SMALL list<Int> joined(list<Int> xs, list<Int> ys, Int a, Int b);
 
 // L24: def grouped(xs: list[str], k: int) -> list[str]:
-SNK_SMALL list<str> grouped(list<str> xs, Int k);
+SNK_SMALL list<str> grouped(list<str> xs, std::int64_t k);
 
 // L28: def part(xs: list[float], ys: list[float], a: int, b: int) -> list[float]:
-list<double> part(list<double> xs, list<double> ys, Int a, Int b);
+list<double> part(list<double> xs, list<double> ys, std::int64_t a, std::int64_t b);
 
 // L34: def shared(xs: list[Node]) -> list[int]:
 list<Int> shared(list<Node*> xs);

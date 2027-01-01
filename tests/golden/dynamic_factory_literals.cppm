@@ -28,7 +28,6 @@ struct T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     list<Any> z{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(list<Any> z);
@@ -48,7 +47,6 @@ struct U : Object {
     list<Any> e{};
     list<Int> f{};
     Any g{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(list<Any> a, Any b, Any c, Any d, list<Any> e, list<Int> f, Any g);
@@ -62,7 +60,6 @@ struct snk_u_nestedZpZflocalsZgZpV : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     list<Any> z{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(list<Any> z);

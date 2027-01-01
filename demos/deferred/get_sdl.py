@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Puts SDL 3 into sdl3/ beside this file, where sdl_build.py and snakehead.build look (CPython).
+"""Puts SDL 3 into sdl3/ beside this file, where sdl_build.py and snakehead.toml look (CPython).
 
     python get_sdl.py
 

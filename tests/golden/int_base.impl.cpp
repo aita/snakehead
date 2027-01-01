@@ -35,7 +35,7 @@ SNK_SMALL Int base_zero(str s)
 }
 
 // L14: def parse(s: str, base: int) -> int:
-SNK_SMALL Int parse(str s, Int base)
+SNK_SMALL Int parse(str s, std::int64_t base)
 {
     SNK_DEF("parse", 14, Int);
 

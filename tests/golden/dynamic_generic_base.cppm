@@ -22,8 +22,6 @@ using py::Int, py::Object;
 
 export namespace snk::dynamic_generic_base {
 
-inline constexpr const char* snk_file_ = "dynamic_generic_base.py";
-
 // L5: class A[T]:
 template <class T>
 struct A : Object {
@@ -48,8 +46,6 @@ template <class T> Int A<T>::v()
 // L9: def w(self):
 template <class T> SNK_SMALL Int A<T>::w()
 {
-    SNK_DEF("w", 9, Int);
-
     return v();
 }
 

@@ -31,7 +31,6 @@ struct W : Object {
     static const py::Descriptor descriptor;
     Any g{};
     Any mix{};
-    Any dyn_attrs_{};
 
     SNK_SMALL void init_(Any g);
 

@@ -1,6 +1,6 @@
 snakehead-interface 1
 module dynamic_flow_proofs (dynamic_flow_proofs.py)
-imports _enum
+imports _dyn_docs _enum
 class IE(_enum.IntEnum): heap
 class SE(_enum.StrEnum): heap
 class Box: heap
@@ -13,7 +13,7 @@ class N: heap
   field v: int
   field nx: N | None
   def __init__(v: int, nx: N | None) -> None: noalloc; escapes v, nx
-  def __repr__() -> str: may raise RecursionError; may allocate
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 class Sink: heap
   field text: Any
   field flushed: Any
@@ -40,4 +40,4 @@ def calls_back() -> None: may raise UnicodeEncodeError, TypeError, AttributeErro
 def through_an_else(k: int) -> Any: may raise KeyboardInterrupt, RecursionError; noalloc
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, Exception, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, Exception, BaseException; may allocate
-cpp-interface 98bdbaea3d1a9cf5eb3a46a00e4b2cc9
+cpp-interface bd4057424a3490be189a990bb62e2bf0

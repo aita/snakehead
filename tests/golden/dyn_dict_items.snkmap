@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file dyn_dict_items.cppm dyn_dict_items.py
 53 6 class Key:
-71 22 class Bad:
+70 22 class Bad:
 file dyn_dict_items.impl.cpp dyn_dict_items.py
 28 23 def __hash__(self):
 32 24 return hash("bad")
@@ -158,8 +158,8 @@ f 512 559 103 grown
 572 124 grown()
 f 563 573 1 <module>
 577 0 
-g 636
-g 640
-g 643
-g 666
-g 669
+g 631
+g 635
+g 638
+g 660
+g 663

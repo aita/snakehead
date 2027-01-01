@@ -2,52 +2,52 @@ snakehead-sourcemap 1
 file dynamic_genexp_reads.cppm dynamic_genexp_reads.py
 32 112 g = (x + self.n + k for x in [1, 2])
 45 107 class C:
-65 148 g = (x + n for x in [1, 2])
-81 151 h = (x + n + k for x in [1, 2])
-97 146 def generator(k):
-140 6 top = (x + n for x in [1, 2])
-177 112 g = (x + self.n + k for x in [1, 2])
-220 14 g = (x + n for x in xs)
-259 22 g = (x * n for x in range(5))
-298 31 g = (x + a + b for x in [1, 2])
-340 44 g = (x + n for x in [10, 20, 30])
-379 46 h = (n * 100 + bump() + n for _ in range(3))
-423 54 gs.append((x + i + k for x in [1, 2]))
-466 61 g = ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo)
-518 69 g = (
-569 73 h = (sum(x * n for x in range(k)) for k in [3, 4])
-611 74 p = (dict(n=n, m=k) for k in [1])
-650 81 g = (tuple(x + n + k for x in [1, 2]) for k in [10, 20])
-691 87 g = (x + late for x in [1])
-730 94 g = (x + a * b for x in [0])
-772 104 print([y for i in range(2) for y in (x + i for x in [1, 2])])
-811 120 g = (x + n for x in [1])
-852 127 return (x + n for x in [1, 2])
-891 148 g = (x + n for x in [1, 2])
-930 151 h = (x + n + k for x in [1, 2])
-971 160 g = (str(e) + x for x in "bc")
-1010 163 for q in (n + x for x in [1, 2]):
-1052 14 g = (x + n for x in xs)
-1070 22 g = (x * n for x in range(5))
-1088 31 g = (x + a + b for x in [1, 2])
-1106 39 def bump():
-1115 44 g = (x + n for x in [10, 20, 30])
-1131 46 h = (n * 100 + bump() + n for _ in range(3))
-1149 54 gs.append((x + i + k for x in [1, 2]))
-1176 61 g = ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo)
-1204 70 [x + n for x in range(k)] + [(lambda n: n)(5), (lambda y: y + n)(k)]
-1221 69 g = (
-1239 73 h = (sum(x * n for x in range(k)) for k in [3, 4])
-1255 74 p = (dict(n=n, m=k) for k in [1])
-1273 81 g = (tuple(x + n + k for x in [1, 2]) for k in [10, 20])
-1291 87 g = (x + late for x in [1])
-1309 94 g = (x + a * b for x in [0])
-1335 104 print([y for i in range(2) for y in (x + i for x in [1, 2])])
-1346 120 g = (x + n for x in [1])
-1367 127 return (x + n for x in [1, 2])
-1377 160 g = (str(e) + x for x in "bc")
-1384 163 for q in (n + x for x in [1, 2]):
-1402 6 top = (x + n for x in [1, 2])
+64 148 g = (x + n for x in [1, 2])
+80 151 h = (x + n + k for x in [1, 2])
+96 146 def generator(k):
+139 6 top = (x + n for x in [1, 2])
+176 112 g = (x + self.n + k for x in [1, 2])
+219 14 g = (x + n for x in xs)
+258 22 g = (x * n for x in range(5))
+297 31 g = (x + a + b for x in [1, 2])
+339 44 g = (x + n for x in [10, 20, 30])
+378 46 h = (n * 100 + bump() + n for _ in range(3))
+422 54 gs.append((x + i + k for x in [1, 2]))
+465 61 g = ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo)
+517 69 g = (
+568 73 h = (sum(x * n for x in range(k)) for k in [3, 4])
+610 74 p = (dict(n=n, m=k) for k in [1])
+649 81 g = (tuple(x + n + k for x in [1, 2]) for k in [10, 20])
+690 87 g = (x + late for x in [1])
+729 94 g = (x + a * b for x in [0])
+771 104 print([y for i in range(2) for y in (x + i for x in [1, 2])])
+810 120 g = (x + n for x in [1])
+851 127 return (x + n for x in [1, 2])
+890 148 g = (x + n for x in [1, 2])
+929 151 h = (x + n + k for x in [1, 2])
+970 160 g = (str(e) + x for x in "bc")
+1009 163 for q in (n + x for x in [1, 2]):
+1051 14 g = (x + n for x in xs)
+1069 22 g = (x * n for x in range(5))
+1087 31 g = (x + a + b for x in [1, 2])
+1105 39 def bump():
+1114 44 g = (x + n for x in [10, 20, 30])
+1130 46 h = (n * 100 + bump() + n for _ in range(3))
+1148 54 gs.append((x + i + k for x in [1, 2]))
+1175 61 g = ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo)
+1203 70 [x + n for x in range(k)] + [(lambda n: n)(5), (lambda y: y + n)(k)]
+1220 69 g = (
+1238 73 h = (sum(x * n for x in range(k)) for k in [3, 4])
+1254 74 p = (dict(n=n, m=k) for k in [1])
+1272 81 g = (tuple(x + n + k for x in [1, 2]) for k in [10, 20])
+1290 87 g = (x + late for x in [1])
+1308 94 g = (x + a * b for x in [0])
+1334 104 print([y for i in range(2) for y in (x + i for x in [1, 2])])
+1345 120 g = (x + n for x in [1])
+1366 127 return (x + n for x in [1, 2])
+1376 160 g = (str(e) + x for x in "bc")
+1383 163 for q in (n + x for x in [1, 2]):
+1401 6 top = (x + n for x in [1, 2])
 file dynamic_genexp_reads.impl.cpp dynamic_genexp_reads.py
 29 108 def __init__(self, n):
 31 109 self.n = n
@@ -329,7 +329,7 @@ f 3839 3843 6 <genexpr>
 3898 169 handler()
 f 3847 3899 1 <module>
 3903 5 n = 1
-g 4636
-4637 5 n = 1
-g 4640
-4641 5 n = 1
+g 4635
+4636 5 n = 1
+g 4639
+4640 5 n = 1

@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -16,7 +17,7 @@ import snakehead;
 namespace snk::order_reflected {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
+using py::Object, py::list, py::str;
 
 }  // namespace snk::order_reflected
 
@@ -26,10 +27,10 @@ export namespace snk::order_reflected {
 struct Version : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L9: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L12: def __lt__(self, other: "Version") -> bool:
     virtual bool snk_u_ZuZult_Zu(Version* other);
@@ -80,10 +81,10 @@ struct Nightly : Dev {
 struct Alone : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L44: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L47: def __lt__(self, other: "Alone") -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(Alone* other);
@@ -95,7 +96,7 @@ struct Alone : Object {
 };
 
 // L54: def made(n: int, dev: bool) -> Version:
-SNK_SMALL Version* made(Int n, bool dev);
+SNK_SMALL Version* made(std::int64_t n, bool dev);
 
 // L59: def shown(vs: list[Version]) -> str:
 str shown(list<Version*> vs);

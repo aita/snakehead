@@ -174,24 +174,21 @@ Temperature* Temperature::snk_h_new_0_Temperature_1(double maker_arg0)
 }
 
 // L43: def __init__(self, degrees: float, label: str = "r", scale: int = 2) -> None:
-SNK_SMALL void Reading::init_(double degrees, str label, Int scale)
+SNK_SMALL void Reading::init_(double degrees, str label, std::int64_t scale)
 {
     SNK_DEF("__init__", 43, void);
 
-    // L44: super().__init__(degrees * scale, label)
-    double value_1{};
-    SNK_REQUIRE(py::to_float(scale, value_1), 44);
-    Temperature::init_(degrees * value_1, label);
-    this->scale = py::stored<Int>(this, scale);
+    Temperature::init_(degrees * static_cast<double>(scale), label);
+    this->scale = scale;
 }
 
 // L48: def names(n: int, sep: str = ",") -> str:
 SNK_SMALL str Reading::names(Int n, str sep)
 {
-    SNK_DEF("names", 48, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("names", 48, str);
 
     // L49: return "R" + sep + str(n)
-    str value_1 = py::format("R", sep, n);  SNK_KEEP(value_1); SNK_CHECK_GC(49);
+    str value_1 = py::format("R", sep, n);  SNK_CHECK(49); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -230,12 +227,12 @@ SNK_SMALL Temperature* Reading::snk_h_new_0_Temperature_1(double maker_arg0)
 }
 
 // L55: def __init__(self, degrees: float, label: str, extra: int) -> None:
-SNK_SMALL void Strict::init_(double degrees, str label, Int extra)
+SNK_SMALL void Strict::init_(double degrees, str label, std::int64_t extra)
 {
     SNK_DEF("__init__", 55, void);
 
     Temperature::init_(degrees, label);
-    this->extra = py::stored<Int>(this, extra);
+    this->extra = extra;
 }
 
 // L52: class Strict(Temperature):
@@ -670,11 +667,11 @@ Int Counter::default_step()
 }
 
 // L149: def upto(n: int) -> Iterator[int]:
-Iterator<Int>* Counter::upto(Int n)
+Iterator<Int>* Counter::upto(std::int64_t n)
 {
     SNK_DEF("upto", 149, Iterator<Int>*);
 
-    return py::make<class_level_methods::Counter_upto>(n);
+    return py::make<class_level_methods::Counter_upto>(py::small(n));
 }
 
 // L154: def named(cls, n: int) -> Iterator[str]:
@@ -700,11 +697,11 @@ Counter* Counter::snk_h_new_0_Counter_1(Int maker_arg0)
 }
 
 // L178: def apply(f: Callable[[int], int], n: int) -> int:
-SNK_SMALL Int apply(fn<Int(Int)> f, Int n)
+SNK_SMALL Int apply(fn<Int(Int)> f, std::int64_t n)
 {
     SNK_DEF("apply", 178, Int);  SNK_ROOTS(f);
 
-    return f(n);
+    return f(Int(n));
 }
 
 // L182: def attempt(make: Callable[[], Temperature]) -> None:
@@ -724,21 +721,21 @@ void attempt(fn<Temperature*()> make)
 
 Temperature* lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 197, Temperature*);  SNK_ROOTS((Temperature*) from_fahrenheit_1);
+    SNK_DEF("<lambda>", 197, Temperature*);
 
     // L197: Strict.from_fahrenheit(1.0)
     Temperature* from_fahrenheit_1 = py::class_object<Strict>()->from_fahrenheit(1.0);
-            SNK_KEEP(from_fahrenheit_1); SNK_CHECK_GC(197);
+            SNK_CHECK(197); SNK_GC_WITH(from_fahrenheit_1);
     return from_fahrenheit_1;
 }
 
 Temperature* lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 198, Temperature*);  SNK_ROOTS((Temperature*) from_fahrenheit_1);
+    SNK_DEF("<lambda>", 198, Temperature*);
 
     // L198: NoKeyword.from_fahrenheit(1.0)
     Temperature* from_fahrenheit_1 = py::class_object<NoKeyword>()->from_fahrenheit(1.0);
-            SNK_KEEP(from_fahrenheit_1); SNK_CHECK_GC(198);
+            SNK_CHECK(198); SNK_GC_WITH(from_fahrenheit_1);
     return from_fahrenheit_1;
 }
 

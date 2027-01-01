@@ -80,7 +80,7 @@ void g(Int x)
 // dynamic_assert_message.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) x, (Any) m);
+    SNK_DEF("<module>", 1, void);
 
     dynamic_assert_message::f(py::box(Int(0)), py::box(Int(3)));  SNK_CHECK_GC(7);
     dynamic_assert_message::f(py::box(Int(0)), py::box(str("a")));  SNK_CHECK_GC(7);
@@ -89,9 +89,9 @@ void snk_h_top()
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_CHECK_GC(7);
     dynamic_assert_message::f(py::box(Int(1)), py::box(Int(2)));  SNK_CHECK_GC(7);
     // L7: f(0, ValueError("x"))
-    Any x = py::box(Int(0));  SNK_KEEP(x); SNK_GC();
-    Any m = py::box(py::exception_with<ValueError>(py::box(str("x"))));  SNK_KEEP(m); SNK_GC();
-    dynamic_assert_message::f(x, m);  SNK_DROP(m, x); SNK_CHECK(7);
+    Any x = py::box(Int(0));  SNK_GC_WITH(x);
+    Any m = py::box(py::exception_with<ValueError>(py::box(str("x"))));  SNK_GC_WITH(x, m);
+    dynamic_assert_message::f(x, m);  SNK_CHECK(7);
     dynamic_assert_message::g(1);  SNK_CHECK(12);
     dynamic_assert_message::g(0);  SNK_CHECK(12);
 }

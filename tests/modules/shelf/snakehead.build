@@ -1,2 +1,0 @@
-# The shelf program finds measures.py on a search path beyond its own directory.
-build(paths=["../shared"])

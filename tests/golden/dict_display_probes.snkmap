@@ -23,9 +23,9 @@ g 32
 80 38 print(LOG)
 81 39 LOG.clear()
 82 40 d2 = {P(K(i, 1), 1): i for i in range(9)}
-91 41 print(LOG)
-f 60 92 30 main
-95 27 LOG: list[int] = []
-101 44 main()
-f 96 102 1 <module>
-106 27 LOG: list[int] = []
+90 41 print(LOG)
+f 60 91 30 main
+94 27 LOG: list[int] = []
+100 44 main()
+f 95 101 1 <module>
+105 27 LOG: list[int] = []
