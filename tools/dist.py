@@ -132,10 +132,10 @@ def version_of(compiler: Path) -> str:
     return said
 
 
-def vm(out: Path) -> Path:
+def vm(out: Path, mir: Path | None) -> Path:
     """shvm as a bundle is made of, with what a program that loads modules needs."""
     print("dist.py: building the register VM", file=sys.stderr, flush=True)
-    return Path(out_of(sys.executable, "runtime/vm/build.py", "--ship", "--loading", "-o", str(out)).splitlines()[-1])
+    return Path(out_of(sys.executable, "runtime/vm/build.py", "--ship", "--loading", *(["--mir", str(mir.resolve())] if mir else []), "-o", str(out)).splitlines()[-1])
 
 
 def standard_image(compiler: Path, out: Path) -> bytes:
@@ -411,11 +411,14 @@ def main() -> int:
     ap.add_argument("--build", action="store_true", help="build that compiler first")
     ap.add_argument("--compiler", type=Path, metavar="EXE", help="its executable, where it is not where its build puts it (with one --front)")
     ap.add_argument("--shvm", type=Path, metavar="EXE", help="the VM, built already (runtime/vm/build.py --ship --loading)")
+    ap.add_argument("--mir", action="store_true", help="x86-64 Linux: MIR's JIT in that VM too (runtime/vm/build.py --mir), which a run asks for by SNAKEHEAD_VM_MIR")
     a = ap.parse_args()
     target = system()
     os_name, _, cpu = target.partition("-")
     has = {"linux": ("archive", "deb", "appimage"), "macos": ("archive", "app"), "windows": ("archive",)}[os_name]
     formats = a.format or has
+    if a.mir and (target != "linux-x86_64" or a.shvm):
+        ap.error("--mir is for x86-64 Linux, and for a VM that is built here")
     if set(formats) - set(has):
         ap.error(f"{target} has {', '.join(has)}")
     fronts = a.front or list(RELEASED)
@@ -438,7 +441,7 @@ def main() -> int:
     # (both take their minute, the VM on every processor and the other on one)
     with ThreadPoolExecutor(2) as pool:
         made = pool.submit(standard_image, compilers[fronts[0]], out)
-        shvm = a.shvm or vm(ROOT / "build" / "vm-dist")
+        shvm = a.shvm or vm(ROOT / "build" / "vm-dist", compilers[fronts[0]] if a.mir else None)
         image = made.result()
 
     for front in fronts:

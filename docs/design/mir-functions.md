@@ -526,7 +526,7 @@ Only the originals count ([mir-bench.md](mir-bench.md), 17, has the figures). In
 
 | | | work |
 |---|---|---|
-| The build | `backend/vm/build.py` is a second way to build a VM, by `clang++`, `ld -r` and `objcopy`; `tools/dist.py` and `snakehead run` take `runtime/vm/build.py`'s. An option there, and the object kept | middle |
+| The build | **Done** (2027-01-01, later): `runtime/vm/build.py --mir EXE`, with `--ship --loading` too, and `tools/dist.py --mir`; without them nothing changes. Also by GCC 13 alone, but for the stencils, which want a clang as before | – |
 | The size | `shvm` has 3.95 MB, and 8.36 with the compiler in it (x86-64, stripped): the owner's to decide, or a file beside it that is loaded when it is asked for | |
 | CI | no job builds it: x86-64 Linux, `test.py` (each program), `corpus`, `random`, `vm_jit_test.py` with `SNAKEHEAD_VM_MIR=1`; arm64 and macOS show that `mir_none.inc` builds | small, then what it finds |
 | Windows | no JIT there at all, as before | none |

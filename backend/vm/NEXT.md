@@ -76,6 +76,7 @@ dicts, natives). **Next**, by what stops loops now:
 **To build and test** (`EXE` = `_build/default/compiler/ocaml/src/cli/main.exe`, by `dune build ./compiler/ocaml/src/cli/main.exe`; python 3.14):
 
 ```
+python runtime/vm/build.py --mir EXE -o DIR [--ship --loading] [--cxx g++ --jit-cxx clang++]    # as any shvm is built
 python backend/vm/build.py --snakehead EXE -o DIR                      # 75 s, then 4 to 30 s: it compiles what changed
 mypy --strict -p snkbe -p snkgen -p snkpy -p snkx64                        # in backend/
 snakehead check mir_lib.py                                             # beside copies of snkbe, snkgen, snkpy, snkx64: the subset (the build says it too)
