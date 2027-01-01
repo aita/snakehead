@@ -545,7 +545,7 @@ let keeps_bound ?(at_once = fun e -> match e.exp_desc with Texp_apply (f, _) -> 
              | _ -> ())
           | _ -> self.Tast_iterator.value_binding self vb) vbs;
       expr self b
-    | Texp_function _ -> kept := e :: !kept
+    | Texp_function _ | Texp_lazy _ -> kept := e :: !kept   (* (a lazy's body is a function that is kept too) *)
     | Texp_apply (_, args) when at_once e ->
       List.iter (fun (_, a) -> Option.iter (fun a -> match a.exp_desc with
           | Texp_function (_, Tfunction_body b) -> expr self b

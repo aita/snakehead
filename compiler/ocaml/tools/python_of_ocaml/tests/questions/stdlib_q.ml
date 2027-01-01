@@ -464,6 +464,8 @@ let () =
   print_endline ("loop.own " ^ show_ints !seen);
   let adders = List.map (fun x -> let y = x * 2 in (x, fun z -> y + z)) [ 1; 2; 3 ] in
   print_endline ("loop.kept " ^ show_ints (List.map (fun (x, f) -> f (100 * x)) adders));
+  let later = List.map (fun (l, k) -> (k, lazy (List.length l + k))) (List.mapi (fun i l -> (l, 10 * i)) rows) in
+  print_endline ("loop.lazy " ^ show_ints (List.map (fun (k, n) -> k + Lazy.force n) later));
   let firsts l = List.filter_map (function x :: _ when List.exists (fun y -> y = x + 1) l -> Some x | [ x ] -> if x > 3 then Some (-x) else None | _ -> None) rows in
   print_endline ("loop.case " ^ show_ints (firsts [ 2; 6 ]) ^ " " ^ show_ints (firsts []));
   let pairs = List.concat_map (fun l -> match l with [] -> [ (0, 0) ] | [ x ] -> [ (x, x); (x, -x) ] | l -> List.mapi (fun i x -> (i, x)) l) rows in

@@ -99,7 +99,7 @@ let write ~path (f : unit_file) =
   Sys.rename tmp path
 
 let read path : unit_file option =
-  match Syntax.Parse.read_file path with
+  match In_channel.with_open_bin path In_channel.input_all with   (* (not through Syntax.Seen: what a check rests on is the module, not its file) *)
   | exception Sys_error _ -> None
   | s ->
     if String.length s > 16 && String.sub s 0 16 = Digest.string (String.sub s 16 (String.length s - 16)) then (Tree_bytes.of_bytes ~at:(stdlib ()) s 16 : unit_file option) else None
