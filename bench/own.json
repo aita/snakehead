@@ -54,6 +54,8 @@
  "bench/host_frames/tiles_run.cpp": {"sha256": "a4aa19c0b3f65b6c3582054b23d17b09e5bed01e49a2168b756b1937aadf97cf"},
  "bench/loading/called.py": {"sha256": "84b4e1d8cdd9b9994a9264da37c9f1dd6dc3fe01033dd6c0dfac2c6a21ca50c8"},
  "bench/loading/calls.py": {"sha256": "f81bf3435e11694240ba52b02943c1d2e182c3fe3d26c6e20955db0cd3d35fa5"},
+ "bench/loading/lists.py": {"sha256": "d13a9c20e25ec58e4e1b1142676d20cb3de6d2222c991f7ccbe2a1a04e488393"},
+ "bench/loading/ops.py": {"sha256": "207958aef05d4628de9e4e5002c46bac0afdba660ecc4b8f9a2817348b3689ec"},
  "bench/log/calls.py": {"sha256": "69841dd5908c4e8baef447d5ac5f8922d382499218e90d2de0eb99f239c34dfb"},
  "bench/pyperformance/check.py": {"sha256": "854e486c0ef9461e1b08cc0112305f92edffd03381aef3bfd8a016c8768a2680"},
  "bench/pyperformance/pyperf.py": {"sha256": "42c8c306b1256802b422110252e0faf9053671a0f4195df1fccaff32521770db"},
