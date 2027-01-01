@@ -49,6 +49,10 @@ std::unordered_map<const void*, int> lent_count;
 
 void count_lent(const Object* o, int change)
 {
+#if defined(SNAKEHEAD_GC_MOVING)
+    if (change > 0)
+        snakehead::gc::keep_still(o);
+#endif
     std::lock_guard<snakehead::os::mutex> hold(lent_lock);
     if ((lent_count[o] += change) <= 0)
         lent_count.erase(o);

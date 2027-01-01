@@ -389,7 +389,7 @@ inline constexpr fields_init_t fields_init{};
 
 namespace detail {
 // For host_call, which compares what was allocated before and after (allocation_mark): the collector's own count of
-// bytes says it; the mini collector keeps none.
+// cells says it (State::made); the mini collector keeps none.
 SNAKEHEAD_INLINE void count_allocation()
 {
 #if defined(SNAKEHEAD_GC_MINI)
@@ -417,7 +417,7 @@ SNAKEHEAD_INLINE void* allocate_text(std::size_t bytes, std::size_t from, std::s
     const snakehead::gc::Status status = snakehead::gc::allocate_text(snakehead::gc::current_heap(), bytes, from, size, &p);
     if (status != snakehead::gc::Status::ok) [[unlikely]]
         gc_failed(status);
-    ctx().allocations += 1;
+    detail::count_allocation();
     return p;
 }
 // (on the current heap: a caller making an object reaches it once and passes it on)
@@ -442,8 +442,8 @@ namespace detail {
 // which holds only while no class of T is more aligned than Object: what the assertion keeps.
 template <class T>
 inline constexpr std::size_t object_offset = [] {
-    // (16: field_align, on 64-bit targets, where a cell of a multiple of 16 bytes is 16-aligned and the header after a vtable pointer at 8 all the same)
-    static_assert(alignof(T) == alignof(Object) || (sizeof(void*) == 8 && alignof(T) == snakehead::gc::alignment),
+    // (16: field_align, on 64-bit targets, where a cell is 16-aligned and the header after a vtable pointer at 8 all the same)
+    static_assert(alignof(T) == alignof(Object) || (sizeof(void*) == 8 && alignof(T) == 16),
                   "a heap class's fields are at most 8-aligned, as its Object part is (snakehead::gc::Object)");
     return std::is_polymorphic_v<T> ? snakehead::gc::header_after_vtable : std::size_t{0};
 }();
@@ -660,11 +660,11 @@ SNAKEHEAD_INLINE T* write_first_values(void* p)
     return o;
 }
 // A cell of `bytes` for an object of the runtime's that the caller builds at once, whole, with its type: null where
-// it takes the long way (a large one, a full page, a mark or a sweep under way).
+// it takes the long way (a large one, a full page, a mark under way that has to be told).
 SNAKEHEAD_INLINE void* cell_in_place(std::size_t bytes)
 {
     snakehead::gc::Heap& heap = snakehead::gc::current_heap();
-    if (bytes > snakehead::gc::small_max || snakehead::gc::detail::collecting(heap.state)) [[unlikely]]
+    if (bytes > snakehead::gc::small_max || snakehead::gc::detail::logs_new(heap.state)) [[unlikely]]
         return nullptr;
     return snakehead::gc::detail::take_cell(heap, bytes);
 }
@@ -686,7 +686,7 @@ template <class T>
 T* make_in_place()
 {
     snakehead::gc::Heap& heap = snakehead::gc::current_heap();
-    if (snakehead::gc::detail::collecting(heap.state) || T::gc_type.rescan || T::gc_type.finalize != nullptr) [[unlikely]]
+    if (snakehead::gc::detail::logs_new(heap.state) || T::gc_type.rescan || T::gc_type.finalize != nullptr) [[unlikely]]
         return make_aside<T>(heap);
     void* p = snakehead::gc::detail::take_cell(heap, sizeof(T));
     if (p == nullptr) [[unlikely]]
@@ -1061,6 +1061,12 @@ constexpr GcType heap_type(bool rescan = false)
         static_assert(sizeof(ContainerObject) == 2 * sizeof(Object) && detail::object_offset<T> == 0, "a container's lock is right after its header");
         type.own_lock = true;
     }
+#if defined(SNAKEHEAD_GC_MOVING)
+    if constexpr (requires { T::stays_in_place; })
+        type.stays = true;
+    if constexpr (requires(T& x) { x.relocated(std::ptrdiff_t{}); })
+        type.moved = [](snakehead::gc::Object* o, std::ptrdiff_t by) noexcept { static_cast<T*>(o)->relocated(by); };
+#endif
     if constexpr (requires(T& x) { x.hide(); })
         type.on_share = [](snakehead::gc::Object* o) noexcept { static_cast<T*>(o)->hide(); };
     return type;
@@ -1457,7 +1463,7 @@ SNAKEHEAD_INLINE const T& stored_own_global(const T& v)
 template <class T, class H>
 SNAKEHEAD_INLINE const T& stored([[maybe_unused]] const H* holder, const T& v)
 {
-#if defined(SNAKEHEAD_GC_FREEZE)
+#if defined(SNAKEHEAD_GC_FREEZE) || defined(SNAKEHEAD_GC_GENERATIONAL)
 #if SNAKEHEAD_BIGINT
     if constexpr (std::is_same_v<T, Int>)
         if (v.is_small()) [[likely]]
@@ -1500,7 +1506,7 @@ SNAKEHEAD_COLD void shade_place(const T& place)
 template <class T, class H, class Place>
 SNAKEHEAD_INLINE void quick_store(H* holder, Place& place, const T& v)
 {
-#if defined(SNAKEHEAD_GC_STORE_ENTRY) || defined(SNAKEHEAD_GC_FREEZE)
+#if defined(SNAKEHEAD_GC_STORE_ENTRY) || defined(SNAKEHEAD_GC_FREEZE) || defined(SNAKEHEAD_GC_GENERATIONAL)
     place = stored<T>(holder, v);
 #else
     (void)holder;
@@ -1510,12 +1516,10 @@ SNAKEHEAD_INLINE void quick_store(H* holder, Place& place, const T& v)
             detail::shade_place<Place>(place);
 #endif
 }
-
-// ... of an object that a field holds
 template <class T, class H, class Place>
-SNAKEHEAD_INLINE void quick_store(const snakehead::gc::Ref<H>& holder, Place& place, const T& v)
+SNAKEHEAD_INLINE void quick_store(const snakehead::gc::Ref<H>& holder, Place& place, const T& v)   // (as stored(), below)
 {
-    quick_store<T>(holder.get(), place, v);
+    quick_store<T>(static_cast<H*>(holder), place, v);
 }
 
 // (the holder read from a field that is a member<H>, which converts to the pointer: match self.x.e, a case of
@@ -2094,7 +2098,8 @@ struct Buffer : Object {
     static const Descriptor descriptor;
 };
 inline constexpr std::size_t buffer_header = 16;
-void* new_buffer(std::size_t bytes);
+// (its bytes are the caller's to write before the collector reads them; `zeroed`: all 0)
+void* new_buffer(std::size_t bytes, bool zeroed = false);
 // one that is not cleared, where it is large: whoever has it reads nothing that was not written
 void* new_buffer_unfilled(std::size_t bytes);
 
@@ -2238,10 +2243,10 @@ public:
     T& in_place(std::size_t i) { return data_[i]; }
     T& back() { return data_[size() - 1]; }
 
-    void reserve(std::size_t n)
+    void reserve(std::size_t n, bool zeroed = false)
     {
         if (n > capacity())
-            grow(n);
+            grow(n, zeroed);
     }
     // ... for elements that assign() or push_back() writes: what is past them is not 0, as assign_zero() has it
     void reserve_unfilled(std::size_t n)
@@ -2420,18 +2425,13 @@ public:
         write_size(n);
     }
 
-    // n elements v of a list just made with room for them (list<T>::with_room): their place in its own cell is all 0, a block of
-    // their own what its memory was before
+    // n elements v of a list just made with room for them (list<T>::with_room(n, true)), whose place is all 0
     SNAKEHEAD_INLINE void fill_new(std::size_t n, const T& v)
     {
         if constexpr (std::is_trivially_copyable_v<T> && (sizeof(T) == 8 || sizeof(T) == 16)) {
             std::uint64_t words[sizeof(T) / 8];
             std::memcpy(words, static_cast<const void*>(&v), sizeof(T));
             if ((words[0] | words[sizeof(T) / 8 - 1]) == 0) {
-#if !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
-                if (buffer_ != nullptr)
-                    std::memset(static_cast<void*>(data_), 0, n * sizeof(T));
-#endif
                 write_size(n);
                 return;
             }
@@ -2466,6 +2466,13 @@ public:
     {
         data_ = place;
         capacity_ = room;
+    }
+
+    // (the one that has this was moved: elements inside it moved along; runtime/src/gc/gc.cpp, "moving the young")
+    void relocated(std::ptrdiff_t by) noexcept
+    {
+        if (buffer_ == nullptr && data_ != nullptr)
+            data_ = reinterpret_cast<T*>(reinterpret_cast<char*>(data_) + by);
     }
 
     // the blocks exchanged (list.sort(key=...) sets a list's elements aside: list.hpp)
@@ -2624,6 +2631,11 @@ private:
                 for (It x = first; x != last; ++x)
                     detail::publish(*x);
 #endif
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+        // (what refers to nothing is nothing to it; an element with no trace of its own, its owner said: Table::insert)
+        if constexpr (std::is_arithmetic_v<T> || std::is_enum_v<T> || !requires(Tracer& t, const T& v) { trace(t, v); })
+            return;
+#endif
         snakehead::gc::changed(this);
     }
     void publish_block([[maybe_unused]] Object* block)
@@ -2649,14 +2661,15 @@ private:
             return false;
     }
 
+    // Clear=false: for elements that are written before anyone reads them, `zeroed`: all of it 0 (assign_zero)
     template <bool Clear = true>
-    void grow(std::size_t need)
+    void grow(std::size_t need, bool zeroed = false)
     {
         // (overflow-safe: past max_own_bytes the heap could never hold it, the fatal error)
         const auto room = static_cast<std::size_t>(grown_capacity(capacity(), need, sizeof(T), max_own_bytes));
         if (room == 0) [[unlikely]]
             gc_failed(snakehead::gc::Status::out_of_memory);
-        auto* block = static_cast<char*>(Clear || !by_bytes ? new_buffer(room * sizeof(T)) : new_buffer_unfilled(room * sizeof(T)));
+        auto* block = static_cast<char*>(Clear || !by_bytes ? new_buffer(room * sizeof(T), zeroed) : new_buffer_unfilled(room * sizeof(T)));   // (what is past the elements is never read)
         auto* data = reinterpret_cast<T*>(block + buffer_header);
         publish_block(reinterpret_cast<Object*>(block));  // (its elements are published already)
         if constexpr (by_bytes)
@@ -2951,6 +2964,7 @@ struct FnObject : Object {
 
 template <class F, class R, class... A>
 struct FnImpl final : FnObject<R, A...> {
+    static constexpr bool stays_in_place = true;   // (while its code runs, what called it may hold it in no slot)
     static const GcType gc_type;
     static constexpr const Descriptor& descriptor = detail::function_descriptor;
     static constexpr bool made_whole = true;
@@ -3463,6 +3477,23 @@ SNAKEHEAD_INLINE Object* proto_object(T* p)
 template <class R>   // (a field's reference)
     requires(!std::is_pointer_v<R>)
 SNAKEHEAD_INLINE Object* proto_object(const R& r) { return proto_object(r.get()); }
+
+// The trace of a protocol's object w, made of the object obj: w has references to obj's own fields, which move along with it.
+// (Its words are those references, obj itself and a header: one that is inside the object as it was is such a reference.)
+template <class W, class T>
+void trace_wrapped(Tracer& t, const W& w, const T& obj)
+{
+    Object* const before = proto_object(obj);
+    trace(t, obj);
+    Object* const after = proto_object(obj);
+    if (before == after || after == nullptr)
+        return;
+    const auto from = reinterpret_cast<std::uintptr_t>(before), by = reinterpret_cast<std::uintptr_t>(after) - from;
+    auto* words = reinterpret_cast<std::uintptr_t*>(const_cast<W*>(&w));
+    for (std::size_t i = 0; i < sizeof(W) / sizeof(std::uintptr_t); ++i)
+        if (words[i] - from < after->type->size)
+            words[i] += by;
+}
 
 // isinstance(o, C) of a generic class C, whose instances (C[int], C[str]) are types of their own
 // with C's id: o's type or one of its ancestors has it. False for null.

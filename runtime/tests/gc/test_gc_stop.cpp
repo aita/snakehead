@@ -270,3 +270,33 @@ TEST(shared_stop_is_withdrawn_for_a_thread_blocked_unrooted)
     Heap::Scope scope(w.regions[0]->heap);
     CHECK(w.collect_shared(0));
 }
+
+/* The free cells of a page with a promoted object are found again by each sweep, those that the
+ * last one freed and nobody took too: a region that collects more often than it allocates does not grow. */
+TEST(free_cells_beside_a_promoted_object_are_used_after_every_sweep)
+{
+    Settle settle;
+    Globals globals;
+    World w(1);
+    TestRegion &r = *w.regions[0];
+    const std::uint64_t pages = r.in([&] {
+        std::uint64_t first = 0;
+        for (int round = 0; round < 40; ++round) {
+            for (int k = 0; k < 6000; ++k) {
+                Thing *t = make();
+                if (k % 600 == 0) {
+                    CHECK(gc::promote_graph(t) == Access::ok);
+                    r.locals.push_back(t);
+                }
+            }
+            CHECK(gc::collect() == Status::ok);
+            CHECK(gc::collect() == Status::ok);
+            if (round == 0)
+                first = gc::stats().pages;
+        }
+        CHECK(gc::stats().pages <= 3 * first);
+        return gc::stats().pages;
+    });
+    CHECK(pages > 0);
+    r.locals.clear();
+}

@@ -1607,10 +1607,8 @@ std::uint64_t h_new(VClass* c) { return wp(new_object(c)).u; }
 #define SNAKEHEAD_VM_STORES(piece, how) static_cast<void>(piece)
 #else
 #define SNAKEHEAD_VM_STORES(piece, how) (piece).slow = how
-static_assert(gc_page_header == snakehead::gc::detail::page_header && gc_page_alloc == offsetof(snakehead::gc::detail::PageHeader, alloc)
-              && snakehead::gc::page_size == 0x10000);
 static_assert(offsetof(snakehead::gc::detail::State, sweeping) == offsetof(snakehead::gc::detail::State, marking) + 1);
-static_assert(offsetof(snakehead::gc::detail::SizeClass, limit) == 8 && offsetof(snakehead::gc::detail::SizeClass, free) == 16);
+static_assert(offsetof(snakehead::gc::detail::SizeClass, cursor) == 0 && offsetof(snakehead::gc::detail::SizeClass, limit) == 8);
 static_assert(sizeof(VObj) == 16 && offsetof(VObj, nfields) == 8 && sizeof(VTuple) == 16 && offsetof(VTuple, tref) == 12);
 // The stores while the collector marks (the stencils' BARRIER): the VM's own, which tell it. 1: the interpreter does
 // the instruction (an index out of range, a list with no room)
@@ -1750,13 +1748,10 @@ struct Compiler {
     {
         Piece& p = emit(id, pc);
 #if !defined(SNAKEHEAD_GC_MINI)
-        // (the stencils clear it two words at a time: a cell of whole pairs, though there are smaller ones, in steps of cell_step)
-        const std::size_t cell = (bytes + snakehead::gc::alignment - 1) / snakehead::gc::alignment * snakehead::gc::alignment;
-        p.v[H_P] = reinterpret_cast<std::uint64_t>(&snakehead::gc::current_heap().state.classes[snakehead::gc::small_class(cell)]);
+        const std::size_t pairs = (bytes - 1) / 16, cell = (pairs + 1) * 16;   // (the stencils write 16 bytes at a time)
+        p.v[H_P] = reinterpret_cast<std::uint64_t>(&snakehead::gc::current_heap().state.classes[snakehead::gc::class_of(cell)]);
         p.v[H_CLS] = reinterpret_cast<std::uint64_t>(c);
         p.v[H_N] = cell;
-        p.v[H_M] = bytes;
-        p.v[H_SH] = ((std::uint64_t{1} << 32) + cell - 1) / cell;   // (init_page's)
 #endif
         return p;
     }
@@ -1764,7 +1759,7 @@ struct Compiler {
     {
 #if SNAKEHEAD_VM_JIT_CELLS
         static constexpr StencilId sizes[] = {ST_NEW_0, ST_NEW_1, ST_NEW_2, ST_NEW_3, ST_NEW_4};
-        const std::size_t bytes = c->field_offset + c->fields.size() * sizeof(Word), pairs = (bytes - 1) / snakehead::gc::alignment;
+        const std::size_t bytes = c->field_offset + c->fields.size() * sizeof(Word), pairs = (bytes - 1) / 16;
         if (!c->exception && !c->gctype.rescan && c->gctype.finalize == nullptr && pairs < std::size(sizes)) {
             Piece& p = in_cell(sizes[pairs], pc, bytes, c);
             p.slow = ST_NEW;

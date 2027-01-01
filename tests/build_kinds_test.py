@@ -256,6 +256,10 @@ class Test:
         run("a device", "repl", "--gc", "incremental", "--device", "none",
             ends="snakehead: error: --gc incremental: --device names a machine that has its VM already, a board's with the mini collector: the incremental one needs more memory than a board has")
         run("an unknown one", "run", "pauses.py", "--gc", "big", ends="  hint: snakehead run --help")
+        run("one of compiled programs", "run", "pauses.py", "--gc", "generational",
+            ends="snakehead: error: --gc generational is of a program compiled to C++: the VM has the collectors mini and incremental")
+        run("the other one", "run", "pauses.py", "--gc", "moving",
+            ends="snakehead: error: --gc moving is of a program compiled to C++: the VM has the collectors mini and incremental")
 
     def wasm(self, tmp: Path) -> None:
         """--target=wasm: what it refuses, `run`, and target = "wasm" in [build]"""

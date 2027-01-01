@@ -35,7 +35,7 @@ namespace detail {
 
 struct Bits {
     /* T7's locks, a word for each cell: first, where lock_byte() (shared.hpp) looks for them */
-    std::atomic<LockWord> locks[page_size / alignment];
+    std::atomic<LockWord> locks[page_size / least_cell];
     std::atomic<std::uint64_t> shared[bitmap_words];
     std::atomic<std::uint64_t> scanned[bitmap_words];
     std::atomic<std::uint64_t> smark[bitmap_words];
@@ -1043,6 +1043,9 @@ void shared_visit(SharedTrace &ctx, Object **slot, const Object *c) noexcept
 
 }  // namespace
 
+#if defined(SNAKEHEAD_GC_MOVING)
+void mark_where_it_is(Heap &h, const Object *o) noexcept;   /* (gc.cpp, "moving the young") */
+#endif
 void Tracer::other(const Object *o) noexcept
 {
     switch (mode_) {
@@ -1069,6 +1072,11 @@ void Tracer::other(const Object *o) noexcept
     case Mode::visit:
         if (o != nullptr)
             visit_(o, context_);
+        break;
+    case Mode::move:
+#if defined(SNAKEHEAD_GC_MOVING)
+        mark_where_it_is(*heap_, o);
+#endif
         break;
     case Mode::update:  /* the mini collector's compaction alone: this collector never moves an object */
         break;
@@ -1570,7 +1578,7 @@ PageHeader *take_shared_page(Shared &s, std::size_t k) noexcept
     PageHeader *pg = take_page(shared_id);
     if (pg == nullptr)
         return nullptr;
-    init_page(pg, detail::PageKind::small, (k + 1) * cell_step, 1, s.sweep_number);
+    init_page(pg, detail::PageKind::small, (k + 1) * alignment, 1, s.sweep_number);
     init_shared_page(s, pg);
     s.pages.push_back(pg);
     return pg;
@@ -1619,8 +1627,8 @@ Status allocate_shared(std::size_t bytes, void **out) noexcept
             }
             r.shared_stamp = stamp;
         }
-        const std::size_t k = small_class(bytes);
-        const std::size_t cell = (k + 1) * cell_step;
+        const std::size_t k = class_of(bytes);
+        const std::size_t cell = (k + 1) * alignment;
         detail::SizeClass &c = r.shared_classes[k];
         if (c.free != nullptr) {
             p = c.free;
@@ -1872,7 +1880,7 @@ void release_owner(Shared &s, std::uint16_t id, Owner &w) noexcept
                 }
         } else {
             s.pages.push_back(pg);
-            s.avail[pg->cell / cell_step - 1].push_back(pg);
+            s.avail[pg->cell / alignment - 1].push_back(pg);
             pg->listed = 1;
         }
     }
@@ -2074,7 +2082,7 @@ bool sweep_shared_page(Shared &s, PageHeader *pg, bool taking) noexcept
     }
     if (pg->kind == detail::PageKind::small && !pg->held && !pg->listed && live < pg->cells &&
         pg->handed != handed_whole) {
-        s.avail[pg->cell / cell_step - 1].push_back(pg);
+        s.avail[pg->cell / alignment - 1].push_back(pg);
         pg->listed = 1;
     }
     return true;

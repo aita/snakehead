@@ -361,7 +361,7 @@ word == 3, word == 7   False, True: a bool held where an int is expected (not ma
    implementation's".
 3. **The collector tells a pointer by `(word & 3) == 1`**, in the type's trace function, which
    then marks `word - 1`. The layout needs the two low bits of an address to be clear: cells
-   from the collector's pages are aligned to 16 bytes (`snakehead::gc::alignment`), large ones come
+   from the collector's pages are aligned to 8 bytes (`snakehead::gc::alignment`), large ones come
    from `calloc` (16 bytes on the 64-bit targets, 8 on 32-bit WebAssembly), and a constant
    outside the heap (rule 7) is declared with that alignment. The collector itself learns
    nothing: `Tracer::mark` takes an object pointer as today. The test must be made before `mark`:

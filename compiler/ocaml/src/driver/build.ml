@@ -425,7 +425,9 @@ let check_loads (t : Toolchain.t) ~modules =
    | Emscripten _ -> no "a WebAssembly build cannot have yet: build it with --vm"
    | Clang _ | Gcc _ -> ());
   if modules then no "is not built as C++ modules yet (--cxx-modules=off)";
-  if List.mem "-DSNAKEHEAD_GC_MINI" (Toolchain.extra_clang_flags ()) then no "needs the incremental collector (not --gc mini)"
+  if List.mem "-DSNAKEHEAD_GC_MINI" (Toolchain.extra_clang_flags ()) then no "needs the incremental collector (not --gc mini)";
+  if List.mem "-DSNAKEHEAD_GC_MOVING" (Toolchain.extra_clang_flags ()) then no "needs the incremental collector (not --gc moving)";
+  if List.mem "-DSNAKEHEAD_GC_GENERATIONAL" (Toolchain.extra_clang_flags ()) then no "needs the incremental collector (not --gc generational)"
 
 (* The runtime: the module `snakehead` (its interface and implementation unit), or in the header
    form its sources (runtime/src) as ordinary translation units, each runtime object defined
@@ -986,7 +988,7 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
                "warnings " ^ String.concat " " (List.map (fun (k : Syntax.Diag.kind) -> Syntax.Diag.(mode_name (mode_of k.tag))) Syntax.Diag.kinds);
                "record " ^ Option.value !Semantic.Infer.record_file ~default:"";
                "stdlib " ^ String.concat " " (Semantic.Stdmods.search_dirs ());
-               "shadow_stack " ^ Option.value (Sys.getenv_opt "SNAKEHEAD_SHADOW_STACK") ~default:"";
+               "shadow_stack " ^ Option.value (Sys.getenv_opt "SNAKEHEAD_SHADOW_STACK") ~default:"" ^ (if List.mem "-DSNAKEHEAD_GC_MOVING" (Toolchain.extra_clang_flags ()) then " moving" else "");
                "by_type " ^ string_of_bool by_type;
                "value_classes " ^ Option.value (Semantic.Value_classes.setting ()) ~default:"";
                "snakehead " ^ Lazy.force Cache.compiler;

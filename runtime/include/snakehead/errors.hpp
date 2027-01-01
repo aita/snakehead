@@ -514,7 +514,7 @@ SNAKEHEAD_INLINE std::uint64_t allocation_mark()
 #if defined(SNAKEHEAD_GC_MINI)
     return ctx().allocations;
 #else
-    return snakehead::gc::detail::allocated(snakehead::gc::current_heap().state);
+    return snakehead::gc::current_heap().state.made;
 #endif
 }
 }  // namespace detail
