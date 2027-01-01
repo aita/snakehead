@@ -467,6 +467,8 @@ PROGRAMS += [
     ("dynoverride", "tests/modules/dynoverride/dynoverride.py", "tests/modules/dynoverride/dynoverride.py", []),
     # abstract methods and ones that only raise: a call gives what the others of the family give
     ("dynabstract", "tests/modules/dynabstract/abstract.py", "tests/modules/dynabstract/abstract.py", []),
+    # a dict[str, None], an ordered set, of typed code and of dynamic code
+    ("dynnone", "tests/modules/dynnone/dynnone.py", "tests/modules/dynnone/dynnone.py", []),
     ("dynhost", "tests/modules/dynhost/dynhost.py", "tests/modules/dynhost/dynhost.py", []),
     ("dynstructs", "tests/modules/dynstructs/dynstructs.py", "tests/modules/dynstructs/dynstructs.py", []),
     ("dynpatched", "tests/modules/dynpatched/dynpatched.py", "tests/modules/dynpatched/dynpatched.py", []),

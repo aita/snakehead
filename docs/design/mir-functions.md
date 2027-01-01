@@ -580,3 +580,10 @@ In code that is not left so it costs nothing. `d[k]` under an `except KeyError` 
 - **`//` by a constant was wrong** for a day's part, for ints near -2**62: a sum went beyond 64 bits (section 27's first row). A random program showed it; `test.py divided` has the ends of all sizes now. It is `~(~x // d)` below 0.
 - **Two faults of the baseline's, mended here**: `x **= p` of dynamic code gave a NaN where it is a complex number; `vm_jit_test.py`'s "functions defined anew" had a limit that was too tight.
 - The order of sets of strs is fixed in the tests (`SNAKEHEAD_HASH_SEED=0`), so no program of the corpus is known to differ any more.
+
+## 29. What a shvm with MIR's JIT costs where it is off (2027-01-01, on `claude/05-mir-objects`)
+
+- **Its compiler's runtime started before `main`**, in every run: it took a second range of 256 GiB of addresses for a heap that nothing used, and where a process may not have that much (`ulimit -v`), the second found nothing left and the program ended with "out of memory", without `SNAKEHEAD_VM_MIR` too.
+  Now what the runtime's files do before `main` stands in a section of another name (`mir_starts`: `backend/vm/build.py`), and the compiler's thread does it at its first request (`shim.cpp`, `start_runtime`). Without room for a second heap nothing is compiled, and the VM goes on with its baseline.
+  `vm_mir_test.py` runs a program with 1.5 GB of addresses, MIR's JIT off and on.
+- How it was found: `loading_test.py` runs damaged images in 1.5 GB of addresses, and with this shvm each of them "ran out of memory", which the test takes for the program's own. `vm_mir_test.py --set checks` has that test too now, with `SNAKEHEAD_VM_MIR=1`.
