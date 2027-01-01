@@ -516,9 +516,9 @@ g 626
 657 72 print(recursive(0))
 f 189 660 1 <module>
 664 3 """functools.partial: what a call gives its function, by position and by keyword, and the errors of one that takes something else."""
-g 709
-710 3 """functools.partial: what a call gives its function, by position and by keyword, and the errors of one that takes something else."""
-g 712
-713 3 """functools.partial: what a call gives its function, by position and by keyword, and the errors of one that takes something else."""
-g 716
-717 3 """functools.partial: what a call gives its function, by position and by keyword, and the errors of one that takes something else."""
+g 708
+709 3 """functools.partial: what a call gives its function, by position and by keyword, and the errors of one that takes something else."""
+g 711
+712 3 """functools.partial: what a call gives its function, by position and by keyword, and the errors of one that takes something else."""
+g 715
+716 3 """functools.partial: what a call gives its function, by position and by keyword, and the errors of one that takes something else."""

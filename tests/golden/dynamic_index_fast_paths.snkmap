@@ -5,13 +5,13 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 41 12 return abs(x)
 file dynamic_index_fast_paths.cppm dynamic_index_fast_paths.py
 30 10 class Rows:
-49 26 class Below(Rows):
-57 30 class Two:
-69 35 class Raises:
-81 40 class Bare:
-90 44 class Pair(NamedTuple):
-111 52 class Sized:
-123 57 Point = namedtuple("Point", "x y")
+48 26 class Below(Rows):
+56 30 class Two:
+67 35 class Raises:
+78 40 class Bare:
+86 44 class Pair(NamedTuple):
+107 52 class Sized:
+118 57 Point = namedtuple("Point", "x y")
 file dynamic_index_fast_paths.impl.cpp dynamic_index_fast_paths.py
 30 11 def __init__(self, w, h):
 34 12 self.data = [array("d", [0]) * w for y in range(h)]
@@ -116,11 +116,11 @@ g 757
 758 118 attempt(absolute, x)
 f 324 764 1 <module>
 768 0 
-g 879
-g 883
-g 886
-g 911
-g 926
-g 954
-g 980
-g 997
+g 878
+g 882
+g 885
+g 909
+g 924
+g 951
+g 977
+g 993

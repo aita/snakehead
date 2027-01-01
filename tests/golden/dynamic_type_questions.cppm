@@ -32,9 +32,8 @@ export namespace snk::dynamic_type_questions {
 struct Plain : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L12: Two = collections.namedtuple("Two", ["a", "b"]) class Pair(Two):
@@ -59,7 +58,6 @@ inline std::pair<Any, Any> as_tuple_(const Two* o) { return {o->a, o->b}; }
 struct Pair : Two {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     void trace_fields(py::Tracer& t) const;
 };

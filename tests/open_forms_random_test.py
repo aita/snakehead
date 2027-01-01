@@ -19,6 +19,7 @@ from stored_methods_random_test import main
 HEAD = '''# snakehead: dynamic
 import copy
 import functools
+import operator
 import pickle
 from dataclasses import dataclass, field
 
@@ -105,7 +106,8 @@ def program(seed: int) -> str:
             f"rec = Rec(k{i})\n    rec.size.{n} = {v}\n    print(rec.text, rec.both()[0] is k{i})", f"rec = Rec({v}, 'q', [k{i}])\n    rec.items[0].{n} = {v}\n    print(rec.both())",
             f"print(Pair(1, 2.5) < Pair(2), Pair(3) == Pair(3, 0.25))", f"print(Rec({v}), repr(Pair(4)))", f"setattr(passes(Rec(k{i})).size, {name}, {v})",
             f"c{step} = copy.copy({o})\n    setattr(c{step}, {name}, {v})\n    c{step}.show()", f"c{step} = pickle.loads(pickle.dumps({o}))\n    setattr(c{step}, {name}, {v})\n    c{step}.show()",
-            f"print(pickle.loads(pickle.dumps(Rec({v}, 'p'))))", f"functools.partial(setattr, {o}, {name})({v})", f"functools.reduce(lambda a, b: setattr(a, b, {v}) or a, [{name}], k{i})",
+            f"print(pickle.loads(pickle.dumps(Rec({v}, 'p'))))", f"print(operator.attrgetter({name})({o}))", f"x{step} = operator.attrgetter({name})({o})\n    if isinstance(x{step}, list): x{step}.append('got')",
+            f"print(operator.methodcaller(joined('of_', {n!r}))({o}))", f"functools.partial(setattr, {o}, {name})({v})", f"functools.reduce(lambda a, b: setattr(a, b, {v}) or a, [{name}], k{i})",
             f"print(add(k{i}.__getattribute__('of_' + {n!r})(), 1))", f"print(names{step}(k{i}, {v}))", f"print(names{step}(4, 2))",
         ])
         if "names" in form:

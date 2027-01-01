@@ -1002,35 +1002,35 @@ file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 31 64 def mul(a, b, /):
 50 66 return a * b
 file dynamic_program_graph.cppm dynamic_program_graph.py
-30 4 class Graph:
+31 4 class Graph:
 50 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
 file dynamic_program_graph.impl.cpp dynamic_program_graph.py
-36 5 def __init__(self, edges):
-43 6 self.adj = collections.defaultdict(dict)
-48 7 for a, b, w in edges: self.adj[a][b] = w; self.adj[b][a] = w
-f 37 60 5 __init__
-63 8 def dijkstra(self, s):
-72 9 dist, prev, q = {s: 0}, {}, [(0, s)]
-104 10 while q:
-109 11 d, u = heapq.heappop(q)
-115 12 if d > dist.get(u, float("inf")): continue
-132 13 for v, w in self.adj[u].items():
-144 14 nd = d + w
-147 15 if nd < dist.get(v, float("inf")): dist[v] = nd; prev[v] = u; heapq.heappush(q, (nd, v))
-166 16 return dist, prev
-f 64 167 8 dijkstra
-170 17 def path(self, s, t):
-176 18 _, prev = self.dijkstra(s); out = [t]
-186 19 while out[-1] != s: out.append(prev[out[-1]])
-198 20 return out[::-1]
-f 171 201 17 path
-212 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
-f 213 224 26 _make
-f 229 238 26 __repr__
-241 0 
-260 3 import collections, heapq, functools, operator
-263 0 
-265 21 g = Graph([("a", "b", 7), ("a", "c", 3), ("c", "b", 1.5), ("b", "d", 2)])
+37 5 def __init__(self, edges):
+45 6 self.adj = collections.defaultdict(dict)
+51 7 for a, b, w in edges: self.adj[a][b] = w; self.adj[b][a] = w
+f 38 64 5 __init__
+67 8 def dijkstra(self, s):
+76 9 dist, prev, q = {s: 0}, {}, [(0, s)]
+103 10 while q:
+108 11 d, u = heapq.heappop(q)
+114 12 if d > dist.get(u, float("inf")): continue
+131 13 for v, w in self.adj[u].items():
+142 14 nd = d + w
+145 15 if nd < dist.get(v, float("inf")): dist[v] = nd; prev[v] = u; heapq.heappush(q, (nd, v))
+164 16 return dist, prev
+f 68 165 8 dijkstra
+168 17 def path(self, s, t):
+174 18 _, prev = self.dijkstra(s); out = [t]
+184 19 while out[-1] != s: out.append(prev[out[-1]])
+196 20 return out[::-1]
+f 169 199 17 path
+210 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
+f 211 222 26 _make
+f 227 236 26 __repr__
+239 0 
+258 3 import collections, heapq, functools, operator
+261 0 
+263 21 g = Graph([("a", "b", 7), ("a", "c", 3), ("c", "b", 1.5), ("b", "d", 2)])
 276 22 print(g.dijkstra("a")[0], g.path("a", "d"))
 283 23 c = collections.Counter("mississippi"); print(c.most_common(2), c["z"], sum(c.values()), c - collections.Counter("miss"), sorted(c.elements())[:3])
 310 24 print(functools.reduce(operator.mul, [1, 2, 3, 4]), functools.partial(int, base=2)("101"), dict(collections.ChainMap({"a": 1}, {"a": 2, "b": 3})))
@@ -1038,10 +1038,10 @@ g 316
 317 24 print(functools.reduce(operator.mul, [1, 2, 3, 4]), functools.partial(int, base=2)("101"), dict(collections.ChainMap({"a": 1}, {"a": 2, "b": 3})))
 343 25 od = collections.OrderedDict([("x", 1), ("y", 2)]); od.move_to_end("x"); print(od, list(od), od == {"x": 1, "y": 2})
 367 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
-f 242 385 1 <module>
+f 240 385 1 <module>
 389 0 
-g 452
-g 456
-g 459
-g 480
-g 483
+g 451
+g 463
+g 467
+g 496
+g 499

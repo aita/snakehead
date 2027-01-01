@@ -33,26 +33,25 @@ f 153 164 29 add
 183 36 return -a
 f 168 185 34 neg
 188 39 @register
-192 41 return 1
-f 189 193 39 one
-196 0 
-206 5 log = []
-209 20 registry = {}
-216 29 @logged("> ")
-g 225
-226 29 @logged("> ")
-235 34 @logged(times=2)
-g 242
-243 34 @logged(times=2)
-248 39 @register
-g 253
-254 39 @register
-260 44 print(add(1), add(1, 5, 6, d=7), neg(4), one(), one.__name__, list(registry))
-283 45 print(log)
-284 46 try:
-285 47 neg()
-l 285 286
-288 49 print(e)
-l 287 290
-f 197 291 1 <module>
-295 0 
+190 41 return 1
+194 0 
+204 5 log = []
+207 20 registry = {}
+214 29 @logged("> ")
+g 223
+224 29 @logged("> ")
+233 34 @logged(times=2)
+g 240
+241 34 @logged(times=2)
+246 39 @register
+g 251
+252 39 @register
+258 44 print(add(1), add(1, 5, 6, d=7), neg(4), one(), one.__name__, list(registry))
+281 45 print(log)
+282 46 try:
+283 47 neg()
+l 283 284
+286 49 print(e)
+l 285 288
+f 195 289 1 <module>
+293 0 

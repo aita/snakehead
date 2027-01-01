@@ -10,6 +10,7 @@ module;
 
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_program_graph;
@@ -20,7 +21,7 @@ import _dyn_collections;
 namespace snk::dynamic_program_graph {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_program_graph
 
@@ -31,13 +32,12 @@ struct Graph : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     py::member<::snk::_dyn_collections::defaultdict> adj{};
-    Any dyn_attrs_{};
 
     // L5: def __init__(self, edges):
-    void init_(list<Any> edges);
+    void init_(list<std::tuple<str, str, std::variant<double, Int>>> edges);
 
     // L8: def dijkstra(self, s):
-    std::pair<Any, Any> dijkstra(Any s);
+    std::pair<Any, Any> dijkstra(str s);
 
     // L17: def path(self, s, t):
     Any path(str s, str t);

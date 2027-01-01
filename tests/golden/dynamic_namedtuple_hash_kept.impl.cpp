@@ -290,15 +290,15 @@ void main()
     static constinit const py::dyn::Site site_x_4{"x"};
     Any seen = py::dyn::unbound();
             SNK_ROOTS(seen, (Any) tmp_1, (Point*) p, (Any) first, (Any) tmp_2, (Any) tmp_4,
-                    (Any) tmp_5, (Any) counts, (Any) tmp_7, (Any) tmp_9, (Point*) q, (Any) tmp_12,
-                    (Any) tmp_14, (Any) tmp_15, (Any) tmp_17, (Point*) r, (Any) tmp_19,
-                    (Any) tmp_21, (Any) copy_1, (Any) tmp_23, (Any) tmp_24, (Any) tmp_26,
-                    (Point*) k, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) c, (Any) tmp_31,
-                    (Any) tmp_32, (Any) tmp_33, (Any) tmp_34, (Any) tmp_35, (Any) tmp_37,
-                    (Any) tmp_38, (Any) tmp_39, (Any) tmp_42, (Point*) late, (Any) tmp_43,
-                    (Point*) zero, (Any) tmp_47, (Any) tmp_48, (Any) tmp_49, (Any) held74_2,
-                    (Any) tmp_50, (Any) held74_3, (Point*) s, (Any) tmp_51, (Any) tmp_52,
-                    (Int) held79, (list<Any>) comp, (Any) item79_51, (Any) tmp_53,
+                    (Any) tmp_5, (Any) counts, (Any) tmp_7, (Any) tmp_9, (Int) tmp_11, (Point*) q,
+                    (Any) tmp_12, (Any) tmp_14, (Any) tmp_15, (Any) tmp_17, (Point*) r,
+                    (Any) tmp_19, (Any) tmp_21, (Any) copy_1, (Any) tmp_23, (Any) tmp_24,
+                    (Any) tmp_26, (Point*) k, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) c,
+                    (Any) tmp_31, (Any) tmp_32, (Any) tmp_33, (Any) tmp_34, (Any) tmp_35,
+                    (Any) tmp_37, (Any) tmp_38, (Any) tmp_39, (Any) tmp_42, (Point*) late,
+                    (Any) tmp_43, (Point*) zero, (Any) tmp_47, (Any) tmp_48, (Any) tmp_49,
+                    (Any) held74_2, (Any) tmp_50, (Any) held74_3, (Point*) s, (Any) tmp_51,
+                    (Any) tmp_52, (Int) held79, (list<Any>) comp, (Any) item79_51, (Any) tmp_53,
                     (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held, (Any) tmp_55,
                     (Any) tmp_57, (Any) tmp_58, (Any) held79_2);
     // L53: p = Point(Counted(4), 2)
@@ -328,9 +328,9 @@ void main()
     bool tmp_10 =
             py::dyn::is_in(py::box(py::init_rooted(py::make<Point>(), tmp_9, py::box(Int(2)))),
             counts);  SNK_CHECK_GC(57);
-    bool tmp_11 = py::dyn::gt(dynamic_namedtuple_hash_kept::snk_u_Zudyncls_CountedZd_asked,
-            py::box(Int(0)));  SNK_CHECK_GC(57);
-    py::print(tmp_7, tmp_8, tmp_10, tmp_11);  SNK_CHECK_GC(57);
+    Int tmp_11 = py::unbox_int(dynamic_namedtuple_hash_kept::snk_u_Zudyncls_CountedZd_asked,
+            nullptr);  SNK_KEEP(tmp_11); SNK_CHECK_GC(57);
+    py::print(tmp_7, tmp_8, tmp_10, tmp_11 > 0);  SNK_CHECK_GC(57);
     Point* q = py::init_rooted(py::make<Point>(), py::box(Int(1)),
             py::box(py::init_rooted(py::make<Point>(), py::box(Int(2)), py::box(Int(3)))));
             SNK_KEEP(q); SNK_GC();

@@ -31,7 +31,6 @@ struct Rows : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any data{};
-    Any dyn_attrs_{};
 
     // L11: def __init__(self, w, h):
     void init_(Int w, Int h);
@@ -57,33 +56,30 @@ struct Below : Rows {
 struct Two : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L31: def __getitem__(self, at, more=5):
     SNK_SMALL std::pair<Any, Any> snk_u_ZuZugetitem_Zu(Any at, Any more = py::box(Int(5)));
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L35: class Raises:
 struct Raises : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L36: def __getitem__(self, at):
     void snk_u_ZuZugetitem_Zu(Any at);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L40: class Bare:
 struct Bare : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L44: class Pair(NamedTuple):
@@ -111,12 +107,11 @@ inline bool key_equal(const Pair* a,
 struct Sized : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L53: def __abs__(self):
     SNK_SMALL str snk_u_ZuZuabs_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L57: Point = namedtuple("Point", "x y") def attempt(f, *args):

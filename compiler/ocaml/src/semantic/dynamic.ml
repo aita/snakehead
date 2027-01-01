@@ -2835,6 +2835,23 @@ let module_ ~path:p ?(md = "") ?package ?(known = []) ?(note = fun (_ : A.module
         if List.mem n first then { A.s = A.AnnAssign (A.mk (A.Name n) loc, any_ann loc, Some (first_value loc n), true); sloc = loc }
         else (if !late_names then declaration else local_declaration) loc n) declared @ rest }
 
+(* A module as the solver of the flow of types reads it (Flow.own_load): as it is written, but for the namedtuples, which are classes, the
+   cached properties, and the methods with decorators of the program's, whose calls it then sees. A `del` of what an import binds says nothing of a type, and would be a read of a module as a value *)
+let for_solver ~path:p ~md ~package (m : A.module_) : A.module_ =
+  path := p;
+  note_meanings ~md ~package m.body;
+  let rec imported (s : A.stmt) = Ast_walk.import_names s @ List.concat_map (List.concat_map imported) (Ast_walk.blocks s) in
+  let imports = List.concat_map imported m.body in
+  let rec kept (s : A.stmt) = match s.s with
+    | A.FunctionDef _ | A.ClassDef _ -> s
+    | A.Delete ts ->
+      (match List.filter (fun (t : A.expr) -> match t.desc with A.Name n -> not (List.mem n imports) | _ -> true) ts with
+       | [] -> { s with s = A.Pass }
+       | ts -> { s with s = A.Delete ts })
+    | _ -> Ast_walk.map_blocks (List.map kept) s in
+  let body, tuples = named_tuples (cached_properties (decorated_methods (List.map kept m.body))) in
+  if tuples then { A.body = Syntax.Implicit_import.add ~m:"typing" "NamedTuple" body } else { A.body }
+
 (* The dynamic operations (Hir.Dyn), numbered as snakehead::dyn::Op
    (runtime/include/snakehead/dynamic.hpp): keep the two in the same order. *)
 let ops =

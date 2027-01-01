@@ -10,6 +10,7 @@ module;
 
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_program_graph;
@@ -33,11 +34,12 @@ using py::Any, py::Generator, py::Int, py::Object, py::dict, py::fn, py::list, p
 constexpr const char* snk_file_ = "dynamic_program_graph.py";
 
 // L5: def __init__(self, edges):
-void Graph::init_(list<Any> edges)
+void Graph::init_(list<std::tuple<str, str, std::variant<double, Int>>> edges)
 {
     SNK_DEF("__init__", 5, void);
     SNK_ROOTS(this, edges, (Any) tmp_1, (::snk::_dyn_collections::defaultdict*) defaultdict_1,
-            (Any) item7_12, (std::tuple<Any, Any, Any>) held);
+            (py::shadow::ErasedWide) held, (Any) snk_u, (Any) _getitem_1, (Any) snk_u_1,
+            (Any) _getitem_2);
 
     // L6: self.adj = collections.defaultdict(dict)
     Any tmp_1 = py::box(&py::dict_type);  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
@@ -45,22 +47,24 @@ void Graph::init_(list<Any> edges)
             py::init_rooted(py::make<::snk::_dyn_collections::defaultdict>(), tmp_1, Any(),
             dict<str, Any>());  SNK_KEEP(defaultdict_1); SNK_CHECK_GC(6);
     this->adj = defaultdict_1;
-    for (Any item7_12 : edges) {  SNK_KEEP(item7_12); SNK_GC_POLL(7);
-        std::tuple<Any, Any, Any> held =
-                [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
-                py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(item7_12, 3));
-                SNK_KEEP(held);
-        auto& [a, b, w] = held;  SNK_CHECK(7);
-        // L7: self.adj[a][b] = w; self.adj[b][a] = w
-        Any _getitem_1 = this->adj->snk_u_ZuZugetitem_Zu(a);  SNK_CHECK(7);
-        py::dyn::setitem(_getitem_1, b, w);  SNK_CHECK(7);
-        Any _getitem_2 = this->adj->snk_u_ZuZugetitem_Zu(b);  SNK_CHECK(7);
-        py::dyn::setitem(_getitem_2, a, w);  SNK_CHECK(7);
+    // L7: for a, b, w in edges: self.adj[a][b] = w; self.adj[b][a] = w
+    for (auto held : edges) {  SNK_KEEP(held); SNK_GC();
+        auto& [a, b, w] = held;  SNK_POLL(7);
+        Any snk_u = std::visit([](const auto& v) { return py::box(v); }, w);  SNK_KEEP(snk_u);
+        Any _getitem_1 = this->adj->snk_u_ZuZugetitem_Zu(py::box(a));
+                SNK_KEEP(_getitem_1); SNK_CHECK(7);
+        py::dyn::setitem(_getitem_1, py::box(b), snk_u);  SNK_CHECK(7);
+        Any snk_u_1 = std::visit([](const auto& v) { return py::box(v); }, w);
+                SNK_KEEP(snk_u_1); SNK_DROP(_getitem_1, snk_u);
+        Any _getitem_2 = this->adj->snk_u_ZuZugetitem_Zu(py::box(b));
+                SNK_KEEP(_getitem_2); SNK_CHECK(7);
+        py::dyn::setitem(_getitem_2, py::box(a), snk_u_1);
+                SNK_DROP(_getitem_2, snk_u_1); SNK_CHECK(7);
     }
 }
 
 // L8: def dijkstra(self, s):
-std::pair<Any, Any> Graph::dijkstra(Any s)
+std::pair<Any, Any> Graph::dijkstra(str s)
 {
     SNK_DEF("dijkstra", 8, std::pair<Any, Any>);
 
@@ -74,23 +78,18 @@ std::pair<Any, Any> Graph::dijkstra(Any s)
     Any q = py::dyn::unbound();
     Any d = py::dyn::unbound();
     Any u = py::dyn::unbound();
-    Any v = py::dyn::unbound();
-            SNK_ROOTS(this, s, dist, prev, q, d, u, v, (Any) tmp_1, (Any) tmp_2,
+            SNK_ROOTS(this, s, dist, prev, q, d, u, (Any) tmp_1, (Any) tmp_2,
                     (std::tuple<Any, Any, Any>) values_1, (Any) heappop_1, (Any) tmp_4,
                     (Any) item13_16, (Any) _getitem_1, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held, (Any) nd, (Any) tmp_9);
     // L9: dist, prev, q = {s: 0}, {}, [(0, s)]
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {s, py::box(Int(0))});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(s), py::box(Int(0))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
     Any tmp_2 = py::dyn::empty_dict();  SNK_KEEP(tmp_2); SNK_CHECK(9);
     std::tuple<Any, Any, Any> values_1 =
-            [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
-            py::dyn::item(t, 1), py::dyn::item(t, 2)};
-            }(
-            py::dyn::unpacked(
-            py::box(std::tuple<Any, Any, Any>{tmp_1, tmp_2,
-            py::dyn::box_copy(list<std::pair<Int, Any>>{std::pair<Int, Any>{0, s}})}), 3));
-            SNK_KEEP(values_1); SNK_DROP(s, tmp_1, tmp_2); SNK_CHECK_GC(9);
+            std::tuple<Any, Any, Any>{tmp_1, tmp_2,
+            py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(Int(0)), py::box(s)})})};
+            SNK_KEEP(values_1); SNK_DROP(s, tmp_1, tmp_2); SNK_GC();
     dist = std::get<0>(values_1);  SNK_KEEP(dist); SNK_GC();
     prev = std::get<1>(values_1);  SNK_KEEP(prev); SNK_GC();
     q = std::get<2>(values_1);  SNK_KEEP(q); SNK_DROP(values_1); SNK_GC();
@@ -139,8 +138,7 @@ std::pair<Any, Any> Graph::dijkstra(Any s)
         py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_8);  SNK_KEEP(loop_1); SNK_CHECK(13);
         while (loop_1.next(item13_16)) {  SNK_KEEP(item13_16); SNK_GC_POLL(13);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item13_16, 2));  SNK_KEEP(held);
-            auto& [_dyn_v_13_12, w] = held;  SNK_CHECK(13);
-            v = _dyn_v_13_12;  SNK_KEEP(v);
+            auto& [v, w] = held;  SNK_CHECK(13);
             Any nd = py::dyn::add(d, w);  SNK_KEEP(nd); SNK_CHECK(14);
             // L15: if nd < dist.get(v, float("inf")): dist[v] = nd; prev[v] = u; heapq.heappush(q,
             //         (nd, v))
@@ -152,7 +150,7 @@ std::pair<Any, Any> Graph::dijkstra(Any s)
                     : py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(tmp_9)
                     ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(tmp_9)->get(v,
                     py::box(tmp_10)) : py::dyn::callmethod(site_get_4, tmp_9, {v, py::box(tmp_10)});
-                    SNK_KEEP(v); SNK_DROP(tmp_9); SNK_CHECK(15);
+                    SNK_DROP(tmp_9); SNK_CHECK(15);
             bool tmp_12 = py::dyn::lt(nd, tmp_11);  SNK_CHECK(15);
             if (tmp_12) {
                 py::dyn::setitem(dist, v, nd);  SNK_CHECK(15);
@@ -178,7 +176,7 @@ Any Graph::path(str s, str t)
             SNK_ROOTS(this, s, t, prev, out_, (std::pair<Any, Any>) values_1, (Any) tmp_1,
                     (Any) tmp_3, (Any) tmp_6);
     // L18: _, prev = self.dijkstra(s); out = [t]
-    std::pair<Any, Any> values_1 = dijkstra(py::box(s));  SNK_KEEP(values_1); SNK_CHECK_GC(18);
+    std::pair<Any, Any> values_1 = dijkstra(s);  SNK_KEEP(values_1); SNK_CHECK_GC(18);
     Any _ = values_1.first;
     prev = values_1.second;  SNK_KEEP(prev); SNK_DROP(values_1);
     out_ = py::box(list<Any>{py::box(t)});  SNK_KEEP(out_); SNK_DROP(t); SNK_GC();
@@ -263,18 +261,20 @@ void snk_h_top()
     dynamic_program_graph::snk_u_Zudyncls_PZd_Zufields = py::stored_global<Any>(py::dyn::unbound());
     // L21: g = Graph([("a", "b", 7), ("a", "c", 3), ("c", "b", 1.5), ("b", "d", 2)])
     Graph* graph_1 = py::init_rooted(py::make<Graph>(),
-            list<Any>{
-            py::box(std::tuple<Any, Any, Any>{py::box(str("a")), py::box(str("b")),
-            py::box(Int(7))}),
-            py::box(std::tuple<Any, Any, Any>{py::box(str("a")), py::box(str("c")),
-            py::box(Int(3))}),
-            py::box(std::tuple<Any, Any, Any>{py::box(str("c")), py::box(str("b")), py::box(1.5)}),
-            py::box(std::tuple<Any, Any, Any>{py::box(str("b")), py::box(str("d")),
-            py::box(Int(2))})});  SNK_KEEP(graph_1); SNK_CHECK_GC(21);
+            list<std::tuple<str, str, std::variant<double, Int>>>{
+            std::tuple<str, str, std::variant<double, Int>>{"a", "b",
+            std::variant<double, Int>{std::in_place_index<1>, 7}},
+            std::tuple<str, str, std::variant<double, Int>>{"a", "c",
+            std::variant<double, Int>{std::in_place_index<1>, 3}},
+            std::tuple<str, str, std::variant<double, Int>>{"c", "b",
+            std::variant<double, Int>{std::in_place_index<0>, 1.5}},
+            std::tuple<str, str, std::variant<double, Int>>{"b", "d",
+            std::variant<double, Int>{std::in_place_index<1>, 2}}});
+            SNK_KEEP(graph_1); SNK_CHECK_GC(21);
     dynamic_program_graph::g = py::stored_global<Graph*>(graph_1);  SNK_CHECK(21);
     // L22: print(g.dijkstra("a")[0], g.path("a", "d"))
-    std::pair<Any, Any> dijkstra_1 = dynamic_program_graph::g->dijkstra(py::box(str("a")));
-            SNK_KEEP(dijkstra_1); SNK_CHECK_GC(22);
+    std::pair<Any, Any> dijkstra_1 = dynamic_program_graph::g->dijkstra("a");
+            SNK_KEEP(dijkstra_1); SNK_CHECK(22);
     Any held22 = std::get<0>(dijkstra_1);  SNK_KEEP(held22); SNK_GC();
     Any held22_2 = dynamic_program_graph::g->path("a", "d");  SNK_KEEP(held22_2); SNK_CHECK(22);
     py::print_in_turn(held22, held22_2);  SNK_CHECK_GC(22);
@@ -417,7 +417,6 @@ void snk_h_start()
 void Graph::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->adj);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Graph, "Graph", "__main__");
@@ -450,11 +449,20 @@ static const py::dyn::Param snk_dyn_Graph_params2_[] = {{"s", 0, false}, {"t", 0
 static const py::dyn::Method snk_dyn_Graph_methods_[] = {
     {"__init__", snk_dyn_Graph_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_list(a[0]); if (py::raised()) return Any();
-        static_cast<Graph*>(o)->init_(a0_); return Any(); }},
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<std::tuple<str, str, std::variant<double, Int>>> {
+         return py::dyn::to_list_by<std::tuple<str, str, std::variant<double, Int>>>(v,
+        "list[tuple[str, str, float | int]]",
+        [](const Any& x) -> std::tuple<str, str, std::variant<double, Int>> {
+         return [](const Any& t) { return std::tuple<str, str, std::variant<double, Int>>{
+        py::dyn::to_str(py::dyn::item(t, 0)), py::dyn::to_str(py::dyn::item(t, 1)),
+        py::dyn::to_union<std::variant<double, Int>>(py::dyn::item(t, 2), "float | int")};
+        }(py::dyn::tuple_sized(x, 3, "tuple[str, str, float | int]")); }); });
+        if (py::raised()) return Any(); static_cast<Graph*>(o)->init_(a0_); return Any(); }},
     {"dijkstra", snk_dyn_Graph_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Graph*>(o)->dijkstra(a[0])); }},
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Graph*>(o)->dijkstra(a0_)); }},
     {"path", snk_dyn_Graph_params2_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
@@ -462,9 +470,17 @@ static const py::dyn::Method snk_dyn_Graph_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Graph_init_[] = {{"edges", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Graph_{&Graph::descriptor, snk_dyn_Graph_fields_, 1,
-        snk_dyn_Graph_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Graph*>(o)->dyn_attrs_; }, snk_dyn_Graph_init_,
-        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_list(a[0]);
+        snk_dyn_Graph_methods_, 3, nullptr, 0, nullptr, snk_dyn_Graph_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<std::tuple<str, str, std::variant<double, Int>>> {
+         return py::dyn::to_list_by<std::tuple<str, str, std::variant<double, Int>>>(v,
+        "list[tuple[str, str, float | int]]",
+        [](const Any& x) -> std::tuple<str, str, std::variant<double, Int>> {
+         return [](const Any& t) { return std::tuple<str, str, std::variant<double, Int>>{
+        py::dyn::to_str(py::dyn::item(t, 0)), py::dyn::to_str(py::dyn::item(t, 1)),
+        py::dyn::to_union<std::variant<double, Int>>(py::dyn::item(t, 2), "float | int")};
+        }(py::dyn::tuple_sized(x, 3, "tuple[str, str, float | int]")); }); });
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Graph>(), a0_))); },
         "Graph.__init__", 0, nullptr, 0, &py::dyn::clone_object<Graph>};

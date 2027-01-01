@@ -583,10 +583,10 @@ g 964
 965 314 return obj
 file dyn_operator.cppm dyn_operator.py
 25 10 class V:
-74 47 for g in (lambda: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda: operator.concat(1, 2),
-95 48 lambda: operator.indexOf([1], 3), lambda: operator.attrgetter(3), lambda: operator.neg("a")):
-116 68 print(ft.reduce(max, [3, 9, 2]), reduce(lambda a, b: a + b, (1.5, 2)), ft.reduce(operator.or_, [{1}, {2}]), [reduce, r][0] is r)
-123 69 for h in (lambda: reduce(add, []), lambda: reduce(add, 5)):
+73 47 for g in (lambda: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda: operator.concat(1, 2),
+94 48 lambda: operator.indexOf([1], 3), lambda: operator.attrgetter(3), lambda: operator.neg("a")):
+115 68 print(ft.reduce(max, [3, 9, 2]), reduce(lambda a, b: a + b, (1.5, 2)), ft.reduce(operator.or_, [{1}, {2}]), [reduce, r][0] is r)
+122 69 for h in (lambda: reduce(add, []), lambda: reduce(add, 5)):
 file dyn_operator.impl.cpp dyn_operator.py
 31 11 def __init__(self, x):
 33 12 self.x = x
@@ -737,9 +737,9 @@ g 973
 974 78 print(reduce(min, [4, 2, 8]), [f([5, 1, 3]) for f in (max, min, sum, len)], sorted([[1, 2], [3]], key=max), reduce(max, ["a", "c"], "b"))
 f 364 996 1 <module>
 1000 0 
-g 1065
-g 1068
-g 1071
-g 1074
-g 1077
-g 1080
+g 1064
+g 1067
+g 1070
+g 1073
+g 1076
+g 1079

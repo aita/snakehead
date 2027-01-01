@@ -10,6 +10,9 @@
 // callback, a pattern, a base class. Those that nothing names do not run, here or in CPython.
 module;
 
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_named_only;
@@ -20,6 +23,30 @@ namespace snk::dynamic_named_only {
 
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::dict, py::fn, py::list, py::str;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_named_only
 
@@ -37,10 +64,10 @@ struct Tool : Object {
     SNK_SMALL void init_(Any n);
 
     // L12: def by_str(self, x):
-    SNK_SMALL str by_str(Any x);
+    SNK_SMALL Any by_str(Any x);
 
     // L16: def by_caller(self, x):
-    SNK_SMALL str by_caller(Any x);
+    SNK_SMALL Any by_caller(Any x);
 
     // L21: def size(self):
     SNK_SMALL Any size();
@@ -86,9 +113,9 @@ struct Sub : Tool {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any count{};
 inline Any snk_u_Zudyncls_ToolZd_shared{};
 inline bool snk_h_set_Zudyncls_ToolZd_shared{};
+inline std::variant<Int, str> count{};
 inline list<Int> rest = list<Int>::of_object(nullptr);
 inline Tool* t{};
 inline dict<str, fn<Int(Int)>> table = dict<str, fn<Int(Int)>>::of_object(nullptr);
@@ -111,8 +138,8 @@ struct lambda_closure_0 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, count);
     py::trace(tracer, snk_u_Zudyncls_ToolZd_shared);
+    py::trace(tracer, count);
     py::trace(tracer, rest);
     py::trace(tracer, t);
     py::trace(tracer, table);

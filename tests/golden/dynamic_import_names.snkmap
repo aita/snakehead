@@ -781,11 +781,11 @@ file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
 file dynamic_import_names.cppm dynamic_import_names.py
 28 9 class In:
-42 7 class Out:
-52 13 class In:
-65 26 class V:
-93 31 class S(str, enum.Enum):
-110 34 class N(int, enum.Enum):
+41 7 class Out:
+50 13 class In:
+62 26 class V:
+89 31 class S(str, enum.Enum):
+106 34 class N(int, enum.Enum):
 file dynamic_import_names.impl.cpp dynamic_import_names.py
 40 27 def __init__(self, v): self.v = v
 46 28 def __eq__(self, o): return self.v == o.v
@@ -848,6 +848,10 @@ g 487
 559 36 print(S.A.up(), S.A == "a", N.ONE + 1, str(S.A), f"{N.ONE}")
 f 392 581 1 <module>
 585 3 import enum
+g 746
+747 3 import enum
+g 749
+750 3 import enum
 g 752
 753 3 import enum
 g 755
@@ -856,17 +860,13 @@ g 758
 759 3 import enum
 g 761
 762 3 import enum
-g 764
-765 3 import enum
-g 767
-768 3 import enum
-g 782
-783 3 import enum
-g 784
-785 3 import enum
-g 787
-788 3 import enum
-g 815
-816 3 import enum
-g 818
-819 3 import enum
+g 775
+776 3 import enum
+g 777
+778 3 import enum
+g 780
+781 3 import enum
+g 808
+809 3 import enum
+g 811
+812 3 import enum

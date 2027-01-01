@@ -4,13 +4,13 @@ file collections.impl.cpp ../../stdlib/collections.py
 file dynamic_below_namedtuple.cppm dynamic_below_namedtuple.py
 28 5 Base_0 = namedtuple("Base_0", "x y")
 49 6 class P_0(Base_0):
-61 11 class B_1(NamedTuple):
-82 14 class P_1(B_1):
-94 20 class Token_2(namedtuple("Token_2", ["kind", "value"], defaults=[None])):
-120 36 x, y = map(int, s.split(","))
-127 28 class Point_3(namedtuple("PointBase", "x y")):
-157 38 class Named_3(collections.namedtuple("Named_3", "name")): pass
-177 40 class Q_3(Point_3):
+60 11 class B_1(NamedTuple):
+81 14 class P_1(B_1):
+92 20 class Token_2(namedtuple("Token_2", ["kind", "value"], defaults=[None])):
+118 36 x, y = map(int, s.split(","))
+125 28 class Point_3(namedtuple("PointBase", "x y")):
+155 38 class Named_3(collections.namedtuple("Named_3", "name")): pass
+175 40 class Q_3(Point_3):
 file dynamic_below_namedtuple.impl.cpp dynamic_below_namedtuple.py
 34 5 Base_0 = namedtuple("Base_0", "x y")
 f 35 47 5 _make
@@ -57,18 +57,18 @@ f 306 312 36 <lambda>
 453 42 q = Q_3(1, 2); print(q, q._replace(y=0), q.r2, type(q._replace(y=0)).__name__, Q_3._make([5, 6]))
 f 316 475 1 <module>
 479 0 
+g 609
 g 612
-g 615
-g 641
-g 665
-g 692
-g 714
-g 717
-g 720
-g 754
-g 757
-g 761
-g 764
-g 800
-g 803
-g 827
+g 638
+g 661
+g 688
+g 709
+g 712
+g 715
+g 749
+g 752
+g 756
+g 759
+g 795
+g 798
+g 822

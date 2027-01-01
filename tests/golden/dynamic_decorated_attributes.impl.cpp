@@ -82,22 +82,20 @@ str L::str_()
 }
 
 // L47: def __repr__(self):
-SNK_SMALL Any L::snk_u_Zusnk_plain_dynamic_decorated_attributes_L_snk_as_ZuZurepr_Zu()
+SNK_SMALL str L::snk_u_Zusnk_plain_dynamic_decorated_attributes_L_snk_as_ZuZurepr_Zu()
 {
-    SNK_DEF("__repr__", 47, Any);
-
-    return py::box(str("L()"));
+    return "L()";
 }
 
 // L49: def bad(self):
-SNK_SMALL Any L::_snk_plain_dynamic_decorated_attributes_L_snk_as_bad()
+SNK_SMALL double L::_snk_plain_dynamic_decorated_attributes_L_snk_as_bad()
 {
-    SNK_DEF("bad", 49, Any);
+    SNK_DEF_LEAF("bad", 49, double);
 
     // L49: return 1 / 0
     double truediv_1{};
     SNK_REQUIRE(py::truediv(1, 0, truediv_1), 49);
-    return py::box(truediv_1);
+    return truediv_1;
 }
 
 // L46: def __repr__(self):
@@ -865,11 +863,12 @@ static const bool snk_dyn_K_registered_ = py::dyn::register_class(&snk_dyn_K_);
 static const py::dyn::Method snk_dyn_L_methods_[] = {
     {"_snk_plain_dynamic_decorated_attributes_L_snk_as___repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<L*>(
-        o)->snk_u_Zusnk_plain_dynamic_decorated_attributes_L_snk_as_ZuZurepr_Zu(); }},
+         return py::box(static_cast<L*>(
+        o)->snk_u_Zusnk_plain_dynamic_decorated_attributes_L_snk_as_ZuZurepr_Zu()); }},
     {"_snk_plain_dynamic_decorated_attributes_L_snk_as_bad", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<L*>(o)->_snk_plain_dynamic_decorated_attributes_L_snk_as_bad(); }},
+         return py::box(static_cast<L*>(o)->_snk_plain_dynamic_decorated_attributes_L_snk_as_bad());
+        }},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<L*>(o)->repr_()); }},

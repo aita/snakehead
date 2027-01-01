@@ -30,7 +30,6 @@ struct snk_u_OutZpIn : Object {
     static const py::Descriptor descriptor;
     list<Any> xs{};
     Int n{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(list<Any> xs, Int n = 0);
@@ -42,9 +41,8 @@ struct snk_u_OutZpIn : Object {
 struct Out : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L12: @dataclass
@@ -53,7 +51,6 @@ struct In : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     list<Any> xs{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(list<Any> xs);
@@ -66,7 +63,6 @@ struct V : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any v{};
-    Any dyn_attrs_{};
 
     // L27: def __init__(self, v):
     SNK_SMALL void init_(Any v);

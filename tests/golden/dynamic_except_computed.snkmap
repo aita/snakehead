@@ -2051,10 +2051,10 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 151 129 print(last, end="")
 file dynamic_except_computed.cppm dynamic_except_computed.py
 28 46 class R:
-63 73 def w(*a):
-73 72 def deco(f):
-88 25 print(attempt(lambda: 1 / 0), attempt(lambda: {}["k"], KeyError), attempt(lambda: {}["k"], (ValueError, LookupError)))
-130 26 print(attempt(lambda: int("x"), KeyError), attempt(lambda: open("/nope/x"), KeyError), attempt(lambda: (3).foo, KeyError), attempt(lambda: 5, KeyError))
+62 73 def w(*a):
+72 72 def deco(f):
+87 25 print(attempt(lambda: 1 / 0), attempt(lambda: {}["k"], KeyError), attempt(lambda: {}["k"], (ValueError, LookupError)))
+129 26 print(attempt(lambda: int("x"), KeyError), attempt(lambda: open("/nope/x"), KeyError), attempt(lambda: (3).foo, KeyError), attempt(lambda: 5, KeyError))
 file dynamic_except_computed.impl.cpp dynamic_except_computed.py
 32 48 def go(self):
 37 49 try: {}["a"]
@@ -2222,16 +2222,16 @@ l 690 714
 727 87 @retry(2, ValueError)
 g 735
 736 87 @retry(2, ValueError)
-744 92 print(parsed("4"))
-747 93 try:
-748 94 parsed("x")
-l 748 749
-750 96 print("gave up:", e)
-l 753 756
-l 757 759
-l 750 760
-762 99 through(ValueError)
-f 574 763 1 <module>
-767 3 def attempt(f, exc=Exception, log=print, **kw):
-g 848
-849 3 def attempt(f, exc=Exception, log=print, **kw):
+745 92 print(parsed("4"))
+748 93 try:
+749 94 parsed("x")
+l 749 750
+751 96 print("gave up:", e)
+l 754 757
+l 758 760
+l 751 761
+763 99 through(ValueError)
+f 574 764 1 <module>
+768 3 def attempt(f, exc=Exception, log=print, **kw):
+g 849
+850 3 def attempt(f, exc=Exception, log=print, **kw):

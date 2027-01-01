@@ -2,34 +2,34 @@ snakehead-sourcemap 1
 file dynamic_zip_pairs.cppm dynamic_zip_pairs.py
 34 41 Two = namedtuple("Two", "x y")
 52 44 class Odd:
-79 8 def raising():
-105 49 def same(a, b, c):
-110 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 106 116 49 same
-118 49 def same(a, b, c):
-125 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 119 137 49 same
-139 49 def same(a, b, c):
-144 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 140 150 49 same
-152 49 def same(a, b, c):
-157 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 153 163 49 same
-165 49 def same(a, b, c):
-171 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 166 183 49 same
-185 49 def same(a, b, c):
-190 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 186 196 49 same
-198 49 def same(a, b, c):
-203 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 199 209 49 same
-211 49 def same(a, b, c):
-218 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 212 230 49 same
-232 49 def same(a, b, c):
-237 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 233 243 49 same
+78 8 def raising():
+104 49 def same(a, b, c):
+109 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 105 115 49 same
+117 49 def same(a, b, c):
+124 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 118 136 49 same
+138 49 def same(a, b, c):
+143 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 139 149 49 same
+151 49 def same(a, b, c):
+156 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 152 162 49 same
+164 49 def same(a, b, c):
+170 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 165 182 49 same
+184 49 def same(a, b, c):
+189 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 185 195 49 same
+197 49 def same(a, b, c):
+202 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 198 208 49 same
+210 49 def same(a, b, c):
+217 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 211 229 49 same
+231 49 def same(a, b, c):
+236 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 232 242 49 same
 file dynamic_zip_pairs.impl.cpp dynamic_zip_pairs.py
 37 41 Two = namedtuple("Two", "x y")
 f 38 48 41 __repr__
@@ -73,5 +73,5 @@ l 332 335
 409 54 print(same(1, 2, c), same(1.0, Odd(), c), same("1", b"2", c))
 f 142 424 1 <module>
 428 0 
-g 493
-g 518
+g 489
+g 514

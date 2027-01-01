@@ -3454,7 +3454,7 @@ and call_built_in ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.ke
        | _ -> ());
     (match n, args with
      (* (`getattr( *a)`: of what may be anything, by any name) *)
-     | ("getattr" | "hasattr" | "setattr" | "delattr"), _ when star || starred || List.length args < 2 || kws <> [] ->
+     | ("getattr" | "hasattr" | "setattr" | "delattr"), _ when star || starred || kws <> [] ->
        let vs = pos () @ List.map snd (kw ()) in
        let o = match vs with o :: _ :: _ when not star -> o | _ -> Top in
        (match n with
@@ -4174,7 +4174,12 @@ and stmt ctx (st : A.stmt) =
            if Hashtbl.mem s.left c || Hashtbl.mem s.strange c then (lib_uses c; operated c) else if k_.action || Hashtbl.mem s.lib_of c then lib_uses c;
            if in_any c then read_computed c
          end
-       | _, None -> decorated ctx d.decorators (one (Fn id)); given_any (); open_fn ~self:true id; (match resolve ctx d.fname with Place k -> add k Top | Builtin _ -> ())
+       | _, None ->
+         (* (each decorator is called with what the one below it gives; the name holds anything all the same) *)
+         ignore (List.fold_left (fun v (x : A.expr) -> match x.desc with
+             | A.Name ("staticmethod" | "classmethod" | "property") | A.Attribute (_, ("setter" | "getter" | "deleter")) -> v
+             | _ -> join Top (call_value (ev x) [ v ] [] ~star:false)) (one (Fn id)) (List.rev d.decorators));
+         decorated ctx d.decorators (one (Fn id)); given_any (); open_fn ~self:true id; (match resolve ctx d.fname with Place k -> add k Top | Builtin _ -> ())
        | None, Some _ -> (match resolve ctx d.fname with Place k -> add ~def:true k (one (Fn id)) | Builtin _ -> ()))
     | A.ClassDef c -> class_def ctx st c
 
@@ -5141,6 +5146,14 @@ type var_hint = { vu : string; vloc : A.loc; target : string; hint : string }
 let solved = ref false
 (* (or found to be none that can be followed: Unreached.Open) *)
 let open_ = ref false
+(* A program whose first load ends before the solver has its turn (a name that only dynamic code has, a decorator without hints) is loaded once
+   more for the solver alone: its modules are dynamic code's, which have those names, and their trees are as the program is written, without what
+   Dynamic.module_ makes of them for the checker. The load ends when the solver is done or where it cannot go on (Front.load_program).
+   [own_load]: this is that load; [had_turn]: it was made, or a load came so far and the program is not seen whole. Lifetime: a program *)
+let own_load = ref false
+let had_turn = ref false
+(* SNAKEHEAD_FLOW_LATE=1, for the tests: so for every program, whose sets may then hold no less than what its runs show *)
+let always_late = Sys.getenv_opt "SNAKEHEAD_FLOW_LATE" = Some "1"
 (* The names tried without their Any in this load *)
 let live : (Anys.key, unit) Hashtbl.t = Hashtbl.create 64
 (* The names whose hint the checker did not take: Anys, as they were *)

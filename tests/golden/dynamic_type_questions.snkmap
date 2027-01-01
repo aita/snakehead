@@ -1657,14 +1657,14 @@ l 177 180
 211 194 thrown = e
 file dynamic_type_questions.cppm dynamic_type_questions.py
 32 8 class Plain:
-41 12 Two = collections.namedtuple("Two", ["a", "b"])
-59 15 class Pair(Two):
-68 19 class Below(Pair):
-76 23 class Colour(enum.IntEnum):
-84 27 class Word(enum.StrEnum):
-92 31 Point = collections.namedtuple("Point", "x y")
-122 34 def values():
-207 60 g = (i for i in range(3))
+40 12 Two = collections.namedtuple("Two", ["a", "b"])
+58 15 class Pair(Two):
+66 19 class Below(Pair):
+74 23 class Colour(enum.IntEnum):
+82 27 class Word(enum.StrEnum):
+90 31 Point = collections.namedtuple("Point", "x y")
+120 34 def values():
+205 60 g = (i for i in range(3))
 file dynamic_type_questions.impl.cpp dynamic_type_questions.py
 40 12 Two = collections.namedtuple("Two", ["a", "b"])
 f 41 51 12 __repr__
@@ -1723,26 +1723,26 @@ f 536 637 48 exactly
 f 640 644 60 <genexpr>
 647 56 def main():
 653 57 for x in values():
-669 58 name, found = exactly(x)
-675 59 print(asked(x), name, found)
-680 60 g = (i for i in range(3))
-688 61 print(isinstance(g, tuple), type(g).__name__, next(g))
-694 62 kinds = {int: "int", str: "str", tuple: "tuple"}
-708 63 print([kinds.get(type(x), "?") for x in [1, "a", (), [], True]])
-725 64 print(isinstance((1, 2), (list, tuple)), isinstance([], (dict, tuple)))
-f 648 743 56 main
-746 4 import collections
-753 0 
-764 12 Two = collections.namedtuple("Two", ["a", "b"])
-770 23 class Colour(enum.IntEnum):
-776 24 RED = 1
-791 27 class Word(enum.StrEnum):
-797 28 YES = "yes"
-810 31 Point = collections.namedtuple("Point", "x y")
-814 67 main()
-f 747 815 1 <module>
-819 4 import collections
-g 1024
-1025 4 import collections
-g 1115
-1116 4 import collections
+668 58 name, found = exactly(x)
+674 59 print(asked(x), name, found)
+679 60 g = (i for i in range(3))
+687 61 print(isinstance(g, tuple), type(g).__name__, next(g))
+693 62 kinds = {int: "int", str: "str", tuple: "tuple"}
+707 63 print([kinds.get(type(x), "?") for x in [1, "a", (), [], True]])
+724 64 print(isinstance((1, 2), (list, tuple)), isinstance([], (dict, tuple)))
+f 648 742 56 main
+745 4 import collections
+752 0 
+763 12 Two = collections.namedtuple("Two", ["a", "b"])
+769 23 class Colour(enum.IntEnum):
+775 24 RED = 1
+790 27 class Word(enum.StrEnum):
+796 28 YES = "yes"
+809 31 Point = collections.namedtuple("Point", "x y")
+813 67 main()
+f 746 814 1 <module>
+818 4 import collections
+g 1022
+1023 4 import collections
+g 1112
+1113 4 import collections

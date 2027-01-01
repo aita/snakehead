@@ -614,7 +614,6 @@ void snk_u_OutZpIn::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->xs);
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType snk_u_OutZpIn::gc_type{sizeof(snk_u_OutZpIn), &py::trace_object<snk_u_OutZpIn>,
@@ -623,17 +622,16 @@ const py::Descriptor snk_u_OutZpIn::descriptor{"Out.In", nullptr, &snk_u_OutZpIn
         "__main__", py::type_id("__main__", "Out.In"), py::Kind::Class, 0,
         py::object_offset_of<snk_u_OutZpIn>};
 
-void Out::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Out::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Out, "Out", "__main__");
+const py::GcType Out::gc_type{sizeof(Out), nullptr, nullptr, false, 0, &Out::descriptor};
+const py::Descriptor Out::descriptor{"Out", nullptr, &Out::gc_type, "__main__",
+        py::type_id("__main__", "Out"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Out>};
 
 void In::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->xs);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType In::gc_type{sizeof(In), &py::trace_object<In>, nullptr, false, 0, &In::descriptor};
@@ -643,7 +641,6 @@ const py::Descriptor In::descriptor{"In", nullptr, &In::gc_type, "__main__",
 void V::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType V::gc_type{sizeof(V), &py::trace_object<V>, nullptr, false, 0, &V::descriptor};
@@ -689,8 +686,7 @@ static const py::dyn::DataField snk_dyn_snk_u_OutZpIn_data_[] = {
     {"n", 15},
 };
 static const py::dyn::ClassTable snk_dyn_snk_u_OutZpIn_{&snk_u_OutZpIn::descriptor,
-        snk_dyn_snk_u_OutZpIn_fields_, 2, nullptr, 0, snk_dyn_snk_u_OutZpIn_attrs_, 1,
-        [](Object* o) -> Any* { return &static_cast<snk_u_OutZpIn*>(o)->dyn_attrs_; },
+        snk_dyn_snk_u_OutZpIn_fields_, 2, nullptr, 0, snk_dyn_snk_u_OutZpIn_attrs_, 1, nullptr,
         snk_dyn_snk_u_OutZpIn_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
         const auto a0_ = (py::dyn::missing(a[0])
@@ -711,8 +707,7 @@ static const py::dyn::Field snk_dyn_Out_attrs_[] = {
         &dynamic_import_names::snk_u_Zudyncls_OutZd_In},
 };
 static const py::dyn::ClassTable snk_dyn_Out_{&Out::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_Out_attrs_, 1, [](Object* o) -> Any* { return &static_cast<Out*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        snk_dyn_Out_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Out>())); }, "Out", 0, nullptr, 0,
         &py::dyn::clone_object<Out>};
@@ -728,8 +723,7 @@ static const py::dyn::DataField snk_dyn_In_data_[] = {
     {"xs", 15},
 };
 static const py::dyn::ClassTable snk_dyn_In_{&In::descriptor, snk_dyn_In_fields_, 1, nullptr, 0,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<In*>(o)->dyn_attrs_; },
-        snk_dyn_In_init_, 1,
+        nullptr, 0, nullptr, snk_dyn_In_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
         const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<list<Any>>(dynamic_import_names::_snk_factory_In_xs())
@@ -769,8 +763,7 @@ static const py::dyn::Method snk_dyn_V_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_V_init_[] = {{"v", 0, false}};
 static const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 1,
-        snk_dyn_V_methods_, 6, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<V*>(o)->dyn_attrs_; }, snk_dyn_V_init_, 1,
+        snk_dyn_V_methods_, 6, nullptr, 0, nullptr, snk_dyn_V_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<V>(), a[0]))); },
         "V.__init__", 0, nullptr, 0, &py::dyn::clone_object<V>};

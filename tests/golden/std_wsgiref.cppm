@@ -154,7 +154,7 @@ void helpers();
 
 // L125: def answer(environ, start_response):
 struct answer_closure_1 {
-    Any status;
+    str status;
     Any given;
     Any result;
     Any operator()(Any environ_, Any start_response);
@@ -163,7 +163,7 @@ struct answer_closure_1 {
 };
 
 // L124: def answering(status, given, result):
-Any answering(Any status, Any given, Any result);
+Any answering(str status, Any given, Any result);
 
 // L136: def start(status, headers, exc_info=None):
 struct start_closure_2 {

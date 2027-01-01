@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_decorated_qualnames {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::tuple_of;
+using py::Any, py::Int, py::Object, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_decorated_qualnames
 
@@ -29,9 +29,8 @@ export namespace snk::dynamic_decorated_qualnames {
 struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any area{};
@@ -41,7 +40,7 @@ inline Any size{};
 // L6: def inner(*args):
 struct inner_closure_0 {
     Any fn;
-    Any operator()(tuple_of<Any> _dyn_args);
+    Int operator()(tuple_of<Any> _dyn_args);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -60,13 +59,13 @@ struct _decorated_nested_closure_1 {
 };
 
 // L14: def outer():
-Any outer();
+std::pair<Int, str> outer();
 
 // L19: def plain(fn):
 SNK_SMALL Any plain(Any fn);
 
 // L20: @plain def same(x):
-SNK_SMALL Any _decorated_same(Any x);
+SNK_SMALL Int _decorated_same(Int x);
 
 // L26: def inner(*args):
 struct inner_closure_2 {
@@ -90,7 +89,7 @@ struct snk_u_Zudecorated_nestedZd_2_closure_3 {
 };
 
 // L32: def around():
-Any around();
+std::tuple<str, str, str> around();
 
 // L41: def b():
 struct b_closure_4 {
