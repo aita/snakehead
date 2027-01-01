@@ -3,10 +3,11 @@
 
     python tests/affected.py [--base REF] [--run] [--list] [--minutes N] [-j N] [--cc CC] [--cache DIR]
 
-Compares the working tree with REF (default: where the branch left origin/0.3) and prints a plan:
+Compares the working tree with REF (default: where the branch left the branch of development nearest to it, one of
+origin/0.N, origin/*-next and origin/main) and prints a plan:
 the suites whose result can change, each with its reason and about how long it takes, and what is
-left to the CI. --list also names every program chosen; --run runs the plan, -j commands at once
-(default 2), and ends with a line for each suite: whether it passed, its time and its log's path.
+left to the CI. --list also names every program chosen; --run runs the plan on -j processors
+(default: all: a part of the programs on each, or two suites at once, which are parallel themselves), and ends with a line for each suite: whether it passed, its time and its log's path.
 Exit status 1 if one failed. --minutes is the time the plan may take (default 30, 0: no limit):
 what does not fit is not run, and named.
 
@@ -45,6 +46,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
@@ -210,6 +212,22 @@ def git(*argv: str) -> str:
 def base_text(base: str, path: str) -> str:
     r = subprocess.run(["git", "show", f"{base}:{path}"], cwd=ROOT, capture_output=True)
     return r.stdout.decode("utf-8", "replace") if r.returncode == 0 else ""
+
+
+def default_base() -> tuple[str, str]:
+    """Where HEAD left the nearest branch of development, and that branch's name."""
+    refs = [r for r in git("for-each-ref", "--format=%(refname:short)", "refs/remotes/origin").split()
+            if re.fullmatch(r"origin/(0\.[0-9]+|main|(.*/)?[0-9a-z.]+-next)", r)]
+    found: list[tuple[int, str, str]] = []
+    for ref in refs:
+        r = subprocess.run(["git", "merge-base", "HEAD", ref], cwd=ROOT, capture_output=True, text=True)
+        if r.returncode == 0:   # (a shallow clone may not have it)
+            base = r.stdout.strip()
+            found.append((int(git("rev-list", "--count", f"{base}..HEAD")), ref, base))
+    if not found:
+        raise SystemExit("affected: HEAD has no commit in common with origin/0.N, origin/*-next or origin/main here: git fetch, or --base REF")
+    _, ref, base = min(found)
+    return base, ref
 
 
 def changed_paths(base: str) -> list[str]:
@@ -701,6 +719,10 @@ class Work:
     argv: list[str]
     seconds: float
     why: str
+    alone: bool = False              # it runs on one processor
+
+
+SUITES_AT_ONCE = 2                   # each has a pool of its own of as many processes as there are processors
 
 
 def fit(plan: Plan, minutes: float, jobs: int, cc: str, times: dict[str, float]) -> list[Work]:
@@ -708,6 +730,8 @@ def fit(plan: Plan, minutes: float, jobs: int, cc: str, times: dict[str, float])
     changed, then the other suites from the quickest, then the rest of the programs."""
     left = minutes * 60 * jobs if minutes else float("inf")
     out: list[Work] = []
+
+    share = jobs / SUITES_AT_ONCE   # (a suite takes so many processors' time, a part of the programs one's)
 
     def seconds(s: Suite, extra: list[str]) -> float:
         whole = times.get(s.name, s.seconds)
@@ -733,11 +757,11 @@ def fit(plan: Plan, minutes: float, jobs: int, cc: str, times: dict[str, float])
             took = seconds(s, extra)
             if not least <= took < most:
                 continue
-            if left >= took:
-                left -= took
+            if left >= took * share:
+                left -= took * share
                 out.append(Work(s.name, [*s.argv, *extra], took, why))
             else:
-                plan.left.append(f"{s.name} ({why}): about {took / 60:.0f} min more than the time given")
+                plan.left.append(f"{s.name} ({why}): about {took / 60:.0f} min, past the time given")
 
     take_suites(0, 90)
     take(range(0, 3))
@@ -768,8 +792,27 @@ def fit(plan: Plan, minutes: float, jobs: int, cc: str, times: dict[str, float])
             argv += ["--programs", str(file)]
             if parts > 1:
                 argv += ["--shard", f"{k}/{parts}"]
-            out.append(Work(label + (f"-{k}of{parts}" if parts > 1 else ""), argv, 30 + each[path] * len(mine) / parts, why))
+            out.append(Work(label + (f"-{k}of{parts}" if parts > 1 else ""), argv, 30 + each[path] * len(mine) / parts, why, path == "cpp"))
     return out
+
+
+class Processors:
+    """[n] processors, given out to the commands that run."""
+    def __init__(self, n: int) -> None:
+        self.n = self.free = n
+        self.changed = threading.Condition()
+
+    def take(self, w: Work) -> int:
+        many = 1 if w.alone else max(1, self.n // SUITES_AT_ONCE)
+        with self.changed:
+            self.changed.wait_for(lambda: self.free >= many)
+            self.free -= many
+        return many
+
+    def give(self, many: int) -> None:
+        with self.changed:
+            self.free += many
+            self.changed.notify_all()
 
 
 def run_all(work: list[Work], jobs: int, times: dict[str, float], counts: dict[str, int]) -> int:
@@ -777,7 +820,16 @@ def run_all(work: list[Work], jobs: int, times: dict[str, float], counts: dict[s
     shutil.rmtree(logs, ignore_errors=True)
     logs.mkdir(parents=True)
 
+    processors = Processors(jobs)
+
     def one(w: Work) -> tuple[Work, int, float, Path]:
+        many = processors.take(w)
+        try:
+            return ran(w)
+        finally:
+            processors.give(many)
+
+    def ran(w: Work) -> tuple[Work, int, float, Path]:
         log = logs / f"{w.name}.log"
         begun = time.monotonic()
         with open(log, "wb") as f:
@@ -812,11 +864,11 @@ def run_all(work: list[Work], jobs: int, times: dict[str, float], counts: dict[s
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--base", help="what to compare with (default: the merge base with origin/0.3)")
+    ap.add_argument("--base", help="what to compare with (default: the merge base with the nearest of origin/0.N, origin/*-next and origin/main)")
     ap.add_argument("--run", action="store_true", help="run the plan")
     ap.add_argument("--list", action="store_true", help="name every program chosen, with why")
     ap.add_argument("--minutes", type=float, default=30, metavar="N", help="the time the plan may take (default 30; 0: no limit)")
-    ap.add_argument("-j", type=int, default=2, metavar="N", help="commands at once (default 2)")
+    ap.add_argument("-j", type=int, default=os.cpu_count() or 2, metavar="N", help="processors to use (default: all)")
     ap.add_argument("--cc", default="clang", help="corpus_test's toolchain (default clang)")
     ap.add_argument("--cache", type=Path, help="where the records are kept")
     args = ap.parse_args()
@@ -825,9 +877,9 @@ def main() -> int:
     given = os.environ.get("SNAKEHEAD_AFFECTED_CACHE")
     user = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
     cache_dir: Path = (args.cache or (Path(given) if given else user / "snakehead" / "affected")).resolve()
-    base = git("rev-parse", "--verify", f"{args.base}^{{commit}}").strip() if args.base else git("merge-base", "HEAD", "origin/0.3").strip()
+    base, ref = (git("rev-parse", "--verify", f"{args.base}^{{commit}}").strip(), args.base) if args.base else default_base()
     changed = changed_paths(base)
-    print(f"Base {base[:12]}: {len(changed)} files differ")
+    print(f"Base {base[:12]} ({ref}): {len(changed)} files differ")
     if not changed:
         print("Nothing to run.")
         return 0
@@ -858,7 +910,7 @@ def main() -> int:
             if ("corpus" if c.path == "cpp" else "vm-programs", c.program.name) in chosen:
                 print(f"    {c.path:<3} {c.program.name}: {c.why}")
     if work:
-        print(f"About {sum(w.seconds for w in work) / args.j / 60:.0f} minutes with -j {args.j}")
+        print(f"About {sum(w.seconds * (1 if w.alone else max(1, args.j // SUITES_AT_ONCE)) for w in work) / args.j / 60:.0f} minutes with -j {args.j}")
     print("\nLeft to the CI:")
     for line in plan.left:
         print(f"  {line}")

@@ -13,27 +13,24 @@ from snkbe.interp import Host, Interpreter, scalar_text
 from snkbe.machine import Scalar
 from snkbe.parser import parse
 from snkbe.printer import show_module
+from snkbe.passes import run_passes
+from snkbe.simplify import SIMPLIFY
+from snkbe.expand import ERASE, EXPAND
 from snkbe.ty import I64
 from snkbe.verify import verify
 from snkbe.wasm.module import write_wasm
 
 TEXT = """
-struct Pair { i64 a, f32 b }
-global $pairs : [2 x Pair] = { { 5, 1.5 }, zero }
-export fn $sum_to(i64 %n) -> i64 {
-@entry:
-    %p = addr [2 x Pair], $pairs[0].a
-    %first = load i64 %p
-    br @loop(0, %first)
-@loop(i64 %i, i64 %acc):
-    %done = icmp sge %i, %n
-    brif %done, @exit(%acc), @body
-@body:
-    %acc2 = sat.add %acc, %i
-    %i2 = add %i, 1
-    br @loop(%i2, %acc2)
-@exit(i64 %r):
-    ret %r
+use sat;
+struct Pair { a: i64, b: f32 }
+static pairs: [Pair; 2] = [{ a: 5, b: 1.5 }, zero];
+pub fn sum_to(n: i64) -> i64 {
+    first: i64 = load(addr::<[Pair; 2]>(&pairs[0].a));
+    br 'loop(0, first);
+    'loop(i: i64, acc: i64) {
+        if ge_s(i, n) { return acc; }
+        br 'loop(add(i, 1), sat::add(acc, i));
+    }
 }
 """
 
@@ -47,6 +44,8 @@ def main() -> None:
     args: list[Scalar] = [10]
     for v in Interpreter(module, table, hosts).run("sum_to", args):
         print(scalar_text(I64, v))
+    run_passes(module, table, [EXPAND, ERASE, SIMPLIFY], True)
+    print(show_module(module, table), end="")
     print(write_wasm(parse(TEXT, table), table, None, True).data.hex())
     print(write_c(parse(TEXT, table), table, None, True), end="")
 

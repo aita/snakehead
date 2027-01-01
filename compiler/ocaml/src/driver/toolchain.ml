@@ -542,8 +542,8 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
 (* Compile the runtime's headers [src] into the precompiled header [pch] (clang's -include-pch;
    the header form's default): the same flags, include directories and defines as a unit of the
    program's, so that the state precompiled is the one the units read. The headers it read, the
-   system's too, are written to [pch].d. *)
-let pch_steps t ~include_dir ~extra_includes ~defines src pch =
+   system's too, are written to [pch].d. [shown]: the commands are looked at, not run: nothing is written. *)
+let pch_steps ?(shown = false) t ~include_dir ~extra_includes ~defines src pch =
   let includes = List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes) @ List.map (fun d -> "-D" ^ d) defines in
   match t.kind with
   | Clang exe ->
@@ -556,7 +556,7 @@ let pch_steps t ~include_dir ~extra_includes ~defines src pch =
   | Msvc { cl; env } ->
     (* the header alone, by /FI: the source beside it is a comment *)
     let source = Filename.remove_extension src ^ ".cpp" in
-    write_file source "// The unit that MSVC precompiles snakehead-pch.hpp in.\n";
+    if not shown then write_file source "// The unit that MSVC precompiles snakehead-pch.hpp in.\n";
     let debug = msvc_debug t ~modules:false pch @ check_define "/D" t @ int_mode_defines "/D" in
     [ { prog = cl; args = msvc_flags @ opt_flags t @ debug @ List.map (fun d -> "/D" ^ d) defines
                    @ [ "/Yc" ^ pch_header; "/FI" ^ pch_header; "/Fp" ^ pch ]

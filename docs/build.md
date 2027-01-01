@@ -352,7 +352,7 @@ a host with a build of its own that includes a generated header needs the option
   switching profiles throws neither cache away. The profile, its optimisation flags, whether the
   build uses link-time optimisation and the lld found are also among the options every object's key and
   `<program>.inputs` hold ("The build cache"). The runtime's objects are keyed by the same
-  flags (`<object>.key` beside each, with the runtime's newest file): a runtime built as LLVM
+  flags (`<object>.key` beside each, with the runtime's contents): a runtime built as LLVM
   bitcode is not linked by GNU ld once lld is gone, nor one built without the debug checks with a
   program built with them. `-v` prints their compiles as `compile (runtime) NAME`.
 - Run times are measured on `release`: the build commands of `tools/bench_drafts` pass `--release`
@@ -494,12 +494,15 @@ The header form is the default ("The header form", above). Three changes came wi
   `$XDG_CACHE_HOME/snakehead`, off with `SNAKEHEAD_NO_CACHE`). The runtime's objects (header form:
   `runtime/src/*.cpp` and the collector's `gc.cpp`; module form: the runtime module) are compiled
   once per toolchain, profile, debug information and `SNAKEHEAD_CLANG_FLAGS`, keyed also by the
-  runtime's path and newest file and by this Snakehead executable's digest, and copied into a
+  runtime's path and contents and by the commands that compile it, and copied into a
   build directory that has none (`Build.runtime_cache_dir`; with MSVC the header form alone). Every file is written beside and
   renamed into place, so a build that stops halfway publishes nothing the next one trusts; a
   cache entry is used only when every file is there and its `<object>.key` holds this key. The
-  build directory's lock still serialises builds into it; two builds that miss the cache at once
-  simply compile twice and publish equal files.
+  build directory's lock still serialises builds into it; of several builds that miss the cache at once in the
+  header form the first compiles the runtime, and the others wait for it (`Build.wait_for_runtime`). Neither another compiler that
+  gives the same commands nor another time of the runtime's files makes it again, nor the objects of the standard modules; a
+  program's own objects are made again with another compiler. The module form, whose objects are of one compile of the runtime's
+  module, is keyed by the newest file's time and the compiler's digest, and compiled by each.
 - **What the compiler made of the standard modules** (`library/<key>/<module>.unit`; every command but the REPL takes them): their trees
   and which of their bodies pass, so that a program that imports them neither parses nor rewrites them. Made at the first use of a module, by a process
   of its own, once for each compiler, `stdlib/` and set of the options that they go by. `snakehead library-units` makes all of them beside the compiler, in

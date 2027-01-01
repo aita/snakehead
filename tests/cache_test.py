@@ -26,7 +26,7 @@ again, and an edit recompiles the same module in each. So are the project's defi
 as another profile or link-time optimisation) rebuild the runtime's objects as well as the
 program's. The times are printed for the record.
 
-The compiles run in parallel (`-j`): the first build's --explain lines with `-j 1` and `-j 3`
+The compiles run in parallel (`-j`): the first build's -v lines with `-j 1` and `-j 3`
 are the same, in the same order, and a compile that fails prints what a serial build prints (the
 first failure in the serial order, alone). Two programs built into one directory, each with a module of the same
 name, share the file of that module's BMI: each is built with its own. Two builds at once into one directory (with and
@@ -132,7 +132,7 @@ VALUE_CLASS = re.compile(r"no ordinary class is held by value: |.+:\d+: .+? is (
 
 
 def cache_lines(stdout: str) -> list[str]:
-    """What --explain says of the build: its lines without those on the classes."""
+    """What -v says of the build: its lines without those on the classes."""
     return [ln for ln in stdout.strip().splitlines() if not VALUE_CLASS.match(ln)]
 
 
@@ -159,7 +159,7 @@ def build(snakehead: Path, cc: str, src: Path, out: Path, env: dict[str, str], f
 
 
 def explain_lines(snakehead: Path, cc: str, src: Path, out: Path, env: dict[str, str], form: list[str]) -> list[str]:
-    """A first build's --explain lines, without the executable's path."""
+    """A first build's -v lines, without the executable's path."""
     shutil.rmtree(out, ignore_errors=True)
     r = subprocess.run([str(snakehead), "build", str(src), "--cc", cc, "--build-dir", str(out), "-v", *form],
                        capture_output=True, text=True, env=env)
@@ -317,11 +317,13 @@ def main() -> int:
     # file behind
     race_cache = work / "race-cache"
     race_env = {**sp_env, "SNAKEHEAD_CACHE_DIR": str(race_cache)}
-    procs = [subprocess.Popen([str(args.snakehead), "build", str(src), "--cc", args.cc, "--build-dir", str(work / f"race{i}"), *form],
+    procs = [subprocess.Popen([str(args.snakehead), "build", str(src), "--cc", args.cc, "--build-dir", str(work / f"race{i}"), "-v", *form],
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=race_env)
              for i in range(4)]
+    race_out = []
     for i, proc in enumerate(procs):
         stdout, stderr = proc.communicate()
+        race_out.append(stdout)
         got = run_exe(stdout.strip().splitlines()[-1]) if proc.returncode == 0 else None
         if got != py_out:
             failed += 1
@@ -330,6 +332,11 @@ def main() -> int:
     if leftovers:
         failed += 1
         print(f"FAIL cold builds at once left temporary files in the cache: {leftovers}")
+    if headers:   # (the module form's objects are of one compile: each makes its own)
+        runtime_compiles = [sum(line.startswith(RUNTIME) for line in out.splitlines()) for out in race_out]
+        if sum(n > 0 for n in runtime_compiles) != 1:
+            failed += 1
+            print(f"FAIL cold builds at once: the runtime is compiled by one of them, not {runtime_compiles}")
     rows.append("| four cold builds at once into one cache | " + ("all built" if not failed else "see above") + " | | |")
     # snakehead build --timings: the stages on stderr, and in <program>.timings.json the
     # stages, the jobs and each function's digest (its C++, comment lines dropped); an edit of one
@@ -695,6 +702,34 @@ def main() -> int:
             failed += 1
             print(f"FAIL {what}: output {got!r}, expected {expected!r}")
         rows.append(f"| {what} | {', '.join(sorted(compiled)) or 'nothing'} | {'yes' if linked else 'no'} | {elapsed:.2f} |")
+    # the runtime's files written again as they were, and another compiler that gives the same commands: the runtime and the standard
+    # modules are taken from the cache. A change of a file, whatever its time says, makes them again, and so for the program
+    if headers:
+        one.write_text("import textwrap\n\nprint(textwrap.dedent(' a'), str(True))\n", encoding="utf-8")
+        other = work / "other" / args.snakehead.name
+        other.parent.mkdir()
+        other.write_bytes(args.snakehead.read_bytes() + b"\0")
+        other.chmod(0o755)
+        again_env = {**env, "SNAKEHEAD_STDLIB": str(ROOT / "stdlib")}
+        runtime_text, runtime_time = changed.read_text(encoding="utf-8"), changed.stat()
+        again_steps: list[tuple[str, Path, str, str | None, bool]] = [
+            ("a first build", args.snakehead, runtime_text, None, True), ("its files written again", args.snakehead, runtime_text, None, False),
+            ("another compiler", other, runtime_text, None, False),
+            ("a file changed, its time kept", args.snakehead, runtime_text.replace('"TRUE"', '"YES"'), "keep", True),
+            ("the change taken back", args.snakehead, runtime_text, None, False)]
+        for i, (what, compiler, text, time_, makes) in enumerate(again_steps):
+            if i > 0:
+                changed.write_text(text, encoding="utf-8")
+            if time_ == "keep":
+                os.utime(changed, ns=(runtime_time.st_atime_ns, runtime_time.st_mtime_ns))
+            compiled, linked, exe, elapsed = build(compiler, args.cc, one, work / f"again_{i}", {**again_env, "SNAKEHEAD_CACHE_DIR": str(work / "again_cache")},
+                                                   [*form, "-X", f"runtime={second}"])
+            got, wanted = run_exe(exe), "a YES\n" if "YES" in text else "a TRUE\n"
+            made = "(runtime)" in compiled, "textwrap.cpp" in compiled
+            if got != wanted or made != (makes, makes):
+                failed += 1
+                print(f"FAIL the runtime's contents: {what}: output {got!r}, expected {wanted!r}; the runtime compiled, textwrap compiled: {made}, expected {makes}")
+            rows.append(f"| the runtime's contents: {what} | {', '.join(sorted(compiled)) or 'nothing'} | {'yes' if linked else 'no'} | {elapsed:.2f} |")
     # nothing changed: the front end does not run (--timings says so); it does where the build had a
     # warning to show, which is shown again, and where a warning is now an error
     quiet, warns = work / "quiet.py", work / "warns.py"
@@ -770,7 +805,7 @@ def main() -> int:
     # the parallel build (-j) prints as the serial one does
     serial = explain_lines(args.snakehead, args.cc, src, work / "build-j1", sp_env, form + ["-j", "1"])
     parallel = explain_lines(args.snakehead, args.cc, src, work / "build-j3", sp_env, form + ["-j", "3"])
-    rows.append(f"| a first build with -j 1 and with -j 3 | {'the same --explain lines' if serial == parallel else 'DIFFERENT'} | | |")
+    rows.append(f"| a first build with -j 1 and with -j 3 | {'the same -v lines' if serial == parallel else 'DIFFERENT'} | | |")
     if serial != parallel:
         failed += 1
         print(f"FAIL -j 3 printed {parallel}, -j 1 {serial}")
@@ -787,7 +822,7 @@ def main() -> int:
         if compiled - {"(runtime)"} != expected:
             failed += 1
             print(f"FAIL {what}: compiled {sorted(compiled)}, expected {sorted(expected or set())}")
-    # --cpu native: the keys hold the processor it stands for, not the word, so that a cache or a build directory
+    # cpu = "native": the keys hold the processor it stands for, not the word, so that a cache or a build directory
     # that comes to another machine gives nothing of the first. A second processor is faked: a compiler that answers
     # -### with $SNAKEHEAD_FAKE_CPU and otherwise is clang
     if args.cc.split("=")[0] == "clang" and sys.platform != "win32":
@@ -804,10 +839,10 @@ def main() -> int:
         fake.chmod(0o755)
         native = [*form, "--release", '--config=profile.release.cpu="native"']
         for what, extra, cpu, again, times in (
-                ("--cpu native: a first build", native, "first", True, 1),
+                ("cpu = \"native\": a first build", native, "first", True, 1),
                 ("the same processor", native, "first", False, 1),
                 ("another processor", native, "second", True, 1),
-                ("a release build without --cpu", [*form, "--release"], "second", True, 0)):
+                ("a release build without cpu", [*form, "--release"], "second", True, 0)):
             asked.write_text("", encoding="utf-8")
             fake_env = {**env, "SNAKEHEAD_FAKE_CPU": cpu, "SNAKEHEAD_FAKE_ASKED": str(asked)}
             compiled, linked, exe, elapsed = build(args.snakehead, f"clang={fake}", chain_app, work / "build-cpu", fake_env, extra)

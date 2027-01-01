@@ -56,6 +56,29 @@ The first run took 139 and 29: every job waited for Windows' compiler, and `load
 Windows, those jobs are divided or, of `loading`, left to the night but for a part, and `corpus-clang` has four machines. The aim is 15 minutes of waiting
 where the runtime did not change; what does not fit goes to the night. The machine's minutes are free, and come second.
 
+## Where the time goes, measured on 2027-01-01
+
+A full run of 0.5 (run 53121397180, 118 jobs, 42 of them failed): 1,905 machine minutes, 141 of waiting, 69 of the machines' minutes outside the jobs' own
+commands. 13.5 machines ran on average, of 20; a full run of 0.3 was queued beside it for two hours. `threads-msvc` began at minute 103 and ended the run.
+
+What a developer waits for, and each job of the CI at its beginning, is what the cache has to make again. 40 programs of `corpus_test` in 4 parts on
+4 processors, one run each, seconds of waiting (and of the processors):
+
+| after | before | now | now, with `claude/05-build-time` |
+|---|---|---|---|
+| no change | 14 (45) | 15 (50) | |
+| a line of a runtime header | 62 (240) | 32 (113) | |
+| a line of the compiler that changes no C++ | 134 (382) | 95 (208) | 47 (122) |
+| nothing in the cache | 128 (365) | | 60 (198) |
+
+- **The runtime's objects, its precompiled header and the library's objects** had the compiler's digest, the files' times and the time of their own
+  compile in their keys. They are kept by contents now, and of several builds that miss them one makes them ([build.md](../build.md)).
+- **The library's C++** (`Library_files`) is made again by each new compiler, 168 seconds of a processor for its four kinds. The compiler's job makes it once for a
+  run's other jobs of that system, in 51 seconds on Linux. With both, run 53145610354: `corpus-clang`'s six parts 37 minutes, not 56, `runtime-gcc` 11.5, not 14,
+  `build-clang 1/2` 5.9, not 9.1; the compiler's own job 2.0, not 1.4.
+- **The longest jobs start first** in every set (`MINUTES` in `ci.py`).
+- `corpus_test` without `--shard` runs as many parts as there are processors, and `affected.py` uses all of them and compares with the nearest branch of development.
+
 ## What is found later
 
 16 of the 21 failed full runs of `0.3`, `0.4` and `main` had a failure in a job of the push tier. Programs that failed on another toolchain or variant

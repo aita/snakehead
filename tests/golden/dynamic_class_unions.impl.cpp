@@ -338,9 +338,9 @@ SNK_SMALL double Square::area()
     SNK_DEF_LEAF("area", 94, double);
 
     // L95: return self.side ** 2
-    double fpow_1{};
-    SNK_REQUIRE(py::fpow(this->side, 2.0, fpow_1), 95);
-    return fpow_1;
+    double fsquare_1{};
+    SNK_REQUIRE(py::fsquare(this->side, fsquare_1), 95);
+    return fsquare_1;
 }
 
 // L97: def hit(self, d):
