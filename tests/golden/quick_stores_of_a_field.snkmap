@@ -1,0 +1,38 @@
+snakehead-sourcemap 1
+file quick_stores_of_a_field.cppm quick_stores_of_a_field.py
+28 7 class Ref[T]:
+41 10 def __init__(self, v: T) -> None:
+43 11 self.v = v
+59 15 class Some[T]:
+89 19 class Name:
+102 27 class State:
+file quick_stores_of_a_field.impl.cpp quick_stores_of_a_field.py
+27 22 def __init__(self, text: str) -> None:
+29 23 self.text = text
+30 24 self.last: Name | None = None
+34 30 def __init__(self, result: Ref[Some[Name] | None]) -> None:
+38 31 self.names: list[Name] = []
+39 32 self.result = result
+f 35 40 30 __init__
+43 35 def same(x: Some[Name] | None) -> Some[Name] | None:
+45 36 return x
+49 39 def result_of(s: State, text: str) -> Name:
+53 40 t = s.result.v
+56 41 if t is not None:
+57 42 r = t.v
+58 43 name = r
+60 45 r = Name(text)
+61 46 s.result.v = same(Some(r))
+64 47 name = r
+66 48 s.names.append(name)
+67 49 return name
+f 50 68 39 result_of
+71 52 def main() -> None:
+77 53 s = State(Ref[Some[Name] | None](None))
+79 54 for i in range(5):
+83 55 print(result_of(s, str(i)).text)
+88 56 s.result.v = None
+90 57 print(result_of(s, "last").text, len(s.names))
+f 72 93 52 main
+96 60 main()
+f 97 101 1 <module>

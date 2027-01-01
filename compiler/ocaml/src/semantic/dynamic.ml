@@ -822,9 +822,13 @@ let flag_enums : (string * string, unit) Hashtbl.t = Hashtbl.create 8   (* those
 let enum_values : (string * string, [ `Int | `Float | `Str ]) Hashtbl.t = Hashtbl.create 8   (* what their members' values are (Enum_twins.value_kind) *)
 let own_enums : (string * string, (string * string) list) Hashtbl.t = Hashtbl.create 8   (* with their members' names, each with the one it is an alias of (or its own) *)
 
+(* The same by module and class, where the program was read from a HIR (Hirjson.Read): no pass of this module ran then *)
+let read_enums : (string * string, (string * string) list) Hashtbl.t = Hashtbl.create 8
+
 (* The members' names of [c], an Enum of dynamic code *)
 let enum_members (c : Hir.cls) =
   if not (is_enum_class c) then None
+  else if Hashtbl.mem read_enums (c.cmod, c.cname) then Hashtbl.find_opt read_enums (c.cmod, c.cname)
   else Option.bind (Hashtbl.find_opt Hir.mod_files c.cmod) (fun file -> Hashtbl.find_opt own_enums (file, c.cname))
 
 (* Whether [c] is a Flag of dynamic code: a value of it may be no member's *)

@@ -87,6 +87,11 @@ let module_ ~file (m : A.module_) : A.module_ =
 let asking = [ "type"; "globals"; "locals"; "vars"; "exec"; "eval"; "dir"; "__import__" ]
 let asking_attributes = [ "__class__"; "__mro__"; "__bases__"; "__base__"; "__subclasses__"; "__qualname__"; "__dict__"; "mro"; "__init_subclass__"; "__class_getitem__" ]
 
+(* The methods of an operation on two objects, of which the right one's comes first where its class is below the left one's *)
+let ordering =
+  [ "__eq__"; "__ne__"; "__lt__"; "__le__"; "__gt__"; "__ge__" ]
+  @ List.map (fun n -> "__r" ^ n ^ "__") [ "add"; "sub"; "mul"; "truediv"; "floordiv"; "mod"; "divmod"; "pow"; "matmul"; "lshift"; "rshift"; "and"; "or"; "xor" ]
+
 (* The names that the program uses for more than a call, a base and an import of it from a module; None: it may ask any object for its class *)
 let used (units : unit_in list) : (string, unit) Hashtbl.t option =
   let found = Hashtbl.create 64 in
@@ -208,14 +213,13 @@ let decide (units : unit_in list) used =
       && k.cdef.cdecorators = [] && k.cdef.keywords = [] && k.cdef.ctype_params = []
       && List.for_all (fun (b : A.expr) -> match b.desc with A.Name _ -> true | _ -> false) k.cdef.bases
       && List.for_all plain_body k.cdef.cbody && named_only k.cu k.cdef.cname) in
-  (* (of two operands CPython asks the one first whose class derives from the other's: not where classes with such methods do, as a copy of
-     one derives from a copy of the other alone) *)
-  let asked_first = Array.init s.ncls (fun c -> List.exists (fun (b : A.stmt) -> match b.s with
-      | A.FunctionDef { fname = n; _ } -> List.mem n [ "__eq__"; "__ne__"; "__lt__"; "__le__"; "__gt__"; "__ge__" ] || (String.length n > 5 && String.starts_with ~prefix:"__r" n && not (List.mem n [ "__repr__"; "__reversed__"; "__round__" ]))
-      | _ -> false) (cls_of c).cdef.cbody) in
-  for c = 0 to s.ncls - 1 do
-    let mro = (cls_of c).mro in
-    if List.exists (fun b -> asked_first.(b)) mro && List.exists (fun b -> b <> c && copyable.(b)) mro then List.iter (fun b -> copyable.(b) <- false) (c :: mro)
+  (* (`a == b` asks b first where its class is below a's, which a copy of a's is not: none has copies with a class below it that has
+     such a method) *)
+  let orders (k : _) = Hashtbl.fold (fun n () found -> found || List.mem n ordering) (binds k.cdef.cbody) false in
+  for d = 0 to s.ncls - 1 do
+    let above = (cls_of d).mro in
+    if List.exists (fun b -> b <> d) above && List.exists (fun b -> orders (cls_of b)) above then
+      List.iter (fun b -> if b <> d then copyable.(b) <- false) above
   done;
   let family c = List.filter (fun b -> copyable.(b)) (cls_of c).mro in
   let objects = Hashtbl.create 64 in   (* the classes and contexts of what is made *)

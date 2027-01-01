@@ -2,6 +2,8 @@
 # snakehead: mode=python
 # A host module with a few hints beside code without any: what the hints type goes into names that
 # hold other things too, and the host learns the engine's class from the calls alone.
+import os
+
 import engine
 import host
 
@@ -39,5 +41,5 @@ print(text(1.5))
 print(text("a"))
 print(show(["a"], "x", "y", None))
 print(app.has_ticks, app.has_keys, app.name)
-names = [__file__, 1]
+names = [os.devnull, 1]
 print(first(names[0]))

@@ -32,7 +32,7 @@ def counts(n: int) -> list[int]:
     return out
 
 
-seen = []
+seen: list[str] = []
 
 
 def see(x: str) -> None:

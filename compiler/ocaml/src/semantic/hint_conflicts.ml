@@ -145,7 +145,7 @@ let stmt ~ret (s : stmt) =
        Option.iter (fun t -> match (t, (bare x).ty) with
            | TInt, TBool | TFloat, (TInt | TBool) -> ()
            | (TInt | TFloat | TBool | TStr), ((TInt | TFloat | TBool | TStr) as got) ->
-             if got <> t then conflict x t (ty_name got)
+             if not (equal_ty got t) then conflict x t (ty_name got)
            | _ -> refuse (bare x) t) (Option.join (Hashtbl.find_opt Class_consts.stored_hinted (c, n)))
      | _ -> ())
   | SetField (_, c, f, x) when Types.hinted_field c f -> into f.fty x
