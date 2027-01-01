@@ -24,7 +24,7 @@ import snakehead;
 namespace snk::dynamic_typed_dict_any_key {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::dict, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Object, py::dict, py::list, py::str;
 
 }  // namespace snk::dynamic_typed_dict_any_key
 
@@ -63,13 +63,13 @@ inline dict<Int, str> COUNTS = dict<Int, str>::of_object(nullptr);
 Any name_of(Any key);
 
 // L30: def count_of(key):
-Any count_of(Any key);
+str count_of(Any key);
 
 // L34: def row_of(key):
 SNK_SMALL Any row_of(Any key);
 
 // L38: def tried(f, key):
-void tried(fn<Any(Any)> f, Any key);
+void tried(Any f, Any key);
 
 // L45: def made(log):
 SNK_SMALL dict<str, list<std::variant<double, Int>>> made(list<str> log);

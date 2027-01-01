@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_except_computed {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::dict, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::dict, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_except_computed
 
@@ -28,40 +28,39 @@ export namespace snk::dynamic_except_computed {
 struct R : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L48: def go(self):
     void go();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-inline Any snk_u_Zudyndef_attemptZd_exc{};
 inline Any snk_u_Zudyndef_attemptZd_log{};
 inline Any snk_u_Zudyncls_RZd_errors{};
 inline Any ERRS{};
 inline Any e{};
 inline bool snk_h_set_e{};
-inline Any snk_u_Zudyndef_defaultZd_errs{};
-inline Any snk_u_Zudyndef_retryZd_exc{};
-inline bool snk_h_set_Zudyndef_retryZd_exc{};
+inline Any snk_h_default_defaultZd_errs{};
 inline Any parsed{};
+inline const py::Descriptor* snk_u_Zudyndef_attemptZd_exc{};
+inline const py::Descriptor* snk_u_Zudyndef_retryZd_exc{};
+inline bool snk_h_set_Zudyndef_retryZd_exc{};
 
 // L3: def attempt(f, exc=Exception, log=print, **kw):
 Any attempt(Any f, Any exc, Any log, dict<str, Any> _dyn_kw);
 
 // L27: def nested(exc):
-Any nested(Any exc);
+Int nested(Any exc);
 
 // L39: def through(exc):
-void through(Any exc);
+void through(const py::Descriptor* exc);
 
 // L61: def default(errs=ERRS):
-void default_(Any errs = Any::of_type(&py::dyn::omitted));
+void default_(Any errs);
 
 // L73: def w(*a):
-struct w_closure_7 {
-    Any times;
+struct w_closure_15 {
+    Int times;
     Any f;
     Any exc;
     Any operator()(tuple_of<Any> _dyn_a);
@@ -70,8 +69,8 @@ struct w_closure_7 {
 };
 
 // L72: def deco(f):
-struct deco_closure_8 {
-    Any times;
+struct deco_closure_16 {
+    Int times;
     Any exc;
     Any operator()(Any f);
 
@@ -79,18 +78,10 @@ struct deco_closure_8 {
 };
 
 // L71: def retry(times, exc=Exception):
-Any retry(Any times, Any exc = Any::of_type(&py::dyn::omitted));
-
-}  // namespace snk::dynamic_except_computed
-
-namespace snk::dynamic_except_computed {
+Any retry(Int times, Any exc = Any::of_type(&py::dyn::omitted));
 
 // L87: @retry(2, ValueError) def parsed(s):
-SNK_SMALL Any _decorated_parsed(Any s);
-
-}  // namespace snk::dynamic_except_computed
-
-export namespace snk::dynamic_except_computed {
+SNK_SMALL Int _decorated_parsed(str s);
 
 // L25: lambda:
 struct lambda_closure_0 {
@@ -116,7 +107,7 @@ struct lambda_closure_2 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L26: lambda:
+// L25: lambda:
 struct lambda_closure_3 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -124,7 +115,7 @@ struct lambda_closure_3 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L26: lambda:
+// L25: lambda:
 struct lambda_closure_4 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -132,7 +123,7 @@ struct lambda_closure_4 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L26: lambda:
+// L25: lambda:
 struct lambda_closure_5 {
     static constexpr bool made_anew = true;
     Any operator()();
@@ -148,16 +139,78 @@ struct lambda_closure_6 {
     void trace_fields(py::Tracer&) const;
 };
 
+// L26: lambda:
+struct lambda_closure_7 {
+    static constexpr bool made_anew = true;
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L26: lambda:
+struct lambda_closure_8 {
+    static constexpr bool made_anew = true;
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L26: lambda:
+struct lambda_closure_9 {
+    static constexpr bool made_anew = true;
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L26: lambda:
+struct lambda_closure_10 {
+    static constexpr bool made_anew = true;
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L26: lambda:
+struct lambda_closure_11 {
+    static constexpr bool made_anew = true;
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L26: lambda:
+struct lambda_closure_12 {
+    static constexpr bool made_anew = true;
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L26: lambda:
+struct lambda_closure_13 {
+    static constexpr bool made_anew = true;
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L26: lambda:
+struct lambda_closure_14 {
+    static constexpr bool made_anew = true;
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, snk_u_Zudyndef_attemptZd_exc);
     py::trace(tracer, snk_u_Zudyndef_attemptZd_log);
     py::trace(tracer, snk_u_Zudyncls_RZd_errors);
     py::trace(tracer, ERRS);
     py::trace(tracer, e);
-    py::trace(tracer, snk_u_Zudyndef_defaultZd_errs);
-    py::trace(tracer, snk_u_Zudyndef_retryZd_exc);
+    py::trace(tracer, snk_h_default_defaultZd_errs);
     py::trace(tracer, parsed);
 }
 

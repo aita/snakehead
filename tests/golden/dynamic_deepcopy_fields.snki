@@ -3,10 +3,10 @@ module dynamic_deepcopy_fields (dynamic_deepcopy_fields.py)
 imports copy
 class K: heap
   field a: Any
-  def __init__(a: Any) -> None: noalloc; escapes a
+  def __init__(a: int) -> None: may raise RecursionError; noalloc; escapes a
 class K$901: heap
   field a: Any
-  def __init__(a: Any) -> None: noalloc; escapes a
+  def __init__(a: int) -> None: may raise RecursionError; noalloc; escapes a
 class T: heap
   field ints: Any
   field lists: Any
@@ -28,4 +28,4 @@ class T$901: heap
 def main(how: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError; may allocate; escapes how
 def $init() -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 0dfe89bd59a44b104e6483306b992dc2
+cpp-interface 8f1a156b1ba5786dd0ea980370559690

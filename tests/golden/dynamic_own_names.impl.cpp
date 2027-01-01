@@ -74,14 +74,6 @@ void W::write(Any s)
     dynamic_own_names::log.append(s);  SNK_CHECK(29);
 }
 
-// L3: def isinstance(a, b):
-SNK_SMALL Any isinstance(Any a, Any b)
-{
-    SNK_DEF("isinstance", 3, Any);
-
-    return py::box(true);
-}
-
 // L4: def str(x):
 SNK_SMALL Any str(Any x)
 {

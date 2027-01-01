@@ -1,5 +1,8 @@
 # snakehead: dynamic
 # what is stored through vars(o) or o.__dict__ hides a method of o's class
+import json
+
+
 class O:
     def __init__(self, t=0):
         self.t = t
@@ -169,3 +172,4 @@ print(
 )
 for k, v in vars(q).items():
     print(k, v, q.go())
+print(json.dumps(vars(q)), q.go())

@@ -11,6 +11,7 @@
 module;
 
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_class_called;
@@ -26,13 +27,13 @@ using py::Any, py::Exception, py::Int, py::Object, py::str, py::tuple_of;
 
 export namespace snk::dynamic_class_called {
 
-Int churn(Any n);
+Int churn(Int n);
 
 // L18: class N:
 struct N : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any n{};
+    Int n{};
     Any dyn_attrs_{};
 
     SNK_SMALL void init_(Any n);
@@ -50,7 +51,7 @@ struct K : Object {
     Any dyn_attrs_{};
 
     // L32: def __init__(self, x):
-    SNK_SMALL void init_(Any x);
+    void init_(N* x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -63,7 +64,7 @@ struct Late : Object {
     Any dyn_attrs_{};
 
     // L39: def __init__(self, x, *more, key=None):
-    void init_(Any x, tuple_of<Any> _dyn_more, Any key = Any());
+    SNK_SMALL void init_(Int x, tuple_of<Any> _dyn_more, Any key = Any());
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -75,7 +76,7 @@ struct Below : Late {
     str y{};
 
     // L46: def __init__(self, x):
-    SNK_SMALL void init_(Any x);
+    SNK_SMALL void init_(Int x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -84,7 +85,7 @@ struct Below : Late {
 struct Failed : Exception {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any what{};
+    str what{};
     Any dyn_attrs_{};
 
     // L53: def __init__(self, what):
@@ -108,9 +109,6 @@ struct Pair : Object {
         this->a = py::stored_fresh<Any>(this, a);
         this->b = py::stored_fresh<Any>(this, b);
     }
-
-    // L60: Pair = namedtuple("Pair", "a b") class Copied:
-    SNK_SMALL Any _make(Any iterable);
 
     // L60: Pair = namedtuple("Pair", "a b") class Copied:
     SNK_SMALL str repr_();
@@ -143,7 +141,7 @@ struct First : Object {
     Any dyn_attrs_{};
 
     // L77: def __init__(self, x):
-    SNK_SMALL void init_(Any x);
+    SNK_SMALL void init_(Int x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -155,7 +153,7 @@ struct Bare : Object {
     Any dyn_attrs_{};
 
     // L83: def __init__(self, x):
-    SNK_SMALL void init_(Any x);
+    SNK_SMALL void init_(Int x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -192,11 +190,10 @@ struct Stored : Object {
 };
 
 inline Any snk_u_Zudyncls_PairZd_Zufields{};
-inline Any K0{};
-inline bool snk_h_set_K0{};
+inline K* K0{};
 
 // L10: def churn(n):
-Int churn(Any n);
+Int churn(Int n);
 
 // L109: def main():
 void main();

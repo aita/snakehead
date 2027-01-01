@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_globals_read {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Any, py::Int, py::Object, py::str;
 
 }  // namespace snk::dynamic_globals_read
 
@@ -32,33 +32,22 @@ Any ask(Any name);
 struct Shape : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any EMPTY{};
 inline Any SMALL{};
 inline Any CASES{};
 inline Any snk_u_Zudyncls_ShapeZd_sides{};
-inline Any later{};
+inline Int later{};
 inline bool snk_h_set_later{};
-inline Any name{};
+inline str name{};
 inline bool snk_h_set_name{};
-inline Any _dyn_name_38_0{};
-inline bool snk_h_set_Zudyn_name_38_0{};
-
-}  // namespace snk::dynamic_globals_read
-
-namespace snk::dynamic_globals_read {
 
 // L22: out.append((obj, range(count))) return out def ask(name):
 Any _dyn_global(Any name, Any other = Any(), Any has_other = py::box(false),
         Any there = py::box(false));
-
-}  // namespace snk::dynamic_globals_read
-
-export namespace snk::dynamic_globals_read {
 
 // L11: def double(x):
 SNK_SMALL Any double_(Any x);
@@ -78,7 +67,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_ShapeZd_sides);
     py::trace(tracer, later);
     py::trace(tracer, name);
-    py::trace(tracer, _dyn_name_38_0);
 }
 
 // dynamic_globals_read.py's top, which the initialisation runs.

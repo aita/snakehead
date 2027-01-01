@@ -2233,6 +2233,7 @@ let gives_more (seen : signature) (bm : meth) (m : meth) =
   if equal_ty seen.ret m.msig.ret || not (dynamic bm)
      || not ((seen.ret = TNone && dynamic m) || (only_result && (loosely bm m || (is_class_level m && is_class_level bm)))) then false
   else begin
+    if !Dynamic.why then prerr_endline (Printf.sprintf "%s.%s gives an Any in the next load: %s here, %s in %s's" bm.mcls.cname bm.mname (ty_name seen.ret) (ty_name m.msig.ret) m.mcls.cname);
     let rec up (x : meth) =
       let above = Option.bind x.mcls.base (fun b -> find_method b x.mname) in
       let here = x.msig.ret <> TAny && note x in
@@ -2467,9 +2468,14 @@ let overrides classes =
                       if q.pkind = Positional && List.exists (fun (j, (r : param)) -> j <> i && r.pname = q.pname) (List.mapi (fun j r -> (j, r)) m.msig.params) then
                         error m.mloc "%s overrides %s.%s with its parameters in another order: %s is at another place, so a call that gives it by name and one that does not would differ"
                           (shown_own m.mname) bm.mcls.cname (shown_own m.mname) q.pname) seen.params;
-                let more = not fits && gives_more seen bm m in
+                (* (an object where the base's gives an object or None: a bridge makes the one of the other, and neither need be an Any) *)
+                let narrower = not fits && Hashtbl.mem dynamic_mods cls.cmod && bm.mname = m.mname && not (is_class_level m)
+                               && (match seen.ret, m.msig.ret with TOptional (TClass c), TClass d -> subclass d c | _ -> false)
+                               && m.mast.type_params = [] && cls.tparams = [] && not (signature_names_self bm.msig || signature_names_self m.msig)
+                               && not (Hashtbl.mem overloads (meth_key bm)) && overrides_signature { seen with ret = m.msig.ret } m.msig in
+                let more = not fits && not narrower && gives_more seen bm m in
                 (* (one that gives an Any, as dynamic code's do once gives_more found them, is overridden through a bridge) *)
-                let bridged = seen.ret = TAny && overrides_signature { seen with ret = m.msig.ret } m.msig in
+                let bridged = narrower || seen.ret = TAny && overrides_signature { seen with ret = m.msig.ret } m.msig in
                 if not fits && bm.mname = m.mname && loosely bm m && not bridged then note_loose bm
                 else if more then ()   (* (the program is loaded again) *)
                 else begin

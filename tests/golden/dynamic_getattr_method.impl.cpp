@@ -143,16 +143,12 @@ SNK_SMALL Any SubCfg::vol()
 {
     SNK_DEF("vol", 35, Any);
 
-    static constinit const py::dyn::Site site_total_1{"total"};
-    static constinit const py::dyn::Site site_depth_1{"depth"};  SNK_ROOTS(this, (Any) tmp_1);
+    static constinit const py::dyn::Site site_depth_1{"depth"};  SNK_ROOTS(this, (Any) total_1);
     // L35: return self.total() * self.depth
-    Any tmp_1 = py::dyn::is_a_plainly<Cfg>(py::box(this))
-            ? py::dyn::as_a<Cfg>(py::box(this))->total()
-            : py::dyn::callmethod(site_total_1, py::box(this), {});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
-    Any tmp_2 = py::dyn::getattr(site_depth_1, py::box(this));  SNK_CHECK(35); SNK_GC_WITH(tmp_2);
-    Any tmp_3 = py::dyn::mul(tmp_1, tmp_2);  SNK_CHECK(35);
-    return tmp_3;
+    Any total_1 = total();  SNK_KEEP(total_1); SNK_CHECK_GC(35);
+    Any tmp_1 = py::dyn::getattr(site_depth_1, py::box(this));  SNK_CHECK(35); SNK_GC_WITH(tmp_1);
+    Any tmp_2 = py::dyn::mul(total_1, tmp_1);  SNK_CHECK(35);
+    return tmp_2;
 }
 
 // L43: def __getattr__(self, name):
@@ -590,7 +586,6 @@ void snk_h_top()
     static constinit const py::dyn::Site site_b_1{"b"};
     static constinit const py::dyn::Site site_q_1{"_q"};
     static constinit const py::dyn::Site site_width_1{"width"};
-    static constinit const py::dyn::Site site_total_1{"total"};
     static constinit const py::dyn::Site site_vol_1{"vol"};
     static constinit const py::dyn::Site site_depth_1{"depth"};
     static constinit const py::dyn::Site site_width_2{"width"};
@@ -658,11 +653,10 @@ void snk_h_top()
                     (Any) held98_2, (list<Any>) comp, (py::shadow::ErasedWide) held_2, (str) m,
                     (W*) w2_3, (Any) held98_3, (W*) w2_4, (Any) tmp_19, (W*) w_7, (Any) tmp_20,
                     (list<Any>) comp_2, (list<Any>) fs_1, (Any) held121, (Any) held121_2,
-                    (Any) held121_3, (list<Any>) attrs_1, (Lazy*) lazy_1, (Lazy*) lazy_2,
-                    (Lazy*) a_1, (Any) held140, (Lazy*) b_1, (Any) held140_2, (Lazy*) a_2,
-                    (Any) held140_3, (Lazy*) b_2, (Any) held140_4, (Lazy*) a_3, (Lazy*) a_4,
-                    (Lazy*) a_5, (Any) held143, (Lazy*) a_6, (Any) held143_2, (Lazy*) b_3,
-                    (Any) held143_3));
+                    (Any) held121_3, (list<Any>) attrs_1, (Lazy*) lazy_1, (Lazy*) lazy_2, (Any) a_1,
+                    (Any) held140, (Any) b_1, (Any) held140_2, (Any) a_2, (Any) held140_3,
+                    (Any) b_2, (Any) held140_4, (Any) a_3, (Any) a_4, (Any) a_5, (Any) held143,
+                    (Any) held143_2, (Any) b_3, (Any) held143_3));
     ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
     dynamic_getattr_method::p = py::stored_global<Any>(py::dyn::unbound());
     dynamic_getattr_method::r = py::stored_global<Any>(py::dyn::unbound());
@@ -672,6 +666,10 @@ void snk_h_top()
     dynamic_getattr_method::snk_h_set_Zudyncls_SubCfgZd_depth = false;
     dynamic_getattr_method::s = py::stored_global<Any>(py::dyn::unbound());
     dynamic_getattr_method::snk_h_set_s = false;
+    dynamic_getattr_method::a = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_getattr_method::snk_h_set_a = false;
+    dynamic_getattr_method::b = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_getattr_method::snk_h_set_b = false;
     // L9: p = Proxy(Real())
     Real* real_1 = py::init(py::make<Real>());  SNK_KEEP(real_1); SNK_CHECK(9);
     dynamic_getattr_method::p = py::stored_global<Any>(
@@ -734,9 +732,7 @@ void snk_h_top()
     Cfg* c_1 = dynamic_getattr_method::c;  SNK_KEEP(c_1);
     Any held32 = py::dyn::getattr(site_width_1, py::box(c_1));  SNK_KEEP(held32); SNK_CHECK_GC(32);
     Cfg* c_2 = dynamic_getattr_method::c;  SNK_KEEP(c_2);
-    Any held32_2 = py::dyn::is_a_plainly<Cfg>(py::box(c_2)) ? static_cast<Cfg*>(c_2)->total()
-            : py::dyn::callmethod(site_total_1, py::box(c_2), {});
-            SNK_KEEP(held32_2); SNK_CHECK_GC(32);
+    Any held32_2 = c_2->total();  SNK_KEEP(held32_2); SNK_CHECK(32);
     py::print_in_turn(held32, held32_2);  SNK_CHECK_GC(32);
     dynamic_getattr_method::snk_u_Zudyncls_SubCfgZd_depth = py::stored_global<Any>(py::box(Int(9)));
             SNK_GC();
@@ -985,43 +981,36 @@ void snk_h_top()
     // L139: a = Lazy(True); b = Lazy(False)
     Lazy* lazy_1 = py::init_rooted(py::make<Lazy>(), py::box(true));
             SNK_KEEP(lazy_1); SNK_CHECK_GC(139);
-    dynamic_getattr_method::a = py::stored_global<Lazy*>(lazy_1);  SNK_CHECK(139);
+    dynamic_getattr_method::a = py::stored_global<Any>(py::box(lazy_1));  SNK_GC();
     dynamic_getattr_method::snk_h_set_a = true;
     Lazy* lazy_2 = py::init_rooted(py::make<Lazy>(), py::box(false));
             SNK_KEEP(lazy_2); SNK_CHECK_GC(139);
-    dynamic_getattr_method::b = py::stored_global<Lazy*>(lazy_2);  SNK_CHECK(139);
+    dynamic_getattr_method::b = py::stored_global<Any>(py::box(lazy_2));  SNK_GC();
     dynamic_getattr_method::snk_h_set_b = true;
     // L140: print(a.use(), b.use(), a.early, b.early)
-    Lazy* a_1 = dynamic_getattr_method::a;  SNK_KEEP(a_1);
-    Any held140 = py::dyn::is_a_plainly<Lazy>(py::box(a_1)) ? static_cast<Lazy*>(a_1)->use()
-            : py::dyn::callmethod(site_use_1, py::box(a_1), {});
-            SNK_KEEP(held140); SNK_CHECK_GC(140);
-    Lazy* b_1 = dynamic_getattr_method::b;  SNK_KEEP(b_1);
-    Any held140_2 = py::dyn::is_a_plainly<Lazy>(py::box(b_1)) ? static_cast<Lazy*>(b_1)->use()
-            : py::dyn::callmethod(site_use_2, py::box(b_1), {});
-            SNK_KEEP(held140_2); SNK_CHECK_GC(140);
-    Lazy* a_2 = dynamic_getattr_method::a;  SNK_KEEP(a_2);
-    Any held140_3 = py::dyn::getattr(site_early_1, py::box(a_2));
-            SNK_KEEP(held140_3); SNK_CHECK_GC(140);
-    Lazy* b_2 = dynamic_getattr_method::b;  SNK_KEEP(b_2);
-    Any held140_4 = py::dyn::getattr(site_early_2, py::box(b_2));
-            SNK_KEEP(held140_4); SNK_CHECK_GC(140);
+    Any a_1 = dynamic_getattr_method::a;  SNK_KEEP(a_1);
+    Any held140 = py::dyn::is_a_plainly<Lazy>(a_1) ? py::dyn::as_a<Lazy>(a_1)->use()
+            : py::dyn::callmethod(site_use_1, a_1, {});  SNK_KEEP(held140); SNK_CHECK(140);
+    Any b_1 = dynamic_getattr_method::b;  SNK_KEEP(b_1);
+    Any held140_2 = py::dyn::is_a_plainly<Lazy>(b_1) ? py::dyn::as_a<Lazy>(b_1)->use()
+            : py::dyn::callmethod(site_use_2, b_1, {});  SNK_KEEP(held140_2); SNK_CHECK(140);
+    Any a_2 = dynamic_getattr_method::a;  SNK_KEEP(a_2);
+    Any held140_3 = py::dyn::getattr(site_early_1, a_2);  SNK_KEEP(held140_3); SNK_CHECK(140);
+    Any b_2 = dynamic_getattr_method::b;  SNK_KEEP(b_2);
+    Any held140_4 = py::dyn::getattr(site_early_2, b_2);  SNK_KEEP(held140_4); SNK_CHECK(140);
     py::print_in_turn(held140, held140_2, held140_3, held140_4);  SNK_CHECK_GC(140);
     SNK_TRY {
         // L141: a.peek()
-        Lazy* a_3 = dynamic_getattr_method::a;  SNK_KEEP(a_3);
-        static_cast<void>(py::dyn::is_a_plainly<Lazy>(py::box(a_3))
-                ? static_cast<Lazy*>(a_3)->peek()
-                : py::dyn::callmethod(site_peek_1, py::box(a_3), {}));
-                SNK_DROP(a_3); SNK_CHECK_GC(141);
+        Any a_3 = dynamic_getattr_method::a;  SNK_KEEP(a_3);
+        static_cast<void>(py::dyn::is_a_plainly<Lazy>(a_3) ? py::dyn::as_a<Lazy>(a_3)->peek()
+                : py::dyn::callmethod(site_peek_1, a_3, {}));  SNK_DROP(a_3); SNK_CHECK(141);
     } SNK_EXCEPT(AttributeError, e) {
         py::print("no", py::own_text_of_exception(e));  SNK_CHECK_GC(142);
     } SNK_END_TRY
     // L143: a.fill(); print(a.peek(), a.late, hasattr(b, "late"))
-    Lazy* a_4 = dynamic_getattr_method::a;  SNK_KEEP(a_4);
-    static_cast<void>(py::dyn::is_a_plainly<Lazy>(py::box(a_4))
-            ? (static_cast<Lazy*>(a_4)->fill() , Any())
-            : py::dyn::callmethod(site_fill_1, py::box(a_4), {}));
+    Any a_4 = dynamic_getattr_method::a;  SNK_KEEP(a_4);
+    static_cast<void>(py::dyn::is_a_plainly<Lazy>(a_4) ? (py::dyn::as_a<Lazy>(a_4)->fill() , Any())
+            : py::dyn::callmethod(site_fill_1, a_4, {}));
             SNK_DROP(a_1, a_2, a_4, api_1, api_2, api_3, attrs_1, b_1);
             SNK_DROP(b_2, c_1, c_2, c_3, f_1, fs_1, g_1, g_10);
             SNK_DROP(g_2, g_3, g_4, g_5, g_6, g_7, g_8, g_9);
@@ -1036,15 +1025,14 @@ void snk_h_top()
             SNK_DROP(tmp_15, tmp_16, tmp_19, tmp_2, tmp_20, tmp_3, tmp_6, tmp_7);
             SNK_DROP(tmp_9, w2_1, w2_2, w2_4, w_1, w_2, w_3, w_4);
             SNK_DROP(w_5, w_6, w_7, z_1, z_2, z_3); SNK_CHECK_GC(143);
-    Lazy* a_5 = dynamic_getattr_method::a;  SNK_KEEP(a_5);
-    Any held143 = py::dyn::is_a_plainly<Lazy>(py::box(a_5)) ? static_cast<Lazy*>(a_5)->peek()
-            : py::dyn::callmethod(site_peek_2, py::box(a_5), {});
-            SNK_KEEP(held143); SNK_DROP(a_5); SNK_CHECK_GC(143);
-    Lazy* a_6 = dynamic_getattr_method::a;  SNK_KEEP(a_6);
-    Any held143_2 = py::dyn::getattr(site_late_1, py::box(a_6));
-            SNK_KEEP(held143_2); SNK_DROP(a_6); SNK_CHECK_GC(143);
-    Lazy* b_3 = dynamic_getattr_method::b;  SNK_KEEP(b_3);
-    Any held143_3 = py::box(py::dyn::hasattr_of(site_late_2, py::box(b_3)));
+    Any a_5 = dynamic_getattr_method::a;  SNK_KEEP(a_5);
+    Any held143 = py::dyn::is_a_plainly<Lazy>(a_5) ? py::dyn::as_a<Lazy>(a_5)->peek()
+            : py::dyn::callmethod(site_peek_2, a_5, {});
+            SNK_KEEP(held143); SNK_DROP(a_5); SNK_CHECK(143);
+    Any a_6 = dynamic_getattr_method::a;
+    Any held143_2 = py::dyn::getattr(site_late_1, a_6);  SNK_KEEP(held143_2); SNK_CHECK(143);
+    Any b_3 = dynamic_getattr_method::b;  SNK_KEEP(b_3);
+    Any held143_3 = py::box(py::dyn::hasattr_of(site_late_2, b_3));
             SNK_KEEP(held143_3); SNK_DROP(b_3); SNK_CHECK_GC(143);
     py::print_in_turn(held143, held143_2, held143_3);
             SNK_DROP(held143, held143_2, held143_3); SNK_CHECK_GC(143);

@@ -433,8 +433,10 @@ let rec func ~at ~is_method ?(cname = "") ?(looked_up = true) ?(may_lack = true)
      name, and the others give an Any for it) *)
   let more = (Hashtbl.mem gives_more (!path, Anys.at at) || (!Class_consts.open_ended && not looked_up && not (returns_value f.body)))
              && (match f.returns with None | Some { desc = A.Constant A.None_; _ } -> true | _ -> false) in
+  let setter = is_method && List.exists (fun (d : A.expr) -> match d.desc with A.Attribute (_, "setter") -> true | _ -> false) f.decorators in
   let returns = match f.returns with
     | Some r when not more -> Some r
+    | None when setter && not (returns_value f.body) -> Some (none { A.no_loc with line = 0 })   (* (Decl.declare_setter) *)
     | None when not more && not (is_any (Anys.Result (!path, Anys.at at)) || (is_method && dunder_ret f.fname <> None)) -> None
     | _ ->
       let loc = { A.no_loc with line = 0 } in
@@ -767,8 +769,12 @@ let tuple_members (c : A.classdef) (fields : (string * A.expr) list) loc : A.stm
        [ st (A.Assign ([ name "made" ], name "cls")); st (A.Return (Some (mk (A.Call (name "made", [ mk (A.Starred (name "iterable")) ], []))))) ] [ name "classmethod" ]
   :: (if written || List.for_all (fun (_, a) -> plain a) fields then [] else [ repr () ])
 
-(* The module with its NamedTuples so, and whether a namedtuple() call is among them *)
-let named_tuples (body : A.stmt list) =
+(* The type that the flow of types has for a field of the namedtuple() whose statement is at a place of a module, by its path (Flow) *)
+let field_type : (string -> A.loc -> string -> string option) ref = ref (fun _ _ _ -> None)
+
+(* The module with its NamedTuples so, and whether a namedtuple() call is among them. [alone]: the fields and no more, for the solver, which knows
+   what a NamedTuple has beside them *)
+let named_tuples ?(alone = false) (body : A.stmt list) =
   let makers = ref [] and any = ref false and bases = ref [] in
   let body = List.map (fun (s : A.stmt) ->
       match s.s with
@@ -800,12 +806,18 @@ let named_tuples (body : A.stmt list) =
       match s.A.s with
       | A.ClassDef ({ bases = [ ({ desc = A.Name n; loc } as b) ]; _ } as c) when n = made_base || List.mem n !bases ->
         if n = made_base then any := true;
+        let c = if n <> made_base || alone then c else { c with cbody = List.map (fun (b : A.stmt) -> match b.s with
+            | A.AnnAssign (({ desc = A.Name f; _ } as t), ({ desc = A.Name "Any"; _ } as a), v, simple) ->
+              (match !field_type !path s.sloc f with
+               | Some hint -> { b with s = A.AnnAssign (t, Ast_walk.parse_string_annotation a.loc hint, v, simple) }
+               | None -> b)
+            | _ -> b) c.cbody } in
         let fields = List.filter_map (fun (b : A.stmt) -> match b.s with
             | A.AnnAssign ({ desc = A.Name n; loc }, a, _, _) ->
               if n.[0] = '_' then Syntax.Diag.error loc "Field names cannot start with an underscore: '%s' (CPython raises ValueError)" n;
               Some (n, a)
             | _ -> None) c.cbody in
-        { s with s = A.ClassDef { c with bases = [ { b with desc = A.Name "NamedTuple" } ]; cbody = c.cbody @ tuple_members c fields loc } }
+        { s with s = A.ClassDef { c with bases = [ { b with desc = A.Name "NamedTuple" } ]; cbody = (if alone then c.cbody else c.cbody @ tuple_members c fields loc) } }
       | _ -> s) body in
   (body, !any)
 
@@ -2008,21 +2020,23 @@ let except_names (body : A.stmt list) =
       List.iter (List.iter binds) (Ast_walk.blocks s)
     and target line t = List.iter (fun n -> if not (Hashtbl.mem bound n) then Hashtbl.replace bound n line) (Ast_walk.target_names t) in
     List.iter binds body;
-    let rec stmt (s : A.stmt) = match s.s with
+    (* ([inside]: the names of the clauses around it that are given so) *)
+    let rec stmt ?(inside = []) (s : A.stmt) = match s.s with
       | A.FunctionDef f -> { s with s = A.FunctionDef { f with body = scope (params_of f.fargs) f.body } }
-      | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = List.map stmt c.cbody } }
+      | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = List.map (fun s -> stmt s) c.cbody } }
       | A.Try (b, hs, o, f) ->
-        let blocks = List.map stmt in
+        let blocks ?(inside = inside) b = List.map (stmt ~inside) b in
         let handler (h : A.handler) = match h.hname with
-          (* (in a function, the checker does the same for a name bound before the clause, and not again in it) *)
-          | Some n when Hashtbl.mem bound n && (top || Hashtbl.find bound n > h.hloc.line || Hashtbl.mem (Ast_walk.assigned_names h.hbody) n) ->
+          (* (in a function, the checker does the same for a name bound before the clause, and not again in it, by a clause there neither) *)
+          | Some n when Hashtbl.mem bound n && (top || Hashtbl.find bound n > h.hloc.line || Hashtbl.mem (Ast_walk.assigned_names h.hbody) n
+                                                || Hashtbl.mem (Ast_walk.handler_names h.hbody) n || List.mem n inside) ->
             let own = Printf.sprintf "_snk_except_%d_%d" h.hloc.line h.hloc.col in
             let at = match h.hbody with s :: _ -> { s.sloc with A.end_line = s.sloc.line; end_col = s.sloc.col } | [] -> h.hloc in
-            { h with hname = Some own; hbody = clause_name ~top n own at (blocks h.hbody) }
+            { h with hname = Some own; hbody = clause_name ~top n own at (blocks ~inside:(n :: inside) h.hbody) }
           | _ -> { h with hbody = blocks h.hbody } in
         { s with s = A.Try (blocks b, List.map handler hs, blocks o, blocks f) }
-      | _ -> Ast_walk.map_blocks (List.map stmt) s in
-    List.map stmt body
+      | _ -> Ast_walk.map_blocks (List.map (stmt ~inside)) s in
+    List.map (fun s -> stmt s) body
   and params_of (a : A.arguments) =
     List.map (fun (x : A.arg) -> x.name) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg) in
   scope ~top:true [] body
@@ -2094,6 +2108,8 @@ let named_factories (body : A.stmt list) =
   (* (a list, a dict or a set written out is one of the field's items, not of those that it has) *)
   let of_field (hint : A.expr) (e : A.expr) = match e.desc, (match hint.desc with A.Subscript (b, _) -> b | _ -> hint).desc with
     | (A.List _ | A.ListComp _), A.Name "list" | (A.Dict _ | A.DictComp _), A.Name "dict" | (A.Set _ | A.SetComp _), A.Name "set" -> Some hint
+    (* (what a field of any value is given is an Any at once, as a class's table can write it: Dyn_tables) *)
+    | _, A.Name ("object" | "Any") -> Some (any_ann e.loc)
     | _ -> None in
   List.concat_map (fun (s : A.stmt) -> match s.s with
       | A.ClassDef c ->
@@ -2101,7 +2117,8 @@ let named_factories (body : A.stmt list) =
         let factory n hint (k : A.keyword) = match k.arg, k.value.desc with
           | Some "default_factory", A.Lambda ({ posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kwarg = None; _ } as fargs, e) ->
             let fname = Printf.sprintf "_snk_factory_%s_%s" (word c.cname) n in
-            let at = { s.sloc with A.col = s.sloc.col + 2 + List.length !made } in   (* (before the class for who asks by line) *)
+            let col = s.sloc.col + 2 + List.length !made in
+            let at = { s.sloc with A.col; end_line = s.sloc.line; end_col = col } in   (* (before the class for who asks by line; what is in the class is not in it) *)
             made := { A.sloc = at; s = A.FunctionDef { A.fname; fargs; body = [ { A.sloc = e.loc; s = A.Return (Some e) } ]; decorators = []; returns = of_field hint e;
                                                                 type_params = []; is_async = false } } :: !made;
             Ctxmgr.name_source fname at.line "<lambda>";
@@ -2194,21 +2211,19 @@ let class_attrs (body : A.stmt list) =
 (* The names of attributes that dynamic code of the program stores: o.m = v of any o, m = v in a class, setattr(o, "m", v). A
    method of such a name is not known by its object's class alone: a call or a read of it goes by CPython's whole look-up
    (Check.stored_over), and one of any other name goes to the method itself. [any_stored]: a name made as the program runs is
-   stored, which may be any; [any_called], so by a call setattr(o, n, v), until the flow of types has told the classes of which o
-   may be ([known_stored], know_names). Lifetime: a build. *)
+   stored, which may be any. Lifetime: a build. *)
 let stored : (string, unit) Hashtbl.t = Hashtbl.create 64
 let any_stored = ref false
 let any_own_stored = ref false
-let any_called = ref false
-let dicts_stored = ref false   (* something is stored through an object's vars(o) or o.__dict__, or may be: the dict goes where that is not seen *)
-let known_stored : (string, unit) Hashtbl.t = Hashtbl.create 8   (* the classes, by their own names *)
-let any_name_stored () = !any_stored || !any_own_stored || !any_called || Hashtbl.length known_stored > 0
-let known_alone () = not (!any_stored || !any_own_stored || !any_called)
+(* Whether such a store may give the name [n] to an object of the class, of any class where none is said; the flow of types tells, where it
+   knows the program (Flow.stores_so) *)
+let stores_so : (?cname:string -> string -> bool) ref = ref (fun ?cname:_ _ -> true)
+let may_store ?cname n = (!any_stored || !any_own_stored) && !stores_so ?cname n
 (* (at the prompt a later chunk may store any; a standard module's own code calls its own methods all the same) *)
 (* (nor the generator that Syntax.Ctxmgr makes of a @contextmanager method: CPython has no attribute of its name) *)
 let is_stored n =
   not (String.starts_with ~prefix:"_contextmanager_" n)
-  && (any_name_stored () || (!late_names && not (Stdmods.in_std_module ())) || Hashtbl.mem stored n)
+  && (may_store n || (!late_names && not (Stdmods.in_std_module ())) || Hashtbl.mem stored n)
 (* ... in a class body: what may hide a property, which goes before an object's own attribute *)
 let class_stored : (string, unit) Hashtbl.t = Hashtbl.create 64
 let is_class_stored n = !late_names || Hashtbl.mem class_stored n || is_given n
@@ -2224,7 +2239,7 @@ let bases : (string, string) Hashtbl.t = Hashtbl.create 64        (* a class, ea
 
 (* What the value of a member of [c] is, where the class's body says it *)
 let enum_value (c : Hir.cls) : Hir.ty option =
-  if not (is_enum_class c) || is_value_enum c || !any_stored || !any_called || Hashtbl.mem known_stored (Syntax.Nested.own_name c.cname) || Hashtbl.mem loose "_value_" || Hashtbl.mem loose "value" then None
+  if not (is_enum_class c) || is_value_enum c || (!any_stored || !any_own_stored) && !stores_so ~cname:(Syntax.Nested.own_name c.cname) "_value_" || Hashtbl.mem loose "_value_" || Hashtbl.mem loose "value" then None
   else Option.map (function `Int -> Hir.TInt | `Float -> TFloat | `Str -> TStr)
       (Option.bind (Hashtbl.find_opt Hir.mod_files c.cmod) (fun file -> Hashtbl.find_opt enum_values (file, c.cname)))
 
@@ -2268,29 +2283,28 @@ let class_value cname f = Hashtbl.fold (fun (c, n) () found -> found || (n = f &
 (* Whether an object of the class [cname] may have a value of its own for [n], or one of a class below, over a method of the class. [first]: the
    class or one above it is dynamic code's, so that each of its objects takes attributes; else those of a class of dynamic code below
    it do. [known]: only what the program stores, not what a line of the prompt may store later. *)
-let known_name ~first cname = Hashtbl.fold (fun d () found -> found || (first && d = cname) || derives d cname) known_stored false
 let given ~first ~known cname n =
   let cname = Syntax.Nested.own_name cname in
   let of_class d = if first then d = cname || derives d cname || derives cname d else derives d cname in
   (!late_names && not known)
   || (Hashtbl.mem stored n && List.exists of_class (List.sort_uniq compare (Hashtbl.find_all own_values n)))
-  || ((Hashtbl.mem loose n || !any_stored || !any_called) && (first || Hashtbl.fold (fun d () found -> found || derives d cname) dynamic_classes false))
-  || (Hashtbl.fold (fun d () found -> found || of_class d) any_own false)
-  || known_name ~first cname
+  || ((Hashtbl.mem loose n || !any_stored && !stores_so ~cname n) && (first || Hashtbl.fold (fun d () found -> found || derives d cname) dynamic_classes false))
+  || (Hashtbl.fold (fun d () found -> found || of_class d) any_own false && !stores_so ~cname n)
 
 (* The statements that store a name, the first two, by their places: a module is read again by each load of the program *)
 let store_places : (string, string * A.loc option) Hashtbl.t = Hashtbl.create 64
 
 (* Whether one statement of the program alone stores the name [n], in the body of a class *)
 let bound_once ~cls n =
-  let cls = Syntax.Nested.own_name cls in
-  not (!any_stored || !any_own_stored || !any_called || known_name ~first:true cls || !late_names || Hashtbl.mem loose n)
+  not (may_store ~cname:(Syntax.Nested.own_name cls) n || !late_names || Hashtbl.mem loose n)
   && Hashtbl.mem class_stored n && List.compare_length_with (Hashtbl.find_all store_places n) 1 = 0
 
 (* argparse sets its results by computed names, on the object the caller gives it if one is given *)
 let own_namespace = ref false
 let computed_std = ref false
-let forget_stored () = List.iter Hashtbl.reset [ any_own; loose; dynamic_classes; getters ]; Hashtbl.reset bases; Hashtbl.reset class_values; Hashtbl.reset own_values; Hashtbl.reset store_places; Hashtbl.reset stored; Hashtbl.reset class_stored; any_stored := false; any_own_stored := false; any_called := false; dicts_stored := false; Hashtbl.reset known_stored; Anys.named_known := None; own_namespace := false; computed_std := false
+let gets_any = ref false         (* the program reads attributes by names that it computes *)
+let imports_parser = ref false   (* ... and has argparse *)
+let forget_stored () = List.iter Hashtbl.reset [ any_own; loose; dynamic_classes; getters ]; Hashtbl.reset bases; Hashtbl.reset class_values; Hashtbl.reset own_values; Hashtbl.reset store_places; Hashtbl.reset stored; Hashtbl.reset class_stored; any_stored := false; any_own_stored := false; own_namespace := false; computed_std := false; gets_any := false; imports_parser := false
 
 (* Whether the module being read has the classes below the program's for those of loaded modules (Driver.Adapters): the attributes that an
    object of theirs is given are none that typed code asks for *)
@@ -2304,6 +2318,8 @@ let note_stores ~std (body : A.stmt list) =
   let computed () =
     if std then computed_std := true else any_stored := true;
     if !computed_std && !own_namespace then any_stored := true in
+  let fills () = own_namespace := true; if !computed_std then any_stored := true in
+  let parses n = List.mem n [ "parse_args"; "parse_known_args"; "parse_intermixed_args"; "parse_known_intermixed_args" ] in
   let own = ref None in      (* the class whose body or method is read *)
   let itself = ref false in  (* whether `self` is an object of it there *)
   let of_self (o : A.expr) = if o.desc = A.Name "self" && !itself then !own else None in
@@ -2314,13 +2330,15 @@ let note_stores ~std (body : A.stmt list) =
     | A.Call ({ desc = A.Name "getattr"; _ }, o :: { desc = A.Constant (A.Str "__dict__"); _ } :: _, []) when not std -> Some o
     | _ -> None in
   let bound = lazy (bound_names body) in
+  let has_json = lazy (Hashtbl.find_opt (Lazy.force bound) "json" = Some 1 && List.exists (fun (s : A.stmt) -> match s.s with
+      | A.Import names -> List.exists (fun (a : A.alias) -> a.aname = "json" && (a.asname = None || a.asname = Some "json")) names
+      | _ -> false) body) in
   (* vars(o)[name] = v; None: of any name *)
   let through o (name : A.expr option) =
-    dicts_stored := true;
     match Option.map (fun (e : A.expr) -> e.desc) name, of_self o with
     | Some (A.Constant (A.Str n)), c -> store n; give c n
     | _, Some c -> Hashtbl.replace any_own c (); any_own_stored := true
-    | _, None -> any_called := true in
+    | _, None -> any_stored := true in
   let rec target (t : A.expr) = match t.desc with
     | A.Attribute (o, n) -> store n; give (of_self o) n
     | A.Subscript (d, k) -> Option.iter (fun o -> through o (Some k)) (dict_of d)
@@ -2344,37 +2362,50 @@ let note_stores ~std (body : A.stmt list) =
       read d; List.iter expr args; List.iter (fun (k : A.keyword) -> expr k.value) kws
     | A.Call ({ desc = A.Name ("len" | "sorted" | "list" | "dict" | "set" | "tuple" | "str" | "repr" | "bool" | "print" as n); _ }, args, kws) when not (Hashtbl.mem (Lazy.force bound) n) ->
       List.iter read args; List.iter (fun (k : A.keyword) -> read k.value) kws
+    (* (json.dumps(vars(o)): it goes over the dict, which comes to no function of the program) *)
+    | A.Call ({ desc = A.Attribute ({ desc = A.Name "json"; _ }, ("dumps" | "dump")); _ }, args, kws) when Lazy.force has_json ->
+      List.iter read args; List.iter (fun (k : A.keyword) -> expr k.value) kws
     | A.Compare _ | A.FormattedValue _ | A.BinOp _ -> List.iter read (Ast_walk.children e)
     | A.Dict (ks, vs) -> List.iter (Option.iter expr) ks; List.iter2 (fun k v -> if k = None then read v else expr v) ks vs
     | A.Call (f, args, kws) when List.exists (fun (k : A.keyword) -> k.arg = None && dict_of k.value <> None) kws ->
       List.iter expr (f :: args); List.iter (fun (k : A.keyword) -> if k.arg = None then read k.value else expr k.value) kws
     | _ when dict_of e <> None -> through (Option.get (dict_of e)) None; read e
-    | A.Name "vars" when not std -> dicts_stored := true; any_called := true   (* (a value, called elsewhere) *)
+    | A.Name "vars" when not std -> any_stored := true   (* (a value, called elsewhere) *)
     | A.Call ({ desc = A.Name ("setattr" | "_snk_of_attributes_put" | "_snk_of_attributes_store"); _ }, o :: name :: rest, kws) | A.Call ({ desc = A.Attribute (_, "__setattr__"); _ }, ([ o; name; _ ] as rest), kws)
     | A.Call ({ desc = A.Attribute (o, ("__setattr__" | "_snk_set_attr")); _ }, name :: ([ _ ] as rest), kws) ->
       (match name.desc, of_self o with
        | A.Constant (A.Str n), c -> store n; give c n
        | _, Some c when not std -> Hashtbl.replace any_own c (); any_own_stored := true
-       | _ when not std && Unreached.is_followed e && (match e.desc with A.Call ({ desc = A.Name _; _ }, _, _) -> true | _ -> false) -> any_called := true
        | _ -> computed ());
       List.iter expr (name :: rest); List.iter (fun (k : A.keyword) -> expr k.value) kws
     | A.Name "setattr" | A.Attribute (_, "__setattr__") -> computed ()   (* (a value, called elsewhere) *)
     | A.Call ({ desc = A.Attribute (_, ("parse_args" | "parse_known_args" | "parse_intermixed_args" | "parse_known_intermixed_args")); _ }, args, kws)
       when not std && List.length args + List.length kws > 1 ->
-      own_namespace := true;
-      if !computed_std then any_stored := true;
+      fills ();
       List.iter expr (Ast_walk.children e)
+    (* (or a parser's method as a value, by its name or by one that is computed) *)
+    | A.Call ({ desc = A.Attribute (o, n); _ }, args, kws) when not std && parses n && not (List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) args)
+                                                                && List.for_all (fun (k : A.keyword) -> k.arg = Some "args") kws ->
+      List.iter expr (o :: args); List.iter (fun (k : A.keyword) -> expr k.value) kws
+    | A.Attribute (_, n) | A.Constant (A.Str n) when not std && parses n -> fills (); List.iter expr (Ast_walk.children e)
+    | A.Call ({ desc = A.Name "getattr"; _ } as f, ((_ :: { desc = A.Constant _; _ } :: _) as args), kws) -> ignore f; List.iter expr args; List.iter (fun (k : A.keyword) -> expr k.value) kws
+    | A.Name "getattr" when not std -> gets_any := true; if !imports_parser then fills ()
     | A.ListComp (_, cs) | A.SetComp (_, cs) | A.GeneratorExp (_, cs) | A.DictComp (_, _, cs) ->
       List.iter (fun (c : A.comprehension) -> target c.target) cs;
       List.iter (fun x -> if List.exists (fun (c : A.comprehension) -> c.iter == x) cs then read x else expr x) (Ast_walk.children e)
     | _ -> List.iter expr (Ast_walk.children e)
   (* ... of an object's dict, where it is only read *)
   and read (e : A.expr) = match dict_of e with Some o -> expr o | None -> expr e in
+  let of_parser (s : A.stmt) = match s.s with
+    | A.Import names -> List.exists (fun (a : A.alias) -> a.aname = "argparse") names
+    | A.ImportFrom (Some "argparse", _, _) -> true
+    | _ -> false in
   let rec stmt ~in_class (s : A.stmt) =
     at := Some s.sloc;
     let in_body ?(of_ = !own) n = store n; give of_ n; Hashtbl.replace class_stored n () in
     let bind (t : A.expr) = target t; if in_class then List.iter in_body (Ast_walk.target_names t) in
     (match s.s with
+     | A.Import _ | A.ImportFrom _ when not std && of_parser s -> imports_parser := true; if !gets_any then fills ()
      | A.Assign (ts, _) -> List.iter bind ts
      | A.AugAssign (t, _, _) | A.For (t, _, _, _) -> bind t
      | A.AnnAssign (t, _, _, _) -> bind t   (* (without a value too: a dataclass's field) *)
@@ -2402,26 +2433,6 @@ let note_stores ~std (body : A.stmt list) =
       itself := outer
     | _ -> List.iter (List.iter (stmt ~in_class)) (Ast_walk.blocks s) in
   List.iter (stmt ~in_class:false) body
-
-(* What the flow of types found of the names that are computed (Flow.any_names): the classes whose objects setattr(o, n, v) stores to, those
-   asked for vars(), those that getattr(o, n) reads. The objects of the others have no attribute that the program's text does not show *)
-let know_names (found : ((string * string) list option * (string * string) list option * (string * string) list option) option) =
-  match found with
-  | Some (Some sets, Some dicts, Some reads) ->
-    let names l = List.sort_uniq compare (List.map (fun (_, c) -> Syntax.Nested.own_name c) l) in
-    let sets = names (if !dicts_stored then sets @ dicts else sets) in
-    if !why then List.iter (fun (what, l) -> if l <> [] then prerr_endline (Printf.sprintf "a computed name may be an attribute of, %s: %s" what (String.concat ", " l)))
-        [ ("stored", sets); ("vars()", names dicts); ("read", names reads) ];
-    if !any_called || !any_own_stored then begin
-      any_called := false; any_own_stored := false; Hashtbl.reset any_own;
-      List.iter (fun c -> Hashtbl.replace known_stored c ()) sets
-    end;
-    let among l = let known = Hashtbl.create 16 in
-      fun c -> match Hashtbl.find_opt known c with
-        | Some b -> b
-        | None -> let b = List.exists (fun d -> d = c || derives d c) l in Hashtbl.replace known c b; b in
-    Anys.named_known := Some { sets = among sets; dicts = among (names dicts); reads = among (names reads) }
-  | _ -> ()
 
 (* A parameter's default that is no constant (def f(x=[]), def f(x=n * 2)) is one value, made when the
    def runs, which every call without that argument gets:
@@ -2876,6 +2887,65 @@ let module_ ~path:p ?(md = "") ?package ?(known = []) ?(note = fun (_ : A.module
   { A.body = head @ import @ List.map (fun n ->
         if List.mem n first then { A.s = A.AnnAssign (A.mk (A.Name n) loc, any_ann loc, Some (first_value loc n), true); sloc = loc }
         else (if !late_names then declaration else local_declaration) loc n) declared @ rest }
+
+(* functools.wraps and functools.partial for the solver, which has no objects of them: what they give is told by a function of the program's own.
+
+       wraps(f)(g)            <wraps>(f, g)          g, which has f as its __wrapped__
+       partial(f, x, k=y)     (lambda _f, _0, _k: <partial>(lambda *a, **b: _f(_0, *a, k=_k, **b), _f, _0, _k))(f, x, y)
+
+   The solver takes the two names as they are meant where nothing looks into such an object (Flow.looked_into). Another use is a standard module's, as
+   it was. *)
+let wraps_mark = "<wraps>"
+let partial_mark = "<partial>"
+let partial_args = "_snk_partial_args"
+let function_makers (body : A.stmt list) =
+  let named = Hashtbl.create 4 and bound = Ast_walk.assigned_names body in
+  let home m = m = "functools" || m = "_dyn_functools" in
+  let rec imports (s : A.stmt) =
+    (match s.s with
+     | A.ImportFrom (Some m, als, 0) when home m ->
+       List.iter (fun (a : A.alias) -> let n = Option.value a.asname ~default:a.aname in
+                   if (a.aname = "wraps" || a.aname = "partial") && not (Hashtbl.mem bound n) then Hashtbl.replace named n a.aname) als
+     | _ -> ());
+    List.iter (List.iter imports) (Ast_walk.blocks s) in
+  List.iter imports body;
+  let is which (e : A.expr) = match e.desc with
+    | A.Name n -> Hashtbl.find_opt named n = Some which
+    | A.Attribute ({ desc = A.Name m; _ }, x) -> home m && x = which && not (Hashtbl.mem bound m)
+    | _ -> false in
+  let plain (x : A.expr) = match x.desc with A.Starred _ -> false | _ -> true in
+  List.map (Ctxmgr.map_stmt (fun (e : A.expr) -> match e.desc with
+      | A.Call ({ desc = A.Call (w, [ f ], []); _ }, [ g ], []) when is "wraps" w && plain f && plain g ->
+        { e with desc = A.Call (A.mk (A.Name wraps_mark) w.loc, [ f; g ], []) }
+      | A.Call (p, (_ :: _ as args), kws) when is "partial" p && List.for_all plain args && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws ->
+        let mk d = A.mk d p.loc in
+        let name n = mk (A.Name n) and arg n = { A.name = n; annotation = None; aloc = p.loc } in
+        let none = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
+        let ps = List.mapi (fun i _ -> Printf.sprintf "_snk_partial_%d" i) args and ks = List.map (fun (k : A.keyword) -> "_snk_partial_k_" ^ Option.get k.arg) kws in
+        let spread = { A.arg = None; value = name "_snk_partial_keywords"; kloc = p.loc } in
+        let call = mk (A.Call (name (List.hd ps), List.map name (List.tl ps) @ [ mk (A.Starred (name partial_args)) ],
+                               List.map2 (fun (k : A.keyword) n -> { k with value = name n }) kws ks @ [ spread ])) in
+        let inner = mk (A.Lambda ({ none with vararg = Some (arg partial_args); kwarg = Some (arg "_snk_partial_keywords") }, call)) in
+        let made = A.mk (A.Call (name partial_mark, inner :: List.map name (ps @ ks), [])) p.loc in
+        { e with desc = A.Call (A.mk (A.Lambda ({ none with args = List.map arg (ps @ ks) }, made)) e.loc, args @ List.map (fun (k : A.keyword) -> k.value) kws, []) }
+      | _ -> e)) body
+
+(* A module as the solver of the flow of types reads it (Flow.own_load): as it is written, but for the namedtuples, which are classes, the
+   cached properties, and the methods with decorators of the program's, whose calls it then sees. A `del` of what an import binds says nothing of a type, and would be a read of a module as a value *)
+let for_solver ~path:p ~md ~package (m : A.module_) : A.module_ =
+  path := p;
+  note_meanings ~md ~package m.body;
+  let rec imported (s : A.stmt) = Ast_walk.import_names s @ List.concat_map (List.concat_map imported) (Ast_walk.blocks s) in
+  let imports = List.concat_map imported m.body in
+  let rec kept (s : A.stmt) = match s.s with
+    | A.FunctionDef _ | A.ClassDef _ -> s
+    | A.Delete ts ->
+      (match List.filter (fun (t : A.expr) -> match t.desc with A.Name n -> not (List.mem n imports) | _ -> true) ts with
+       | [] -> { s with s = A.Pass }
+       | ts -> { s with s = A.Delete ts })
+    | _ -> Ast_walk.map_blocks (List.map kept) s in
+  let body, tuples = named_tuples ~alone:true (function_makers (cached_properties (decorated_methods (List.map kept m.body)))) in
+  if tuples then { A.body = Syntax.Implicit_import.add ~m:"typing" "NamedTuple" body } else { A.body }
 
 (* The dynamic operations (Hir.Dyn), numbered as snakehead::dyn::Op
    (runtime/include/snakehead/dynamic.hpp): keep the two in the same order. *)

@@ -24,48 +24,48 @@ file dynamic_class_attributes_given.cppm dynamic_class_attributes_given.py
 228 87 class P_9:
 file dynamic_class_attributes_given.impl.cpp dynamic_class_attributes_given.py
 24 6 def inc(cls): cls.count += 1; return cls.count
-f 25 43 6 inc
-46 14 def setup(cls, v): cls.value = v
-f 47 53 14 setup
+f 25 44 6 inc
+47 14 def setup(cls, v): cls.value = v
+f 48 53 14 setup
 56 25 def go(self): type(self).seen = 1; return self.seen
-f 57 66 25 go
-69 34 def add(cls, k): cls.items[k] = cls.__name__; cls.total += 1; return cls
-f 70 93 34 add
-96 35 def bump(self): self.__class__.total += 10; type(self).last = "b"
-f 97 112 35 bump
-115 51 def build(cls):
-121 52 cls.fields = [k for k in ("a", "b") if hasattr(cls, k)]
-137 53 cls.make = lambda self, x: (type(self).__name__, x)
-g 142
-143 53 cls.make = lambda self, x: (type(self).__name__, x)
-146 54 return cls
-f 116 147 51 build
-150 63 def inc(cls): cls.n += 1; return cls.n
-f 151 169 63 inc
-172 83 def __init__(self): P_8.n += 1; type(self).n += 1; self.__class__.n += 1
-f 173 204 83 __init__
-207 53 cls.make = lambda self, x: (type(self).__name__, x)
-f 208 215 53 <lambda>
-218 44 def each(cs): return [c.total for c in cs]
-f 219 231 44 each
-234 77 def f(c): c.n = 9
-f 235 240 77 f
-243 0 
-322 4 count = 0
-324 7 class A_0(P_0): pass
-327 8 class B_0(P_0): pass
-347 9 print(A_0.inc(), A_0.inc(), B_0.inc(), P_0.count, A_0.count, B_0.count, P_0.inc())
-359 14 def setup(cls, v): cls.value = v
-362 15 class A_1(P_1): pass
-365 16 class B_1(P_1): pass
-368 17 A_1.setup(1); B_1.setup(2)
-371 18 print(A_1.value, B_1.value, hasattr(P_1, "value"))
-379 19 P_1.setup(3)
-380 20 class C_1(P_1): pass
-384 21 print(C_1.value, C_1().value, A_1().value)
-392 25 def go(self): type(self).seen = 1; return self.seen
-395 26 class N_2(M_2): pass
-399 27 print(N_2().go(), N_2.seen, hasattr(M_2, "seen"))
+f 57 67 25 go
+70 34 def add(cls, k): cls.items[k] = cls.__name__; cls.total += 1; return cls
+f 71 94 34 add
+97 35 def bump(self): self.__class__.total += 10; type(self).last = "b"
+f 98 113 35 bump
+116 51 def build(cls):
+122 52 cls.fields = [k for k in ("a", "b") if hasattr(cls, k)]
+138 53 cls.make = lambda self, x: (type(self).__name__, x)
+g 143
+144 53 cls.make = lambda self, x: (type(self).__name__, x)
+147 54 return cls
+f 117 148 51 build
+151 63 def inc(cls): cls.n += 1; return cls.n
+f 152 170 63 inc
+173 83 def __init__(self): P_8.n += 1; type(self).n += 1; self.__class__.n += 1
+f 174 205 83 __init__
+208 53 cls.make = lambda self, x: (type(self).__name__, x)
+f 209 216 53 <lambda>
+219 44 def each(cs): return [c.total for c in cs]
+f 220 232 44 each
+235 77 def f(c): c.n = 9
+f 236 241 77 f
+244 0 
+323 4 count = 0
+325 7 class A_0(P_0): pass
+328 8 class B_0(P_0): pass
+348 9 print(A_0.inc(), A_0.inc(), B_0.inc(), P_0.count, A_0.count, B_0.count, P_0.inc())
+360 14 def setup(cls, v): cls.value = v
+363 15 class A_1(P_1): pass
+366 16 class B_1(P_1): pass
+369 17 A_1.setup(1); B_1.setup(2)
+372 18 print(A_1.value, B_1.value, hasattr(P_1, "value"))
+380 19 P_1.setup(3)
+381 20 class C_1(P_1): pass
+385 21 print(C_1.value, C_1().value, A_1().value)
+393 25 def go(self): type(self).seen = 1; return self.seen
+396 26 class N_2(M_2): pass
+400 27 print(N_2().go(), N_2.seen, hasattr(M_2, "seen"))
 407 31 items = {}
 410 32 total = 0
 412 35 def bump(self): self.__class__.total += 10; type(self).last = "b"
@@ -96,13 +96,13 @@ f 235 240 77 f
 620 84 P_8(); print(P_8.n)
 625 88 pass
 628 89 setattr(P_9, "z", 4); print(P_9.z, P_9().z, getattr(P_9, "z"))
-f 244 638 1 <module>
+f 245 638 1 <module>
 642 0 
 g 865
 g 914
-g 977
+g 976
 g 1011
-g 1015
-g 1090
-g 1168
-g 1232
+g 1014
+g 1089
+g 1167
+g 1231

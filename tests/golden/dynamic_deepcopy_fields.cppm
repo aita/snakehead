@@ -31,7 +31,7 @@ struct K : Object {
     Any dyn_attrs_{};
 
     // L8: def __init__(self, a):
-    SNK_SMALL void init_(Any a);
+    SNK_SMALL void init_(Int a);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -44,7 +44,7 @@ struct snk_u_KZd901 : Object {
     Any dyn_attrs_{};
 
     // L8: def __init__(self, a):
-    SNK_SMALL void init_(Any a);
+    SNK_SMALL void init_(Int a);
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -10,6 +10,7 @@
 // and iterators that several threads step.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -32,7 +33,9 @@ export namespace snk::threads_dynamic_shared {
 struct Thing : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    str b{};
     Any dyn_attrs_{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     void trace_fields(py::Tracer& t) const;
 };

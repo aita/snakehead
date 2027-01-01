@@ -1,3 +1,4 @@
+most types are lost here, 2 of the 4 Anys: dynamic_struct_formats.py:48: the items of `(data, bytearray(data))` have no one type known when compiling (parameter data of loose, d)
 dynamic_struct_formats.py:8: FMT: str
 dynamic_struct_formats.py:11: def head(data: bytes) -> tuple[bytes, int]
 dynamic_struct_formats.py:16: def pairs(data: bytes, n: int) -> list[tuple[int, int]]

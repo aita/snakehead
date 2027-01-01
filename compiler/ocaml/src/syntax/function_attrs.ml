@@ -124,24 +124,30 @@ let module_ ~main (m : A.module_) : A.module_ =
             | _ -> ([], s) in
           before @ [ W.map_blocks inside (own_mapped (expr names) s) ] in
       let body = List.concat_map (stmt taken (Hashtbl.create 1)) m.body in
-      let readers = List.filter_map (fun ((f, n), (at : A.loc)) ->
-          if not (List.mem f taken) then None else
-            let k = ref (at.line * 100_000) in
+      let readers = List.concat (List.mapi (fun i ((f, n), (at : A.loc)) ->
+          if not (List.mem f taken) then [] else
+            (* (each in columns of its own, a statement around its expressions: who asks what is at an error's place finds it) *)
+            let k = ref (i * 100 mod A.copy_columns) in
             let loc () = incr k; { at with A.line = 0; end_line = 0; col = !k } in
-            let e desc = A.mk desc (loc ()) and st s = { A.s; sloc = loc () } in
+            let e desc = A.mk desc (loc ()) and st s = let from = loc () in let s = s () in { A.s; sloc = { from with end_col = (loc ()).col } } in
             let name n = e (A.Name n) in
             let arg n = { A.name = n; annotation = Some (name "Any"); aloc = loc () } in
             let no = e (A.Constant (A.Bool false)) and no' = e (A.Constant (A.Bool false)) in
             let message = Printf.sprintf "'function' object has no attribute '%s'" n in
-            let there = [ st (A.Assign ([ name "found" ], name (variable f n))); st (A.If (name "there", [ st (A.Return (Some (e (A.Constant (A.Bool true))))) ], [])); st (A.Return (Some (name "found"))) ] in
-            let absent = [ st (A.If (name "has_other", [ st (A.Return (Some (name "other"))) ], []));
-                           st (A.Raise (Some (e (A.Call (name "AttributeError", [ e (A.Constant (A.Str message)) ], []))), Some (e (A.Constant A.None_)))) ] in
-            Some { A.s = A.FunctionDef {
+            let there () =
+              let first = st (fun () -> A.Assign ([ name "found" ], name (variable f n))) in
+              let asked = st (fun () -> A.If (name "there", [ st (fun () -> A.Return (Some (e (A.Constant (A.Bool true))))) ], [])) in
+              [ first; asked; st (fun () -> A.Return (Some (name "found"))) ] in
+            let absent () =
+              let other = st (fun () -> A.If (name "has_other", [ st (fun () -> A.Return (Some (name "other"))) ], [])) in
+              [ other; st (fun () -> A.Raise (Some (e (A.Call (name "AttributeError", [ e (A.Constant (A.Str message)) ], []))), Some (e (A.Constant A.None_)))) ] in
+            [ st (fun () -> A.FunctionDef {
                 A.fname = reader f n; type_params = []; decorators = []; returns = Some (name "Any"); is_async = false;
                 fargs = { A.posonlyargs = []; args = List.map arg [ "other"; "has_other"; "there" ]; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None;
                           defaults = [ e (A.Constant A.None_); no; no' ] };
-                body = [ st (A.Try (there, [ { A.htype = Some (name "NameError"); hname = None; hbody = absent; hloc = loc () } ], [], [])) ] }; sloc = loc () })
-          (List.sort compare (List.of_seq (Hashtbl.to_seq stored))) in
+                body = [ st (fun () -> let there = there () in
+                              A.Try (there, [ { A.htype = Some (name "NameError"); hname = None; hbody = absent (); hloc = loc () } ], [], [])) ] }) ])
+          (List.sort compare (List.of_seq (Hashtbl.to_seq stored)))) in
       if readers = [] then m
       else
         let rec put = function

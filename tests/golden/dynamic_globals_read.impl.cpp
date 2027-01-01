@@ -32,13 +32,13 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
     Any result = {};
     bool returning = false;  SNK_ROOTS(name, other, has_other, there, result, (Any) tmp_33);
     SNK_TRY {
-        // L22:  count = globals()[case]
+        // L22:
         bool tmp_1 = py::dyn::eq(name, py::box(str("CASES")));  SNK_CHECK_GC(22);
         if (tmp_1) {
-            // L22: obj, count = globals()[case]
+            // L22:
             bool tmp_2 = py::dyn::truth(there);  SNK_CHECK(22);
             if (tmp_2) {
-                // L22:   obj, count = globals()[case]
+                // L22:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
@@ -47,10 +47,13 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L22:
         bool tmp_3 = py::dyn::eq(name, py::box(str("EMPTY")));  SNK_CHECK_GC(22);
         if (tmp_3) {
+            // L22:
             bool tmp_4 = py::dyn::truth(there);  SNK_CHECK(22);
             if (tmp_4) {
+                // L22:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
@@ -59,10 +62,13 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L22:
         bool tmp_5 = py::dyn::eq(name, py::box(str("SMALL")));  SNK_CHECK_GC(22);
         if (tmp_5) {
+            // L22:
             bool tmp_6 = py::dyn::truth(there);  SNK_CHECK(22);
             if (tmp_6) {
+                // L22:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
@@ -71,10 +77,13 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L22:
         bool tmp_7 = py::dyn::eq(name, py::box(str("Shape")));  SNK_CHECK_GC(22);
         if (tmp_7) {
+            // L22:
             bool tmp_8 = py::dyn::truth(there);  SNK_CHECK(22);
             if (tmp_8) {
+                // L22:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
@@ -83,14 +92,18 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L22:
         bool tmp_9 = py::dyn::eq(name, py::box(str("ask")));  SNK_CHECK_GC(22);
         if (tmp_9) {
+            // L22:
             bool tmp_10 = py::dyn::truth(there);  SNK_CHECK(22);
             if (tmp_10) {
+                // L22:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
             }
+            // L22:
             Any tmp_11 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_globals_read::ask>,
                     fn<Any(Any)>>(dynamic_globals_read::ask,
@@ -103,14 +116,18 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L22:
         bool tmp_12 = py::dyn::eq(name, py::box(str("double")));  SNK_CHECK_GC(22);
         if (tmp_12) {
+            // L22:
             bool tmp_13 = py::dyn::truth(there);  SNK_CHECK(22);
             if (tmp_13) {
+                // L22:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
             }
+            // L22:
             Any tmp_14 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_globals_read::double_>,
                     fn<Any(Any)>>(dynamic_globals_read::double_,
@@ -123,30 +140,38 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L22:
         bool tmp_15 = py::dyn::eq(name, py::box(str("later")));  SNK_CHECK_GC(22);
         if (tmp_15) {
+            // L22:
             bool tmp_16 = py::dyn::truth(there);  SNK_CHECK(22);
             if (tmp_16) {
+                // L22:
                 SNK_REQUIRE(py::var_is_set(dynamic_globals_read::snk_h_set_later,
                         py::FaultKind::NameError, "name 'later' is not defined"), 22);  SNK_GC();
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
             }
+            // L22:
             SNK_REQUIRE(py::var_is_set(dynamic_globals_read::snk_h_set_later,
                     py::FaultKind::NameError, "name 'later' is not defined"), 22);  SNK_GC();
-            result = dynamic_globals_read::later;
+            result = py::box(dynamic_globals_read::later);  SNK_KEEP(result); SNK_GC();
             returning = true;
             return;
         }
+        // L22:
         bool tmp_17 = py::dyn::eq(name, py::box(str("run")));  SNK_CHECK_GC(22);
         if (tmp_17) {
+            // L22:
             bool tmp_18 = py::dyn::truth(there);  SNK_CHECK(22);
             if (tmp_18) {
+                // L22:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
             }
+            // L22:
             Any tmp_19 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_globals_read::run>,
                     fn<Any(Any)>>(dynamic_globals_read::run,
@@ -326,6 +351,7 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             value_1 = or_1;
         }
         if (value_1) {
+            // L22:
             Any tmp_33 = py::dyn::add(py::box(str("globals()['")), name);
                     SNK_KEEP(tmp_33); SNK_CHECK_GC(22);
             Any tmp_34 = py::dyn::add(tmp_33, py::box(str("'] is not supported by Snakehead yet")));
@@ -337,16 +363,14 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
     } SNK_END_GUARD  SNK_DROP(there); SNK_PASS();
     if (returning)
         return result;  SNK_DROP(result);
+    // L22:
     bool tmp_35 = py::dyn::truth(has_other);  SNK_DROP(has_other); SNK_CHECK_GC(22);
     if (tmp_35) {
         return other;
     }
+    // L22:
     SNK_RAISE(py::exception_with<KeyError>(name), 22);
 }
-
-}  // namespace snk::dynamic_globals_read
-
-namespace snk::dynamic_globals_read {
 
 // L11: def double(x):
 SNK_SMALL Any double_(Any x)
@@ -383,34 +407,28 @@ Any run(Any cases)
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     Any out_ = py::dyn::unbound();
-    Any case_ = py::dyn::unbound();
-    Any obj = py::dyn::unbound();
-    Any count = py::dyn::unbound();
-    out_ = py::box(list<Any>::to_fill());  SNK_GC_WITH(cases, out_, case_, obj, count);
-    Any _dyn_case_21_4;
-            SNK_ROOTS(cases, out_, case_, obj, count, _dyn_case_21_4, (py::dyn::Loop) loop_1,
-                    (Any) _dyn_global_1, (std::pair<Any, Any>) values_1, (Any) tmp_1, (Any) tmp_2);
+    out_ = py::box(list<Any>::to_fill());  SNK_GC_WITH(cases, out_);
+    Any case_;
+            SNK_ROOTS(cases, out_, case_, (py::dyn::Loop) loop_1, (Any) _dyn_global_1,
+                    (py::shadow::ErasedWide) held, (Any) tmp_1, (Any) tmp_2);
     // L21: for case in cases:
     //          obj, count = globals()[case]
     //          out.append((obj, range(count)))
     py::dyn::Loop loop_1 = py::dyn::loop(cases);  SNK_KEEP(loop_1); SNK_CHECK_GC(21);
-    while (loop_1.next(_dyn_case_21_4)) {  SNK_KEEP(_dyn_case_21_4); SNK_GC_POLL(21);
-        case_ = _dyn_case_21_4;  SNK_KEEP(case_);
+    while (loop_1.next(case_)) {  SNK_KEEP(case_); SNK_GC_POLL(21);
         // L22: obj, count = globals()[case]
         Any _dyn_global_1 = dynamic_globals_read::_dyn_global(case_, Any(), py::box(false),
                 py::box(false));  SNK_KEEP(_dyn_global_1); SNK_CHECK(22);
-        std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(_dyn_global_1, 2));
-                SNK_KEEP(values_1); SNK_CHECK(22);
-        obj = values_1.first;  SNK_KEEP(obj);
-        count = values_1.second;  SNK_KEEP(count);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(_dyn_global_1, 2));  SNK_KEEP(held);
+        auto& [obj, count] = held;  SNK_CHECK(22);
         // L23: out.append((obj, range(count)))
         Any tmp_1 = py::dyn::method_there(site_append_1, out_);  SNK_KEEP(tmp_1); SNK_CHECK(23);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "range", {count});
-                SNK_KEEP(tmp_2); SNK_DROP(_dyn_global_1, values_1); SNK_CHECK(23);
+                SNK_KEEP(tmp_2); SNK_DROP(_dyn_global_1); SNK_CHECK(23);
         py::dyn::callmethod(site_append_2, tmp_1, {py::box(std::pair<Any, Any>{obj, tmp_2})});
                 SNK_DROP(tmp_1, tmp_2); SNK_CHECK(23);
     }
-            SNK_DROP(_dyn_case_21_4, case_, cases, count, loop_1, obj); SNK_CHECK_GC(21);
+            SNK_DROP(case_, cases, loop_1); SNK_CHECK_GC(21);
     return out_;
 }
 
@@ -420,26 +438,20 @@ Any ask(Any name)
     SNK_DEF_RECURSIVE("ask", 27, Any);
 
     static constinit const py::dyn::Site site_args_1{"args"};
-    Any result = {};
-    bool returning = false;  SNK_ROOTS(name, result, (Any) tmp_1);
+    Any result = {};  SNK_ROOTS(name, result, (Any) tmp_1);
     SNK_TRY {
         // L29: return globals()[name]
         Any _dyn_global_1 = dynamic_globals_read::_dyn_global(name, Any(), py::box(false),
                 py::box(false));  SNK_CHECK(29); SNK_GC_WITH(_dyn_global_1);
         result = _dyn_global_1;  SNK_KEEP(result);
-        returning = true;
     } SNK_EXCEPT(KeyError, e) {
-        returning = false;
         // L31: return "KeyError", e.args
         Any tmp_1 = py::box(str("KeyError"));  SNK_KEEP(tmp_1); SNK_GC();
         Any tmp_2 = py::dyn::getattr(site_args_1, py::box(e));  SNK_CHECK(31); SNK_GC_WITH(tmp_2);
         result = py::box(std::pair<Any, Any>{tmp_1, tmp_2});
                 SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
-        returning = true;
-    } SNK_END_GUARD  SNK_DROP(name); SNK_PASS();
-    if (returning)
-        return result;  SNK_DROP(result);
-    return Any();
+    } SNK_END_TRY
+    return result;
 }
 
 // dynamic_globals_read.py's top, which the initialisation runs.
@@ -452,10 +464,6 @@ void snk_h_top()
     dynamic_globals_read::SMALL = py::stored_global<Any>(py::dyn::unbound());
     dynamic_globals_read::CASES = py::stored_global<Any>(py::dyn::unbound());
     dynamic_globals_read::snk_u_Zudyncls_ShapeZd_sides = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_globals_read::later = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_globals_read::snk_h_set_later = false;
-    dynamic_globals_read::name = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_globals_read::snk_h_set_name = false;
 
     // L6: EMPTY = ({}, 20)
     Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(6);
@@ -463,8 +471,8 @@ void snk_h_top()
             py::box(std::pair<Any, Any>{tmp_1, py::box(Int(20))}));  SNK_GC_WITH(tmp_1);
             SNK_ROOTS(tmp_1, (Any) held34, (Any) held34_2, (Any) ask_1, (Any) held35,
                     (Any) held35_2, (Any) held35_3, (Any) held35_4, (Any) held37, (Any) held37_2,
-                    (Any) held37_3, (Any) held37_4, (py::shadow::ErasedWide) held, (Any) name_1,
-                    (Any) _dyn_global_1, (Any) name_2);
+                    (Any) held37_3, (Any) held37_4, (py::shadow::ErasedWide) held, (str) name_1,
+                    (Any) _dyn_global_1, (str) name_2);
     // L7: SMALL = ({"a": 1}, 10)
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(1))});
             SNK_DROP(tmp_1); SNK_CHECK(7); SNK_GC_WITH(tmp_2);
@@ -497,7 +505,7 @@ void snk_h_top()
             SNK_KEEP(held35_4); SNK_CHECK_GC(35);
     py::print_in_turn(held35, held35_2, held35_3, held35_4);
             SNK_DROP(held35_2, held35_3, held35_4, held35); SNK_CHECK_GC(35);
-    dynamic_globals_read::later = py::stored_global<Any>(py::box(Int(5)));  SNK_GC();
+    dynamic_globals_read::later = 5;
     dynamic_globals_read::snk_h_set_later = true;
     // L37: print(ask("later"), globals().get("later"), globals().get("missing"),
     //         globals().get("missing", 3))
@@ -512,22 +520,17 @@ void snk_h_top()
     py::print_in_turn(held37, held37_2, held37_3, held37_4);
             SNK_DROP(held37_2, held37_3, held37, held37_4); SNK_CHECK_GC(37);
     {
-        auto&& held = list<Any>{py::box(str("later")), py::box(str("missing")),
-                py::box(str("EMPTY"))};  SNK_KEEP(held); SNK_GC();
-        for (Any _dyn_name_38_0_item_1 : held) {  SNK_GC_WITH(_dyn_name_38_0_item_1);
-            dynamic_globals_read::_dyn_name_38_0 = _dyn_name_38_0_item_1;  SNK_POLL(38);
-            dynamic_globals_read::snk_h_set_Zudyn_name_38_0 = true;
-            // L38: name
-            Any _dyn_name_38_0_1 = dynamic_globals_read::_dyn_name_38_0;
-            dynamic_globals_read::name = py::stored_global<Any>(_dyn_name_38_0_1);
+        auto&& held = list<str>{"later", "missing", "EMPTY"};  SNK_KEEP(held);
+        for (str name_item_1 : held) {  SNK_GC_WITH(name_item_1);
+            dynamic_globals_read::name = name_item_1;  SNK_POLL(38);
             dynamic_globals_read::snk_h_set_name = true;
             // L39: print(name in globals(), name not in globals())
-            Any name_1 = dynamic_globals_read::name;  SNK_KEEP(name_1);
-            Any _dyn_global_1 = dynamic_globals_read::_dyn_global(name_1, py::box(false),
+            str name_1 = dynamic_globals_read::name;  SNK_KEEP(name_1);
+            Any _dyn_global_1 = dynamic_globals_read::_dyn_global(py::box(name_1), py::box(false),
                     py::box(true), py::box(true));
                     SNK_KEEP(_dyn_global_1); SNK_DROP(name_1); SNK_CHECK(39);
-            Any name_2 = dynamic_globals_read::name;  SNK_KEEP(name_2);
-            Any _dyn_global_2 = dynamic_globals_read::_dyn_global(name_2, py::box(false),
+            str name_2 = dynamic_globals_read::name;  SNK_KEEP(name_2);
+            Any _dyn_global_2 = dynamic_globals_read::_dyn_global(py::box(name_2), py::box(false),
                     py::box(true), py::box(true));  SNK_DROP(name_2); SNK_CHECK(39);
             bool tmp_4 = py::dyn::truth(_dyn_global_2);  SNK_CHECK(39);
             py::print(_dyn_global_1, !tmp_4);  SNK_DROP(_dyn_global_1); SNK_CHECK(39);
@@ -572,12 +575,12 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Shape::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Shape::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Shape, "Shape", "__main__");
+const py::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0, &Shape::descriptor};
+const py::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
+        py::type_id("__main__", "Shape"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shape>};
 // the names of class Shape for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Shape_attrs_[] = {
     {"sides", [](Object* ) -> Any { return dynamic_globals_read::snk_u_Zudyncls_ShapeZd_sides; },
@@ -586,8 +589,7 @@ static const py::dyn::Field snk_dyn_Shape_attrs_[] = {
         &dynamic_globals_read::snk_u_Zudyncls_ShapeZd_sides},
 };
 static const py::dyn::ClassTable snk_dyn_Shape_{&Shape::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_Shape_attrs_, 1, [](Object* o) -> Any* { return &static_cast<Shape*>(o)->dyn_attrs_;
-        }, nullptr, 0,
+        snk_dyn_Shape_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Shape>())); }, "Shape", 0, nullptr, 0,
         &py::dyn::clone_object<Shape>};

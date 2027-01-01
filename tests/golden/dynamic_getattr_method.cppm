@@ -550,6 +550,10 @@ inline Any snk_u_Zudyncls_SubCfgZd_depth{};
 inline bool snk_h_set_Zudyncls_SubCfgZd_depth{};
 inline Any s{};
 inline bool snk_h_set_s{};
+inline Any a{};
+inline bool snk_h_set_a{};
+inline Any b{};
+inline bool snk_h_set_b{};
 inline Cfg* c{};
 inline bool snk_h_set_c{};
 inline Any o{};
@@ -568,10 +572,6 @@ inline W* w2{};
 inline bool snk_h_set_w2{};
 inline list<Any> fs = list<Any>::of_object(nullptr);
 inline bool snk_h_set_fs{};
-inline Lazy* a{};
-inline bool snk_h_set_a{};
-inline Lazy* b{};
-inline bool snk_h_set_b{};
 
 // L122: def attrs(o, names):
 list<Any> attrs(Any o, list<str> names);
@@ -583,6 +583,8 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, r);
     py::trace(tracer, snk_u_Zudyncls_SubCfgZd_depth);
     py::trace(tracer, s);
+    py::trace(tracer, a);
+    py::trace(tracer, b);
     py::trace(tracer, c);
     py::trace(tracer, o);
     py::trace(tracer, f);
@@ -592,8 +594,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, w);
     py::trace(tracer, w2);
     py::trace(tracer, fs);
-    py::trace(tracer, a);
-    py::trace(tracer, b);
 }
 
 // dynamic_getattr_method.py's top, which the initialisation runs.

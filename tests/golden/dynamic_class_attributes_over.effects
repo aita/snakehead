@@ -15,7 +15,7 @@ P.b: noraise; noalloc
 P.m: noraise; noalloc
 of: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 16 runs a dynamic operation, which may do anything
 Set.a: noraise; noalloc
-Set.$set_a: noraise; may allocate: line 26 makes the text it prints, which allocates
+Set.$set_a: noraise; noalloc
 store: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 34 runs a dynamic operation, which may do anything
 Shown.__init__: noraise; noalloc
 Shown.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 37 calls module_of, which runs a dynamic operation, which may do anything (line 49)

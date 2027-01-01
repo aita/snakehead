@@ -58,10 +58,6 @@ inline Any f{};
 inline bool snk_h_set_f{};
 inline Any v{};
 inline bool snk_h_set_v{};
-inline Any _dyn_f_53_0{};
-inline bool snk_h_set_Zudyn_f_53_0{};
-inline Any _dyn_v_54_4{};
-inline bool snk_h_set_Zudyn_v_54_4{};
 
 // L6: def g():
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -132,8 +128,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, f);
     py::trace(tracer, v);
-    py::trace(tracer, _dyn_f_53_0);
-    py::trace(tracer, _dyn_v_54_4);
 }
 
 // dynamic_slices_raise.py's top, which the initialisation runs.
@@ -143,8 +137,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L0: """Values given to a slice by an iterator that raises: its error, and the list as it was."""
-//         def g():
+// L53: for f in (s1, s2, s3, s4):
 void snk_h_start();
 
 }  // namespace snk::dynamic_slices_raise

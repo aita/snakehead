@@ -6,7 +6,7 @@
 setattr(), getattr() and hasattr() with a computed name, vars(o) and o.__dict__, of objects that come in many ways: made there, a
 parameter with or without a hint, `self`, an item of a list of one class or of several, a field, what a function gives, an
 object of a dataclass. The compiler takes the attributes of the classes that such an object may be of for ones that may hold anything,
-and those of every other class for what the program's text shows (Flow.of_any_name, Dynamic.know_names): a class left out by mistake
+and those of every other class for what the program's text shows (docs/design/flow-types.md, 22): a class left out by mistake
 gives another text here, or a TypeError. The names are fields, of one class or of several, methods and new ones. The register VM runs each; with --cpp the
 C++ path too.
 """

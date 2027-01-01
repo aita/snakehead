@@ -295,6 +295,9 @@ struct OrderedDict : DictBase {
     static const py::Descriptor descriptor;
     Any _snk_in_repr{};
 
+    // (object.__str__: its __repr__)
+    str str_();
+
     // L299: def __init__(self, other=None, /, **kwds):
     SNK_SMALL void init_(Any other, dict<str, Any> _dyn_kwds);
 

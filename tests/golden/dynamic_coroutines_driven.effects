@@ -25,7 +25,7 @@ async_generator_asend.throw: may raise TypeError, AttributeError, ValueError, In
 async_generator_asend.close: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 227 runs a dynamic operation, which may do anything
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 104 makes an object of what it stores as Any, which allocates
 [dynamic_coroutines_driven.py]
-Wait.__init__: noraise; noalloc
+Wait.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 9 runs a dynamic operation, which may do anything
 Wait.__await__: noraise; may allocate: line 11 creates a generator, which allocates its frame
 _dyn_co_fibonacci: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 16 is a generator, whose call allocates its frame
 fibonacci: noraise; may allocate: line 16 creates a generator, which allocates its frame

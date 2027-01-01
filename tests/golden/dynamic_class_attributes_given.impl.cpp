@@ -21,9 +21,9 @@ using py::Any, py::Int, py::Object, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_class_attributes_given.py";
 
 // L6: def inc(cls):
-Any P_0::inc()
+Int P_0::inc()
 {
-    SNK_DEF("inc", 6, Any);
+    SNK_DEF("inc", 6, Int);
 
     static constinit const py::dyn::Site site_count_1{"count"};
     static constinit const py::dyn::Site site_count_2{"count"};
@@ -39,34 +39,35 @@ Any P_0::inc()
     // L6: return cls.count
     Any tmp_1 = py::dyn::getattr(site_count_3, py::box(py::type_of(this)));
             SNK_CHECK(6); SNK_GC_WITH(tmp_1);
-    return tmp_1;
+    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_CHECK(6); SNK_GC_WITH(tmp_2);
+    return tmp_2;
 }
 
 // L14: def setup(cls, v):
-SNK_SMALL void P_1::setup(Int v)
+SNK_SMALL void P_1::setup(Any v)
 {
     SNK_DEF("setup", 14, void);
 
     static constinit const py::dyn::Site site_value_1{"value"};  SNK_ROOTS(this, v);
-    py::dyn::setattr(site_value_1, py::box(py::type_of(this)), py::box(v));
-            SNK_DROP(v); SNK_CHECK_GC(14);
+    py::dyn::setattr(site_value_1, py::box(py::type_of(this)), v);  SNK_DROP(v); SNK_CHECK_GC(14);
 }
 
 // L25: def go(self):
-SNK_SMALL Any M_2::go()
+SNK_SMALL Int M_2::go()
 {
-    SNK_DEF("go", 25, Any);
+    SNK_DEF("go", 25, Int);
 
     static constinit const py::dyn::Site site_seen_1{"seen"};
     static constinit const py::dyn::Site site_seen_2{"seen"};  SNK_ROOTS(this);
     py::dyn::setattr(site_seen_1, py::box(py::type_of(this)), py::box(Int(1)));  SNK_CHECK_GC(25);
     // L25: return self.seen
     Any tmp_1 = py::dyn::getattr(site_seen_2, py::box(this));  SNK_CHECK(25); SNK_GC_WITH(tmp_1);
-    return tmp_1;
+    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_CHECK(25); SNK_GC_WITH(tmp_2);
+    return tmp_2;
 }
 
 // L34: def add(cls, k):
-const py::Descriptor* Reg_3::add(str k)
+const py::Descriptor* Reg_3::add(Any k)
 {
     SNK_DEF("add", 34, const py::Descriptor*);
 
@@ -74,14 +75,14 @@ const py::Descriptor* Reg_3::add(str k)
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_total_1{"total"};
     static constinit const py::dyn::Site site_total_2{"total"};
-            SNK_ROOTS(this, k, (Any) tmp_1, (Any) tmp_2, (const py::Descriptor*) object34_50,
+            SNK_ROOTS(this, k, (Any) tmp_1, (const py::Descriptor*) object34_50,
                     (Any) aug_item34_50);
     // L34: cls.items[k] = cls.__name__; cls.total += 1; return cls
     Any tmp_1 = py::dyn::getattr(site_name_1, py::box(py::type_of(this)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
     Any tmp_2 = py::dyn::getattr(site_items_1, py::box(py::type_of(this)));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(34);
-    py::dyn::setitem(tmp_2, py::box(k), tmp_1);  SNK_DROP(k, tmp_1, tmp_2); SNK_CHECK_GC(34);
+            SNK_CHECK(34); SNK_GC_WITH(tmp_2);
+    py::dyn::setitem(tmp_2, k, tmp_1);  SNK_DROP(k, tmp_1); SNK_CHECK(34);
     const py::Descriptor* object34_50 = py::type_of(this);  SNK_KEEP(object34_50);
     Any aug_item34_50 = py::dyn::getattr(site_total_1, py::box(object34_50));
             SNK_KEEP(aug_item34_50); SNK_CHECK_GC(34);
@@ -327,10 +328,10 @@ void snk_h_top()
     dynamic_class_attributes_given::snk_u_Zudyncls_B_0Zd_count =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_attributes_given::snk_h_set_Zudyncls_B_0Zd_count = false;
-            SNK_ROOTS_GROUPS(((py::stack<P_5>) p_5_obj, (Any) held9, (Any) held9_2, (Any) held9_3,
-                    (Any) held9_4, (Any) held9_5, (Any) held9_6, (Any) held9_7, (Any) held18,
+            SNK_ROOTS_GROUPS(((py::stack<P_5>) p_5_obj, (Int) held9, (Int) held9_2, (Int) held9_3,
+                    (Any) held9_4, (Any) held9_5, (Any) held9_6, (Int) held9_7, (Any) held18,
                     (Any) held18_2, (Any) held18_3, (Any) held21, (Any) held21_2, (Any) held21_3,
-                    (Any) held27, (Any) held27_2, (Any) held27_3, (Any) held39, (Any) held39_2,
+                    (Int) held27, (Any) held27_2, (Any) held27_3, (Any) held39, (Any) held39_2,
                     (Any) held39_3, (Any) held39_4, (Any) held39_5, (Any) held40, (Any) held40_2,
                     (Any) held40_3, (Any) held40_4, (Any) held40_5, (Any) held40_6, (Any) held40_7,
                     (Any) held41, (Any) held41_2, (Any) held41_3, (Any) held42, (Any) held42_2,
@@ -344,18 +345,18 @@ void snk_h_top()
                     (Any) held76_2, (Any) held76_3, (Any) held89),
                     ((Any) held89_2, (Any) held89_3));
     // L9: print(A_0.inc(), A_0.inc(), B_0.inc(), P_0.count, A_0.count, B_0.count, P_0.inc())
-    Any held9 = py::class_object<A_0>()->inc();  SNK_KEEP(held9); SNK_CHECK_GC(9);
-    Any held9_2 = py::class_object<A_0>()->inc();  SNK_KEEP(held9_2); SNK_CHECK_GC(9);
-    Any held9_3 = py::class_object<B_0>()->inc();  SNK_KEEP(held9_3); SNK_CHECK_GC(9);
+    Int held9 = py::class_object<A_0>()->inc();  SNK_KEEP(held9); SNK_CHECK_GC(9);
+    Int held9_2 = py::class_object<A_0>()->inc();  SNK_KEEP(held9_2); SNK_CHECK_GC(9);
+    Int held9_3 = py::class_object<B_0>()->inc();  SNK_KEEP(held9_3); SNK_CHECK_GC(9);
     Any held9_4 = py::dyn::getattr(site_count_1, py::box(&P_0::descriptor));
             SNK_KEEP(held9_4); SNK_CHECK_GC(9);
     Any held9_5 = py::dyn::getattr(site_count_2, py::box(&A_0::descriptor));
             SNK_KEEP(held9_5); SNK_CHECK_GC(9);
     Any held9_6 = py::dyn::getattr(site_count_3, py::box(&B_0::descriptor));
             SNK_KEEP(held9_6); SNK_CHECK_GC(9);
-    Any held9_7 = py::class_object<P_0>()->inc();  SNK_KEEP(held9_7); SNK_CHECK_GC(9);
+    Int held9_7 = py::class_object<P_0>()->inc();  SNK_KEEP(held9_7); SNK_CHECK_GC(9);
     py::print_in_turn(held9, held9_2, held9_3, held9_4, held9_5, held9_6, held9_7);
-            SNK_DROP(held9_2, held9_3, held9_4, held9_5, held9_6, held9, held9_7); SNK_CHECK_GC(9);
+            SNK_DROP(held9_4, held9_5, held9_6); SNK_CHECK_GC(9);
     dynamic_class_attributes_given::snk_u_Zudyncls_P_1Zd_value =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_attributes_given::snk_h_set_Zudyncls_P_1Zd_value = false;
@@ -365,8 +366,8 @@ void snk_h_top()
     dynamic_class_attributes_given::snk_u_Zudyncls_B_1Zd_value =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_attributes_given::snk_h_set_Zudyncls_B_1Zd_value = false;
-    py::class_object<A_1>()->setup(1);  SNK_CHECK_GC(17);
-    py::class_object<B_1>()->setup(2);  SNK_CHECK_GC(17);
+    py::class_object<A_1>()->setup(py::box(Int(1)));  SNK_CHECK_GC(17);
+    py::class_object<B_1>()->setup(py::box(Int(2)));  SNK_CHECK_GC(17);
     // L18: print(A_1.value, B_1.value, hasattr(P_1, "value"))
     Any held18 = py::dyn::getattr(site_value_1, py::box(&A_1::descriptor));
             SNK_KEEP(held18); SNK_CHECK_GC(18);
@@ -376,7 +377,7 @@ void snk_h_top()
             SNK_KEEP(held18_3); SNK_CHECK_GC(18);
     py::print_in_turn(held18, held18_2, held18_3);
             SNK_DROP(held18_2, held18_3, held18); SNK_CHECK_GC(18);
-    py::class_object<P_1>()->setup(3);  SNK_CHECK_GC(19);
+    py::class_object<P_1>()->setup(py::box(Int(3)));  SNK_CHECK_GC(19);
     dynamic_class_attributes_given::snk_u_Zudyncls_C_1Zd_value =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_attributes_given::snk_h_set_Zudyncls_C_1Zd_value = false;
@@ -396,13 +397,12 @@ void snk_h_top()
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_attributes_given::snk_h_set_Zudyncls_N_2Zd_seen = false;
     // L27: print(N_2().go(), N_2.seen, hasattr(M_2, "seen"))
-    Any held27 = py::make<N_2>()->go();  SNK_KEEP(held27); SNK_CHECK(27);
+    Int held27 = py::make<N_2>()->go();  SNK_KEEP(held27); SNK_CHECK(27);
     Any held27_2 = py::dyn::getattr(site_seen_1, py::box(&N_2::descriptor));
             SNK_KEEP(held27_2); SNK_CHECK_GC(27);
     Any held27_3 = py::box(py::dyn::hasattr_of(site_seen_2, py::box(&M_2::descriptor)));
             SNK_KEEP(held27_3); SNK_CHECK_GC(27);
-    py::print_in_turn(held27, held27_2, held27_3);
-            SNK_DROP(held27_2, held27_3, held27); SNK_CHECK_GC(27);
+    py::print_in_turn(held27, held27_2, held27_3);  SNK_DROP(held27_2, held27_3); SNK_CHECK_GC(27);
     // L31: items = {}
     Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(31);
     dynamic_class_attributes_given::snk_u_Zudyncls_Reg_3Zd_items = py::stored_global<Any>(tmp_1);
@@ -426,9 +426,9 @@ void snk_h_top()
     dynamic_class_attributes_given::snk_u_Zudyncls_R2_3Zd_last =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_attributes_given::snk_h_set_Zudyncls_R2_3Zd_last = false;
-    py::class_object<R1_3>()->add("a");  SNK_CHECK_GC(38);
-    py::class_object<R1_3>()->add("b");  SNK_CHECK_GC(38);
-    py::class_object<R2_3>()->add("c");  SNK_CHECK_GC(38);
+    py::class_object<R1_3>()->add(py::box(str("a")));  SNK_CHECK_GC(38);
+    py::class_object<R1_3>()->add(py::box(str("b")));  SNK_CHECK_GC(38);
+    py::class_object<R2_3>()->add(py::box(str("c")));  SNK_CHECK_GC(38);
     // L39: print(Reg_3.items, Reg_3.total, R1_3.total, R2_3.total, R1_3().total)
     Any held39 = dynamic_class_attributes_given::snk_u_Zudyncls_Reg_3Zd_items;  SNK_KEEP(held39);
     Any held39_2 = py::dyn::getattr(site_total_1, py::box(&Reg_3::descriptor));
@@ -862,8 +862,8 @@ SNK_CLASS_TABLES(P_9, "P_9", "__main__");
 // the names of class P_0 for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_P_0_methods_[] = {
     {"inc", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<P_0*>(o)->inc(); },
-        true},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<P_0*>(o)->inc()); }, true},
 };
 static const py::dyn::Field snk_dyn_P_0_attrs_[] = {
     {"count",
@@ -911,9 +911,8 @@ static const bool snk_dyn_B_0_registered_ = py::dyn::register_class(&snk_dyn_B_0
 static const py::dyn::Param snk_dyn_P_1_params0_[] = {{"v", 0, false}};
 static const py::dyn::Method snk_dyn_P_1_methods_[] = {
     {"setup", snk_dyn_P_1_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<P_1*>(o)->setup(a0_); return Any(); }, true},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<P_1*>(o)->setup(a[0]);
+        return Any(); }, true},
 };
 static const py::dyn::Field snk_dyn_P_1_attrs_[] = {
     {"value",
@@ -974,7 +973,8 @@ static const bool snk_dyn_C_1_registered_ = py::dyn::register_class(&snk_dyn_C_1
 // the names of class M_2 for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_M_2_methods_[] = {
     {"go", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<M_2*>(o)->go(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<M_2*>(o)->go()); }},
 };
 static const py::dyn::Field snk_dyn_M_2_attrs_[] = {
     {"seen", [](Object* ) -> Any { return dynamic_class_attributes_given::snk_u_Zudyncls_M_2Zd_seen;
@@ -1009,8 +1009,7 @@ static const py::dyn::Param snk_dyn_Reg_3_params0_[] = {{"k", 0, false}};
 static const py::dyn::Method snk_dyn_Reg_3_methods_[] = {
     {"add", snk_dyn_Reg_3_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
-        return Any::of_type(static_cast<Reg_3*>(o)->add(a0_)); }, true},
+         return Any::of_type(static_cast<Reg_3*>(o)->add(a[0])); }, true},
     {"bump", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Reg_3*>(o)->bump();
         return Any(); }},

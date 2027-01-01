@@ -1,3 +1,5 @@
+most types are lost here, 2 of the 4 Anys: dynamic_recursion_displays.py:29: what `n if n % 2 else str(n)` gives has no type known when compiling (result of mixed, parameter out of mixed)
+then here, 2 of the 4 Anys: dynamic_recursion_displays.py:34: unsupported operand types dict[int, Any] and dict[int, int] (result of pairs, parameter d of pairs)
 dynamic_recursion_displays.py:4: def queens(n: int, row: int, cols: list[int]) -> int
 dynamic_recursion_displays.py:7: count: int
 dynamic_recursion_displays.py:13: def walk(n: int, seen: set[int]) -> int

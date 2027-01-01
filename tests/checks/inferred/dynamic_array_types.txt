@@ -1,3 +1,6 @@
+most types are lost here, 4 of the 12 Anys: dynamic_array_types.py:43: what `xs` gives has no type known when compiling (parameter xs of through, x in through, first in through, ...)
+then here, 3 of the 12 Anys: dynamic_array_types.py:50: what `array("d", [1, 2])` gives has no type known when compiling (a in mixed, c in mixed, d in mixed)
+then here, 2 of the 12 Anys: dynamic_array_types.py:72: a tuple[Any, Any, Any, Any, bool] made into an Any would be another object (result of through, result of mixed)
 dynamic_array_types.py:15: def Row.__init__(self: Row, n: int) -> None
 dynamic_array_types.py:16: self.items: array[float]
 dynamic_array_types.py:19: def Row.fill(self: Row, n: int) -> None
