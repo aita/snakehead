@@ -1861,517 +1861,517 @@ l 6258 6259
 6362 2320 self._tail = b""
 6363 2321 self._raw = b""
 6367 2325 def write(self, s: str, /) -> int:
-6374 2326 direct = self._direct
-6376 2327 if direct is not None and direct is self.buffer and self._kept == 0 and not self.line_buffering and not self.write_through:
-6379 2328 chars = _ascii_of(s)
-6383 2329 if chars is not None and lib.file_put_now(direct.raw._file, chars, len(s)):   # (a closed file takes nothing)
-6389 2330 return len(s)
-6393 2331 self._check_closed()
-6396 2332 if not self.buffer.writable():
-6401 2333 raise UnsupportedOperation("not writable")
-6403 2334 text = s
-6404 2335 if self._written_end != "\n" and "\n" in s:
-6405 2336 text = s.replace("\n", self._written_end)
-6409 2337 if self._plain:
-6410 2338 data = text.encode("utf-8")
-6412 2340 data = text.encode(self._codec, self._errors)  # snakehead: ignore[cpython-may-diff]
-6414 2341 if self._mark_due:
-6415 2342 self._mark_due = False
-6416 2343 data = b"\xef\xbb\xbf" + data
-6420 2344 if self._text or self._tail:
-6421 2345 self._enter()
-6422 2346 self._forget()
-6423 2347 _leave(self)
-6426 2348 self.buffer.write(data)
-6429 2349 if self.write_through or (self.line_buffering and ("\n" in s or "\r" in s)):
-6431 2350 self.buffer.flush()
-6434 2351 return len(s)
-6439 2355 def _bytes_read(self) -> int:
-6443 2357 raw = self._raw
-6444 2358 if self._at == 0:
-6445 2359 return 0
-6447 2360 if self._at == len(self._text):
-6448 2361 return len(raw)
-6451 2362 if self._plain and b"\r" not in raw:
-6453 2363 return len(self._text[: self._at].encode("utf-8"))
-6457 2365 low = 1
-6458 2366 high = len(raw)
-6459 2367 while low < high:
-6460 2368 middle = (low + high) // 2
-6465 2369 if self._characters(raw[:middle]) >= self._at:
-6467 2370 high = middle
-6469 2372 low = middle + 1
-6474 2373 if self._translate and raw[low - 1] == 13 and low < len(raw) and raw[low] == 10:
-6478 2374 low += 1
-6481 2375 return low
-6485 2377 def _characters(self, data: bytes) -> int:
-6490 2378 n = lib.sys_utf8_whole(data, len(data)) if self._kind < 2 else len(data)
-6501 2379 text = data[:n].decode(self._codec, self._errors)  # snakehead: ignore[cpython-may-diff]
-6503 2380 return len(text) - text.count("\r\n") if self._translate else len(text)
-6511 2382 def tell(self) -> int:
-6518 2388 self._check_closed()
-6521 2389 if not self.buffer.seekable():
-6526 2390 raise UnsupportedOperation("underlying stream is not seekable")
-6529 2391 if not self._telling:
-6531 2392 raise OSError("telling position disabled by next() call")
-6535 2393 self.flush()
-6536 2394 self._enter()
-6537 2395 try:
-6538 2396 ahead = len(self._tail)
-6539 2397 if self._text:
-6541 2398 ahead += len(self._raw) - self._bytes_read()
-6546 2399 return self.buffer.tell() - ahead
-l 6538 6550
-6551 2401 _leave(self)
-l 6551 6552
-6553 2395 try:
-6575 2403 def seek(self, cookie: int, whence: int = 0, /) -> int:
-6581 2423 self._check_closed()
-6584 2424 if not self.buffer.seekable():
-6589 2425 raise UnsupportedOperation("underlying stream is not seekable")
-6592 2426 if whence == 1:
-6593 2427 if cookie != 0:
-6595 2428 raise UnsupportedOperation("can't do nonzero cur-relative seeks")
-6598 2429 cookie = self.tell()
-6599 2430 elif whence == 2:
-6600 2431 if cookie != 0:
-6602 2432 raise UnsupportedOperation("can't do nonzero end-relative seeks")
-6605 2433 self.flush()
-6606 2434 end = self._go(0, 2)
-6607 2435 self._mark_due = self._kind == 1 and end == 0
-6608 2436 return end
-6609 2437 elif whence != 0:
-6611 2438 raise ValueError(f"invalid whence ({whence}, should be 0, 1 or 2)")
-6616 2439 if cookie < 0:
-6618 2440 raise ValueError(f"negative seek position {cookie}")
-6621 2441 self.flush()
-6622 2442 self._go(cookie, 0)
-6623 2443 self._starting = self._kind == 1 and cookie == 0
-6625 2444 self._mark_due = self._starting
-6626 2445 return cookie
-6630 2447 def _go(self, offset: int, whence: int) -> int:
-6636 2448 self._enter()
-6637 2449 try:
-6638 2450 self._forget()
-6640 2451 return self.buffer.seek(offset, whence)
-l 6638 6644
-6645 2453 _leave(self)
-l 6645 6646
-6647 2449 try:
-6651 2455 def truncate(self, pos: int | None = None, /) -> int:
-6657 2456 self.flush()
-6659 2457 return self.buffer.truncate(pos)
-6666 2308 def __next__(self) -> str:
-6678 63 def _room(n: int, /) -> bytes:
-6685 69 def _give_back(data: bytes, /) -> None:
-6693 75 def _put(to: bytearray, data: bytes, start: int, n: int, /) -> None:
-6701 81 def _ascii_of(text: str, /) -> Annotated[ffi.CData, "char *"] | None:
-6708 87 def _request_collection() -> None:
-6715 93 def _claim(file: IOBase) -> bool:
-6723 99 def _leave(file: IOBase) -> None: ...
-6729 105 def _claim_now(file: IOBase) -> bool: ...
-6735 109 def _leave_now(file: IOBase) -> None: ...
-6742 424 def _open_path(path: str, flags: int, closefd: bool) -> tuple[int, int]:
-6746 426 if not closefd:
-6748 427 raise ValueError("Cannot use closefd=False with file name")
-6752 428 name = encode_path(path)
-6753 429 fd = lib.sys_open(name, flags)
-6756 430 while fd == EINTR:
-6757 431 check_signals()
-6758 432 fd = lib.sys_open(name, flags)
-6763 433 if fd < 0:
-6765 434 raise path_error(fd, path)
-6768 435 r = lib.sys_look(fd)
-6770 436 if r < 0:
-6771 437 lib.sys_close(fd)
-6773 438 raise path_error(r, path)
-6776 439 return fd, r
-6780 447 def _checked_descriptor(fd: int) -> tuple[int, int]:
-6784 448 if fd == _NO_DESCRIPTOR:
-6785 449 return -1, 1
-6787 450 if fd < 0:
-6789 451 raise ValueError("negative file descriptor")
-6792 452 r = lib.sys_look(fd)
-6794 453 if r < 0:
-6796 454 raise os_error(r)
-6799 455 return fd, r
-6803 458 def _name_of(file: str | PathLike | int) -> str | int:
-6806 459 if isinstance(file, int):
-6807 460 return file
-6809 461 return fspath(file)
-6817 1704 def _codec_kind(encoding: str) -> int:
-6821 1707 if encoding.lower().replace("-", "_").replace(" ", "_") == "utf_8_sig":
-6822 1708 return 1
-6826 1710 return 0 if len("\xe9".encode(encoding, "replace")) == 2 else 2  # snakehead: ignore[cpython-may-diff]
-6831 1717 def _open_kept_output() -> int: ...
-6837 1721 def _close_kept_output(number: int, /) -> None: ...
-6843 1725 def _take_kept_output(number: int, /) -> str: ...
-6851 1729 def _push_output(which: int, to: int, /) -> None:
-6857 1735 def _pop_output(which: int, to: int, /) -> None: ...
-6863 1896 def _line_ends(text: str) -> int:
-6865 1897 crs = text.count("\r")
-6866 1898 if crs == 0:
-6867 1899 return _LF if "\n" in text else 0
-6869 1900 crlfs = text.count("\r\n")
-6870 1901 seen = _CRLF if crlfs > 0 else 0
-6871 1902 if crs > crlfs:
-6872 1903 seen |= _CR
-6874 1904 if text.count("\n") > crlfs:
-6875 1905 seen |= _LF
-6877 1906 return seen
-6881 1909 def _shown_line_ends(seen: int) -> str | None:
-6885 1910 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
-6895 1911 if not found:
-6896 1912 return None
-6898 1913 if len(found) > 1:
-6901 1915 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-6908 1916 return found[0]
-6914 1919 def _check_newline(newline: str | None) -> None:
-6918 1920 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-6921 1921 raise ValueError(f"illegal newline value: {newline}")
-6928 2672 def _write_output(which: int, data: bytes, /) -> int:
-6934 2678 def _flush_output(which: int, /) -> int: ...
-6941 2682 def _output_lines(which: int, on: bool, /) -> None:
-6950 2726 def _ignored(file: str, e: OSError) -> None:
-6957 2729 _sys_stderr().write(f"Exception ignored while finalizing file {file}:\n{type(e).__name__}: {e}\n")
-6971 2760 def _sys_stderr() -> TextIOWrapper:
-6975 2763 made = _stderr
-6976 2764 if made is not None:
-6977 2765 return made
-6980 2766 f = TextIOWrapper(_Standard(2), errors="backslashreplace", line_buffering=True)
-6984 2767 f.mode = "w"
-6985 2768 _stderr = f
-6986 2769 return f
-6994 2850 def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
-7000 2851 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-7002 2852 if "+" in mode:
-7003 2853 try:
-7005 2854 return BufferedRandom(raw, size)
-l 7004 7009
-7011 2856 raw.close()   # (a pipe: not seekable)
-7013 2857 raise
-l 7010 7014
-7015 2853 try:
-7019 2858 if "r" in mode:
-7021 2859 return BufferedReader(raw, size)
-7027 2860 return BufferedWriter(raw, size)
-7040 2876 def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None, errors: str | None,
-7048 2879 for i, c in enumerate(mode):
-7058 2880 if c not in "rwxabt+" or c in mode[:i]:
-7060 2881 raise ValueError(f"invalid mode: {mode!r}")
-7066 2882 binary = "b" in mode
-7067 2883 if binary and "t" in mode:
-7069 2884 raise ValueError("can't have text and binary mode at once")
-7074 2885 if len([c for c in mode if c in "rwxa"]) > 1:
-7085 2886 raise ValueError("must have exactly one of create/read/write/append mode")
-7088 2887 if binary and encoding is not None:
-7090 2888 raise ValueError("binary mode doesn't take an encoding argument")
-7093 2889 if binary and errors is not None:
-7095 2890 raise ValueError("binary mode doesn't take an errors argument")
-7098 2891 if binary and newline is not None:
-7100 2892 raise ValueError("binary mode doesn't take a newline argument")
-7103 2893 if buffering == 0 and not binary:
-7105 2894 raise ValueError("can't have unbuffered text I/O")
-7108 2895 raw = FileIO(file, mode.replace("t", ""), closefd)
-7110 2896 if buffering == 0:
-7111 2897 return raw
-7114 2898 if not binary:
-7117 2899 line_buffering = buffering == 1 or (buffering < 0 and raw._waits != 0 and raw.isatty())
-7131 2900 try:
-7134 2901 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
-l 7132 7140
-7141 2903 raw.close()
-7143 2904 raise
-l 7141 7144
-7145 2905 f.mode = mode
-7146 2906 return f
-7150 2907 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-7152 2908 if "+" in mode:
-7154 2909 return BufferedRandom(raw, size)
-7159 2910 if "r" in mode:
-7161 2911 return BufferedReader(raw, size)
-7168 2912 return BufferedWriter(raw, size)
-7197 2942 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-7206 2965 if closefd and isinstance(file, str):
-7209 2966 return open_dynamic(file, mode, buffering, encoding, errors, newline)
-7217 2967 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
-7224 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-7226 2721 _stdin: TextIOWrapper | None = None
-7227 2722 _stdout: TextIOWrapper | None = None
-7228 2723 _stderr: TextIOWrapper | None = None
-7230 2774 _stdout_now: TextIOBase | None = None
-7231 2775 _stderr_now: TextIOBase | None = None
-7236 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7628
-7629 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7631
-7632 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7634
-7635 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7637
-7638 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7640
-7641 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7643
-7644 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7646
-7647 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7649
-7650 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7652
-7653 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7658
-7659 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7661
-7662 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7667
-7668 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7695
-7696 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7701
-7702 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7705
-7706 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7711
-7712 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7717
-7718 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7724
-7725 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7728
-7729 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7731
-7732 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7734
-7735 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7737
-7738 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7740
-7741 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7746
-7747 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7752
-7753 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7759
-7760 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7764
-7765 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7777
-7778 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7792
-7793 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7798
-7799 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7802
-7803 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7829
-7830 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7838
-7839 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7841
-7842 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7844
-7845 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7847
-7848 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7850
-7851 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7853
-7854 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7856
-7857 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7859
-7860 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7862
-7863 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7865
-7866 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7871
-7872 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7874
-7875 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7880
-7881 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7886
-7887 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7889
-7890 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7893
-7894 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7897
-7898 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7934
-7935 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7939
-7940 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7942
-7943 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7945
-7946 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7948
-7949 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7951
-7952 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7954
-7955 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7957
-7958 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7960
-7961 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7998
-7999 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8004
-8005 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8007
-8008 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8010
-8011 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8013
-8014 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8016
-8017 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8022
-8023 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8026
-8027 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8032
-8033 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8037
-8038 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8043
-8044 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8049
-8050 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8052
-8053 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8080
-8081 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8086
-8087 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8089
-8090 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8092
-8093 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8095
-8096 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8099
-8100 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8105
-8106 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8108
-8109 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8141
-8142 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8147
-8148 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8150
-8151 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8153
-8154 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8156
-8157 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8159
-8160 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8165
-8166 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8169
-8170 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8175
-8176 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8180
-8181 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8186
-8187 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8190
-8191 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8196
-8197 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8199
-8200 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8232
-8233 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8238
-8239 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8242
-8243 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8247
-8248 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8253
-8254 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8259
-8260 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8263
-8264 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8266
-8267 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8269
-8270 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8272
-8273 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8275
-8276 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8281
-8282 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8286
-8287 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8293
-8294 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8298
-8299 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8350
-8351 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8367
-8368 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8370
-8371 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8375
-8376 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8378
-8379 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8387
-8388 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8390
-8391 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8393
-8394 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8396
-8397 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8399
-8400 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8402
-8403 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8405
-8406 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8408
-8409 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8414
-8415 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8419
-8420 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8422
-8423 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8425
-8426 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8429
-8430 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8432
-8433 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8438
-8439 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8444
-8445 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8492
-8493 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8496
-8497 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8499
-8500 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8502
-8503 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8505
-8506 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8509
-8510 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6375 2326 direct = self._direct
+6377 2327 if direct is not None and direct is self.buffer and self._kept == 0 and not self.line_buffering and not self.write_through:
+6380 2328 chars = _ascii_of(s)
+6384 2329 if chars is not None and lib.file_put_now(direct.raw._file, chars, len(s)):   # (a closed file takes nothing)
+6390 2330 return len(s)
+6394 2331 self._check_closed()
+6397 2332 if not self.buffer.writable():
+6402 2333 raise UnsupportedOperation("not writable")
+6404 2334 text = s
+6405 2335 if self._written_end != "\n" and "\n" in s:
+6406 2336 text = s.replace("\n", self._written_end)
+6410 2337 if self._plain:
+6411 2338 data = text.encode("utf-8")
+6413 2340 data = text.encode(self._codec, self._errors)  # snakehead: ignore[cpython-may-diff]
+6415 2341 if self._mark_due:
+6416 2342 self._mark_due = False
+6417 2343 data = b"\xef\xbb\xbf" + data
+6421 2344 if self._text or self._tail:
+6422 2345 self._enter()
+6423 2346 self._forget()
+6424 2347 _leave(self)
+6427 2348 self.buffer.write(data)
+6430 2349 if self.write_through or (self.line_buffering and ("\n" in s or "\r" in s)):
+6432 2350 self.buffer.flush()
+6435 2351 return len(s)
+6440 2355 def _bytes_read(self) -> int:
+6444 2357 raw = self._raw
+6445 2358 if self._at == 0:
+6446 2359 return 0
+6448 2360 if self._at == len(self._text):
+6449 2361 return len(raw)
+6452 2362 if self._plain and b"\r" not in raw:
+6454 2363 return len(self._text[: self._at].encode("utf-8"))
+6458 2365 low = 1
+6459 2366 high = len(raw)
+6460 2367 while low < high:
+6461 2368 middle = (low + high) // 2
+6466 2369 if self._characters(raw[:middle]) >= self._at:
+6468 2370 high = middle
+6470 2372 low = middle + 1
+6475 2373 if self._translate and raw[low - 1] == 13 and low < len(raw) and raw[low] == 10:
+6479 2374 low += 1
+6482 2375 return low
+6486 2377 def _characters(self, data: bytes) -> int:
+6491 2378 n = lib.sys_utf8_whole(data, len(data)) if self._kind < 2 else len(data)
+6502 2379 text = data[:n].decode(self._codec, self._errors)  # snakehead: ignore[cpython-may-diff]
+6504 2380 return len(text) - text.count("\r\n") if self._translate else len(text)
+6512 2382 def tell(self) -> int:
+6519 2388 self._check_closed()
+6522 2389 if not self.buffer.seekable():
+6527 2390 raise UnsupportedOperation("underlying stream is not seekable")
+6530 2391 if not self._telling:
+6532 2392 raise OSError("telling position disabled by next() call")
+6536 2393 self.flush()
+6537 2394 self._enter()
+6538 2395 try:
+6539 2396 ahead = len(self._tail)
+6540 2397 if self._text:
+6542 2398 ahead += len(self._raw) - self._bytes_read()
+6547 2399 return self.buffer.tell() - ahead
+l 6539 6551
+6552 2401 _leave(self)
+l 6552 6553
+6554 2395 try:
+6576 2403 def seek(self, cookie: int, whence: int = 0, /) -> int:
+6582 2423 self._check_closed()
+6585 2424 if not self.buffer.seekable():
+6590 2425 raise UnsupportedOperation("underlying stream is not seekable")
+6593 2426 if whence == 1:
+6594 2427 if cookie != 0:
+6596 2428 raise UnsupportedOperation("can't do nonzero cur-relative seeks")
+6599 2429 cookie = self.tell()
+6600 2430 elif whence == 2:
+6601 2431 if cookie != 0:
+6603 2432 raise UnsupportedOperation("can't do nonzero end-relative seeks")
+6606 2433 self.flush()
+6607 2434 end = self._go(0, 2)
+6608 2435 self._mark_due = self._kind == 1 and end == 0
+6609 2436 return end
+6610 2437 elif whence != 0:
+6612 2438 raise ValueError(f"invalid whence ({whence}, should be 0, 1 or 2)")
+6617 2439 if cookie < 0:
+6619 2440 raise ValueError(f"negative seek position {cookie}")
+6622 2441 self.flush()
+6623 2442 self._go(cookie, 0)
+6624 2443 self._starting = self._kind == 1 and cookie == 0
+6626 2444 self._mark_due = self._starting
+6627 2445 return cookie
+6631 2447 def _go(self, offset: int, whence: int) -> int:
+6637 2448 self._enter()
+6638 2449 try:
+6639 2450 self._forget()
+6641 2451 return self.buffer.seek(offset, whence)
+l 6639 6645
+6646 2453 _leave(self)
+l 6646 6647
+6648 2449 try:
+6652 2455 def truncate(self, pos: int | None = None, /) -> int:
+6658 2456 self.flush()
+6660 2457 return self.buffer.truncate(pos)
+6667 2308 def __next__(self) -> str:
+6679 63 def _room(n: int, /) -> bytes:
+6686 69 def _give_back(data: bytes, /) -> None:
+6694 75 def _put(to: bytearray, data: bytes, start: int, n: int, /) -> None:
+6702 81 def _ascii_of(text: str, /) -> Annotated[ffi.CData, "char *"] | None:
+6709 87 def _request_collection() -> None:
+6716 93 def _claim(file: IOBase) -> bool:
+6724 99 def _leave(file: IOBase) -> None: ...
+6730 105 def _claim_now(file: IOBase) -> bool: ...
+6736 109 def _leave_now(file: IOBase) -> None: ...
+6743 424 def _open_path(path: str, flags: int, closefd: bool) -> tuple[int, int]:
+6747 426 if not closefd:
+6749 427 raise ValueError("Cannot use closefd=False with file name")
+6753 428 name = encode_path(path)
+6754 429 fd = lib.sys_open(name, flags)
+6757 430 while fd == EINTR:
+6758 431 check_signals()
+6759 432 fd = lib.sys_open(name, flags)
+6764 433 if fd < 0:
+6766 434 raise path_error(fd, path)
+6769 435 r = lib.sys_look(fd)
+6771 436 if r < 0:
+6772 437 lib.sys_close(fd)
+6774 438 raise path_error(r, path)
+6777 439 return fd, r
+6781 447 def _checked_descriptor(fd: int) -> tuple[int, int]:
+6785 448 if fd == _NO_DESCRIPTOR:
+6786 449 return -1, 1
+6788 450 if fd < 0:
+6790 451 raise ValueError("negative file descriptor")
+6793 452 r = lib.sys_look(fd)
+6795 453 if r < 0:
+6797 454 raise os_error(r)
+6800 455 return fd, r
+6804 458 def _name_of(file: str | PathLike | int) -> str | int:
+6807 459 if isinstance(file, int):
+6808 460 return file
+6810 461 return fspath(file)
+6818 1704 def _codec_kind(encoding: str) -> int:
+6822 1707 if encoding.lower().replace("-", "_").replace(" ", "_") == "utf_8_sig":
+6823 1708 return 1
+6827 1710 return 0 if len("\xe9".encode(encoding, "replace")) == 2 else 2  # snakehead: ignore[cpython-may-diff]
+6832 1717 def _open_kept_output() -> int: ...
+6838 1721 def _close_kept_output(number: int, /) -> None: ...
+6844 1725 def _take_kept_output(number: int, /) -> str: ...
+6852 1729 def _push_output(which: int, to: int, /) -> None:
+6858 1735 def _pop_output(which: int, to: int, /) -> None: ...
+6864 1896 def _line_ends(text: str) -> int:
+6866 1897 crs = text.count("\r")
+6867 1898 if crs == 0:
+6868 1899 return _LF if "\n" in text else 0
+6870 1900 crlfs = text.count("\r\n")
+6871 1901 seen = _CRLF if crlfs > 0 else 0
+6872 1902 if crs > crlfs:
+6873 1903 seen |= _CR
+6875 1904 if text.count("\n") > crlfs:
+6876 1905 seen |= _LF
+6878 1906 return seen
+6882 1909 def _shown_line_ends(seen: int) -> str | None:
+6886 1910 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
+6896 1911 if not found:
+6897 1912 return None
+6899 1913 if len(found) > 1:
+6902 1915 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+6909 1916 return found[0]
+6915 1919 def _check_newline(newline: str | None) -> None:
+6919 1920 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+6922 1921 raise ValueError(f"illegal newline value: {newline}")
+6929 2672 def _write_output(which: int, data: bytes, /) -> int:
+6935 2678 def _flush_output(which: int, /) -> int: ...
+6942 2682 def _output_lines(which: int, on: bool, /) -> None:
+6951 2726 def _ignored(file: str, e: OSError) -> None:
+6958 2729 _sys_stderr().write(f"Exception ignored while finalizing file {file}:\n{type(e).__name__}: {e}\n")
+6972 2760 def _sys_stderr() -> TextIOWrapper:
+6976 2763 made = _stderr
+6977 2764 if made is not None:
+6978 2765 return made
+6981 2766 f = TextIOWrapper(_Standard(2), errors="backslashreplace", line_buffering=True)
+6985 2767 f.mode = "w"
+6986 2768 _stderr = f
+6987 2769 return f
+6995 2850 def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
+7001 2851 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+7003 2852 if "+" in mode:
+7004 2853 try:
+7006 2854 return BufferedRandom(raw, size)
+l 7005 7010
+7012 2856 raw.close()   # (a pipe: not seekable)
+7014 2857 raise
+l 7011 7015
+7016 2853 try:
+7020 2858 if "r" in mode:
+7022 2859 return BufferedReader(raw, size)
+7028 2860 return BufferedWriter(raw, size)
+7041 2876 def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None, errors: str | None,
+7049 2879 for i, c in enumerate(mode):
+7059 2880 if c not in "rwxabt+" or c in mode[:i]:
+7061 2881 raise ValueError(f"invalid mode: {mode!r}")
+7067 2882 binary = "b" in mode
+7068 2883 if binary and "t" in mode:
+7070 2884 raise ValueError("can't have text and binary mode at once")
+7075 2885 if len([c for c in mode if c in "rwxa"]) > 1:
+7086 2886 raise ValueError("must have exactly one of create/read/write/append mode")
+7089 2887 if binary and encoding is not None:
+7091 2888 raise ValueError("binary mode doesn't take an encoding argument")
+7094 2889 if binary and errors is not None:
+7096 2890 raise ValueError("binary mode doesn't take an errors argument")
+7099 2891 if binary and newline is not None:
+7101 2892 raise ValueError("binary mode doesn't take a newline argument")
+7104 2893 if buffering == 0 and not binary:
+7106 2894 raise ValueError("can't have unbuffered text I/O")
+7109 2895 raw = FileIO(file, mode.replace("t", ""), closefd)
+7111 2896 if buffering == 0:
+7112 2897 return raw
+7115 2898 if not binary:
+7118 2899 line_buffering = buffering == 1 or (buffering < 0 and raw._waits != 0 and raw.isatty())
+7132 2900 try:
+7135 2901 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
+l 7133 7141
+7142 2903 raw.close()
+7144 2904 raise
+l 7142 7145
+7146 2905 f.mode = mode
+7147 2906 return f
+7151 2907 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+7153 2908 if "+" in mode:
+7155 2909 return BufferedRandom(raw, size)
+7160 2910 if "r" in mode:
+7162 2911 return BufferedReader(raw, size)
+7169 2912 return BufferedWriter(raw, size)
+7198 2942 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+7207 2965 if closefd and isinstance(file, str):
+7210 2966 return open_dynamic(file, mode, buffering, encoding, errors, newline)
+7218 2967 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
+7225 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+7227 2721 _stdin: TextIOWrapper | None = None
+7228 2722 _stdout: TextIOWrapper | None = None
+7229 2723 _stderr: TextIOWrapper | None = None
+7231 2774 _stdout_now: TextIOBase | None = None
+7232 2775 _stderr_now: TextIOBase | None = None
+7237 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7629
+7630 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7632
+7633 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7635
+7636 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7638
+7639 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7641
+7642 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7644
+7645 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7647
+7648 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7650
+7651 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7653
+7654 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7659
+7660 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7662
+7663 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7668
+7669 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7696
+7697 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7702
+7703 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7706
+7707 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7712
+7713 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7718
+7719 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7725
+7726 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7729
+7730 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7732
+7733 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7735
+7736 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7738
+7739 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7741
+7742 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7747
+7748 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7753
+7754 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7760
+7761 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7765
+7766 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7778
+7779 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7793
+7794 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7799
+7800 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7803
+7804 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7830
+7831 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7839
+7840 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7842
+7843 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7845
+7846 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7848
+7849 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7851
+7852 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7854
+7855 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7857
+7858 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7860
+7861 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7863
+7864 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7866
+7867 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7872
+7873 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7875
+7876 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7881
+7882 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7887
+7888 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7890
+7891 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7894
+7895 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7898
+7899 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7935
+7936 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7940
+7941 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7943
+7944 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7946
+7947 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7949
+7950 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7952
+7953 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7955
+7956 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7958
+7959 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7961
+7962 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7999
+8000 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8005
+8006 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8008
+8009 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8011
+8012 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8014
+8015 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8017
+8018 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8023
+8024 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8027
+8028 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8033
+8034 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8038
+8039 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8044
+8045 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8050
+8051 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8053
+8054 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8081
+8082 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8087
+8088 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8090
+8091 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8093
+8094 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8096
+8097 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8100
+8101 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8106
+8107 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8109
+8110 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8142
+8143 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8148
+8149 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8151
+8152 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8154
+8155 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8157
+8158 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8160
+8161 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8166
+8167 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8170
+8171 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8176
+8177 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8181
+8182 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8187
+8188 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8191
+8192 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8197
+8198 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8200
+8201 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8233
+8234 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8239
+8240 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8243
+8244 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8248
+8249 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8254
+8255 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8260
+8261 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8264
+8265 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8267
+8268 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8270
+8271 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8273
+8274 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8276
+8277 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8282
+8283 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8287
+8288 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8294
+8295 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8299
+8300 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8351
+8352 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8368
+8369 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8371
+8372 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8376
+8377 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8379
+8380 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8388
+8389 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8391
+8392 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8394
+8395 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8397
+8398 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8400
+8401 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8403
+8404 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8406
+8407 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8409
+8410 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8415
+8416 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8420
+8421 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8423
+8424 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8426
+8427 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8430
+8431 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8433
+8434 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8439
+8440 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8445
+8446 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8493
+8494 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8497
+8498 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8500
+8501 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8503
+8504 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8506
+8507 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8510
+8511 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file time.cppm ../../stdlib/time.py
 41 41 def monotonic() -> float:
 51 59 def time() -> float:
@@ -3301,25 +3301,25 @@ file _dyn_enums_snakehead_sockets.cppm <snakehead_sockets.py> (its Enums in dyna
 34 32 
 file _dyn_enums_snakehead_sockets.impl.cpp <snakehead_sockets.py> (its Enums in dynamic code)
 25 1 # snakehead: dynamic
-29 0 
-43 25 
-85 26 
-105 27 
-125 28 
-145 29 
-172 32 
-180 33 
-199 34 
-218 35 
-236 36 
-254 37 
-274 38 
-294 39 
-312 315 
-315 310 
-337 319 
-f 26 393 1 <module>
-397 1 # snakehead: dynamic
+30 0 
+44 25 
+86 26 
+106 27 
+126 28 
+146 29 
+173 32 
+181 33 
+200 34 
+219 35 
+237 36 
+255 37 
+275 38 
+295 39 
+313 315 
+316 310 
+338 319 
+f 26 394 1 <module>
+398 1 # snakehead: dynamic
 file gc.cppm ../../stdlib/gc.py
 file gc.impl.cpp ../../stdlib/gc.py
 32 19 def _collect() -> None: ...
@@ -5521,78 +5521,78 @@ f 90 118 84 shortname
 146 69 
 f 122 150 88 longname
 157 218 
-162 219 
-f 158 165 218 _own_Purpose
-172 1 # snakehead: dynamic
-176 0 
-207 32 
-463 33 
-480 34 
-499 35 
-518 36 
-537 37 
-556 38 
-582 41 
-590 42 
-609 43 
-626 44 
-643 45 
-660 46 
-677 47 
-694 48 
-716 51 
-724 52 
-741 53 
-759 54 
-786 57 
-794 58 
-814 59 
-835 60 
-856 61 
-878 62 
-898 63 
-920 64 
-942 65 
-962 66 
-1005 69 
-1012 72 
-1029 73 
-1073 104 
-1081 105 
-1104 106 
-1127 107 
-1150 108 
-1173 109 
-1196 110 
-1219 111 
-1242 112 
-1265 113 
-1288 114 
-1311 115 
-1334 116 
-1357 117 
-1380 118 
-1403 119 
-1426 120 
-1449 121 
-1472 122 
-1495 123 
-1518 124 
-1541 125 
-1564 126 
-1587 127 
-1610 128 
-1633 129 
-1656 130 
-1679 131 
-1702 181 
-1742 190 
-1781 199 
-1801 208 
-1863 217 
-1877 226 
-f 173 2172 1 <module>
-2176 1 # snakehead: dynamic
+163 219 
+f 158 166 218 _own_Purpose
+173 1 # snakehead: dynamic
+178 0 
+209 32 
+465 33 
+482 34 
+501 35 
+520 36 
+539 37 
+558 38 
+584 41 
+592 42 
+611 43 
+628 44 
+645 45 
+662 46 
+679 47 
+696 48 
+718 51 
+726 52 
+743 53 
+761 54 
+788 57 
+796 58 
+816 59 
+837 60 
+858 61 
+880 62 
+900 63 
+922 64 
+944 65 
+964 66 
+1007 69 
+1014 72 
+1031 73 
+1075 104 
+1083 105 
+1106 106 
+1129 107 
+1152 108 
+1175 109 
+1198 110 
+1221 111 
+1244 112 
+1267 113 
+1290 114 
+1313 115 
+1336 116 
+1359 117 
+1382 118 
+1405 119 
+1428 120 
+1451 121 
+1474 122 
+1497 123 
+1520 124 
+1543 125 
+1566 126 
+1589 127 
+1612 128 
+1635 129 
+1658 130 
+1681 131 
+1704 181 
+1744 190 
+1783 199 
+1803 208 
+1865 217 
+1879 226 
+f 174 2174 1 <module>
+2178 1 # snakehead: dynamic
 file math.cppm ../../stdlib/math.py
 72 399 def floor(x: int | float, /) -> int:
 76 404 if isinstance(x, int):
@@ -8397,328 +8397,328 @@ f 42 69 96 file
 88 110 return s.replace("] sslv3 alert", "] ssl/tls alert")   # (OpenSSL 3.2 changed it)
 f 74 89 106 text
 92 113 def show(f, *args, **kwargs):
-108 114 try:
-110 115 print("ok", f(*args, **kwargs))
-l 109 113
-116 117 print(type(e).__name__, e.args[0], text(e), getattr(e, "library", None), getattr(e, "reason", None))
-l 114 127
-129 119 print(type(e).__name__, e.errno, e.strerror)
-l 128 136
-138 121 print(type(e).__name__, e)
-l 137 153
-f 93 154 113 show
-156 153 show(s.load_cert_chain, locked, password=lambda: b"secret")
-f 157 161 153 <lambda>
-164 124 def contexts():
-215 125 c = ssl.create_default_context()
-220 126 print(repr(c.verify_mode), c.check_hostname, repr(c.protocol), repr(c.minimum_version), repr(c.maximum_version))
-240 127 print(c.verify_flags == ssl.VERIFY_X509_STRICT | ssl.VERIFY_X509_PARTIAL_CHAIN | ssl.VERIFY_X509_TRUSTED_FIRST, c.options & ssl.OP_NO_SSLv3 != 0, hex(c.options))
-249 128 show(setattr, c, "verify_mode", ssl.CERT_NONE)
-g 256
-257 128 show(setattr, c, "verify_mode", ssl.CERT_NONE)
-260 129 c.check_hostname = False
-261 130 c.verify_mode = ssl.CERT_NONE
-263 131 print(repr(c.verify_mode))
-268 132 c.check_hostname = True
-271 133 print(repr(c.verify_mode), c.post_handshake_auth, c.num_tickets, c.security_level, c.hostname_checks_common_name)
-281 134 c.maximum_version = ssl.TLSVersion.TLSv1_2
-282 135 c.minimum_version = ssl.TLSVersion.TLSv1_2
-284 136 c.options |= ssl.OP_NO_TICKET
-287 137 print(c.maximum_version, c.options & ssl.OP_NO_TICKET == ssl.OP_NO_TICKET)
-294 138 s = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
-298 139 print(repr(s.verify_mode), s.check_hostname, s.protocol, s.cert_store_stats())
-309 140 s.load_verify_locations(ca)
-312 141 print(s.cert_store_stats(), s.get_ca_certs())
-317 142 s.load_verify_locations(cadata=CA)
-320 143 s.load_verify_locations(cadata=ssl.PEM_cert_to_DER_cert(CA))
-330 144 print(s.cert_store_stats(), s.get_ca_certs(True) == [ssl.PEM_cert_to_DER_cert(CA)], ssl.DER_cert_to_PEM_cert(ssl.PEM_cert_to_DER_cert(CA)) == CA)
-344 145 s.set_ciphers("ECDHE-ECDSA-AES128-GCM-SHA256")
-347 146 print([x["name"] for x in s.get_ciphers()][-1], s.get_ciphers()[-1])
-364 147 show(s.set_ciphers, "nonesuch")
-369 148 show(s.load_cert_chain, os.path.join(folder, "none"))
-380 149 show(s.load_cert_chain, ca)
-385 150 show(s.load_cert_chain, server, client)
-390 151 show(s.load_cert_chain, locked, password="wrong")
-395 152 show(s.load_cert_chain, locked, password="secret")
-400 153 show(s.load_cert_chain, locked, password=lambda: b"secret")
-g 408
-409 153 show(s.load_cert_chain, locked, password=lambda: b"secret")
-413 154 show(s.load_cert_chain, server, password=5)
-418 155 show(s.load_verify_locations)
-422 156 show(s.load_verify_locations, cadata="not one")
-427 157 show(s.load_verify_locations, os.path.join(folder, "none"))
-438 158 show(s.set_alpn_protocols, ["x" * 300])
-443 159 show(s.set_ecdh_curve, "prime256v1")
-447 160 show(ssl.SSLContext, 99)
-451 161 print(ssl.cert_time_to_seconds("Jan  5 09:34:43 2018 GMT"), len(ssl.RAND_bytes(16)), ssl.RAND_status(), ssl.HAS_TLSv1_3, ssl.Purpose.SERVER_AUTH.oid)
-462 162 show(ssl.cert_time_to_seconds, "Jan 32 09:34:43 2018 GMT")
-g 469
-470 162 show(ssl.cert_time_to_seconds, "Jan 32 09:34:43 2018 GMT")
-f 165 485 124 contexts
-488 165 def contexts_of(**kw):
-496 166 s = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
-499 167 s.load_cert_chain(server)
-501 168 c = ssl.create_default_context(cafile=ca)
-504 169 return s, c
-f 489 505 165 contexts_of
-507 177 def serve():
-522 178 conn, _ = listener.accept()
-526 179 conn.settimeout(10)
-527 180 try:
-528 181 with s.wrap_socket(conn, server_side=True) as t:
-536 182 if inside is not None:
-537 183 inside(t, out)
-l 535 540
-541 181 with s.wrap_socket(conn, server_side=True) as t:
-l 541 558
-l 534 559
-l 560 564
-l 528 565
-567 185 out.append((type(e).__name__, text(e)))
-l 566 575
-577 187 out.append(type(e).__name__)
-l 576 582
-f 508 583 177 serve
-586 172 def talk(s, c, name="localhost", inside=None, outside=None):
-598 173 """One connection: what the server does with it, and what the client does."""
-599 174 out = []
-607 175 listener = socket.create_server(("127.0.0.1", 0))
-612 177 def serve():
-615 189 t = threading.Thread(target=serve)
-618 190 t.start()
-619 191 try:
-624 192 with socket.create_connection(listener.getsockname(), 10) as raw:
-632 193 with c.wrap_socket(raw, server_hostname=name) as tls:
-640 194 if outside is not None:
-641 195 outside(tls)
-l 639 644
-645 193 with c.wrap_socket(raw, server_hostname=name) as tls:
-l 645 663
-l 638 664
-l 665 669
-l 629 670
-l 620 671
-674 197 print("client:", type(e).__name__, text(e), e.verify_code, e.verify_message, e.reason)
-l 672 684
-686 199 print("client:", type(e).__name__, text(e))
-l 685 689
-690 200 t.join()
-691 201 listener.close()
-692 202 print("server:", out)
-f 587 693 172 talk
-696 205 def echo(t, out):
-710 206 out.append((t.version(), t.selected_alpn_protocol(), t.getpeercert()))
-720 207 while True:
-721 208 data = t.recv(1000)
-725 209 if not data:
-727 210 break
-730 211 t.sendall(data.upper())
-f 697 737 205 echo
-740 214 def speak(t):
-779 215 print(t.version(), t.cipher()[1:], t.selected_alpn_protocol(), t.session_reused, t.server_hostname, t.server_side)
-793 216 cert = t.getpeercert()
-798 217 for k in cert:
-802 218 if k not in ("notBefore", "notAfter"):
-807 219 print("  ", k, cert[k])
-817 220 print(t.getpeercert(True) == ssl.PEM_cert_to_DER_cert(SERVER[: SERVER.index("-----BEGIN PRIVATE")]), len(t.get_verified_chain()), len(t.get_unverified_chain()))
-831 221 t.sendall(b"hello")
-834 222 print(t.recv(5), t.pending(), t.gettimeout())
-842 223 f = t.makefile("rwb")
-845 224 f.write(b"line one\n" + b"x" * 100000 + b"\n")
-850 225 f.flush()
-852 226 print(f.readline(), len(f.readline()))
-856 227 f.close()
-857 228 buf = bytearray(8)
-858 229 t.send(b"into")
-860 230 print(t.recv_into(buf), bytes(buf))
-864 231 show(t.recv, 5, socket.MSG_PEEK)
-869 232 show(t.sendmsg, [b"x"])
-873 233 print(t.compression(), t.get_channel_binding() is not None)
-f 741 877 214 speak
-879 243 talk(s, c, "a.example.test", echo, lambda t: print(t.version(), t.cipher()[1], len(t.get_channel_binding())))
-f 880 899 243 <lambda>
-901 244 talk(s, c, "127.0.0.1", None, lambda t: print("by address", t.version()))
-f 902 912 244 <lambda>
-914 262 def unknown(t):
-923 263 t.sendall(b"x")
-925 264 print(t.recv(1), t.getpeercert(), len(t.getpeercert(True)) > 100)
-f 915 935 262 unknown
-937 274 def who(t, out):
-947 275 out.append(t.getpeercert()["subject"][2][0][1])
-961 276 t.sendall(b"!")
-f 938 962 274 who
-964 278 talk(s, c, inside=who, outside=lambda t: print(t.recv(1)))
-f 965 979 278 <lambda>
-981 286 def plain(t, out):
-990 287 r = t.unwrap()
-992 288 out.append(r.recv(10))
-999 289 r.sendall(b"plain too")
-f 982 1001 286 plain
-1003 291 def ends(t):
-1010 292 r = t.unwrap()
-1011 293 r.sendall(b"plain")
-1014 294 print(r.recv(20))
-f 1004 1017 291 ends
-1019 303 def reads():
-1024 304 n = 0
-1025 305 while n < 400000:
-1027 306 n += len(t.recv(65536))
-1031 307 got.append(n)
-f 1020 1033 303 reads
-1035 300 def both(t):
-1040 301 got = []
-1042 303 def reads():
-1047 309 r = threading.Thread(target=reads)
-1051 310 r.start()
-1052 311 for _ in range(40):
-1056 312 t.sendall(b"y" * 10000)
-1063 313 r.join()
-1064 314 print(got)
-f 1036 1065 300 both
-1067 321 def waits(t, out):
-1071 322 gate.wait()
-f 1068 1072 321 waits
-1074 324 def late(t):
-1084 325 t.settimeout(0.05)
-1085 326 try:
-1086 327 t.recv(1)
-l 1086 1087
-1089 329 print(type(e).__name__, e)
-l 1088 1092
-1093 330 t.setblocking(False)
-1094 331 try:
-1095 332 t.recv(1)
-l 1095 1096
-1098 334 print(type(e).__name__, e.errno, text(e))
-l 1097 1104
-1105 335 gate.set()
-f 1075 1106 324 late
-1108 340 def once(t):
-1116 341 t.recv(1)
-1119 342 kept.append(t.session)
-f 1109 1125 340 once
-1127 346 talk(s, c, inside=lambda t, out: t.sendall(b"1"), outside=once)
-f 1128 1136 346 <lambda>
-1138 352 def rude():
-1150 353 conn, _ = listener.accept()
-1155 354 conn.recv(5)
-1156 355 conn.sendall(b"HTTP/1.1 400 Bad Request\r\n\r\n")
-1159 356 try:
-1160 357 conn.shutdown(socket.SHUT_WR)
-1164 358 while conn.recv(1000):
-l 1160 1171
-l 1172 1172
-1173 362 conn.close()
-f 1139 1174 352 rude
-1177 236 def main():
-1200 237 contexts()
-1230 238 s, c = contexts_of()
-1236 239 s.set_alpn_protocols(["h2", "http/1.1"])
-1238 240 c.set_alpn_protocols(["http/1.1", "h2"])
-1241 241 talk(s, c, inside=echo, outside=speak)
-g 1246
-1247 241 talk(s, c, inside=echo, outside=speak)
-g 1253
-1254 241 talk(s, c, inside=echo, outside=speak)
-1256 242 c.maximum_version = ssl.TLSVersion.TLSv1_2
-1260 243 talk(s, c, "a.example.test", echo, lambda t: print(t.version(), t.cipher()[1], len(t.get_channel_binding())))
-g 1266
-1267 243 talk(s, c, "a.example.test", echo, lambda t: print(t.version(), t.cipher()[1], len(t.get_channel_binding())))
-g 1272
-1273 243 talk(s, c, "a.example.test", echo, lambda t: print(t.version(), t.cipher()[1], len(t.get_channel_binding())))
-1276 244 talk(s, c, "127.0.0.1", None, lambda t: print("by address", t.version()))
-g 1282
-1283 244 talk(s, c, "127.0.0.1", None, lambda t: print("by address", t.version()))
-1287 247 s, c = contexts_of()
-1293 248 talk(s, c, "other.test")
-1294 249 talk(s, c, "10.0.0.1")
-1297 250 talk(s, ssl.create_default_context(cadata=CLIENT[: CLIENT.index("-----BEGIN PRIVATE")]))
-1306 251 s.minimum_version = ssl.TLSVersion.TLSv1_3
-1308 252 c.maximum_version = ssl.TLSVersion.TLSv1_2
-1310 253 talk(s, c)
-1312 254 show(c.wrap_socket, socket.socket())
-1320 255 with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as d:
-1329 256 show(c.wrap_socket, d, server_hostname="x")
-l 1325 1333
-1336 259 s, c = contexts_of()
-1343 260 c = ssl._create_unverified_context()
-1349 262 def unknown(t):
-1352 266 talk(s, c, None, echo, unknown)
-g 1358
-1359 266 talk(s, c, None, echo, unknown)
-g 1364
-1365 266 talk(s, c, None, echo, unknown)
-1369 269 s, c = contexts_of()
-1375 270 s.verify_mode = ssl.CERT_REQUIRED
-1377 271 s.load_verify_locations(ca)
-1379 272 c.load_cert_chain(client)
-1382 274 def who(t, out):
-1385 278 talk(s, c, inside=who, outside=lambda t: print(t.recv(1)))
-g 1389
-1390 278 talk(s, c, inside=who, outside=lambda t: print(t.recv(1)))
-g 1395
-1396 278 talk(s, c, inside=who, outside=lambda t: print(t.recv(1)))
-1399 279 s, c = contexts_of()
-1405 280 s.verify_mode = ssl.CERT_REQUIRED
-1407 281 s.load_verify_locations(ca)
-1409 282 c.maximum_version = ssl.TLSVersion.TLSv1_2
-1411 283 talk(s, c)
-1413 286 def plain(t, out):
-1416 291 def ends(t):
-1419 296 s, c = contexts_of()
-1426 297 talk(s, c, inside=plain, outside=ends)
-g 1431
-1432 297 talk(s, c, inside=plain, outside=ends)
-g 1437
-1438 297 talk(s, c, inside=plain, outside=ends)
-1441 300 def both(t):
-1444 316 talk(s, c, inside=echo, outside=both)
-g 1449
-1450 316 talk(s, c, inside=echo, outside=both)
-g 1455
-1456 316 talk(s, c, inside=echo, outside=both)
-1459 319 gate = threading.Event()
-1462 321 def waits(t, out):
-1464 324 def late(t):
-1467 337 talk(s, c, inside=waits, outside=late)
-g 1472
-1473 337 talk(s, c, inside=waits, outside=late)
-g 1478
-1479 337 talk(s, c, inside=waits, outside=late)
-1482 340 def once(t):
-1484 344 kept = []
-1486 345 s, c = contexts_of()
-1493 346 talk(s, c, inside=lambda t, out: t.sendall(b"1"), outside=once)
-g 1498
-1499 346 talk(s, c, inside=lambda t, out: t.sendall(b"1"), outside=once)
-g 1504
-1505 346 talk(s, c, inside=lambda t, out: t.sendall(b"1"), outside=once)
-1516 347 print(kept[0].has_ticket, len(kept[0].id), kept[0].timeout)
-1529 350 listener = socket.create_server(("127.0.0.1", 0))
-1534 352 def rude():
-1537 364 t = threading.Thread(target=rude)
-1540 365 t.start()
-1543 366 with socket.create_connection(listener.getsockname()) as raw:
-1553 367 show(c.wrap_socket, raw, server_hostname="localhost")
-l 1549 1557
-1558 368 t.join()
-1559 369 listener.close()
-f 1178 1560 236 main
-1563 4 import os
-1572 5 import shutil
-1573 6 import socket
-1574 7 import ssl
-1575 8 import tempfile
-1577 11 CA = """-----BEGIN CERTIFICATE-----
-1580 23 SERVER = """-----BEGIN CERTIFICATE-----
-1583 47 LOCKED = """-----BEGIN CERTIFICATE-----
-1586 73 CLIENT = """-----BEGIN CERTIFICATE-----
-1591 93 folder = tempfile.mkdtemp()
-1596 103 ca, server, locked, client = file("ca.pem", CA), file("server.pem", SERVER), file("locked.pem", LOCKED), file("client.pem", CLIENT)
-1615 372 try:
-1616 373 main()
-l 1616 1617
-1618 375 shutil.rmtree(folder)
-l 1618 1621
-f 1564 1622 1 <module>
-1626 4 import os
+109 114 try:
+111 115 print("ok", f(*args, **kwargs))
+l 110 114
+117 117 print(type(e).__name__, e.args[0], text(e), getattr(e, "library", None), getattr(e, "reason", None))
+l 115 128
+130 119 print(type(e).__name__, e.errno, e.strerror)
+l 129 137
+139 121 print(type(e).__name__, e)
+l 138 154
+f 93 155 113 show
+157 153 show(s.load_cert_chain, locked, password=lambda: b"secret")
+f 158 162 153 <lambda>
+165 124 def contexts():
+217 125 c = ssl.create_default_context()
+222 126 print(repr(c.verify_mode), c.check_hostname, repr(c.protocol), repr(c.minimum_version), repr(c.maximum_version))
+242 127 print(c.verify_flags == ssl.VERIFY_X509_STRICT | ssl.VERIFY_X509_PARTIAL_CHAIN | ssl.VERIFY_X509_TRUSTED_FIRST, c.options & ssl.OP_NO_SSLv3 != 0, hex(c.options))
+251 128 show(setattr, c, "verify_mode", ssl.CERT_NONE)
+g 258
+259 128 show(setattr, c, "verify_mode", ssl.CERT_NONE)
+262 129 c.check_hostname = False
+263 130 c.verify_mode = ssl.CERT_NONE
+265 131 print(repr(c.verify_mode))
+270 132 c.check_hostname = True
+273 133 print(repr(c.verify_mode), c.post_handshake_auth, c.num_tickets, c.security_level, c.hostname_checks_common_name)
+283 134 c.maximum_version = ssl.TLSVersion.TLSv1_2
+284 135 c.minimum_version = ssl.TLSVersion.TLSv1_2
+286 136 c.options |= ssl.OP_NO_TICKET
+289 137 print(c.maximum_version, c.options & ssl.OP_NO_TICKET == ssl.OP_NO_TICKET)
+296 138 s = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
+300 139 print(repr(s.verify_mode), s.check_hostname, s.protocol, s.cert_store_stats())
+311 140 s.load_verify_locations(ca)
+314 141 print(s.cert_store_stats(), s.get_ca_certs())
+319 142 s.load_verify_locations(cadata=CA)
+322 143 s.load_verify_locations(cadata=ssl.PEM_cert_to_DER_cert(CA))
+332 144 print(s.cert_store_stats(), s.get_ca_certs(True) == [ssl.PEM_cert_to_DER_cert(CA)], ssl.DER_cert_to_PEM_cert(ssl.PEM_cert_to_DER_cert(CA)) == CA)
+346 145 s.set_ciphers("ECDHE-ECDSA-AES128-GCM-SHA256")
+349 146 print([x["name"] for x in s.get_ciphers()][-1], s.get_ciphers()[-1])
+366 147 show(s.set_ciphers, "nonesuch")
+371 148 show(s.load_cert_chain, os.path.join(folder, "none"))
+382 149 show(s.load_cert_chain, ca)
+387 150 show(s.load_cert_chain, server, client)
+392 151 show(s.load_cert_chain, locked, password="wrong")
+397 152 show(s.load_cert_chain, locked, password="secret")
+402 153 show(s.load_cert_chain, locked, password=lambda: b"secret")
+g 410
+411 153 show(s.load_cert_chain, locked, password=lambda: b"secret")
+415 154 show(s.load_cert_chain, server, password=5)
+420 155 show(s.load_verify_locations)
+424 156 show(s.load_verify_locations, cadata="not one")
+429 157 show(s.load_verify_locations, os.path.join(folder, "none"))
+440 158 show(s.set_alpn_protocols, ["x" * 300])
+445 159 show(s.set_ecdh_curve, "prime256v1")
+449 160 show(ssl.SSLContext, 99)
+453 161 print(ssl.cert_time_to_seconds("Jan  5 09:34:43 2018 GMT"), len(ssl.RAND_bytes(16)), ssl.RAND_status(), ssl.HAS_TLSv1_3, ssl.Purpose.SERVER_AUTH.oid)
+464 162 show(ssl.cert_time_to_seconds, "Jan 32 09:34:43 2018 GMT")
+g 471
+472 162 show(ssl.cert_time_to_seconds, "Jan 32 09:34:43 2018 GMT")
+f 166 487 124 contexts
+490 165 def contexts_of(**kw):
+499 166 s = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
+502 167 s.load_cert_chain(server)
+504 168 c = ssl.create_default_context(cafile=ca)
+507 169 return s, c
+f 491 508 165 contexts_of
+510 177 def serve():
+526 178 conn, _ = listener.accept()
+530 179 conn.settimeout(10)
+531 180 try:
+532 181 with s.wrap_socket(conn, server_side=True) as t:
+540 182 if inside is not None:
+541 183 inside(t, out)
+l 539 544
+545 181 with s.wrap_socket(conn, server_side=True) as t:
+l 545 562
+l 538 563
+l 564 568
+l 532 569
+571 185 out.append((type(e).__name__, text(e)))
+l 570 579
+581 187 out.append(type(e).__name__)
+l 580 586
+f 511 587 177 serve
+590 172 def talk(s, c, name="localhost", inside=None, outside=None):
+603 173 """One connection: what the server does with it, and what the client does."""
+604 174 out = []
+612 175 listener = socket.create_server(("127.0.0.1", 0))
+617 177 def serve():
+620 189 t = threading.Thread(target=serve)
+623 190 t.start()
+624 191 try:
+629 192 with socket.create_connection(listener.getsockname(), 10) as raw:
+637 193 with c.wrap_socket(raw, server_hostname=name) as tls:
+645 194 if outside is not None:
+646 195 outside(tls)
+l 644 649
+650 193 with c.wrap_socket(raw, server_hostname=name) as tls:
+l 650 668
+l 643 669
+l 670 674
+l 634 675
+l 625 676
+679 197 print("client:", type(e).__name__, text(e), e.verify_code, e.verify_message, e.reason)
+l 677 689
+691 199 print("client:", type(e).__name__, text(e))
+l 690 694
+695 200 t.join()
+696 201 listener.close()
+697 202 print("server:", out)
+f 591 698 172 talk
+701 205 def echo(t, out):
+716 206 out.append((t.version(), t.selected_alpn_protocol(), t.getpeercert()))
+726 207 while True:
+727 208 data = t.recv(1000)
+731 209 if not data:
+733 210 break
+736 211 t.sendall(data.upper())
+f 702 743 205 echo
+746 214 def speak(t):
+786 215 print(t.version(), t.cipher()[1:], t.selected_alpn_protocol(), t.session_reused, t.server_hostname, t.server_side)
+800 216 cert = t.getpeercert()
+805 217 for k in cert:
+809 218 if k not in ("notBefore", "notAfter"):
+814 219 print("  ", k, cert[k])
+824 220 print(t.getpeercert(True) == ssl.PEM_cert_to_DER_cert(SERVER[: SERVER.index("-----BEGIN PRIVATE")]), len(t.get_verified_chain()), len(t.get_unverified_chain()))
+838 221 t.sendall(b"hello")
+841 222 print(t.recv(5), t.pending(), t.gettimeout())
+849 223 f = t.makefile("rwb")
+852 224 f.write(b"line one\n" + b"x" * 100000 + b"\n")
+857 225 f.flush()
+859 226 print(f.readline(), len(f.readline()))
+863 227 f.close()
+864 228 buf = bytearray(8)
+865 229 t.send(b"into")
+867 230 print(t.recv_into(buf), bytes(buf))
+871 231 show(t.recv, 5, socket.MSG_PEEK)
+876 232 show(t.sendmsg, [b"x"])
+880 233 print(t.compression(), t.get_channel_binding() is not None)
+f 747 884 214 speak
+886 243 talk(s, c, "a.example.test", echo, lambda t: print(t.version(), t.cipher()[1], len(t.get_channel_binding())))
+f 887 907 243 <lambda>
+909 244 talk(s, c, "127.0.0.1", None, lambda t: print("by address", t.version()))
+f 910 921 244 <lambda>
+923 262 def unknown(t):
+933 263 t.sendall(b"x")
+935 264 print(t.recv(1), t.getpeercert(), len(t.getpeercert(True)) > 100)
+f 924 945 262 unknown
+947 274 def who(t, out):
+958 275 out.append(t.getpeercert()["subject"][2][0][1])
+972 276 t.sendall(b"!")
+f 948 973 274 who
+975 278 talk(s, c, inside=who, outside=lambda t: print(t.recv(1)))
+f 976 991 278 <lambda>
+993 286 def plain(t, out):
+1003 287 r = t.unwrap()
+1005 288 out.append(r.recv(10))
+1012 289 r.sendall(b"plain too")
+f 994 1014 286 plain
+1016 291 def ends(t):
+1024 292 r = t.unwrap()
+1025 293 r.sendall(b"plain")
+1028 294 print(r.recv(20))
+f 1017 1031 291 ends
+1033 303 def reads():
+1039 304 n = 0
+1040 305 while n < 400000:
+1042 306 n += len(t.recv(65536))
+1046 307 got.append(n)
+f 1034 1048 303 reads
+1050 300 def both(t):
+1056 301 got = []
+1058 303 def reads():
+1063 309 r = threading.Thread(target=reads)
+1067 310 r.start()
+1068 311 for _ in range(40):
+1072 312 t.sendall(b"y" * 10000)
+1079 313 r.join()
+1080 314 print(got)
+f 1051 1081 300 both
+1083 321 def waits(t, out):
+1087 322 gate.wait()
+f 1084 1088 321 waits
+1090 324 def late(t):
+1101 325 t.settimeout(0.05)
+1102 326 try:
+1103 327 t.recv(1)
+l 1103 1104
+1106 329 print(type(e).__name__, e)
+l 1105 1109
+1110 330 t.setblocking(False)
+1111 331 try:
+1112 332 t.recv(1)
+l 1112 1113
+1115 334 print(type(e).__name__, e.errno, text(e))
+l 1114 1121
+1122 335 gate.set()
+f 1091 1123 324 late
+1125 340 def once(t):
+1134 341 t.recv(1)
+1137 342 kept.append(t.session)
+f 1126 1143 340 once
+1145 346 talk(s, c, inside=lambda t, out: t.sendall(b"1"), outside=once)
+f 1146 1155 346 <lambda>
+1157 352 def rude():
+1170 353 conn, _ = listener.accept()
+1175 354 conn.recv(5)
+1176 355 conn.sendall(b"HTTP/1.1 400 Bad Request\r\n\r\n")
+1179 356 try:
+1180 357 conn.shutdown(socket.SHUT_WR)
+1184 358 while conn.recv(1000):
+l 1180 1191
+l 1192 1192
+1193 362 conn.close()
+f 1158 1194 352 rude
+1197 236 def main():
+1221 237 contexts()
+1251 238 s, c = contexts_of()
+1257 239 s.set_alpn_protocols(["h2", "http/1.1"])
+1259 240 c.set_alpn_protocols(["http/1.1", "h2"])
+1262 241 talk(s, c, inside=echo, outside=speak)
+g 1267
+1268 241 talk(s, c, inside=echo, outside=speak)
+g 1274
+1275 241 talk(s, c, inside=echo, outside=speak)
+1277 242 c.maximum_version = ssl.TLSVersion.TLSv1_2
+1281 243 talk(s, c, "a.example.test", echo, lambda t: print(t.version(), t.cipher()[1], len(t.get_channel_binding())))
+g 1287
+1288 243 talk(s, c, "a.example.test", echo, lambda t: print(t.version(), t.cipher()[1], len(t.get_channel_binding())))
+g 1293
+1294 243 talk(s, c, "a.example.test", echo, lambda t: print(t.version(), t.cipher()[1], len(t.get_channel_binding())))
+1297 244 talk(s, c, "127.0.0.1", None, lambda t: print("by address", t.version()))
+g 1303
+1304 244 talk(s, c, "127.0.0.1", None, lambda t: print("by address", t.version()))
+1308 247 s, c = contexts_of()
+1314 248 talk(s, c, "other.test")
+1315 249 talk(s, c, "10.0.0.1")
+1318 250 talk(s, ssl.create_default_context(cadata=CLIENT[: CLIENT.index("-----BEGIN PRIVATE")]))
+1327 251 s.minimum_version = ssl.TLSVersion.TLSv1_3
+1329 252 c.maximum_version = ssl.TLSVersion.TLSv1_2
+1331 253 talk(s, c)
+1333 254 show(c.wrap_socket, socket.socket())
+1341 255 with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as d:
+1350 256 show(c.wrap_socket, d, server_hostname="x")
+l 1346 1354
+1357 259 s, c = contexts_of()
+1364 260 c = ssl._create_unverified_context()
+1370 262 def unknown(t):
+1373 266 talk(s, c, None, echo, unknown)
+g 1379
+1380 266 talk(s, c, None, echo, unknown)
+g 1385
+1386 266 talk(s, c, None, echo, unknown)
+1390 269 s, c = contexts_of()
+1396 270 s.verify_mode = ssl.CERT_REQUIRED
+1398 271 s.load_verify_locations(ca)
+1400 272 c.load_cert_chain(client)
+1403 274 def who(t, out):
+1406 278 talk(s, c, inside=who, outside=lambda t: print(t.recv(1)))
+g 1410
+1411 278 talk(s, c, inside=who, outside=lambda t: print(t.recv(1)))
+g 1416
+1417 278 talk(s, c, inside=who, outside=lambda t: print(t.recv(1)))
+1420 279 s, c = contexts_of()
+1426 280 s.verify_mode = ssl.CERT_REQUIRED
+1428 281 s.load_verify_locations(ca)
+1430 282 c.maximum_version = ssl.TLSVersion.TLSv1_2
+1432 283 talk(s, c)
+1434 286 def plain(t, out):
+1437 291 def ends(t):
+1440 296 s, c = contexts_of()
+1447 297 talk(s, c, inside=plain, outside=ends)
+g 1452
+1453 297 talk(s, c, inside=plain, outside=ends)
+g 1458
+1459 297 talk(s, c, inside=plain, outside=ends)
+1462 300 def both(t):
+1465 316 talk(s, c, inside=echo, outside=both)
+g 1470
+1471 316 talk(s, c, inside=echo, outside=both)
+g 1476
+1477 316 talk(s, c, inside=echo, outside=both)
+1480 319 gate = threading.Event()
+1483 321 def waits(t, out):
+1485 324 def late(t):
+1488 337 talk(s, c, inside=waits, outside=late)
+g 1493
+1494 337 talk(s, c, inside=waits, outside=late)
+g 1499
+1500 337 talk(s, c, inside=waits, outside=late)
+1503 340 def once(t):
+1505 344 kept = []
+1507 345 s, c = contexts_of()
+1514 346 talk(s, c, inside=lambda t, out: t.sendall(b"1"), outside=once)
+g 1519
+1520 346 talk(s, c, inside=lambda t, out: t.sendall(b"1"), outside=once)
+g 1525
+1526 346 talk(s, c, inside=lambda t, out: t.sendall(b"1"), outside=once)
+1537 347 print(kept[0].has_ticket, len(kept[0].id), kept[0].timeout)
+1550 350 listener = socket.create_server(("127.0.0.1", 0))
+1555 352 def rude():
+1558 364 t = threading.Thread(target=rude)
+1561 365 t.start()
+1564 366 with socket.create_connection(listener.getsockname()) as raw:
+1574 367 show(c.wrap_socket, raw, server_hostname="localhost")
+l 1570 1578
+1579 368 t.join()
+1580 369 listener.close()
+f 1198 1581 236 main
+1584 4 import os
+1593 5 import shutil
+1594 6 import socket
+1595 7 import ssl
+1596 8 import tempfile
+1598 11 CA = """-----BEGIN CERTIFICATE-----
+1601 23 SERVER = """-----BEGIN CERTIFICATE-----
+1604 47 LOCKED = """-----BEGIN CERTIFICATE-----
+1607 73 CLIENT = """-----BEGIN CERTIFICATE-----
+1612 93 folder = tempfile.mkdtemp()
+1617 103 ca, server, locked, client = file("ca.pem", CA), file("server.pem", SERVER), file("locked.pem", LOCKED), file("client.pem", CLIENT)
+1636 372 try:
+1637 373 main()
+l 1637 1638
+1639 375 shutil.rmtree(folder)
+l 1639 1642
+f 1585 1643 1 <module>
+1647 4 import os

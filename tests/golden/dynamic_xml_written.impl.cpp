@@ -35,6 +35,7 @@ Any Keeping::makeelement(Any tag, Any attrib)
 {
     SNK_DEF("makeelement", 46, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(this, tag, attrib);
     static_cast<void>(py::dyn::is_a_plainly<::snk::xml::etree::ElementTree::Element>(
             dynamic_xml_written::snk_u_Zudyncls_KeepingZd_kept)
@@ -54,6 +55,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_tail_1{"tail"};
     static constinit const py::dyn::Site site_text_1{"text"};
     static constinit const py::dyn::Site site_tag_1{"tag"};

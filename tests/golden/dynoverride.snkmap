@@ -126,145 +126,145 @@ file dynoverride.cppm dynoverride.py
 158 95 class X(bases.T):
 file dynoverride.impl.cpp dynoverride.py
 30 10 def ident(self, x):
-108 11 return bases.Item(x.n + 1)
-f 57 116 10 ident
-119 13 def count(self, n, step=1, more=0):
-197 14 return n * step + more
-f 168 200 13 count
-203 16 def name(self, x):
-222 17 return "A" + str(x)
-f 218 225 16 name
-228 19 def note(self, text):
-240 20 print("A", text)
-241 21 return text
-f 237 242 19 note
-245 23 def maybe(self, x):
-277 24 return int(x * 2) if x > 1 else None
-f 261 287 23 maybe
-290 27 def size(self):
-312 28 return 9
-f 309 313 27 size
-316 32 def count(self, n, step=1, more=0):
-350 33 return super().count(n, step, more) + 100
-f 317 355 32 count
-358 35 def name(self, x):
-374 36 raise ValueError("no name")
-f 370 375 35 name
-378 40 def ident(self, x):
-395 41 return self
-f 392 396 40 ident
-399 43 def name(self, x):
-f 412 416 43 name
-419 71 def __init__(self, n):
-421 72 self.n = n
-425 74 def off(self, k=3, extra=None):
-451 75 return self.n
-455 77 def __eq__(self, o):
-520 78 if self.n == 13:
-523 79 raise bases.Bad("eq")
-526 80 return isinstance(o, V) and self.n == o.n
-f 472 537 77 __eq__
-540 82 def __hash__(self):
-556 83 return self.n
-f 541 558 82 __hash__
-561 85 def __repr__(self):
-567 86 return "V%d" % self.n
-f 562 570 85 __repr__
-573 88 def __lt__(self, o):
-620 89 return self.n > o.n
-f 588 627 88 __lt__
-630 91 def __add__(self, n):
-686 92 return self.n * n
-f 662 688 91 __add__
-691 96 def pair(self, n):
-712 97 return n, "x"
-f 709 713 96 pair
-716 99 def names(self):
-735 100 return ["x", "y"]
-f 732 736 99 names
-739 102 def off(self):
-756 103 return None
-f 753 757 102 off
-760 6 import bases
-791 0 
-814 47 bases.run(A())
-815 48 a = A()
-826 50 a.count(2),
-828 51 a.count(2, 3, 4),
-831 52 a.count(2, more=9),
-834 53 a.ident(bases.Item(3)),
-839 54 a.name(1),
-841 55 a.note("x"),
-843 56 a.maybe(0.5),
-845 57 a.size,
-846 49 print(
-848 59 b = B()
-850 60 print(b.count(1), b.count(1, 1, more=1), bases.named(b), bases.named(a))
-862 61 for o in [a, b]:
-872 62 print(o.count(3), o.count(3, more=1))
-883 63 print(getattr(a, "count")(5, more=2), hasattr(a, "count"))
-890 64 f = b.count
-893 65 print(f(2, more=1))
-897 66 print(bases.Base().count(2))
-900 67 print(C().ident(bases.Item(1)) is None, C().name(3))
-908 106 u = bases.U()
-911 107 print(u.off(), u.off(8), u.off(k=9))
-924 108 bases.show(u)
-927 109 bases.show(V(4))
-928 110 bases.same(V(1), V(2))
-930 111 bases.same(V(13), V(2))
-933 112 bases.same(u, bases.U())
-938 113 print(V(1) == V(1), V(1) == 3, V(5).off(1, 2), V(5).off(extra=1), V(1) + 5, V(1) < V(2))
-959 114 try:
-960 115 [u][0].off(1, 2)
-l 960 962
-964 117 print(e)
-l 963 966
-967 118 try:
-969 119 [V(1)][0].off(1, 2, 3)
-l 968 974
-976 121 print(e)
-l 975 978
-979 122 x = X()
-982 123 print(x.pair(1), x.names(), x.off())
-993 124 bases.show(x)
-f 761 997 1 <module>
-1001 6 import bases
-g 1092
-1093 6 import bases
-g 1095
-1096 6 import bases
-g 1101
-1102 6 import bases
-g 1104
-1105 6 import bases
-g 1107
-1108 6 import bases
-g 1128
-1129 6 import bases
-g 1134
-1135 6 import bases
-g 1148
-1149 6 import bases
+110 11 return bases.Item(x.n + 1)
+f 58 118 10 ident
+121 13 def count(self, n, step=1, more=0):
+201 14 return n * step + more
+f 171 204 13 count
+207 16 def name(self, x):
+228 17 return "A" + str(x)
+f 223 231 16 name
+234 19 def note(self, text):
+246 20 print("A", text)
+247 21 return text
+f 243 248 19 note
+251 23 def maybe(self, x):
+285 24 return int(x * 2) if x > 1 else None
+f 268 295 23 maybe
+298 27 def size(self):
+321 28 return 9
+f 318 322 27 size
+325 32 def count(self, n, step=1, more=0):
+360 33 return super().count(n, step, more) + 100
+f 326 365 32 count
+368 35 def name(self, x):
+384 36 raise ValueError("no name")
+f 380 385 35 name
+388 40 def ident(self, x):
+406 41 return self
+f 403 407 40 ident
+410 43 def name(self, x):
+f 424 428 43 name
+431 71 def __init__(self, n):
+433 72 self.n = n
+437 74 def off(self, k=3, extra=None):
+464 75 return self.n
+468 77 def __eq__(self, o):
+534 78 if self.n == 13:
+537 79 raise bases.Bad("eq")
+540 80 return isinstance(o, V) and self.n == o.n
+f 485 551 77 __eq__
+554 82 def __hash__(self):
+571 83 return self.n
+f 555 573 82 __hash__
+576 85 def __repr__(self):
+583 86 return "V%d" % self.n
+f 577 586 85 __repr__
+589 88 def __lt__(self, o):
+637 89 return self.n > o.n
+f 604 644 88 __lt__
+647 91 def __add__(self, n):
+705 92 return self.n * n
+f 680 707 91 __add__
+710 96 def pair(self, n):
+732 97 return n, "x"
+f 729 733 96 pair
+736 99 def names(self):
+756 100 return ["x", "y"]
+f 753 757 99 names
+760 102 def off(self):
+778 103 return None
+f 775 779 102 off
+782 6 import bases
+814 0 
+837 47 bases.run(A())
+838 48 a = A()
+849 50 a.count(2),
+851 51 a.count(2, 3, 4),
+854 52 a.count(2, more=9),
+857 53 a.ident(bases.Item(3)),
+862 54 a.name(1),
+864 55 a.note("x"),
+866 56 a.maybe(0.5),
+868 57 a.size,
+869 49 print(
+871 59 b = B()
+873 60 print(b.count(1), b.count(1, 1, more=1), bases.named(b), bases.named(a))
+885 61 for o in [a, b]:
+895 62 print(o.count(3), o.count(3, more=1))
+906 63 print(getattr(a, "count")(5, more=2), hasattr(a, "count"))
+913 64 f = b.count
+916 65 print(f(2, more=1))
+920 66 print(bases.Base().count(2))
+923 67 print(C().ident(bases.Item(1)) is None, C().name(3))
+931 106 u = bases.U()
+934 107 print(u.off(), u.off(8), u.off(k=9))
+947 108 bases.show(u)
+950 109 bases.show(V(4))
+951 110 bases.same(V(1), V(2))
+953 111 bases.same(V(13), V(2))
+956 112 bases.same(u, bases.U())
+961 113 print(V(1) == V(1), V(1) == 3, V(5).off(1, 2), V(5).off(extra=1), V(1) + 5, V(1) < V(2))
+982 114 try:
+983 115 [u][0].off(1, 2)
+l 983 985
+987 117 print(e)
+l 986 989
+990 118 try:
+992 119 [V(1)][0].off(1, 2, 3)
+l 991 997
+999 121 print(e)
+l 998 1001
+1002 122 x = X()
+1005 123 print(x.pair(1), x.names(), x.off())
+1016 124 bases.show(x)
+f 783 1020 1 <module>
+1024 6 import bases
+g 1115
+1116 6 import bases
+g 1118
+1119 6 import bases
+g 1124
+1125 6 import bases
+g 1127
+1128 6 import bases
+g 1130
+1131 6 import bases
 g 1151
 1152 6 import bases
+g 1157
+1158 6 import bases
 g 1171
 1172 6 import bases
 g 1174
 1175 6 import bases
-g 1179
-1180 6 import bases
-g 1182
-1183 6 import bases
-g 1185
-1186 6 import bases
-g 1188
-1189 6 import bases
-g 1191
-1192 6 import bases
+g 1194
+1195 6 import bases
+g 1197
+1198 6 import bases
+g 1202
+1203 6 import bases
 g 1205
 1206 6 import bases
 g 1208
 1209 6 import bases
 g 1211
 1212 6 import bases
+g 1214
+1215 6 import bases
+g 1228
+1229 6 import bases
+g 1231
+1232 6 import bases
+g 1234
+1235 6 import bases

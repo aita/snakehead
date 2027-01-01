@@ -63,6 +63,7 @@ SNK_SMALL Any show(Any x)
 {
     SNK_DEF("show", 30, Any);
 
+    const py::call_level level_;
     Any y = py::dyn::unbound();
     y = x;
     // L32: print(y, [y], y == 1)
@@ -87,6 +88,7 @@ str snk_h_ov250_show(str x)
 {
     SNK_DEF("show", 30, str);
 
+    const py::call_level level_;
     str y = x;
     // L32: print(y, [y], y == 1)
     Any snk_u = py::box(list<Any>{py::box(y)});  SNK_GC_WITH(x, y, snk_u);  SNK_ROOTS(y, snk_u);
@@ -117,6 +119,7 @@ list<std::variant<double, Int, str>> mix()
 {
     SNK_DEF("mix", 46, list<std::variant<double, Int, str>>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_upper_1{"upper"};
     list<std::variant<double, Int, str>> xs{
@@ -164,6 +167,7 @@ Any lambda_closure_0::operator()(Any _value)
 {
     SNK_DEF("<lambda>", 80, Any);
 
+    const py::call_level level_;
     // L80: len
     Int tmp_1 = py::dyn::len(_value);  SNK_CHECK(80); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
@@ -174,6 +178,7 @@ void poly(std::variant<Int, str> x)
 {
     SNK_DEF("poly", 69, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_upper_1{"upper"};
             SNK_ROOTS(x, (str) tmp_1, (str) tmp_2, (str) value_1, (Any) tmp_3, (Any) tmp_4,
@@ -317,9 +322,11 @@ void poly(std::variant<Int, str> x)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Int) held64, (str) held64_2, (Any) held64_3, (Any) conf_1, (Any) held65,
-            (Any) conf_2, (Any) held65_2, (Any) held65_3, (Any) conf_3, (Any) held65_4,
-            (Any) conf_4, (Any) held65_5, (list<std::variant<double, Int, str>>) mix_1);
+
+    const py::call_level level_;
+            SNK_ROOTS((Int) held64, (str) held64_2, (Any) held64_3, (Any) conf_1, (Any) held65,
+                    (Any) conf_2, (Any) held65_2, (Any) held65_3, (Any) conf_3, (Any) held65_4,
+                    (Any) conf_4, (Any) held65_5, (list<std::variant<double, Int, str>>) mix_1);
 
     py::print(dynamic_few_types::union_text_(dynamic_few_types::f(1)),
             dynamic_few_types::union_text_(dynamic_few_types::f(0)));  SNK_CHECK_GC(59);

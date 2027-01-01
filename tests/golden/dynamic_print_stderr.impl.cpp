@@ -26,6 +26,7 @@ SNK_SMALL void f(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("f", 4, void);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, _dyn_k, a);
     Any k = py::box(_dyn_k);  SNK_GC_WITH(_dyn_a, _dyn_k, a, k);
             SNK_ROOTS(_dyn_a, _dyn_k, a, k, (Any) tmp_1);
@@ -55,6 +56,7 @@ SNK_SMALL Any _snk_lambda_8_4(tuple_of<Any> _dyn_a)
 {
     SNK_DEF("<lambda>", 8, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, a);
             SNK_ROOTS(_dyn_a, a, (Any) tmp_1, (Any) tmp_2);
     // L8: print("log", *a, file=sys.stderr)
@@ -87,6 +89,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_print_stderr::g = py::stored_global<Any>(py::dyn::unbound());
     ::snk::_dyn_builtins::print_err_(tuple_of<Any>{py::box(Int(1)), py::box(Int(2))},
             py::box(str("-")), py::box(str("\n")), py::box(false));  SNK_CHECK_GC(5);

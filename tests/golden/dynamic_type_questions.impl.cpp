@@ -41,6 +41,7 @@ SNK_SMALL Any Two::_make(Any iterable)
 {
     SNK_DEF("_make", 12, Any);
 
+    const py::call_level level_;
     Any made = py::dyn::unbound();
 
     made = py::box(py::type_of(this));  SNK_GC_WITH(this, iterable, made);
@@ -59,6 +60,7 @@ SNK_SMALL str Two::repr_()
 {
     SNK_DEF("__repr__", 12, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L12: Two
 
@@ -80,6 +82,7 @@ SNK_SMALL Any Point::_make(Any iterable)
 {
     SNK_DEF("_make", 31, Any);
 
+    const py::call_level level_;
     Any made = py::dyn::unbound();
 
     made = py::box(py::type_of(this));  SNK_GC_WITH(this, iterable, made);
@@ -98,6 +101,7 @@ SNK_SMALL str Point::repr_()
 {
     SNK_DEF("__repr__", 31, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L31: Point
 
@@ -613,6 +617,7 @@ Any asked(Any x)
 {
     SNK_DEF("asked", 41, Any);
 
+    const py::call_level level_;
     Any answers = py::dyn::unbound();
     // L42: answers = [isinstance(x, tuple), isinstance(x, dict), isinstance(x, list), isinstance(x,
     //         set), isinstance(x, frozenset)]
@@ -708,6 +713,7 @@ Any exactly(Any x)
 {
     SNK_DEF("exactly", 48, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     Any t = py::dyn::unbound();
     Any found = py::dyn::unbound();
@@ -821,6 +827,7 @@ void main()
 {
     SNK_DEF("main", 56, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};
     Any x = py::dyn::unbound();
@@ -923,8 +930,9 @@ void main()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) _dyncls_Colour_members_1, (Any) _dyncls_Word_members_1);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) _dyncls_Colour_members_1, (Any) _dyncls_Word_members_1);
     ::snk::_dyn_collections::snk_h_init();
     dynamic_type_questions::snk_u_Zudyncls_TwoZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());

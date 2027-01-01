@@ -155,24 +155,24 @@ file dynamic_default_factories.cppm dynamic_default_factories.py
 45 19 class U(T):
 file dynamic_default_factories.impl.cpp dynamic_default_factories.py
 52 6 class T:
-57 9 c: object = field(default_factory=lambda: {"k": [1]})
-f 53 61 6 <lambda>
-64 6 class T:
-69 10 d: object = field(default_factory=lambda: defaultdict(int))
-f 65 76 6 <lambda>
-83 21 def make(cls, **k): return cls(**k)
-f 84 93 21 make
-96 4 from collections import defaultdict
-126 0 
-131 13 d = {"a": 1}
-135 14 x, y = T(**d), T(**d)
-147 15 x.b.append(3); x.c["z"] = 1; x.d["q"] += 1; x.f[1] = 2
-171 16 print(x, y, x.f, y.f)
-184 17 print(T(*[5, "B"]), T(*(6,), e="E"), [t.a for t in map(T, [1, 2])], T(**{"a": 2, "c": 0}))
-230 22 u = make(U, a=9); u.g.add(1); print(u, make(U, a=1).g, make(T, a=3, b=1).b)
-252 23 try: T(**{})
-l 253 259
-261 24 except TypeError as e: print(e)
-l 260 263
-f 97 264 1 <module>
-268 4 from collections import defaultdict
+58 9 c: object = field(default_factory=lambda: {"k": [1]})
+f 53 62 6 <lambda>
+65 6 class T:
+71 10 d: object = field(default_factory=lambda: defaultdict(int))
+f 66 78 6 <lambda>
+85 21 def make(cls, **k): return cls(**k)
+f 86 96 21 make
+99 4 from collections import defaultdict
+130 0 
+135 13 d = {"a": 1}
+139 14 x, y = T(**d), T(**d)
+151 15 x.b.append(3); x.c["z"] = 1; x.d["q"] += 1; x.f[1] = 2
+175 16 print(x, y, x.f, y.f)
+188 17 print(T(*[5, "B"]), T(*(6,), e="E"), [t.a for t in map(T, [1, 2])], T(**{"a": 2, "c": 0}))
+234 22 u = make(U, a=9); u.g.add(1); print(u, make(U, a=1).g, make(T, a=3, b=1).b)
+256 23 try: T(**{})
+l 257 263
+265 24 except TypeError as e: print(e)
+l 264 267
+f 100 268 1 <module>
+272 4 from collections import defaultdict

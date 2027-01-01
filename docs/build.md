@@ -252,7 +252,9 @@ a host with a build of its own that includes a generated header needs the option
   `-fprofile-generate` (counts of LLVM's IR, before ThinLTO; atomic ones in a program with threads), the second, in
   `<toolchain>-release-pgo`, `-fprofile-use`, the runtime and the standard modules too. The merged profile is in
   `<toolchain>-release-pgo-train-counts`, named by its contents, which the objects' keys so hold. Objects made with a
-  profile are not put into the shared cache: no other program can use them.
+  profile are not put into the shared cache: no other program can use them. **`--bolt`** links with `--emit-relocs` and its
+  symbols, has `llvm-bolt -instrument` make an executable that counts, runs it with the same ARGS, and lays the linked one
+  out by the counts (`-reorder-blocks=ext-tsp`, functions by hfsort+, cold parts apart), which takes its place.
 - **A Windows executable reserves 8 MiB of stack** in both profiles and with every toolchain
   (`/STACK:8388608`; `-Wl,/STACK:8388608` with clang; `-Wl,--stack,8388608` with MinGW's GCC),
   Linux's default, instead of the linkers' 1 MiB: 4.3's depth limit of 1000 activations

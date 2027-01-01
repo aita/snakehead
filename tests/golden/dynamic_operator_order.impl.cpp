@@ -24,6 +24,7 @@ SNK_SMALL Any A::operator+(Any other)
 {
     SNK_DEF("__add__", 6, Any);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, other);
     py::print_with(" ", " ", "A.add");  SNK_GC();
     // L8: return NotImplemented
@@ -69,8 +70,9 @@ SNK_SMALL Any Own::snk_u_ZuZursub_Zu(Any other)
 // L32: def __radd__(self, other):
 SNK_SMALL Any Shy::snk_u_ZuZuradd_Zu(Any other)
 {
-    SNK_DEF("__radd__", 32, Any);  SNK_ROOTS(this, other);
+    SNK_DEF("__radd__", 32, Any);
 
+    const py::call_level level_;  SNK_ROOTS(this, other);
     py::print_with(" ", " ", "Shy.radd");  SNK_GC();
     // L34: return NotImplemented
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
@@ -81,8 +83,9 @@ SNK_SMALL Any Shy::snk_u_ZuZuradd_Zu(Any other)
 // L36: def __rsub__(self, other):
 SNK_SMALL Any Shy::snk_u_ZuZursub_Zu(Any other)
 {
-    SNK_DEF("__rsub__", 36, Any);  SNK_ROOTS(this, other);
+    SNK_DEF("__rsub__", 36, Any);
 
+    const py::call_level level_;  SNK_ROOTS(this, other);
     // L37: return NotImplemented
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
             SNK_DROP(other); SNK_CHECK(37); SNK_GC_WITH(tmp_1);
@@ -100,8 +103,9 @@ SNK_SMALL Any Other::snk_u_ZuZuradd_Zu(Any other)
 // L45: def tried(what, f):
 void tried(Any what, Any f)
 {
-    SNK_DEF("tried", 45, void);  SNK_ROOTS(what, (Any) held47);
+    SNK_DEF("tried", 45, void);
 
+    const py::call_level level_;  SNK_ROOTS(what, (Any) held47);
     SNK_TRY {
         // L47: print(what, f())
         Any held47 = py::dyn::call(f, {});  SNK_KEEP(held47); SNK_CHECK(47);
@@ -115,6 +119,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 57, Any);
 
+    const py::call_level level_;
     // L57: a + b
     Any tmp_1 = py::dyn::add(a->value, b->value);  SNK_CHECK(57); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -124,6 +129,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 58, Any);
 
+    const py::call_level level_;
     // L58: a - b
     Any tmp_1 = py::dyn::sub(a->value, b->value);  SNK_CHECK(58); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -134,6 +140,7 @@ void main()
 {
     SNK_DEF("main", 52, void);
 
+    const py::call_level level_;
     Any vs = py::dyn::unbound();
     py::Cell<Any>* a = py::make<py::Cell<Any>>();
     a->value = py::stored<Any>(a, py::dyn::unbound());

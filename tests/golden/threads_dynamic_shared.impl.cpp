@@ -74,6 +74,7 @@ void one_thread()
 {
     SNK_DEF("one_thread", 25, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_b_1{"b"};
     static constinit const py::dyn::Site site_b_2{"b"};
     std::int64_t bad = 0;  SNK_ROOTS((Any) tmp_1, (Any) tmp_3, (Int) snk_u, (list<str>) snk_u_1);
@@ -121,6 +122,7 @@ void change(Int who)
 {
     SNK_DEF("change", 37, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_pop_1{"pop"};
     Any i = py::dyn::unbound();
     Int i_2 = 0;
@@ -171,6 +173,7 @@ void look(list<str> bad)
 {
     SNK_DEF("look", 50, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
             SNK_ROOTS(bad, (set<str>) both, (Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held,
                     (Int) who, (Any) snk_u, (str) value_1, (Any) pair, (Any) tmp_4, (Any) tmp_7);
@@ -252,6 +255,7 @@ void step(list<bool> out_)
 {
     SNK_DEF("step", 72, void);
 
+    const py::call_level level_;
     Int n = 0;
     str x;
     // L74: for x in NUMBERS:
@@ -297,6 +301,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_a1_1{"a1"};
     static constinit const py::dyn::Site site_a2_1{"a2"};
             SNK_ROOTS((list<str>) comp, (list<str>) comp_2, (fn<void()>) _call1_1,

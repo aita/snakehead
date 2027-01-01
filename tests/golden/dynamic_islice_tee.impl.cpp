@@ -107,6 +107,7 @@ void show(Any xs, tuple_of<Any> _dyn_args)
 {
     SNK_DEF("show", 17, void);
 
+    const py::call_level level_;
     Any args = py::box(_dyn_args);  SNK_GC_WITH(xs, _dyn_args, args);
             SNK_ROOTS(xs, _dyn_args, args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
                     (str) print_arg0);
@@ -142,6 +143,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_copy_1{"__copy__"};
             SNK_ROOTS_GROUPS(((py::shadow::ErasedWide) held, (Any) _dyn_args_24_0_item_1,
                     (Any) _dyn_args_24_0_1, (Any) tmp_1, (Any) snk_u, (Any) args_1, (Any) tmp_2,

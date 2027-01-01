@@ -26,6 +26,7 @@ type opts = {
   mutable configured : (Syntax.Options.t * string option) list;  (** what --config says, as options *)
   mutable cpu : string option;  (** --cpu *)
   mutable pgo : bool;  (** --pgo *)
+  mutable bolt : bool;  (** --bolt, which is --pgo too *)
   mutable pgo_generate : string option option;  (** --pgo-generate, and the path that run gives it *)
   mutable small : bool option;  (** --size=small, --size=normal *)
   mutable separate_methods : bool;  (** --separate-methods, or the project's separate-methods = true in [profile.release] *)
@@ -139,6 +140,7 @@ let rec take ?(comment = false) o (option : Syntax.Options.t) value =
   | "size" -> o.small <- Some (text = "small")
   | "cpu" -> o.cpu <- value
   | "pgo" -> o.pgo <- true
+  | "bolt" -> o.pgo <- true; o.bolt <- true
   | "pgo-generate" -> o.pgo_generate <- Some value
   | "static-cxx" -> o.static_cxx <- true
   | "separate-methods" -> o.separate_methods <- true
@@ -176,7 +178,7 @@ let rec take ?(comment = false) o (option : Syntax.Options.t) value =
 
 let no_options () =
   { bin = None; files = []; args = []; out = None; build_dir = None; cc = "clang"; vm = None; standalone = false; target = None; lib = false; pack = None; gc = None; shvm = None;
-    cpp_options = []; runtime = None; debug = None; debug_checks = false; profile = None; configured = []; cpu = None; pgo = false; pgo_generate = None; small = None; separate_methods = false; static_cxx = false;
+    cpp_options = []; runtime = None; debug = None; debug_checks = false; profile = None; configured = []; cpu = None; pgo = false; bolt = false; pgo_generate = None; small = None; separate_methods = false; static_cxx = false;
     shipping = false; ast_compare = false; reports = []; value_classes = false; no_opt = None; project = None; explain = false; modules = None; emit_annotated = false; write_record = None;
     jobs = None; for_tests = false; against = None; uses = None; objects = false; library_cpp = None; unit = false; host_glue = false; device = None; typed_repl = false; libs = None; int_size = None; threads = false; open_exports = None; dynamic = None;
     from_hir = false; analyse = false; check = false; diff = false; each_file = false; tests = { Driver.Tests.go_on = false; expression = None; stop_at_first = false };
@@ -635,7 +637,7 @@ let library o ~libs ~(project : Semantic.Project.t) (form : Kinds.form) file =
   let no what = failwith (what ^ ": a library is loaded by a program, and is no program itself") in
   if form = Wasm then no "--target=wasm";
   if o.against <> None && form = Native then failwith "--against is of a library for the VM: build --lib --vm --against APP.exports FILE";
-  List.iter (fun n -> if gives o n then no (Syntax.Options.as_given (Option.get (Syntax.Options.find n)) None)) [ "standalone"; "pack"; "pgo"; "shvm"; "gc"; "from-hir"; "uses"; "host-glue" ];
+  List.iter (fun n -> if gives o n then no (Syntax.Options.as_given (Option.get (Syntax.Options.find n)) None)) [ "standalone"; "pack"; "pgo"; "bolt"; "shvm"; "gc"; "from-hir"; "uses"; "host-glue" ];
   match form with
   | Image | Standalone ->
     Kinds.check_options ~what:"--lib --vm" ~cpp_options:o.cpp_options Image;
@@ -727,7 +729,7 @@ let build o ?program ~libs ~(project : Semantic.Project.t) (form : Kinds.form) f
       let t = toolchain ~wasm:(form = Wasm) ~static_cxx project o ~build_dir in
       if o.pgo then Syntax.Diag.once_a_build ();
       let build t = laid (Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules ~shipping:o.shipping ~libs:(if packs = [ "file" ] then libs else libs_to_ship) ?jobs:o.jobs ~build_dir file) in
-      let exe = if o.pgo then Driver.Build.with_profile t ~build_dir ~args:o.args build else build t in
+      let exe = if o.pgo then Driver.Build.with_profile t ~bolt:o.bolt ~build_dir ~args:o.args build else build t in
       Kinds.packed ?runtime:o.runtime ~project ~build_dir ~packs ~form file exe in
   let built = match o.out with
     | Some out when form <> Image -> Kinds.deliver ~project ~form ~packs ~out file built

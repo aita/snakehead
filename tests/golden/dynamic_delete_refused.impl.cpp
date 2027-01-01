@@ -35,6 +35,7 @@ SNK_SMALL void drop(Any o, Any k)
 {
     SNK_DEF("drop", 15, void);
 
+    const py::call_level level_;
     py::dyn::delitem(o, k);  SNK_CHECK_GC(16);
 }
 
@@ -43,6 +44,7 @@ SNK_SMALL void store(Any o, Int v)
 {
     SNK_DEF("store", 27, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_zz_1{"zz"};  SNK_ROOTS(o, v);
     py::dyn::setattr(site_zz_1, o, py::box(v));  SNK_DROP(o, v); SNK_CHECK_GC(28);
 }
@@ -52,6 +54,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_zz_1{"zz"};
     dynamic_delete_refused::snk_u_Zudyncls_PZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());

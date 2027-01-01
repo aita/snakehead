@@ -30,6 +30,7 @@ Any snk_u_Zudyn_attr_benchZddataZdof(Any other, Any has_other, Any there)
 {
     SNK_DEF("_dyn_attr_bench$data$of", 0, Any);
 
+    const py::call_level level_;
     Any result = {};
     Any found = py::dyn::unbound();  SNK_ROOTS(other, has_other, result, (Any) found);
     SNK_TRY {
@@ -61,6 +62,7 @@ Any snk_u_Zudyn_attr_benchZdrunsZdof(Any other, Any has_other, Any there)
 {
     SNK_DEF("_dyn_attr_bench$runs$of", 0, Any);
 
+    const py::call_level level_;
     Any result = {};
     Any found = py::dyn::unbound();  SNK_ROOTS(other, has_other, result, (Any) found);
     SNK_TRY {
@@ -92,6 +94,7 @@ Any snk_u_Zudyn_attr_countZdnZdof(Any other, Any has_other, Any there)
 {
     SNK_DEF("_dyn_attr_count$n$of", 0, Any);
 
+    const py::call_level level_;
     Any result = {};
     Any found = py::dyn::unbound();  SNK_ROOTS(other, has_other, there, result, (Any) found);
     SNK_TRY {
@@ -126,6 +129,7 @@ Any snk_u_Zudyn_attr_countZdofZdof(Any other, Any has_other, Any there)
 {
     SNK_DEF("_dyn_attr_count$of$of", 0, Any);
 
+    const py::call_level level_;
     Any result = {};
     Any found = py::dyn::unbound();  SNK_ROOTS(other, has_other, result, (Any) found);
     SNK_TRY {
@@ -157,6 +161,7 @@ Any snk_u_Zudyn_attr_countedZddataZdof(Any other, Any has_other, Any there)
 {
     SNK_DEF("_dyn_attr_counted$data$of", 0, Any);
 
+    const py::call_level level_;
     Any result = {};
     Any found = py::dyn::unbound();  SNK_ROOTS(other, has_other, result, (Any) found);
     SNK_TRY {
@@ -188,6 +193,7 @@ Any snk_u_Zudyn_attr_fibZdcacheZdof(Any other, Any has_other, Any there)
 {
     SNK_DEF("_dyn_attr_fib$cache$of", 0, Any);
 
+    const py::call_level level_;
     Any result = {};
     Any found = py::dyn::unbound();  SNK_ROOTS(other, has_other, there, result, (Any) found);
     SNK_TRY {
@@ -226,9 +232,10 @@ namespace snk::dynamic_function_attributes {
 Any bench(Any n)
 {
     SNK_DEF("bench", 5, Any);
-    SNK_ROOTS(n, (Any) _dyn_attr_benchdataof_1, (Any) tmp_1, (Any) tmp_3,
-            (Any) _dyn_attr_benchdataof_2, (Any) tmp_4);
 
+    const py::call_level level_;
+            SNK_ROOTS(n, (Any) _dyn_attr_benchdataof_1, (Any) tmp_1, (Any) tmp_3,
+                    (Any) _dyn_attr_benchdataof_2, (Any) tmp_4);
     // L6: if bench.data is None:
     //         bench.data = list(range(n))
     Any _dyn_attr_benchdataof_1 = dynamic_function_attributes::snk_u_Zudyn_attr_benchZddataZdof(
@@ -268,6 +275,7 @@ Any fib(Any n)
 {
     SNK_DEF_RECURSIVE("fib", 17, Any);
 
+    const py::call_level level_;
     Any r = py::dyn::unbound();  SNK_ROOTS(n, (Any) fib_1, (Any) chained21_4);
     // L19: if n in fib.cache:
     //          return fib.cache[n]
@@ -325,6 +333,7 @@ Any count()
 {
     SNK_DEF("count", 34, Any);
 
+    const py::call_level level_;
     dynamic_function_attributes::snk_u_Zudyn_attr_countZdnZdof(Any(), py::box(false),
             py::box(false));  SNK_CHECK_GC(35);
     // L35: count.n += 1
@@ -371,6 +380,7 @@ SNK_SMALL Any shadowed(Any count)
 {
     SNK_DEF("shadowed", 57, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};
     // L58: return count.n
     Any tmp_1 = py::dyn::getattr(site_n_1, count);  SNK_CHECK(58);
@@ -390,6 +400,7 @@ Any by_import()
 {
     SNK_DEF("by_import", 78, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_data_1{"data"};
     ::snk::math::snk_h_init();  SNK_CHECK(79);
 
@@ -441,6 +452,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_function_attributes::snk_u_Zudyn_attr_benchZddata =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_function_attributes::snk_u_Zudyn_attr_benchZdruns =

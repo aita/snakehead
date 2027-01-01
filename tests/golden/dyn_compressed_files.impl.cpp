@@ -61,6 +61,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 40, Any);
 
+    const py::call_level level_;
     // L40: open_(path, "rb", encoding="utf-8")
     Any tmp_1 = py::dyn::run(py::dyn::Op(37), "/encoding",
             {open_->value, py::box(path), py::box(str("rb")), py::box(str("utf-8"))});
@@ -72,6 +73,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 41, Any);
 
+    const py::call_level level_;
     // L41: open_(path, "rb", newline="")
     Any tmp_1 = py::dyn::run(py::dyn::Op(37), "/newline",
             {open_->value, py::box(path), py::box(str("rb")), py::box(str(""))});
@@ -83,6 +85,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 42, Any);
 
+    const py::call_level level_;
     // L42: open_(path, "wbt")
     Any tmp_1 = py::dyn::call(open_->value, {py::box(path), py::box(str("wbt"))});
             SNK_CHECK(42); SNK_GC_WITH(tmp_1);
@@ -111,6 +114,7 @@ void main()
 {
     SNK_DEF("main", 20, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_read_1{"read"};
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
     static constinit const py::dyn::Site site_enter_1{"__enter__"};

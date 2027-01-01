@@ -102,6 +102,7 @@ inline SNK_SMALL void store(Any o, Any value)
 {
     SNK_DEF("store", 40, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_level_1{"level"};
     py::dyn::setattr(site_level_1, o, value);  SNK_CHECK(41);
 }
@@ -109,8 +110,9 @@ inline SNK_SMALL void store(Any o, Any value)
 // L44: def by_name(o: Any, name: str, value: Any) -> None:
 inline SNK_SMALL void by_name(Any o, str name, Any value)
 {
-    SNK_DEF("by_name", 44, void);  SNK_ROOTS(o, name, value);
+    SNK_DEF("by_name", 44, void);
 
+    const py::call_level level_;  SNK_ROOTS(o, name, value);
     py::dyn::run(py::dyn::Op(49), "setattr", {o, py::box(name), value});
             SNK_DROP(name, o, value); SNK_CHECK_GC(45);
 }

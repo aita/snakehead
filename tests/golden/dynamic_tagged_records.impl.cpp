@@ -35,6 +35,7 @@ Any ops(Int n)
 {
     SNK_DEF("ops", 6, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
@@ -118,6 +119,7 @@ SNK_SMALL Any box(Any p, std::pair<Int, bytes> q)
 {
     SNK_DEF("box", 20, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};  SNK_ROOTS(p, q, (Any) tmp_1);
     // L21: p.append(q[0])
@@ -132,6 +134,7 @@ void draw(Any xs)
 {
     SNK_DEF("draw", 23, void);
 
+    const py::call_level level_;
     Any op = py::dyn::unbound();
     Any _dyn_op_24_4;
             SNK_ROOTS(xs, op, _dyn_op_24_4, (py::dyn::Loop) loop_1, (Any) tmp_1, (str) k,
@@ -217,6 +220,7 @@ SNK_SMALL Int one(std::tuple<str, std::variant<Int, str>, std::variant<Int, str>
 {
     SNK_DEF("one", 35, Int);
 
+    const py::call_level level_;
     str k = std::get<0>(op);
     if (k != "line") {
         return 3;
@@ -232,8 +236,9 @@ SNK_SMALL Int one(std::tuple<str, std::variant<Int, str>, std::variant<Int, str>
 
 Any lambda_closure_0::operator()(Any e)
 {
-    SNK_DEF("<lambda>", 53, Any);  SNK_ROOTS(e);
+    SNK_DEF("<lambda>", 53, Any);
 
+    const py::call_level level_;  SNK_ROOTS(e);
     // L53: -e[0]
     Any tmp_1 = py::dyn::getitem(e, py::box(Int(0)));
             SNK_DROP(e); SNK_CHECK(53); SNK_GC_WITH(tmp_1);
@@ -246,6 +251,7 @@ list<Int> mixed(Int n)
 {
     SNK_DEF("mixed", 45, list<Int>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
@@ -373,6 +379,7 @@ SNK_SMALL std::pair<bool, bool> both(Any xs, Any ys)
 {
     SNK_DEF("both", 69, std::pair<bool, bool>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};  SNK_ROOTS(xs, ys, (Any) put);
@@ -391,6 +398,7 @@ std::variant<double, Int> folded(Any xs)
 {
     SNK_DEF("folded", 75, std::variant<double, Int>);
 
+    const py::call_level level_;
     std::variant<double, Int> s = std::variant<double, Int>{std::in_place_index<1>, 0};
     Any x;  SNK_ROOTS(xs, s, x, (py::dyn::Loop) loop_1);
     // L77: for x in xs:

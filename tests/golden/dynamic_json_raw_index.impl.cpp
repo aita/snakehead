@@ -34,6 +34,7 @@ Any of(str text, Int idx)
 {
     SNK_DEF("of", 8, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_pos_1{"pos"};
     Any result = {};
     bool returning = false;
@@ -69,11 +70,13 @@ Any of(str text, Int idx)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (list<Any>) comp, (py::shadow::ErasedWide) held_2,
-            (list<str>) comp_2, (str) tmp_1, (str) value_1, (Any) comp_3, (Any) half,
-            (py::dyn::Loop) loop_1, (Any) d, (py::dyn::Loop) loop_2, (Any) k_2,
-            (py::dyn::Loop) loop_3, (Int) tmp_4, (Any) tmp_5);
 
+    const py::call_level level_;
+            SNK_ROOTS((py::shadow::ErasedWide) held, (list<Any>) comp,
+                    (py::shadow::ErasedWide) held_2, (list<str>) comp_2, (str) tmp_1, (str) value_1,
+                    (Any) comp_3, (Any) half, (py::dyn::Loop) loop_1, (Any) d,
+                    (py::dyn::Loop) loop_2, (Any) k_2, (py::dyn::Loop) loop_3, (Int) tmp_4,
+                    (Any) tmp_5);
     ::snk::json::snk_h_init();  SNK_CHECK(5);
 
     {

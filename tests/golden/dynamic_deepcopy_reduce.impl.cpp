@@ -59,6 +59,7 @@ SNK_SMALL void Kept::snk_u_ZuZusetstate_Zu(Any state_)
 {
     SNK_DEF("__setstate__", 15, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_update_1{"update"};  SNK_ROOTS(this, state_);
     // L16: self.__dict__.update(state)
     Any object_dict_1 = ::snk::_dyn_vars::object_dict(py::box(this));
@@ -118,6 +119,7 @@ void main()
 {
     SNK_DEF("main", 43, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_a_1{"a"};
@@ -272,6 +274,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     ::snk::copy::snk_h_init();
     ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
     dynamic_deepcopy_reduce::snk_u_Zudyncls_SlottedZd_ZuZuslots_Zu =

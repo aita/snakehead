@@ -1504,6 +1504,8 @@ const Object *object_of(std::uintptr_t word) noexcept
     return o != 0 && (o == a || o - header_after_vtable == a) ? reinterpret_cast<const Object *>(o) : nullptr;
 }
 
+const Object *holder_of(std::uintptr_t a) noexcept { return static_cast<const Object *>(taken_at(*detail::current, a).object); }
+
 void mark_range(Tracer &t, const void *lo, const void *hi, const Type *block) noexcept
 {
     Heap &h = *detail::current;

@@ -56,8 +56,9 @@ str Rec::str_()
 // L18: def __init__(self, data):
 SNK_SMALL void Free::init_(Any data)
 {
-    SNK_DEF("__init__", 18, void);  SNK_ROOTS(this, data, (bytes) tmp_1);
+    SNK_DEF("__init__", 18, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, data, (bytes) tmp_1);
     // L19: self.data = data
     bytes tmp_1 = py::unbox_bytes(data, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
     this->data = py::stored<bytes>(this, tmp_1);
@@ -89,6 +90,7 @@ SNK_SMALL Int Ix::snk_u_ZuZuindex_Zu()
     static constexpr py::Function fn_{"__index__", snk_file_, 27};
     SNK_FRAME(Int);
     SNK_ENTER();
+    const py::call_level level_;
     // L28: return self.i
     Int tmp_1 = py::dyn::to_int(this->i);  SNK_CHECK(28);
     return tmp_1;
@@ -99,6 +101,7 @@ void tr(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("tr", 31, void);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, a);
     Any r = py::dyn::unbound();  SNK_ROOTS(f, _dyn_a, a, r, (Any) tmp_1, (str) print_arg0);
     SNK_TRY {
@@ -119,8 +122,9 @@ void tr(Any f, tuple_of<Any> _dyn_a)
 // L39: def seti(b, i, x):
 SNK_SMALL Any seti(Any b, Any i, Any x)
 {
-    SNK_DEF("seti", 39, Any);  SNK_ROOTS(b);
+    SNK_DEF("seti", 39, Any);
 
+    const py::call_level level_;  SNK_ROOTS(b);
     py::dyn::setitem(b, i, x);  SNK_CHECK_GC(40);
     return b;
 }
@@ -128,8 +132,9 @@ SNK_SMALL Any seti(Any b, Any i, Any x)
 // L44: def deli(b, i):
 SNK_SMALL Any deli(Any b, Any i)
 {
-    SNK_DEF("deli", 44, Any);  SNK_ROOTS(b);
+    SNK_DEF("deli", 44, Any);
 
+    const py::call_level level_;  SNK_ROOTS(b);
     py::dyn::delitem(b, i);  SNK_CHECK_GC(45);
     return b;
 }
@@ -137,8 +142,9 @@ SNK_SMALL Any deli(Any b, Any i)
 // L49: def sets(b, x):
 SNK_SMALL Any sets(Any b, Any x)
 {
-    SNK_DEF("sets", 49, Any);  SNK_ROOTS(b, x);
+    SNK_DEF("sets", 49, Any);
 
+    const py::call_level level_;  SNK_ROOTS(b, x);
     py::dyn::setslice(b, py::box(Int(0)), py::box(Int(2)), Any(), x);
             SNK_DROP(x); SNK_CHECK_GC(50);
     return b;
@@ -147,8 +153,9 @@ SNK_SMALL Any sets(Any b, Any x)
 // L54: def sets2(b, x):
 SNK_SMALL Any sets2(Any b, Any x)
 {
-    SNK_DEF("sets2", 54, Any);  SNK_ROOTS(b, x);
+    SNK_DEF("sets2", 54, Any);
 
+    const py::call_level level_;  SNK_ROOTS(b, x);
     py::dyn::setslice(b, Any(), Any(), py::box(Int(2)), x);  SNK_DROP(x); SNK_CHECK_GC(55);
     return b;
 }
@@ -156,8 +163,9 @@ SNK_SMALL Any sets2(Any b, Any x)
 // L59: def dels(b):
 SNK_SMALL Any dels(Any b)
 {
-    SNK_DEF("dels", 59, Any);  SNK_ROOTS(b);
+    SNK_DEF("dels", 59, Any);
 
+    const py::call_level level_;  SNK_ROOTS(b);
     py::dyn::run(py::dyn::Op(47), "", {b, py::box(Int(1)), py::box(Int(3)), Any()});
             SNK_CHECK_GC(60);
     return b;
@@ -166,8 +174,9 @@ SNK_SMALL Any dels(Any b)
 // L64: def dels2(b):
 SNK_SMALL Any dels2(Any b)
 {
-    SNK_DEF("dels2", 64, Any);  SNK_ROOTS(b);
+    SNK_DEF("dels2", 64, Any);
 
+    const py::call_level level_;  SNK_ROOTS(b);
     py::dyn::run(py::dyn::Op(47), "", {b, Any(), Any(), py::box(Int(2))});  SNK_CHECK_GC(65);
     return b;
 }
@@ -256,6 +265,7 @@ void run(Any b)
     SNK_LARGE_FRAME_DEV(276400, void);
     SNK_DEF("run", 101, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_decode_1{"decode"};
     static constinit const py::dyn::Site site_join_1{"join"};
     static constinit const py::dyn::Site site_join_2{"join"};
@@ -789,6 +799,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
     static constinit const py::dyn::Site site_rfind_1{"rfind"};
     static constinit const py::dyn::Site site_title_1{"title"};

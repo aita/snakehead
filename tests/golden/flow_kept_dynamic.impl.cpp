@@ -108,6 +108,7 @@ void main()
 {
     SNK_DEF("main", 38, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_cache_1{"cache"};
     static constinit const py::dyn::Site site_other_1{"other"};
     py::stack<Sheets> sheets_obj;

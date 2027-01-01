@@ -1308,8 +1308,9 @@ Generator<Any, Any, Any>* Service::_dyn_co_Service_price(str item)
 // L34: async def price(self, item):
 Any Service::price(str item)
 {
-    SNK_DEF("price", 34, Any);  SNK_ROOTS(this);
+    SNK_DEF("price", 34, Any);
 
+    const py::call_level level_;  SNK_ROOTS(this);
     // L34: async def price(self, item):
     //          rate = await Wait("rate of " + item)
     //          return self.base * rate
@@ -1334,6 +1335,7 @@ Any Service::none()
 {
     SNK_DEF("none", 39, Any);
 
+    const py::call_level level_;
     // L39: async def none():
     //          pass
     Generator<Any, Any, Any>* _dyn_co_Service_none_1 = Service::_dyn_co_Service_none();
@@ -1354,8 +1356,9 @@ Generator<Any, Any, Any>* Service::_dyn_co_Service_named()
 // L43: async def named(cls):
 Any Service::named()
 {
-    SNK_DEF("named", 43, Any);  SNK_ROOTS(this);
+    SNK_DEF("named", 43, Any);
 
+    const py::call_level level_;  SNK_ROOTS(this);
     // L43: async def named(cls):
     //          return cls.__name__, await Wait("cls")
     Generator<Any, Any, Any>* _dyn_co_Service_named_1 = _dyn_co_Service_named();
@@ -1376,8 +1379,9 @@ Generator<Any, Any, Any>* Dearer::_dyn_co_Dearer_price(str item)
 // L48: async def price(self, item):
 Any Dearer::price(str item)
 {
-    SNK_DEF("price", 48, Any);  SNK_ROOTS(this);
+    SNK_DEF("price", 48, Any);
 
+    const py::call_level level_;  SNK_ROOTS(this);
     // L48: async def price(self, item):
     //          return 1 + await super().price(item)
     Generator<Any, Any, Any>* _dyn_co_Dearer_price_1 = _dyn_co_Dearer_price(item);
@@ -1390,8 +1394,9 @@ Any Dearer::price(str item)
 // L16: async def fibonacci(n: int) -> int:
 SNK_SMALL Any fibonacci(Int n)
 {
-    SNK_DEF("fibonacci", 16, Any);  SNK_ROOTS(n);
+    SNK_DEF("fibonacci", 16, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n);
     // L16: async def fibonacci(n: int) -> int:
     //          if n <= 1:
     //              return n
@@ -1408,6 +1413,7 @@ SNK_SMALL Any ask(str name, tuple_of<Any> _dyn_more, Int times, dict<str, Any> _
 {
     SNK_DEF("ask", 22, Any);
 
+    const py::call_level level_;
     Any more = py::box(_dyn_more);  SNK_GC_WITH(name, _dyn_more, times, _dyn_kept, more);
 
     Any kept = py::box(_dyn_kept);  SNK_GC_WITH(name, _dyn_more, times, _dyn_kept, more, kept);
@@ -1431,6 +1437,7 @@ Any drive(Any coro, Any answers)
 {
     SNK_DEF("drive", 52, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_send_1{"send"};
     static constinit const py::dyn::Site site_pop_1{"pop"};
     Any result = {};
@@ -1476,6 +1483,7 @@ SNK_SMALL Any careful()
 {
     SNK_DEF("careful", 69, Any);
 
+    const py::call_level level_;
     // L69: async def careful():
     //          try:
     //              await Wait("first")
@@ -1494,6 +1502,7 @@ SNK_SMALL Any twice()
 {
     SNK_DEF("twice", 90, Any);
 
+    const py::call_level level_;
     // L90: async def twice():
     //          c = fibonacci(3)
     //          return await c, await c
@@ -1508,6 +1517,7 @@ SNK_SMALL Any no_awaitable()
 {
     SNK_DEF("no_awaitable", 95, Any);
 
+    const py::call_level level_;
     // L95: async def no_awaitable():
     //          return await 5
     Any gen = py::dyn::from_generator(py::make<dynamic_coroutines_driven::_dyn_co_no_awaitable>());
@@ -1527,6 +1537,7 @@ Any inner_closure_7::operator()(Int k)
 {
     SNK_DEF("inner", 114, Any);
 
+    const py::call_level level_;
     // L114: async def inner(k):
     //           return await Wait(k) + n
     Generator<Any, Any, Any>* result_1 = _dyn_co_inner(k);  SNK_CHECK(114); SNK_GC_WITH(result_1);
@@ -1559,6 +1570,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 100, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_send_1{"send"};  SNK_ROOTS((Any) fibonacci_1);
     // L100: fibonacci(1).send(1)
     Any fibonacci_1 = dynamic_coroutines_driven::fibonacci(1);
@@ -1580,6 +1592,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 101, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_send_1{"send"};  SNK_ROOTS((Any) twice_1);
     // L101: twice().send(None)
     Any twice_1 = dynamic_coroutines_driven::twice();  SNK_KEEP(twice_1); SNK_CHECK_GC(101);
@@ -1598,6 +1611,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 102, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_send_1{"send"};  SNK_ROOTS((Any) no_awaitable_1);
     // L102: no_awaitable().send(None)
     Any no_awaitable_1 = dynamic_coroutines_driven::no_awaitable();
@@ -1618,6 +1632,7 @@ Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 103, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_send_1{"send"};
     // L103: c.send(None)
     Any tmp_1 = py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine>(
@@ -1641,6 +1656,7 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 104, Any);
 
+    const py::call_level level_;
     // L104: iter(c)
     Any tmp_1 = py::dyn::iterator_of(dynamic_coroutines_driven::c);
             SNK_CHECK(104); SNK_GC_WITH(tmp_1);
@@ -1651,6 +1667,7 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 105, Any);
 
+    const py::call_level level_;
     // L105: next(c)
     Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {dynamic_coroutines_driven::c});
             SNK_CHECK(105); SNK_GC_WITH(tmp_1);
@@ -1662,6 +1679,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_send_1{"send"};
     static constinit const py::dyn::Site site_throw_1{"throw"};
     static constinit const py::dyn::Site site_throw_2{"throw"};

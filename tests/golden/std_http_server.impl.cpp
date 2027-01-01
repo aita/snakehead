@@ -59,6 +59,7 @@ void Handler::do_GET()
 {
     SNK_DEF("do_GET", 17, void);
 
+    const py::call_level level_;
     // L18: text = f"{self.command} {self.path} {self.request_version} {self.headers['X-Test']}"
     str tmp_1 = py::load(this->command);
     str tmp_2 = py::load(this->path);
@@ -83,6 +84,7 @@ void Handler::do_POST()
 {
     SNK_DEF("do_POST", 26, void);
 
+    const py::call_level level_;
     // L27: data = self.rfile.read(int(self.headers.get("Content-Length", 0)))
     ::snk::io::BufferedIOBase* self_1 = py::load(this->rfile);
             SNK_ROOTS(this, self_1, (Int) tmp_1, (bytes) data, (py::shadow::ErasedWide) held,
@@ -135,6 +137,7 @@ void Handler::snk_h_own_11_log_message_Handler(Any format, tuple_of<Any> _dyn_ar
 {
     SNK_DEF("log_message", 38, void);
 
+    const py::call_level level_;
     Any args = py::box(_dyn_args);  SNK_GC_WITH(this, format, _dyn_args, args);
             SNK_ROOTS(format, _dyn_args, args);
     // L39: lines.append(format % args)
@@ -147,6 +150,7 @@ Any shown(Any r)
 {
     SNK_DEF("shown", 42, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_getheaders_1{"getheaders"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_replace_1{"replace"};
@@ -206,6 +210,7 @@ Any ask(Any c, Any method, Any path, Any body, Any headers)
 {
     SNK_DEF("ask", 50, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_request_1{"request"};
     static constinit const py::dyn::Site site_getresponse_1{"getresponse"};
     static constinit const py::dyn::Site site_read_1{"read"};
@@ -253,6 +258,7 @@ SNK_SMALL ::snk::threading::Thread* running(Any server)
 {
     SNK_DEF("running", 59, ::snk::threading::Thread*);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_serve_forever_1{"serve_forever"};
             SNK_ROOTS(server, (Any) tmp_1, (fn<void()>) _call0_1, (::snk::threading::Thread*) t);
     // L60: t = threading.Thread(target=server.serve_forever)
@@ -274,6 +280,7 @@ void own()
 {
     SNK_DEF("own", 65, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_close_1{"close"};
     static constinit const py::dyn::Site site_putheader_1{"putheader"};
     static constinit const py::dyn::Site site_endheaders_1{"endheaders"};
@@ -384,6 +391,7 @@ void files()
 {
     SNK_DEF("files", 93, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_write_1{"write"};
     static constinit const py::dyn::Site site_write_2{"write"};
     static constinit const py::dyn::Site site_write_3{"write"};
@@ -612,6 +620,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_responses_1{"responses"};  SNK_ROOTS((Any) tmp_1);
     ::snk::threading::snk_h_init();
     ::snk::io::snk_h_init();

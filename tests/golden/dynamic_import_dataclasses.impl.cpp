@@ -57,6 +57,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<J> j_obj;
     py::stack<J> j_obj_1;
     py::stack<T> t_obj;

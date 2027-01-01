@@ -288,23 +288,23 @@ f 30 35 6 __init__
 42 13 self.n = n
 f 39 43 12 __init__
 46 15 def add(self, k):
-79 16 return self.n + k
-f 47 81 15 add
-84 19 def run():
-93 20 v = V(4)
-94 21 d = getattr(v, "__dict__")
-95 22 d["n"] = "text"
-97 23 d["xs"].append("b")
-100 24 print(v.n, v.xs, d)
-103 25 w = W(3)
-105 26 print(w.add(2), sorted(getattr(w, "__dict__").items()))
-115 27 getattr(w, "__dict__")["n"] = 2.5
-121 28 print(w.add(2))
-f 85 123 19 run
-126 0 
-132 31 run()
-f 127 133 1 <module>
-137 0 
-g 193
-g 214
-g 218
+80 16 return self.n + k
+f 47 82 15 add
+85 19 def run():
+95 20 v = V(4)
+96 21 d = getattr(v, "__dict__")
+97 22 d["n"] = "text"
+99 23 d["xs"].append("b")
+102 24 print(v.n, v.xs, d)
+105 25 w = W(3)
+107 26 print(w.add(2), sorted(getattr(w, "__dict__").items()))
+117 27 getattr(w, "__dict__")["n"] = 2.5
+123 28 print(w.add(2))
+f 86 125 19 run
+128 0 
+134 31 run()
+f 129 135 1 <module>
+139 0 
+g 195
+g 216
+g 220

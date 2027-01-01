@@ -343,40 +343,40 @@ file _dyn_snakehead_complex.impl.cpp ../../stdlib/_dyn_snakehead_complex.py
 file dynamic_when_run_mixed.cppm dynamic_when_run_mixed.py
 file dynamic_when_run_mixed.impl.cpp dynamic_when_run_mixed.py
 31 8 def p(a, b):
-36 9 return a**b
-f 32 40 8 p
-43 12 def ip(x, e):
-48 13 x **= e
-51 14 return x
-f 44 52 12 ip
-55 17 def code(f):
-62 18 try:
-63 19 f()
-l 63 64
-66 21 return e.code
-l 65 69
-70 18 try:
-f 56 73 17 code
-76 24 def a():
-81 25 raise SystemExit((1, 2))
-f 77 83 24 a
-86 28 def b():
-91 29 raise SystemExit([3])
-f 87 92 28 b
-95 32 def c():
-100 33 sys.exit(4)
-f 96 101 32 c
-104 36 def d():
-109 37 raise SystemExit
-f 105 110 36 d
-113 3 """** of ints with a negative exponent and a SystemExit's code, in a module of which other names are Anys."""
-124 0 
-126 40 mix = [1, "a"]
-129 41 for m in mix:
-142 42 m = m * 2
-144 43 print(m)
-147 44 m = None
-149 45 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
-176 46 print(code(a), code(b), code(c), code(d))
-f 114 186 1 <module>
-190 3 """** of ints with a negative exponent and a SystemExit's code, in a module of which other names are Anys."""
+37 9 return a**b
+f 32 41 8 p
+44 12 def ip(x, e):
+50 13 x **= e
+53 14 return x
+f 45 54 12 ip
+57 17 def code(f):
+65 18 try:
+66 19 f()
+l 66 67
+69 21 return e.code
+l 68 72
+73 18 try:
+f 58 76 17 code
+79 24 def a():
+84 25 raise SystemExit((1, 2))
+f 80 86 24 a
+89 28 def b():
+94 29 raise SystemExit([3])
+f 90 95 28 b
+98 32 def c():
+103 33 sys.exit(4)
+f 99 104 32 c
+107 36 def d():
+112 37 raise SystemExit
+f 108 113 36 d
+116 3 """** of ints with a negative exponent and a SystemExit's code, in a module of which other names are Anys."""
+128 0 
+130 40 mix = [1, "a"]
+133 41 for m in mix:
+146 42 m = m * 2
+148 43 print(m)
+151 44 m = None
+153 45 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
+180 46 print(code(a), code(b), code(c), code(d))
+f 117 190 1 <module>
+194 3 """** of ints with a negative exponent and a SystemExit's code, in a module of which other names are Anys."""

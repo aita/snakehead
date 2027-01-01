@@ -40,6 +40,7 @@ void main()
 {
     SNK_DEF("main", 37, void);
 
+    const py::call_level level_;
     dynamic_log_enums::same<Int>(1);
             SNK_ROOTS((fn<void(::snk::_snakehead_log::Record*)>) Text_1, (Any) a_40_98_,
                     (Any) b_40_98_, (Any) c_40_98_, (Any) tmp_1, (Any) d_40_98_, (Any) e_40_98_,
@@ -141,9 +142,11 @@ void main()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) _dyncls_Color_members_1, (Any) _dyncls_Color_members_2,
-            (Any) _dyncls_Level_members_1, (Any) _dyncls_Kind_members_1,
-            (Any) _dyncls_Own_members_1);
+
+    const py::call_level level_;
+            SNK_ROOTS((Any) _dyncls_Color_members_1, (Any) _dyncls_Color_members_2,
+                    (Any) _dyncls_Level_members_1, (Any) _dyncls_Kind_members_1,
+                    (Any) _dyncls_Own_members_1);
 
     ::snk::_snakehead_log::snk_h_init();  SNK_CHECK(7);
     dynamic_log_enums::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu =

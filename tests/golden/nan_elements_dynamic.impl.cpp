@@ -28,6 +28,7 @@ void store(Any x)
 {
     SNK_DEF("store", 21, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_setdefault_1{"setdefault"};
     Any d = py::dyn::unbound();
     d = py::dyn::empty_dict();  SNK_CHECK(22);  SNK_ROOTS(x, d, (Any) tmp_5);
@@ -68,6 +69,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_pop_1{"pop"};
     static constinit const py::dyn::Site site_keys_1{"keys"};

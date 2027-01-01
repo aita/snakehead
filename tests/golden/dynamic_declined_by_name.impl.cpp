@@ -35,6 +35,7 @@ SNK_SMALL bool A::eq_(Any o)
 {
     SNK_DEF("__eq__", 11, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, o);
     // L12: return NotImplemented
     bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
@@ -47,6 +48,7 @@ SNK_SMALL Int A::operator/(std::variant<A*, Int> o)
 {
     SNK_DEF("__truediv__", 14, Int);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_eq_1{"__eq__"};
     A* me = this;
@@ -64,6 +66,7 @@ SNK_SMALL bool A::operator+(Int o)
 {
     SNK_DEF("__add__", 19, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_eq_1{"__eq__"};
     A* me = this;
@@ -84,6 +87,7 @@ SNK_SMALL bool T::eq_(Any o)
 {
     SNK_DEF("__eq__", 26, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, o);
     // L27: return NotImplemented
     bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
@@ -96,6 +100,7 @@ SNK_SMALL bool T::snk_u_ZuZult_Zu(T* o)
 {
     SNK_DEF("__lt__", 29, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_eq_1{"__eq__"};
     T* me = this;
@@ -137,6 +142,7 @@ SNK_SMALL bool M::eq_(Any o)
     static constexpr py::Function fn_{"__eq__", snk_file_, 59};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, o, (Int) tmp_2);
     if (!py::any_is_object<M>(o)) {
         // L61: return NotImplemented
@@ -157,6 +163,7 @@ SNK_SMALL bool M::snk_u_ZuZult_Zu(M* o)
 {
     SNK_DEF("__lt__", 64, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L65: return NotImplemented if o is None else self.n < 3
     bool value_1;
@@ -175,6 +182,7 @@ SNK_SMALL bool M::ne_(Any o)
 {
     SNK_DEF("__ne__", 67, bool);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_eq_1{"__eq__"};
     M* me = this;
     // L69: r = me.__eq__(o)
@@ -203,6 +211,7 @@ SNK_SMALL bool M::snk_u_ZuZule_Zu(std::variant<M*, Int> o)
 {
     SNK_DEF("__le__", 74, bool);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_eq_1{"__eq__"};
     M* me = this;
     // L76: r = me.__eq__(o)
@@ -247,6 +256,7 @@ SNK_SMALL bool add(A* a, Int b)
 {
     SNK_DEF("add", 39, bool);
 
+    const py::call_level level_;
     // L40: return a + b
     Any tmp_1 = py::box(a);  SNK_CHECK(40); SNK_GC_WITH(a, b, tmp_1);  SNK_ROOTS(b, tmp_1);
     Any tmp_2 = py::dyn::add(tmp_1, py::box(b));
@@ -270,6 +280,7 @@ Any eq(M* a, std::variant<M*, Int> b)
 {
     SNK_DEF("eq", 82, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_eq_1{"__eq__"};
     static constinit const py::dyn::Site site_ne_1{"__ne__"};
     // L83: return a == b, a != b, a.__eq__(b), a.__ne__(b)
@@ -302,6 +313,7 @@ SNK_SMALL bool le(M* a, Int b)
 {
     SNK_DEF("le", 90, bool);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_le_1{"__le__"};
     // L91: return a.__le__(b)
     Any tmp_1 = py::box(a);  SNK_CHECK(91); SNK_GC_WITH(a, b, tmp_1);  SNK_ROOTS(b, tmp_1);
@@ -316,6 +328,7 @@ std::variant<bool, str> lt(M* a, M* b)
 {
     SNK_DEF("lt", 94, std::variant<bool, str>);
 
+    const py::call_level level_;
     std::variant<bool, str> result = {};  SNK_ROOTS(b, result);
     SNK_TRY {
         // L96: return a < b
@@ -336,6 +349,7 @@ SNK_SMALL Any taken(Any o)
 {
     SNK_DEF("taken", 104, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_eq_1{"__eq__"};
     // L105: return o.__eq__
     Any tmp_1 = py::dyn::getattr(site_eq_1, o);  SNK_CHECK(105);
@@ -347,6 +361,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_declined_by_name::f = py::stored_global<Any>(py::dyn::unbound());
     dynamic_declined_by_name::snk_h_set_f = false;
             SNK_ROOTS((py::shadow::ErasedWide) held, (Int) ov200_div_1, (Int) div_1, (Any) tmp_1,

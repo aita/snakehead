@@ -35,6 +35,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_except_as_module::s = py::stored_global<Any>(py::dyn::unbound());
     dynamic_except_as_module::snk_h_set_s = false;
     dynamic_except_as_module::s = py::stored_global<Any>(py::box(Int(5)));  SNK_GC();

@@ -56,6 +56,7 @@ SNK_SMALL bool Key::snk_u_ZuZult_Zu(Any other)
     static constexpr py::Function fn_{"__lt__", snk_file_, 11};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};
     // L12: return self.n < other.n
@@ -68,8 +69,9 @@ SNK_SMALL bool Key::snk_u_ZuZult_Zu(Any other)
 
 Any lambda_closure_4::operator()(Any p)
 {
-    SNK_DEF("<lambda>", 17, Any);  SNK_ROOTS(p);
+    SNK_DEF("<lambda>", 17, Any);
 
+    const py::call_level level_;  SNK_ROOTS(p);
     // L17: p[0]
     Any tmp_1 = py::dyn::getitem(p, py::box(Int(0)));
             SNK_DROP(p); SNK_CHECK(17); SNK_GC_WITH(tmp_1);
@@ -81,6 +83,7 @@ Any pairs(Any keys, Any reverse)
 {
     SNK_DEF("pairs", 15, Any);
 
+    const py::call_level level_;
     Any given = py::dyn::unbound();
     list<Any> comp = list<Any>::to_fill();
     Int count16_32 = 0;
@@ -114,6 +117,7 @@ Any summed(Any given)
 {
     SNK_DEF("summed", 21, Any);
 
+    const py::call_level level_;
     Int total = 0;
     Int count23_22 = 0;
     Any counted23_22;
@@ -214,6 +218,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_sort_plain::ints = py::stored_global<Any>(py::dyn::unbound());
     dynamic_sort_plain::wide = py::stored_global<Any>(py::dyn::unbound());
     dynamic_sort_plain::words = py::stored_global<Any>(py::dyn::unbound());

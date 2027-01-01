@@ -20,117 +20,117 @@ file dynamic_number_unions_quick.impl.cpp dynamic_number_unions_quick.py
 91 13 return self.x * o.x + self.y * o.y
 f 43 96 12 dot
 99 15 def scale(self, k):
-104 16 return Vec(k * self.x, k * self.y)
-f 100 111 15 scale
-114 15 def scale(self, k):
-137 16 return Vec(k * self.x, k * self.y)
-f 115 143 15 scale
-146 15 def scale(self, k):
-197 16 return Vec(k * self.x, k * self.y)
-f 147 200 15 scale
-203 18 def minus(self, o):
-248 19 return Vec(self.x - o.x, self.y - o.y)
-f 204 252 18 minus
-255 21 def size(self):
-313 22 return math.sqrt(self.dot(self))
-f 256 317 21 size
-320 24 def unit(self):
-402 25 return self.scale(1.0 / self.size())
-f 321 407 24 unit
-410 29 def __init__(self, at, r):
-412 30 self.at = at
-413 31 self.r = r
-417 33 def hit(self, o, d):
-590 34 c = self.at.minus(o)
-591 35 v = c.dot(d)
-593 36 q = self.r * self.r - (c.dot(c) - v * v)
-602 37 if q < 0:
-604 38 return None
-607 39 return v - math.sqrt(q)
-f 418 611 33 hit
-614 43 def __init__(self, n):
-616 44 self.n = n
-620 46 def hit(self, o, d):
-682 47 v = d.dot(self.n)
-685 48 if v:
-688 49 return 1 / -v
-692 50 return None
-f 621 693 46 hit
-696 54 def __init__(self):
-700 55 self.things = [(Ball(Vec(1, 2), 3), "ball"), (Wall(Vec(0, 1)), "wall"), (Ball(Vec(0.5, 9), 0.25), "small")]
-f 697 719 54 __init__
-722 57 def clear(self, o, to):
-1268 58 for thing, name in self.things:
-1277 59 t = thing.hit(o, to.minus(o).unit())
-1292 60 if t is not None and t > 0.001:
-1293 61 return name
-1297 62 return "nothing"
-f 723 1298 57 clear
-1301 65 def shown(v):
-1306 66 return repr(v.x), repr(v.y)
-f 1302 1311 65 shown
-1314 69 def attempt(f):
-1321 70 try:
-1323 71 return f()
-l 1322 1327
-1330 73 return type(e).__name__, str(e)
-l 1328 1335
-1336 70 try:
-f 1315 1339 69 attempt
-1342 76 def weights(n):
-1347 77 u = [1] * n
-1356 78 for _ in range(3):
-1359 79 u = [sum(a * 0.5 for a in u) + i for i in range(n)]
-1394 80 return u, [type(x).__name__ for x in [1] * 2]
-f 1343 1402 76 weights
-1405 83 def total(xs):
-1409 84 s = 0
-1413 85 for x in xs:
-1416 86 s += x * 2
-1422 87 return s
-f 1406 1423 83 total
-1425 94 print(attempt(lambda: Vec(0, 0).unit()), attempt(lambda: Vec(1e200, big).size()))
-f 1426 1434 94 <lambda>
-f 1437 1445 94 <lambda>
-f 1448 1456 94 <lambda>
-f 1459 1467 94 <lambda>
-f 1470 1478 94 <lambda>
-f 1481 1489 94 <lambda>
-1492 90 def main():
-1498 91 big = 2 ** 70
-1517 92 print(shown(Vec(1, 2).scale(3)), shown(Vec(1, 2).scale(0.5)), Vec(3, 4).dot(Vec(1, 1)), Vec(3, 4).size())
-1540 93 print(shown(Vec(big, 1).minus(Vec(1, 0.5))), Vec(big, 0).dot(Vec(1, 1)), shown(Vec(0, -0.0).scale(-1)))
-1560 94 print(attempt(lambda: Vec(0, 0).unit()), attempt(lambda: Vec(1e200, big).size()))
-1570 95 s = Scene()
-1573 96 print([s.clear(Vec(0, 0), Vec(x, y)) for x, y in ((1, 2), (0, -1), (-3, 0.5), (5.5, -2), (1, 0))])
-1593 97 print(weights(4))
-1597 98 print(total([1, 2, 3]), total([1, 2.5]), total([big, 1]), total([]))
-f 1493 1615 90 main
-1618 4 import math
-1624 101 main()
-f 1619 1625 1 <module>
-1629 4 import math
-g 1717
-1718 4 import math
+106 16 return Vec(k * self.x, k * self.y)
+f 100 113 15 scale
+116 15 def scale(self, k):
+139 16 return Vec(k * self.x, k * self.y)
+f 117 145 15 scale
+148 15 def scale(self, k):
+199 16 return Vec(k * self.x, k * self.y)
+f 149 202 15 scale
+205 18 def minus(self, o):
+250 19 return Vec(self.x - o.x, self.y - o.y)
+f 206 254 18 minus
+257 21 def size(self):
+315 22 return math.sqrt(self.dot(self))
+f 258 319 21 size
+322 24 def unit(self):
+404 25 return self.scale(1.0 / self.size())
+f 323 409 24 unit
+412 29 def __init__(self, at, r):
+414 30 self.at = at
+415 31 self.r = r
+419 33 def hit(self, o, d):
+592 34 c = self.at.minus(o)
+593 35 v = c.dot(d)
+595 36 q = self.r * self.r - (c.dot(c) - v * v)
+604 37 if q < 0:
+606 38 return None
+609 39 return v - math.sqrt(q)
+f 420 613 33 hit
+616 43 def __init__(self, n):
+618 44 self.n = n
+622 46 def hit(self, o, d):
+684 47 v = d.dot(self.n)
+687 48 if v:
+690 49 return 1 / -v
+694 50 return None
+f 623 695 46 hit
+698 54 def __init__(self):
+702 55 self.things = [(Ball(Vec(1, 2), 3), "ball"), (Wall(Vec(0, 1)), "wall"), (Ball(Vec(0.5, 9), 0.25), "small")]
+f 699 721 54 __init__
+724 57 def clear(self, o, to):
+1270 58 for thing, name in self.things:
+1279 59 t = thing.hit(o, to.minus(o).unit())
+1294 60 if t is not None and t > 0.001:
+1295 61 return name
+1299 62 return "nothing"
+f 725 1300 57 clear
+1303 65 def shown(v):
+1308 66 return repr(v.x), repr(v.y)
+f 1304 1313 65 shown
+1316 69 def attempt(f):
+1323 70 try:
+1325 71 return f()
+l 1324 1329
+1332 73 return type(e).__name__, str(e)
+l 1330 1337
+1338 70 try:
+f 1317 1341 69 attempt
+1344 76 def weights(n):
+1350 77 u = [1] * n
+1359 78 for _ in range(3):
+1362 79 u = [sum(a * 0.5 for a in u) + i for i in range(n)]
+1397 80 return u, [type(x).__name__ for x in [1] * 2]
+f 1345 1405 76 weights
+1408 83 def total(xs):
+1413 84 s = 0
+1417 85 for x in xs:
+1420 86 s += x * 2
+1426 87 return s
+f 1409 1427 83 total
+1429 94 print(attempt(lambda: Vec(0, 0).unit()), attempt(lambda: Vec(1e200, big).size()))
+f 1430 1438 94 <lambda>
+f 1441 1449 94 <lambda>
+f 1452 1460 94 <lambda>
+f 1463 1471 94 <lambda>
+f 1474 1482 94 <lambda>
+f 1485 1493 94 <lambda>
+1496 90 def main():
+1503 91 big = 2 ** 70
+1522 92 print(shown(Vec(1, 2).scale(3)), shown(Vec(1, 2).scale(0.5)), Vec(3, 4).dot(Vec(1, 1)), Vec(3, 4).size())
+1545 93 print(shown(Vec(big, 1).minus(Vec(1, 0.5))), Vec(big, 0).dot(Vec(1, 1)), shown(Vec(0, -0.0).scale(-1)))
+1565 94 print(attempt(lambda: Vec(0, 0).unit()), attempt(lambda: Vec(1e200, big).size()))
+1575 95 s = Scene()
+1578 96 print([s.clear(Vec(0, 0), Vec(x, y)) for x, y in ((1, 2), (0, -1), (-3, 0.5), (5.5, -2), (1, 0))])
+1598 97 print(weights(4))
+1602 98 print(total([1, 2, 3]), total([1, 2.5]), total([big, 1]), total([]))
+f 1497 1620 90 main
+1623 4 import math
+1629 101 main()
+f 1624 1630 1 <module>
+1634 4 import math
 g 1722
 1723 4 import math
-g 1726
-1727 4 import math
-g 1729
-1730 4 import math
-g 1733
-1734 4 import math
-g 1736
-1737 4 import math
-g 1763
-1764 4 import math
+g 1727
+1728 4 import math
+g 1731
+1732 4 import math
+g 1734
+1735 4 import math
+g 1738
+1739 4 import math
+g 1741
+1742 4 import math
 g 1768
 1769 4 import math
-g 1793
-1794 4 import math
-g 1797
-1798 4 import math
-g 1833
-1834 4 import math
-g 1836
-1837 4 import math
+g 1773
+1774 4 import math
+g 1798
+1799 4 import math
+g 1802
+1803 4 import math
+g 1838
+1839 4 import math
+g 1841
+1842 4 import math

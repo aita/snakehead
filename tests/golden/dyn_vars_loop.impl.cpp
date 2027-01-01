@@ -27,6 +27,7 @@ void N::init_(dict<str, Any> _dyn_kw)
 {
     SNK_DEF("__init__", 7, void);
 
+    const py::call_level level_;
     Any kw = py::box(_dyn_kw);  SNK_GC_WITH(this, _dyn_kw, kw);
     Any k;  SNK_ROOTS(this, _dyn_kw, kw, k, (py::dyn::Loop) loop_1, (Any) snk_u, (Any) tmp_1);
     // L8: for k in kw:
@@ -66,6 +67,7 @@ Any K::shown()
 {
     SNK_DEF("shown", 25, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     list<Any> comp = list<Any>::to_fill();
     Any item26_33;
@@ -100,6 +102,7 @@ Any pairs(Any o)
 {
     SNK_DEF("pairs", 35, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_append_1{"append"};
     Any out_ = py::dyn::unbound();
@@ -125,6 +128,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_c_1{"c"};
     static constinit const py::dyn::Site site_q_1{"q"};
     static constinit const py::dyn::Site site_r_1{"r"};

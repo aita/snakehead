@@ -47,6 +47,7 @@ bool Named::eq_(Any other)
     static constexpr py::Function fn_{"__eq__", snk_file_, 9};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, other, (str) tmp_1, (Int) tmp_4);
     if (py::any_is_object<Named>(other)) {
         // L11: return self.name == other.name
@@ -84,6 +85,7 @@ SNK_SMALL bool Louder::eq_(Any other)
 {
     SNK_DEF("__eq__", 21, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, other);
     // L22: print("asked of", type(other).__name__)
     str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {other}));
@@ -107,6 +109,7 @@ SNK_SMALL bool Declines::eq_(Any other)
 {
     SNK_DEF("__eq__", 30, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, other);
     if (!py::any_is_str(other)) {
         // L32: return NotImplemented
@@ -125,6 +128,7 @@ void ask(Any x, list<Any> values)
 {
     SNK_DEF("ask", 36, void);
 
+    const py::call_level level_;
     // L37: print([x == v for v in values], [v == x for v in values], [x != v for v in values])
     list<Any> comp = list<Any>::with_room(py::room_of(values));
             SNK_ROOTS(x, values, comp, (Any) held37, (list<Any>) comp_2, (Any) held37_2,
@@ -156,6 +160,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_index_1{"index"};
     static constinit const py::dyn::Site site_count_1{"count"};
 

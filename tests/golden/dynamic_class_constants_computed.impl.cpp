@@ -28,6 +28,7 @@ SNK_SMALL Int Knobs::out_(Int x)
 {
     SNK_DEF("out", 9, Int);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_gain_1{"gain"};  SNK_ROOTS(this, x);
     // L10: return x * self.gain
     Any tmp_1 = py::dyn::getattr(site_gain_1, py::box(this));  SNK_CHECK(10); SNK_GC_WITH(tmp_1);
@@ -40,6 +41,7 @@ SNK_SMALL Any Panel::out_()
 {
     SNK_DEF("out", 23, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_depth_1{"depth"};  SNK_ROOTS(this, (Any) tmp_1);
     // L24: return self.depth + 0.5
     Any tmp_1 = py::dyn::getattr(site_depth_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
@@ -53,6 +55,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_out_1{"out"};
     static constinit const py::dyn::Site site_out_2{"out"};
     static constinit const py::dyn::Site site_out_3{"out"};

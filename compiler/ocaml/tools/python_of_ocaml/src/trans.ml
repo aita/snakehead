@@ -550,7 +550,10 @@ let keeps_bound ?(at_once = fun e -> match e.exp_desc with Texp_apply (f, _) -> 
       List.iter (fun (_, a) -> Option.iter (fun a -> match a.exp_desc with
           | Texp_function (_, Tfunction_body b) -> expr self b
           | Texp_function (_, Tfunction_cases c) -> List.iter (fun c -> expr self c.c_rhs) c.cases
+          | Texp_apply _ when is_arrow a.exp_type -> Tast_iterator.default_iterator.expr self a
           | _ -> expr self a) a) args
+    (* (a function of the arguments that are missing, which has the others) *)
+    | Texp_apply _ when is_arrow e.exp_type -> kept := e :: !kept; Tast_iterator.default_iterator.expr self e
     | _ -> Tast_iterator.default_iterator.expr self e
   and pat : type k. Tast_iterator.iterator -> k general_pattern -> unit = fun self p ->
     (match p.pat_desc with
@@ -1796,12 +1799,32 @@ let () = is_staged := fun g -> staged g <> None
 
 (* -- calls written as loops -- *)
 
-(* A function of these that gets a function written there, or one by name, is written out as the loop that it is, with that
-   function's body in it: no function object is made, what the body writes to is a variable of the function around it, and
-   every call in it is one that Python and Snakehead see. How many parameters the function has, and where it stands. *)
-let as_loops = [ ("List.iter", (1, 0)); ("List.iteri", (2, 0)); ("List.exists", (1, 0)); ("List.for_all", (1, 0)); ("List.map", (1, 0)); ("List.mapi", (2, 0));
-                 ("List.filter", (1, 0)); ("List.filter_map", (1, 0)); ("List.concat_map", (1, 0)); ("List.fold_left", (2, 0)); ("List.find_opt", (1, 0));
-                 ("List.find_map", (1, 0)); ("Option.iter", (1, 0)); ("Option.map", (1, 0)); ("Option.bind", (1, 1)) ]
+(* A function of these that gets a function written there, one by name, or some of a function's arguments (List.iter (walk env) l),
+   is written out as the loop that it is, with that function's body in it: no function object is made, what the body writes to
+   is a variable of the function around it, and every call in it is one that Python and Snakehead see. How many parameters
+   the function has, where it stands, and of how many arguments. *)
+let as_loops = [ ("List.iter", (1, 0, 2)); ("List.iteri", (2, 0, 2)); ("List.exists", (1, 0, 2)); ("List.for_all", (1, 0, 2)); ("List.map", (1, 0, 2)); ("List.mapi", (2, 0, 2));
+                 ("List.filter", (1, 0, 2)); ("List.filteri", (2, 0, 2)); ("List.filter_map", (1, 0, 2)); ("List.concat_map", (1, 0, 2)); ("List.fold_left", (2, 0, 3)); ("List.find_opt", (1, 0, 2));
+                 ("List.find_map", (1, 0, 2)); ("List.find_index", (1, 0, 2)); ("List.partition", (1, 0, 2)); ("List.init", (1, 1, 2));
+                 ("List.iter2", (2, 0, 3)); ("List.map2", (2, 0, 3)); ("Hashtbl.iter", (2, 0, 2)); ("Hashtbl.fold", (3, 0, 3));
+                 ("Option.iter", (1, 0, 2)); ("Option.map", (1, 0, 2)); ("Option.bind", (1, 1, 2)) ]
+
+(* What is the same at each turn, and costs nothing to ask for again *)
+let stays a = match a.exp_desc with
+  | Texp_ident _ | Texp_constant _ | Texp_construct (_, _, []) -> true
+  | _ -> false
+
+(* Some of the arguments of a function by name ([missing]: what it is still to be given) *)
+let some_given g = match g.exp_desc with
+  | Texp_apply (({ exp_desc = Texp_ident _; _ } as f), args) when is_arrow g.exp_type && staged f = None ->
+    let ps, res = signature f.exp_type in
+    let more = List.length ps - List.length args in
+    if more < 0 || is_arrow res || List.exists (fun p -> p.fmt) ps then None
+    else
+      let args = args @ List.init more (fun _ -> (Asttypes.Nolabel, None)) in
+      let missing = List.filter_map (fun (p, (_, a)) -> if a = None then Some p else None) (List.combine ps args) in
+      if missing = [] then None else Some (f, ps, res, args, missing)
+  | _ -> None
 
 (* (not in a case's condition, where there is no place for a statement) *)
 let opening = ref true
@@ -1810,18 +1833,30 @@ let opening = ref true
 let rec opened e = match e.exp_desc with
   | Texp_apply (f, args) when full args ->
     (match Option.bind (std_ident f) (fun n -> Option.map (fun x -> (n, x)) (List.assoc_opt n as_loops)) with
-     | Some (n, (count, at)) when List.length args = (if n = "List.fold_left" then 3 else 2) ->
+     | Some (n, (count, at, all)) when List.length args = all ->
        let g = plain_call (List.nth (the args) at) in
        let ps, res = signature g.exp_type in
-       let plain = List.length ps = count && List.for_all (fun p -> p.lbl = Asttypes.Nolabel && not p.unit && not p.fmt) ps && not (is_arrow res) in
+       let of_table = String.starts_with ~prefix:"Hashtbl." n in
+       (* (a table of units: its values are no parameter) *)
+       let plain = List.length ps = count && not (is_arrow res)
+                   && List.for_all Fun.id (List.mapi (fun i p -> p.lbl = Asttypes.Nolabel && not p.fmt && (not p.unit || of_table && i = 1 && (match g.exp_desc with Texp_function _ -> true | _ -> false))) ps) in
        let g = match g.exp_desc with
          | Texp_ident _ when plain && staged g = None ->
            make_function g.exp_loc g.exp_env (List.map (fun p -> (p.lbl, p.pty)) ps) res (fun l -> { g with exp_desc = Texp_apply (g, List.map (fun a -> (Asttypes.Nolabel, Some a)) l) })
+         | Texp_apply _ when plain ->
+           (match some_given g with
+            | Some (f, all, res, args, missing) when List.length missing = count && List.for_all (fun p -> p.lbl = Asttypes.Nolabel) missing && List.for_all stays (the args) ->
+              make_function g.exp_loc g.exp_env (List.map (fun p -> (p.lbl, p.pty)) missing) res (fun l ->
+                  let l = ref l in
+                  let args = List.map2 (fun p (_, a) -> (p.lbl, Some (match a with Some a -> a | None -> let x = List.hd !l in l := List.tl !l; x))) all args in
+                  { g with exp_desc = Texp_apply (f, args) })
+            | _ -> g)
          | _ -> g in
        (match g.exp_desc, peel g with
-        | Texp_function _, (fps, body) when plain && List.length fps = count && List.for_all (fun f -> f.default = None) fps && staged_function g = None ->
+        | Texp_function _, (fps, body) when plain && List.length fps = count && List.for_all (fun f -> f.default = None) fps && staged_function g = None
+                                              && (not of_table || match (List.nth fps 1).pat with Some q -> not (is_unit q.pat_type) || var_of q = None | None -> true) ->
           let bound = List.map (fun f -> f.id) fps @ List.concat_map (fun f -> Option.fold ~none:[] ~some:pat_bound_idents f.pat) fps in
-          let keeps = keeps_bound ~at_once:(fun e -> opened (plain_call e) <> None) ~named:false in
+          let keeps = keeps_bound ~at_once:(fun e -> opened (plain_call e) <> None || match e.exp_desc with Texp_apply (f, args) -> full args && runs_at_once f && not (is_arrow e.exp_type) | _ -> false) ~named:false in
           let kept = match body with Expr b -> keeps bound b | Cases (cs, _) -> List.exists (fun c -> keeps (bound @ pat_bound_idents c.c_lhs) c.c_rhs || Option.fold ~none:false ~some:(keeps (bound @ pat_bound_idents c.c_lhs)) c.c_guard) cs in
           if kept then None else Some (n, g, fps, body, List.filteri (fun i _ -> i <> at) (the args))
         | _ -> None)
@@ -1981,6 +2016,7 @@ and loop_of env d (n, g, fps, body, rest) e : block =
   (* a parameter given a value: what it is taken apart into *)
   let param env (f : fpar) v = match f.pat with
     | Some { pat_desc = Tpat_any; _ } -> (env, [])
+    | Some q when is_unit q.pat_type -> (env, [])
     | Some ({ pat_desc = Tpat_tuple _; _ } as q) -> destructure env q v
     | Some q when var_of q <> None -> destructure env q v
     | _ ->
@@ -2011,22 +2047,26 @@ and loop_of env d (n, g, fps, body, rest) e : block =
         [ B (strf "while %s is not None:" at, b) ]) in
   let result = ty e.exp_type in
   (* (one of a union's classes is said to be the union) *)
-  let whole_class k = match union_parts [ result ] |> List.filter (fun s -> s <> "None") with
-    | [ c ] -> if String.contains c '|' then c else rt k
-    | _ -> unsupported e.exp_loc "the type of this list" in
-  let some x = { t = strf "%s(%s)" (whole_class "Some") x; p = 14; k = Eff } in
-  (* a list that grows at its end *)
+  let class_of t = match union_parts [ t ] |> List.filter (fun s -> s <> "None") with [ c ] -> c | _ -> unsupported e.exp_loc "the type of this list" in
+  let whole ?(t = result) k = let c = class_of t in if String.contains c '|' then c else rt k in
+  let some x = { t = strf "%s(%s)" (whole "Some") x; p = 14; k = Eff } in
+  (* a list of the type [t], called [name], that grows at its end *)
+  let grows env t name =
+    let last = fresh_temp env "last" t in
+    let env = enter env last in
+    let cell = class_of t in
+    let put x =
+      let c = fresh env "c" cell in
+      [ L (strf "%s: %s = %s(%s, None)" c cell (whole ~t "Cons") x); B (strf "if %s is None:" last, [ L (strf "%s = %s" name c) ]); B ("else:", [ L (strf "%s.tail = %s" last c) ]); L (strf "%s = %s" last c) ] in
+    (env, [ L (strf "%s: %s = None" name t); L (strf "%s: %s = None" last t) ], put) in
+  (* the result, one *)
   let growing env =
     let env, name = match d with
       | Set (r, _, _) -> (env, r)
       | _ -> let r = fresh_temp env "made" result in (enter env r, r) in
-    let last = fresh_temp env "last" result in
-    let env = enter env last in
-    let cell = match union_parts [ result ] |> List.filter (fun s -> s <> "None") with [ c ] -> c | _ -> unsupported e.exp_loc "the type of this list" in
-    let put x =
-      let c = fresh env "c" cell in
-      [ L (strf "%s: %s = %s(%s, None)" c cell (whole_class "Cons") x); B (strf "if %s is None:" last, [ L (strf "%s = %s" name c) ]); B ("else:", [ L (strf "%s.tail = %s" last c) ]); L (strf "%s = %s" last c) ] in
-    (env, [ L (strf "%s: %s = None" name result); L (strf "%s: %s = None" last result) ], put, (match d with Set _ -> [] | _ -> finish env d (atom name))) in
+    let env, made, put = grows env result name in
+    (env, made, put, (match d with Set _ -> [] | _ -> finish env d (atom name))) in
+  let count env = let i = fresh_temp env "index" "int" in (enter env i, i, [ L (strf "%s = 0" i) ], [ L (strf "%s = %s + 1" i i) ]) in
   let again = match d with Set (r, t, _) -> Set (r, t, ref false) | d -> d in
   let found v = finish env again v @ (if d = Ret then [] else [ L "break" ]) in
   let first v = match d with Set _ -> finish env d v | _ -> [] in
@@ -2045,14 +2085,16 @@ and loop_of env d (n, g, fps, body, rest) e : block =
         else match v.t with "False" -> found no | "True" -> [] | _ -> if_ v [] (found no)))) in
     let other = if n = "List.exists" then no else yes in
     start @ first other @ loop () @ at_last other
-  | ("List.map" | "List.mapi" | "List.filter" | "List.filter_map" | "List.concat_map"), [ l ] ->
+  | ("List.map" | "List.mapi" | "List.filter" | "List.filteri" | "List.filter_map" | "List.concat_map"), [ l ] ->
     let env, made, put, after = growing env in
-    let i = if n = "List.mapi" then fresh_temp env "index" "int" else "" in
+    let i = if n = "List.mapi" || n = "List.filteri" then fresh_temp env "index" "int" else "" in
     let env = if i = "" then env else enter env i in
-    let start, env, loop = loop ~whole:(n = "List.filter") env l (fun env x -> match n with
+    let start, env, loop = loop ~whole:(n = "List.filter" || n = "List.filteri") env l (fun env x -> match n with
         | "List.map" -> does env (Leaf (fun v -> put v.t))
         | "List.mapi" -> let env, b = param env (List.hd fps) (atom i) in b @ [ L (strf "%s = %s + 1" i i) ] @ does env (Leaf (fun v -> put v.t))
-        | "List.filter" -> does env (Leaf (fun v -> match v.t with "True" -> put x.t | "False" -> [] | _ -> if_ v (put x.t) []))
+        | "List.filter" | "List.filteri" ->
+          let env, b = if i = "" then (env, []) else let env, b = param env (List.hd fps) (atom i) in (env, b @ [ L (strf "%s = %s + 1" i i) ]) in
+          b @ does env (Leaf (fun v -> match v.t with "True" -> put x.t | "False" -> [] | _ -> if_ v (put x.t) []))
         | "List.filter_map" ->
           let given = ty (snd (signature g.exp_type)) in
           does env (Leaf (fun v -> if v.t = "None" then [] else match call_parts (rt "Some") v.t with
@@ -2086,6 +2128,70 @@ and loop_of env d (n, g, fps, body, rest) e : block =
         | Some [ _ ] -> found v
         | _ -> let o = fresh env "o" result in [ L (assign_text env o result v.t ~note:true); B (strf "if %s is not None:" o, found (atom o)) ]))) in
     start @ first none @ loop () @ at_last none
+  | "List.find_index", [ l ] ->
+    let env, i, zero, next = count env in
+    let start, env, loop = loop env l (fun env _ -> does env (Leaf (fun v -> match v.t with "True" -> found (some i) | "False" -> [] | _ -> if_ v (found (some i)) [])) @ next) in
+    start @ zero @ first none @ loop () @ at_last none
+  | "List.partition", [ l ] ->
+    let t = ty l.exp_type in
+    let named env name = let r = fresh_temp env name t in let env, made, put = grows (enter env r) t r in (env, r, made, put) in
+    let env, yes, made, put = named env "chosen" in
+    let env, no, made', put' = named env "others" in
+    let start, env, loop = loop ~whole:true env l (fun env x -> does env (Leaf (fun v -> if_ v (put x.t) (put' x.t)))) in
+    start @ made @ made' @ loop () @ finish env d { t = strf "(%s, %s)" yes no; p = 14; k = Read }
+  | "List.init", [ size ] ->
+    let env, made, put, after = growing env in
+    let pre, size = value env size in
+    let env, keep, size = if size.k = Const then (env, [], size) else spill env "size" Predef.type_int size in
+    let env, i, zero, next = count env in
+    let env', b = param env last (atom i) in
+    pre @ keep @ made @ zero @ [ B (strf "while %s < %s:" i (paren 6 size), b @ next @ does env' (Leaf (fun v -> put v.t))) ] @ after
+  | ("List.iter2" | "List.map2"), [ l; m ] ->
+    let env, made, put, after = if n = "List.map2" then growing env else (env, [], (fun _ -> []), []) in
+    let pre, vs = arguments env [ (l, false); (m, false) ] in
+    let at env (l : expression) (v : pe) = let at = fresh_temp env "at" (ty l.exp_type) in (enter env at, at, [ L (assign_text env at (ty l.exp_type) v.t ~note:true) ]) in
+    let env, a, keep = at env l (List.nth vs 0) in
+    let env, b, keep' = at env m (List.nth vs 1) in
+    let env', x = param env (List.hd fps) (atom (a ^ ".head")) in
+    let env', y = param env' last (atom (b ^ ".head")) in
+    let body = does env' (if n = "List.map2" then Leaf (fun v -> put v.t) else Drop) in
+    pre @ keep @ keep' @ made
+    @ [ B (strf "while %s is not None and %s is not None:" a b, x @ y @ [ L (strf "%s = %s.tail" a a); L (strf "%s = %s.tail" b b) ] @ body);
+        B (strf "if %s is not None or %s is not None:" a b, [ L (strf "raise %s(b\"%s\")" (rt "InvalidArgument") n) ]) ] @ after
+  (* (the walk that the runtime's function makes) *)
+  | ("Hashtbl.iter" | "Hashtbl.fold"), table :: init ->
+    let folds = init <> [] in
+    let env, acc, start = if not folds then (env, "", []) else begin
+        let f = last in
+        let acc = match Option.bind f.pat var_of with Some id -> python_name (Ident.name id) | None -> "acc" in
+        let acc = fresh_temp env acc (ty (type_of f)) in
+        let env = enter env acc in
+        (env, acc, stmt env (Set (acc, ty (type_of f), ref true)) (List.hd init))
+      end in
+    let t = ty table.exp_type in
+    let binding = if String.starts_with ~prefix:"Hashtbl[" t then rt "Binding" ^ String.sub t 7 (String.length t - 7) ^ " | None" else unsupported e.exp_loc "the type of this table" in
+    let pre, table = value env table in
+    let t' = fresh_temp env "table" t in
+    let keep = [ L (assign_text env t' t table.t ~note:true) ] in
+    let env = enter env t' in
+    let bucket = fresh_temp env "bucket" binding in
+    let env = enter env bucket in
+    let at = fresh_temp env "at" binding in
+    let env = enter env at in
+    let env', k = param env (List.hd fps) (atom (at ^ ".key")) in
+    let env', v = param env' (List.nth fps 1) (atom (at ^ ".value")) in
+    let b = if not folds then does env' Drop else
+        let env', b = match Option.bind last.pat var_of with
+          | Some id -> Hashtbl.replace vars (Ident.unique_name id) { py = acc; owner = env.f; kind = Plain }; (env', [])
+          | None -> param env' last (atom acc) in
+        b @ does env' (Set (acc, "", ref false)) in
+    start @ pre @ keep
+    @ [ L (strf "%s.walks += 1" t');
+        B (strf "for %s in %s.buckets:" bucket t',
+           [ L (strf "%s: %s = %s" at binding bucket);
+             B (strf "while %s is not None:" at, k @ v @ [ L (strf "%s = %s.next" at at) ] @ b) ]);
+        L (strf "%s.walks -= 1" t') ]
+    @ (if folds then finish env d (atom acc) else [])
   | ("Option.iter" | "Option.map" | "Option.bind"), [ o ] ->
     let pre, o' = value env o in
     let env', keep, o' = spill env "o" o.exp_type o' in

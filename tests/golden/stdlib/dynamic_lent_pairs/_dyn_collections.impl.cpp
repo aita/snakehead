@@ -841,6 +841,7 @@ Any Counter::snk_u_ZuZugetitem_Zu(Any key)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     Any value = py::dyn::unbound();
     // L428: value = self._snk_d.get(key, _nothing)
@@ -980,6 +981,7 @@ void Counter::update(Any iterable, dict<str, Any> _dyn_kwds)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};
@@ -1288,6 +1290,7 @@ bool Counter::eq_(Any other)
 {
     SNK_LIB_DEF_RECURSIVE(bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_snk_d_1{"_snk_d"};
     Any c = py::dyn::unbound();

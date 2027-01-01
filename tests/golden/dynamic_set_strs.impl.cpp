@@ -26,8 +26,9 @@ constexpr const char* snk_file_ = "dynamic_set_strs.py";
 // dynamic_set_strs.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) held4, (Any) held4_2, (Any) tmp_1, (Int) item_1);
+    SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;  SNK_ROOTS((Any) held4, (Any) held4_2, (Any) tmp_1, (Int) item_1);
     // L4: print({"a" + "b", "c", 3}, {3, "c", "ab"})
 
     Any held4 = py::dyn::run(py::dyn::Op(49), "set_ofc",

@@ -45,6 +45,7 @@ void of_class(const py::Descriptor* c, const py::Descriptor* d)
 {
     SNK_DEF("of_class", 14, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_m_1{"m"};
     static constinit const py::dyn::Site site_m_2{"m"};
     static constinit const py::dyn::Site site_m_3{"m"};
@@ -109,6 +110,7 @@ void of_values(Any xs, Any ys, A* o, Int n)
 {
     SNK_DEF("of_values", 33, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
@@ -196,6 +198,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_upper_1{"upper"};
     static constinit const py::dyn::Site site_upper_2{"upper"};
     static constinit const py::dyn::Site site_upper_3{"upper"};

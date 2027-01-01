@@ -30,6 +30,7 @@ Any Numbers::all()
 {
     SNK_DEF("all", 31, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_flag_1{"flag"};
     // L32: return [self.bits, self.top, self.scale, self.third, self.down, self.rest, self.halves,
     //         self.left, self.zero, self.minus, self.huge,
@@ -85,6 +86,7 @@ Any Numbers::used(Any k)
 {
     SNK_DEF("used", 35, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_huge_1{"huge"};
     static constinit const py::dyn::Site site_lowest_1{"lowest"};
             SNK_ROOTS(this, k, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
@@ -304,6 +306,7 @@ std::pair<Int, double> Stored::read()
 {
     SNK_DEF("read", 60, std::pair<Int, double>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_limit_1{"limit"};  SNK_ROOTS(this, (Int) tmp_2);
     // L61: return self.limit, self.half
     Any tmp_1 = py::dyn::getattr(site_limit_1, py::box(this));  SNK_CHECK(61); SNK_GC_WITH(tmp_1);
@@ -318,6 +321,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<Made> made_obj;
     dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_bits =
             py::stored_global<Any>(py::dyn::unbound());

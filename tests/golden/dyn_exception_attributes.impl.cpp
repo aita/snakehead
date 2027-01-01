@@ -27,8 +27,9 @@ using py::Any, py::AttributeError, py::BaseException, py::Exception, py::Int, py
 // L11: def __init__(self, code):
 SNK_SMALL void WithInit::init_(Any code)
 {
-    SNK_DEF("__init__", 11, void);  SNK_ROOTS(this, code, (str) tmp_1);
+    SNK_DEF("__init__", 11, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, code, (str) tmp_1);
     // L12: super().__init__(f"code {code}")
     str tmp_1 = py::dyn::as_str(py::dyn::plain_text(code));  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
     py::set_exception_args(this, py::box(py::format("code ", tmp_1)));  SNK_DROP(tmp_1); SNK_GC();
@@ -52,6 +53,7 @@ SNK_SMALL void Held::init_(Any m)
 {
     SNK_DEF("__init__", 68, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};  SNK_ROOTS(this, m);
     py::set_exception_args(this, m);  SNK_GC();
     py::dyn::setattr(site_args_1, py::box(this),
@@ -63,6 +65,7 @@ void Partly::init_(Any n)
 {
     SNK_DEF("__init__", 74, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_errno_1{"errno"};
     static constinit const py::dyn::Site site_strerror_1{"strerror"};
     static constinit const py::dyn::Site site_filename_1{"filename"};  SNK_ROOTS(this, n);
@@ -83,6 +86,7 @@ SNK_SMALL void Ended2::init_(Any n)
 {
     SNK_DEF("__init__", 83, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};  SNK_ROOTS(this, n);
     py::exception_set_value(this, 0, py::box(list<Any>{n}));  SNK_GC();
     py::dyn::setattr(site_args_1, py::box(this), py::box(std::tuple<Any>{py::box(Int(1))}));
@@ -93,8 +97,9 @@ SNK_SMALL void Ended2::init_(Any n)
 // L20: def mark(e, name, v):
 SNK_SMALL Any mark(Any e, str name, Any v)
 {
-    SNK_DEF("mark", 20, Any);  SNK_ROOTS(e, name, v);
+    SNK_DEF("mark", 20, Any);
 
+    const py::call_level level_;  SNK_ROOTS(e, name, v);
     py::dyn::run(py::dyn::Op(49), "setattr", {e, py::box(name), v});
             SNK_DROP(name, v); SNK_CHECK_GC(21);
     return e;
@@ -105,6 +110,7 @@ void main()
 {
     SNK_DEF("main", 25, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_note_1{"note"};
     static constinit const py::dyn::Site site_args_1{"args"};
     static constinit const py::dyn::Site site_note_2{"note"};
@@ -217,6 +223,7 @@ void of_the_base()
 {
     SNK_DEF("of_the_base", 94, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
     static constinit const py::dyn::Site site_free_1{"free"};
     static constinit const py::dyn::Site site_value_1{"value"};
@@ -354,6 +361,7 @@ void of_an_os_error()
 {
     SNK_DEF("of_an_os_error", 118, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_errno_1{"errno"};
     static constinit const py::dyn::Site site_strerror_1{"strerror"};
     static constinit const py::dyn::Site site_filename_1{"filename"};
@@ -425,6 +433,7 @@ void of_an_end()
 {
     SNK_DEF("of_an_end", 133, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_code_1{"code"};
     static constinit const py::dyn::Site site_args_1{"args"};
     static constinit const py::dyn::Site site_free_1{"free"};
@@ -537,6 +546,7 @@ void of_own_init()
 {
     SNK_DEF("of_own_init", 161, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
     static constinit const py::dyn::Site site_errno_1{"errno"};
     static constinit const py::dyn::Site site_strerror_1{"strerror"};
@@ -606,6 +616,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
     dyn_exception_attributes::snk_u_Zudyncls_CodedZd_code =
             py::stored_global<Any>(py::dyn::unbound());

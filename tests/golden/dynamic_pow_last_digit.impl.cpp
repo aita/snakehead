@@ -33,9 +33,9 @@ SNK_SMALL double square(double x)
     SNK_DEF_LEAF("square", 10, double);
 
     // L11: return x**2
-    double fpow_1{};
-    SNK_REQUIRE(py::fpow(x, 2.0, fpow_1), 11);
-    return fpow_1;
+    double fsquare_1{};
+    SNK_REQUIRE(py::fsquare(x, fsquare_1), 11);
+    return fsquare_1;
 }
 
 // L14: def square_by_float(x):
@@ -44,9 +44,9 @@ SNK_SMALL double square_by_float(double x)
     SNK_DEF_LEAF("square_by_float", 14, double);
 
     // L15: return x**2.0
-    double fpow_1{};
-    SNK_REQUIRE(py::fpow(x, 2.0, fpow_1), 15);
-    return fpow_1;
+    double fsquare_1{};
+    SNK_REQUIRE(py::fsquare(x, fsquare_1), 15);
+    return fsquare_1;
 }
 
 // L18: def inverse(x):
@@ -86,6 +86,7 @@ SNK_SMALL Any by_name(double x, double n)
 {
     SNK_DEF("by_name", 30, Any);
 
+    const py::call_level level_;
     // L31: return x**n
     Any tmp_1 = py::dyn::power(py::box(x), py::box(n));  SNK_CHECK(31); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -95,8 +96,9 @@ SNK_SMALL Any by_name(double x, double n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) held42, (Any) snk_u, (Any) snk_u_1, (Any) snk_u_2);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) held42, (Any) snk_u, (Any) snk_u_1, (Any) snk_u_2);
     ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK(3);
     ::snk::snakehead_sys::snk_h_init();
 

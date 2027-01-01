@@ -48,8 +48,9 @@ SNK_SMALL Any K::first()
 // L10: def __getitem__(self, k):
 SNK_SMALL Any D::snk_u_ZuZugetitem_Zu(Any k)
 {
-    SNK_DEF("__getitem__", 10, Any);  SNK_ROOTS(this, (Any) _getitem_1);
+    SNK_DEF("__getitem__", 10, Any);
 
+    const py::call_level level_;  SNK_ROOTS(this, (Any) _getitem_1);
     // L10: return "own " + str(super().__getitem__(k))
     Any _getitem_1 = ::snk::_dyn_collections::DictBase::snk_u_ZuZugetitem_Zu(k);
             SNK_KEEP(_getitem_1); SNK_CHECK_GC(10);
@@ -240,6 +241,7 @@ Any match(Any v)
 {
     SNK_DEF("match", 45, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};  SNK_ROOTS(v, (Any) a);
     // L47: [a, b]
     bool or_1 = py::any_is_list(v);  SNK_GC();
@@ -337,9 +339,10 @@ void swap(L* v)
 Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 19, Any);
-    SNK_ROOTS((Any) tmp_1, (Int) tmp_2, (Any) tmp_3, (Any) first_1, (Any) tmp_4, (Any) tmp_6,
-            (Any) tmp_7);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (Int) tmp_2, (Any) tmp_3, (Any) first_1, (Any) tmp_4,
+                    (Any) tmp_6, (Any) tmp_7);
     // L19: (len(k), k.first(), bool(k), list(k))
     SNK_REQUIRE(py::var_is_set(dynamic_below_list_dict::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 19);  SNK_GC();
@@ -374,8 +377,9 @@ Any lambda_closure_2::operator()(Any v)
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 20, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 20, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
     // L20: sorted(k, key=lambda v: v)
     SNK_REQUIRE(py::var_is_set(dynamic_below_list_dict::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 20);  SNK_GC();
@@ -395,8 +399,9 @@ Any lambda_closure_3::operator()()
 Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 22, Any);
-    SNK_ROOTS((Any) _getitem_1, (Any) get_1, (Any) values_1, (Any) tmp_1, (Any) tmp_2);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) _getitem_1, (Any) get_1, (Any) values_1, (Any) tmp_1, (Any) tmp_2);
     // L22: (d["a"], d.get("a"), list(d.values()), dict(d), d)
     Any _getitem_1 = dynamic_below_list_dict::d->snk_u_ZuZugetitem_Zu(py::box(str("a")));
             SNK_KEEP(_getitem_1); SNK_CHECK_GC(22);
@@ -414,8 +419,9 @@ Any lambda_closure_4::operator()()
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((Any) tmp_1, (Any) _getitem_1, (Any) tmp_4, (Any) key);
+    SNK_DEF("<lambda>", 24, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1, (Any) _getitem_1, (Any) tmp_4, (Any) key);
     // L24: (e, e["y"], len(e), "z" in e)
     SNK_REQUIRE(py::var_is_set(dynamic_below_list_dict::snk_h_set_e, py::FaultKind::NameError,
             "name 'e' is not defined"), 24);  SNK_GC();
@@ -455,8 +461,9 @@ Any lambda_closure_6::operator()()
 
 Any lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 27, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 27, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L27: L([1]) + (2,)
     L* l_1 = py::init_rooted(py::make<L>(), py::box(list<Any>{py::box(Int(1))}));
             SNK_CHECK(27); SNK_GC_WITH(l_1);
@@ -468,8 +475,9 @@ Any lambda_closure_7::operator()()
 
 Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 28, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 28, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L28: [1] + L([2])
     Any tmp_1 = py::dyn::box_copy(list<Int>{1});  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
     L* l_1 = py::init_rooted(py::make<L>(), py::box(list<Any>{py::box(Int(2))}));
@@ -481,8 +489,9 @@ Any lambda_closure_8::operator()()
 
 Any lambda_closure_9::operator()()
 {
-    SNK_DEF("<lambda>", 29, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 29, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L29: L([1]) + L([2])
     L* l_1 = py::init_rooted(py::make<L>(), py::box(list<Any>{py::box(Int(1))}));
             SNK_CHECK(29); SNK_GC_WITH(l_1);
@@ -496,8 +505,9 @@ Any lambda_closure_9::operator()()
 
 Any lambda_closure_10::operator()()
 {
-    SNK_DEF("<lambda>", 30, Any);  SNK_ROOTS((L*) l_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("<lambda>", 30, Any);
 
+    const py::call_level level_;  SNK_ROOTS((L*) l_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L30: type(L([1]) + [2]).__name__
     L* l_1 = py::init_rooted(py::make<L>(), py::box(list<Any>{py::box(Int(1))}));
             SNK_KEEP(l_1); SNK_CHECK_GC(30);
@@ -513,6 +523,7 @@ Any lambda_closure_11::operator()()
 {
     SNK_DEF("<lambda>", 31, Any);
 
+    const py::call_level level_;
     py::stack<L> l_obj;  SNK_ROOTS(l_obj, (Any) copy_1);
     // L31: type(L([1]).copy()).__name__
     L* l_1 = py::init_rooted(l_obj.make(), py::box(list<Any>{py::box(Int(1))}));  SNK_CHECK_GC(31);
@@ -539,8 +550,9 @@ Any lambda_closure_12::operator()()
 
 Any lambda_closure_13::operator()()
 {
-    SNK_DEF("<lambda>", 33, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 33, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L33: L([1, 2]) == (1, 2)
     L* l_1 = py::init_rooted(py::make<L>(), py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_CHECK(33); SNK_GC_WITH(l_1);
@@ -552,8 +564,9 @@ Any lambda_closure_13::operator()()
 
 Any lambda_closure_14::operator()()
 {
-    SNK_DEF("<lambda>", 34, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 34, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L34: L([[1], [2]]) == [[1], [2]]
     L* l_1 = py::init_rooted(py::make<L>(),
             py::box(list<Any>{py::box(list<Any>{py::box(Int(1))}),
@@ -608,8 +621,9 @@ Any lambda_closure_17::operator()()
 
 Any lambda_closure_18::operator()()
 {
-    SNK_DEF("<lambda>", 38, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 38, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L38: L([1, 2]) * 2
     L* l_1 = py::init_rooted(py::make<L>(), py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_CHECK(38); SNK_GC_WITH(l_1);
@@ -623,6 +637,7 @@ Any lambda_closure_19::operator()()
 {
     SNK_DEF("<lambda>", 39, Any);
 
+    const py::call_level level_;
     // L39: 2 * L([1, 2])
     Any snk_u = py::box(Int(2));  SNK_GC_WITH(snk_u);  SNK_ROOTS(snk_u);
     L* l_1 = py::init_rooted(py::make<L>(), py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
@@ -636,6 +651,7 @@ Any lambda_closure_20::operator()()
 {
     SNK_DEF("<lambda>", 40, Any);
 
+    const py::call_level level_;
     // L40: [isinstance(v, (list, dict)) for v in (L(), 1)]
     list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS(comp, (L*) l_1, (Any) tmp_1, (py::shadow::ErasedWide) held, (Any) v);
@@ -675,6 +691,7 @@ Any lambda_closure_21::operator()()
 {
     SNK_DEF("<lambda>", 41, Any);
 
+    const py::call_level level_;
     // L41: [isinstance(v, (list, dict)) for v in (D(), 1)]
     list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS(comp, (D*) d_1, (Any) tmp_1, (py::shadow::ErasedWide) held, (Any) v);
@@ -714,6 +731,7 @@ Any lambda_closure_22::operator()()
 {
     SNK_DEF("<lambda>", 42, Any);
 
+    const py::call_level level_;
     // L42: [isinstance(v, list) for v in ([], L(), K(), (), D())]
     list<Any> comp = list<Any>::to_fill();
     // L42: [isinstance(v, list) for v in ([], L(), K(), (), D())]
@@ -751,6 +769,7 @@ Any lambda_closure_23::operator()()
 {
     SNK_DEF("<lambda>", 43, Any);
 
+    const py::call_level level_;
     // L43: [isinstance(v, t) for v in ([], L(), D()) for t in (list, dict, tuple, L)]
     list<Any> comp = list<Any>::to_fill();
     // L43: [isinstance(v, t) for v in ([], L(), D()) for t in (list, dict, tuple, L)]
@@ -791,6 +810,7 @@ Any lambda_closure_24::operator()()
 {
     SNK_DEF("<lambda>", 44, Any);
 
+    const py::call_level level_;
     // L44: [type(v) is list for v in ([], L())]
     list<Any> comp = list<Any>::to_fill();
     // L44: [type(v) is list for v in ([], L())]
@@ -816,6 +836,7 @@ Any lambda_closure_25::operator()()
 {
     SNK_DEF("<lambda>", 52, Any);
 
+    const py::call_level level_;
     // L52: [match(v) for v in (L([1, 2]), L(), E(), D(a=1), [1, 2], (1, 2), 5)]
     list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS(comp, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
@@ -857,6 +878,7 @@ Any lambda_closure_27::operator()()
 {
     SNK_DEF("<lambda>", 53, Any);
 
+    const py::call_level level_;
     // L53: L(x * 2 for x in range(3))
     fn<Iterator<Any>*(Any)> _genexpr_53_14 = _genexpr_53_14_closure_26{};
             SNK_ROOTS(_genexpr_53_14, (Any) genexpr_53_14);
@@ -952,8 +974,9 @@ Any lambda_closure_33::operator()()
 
 Any lambda_closure_34::operator()()
 {
-    SNK_DEF("<lambda>", 61, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 61, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L61: hash(z)
     SNK_REQUIRE(py::var_is_set(dynamic_below_list_dict::snk_h_set_z, py::FaultKind::NameError,
             "name 'z' is not defined"), 61);  SNK_GC();
@@ -966,8 +989,9 @@ Any lambda_closure_34::operator()()
 Any lambda_closure_35::operator()()
 {
     SNK_DEF("<lambda>", 62, Any);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
     // L62: min(z) + max(z) + sum(z, 10)
     SNK_REQUIRE(py::var_is_set(dynamic_below_list_dict::snk_h_set_z, py::FaultKind::NameError,
             "name 'z' is not defined"), 62);  SNK_GC();
@@ -989,8 +1013,9 @@ Any lambda_closure_35::operator()()
 
 Any lambda_closure_36::operator()()
 {
-    SNK_DEF("<lambda>", 63, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 63, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
     // L63: enumerate(z) is None
     SNK_REQUIRE(py::var_is_set(dynamic_below_list_dict::snk_h_set_z, py::FaultKind::NameError,
             "name 'z' is not defined"), 63);  SNK_GC();
@@ -1003,8 +1028,9 @@ Any lambda_closure_36::operator()()
 Any lambda_closure_37::operator()()
 {
     SNK_DEF("<lambda>", 64, Any);
-    SNK_ROOTS((E*) e_1, (Any) tmp_1, (Any) tmp_2, (D*) d_1, (Any) tmp_3);
 
+    const py::call_level level_;
+            SNK_ROOTS((E*) e_1, (Any) tmp_1, (Any) tmp_2, (D*) d_1, (Any) tmp_3);
     // L64: {**E(a=1), **D(b=2)}
     E* e_1 = py::init_rooted(py::make<E>(), tuple_of<Any>(),
             dict<str, Any>{{"a", py::box(Int(1))}});  SNK_KEEP(e_1); SNK_CHECK_GC(64);
@@ -1021,8 +1047,9 @@ Any lambda_closure_37::operator()()
 
 Any lambda_closure_38::operator()()
 {
-    SNK_DEF("<lambda>", 65, Any);  SNK_ROOTS((D*) d_1, (Any) tmp_1);
+    SNK_DEF("<lambda>", 65, Any);
 
+    const py::call_level level_;  SNK_ROOTS((D*) d_1, (Any) tmp_1);
     // L65: D([("p", 1)]) | {"q": 2}
     D* d_1 = py::init_rooted(py::make<D>(),
             tuple_of<Any>{
@@ -1039,6 +1066,7 @@ Any lambda_closure_39::operator()()
 {
     SNK_DEF("<lambda>", 66, Any);
 
+    const py::call_level level_;
     // L66: [v for v in map(str, z)] + list(filter(None, z))
     list<Any> comp = list<Any>::to_fill();
     Any v;
@@ -1074,6 +1102,7 @@ Any lambda_closure_40::operator()()
 {
     SNK_DEF("<lambda>", 67, Any);
 
+    const py::call_level level_;
     // L67: " ".join(L(["a", "b"]))
     list<str> comp = list<str>::to_fill();
     Any elt;  SNK_ROOTS(comp, elt, (L*) l_1, (py::dyn::Loop) loop_1);
@@ -1094,6 +1123,7 @@ Any lambda_closure_41::operator()()
 {
     SNK_DEF("<lambda>", 68, Any);
 
+    const py::call_level level_;
     py::stack<L> l_obj;
     py::stack<E> e_obj;  SNK_ROOTS(l_obj, (py::stack<E>) e_obj, (str) _str_1);
     // L68: str(L()) + repr(E())
@@ -1109,6 +1139,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
             SNK_ROOTS((K*) k_1, (D*) d_1, (E*) e_1, (E*) e_2, (Any) _getitem_1, (NoInit*) noinit_1,
                     (Any) shorter_value, (L*) l_1, (L*) xs_1, (L*) xs_2, (L*) xs_3, (L*) xs_4,

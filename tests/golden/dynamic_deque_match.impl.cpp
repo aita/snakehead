@@ -29,8 +29,9 @@ constexpr const char* snk_file_ = "dynamic_deque_match.py";
 Any m(Any x)
 {
     SNK_DEF("m", 4, Any);
-    SNK_ROOTS(x, (Any) a, (Any) tmp_10, (Any) tmp_12, (Any) tmp_14, (Any) tmp_15);
 
+    const py::call_level level_;
+            SNK_ROOTS(x, (Any) a, (Any) tmp_10, (Any) tmp_12, (Any) tmp_14, (Any) tmp_15);
     // L6: []
     bool or_1 = py::any_is_list(x);  SNK_GC();
     if (!or_1) {
@@ -165,12 +166,13 @@ Any m(Any x)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((::snk::_dyn_collections::deque*) deque_1, (Any) tmp_1,
-            (::snk::_dyn_collections::deque*) deque_2, (Any) tmp_2,
-            (::snk::_dyn_collections::deque*) deque_3, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-            (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
-            (Any) tmp_12, (py::shadow::ErasedWide) held);
 
+    const py::call_level level_;
+            SNK_ROOTS((::snk::_dyn_collections::deque*) deque_1, (Any) tmp_1,
+                    (::snk::_dyn_collections::deque*) deque_2, (Any) tmp_2,
+                    (::snk::_dyn_collections::deque*) deque_3, (Any) tmp_3, (Any) tmp_4,
+                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
+                    (Any) tmp_11, (Any) tmp_12, (py::shadow::ErasedWide) held);
     ::snk::_dyn_collections::snk_h_init();
     // L12: for x in [deque(), deque([1, 2]), deque([1, 5, 6, 9]), range(4), range(2), (1, 2, 9),
     //         [3, 4, 5], "ab", b"ab", {1, 2}, {"k": 3}, deque("xyz"), None, 5]: print(m(x))

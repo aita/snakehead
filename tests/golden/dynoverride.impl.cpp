@@ -42,7 +42,8 @@ SNK_SMALL ::snk::bases::Item* A::ident(::snk::bases::Item* x)
         }
     }
     SNK_LIB_FRAME(::snk::bases::Item*);
-    SNK_ENTER();  SNK_ROOTS(this, x);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this, x);
     // L10: def ident(self, x):
     //          return bases.Item(x.n + 1)
     Any own_5_ident_A_1 = snk_h_own_5_ident_A(py::box(x));
@@ -103,6 +104,7 @@ SNK_SMALL Any A::snk_h_own_5_ident_A(Any x)
     static constexpr py::Function fn_{"ident", snk_file_, 10};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(x, (Any) tmp_1);
     // L11: return bases.Item(x.n + 1)
     Any tmp_1 = py::dyn::is_exactly<::snk::bases::Item>(x)
@@ -153,7 +155,8 @@ SNK_SMALL Int A::count(Int n, Int step)
         }
     }
     SNK_LIB_FRAME(Int);
-    SNK_ENTER();  SNK_ROOTS(this, n, step);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this, n, step);
     // L13: def count(self, n, step=1, more=0):
     //          return n * step + more
 
@@ -192,7 +195,8 @@ Any A::snk_h_own_5_count_A(Any n, Any step, Any more)
     }
     static constexpr py::Function fn_{"count", snk_file_, 13};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(more);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(more);
     // L14: return n * step + more
     Any tmp_1 = py::dyn::mul(n, step);  SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::add(tmp_1, more);  SNK_CHECK(14);
@@ -202,8 +206,9 @@ Any A::snk_h_own_5_count_A(Any n, Any step, Any more)
 // L16: def name(self, x):
 SNK_SMALL str A::name(::snk::bases::Item* x)
 {
-    SNK_LIB_DEF(str);  SNK_ROOTS(this, x);
+    SNK_LIB_DEF(str);
 
+    const py::call_level level_;  SNK_ROOTS(this, x);
     // L16: def name(self, x):
     //          return "A" + str(x)
 
@@ -216,8 +221,9 @@ SNK_SMALL str A::name(::snk::bases::Item* x)
 // L16: def name(self, x):
 Any A::snk_h_own_4_name_A(Any x)
 {
-    SNK_DEF("name", 16, Any);  SNK_ROOTS(x);
+    SNK_DEF("name", 16, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L17: return "A" + str(x)
     str tmp_1 = py::dyn::as_str(py::dyn::str_text(x));
             SNK_DROP(x); SNK_CHECK(17); SNK_GC_WITH(tmp_1);
@@ -244,8 +250,9 @@ Any A::snk_h_own_4_note_A(Any text)
 // L23: def maybe(self, x):
 Optional<Int> A::maybe(double x)
 {
-    SNK_LIB_DEF(Optional<Int>);  SNK_ROOTS(this);
+    SNK_LIB_DEF(Optional<Int>);
 
+    const py::call_level level_;  SNK_ROOTS(this);
     // L23: def maybe(self, x):
     //          return int(x * 2) if x > 1 else None
 
@@ -272,7 +279,8 @@ SNK_SMALL Any A::snk_h_own_5_maybe_A(Any x)
     }
     static constexpr py::Function fn_{"maybe", snk_file_, 23};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(x);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(x);
     // L24: return int(x * 2) if x > 1 else None
     bool tmp_1 = py::dyn::gt(x, py::box(Int(1)));  SNK_CHECK_GC(24);
     Any value_1;
@@ -297,6 +305,7 @@ SNK_SMALL Int A::size()
     }
     SNK_LIB_FRAME(Int);
     SNK_ENTER();
+    const py::call_level level_;
     // L27: def size(self):
     //          return 9
     Any own_4_size_A_1 = snk_h_own_4_size_A();  SNK_CHECK(27);
@@ -345,7 +354,8 @@ SNK_SMALL Any B::snk_h_own_5_count_A(Any n, Any step, Any more)
     }
     static constexpr py::Function fn_{"count", snk_file_, 32};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, (Any) own_5_count_A_1);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this, (Any) own_5_count_A_1);
     // L33: return super().count(n, step, more) + 100
     Any own_5_count_A_1 = A::snk_h_own_5_count_A(n, step, more);
             SNK_KEEP(own_5_count_A_1); SNK_CHECK_GC(33);
@@ -379,6 +389,7 @@ SNK_SMALL ::snk::bases::Item* C::ident(::snk::bases::Item* x)
 {
     SNK_LIB_DEF(::snk::bases::Item*);
 
+    const py::call_level level_;
     // L40: def ident(self, x):
     //          return self
     Any own_5_ident_C_1 = snk_h_own_5_ident_C(py::box(x));  SNK_CHECK(40);
@@ -400,6 +411,7 @@ SNK_SMALL str C::name(::snk::bases::Item* x)
 {
     SNK_LIB_DEF(str);
 
+    const py::call_level level_;
     // L43: def name(self, x):
     //          pass
     Any own_4_name_C_1 = snk_h_own_4_name_C(py::box(x));  SNK_CHECK(43);
@@ -439,6 +451,7 @@ SNK_SMALL Int V::snk_h_own_3_off_U(Int k)
     }
     SNK_LIB_FRAME(Int);
     SNK_ENTER();
+    const py::call_level level_;
     // L74: def off(self, k=3, extra=None):
     //          return self.n
     Int tmp_1 = py::dyn::to_int(snk_h_own_3_off_V(py::box(k), Any()));  SNK_CHECK(74);
@@ -514,6 +527,7 @@ bool V::snk_h_own_6_ZuZueq_ZuZuV(Any o)
     static constexpr py::Function fn_{"__eq__", snk_file_, 77};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this, o, (Any) snk_u);
     // L78: if self.n == 13:
     //          raise bases.Bad("eq")
@@ -552,6 +566,7 @@ SNK_SMALL Int V::hash_()
     static constexpr py::Function fn_{"__hash__", snk_file_, 82};
     SNK_FRAME(Int);
     SNK_ENTER();
+    const py::call_level level_;
     // L83: return self.n
     Int tmp_1 = py::dyn::to_int(this->n);  SNK_CHECK(83);
     return tmp_1;
@@ -562,6 +577,7 @@ SNK_SMALL str V::repr_()
 {
     SNK_DEF("__repr__", 85, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L86: return "V%d" % self.n
     Any tmp_1 = py::dyn::mod(py::box(str("V%d")), this->n);  SNK_CHECK(86); SNK_GC_WITH(tmp_1);
@@ -615,6 +631,7 @@ SNK_SMALL bool V::snk_h_own_6_ZuZult_ZuZuV(Any o)
     static constexpr py::Function fn_{"__lt__", snk_file_, 88};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};
     // L89: return self.n > o.n
     Any snk_u = this->n;  SNK_ROOTS(o, snk_u);
@@ -647,6 +664,7 @@ SNK_SMALL Int V::operator+(Int n)
     }
     SNK_LIB_FRAME(Int);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, n);
     // L91: def __add__(self, n):
     //          return self.n * n
@@ -681,7 +699,8 @@ SNK_SMALL Any V::snk_h_own_7_ZuZuadd_ZuZuV(Any n)
     }
     static constexpr py::Function fn_{"__add__", snk_file_, 91};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L92: return self.n * n
     Any tmp_1 = py::dyn::mul(this->n, n);  SNK_CHECK(92); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -690,8 +709,9 @@ SNK_SMALL Any V::snk_h_own_7_ZuZuadd_ZuZuV(Any n)
 // L96: def pair(self, n):
 SNK_SMALL std::pair<Int, str> X::pair(Int n)
 {
-    SNK_LIB_DEF(std::pair<Int, str>);  SNK_ROOTS(this, n, (Any) own_4_pair_X_1);
+    SNK_LIB_DEF(std::pair<Int, str>);
 
+    const py::call_level level_;  SNK_ROOTS(this, n, (Any) own_4_pair_X_1);
     // L96: def pair(self, n):
     //          return n, "x"
     Any own_4_pair_X_1 = snk_h_own_4_pair_X(py::box(n));
@@ -715,8 +735,9 @@ SNK_SMALL Any X::snk_h_own_4_pair_X(Any n)
 // L99: def names(self):
 SNK_SMALL list<str> X::names()
 {
-    SNK_LIB_DEF(list<str>);  SNK_ROOTS(this, (Any) own_5_names_X_1);
+    SNK_LIB_DEF(list<str>);
 
+    const py::call_level level_;  SNK_ROOTS(this, (Any) own_5_names_X_1);
     // L99: def names(self):
     //          return ["x", "y"]
 
@@ -740,6 +761,7 @@ SNK_SMALL Optional<Int> X::off()
 {
     SNK_LIB_DEF(Optional<Int>);
 
+    const py::call_level level_;
     // L102: def off(self):
     //           return None
     Any own_3_off_X_1 = snk_h_own_3_off_X();  SNK_CHECK(102);
@@ -761,6 +783,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_count_1{"count"};
     static constinit const py::dyn::Site site_count_2{"count"};
     static constinit const py::dyn::Site site_ident_1{"ident"};

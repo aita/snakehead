@@ -65,6 +65,7 @@ SNK_SMALL Any _snk_factory_U_b()
 {
     SNK_DEF("<lambda>", 7, Any);
 
+    const py::call_level level_;
     // L9: {"k": 1}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("k")), py::box(Int(1))});
             SNK_CHECK(9); SNK_GC_WITH(tmp_1);
@@ -76,6 +77,7 @@ SNK_SMALL Any _snk_factory_U_c()
 {
     SNK_DEF("<lambda>", 7, Any);
 
+    const py::call_level level_;
     // L10: {1}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
             SNK_CHECK(10); SNK_GC_WITH(tmp_1);
@@ -117,6 +119,7 @@ std::pair<snk_u_nestedZpZflocalsZgZpV*, Any> nested()
 {
     SNK_DEF("nested", 19, std::pair<snk_u_nestedZpZflocalsZgZpV*, Any>);
 
+    const py::call_level level_;
     const py::Descriptor* m = &snk_u_nestedZpZflocalsZgZpV::descriptor;
     snk_u_nestedZpZflocalsZgZpV* tcall_value = nullptr;
     // L22: return m(), V(**{})
@@ -149,6 +152,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_z_1{"z"};
     static constinit const py::dyn::Site site_append_1{"append"};
     py::stack<T> t_obj;

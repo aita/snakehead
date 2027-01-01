@@ -8,76 +8,76 @@ file dynamic_typed_dict_any_key.impl.cpp dynamic_typed_dict_any_key.py
 43 12 return hash(self.name)
 f 40 44 11 __hash__
 47 14 def __eq__(self, other):
-64 15 return self.name == other
-f 48 66 14 __eq__
-69 17 def __repr__(self):
-74 18 return f"Same({self.name})"
-f 70 75 17 __repr__
-78 26 def name_of(key):
-83 27 return NAMES[key]
-f 79 115 26 name_of
-118 30 def count_of(key):
-123 31 return COUNTS[key]
-f 119 149 30 count_of
-152 34 def row_of(key):
-175 35 return GRID[key]
-f 153 178 34 row_of
-181 38 def tried(f, key):
-185 39 try:
-187 40 print(f(key), end=" ")
-l 186 189
-191 42 print(type(e).__name__, e, end=" ")
-l 190 194
-f 182 195 38 tried
-198 45 def made(log):
-203 46 log.append("dict")
-205 47 return NAMES
-f 199 206 45 made
-209 50 def key(log):
-213 51 log.append("key")
-215 52 return "none"
-f 210 216 50 key
-219 55 def main():
-224 56 given = {"color": "red", "count": 1, "rest": [Same("red"), 2.5], "call": name_of}
-g 265
-266 56 given = {"color": "red", "count": 1, "rest": [Same("red"), 2.5], "call": name_of}
-270 57 color, count = given["color"], given["count"]
-273 58 row = NAMES[color]
-300 59 row[0] += 1.0
-307 60 print(NAMES, COUNTS[count])
-335 61 for k in [color, "none", "blue", 1, None, 2.5, [1], Same("red"), Same("x"), b"red", ("red",)]:
-349 62 tried(name_of, k)
-353 63 print()
-356 64 for k in [count, True, False, 1.0, 1.5, 10 ** 30, 1e30, "1", None, {}, 7, -1]:
-375 65 tried(count_of, k)
-379 66 print()
-380 67 for k in [(0, 1), (0, 2), "a", count]:
-386 68 tried(row_of, k)
-390 69 print()
-391 70 for k in [(0, 1), color]:
-396 71 try:
-398 72 r = row_of(k) if isinstance(k, tuple) else name_of(k)
-408 73 r[0] += 10
-410 74 r.append(7)
-411 75 print(r, GRID, NAMES)
-l 397 413
-415 77 print(e)
-l 414 417
-420 78 log = []
-421 79 try:
-423 80 made(log)[key(log) if count else color]
-l 422 459
-460 82 print(log, e)
-l 460 461
-f 220 462 55 main
-465 0 
-471 21 NAMES = {"red": [1.5], "blue": [2.5]}
-480 22 COUNTS = {1: "one", 0: "zero", 10 ** 30: "big"}
-489 23 GRID = {(0, 1): [1, 2], (1, 1): [3, 4]}
-497 85 main()
-f 466 498 1 <module>
-502 0 
-g 550
-g 554
-g 557
+65 15 return self.name == other
+f 48 67 14 __eq__
+70 17 def __repr__(self):
+75 18 return f"Same({self.name})"
+f 71 76 17 __repr__
+79 26 def name_of(key):
+85 27 return NAMES[key]
+f 80 117 26 name_of
+120 30 def count_of(key):
+126 31 return COUNTS[key]
+f 121 152 30 count_of
+155 34 def row_of(key):
+179 35 return GRID[key]
+f 156 182 34 row_of
+185 38 def tried(f, key):
+189 39 try:
+191 40 print(f(key), end=" ")
+l 190 193
+195 42 print(type(e).__name__, e, end=" ")
+l 194 198
+f 186 199 38 tried
+202 45 def made(log):
+207 46 log.append("dict")
+209 47 return NAMES
+f 203 210 45 made
+213 50 def key(log):
+217 51 log.append("key")
+219 52 return "none"
+f 214 220 50 key
+223 55 def main():
+229 56 given = {"color": "red", "count": 1, "rest": [Same("red"), 2.5], "call": name_of}
+g 270
+271 56 given = {"color": "red", "count": 1, "rest": [Same("red"), 2.5], "call": name_of}
+275 57 color, count = given["color"], given["count"]
+278 58 row = NAMES[color]
+305 59 row[0] += 1.0
+312 60 print(NAMES, COUNTS[count])
+340 61 for k in [color, "none", "blue", 1, None, 2.5, [1], Same("red"), Same("x"), b"red", ("red",)]:
+354 62 tried(name_of, k)
+358 63 print()
+361 64 for k in [count, True, False, 1.0, 1.5, 10 ** 30, 1e30, "1", None, {}, 7, -1]:
+380 65 tried(count_of, k)
+384 66 print()
+385 67 for k in [(0, 1), (0, 2), "a", count]:
+391 68 tried(row_of, k)
+395 69 print()
+396 70 for k in [(0, 1), color]:
+401 71 try:
+403 72 r = row_of(k) if isinstance(k, tuple) else name_of(k)
+413 73 r[0] += 10
+415 74 r.append(7)
+416 75 print(r, GRID, NAMES)
+l 402 418
+420 77 print(e)
+l 419 422
+425 78 log = []
+426 79 try:
+428 80 made(log)[key(log) if count else color]
+l 427 464
+465 82 print(log, e)
+l 465 466
+f 224 467 55 main
+470 0 
+477 21 NAMES = {"red": [1.5], "blue": [2.5]}
+486 22 COUNTS = {1: "one", 0: "zero", 10 ** 30: "big"}
+495 23 GRID = {(0, 1): [1, 2], (1, 1): [3, 4]}
+503 85 main()
+f 471 504 1 <module>
+508 0 
+g 556
 g 560
+g 563
+g 566

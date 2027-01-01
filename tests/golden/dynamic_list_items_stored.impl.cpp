@@ -40,6 +40,7 @@ Int fill(Any xs, Int n)
 {
     SNK_DEF("fill", 12, Int);
 
+    const py::call_level level_;
     // L13: for i in range(n):
     //          xs[i] = Node(i)
     Int i_from_1 = Int(0);
@@ -88,8 +89,9 @@ Int fill(Any xs, Int n)
 // L24: def bad(xs):
 void bad(Any xs)
 {
-    SNK_DEF("bad", 24, void);  SNK_ROOTS(xs);
+    SNK_DEF("bad", 24, void);
 
+    const py::call_level level_;  SNK_ROOTS(xs);
     SNK_TRY {
         py::dyn::setitem(xs, py::box(Int(99)), py::box(py::init(py::make<Node>(), 0)));
                 SNK_CHECK_GC(26);
@@ -115,6 +117,7 @@ Any tree(Int depth)
 {
     SNK_DEF_RECURSIVE("tree", 39, Any);
 
+    const py::call_level level_;
     Any kids = py::dyn::unbound();
     if (depth == 0) {
         return py::box(list<Any>{py::box(depth)});
@@ -138,6 +141,7 @@ Int count(Any t)
 {
     SNK_DEF_RECURSIVE("count", 49, Int);
 
+    const py::call_level level_;
     Int n = 0;
     Any x;  SNK_ROOTS(n, x, (py::dyn::Loop) loop_1);
     // L51: for x in t:
@@ -163,6 +167,7 @@ void main()
 {
     SNK_DEF("main", 56, void);
 
+    const py::call_level level_;
     Any xs = py::dyn::unbound();
     Any same = py::dyn::unbound();
             SNK_ROOTS((Any) xs, same, (Int) fill_1, (list<Any>) comp, (Any) x,

@@ -121,6 +121,7 @@ void main()
 {
     SNK_DEF("main", 77, void);
 
+    const py::call_level level_;
     py::stack<Holder> holder_obj;
     py::stack<Node> node_obj;
             SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Node>) node_obj, (Any) make_1,

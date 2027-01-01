@@ -24,6 +24,7 @@ void use(Any cm, bool fail)
 {
     SNK_DEF("use", 7, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_exit_1{"__exit__"};
@@ -76,6 +77,7 @@ Any make(Any cls)
 {
     SNK_DEF("make", 15, Any);
 
+    const py::call_level level_;
     // L16: return cls("x", [1], ks=["b"]), cls(name="y", n=4, xs=[], ks=["c"])
     Any snk_u = py::box(str("x"));  SNK_GC_WITH(cls, snk_u);
             SNK_ROOTS(cls, snk_u, (Any) tmp_1, (Any) snk_u_1, (Any) tmp_2, (Any) snk_u_2,
@@ -106,6 +108,7 @@ void reads(Any o)
 {
     SNK_DEF("reads", 23, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_xs_1{"xs"};
     static constinit const py::dyn::Site site_index_1{"index"};
     static constinit const py::dyn::Site site_count_1{"count"};

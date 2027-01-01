@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from snkbe.layout import DataLayout, Layout, Layouts, Struct
+from snkbe.layout import Array, DataLayout, Field, Layout, Layouts, Leaf, Named, Struct
 from snkbe.ty import FNPTR, Type
 
 
@@ -68,6 +68,9 @@ class Sig:
     results: list[Type]
 
 
+Generic = Type | int
+
+
 @dataclass
 class Inst:
     op: str
@@ -83,6 +86,8 @@ class Inst:
     targets: list[Target] = field(default_factory=list)
     cases: list[int] = field(default_factory=list)  # `switch`: of the targets but the last
     line: int = 0  # of the front end's source; 0: none
+    generics: list[Generic] = field(default_factory=list)  # an op's: what its `<T, const N: i64>` are here
+    settings: dict[str, str] = field(default_factory=dict)  # `mem: items`: those its entry declares, as words
 
 
 @dataclass
@@ -140,6 +145,10 @@ class Module:
     structs: list[Struct]
     globals: list[Global]
     functions: list[Function]
+    name: str = ""
+    uses: list[str] = field(default_factory=list)  # the modules whose ops and types it names
+    types: list[Type] = field(default_factory=list)  # the language types it defines
+    ops: list[str] = field(default_factory=list)  # ... and the ops, by their full names (the table has them)
 
     def function(self, name: str) -> Function | None:
         for f in self.functions:
@@ -151,8 +160,89 @@ class Module:
         return Layouts(self.data, self.structs)
 
 
+class Copier:
+    """Copies parts of a module under other names; what the maps do not name keeps its own."""
+
+    def __init__(self) -> None:
+        self.values: dict[str, Operand] = {}
+        self.blocks: dict[str, str] = {}
+        self.symbols: dict[str, str] = {}
+        self.structs: dict[str, str] = {}
+
+    def operand(self, o: Operand) -> Operand:
+        if isinstance(o, Value) and o.name in self.values:
+            return self.values[o.name]
+        if isinstance(o, Sym) and o.name in self.symbols:
+            return Sym(self.symbols[o.name], o.type)
+        return o
+
+    def operands(self, some: list[Operand]) -> list[Operand]:
+        return [self.operand(o) for o in some]
+
+    def target(self, t: Target) -> Target:
+        return Target(self.blocks.get(t.block, t.block), self.operands(t.args))
+
+    def layout(self, lay: Layout) -> Layout:
+        if isinstance(lay, Array):
+            return Array(self.layout(lay.element), lay.count)
+        if isinstance(lay, Named):
+            return Named(self.structs.get(lay.name, lay.name))
+        return lay
+
+    def struct(self, s: Struct) -> Struct:
+        fields = [Field(f.name, self.layout(f.layout), f.at) for f in s.fields]
+        return Struct(self.structs.get(s.name, s.name), fields)
+
+    def value(self, v: Value) -> Value:
+        """Where it is written."""
+        o = self.values.get(v.name, v)
+        assert isinstance(o, Value)
+        return Value(o.name, v.type)
+
+    def inst(self, i: Inst) -> Inst:
+        return Inst(
+            i.op, i.type, self.operands(i.args), [self.value(r) for r in i.results], i.pred, i.align,
+            self.symbols.get(i.callee, i.callee), i.sig, None if i.layout is None else self.layout(i.layout),
+            list(i.path), [self.target(t) for t in i.targets], list(i.cases), i.line, list(i.generics), dict(i.settings),
+        )  # fmt: skip
+
+    def function(self, f: Function) -> Function:
+        blocks: list[Block] = []
+        for b in f.blocks:
+            name = self.blocks.get(b.name, b.name)
+            blocks.append(Block(name, [self.value(p) for p in b.params], [self.inst(i) for i in b.insts]))
+        params = [self.value(p) for p in f.params]
+        name = self.symbols.get(f.name, f.name)
+        return Function(name, params, list(f.results), blocks, f.linkage, f.conv, list(f.attrs))
+
+    def init(self, init: Init) -> Init:
+        if isinstance(init, Group):
+            return Group([self.init(i) for i in init.items])
+        if isinstance(init, Sym):
+            return Sym(self.symbols.get(init.name, init.name), init.type)
+        return init
+
+    def global_(self, g: Global) -> Global:
+        init = None if g.init is None else self.init(g.init)
+        name = self.symbols.get(g.name, g.name)
+        return Global(name, self.layout(g.layout), init, g.space, g.linkage, g.const)
+
+    def module(self, m: Module) -> Module:
+        return Module(
+            m.data, [self.struct(s) for s in m.structs], [self.global_(g) for g in m.globals],
+            [self.function(f) for f in m.functions], m.name, list(m.uses), list(m.types), list(m.ops),
+        )  # fmt: skip
+
+
+def leaves(lay: Layout) -> Type | str:
+    """The one type or struct an array of any depth is made of."""
+    while isinstance(lay, Array):
+        lay = lay.element
+    return lay.type if isinstance(lay, Leaf) else lay.name
+
+
 CONVENTIONS = ["c", "fast", "wasm"]
-ATTRIBUTES = ["patchable", "noinline", "cold"]
+ATTRIBUTES = ["patchable", "noinline", "cold", "pure"]
 
 
 class Builder:

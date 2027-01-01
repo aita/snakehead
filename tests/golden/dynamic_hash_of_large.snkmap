@@ -10,26 +10,26 @@ file dynamic_hash_of_large.impl.cpp dynamic_hash_of_large.py
 36 9 return hash((self.a, self.b))
 f 33 37 8 __hash__
 40 11 def __eq__(self, o):
-80 12 return isinstance(o, U) and self.a == o.a and self.b == o.b
-f 41 94 11 __eq__
-97 16 def __init__(self, h):
-99 17 self.h = h
-103 19 def __hash__(self):
-105 20 return self.h
-109 23 def main():
-119 24 print(hash(U(1, 2)), hash((U(1, 2), 3)))
-126 25 for h in [2**61, 2**61 - 1, 2**63 - 1, -(2**63), 2**63, 2**70 + 5, -(2**65), -1, -2]:
-145 26 print(hash(W(h)), hash((W(h), 1)))
-f 110 153 23 main
-156 29 main()
-f 157 161 1 <module>
-g 217
-218 29 main()
-g 221
-222 29 main()
-g 224
-225 29 main()
-g 244
-245 29 main()
-g 248
-249 29 main()
+81 12 return isinstance(o, U) and self.a == o.a and self.b == o.b
+f 41 95 11 __eq__
+98 16 def __init__(self, h):
+100 17 self.h = h
+104 19 def __hash__(self):
+106 20 return self.h
+110 23 def main():
+121 24 print(hash(U(1, 2)), hash((U(1, 2), 3)))
+128 25 for h in [2**61, 2**61 - 1, 2**63 - 1, -(2**63), 2**63, 2**70 + 5, -(2**65), -1, -2]:
+147 26 print(hash(W(h)), hash((W(h), 1)))
+f 111 155 23 main
+158 29 main()
+f 159 163 1 <module>
+g 219
+220 29 main()
+g 223
+224 29 main()
+g 226
+227 29 main()
+g 246
+247 29 main()
+g 250
+251 29 main()

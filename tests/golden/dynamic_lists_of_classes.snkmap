@@ -287,72 +287,72 @@ file dynamic_lists_of_classes.cppm dynamic_lists_of_classes.py
 file dynamic_lists_of_classes.impl.cpp dynamic_lists_of_classes.py
 28 5 def __init__(self, n): self.n = n
 34 27 def __init__(self, ks): self.ks = ks; self.one = [A]; self.m = {"a": A}
-f 35 46 27 __init__
-49 28 def mk(self, i): return self.ks[i % len(self.ks)](i).n + self.one[0](1).n
-f 50 71 28 mk
-74 31 def __init__(self, n): self.n = n
-80 32 def go(self): return self.n
-86 34 def __init__(self, n): self.n = n
-92 35 def go(self): return self.n + 1
-f 93 118 35 go
-121 37 def __init__(self, n): self.n = n
-127 38 def go(self): return self.n + 2
-f 128 153 38 go
-156 41 def p(self): return self.n
-162 42 def go(self): return self.p + 3
-f 163 188 42 go
-191 7 def show(x): print(x, [repr(y) for y in x] if isinstance(x, (list, tuple)) else x)
-f 192 220 7 show
-f 224 239 7 show
-f 243 258 7 show
-261 8 def make(k, v): return [c(v).n for c in k]
-f 262 278 8 make
-281 15 def grow(l, c): l.append(c); return l
-f 282 288 15 grow
-291 17 def pick(excs):
-297 18 try: raise KeyError("x")
-l 299 301
-303 19 except tuple(excs) as e: return type(e).__name__
-l 311 315
-l 316 317
-l 302 324
-325 18 try: raise KeyError("x")
-f 292 326 17 pick
-329 21 def types(l): return [t("3") for t in l]
-f 330 344 21 types
-347 23 def look(x, k): return x[k]
-f 348 371 23 look
-374 43 def ring(kinds):
-383 44 first = kinds[0](0)
-386 45 t = first.go()
-391 46 for i in range(1, 5):
-393 47 t += kinds[i % len(kinds)](i).go()
-405 48 return t
-f 375 406 43 ring
-409 0 
-441 9 one = [A]; two = [A, B]
-445 10 show(one); show(two); show([ValueError]); show([int]); show([int, str]); show([[A], [B]]); show([[A]]); show(([A], [B, A])); show([None, A])
-471 11 print(one == [A], [A] in [[A], [B]], [[A]] == [[A]], one.index(A), A in one, B in one)
-488 12 for k in ([A], [A, B], [B]): print(make(k, 2), k[0].__name__, k[-1] is A, len(k))
-519 13 d = {"a": [A], "b": [A, B]}
-526 14 for n, k in d.items(): print(n, make(k, 3), k)
-549 16 print(grow(one, B), one, grow([A], int))
-558 20 print(pick([KeyError]), pick([ValueError, KeyError]))
-565 22 print(types([int]), types([int, float, str]))
-578 24 t1 = (A, B); t2 = [(A, 1), (B, 2)]; d1 = {"a": A, "b": B}; d2 = {1: A}; d3 = {"k": [A]}; d4 = {"k": (A, 1)}; d5 = {A: 1}
-609 25 for x, k in ((t1, 0), (t2, 1), (d1, "a"), (d2, 1), (d3, "k"), (d4, "k"), (d5, A), ([None, A], 1)): print(look(x, k), x)
-644 29 for h in (H([A]), H([A, B])): print(h.mk(1), h.__dict__, getattr(h, "one"), look(h.m, "a"))
-671 49 for kinds in ([RA], [RA, RB], [RA, RD, RE]):
-682 50 print(ring(kinds))
-f 410 687 1 <module>
-691 0 
-g 811
-g 840
-g 843
-g 862
-g 865
-g 882
-g 885
-g 902
-g 905
-g 919
+f 35 47 27 __init__
+50 28 def mk(self, i): return self.ks[i % len(self.ks)](i).n + self.one[0](1).n
+f 51 73 28 mk
+76 31 def __init__(self, n): self.n = n
+82 32 def go(self): return self.n
+88 34 def __init__(self, n): self.n = n
+94 35 def go(self): return self.n + 1
+f 95 121 35 go
+124 37 def __init__(self, n): self.n = n
+130 38 def go(self): return self.n + 2
+f 131 157 38 go
+160 41 def p(self): return self.n
+166 42 def go(self): return self.p + 3
+f 167 193 42 go
+196 7 def show(x): print(x, [repr(y) for y in x] if isinstance(x, (list, tuple)) else x)
+f 197 226 7 show
+f 230 246 7 show
+f 250 266 7 show
+269 8 def make(k, v): return [c(v).n for c in k]
+f 270 287 8 make
+290 15 def grow(l, c): l.append(c); return l
+f 291 298 15 grow
+301 17 def pick(excs):
+308 18 try: raise KeyError("x")
+l 310 312
+314 19 except tuple(excs) as e: return type(e).__name__
+l 322 326
+l 327 328
+l 313 335
+336 18 try: raise KeyError("x")
+f 302 337 17 pick
+340 21 def types(l): return [t("3") for t in l]
+f 341 356 21 types
+359 23 def look(x, k): return x[k]
+f 360 384 23 look
+387 43 def ring(kinds):
+397 44 first = kinds[0](0)
+400 45 t = first.go()
+405 46 for i in range(1, 5):
+407 47 t += kinds[i % len(kinds)](i).go()
+419 48 return t
+f 388 420 43 ring
+423 0 
+456 9 one = [A]; two = [A, B]
+460 10 show(one); show(two); show([ValueError]); show([int]); show([int, str]); show([[A], [B]]); show([[A]]); show(([A], [B, A])); show([None, A])
+486 11 print(one == [A], [A] in [[A], [B]], [[A]] == [[A]], one.index(A), A in one, B in one)
+503 12 for k in ([A], [A, B], [B]): print(make(k, 2), k[0].__name__, k[-1] is A, len(k))
+534 13 d = {"a": [A], "b": [A, B]}
+541 14 for n, k in d.items(): print(n, make(k, 3), k)
+564 16 print(grow(one, B), one, grow([A], int))
+573 20 print(pick([KeyError]), pick([ValueError, KeyError]))
+580 22 print(types([int]), types([int, float, str]))
+593 24 t1 = (A, B); t2 = [(A, 1), (B, 2)]; d1 = {"a": A, "b": B}; d2 = {1: A}; d3 = {"k": [A]}; d4 = {"k": (A, 1)}; d5 = {A: 1}
+624 25 for x, k in ((t1, 0), (t2, 1), (d1, "a"), (d2, 1), (d3, "k"), (d4, "k"), (d5, A), ([None, A], 1)): print(look(x, k), x)
+659 29 for h in (H([A]), H([A, B])): print(h.mk(1), h.__dict__, getattr(h, "one"), look(h.m, "a"))
+686 49 for kinds in ([RA], [RA, RB], [RA, RD, RE]):
+697 50 print(ring(kinds))
+f 424 702 1 <module>
+706 0 
+g 826
+g 855
+g 858
+g 877
+g 880
+g 897
+g 900
+g 917
+g 920
+g 934

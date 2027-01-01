@@ -37,6 +37,7 @@ str Node::repr_()
 {
     SNK_DEF("__repr__", 6, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
 
     // L6: class Node:
@@ -85,9 +86,11 @@ std::tuple<list<Int>, list<double>, list<bool>, list<Optional<Int>>, list<Node*>
 Any loose(Any n)
 {
     SNK_DEF("loose", 15, Any);
-    SNK_ROOTS(n, (Int) tmp_2, (Any) tmp_3, (list<Any>) comp_2, (Int) ZuZu16_37_from_1, (Any) tmp_6,
-            (list<Any>) comp_3, (Int) ZuZu16_64_from_1, (Any) tmp_9, (Int) tmp_11);
 
+    const py::call_level level_;
+            SNK_ROOTS(n, (Int) tmp_2, (Any) tmp_3, (list<Any>) comp_2, (Int) ZuZu16_37_from_1,
+                    (Any) tmp_6, (list<Any>) comp_3, (Int) ZuZu16_64_from_1, (Any) tmp_9,
+                    (Int) tmp_11);
     // L16: return [None for _ in range(n)], [2**70 for _ in range(n)], ["ab" for _ in range(n)],
     //         [-1 for _ in range(n)]
     Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
@@ -176,6 +179,7 @@ list<list<Int>> others(Int n)
 {
     SNK_DEF("others", 19, list<list<Int>>);
 
+    const py::call_level level_;
     list<list<Int>> comp = list<list<Int>>::to_fill();
             SNK_ROOTS(n, comp, (list<list<Int>>) rows, (list<Int>) own21);
     for (std::int64_t ZuZu20_11 = 0; ZuZu20_11 < 2; ) {  SNK_GC_POLL(20);
@@ -284,13 +288,15 @@ list<list<Int>> others(Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) module_1,
-            (
-            std::tuple<list<Int>, list<double>, list<bool>, list<Optional<Int>>,
-            list<Node*>>) held26,
-            (
-            std::tuple<list<Int>, list<double>, list<bool>, list<Optional<Int>>,
-            list<Node*>>) held26_2, (py::shadow::ErasedWide) held_2, (Any) loose_3);
+
+    const py::call_level level_;
+            SNK_ROOTS((Any) module_1,
+                    (
+                    std::tuple<list<Int>, list<double>, list<bool>, list<Optional<Int>>,
+                    list<Node*>>) held26,
+                    (
+                    std::tuple<list<Int>, list<double>, list<bool>, list<Optional<Int>>,
+                    list<Node*>>) held26_2, (py::shadow::ErasedWide) held_2, (Any) loose_3);
 
     ::snk::_dyn_docs::snk_h_init();  SNK_CHECK(6);
 

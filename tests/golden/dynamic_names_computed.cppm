@@ -52,8 +52,9 @@ template <class T> SNK_SMALL Any run(Board* board, str command, T arg);
 
 template <> inline Any run<str>(Board* board, str command, str arg)
 {
-    SNK_DEF("run", 18, Any);  SNK_ROOTS(board, command, arg, (Any) f);
+    SNK_DEF("run", 18, Any);
 
+    const py::call_level level_;  SNK_ROOTS(board, command, arg, (Any) f);
     Any f = py::dyn::run(py::dyn::Op(49), "getattr",
             {py::box(board), py::box("do_" + command), Any()});
             SNK_KEEP(f); SNK_DROP(board); SNK_CHECK_GC(19);
@@ -69,8 +70,9 @@ template <> inline Any run<str>(Board* board, str command, str arg)
 
 template <> inline Any run<Int>(Board* board, str command, Int arg)
 {
-    SNK_DEF("run", 18, Any);  SNK_ROOTS(board, command, arg, (Any) f);
+    SNK_DEF("run", 18, Any);
 
+    const py::call_level level_;  SNK_ROOTS(board, command, arg, (Any) f);
     Any f = py::dyn::run(py::dyn::Op(49), "getattr",
             {py::box(board), py::box("do_" + command), Any()});
             SNK_KEEP(f); SNK_DROP(board); SNK_CHECK_GC(19);

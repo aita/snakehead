@@ -35,6 +35,7 @@ SNK_SMALL bool same(Any a, Any b)
 {
     SNK_DEF("same", 16, bool);
 
+    const py::call_level level_;
     // L17: return a is b
     bool tmp_1 = py::dyn::is_same(a, b);  SNK_CHECK_GC(17);
     return tmp_1;
@@ -45,6 +46,7 @@ SNK_SMALL bool other(Any a, Any b)
 {
     SNK_DEF("other", 20, bool);
 
+    const py::call_level level_;
     // L21: return a is not b
     bool tmp_1 = py::dyn::is_not_same(a, b);  SNK_CHECK_GC(21);
     return tmp_1;
@@ -67,6 +69,7 @@ Int find(Any items, Any wanted)
 {
     SNK_DEF("find", 32, Int);
 
+    const py::call_level level_;
     // L33: for i in range(len(items)):
     //          if items[i] is wanted:
     //              return i
@@ -115,6 +118,7 @@ void main()
 {
     SNK_DEF("main", 39, void);
 
+    const py::call_level level_;
     std::uint64_t row_room = 0;
     Any y = py::dyn::unbound();
     Any z = py::dyn::unbound();

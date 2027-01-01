@@ -118,6 +118,7 @@ Int loop(Any n)
 {
     SNK_DEF("loop", 6, Int);
 
+    const py::call_level level_;
     Int v;
     bool is_set_v = false;
     // L7: for i in range(n):
@@ -164,6 +165,7 @@ str walrus(Any xs)
 {
     SNK_DEF("walrus", 12, str);
 
+    const py::call_level level_;
     str z;
     bool is_set_z = false;
     Any y = py::dyn::unbound();
@@ -218,6 +220,7 @@ Any closed(Any n)
 {
     SNK_DEF("closed", 20, Any);
 
+    const py::call_level level_;
     double k;
     bool is_set_k = false;  SNK_ROOTS(n, (fn<double()>) g, (str) print_arg0);
     // L21: if n:
@@ -252,6 +255,7 @@ void with_(Any b)
 {
     SNK_DEF("with_", 32, void);
 
+    const py::call_level level_;
     str m;
     bool is_set_m = false;
     std::int64_t w;
@@ -344,6 +348,7 @@ Int aug(Any n)
     static constexpr py::Function fn_{"aug", snk_file_, 52};
     SNK_FRAME(Int);
     SNK_ENTER();
+    const py::call_level level_;
     std::int64_t t;
     bool is_set_t = false;  SNK_ROOTS(n);
     // L53: if n > 1:
@@ -377,6 +382,7 @@ Any many(Any n)
 {
     SNK_DEF("many", 59, Any);
 
+    const py::call_level level_;
     Any a = py::dyn::unbound();
     Any b = py::dyn::unbound();
     Any c = py::dyn::unbound();
@@ -421,6 +427,7 @@ Any wh(Any n)
 {
     SNK_DEF("wh", 72, Any);
 
+    const py::call_level level_;
     Any r = py::dyn::unbound();  SNK_ROOTS(n, r);
     // L73: while n:
     //          r = n
@@ -446,6 +453,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_unset_typed::f = py::stored_global<Any>(py::dyn::unbound());
     dynamic_unset_typed::snk_h_set_f = false;
     dynamic_unset_typed::r = py::stored_global<Any>(py::dyn::unbound());

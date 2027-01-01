@@ -18,62 +18,62 @@ f 31 38 18 __add__
 47 22 return "K" + str(SHOWN)
 f 42 51 21 __repr__
 54 6 def apply(f, *a):
-60 7 return f(*a)
-f 55 65 6 apply
-68 10 def g():
-73 11 return LATER
-f 69 76 10 g
-79 25 def tried(f, *a):
-85 26 try:
-87 27 print(apply(f, *a))
-g 93
-94 27 print(apply(f, *a))
-l 86 103
-104 29 print("NameError", e)
-l 104 105
-f 80 106 25 tried
-108 33 tried(lambda: GIVEN)
-f 109 116 33 <lambda>
-f 119 126 33 <lambda>
-f 129 136 33 <lambda>
-138 35 tried(lambda a: a + a, k)
-f 139 145 35 <lambda>
-147 45 tried(lambda a: a + a, k)
-f 148 154 45 <lambda>
-157 0 
-166 32 tried(g)
-g 170
+61 7 return f(*a)
+f 55 66 6 apply
+69 10 def g():
+74 11 return LATER
+f 70 77 10 g
+80 25 def tried(f, *a):
+87 26 try:
+89 27 print(apply(f, *a))
+g 95
+96 27 print(apply(f, *a))
+l 88 105
+106 29 print("NameError", e)
+l 106 107
+f 81 108 25 tried
+110 33 tried(lambda: GIVEN)
+f 111 118 33 <lambda>
+f 121 128 33 <lambda>
+f 131 138 33 <lambda>
+140 35 tried(lambda a: a + a, k)
+f 141 148 35 <lambda>
+150 45 tried(lambda a: a + a, k)
+f 151 158 45 <lambda>
+161 0 
 171 32 tried(g)
-174 33 tried(lambda: GIVEN)
-g 177
-178 33 tried(lambda: GIVEN)
-180 34 k = K(1)
-182 35 tried(lambda a: a + a, k)
-g 186
+g 175
+176 32 tried(g)
+179 33 tried(lambda: GIVEN)
+g 182
+183 33 tried(lambda: GIVEN)
+185 34 k = K(1)
 187 35 tried(lambda a: a + a, k)
-191 36 tried(repr, k)
-g 197
-198 36 tried(repr, k)
-202 37 fs = {"g": g}
-g 207
-208 37 fs = {"g": g}
-213 38 tried(fs["g"])
-217 39 tried(getattr(k, "__add__"), 1)
-221 40 LATER = 1
-223 41 ADDED = 3
-225 42 SHOWN = 4
-227 43 GIVEN = 6
-230 44 tried(g)
-g 234
+g 191
+192 35 tried(lambda a: a + a, k)
+196 36 tried(repr, k)
+g 202
+203 36 tried(repr, k)
+207 37 fs = {"g": g}
+g 212
+213 37 fs = {"g": g}
+218 38 tried(fs["g"])
+222 39 tried(getattr(k, "__add__"), 1)
+226 40 LATER = 1
+228 41 ADDED = 3
+230 42 SHOWN = 4
+232 43 GIVEN = 6
 235 44 tried(g)
-238 45 tried(lambda a: a + a, k)
-g 242
+g 239
+240 44 tried(g)
 243 45 tried(lambda a: a + a, k)
-247 46 tried(repr, k)
-g 253
-254 46 tried(repr, k)
-f 158 258 1 <module>
-262 0 
-g 317
-g 321
-g 324
+g 247
+248 45 tried(lambda a: a + a, k)
+252 46 tried(repr, k)
+g 258
+259 46 tried(repr, k)
+f 162 263 1 <module>
+267 0 
+g 322
+g 326
+g 329

@@ -30,8 +30,9 @@ constexpr const char* snk_file_ = "dynamic_when_run_mixed.py";
 // L8: def p(a, b):
 SNK_SMALL std::variant<double, Int> p(Int a, Int b)
 {
-    SNK_DEF("p", 8, std::variant<double, Int>);  SNK_ROOTS(a, b);
+    SNK_DEF("p", 8, std::variant<double, Int>);
 
+    const py::call_level level_;  SNK_ROOTS(a, b);
     // L9: return a**b
     Any tmp_1 = py::dyn::power(py::box(a), py::box(b));
             SNK_DROP(a, b); SNK_CHECK(9); SNK_GC_WITH(tmp_1);
@@ -42,8 +43,9 @@ SNK_SMALL std::variant<double, Int> p(Int a, Int b)
 // L12: def ip(x, e):
 std::variant<double, Int> snk_h_ov200_ip(std::variant<double, Int> x, Int e)
 {
-    SNK_DEF("ip", 12, std::variant<double, Int>);  SNK_ROOTS(x, e);
+    SNK_DEF("ip", 12, std::variant<double, Int>);
 
+    const py::call_level level_;  SNK_ROOTS(x, e);
     // L13: x **= e
     Any tmp_1 = py::dyn::power(std::visit([](const auto& v) { return py::box(v); }, x), py::box(e));
             SNK_DROP(e); SNK_CHECK(13); SNK_GC_WITH(tmp_1);
@@ -56,6 +58,7 @@ Any code(fn<void()> f)
 {
     SNK_DEF("code", 17, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_code_1{"code"};
     Any result = {};
     bool returning = false;  SNK_ROOTS(f, result);
@@ -113,13 +116,14 @@ SNK_SMALL void d()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (std::variant<Int, str>) _dyn_m_41_0_item_1,
-            (std::variant<Int, str>) _dyn_m_41_0_1, (std::variant<double, Int>) held45,
-            (std::variant<double, Int>) held45_2, (std::variant<double, Int>) held45_3,
-            (std::variant<double, Int>) held45_4, (Any) snk_u, (Int) tmp_2, (Any) held45_5,
-            (Any) snk_u_1, (Int) tmp_3, (Any) held45_6, (Any) held46, (Any) held46_2,
-            (Any) held46_3, (Any) held46_4);
 
+    const py::call_level level_;
+            SNK_ROOTS((py::shadow::ErasedWide) held, (std::variant<Int, str>) _dyn_m_41_0_item_1,
+                    (std::variant<Int, str>) _dyn_m_41_0_1, (std::variant<double, Int>) held45,
+                    (std::variant<double, Int>) held45_2, (std::variant<double, Int>) held45_3,
+                    (std::variant<double, Int>) held45_4, (Any) snk_u, (Int) tmp_2, (Any) held45_5,
+                    (Any) snk_u_1, (Int) tmp_3, (Any) held45_6, (Any) held46, (Any) held46_2,
+                    (Any) held46_3, (Any) held46_4);
     ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK(3);
     dynamic_when_run_mixed::m = py::stored_global<Any>(py::dyn::unbound());
 

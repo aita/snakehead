@@ -46,6 +46,7 @@ Any groups(Any xs, Any key)
 {
     SNK_DEF("groups", 18, Any);
 
+    const py::call_level level_;
     list<Any> comp = list<Any>::to_fill();
     Any item19_36;
             SNK_ROOTS(xs, key, comp, item19_36, (::snk::_dyn_itertools::groupby*) groupby_1,
@@ -77,8 +78,9 @@ Any groups(Any xs, Any key)
 
 Any lambda_closure_0::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS(n);
+    SNK_DEF("<lambda>", 24, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n);
     // L24: n % 2
     Any tmp_1 = py::dyn::mod(n, py::box(Int(2)));  SNK_DROP(n); SNK_CHECK(24); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -88,16 +90,17 @@ Any lambda_closure_0::operator()(Any n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) held23, (Any) held23_2, (Any) held23_3, (Any) held24, (Any) xs, (Any) tmp_2,
-            (Any) held24_2, (list<Any>) comp, (Any) item25_13,
-            (::snk::_dyn_itertools::groupby*) groupby_1, (py::dyn::Loop) loop_1, (Any) held27,
-            (Any) held27_2, (Any) held27_3, (Any) held27_4,
-            (::snk::_dyn_itertools::groupby*) groupby_2, (Any) tmp_3, (list<Any>) comp_2,
-            (Any) item29_24, (py::dyn::Loop) loop_2, (py::shadow::ErasedWide) held_2,
-            (::snk::_dyn_itertools::groupby*) groupby_3, (Any) _next_1,
-            (std::pair<Any, Any>) values_1, (Any) k_1, (Any) held32, (Any) g_1, (Any) held32_2,
-            (Any) _next_2, (Any) held32_3, (Any) g_2, (Any) held32_4);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) held23, (Any) held23_2, (Any) held23_3, (Any) held24, (Any) xs,
+                    (Any) tmp_2, (Any) held24_2, (list<Any>) comp, (Any) item25_13,
+                    (::snk::_dyn_itertools::groupby*) groupby_1, (py::dyn::Loop) loop_1,
+                    (Any) held27, (Any) held27_2, (Any) held27_3, (Any) held27_4,
+                    (::snk::_dyn_itertools::groupby*) groupby_2, (Any) tmp_3, (list<Any>) comp_2,
+                    (Any) item29_24, (py::dyn::Loop) loop_2, (py::shadow::ErasedWide) held_2,
+                    (::snk::_dyn_itertools::groupby*) groupby_3, (Any) _next_1,
+                    (std::pair<Any, Any>) values_1, (Any) k_1, (Any) held32, (Any) g_1,
+                    (Any) held32_2, (Any) _next_2, (Any) held32_3, (Any) g_2, (Any) held32_4);
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(4);
 
     // L22: nan = float("nan")

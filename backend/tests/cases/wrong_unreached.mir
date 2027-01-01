@@ -1,0 +1,5 @@
+// wrong: nothing reaches 'b
+fn f() {
+    return;
+    'b { return; }
+}

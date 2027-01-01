@@ -66,6 +66,7 @@ SNK_SMALL Any _snk_lambda_4_4(Any x, tuple_of<Any> _dyn_a, Any k, dict<str, Any>
 {
     SNK_DEF("<lambda>", 4, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     Any a = py::box(_dyn_a);  SNK_GC_WITH(x, _dyn_a, k, _dyn_kw, a);
     Any kw = py::box(_dyn_kw);  SNK_GC_WITH(x, _dyn_a, k, _dyn_kw, a, kw);
@@ -94,6 +95,7 @@ Any _snk_lambda_7_8_closure_2::operator()(tuple_of<Any> _dyn_a)
 {
     SNK_DEF("<lambda>", 7, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, a);  SNK_ROOTS(_dyn_a, a);
     // L7: sum(a) + n
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum", {a});
@@ -107,6 +109,7 @@ Any mk(Any n_arg)
 {
     SNK_DEF("mk", 6, Any);
 
+    const py::call_level level_;
     py::Cell<Any>* n = py::make<py::Cell<Any>>();
     n->value = py::shaded(n_arg);
     Any h = py::dyn::unbound();
@@ -135,6 +138,7 @@ SNK_SMALL Any _snk_lambda_10_38(tuple_of<Any> _dyn_a)
 {
     SNK_DEF("<lambda>", 10, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, a);
     Any value_1;
     bool quick_1 = false;  SNK_ROOTS(a);
@@ -169,6 +173,7 @@ SNK_SMALL Any _snk_lambda_14_10(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("<lambda>", 14, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, _dyn_k, a);
     Any k = py::box(_dyn_k);  SNK_GC_WITH(_dyn_a, _dyn_k, a, k);  SNK_ROOTS(k, (Int) tmp_1);
     // L14: len(a) + len(k)
@@ -204,6 +209,7 @@ SNK_SMALL Any _snk_lambda_19_7(tuple_of<Any> _dyn_a)
     static constexpr py::Function fn_{"<lambda>", snk_file_, 19};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC();
     // L19: i < 2
     SNK_REQUIRE(py::var_is_set(dynamic_starred_lambdas::snk_h_set_i, py::FaultKind::NameError,
@@ -217,6 +223,7 @@ SNK_SMALL Any _snk_lambda_25_12(tuple_of<Any> _dyn_a)
 {
     SNK_DEF("<lambda>", 25, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, a);
     // L25: "d%d" % len(a)
     Any snk_u = py::box(str("d%d"));  SNK_GC_WITH(_dyn_a, a, snk_u);  SNK_ROOTS(snk_u);
@@ -233,8 +240,9 @@ namespace snk::dynamic_starred_lambdas {
 // L25: def dflt(cb=lambda *a: "d%d" % len(a)):
 SNK_SMALL Any dflt(Any cb)
 {
-    SNK_DEF("dflt", 25, Any);  SNK_ROOTS(cb);
+    SNK_DEF("dflt", 25, Any);
 
+    const py::call_level level_;  SNK_ROOTS(cb);
     // L25: lambda *a: "d%d" % len(a)
     bool tmp_1 = py::dyn::is_omitted(cb);  SNK_CHECK_GC(25);
     if (tmp_1) {
@@ -267,6 +275,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_append_1{"append"};
     dynamic_starred_lambdas::f = py::stored_global<Any>(py::dyn::unbound());

@@ -36,6 +36,7 @@ SNK_SMALL void H::snk_u_ZuZusetitem_Zu(Any name, Any val)
 {
     SNK_DEF("__setitem__", 9, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_last_1{"last"};  SNK_ROOTS(this, name);
     py::dyn::setattr(site_last_1, py::box(this), name);  SNK_DROP(name); SNK_CHECK_GC(10);
 }
@@ -45,6 +46,7 @@ void H::clear(Any name)
 {
     SNK_DEF("clear", 11, void);
 
+    const py::call_level level_;
     list<Any> comp = list<Any>::to_fill();
     Any kv;  SNK_ROOTS(this, name, comp, kv, (py::dyn::Loop) loop_1);
     // L12: [kv for kv in self.h if kv != name]
@@ -68,6 +70,7 @@ void H::add(str _name, dict<str, Int> _params)
 {
     SNK_DEF("add", 13, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
             SNK_ROOTS(this, _name, _params, (Any) tmp_1);
@@ -85,6 +88,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_last_1{"last"};
             SNK_ROOTS((Any) val, (Any) held15, (Any) held15_2);
     ::snk::_dyn_slice::snk_h_init();  SNK_CHECK(3);

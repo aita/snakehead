@@ -67,7 +67,8 @@ SNK_SMALL Any Own::send(Any n)
     }
     static constexpr py::Function fn_{"send", snk_file_, 81};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(n);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(n);
     // L82: return n * 2
     Any tmp_1 = py::dyn::mul(n, py::box(Int(2)));  SNK_DROP(n); SNK_CHECK(82); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -106,6 +107,7 @@ SNK_SMALL Any go(Own* o, str w)
 {
     SNK_DEF("go", 89, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_send_1{"send"};  SNK_ROOTS(o, w);
     // L90: return o.send(w)
     Any tmp_1 = py::dyn::callmethod(site_send_1, py::box(o), {py::box(w)});
@@ -118,6 +120,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_send_1{"send"};
     static constinit const py::dyn::Site site_send_2{"send"};
     static constinit const py::dyn::Site site_send_3{"send"};

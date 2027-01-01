@@ -10,64 +10,64 @@ file dynamic_method_qualnames.cppm dynamic_method_qualnames.py
 118 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
 file dynamic_method_qualnames.impl.cpp dynamic_method_qualnames.py
 23 5 def g(self):
-27 6 def h(): pass
-29 7 return h
-g 32
-33 7 return h
-f 24 35 5 g
-38 9 def s(): pass
-41 11 def c(cls): pass
-44 12 def __call__(self, a): pass
-47 17 def m(self, x): pass
-50 25 def q(self): pass
-53 22 def k(self): pass
-56 23 def mk(self):
-58 26 return L()
-62 6 def h(): pass
-65 3 def f():
-69 13 return B
-f 66 70 3 f
-72 15 def inner():
-74 18 return D()
-78 14 def outer():
-83 15 def inner():
-87 19 return inner()
-f 79 90 14 outer
-92 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
-f 93 101 31 <lambda>
-f 104 115 31 <lambda>
-f 118 124 31 <lambda>
-f 127 136 31 <lambda>
-f 139 146 31 <lambda>
-149 0 
-185 26 return L()
-188 27 B = f(); b = B()
-203 28 print(b.g.__qualname__, B.g.__qualname__, B.__qualname__, b.g().__qualname__, b.g.__name__)
-221 29 print(b.s.__qualname__, B.s.__qualname__, B.c.__qualname__, b.c.__qualname__)
-236 30 print(outer().m.__qualname__, A.In().k.__qualname__, A().mk().q.__qualname__, A.In.k.__qualname__)
-255 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
-g 258
-259 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
-g 263
-264 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
-g 268
-269 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
-g 273
-274 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
-g 278
-279 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
-289 32 try: bad()
-l 290 292
-293 33 except TypeError as e: print(e)
-l 293 295
-299 34 print(repr(B.g)[:26], repr(b.g)[:36], repr(A.In.k)[:20])
-f 150 312 1 <module>
-316 0 
-g 406
-g 409
-g 412
-g 415
-g 432
-g 449
-g 463
-g 475
+28 6 def h(): pass
+30 7 return h
+g 33
+34 7 return h
+f 24 36 5 g
+39 9 def s(): pass
+42 11 def c(cls): pass
+45 12 def __call__(self, a): pass
+48 17 def m(self, x): pass
+51 25 def q(self): pass
+54 22 def k(self): pass
+57 23 def mk(self):
+59 26 return L()
+63 6 def h(): pass
+66 3 def f():
+70 13 return B
+f 67 71 3 f
+73 15 def inner():
+75 18 return D()
+79 14 def outer():
+84 15 def inner():
+88 19 return inner()
+f 80 91 14 outer
+93 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+f 94 103 31 <lambda>
+f 106 118 31 <lambda>
+f 121 128 31 <lambda>
+f 131 141 31 <lambda>
+f 144 152 31 <lambda>
+155 0 
+192 26 return L()
+195 27 B = f(); b = B()
+210 28 print(b.g.__qualname__, B.g.__qualname__, B.__qualname__, b.g().__qualname__, b.g.__name__)
+228 29 print(b.s.__qualname__, B.s.__qualname__, B.c.__qualname__, b.c.__qualname__)
+243 30 print(outer().m.__qualname__, A.In().k.__qualname__, A().mk().q.__qualname__, A.In.k.__qualname__)
+262 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+g 265
+266 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+g 270
+271 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+g 275
+276 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+g 280
+281 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+g 285
+286 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+296 32 try: bad()
+l 297 299
+300 33 except TypeError as e: print(e)
+l 300 302
+306 34 print(repr(B.g)[:26], repr(b.g)[:36], repr(A.In.k)[:20])
+f 156 319 1 <module>
+323 0 
+g 413
+g 416
+g 419
+g 422
+g 439
+g 456
+g 470
+g 482

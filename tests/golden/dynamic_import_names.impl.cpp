@@ -63,6 +63,7 @@ SNK_SMALL bool V::eq_(Any o)
     static constexpr py::Function fn_{"__eq__", snk_file_, 28};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_v_1{"v"};
     // L28: return self.v == o.v
@@ -93,6 +94,7 @@ SNK_SMALL bool V::snk_u_ZuZult_Zu(Any o)
     static constexpr py::Function fn_{"__lt__", snk_file_, 29};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_v_1{"v"};
     // L29: return self.v < o.v
@@ -107,6 +109,7 @@ bool V::snk_u_ZuZugt_Zu(Any other)
 {
     SNK_DEF("__gt__", 26, bool);
 
+    const py::call_level level_;
     // L26: class V:
     //          def __init__(self, v): self.v = v
     //          def __eq__(self, o): return self.v == o.v
@@ -152,6 +155,7 @@ bool V::snk_u_ZuZule_Zu(Any other)
 {
     SNK_DEF("__le__", 26, bool);
 
+    const py::call_level level_;
     // L26: class V:
     //          def __init__(self, v): self.v = v
     //          def __eq__(self, o): return self.v == o.v
@@ -200,6 +204,7 @@ bool V::snk_u_ZuZuge_Zu(Any other)
 {
     SNK_DEF("__ge__", 26, bool);
 
+    const py::call_level level_;
     // L26: class V:
     //          def __init__(self, v): self.v = v
     //          def __eq__(self, o): return self.v == o.v
@@ -239,6 +244,7 @@ SNK_SMALL Any S::up()
 {
     SNK_DEF("up", 33, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_value_1{"value"};
     static constinit const py::dyn::Site site_upper_1{"upper"};
     // L33: return self.value.upper()
@@ -253,6 +259,7 @@ str S::str_()
 {
     SNK_DEF("__str__", 31, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_name_2{"_name_"};
@@ -280,6 +287,7 @@ SNK_SMALL str S::format_(str spec)
 {
     SNK_DEF("__format__", 31, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L31: class S(str, enum.Enum):
     //          A = "a"
@@ -299,6 +307,7 @@ str N::str_()
 {
     SNK_DEF("__str__", 34, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_name_2{"_name_"};
@@ -325,6 +334,7 @@ SNK_SMALL str N::format_(str spec)
 {
     SNK_DEF("__format__", 34, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L34: class N(int, enum.Enum):
     //          ONE = 1
@@ -391,6 +401,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_register_1{"register"};
     static constinit const py::dyn::Site site_register_2{"register"};
     static constinit const py::dyn::Site site_up_1{"up"};

@@ -3586,24 +3586,24 @@ file dynamic_slices_unreached.impl.cpp dynamic_slices_unreached.py
 31 7 self.h = []
 f 28 32 6 __init__
 35 9 def __setitem__(self, name, val):
-40 10 self.last = name
-f 36 41 9 __setitem__
-44 11 def clear(self, name):
-48 12 self.h[:] = [kv for kv in self.h if kv != name]
-f 45 64 11 clear
-67 13 def add(self, _name, **_params):
-75 14 self.h.append((_name, sorted(_params.items())))
-f 68 81 13 add
-84 3 import re
-93 4 R = re.compile("[a]")
-99 15 h = H(); h.add("a", b=1); h.add("c"); h[1:2] = 3; h.clear("x"); print(h.last, h.h)
-f 85 115 1 <module>
-119 3 import re
-g 164
-165 3 import re
+41 10 self.last = name
+f 36 42 9 __setitem__
+45 11 def clear(self, name):
+50 12 self.h[:] = [kv for kv in self.h if kv != name]
+f 46 66 11 clear
+69 13 def add(self, _name, **_params):
+78 14 self.h.append((_name, sorted(_params.items())))
+f 70 84 13 add
+87 3 import re
+97 4 R = re.compile("[a]")
+103 15 h = H(); h.add("a", b=1); h.add("c"); h[1:2] = 3; h.clear("x"); print(h.last, h.h)
+f 88 119 1 <module>
+123 3 import re
 g 168
 169 3 import re
-g 171
-172 3 import re
-g 174
-175 3 import re
+g 172
+173 3 import re
+g 175
+176 3 import re
+g 178
+179 3 import re

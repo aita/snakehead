@@ -120,6 +120,7 @@ Any walk(Any it)
 {
     SNK_DEF("walk", 12, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
@@ -152,6 +153,7 @@ SNK_SMALL Any total(tuple_of<Any> _dyn_a)
 {
     SNK_DEF("total", 22, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, a);  SNK_ROOTS(_dyn_a, a);
     // L23: return sum(a)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum", {a});
@@ -164,6 +166,7 @@ SNK_SMALL Any count(tuple_of<Any> _dyn_a)
 {
     SNK_DEF("count", 26, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(a);
     // L27: return len(a)
     Int tmp_1 = py::dyn::len(a);  SNK_CHECK(27);
@@ -174,6 +177,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 50, Any);
 
+    const py::call_level level_;
     // L50: next(z)
     Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {dynamic_zip_strict::z});
             SNK_CHECK(50); SNK_GC_WITH(tmp_1);
@@ -184,6 +188,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 50, Any);
 
+    const py::call_level level_;
     // L50: next(z, "over")
     Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {dynamic_zip_strict::z, py::box(str("over"))});
             SNK_CHECK(50); SNK_GC_WITH(tmp_1);
@@ -194,6 +199,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 56, Any);
 
+    const py::call_level level_;
     // L56: [a for a, b in zip([1, 2], [3], strict=True)]
     list<Any> comp = list<Any>::to_fill();
     Any item56_83;  SNK_ROOTS(comp, item56_83, (py::dyn::Loop) loop_1);
@@ -217,6 +223,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_zip_strict::sizes = py::stored_global<Any>(py::dyn::unbound());
     dynamic_zip_strict::snk_h_set_sizes = false;
             SNK_ROOTS_GROUPS(((py::shadow::ErasedWide) held, (Any) _dyn_sizes_43_0_item_1,

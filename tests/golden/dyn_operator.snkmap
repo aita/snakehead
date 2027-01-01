@@ -596,155 +596,155 @@ file dyn_operator.impl.cpp dyn_operator.py
 31 11 def __init__(self, x):
 33 12 self.x = x
 37 14 def __add__(self, o):
-72 15 return V(self.x + o.x)
-f 38 77 14 __add__
-80 17 def __iadd__(self, o):
-115 18 self.x += o.x
-121 19 return self
-f 81 122 17 __iadd__
-125 21 def __abs__(self):
-157 22 return V(-self.x if self.x < 0 else self.x)
-f 126 166 21 __abs__
-169 24 def __repr__(self):
-175 25 return f"V({self.x})"
-f 170 177 24 __repr__
-180 27 def times(self, n):
-205 28 return V(self.x * n)
-f 181 207 27 times
-210 56 def fold(f, xs, *start):
-217 57 return functools.reduce(f, xs, *start)
-g 224
-225 57 return functools.reduce(f, xs, *start)
-f 211 235 56 fold
-238 60 def local(xs):
-242 61 import functools as fn
-244 63 return fn.reduce(m, xs)
-g 250
+73 15 return V(self.x + o.x)
+f 38 78 14 __add__
+81 17 def __iadd__(self, o):
+117 18 self.x += o.x
+123 19 return self
+f 82 124 17 __iadd__
+127 21 def __abs__(self):
+160 22 return V(-self.x if self.x < 0 else self.x)
+f 128 169 21 __abs__
+172 24 def __repr__(self):
+179 25 return f"V({self.x})"
+f 173 181 24 __repr__
+184 27 def times(self, n):
+210 28 return V(self.x * n)
+f 185 212 27 times
+215 56 def fold(f, xs, *start):
+223 57 return functools.reduce(f, xs, *start)
+g 230
+231 57 return functools.reduce(f, xs, *start)
+f 216 241 56 fold
+244 60 def local(xs):
+249 61 import functools as fn
 251 63 return fn.reduce(m, xs)
-f 239 255 60 local
-257 47 for g in (lambda: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda: operator.concat(1, 2),
-f 258 265 47 <lambda>
-f 268 275 47 <lambda>
-f 278 285 47 <lambda>
-287 48 lambda: operator.indexOf([1], 3), lambda: operator.attrgetter(3), lambda: operator.neg("a")):
-f 288 295 48 <lambda>
-f 298 306 48 <lambda>
-f 309 315 48 <lambda>
-317 68 print(ft.reduce(max, [3, 9, 2]), reduce(lambda a, b: a + b, (1.5, 2)), ft.reduce(operator.or_, [{1}, {2}]), [reduce, r][0] is r)
-f 318 324 68 <lambda>
-326 69 for h in (lambda: reduce(add, []), lambda: reduce(add, 5)):
-g 337
-338 69 for h in (lambda: reduce(add, []), lambda: reduce(add, 5)):
-f 327 342 69 <lambda>
-g 355
-356 69 for h in (lambda: reduce(add, []), lambda: reduce(add, 5)):
-f 345 360 69 <lambda>
-363 0 
-399 3 import functools
-401 0 
-406 31 ops = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "**": operator.pow}
-g 413
-414 31 ops = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "**": operator.pow}
-g 422
-423 31 ops = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "**": operator.pow}
-g 431
-432 31 ops = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "**": operator.pow}
-g 440
-441 31 ops = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "**": operator.pow}
-g 449
-450 31 ops = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "**": operator.pow}
-458 32 for k, f in ops.items():
-470 33 print(k, f(7, 2), f(7.5, 2))
-480 34 v = V(-3)
-482 35 w = operator.iadd(v, V(1))
-487 36 print(w is v, abs(v), operator.abs(v), operator.abs(-4), operator.abs(-0.5), operator.add(v, v))
-498 37 xs = [[3, 1], [1, 2], [2, 0]]
-504 38 print(sorted(xs, key=itemgetter(1)), sorted(xs, key=itemgetter(0, 1)), itemgetter("a")({"a": 5}))
-524 39 print(operator.attrgetter("x")(v), operator.attrgetter("x", "x")(v), operator.methodcaller("times", 3)(v))
-546 40 print(operator.methodcaller("upper")("abc"), operator.contains("abc", "b"), operator.countOf([1, 1.0, 2], 1))
-559 41 print(operator.concat([1], [2]), operator.not_([]), operator.truth("x"), operator.is_(v, w), operator.eq({1: 2}, {1: 2}))
-574 42 d = {}
-576 43 operator.setitem(d, (1, 2), "q")
-580 44 print(d, operator.getitem(d, (1, 2)))
-585 45 operator.delitem(d, (1, 2))
-589 46 print(d, operator.iconcat([1], (2, 3)), operator.xor({1, 2}, {2, 3}), operator.or_({1: 2}, {3: 4}), operator.invert(5))
-614 47 for g in (lambda: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda: operator.concat(1, 2),
-g 617
-618 47 for g in (lambda: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda: operator.concat(1, 2),
-g 622
-623 47 for g in (lambda: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda: operator.concat(1, 2),
-g 627
-628 47 for g in (lambda: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda: operator.concat(1, 2),
-g 632
-633 47 for g in (lambda: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda: operator.concat(1, 2),
-g 637
-638 47 for g in (lambda: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda: operator.concat(1, 2),
-g 642
-643 47 for g in (lambda: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda: operator.concat(1, 2),
-649 49 try:
-651 50 print(g())
-l 650 654
-656 52 print(type(e).__name__, e)
-l 655 659
-664 53 print(operator.abs(True), operator.abs(0.0), operator.abs(-0.0), operator.abs(float("nan")), operator.index(True), operator.index(7))
-678 66 print(fold(add, [1, 2, 3]), fold(operator.mul, [2, 3], 10), fold(add, [[1], [2]]), fold(add, "abc", "z"), local([2, 3, 4]))
-g 684
-685 66 print(fold(add, [1, 2, 3]), fold(operator.mul, [2, 3], 10), fold(add, [[1], [2]]), fold(add, "abc", "z"), local([2, 3, 4]))
-g 696
-697 66 print(fold(add, [1, 2, 3]), fold(operator.mul, [2, 3], 10), fold(add, [[1], [2]]), fold(add, "abc", "z"), local([2, 3, 4]))
+g 257
+258 63 return fn.reduce(m, xs)
+f 245 262 60 local
+264 47 for g in (lambda: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda: operator.concat(1, 2),
+f 265 272 47 <lambda>
+f 275 282 47 <lambda>
+f 285 292 47 <lambda>
+294 48 lambda: operator.indexOf([1], 3), lambda: operator.attrgetter(3), lambda: operator.neg("a")):
+f 295 302 48 <lambda>
+f 305 313 48 <lambda>
+f 316 322 48 <lambda>
+324 68 print(ft.reduce(max, [3, 9, 2]), reduce(lambda a, b: a + b, (1.5, 2)), ft.reduce(operator.or_, [{1}, {2}]), [reduce, r][0] is r)
+f 325 332 68 <lambda>
+334 69 for h in (lambda: reduce(add, []), lambda: reduce(add, 5)):
+g 346
+347 69 for h in (lambda: reduce(add, []), lambda: reduce(add, 5)):
+f 335 351 69 <lambda>
+g 365
+366 69 for h in (lambda: reduce(add, []), lambda: reduce(add, 5)):
+f 354 370 69 <lambda>
+373 0 
+410 3 import functools
+412 0 
+417 31 ops = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "**": operator.pow}
+g 424
+425 31 ops = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "**": operator.pow}
+g 433
+434 31 ops = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "**": operator.pow}
+g 442
+443 31 ops = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "**": operator.pow}
+g 451
+452 31 ops = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "**": operator.pow}
+g 460
+461 31 ops = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "**": operator.pow}
+469 32 for k, f in ops.items():
+481 33 print(k, f(7, 2), f(7.5, 2))
+491 34 v = V(-3)
+493 35 w = operator.iadd(v, V(1))
+498 36 print(w is v, abs(v), operator.abs(v), operator.abs(-4), operator.abs(-0.5), operator.add(v, v))
+509 37 xs = [[3, 1], [1, 2], [2, 0]]
+515 38 print(sorted(xs, key=itemgetter(1)), sorted(xs, key=itemgetter(0, 1)), itemgetter("a")({"a": 5}))
+535 39 print(operator.attrgetter("x")(v), operator.attrgetter("x", "x")(v), operator.methodcaller("times", 3)(v))
+557 40 print(operator.methodcaller("upper")("abc"), operator.contains("abc", "b"), operator.countOf([1, 1.0, 2], 1))
+570 41 print(operator.concat([1], [2]), operator.not_([]), operator.truth("x"), operator.is_(v, w), operator.eq({1: 2}, {1: 2}))
+585 42 d = {}
+587 43 operator.setitem(d, (1, 2), "q")
+591 44 print(d, operator.getitem(d, (1, 2)))
+596 45 operator.delitem(d, (1, 2))
+600 46 print(d, operator.iconcat([1], (2, 3)), operator.xor({1, 2}, {2, 3}), operator.or_({1: 2}, {3: 4}), operator.invert(5))
+625 47 for g in (lambda: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda: operator.concat(1, 2),
+g 628
+629 47 for g in (lambda: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda: operator.concat(1, 2),
+g 633
+634 47 for g in (lambda: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda: operator.concat(1, 2),
+g 638
+639 47 for g in (lambda: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda: operator.concat(1, 2),
+g 643
+644 47 for g in (lambda: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda: operator.concat(1, 2),
+g 648
+649 47 for g in (lambda: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda: operator.concat(1, 2),
+g 653
+654 47 for g in (lambda: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda: operator.concat(1, 2),
+660 49 try:
+662 50 print(g())
+l 661 665
+667 52 print(type(e).__name__, e)
+l 666 670
+675 53 print(operator.abs(True), operator.abs(0.0), operator.abs(-0.0), operator.abs(float("nan")), operator.index(True), operator.index(7))
+689 66 print(fold(add, [1, 2, 3]), fold(operator.mul, [2, 3], 10), fold(add, [[1], [2]]), fold(add, "abc", "z"), local([2, 3, 4]))
+g 695
+696 66 print(fold(add, [1, 2, 3]), fold(operator.mul, [2, 3], 10), fold(add, [[1], [2]]), fold(add, "abc", "z"), local([2, 3, 4]))
 g 707
 708 66 print(fold(add, [1, 2, 3]), fold(operator.mul, [2, 3], 10), fold(add, [[1], [2]]), fold(add, "abc", "z"), local([2, 3, 4]))
-g 720
-721 66 print(fold(add, [1, 2, 3]), fold(operator.mul, [2, 3], 10), fold(add, [[1], [2]]), fold(add, "abc", "z"), local([2, 3, 4]))
-732 68 print(ft.reduce(max, [3, 9, 2]), reduce(lambda a, b: a + b, (1.5, 2)), ft.reduce(operator.or_, [{1}, {2}]), [reduce, r][0] is r)
-g 740
-741 68 print(ft.reduce(max, [3, 9, 2]), reduce(lambda a, b: a + b, (1.5, 2)), ft.reduce(operator.or_, [{1}, {2}]), [reduce, r][0] is r)
+g 718
+719 66 print(fold(add, [1, 2, 3]), fold(operator.mul, [2, 3], 10), fold(add, [[1], [2]]), fold(add, "abc", "z"), local([2, 3, 4]))
+g 731
+732 66 print(fold(add, [1, 2, 3]), fold(operator.mul, [2, 3], 10), fold(add, [[1], [2]]), fold(add, "abc", "z"), local([2, 3, 4]))
+743 68 print(ft.reduce(max, [3, 9, 2]), reduce(lambda a, b: a + b, (1.5, 2)), ft.reduce(operator.or_, [{1}, {2}]), [reduce, r][0] is r)
 g 751
 752 68 print(ft.reduce(max, [3, 9, 2]), reduce(lambda a, b: a + b, (1.5, 2)), ft.reduce(operator.or_, [{1}, {2}]), [reduce, r][0] is r)
 g 762
 763 68 print(ft.reduce(max, [3, 9, 2]), reduce(lambda a, b: a + b, (1.5, 2)), ft.reduce(operator.or_, [{1}, {2}]), [reduce, r][0] is r)
-g 778
-779 68 print(ft.reduce(max, [3, 9, 2]), reduce(lambda a, b: a + b, (1.5, 2)), ft.reduce(operator.or_, [{1}, {2}]), [reduce, r][0] is r)
-g 790
-791 68 print(ft.reduce(max, [3, 9, 2]), reduce(lambda a, b: a + b, (1.5, 2)), ft.reduce(operator.or_, [{1}, {2}]), [reduce, r][0] is r)
-g 803
-804 68 print(ft.reduce(max, [3, 9, 2]), reduce(lambda a, b: a + b, (1.5, 2)), ft.reduce(operator.or_, [{1}, {2}]), [reduce, r][0] is r)
-815 69 for h in (lambda: reduce(add, []), lambda: reduce(add, 5)):
-g 818
-819 69 for h in (lambda: reduce(add, []), lambda: reduce(add, 5)):
-g 823
-824 69 for h in (lambda: reduce(add, []), lambda: reduce(add, 5)):
-830 70 try:
-832 71 print(h())
-l 831 835
-837 73 print(e)
-l 836 839
-843 74 total: int = functools.reduce(operator.add, [1, 2, 3])
-g 849
-850 74 total: int = functools.reduce(operator.add, [1, 2, 3])
-857 75 print(total + 1, reduce(add, [], None))
-g 864
-865 75 print(total + 1, reduce(add, [], None))
-872 78 print(reduce(min, [4, 2, 8]), [f([5, 1, 3]) for f in (max, min, sum, len)], sorted([[1, 2], [3]], key=max), reduce(max, ["a", "c"], "b"))
-g 880
-881 78 print(reduce(min, [4, 2, 8]), [f([5, 1, 3]) for f in (max, min, sum, len)], sorted([[1, 2], [3]], key=max), reduce(max, ["a", "c"], "b"))
-g 898
-899 78 print(reduce(min, [4, 2, 8]), [f([5, 1, 3]) for f in (max, min, sum, len)], sorted([[1, 2], [3]], key=max), reduce(max, ["a", "c"], "b"))
-g 910
-911 78 print(reduce(min, [4, 2, 8]), [f([5, 1, 3]) for f in (max, min, sum, len)], sorted([[1, 2], [3]], key=max), reduce(max, ["a", "c"], "b"))
-g 920
-921 78 print(reduce(min, [4, 2, 8]), [f([5, 1, 3]) for f in (max, min, sum, len)], sorted([[1, 2], [3]], key=max), reduce(max, ["a", "c"], "b"))
-g 930
-931 78 print(reduce(min, [4, 2, 8]), [f([5, 1, 3]) for f in (max, min, sum, len)], sorted([[1, 2], [3]], key=max), reduce(max, ["a", "c"], "b"))
-g 958
-959 78 print(reduce(min, [4, 2, 8]), [f([5, 1, 3]) for f in (max, min, sum, len)], sorted([[1, 2], [3]], key=max), reduce(max, ["a", "c"], "b"))
-g 973
-974 78 print(reduce(min, [4, 2, 8]), [f([5, 1, 3]) for f in (max, min, sum, len)], sorted([[1, 2], [3]], key=max), reduce(max, ["a", "c"], "b"))
-f 364 996 1 <module>
-1000 0 
-g 1065
-g 1068
-g 1071
-g 1074
-g 1077
-g 1080
+g 773
+774 68 print(ft.reduce(max, [3, 9, 2]), reduce(lambda a, b: a + b, (1.5, 2)), ft.reduce(operator.or_, [{1}, {2}]), [reduce, r][0] is r)
+g 789
+790 68 print(ft.reduce(max, [3, 9, 2]), reduce(lambda a, b: a + b, (1.5, 2)), ft.reduce(operator.or_, [{1}, {2}]), [reduce, r][0] is r)
+g 801
+802 68 print(ft.reduce(max, [3, 9, 2]), reduce(lambda a, b: a + b, (1.5, 2)), ft.reduce(operator.or_, [{1}, {2}]), [reduce, r][0] is r)
+g 814
+815 68 print(ft.reduce(max, [3, 9, 2]), reduce(lambda a, b: a + b, (1.5, 2)), ft.reduce(operator.or_, [{1}, {2}]), [reduce, r][0] is r)
+826 69 for h in (lambda: reduce(add, []), lambda: reduce(add, 5)):
+g 829
+830 69 for h in (lambda: reduce(add, []), lambda: reduce(add, 5)):
+g 834
+835 69 for h in (lambda: reduce(add, []), lambda: reduce(add, 5)):
+841 70 try:
+843 71 print(h())
+l 842 846
+848 73 print(e)
+l 847 850
+854 74 total: int = functools.reduce(operator.add, [1, 2, 3])
+g 860
+861 74 total: int = functools.reduce(operator.add, [1, 2, 3])
+868 75 print(total + 1, reduce(add, [], None))
+g 875
+876 75 print(total + 1, reduce(add, [], None))
+883 78 print(reduce(min, [4, 2, 8]), [f([5, 1, 3]) for f in (max, min, sum, len)], sorted([[1, 2], [3]], key=max), reduce(max, ["a", "c"], "b"))
+g 891
+892 78 print(reduce(min, [4, 2, 8]), [f([5, 1, 3]) for f in (max, min, sum, len)], sorted([[1, 2], [3]], key=max), reduce(max, ["a", "c"], "b"))
+g 909
+910 78 print(reduce(min, [4, 2, 8]), [f([5, 1, 3]) for f in (max, min, sum, len)], sorted([[1, 2], [3]], key=max), reduce(max, ["a", "c"], "b"))
+g 921
+922 78 print(reduce(min, [4, 2, 8]), [f([5, 1, 3]) for f in (max, min, sum, len)], sorted([[1, 2], [3]], key=max), reduce(max, ["a", "c"], "b"))
+g 931
+932 78 print(reduce(min, [4, 2, 8]), [f([5, 1, 3]) for f in (max, min, sum, len)], sorted([[1, 2], [3]], key=max), reduce(max, ["a", "c"], "b"))
+g 941
+942 78 print(reduce(min, [4, 2, 8]), [f([5, 1, 3]) for f in (max, min, sum, len)], sorted([[1, 2], [3]], key=max), reduce(max, ["a", "c"], "b"))
+g 969
+970 78 print(reduce(min, [4, 2, 8]), [f([5, 1, 3]) for f in (max, min, sum, len)], sorted([[1, 2], [3]], key=max), reduce(max, ["a", "c"], "b"))
+g 984
+985 78 print(reduce(min, [4, 2, 8]), [f([5, 1, 3]) for f in (max, min, sum, len)], sorted([[1, 2], [3]], key=max), reduce(max, ["a", "c"], "b"))
+f 374 1007 1 <module>
+1011 0 
+g 1076
+g 1079
+g 1082
+g 1085
+g 1088
+g 1091

@@ -37,9 +37,10 @@ SNK_SMALL str L::repr_()
 void f(Any x)
 {
     SNK_DEF("f", 10, void);
-    SNK_ROOTS(x, (str) print_arg0, (str) print_arg1, (Any) print_arg3, (str) tmp_1,
-            (str) print_arg4, (Any) print_arg5);
 
+    const py::call_level level_;
+            SNK_ROOTS(x, (str) print_arg0, (str) print_arg1, (Any) print_arg3, (str) tmp_1,
+                    (str) print_arg4, (Any) print_arg5);
     SNK_TRY {
         // L12: raise ValueError(x)
         SNK_RAISE(py::exception_with<ValueError>(x), 12);

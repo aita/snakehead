@@ -35,6 +35,7 @@ SNK_SMALL void H::init_(Any ks)
 {
     SNK_DEF("__init__", 27, void);
 
+    const py::call_level level_;
     this->ks = py::stored<Any>(this, ks);
     this->one = py::stored<Any>(this, py::box(list<Any>{py::box(&A::descriptor)}));
             SNK_GC_WITH(this, ks);  SNK_ROOTS(this, ks);
@@ -50,6 +51,7 @@ Any H::mk(Int i)
 {
     SNK_DEF("mk", 28, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_n_2{"n"};
     // L28: return self.ks[i % len(self.ks)](i).n + self.one[0](1).n
@@ -111,7 +113,8 @@ SNK_SMALL Any RB::go()
     }
     static constexpr py::Function fn_{"go", snk_file_, 35};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L35: return self.n + 1
     Any tmp_1 = py::dyn::add(this->n, py::box(Int(1)));  SNK_CHECK(35); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -146,7 +149,8 @@ Any RD::go()
     }
     static constexpr py::Function fn_{"go", snk_file_, 38};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L38: return self.n + 2
     Any tmp_1 = py::dyn::add(this->n, py::box(Int(2)));  SNK_CHECK(38); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -181,7 +185,8 @@ SNK_SMALL Any RE::go()
     }
     static constexpr py::Function fn_{"go", snk_file_, 42};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L42: return self.p + 3
     Any tmp_1 = py::dyn::add(p(), py::box(Int(3)));  SNK_CHECK(42); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -192,6 +197,7 @@ void show(Any x)
 {
     SNK_DEF("show", 7, void);
 
+    const py::call_level level_;
     // L7: print(x, [repr(y) for y in x] if isinstance(x, (list, tuple)) else x)
     Any held7 = x;
             SNK_ROOTS(x, held7, (Any) value_1, (list<str>) comp, (Any) y, (py::dyn::Loop) loop_1);
@@ -224,6 +230,7 @@ void snk_h_ov200_show(Any x)
 {
     SNK_DEF("show", 7, void);
 
+    const py::call_level level_;
     // L7: print(x, [repr(y) for y in x] if isinstance(x, (list, tuple)) else x)
     Any held7 = x;
     list<Any> comp = list<Any>::to_fill();
@@ -243,6 +250,7 @@ void snk_h_ov250_show(Any x)
 {
     SNK_DEF("show", 7, void);
 
+    const py::call_level level_;
     // L7: print(x, [repr(y) for y in x] if isinstance(x, (list, tuple)) else x)
     Any held7 = x;
     list<Any> comp = list<Any>::to_fill();
@@ -262,6 +270,7 @@ list<Any> make(Any k, Int v)
 {
     SNK_DEF("make", 8, list<Any>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};
     list<Any> comp = list<Any>::to_fill();
     Any c;  SNK_ROOTS(v, comp, c, (py::dyn::Loop) loop_1);
@@ -282,6 +291,7 @@ SNK_SMALL Any grow(Any l, Any c)
 {
     SNK_DEF("grow", 15, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(l);
     py::dyn::callmethod(site_append_1, l, {c});  SNK_CHECK(15);
     return l;
@@ -292,6 +302,7 @@ str pick(Any excs)
 {
     SNK_DEF("pick", 17, str);
 
+    const py::call_level level_;
     str result = {};
     bool returning = false;
     Any e = py::dyn::unbound();  SNK_ROOTS(excs, result, e, (Any) snk_u, (Any) tmp_1);
@@ -330,6 +341,7 @@ Any types(Any l)
 {
     SNK_DEF("types", 21, Any);
 
+    const py::call_level level_;
     list<Any> comp = list<Any>::to_fill();
     Any t;  SNK_ROOTS(comp, t, (py::dyn::Loop) loop_1);
     // L21: [t("3") for t in l]
@@ -365,6 +377,7 @@ SNK_SMALL Any look(Any x, Any k)
     static constexpr py::Function fn_{"look", snk_file_, 23};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     // L23: return x[k]
     Any tmp_1 = py::dyn::getitem(x, k);  SNK_CHECK(23);
     return tmp_1;
@@ -375,6 +388,7 @@ Any ring(Any kinds)
 {
     SNK_DEF("ring", 43, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_go_1{"go"};
     static constinit const py::dyn::Site site_go_2{"go"};
             SNK_ROOTS(kinds, (Any) tmp_1, (Any) first, (Any) t, (Int) mod_1, (Any) tmp_3,
@@ -410,6 +424,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_index_1{"index"};
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_items_1{"items"};

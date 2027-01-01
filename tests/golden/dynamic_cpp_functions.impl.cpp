@@ -131,8 +131,9 @@ bool evens::next(Int& out)
 // L10: def power(base, exp=2, *, scale=1):
 SNK_SMALL Any power(Any base, Any exp, Any scale)
 {
-    SNK_DEF("power", 10, Any);  SNK_ROOTS(scale);
+    SNK_DEF("power", 10, Any);
 
+    const py::call_level level_;  SNK_ROOTS(scale);
     // L11: return scale * base**exp
     Any tmp_1 = py::dyn::power(base, exp);  SNK_CHECK(11); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::mul(scale, tmp_1);  SNK_CHECK(11);
@@ -143,6 +144,7 @@ Any both_closure_0::operator()(Any x)
 {
     SNK_DEF("both", 15, Any);
 
+    const py::call_level level_;
     // L16: return f(g(x))
     Any tmp_1 = py::dyn::call(g, {x});  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::call(f, {tmp_1});  SNK_CHECK(16);
@@ -154,6 +156,7 @@ Any compose(Any f, Any g)
 {
     SNK_DEF("compose", 14, Any);
 
+    const py::call_level level_;
     fn<Any(Any)> both = both_closure_0{f, g};  SNK_ROOTS(f, g, both);
     // L18: return both
 
@@ -171,6 +174,7 @@ list<Any> apply_all(list<Any> fs, Any v)
 {
     SNK_DEF("apply_all", 35, list<Any>);
 
+    const py::call_level level_;
     list<Any> out_ = list<Any>::with_room(py::room_of(fs));  SNK_ROOTS(fs, v, out_);
     for (Any f : fs) {  SNK_GC_WITH(f); SNK_POLL(37);
         // L38: out.append(f(v))
@@ -184,6 +188,7 @@ Any lambda_closure_1::operator()(Any v, Any by)
 {
     SNK_DEF("<lambda>", 45, Any);
 
+    const py::call_level level_;
     // L45: v + by
     Any tmp_1 = py::dyn::add(v, by);  SNK_CHECK(45); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -193,6 +198,7 @@ Any lambda_closure_2::operator()(Any v)
 {
     SNK_DEF("<lambda>", 48, Any);
 
+    const py::call_level level_;
     // L48: -v
     Any tmp_1 = py::dyn::neg(v);  SNK_CHECK(48); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -202,6 +208,7 @@ Any lambda_closure_3::operator()(Any v)
 {
     SNK_DEF("<lambda>", 48, Any);
 
+    const py::call_level level_;
     // L48: -v
     Any tmp_1 = py::dyn::neg(v);  SNK_CHECK(48); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -211,6 +218,7 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 52, Any);
 
+    const py::call_level level_;
     // L52: p()
     Any tmp_1 = py::dyn::call(p, {});  SNK_CHECK(52); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -220,6 +228,7 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 52, Any);
 
+    const py::call_level level_;
     // L52: p(1, 2, 3)
     Any tmp_1 = py::dyn::call(p, {py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
             SNK_CHECK(52); SNK_GC_WITH(tmp_1);
@@ -230,6 +239,7 @@ Any lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 52, Any);
 
+    const py::call_level level_;
     // L52: p(1, sides=2)
     Any tmp_1 = py::dyn::run(py::dyn::Op(37), "/sides", {p, py::box(Int(1)), py::box(Int(2))});
             SNK_CHECK(52); SNK_GC_WITH(tmp_1);
@@ -240,6 +250,7 @@ Any lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 52, Any);
 
+    const py::call_level level_;
     // L52: p(2, base=1)
     Any tmp_1 = py::dyn::run(py::dyn::Op(37), "/base", {p, py::box(Int(2)), py::box(Int(1))});
             SNK_CHECK(52); SNK_GC_WITH(tmp_1);
@@ -250,6 +261,7 @@ Any lambda_closure_8::operator()()
 {
     SNK_DEF("<lambda>", 52, Any);
 
+    const py::call_level level_;
     // L52: inc()
     Any tmp_1 = py::dyn::call(inc, {});  SNK_CHECK(52); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -260,6 +272,7 @@ void values()
 {
     SNK_DEF("values", 42, void);
 
+    const py::call_level level_;
     Any p = py::dyn::unbound();
     Any inc = py::dyn::unbound();
     Any twice = py::dyn::unbound();
@@ -418,6 +431,7 @@ void keys()
 {
     SNK_DEF("keys", 59, void);
 
+    const py::call_level level_;
     list<str> words{"pear", "fig", "banana", "kiwi"};
             SNK_ROOTS(words, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (list<str>) tmp_4, (Any) tmp_5,
                     (Any) tmp_6, (Any) tmp_7, (str) tmp_8, (list<Int>) nums, (Any) tmp_9,
@@ -476,6 +490,7 @@ void generators()
 {
     SNK_DEF("generators", 70, void);
 
+    const py::call_level level_;
     Any ev = py::dyn::unbound();
     Iterator<Int>* c = py::make<dynamic_cpp_functions::counter>(10);
             SNK_ROOTS(ev, c, (Int) tmp_1, (Int) tmp_2, (Int) count73_16, (Int) counted73_16,

@@ -338,9 +338,9 @@ SNK_SMALL double Square::area()
     SNK_DEF_LEAF("area", 94, double);
 
     // L95: return self.side ** 2
-    double fpow_1{};
-    SNK_REQUIRE(py::fpow(this->side, 2.0, fpow_1), 95);
-    return fpow_1;
+    double fsquare_1{};
+    SNK_REQUIRE(py::fsquare(this->side, fsquare_1), 95);
+    return fsquare_1;
 }
 
 // L97: def hit(self, d):
@@ -559,6 +559,7 @@ Any Vector::operator*(Any k)
     static constexpr py::Function fn_{"__mul__", snk_file_, 21};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
             SNK_ROOTS(this, k, (std::variant<double, Int>) snk_u, (Vector*) tmp_1,
                     (std::variant<double, Int>) tmp_2, (std::variant<double, Int>) snk_u_1,
@@ -947,6 +948,7 @@ std::variant<Vector*, double, Int, str> lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 136, std::variant<Vector*, double, Int, str>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_r_1{"r"};  SNK_ROOTS((Any) tmp_1);
     // L136: some.r
     Any tmp_1 = py::dyn::getattr(site_r_1,
@@ -967,6 +969,7 @@ void resized(list<std::variant<Circle*, Square*>> shapes)
 {
     SNK_DEF("resized", 130, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     py::stack<py::fn_object<fn<std::variant<Vector*, double, Int, str>()>,
             lambda_closure_0>> lambda_frame;
@@ -1156,6 +1159,7 @@ std::variant<Vector*, double, Int, str> lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 142, std::variant<Vector*, double, Int, str>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_length2_1{"length2"};
             SNK_ROOTS((std::variant<Point*, Vector*>) part_union2, (Any) value_1,
                     (std::variant<double, Int>) length2_1, (Any) part_union2_result);
@@ -1189,8 +1193,9 @@ std::variant<Vector*, double, Int, str> lambda_closure_4::operator()()
 
 std::variant<Vector*, double, Int, str> lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 143, std::variant<Vector*, double, Int, str>);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 143, std::variant<Vector*, double, Int, str>);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L143: v * "a"
     Any tmp_1 = py::dyn::mul(py::box(v), py::box(str("a")));  SNK_KEEP(tmp_1); SNK_CHECK_GC(143);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "union",
@@ -1208,6 +1213,7 @@ void main()
 {
     SNK_DEF("main", 139, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_length2_1{"length2"};
     py::stack<py::fn_object<fn<std::variant<Vector*, double, Int, str>()>,
             lambda_closure_3>> lambda_frame;

@@ -52,6 +52,7 @@ SNK_SMALL Any Box::put(Any x)
 {
     SNK_DEF("put", 152, Any);
 
+    const py::call_level level_;
     Any aug_item153_8 = this->n;
     // L153: self.n += x if isinstance(x, int) else len(x)
     Int value_1;  SNK_ROOTS(this, aug_item153_8, value_1);
@@ -73,6 +74,7 @@ SNK_SMALL Box* Box::snk_h_ov200_put(str x)
 {
     SNK_DEF("put", 152, Box*);
 
+    const py::call_level level_;
     Any aug_item153_20000008 = this->n;  SNK_ROOTS(this, x, aug_item153_20000008);
     aug_item153_20000008 = py::dyn::iadd(aug_item153_20000008, py::box(py::len(x)));
             SNK_KEEP(aug_item153_20000008); SNK_DROP(x); SNK_CHECK_GC(153);
@@ -115,6 +117,7 @@ SNK_SMALL Box* Box::snk_h_ov250_put(Int x)
     static constexpr py::Function fn_{"put", snk_file_, 152};
     SNK_FRAME(Box*);
     SNK_ENTER();
+    const py::call_level level_;
     Any aug_item153_25000008 = this->n;  SNK_ROOTS(this, x, aug_item153_25000008);
     aug_item153_25000008 = py::dyn::iadd(aug_item153_25000008, py::box(x));
             SNK_KEEP(aug_item153_25000008); SNK_DROP(x); SNK_CHECK_GC(153);
@@ -127,6 +130,7 @@ SNK_SMALL Any Box::shown(Any x)
 {
     SNK_DEF("shown", 157, Any);
 
+    const py::call_level level_;
     // L158: return x + 1 if isinstance(x, int) else x + "+"
     Any value_1;
     if (py::any_is_int(x)) {
@@ -225,6 +229,7 @@ Any snk_u_Zudyn_attr_countedZdcallsZdof(Any other, Any has_other, Any there)
 {
     SNK_DEF("_dyn_attr_counted$calls$of", 0, Any);
 
+    const py::call_level level_;
     Any result = {};  SNK_ROOTS(other, has_other, result, (Int) found);
     SNK_TRY {
         Int found = dynamic_type_copies::snk_u_Zudyn_attr_countedZdcalls;  SNK_KEEP(found);
@@ -255,6 +260,7 @@ Any size(Any x, Any k)
 {
     SNK_DEF("size", 7, Any);
 
+    const py::call_level level_;
     Int t = 0;
     // L9: for i in range(k):
     //         if isinstance(x, int):
@@ -417,6 +423,7 @@ str kind(Any x)
 {
     SNK_DEF_RECURSIVE("kind", 30, str);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_upper_1{"upper"};
             SNK_ROOTS(x, (Any) tmp_2, (Node*) tmp_4, (Any) snk_u);
     if (x.is_none()) {
@@ -471,6 +478,7 @@ str snk_h_ov250_kind(str x)
 {
     SNK_DEF("kind", 30, str);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_v_1{"v"};  SNK_ROOTS(x);
     if (py::any_is_object<Node>(py::box(x))) {
         // L38: return "node " + kind(x.v)
@@ -523,8 +531,9 @@ str outer(Any x, Int n)
 // L50: def flat(x):
 Int flat(Any x)
 {
-    SNK_DEF_RECURSIVE("flat", 50, Int);  SNK_ROOTS(x, (Int) t, (Any) y, (py::dyn::Loop) loop_1);
+    SNK_DEF_RECURSIVE("flat", 50, Int);
 
+    const py::call_level level_;  SNK_ROOTS(x, (Int) t, (Any) y, (py::dyn::Loop) loop_1);
     if (py::any_is_list(x)) {
         Int t = 0;  SNK_KEEP(t);
         Any y;  SNK_KEEP(y);
@@ -619,8 +628,9 @@ str snk_h_ov200_binds(str x)
 // L73: def assigns(x):
 SNK_SMALL Any assigns(Any x)
 {
-    SNK_DEF("assigns", 73, Any);  SNK_ROOTS(x);
+    SNK_DEF("assigns", 73, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     if (py::any_is_int(x)) {
         // L75: x = str(x)
         Int tmp_1 = py::unbox_int(x, nullptr);  SNK_CHECK(75); SNK_GC_WITH(tmp_1);
@@ -662,6 +672,7 @@ SNK_SMALL Any named(Any x, Any sep)
 {
     SNK_DEF("named", 80, Any);
 
+    const py::call_level level_;
     if (py::any_is_int(x)) {
         // L82: return sep * x
         Any tmp_1 = py::dyn::mul(sep, x);  SNK_CHECK(82);
@@ -693,6 +704,7 @@ Any gathers(std::variant<Int, str> x, Any into)
 {
     SNK_DEF("gathers", 87, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};  SNK_ROOTS(x, into, (Any) tmp_2);
@@ -758,8 +770,9 @@ SNK_SMALL std::variant<Int, str> snk_u_twiceZd2(std::variant<Int, str> x)
 // L119: @functools.cache def cached(x):
 Any _decorated_cached(Any x)
 {
-    SNK_DEF("cached", 119, Any);  SNK_ROOTS(x);
+    SNK_DEF("cached", 119, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     py::print_in_turn("computed", x);  SNK_CHECK_GC(121);
     // L122: return x + 1 if isinstance(x, int) else x + "1"
     Any value_1;
@@ -812,6 +825,7 @@ Any pair(Any a, Any b, Any last)
 {
     SNK_DEF("pair", 162, Any);
 
+    const py::call_level level_;
     if (py::any_is_int(a) && py::any_is_int(b)) {  SNK_ROOTS(b, last, (Int) tmp_1, (Int) tmp_2);
         // L164: return a * b + last
         Int tmp_1 = py::unbox_int(a, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(164);
@@ -861,6 +875,7 @@ SNK_SMALL Any fails(Any x)
 {
     SNK_DEF("fails", 169, Any);
 
+    const py::call_level level_;
     if (py::any_is_int(x)) {
         // L171: return 1 // x
         Int tmp_1 = py::unbox_int(x, nullptr);  SNK_CHECK(171); SNK_GC_WITH(tmp_1);
@@ -937,6 +952,7 @@ void main()
 {
     SNK_DEF("main", 181, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     Any f = py::dyn::unbound();
             SNK_ROOTS_GROUPS((f, (Int) ov200_size_1, (Int) ov250_size_1, (Int) ov200_size_2,
@@ -1263,8 +1279,9 @@ void main()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((std::variant<Int, str>) result_1, (std::variant<Int, str>) result_2);
 
+    const py::call_level level_;
+            SNK_ROOTS((std::variant<Int, str>) result_1, (std::variant<Int, str>) result_2);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(3);
     ::snk::traceback::snk_h_init();
     dynamic_type_copies::snk_u_Zudyndef_gathersZd_into = py::stored_global<Any>(py::dyn::unbound());

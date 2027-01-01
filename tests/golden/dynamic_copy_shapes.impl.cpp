@@ -50,6 +50,7 @@ SNK_SMALL Deep* Deep::snk_u_ZuZudeepcopy_Zu(Any memo)
 {
     SNK_DEF("__deepcopy__", 23, Deep*);
 
+    const py::call_level level_;
     // L24: return Deep(("deep", self.x, isinstance(memo, dict)))
     Any tmp_1 = py::box(str("deep"));  SNK_GC_WITH(this, memo, tmp_1);
     Any tmp_2 = this->x;  SNK_ROOTS(this, memo, tmp_1, tmp_2);
@@ -77,6 +78,7 @@ SNK_SMALL Any Reduced::snk_u_ZuZureduce_Zu()
 {
     SNK_DEF("__reduce__", 36, Any);
 
+    const py::call_level level_;
     // L37: return (Reduced, (self.a,), {"b": self.b})
     Any tmp_1 = py::box(&Reduced::descriptor);  SNK_GC_WITH(this, tmp_1);
     Any tmp_2 = py::box(std::tuple<Any>{this->a});  SNK_GC_WITH(this, tmp_1, tmp_2);
@@ -97,6 +99,7 @@ SNK_SMALL Any States::snk_u_ZuZugetstate_Zu()
 {
     SNK_DEF("__getstate__", 46, Any);
 
+    const py::call_level level_;
     // L47: return {}
     Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(47);
     return tmp_1;
@@ -114,6 +117,7 @@ SNK_SMALL Any Point::_make(Any iterable)
 {
     SNK_DEF("_make", 50, Any);
 
+    const py::call_level level_;
     const py::Descriptor* made = py::type_of(this);
 
     // L50: Point
@@ -131,6 +135,7 @@ SNK_SMALL str Point::repr_()
 {
     SNK_DEF("__repr__", 50, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L50: Point
 
@@ -149,8 +154,9 @@ SNK_SMALL void Asked::init_(Any x)
 // L138: def __getattr__(self, name):
 Any Asked::snk_u_ZuZugetattr_Zu(Any name)
 {
-    SNK_DEF("__getattr__", 138, Any);  SNK_ROOTS(this, name);
+    SNK_DEF("__getattr__", 138, Any);
 
+    const py::call_level level_;  SNK_ROOTS(this, name);
     // L139: if name == "__deepcopy__":
     //           return lambda memo: "asked for " + name
     bool tmp_1 = py::dyn::eq(name, py::box(str("__deepcopy__")));  SNK_CHECK_GC(139);
@@ -174,6 +180,7 @@ Any lambda_closure_1::operator()(Any memo)
 {
     SNK_DEF("<lambda>", 140, Any);
 
+    const py::call_level level_;
     // L140: "asked for " + name
     Any tmp_1 = py::dyn::add(py::box(str("asked for ")), name);  SNK_CHECK(140); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -311,6 +318,7 @@ void shared()
 {
     SNK_DEF("shared", 61, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     Any inner = py::dyn::unbound();
     Any pair = py::dyn::unbound();
@@ -385,6 +393,7 @@ void circles()
 {
     SNK_DEF("circles", 74, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_x_1{"x"};
     Any a = py::dyn::unbound();
@@ -437,6 +446,7 @@ void objects()
 {
     SNK_DEF("objects", 89, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_items_2{"items"};
     static constinit const py::dyn::Site site_more_1{"more"};
@@ -589,6 +599,7 @@ void own_memo()
 {
     SNK_DEF("own_memo", 107, void);
 
+    const py::call_level level_;
     Any memo = py::dyn::unbound();
     memo = py::dyn::empty_dict();  SNK_CHECK(108);
     list<Any> x{py::box(Int(1)), py::box(list<Any>{py::box(Int(2))})};  SNK_GC_WITH(memo, x);
@@ -658,6 +669,7 @@ void others()
 {
     SNK_DEF("others", 115, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_x_1{"x"};
             SNK_ROOTS((Any) tmp_1, (Any) deepcopy_1, (Any) tmp_2, (Any) tmp_3, (Any) held116_2,
                     (Any) tmp_4, (Any) held116_3, (Any) held116_4, (Any) tmp_5, (Any) deepcopy_2,
@@ -813,6 +825,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_copy_1{"__copy__"};
     static constinit const py::dyn::Site site_deepcopy_1{"__deepcopy__"};
     static constinit const py::dyn::Site site_setstate_1{"__setstate__"};

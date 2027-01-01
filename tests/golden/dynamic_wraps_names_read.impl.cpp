@@ -26,6 +26,7 @@ Any _decorated_inner_closure_0::operator()(tuple_of<Any> _dyn_a, dict<str, Any> 
 {
     SNK_DEF("inner", 6, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, _dyn_k, a);
     Any k = py::box(_dyn_k);  SNK_GC_WITH(_dyn_a, _dyn_k, a, k);  SNK_ROOTS(a);
     // L9: return f(*a, **k)
@@ -39,6 +40,7 @@ Any log(Any f)
 {
     SNK_DEF_RECURSIVE("log", 5, Any);
 
+    const py::call_level level_;
     Any inner = py::dyn::unbound();
     fn<Any(tuple_of<Any>, dict<str, Any>)> _decorated_inner = _decorated_inner_closure_0{f};
             SNK_ROOTS(f, inner, _decorated_inner, (Any) wraps_1);
@@ -62,6 +64,7 @@ Any _decorated_w_closure_1::operator()(tuple_of<Any> _dyn_a)
 {
     SNK_DEF("w", 13, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, a);
             SNK_ROOTS(_dyn_a, a, (Any) tmp_1, (Any) tmp_2);
@@ -79,6 +82,7 @@ Any pr(Any f)
 {
     SNK_DEF("pr", 12, Any);
 
+    const py::call_level level_;
     Any w = py::dyn::unbound();
     fn<Any(tuple_of<Any>)> _decorated_w = _decorated_w_closure_1{f};
             SNK_ROOTS(f, w, _decorated_w, (Any) wraps_1);
@@ -107,6 +111,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_name_2{"__name__"};
             SNK_ROOTS((Any) tmp_1, (Any) pr_1, (Any) held18, (Any) tmp_2, (str) held18_2,

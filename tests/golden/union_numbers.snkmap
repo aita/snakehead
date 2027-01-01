@@ -356,51 +356,51 @@ f 67 74 15 scale
 120 20 self.y *= 0.5
 f 78 123 18 grow
 126 23 def ops(a: int | float, b: int | float) -> list[int | float]:
-136 24 return [a + b, a - b, a * b, a / b, a // b, a % b, -a, +a, a**2, abs(a), 1 - a, a * 2.0]
-f 127 163 23 ops
-166 27 def tests(a: int | float, b: int | float) -> list[bool]:
-171 28 return [a < b, a <= b, a == b, a != b, a > b, a >= b, a < 1, 0 < a < 10, bool(a), not a]
-f 167 217 27 tests
-220 31 def total(xs: list[int | float]) -> int | float:
-224 32 t: int | float = 0
-226 33 for x in xs:
-227 34 t += x
-232 35 while t > 100:
-237 36 t = t / 2
-240 37 return t
-f 221 241 31 total
-244 40 def main() -> None:
-261 41 v = Vec(1, 2.5) + Vec(2, 1)
-265 42 v.grow()
-267 43 print(v, v.scale(2), v.scale(0.5))
-272 44 pairs: list[tuple[int | float, int | float]] = [(7, 2), (7, 2.0), (-7.5, 2), (2**80, 3), (2**80, 0.5), (0.5, 0.25)]
-298 45 for a, b in pairs:
-301 46 print(ops(a, b), tests(a, b))
-307 47 print([a ** b for a, b in pairs[:3]])
-319 48 print([(int(a), float(b)) for a, b in pairs])
-332 49 print(total([1, 2, 3]), total([1, 2.5]), total([500, 1]), total([]))
-354 50 try:
-356 51 print(ops(1, 0))
-l 355 360
-362 53 print(e)
-l 361 364
-365 54 try:
-367 55 print(ops(2**2000, 0.5))
-l 366 378
-380 57 print(e)
-l 379 382
-386 59 print([round(a) for a, b in pairs], max(1, 2.5), [max(a, b) for a, b in pairs], [min(a, 1) for a, b in pairs])
-431 60 print([divmod(a, b) for a, b in pairs[:3]], sum([a for a, b in pairs]), [half(a) for a, b in pairs])
-f 245 462 40 main
-465 63 def half(x: float) -> float:
-467 64 return x / 2
-471 4 from dataclasses import dataclass
-477 67 main()
-f 472 478 1 <module>
-482 4 from dataclasses import dataclass
-g 530
-531 4 from dataclasses import dataclass
-g 534
-535 4 from dataclasses import dataclass
-g 538
-539 4 from dataclasses import dataclass
+138 24 return [a + b, a - b, a * b, a / b, a // b, a % b, -a, +a, a**2, abs(a), 1 - a, a * 2.0]
+f 127 165 23 ops
+168 27 def tests(a: int | float, b: int | float) -> list[bool]:
+174 28 return [a < b, a <= b, a == b, a != b, a > b, a >= b, a < 1, 0 < a < 10, bool(a), not a]
+f 169 220 27 tests
+223 31 def total(xs: list[int | float]) -> int | float:
+227 32 t: int | float = 0
+229 33 for x in xs:
+230 34 t += x
+235 35 while t > 100:
+240 36 t = t / 2
+243 37 return t
+f 224 244 31 total
+247 40 def main() -> None:
+267 41 v = Vec(1, 2.5) + Vec(2, 1)
+271 42 v.grow()
+273 43 print(v, v.scale(2), v.scale(0.5))
+278 44 pairs: list[tuple[int | float, int | float]] = [(7, 2), (7, 2.0), (-7.5, 2), (2**80, 3), (2**80, 0.5), (0.5, 0.25)]
+304 45 for a, b in pairs:
+307 46 print(ops(a, b), tests(a, b))
+313 47 print([a ** b for a, b in pairs[:3]])
+325 48 print([(int(a), float(b)) for a, b in pairs])
+338 49 print(total([1, 2, 3]), total([1, 2.5]), total([500, 1]), total([]))
+360 50 try:
+362 51 print(ops(1, 0))
+l 361 366
+368 53 print(e)
+l 367 370
+371 54 try:
+373 55 print(ops(2**2000, 0.5))
+l 372 384
+386 57 print(e)
+l 385 388
+392 59 print([round(a) for a, b in pairs], max(1, 2.5), [max(a, b) for a, b in pairs], [min(a, 1) for a, b in pairs])
+437 60 print([divmod(a, b) for a, b in pairs[:3]], sum([a for a, b in pairs]), [half(a) for a, b in pairs])
+f 248 468 40 main
+471 63 def half(x: float) -> float:
+473 64 return x / 2
+477 4 from dataclasses import dataclass
+483 67 main()
+f 478 484 1 <module>
+488 4 from dataclasses import dataclass
+g 536
+537 4 from dataclasses import dataclass
+g 540
+541 4 from dataclasses import dataclass
+g 544
+545 4 from dataclasses import dataclass

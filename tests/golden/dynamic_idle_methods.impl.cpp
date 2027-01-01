@@ -37,6 +37,7 @@ void Rows::init_(Any w, Any h, Any data)
 {
     SNK_DEF("__init__", 46, void);
 
+    const py::call_level level_;
     py::set_field(this, &Flat::width, &Flat::fields_set_, 0) = py::stored<Any>(this, w);
     py::set_field(this, &Flat::height, &Flat::fields_set_, 1) = py::stored<Any>(this, h);
     list<Any> comp = list<Any>::to_fill();
@@ -89,6 +90,7 @@ SNK_SMALL double Rows::snk_u_ZuZugetitem_Zu(std::pair<Int, Int> idx)
 {
     SNK_DEF("__getitem__", 53, double);
 
+    const py::call_level level_;
     // L55: return self.data[idx[1]][idx[0]]
     Any item_1{};
     SNK_REQUIRE(this->snk_h_own0_data.item(std::get<1>(idx), item_1), 55);  SNK_ROOTS(idx, item_1);
@@ -103,6 +105,7 @@ SNK_SMALL py::array<double> Rows::snk_h_ov240_ZuZugetitem_Zu(Int idx)
 {
     SNK_DEF("__getitem__", 53, py::array<double>);
 
+    const py::call_level level_;
     // L57: return self.data[idx]
     Any item_1{};
     SNK_REQUIRE(this->snk_h_own0_data.item(idx, item_1), 57);
@@ -115,6 +118,7 @@ SNK_SMALL void Rows::snk_u_ZuZusetitem_Zu(std::pair<Int, Int> idx, double val)
 {
     SNK_DEF("__setitem__", 59, void);
 
+    const py::call_level level_;
     // L61: self.data[idx[1]][idx[0]] = val
     Any snk_u = py::box(val);  SNK_GC_WITH(this, idx, snk_u);
     Any item_1{};
@@ -137,6 +141,7 @@ void Rows::copy_data_from(Rows* other)
 {
     SNK_DEF("copy_data_from", 65, void);
 
+    const py::call_level level_;
     Any item66_12;
             SNK_ROOTS(this, other, item66_12, (Any) tmp_1, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held);
@@ -220,8 +225,9 @@ SNK_SMALL void snk_u_MakerZd901::init_(Int x)
 // L147: def fill(self, x):
 SNK_SMALL void snk_u_MakerZd901::fill(Int x)
 {
-    SNK_DEF("fill", 147, void);  SNK_ROOTS(this, x);
+    SNK_DEF("fill", 147, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, x);
     // L148: self.x = [x] * 2
     Any tmp_1 = py::dyn::box_copy(list<Int>{x} * 2);
             SNK_DROP(x); SNK_CHECK(148); SNK_GC_WITH(tmp_1);
@@ -258,8 +264,9 @@ SNK_SMALL void snk_u_MakerZd902::init_(Any x)
 // L147: def fill(self, x):
 SNK_SMALL void snk_u_MakerZd902::fill(Int x)
 {
-    SNK_DEF("fill", 147, void);  SNK_ROOTS(this, x);
+    SNK_DEF("fill", 147, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, x);
     // L148: self.x = [x] * 2
     Any tmp_1 = py::dyn::box_copy(list<Int>{x} * 2);
             SNK_DROP(x); SNK_CHECK(148); SNK_GC_WITH(tmp_1);
@@ -422,6 +429,7 @@ Int Flat::_idx(Int x, Int y)
     static constexpr py::Function fn_{"_idx", snk_file_, 16};
     SNK_FRAME(Int);
     SNK_ENTER();
+    const py::call_level level_;
     // L17: if 0 <= x < self.width and 0 <= y < self.height:
     //          return y * self.width + x
     Any part_chained_1 = py::box(x);  SNK_GC_WITH(this, x, y, part_chained_1);
@@ -534,6 +542,7 @@ void relax(double omega, Flat* G, Int cycles)
 {
     SNK_DEF("relax", 70, void);
 
+    const py::call_level level_;
     // L71: for p in range(cycles):
     //          for y in range(1, G.height - 1):
     //              for x in range(1, G.width - 1):
@@ -631,6 +640,7 @@ Any grid(Int loops, Int n, Int cycles, Any Array)
 {
     SNK_DEF("grid", 77, Any);
 
+    const py::call_level level_;
     double total = 0.0;
     // L79: for _ in range(loops):
     //          G = Array(n, n)
@@ -684,6 +694,7 @@ void factor(Rows* A)
 {
     SNK_DEF("factor", 87, void);
 
+    const py::call_level level_;
     // L88: n = min(A.height, A.width)
     SNK_REQUIRE(py::field_set_ok(A, &Flat::fields_set_, 1, "height"), 88);
     Any snk_u = py::get_field(A, &Flat::height, &Flat::fields_set_, 1, "height");
@@ -870,6 +881,7 @@ SNK_SMALL Any once(str name, Any func, tuple_of<Any> _dyn_args)
 {
     SNK_DEF("once", 119, Any);
 
+    const py::call_level level_;
     Any args = py::box(_dyn_args);  SNK_GC_WITH(name, func, _dyn_args, args);
     // L120: return name, func(2, *args)
     Any tmp_1 = py::box(name);  SNK_GC_WITH(name, func, _dyn_args, args, tmp_1);
@@ -886,9 +898,10 @@ SNK_SMALL Any once(str name, Any func, tuple_of<Any> _dyn_args)
 std::variant<double, str> named(Any name)
 {
     SNK_DEF("named", 123, std::variant<double, str>);
-    SNK_ROOTS(name, (Any) unpacked124_4, (std::pair<Any, Any>) items124_4, (Any) func, (Any) args,
-            (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
+    const py::call_level level_;
+            SNK_ROOTS(name, (Any) unpacked124_4, (std::pair<Any, Any>) items124_4, (Any) func,
+                    (Any) args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     Any unpacked124_4 = py::dyn::getitem(dynamic_idle_methods::TABLE, name);
             SNK_KEEP(unpacked124_4); SNK_CHECK(124);
     std::pair<Any, Any> items124_4 =
@@ -917,6 +930,7 @@ SNK_SMALL Any by_text(snk_u_MakerZd902* o, Int n)
 {
     SNK_DEF("by_text", 151, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_fill_1{"fill"};  SNK_ROOTS(o, n, (Any) tmp_1);
     // L152: return getattr(o, "fill")(n)
     Any tmp_1 = py::dyn::getattr(site_fill_1, py::box(o));
@@ -931,6 +945,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_b_1{"b"};
     py::stack<Maker> maker_obj;
     py::stack<snk_u_MakerZd901> maker901_obj;

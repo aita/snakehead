@@ -152,6 +152,7 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
 {
     SNK_DEF("_dyn_global", 81, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(name, other, has_other, there, result, (Any) tmp_121);
     SNK_TRY {
@@ -1060,6 +1061,7 @@ void t(Any name, Any g, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("t", 18, void);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(name, g, _dyn_a, a);
     Any r;  SNK_ROOTS(name, g, _dyn_a, a, r, (Any) tmp_1, (str) print_arg1);
     SNK_TRY {
@@ -1100,6 +1102,7 @@ Any a1(Any x)
     static constexpr py::Function fn_{"a1", snk_file_, 23};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     // L24: if x: return 1
     bool tmp_1 = py::dyn::truth(x);  SNK_CHECK_GC(24);
     if (tmp_1) {
@@ -1127,6 +1130,7 @@ Any a2(Any x)
     static constexpr py::Function fn_{"a2", snk_file_, 26};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     // L27: if not x: raise KeyError("wrong")
     bool tmp_1 = py::dyn::truth(x);  SNK_CHECK_GC(27);
     if (!tmp_1) {
@@ -1153,6 +1157,7 @@ Any a3(Any x, Any y)
     static constexpr py::Function fn_{"a3", snk_file_, 29};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     // L29: return x and y
     Any boolop = x;  SNK_ROOTS(y, boolop);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK_GC(29);
@@ -1180,6 +1185,7 @@ Any a4(Any x, Any y)
     static constexpr py::Function fn_{"a4", snk_file_, 30};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     // L30: return x or y
     Any boolop = x;  SNK_ROOTS(y, boolop);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK_GC(30);
@@ -1207,6 +1213,7 @@ SNK_SMALL Any a5(Any x)
     static constexpr py::Function fn_{"a5", snk_file_, 31};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     // L31: return 1 if x else 2
     bool tmp_1 = py::dyn::truth(x);  SNK_CHECK_GC(31);
     return py::box(tmp_1 ? Int(1) : Int(2));
@@ -1241,6 +1248,7 @@ Any a6(Any x)
     static constexpr py::Function fn_{"a6", snk_file_, 32};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     // L33: while x: return 3
     while (true) {  SNK_GC_WITH(x);
         bool tmp_1 = py::dyn::truth(x);  SNK_CHECK(33);
@@ -1270,6 +1278,7 @@ SNK_SMALL void a7(Any x)
     static constexpr py::Function fn_{"a7", snk_file_, 35};
     SNK_FRAME(void);
     SNK_ENTER();
+    const py::call_level level_;
     // L36: assert x, "wrong"
     bool tmp_1 = py::dyn::truth(x);  SNK_CHECK_GC(36);
     if (!tmp_1) {
@@ -1282,6 +1291,7 @@ Any a8(Any x)
 {
     SNK_DEF("a8", 37, Any);
 
+    const py::call_level level_;
     list<Any> comp = list<Any>::to_fill();
     {
         auto&& held = list<Int>{1, 2};
@@ -1312,6 +1322,7 @@ SNK_SMALL Any a9(Any x)
     static constexpr py::Function fn_{"a9", snk_file_, 38};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     // L38: return bool(x)
     bool tmp_1 = py::dyn::truth(x);  SNK_CHECK_GC(38);
     return py::box(tmp_1);
@@ -1335,6 +1346,7 @@ void b1(Any x)
     static constexpr py::Function fn_{"b1", snk_file_, 39};
     SNK_FRAME(void);
     SNK_ENTER();
+    const py::call_level level_;
     // L40: if len(x) == 0: raise KeyError("wrong")
     Int tmp_1 = py::dyn::len(x);  SNK_CHECK(40); SNK_GC_WITH(tmp_1);
     if (tmp_1 == 0) {
@@ -1347,6 +1359,7 @@ void b2(Any x, Any y)
 {
     SNK_DEF("b2", 41, void);
 
+    const py::call_level level_;
     // L42: if x == y: raise KeyError("wrong")
     bool tmp_1 = py::dyn::eq(x, y);  SNK_CHECK_GC(42);
     if (tmp_1) {
@@ -1361,6 +1374,7 @@ void b3(Any x, Any y)
 {
     SNK_DEF("b3", 44, void);
 
+    const py::call_level level_;
     // L45: if y in x: raise KeyError("wrong")
     bool tmp_1 = py::dyn::is_in(y, x);  SNK_CHECK_GC(45);
     if (tmp_1) {
@@ -1375,6 +1389,7 @@ void b4(Any x)
 {
     SNK_DEF("b4", 47, void);
 
+    const py::call_level level_;
     Any i;  SNK_ROOTS(i, (py::dyn::Loop) loop_1);
     // L48: for i in x: raise KeyError("wrong")
     py::dyn::Loop loop_1 = py::dyn::loop(x);  SNK_KEEP(loop_1); SNK_CHECK_GC(48);
@@ -1389,8 +1404,9 @@ void b4(Any x)
 // L50: def b5(x):
 SNK_SMALL Any b5(Any x)
 {
-    SNK_DEF("b5", 50, Any);  SNK_ROOTS(x, (str) tmp_1);
+    SNK_DEF("b5", 50, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x, (str) tmp_1);
     // L50: return f"{x}" + "a"
     str tmp_1 = py::dyn::as_str(py::dyn::plain_text(x));
             SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(50);
@@ -1402,6 +1418,7 @@ SNK_SMALL Any b6(Any x)
 {
     SNK_DEF("b6", 51, Any);
 
+    const py::call_level level_;
     // L51: return [1, 2][x]
     list<Int> tmp_1 = list<Int>{1, 2};
     Int value_1;
@@ -1424,6 +1441,7 @@ SNK_SMALL Any b7(Any x)
 {
     SNK_DEF("b7", 52, Any);
 
+    const py::call_level level_;
     // L52: return {x: 1, B(): 2}
     Any snk_u = py::box(Int(1));  SNK_GC_WITH(x, snk_u);
     Any tmp_1 = py::box(py::make<B>());  SNK_CHECK(52); SNK_GC_WITH(x, snk_u, tmp_1);
@@ -1436,8 +1454,9 @@ SNK_SMALL Any b7(Any x)
 // L53: def b8(x):
 SNK_SMALL Any b8(Any x)
 {
-    SNK_DEF("b8", 53, Any);  SNK_ROOTS(x);
+    SNK_DEF("b8", 53, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L53: return {x: 1}[B()]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {x, py::box(Int(1))});
             SNK_DROP(x); SNK_CHECK(53); SNK_GC_WITH(tmp_1);
@@ -1474,7 +1493,8 @@ Any c1(Any x)
     }
     static constexpr py::Function fn_{"c1", snk_file_, 57};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS((Any) boolop);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS((Any) boolop);
     // L57: return -x or 1
     Any boolop = py::dyn::neg(x);  SNK_KEEP(boolop); SNK_CHECK_GC(57);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(57);
@@ -1489,6 +1509,7 @@ SNK_SMALL Any c2(Any x)
 {
     SNK_DEF("c2", 58, Any);
 
+    const py::call_level level_;
     // L58: return sorted([x, B()])
     Any tmp_1 = py::box(py::make<B>());  SNK_CHECK(58); SNK_GC_WITH(x, tmp_1);  SNK_ROOTS(x, tmp_1);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(list<Any>{x, tmp_1})});
@@ -1501,6 +1522,7 @@ SNK_SMALL Any c3(Any x)
 {
     SNK_DEF("c3", 59, Any);
 
+    const py::call_level level_;
     // L59: return max(x, B())
     Any tmp_1 = py::box(py::make<B>());  SNK_CHECK(59); SNK_GC_WITH(x, tmp_1);
     Any tmp_2 = py::dyn::greater(x, tmp_1);  SNK_CHECK(59);
@@ -1510,8 +1532,9 @@ SNK_SMALL Any c3(Any x)
 // L60: def c4(x):
 Any c4(Any x)
 {
-    SNK_DEF("c4", 60, Any);  SNK_ROOTS((Any) boolop);
+    SNK_DEF("c4", 60, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) boolop);
     // L60: return x() or 1
     Any boolop = py::dyn::call(x, {});  SNK_KEEP(boolop); SNK_CHECK_GC(60);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(60);
@@ -1526,6 +1549,7 @@ SNK_SMALL Any c5(Any x)
 {
     SNK_DEF("c5", 61, Any);
 
+    const py::call_level level_;
     // L61: return float(x) + 1
     double tmp_1 = py::dyn::number_of(x);  SNK_CHECK_GC(61);
     return py::box(tmp_1 + 1.0);
@@ -1534,8 +1558,9 @@ SNK_SMALL Any c5(Any x)
 // L62: def c6(x):
 Any c6(Any x)
 {
-    SNK_DEF("c6", 62, Any);  SNK_ROOTS(x, (Any) boolop);
+    SNK_DEF("c6", 62, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x, (Any) boolop);
     // L62: return [1] == [x] or 5
     bool tmp_1 = py::dyn::eq(py::box(list<Any>{py::box(Int(1))}), py::box(list<Any>{x}));
             SNK_DROP(x); SNK_CHECK_GC(62);
@@ -1550,8 +1575,9 @@ Any c6(Any x)
 // L63: def c7(x):
 SNK_SMALL Any c7(Any x)
 {
-    SNK_DEF("c7", 63, Any);  SNK_ROOTS(x);
+    SNK_DEF("c7", 63, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L63: return range(x)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {x});
             SNK_DROP(x); SNK_CHECK(63); SNK_GC_WITH(tmp_1);
@@ -1561,8 +1587,9 @@ SNK_SMALL Any c7(Any x)
 // L64: def c8(x):
 SNK_SMALL Any c8(Any x)
 {
-    SNK_DEF("c8", 64, Any);  SNK_ROOTS(x);
+    SNK_DEF("c8", 64, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L64: return "a" * x
     Any tmp_1 = py::dyn::mul(py::box(str("a")), x);  SNK_DROP(x); SNK_CHECK(64); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -1573,6 +1600,7 @@ SNK_SMALL Any c9(Any x)
 {
     SNK_DEF("c9", 65, Any);
 
+    const py::call_level level_;
     // L65: return x in [B()]
     Any tmp_1 = py::box(py::make<B>());  SNK_CHECK(65); SNK_GC_WITH(x, tmp_1);  SNK_ROOTS(x, tmp_1);
     bool tmp_2 = py::dyn::is_in(x, py::box(list<Any>{tmp_1}));
@@ -1585,6 +1613,7 @@ Any d1(Any x)
 {
     SNK_DEF("d1", 66, Any);
 
+    const py::call_level level_;
     // L66: return any([x]) or all([x])
     bool comp = false;
             SNK_ROOTS(x, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
@@ -1619,8 +1648,9 @@ Any d1(Any x)
 // L67: def d2(x, y):
 void d2(Any x, Any y)
 {
-    SNK_DEF("d2", 67, void);  SNK_ROOTS(y);
+    SNK_DEF("d2", 67, void);
 
+    const py::call_level level_;  SNK_ROOTS(y);
     // L68: if (x and y) or y: raise KeyError("wrong")
     bool tmp_1 = py::dyn::truth(x);  SNK_CHECK_GC(68);
     bool and_1 = tmp_1;
@@ -1661,6 +1691,7 @@ SNK_SMALL Any d3(Any x)
     static constexpr py::Function fn_{"d3", snk_file_, 70};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     // L70: return not (x or 0)
     bool tmp_1 = py::dyn::truth(x);  SNK_CHECK_GC(70);
     return py::box(!(tmp_1 || 0 != 0));
@@ -1671,6 +1702,7 @@ Any d4(Any x)
 {
     SNK_DEF("d4", 71, Any);
 
+    const py::call_level level_;
     // L71: return [1, 2, 3][x:]
     list<Int> part_sliced{1, 2, 3};
     Int value_1;  SNK_ROOTS(x, part_sliced, value_1);
@@ -1694,8 +1726,9 @@ Any d4(Any x)
 // L72: def d5(x):
 void d5(Any x)
 {
-    SNK_DEF("d5", 72, void);  SNK_ROOTS(x);
+    SNK_DEF("d5", 72, void);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L74: 1
     bool tmp_1 = py::dyn::eq(x, py::box(Int(1)));  SNK_DROP(x); SNK_CHECK_GC(74);
     if (tmp_1) {
@@ -1711,6 +1744,7 @@ SNK_SMALL Any d6(Any x)
 {
     SNK_DEF("d6", 76, Any);
 
+    const py::call_level level_;
     Any y = py::dyn::unbound();
     y = py::box(Int(5));  SNK_GC_WITH(x, y);  SNK_ROOTS(x, y);
     // L78: y = x if y > 3 and x else 0

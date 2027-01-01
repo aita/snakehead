@@ -26,8 +26,9 @@ constexpr const char* snk_file_ = "dynamic_own_built_ins.py";
 // L9: def f(xs):
 SNK_SMALL Any f(list<Int> xs)
 {
-    SNK_DEF("f", 9, Any);  SNK_ROOTS(xs, (Int) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("f", 9, Any);
 
+    const py::call_level level_;  SNK_ROOTS(xs, (Int) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L10: return max(xs), len(xs), range(2)
     Int tmp_1 = py::list_max(xs);  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
     Any tmp_2 = py::box(tmp_1);  SNK_KEEP(tmp_2); SNK_GC();
@@ -42,6 +43,7 @@ SNK_SMALL Any call(Any fn, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("call", 34, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(fn, _dyn_a, a);  SNK_ROOTS(fn, _dyn_a, a, (Any) tmp_1);
     // L35: return fn(*a)
     Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(35);
@@ -56,6 +58,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_own_built_ins::g = py::stored_global<Any>(py::dyn::unbound());
     dynamic_own_built_ins::h = py::stored_global<Any>(py::dyn::unbound());
     dynamic_own_built_ins::s = py::stored_global<Any>(py::dyn::unbound());

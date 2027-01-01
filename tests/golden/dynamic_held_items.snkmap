@@ -10,38 +10,38 @@ file dynamic_held_items.impl.cpp dynamic_held_items.py
 51 14 self.names = {"a": [1.5], "b": [2.5]}
 f 41 60 12 fill
 63 16 def row(self, i):
-70 17 return self.rows[i]
-f 64 89 16 row
-92 16 def row(self, i):
-97 17 return self.rows[i]
-f 93 101 16 row
-104 19 def name(self, k):
-111 20 return self.names[k]
-f 105 140 19 name
-143 23 def either(h, which, k):
-148 24 return h.row(k) if which else h.name(k)
-f 144 157 23 either
-160 27 def main():
-164 28 h = Holder()
-169 29 try:
-170 30 h.row(0)
-l 170 171
-173 32 print(e)
-l 172 175
-176 33 h.fill()
-177 34 for which, k in [(True, 0), (False, "a"), (True, 1), (False, "b")]:
-187 35 r = either(h, which, k)
-192 36 r.append(9)
-195 37 r[0] += 1
-198 38 print(r, h.rows, h.names, r is either(h, which, k))
-f 161 212 27 main
-215 41 main()
-f 216 220 1 <module>
-g 291
-292 41 main()
+71 17 return self.rows[i]
+f 64 90 16 row
+93 16 def row(self, i):
+98 17 return self.rows[i]
+f 94 102 16 row
+105 19 def name(self, k):
+113 20 return self.names[k]
+f 106 142 19 name
+145 23 def either(h, which, k):
+150 24 return h.row(k) if which else h.name(k)
+f 146 159 23 either
+162 27 def main():
+167 28 h = Holder()
+172 29 try:
+173 30 h.row(0)
+l 173 174
+176 32 print(e)
+l 175 178
+179 33 h.fill()
+180 34 for which, k in [(True, 0), (False, "a"), (True, 1), (False, "b")]:
+190 35 r = either(h, which, k)
+195 36 r.append(9)
+198 37 r[0] += 1
+201 38 print(r, h.rows, h.names, r is either(h, which, k))
+f 163 215 27 main
+218 41 main()
+f 219 223 1 <module>
 g 294
 295 41 main()
 g 297
 298 41 main()
-g 302
-303 41 main()
+g 300
+301 41 main()
+g 305
+306 41 main()

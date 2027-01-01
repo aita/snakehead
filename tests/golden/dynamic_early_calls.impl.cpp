@@ -51,6 +51,7 @@ SNK_SMALL Int Base::go()
     static constexpr py::Function fn_{"go", snk_file_, 12};
     SNK_FRAME(Int);
     SNK_ENTER();
+    const py::call_level level_;
     static constinit const py::dyn::Site site_step_1{"step"};  SNK_ROOTS(this);
     // L13: return self.step() + 1
     Any tmp_1 = py::dyn::is_exactly_plainly<Deep>(py::box(this))
@@ -314,6 +315,7 @@ void tried(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("tried", 4, void);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, a);  SNK_ROOTS(f, _dyn_a, a, (Any) tmp_1);
     SNK_TRY {
         // L6: print(f(*a))
@@ -369,6 +371,7 @@ SNK_SMALL Any through(Any o)
     static constexpr py::Function fn_{"through", snk_file_, 25};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     static constinit const py::dyn::Site site_go_1{"go"};  SNK_ROOTS(o);
     // L26: return o.go()
     Any tmp_1 = py::dyn::is_a_plainly<Base>(o) ? py::box(py::dyn::as_a<Base>(o)->go())
@@ -416,6 +419,7 @@ Any lambda_closure_0::operator()(Any o)
 {
     SNK_DEF("<lambda>", 69, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_zz_1{"zz"};  SNK_ROOTS(o);
     // L69: o.zz()
     Any tmp_1 = py::dyn::is_exactly_plainly<Prop>(o) ? py::box(py::dyn::as_a<Prop>(o)->zz())
@@ -427,8 +431,9 @@ Any lambda_closure_0::operator()(Any o)
 
 Any lambda_closure_1::operator()(Any o)
 {
-    SNK_DEF("<lambda>", 70, Any);  SNK_ROOTS(o);
+    SNK_DEF("<lambda>", 70, Any);
 
+    const py::call_level level_;  SNK_ROOTS(o);
     // L70: o == 1
     bool tmp_1 = py::dyn::eq(o, py::box(Int(1)));  SNK_DROP(o); SNK_CHECK_GC(70);
     return py::box(tmp_1);
@@ -465,6 +470,7 @@ Any lambda_closure_5::operator()(Any o)
 {
     SNK_DEF("<lambda>", 89, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_zz_1{"zz"};  SNK_ROOTS(o);
     // L89: o.zz()
     Any tmp_1 = py::dyn::is_exactly_plainly<Prop>(o) ? py::box(py::dyn::as_a<Prop>(o)->zz())
@@ -476,8 +482,9 @@ Any lambda_closure_5::operator()(Any o)
 
 Any lambda_closure_6::operator()(Any o)
 {
-    SNK_DEF("<lambda>", 90, Any);  SNK_ROOTS(o);
+    SNK_DEF("<lambda>", 90, Any);
 
+    const py::call_level level_;  SNK_ROOTS(o);
     // L90: o == 1
     bool tmp_1 = py::dyn::eq(o, py::box(Int(1)));  SNK_DROP(o); SNK_CHECK_GC(90);
     return py::box(tmp_1);
@@ -488,6 +495,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_early_calls::reg = py::stored_global<Any>(py::dyn::unbound());
     dynamic_early_calls::V8 = py::stored_global<Any>(py::dyn::unbound());
     dynamic_early_calls::snk_h_set_V8 = false;

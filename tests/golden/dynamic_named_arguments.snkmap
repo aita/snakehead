@@ -359,26 +359,26 @@ l 54 55
 56 6 try:
 f 45 57 5 attempt
 59 24 print(attempt(lambda: pow(2, base=3)), attempt(lambda: pow(exp=3)), attempt(lambda: pow(2, 3, power=4)), attempt(lambda: round(ndigits=1)), attempt(lambda: round(1, number=2)))
-f 60 67 24 <lambda>
-f 70 77 24 <lambda>
-f 80 88 24 <lambda>
-f 91 98 24 <lambda>
-f 101 108 24 <lambda>
-110 25 print(attempt(lambda: list(enumerate(start=1))), attempt(lambda: list(enumerate([1], iterable=[2]))), attempt(lambda: list(enumerate([1], 2, start=3))), attempt(lambda: pow(1, 2, 3, 4)))
-f 111 120 25 <lambda>
-f 123 133 25 <lambda>
-f 136 146 25 <lambda>
-f 149 157 25 <lambda>
-160 2 """enumerate(), pow() and round() with their arguments given by name."""
-175 20 print(list(enumerate(iterable="ab")), list(enumerate(iterable=[1], start=5)), list(enumerate(start=2, iterable=(3,))), list(enumerate("x", start=9)))
-215 21 print(pow(2, exp=3), pow(base=2, exp=5), pow(2, 10, mod=7), pow(mod=5, exp=3, base=2), pow(3, exp=-1, mod=7), pow(2, 3, mod=None))
-233 22 print(round(number=2.567), round(number=2.567, ndigits=1), round(2.567, ndigits=2), round(ndigits=None, number=2.5), round(1234, ndigits=-2))
-244 23 print(round(number=Whole()), round(Whole(), ndigits=None), round(number=Whole(), ndigits=3), pow(Whole(), exp=1), pow(base=Whole(), exp=1, mod=2))
-259 24 print(attempt(lambda: pow(2, base=3)), attempt(lambda: pow(exp=3)), attempt(lambda: pow(2, 3, power=4)), attempt(lambda: round(ndigits=1)), attempt(lambda: round(1, number=2)))
-273 25 print(attempt(lambda: list(enumerate(start=1))), attempt(lambda: list(enumerate([1], iterable=[2]))), attempt(lambda: list(enumerate([1], 2, start=3))), attempt(lambda: pow(1, 2, 3, 4)))
-f 161 287 1 <module>
-291 2 """enumerate(), pow() and round() with their arguments given by name."""
-g 344
-345 2 """enumerate(), pow() and round() with their arguments given by name."""
-g 348
-349 2 """enumerate(), pow() and round() with their arguments given by name."""
+f 60 68 24 <lambda>
+f 71 79 24 <lambda>
+f 82 91 24 <lambda>
+f 94 102 24 <lambda>
+f 105 113 24 <lambda>
+115 25 print(attempt(lambda: list(enumerate(start=1))), attempt(lambda: list(enumerate([1], iterable=[2]))), attempt(lambda: list(enumerate([1], 2, start=3))), attempt(lambda: pow(1, 2, 3, 4)))
+f 116 126 25 <lambda>
+f 129 140 25 <lambda>
+f 143 154 25 <lambda>
+f 157 166 25 <lambda>
+169 2 """enumerate(), pow() and round() with their arguments given by name."""
+186 20 print(list(enumerate(iterable="ab")), list(enumerate(iterable=[1], start=5)), list(enumerate(start=2, iterable=(3,))), list(enumerate("x", start=9)))
+226 21 print(pow(2, exp=3), pow(base=2, exp=5), pow(2, 10, mod=7), pow(mod=5, exp=3, base=2), pow(3, exp=-1, mod=7), pow(2, 3, mod=None))
+244 22 print(round(number=2.567), round(number=2.567, ndigits=1), round(2.567, ndigits=2), round(ndigits=None, number=2.5), round(1234, ndigits=-2))
+255 23 print(round(number=Whole()), round(Whole(), ndigits=None), round(number=Whole(), ndigits=3), pow(Whole(), exp=1), pow(base=Whole(), exp=1, mod=2))
+270 24 print(attempt(lambda: pow(2, base=3)), attempt(lambda: pow(exp=3)), attempt(lambda: pow(2, 3, power=4)), attempt(lambda: round(ndigits=1)), attempt(lambda: round(1, number=2)))
+284 25 print(attempt(lambda: list(enumerate(start=1))), attempt(lambda: list(enumerate([1], iterable=[2]))), attempt(lambda: list(enumerate([1], 2, start=3))), attempt(lambda: pow(1, 2, 3, 4)))
+f 170 298 1 <module>
+302 2 """enumerate(), pow() and round() with their arguments given by name."""
+g 355
+356 2 """enumerate(), pow() and round() with their arguments given by name."""
+g 359
+360 2 """enumerate(), pow() and round() with their arguments given by name."""

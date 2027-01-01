@@ -25,6 +25,7 @@ str S::str_()
 {
     SNK_DEF("__str__", 5, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_name_2{"_name_"};
@@ -50,6 +51,7 @@ SNK_SMALL str S::format_(str spec)
 {
     SNK_DEF("__format__", 5, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L5: class S(str, Enum):
     //         A = auto()
@@ -70,6 +72,7 @@ str N::str_()
 {
     SNK_DEF("__str__", 9, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_name_2{"_name_"};
@@ -97,6 +100,7 @@ SNK_SMALL str N::format_(str spec)
 {
     SNK_DEF("__format__", 9, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L9: class N(int, Enum):
     //         A = 7
@@ -119,6 +123,7 @@ SNK_SMALL Any T::_snk_plain_dynamic_enum_mixed_values_T_snk_as_text()
 {
     SNK_DEF("text", 27, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_value_1{"value"};
     // L27: return self.value + "!"
     Any tmp_1 = py::box(this);  SNK_CHECK(27); SNK_GC_WITH(this, tmp_1);  SNK_ROOTS((Any) tmp_2);
@@ -133,6 +138,7 @@ str T::str_()
 {
     SNK_DEF("__str__", 21, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_name_2{"_name_"};
@@ -161,6 +167,7 @@ SNK_SMALL str T::format_(str spec)
 {
     SNK_DEF("__format__", 21, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L21: class T(str, enum.Enum):
     //          LOW = K
@@ -184,6 +191,7 @@ str A2::str_()
 {
     SNK_DEF("__str__", 29, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_name_2{"_name_"};
@@ -207,6 +215,7 @@ SNK_SMALL str A2::format_(str spec)
 {
     SNK_DEF("__format__", 29, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L29: class A2(int, enum.Enum):
     //          X = enum.auto(); Y = enum.auto(); Z = 10; W = enum.auto()
@@ -224,6 +233,7 @@ Any g_closure_0::operator()(Any self)
 {
     SNK_DEF("g", 18, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_upper_1{"upper"};
     // L18: return f(self).upper()
     Any tmp_1 = py::dyn::call(f, {self});  SNK_CHECK(18); SNK_GC_WITH(tmp_1);
@@ -236,6 +246,7 @@ Any loud(Any f)
 {
     SNK_DEF("loud", 17, Any);
 
+    const py::call_level level_;
     fn<Any(Any)> g = g_closure_0{f};  SNK_ROOTS(f, g);
     // L19: return g
     Any tmp_1 = py::dyn::function(fn<Any(Any)>(g),
@@ -255,6 +266,7 @@ Any text_closure_1::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _d
 {
     SNK_DEF("text", 26, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_snk_plain_dynamic_enum_mixed_values_T_snk_as_text_1{
             "_snk_plain_dynamic_enum_mixed_values_T_snk_as_text"};
     Any a = py::box(_dyn_a);  SNK_GC_WITH(self, _dyn_a, _dyn_k, a);
@@ -273,8 +285,9 @@ Any text_closure_1::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _d
 // L26: loud def text(self):
 Any _snk_function_dynamic_enum_mixed_values_T_snk_as_text()
 {
-    SNK_DEF("<class>T", 26, Any);  SNK_ROOTS((fn<Any(Any, tuple_of<Any>, dict<str, Any>)>) text);
+    SNK_DEF("<class>T", 26, Any);
 
+    const py::call_level level_;  SNK_ROOTS((fn<Any(Any, tuple_of<Any>, dict<str, Any>)>) text);
     fn<Any(Any, tuple_of<Any>, dict<str, Any>)> text =
             fn<Any(Any, tuple_of<Any>, dict<str, Any>)>::anew(text_closure_1{});
             SNK_KEEP(text); SNK_GC();
@@ -302,6 +315,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};

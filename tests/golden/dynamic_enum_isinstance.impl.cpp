@@ -26,6 +26,7 @@ str I::str_()
 {
     SNK_DEF("__str__", 12, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_name_2{"_name_"};
@@ -50,6 +51,7 @@ SNK_SMALL str I::format_(str spec)
 {
     SNK_DEF("__format__", 12, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
 
     // L12: class I(int, Enum):
@@ -69,6 +71,7 @@ SNK_SMALL str i(Any n)
 {
     SNK_DEF("i", 16, str);
 
+    const py::call_level level_;
     if (py::dyn::is_int(n)) {
         return "int";
     }
@@ -80,6 +83,7 @@ SNK_SMALL str s(S* n)
 {
     SNK_DEF("s", 22, str);
 
+    const py::call_level level_;
     // L23: if isinstance(n, str):
     //          return "str"
     Any tmp_1 = py::box(n);  SNK_CHECK(23);
@@ -142,6 +146,7 @@ SNK_SMALL bool e(Any n)
 {
     SNK_DEF("e", 44, bool);
 
+    const py::call_level level_;
     return py::dyn::is_int(n) || py::dyn::is_str(n);
 }
 
@@ -150,6 +155,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_enum_isinstance::snk_u_Zudyncls_SZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_enum_isinstance::snk_h_set_Zudyncls_SZd_ZuZumembers_Zu = false;

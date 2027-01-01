@@ -110,7 +110,8 @@ SNK_SMALL Any Node::twice()
     }
     static constexpr py::Function fn_{"twice", snk_file_, 127};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L128: return self.n * 2
     Any tmp_1 = py::dyn::mul(this->n, py::box(Int(2)));  SNK_CHECK(128); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -471,6 +472,7 @@ Any shown(Any f, tuple_of<Any> _dyn_args)
 {
     SNK_DEF("shown", 11, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;
 
@@ -510,6 +512,7 @@ void chains()
 {
     SNK_DEF("chains", 25, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_from_iterable_1{"from_iterable"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_from_iterable_2{"from_iterable"};
@@ -637,6 +640,7 @@ void pops()
 {
     SNK_DEF("pops", 47, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_pop_1{"pop"};
     static constinit const py::dyn::Site site_pop_2{"pop"};
     static constinit const py::dyn::Site site_pop_3{"pop"};
@@ -692,6 +696,7 @@ SNK_SMALL Any bound(Any it)
 {
     SNK_DEF("bound", 63, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_next_1{"__next__"};
     // L64: return it.__next__
     Any tmp_1 = py::dyn::getattr(site_next_1, it);  SNK_CHECK(64);
@@ -710,6 +715,7 @@ void steps()
 {
     SNK_DEF("steps", 67, void);
 
+    const py::call_level level_;
     Any n = py::dyn::unbound();
     Any g = py::dyn::unbound();
     Any e = py::dyn::unbound();
@@ -764,6 +770,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 101, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_plain_1{"plain"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L101: o.plain(*xs)
@@ -779,6 +786,7 @@ Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 101, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_default_1{"default"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L101: o.default(*xs)
@@ -794,6 +802,7 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 101, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_rest_1{"rest"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L101: o.rest(*xs)
@@ -809,6 +818,7 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 101, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_rest_1{"rest"};
     static constinit const py::dyn::Site site_rest_2{"rest"};  SNK_ROOTS((Any) tmp_1);
     // L101: o.rest(0, *xs)
@@ -822,6 +832,7 @@ Any lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 102, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_named_1{"named"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L102: o.named(*xs)
@@ -837,6 +848,7 @@ Any lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 103, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_rest_1{"rest"};
     static constinit const py::dyn::Site site_rest_2{"rest"};  SNK_ROOTS((Any) tmp_1);
     // L103: o.rest(1, *5)
@@ -866,6 +878,7 @@ void spreads()
 {
     SNK_DEF("spreads", 98, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_rest_1{"rest"};
     static constinit const py::dyn::Site site_rest_2{"rest"};
     Any o = py::dyn::unbound();
@@ -993,6 +1006,7 @@ void slices()
 {
     SNK_DEF("slices", 115, void);
 
+    const py::call_level level_;
     py::stack<::snk::_dyn_slice::slice> slice_obj;
     py::stack<::snk::_dyn_slice::slice> slice_obj_1;
     py::stack<::snk::_dyn_slice::slice> slice_obj_2;
@@ -1073,6 +1087,7 @@ Any lambda_closure_10::operator()()
 {
     SNK_DEF("<lambda>", 138, Any);
 
+    const py::call_level level_;
     // L138: issubclass(1, Node)
     bool tmp_1 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "issubclass",
@@ -1085,6 +1100,7 @@ void lookups()
 {
     SNK_DEF("lookups", 131, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"name"};
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_later_1{"later"};
@@ -1247,6 +1263,7 @@ Any lambda_closure_11::operator()()
 {
     SNK_DEF("<lambda>", 144, Any);
 
+    const py::call_level level_;
     // L144: [] in s
     bool tmp_1 = py::dyn::is_in(py::box(list<Any>::to_fill()), s);  SNK_CHECK_GC(144);
     return py::box(tmp_1);
@@ -1257,6 +1274,7 @@ void finds()
 {
     SNK_DEF("finds", 141, void);
 
+    const py::call_level level_;
     Any s = py::dyn::unbound();
             SNK_ROOTS(s, (list<Any>) comp, (py::shadow::ErasedWide) held, (list<Any>) comp_2,
                     (py::shadow::ErasedWide) held_2, (Any) held144, (Any) tmp_3, (Any) held144_2,
@@ -1320,8 +1338,9 @@ void finds()
 
 Any lambda_closure_12::operator()(Any t)
 {
-    SNK_DEF("<lambda>", 150, Any);  SNK_ROOTS(t);
+    SNK_DEF("<lambda>", 150, Any);
 
+    const py::call_level level_;  SNK_ROOTS(t);
     // L150: t[1:]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getslice",
             {t, py::box(Int(1)), Any(), Any(), py::box(&::snk::_dyn_slice::slice::descriptor)});
@@ -1341,6 +1360,7 @@ void orders()
 {
     SNK_DEF("orders", 147, void);
 
+    const py::call_level level_;
     Any texts = py::dyn::unbound();
             SNK_ROOTS((Any) texts, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_6,
                     (Any) held150, (Any) held150_2, (Any) held150_3, (Any) tmp_7,
@@ -1424,6 +1444,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
                     (Any) tmp_7, (Any) tmp_8, (py::shadow::ErasedWide) held);

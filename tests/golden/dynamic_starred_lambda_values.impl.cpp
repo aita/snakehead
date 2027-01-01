@@ -25,6 +25,7 @@ Any _snk_lambda_4_8_closure_0::operator()(tuple_of<Any> _dyn_a, Any k)
 {
     SNK_DEF("<lambda>", 4, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, k, a);  SNK_ROOTS(k, a);
     // L4: o + 1
     bool tmp_1 = py::dyn::is_omitted(k);  SNK_CHECK_GC(4);
@@ -48,6 +49,7 @@ Any f(Int o)
 {
     SNK_DEF("f", 3, Any);
 
+    const py::call_level level_;
     Any snk_u_Zudyndef_fZd_Zusnk_lambda_4_8Zd_k = py::dyn::unbound();
     Any g = py::dyn::unbound();
     snk_u_Zudyndef_fZd_Zusnk_lambda_4_8Zd_k = py::box(o + 1);
@@ -83,6 +85,7 @@ SNK_SMALL Any _snk_lambda_7_4(tuple_of<Any> _dyn_a, Any k)
 {
     SNK_DEF("<lambda>", 7, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, k, a);  SNK_ROOTS(_dyn_a, k, a);
     // L7: [1]
     bool tmp_1 = py::dyn::is_omitted(k);  SNK_CHECK_GC(7);
@@ -104,6 +107,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_starred_lambda_values::h = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Any) f_1);
     // L6: print(f(4))

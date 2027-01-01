@@ -28,6 +28,7 @@ void after_clause()
 {
     SNK_DEF("after_clause", 6, void);
 
+    const py::call_level level_;
     Any e = py::dyn::unbound();
     e = py::box(Int(1));  SNK_GC_WITH(e);  SNK_ROOTS((Any) e);
     SNK_TRY {
@@ -55,6 +56,7 @@ Int in_loop()
 {
     SNK_DEF("in_loop", 18, Int);
 
+    const py::call_level level_;
     Int i;
     bool is_set_i = false;
     Any e = py::dyn::unbound();
@@ -114,6 +116,7 @@ void left_by_raise()
 {
     SNK_DEF("left_by_raise", 35, void);
 
+    const py::call_level level_;
     Any e = py::dyn::unbound();
     e = py::box(Int(1));  SNK_GC_WITH(e);  SNK_ROOTS((Any) e);
     SNK_TRY {
@@ -145,6 +148,7 @@ Any not_run()
 {
     SNK_DEF("not_run", 49, Any);
 
+    const py::call_level level_;
     Any e = py::dyn::unbound();
     e = py::box(Int(1));  SNK_GC_WITH(e);  SNK_ROOTS(e);
     SNK_TRY {

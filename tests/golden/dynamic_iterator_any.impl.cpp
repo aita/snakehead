@@ -25,16 +25,18 @@ constexpr const char* snk_file_ = "dynamic_iterator_any.py";
 // L41: def __init__(self, lines: Iterator[Any]) -> None:
 SNK_SMALL void Reader::init_(Iterator<Any>* lines)
 {
-    SNK_DEF("__init__", 41, void);  SNK_ROOTS(this, lines);
+    SNK_DEF("__init__", 41, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, lines);
     this->lines = py::stored<Any>(this, py::dyn::from_iterator(lines));  SNK_DROP(lines); SNK_GC();
 }
 
 // L44: def line(self) -> Any:
 SNK_SMALL Any Reader::line()
 {
-    SNK_DEF("line", 44, Any);  SNK_ROOTS(this);
+    SNK_DEF("line", 44, Any);
 
+    const py::call_level level_;  SNK_ROOTS(this);
     // L45: return next(self.lines, "end")
     Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {this->lines, py::box(str("end"))});
             SNK_CHECK(45); SNK_GC_WITH(tmp_1);
@@ -3581,7 +3583,8 @@ Any Up::snk_u_ZuZunext_Zu()
     }
     static constexpr py::Function fn_{"__next__", snk_file_, 99};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, (Any) aug_item102_8);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this, (Any) aug_item102_8);
     // L100: if self.n > 4:
     //           raise StopIteration
     bool tmp_1 = py::dyn::gt(this->n, py::box(Int(4)));  SNK_CHECK_GC(100);
@@ -3609,6 +3612,7 @@ Int total(Iterator<Any>* it)
 {
     SNK_DEF("total", 7, Int);
 
+    const py::call_level level_;
     Any n = py::dyn::unbound();
     n = py::box(Int(0));  SNK_GC_WITH(it, n);
     Any x;
@@ -3639,6 +3643,7 @@ SNK_SMALL Int some(Iterator<Any>* it)
 {
     SNK_DEF("some", 36, Int);
 
+    const py::call_level level_;
     // L37: return 0 if it is None else len(list(it))
     Int value_1;
     if (it == none) {
@@ -3932,6 +3937,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_n_2{"n"};
     dynamic_iterator_any::a = py::stored_global<Any>(py::dyn::unbound());

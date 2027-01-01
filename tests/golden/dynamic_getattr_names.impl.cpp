@@ -59,8 +59,9 @@ Any g(O* o, str name)
 // L13: def h(o, name):
 SNK_SMALL Any h(Any o, Any name)
 {
-    SNK_DEF("h", 13, Any);  SNK_ROOTS(o, name);
+    SNK_DEF("h", 13, Any);
 
+    const py::call_level level_;  SNK_ROOTS(o, name);
     // L13: return getattr(o, name)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {o, name});
             SNK_DROP(name, o); SNK_CHECK(13); SNK_GC_WITH(tmp_1);
@@ -78,6 +79,7 @@ Any snk_h_ov250_h(O* o, str name)
 {
     SNK_DEF("h", 13, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(o);
     // L13: return getattr(o, name)
     Any tmp_1 = py::dyn::getattr(site_x_1, py::box(o));
@@ -95,6 +97,7 @@ list<Any> k(O* o, str name)
 {
     SNK_DEF("k", 15, list<Any>);
 
+    const py::call_level level_;
     list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS(o, name, comp, (Any) tmp_1, (py::shadow::ErasedWide) held, (Any) getattr);
     // L15: [getattr(o, name) for getattr in (lambda o, n: n,)]
@@ -141,6 +144,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<O> o_obj;
     dynamic_getattr_names::snk_u_Zudyncls_OZd_x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_getattr_names::snk_u_Zudyncls_OZd_x = py::stored_global<Any>(py::box(Int(1)));

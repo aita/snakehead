@@ -42,6 +42,7 @@ SNK_SMALL str Point::repr_()
 {
     SNK_DEF("__repr__", 7, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L7: Point
 
@@ -62,6 +63,7 @@ SNK_SMALL Int Same::hash_()
 {
     SNK_DEF("__hash__", 14, Int);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L15: return hash(self.n)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {this->n});
@@ -96,6 +98,7 @@ SNK_SMALL bool Same::eq_(Any other)
     static constexpr py::Function fn_{"__eq__", snk_file_, 17};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L18: return self.n == (other.n if isinstance(other, Same) else other)
     Any snk_u = this->n;
@@ -115,6 +118,7 @@ std::pair<Any, Any> lambda_closure_0::operator()(Any w)
 {
     SNK_DEF("<lambda>", 45, std::pair<Any, Any>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_count_1{"count"};  SNK_ROOTS(w);
     // L45: (words.count(w), w)
     Any tmp_1 = py::dyn::callmethod(site_count_1, dynamic_plain_keys::words, {w});
@@ -126,6 +130,7 @@ Any lambda_closure_1::operator()(Any w)
 {
     SNK_DEF("<lambda>", 45, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_count_1{"count"};  SNK_ROOTS(w);
     // L45: (words.count(w), w)
     Any tmp_1 = py::dyn::callmethod(site_count_1, dynamic_plain_keys::words, {w});
@@ -138,6 +143,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_values_1{"values"};
     static constinit const py::dyn::Site site_pop_1{"pop"};

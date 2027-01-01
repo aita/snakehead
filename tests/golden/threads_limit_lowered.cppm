@@ -5,7 +5,9 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A limit that one thread lowers holds in another for the next call, whatever its depth was.
+// A limit that one thread lowers holds in another for the next call, whatever its depth was. (3000
+//         activations take more of
+// the stack than a limit of 20 allows, by far; the main thread's few do not.)
 module;
 
 #include <variant>
@@ -25,28 +27,28 @@ using py::Int, py::Object, py::list, py::str;
 
 export namespace snk::threads_limit_lowered {
 
-// L7: class Flag:
+// L8: class Flag:
 struct Flag : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     bool on{};
 
-    // L8: def __init__(self) -> None:
+    // L9: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L12: def leaf(n: int) -> int:
+// L13: def leaf(n: int) -> int:
 SNK_SMALL Int leaf(Int n);
 
-// L16: def step(n: int) -> int:
+// L17: def step(n: int) -> int:
 Int step(Int n);
 
-// L23: def wait_deep(n: int, deep: Event, told: Flag, out: list[str]) -> None:
+// L24: def wait_deep(n: int, deep: Event, told: Flag, out: list[str]) -> None:
 void wait_deep(Int n, ::snk::threading::Event* deep, Flag* told, list<str> out_);
 
-// L38: def main() -> None:
+// L39: def main() -> None:
 void main();
 
 // threads_limit_lowered.py's top, which the initialisation runs.
@@ -56,8 +58,9 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L2: """A limit that one thread lowers holds in another for the next call, whatever its depth
-//         was.""" import sys from threading import Event
+// L2: """A limit that one thread lowers holds in another for the next call, whatever its depth was.
+//         (3000 activations take more of the stack than a limit of 20 allows, by far; the main
+//         thread's few do not.)""" import sys from threading import Event
 void snk_h_start();
 
 }  // namespace snk::threads_limit_lowered

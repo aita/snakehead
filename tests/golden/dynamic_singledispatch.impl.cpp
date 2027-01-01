@@ -146,8 +146,9 @@ void _genexpr_15_50_gen::snk_h_release()
 // generic
 SNK_SMALL Any _decorated_show(Any x, Any sep)
 {
-    SNK_DEF("show", 5, Any);  SNK_ROOTS(x, (str) tmp_1);
+    SNK_DEF("show", 5, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x, (str) tmp_1);
     // L8: return f"obj {x}"
     str tmp_1 = py::dyn::as_str(py::dyn::plain_text(x));
             SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(8);
@@ -157,8 +158,9 @@ SNK_SMALL Any _decorated_show(Any x, Any sep)
 // L9: @show.register(int) def _(x, sep=","):
 SNK_SMALL Any snk_u_Zudecorated_Zu(Any x, Any sep)
 {
-    SNK_DEF("_", 9, Any);  SNK_ROOTS(x, (str) tmp_1);
+    SNK_DEF("_", 9, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x, (str) tmp_1);
     // L10: return f"int {x}"
     str tmp_1 = py::dyn::as_str(py::dyn::plain_text(x));
             SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(10);
@@ -185,6 +187,7 @@ Any _decorated_show_seq(Any x, Any sep)
 {
     SNK_DEF("show_seq", 13, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_join_1{"join"};
     static constinit const py::dyn::Site site_join_2{"join"};
     // L15: return "seq " + sep.join(show(i) for i in x)
@@ -221,8 +224,9 @@ SNK_SMALL Any snk_u_Zudecorated_ZuZd_4(Any x, Any sep)
 // L31: @functools.singledispatch def area(s):
 void _decorated_area(Any s)
 {
-    SNK_DEF("area", 31, void);  SNK_ROOTS(s);
+    SNK_DEF("area", 31, void);
 
+    const py::call_level level_;  SNK_ROOTS(s);
     // L32: raise NotImplementedError(type(s).__name__)
     str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {s}));
             SNK_DROP(s); SNK_CHECK(32); SNK_GC_WITH(tmp_1);
@@ -254,7 +258,8 @@ SNK_SMALL Any snk_u_Zudecorated_ZuZd_5(Sq* s)
     }
     static constexpr py::Function fn_{"_", snk_file_, 35};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(s);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(s);
     // L36: return s.a ** 2
     Any tmp_1 = py::dyn::power(s->a, py::box(Int(2)));
             SNK_DROP(s); SNK_CHECK(36); SNK_GC_WITH(tmp_1);
@@ -277,6 +282,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_register_1{"register"};
     static constinit const py::dyn::Site site_register_2{"register"};
     static constinit const py::dyn::Site site_register_3{"register"};

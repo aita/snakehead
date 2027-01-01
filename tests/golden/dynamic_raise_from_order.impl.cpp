@@ -44,9 +44,10 @@ SNK_SMALL Any f(Any x)
 void g(Any x, Any y)
 {
     SNK_DEF("g", 17, void);
-    SNK_ROOTS(x, y, (Any) part_raised, (Any) part_cause, (Any) tmp_1, (BaseException*) tmp_2,
-            (str) print_arg0, (str) print_arg2);
 
+    const py::call_level level_;
+            SNK_ROOTS(x, y, (Any) part_raised, (Any) part_cause, (Any) tmp_1,
+                    (BaseException*) tmp_2, (str) print_arg0, (str) print_arg2);
     SNK_TRY {
         // L19: raise f(x) from f(y)
         Any part_raised = dynamic_raise_from_order::f(x);  SNK_KEEP(part_raised); SNK_CHECK(19);
@@ -75,8 +76,10 @@ void g(Any x, Any y)
 // L29: def h(y):
 void h(Any y)
 {
-    SNK_DEF("h", 29, void);  SNK_ROOTS(y, (E*) e_1, (Any) f_1, (str) print_arg0, (str) print_arg2);
+    SNK_DEF("h", 29, void);
 
+    const py::call_level level_;
+            SNK_ROOTS(y, (E*) e_1, (Any) f_1, (str) print_arg0, (str) print_arg2);
     SNK_TRY {
         // L31: raise E("s") from f(y)
         E* e_1 = py::init_rooted(py::make<E>(), "s");  SNK_KEEP(e_1); SNK_CHECK(31);
@@ -100,8 +103,9 @@ void h(Any y)
 void k(Any y)
 {
     SNK_DEF("k", 36, void);
-    SNK_ROOTS(y, (Any) part_cause, (E*) e_1, (str) print_arg0, (str) print_arg2);
 
+    const py::call_level level_;
+            SNK_ROOTS(y, (Any) part_cause, (E*) e_1, (str) print_arg0, (str) print_arg2);
     SNK_TRY {
         // L38: raise E from f(y)
         Any part_cause = dynamic_raise_from_order::f(y);  SNK_KEEP(part_cause); SNK_CHECK(38);
@@ -126,8 +130,10 @@ void k(Any y)
 void m(Any x)
 {
     SNK_DEF("m", 43, void);
-    SNK_ROOTS(x, (Any) part_raised, (BaseException*) tmp_2, (str) print_arg0, (str) print_arg2);
 
+    const py::call_level level_;
+            SNK_ROOTS(x, (Any) part_raised, (BaseException*) tmp_2, (str) print_arg0,
+                    (str) print_arg2);
     SNK_TRY {
         // L45: raise f(x) from E
         Any part_raised = dynamic_raise_from_order::f(x);  SNK_KEEP(part_raised); SNK_CHECK(45);

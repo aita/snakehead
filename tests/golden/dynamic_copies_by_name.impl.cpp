@@ -61,7 +61,8 @@ SNK_SMALL Any Box::scaled(Any k)
     }
     static constexpr py::Function fn_{"scaled", snk_file_, 11};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, k);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this, k);
     k = py::dyn::add(k, py::box(Int(1)));  SNK_KEEP(k); SNK_CHECK_GC(12);
     // L13: return self.v * k
     Any tmp_1 = py::dyn::mul(this->v, k);  SNK_CHECK(13);
@@ -73,6 +74,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_scaled_1{"scaled"};
 
     dynamic_copies_by_name::b = py::stored_global<Box*>(py::init(py::make<Box>(), py::box(Int(3))));

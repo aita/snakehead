@@ -38,8 +38,10 @@ SNK_SMALL void snk_u_KZd901::init_(Any a)
 void T::init_()
 {
     SNK_DEF("__init__", 13, void);
-    SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
 
+    const py::call_level level_;
+            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (Any) tmp_6);
     // L14: self.ints = {"a": 1}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(1))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
@@ -77,8 +79,10 @@ void T::init_()
 void snk_u_TZd901::init_()
 {
     SNK_DEF("__init__", 13, void);
-    SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
 
+    const py::call_level level_;
+            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (Any) tmp_6);
     // L14: self.ints = {"a": 1}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(1))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
@@ -117,6 +121,7 @@ void main(Any how)
 {
     SNK_DEF("main", 23, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_a_2{"a"};
@@ -197,6 +202,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_objects_1{"objects"};
     static constinit const py::dyn::Site site_a_1{"a"};
             SNK_ROOTS((Any) x, (Any) deepcopy_1, (Any) tmp_2, (Any) tmp_3);

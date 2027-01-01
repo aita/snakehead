@@ -6,39 +6,49 @@ from __future__ import annotations
 from snkbe.ir import Function
 
 
-class Cfg:
+class Graph:
     """The graph of the blocks reached from the entry; `order` is a reverse postorder."""
 
-    def __init__(self, fn: Function) -> None:
-        n = len(fn.blocks)
-        self.index: dict[str, int] = {}
-        for i in range(n):
-            self.index[fn.blocks[i].name] = i
-        self.targets: list[list[int]] = []  # of each branch, one written twice too
+    def __init__(self, targets: list[list[int]]) -> None:
+        n = len(targets)
+        self.targets = targets  # of each branch, one written twice too
         self.succs: list[list[int]] = []
-        for b in fn.blocks:
-            out: list[int] = []
-            self.targets.append([self.index[t.block] for t in b.insts[-1].targets])
-            for t in b.insts[-1].targets:
-                if self.index[t.block] not in out:
-                    out.append(self.index[t.block])
-            self.succs.append(out)
+        for some in targets:
+            if len(some) < 2 or len(some) == 2 and some[0] != some[1]:
+                self.succs.append(some)
+            else:
+                out: list[int] = []
+                for t in some:
+                    if t not in out:
+                        out.append(t)
+                self.succs.append(out)
         self.order = reach(self.succs, 0, [False] * n)
         self.order.reverse()
         self.rank = [-1] * n  # a block's place in the order; -1: not reached
         self.preds: list[list[int]] = [[] for _ in range(n)]
         self.idom = [-1] * n  # the immediate dominator; the entry's is itself
-        self.depth = [0] * n
-        self.children: list[list[int]] = [[] for _ in range(n)]  # in the dominator tree, by rank
+        # by block: its place in a walk of the dominators' tree from above, and that behind all it dominates
+        self.above = [0] * n
+        self.below = [0] * n
         for i in range(len(self.order)):
             self.rank[self.order[i]] = i
         for i in self.order:
             for j in self.succs[i]:
                 self.preds[j].append(i)
         self.find_dominators()
-        for i in self.order[1:]:
-            self.depth[i] = self.depth[self.idom[i]] + 1
-            self.children[self.idom[i]].append(i)
+        for i in reversed(self.order):
+            self.below[i] += 1
+            if i:
+                self.below[self.idom[i]] += self.below[i]
+        free = [1] * n  # the next place in the walk below a block
+        for i in self.order:
+            if i:
+                up = self.idom[i]
+                self.above[i] = free[up]
+                free[up] += self.below[i]
+                free[i] = self.above[i] + 1
+        for i in self.order:
+            self.below[i] += self.above[i]
 
     def find_dominators(self) -> None:
         """Cooper, Harvey and Kennedy's."""
@@ -66,9 +76,7 @@ class Cfg:
                     changed = True
 
     def dominates(self, a: int, b: int) -> bool:
-        while self.depth[b] > self.depth[a]:
-            b = self.idom[b]
-        return a == b
+        return self.above[a] <= self.above[b] < self.below[a]
 
     def back_edge(self, source: int, to: int) -> bool:
         """Whether the edge goes against the order."""
@@ -93,6 +101,26 @@ class Cfg:
                 if self.back_edge(b, s) and not self.dominates(s, b):
                     return True
         return False
+
+
+class Cfg(Graph):
+    """A function's."""
+
+    def __init__(self, fn: Function) -> None:
+        self.index: dict[str, int] = {}
+        for i in range(len(fn.blocks)):
+            self.index[fn.blocks[i].name] = i
+        super().__init__([[self.index[t.block] for t in b.insts[-1].targets] for b in fn.blocks])
+        self.children: list[list[int]] = [[] for _ in fn.blocks]  # in the dominator tree, by rank
+        for i in self.order[1:]:
+            self.children[self.idom[i]].append(i)
+
+
+def drop_unreached(fn: Function) -> None:
+    """Takes out the blocks no path leads to: the verifier refuses them, and the text has no place for them."""
+    cfg = Cfg(fn)
+    if len(cfg.order) < len(fn.blocks):
+        fn.blocks = [fn.blocks[i] for i in range(len(fn.blocks)) if cfg.rank[i] >= 0]
 
 
 def components(succs: list[list[int]], inside: list[int]) -> list[list[int]]:

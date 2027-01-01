@@ -72,6 +72,7 @@ Any Rows::snk_u_ZuZugetitem_Zu(Any at)
 {
     SNK_DEF("__getitem__", 14, Any);
 
+    const py::call_level level_;
     // L15: if isinstance(at, tuple):
     //          return self.data[at[1]][at[0]]
     bool tmp_1 = py::dyn::is_tuple_value(at);  SNK_CHECK(15);
@@ -141,6 +142,7 @@ void Rows::snk_u_ZuZusetitem_Zu(Any at, Any v)
 {
     SNK_DEF("__setitem__", 19, void);
 
+    const py::call_level level_;
     // L20: if isinstance(at, tuple):
     //          self.data[at[1]][at[0]] = v
     //      else:
@@ -206,6 +208,7 @@ SNK_SMALL str Point::repr_()
 {
     SNK_DEF("__repr__", 57, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L57: Point
 
@@ -220,6 +223,7 @@ void attempt(Any f, tuple_of<Any> _dyn_args)
 {
     SNK_DEF("attempt", 60, void);
 
+    const py::call_level level_;
     Any args = py::box(_dyn_args);  SNK_GC_WITH(f, _dyn_args, args);
     Any r = py::dyn::unbound();
             SNK_ROOTS(f, _dyn_args, args, r, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (str) held63,
@@ -265,6 +269,7 @@ SNK_SMALL Any item(Any a, Any k)
     static constexpr py::Function fn_{"item", snk_file_, 68};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     // L69: return a[k]
     Any tmp_1 = py::dyn::getitem(a, k);  SNK_CHECK(69); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -273,8 +278,9 @@ SNK_SMALL Any item(Any a, Any k)
 // L72: def put(a, k, v):
 SNK_SMALL Any put(Any a, Any k, Any v)
 {
-    SNK_DEF("put", 72, Any);  SNK_ROOTS(a, k);
+    SNK_DEF("put", 72, Any);
 
+    const py::call_level level_;  SNK_ROOTS(a, k);
     py::dyn::setitem(a, k, v);  SNK_CHECK_GC(73);
     // L74: return a[k]
     Any tmp_1 = py::dyn::getitem(a, k);  SNK_CHECK(74);
@@ -286,6 +292,7 @@ SNK_SMALL Any is_tuple(Any x)
 {
     SNK_DEF("is_tuple", 77, Any);
 
+    const py::call_level level_;
     // L78: return isinstance(x, tuple)
     bool tmp_1 = py::dyn::is_tuple_value(x);  SNK_CHECK(78);
     return py::box(tmp_1);
@@ -307,6 +314,7 @@ SNK_SMALL Any absolute(Any x)
     static constexpr py::Function fn_{"absolute", snk_file_, 113};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     // L114: return abs(x)
     Any tmp_1 = py::dyn::absolute(x);  SNK_CHECK(114); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -317,6 +325,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<Pair> pair_obj;
     dynamic_index_fast_paths::snk_u_Zudyncls_PairZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());

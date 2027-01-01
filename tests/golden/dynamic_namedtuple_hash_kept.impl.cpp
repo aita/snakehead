@@ -40,6 +40,7 @@ SNK_SMALL Any Point::_make(Any iterable)
 {
     SNK_DEF("_make", 7, Any);
 
+    const py::call_level level_;
     const py::Descriptor* made = py::type_of(this);
 
     // L7: Point
@@ -58,6 +59,7 @@ SNK_SMALL str Point::repr_()
 {
     SNK_DEF("__repr__", 7, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L7: Point
 
@@ -79,6 +81,7 @@ SNK_SMALL Any Other::_make(Any iterable)
 {
     SNK_DEF("_make", 8, Any);
 
+    const py::call_level level_;
     const py::Descriptor* made = py::type_of(this);
     // L8: Other
     Any snk_u = py::box(made);  SNK_GC_WITH(this, iterable, made, snk_u);
@@ -95,6 +98,7 @@ SNK_SMALL str Other::repr_()
 {
     SNK_DEF("__repr__", 8, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L8: Other
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
@@ -125,6 +129,7 @@ SNK_SMALL Int Key::hash_()
     static constexpr py::Function fn_{"__hash__", snk_file_, 33};
     SNK_FRAME(Int);
     SNK_ENTER();
+    const py::call_level level_;
     // L34: return self.n
     Int tmp_1 = py::dyn::to_int(this->n);  SNK_CHECK(34);
     return tmp_1;
@@ -169,6 +174,7 @@ SNK_SMALL bool Key::eq_(Any other)
     static constexpr py::Function fn_{"__eq__", snk_file_, 36};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this, other, (Any) snk_u);
     // L37: return isinstance(other, Key) and self.n == other.n
@@ -207,7 +213,8 @@ SNK_SMALL Key* Key::snk_u_ZuZudeepcopy_Zu(Any memo)
     }
     static constexpr py::Function fn_{"__deepcopy__", snk_file_, 39};
     SNK_FRAME(Key*);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L40: return Key(self.n + 1)
     Any tmp_1 = py::dyn::add(this->n, py::box(Int(1)));  SNK_CHECK(40); SNK_GC_WITH(tmp_1);
     return py::init(py::make<Key>(), tmp_1);
@@ -224,6 +231,7 @@ Int Counted::hash_()
 {
     SNK_DEF("__hash__", 21, Int);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L22: Counted.asked += 1
     Any tmp_1 = py::dyn::iadd(dynamic_namedtuple_hash_kept::snk_u_Zudyncls_CountedZd_asked,
@@ -265,6 +273,7 @@ bool Counted::eq_(Any other)
     static constexpr py::Function fn_{"__eq__", snk_file_, 25};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};
     // L26: return self.n == other.n
@@ -297,6 +306,7 @@ Int Late::hash_()
     static constexpr py::Function fn_{"__hash__", snk_file_, 46};
     SNK_FRAME(Int);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L47: if not Late.ready:
     //          raise ValueError("not yet")
@@ -314,6 +324,7 @@ void main()
 {
     SNK_DEF("main", 52, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_get_1{"get"};
@@ -538,6 +549,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     ::snk::copy::snk_h_init();
     dynamic_namedtuple_hash_kept::snk_u_Zudyncls_PointZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());

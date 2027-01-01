@@ -145,6 +145,7 @@ SNK_SMALL void row(Any x)
 {
     SNK_DEF("row", 5, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_writerow_1{"writerow"};  SNK_ROOTS(x);
     static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_csv::DictWriter>(
             dynamic_csv_writer::w)
@@ -157,6 +158,7 @@ Any rd(Any t)
 {
     SNK_DEF("rd", 12, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_splitlines_1{"splitlines"};
     // L12: return [dict(r) for r in csv.DictReader(io.StringIO(t))],
     //         list(csv.reader(t.splitlines()))
@@ -212,6 +214,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_writerows_1{"writerows"};
     static constinit const py::dyn::Site site_writerow_1{"writerow"};
     static constinit const py::dyn::Site site_writerow_2{"writerow"};

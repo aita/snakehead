@@ -35,6 +35,7 @@ SNK_SMALL bool R::eq_(Any o)
 {
     SNK_DEF("__eq__", 11, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L12: return isinstance(o, tuple) and self[0] == o[0]
     bool tmp_1 = py::dyn::is_tuple_value(o);  SNK_CHECK(12);
@@ -54,6 +55,7 @@ SNK_SMALL bool R::ne_(Any o)
 {
     SNK_DEF("__ne__", 14, bool);
 
+    const py::call_level level_;
     // L15: return not self == o
     Any tmp_1 = py::box(this);  SNK_CHECK(15); SNK_GC_WITH(o, tmp_1);
     bool tmp_2 = py::dyn::eq(tmp_1, o);  SNK_CHECK(15);
@@ -100,6 +102,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 43, Any);
 
+    const py::call_level level_;
     // L43: r[2]
     Any tmp_1 = py::dyn::getitem(r, py::box(Int(2)));  SNK_CHECK(43); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -109,6 +112,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 44, Any);
 
+    const py::call_level level_;
     // L44: mk()
     Any tmp_1 = py::dyn::call(mk, {});  SNK_CHECK(44); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -119,6 +123,7 @@ void main()
 {
     SNK_DEF("main", 35, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_fields_1{"_fields"};
     static constinit const py::dyn::Site site_asdict_1{"_asdict"};
     py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;
@@ -232,6 +237,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_namedtuple_eq::snk_u_Zudyncls_RZd_Zufields = py::stored_global<Any>(py::dyn::unbound());
     dynamic_namedtuple_eq::snk_u_Zudyncls_UZd_Zufields = py::stored_global<Any>(py::dyn::unbound());
 

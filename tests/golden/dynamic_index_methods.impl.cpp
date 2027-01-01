@@ -42,6 +42,7 @@ Int Seen::snk_u_ZuZugetitem_Zu(Int at)
 {
     SNK_DEF("__getitem__", 12, Int);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};  SNK_ROOTS(this, at, (Any) tmp_1);
     // L13: self.log.append(type(at).__name__)
@@ -60,6 +61,7 @@ SNK_SMALL void Seen::snk_u_ZuZusetitem_Zu(str at, Int v)
 {
     SNK_DEF("__setitem__", 18, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};  SNK_ROOTS(this, (Any) tmp_1);
     // L19: self.log.append(type(at).__name__ + type(v).__name__)
@@ -113,6 +115,7 @@ SNK_SMALL void ByBoth::snk_u_ZuZusetitem_Zu(Any at, std::variant<bytes, double, 
 {
     SNK_DEF("__setitem__", 38, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_last_1{"last"};
     static constinit const py::dyn::Site site_value_1{"value"};  SNK_ROOTS(this, at, v);
     py::dyn::setattr(site_last_1, py::box(this), at);  SNK_CHECK_GC(39);
@@ -137,6 +140,7 @@ SNK_SMALL Int Spread::snk_u_ZuZugetitem_Zu(Any at)
 {
     SNK_DEF("__getitem__", 53, Int);
 
+    const py::call_level level_;
     // L54: return [7, 8][at]
     list<Int> tmp_1 = list<Int>{7, 8};
     Int value_1;
@@ -180,6 +184,7 @@ SNK_SMALL void Hidden::snk_u_ZuZusetitem_Zu(str at, double v)
 {
     SNK_DEF("__setitem__", 66, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_at_1{"at"};  SNK_ROOTS(this, at);
     py::dyn::setattr(site_at_1, py::box(this), py::box(at));  SNK_DROP(at); SNK_CHECK_GC(67);
     py::set_field(this, &Hidden::v, &Hidden::fields_set_, 0) = v;
@@ -196,8 +201,9 @@ SNK_SMALL list<str> Keyed::keys()
 // L75: def __getitem__(self, at):
 SNK_SMALL Any Keyed::snk_u_ZuZugetitem_Zu(Any at)
 {
-    SNK_DEF("__getitem__", 75, Any);  SNK_ROOTS(at);
+    SNK_DEF("__getitem__", 75, Any);
 
+    const py::call_level level_;  SNK_ROOTS(at);
     // L76: return at + "!"
     Any tmp_1 = py::dyn::add(at, py::box(str("!")));
             SNK_DROP(at); SNK_CHECK(76); SNK_GC_WITH(tmp_1);
@@ -215,6 +221,7 @@ SNK_SMALL void Dropped::snk_u_ZuZudelitem_Zu(Any at)
 {
     SNK_DEF("__delitem__", 83, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_gone_1{"gone"};  SNK_ROOTS(this, at);
     py::dyn::setattr(site_gone_1, py::box(this), at);  SNK_DROP(at); SNK_CHECK_GC(84);
 }
@@ -240,7 +247,8 @@ SNK_SMALL Any Library::snk_u_ZuZugetitem_Zu(Any at)
     }
     static constexpr py::Function fn_{"__getitem__", snk_file_, 88};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(at);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(at);
     // L89: return at * 2
     Any tmp_1 = py::dyn::mul(at, py::box(Int(2)));  SNK_DROP(at); SNK_CHECK(89); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -251,6 +259,7 @@ SNK_SMALL void Library::snk_u_ZuZusetitem_Zu(Any at, Any v)
 {
     SNK_DEF("__setitem__", 91, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_at_1{"at"};  SNK_ROOTS(this, at);
     py::dyn::setattr(site_at_1, py::box(this), at);  SNK_DROP(at); SNK_CHECK_GC(92);
 }
@@ -309,6 +318,7 @@ str index_any(Hidden* box, std::pair<Int, str> k)
 {
     SNK_DEF("index_any", 110, str);
 
+    const py::call_level level_;
     dict<str, std::variant<Hidden*, Int>> held =
             dict<str, std::variant<Hidden*, Int>>{
             {"it", std::variant<Hidden*, Int>{std::in_place_index<0>, box}}};
@@ -330,8 +340,9 @@ str index_any(Hidden* box, std::pair<Int, str> k)
 SNK_SMALL void store_any(Hidden* box, str k, double v)
 {
     SNK_DEF("store_any", 116, void);
-    SNK_ROOTS(box, k, (str) ov250_anything_1, (list<std::variant<Hidden*, str>>) held);
 
+    const py::call_level level_;
+            SNK_ROOTS(box, k, (str) ov250_anything_1, (list<std::variant<Hidden*, str>>) held);
     // L117: held = [box, anything("s")]
     str ov250_anything_1 = dynamic_index_methods::snk_h_ov250_anything("s");
             SNK_KEEP(ov250_anything_1); SNK_CHECK(117);
@@ -364,6 +375,7 @@ SNK_SMALL Any takes(Any a, Any b)
     static constexpr py::Function fn_{"takes", snk_file_, 121};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     // L122: return a + b
     Any tmp_1 = py::dyn::add(a, b);  SNK_CHECK(122); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -374,6 +386,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_update_2{"update"};
     py::stack<ByStr> bystr_obj;

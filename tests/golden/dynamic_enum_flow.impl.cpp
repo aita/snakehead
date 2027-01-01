@@ -53,6 +53,7 @@ SNK_SMALL Any Kind::_snk_plain_dynamic_enum_flow_Kind_snk_as_text(Any end)
     static constexpr py::Function fn_{"text", snk_file_, 17};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     // L18: return self.value + end
     Any value_1 = value();  SNK_CHECK(18);
     Any tmp_1 = py::dyn::add(value_1, end);  SNK_CHECK(18); SNK_GC_WITH(tmp_1);
@@ -74,6 +75,7 @@ SNK_SMALL Any Loud::shout(Any more)
 {
     SNK_DEF("shout", 29, Any);
 
+    const py::call_level level_;
     // L30: return self.name.upper() + more
     str name_1 = name();  SNK_CHECK(30);  SNK_ROOTS(more, name_1);
     Any tmp_1 = py::dyn::add(py::box(name_1.upper()), more);
@@ -85,6 +87,7 @@ Any inner_closure_0::operator()(Any self, tuple_of<Any> _dyn_more)
 {
     SNK_DEF("inner", 7, Any);
 
+    const py::call_level level_;
     Any more = py::box(_dyn_more);  SNK_GC_WITH(self, _dyn_more, more);
             SNK_ROOTS(self, _dyn_more, more, (Any) tmp_1, (Any) tmp_3);
     // L8: return f(self, *more) * 2
@@ -104,6 +107,7 @@ Any twice(Any f)
 {
     SNK_DEF("twice", 6, Any);
 
+    const py::call_level level_;
     fn<Any(Any, tuple_of<Any>)> inner = inner_closure_0{f};  SNK_ROOTS(f, inner);
     // L9: return inner
     Any tmp_1 = py::dyn::function(fn<Any(Any, tuple_of<Any>)>(inner),
@@ -125,6 +129,7 @@ Any text_closure_1::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _d
 {
     SNK_DEF("text", 16, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_snk_plain_dynamic_enum_flow_Kind_snk_as_text_1{
             "_snk_plain_dynamic_enum_flow_Kind_snk_as_text"};
 
@@ -146,7 +151,9 @@ Any text_closure_1::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _d
 // L16: twice def text(self, end="."):
 Any _snk_function_dynamic_enum_flow_Kind_snk_as_text()
 {
-    SNK_DEF("<class>Kind", 16, Any);  SNK_ROOTS((fn<Any(Any, tuple_of<Any>, dict<str, Any>)>) text);
+    SNK_DEF("<class>Kind", 16, Any);
+
+    const py::call_level level_;  SNK_ROOTS((fn<Any(Any, tuple_of<Any>, dict<str, Any>)>) text);
 
     fn<Any(Any, tuple_of<Any>, dict<str, Any>)> text =
             fn<Any(Any, tuple_of<Any>, dict<str, Any>)>::anew(text_closure_1{});
@@ -176,6 +183,7 @@ SNK_SMALL Any show(Any k)
 {
     SNK_DEF("show", 24, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_text_1{"text"};
     // L25: return k.text()
     Any tmp_1 = py::dyn::callmethod(site_text_1, k, {});  SNK_CHECK(25);
@@ -187,6 +195,7 @@ SNK_SMALL Any heard(Any x)
 {
     SNK_DEF("heard", 37, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_shout_1{"shout"};  SNK_ROOTS(x);
     // L38: return x.shout("!")
     Any tmp_1 = py::dyn::is_a_plainly<Loud>(x) ? py::dyn::as_a<Loud>(x)->shout(py::box(str("!")))
@@ -200,6 +209,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};

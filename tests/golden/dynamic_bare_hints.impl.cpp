@@ -29,6 +29,7 @@ SNK_SMALL void Bag::init_(list<Any> items)
 {
     SNK_DEF("__init__", 15, void);
 
+    const py::call_level level_;
     this->items = py::stored<list<Any>>(this, items);
     // L17: self.seen = {}
     Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(17);
@@ -60,6 +61,7 @@ SNK_SMALL Any Point::_make(Any iterable)
 {
     SNK_DEF("_make", 29, Any);
 
+    const py::call_level level_;
     Any made = py::dyn::unbound();
 
     made = py::box(py::type_of(this));  SNK_GC_WITH(this, iterable, made);
@@ -78,6 +80,7 @@ SNK_SMALL str Point::repr_()
 {
     SNK_DEF("__repr__", 29, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L29: NamedTuple
 
@@ -94,6 +97,7 @@ SNK_SMALL tuple_of<Any> collect(tuple_of<Int> args)
 {
     SNK_DEF("collect", 40, tuple_of<Any>);
 
+    const py::call_level level_;
     // L41: return args
     tuple_of<Any> tmp_1 = py::dyn::to_tuple(py::box(args));  SNK_CHECK(41);
     return tmp_1;
@@ -104,6 +108,7 @@ Int total(list<Any> xs)
 {
     SNK_DEF("total", 44, Int);
 
+    const py::call_level level_;
     Any n = py::dyn::unbound();
     Any x = py::dyn::unbound();
     n = py::box(Int(0));  SNK_GC_WITH(xs, n, x);  SNK_ROOTS(xs);
@@ -121,8 +126,9 @@ SNK_SMALL list<Any> pick(Any d, str k, ::snk::_dyn_collections::deque* q, Any f,
         Optional<tuple_of<Any>> t)
 {
     SNK_DEF("pick", 51, list<Any>);
-    SNK_ROOTS(d, k, q, f, t, (Any) tmp_1, (Any) popleft_1, (Int) tmp_2, (Any) tmp_3);
 
+    const py::call_level level_;
+            SNK_ROOTS(d, k, q, f, t, (Any) tmp_1, (Any) popleft_1, (Int) tmp_2, (Any) tmp_3);
     // L52: return [d[k], q.popleft(), len(f), t]
     Any tmp_1 = py::dyn::getitem(d, py::box(k));  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
     Any popleft_1 = q->popleft();  SNK_KEEP(popleft_1); SNK_CHECK(52);
@@ -162,6 +168,7 @@ Any numbered(Any s, tuple_of<Any> t)
 {
     SNK_DEF("numbered", 65, Any);
 
+    const py::call_level level_;
     Any i = py::dyn::unbound();
     Any x = py::dyn::unbound();
     Any out_ = py::dyn::empty_dict();  SNK_CHECK(66);
@@ -195,8 +202,9 @@ SNK_SMALL list<Any> never_called(list<Any> xs, Any d)
 // L98: def shown(x: dict | int | None, y: list | str = "") -> str:
 str shown(Any x, std::variant<list<Any>, str> y)
 {
-    SNK_DEF("shown", 98, str);  SNK_ROOTS(x, y, (Any) tmp_2, (str) tmp_3, (str) tmp_5);
+    SNK_DEF("shown", 98, str);
 
+    const py::call_level level_;  SNK_ROOTS(x, y, (Any) tmp_2, (str) tmp_3, (str) tmp_5);
     // L99: if isinstance(x, dict):
     //          return "dict " + str(sorted(x)) + str(y)
     bool or_1 = py::any_is_dict(x);  SNK_GC();
@@ -231,6 +239,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_names_1{"names"};
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_names_2{"names"};

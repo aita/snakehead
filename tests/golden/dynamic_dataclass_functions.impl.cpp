@@ -72,6 +72,7 @@ SNK_SMALL Any P::_make(Any iterable)
 {
     SNK_DEF("_make", 24, Any);
 
+    const py::call_level level_;
     const py::Descriptor* made = py::type_of(this);
     // L24: P
     Any snk_u = py::box(made);  SNK_GC_WITH(this, iterable, made, snk_u);
@@ -88,6 +89,7 @@ SNK_SMALL str P::repr_()
 {
     SNK_DEF("__repr__", 24, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L24: P
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
@@ -107,6 +109,7 @@ Any dump(Any o)
 {
     SNK_DEF("dump", 27, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"name"};
             SNK_ROOTS(o, (Any) asdict_1, (Any) astuple_1, (list<Any>) comp, (Any) f,
                     (py::dyn::Loop) loop_1, (Any) tmp_2);
@@ -136,6 +139,7 @@ Any e(Any g, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("e", 28, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(g, _dyn_a, _dyn_k, result, a);
@@ -164,6 +168,7 @@ Any r(Any o, dict<str, Any> _dyn_k)
 {
     SNK_DEF_RECURSIVE("r", 37, Any);
 
+    const py::call_level level_;
     Any k = py::box(_dyn_k);  SNK_GC_WITH(o, _dyn_k, k);
             SNK_ROOTS(o, _dyn_k, k, (Any) tmp_1, (Any) tmp_2);
     // L37: return replace(o, **k)
@@ -188,6 +193,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_name_1{"name"};
     static constinit const py::dyn::Site site_name_2{"name"};

@@ -105,8 +105,9 @@ Any lambda_closure_3::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held);
     // L24: for t in [lambda: C().go(0), lambda: D().ho(0)]:
     //          print(t())
 

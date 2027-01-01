@@ -3,48 +3,48 @@ file dynamic_raise_values.cppm dynamic_raise_values.py
 28 5 class Plain:
 file dynamic_raise_values.impl.cpp dynamic_raise_values.py
 28 9 def read(n):
-32 10 if n < 0:
-34 11 raise "Length Error"
-40 12 return n
-f 29 41 9 read
-44 15 def attempt(what):
-51 16 try:
-52 17 if what == 0:
-54 18 raise "text"
-60 19 if what == 1:
-62 20 raise 5
-68 21 if what == 2:
-70 22 raise Plain()
-76 23 if what == 3:
-78 24 raise Plain
-84 25 if what == 4:
-86 26 raise ("a", "b")
-92 27 if what == 5:
-94 28 raise ValueError("a real one") from "text"
-102 29 if what == 6:
-104 30 raise "text" from ValueError("cause")
-111 31 if what == 7:
-113 32 raise [ValueError("in a list")]
-122 33 if what == 8:
-124 34 raise None
-130 35 if what == 9:
-132 36 raise f"computed {what}"
-l 52 139
-141 38 return f"TypeError: {e}"
-l 140 144
-146 40 return f"ValueError: {e}"
-l 145 149
-150 16 try:
-152 41 return "nothing"
-f 45 153 15 attempt
-156 44 print(read(3))
-164 45 try:
-165 46 read(-1)
-l 165 166
-168 48 print(e, e.__cause__)
-l 167 173
-174 49 for i in range(11):
-180 50 print(i, attempt(i))
-187 51 raise "at the end"
-f 157 192 1 <module>
-196 44 print(read(3))
+33 10 if n < 0:
+35 11 raise "Length Error"
+41 12 return n
+f 29 42 9 read
+45 15 def attempt(what):
+53 16 try:
+54 17 if what == 0:
+56 18 raise "text"
+62 19 if what == 1:
+64 20 raise 5
+70 21 if what == 2:
+72 22 raise Plain()
+78 23 if what == 3:
+80 24 raise Plain
+86 25 if what == 4:
+88 26 raise ("a", "b")
+94 27 if what == 5:
+96 28 raise ValueError("a real one") from "text"
+104 29 if what == 6:
+106 30 raise "text" from ValueError("cause")
+113 31 if what == 7:
+115 32 raise [ValueError("in a list")]
+124 33 if what == 8:
+126 34 raise None
+132 35 if what == 9:
+134 36 raise f"computed {what}"
+l 54 141
+143 38 return f"TypeError: {e}"
+l 142 146
+148 40 return f"ValueError: {e}"
+l 147 151
+152 16 try:
+154 41 return "nothing"
+f 46 155 15 attempt
+158 44 print(read(3))
+167 45 try:
+168 46 read(-1)
+l 168 169
+171 48 print(e, e.__cause__)
+l 170 176
+177 49 for i in range(11):
+183 50 print(i, attempt(i))
+190 51 raise "at the end"
+f 159 195 1 <module>
+199 44 print(read(3))

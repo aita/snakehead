@@ -27,6 +27,7 @@ Int Binds::snk_u_ZuZugetitem_Zu(Any i)
 {
     SNK_DEF("__getitem__", 10, Int);
 
+    const py::call_level level_;
     Int n;
     bool is_set_n = false;
     // L11: if isinstance(i, tuple):
@@ -124,6 +125,7 @@ Int Stores::snk_u_ZuZugetitem_Zu(Any i)
 {
     SNK_DEF("__getitem__", 19, Int);
 
+    const py::call_level level_;
     // L20: if isinstance(i, tuple):
     //          global c
     //          c = 1
@@ -185,6 +187,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_index_apart_scopes::n = py::stored_global<str>("the module's");
     dynamic_index_apart_scopes::c = 0;
 

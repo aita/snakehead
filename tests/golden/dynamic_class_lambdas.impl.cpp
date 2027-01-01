@@ -30,6 +30,7 @@ bool L::eq_(Any a0)
 {
     SNK_DEF_RECURSIVE("__eq__", 7, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_snk_special_eq_1{"_snk_special___eq__"};
     // L7: __eq__ = lambda self, o: True
@@ -44,6 +45,7 @@ SNK_SMALL Int L::snk_u_ZuZulen_Zu()
 {
     SNK_DEF("__len__", 8, Int);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_snk_special_len_1{"_snk_special___len__"};
     // L8: __len__ = lambda self: 3
     Any tmp_1 = py::box(this);  SNK_CHECK(8); SNK_GC_WITH(tmp_1);
@@ -57,6 +59,7 @@ SNK_SMALL str L::str_()
 {
     SNK_DEF("__str__", 9, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_snk_special_str_1{"_snk_special___str__"};
     // L9: __str__ = lambda self: "L!"
@@ -71,6 +74,7 @@ SNK_SMALL Any L::operator+(Any a0)
 {
     SNK_DEF("__add__", 10, Any);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_snk_special_add_1{"_snk_special___add__"};
     // L10: __add__ = lambda self, o: ("add", o)
@@ -84,6 +88,7 @@ SNK_SMALL Any L::snk_u_ZuZugetitem_Zu(Any a0)
 {
     SNK_DEF("__getitem__", 11, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_snk_special_getitem_1{"_snk_special___getitem__"};
     // L11: __getitem__ = lambda self, i: i * 2
     Any tmp_1 = py::box(this);  SNK_CHECK(11); SNK_GC_WITH(a0, tmp_1);
@@ -96,6 +101,7 @@ SNK_SMALL bool L::snk_u_ZuZucontains_Zu(Any a0)
 {
     SNK_DEF("__contains__", 12, bool);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_snk_special_contains_1{"_snk_special___contains__"};
     // L12: __contains__ = lambda self, x: x == 5
     Any tmp_1 = py::box(this);  SNK_CHECK(12); SNK_GC_WITH(a0, tmp_1);
@@ -109,6 +115,7 @@ SNK_SMALL Any L::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("__call__", 13, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_snk_special_call_1{"_snk_special___call__"};
     Any a = py::box(_dyn_a);  SNK_GC_WITH(this, _dyn_a, _dyn_k, a);
     Any k = py::box(_dyn_k);  SNK_GC_WITH(this, _dyn_a, _dyn_k, a, k);
@@ -128,6 +135,7 @@ SNK_SMALL bool L::snk_u_ZuZubool_Zu()
 {
     SNK_DEF("__bool__", 14, bool);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_snk_special_bool_1{"_snk_special___bool__"};
     // L14: __bool__ = lambda self: False
     Any tmp_1 = py::box(this);  SNK_CHECK(14); SNK_GC_WITH(tmp_1);
@@ -141,6 +149,7 @@ SNK_SMALL bool L::snk_u_ZuZult_Zu(Any a0)
 {
     SNK_DEF("__lt__", 15, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_snk_special_lt_1{"_snk_special___lt__"};
     // L15: __lt__ = lambda self, o: True
@@ -155,6 +164,7 @@ SNK_SMALL Any L::snk_u_ZuZuiter_Zu()
 {
     SNK_DEF("__iter__", 16, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_snk_special_iter_1{"_snk_special___iter__"};
     // L16: __iter__ = lambda self: iter([1, 2])
     Any tmp_1 = py::box(this);  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
@@ -167,6 +177,7 @@ Int L::hash_()
 {
     SNK_DEF_RECURSIVE("__hash__", 17, Int);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_snk_special_hash_1{"_snk_special___hash__"};
     // L17: __hash__ = lambda self: 7
@@ -187,6 +198,7 @@ SNK_SMALL Any Q::snk_u_ZuZuradd_Zu(Any a0)
 {
     SNK_DEF("__radd__", 50, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_snk_special_radd_1{"_snk_special___radd__"};
             SNK_ROOTS(this, a0);
     // L50: __radd__ = lambda self, o: "ql"
@@ -200,6 +212,7 @@ SNK_SMALL str Q::repr_()
 {
     SNK_DEF("__repr__", 51, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_snk_special_repr_1{"_snk_special___repr__"};
             SNK_ROOTS(this);
@@ -215,6 +228,7 @@ SNK_SMALL str Q::format_(str a0)
 {
     SNK_DEF("__format__", 52, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_snk_special_format_1{"_snk_special___format__"};
             SNK_ROOTS(this, a0);
@@ -230,6 +244,7 @@ SNK_SMALL Any Q::snk_u_ZuZuiadd_Zu(Any a0)
 {
     SNK_DEF("__iadd__", 53, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_snk_special_iadd_1{"_snk_special___iadd__"};
             SNK_ROOTS(this, a0);
     // L53: __iadd__ = lambda self, o: "i"
@@ -243,6 +258,7 @@ SNK_SMALL void Q::snk_u_ZuZusetitem_Zu(Any a0, Any a1)
 {
     SNK_DEF("__setitem__", 54, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_snk_special_setitem_1{"_snk_special___setitem__"};
             SNK_ROOTS(this, a0, a1);
     py::dyn::callmethod(site_snk_special_setitem_1, py::box(this), {a0, a1});
@@ -254,6 +270,7 @@ SNK_SMALL void Q::snk_u_ZuZudelitem_Zu(Any a0)
 {
     SNK_DEF("__delitem__", 55, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_snk_special_delitem_1{"_snk_special___delitem__"};
             SNK_ROOTS(this, a0);
     py::dyn::callmethod(site_snk_special_delitem_1, py::box(this), {a0});
@@ -265,6 +282,7 @@ SNK_SMALL Int Q::snk_u_ZuZuint_Zu()
 {
     SNK_DEF("__int__", 56, Int);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_snk_special_int_1{"_snk_special___int__"};
             SNK_ROOTS(this);
     // L56: __int__ = lambda self: 9
@@ -279,6 +297,7 @@ SNK_SMALL double Q::snk_u_ZuZufloat_Zu()
 {
     SNK_DEF("__float__", 57, double);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_snk_special_float_1{"_snk_special___float__"};
     // L57: __float__ = lambda self: 1.5
     Any snk_u = py::box(this);  SNK_GC_WITH(this, snk_u);  SNK_ROOTS(this, snk_u, (Any) tmp_1);
@@ -295,6 +314,7 @@ SNK_SMALL Int Q::snk_u_ZuZuindex_Zu()
 {
     SNK_DEF("__index__", 58, Int);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_snk_special_index_1{"_snk_special___index__"};
             SNK_ROOTS(this);
     // L58: __index__ = lambda self: 2
@@ -309,6 +329,7 @@ SNK_SMALL Any Q::snk_u_ZuZuneg_Zu()
 {
     SNK_DEF("__neg__", 59, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_snk_special_neg_1{"_snk_special___neg__"};
             SNK_ROOTS(this);
     // L59: __neg__ = lambda self: "neg"
@@ -322,6 +343,7 @@ SNK_SMALL Any Q::snk_u_ZuZuabs_Zu()
 {
     SNK_DEF("__abs__", 60, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_snk_special_abs_1{"_snk_special___abs__"};
             SNK_ROOTS(this);
     // L60: __abs__ = lambda self: "abs"
@@ -335,6 +357,7 @@ SNK_SMALL Any Q::enter_()
 {
     SNK_DEF("__enter__", 61, Any);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_snk_special_enter_1{"_snk_special___enter__"};
             SNK_ROOTS(this);
@@ -349,6 +372,7 @@ SNK_SMALL Any Q::snk_u_ZuZureversed_Zu()
 {
     SNK_DEF("__reversed__", 62, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_snk_special_reversed_1{"_snk_special___reversed__"};
             SNK_ROOTS(this);
     // L62: __reversed__ = lambda self: iter("rev")
@@ -382,6 +406,7 @@ Any f(L* o)
 {
     SNK_DEF("f", 20, Any);
 
+    const py::call_level level_;
     // L21: return (
     //          o == 1,
     //          o != 1,
@@ -453,11 +478,12 @@ Any f(L* o)
 list<Any> g(Any q)
 {
     SNK_DEF("g", 65, list<Any>);
-    SNK_ROOTS(q, (Any) tmp_1, (str) tmp_2, (Any) tmp_3, (str) tmp_4, (Any) tmp_5, (str) tmp_6,
-            (Any) tmp_7, (Int) tmp_8, (Any) tmp_9, (Any) tmp_11, (list<Int>) tmp_12, (Int) value_2,
-            (Int) item_1, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20,
-            (Any) tmp_21, (list<Any>) r);
 
+    const py::call_level level_;
+            SNK_ROOTS(q, (Any) tmp_1, (str) tmp_2, (Any) tmp_3, (str) tmp_4, (Any) tmp_5,
+                    (str) tmp_6, (Any) tmp_7, (Int) tmp_8, (Any) tmp_9, (Any) tmp_11,
+                    (list<Int>) tmp_12, (Int) value_2, (Int) item_1, (Any) tmp_16, (Any) tmp_17,
+                    (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (list<Any>) r);
     py::dyn::setitem(q, py::box(Int(1)), py::box(Int(2)));  SNK_CHECK_GC(66);
     py::dyn::delitem(q, py::box(Int(3)));  SNK_CHECK_GC(67);
     // L68: r = [
@@ -539,6 +565,7 @@ SNK_SMALL Any k(Any o)
 {
     SNK_DEF("k", 125, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_x_2{"x"};
     static constinit const py::dyn::Site site_x_3{"x"};
@@ -583,8 +610,9 @@ Any lambda_closure_3::operator()(Any self, Any o)
 
 Any lambda_closure_4::operator()(Any self, Any i)
 {
-    SNK_DEF("<lambda>", 11, Any);  SNK_ROOTS(i);
+    SNK_DEF("<lambda>", 11, Any);
 
+    const py::call_level level_;  SNK_ROOTS(i);
     // L11: i * 2
     Any tmp_1 = py::dyn::mul(i, py::box(Int(2)));  SNK_DROP(i); SNK_CHECK(11); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -592,8 +620,9 @@ Any lambda_closure_4::operator()(Any self, Any i)
 
 Any lambda_closure_5::operator()(Any self, Any x)
 {
-    SNK_DEF("<lambda>", 12, Any);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 12, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L12: x == 5
     bool tmp_1 = py::dyn::eq(x, py::box(Int(5)));  SNK_DROP(x); SNK_CHECK_GC(12);
     return py::box(tmp_1);
@@ -601,8 +630,9 @@ Any lambda_closure_5::operator()(Any self, Any x)
 
 Any lambda_closure_6::operator()(Any self, Any x)
 {
-    SNK_DEF("<lambda>", 13, Any);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 13, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L13: x + 1
     Any tmp_1 = py::dyn::add(x, py::box(Int(1)));  SNK_DROP(x); SNK_CHECK(13); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -626,6 +656,7 @@ Any lambda_closure_9::operator()(Any self)
 {
     SNK_DEF("<lambda>", 16, Any);
 
+    const py::call_level level_;
     // L16: iter([1, 2])
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_CHECK(16); SNK_GC_WITH(tmp_1);
@@ -655,8 +686,9 @@ Any lambda_closure_12::operator()(Any self)
 
 Any lambda_closure_13::operator()(Any self, Any spec)
 {
-    SNK_DEF("<lambda>", 52, Any);  SNK_ROOTS(spec);
+    SNK_DEF("<lambda>", 52, Any);
 
+    const py::call_level level_;  SNK_ROOTS(spec);
     // L52: "F" + spec
     Any tmp_1 = py::dyn::add(py::box(str("F")), spec);
             SNK_DROP(spec); SNK_CHECK(52); SNK_GC_WITH(tmp_1);
@@ -736,6 +768,7 @@ Any lambda_closure_23::operator()(Any self)
 {
     SNK_DEF("<lambda>", 62, Any);
 
+    const py::call_level level_;
     // L62: iter("rev")
     Any tmp_1 = py::dyn::iterator_of(py::box(str("rev")));  SNK_CHECK(62); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -743,8 +776,9 @@ Any lambda_closure_23::operator()(Any self)
 
 Any lambda_closure_24::operator()(Any self, Any q)
 {
-    SNK_DEF("<lambda>", 100, Any);  SNK_ROOTS(q);
+    SNK_DEF("<lambda>", 100, Any);
 
+    const py::call_level level_;  SNK_ROOTS(q);
     // L100: q * 2
     Any tmp_1 = py::dyn::mul(q, py::box(Int(2)));  SNK_DROP(q); SNK_CHECK(100); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -762,6 +796,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_y_1{"y"};
     dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZueq_Zu =

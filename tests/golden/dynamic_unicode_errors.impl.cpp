@@ -80,10 +80,12 @@ Any lambda_closure_5::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Any) item7_4, (UnicodeDecodeError*) print_arg0,
-            (UnicodeEncodeError*) print_arg2, (Any) snk_u_4, (Any) a_3, (Any) b_3, (Any) tmp_2,
-            (Any) tmp_3, (Any) tmp_4, (py::shadow::ErasedWide) held_2, (str) print_arg1);
 
+    const py::call_level level_;
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) item7_4,
+                    (UnicodeDecodeError*) print_arg0, (UnicodeEncodeError*) print_arg2,
+                    (Any) snk_u_4, (Any) a_3, (Any) b_3, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
+                    (py::shadow::ErasedWide) held_2, (str) print_arg1);
     ::snk::snakehead_sys::snk_h_init();
     ::snk::traceback::snk_h_init();
 

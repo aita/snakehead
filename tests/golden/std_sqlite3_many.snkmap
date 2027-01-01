@@ -624,18 +624,18 @@ g 3624
 file std_sqlite3_many.cppm std_sqlite3_many.py
 file std_sqlite3_many.impl.cpp std_sqlite3_many.py
 29 3 import sqlite3
-42 5 con = sqlite3.connect(":memory:")
-47 6 con.execute("create table t (v int, s text)")
-51 7 con.executemany("insert into t values (?, ?)", [(i * 3, "text " + str(i)) for i in range(5)])
-57 8 rows = [(i * 3 + 1, "kept " + str(i)) for i in range(2)]
-63 9 con.executemany("insert into t values (?, ?)", rows)
-66 10 unnamed: list[tuple[int, str | None]] = [(n, None) for n in range(2)]
-73 11 con.executemany("insert into t values (?, ?)", unnamed)
-81 12 for row in con.execute("select v, s from t order by v, s"):
-93 13 if isinstance(row, tuple):
-96 14 v, s = row
-118 15 if isinstance(v, int):
-121 16 print(v, s if isinstance(s, str) else "none")
-137 12 for row in con.execute("select v, s from t order by v, s"):
-f 30 138 1 <module>
-142 3 import sqlite3
+44 5 con = sqlite3.connect(":memory:")
+49 6 con.execute("create table t (v int, s text)")
+53 7 con.executemany("insert into t values (?, ?)", [(i * 3, "text " + str(i)) for i in range(5)])
+59 8 rows = [(i * 3 + 1, "kept " + str(i)) for i in range(2)]
+65 9 con.executemany("insert into t values (?, ?)", rows)
+68 10 unnamed: list[tuple[int, str | None]] = [(n, None) for n in range(2)]
+75 11 con.executemany("insert into t values (?, ?)", unnamed)
+83 12 for row in con.execute("select v, s from t order by v, s"):
+95 13 if isinstance(row, tuple):
+98 14 v, s = row
+120 15 if isinstance(v, int):
+123 16 print(v, s if isinstance(s, str) else "none")
+139 12 for row in con.execute("select v, s from t order by v, s"):
+f 30 140 1 <module>
+144 3 import sqlite3

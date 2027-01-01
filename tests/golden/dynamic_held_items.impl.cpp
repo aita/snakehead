@@ -63,9 +63,10 @@ SNK_SMALL void Holder::fill()
 list<std::variant<double, Int>> Holder::row(std::variant<Int, str> i)
 {
     SNK_DEF("row", 16, list<std::variant<double, Int>>);
-    SNK_ROOTS(this, i, (list<list<std::variant<double, Int>>>) tmp_1, (Any) part_index,
-            (Int) value_1);
 
+    const py::call_level level_;
+            SNK_ROOTS(this, i, (list<list<std::variant<double, Int>>>) tmp_1, (Any) part_index,
+                    (Int) value_1);
     // L17: return self.rows[i]
     SNK_REQUIRE(py::not_none_or(this->rows, "'NoneType' object is not subscriptable"), 17);
             SNK_GC();
@@ -104,9 +105,10 @@ SNK_SMALL list<std::variant<double, Int>> Holder::snk_h_ov200_row(Int i)
 list<std::variant<double, Int>> Holder::name(std::variant<Int, str> k)
 {
     SNK_DEF("name", 19, list<std::variant<double, Int>>);
-    SNK_ROOTS(this, k, (dict<str, list<std::variant<double, Int>>>) part_looked_in,
-            (Any) part_looked_up, (str) value_1, (list<Any>) comp);
 
+    const py::call_level level_;
+            SNK_ROOTS(this, k, (dict<str, list<std::variant<double, Int>>>) part_looked_in,
+                    (Any) part_looked_up, (str) value_1, (list<Any>) comp);
     // L20: return self.names[k]
     SNK_REQUIRE(py::not_none_or(this->names, "'NoneType' object is not subscriptable"), 20);
             SNK_GC();
@@ -161,6 +163,7 @@ void main()
 {
     SNK_DEF("main", 27, void);
 
+    const py::call_level level_;
     Holder* h = py::init(py::make<Holder>());
             SNK_ROOTS(h, (py::shadow::ErasedWide) held, (Any) item34_8,
                     (py::shadow::ErasedWide) held_2, (list<std::variant<double, Int>>) r,

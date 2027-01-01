@@ -2419,36 +2419,36 @@ file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
 file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
 file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
 29 18 def doc_of(x):
-38 19 if isinstance(x, type):
-59 20 name = x.__qualname__
-64 21 for module, doc in _noted.get(name, []):
-74 22 if module == x.__module__:
-77 23 return doc
-84 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
-85 24 raise TypeError(
-86 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
-88 27 own = attributes(x)
-91 28 if own is not None and "__doc__" in own:
-95 29 return own["__doc__"]
-101 30 name = getattr(x, "__qualname__", None)
-103 31 if name is None:
-105 32 return doc_of(type(x))
-112 33 if name.endswith("<lambda>"):
-116 34 return None
-118 35 docs = _noted.get(name)
-120 36 if docs is None:
-122 37 raise TypeError(f"the __doc__ of '{name}' is not supported by Snakehead yet")
-128 38 doc = docs[0][1]
-164 39 for other in docs:
-167 40 if other[1] != doc:
-194 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
-196 41 raise TypeError(
-197 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
-203 44 return doc
-207 6 from _dyn_class_parts import attributes
-211 0 
-214 8 _noted = {}
-220 6 from _dyn_class_parts import attributes
+39 19 if isinstance(x, type):
+60 20 name = x.__qualname__
+65 21 for module, doc in _noted.get(name, []):
+75 22 if module == x.__module__:
+78 23 return doc
+85 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
+86 24 raise TypeError(
+87 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
+89 27 own = attributes(x)
+92 28 if own is not None and "__doc__" in own:
+96 29 return own["__doc__"]
+102 30 name = getattr(x, "__qualname__", None)
+104 31 if name is None:
+106 32 return doc_of(type(x))
+113 33 if name.endswith("<lambda>"):
+117 34 return None
+119 35 docs = _noted.get(name)
+121 36 if docs is None:
+123 37 raise TypeError(f"the __doc__ of '{name}' is not supported by Snakehead yet")
+129 38 doc = docs[0][1]
+165 39 for other in docs:
+168 40 if other[1] != doc:
+195 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+197 41 raise TypeError(
+198 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+204 44 return doc
+208 6 from _dyn_class_parts import attributes
+212 0 
+215 8 _noted = {}
+221 6 from _dyn_class_parts import attributes
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
 62 288 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
@@ -2595,178 +2595,178 @@ file dynamic_shadowed_builtins.cppm dynamic_shadowed_builtins.py
 file dynamic_shadowed_builtins.impl.cpp dynamic_shadowed_builtins.py
 40 33 def __init__(self, v): self.v = v
 46 34 def __eq__(self, o): return self.v == o.v
-f 47 75 34 __eq__
-78 35 def __gt__(self, o): return self.v > o.v
-f 79 106 35 __gt__
-109 32 class V:
-f 110 152 32 __lt__
-f 156 200 32 __ge__
-f 204 239 32 __le__
-242 39 def area(self): ...
-f 243 248 39 area
-251 41 def area(self): return 4
-257 46 def __getattr__(self, n): return "got " + n
-f 258 264 46 __getattr__
-267 50 def __getattr__(self, n): return "inner " + n
-f 268 274 50 __getattr__
-277 51 class E(str, en.Enum):
-f 278 297 51 __str__
-f 301 315 51 __format__
-318 55 def __init__(self, xs): self.xs = xs
-324 56 def __getitem__(self, i): return ("slice", i.start, i.stop, i.step) if isinstance(i, slice) else self.xs[i]
-f 325 378 56 __getitem__
-381 70 def __init__(self, a, b): self.a = a; self.b = b
-388 92 def v(self): print("made"); return 3
-f 389 394 92 _snk_compute_v
-397 91 @cached_property
-f 398 419 91 v
-f 423 429 91 v
-432 94 class E2(int, en.Enum):
-f 433 452 94 __str__
-f 456 470 94 __format__
-473 9 def len(x): return "mylen"
-f 474 478 9 len
-481 10 def list(*a): return "mylist"
-f 482 487 10 list
-490 11 def tuple(*a): return "mytuple"
-f 491 496 11 tuple
-499 12 def getattr(*a): return "mygetattr"
-f 500 505 12 getattr
-507 18 @w(f)
-511 19 def inner(*a, **k): return f(*a, **k)
-f 508 517 18 inner
-520 17 def deco(f):
-524 18 @w(f)
-g 537
-538 18 @w(f)
-542 20 return inner
-f 521 543 17 deco
-545 22 @ft.wraps(f)
-550 23 def inner(*a, **k): return f(*a, **k)
-f 547 556 22 inner
-559 21 def deco2(f):
-563 22 @ft.wraps(f)
-g 579
-580 22 @ft.wraps(f)
-584 24 return inner
-f 560 585 21 deco2
-589 25 @deco
-612 29 return a + b
-f 590 614 25 named
-617 58 print((lambda *a, k=1: (a, k))(1, 2, k=3))
-623 59 def pr(*a, **k): print(*a, **k)
-g 640
-641 59 def pr(*a, **k): print(*a, **k)
-f 624 652 59 pr
-655 61 def g(n):
-659 62 e = 1
-661 63 try: raise KeyError("boom")
-l 662 664
-666 64 except (ValueError, n) as e: print("c", e)
-l 676 677
-l 678 679
-l 665 684
-685 65 try: print(e)
-l 686 689
-691 66 except UnboundLocalError as x: print(x)
-l 690 693
-f 656 694 61 g
-697 71 def mm(x):
-709 72 match x:
-711 73 case M(1, b): return b
-737 74 case M(a=a, b=2): return a
-767 75 return None
-f 698 768 71 mm
-771 77 def bad(x):
-792 78 if x == 2: raise ValueError("two")
-797 79 return x < 5
-f 772 799 77 bad
-802 87 def hasattr(*a): return True
-f 803 808 87 hasattr
-811 88 def format(*a): return "myformat"
-f 812 817 88 format
-820 89 def dict(*a, **k): return {}
-f 821 829 89 dict
-831 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
-f 832 839 85 <lambda>
-842 37 class Shape(A):
-885 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
-891 0 
-908 13 buf = io.StringIO()
-914 14 with rs(buf): print("in", *[1, 2])
-l 918 922
-924 15 with cl.redirect_stdout(buf): print("in2")
-l 928 930
-932 16 print(repr(buf.getvalue()))
-936 26 @deco2
-g 942
-943 26 @deco2
-951 25 @deco
-957 30 print(named(1), named.__name__)
-963 36 print(V(1) <= V(1), V(2) < V(1))
-974 42 try: Shape()
-l 975 983
-985 43 except TypeError as e: print(e)
-l 984 987
-988 44 print(Sq().area())
-990 47 print(P().zip, P().x)
-997 51 class E(str, en.Enum):
-1001 52 A = "a"
-1019 53 print(str(Outer.E.A), f"{Outer.E.A}", Outer.P().x, Outer.E.A.value, Outer.E.A == "a")
-1041 57 print(Seq([1, 2, 3])[1:], Seq([1, 2])[0], Seq([1])[::2])
-1059 58 print((lambda *a, k=1: (a, k))(1, 2, k=3))
-1062 60 pr(1, 2, sep="+", end="!\n", file=system.stdout)
-1071 67 g(KeyError)
-1072 69 __match_args__ = ("a", "b")
-1076 76 print(mm(M(1, 7)), mm(M(8, 2)), mm(4))
-1086 80 tw = it.takewhile(bad, [1, 2, 3, 9, 1])
-g 1092
-1093 80 tw = it.takewhile(bad, [1, 2, 3, 9, 1])
-1101 81 print(next(tw))
-1104 82 try: next(tw)
-l 1105 1106
-1108 83 except ValueError as e: print(e)
-l 1107 1110
-1113 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
-g 1117
-1118 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
-1133 93 c = CC(); print(c.v, c.v)
-1143 94 class E2(int, en.Enum):
-1148 95 ONE = 1
-1161 96 print(f"{E2.ONE}", "%s" % E2.ONE, E2.ONE + 1)
-f 843 1176 1 <module>
-1180 37 class Shape(A):
-g 1333
-1334 37 class Shape(A):
-g 1336
-1337 37 class Shape(A):
-g 1339
-1340 37 class Shape(A):
-g 1342
-1343 37 class Shape(A):
-g 1345
-1346 37 class Shape(A):
-g 1348
-1349 37 class Shape(A):
-g 1373
-1374 37 class Shape(A):
-g 1386
-1387 37 class Shape(A):
+f 47 76 34 __eq__
+79 35 def __gt__(self, o): return self.v > o.v
+f 80 108 35 __gt__
+111 32 class V:
+f 112 155 32 __lt__
+f 159 204 32 __ge__
+f 208 244 32 __le__
+247 39 def area(self): ...
+f 248 253 39 area
+256 41 def area(self): return 4
+262 46 def __getattr__(self, n): return "got " + n
+f 263 270 46 __getattr__
+273 50 def __getattr__(self, n): return "inner " + n
+f 274 281 50 __getattr__
+284 51 class E(str, en.Enum):
+f 285 305 51 __str__
+f 309 324 51 __format__
+327 55 def __init__(self, xs): self.xs = xs
+333 56 def __getitem__(self, i): return ("slice", i.start, i.stop, i.step) if isinstance(i, slice) else self.xs[i]
+f 334 388 56 __getitem__
+391 70 def __init__(self, a, b): self.a = a; self.b = b
+398 92 def v(self): print("made"); return 3
+f 399 404 92 _snk_compute_v
+407 91 @cached_property
+f 408 430 91 v
+f 434 441 91 v
+444 94 class E2(int, en.Enum):
+f 445 465 94 __str__
+f 469 484 94 __format__
+487 9 def len(x): return "mylen"
+f 488 492 9 len
+495 10 def list(*a): return "mylist"
+f 496 501 10 list
+504 11 def tuple(*a): return "mytuple"
+f 505 510 11 tuple
+513 12 def getattr(*a): return "mygetattr"
+f 514 519 12 getattr
+521 18 @w(f)
+526 19 def inner(*a, **k): return f(*a, **k)
+f 522 532 18 inner
+535 17 def deco(f):
+540 18 @w(f)
+g 553
+554 18 @w(f)
+558 20 return inner
+f 536 559 17 deco
+561 22 @ft.wraps(f)
+567 23 def inner(*a, **k): return f(*a, **k)
+f 563 573 22 inner
+576 21 def deco2(f):
+581 22 @ft.wraps(f)
+g 597
+598 22 @ft.wraps(f)
+602 24 return inner
+f 577 603 21 deco2
+607 25 @deco
+631 29 return a + b
+f 608 633 25 named
+636 58 print((lambda *a, k=1: (a, k))(1, 2, k=3))
+642 59 def pr(*a, **k): print(*a, **k)
+g 660
+661 59 def pr(*a, **k): print(*a, **k)
+f 643 672 59 pr
+675 61 def g(n):
+680 62 e = 1
+682 63 try: raise KeyError("boom")
+l 683 685
+687 64 except (ValueError, n) as e: print("c", e)
+l 697 698
+l 699 700
+l 686 705
+706 65 try: print(e)
+l 707 710
+712 66 except UnboundLocalError as x: print(x)
+l 711 714
+f 676 715 61 g
+718 71 def mm(x):
+731 72 match x:
+733 73 case M(1, b): return b
+759 74 case M(a=a, b=2): return a
+789 75 return None
+f 719 790 71 mm
+793 77 def bad(x):
+815 78 if x == 2: raise ValueError("two")
+820 79 return x < 5
+f 794 822 77 bad
+825 87 def hasattr(*a): return True
+f 826 831 87 hasattr
+834 88 def format(*a): return "myformat"
+f 835 840 88 format
+843 89 def dict(*a, **k): return {}
+f 844 853 89 dict
+855 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
+f 856 864 85 <lambda>
+867 37 class Shape(A):
+911 4 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en
+917 0 
+934 13 buf = io.StringIO()
+940 14 with rs(buf): print("in", *[1, 2])
+l 944 948
+950 15 with cl.redirect_stdout(buf): print("in2")
+l 954 956
+958 16 print(repr(buf.getvalue()))
+962 26 @deco2
+g 968
+969 26 @deco2
+977 25 @deco
+983 30 print(named(1), named.__name__)
+989 36 print(V(1) <= V(1), V(2) < V(1))
+1000 42 try: Shape()
+l 1001 1009
+1011 43 except TypeError as e: print(e)
+l 1010 1013
+1014 44 print(Sq().area())
+1016 47 print(P().zip, P().x)
+1023 51 class E(str, en.Enum):
+1027 52 A = "a"
+1045 53 print(str(Outer.E.A), f"{Outer.E.A}", Outer.P().x, Outer.E.A.value, Outer.E.A == "a")
+1067 57 print(Seq([1, 2, 3])[1:], Seq([1, 2])[0], Seq([1])[::2])
+1085 58 print((lambda *a, k=1: (a, k))(1, 2, k=3))
+1088 60 pr(1, 2, sep="+", end="!\n", file=system.stdout)
+1097 67 g(KeyError)
+1098 69 __match_args__ = ("a", "b")
+1102 76 print(mm(M(1, 7)), mm(M(8, 2)), mm(4))
+1112 80 tw = it.takewhile(bad, [1, 2, 3, 9, 1])
+g 1118
+1119 80 tw = it.takewhile(bad, [1, 2, 3, 9, 1])
+1127 81 print(next(tw))
+1130 82 try: next(tw)
+l 1131 1132
+1134 83 except ValueError as e: print(e)
+l 1133 1136
+1139 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
+g 1143
+1144 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
+1159 93 c = CC(); print(c.v, c.v)
+1169 94 class E2(int, en.Enum):
+1174 95 ONE = 1
+1187 96 print(f"{E2.ONE}", "%s" % E2.ONE, E2.ONE + 1)
+f 868 1202 1 <module>
+1206 37 class Shape(A):
+g 1359
+1360 37 class Shape(A):
+g 1362
+1363 37 class Shape(A):
+g 1365
+1366 37 class Shape(A):
+g 1368
+1369 37 class Shape(A):
+g 1371
+1372 37 class Shape(A):
+g 1374
+1375 37 class Shape(A):
 g 1399
 1400 37 class Shape(A):
-g 1414
-1415 37 class Shape(A):
-g 1417
-1418 37 class Shape(A):
-g 1471
-1472 37 class Shape(A):
-g 1474
-1475 37 class Shape(A):
-g 1493
-1494 37 class Shape(A):
-g 1516
-1517 37 class Shape(A):
-g 1535
-1536 37 class Shape(A):
-g 1538
-1539 37 class Shape(A):
+g 1412
+1413 37 class Shape(A):
+g 1425
+1426 37 class Shape(A):
+g 1440
+1441 37 class Shape(A):
+g 1443
+1444 37 class Shape(A):
+g 1497
+1498 37 class Shape(A):
+g 1500
+1501 37 class Shape(A):
+g 1519
+1520 37 class Shape(A):
+g 1542
+1543 37 class Shape(A):
+g 1561
+1562 37 class Shape(A):
+g 1564
+1565 37 class Shape(A):

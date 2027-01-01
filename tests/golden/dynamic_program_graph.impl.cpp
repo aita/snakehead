@@ -36,6 +36,7 @@ void Graph::init_(Any edges)
 {
     SNK_DEF("__init__", 5, void);
 
+    const py::call_level level_;
     Any a = py::dyn::unbound();
     Any b = py::dyn::unbound();
     Any w = py::dyn::unbound();
@@ -74,6 +75,7 @@ Any Graph::dijkstra(Any s)
 {
     SNK_DEF("dijkstra", 8, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};
     static constinit const py::dyn::Site site_items_1{"items"};
@@ -176,6 +178,7 @@ Any Graph::path(Any s, Any t)
 {
     SNK_DEF("path", 17, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     Any _ = py::dyn::unbound();
@@ -220,6 +223,7 @@ SNK_SMALL Any P::_make(Any iterable)
 {
     SNK_DEF("_make", 26, Any);
 
+    const py::call_level level_;
     Any made = py::dyn::unbound();
     made = py::box(py::type_of(this));  SNK_GC_WITH(this, iterable, made);
             SNK_ROOTS(this, iterable, made, (Any) tmp_1);
@@ -237,6 +241,7 @@ SNK_SMALL str P::repr_()
 {
     SNK_DEF("__repr__", 26, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L26: P
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
@@ -250,6 +255,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_dijkstra_1{"dijkstra"};
     static constinit const py::dyn::Site site_path_1{"path"};
     static constinit const py::dyn::Site site_most_common_1{"most_common"};

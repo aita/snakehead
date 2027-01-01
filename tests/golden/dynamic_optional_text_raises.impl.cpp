@@ -53,6 +53,7 @@ SNK_SMALL Optional<str> f(Int n)
 {
     SNK_DEF("f", 20, Optional<str>);
 
+    const py::call_level level_;
     C* p = py::init(py::make<C>(), n);
     C* x = n != 0 ? p : nullptr;  SNK_ROOTS(x, (str) tmp_1);
     // L23: return f"{x}"
@@ -66,6 +67,7 @@ Optional<str> g(Int n)
 {
     SNK_DEF("g", 29, Optional<str>);
 
+    const py::call_level level_;
     Any x = py::dyn::unbound();
             SNK_ROOTS(n, (Any) x, (str) held32, (str) held32_2, (Any) held32_3, (str) tmp_1,
                     (str) held32_4, (std::variant<C*, str>) y, (str) tmp_2, (str) held34,

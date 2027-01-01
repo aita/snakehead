@@ -24,8 +24,9 @@ using py::Any, py::AttributeError, py::BaseException, py::Exception, py::Int, py
 // L5: def notes(e):
 SNK_SMALL Any notes(Any e)
 {
-    SNK_DEF("notes", 5, Any);  SNK_ROOTS(e, (Any) tmp_1);
+    SNK_DEF("notes", 5, Any);
 
+    const py::call_level level_;  SNK_ROOTS(e, (Any) tmp_1);
     // L6: return getattr(e, "__notes__", None), hasattr(e, "__notes__")
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {e, py::box(str("__notes__")), Any()});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
@@ -39,6 +40,7 @@ void main()
 {
     SNK_DEF("main", 19, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_notes_1{"__notes__"};
     static constinit const py::dyn::Site site_notes_2{"__notes__"};
     static constinit const py::dyn::Site site_notes_3{"__notes__"};

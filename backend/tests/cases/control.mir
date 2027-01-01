@@ -1,140 +1,152 @@
-; switches (dense, sparse, wide, with arguments), a loop entered twice, recursion, traps
-; run $dense(3) = 13
-; run $dense(5) = 15
-; run $dense(7) = 99
-; run $dense(-9) = 99
-; run $sparse(1000000) = 2
-; run $sparse(-5) = 1
-; run $sparse(0) = 0
-; run $wide(0x100000000) = 7
-; run $wide(0) = -1
-; run $twice_entered(1, 10) = 10
-; run $twice_entered(0, 10) = 10
-; run $fib(15) = 610
-; run $parallel(5) = 2, 1
-; run $nested(4) = 24
-; run $div(7, -2) = -3, 1
-; undefined $div(7, 0): division by zero
-; undefined $div(-2147483648, -1): does not fit
-; undefined $never(): unreachable is reached
-; undefined $wrong_sig(): called with another signature
-; trap $stop(3)
-; out 3
-import fn $out_i64(i64) c
+// switches (dense, sparse, wide, with arguments), a loop entered twice, recursion, traps
+// run dense(3) = 13
+// run dense(5) = 15
+// run dense(7) = 99
+// run dense(-9) = 99
+// run sparse(1000000) = 2
+// run sparse(-5) = 1
+// run sparse(0) = 0
+// run wide(0x100000000) = 7
+// run wide(0) = -1
+// run twice_entered(1, 10) = 10
+// run twice_entered(0, 10) = 10
+// run fib(15) = 610
+// run parallel(5) = 2, 1
+// run nested(4) = 24
+// run div(7, -2) = -3, 1
+// undefined div(7, 0): division by zero
+// undefined div(-2147483648, -1): does not fit
+// undefined never(): unreachable is reached
+// undefined wrong_sig(): called with another signature
+// trap stop(3)
+// out 3
+#![mir(1)]
 
-export fn $dense(i32 %n) -> i32 {
-@entry:
-    switch %n, [2: @two, 3: @join(13), 4: @four, 5: @join(15)], @join(99)
-@two:
-    br @join(12)
-@four:
-    br @join(14)
-@join(i32 %r):
-    ret %r
+extern "C" { fn out_i64(p0: i64); }
+
+pub fn dense(n: i32) -> i32 {
+    match n {
+        2 => { br 'two; }
+        3 => { br 'join(13); }
+        4 => { br 'four; }
+        5 => { br 'join(15); }
+        _ => { br 'join(99); }
+    }
+    'two {
+        br 'join(12);
+    }
+    'four {
+        br 'join(14);
+    }
+    'join(r: i32) {
+        return r;
+    }
 }
 
-export fn $sparse(i32 %n) -> i32 {
-@entry:
-    switch %n, [-5: @a, 1000000: @b, 70000: @b], @c
-@a:
-    ret 1
-@b:
-    ret 2
-@c:
-    ret 0
+pub fn sparse(n: i32) -> i32 {
+    match n {
+        -5 => {
+            return 1;
+        }
+        1000000 => { br 'b; }
+        70000 => { br 'b; }
+        _ => {
+            return 0;
+        }
+    }
+    'b {
+        return 2;
+    }
 }
 
-export fn $wide(i64 %n) -> i32 {
-@entry:
-    switch %n, [0x100000000: @a], @b
-@a:
-    ret 7
-@b:
-    ret -1
+pub fn wide(n: i64) -> i32 {
+    match n {
+        4294967296 => {
+            return 7;
+        }
+        _ => {
+            return -1;
+        }
+    }
 }
 
-export fn $twice_entered(i32 %which, i32 %n) -> i32 {
-@entry:
-    %c = icmp ne %which, 0
-    brif %c, @left(0), @right(1)
-@left(i32 %i):
-    %i2 = add %i, 1
-    br @right(%i2)
-@right(i32 %j):
-    %j2 = add %j, 1
-    %done = icmp sge %j2, %n
-    brif %done, @out, @left(%j2)
-@out:
-    ret %j2
+pub fn twice_entered(which: i32, n: i32) -> i32 {
+    c = ne(which, 0);
+    if c { br 'left(0); }
+    br 'right(1);
+    'left(i: i32) {
+        i2 = add(i, 1);
+        br 'right(i2);
+    }
+    'right(j: i32) {
+        j2 = add(j, 1);
+        done = ge_s(j2, n);
+        if done {
+            return j2;
+        }
+        br 'left(j2);
+    }
 }
 
-export fn $fib(i32 %n) -> i64 {
-@entry:
-    %small = icmp slt %n, 2
-    brif %small, @base, @rec
-@base:
-    %r = sext i64 %n
-    ret %r
-@rec:
-    %a = sub %n, 1
-    %x = call $fib(%a)
-    %b = sub %n, 2
-    %y = call $fib(%b)
-    %z = add %x, %y
-    ret %z
+pub fn fib(n: i32) -> i64 {
+    small = lt_s(n, 2);
+    if small {
+        r: i64 = sext(n);
+        return r;
+    }
+    a = sub(n, 1);
+    x = call fib(a);
+    b = sub(n, 2);
+    y = call fib(b);
+    z = add(x, y);
+    return z;
 }
 
-; a and b trade places on every turn
-export fn $parallel(i32 %n) -> (i32, i32) {
-@entry:
-    br @loop(1, 2, 0)
-@loop(i32 %a, i32 %b, i32 %i):
-    %i2 = add %i, 1
-    %more = icmp slt %i, %n
-    brif %more, @loop(%b, %a, %i2), @out
-@out:
-    ret %a, %b
+// a and b trade places on every turn
+pub fn parallel(n: i32) -> (i32, i32) {
+    br 'loop(1, 2, 0);
+    'loop(a: i32, b: i32, i: i32) {
+        i2 = add(i, 1);
+        more = lt_s(i, n);
+        if more { br 'loop(b, a, i2); }
+        return a, b;
+    }
 }
 
-export fn $nested(i32 %n) -> i32 {
-@entry:
-    br @outer(0, 0)
-@outer(i32 %i, i32 %s):
-    br @inner(0, %s)
-@inner(i32 %j, i32 %t):
-    %t2 = add %t, %i
-    %j2 = add %j, 1
-    %more = icmp slt %j2, %n
-    brif %more, @inner(%j2, %t2), @next
-@next:
-    %i2 = add %i, 1
-    %again = icmp slt %i2, %n
-    brif %again, @outer(%i2, %t2), @out
-@out:
-    ret %t2
+pub fn nested(n: i32) -> i32 {
+    br 'outer(0, 0);
+    'outer(i: i32, s: i32) {
+        br 'inner(0, s);
+        'inner(j: i32, t: i32) {
+            t2 = add(t, i);
+            j2 = add(j, 1);
+            more = lt_s(j2, n);
+            if more { br 'inner(j2, t2); }
+            i2 = add(i, 1);
+            again = lt_s(i2, n);
+            if again { br 'outer(i2, t2); }
+            return t2;
+        }
+    }
 }
 
-export fn $div(i32 %a, i32 %b) -> (i32, i32) {
-@entry:
-    %q = sdiv %a, %b
-    %r = srem %a, %b
-    ret %q, %r
+pub fn div(a: i32, b: i32) -> (i32, i32) {
+    q = sdiv(a, b);
+    r = srem(a, b);
+    return q, r;
 }
 
-export fn $never() {
-@entry:
-    unreachable
+pub fn never() {
+    unreachable;
 }
 
-export fn $wrong_sig() -> i64 {
-@entry:
-    %f = select i8 1, $fib, $never
-    %r = call_indirect () -> i64 %f()
-    ret %r
+pub fn wrong_sig() -> i64 {
+    f = select(1, &fib, &never);
+    r = call_ptr::<fn() -> i64>(f);
+    return r;
 }
 
-export fn $stop(i64 %n) {
-@entry:
-    call $out_i64(%n)
-    trap
+pub fn stop(n: i64) {
+    call out_i64(n);
+    trap;
 }

@@ -61,8 +61,9 @@ std::tuple<bool, bool, bool, Int> g()
 // L34: def h(x):
 list<bool> h(Any x)
 {
-    SNK_DEF("h", 34, list<bool>);  SNK_ROOTS(x);
+    SNK_DEF("h", 34, list<bool>);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L35: return [
     //          isinstance(x, int | None),
     //          isinstance(x, A | str | None),
@@ -90,8 +91,9 @@ list<bool> h(Any x)
 // L46: def k(x):
 Any k(Any x)
 {
-    SNK_DEF("k", 46, Any);  SNK_ROOTS(x, (Any) boolop);
+    SNK_DEF("k", 46, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x, (Any) boolop);
     if (py::any_is_int(x) || py::any_is_float(x)) {
         // L48: return x * 2
         Any tmp_1 = py::dyn::mul(x, py::box(Int(2)));  SNK_CHECK(48); SNK_GC_WITH(tmp_1);
@@ -119,6 +121,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_isinstance_unions::n = 0;
             SNK_ROOTS((std::tuple<bool, bool, bool, Int>) g_1, (list<Any>) comp, (Any) tmp_1,
                     (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,

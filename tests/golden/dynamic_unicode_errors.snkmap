@@ -92,31 +92,31 @@ f 62 68 42 <lambda>
 70 43 lambda: b"\xe9\xe9".decode("utf-8"),
 f 71 77 43 <lambda>
 80 4 import sys
-88 5 import traceback
-90 7 for a, b in [
-120 20 UnicodeDecodeError("ascii", b"a\xe9b", a, b, "bad"),
-127 22 UnicodeEncodeError("x", "a\xe9\U0001f600", a, b, "bad"),
-134 19 print(
-138 24 print(UnicodeTranslateError("a\u4e00\n", a, b, "bad"))
-148 32 show(UnicodeDecodeError("utf-8", b"abc", 1, 2, "invalid"))
-152 33 show(UnicodeEncodeError("ascii", "abc", 0, 3, "why"))
-155 34 show(UnicodeTranslateError("abc", 0, 3, "why"))
-158 35 show(OSError(2, "No such file", "a"))
-161 36 show(OSError(99999, "strange"))
-164 37 show(OSError("one"))
-166 38 if sys.platform != "win32":  # (docs/differences.md: a winerror of None)
-167 39 show(OSError(2, "No such file", "a", None, "b"))
-180 40 for f in [
-g 183
-184 40 for f in [
-g 188
-189 40 for f in [
-g 193
-194 40 for f in [
-200 45 try:
-202 46 f()
-l 201 204
-206 48 print(e, type(e).__name__)
-l 205 209
-f 81 212 1 <module>
-216 4 import sys
+90 5 import traceback
+92 7 for a, b in [
+122 20 UnicodeDecodeError("ascii", b"a\xe9b", a, b, "bad"),
+129 22 UnicodeEncodeError("x", "a\xe9\U0001f600", a, b, "bad"),
+136 19 print(
+140 24 print(UnicodeTranslateError("a\u4e00\n", a, b, "bad"))
+150 32 show(UnicodeDecodeError("utf-8", b"abc", 1, 2, "invalid"))
+154 33 show(UnicodeEncodeError("ascii", "abc", 0, 3, "why"))
+157 34 show(UnicodeTranslateError("abc", 0, 3, "why"))
+160 35 show(OSError(2, "No such file", "a"))
+163 36 show(OSError(99999, "strange"))
+166 37 show(OSError("one"))
+168 38 if sys.platform != "win32":  # (docs/differences.md: a winerror of None)
+169 39 show(OSError(2, "No such file", "a", None, "b"))
+182 40 for f in [
+g 185
+186 40 for f in [
+g 190
+191 40 for f in [
+g 195
+196 40 for f in [
+202 45 try:
+204 46 f()
+l 203 206
+208 48 print(e, type(e).__name__)
+l 207 211
+f 81 214 1 <module>
+218 4 import sys

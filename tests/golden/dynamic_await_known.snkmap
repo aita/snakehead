@@ -195,99 +195,99 @@ c 381 412 35 _dyn_co_tells
 722 42 return out
 c 442 728 39 _dyn_co_calls
 754 46 def say(x):
-759 47 log.append(x)
-760 48 return x
-f 755 761 46 say
-777 45 async def order(log):
-796 46 def say(x):
-799 50 first = await plain(say(1), say(2))
-828 51 return first, await plain(await ask("x"), say(3)), log
-c 767 872 45 _dyn_co_order
-912 54 async def parameter(tells):
-926 55 return await tells(1)
-c 902 977 54 _dyn_co_parameter
-1017 58 async def looped():
-1034 59 out = []
-1035 60 for i in range(3):
-1036 61 out.append(await tells(i))
-1058 62 return out
-c 1007 1064 58 _dyn_co_looped
-1100 69 return await raises(n - 1)
-c 1094 1122 65 _dyn_co_raises
-1136 65 async def raises(n):
-1155 66 if n == 0:
-1157 67 raise ValueError("at the bottom")
-1164 68 try:
-1172 71 print("left", n)
-1178 68 try:
-c 1126 1191 65 _dyn_co_raises
-1236 76 return await ask("a")
-c 1230 1258 74 _dyn_co_thrown
-1272 74 async def thrown():
-1291 75 try:
-1302 78 return "caught", e.args, await ask("b")
-c 1262 1341 74 _dyn_co_thrown
-1389 11 got = yield self.what
-1400 12 return got
-c 1379 1406 10 Wait___await__
-1433 7 def __init__(self, what):
-1435 8 self.what = what
-1439 10 def __await__(self):
-f 1440 1444 10 __await__
-1447 19 async def plain(a, b):
-f 1448 1458 19 plain
-1461 23 async def given(a, b=2, *more, key=3):
-f 1462 1475 23 given
-1478 27 async def later(a, b=5):
-f 1479 1489 27 later
-1492 31 async def replaced(n):
-f 1493 1503 31 replaced
-1506 35 async def tells(n):
-f 1507 1517 35 tells
-1520 39 async def calls():
-f 1521 1533 39 calls
-1536 45 async def order(log):
-f 1537 1552 45 order
-1555 54 async def parameter(tells):
-f 1556 1566 54 parameter
-1569 58 async def looped():
-f 1570 1582 58 looped
-1585 65 async def raises(n):
-f 1586 1601 65 raises
-1604 74 async def thrown():
-f 1605 1617 74 thrown
-1620 81 def drive(coro, answers=()):
-1639 82 asked, value, answers = [], None, list(answers)
-1648 83 while True:
-1649 84 try:
-1651 85 asked.append(coro.send(value))
-l 1650 1662
-1663 87 return e.value, asked
-l 1663 1665
-1667 89 return type(e).__name__, str(e)
-l 1666 1672
-1673 84 try:
-1675 90 value = answers.pop(0)
-1679 83 while True:
-f 1621 1680 81 drive
-1683 0 
-1702 81 def drive(coro, answers=()):
-1706 93 print(drive(calls()))
-1711 94 print(drive(order([]), ["sent"]))
-1717 95 print(drive(parameter(replaced)))
-g 1723
-1724 95 print(drive(parameter(replaced)))
-1731 96 print(drive(looped()))
-1736 97 print(drive(raises(2)))
-1741 98 c = thrown()
-1744 99 print(c.send(None), c.throw(KeyError("k")))
-1773 100 print(c.close())
-1789 101 c = thrown()
-1792 102 print(c.send(None))
-1806 103 c.close()
-1820 104 kept = plain(1, 2)
-1823 105 print(type(kept).__name__, drive(kept))
-f 1684 1832 1 <module>
-1836 0 
-g 2109
-g 2113
+760 47 log.append(x)
+761 48 return x
+f 755 762 46 say
+778 45 async def order(log):
+797 46 def say(x):
+800 50 first = await plain(say(1), say(2))
+829 51 return first, await plain(await ask("x"), say(3)), log
+c 768 873 45 _dyn_co_order
+913 54 async def parameter(tells):
+927 55 return await tells(1)
+c 903 978 54 _dyn_co_parameter
+1018 58 async def looped():
+1035 59 out = []
+1036 60 for i in range(3):
+1037 61 out.append(await tells(i))
+1059 62 return out
+c 1008 1065 58 _dyn_co_looped
+1101 69 return await raises(n - 1)
+c 1095 1123 65 _dyn_co_raises
+1137 65 async def raises(n):
+1156 66 if n == 0:
+1158 67 raise ValueError("at the bottom")
+1165 68 try:
+1173 71 print("left", n)
+1179 68 try:
+c 1127 1192 65 _dyn_co_raises
+1237 76 return await ask("a")
+c 1231 1259 74 _dyn_co_thrown
+1273 74 async def thrown():
+1292 75 try:
+1303 78 return "caught", e.args, await ask("b")
+c 1263 1342 74 _dyn_co_thrown
+1390 11 got = yield self.what
+1401 12 return got
+c 1380 1407 10 Wait___await__
+1434 7 def __init__(self, what):
+1436 8 self.what = what
+1440 10 def __await__(self):
+f 1441 1445 10 __await__
+1448 19 async def plain(a, b):
+f 1449 1460 19 plain
+1463 23 async def given(a, b=2, *more, key=3):
+f 1464 1478 23 given
+1481 27 async def later(a, b=5):
+f 1482 1493 27 later
+1496 31 async def replaced(n):
+f 1497 1508 31 replaced
+1511 35 async def tells(n):
+f 1512 1523 35 tells
+1526 39 async def calls():
+f 1527 1540 39 calls
+1543 45 async def order(log):
+f 1544 1560 45 order
+1563 54 async def parameter(tells):
+f 1564 1575 54 parameter
+1578 58 async def looped():
+f 1579 1592 58 looped
+1595 65 async def raises(n):
+f 1596 1612 65 raises
+1615 74 async def thrown():
+f 1616 1629 74 thrown
+1632 81 def drive(coro, answers=()):
+1652 82 asked, value, answers = [], None, list(answers)
+1661 83 while True:
+1662 84 try:
+1664 85 asked.append(coro.send(value))
+l 1663 1675
+1676 87 return e.value, asked
+l 1676 1678
+1680 89 return type(e).__name__, str(e)
+l 1679 1685
+1686 84 try:
+1688 90 value = answers.pop(0)
+1692 83 while True:
+f 1633 1693 81 drive
+1696 0 
+1716 81 def drive(coro, answers=()):
+1720 93 print(drive(calls()))
+1725 94 print(drive(order([]), ["sent"]))
+1731 95 print(drive(parameter(replaced)))
+g 1737
+1738 95 print(drive(parameter(replaced)))
+1745 96 print(drive(looped()))
+1750 97 print(drive(raises(2)))
+1755 98 c = thrown()
+1758 99 print(c.send(None), c.throw(KeyError("k")))
+1787 100 print(c.close())
+1803 101 c = thrown()
+1806 102 print(c.send(None))
+1820 103 c.close()
+1834 104 kept = plain(1, 2)
+1837 105 print(type(kept).__name__, drive(kept))
+f 1697 1846 1 <module>
+1850 0 
+g 2123
+g 2127

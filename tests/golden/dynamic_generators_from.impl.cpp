@@ -864,13 +864,14 @@ Int total()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Int) total_1, (list<Int>) comp, (Int) elt, (dynamic_generators_from::h*) h_1,
-            (dynamic_generators_from::outer*) outer_1, (Any) tmp_1, (list<str>) comp_2, (str) elt_2,
-            (dynamic_generators_from::words*) words_1, (list<Int>) comp_3, (Int) elt_3,
-            (dynamic_generators_from::Tree_walk*) Tree_walk_1, (list<Int>) comp_4, (Int) elt_4,
-            (dynamic_generators_from::down*) down_1, (list<Int>) comp_5, (Int) elt_5,
-            (dynamic_generators_from::digits*) digits_1);
 
+    const py::call_level level_;
+            SNK_ROOTS((Int) total_1, (list<Int>) comp, (Int) elt, (dynamic_generators_from::h*) h_1,
+                    (dynamic_generators_from::outer*) outer_1, (Any) tmp_1, (list<str>) comp_2,
+                    (str) elt_2, (dynamic_generators_from::words*) words_1, (list<Int>) comp_3,
+                    (Int) elt_3, (dynamic_generators_from::Tree_walk*) Tree_walk_1,
+                    (list<Int>) comp_4, (Int) elt_4, (dynamic_generators_from::down*) down_1,
+                    (list<Int>) comp_5, (Int) elt_5, (dynamic_generators_from::digits*) digits_1);
     // L59: print(total(), list(h()))
 
     Int total_1 = dynamic_generators_from::total();  SNK_KEEP(total_1); SNK_CHECK(59);

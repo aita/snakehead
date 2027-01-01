@@ -122,53 +122,53 @@ file dynamic_itertools_given.impl.cpp dynamic_itertools_given.py
 38 10 return iter(self.xs)
 f 35 39 9 __iter__
 42 14 def __getitem__(self, i):
-73 15 if i > 3:
-76 16 raise IndexError(i)
-79 17 return i * i
-f 43 81 14 __getitem__
-97 46 yield 1
-107 47 raise ValueError("bad")
-c 87 114 45 bad
-141 20 def take(v, n):
-146 21 try:
-148 22 print(list(itertools.islice(v, n)), list(itertools.pairwise(v)))
-l 147 156
-157 24 print("TypeError", e)
-l 157 158
-f 142 159 20 take
-162 31 def changed():
-168 32 xs = [1, 2]
-173 33 xs = xs if len(xs) else None
-175 34 out = []
-181 35 for x in itertools.islice(xs, 6):
-185 36 out.append(x)
-188 37 if len(xs) < 5:
-191 38 xs.append(x * 10)
-197 39 print(out)
-f 163 198 31 changed
-200 52 for x in itertools.takewhile(lambda x: True, g):
-f 201 205 52 <lambda>
-208 50 def raising(g):
-214 51 try:
-218 52 for x in itertools.takewhile(lambda x: True, g):
-g 223
-224 52 for x in itertools.takewhile(lambda x: True, g):
-231 53 print(x)
-l 215 234
-235 55 print("ValueError", e)
-l 235 236
-f 209 237 50 raising
-240 2 import itertools
-251 27 for v in [[1, 2, 3], (4, 5), "abc", {"a": 1, "b": 2}, range(4), Bag([7, 8]), Row(), 5, None, 1.5]:
-272 28 take(v, 2)
-277 42 changed()
-279 58 raising(bad())
-281 59 raising(bad() if len("a") else None)
-f 241 284 1 <module>
-288 2 import itertools
-g 353
-354 2 import itertools
+74 15 if i > 3:
+77 16 raise IndexError(i)
+80 17 return i * i
+f 43 82 14 __getitem__
+98 46 yield 1
+108 47 raise ValueError("bad")
+c 88 115 45 bad
+142 20 def take(v, n):
+148 21 try:
+150 22 print(list(itertools.islice(v, n)), list(itertools.pairwise(v)))
+l 149 158
+159 24 print("TypeError", e)
+l 159 160
+f 143 161 20 take
+164 31 def changed():
+171 32 xs = [1, 2]
+176 33 xs = xs if len(xs) else None
+178 34 out = []
+184 35 for x in itertools.islice(xs, 6):
+188 36 out.append(x)
+191 37 if len(xs) < 5:
+194 38 xs.append(x * 10)
+200 39 print(out)
+f 165 201 31 changed
+203 52 for x in itertools.takewhile(lambda x: True, g):
+f 204 208 52 <lambda>
+211 50 def raising(g):
+218 51 try:
+222 52 for x in itertools.takewhile(lambda x: True, g):
+g 227
+228 52 for x in itertools.takewhile(lambda x: True, g):
+235 53 print(x)
+l 219 238
+239 55 print("ValueError", e)
+l 239 240
+f 212 241 50 raising
+244 2 import itertools
+256 27 for v in [[1, 2, 3], (4, 5), "abc", {"a": 1, "b": 2}, range(4), Bag([7, 8]), Row(), 5, None, 1.5]:
+277 28 take(v, 2)
+282 42 changed()
+284 58 raising(bad())
+286 59 raising(bad() if len("a") else None)
+f 245 289 1 <module>
+293 2 import itertools
 g 358
 359 2 import itertools
-g 375
-376 2 import itertools
+g 363
+364 2 import itertools
+g 380
+381 2 import itertools

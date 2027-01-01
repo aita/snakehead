@@ -2,17 +2,17 @@ snakehead-sourcemap 1
 file dynamic_names_computed.cppm dynamic_names_computed.py
 30 5 class Board:
 53 18 def run(board, command, arg):
-57 19 f = getattr(board, "do_" + command, None)
-60 20 if f is None:
-61 21 return "no " + command
-65 22 return f(arg)
-f 54 68 18 run
-70 18 def run(board, command, arg):
-74 19 f = getattr(board, "do_" + command, None)
-77 20 if f is None:
-78 21 return "no " + command
-82 22 return f(arg)
-f 71 85 18 run
+58 19 f = getattr(board, "do_" + command, None)
+61 20 if f is None:
+62 21 return "no " + command
+66 22 return f(arg)
+f 54 69 18 run
+71 18 def run(board, command, arg):
+76 19 f = getattr(board, "do_" + command, None)
+79 20 if f is None:
+80 21 return "no " + command
+84 22 return f(arg)
+f 72 87 18 run
 file dynamic_names_computed.impl.cpp dynamic_names_computed.py
 24 6 def __init__(self):
 28 7 self.cells = [1, 2]
@@ -24,14 +24,14 @@ f 25 31 6 __init__
 42 14 self.name = arg
 43 15 return arg
 47 25 b = Board()
-58 26 print(run(b, "clear", "none"), b.cells, run(b, "name", 5), b.name, run(b, "move", 1))
-67 27 setattr(b, "na" + "me", None)
-70 28 print(b.name)
-f 48 71 1 <module>
-75 25 b = Board()
-g 121
-122 25 b = Board()
-g 124
-125 25 b = Board()
-g 127
-128 25 b = Board()
+59 26 print(run(b, "clear", "none"), b.cells, run(b, "name", 5), b.name, run(b, "move", 1))
+68 27 setattr(b, "na" + "me", None)
+71 28 print(b.name)
+f 48 72 1 <module>
+76 25 b = Board()
+g 122
+123 25 b = Board()
+g 125
+126 25 b = Board()
+g 128
+129 25 b = Board()
