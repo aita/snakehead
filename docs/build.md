@@ -302,6 +302,10 @@ a host with a build of its own that includes a generated header needs the option
   So test a host in the dev profile, or with `--debug-checks`, before it is shipped.
 - `SNAKEHEAD_GC_PACE=1` in a built program's environment: the collector works more often, for less memory (up to a third less
   where much is kept, and up to a quarter more time; memory.md, "When a mark starts").
+- `--gc generational` with `build` or `run --native` builds a program without threads with a collector that looks mostly at what was made last, and moves together what
+  lives of it: less time and less memory for a program that keeps much and drops most of what it makes (a checker, a compiler), and more of both for one that keeps
+  little. It stops the program for some milliseconds at a time (14 ms at most in what was
+  measured), where the default works in short steps ([memory.md](memory.md), "Generations").
 - `--gc mini` with `build` or `run --native` builds with the mini collector, the microcontroller's, instead of the incremental one, which is the
   default (`-DSNAKEHEAD_GC_MINI`; `--gc incremental` or `--gc default` goes back). It is for testing that collector
   on a desktop: see [design/microcontroller.md](design/microcontroller.md). With `run` on the VM and with `--vm --standalone` it is
