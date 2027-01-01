@@ -86,6 +86,9 @@ let rec expr use (e : A.expr) =
    | A.Attribute (_, n) when Names.is_hidden n -> use n; Option.iter use (Hashtbl.find_opt Syntax.Diag.shown_names n)
    | A.Name n | A.Attribute (_, n) -> use n
    | A.Constant (A.Str s) -> List.iter use (words s)
+   (* (what isinstance() looks for in a Protocol, by names that the statement after its class has in a text) *)
+   | A.Call ({ desc = A.Name n; _ }, args, _) when n = Syntax.Dyn_protocols.noted ->
+     List.iter (fun (x : A.expr) -> match x.desc with A.Constant (A.Str s) -> List.iter use (String.split_on_char ' ' s) | _ -> ()) args
    | A.Call (f, args, _) when (match f.desc with A.Name n | A.Attribute (_, n) -> List.mem n by_name | _ -> false) ->
      let n = match f.desc with A.Name n | A.Attribute (_, n) -> n | _ -> "" in
      let named = match n, args with

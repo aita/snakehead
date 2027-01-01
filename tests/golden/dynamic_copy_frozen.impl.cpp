@@ -32,23 +32,6 @@ void P::init_(Int x, list<Int> ys, Any any, str z)
 }
 
 // L9: NamedTuple
-SNK_SMALL Any P::_make(Any iterable)
-{
-    SNK_DEF("_make", 9, Any);
-
-    const py::Descriptor* made = py::type_of(this);
-            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2);
-    // L9: NamedTuple
-
-    Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(9);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-            SNK_KEEP(tmp_2); SNK_DROP(iterable, made); SNK_CHECK_GC(9);
-    Any tmp_3 = py::dyn::call_spread(snk_u, tmp_1, tmp_2);  SNK_CHECK(9);
-    return tmp_3;
-}
-
-// L9: NamedTuple
 SNK_SMALL str P::repr_()
 {
     SNK_DEF("__repr__", 9, str);
@@ -312,11 +295,7 @@ static const py::dyn::Field snk_dyn_P_fields_[] = {
         [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
         static_cast<P*>(o)->z = py::stored<str>(o, x); }, true},
 };
-static const py::dyn::Param snk_dyn_P_params0_[] = {{"iterable", 0, false}};
 static const py::dyn::Method snk_dyn_P_methods_[] = {
-    {"_make", snk_dyn_P_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<P*>(o)->_make(a[0]); }, true},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<P*>(o)->repr_()); }},
@@ -336,7 +315,7 @@ static const py::dyn::DataField snk_dyn_P_data_[] = {
     {"z", 15},
 };
 static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 4,
-        snk_dyn_P_methods_, 2, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 4,
+        snk_dyn_P_methods_, 1, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 4,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::given<py::dyn::Given::Keep>(a[1],
         [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
@@ -344,7 +323,7 @@ static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 4
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<P>(), a0_, a1_, a[2], a3_))); }, "P.__new__", 51, snk_dyn_P_data_,
-        4, &py::dyn::clone_object<P>, false, &py::dyn::class_itself<P>, &py::dyn::hash_kept<P>};
+        4, &py::dyn::clone_object<P>, false, nullptr, &py::dyn::hash_kept<P>};
 static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 // the names of class F for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_F_fields_[] = {
