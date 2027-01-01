@@ -526,10 +526,24 @@ Only the originals count ([mir-bench.md](mir-bench.md), 17, has the figures). In
 
 | | | work |
 |---|---|---|
-| The build | `backend/vm/build.py` is a second way to build a VM, by `clang++`, `ld -r` and `objcopy`; `tools/dist.py` and `snakehead run` take `runtime/vm/build.py`'s. An option there, and the object kept | 1 to 2 days of work |
+| The build | `backend/vm/build.py` is a second way to build a VM, by `clang++`, `ld -r` and `objcopy`; `tools/dist.py` and `snakehead run` take `runtime/vm/build.py`'s. An option there, and the object kept | middle |
 | The size | `shvm` has 3.95 MB, and 8.36 with the compiler in it (x86-64, stripped): the owner's to decide, or a file beside it that is loaded when it is asked for | |
-| CI | no job builds it: x86-64 Linux, `test.py` (each program), `corpus`, `random`, `vm_jit_test.py` with `SNAKEHEAD_VM_MIR=1`; arm64 and macOS show that `mir_none.inc` builds | 1 day |
+| CI | no job builds it: x86-64 Linux, `test.py` (each program), `corpus`, `random`, `vm_jit_test.py` with `SNAKEHEAD_VM_MIR=1`; arm64 and macOS show that `mir_none.inc` builds | small, then what it finds |
 | Windows | no JIT there at all, as before | none |
-| The stress collector | run on six of the programs, not on all, and not in CI | half a day |
+| The stress collector | run on six of the programs, not on all, and not in CI | small |
 
 **If it were on by default**, besides: a limit of the code that is kept and of the time that a program's start may lose (`deltablue` compiles for 0.4 s, `re` 1 to 2 s, on the other thread); programs with threads (`SNAKEHEAD_THREADS` leaves objects to the VM, little tested); memory: the compiler's heap is a second one; a program that runs for days; the debugger and the REPL, which were not looked at.
+
+## 26. What the way by C++ has and MIR's JIT has not (2027-01-01; **[Proposed]**, read from both, nothing measured)
+
+| | by C++ | in the JIT | would help | work |
+|---|---|---|---|---|
+| 1 | Objects taken apart where they do not leave (`split_objects`, `escape.ml`) | tuples that are taken apart at once, slices that are only stored | `chaos` (`GVector`s between operators), `richards` little | large: a way out has to make the object |
+| 2 | Questions taken out of loops (a list's type, its length; a field read once) | what was asked before in the same pass is not asked again (`loads.py`), within a round alone | `nbody`, `fannkuch`, `Sieve` | middle; a pass of `snkbe`, for ahead of time too |
+| 3 | The range of an index against a length (`bounds.ml`, `claude/05-typed-speed`) | ranges of ints alone (`ranges.py`) | `fannkuch`, `nqueens`, `Sieve` | middle, with 2; of `snkbe` too |
+| 4 | Lists and dicts written to straight | reads, writes and appends of lists; of dicts reads of int and str keys | `deltablue` (lists that grow) | small |
+| 5 | The short case of a function that calls itself, in the caller | no | `Permute`, `Towers` | middle |
+| 6 | One test of the barrier for several stores | no | `richards`, `deltablue` | small |
+| 7 | A `raise` that is caught in the same function, as a jump | left to the VM | none of the twelve | middle |
+
+Frames and the shadow stack are no matter here: a unit writes its frame only where it is left. 2 and 3 first: they know nothing of Python.
