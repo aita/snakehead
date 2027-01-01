@@ -14,8 +14,9 @@ packages of PyPI and what stops each. This note is for whoever goes on.
 | 2: the border | nothing | all of it; `configparser.getfloat`'s fallback and `TimeoutExpired.timeout` make an int a float until then (`tests/infer_compat`) |
 | 3 to 5 | nothing | the VM's images and the prompt, `snakehead` mode's own rules, the rest |
 
-SPEC.md 3.2 still says that a written `float` converts an int in dynamic code. That no longer holds for a program of dynamic code alone; the change of SPEC.md is
-to be decided.
+SPEC.md 3.2 says since 2027-01-01 that a `float` hint of dynamic code converts nothing. What it says beside that and a program of dynamic code alone no longer
+does, left for a decision: that a value which fits no hint is a compile error, or a `TypeError` as it runs; that annotated names keep their types; that a
+list with the hint `list[int]` refuses another value; that a hint whose type cannot be made is named by `--report=types` (none is read now, but a field's).
 
 ## How stage 1 works
 
