@@ -32,14 +32,13 @@ class Holder: heap
   def some() -> bool: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
   def every() -> bool: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
   def length() -> int: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
-  def mapped() -> list[int]: may raise RecursionError, AssertionError, ValueError, KeyboardInterrupt; may allocate; escapes self
-  def ordered() -> list[int]: may raise RecursionError, AssertionError, ValueError, KeyboardInterrupt; may allocate; escapes self
-  def greatest() -> int: may raise RecursionError, AssertionError, ValueError, KeyboardInterrupt; may allocate; escapes self
-  def least() -> int: may raise RecursionError, AssertionError, ValueError, KeyboardInterrupt; may allocate; escapes self
-  def greatest_or(c: Cell) -> int: may raise RecursionError, AssertionError, ValueError, KeyboardInterrupt; may allocate; escapes self, c
-  def least_or(c: Cell) -> int: may raise RecursionError, AssertionError, ValueError, KeyboardInterrupt; may allocate; escapes self, c
+  def ordered() -> list[int]: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes self
+  def greatest() -> int: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes self
+  def least() -> int: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes self
+  def greatest_or(c: Cell) -> int: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes self, c
+  def least_or(c: Cell) -> int: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes self, c
 def of_another(h: Holder) -> list[int]: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
 def main() -> None: may raise RecursionError, AssertionError, ValueError, KeyboardInterrupt, RuntimeError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise RecursionError, AssertionError, ValueError, KeyboardInterrupt, RuntimeError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise RecursionError, AssertionError, ValueError, KeyboardInterrupt, RuntimeError, UnicodeEncodeError; may allocate
-cpp-interface 42db165d42c1282625237d016678f3e8
+cpp-interface c132f778e447475cc791eb543ba8621d

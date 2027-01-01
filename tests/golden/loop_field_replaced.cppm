@@ -34,15 +34,36 @@ struct Cell : snakehead::Object {
 
 struct Holder;
 
-// L131: lambda c:
+// L122: lambda c:
 struct lambda_closure_0 {
     Holder* self_;
     snakehead::Int operator()(Cell* c);
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L137: lambda c:
+// L125: lambda c:
 struct lambda_closure_1 {
+    Holder* self_;
+    snakehead::Int operator()(Cell* c);
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L128: lambda c:
+struct lambda_closure_2 {
+    Holder* self_;
+    snakehead::Int operator()(Cell* c);
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L131: lambda c:
+struct lambda_closure_3 {
+    Holder* self_;
+    snakehead::Int operator()(Cell* c);
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L134: lambda c:
+struct lambda_closure_4 {
     Holder* self_;
     snakehead::Int operator()(Cell* c);
     void trace_fields(snakehead::Tracer& t) const;
@@ -122,22 +143,19 @@ struct Holder : snakehead::Object {
     // L118: def length(self) -> int:
     snakehead::Int length();
 
-    // L121: def mapped(self) -> list[int]:
-    snakehead::list<snakehead::Int> mapped();
-
-    // L124: def ordered(self) -> list[int]:
+    // L121: def ordered(self) -> list[int]:
     snakehead::list<snakehead::Int> ordered();
 
-    // L127: def greatest(self) -> int:
-    SNK_SMALL snakehead::Int greatest();
+    // L124: def greatest(self) -> int:
+    snakehead::Int greatest();
 
-    // L130: def least(self) -> int:
+    // L127: def least(self) -> int:
     snakehead::Int least();
 
-    // L133: def greatest_or(self, c: Cell) -> int:
-    SNK_SMALL snakehead::Int greatest_or(Cell* c);
+    // L130: def greatest_or(self, c: Cell) -> int:
+    snakehead::Int greatest_or(Cell* c);
 
-    // L136: def least_or(self, c: Cell) -> int:
+    // L133: def least_or(self, c: Cell) -> int:
     snakehead::Int least_or(Cell* c);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -146,10 +164,10 @@ struct Holder : snakehead::Object {
 // L12: def collect() -> None:
 void collect();
 
-// L140: def of_another(h: Holder) -> list[int]:
+// L137: def of_another(h: Holder) -> list[int]:
 snakehead::list<snakehead::Int> of_another(Holder* h);
 
-// L147: def main() -> None:
+// L144: def main() -> None:
 void main();
 
 // loop_field_replaced.py's top, which the initialisation runs.

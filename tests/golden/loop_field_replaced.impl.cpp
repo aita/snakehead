@@ -59,6 +59,21 @@ void lambda_closure_1::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->self_);
 }
 
+void lambda_closure_2::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->self_);
+}
+
+void lambda_closure_3::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->self_);
+}
+
+void lambda_closure_4::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->self_);
+}
+
 // L19: def __init__(self) -> None:
 SNK_SMALL void Holder::init_()
 {
@@ -737,132 +752,95 @@ snakehead::Int Holder::length()
     return snakehead::small(snk_h_len_of_comp_119_19);
 }
 
-// L121: def mapped(self) -> list[int]:
-snakehead::list<snakehead::Int> Holder::mapped()
-{
-    static constexpr snakehead::Function fn_{"mapped", "loop_field_replaced.py", 121};
-    SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER();
-    // L122: return list(map(self.drop, self.data))
-    snakehead::list<snakehead::Int> snk_h_comp_122_20;
-    snakehead::Int snk_h_elt_122_20;
-    // L122: map(self.drop, self.data))
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::list<snakehead::Int>, snakehead::Int,
-              snakehead::Iterator<snakehead::Int>*, snakehead::Iterator<snakehead::Int>*);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_122_20);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_elt_122_20);
-    snakehead::Iterator<snakehead::Int>* tmp_1 = snakehead::map_iter(snakehead::bind_method(this, &Holder::drop),
-                                                                     snakehead::iter_list(data));
-    snakehead::shadow::root<3>(snk_roots_, tmp_1);
-    SNK_CHECK(122);
-    snakehead::shadow::safe_point();
-    snakehead::Iterator<snakehead::Int>* generator_1 = tmp_1;
-    snakehead::shadow::root<4>(snk_roots_, generator_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    while (generator_1->next(snk_h_elt_122_20)) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_elt_122_20);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(122);
-        snk_h_comp_122_20.append(snk_h_elt_122_20);
-    }
-    snakehead::shadow::root<2>(snk_roots_, snk_h_elt_122_20);
-    SNK_CHECK(122);
-    return snk_h_comp_122_20;
-}
-
-// L124: def ordered(self) -> list[int]:
+// L121: def ordered(self) -> list[int]:
 snakehead::list<snakehead::Int> Holder::ordered()
 {
-    static constexpr snakehead::Function fn_{"ordered", "loop_field_replaced.py", 124};
+    static constexpr snakehead::Function fn_{"ordered", "loop_field_replaced.py", 121};
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
-    snakehead::list<snakehead::Int> snk_h_comp_125_15;
-    // L125: [c.n for c in sorted(self.data, key=self.drop, reverse=True)]
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::list<snakehead::Int>,
-              snakehead::list<Cell*>, Cell*);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_125_15);
-    snakehead::list<Cell*> tmp_1 = snakehead::sorted_by(data,
-                                                        snakehead::bind_method(this, &Holder::drop),
-                                                        true);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    SNK_CHECK(125);
+    snakehead::list<snakehead::Int> snk_h_comp_122_15;
+    // L122: [c.n for c in sorted(self.data, key=lambda c: self.drop(c), reverse=True)]
+    snakehead::list<Cell*> snk_u = data;
+    snakehead::fn<snakehead::Int(Cell*)> snk_u_1 = lambda_closure_0{this};
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<Cell*>, Cell*);
+    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_122_15);
+    snakehead::list<Cell*> tmp_1 = snakehead::sorted_by(snk_u, snk_u_1, true);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    SNK_CHECK(122);
     snakehead::shadow::safe_point();
-    for (Cell* snk_h_v_c_125_15 : tmp_1) {
-        snakehead::shadow::root<3>(snk_roots_, snk_h_v_c_125_15);
+    for (Cell* snk_h_v_c_122_15 : tmp_1) {
+        snakehead::shadow::root<2>(snk_roots_, snk_h_v_c_122_15);
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(125);
-        snk_h_comp_125_15.append(snk_h_v_c_125_15->n);
+        SNK_SAFEPOINT(122);
+        snk_h_comp_122_15.append(snk_h_v_c_122_15->n);
     }
-    return snk_h_comp_125_15;
+    return snk_h_comp_122_15;
 }
 
-// L127: def greatest(self) -> int:
-SNK_SMALL snakehead::Int Holder::greatest()
+// L124: def greatest(self) -> int:
+snakehead::Int Holder::greatest()
 {
-    static constexpr snakehead::Function fn_{"greatest", "loop_field_replaced.py", 127};
+    static constexpr snakehead::Function fn_{"greatest", "loop_field_replaced.py", 124};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L128: return max(self.data, key=self.drop).n
-    SNK_ROOTS(depth_.context(), decltype(this), Cell*);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    Cell* tmp_1 = snakehead::list_max_by(data, snakehead::bind_method(this, &Holder::drop));
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    // L125: return max(self.data, key=lambda c: self.drop(c)).n
+    snakehead::list<Cell*> snk_u = data;
+    snakehead::fn<snakehead::Int(Cell*)> snk_u_1 = lambda_closure_1{this};
+    SNK_ROOTS(depth_.context(), Cell*);
+    Cell* tmp_1 = snakehead::list_max_by(snk_u, snk_u_1);
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    SNK_CHECK(125);
+    snakehead::shadow::safe_point();
+    return tmp_1->n;
+}
+
+// L127: def least(self) -> int:
+snakehead::Int Holder::least()
+{
+    static constexpr snakehead::Function fn_{"least", "loop_field_replaced.py", 127};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    // L128: return min(self.data, key=lambda c: -self.drop(c)).n
+    snakehead::list<Cell*> snk_u = data;
+    snakehead::fn<snakehead::Int(Cell*)> snk_u_1 = lambda_closure_2{this};
+    SNK_ROOTS(depth_.context(), Cell*);
+    Cell* tmp_1 = snakehead::list_min_by(snk_u, snk_u_1);
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(128);
     snakehead::shadow::safe_point();
     return tmp_1->n;
 }
 
-// L130: def least(self) -> int:
-snakehead::Int Holder::least()
+// L130: def greatest_or(self, c: Cell) -> int:
+snakehead::Int Holder::greatest_or(Cell* c)
 {
-    static constexpr snakehead::Function fn_{"least", "loop_field_replaced.py", 130};
+    static constexpr snakehead::Function fn_{"greatest_or", "loop_field_replaced.py", 130};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L131: return min(self.data, key=lambda c: -self.drop(c)).n
+    // L131: return max(self.data, key=lambda c: self.drop(c), default=c).n
     snakehead::list<Cell*> snk_u = data;
-    snakehead::fn<snakehead::Int(Cell*)> snk_u_1 = lambda_closure_0{this};
+    snakehead::fn<snakehead::Int(Cell*)> snk_u_1 = lambda_closure_3{this};
     SNK_ROOTS(depth_.context(), Cell*);
-    Cell* tmp_1 = snakehead::list_min_by(snk_u, snk_u_1);
+    Cell* tmp_1 = snakehead::list_max_by(snk_u, snk_u_1, c);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(131);
     snakehead::shadow::safe_point();
     return tmp_1->n;
 }
 
-// L133: def greatest_or(self, c: Cell) -> int:
-SNK_SMALL snakehead::Int Holder::greatest_or(Cell* c)
-{
-    static constexpr snakehead::Function fn_{"greatest_or", "loop_field_replaced.py", 133};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    // L134: return max(self.data, key=self.drop, default=c).n
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(c), Cell*);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, c);
-    Cell* tmp_1 = snakehead::list_max_by(data, snakehead::bind_method(this, &Holder::drop), c);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::root<1>(snk_roots_, c);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(134);
-    snakehead::shadow::safe_point();
-    return tmp_1->n;
-}
-
-// L136: def least_or(self, c: Cell) -> int:
+// L133: def least_or(self, c: Cell) -> int:
 snakehead::Int Holder::least_or(Cell* c)
 {
-    static constexpr snakehead::Function fn_{"least_or", "loop_field_replaced.py", 136};
+    static constexpr snakehead::Function fn_{"least_or", "loop_field_replaced.py", 133};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L137: return min(self.data, key=lambda c: -self.drop(c), default=c).n
+    // L134: return min(self.data, key=lambda c: -self.drop(c), default=c).n
     snakehead::list<Cell*> snk_u = data;
-    snakehead::fn<snakehead::Int(Cell*)> snk_u_1 = lambda_closure_1{this};
+    snakehead::fn<snakehead::Int(Cell*)> snk_u_1 = lambda_closure_4{this};
     SNK_ROOTS(depth_.context(), Cell*);
     Cell* tmp_1 = snakehead::list_min_by(snk_u, snk_u_1, c);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    SNK_CHECK(137);
+    SNK_CHECK(134);
     snakehead::shadow::safe_point();
     return tmp_1->n;
 }
@@ -881,32 +859,77 @@ const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_ty
                                                snakehead::Kind::Class, 0,
                                                snakehead::object_offset_of<Holder>};
 
-// L131: lambda c:
+// L122: lambda c:
 snakehead::Int lambda_closure_0::operator()(Cell* c)
+{
+    static constexpr snakehead::Function fn_{"<lambda>", "loop_field_replaced.py", 122};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    // L122: self.drop(c), reverse=True)]
+    SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::Int drop_1 = self_->drop(c);
+    snakehead::shadow::root<0>(snk_roots_, drop_1);
+    SNK_CHECK(122);
+    snakehead::shadow::safe_point();
+    return drop_1;
+}
+
+// L125: lambda c:
+snakehead::Int lambda_closure_1::operator()(Cell* c)
+{
+    static constexpr snakehead::Function fn_{"<lambda>", "loop_field_replaced.py", 125};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    // L125: self.drop(c)).n
+    SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::Int drop_1 = self_->drop(c);
+    snakehead::shadow::root<0>(snk_roots_, drop_1);
+    SNK_CHECK(125);
+    snakehead::shadow::safe_point();
+    return drop_1;
+}
+
+// L128: lambda c:
+snakehead::Int lambda_closure_2::operator()(Cell* c)
+{
+    static constexpr snakehead::Function fn_{"<lambda>", "loop_field_replaced.py", 128};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    // L128: -self.drop(c)).n
+    SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::Int drop_1 = self_->drop(c);
+    snakehead::shadow::root<0>(snk_roots_, drop_1);
+    SNK_CHECK(128);
+    snakehead::shadow::safe_point();
+    return -drop_1;
+}
+
+// L131: lambda c:
+snakehead::Int lambda_closure_3::operator()(Cell* c)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "loop_field_replaced.py", 131};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L131: -self.drop(c)).n
+    // L131: self.drop(c), default=c).n
     SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int drop_1 = self_->drop(c);
     snakehead::shadow::root<0>(snk_roots_, drop_1);
     SNK_CHECK(131);
     snakehead::shadow::safe_point();
-    return -drop_1;
+    return drop_1;
 }
 
-// L137: lambda c:
-snakehead::Int lambda_closure_1::operator()(Cell* c)
+// L134: lambda c:
+snakehead::Int lambda_closure_4::operator()(Cell* c)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "loop_field_replaced.py", 137};
+    static constexpr snakehead::Function fn_{"<lambda>", "loop_field_replaced.py", 134};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L137: -self.drop(c), default=c).n
+    // L134: -self.drop(c), default=c).n
     SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int drop_1 = self_->drop(c);
     snakehead::shadow::root<0>(snk_roots_, drop_1);
-    SNK_CHECK(137);
+    SNK_CHECK(134);
     snakehead::shadow::safe_point();
     return -drop_1;
 }
@@ -940,10 +963,10 @@ void collect()
     snakehead::shadow::safe_point();
 }
 
-// L140: def of_another(h: Holder) -> list[int]:
+// L137: def of_another(h: Holder) -> list[int]:
 snakehead::list<snakehead::Int> of_another(Holder* h)
 {
-    static constexpr snakehead::Function fn_{"of_another", "loop_field_replaced.py", 140};
+    static constexpr snakehead::Function fn_{"of_another", "loop_field_replaced.py", 137};
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     snakehead::list<snakehead::Int> out_;
@@ -957,241 +980,233 @@ snakehead::list<snakehead::Int> of_another(Holder* h)
         for (Cell* c : snk_held_22) {
             snakehead::shadow::root<3>(snk_roots_, c);
             snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(142);
-            // L143: out.append(h.drop(c))
+            SNK_SAFEPOINT(139);
+            // L140: out.append(h.drop(c))
             snakehead::Int drop_1 = h->drop(c);
-            SNK_CHECK(143);
+            SNK_CHECK(140);
             out_.append(drop_1);
         }
     }
     return out_;
 }
 
-// L147: def main() -> None:
+// L144: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "loop_field_replaced.py", 147};
+    static constexpr snakehead::Function fn_{"main", "loop_field_replaced.py", 144};
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), Holder*, Cell*, Cell*);
     Holder* h = snakehead::init_rooted(snakehead::make<Holder>());
     snakehead::shadow::root<0>(snk_roots_, h);
+    SNK_CHECK(145);
+    snakehead::shadow::safe_point();
+    // L146: print(h.whole())
+    snakehead::list<snakehead::Int> whole_1 = h->whole();
+    SNK_CHECK(146);
+    snakehead::print(whole_1);
+    SNK_CHECK(146);
+    snakehead::shadow::safe_point();
+    h->fill();
+    SNK_CHECK(147);
+    // L148: print(h.here())
+    snakehead::Int here_1 = h->here();
+    SNK_CHECK(148);
+    snakehead::print(here_1);
     SNK_CHECK(148);
     snakehead::shadow::safe_point();
-    // L149: print(h.whole())
-    snakehead::list<snakehead::Int> whole_1 = h->whole();
-    SNK_CHECK(149);
-    snakehead::print(whole_1);
-    SNK_CHECK(149);
-    snakehead::shadow::safe_point();
     h->fill();
-    SNK_CHECK(150);
-    // L151: print(h.here())
-    snakehead::Int here_1 = h->here();
-    SNK_CHECK(151);
-    snakehead::print(here_1);
-    SNK_CHECK(151);
-    snakehead::shadow::safe_point();
-    h->fill();
-    SNK_CHECK(152);
-    // L153: print(h.of_tuple())
+    SNK_CHECK(149);
+    // L150: print(h.of_tuple())
     snakehead::list<snakehead::Int> of_tuple_1 = h->of_tuple();
-    SNK_CHECK(153);
+    SNK_CHECK(150);
     snakehead::print(of_tuple_1);
-    SNK_CHECK(153);
+    SNK_CHECK(150);
     snakehead::shadow::safe_point();
     h->fill();
-    SNK_CHECK(154);
-    // L155: print(h.counted())
+    SNK_CHECK(151);
+    // L152: print(h.counted())
     snakehead::list<snakehead::Int> counted_1 = h->counted();
-    SNK_CHECK(155);
+    SNK_CHECK(152);
     snakehead::print(counted_1);
-    SNK_CHECK(155);
+    SNK_CHECK(152);
     snakehead::shadow::safe_point();
     h->fill();
-    SNK_CHECK(156);
-    // L157: print(h.turned())
+    SNK_CHECK(153);
+    // L154: print(h.turned())
     snakehead::list<snakehead::Int> turned_1 = h->turned();
-    SNK_CHECK(157);
+    SNK_CHECK(154);
     snakehead::print(turned_1);
-    SNK_CHECK(157);
+    SNK_CHECK(154);
     snakehead::shadow::safe_point();
     h->fill();
-    SNK_CHECK(158);
-    // L159: print(h.both())
+    SNK_CHECK(155);
+    // L156: print(h.both())
     snakehead::list<snakehead::Int> both_1 = h->both();
-    SNK_CHECK(159);
+    SNK_CHECK(156);
     snakehead::print(both_1);
-    SNK_CHECK(159);
+    SNK_CHECK(156);
     snakehead::shadow::safe_point();
     h->fill();
-    SNK_CHECK(160);
-    // L161: print(h.values())
+    SNK_CHECK(157);
+    // L158: print(h.values())
     snakehead::list<snakehead::Int> values_1 = h->values();
-    SNK_CHECK(161);
+    SNK_CHECK(158);
     snakehead::print(values_1);
-    SNK_CHECK(161);
+    SNK_CHECK(158);
     snakehead::shadow::safe_point();
     h->fill();
-    SNK_CHECK(162);
-    // L163: print(h.items())
+    SNK_CHECK(159);
+    // L160: print(h.items())
     snakehead::list<snakehead::str> items_1 = h->items();
-    SNK_CHECK(163);
+    SNK_CHECK(160);
     snakehead::print(items_1);
-    SNK_CHECK(163);
+    SNK_CHECK(160);
     snakehead::shadow::safe_point();
     h->fill();
-    SNK_CHECK(164);
-    // L165: print(h.listed())
+    SNK_CHECK(161);
+    // L162: print(h.listed())
     snakehead::list<snakehead::Int> listed_1 = h->listed();
-    SNK_CHECK(165);
+    SNK_CHECK(162);
     snakehead::print(listed_1);
-    SNK_CHECK(165);
+    SNK_CHECK(162);
     snakehead::shadow::safe_point();
     h->fill();
-    SNK_CHECK(166);
-    // L167: print(h.asked())
+    SNK_CHECK(163);
+    // L164: print(h.asked())
     snakehead::list<snakehead::Int> asked_1 = h->asked();
-    SNK_CHECK(167);
+    SNK_CHECK(164);
     snakehead::print(asked_1);
-    SNK_CHECK(167);
+    SNK_CHECK(164);
     snakehead::shadow::safe_point();
     h->fill();
-    SNK_CHECK(168);
-    // L169: print(h.tupled())
+    SNK_CHECK(165);
+    // L166: print(h.tupled())
     snakehead::list<snakehead::Int> tupled_1 = h->tupled();
-    SNK_CHECK(169);
+    SNK_CHECK(166);
     snakehead::print(tupled_1);
-    SNK_CHECK(169);
+    SNK_CHECK(166);
     snakehead::shadow::safe_point();
     h->fill();
-    SNK_CHECK(170);
-    // L171: print(h.numbered())
+    SNK_CHECK(167);
+    // L168: print(h.numbered())
     snakehead::list<snakehead::Int> numbered_1 = h->numbered();
-    SNK_CHECK(171);
+    SNK_CHECK(168);
     snakehead::print(numbered_1);
-    SNK_CHECK(171);
+    SNK_CHECK(168);
     snakehead::shadow::safe_point();
     h->fill();
-    SNK_CHECK(172);
-    // L173: print(h.twice())
+    SNK_CHECK(169);
+    // L170: print(h.twice())
     snakehead::list<snakehead::Int> twice_1 = h->twice();
-    SNK_CHECK(173);
+    SNK_CHECK(170);
     snakehead::print(twice_1);
-    SNK_CHECK(173);
+    SNK_CHECK(170);
     snakehead::shadow::safe_point();
     h->fill();
-    SNK_CHECK(174);
-    // L175: print(h.keyed())
+    SNK_CHECK(171);
+    // L172: print(h.keyed())
     snakehead::dict<snakehead::Int, snakehead::Int> keyed_1 = h->keyed();
-    SNK_CHECK(175);
+    SNK_CHECK(172);
     snakehead::print(keyed_1);
-    SNK_CHECK(175);
+    SNK_CHECK(172);
     snakehead::shadow::safe_point();
     h->fill();
-    SNK_CHECK(176);
-    // L177: print(h.distinct())
+    SNK_CHECK(173);
+    // L174: print(h.distinct())
     snakehead::list<snakehead::Int> distinct_1 = h->distinct();
-    SNK_CHECK(177);
+    SNK_CHECK(174);
     snakehead::print(distinct_1);
-    SNK_CHECK(177);
+    SNK_CHECK(174);
     snakehead::shadow::safe_point();
     h->fill();
-    SNK_CHECK(178);
-    // L179: print(h.total())
+    SNK_CHECK(175);
+    // L176: print(h.total())
     snakehead::Int total_1 = h->total();
-    SNK_CHECK(179);
+    SNK_CHECK(176);
     snakehead::print(total_1);
-    SNK_CHECK(179);
+    SNK_CHECK(176);
     snakehead::shadow::safe_point();
     h->fill();
-    SNK_CHECK(180);
-    // L181: print(h.some())
+    SNK_CHECK(177);
+    // L178: print(h.some())
     bool some_1 = h->some();
-    SNK_CHECK(181);
+    SNK_CHECK(178);
     snakehead::print(some_1);
     snakehead::shadow::safe_point();
     h->fill();
-    SNK_CHECK(182);
-    // L183: print(h.every())
+    SNK_CHECK(179);
+    // L180: print(h.every())
     bool every_1 = h->every();
-    SNK_CHECK(183);
+    SNK_CHECK(180);
     snakehead::print(every_1);
     snakehead::shadow::safe_point();
     h->fill();
-    SNK_CHECK(184);
-    // L185: print(h.length())
+    SNK_CHECK(181);
+    // L182: print(h.length())
     snakehead::Int length_1 = h->length();
-    SNK_CHECK(185);
+    SNK_CHECK(182);
     snakehead::print(length_1);
-    SNK_CHECK(185);
+    SNK_CHECK(182);
     snakehead::shadow::safe_point();
     h->fill();
-    SNK_CHECK(186);
-    // L187: print(h.mapped())
-    snakehead::list<snakehead::Int> mapped_1 = h->mapped();
-    SNK_CHECK(187);
-    snakehead::print(mapped_1);
-    SNK_CHECK(187);
-    snakehead::shadow::safe_point();
-    h->fill();
-    SNK_CHECK(188);
-    // L189: print(h.ordered())
+    SNK_CHECK(183);
+    // L184: print(h.ordered())
     snakehead::list<snakehead::Int> ordered_1 = h->ordered();
-    SNK_CHECK(189);
+    SNK_CHECK(184);
     snakehead::print(ordered_1);
-    SNK_CHECK(189);
+    SNK_CHECK(184);
     snakehead::shadow::safe_point();
     h->fill();
-    SNK_CHECK(190);
-    // L191: print(h.greatest())
+    SNK_CHECK(185);
+    // L186: print(h.greatest())
     snakehead::Int greatest_1 = h->greatest();
-    SNK_CHECK(191);
+    SNK_CHECK(186);
     snakehead::print(greatest_1);
-    SNK_CHECK(191);
+    SNK_CHECK(186);
     snakehead::shadow::safe_point();
     h->fill();
-    SNK_CHECK(192);
-    // L193: print(h.least())
+    SNK_CHECK(187);
+    // L188: print(h.least())
     snakehead::Int least_1 = h->least();
-    SNK_CHECK(193);
+    SNK_CHECK(188);
     snakehead::print(least_1);
-    SNK_CHECK(193);
+    SNK_CHECK(188);
     snakehead::shadow::safe_point();
     h->fill();
-    SNK_CHECK(194);
-    // L195: print(h.greatest_or(Cell(99)))
+    SNK_CHECK(189);
+    // L190: print(h.greatest_or(Cell(99)))
     Cell* cell_1 = snakehead::init_rooted(snakehead::make<Cell>(), 99);
     snakehead::shadow::root<1>(snk_roots_, cell_1);
-    SNK_CHECK(195);
+    SNK_CHECK(190);
     snakehead::shadow::safe_point();
     snakehead::Int greatest_or_1 = h->greatest_or(cell_1);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(195);
+    SNK_CHECK(190);
     snakehead::print(greatest_or_1);
-    SNK_CHECK(195);
+    SNK_CHECK(190);
     snakehead::shadow::safe_point();
     h->fill();
-    SNK_CHECK(196);
-    // L197: print(h.least_or(Cell(99)))
+    SNK_CHECK(191);
+    // L192: print(h.least_or(Cell(99)))
     Cell* cell_2 = snakehead::init_rooted(snakehead::make<Cell>(), 99);
     snakehead::shadow::root<2>(snk_roots_, cell_2);
-    SNK_CHECK(197);
+    SNK_CHECK(192);
     snakehead::shadow::safe_point();
     snakehead::Int least_or_1 = h->least_or(cell_2);
     snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(197);
+    SNK_CHECK(192);
     snakehead::print(least_or_1);
-    SNK_CHECK(197);
+    SNK_CHECK(192);
     snakehead::shadow::safe_point();
     h->fill();
-    SNK_CHECK(198);
-    // L199: print(of_another(h))
+    SNK_CHECK(193);
+    // L194: print(of_another(h))
     snakehead::list<snakehead::Int> of_another_1 = ::snk::loop_field_replaced::of_another(h);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(199);
+    SNK_CHECK(194);
     snakehead::print(of_another_1);
-    SNK_CHECK(199);
+    SNK_CHECK(194);
     snakehead::shadow::safe_point();
 }
 
@@ -1202,7 +1217,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::loop_field_replaced::main();
-    SNK_CHECK(202);
+    SNK_CHECK(197);
     snakehead::shadow::safe_point();
 }
 

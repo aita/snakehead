@@ -26,15 +26,17 @@ Holder.total: may raise AssertionError, ValueError; may allocate: line 110 alloc
 Holder.some: may raise AssertionError, ValueError; may allocate: line 113 calls Holder.drop, which allocates a list (line 31)
 Holder.every: may raise AssertionError, ValueError; may allocate: line 116 calls Holder.drop, which allocates a list (line 31)
 Holder.length: may raise AssertionError, ValueError; may allocate: line 119 allocates a list
-Holder.mapped: may raise AssertionError, ValueError; may allocate: line 122 allocates a list
-Holder.ordered: may raise AssertionError, ValueError; may allocate: line 125 allocates a list
-Holder.greatest: may raise AssertionError, ValueError; may allocate: line 128 makes a function value, which allocates
-Holder.least: may raise AssertionError, ValueError; may allocate: line 131 makes a function value, which allocates
-Holder.greatest_or: may raise AssertionError, ValueError; may allocate: line 134 makes a function value, which allocates
-Holder.least_or: may raise AssertionError, ValueError; may allocate: line 137 makes a function value, which allocates
-of_another: may raise AssertionError, ValueError; may allocate: line 141 allocates a list
-main: may raise AssertionError, ValueError, RuntimeError; may allocate: line 148 allocates a Holder object (it escapes: passed to Holder.mapped, which keeps it at line 187)
-$init: may raise AssertionError, ValueError, RuntimeError; may allocate: line 202 calls main, which allocates a Holder object (it escapes: passed to Holder.mapped, which keeps it at line 187) (line 148)
-$start: may raise AssertionError, ValueError, RuntimeError; may allocate: line 3 calls $init, which calls main, which allocates a Holder object (it escapes: passed to Holder.mapped, which keeps it at line 187) (line 148)
+Holder.ordered: may raise AssertionError, ValueError; may allocate: line 122 allocates a list
+Holder.greatest: may raise AssertionError, ValueError; may allocate: line 125 makes a function value, which allocates
+Holder.least: may raise AssertionError, ValueError; may allocate: line 128 makes a function value, which allocates
+Holder.greatest_or: may raise AssertionError, ValueError; may allocate: line 131 makes a function value, which allocates
+Holder.least_or: may raise AssertionError, ValueError; may allocate: line 134 makes a function value, which allocates
+of_another: may raise AssertionError, ValueError; may allocate: line 138 allocates a list
+main: may raise AssertionError, ValueError, RuntimeError; may allocate: line 145 allocates a Holder object (it escapes: passed to Holder.ordered, which keeps it at line 184)
+$init: may raise AssertionError, ValueError, RuntimeError; may allocate: line 197 calls main, which allocates a Holder object (it escapes: passed to Holder.ordered, which keeps it at line 184) (line 145)
+$start: may raise AssertionError, ValueError, RuntimeError; may allocate: line 3 calls $init, which calls main, which allocates a Holder object (it escapes: passed to Holder.ordered, which keeps it at line 184) (line 145)
+lambda (line 122): may raise AssertionError, ValueError; may allocate: line 122 calls Holder.drop, which allocates a list (line 31)
+lambda (line 125): may raise AssertionError, ValueError; may allocate: line 125 calls Holder.drop, which allocates a list (line 31)
+lambda (line 128): may raise AssertionError, ValueError; may allocate: line 128 calls Holder.drop, which allocates a list (line 31)
 lambda (line 131): may raise AssertionError, ValueError; may allocate: line 131 calls Holder.drop, which allocates a list (line 31)
-lambda (line 137): may raise AssertionError, ValueError; may allocate: line 137 calls Holder.drop, which allocates a list (line 31)
+lambda (line 134): may raise AssertionError, ValueError; may allocate: line 134 calls Holder.drop, which allocates a list (line 31)
