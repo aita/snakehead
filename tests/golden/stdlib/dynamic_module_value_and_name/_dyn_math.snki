@@ -1,0 +1,5 @@
+snakehead-interface 1
+module _dyn_math (../../stdlib/_dyn_math.py)
+imports math
+def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate
+cpp-interface bbd5686b78eaf53806e33e0268f312b9
