@@ -241,6 +241,7 @@ class InForce:
     def __init__(self) -> None:
         self.names: Names | None = None
         self.locals: dict[str, str] = {}
+        self.unions: dict[str, str] = {}  # the long unions of the module that have names (name_unions), by their text in full
 
 
 in_force = InForce()
@@ -268,9 +269,39 @@ def respell(text: str) -> str:
     return respell_part(text[:i]) + optionals(text[i + 1 : j]) + rest
 
 
+# -- names for long unions ---------------------------------------------------------------------
+
+MANY: Final = 8
+
+
+def long_union(text: str, i: int) -> int:
+    """The end of the union of many members that starts at i, or 0."""
+    args = type_args(text, i + len(OPTIONAL_OPEN))
+    return args.close + 1 if args is not None and len(args.commas) >= MANY else 0
+
+
+def with_unions(text: str) -> str:
+    unions = in_force.unions
+    if not unions:
+        return text
+    out: list[str] = []
+    last = 0
+    i = text.find(OPTIONAL_OPEN)
+    while i >= 0:
+        stop = long_union(text, i)
+        name = unions.get(text[i:stop]) if stop > 0 else None
+        if name is not None:
+            out.append(text[last:i] + name)
+            last = stop
+            i = text.find(OPTIONAL_OPEN, stop)
+        else:
+            i = text.find(OPTIONAL_OPEN, i + len(OPTIONAL_OPEN))
+    return "".join(out) + text[last:] if last > 0 else text
+
+
 def respell_part(text: str) -> str:
-    text = optionals(text)
     s = in_force.names
+    text = optionals(text if s is None else with_unions(text))
     renamed = in_force.locals
     if s is None and not renamed:
         return text
@@ -435,12 +466,13 @@ class Found:
                 pass
 
     def func(self, f: Func, bodies: bool) -> None:
+        if bodies:
+            self.text(f.prefix)
         self.text(f.ret)
         self.text(f.name)
         for p in f.params:
             self.text(p)
         if bodies:
-            self.text(f.prefix)
             for m in f.inits:
                 self.text(m.name)
                 self.expr(m.value)
@@ -484,6 +516,92 @@ def of_decls(ds: list[Decl], bodies: bool) -> Found:
     for d in ds:
         found.decl(d, bodies)
     return found
+
+
+class UnionUses(Found):
+    """The unions of many members that a file writes, the outer ones first, and how often."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.uses: dict[str, int] = {}
+
+    def text(self, text: str) -> None:
+        i = text.find(OPTIONAL_OPEN)
+        while i >= 0:
+            stop = long_union(text, i)
+            if stop > 0:
+                u = text[i:stop]
+                if u in self.uses:
+                    self.uses[u] += 1
+                elif u not in in_force.unions:
+                    self.uses[u] = 1
+                self.text(u[1:])
+                i = text.find(OPTIONAL_OPEN, stop)
+            else:
+                i = text.find(OPTIONAL_OPEN, i + len(OPTIONAL_OPEN))
+
+
+SOURCE_UNION: Final = "snk_union_s"
+LEAST: Final = 8
+KNOWN: Final[set[str]] = {"std", "const", "void", "bool", "double"}
+
+
+def own_structs(ds: list[Decl], out: set[str]) -> None:
+    for d in ds:
+        match d:
+            case DStruct(_, name) if name != "" and all(ident_char(c) for c in name):
+                out.add(name)
+            case DNamespace(_, _, inner):
+                own_structs(inner, out)
+            case _:
+                pass
+
+
+def union_names(prefix: str, f: File, structs: set[str]) -> list[Decl]:
+    found = UnionUses()
+    for d in f.decls:
+        found.decl(d, True)
+    out: list[Decl] = []
+    declared: set[str] = set()
+    n = 0
+    for u, uses in found.uses.items():
+        if uses < LEAST:
+            continue
+        # the module's own classes it has; one with another name of the module's own is written out
+        names = [u[w.start : w.end] for w in words_of(u) if w.kind == FREE]
+        mine = [x for x in names if not ("0" <= x[0] <= "9" or x in KNOWN)]
+        if not all(x in structs for x in mine):
+            continue
+        n += 1
+        in_force.unions[u] = f"{prefix}{n}"
+        for x in mine:
+            if x not in declared:
+                declared.add(x)
+                out.append(DText(f"struct {x};"))
+        out.append(DText(f"using {prefix}{n} = {FULL_FROM}{u}{FULL_TO};"))
+    return out
+
+
+@dataclass
+class UnionNames:
+    header: list[Decl]
+    source: list[Decl]
+
+
+def name_unions(two: "TwoFiles") -> UnionNames:
+    """The unions of many members that a module's header writes often, and those its source does: their definitions, for each."""
+    in_force.unions.clear()
+    structs: set[str] = set()
+    own_structs(two.header.decls, structs)
+    header = union_names("snk_union_", two.header, structs)
+    return UnionNames(header, union_names(SOURCE_UNION, two.source, structs))
+
+
+def forget_source_unions() -> None:
+    """Once the source is printed, for the header, which has none of its."""
+    for u, name in list(in_force.unions.items()):
+        if name.startswith(SOURCE_UNION):
+            del in_force.unions[u]
 
 
 def class_bases(ds: list[Decl], out: list[str]) -> None:
