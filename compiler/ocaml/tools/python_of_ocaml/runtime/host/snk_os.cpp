@@ -42,6 +42,15 @@ extern "C" int snakehead_shvm_main(int argc, char** argv, int own);   // (runtim
 
 namespace snk_os {
 namespace {
+// The collector waits for more garbage than in other programs: a compiler keeps much of what it makes, and ends soon
+void wait_longer() noexcept
+{
+    snakehead::gc::Settings s = snakehead::gc::settings();
+    const char* const mib = std::getenv("SNK_OS_WAIT");
+    s.small_heap_wait = std::uint64_t(mib != nullptr ? std::atoi(mib) : 256) << 20;
+    snakehead::gc::set_settings(s);
+}
+
 // Runs the register VM where the arguments are its: EXE --as-vm IMAGE..., or a link to EXE that is named shvm
 bool as_vm([[maybe_unused]] int argc, [[maybe_unused]] char** argv, [[maybe_unused]] int& code)
 {
@@ -294,6 +303,7 @@ struct Start {
 void* begin(void* p)
 {
     Start& s = *static_cast<Start*>(p);
+    wait_longer();
     s.code = snakehead::run_main(s.entry, s.argc, s.argv);
     return nullptr;
 }
@@ -663,6 +673,7 @@ struct Start {
 DWORD WINAPI begin(void* p)
 {
     Start& s = *static_cast<Start*>(p);
+    wait_longer();
     s.code = snakehead::run_main(s.entry, s.argc, s.argv);
     return 0;
 }

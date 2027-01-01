@@ -1655,6 +1655,7 @@ struct Settings {
     std::uint32_t slice_larges = 32;     /* large objects swept (kept or freed into the spares) in a slice (at least 1) */
     std::uint32_t slice_frees = 2;       /* freed large objects given back to the system in a slice (at least 1) */
     std::uint32_t log_entries = 1 << 20; /* the most entries the barrier's log holds (at least 1; rounded up to whole chunks) */
+    std::uint64_t small_heap_wait = std::uint64_t{64} << 20; /* the most bytes that a mark of the program's own heap waits for past its pace (docs/memory.md) */
 };
 
 Settings settings() noexcept;
