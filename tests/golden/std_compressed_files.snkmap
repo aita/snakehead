@@ -4576,34 +4576,34 @@ file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 356 198 if k == len(parts) - 1:
 357 199 return i < len(names)
 359 200 for j in range(i, len(names)):
-371 202 if not (j == i + 1 and not names[i]) and match_from(names, j, parts, k + 1):
-381 203 return True
-386 204 return False
-391 205 if i >= len(names) or (part.some and not names[i]) or not part.pattern.matches(names[i]):
-409 206 return False
-411 207 i += 1
-412 208 k += 1
-414 209 return i == len(names)
-419 212 def match_parts(path: str, pattern: str, sep: str, fold: bool, recursive: bool) -> bool:
-427 214 return match_from(path.split(sep), 0, [Segment(p, fold, recursive) for p in pattern.split(sep)], 0)
-441 14 ANY = 0       # ?
-444 15 STAR = 1      # *
-445 16 LITERAL = 2   # a character
-446 17 SET = 3       # [seq]
-447 18 NOT = 4       # [!seq]
-448 19 NEVER = 5     # [seq] with nothing in it, as [b-a]
-450 220 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
-455 14 ANY = 0       # ?
-g 544
-545 14 ANY = 0       # ?
-g 555
-556 14 ANY = 0       # ?
-g 582
-583 14 ANY = 0       # ?
-g 588
-589 14 ANY = 0       # ?
-g 622
-623 14 ANY = 0       # ?
+370 202 if not (j == i + 1 and not names[i]) and match_from(names, j, parts, k + 1):
+380 203 return True
+385 204 return False
+390 205 if i >= len(names) or (part.some and not names[i]) or not part.pattern.matches(names[i]):
+408 206 return False
+410 207 i += 1
+411 208 k += 1
+413 209 return i == len(names)
+418 212 def match_parts(path: str, pattern: str, sep: str, fold: bool, recursive: bool) -> bool:
+426 214 return match_from(path.split(sep), 0, [Segment(p, fold, recursive) for p in pattern.split(sep)], 0)
+440 14 ANY = 0       # ?
+443 15 STAR = 1      # *
+444 16 LITERAL = 2   # a character
+445 17 SET = 3       # [seq]
+446 18 NOT = 4       # [!seq]
+447 19 NEVER = 5     # [seq] with nothing in it, as [b-a]
+449 220 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
+454 14 ANY = 0       # ?
+g 543
+544 14 ANY = 0       # ?
+g 554
+555 14 ANY = 0       # ?
+g 581
+582 14 ANY = 0       # ?
+g 587
+588 14 ANY = 0       # ?
+g 621
+622 14 ANY = 0       # ?
 file fnmatch.cppm ../../stdlib/fnmatch.py
 file fnmatch.impl.cpp ../../stdlib/fnmatch.py
 36 2 """Filename matching with shell patterns.

@@ -177,10 +177,9 @@ void work(Any make, Any out_, Any at)
     Any i = py::dyn::unbound();
     total = py::box(Int(0));  SNK_GC_WITH(make, out_, at, total, i);
             SNK_ROOTS(make, out_, at, total);
-    for (std::int64_t _dyn_i_65_4 = 0; _dyn_i_65_4 < 4000; ) {  SNK_GC_WITH(i);
-        SNK_REQUIRE(SNK_POLLED_WITH(i), 65);
+    for (std::int64_t _dyn_i_65_4 = 0; _dyn_i_65_4 < 4000; ) {  SNK_GC_POLL(65);
         const std::int64_t _dyn_i_65_4_end_1 = py::range_block_end(_dyn_i_65_4, 4000, 1);
-        for (; _dyn_i_65_4 < _dyn_i_65_4_end_1; _dyn_i_65_4++) {  SNK_GC_WITH(i);
+        for (; _dyn_i_65_4 < _dyn_i_65_4_end_1; _dyn_i_65_4++) {  SNK_GC();
             i = py::box(Int(_dyn_i_65_4));
             // L66: total += visit(make(5))
             Any tmp_1 = py::dyn::call(make, {py::box(Int(5))});  SNK_CHECK(66);
@@ -227,12 +226,12 @@ void main()
             SNK_DROP(makers);
     list<::snk::threading::Thread*> threads = comp;  SNK_KEEP(threads); SNK_DROP(comp);
     ::snk::threading::Thread* t = nullptr;
-    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_GC_WITH(t, t_item_1);
+    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_GC_WITH(t_item_1);
         t = t_item_1;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 74);
         t->start();  SNK_CHECK(75);
     }
-    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_GC_WITH(t, t_item_2);
+    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_GC_WITH(t_item_2);
         t = t_item_2;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 76);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(77);

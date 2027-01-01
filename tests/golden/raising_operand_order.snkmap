@@ -40,29 +40,29 @@ f 36 40 11 show
 332 47 if k == 27: return str(max(xs[90], tick("a")))
 341 48 if k == 28: return strs(f"{n:c}", str(tick("a")))
 350 49 if k == 29: return strs(b"\xff".decode(), str(tick("a")))
-358 50 if k == 30: return strs(s.split("")[0], str(tick("a")))
-366 51 if k == 31: return str(xs[tick("a"):z:z]) + str(tick("b"))
-378 52 if k == 32: return show(round(n * 1.0), tick("a"), 1)
-391 53 if k == 33: return str([n * 1.5, float(tick("a"))])
-399 54 if k == 34: return str(pow(3, -1, z) + tick("a"))
-408 55 if k == 35: return str(sum([1.5], n * 1.0) + tick("a"))
-418 56 if k == 36: return str(-(n / 2) - tick("a"))
-426 57 if k == 37: return str(divmod(5, z)[0] + tick("a"))
-436 58 if k == 38: return strs("%d" % xs[90], str(tick("a")))
-447 59 if k == 39: return strs(s.center(n), str(tick("a")))
-454 60 return "?"
-f 51 455 19 attempt
-458 63 def main() -> None:
-462 64 for k in range(40):
-465 65 LOG.clear()
-467 66 try:
-469 67 r = attempt(k, 10**400 + 99, 0, [1, 2], "abc", {"a": 1}, b"xy")
-l 468 482
-484 69 r = type(e).__name__
-l 484 485
-486 70 print(k, r[:60], LOG)
-f 459 489 63 main
-492 3 LOG: list[str] = []
-498 73 main()
-f 493 499 1 <module>
-503 3 LOG: list[str] = []
+357 50 if k == 30: return strs(s.split("")[0], str(tick("a")))
+365 51 if k == 31: return str(xs[tick("a"):z:z]) + str(tick("b"))
+375 52 if k == 32: return show(round(n * 1.0), tick("a"), 1)
+387 53 if k == 33: return str([n * 1.5, float(tick("a"))])
+395 54 if k == 34: return str(pow(3, -1, z) + tick("a"))
+402 55 if k == 35: return str(sum([1.5], n * 1.0) + tick("a"))
+412 56 if k == 36: return str(-(n / 2) - tick("a"))
+420 57 if k == 37: return str(divmod(5, z)[0] + tick("a"))
+428 58 if k == 38: return strs("%d" % xs[90], str(tick("a")))
+439 59 if k == 39: return strs(s.center(n), str(tick("a")))
+446 60 return "?"
+f 51 447 19 attempt
+450 63 def main() -> None:
+454 64 for k in range(40):
+457 65 LOG.clear()
+459 66 try:
+461 67 r = attempt(k, 10**400 + 99, 0, [1, 2], "abc", {"a": 1}, b"xy")
+l 460 474
+476 69 r = type(e).__name__
+l 476 477
+478 70 print(k, r[:60], LOG)
+f 451 481 63 main
+484 3 LOG: list[str] = []
+490 73 main()
+f 485 491 1 <module>
+495 3 LOG: list[str] = []

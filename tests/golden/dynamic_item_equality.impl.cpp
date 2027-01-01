@@ -83,7 +83,7 @@ SNK_SMALL bool K::eq_(Any other)
     Any snk_u = this->x;
     Any value_1;  SNK_ROOTS(other, snk_u);
     if (py::any_is_object<K>(other)) {
-        K* tmp_1 = py::unbox_object<K>(other, nullptr);  SNK_CHECK(17); SNK_GC_WITH(value_1, tmp_1);
+        K* tmp_1 = py::unbox_object<K>(other, nullptr);  SNK_CHECK(17); SNK_GC_WITH(tmp_1);
         value_1 = tmp_1->x;
     } else {
         value_1 = other;

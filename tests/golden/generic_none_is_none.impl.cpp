@@ -39,7 +39,7 @@ SNK_SMALL str told(Optional<Int> a)
     if (a == none) {
         value_1 = "none";
     } else {  SNK_ROOTS(a);
-        str tmp_1 = py::to_str(*a);  SNK_DROP(a); SNK_CHECK(109); SNK_GC_WITH(value_1, tmp_1);
+        str tmp_1 = py::to_str(*a);  SNK_DROP(a); SNK_CHECK(109); SNK_GC_WITH(tmp_1);
         value_1 = tmp_1;
     }
     return value_1;

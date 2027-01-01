@@ -93,7 +93,7 @@ str narrowed()
     if (x == none) {
         value_1 = "none";
     } else {
-        str tmp_2 = py::to_str(*x + 1);  SNK_CHECK(36); SNK_GC_WITH(value_1, tmp_2);
+        str tmp_2 = py::to_str(*x + 1);  SNK_CHECK(36); SNK_GC_WITH(tmp_2);
         value_1 = tmp_2;
     }
     return value_1;

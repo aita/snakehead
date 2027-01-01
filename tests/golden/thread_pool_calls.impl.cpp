@@ -153,7 +153,7 @@ Int deep(::snk::concurrent::futures::thread::ThreadPoolExecutor* ex, Int n)
         ::snk::concurrent::futures::_base::Future<Int>* part_pool_result =
                 ::snk::concurrent::futures::thread::_submit2<::snk::concurrent::futures::thread::ThreadPoolExecutor*,
                 Int, Int>(part_pool, thread_pool_calls::deep, ex, n - 1);
-                SNK_KEEP(part_pool_result); SNK_DROP(n); SNK_CHECK(31); SNK_GC_WITH(value_1);
+                SNK_KEEP(part_pool_result); SNK_DROP(n); SNK_CHECK_GC(31);
         Int result_1 = part_pool_result->result(Optional<double>{py::nothing});  SNK_CHECK(31);
         value_1 = 1 + result_1;
     }

@@ -93,7 +93,7 @@ str n(Any o)
         Int tmp_5 = py::len(tmp_4);  SNK_KEEP(tmp_5);
         Int value_1;
         if (py::any_is_int(first)) {
-            Int tmp_6 = py::unbox_int(first, nullptr);  SNK_CHECK(35); SNK_GC_WITH(value_1, tmp_6);
+            Int tmp_6 = py::unbox_int(first, nullptr);  SNK_CHECK(35); SNK_GC_WITH(tmp_6);
             value_1 = tmp_6;
         } else {
             value_1 = Int(-1);

@@ -89,7 +89,7 @@ Int Chain::length()
     if (nxt == none) {
         value_1 = Int(1);
     } else {
-        Int length_1 = nxt->length();  SNK_CHECK(62); SNK_GC_WITH(value_1, length_1);
+        Int length_1 = nxt->length();  SNK_CHECK(62); SNK_GC_WITH(length_1);
         value_1 = 1 + length_1;
     }
     return value_1;

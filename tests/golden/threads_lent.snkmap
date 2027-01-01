@@ -429,27 +429,25 @@ f 516 524 77 work
 555 88 GO.wait()
 556 89 look(TABLE, ROUNDS)
 560 90 for _ in range(ROUNDS * 3):
-573 91 GO.wait()
-578 90 for _ in range(ROUNDS * 3):
-581 91 GO.wait()
-586 92 for t in threads:
-589 93 t.join()
-592 94 print(sum(TABLE.items), 3 * ROUNDS * CHANGES)
-595 95 print(sum(TABLE.counts.values()), len(TABLE.log), len(TABLE.seen), sorted(TABLE.names.values()))
-602 96 print([len(xs) for xs in LISTS], [sum(xs) for xs in LISTS])
-622 97 print(WRONG)
-623 99 TABLE.items[0] = 7
-624 100 TABLE.log.clear()
-625 101 TABLE.log.append(1)
-627 102 print(TABLE.items[0], TABLE.log, len(TABLE.seen))
-f 528 632 84 main
-635 2 """Containers that one thread keeps changing, whose lock it is lent (docs/design/threads-gc.md section 14), and that others
-641 6 ROUNDS = 6
-642 7 CHANGES = 1500
-645 21 TABLE = Table()
-647 22 WRONG: list[str] = []
-649 23 GO = threading.Barrier(4)
-655 74 LISTS: list[list[int]] = [[], [], []]
-659 105 main()
-f 636 660 1 <module>
-664 2 """Containers that one thread keeps changing, whose lock it is lent (docs/design/threads-gc.md section 14), and that others
+572 91 GO.wait()
+584 92 for t in threads:
+587 93 t.join()
+590 94 print(sum(TABLE.items), 3 * ROUNDS * CHANGES)
+593 95 print(sum(TABLE.counts.values()), len(TABLE.log), len(TABLE.seen), sorted(TABLE.names.values()))
+600 96 print([len(xs) for xs in LISTS], [sum(xs) for xs in LISTS])
+620 97 print(WRONG)
+621 99 TABLE.items[0] = 7
+622 100 TABLE.log.clear()
+623 101 TABLE.log.append(1)
+625 102 print(TABLE.items[0], TABLE.log, len(TABLE.seen))
+f 528 630 84 main
+633 2 """Containers that one thread keeps changing, whose lock it is lent (docs/design/threads-gc.md section 14), and that others
+639 6 ROUNDS = 6
+640 7 CHANGES = 1500
+643 21 TABLE = Table()
+645 22 WRONG: list[str] = []
+647 23 GO = threading.Barrier(4)
+653 74 LISTS: list[list[int]] = [[], [], []]
+657 105 main()
+f 634 658 1 <module>
+662 2 """Containers that one thread keeps changing, whose lock it is lent (docs/design/threads-gc.md section 14), and that others

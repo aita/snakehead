@@ -130,7 +130,7 @@ SNK_SMALL std::variant<bytes, str> flip(std::variant<bytes, str> x)
 
     if (x.index() == 1) {
         // L35: return x.encode()
-        bytes tmp_1 = py::encode_utf8(*std::get_if<1>(&x));  SNK_CHECK(35); SNK_GC_WITH(x, tmp_1);
+        bytes tmp_1 = py::encode_utf8(*std::get_if<1>(&x));  SNK_CHECK(35); SNK_GC_WITH(tmp_1);
         return std::variant<bytes, str>{std::in_place_index<0>, tmp_1};
     }
             SNK_ROOTS(x);
@@ -174,8 +174,7 @@ SNK_SMALL Optional<bytes> optional(std::int64_t n)
     if (n == 0) {
         value_1 = Optional<bytes>{py::nothing};
     } else {
-        bytes tmp_1 = bytes::of_ints(list<Int>{64 + n});
-                SNK_CHECK(56); SNK_GC_WITH(value_1, tmp_1);
+        bytes tmp_1 = bytes::of_ints(list<Int>{64 + n});  SNK_CHECK(56); SNK_GC_WITH(tmp_1);
         value_1 = Optional<bytes>{py::some, tmp_1};
     }
     return value_1;

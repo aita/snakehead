@@ -55,9 +55,9 @@ V* V::operator+(Any o)
     list<V*> value_2 = py::unset<list<V*>>();
     if (and_1) {
         list<V*> comp = list<V*>::to_fill();  SNK_KEEP(comp);
-        for (std::int64_t i = 0; i < 3; ) {  SNK_GC_WITH(value_2); SNK_POLL(11);
+        for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(11);
             const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(value_2);
+            for (; i < i_end_1; i++) {  SNK_GC();
                 V* v_1 = py::init_rooted(py::make<V>(), py::box(Int(0)));  SNK_CHECK(11);
                 comp.append(v_1);
             }

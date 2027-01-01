@@ -250,13 +250,13 @@ str nested(std::variant<Int, str, std::monostate> v, Optional<Int> w)
             if (w == none) {  SNK_ROOTS(w);
                 // L120: return f"positive {n}, no w"
                 str value_1 = py::format("positive ", n, ", no w");
-                        SNK_DROP(w); SNK_CHECK(120); SNK_GC_WITH(v, value_1);
+                        SNK_DROP(w); SNK_CHECK(120); SNK_GC_WITH(value_1);
                 return value_1;
             } else {
                 Int m = *w;  SNK_ROOTS(w);
                 // L122: return f"positive {n}, w {m}"
                 str value_2 = py::format("positive ", n, ", w ", m);
-                        SNK_DROP(w); SNK_CHECK(122); SNK_GC_WITH(v, value_2);
+                        SNK_DROP(w); SNK_CHECK(122); SNK_GC_WITH(value_2);
                 return value_2;
             }
         }

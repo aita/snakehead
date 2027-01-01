@@ -363,8 +363,7 @@ bool match_from(list<str> names, Int i, list<Segment*> parts, Int k)
             {
                 Int j;  SNK_KEEP(j);
                 for (; j_range_1.next(j); ) {
-                            SNK_KEEP(j); SNK_KEEP_MOVED(j_range_1); SNK_GC_WITH(part);
-                            SNK_POLL(200);
+                            SNK_KEEP(j); SNK_KEEP_MOVED(j_range_1); SNK_GC_POLL(200);
                     // L202: if not (j == i + 1 and not names[i]) and match_from(names, j, parts, k
                     //         + 1):
                     //           return True

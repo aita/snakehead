@@ -82,16 +82,15 @@ void main()
     list<::snk::threading::Thread*> threads{thread_1, thread_2};
             SNK_KEEP(threads); SNK_DROP(thread_1);
     ::snk::threading::Thread* t = nullptr;
-    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_GC_WITH(t, t_item_1);
+    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_GC_WITH(t_item_1);
         t = t_item_1;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 26);
         t->start();  SNK_CHECK(27);
     }
     set<Int> seen;  SNK_KEEP(seen);
-    for (std::int64_t _ = 0; _ < 200000; ) {  SNK_GC_WITH(t);
-        SNK_REQUIRE(SNK_POLLED_WITH(t), 29);
+    for (std::int64_t _ = 0; _ < 200000; ) {  SNK_GC_POLL(29);
         const std::int64_t _end_1 = py::range_block_end(_, 200000, 1);
-        for (; _ < _end_1; _++) {  SNK_GC_WITH(t);
+        for (; _ < _end_1; _++) {  SNK_GC();
             // L30: seen.add(int.from_bytes(b[o : o + 4], "little"))
             Int tmp_1 = py::int_from_bytes(b.slice(py::load(o->value), py::load(o->value) + 4),
                     "little", false);  SNK_CHECK(30);
@@ -144,7 +143,7 @@ void main()
     }
             SNK_DROP(o);
     py::store(going->value, false);  SNK_DROP(going);
-    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_GC_WITH(t, t_item_2);
+    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_GC_WITH(t_item_2);
         t = t_item_2;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 38);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(39);

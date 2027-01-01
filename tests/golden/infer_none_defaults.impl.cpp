@@ -64,8 +64,7 @@ Int fib(std::int64_t n, Optional<dict<Int, Int>> memo)
     if (n < 2) {
         value_1 = py::small(n);
     } else {
-        Int fib_1 = infer_none_defaults::fib(n - 1, memo);
-                SNK_KEEP(fib_1); SNK_CHECK(10); SNK_GC_WITH(value_1);
+        Int fib_1 = infer_none_defaults::fib(n - 1, memo);  SNK_KEEP(fib_1); SNK_CHECK_GC(10);
         Int fib_2 = infer_none_defaults::fib(n - 2, memo);  SNK_CHECK(10);
         value_1 = fib_1 + fib_2;
     }

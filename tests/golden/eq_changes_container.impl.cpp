@@ -124,36 +124,35 @@ str attempt(std::int64_t k)
     list<Item*> ys = comp;
     if (k == 0) {  SNK_ROOTS(xs);
         // L47: return str(Item(4) in xs)
-        bool tmp_1 = py::py_contains(xs, py::init(py::make<Item>(), 4));
-                SNK_CHECK(47); SNK_GC_WITH(comp);
+        bool tmp_1 = py::py_contains(xs, py::init(py::make<Item>(), 4));  SNK_CHECK_GC(47);
         return py::to_str(tmp_1);
     }
     if (k == 1) {  SNK_ROOTS(xs);
         // L49: return str(xs.index(Item(4)))
         Int tmp_2 = py::py_index(xs, py::init(py::make<Item>(), 4));
-                SNK_CHECK(49); SNK_GC_WITH(comp, tmp_2);
-        str tmp_3 = py::to_str(tmp_2);  SNK_CHECK(49); SNK_GC_WITH(comp, tmp_3);
+                SNK_CHECK(49); SNK_GC_WITH(tmp_2);
+        str tmp_3 = py::to_str(tmp_2);  SNK_CHECK(49); SNK_GC_WITH(tmp_3);
         return tmp_3;
     }
     if (k == 2) {  SNK_ROOTS(xs);
         // L51: return str(xs.count(Item(4)))
         Int tmp_4 = py::py_count(xs, py::init(py::make<Item>(), 4));
-                SNK_CHECK(51); SNK_GC_WITH(comp, tmp_4);
-        str tmp_5 = py::to_str(tmp_4);  SNK_CHECK(51); SNK_GC_WITH(comp, tmp_5);
+                SNK_CHECK(51); SNK_GC_WITH(tmp_4);
+        str tmp_5 = py::to_str(tmp_4);  SNK_CHECK(51); SNK_GC_WITH(tmp_5);
         return tmp_5;
     }
     if (k == 3) {  SNK_ROOTS(xs);
-        py::py_remove(xs, py::init(py::make<Item>(), 4));  SNK_CHECK(53); SNK_GC_WITH(comp);
+        py::py_remove(xs, py::init(py::make<Item>(), 4));  SNK_CHECK_GC(53);
         return "removed";
     }
     if (k == 4) {
         // L56: return str(xs == ys)
-        bool value_1 = py::py_eq(xs, ys);  SNK_CHECK(56); SNK_GC_WITH(comp);
+        bool value_1 = py::py_eq(xs, ys);  SNK_CHECK_GC(56);
         return py::to_str(value_1);
     }
     if (k == 5) {
         // L58: return str(ys != xs)
-        bool value_2 = !py::py_eq(ys, xs);  SNK_CHECK(58); SNK_GC_WITH(comp);
+        bool value_2 = !py::py_eq(ys, xs);  SNK_CHECK_GC(58);
         return py::to_str(value_2);
     }
     if (k == 6) {
@@ -166,20 +165,19 @@ str attempt(std::int64_t k)
         }
         dict<Int, Item*> e = comp_2;
         // L61: return str(W.d == e)
-        bool value_3 = py::py_eq(eq_changes_container::W->d, e);  SNK_CHECK(61); SNK_GC_WITH(comp);
+        bool value_3 = py::py_eq(eq_changes_container::W->d, e);  SNK_CHECK_GC(61);
         return py::to_str(value_3);
     }
     if (k == 7) {  SNK_ROOTS(xs, ys);
         // L63: return str([xs, xs] == [ys, ys])
         bool value_4 = py::py_eq(list<list<Item*>>{xs, xs}, list<list<Item*>>{ys, ys});
-                SNK_CHECK(63); SNK_GC_WITH(comp);
+                SNK_CHECK_GC(63);
         return py::to_str(value_4);
     }
     if (k == 8) {  SNK_ROOTS(xs, ys);
         // L65: return str((1, xs) == (1, ys))
         bool value_5 = py::py_eq(std::pair<Int, list<Item*>>{1, xs},
-                std::pair<Int, list<Item*>>{1, ys});
-                SNK_DROP(ys); SNK_CHECK(65); SNK_GC_WITH(comp);
+                std::pair<Int, list<Item*>>{1, ys});  SNK_DROP(ys); SNK_CHECK_GC(65);
         return py::to_str(value_5);
     }
     if (k == 9) {  SNK_ROOTS(xs);

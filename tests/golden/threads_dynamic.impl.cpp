@@ -200,12 +200,12 @@ void main()
     list<::snk::threading::Thread*> ts = comp + comp_2;
             SNK_KEEP(ts); SNK_DROP(comp_2, comp); SNK_GC();
     ::snk::threading::Thread* t = nullptr;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t, t_item_1);
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t_item_1);
         t = t_item_1;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 53);
         t->start();  SNK_CHECK(54);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t, t_item_2);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t_item_2);
         t = t_item_2;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 55);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(56);

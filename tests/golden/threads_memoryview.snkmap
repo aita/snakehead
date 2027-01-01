@@ -582,14 +582,14 @@ f 73 100 11 total
 171 27 t.join()
 173 28 out = [0] * 4
 174 29 threads = [threading.Thread(target=total, args=(parts[k], out, k)) for k in range(4)]
-196 30 for t in threads:
-199 31 t.start()
-201 32 for t in threads:
-204 33 t.join()
-207 34 want = [bytes((i * (k + 1) + 2) & 255 for i in range(n)) for k in range(4)]
-229 35 print([parts[k] == want[k] for k in range(4)], out, len(data), data == b"".join(want))
-f 104 247 18 main
-250 1 """Threads that write and read the parts of one bytearray through views."""
-257 38 main()
-f 251 258 1 <module>
-262 1 """Threads that write and read the parts of one bytearray through views."""
+195 30 for t in threads:
+198 31 t.start()
+200 32 for t in threads:
+203 33 t.join()
+206 34 want = [bytes((i * (k + 1) + 2) & 255 for i in range(n)) for k in range(4)]
+228 35 print([parts[k] == want[k] for k in range(4)], out, len(data), data == b"".join(want))
+f 104 246 18 main
+249 1 """Threads that write and read the parts of one bytearray through views."""
+256 38 main()
+f 250 257 1 <module>
+261 1 """Threads that write and read the parts of one bytearray through views."""

@@ -142,7 +142,7 @@ Int held(Int x, Box* box)
     if (py::within<27>(a) && py::within<61>(total)) {
         std::int64_t a_2 = a;
         Int total_2 = total;
-        for (std::int64_t i_2 = 0; i_2 < 300; i_2++) {  SNK_GC_WITH(x, box, total, kept, total_2);
+        for (std::int64_t i_2 = 0; i_2 < 300; i_2++) {  SNK_GC_WITH(x, box, kept, total_2);
             kept.append(py::small(a_2 * a_2 + i_2));
             box->n = py::small(a_2 * i_2 - a_2 * a_2 - i_2);
             total_2 += py::mod64(i_2, 3) != 0 ? Int(a_2 * a_2 * i_2 + 1)

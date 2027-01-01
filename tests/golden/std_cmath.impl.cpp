@@ -259,11 +259,11 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
     SNK_DEF("<lambda>", 37, ::snk::snakehead_complex::complex*);
 
     // L37: 1 / z if z else z
-    ::snk::snakehead_complex::complex* value_1 = nullptr;
+    ::snk::snakehead_complex::complex* value_1;
     if (z->snk_u_ZuZubool_Zu()) {
         ::snk::snakehead_complex::complex* _rtruediv_1 =
                 z->snk_u_ZuZurtruediv_Zu(std::variant<double, Int>{std::in_place_index<1>, 1});
-                SNK_CHECK(37); SNK_GC_WITH(value_1, _rtruediv_1);
+                SNK_CHECK(37); SNK_GC_WITH(_rtruediv_1);
         value_1 = _rtruediv_1;
     } else {
         value_1 = z;
@@ -277,12 +277,12 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
     SNK_DEF("<lambda>", 38, ::snk::snakehead_complex::complex*);
 
     // L38: z ** (0.5 + 1j) if z else z
-    ::snk::snakehead_complex::complex* value_1 = nullptr;
+    ::snk::snakehead_complex::complex* value_1;
     if (z->snk_u_ZuZubool_Zu()) {  SNK_ROOTS(z, (::snk::snakehead_complex::complex*) _radd_1);
         ::snk::snakehead_complex::complex* _radd_1 =
                 ::snk::snakehead_complex::imaginary(1.0)->snk_u_ZuZuradd_Zu(
                 std::variant<double, Int>{std::in_place_index<0>, 0.5});
-                SNK_KEEP(_radd_1); SNK_CHECK(38); SNK_GC_WITH(value_1);
+                SNK_KEEP(_radd_1); SNK_CHECK_GC(38);
         ::snk::snakehead_complex::complex* _pow_1 =
                 z->snk_u_ZuZupow_Zu(std::variant<::snk::snakehead_complex::complex*, double, Int>{
                 std::in_place_index<0>, _radd_1});  SNK_CHECK(38);

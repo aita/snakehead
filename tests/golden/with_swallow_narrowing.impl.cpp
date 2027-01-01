@@ -100,7 +100,7 @@ str asserted(Optional<Int> v)
     if (v == none) {
         value_1 = "none";
     } else {
-        str tmp_1 = py::to_str(*v);  SNK_CHECK(36); SNK_GC_WITH(value_1, tmp_1);
+        str tmp_1 = py::to_str(*v);  SNK_CHECK(36); SNK_GC_WITH(tmp_1);
         value_1 = tmp_1;
     }
     return value_1;
@@ -127,7 +127,7 @@ str field(Node* x)
         value_1 = "none";
     } else {
         SNK_REQUIRE(py::holds_member<0>(x->n, "field 'n' of 'Node'", "int", "int|NoneType"), 43);
-        str tmp_1 = py::to_str(*x->n);  SNK_CHECK(43); SNK_GC_WITH(value_1, tmp_1);
+        str tmp_1 = py::to_str(*x->n);  SNK_CHECK(43); SNK_GC_WITH(tmp_1);
         value_1 = tmp_1;
     }
     return value_1;

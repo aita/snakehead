@@ -45,7 +45,7 @@ void main()
     if (py::len(from1_reduced) == 0) {
         Int reduce_1 = ::snk::functools::reduce<Int>(functools_reduce_initial::add,
                 py::iter_list(list<Int>::to_fill()), tuple_of<Int>());
-                SNK_CHECK(17); SNK_GC_WITH(value_1, reduce_1);
+                SNK_CHECK(17); SNK_GC_WITH(reduce_1);
         value_1 = reduce_1;
     } else {
         value_1 = from1_reduced.unchecked(0);
@@ -100,7 +100,7 @@ void main()
         if (py::len(from10_reduced) == 0) {
             Int reduce_2 = ::snk::functools::reduce<Int>(functools_reduce_initial::add,
                     py::iter_list(list<Int>::to_fill()), tuple_of<Int>());
-                    SNK_CHECK(23); SNK_GC_WITH(value_2, reduce_2);
+                    SNK_CHECK(23); SNK_GC_WITH(reduce_2);
             value_2 = reduce_2;
         } else {
             Int item_1{};

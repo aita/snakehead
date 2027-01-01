@@ -153,7 +153,7 @@ void main()
     }
     Int value_7;
     if (and_4) {
-        SNK_REQUIRE((py::attr_ok<Late, Base>(y, "extra")), 42);  SNK_GC_WITH(value_7);
+        SNK_REQUIRE((py::attr_ok<Late, Base>(y, "extra")), 42);  SNK_GC();
         Late* value_8 = py::narrowed_cast<Late, Base>(y);
         SNK_REQUIRE(py::field_set_ok(value_8, &Late::fields_set_, 0, "extra"), 42);
         value_7 = py::get_field(value_8, &Late::extra, &Late::fields_set_, 0, "extra");

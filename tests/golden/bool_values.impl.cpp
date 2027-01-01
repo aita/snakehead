@@ -98,7 +98,7 @@ str found(Named* n, Optional<str> s, Optional<Int> k)
         // L47: return n.label() + s.upper() + str(k + 1)
         str label_1 = n->label();  SNK_KEEP(label_1); SNK_CHECK(47);
         str value_1 = py::format(label_1, (*s).upper(), *k + 1);
-                SNK_DROP(label_1); SNK_CHECK(47); SNK_GC_WITH(n, value_1);
+                SNK_DROP(label_1); SNK_CHECK(47); SNK_GC_WITH(value_1);
         return value_1;
     }
     if (!py::truthy(s)) {  SNK_ROOTS(s, (str) label_2);

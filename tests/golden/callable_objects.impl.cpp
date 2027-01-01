@@ -90,7 +90,7 @@ SNK_SMALL Int either(std::variant<Add*, fn<Int(Int)>> g)
         value_1 = _call_1;
     } else {  SNK_ROOTS(g);
         Int result_1 = (*std::get_if<1>(&g))(Int(100));
-                SNK_DROP(g); SNK_CHECK(40); SNK_GC_WITH(value_1, result_1);
+                SNK_DROP(g); SNK_CHECK(40); SNK_GC_WITH(result_1);
         value_1 = result_1;
     }
     return value_1;

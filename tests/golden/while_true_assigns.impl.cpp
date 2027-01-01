@@ -29,7 +29,7 @@ Int halve(Int n)
     SNK_DEF("halve", 4, Int);
 
     Int x;
-    while (true) {  SNK_GC_WITH(n, x); SNK_POLL(5);
+    while (true) {  SNK_GC_WITH(n); SNK_POLL(5);
         x = n;
         if (n < 5) {
             break;
@@ -70,7 +70,7 @@ str nested(Int n)
     SNK_DEF("nested", 28, str);
 
     str text;  SNK_ROOTS(n);
-    while (true) {  SNK_GC_WITH(text); SNK_POLL(29);
+    while (true) {  SNK_GC_POLL(29);
         // L30: for i in range(n):
         //          if i == 3:
         //              break
@@ -83,8 +83,7 @@ str nested(Int n)
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
             Int i_big_1;
-            for (; i_range_1.next(i_big_1); ) {
-                        SNK_GC_WITH(text, i_range_1, i_big_1); SNK_POLL(30);
+            for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(i_range_1, i_big_1); SNK_POLL(30);
                 if (i_big_1 == 3) {
                     break;
                 }

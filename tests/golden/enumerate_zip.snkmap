@@ -79,33 +79,33 @@ f 290 316 51 start_cell
 439 82 for i, key in enumerate(d):
 446 83 print(i, key)
 448 84 for i, kv in enumerate(d.items()):
-459 85 print(i, kv)
-462 86 for i, n in enumerate(countdown(3)):
-474 87 print("got", i, n)
-480 90 for n, name in zip(countdown(5), names):
-489 91 print(n, name)
-l 484 491
-l 492 493
-495 92 print([i * s for i, s in enumerate(scores)])
-507 93 print({name: i for i, name in enumerate(names)})
-517 94 print(list(zip(names, scores)))
-535 95 print(list(enumerate(names, 1)))
-544 96 print(dict(zip(names, scores)))
-566 97 print(dict(enumerate(names)))
-576 98 print(sorted(set(zip([2, 1, 2], [0, 0, 0]))))
-595 99 print(sum(a * b for a, b in zip([1, 2, 3], [4, 5, 6])))
-615 100 it = zip(names, scores)
-619 101 print(next(it), next(it))
-625 102 for rest in it:
-627 103 print("rest", rest)
-630 104 e = enumerate(names)
-633 105 print(next(e))
-636 106 print(list(e))
-645 107 print(list(zip(names)))
-658 108 print(Grid().total())
-661 109 pairs = [(1, "a"), (2, "b")]
-663 110 nums, letters = [n for n, _ in pairs], [s for _, s in pairs]
-677 111 print(list(zip(nums, letters, nums)))
-700 112 closing()
-701 113 start_cell()
-f 320 702 64 main
+458 85 print(i, kv)
+461 86 for i, n in enumerate(countdown(3)):
+472 87 print("got", i, n)
+478 90 for n, name in zip(countdown(5), names):
+487 91 print(n, name)
+l 482 489
+l 490 491
+493 92 print([i * s for i, s in enumerate(scores)])
+505 93 print({name: i for i, name in enumerate(names)})
+515 94 print(list(zip(names, scores)))
+533 95 print(list(enumerate(names, 1)))
+542 96 print(dict(zip(names, scores)))
+564 97 print(dict(enumerate(names)))
+574 98 print(sorted(set(zip([2, 1, 2], [0, 0, 0]))))
+593 99 print(sum(a * b for a, b in zip([1, 2, 3], [4, 5, 6])))
+613 100 it = zip(names, scores)
+617 101 print(next(it), next(it))
+623 102 for rest in it:
+625 103 print("rest", rest)
+628 104 e = enumerate(names)
+631 105 print(next(e))
+634 106 print(list(e))
+643 107 print(list(zip(names)))
+656 108 print(Grid().total())
+659 109 pairs = [(1, "a"), (2, "b")]
+661 110 nums, letters = [n for n, _ in pairs], [s for _, s in pairs]
+675 111 print(list(zip(nums, letters, nums)))
+698 112 closing()
+699 113 start_cell()
+f 320 700 64 main

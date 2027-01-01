@@ -85,9 +85,9 @@ void MimeTypes::init_(Optional<list<str>> filenames, bool strict)
     str type_;
     {
         auto held = py::load_global(mimetypes::_types_map_default).items();
-                SNK_KEEP(held); SNK_GC_WITH(ext, type_);
-        for (std::pair<str, str> item324_12 : held) {  SNK_GC_WITH(ext, type_, item324_12);
-            SNK_REQUIRE(SNK_POLLED_WITH(ext, type_, item324_12), 324);
+                SNK_KEEP(held); SNK_GC();
+        for (std::pair<str, str> item324_12 : held) {  SNK_GC_WITH(item324_12);
+            SNK_REQUIRE(SNK_POLLED_WITH(item324_12), 324);
             // L324: for (ext, type) in _types_map_default.items():
             std::pair<str, str> values_1 = item324_12;
             ext = values_1.first;
@@ -98,9 +98,9 @@ void MimeTypes::init_(Optional<list<str>> filenames, bool strict)
             SNK_CHECK(324);
     {
         auto held_2 = py::load_global(mimetypes::_common_types_default).items();
-                SNK_KEEP(held_2); SNK_GC_WITH(ext, type_);
-        for (std::pair<str, str> item326_12 : held_2) {  SNK_GC_WITH(ext, type_, item326_12);
-            SNK_REQUIRE(SNK_POLLED_WITH(ext, type_, item326_12), 326);
+                SNK_KEEP(held_2); SNK_GC();
+        for (std::pair<str, str> item326_12 : held_2) {  SNK_GC_WITH(item326_12);
+            SNK_REQUIRE(SNK_POLLED_WITH(item326_12), 326);
             // L326: for (ext, type) in _common_types_default.items():
             std::pair<str, str> values_2 = item326_12;
             ext = values_2.first;

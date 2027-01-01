@@ -57,7 +57,7 @@ str one(std::variant<Cons<std::variant<Part<Int>*, Text<str>*>>*, Nil> l)
                         matched = true;
                         // L32: return f"part {n + 1} then {s}"
                         str value_1 = py::format("part ", n + 1, " then ", s);
-                                SNK_CHECK(32); SNK_GC_WITH(l, value_1);
+                                SNK_CHECK(32); SNK_GC_WITH(value_1);
                         return value_1;
                     }
                 }

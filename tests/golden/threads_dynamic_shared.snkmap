@@ -176,9 +176,9 @@ f 252 293 72 step
 370 85 ts += [threading.Thread(target=look, args=(bad,)), threading.Thread(target=look, args=(bad,))]
 393 86 ts += [threading.Thread(target=step, args=(out,)), threading.Thread(target=step, args=(out,))]
 414 87 for t in ts:
-424 88 t.start()
-429 89 for t in ts:
-439 90 t.join()
-445 91 print(bad, out, len(SEEN) >= 60, OBJ.a1, OBJ.a2)
-f 297 457 1 <module>
-461 2 """Dynamic code's own objects shared by threads: sets, attributes made after __init__, dicts by methods,
+423 88 t.start()
+428 89 for t in ts:
+437 90 t.join()
+443 91 print(bad, out, len(SEEN) >= 60, OBJ.a1, OBJ.a2)
+f 297 455 1 <module>
+459 2 """Dynamic code's own objects shared by threads: sets, attributes made after __init__, dicts by methods,

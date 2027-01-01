@@ -70,8 +70,7 @@ str shown(Any v)
         list<Any> tmp_7 = py::unbox_tuple(v, nullptr);  SNK_CHECK(17); SNK_GC_WITH(tmp_7);
         str value_2;
         if (py::len(tmp_7) > 1) {
-            tuple_of<Any> tmp_8 = py::unbox_tuple(v, nullptr);
-                    SNK_KEEP(tmp_8); SNK_CHECK(17); SNK_GC_WITH(value_2);
+            tuple_of<Any> tmp_8 = py::unbox_tuple(v, nullptr);  SNK_KEEP(tmp_8); SNK_CHECK_GC(17);
             value_2 = py::format(" ", py::len(tmp_8.slice(1, 3)));
                     SNK_DROP(tmp_8); SNK_GC_WITH(value_2);
         } else {

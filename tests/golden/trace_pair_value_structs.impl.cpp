@@ -77,7 +77,7 @@ void main()
     Move* m = nullptr;
     for (std::int64_t i = 0; i < 50; ) {  SNK_GC_WITH(moves, m); SNK_POLL(31);
         const std::int64_t i_end_1 = py::range_block_end(i, 50, 1);
-        for (; i < i_end_1; i++) {  SNK_GC_WITH(moves, m);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(moves);
             m = py::init(py::make<Move>());
             if (py::mod64(i, 2) == 0) {
                 m->assign(Reg{1, py::small(i)}, Reg{2, py::small(i + 1)});  SNK_CHECK(34);
@@ -86,7 +86,7 @@ void main()
         }
     }
     Int total = 0;
-    for (Move* m_item_1 : moves) {  SNK_GC_WITH(moves, m, total, m_item_1);
+    for (Move* m_item_1 : moves) {  SNK_GC_WITH(moves, total, m_item_1);
         m = m_item_1;  SNK_POLL(37);
         Optional<std::pair<Reg, Reg>> p = m->pair;
         if (p != none) {

@@ -300,13 +300,13 @@ void main()
     ts += list<::snk::threading::Thread*>{thread_3, thread_4};
             SNK_KEEP(ts); SNK_DROP(thread_3); SNK_GC();
     ::snk::threading::Thread* t = nullptr;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t, t_item_1);
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t_item_1);
         t = t_item_1;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 97);
         t->start();  SNK_CHECK(98);
     }
     start->set();  SNK_DROP(start); SNK_CHECK(99);
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t, t_item_2);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t_item_2);
         t = t_item_2;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 100);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(101);

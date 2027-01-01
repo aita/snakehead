@@ -276,8 +276,8 @@ void main()
     str k;
     Int n;
     {
-        auto&& held = x->_dict().items_view();  SNK_KEEP(held); SNK_GC_WITH(k, n);
-        for (std::pair<str, Int> item45_8 : held) {  SNK_GC_WITH(k, n, item45_8); SNK_POLL(45);
+        auto&& held = x->_dict().items_view();  SNK_KEEP(held); SNK_GC();
+        for (std::pair<str, Int> item45_8 : held) {  SNK_GC_WITH(item45_8); SNK_POLL(45);
             // L45: for k, n in x.items():
             std::pair<str, Int> values_1 = item45_8;
             k = values_1.first;
@@ -291,10 +291,10 @@ void main()
     ::snk::collections::Counter<str>* counter_8 =
             py::init_rooted(counter_obj_8.make(),
             py::iter_list(str("the cat the dog the end").split()),
-            Optional<dict<str, Int>>{py::nothing});  SNK_CHECK(47); SNK_GC_WITH(k, n);
+            Optional<dict<str, Int>>{py::nothing});  SNK_CHECK_GC(47);
     list<std::pair<str, Int>> most_common_5 = counter_8->most_common(Optional<Int>{py::some, 1});
             SNK_KEEP(most_common_5); SNK_CHECK(47);
-    for (std::pair<str, Int> item47_8 : most_common_5) {  SNK_GC_WITH(k, n, item47_8); SNK_POLL(47);
+    for (std::pair<str, Int> item47_8 : most_common_5) {  SNK_GC_WITH(item47_8); SNK_POLL(47);
         // L47: for k, n in Counter("the cat the dog the end".split()).most_common(1):
         std::pair<str, Int> values_2 = item47_8;
         k = values_2.first;

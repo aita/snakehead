@@ -336,7 +336,7 @@ std::tuple<Int> snk_h_ov200_r(bytes d, str fmt, Int k)
             part_struct_at = 0;
         } else {  SNK_ROOTS(d, k);
             Int _start_1 = ::snk::struct_::_start(py::len(d), 0, 2);
-                    SNK_CHECK(55); SNK_GC_WITH(fmt, _start_1);
+                    SNK_CHECK(55); SNK_GC_WITH(_start_1);
             part_struct_at = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
         }
         std::tuple<Int> part_struct_struct =
@@ -373,7 +373,7 @@ Any u(bytes d, str fmt)
     Any r = py::dyn::unbound();  SNK_ROOTS(d, fmt);
     for (std::int64_t _ = 0; _ < 2; ) {  SNK_GC_WITH(r); SNK_POLL(61);
         const std::int64_t _end_1 = py::range_block_end(_, 2, 1);
-        for (; _ < _end_1; _++) {  SNK_GC_WITH(r);
+        for (; _ < _end_1; _++) {  SNK_GC();
             // L61: r = struct.unpack_from(fmt, d); fmt = "<b"
             tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
                     std::variant<bytes, str>{std::in_place_index<1>, fmt},

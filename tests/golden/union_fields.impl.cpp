@@ -154,7 +154,7 @@ str deep(D* d)
                 : std::variant<Int, str>{std::in_place_index<1>,
                 (*std::get_if<1>(&part_union))->line};  SNK_ROOTS(part_union_result);
         str value_2 = py::format(union_fields::union_text_(part_union_result));
-                SNK_DROP(part_union_result); SNK_CHECK(63); SNK_GC_WITH(value_1, value_2);
+                SNK_DROP(part_union_result); SNK_CHECK(63); SNK_GC_WITH(value_2);
         value_1 = value_2;
     } else {
         value_1 = "end";

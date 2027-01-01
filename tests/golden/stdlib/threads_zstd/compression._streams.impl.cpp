@@ -245,7 +245,7 @@ bytes DecompressReader::read(Int size)
     list<bytes> value_1 = py::unset<list<bytes>>();
             SNK_ROOTS(this, size, have, (list<bytes>) parts);
     if (have != 0) {
-        bytes _next_1 = _next(have);  SNK_GC_WITH(value_1, _next_1);
+        bytes _next_1 = _next(have);  SNK_GC_WITH(_next_1);
         value_1 = list<bytes>{_next_1};
     } else {
         value_1 = list<bytes>::to_fill();

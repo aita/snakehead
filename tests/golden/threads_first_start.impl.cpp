@@ -270,12 +270,12 @@ void run(std::int64_t threads)
     }
     list<::snk::threading::Thread*> started = comp;  SNK_KEEP(started); SNK_DROP(comp);
     ::snk::threading::Thread* t = nullptr;
-    for (::snk::threading::Thread* t_item_1 : started) {  SNK_GC_WITH(t, t_item_1);
+    for (::snk::threading::Thread* t_item_1 : started) {  SNK_GC_WITH(t_item_1);
         t = t_item_1;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 90);
         t->start();  SNK_CHECK(91);
     }
-    for (::snk::threading::Thread* t_item_2 : started) {  SNK_GC_WITH(t, t_item_2);
+    for (::snk::threading::Thread* t_item_2 : started) {  SNK_GC_WITH(t_item_2);
         t = t_item_2;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 92);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(93);

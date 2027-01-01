@@ -1135,10 +1135,10 @@ f 32 44 5 worker
 59 4 q = queue.Queue(); results = []
 65 10 ts = [threading.Thread(target=worker) for _ in range(3)]
 82 11 for t in ts: t.start()
-97 12 for i in range(10): q.put(i)
-109 13 q.join()
-110 14 for _ in ts: q.put(None)
-122 15 for t in ts: t.join()
-137 16 print(sorted(results))
-f 48 139 1 <module>
-143 3 import threading, queue, time, random, collections
+96 12 for i in range(10): q.put(i)
+107 13 q.join()
+108 14 for _ in ts: q.put(None)
+119 15 for t in ts: t.join()
+133 16 print(sorted(results))
+f 48 135 1 <module>
+139 3 import threading, queue, time, random, collections

@@ -36,7 +36,7 @@ Any Walk::go(Int n, Any seen)
     if (n == 0) {
         value_1 = seen;
     } else {  SNK_ROOTS(this, n);
-        Any go_1 = go(n - 1, seen);  SNK_DROP(n); SNK_CHECK(23); SNK_GC_WITH(value_1, go_1);
+        Any go_1 = go(n - 1, seen);  SNK_DROP(n); SNK_CHECK(23); SNK_GC_WITH(go_1);
         value_1 = go_1;
     }
     return value_1;
@@ -52,8 +52,7 @@ Any Steps::by_name(Int k, Any o)
     if (k > 5) {
         value_1 = py::box(std::pair<Any, Any>{py::box(k), o});  SNK_GC_WITH(value_1);
     } else {  SNK_ROOTS(this, k);
-        Any by_name_1 = by_name(k + 1, Any());
-                SNK_DROP(k); SNK_CHECK(38); SNK_GC_WITH(value_1, by_name_1);
+        Any by_name_1 = by_name(k + 1, Any());  SNK_DROP(k); SNK_CHECK(38); SNK_GC_WITH(by_name_1);
         value_1 = by_name_1;
     }
     return value_1;
@@ -70,7 +69,7 @@ Any Steps::by_place(Int k, Any o)
         value_1 = py::box(std::pair<Any, Any>{py::box(k), o});  SNK_GC_WITH(value_1);
     } else {  SNK_ROOTS(this, k);
         Any by_place_1 = by_place(k + 1, Any());
-                SNK_DROP(k); SNK_CHECK(41); SNK_GC_WITH(value_1, by_place_1);
+                SNK_DROP(k); SNK_CHECK(41); SNK_GC_WITH(by_place_1);
         value_1 = by_place_1;
     }
     return value_1;
@@ -122,13 +121,12 @@ Any grown(Any xs, Any acc)
             value_2 = acc;
         } else {
             Any tmp_3 = py::dyn::getslice(xs, py::box(Int(1)), Any(), Any());
-                    SNK_KEEP(tmp_3); SNK_CHECK(12); SNK_GC_WITH(value_1, value_2);
-            Any tmp_4 = py::dyn::getitem(xs, py::box(Int(0)));
-                    SNK_KEEP(tmp_4); SNK_CHECK(12); SNK_GC_WITH(value_1, value_2);
+                    SNK_KEEP(tmp_3); SNK_CHECK_GC(12);
+            Any tmp_4 = py::dyn::getitem(xs, py::box(Int(0)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
             Any tmp_5 = py::dyn::mul(tmp_4, py::box(Int(2)));
-                    SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK(12); SNK_GC_WITH(value_1, value_2);
+                    SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(12);
             Any tmp_6 = py::dyn::add(acc, py::box(std::tuple<Any>{tmp_5}));
-                    SNK_DROP(tmp_5); SNK_CHECK(12); SNK_GC_WITH(value_1, value_2, tmp_6);
+                    SNK_DROP(tmp_5); SNK_CHECK(12); SNK_GC_WITH(tmp_6);
             Any grown_1 = recursion_defaults::grown(tmp_3, tmp_6);  SNK_CHECK(12);
             value_2 = grown_1;
         }

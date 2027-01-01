@@ -51,7 +51,7 @@ void Pieces::run()
     bytes piece;  SNK_ROOTS(this);
     // L26: while piece := self.file.read(10):
     //          self.pieces.append(piece)
-    while (true) {  SNK_GC_WITH(piece);
+    while (true) {  SNK_GC();
         piece = py::load(this->file)->read(Optional<Int>{py::some, 10});  SNK_CHECK(26);
         if (!(py::len(piece) != 0))
             break;

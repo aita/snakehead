@@ -152,7 +152,7 @@ Int near_the_end(Int n)
         value_1 = n;
     } else {  SNK_ROOTS(n);
         Int near_the_end_1 = param_ranges::near_the_end(n + 200);
-                SNK_DROP(n); SNK_CHECK(30); SNK_GC_WITH(value_1, near_the_end_1);
+                SNK_DROP(n); SNK_CHECK(30); SNK_GC_WITH(near_the_end_1);
         value_1 = near_the_end_1;
     }
     return value_1;
@@ -270,7 +270,7 @@ Int fib(std::int64_t n)
     if (n < 2) {
         value_1 = py::small(n);
     } else {  SNK_ROOTS((Int) fib_1);
-        Int fib_1 = param_ranges::fib(n - 1);  SNK_KEEP(fib_1); SNK_CHECK(86); SNK_GC_WITH(value_1);
+        Int fib_1 = param_ranges::fib(n - 1);  SNK_KEEP(fib_1); SNK_CHECK_GC(86);
         Int fib_2 = param_ranges::fib(n - 2);  SNK_CHECK(86);
         value_1 = fib_1 + fib_2;
     }
