@@ -673,9 +673,11 @@ JH(h_attr)
         FieldEntry* e = (ip[0] & 0xff) == QDYN ? &im->qslots[ip[1]]->field : entry_at<FieldEntry>(ip + 2, c);
         if (e == nullptr)
             e = &own;
-        if (dyn_attr_fast(op, pair, name, e, &R[opA(ins)])) {
+        if (bool ran = false; dyn_attr_fast(op, pair, name, e, &R[opA(ins)], &ran)) {
             if (raised())
                 return 1;
+            if (ran)
+                return 0;
             const auto cls = reinterpret_cast<std::uint64_t>(&c->gctype);
             const auto learn = [&](Cell* to, std::uint64_t place) {   // (the result may lie over the object)
                 noted_first(ip, pair[0]);
@@ -1221,8 +1223,33 @@ JH(h_isinstance)
     R[opA(ins)] = v;
     return 0;
 }
+JH(h_hasattr)
+{
+    SNAKEHEAD_VM_DEFER(any_foreign(R + opB(ins), 2), h_dyn(R, ins, im, ip, cell))
+    if (bool has; has_own(R + opB(ins), &has)) [[likely]] {
+        R[opA(ins)] = box_bool(has);
+        return 0;
+    }
+    return h_dyn(R, ins, im, ip, cell);
+}
+template <std::uint32_t N>
+JH(h_named_field)
+{
+    SNAKEHEAD_VM_DEFER(any_foreign(R + opB(ins), N), h_dyn(R, ins, im, ip, cell))
+    if (Word r; named_field(R + opB(ins), N, &r)) [[likely]] {
+        R[opA(ins)] = r;
+        return 0;
+    }
+    return h_dyn(R, ins, im, ip, cell);
+}
 Helper builtin_helper(std::string_view name, std::uint32_t n)
 {
+    if (n == 2 && name == "getattr")
+        return &h_named_field<2>;
+    if (n == 3 && name == "setattr")
+        return &h_named_field<3>;
+    if (n == 2 && name == "hasattr")
+        return &h_hasattr;
     if (n == 2 && name == "min")
         return &h_least<true>;
     if (n == 2 && name == "max")

@@ -6059,10 +6059,10 @@ void Reader_::finish(Any x, Any state_)
             SNK_ROOTS_IN(py::ctx(), this, x, state_, cls, c, name, (Any) tmp_1, (Any) tmp_2,
                     (Any) _dyn_name_962_8, (py::dyn::Loop) loop_1, (Any) tmp_4, (str) tmp_5,
                     (str) tmp_6, (Any) tmp_7, (Any) tmp_9, (Any) tmp_10, (Any) tmp_12, (Any) tmp_15,
-                    (Any) tmp_22, (str) tmp_23, (str) tmp_24, (Any) tmp_26, (Any) snk_u,
-                    (Any) tmp_29, (Any) _dyn_name_975_12, (Any) tmp_31, (py::dyn::Loop) loop_2,
-                    (Any) tmp_33, (Any) tmp_35, (str) tmp_36, (str) tmp_37, (Any) snk_u_1,
-                    (Any) tmp_40, (Any) tmp_41);
+                    (Any) tmp_18, (Any) tmp_25, (str) tmp_26, (str) tmp_27, (Any) tmp_29,
+                    (Any) snk_u, (Any) tmp_32, (Any) _dyn_name_975_12, (Any) tmp_34,
+                    (py::dyn::Loop) loop_2, (Any) tmp_36, (Any) tmp_38, (str) tmp_39, (str) tmp_40,
+                    (Any) snk_u_1, (Any) tmp_43, (Any) tmp_44);
     cls = py::dyn::type_of(x);  SNK_KEEP(cls); SNK_CHECK(959);
     c = pickle::_class_of(cls);  SNK_KEEP(c); SNK_CHECK(960);
     // L961: self.check_added(x, list(state.values()))
@@ -6075,7 +6075,8 @@ void Reader_::finish(Any x, Any state_)
     //               raise UnpicklingError("the state of a '%s' object has a key that is no name, of
     //         type %s" % (cls.__name__, type(name).__name__))
     //           if name not in c.fields and (_cached + name in c.fields or hasattr(cls,
-    //         "_snk_compute_" + name)):   # (a cached_property)
+    //         "_snk_compute_" + name) or hasattr(cls, "_snk_descr_" + name)):   # (a
+    //         cached_property, a descriptor)
     //               self.put(x, _cached + name, state[name])
     //               continue
     //           if name not in c.fields and (name in c.properties or _method_of(cls, name)):
@@ -6165,6 +6166,14 @@ void Reader_::finish(Any x, Any state_)
                     bool tmp_14 = py::dyn::truth(tmp_13);  SNK_CHECK(965);
                     or_1 = tmp_14;
                 }
+                if (!or_1) {
+                    Any tmp_15 = py::dyn::add(py::box(str("_snk_descr_")), name);
+                            SNK_KEEP(tmp_15); SNK_CHECK(965);
+                    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "hasattr", {cls, tmp_15});
+                            SNK_DROP(tmp_15); SNK_CHECK(965);
+                    bool tmp_17 = py::dyn::truth(tmp_16);  SNK_CHECK(965);
+                    or_1 = tmp_17;
+                }
                         SNK_DROP(tmp_10, tmp_9);
                 and_1 = or_1;
             }
@@ -6173,55 +6182,55 @@ void Reader_::finish(Any x, Any state_)
         }
         if (value_1) {
             // L966: self.put(x, _cached + name, state[name])
-            Any tmp_15 = py::dyn::add(pickle::_cached, name);  SNK_KEEP(tmp_15); SNK_CHECK(966);
-            Any tmp_16 = py::dyn::getitem(state_, name);  SNK_CHECK(966);
-            put(x, tmp_15, tmp_16);  SNK_DROP(tmp_15); SNK_CHECK(966);
+            Any tmp_18 = py::dyn::add(pickle::_cached, name);  SNK_KEEP(tmp_18); SNK_CHECK(966);
+            Any tmp_19 = py::dyn::getitem(state_, name);  SNK_CHECK(966);
+            put(x, tmp_18, tmp_19);  SNK_DROP(tmp_18); SNK_CHECK(966);
             continue;
         }
         // L968: if name not in c.fields and (name in c.properties or _method_of(cls, name)):
         //           raise UnpicklingError("the state of a '%s' object has '%s', which its class
         //         defines and no object has by itself" % (cls.__name__, name))
-        Any tmp_17 = py::dyn::is_exactly<Class_>(c) ? py::dyn::as_a<Class_>(c)->fields
+        Any tmp_20 = py::dyn::is_exactly<Class_>(c) ? py::dyn::as_a<Class_>(c)->fields
                 : py::dyn::getattr(site_fields_3, c);  SNK_CHECK(968);
-        bool tmp_18 = py::dyn::is_not_in(name, tmp_17);  SNK_CHECK(968);
-        if (tmp_18) {
-            Any tmp_19 = py::dyn::is_exactly<Class_>(c) ? py::dyn::as_a<Class_>(c)->properties
+        bool tmp_21 = py::dyn::is_not_in(name, tmp_20);  SNK_CHECK(968);
+        if (tmp_21) {
+            Any tmp_22 = py::dyn::is_exactly<Class_>(c) ? py::dyn::as_a<Class_>(c)->properties
                     : py::dyn::getattr(site_properties_1, c);  SNK_CHECK(968);
-            bool tmp_20 = py::dyn::is_in(name, tmp_19);  SNK_CHECK(968);
-            bool or_2 = tmp_20;
+            bool tmp_23 = py::dyn::is_in(name, tmp_22);  SNK_CHECK(968);
+            bool or_2 = tmp_23;
             if (!or_2) {
                 Any _method_of_1 = pickle::_method_of(cls, name);  SNK_CHECK(968);
-                bool tmp_21 = py::dyn::truth(_method_of_1);  SNK_CHECK(968);
-                or_2 = tmp_21;
+                bool tmp_24 = py::dyn::truth(_method_of_1);  SNK_CHECK(968);
+                or_2 = tmp_24;
             }
             if (or_2) {
                 // L969: raise UnpicklingError("the state of a '%s' object has '%s', which its class
                 //         defines and no object has by itself" % (cls.__name__, name))
-                Any tmp_22 = py::dyn::getattr(site_name_2, cls);  SNK_KEEP(tmp_22); SNK_CHECK(969);
-                str tmp_23 = py::dyn::as_str(py::dyn::str_text(tmp_22));
-                        SNK_KEEP(tmp_23); SNK_DROP(tmp_22); SNK_CHECK(969);
-                str tmp_24 = py::dyn::as_str(py::dyn::str_text(name));
-                        SNK_KEEP(tmp_24); SNK_CHECK(969);
+                Any tmp_25 = py::dyn::getattr(site_name_2, cls);  SNK_KEEP(tmp_25); SNK_CHECK(969);
+                str tmp_26 = py::dyn::as_str(py::dyn::str_text(tmp_25));
+                        SNK_KEEP(tmp_26); SNK_DROP(tmp_25); SNK_CHECK(969);
+                str tmp_27 = py::dyn::as_str(py::dyn::str_text(name));
+                        SNK_KEEP(tmp_27); SNK_CHECK(969);
                 SNK_RAISE(py::exception_with<UnpicklingError>(
-                        py::box(py::format("the state of a '", tmp_23, "' object has '", tmp_24,
+                        py::box(py::format("the state of a '", tmp_26, "' object has '", tmp_27,
                         "', which its class defines and no object has by itself"))), 969);
             }
         }
         // L970: self.put(x, name, state[name])
-        Any tmp_25 = py::dyn::getitem(state_, name);  SNK_CHECK(970);
-        put(x, name, tmp_25);  SNK_CHECK(970);
+        Any tmp_28 = py::dyn::getitem(state_, name);  SNK_CHECK(970);
+        put(x, name, tmp_28);  SNK_CHECK(970);
     }
             SNK_KEEP(_dyn_name_962_8); SNK_CHECK(962);
     // L971: if id(x) in self.clean:   # (what x has now: of a list perhaps a copy)
     //           del self.clean[id(x)]
     //           self.check_key(x)
-    Any tmp_26 = py::dyn::id_of(x);  SNK_KEEP(tmp_26); SNK_CHECK(971);
-    bool tmp_27 = py::dyn::is_in(tmp_26, this->clean);  SNK_CHECK(971);
-    if (tmp_27) {
+    Any tmp_29 = py::dyn::id_of(x);  SNK_KEEP(tmp_29); SNK_CHECK(971);
+    bool tmp_30 = py::dyn::is_in(tmp_29, this->clean);  SNK_CHECK(971);
+    if (tmp_30) {
         // L972: del self.clean[id(x)]
         Any snk_u = this->clean;  SNK_KEEP(snk_u);
-        Any tmp_28 = py::dyn::id_of(x);  SNK_CHECK(972);
-        py::dyn::delitem(snk_u, tmp_28);  SNK_DROP(snk_u); SNK_CHECK(972);
+        Any tmp_31 = py::dyn::id_of(x);  SNK_CHECK(972);
+        py::dyn::delitem(snk_u, tmp_31);  SNK_DROP(snk_u); SNK_CHECK(972);
         check_key(x);  SNK_CHECK(973);
     }
     // L974: if id(x) in self.open:
@@ -6233,9 +6242,9 @@ void Reader_::finish(Any x, Any state_)
     //                   self.put(x, name, getattr(cls, name))
     //           del self.open[id(x)]
     //           self.loose.pop(id(x), None)
-    Any tmp_29 = py::dyn::id_of(x);  SNK_KEEP(tmp_29); SNK_CHECK(974);
-    bool tmp_30 = py::dyn::is_in(tmp_29, this->open);  SNK_CHECK(974);
-    if (tmp_30) {
+    Any tmp_32 = py::dyn::id_of(x);  SNK_KEEP(tmp_32); SNK_CHECK(974);
+    bool tmp_33 = py::dyn::is_in(tmp_32, this->open);  SNK_CHECK(974);
+    if (tmp_33) {
         Any _dyn_name_975_12;  SNK_KEEP(_dyn_name_975_12);
         // L975: for name in c.needed:
         //           if name not in state:
@@ -6243,9 +6252,9 @@ void Reader_::finish(Any x, Any state_)
         //                   raise UnpicklingError("the state of a '%s' object lacks its attribute
         //         '%s'" % (cls.__name__, name))
         //               self.put(x, name, getattr(cls, name))
-        Any tmp_31 = py::dyn::is_exactly<Class_>(c) ? py::dyn::as_a<Class_>(c)->needed
-                : py::dyn::getattr(site_needed_1, c);  SNK_KEEP(tmp_31); SNK_CHECK(975);
-        py::dyn::Loop loop_2 = py::dyn::loop(tmp_31);  SNK_KEEP(loop_2); SNK_CHECK(975);
+        Any tmp_34 = py::dyn::is_exactly<Class_>(c) ? py::dyn::as_a<Class_>(c)->needed
+                : py::dyn::getattr(site_needed_1, c);  SNK_KEEP(tmp_34); SNK_CHECK(975);
+        py::dyn::Loop loop_2 = py::dyn::loop(tmp_34);  SNK_KEEP(loop_2); SNK_CHECK(975);
         while (loop_2.next(_dyn_name_975_12)) {  SNK_KEEP(_dyn_name_975_12);
             name = _dyn_name_975_12;  SNK_KEEP(name);
             // L976: if name not in state:
@@ -6253,43 +6262,43 @@ void Reader_::finish(Any x, Any state_)
             //               raise UnpicklingError("the state of a '%s' object lacks its attribute
             //         '%s'" % (cls.__name__, name))
             //           self.put(x, name, getattr(cls, name))
-            bool tmp_32 = py::dyn::is_not_in(name, state_);  SNK_CHECK(976);
-            if (tmp_32) {
+            bool tmp_35 = py::dyn::is_not_in(name, state_);  SNK_CHECK(976);
+            if (tmp_35) {
                 // L977: if not hasattr(cls, name):
                 //           raise UnpicklingError("the state of a '%s' object lacks its attribute
                 //         '%s'" % (cls.__name__, name))
-                Any tmp_33 = py::dyn::run(py::dyn::Op(49), "hasattr", {cls, name});
-                        SNK_KEEP(tmp_33); SNK_CHECK(977);
-                bool tmp_34 = py::dyn::truth(tmp_33);  SNK_CHECK(977);
-                if (!tmp_34) {
+                Any tmp_36 = py::dyn::run(py::dyn::Op(49), "hasattr", {cls, name});
+                        SNK_KEEP(tmp_36); SNK_CHECK(977);
+                bool tmp_37 = py::dyn::truth(tmp_36);  SNK_CHECK(977);
+                if (!tmp_37) {
                     // L978: raise UnpicklingError("the state of a '%s' object lacks its attribute
                     //         '%s'" % (cls.__name__, name))
-                    Any tmp_35 = py::dyn::getattr(site_name_3, cls);
-                            SNK_KEEP(tmp_35); SNK_CHECK(978);
-                    str tmp_36 = py::dyn::as_str(py::dyn::str_text(tmp_35));
-                            SNK_KEEP(tmp_36); SNK_DROP(tmp_35); SNK_CHECK(978);
-                    str tmp_37 = py::dyn::as_str(py::dyn::str_text(name));
-                            SNK_KEEP(tmp_37); SNK_CHECK(978);
+                    Any tmp_38 = py::dyn::getattr(site_name_3, cls);
+                            SNK_KEEP(tmp_38); SNK_CHECK(978);
+                    str tmp_39 = py::dyn::as_str(py::dyn::str_text(tmp_38));
+                            SNK_KEEP(tmp_39); SNK_DROP(tmp_38); SNK_CHECK(978);
+                    str tmp_40 = py::dyn::as_str(py::dyn::str_text(name));
+                            SNK_KEEP(tmp_40); SNK_CHECK(978);
                     SNK_RAISE(py::exception_with<UnpicklingError>(
-                            py::box(py::format("the state of a '", tmp_36,
-                            "' object lacks its attribute '", tmp_37, "'"))), 978);
+                            py::box(py::format("the state of a '", tmp_39,
+                            "' object lacks its attribute '", tmp_40, "'"))), 978);
                 }
                 // L979: self.put(x, name, getattr(cls, name))
-                Any tmp_38 = py::dyn::run(py::dyn::Op(49), "getattr", {cls, name});
-                        SNK_DROP(tmp_33); SNK_CHECK(979);
-                put(x, name, tmp_38);  SNK_CHECK(979);
+                Any tmp_41 = py::dyn::run(py::dyn::Op(49), "getattr", {cls, name});
+                        SNK_DROP(tmp_36); SNK_CHECK(979);
+                put(x, name, tmp_41);  SNK_CHECK(979);
             }
         }
-                SNK_DROP(_dyn_name_975_12, loop_2, tmp_31); SNK_CHECK(975);
+                SNK_DROP(_dyn_name_975_12, loop_2, tmp_34); SNK_CHECK(975);
         // L980: del self.open[id(x)]
         Any snk_u_1 = this->open;  SNK_KEEP(snk_u_1);
-        Any tmp_39 = py::dyn::id_of(x);  SNK_CHECK(980);
-        py::dyn::delitem(snk_u_1, tmp_39);  SNK_DROP(snk_u_1); SNK_CHECK(980);
+        Any tmp_42 = py::dyn::id_of(x);  SNK_CHECK(980);
+        py::dyn::delitem(snk_u_1, tmp_42);  SNK_DROP(snk_u_1); SNK_CHECK(980);
         // L981: self.loose.pop(id(x), None)
-        Any tmp_40 = py::dyn::method_there(site_pop_1, this->loose);
-                SNK_KEEP(tmp_40); SNK_CHECK(981);
-        Any tmp_41 = py::dyn::id_of(x);  SNK_KEEP(tmp_41); SNK_CHECK(981);
-        py::dyn::callmethod(site_pop_2, tmp_40, {tmp_41, Any()});  SNK_CHECK(981);
+        Any tmp_43 = py::dyn::method_there(site_pop_1, this->loose);
+                SNK_KEEP(tmp_43); SNK_CHECK(981);
+        Any tmp_44 = py::dyn::id_of(x);  SNK_KEEP(tmp_44); SNK_CHECK(981);
+        py::dyn::callmethod(site_pop_2, tmp_43, {tmp_44, Any()});  SNK_CHECK(981);
     }
 }
 

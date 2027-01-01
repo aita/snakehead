@@ -202,7 +202,7 @@ def _form(held, kind):
     return held if held is not None and _forms[held[0]] is kind else None
 
 
-_cached = "_snk_cached_"   # before the name of the field that holds a cached_property's value
+_cached = "_snk_cached_"   # before the name of the field that holds a cached_property's value, or an object's own by a descriptor's name
 
 
 
@@ -962,7 +962,7 @@ class _Reader:
         for name in state:
             if type(name) is not str:
                 raise UnpicklingError("the state of a '%s' object has a key that is no name, of type %s" % (cls.__name__, type(name).__name__))
-            if name not in c.fields and (_cached + name in c.fields or hasattr(cls, "_snk_compute_" + name)):   # (a cached_property)
+            if name not in c.fields and (_cached + name in c.fields or hasattr(cls, "_snk_compute_" + name) or hasattr(cls, "_snk_descr_" + name)):   # (a cached_property, a descriptor)
                 self.put(x, _cached + name, state[name])
                 continue
             if name not in c.fields and (name in c.properties or _method_of(cls, name)):

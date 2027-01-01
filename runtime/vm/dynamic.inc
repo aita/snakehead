@@ -4652,12 +4652,28 @@ Word* class_attr_of(Object* o, std::string_view name) { return class_attr(class_
 
 // the attributes an object of dynamic code was given after __init__ (its "<attrs>" field, a dict
 // once one is set): the one named, or null
-Word* extra_attr(const VClass* c, Object* o, std::string_view name)
+// (place: where it was found the last time, for the next one)
+Word* extra_attr(const VClass* c, Object* o, std::string_view name, std::uint32_t* place = nullptr)
 {
     const int a = c->attrs_slot;
     if (a < 0 || fields_of(o)[a].p == nullptr)
         return nullptr;
-    return dict<str, Word>::of_object(static_cast<VDictS*>(fields_of(o)[a].p)).find(str(name));
+    auto& table = static_cast<VDictS*>(fields_of(o)[a].p)->table;
+    const auto is = [&](std::size_t i) { return table.entries[i].live && table.entries[i].key.view() == name; };
+    if (place != nullptr && *place < table.entries.size() && is(*place)) [[likely]]
+        return &table.entries.in_place(*place).value;
+    std::int64_t at = -1;
+    if (table.index.empty()) {   // (a few: no string is made to look for them)
+        for (std::size_t i = 0; i < table.entries.size() && at < 0; i++)
+            if (is(i))
+                at = static_cast<std::int64_t>(i);
+    } else
+        at = table.find(str(name));
+    if (at < 0)
+        return nullptr;
+    if (place != nullptr)
+        *place = static_cast<std::uint32_t>(at);
+    return &table.entries.in_place(static_cast<std::size_t>(at)).value;
 }
 
 // whether a class's member is a property (the members table's kind 5)
@@ -4686,6 +4702,15 @@ Word* own_attr(const VClass* c, Object* o, std::string_view name)
 // "$get", a depth, "_" and the name): the nearest class's that binds it, or null
 const Func* class_value(const VClass* c, std::string_view name)
 {
+    std::int8_t gives = snakehead::load(c->gives);
+    if (gives < 0) {
+        gives = 0;
+        for (const VClass* k = c; k != nullptr && gives == 0; k = base_of(k))
+            gives = std::any_of(k->methods.begin(), k->methods.end(), [](const auto& m) { return std::string_view(m.first).starts_with("$get"); }) ? 1 : 0;
+        snakehead::store(c->gives, gives);
+    }
+    if (gives == 0) [[likely]]
+        return nullptr;
     while (c != nullptr) {
         for (const auto& [n, f] : c->methods) {
             const std::string_view m(n);
@@ -5296,7 +5321,8 @@ snakehead::Any shared_any(Word w);
 void delete_attribute(Word v, const std::string& name)
 {
     if (const VClass* c = script_class(v)) {
-        if (const Func* f = find_method(c, "_snk_del_" + name); f != nullptr) {
+        // (a property's: not of one that the value of a class below hides)
+        if (const Func* f = find_method(c, "_snk_del_" + name); f != nullptr && (!is_property(c, name) || seen_method(c, name) != nullptr)) {
             Word a[1] = {v};
             (void)call_function(f, a, 1);
             return;
@@ -5308,7 +5334,7 @@ void delete_attribute(Word v, const std::string& name)
             return throw_text<FrozenInstanceError>("cannot delete field '" + name + "'");
         if (field_of(c, name) >= 0)
             return throw_refused<TypeError>("deleting '" + name + "' of a '" + short_name(c) + "', which is set in another module or has a hint, is not supported in dynamic code yet");
-        if (is_property(c, name))
+        if (is_property(c, name) && seen_method(c, name) != nullptr)
             return throw_text<AttributeError>("property '" + name + "' of '" + short_name(c) + "' object has no deleter");
     } else if (const Word own = any_kind(v) == A_OBJ ? function_dict(v, false) : wp(nullptr); own.p != nullptr) {
         if (Word at[2] = {own, of_str(str(name))}; dyn_contains(own, at[1]))
@@ -5530,8 +5556,9 @@ bool plain_word(const Image* im, std::uint32_t t, Word v, Word* out)
 
 // o.name and o.name = v of a script class's field from dynamic code, done in the loop (a field
 // of type Any stored as it is); false for the general path (dyn_getattr, dyn_setattr). The
-// field is found through e (null: by name).
-SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, FieldEntry* e, Word* out)
+// field is found through e (null: by name). A property's function is run here too, whatever it raises then
+// pending: *ran says so, as e may be another place's after it.
+SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, FieldEntry* e, Word* out, bool* ran)
 {
     const VClass* c = script_class(x[0]);
     if (c == nullptr)
@@ -5554,6 +5581,13 @@ SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, Fiel
         }
         if (e != nullptr) {
             *e = FieldEntry{c, i};
+            // (dyn_getattr and dyn_setattr: what they ask before it has no answer for the class)
+            e->among = i < 0 && c->attrs_slot >= 0 && !c->namedtuple && (op == DOp::GetAttr ? class_value(c, name) == nullptr : !is_property(c, name));
+            if (i == -1 && !c->namedtuple && (op == DOp::SetAttr || class_value(c, name) == nullptr) && is_property(c, name)) {
+                bool passed = false;
+                if (class_attr_place(c, name, &passed) < 0 && !passed && seen_method(c, name) != nullptr && !has_method(x[0], "__getattr__"))
+                    e->runs = op == DOp::GetAttr ? seen_method(c, name) : find_method(c, "$set_" + std::string(name));
+            }
             const auto offset = [&](int k) { return static_cast<std::int32_t>(reinterpret_cast<const char*>(fields_of(x[0].p) + k) - reinterpret_cast<const char*>(x[0].p)); };
             if (i >= 0 && c->image != nullptr && static_cast<std::size_t>(i) < c->field_types.size()) {
                 const std::uint32_t t = c->field_types[static_cast<std::size_t>(i)];
@@ -5566,6 +5600,34 @@ SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, Fiel
             }
         }
     }
+    if (e != nullptr && e->runs != nullptr) {
+        const Func* const f = e->runs;
+        if (ran != nullptr)
+            *ran = true;
+        if (op == DOp::GetAttr) {
+            Word self = x[0];
+            const Word r = call_function(f, &self, 1);
+            if (!raised())   // (what the register holds stays where it raised)
+                *out = f->rtype == 0 ? wp(nullptr) : box_dynamic(r, f->image, f->rtype - 1);
+            return true;
+        }
+        Word a[2] = {x[0], f->ptypes[1] == 0 ? x[1] : dyn_convert(x[1], f->image, f->ptypes[1] - 1, nullptr, lent_to(f, 1))};
+        if (!raised())
+            (void)call_function(f, a, 2);
+        if (!raised())
+            out->u = 0;
+        return true;
+    }
+    if (e != nullptr && e->among && fields_of(x[0].p)[c->attrs_slot].p != nullptr)
+        if (Word* const own = extra_attr(c, x[0].p, name, &e->place); own != nullptr) {
+            if (op == DOp::GetAttr)
+                *out = *own;
+            else {
+                shade_word(*own = x[1]);
+                out->u = 0;
+            }
+            return true;
+        }
     // (a field that is not set, and where one is written for the first time: read_field, record_set)
     if (c->set_slot >= 0 && (i < 0 || !field_is_set(x[0].p, static_cast<std::uint32_t>(i))))
         return false;
@@ -7775,10 +7837,51 @@ Word bytes_taken(Word w)
 }
 
 Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names& kws);
+SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, FieldEntry* e, Word* out, bool* ran = nullptr);
+// getattr(x[0], x[1]) and setattr(x[0], x[1], x[2]) of a field that the object's class has, or of what the object was given before
+bool named_field(const Word* x, std::uint32_t n, Word* out)
+{
+    const VClass* const c = script_class(x[0]);
+    if (c == nullptr || any_kind(x[1]) != A_OBJ || x[1].p->type != &StrObject::gc_type)
+        return false;
+    const std::string_view name = as_str(x[1]).view();
+    Word pair[2] = {x[0], x[n - 1]};
+    if (dyn_attr_fast(n == 2 ? DOp::GetAttr : DOp::SetAttr, pair, name, nullptr, out))
+        return true;
+    // (what goes before it: dyn_getattr, dyn_setattr)
+    if (c->namedtuple || c->frozen || c->attrs_slot < 0 || fields_of(x[0].p)[c->attrs_slot].p == nullptr || field_of(c, name) >= 0
+        || (n == 2 ? class_value(c, name) != nullptr : is_property(c, name)))
+        return false;
+    Word* const own = extra_attr(c, x[0].p, name);
+    if (own == nullptr)
+        return false;
+    if (n == 2)
+        *out = *own;
+    else {
+        shade_word(*own = x[2]);
+        out->u = 0;
+    }
+    return true;
+}
+// hasattr(x[0], x[1]) where the object's own attributes have the answer, or the name is one of the compiler's own that nothing else
+// has (_snk_cached_x: Syntax.Descriptors, Dynamic.cached_properties)
+bool has_own(const Word* x, bool* has)
+{
+    const VClass* const c = script_class(x[0]);
+    if (c == nullptr || any_kind(x[1]) != A_OBJ || x[1].p->type != &StrObject::gc_type)
+        return false;
+    const std::string_view name = as_str(x[1]).view();
+    *has = extra_attr(c, x[0].p, name) != nullptr;
+    return *has || (name.starts_with("_snk_cached_") && field_of(c, name) < 0);
+}
 Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
 {
     // (a long display is made here: a dict or a set of the VM's holds the program's values too)
     SNAKEHEAD_VM_DEFER(any_foreign(x, n) && !(n > 15 && (spec == "dict_of" || spec == "set_of")), builtin_foreign(spec, x, n))
+    if (bool has; n == 2 && spec == "hasattr" && has_own(x, &has))
+        return box_bool(has);
+    if (Word r; ((n == 2 && spec == "getattr") || (n == 3 && spec == "setattr")) && named_field(x, n, &r))
+        return r;
     if (n == 2 && (spec == "min" || spec == "max")) {   // of two ints or two floats
         const bool less = spec == "min";
         if (anyw::is_int48(x[0]) && anyw::is_int48(x[1])) {
@@ -8660,7 +8763,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         dict<str, Word> d;
         const Word made = wp(d.object());
         for (std::size_t i = 0; i < c->fields.size(); i++)
-            if (Word w; !c->fields[i].empty() && c->fields[i][0] != '<' && !c->fields[i].starts_with("_snk_") && read_field(v.p, static_cast<std::uint32_t>(i), &w)) {
+            if (Word w; !c->fields[i].empty() && c->fields[i][0] != '<' && !snakehead::dyn::unseen_field(c->fields[i]) && read_field(v.p, static_cast<std::uint32_t>(i), &w)) {
                 const Word held = box_field(w, c->image, c->field_types[i]);
                 if (raised())
                     return Word();

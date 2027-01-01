@@ -15,6 +15,8 @@
  "bench/bintrees_gc/bintrees_run.cpp": {"sha256": "bc3f305678d7ed3788f41b416606562c958ca4dc5d48f3db3676f665ebc4d3ab", "port": "bintrees"},
  "bench/bintrees_gc/run.py": {"sha256": "f93d980e98da07043a0b2e01105dc1e20f90837aca2a1f2961aff5f15fe3afc5", "port": "bintrees"},
  "bench/collections/deque_bench.py": {"sha256": "0d69733eb13b2e1cf60395e15c3c5dc86b20b9699c16cc3526b8ab2a8de08e4a"},
+ "bench/descriptors/measure.py": {"sha256": "cb3f539e7b1f41175963bf42717ce50fccdf93c50186344301b2462d4df8a6ff"},
+ "bench/descriptors/ops.py": {"sha256": "10cc822cbfdb420d8a91e67d4521937838527873a3d38ae6f2bfca3f5da409a0"},
  "bench/dict/cpp.cpp": {"sha256": "159a03f36076fc67cefea6cfa9db14738cdd3c3814acd6d3cbb9a53ef0f11156"},
  "bench/dict/gen.py": {"sha256": "d89d155a5fd4895637d2cde12876318443d5eec0ec6e6ba3138880b7e316ee7c"},
  "bench/dict/js.mjs": {"sha256": "54a8d3c0b8ee4cce9d7014cc0575a6aa68c38085b6dcaf9b4109b8f0e5e81000"},

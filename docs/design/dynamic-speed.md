@@ -792,3 +792,38 @@ Neither is a small change, as an entry that is missing by mistake is an Attribut
 reports. The first needs every place where an object becomes an `Any`: a conversion, an element of a list that does, an
 exception that is caught, a class used as a value, an argument a host gives. It should be tried with a check that ends the
 program when an object of a class without a table comes into an `Any`, run over the corpus and CPython's own tests.
+
+## 11. Descriptors
+
+`x = Typed(int)` in a class's body, `Typed` a class with a `__get__` (`compiler/ocaml/src/syntax/descriptors.ml`), makes `x` a property. Its
+functions asked the descriptor, each time they ran, which methods it has, and made the name that the object's own value is kept under as a str.
+Three things are decided when the program is compiled now:
+
+1. **Which class the descriptor is of.** The name that the class's body calls is followed through the module's own classes and its imports
+   (`Descriptors.exact`). It is sure where the name is one class's, which has no decorator, no metaclass and no `__new__`, nor have those above it,
+   and nothing else binds the name. Then the property's functions call `__get__` or `__set__` and ask nothing. Any other descriptor is asked when the
+   program runs, as before (`stdlib/_dyn_descriptors.py`). Neither `C.x = v` nor `Typed.__get__ = f` can make that wrong: both are errors, when
+   compiled or when they run.
+2. **A variable with the descriptor's type.** The descriptor is in a module variable of
+   that type too (`Descriptors.holders`). The call is then one of typed code, which both back ends take in place.
+3. **Where an object's own value is.** One without `__set__` and `__delete__` gives way to what the object has by the name. That is a field (`_snk_cached_x`, which
+   may not be set yet), but where the program asks for the order of an object's attributes (`vars(o)`, a loop over `o.__dict__`, `dir()`) or
+   deletes one of the name: then it is among the attributes that are set after `__init__`, as it always was.
+   `o.__dict__["x"]`, `"x" in o.__dict__` and `o.__dict__.get("x")` ask for no order.
+
+At the prompt all three are left out: a class may be typed again there, and the statements before are compiled again with it.
+`tests/descriptors_random_test.py` compares random programs with CPython.
+
+The property's functions are in no traceback, as CPython has no such frame.
+
+What a place finds is kept too, for every class of dynamic code: a property's getter and setter, and where an attribute set after `__init__` is among the
+others (`dyn_attr_fast` in `runtime/vm/dynamic.inc`; `setattr_of`, `hasattr_of` in `runtime/src/dynamic.cpp`). `getattr(o, n)`, `setattr(o, n, v)` and
+`hasattr(o, n)` no longer go through the names of all built-ins in the VM.
+
+`bench/descriptors/measure.py`, the ns of one turn of a loop, the loop's own included (the best of five runs; x86-64, clang 18, CPython 3.14.6, PyPy 7.3.23):
+
+TABLE
+
+Still to gain: `self.name` and `getattr(obj, self.name)` of a descriptor that is told its name by `__set_name__`, which is the same for each use
+of the descriptor and so could be a field that is known when compiled; and the flow of types ([flow-types.md](flow-types.md)), which follows no class with a descriptor's
+methods, so that what goes through one is an `Any`.

@@ -2233,3 +2233,27 @@ K().go()
 hasattr(m, "digits"), hasattr(xs[0], "gcd")
 math = 5
 xs[0].gcd(4, 6), math
+=== a descriptor's class typed again: the objects keep the one they were made with
+class G:
+    def __get__(self, o, c=None): return "g"
+
+class P:
+    x = G()
+
+p = P()
+p.x
+p.x = 1
+p.x
+class G:
+    def __get__(self, o, c=None): return "g2"
+    def __set__(self, o, v): print("set", v)
+
+p.x
+p.x = 2
+p.x
+class P:
+    x = G()
+
+q = P()
+q.x = 3
+q.x, p.x

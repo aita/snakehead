@@ -2734,6 +2734,10 @@ struct RunName {
     constexpr inline std::string_view text() const { return {data, size}; }
 };
 
+// Whether a field is one of the compiler's own that CPython's object has not. What a descriptor or a cached_property keeps in the object
+// (_snk_cached_x) is there, by the name x (stdlib/_dyn_vars.py).
+constexpr inline bool unseen_field(std::string_view name) { return name.starts_with("_snk_") && !name.starts_with("_snk_cached_"); }
+
 // How the objects of a class answer to an attribute's name, looked up once (dynamic.cpp, answer_of): made when
 // it is first asked for, never changed nor freed, so that any thread may read one.
 struct Answer {
@@ -2758,6 +2762,7 @@ struct Answer {
     const char* name;
     Answer* next;
     bool of_tuple = false;      // the class is a NamedTuple
+    bool puts = false;          // a property with a setter, which a store runs (field->put)
 };
 extern const Answer no_answer;   // of a type that no value has
 extern const Descriptor no_type;   // such a type (None's is null)

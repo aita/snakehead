@@ -60,6 +60,9 @@ path and the VM against CPython and Cython, with the instructions of a step unde
 `--ops` those of each operation on values of no known type (`measure.py`; docs/design/dynamic-speed.md
 has the figures).
 
+`bench/descriptors/` (`measure.py`) times one read or write of a plain attribute, a property and each kind of descriptor, against CPython
+and PyPy.
+
 `bench/awfy/`, `bench/pyperformance/` and `bench/duum/` measure whole programs without hints against PyPy: "Code without hints, against
 PyPy" below.
 

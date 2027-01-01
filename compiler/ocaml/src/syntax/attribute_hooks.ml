@@ -179,6 +179,8 @@ let module_ (m : A.module_) : A.module_ =
       | A.Constant _ | A.JoinedStr _ | A.List _ | A.Tuple _ | A.Dict _ | A.Set _ | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ | A.Lambda _ -> Never
       | A.Call ({ desc = A.Name ("super" | "type"); _ }, _, _) -> Never
       | _ -> Maybe in
+    (* what a descriptor's property keeps in the object, whose store the program does not see (Descriptors) *)
+    let is_kept x = String.starts_with ~prefix:Descriptors.cached_prefix x in
     let calls_super = Hashtbl.create 4 in
     let rec note_super (s : A.stmt) =
       (match s.s with
@@ -263,7 +265,7 @@ let module_ (m : A.module_) : A.module_ =
     (* a target: as it is evaluated, or a name for the value of each attribute that is stored after it *)
     let rec target at_ s (t : A.expr) : A.expr * A.stmt list = match t.desc with
       | A.Attribute (o, x) ->
-        let how = if sets then asked at_ "__setattr__" o else Never in
+        let how = if sets && not (is_kept x) then asked at_ "__setattr__" o else Never in
         if how = Never then ({ t with desc = A.Attribute (expr at_ o, x) }, []) else let v = temp t.loc in (v, store at_ s t o x v how)
       | A.Subscript (o, i) -> ({ t with desc = A.Subscript (expr at_ o, expr at_ i) }, [])
       | A.Starred x -> let x, after = target at_ s x in ({ t with desc = A.Starred x }, after)
@@ -272,7 +274,7 @@ let module_ (m : A.module_) : A.module_ =
       | _ -> (t, []) in
     let rec stmt at_ (s : A.stmt) : A.stmt list =
       let x = expr at_ and xo = Option.map (expr at_) and b = List.concat_map (stmt at_) in
-      let hooked (t : A.expr) = sets && (match t.desc with A.Attribute (o, _) -> asked at_ "__setattr__" o <> Never | _ -> false) in
+      let hooked (t : A.expr) = sets && (match t.desc with A.Attribute (_, x) when is_kept x -> false | A.Attribute (o, _) -> asked at_ "__setattr__" o <> Never | _ -> false) in
       match s.s with
       | A.ClassDef c ->
         let cls = Some c.cname in

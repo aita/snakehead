@@ -2187,8 +2187,13 @@ let class_attrs (body : A.stmt list) =
             { A.s = (if is_given n then A.AnnAssign (var, any_ann sloc, Some v, true) else A.Assign ([ var ], v)); sloc } in
           { s with s = A.ClassDef { c with cbody } }
           :: List.concat_map (fun (n, v, sloc) ->
-              set n v sloc
-              :: (if special_def sloc n = None then [] else [ set (special_attr n) (A.mk (A.Name (class_attr_global c.cname n)) sloc) sloc ])) attrs
+              (* (a descriptor whose class is known: a variable of that type too) *)
+              let held = if String.starts_with ~prefix:Syntax.Descriptors.held_prefix n then Hashtbl.find_opt Syntax.Descriptors.holders (c.cname, Syntax.Descriptors.written n) else None in
+              (match held with
+               | Some (h, k) -> [ { A.s = A.AnnAssign (A.mk (A.Name h) sloc, A.mk (A.Name k) sloc, Some v, true); sloc }; set n (A.mk (A.Name h) sloc) sloc ]
+               | None -> [ set n v sloc ])
+              @
+              (if special_def sloc n = None then [] else [ set (special_attr n) (A.mk (A.Name (class_attr_global c.cname n)) sloc) sloc ])) attrs
       | _ -> [ s ]) body
 
 (* The names of attributes that dynamic code of the program stores: o.m = v of any o, m = v in a class, setattr(o, "m", v). A

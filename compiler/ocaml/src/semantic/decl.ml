@@ -2649,7 +2649,10 @@ let is_bridge (m : meth) =
     any x
   | _ -> false
 
-let hidden_frame (m : meth) = trampoline_of_name m.mname || is_bridge m || Class_consts.is_adapter m.mcls.cmod
+(* A function of the property that a descriptor is (Syntax.Descriptors) is none of the program's either *)
+let of_descriptor (m : meth) = Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files m.mcls.cmod) m.mname m.mloc.line = Some Syntax.Descriptors.no_frame
+
+let hidden_frame (m : meth) = trampoline_of_name m.mname || is_bridge m || of_descriptor m || Class_consts.is_adapter m.mcls.cmod
 
 let rec family_members (m : meth) = m :: List.concat_map family_members m.moverrides
 

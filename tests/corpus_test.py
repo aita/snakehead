@@ -446,6 +446,8 @@ PROGRAMS += [
     ("dynextras", "tests/modules/dynextras/dynextras.py", "tests/modules/dynextras/dynextras.py", []),
     ("dynkept", "tests/modules/dynkept/dynkept.py", "tests/modules/dynkept/dynkept.py", []),
     ("dynhanded", "tests/modules/dynkept/handed.py", "tests/modules/dynkept/handed.py", []),
+    # classes by one name in several modules, of which some are descriptors, with other methods each
+    ("dynamic_descriptor_names", "tests/modules/dynamic_descriptor_names/dynamic_descriptor_names.py", "tests/modules/dynamic_descriptor_names/dynamic_descriptor_names.py", []),
     ("dynunions", "tests/modules/dynunions/dynunions.py", "tests/modules/dynunions/dynunions.py", []),
     ("dyntuple", "tests/modules/dyntuple/dyntuple.py", "tests/modules/dyntuple/dyntuple.py", []),
     # typed NamedTuples of values only, held and read by dynamic code

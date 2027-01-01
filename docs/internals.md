@@ -326,6 +326,7 @@ python tests/dynamic_random_test.py [--seeds A:B] [--cpp]  # random programs wit
 python tests/typed_loops_random_test.py [--seeds A:B] [--cpp]  # random loops that the compiler writes twice, against CPython
 python tests/stored_methods_random_test.py [--seeds A:B] [--cpp]  # random classes whose methods the program stores over, against CPython
 python tests/computed_names_random_test.py [--seeds A:B] [--cpp]  # random classes whose attributes are named as the program runs (setattr(o, n, v), vars(o)), against CPython
+python tests/descriptors_random_test.py [--seeds A:B] [--cpp]  # random classes with descriptors, one below another (design/dynamic-speed.md, 11), against CPython
 python tests/whose_random_test.py [--seeds A:B] [--cpp]  # random classes whose attributes are used through values of no known class, against CPython
 python tests/class_proof_random_test.py [--seeds A:B] [--cpp]  # random programs that try to make a proof of an object's class wrong, against CPython
 python tests/generic_optional_random_test.py [--seeds A:B] [--vm]  # random generic functions over T | None, for a T that holds None and one that does not, against CPython

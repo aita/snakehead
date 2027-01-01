@@ -1218,6 +1218,8 @@ struct VClass {
 #endif
     // whether a field or a class attribute of it hides a method of a base (hidden_methods): 0 no, 1 yes, -1 not asked yet
     mutable std::int8_t covers = -1;
+    // whether it, or a base, has a class value that a hidden method gives (class_value): the same
+    mutable std::int8_t gives = -1;
     // the class defaults a read of a field not set finds (CPython's class attribute): by index
     std::vector<std::pair<std::uint32_t, Word>> defaults;
     bool exception = false;
@@ -1258,7 +1260,10 @@ struct FieldEntry {
     // its own (their dict's offset, or -1)
     std::int32_t at = -1, own = -1;
     std::uint8_t how = 0;   // how a field that is read becomes an Any (field_boxes)
+    bool among = false;     // whether what an object was given after __init__ by the name goes before anything else (extra_attr)
     const Word* global = nullptr;
+    std::uint32_t place = 0;   // ... and where that was among them
+    const Func* runs = nullptr;   // a property's getter (a SetAttr's: its setter), where nothing else answers to the name
 };
 inline Word& word_at(Object* o, std::int32_t offset) { return *reinterpret_cast<Word*>(reinterpret_cast<char*>(o) + offset); }
 struct MethodEntry {
@@ -7516,7 +7521,7 @@ void reflect_vars(Object* o, Word* r)
     *r = wp(d.object());
     auto put = [&](std::uint32_t i) {
         // (not a private one of a standard module's that CPython's class has not)
-        if (c->fields[i].starts_with('<') || c->fields[i].starts_with("_snk_"))
+        if (c->fields[i].starts_with('<') || snakehead::dyn::unseen_field(c->fields[i]))
             return;
         const Word v = raised() ? Word() : box_field(fields_of(o)[i], c->image, c->field_types[i]);
         if (!raised())
@@ -9500,7 +9505,8 @@ bool unwind(int stop)
             f.ip = f.fn->code + h.target;
             return true;
         }
-        if (!again && !entered && !f.fn->file.empty())   // (an iterator built-in's generator: none)
+        // (an iterator built-in's generator, a bridge: none of its own, but those of a function taken into it)
+        if (!again && !entered && (!f.fn->file.empty() || (f.fn->line_at(pc) & Func::taken_in) != 0))
             entries_at(*f.fn, pc);
         if (f.gen != nullptr) {
             // an exception leaving a generator finishes it; a StopIteration becomes

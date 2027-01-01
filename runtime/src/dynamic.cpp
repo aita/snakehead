@@ -2591,6 +2591,7 @@ Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
     } else if (m.attr != nullptr) {   // (a property goes before the object's own attributes, which cannot have its name)
         a->field = m.attr;
         a->what = m.attr->set == &property_set ? Answer::ByCall : Answer::OfClass;
+        a->puts = a->what == Answer::ByCall && m.attr->put != nullptr && !is_fixed(type);
         a->global = a->asks ? nullptr : m.attr->global;
     } else if (a->extras >= 0 && own_of_exception(type, name)) {   // (never among them)
         a->extras = -1;
@@ -3233,7 +3234,8 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put 
 void delete_attribute(const Any& v, const std::string& name)
 {
     if (has_table(v)) {
-        if (const ClassMember c = find_member(v, "_snk_del_" + name); c.method != nullptr) {
+        // (a property's: not of one that the value of a class below hides)
+        if (const ClassMember c = find_member(v, "_snk_del_" + name), of = find_member(v, name); c.method != nullptr && (of.attr == nullptr || of.attr->set == &property_set)) {
             (void)call_bound(v, c.method, nullptr, 0, nullptr, 0);
             return;
         }
@@ -8030,7 +8032,7 @@ Any vars_dict(const Any& x, std::string_view names)
     Object* const o = x.object();
     for (auto t = chain.rbegin(); t != chain.rend(); ++t)
         for (std::uint16_t i = 0; i < (*t)->nfields; i++)
-            if (const Field& f = (*t)->fields[i]; !std::string_view(f.name).starts_with("_snk_") && (f.has == nullptr || f.has(o)))
+            if (const Field& f = (*t)->fields[i]; !unseen_field(f.name) && (f.has == nullptr || f.has(o)))
                 dict_set(out, of_str(str(f.name)), field_get(&f, o));
     if (const Any* extras = extras_of(x); extras != nullptr && !extras->is_none())
         for (const Any& k : dict_list(*extras, 0))
@@ -8038,7 +8040,9 @@ Any vars_dict(const Any& x, std::string_view names)
     return out;
 }
 
-// getattr(o, name) of a field that every object of o's class has
+bool extra_at(const Answer* a, const Site& s, const Any& o, Any& out);
+const Any* extras_at(const Answer* a, const Any& o);
+// getattr(o, name) of a field that every object of o's class has, or of what o was given after its __init__
 bool field_named(const Any& o, const Any& name, Any& out)
 {
     if (name.type() != &StrObject::descriptor || !has_table(o))
@@ -8047,9 +8051,28 @@ bool field_named(const Any& o, const Any& name, Any& out)
     if (s == nullptr)
         return false;
     const Answer* const a = answer_of(*s, o);
+    if (a->type == o.type() && a->what == Answer::Nothing)
+        return extra_at(a, *s, o, out);
     if (a->type != o.type() || (a->what != Answer::Slot && a->what != Answer::ByCall) || a->field->set == &property_set)
         return false;
     out = field_get(a->field, o.object_unchecked());
+    return true;
+}
+
+// setattr(o, name, v) of an Any of the class's, a property, or what o was given before; false: object_setattr knows
+bool store_named(const Any& o, const Any& name, const Any& v)
+{
+    const Site* const s = has_table(o) ? computed_site(str_of(name).view()) : nullptr;
+    if (s == nullptr)
+        return false;
+    const Answer* const a = answer_of(*s, o);
+    if (a->type != o.type())
+        return false;
+    if (a->writes == o.type() || a->puts)
+        return setattr_of(*s, o, v), true;
+    if (Any was; a->what != Answer::Nothing || a->asks || !extra_at(a, *s, o, was))
+        return false;
+    dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(load(*extras_at(a, o)).object_unchecked())).set(str::of_literal(s->name, s->size), v);
     return true;
 }
 
@@ -8246,6 +8269,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return type_error(std::string("attribute name must be string, not '") + tp_name(x[1]) + "'"), Any();
         if (npos == 4)   // (__put__(y, name, x, True): x, and what is in it, is to be y's alone: pickle)
             hand_list(nullptr, -100, ctx().depth_left);
+        else if (is("setattr") && store_named(x[0], x[1], x[2]))
+            return Any();
         const bool there = object_setattr(x[0], str_of(x[1]).view(), x[2], name == "__put__");
         if (npos == 4)
             snakehead::handed_now = 0;
@@ -11796,7 +11821,7 @@ bool surely_absent(const Site& s, const Any& o)
     const Answer* const a = answer_of(s, o);
     if (a->type != o.type() || a->what != Answer::Nothing || a->asks || a->generated || a->of_tuple)
         return false;
-    if (const Any* const own = extras_at(a, o); own != nullptr && !load(*own).is_none())
+    if (Any x; extra_at(a, s, o, x))
         return false;
     if (has_method(o, "__getattr__"_site))   // (which is asked for what the class lacks)
         return false;
@@ -11805,17 +11830,33 @@ bool surely_absent(const Site& s, const Any& o)
     note_absent(o, std::string_view(s.name, s.size));
     return true;
 }
+// Whether o has such an attribute among those set after its __init__, which an object of its class may have: out, its value
+bool extra_of(const Site& s, const Any& o, Any& out)
+{
+    if (!has_table(o))
+        return false;
+    const Answer* const a = answer_of(s, o);
+    return a->type == o.type() && a->what == Answer::Nothing && extra_at(a, s, o, out);
+}
 }  // namespace
 Any getattr_or(const Site& s, Any o, Any d)
 {
     if (const Answer* const a = s.last.load(std::memory_order_acquire); a->reads == o.type() && a->what == Answer::Slot)
         return load(*reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->offset));
+    if (Any x; extra_of(s, o, x))
+        return x;
     return surely_absent(s, o) ? d : run(Op::Builtin, "getattr", {o, of_str(str::of_literal(s.name, s.size)), d});
 }
 bool hasattr_of(const Site& s, Any o)
 {
     if (const Answer* const a = s.last.load(std::memory_order_acquire); a->type == o.type() && (a->what == Answer::Slot || a->what == Answer::IsMethod))
         return true;
+    if (Any x; extra_of(s, o, x))
+        return true;
+    // (a name of the compiler's own, which a __getattr__ is not asked for: Syntax.Descriptors, Dynamic.cached_properties)
+    if (std::string_view(s.name, s.size).starts_with("_snk_cached_") && has_table(o))
+        if (const Answer* const a = answer_of(s, o); a->type == o.type() && a->what == Answer::Nothing && !a->asks)
+            return false;
     return !surely_absent(s, o) && as_bool(run(Op::Builtin, "hasattr", {o, of_str(str::of_literal(s.name, s.size))}));
 }
 
@@ -11901,6 +11942,11 @@ void setattr_of(const Site& s, Any o, Any v)
     Object* const p = o.object_unchecked();
     if (a->what == Answer::Slot) {
         store(*reinterpret_cast<Any*>(reinterpret_cast<char*>(p) + a->offset), stored<Any>(p, v));
+        return;
+    }
+    if (a->puts && a->type == o.type()) {
+        a->field->put(p, v);
+        settle();
         return;
     }
     if ((a->what == Answer::ByCall || (a->what == Answer::Asked && a->field != nullptr)) && a->field->set != nullptr && a->field->set != &property_set) {
