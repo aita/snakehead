@@ -46,6 +46,7 @@ void P::go(Int x)
 {
     SNK_DEF("go", 13, void);
 
+    const py::call_level level_;
     if (x == 0) {  SNK_ROOTS(this, (E*) error_1);
         // L15: raise self.error("zero")
         E* error_1 = error("zero");  SNK_KEEP(error_1); SNK_CHECK_GC(15);
@@ -110,6 +111,7 @@ Any caused(Any c)
 {
     SNK_DEF("caused", 45, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(c, result, (ValueError*) snk_u, (str) tmp_3);
     SNK_TRY {

@@ -12,65 +12,65 @@ f 44 49 22 <lambda>
 56 3 f = lambda *a: a
 f 57 62 3 <lambda>
 65 4 g = lambda x, *a, k=2, **kw: (x, a, k, sorted(kw.items()))
-f 66 78 4 <lambda>
-81 5 print(f(1, 2), g(1), g(1, 2, 3, k=4, z=5), (lambda **k: k)(a=1), f.__name__)
-f 82 87 5 <lambda>
-93 7 h = lambda *a: sum(a) + n
-f 94 103 7 <lambda>
-106 6 def mk(n):
-112 7 h = lambda *a: sum(a) + n
-g 120
-121 7 h = lambda *a: sum(a) + n
-124 8 n += 1
-126 9 return h
-f 107 127 6 mk
-134 10 print(mk(1)(1, 2), sorted([3, 1], key=lambda *a: -a[0]))
-f 135 164 10 <lambda>
-168 14 d = {"a": lambda *a, **k: len(a) + len(k), "b": lambda x: x}
-f 169 178 14 <lambda>
-181 16 if (lambda *a: a)(): print("no")
-f 182 187 16 <lambda>
-190 19 while (lambda *a: i < 2)(): i += 1
-f 191 200 19 <lambda>
-203 25 def dflt(cb=lambda *a: "d%d" % len(a)): return cb(1, 2)
-f 204 214 25 <lambda>
-f 222 234 25 dflt
-236 12 for i in range(3): fs.append(lambda *a: (i, a))
-f 237 245 12 <lambda>
-247 14 d = {"a": lambda *a, **k: len(a) + len(k), "b": lambda x: x}
-253 0 
-276 3 f = lambda *a: a
-g 282
-283 3 f = lambda *a: a
-287 4 g = lambda x, *a, k=2, **kw: (x, a, k, sorted(kw.items()))
-g 297
-298 4 g = lambda x, *a, k=2, **kw: (x, a, k, sorted(kw.items()))
-304 5 print(f(1, 2), g(1), g(1, 2, 3, k=4, z=5), (lambda **k: k)(a=1), f.__name__)
-317 10 print(mk(1)(1, 2), sorted([3, 1], key=lambda *a: -a[0]))
-g 327
-328 10 print(mk(1)(1, 2), sorted([3, 1], key=lambda *a: -a[0]))
-333 11 fs = []
-334 12 for i in range(3): fs.append(lambda *a: (i, a))
-g 352
-353 12 for i in range(3): fs.append(lambda *a: (i, a))
-358 13 print([q(0) for q in fs])
-369 14 d = {"a": lambda *a, **k: len(a) + len(k), "b": lambda x: x}
-g 377
+f 66 79 4 <lambda>
+82 5 print(f(1, 2), g(1), g(1, 2, 3, k=4, z=5), (lambda **k: k)(a=1), f.__name__)
+f 83 88 5 <lambda>
+94 7 h = lambda *a: sum(a) + n
+f 95 105 7 <lambda>
+108 6 def mk(n):
+115 7 h = lambda *a: sum(a) + n
+g 123
+124 7 h = lambda *a: sum(a) + n
+127 8 n += 1
+129 9 return h
+f 109 130 6 mk
+137 10 print(mk(1)(1, 2), sorted([3, 1], key=lambda *a: -a[0]))
+f 138 168 10 <lambda>
+172 14 d = {"a": lambda *a, **k: len(a) + len(k), "b": lambda x: x}
+f 173 183 14 <lambda>
+186 16 if (lambda *a: a)(): print("no")
+f 187 192 16 <lambda>
+195 19 while (lambda *a: i < 2)(): i += 1
+f 196 206 19 <lambda>
+209 25 def dflt(cb=lambda *a: "d%d" % len(a)): return cb(1, 2)
+f 210 221 25 <lambda>
+f 229 242 25 dflt
+244 12 for i in range(3): fs.append(lambda *a: (i, a))
+f 245 253 12 <lambda>
+255 14 d = {"a": lambda *a, **k: len(a) + len(k), "b": lambda x: x}
+261 0 
+285 3 f = lambda *a: a
+g 291
+292 3 f = lambda *a: a
+296 4 g = lambda x, *a, k=2, **kw: (x, a, k, sorted(kw.items()))
+g 306
+307 4 g = lambda x, *a, k=2, **kw: (x, a, k, sorted(kw.items()))
+313 5 print(f(1, 2), g(1), g(1, 2, 3, k=4, z=5), (lambda **k: k)(a=1), f.__name__)
+326 10 print(mk(1)(1, 2), sorted([3, 1], key=lambda *a: -a[0]))
+g 336
+337 10 print(mk(1)(1, 2), sorted([3, 1], key=lambda *a: -a[0]))
+342 11 fs = []
+343 12 for i in range(3): fs.append(lambda *a: (i, a))
+g 361
+362 12 for i in range(3): fs.append(lambda *a: (i, a))
+367 13 print([q(0) for q in fs])
 378 14 d = {"a": lambda *a, **k: len(a) + len(k), "b": lambda x: x}
 g 386
 387 14 d = {"a": lambda *a, **k: len(a) + len(k), "b": lambda x: x}
-392 15 print(d["a"](1, 2, z=3), d["b"](5))
-403 16 if (lambda *a: a)(): print("no")
-409 17 else: print("empty")
-411 18 i = 0
-414 19 while (lambda *a: i < 2)(): i += 1
-426 20 print(i)
-428 23 n = 4
-432 24 print(C().m(7))
-435 25 def dflt(cb=lambda *a: "d%d" % len(a)): return cb(1, 2)
-g 441
-442 25 def dflt(cb=lambda *a: "d%d" % len(a)): return cb(1, 2)
-451 26 print(dflt())
-f 254 454 1 <module>
-458 0 
-g 512
+g 395
+396 14 d = {"a": lambda *a, **k: len(a) + len(k), "b": lambda x: x}
+401 15 print(d["a"](1, 2, z=3), d["b"](5))
+412 16 if (lambda *a: a)(): print("no")
+418 17 else: print("empty")
+420 18 i = 0
+423 19 while (lambda *a: i < 2)(): i += 1
+435 20 print(i)
+437 23 n = 4
+441 24 print(C().m(7))
+444 25 def dflt(cb=lambda *a: "d%d" % len(a)): return cb(1, 2)
+g 450
+451 25 def dflt(cb=lambda *a: "d%d" % len(a)): return cb(1, 2)
+460 26 print(dflt())
+f 262 463 1 <module>
+467 0 
+g 521

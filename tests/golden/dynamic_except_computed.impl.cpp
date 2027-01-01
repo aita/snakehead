@@ -33,6 +33,7 @@ void R::go()
 {
     SNK_DEF("go", 48, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_errors_1{"errors"};
     Any e = py::dyn::unbound();  SNK_ROOTS(this, e, (Any) tmp_1, (Any) snk_u, (Any) tmp_2);
     SNK_TRY {
@@ -66,6 +67,7 @@ Any attempt(Any f, Any exc, Any log, dict<str, Any> _dyn_kw)
 {
     SNK_DEF("attempt", 3, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;
     Any kw = py::box(_dyn_kw);  SNK_GC_WITH(f, exc, log, _dyn_kw, result, kw);
@@ -168,6 +170,7 @@ Any nested(Any exc)
 {
     SNK_DEF("nested", 27, Any);
 
+    const py::call_level level_;
     Any i = py::dyn::unbound();  SNK_ROOTS(exc, i);
     for (std::int64_t _dyn_i_28_4 = 0; _dyn_i_28_4 < 3; _dyn_i_28_4++) {  SNK_GC();
         bool breaking = false;
@@ -225,8 +228,9 @@ Any nested(Any exc)
 // L39: def through(exc):
 void through(Any exc)
 {
-    SNK_DEF("through", 39, void);  SNK_ROOTS(exc);
+    SNK_DEF("through", 39, void);
 
+    const py::call_level level_;  SNK_ROOTS(exc);
     SNK_TRY {
         // L41: raise KeyError("deep")
         SNK_RAISE(py::exception_with<KeyError>(py::box(str("deep"))), 41);
@@ -249,8 +253,9 @@ void through(Any exc)
 // L61: def default(errs=ERRS):
 void default_(Any errs)
 {
-    SNK_DEF("default", 61, void);  SNK_ROOTS(errs, (Any) tmp_2);
+    SNK_DEF("default", 61, void);
 
+    const py::call_level level_;  SNK_ROOTS(errs, (Any) tmp_2);
     // L61: ERRS
 
     bool tmp_1 = py::dyn::is_omitted(errs);  SNK_CHECK_GC(61);
@@ -281,6 +286,7 @@ Any w_closure_7::operator()(tuple_of<Any> _dyn_a)
 {
     SNK_DEF("w", 73, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, result, a);
@@ -362,6 +368,7 @@ Any deco_closure_8::operator()(Any f)
 {
     SNK_DEF("deco", 72, Any);
 
+    const py::call_level level_;
     fn<Any(tuple_of<Any>)> w = w_closure_7{times, f, exc};  SNK_ROOTS(f, w);
     // L82: return w
 
@@ -379,8 +386,9 @@ Any deco_closure_8::operator()(Any f)
 // L71: def retry(times, exc=Exception):
 Any retry(Any times, Any exc)
 {
-    SNK_DEF("retry", 71, Any);  SNK_ROOTS(times, exc, (fn<Any(Any)>) deco);
+    SNK_DEF("retry", 71, Any);
 
+    const py::call_level level_;  SNK_ROOTS(times, exc, (fn<Any(Any)>) deco);
     // L71: Exception
 
     bool tmp_1 = py::dyn::is_omitted(exc);  SNK_CHECK_GC(71);
@@ -410,8 +418,9 @@ namespace snk::dynamic_except_computed {
 // L87: @retry(2, ValueError) def parsed(s):
 SNK_SMALL Any _decorated_parsed(Any s)
 {
-    SNK_DEF("parsed", 87, Any);  SNK_ROOTS(s);
+    SNK_DEF("parsed", 87, Any);
 
+    const py::call_level level_;  SNK_ROOTS(s);
     // L89: return int(s)
     Int tmp_1 = py::dyn::whole_of(s);  SNK_CHECK(89); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
@@ -435,6 +444,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 25, Any);
 
+    const py::call_level level_;
     // L25: {}["k"]
     Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(25);  SNK_ROOTS(tmp_1);
     Any tmp_2 = py::dyn::getitem(tmp_1, py::box(str("k")));
@@ -446,6 +456,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 25, Any);
 
+    const py::call_level level_;
     // L25: {}["k"]
     Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(25);  SNK_ROOTS(tmp_1);
     Any tmp_2 = py::dyn::getitem(tmp_1, py::box(str("k")));
@@ -484,6 +495,7 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 26, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_foo_1{"foo"};
     // L26: (3).foo
     Any tmp_1 = py::dyn::getattr(site_foo_1, py::box(Int(3)));  SNK_CHECK(26); SNK_GC_WITH(tmp_1);
@@ -502,6 +514,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     ::snk::io::snk_h_init();
     dynamic_except_computed::snk_u_Zudyndef_attemptZd_exc =
             py::stored_global<Any>(py::dyn::unbound());

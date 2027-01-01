@@ -120,6 +120,7 @@ Any m(Any v)
 {
     SNK_DEF("m", 12, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_items_1{"items"};
     Any x = py::dyn::unbound();
@@ -171,6 +172,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_update_2{"update"};
     static constinit const py::dyn::Site site_items_1{"items"};

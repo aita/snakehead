@@ -48,6 +48,7 @@ void t_closure_0::operator()(Any n, Any f)
 {
     SNK_DEF("t", 7, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     Any r = py::dyn::unbound();  SNK_ROOTS(n, f, r);
     SNK_TRY {
@@ -63,8 +64,9 @@ void t_closure_0::operator()(Any n, Any f)
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 11, Any);  SNK_ROOTS((str) tmp_2);
+    SNK_DEF("<lambda>", 11, Any);
 
+    const py::call_level level_;  SNK_ROOTS((str) tmp_2);
     // L11: os.makedirs(p)
     // L11: os.makedirs(p)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {p});  SNK_CHECK(11); SNK_GC_WITH(tmp_1);
@@ -77,8 +79,9 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 12, Any);  SNK_ROOTS((Any) tmp_1, (std::variant<Int, str>) tmp_2);
+    SNK_DEF("<lambda>", 12, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1, (std::variant<Int, str>) tmp_2);
     // L12: os.path.isdir(p)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {p});  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
     std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
@@ -94,8 +97,9 @@ Any lambda_closure_2::operator()()
 Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 12, Any);
-    SNK_ROOTS((Any) tmp_1, (Optional<str>) tmp_2, (list<str>) listdir_1);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (Optional<str>) tmp_2, (list<str>) listdir_1);
     // L12: os.listdir(p)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {p});  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
     Optional<str> tmp_2 = py::dyn::to_union<Optional<str>>(tmp_1, "str | None");
@@ -112,8 +116,9 @@ Any lambda_closure_3::operator()()
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 15, Any);  SNK_ROOTS((Any) tmp_1, (std::variant<Int, str>) tmp_2);
+    SNK_DEF("<lambda>", 15, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1, (std::variant<Int, str>) tmp_2);
     // L15: os.path.getsize(q)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {q});  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
     std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
@@ -130,6 +135,7 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 15, Any);
 
+    const py::call_level level_;
     // L15: len(glob.glob(q))
     str tmp_1 = py::dyn::to_str(q);  SNK_CHECK(15);
     list<str> glob_1 = ::snk::glob::glob(tmp_1,
@@ -142,6 +148,7 @@ Any lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 16, Any);
 
+    const py::call_level level_;
     // L16: [(len(a), b, c) for a, b, c in os.walk(p)]
     list<Any> comp = list<Any>::to_fill();
     std::tuple<str, list<str>, list<str>> item16_42 =
@@ -171,9 +178,10 @@ Any lambda_closure_6::operator()()
 Any lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 17, Any);
-    SNK_ROOTS((Any) tmp_1, (str) tmp_2, (std::variant<::snk::snakehead_files::PathLike*, str>) src,
-            (str) copy_1);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (str) tmp_2,
+                    (std::variant<::snk::snakehead_files::PathLike*, str>) src, (str) copy_1);
     // L17: os.path.basename(shutil.copy(q, os.path.join(p, "b.txt")))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {q});  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
     str tmp_2 = py::dyn::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(17);
@@ -199,8 +207,9 @@ Any lambda_closure_7::operator()()
 
 Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 18, Any);  SNK_ROOTS((Any) tmp_1, (std::variant<Int, str>) tmp_2);
+    SNK_DEF("<lambda>", 18, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1, (std::variant<Int, str>) tmp_2);
     // L18: os.stat(p).st_size > 0
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {p});  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
     std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
@@ -218,6 +227,7 @@ Any lambda_closure_9::operator()()
 {
     SNK_DEF("<lambda>", 18, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"name"};
     // L18: sorted(e.name for e in os.scandir(p))
     list<Any> comp = list<Any>::to_fill();
@@ -264,8 +274,10 @@ Any lambda_closure_9::operator()()
 Any lambda_closure_10::operator()()
 {
     SNK_DEF("<lambda>", 19, Any);
-    SNK_ROOTS((Any) tmp_1, (str) tmp_2, (std::variant<::snk::snakehead_files::PathLike*, str>) src);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (str) tmp_2,
+                    (std::variant<::snk::snakehead_files::PathLike*, str>) src);
     // L19: os.rename(q, os.path.join(p, "c.txt"))
     // L19: os.rename(q, os.path.join(p, "c.txt"))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {q});  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
@@ -290,8 +302,9 @@ Any lambda_closure_10::operator()()
 
 Any lambda_closure_11::operator()()
 {
-    SNK_DEF("<lambda>", 19, Any);  SNK_ROOTS((str) join_1);
+    SNK_DEF("<lambda>", 19, Any);
 
+    const py::call_level level_;  SNK_ROOTS((str) join_1);
     // L19: os.remove(os.path.join(p, "c.txt"))
     // L19: os.remove(os.path.join(p, "c.txt"))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {p});  SNK_CHECK(19); SNK_GC_WITH(tmp_1);
@@ -310,8 +323,9 @@ Any lambda_closure_11::operator()()
 
 Any lambda_closure_12::operator()()
 {
-    SNK_DEF("<lambda>", 20, Any);  SNK_ROOTS((str) tmp_2);
+    SNK_DEF("<lambda>", 20, Any);
 
+    const py::call_level level_;  SNK_ROOTS((str) tmp_2);
     // L20: os.path.split(p)[1]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {p});  SNK_CHECK(20); SNK_GC_WITH(tmp_1);
     str tmp_2 = py::dyn::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(20);
@@ -324,9 +338,11 @@ Any lambda_closure_12::operator()()
 Any lambda_closure_13::operator()()
 {
     SNK_DEF("<lambda>", 20, Any);
-    SNK_ROOTS((Any) tmp_1, (str) tmp_2, (std::variant<::snk::snakehead_files::PathLike*, str>) path,
-            (Any) tmp_3, (Optional<str>) tmp_4);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (str) tmp_2,
+                    (std::variant<::snk::snakehead_files::PathLike*, str>) path, (Any) tmp_3,
+                    (Optional<str>) tmp_4);
     // L20: os.path.relpath(p, d)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {p});  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
     str tmp_2 = py::dyn::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(20);
@@ -348,8 +364,9 @@ Any lambda_closure_13::operator()()
 
 Any lambda_closure_14::operator()()
 {
-    SNK_DEF("<lambda>", 20, Any);  SNK_ROOTS((str) tmp_2);
+    SNK_DEF("<lambda>", 20, Any);
 
+    const py::call_level level_;  SNK_ROOTS((str) tmp_2);
     // L20: os.path.isabs(p)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {p});  SNK_CHECK(20); SNK_GC_WITH(tmp_1);
     str tmp_2 = py::dyn::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(20);
@@ -360,8 +377,9 @@ Any lambda_closure_14::operator()()
 
 Any lambda_closure_15::operator()()
 {
-    SNK_DEF("<lambda>", 20, Any);  SNK_ROOTS((str) tmp_2, (str) normpath_1);
+    SNK_DEF("<lambda>", 20, Any);
 
+    const py::call_level level_;  SNK_ROOTS((str) tmp_2, (str) normpath_1);
     // L20: os.path.normpath(p) == str(p)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {p});  SNK_CHECK(20); SNK_GC_WITH(tmp_1);
     str tmp_2 = py::dyn::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(20);
@@ -374,8 +392,9 @@ Any lambda_closure_15::operator()()
 
 Any lambda_closure_16::operator()()
 {
-    SNK_DEF("<lambda>", 21, Any);  SNK_ROOTS((str) tmp_2);
+    SNK_DEF("<lambda>", 21, Any);
 
+    const py::call_level level_;  SNK_ROOTS((str) tmp_2);
     // L21: shutil.rmtree(p)
     // L21: shutil.rmtree(p)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {p});  SNK_CHECK(21); SNK_GC_WITH(tmp_1);
@@ -388,8 +407,9 @@ Any lambda_closure_16::operator()()
 
 Any lambda_closure_17::operator()()
 {
-    SNK_DEF("<lambda>", 21, Any);  SNK_ROOTS((Any) tmp_1, (std::variant<Int, str>) tmp_2);
+    SNK_DEF("<lambda>", 21, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1, (std::variant<Int, str>) tmp_2);
     // L21: os.path.exists(p)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {p});  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
     std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
@@ -407,6 +427,7 @@ Any g(Any p)
 {
     SNK_DEF("g", 5, Any);
 
+    const py::call_level level_;
     py::stack<py::fn_object<fn<void(Any, Any)>, t_closure_0>> t_frame;
     static constinit const py::dyn::Site site_write_1{"write"};
     Any out_ = py::dyn::unbound();
@@ -620,11 +641,13 @@ Any g(Any p)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((str) mkdtemp_1, (Any) tmp_1, (str) tmp_2,
-            (std::variant<::snk::snakehead_files::PathLike*, str>) a, (str) join_1, (Any) g_1,
-            (Any) tmp_3, (std::variant<::snk::pathlib::PurePath*, str>) tmp_4,
-            (::snk::pathlib::Path*) path_1, (Any) snk_u, (Any) tmp_5, (Any) g_2, (str) tmp_7);
 
+    const py::call_level level_;
+            SNK_ROOTS((str) mkdtemp_1, (Any) tmp_1, (str) tmp_2,
+                    (std::variant<::snk::snakehead_files::PathLike*, str>) a, (str) join_1,
+                    (Any) g_1, (Any) tmp_3, (std::variant<::snk::pathlib::PurePath*, str>) tmp_4,
+                    (::snk::pathlib::Path*) path_1, (Any) snk_u, (Any) tmp_5, (Any) g_2,
+                    (str) tmp_7);
     ::snk::subprocess::snk_h_init();  SNK_CHECK(2);
     ::snk::io::snk_h_init();
     ::snk::os::snk_h_init();  SNK_CHECK(3);

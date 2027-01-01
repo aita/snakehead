@@ -42,8 +42,9 @@ SNK_SMALL ::snk::_dyn_bases::DictObject* D::snk_h_new_1_DictObject_0()
 // L7: def __init__(self, n):
 SNK_SMALL void M::init_(Int n)
 {
-    SNK_DEF("__init__", 7, void);  SNK_ROOTS(this, n);
+    SNK_DEF("__init__", 7, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, n);
     _snk_start();  SNK_CHECK_GC(7);
     // L8: list.__init__(self, range(n)); self.n = n
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {py::box(n)});
@@ -57,6 +58,7 @@ SNK_SMALL Any M::total()
 {
     SNK_DEF("total", 9, Any);
 
+    const py::call_level level_;
     // L9: return sum(self)
     Any tmp_1 = py::box(this);  SNK_CHECK(9); SNK_GC_WITH(this, tmp_1);  SNK_ROOTS(this, tmp_1);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "sum", {tmp_1});
@@ -67,8 +69,9 @@ SNK_SMALL Any M::total()
 // L10: def append(self, x):
 SNK_SMALL void M::append(Any x)
 {
-    SNK_DEF("append", 10, void);  SNK_ROOTS(this, x);
+    SNK_DEF("append", 10, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, x);
     // L10: super().append(x * 2); return None
     Any tmp_1 = py::dyn::mul(x, py::box(Int(2)));  SNK_DROP(x); SNK_CHECK(10); SNK_GC_WITH(tmp_1);
     ::snk::_dyn_bases::ListObject::append(tmp_1);  SNK_CHECK(10);
@@ -148,6 +151,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_extend_1{"extend"};

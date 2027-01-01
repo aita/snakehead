@@ -23,126 +23,126 @@ file dynamic_early_calls.cppm dynamic_early_calls.py
 235 90 tried(lambda o: o == 1, q)
 file dynamic_early_calls.impl.cpp dynamic_early_calls.py
 25 12 def go(self):
-31 13 return self.step() + 1
-f 26 37 12 go
-40 17 def step(self):
-45 18 return helper(1)
-f 41 47 17 step
-63 59 yield V6
-c 53 82 58 Prop___iter__
-122 73 gen = (V8 for i in [1])
-c 116 151 73 <genexpr>
-c 155 186 73 <genexpr>
-224 49 def p(self):
-229 50 return V3
-f 225 232 49 p
-235 52 def zz(self):
-240 53 return V4
-f 236 243 52 zz
-246 55 def __eq__(self, o):
-251 56 return V5
-f 247 254 55 __eq__
-257 58 def __iter__(self):
-f 258 262 58 __iter__
-265 61 def __call__(self, x=5):
-270 62 return V7
-f 266 273 61 __call__
-276 4 def tried(f, *a):
-281 5 try:
-283 6 print(f(*a))
-l 282 287
-288 8 print("NameError", e)
-l 288 289
-f 277 290 4 tried
-293 21 def helper(x):
-298 22 return x + V1
-f 294 301 21 helper
-304 25 def through(o):
-310 26 return o.go()
-f 305 315 25 through
-318 32 def register(f):
-322 33 registry.append(f)
-323 34 return f
-f 319 324 32 register
-327 37 @register
-332 39 return V2
-f 328 335 37 reg
-338 42 def runs():
-342 43 for f in registry:
-346 44 tried(f)
-f 339 349 42 runs
-351 69 tried(lambda o: o.zz(), q)
-f 352 362 69 <lambda>
-364 70 tried(lambda o: o == 1, q)
-f 365 371 70 <lambda>
-373 73 gen = (V8 for i in [1])
-f 374 378 73 <genexpr>
-380 75 table = [lambda: V9]
-f 381 388 75 <lambda>
-f 391 398 75 <lambda>
-400 89 tried(lambda o: o.zz(), q)
-f 401 411 89 <lambda>
-413 90 tried(lambda o: o == 1, q)
-f 414 420 90 <lambda>
-423 0 
-433 29 registry = []
-442 37 @register
-g 447
-448 37 @register
-453 65 tried(through, Deep())
-g 459
-460 65 tried(through, Deep())
-462 66 runs()
-463 67 q = Prop()
-465 68 tried(getattr, q, "p")
-g 472
+32 13 return self.step() + 1
+f 26 38 12 go
+41 17 def step(self):
+46 18 return helper(1)
+f 42 48 17 step
+64 59 yield V6
+c 54 83 58 Prop___iter__
+123 73 gen = (V8 for i in [1])
+c 117 152 73 <genexpr>
+c 156 187 73 <genexpr>
+225 49 def p(self):
+230 50 return V3
+f 226 233 49 p
+236 52 def zz(self):
+241 53 return V4
+f 237 244 52 zz
+247 55 def __eq__(self, o):
+252 56 return V5
+f 248 255 55 __eq__
+258 58 def __iter__(self):
+f 259 263 58 __iter__
+266 61 def __call__(self, x=5):
+271 62 return V7
+f 267 274 61 __call__
+277 4 def tried(f, *a):
+283 5 try:
+285 6 print(f(*a))
+l 284 289
+290 8 print("NameError", e)
+l 290 291
+f 278 292 4 tried
+295 21 def helper(x):
+300 22 return x + V1
+f 296 303 21 helper
+306 25 def through(o):
+313 26 return o.go()
+f 307 318 25 through
+321 32 def register(f):
+325 33 registry.append(f)
+326 34 return f
+f 322 327 32 register
+330 37 @register
+335 39 return V2
+f 331 338 37 reg
+341 42 def runs():
+345 43 for f in registry:
+349 44 tried(f)
+f 342 352 42 runs
+354 69 tried(lambda o: o.zz(), q)
+f 355 366 69 <lambda>
+368 70 tried(lambda o: o == 1, q)
+f 369 376 70 <lambda>
+378 73 gen = (V8 for i in [1])
+f 379 383 73 <genexpr>
+385 75 table = [lambda: V9]
+f 386 393 75 <lambda>
+f 396 403 75 <lambda>
+405 89 tried(lambda o: o.zz(), q)
+f 406 417 89 <lambda>
+419 90 tried(lambda o: o == 1, q)
+f 420 427 90 <lambda>
+430 0 
+441 29 registry = []
+450 37 @register
+g 455
+456 37 @register
+461 65 tried(through, Deep())
+g 467
+468 65 tried(through, Deep())
+470 66 runs()
+471 67 q = Prop()
 473 68 tried(getattr, q, "p")
-478 69 tried(lambda o: o.zz(), q)
-g 482
-483 69 tried(lambda o: o.zz(), q)
-487 70 tried(lambda o: o == 1, q)
-g 491
-492 70 tried(lambda o: o == 1, q)
-496 71 tried(list, q)
-500 72 tried(q)
-503 73 gen = (V8 for i in [1])
-510 74 tried(next, gen)
-g 517
+g 480
+481 68 tried(getattr, q, "p")
+486 69 tried(lambda o: o.zz(), q)
+g 490
+491 69 tried(lambda o: o.zz(), q)
+495 70 tried(lambda o: o == 1, q)
+g 499
+500 70 tried(lambda o: o == 1, q)
+504 71 tried(list, q)
+508 72 tried(q)
+511 73 gen = (V8 for i in [1])
 518 74 tried(next, gen)
-522 75 table = [lambda: V9]
 g 525
-526 75 table = [lambda: V9]
-528 76 tried(table[0])
-530 77 V1 = 1
-532 78 V2 = 2
-534 79 V3 = 3
-536 80 V4 = 4
-538 81 V5 = False
-540 82 V6 = 6
-542 83 V7 = 7
-544 84 V8 = 8
-546 85 V9 = 9
-549 86 tried(through, Deep())
-g 555
-556 86 tried(through, Deep())
-558 87 runs()
-560 88 tried(getattr, q, "p")
-g 567
+526 74 tried(next, gen)
+530 75 table = [lambda: V9]
+g 533
+534 75 table = [lambda: V9]
+536 76 tried(table[0])
+538 77 V1 = 1
+540 78 V2 = 2
+542 79 V3 = 3
+544 80 V4 = 4
+546 81 V5 = False
+548 82 V6 = 6
+550 83 V7 = 7
+552 84 V8 = 8
+554 85 V9 = 9
+557 86 tried(through, Deep())
+g 563
+564 86 tried(through, Deep())
+566 87 runs()
 568 88 tried(getattr, q, "p")
-573 89 tried(lambda o: o.zz(), q)
-g 577
-578 89 tried(lambda o: o.zz(), q)
-582 90 tried(lambda o: o == 1, q)
-g 586
-587 90 tried(lambda o: o == 1, q)
-595 91 tried(list, q)
-600 92 tried(q)
-603 93 tried(table[0])
-f 424 606 1 <module>
-610 0 
-g 709
-g 722
-g 736
-g 739
-g 742
-g 745
+g 575
+576 88 tried(getattr, q, "p")
+581 89 tried(lambda o: o.zz(), q)
+g 585
+586 89 tried(lambda o: o.zz(), q)
+590 90 tried(lambda o: o == 1, q)
+g 594
+595 90 tried(lambda o: o == 1, q)
+603 91 tried(list, q)
+608 92 tried(q)
+611 93 tried(table[0])
+f 431 614 1 <module>
+618 0 
+g 717
+g 730
+g 744
+g 747
+g 750
+g 753

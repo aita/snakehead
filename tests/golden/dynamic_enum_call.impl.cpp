@@ -38,6 +38,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_value_1{"value"};
     static constinit const py::dyn::Site site_value_2{"value"};
     dynamic_enum_call::snk_u_Zudyncls_ThingZd_ZuZumembers_Zu =

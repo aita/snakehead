@@ -57,6 +57,7 @@ Any T::go()
 {
     SNK_DEF("go", 33, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_take_1{"take"};  SNK_ROOTS(this);
     // L33: return self.take(D, "<h")
     Any tmp_1 = py::dyn::is_exactly_plainly<T>(py::box(this))
@@ -118,6 +119,7 @@ Any tr(Any f)
 {
     SNK_DEF("tr", 20, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(result);
     SNK_TRY {
@@ -191,9 +193,10 @@ SNK_SMALL Any g3()
 Any f(Any d, Any fmt, Any n, Any t, Any z)
 {
     SNK_DEF("f", 50, Any);
-    SNK_ROOTS(d, fmt, n, t, z, (std::variant<bytes, str>) tmp_2,
-            (std::variant<bytearray, bytes>) tmp_4);
 
+    const py::call_level level_;
+            SNK_ROOTS(d, fmt, n, t, z, (std::variant<bytes, str>) tmp_2,
+                    (std::variant<bytearray, bytes>) tmp_4);
     // L50: (1, 2)
 
     bool tmp_1 = py::dyn::is_omitted(t);  SNK_CHECK_GC(50);
@@ -224,8 +227,10 @@ Any f(Any d, Any fmt, Any n, Any t, Any z)
 Any h(Any d, Any fmt)
 {
     SNK_DEF("h", 52, Any);
-    SNK_ROOTS(d, fmt, (std::variant<bytes, str>) tmp_1, (std::variant<bytearray, bytes>) tmp_3);
 
+    const py::call_level level_;
+            SNK_ROOTS(d, fmt, (std::variant<bytes, str>) tmp_1,
+                    (std::variant<bytearray, bytes>) tmp_3);
     // L52: return struct.unpack_from(fmt, d)
     std::variant<bytes, str> tmp_1 =
             py::dyn::to_union<std::variant<bytes, str>>(fmt, "bytes | str");
@@ -300,8 +305,10 @@ std::tuple<Int> snk_h_ov300_h(bytes d, str fmt)
 Any r(Any d, Any fmt, Any k)
 {
     SNK_DEF_RECURSIVE("r", 54, Any);
-    SNK_ROOTS(d, fmt, k, (std::variant<bytes, str>) tmp_2, (std::variant<bytearray, bytes>) tmp_4);
 
+    const py::call_level level_;
+            SNK_ROOTS(d, fmt, k, (std::variant<bytes, str>) tmp_2,
+                    (std::variant<bytearray, bytes>) tmp_4);
     // L55: if k == 0: return struct.unpack_from(fmt, d)
     bool tmp_1 = py::dyn::eq(k, py::box(Int(0)));  SNK_CHECK_GC(55);
     if (tmp_1) {
@@ -370,6 +377,7 @@ Any u(bytes d, str fmt)
 {
     SNK_DEF("u", 60, Any);
 
+    const py::call_level level_;
     Any r = py::dyn::unbound();  SNK_ROOTS(d, fmt, r);
     for (std::int64_t _ = 0; _ < 2; ) {  SNK_GC_POLL(61);
         const std::int64_t _end_1 = py::range_block_end(_, 2, 1);
@@ -400,6 +408,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<U> u_obj;
     py::stack<U> u_obj_1;
     static constinit const py::dyn::Site site_take_1{"take"};

@@ -33,6 +33,7 @@ SNK_SMALL void Flat::init_(Int w, Int h)
 {
     SNK_DEF("__init__", 9, void);
 
+    const py::call_level level_;
     py::set_field(this, &Flat::width, &Flat::fields_set_, 0) = py::stored<Int>(this, w);
     py::set_field(this, &Flat::height, &Flat::fields_set_, 1) = py::stored<Int>(this, h);
     // L12: self.data = [0.0] * (w * h)
@@ -87,7 +88,8 @@ Any Flat::snk_u_ZuZugetitem_Zu(Any at)
     }
     static constexpr py::Function fn_{"__getitem__", snk_file_, 15};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, at, (py::shadow::ErasedWide) held, (Any) snk_u);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this, at, (py::shadow::ErasedWide) held, (Any) snk_u);
     auto held = py::dyn::as_pair(py::dyn::unpacked(at, 2));  SNK_KEEP(held); SNK_DROP(at); SNK_GC();
     auto& [x, y] = held;  SNK_CHECK(16);
     // L17: return self.data[y * self.width + x]
@@ -107,8 +109,9 @@ Any Flat::snk_u_ZuZugetitem_Zu(Any at)
 void Flat::snk_u_ZuZusetitem_Zu(Any at, Any v)
 {
     SNK_DEF("__setitem__", 19, void);
-    SNK_ROOTS(this, at, v, (py::shadow::ErasedWide) held, (Any) snk_u);
 
+    const py::call_level level_;
+            SNK_ROOTS(this, at, v, (py::shadow::ErasedWide) held, (Any) snk_u);
     auto held = py::dyn::as_pair(py::dyn::unpacked(at, 2));  SNK_KEEP(held); SNK_DROP(at); SNK_GC();
     auto& [x, y] = held;  SNK_CHECK(20);
     // L21: self.data[y * self.width + x] = v
@@ -140,6 +143,7 @@ void Rows::init_(Int w, Int h)
 {
     SNK_DEF("__init__", 28, void);
 
+    const py::call_level level_;
     py::set_field(this, &Flat::width, &Flat::fields_set_, 0) = py::stored<Int>(this, w);
     py::set_field(this, &Flat::height, &Flat::fields_set_, 1) = py::stored<Int>(this, h);
     Any comp = py::dyn::empty_dict();  SNK_CHECK(31);
@@ -183,6 +187,7 @@ Any Rows::snk_u_ZuZugetitem_Zu(Any at)
 {
     SNK_DEF("__getitem__", 33, Any);
 
+    const py::call_level level_;
     // L34: if isinstance(at, tuple):
     //          return self.data[at[1]][at[0]]
     //      else:
@@ -263,6 +268,7 @@ void Rows::snk_u_ZuZusetitem_Zu(Any at, Any v)
 {
     SNK_DEF("__setitem__", 39, void);
 
+    const py::call_level level_;
     // L40: if isinstance(at, tuple):
     //          self.data[at[1]][at[0]] = v
     //      else:
@@ -293,6 +299,7 @@ SNK_SMALL void Early::init_()
 {
     SNK_DEF("__init__", 49, void);
 
+    const py::call_level level_;
     this->log = py::stored<list<str>>(this, list<str>::to_fill());
     // L51: self.cells = {}
     Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(51);
@@ -304,6 +311,7 @@ std::variant<Int, str> Early::snk_u_ZuZugetitem_Zu(Any key)
 {
     SNK_DEF("__getitem__", 53, std::variant<Int, str>);
 
+    const py::call_level level_;
     this->log.append("get");
     // L55: what = "pair" if isinstance(key, tuple) else "one"
     bool tmp_1 = py::dyn::is_tuple_value(key);  SNK_CHECK(55);
@@ -334,6 +342,7 @@ void Early::snk_u_ZuZusetitem_Zu(Any key, Any v)
 {
     SNK_DEF("__setitem__", 62, void);
 
+    const py::call_level level_;
     this->log.append("set");
     // L64: if isinstance(key, tuple) and key[0] == 9:
     //          raise KeyError(key)
@@ -387,6 +396,7 @@ Int Gone::snk_u_ZuZugetitem_Zu(Any i)
 {
     SNK_DEF("__getitem__", 81, Int);
 
+    const py::call_level level_;
     // L82: if isinstance(i, tuple):
     //          return sum(i)
     bool tmp_1 = py::dyn::is_tuple_value(i);  SNK_CHECK(82);
@@ -415,6 +425,7 @@ SNK_SMALL Int Unsure::snk_u_ZuZugetitem_Zu(Any i)
 {
     SNK_DEF("__getitem__", 92, Int);
 
+    const py::call_level level_;
     // L93: if isinstance(i, tuple):
     //          return len(i)
     bool tmp_1 = py::dyn::is_tuple_value(i);  SNK_CHECK(93);
@@ -513,9 +524,10 @@ SNK_SMALL void swap(Rows* m, Any i, Any j)
 void order(Rows* m)
 {
     SNK_DEF("order", 141, void);
-    SNK_ROOTS(m, (Any) unpacked142, (Any) unpacked142_2, (Any) say_3, (Any) say_4, (Any) say_5,
-            (Any) say_6, (Any) say_7);
 
+    const py::call_level level_;
+            SNK_ROOTS(m, (Any) unpacked142, (Any) unpacked142_2, (Any) say_3, (Any) say_4,
+                    (Any) say_5, (Any) say_6, (Any) say_7);
     // L142: m[say(0, "index 1")], m[say(1, "index 2")] = say(m[1], "value 1"), say(m[0], "value 2")
     Any _getitem_1 = m->snk_u_ZuZugetitem_Zu(py::box(Int(1)));
             SNK_CHECK(142); SNK_GC_WITH(_getitem_1);
@@ -551,6 +563,7 @@ Any total(Flat* m, Int w, Int h)
 {
     SNK_DEF("total", 147, Any);
 
+    const py::call_level level_;
     Any t = py::dyn::unbound();
     t = py::box(0.0);  SNK_GC_WITH(m, w, h, t);
     // L149: for y in range(h):
@@ -780,6 +793,7 @@ Any rows(Rows* m, Int h)
 {
     SNK_DEF("rows", 155, Any);
 
+    const py::call_level level_;
     list<Any> comp = list<Any>::to_fill();
     // L156: [[c * 2 for c in m[y]] for y in range(h)]
     Int y_from_1 = Int(0);
@@ -816,9 +830,10 @@ Any rows(Rows* m, Int h)
 Int change(Rows* m)
 {
     SNK_DEF("change", 159, Int);
-    SNK_ROOTS(m, (Any) object160_4, (std::pair<Int, Int>) key161_6, (Any) aug_item161_4,
-            (Any) snk_u, (Any) _getitem_1, (std::pair<Int, Int>) unpacked163_3, (Int) x);
 
+    const py::call_level level_;
+            SNK_ROOTS(m, (Any) object160_4, (std::pair<Int, Int>) key161_6, (Any) aug_item161_4,
+                    (Any) snk_u, (Any) _getitem_1, (std::pair<Int, Int>) unpacked163_3, (Int) x);
     Any object160_4 = m->snk_u_ZuZugetitem_Zu(py::box(Int(1)));
             SNK_KEEP(object160_4); SNK_CHECK_GC(160);
     py::dyn::aug_item(py::dyn::Op(50), object160_4, py::box(Int(0)), py::box(Int(3)));
@@ -886,6 +901,7 @@ void fails(Any f, tuple_of<Any> _dyn_args)
 {
     SNK_DEF("fails", 180, void);
 
+    const py::call_level level_;
     Any args = py::box(_dyn_args);  SNK_GC_WITH(f, _dyn_args, args);
             SNK_ROOTS(f, _dyn_args, args, (Any) tmp_1, (str) print_arg0, (list<str>) comp,
                     (list<str>) print_arg2);
@@ -932,7 +948,8 @@ SNK_SMALL Any bad_get(Any m)
     }
     static constexpr py::Function fn_{"bad_get", snk_file_, 187};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(m);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(m);
     // L188: return m[5]
     Any tmp_1 = py::dyn::getitem(m, py::box(Int(5)));
             SNK_DROP(m); SNK_CHECK(188); SNK_GC_WITH(tmp_1);
@@ -942,8 +959,9 @@ SNK_SMALL Any bad_get(Any m)
 // L191: def bad_set(e):
 SNK_SMALL void bad_set(Any e)
 {
-    SNK_DEF("bad_set", 191, void);  SNK_ROOTS(e);
+    SNK_DEF("bad_set", 191, void);
 
+    const py::call_level level_;  SNK_ROOTS(e);
     py::dyn::setitem(e, py::box(std::pair<Any, Any>{py::box(Int(9)), py::box(Int(1))}),
             py::box(Int(2)));  SNK_DROP(e); SNK_CHECK_GC(192);
 }
@@ -951,8 +969,9 @@ SNK_SMALL void bad_set(Any e)
 // L195: def bad_seven(e):
 SNK_SMALL void bad_seven(Any e)
 {
-    SNK_DEF("bad_seven", 195, void);  SNK_ROOTS(e);
+    SNK_DEF("bad_seven", 195, void);
 
+    const py::call_level level_;  SNK_ROOTS(e);
     py::dyn::setitem(e, py::box(Int(7)), py::box(Int(2)));  SNK_DROP(e); SNK_CHECK_GC(196);
 }
 
@@ -961,6 +980,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<Unsure> unsure_obj;
     py::stack<Unsure> unsure_obj_1;
     static constinit const py::dyn::Site site_read_1{"read"};

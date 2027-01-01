@@ -29,6 +29,7 @@ SNK_SMALL void Lazy::init_(bool go)
 {
     SNK_DEF("__init__", 7, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_value_1{"value"};
     if (go) {  SNK_ROOTS(this);
         py::dyn::setattr_value(site_value_1, py::box(this), py::box(Int(1)));  SNK_CHECK_GC(9);
@@ -40,6 +41,7 @@ SNK_SMALL Any Lazy::has()
 {
     SNK_DEF("has", 11, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_value_1{"value"};  SNK_ROOTS(this);
     // L12: return hasattr(self, "value")
     Any tmp_1 = py::box(py::dyn::hasattr_of(site_value_1, py::box(this)));
@@ -52,6 +54,7 @@ Any Lazy::fill()
 {
     SNK_DEF("fill", 14, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_value_1{"value"};
     static constinit const py::dyn::Site site_value_2{"value"};
     static constinit const py::dyn::Site site_value_3{"value"};
@@ -85,6 +88,7 @@ SNK_SMALL Any Late::other()
 {
     SNK_DEF("other", 30, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_value_1{"value"};  SNK_ROOTS(this);
     // L31: return hasattr(self, "value")
     Any tmp_1 = py::box(py::dyn::hasattr_of(site_value_1, py::box(this)));
@@ -97,6 +101,7 @@ SNK_SMALL void Answers::init_(bool go)
 {
     SNK_DEF("__init__", 35, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_value_1{"value"};
     if (go) {  SNK_ROOTS(this);
         py::dyn::setattr_value(site_value_1, py::box(this), py::box(Int(1)));  SNK_CHECK_GC(37);
@@ -120,7 +125,8 @@ Int Answers::snk_u_ZuZugetattr_Zu(Any name)
     }
     static constexpr py::Function fn_{"__getattr__", snk_file_, 39};
     SNK_FRAME(Int);
-    SNK_ENTER();  SNK_ROOTS(name);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(name);
     // L40: if name == "value":
     //          return 7
     bool tmp_1 = py::dyn::eq(name, py::box(str("value")));  SNK_CHECK_GC(40);
@@ -136,6 +142,7 @@ SNK_SMALL Any Answers::has()
 {
     SNK_DEF("has", 44, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_value_1{"value"};
     static constinit const py::dyn::Site site_nothing_1{"nothing"};  SNK_ROOTS(this, (Any) tmp_1);
     // L45: return hasattr(self, "value"), hasattr(self, "nothing")
@@ -151,6 +158,7 @@ SNK_SMALL void Shared::init_(bool go)
 {
     SNK_DEF("__init__", 51, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_size_1{"size"};
     if (go) {  SNK_ROOTS(this);
         py::dyn::setattr_value(site_size_1, py::box(this), py::box(Int(4)));  SNK_CHECK_GC(53);
@@ -162,6 +170,7 @@ SNK_SMALL Any Shared::has()
 {
     SNK_DEF("has", 55, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_size_1{"size"};
     static constinit const py::dyn::Site site_size_2{"size"};  SNK_ROOTS(this, (Any) tmp_1);
     // L56: return hasattr(self, "size"), self.size
@@ -176,6 +185,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_has_1{"has"};
     static constinit const py::dyn::Site site_has_2{"has"};
     static constinit const py::dyn::Site site_fill_1{"fill"};

@@ -6371,6 +6371,7 @@ Int TextIOWrapper::write(str s)
 {
     SNK_LIB_DEF_RECURSIVE(Int);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_writable_1{"writable"};
     static constinit const py::dyn::Site site_write_1{"write"};
     static constinit const py::dyn::Site site_flush_1{"flush"};

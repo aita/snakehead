@@ -101,6 +101,7 @@ template <> inline bool b<str>(str n)
 {
     SNK_DEF("b", 40, bool);
 
+    const py::call_level level_;
     return py::dyn::is_int(py::box(n));
 }
 

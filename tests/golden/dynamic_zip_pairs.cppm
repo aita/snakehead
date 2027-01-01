@@ -109,8 +109,9 @@ template <class T, class U> SNK_SMALL std::tuple<bool, bool, bool> same(T a, U b
 
 template <> inline std::tuple<bool, bool, bool> same<Int, Int>(Int a, Int b, Any c)
 {
-    SNK_DEF("same", 49, std::tuple<bool, bool, bool>);  SNK_ROOTS(a, b, c);
+    SNK_DEF("same", 49, std::tuple<bool, bool, bool>);
 
+    const py::call_level level_;  SNK_ROOTS(a, b, c);
     // L50: return (a, b) == c, (a, b) != c, c == (a, b)
     bool tmp_1 = py::dyn::eq_pair(py::box(a), py::box(b), c);  SNK_CHECK_GC(50);
     bool tmp_2 = py::dyn::ne(py::box(std::pair<Any, Any>{py::box(a), py::box(b)}), c);
@@ -124,6 +125,7 @@ template <> inline std::tuple<bool, bool, bool> same<Int, Odd*>(Int a, Odd* b, A
 {
     SNK_DEF("same", 49, std::tuple<bool, bool, bool>);
 
+    const py::call_level level_;
     // L50: return (a, b) == c, (a, b) != c, c == (a, b)
     Any tmp_1 = py::box(a);  SNK_GC_WITH(a, b, c, tmp_1);
     Any tmp_2 = py::box(b);  SNK_CHECK(50); SNK_GC_WITH(a, b, c, tmp_1, tmp_2);
@@ -142,8 +144,9 @@ template <> inline std::tuple<bool, bool, bool> same<Int, Odd*>(Int a, Odd* b, A
 
 template <> inline std::tuple<bool, bool, bool> same<Int, bytes>(Int a, bytes b, Any c)
 {
-    SNK_DEF("same", 49, std::tuple<bool, bool, bool>);  SNK_ROOTS(a, b, c);
+    SNK_DEF("same", 49, std::tuple<bool, bool, bool>);
 
+    const py::call_level level_;  SNK_ROOTS(a, b, c);
     // L50: return (a, b) == c, (a, b) != c, c == (a, b)
     bool tmp_1 = py::dyn::eq_pair(py::box(a), py::box(b), c);  SNK_CHECK_GC(50);
     bool tmp_2 = py::dyn::ne(py::box(std::pair<Any, Any>{py::box(a), py::box(b)}), c);
@@ -155,8 +158,9 @@ template <> inline std::tuple<bool, bool, bool> same<Int, bytes>(Int a, bytes b,
 
 template <> inline std::tuple<bool, bool, bool> same<double, Int>(double a, Int b, Any c)
 {
-    SNK_DEF("same", 49, std::tuple<bool, bool, bool>);  SNK_ROOTS(b, c);
+    SNK_DEF("same", 49, std::tuple<bool, bool, bool>);
 
+    const py::call_level level_;  SNK_ROOTS(b, c);
     // L50: return (a, b) == c, (a, b) != c, c == (a, b)
     bool tmp_1 = py::dyn::eq_pair(py::box(a), py::box(b), c);  SNK_CHECK_GC(50);
     bool tmp_2 = py::dyn::ne(py::box(std::pair<Any, Any>{py::box(a), py::box(b)}), c);
@@ -170,6 +174,7 @@ template <> inline std::tuple<bool, bool, bool> same<double, Odd*>(double a, Odd
 {
     SNK_DEF("same", 49, std::tuple<bool, bool, bool>);
 
+    const py::call_level level_;
     // L50: return (a, b) == c, (a, b) != c, c == (a, b)
     Any tmp_1 = py::box(a);  SNK_GC_WITH(b, c, tmp_1);
     Any tmp_2 = py::box(b);  SNK_CHECK(50); SNK_GC_WITH(b, c, tmp_1, tmp_2);
@@ -188,8 +193,9 @@ template <> inline std::tuple<bool, bool, bool> same<double, Odd*>(double a, Odd
 
 template <> inline std::tuple<bool, bool, bool> same<double, bytes>(double a, bytes b, Any c)
 {
-    SNK_DEF("same", 49, std::tuple<bool, bool, bool>);  SNK_ROOTS(b, c);
+    SNK_DEF("same", 49, std::tuple<bool, bool, bool>);
 
+    const py::call_level level_;  SNK_ROOTS(b, c);
     // L50: return (a, b) == c, (a, b) != c, c == (a, b)
     bool tmp_1 = py::dyn::eq_pair(py::box(a), py::box(b), c);  SNK_CHECK_GC(50);
     bool tmp_2 = py::dyn::ne(py::box(std::pair<Any, Any>{py::box(a), py::box(b)}), c);
@@ -201,8 +207,9 @@ template <> inline std::tuple<bool, bool, bool> same<double, bytes>(double a, by
 
 template <> inline std::tuple<bool, bool, bool> same<str, Int>(str a, Int b, Any c)
 {
-    SNK_DEF("same", 49, std::tuple<bool, bool, bool>);  SNK_ROOTS(a, b, c);
+    SNK_DEF("same", 49, std::tuple<bool, bool, bool>);
 
+    const py::call_level level_;  SNK_ROOTS(a, b, c);
     // L50: return (a, b) == c, (a, b) != c, c == (a, b)
     bool tmp_1 = py::dyn::eq_pair(py::box(a), py::box(b), c);  SNK_CHECK_GC(50);
     bool tmp_2 = py::dyn::ne(py::box(std::pair<Any, Any>{py::box(a), py::box(b)}), c);
@@ -216,6 +223,7 @@ template <> inline std::tuple<bool, bool, bool> same<str, Odd*>(str a, Odd* b, A
 {
     SNK_DEF("same", 49, std::tuple<bool, bool, bool>);
 
+    const py::call_level level_;
     // L50: return (a, b) == c, (a, b) != c, c == (a, b)
     Any tmp_1 = py::box(a);  SNK_GC_WITH(a, b, c, tmp_1);
     Any tmp_2 = py::box(b);  SNK_CHECK(50); SNK_GC_WITH(a, b, c, tmp_1, tmp_2);
@@ -234,8 +242,9 @@ template <> inline std::tuple<bool, bool, bool> same<str, Odd*>(str a, Odd* b, A
 
 template <> inline std::tuple<bool, bool, bool> same<str, bytes>(str a, bytes b, Any c)
 {
-    SNK_DEF("same", 49, std::tuple<bool, bool, bool>);  SNK_ROOTS(a, b, c);
+    SNK_DEF("same", 49, std::tuple<bool, bool, bool>);
 
+    const py::call_level level_;  SNK_ROOTS(a, b, c);
     // L50: return (a, b) == c, (a, b) != c, c == (a, b)
     bool tmp_1 = py::dyn::eq_pair(py::box(a), py::box(b), c);  SNK_CHECK_GC(50);
     bool tmp_2 = py::dyn::ne(py::box(std::pair<Any, Any>{py::box(a), py::box(b)}), c);

@@ -74,6 +74,7 @@ void Grid::snk_u_ZuZusetitem_Zu(std::pair<Int, Int> x_y, Any val)
 {
     SNK_DEF("__setitem__", 25, void);
 
+    const py::call_level level_;
     auto [x, y] = x_y;
     // L27: self.data[self._idx(x, y)] = val
     double tmp_1 = py::dyn::to_float(val);  SNK_CHECK(27);
@@ -170,6 +171,7 @@ SNK_SMALL void Rows::snk_u_ZuZusetitem_Zu(std::pair<Int, Int> x_y, Any val)
 {
     SNK_DEF("__setitem__", 45, void);
 
+    const py::call_level level_;
     auto [x, y] = x_y;
     this->stores = py::counted(this->stores, 1, "Rows.stores");
     // L48: self.data[self._idx(x, y)] = val

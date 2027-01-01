@@ -2,25 +2,25 @@ snakehead-sourcemap 1
 file dynamic_exception_args.cppm dynamic_exception_args.py
 file dynamic_exception_args.impl.cpp dynamic_exception_args.py
 28 6 def f(x):
-34 7 if x:
-38 8 raise ValueError("a", x)
-41 9 return 1
-f 29 42 6 f
-45 12 def total(n):
-79 13 t = 0
-82 14 for i in range(n):
-93 15 t += i
-104 16 return t
-f 46 105 12 total
-108 19 for v in (0, 1, "s"):
-133 20 try:
-135 21 print(f(v), total(3))
-l 134 141
-143 23 print(e.args, e.args[1], len(e.args))
-154 24 a = e.args
-158 25 print(a, repr(e), [x for x in e.args])
-172 26 x, y = e.args
-181 27 print(x, y)
-l 142 184
-f 109 187 1 <module>
-191 19 for v in (0, 1, "s"):
+35 7 if x:
+39 8 raise ValueError("a", x)
+42 9 return 1
+f 29 43 6 f
+46 12 def total(n):
+80 13 t = 0
+83 14 for i in range(n):
+94 15 t += i
+105 16 return t
+f 47 106 12 total
+109 19 for v in (0, 1, "s"):
+135 20 try:
+137 21 print(f(v), total(3))
+l 136 143
+145 23 print(e.args, e.args[1], len(e.args))
+156 24 a = e.args
+160 25 print(a, repr(e), [x for x in e.args])
+174 26 x, y = e.args
+183 27 print(x, y)
+l 144 186
+f 110 189 1 <module>
+193 19 for v in (0, 1, "s"):

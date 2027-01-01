@@ -47,6 +47,7 @@ void A::setup()
 {
     SNK_DEF("setup", 18, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_late_1{"late"};  SNK_ROOTS(this);
     py::dyn::setattr(site_late_1, py::box(this), py::box(Int(0)));  SNK_CHECK_GC(18);
 }
@@ -56,6 +57,7 @@ SNK_SMALL void B::setup()
 {
     SNK_DEF("setup", 20, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_late_1{"late"};
     static constinit const py::dyn::Site site_other_1{"other"};  SNK_ROOTS(this);
     py::dyn::setattr(site_late_1, py::box(this), py::box(Int(2)));  SNK_CHECK_GC(20);
@@ -99,6 +101,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_b_1{"b"};
     static constinit const py::dyn::Site site_a_1{"a"};
             SNK_ROOTS((Any) held8, (Any) held8_2, (Any) held8_3, (Any) held8_4, (Any) held14,

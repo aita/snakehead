@@ -52,6 +52,7 @@ Any f(Int px, Int py)
 {
     SNK_DEF("f", 5, Any);
 
+    const py::call_level level_;
     Any spots = py::dyn::unbound();
     list<Any> comp = list<Any>::to_fill();
     {
@@ -89,6 +90,7 @@ Any lit(Int a)
 {
     SNK_DEF("lit", 14, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     Any v = py::dyn::unbound();
     v =
@@ -169,6 +171,7 @@ Any dl(Int a)
 {
     SNK_DEF("dl", 40, Any);
 
+    const py::call_level level_;
     Any comp = py::dyn::empty_dict();  SNK_CHECK(41);  SNK_ROOTS(a, comp);
     for (std::int64_t k = 0; k < 2; k++) {  SNK_GC();
         py::dyn::include_item(comp, py::box(Int(k)),
@@ -195,6 +198,7 @@ Any default_()
 {
     SNK_DEF("default", 48, Any);
 
+    const py::call_level level_;
     list<Any> comp = list<Any>::to_fill();  SNK_ROOTS(comp);
     for (std::int64_t ZuZu49_11 = 0; ZuZu49_11 < 1; ZuZu49_11++) {  SNK_GC();
         // L49: [("a b".split(), 1) for _ in range(1)]
@@ -209,6 +213,7 @@ Any typed(Int n)
 {
     SNK_DEF("typed", 52, Any);
 
+    const py::call_level level_;
     Any zs = py::dyn::unbound();
             SNK_ROOTS(n, zs, (list<Int>) comp, (list<Int>) xs, (list<std::pair<Int, str>>) comp_2,
                     (Int) i_from_1, (Int) i_to_1, (list<std::pair<Int, str>>) ys, (Any) tmp_1);
@@ -258,6 +263,7 @@ list<Any> annotated(Int n)
 {
     SNK_DEF("annotated", 79, list<Any>);
 
+    const py::call_level level_;
     list<std::pair<Int, Int>> comp = list<std::pair<Int, Int>>::to_fill();
     // L80: [(i, i) for i in range(n)]
     Int i_from_1 = Int(0);
@@ -339,6 +345,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     dynamic_list_of_tuples::r = py::stored_global<Any>(py::dyn::unbound());
     dynamic_list_of_tuples::snk_h_set_r = false;

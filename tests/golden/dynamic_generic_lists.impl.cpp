@@ -42,9 +42,10 @@ SNK_SMALL void D::init_(Any xs)
 std::tuple<bool, bool, Int> D::pick()
 {
     SNK_DEF("pick", 6, std::tuple<bool, bool, Int>);
-    SNK_ROOTS(this, (Any) own_6_choice_Random_1, (Any) tmp_2, (list<Any>) own_6_sample_Random_1,
-            (Any) tmp_3, (Any) tmp_4);
 
+    const py::call_level level_;
+            SNK_ROOTS(this, (Any) own_6_choice_Random_1, (Any) tmp_2,
+                    (list<Any>) own_6_sample_Random_1, (Any) tmp_3, (Any) tmp_4);
     // L6: return self.r.choice(self.xs) in self.xs, sorted(map(str, self.r.sample(self.xs, 2))) !=
     //         [], len(self.r.choices(self.xs, k=4))
     Any own_6_choice_Random_1 = this->r->snk_h_own_6_choice_Random(this->xs);
@@ -72,6 +73,7 @@ SNK_SMALL Any D::mix()
 {
     SNK_DEF("mix", 7, Any);
 
+    const py::call_level level_;
     // L7: self.r.shuffle(self.xs); return sorted(self.xs, key=str)
     ::snk::random::Random* self_1 = this->r;
             SNK_ROOTS(this, self_1, (list<Any>) tmp_1, (Any) snk_u, (Any) tmp_2);
@@ -88,8 +90,9 @@ SNK_SMALL Any D::mix()
 // dynamic_generic_lists.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((std::tuple<bool, bool, Int>) held8, (Any) held8_2);
+    SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;  SNK_ROOTS((std::tuple<bool, bool, Int>) held8, (Any) held8_2);
     ::snk::random::snk_h_init();  SNK_CHECK(3);
     ::snk::_dyn_random::snk_h_init();  SNK_CHECK(3);
     // L8: d = D([1, "a", None]); print(d.pick(), d.mix(), random.choice(d.xs) in d.xs)

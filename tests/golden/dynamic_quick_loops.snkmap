@@ -20,72 +20,72 @@ f 48 56 16 _idx
 65 23 return self.data[self._idx(x, y)]
 f 60 70 21 __getitem__
 73 25 def __setitem__(self, x_y, val):
-77 26 (x, y) = x_y
-79 27 self.data[self._idx(x, y)] = val
-f 74 83 25 __setitem__
-86 29 def setup(self, data):
-93 30 for y in range(self.height):
-107 31 for x in range(self.width):
-120 32 self[x, y] = data[y][x]
-145 33 return self
-f 87 146 29 setup
-149 37 def __init__(self, w, h, data=None):
-153 38 self.width = w
-154 39 self.height = h
-157 40 self.data = array("d", [0]) * (w * h)
-162 41 self.stores = 0
-163 42 if data is not None:
-164 43 self.setup(data)
-f 150 166 37 __init__
-169 45 def __setitem__(self, x_y, val):
-173 46 (x, y) = x_y
-174 47 self.stores += 1
-176 48 self.data[self._idx(x, y)] = val
-f 170 180 45 __setitem__
-183 51 def relax(omega, g, cycles):
-192 52 for p in range(cycles):
-207 53 for y in range(1, g.height - 1):
-221 54 for x in range(1, g.width - 1):
-325 55 g[x, y] = (omega * 0.25 * (g[x, y - 1] + g[x, y + 1] + g[x - 1, y] + g[x + 1, y]) + (1.0 - omega) * g[x, y])
-f 184 348 51 relax
-351 58 def past(g, k):
-357 59 for x in range(1, g.width + 1):
-418 60 g[x, 1] = g[x - 1, 1] * k
-f 352 436 58 past
-439 63 def shown(g):
-443 64 return [round(v, 6) for v in g.data]
-f 440 453 63 shown
-456 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]
-468 69 g = Grid(4, 4, rows)
-471 70 relax(1.25, g, 3)
-473 71 print(shown(g))
-476 72 r = Rows(4, 4, rows)
-479 73 relax(1.25, r, 3)
-481 74 print(shown(r), r.stores)
-483 75 for o in (g, r):
-488 76 try:
-490 77 past(o, 0.5)
-l 489 492
-494 79 print("IndexError", e, shown(o))
-l 493 499
-502 80 try:
-503 81 Grid(2, 2, [[1.0, "a"], [0, 0]])
-l 503 507
-508 83 print("TypeError")
-l 508 509
-f 457 510 1 <module>
-514 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]
-g 586
-587 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]
-g 597
-598 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]
-g 601
-602 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]
-g 608
-609 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]
-g 615
-616 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]
-g 648
-649 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]
-g 659
-660 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]
+78 26 (x, y) = x_y
+80 27 self.data[self._idx(x, y)] = val
+f 74 84 25 __setitem__
+87 29 def setup(self, data):
+94 30 for y in range(self.height):
+108 31 for x in range(self.width):
+121 32 self[x, y] = data[y][x]
+146 33 return self
+f 88 147 29 setup
+150 37 def __init__(self, w, h, data=None):
+154 38 self.width = w
+155 39 self.height = h
+158 40 self.data = array("d", [0]) * (w * h)
+163 41 self.stores = 0
+164 42 if data is not None:
+165 43 self.setup(data)
+f 151 167 37 __init__
+170 45 def __setitem__(self, x_y, val):
+175 46 (x, y) = x_y
+176 47 self.stores += 1
+178 48 self.data[self._idx(x, y)] = val
+f 171 182 45 __setitem__
+185 51 def relax(omega, g, cycles):
+194 52 for p in range(cycles):
+209 53 for y in range(1, g.height - 1):
+223 54 for x in range(1, g.width - 1):
+327 55 g[x, y] = (omega * 0.25 * (g[x, y - 1] + g[x, y + 1] + g[x - 1, y] + g[x + 1, y]) + (1.0 - omega) * g[x, y])
+f 186 350 51 relax
+353 58 def past(g, k):
+359 59 for x in range(1, g.width + 1):
+420 60 g[x, 1] = g[x - 1, 1] * k
+f 354 438 58 past
+441 63 def shown(g):
+445 64 return [round(v, 6) for v in g.data]
+f 442 455 63 shown
+458 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]
+470 69 g = Grid(4, 4, rows)
+473 70 relax(1.25, g, 3)
+475 71 print(shown(g))
+478 72 r = Rows(4, 4, rows)
+481 73 relax(1.25, r, 3)
+483 74 print(shown(r), r.stores)
+485 75 for o in (g, r):
+490 76 try:
+492 77 past(o, 0.5)
+l 491 494
+496 79 print("IndexError", e, shown(o))
+l 495 501
+504 80 try:
+505 81 Grid(2, 2, [[1.0, "a"], [0, 0]])
+l 505 509
+510 83 print("TypeError")
+l 510 511
+f 459 512 1 <module>
+516 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]
+g 588
+589 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]
+g 599
+600 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]
+g 603
+604 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]
+g 610
+611 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]
+g 617
+618 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]
+g 650
+651 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]
+g 661
+662 68 rows = [[1, 2.5, True, 4], [0, 0.5, 7, 2], [3, 1, 1.25, False], [9, 8.5, 1, 0]]

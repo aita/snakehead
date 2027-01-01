@@ -71,6 +71,7 @@ Int key_closure_0::operator()(Int x)
 {
     SNK_DEF("key", 23, Int);
 
+    const py::call_level level_;
     if (py::len(xs) < 6) {  SNK_ROOTS(x);
         py::dyn::own_list(xs);  SNK_CHECK_GC(25);
         xs.append(100);
@@ -108,6 +109,7 @@ void main()
 {
     SNK_DEF("main", 38, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_cache_1{"cache"};
     static constinit const py::dyn::Site site_other_1{"other"};
     py::stack<Sheets> sheets_obj;

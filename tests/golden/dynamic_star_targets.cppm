@@ -98,6 +98,7 @@ template <> inline Any spread<std::pair<Int, Int>>(std::pair<Int, Int> t)
 {
     SNK_DEF("spread", 83, Any);
 
+    const py::call_level level_;
     Any b = py::dyn::unbound();
     std::pair<Int, Int> unpacked84_4 = t;
     Int a = std::get<0>(unpacked84_4);
@@ -141,6 +142,7 @@ template <> inline Any spread<std::tuple<double, str, Int>>(std::tuple<double, s
 {
     SNK_DEF("spread", 83, Any);
 
+    const py::call_level level_;
     Any b = py::dyn::unbound();
     std::tuple<double, str, Int> unpacked84_4 = t;
     double a = std::get<0>(unpacked84_4);
@@ -185,6 +187,7 @@ template <> inline Any spread<std::tuple<Int>>(std::tuple<Int> t)
 {
     SNK_DEF("spread", 83, Any);
 
+    const py::call_level level_;
     Any b = py::dyn::unbound();
     std::tuple<Int> unpacked84_4 = t;
     Int a = std::get<0>(unpacked84_4);

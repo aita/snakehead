@@ -12,61 +12,61 @@ file dynamic_below_namedtuple.cppm dynamic_below_namedtuple.py
 193 40 class Q_3(Point_3):
 file dynamic_below_namedtuple.impl.cpp dynamic_below_namedtuple.py
 34 5 Base_0 = namedtuple("Base_0", "x y")
-f 35 47 5 _make
-f 51 60 5 __repr__
-63 7 def norm(self): return self.x + self.y
-f 64 70 7 norm
-80 11 class B_1(NamedTuple):
-f 81 95 11 _make
-98 15 def norm(self): return self.x + self.y
-f 99 103 15 norm
-113 22 def __str__(self): return f"{self.kind}:{self.value}"
-f 114 123 22 __str__
-126 20 class Token_2(namedtuple("Token_2", ["kind", "value"], defaults=[None])):
-f 127 139 20 _make
-f 143 152 20 __repr__
-162 32 def r2(self): return self.x ** 2 + self.y ** 2
-f 163 173 32 r2
-176 33 def __add__(self, o): return Point_3(self.x + o.x, self.y + o.y)
-f 177 191 33 __add__
-194 35 def at(cls, s):
-199 36 x, y = map(int, s.split(","))
-212 37 return Point_3(x, y)
-f 195 213 35 at
-216 28 class Point_3(namedtuple("PointBase", "x y")):
-f 217 229 28 _make
-f 233 242 28 __repr__
-251 38 class Named_3(collections.namedtuple("Named_3", "name")): pass
-f 252 264 38 _make
-f 268 276 38 __repr__
-279 41 def __repr__(self): return "Q_3" + super().__repr__()
-f 280 287 41 __repr__
-290 0 
-321 5 Base_0 = namedtuple("Base_0", "x y")
-324 8 p = P_0(1, 2); print(p, p.norm(), p == (1, 2), P_0(y=3, x=1), p._replace(x=5), isinstance(p, tuple), p[0])
-357 11 class B_1(NamedTuple):
-360 16 p = P_1(1); print(p, p.norm(), p == (1, 2))
-373 20 class Token_2(namedtuple("Token_2", ["kind", "value"], defaults=[None])):
-376 23 t = Token_2("a"); print(t, repr(t), t.value, Token_2("b", 2)); k, v = t; print(k, v)
-396 30 origin = "o"
-398 28 class Point_3(namedtuple("PointBase", "x y")):
-401 38 class Named_3(collections.namedtuple("Named_3", "name")): pass
-406 39 p = Point_3.at("3,4"); print(p, p.r2, p + Point_3(1, 1), p.origin, Named_3("z"), p < Point_3(3, 5), hash(p) == hash((3, 4)), p._asdict(), Point_3._fields, sorted([Point_3(2, 1), Point_3(1, 9)]))
-440 42 q = Q_3(1, 2); print(q, q._replace(y=0), q.r2, type(q._replace(y=0)).__name__, Q_3._make([5, 6]))
-f 291 461 1 <module>
-465 0 
-g 596
-g 599
-g 625
-g 649
-g 676
-g 698
-g 701
-g 704
-g 738
-g 741
-g 744
-g 747
-g 783
-g 786
-g 810
+f 35 48 5 _make
+f 52 62 5 __repr__
+65 7 def norm(self): return self.x + self.y
+f 66 73 7 norm
+83 11 class B_1(NamedTuple):
+f 84 99 11 _make
+102 15 def norm(self): return self.x + self.y
+f 103 107 15 norm
+117 22 def __str__(self): return f"{self.kind}:{self.value}"
+f 118 128 22 __str__
+131 20 class Token_2(namedtuple("Token_2", ["kind", "value"], defaults=[None])):
+f 132 145 20 _make
+f 149 159 20 __repr__
+169 32 def r2(self): return self.x ** 2 + self.y ** 2
+f 170 181 32 r2
+184 33 def __add__(self, o): return Point_3(self.x + o.x, self.y + o.y)
+f 185 200 33 __add__
+203 35 def at(cls, s):
+209 36 x, y = map(int, s.split(","))
+222 37 return Point_3(x, y)
+f 204 223 35 at
+226 28 class Point_3(namedtuple("PointBase", "x y")):
+f 227 240 28 _make
+f 244 254 28 __repr__
+263 38 class Named_3(collections.namedtuple("Named_3", "name")): pass
+f 264 277 38 _make
+f 281 290 38 __repr__
+293 41 def __repr__(self): return "Q_3" + super().__repr__()
+f 294 301 41 __repr__
+304 0 
+336 5 Base_0 = namedtuple("Base_0", "x y")
+339 8 p = P_0(1, 2); print(p, p.norm(), p == (1, 2), P_0(y=3, x=1), p._replace(x=5), isinstance(p, tuple), p[0])
+372 11 class B_1(NamedTuple):
+375 16 p = P_1(1); print(p, p.norm(), p == (1, 2))
+388 20 class Token_2(namedtuple("Token_2", ["kind", "value"], defaults=[None])):
+391 23 t = Token_2("a"); print(t, repr(t), t.value, Token_2("b", 2)); k, v = t; print(k, v)
+411 30 origin = "o"
+413 28 class Point_3(namedtuple("PointBase", "x y")):
+416 38 class Named_3(collections.namedtuple("Named_3", "name")): pass
+421 39 p = Point_3.at("3,4"); print(p, p.r2, p + Point_3(1, 1), p.origin, Named_3("z"), p < Point_3(3, 5), hash(p) == hash((3, 4)), p._asdict(), Point_3._fields, sorted([Point_3(2, 1), Point_3(1, 9)]))
+455 42 q = Q_3(1, 2); print(q, q._replace(y=0), q.r2, type(q._replace(y=0)).__name__, Q_3._make([5, 6]))
+f 305 476 1 <module>
+480 0 
+g 611
+g 614
+g 640
+g 664
+g 691
+g 713
+g 716
+g 719
+g 753
+g 756
+g 759
+g 762
+g 798
+g 801
+g 825

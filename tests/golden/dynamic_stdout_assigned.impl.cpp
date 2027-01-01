@@ -70,6 +70,7 @@ str capture(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("capture", 13, str);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, a);
             SNK_ROOTS(f, _dyn_a, a, (::snk::io::TextIOBase*) saved, (::snk::io::StringIO*) buf,
                     (Any) tmp_1);
@@ -108,6 +109,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_getvalue_1{"getvalue"};
     static constinit const py::dyn::Site site_getvalue_2{"getvalue"};
     static constinit const py::dyn::Site site_enter_1{"__enter__"};

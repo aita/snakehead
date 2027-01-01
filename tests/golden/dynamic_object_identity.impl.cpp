@@ -27,6 +27,7 @@ void f()
 {
     SNK_DEF("f", 5, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_index_1{"index"};
     static constinit const py::dyn::Site site_count_1{"count"};
     static constinit const py::dyn::Site site_get_1{"get"};

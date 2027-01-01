@@ -38,6 +38,7 @@ Row* Row::fill(Int n)
 {
     SNK_DEF("fill", 11, Row*);
 
+    const py::call_level level_;
     // L12: self.names = tuple([(i, None) for i in range(n)])
     list<Any> comp = list<Any>::to_fill();
     Int i_from_1 = Int(0);
@@ -78,8 +79,9 @@ Row* Row::fill(Int n)
 
 Any lambda_closure_0::operator()(Any t)
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS(t);
+    SNK_DEF("<lambda>", 24, Any);
 
+    const py::call_level level_;  SNK_ROOTS(t);
     // L24: -t[0]
     Any tmp_1 = py::dyn::getitem(t, py::box(Int(0)));
             SNK_DROP(t); SNK_CHECK(24); SNK_GC_WITH(tmp_1);
@@ -89,8 +91,9 @@ Any lambda_closure_0::operator()(Any t)
 
 Any lambda_closure_1::operator()(Any t)
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS(t);
+    SNK_DEF("<lambda>", 24, Any);
 
+    const py::call_level level_;  SNK_ROOTS(t);
     // L24: -t[0]
     Any tmp_1 = py::dyn::getitem(t, py::box(Int(0)));
             SNK_DROP(t); SNK_CHECK(24); SNK_GC_WITH(tmp_1);
@@ -102,17 +105,18 @@ Any lambda_closure_1::operator()(Any t)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Row*) fill_1, (Any) held18, (list<Any>) comp, (py::shadow::ErasedWide) held,
-            (Any) item18_28, (Any) held18_2, (Any) item_1, (Any) held18_3, (Any) item_2,
-            (Any) snk_u, (Any) snk_u_1, (py::shadow::ErasedWide) held_3, (Any) counted20_12,
-            (Any) held22, (Optional<tuple_of<Any>>) part_none_left2,
-            (std::tuple<Int>) part_none_right2, (Any) part_none_right2_result,
-            (Any) part_none_left2_result, (Any) held22_2, (Any) held22_3, (Any) tmp_3,
-            (Any) held22_4, (Any) tmp_4, (Any) held22_5, (tuple_of<Any>) unpacked23_0, (Any) item_3,
-            (Any) item_4, (Any) item_5, (Any) held24, (Any) held24_2, (Any) held24_3, (Any) snk_u_2,
-            (Any) tmp_5, (Any) held24_4, (py::shadow::ErasedWide) held_4, (Any) elt, (Any) tmp_7,
-            (Any) held24_6);
 
+    const py::call_level level_;
+            SNK_ROOTS((Row*) fill_1, (Any) held18, (list<Any>) comp, (py::shadow::ErasedWide) held,
+                    (Any) item18_28, (Any) held18_2, (Any) item_1, (Any) held18_3, (Any) item_2,
+                    (Any) snk_u, (Any) snk_u_1, (py::shadow::ErasedWide) held_3, (Any) counted20_12,
+                    (Any) held22, (Optional<tuple_of<Any>>) part_none_left2,
+                    (std::tuple<Int>) part_none_right2, (Any) part_none_right2_result,
+                    (Any) part_none_left2_result, (Any) held22_2, (Any) held22_3, (Any) tmp_3,
+                    (Any) held22_4, (Any) tmp_4, (Any) held22_5, (tuple_of<Any>) unpacked23_0,
+                    (Any) item_3, (Any) item_4, (Any) item_5, (Any) held24, (Any) held24_2,
+                    (Any) held24_3, (Any) snk_u_2, (Any) tmp_5, (Any) held24_4,
+                    (py::shadow::ErasedWide) held_4, (Any) elt, (Any) tmp_7, (Any) held24_6);
     // L16: r = Row().fill(3)
 
     Row* fill_1 = py::init(py::make<Row>())->fill(3);  SNK_KEEP(fill_1); SNK_CHECK(16);

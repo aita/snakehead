@@ -12,13 +12,13 @@ file dynamic_generic_base.impl.cpp dynamic_generic_base.py
 22 18 def v(self) -> int:
 24 19 return 6
 28 22 def f(o):
-35 23 return o.v(), o.w(), hasattr(o, "v"), getattr(o, "zz", 1)
-f 29 44 22 f
-47 26 print(f(B()), f(C()), B().w())
-f 48 60 1 <module>
-g 111
-112 26 print(f(B()), f(C()), B().w())
-g 114
-115 26 print(f(B()), f(C()), B().w())
-g 126
-127 26 print(f(B()), f(C()), B().w())
+36 23 return o.v(), o.w(), hasattr(o, "v"), getattr(o, "zz", 1)
+f 29 45 22 f
+48 26 print(f(B()), f(C()), B().w())
+f 49 61 1 <module>
+g 112
+113 26 print(f(B()), f(C()), B().w())
+g 115
+116 26 print(f(B()), f(C()), B().w())
+g 127
+128 26 print(f(B()), f(C()), B().w())

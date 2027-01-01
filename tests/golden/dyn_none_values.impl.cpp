@@ -47,6 +47,7 @@ bool B::loop(Int n)
 {
     SNK_DEF("loop", 11, bool);
 
+    const py::call_level level_;
     // L12: for _ in range(n):
     //          if not self.verify(self.bench()):
     //              return False
@@ -115,6 +116,7 @@ Any T::go(Any xs)
 {
     SNK_DEF("go", 27, Any);
 
+    const py::call_level level_;
     Any x;
             SNK_ROOTS(this, xs, x, (py::dyn::Loop) loop_1, (Any) part_none_2, (Any) shorter_value_4,
                     (Any) part_none_3, (Any) shorter_value_5, (Any) name, (Any) names, (Any) kinds,
@@ -196,6 +198,7 @@ Any U::many(Int k)
 {
     SNK_DEF("many", 42, Any);
 
+    const py::call_level level_;
     // L43: a = super().bench()
     S::bench();  SNK_CHECK(43);
             SNK_ROOTS(this, k, (Any) a, (Any) b, (list<Any>) comp, (Int) i_from_1, (Int) i_to_1,

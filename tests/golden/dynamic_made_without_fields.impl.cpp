@@ -146,6 +146,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_make_1{"make"};
     static constinit const py::dyn::Site site_name_1{"name"};
     static constinit const py::dyn::Site site_make_2{"make"};

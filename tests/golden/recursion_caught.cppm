@@ -5,11 +5,12 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// RecursionError, caught (SPEC.md 4.3; C1 part 4): every activation of the program's code
-// counts its depth (SNK_ENTER), so the error is raised at the call that would be the 1001st (201st
-// on WebAssembly), pending like any other exception, and the frames it leaves put their depth
-// back. A plain recursion reaches CPython 3.14's depth (the module's top and main count, as its
-// frames do; corpus_test.py pins WebAssembly's); other shapes print only that they caught it (8.1).
+// RecursionError, caught (SPEC.md 4.3; C1 part 4): every activation of the program's code that
+//         calls something
+// tests for room (SNK_ENTER), so the error is raised where a recursion is too deep, pending like
+//         any other exception, and
+// there is as much room as before once its frames are left. How deep that is is Snakehead's own
+//         (8.1).
 module;
 
 #include <cstdint>
@@ -31,37 +32,37 @@ export namespace snk::recursion_caught {
 Int down(Int n);
 Int helper(Int n);
 
-// L28: class Walker:
+// L27: class Walker:
 struct Walker : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     std::int64_t steps{};
 
-    // L29: def __init__(self) -> None:
+    // L28: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    // L32: def walk(self, n: int) -> int:
+    // L31: def walk(self, n: int) -> int:
     Int walk(Int n);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L111: class Deep:
+// L110: class Deep:
 struct Deep : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
 
-    // L112: def __init__(self, n: int) -> None:
+    // L111: def __init__(self, n: int) -> None:
     SNK_SMALL void init_(Int n);
 
-    // L115: def __repr__(self) -> str:
+    // L114: def __repr__(self) -> str:
     SNK_SMALL str repr_();
 
-    // L118: def __eq__(self, other: object) -> bool:
+    // L117: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Deep* other);
 
-    // L121: def __hash__(self) -> int:
+    // L120: def __hash__(self) -> int:
     SNK_SMALL Int hash_();
 
     void trace_fields(py::Tracer& t) const;
@@ -71,7 +72,7 @@ inline bool key_equal(Deep* a, Deep* b) { return py::py_eq(a, b); }
 
 inline Int reached{};
 
-// L85: def counting(n: int) -> Iterator[int]:
+// L84: def counting(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct counting final : Generator<Int, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -96,7 +97,7 @@ struct counting final : Generator<Int, py::NoneType, py::NoneType> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L138: def closing() -> Generator[int, None, None]:
+// L137: def closing() -> Generator[int, None, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct closing final : Generator<Int, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -111,7 +112,7 @@ struct closing final : Generator<Int, py::NoneType, py::NoneType> {
 
     closing();
 
-    // L139: try (finally): the body, to its next yield (false when it ends)
+    // L138: try (finally): the body, to its next yield (false when it ends)
     bool body_1(Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -130,32 +131,32 @@ struct closing final : Generator<Int, py::NoneType, py::NoneType> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L11: def down(n: int) -> int:
+// L9: def down(n: int) -> int:
 Int down(Int n);
 
-// L17: def plain() -> None:
+// L15: def plain() -> None:
 void plain();
 
-// L37: def method() -> None:
+// L36: def method() -> None:
 void method();
 
-// L50: def apply(f: Callable[[int], int], n: int) -> int:
+// L49: def apply(f: Callable[[int], int], n: int) -> int:
 SNK_SMALL Int apply(fn<Int(Int)> f, Int n);
 
-// L54: def via(n: int) -> int:
+// L53: def via(n: int) -> int:
 Int via(Int n);
 
-// L64: lambda n:
+// L63: lambda n:
 struct lambda_closure_0 {
     Int operator()(Int n);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L58: def through_value() -> None:
+// L57: def through_value() -> None:
 void through_value();
 
-// L72: def deep(n: int) -> int:
+// L71: def deep(n: int) -> int:
 struct deep_closure_1 {
     py::Cell<fn<Int(Int)>>* deep;
     list<str> log;
@@ -164,35 +165,35 @@ struct deep_closure_1 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L69: def cleanup() -> None:
+// L68: def cleanup() -> None:
 void cleanup();
 
-// L90: def generators() -> None:
+// L89: def generators() -> None:
 void generators();
 
-// L99: def key(n: int) -> int:
+// L98: def key(n: int) -> int:
 SNK_SMALL Int key(Int n);
 
-// L108: lambda n:
+// L107: lambda n:
 struct lambda_closure_2 {
     Int operator()(Int n);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L103: def key_function() -> None:
+// L102: def key_function() -> None:
 void key_function();
 
-// L125: def dunders() -> None:
+// L124: def dunders() -> None:
 void dunders();
 
-// L146: def helper(n: int) -> int:
+// L145: def helper(n: int) -> int:
 SNK_SMALL Int helper(Int n);
 
-// L150: def close_runs_code() -> None:
+// L149: def close_runs_code() -> None:
 SNK_SMALL void close_runs_code();
 
-// L156: def main() -> None:
+// L155: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
@@ -208,7 +209,7 @@ void snk_h_top();
 //         module (again after one that raised).
 void snk_h_init();
 
-// L8: reached = 0 def down(n: int) -> int:
+// L6: reached = 0 def down(n: int) -> int:
 void snk_h_start();
 
 }  // namespace snk::recursion_caught

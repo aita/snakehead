@@ -47,6 +47,7 @@ SNK_SMALL str Token::repr_()
 {
     SNK_DEF("__repr__", 6, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2);
     // L6: return f"Token({self.kind!r}, {self.val!r})"
     str tmp_1 = py::dyn::as_str(py::dyn::repr_text(this->kind));  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
@@ -222,8 +223,9 @@ Iterator<Token*>* Lexer::snk_u_ZuZuiter_Zu()
 // L17: def __init__(self, s):
 void Parser::init_(str s)
 {
-    SNK_DEF("__init__", 17, void);  SNK_ROOTS(this, s, (Iterator<Token*>*) _iter_1);
+    SNK_DEF("__init__", 17, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, s, (Iterator<Token*>*) _iter_1);
     // L17: self.toks = collections.deque(Lexer(s)); self.env = {}
     Iterator<Token*>* _iter_1 = py::init(py::make<Lexer>(), s)->snk_u_ZuZuiter_Zu();
             SNK_KEEP(_iter_1); SNK_DROP(s); SNK_CHECK_GC(17);
@@ -257,6 +259,7 @@ std::variant<double, Int> Parser::expr(Int p)
 {
     SNK_DEF_RECURSIVE("expr", 19, std::variant<double, Int>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};
     static constinit const py::dyn::Site site_PREC_1{"PREC"};
@@ -356,6 +359,7 @@ Any lambda_closure_0::operator()(Any a, Any b)
 {
     SNK_DEF("<lambda>", 16, Any);
 
+    const py::call_level level_;
     // L16: a + b
     Any tmp_1 = py::dyn::add(a, b);  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -365,6 +369,7 @@ Any lambda_closure_1::operator()(Any a, Any b)
 {
     SNK_DEF("<lambda>", 16, Any);
 
+    const py::call_level level_;
     // L16: a - b
     Any tmp_1 = py::dyn::sub(a, b);  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -374,6 +379,7 @@ Any lambda_closure_2::operator()(Any a, Any b)
 {
     SNK_DEF("<lambda>", 16, Any);
 
+    const py::call_level level_;
     // L16: a * b
     Any tmp_1 = py::dyn::mul(a, b);  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -383,6 +389,7 @@ Any lambda_closure_3::operator()(Any a, Any b)
 {
     SNK_DEF("<lambda>", 16, Any);
 
+    const py::call_level level_;
     // L16: a / b
     Any tmp_1 = py::dyn::truediv(a, b);  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -392,14 +399,15 @@ Any lambda_closure_3::operator()(Any a, Any b)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<str>) comp, (Any) item9_49, (py::dyn::Loop) loop_1,
-            (py::shadow::ErasedWide) held, (str) tmp_1, (str) tmp_2, (Any) compile_1, (Any) tmp_3,
-            (Any) snk_u, (Any) tmp_4, (Any) snk_u_1, (Any) tmp_5, (Any) snk_u_2, (Any) tmp_6,
-            (Any) snk_u_3, (Any) tmp_7, (Any) tmp_8, (py::shadow::ErasedWide) held_2,
-            (str) s_item_1, (str) s_1, (str) s_2, (Parser*) parser_1,
-            (std::variant<double, Int>) expr_1, (list<Token*>) comp_2, (Token*) elt,
-            (dynamic_program_parser::Lexer_ZuZuiter_Zu*) Lexer_iter_1);
 
+    const py::call_level level_;
+            SNK_ROOTS((list<str>) comp, (Any) item9_49, (py::dyn::Loop) loop_1,
+                    (py::shadow::ErasedWide) held, (str) tmp_1, (str) tmp_2, (Any) compile_1,
+                    (Any) tmp_3, (Any) snk_u, (Any) tmp_4, (Any) snk_u_1, (Any) tmp_5,
+                    (Any) snk_u_2, (Any) tmp_6, (Any) snk_u_3, (Any) tmp_7, (Any) tmp_8,
+                    (py::shadow::ErasedWide) held_2, (str) s_item_1, (str) s_1, (str) s_2,
+                    (Parser*) parser_1, (std::variant<double, Int>) expr_1, (list<Token*>) comp_2,
+                    (Token*) elt, (dynamic_program_parser::Lexer_ZuZuiter_Zu*) Lexer_iter_1);
     ::snk::re::snk_h_init();
     ::snk::_dyn_re::snk_h_init();  SNK_CHECK(3);
     dynamic_program_parser::snk_u_Zudyncls_LexerZd_SPEC =

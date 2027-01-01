@@ -147,7 +147,7 @@ l 206 209
 l 210 211
 f 193 213 8 take
 216 0 
-222 2 from itertools import islice
-225 13 print(take(1), list(islice(pairs([1, "a", None]), 1, None)), sorted(islice(pairs([3, 1, 2]), 2)))
-f 217 246 1 <module>
-250 0 
+223 2 from itertools import islice
+226 13 print(take(1), list(islice(pairs([1, "a", None]), 1, None)), sorted(islice(pairs([3, 1, 2]), 2)))
+f 217 247 1 <module>
+251 0 

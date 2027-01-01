@@ -50,11 +50,12 @@ SNK_SMALL str Bad::snk_u_ZuZubytes_Zu()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-            (Any) tmp_7, (Any) tmp_8, (py::shadow::ErasedWide) held, (Any) v_item_1,
-            (py::shadow::ErasedWide) held_2, (Any) f_item_1, (str) print_arg0, (Any) v_2,
-            (str) print_arg0_2);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
+                    (Any) tmp_7, (Any) tmp_8, (py::shadow::ErasedWide) held, (Any) v_item_1,
+                    (py::shadow::ErasedWide) held_2, (Any) f_item_1, (str) print_arg0, (Any) v_2,
+                    (str) print_arg0_2);
     // L24: b = [bytes, 1][0]
 
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("bytes"))});

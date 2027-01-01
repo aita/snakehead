@@ -46,160 +46,160 @@ file dynamic_decorated_attributes.cppm dynamic_decorated_attributes.py
 220 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
 file dynamic_decorated_attributes.impl.cpp dynamic_decorated_attributes.py
 28 28 def m(self, x):
-32 29 def loc(): pass
-34 30 return loc
-g 37
-38 30 return loc
-f 29 40 28 m
-43 32 def n(self): return lambda *a: 1
-g 56
-57 32 def n(self): return lambda *a: 1
-f 44 60 32 n
-63 34 def s():
-67 35 def q(): pass
-69 36 return q
-g 72
-73 36 return q
-f 64 75 34 s
-78 38 def w(self): pass
-g 81
-87 47 def __repr__(self): return "L()"
-f 88 92 47 __repr__
-95 49 def bad(self): return 1 / 0
-f 96 103 49 bad
-106 46 @reg
-f 107 118 46 __repr__
-121 29 def loc(): pass
-124 32 def n(self): return lambda *a: 1
-f 125 130 32 <lambda>
-133 35 def q(): pass
-136 5 def reg(f):
-138 6 return f
-141 8 def d(f):
-146 9 f.kw = kw
-147 10 return f
-f 142 148 8 d
-151 7 def note(**kw):
-156 8 def d(f):
-158 11 return d
-g 162
-163 11 return d
-f 152 165 7 note
-167 14 def in1(): pass
-169 15 return in1, lambda: 0, lambda *a: a
-f 170 175 15 <lambda>
-f 178 182 15 <lambda>
-185 12 @reg
-191 14 def in1(): pass
-192 15 return in1, lambda: 0, lambda *a: a
-g 199
-200 15 return in1, lambda: 0, lambda *a: a
-g 205
-206 15 return in1, lambda: 0, lambda *a: a
+33 29 def loc(): pass
+35 30 return loc
+g 38
+39 30 return loc
+f 29 41 28 m
+44 32 def n(self): return lambda *a: 1
+g 58
+59 32 def n(self): return lambda *a: 1
+f 45 62 32 n
+65 34 def s():
+70 35 def q(): pass
+72 36 return q
+g 75
+76 36 return q
+f 66 78 34 s
+81 38 def w(self): pass
+g 84
+90 47 def __repr__(self): return "L()"
+f 91 95 47 __repr__
+98 49 def bad(self): return 1 / 0
+f 99 106 49 bad
+109 46 @reg
+f 110 122 46 __repr__
+125 29 def loc(): pass
+128 32 def n(self): return lambda *a: 1
+f 129 134 32 <lambda>
+137 35 def q(): pass
+140 5 def reg(f):
+142 6 return f
+145 8 def d(f):
+151 9 f.kw = kw
+152 10 return f
+f 146 153 8 d
+156 7 def note(**kw):
+162 8 def d(f):
+164 11 return d
+g 168
+169 11 return d
+f 157 171 7 note
+173 14 def in1(): pass
+175 15 return in1, lambda: 0, lambda *a: a
+f 176 181 15 <lambda>
+f 184 188 15 <lambda>
+191 12 @reg
+198 14 def in1(): pass
+199 15 return in1, lambda: 0, lambda *a: a
+g 206
+207 15 return in1, lambda: 0, lambda *a: a
 g 212
 213 15 return in1, lambda: 0, lambda *a: a
-f 186 216 12 top
-218 21 def deep(): pass
-220 20 def two(x):
-224 21 def deep(): pass
-226 22 return deep
-g 229
-230 22 return deep
-f 221 232 20 two
-235 17 def f():
-240 20 def two(x):
-248 19 @note(a=1)
-g 256
+g 219
+220 15 return in1, lambda: 0, lambda *a: a
+f 192 223 12 top
+225 21 def deep(): pass
+227 20 def two(x):
+232 21 def deep(): pass
+234 22 return deep
+g 237
+238 22 return deep
+f 228 240 20 two
+243 17 def f():
+249 20 def two(x):
 257 19 @note(a=1)
-260 18 @reg
-262 20 def two(x):
-264 23 two.y = 1
-265 24 return two
-f 236 266 17 f
-268 27 @reg
-f 269 285 27 m
-g 303
-304 27 @reg
-f 289 308 27 <class>K
-310 31 @note(b=2)
-f 311 327 31 n
-g 345
-346 31 @note(b=2)
-f 331 350 31 <class>K
-352 37 @functools.wraps(reg)
-f 353 369 37 w
-g 387
-388 37 @functools.wraps(reg)
-f 373 392 37 <class>K
-394 46 @reg
-f 395 411 46 __repr__
-g 430
-431 46 @reg
-f 415 435 46 <class>L
-437 48 @reg
-f 438 454 48 bad
-g 472
-473 48 @reg
-f 458 477 48 <class>L
-479 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
-f 480 488 40 <lambda>
-f 491 500 40 <lambda>
-f 503 510 40 <lambda>
-f 513 521 40 <lambda>
-f 524 536 40 <lambda>
-539 4 import functools
-574 0 
-587 12 @reg
-g 592
-593 12 @reg
-597 16 print([g.__qualname__ for g in top()], [g.__name__ for g in top()], top.__qualname__)
-630 17 def f():
-g 635
-636 17 def f():
-640 25 print(f().__name__, f().kw, f()(1).__qualname__)
-652 27 @reg
-659 31 @note(b=2)
-670 37 @functools.wraps(reg)
-g 676
-677 37 @functools.wraps(reg)
-690 39 print(K.m.__qualname__, K().m(1).__qualname__, K.n.kw, K().n().__qualname__, K.s().__qualname__, K.w.__qualname__, K.w.__name__)
-718 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
-g 721
-722 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
-g 726
-727 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
-g 731
-732 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
-g 736
-737 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
-g 741
-742 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
-756 41 try:
-758 42 call()
-l 757 760
-762 44 print(e)
-l 761 764
-768 46 @reg
-777 48 @reg
-784 50 print(L())
-786 51 try:
-787 52 L().bad()
-l 787 788
-790 54 print(e)
-l 789 792
-f 540 793 1 <module>
-797 4 import functools
-g 884
-885 4 import functools
-g 887
-888 4 import functools
-g 890
-891 4 import functools
-g 893
-894 4 import functools
-g 920
-921 4 import functools
-g 924
-925 4 import functools
-g 927
-928 4 import functools
+g 265
+266 19 @note(a=1)
+269 18 @reg
+271 20 def two(x):
+273 23 two.y = 1
+274 24 return two
+f 244 275 17 f
+277 27 @reg
+f 278 295 27 m
+g 314
+315 27 @reg
+f 299 319 27 <class>K
+321 31 @note(b=2)
+f 322 339 31 n
+g 358
+359 31 @note(b=2)
+f 343 363 31 <class>K
+365 37 @functools.wraps(reg)
+f 366 383 37 w
+g 402
+403 37 @functools.wraps(reg)
+f 387 407 37 <class>K
+409 46 @reg
+f 410 427 46 __repr__
+g 447
+448 46 @reg
+f 431 452 46 <class>L
+454 48 @reg
+f 455 472 48 bad
+g 491
+492 48 @reg
+f 476 496 48 <class>L
+498 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
+f 499 508 40 <lambda>
+f 511 521 40 <lambda>
+f 524 532 40 <lambda>
+f 535 544 40 <lambda>
+f 547 560 40 <lambda>
+563 4 import functools
+599 0 
+612 12 @reg
+g 617
+618 12 @reg
+622 16 print([g.__qualname__ for g in top()], [g.__name__ for g in top()], top.__qualname__)
+655 17 def f():
+g 660
+661 17 def f():
+665 25 print(f().__name__, f().kw, f()(1).__qualname__)
+677 27 @reg
+684 31 @note(b=2)
+695 37 @functools.wraps(reg)
+g 701
+702 37 @functools.wraps(reg)
+715 39 print(K.m.__qualname__, K().m(1).__qualname__, K.n.kw, K().n().__qualname__, K.s().__qualname__, K.w.__qualname__, K.w.__name__)
+743 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
+g 746
+747 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
+g 751
+752 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
+g 756
+757 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
+g 761
+762 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
+g 766
+767 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
+781 41 try:
+783 42 call()
+l 782 785
+787 44 print(e)
+l 786 789
+793 46 @reg
+802 48 @reg
+809 50 print(L())
+811 51 try:
+812 52 L().bad()
+l 812 813
+815 54 print(e)
+l 814 817
+f 564 818 1 <module>
+822 4 import functools
+g 909
+910 4 import functools
+g 912
+913 4 import functools
+g 915
+916 4 import functools
+g 918
+919 4 import functools
+g 945
+946 4 import functools
+g 949
+950 4 import functools
+g 952
+953 4 import functools

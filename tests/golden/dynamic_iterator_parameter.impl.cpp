@@ -86,6 +86,7 @@ Any lambda_closure_0::operator()(Any q)
 {
     SNK_DEF("<lambda>", 14, Any);
 
+    const py::call_level level_;
     // L14: -q
     Any tmp_1 = py::dyn::neg(q);  SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -95,6 +96,7 @@ Any lambda_closure_1::operator()(Any q)
 {
     SNK_DEF("<lambda>", 14, Any);
 
+    const py::call_level level_;
     // L14: -q
     Any tmp_1 = py::dyn::neg(q);  SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -105,6 +107,7 @@ Any f(list<Any> xs, Iterator<Any>* it)
 {
     SNK_DEF("f", 13, Any);
 
+    const py::call_level level_;
     // L14: ys = sorted(xs, key=lambda q: -q)
     Any snk_u = py::box(xs);  SNK_GC_WITH(xs, it, snk_u);
             SNK_ROOTS(xs, it, snk_u, (Any) tmp_1, (Any) ys);

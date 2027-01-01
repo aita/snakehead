@@ -63,7 +63,8 @@ SNK_SMALL Any P::twice()
     }
     static constexpr py::Function fn_{"twice", snk_file_, 18};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L19: return self.x * 2
     Any tmp_1 = py::dyn::mul(this->x, py::box(Int(2)));  SNK_CHECK(19); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -116,6 +117,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 47, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_x_1{"x"};
     // L47: getattr(o, "x")
     Any tmp_1 = py::dyn::getattr(site_x_1, o);  SNK_CHECK(47); SNK_GC_WITH(tmp_1);
@@ -126,6 +128,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 48, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_kind_1{"kind"};
     // L48: getattr(o, "kind")
     Any tmp_1 = py::dyn::getattr(site_kind_1, o);  SNK_CHECK(48); SNK_GC_WITH(tmp_1);
@@ -136,6 +139,7 @@ Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 49, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_m_1{"m"};
     // L49: getattr(o, "m")()
     Any tmp_1 = py::dyn::getattr(site_m_1, o);  SNK_CHECK(49); SNK_GC_WITH(tmp_1);
@@ -147,6 +151,7 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 50, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_twice_1{"twice"};
     // L50: getattr(o, "twice")
     Any tmp_1 = py::dyn::getattr(site_twice_1, o);  SNK_CHECK(50); SNK_GC_WITH(tmp_1);
@@ -157,6 +162,7 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 51, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_none_1{"none"};
     // L51: getattr(o, "none")
     Any tmp_1 = py::dyn::getattr(site_none_1, o);  SNK_CHECK(51); SNK_GC_WITH(tmp_1);
@@ -167,6 +173,7 @@ Any lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 52, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_gone_1{"gone"};
     // L52: getattr(o, "gone")
     Any tmp_1 = py::dyn::getattr(site_gone_1, o);  SNK_CHECK(52); SNK_GC_WITH(tmp_1);
@@ -177,6 +184,7 @@ Any lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 53, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_x_1{"x"};
     // L53: setattr(o, "x", 8)
     Any tmp_1 = py::dyn::setattr_value(site_x_1, o, py::box(Int(8)));
@@ -188,6 +196,7 @@ Any lambda_closure_8::operator()()
 {
     SNK_DEF("<lambda>", 54, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_x_1{"x"};
     // L54: getattr(o, "x")
     Any tmp_1 = py::dyn::getattr(site_x_1, o);  SNK_CHECK(54); SNK_GC_WITH(tmp_1);
@@ -199,6 +208,7 @@ Any look(Any o)
 {
     SNK_DEF("look", 45, Any);
 
+    const py::call_level level_;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_2>> lambda_frame_1;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_3>> lambda_frame_2;
@@ -303,6 +313,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_new_1{"new"};
     static constinit const py::dyn::Site site_new_2{"new"};
     static constinit const py::dyn::Site site_new_3{"new"};

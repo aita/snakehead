@@ -573,6 +573,7 @@ Any Vector::operator*(Any k)
     static constexpr py::Function fn_{"__mul__", snk_file_, 21};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
             SNK_ROOTS(this, k, (std::variant<double, Int>) snk_u, (Vector*) tmp_1,
                     (std::variant<double, Int>) tmp_2, (std::variant<double, Int>) snk_u_1,
@@ -964,6 +965,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 136, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_r_1{"r"};
     // L136: some.r
     Any tmp_1 = py::dyn::getattr(site_r_1,
@@ -977,6 +979,7 @@ void resized(list<std::variant<Circle*, Square*>> shapes)
 {
     SNK_DEF("resized", 130, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;
     // L131: some = shapes[0]
@@ -1160,6 +1163,7 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 142, Any);
 
+    const py::call_level level_;
     // L142: v - p
     Any tmp_1 = py::dyn::sub(py::box(v), py::box(p));  SNK_CHECK(142); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -1169,6 +1173,7 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 142, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_length2_1{"length2"};
             SNK_ROOTS((std::variant<Point*, Vector*>) part_union, (Any) value_1,
                     (std::variant<double, Int>) length2_1);
@@ -1196,6 +1201,7 @@ Any lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 143, Any);
 
+    const py::call_level level_;
     // L143: v * "a"
     Any tmp_1 = py::dyn::mul(py::box(v), py::box(str("a")));  SNK_CHECK(143); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -1206,6 +1212,7 @@ void main()
 {
     SNK_DEF("main", 139, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_length2_1{"length2"};
     py::stack<py::fn_object<fn<Any()>, lambda_closure_4>> lambda_frame;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_5>> lambda_frame_1;

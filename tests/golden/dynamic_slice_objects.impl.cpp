@@ -34,8 +34,9 @@ str Vec::str_()
 // L4: def __init__(self, xs):
 SNK_SMALL void Vec::init_(Any xs)
 {
-    SNK_DEF("__init__", 4, void);  SNK_ROOTS(this, xs);
+    SNK_DEF("__init__", 4, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, xs);
     // L4: self.xs = list(xs)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {xs});
             SNK_DROP(xs); SNK_CHECK(4); SNK_GC_WITH(tmp_1);
@@ -57,7 +58,8 @@ SNK_SMALL Int Vec::snk_u_ZuZulen_Zu()
     }
     static constexpr py::Function fn_{"__len__", snk_file_, 5};
     SNK_FRAME(Int);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L5: return len(self.xs)
     Int tmp_1 = py::dyn::len(this->xs);  SNK_CHECK(5); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -87,7 +89,8 @@ SNK_SMALL Any Vec::snk_u_ZuZugetitem_Zu(Any i)
     }
     static constexpr py::Function fn_{"__getitem__", snk_file_, 6};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, i, (Any) tmp_1);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this, i, (Any) tmp_1);
     if (py::any_is_object<::snk::_dyn_slice::slice>(i)) {
         // L8: return Vec(self.xs[i])
         Any tmp_1 = py::dyn::getitem(this->xs, i);  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
@@ -103,8 +106,9 @@ SNK_SMALL Any Vec::snk_u_ZuZugetitem_Zu(Any i)
 // L10: def __setitem__(self, i, v):
 SNK_SMALL void Vec::snk_u_ZuZusetitem_Zu(Any i, Any v)
 {
-    SNK_DEF("__setitem__", 10, void);  SNK_ROOTS(this, i, v);
+    SNK_DEF("__setitem__", 10, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, i, v);
     if (py::any_is_object<::snk::_dyn_slice::slice>(i)) {
         // L12: self.xs[i] = list(v)
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {v});  SNK_CHECK(12); SNK_GC_WITH(tmp_1);
@@ -120,6 +124,7 @@ SNK_SMALL str Vec::repr_()
 {
     SNK_DEF("__repr__", 14, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
     // L14: return f"Vec({self.xs})"
     str tmp_1 = py::dyn::as_str(py::dyn::plain_text(this->xs));  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
@@ -137,6 +142,7 @@ SNK_SMALL void Grid::init_()
 {
     SNK_DEF("__init__", 36, void);
 
+    const py::call_level level_;
     // L36: self.d = {}
     Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(36);
     this->d = py::stored<Any>(this, tmp_1);
@@ -147,6 +153,7 @@ Any Grid::snk_u_ZuZugetitem_Zu(Any key)
 {
     SNK_DEF("__getitem__", 37, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     Any r = py::dyn::unbound();  SNK_ROOTS(this, key, (Any) r, (Any) c);
     // L38: r, c = key
@@ -169,8 +176,9 @@ Any Grid::snk_u_ZuZugetitem_Zu(Any key)
 // L41: def __setitem__(self, key, v):
 SNK_SMALL void Grid::snk_u_ZuZusetitem_Zu(std::pair<Int, Int> key, Int v)
 {
-    SNK_DEF("__setitem__", 41, void);  SNK_ROOTS(this, key, v);
+    SNK_DEF("__setitem__", 41, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, key, v);
     py::dyn::setitem(this->d, py::box(key), py::box(v));  SNK_DROP(key, v); SNK_CHECK_GC(41);
 }
 
@@ -187,6 +195,7 @@ SNK_SMALL Any Log::snk_u_ZuZugetitem_Zu(Any i)
 {
     SNK_DEF("__getitem__", 52, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(this, i);
     py::dyn::callmethod(site_append_1, this->log,
             {py::box(std::pair<Any, Any>{py::box(str("get")), i})});  SNK_CHECK_GC(52);
@@ -198,6 +207,7 @@ SNK_SMALL void Log::snk_u_ZuZusetitem_Zu(Any i, Any v)
 {
     SNK_DEF("__setitem__", 53, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(this, i, v);
     py::dyn::callmethod(site_append_1, this->log,
             {py::box(std::tuple<Any, Any, Any>{py::box(str("set")), i, v})});
@@ -209,6 +219,7 @@ SNK_SMALL void Log::snk_u_ZuZudelitem_Zu(Any i)
 {
     SNK_DEF("__delitem__", 54, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(this, i);
     py::dyn::callmethod(site_append_1, this->log,
             {py::box(std::pair<Any, Any>{py::box(str("del")), i})});  SNK_DROP(i); SNK_CHECK_GC(54);
@@ -225,8 +236,9 @@ SNK_SMALL void Text::init_(str s)
 // L76: def __getitem__(self, i):
 Any Text::snk_u_ZuZugetitem_Zu(Any i)
 {
-    SNK_DEF("__getitem__", 76, Any);  SNK_ROOTS(this, i, (Any) snk_u);
+    SNK_DEF("__getitem__", 76, Any);
 
+    const py::call_level level_;  SNK_ROOTS(this, i, (Any) snk_u);
     if (py::any_is_object<::snk::_dyn_slice::slice>(i)) {
         // L78: return "sl " + self.s[i]
         Any snk_u = py::box(str("sl "));  SNK_KEEP(snk_u); SNK_GC();
@@ -265,8 +277,9 @@ SNK_SMALL Any Echo::snk_u_ZuZugetitem_Zu(Any i)
 // L46: def get(o, i):
 Any get(list<Int> o, Any i)
 {
-    SNK_DEF("get", 46, Any);  SNK_ROOTS(o, i);
+    SNK_DEF("get", 46, Any);
 
+    const py::call_level level_;  SNK_ROOTS(o, i);
     // L46: return o[i]
 
     Any part_sliced = py::dyn::box_list(o, "list[int]");
@@ -289,8 +302,9 @@ SNK_SMALL Int f(Int n)
 // L83: def first(seq, n):
 SNK_SMALL Any first(Any seq, Int n)
 {
-    SNK_DEF("first", 83, Any);  SNK_ROOTS(seq, n);
+    SNK_DEF("first", 83, Any);
 
+    const py::call_level level_;  SNK_ROOTS(seq, n);
     // L83: return seq[:n]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getslice",
             {seq, Any(), py::box(n), Any(), py::box(&::snk::_dyn_slice::slice::descriptor)});
@@ -301,8 +315,9 @@ SNK_SMALL Any first(Any seq, Int n)
 // L95: def turned(make):
 SNK_SMALL Any turned(Any make)
 {
-    SNK_DEF("turned", 95, Any);  SNK_ROOTS(make, (Any) tmp_1);
+    SNK_DEF("turned", 95, Any);
 
+    const py::call_level level_;  SNK_ROOTS(make, (Any) tmp_1);
     // L96: return make()[::-1]
     Any tmp_1 = py::dyn::call(make, {});  SNK_KEEP(tmp_1); SNK_CHECK(96);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "getslice",
@@ -316,6 +331,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 67, Any);
 
+    const py::call_level level_;
     // L67: slice()
     ::snk::_dyn_slice::slice* slice_1 =
             py::init_rooted(py::make<::snk::_dyn_slice::slice>(), py::dyn::omitted_value(),
@@ -351,8 +367,9 @@ Any lambda_closure_2::operator()()
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 67, Any);  SNK_ROOTS((Any) part_sliced);
+    SNK_DEF("<lambda>", 67, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) part_sliced);
     // L67: [1][slice("a", None)]
     Any part_sliced = py::dyn::box_copy(list<Int>{1});  SNK_KEEP(part_sliced); SNK_CHECK_GC(67);
     // L67: [1][slice("a", None)]
@@ -368,6 +385,7 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 67, Any);
 
+    const py::call_level level_;
     py::stack<::snk::_dyn_slice::slice> slice_obj;  SNK_ROOTS(slice_obj);
     // L67: slice(0).indices(-1)
     ::snk::_dyn_slice::slice* slice_1 =
@@ -381,6 +399,7 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 67, Any);
 
+    const py::call_level level_;
     // L67: {}[s]
     Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(67);
     Any tmp_2 = py::dyn::getitem(tmp_1, dynamic_slice_objects::s);
@@ -392,6 +411,7 @@ Any lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 67, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_nope_1{"nope"};
     // L67: s.nope
     Any tmp_1 = py::dyn::getattr(site_nope_1, dynamic_slice_objects::s);
@@ -453,6 +473,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_start_1{"start"};
     static constinit const py::dyn::Site site_stop_1{"stop"};
     static constinit const py::dyn::Site site_step_1{"step"};

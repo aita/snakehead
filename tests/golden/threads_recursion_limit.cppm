@@ -37,11 +37,14 @@ void ask(Int n, list<str> out_);
 // L24: def run_off(out: list[str]) -> None:
 void run_off(list<str> out_);
 
-// L32: def in_threads(n: int) -> None:
+// L32: def endless_in_threads() -> None:
+void endless_in_threads();
+
+// L42: def in_threads(n: int) -> None:
 void in_threads(Int n);
 
-// L42: def main() -> None:
-void main();
+// L52: def main() -> None:
+SNK_SMALL void main();
 
 // threads_recursion_limit.py's top, which the initialisation runs.
 void snk_h_top();

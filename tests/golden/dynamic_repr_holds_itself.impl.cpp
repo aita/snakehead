@@ -85,8 +85,9 @@ str InSet::str_()
 // L24: def __init__(self):
 SNK_SMALL void InSet::init_()
 {
-    SNK_DEF("__init__", 24, void);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("__init__", 24, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, (Any) tmp_1);
     // L25: self.all = set()
     Any tmp_1 = py::dyn::empty_set();  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
     this->all = py::stored<Any>(this, tmp_1);
@@ -101,6 +102,7 @@ SNK_SMALL str InSet::repr_()
 {
     SNK_DEF("__repr__", 28, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2);
     // L29: return "S(%r, %r)" % (self.all, self.kept)
     str tmp_1 = py::dyn::as_str(py::dyn::repr_text(this->all));  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
@@ -153,6 +155,7 @@ SNK_SMALL str InTuple::repr_()
 {
     SNK_DEF("__repr__", 44, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
     // L45: return f"T({self.args})"
     str tmp_1 = py::dyn::as_str(py::dyn::plain_text(this->args));
@@ -165,6 +168,7 @@ void main()
 {
     SNK_DEF("main", 48, void);
 
+    const py::call_level level_;
     py::stack<InList> inlist_obj;
     static constinit const py::dyn::Site site_add_1{"add"};
             SNK_ROOTS((py::stack<InList>) inlist_obj, (InList*) a, (InList*) b,

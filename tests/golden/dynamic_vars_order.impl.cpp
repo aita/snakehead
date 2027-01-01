@@ -32,6 +32,7 @@ SNK_SMALL void Base::init_(Int k)
 {
     SNK_DEF("__init__", 4, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_b_1{"b"};
     this->a = py::stored<Any>(this, py::box(Int(1)));  SNK_GC_WITH(this, k);
     if (k != 0) {  SNK_ROOTS(this);
@@ -83,6 +84,7 @@ SNK_SMALL void Lazy::init_(Int k)
 {
     SNK_DEF("__init__", 20, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_x_1{"x"};
     this->q = py::stored<Any>(this, py::box(Int(1)));  SNK_GC_WITH(this, k);
     if (k != 0) {  SNK_ROOTS(this);
@@ -170,6 +172,7 @@ SNK_SMALL void Few::init_(Int k)
 {
     SNK_DEF("__init__", 52, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_p_1{"p"};
     if (k != 0) {  SNK_ROOTS(this);
         py::dyn::setattr_value(site_p_1, py::box(this), py::box(Int(1)));  SNK_CHECK_GC(53);
@@ -191,6 +194,7 @@ void show(Any o)
 {
     SNK_DEF("show", 23, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     // L24: print([k for k, v in vars(o).items()])
     list<Any> comp = list<Any>::to_fill();
@@ -212,6 +216,7 @@ Any names(Any o)
 {
     SNK_DEF("names", 60, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_items_2{"items"};
     static constinit const py::dyn::Site site_items_3{"items"};
@@ -294,6 +299,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_more_1{"more"};
     static constinit const py::dyn::Site site_late_1{"late"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,

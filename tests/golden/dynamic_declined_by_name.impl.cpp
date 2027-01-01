@@ -35,6 +35,7 @@ SNK_SMALL bool A::eq_(Any o)
 {
     SNK_DEF("__eq__", 11, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, o);
     // L12: return NotImplemented
     bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
@@ -47,6 +48,7 @@ SNK_SMALL Int A::operator/(Any o)
 {
     SNK_DEF("__truediv__", 14, Int);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_eq_1{"__eq__"};
     Any r = py::dyn::unbound();
@@ -60,6 +62,7 @@ SNK_SMALL bool A::operator+(Any o)
 {
     SNK_DEF("__add__", 19, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_eq_1{"__eq__"};
     Any me = py::box(this);  SNK_CHECK(20); SNK_GC_WITH(this, o, me);
@@ -79,6 +82,7 @@ SNK_SMALL bool T::eq_(Any o)
 {
     SNK_DEF("__eq__", 26, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, o);
     // L27: return NotImplemented
     bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
@@ -91,6 +95,7 @@ SNK_SMALL bool T::snk_u_ZuZult_Zu(Any o)
 {
     SNK_DEF("__lt__", 29, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_eq_1{"__eq__"};
     Any me = py::box(this);  SNK_CHECK(30); SNK_GC_WITH(o, me);
@@ -130,6 +135,7 @@ SNK_SMALL bool M::eq_(Any o)
     static constexpr py::Function fn_{"__eq__", snk_file_, 59};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, o, (Int) tmp_2);
     if (!py::any_is_object<M>(o)) {
         // L61: return NotImplemented
@@ -150,6 +156,7 @@ SNK_SMALL bool M::snk_u_ZuZult_Zu(M* o)
 {
     SNK_DEF("__lt__", 64, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L65: return NotImplemented if o is None else self.n < 3
     bool value_1;
@@ -168,6 +175,7 @@ SNK_SMALL bool M::ne_(Any o)
 {
     SNK_DEF("__ne__", 67, bool);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_eq_1{"__eq__"};
     Any r = py::dyn::unbound();
     Any me = py::box(this);  SNK_CHECK(68); SNK_GC_WITH(this, o, r, me);
@@ -195,6 +203,7 @@ SNK_SMALL bool M::snk_u_ZuZule_Zu(Any o)
 {
     SNK_DEF("__le__", 74, bool);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_eq_1{"__eq__"};
     Any r = py::dyn::unbound();
     Any me = py::box(this);  SNK_CHECK(75); SNK_GC_WITH(this, o, r, me);
@@ -238,6 +247,7 @@ SNK_SMALL bool add(A* a, Int b)
 {
     SNK_DEF("add", 39, bool);
 
+    const py::call_level level_;
     // L40: return a + b
     Any tmp_1 = py::box(a);  SNK_CHECK(40); SNK_GC_WITH(a, b, tmp_1);  SNK_ROOTS(b, tmp_1);
     Any tmp_2 = py::dyn::add(tmp_1, py::box(b));
@@ -262,6 +272,7 @@ SNK_SMALL Any eq(Any a, Any b)
 {
     SNK_DEF("eq", 82, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_eq_1{"__eq__"};
     static constinit const py::dyn::Site site_ne_1{"__ne__"};
             SNK_ROOTS(a, b, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5);
@@ -280,6 +291,7 @@ SNK_SMALL Any le(Any a, Any b)
 {
     SNK_DEF("le", 90, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_le_1{"__le__"};
     // L91: return a.__le__(b)
     Any tmp_1 = py::dyn::callmethod(site_le_1, a, {b});  SNK_CHECK(91);
@@ -291,6 +303,7 @@ std::variant<bool, str> lt(M* a, M* b)
 {
     SNK_DEF("lt", 94, std::variant<bool, str>);
 
+    const py::call_level level_;
     std::variant<bool, str> result = {};  SNK_ROOTS(b, result);
     SNK_TRY {
         // L96: return a < b
@@ -311,6 +324,7 @@ SNK_SMALL Any taken(Any o)
 {
     SNK_DEF("taken", 104, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_eq_1{"__eq__"};
     // L105: return o.__eq__
     Any tmp_1 = py::dyn::getattr(site_eq_1, o);  SNK_CHECK(105);
@@ -322,6 +336,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_declined_by_name::x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_declined_by_name::snk_h_set_x = false;
     dynamic_declined_by_name::f = py::stored_global<Any>(py::dyn::unbound());

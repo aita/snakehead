@@ -27,6 +27,7 @@ void f(Any x, Any m)
 {
     SNK_DEF("f", 3, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
             SNK_ROOTS(m, (str) print_arg0, (Any) print_arg2);
     SNK_TRY {
@@ -60,6 +61,7 @@ void g(Int x)
 {
     SNK_DEF("g", 9, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};  SNK_ROOTS(x, (list<Int>) made_1);
     SNK_TRY {
         if (!(x != 0)) {

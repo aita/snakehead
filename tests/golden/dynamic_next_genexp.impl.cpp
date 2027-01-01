@@ -35,6 +35,7 @@ Any T::find(Any k, Any d)
 {
     SNK_DEF("find", 5, Any);
 
+    const py::call_level level_;
     // L5: return next((x for x in self.xs if x == k), d)
     fn<Iterator<Any>*(Any, Any)> _genexpr_5_43 = _genexpr_5_43_closure_4{};
             SNK_ROOTS(this, k, d, _genexpr_5_43, (Any) tmp_1, (Iterator<Any>*) result_1,
@@ -53,6 +54,7 @@ std::variant<double, Int, str, std::monostate> T::snk_h_ov200_find(str k, Any d)
 {
     SNK_DEF("find", 5, std::variant<double, Int, str, std::monostate>);
 
+    const py::call_level level_;
     // L5: return next((x for x in self.xs if x == k), d)
     fn<Iterator<Any>*(Any, Any)> _genexpr_5_20000043 = _genexpr_5_20000043_closure_5{};
             SNK_ROOTS(this, k, d, _genexpr_5_20000043, (Any) tmp_1, (Iterator<Any>*) result_1,
@@ -80,6 +82,7 @@ std::variant<double, Int, str, std::monostate> T::snk_h_ov250_find(Int k, Option
 {
     SNK_DEF("find", 5, std::variant<double, Int, str, std::monostate>);
 
+    const py::call_level level_;
     // L5: return next((x for x in self.xs if x == k), d)
     fn<Iterator<Any>*(Any, Any)> _genexpr_5_25000043 = _genexpr_5_25000043_closure_6{};
             SNK_ROOTS(this, k, d, _genexpr_5_25000043, (Any) tmp_1, (Iterator<Any>*) result_1,
@@ -108,6 +111,7 @@ std::variant<double, Int, str> T::first()
 {
     SNK_DEF("first", 6, std::variant<double, Int, str>);
 
+    const py::call_level level_;
     // L6: return next(x * 2 for x in self.xs)
     fn<Iterator<Any>*(Any)> _genexpr_6_32 = _genexpr_6_32_closure_7{};
             SNK_ROOTS(this, _genexpr_6_32, (Any) tmp_1, (Iterator<Any>*) result_1,
@@ -971,6 +975,7 @@ Optional<Int> f(list<Int> xs, Int k)
 {
     SNK_DEF("f", 16, Optional<Int>);
 
+    const py::call_level level_;
     // L17: it = (x for x in xs if x > k)
     fn<Iterator<Any>*(Any, Any)> _genexpr_17_9 = _genexpr_17_9_closure_3{};
             SNK_ROOTS(xs, k, _genexpr_17_9, (Any) tmp_1, (Any) tmp_2, (Iterator<Any>*) result_1,
@@ -1008,6 +1013,7 @@ Any lambda_closure_2::operator()(Any _value)
 {
     SNK_DEF("<lambda>", 13, Any);
 
+    const py::call_level level_;
     // L13: iter
     Any tmp_1 = py::dyn::iterator_of(_value);  SNK_CHECK(13); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -1018,6 +1024,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<T> t_obj;
     dynamic_next_genexp::t = py::stored_global<T*>(
             py::init(py::make<T>(), list<Any>{py::box(Int(3)), py::box(str("a")), py::box(2.5)}));

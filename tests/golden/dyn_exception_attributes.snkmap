@@ -265,140 +265,140 @@ file dyn_exception_attributes.cppm dyn_exception_attributes.py
 248 73 class Partly(OSError):
 270 82 class Ended2(StopIteration):
 309 89 def show(e):
-316 90 print(type(e).__name__, str(e), e.args, vars(e))
-f 310 323 89 show
-325 89 def show(e):
-332 90 print(type(e).__name__, str(e), e.args, vars(e))
-f 326 339 89 show
-342 113 e.add_note = lambda t: print("mine", t)
+317 90 print(type(e).__name__, str(e), e.args, vars(e))
+f 310 324 89 show
+326 89 def show(e):
+334 90 print(type(e).__name__, str(e), e.args, vars(e))
+f 327 341 89 show
+344 113 e.add_note = lambda t: print("mine", t)
 file dyn_exception_attributes.impl.cpp dyn_exception_attributes.py
 28 11 def __init__(self, code):
-33 12 super().__init__(f"code {code}")
-35 13 self.code = code
-f 29 36 11 __init__
-39 56 def value(self):
-41 57 return "own"
-45 62 def args(self):
-47 63 return "own"
-51 68 def __init__(self, m):
-56 69 super().__init__(m)
-57 70 self.args = ("held", m)
-f 52 59 68 __init__
-62 74 def __init__(self, n):
-69 75 super().__init__("partly")
-70 76 self.errno = n
-74 77 if n > 5:
-76 78 self.strerror = [n]
-77 79 self.filename = n
-f 63 79 74 __init__
-82 83 def __init__(self, n):
-87 84 self.value = [n]
-88 85 self.args = (1,)
-90 86 self.n = n
-f 83 91 83 __init__
-94 20 def mark(e, name, v):
-98 21 setattr(e, name, v)
-99 22 return e
-f 95 100 20 mark
-103 25 def main():
-120 26 for e in [Plain(2, "no"), WithInit(3), Below(4)]:
-136 27 e.note = "n"
-137 28 mark(e, "_che" + "ck", [1])
-141 29 print(type(e).__name__, e, e.args, e.note, e._check, getattr(e, "_ch" + "eck"), hasattr(e, "zz"), vars(e))
-158 30 try:
-159 31 try:
-161 32 raise mark(Below(5), "where", "here")
-l 160 171
-172 34 x.where += "!"
-181 35 raise
-l 172 182
-l 159 183
-185 37 print(y.where, y.code, y)
-190 38 y.code = 6
-192 39 print(vars(y), y.__dict__ == vars(y))
-l 184 201
-f 104 202 25 main
-204 113 e.add_note = lambda t: print("mine", t)
-f 205 212 113 <lambda>
-215 94 def of_the_base():
-233 95 e = Below(1)
-234 96 for i in range(2):
-237 97 e.args = ("changed", i)
-240 98 e.__cause__ = KeyError(i)
-241 99 e.__suppress_context__ = False
-242 100 show(e)
-244 101 print(repr(e.__cause__), e.__suppress_context__)
-247 102 e.free = i
-256 103 for name, v in [("args", [1, 2]), ("__cause__", None), ("__context__", KeyError("k")), ("__traceback__", None)]:
-277 104 mark(e, name[:3] + name[3:], v)
-283 105 show(e)
-287 106 print(e.__cause__, repr(e.__context__), e.__suppress_context__)
-294 107 for name, v in [("args", 1), ("__cause__", 1), ("__context__", "c"), ("__traceback__", 1), ("__suppress_context__", 1)]:
-309 108 try:
-310 109 mark(e, name, v)
-l 310 311
-313 111 print(x)
-l 312 315
-318 112 e.value, e.errno = 3, 4  # (no names of a ValueError's)
-323 113 e.add_note = lambda t: print("mine", t)
-g 328
-329 113 e.add_note = lambda t: print("mine", t)
-331 114 e.add_note("n")
-333 115 print(e.value, e.errno, sorted(vars(e)))
-f 216 344 94 of_the_base
-347 118 def of_an_os_error():
-362 119 e = Plain("only")
-367 120 show(e)
-369 121 print(e.errno, e.strerror, e.filename)
-376 122 for name, v in [("errno", 5), ("strerror", "five"), ("filename2", "g"), ("filename", None), ("filename", "f")]:
-387 123 mark(e, name, v)
-388 124 show(e)
-391 125 e.free = 1
-392 126 e.errno = 6
-394 127 print(e.errno, e.strerror, e.filename, e.filename2, e.args, vars(e))
-408 128 e = Plain(2, "no", "f")
-410 129 e.filename = None
-411 130 show(e)
-f 348 412 118 of_an_os_error
-415 133 def of_an_end():
-433 134 e = Ended(1)
-442 135 e.value = [2]
-443 136 e.code = 3
-445 137 print(e.value, e.args, vars(e))
-451 138 x = Exit("text")
-452 139 x.free = 1
-453 140 x.code = 3
-458 141 print(x.code, x, x.args, vars(x))
-464 142 c = Coded(1)
-465 143 c.code = 7
-467 144 print(c.code, Coded.code, vars(c))
-472 145 for x in [Exit(2), Exit(1, 2), Exit(), Ended(2), Ended(1, 2)]:
-480 146 name = "code" if isinstance(x, SystemExit) else "value"
-482 147 x.args = (5,)
-485 148 print(getattr(x, name), x, x.args)
-490 149 x.args = (6,)
-493 150 print(getattr(x, name))
-496 151 setattr(x, name, 7)
-499 152 print(getattr(x, name), x.args, vars(x))
-510 153 r = Read(1)
-511 154 try:
-512 155 r.value = 3
-l 512 513
-515 157 print(y)
-l 514 517
-519 158 print(r.value, vars(r))
-f 416 523 133 of_an_end
-526 161 def of_own_init():
-542 162 for e in [Held("m"), Partly(2), Partly(7), Ended2(3), Named(4)]:
-560 163 print(type(e).__name__, str(e), repr(e), e.args, vars(e))
-574 164 print(Partly(2).errno, Partly(2).strerror, Partly(7).strerror, Ended2(3).value)
-f 527 592 161 of_own_init
-595 0 
-602 51 code = 5
-605 167 main()
-606 168 of_own_init()
-607 169 of_the_base()
-608 170 of_an_os_error()
-609 171 of_an_end()
-f 596 610 1 <module>
-614 0 
+34 12 super().__init__(f"code {code}")
+36 13 self.code = code
+f 29 37 11 __init__
+40 56 def value(self):
+42 57 return "own"
+46 62 def args(self):
+48 63 return "own"
+52 68 def __init__(self, m):
+58 69 super().__init__(m)
+59 70 self.args = ("held", m)
+f 53 61 68 __init__
+64 74 def __init__(self, n):
+72 75 super().__init__("partly")
+73 76 self.errno = n
+77 77 if n > 5:
+79 78 self.strerror = [n]
+80 79 self.filename = n
+f 65 82 74 __init__
+85 83 def __init__(self, n):
+91 84 self.value = [n]
+92 85 self.args = (1,)
+94 86 self.n = n
+f 86 95 83 __init__
+98 20 def mark(e, name, v):
+103 21 setattr(e, name, v)
+104 22 return e
+f 99 105 20 mark
+108 25 def main():
+126 26 for e in [Plain(2, "no"), WithInit(3), Below(4)]:
+142 27 e.note = "n"
+143 28 mark(e, "_che" + "ck", [1])
+147 29 print(type(e).__name__, e, e.args, e.note, e._check, getattr(e, "_ch" + "eck"), hasattr(e, "zz"), vars(e))
+164 30 try:
+165 31 try:
+167 32 raise mark(Below(5), "where", "here")
+l 166 177
+178 34 x.where += "!"
+187 35 raise
+l 178 188
+l 165 189
+191 37 print(y.where, y.code, y)
+196 38 y.code = 6
+198 39 print(vars(y), y.__dict__ == vars(y))
+l 190 207
+f 109 208 25 main
+210 113 e.add_note = lambda t: print("mine", t)
+f 211 218 113 <lambda>
+221 94 def of_the_base():
+240 95 e = Below(1)
+241 96 for i in range(2):
+244 97 e.args = ("changed", i)
+247 98 e.__cause__ = KeyError(i)
+248 99 e.__suppress_context__ = False
+249 100 show(e)
+251 101 print(repr(e.__cause__), e.__suppress_context__)
+254 102 e.free = i
+263 103 for name, v in [("args", [1, 2]), ("__cause__", None), ("__context__", KeyError("k")), ("__traceback__", None)]:
+284 104 mark(e, name[:3] + name[3:], v)
+290 105 show(e)
+294 106 print(e.__cause__, repr(e.__context__), e.__suppress_context__)
+301 107 for name, v in [("args", 1), ("__cause__", 1), ("__context__", "c"), ("__traceback__", 1), ("__suppress_context__", 1)]:
+316 108 try:
+317 109 mark(e, name, v)
+l 317 318
+320 111 print(x)
+l 319 322
+325 112 e.value, e.errno = 3, 4  # (no names of a ValueError's)
+330 113 e.add_note = lambda t: print("mine", t)
+g 335
+336 113 e.add_note = lambda t: print("mine", t)
+338 114 e.add_note("n")
+340 115 print(e.value, e.errno, sorted(vars(e)))
+f 222 351 94 of_the_base
+354 118 def of_an_os_error():
+370 119 e = Plain("only")
+375 120 show(e)
+377 121 print(e.errno, e.strerror, e.filename)
+384 122 for name, v in [("errno", 5), ("strerror", "five"), ("filename2", "g"), ("filename", None), ("filename", "f")]:
+395 123 mark(e, name, v)
+396 124 show(e)
+399 125 e.free = 1
+400 126 e.errno = 6
+402 127 print(e.errno, e.strerror, e.filename, e.filename2, e.args, vars(e))
+416 128 e = Plain(2, "no", "f")
+418 129 e.filename = None
+419 130 show(e)
+f 355 420 118 of_an_os_error
+423 133 def of_an_end():
+442 134 e = Ended(1)
+451 135 e.value = [2]
+452 136 e.code = 3
+454 137 print(e.value, e.args, vars(e))
+460 138 x = Exit("text")
+461 139 x.free = 1
+462 140 x.code = 3
+467 141 print(x.code, x, x.args, vars(x))
+473 142 c = Coded(1)
+474 143 c.code = 7
+476 144 print(c.code, Coded.code, vars(c))
+481 145 for x in [Exit(2), Exit(1, 2), Exit(), Ended(2), Ended(1, 2)]:
+489 146 name = "code" if isinstance(x, SystemExit) else "value"
+491 147 x.args = (5,)
+494 148 print(getattr(x, name), x, x.args)
+499 149 x.args = (6,)
+502 150 print(getattr(x, name))
+505 151 setattr(x, name, 7)
+508 152 print(getattr(x, name), x.args, vars(x))
+519 153 r = Read(1)
+520 154 try:
+521 155 r.value = 3
+l 521 522
+524 157 print(y)
+l 523 526
+528 158 print(r.value, vars(r))
+f 424 532 133 of_an_end
+535 161 def of_own_init():
+552 162 for e in [Held("m"), Partly(2), Partly(7), Ended2(3), Named(4)]:
+570 163 print(type(e).__name__, str(e), repr(e), e.args, vars(e))
+584 164 print(Partly(2).errno, Partly(2).strerror, Partly(7).strerror, Ended2(3).value)
+f 536 602 161 of_own_init
+605 0 
+613 51 code = 5
+616 167 main()
+617 168 of_own_init()
+618 169 of_the_base()
+619 170 of_an_os_error()
+620 171 of_an_end()
+f 606 621 1 <module>
+625 0 

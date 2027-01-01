@@ -12,32 +12,32 @@ file dynamic_class_functions_read.cppm dynamic_class_functions_read.py
 file dynamic_class_functions_read.impl.cpp dynamic_class_functions_read.py
 26 8 def __init__(self): self.v = 3
 32 19 def go(self):
-48 20 v = self.p; w = self.n
-52 21 return v(), w(), self.k + 1, self.f * 2, self.s + "!", self.xs, self.c().v, self.o.v, self.b([1])
-f 33 73 19 go
-76 4 def function(self, x=1): return "function", type(self).__name__, x
-f 77 86 4 function
-88 11 n = lambda self: "lam"
-f 89 93 11 <lambda>
-96 0 
-115 10 p = function
-g 121
-122 10 p = function
-128 11 n = lambda self: "lam"
-g 132
-133 11 n = lambda self: "lam"
-136 12 k = 5
-138 13 f = 2.5
-140 14 s = "text"
-142 15 xs = [1, 2]
-144 16 c = Plain
-146 17 o = Plain()
-149 18 b = len
-g 155
-156 18 b = len
-160 23 print(A().go(), B().go())
-164 24 print(A().p(4), callable(A().p))
-f 97 172 1 <module>
-176 0 
-g 252
-g 265
+49 20 v = self.p; w = self.n
+53 21 return v(), w(), self.k + 1, self.f * 2, self.s + "!", self.xs, self.c().v, self.o.v, self.b([1])
+f 33 74 19 go
+77 4 def function(self, x=1): return "function", type(self).__name__, x
+f 78 88 4 function
+90 11 n = lambda self: "lam"
+f 91 95 11 <lambda>
+98 0 
+118 10 p = function
+g 124
+125 10 p = function
+131 11 n = lambda self: "lam"
+g 135
+136 11 n = lambda self: "lam"
+139 12 k = 5
+141 13 f = 2.5
+143 14 s = "text"
+145 15 xs = [1, 2]
+147 16 c = Plain
+149 17 o = Plain()
+152 18 b = len
+g 158
+159 18 b = len
+163 23 print(A().go(), B().go())
+167 24 print(A().p(4), callable(A().p))
+f 99 175 1 <module>
+179 0 
+g 255
+g 268

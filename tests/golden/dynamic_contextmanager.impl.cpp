@@ -316,6 +316,7 @@ Any R::hold(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
     SNK_DEF("hold", 19, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_contextmanager_hold_1{"_contextmanager_hold"};
     Any args = py::box(_dyn_args);  SNK_GC_WITH(this, _dyn_args, _dyn_kwds, args);
     Any kwds = py::box(_dyn_kwds);  SNK_GC_WITH(this, _dyn_args, _dyn_kwds, args, kwds);
@@ -334,6 +335,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_exit_1{"__exit__"};
     static constinit const py::dyn::Site site_exit_2{"__exit__"};

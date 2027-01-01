@@ -6676,6 +6676,7 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_count_1{"count"};
     static constinit const py::dyn::Site site_append_2{"append"};

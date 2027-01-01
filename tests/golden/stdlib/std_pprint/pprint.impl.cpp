@@ -1350,6 +1350,7 @@ std::tuple<Any, Any, Any> PrettyPrinter::_snk_item(Any object, Any context, Any 
 {
     SNK_LIB_DEF_RECURSIVE(std::tuple<Any, Any, Any>);
 
+    const py::call_level level_;
     Any rep = py::dyn::unbound();
     Any readable = py::dyn::unbound();
     Any recursive = py::dyn::unbound();
@@ -1383,6 +1384,7 @@ Int PrettyPrinter::_snk_put(list<str> out_, Any object, Any context, list<Any> p
 {
     SNK_LIB_DEF_RECURSIVE(Int);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_items_2{"items"};
@@ -1800,6 +1802,7 @@ std::tuple<Any, Any, Any> PrettyPrinter::_snk_safe_repr(Any object, Any context,
 {
     SNK_LIB_DEF_RECURSIVE(std::tuple<Any, Any, Any>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
     Any flags = py::dyn::unbound();

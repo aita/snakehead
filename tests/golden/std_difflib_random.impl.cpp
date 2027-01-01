@@ -80,6 +80,7 @@ Any look(Any s)
 {
     SNK_DEF("look", 16, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_b_1{"b"};
     static constinit const py::dyn::Site site_find_longest_match_1{"find_longest_match"};
@@ -162,8 +163,9 @@ Any look(Any s)
 // L30: def note(value):
 void note(Any value)
 {
-    SNK_DEF("note", 30, void);  SNK_ROOTS(value, (str) tmp_1);
+    SNK_DEF("note", 30, void);
 
+    const py::call_level level_;  SNK_ROOTS(value, (str) tmp_1);
     // L32: for c in repr(value):
     //          total = (total * 131 + ord(c)) % 1000000007
     str tmp_1 = py::dyn::as_str(py::dyn::repr_text(value));
@@ -182,8 +184,9 @@ void note(Any value)
 
 Any lambda_closure_0::operator()(Any c)
 {
-    SNK_DEF("<lambda>", 39, Any);  SNK_ROOTS(c);
+    SNK_DEF("<lambda>", 39, Any);
 
+    const py::call_level level_;  SNK_ROOTS(c);
     // L39: c == "a"
     bool tmp_1 = py::dyn::eq(c, py::box(str("a")));  SNK_DROP(c); SNK_CHECK_GC(39);
     return py::box(tmp_1);
@@ -191,8 +194,9 @@ Any lambda_closure_0::operator()(Any c)
 
 Any lambda_closure_1::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 58, Any);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 58, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L58: x == " "
     bool tmp_1 = py::dyn::eq(x, py::box(str(" ")));  SNK_DROP(x); SNK_CHECK_GC(58);
     return py::box(tmp_1);
@@ -203,6 +207,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_bpopular_1{"bpopular"};
     static constinit const py::dyn::Site site_b2j_1{"b2j"};
     static constinit const py::dyn::Site site_set_seq1_1{"set_seq1"};

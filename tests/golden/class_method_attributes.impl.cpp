@@ -28,6 +28,7 @@ SNK_SMALL void Registry::add(Int key)
 {
     SNK_DEF("add", 35, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_tag_1{"tag"};
     static constinit const py::dyn::Site site_entries_1{"entries"};
             SNK_ROOTS(this, key, (Any) tmp_1, (Any) tmp_2);
@@ -44,6 +45,7 @@ Any Registry::show()
 {
     SNK_DEF("show", 39, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_tag_1{"tag"};
     static constinit const py::dyn::Site site_entries_1{"entries"};
@@ -67,6 +69,7 @@ SNK_SMALL Any Registry::missing()
 {
     SNK_DEF("missing", 43, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_nothing_1{"nothing"};  SNK_ROOTS(this);
     // L44: return cls.nothing
     Any tmp_1 = py::dyn::getattr(site_nothing_1, py::box(py::type_of(this)));
@@ -79,6 +82,7 @@ Int Counter::add(Int by)
 {
     SNK_DEF("add", 10, Int);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_label_1{"label"};
     static constinit const py::dyn::Site site_total_1{"total"};  SNK_ROOTS(this, by, (Any) tmp_2);
     // L11: cls.total += by
@@ -118,6 +122,7 @@ Single* Single::get()
 {
     SNK_DEF("get", 24, Single*);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_one_1{"_one"};
     static constinit const py::dyn::Site site_one_2{"_one"};  SNK_ROOTS(this, (Any) tmp_1);
     // L25: if cls._one is None:
@@ -146,6 +151,7 @@ void main()
 {
     SNK_DEF("main", 55, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_label_1{"label"};
             SNK_ROOTS((Int) held56, (Int) held56_2, (Int) held56_3, (Any) held56_4, (Int) tmp_1,
                     (Single*) get_1, (Single*) get_2, (Any) held63, (Any) held63_2, (Any) held63_3);
@@ -196,6 +202,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     class_method_attributes::snk_u_Zudyncls_CounterZd_total =
             py::stored_global<Any>(py::dyn::unbound());
     class_method_attributes::snk_u_Zudyncls_CounterZd_label =

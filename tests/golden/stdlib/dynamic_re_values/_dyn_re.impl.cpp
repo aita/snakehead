@@ -1530,6 +1530,7 @@ bool Pattern::eq_(Any other)
 {
     SNK_LIB_DEF_RECURSIVE(bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, other, (Any) flags_1, (Any) tmp_6, (Any) pattern_3);
     if (!py::any_is_object<Pattern>(other)) {
         // L344: return NotImplemented

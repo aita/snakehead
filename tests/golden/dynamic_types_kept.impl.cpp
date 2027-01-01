@@ -36,6 +36,7 @@ void Box::init_(Any w, std::variant<double, Int> h)
 {
     SNK_DEF("__init__", 41, void);
 
+    const py::call_level level_;
     this->w = py::stored<Any>(this, w);
     this->h = py::stored<std::variant<double, Int>>(this, h);
     list<std::variant<double, Int>> comp = list<std::variant<double, Int>>::to_fill();
@@ -215,6 +216,7 @@ std::variant<double, Int> total(Any row)
 {
     SNK_DEF("total", 20, std::variant<double, Int>);
 
+    const py::call_level level_;
     std::variant<double, Int> n = std::variant<double, Int>{std::in_place_index<1>, 0};
     Any v;  SNK_ROOTS(row, n, v, (py::dyn::Loop) loop_1);
     // L22: for v in row:
@@ -271,8 +273,9 @@ SNK_SMALL Any same(Any t)
 // L35: def grown(xs=SHARED):
 SNK_SMALL list<Int> grown(list<Int> xs)
 {
-    SNK_DEF("grown", 35, list<Int>);  SNK_ROOTS(xs);
+    SNK_DEF("grown", 35, list<Int>);
 
+    const py::call_level level_;  SNK_ROOTS(xs);
     py::dyn::own_list(xs);  SNK_CHECK_GC(36);
     xs.append(py::small(py::len(xs).value() + 1));
     return xs;
@@ -283,6 +286,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};

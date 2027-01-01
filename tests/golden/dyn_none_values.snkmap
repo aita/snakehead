@@ -54,46 +54,46 @@ f 29 34 5 bench
 42 9 raise NotImplementedError
 f 38 43 8 verify
 46 11 def loop(self, n):
-53 12 for _ in range(n):
-67 13 if not self.verify(self.bench()):
-73 14 return False
-83 13 if not self.verify(self.bench()):
-89 14 return False
-94 15 return True
-f 47 95 11 loop
-98 19 def verify(self, r):
-102 20 print("v", r)
-f 99 103 19 verify
-106 22 def bench(self):
-110 23 print("b")
-f 107 111 22 bench
-114 27 def go(self, xs):
-127 28 for x in xs:
-131 29 if self.verify(super().bench()) or self.verify(self.bench()):
-146 30 return 1
-152 31 return self.verify(super().bench()), self.verify(super().bench()), [super().verify(*xs), super().verify(*xs)]
-f 115 192 27 go
-195 42 def many(self, k):
-200 43 a = super().bench()
-207 44 b = super().bench()
-212 45 if k and not super().verify(super().bench()):
-219 46 a = [super().verify(i) for i in range(k)]
-253 47 while k and super().verify(show(show(k))) is None:
-268 48 k -= 1
-272 49 return a, b, super().bench() or show(show(1)) or self.verify(super().bench())
-f 196 294 42 many
-297 37 def show(x):
-301 38 print("s", x)
-f 298 302 37 show
-305 0 
-317 34 print(S().loop(2), T().go([1]))
-327 52 print(U().many(2), U().many(0))
-f 306 332 1 <module>
-336 0 
-g 403
+54 12 for _ in range(n):
+68 13 if not self.verify(self.bench()):
+74 14 return False
+84 13 if not self.verify(self.bench()):
+90 14 return False
+95 15 return True
+f 47 96 11 loop
+99 19 def verify(self, r):
+103 20 print("v", r)
+f 100 104 19 verify
+107 22 def bench(self):
+111 23 print("b")
+f 108 112 22 bench
+115 27 def go(self, xs):
+129 28 for x in xs:
+133 29 if self.verify(super().bench()) or self.verify(self.bench()):
+148 30 return 1
+154 31 return self.verify(super().bench()), self.verify(super().bench()), [super().verify(*xs), super().verify(*xs)]
+f 116 194 27 go
+197 42 def many(self, k):
+203 43 a = super().bench()
+210 44 b = super().bench()
+215 45 if k and not super().verify(super().bench()):
+222 46 a = [super().verify(i) for i in range(k)]
+256 47 while k and super().verify(show(show(k))) is None:
+271 48 k -= 1
+275 49 return a, b, super().bench() or show(show(1)) or self.verify(super().bench())
+f 198 297 42 many
+300 37 def show(x):
+304 38 print("s", x)
+f 301 305 37 show
+308 0 
+320 34 print(S().loop(2), T().go([1]))
+330 52 print(U().many(2), U().many(0))
+f 309 335 1 <module>
+339 0 
 g 406
 g 409
-g 423
+g 412
 g 426
-g 439
-g 452
+g 429
+g 442
+g 455

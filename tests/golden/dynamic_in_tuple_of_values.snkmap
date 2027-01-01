@@ -11,29 +11,29 @@ file dynamic_in_tuple_of_values.impl.cpp dynamic_in_tuple_of_values.py
 42 16 self.a = a
 43 17 self.b = b
 47 19 def one(self):
-52 20 return self.a in (self.b,), self.a not in (self.b, 2)
-f 48 58 19 one
-61 23 def g(x, y):
-66 24 return x in (y, None)
-f 62 69 23 g
-72 23 def g(x, y):
-77 24 return x in (y, None)
-f 73 80 23 g
-83 23 def g(x, y):
-88 24 return x in (y, None)
-f 84 91 23 g
-94 27 n = float("nan")
-105 28 o = Never()
-106 29 for a, b in [(n, n), (o, o), ("a", "a"), (1, "a")]:
-125 30 print(H(a, b).one())
-147 31 print(g(n, n), g(o, o), g("a", 1))
-f 95 153 1 <module>
-157 27 n = float("nan")
-g 207
-208 27 n = float("nan")
-g 210
-211 27 n = float("nan")
-g 236
-237 27 n = float("nan")
-g 242
-243 27 n = float("nan")
+53 20 return self.a in (self.b,), self.a not in (self.b, 2)
+f 48 59 19 one
+62 23 def g(x, y):
+68 24 return x in (y, None)
+f 63 71 23 g
+74 23 def g(x, y):
+80 24 return x in (y, None)
+f 75 83 23 g
+86 23 def g(x, y):
+92 24 return x in (y, None)
+f 87 95 23 g
+98 27 n = float("nan")
+110 28 o = Never()
+111 29 for a, b in [(n, n), (o, o), ("a", "a"), (1, "a")]:
+130 30 print(H(a, b).one())
+152 31 print(g(n, n), g(o, o), g("a", 1))
+f 99 158 1 <module>
+162 27 n = float("nan")
+g 212
+213 27 n = float("nan")
+g 215
+216 27 n = float("nan")
+g 241
+242 27 n = float("nan")
+g 247
+248 27 n = float("nan")

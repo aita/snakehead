@@ -51,6 +51,7 @@ SNK_SMALL Int Two::snk_u_ZuZuindex_Zu()
     static constexpr py::Function fn_{"__index__", snk_file_, 21};
     SNK_FRAME(Int);
     SNK_ENTER();
+    const py::call_level level_;
     // L22: return self.n
     Int tmp_1 = py::dyn::to_int(this->n);  SNK_CHECK(22);
     return tmp_1;
@@ -107,6 +108,7 @@ SNK_SMALL void Kept::init_(tuple_of<Any> _dyn_a)
 {
     SNK_DEF("__init__", 99, void);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(this, _dyn_a, a);  SNK_ROOTS(this, a);
     _snk_start();  SNK_CHECK(99);
     py::set_field(this, &Kept::tag, &Kept::fields_set_, 0) = py::stored<str>(this, "t");
@@ -125,6 +127,7 @@ void KeptDict::init_(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("__init__", 106, void);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(this, _dyn_a, _dyn_k, a);
     Any k = py::box(_dyn_k);  SNK_GC_WITH(this, _dyn_a, _dyn_k, a, k);
             SNK_ROOTS(this, _dyn_a, _dyn_k, a, k, (Any) name, (Any) names, (Any) kinds, (Any) given,
@@ -179,8 +182,9 @@ SNK_SMALL ::snk::_dyn_bases::DictObject* KeptDict::snk_h_new_1_DictObject_0()
 // L11: def __init__(self, name, items=()):
 void Named::init_(Any name, Any items)
 {
-    SNK_DEF("__init__", 11, void);  SNK_ROOTS(this, name, items);
+    SNK_DEF("__init__", 11, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, name, items);
     // L11: ()
     bool tmp_1 = py::dyn::is_omitted(items);  SNK_CHECK_GC(11);
     if (tmp_1) {
@@ -419,6 +423,7 @@ Any tried(Any f, tuple_of<Any> _dyn_args)
 {
     SNK_DEF("tried", 25, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;
 
@@ -548,6 +553,7 @@ Any lambda_closure_10::operator()()
 {
     SNK_DEF("<lambda>", 48, Any);
 
+    const py::call_level level_;
     py::stack<Row> row_obj;  SNK_ROOTS(row_obj);
     // L48: Row().pop()
     Row* row_1 = py::init_rooted(row_obj.make(), py::dyn::omitted_value());  SNK_CHECK(48);
@@ -563,6 +569,7 @@ Any lambda_closure_11::operator()(Any x)
 {
     SNK_DEF("<lambda>", 59, Any);
 
+    const py::call_level level_;
     // L59: -x
     Any tmp_1 = py::dyn::neg(x);  SNK_CHECK(59); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -587,6 +594,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<Row> row_obj;
     py::stack<Row> row_obj_1;
     py::stack<Row> row_obj_2;

@@ -8,20 +8,20 @@ file dynamic_super_class_attr.impl.cpp dynamic_super_class_attr.py
 23 11 def run(self):
 25 12 return "A.run"
 29 20 def run(self):
-34 21 return super().run()
-f 30 38 20 run
-40 4 return lambda self: "other"
-f 41 45 4 <lambda>
-48 3 def make():
-53 4 return lambda self: "other"
-g 57
-58 4 return lambda self: "other"
-f 49 60 3 make
-63 0 
-72 7 other = make()
-74 16 run = other
-78 24 print(C().run())
-f 64 81 1 <module>
-85 0 
-g 147
-g 172
+35 21 return super().run()
+f 30 39 20 run
+41 4 return lambda self: "other"
+f 42 46 4 <lambda>
+49 3 def make():
+55 4 return lambda self: "other"
+g 59
+60 4 return lambda self: "other"
+f 50 62 3 make
+65 0 
+75 7 other = make()
+77 16 run = other
+81 24 print(C().run())
+f 66 84 1 <module>
+88 0 
+g 150
+g 175

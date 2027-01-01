@@ -25,8 +25,9 @@ constexpr const char* snk_file_ = "dynamic_class_named_as_std.py";
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Int) held20, (Any) held20_2, (Int) attribute_value_5, (Int) held20_3);
 
+    const py::call_level level_;
+            SNK_ROOTS((Int) held20, (Any) held20_2, (Int) attribute_value_5, (Int) held20_3);
     ::snk::csv::snk_h_init();
     dynamic_class_named_as_std::snk_u_Zudyncls_excelZd_delimiter =
             py::stored_global<Any>(py::dyn::unbound());

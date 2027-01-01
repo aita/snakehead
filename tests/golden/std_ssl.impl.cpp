@@ -93,6 +93,7 @@ void show(Any f, tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwargs)
 {
     SNK_DEF("show", 113, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
     static constinit const py::dyn::Site site_library_1{"library"};
     static constinit const py::dyn::Site site_reason_1{"reason"};
@@ -165,6 +166,7 @@ void contexts()
 {
     SNK_DEF("contexts", 124, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_cert_store_stats_1{"cert_store_stats"};
     static constinit const py::dyn::Site site_load_verify_locations_1{"load_verify_locations"};
     static constinit const py::dyn::Site site_cert_store_stats_2{"cert_store_stats"};
@@ -489,6 +491,7 @@ Any contexts_of(dict<str, Any> _dyn_kw)
 {
     SNK_DEF("contexts_of", 165, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_load_cert_chain_1{"load_cert_chain"};
 
     Any kw = py::box(_dyn_kw);  SNK_GC_WITH(_dyn_kw, kw);
@@ -508,6 +511,7 @@ void serve_closure_1::operator()()
 {
     SNK_DEF("serve", 177, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_accept_1{"accept"};
     static constinit const py::dyn::Site site_settimeout_1{"settimeout"};
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
@@ -587,6 +591,7 @@ void talk(Any s, Any c, Any name, Any inside, Any outside)
 {
     SNK_DEF("talk", 172, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_getsockname_1{"getsockname"};
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_exit_1{"__exit__"};
@@ -697,6 +702,7 @@ void echo(Any t, Any out_)
 {
     SNK_DEF("echo", 205, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_version_1{"version"};
     static constinit const py::dyn::Site site_selected_alpn_protocol_1{"selected_alpn_protocol"};
@@ -741,6 +747,7 @@ void speak(Any t)
 {
     SNK_DEF("speak", 214, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_version_1{"version"};
     static constinit const py::dyn::Site site_cipher_1{"cipher"};
     static constinit const py::dyn::Site site_selected_alpn_protocol_1{"selected_alpn_protocol"};
@@ -880,6 +887,7 @@ Any lambda_closure_2::operator()(Any t)
 {
     SNK_DEF("<lambda>", 243, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_version_1{"version"};
     static constinit const py::dyn::Site site_cipher_1{"cipher"};
     static constinit const py::dyn::Site site_get_channel_binding_1{"get_channel_binding"};
@@ -902,6 +910,7 @@ Any lambda_closure_3::operator()(Any t)
 {
     SNK_DEF("<lambda>", 244, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_version_1{"version"};  SNK_ROOTS(t, (Any) held244);
     // L244: print("by address", t.version())
     // L244: print("by address", t.version())
@@ -915,6 +924,7 @@ void unknown_closure_4::operator()(Any t)
 {
     SNK_DEF("unknown", 262, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_sendall_1{"sendall"};
     static constinit const py::dyn::Site site_recv_1{"recv"};
     static constinit const py::dyn::Site site_getpeercert_1{"getpeercert"};
@@ -938,6 +948,7 @@ void who_closure_5::operator()(Any t, Any out_)
 {
     SNK_DEF("who", 274, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_getpeercert_1{"getpeercert"};
     static constinit const py::dyn::Site site_sendall_1{"sendall"};
@@ -965,6 +976,7 @@ Any lambda_closure_6::operator()(Any t)
 {
     SNK_DEF("<lambda>", 278, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_recv_1{"recv"};  SNK_ROOTS(t);
 
     // L278: print(t.recv(1))
@@ -982,6 +994,7 @@ void plain_closure_7::operator()(Any t, Any out_)
 {
     SNK_DEF("plain", 286, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_unwrap_1{"unwrap"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_recv_1{"recv"};
@@ -1004,6 +1017,7 @@ void ends_closure_8::operator()(Any t)
 {
     SNK_DEF("ends", 291, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_unwrap_1{"unwrap"};
     static constinit const py::dyn::Site site_sendall_1{"sendall"};
     static constinit const py::dyn::Site site_recv_1{"recv"};  SNK_ROOTS(t, (Any) r);
@@ -1020,6 +1034,7 @@ void reads_closure_9::operator()()
 {
     SNK_DEF("reads", 303, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_recv_1{"recv"};
     Int n = 0;  SNK_ROOTS(n);
     while (n < 400000) {  SNK_GC_POLL(305);
@@ -1036,6 +1051,7 @@ void both_closure_10::operator()(Any t)
 {
     SNK_DEF("both", 300, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_sendall_1{"sendall"};
     list<Int> got = list<Int>::to_fill();
 
@@ -1075,6 +1091,7 @@ void late_closure_12::operator()(Any t)
 {
     SNK_DEF("late", 324, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_settimeout_1{"settimeout"};
     static constinit const py::dyn::Site site_recv_1{"recv"};
     static constinit const py::dyn::Site site_setblocking_1{"setblocking"};
@@ -1109,6 +1126,7 @@ void once_closure_13::operator()(Any t)
 {
     SNK_DEF("once", 340, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_recv_1{"recv"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_session_1{"session"};
@@ -1128,6 +1146,7 @@ Any lambda_closure_14::operator()(Any t, Any out_)
 {
     SNK_DEF("<lambda>", 346, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_sendall_1{"sendall"};  SNK_ROOTS(t, out_);
     // L346: t.sendall(b"1")
     Any tmp_1 = py::dyn::callmethod(site_sendall_1, t, {py::box(py::bytes_literal<"1">())});
@@ -1139,6 +1158,7 @@ void rude_closure_15::operator()()
 {
     SNK_DEF("rude", 352, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_accept_1{"accept"};
     static constinit const py::dyn::Site site_recv_1{"recv"};
     static constinit const py::dyn::Site site_sendall_1{"sendall"};
@@ -1178,6 +1198,7 @@ void main()
 {
     SNK_DEF("main", 236, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_set_alpn_protocols_1{"set_alpn_protocols"};
     static constinit const py::dyn::Site site_set_alpn_protocols_2{"set_alpn_protocols"};
     static constinit const py::dyn::Site site_maximum_version_1{"maximum_version"};

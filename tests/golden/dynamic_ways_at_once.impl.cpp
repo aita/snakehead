@@ -47,6 +47,7 @@ SNK_SMALL Int Canvas::plot(Any x, Any y, Any r, Any g, Any b)
 {
     SNK_DEF("plot", 19, Int);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(this, x, y, r, g, b);
     static_cast<void>(py::dyn::is_a_plainly<::snk::_dyn_bases::ListObject>(this->seen)
             ? (py::dyn::as_a<::snk::_dyn_bases::ListObject>(this->seen)->append(
@@ -352,6 +353,7 @@ Any Holder::snk_u_ZuZuiter_Zu()
 {
     SNK_DEF("__iter__", 170, Any);
 
+    const py::call_level level_;
     return py::dyn::from_generator(py::make<dynamic_ways_at_once::inner>(2));
 }
 
@@ -360,6 +362,7 @@ void attempt(Any f, tuple_of<Any> _dyn_args)
 {
     SNK_DEF("attempt", 8, void);
 
+    const py::call_level level_;
     Any args = py::box(_dyn_args);  SNK_GC_WITH(f, _dyn_args, args);
             SNK_ROOTS(f, _dyn_args, args, (Any) tmp_1, (str) print_arg0);
     SNK_TRY {
@@ -382,6 +385,7 @@ SNK_SMALL Any _snk_lambda_37_9(tuple_of<Any> _dyn_args)
 {
     SNK_DEF("<lambda>", 37, Any);
 
+    const py::call_level level_;
     Any args = py::box(_dyn_args);  SNK_GC_WITH(_dyn_args, args);  SNK_ROOTS(args);
     // L37: "own " + str(args)
     str tmp_1 = py::dyn::as_str(py::dyn::str_text(args));  SNK_CHECK(37);
@@ -393,6 +397,7 @@ Any walk(::snk::_dyn_bases::ListObject* xs)
 {
     SNK_DEF("walk", 53, Any);
 
+    const py::call_level level_;
     Any total = py::dyn::unbound();
     total = py::box(Int(0));  SNK_GC_WITH(xs, total);
     Any x;  SNK_ROOTS(xs, total, x, (py::dyn::Loop) loop_1, (Int) tmp_3, (Any) tmp_6);
@@ -431,6 +436,7 @@ Any lists(Any xs, dict<str, Int> d)
 {
     SNK_DEF("lists", 65, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_extend_1{"extend"};
     static constinit const py::dyn::Site site_extend_2{"extend"};
     Any f = py::dyn::unbound();
@@ -537,6 +543,7 @@ list<Int> grows(list<Int> xs)
 {
     SNK_DEF("grows", 89, list<Int>);
 
+    const py::call_level level_;
     // L90: out = [x for x in xs if not xs.append(x) or True] if len(xs) < 0 else []
     list<Int> value_1 = py::unset<list<Int>>();
             SNK_ROOTS(xs, (list<Int>) comp, (py::shadow::ErasedWide) held, (Int) x_2,
@@ -578,6 +585,7 @@ void sorts()
 {
     SNK_DEF("sorts", 101, void);
 
+    const py::call_level level_;
     list<str> a = py::unset<list<str>>();
             SNK_ROOTS(a, (py::shadow::ErasedWide) held, (list<str>) comp, (list<str>) b,
                     (list<str>) same, (str) first);
@@ -630,6 +638,7 @@ void deletes()
 {
     SNK_DEF("deletes", 122, void);
 
+    const py::call_level level_;
     Any d = py::dyn::unbound();
     Any i = py::dyn::unbound();
     Any key = py::dyn::unbound();
@@ -744,6 +753,7 @@ Any unread(Any pairs)
 {
     SNK_DEF("unread", 147, Any);
 
+    const py::call_level level_;
     Int i;
     bool is_set_i = false;
     Any n = py::dyn::unbound();
@@ -784,6 +794,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 32, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_plot_1{"plot"};
     static constinit const py::dyn::Site site_plot_2{"plot"};  SNK_ROOTS((Any) tmp_1);
     // L32: c.plot(0, 1, *colour)
@@ -832,6 +843,7 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 38, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_plot_1{"plot"};
     // L38: c.plot(0, 1, *(1, 2, 3))
     Any tmp_1 = py::dyn::is_exactly_plainly<Canvas>(py::box(dynamic_ways_at_once::c))
@@ -857,6 +869,7 @@ Any lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 119, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_sort_1{"sort"};
     // L119: ["b", 1, "a"].sort()
     Any tmp_1 = py::dyn::callmethod(site_sort_1,
@@ -870,6 +883,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_plot_1{"plot"};
     static constinit const py::dyn::Site site_other_1{"other"};
     py::stack<Stack> stack_obj;

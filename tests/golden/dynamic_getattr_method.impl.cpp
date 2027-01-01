@@ -35,8 +35,9 @@ SNK_SMALL void Proxy::init_(Any target)
 // L5: def __getattr__(self, name):
 SNK_SMALL Any Proxy::snk_u_ZuZugetattr_Zu(Any name)
 {
-    SNK_DEF("__getattr__", 5, Any);  SNK_ROOTS(this, name);
+    SNK_DEF("__getattr__", 5, Any);
 
+    const py::call_level level_;  SNK_ROOTS(this, name);
     // L5: return getattr(self._t, name)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {this->_t, name});
             SNK_DROP(name); SNK_CHECK(5); SNK_GC_WITH(tmp_1);
@@ -54,8 +55,9 @@ SNK_SMALL void Real::init_()
 // L8: def hi(self, n=1):
 SNK_SMALL Any Real::hi(Any n)
 {
-    SNK_DEF("hi", 8, Any);  SNK_ROOTS(n);
+    SNK_DEF("hi", 8, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n);
     // L8: return "hi" * n
     Any tmp_1 = py::dyn::mul(py::box(str("hi")), n);  SNK_DROP(n); SNK_CHECK(8); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -66,6 +68,7 @@ SNK_SMALL void Rec::init_(dict<str, Any> _dyn_k)
 {
     SNK_DEF("__init__", 17, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_update_1{"update"};
     Any k = py::box(_dyn_k);  SNK_GC_WITH(this, _dyn_k, k);  SNK_ROOTS(this, k);
     // L17: self.__dict__.update(k)
@@ -79,6 +82,7 @@ Any Rec::snk_u_ZuZugetattr_Zu(Any name)
 {
     SNK_DEF("__getattr__", 18, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
     static constinit const py::dyn::Site site_upper_1{"upper"};  SNK_ROOTS(name);
     // L19: if name.startswith("_"): raise AttributeError(name)
@@ -104,6 +108,7 @@ Any Cfg::snk_u_ZuZugetattr_Zu(Any name)
 {
     SNK_DEF("__getattr__", 27, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(this, name, result, (str) tmp_2);
     SNK_TRY {
@@ -129,6 +134,7 @@ SNK_SMALL Any Cfg::total()
 {
     SNK_DEF("total", 30, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_width_1{"width"};
     static constinit const py::dyn::Site site_height_1{"height"};  SNK_ROOTS(this, (Any) tmp_1);
     // L30: return self.width * self.height
@@ -143,6 +149,7 @@ SNK_SMALL Any SubCfg::vol()
 {
     SNK_DEF("vol", 35, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_depth_1{"depth"};  SNK_ROOTS(this, (Any) total_1);
     // L35: return self.total() * self.depth
     Any total_1 = total();  SNK_KEEP(total_1); SNK_CHECK_GC(35);
@@ -156,6 +163,7 @@ Any Rpc::snk_u_ZuZugetattr_Zu(Any name)
 {
     SNK_DEF("__getattr__", 43, Any);
 
+    const py::call_level level_;
     fn<Any(tuple_of<Any>, dict<str, Any>)> call = call_closure_0{name};
             SNK_ROOTS(this, name, call);
     // L45: return call
@@ -186,6 +194,7 @@ Any LazyValue::snk_u_ZuZugetattr_Zu(Any name)
 {
     SNK_DEF("__getattr__", 51, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_value_1{"value"};
     static constinit const py::dyn::Site site_value_2{"value"};
             SNK_ROOTS(this, name, (Any) aug_item53_12, (str) tmp_3, (str) tmp_4);
@@ -226,6 +235,7 @@ SNK_SMALL Any Base::bad()
 {
     SNK_DEF("bad", 65, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_missing_thing_1{"missing_thing"};  SNK_ROOTS(this);
     // L65: return self.missing_thing
     Any tmp_1 = py::dyn::getattr(site_missing_thing_1, py::box(this));
@@ -242,8 +252,9 @@ SNK_SMALL Int Base::ok()
 // L69: def __getattr__(self, name):
 Any G::snk_u_ZuZugetattr_Zu(Any name)
 {
-    SNK_DEF("__getattr__", 69, Any);  SNK_ROOTS(name);
+    SNK_DEF("__getattr__", 69, Any);
 
+    const py::call_level level_;  SNK_ROOTS(name);
     // L70: if name in ("missing_thing",): raise AttributeError("inner " + name)
     bool tmp_1 = py::dyn::eq(name, py::box(str("missing_thing")));  SNK_CHECK_GC(70);
     if (tmp_1) {
@@ -279,7 +290,8 @@ SNK_SMALL Any Chain::snk_u_ZuZugetattr_Zu(Any name)
     }
     static constexpr py::Function fn_{"__getattr__", snk_file_, 82};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, name, (Any) value_1, (str) tmp_2, (str) tmp_3);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this, name, (Any) value_1, (str) tmp_2, (str) tmp_3);
     // L82: return Chain(f"{self.path}.{name}" if self.path else name)
     bool tmp_1 = py::dyn::truth(this->path);  SNK_CHECK_GC(82);
     Any value_1;
@@ -309,6 +321,7 @@ SNK_SMALL str Chain::str_()
 {
     SNK_DEF("__str__", 84, str);
 
+    const py::call_level level_;
     // L84: return self.path
     str tmp_1 = py::dyn::to_str(this->path);  SNK_CHECK(84);
     return tmp_1;
@@ -325,6 +338,7 @@ Any W::snk_u_ZuZugetattr_Zu(Any n)
 {
     SNK_DEF("__getattr__", 92, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
             SNK_ROOTS(this, n, (Any) tmp_1);
     // L93: if n.startswith("__"): raise AttributeError(n)
@@ -360,6 +374,7 @@ SNK_SMALL Any Endless::snk_u_ZuZugetattr_Zu(Any name)
 {
     SNK_DEF("__getattr__", 111, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_other_1{"other"};  SNK_ROOTS(this);
     // L111: return self.other
     Any tmp_1 = py::dyn::getattr(site_other_1, py::box(this));  SNK_CHECK(111); SNK_GC_WITH(tmp_1);
@@ -402,7 +417,8 @@ SNK_SMALL Any P::snk_u_ZuZugetattr_Zu(Any name)
     }
     static constexpr py::Function fn_{"__getattr__", snk_file_, 120};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, name);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this, name);
     // L120: return name * self.x
     Any tmp_1 = py::dyn::mul(name, py::box(this->x));
             SNK_DROP(name); SNK_CHECK(120); SNK_GC_WITH(tmp_1);
@@ -427,6 +443,7 @@ SNK_SMALL void Lazy::init_(Any on)
     static constexpr py::Function fn_{"__init__", snk_file_, 127};
     SNK_FRAME(void);
     SNK_ENTER();
+    const py::call_level level_;
     static constinit const py::dyn::Site site_early_1{"early"};
     this->on = py::stored<Any>(this, on);  SNK_ROOTS(this);
     // L129: if on: self.early = 1
@@ -459,6 +476,7 @@ Any Lazy::snk_u_ZuZugetattr_Zu(Any name)
     static constexpr py::Function fn_{"__getattr__", snk_file_, 130};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     static constinit const py::dyn::Site site_table_1{"table"};
     static constinit const py::dyn::Site site_table_2{"table"};  SNK_ROOTS(this, name, (Any) tmp_3);
     // L131: if name == "early": return "asked"
@@ -489,6 +507,7 @@ Any Lazy::use()
 {
     SNK_DEF("use", 136, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_early_1{"early"};
     static constinit const py::dyn::Site site_table_1{"table"};
     static constinit const py::dyn::Site site_table_2{"table"};
@@ -508,6 +527,7 @@ SNK_SMALL void Lazy::fill()
 {
     SNK_DEF("fill", 137, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_late_1{"late"};  SNK_ROOTS(this);
     py::dyn::setattr(site_late_1, py::box(this), py::box(Int(3)));  SNK_CHECK_GC(137);
 }
@@ -517,6 +537,7 @@ SNK_SMALL Any Lazy::peek()
 {
     SNK_DEF("peek", 138, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_late_1{"late"};  SNK_ROOTS(this);
     // L138: return self.late
     Any tmp_1 = py::dyn::getattr(site_late_1, py::box(this));  SNK_CHECK(138); SNK_GC_WITH(tmp_1);
@@ -528,6 +549,7 @@ SNK_SMALL Any Sub::size()
 {
     SNK_DEF("size", 146, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_table_1{"table"};
     static constinit const py::dyn::Site site_gone_1{"gone"};  SNK_ROOTS(this, (Any) snk_u);
     // L146: return len(self.table) + self.gone
@@ -544,6 +566,7 @@ Any call_closure_0::operator()(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw)
 {
     SNK_DEF("call", 44, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     Any args = py::box(_dyn_args);  SNK_GC_WITH(_dyn_args, _dyn_kw, args);
     Any kw = py::box(_dyn_kw);  SNK_GC_WITH(_dyn_args, _dyn_kw, args, kw);
@@ -560,6 +583,7 @@ list<Any> attrs(Any o, list<str> names)
 {
     SNK_DEF("attrs", 122, list<Any>);
 
+    const py::call_level level_;
     list<Any> comp = list<Any>::with_room(py::room_of(names));  SNK_ROOTS(o, names, comp, (str) n);
     for (str n : names) {  SNK_KEEP(n); SNK_GC_POLL(122);
         // L122: [getattr(o, n) for n in names]
@@ -574,6 +598,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_hi_1{"hi"};
     static constinit const py::dyn::Site site_hi_2{"hi"};

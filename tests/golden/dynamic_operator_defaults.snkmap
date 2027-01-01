@@ -16,43 +16,43 @@ f 41 46 14 __sub__
 54 18 return ("mul", self.n, o)
 f 50 55 17 __mul__
 58 20 def __truediv__(self, o, *rest, **named):
-68 21 return ("div", self.n, o, rest, sorted(named))
-f 59 76 20 __truediv__
-79 11 def __add__(self, o, more=7):
-150 14 def __sub__(self, o=1):
-209 25 def __add__(self, o, more=8):
-214 26 return ("coin", self.n, o, more)
-f 210 215 25 __add__
-218 28 def __sub__(self, o=2):
-223 29 return ("coin sub", self.n, o)
-f 219 224 28 __sub__
-227 25 def __add__(self, o, more=8):
-273 28 def __sub__(self, o=2):
-316 36 def __add__(self, o, more=9):
-321 37 return (self.x, o, more)
-f 317 322 36 __add__
-325 40 def main():
-332 41 for o in [Money(1), Coin(2)]:
-343 42 print(o + 3, o - 3, o * 3, o / 3)
-350 43 print(o.__add__(3), o.__add__(3, 4), o.__add__(3, more=5), o.__sub__(), o.__truediv__(1, 2, k=3))
-367 44 for p in [Point(1), Money(3)]:
-372 45 print(p + 2)
-f 326 376 40 main
-379 48 main()
-f 380 384 1 <module>
-g 453
-454 48 main()
-g 457
-458 48 main()
-g 462
-463 48 main()
-g 467
-468 48 main()
-g 471
-472 48 main()
-g 490
-491 48 main()
-g 495
-496 48 main()
-g 516
-517 48 main()
+69 21 return ("div", self.n, o, rest, sorted(named))
+f 59 77 20 __truediv__
+80 11 def __add__(self, o, more=7):
+151 14 def __sub__(self, o=1):
+210 25 def __add__(self, o, more=8):
+215 26 return ("coin", self.n, o, more)
+f 211 216 25 __add__
+219 28 def __sub__(self, o=2):
+224 29 return ("coin sub", self.n, o)
+f 220 225 28 __sub__
+228 25 def __add__(self, o, more=8):
+274 28 def __sub__(self, o=2):
+317 36 def __add__(self, o, more=9):
+322 37 return (self.x, o, more)
+f 318 323 36 __add__
+326 40 def main():
+334 41 for o in [Money(1), Coin(2)]:
+345 42 print(o + 3, o - 3, o * 3, o / 3)
+352 43 print(o.__add__(3), o.__add__(3, 4), o.__add__(3, more=5), o.__sub__(), o.__truediv__(1, 2, k=3))
+369 44 for p in [Point(1), Money(3)]:
+374 45 print(p + 2)
+f 327 378 40 main
+381 48 main()
+f 382 386 1 <module>
+g 455
+456 48 main()
+g 459
+460 48 main()
+g 464
+465 48 main()
+g 469
+470 48 main()
+g 473
+474 48 main()
+g 492
+493 48 main()
+g 497
+498 48 main()
+g 518
+519 48 main()

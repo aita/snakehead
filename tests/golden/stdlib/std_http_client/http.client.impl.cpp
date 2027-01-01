@@ -903,6 +903,7 @@ void HTTPResponse::flush()
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_flush_1{"flush"};  SNK_ROOTS(this);
     ::snk::io::IOBase::flush();  SNK_CHECK_GC(549);
     // L550: if self.fp:
@@ -2287,6 +2288,7 @@ void HTTPConnection::_tunnel()
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_encode_1{"encode"};
     static constinit const py::dyn::Site site_http_vsn_str_1{"_http_vsn_str"};
     static constinit const py::dyn::Site site_encode_2{"encode"};
@@ -2558,6 +2560,7 @@ void HTTPConnection::connect()
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_setsockopt_1{"setsockopt"};
     static constinit const py::dyn::Site site_errno_1{"errno"};
     static constinit const py::dyn::Site site_errno_2{"errno"};
@@ -2687,6 +2690,7 @@ void HTTPConnection::send(Any data)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_debuglevel_1{"debuglevel"};
     static constinit const py::dyn::Site site_read_1{"read"};
     static constinit const py::dyn::Site site_debuglevel_2{"debuglevel"};

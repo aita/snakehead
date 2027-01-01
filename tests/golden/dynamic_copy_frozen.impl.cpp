@@ -36,6 +36,7 @@ SNK_SMALL Any P::_make(Any iterable)
 {
     SNK_DEF("_make", 9, Any);
 
+    const py::call_level level_;
     const py::Descriptor* made = py::type_of(this);
 
     // L9: NamedTuple
@@ -53,6 +54,7 @@ SNK_SMALL str P::repr_()
 {
     SNK_DEF("__repr__", 9, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (Int) tmp_2, (str) tmp_3, (str) tmp_4);
     // L9: NamedTuple
 
@@ -86,6 +88,7 @@ void main()
 {
     SNK_DEF("main", 29, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_any_1{"any"};
     static constinit const py::dyn::Site site_any_2{"any"};
@@ -208,6 +211,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     ::snk::copy::snk_h_init();
     dynamic_copy_frozen::snk_u_Zudyncls_PZd_Zufields = py::stored_global<Any>(py::dyn::unbound());
 

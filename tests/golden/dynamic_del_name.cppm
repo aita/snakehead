@@ -98,6 +98,7 @@ template <> inline Any targets<std::pair<Int, Int>>(list<std::pair<Int, Int>> pa
 {
     SNK_DEF("targets", 49, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
@@ -140,6 +141,7 @@ template <> inline Any targets<std::pair<str, str>>(list<std::pair<str, str>> pa
 {
     SNK_DEF("targets", 49, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};

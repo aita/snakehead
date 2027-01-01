@@ -13,14 +13,14 @@ file dynamic_bool_in_union.impl.cpp dynamic_bool_in_union.py
 50 16 return f"float {v}"
 f 37 51 11 kind
 54 19 def many(vs, n):
-58 20 total = 0
-62 21 for _ in range(n):
-74 22 for v in vs:
-76 23 total += after(v)
-84 24 return total
-f 55 85 19 many
-88 27 for x in [1, True, False]:
-105 28 print(after(x), kind(x))
-123 29 print(after("a"), kind(2.5), kind(None), many([True, 2, "a", False], 3000))
-f 89 135 1 <module>
-139 27 for x in [1, True, False]:
+59 20 total = 0
+63 21 for _ in range(n):
+75 22 for v in vs:
+77 23 total += after(v)
+85 24 return total
+f 55 86 19 many
+89 27 for x in [1, True, False]:
+108 28 print(after(x), kind(x))
+126 29 print(after("a"), kind(2.5), kind(None), many([True, 2, "a", False], 3000))
+f 90 138 1 <module>
+142 27 for x in [1, True, False]:

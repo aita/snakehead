@@ -49,12 +49,14 @@ Any lambda_closure_1::operator()(Any k)
 ::snk::_dyn_collections::Counter* count(list<str> words)
 {
     SNK_DEF("count", 8, ::snk::_dyn_collections::Counter*);
-    SNK_ROOTS(words, (::snk::_dyn_collections::Counter*) c, (str) w, (Any) tmp_1, (Any) tmp_2,
-            (Any) most_common_1, (Any) tmp_3, (py::shadow::ErasedWide) held, (Any) tmp_4,
-            (Any) tmp_5, (Any) tmp_6, (str) m, (Any) held17, (Any) held17_2, (str) held17_3,
-            (Any) _getitem_1, (Any) held17_4, (Generator<Any, Any, Any>*) elements_1, (Any) tmp_7,
-            (Any) tmp_8, (Any) held17_5, (Any) values_1, (Any) held17_6);
 
+    const py::call_level level_;
+            SNK_ROOTS(words, (::snk::_dyn_collections::Counter*) c, (str) w, (Any) tmp_1,
+                    (Any) tmp_2, (Any) most_common_1, (Any) tmp_3, (py::shadow::ErasedWide) held,
+                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (str) m, (Any) held17, (Any) held17_2,
+                    (str) held17_3, (Any) _getitem_1, (Any) held17_4,
+                    (Generator<Any, Any, Any>*) elements_1, (Any) tmp_7, (Any) tmp_8,
+                    (Any) held17_5, (Any) values_1, (Any) held17_6);
     ::snk::_dyn_collections::Counter* c =
             py::init_rooted(py::make<::snk::_dyn_collections::Counter>(), Any(), dict<str, Any>());
             SNK_KEEP(c); SNK_CHECK_GC(9);
@@ -135,9 +137,10 @@ Any lambda_closure_3::operator()(Any p)
 bytes pairs(list<bytes> xs)
 {
     SNK_DEF("pairs", 21, bytes);
-    SNK_ROOTS(xs, (::snk::_dyn_collections::Counter*) seen, (Any) lent_p, (py::dyn::Loop) loop_1,
-            (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7);
 
+    const py::call_level level_;
+            SNK_ROOTS(xs, (::snk::_dyn_collections::Counter*) seen, (Any) lent_p,
+                    (py::dyn::Loop) loop_1, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7);
     ::snk::_dyn_collections::Counter* seen =
             py::init_rooted(py::make<::snk::_dyn_collections::Counter>(), Any(), dict<str, Any>());
             SNK_KEEP(seen); SNK_CHECK_GC(22);
@@ -192,6 +195,7 @@ void groups(list<str> words)
 {
     SNK_DEF("groups", 29, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_items_1{"items"};
@@ -314,10 +318,12 @@ void groups(list<str> words)
 void order()
 {
     SNK_DEF("order", 47, void);
-    SNK_ROOTS((::snk::_dyn_collections::OrderedDict*) o, (Any) popitem_1,
-            (py::shadow::ErasedWide) held, (Any) held52, (Any) held52_2, (Any) tmp_1,
-            (Any) held52_3, (list<Any>) comp, (Any) n, (py::dyn::Loop) loop_1, (Any) held52_4);
 
+    const py::call_level level_;
+            SNK_ROOTS((::snk::_dyn_collections::OrderedDict*) o, (Any) popitem_1,
+                    (py::shadow::ErasedWide) held, (Any) held52, (Any) held52_2, (Any) tmp_1,
+                    (Any) held52_3, (list<Any>) comp, (Any) n, (py::dyn::Loop) loop_1,
+                    (Any) held52_4);
     ::snk::_dyn_collections::OrderedDict* o =
             py::init_rooted(py::make<::snk::_dyn_collections::OrderedDict>(),
             py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(str("a")), py::box(Int(1))}),
@@ -354,6 +360,7 @@ void queue()
 {
     SNK_DEF("queue", 55, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_appendleft_1{"appendleft"};
     static constinit const py::dyn::Site site_extend_1{"extend"};
     static constinit const py::dyn::Site site_extendleft_1{"extendleft"};

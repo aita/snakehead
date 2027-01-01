@@ -2170,159 +2170,159 @@ g 185
 282 123 raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
 291 124 return None
 299 142 def _deepcopy(x, memo):
-304 143 cls = type(x)
-314 145 if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
-337 146 return x
-340 148 d = id(x)
-341 149 y = memo.get(d, _nil)
-344 150 if y is not _nil:
-346 151 return y
-361 153 if cls is list:
-364 154 y = _deepcopy_list(x, memo)
-376 155 elif cls is dict:
-379 156 y = _deepcopy_dict(x, memo)
-389 157 elif cls is tuple:
-392 158 y = _deepcopy_tuple(x, memo)
-400 159 elif cls is set:
-404 160 y = set([_deepcopy(a, memo) for a in x])
-419 161 elif cls is frozenset:
-424 162 y = frozenset([_deepcopy(a, memo) for a in x])
-436 164 y = _deepcopy_other(x, cls, memo)
-451 167 if y is not x:
-453 168 memo[d] = y
-454 169 _keep_alive(x, memo) # Make sure x lives at least as long as d
-456 170 return y
-460 173 def _deepcopy_other(x, cls, memo):
-466 174 if isinstance(x, BaseException):
-473 175 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
-480 176 if _module_is(cls, "builtins"):   # a range, a function ...: itself
-482 177 return __clone__(x)
-487 178 if _module_is(cls, "_dyn_vars"):   # z.__dict__: a dict of its own, no longer z's attributes
-489 179 return _deepcopy_dict(x, memo)
-493 180 copier = getattr(x, "__deepcopy__", None)
-494 181 if copier is not None:
-496 182 return copier(memo)
-500 183 rv = _reduced(x, "deep")
-501 184 if rv is None:
-503 185 return _deepcopy_object(x, memo)
-507 186 if isinstance(rv, str):
-508 187 return x
-513 188 if type(rv) is tuple and len(rv) == 3:   # (a call that takes no tuple apart)
-520 189 return _reconstruct(x, memo, rv[0], rv[1], rv[2])
-529 190 return _reconstruct(x, memo, *rv)
-g 539
-540 190 return _reconstruct(x, memo, *rv)
-553 193 def _deepcopy_list(x, memo):
-557 194 y: list = []
-561 195 memo[id(x)] = y
-571 196 for a in x:
-574 197 cls = type(a)
-577 199 y.append(a if cls is int or cls is str or cls is float or cls is bool or a is None else _deepcopy(a, memo))
-605 200 return y
-609 203 def _deepcopy_tuple(x, memo):
-613 204 for a in x:
-633 205 cls = type(a)
-636 206 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
-655 207 break
-660 204 for a in x:
-661 209 return x
-663 210 y = [_deepcopy(a, memo) for a in x]
-676 213 if id(x) in memo:
-680 214 return memo[id(x)]
-688 215 for k, j in zip(x, y):
-697 216 if k is not j:
-700 217 return tuple(y)
-705 218 return x
-709 221 def _deepcopy_dict(x, memo):
-714 222 y = {}
-721 223 memo[id(x)] = y
-726 224 for key, value in x.items():
-734 225 y[_deepcopy(key, memo)] = _deepcopy(value, memo)
-739 226 return y
-743 229 def _deepcopy_object(x, memo):
-748 230 y = __clone__(x)
-759 231 memo[id(x)] = y
-780 232 for name in __fields__(y):
-802 233 if hasattr(y, name):
-806 234 held = getattr(y, name)
-823 235 if type(held) is list and __alias__(y, name, y, name):
-835 238 key = ("field", id(held))
-838 239 first = memo.get(key)
-840 240 if first is None:
-841 241 __put__(y, name, [])
-843 242 memo[key] = (y, name)
-846 243 __fill__(y, name, [_deepcopy(value, memo) for value in held])
-858 245 __alias__(y, name, first[0], first[1])
-868 247 __put__(y, name, _deepcopy(held, memo))
-877 248 return y
-881 251 def _flat_attributes(x):
-887 252 """The dict of an x.__dict__ whose values are all their own copies; else None. (Such a dict is made for each read of
-895 254 if getattr(x, "_snk_of", None) is None:
-897 255 return None
-900 256 held = x._snk_held()
-907 257 for key in held:
-910 258 a = held[key]
-911 259 cls = type(a)
-914 260 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
-933 261 return None
-936 257 for key in held:
-937 262 return held
-941 265 def _keep_alive(x, memo):
-948 266 """Keeps a reference to the object x in the memo.
-951 275 kept = memo.get(id(memo), _nil)
-960 276 if kept is not _nil:
-962 277 kept.append(x)
-965 280 memo[id(memo)]=[x]
-973 283 def _reconstruct(x, memo, func, args,
-983 285 deep = memo is not None
-1005 286 if type(args) is tuple and len(args) == 0:
-1014 287 y = func()
-1018 289 if deep and args:
-1022 290 args = [_deepcopy(arg, memo) for arg in args]
-1034 291 y = func(*args)
-1041 292 if deep:
-1044 293 memo[id(x)] = y
-1048 295 if state is not None:
-1052 296 if deep:
-1054 297 flat = _flat_attributes(state)
-1056 298 state = flat if flat is not None else _deepcopy(state, memo)
-1079 299 if hasattr(y, '__setstate__'):
-1083 300 y.__setstate__(state)
-1089 302 if isinstance(state, tuple) and len(state) == 2:
-1097 303 state, slotstate = state
-1102 305 slotstate = None
-1104 306 if state is not None:
-1108 307 for key, value in state.items():
-1117 308 __put__(y, key, value)
-1122 309 if slotstate is not None:
-1126 310 for key, value in slotstate.items():
-1136 311 __put__(y, key, value)
-1146 313 if listiter is not None:
-1154 314 if deep:
-1160 315 for item in listiter:
-1163 316 item = _deepcopy(item, memo)
-1164 317 y.append(item)
-1171 319 for item in listiter:
-1174 320 y.append(item)
-1180 321 if dictiter is not None:
-1189 322 if deep:
-1196 323 for key, value in dictiter:
-1203 324 key = _deepcopy(key, memo)
-1204 325 value = _deepcopy(value, memo)
-1205 326 y[key] = value
-1212 328 for key, value in dictiter:
-1219 329 y[key] = value
-1225 330 return y
-1233 333 def replace(obj: Any, /, **changes: Any) -> Any:
-1237 334 """Return a new object replacing specified fields with new values.
-1239 339 func = getattr(obj, '__replace__', None)
-1241 340 if func is None:
-1243 341 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
-1249 342 return func(**changes)
-1256 0 
-1262 74 error = Error   # backward compatibility
-1264 139 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
-1269 0 
+305 143 cls = type(x)
+315 145 if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
+338 146 return x
+341 148 d = id(x)
+342 149 y = memo.get(d, _nil)
+345 150 if y is not _nil:
+347 151 return y
+362 153 if cls is list:
+365 154 y = _deepcopy_list(x, memo)
+377 155 elif cls is dict:
+380 156 y = _deepcopy_dict(x, memo)
+390 157 elif cls is tuple:
+393 158 y = _deepcopy_tuple(x, memo)
+401 159 elif cls is set:
+405 160 y = set([_deepcopy(a, memo) for a in x])
+420 161 elif cls is frozenset:
+425 162 y = frozenset([_deepcopy(a, memo) for a in x])
+437 164 y = _deepcopy_other(x, cls, memo)
+452 167 if y is not x:
+454 168 memo[d] = y
+455 169 _keep_alive(x, memo) # Make sure x lives at least as long as d
+457 170 return y
+461 173 def _deepcopy_other(x, cls, memo):
+468 174 if isinstance(x, BaseException):
+475 175 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
+482 176 if _module_is(cls, "builtins"):   # a range, a function ...: itself
+484 177 return __clone__(x)
+489 178 if _module_is(cls, "_dyn_vars"):   # z.__dict__: a dict of its own, no longer z's attributes
+491 179 return _deepcopy_dict(x, memo)
+495 180 copier = getattr(x, "__deepcopy__", None)
+496 181 if copier is not None:
+498 182 return copier(memo)
+502 183 rv = _reduced(x, "deep")
+503 184 if rv is None:
+505 185 return _deepcopy_object(x, memo)
+509 186 if isinstance(rv, str):
+510 187 return x
+515 188 if type(rv) is tuple and len(rv) == 3:   # (a call that takes no tuple apart)
+522 189 return _reconstruct(x, memo, rv[0], rv[1], rv[2])
+531 190 return _reconstruct(x, memo, *rv)
+g 541
+542 190 return _reconstruct(x, memo, *rv)
+555 193 def _deepcopy_list(x, memo):
+560 194 y: list = []
+564 195 memo[id(x)] = y
+574 196 for a in x:
+577 197 cls = type(a)
+580 199 y.append(a if cls is int or cls is str or cls is float or cls is bool or a is None else _deepcopy(a, memo))
+608 200 return y
+612 203 def _deepcopy_tuple(x, memo):
+617 204 for a in x:
+637 205 cls = type(a)
+640 206 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
+659 207 break
+664 204 for a in x:
+665 209 return x
+667 210 y = [_deepcopy(a, memo) for a in x]
+680 213 if id(x) in memo:
+684 214 return memo[id(x)]
+692 215 for k, j in zip(x, y):
+701 216 if k is not j:
+704 217 return tuple(y)
+709 218 return x
+713 221 def _deepcopy_dict(x, memo):
+719 222 y = {}
+726 223 memo[id(x)] = y
+731 224 for key, value in x.items():
+739 225 y[_deepcopy(key, memo)] = _deepcopy(value, memo)
+744 226 return y
+748 229 def _deepcopy_object(x, memo):
+754 230 y = __clone__(x)
+765 231 memo[id(x)] = y
+786 232 for name in __fields__(y):
+808 233 if hasattr(y, name):
+812 234 held = getattr(y, name)
+829 235 if type(held) is list and __alias__(y, name, y, name):
+841 238 key = ("field", id(held))
+844 239 first = memo.get(key)
+846 240 if first is None:
+847 241 __put__(y, name, [])
+849 242 memo[key] = (y, name)
+852 243 __fill__(y, name, [_deepcopy(value, memo) for value in held])
+864 245 __alias__(y, name, first[0], first[1])
+874 247 __put__(y, name, _deepcopy(held, memo))
+883 248 return y
+887 251 def _flat_attributes(x):
+893 252 """The dict of an x.__dict__ whose values are all their own copies; else None. (Such a dict is made for each read of
+901 254 if getattr(x, "_snk_of", None) is None:
+903 255 return None
+906 256 held = x._snk_held()
+913 257 for key in held:
+916 258 a = held[key]
+917 259 cls = type(a)
+920 260 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
+939 261 return None
+942 257 for key in held:
+943 262 return held
+947 265 def _keep_alive(x, memo):
+954 266 """Keeps a reference to the object x in the memo.
+957 275 kept = memo.get(id(memo), _nil)
+966 276 if kept is not _nil:
+968 277 kept.append(x)
+971 280 memo[id(memo)]=[x]
+979 283 def _reconstruct(x, memo, func, args,
+990 285 deep = memo is not None
+1012 286 if type(args) is tuple and len(args) == 0:
+1021 287 y = func()
+1025 289 if deep and args:
+1029 290 args = [_deepcopy(arg, memo) for arg in args]
+1041 291 y = func(*args)
+1048 292 if deep:
+1051 293 memo[id(x)] = y
+1055 295 if state is not None:
+1059 296 if deep:
+1061 297 flat = _flat_attributes(state)
+1063 298 state = flat if flat is not None else _deepcopy(state, memo)
+1086 299 if hasattr(y, '__setstate__'):
+1090 300 y.__setstate__(state)
+1096 302 if isinstance(state, tuple) and len(state) == 2:
+1104 303 state, slotstate = state
+1109 305 slotstate = None
+1111 306 if state is not None:
+1115 307 for key, value in state.items():
+1124 308 __put__(y, key, value)
+1129 309 if slotstate is not None:
+1133 310 for key, value in slotstate.items():
+1143 311 __put__(y, key, value)
+1153 313 if listiter is not None:
+1161 314 if deep:
+1167 315 for item in listiter:
+1170 316 item = _deepcopy(item, memo)
+1171 317 y.append(item)
+1178 319 for item in listiter:
+1181 320 y.append(item)
+1187 321 if dictiter is not None:
+1196 322 if deep:
+1203 323 for key, value in dictiter:
+1210 324 key = _deepcopy(key, memo)
+1211 325 value = _deepcopy(value, memo)
+1212 326 y[key] = value
+1219 328 for key, value in dictiter:
+1226 329 y[key] = value
+1232 330 return y
+1240 333 def replace(obj: Any, /, **changes: Any) -> Any:
+1244 334 """Return a new object replacing specified fields with new values.
+1246 339 func = getattr(obj, '__replace__', None)
+1248 340 if func is None:
+1250 341 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1256 342 return func(**changes)
+1263 0 
+1269 74 error = Error   # backward compatibility
+1271 139 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
+1276 0 
 file _snakehead_diff.cppm ../../stdlib/_snakehead_diff.py
 43 13 class Places:
 file _snakehead_diff.impl.cpp ../../stdlib/_snakehead_diff.py
@@ -3118,370 +3118,370 @@ g 6548
 6644 1882 tolines = [expand_tabs(line) for line in tolines]
 6655 1883 return fromlines,tolines
 6659 1885 def _split_line(self,data_list,line_num,text):
-6667 1886 """Builds list of text lines by splitting text lines at wrap point
-6680 1895 if not line_num:
-6682 1896 data_list.append((line_num,text))
-6684 1897 return
-6688 1900 size = len(text)
-6690 1901 max = self._wrapcolumn
-6691 1902 if (size <= max) or ((size -(text.count('\0')*3)) <= max):
-6721 1903 data_list.append((line_num,text))
-6723 1904 return
-6726 1908 i = 0
-6727 1909 n = 0
-6728 1910 mark = ''
-6729 1911 while n < max and i < size:
-6746 1912 if text[i] == '\0':
-6751 1913 i += 1
-6753 1914 mark = text[i]
-6756 1915 i += 1
-6764 1916 elif text[i] == '\1':
-6768 1917 i += 1
-6769 1918 mark = ''
-6771 1920 i += 1
-6772 1921 n += 1
-6776 1911 while n < max and i < size:
-6799 1912 if text[i] == '\0':
-6826 1913 i += 1
-6827 1914 mark = text[i]
-6828 1915 i += 1
-6830 1916 elif text[i] == '\1':
-6857 1917 i += 1
-6858 1918 mark = ''
-6860 1920 i += 1
-6861 1921 n += 1
-6868 1924 line1 = text[:i]
-6869 1925 line2 = text[i:]
-6874 1930 if mark:
-6876 1931 line1 = line1 + '\1'
-6878 1932 line2 = '\0' + mark + line2
-6883 1935 data_list.append((line_num,line1))
-6886 1938 self._split_line(data_list,'>',line2)
-6890 1940 def _line_wrapper(self,diffs):
-6896 1968 def _collect_lines(self,diffs):
-6911 1969 """Collects mdiff output into separate lists
-6919 1975 fromlist,tolist,flaglist = [],[],[]
-6939 1977 for fromdata,todata,flag in diffs:
-6948 1978 try:
-6950 1980 fromlist.append(self._format_line(0,flag,*fromdata))
-6958 1981 tolist.append(self._format_line(1,flag,*todata))
-l 6949 6965
-6966 1984 fromlist.append(None)
-6967 1985 tolist.append(None)
-l 6966 6968
-6969 1986 flaglist.append(flag)
-6971 1977 for fromdata,todata,flag in diffs:
-6972 1987 return fromlist,tolist,flaglist
-6976 1989 def _format_line(self,side,flag,linenum,text):
-6986 1990 """Returns HTML markup of "from" / "to" text lines
-6989 1997 try:
-6991 1998 linenum = '%d' % linenum
-6994 1999 id = ' id="%s%s"' % (self._prefix[side],linenum)
-l 6990 7001
-7002 2002 id = ''
-l 7002 7003
-7005 2004 text=text.replace("&","&amp;").replace(">","&gt;").replace("<","&lt;")
-7014 2007 text = text.replace(' ','&nbsp;').rstrip()
-7019 2010 % (id,linenum,text)
-7023 2009 return '<td class="diff_header"%s>%s</td><td nowrap="nowrap">%s</td>' \
-7024 2010 % (id,linenum,text)
-7030 2012 def _make_prefix(self):
-7035 2013 """Create unique anchor prefixes"""
-7038 2017 fromprefix = "from%d_" % HtmlDiff._default_prefix
-7041 2018 toprefix = "to%d_" % HtmlDiff._default_prefix
-7045 2019 HtmlDiff._default_prefix += 1
-7049 2021 self._prefix = [fromprefix,toprefix]
-7054 2023 def _convert_flags(self,fromlist,tolist,flaglist,context,numlines):
-7059 2024 """Makes list of "next" links"""
-7076 2027 toprefix = self._prefix[1]
-7080 2030 next_id = ['']*len(flaglist)
-7085 2031 next_href = ['']*len(flaglist)
-7090 2032 num_chg, in_change = 0, False
-7094 2033 last = 0
-7095 2034 for i,flag in enumerate(flaglist):
-7137 2035 if flag:
-7152 2036 if not in_change:
-7154 2037 in_change = True
-7155 2038 last = i
-7157 2042 i = max([0,i-numlines])
-7162 2043 next_id[i] = ' id="difflib_chg_%s_%d"' % (toprefix,num_chg)
-7165 2046 num_chg += 1
-7169 2047 next_href[last] = '<a href="#difflib_chg_%s_%d">n</a>' % (
-7174 2050 in_change = False
-7189 2052 if not flaglist:
-7191 2053 flaglist = [False]
-7192 2054 next_id = ['']
-7193 2055 next_href = ['']
-7194 2056 last = 0
-7200 2057 if context:
-7202 2058 fromlist = ['<td></td><td>&nbsp;No Differences Found&nbsp;</td>']
-7206 2059 tolist = fromlist
-7208 2061 fromlist = tolist = ['<td></td><td>&nbsp;Empty File&nbsp;</td>']
-7216 2063 if not flaglist[0]:
-7220 2064 next_href[0] = '<a href="#difflib_chg_%s_0">f</a>' % toprefix
-7225 2066 next_href[last] = '<a href="#difflib_chg_%s_top">t</a>' % (toprefix)
-7229 2068 return fromlist,tolist,flaglist,next_href,next_id
-7235 2070 def make_table(self, fromlines: Any, tolines: Any, fromdesc: str = '', todesc: str = '',
-7251 2072 """Returns HTML table of side by side comparison with change highlights
-7275 2090 self._make_prefix()
-7278 2094 fromlines,tolines = self._tab_newline_replace(fromlines,tolines)
-7285 2097 if context:
-7286 2098 context_lines = numlines
-7288 2100 context_lines = None
-7290 2101 diffs = _mdiff(fromlines,tolines,context_lines,linejunk=self._linejunk,
-7292 2102 charjunk=self._charjunk)
-7296 2105 if self._wrapcolumn:
-7299 2106 diffs = self._line_wrapper(diffs)
-7304 2109 fromlist,tolist,flaglist = self._collect_lines(diffs)
-7315 2112 fromlist,tolist,flaglist,next_href,next_id = self._convert_flags(
-7327 2115 s = []
-7328 2116 fmt = '            <tr><td class="diff_next"%s>%s</td>%s' + \
-7339 2118 for i in range(len(flaglist)):
-7364 2119 if flaglist[i] is None:
-7368 2122 if i > 0:
-7370 2123 s.append('        </tbody>        \n        <tbody>\n')
-7377 2125 s.append( fmt % (next_id[i],next_href[i],fromlist[i],
-7382 2126 next_href[i],tolist[i]))
-7384 2125 s.append( fmt % (next_id[i],next_href[i],fromlist[i],
-7386 2126 next_href[i],tolist[i]))
-7388 2125 s.append( fmt % (next_id[i],next_href[i],fromlist[i],
-7394 2127 if fromdesc or todesc:
-7400 2130 '<th colspan="2" class="diff_header">%s</th>' % fromdesc,
-7404 2132 '<th colspan="2" class="diff_header">%s</th>' % todesc)
-7408 2128 header_row = '<thead><tr>%s%s%s%s</tr></thead>' % (
-7409 2130 '<th colspan="2" class="diff_header">%s</th>' % fromdesc,
-7410 2132 '<th colspan="2" class="diff_header">%s</th>' % todesc)
-7411 2128 header_row = '<thead><tr>%s%s%s%s</tr></thead>' % (
-7413 2134 header_row = ''
-7420 2136 table = self._table_template % dict(
-7422 2137 data_rows=''.join(s),
-7424 2136 table = self._table_template % dict(
-7425 2137 data_rows=''.join(s),
-7426 2139 prefix=self._prefix[1])
-7428 2136 table = self._table_template % dict(
-7430 2139 prefix=self._prefix[1])
-7434 2136 table = self._table_template % dict(
-7441 2141 return table.replace('\0+','<span class="diff_add">'). \
-7462 1872 def expand_tabs(line):
-7473 1874 line = line.replace(' ','\0')
-7477 1876 line = line.expandtabs(self._tabsize)
-7480 1879 line = line.replace(' ','\t')
-7483 1880 return line.replace('\0',' ').rstrip('\n')
-7495 80 def _calculate_ratio(matches, length):
-7520 81 if length:
-7523 82 return 2.0 * matches / length
-7527 83 return 1.0
-7536 775 def get_close_matches(word: str, possibilities: Any, n: int = 3, cutoff: float = 0.6) -> list[str]:
-7548 776 """Use SequenceMatcher to return list of the best "good enough" matches.
-7552 804 if not n >  0:
-7554 805 raise ValueError("n must be > 0: %r" % (n,))
-7557 806 if not 0.0 <= cutoff <= 1.0:
-7559 807 raise ValueError("cutoff must be in [0.0, 1.0]: %r" % (cutoff,))
-7562 808 result = []
-7569 809 s = SequenceMatcher()
-7573 810 s.set_seq2(word)
-7583 811 for x in possibilities:
-7586 812 s.set_seq1(x)
-7593 813 if s.real_quick_ratio() >= cutoff and \
-7599 814 s.quick_ratio() >= cutoff and \
-7606 815 s.ratio() >= cutoff:
-7614 816 result.append((s.ratio(), x))
-7630 819 result = sorted(result, reverse=True)[:n]
-7634 821 return [x for score, x in result]
-7655 824 def _keep_original_ws(s, tag_s):
-7664 826 return ''.join(
-7670 828 for c, tag_c in zip(s, tag_s)
-7671 826 return ''.join(
-7672 828 for c, tag_c in zip(s, tag_s)
-7673 826 return ''.join(
-7677 827 c if tag_c == " " and c.isspace() else tag_c
-7685 826 return ''.join(
-7686 827 c if tag_c == " " and c.isspace() else tag_c
-l 7669 7689
-7690 826 return ''.join(
-l 7690 7696
-7705 1194 def _format_range_unified(start, stop):
-7709 1195 'Convert range to the "ed" format'
-7713 1197 beginning = start + 1     # lines start numbering with one
-7714 1198 length = stop - start
-7717 1199 if length == 1:
-7720 1200 return '{}'.format(beginning)
-7726 1201 if not length:
-7728 1202 beginning -= 1        # empty ranges begin at line just before the range
-7732 1203 return '{},{}'.format(beginning, length)
-7738 1278 def _format_range_context(start, stop):
-7742 1279 'Convert range to the "ed" format'
-7746 1281 beginning = start + 1     # lines start numbering with one
-7747 1282 length = stop - start
-7750 1283 if not length:
-7752 1284 beginning -= 1        # empty ranges begin at line just before the range
-7757 1285 if length <= 1:
-7760 1286 return '{}'.format(beginning)
-7765 1287 return '{},{}'.format(beginning, beginning + length - 1)
-7802 1366 def _check_types(a, b, *args):
-7810 1373 if a and not isinstance(a[0], str):
-7824 1375 (type(a[0]).__name__, a[0]))
-7830 1374 raise TypeError('lines to compare must be str, not %s (%r)' %
-7832 1375 (type(a[0]).__name__, a[0]))
-7840 1376 if b and not isinstance(b[0], str):
-7846 1378 (type(b[0]).__name__, b[0]))
-7852 1377 raise TypeError('lines to compare must be str, not %s (%r)' %
-7854 1378 (type(b[0]).__name__, b[0]))
-7859 1379 if isinstance(a, str):
-7862 1380 raise TypeError('input must be a sequence of strings, not %s' %
-7863 1381 type(a).__name__)
-7865 1380 raise TypeError('input must be a sequence of strings, not %s' %
-7866 1381 type(a).__name__)
-7867 1380 raise TypeError('input must be a sequence of strings, not %s' %
-7869 1382 if isinstance(b, str):
-7872 1383 raise TypeError('input must be a sequence of strings, not %s' %
-7874 1384 type(b).__name__)
-7876 1383 raise TypeError('input must be a sequence of strings, not %s' %
-7877 1384 type(b).__name__)
-7878 1383 raise TypeError('input must be a sequence of strings, not %s' %
-7884 1385 for arg in args:
-7887 1386 if not isinstance(arg, str):
-7889 1387 raise TypeError('all arguments must be str, not: %r' % (arg,))
-7895 1385 for arg in args:
-7899 1452 def _marker_runs(markers):
-7904 1453 "Each run of one of + - ^ in a line of an ndiff's marks: the mark, and where it starts and ends"
-7908 1454 runs = []
-7909 1455 i = 0
-7919 1456 while i < len(markers):
-7924 1457 begin = i
-7925 1458 mark = markers[i]
-7926 1459 i += 1
-7931 1460 if mark in '+-^':
-7935 1461 while i < len(markers) and markers[i] == mark:
-7946 1462 i += 1
-7948 1463 runs.append((mark, (begin, i)))
-7953 1464 return runs
-7957 1467 def _make_line(lines, format_key, side, num_lines):
-7965 1468 """Returns line of text with user's change markup and line formatting.
-7976 1483 num_lines[side] += 1
-7977 1486 if format_key is None:
-7979 1487 return (num_lines[side],lines.pop(0)[2:])
-8003 1489 if format_key == '?':
-8006 1490 text, markers = lines.pop(0), lines.pop(0)
-8013 1492 sub_info = _marker_runs(markers)
-8017 1495 for key,(begin,end) in reversed(sub_info):
-8030 1496 text = text[0:begin]+'\0'+key+text[begin:end]+'\1'+text[end:]
-8044 1497 text = text[2:]
-8048 1500 text = lines.pop(0)[2:]
-8054 1503 if not text:
-8056 1504 text = ' '
-8059 1506 text = '\0' + format_key + text + '\1'
-8066 1510 return (num_lines[side],text)
-8071 1781 def _charrefs(text, charset):
-8077 1782 "text with what charset cannot hold as character references"
-8083 1783 name = charset.lower().replace('_', '-')
-8086 1784 if name in ('utf-8', 'utf8'):
-8119 1785 return text
-8121 1786 if name in ('us-ascii', 'ascii'):
-8154 1787 limit = 0x80
-8156 1788 elif name in ('iso-8859-1', 'iso8859-1', 'latin-1', 'latin1'):
-8213 1789 limit = 0x100
-8216 1791 raise LookupError(f"unknown encoding: {charset}")
-8223 1792 return ''.join([c if ord(c) < limit else f'&#{ord(c)};' for c in text])
-8252 46 from _snakehead_diff import Places, text_places
-8256 0 
-8271 1389 def diff_bytes(dfunc: Any, a: Any, b: Any, fromfile: bytes = b'', tofile: bytes = b'',
-8275 1390 fromfiledate: bytes = b'', tofiledate: bytes = b'', n: int = 3,
-8279 1391 lineterm: bytes = b'\n') -> Iterator[bytes]:
-8284 1415 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
-g 8290
-8291 1415 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
-8297 1627 charjunk=IS_CHARACTER_JUNK):
-g 8303
-8304 1627 charjunk=IS_CHARACTER_JUNK):
-8310 1716 _file_template = """
-8315 1736 _styles = """
-8320 1754 _table_template = """
-8325 1764 _legend = """
-8330 1811 _file_template = _file_template
-8332 1812 _styles = _styles
-8333 1813 _table_template = _table_template
-8335 1814 _legend = _legend
-8336 1815 _default_prefix = 0
-8341 46 from _snakehead_diff import Places, text_places
-g 9314
-9315 46 from _snakehead_diff import Places, text_places
-g 9319
-9320 46 from _snakehead_diff import Places, text_places
-g 9322
-9323 46 from _snakehead_diff import Places, text_places
-g 9325
-9326 46 from _snakehead_diff import Places, text_places
-g 9328
-9329 46 from _snakehead_diff import Places, text_places
-g 9331
-9332 46 from _snakehead_diff import Places, text_places
-g 9334
-9335 46 from _snakehead_diff import Places, text_places
-g 9372
-9373 46 from _snakehead_diff import Places, text_places
-g 9380
-9381 46 from _snakehead_diff import Places, text_places
-g 9383
-9384 46 from _snakehead_diff import Places, text_places
-g 9386
-9387 46 from _snakehead_diff import Places, text_places
-g 9389
-9390 46 from _snakehead_diff import Places, text_places
-g 9392
-9393 46 from _snakehead_diff import Places, text_places
-g 9395
-9396 46 from _snakehead_diff import Places, text_places
-g 9407
-9408 46 from _snakehead_diff import Places, text_places
-g 9410
-9411 46 from _snakehead_diff import Places, text_places
-g 9414
-9415 46 from _snakehead_diff import Places, text_places
-g 9418
-9419 46 from _snakehead_diff import Places, text_places
-g 9421
-9422 46 from _snakehead_diff import Places, text_places
-g 9427
-9428 46 from _snakehead_diff import Places, text_places
-g 9430
-9431 46 from _snakehead_diff import Places, text_places
-g 9433
-9434 46 from _snakehead_diff import Places, text_places
-g 9483
-9484 46 from _snakehead_diff import Places, text_places
-g 9488
-9489 46 from _snakehead_diff import Places, text_places
-g 9491
-9492 46 from _snakehead_diff import Places, text_places
-g 9494
-9495 46 from _snakehead_diff import Places, text_places
-g 9498
-9499 46 from _snakehead_diff import Places, text_places
-g 9502
-9503 46 from _snakehead_diff import Places, text_places
-g 9506
-9507 46 from _snakehead_diff import Places, text_places
-g 9555
-9556 46 from _snakehead_diff import Places, text_places
-g 9566
-9567 46 from _snakehead_diff import Places, text_places
-g 9577
-9578 46 from _snakehead_diff import Places, text_places
-g 9580
-9581 46 from _snakehead_diff import Places, text_places
-g 9583
-9584 46 from _snakehead_diff import Places, text_places
-g 9586
-9587 46 from _snakehead_diff import Places, text_places
-g 9589
-9590 46 from _snakehead_diff import Places, text_places
-g 9592
-9593 46 from _snakehead_diff import Places, text_places
-g 9595
-9596 46 from _snakehead_diff import Places, text_places
-g 9598
-9599 46 from _snakehead_diff import Places, text_places
+6668 1886 """Builds list of text lines by splitting text lines at wrap point
+6681 1895 if not line_num:
+6683 1896 data_list.append((line_num,text))
+6685 1897 return
+6689 1900 size = len(text)
+6691 1901 max = self._wrapcolumn
+6692 1902 if (size <= max) or ((size -(text.count('\0')*3)) <= max):
+6722 1903 data_list.append((line_num,text))
+6724 1904 return
+6727 1908 i = 0
+6728 1909 n = 0
+6729 1910 mark = ''
+6730 1911 while n < max and i < size:
+6747 1912 if text[i] == '\0':
+6752 1913 i += 1
+6754 1914 mark = text[i]
+6757 1915 i += 1
+6765 1916 elif text[i] == '\1':
+6769 1917 i += 1
+6770 1918 mark = ''
+6772 1920 i += 1
+6773 1921 n += 1
+6777 1911 while n < max and i < size:
+6800 1912 if text[i] == '\0':
+6827 1913 i += 1
+6828 1914 mark = text[i]
+6829 1915 i += 1
+6831 1916 elif text[i] == '\1':
+6858 1917 i += 1
+6859 1918 mark = ''
+6861 1920 i += 1
+6862 1921 n += 1
+6869 1924 line1 = text[:i]
+6870 1925 line2 = text[i:]
+6875 1930 if mark:
+6877 1931 line1 = line1 + '\1'
+6879 1932 line2 = '\0' + mark + line2
+6884 1935 data_list.append((line_num,line1))
+6887 1938 self._split_line(data_list,'>',line2)
+6891 1940 def _line_wrapper(self,diffs):
+6897 1968 def _collect_lines(self,diffs):
+6912 1969 """Collects mdiff output into separate lists
+6920 1975 fromlist,tolist,flaglist = [],[],[]
+6940 1977 for fromdata,todata,flag in diffs:
+6949 1978 try:
+6951 1980 fromlist.append(self._format_line(0,flag,*fromdata))
+6959 1981 tolist.append(self._format_line(1,flag,*todata))
+l 6950 6966
+6967 1984 fromlist.append(None)
+6968 1985 tolist.append(None)
+l 6967 6969
+6970 1986 flaglist.append(flag)
+6972 1977 for fromdata,todata,flag in diffs:
+6973 1987 return fromlist,tolist,flaglist
+6977 1989 def _format_line(self,side,flag,linenum,text):
+6987 1990 """Returns HTML markup of "from" / "to" text lines
+6990 1997 try:
+6992 1998 linenum = '%d' % linenum
+6995 1999 id = ' id="%s%s"' % (self._prefix[side],linenum)
+l 6991 7002
+7003 2002 id = ''
+l 7003 7004
+7006 2004 text=text.replace("&","&amp;").replace(">","&gt;").replace("<","&lt;")
+7015 2007 text = text.replace(' ','&nbsp;').rstrip()
+7020 2010 % (id,linenum,text)
+7024 2009 return '<td class="diff_header"%s>%s</td><td nowrap="nowrap">%s</td>' \
+7025 2010 % (id,linenum,text)
+7031 2012 def _make_prefix(self):
+7036 2013 """Create unique anchor prefixes"""
+7039 2017 fromprefix = "from%d_" % HtmlDiff._default_prefix
+7042 2018 toprefix = "to%d_" % HtmlDiff._default_prefix
+7046 2019 HtmlDiff._default_prefix += 1
+7050 2021 self._prefix = [fromprefix,toprefix]
+7055 2023 def _convert_flags(self,fromlist,tolist,flaglist,context,numlines):
+7060 2024 """Makes list of "next" links"""
+7077 2027 toprefix = self._prefix[1]
+7081 2030 next_id = ['']*len(flaglist)
+7086 2031 next_href = ['']*len(flaglist)
+7091 2032 num_chg, in_change = 0, False
+7095 2033 last = 0
+7096 2034 for i,flag in enumerate(flaglist):
+7138 2035 if flag:
+7153 2036 if not in_change:
+7155 2037 in_change = True
+7156 2038 last = i
+7158 2042 i = max([0,i-numlines])
+7163 2043 next_id[i] = ' id="difflib_chg_%s_%d"' % (toprefix,num_chg)
+7166 2046 num_chg += 1
+7170 2047 next_href[last] = '<a href="#difflib_chg_%s_%d">n</a>' % (
+7175 2050 in_change = False
+7190 2052 if not flaglist:
+7192 2053 flaglist = [False]
+7193 2054 next_id = ['']
+7194 2055 next_href = ['']
+7195 2056 last = 0
+7201 2057 if context:
+7203 2058 fromlist = ['<td></td><td>&nbsp;No Differences Found&nbsp;</td>']
+7207 2059 tolist = fromlist
+7209 2061 fromlist = tolist = ['<td></td><td>&nbsp;Empty File&nbsp;</td>']
+7217 2063 if not flaglist[0]:
+7221 2064 next_href[0] = '<a href="#difflib_chg_%s_0">f</a>' % toprefix
+7226 2066 next_href[last] = '<a href="#difflib_chg_%s_top">t</a>' % (toprefix)
+7230 2068 return fromlist,tolist,flaglist,next_href,next_id
+7236 2070 def make_table(self, fromlines: Any, tolines: Any, fromdesc: str = '', todesc: str = '',
+7252 2072 """Returns HTML table of side by side comparison with change highlights
+7276 2090 self._make_prefix()
+7279 2094 fromlines,tolines = self._tab_newline_replace(fromlines,tolines)
+7286 2097 if context:
+7287 2098 context_lines = numlines
+7289 2100 context_lines = None
+7291 2101 diffs = _mdiff(fromlines,tolines,context_lines,linejunk=self._linejunk,
+7293 2102 charjunk=self._charjunk)
+7297 2105 if self._wrapcolumn:
+7300 2106 diffs = self._line_wrapper(diffs)
+7305 2109 fromlist,tolist,flaglist = self._collect_lines(diffs)
+7316 2112 fromlist,tolist,flaglist,next_href,next_id = self._convert_flags(
+7328 2115 s = []
+7329 2116 fmt = '            <tr><td class="diff_next"%s>%s</td>%s' + \
+7340 2118 for i in range(len(flaglist)):
+7365 2119 if flaglist[i] is None:
+7369 2122 if i > 0:
+7371 2123 s.append('        </tbody>        \n        <tbody>\n')
+7378 2125 s.append( fmt % (next_id[i],next_href[i],fromlist[i],
+7383 2126 next_href[i],tolist[i]))
+7385 2125 s.append( fmt % (next_id[i],next_href[i],fromlist[i],
+7387 2126 next_href[i],tolist[i]))
+7389 2125 s.append( fmt % (next_id[i],next_href[i],fromlist[i],
+7395 2127 if fromdesc or todesc:
+7401 2130 '<th colspan="2" class="diff_header">%s</th>' % fromdesc,
+7405 2132 '<th colspan="2" class="diff_header">%s</th>' % todesc)
+7409 2128 header_row = '<thead><tr>%s%s%s%s</tr></thead>' % (
+7410 2130 '<th colspan="2" class="diff_header">%s</th>' % fromdesc,
+7411 2132 '<th colspan="2" class="diff_header">%s</th>' % todesc)
+7412 2128 header_row = '<thead><tr>%s%s%s%s</tr></thead>' % (
+7414 2134 header_row = ''
+7421 2136 table = self._table_template % dict(
+7423 2137 data_rows=''.join(s),
+7425 2136 table = self._table_template % dict(
+7426 2137 data_rows=''.join(s),
+7427 2139 prefix=self._prefix[1])
+7429 2136 table = self._table_template % dict(
+7431 2139 prefix=self._prefix[1])
+7435 2136 table = self._table_template % dict(
+7442 2141 return table.replace('\0+','<span class="diff_add">'). \
+7463 1872 def expand_tabs(line):
+7474 1874 line = line.replace(' ','\0')
+7478 1876 line = line.expandtabs(self._tabsize)
+7481 1879 line = line.replace(' ','\t')
+7484 1880 return line.replace('\0',' ').rstrip('\n')
+7496 80 def _calculate_ratio(matches, length):
+7521 81 if length:
+7524 82 return 2.0 * matches / length
+7528 83 return 1.0
+7537 775 def get_close_matches(word: str, possibilities: Any, n: int = 3, cutoff: float = 0.6) -> list[str]:
+7549 776 """Use SequenceMatcher to return list of the best "good enough" matches.
+7553 804 if not n >  0:
+7555 805 raise ValueError("n must be > 0: %r" % (n,))
+7558 806 if not 0.0 <= cutoff <= 1.0:
+7560 807 raise ValueError("cutoff must be in [0.0, 1.0]: %r" % (cutoff,))
+7563 808 result = []
+7570 809 s = SequenceMatcher()
+7574 810 s.set_seq2(word)
+7584 811 for x in possibilities:
+7587 812 s.set_seq1(x)
+7594 813 if s.real_quick_ratio() >= cutoff and \
+7600 814 s.quick_ratio() >= cutoff and \
+7607 815 s.ratio() >= cutoff:
+7615 816 result.append((s.ratio(), x))
+7631 819 result = sorted(result, reverse=True)[:n]
+7635 821 return [x for score, x in result]
+7656 824 def _keep_original_ws(s, tag_s):
+7665 826 return ''.join(
+7671 828 for c, tag_c in zip(s, tag_s)
+7672 826 return ''.join(
+7673 828 for c, tag_c in zip(s, tag_s)
+7674 826 return ''.join(
+7678 827 c if tag_c == " " and c.isspace() else tag_c
+7686 826 return ''.join(
+7687 827 c if tag_c == " " and c.isspace() else tag_c
+l 7670 7690
+7691 826 return ''.join(
+l 7691 7697
+7706 1194 def _format_range_unified(start, stop):
+7710 1195 'Convert range to the "ed" format'
+7714 1197 beginning = start + 1     # lines start numbering with one
+7715 1198 length = stop - start
+7718 1199 if length == 1:
+7721 1200 return '{}'.format(beginning)
+7727 1201 if not length:
+7729 1202 beginning -= 1        # empty ranges begin at line just before the range
+7733 1203 return '{},{}'.format(beginning, length)
+7739 1278 def _format_range_context(start, stop):
+7743 1279 'Convert range to the "ed" format'
+7747 1281 beginning = start + 1     # lines start numbering with one
+7748 1282 length = stop - start
+7751 1283 if not length:
+7753 1284 beginning -= 1        # empty ranges begin at line just before the range
+7758 1285 if length <= 1:
+7761 1286 return '{}'.format(beginning)
+7766 1287 return '{},{}'.format(beginning, beginning + length - 1)
+7803 1366 def _check_types(a, b, *args):
+7811 1373 if a and not isinstance(a[0], str):
+7825 1375 (type(a[0]).__name__, a[0]))
+7831 1374 raise TypeError('lines to compare must be str, not %s (%r)' %
+7833 1375 (type(a[0]).__name__, a[0]))
+7841 1376 if b and not isinstance(b[0], str):
+7847 1378 (type(b[0]).__name__, b[0]))
+7853 1377 raise TypeError('lines to compare must be str, not %s (%r)' %
+7855 1378 (type(b[0]).__name__, b[0]))
+7860 1379 if isinstance(a, str):
+7863 1380 raise TypeError('input must be a sequence of strings, not %s' %
+7864 1381 type(a).__name__)
+7866 1380 raise TypeError('input must be a sequence of strings, not %s' %
+7867 1381 type(a).__name__)
+7868 1380 raise TypeError('input must be a sequence of strings, not %s' %
+7870 1382 if isinstance(b, str):
+7873 1383 raise TypeError('input must be a sequence of strings, not %s' %
+7875 1384 type(b).__name__)
+7877 1383 raise TypeError('input must be a sequence of strings, not %s' %
+7878 1384 type(b).__name__)
+7879 1383 raise TypeError('input must be a sequence of strings, not %s' %
+7885 1385 for arg in args:
+7888 1386 if not isinstance(arg, str):
+7890 1387 raise TypeError('all arguments must be str, not: %r' % (arg,))
+7896 1385 for arg in args:
+7900 1452 def _marker_runs(markers):
+7905 1453 "Each run of one of + - ^ in a line of an ndiff's marks: the mark, and where it starts and ends"
+7909 1454 runs = []
+7910 1455 i = 0
+7920 1456 while i < len(markers):
+7925 1457 begin = i
+7926 1458 mark = markers[i]
+7927 1459 i += 1
+7932 1460 if mark in '+-^':
+7936 1461 while i < len(markers) and markers[i] == mark:
+7947 1462 i += 1
+7949 1463 runs.append((mark, (begin, i)))
+7954 1464 return runs
+7958 1467 def _make_line(lines, format_key, side, num_lines):
+7966 1468 """Returns line of text with user's change markup and line formatting.
+7977 1483 num_lines[side] += 1
+7978 1486 if format_key is None:
+7980 1487 return (num_lines[side],lines.pop(0)[2:])
+8004 1489 if format_key == '?':
+8007 1490 text, markers = lines.pop(0), lines.pop(0)
+8014 1492 sub_info = _marker_runs(markers)
+8018 1495 for key,(begin,end) in reversed(sub_info):
+8031 1496 text = text[0:begin]+'\0'+key+text[begin:end]+'\1'+text[end:]
+8045 1497 text = text[2:]
+8049 1500 text = lines.pop(0)[2:]
+8055 1503 if not text:
+8057 1504 text = ' '
+8060 1506 text = '\0' + format_key + text + '\1'
+8067 1510 return (num_lines[side],text)
+8072 1781 def _charrefs(text, charset):
+8078 1782 "text with what charset cannot hold as character references"
+8084 1783 name = charset.lower().replace('_', '-')
+8087 1784 if name in ('utf-8', 'utf8'):
+8120 1785 return text
+8122 1786 if name in ('us-ascii', 'ascii'):
+8155 1787 limit = 0x80
+8157 1788 elif name in ('iso-8859-1', 'iso8859-1', 'latin-1', 'latin1'):
+8214 1789 limit = 0x100
+8217 1791 raise LookupError(f"unknown encoding: {charset}")
+8224 1792 return ''.join([c if ord(c) < limit else f'&#{ord(c)};' for c in text])
+8253 46 from _snakehead_diff import Places, text_places
+8257 0 
+8272 1389 def diff_bytes(dfunc: Any, a: Any, b: Any, fromfile: bytes = b'', tofile: bytes = b'',
+8276 1390 fromfiledate: bytes = b'', tofiledate: bytes = b'', n: int = 3,
+8280 1391 lineterm: bytes = b'\n') -> Iterator[bytes]:
+8285 1415 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
+g 8291
+8292 1415 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
+8298 1627 charjunk=IS_CHARACTER_JUNK):
+g 8304
+8305 1627 charjunk=IS_CHARACTER_JUNK):
+8311 1716 _file_template = """
+8316 1736 _styles = """
+8321 1754 _table_template = """
+8326 1764 _legend = """
+8331 1811 _file_template = _file_template
+8333 1812 _styles = _styles
+8334 1813 _table_template = _table_template
+8336 1814 _legend = _legend
+8337 1815 _default_prefix = 0
+8342 46 from _snakehead_diff import Places, text_places
+g 9315
+9316 46 from _snakehead_diff import Places, text_places
+g 9320
+9321 46 from _snakehead_diff import Places, text_places
+g 9323
+9324 46 from _snakehead_diff import Places, text_places
+g 9326
+9327 46 from _snakehead_diff import Places, text_places
+g 9329
+9330 46 from _snakehead_diff import Places, text_places
+g 9332
+9333 46 from _snakehead_diff import Places, text_places
+g 9335
+9336 46 from _snakehead_diff import Places, text_places
+g 9373
+9374 46 from _snakehead_diff import Places, text_places
+g 9381
+9382 46 from _snakehead_diff import Places, text_places
+g 9384
+9385 46 from _snakehead_diff import Places, text_places
+g 9387
+9388 46 from _snakehead_diff import Places, text_places
+g 9390
+9391 46 from _snakehead_diff import Places, text_places
+g 9393
+9394 46 from _snakehead_diff import Places, text_places
+g 9396
+9397 46 from _snakehead_diff import Places, text_places
+g 9408
+9409 46 from _snakehead_diff import Places, text_places
+g 9411
+9412 46 from _snakehead_diff import Places, text_places
+g 9415
+9416 46 from _snakehead_diff import Places, text_places
+g 9419
+9420 46 from _snakehead_diff import Places, text_places
+g 9422
+9423 46 from _snakehead_diff import Places, text_places
+g 9428
+9429 46 from _snakehead_diff import Places, text_places
+g 9431
+9432 46 from _snakehead_diff import Places, text_places
+g 9434
+9435 46 from _snakehead_diff import Places, text_places
+g 9484
+9485 46 from _snakehead_diff import Places, text_places
+g 9489
+9490 46 from _snakehead_diff import Places, text_places
+g 9492
+9493 46 from _snakehead_diff import Places, text_places
+g 9495
+9496 46 from _snakehead_diff import Places, text_places
+g 9499
+9500 46 from _snakehead_diff import Places, text_places
+g 9503
+9504 46 from _snakehead_diff import Places, text_places
+g 9507
+9508 46 from _snakehead_diff import Places, text_places
+g 9556
+9557 46 from _snakehead_diff import Places, text_places
+g 9567
+9568 46 from _snakehead_diff import Places, text_places
+g 9578
+9579 46 from _snakehead_diff import Places, text_places
+g 9581
+9582 46 from _snakehead_diff import Places, text_places
+g 9584
+9585 46 from _snakehead_diff import Places, text_places
+g 9587
+9588 46 from _snakehead_diff import Places, text_places
+g 9590
+9591 46 from _snakehead_diff import Places, text_places
+g 9593
+9594 46 from _snakehead_diff import Places, text_places
+g 9596
+9597 46 from _snakehead_diff import Places, text_places
+g 9599
+9600 46 from _snakehead_diff import Places, text_places
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 46 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
@@ -7913,1733 +7913,1733 @@ l 826 837
 916 1392 setattr(self, name, kwargs[name])
 921 1391 for name in kwargs:
 925 1394 def __eq__(self, other):
-930 1395 if not isinstance(other, Namespace):
-932 1396 return NotImplemented
-938 1397 return _attributes(self) == _attributes(other)
-947 1399 def __contains__(self, key):
-952 1400 return key in _attributes(self)
-962 1739 def __init__(self, container, title=None, description=None, **kwargs):
-980 1741 update = kwargs.setdefault
-988 1742 update('conflict_handler', container.conflict_handler)
-995 1743 update('prefix_chars', container.prefix_chars)
-1001 1744 update('argument_default', container.argument_default)
-1008 1745 super().__init__(description=description, **kwargs)
-1038 1748 self.title = title
-1040 1749 self._group_actions = []
-1045 1752 self._registries = container._registries
-1050 1753 self._actions = container._actions
-1055 1754 self._option_string_actions = container._option_string_actions
-1061 1755 self._defaults = container._defaults
-1067 1757 container._has_negative_number_optionals
-1070 1756 self._has_negative_number_optionals = \
-1072 1757 container._has_negative_number_optionals
-1074 1758 self._mutually_exclusive_groups = container._mutually_exclusive_groups
-1082 1760 def _add_action(self, action):
-1088 1761 action = super()._add_action(action)
-1090 1762 self._group_actions.append(action)
-1094 1763 return action
-1098 1765 def _remove_action(self, action):
-1104 1766 super()._remove_action(action)
-1106 1767 self._group_actions.remove(action)
-1113 1769 def add_argument_group(self, *args, **kwargs) -> "_ArgumentGroup":
-1122 1770 raise ValueError('argument groups cannot be nested')
-1127 1774 def __init__(self, container, required=False):
-1131 1775 super().__init__(container)
-1132 1776 self.required = required
-1134 1777 self._container = container
-1139 1779 def _add_action(self, action):
-1146 1780 if action.required:
-1154 1781 msg = 'mutually exclusive arguments must be optional'
-1156 1782 raise ValueError(msg)
-1159 1783 action = self._container._add_action(action)
-1166 1784 self._group_actions.append(action)
-1170 1785 return action
-1174 1787 def _remove_action(self, action):
-1181 1788 self._container._remove_action(action)
-1187 1789 self._group_actions.remove(action)
-1194 1791 def add_mutually_exclusive_group(self, **kwargs) -> "_MutuallyExclusiveGroup":
-1201 1792 raise ValueError('mutually exclusive groups cannot be nested')
-1218 675 get_subactions = action._get_subactions
-1238 674 try:
-1255 679 self._indent()
-1257 680 yield from get_subactions()
-1276 681 self._dedent()
-1315 162 def __init__(self, formatter, parent, heading=None):
-1317 163 self.formatter = formatter
-1318 164 self.parent = parent
-1319 165 self.heading = heading
-1320 166 self.items = []
-1324 168 def format_help(self):
-1335 170 if self.parent is not None:
-1347 171 self.formatter._indent()
-1351 172 join = self.formatter._join_parts
-1353 173 item_help = join([func(*args) for func, args in self.items])
-1368 174 if self.parent is not None:
-1369 175 self.formatter._dedent()
-1376 178 if not item_help:
-1378 179 return ''
-1391 182 if self.heading is not SUPPRESS and self.heading is not None:
-1393 183 current_indent = self.formatter._current_indent
-1398 184 heading_text = _('%(heading)s:') % dict(heading=self.heading)
-1402 185 t = self.formatter._theme
-1409 187 f'{" " * current_indent}'
-1413 188 f'{t.heading}{heading_text}{t.reset}\n'
-1424 186 heading = (
-1425 187 f'{" " * current_indent}'
-1426 188 f'{t.heading}{heading_text}{t.reset}\n'
-1429 186 heading = (
-1431 191 heading = ''
-1436 194 return join(['\n', heading, item_help, '\n'])
-1450 203 def __init__(
-1457 212 if width is None:
-1459 213 width = _shutil.get_terminal_size().columns
-1462 214 width -= 2
-1465 216 self._theme = _THEME
-1467 217 self._decolor = _identity
-g 1472
-1475 218 self._prog = prog
-1476 219 self._indent_increment = indent_increment
-1477 220 self._max_help_position = min(max_help_position,
-1517 221 max(width - 20, indent_increment * 2))
-1525 220 self._max_help_position = min(max_help_position,
-1526 222 self._width = width
-1528 224 self._current_indent = 0
-1529 225 self._level = 0
-1530 226 self._action_max_length = 0
-1533 228 self._whitespace_matcher: _re.Pattern[str] = _re.compile(r'\s+', _re.ASCII)
-1538 229 self._long_break_matcher: _re.Pattern[str] = _re.compile(r'\n\n\n+')
-1542 230 self._root_section = None
-1543 231 self._current_section = None
-1544 232 self._root_section = _Section(self, None)
-1546 233 self._current_section = self._root_section
-1550 235 def _set_color(self, color):
-1554 236 self._theme = _THEME
-1556 237 self._decolor = _identity
-g 1561
-1567 243 def _indent(self):
-1602 244 self._current_indent += self._indent_increment
-1605 245 self._level += 1
-1611 247 def _dedent(self):
-1655 248 self._current_indent -= self._indent_increment
-1659 249 assert self._current_indent >= 0, 'Indent decreased below 0.'
-1663 250 self._level -= 1
-1669 252 def _add_item(self, func, args):
-1677 253 self._current_section.items.append((func, args))
-1686 259 def start_section(self, heading):
-1691 260 self._indent()
-1693 261 section = _Section(self, self._current_section, heading)
-1697 262 self._add_item(section.format_help, [])
-1699 263 self._current_section = section
-1703 265 def end_section(self):
-1761 266 self._current_section = self._current_section.parent
-1765 267 self._dedent()
-1769 269 def add_text(self, text):
-1777 270 if text is not SUPPRESS and text is not None:
-1780 271 self._add_item(self._format_text, [text])
-1787 273 def add_usage(self, usage, actions, groups, prefix=None):
-1792 274 if usage is not SUPPRESS:
-1799 275 args = usage, actions, groups, prefix
-1802 276 self._add_item(self._format_usage, args)
-1808 278 def add_argument(self, action):
-1816 279 if action.help is not SUPPRESS:
-1846 282 get_invocation = lambda x: self._decolor(self._format_action_invocation(x))
-g 1851
-1852 282 get_invocation = lambda x: self._decolor(self._format_action_invocation(x))
-1854 283 invocation_lengths = [len(get_invocation(action)) + self._current_indent]
-1860 284 for subaction in self._iter_indented_subactions(action):
-1869 285 invocation_lengths.append(len(get_invocation(subaction)) + self._current_indent)
-l 1864 1879
-l 1880 1881
-1883 288 action_length = max(invocation_lengths)
-1889 289 self._action_max_length = max(self._action_max_length,
-1893 293 self._add_item(self._format_action, [action])
-1900 295 def add_arguments(self, actions):
-1904 296 for action in actions:
-1913 297 self.add_argument(action)
-1915 296 for action in actions:
-1919 303 def format_help(self):
-1925 304 help = self._root_section.format_help()
-1938 305 if help:
-1941 306 help = self._long_break_matcher.sub('\n\n', help)
-1948 307 help = help.strip('\n') + '\n'
-1952 308 return help
-1956 310 def _join_parts(self, part_strings):
-1963 311 return _join('', [part
-1968 313 if part and part is not SUPPRESS])
-1969 311 return _join('', [part
-1970 313 if part and part is not SUPPRESS])
-1974 311 return _join('', [part
-1985 315 def _format_usage(self, usage, actions, groups, prefix):
-2008 316 t = self._theme
-2036 318 if prefix is None:
-2037 319 prefix = _('usage: ')
-2040 322 if usage is not None:
-2047 324 t.prog_extra
-2049 326 % {"prog": f"{t.prog}{self._prog}{t.reset}{t.prog_extra}"}
-2065 325 + usage
-2066 326 % {"prog": f"{t.prog}{self._prog}{t.reset}{t.prog_extra}"}
-2067 324 t.prog_extra
-2068 325 + usage
-2069 327 + t.reset
-2071 323 usage = (
-2072 324 t.prog_extra
-2073 327 + t.reset
-2145 331 elif usage is None and not actions:
-2152 332 usage = f"{t.prog}{self._prog}{t.reset}"
-2164 335 elif usage is None:
-2166 336 prog = '%(prog)s' % dict(prog=self._prog)
-2172 338 parts, pos_start = self._get_actions_usage_parts(actions, groups)
-2180 340 usage = _join(' ', filter(None, [prog, *parts]))
-2190 343 text_width = self._width - self._current_indent
-2246 344 if len(prefix) + len(self._decolor(usage)) > text_width:
-2251 347 opt_parts = parts[:pos_start]
-2253 348 pos_parts = parts[pos_start:]
-2256 351 def get_lines(parts, indent, prefix=None):
-2260 374 prog_len = len(self._decolor(prog))
-2263 375 if len(prefix) + prog_len <= 0.75 * text_width:
-2314 376 indent = ' ' * (len(prefix) + prog_len + 1)
-2329 377 if opt_parts:
-2332 378 lines = get_lines([prog] + opt_parts, indent, prefix)
-2337 379 lines.extend(get_lines(pos_parts, indent))
-2347 380 elif pos_parts:
-2350 381 lines = get_lines([prog] + pos_parts, indent, prefix)
-2355 383 lines = [prog]
-2360 387 indent = ' ' * len(prefix)
-2363 388 parts = opt_parts + pos_parts
-2365 389 lines = get_lines(parts, indent)
-2371 390 if len(lines) > 1:
-2373 391 lines = []
-2375 392 lines.extend(get_lines(opt_parts, indent))
-2381 393 lines.extend(get_lines(pos_parts, indent))
-2387 394 lines = [prog] + lines
-2391 397 usage = _join('\n', lines)
-2395 399 usage = usage.removeprefix(prog)
-2398 400 usage = f"{t.prog}{prog}{t.reset}{usage}"
-2416 403 return f'{t.usage}{prefix}{t.reset}{usage}\n\n'
-2430 405 def _is_long_option(self, string):
-2441 406 return len(string) > 2
-2446 408 def _get_actions_usage_parts(self, actions, groups):
-2484 409 """Get usage parts with split index for optionals/positionals.
-2502 416 actions = [action for action in actions if action.help is not SUPPRESS]
-2540 418 action_groups = dict.fromkeys(actions)
-2548 419 for group in groups:
-2555 420 for action in group._group_actions:
-2561 421 if action in action_groups:
-2563 422 action_groups[action] = group
-2569 424 positionals = []
-2583 425 for action in actions:
-2597 426 if not action.option_strings:
-2601 427 group = action_groups.pop(action)
-2612 428 if group:
-2619 429 group_actions = [
-2621 430 action2 for action2 in group._group_actions
-2623 429 group_actions = [
-2624 430 action2 for action2 in group._group_actions
-2625 429 group_actions = [
-2626 431 if action2.option_strings and
-2630 429 group_actions = [
-2631 431 if action2.option_strings and
-2632 432 action_groups.pop(action2, None)
-2637 429 group_actions = [
-2645 434 positionals.append((group.required, group_actions))
-2654 436 positionals.append((None, [action]))
-2661 439 optionals = []
-2675 440 for action in actions:
-2689 441 if action.option_strings and action in action_groups:
-2695 442 group = action_groups.pop(action)
-2706 443 if group:
-2713 444 group_actions = [action] + [
-2716 445 action2 for action2 in group._group_actions
-2718 444 group_actions = [action] + [
-2719 445 action2 for action2 in group._group_actions
-2721 444 group_actions = [action] + [
-2722 446 if action2.option_strings and
-2727 444 group_actions = [action] + [
-2728 446 if action2.option_strings and
-2729 447 action_groups.pop(action2, None)
-2734 444 group_actions = [action] + [
-2742 449 optionals.append((group.required, group_actions))
-2752 451 optionals.append((None, [action]))
-2761 454 parts = []
-2762 455 t = self._theme
-2763 456 pos_start = None
-2764 457 for i, (required, group) in enumerate(optionals + positionals):
-2831 458 start = len(parts)
-2835 459 if i == len(optionals):
-2838 460 pos_start = start
-2841 461 in_group = len(group) > 1
-2885 462 for action in group:
-2924 464 if not action.option_strings:
-2929 465 default = self._get_default_metavar_for_positional(action)
-2931 466 part = self._format_args(action, default)
-2935 468 if in_group:
-2937 469 if part[0] == '[' and part[-1] == ']':
-2993 470 part = part[1:-1]
-2997 471 part = t.summary_action + part + t.reset
-3048 475 option_string = action.option_strings[0]
-3058 476 if self._is_long_option(option_string):
-3061 477 option_color = t.summary_long_option
-3066 479 option_color = t.summary_short_option
-3085 483 if action.nargs == 0:
-3090 484 part = action.format_usage()
-3097 485 part = f"{option_color}{part}{t.reset}"
-3108 490 default = self._get_default_metavar_for_optional(action)
-3110 491 args_string = self._format_args(action, default)
-3116 493 f"{option_color}{option_string} "
-3120 494 f"{t.summary_label}{args_string}{t.reset}"
-3132 492 part = (
-3133 493 f"{option_color}{option_string} "
-3135 494 f"{t.summary_label}{args_string}{t.reset}"
-3138 492 part = (
-3143 498 if not (action.required or required or in_group):
-3156 499 part = '[%s]' % part
-3161 502 parts.append(part)
-3170 504 if in_group:
-3173 505 parts[start] = ('(' if required else '[') + parts[start]
-3178 506 for i in range(start, len(parts) - 1):
-3196 507 parts[i] += ' |'
-3201 508 parts[-1] += ')' if required else ']'
-3215 510 if pos_start is None:
-3217 511 pos_start = len(parts)
-3220 512 return parts, pos_start
-3224 514 def _format_text(self, text):
-3228 515 if '%(prog)' in text:
-3237 516 text = text % dict(prog=self._prog)
-3241 517 text_width = max(self._width - self._current_indent, 11)
-3244 518 indent = ' ' * self._current_indent
-3247 519 return self._fill_text(text, text_width, indent) + '\n\n'
-3254 521 def _format_action(self, action):
-3271 523 help_position = min(self._action_max_length + 2,
-3298 524 self._max_help_position)
-3300 525 help_width = max(self._width - help_position, 11)
-3303 526 action_width = help_position - self._current_indent - 2
-3338 527 action_header = self._format_action_invocation(action)
-3339 528 action_header_no_color = self._decolor(action_header)
-3363 531 if not action.help:
-3367 532 tup = self._current_indent, '', action_header
-3370 533 action_header = '%*s%s\n' % tup
-3389 536 elif len(action_header_no_color) <= action_width:
-3392 538 action_header_color = action_header
-3393 539 tup = self._current_indent, '', action_width, action_header_no_color
-3396 540 action_header = '%*s%-*s  ' % tup
-3398 542 action_header = action_header.replace(
-3401 545 indent_first = 0
-3403 549 tup = self._current_indent, '', action_header
-3406 550 action_header = '%*s%s\n' % tup
-3408 551 indent_first = help_position
-3412 554 parts = [action_header]
-3425 557 if action.help and action.help.strip():
-3437 558 help_text = self._expand_help(action)
-3443 559 if help_text:
-3445 560 help_lines = self._split_lines(help_text, help_width)
-3447 561 parts.append('%*s%s\n' % (indent_first, '', help_lines[0]))
-3462 562 for line in help_lines[1:]:
-3468 563 parts.append('%*s%s\n' % (help_position, '', line))
-3481 566 elif not action_header.endswith('\n'):
-3485 567 parts.append('\n')
-3490 570 for subaction in self._iter_indented_subactions(action):
-3500 571 parts.append(self._format_action(subaction))
-l 3494 3507
-l 3508 3509
-3512 574 return self._join_parts(parts)
-3517 576 def _format_action_invocation(self, action):
-3531 577 t = self._theme
-3579 579 if not action.option_strings:
-3583 580 default = self._get_default_metavar_for_positional(action)
-3589 582 t.action
-3591 583 + _join(' ', self._metavar_formatter(action, default)(1))
-3598 582 t.action
-3599 583 + _join(' ', self._metavar_formatter(action, default)(1))
-3600 584 + t.reset
-3602 581 return (
-3603 582 t.action
-3604 584 + t.reset
+931 1395 if not isinstance(other, Namespace):
+933 1396 return NotImplemented
+939 1397 return _attributes(self) == _attributes(other)
+948 1399 def __contains__(self, key):
+953 1400 return key in _attributes(self)
+963 1739 def __init__(self, container, title=None, description=None, **kwargs):
+981 1741 update = kwargs.setdefault
+989 1742 update('conflict_handler', container.conflict_handler)
+996 1743 update('prefix_chars', container.prefix_chars)
+1002 1744 update('argument_default', container.argument_default)
+1009 1745 super().__init__(description=description, **kwargs)
+1039 1748 self.title = title
+1041 1749 self._group_actions = []
+1046 1752 self._registries = container._registries
+1051 1753 self._actions = container._actions
+1056 1754 self._option_string_actions = container._option_string_actions
+1062 1755 self._defaults = container._defaults
+1068 1757 container._has_negative_number_optionals
+1071 1756 self._has_negative_number_optionals = \
+1073 1757 container._has_negative_number_optionals
+1075 1758 self._mutually_exclusive_groups = container._mutually_exclusive_groups
+1083 1760 def _add_action(self, action):
+1089 1761 action = super()._add_action(action)
+1091 1762 self._group_actions.append(action)
+1095 1763 return action
+1099 1765 def _remove_action(self, action):
+1105 1766 super()._remove_action(action)
+1107 1767 self._group_actions.remove(action)
+1114 1769 def add_argument_group(self, *args, **kwargs) -> "_ArgumentGroup":
+1123 1770 raise ValueError('argument groups cannot be nested')
+1128 1774 def __init__(self, container, required=False):
+1132 1775 super().__init__(container)
+1133 1776 self.required = required
+1135 1777 self._container = container
+1140 1779 def _add_action(self, action):
+1147 1780 if action.required:
+1155 1781 msg = 'mutually exclusive arguments must be optional'
+1157 1782 raise ValueError(msg)
+1160 1783 action = self._container._add_action(action)
+1167 1784 self._group_actions.append(action)
+1171 1785 return action
+1175 1787 def _remove_action(self, action):
+1182 1788 self._container._remove_action(action)
+1188 1789 self._group_actions.remove(action)
+1195 1791 def add_mutually_exclusive_group(self, **kwargs) -> "_MutuallyExclusiveGroup":
+1202 1792 raise ValueError('mutually exclusive groups cannot be nested')
+1219 675 get_subactions = action._get_subactions
+1239 674 try:
+1256 679 self._indent()
+1258 680 yield from get_subactions()
+1277 681 self._dedent()
+1316 162 def __init__(self, formatter, parent, heading=None):
+1318 163 self.formatter = formatter
+1319 164 self.parent = parent
+1320 165 self.heading = heading
+1321 166 self.items = []
+1325 168 def format_help(self):
+1336 170 if self.parent is not None:
+1348 171 self.formatter._indent()
+1352 172 join = self.formatter._join_parts
+1354 173 item_help = join([func(*args) for func, args in self.items])
+1369 174 if self.parent is not None:
+1370 175 self.formatter._dedent()
+1377 178 if not item_help:
+1379 179 return ''
+1392 182 if self.heading is not SUPPRESS and self.heading is not None:
+1394 183 current_indent = self.formatter._current_indent
+1399 184 heading_text = _('%(heading)s:') % dict(heading=self.heading)
+1403 185 t = self.formatter._theme
+1410 187 f'{" " * current_indent}'
+1414 188 f'{t.heading}{heading_text}{t.reset}\n'
+1425 186 heading = (
+1426 187 f'{" " * current_indent}'
+1427 188 f'{t.heading}{heading_text}{t.reset}\n'
+1430 186 heading = (
+1432 191 heading = ''
+1437 194 return join(['\n', heading, item_help, '\n'])
+1451 203 def __init__(
+1458 212 if width is None:
+1460 213 width = _shutil.get_terminal_size().columns
+1463 214 width -= 2
+1466 216 self._theme = _THEME
+1468 217 self._decolor = _identity
+g 1473
+1476 218 self._prog = prog
+1477 219 self._indent_increment = indent_increment
+1478 220 self._max_help_position = min(max_help_position,
+1518 221 max(width - 20, indent_increment * 2))
+1526 220 self._max_help_position = min(max_help_position,
+1527 222 self._width = width
+1529 224 self._current_indent = 0
+1530 225 self._level = 0
+1531 226 self._action_max_length = 0
+1534 228 self._whitespace_matcher: _re.Pattern[str] = _re.compile(r'\s+', _re.ASCII)
+1539 229 self._long_break_matcher: _re.Pattern[str] = _re.compile(r'\n\n\n+')
+1543 230 self._root_section = None
+1544 231 self._current_section = None
+1545 232 self._root_section = _Section(self, None)
+1547 233 self._current_section = self._root_section
+1551 235 def _set_color(self, color):
+1555 236 self._theme = _THEME
+1557 237 self._decolor = _identity
+g 1562
+1568 243 def _indent(self):
+1603 244 self._current_indent += self._indent_increment
+1606 245 self._level += 1
+1612 247 def _dedent(self):
+1656 248 self._current_indent -= self._indent_increment
+1660 249 assert self._current_indent >= 0, 'Indent decreased below 0.'
+1664 250 self._level -= 1
+1670 252 def _add_item(self, func, args):
+1678 253 self._current_section.items.append((func, args))
+1687 259 def start_section(self, heading):
+1692 260 self._indent()
+1694 261 section = _Section(self, self._current_section, heading)
+1698 262 self._add_item(section.format_help, [])
+1700 263 self._current_section = section
+1704 265 def end_section(self):
+1762 266 self._current_section = self._current_section.parent
+1766 267 self._dedent()
+1770 269 def add_text(self, text):
+1778 270 if text is not SUPPRESS and text is not None:
+1781 271 self._add_item(self._format_text, [text])
+1788 273 def add_usage(self, usage, actions, groups, prefix=None):
+1793 274 if usage is not SUPPRESS:
+1800 275 args = usage, actions, groups, prefix
+1803 276 self._add_item(self._format_usage, args)
+1809 278 def add_argument(self, action):
+1817 279 if action.help is not SUPPRESS:
+1847 282 get_invocation = lambda x: self._decolor(self._format_action_invocation(x))
+g 1852
+1853 282 get_invocation = lambda x: self._decolor(self._format_action_invocation(x))
+1855 283 invocation_lengths = [len(get_invocation(action)) + self._current_indent]
+1861 284 for subaction in self._iter_indented_subactions(action):
+1870 285 invocation_lengths.append(len(get_invocation(subaction)) + self._current_indent)
+l 1865 1880
+l 1881 1882
+1884 288 action_length = max(invocation_lengths)
+1890 289 self._action_max_length = max(self._action_max_length,
+1894 293 self._add_item(self._format_action, [action])
+1901 295 def add_arguments(self, actions):
+1905 296 for action in actions:
+1914 297 self.add_argument(action)
+1916 296 for action in actions:
+1920 303 def format_help(self):
+1926 304 help = self._root_section.format_help()
+1939 305 if help:
+1942 306 help = self._long_break_matcher.sub('\n\n', help)
+1949 307 help = help.strip('\n') + '\n'
+1953 308 return help
+1957 310 def _join_parts(self, part_strings):
+1964 311 return _join('', [part
+1969 313 if part and part is not SUPPRESS])
+1970 311 return _join('', [part
+1971 313 if part and part is not SUPPRESS])
+1975 311 return _join('', [part
+1986 315 def _format_usage(self, usage, actions, groups, prefix):
+2009 316 t = self._theme
+2037 318 if prefix is None:
+2038 319 prefix = _('usage: ')
+2041 322 if usage is not None:
+2048 324 t.prog_extra
+2050 326 % {"prog": f"{t.prog}{self._prog}{t.reset}{t.prog_extra}"}
+2066 325 + usage
+2067 326 % {"prog": f"{t.prog}{self._prog}{t.reset}{t.prog_extra}"}
+2068 324 t.prog_extra
+2069 325 + usage
+2070 327 + t.reset
+2072 323 usage = (
+2073 324 t.prog_extra
+2074 327 + t.reset
+2146 331 elif usage is None and not actions:
+2153 332 usage = f"{t.prog}{self._prog}{t.reset}"
+2165 335 elif usage is None:
+2167 336 prog = '%(prog)s' % dict(prog=self._prog)
+2173 338 parts, pos_start = self._get_actions_usage_parts(actions, groups)
+2181 340 usage = _join(' ', filter(None, [prog, *parts]))
+2191 343 text_width = self._width - self._current_indent
+2247 344 if len(prefix) + len(self._decolor(usage)) > text_width:
+2252 347 opt_parts = parts[:pos_start]
+2254 348 pos_parts = parts[pos_start:]
+2257 351 def get_lines(parts, indent, prefix=None):
+2261 374 prog_len = len(self._decolor(prog))
+2264 375 if len(prefix) + prog_len <= 0.75 * text_width:
+2315 376 indent = ' ' * (len(prefix) + prog_len + 1)
+2330 377 if opt_parts:
+2333 378 lines = get_lines([prog] + opt_parts, indent, prefix)
+2338 379 lines.extend(get_lines(pos_parts, indent))
+2348 380 elif pos_parts:
+2351 381 lines = get_lines([prog] + pos_parts, indent, prefix)
+2356 383 lines = [prog]
+2361 387 indent = ' ' * len(prefix)
+2364 388 parts = opt_parts + pos_parts
+2366 389 lines = get_lines(parts, indent)
+2372 390 if len(lines) > 1:
+2374 391 lines = []
+2376 392 lines.extend(get_lines(opt_parts, indent))
+2382 393 lines.extend(get_lines(pos_parts, indent))
+2388 394 lines = [prog] + lines
+2392 397 usage = _join('\n', lines)
+2396 399 usage = usage.removeprefix(prog)
+2399 400 usage = f"{t.prog}{prog}{t.reset}{usage}"
+2417 403 return f'{t.usage}{prefix}{t.reset}{usage}\n\n'
+2431 405 def _is_long_option(self, string):
+2442 406 return len(string) > 2
+2447 408 def _get_actions_usage_parts(self, actions, groups):
+2485 409 """Get usage parts with split index for optionals/positionals.
+2503 416 actions = [action for action in actions if action.help is not SUPPRESS]
+2541 418 action_groups = dict.fromkeys(actions)
+2549 419 for group in groups:
+2556 420 for action in group._group_actions:
+2562 421 if action in action_groups:
+2564 422 action_groups[action] = group
+2570 424 positionals = []
+2584 425 for action in actions:
+2598 426 if not action.option_strings:
+2602 427 group = action_groups.pop(action)
+2613 428 if group:
+2620 429 group_actions = [
+2622 430 action2 for action2 in group._group_actions
+2624 429 group_actions = [
+2625 430 action2 for action2 in group._group_actions
+2626 429 group_actions = [
+2627 431 if action2.option_strings and
+2631 429 group_actions = [
+2632 431 if action2.option_strings and
+2633 432 action_groups.pop(action2, None)
+2638 429 group_actions = [
+2646 434 positionals.append((group.required, group_actions))
+2655 436 positionals.append((None, [action]))
+2662 439 optionals = []
+2676 440 for action in actions:
+2690 441 if action.option_strings and action in action_groups:
+2696 442 group = action_groups.pop(action)
+2707 443 if group:
+2714 444 group_actions = [action] + [
+2717 445 action2 for action2 in group._group_actions
+2719 444 group_actions = [action] + [
+2720 445 action2 for action2 in group._group_actions
+2722 444 group_actions = [action] + [
+2723 446 if action2.option_strings and
+2728 444 group_actions = [action] + [
+2729 446 if action2.option_strings and
+2730 447 action_groups.pop(action2, None)
+2735 444 group_actions = [action] + [
+2743 449 optionals.append((group.required, group_actions))
+2753 451 optionals.append((None, [action]))
+2762 454 parts = []
+2763 455 t = self._theme
+2764 456 pos_start = None
+2765 457 for i, (required, group) in enumerate(optionals + positionals):
+2832 458 start = len(parts)
+2836 459 if i == len(optionals):
+2839 460 pos_start = start
+2842 461 in_group = len(group) > 1
+2886 462 for action in group:
+2925 464 if not action.option_strings:
+2930 465 default = self._get_default_metavar_for_positional(action)
+2932 466 part = self._format_args(action, default)
+2936 468 if in_group:
+2938 469 if part[0] == '[' and part[-1] == ']':
+2994 470 part = part[1:-1]
+2998 471 part = t.summary_action + part + t.reset
+3049 475 option_string = action.option_strings[0]
+3059 476 if self._is_long_option(option_string):
+3062 477 option_color = t.summary_long_option
+3067 479 option_color = t.summary_short_option
+3086 483 if action.nargs == 0:
+3091 484 part = action.format_usage()
+3098 485 part = f"{option_color}{part}{t.reset}"
+3109 490 default = self._get_default_metavar_for_optional(action)
+3111 491 args_string = self._format_args(action, default)
+3117 493 f"{option_color}{option_string} "
+3121 494 f"{t.summary_label}{args_string}{t.reset}"
+3133 492 part = (
+3134 493 f"{option_color}{option_string} "
+3136 494 f"{t.summary_label}{args_string}{t.reset}"
+3139 492 part = (
+3144 498 if not (action.required or required or in_group):
+3157 499 part = '[%s]' % part
+3162 502 parts.append(part)
+3171 504 if in_group:
+3174 505 parts[start] = ('(' if required else '[') + parts[start]
+3179 506 for i in range(start, len(parts) - 1):
+3197 507 parts[i] += ' |'
+3202 508 parts[-1] += ')' if required else ']'
+3216 510 if pos_start is None:
+3218 511 pos_start = len(parts)
+3221 512 return parts, pos_start
+3225 514 def _format_text(self, text):
+3229 515 if '%(prog)' in text:
+3238 516 text = text % dict(prog=self._prog)
+3242 517 text_width = max(self._width - self._current_indent, 11)
+3245 518 indent = ' ' * self._current_indent
+3248 519 return self._fill_text(text, text_width, indent) + '\n\n'
+3255 521 def _format_action(self, action):
+3273 523 help_position = min(self._action_max_length + 2,
+3300 524 self._max_help_position)
+3302 525 help_width = max(self._width - help_position, 11)
+3305 526 action_width = help_position - self._current_indent - 2
+3340 527 action_header = self._format_action_invocation(action)
+3341 528 action_header_no_color = self._decolor(action_header)
+3365 531 if not action.help:
+3369 532 tup = self._current_indent, '', action_header
+3372 533 action_header = '%*s%s\n' % tup
+3391 536 elif len(action_header_no_color) <= action_width:
+3394 538 action_header_color = action_header
+3395 539 tup = self._current_indent, '', action_width, action_header_no_color
+3398 540 action_header = '%*s%-*s  ' % tup
+3400 542 action_header = action_header.replace(
+3403 545 indent_first = 0
+3405 549 tup = self._current_indent, '', action_header
+3408 550 action_header = '%*s%s\n' % tup
+3410 551 indent_first = help_position
+3414 554 parts = [action_header]
+3427 557 if action.help and action.help.strip():
+3439 558 help_text = self._expand_help(action)
+3445 559 if help_text:
+3447 560 help_lines = self._split_lines(help_text, help_width)
+3449 561 parts.append('%*s%s\n' % (indent_first, '', help_lines[0]))
+3464 562 for line in help_lines[1:]:
+3470 563 parts.append('%*s%s\n' % (help_position, '', line))
+3483 566 elif not action_header.endswith('\n'):
+3487 567 parts.append('\n')
+3492 570 for subaction in self._iter_indented_subactions(action):
+3502 571 parts.append(self._format_action(subaction))
+l 3496 3509
+l 3510 3511
+3514 574 return self._join_parts(parts)
+3519 576 def _format_action_invocation(self, action):
+3534 577 t = self._theme
+3582 579 if not action.option_strings:
+3586 580 default = self._get_default_metavar_for_positional(action)
+3592 582 t.action
+3594 583 + _join(' ', self._metavar_formatter(action, default)(1))
+3601 582 t.action
+3602 583 + _join(' ', self._metavar_formatter(action, default)(1))
+3603 584 + t.reset
 3605 581 return (
-3608 589 def color_option_strings(strings):
-3625 600 if action.nargs == 0:
-3630 601 option_strings = color_option_strings(action.option_strings)
-3636 602 return _join(', ', option_strings)
-3640 607 default = self._get_default_metavar_for_optional(action)
-3643 608 option_strings = color_option_strings(action.option_strings)
-3651 610 f"{t.label}{self._format_args(action, default)}{t.reset}"
-3663 609 args_string = (
-3664 610 f"{t.label}{self._format_args(action, default)}{t.reset}"
-3667 609 args_string = (
-3669 612 return _join(', ', option_strings) + ' ' + args_string
-3678 579 if not action.option_strings:
-3682 614 def _metavar_formatter(self, action, default_metavar):
-3690 615 if action.metavar is not None:
-3702 616 result = action.metavar
-3709 617 elif action.choices is not None:
-3713 618 result = '{%s}' % _join(',', map(str, action.choices))
-3725 620 result = default_metavar
-3731 622 def format(tuple_size):
-3733 627 return format
-g 3738
-3739 627 return format
-3744 629 def _format_args(self, action, default_metavar):
-3757 630 get_metavar = self._metavar_formatter(action, default_metavar)
-3791 631 if action.nargs is None:
-3795 632 result = '%s' % get_metavar(1)
-3822 633 elif action.nargs == OPTIONAL:
-3827 634 result = '[%s]' % get_metavar(1)
-3853 635 elif action.nargs == ZERO_OR_MORE:
-3857 636 metavar = get_metavar(1)
-3863 637 if len(metavar) == 2:
-3865 638 result = '[%s [%s ...]]' % metavar
-3868 640 result = '[%s ...]' % metavar
-3886 641 elif action.nargs == ONE_OR_MORE:
-3891 642 result = '%s [%s ...]' % get_metavar(2)
-3909 643 elif action.nargs == REMAINDER:
-3914 644 result = '...'
-3926 645 elif action.nargs == PARSER:
-3932 646 result = '%s ...' % get_metavar(1)
-3946 647 elif action.nargs == SUPPRESS:
-3951 648 result = ''
-3953 650 try:
-3954 651 formats = ['%s' for _ in range(action.nargs)]
-l 3954 3997
-3999 653 raise ValueError("invalid nargs value") from None
-l 3998 4002
-4004 654 result = _join(' ', formats) % get_metavar(action.nargs)
-4020 655 return result
-4024 657 def _expand_help(self, action):
-4030 658 help_string = self._get_help_string(action)
-4041 659 if '%' not in help_string:
-4043 660 return help_string
-4046 661 params = _attributes(action)
-4049 662 params['prog'] = self._prog
-4057 663 for name in list(params):
-4061 664 value = params[name]
-4066 665 if value is SUPPRESS:
-4068 666 del params[name]
-4072 667 elif hasattr(value, '__name__'):
-4077 668 params[name] = value.__name__
-4085 669 if params.get('choices') is not None:
-4089 670 params['choices'] = _join(', ', map(str, params['choices']))
-4103 671 return help_string % params
-4108 673 def _iter_indented_subactions(self, action):
-4114 683 def _split_lines(self, text, width):
-4119 684 text = self._whitespace_matcher.sub(' ', text).strip()
-4128 687 return _textwrap.wrap(text, width)
-4137 689 def _fill_text(self, text, width, indent):
-4142 690 text = self._whitespace_matcher.sub(' ', text).strip()
-4153 691 return _textwrap.fill(text, width,
-4155 692 initial_indent=indent,
-4156 693 subsequent_indent=indent)
-4157 691 return _textwrap.fill(text, width,
-4158 692 initial_indent=indent,
-4159 693 subsequent_indent=indent)
-4161 691 return _textwrap.fill(text, width,
-4165 695 def _get_help_string(self, action):
-4178 696 return action.help
-4184 698 def _get_default_metavar_for_optional(self, action):
-4191 699 return action.dest.upper()
-4198 701 def _get_default_metavar_for_positional(self, action):
-4211 702 return action.dest
-4217 282 get_invocation = lambda x: self._decolor(self._format_action_invocation(x))
-4230 351 def get_lines(parts, indent, prefix=None):
-4239 352 lines = []
-4246 353 line = []
-4251 354 indent_length = len(indent)
-4253 355 if prefix is not None:
-4255 356 line_len = len(prefix) - 1
-4258 358 line_len = indent_length - 1
-4270 359 for part in parts:
-4274 360 part_len = len(self._decolor(part))
-4281 361 if line_len + 1 + part_len > text_width and line:
-4288 362 lines.append(indent + _join(' ', line))
-4294 363 line = []
-4295 364 line_len = indent_length - 1
-4299 365 line.append(part)
-4301 366 line_len += part_len + 1
-4307 367 if line:
-4310 368 lines.append(indent + _join(' ', line))
-4315 369 if prefix is not None:
-4317 370 lines[0] = lines[0][indent_length:]
-4322 371 return lines
-4326 589 def color_option_strings(strings):
-4338 590 parts = []
-4351 591 for s in strings:
-4358 592 if self._is_long_option(s):
-4362 593 parts.append(f"{t.long_option}{s}{t.reset}")
-4377 595 parts.append(f"{t.short_option}{s}{t.reset}")
-4393 591 for s in strings:
-4394 596 return parts
-4398 622 def format(tuple_size):
-4406 623 if isinstance(result, tuple):
-4408 624 return result
-4411 626 return (result, ) * tuple_size
-4415 623 if isinstance(result, tuple):
-4419 734 def _get_help_string(self, action):
-4428 735 help = action.help
-4434 736 if help is None:
-4435 737 help = ''
-4445 740 '%(default)' not in help
-4447 739 if (
-4448 740 '%(default)' not in help
-4449 741 and action.default is not SUPPRESS
-4454 742 and not action.required
-4459 744 defaulting_nargs = (OPTIONAL, ZERO_OR_MORE)
-4464 745 if action.option_strings or action.nargs in defaulting_nargs:
-4477 746 help += _(' (default: %(default)s)')
-4484 747 return help
-4493 960 def __init__(self,
-4545 972 if nargs == 0:
-4550 973 raise ValueError('nargs for store actions must be != 0; if you '
-4558 976 if const is not None and nargs != OPTIONAL:
-4562 977 raise ValueError('nargs must be %r to supply const' % OPTIONAL)
-4567 978 super().__init__(
-4572 991 def __call__(self, parser, namespace, values, option_string=None):
-4576 992 setattr(namespace, self.dest, values)
-4581 1060 def __init__(self,
-4633 1072 if nargs == 0:
-4638 1073 raise ValueError('nargs for append actions must be != 0; if arg '
-4646 1076 if const is not None and nargs != OPTIONAL:
-4650 1077 raise ValueError('nargs must be %r to supply const' % OPTIONAL)
-4655 1078 super().__init__(
-4660 1091 def __call__(self, parser, namespace, values, option_string=None):
-4665 1092 items = getattr(namespace, self.dest, None)
-4669 1093 items = _copy_items(items)
-4670 1094 items.append(values)
-4671 1095 setattr(namespace, self.dest, items)
-4676 1154 def __init__(self,
-4744 1156 dest=SUPPRESS,
-4749 1157 default=SUPPRESS,
-4754 1160 super().__init__(
-4759 1168 def __call__(self, parser, namespace, values, option_string=None):
-4766 1169 parser.print_help()
-4767 1170 parser.exit()
-4772 1175 def __init__(self,
-4911 1178 dest=SUPPRESS,
-4916 1179 default=SUPPRESS,
-4921 1182 if help is None:
-4922 1183 help = _("show program's version number and exit")
-4924 1184 super().__init__(
-4926 1190 self.version = version
-4930 1192 def __call__(self, parser, namespace, values, option_string=None):
-4941 1193 version = self.version
-4946 1194 if version is None:
-4947 1195 version = parser.version
-4951 1196 formatter = parser._get_formatter()
-4955 1197 formatter.add_text(version)
-4960 1198 parser._print_message(formatter.format_help(), _sys.stdout)
-4977 1199 parser.exit()
-4986 1213 def __init__(self,
-4994 1217 dest=SUPPRESS,
-4999 1222 self._prog_prefix = prog
-5000 1223 self._parser_class = parser_class
-5002 1224 self._name_parser_map = {}
-5004 1225 self._choices_actions = []
-5006 1226 self._deprecated = set()
-5008 1227 self._color = True
-5010 1229 super().__init__(
-5011 1233 choices=self._name_parser_map,
-5015 1238 def add_parser(self, name, *, deprecated=False, **kwargs) -> "ArgumentParser":
-5029 1240 if kwargs.get('prog') is None:
-5045 1241 kwargs['prog'] = '%s %s' % (self._prog_prefix, name)
-5055 1244 if kwargs.get('color') is None:
-5058 1245 kwargs['color'] = self._color
-5061 1247 aliases = kwargs.pop('aliases', ())
-5067 1249 if name in self._name_parser_map:
-5070 1250 raise ValueError(f'conflicting subparser: {name}')
-5078 1251 for alias in aliases:
-5083 1252 if alias in self._name_parser_map:
-5086 1253 raise ValueError(f'conflicting subparser alias: {alias}')
-5100 1256 if 'help' in kwargs:
-5102 1257 help = kwargs.pop('help')
-5105 1258 choice_action = _ChoicesPseudoAction(name, aliases, help)
-5109 1259 self._choices_actions.append(choice_action)
-5112 1261 choice_action = None
-5116 1264 parser = self._parser_class(**kwargs)
-5121 1265 if choice_action is not None:
-5122 1266 parser._check_help(choice_action)
-5128 1267 self._name_parser_map[name] = parser
-5133 1270 for alias in aliases:
-5137 1271 self._name_parser_map[alias] = parser
-5144 1273 if deprecated:
-5146 1274 self._deprecated.add(name)
-5147 1275 self._deprecated.update(aliases)
-5151 1277 return parser
-5156 1279 def _get_subactions(self):
-5158 1280 return self._choices_actions
-5162 1282 def __call__(self, parser, namespace, values, option_string=None):
-5172 1283 parser_name = values[0]
-5189 1284 arg_strings = values[1:]
-5194 1287 if self.dest is not SUPPRESS:
-5196 1288 setattr(namespace, self.dest, parser_name)
-5200 1291 try:
-5202 1292 subparser = self._name_parser_map[parser_name]
-l 5201 5204
-5207 1294 args = {'parser_name': parser_name,
-5209 1295 'choices': _join(', ', self._name_parser_map)}
-5211 1294 args = {'parser_name': parser_name,
-5212 1295 'choices': _join(', ', self._name_parser_map)}
+3606 582 t.action
+3607 584 + t.reset
+3608 581 return (
+3611 589 def color_option_strings(strings):
+3628 600 if action.nargs == 0:
+3633 601 option_strings = color_option_strings(action.option_strings)
+3639 602 return _join(', ', option_strings)
+3643 607 default = self._get_default_metavar_for_optional(action)
+3646 608 option_strings = color_option_strings(action.option_strings)
+3654 610 f"{t.label}{self._format_args(action, default)}{t.reset}"
+3666 609 args_string = (
+3667 610 f"{t.label}{self._format_args(action, default)}{t.reset}"
+3670 609 args_string = (
+3672 612 return _join(', ', option_strings) + ' ' + args_string
+3681 579 if not action.option_strings:
+3685 614 def _metavar_formatter(self, action, default_metavar):
+3694 615 if action.metavar is not None:
+3706 616 result = action.metavar
+3713 617 elif action.choices is not None:
+3717 618 result = '{%s}' % _join(',', map(str, action.choices))
+3729 620 result = default_metavar
+3735 622 def format(tuple_size):
+3737 627 return format
+g 3742
+3743 627 return format
+3748 629 def _format_args(self, action, default_metavar):
+3762 630 get_metavar = self._metavar_formatter(action, default_metavar)
+3796 631 if action.nargs is None:
+3800 632 result = '%s' % get_metavar(1)
+3827 633 elif action.nargs == OPTIONAL:
+3832 634 result = '[%s]' % get_metavar(1)
+3858 635 elif action.nargs == ZERO_OR_MORE:
+3862 636 metavar = get_metavar(1)
+3868 637 if len(metavar) == 2:
+3870 638 result = '[%s [%s ...]]' % metavar
+3873 640 result = '[%s ...]' % metavar
+3891 641 elif action.nargs == ONE_OR_MORE:
+3896 642 result = '%s [%s ...]' % get_metavar(2)
+3914 643 elif action.nargs == REMAINDER:
+3919 644 result = '...'
+3931 645 elif action.nargs == PARSER:
+3937 646 result = '%s ...' % get_metavar(1)
+3951 647 elif action.nargs == SUPPRESS:
+3956 648 result = ''
+3958 650 try:
+3959 651 formats = ['%s' for _ in range(action.nargs)]
+l 3959 4002
+4004 653 raise ValueError("invalid nargs value") from None
+l 4003 4007
+4009 654 result = _join(' ', formats) % get_metavar(action.nargs)
+4025 655 return result
+4029 657 def _expand_help(self, action):
+4035 658 help_string = self._get_help_string(action)
+4046 659 if '%' not in help_string:
+4048 660 return help_string
+4051 661 params = _attributes(action)
+4054 662 params['prog'] = self._prog
+4062 663 for name in list(params):
+4066 664 value = params[name]
+4071 665 if value is SUPPRESS:
+4073 666 del params[name]
+4077 667 elif hasattr(value, '__name__'):
+4082 668 params[name] = value.__name__
+4090 669 if params.get('choices') is not None:
+4094 670 params['choices'] = _join(', ', map(str, params['choices']))
+4108 671 return help_string % params
+4113 673 def _iter_indented_subactions(self, action):
+4119 683 def _split_lines(self, text, width):
+4124 684 text = self._whitespace_matcher.sub(' ', text).strip()
+4133 687 return _textwrap.wrap(text, width)
+4142 689 def _fill_text(self, text, width, indent):
+4147 690 text = self._whitespace_matcher.sub(' ', text).strip()
+4158 691 return _textwrap.fill(text, width,
+4160 692 initial_indent=indent,
+4161 693 subsequent_indent=indent)
+4162 691 return _textwrap.fill(text, width,
+4163 692 initial_indent=indent,
+4164 693 subsequent_indent=indent)
+4166 691 return _textwrap.fill(text, width,
+4170 695 def _get_help_string(self, action):
+4183 696 return action.help
+4189 698 def _get_default_metavar_for_optional(self, action):
+4196 699 return action.dest.upper()
+4203 701 def _get_default_metavar_for_positional(self, action):
+4216 702 return action.dest
+4222 282 get_invocation = lambda x: self._decolor(self._format_action_invocation(x))
+4236 351 def get_lines(parts, indent, prefix=None):
+4245 352 lines = []
+4252 353 line = []
+4257 354 indent_length = len(indent)
+4259 355 if prefix is not None:
+4261 356 line_len = len(prefix) - 1
+4264 358 line_len = indent_length - 1
+4276 359 for part in parts:
+4280 360 part_len = len(self._decolor(part))
+4287 361 if line_len + 1 + part_len > text_width and line:
+4294 362 lines.append(indent + _join(' ', line))
+4300 363 line = []
+4301 364 line_len = indent_length - 1
+4305 365 line.append(part)
+4307 366 line_len += part_len + 1
+4313 367 if line:
+4316 368 lines.append(indent + _join(' ', line))
+4321 369 if prefix is not None:
+4323 370 lines[0] = lines[0][indent_length:]
+4328 371 return lines
+4332 589 def color_option_strings(strings):
+4344 590 parts = []
+4357 591 for s in strings:
+4364 592 if self._is_long_option(s):
+4368 593 parts.append(f"{t.long_option}{s}{t.reset}")
+4383 595 parts.append(f"{t.short_option}{s}{t.reset}")
+4399 591 for s in strings:
+4400 596 return parts
+4404 622 def format(tuple_size):
+4412 623 if isinstance(result, tuple):
+4414 624 return result
+4417 626 return (result, ) * tuple_size
+4421 623 if isinstance(result, tuple):
+4425 734 def _get_help_string(self, action):
+4434 735 help = action.help
+4440 736 if help is None:
+4441 737 help = ''
+4451 740 '%(default)' not in help
+4453 739 if (
+4454 740 '%(default)' not in help
+4455 741 and action.default is not SUPPRESS
+4460 742 and not action.required
+4465 744 defaulting_nargs = (OPTIONAL, ZERO_OR_MORE)
+4470 745 if action.option_strings or action.nargs in defaulting_nargs:
+4483 746 help += _(' (default: %(default)s)')
+4490 747 return help
+4499 960 def __init__(self,
+4551 972 if nargs == 0:
+4556 973 raise ValueError('nargs for store actions must be != 0; if you '
+4564 976 if const is not None and nargs != OPTIONAL:
+4568 977 raise ValueError('nargs must be %r to supply const' % OPTIONAL)
+4573 978 super().__init__(
+4578 991 def __call__(self, parser, namespace, values, option_string=None):
+4582 992 setattr(namespace, self.dest, values)
+4587 1060 def __init__(self,
+4639 1072 if nargs == 0:
+4644 1073 raise ValueError('nargs for append actions must be != 0; if arg '
+4652 1076 if const is not None and nargs != OPTIONAL:
+4656 1077 raise ValueError('nargs must be %r to supply const' % OPTIONAL)
+4661 1078 super().__init__(
+4666 1091 def __call__(self, parser, namespace, values, option_string=None):
+4671 1092 items = getattr(namespace, self.dest, None)
+4675 1093 items = _copy_items(items)
+4676 1094 items.append(values)
+4677 1095 setattr(namespace, self.dest, items)
+4682 1154 def __init__(self,
+4750 1156 dest=SUPPRESS,
+4755 1157 default=SUPPRESS,
+4760 1160 super().__init__(
+4765 1168 def __call__(self, parser, namespace, values, option_string=None):
+4772 1169 parser.print_help()
+4773 1170 parser.exit()
+4778 1175 def __init__(self,
+4917 1178 dest=SUPPRESS,
+4922 1179 default=SUPPRESS,
+4927 1182 if help is None:
+4928 1183 help = _("show program's version number and exit")
+4930 1184 super().__init__(
+4932 1190 self.version = version
+4936 1192 def __call__(self, parser, namespace, values, option_string=None):
+4947 1193 version = self.version
+4952 1194 if version is None:
+4953 1195 version = parser.version
+4957 1196 formatter = parser._get_formatter()
+4961 1197 formatter.add_text(version)
+4966 1198 parser._print_message(formatter.format_help(), _sys.stdout)
+4983 1199 parser.exit()
+4992 1213 def __init__(self,
+5000 1217 dest=SUPPRESS,
+5005 1222 self._prog_prefix = prog
+5006 1223 self._parser_class = parser_class
+5008 1224 self._name_parser_map = {}
+5010 1225 self._choices_actions = []
+5012 1226 self._deprecated = set()
+5014 1227 self._color = True
+5016 1229 super().__init__(
+5017 1233 choices=self._name_parser_map,
+5021 1238 def add_parser(self, name, *, deprecated=False, **kwargs) -> "ArgumentParser":
+5035 1240 if kwargs.get('prog') is None:
+5051 1241 kwargs['prog'] = '%s %s' % (self._prog_prefix, name)
+5061 1244 if kwargs.get('color') is None:
+5064 1245 kwargs['color'] = self._color
+5067 1247 aliases = kwargs.pop('aliases', ())
+5073 1249 if name in self._name_parser_map:
+5076 1250 raise ValueError(f'conflicting subparser: {name}')
+5084 1251 for alias in aliases:
+5089 1252 if alias in self._name_parser_map:
+5092 1253 raise ValueError(f'conflicting subparser alias: {alias}')
+5106 1256 if 'help' in kwargs:
+5108 1257 help = kwargs.pop('help')
+5111 1258 choice_action = _ChoicesPseudoAction(name, aliases, help)
+5115 1259 self._choices_actions.append(choice_action)
+5118 1261 choice_action = None
+5122 1264 parser = self._parser_class(**kwargs)
+5127 1265 if choice_action is not None:
+5128 1266 parser._check_help(choice_action)
+5134 1267 self._name_parser_map[name] = parser
+5139 1270 for alias in aliases:
+5143 1271 self._name_parser_map[alias] = parser
+5150 1273 if deprecated:
+5152 1274 self._deprecated.add(name)
+5153 1275 self._deprecated.update(aliases)
+5157 1277 return parser
+5162 1279 def _get_subactions(self):
+5164 1280 return self._choices_actions
+5168 1282 def __call__(self, parser, namespace, values, option_string=None):
+5178 1283 parser_name = values[0]
+5195 1284 arg_strings = values[1:]
+5200 1287 if self.dest is not SUPPRESS:
+5202 1288 setattr(namespace, self.dest, parser_name)
+5206 1291 try:
+5208 1292 subparser = self._name_parser_map[parser_name]
+l 5207 5210
 5213 1294 args = {'parser_name': parser_name,
-5215 1296 msg = _('unknown parser %(parser_name)r (choices: %(choices)s)') % args
-5221 1297 raise ArgumentError(self, msg)
-l 5205 5227
-5232 1299 if parser_name in self._deprecated:
-5236 1300 parser._warning(_("command '%(parser_name)s' is deprecated") %
-5240 1301 {'parser_name': parser_name})
+5215 1295 'choices': _join(', ', self._name_parser_map)}
+5217 1294 args = {'parser_name': parser_name,
+5218 1295 'choices': _join(', ', self._name_parser_map)}
+5219 1294 args = {'parser_name': parser_name,
+5221 1296 msg = _('unknown parser %(parser_name)r (choices: %(choices)s)') % args
+5227 1297 raise ArgumentError(self, msg)
+l 5211 5233
+5238 1299 if parser_name in self._deprecated:
 5242 1300 parser._warning(_("command '%(parser_name)s' is deprecated") %
-5243 1301 {'parser_name': parser_name})
-5244 1300 parser._warning(_("command '%(parser_name)s' is deprecated") %
-5251 1310 subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
-5262 1311 for key, value in _attributes(subnamespace).items():
-5273 1312 setattr(namespace, key, value)
-5280 1314 if arg_strings:
-5283 1315 parser._snk_unrecognized.extend(arg_strings)
-5293 1405 def __init__(self,
-5298 1412 self.description = description
-5299 1413 self.argument_default = argument_default
-5300 1414 self.prefix_chars = prefix_chars
-5301 1415 self.conflict_handler = conflict_handler
-5304 1418 self._registries = {}
-5307 1421 self._actions = []
-5309 1422 self._option_string_actions = {}
-5312 1425 self._action_groups = []
-5313 1426 self._mutually_exclusive_groups = []
-5316 1429 self._defaults = {}
-5322 1432 self._negative_number_matcher: _re.Pattern[str] = _re.compile(r'-\.?\d')
-5327 1436 self._has_negative_number_optionals = []
-5329 1439 self.register('action', None, _StoreAction)
-5330 1440 self.register('action', 'store', _StoreAction)
-5332 1441 self.register('action', 'store_const', _StoreConstAction)
-5334 1442 self.register('action', 'store_true', _StoreTrueAction)
-5336 1443 self.register('action', 'store_false', _StoreFalseAction)
-5338 1444 self.register('action', 'append', _AppendAction)
-5340 1445 self.register('action', 'append_const', _AppendConstAction)
-5342 1446 self.register('action', 'count', _CountAction)
-5344 1447 self.register('action', 'help', _HelpAction)
-5346 1448 self.register('action', 'version', _VersionAction)
-5348 1449 self.register('action', 'parsers', _SubParsersAction)
-5350 1450 self.register('action', 'extend', _ExtendAction)
-5353 1453 self._get_handler()
-5357 1459 def register(self, registry_name, value, object):
-5363 1460 registry = self._registries.setdefault(registry_name, {})
-5370 1461 registry[value] = object
-5374 1463 def _registry_get(self, registry_name, value, default=None):
-5381 1464 return self._registries[registry_name].get(value, default)
-5387 1470 def set_defaults(self, **kwargs):
-5397 1471 self._defaults.update(kwargs)
-5406 1475 for action in self._actions:
-5412 1476 if action.dest in kwargs:
-5416 1477 action.default = kwargs[action.dest]
-5449 1475 for action in self._actions:
-5453 1479 def get_default(self, dest):
-5461 1480 for action in self._actions:
-5473 1481 if action.dest == dest and action.default is not None:
-5481 1482 return action.default
-5490 1483 return self._defaults.get(dest, None)
-5495 1490 def add_argument(self, *args, **kwargs):
-5515 1491 """
-5523 1499 chars = self.prefix_chars
-5524 1500 if not args or len(args) == 1 and args[0][0] not in chars:
-5597 1501 if args and 'dest' in kwargs:
-5603 1502 raise TypeError('dest supplied twice for positional argument,'
-5610 1504 kwargs = self._get_positional_kwargs(*args, **kwargs)
-5617 1508 kwargs = self._get_optional_kwargs(*args, **kwargs)
-5630 1511 if 'default' not in kwargs:
-5632 1512 dest = kwargs['dest']
-5637 1513 if dest in self._defaults:
-5640 1514 kwargs['default'] = self._defaults[dest]
-5644 1515 elif self.argument_default is not None:
-5645 1516 kwargs['default'] = self.argument_default
-5650 1519 action_name = kwargs.get('action')
-5652 1520 action_class = self._pop_action_class(kwargs)
-5655 1521 if not callable(action_class):
-5660 1522 raise ValueError(f'unknown action {action_class!r}')
-5666 1523 action = action_class(**kwargs)
-5672 1527 if not action.option_strings and action.nargs == 0:
-5682 1528 raise ValueError(f'action {action_name!r} is not valid for positional arguments')
-5691 1531 type_func = self._registry_get('type', action.type, action.type)
-5699 1532 if not callable(type_func):
-5705 1533 raise TypeError(f'{type_func!r} is not callable')
-5711 1535 if type_func is FileType:
-5714 1536 raise TypeError(f'{type_func!r} is a FileType class object, '
-5728 1540 if hasattr(self, "_get_validation_formatter"):
-5733 1541 formatter = getattr(self, '_get_validation_formatter')()
-5736 1542 try:
-5737 1543 formatter._format_args(action, None)
-l 5737 5741
-5743 1545 raise ValueError("length of metavar tuple does not match nargs")
-l 5742 5745
-5747 1546 self._check_help(action)
-5749 1547 return self._add_action(action)
-5754 1549 def add_argument_group(self, *args, **kwargs) -> "_ArgumentGroup":
-5764 1550 group = _ArgumentGroup(self, *args, **kwargs)
-5774 1551 self._action_groups.append(group)
-5776 1552 return group
-5781 1554 def add_mutually_exclusive_group(self, **kwargs) -> "_MutuallyExclusiveGroup":
-5788 1555 group = _MutuallyExclusiveGroup(self, **kwargs)
-5797 1556 self._mutually_exclusive_groups.append(group)
-5799 1557 return group
-5805 1559 def _add_action(self, action):
-5814 1561 self._check_conflict(action)
-5820 1564 self._actions.append(action)
-5821 1565 action.container = self
-5826 1568 for option_string in action.option_strings:
-5832 1569 self._option_string_actions[option_string] = action
-5841 1572 for option_string in action.option_strings:
-5850 1573 if self._negative_number_matcher.match(option_string):
-5857 1574 if not self._has_negative_number_optionals:
-5859 1575 self._has_negative_number_optionals.append(True)
-5864 1572 for option_string in action.option_strings:
-5866 1578 return action
-5870 1580 def _remove_action(self, action):
-5876 1581 self._actions.remove(action)
-5880 1583 def _add_container_actions(self, container):
-5907 1585 title_group_map = {}
-5931 1586 for group in self._action_groups:
-5939 1587 if group.title in title_group_map:
-5943 1590 msg = f'cannot merge actions - two groups are named {group.title!r}'
-5948 1591 raise ValueError(msg)
-5951 1592 title_group_map[group.title] = group
-5956 1595 group_map = {}
-5971 1596 for group in container._action_groups:
-5983 1600 if group.title not in title_group_map:
-5990 1602 title=group.title,
-5991 1603 description=group.description,
-5995 1604 conflict_handler=group.conflict_handler)
-5998 1601 title_group_map[group.title] = self.add_argument_group(
-5999 1602 title=group.title,
-6000 1603 description=group.description,
+5246 1301 {'parser_name': parser_name})
+5248 1300 parser._warning(_("command '%(parser_name)s' is deprecated") %
+5249 1301 {'parser_name': parser_name})
+5250 1300 parser._warning(_("command '%(parser_name)s' is deprecated") %
+5257 1310 subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
+5268 1311 for key, value in _attributes(subnamespace).items():
+5279 1312 setattr(namespace, key, value)
+5286 1314 if arg_strings:
+5289 1315 parser._snk_unrecognized.extend(arg_strings)
+5299 1405 def __init__(self,
+5304 1412 self.description = description
+5305 1413 self.argument_default = argument_default
+5306 1414 self.prefix_chars = prefix_chars
+5307 1415 self.conflict_handler = conflict_handler
+5310 1418 self._registries = {}
+5313 1421 self._actions = []
+5315 1422 self._option_string_actions = {}
+5318 1425 self._action_groups = []
+5319 1426 self._mutually_exclusive_groups = []
+5322 1429 self._defaults = {}
+5328 1432 self._negative_number_matcher: _re.Pattern[str] = _re.compile(r'-\.?\d')
+5333 1436 self._has_negative_number_optionals = []
+5335 1439 self.register('action', None, _StoreAction)
+5336 1440 self.register('action', 'store', _StoreAction)
+5338 1441 self.register('action', 'store_const', _StoreConstAction)
+5340 1442 self.register('action', 'store_true', _StoreTrueAction)
+5342 1443 self.register('action', 'store_false', _StoreFalseAction)
+5344 1444 self.register('action', 'append', _AppendAction)
+5346 1445 self.register('action', 'append_const', _AppendConstAction)
+5348 1446 self.register('action', 'count', _CountAction)
+5350 1447 self.register('action', 'help', _HelpAction)
+5352 1448 self.register('action', 'version', _VersionAction)
+5354 1449 self.register('action', 'parsers', _SubParsersAction)
+5356 1450 self.register('action', 'extend', _ExtendAction)
+5359 1453 self._get_handler()
+5363 1459 def register(self, registry_name, value, object):
+5369 1460 registry = self._registries.setdefault(registry_name, {})
+5376 1461 registry[value] = object
+5380 1463 def _registry_get(self, registry_name, value, default=None):
+5387 1464 return self._registries[registry_name].get(value, default)
+5393 1470 def set_defaults(self, **kwargs):
+5403 1471 self._defaults.update(kwargs)
+5412 1475 for action in self._actions:
+5418 1476 if action.dest in kwargs:
+5422 1477 action.default = kwargs[action.dest]
+5455 1475 for action in self._actions:
+5459 1479 def get_default(self, dest):
+5467 1480 for action in self._actions:
+5479 1481 if action.dest == dest and action.default is not None:
+5487 1482 return action.default
+5496 1483 return self._defaults.get(dest, None)
+5501 1490 def add_argument(self, *args, **kwargs):
+5521 1491 """
+5529 1499 chars = self.prefix_chars
+5530 1500 if not args or len(args) == 1 and args[0][0] not in chars:
+5603 1501 if args and 'dest' in kwargs:
+5609 1502 raise TypeError('dest supplied twice for positional argument,'
+5616 1504 kwargs = self._get_positional_kwargs(*args, **kwargs)
+5623 1508 kwargs = self._get_optional_kwargs(*args, **kwargs)
+5636 1511 if 'default' not in kwargs:
+5638 1512 dest = kwargs['dest']
+5643 1513 if dest in self._defaults:
+5646 1514 kwargs['default'] = self._defaults[dest]
+5650 1515 elif self.argument_default is not None:
+5651 1516 kwargs['default'] = self.argument_default
+5656 1519 action_name = kwargs.get('action')
+5658 1520 action_class = self._pop_action_class(kwargs)
+5661 1521 if not callable(action_class):
+5666 1522 raise ValueError(f'unknown action {action_class!r}')
+5672 1523 action = action_class(**kwargs)
+5678 1527 if not action.option_strings and action.nargs == 0:
+5688 1528 raise ValueError(f'action {action_name!r} is not valid for positional arguments')
+5697 1531 type_func = self._registry_get('type', action.type, action.type)
+5705 1532 if not callable(type_func):
+5711 1533 raise TypeError(f'{type_func!r} is not callable')
+5717 1535 if type_func is FileType:
+5720 1536 raise TypeError(f'{type_func!r} is a FileType class object, '
+5734 1540 if hasattr(self, "_get_validation_formatter"):
+5739 1541 formatter = getattr(self, '_get_validation_formatter')()
+5742 1542 try:
+5743 1543 formatter._format_args(action, None)
+l 5743 5747
+5749 1545 raise ValueError("length of metavar tuple does not match nargs")
+l 5748 5751
+5753 1546 self._check_help(action)
+5755 1547 return self._add_action(action)
+5760 1549 def add_argument_group(self, *args, **kwargs) -> "_ArgumentGroup":
+5770 1550 group = _ArgumentGroup(self, *args, **kwargs)
+5780 1551 self._action_groups.append(group)
+5782 1552 return group
+5787 1554 def add_mutually_exclusive_group(self, **kwargs) -> "_MutuallyExclusiveGroup":
+5794 1555 group = _MutuallyExclusiveGroup(self, **kwargs)
+5803 1556 self._mutually_exclusive_groups.append(group)
+5805 1557 return group
+5811 1559 def _add_action(self, action):
+5820 1561 self._check_conflict(action)
+5826 1564 self._actions.append(action)
+5827 1565 action.container = self
+5832 1568 for option_string in action.option_strings:
+5838 1569 self._option_string_actions[option_string] = action
+5847 1572 for option_string in action.option_strings:
+5856 1573 if self._negative_number_matcher.match(option_string):
+5863 1574 if not self._has_negative_number_optionals:
+5865 1575 self._has_negative_number_optionals.append(True)
+5870 1572 for option_string in action.option_strings:
+5872 1578 return action
+5876 1580 def _remove_action(self, action):
+5882 1581 self._actions.remove(action)
+5886 1583 def _add_container_actions(self, container):
+5913 1585 title_group_map = {}
+5937 1586 for group in self._action_groups:
+5945 1587 if group.title in title_group_map:
+5949 1590 msg = f'cannot merge actions - two groups are named {group.title!r}'
+5954 1591 raise ValueError(msg)
+5957 1592 title_group_map[group.title] = group
+5962 1595 group_map = {}
+5977 1596 for group in container._action_groups:
+5989 1600 if group.title not in title_group_map:
+5996 1602 title=group.title,
+5997 1603 description=group.description,
 6001 1604 conflict_handler=group.conflict_handler)
-6002 1601 title_group_map[group.title] = self.add_argument_group(
-6012 1607 for action in group._group_actions:
-6018 1608 group_map[action] = title_group_map[group.title]
-6038 1613 for group in container._mutually_exclusive_groups:
-6050 1614 if group._container is container:
-6053 1615 cont = self
-6056 1617 cont = title_group_map[group._container.title]
-6062 1618 mutex_group = cont.add_mutually_exclusive_group(
-6064 1619 required=group.required)
-6066 1618 mutex_group = cont.add_mutually_exclusive_group(
-6068 1619 required=group.required)
-6073 1622 for action in group._group_actions:
-6078 1623 group_map[action] = mutex_group
-6088 1626 for action in container._actions:
-6096 1627 group_map.get(action, self)._add_action(action)
-6103 1626 for action in container._actions:
-6107 1629 def _get_positional_kwargs(self, dest, **kwargs):
-6114 1631 if 'required' in kwargs:
-6122 1632 msg = "'required' is an invalid argument for positionals"
-6124 1633 raise TypeError(msg)
-6127 1637 nargs = kwargs.get('nargs')
-6131 1638 if nargs == 0:
-6134 1639 raise ValueError('nargs for positionals must be != 0')
-6139 1640 if nargs not in [OPTIONAL, ZERO_OR_MORE, REMAINDER, SUPPRESS]:
-6143 1641 kwargs['required'] = True
-6147 1644 return dict(kwargs, dest=dest, option_strings=[])
-6153 1646 def _get_optional_kwargs(self, *args, **kwargs):
-6167 1648 option_strings = []
-6174 1649 long_option_strings = []
-6191 1650 for option_string in args:
-6198 1652 if not option_string[0] in self.prefix_chars:
-6204 1654 f'invalid option string {option_string!r}: '
-6206 1655 f'must start with a character {self.prefix_chars!r}')
-6208 1653 raise ValueError(
-6209 1654 f'invalid option string {option_string!r}: '
-6210 1655 f'must start with a character {self.prefix_chars!r}')
-6213 1658 option_strings.append(option_string)
-6216 1659 if len(option_string) > 1 and option_string[1] in self.prefix_chars:
-6221 1660 long_option_strings.append(option_string)
-6228 1663 dest = kwargs.pop('dest', None)
-6230 1664 if dest is None:
-6235 1665 if long_option_strings:
-6237 1666 dest_option_string = long_option_strings[0]
-6240 1668 dest_option_string = option_strings[0]
-6244 1669 dest = dest_option_string.lstrip(self.prefix_chars)
-6250 1670 if not dest:
-6253 1671 msg = f'dest= is required for options like {option_string!r}'
-6259 1672 raise TypeError(msg)
-6261 1673 dest = dest.replace('-', '_')
-6266 1676 return dict(kwargs, dest=dest, option_strings=option_strings)
-6272 1678 def _pop_action_class(self, kwargs, default=None):
-6277 1679 action = kwargs.pop('action', default)
-6281 1680 return self._registry_get('action', action, action)
-6286 1682 def _get_handler(self):
-6292 1684 handler_func_name = '_handle_conflict_%s' % self.conflict_handler
-6297 1685 try:
-6299 1686 return getattr(self, handler_func_name)
-l 6298 6303
-6306 1688 msg = f'invalid conflict_resolution value: {self.conflict_handler!r}'
-6311 1689 raise ValueError(msg)
-l 6304 6312
-6313 1685 try:
-6319 1691 def _check_conflict(self, action):
-6326 1694 confl_optionals = []
-6342 1695 for option_string in action.option_strings:
-6350 1696 if option_string in self._option_string_actions:
-6352 1697 confl_optional = self._option_string_actions[option_string]
-6354 1698 confl_optionals.append((option_string, confl_optional))
-6364 1701 if confl_optionals:
-6366 1702 conflict_handler = self._get_handler()
-6367 1703 conflict_handler(action, confl_optionals)
-6372 1705 def _handle_conflict_error(self, action, conflicting_actions):
-6376 1706 message = ngettext('conflicting option string: %s',
-6386 1708 len(conflicting_actions))
-6387 1706 message = ngettext('conflicting option string: %s',
-6388 1708 len(conflicting_actions))
-6389 1706 message = ngettext('conflicting option string: %s',
-6394 1709 conflict_string = _join(', ', [option_string
-6409 1712 raise ArgumentError(action, message % conflict_string)
-6419 1714 def _handle_conflict_resolve(self, action, conflicting_actions):
-6430 1717 for option_string, action in conflicting_actions:
-6459 1720 action.option_strings.remove(option_string)
-6463 1721 self._option_string_actions.pop(option_string, None)
-6468 1725 if not action.option_strings:
-6474 1726 action.container._remove_action(action)
-6483 1717 for option_string, action in conflicting_actions:
-6487 1728 def _check_help(self, action):
-6497 1729 if action.help and hasattr(self, "_get_validation_formatter"):
-6513 1730 formatter = getattr(self, '_get_validation_formatter')()
-6516 1731 try:
-6517 1732 formatter._expand_help(action)
-l 6517 6521
-6523 1734 raise ValueError('badly formed help string') from exc
-l 6522 6526
-6539 1825 def __init__(self,
-6548 1830 parents=[],
-6566 1831 formatter_class=HelpFormatter,
-6571 1843 super().__init__(description=description,
-6576 1848 self.prog = _prog_name(prog)
-6579 1849 self.usage = usage
-6581 1850 self.epilog = epilog
-6583 1851 self.formatter_class = formatter_class
-6585 1852 self.fromfile_prefix_chars = fromfile_prefix_chars
-6587 1853 self.add_help = add_help
-6589 1854 self.allow_abbrev = allow_abbrev
-6591 1855 self.exit_on_error = exit_on_error
-6593 1856 self.suggest_on_error = suggest_on_error
-6595 1857 self.color = color
-6598 1860 self._cached_formatter = None
-6601 1862 self._positionals = None
-6603 1863 self._optionals = None
-6605 1864 self._subparsers = None
-6607 1865 self._snk_unrecognized = []
-6610 1866 add_group = self.add_argument_group
-6613 1867 self._positionals = add_group(_('positional arguments'))
-6618 1868 self._optionals = add_group(_('options'))
-6624 1871 self.register('type', None, _identity)
-g 6631
-6632 1871 self.register('type', None, _identity)
-6636 1875 default_prefix = '-' if '-' in prefix_chars else prefix_chars[0]
-6650 1876 if self.add_help:
-6659 1878 default_prefix+'h', default_prefix*2+'help',
-6664 1877 self.add_argument(
+6004 1601 title_group_map[group.title] = self.add_argument_group(
+6005 1602 title=group.title,
+6006 1603 description=group.description,
+6007 1604 conflict_handler=group.conflict_handler)
+6008 1601 title_group_map[group.title] = self.add_argument_group(
+6018 1607 for action in group._group_actions:
+6024 1608 group_map[action] = title_group_map[group.title]
+6044 1613 for group in container._mutually_exclusive_groups:
+6056 1614 if group._container is container:
+6059 1615 cont = self
+6062 1617 cont = title_group_map[group._container.title]
+6068 1618 mutex_group = cont.add_mutually_exclusive_group(
+6070 1619 required=group.required)
+6072 1618 mutex_group = cont.add_mutually_exclusive_group(
+6074 1619 required=group.required)
+6079 1622 for action in group._group_actions:
+6084 1623 group_map[action] = mutex_group
+6094 1626 for action in container._actions:
+6102 1627 group_map.get(action, self)._add_action(action)
+6109 1626 for action in container._actions:
+6113 1629 def _get_positional_kwargs(self, dest, **kwargs):
+6120 1631 if 'required' in kwargs:
+6128 1632 msg = "'required' is an invalid argument for positionals"
+6130 1633 raise TypeError(msg)
+6133 1637 nargs = kwargs.get('nargs')
+6137 1638 if nargs == 0:
+6140 1639 raise ValueError('nargs for positionals must be != 0')
+6145 1640 if nargs not in [OPTIONAL, ZERO_OR_MORE, REMAINDER, SUPPRESS]:
+6149 1641 kwargs['required'] = True
+6153 1644 return dict(kwargs, dest=dest, option_strings=[])
+6159 1646 def _get_optional_kwargs(self, *args, **kwargs):
+6173 1648 option_strings = []
+6180 1649 long_option_strings = []
+6197 1650 for option_string in args:
+6204 1652 if not option_string[0] in self.prefix_chars:
+6210 1654 f'invalid option string {option_string!r}: '
+6212 1655 f'must start with a character {self.prefix_chars!r}')
+6214 1653 raise ValueError(
+6215 1654 f'invalid option string {option_string!r}: '
+6216 1655 f'must start with a character {self.prefix_chars!r}')
+6219 1658 option_strings.append(option_string)
+6222 1659 if len(option_string) > 1 and option_string[1] in self.prefix_chars:
+6227 1660 long_option_strings.append(option_string)
+6234 1663 dest = kwargs.pop('dest', None)
+6236 1664 if dest is None:
+6241 1665 if long_option_strings:
+6243 1666 dest_option_string = long_option_strings[0]
+6246 1668 dest_option_string = option_strings[0]
+6250 1669 dest = dest_option_string.lstrip(self.prefix_chars)
+6256 1670 if not dest:
+6259 1671 msg = f'dest= is required for options like {option_string!r}'
+6265 1672 raise TypeError(msg)
+6267 1673 dest = dest.replace('-', '_')
+6272 1676 return dict(kwargs, dest=dest, option_strings=option_strings)
+6278 1678 def _pop_action_class(self, kwargs, default=None):
+6283 1679 action = kwargs.pop('action', default)
+6287 1680 return self._registry_get('action', action, action)
+6292 1682 def _get_handler(self):
+6298 1684 handler_func_name = '_handle_conflict_%s' % self.conflict_handler
+6303 1685 try:
+6305 1686 return getattr(self, handler_func_name)
+l 6304 6309
+6312 1688 msg = f'invalid conflict_resolution value: {self.conflict_handler!r}'
+6317 1689 raise ValueError(msg)
+l 6310 6318
+6319 1685 try:
+6325 1691 def _check_conflict(self, action):
+6332 1694 confl_optionals = []
+6348 1695 for option_string in action.option_strings:
+6356 1696 if option_string in self._option_string_actions:
+6358 1697 confl_optional = self._option_string_actions[option_string]
+6360 1698 confl_optionals.append((option_string, confl_optional))
+6370 1701 if confl_optionals:
+6372 1702 conflict_handler = self._get_handler()
+6373 1703 conflict_handler(action, confl_optionals)
+6378 1705 def _handle_conflict_error(self, action, conflicting_actions):
+6382 1706 message = ngettext('conflicting option string: %s',
+6392 1708 len(conflicting_actions))
+6393 1706 message = ngettext('conflicting option string: %s',
+6394 1708 len(conflicting_actions))
+6395 1706 message = ngettext('conflicting option string: %s',
+6400 1709 conflict_string = _join(', ', [option_string
+6415 1712 raise ArgumentError(action, message % conflict_string)
+6425 1714 def _handle_conflict_resolve(self, action, conflicting_actions):
+6436 1717 for option_string, action in conflicting_actions:
+6465 1720 action.option_strings.remove(option_string)
+6469 1721 self._option_string_actions.pop(option_string, None)
+6474 1725 if not action.option_strings:
+6480 1726 action.container._remove_action(action)
+6489 1717 for option_string, action in conflicting_actions:
+6493 1728 def _check_help(self, action):
+6503 1729 if action.help and hasattr(self, "_get_validation_formatter"):
+6519 1730 formatter = getattr(self, '_get_validation_formatter')()
+6522 1731 try:
+6523 1732 formatter._expand_help(action)
+l 6523 6527
+6529 1734 raise ValueError('badly formed help string') from exc
+l 6528 6532
+6545 1825 def __init__(self,
+6554 1830 parents=[],
+6572 1831 formatter_class=HelpFormatter,
+6577 1843 super().__init__(description=description,
+6582 1848 self.prog = _prog_name(prog)
+6585 1849 self.usage = usage
+6587 1850 self.epilog = epilog
+6589 1851 self.formatter_class = formatter_class
+6591 1852 self.fromfile_prefix_chars = fromfile_prefix_chars
+6593 1853 self.add_help = add_help
+6595 1854 self.allow_abbrev = allow_abbrev
+6597 1855 self.exit_on_error = exit_on_error
+6599 1856 self.suggest_on_error = suggest_on_error
+6601 1857 self.color = color
+6604 1860 self._cached_formatter = None
+6607 1862 self._positionals = None
+6609 1863 self._optionals = None
+6611 1864 self._subparsers = None
+6613 1865 self._snk_unrecognized = []
+6616 1866 add_group = self.add_argument_group
+6619 1867 self._positionals = add_group(_('positional arguments'))
+6624 1868 self._optionals = add_group(_('options'))
+6630 1871 self.register('type', None, _identity)
+g 6637
+6638 1871 self.register('type', None, _identity)
+6642 1875 default_prefix = '-' if '-' in prefix_chars else prefix_chars[0]
+6656 1876 if self.add_help:
 6665 1878 default_prefix+'h', default_prefix*2+'help',
-6667 1877 self.add_argument(
-6680 1883 for parent in parents:
-6684 1884 if not isinstance(parent, ArgumentParser):
-6686 1885 raise TypeError('parents must be a list of ArgumentParser')
-6689 1886 self._add_container_actions(parent)
-6691 1887 defaults = parent._defaults
-6694 1888 self._defaults.update(defaults)
-6696 1883 for parent in parents:
-6700 1894 def _get_kwargs(self):
-6704 1895 names = [
-6709 1903 return [(name, getattr(self, name)) for name in names]
-6724 1909 def add_subparsers(self, **kwargs) -> "_SubParsersAction":
-6742 1910 if self._subparsers is not None:
-6758 1911 raise ValueError('cannot have multiple subparser arguments')
-6763 1914 kwargs.setdefault('parser_class', type(self))
-6773 1916 if 'title' in kwargs or 'description' in kwargs:
-6781 1917 title = kwargs.pop('title', _('subcommands'))
-6785 1918 description = kwargs.pop('description', None)
-6788 1919 self._subparsers = self.add_argument_group(title, description)
-6796 1921 self._subparsers = self._positionals
-6811 1925 if kwargs.get('prog') is None:
-6815 1927 formatter = self.formatter_class(prog=self.prog)
-6823 1928 formatter._set_color(False)
-6827 1929 positionals = self._get_positional_actions()
-6828 1930 groups = self._mutually_exclusive_groups
-6829 1931 formatter.add_usage(None, positionals, groups, '')
-6835 1932 kwargs['prog'] = formatter.format_help().strip()
-6846 1935 parsers_class = self._pop_action_class(kwargs, 'parsers')
-6849 1936 action = parsers_class(option_strings=[], **kwargs)
-6856 1937 action._color = self.color
-6864 1938 self._check_help(action)
-6866 1939 self._subparsers._add_action(action)
-6872 1942 return action
-6878 1944 def _add_action(self, action):
-6890 1945 if action.option_strings:
-6895 1946 self._optionals._add_action(action)
-6901 1948 self._positionals._add_action(action)
-6906 1949 return action
-6910 1951 def _get_optional_actions(self):
-6915 1952 return [action
-6921 1953 for action in self._actions
-6922 1952 return [action
-6926 1954 if action.option_strings]
-6929 1952 return [action
-6930 1954 if action.option_strings]
-6931 1952 return [action
-6939 1956 def _get_positional_actions(self):
-6944 1957 return [action
-6950 1958 for action in self._actions
-6951 1957 return [action
-6955 1959 if not action.option_strings]
-6958 1957 return [action
-6959 1959 if not action.option_strings]
-6960 1957 return [action
-6968 1965 def parse_args(self, args=None, namespace=None):
-6972 1966 args, argv = self.parse_known_args(args, namespace)
-6989 1967 if argv:
-6992 1968 msg = _('unrecognized arguments: %s') % _join(' ', argv)
-6999 1969 if self.exit_on_error:
-7004 1970 self.error(msg)
-7007 1972 raise ArgumentError(None, msg)
-7015 1973 return args
-7019 1975 def parse_known_args(self, args=None, namespace=None):
-7024 1976 return self._parse_known_args2(args, namespace, intermixed=False)
-7030 1978 def _parse_known_args2(self, args, namespace, intermixed):
-7041 1979 if args is None:
-7049 1981 args = _sys.argv[1:]
-7054 1984 args = list(args)
-7057 1987 if namespace is None:
-7059 1988 namespace = Namespace()
-7070 1991 for action in self._actions:
-7078 1992 if action.dest is not SUPPRESS:
-7085 1993 if not hasattr(namespace, action.dest):
-7093 1994 if action.default is not SUPPRESS:
-7099 1995 setattr(namespace, action.dest, action.default)
-7121 1998 for dest in self._defaults:
-7127 1999 if not hasattr(namespace, dest):
-7132 2000 setattr(namespace, dest, self._defaults[dest])
-7148 2003 if self.exit_on_error:
-7153 2004 try:
-7155 2005 namespace, args = self._parse_known_args(args, namespace, intermixed)
-l 7154 7162
-7164 2007 self.error(str(err))
-l 7163 7166
-7169 2009 namespace, args = self._parse_known_args(args, namespace, intermixed)
-7180 2011 if self._snk_unrecognized:
-7187 2012 args.extend(self._snk_unrecognized)
-7193 2013 self._snk_unrecognized = []
-7197 2014 return namespace, args
-7201 2016 def _parse_known_args(self, arg_strings, namespace, intermixed):
-7244 2018 if self.fromfile_prefix_chars is not None:
-7319 2019 arg_strings = self._read_args_from_files(arg_strings)
-7324 2023 action_conflicts = {}
-7332 2024 for mutex_group in self._mutually_exclusive_groups:
-7336 2025 group_actions = mutex_group._group_actions
-7338 2026 for i, mutex_action in enumerate(mutex_group._group_actions):
-7352 2027 conflicts = action_conflicts.setdefault(mutex_action, [])
-7356 2028 conflicts.extend(group_actions[:i])
-7361 2029 conflicts.extend(group_actions[i + 1:])
-7372 2034 option_string_indices = {}
-7374 2035 arg_string_pattern_parts = []
-7375 2036 arg_strings_iter = iter(arg_strings)
-7377 2037 for i, arg_string in enumerate(arg_strings_iter):
-7420 2040 if arg_string == '--':
-7422 2041 arg_string_pattern_parts.append('-')
-7427 2042 for arg_string in arg_strings_iter:
-7431 2043 arg_string_pattern_parts.append('A')
-7436 2048 option_tuples = self._parse_optional(arg_string)
-7437 2049 if option_tuples is None:
-7438 2050 pattern = 'A'
-7440 2052 option_string_indices[i] = option_tuples
-7441 2053 pattern = 'O'
-7443 2054 arg_string_pattern_parts.append(pattern)
-7450 2057 arg_strings_pattern = _join('', arg_string_pattern_parts)
-7454 2060 seen_actions = set()
-7455 2061 seen_non_default_actions = set()
-7457 2062 warned = set()
-7459 2064 def take_action(action, argument_strings, option_string=None):
-7464 2084 def consume_optional(start_index):
-7468 2185 positionals = self._get_positional_actions()
-7471 2188 def consume_positionals(start_index):
-7476 2221 extras = []
-7477 2222 extras_pattern = []
-7478 2223 start_index = 0
-7483 2224 if option_string_indices:
-7485 2225 max_option_string_index = max(option_string_indices)
-7488 2227 max_option_string_index = -1
-7519 2228 while start_index <= max_option_string_index:
-7524 2231 next_option_string_index = start_index
-7529 2232 while next_option_string_index <= max_option_string_index:
-7536 2233 if next_option_string_index in option_string_indices:
-7539 2234 break
-7541 2235 next_option_string_index += 1
-7554 2236 if not intermixed and start_index != next_option_string_index:
-7559 2237 positionals_end_index = consume_positionals(start_index)
-7567 2241 if positionals_end_index > start_index:
-7569 2242 start_index = positionals_end_index
-7570 2243 continue
-7572 2245 start_index = positionals_end_index
-7582 2249 if start_index not in option_string_indices:
-7584 2250 strings = arg_strings[start_index:next_option_string_index]
-7586 2251 extras.extend(strings)
-7588 2252 extras_pattern.extend(arg_strings_pattern[start_index:next_option_string_index])
-7594 2253 start_index = next_option_string_index
-7598 2256 start_index = consume_optional(start_index)
-7625 2258 if not intermixed:
-7628 2260 stop_index = consume_positionals(start_index)
-7632 2263 extras.extend(arg_strings[stop_index:])
-7639 2265 extras.extend(arg_strings[start_index:])
-7645 2266 extras_pattern.extend(arg_strings_pattern[start_index:])
-7651 2267 extras_pattern = _join('', extras_pattern)
-7654 2268 assert len(extras_pattern) == len(extras)
-7659 2270 arg_strings = [s for s, c in zip(extras, extras_pattern) if c != 'O']
-7676 2271 arg_strings_pattern = extras_pattern.replace('O', '')
-7680 2272 stop_index = consume_positionals(0)
-7682 2274 for i, c in enumerate(extras_pattern):
-7700 2275 if not stop_index:
-7702 2276 break
-7707 2277 if c != 'O':
-7709 2278 stop_index -= 1
-7711 2279 extras[i] = None
-7715 2280 extras = [s for s in extras if s is not None]
-7728 2284 required_actions = []
-7745 2285 for action in self._actions:
-7762 2286 if action not in seen_actions:
-7777 2287 if action.required:
-7782 2288 required_actions.append(_get_action_name(action))
-7794 2294 if (action.default is not None and
-7798 2295 isinstance(action.default, str) and
-7804 2296 hasattr(namespace, action.dest) and
-7813 2297 action.default is getattr(namespace, action.dest)):
-7828 2298 setattr(namespace, action.dest,
-7832 2299 self._get_value(action, action.default))
-7838 2298 setattr(namespace, action.dest,
-7839 2299 self._get_value(action, action.default))
-7859 2301 if required_actions:
-7863 2302 raise ArgumentError(None, _('the following arguments are required: %s') %
-7866 2303 _join(', ', required_actions))
-7868 2302 raise ArgumentError(None, _('the following arguments are required: %s') %
-7869 2303 _join(', ', required_actions))
-7870 2302 raise ArgumentError(None, _('the following arguments are required: %s') %
-7892 2306 for group in self._mutually_exclusive_groups:
-7909 2307 if group.required:
-7913 2308 for action in group._group_actions:
-7932 2309 if action in seen_non_default_actions:
-7934 2310 break
-7939 2308 for action in group._group_actions:
-7940 2314 names = [_get_action_name(action)
-7945 2315 for action in group._group_actions
-7947 2314 names = [_get_action_name(action)
-7948 2315 for action in group._group_actions
-7950 2314 names = [_get_action_name(action)
-7954 2316 if action.help is not SUPPRESS]
-7959 2314 names = [_get_action_name(action)
+6670 1877 self.add_argument(
+6671 1878 default_prefix+'h', default_prefix*2+'help',
+6673 1877 self.add_argument(
+6686 1883 for parent in parents:
+6690 1884 if not isinstance(parent, ArgumentParser):
+6692 1885 raise TypeError('parents must be a list of ArgumentParser')
+6695 1886 self._add_container_actions(parent)
+6697 1887 defaults = parent._defaults
+6700 1888 self._defaults.update(defaults)
+6702 1883 for parent in parents:
+6706 1894 def _get_kwargs(self):
+6710 1895 names = [
+6715 1903 return [(name, getattr(self, name)) for name in names]
+6730 1909 def add_subparsers(self, **kwargs) -> "_SubParsersAction":
+6748 1910 if self._subparsers is not None:
+6764 1911 raise ValueError('cannot have multiple subparser arguments')
+6769 1914 kwargs.setdefault('parser_class', type(self))
+6779 1916 if 'title' in kwargs or 'description' in kwargs:
+6787 1917 title = kwargs.pop('title', _('subcommands'))
+6791 1918 description = kwargs.pop('description', None)
+6794 1919 self._subparsers = self.add_argument_group(title, description)
+6802 1921 self._subparsers = self._positionals
+6817 1925 if kwargs.get('prog') is None:
+6821 1927 formatter = self.formatter_class(prog=self.prog)
+6829 1928 formatter._set_color(False)
+6833 1929 positionals = self._get_positional_actions()
+6834 1930 groups = self._mutually_exclusive_groups
+6835 1931 formatter.add_usage(None, positionals, groups, '')
+6841 1932 kwargs['prog'] = formatter.format_help().strip()
+6852 1935 parsers_class = self._pop_action_class(kwargs, 'parsers')
+6855 1936 action = parsers_class(option_strings=[], **kwargs)
+6862 1937 action._color = self.color
+6870 1938 self._check_help(action)
+6872 1939 self._subparsers._add_action(action)
+6878 1942 return action
+6884 1944 def _add_action(self, action):
+6896 1945 if action.option_strings:
+6901 1946 self._optionals._add_action(action)
+6907 1948 self._positionals._add_action(action)
+6912 1949 return action
+6916 1951 def _get_optional_actions(self):
+6921 1952 return [action
+6927 1953 for action in self._actions
+6928 1952 return [action
+6932 1954 if action.option_strings]
+6935 1952 return [action
+6936 1954 if action.option_strings]
+6937 1952 return [action
+6945 1956 def _get_positional_actions(self):
+6950 1957 return [action
+6956 1958 for action in self._actions
+6957 1957 return [action
+6961 1959 if not action.option_strings]
+6964 1957 return [action
+6965 1959 if not action.option_strings]
+6966 1957 return [action
+6974 1965 def parse_args(self, args=None, namespace=None):
+6978 1966 args, argv = self.parse_known_args(args, namespace)
+6995 1967 if argv:
+6998 1968 msg = _('unrecognized arguments: %s') % _join(' ', argv)
+7005 1969 if self.exit_on_error:
+7010 1970 self.error(msg)
+7013 1972 raise ArgumentError(None, msg)
+7021 1973 return args
+7025 1975 def parse_known_args(self, args=None, namespace=None):
+7030 1976 return self._parse_known_args2(args, namespace, intermixed=False)
+7036 1978 def _parse_known_args2(self, args, namespace, intermixed):
+7047 1979 if args is None:
+7055 1981 args = _sys.argv[1:]
+7060 1984 args = list(args)
+7063 1987 if namespace is None:
+7065 1988 namespace = Namespace()
+7076 1991 for action in self._actions:
+7084 1992 if action.dest is not SUPPRESS:
+7091 1993 if not hasattr(namespace, action.dest):
+7099 1994 if action.default is not SUPPRESS:
+7105 1995 setattr(namespace, action.dest, action.default)
+7127 1998 for dest in self._defaults:
+7133 1999 if not hasattr(namespace, dest):
+7138 2000 setattr(namespace, dest, self._defaults[dest])
+7154 2003 if self.exit_on_error:
+7159 2004 try:
+7161 2005 namespace, args = self._parse_known_args(args, namespace, intermixed)
+l 7160 7168
+7170 2007 self.error(str(err))
+l 7169 7172
+7175 2009 namespace, args = self._parse_known_args(args, namespace, intermixed)
+7186 2011 if self._snk_unrecognized:
+7193 2012 args.extend(self._snk_unrecognized)
+7199 2013 self._snk_unrecognized = []
+7203 2014 return namespace, args
+7207 2016 def _parse_known_args(self, arg_strings, namespace, intermixed):
+7250 2018 if self.fromfile_prefix_chars is not None:
+7325 2019 arg_strings = self._read_args_from_files(arg_strings)
+7330 2023 action_conflicts = {}
+7338 2024 for mutex_group in self._mutually_exclusive_groups:
+7342 2025 group_actions = mutex_group._group_actions
+7344 2026 for i, mutex_action in enumerate(mutex_group._group_actions):
+7358 2027 conflicts = action_conflicts.setdefault(mutex_action, [])
+7362 2028 conflicts.extend(group_actions[:i])
+7367 2029 conflicts.extend(group_actions[i + 1:])
+7378 2034 option_string_indices = {}
+7380 2035 arg_string_pattern_parts = []
+7381 2036 arg_strings_iter = iter(arg_strings)
+7383 2037 for i, arg_string in enumerate(arg_strings_iter):
+7426 2040 if arg_string == '--':
+7428 2041 arg_string_pattern_parts.append('-')
+7433 2042 for arg_string in arg_strings_iter:
+7437 2043 arg_string_pattern_parts.append('A')
+7442 2048 option_tuples = self._parse_optional(arg_string)
+7443 2049 if option_tuples is None:
+7444 2050 pattern = 'A'
+7446 2052 option_string_indices[i] = option_tuples
+7447 2053 pattern = 'O'
+7449 2054 arg_string_pattern_parts.append(pattern)
+7456 2057 arg_strings_pattern = _join('', arg_string_pattern_parts)
+7460 2060 seen_actions = set()
+7461 2061 seen_non_default_actions = set()
+7463 2062 warned = set()
+7465 2064 def take_action(action, argument_strings, option_string=None):
+7470 2084 def consume_optional(start_index):
+7474 2185 positionals = self._get_positional_actions()
+7477 2188 def consume_positionals(start_index):
+7482 2221 extras = []
+7483 2222 extras_pattern = []
+7484 2223 start_index = 0
+7489 2224 if option_string_indices:
+7491 2225 max_option_string_index = max(option_string_indices)
+7494 2227 max_option_string_index = -1
+7525 2228 while start_index <= max_option_string_index:
+7530 2231 next_option_string_index = start_index
+7535 2232 while next_option_string_index <= max_option_string_index:
+7542 2233 if next_option_string_index in option_string_indices:
+7545 2234 break
+7547 2235 next_option_string_index += 1
+7560 2236 if not intermixed and start_index != next_option_string_index:
+7565 2237 positionals_end_index = consume_positionals(start_index)
+7573 2241 if positionals_end_index > start_index:
+7575 2242 start_index = positionals_end_index
+7576 2243 continue
+7578 2245 start_index = positionals_end_index
+7588 2249 if start_index not in option_string_indices:
+7590 2250 strings = arg_strings[start_index:next_option_string_index]
+7592 2251 extras.extend(strings)
+7594 2252 extras_pattern.extend(arg_strings_pattern[start_index:next_option_string_index])
+7600 2253 start_index = next_option_string_index
+7604 2256 start_index = consume_optional(start_index)
+7631 2258 if not intermixed:
+7634 2260 stop_index = consume_positionals(start_index)
+7638 2263 extras.extend(arg_strings[stop_index:])
+7645 2265 extras.extend(arg_strings[start_index:])
+7651 2266 extras_pattern.extend(arg_strings_pattern[start_index:])
+7657 2267 extras_pattern = _join('', extras_pattern)
+7660 2268 assert len(extras_pattern) == len(extras)
+7665 2270 arg_strings = [s for s, c in zip(extras, extras_pattern) if c != 'O']
+7682 2271 arg_strings_pattern = extras_pattern.replace('O', '')
+7686 2272 stop_index = consume_positionals(0)
+7688 2274 for i, c in enumerate(extras_pattern):
+7706 2275 if not stop_index:
+7708 2276 break
+7713 2277 if c != 'O':
+7715 2278 stop_index -= 1
+7717 2279 extras[i] = None
+7721 2280 extras = [s for s in extras if s is not None]
+7734 2284 required_actions = []
+7751 2285 for action in self._actions:
+7768 2286 if action not in seen_actions:
+7783 2287 if action.required:
+7788 2288 required_actions.append(_get_action_name(action))
+7800 2294 if (action.default is not None and
+7804 2295 isinstance(action.default, str) and
+7810 2296 hasattr(namespace, action.dest) and
+7819 2297 action.default is getattr(namespace, action.dest)):
+7834 2298 setattr(namespace, action.dest,
+7838 2299 self._get_value(action, action.default))
+7844 2298 setattr(namespace, action.dest,
+7845 2299 self._get_value(action, action.default))
+7865 2301 if required_actions:
+7869 2302 raise ArgumentError(None, _('the following arguments are required: %s') %
+7872 2303 _join(', ', required_actions))
+7874 2302 raise ArgumentError(None, _('the following arguments are required: %s') %
+7875 2303 _join(', ', required_actions))
+7876 2302 raise ArgumentError(None, _('the following arguments are required: %s') %
+7898 2306 for group in self._mutually_exclusive_groups:
+7915 2307 if group.required:
+7919 2308 for action in group._group_actions:
+7938 2309 if action in seen_non_default_actions:
+7940 2310 break
+7945 2308 for action in group._group_actions:
+7946 2314 names = [_get_action_name(action)
+7951 2315 for action in group._group_actions
+7953 2314 names = [_get_action_name(action)
+7954 2315 for action in group._group_actions
+7956 2314 names = [_get_action_name(action)
 7960 2316 if action.help is not SUPPRESS]
-7964 2314 names = [_get_action_name(action)
-7971 2317 msg = _('one of the arguments %s is required')
-7974 2318 raise ArgumentError(None, msg % _join(' ', names))
-7986 2306 for group in self._mutually_exclusive_groups:
-7988 2321 return namespace, extras
-7992 2323 def _read_args_from_files(self, arg_strings):
-8001 2325 new_arg_strings = []
-8035 2326 for arg_string in arg_strings:
-8057 2329 if not arg_string or arg_string[0] not in self.fromfile_prefix_chars:
-8071 2330 new_arg_strings.append(arg_string)
-8073 2334 try:
-8083 2335 with open(arg_string[1:],
-8102 2338 arg_strings = []
-8107 2339 for arg_line in args_file.read().splitlines():
-8116 2340 for arg in self.convert_arg_line_to_args(arg_line):
-8121 2341 arg_strings.append(arg)
-8128 2342 arg_strings = self._read_args_from_files(arg_strings)
-8131 2343 new_arg_strings.extend(arg_strings)
-l 8099 8133
-l 8074 8134
-8136 2345 raise ArgumentError(None, str(err))
-l 8135 8145
-8150 2348 return new_arg_strings
-8154 2350 def convert_arg_line_to_args(self, arg_line):
-8156 2351 return [arg_line]
-8160 2353 def _match_argument(self, action, arg_strings_pattern):
-8169 2355 nargs_pattern = self._get_nargs_pattern(action)
-8179 2356 match: _re.Match[str] | None = _re.match(str(nargs_pattern), str(arg_strings_pattern))
-8189 2359 if match is None:
-8190 2360 nargs_errors = {
-8196 2365 msg = nargs_errors.get(action.nargs)
-8202 2366 if msg is None:
-8206 2367 msg = ngettext('expected %s argument',
-8208 2369 action.nargs) % action.nargs
-8210 2367 msg = ngettext('expected %s argument',
-8211 2369 action.nargs) % action.nargs
-8215 2367 msg = ngettext('expected %s argument',
-8216 2369 action.nargs) % action.nargs
+7965 2314 names = [_get_action_name(action)
+7966 2316 if action.help is not SUPPRESS]
+7970 2314 names = [_get_action_name(action)
+7977 2317 msg = _('one of the arguments %s is required')
+7980 2318 raise ArgumentError(None, msg % _join(' ', names))
+7992 2306 for group in self._mutually_exclusive_groups:
+7994 2321 return namespace, extras
+7998 2323 def _read_args_from_files(self, arg_strings):
+8008 2325 new_arg_strings = []
+8042 2326 for arg_string in arg_strings:
+8064 2329 if not arg_string or arg_string[0] not in self.fromfile_prefix_chars:
+8078 2330 new_arg_strings.append(arg_string)
+8080 2334 try:
+8090 2335 with open(arg_string[1:],
+8109 2338 arg_strings = []
+8114 2339 for arg_line in args_file.read().splitlines():
+8123 2340 for arg in self.convert_arg_line_to_args(arg_line):
+8128 2341 arg_strings.append(arg)
+8135 2342 arg_strings = self._read_args_from_files(arg_strings)
+8138 2343 new_arg_strings.extend(arg_strings)
+l 8106 8140
+l 8081 8141
+8143 2345 raise ArgumentError(None, str(err))
+l 8142 8152
+8157 2348 return new_arg_strings
+8161 2350 def convert_arg_line_to_args(self, arg_line):
+8163 2351 return [arg_line]
+8167 2353 def _match_argument(self, action, arg_strings_pattern):
+8176 2355 nargs_pattern = self._get_nargs_pattern(action)
+8186 2356 match: _re.Match[str] | None = _re.match(str(nargs_pattern), str(arg_strings_pattern))
+8196 2359 if match is None:
+8197 2360 nargs_errors = {
+8203 2365 msg = nargs_errors.get(action.nargs)
+8209 2366 if msg is None:
+8213 2367 msg = ngettext('expected %s argument',
+8215 2369 action.nargs) % action.nargs
 8217 2367 msg = ngettext('expected %s argument',
-8220 2370 raise ArgumentError(action, msg)
-8229 2373 return len(match.group(1))
-8236 2375 def _match_arguments_partial(self, actions, arg_strings_pattern):
-8240 2378 for i in range(len(actions), 0, -1):
-8264 2379 actions_slice = actions[:i]
-8268 2380 pattern = _join('', [self._get_nargs_pattern(action)
-8281 2382 match: _re.Match[str] | None = _re.match(str(pattern), str(arg_strings_pattern))
-8290 2383 if match is not None:
-8291 2384 result = [len(string) for string in match.groups()]
-8307 2385 if (match.end() < len(arg_strings_pattern)
-8311 2386 and arg_strings_pattern[match.end()] == 'O'):
-8321 2387 while result and not result[-1]:
-8332 2388 del result[-1]
-8336 2389 return result
-8341 2390 return []
-8345 2392 def _parse_optional(self, arg_string):
-8350 2394 if not arg_string:
-8362 2395 return None
-8367 2398 if not arg_string[0] in self.prefix_chars:
-8370 2399 return None
-8376 2402 if arg_string in self._option_string_actions:
-8378 2403 action = self._option_string_actions[arg_string]
-8380 2404 return [(action, arg_string, None, None)]
-8387 2407 if len(arg_string) == 1:
-8389 2408 return None
-8393 2411 option_string, sep, explicit_arg = arg_string.partition('=')
-8405 2412 if sep and option_string in self._option_string_actions:
-8409 2413 action = self._option_string_actions[option_string]
-8411 2414 return [(action, option_string, sep, explicit_arg)]
-8418 2418 option_tuples = self._get_option_tuples(arg_string)
-8422 2420 if option_tuples:
-8424 2421 return option_tuples
-8430 2426 if self._negative_number_matcher.match(arg_string):
-8437 2427 if not self._has_negative_number_optionals:
-8439 2428 return None
-8445 2431 if ' ' in arg_string:
-8447 2432 return None
-8450 2436 return [(None, arg_string, None, None)]
-8455 2438 def _get_option_tuples(self, option_string):
-8466 2439 result = []
-8477 2443 chars = self.prefix_chars
-8478 2444 if option_string[0] in chars and option_string[1] in chars:
-8540 2445 if self.allow_abbrev:
-8546 2446 option_prefix, sep, explicit_arg = option_string.partition('=')
-8557 2447 if not sep:
-8559 2448 sep = explicit_arg = None
-8567 2449 for option_string in self._option_string_actions:
-8574 2450 if option_string.startswith(option_prefix):
-8578 2451 action = self._option_string_actions[option_string]
-8580 2452 tup = action, option_string, sep, explicit_arg
-8583 2453 result.append(tup)
-8586 2449 for option_string in self._option_string_actions:
-8589 2458 elif option_string[0] in chars and option_string[1] not in chars:
-8639 2459 option_prefix, sep, explicit_arg = option_string.partition('=')
-8650 2460 if not sep:
-8652 2461 sep = explicit_arg = None
-8655 2462 short_option_prefix = option_string[:2]
-8657 2463 short_explicit_arg = option_string[2:]
-8669 2465 for option_string in self._option_string_actions:
-8680 2466 if option_string == short_option_prefix:
-8682 2467 action = self._option_string_actions[option_string]
-8684 2468 tup = action, option_string, '', short_explicit_arg
-8687 2469 result.append(tup)
-8693 2470 elif self.allow_abbrev and option_string.startswith(option_prefix):
-8703 2471 action = self._option_string_actions[option_string]
-8705 2472 tup = action, option_string, sep, explicit_arg
-8708 2473 result.append(tup)
-8713 2465 for option_string in self._option_string_actions:
-8716 2477 raise ArgumentError(None, _('unexpected option string: %s') % option_string)
-8728 2480 return result
-8732 2482 def _get_nargs_pattern(self, action):
-8738 2485 nargs = action.nargs
-8744 2487 option = action.option_strings
-8747 2490 if nargs is None:
-8749 2491 nargs_pattern = '([A])' if option else '(-*A-*)'
-8778 2494 elif nargs == OPTIONAL:
-8781 2495 nargs_pattern = '(A?)' if option else '(-*A?-*)'
-8807 2498 elif nargs == ZERO_OR_MORE:
-8810 2499 nargs_pattern = '(A*)' if option else '(-*[A-]*)'
-8832 2502 elif nargs == ONE_OR_MORE:
-8835 2503 nargs_pattern = '(A+)' if option else '(-*A[A-]*)'
-8853 2506 elif nargs == REMAINDER:
-8856 2507 nargs_pattern = '([AO]*)' if option else '(.*)'
-8870 2510 elif nargs == PARSER:
-8873 2511 nargs_pattern = '(A[AO]*)' if option else '(-*A[-AO]*)'
-8883 2514 elif nargs == SUPPRESS:
-8886 2515 nargs_pattern = '()' if option else '(-*)'
-8891 2519 nargs_pattern = '([AO]{%d})' % nargs if option else '((?:-*A){%d}-*)' % nargs
-8911 2522 return nargs_pattern
-8915 2528 def parse_intermixed_args(self, args=None, namespace=None):
-8919 2529 args, argv = self.parse_known_intermixed_args(args, namespace)
-8937 2530 if argv:
-8940 2531 msg = _('unrecognized arguments: %s') % _join(' ', argv)
-8947 2532 if self.exit_on_error:
-8952 2533 self.error(msg)
-8955 2535 raise ArgumentError(None, msg)
-8963 2536 return args
-8967 2538 def parse_known_intermixed_args(self, args=None, namespace=None):
-8974 2547 positionals = self._get_positional_actions()
-8982 2548 a = [action for action in positionals
-8990 2549 if action.nargs in [PARSER, REMAINDER]]
-8995 2548 a = [action for action in positionals
-8996 2549 if action.nargs in [PARSER, REMAINDER]]
-8997 2548 a = [action for action in positionals
-9005 2550 if a:
-9009 2551 raise TypeError('parse_intermixed_args: positional arg'
-9011 2552 ' with nargs=%s'%a[0].nargs)
-9015 2551 raise TypeError('parse_intermixed_args: positional arg'
-9016 2552 ' with nargs=%s'%a[0].nargs)
-9017 2551 raise TypeError('parse_intermixed_args: positional arg'
-9021 2554 return self._parse_known_args2(args, namespace, intermixed=True)
-9027 2560 def _get_values(self, action, arg_strings):
-9043 2562 if not arg_strings and action.nargs == OPTIONAL:
-9105 2563 if action.option_strings:
-9109 2564 value = action.const
-9112 2566 value = action.default
-9117 2567 if isinstance(value, str) and value is not SUPPRESS:
-9120 2568 value = self._get_value(action, value)
-9155 2572 elif (not arg_strings and action.nargs == ZERO_OR_MORE and
-9164 2573 not action.option_strings):
-9171 2572 elif (not arg_strings and action.nargs == ZERO_OR_MORE and
-9176 2574 if action.default is not None:
-9179 2575 value = action.default
-9182 2577 value = []
-9208 2580 elif len(arg_strings) == 1 and action.nargs in [None, OPTIONAL]:
-9221 2581 arg_string, = arg_strings
-9225 2582 value = self._get_value(action, arg_string)
-9226 2583 self._check_value(action, value)
-9245 2586 elif action.nargs == REMAINDER:
-9249 2587 value = [self._get_value(action, v) for v in arg_strings]
-9273 2590 elif action.nargs == PARSER:
-9278 2591 value = [self._get_value(action, v) for v in arg_strings]
-9289 2592 self._check_value(action, value[0])
-9300 2595 elif action.nargs == SUPPRESS:
-9305 2596 value = SUPPRESS
-9307 2600 value = [self._get_value(action, v) for v in arg_strings]
-9320 2601 for v in value:
-9324 2602 self._check_value(action, v)
-9326 2601 for v in value:
-9334 2605 return value
-9338 2607 def _get_value(self, action, arg_string):
-9346 2608 type_func = self._registry_get('type', action.type, action.type)
-9364 2609 if not callable(type_func):
-9369 2610 raise TypeError(f'{type_func!r} is not callable')
-9375 2613 try:
-9377 2614 result = type_func(arg_string)
-l 9376 9379
-9381 2618 msg = str(err)
-9384 2619 raise ArgumentError(action, msg)
-l 9380 9390
-9392 2623 name = getattr(action.type, '__name__', repr(action.type))
-9403 2624 args = {'type': name, 'value': arg_string}
-9407 2625 msg = _('invalid %(type)s value: %(value)r')
-9410 2626 raise ArgumentError(action, msg % args)
-l 9391 9417
-9419 2629 return result
-9423 2631 def _check_value(self, action, value):
-9431 2633 choices = action.choices
-9443 2634 if choices is None:
-9444 2635 return
-9447 2637 if isinstance(choices, str):
-9448 2638 choices = iter(choices)
-9465 2640 if value not in choices:
-9469 2641 args = {'value': str(value),
-9473 2642 'choices': _join(', ', [repr(str(choice)) for choice in action.choices])}
-9487 2641 args = {'value': str(value),
-9488 2642 'choices': _join(', ', [repr(str(choice)) for choice in action.choices])}
-9489 2643 msg = _('invalid choice: %(value)r (choose from %(choices)s)')
-9499 2645 if self.suggest_on_error and isinstance(value, str):
-9511 2646 if all(isinstance(choice, str) for choice in action.choices):
-l 9514 9526
-l 9527 9533
-9536 2647 suggestions = _difflib.get_close_matches(value, action.choices, 1)
-9549 2648 if suggestions:
-9552 2649 args['closest'] = suggestions[0]
-9555 2650 msg = _('invalid choice: %(value)r, maybe you meant %(closest)r? '
-9569 2653 raise ArgumentError(action, msg % args)
-9580 2659 def format_usage(self) -> str:
-9587 2660 formatter = self._get_formatter()
-9591 2661 formatter.add_usage(self.usage, self._actions,
-9597 2662 self._mutually_exclusive_groups)
-9599 2663 return formatter.format_help()
-9611 2665 def format_help(self) -> str:
-9632 2666 formatter = self._get_formatter()
-9641 2669 formatter.add_usage(self.usage, self._actions,
-9647 2670 self._mutually_exclusive_groups)
-9650 2673 formatter.add_text(self.description)
-9662 2676 for action_group in self._action_groups:
-9667 2677 formatter.start_section(action_group.title)
-9675 2678 formatter.add_text(action_group.description)
-9686 2679 formatter.add_arguments(action_group._group_actions)
-9694 2680 formatter.end_section()
-10022 2683 formatter.add_text(self.epilog)
-10033 2686 return formatter.format_help()
-10045 2688 def _get_formatter(self):
-10051 2689 formatter = self.formatter_class(prog=self.prog)
-10062 2690 formatter._set_color(self.color)
-10071 2691 return formatter
-10075 2693 def _get_validation_formatter(self):
-10089 2696 if self._cached_formatter is None:
-10094 2697 self._cached_formatter = self._get_formatter()
-10099 2698 return self._cached_formatter
-10106 2704 def print_usage(self, file=None):
-10110 2705 if file is None:
-10112 2706 file = _sys.stdout
-10116 2707 self._print_message(self.format_usage(), file)
-10121 2709 def print_help(self, file=None):
-10125 2710 if file is None:
-10127 2711 file = _sys.stdout
-10131 2712 self._print_message(self.format_help(), file)
-10136 2714 def _print_message(self, message, file=None):
-10156 2715 if message:
-10159 2716 file = file or _sys.stderr
-10166 2717 try:
-10167 2718 file.write(message)
-l 10167 10168
-l 10169 10169
-10174 2726 def exit(self, status=0, message=None):
-10182 2727 if message:
-10185 2728 self._print_message(message, _sys.stderr)
-10190 2729 _sys.exit(int(status))
-10195 2731 def error(self, message):
-10199 2732 """error(message: string)
-10203 2740 self.print_usage(_sys.stderr)
-10207 2741 args = {'prog': self.prog, 'message': message}
-10213 2742 self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
-10220 2744 def _warning(self, message):
-10224 2745 args = {'prog': self.prog, 'message': message}
-10234 2746 self._print_message(_('%(prog)s: warning: %(message)s\n') % args, _sys.stderr)
-10242 2064 def take_action(action, argument_strings, option_string=None):
-10250 2065 seen_actions.add(action)
-10258 2066 argument_values = self._get_values(action, argument_strings)
-10268 2070 if action.option_strings or argument_strings:
-10277 2071 seen_non_default_actions.add(action)
-10284 2072 for conflict_action in action_conflicts.get(action, []):
-10293 2073 if conflict_action in seen_non_default_actions:
-10296 2074 msg = _('not allowed with argument %s')
-10297 2075 action_name = _get_action_name(conflict_action)
-10300 2076 raise ArgumentError(action, msg % action_name)
-10314 2080 if argument_values is not SUPPRESS:
-10316 2081 action(self, namespace, argument_values, option_string)
-10322 2084 def consume_optional(start_index):
-10339 2087 option_tuples = option_string_indices[start_index]
-10390 2089 if len(option_tuples) > 1:
-10394 2090 options = _join(', ', [option_string
-10411 2092 args = {'option': arg_strings[start_index], 'matches': options}
-10416 2093 msg = _('ambiguous option: %(option)s could match %(matches)s')
-10419 2094 raise ArgumentError(None, msg % args)
-10430 2096 action, option_string, sep, explicit_arg = option_tuples[0]
-10440 2100 match_argument = self._match_argument
-10442 2101 action_tuples = []
-10443 2102 while True:
-10444 2105 if action is None:
-10446 2106 extras.append(arg_strings[start_index])
-10452 2107 extras_pattern.append('O')
-10457 2108 return start_index + 1
-10461 2112 if explicit_arg is not None:
-10462 2113 arg_count = match_argument(action, 'A')
-10465 2118 chars = self.prefix_chars
-10506 2120 arg_count == 0
-10507 2119 if (
-10508 2120 arg_count == 0
-10509 2119 if (
-10510 2121 and option_string[1] not in chars
-10515 2119 if (
-10516 2122 and explicit_arg != ''
-10520 2119 if (
-10524 2124 if sep or explicit_arg[0] in chars:
-10532 2125 msg = _('ignored explicit argument %r')
-10534 2126 raise ArgumentError(action, msg % explicit_arg)
-10542 2127 action_tuples.append((action, [], option_string))
-10546 2128 char = option_string[0]
-10549 2129 option_string = char + explicit_arg[0]
-10552 2130 optionals_map = self._option_string_actions
-10568 2131 if option_string in optionals_map:
-10570 2132 action = optionals_map[option_string]
-10572 2133 explicit_arg = explicit_arg[1:]
-10581 2134 if not explicit_arg:
-10583 2135 sep = explicit_arg = None
-10591 2136 elif explicit_arg[0] == '=':
-10596 2137 sep = '='
-10597 2138 explicit_arg = explicit_arg[1:]
-10600 2140 sep = ''
-10605 2142 extras.append(char + explicit_arg)
-10612 2143 extras_pattern.append('O')
-10616 2144 stop = start_index + 1
-10618 2145 break
-10632 2148 elif arg_count == 1:
-10634 2149 stop = start_index + 1
-10636 2150 args = [explicit_arg]
-10637 2151 action_tuples.append((action, args, option_string))
-10640 2152 break
-10642 2157 msg = _('ignored explicit argument %r')
-10644 2158 raise ArgumentError(action, msg % explicit_arg)
-10654 2164 start = start_index + 1
-10655 2165 selected_patterns = arg_strings_pattern[start:]
-10657 2166 arg_count = match_argument(action, selected_patterns)
-10659 2167 stop = start + arg_count
-10660 2168 args = arg_strings[start:stop]
-10662 2169 action_tuples.append((action, args, option_string))
-10665 2170 break
-10670 2174 assert action_tuples
-10681 2175 for action, args, option_string in action_tuples:
-10696 2176 if action.deprecated and option_string not in warned:
-10704 2177 self._warning(_("option '%(option)s' is deprecated") %
-10706 2178 {'option': option_string})
-10709 2177 self._warning(_("option '%(option)s' is deprecated") %
-10710 2178 {'option': option_string})
+8218 2369 action.nargs) % action.nargs
+8222 2367 msg = ngettext('expected %s argument',
+8223 2369 action.nargs) % action.nargs
+8224 2367 msg = ngettext('expected %s argument',
+8227 2370 raise ArgumentError(action, msg)
+8236 2373 return len(match.group(1))
+8243 2375 def _match_arguments_partial(self, actions, arg_strings_pattern):
+8247 2378 for i in range(len(actions), 0, -1):
+8271 2379 actions_slice = actions[:i]
+8275 2380 pattern = _join('', [self._get_nargs_pattern(action)
+8288 2382 match: _re.Match[str] | None = _re.match(str(pattern), str(arg_strings_pattern))
+8297 2383 if match is not None:
+8298 2384 result = [len(string) for string in match.groups()]
+8314 2385 if (match.end() < len(arg_strings_pattern)
+8318 2386 and arg_strings_pattern[match.end()] == 'O'):
+8328 2387 while result and not result[-1]:
+8339 2388 del result[-1]
+8343 2389 return result
+8348 2390 return []
+8352 2392 def _parse_optional(self, arg_string):
+8357 2394 if not arg_string:
+8369 2395 return None
+8374 2398 if not arg_string[0] in self.prefix_chars:
+8377 2399 return None
+8383 2402 if arg_string in self._option_string_actions:
+8385 2403 action = self._option_string_actions[arg_string]
+8387 2404 return [(action, arg_string, None, None)]
+8394 2407 if len(arg_string) == 1:
+8396 2408 return None
+8400 2411 option_string, sep, explicit_arg = arg_string.partition('=')
+8412 2412 if sep and option_string in self._option_string_actions:
+8416 2413 action = self._option_string_actions[option_string]
+8418 2414 return [(action, option_string, sep, explicit_arg)]
+8425 2418 option_tuples = self._get_option_tuples(arg_string)
+8429 2420 if option_tuples:
+8431 2421 return option_tuples
+8437 2426 if self._negative_number_matcher.match(arg_string):
+8444 2427 if not self._has_negative_number_optionals:
+8446 2428 return None
+8452 2431 if ' ' in arg_string:
+8454 2432 return None
+8457 2436 return [(None, arg_string, None, None)]
+8462 2438 def _get_option_tuples(self, option_string):
+8473 2439 result = []
+8484 2443 chars = self.prefix_chars
+8485 2444 if option_string[0] in chars and option_string[1] in chars:
+8547 2445 if self.allow_abbrev:
+8553 2446 option_prefix, sep, explicit_arg = option_string.partition('=')
+8564 2447 if not sep:
+8566 2448 sep = explicit_arg = None
+8574 2449 for option_string in self._option_string_actions:
+8581 2450 if option_string.startswith(option_prefix):
+8585 2451 action = self._option_string_actions[option_string]
+8587 2452 tup = action, option_string, sep, explicit_arg
+8590 2453 result.append(tup)
+8593 2449 for option_string in self._option_string_actions:
+8596 2458 elif option_string[0] in chars and option_string[1] not in chars:
+8646 2459 option_prefix, sep, explicit_arg = option_string.partition('=')
+8657 2460 if not sep:
+8659 2461 sep = explicit_arg = None
+8662 2462 short_option_prefix = option_string[:2]
+8664 2463 short_explicit_arg = option_string[2:]
+8676 2465 for option_string in self._option_string_actions:
+8687 2466 if option_string == short_option_prefix:
+8689 2467 action = self._option_string_actions[option_string]
+8691 2468 tup = action, option_string, '', short_explicit_arg
+8694 2469 result.append(tup)
+8700 2470 elif self.allow_abbrev and option_string.startswith(option_prefix):
+8710 2471 action = self._option_string_actions[option_string]
+8712 2472 tup = action, option_string, sep, explicit_arg
+8715 2473 result.append(tup)
+8720 2465 for option_string in self._option_string_actions:
+8723 2477 raise ArgumentError(None, _('unexpected option string: %s') % option_string)
+8735 2480 return result
+8739 2482 def _get_nargs_pattern(self, action):
+8745 2485 nargs = action.nargs
+8751 2487 option = action.option_strings
+8754 2490 if nargs is None:
+8756 2491 nargs_pattern = '([A])' if option else '(-*A-*)'
+8785 2494 elif nargs == OPTIONAL:
+8788 2495 nargs_pattern = '(A?)' if option else '(-*A?-*)'
+8814 2498 elif nargs == ZERO_OR_MORE:
+8817 2499 nargs_pattern = '(A*)' if option else '(-*[A-]*)'
+8839 2502 elif nargs == ONE_OR_MORE:
+8842 2503 nargs_pattern = '(A+)' if option else '(-*A[A-]*)'
+8860 2506 elif nargs == REMAINDER:
+8863 2507 nargs_pattern = '([AO]*)' if option else '(.*)'
+8877 2510 elif nargs == PARSER:
+8880 2511 nargs_pattern = '(A[AO]*)' if option else '(-*A[-AO]*)'
+8890 2514 elif nargs == SUPPRESS:
+8893 2515 nargs_pattern = '()' if option else '(-*)'
+8898 2519 nargs_pattern = '([AO]{%d})' % nargs if option else '((?:-*A){%d}-*)' % nargs
+8918 2522 return nargs_pattern
+8922 2528 def parse_intermixed_args(self, args=None, namespace=None):
+8926 2529 args, argv = self.parse_known_intermixed_args(args, namespace)
+8944 2530 if argv:
+8947 2531 msg = _('unrecognized arguments: %s') % _join(' ', argv)
+8954 2532 if self.exit_on_error:
+8959 2533 self.error(msg)
+8962 2535 raise ArgumentError(None, msg)
+8970 2536 return args
+8974 2538 def parse_known_intermixed_args(self, args=None, namespace=None):
+8981 2547 positionals = self._get_positional_actions()
+8989 2548 a = [action for action in positionals
+8997 2549 if action.nargs in [PARSER, REMAINDER]]
+9002 2548 a = [action for action in positionals
+9003 2549 if action.nargs in [PARSER, REMAINDER]]
+9004 2548 a = [action for action in positionals
+9012 2550 if a:
+9016 2551 raise TypeError('parse_intermixed_args: positional arg'
+9018 2552 ' with nargs=%s'%a[0].nargs)
+9022 2551 raise TypeError('parse_intermixed_args: positional arg'
+9023 2552 ' with nargs=%s'%a[0].nargs)
+9024 2551 raise TypeError('parse_intermixed_args: positional arg'
+9028 2554 return self._parse_known_args2(args, namespace, intermixed=True)
+9034 2560 def _get_values(self, action, arg_strings):
+9050 2562 if not arg_strings and action.nargs == OPTIONAL:
+9112 2563 if action.option_strings:
+9116 2564 value = action.const
+9119 2566 value = action.default
+9124 2567 if isinstance(value, str) and value is not SUPPRESS:
+9127 2568 value = self._get_value(action, value)
+9162 2572 elif (not arg_strings and action.nargs == ZERO_OR_MORE and
+9171 2573 not action.option_strings):
+9178 2572 elif (not arg_strings and action.nargs == ZERO_OR_MORE and
+9183 2574 if action.default is not None:
+9186 2575 value = action.default
+9189 2577 value = []
+9215 2580 elif len(arg_strings) == 1 and action.nargs in [None, OPTIONAL]:
+9228 2581 arg_string, = arg_strings
+9232 2582 value = self._get_value(action, arg_string)
+9233 2583 self._check_value(action, value)
+9252 2586 elif action.nargs == REMAINDER:
+9256 2587 value = [self._get_value(action, v) for v in arg_strings]
+9280 2590 elif action.nargs == PARSER:
+9285 2591 value = [self._get_value(action, v) for v in arg_strings]
+9296 2592 self._check_value(action, value[0])
+9307 2595 elif action.nargs == SUPPRESS:
+9312 2596 value = SUPPRESS
+9314 2600 value = [self._get_value(action, v) for v in arg_strings]
+9327 2601 for v in value:
+9331 2602 self._check_value(action, v)
+9333 2601 for v in value:
+9341 2605 return value
+9345 2607 def _get_value(self, action, arg_string):
+9353 2608 type_func = self._registry_get('type', action.type, action.type)
+9371 2609 if not callable(type_func):
+9376 2610 raise TypeError(f'{type_func!r} is not callable')
+9382 2613 try:
+9384 2614 result = type_func(arg_string)
+l 9383 9386
+9388 2618 msg = str(err)
+9391 2619 raise ArgumentError(action, msg)
+l 9387 9397
+9399 2623 name = getattr(action.type, '__name__', repr(action.type))
+9410 2624 args = {'type': name, 'value': arg_string}
+9414 2625 msg = _('invalid %(type)s value: %(value)r')
+9417 2626 raise ArgumentError(action, msg % args)
+l 9398 9424
+9426 2629 return result
+9430 2631 def _check_value(self, action, value):
+9438 2633 choices = action.choices
+9450 2634 if choices is None:
+9451 2635 return
+9454 2637 if isinstance(choices, str):
+9455 2638 choices = iter(choices)
+9472 2640 if value not in choices:
+9476 2641 args = {'value': str(value),
+9480 2642 'choices': _join(', ', [repr(str(choice)) for choice in action.choices])}
+9494 2641 args = {'value': str(value),
+9495 2642 'choices': _join(', ', [repr(str(choice)) for choice in action.choices])}
+9496 2643 msg = _('invalid choice: %(value)r (choose from %(choices)s)')
+9506 2645 if self.suggest_on_error and isinstance(value, str):
+9518 2646 if all(isinstance(choice, str) for choice in action.choices):
+l 9521 9533
+l 9534 9540
+9543 2647 suggestions = _difflib.get_close_matches(value, action.choices, 1)
+9556 2648 if suggestions:
+9559 2649 args['closest'] = suggestions[0]
+9562 2650 msg = _('invalid choice: %(value)r, maybe you meant %(closest)r? '
+9576 2653 raise ArgumentError(action, msg % args)
+9587 2659 def format_usage(self) -> str:
+9594 2660 formatter = self._get_formatter()
+9598 2661 formatter.add_usage(self.usage, self._actions,
+9604 2662 self._mutually_exclusive_groups)
+9606 2663 return formatter.format_help()
+9618 2665 def format_help(self) -> str:
+9639 2666 formatter = self._get_formatter()
+9648 2669 formatter.add_usage(self.usage, self._actions,
+9654 2670 self._mutually_exclusive_groups)
+9657 2673 formatter.add_text(self.description)
+9669 2676 for action_group in self._action_groups:
+9674 2677 formatter.start_section(action_group.title)
+9682 2678 formatter.add_text(action_group.description)
+9693 2679 formatter.add_arguments(action_group._group_actions)
+9701 2680 formatter.end_section()
+10029 2683 formatter.add_text(self.epilog)
+10040 2686 return formatter.format_help()
+10052 2688 def _get_formatter(self):
+10058 2689 formatter = self.formatter_class(prog=self.prog)
+10069 2690 formatter._set_color(self.color)
+10078 2691 return formatter
+10082 2693 def _get_validation_formatter(self):
+10096 2696 if self._cached_formatter is None:
+10101 2697 self._cached_formatter = self._get_formatter()
+10106 2698 return self._cached_formatter
+10113 2704 def print_usage(self, file=None):
+10117 2705 if file is None:
+10119 2706 file = _sys.stdout
+10123 2707 self._print_message(self.format_usage(), file)
+10128 2709 def print_help(self, file=None):
+10132 2710 if file is None:
+10134 2711 file = _sys.stdout
+10138 2712 self._print_message(self.format_help(), file)
+10143 2714 def _print_message(self, message, file=None):
+10163 2715 if message:
+10166 2716 file = file or _sys.stderr
+10173 2717 try:
+10174 2718 file.write(message)
+l 10174 10175
+l 10176 10176
+10181 2726 def exit(self, status=0, message=None):
+10189 2727 if message:
+10192 2728 self._print_message(message, _sys.stderr)
+10197 2729 _sys.exit(int(status))
+10202 2731 def error(self, message):
+10206 2732 """error(message: string)
+10210 2740 self.print_usage(_sys.stderr)
+10214 2741 args = {'prog': self.prog, 'message': message}
+10220 2742 self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+10227 2744 def _warning(self, message):
+10231 2745 args = {'prog': self.prog, 'message': message}
+10241 2746 self._print_message(_('%(prog)s: warning: %(message)s\n') % args, _sys.stderr)
+10249 2064 def take_action(action, argument_strings, option_string=None):
+10257 2065 seen_actions.add(action)
+10265 2066 argument_values = self._get_values(action, argument_strings)
+10275 2070 if action.option_strings or argument_strings:
+10284 2071 seen_non_default_actions.add(action)
+10291 2072 for conflict_action in action_conflicts.get(action, []):
+10300 2073 if conflict_action in seen_non_default_actions:
+10303 2074 msg = _('not allowed with argument %s')
+10304 2075 action_name = _get_action_name(conflict_action)
+10307 2076 raise ArgumentError(action, msg % action_name)
+10321 2080 if argument_values is not SUPPRESS:
+10323 2081 action(self, namespace, argument_values, option_string)
+10329 2084 def consume_optional(start_index):
+10346 2087 option_tuples = option_string_indices[start_index]
+10397 2089 if len(option_tuples) > 1:
+10401 2090 options = _join(', ', [option_string
+10418 2092 args = {'option': arg_strings[start_index], 'matches': options}
+10423 2093 msg = _('ambiguous option: %(option)s could match %(matches)s')
+10426 2094 raise ArgumentError(None, msg % args)
+10437 2096 action, option_string, sep, explicit_arg = option_tuples[0]
+10447 2100 match_argument = self._match_argument
+10449 2101 action_tuples = []
+10450 2102 while True:
+10451 2105 if action is None:
+10453 2106 extras.append(arg_strings[start_index])
+10459 2107 extras_pattern.append('O')
+10464 2108 return start_index + 1
+10468 2112 if explicit_arg is not None:
+10469 2113 arg_count = match_argument(action, 'A')
+10472 2118 chars = self.prefix_chars
+10513 2120 arg_count == 0
+10514 2119 if (
+10515 2120 arg_count == 0
+10516 2119 if (
+10517 2121 and option_string[1] not in chars
+10522 2119 if (
+10523 2122 and explicit_arg != ''
+10527 2119 if (
+10531 2124 if sep or explicit_arg[0] in chars:
+10539 2125 msg = _('ignored explicit argument %r')
+10541 2126 raise ArgumentError(action, msg % explicit_arg)
+10549 2127 action_tuples.append((action, [], option_string))
+10553 2128 char = option_string[0]
+10556 2129 option_string = char + explicit_arg[0]
+10559 2130 optionals_map = self._option_string_actions
+10575 2131 if option_string in optionals_map:
+10577 2132 action = optionals_map[option_string]
+10579 2133 explicit_arg = explicit_arg[1:]
+10588 2134 if not explicit_arg:
+10590 2135 sep = explicit_arg = None
+10598 2136 elif explicit_arg[0] == '=':
+10603 2137 sep = '='
+10604 2138 explicit_arg = explicit_arg[1:]
+10607 2140 sep = ''
+10612 2142 extras.append(char + explicit_arg)
+10619 2143 extras_pattern.append('O')
+10623 2144 stop = start_index + 1
+10625 2145 break
+10639 2148 elif arg_count == 1:
+10641 2149 stop = start_index + 1
+10643 2150 args = [explicit_arg]
+10644 2151 action_tuples.append((action, args, option_string))
+10647 2152 break
+10649 2157 msg = _('ignored explicit argument %r')
+10651 2158 raise ArgumentError(action, msg % explicit_arg)
+10661 2164 start = start_index + 1
+10662 2165 selected_patterns = arg_strings_pattern[start:]
+10664 2166 arg_count = match_argument(action, selected_patterns)
+10666 2167 stop = start + arg_count
+10667 2168 args = arg_strings[start:stop]
+10669 2169 action_tuples.append((action, args, option_string))
+10672 2170 break
+10677 2174 assert action_tuples
+10688 2175 for action, args, option_string in action_tuples:
+10703 2176 if action.deprecated and option_string not in warned:
 10711 2177 self._warning(_("option '%(option)s' is deprecated") %
-10712 2179 warned.add(option_string)
-10716 2180 take_action(action, args, option_string)
-10718 2175 for action, args, option_string in action_tuples:
-10719 2181 return stop
-10723 2188 def consume_positionals(start_index):
-10740 2190 match_partial = self._match_arguments_partial
-10754 2191 selected_pattern = arg_strings_pattern[start_index:]
-10756 2192 arg_counts = match_partial(positionals, selected_pattern)
-10777 2196 for action, arg_count in zip(positionals, arg_counts):
-10788 2197 args = arg_strings[start_index: start_index + arg_count]
-10800 2199 if action.nargs == PARSER:
-10807 2200 if arg_strings_pattern[start_index] == '-':
-10812 2201 assert args[0] == '--'
-10819 2202 args.remove('--')
-10826 2203 elif action.nargs != REMAINDER:
-10833 2204 if (arg_strings_pattern.find('-', start_index,
-10835 2205 start_index + arg_count) >= 0):
-10837 2204 if (arg_strings_pattern.find('-', start_index,
-10839 2205 start_index + arg_count) >= 0):
+10713 2178 {'option': option_string})
+10716 2177 self._warning(_("option '%(option)s' is deprecated") %
+10717 2178 {'option': option_string})
+10718 2177 self._warning(_("option '%(option)s' is deprecated") %
+10719 2179 warned.add(option_string)
+10723 2180 take_action(action, args, option_string)
+10725 2175 for action, args, option_string in action_tuples:
+10726 2181 return stop
+10730 2188 def consume_positionals(start_index):
+10747 2190 match_partial = self._match_arguments_partial
+10761 2191 selected_pattern = arg_strings_pattern[start_index:]
+10763 2192 arg_counts = match_partial(positionals, selected_pattern)
+10784 2196 for action, arg_count in zip(positionals, arg_counts):
+10795 2197 args = arg_strings[start_index: start_index + arg_count]
+10807 2199 if action.nargs == PARSER:
+10814 2200 if arg_strings_pattern[start_index] == '-':
+10819 2201 assert args[0] == '--'
+10826 2202 args.remove('--')
+10833 2203 elif action.nargs != REMAINDER:
 10840 2204 if (arg_strings_pattern.find('-', start_index,
-10843 2206 args.remove('--')
-10848 2207 start_index += arg_count
-10854 2208 if args and action.deprecated and action.dest not in warned:
-10867 2209 self._warning(_("argument '%(argument_name)s' is deprecated") %
-10870 2210 {'argument_name': action.dest})
-10876 2209 self._warning(_("argument '%(argument_name)s' is deprecated") %
+10842 2205 start_index + arg_count) >= 0):
+10844 2204 if (arg_strings_pattern.find('-', start_index,
+10846 2205 start_index + arg_count) >= 0):
+10847 2204 if (arg_strings_pattern.find('-', start_index,
+10850 2206 args.remove('--')
+10855 2207 start_index += arg_count
+10861 2208 if args and action.deprecated and action.dest not in warned:
+10874 2209 self._warning(_("argument '%(argument_name)s' is deprecated") %
 10877 2210 {'argument_name': action.dest})
-10878 2209 self._warning(_("argument '%(argument_name)s' is deprecated") %
-10880 2211 warned.add(action.dest)
-10892 2212 take_action(action, args)
-10897 2216 positionals[:] = positionals[len(arg_counts):]
-10902 2217 return start_index
-10910 57 def _(message):
-10912 58 return message
-10916 61 def ngettext(singular, plural, n):
-10930 62 return singular if n == 1 else plural
-10935 98 def _join(separator, parts):
-10944 99 return separator.join([str(part) for part in parts])
-10958 102 def _attributes(obj: "_AttributeHolder"):
-10963 103 found = {}
-10970 104 for name, value in vars(obj).items():
-10982 105 found[name] = value
-10985 106 return found
-10989 140 def _copy_items(items):
-10993 141 if items is None:
-10994 142 return []
-10998 146 if type(items) is list:
-11003 147 return items[:]
-11007 148 return _copy.copy(items)
-11012 151 def _identity(value):
-11014 152 return value
-11018 770 def _get_action_name(argument):
-11034 771 if argument is None:
-11039 772 return None
-11059 773 elif argument.option_strings:
-11066 774 return _join('/', argument.option_strings)
-11089 775 elif argument.metavar is not None and argument.metavar != SUPPRESS:
-11100 776 metavar = argument.metavar
-11105 777 if not isinstance(metavar, tuple):
-11107 778 return metavar
-11115 779 if argument.nargs == ZERO_OR_MORE and len(metavar) == 2:
-11125 780 return '%s[, %s]' % metavar
-11132 781 elif argument.nargs == ONE_OR_MORE:
-11138 782 return '%s[, %s]' % metavar
-11143 784 return _join(', ', metavar)
-11154 785 elif argument.dest is not None and argument.dest != SUPPRESS:
-11167 786 return argument.dest
-11176 787 elif argument.choices:
-11183 788 return '{%s}' % _join(',', map(str, argument.choices))
-11198 790 return None
-11204 771 if argument is None:
-11208 1794 def _prog_name(prog=None):
-11212 1795 if prog is not None:
-11213 1796 return prog
-11216 1797 return _os.path.basename(_sys.argv[0])
-11227 5 """Command-line parsing library.
-11232 0 
-11258 20 __version__ = '1.1'
-11260 46 import copy as _copy
-11261 47 import difflib as _difflib
-11262 48 import os as _os
-11263 49 import re as _re
-11264 50 import shutil as _shutil
-11266 83 _THEME = _Theme()
-11268 85 SUPPRESS = '==SUPPRESS=='
-11270 87 OPTIONAL = '?'
-11271 88 ZERO_OR_MORE = '*'
-11272 89 ONE_OR_MORE = '+'
-11273 90 PARSER = 'A...'
-11274 91 REMAINDER = '...'
-11275 92 _UNRECOGNIZED_ARGS_ATTR = '_unrecognized_args'
-11276 1156 dest=SUPPRESS,
-11278 1157 default=SUPPRESS,
-11280 1178 dest=SUPPRESS,
-11282 1179 default=SUPPRESS,
-11284 1217 dest=SUPPRESS,
-11286 1830 parents=[],
-11288 1831 formatter_class=HelpFormatter,
-11294 5 """Command-line parsing library.
-g 11933
-11934 5 """Command-line parsing library.
-g 11946
-11947 5 """Command-line parsing library.
-g 11949
-11950 5 """Command-line parsing library.
-g 11952
-11953 5 """Command-line parsing library.
-g 11979
-11980 5 """Command-line parsing library.
-g 11984
-11985 5 """Command-line parsing library.
-g 12075
-12076 5 """Command-line parsing library.
+10883 2209 self._warning(_("argument '%(argument_name)s' is deprecated") %
+10884 2210 {'argument_name': action.dest})
+10885 2209 self._warning(_("argument '%(argument_name)s' is deprecated") %
+10887 2211 warned.add(action.dest)
+10899 2212 take_action(action, args)
+10904 2216 positionals[:] = positionals[len(arg_counts):]
+10909 2217 return start_index
+10917 57 def _(message):
+10919 58 return message
+10923 61 def ngettext(singular, plural, n):
+10937 62 return singular if n == 1 else plural
+10942 98 def _join(separator, parts):
+10951 99 return separator.join([str(part) for part in parts])
+10965 102 def _attributes(obj: "_AttributeHolder"):
+10971 103 found = {}
+10978 104 for name, value in vars(obj).items():
+10990 105 found[name] = value
+10993 106 return found
+10997 140 def _copy_items(items):
+11001 141 if items is None:
+11002 142 return []
+11006 146 if type(items) is list:
+11011 147 return items[:]
+11015 148 return _copy.copy(items)
+11020 151 def _identity(value):
+11022 152 return value
+11026 770 def _get_action_name(argument):
+11042 771 if argument is None:
+11047 772 return None
+11067 773 elif argument.option_strings:
+11074 774 return _join('/', argument.option_strings)
+11097 775 elif argument.metavar is not None and argument.metavar != SUPPRESS:
+11108 776 metavar = argument.metavar
+11113 777 if not isinstance(metavar, tuple):
+11115 778 return metavar
+11123 779 if argument.nargs == ZERO_OR_MORE and len(metavar) == 2:
+11133 780 return '%s[, %s]' % metavar
+11140 781 elif argument.nargs == ONE_OR_MORE:
+11146 782 return '%s[, %s]' % metavar
+11151 784 return _join(', ', metavar)
+11162 785 elif argument.dest is not None and argument.dest != SUPPRESS:
+11175 786 return argument.dest
+11184 787 elif argument.choices:
+11191 788 return '{%s}' % _join(',', map(str, argument.choices))
+11206 790 return None
+11212 771 if argument is None:
+11216 1794 def _prog_name(prog=None):
+11220 1795 if prog is not None:
+11221 1796 return prog
+11224 1797 return _os.path.basename(_sys.argv[0])
+11235 5 """Command-line parsing library.
+11240 0 
+11266 20 __version__ = '1.1'
+11268 46 import copy as _copy
+11269 47 import difflib as _difflib
+11270 48 import os as _os
+11271 49 import re as _re
+11272 50 import shutil as _shutil
+11274 83 _THEME = _Theme()
+11276 85 SUPPRESS = '==SUPPRESS=='
+11278 87 OPTIONAL = '?'
+11279 88 ZERO_OR_MORE = '*'
+11280 89 ONE_OR_MORE = '+'
+11281 90 PARSER = 'A...'
+11282 91 REMAINDER = '...'
+11283 92 _UNRECOGNIZED_ARGS_ATTR = '_unrecognized_args'
+11284 1156 dest=SUPPRESS,
+11286 1157 default=SUPPRESS,
+11288 1178 dest=SUPPRESS,
+11290 1179 default=SUPPRESS,
+11292 1217 dest=SUPPRESS,
+11294 1830 parents=[],
+11296 1831 formatter_class=HelpFormatter,
+11302 5 """Command-line parsing library.
+g 11941
+11942 5 """Command-line parsing library.
+g 11954
+11955 5 """Command-line parsing library.
+g 11957
+11958 5 """Command-line parsing library.
+g 11960
+11961 5 """Command-line parsing library.
+g 11987
+11988 5 """Command-line parsing library.
+g 11992
+11993 5 """Command-line parsing library.
 g 12083
 12084 5 """Command-line parsing library.
-g 12086
-12087 5 """Command-line parsing library.
-g 12089
-12090 5 """Command-line parsing library.
-g 12092
-12093 5 """Command-line parsing library.
-g 12095
-12096 5 """Command-line parsing library.
-g 12098
-12099 5 """Command-line parsing library.
-g 12101
-12102 5 """Command-line parsing library.
-g 12104
-12105 5 """Command-line parsing library.
+g 12091
+12092 5 """Command-line parsing library.
+g 12094
+12095 5 """Command-line parsing library.
+g 12097
+12098 5 """Command-line parsing library.
+g 12100
+12101 5 """Command-line parsing library.
+g 12103
+12104 5 """Command-line parsing library.
+g 12106
+12107 5 """Command-line parsing library.
 g 12109
 12110 5 """Command-line parsing library.
 g 12112
 12113 5 """Command-line parsing library.
-g 12115
-12116 5 """Command-line parsing library.
-g 12118
-12119 5 """Command-line parsing library.
-g 12121
-12122 5 """Command-line parsing library.
-g 12124
-12125 5 """Command-line parsing library.
-g 12127
-12128 5 """Command-line parsing library.
-g 12130
-12131 5 """Command-line parsing library.
-g 12133
-12134 5 """Command-line parsing library.
-g 12136
-12137 5 """Command-line parsing library.
-g 12139
-12140 5 """Command-line parsing library.
-g 12142
-12143 5 """Command-line parsing library.
-g 12145
-12146 5 """Command-line parsing library.
-g 12148
-12149 5 """Command-line parsing library.
-g 12152
-12153 5 """Command-line parsing library.
-g 12155
-12156 5 """Command-line parsing library.
-g 12158
-12159 5 """Command-line parsing library.
-g 12161
-12162 5 """Command-line parsing library.
-g 12165
-12166 5 """Command-line parsing library.
-g 12192
-12193 5 """Command-line parsing library.
-g 12219
-12220 5 """Command-line parsing library.
-g 12244
-12245 5 """Command-line parsing library.
-g 12271
-12272 5 """Command-line parsing library.
-g 12275
-12276 5 """Command-line parsing library.
-g 12306
-12307 5 """Command-line parsing library.
-g 12360
-12361 5 """Command-line parsing library.
-g 12374
-12375 5 """Command-line parsing library.
-g 12377
-12378 5 """Command-line parsing library.
-g 12380
-12381 5 """Command-line parsing library.
-g 12415
-12416 5 """Command-line parsing library.
-g 12424
-12425 5 """Command-line parsing library.
-g 12430
-12431 5 """Command-line parsing library.
-g 12461
-12462 5 """Command-line parsing library.
-g 12475
-12476 5 """Command-line parsing library.
-g 12512
-12513 5 """Command-line parsing library.
-g 12523
-12524 5 """Command-line parsing library.
-g 12554
-12555 5 """Command-line parsing library.
-g 12585
-12586 5 """Command-line parsing library.
-g 12620
-12621 5 """Command-line parsing library.
-g 12634
-12635 5 """Command-line parsing library.
-g 12672
-12673 5 """Command-line parsing library.
-g 12683
-12684 5 """Command-line parsing library.
-g 12718
-12719 5 """Command-line parsing library.
+g 12117
+12118 5 """Command-line parsing library.
+g 12120
+12121 5 """Command-line parsing library.
+g 12123
+12124 5 """Command-line parsing library.
+g 12126
+12127 5 """Command-line parsing library.
+g 12129
+12130 5 """Command-line parsing library.
+g 12132
+12133 5 """Command-line parsing library.
+g 12135
+12136 5 """Command-line parsing library.
+g 12138
+12139 5 """Command-line parsing library.
+g 12141
+12142 5 """Command-line parsing library.
+g 12144
+12145 5 """Command-line parsing library.
+g 12147
+12148 5 """Command-line parsing library.
+g 12150
+12151 5 """Command-line parsing library.
+g 12153
+12154 5 """Command-line parsing library.
+g 12156
+12157 5 """Command-line parsing library.
+g 12160
+12161 5 """Command-line parsing library.
+g 12163
+12164 5 """Command-line parsing library.
+g 12166
+12167 5 """Command-line parsing library.
+g 12169
+12170 5 """Command-line parsing library.
+g 12173
+12174 5 """Command-line parsing library.
+g 12200
+12201 5 """Command-line parsing library.
+g 12227
+12228 5 """Command-line parsing library.
+g 12252
+12253 5 """Command-line parsing library.
+g 12279
+12280 5 """Command-line parsing library.
+g 12283
+12284 5 """Command-line parsing library.
+g 12314
+12315 5 """Command-line parsing library.
+g 12368
+12369 5 """Command-line parsing library.
+g 12382
+12383 5 """Command-line parsing library.
+g 12385
+12386 5 """Command-line parsing library.
+g 12388
+12389 5 """Command-line parsing library.
+g 12423
+12424 5 """Command-line parsing library.
+g 12432
+12433 5 """Command-line parsing library.
+g 12438
+12439 5 """Command-line parsing library.
+g 12469
+12470 5 """Command-line parsing library.
+g 12483
+12484 5 """Command-line parsing library.
+g 12520
+12521 5 """Command-line parsing library.
+g 12531
+12532 5 """Command-line parsing library.
+g 12562
+12563 5 """Command-line parsing library.
+g 12593
+12594 5 """Command-line parsing library.
+g 12628
+12629 5 """Command-line parsing library.
+g 12642
+12643 5 """Command-line parsing library.
+g 12680
+12681 5 """Command-line parsing library.
+g 12691
+12692 5 """Command-line parsing library.
 g 12726
 12727 5 """Command-line parsing library.
-g 12756
-12757 5 """Command-line parsing library.
-g 12765
-12766 5 """Command-line parsing library.
-g 12800
-12801 5 """Command-line parsing library.
-g 12810
-12811 5 """Command-line parsing library.
-g 12839
-12840 5 """Command-line parsing library.
-g 12879
-12880 5 """Command-line parsing library.
-g 12889
-12890 5 """Command-line parsing library.
-g 12894
-12895 5 """Command-line parsing library.
+g 12734
+12735 5 """Command-line parsing library.
+g 12764
+12765 5 """Command-line parsing library.
+g 12773
+12774 5 """Command-line parsing library.
+g 12808
+12809 5 """Command-line parsing library.
+g 12818
+12819 5 """Command-line parsing library.
+g 12847
+12848 5 """Command-line parsing library.
+g 12887
+12888 5 """Command-line parsing library.
 g 12897
 12898 5 """Command-line parsing library.
-g 12927
-12928 5 """Command-line parsing library.
-g 12971
-12972 5 """Command-line parsing library.
+g 12902
+12903 5 """Command-line parsing library.
+g 12905
+12906 5 """Command-line parsing library.
+g 12935
+12936 5 """Command-line parsing library.
 g 12979
 12980 5 """Command-line parsing library.
-g 12982
-12983 5 """Command-line parsing library.
-g 13007
-13008 5 """Command-line parsing library.
-g 13011
-13012 5 """Command-line parsing library.
-g 13014
-13015 5 """Command-line parsing library.
-g 13091
-13092 5 """Command-line parsing library.
-g 13094
-13095 5 """Command-line parsing library.
-g 13097
-13098 5 """Command-line parsing library.
+g 12987
+12988 5 """Command-line parsing library.
+g 12990
+12991 5 """Command-line parsing library.
+g 13015
+13016 5 """Command-line parsing library.
+g 13019
+13020 5 """Command-line parsing library.
+g 13022
+13023 5 """Command-line parsing library.
+g 13099
+13100 5 """Command-line parsing library.
 g 13102
 13103 5 """Command-line parsing library.
-g 13106
-13107 5 """Command-line parsing library.
-g 13109
-13110 5 """Command-line parsing library.
+g 13105
+13106 5 """Command-line parsing library.
+g 13110
+13111 5 """Command-line parsing library.
 g 13114
 13115 5 """Command-line parsing library.
-g 13120
-13121 5 """Command-line parsing library.
-g 13125
-13126 5 """Command-line parsing library.
+g 13117
+13118 5 """Command-line parsing library.
+g 13122
+13123 5 """Command-line parsing library.
 g 13128
 13129 5 """Command-line parsing library.
-g 13132
-13133 5 """Command-line parsing library.
-g 13135
-13136 5 """Command-line parsing library.
-g 13139
-13140 5 """Command-line parsing library.
-g 13144
-13145 5 """Command-line parsing library.
-g 13149
-13150 5 """Command-line parsing library.
+g 13133
+13134 5 """Command-line parsing library.
+g 13136
+13137 5 """Command-line parsing library.
+g 13140
+13141 5 """Command-line parsing library.
+g 13143
+13144 5 """Command-line parsing library.
+g 13147
+13148 5 """Command-line parsing library.
 g 13152
 13153 5 """Command-line parsing library.
-g 13155
-13156 5 """Command-line parsing library.
-g 13158
-13159 5 """Command-line parsing library.
-g 13161
-13162 5 """Command-line parsing library.
-g 13201
-13202 5 """Command-line parsing library.
-g 13207
-13208 5 """Command-line parsing library.
-g 13210
-13211 5 """Command-line parsing library.
-g 13213
-13214 5 """Command-line parsing library.
-g 13258
-13259 5 """Command-line parsing library.
-g 13263
-13264 5 """Command-line parsing library.
+g 13157
+13158 5 """Command-line parsing library.
+g 13160
+13161 5 """Command-line parsing library.
+g 13163
+13164 5 """Command-line parsing library.
+g 13166
+13167 5 """Command-line parsing library.
+g 13169
+13170 5 """Command-line parsing library.
+g 13209
+13210 5 """Command-line parsing library.
+g 13215
+13216 5 """Command-line parsing library.
+g 13218
+13219 5 """Command-line parsing library.
+g 13221
+13222 5 """Command-line parsing library.
 g 13266
 13267 5 """Command-line parsing library.
-g 13269
-13270 5 """Command-line parsing library.
-g 13433
-13434 5 """Command-line parsing library.
-g 13455
-13456 5 """Command-line parsing library.
-g 13458
-13459 5 """Command-line parsing library.
-g 13462
-13463 5 """Command-line parsing library.
-g 13465
-13466 5 """Command-line parsing library.
-g 13468
-13469 5 """Command-line parsing library.
-g 13471
-13472 5 """Command-line parsing library.
-g 13477
-13478 5 """Command-line parsing library.
-g 13483
-13484 5 """Command-line parsing library.
-g 13486
-13487 5 """Command-line parsing library.
-g 13489
-13490 5 """Command-line parsing library.
-g 13492
-13493 5 """Command-line parsing library.
-g 13495
-13496 5 """Command-line parsing library.
-g 13498
-13499 5 """Command-line parsing library.
-g 13501
-13502 5 """Command-line parsing library.
-g 13504
-13505 5 """Command-line parsing library.
-g 13507
-13508 5 """Command-line parsing library.
-g 13510
-13511 5 """Command-line parsing library.
-g 13516
-13517 5 """Command-line parsing library.
-g 13522
-13523 5 """Command-line parsing library.
-g 13525
-13526 5 """Command-line parsing library.
-g 13528
-13529 5 """Command-line parsing library.
-g 13531
-13532 5 """Command-line parsing library.
-g 13534
-13535 5 """Command-line parsing library.
-g 13537
-13538 5 """Command-line parsing library.
-g 13540
-13541 5 """Command-line parsing library.
-g 13543
-13544 5 """Command-line parsing library.
+g 13271
+13272 5 """Command-line parsing library.
+g 13274
+13275 5 """Command-line parsing library.
+g 13277
+13278 5 """Command-line parsing library.
+g 13441
+13442 5 """Command-line parsing library.
+g 13463
+13464 5 """Command-line parsing library.
+g 13466
+13467 5 """Command-line parsing library.
+g 13470
+13471 5 """Command-line parsing library.
+g 13473
+13474 5 """Command-line parsing library.
+g 13476
+13477 5 """Command-line parsing library.
+g 13479
+13480 5 """Command-line parsing library.
+g 13485
+13486 5 """Command-line parsing library.
+g 13491
+13492 5 """Command-line parsing library.
+g 13494
+13495 5 """Command-line parsing library.
+g 13497
+13498 5 """Command-line parsing library.
+g 13500
+13501 5 """Command-line parsing library.
+g 13503
+13504 5 """Command-line parsing library.
+g 13506
+13507 5 """Command-line parsing library.
+g 13509
+13510 5 """Command-line parsing library.
+g 13512
+13513 5 """Command-line parsing library.
+g 13515
+13516 5 """Command-line parsing library.
+g 13518
+13519 5 """Command-line parsing library.
+g 13524
+13525 5 """Command-line parsing library.
+g 13530
+13531 5 """Command-line parsing library.
+g 13533
+13534 5 """Command-line parsing library.
+g 13536
+13537 5 """Command-line parsing library.
+g 13539
+13540 5 """Command-line parsing library.
+g 13542
+13543 5 """Command-line parsing library.
+g 13545
+13546 5 """Command-line parsing library.
 g 13548
 13549 5 """Command-line parsing library.
-g 13553
-13554 5 """Command-line parsing library.
-g 13558
-13559 5 """Command-line parsing library.
-g 13564
-13565 5 """Command-line parsing library.
-g 13567
-13568 5 """Command-line parsing library.
+g 13551
+13552 5 """Command-line parsing library.
+g 13556
+13557 5 """Command-line parsing library.
+g 13561
+13562 5 """Command-line parsing library.
+g 13566
+13567 5 """Command-line parsing library.
+g 13572
+13573 5 """Command-line parsing library.
+g 13575
+13576 5 """Command-line parsing library.
 file dynamic_flow_namespace_by_name.cppm dynamic_flow_namespace_by_name.py
 31 11 class NS:
 file dynamic_flow_namespace_by_name.impl.cpp dynamic_flow_namespace_by_name.py
@@ -9648,18 +9648,18 @@ file dynamic_flow_namespace_by_name.impl.cpp dynamic_flow_namespace_by_name.py
 31 14 self.m = None
 f 27 32 12 __init__
 35 7 def show(x):
-40 8 print(repr(x), type(x).__name__)
-f 36 44 7 show
-47 17 def parser():
-52 18 p = argparse.ArgumentParser(prog="x")
-57 19 p.add_argument("--n")
-58 20 return p
-f 48 59 17 parser
-62 4 import argparse
-71 23 ns = NS()
-74 24 getattr(parser(), "parse_args")(["--n", "ab"], ns)
-83 25 show(ns.n)
-f 63 84 1 <module>
-88 4 import argparse
-g 135
-136 4 import argparse
+41 8 print(repr(x), type(x).__name__)
+f 36 45 7 show
+48 17 def parser():
+53 18 p = argparse.ArgumentParser(prog="x")
+58 19 p.add_argument("--n")
+59 20 return p
+f 49 60 17 parser
+63 4 import argparse
+73 23 ns = NS()
+76 24 getattr(parser(), "parse_args")(["--n", "ab"], ns)
+85 25 show(ns.n)
+f 64 86 1 <module>
+90 4 import argparse
+g 137
+138 4 import argparse

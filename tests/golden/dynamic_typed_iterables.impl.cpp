@@ -188,6 +188,7 @@ std::variant<double, str> tried(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("tried", 18, std::variant<double, str>);
 
+    const py::call_level level_;
     std::variant<double, str> result = {};
 
     Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, result, a);
@@ -244,6 +245,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     ::snk::math::snk_h_init();  SNK_CHECK(6);
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (std::variant<double, str>) tried_1, (Any) tmp_3,

@@ -4,8 +4,8 @@ file dynamic_dataclass_text.cppm dynamic_dataclass_text.py
 48 9 class K:
 file dynamic_dataclass_text.impl.cpp dynamic_dataclass_text.py
 39 7 print(J(1), J("a"))
-52 11 print(K(1))
-54 12 print(f"{K(1)}", str(K(2)), repr(K(3)))
-69 13 print([K(1)], (K("a"), 2), {"k": K(None)}, [J([1])], f"{[J(1)]}")
-f 40 88 1 <module>
-92 7 print(J(1), J("a"))
+53 11 print(K(1))
+55 12 print(f"{K(1)}", str(K(2)), repr(K(3)))
+70 13 print([K(1)], (K("a"), 2), {"k": K(None)}, [J([1])], f"{[J(1)]}")
+f 40 89 1 <module>
+93 7 print(J(1), J("a"))

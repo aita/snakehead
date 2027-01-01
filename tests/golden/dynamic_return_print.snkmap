@@ -8,10 +8,10 @@ file dynamic_return_print.cppm dynamic_return_print.py
 92 22 return x, [print(k, k)], x is None
 f 74 96 19 g
 98 19 def g(k):
-105 20 x = print("g", k, T())
-110 21 if k: return print("g", k, T())
-118 22 return x, [print(k, k)], x is None
-f 99 122 19 g
+106 20 x = print("g", k, T())
+111 21 if k: return print("g", k, T())
+119 22 return x, [print(k, k)], x is None
+f 99 123 19 g
 file dynamic_return_print.impl.cpp dynamic_return_print.py
 24 6 def __setitem__(self, k, v): return print("s", k)
 f 25 30 6 __setitem__
@@ -24,16 +24,16 @@ f 43 50 8 say
 65 16 def f(k): return print("f", k)
 f 66 75 16 f
 78 0 
-88 25 s = S()
-92 26 for k in [1, "a", T(), [T(), 2]]:
-104 27 s[k] = k
-108 28 del s[k]
-111 29 print(s.say(k), f(k), s.__setitem__(k, k))
-127 30 print(g(1), g(T()), g(0))
-f 79 132 1 <module>
-136 0 
-g 183
-g 186
-g 189
-g 201
-g 204
+89 25 s = S()
+93 26 for k in [1, "a", T(), [T(), 2]]:
+105 27 s[k] = k
+109 28 del s[k]
+112 29 print(s.say(k), f(k), s.__setitem__(k, k))
+128 30 print(g(1), g(T()), g(0))
+f 79 133 1 <module>
+137 0 
+g 184
+g 187
+g 190
+g 202
+g 205

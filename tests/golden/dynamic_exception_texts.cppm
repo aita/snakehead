@@ -113,6 +113,7 @@ template <> inline void show<OSError*>(OSError* e)
 {
     SNK_DEF("show", 4, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
             SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
                     (str) print_arg10, (Any) print_arg11, (str) print_text0);
@@ -164,6 +165,7 @@ template <> inline void show<FileNotFoundError*>(FileNotFoundError* e)
 {
     SNK_DEF("show", 4, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
             SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
                     (str) print_arg10, (Any) print_arg11);
@@ -186,6 +188,7 @@ template <> inline void show<KeyError*>(KeyError* e)
 {
     SNK_DEF("show", 4, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
             SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
                     (str) print_arg10, (Any) print_arg11);
@@ -208,6 +211,7 @@ template <> inline void show<ValueError*>(ValueError* e)
 {
     SNK_DEF("show", 4, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
             SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
                     (str) print_arg10, (Any) print_arg11);
@@ -230,6 +234,7 @@ template <> inline void show<Mine*>(Mine* e)
 {
     SNK_DEF("show", 4, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
             SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
                     (str) print_arg10, (Any) print_arg11);
@@ -251,6 +256,7 @@ template <> inline void show<Two*>(Two* e)
 {
     SNK_DEF("show", 4, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
             SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
                     (str) print_arg10, (Any) print_arg11);
@@ -273,6 +279,7 @@ template <> inline void show<R*>(R* e)
 {
     SNK_DEF("show", 4, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = e->repr_();
@@ -295,6 +302,7 @@ template <> inline void show<StopIteration*>(StopIteration* e)
 {
     SNK_DEF("show", 4, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
             SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
                     (str) print_arg10, (Any) print_arg11);
@@ -317,6 +325,7 @@ template <> inline void show<SystemExit*>(SystemExit* e)
 {
     SNK_DEF("show", 4, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
             SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
                     (str) print_arg10, (Any) print_arg11);
@@ -339,6 +348,7 @@ template <> inline void show<Exception*>(Exception* e)
 {
     SNK_DEF("show", 4, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str value_1;
@@ -419,6 +429,7 @@ template <> inline void show<py::SyntaxError*>(py::SyntaxError* e)
 {
     SNK_DEF("show", 4, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
             SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
                     (str) print_arg10, (Any) print_arg11);
@@ -441,6 +452,7 @@ template <> inline void show<AttributeError*>(AttributeError* e)
 {
     SNK_DEF("show", 4, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
             SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
                     (str) print_arg10, (Any) print_arg11);
@@ -463,6 +475,7 @@ template <> inline void show<PermissionError*>(PermissionError* e)
 {
     SNK_DEF("show", 4, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
             SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
                     (str) print_arg10, (Any) print_arg11);
@@ -485,6 +498,7 @@ template <> inline void show<MyOs*>(MyOs* e)
 {
     SNK_DEF("show", 4, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
             SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
                     (str) print_arg10, (Any) print_arg11);
@@ -507,6 +521,7 @@ template <> inline void show<MyOs2*>(MyOs2* e)
 {
     SNK_DEF("show", 4, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
             SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
                     (str) print_arg10, (Any) print_arg11);
@@ -529,6 +544,7 @@ template <> inline void show<K2*>(K2* e)
 {
     SNK_DEF("show", 4, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
             SNK_ROOTS(e, (str) print_arg2, (str) print_arg4, (str) print_arg6, (Any) print_arg8,
                     (str) print_arg10, (Any) print_arg11);

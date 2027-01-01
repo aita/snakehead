@@ -105,6 +105,7 @@ Any total(list<Any> xs)
 {
     SNK_DEF("total", 37, Any);
 
+    const py::call_level level_;
     Any t = py::dyn::unbound();
     t = py::box(Int(0));  SNK_GC_WITH(xs, t);  SNK_ROOTS(xs, t, (Any) x);
     for (Any x : xs) {  SNK_KEEP(x); SNK_GC_POLL(39);
@@ -123,12 +124,13 @@ SNK_SMALL Int never(list<Any> xs)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Bag*) bag_1, (Any) held52, (Any) held52_3, (Any) held52_4, (Any) held55,
-            (Any) item_1, (Any) held55_3, (Int) mixed_1, (Any) snk_u, (Any) snk_u_1,
-            (list<Any>) maybe_1, (Any) held59, (list<Any>) maybe_2, (Any) held59_2, (Int) held59_3,
-            (Any) tmp_2, (Any) held61, (Any) held61_2, (tuple_of<Any>) t_1, (Any) held63,
-            (tuple_of<Any>) t_2, (Any) held63_2);
 
+    const py::call_level level_;
+            SNK_ROOTS((Bag*) bag_1, (Any) held52, (Any) held52_3, (Any) held52_4, (Any) held55,
+                    (Any) item_1, (Any) held55_3, (Int) mixed_1, (Any) snk_u, (Any) snk_u_1,
+                    (list<Any>) maybe_1, (Any) held59, (list<Any>) maybe_2, (Any) held59_2,
+                    (Int) held59_3, (Any) tmp_2, (Any) held61, (Any) held61_2, (tuple_of<Any>) t_1,
+                    (Any) held63, (tuple_of<Any>) t_2, (Any) held63_2);
     // L48: b = Bag()
 
     Bag* bag_1 = py::init_rooted(py::make<Bag>());  SNK_KEEP(bag_1); SNK_CHECK(48);

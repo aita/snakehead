@@ -43,6 +43,7 @@ Int K::hash_()
 {
     SNK_DEF("__hash__", 10, Int);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};  SNK_ROOTS(this, (Any) tmp_1);
@@ -59,6 +60,7 @@ bool K::eq_(Any other)
 {
     SNK_DEF("__eq__", 14, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_x_1{"x"};
@@ -89,6 +91,7 @@ SNK_SMALL void show(Any a, Any b)
 {
     SNK_DEF("show", 25, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_clear_1{"clear"};
     py::print(a, b, dynamic_set_small_table::LOG);  SNK_CHECK_GC(26);
     py::dyn::callmethod(site_clear_1, dynamic_set_small_table::LOG, {});  SNK_CHECK(27);
@@ -98,6 +101,7 @@ void cut_closure_0::operator()()
 {
     SNK_DEF("cut", 34, void);
 
+    const py::call_level level_;
     // L36: s &= t
     Any tmp_1 = py::dyn::arith(py::dyn::Op(60), s->value, t);  SNK_CHECK(36); SNK_GC_WITH(tmp_1);
     s->value = py::stored<Any>(s, tmp_1);  SNK_CHECK(36);
@@ -108,6 +112,7 @@ void main()
 {
     SNK_DEF("main", 30, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_add_2{"add"};
     static constinit const py::dyn::Site site_update_1{"update"};
@@ -177,6 +182,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_set_small_table::LOG = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_set_small_table::ACT = py::stored_global<list<fn<void()>>>(list<fn<void()>>::to_fill());

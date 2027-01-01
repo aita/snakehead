@@ -31,6 +31,7 @@ void pairs()
 {
     SNK_DEF("pairs", 7, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_count_1{"count"};
     static constinit const py::dyn::Site site_index_1{"index"};
     Any t = py::dyn::unbound();
@@ -150,6 +151,7 @@ void tables()
 {
     SNK_DEF("tables", 27, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_pop_1{"pop"};
     static constinit const py::dyn::Site site_setdefault_1{"setdefault"};
@@ -287,6 +289,7 @@ void groups()
 {
     SNK_DEF("groups", 53, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_union_1{"union"};
     static constinit const py::dyn::Site site_intersection_1{"intersection"};
     static constinit const py::dyn::Site site_intersection_2{"intersection"};
@@ -393,6 +396,7 @@ void walks()
 {
     SNK_DEF("walks", 71, void);
 
+    const py::call_level level_;
     std::int64_t late;
     bool is_set_late = false;
             SNK_ROOTS((Any) r, (Any) held73, (Int) held73_2, (Any) held73_3, (Any) held73_4,

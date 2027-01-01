@@ -49,6 +49,7 @@ void Late::init_()
 {
     SNK_DEF("__init__", 46, void);
 
+    const py::call_level level_;
     {  SNK_ROOTS(this, (py::shadow::ErasedWide) held, (str) name);
         auto&& held = str("xy").each_char();  SNK_KEEP(held); SNK_GC();
         for (str name : held) {  SNK_KEEP(name); SNK_GC_POLL(47);
@@ -87,6 +88,7 @@ Any attempt(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("attempt", 87, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;
 
@@ -116,6 +118,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 94, Any);
 
+    const py::call_level level_;
     // L94: 1 + "a"
     Any tmp_1 = py::dyn::add(py::box(Int(1)), py::box(str("a")));
             SNK_CHECK(94); SNK_GC_WITH(tmp_1);
@@ -127,6 +130,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     py::stack<NominalX> nominalx_obj;
     dynamic_protocol_values::snk_u_Zudyncls_ClassXZd_x = py::stored_global<Any>(py::dyn::unbound());

@@ -17,16 +17,16 @@ f 69 75 24 <lambda>
 f 78 84 24 <lambda>
 f 87 93 24 <lambda>
 f 96 102 24 <lambda>
-g 116
-117 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-g 121
-122 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-132 25 print(t())
-f 106 137 1 <module>
-141 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-g 195
-196 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-g 210
-211 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-g 214
-215 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+g 117
+118 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+g 122
+123 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+133 25 print(t())
+f 106 138 1 <module>
+142 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+g 196
+197 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+g 211
+212 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+g 215
+216 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:

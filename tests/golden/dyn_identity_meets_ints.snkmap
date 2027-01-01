@@ -10,32 +10,32 @@ file dyn_identity_meets_ints.impl.cpp dyn_identity_meets_ints.py
 25 5 def __init__(self, n):
 27 6 self.n = n
 31 10 def __eq__(self, other):
-57 11 return isinstance(other, Node) and other.n == 1
-f 32 64 10 __eq__
-67 13 def __hash__(self):
-69 14 return self.n
-73 0 
-82 17 nodes = [Node(1) for _ in range(50)]
-94 18 d = {Same(i): i for i in range(60)}
-114 19 s = set(d)
-118 20 print(sum(1 for x in nodes if x in d), sum(1 for x in nodes if x in s), len(d))
-l 120 130
-l 131 134
-l 137 147
-l 148 151
-154 21 for x in nodes:
-160 22 d[x] = -1
-165 23 s.add(x)
-171 24 print(len(d), len(s), sum(1 for i in range(60) if d.get(i) is not None))
-l 175 183
-l 184 187
-191 25 print(all(hash(x) == hash(x) and hash(x) >= 0 for x in nodes), len({hash(x) for x in nodes}), min(map(hash, nodes)) > 100000)
-l 193 219
-l 220 223
-g 241
-242 25 print(all(hash(x) == hash(x) and hash(x) >= 0 for x in nodes), len({hash(x) for x in nodes}), min(map(hash, nodes)) > 100000)
-f 74 252 1 <module>
-256 0 
-g 311
-g 328
-g 331
+58 11 return isinstance(other, Node) and other.n == 1
+f 32 65 10 __eq__
+68 13 def __hash__(self):
+70 14 return self.n
+74 0 
+84 17 nodes = [Node(1) for _ in range(50)]
+96 18 d = {Same(i): i for i in range(60)}
+116 19 s = set(d)
+120 20 print(sum(1 for x in nodes if x in d), sum(1 for x in nodes if x in s), len(d))
+l 122 132
+l 133 136
+l 139 149
+l 150 153
+156 21 for x in nodes:
+162 22 d[x] = -1
+167 23 s.add(x)
+173 24 print(len(d), len(s), sum(1 for i in range(60) if d.get(i) is not None))
+l 177 185
+l 186 189
+193 25 print(all(hash(x) == hash(x) and hash(x) >= 0 for x in nodes), len({hash(x) for x in nodes}), min(map(hash, nodes)) > 100000)
+l 195 221
+l 222 225
+g 243
+244 25 print(all(hash(x) == hash(x) and hash(x) >= 0 for x in nodes), len({hash(x) for x in nodes}), min(map(hash, nodes)) > 100000)
+f 75 254 1 <module>
+258 0 
+g 313
+g 330
+g 333

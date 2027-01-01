@@ -29,6 +29,7 @@ SNK_SMALL void Holder::init_(Any v)
 {
     SNK_DEF("__init__", 96, void);
 
+    const py::call_level level_;
     this->x = 0;
     this->v = py::stored<Any>(this, v);  SNK_ROOTS(this, v);
     // L99: self.ok = type(v) is int
@@ -58,6 +59,7 @@ SNK_SMALL Any Holder::go()
     static constexpr py::Function fn_{"go", snk_file_, 101};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     if (this->ok) {
         // L103: return f(self.v)
         Int tmp_1 = py::dyn::to_int(this->v);  SNK_CHECK(103);
@@ -91,6 +93,7 @@ Any tests(Any v)
 {
     SNK_DEF("tests", 15, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
@@ -323,6 +326,7 @@ SNK_SMALL Any flag(Any v)
 {
     SNK_DEF("flag", 46, Any);
 
+    const py::call_level level_;
     bool ok = py::any_is_int(v);
     if (ok) {
         // L49: return f(v)
@@ -337,6 +341,7 @@ SNK_SMALL Any early(Any v)
 {
     SNK_DEF("early", 53, Any);
 
+    const py::call_level level_;
     Any w = py::dyn::unbound();  SNK_ROOTS(v, w);
     // L54: if type(v) is not int:
     //          return "no"
@@ -357,6 +362,7 @@ SNK_SMALL Any alias(Any raw)
 {
     SNK_DEF("alias", 60, Any);
 
+    const py::call_level level_;
     Any v = py::dyn::unbound();  SNK_ROOTS(raw, v);
     // L61: if type(raw) is int:
     //          v = raw
@@ -378,6 +384,7 @@ Any guard(str v)
 {
     SNK_DEF("guard", 67, Any);
 
+    const py::call_level level_;
     Any x = py::dyn::unbound();
     bool matched = false;
     x = py::box(v);  SNK_GC_WITH(v, x);  SNK_ROOTS(v, x);
@@ -404,6 +411,7 @@ Any tried(Any v)
 {
     SNK_DEF("tried", 75, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(v, result);
     SNK_TRY {
@@ -434,6 +442,7 @@ SNK_SMALL Int inner(Any x)
     static constexpr py::Function fn_{"inner", snk_file_, 83};
     SNK_FRAME(Int);
     SNK_ENTER();
+    const py::call_level level_;
     // L84: return f(x)
     Int tmp_1 = py::dyn::to_int(x);  SNK_CHECK(84);
     return dynamic_hint_guarded::f(tmp_1);
@@ -442,8 +451,9 @@ SNK_SMALL Int inner(Any x)
 // L87: def caller(v):
 SNK_SMALL Any caller(Any v)
 {
-    SNK_DEF("caller", 87, Any);  SNK_ROOTS(v);
+    SNK_DEF("caller", 87, Any);
 
+    const py::call_level level_;  SNK_ROOTS(v);
     // L88: if type(v) is int:
     //          return inner(v)
     bool tmp_1 =
@@ -460,8 +470,9 @@ SNK_SMALL Any caller(Any v)
 // L110: def by_name(o, v):
 SNK_SMALL std::variant<Int, str> by_name(Holder* o, Any v)
 {
-    SNK_DEF("by_name", 110, std::variant<Int, str>);  SNK_ROOTS(o, v);
+    SNK_DEF("by_name", 110, std::variant<Int, str>);
 
+    const py::call_level level_;  SNK_ROOTS(o, v);
     // L111: if type(v) is int:
     //           o.x = v
     //           return o.take(v)
@@ -495,6 +506,7 @@ SNK_SMALL Int reads()
     static constexpr py::Function fn_{"reads", snk_file_, 120};
     SNK_FRAME(Int);
     SNK_ENTER();
+    const py::call_level level_;
     // L121: return f(word)
     Int tmp_1 = py::dyn::to_int(dynamic_hint_guarded::word);  SNK_CHECK(121);
     return dynamic_hint_guarded::f(tmp_1);
@@ -505,6 +517,7 @@ SNK_SMALL Any asks()
 {
     SNK_DEF("asks", 124, Any);
 
+    const py::call_level level_;
     // L125: if type(word) is int:
     //           return reads()
     bool tmp_1 =
@@ -523,6 +536,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<Holder> holder_obj;
     py::stack<Holder> holder_obj_1;
     dynamic_hint_guarded::word = py::stored_global<Any>(py::dyn::unbound());

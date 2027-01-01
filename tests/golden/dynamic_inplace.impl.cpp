@@ -69,6 +69,7 @@ void main()
 {
     SNK_DEF("main", 3, void);
 
+    const py::call_level level_;
     py::stack<Holder> holder_obj;
     Any d = py::dyn::unbound();
     Any e = py::dyn::unbound();

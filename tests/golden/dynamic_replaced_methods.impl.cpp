@@ -70,6 +70,7 @@ SNK_SMALL Any Task::twice()
     static constexpr py::Function fn_{"twice", snk_file_, 11};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     static constinit const py::dyn::Site site_total_1{"total"};
     static constinit const py::dyn::Site site_total_2{"total"};  SNK_ROOTS(this, (Any) tmp_1);
     // L12: return self.total() + self.total()
@@ -90,6 +91,7 @@ SNK_SMALL void Chosen::init_(Int fast)
 {
     SNK_DEF("__init__", 29, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_quick_1{"quick"};
     if (fast != 0) {
         // L31: self.run = self.quick
@@ -136,6 +138,7 @@ SNK_SMALL Any Chosen::go()
     static constexpr py::Function fn_{"go", snk_file_, 39};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     static constinit const py::dyn::Site site_run_1{"run"};  SNK_ROOTS(this);
     // L40: return self.run()
     Any tmp_1 = py::dyn::is_a_plainly<Chosen>(py::box(this))
@@ -156,6 +159,7 @@ SNK_SMALL void Always::init_(Any f)
 {
     SNK_DEF("__init__", 52, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_step_1{"step"};
     static constinit const py::dyn::Site site_make_1{"make"};  SNK_ROOTS(this, f);
     py::dyn::setattr_value(site_step_1, py::box(this), f);  SNK_CHECK_GC(53);
@@ -179,6 +183,7 @@ SNK_SMALL Any Always::both()
 {
     SNK_DEF("both", 63, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_step_1{"step"};
     static constinit const py::dyn::Site site_make_1{"make"};  SNK_ROOTS(this, (Any) tmp_1);
     // L64: return self.step(), self.make()
@@ -216,6 +221,7 @@ Lengthy* Lengthy::reset()
 {
     SNK_DEF("reset", 82, Lengthy*);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_show_1{"show"};  SNK_ROOTS(this, (Any) tmp_1);
     // L83: self.show = lambda: "shown"
     Any tmp_1 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_15{})),
@@ -239,6 +245,7 @@ SNK_SMALL Any Kinds::named()
 {
     SNK_DEF("named", 96, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};  SNK_ROOTS(this);
     // L97: return cls.__name__
     Any tmp_1 = py::dyn::getattr(site_name_1, py::box(py::type_of(this)));
@@ -257,6 +264,7 @@ SNK_SMALL Any Kinds::go()
 {
     SNK_DEF("go", 102, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_plain_1{"plain"};
     static constinit const py::dyn::Site site_named_1{"named"};
             SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
@@ -289,6 +297,7 @@ SNK_SMALL Any Kept::go()
     static constexpr py::Function fn_{"go", snk_file_, 120};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     static constinit const py::dyn::Site site_total_1{"total"};  SNK_ROOTS(this);
     // L121: return self.total()
     Any tmp_1 = py::dyn::is_exactly_plainly<Kept>(py::box(this))
@@ -329,6 +338,7 @@ SNK_SMALL Any Base::go()
 {
     SNK_DEF("go", 140, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_take_1{"take"};  SNK_ROOTS(this);
     // L140: return self.take()
     Any tmp_1 = py::dyn::callmethod(site_take_1, py::box(this), {});
@@ -345,8 +355,9 @@ SNK_SMALL str Base::take()
 // L143: def __init__(self):
 void K2::init_()
 {
-    SNK_DEF("__init__", 143, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 143, void);
 
+    const py::call_level level_;  SNK_ROOTS(this);
     // L143: self.take = lambda: "k2"
     Any tmp_1 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_14{})),
             []() -> const py::dyn::FuncInfo* {
@@ -392,6 +403,7 @@ void patch(Task* t, Int v)
 {
     SNK_DEF("patch", 15, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_total_1{"total"};  SNK_ROOTS(t, v, (Any) tmp_1);
     // L16: t.total = lambda: v
     Any tmp_1 = py::dyn::function(fn<Any()>(lambda_closure_13{v}),
@@ -406,8 +418,9 @@ void patch(Task* t, Int v)
 // L112: def put(o, name, v):
 SNK_SMALL void put(Kept* o, str name, Int v)
 {
-    SNK_DEF("put", 112, void);  SNK_ROOTS(o, name, v);
+    SNK_DEF("put", 112, void);
 
+    const py::call_level level_;  SNK_ROOTS(o, name, v);
     py::dyn::run(py::dyn::Op(49), "setattr", {py::box(o), py::box(name), py::box(v)});
             SNK_DROP(name, o, v); SNK_CHECK_GC(113);
 }
@@ -425,6 +438,7 @@ SNK_SMALL Any go(A* x)
 {
     SNK_DEF("go", 138, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_run_1{"run"};  SNK_ROOTS(x);
     // L138: return x.run()
     Any tmp_1 = py::dyn::callmethod(site_run_1, py::box(x), {});
@@ -528,6 +542,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_total_1{"total"};
     static constinit const py::dyn::Site site_twice_1{"twice"};
     static constinit const py::dyn::Site site_total_2{"total"};

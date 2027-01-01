@@ -118,6 +118,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_generator_kept::x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_generator_kept::snk_h_set_x = false;
 

@@ -4850,97 +4850,97 @@ f 785 813 274 __repr__
 839 261 
 f 817 845 278 description
 852 282 
-857 283 
-f 853 860 282 _own_HTTPStatus
-863 291 
-868 292 
-f 864 871 291 _own_HTTPMethod
-878 1 # snakehead: dynamic
-882 0 
-986 162 
-1222 165 
-1238 166 
-1255 167 
-1271 168 
-1287 169 
-1303 170 
-1319 171 
-1335 172 
-1352 173 
-1368 174 
-1385 175 
-1402 176 
-1419 177 
-1436 178 
-1452 179 
-1469 180 
-1486 181 
-1502 182 
-1518 183 
-1535 184 
-1551 185 
-1568 186 
-1585 187 
-1601 188 
-1618 189 
-1635 190 
-1651 191 
-1667 192 
-1684 193 
-1701 194 
-1718 195 
-1735 196 
-1751 197 
-1767 198 
-1784 199 
-1801 200 
-1818 201 
-1835 202 
-1852 203 
-1869 204 
-1886 205 
-1902 206 
-1919 207 
-1936 208 
-1952 209 
-1969 210 
-1985 211 
-2002 212 
-2019 213 
-2036 214 
-2053 215 
-2070 216 
-2087 217 
-2104 218 
-2120 219 
-2137 220 
-2154 221 
-2171 222 
-2188 223 
-2205 224 
-2222 225 
-2239 226 
-2256 227 
-2273 228 
-2290 229 
-2307 230 
-2342 261 
-2349 264 
-2365 265 
-2381 266 
-2397 267 
-2413 268 
-2429 269 
-2445 270 
-2461 271 
-2477 272 
-2492 286 
-2495 281 
-2808 290 
-f 879 2990 1 <module>
-2994 1 # snakehead: dynamic
-g 3355
-3356 1 # snakehead: dynamic
+858 283 
+f 853 861 282 _own_HTTPStatus
+864 291 
+870 292 
+f 865 873 291 _own_HTTPMethod
+880 1 # snakehead: dynamic
+885 0 
+989 162 
+1225 165 
+1241 166 
+1258 167 
+1274 168 
+1290 169 
+1306 170 
+1322 171 
+1338 172 
+1355 173 
+1371 174 
+1388 175 
+1405 176 
+1422 177 
+1439 178 
+1455 179 
+1472 180 
+1489 181 
+1505 182 
+1521 183 
+1538 184 
+1554 185 
+1571 186 
+1588 187 
+1604 188 
+1621 189 
+1638 190 
+1654 191 
+1670 192 
+1687 193 
+1704 194 
+1721 195 
+1738 196 
+1754 197 
+1770 198 
+1787 199 
+1804 200 
+1821 201 
+1838 202 
+1855 203 
+1872 204 
+1889 205 
+1905 206 
+1922 207 
+1939 208 
+1955 209 
+1972 210 
+1988 211 
+2005 212 
+2022 213 
+2039 214 
+2056 215 
+2073 216 
+2090 217 
+2107 218 
+2123 219 
+2140 220 
+2157 221 
+2174 222 
+2191 223 
+2208 224 
+2225 225 
+2242 226 
+2259 227 
+2276 228 
+2293 229 
+2310 230 
+2345 261 
+2352 264 
+2368 265 
+2384 266 
+2400 267 
+2416 268 
+2432 269 
+2448 270 
+2464 271 
+2480 272 
+2495 286 
+2498 281 
+2811 290 
+f 881 2993 1 <module>
+2997 1 # snakehead: dynamic
+g 3358
+3359 1 # snakehead: dynamic
 file std_http_cookies.cppm std_http_cookies.py
 37 40 for f in (lambda: m.set("path", 1, 1), lambda: m.set("a b", 1, 1), lambda: m.set("a", "x\r", "x\r"), lambda: m.update({"nope": 1}), lambda: b.load("a=b; path=/\x01")):
 file std_http_cookies.impl.cpp std_http_cookies.py
@@ -4948,55 +4948,55 @@ file std_http_cookies.impl.cpp std_http_cookies.py
 f 26 33 40 <lambda>
 f 36 43 40 <lambda>
 f 46 53 40 <lambda>
-f 56 66 40 <lambda>
-f 69 76 40 <lambda>
-79 3 from http import cookies
-113 5 c = cookies.SimpleCookie()
-118 6 c["fig"] = "newton"
-119 7 c["sugar"] = "wa;fer, \"x\"\\ é\n" if False else "wa;fer, \"x\"\\ é"
-121 8 c["n"] = 7
-123 9 c["fig"]["path"] = "/a b"
-129 10 c["fig"]["max-age"] = 60
-135 11 c["fig"]["Secure"] = True
-141 12 c["fig"]["comment"] = "two words"
-147 13 c["fig"]["samesite"] = "Lax"
-153 14 print(c)
-156 15 print(c.output(header="Cookie:", sep=" | "), c.output(attrs=["path"]))
-163 16 print(repr(c), len(c), "fig" in c, sorted(c.keys()), c["sugar"].value, c["sugar"].coded_value, c["fig"].key)
-185 17 print(c["fig"]["path"], repr(c["fig"]["domain"]), repr(c["fig"]), c["n"].OutputString())
-208 18 print(c.js_output())
-211 19 texts = [
-245 25 for t in texts:
-251 26 c = cookies.SimpleCookie()
-256 27 try:
-258 28 c.load(t)
-261 29 print(repr(t), repr(c), [m.OutputString() for m in c.values()])
-l 257 276
-278 31 print(repr(t), "CookieError", e)
-l 277 282
-286 32 b = cookies.BaseCookie({"k": "v w"})
-294 33 print(b, repr(b), b["k"].coded_value)
-302 34 m = cookies.Morsel()
-307 35 m.set("k", "v", "coded")
-309 36 m2 = m.copy()
-313 37 print(m == m2, m.isReservedKey("PATH"), m.isReservedKey("x"), m)
-320 38 m2["path"] = "/"
-322 39 print(m == m2, m2.setdefault("path", "z"), m2.get("nope", 1))
-335 40 for f in (lambda: m.set("path", 1, 1), lambda: m.set("a b", 1, 1), lambda: m.set("a", "x\r", "x\r"), lambda: m.update({"nope": 1}), lambda: b.load("a=b; path=/\x01")):
-g 338
-339 40 for f in (lambda: m.set("path", 1, 1), lambda: m.set("a b", 1, 1), lambda: m.set("a", "x\r", "x\r"), lambda: m.update({"nope": 1}), lambda: b.load("a=b; path=/\x01")):
-g 343
+f 56 67 40 <lambda>
+f 70 77 40 <lambda>
+80 3 from http import cookies
+122 5 c = cookies.SimpleCookie()
+127 6 c["fig"] = "newton"
+128 7 c["sugar"] = "wa;fer, \"x\"\\ é\n" if False else "wa;fer, \"x\"\\ é"
+130 8 c["n"] = 7
+132 9 c["fig"]["path"] = "/a b"
+138 10 c["fig"]["max-age"] = 60
+144 11 c["fig"]["Secure"] = True
+150 12 c["fig"]["comment"] = "two words"
+156 13 c["fig"]["samesite"] = "Lax"
+162 14 print(c)
+165 15 print(c.output(header="Cookie:", sep=" | "), c.output(attrs=["path"]))
+172 16 print(repr(c), len(c), "fig" in c, sorted(c.keys()), c["sugar"].value, c["sugar"].coded_value, c["fig"].key)
+194 17 print(c["fig"]["path"], repr(c["fig"]["domain"]), repr(c["fig"]), c["n"].OutputString())
+217 18 print(c.js_output())
+220 19 texts = [
+254 25 for t in texts:
+260 26 c = cookies.SimpleCookie()
+265 27 try:
+267 28 c.load(t)
+270 29 print(repr(t), repr(c), [m.OutputString() for m in c.values()])
+l 266 285
+287 31 print(repr(t), "CookieError", e)
+l 286 291
+295 32 b = cookies.BaseCookie({"k": "v w"})
+303 33 print(b, repr(b), b["k"].coded_value)
+311 34 m = cookies.Morsel()
+316 35 m.set("k", "v", "coded")
+318 36 m2 = m.copy()
+322 37 print(m == m2, m.isReservedKey("PATH"), m.isReservedKey("x"), m)
+329 38 m2["path"] = "/"
+331 39 print(m == m2, m2.setdefault("path", "z"), m2.get("nope", 1))
 344 40 for f in (lambda: m.set("path", 1, 1), lambda: m.set("a b", 1, 1), lambda: m.set("a", "x\r", "x\r"), lambda: m.update({"nope": 1}), lambda: b.load("a=b; path=/\x01")):
-g 348
-349 40 for f in (lambda: m.set("path", 1, 1), lambda: m.set("a b", 1, 1), lambda: m.set("a", "x\r", "x\r"), lambda: m.update({"nope": 1}), lambda: b.load("a=b; path=/\x01")):
-g 353
-354 40 for f in (lambda: m.set("path", 1, 1), lambda: m.set("a b", 1, 1), lambda: m.set("a", "x\r", "x\r"), lambda: m.update({"nope": 1}), lambda: b.load("a=b; path=/\x01")):
-g 358
-359 40 for f in (lambda: m.set("path", 1, 1), lambda: m.set("a b", 1, 1), lambda: m.set("a", "x\r", "x\r"), lambda: m.update({"nope": 1}), lambda: b.load("a=b; path=/\x01")):
-377 41 try:
-379 42 print(f())
-l 378 382
-384 44 print(e)
-l 383 386
-f 80 389 1 <module>
-393 3 from http import cookies
+g 347
+348 40 for f in (lambda: m.set("path", 1, 1), lambda: m.set("a b", 1, 1), lambda: m.set("a", "x\r", "x\r"), lambda: m.update({"nope": 1}), lambda: b.load("a=b; path=/\x01")):
+g 352
+353 40 for f in (lambda: m.set("path", 1, 1), lambda: m.set("a b", 1, 1), lambda: m.set("a", "x\r", "x\r"), lambda: m.update({"nope": 1}), lambda: b.load("a=b; path=/\x01")):
+g 357
+358 40 for f in (lambda: m.set("path", 1, 1), lambda: m.set("a b", 1, 1), lambda: m.set("a", "x\r", "x\r"), lambda: m.update({"nope": 1}), lambda: b.load("a=b; path=/\x01")):
+g 362
+363 40 for f in (lambda: m.set("path", 1, 1), lambda: m.set("a b", 1, 1), lambda: m.set("a", "x\r", "x\r"), lambda: m.update({"nope": 1}), lambda: b.load("a=b; path=/\x01")):
+g 367
+368 40 for f in (lambda: m.set("path", 1, 1), lambda: m.set("a b", 1, 1), lambda: m.set("a", "x\r", "x\r"), lambda: m.update({"nope": 1}), lambda: b.load("a=b; path=/\x01")):
+386 41 try:
+388 42 print(f())
+l 387 391
+393 44 print(e)
+l 392 395
+f 81 398 1 <module>
+402 3 from http import cookies

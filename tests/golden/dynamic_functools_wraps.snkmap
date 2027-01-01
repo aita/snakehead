@@ -34,86 +34,86 @@ file dynamic_functools_wraps.impl.cpp dynamic_functools_wraps.py
 27 15 def go(self, x): return self, x
 f 28 32 15 go
 34 5 @functools.wraps(f)
-38 6 def w(*a, **k): return f(*a, **k)
-f 35 44 5 w
-47 4 def log(f):
-51 5 @functools.wraps(f)
-g 62
-63 5 @functools.wraps(f)
-67 7 return w
-f 48 68 4 log
-71 8 @log
-73 9 def area(x): return x
-77 10 def plain(x): return x
-82 14 @log
-f 83 99 14 go
-g 117
-118 14 @log
-f 103 122 14 <class>M
-124 18 @log
-129 21 return f(f(x))
-f 125 132 18 w
-135 17 def twice(f):
-139 18 @log
-145 19 @functools.wraps(f)
-g 152
-153 19 @functools.wraps(f)
-156 18 @log
-157 22 return w
-f 136 158 17 twice
-161 24 @log
-179 25 def fact(n): return 1 if n < 2 else n * fact(n - 1)
-f 162 193 24 fact
-196 29 def late(x):
-198 30 return x
-202 33 def bare(*a):
-207 34 return a
-f 203 208 33 bare
-210 23 t = twice(lambda x: x + 1); print(t(1), t.__name__)
-f 211 217 23 <lambda>
-219 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
-g 230
-231 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
-f 220 234 38 <lambda>
-242 3 import functools
-274 0 
-282 8 @log
-g 288
-289 8 @log
-293 11 print(area.__name__, log(plain).__name__, area(1))
-g 301
-302 11 print(area.__name__, log(plain).__name__, area(1))
-309 12 g = log(plain); print(g.__name__, repr(g)[:15], g.__qualname__)
-g 315
-316 12 g = log(plain); print(g.__name__, repr(g)[:15], g.__qualname__)
-328 14 @log
-335 16 m = M(); print(m.go.__name__, M.go.__name__, m.go(1)[1])
-348 23 t = twice(lambda x: x + 1); print(t(1), t.__name__)
-g 352
-353 23 t = twice(lambda x: x + 1); print(t(1), t.__name__)
-362 24 @log
-g 368
-369 24 @log
-374 26 print(fact(5), fact.__name__, fact.__wrapped__.__name__)
-385 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
-g 391
-392 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
-g 400
-401 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
+39 6 def w(*a, **k): return f(*a, **k)
+f 35 45 5 w
+48 4 def log(f):
+53 5 @functools.wraps(f)
+g 64
+65 5 @functools.wraps(f)
+69 7 return w
+f 49 70 4 log
+73 8 @log
+75 9 def area(x): return x
+79 10 def plain(x): return x
+84 14 @log
+f 85 102 14 go
+g 121
+122 14 @log
+f 106 126 14 <class>M
+128 18 @log
+134 21 return f(f(x))
+f 129 137 18 w
+140 17 def twice(f):
+145 18 @log
+151 19 @functools.wraps(f)
+g 158
+159 19 @functools.wraps(f)
+162 18 @log
+163 22 return w
+f 141 164 17 twice
+167 24 @log
+186 25 def fact(n): return 1 if n < 2 else n * fact(n - 1)
+f 168 200 24 fact
+203 29 def late(x):
+205 30 return x
+209 33 def bare(*a):
+214 34 return a
+f 210 215 33 bare
+217 23 t = twice(lambda x: x + 1); print(t(1), t.__name__)
+f 218 225 23 <lambda>
+227 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
+g 239
+240 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
+f 228 243 38 <lambda>
+251 3 import functools
+284 0 
+292 8 @log
+g 298
+299 8 @log
+303 11 print(area.__name__, log(plain).__name__, area(1))
+g 311
+312 11 print(area.__name__, log(plain).__name__, area(1))
+319 12 g = log(plain); print(g.__name__, repr(g)[:15], g.__qualname__)
+g 325
+326 12 g = log(plain); print(g.__name__, repr(g)[:15], g.__qualname__)
+338 14 @log
+345 16 m = M(); print(m.go.__name__, M.go.__name__, m.go(1)[1])
+358 23 t = twice(lambda x: x + 1); print(t(1), t.__name__)
+g 362
+363 23 t = twice(lambda x: x + 1); print(t(1), t.__name__)
+372 24 @log
+g 378
+379 24 @log
+384 26 print(fact(5), fact.__name__, fact.__wrapped__.__name__)
+395 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
+g 401
+402 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
 g 410
 411 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
-g 421
-422 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
-g 432
-433 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
+g 420
+421 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
+g 431
+432 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
 g 442
 443 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
-452 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
-g 460
-461 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
-g 468
-469 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
-f 243 479 1 <module>
-483 3 import functools
-g 540
-541 3 import functools
+g 452
+453 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
+462 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
+g 470
+471 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
+g 478
+479 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
+f 252 489 1 <module>
+493 3 import functools
+g 550
+551 3 import functools

@@ -56,6 +56,7 @@ template <> inline Any last<Int>(list<Int> xs)
 {
     SNK_DEF("last", 14, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;
     Any found = py::dyn::unbound();
@@ -81,6 +82,7 @@ template <> inline Any last<str>(list<str> xs)
 {
     SNK_DEF("last", 14, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;
     Any found = py::dyn::unbound();

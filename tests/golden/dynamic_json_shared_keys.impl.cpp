@@ -39,6 +39,7 @@ void main()
 {
     SNK_DEF("main", 12, void);
 
+    const py::call_level level_;
     {
         auto&& held = list<Int>{1, 10, 100, 3000};
                 SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n, (py::shadow::ErasedWide) held_2,

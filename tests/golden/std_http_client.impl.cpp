@@ -31,6 +31,7 @@ void serve()
 {
     SNK_DEF("serve", 9, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_readline_1{"readline"};
     static constinit const py::dyn::Site site_lower_1{"lower"};
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
@@ -126,6 +127,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_content_charset_1{"get_content_charset"};
             SNK_ROOTS((::snk::socket::socket*) create_server_1, (fn<void()>) _call0_1,
                     (::snk::threading::Thread*) thread_1, (Any) getsockname_1, (Any) tmp_1,

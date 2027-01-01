@@ -110,145 +110,145 @@ file dynamic_int_or_float_more.impl.cpp dynamic_int_or_float_more.py
 32 10 self.value = value
 33 11 self.next = next
 37 13 def total(self):
-44 14 t, n = 0, self
-51 15 while n is not None:
-54 16 if n.value is not None:
-57 17 t += n.value
-62 18 n = n.next
-66 19 return t
-f 38 67 13 total
-82 69 x = start
-86 70 while x < 100:
-91 71 yield x
-96 72 x = x * k
-c 73 102 68 steps
-132 22 def half(x):
-136 23 if x is None:
-137 24 return None
-141 25 return x / 2 if x > 1 else x
-f 133 150 22 half
-153 28 def first_over(xs, least):
-159 29 for x in xs:
-162 30 if x > least:
-164 31 return x
-169 32 return None
-f 155 170 28 first_over
-173 28 def first_over(xs, least):
-177 29 for x in xs:
-180 30 if x > least:
-181 31 return x
-184 32 return None
-f 174 185 28 first_over
-188 35 def with_none(x):
-193 36 try:
-195 37 return x + 1
-l 194 197
-199 39 return str(e)
-l 198 201
-202 36 try:
-f 189 203 35 with_none
-206 35 def with_none(x):
-211 36 try:
-212 37 return x + 1
-l 212 213
-215 39 return str(e)
-l 214 217
-218 36 try:
-f 207 219 35 with_none
-222 35 def with_none(x):
-227 36 try:
-228 37 return x + 1
-l 228 229
-231 39 return str(e)
-l 230 233
-234 36 try:
-f 223 235 35 with_none
-238 42 def spread(x):
-244 43 try:
-247 44 a, *b = x
-253 45 return a, b
-l 247 255
-258 47 return str(e)
-l 256 261
-262 43 try:
-f 239 265 42 spread
-268 42 def spread(x):
-274 43 try:
-275 44 a, *b = x
-281 45 return a, b
-l 275 283
-286 47 return str(e)
-l 284 289
-290 43 try:
-f 269 293 42 spread
-296 42 def spread(x):
-302 43 try:
-303 44 a, *b = x
-309 45 return a, b
-l 303 311
-314 47 return str(e)
-l 312 317
-318 43 try:
-f 297 321 42 spread
-324 50 def kind(x):
-328 51 if isinstance(x, int):
-330 52 return "int", x + 1
-335 53 if isinstance(x, float):
-337 54 return "float", x + 1
-342 55 return "none", x
-f 325 343 50 kind
-346 50 def kind(x):
-348 52 return "int", x + 1
-352 50 def kind(x):
-356 51 if isinstance(x, int):
-357 52 return "int", x + 1
-359 54 return "float", x + 1
-f 353 360 50 kind
-362 61 def more():
-367 63 n += step
-370 64 return n
-f 363 371 61 more
-374 58 def counter(step):
-379 59 n = 0
-382 61 def more():
-383 65 return more
-f 375 384 58 counter
-387 75 def work(out, i):
-394 76 kept = [2 ** (70 + i), i + 0.5, i]
-400 77 node = Node(kept[i % 3])
-401 78 for k in range(300):
-403 79 node.value = node.value + kept[k % 2 if i % 2 else 2]
-408 80 out[i] = [str(node.value)] * 3
-413 81 out[i] = node.value
-f 388 414 75 work
-417 84 def main():
-444 85 print(Node(1, Node(2.5, Node(None, Node(2**70)))).total(), Node(None).total(), Node(1, Node(2)).total())
-460 86 print([half(x) for x in (None, 1, 3, 0.5, 2.5, 2**80)])
-484 87 print(first_over([1, 2.5], 1), first_over([1, 2.5], 7), first_over([3], 0.5))
-501 88 print(with_none(1), with_none(0.5), with_none(None))
-511 89 print(spread(1), spread(1.5), spread(None))
-517 90 print(kind(1), kind(1.0), kind(None), kind(2**64))
-526 91 for step in (1, 0.5, 2**65):
-535 92 c = counter(step)
-538 93 c()
-540 94 print(c(), c())
-549 95 print(list(steps(1, 3)), list(steps(0.5, 4)))
-570 96 t = (0, 0.5)
-571 97 d = {"a": 1, "b": 1.5}
-577 98 print(t[0] + t[1], d["a"] + d["b"], {1: "i", 2.5: "f"}[t[1] * 5], 1 in [1.0, 2], [1, 2.0] == [1.0, 2])
-601 99 out = [None] * 6
-602 100 threads = [threading.Thread(target=work, args=(out, i)) for i in range(6)]
-618 101 for th in threads:
-620 102 th.start()
-622 103 for th in threads:
-624 104 th.join()
-627 105 print(out)
-f 418 628 84 main
-631 5 import threading
-637 108 main()
-f 632 638 1 <module>
-642 5 import threading
-g 701
-702 5 import threading
-g 706
-707 5 import threading
+45 14 t, n = 0, self
+52 15 while n is not None:
+55 16 if n.value is not None:
+58 17 t += n.value
+63 18 n = n.next
+67 19 return t
+f 38 68 13 total
+83 69 x = start
+87 70 while x < 100:
+92 71 yield x
+97 72 x = x * k
+c 74 103 68 steps
+133 22 def half(x):
+137 23 if x is None:
+138 24 return None
+142 25 return x / 2 if x > 1 else x
+f 134 151 22 half
+154 28 def first_over(xs, least):
+160 29 for x in xs:
+163 30 if x > least:
+165 31 return x
+170 32 return None
+f 156 171 28 first_over
+174 28 def first_over(xs, least):
+178 29 for x in xs:
+181 30 if x > least:
+182 31 return x
+185 32 return None
+f 175 186 28 first_over
+189 35 def with_none(x):
+195 36 try:
+197 37 return x + 1
+l 196 199
+201 39 return str(e)
+l 200 203
+204 36 try:
+f 190 205 35 with_none
+208 35 def with_none(x):
+213 36 try:
+214 37 return x + 1
+l 214 215
+217 39 return str(e)
+l 216 219
+220 36 try:
+f 209 221 35 with_none
+224 35 def with_none(x):
+229 36 try:
+230 37 return x + 1
+l 230 231
+233 39 return str(e)
+l 232 235
+236 36 try:
+f 225 237 35 with_none
+240 42 def spread(x):
+247 43 try:
+250 44 a, *b = x
+256 45 return a, b
+l 250 258
+261 47 return str(e)
+l 259 264
+265 43 try:
+f 241 268 42 spread
+271 42 def spread(x):
+278 43 try:
+279 44 a, *b = x
+285 45 return a, b
+l 279 287
+290 47 return str(e)
+l 288 293
+294 43 try:
+f 272 297 42 spread
+300 42 def spread(x):
+307 43 try:
+308 44 a, *b = x
+314 45 return a, b
+l 308 316
+319 47 return str(e)
+l 317 322
+323 43 try:
+f 301 326 42 spread
+329 50 def kind(x):
+333 51 if isinstance(x, int):
+335 52 return "int", x + 1
+340 53 if isinstance(x, float):
+342 54 return "float", x + 1
+347 55 return "none", x
+f 330 348 50 kind
+351 50 def kind(x):
+353 52 return "int", x + 1
+357 50 def kind(x):
+361 51 if isinstance(x, int):
+362 52 return "int", x + 1
+364 54 return "float", x + 1
+f 358 365 50 kind
+367 61 def more():
+372 63 n += step
+375 64 return n
+f 368 376 61 more
+379 58 def counter(step):
+384 59 n = 0
+387 61 def more():
+388 65 return more
+f 380 389 58 counter
+392 75 def work(out, i):
+400 76 kept = [2 ** (70 + i), i + 0.5, i]
+406 77 node = Node(kept[i % 3])
+407 78 for k in range(300):
+409 79 node.value = node.value + kept[k % 2 if i % 2 else 2]
+414 80 out[i] = [str(node.value)] * 3
+419 81 out[i] = node.value
+f 393 420 75 work
+423 84 def main():
+452 85 print(Node(1, Node(2.5, Node(None, Node(2**70)))).total(), Node(None).total(), Node(1, Node(2)).total())
+468 86 print([half(x) for x in (None, 1, 3, 0.5, 2.5, 2**80)])
+492 87 print(first_over([1, 2.5], 1), first_over([1, 2.5], 7), first_over([3], 0.5))
+509 88 print(with_none(1), with_none(0.5), with_none(None))
+519 89 print(spread(1), spread(1.5), spread(None))
+525 90 print(kind(1), kind(1.0), kind(None), kind(2**64))
+534 91 for step in (1, 0.5, 2**65):
+543 92 c = counter(step)
+546 93 c()
+548 94 print(c(), c())
+557 95 print(list(steps(1, 3)), list(steps(0.5, 4)))
+578 96 t = (0, 0.5)
+579 97 d = {"a": 1, "b": 1.5}
+585 98 print(t[0] + t[1], d["a"] + d["b"], {1: "i", 2.5: "f"}[t[1] * 5], 1 in [1.0, 2], [1, 2.0] == [1.0, 2])
+609 99 out = [None] * 6
+610 100 threads = [threading.Thread(target=work, args=(out, i)) for i in range(6)]
+626 101 for th in threads:
+628 102 th.start()
+630 103 for th in threads:
+632 104 th.join()
+635 105 print(out)
+f 424 636 84 main
+639 5 import threading
+645 108 main()
+f 640 646 1 <module>
+650 5 import threading
+g 709
+710 5 import threading
+g 714
+715 5 import threading

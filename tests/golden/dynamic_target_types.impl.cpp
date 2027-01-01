@@ -215,6 +215,7 @@ void chain(Int n)
 {
     SNK_DEF("chain", 34, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_next_1{"next"};
     static constinit const py::dyn::Site site_grow_1{"grow"};
     static constinit const py::dyn::Site site_name_1{"name"};
@@ -330,6 +331,7 @@ void two_types(Int n)
 {
     SNK_DEF("two_types", 55, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"name"};
             SNK_ROOTS(n, (Any) a, (Any) b, (Any) value_1);
     Any a = Any();  SNK_KEEP(a); SNK_GC();
@@ -360,6 +362,7 @@ std::pair<Shape*, Round*> get_closure_0::operator()()
 {
     SNK_DEF("get", 68, std::pair<Shape*, Round*>);
 
+    const py::call_level level_;
     // L69: return x, y
     Shape* tmp_1 = py::dyn::to_object<Shape>(x->value, true);  SNK_CHECK(69);
     Round* tmp_2 = py::dyn::to_object<Round>(y->value, true);  SNK_CHECK(69);
@@ -412,6 +415,7 @@ void of_module()
 {
     SNK_DEF("of_module", 80, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"name"};
     static constinit const py::dyn::Site site_name_2{"name"};
     // L82: top, other = Shape("top"), Round("other")
@@ -440,6 +444,7 @@ void swapped()
 {
     SNK_DEF("swapped", 86, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"name"};
     static constinit const py::dyn::Site site_name_2{"name"};
     static constinit const py::dyn::Site site_name_3{"name"};
@@ -513,6 +518,7 @@ void numbers()
 {
     SNK_DEF("numbers", 98, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_COUNT_1{"COUNT"};
     static constinit const py::dyn::Site site_COUNT_2{"COUNT"};
@@ -571,6 +577,7 @@ void items(list<Shape*> shapes)
 {
     SNK_DEF("items", 108, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_grow_1{"grow"};
     static constinit const py::dyn::Site site_name_1{"name"};
     static constinit const py::dyn::Site site_fromkeys_1{"fromkeys"};
@@ -634,6 +641,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_target_types::snk_u_Zudyncls_KindZd_NONE = py::stored_global<Any>(py::dyn::unbound());
     dynamic_target_types::snk_u_Zudyncls_KindZd_SOME = py::stored_global<Any>(py::dyn::unbound());
     dynamic_target_types::snk_u_Zudyncls_KindZd_HALF = py::stored_global<Any>(py::dyn::unbound());

@@ -259,28 +259,28 @@ file dynamic_vars_order_quick.cppm dynamic_vars_order_quick.py
 file dynamic_vars_order_quick.impl.cpp dynamic_vars_order_quick.py
 0 39 main()
 48 17 def __init__(self, go: Any, x: Any) -> None:
-52 18 self.s: Any = 1
-56 19 if go:
-59 20 super().__init__(x)
-f 49 62 17 __init__
-65 10 class Point:
-67 13 tags: int = field(default_factory=lambda: 5)
-71 23 def names(p):
-76 24 out = []
-80 25 for k, v in vars(p).items():
-88 26 out.append(k)
-91 27 return out
-f 72 92 23 names
-95 30 def main():
-103 31 b = Some(True, 3)
-105 32 e = Some(False, 0)
-108 33 print(names(b), names(e))
-114 34 setattr(e, ['w'][0], 1)
-119 35 print(names(b), names(e), e.w, hasattr(e, 'y'))
-f 96 131 30 main
-134 0 
-f 135 139 1 <module>
-157 30 def main():
-162 39 main()
-g 241
-242 39 main()
+53 18 self.s: Any = 1
+57 19 if go:
+60 20 super().__init__(x)
+f 49 63 17 __init__
+66 10 class Point:
+68 13 tags: int = field(default_factory=lambda: 5)
+72 23 def names(p):
+78 24 out = []
+82 25 for k, v in vars(p).items():
+90 26 out.append(k)
+93 27 return out
+f 73 94 23 names
+97 30 def main():
+106 31 b = Some(True, 3)
+108 32 e = Some(False, 0)
+111 33 print(names(b), names(e))
+117 34 setattr(e, ['w'][0], 1)
+122 35 print(names(b), names(e), e.w, hasattr(e, 'y'))
+f 98 134 30 main
+137 0 
+f 138 142 1 <module>
+160 30 def main():
+165 39 main()
+g 244
+245 39 main()

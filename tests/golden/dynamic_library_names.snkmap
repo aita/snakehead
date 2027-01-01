@@ -213,15 +213,15 @@ file dynamic_library_names.impl.cpp dynamic_library_names.py
 f 33 58 14 first
 60 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
 66 0 
-74 4 import itertools
-75 5 import math
-76 10 fold = functools.reduce
-77 0 
-79 11 root = math.sqrt
-g 85
-86 11 root = math.sqrt
-91 18 print(first(4), list(islice([1, 2, 3, 4, 5], 1, None, 2)), list(islice("abcdef", 2)))
-126 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
-160 20 print(list(itertools.islice(itertools.count(1), 2)))
-f 67 175 1 <module>
-179 0 
+76 4 import itertools
+77 5 import math
+78 10 fold = functools.reduce
+79 0 
+81 11 root = math.sqrt
+g 87
+88 11 root = math.sqrt
+93 18 print(first(4), list(islice([1, 2, 3, 4, 5], 1, None, 2)), list(islice("abcdef", 2)))
+128 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
+162 20 print(list(itertools.islice(itertools.count(1), 2)))
+f 67 177 1 <module>
+181 0 

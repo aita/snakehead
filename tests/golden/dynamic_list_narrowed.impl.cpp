@@ -33,6 +33,7 @@ void change(Any xs, Int v)
 {
     SNK_DEF("change", 11, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_extend_1{"extend"};
     static constinit const py::dyn::Site site_insert_1{"insert"};
@@ -85,6 +86,7 @@ Int snk_h_ov200_refuses(Any xs, Optional<Int> v)
 {
     SNK_DEF("refuses", 24, Int);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(xs, v);
     py::dyn::callmethod(site_append_1, xs,
             {std::visit([](const auto& v) { return py::box(v); }, v)});
@@ -149,6 +151,7 @@ void main()
 {
     SNK_DEF("main", 48, void);
 
+    const py::call_level level_;
     Any of_any = py::dyn::unbound();
     list<Int> typed{1, 2};  SNK_ROOTS(of_any, typed, (Any) tmp_1, (Int) ov200_refuses_1);
     // L50: change(typed, 3)

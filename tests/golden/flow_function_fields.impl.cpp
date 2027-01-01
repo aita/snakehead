@@ -41,8 +41,9 @@ SNK_SMALL void Task::init_(Task* link, Record* record, Any fn)
 // L18: def run(self, step):
 SNK_SMALL Int Task::run(Int step)
 {
-    SNK_DEF("run", 18, Int);  SNK_ROOTS(this, step);
+    SNK_DEF("run", 18, Int);
 
+    const py::call_level level_;  SNK_ROOTS(this, step);
     // L19: return self.fn(self.record, step)
     Any tmp_1 = py::dyn::call(this->fn, {py::box(this->record), py::box(step)});
             SNK_DROP(step); SNK_CHECK(19); SNK_GC_WITH(tmp_1);
@@ -60,6 +61,7 @@ Any add_closure_0::operator()(Any record, Any step)
 {
     SNK_DEF("add", 26, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_count_1{"count"};
     static constinit const py::dyn::Site site_count_2{"count"};
     static constinit const py::dyn::Site site_count_3{"count"};  SNK_ROOTS(record, step);
@@ -79,6 +81,7 @@ Any double_closure_1::operator()(Any record, Any step)
 {
     SNK_DEF("double", 30, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_count_1{"count"};
     static constinit const py::dyn::Site site_count_2{"count"};
     static constinit const py::dyn::Site site_count_3{"count"};
@@ -102,6 +105,7 @@ Any chain()
 {
     SNK_DEF("chain", 25, Any);
 
+    const py::call_level level_;
     Any t = py::dyn::unbound();
             SNK_ROOTS(t, (py::fn<Any(Any, Any)>) add, (py::fn<Any(Any, Any)>) double_,
                     (Record*) record, (Any) tmp_1, (Task*) tmp_2, (Record*) record_1);
@@ -151,6 +155,7 @@ void main()
 {
     SNK_DEF("main", 46, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_run_1{"run"};
     static constinit const py::dyn::Site site_run_2{"run"};
     static constinit const py::dyn::Site site_record_1{"record"};

@@ -28,10 +28,11 @@ constexpr const char* snk_file_ = "threads_sqlite3.py";
 void own(Int seed)
 {
     SNK_DEF("own", 12, void);
-    SNK_ROOTS(seed, (::snk::sqlite3::Connection*) con, (list<std::pair<Int, str>>) comp,
-            (Int) total, (Any) row, (::snk::sqlite3::Cursor_ZuZuiter_Zu*) Cursor_iter_1,
-            (::snk::sqlite3::Cursor*) execute_2, (py::shadow::ErasedWide) held);
 
+    const py::call_level level_;
+            SNK_ROOTS(seed, (::snk::sqlite3::Connection*) con, (list<std::pair<Int, str>>) comp,
+                    (Int) total, (Any) row, (::snk::sqlite3::Cursor_ZuZuiter_Zu*) Cursor_iter_1,
+                    (::snk::sqlite3::Cursor*) execute_2, (py::shadow::ErasedWide) held);
     ::snk::sqlite3::Connection* con =
             ::snk::sqlite3::connect(":memory:", 5.0, Optional<str>{py::some, ""}, true, 128, false);
             SNK_KEEP(con); SNK_CHECK_GC(13);

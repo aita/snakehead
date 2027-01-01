@@ -58,6 +58,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_attrib_1{"attrib"};
     static constinit const py::dyn::Site site_attrib_2{"attrib"};
     static constinit const py::dyn::Site site_attrib_3{"attrib"};

@@ -259,29 +259,29 @@ file dyn_exception_order.cppm dyn_exception_order.py
 115 33 e.add_note = lambda t: print("mine", t)
 file dyn_exception_order.impl.cpp dyn_exception_order.py
 31 11 def __init__(self, n):
-38 12 self.k = n
-39 13 if n > 1:
-40 14 self.errno = n
-42 16 self.filename = "f"
-44 17 self.errno = 4
-f 32 46 11 __init__
-49 21 def __init__(self, n):
-53 22 if n:
-54 23 self.value = 1
-56 24 self.t = 2
-f 50 57 21 __init__
-59 33 e.add_note = lambda t: print("mine", t)
-f 60 67 33 <lambda>
-70 31 def noted():
-76 32 e = Os("a")
-78 33 e.add_note = lambda t: print("mine", t)
-g 82
-83 33 e.add_note = lambda t: print("mine", t)
-85 34 e.add_note("n")
-f 71 87 31 noted
-90 0 
-100 27 for e in [Below(1), Below(3), End(0), End(5)]:
-121 28 print(vars(e))
-127 37 noted()
-f 91 128 1 <module>
-132 0 
+39 12 self.k = n
+40 13 if n > 1:
+41 14 self.errno = n
+43 16 self.filename = "f"
+45 17 self.errno = 4
+f 32 47 11 __init__
+50 21 def __init__(self, n):
+54 22 if n:
+55 23 self.value = 1
+57 24 self.t = 2
+f 51 58 21 __init__
+60 33 e.add_note = lambda t: print("mine", t)
+f 61 68 33 <lambda>
+71 31 def noted():
+78 32 e = Os("a")
+80 33 e.add_note = lambda t: print("mine", t)
+g 84
+85 33 e.add_note = lambda t: print("mine", t)
+87 34 e.add_note("n")
+f 72 89 31 noted
+92 0 
+102 27 for e in [Below(1), Below(3), End(0), End(5)]:
+123 28 print(vars(e))
+129 37 noted()
+f 93 130 1 <module>
+134 0 

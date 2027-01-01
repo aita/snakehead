@@ -31,6 +31,7 @@ SNK_SMALL Any f(Any t, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("f", 4, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(t, _dyn_a, _dyn_k, a);
     Any k = py::box(_dyn_k);  SNK_GC_WITH(t, _dyn_a, _dyn_k, a, k);  SNK_ROOTS(t, a);
     // L4: return t(*a, **k)
@@ -61,8 +62,9 @@ Any e(fn<Any()> g)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 9, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 9, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L9: f(int, 5, 2)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
@@ -73,8 +75,9 @@ Any lambda_closure_0::operator()()
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 9, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 9, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L9: f(int, "9", 8)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
@@ -85,8 +88,9 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 9, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 9, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L9: f(int, "1", 99)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
@@ -99,10 +103,12 @@ Any lambda_closure_2::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (::snk::_dyn_functools::partial*) partial_1, (Any) held9, (Any) tmp_2,
-            (Any) held9_2, (Any) tmp_3, (Any) held9_3, (Any) tmp_4, (Any) held9_4, (Any) tmp_5,
-            (Any) held9_5, (Any) tmp_6, (Any) held9_6, (Any) held9_7, (Any) held9_8, (Any) held9_9);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (::snk::_dyn_functools::partial*) partial_1, (Any) held9,
+                    (Any) tmp_2, (Any) held9_2, (Any) tmp_3, (Any) held9_3, (Any) tmp_4,
+                    (Any) held9_4, (Any) tmp_5, (Any) held9_5, (Any) tmp_6, (Any) held9_6,
+                    (Any) held9_7, (Any) held9_8, (Any) held9_9);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(3);
     // L8: b = functools.partial(int, base=2)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});

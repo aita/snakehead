@@ -63,6 +63,7 @@ void HTTPSConnection::connect()
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_wrap_socket_1{"wrap_socket"};
             SNK_ROOTS(this, (Any) tmp_1, (Any) snk_u, (Any) boolop);
     ::snk::http::client::HTTPConnection::connect();  SNK_CHECK_GC(61);

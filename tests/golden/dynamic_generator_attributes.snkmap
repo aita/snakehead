@@ -35,50 +35,50 @@ c 371 403 49 <genexpr>
 453 38 def __next__(self):
 f 454 458 38 _snk_iterate
 461 14 def sends(g):
-481 15 out = []
-485 16 try:
-486 17 g.send(1)
-l 486 487
-489 19 out.append(str(e))
-l 488 493
-495 20 out.append(g.send(None))
-499 21 out.append(g.send(5))
-504 22 out.append(g.send("x"))
-508 23 for _ in range(2):
-509 24 try:
-510 25 g.send(3)
-l 510 511
-513 27 out.append((e.value, e.args))
-l 512 520
-522 28 return out
-f 462 523 14 sends
-526 42 def has(x):
-535 44 [hasattr(x, n) for n in ("send", "throw", "close", "__next__", "zz")],
-544 43 return (
-545 45 getattr(x, "send", None) is None,
-547 43 return (
-548 45 getattr(x, "send", None) is None,
+482 15 out = []
+486 16 try:
+487 17 g.send(1)
+l 487 488
+490 19 out.append(str(e))
+l 489 494
+496 20 out.append(g.send(None))
+500 21 out.append(g.send(5))
+505 22 out.append(g.send("x"))
+509 23 for _ in range(2):
+510 24 try:
+511 25 g.send(3)
+l 511 512
+514 27 out.append((e.value, e.args))
+l 513 521
+523 28 return out
+f 462 524 14 sends
+527 42 def has(x):
+537 44 [hasattr(x, n) for n in ("send", "throw", "close", "__next__", "zz")],
+546 43 return (
+547 45 getattr(x, "send", None) is None,
 549 43 return (
-f 527 550 42 has
-553 52 def bound(x):
-561 53 s = x.send
-566 54 print(next(x), s(3), x.close.__name__)
-571 55 c = x.close
-572 56 c()
-574 57 print(list(x))
-f 554 577 52 bound
-579 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-f 580 584 31 <genexpr>
-586 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
-f 587 591 49 <genexpr>
-594 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-622 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
-646 66 bound(values())
-f 595 649 1 <module>
-653 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-g 752
-753 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-g 755
-756 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-g 758
-759 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+550 45 getattr(x, "send", None) is None,
+551 43 return (
+f 528 552 42 has
+555 52 def bound(x):
+564 53 s = x.send
+569 54 print(next(x), s(3), x.close.__name__)
+574 55 c = x.close
+575 56 c()
+577 57 print(list(x))
+f 556 580 52 bound
+582 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+f 583 587 31 <genexpr>
+589 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+f 590 594 49 <genexpr>
+597 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+626 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+650 66 bound(values())
+f 598 653 1 <module>
+657 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+g 756
+757 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+g 759
+760 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+g 762
+763 31 print(sends(plain()), sends(x for x in [4, 5, 6]))

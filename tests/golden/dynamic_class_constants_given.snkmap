@@ -259,60 +259,60 @@ file dynamic_class_constants_given.cppm dynamic_class_constants_given.py
 file dynamic_class_constants_given.impl.cpp dynamic_class_constants_given.py
 29 5 def __init__(self, x): self.x = x
 35 6 def __eq__(self, o): return isinstance(o, V) and self.x == o.x
-f 36 72 6 __eq__
-75 7 def __hash__(self): return hash(self.x)
-f 76 84 7 __hash__
-87 8 def up(self): return V.UP.x + self.x
-f 88 100 8 up
-103 16 def total(o, n):
-113 17 t = 0
-118 18 for i in range(n):
-130 19 if i == n // 2: W.UP = V(100)
-135 20 t += o.UP.x
-146 19 if i == n // 2: W.UP = V(100)
-151 20 t += o.UP.x
-159 21 return t
-f 104 160 16 total
-163 29 def late(): W.LATE = 3
-f 164 169 29 late
-171 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
-f 172 180 26 <lambda>
-f 183 192 26 <lambda>
-f 195 203 26 <lambda>
-206 0 
-271 8 def up(self): return V.UP.x + self.x
-280 9 V.ZERO = V(0)
-282 10 V.UP = V(1)
-285 11 print(V.ZERO.x, V(5).up(), V(0) == V.ZERO, V(3).UP.x)
-302 12 class W(V): pass
-309 13 print(W.ZERO is V.ZERO, W(1).UP is V.UP, W.UP.x)
-325 14 W.UP = V(10)
-328 15 print(W.UP.x, V.UP.x, W(1).UP.x, V(1).UP.x, W(1).up())
-351 22 print(total(W(0), 3000), total(V(0), 3000))
-356 23 w = W(1)
-359 24 w.UP = V(7)
-363 25 print(w.UP.x, W.UP.x, vars(w).keys())
-380 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
-g 383
-384 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
-g 388
+f 36 73 6 __eq__
+76 7 def __hash__(self): return hash(self.x)
+f 77 86 7 __hash__
+89 8 def up(self): return V.UP.x + self.x
+f 90 103 8 up
+106 16 def total(o, n):
+117 17 t = 0
+122 18 for i in range(n):
+134 19 if i == n // 2: W.UP = V(100)
+139 20 t += o.UP.x
+150 19 if i == n // 2: W.UP = V(100)
+155 20 t += o.UP.x
+163 21 return t
+f 107 164 16 total
+167 29 def late(): W.LATE = 3
+f 168 174 29 late
+176 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
+f 177 186 26 <lambda>
+f 189 199 26 <lambda>
+f 202 211 26 <lambda>
+214 0 
+280 8 def up(self): return V.UP.x + self.x
+289 9 V.ZERO = V(0)
+291 10 V.UP = V(1)
+294 11 print(V.ZERO.x, V(5).up(), V(0) == V.ZERO, V(3).UP.x)
+311 12 class W(V): pass
+318 13 print(W.ZERO is V.ZERO, W(1).UP is V.UP, W.UP.x)
+334 14 W.UP = V(10)
+337 15 print(W.UP.x, V.UP.x, W(1).UP.x, V(1).UP.x, W(1).up())
+360 22 print(total(W(0), 3000), total(V(0), 3000))
+365 23 w = W(1)
+368 24 w.UP = V(7)
+372 25 print(w.UP.x, W.UP.x, vars(w).keys())
 389 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
-g 393
-394 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
-405 27 try: print(f())
-l 406 409
-410 28 except AttributeError as e: print(e)
-l 410 412
-415 30 try: print(V.LATE)
-l 416 420
-422 31 except AttributeError as e: print(e)
-l 421 424
-425 32 late(); print(W.LATE, W(0).LATE, hasattr(V, "LATE"), hasattr(W, "LATE"), hasattr(V(0), "LATE"), getattr(V, "LATE", None))
-445 33 V.LATE = 4; print(V.LATE, W.LATE)
-452 34 W.LATE += 1; V.LATE += 10; print(V.LATE, W.LATE)
-f 207 472 1 <module>
-476 0 
-g 543
-g 546
-g 549
+g 392
+393 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
+g 397
+398 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
+g 402
+403 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
+414 27 try: print(f())
+l 415 418
+419 28 except AttributeError as e: print(e)
+l 419 421
+424 30 try: print(V.LATE)
+l 425 429
+431 31 except AttributeError as e: print(e)
+l 430 433
+434 32 late(); print(W.LATE, W(0).LATE, hasattr(V, "LATE"), hasattr(W, "LATE"), hasattr(V(0), "LATE"), getattr(V, "LATE", None))
+454 33 V.LATE = 4; print(V.LATE, W.LATE)
+461 34 W.LATE += 1; V.LATE += 10; print(V.LATE, W.LATE)
+f 215 481 1 <module>
+485 0 
 g 552
+g 555
+g 558
+g 561

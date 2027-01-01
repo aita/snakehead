@@ -64,8 +64,9 @@ SNK_SMALL Own* Own::snk_u_ZuZurmul_Zu(Any o)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 32, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L32: SE.A + 1
     SNK_REQUIRE(py::var_is_set(dynamic_enum_reflected::snk_h_set_Zudyncls_SEZd_A,
             py::FaultKind::NameError, "name '_dyncls_SE$_A' is not defined"), 32);  SNK_GC();
@@ -78,8 +79,9 @@ Any lambda_closure_0::operator()()
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 32, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L32: SE.A + None
     SNK_REQUIRE(py::var_is_set(dynamic_enum_reflected::snk_h_set_Zudyncls_SEZd_A,
             py::FaultKind::NameError, "name '_dyncls_SE$_A' is not defined"), 32);  SNK_GC();
@@ -91,8 +93,9 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 32, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L32: SE.A * "a"
     SNK_REQUIRE(py::var_is_set(dynamic_enum_reflected::snk_h_set_Zudyncls_SEZd_A,
             py::FaultKind::NameError, "name '_dyncls_SE$_A' is not defined"), 32);  SNK_GC();
@@ -105,8 +108,9 @@ Any lambda_closure_2::operator()()
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 32, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L32: IE.A * None
     SNK_REQUIRE(py::var_is_set(dynamic_enum_reflected::snk_h_set_Zudyncls_IEZd_A,
             py::FaultKind::NameError, "name '_dyncls_IE$_A' is not defined"), 32);  SNK_GC();
@@ -121,6 +125,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_x_2{"x"};
     static constinit const py::dyn::Site site_x_3{"x"};

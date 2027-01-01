@@ -128,6 +128,7 @@ str h(Any c, tuple_of<Int> a)
 {
     SNK_DEF("h", 14, str);
 
+    const py::call_level level_;
     str result = {};  SNK_ROOTS(c, a, result, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     SNK_TRY {
         // L15: return type(c(*a)).__name__
@@ -150,8 +151,9 @@ str h(Any c, tuple_of<Int> a)
 // L21: def mk(c=A):
 SNK_SMALL A* mk(Any c)
 {
-    SNK_DEF("mk", 21, A*);  SNK_ROOTS(c);
+    SNK_DEF("mk", 21, A*);
 
+    const py::call_level level_;  SNK_ROOTS(c);
     // L21: A
     bool tmp_1 = py::dyn::is_omitted(c);  SNK_CHECK_GC(21);
     if (tmp_1) {
@@ -170,12 +172,14 @@ SNK_SMALL A* mk(Any c)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((str) h_1, (str) h_2, (str) h_3, (str) h_4, (str) h_5, (py::shadow::ErasedWide) held,
-            (const py::Descriptor*) c_item_1, (const py::Descriptor*) c_1, (list<Any>) comp,
-            (py::shadow::ErasedWide) held_2, (const py::Descriptor*) k, (A*) mk_1,
-            (std::variant<Int, str, std::monostate>) f_1, (Any) tmp_2,
-            (std::variant<Int, str, std::monostate>) f_2);
 
+    const py::call_level level_;
+            SNK_ROOTS((str) h_1, (str) h_2, (str) h_3, (str) h_4, (str) h_5,
+                    (py::shadow::ErasedWide) held, (const py::Descriptor*) c_item_1,
+                    (const py::Descriptor*) c_1, (list<Any>) comp, (py::shadow::ErasedWide) held_2,
+                    (const py::Descriptor*) k, (A*) mk_1,
+                    (std::variant<Int, str, std::monostate>) f_1, (Any) tmp_2,
+                    (std::variant<Int, str, std::monostate>) f_2);
     py::dyn::run(py::dyn::Op(49), "abstract",
             {py::box(&A::descriptor),
             py::box(

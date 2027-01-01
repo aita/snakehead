@@ -310,6 +310,7 @@ template <> inline void show<Below*>(Below* e)
 {
     SNK_DEF("show", 89, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
             SNK_ROOTS(e, (str) held90, (str) held90_2, (Any) held90_3, (Any) held90_4);
     // L90: print(type(e).__name__, str(e), e.args, vars(e))
@@ -326,6 +327,7 @@ template <> inline void show<Plain*>(Plain* e)
 {
     SNK_DEF("show", 89, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
             SNK_ROOTS(e, (str) held90, (str) held90_2, (Any) held90_3, (Any) held90_4);
     // L90: print(type(e).__name__, str(e), e.args, vars(e))

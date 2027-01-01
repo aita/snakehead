@@ -36,6 +36,7 @@ Any C::go(Int k_arg)
 {
     SNK_DEF("go", 111, Any);
 
+    const py::call_level level_;
     py::Cell<Int>* k = py::make<py::Cell<Int>>();
     k->value = py::shaded(k_arg);
     // L112: g = (x + self.n + k for x in [1, 2])
@@ -3042,6 +3043,7 @@ void after()
 {
     SNK_DEF("after", 11, void);
 
+    const py::call_level level_;
     py::Cell<Int>* n = py::make<py::Cell<Int>>();
     n->value = 1;
     list<Int> xs{1, 2};
@@ -3083,6 +3085,7 @@ void step()
 {
     SNK_DEF("step", 20, void);
 
+    const py::call_level level_;
     py::Cell<Int>* n = py::make<py::Cell<Int>>();
     n->value = 1;
     // L22: g = (x * n for x in range(5))
@@ -3130,6 +3133,7 @@ void parameter(Int a_arg, Int b)
 {
     SNK_DEF("parameter", 30, void);
 
+    const py::call_level level_;
     py::Cell<Int>* a = py::make<py::Cell<Int>>();
     a->value = py::shaded(a_arg);
     // L31: g = (x + a + b for x in [1, 2])
@@ -3190,6 +3194,7 @@ void by_nonlocal()
 {
     SNK_DEF("by_nonlocal", 36, void);
 
+    const py::call_level level_;
     py::Cell<Int>* n = py::make<py::Cell<Int>>();
     n->value = 1;
 
@@ -3273,6 +3278,7 @@ void loop()
 {
     SNK_DEF("loop", 50, void);
 
+    const py::call_level level_;
     list<Any> gs = list<Any>::to_fill();
     py::Cell<Int>* k = py::make<py::Cell<Int>>();
     py::Cell<Int>* i = py::make<py::Cell<Int>>();
@@ -3333,6 +3339,7 @@ void clauses()
 {
     SNK_DEF("clauses", 58, void);
 
+    const py::call_level level_;
     py::Cell<Int>* lo = py::make<py::Cell<Int>>();
     lo->value = 0;
     py::Cell<Int>* m = py::make<py::Cell<Int>>();
@@ -3366,8 +3373,9 @@ Any lambda_closure_18::operator()(Any n)
 
 Any lambda_closure_19::operator()(Any y)
 {
-    SNK_DEF("<lambda>", 70, Any);  SNK_ROOTS(y);
+    SNK_DEF("<lambda>", 70, Any);
 
+    const py::call_level level_;  SNK_ROOTS(y);
     // L70: y + n
     Any result_1 = _gen_read_n();  SNK_CHECK(70); SNK_GC_WITH(result_1);
     Any tmp_1 = py::dyn::add(y, result_1);  SNK_CHECK(70);
@@ -3421,6 +3429,7 @@ void inside()
 {
     SNK_DEF("inside", 67, void);
 
+    const py::call_level level_;
     py::Cell<Int>* n = py::make<py::Cell<Int>>();
     n->value = 1;
     // L69: g = (
@@ -3491,6 +3500,7 @@ void nested()
 {
     SNK_DEF("nested", 79, void);
 
+    const py::call_level level_;
     py::Cell<Int>* n = py::make<py::Cell<Int>>();
     n->value = 1;
     // L81: g = (tuple(x + n + k for x in [1, 2]) for k in [10, 20])
@@ -3532,6 +3542,7 @@ void later()
 {
     SNK_DEF("later", 86, void);
 
+    const py::call_level level_;
     Any g = py::dyn::unbound();
     py::Cell<Any>* late = py::make<py::Cell<Any>>();
     late->value = py::stored<Any>(late, py::dyn::unbound());
@@ -3580,6 +3591,7 @@ void unpacked()
 {
     SNK_DEF("unpacked", 92, void);
 
+    const py::call_level level_;
     Int a_value = 1;
     Int b_value = 2;
     py::Cell<Int>* a = py::make<py::Cell<Int>>();
@@ -3624,6 +3636,7 @@ void used_at_once()
 {
     SNK_DEF("used_at_once", 99, void);
 
+    const py::call_level level_;
     // L100: print(
     //           [tuple(x + i for x in [1, 2]) for i in range(3)],
     //           {i: sum(x * i for x in [1, 2]) for i in range(3)},
@@ -3703,6 +3716,7 @@ void exhausted()
 {
     SNK_DEF("exhausted", 118, void);
 
+    const py::call_level level_;
     py::Cell<Int>* n = py::make<py::Cell<Int>>();
     n->value = 1;
     // L120: g = (x + n for x in [1])
@@ -3740,6 +3754,7 @@ Any made(Int n)
 {
     SNK_DEF("made", 126, Any);
 
+    const py::call_level level_;
     // L127: return (x + n for x in [1, 2])
     fn<Iterator<Any>*(Any, Any)> _genexpr_127_11 = _genexpr_127_11_closure_36{};
             SNK_ROOTS(n, _genexpr_127_11, (Any) tmp_1);
@@ -3777,6 +3792,7 @@ void handler()
 {
     SNK_DEF("handler", 156, void);
 
+    const py::call_level level_;
     py::Cell<Int>* n = py::make<py::Cell<Int>>();
             SNK_ROOTS(n, (fn<Iterator<Any>*(Any, Any)>) _genexpr_160_12, (Any) tmp_1,
                     (Iterator<Any>*) result_1, (Any) genexpr_160_12, (Any) g, (Any) q,
@@ -3831,6 +3847,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_genexp_reads::n = 1;
     // L6: top = (x + n for x in [1, 2])
     fn<Iterator<Any>*(Any)> _genexpr_6_6 = _genexpr_6_6_closure_0{};

@@ -58,6 +58,7 @@ SNK_SMALL Any Num::operator+(Any o)
     static constexpr py::Function fn_{"__add__", snk_file_, 15};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     this->met = py::stored<Any>(this, o);  SNK_ROOTS(this, o);
     if (py::any_is_object<Num>(o)) {
@@ -122,6 +123,7 @@ SNK_SMALL bool Num::eq_(Any o)
     static constexpr py::Function fn_{"__eq__", snk_file_, 25};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};
     this->met = py::stored<Any>(this, o);  SNK_ROOTS(this, o, (Any) snk_u);
@@ -174,6 +176,7 @@ SNK_SMALL Any Told::snk_u_ZuZuiadd_Zu(Any o)
     static constexpr py::Function fn_{"__iadd__", snk_file_, 44};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     this->met = py::stored<Any>(this, o);  SNK_ROOTS(this, o);
     // L46: return 1.5 if o == 2 else self
     bool tmp_1 = py::dyn::eq(o, py::box(Int(2)));  SNK_DROP(o); SNK_CHECK_GC(46);
@@ -726,6 +729,7 @@ bool other_way(Any a, Num* b)
 {
     SNK_DEF("other_way", 37, bool);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_met_1{"met"};
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_n_2{"n"};
@@ -758,6 +762,7 @@ void show(tuple_of<Any> xs)
 {
     SNK_DEF("show", 49, void);
 
+    const py::call_level level_;
     // L50: print(" ".join([type(x).__name__ for x in xs]))
     list<str> comp = list<str>::with_room(py::room_of(xs));  SNK_ROOTS(xs, comp, (Any) x);
     for (Any x : xs) {  SNK_KEEP(x); SNK_GC_POLL(50);
@@ -813,6 +818,7 @@ void operators()
 {
     SNK_DEF("operators", 53, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_met_1{"met"};
     static constinit const py::dyn::Site site_met_2{"met"};
     static constinit const py::dyn::Site site_met_3{"met"};
@@ -981,6 +987,7 @@ void generators()
 {
     SNK_DEF("generators", 128, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_send_1{"send"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
@@ -1167,8 +1174,9 @@ void generators()
 // L169: def fail(e):
 void fail(Any e)
 {
-    SNK_DEF("fail", 169, void);  SNK_ROOTS(e);
+    SNK_DEF("fail", 169, void);
 
+    const py::call_level level_;  SNK_ROOTS(e);
     // L170: raise e
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "to_raise", {e});
             SNK_DROP(e); SNK_CHECK(170); SNK_GC_WITH(tmp_1);
@@ -1180,8 +1188,9 @@ void fail(Any e)
 // L181: def text(e):
 SNK_SMALL str text(Any e)
 {
-    SNK_DEF("text", 181, str);  SNK_ROOTS(e);
+    SNK_DEF("text", 181, str);
 
+    const py::call_level level_;  SNK_ROOTS(e);
     // L182: return str(e) + "!"
     str tmp_1 = py::dyn::as_str(py::dyn::str_text(e));  SNK_CHECK(182);
     return tmp_1 + "!";
@@ -1192,6 +1201,7 @@ void exceptions()
 {
     SNK_DEF("exceptions", 185, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_what_1{"what"};
     static constinit const py::dyn::Site site_errno_1{"errno"};
     static constinit const py::dyn::Site site_throw_1{"throw"};
@@ -1327,6 +1337,7 @@ void copies()
 {
     SNK_DEF("copies", 222, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_xs_1{"xs"};

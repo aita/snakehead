@@ -66,11 +66,13 @@ Int lambda_closure_0::operator()(Int a, Int b)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (list<Int>) first_1, (list<Int>) comp, (list<Int>) from1_elt,
-            (list<str>) comp_2, (list<str>) from2_elt, (::snk::_dyn_itertools::chain*) chain_1,
-            (Any) held19, (Any) held19_2, (list<Int>) from3_reduced, (Int) value_1,
-            (fn<Int(Int, Int)>) function, (Int) total3_reduced, (Int) held19_3);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (list<Int>) first_1, (list<Int>) comp, (list<Int>) from1_elt,
+                    (list<str>) comp_2, (list<str>) from2_elt,
+                    (::snk::_dyn_itertools::chain*) chain_1, (Any) held19, (Any) held19_2,
+                    (list<Int>) from3_reduced, (Int) value_1, (fn<Int(Int, Int)>) function,
+                    (Int) total3_reduced, (Int) held19_3);
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(4);
     ::snk::math::snk_h_init();  SNK_CHECK(5);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(10);

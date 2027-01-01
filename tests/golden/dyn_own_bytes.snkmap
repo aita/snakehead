@@ -15,26 +15,26 @@ f 37 41 15 __iter__
 44 20 def __bytes__(self):
 46 21 return "no"
 50 24 b = [bytes, 1][0]
-65 25 ba = [bytearray, 1][0]
-79 26 for v in (B(), I(), L(), Bad(), 2, [65, 66], b"x", "s", None, bytearray(b"q")):
-92 27 for f in (b, ba):
-97 28 try:
-99 29 print(f(v))
-l 98 103
-105 31 print(type(e).__name__, e)
-l 104 108
-111 32 try:
-113 33 print(bytes(v))
-l 112 117
-119 35 print(type(e).__name__, e)
-l 118 122
-f 51 125 1 <module>
-129 24 b = [bytes, 1][0]
-g 188
-189 24 b = [bytes, 1][0]
-g 200
-201 24 b = [bytes, 1][0]
-g 212
-213 24 b = [bytes, 1][0]
-g 224
-225 24 b = [bytes, 1][0]
+66 25 ba = [bytearray, 1][0]
+80 26 for v in (B(), I(), L(), Bad(), 2, [65, 66], b"x", "s", None, bytearray(b"q")):
+93 27 for f in (b, ba):
+98 28 try:
+100 29 print(f(v))
+l 99 104
+106 31 print(type(e).__name__, e)
+l 105 109
+112 32 try:
+114 33 print(bytes(v))
+l 113 118
+120 35 print(type(e).__name__, e)
+l 119 123
+f 51 126 1 <module>
+130 24 b = [bytes, 1][0]
+g 189
+190 24 b = [bytes, 1][0]
+g 201
+202 24 b = [bytes, 1][0]
+g 213
+214 24 b = [bytes, 1][0]
+g 225
+226 24 b = [bytes, 1][0]

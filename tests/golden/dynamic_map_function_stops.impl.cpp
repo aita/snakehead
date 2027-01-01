@@ -185,6 +185,7 @@ void main()
 {
     SNK_DEF("main", 32, void);
 
+    const py::call_level level_;
     // L33: drain(map(f, gen()))
     fn<Int(Int)> snk_u = dynamic_map_function_stops::f;
     Iterator<Int>* snk_u_1 = py::make<dynamic_map_function_stops::gen>();

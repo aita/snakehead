@@ -93,6 +93,7 @@ void main()
 {
     SNK_DEF("main", 46, void);
 
+    const py::call_level level_;
     Node* a = py::init(py::make<Node>(), "a", list<str>{"x"});
     Node* b = py::init(py::make<Node>(), "b", list<str>{"y"});
     a->next = b;

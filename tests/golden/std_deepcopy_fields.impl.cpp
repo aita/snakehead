@@ -95,11 +95,13 @@ SNK_SMALL Int hello()
 void main()
 {
     SNK_DEF("main", 46, void);
-    SNK_ROOTS((Tree*) r, (Tree*) k, (Tree*) s, (str) snk_u, (str) snk_u_1,
-            (std::tuple<Int, str, double>) snk_u_4, (std::pair<P*, Int>) snk_u_5,
-            (tuple_of<Int>) snk_u_6, (Optional<Int>) snk_u_7, (std::variant<Int, str>) snk_u_8,
-            (bytes) snk_u_9, (Int) result_1, (Tree*) s2, (str) snk_u_10, (Tree*) item_3);
 
+    const py::call_level level_;
+            SNK_ROOTS((Tree*) r, (Tree*) k, (Tree*) s, (str) snk_u, (str) snk_u_1,
+                    (std::tuple<Int, str, double>) snk_u_4, (std::pair<P*, Int>) snk_u_5,
+                    (tuple_of<Int>) snk_u_6, (Optional<Int>) snk_u_7,
+                    (std::variant<Int, str>) snk_u_8, (bytes) snk_u_9, (Int) result_1, (Tree*) s2,
+                    (str) snk_u_10, (Tree*) item_3);
     Tree* r = py::init_rooted(py::make<Tree>(), "r", nullptr);  SNK_KEEP(r); SNK_CHECK(47);
     Tree* k = py::init_rooted(py::make<Tree>(), "k", r);  SNK_KEEP(k); SNK_CHECK(48);
     r->kids.append(k);

@@ -48,6 +48,7 @@ void Handler::reply(Any code, Any body, dict<str, Any> _dyn_headers)
 {
     SNK_DEF("reply", 55, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_replace_1{"replace"};
     Any headers = py::box(_dyn_headers);  SNK_GC_WITH(this, code, body, _dyn_headers, headers);
@@ -90,6 +91,7 @@ void Handler::do_GET()
 {
     SNK_DEF("do_GET", 64, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_split_1{"split"};
     static constinit const py::dyn::Site site_append_2{"append"};
@@ -181,6 +183,7 @@ void Handler::do_POST()
 {
     SNK_DEF("do_POST", 90, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_encode_1{"encode"};
             SNK_ROOTS(this, (Int) n, (bytes) data, (Any) code, (Any) tmp_1, (Any) tmp_2,
                     (Any) tmp_3);
@@ -262,6 +265,7 @@ SNK_SMALL Any Teapot::teapot_open(Any req)
 {
     SNK_DEF("teapot_open", 127, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_host_1{"host"};
     // L128: return "tea for " + req.host
     Any snk_u = py::box(str("tea for "));  SNK_GC_WITH(this, req, snk_u);  SNK_ROOTS(req, snk_u);
@@ -281,6 +285,7 @@ SNK_SMALL Any folder_text(str text, Any folder)
 {
     SNK_DEF("folder_text", 109, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_replace_1{"replace"};  SNK_ROOTS(text, folder);
     // L110: return text.replace(folder, "FOLDER")
     Any tmp_1 = py::dyn::callmethod(site_replace_1, py::box(text),
@@ -293,6 +298,7 @@ void show(Any url, Optional<bytes> data, dict<str, Any> kwargs)
 {
     SNK_DEF("show", 113, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_status_1{"status"};
     static constinit const py::dyn::Site site_reason_1{"reason"};
@@ -433,6 +439,7 @@ void plain(Any base)
 {
     SNK_DEF("plain", 134, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_read_1{"read"};
     static constinit const py::dyn::Site site_decode_1{"decode"};
@@ -650,6 +657,7 @@ Any lambda_closure_0::operator()(Any n, Any size, Any total)
 {
     SNK_DEF("<lambda>", 177, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(n, size, total);
     // L177: seen.append((n, size, total))
     Any tmp_1 = py::dyn::callmethod(site_append_1, seen,
@@ -663,6 +671,7 @@ void files(Any base)
 {
     SNK_DEF("files", 165, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_read_1{"read"};
     static constinit const py::dyn::Site site_headers_1{"headers"};
@@ -853,6 +862,7 @@ void proxied(Any base)
 {
     SNK_DEF("proxied", 186, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_read_1{"read"};
     Any saved = py::dyn::unbound();
             SNK_ROOTS(base, saved, (Any) tmp_1, (::snk::urllib::request::ProxyHandler*) handler,
@@ -901,6 +911,7 @@ void secure()
 {
     SNK_DEF("secure", 196, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_serve_forever_1{"serve_forever"};
     static constinit const py::dyn::Site site_server_address_1{"server_address"};
     static constinit const py::dyn::Site site_shutdown_1{"shutdown"};
@@ -1022,6 +1033,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_serve_forever_1{"serve_forever"};
     static constinit const py::dyn::Site site_server_address_1{"server_address"};
     static constinit const py::dyn::Site site_shutdown_1{"shutdown"};

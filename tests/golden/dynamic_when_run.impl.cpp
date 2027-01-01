@@ -30,8 +30,9 @@ constexpr const char* snk_file_ = "dynamic_when_run.py";
 // L9: def p(a, b):
 SNK_SMALL std::variant<double, Int> p(Int a, Int b)
 {
-    SNK_DEF("p", 9, std::variant<double, Int>);  SNK_ROOTS(a, b);
+    SNK_DEF("p", 9, std::variant<double, Int>);
 
+    const py::call_level level_;  SNK_ROOTS(a, b);
     // L10: return a**b
     Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(a), py::box(b));
             SNK_DROP(a, b); SNK_CHECK(10); SNK_GC_WITH(tmp_1);
@@ -42,8 +43,9 @@ SNK_SMALL std::variant<double, Int> p(Int a, Int b)
 // L13: def ip(x, e):
 std::variant<double, Int> snk_h_ov200_ip(std::variant<double, Int> x, Int e)
 {
-    SNK_DEF("ip", 13, std::variant<double, Int>);  SNK_ROOTS(x, e);
+    SNK_DEF("ip", 13, std::variant<double, Int>);
 
+    const py::call_level level_;  SNK_ROOTS(x, e);
     // L14: x **= e
     Any tmp_1 = py::dyn::arith(py::dyn::Op(7),
             std::visit([](const auto& v) { return py::box(v); }, x), py::box(e));
@@ -57,6 +59,7 @@ Any code(fn<void()> f)
 {
     SNK_DEF("code", 18, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_code_1{"code"};
     Any result = {};
     bool returning = false;  SNK_ROOTS(f, result);
@@ -114,11 +117,12 @@ SNK_SMALL void d()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((std::variant<double, Int>) held41, (std::variant<double, Int>) held41_2,
-            (std::variant<double, Int>) held41_3, (std::variant<double, Int>) held41_4, (Any) snk_u,
-            (Int) tmp_1, (Any) held41_5, (Any) snk_u_1, (Int) tmp_2, (Any) held41_6, (Any) held42,
-            (Any) held42_2, (Any) held42_3, (Any) held42_4);
 
+    const py::call_level level_;
+            SNK_ROOTS((std::variant<double, Int>) held41, (std::variant<double, Int>) held41_2,
+                    (std::variant<double, Int>) held41_3, (std::variant<double, Int>) held41_4,
+                    (Any) snk_u, (Int) tmp_1, (Any) held41_5, (Any) snk_u_1, (Int) tmp_2,
+                    (Any) held41_6, (Any) held42, (Any) held42_2, (Any) held42_3, (Any) held42_4);
     // L41: print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
 
     std::variant<double, Int> held41 = dynamic_when_run::p(2, -1);  SNK_KEEP(held41); SNK_CHECK(41);

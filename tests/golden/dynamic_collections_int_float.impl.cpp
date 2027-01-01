@@ -49,8 +49,9 @@ SNK_SMALL void Window::add(Any v)
 // L35: def start(self, values):
 SNK_SMALL void Window::start(list<Int> values)
 {
-    SNK_DEF("start", 35, void);  SNK_ROOTS(this, values, (Any) tmp_1);
+    SNK_DEF("start", 35, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, values, (Any) tmp_1);
     // L36: self.items = deque(values)
     Any tmp_1 = py::dyn::box_list(values, "list[int]");
             SNK_KEEP(tmp_1); SNK_DROP(values); SNK_CHECK_GC(36);
@@ -92,6 +93,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_pop_1{"pop"};

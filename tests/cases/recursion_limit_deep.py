@@ -47,10 +47,6 @@ def deep() -> None:
 
 
 def main() -> None:
-    try:
-        print(total(nested(1050)))
-    except RecursionError:
-        print("past the default")
     sys.setrecursionlimit(10000)
     try:
         deep()

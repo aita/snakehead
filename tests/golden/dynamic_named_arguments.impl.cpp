@@ -59,6 +59,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 24, Any);
 
+    const py::call_level level_;
     // L24: pow(2, base=3)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "pow/base", {py::box(Int(2)), py::box(Int(3))});
             SNK_CHECK(24); SNK_GC_WITH(tmp_1);
@@ -69,6 +70,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 24, Any);
 
+    const py::call_level level_;
     // L24: pow(exp=3)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "pow/exp", {py::box(Int(3))});
             SNK_CHECK(24); SNK_GC_WITH(tmp_1);
@@ -79,6 +81,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 24, Any);
 
+    const py::call_level level_;
     // L24: pow(2, 3, power=4)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "pow/power",
             {py::box(Int(2)), py::box(Int(3)), py::box(Int(4))});
@@ -90,6 +93,7 @@ Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 24, Any);
 
+    const py::call_level level_;
     // L24: round(ndigits=1)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "round/ndigits", {py::box(Int(1))});
             SNK_CHECK(24); SNK_GC_WITH(tmp_1);
@@ -100,6 +104,7 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 24, Any);
 
+    const py::call_level level_;
     // L24: round(1, number=2)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "round/number", {py::box(Int(1)), py::box(Int(2))});
             SNK_CHECK(24); SNK_GC_WITH(tmp_1);
@@ -108,8 +113,9 @@ Any lambda_closure_4::operator()()
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 25, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 25, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L25: list(enumerate(start=1))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "enumerate/start", {py::box(Int(1))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
@@ -120,8 +126,9 @@ Any lambda_closure_5::operator()()
 
 Any lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 25, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 25, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L25: list(enumerate([1], iterable=[2]))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "enumerate/iterable",
             {py::box(list<Any>{py::box(Int(1))}), py::box(list<Any>{py::box(Int(2))})});
@@ -133,8 +140,9 @@ Any lambda_closure_6::operator()()
 
 Any lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 25, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 25, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L25: list(enumerate([1], 2, start=3))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "enumerate/start",
             {py::box(list<Any>{py::box(Int(1))}), py::box(Int(2)), py::box(Int(3))});
@@ -148,6 +156,7 @@ Any lambda_closure_8::operator()()
 {
     SNK_DEF("<lambda>", 25, Any);
 
+    const py::call_level level_;
     // L25: pow(1, 2, 3, 4)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "pow",
             {py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4))});
@@ -159,14 +168,16 @@ Any lambda_closure_8::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) held20, (Any) tmp_2, (Any) held20_2, (Any) tmp_3, (Any) held20_3,
-            (list<std::pair<Int, str>>) comp, (list<std::pair<Int, str>>) held20_4, (Any) held21,
-            (Any) held21_2, (Any) held21_3, (Any) held21_4, (Any) held21_5, (Any) held21_6,
-            (Any) held22, (Any) held22_2, (Any) held22_4, (Int) held22_5, (Any) held23,
-            (Any) held23_2, (Any) held23_3, (Any) held23_4, (Any) held23_5, (Any) held24,
-            (Any) held24_2, (Any) held24_3, (Any) held24_4, (Any) held24_5, (Any) held25,
-            (Any) held25_2, (Any) held25_3, (Any) held25_4);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (Any) held20, (Any) tmp_2, (Any) held20_2, (Any) tmp_3,
+                    (Any) held20_3, (list<std::pair<Int, str>>) comp,
+                    (list<std::pair<Int, str>>) held20_4, (Any) held21, (Any) held21_2,
+                    (Any) held21_3, (Any) held21_4, (Any) held21_5, (Any) held21_6, (Any) held22,
+                    (Any) held22_2, (Any) held22_4, (Int) held22_5, (Any) held23, (Any) held23_2,
+                    (Any) held23_3, (Any) held23_4, (Any) held23_5, (Any) held24, (Any) held24_2,
+                    (Any) held24_3, (Any) held24_4, (Any) held24_5, (Any) held25, (Any) held25_2,
+                    (Any) held25_3, (Any) held25_4);
     // L20: print(list(enumerate(iterable="ab")), list(enumerate(iterable=[1], start=5)),
     //         list(enumerate(start=2, iterable=(3,))), list(enumerate("x", start=9)))
 

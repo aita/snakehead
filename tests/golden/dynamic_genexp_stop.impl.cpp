@@ -39,6 +39,7 @@ Any tried(Any f)
 {
     SNK_DEF("tried", 11, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(result);
     SNK_TRY {
@@ -152,6 +153,7 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 21, Any);
 
+    const py::call_level level_;
     // L21: list(stop(x) for x in xs)
     list<Int> comp = list<Int>::to_fill();
     SNK_TRY {
@@ -177,6 +179,7 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 22, Any);
 
+    const py::call_level level_;
     // L22: set(stop(x) for x in xs)
     set<Int> comp;  SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (Int) x);
     SNK_TRY {
@@ -202,6 +205,7 @@ Any lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 23, Any);
 
+    const py::call_level level_;
     // L23: tuple(stop(x) for x in xs)
     list<Any> comp = list<Any>::to_fill();
     SNK_TRY {
@@ -228,6 +232,7 @@ Any lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 26, Any);
 
+    const py::call_level level_;
     // L26: sorted(stop(x) for x in xs)
     list<Any> comp = list<Any>::to_fill();
     SNK_TRY {
@@ -618,6 +623,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_genexp_stop::xs = py::stored_global<list<Int>>(list<Int>{1, 2});
             SNK_ROOTS((Any) tmp_1, (Any) held20, (Any) tmp_2, (Any) held21, (Any) tmp_3,
                     (Any) held22, (Any) tmp_4, (Any) held23, (Any) tmp_5, (Any) held26, (Any) tmp_6,

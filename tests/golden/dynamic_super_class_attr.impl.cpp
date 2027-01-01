@@ -28,8 +28,9 @@ str A::run()
 // L20: def run(self):
 str C::run()
 {
-    SNK_DEF("run", 20, str);  SNK_ROOTS(this);
+    SNK_DEF("run", 20, str);
 
+    const py::call_level level_;  SNK_ROOTS(this);
     // L21: return super().run()
     Any tmp_1 = py::dyn::call(dynamic_super_class_attr::snk_u_Zudyncls_BZd_run, {py::box(this)});
             SNK_CHECK(21); SNK_GC_WITH(tmp_1);
@@ -49,6 +50,7 @@ Any make()
 {
     SNK_DEF("make", 3, Any);
 
+    const py::call_level level_;
     // L4: return lambda self: "other"
     Any tmp_1 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
@@ -64,6 +66,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_run_1{"run"};
     dynamic_super_class_attr::other = py::stored_global<Any>(py::dyn::unbound());
     dynamic_super_class_attr::snk_u_Zudyncls_BZd_run = py::stored_global<Any>(py::dyn::unbound());

@@ -29,8 +29,9 @@ constexpr const char* snk_file_ = "dynamic_default_calls_later.py";
 // L8: def m(self, x, seen={}):
 Int C::m(std::variant<Int, str> x, Any seen)
 {
-    SNK_DEF("m", 8, Int);  SNK_ROOTS(this, x, seen);
+    SNK_DEF("m", 8, Int);
 
+    const py::call_level level_;  SNK_ROOTS(this, x, seen);
     // L8: {}
     bool tmp_1 = py::dyn::is_omitted(seen);  SNK_CHECK_GC(8);
     if (tmp_1) {
@@ -58,7 +59,8 @@ SNK_SMALL std::variant<Int, str> a(std::variant<Int, str> x, Any f)
     }
     static constexpr py::Function fn_{"a", snk_file_, 3};
     SNK_FRAME(std::variant<Int, str>);
-    SNK_ENTER();  SNK_ROOTS(x, f);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(x, f);
     // L3: []
     bool tmp_1 = py::dyn::is_omitted(f);  SNK_CHECK_GC(3);
     if (tmp_1) {
@@ -88,6 +90,7 @@ SNK_SMALL Int helper(Any s)
     static constexpr py::Function fn_{"helper", snk_file_, 10};
     SNK_FRAME(Int);
     SNK_ENTER();
+    const py::call_level level_;
     // L10: return len(s)
     Int tmp_1 = py::dyn::len(s);  SNK_CHECK(10);
     return tmp_1;
@@ -96,8 +99,9 @@ SNK_SMALL Int helper(Any s)
 // L12: def g(x, *, f=dict):
 Any g(Any x, Any f)
 {
-    SNK_DEF("g", 12, Any);  SNK_ROOTS(x, f);
+    SNK_DEF("g", 12, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x, f);
     // L12: dict
     bool tmp_1 = py::dyn::is_omitted(f);  SNK_CHECK_GC(12);
     if (tmp_1) {
@@ -121,6 +125,7 @@ Any deep(Any o, Any f)
 {
     SNK_DEF_RECURSIVE("deep", 15, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
             SNK_ROOTS(o, f, (list<Any>) comp, (Any) v, (py::dyn::Loop) loop_1, (Any) comp_2,
                     (Any) item17_63, (py::dyn::Loop) loop_2, (py::shadow::ErasedWide) held,
@@ -180,6 +185,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<C> c_obj;
     dynamic_default_calls_later::snk_u_Zudyndef_aZd_f = py::stored_global<Any>(py::dyn::unbound());
     dynamic_default_calls_later::snk_u_Zudyndef_CZd_mZd_seen =

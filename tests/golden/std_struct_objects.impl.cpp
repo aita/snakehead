@@ -47,6 +47,7 @@ SNK_SMALL Int I::snk_u_ZuZuindex_Zu()
     static constexpr py::Function fn_{"__index__", snk_file_, 12};
     SNK_FRAME(Int);
     SNK_ENTER();
+    const py::call_level level_;
     // L13: return self.v
     Int tmp_1 = py::dyn::to_int(this->v);  SNK_CHECK(13);
     return tmp_1;
@@ -85,6 +86,7 @@ SNK_SMALL Int Grow::snk_u_ZuZuindex_Zu()
 {
     SNK_DEF("__index__", 79, Int);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_extend_1{"extend"};
     static constinit const py::dyn::Site site_extend_2{"extend"};
     static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS(this, (Any) tmp_2);
@@ -109,6 +111,7 @@ void t(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("t", 31, void);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, _dyn_k, a);
 
     Any k = py::box(_dyn_k);  SNK_GC_WITH(f, _dyn_a, _dyn_k, a, k);
@@ -131,6 +134,7 @@ Any native(Any c, Any v)
 {
     SNK_DEF("native", 38, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(c, v, result, (Int) tmp_2, (str) tmp_4);
     SNK_TRY {
@@ -168,6 +172,7 @@ void main()
 {
     SNK_DEF("main", 46, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_unpack_from_1{"unpack_from"};
             SNK_ROOTS((list<Int>) comp, (bytes) b, (py::shadow::ErasedWide) held, (Any) off,
                     (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (bytearray) tmp_4,
@@ -500,6 +505,7 @@ void resized()
 {
     SNK_DEF("resized", 87, void);
 
+    const py::call_level level_;
     Any vals = py::dyn::unbound();
     {
         auto&& held = list<bool>{true, false};
@@ -556,6 +562,7 @@ void made_again()
 {
     SNK_DEF("made_again", 102, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_init_1{"__init__"};
     static constinit const py::dyn::Site site_init_2{"__init__"};
     static constinit const py::dyn::Site site_format_1{"format"};

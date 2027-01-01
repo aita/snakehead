@@ -10,37 +10,37 @@ file dynamic_method_keys.impl.cpp dynamic_method_keys.py
 38 26 def m(self):
 40 27 return 3
 44 14 def of_class(c, d):
-76 16 c.m == c.m,
-79 17 c.m != c.n,
-82 18 c.m == d.m,
-85 19 {c.m: 1}.get(c.m),
-91 20 c.m in [c.n, c.m],
-95 21 len({c.m, c.n, c.m}),
-103 15 print(
-f 45 105 14 of_class
-108 33 def of_values(xs, ys, o, n):
-143 35 xs.append == xs.append,
-146 36 xs.append == ys.append,
-149 37 {xs.append: 1}.get(xs.append),
-155 38 {o.m: 2}.get(o.m),
-162 34 print(
-168 41 n.bit_length == n.bit_length,
-173 42 (6).bit_length == n.bit_length,
-178 43 len({xs.append, ys.append, xs.append, xs.pop}),
-188 40 print(
-189 41 n.bit_length == n.bit_length,
-190 42 (6).bit_length == n.bit_length,
-191 43 len({xs.append, ys.append, xs.append, xs.pop}),
-f 109 192 33 of_values
-195 30 of_class(A, B)
-215 47 of_values([], [], A(), 5)
-220 49 str.upper == str.upper, {str.upper: 3}.get(str.upper), {str.upper: 3}.get(str.lower)
-250 48 print(
-f 196 251 1 <module>
-255 30 of_class(A, B)
-g 294
-295 30 of_class(A, B)
+77 16 c.m == c.m,
+80 17 c.m != c.n,
+83 18 c.m == d.m,
+86 19 {c.m: 1}.get(c.m),
+92 20 c.m in [c.n, c.m],
+96 21 len({c.m, c.n, c.m}),
+104 15 print(
+f 45 106 14 of_class
+109 33 def of_values(xs, ys, o, n):
+145 35 xs.append == xs.append,
+148 36 xs.append == ys.append,
+151 37 {xs.append: 1}.get(xs.append),
+157 38 {o.m: 2}.get(o.m),
+164 34 print(
+170 41 n.bit_length == n.bit_length,
+175 42 (6).bit_length == n.bit_length,
+180 43 len({xs.append, ys.append, xs.append, xs.pop}),
+190 40 print(
+191 41 n.bit_length == n.bit_length,
+192 42 (6).bit_length == n.bit_length,
+193 43 len({xs.append, ys.append, xs.append, xs.pop}),
+f 110 194 33 of_values
+197 30 of_class(A, B)
+218 47 of_values([], [], A(), 5)
+223 49 str.upper == str.upper, {str.upper: 3}.get(str.upper), {str.upper: 3}.get(str.lower)
+253 48 print(
+f 198 254 1 <module>
+258 30 of_class(A, B)
 g 297
 298 30 of_class(A, B)
-g 309
-310 30 of_class(A, B)
+g 300
+301 30 of_class(A, B)
+g 312
+313 30 of_class(A, B)

@@ -33,6 +33,7 @@ Any next_round(Any i)
 {
     SNK_DEF("next_round", 7, Any);
 
+    const py::call_level level_;
     Any y = py::dyn::unbound();
     list<str> out_ = list<str>::to_fill();
     y = py::box(2.5);  SNK_GC_WITH(i, y, out_);
@@ -170,6 +171,7 @@ std::tuple<std::variant<double, Int>, Int, double> snk_h_ov200_ends_it(Int i, do
 {
     SNK_DEF("ends_it", 26, std::tuple<std::variant<double, Int>, Int, double>);
 
+    const py::call_level level_;
     std::variant<double, Int> total = std::variant<double, Int>{std::in_place_index<1>, 0};
             SNK_ROOTS(i, total, (std::variant<double, Int>) tmp_3, (Any) snk_u);
     // L28: while total < 1000:

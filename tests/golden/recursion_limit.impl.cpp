@@ -5,7 +5,10 @@
 // does not read like the Python.
 //
 // sys.setrecursionlimit() and sys.getrecursionlimit() (SPEC.md 4.3): the errors of a limit CPython
-// refuses, a lower limit, a higher one.
+// refuses, one that is too low where it is set, and how deep a recursion gets: no less than the
+//         limit says, and deeper
+// under a higher one. (The depth itself is no number of CPython's: the limit is reckoned in bytes
+//         of the stack.)
 module;
 
 #include <cstdint>
@@ -23,78 +26,141 @@ using py::Exception, py::Int, py::OverflowError, py::RecursionError, py::ValueEr
 
 constexpr const char* snk_file_ = "recursion_limit.py";
 
-// L7: def down(n: int) -> int:
+// L8: def down(n: int) -> int:
 Int down(Int n)
 {
-    SNK_DEF_RECURSIVE("down", 7, Int);
+    SNK_DEF_RECURSIVE("down", 8, Int);
 
-    // L8: return 0 if n == 0 else 1 + down(n - 1)
+    // L9: return 0 if n == 0 else 1 + down(n - 1)
     Int value_1;
     if (n == 0) {
         value_1 = Int(0);
     } else {  SNK_ROOTS(n, value_1);
-        Int down_1 = recursion_limit::down(n - 1);  SNK_DROP(n); SNK_CHECK(8); SNK_GC_WITH(down_1);
+        Int down_1 = recursion_limit::down(n - 1);  SNK_DROP(n); SNK_CHECK(9); SNK_GC_WITH(down_1);
         value_1 = 1 + down_1;
     }
     return value_1;
 }
 
-// L11: def lowered(n: int) -> None:
+// L12: def lowered(n: int) -> None:
 void lowered(Int n)
 {
-    SNK_DEF_RECURSIVE("lowered", 11, void);
+    SNK_DEF_RECURSIVE("lowered", 12, void);
 
     if (n > 0) {  SNK_ROOTS(n);
-        recursion_limit::lowered(n - 1);  SNK_DROP(n); SNK_CHECK_GC(13);
+        recursion_limit::lowered(n - 1);  SNK_DROP(n); SNK_CHECK_GC(14);
         return;
     }
     SNK_TRY {
-        py::sys::setrecursionlimit(20);  SNK_CHECK_GC(16);
+        py::sys::setrecursionlimit(1);  SNK_CHECK_GC(17);
     } SNK_EXCEPT(RecursionError) {
-        py::print("20 is below the depth in use");  SNK_GC();
+        py::print("1 is below the depth in use");  SNK_GC();
     } SNK_END_TRY
 }
 
-// L21: def main() -> None:
+// L25: def endless(n: int) -> int:
+Int endless(Int n)
+{
+    SNK_DEF_RECURSIVE("endless", 25, Int);
+
+    recursion_limit::reached = py::stored_global<Int>(n);  SNK_ROOTS(n);
+    // L28: return endless(n + 1) + 1
+    Int endless_1 = recursion_limit::endless(n + 1);
+            SNK_DROP(n); SNK_CHECK(28); SNK_GC_WITH(endless_1);
+    return endless_1 + 1;
+}
+
+// L31: def deepest() -> int:
+// How deep a recursion without an end gets
+Int deepest()
+{
+    SNK_DEF("deepest", 31, Int);
+
+    SNK_TRY {
+        recursion_limit::endless(0);  SNK_CHECK(34);
+    } SNK_EXCEPT(RecursionError, e) {
+        py::print("RecursionError", py::text_of_exception(e));  SNK_CHECK_GC(36);
+    } SNK_END_TRY
+    return recursion_limit::reached;
+}
+
+// L40: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 21, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) bad, (str) print_arg0, (Int) snk_u,
-            (Int) snk_u_1);
+    SNK_DEF("main", 40, void);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) bad, (str) print_arg0, (Int) default_, (Int) low,
+            (Int) snk_u, (Int) middle, (Int) deepest_1, (Int) snk_u_1, (Int) down_2);
 
-    py::print(py::sys::getrecursionlimit());  SNK_CHECK_GC(22);
+    py::print(py::sys::getrecursionlimit());  SNK_CHECK_GC(41);
     {
         auto&& held = list<Int>{0, -5, std::int64_t{2147483648}, -std::int64_t{1099511627776}};
                 SNK_KEEP(held);
-        for (Int bad : held) {  SNK_KEEP(bad); SNK_GC_POLL(23);
+        for (Int bad : held) {  SNK_KEEP(bad); SNK_GC_POLL(42);
             SNK_TRY {
-                py::sys::setrecursionlimit(bad);  SNK_CHECK(25);
+                py::sys::setrecursionlimit(bad);  SNK_CHECK(44);
             } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
-                // L27: print(type(e).__name__, e)
+                // L46: print(type(e).__name__, e)
                 str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0);
                 py::print(print_arg0, py::text_of_exception(e));
-                        SNK_DROP(print_arg0); SNK_CHECK(27);
+                        SNK_DROP(print_arg0); SNK_CHECK(46);
             } SNK_END_TRY
         }
     }
-    recursion_limit::lowered(50);  SNK_CHECK(28);
-    py::sys::setrecursionlimit(100);  SNK_CHECK_GC(29);
-    // L30: print(sys.getrecursionlimit(), down(90))
+    recursion_limit::lowered(180);  SNK_CHECK(47);
+    Int default_ = recursion_limit::deepest();  SNK_KEEP(default_); SNK_CHECK(48);
+    py::sys::setrecursionlimit(50);  SNK_CHECK_GC(49);
+    Int low = recursion_limit::deepest();  SNK_KEEP(low); SNK_CHECK(50);
+    py::sys::setrecursionlimit(100);  SNK_CHECK_GC(51);
+    // L52: print(sys.getrecursionlimit(), down(90))
     Int snk_u = py::sys::getrecursionlimit();  SNK_KEEP(snk_u); SNK_GC();
-    Int down_1 = recursion_limit::down(90);  SNK_CHECK(30);
-    py::print(snk_u, down_1);  SNK_CHECK_GC(30);
-    SNK_TRY {
-        // L32: print(down(110))
-        Int down_2 = recursion_limit::down(110);  SNK_CHECK(32);
-        py::print(down_2);  SNK_CHECK_GC(32);
-    } SNK_EXCEPT(RecursionError, e) {
-        py::print("RecursionError", py::text_of_exception(e));  SNK_CHECK_GC(34);
-    } SNK_END_TRY
-    py::sys::setrecursionlimit(5000);  SNK_CHECK_GC(35);
-    // L36: print(sys.getrecursionlimit(), down(150))
+    Int down_1 = recursion_limit::down(90);  SNK_CHECK(52);
+    py::print(snk_u, down_1);  SNK_CHECK_GC(52);
+    Int middle = recursion_limit::deepest();  SNK_KEEP(middle); SNK_CHECK(53);
+    // L54: print(low >= 40, low < middle < default, middle == deepest())
+    Int deepest_1 = recursion_limit::deepest();  SNK_KEEP(deepest_1); SNK_CHECK(54);
+    py::print(low >= 40, low < middle && middle < default_, middle == deepest_1);  SNK_GC();
+    py::sys::setrecursionlimit(5000);  SNK_CHECK_GC(55);
+    // L56: print(sys.getrecursionlimit(), down(150), deepest() >= default)
     Int snk_u_1 = py::sys::getrecursionlimit();  SNK_KEEP(snk_u_1); SNK_GC();
-    Int down_3 = recursion_limit::down(150);  SNK_CHECK(36);
-    py::print(snk_u_1, down_3);  SNK_CHECK_GC(36);
+    Int down_2 = recursion_limit::down(150);  SNK_KEEP(down_2); SNK_CHECK(56);
+    Int deepest_2 = recursion_limit::deepest();  SNK_CHECK(56);
+    bool snk_u_2 = deepest_2 >= default_;
+    py::print(snk_u_1, down_2, snk_u_2);  SNK_CHECK_GC(56);
+}
+
+// recursion_limit.py's top, which the initialisation runs.
+void snk_h_top()
+{
+    recursion_limit::reached = 0;
+}
+
+// The module's initialisation (recursion_limit.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
+void snk_h_init()
+{
+    static bool done = false;
+    if (done) {
+        return;
+    }
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
+    }
+    snk_h_top();
+    if (py::raised()) {
+        done = false;
+    }
+}
+
+// L40: def main() -> None:
+void snk_h_start()
+{
+    SNK_LIB_FRAME(void);
+
+    recursion_limit::snk_h_init();
+    recursion_limit::main();  SNK_CHECK(60);
 }
 
 }  // namespace snk::recursion_limit

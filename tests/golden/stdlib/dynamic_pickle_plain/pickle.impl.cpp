@@ -6421,6 +6421,7 @@ Any Reader_::plan(Any value, Any held)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     Any kind = py::dyn::unbound();
     Any form = py::dyn::unbound();
@@ -6602,6 +6603,7 @@ void Reader_::note(Any plan, Any held, Any x, Any name)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};
     Any value = py::dyn::unbound();
@@ -10401,6 +10403,7 @@ Any _parsed(Any text, Any i)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     Any kind = py::dyn::unbound();
     Any items = py::dyn::unbound();

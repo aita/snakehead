@@ -462,6 +462,7 @@ Any sends(Any g)
 {
     SNK_DEF("sends", 14, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_send_1{"send"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
@@ -527,6 +528,7 @@ Any has(Any x)
 {
     SNK_DEF("has", 42, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_send_1{"send"};
     // L43: return (
     //          [hasattr(x, n) for n in ("send", "throw", "close", "__next__", "zz")],
@@ -554,6 +556,7 @@ void bound(Any x)
 {
     SNK_DEF("bound", 52, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_send_1{"send"};
     static constinit const py::dyn::Site site_close_1{"close"};
     static constinit const py::dyn::Site site_name_1{"__name__"};
@@ -594,10 +597,11 @@ Iterator<Any>* _genexpr_49_50_closure_1::operator()(Any _gen_iter)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) held31, (fn<Iterator<Any>*(Any)>) _genexpr_31_27, (Any) held31_2, (Any) held49,
-            (Any) held49_2, (Any) held49_3, (fn<Iterator<Any>*(Any)>) _genexpr_49_50,
-            (Any) held49_4);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) held31, (fn<Iterator<Any>*(Any)>) _genexpr_31_27, (Any) held31_2,
+                    (Any) held49, (Any) held49_2, (Any) held49_3,
+                    (fn<Iterator<Any>*(Any)>) _genexpr_49_50, (Any) held49_4);
     // L31: print(sends(plain()), sends(x for x in [4, 5, 6]))
 
     Any held31 = dynamic_generator_attributes::sends(

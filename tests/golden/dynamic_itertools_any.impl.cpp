@@ -104,8 +104,9 @@ bool f::next(Any& out)
 
 Any lambda_closure_0::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 4, Any);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 4, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L4: x % 2
     Any tmp_1 = py::dyn::mod(x, py::box(Int(2)));  SNK_DROP(x); SNK_CHECK(4); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -113,8 +114,9 @@ Any lambda_closure_0::operator()(Any x)
 
 Any lambda_closure_1::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 4, Any);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 4, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L4: x % 2
     Any tmp_1 = py::dyn::mod(x, py::box(Int(2)));  SNK_DROP(x); SNK_CHECK(4); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -122,8 +124,9 @@ Any lambda_closure_1::operator()(Any x)
 
 Any lambda_closure_2::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 4, Any);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 4, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L4: x % 2
     Any tmp_1 = py::dyn::mod(x, py::box(Int(2)));  SNK_DROP(x); SNK_CHECK(4); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -131,8 +134,9 @@ Any lambda_closure_2::operator()(Any x)
 
 Any lambda_closure_3::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 4, Any);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 4, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L4: x % 2
     Any tmp_1 = py::dyn::mod(x, py::box(Int(2)));  SNK_DROP(x); SNK_CHECK(4); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -140,8 +144,9 @@ Any lambda_closure_3::operator()(Any x)
 
 Any lambda_closure_4::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 4, Any);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 4, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L4: x % 2
     Any tmp_1 = py::dyn::mod(x, py::box(Int(2)));  SNK_DROP(x); SNK_CHECK(4); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -152,6 +157,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_isalpha_1{"isalpha"};
     static constinit const py::dyn::Site site_isalpha_2{"isalpha"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) held4, (Any) tmp_3, (Any) tmp_4,

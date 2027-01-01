@@ -15,47 +15,47 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 75 246 return wrapper
 78 251 return lambda wrapper: update_wrapper(wrapper, wrapped)
 90 249 def wraps(wrapped, assigned=None, updated=None):
-95 251 return lambda wrapper: update_wrapper(wrapper, wrapped)
-g 99
-100 251 return lambda wrapper: update_wrapper(wrapper, wrapped)
-105 0 
-115 15 _missing = object()
-118 18 def reduce(function, iterable, initial=_missing, /):
-122 35 _kwd_mark = (object(),)
-128 0 
+96 251 return lambda wrapper: update_wrapper(wrapper, wrapped)
+g 100
+101 251 return lambda wrapper: update_wrapper(wrapper, wrapped)
+106 0 
+116 15 _missing = object()
+119 18 def reduce(function, iterable, initial=_missing, /):
+123 35 _kwd_mark = (object(),)
+129 0 
 file dynamic_wraps_names_read.cppm dynamic_wraps_names_read.py
 26 11 class C: pass
 37 6 @functools.wraps(f)
 48 13 @functools.wraps(f)
 file dynamic_wraps_names_read.impl.cpp dynamic_wraps_names_read.py
 25 6 @functools.wraps(f)
-29 7 def inner(*a, **k):
-32 9 return f(*a, **k)
-f 26 35 6 inner
-38 5 def log(f):
-42 6 @functools.wraps(f)
-g 53
-54 6 @functools.wraps(f)
-58 10 return inner
-f 39 59 5 log
-61 13 @functools.wraps(f)
-66 14 def w(*a): return f.__name__, f(*a)
-f 62 75 13 w
-78 12 def pr(f):
-82 13 @functools.wraps(f)
-g 92
-93 13 @functools.wraps(f)
-96 15 return w
-f 79 97 12 pr
-100 16 @pr
-102 17 def one(x): return x
-106 4 import functools
-116 0 
-118 16 @pr
-g 124
-125 16 @pr
-130 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
-g 142
-143 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
-f 107 159 1 <module>
-163 4 import functools
+30 7 def inner(*a, **k):
+33 9 return f(*a, **k)
+f 26 36 6 inner
+39 5 def log(f):
+44 6 @functools.wraps(f)
+g 55
+56 6 @functools.wraps(f)
+60 10 return inner
+f 40 61 5 log
+63 13 @functools.wraps(f)
+69 14 def w(*a): return f.__name__, f(*a)
+f 64 78 13 w
+81 12 def pr(f):
+86 13 @functools.wraps(f)
+g 96
+97 13 @functools.wraps(f)
+100 15 return w
+f 82 101 12 pr
+104 16 @pr
+106 17 def one(x): return x
+110 4 import functools
+121 0 
+123 16 @pr
+g 129
+130 16 @pr
+135 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
+g 147
+148 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
+f 111 164 1 <module>
+168 4 import functools

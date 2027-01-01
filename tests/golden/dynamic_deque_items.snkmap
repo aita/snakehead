@@ -366,62 +366,62 @@ file dynamic_deque_items.impl.cpp dynamic_deque_items.py
 74 29 if m not in seen: seen.add(m); q.append(m)
 c 32 83 23 Q_bfs
 110 21 def __init__(self, it=None): self.d = deque(it or [])
-f 111 124 21 __init__
-127 22 def push(self, x): self.d.append(x); return self
-f 128 133 22 push
-f 137 142 22 push
-f 146 151 22 push
-154 23 def bfs(self, g, s):
-f 155 159 23 bfs
-162 9 def f(d, x):
-171 10 d.append(x)
-174 11 d += [1]
-177 12 for y in d: print(y, end=" ")
-183 13 print(d[-1], d[0], bool(d), sorted(d, key=str), type(d).__name__, isinstance(d, deque))
-194 14 d[0] = 7
-195 15 del d[1]
-196 16 c = d.copy(); c.clear()
-203 17 return d, c
-f 163 204 9 f
-207 9 def f(d, x):
-216 10 d.append(x)
-219 11 d += [1]
-222 12 for y in d: print(y, end=" ")
-228 13 print(d[-1], d[0], bool(d), sorted(d, key=str), type(d).__name__, isinstance(d, deque))
-239 14 d[0] = 7
-240 15 del d[1]
-241 16 c = d.copy(); c.clear()
-248 17 return d, c
-f 208 249 9 f
-252 9 def f(d, x):
-261 10 d.append(x)
-264 11 d += [1]
-267 12 for y in d: print(y, end=" ")
-273 13 print(d[-1], d[0], bool(d), sorted(d, key=str), type(d).__name__, isinstance(d, deque))
-284 14 d[0] = 7
-285 15 del d[1]
-286 16 c = d.copy(); c.clear()
-293 17 return d, c
-f 253 294 9 f
-297 3 from collections import deque
-317 0 
-319 4 d = deque(maxlen=3)
-324 5 for i in range(5): d.append(i)
-336 6 print(d, d.maxlen, sum(d), d == deque([2, 3, 4], maxlen=3))
-348 7 d = 5
-349 8 print(d)
-351 18 print(f(deque(), "a")); print(f(deque([1, 2]), None))
-366 19 print(f(deque("abc", 2), 3.5))
-374 30 q = Q().push(1).push("a")
-380 31 print(q.d, len(q.d), q.d[0], list(q.d), 1 in q.d)
-402 32 q.d.rotate(1); q.d.extend([3, 4]); q.d.appendleft(None); q.d.extendleft("xy")
-412 33 print(q.d, q.d.pop(), q.d.index(3), q.d.count("a"))
-425 34 print(list(Q().bfs({1: [2, 3], 2: [4], 3: [4]}, 1)))
-f 298 437 1 <module>
-441 3 from collections import deque
-g 510
-511 3 from collections import deque
-g 514
-515 3 from collections import deque
-g 517
-518 3 from collections import deque
+f 111 125 21 __init__
+128 22 def push(self, x): self.d.append(x); return self
+f 129 134 22 push
+f 138 143 22 push
+f 147 152 22 push
+155 23 def bfs(self, g, s):
+f 156 160 23 bfs
+163 9 def f(d, x):
+173 10 d.append(x)
+176 11 d += [1]
+179 12 for y in d: print(y, end=" ")
+185 13 print(d[-1], d[0], bool(d), sorted(d, key=str), type(d).__name__, isinstance(d, deque))
+196 14 d[0] = 7
+197 15 del d[1]
+198 16 c = d.copy(); c.clear()
+205 17 return d, c
+f 164 206 9 f
+209 9 def f(d, x):
+219 10 d.append(x)
+222 11 d += [1]
+225 12 for y in d: print(y, end=" ")
+231 13 print(d[-1], d[0], bool(d), sorted(d, key=str), type(d).__name__, isinstance(d, deque))
+242 14 d[0] = 7
+243 15 del d[1]
+244 16 c = d.copy(); c.clear()
+251 17 return d, c
+f 210 252 9 f
+255 9 def f(d, x):
+265 10 d.append(x)
+268 11 d += [1]
+271 12 for y in d: print(y, end=" ")
+277 13 print(d[-1], d[0], bool(d), sorted(d, key=str), type(d).__name__, isinstance(d, deque))
+288 14 d[0] = 7
+289 15 del d[1]
+290 16 c = d.copy(); c.clear()
+297 17 return d, c
+f 256 298 9 f
+301 3 from collections import deque
+322 0 
+324 4 d = deque(maxlen=3)
+329 5 for i in range(5): d.append(i)
+341 6 print(d, d.maxlen, sum(d), d == deque([2, 3, 4], maxlen=3))
+353 7 d = 5
+354 8 print(d)
+356 18 print(f(deque(), "a")); print(f(deque([1, 2]), None))
+371 19 print(f(deque("abc", 2), 3.5))
+379 30 q = Q().push(1).push("a")
+385 31 print(q.d, len(q.d), q.d[0], list(q.d), 1 in q.d)
+407 32 q.d.rotate(1); q.d.extend([3, 4]); q.d.appendleft(None); q.d.extendleft("xy")
+417 33 print(q.d, q.d.pop(), q.d.index(3), q.d.count("a"))
+430 34 print(list(Q().bfs({1: [2, 3], 2: [4], 3: [4]}, 1)))
+f 302 442 1 <module>
+446 3 from collections import deque
+g 515
+516 3 from collections import deque
+g 519
+520 3 from collections import deque
+g 522
+523 3 from collections import deque

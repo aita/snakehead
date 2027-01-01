@@ -54,6 +54,7 @@ SNK_SMALL bool V::eq_(Any o)
     static constexpr py::Function fn_{"__eq__", snk_file_, 8};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L8: return self.p == o.p if isinstance(o, V) else NotImplemented
     bool value_1;  SNK_ROOTS(this, o, (Any) snk_u);
@@ -77,6 +78,7 @@ SNK_SMALL bool V::snk_u_ZuZult_Zu(std::variant<V*, Int> o)
 {
     SNK_DEF("__lt__", 9, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L9: return self.p < o.p if isinstance(o, V) else NotImplemented
     bool value_1;
@@ -96,6 +98,7 @@ bool V::snk_u_ZuZugt_Zu(Any other)
 {
     SNK_DEF("__gt__", 6, bool);
 
+    const py::call_level level_;
     // L6: class V:
     //         def __init__(self, *p): self.p = p
     //         def __eq__(self, o): return self.p == o.p if isinstance(o, V) else NotImplemented
@@ -141,6 +144,7 @@ bool V::snk_u_ZuZule_Zu(Any other)
 {
     SNK_DEF("__le__", 6, bool);
 
+    const py::call_level level_;
     // L6: class V:
     //         def __init__(self, *p): self.p = p
     //         def __eq__(self, o): return self.p == o.p if isinstance(o, V) else NotImplemented
@@ -189,6 +193,7 @@ bool V::snk_u_ZuZuge_Zu(Any other)
 {
     SNK_DEF("__ge__", 6, bool);
 
+    const py::call_level level_;
     // L6: class V:
     //         def __init__(self, *p): self.p = p
     //         def __eq__(self, o): return self.p == o.p if isinstance(o, V) else NotImplemented
@@ -250,6 +255,7 @@ SNK_SMALL bool W::eq_(Any o)
     static constexpr py::Function fn_{"__eq__", snk_file_, 16};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};
     // L16: return self.n == o.n
@@ -270,6 +276,7 @@ bool W::snk_u_ZuZule_Zu(Any other)
 {
     SNK_DEF("__le__", 14, bool);
 
+    const py::call_level level_;
     // L14: class W:
     //          def __init__(self, n): self.n = n
     //          def __eq__(self, o): return self.n == o.n
@@ -315,6 +322,7 @@ bool W::snk_u_ZuZugt_Zu(Any other)
 {
     SNK_DEF("__gt__", 14, bool);
 
+    const py::call_level level_;
     // L14: class W:
     //          def __init__(self, n): self.n = n
     //          def __eq__(self, o): return self.n == o.n
@@ -362,6 +370,7 @@ bool W::snk_u_ZuZult_Zu(Any other)
 {
     SNK_DEF("__lt__", 14, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L14: class W:
     //          def __init__(self, n): self.n = n
@@ -401,6 +410,7 @@ bool lambda_closure_0::operator()(V* left, V* right)
 {
     SNK_DEF("<lambda>", 10, bool);
 
+    const py::call_level level_;
     // L10: max(V(1), V(3))
     Any tmp_1 = py::box(left);  SNK_CHECK(10); SNK_GC_WITH(right, tmp_1);
     Any tmp_2 = py::box(right);  SNK_CHECK(10); SNK_GC_WITH(tmp_1, tmp_2);
@@ -413,6 +423,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<V> v_obj;
     py::stack<V> v_obj_1;
     static constinit const py::dyn::Site site_p_1{"p"};

@@ -33,6 +33,7 @@ str K::repr_()
 {
     SNK_DEF("__repr__", 21, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L22: return f"K{self.x}"
     str tmp_1 = py::dyn::as_str(py::dyn::plain_text(this->x));  SNK_CHECK(22); SNK_GC_WITH(tmp_1);
@@ -58,6 +59,7 @@ Int K::hash_()
     static constexpr py::Function fn_{"__hash__", snk_file_, 24};
     SNK_FRAME(Int);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L25: return self.x % 7
     Any tmp_1 = py::dyn::mod(this->x, py::box(Int(7)));  SNK_CHECK(25); SNK_GC_WITH(tmp_1);
@@ -70,6 +72,7 @@ bool K::eq_(Any other)
 {
     SNK_DEF("__eq__", 27, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
@@ -107,6 +110,7 @@ Any make(str kind, Int n, Int start, Int step, Int holes)
 {
     SNK_DEF("make", 32, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_add_2{"add"};
     static constinit const py::dyn::Site site_add_3{"add"};
@@ -192,6 +196,7 @@ void main()
 {
     SNK_DEF("main", 53, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_union_1{"union"};
     static constinit const py::dyn::Site site_union_2{"union"};
     static constinit const py::dyn::Site site_intersection_1{"intersection"};
@@ -299,6 +304,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_set_operators_sizes::LOG = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_set_operators_sizes::SIZES = py::stored_global<list<Int>>([] {

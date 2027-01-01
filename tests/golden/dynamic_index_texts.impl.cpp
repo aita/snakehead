@@ -84,7 +84,8 @@ SNK_SMALL Any Shown::snk_u_ZuZugetitem_Zu(Any i)
     }
     static constexpr py::Function fn_{"__getitem__", snk_file_, 33};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(i);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(i);
     // L34: return i + 1
     Any tmp_1 = py::dyn::add(i, py::box(Int(1)));  SNK_DROP(i); SNK_CHECK(34); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -99,8 +100,9 @@ SNK_SMALL str Shown::repr_()
 // L40: def put(text, o):
 SNK_SMALL str put(str text, Later* o)
 {
-    SNK_DEF("put", 40, str);  SNK_ROOTS(text, o);
+    SNK_DEF("put", 40, str);
 
+    const py::call_level level_;  SNK_ROOTS(text, o);
     // L41: return text % o
     Any tmp_1 = py::dyn::mod(py::box(text), py::box(o));
             SNK_DROP(o, text); SNK_CHECK(41); SNK_GC_WITH(tmp_1);
@@ -111,8 +113,9 @@ SNK_SMALL str put(str text, Later* o)
 // L40: def put(text, o):
 str snk_h_ov200_put(str text, Int o)
 {
-    SNK_DEF("put", 40, str);  SNK_ROOTS(text, o);
+    SNK_DEF("put", 40, str);
 
+    const py::call_level level_;  SNK_ROOTS(text, o);
     // L41: return text % o
     Any tmp_1 = py::dyn::mod(py::box(text), py::box(o));
             SNK_DROP(o, text); SNK_CHECK(41); SNK_GC_WITH(tmp_1);
@@ -125,6 +128,7 @@ str snk_h_ov250_put(str text, list<Int> o)
 {
     SNK_DEF("put", 40, str);
 
+    const py::call_level level_;
     // L41: return text % o
     Any snk_u = py::box(text);  SNK_GC_WITH(text, o, snk_u);  SNK_ROOTS(text, o, snk_u);
     Any tmp_1 = py::dyn::box_list(o, "list[int]");
@@ -139,6 +143,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_format_1{"format"};
             SNK_ROOTS((Any) held45, (Any) held45_2, (Any) tmp_1, (Any) held49, (Any) held49_2,
                     (Any) held51, (::snk::_dyn_string::Template*) template_1, (Any) held51_2,

@@ -35,8 +35,9 @@ SNK_SMALL Int I::snk_u_ZuZuindex_Zu()
 // L5: def a(n):
 Int a(Any n)
 {
-    SNK_DEF("a", 5, Int);  SNK_ROOTS(n, (Int) r);
+    SNK_DEF("a", 5, Int);
 
+    const py::call_level level_;  SNK_ROOTS(n, (Int) r);
     // L6: r = range(n)
     Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_DROP(n); SNK_CHECK(6); SNK_GC_WITH(tmp_1);
     Int r = py::dyn::to_int(tmp_1);  SNK_KEEP(r); SNK_CHECK(6);
@@ -73,8 +74,9 @@ Int a(Any n)
 Any b(Int n)
 {
     SNK_DEF("b", 12, Any);
-    SNK_ROOTS(n, (Any) r, (list<Int>) k, (Any) i, (py::dyn::Loop) loop_1, (Any) tmp_2);
 
+    const py::call_level level_;
+            SNK_ROOTS(n, (Any) r, (list<Int>) k, (Any) i, (py::dyn::Loop) loop_1, (Any) tmp_2);
     Any r = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(0)), py::box(n)});
             SNK_KEEP(r); SNK_CHECK_GC(13);
     list<Int> k = list<Int>::to_fill();  SNK_KEEP(k);
@@ -100,6 +102,7 @@ Int snk_h_ov200_c(std::variant<Int, str> n)
 {
     SNK_DEF("c", 18, Int);
 
+    const py::call_level level_;
     Int t = 0;  SNK_ROOTS(n, t);
     for (std::int64_t j = 0; j < 2; ) {  SNK_GC_POLL(20);
         const std::int64_t j_end_1 = py::range_block_end(j, 2, 1);
@@ -143,6 +146,7 @@ Any shown(Int n)
 {
     SNK_DEF("shown", 35, Any);
 
+    const py::call_level level_;
     Any i = py::dyn::unbound();
             SNK_ROOTS(n, i, (Any) r, (Any) _dyn_i_37_4, (py::dyn::Loop) loop_1);
     Any r = py::dyn::run(py::dyn::Op(49), "range", {py::box(n)});
@@ -164,9 +168,10 @@ Any shown(Int n)
 std::pair<list<Int>, list<Int>> twice(Int n)
 {
     SNK_DEF("twice", 42, std::pair<list<Int>, list<Int>>);
-    SNK_ROOTS(n, (Any) r, (list<Int>) comp, (Any) i, (py::dyn::Loop) loop_1, (list<Int>) comp_2,
-            (Any) i_2, (py::dyn::Loop) loop_2);
 
+    const py::call_level level_;
+            SNK_ROOTS(n, (Any) r, (list<Int>) comp, (Any) i, (py::dyn::Loop) loop_1,
+                    (list<Int>) comp_2, (Any) i_2, (py::dyn::Loop) loop_2);
     Any r = py::dyn::run(py::dyn::Op(49), "range", {py::box(n)});
             SNK_KEEP(r); SNK_DROP(n); SNK_CHECK_GC(43);
     // L44: return [i for i in r], [i * 2 for i in r]
@@ -194,6 +199,7 @@ Int inner_closure_0::operator()()
 {
     SNK_DEF("inner", 50, Int);
 
+    const py::call_level level_;
     // L51: return len(r)
     Int tmp_1 = py::dyn::len(r);  SNK_CHECK(51); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -204,6 +210,7 @@ Int closed(Int n)
 {
     SNK_DEF("closed", 47, Int);
 
+    const py::call_level level_;
     py::stack<py::fn_object<fn<Int()>, inner_closure_0>> inner_frame;
             SNK_ROOTS(n, (py::stack<py::fn_object<fn<Int()>, inner_closure_0>>) inner_frame,
                     (Any) i, (py::dyn::Loop) loop_1);

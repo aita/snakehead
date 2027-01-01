@@ -71,6 +71,7 @@ bool K::eq_(Any other)
     static constexpr py::Function fn_{"__eq__", snk_file_, 14};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_pop_1{"pop"};
     static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(this, other, (Int) tmp_3);
@@ -94,6 +95,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 25, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_clear_1{"clear"};
     // L25: big.clear()
     Any tmp_1 = py::dyn::callmethod(site_clear_1, big, {});  SNK_CHECK(25); SNK_GC_WITH(tmp_1);
@@ -104,6 +106,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 33, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_clear_1{"clear"};
     // L33: s.clear()
     Any tmp_1 = py::dyn::callmethod(site_clear_1, s->value, {});  SNK_CHECK(33); SNK_GC_WITH(tmp_1);
@@ -114,6 +117,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 33, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_add_2{"add"};  SNK_ROOTS((Any) tmp_1);
     // L33: s.add(K(50, 1))
@@ -127,6 +131,7 @@ Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 33, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_discard_1{"discard"};
     static constinit const py::dyn::Site site_discard_2{"discard"};  SNK_ROOTS((Any) tmp_1);
     // L33: s.discard(K(1, 1))
@@ -141,6 +146,7 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 33, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_add_2{"add"};
     // L33: [s.add(K(100 + i, i)) for i in range(20)]
@@ -164,6 +170,7 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 33, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_clear_1{"clear"};
     // L33: s.clear()
     Any tmp_1 = py::dyn::callmethod(site_clear_1, s->value, {});  SNK_CHECK(33); SNK_GC_WITH(tmp_1);
@@ -174,6 +181,7 @@ Any lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 33, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_add_2{"add"};  SNK_ROOTS((Any) tmp_1);
     // L33: s.add(K(50, 1))
@@ -187,6 +195,7 @@ Any lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 33, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_discard_1{"discard"};
     static constinit const py::dyn::Site site_discard_2{"discard"};  SNK_ROOTS((Any) tmp_1);
     // L33: s.discard(K(1, 1))
@@ -201,6 +210,7 @@ Any lambda_closure_8::operator()()
 {
     SNK_DEF("<lambda>", 33, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_add_2{"add"};
     // L33: [s.add(K(100 + i, i)) for i in range(20)]
@@ -225,6 +235,7 @@ void main()
 {
     SNK_DEF("main", 23, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_add_2{"add"};
@@ -405,6 +416,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_set_changed_by_eq::ACT = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_set_changed_by_eq::ACT = py::stored_global<Any>(py::box(list<Any>::to_fill()));

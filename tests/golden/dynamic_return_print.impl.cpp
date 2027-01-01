@@ -79,6 +79,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_say_1{"say"};
     static constinit const py::dyn::Site site_setitem_1{"__setitem__"};
     dynamic_return_print::s = py::stored_global<Any>(py::dyn::unbound());

@@ -32,6 +32,7 @@ void Below::init_(Int n)
 {
     SNK_DEF("__init__", 11, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_errno_1{"errno"};
     static constinit const py::dyn::Site site_filename_1{"filename"};
     static constinit const py::dyn::Site site_errno_2{"errno"};
@@ -71,6 +72,7 @@ void noted()
 {
     SNK_DEF("noted", 31, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_add_note_1{"add_note"};
     static constinit const py::dyn::Site site_add_note_2{"add_note"};
     Os* e = py::exception_with<Os>(py::box(str("a")));  SNK_GC_WITH(e);  SNK_ROOTS(e, (Any) tmp_1);

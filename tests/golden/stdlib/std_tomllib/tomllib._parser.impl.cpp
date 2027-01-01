@@ -1350,6 +1350,7 @@ Any parse_key_value_pair(Any src, Any pos, Any parse_float)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     Any key = py::dyn::unbound();
     Any value = py::dyn::unbound();
             SNK_ROOTS(src, (decltype(pos)) pos, parse_float, (Any) key, value, (Any) parse_key_1,
@@ -1513,6 +1514,7 @@ Any parse_array(Any src, Any pos, Any parse_float)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
     static constinit const py::dyn::Site site_startswith_2{"startswith"};
     Any val = py::dyn::unbound();
@@ -1591,6 +1593,7 @@ Any parse_inline_table(Any src, Any pos, Any parse_float)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
     static constinit const py::dyn::Site site_dict_1{"dict"};
     static constinit const py::dyn::Site site_is_1{"is_"};
@@ -2226,6 +2229,7 @@ Any parse_value(Any src, Any pos, Any parse_float)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
     static constinit const py::dyn::Site site_startswith_2{"startswith"};
     static constinit const py::dyn::Site site_startswith_3{"startswith"};

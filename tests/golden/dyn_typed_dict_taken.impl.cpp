@@ -249,6 +249,7 @@ Optional<str> failed(Any f, tuple_of<Any> _dyn_args)
 {
     SNK_DEF("failed", 78, Optional<str>);
 
+    const py::call_level level_;
     Optional<str> result = {};
 
     Any args = py::box(_dyn_args);  SNK_GC_WITH(f, _dyn_args, result, args);
@@ -274,6 +275,7 @@ Any lambda_closure_0::operator()(Any _value)
 {
     SNK_DEF("<lambda>", 105, Any);
 
+    const py::call_level level_;
     // L105: iter
     Any tmp_1 = py::dyn::iterator_of(_value);  SNK_CHECK(105); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -283,6 +285,7 @@ Any lambda_closure_1::operator()(Any _value)
 {
     SNK_DEF("<lambda>", 132, Any);
 
+    const py::call_level level_;
     // L132: iter
     Any tmp_1 = py::dyn::iterator_of(_value);  SNK_CHECK(132); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -293,6 +296,7 @@ void main()
 {
     SNK_DEF("main", 85, void);
 
+    const py::call_level level_;
     py::stack<Names> names_obj;
     dict<str, Int> d = dict<str, Int>{{"a", 1}, {"b", 2}};
             SNK_ROOTS((py::stack<Names>) names_obj, d, (Int) total_1, (Int) total_2, (Int) total_3,

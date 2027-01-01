@@ -90,8 +90,9 @@ SNK_SMALL void PowerA::init_()
 // L134: def up(self, k):
 std::variant<double, Int> PowerA::up(Int k)
 {
-    SNK_DEF("up", 134, std::variant<double, Int>);  SNK_ROOTS(this, k, (Any) snk_u);
+    SNK_DEF("up", 134, std::variant<double, Int>);
 
+    const py::call_level level_;  SNK_ROOTS(this, k, (Any) snk_u);
     // L135: self.n += 2 ** k
     Any snk_u = std::visit([](const auto& v) { return py::box(v); }, this->n);
             SNK_KEEP(snk_u); SNK_GC();
@@ -427,6 +428,7 @@ std::variant<double, Int> power_f(Int n)
 {
     SNK_DEF("power_f", 117, std::variant<double, Int>);
 
+    const py::call_level level_;
     std::variant<double, Int> t = std::variant<double, Int>{std::in_place_index<1>, 0};
             SNK_ROOTS(n, t, (Any) snk_u);
     // L119: t += 2 ** n
@@ -443,6 +445,7 @@ std::variant<double, Int> power_g(list<Int> ds)
 {
     SNK_DEF("power_g", 123, std::variant<double, Int>);
 
+    const py::call_level level_;
     std::variant<double, Int> t = std::variant<double, Int>{std::in_place_index<1>, 0};
     std::int64_t count125_16 = 0;
             SNK_ROOTS(ds, t, (Int) counted125_16, (Int) i, (Int) d, (Any) snk_u_1, (Any) snk_u);

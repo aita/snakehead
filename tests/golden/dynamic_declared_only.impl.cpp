@@ -27,6 +27,7 @@ SNK_SMALL Any declared()
 {
     SNK_DEF("declared", 7, Any);
 
+    const py::call_level level_;
     Any y = py::dyn::unbound();
     // L9: return y
     Any tmp_1 = py::dyn::bound(y, "y");  SNK_CHECK(9);
@@ -38,6 +39,7 @@ SNK_SMALL Any on_one_path(Int n)
 {
     SNK_DEF("on_one_path", 12, Any);
 
+    const py::call_level level_;
     Any y = py::dyn::unbound();  SNK_ROOTS(n, y, (Any) tmp_1);
     if (n != 0) {
         y = py::dyn::run(py::dyn::Op(49), "range", {py::box(n)});  SNK_KEEP(y); SNK_CHECK_GC(15);
@@ -54,6 +56,7 @@ SNK_SMALL Any in_a_block(Int n)
 {
     SNK_DEF("in_a_block", 19, Any);
 
+    const py::call_level level_;
     Any y = py::dyn::unbound();
     if (n != 0) {
     }
@@ -87,6 +90,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_declared_only::f = py::stored_global<Any>(py::dyn::unbound());
     dynamic_declared_only::snk_h_set_f = false;
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,

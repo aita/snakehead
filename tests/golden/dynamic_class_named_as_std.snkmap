@@ -3762,14 +3762,14 @@ file dynamic_class_named_as_std.cppm dynamic_class_named_as_std.py
 34 11 class Dialect:
 file dynamic_class_named_as_std.impl.cpp dynamic_class_named_as_std.py
 25 4 import csv
-31 0 
-37 8 delimiter = ","
-39 12 quoting = 1
-41 13 strict = False
-44 16 excel.delimiter = "|"
-46 17 Dialect.quoting = 3
-48 18 Dialect.strict = True
-51 19 print(excel.delimiter, csv.excel.delimiter, csv.excel().delimiter)
-64 20 print(Dialect.quoting, Dialect.strict, csv.excel.quoting, csv.excel().quoting)
-f 26 81 1 <module>
-85 4 import csv
+32 0 
+38 8 delimiter = ","
+40 12 quoting = 1
+42 13 strict = False
+45 16 excel.delimiter = "|"
+47 17 Dialect.quoting = 3
+49 18 Dialect.strict = True
+52 19 print(excel.delimiter, csv.excel.delimiter, csv.excel().delimiter)
+65 20 print(Dialect.quoting, Dialect.strict, csv.excel.quoting, csv.excel().quoting)
+f 26 82 1 <module>
+86 4 import csv

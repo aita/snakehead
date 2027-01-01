@@ -39,6 +39,7 @@ SNK_SMALL bool Same::eq_(Any other)
 {
     SNK_DEF("__eq__", 24, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, other);
     // L25: return isinstance(other, str) and other == self.text
     bool and_1 = py::any_is_str(other);  SNK_GC();
@@ -99,6 +100,7 @@ void main()
 {
     SNK_DEF("main", 28, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     Any d = py::dyn::unbound();
     str s = "alphabet";

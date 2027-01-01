@@ -9,6 +9,7 @@
 
 #include <cstdio>
 #include <string>
+#include <utility>
 #if !defined(_WIN32)
 #include <sys/wait.h>
 #include <unistd.h>
@@ -282,14 +283,14 @@ void with_statements()
     expect(static_cast<bool>(o), "the with entry ended normally");
 }
 
-// recursion through enter() / activation: RecursionError at the 1001st activation
+// recursion through enter() / activation: RecursionError where there is no more room
 int deepest = 0;
 Int down(Int n)
 {
     static constexpr Function fn_{"down", "rec.py", 1};
     SNK_FRAME(Int);
     SNK_ENTER();
-    deepest = std::max<int>(deepest, static_cast<int>(depth_of(ctx())));
+    deepest = std::max<int>(deepest, static_cast<int>(n.value()) + 1);
     Int r = down(n + Int(1));
     SNK_CHECK(3);
     return r;
@@ -328,7 +329,7 @@ void depth_and_traceback()
         const std::uint32_t before = depth_of(ctx());
         (void)down(Int(0));
         expect(raised_is<RecursionError>(), "RecursionError past the limit");
-        expect(deepest == static_cast<int>(depth_limit.load()), "the deepest activation is the limit's");
+        expect(deepest >= static_cast<int>(depth_limit.load()), "as many activations as the limit says");
         expect(depth_of(ctx()) == before, "the depth is back after the exception left every frame");
         BaseException* e = take_raised();
         int entries = 0;
@@ -337,9 +338,12 @@ void depth_and_traceback()
             ++entries;
             lines_ok = lines_ok && t->line == 3 && t->function != nullptr && std::string(t->function->name) == "down";
         }
-        expect(entries == static_cast<int>(depth_limit.load()) - 1 + 0 || entries == static_cast<int>(depth_limit.load()),
-               "one entry per frame the RecursionError passed");
+        expect(entries == deepest, "one entry per frame the RecursionError passed");
         expect(lines_ok, "each entry names its function and line");
+        const int once = std::exchange(deepest, 0);
+        (void)down(Int(0));
+        (void)take_raised();
+        expect(deepest == once, "as much room as before after the exception left every frame");
 
         (void)uses_lib(Int(-1));
         e = take_raised();

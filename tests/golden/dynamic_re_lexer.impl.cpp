@@ -49,6 +49,7 @@ Any Lexer::run()
 {
     SNK_DEF("run", 13, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_finditer_1{"finditer"};
     static constinit const py::dyn::Site site_finditer_2{"finditer"};
     static constinit const py::dyn::Site site_group_1{"group"};
@@ -114,6 +115,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_group_1{"group"};
     static constinit const py::dyn::Site site_span_1{"span"};
             SNK_ROOTS((Any) held23, (Any) held23_2, (Any) held23_3);

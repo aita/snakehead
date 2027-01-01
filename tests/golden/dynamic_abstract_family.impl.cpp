@@ -218,6 +218,7 @@ Int total(Any items)
 {
     SNK_DEF("total", 62, Int);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_area_1{"area"};
     Any n = py::dyn::unbound();
     n = py::box(Int(0));  SNK_GC_WITH(items, n);
@@ -271,6 +272,7 @@ void main()
 {
     SNK_DEF("main", 73, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_twice_1{"twice"};
     // L74: items = [Square(2), Circle(1), Dot(), Square(3), Other()]
     Square* square_1 = py::init(py::make<Square>(), 2);  SNK_CHECK(74);
@@ -342,6 +344,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::dyn::run(py::dyn::Op(49), "abstract",
             {py::box(&Shape::descriptor),
             py::box(

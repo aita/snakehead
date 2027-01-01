@@ -61,7 +61,8 @@ SNK_SMALL Any A::add(Any k)
     }
     static constexpr py::Function fn_{"add", snk_file_, 15};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L16: return self.v + k
     Any tmp_1 = py::dyn::add(this->v, k);  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -83,6 +84,7 @@ SNK_SMALL Int A::snk_u_ZuZulen_Zu()
     static constexpr py::Function fn_{"__len__", snk_file_, 18};
     SNK_FRAME(Int);
     SNK_ENTER();
+    const py::call_level level_;
     // L19: return self.v
     Int tmp_1 = py::dyn::to_int(this->v);  SNK_CHECK(19);
     return tmp_1;
@@ -148,6 +150,7 @@ SNK_SMALL Any I::_make(Any iterable)
 {
     SNK_DEF("_make", 39, Any);
 
+    const py::call_level level_;
     const py::Descriptor* made = py::type_of(this);
 
     // L39: NamedTuple
@@ -165,6 +168,7 @@ Any reads(Any c, Any o)
 {
     SNK_DEF("reads", 51, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_m_1{"m"};
     static constinit const py::dyn::Site site_m_2{"m"};
     static constinit const py::dyn::Site site_m_3{"m"};
@@ -225,6 +229,7 @@ Any lambda_closure_0::operator()(Any o)
 {
     SNK_DEF("<lambda>", 71, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_v_1{"v"};  SNK_ROOTS(o);
     // L71: o.v
     Any tmp_1 = py::dyn::is_a<A>(o) ? py::dyn::as_a<A>(o)->v : py::dyn::getattr(site_v_1, o);
@@ -236,6 +241,7 @@ Any lambda_closure_1::operator()(Any o)
 {
     SNK_DEF("<lambda>", 71, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_v_1{"v"};  SNK_ROOTS(o);
     // L71: o.v
     Any tmp_1 = py::dyn::is_a<A>(o) ? py::dyn::as_a<A>(o)->v : py::dyn::getattr(site_v_1, o);
@@ -248,6 +254,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_m_1{"m"};
     static constinit const py::dyn::Site site_v_1{"v"};
     static constinit const py::dyn::Site site_add_1{"add"};

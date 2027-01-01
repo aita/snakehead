@@ -67,7 +67,8 @@ SNK_SMALL snk_u_simpleZpZflocalsZgZpC* snk_u_simpleZpZflocalsZgZpC::twice()
     }
     static constexpr py::Function fn_{"twice", snk_file_, 22};
     SNK_FRAME(snk_u_simpleZpZflocalsZgZpC*);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L23: return C(self.a * 2)
     Any tmp_1 = py::dyn::mul(this->a, py::box(Int(2)));  SNK_CHECK(23); SNK_GC_WITH(tmp_1);
     return py::init(py::make<snk_u_simpleZpZflocalsZgZpC>(), tmp_1);
@@ -114,6 +115,7 @@ SNK_SMALL bool snk_u_simpleZpZflocalsZgZpC::eq_(Any other)
     static constexpr py::Function fn_{"__eq__", snk_file_, 25};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_a_1{"a"};  SNK_ROOTS(this, other, (Any) snk_u);
     // L26: return isinstance(other, C) and self.a == other.a
@@ -159,6 +161,7 @@ SNK_SMALL void snk_u_reducesZpZflocalsZgZpC::snk_u_ZuZusetstate_Zu(Any state_)
 {
     SNK_DEF("__setstate__", 45, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_update_1{"update"};  SNK_ROOTS(this, state_);
     // L46: self.__dict__.update(state)
     Any object_dict_1 = ::snk::_dyn_vars::object_dict(py::box(this));
@@ -169,8 +172,9 @@ SNK_SMALL void snk_u_reducesZpZflocalsZgZpC::snk_u_ZuZusetstate_Zu(Any state_)
 // L59: def __init__(self, what):
 SNK_SMALL void snk_u_raisesZpZflocalsZgZpWrong::init_(Any what)
 {
-    SNK_DEF("__init__", 59, void);  SNK_ROOTS(this, what, (str) tmp_1);
+    SNK_DEF("__init__", 59, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, what, (str) tmp_1);
     // L60: super().__init__(f"wrong: {what}")
     str tmp_1 = py::dyn::as_str(py::dyn::plain_text(what));  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
     py::set_exception_args(this, py::box(py::format("wrong: ", tmp_1)));  SNK_DROP(tmp_1); SNK_GC();
@@ -188,6 +192,7 @@ SNK_SMALL str snk_u_OuterZpmakeZpZflocalsZgZpItem::repr_()
 {
     SNK_DEF("__repr__", 87, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
     // L88: return f"Item({self.v})"
     str tmp_1 = py::dyn::as_str(py::dyn::plain_text(this->v));  SNK_KEEP(tmp_1); SNK_CHECK_GC(88);
@@ -207,6 +212,7 @@ Any Outer::make(Any xs)
 {
     SNK_DEF("make", 80, Any);
 
+    const py::call_level level_;
     // L90: return [Item(x) for x in xs], (lambda x: Item(x))(0), Item
     list<Any> comp = list<Any>::to_fill();
 
@@ -246,6 +252,7 @@ Any snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep::get(Any k)
 {
     SNK_DEF("get", 114, Any);
 
+    const py::call_level level_;
     // L115: return k + sum(i for i in range(k))
     Int sum_of_comp = 0;
     Int i_from_1 = Int(0);  SNK_ROOTS(k, sum_of_comp, i_from_1);
@@ -395,6 +402,7 @@ Any reduces()
 {
     SNK_DEF("reduces", 36, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_a_2{"a"};
     static constinit const py::dyn::Site site_b_1{"b"};
@@ -503,6 +511,7 @@ Any outer(Int k)
 {
     SNK_DEF("outer", 111, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_qualname_1{"__qualname__"};
             SNK_ROOTS(k, (fn<snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep*()>) inner,
                     (snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep*) result_1, (Any) get_1,
@@ -529,6 +538,7 @@ Any walk(Int n)
 {
     SNK_DEF("walk", 125, Any);
 
+    const py::call_level level_;
     snk_u_walkZpZflocalsZgZpNode* top = nullptr;
     // L138: for i in range(n):
     //           top = Node(i, top)
@@ -571,6 +581,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_qualname_1{"__qualname__"};
     py::stack<Outer> outer_obj;
     static constinit const py::dyn::Site site_qualname_2{"__qualname__"};

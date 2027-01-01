@@ -51,6 +51,7 @@ void P::_snk_init_subclass_dynamic_hook_in_function_of_P(Any tag, dict<str, Any>
 {
     SNK_DEF("__init_subclass__", 5, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_append_2{"append"};
@@ -80,6 +81,7 @@ SNK_SMALL str f(Int i)
 {
     SNK_DEF("f", 8, str);
 
+    const py::call_level level_;
     py::stack<snk_u_fZpZflocalsZgZpA> a_obj;
             SNK_ROOTS(i, (py::stack<snk_u_fZpZflocalsZgZpA>) a_obj, (str) value_1);
     // L9: print("before", len(P.seen))
@@ -106,6 +108,7 @@ Any g(bool yes)
 {
     SNK_DEF("g", 14, Any);
 
+    const py::call_level level_;
     if (yes) {
         return py::box(Int(0));
     }
@@ -147,6 +150,7 @@ SNK_SMALL Any own()
 {
     SNK_DEF("own", 26, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     py::class_object<snk_u_ownZpZflocalsZgZpR>(
             )->snk_u_Zusnk_init_subclass_dynamic_hook_in_function_of_own_Zulocals_ZuQ();
@@ -163,6 +167,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<H> h_obj;
     py::stack<H> h_obj_1;
     dynamic_hook_in_function::snk_u_Zudyncls_PZd_seen = py::stored_global<Any>(py::dyn::unbound());

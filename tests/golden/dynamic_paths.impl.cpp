@@ -59,7 +59,8 @@ SNK_SMALL Any f(Any a, Any b)
     }
     static constexpr py::Function fn_{"f", snk_file_, 4};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(a, b);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(a, b);
     // L4: return a / b
     Any tmp_1 = py::dyn::truediv(a, b);  SNK_CHECK(4);
     return tmp_1;
@@ -69,13 +70,15 @@ SNK_SMALL Any f(Any a, Any b)
 std::tuple<str, bool, ::snk::pathlib::Path*, ::snk::pathlib::Path*, str, str> f1(Any a, str b)
 {
     SNK_DEF("f1", 7, std::tuple<str, bool, ::snk::pathlib::Path*, ::snk::pathlib::Path*, str, str>);
-    SNK_ROOTS(a, b, (Any) tmp_1, (str) tmp_2,
-            (std::variant<::snk::snakehead_files::PathLike*, str>) a_1, (str) join_1, (Any) tmp_3,
-            (std::variant<Int, str>) tmp_4, (Any) tmp_5,
-            (std::variant<::snk::pathlib::PurePath*, str>) tmp_6, (::snk::pathlib::Path*) path_1,
-            (Any) tmp_7, (std::variant<::snk::pathlib::PurePath*, str>) tmp_8,
-            (::snk::pathlib::Path*) path_2, (Any) tmp_9, (str) tmp_10, (str) basename_1);
 
+    const py::call_level level_;
+            SNK_ROOTS(a, b, (Any) tmp_1, (str) tmp_2,
+                    (std::variant<::snk::snakehead_files::PathLike*, str>) a_1, (str) join_1,
+                    (Any) tmp_3, (std::variant<Int, str>) tmp_4, (Any) tmp_5,
+                    (std::variant<::snk::pathlib::PurePath*, str>) tmp_6,
+                    (::snk::pathlib::Path*) path_1, (Any) tmp_7,
+                    (std::variant<::snk::pathlib::PurePath*, str>) tmp_8,
+                    (::snk::pathlib::Path*) path_2, (Any) tmp_9, (str) tmp_10, (str) basename_1);
     // L7: return os.path.join(a, b), os.path.exists(a), pathlib.Path(a), pathlib.Path(a, b),
     //         os.path.basename(a), os.fspath(a)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {a});  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
@@ -135,9 +138,10 @@ std::tuple<str, bool, ::snk::pathlib::Path*, ::snk::pathlib::Path*, str, str> f1
 Any f3(Any a)
 {
     SNK_DEF("f3", 12, Any);
-    SNK_ROOTS(a, (Any) tmp_1, (str) tmp_2, (str) basename_1, (Any) tmp_3, (Any) tmp_6,
-            (::snk::pathlib::Path*) path_1);
 
+    const py::call_level level_;
+            SNK_ROOTS(a, (Any) tmp_1, (str) tmp_2, (str) basename_1, (Any) tmp_3, (Any) tmp_6,
+                    (::snk::pathlib::Path*) path_1);
     // L12: return os.path.basename(a), os.path.join(a, "q"), pathlib.Path("b") / a
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {a});  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
     str tmp_2 = py::dyn::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(12);
@@ -167,10 +171,12 @@ Any f3(Any a)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) held5, (Any) a, (Any) held5_2, (Any) a_1, (Any) b, (Any) held5_3, (Any) a_2,
-            (Any) held5_4, (Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held,
-            (Any) _dyn_x_8_0_item_1, (Any) held14, (Any) held14_2);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) held5, (Any) a, (Any) held5_2, (Any) a_1, (Any) b, (Any) held5_3,
+                    (Any) a_2, (Any) held5_4, (Any) tmp_1, (Any) tmp_2,
+                    (py::shadow::ErasedWide) held, (Any) _dyn_x_8_0_item_1, (Any) held14,
+                    (Any) held14_2);
     ::snk::pathlib::snk_h_init();  SNK_CHECK(3);
     dynamic_paths::x = py::stored_global<Any>(py::dyn::unbound());
     // L5: print(f(4, 2), f(pathlib.Path("a"), "x"), f(pathlib.Path("a"), pathlib.Path("q")), f("z",

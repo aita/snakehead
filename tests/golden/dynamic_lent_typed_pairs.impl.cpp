@@ -35,6 +35,7 @@ Any Loud::snk_u_ZuZumissing_Zu(Any key)
 {
     SNK_DEF("__missing__", 27, Any);
 
+    const py::call_level level_;
     // L28: lists[0].append(len(self))
     list<Int> item_1 = py::unfilled<list<Int>>();
     SNK_REQUIRE(dynamic_lent_typed_pairs::lists.item(0, item_1), 28);
@@ -64,9 +65,10 @@ Any Loud::snk_u_ZuZumissing_Zu(Any key)
 ::snk::_dyn_collections::Counter* count(list<list<bytes>> words)
 {
     SNK_DEF("count", 7, ::snk::_dyn_collections::Counter*);
-    SNK_ROOTS(words, (::snk::_dyn_collections::Counter*) stats, (list<bytes>) piece,
-            (Any) lent_pair, (py::dyn::Loop) loop_1, (Any) tmp_4);
 
+    const py::call_level level_;
+            SNK_ROOTS(words, (::snk::_dyn_collections::Counter*) stats, (list<bytes>) piece,
+                    (Any) lent_pair, (py::dyn::Loop) loop_1, (Any) tmp_4);
     ::snk::_dyn_collections::Counter* stats =
             py::init_rooted(py::make<::snk::_dyn_collections::Counter>(), Any(), dict<str, Any>());
             SNK_KEEP(stats); SNK_CHECK_GC(8);
@@ -93,12 +95,13 @@ Any Loud::snk_u_ZuZumissing_Zu(Any key)
 Any spread(list<Int> xs, list<str> ys)
 {
     SNK_DEF("spread", 15, Any);
-    SNK_ROOTS(xs, ys, (Any) tmp_1, (::snk::_dyn_collections::defaultdict*) d,
-            (list<Int>) from0_1_pair, (list<str>) from1_1_pair, (std::pair<Int, str>) pair,
-            (Any) aug_item18_8, (list<Int>) from0_2_pair, (list<str>) from1_2_pair,
-            (Any) aug_item20_8, (list<Int>) from0_3_pair, (list<str>) from1_3_pair,
-            (Any) aug_item22_8, (Any) tmp_2);
 
+    const py::call_level level_;
+            SNK_ROOTS(xs, ys, (Any) tmp_1, (::snk::_dyn_collections::defaultdict*) d,
+                    (list<Int>) from0_1_pair, (list<str>) from1_1_pair, (std::pair<Int, str>) pair,
+                    (Any) aug_item18_8, (list<Int>) from0_2_pair, (list<str>) from1_2_pair,
+                    (Any) aug_item20_8, (list<Int>) from0_3_pair, (list<str>) from1_3_pair,
+                    (Any) aug_item22_8, (Any) tmp_2);
     // L16: d = defaultdict(int)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
@@ -180,9 +183,10 @@ Any spread(list<Int> xs, list<str> ys)
 Any changed(list<Int> xs)
 {
     SNK_DEF("changed", 35, Any);
-    SNK_ROOTS(xs, (Loud*) d, (list<Int>) from0_1_pair, (list<Int>) from1_1_pair,
-            (std::pair<Int, Int>) pair, (Any) aug_item38_8, (Any) items_1);
 
+    const py::call_level level_;
+            SNK_ROOTS(xs, (Loud*) d, (list<Int>) from0_1_pair, (list<Int>) from1_1_pair,
+                    (std::pair<Int, Int>) pair, (Any) aug_item38_8, (Any) items_1);
     Loud* d = py::init_rooted(py::make<Loud>(), tuple_of<Any>(), dict<str, Any>());
             SNK_KEEP(d); SNK_CHECK_GC(36);
     list<Int> from0_1_pair = xs;  SNK_KEEP(from0_1_pair);
@@ -225,6 +229,7 @@ Optional<str> plain(list<Int> xs)
 {
     SNK_DEF("plain", 44, Optional<str>);
 
+    const py::call_level level_;
     Optional<str> result = {};
     bool returning = false;
     dict<std::pair<Int, Int>, Any> d;
@@ -291,11 +296,12 @@ Any lambda_closure_1::operator()(Any p)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<list<bytes>>) comp, (::snk::_dyn_collections::Counter*) count_1,
-            (::snk::_dyn_collections::Counter*) stats_1, (Any) items_1, (Any) held55,
-            (::snk::_dyn_collections::Counter*) stats_2, (Any) tmp_3, (Any) tmp_4, (Any) held55_2,
-            (Optional<str>) plain_1);
 
+    const py::call_level level_;
+            SNK_ROOTS((list<list<bytes>>) comp, (::snk::_dyn_collections::Counter*) count_1,
+                    (::snk::_dyn_collections::Counter*) stats_1, (Any) items_1, (Any) held55,
+                    (::snk::_dyn_collections::Counter*) stats_2, (Any) tmp_3, (Any) tmp_4,
+                    (Any) held55_2, (Optional<str>) plain_1);
     ::snk::_dyn_bases::snk_h_init();
     ::snk::_dyn_collections::snk_h_init();
 

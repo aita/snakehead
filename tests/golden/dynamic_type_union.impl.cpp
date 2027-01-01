@@ -43,6 +43,7 @@ SNK_SMALL Any either(Any a, Any b)
     static constexpr py::Function fn_{"either", snk_file_, 13};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     // L14: return a | b
     Any tmp_1 = py::dyn::bit_or(a, b);  SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -53,6 +54,7 @@ SNK_SMALL Any of(Any t, tuple_of<Any> _dyn_args)
 {
     SNK_DEF("of", 17, Any);
 
+    const py::call_level level_;
     Any args = py::box(_dyn_args);  SNK_GC_WITH(t, _dyn_args, args);
     Any value_1;
     bool quick_1 = false;  SNK_ROOTS(t, args, (Any) value_1, (Int) tmp_1);
@@ -117,6 +119,7 @@ void says(Any f, tuple_of<Any> _dyn_args)
 {
     SNK_DEF("says", 21, void);
 
+    const py::call_level level_;
     Any args = py::box(_dyn_args);  SNK_GC_WITH(f, _dyn_args, args);
             SNK_ROOTS(f, _dyn_args, args, (Any) tmp_1);
     SNK_TRY {
@@ -136,6 +139,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_type_union::x = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS_GROUPS(((Any) tmp_1, (Any) tmp_2, (Any) held29, (Any) snk_u, (Any) tmp_3,
                     (Any) tmp_4, (str) part_asked_2, (Any) held29_5, (str) held29_6, (Any) tmp_5,

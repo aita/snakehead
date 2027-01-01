@@ -648,8 +648,9 @@ std::tuple<list<Int>, Int, Int> changed(Int n, Int step)
 
 Int say_closure_0::operator()(Int x)
 {
-    SNK_DEF("say", 55, Int);  SNK_ROOTS(x);
+    SNK_DEF("say", 55, Int);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     py::dyn::own_list(log);  SNK_CHECK_GC(56);
     log.append(x);
     return x;
@@ -660,6 +661,7 @@ list<Int> order(list<Int> log)
 {
     SNK_DEF("order", 54, list<Int>);
 
+    const py::call_level level_;
     py::stack<py::fn_object<fn<Int(Int)>, say_closure_0>> say_frame;
             SNK_ROOTS(log, say_frame, (Int) result_1, (Int) part_range_start, (Int) result_2,
                     (Int) part_range_stop, (Int) result_3, (Int) part_range_step,
@@ -744,6 +746,7 @@ Any anything(std::variant<Index*, Int, str> a, Optional<Int> b, Any step)
 {
     SNK_DEF("anything", 78, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
@@ -789,6 +792,7 @@ void main()
 {
     SNK_DEF("main", 90, void);
 
+    const py::call_level level_;
     Any args = py::dyn::unbound();
             SNK_ROOTS(args, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
                     (py::shadow::ErasedWide) held_3, (Int) step, (list<Int>) walk_1,

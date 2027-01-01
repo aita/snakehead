@@ -29,6 +29,7 @@ Any Holder::take(Any thing)
 {
     SNK_DEF("take", 117, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_thing_1{"thing"};
     static constinit const py::dyn::Site site_thing_2{"thing"};
     Any result = {};
@@ -192,6 +193,7 @@ SNK_SMALL Any plain(Any xs)
 {
     SNK_DEF("plain", 5, Any);
 
+    const py::call_level level_;
     Any total = py::dyn::unbound();  SNK_ROOTS(xs, total);
     total = py::dyn::run(py::dyn::Op(49), "sum", {xs});  SNK_CHECK_GC(6);
     // L7: del xs
@@ -205,6 +207,7 @@ void read_after()
 {
     SNK_DEF("read_after", 13, void);
 
+    const py::call_level level_;
     Any value = py::dyn::unbound();
     value = py::box(list<Any>{py::box(Int(1)), py::box(Int(2))});  SNK_GC_WITH(value);
     // L15: del value
@@ -235,6 +238,7 @@ Any on_one_path(Any flag)
 {
     SNK_DEF("on_one_path", 26, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;
     Any n = py::dyn::unbound();
@@ -268,6 +272,7 @@ Any in_a_loop()
 {
     SNK_DEF("in_a_loop", 36, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     Any out_ = py::dyn::unbound();
@@ -295,6 +300,7 @@ SNK_SMALL Any parameter(Any a, Any b)
 {
     SNK_DEF("parameter", 61, Any);
 
+    const py::call_level level_;
     // L62: del a
     a = py::dyn::unbound();
     a = b;
@@ -317,6 +323,7 @@ void closed_over()
 {
     SNK_DEF("closed_over", 68, void);
 
+    const py::call_level level_;
     py::stack<py::fn_object<fn<Any()>, read_closure_0>> read_frame;
     py::Cell<Any>* x = py::make<py::Cell<Any>>();
     x->value = py::stored<Any>(x, py::dyn::unbound());
@@ -350,6 +357,7 @@ void never_bound()
 {
     SNK_DEF("never_bound", 84, void);
 
+    const py::call_level level_;
     Any nothing = py::dyn::unbound();
     SNK_TRY {
         // L86: del nothing
@@ -367,6 +375,7 @@ Any items()
 {
     SNK_DEF("items", 91, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;
     Any d = py::dyn::unbound();
@@ -405,6 +414,7 @@ void in_finally()
 {
     SNK_DEF("in_finally", 126, void);
 
+    const py::call_level level_;
     Any x = py::dyn::unbound();
     x = py::box(Int(1));  SNK_GC_WITH(x);  SNK_ROOTS(x);
     SNK_TRY {
@@ -435,9 +445,11 @@ void in_finally()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) plain_1, (Any) held145, (Any) held145_2, (Any) in_a_loop_1, (Any) held147,
-            (Any) held147_2, (Any) parameter_1, (Any) parameter_2, (Any) items_1);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) plain_1, (Any) held145, (Any) held145_2, (Any) in_a_loop_1,
+                    (Any) held147, (Any) held147_2, (Any) parameter_1, (Any) parameter_2,
+                    (Any) items_1);
     // L143: print(plain([1, 2, 3]))
 
     Any plain_1 = dynamic_del_name::plain(

@@ -92,6 +92,7 @@ template <> inline void shown<std::tuple<str, str, str, str, str, str, str, str,
 {
     SNK_DEF("shown", 23, void);
 
+    const py::call_level level_;
     // L24: print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
     list<Any> comp = list<Any>::to_fill();
     std::tuple<str, str, str, str, str, str, str, str, str, str, str, str, str> taken24_22 = names;
@@ -138,6 +139,7 @@ template <> inline void shown<std::tuple<str, str, str, str, str, str, str, str>
 {
     SNK_DEF("shown", 23, void);
 
+    const py::call_level level_;
     // L24: print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
     list<Any> comp = list<Any>::to_fill();
     std::tuple<str, str, str, str, str, str, str, str> taken24_22 = names;
@@ -179,6 +181,7 @@ template <> inline void shown<std::tuple<str, str, str, str, str, str>>(Any o,
 {
     SNK_DEF("shown", 23, void);
 
+    const py::call_level level_;
     // L24: print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
     list<Any> comp = list<Any>::to_fill();
     std::tuple<str, str, str, str, str, str> taken24_22 = names;
@@ -218,6 +221,7 @@ template <> inline void shown<std::tuple<str, str, str, str, str, str, str>>(Any
 {
     SNK_DEF("shown", 23, void);
 
+    const py::call_level level_;
     // L24: print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
     list<Any> comp = list<Any>::to_fill();
     std::tuple<str, str, str, str, str, str, str> taken24_22 = names;
@@ -257,6 +261,7 @@ template <> inline void shown<std::tuple<str, str, str, str, str>>(Any o,
 {
     SNK_DEF("shown", 23, void);
 
+    const py::call_level level_;
     // L24: print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
     list<Any> comp = list<Any>::to_fill();
     std::tuple<str, str, str, str, str> taken24_22 = names;
@@ -294,6 +299,7 @@ template <> inline void shown<std::tuple<str, str, str>>(Any o, std::tuple<str, 
 {
     SNK_DEF("shown", 23, void);
 
+    const py::call_level level_;
     // L24: print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
     list<Any> comp = list<Any>::to_fill();
     std::tuple<str, str, str> taken24_22 = names;

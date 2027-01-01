@@ -49,52 +49,52 @@ file dynamic_class_value_methods.impl.cpp dynamic_class_value_methods.py
 27 7 def __init__(self, size):
 29 8 self.size = size
 33 11 def register(cls, kind):
-39 12 cls.kinds[kind] = cls
-44 13 return cls
-f 34 45 11 register
-48 16 def create(cls, *sizes, scale=1):
-53 17 return [cls(s * scale) for s in sizes]
-f 49 66 16 create
-69 20 def check(size):
-71 21 return size > 0
-75 23 def area(self):
-77 24 return self.size
-81 16 def create(cls, *sizes, scale=1):
-98 28 def area(self):
-100 29 return self.size ** 2
-104 27 class Square(Shape):
-121 34 def create(cls, *sizes, scale=1):
-128 35 made = super().create(*sizes, scale=scale)
-160 36 print("cubes", cls.__name__, len(made))
-164 37 return made
-f 122 165 34 create
-168 39 def area(self):
-170 40 return self.size ** 3
-174 32 class Cube(Square):
-191 49 def first(k):
-198 50 make = k.create
-200 51 return make(5)[0].area()
-f 192 209 49 first
-212 0 
-230 4 kinds = {}
-233 5 made = 0
-247 43 for kind, shape in [("shape", Shape), ("square", Square), ("cube", Cube)]:
-272 44 print(shape.register(kind).__name__, shape.check(1), shape.check(size=-1))
-294 45 for kind in sorted(Shape.kinds):
-306 46 print(kind, [type(s).__name__ + str(s.area()) for s in Shape.kinds[kind].create(1, 2, scale=3)])
-333 54 print(first(Square), first(Cube), [f(3) for f in (Shape.check, Cube.check)])
-359 55 try:
-361 56 Shape.kinds["cube"].check()
-l 360 364
-366 58 print(e)
-l 365 368
-f 213 369 1 <module>
-373 0 
-g 443
-g 447
-g 451
+40 12 cls.kinds[kind] = cls
+45 13 return cls
+f 34 46 11 register
+49 16 def create(cls, *sizes, scale=1):
+55 17 return [cls(s * scale) for s in sizes]
+f 50 68 16 create
+71 20 def check(size):
+73 21 return size > 0
+77 23 def area(self):
+79 24 return self.size
+83 16 def create(cls, *sizes, scale=1):
+100 28 def area(self):
+102 29 return self.size ** 2
+106 27 class Square(Shape):
+123 34 def create(cls, *sizes, scale=1):
+131 35 made = super().create(*sizes, scale=scale)
+163 36 print("cubes", cls.__name__, len(made))
+167 37 return made
+f 124 168 34 create
+171 39 def area(self):
+173 40 return self.size ** 3
+177 32 class Cube(Square):
+194 49 def first(k):
+202 50 make = k.create
+204 51 return make(5)[0].area()
+f 195 213 49 first
+216 0 
+235 4 kinds = {}
+238 5 made = 0
+252 43 for kind, shape in [("shape", Shape), ("square", Square), ("cube", Cube)]:
+277 44 print(shape.register(kind).__name__, shape.check(1), shape.check(size=-1))
+299 45 for kind in sorted(Shape.kinds):
+311 46 print(kind, [type(s).__name__ + str(s.area()) for s in Shape.kinds[kind].create(1, 2, scale=3)])
+338 54 print(first(Square), first(Cube), [f(3) for f in (Shape.check, Cube.check)])
+364 55 try:
+366 56 Shape.kinds["cube"].check()
+l 365 369
+371 58 print(e)
+l 370 373
+f 217 374 1 <module>
+378 0 
+g 448
+g 452
 g 456
-g 460
-g 488
-g 505
+g 461
+g 465
+g 493
 g 510
+g 515

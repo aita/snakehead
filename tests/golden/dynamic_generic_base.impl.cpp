@@ -29,6 +29,7 @@ std::tuple<Int, Int, bool, Int> f(B* o)
 {
     SNK_DEF("f", 22, std::tuple<Int, Int, bool, Int>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_v_1{"v"};
     static constinit const py::dyn::Site site_zz_1{"zz"};
     // L23: return o.v(), o.w(), hasattr(o, "v"), getattr(o, "zz", 1)

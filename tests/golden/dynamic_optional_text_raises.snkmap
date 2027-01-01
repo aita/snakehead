@@ -11,29 +11,29 @@ file dynamic_optional_text_raises.impl.cpp dynamic_optional_text_raises.py
 47 17 return "c" + str(self.v)
 f 37 49 14 __repr__
 52 20 def f(n):
-56 21 p = C(n)
-57 22 x = p if n else None
-59 23 return f"{x}"
-f 53 62 20 f
-65 29 def g(n):
-69 30 x = C(n) if n else None
-74 31 print(x)
-76 32 print(str(x), repr(x), "%s" % x, "{}".format(x))
-82 33 y = C(n) if n else "no"
-86 34 print(f"{y}", y, str(y))
-f 66 101 29 g
-104 26 print(f(1), f(0))
-117 37 g(1)
-118 38 g(0)
-119 39 for h in (f, g):
-125 40 try:
-127 41 h(7)
-l 126 129
-130 43 print("Bad", e)
-l 130 131
-f 105 134 1 <module>
-138 26 print(f(1), f(0))
-g 200
-201 26 print(f(1), f(0))
-g 204
-205 26 print(f(1), f(0))
+57 21 p = C(n)
+58 22 x = p if n else None
+60 23 return f"{x}"
+f 53 63 20 f
+66 29 def g(n):
+71 30 x = C(n) if n else None
+76 31 print(x)
+78 32 print(str(x), repr(x), "%s" % x, "{}".format(x))
+84 33 y = C(n) if n else "no"
+88 34 print(f"{y}", y, str(y))
+f 67 103 29 g
+106 26 print(f(1), f(0))
+119 37 g(1)
+120 38 g(0)
+121 39 for h in (f, g):
+127 40 try:
+129 41 h(7)
+l 128 131
+132 43 print("Bad", e)
+l 132 133
+f 107 136 1 <module>
+140 26 print(f(1), f(0))
+g 202
+203 26 print(f(1), f(0))
+g 206
+207 26 print(f(1), f(0))

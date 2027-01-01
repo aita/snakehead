@@ -46,6 +46,7 @@ Any groups(Any xs, Any key)
 {
     SNK_DEF("groups", 18, Any);
 
+    const py::call_level level_;
     list<Any> comp = list<Any>::to_fill();
     Any item19_36;
     ::snk::_dyn_itertools::groupby* groupby_1 = py::make<::snk::_dyn_itertools::groupby>(xs, key);
@@ -71,8 +72,9 @@ Any groups(Any xs, Any key)
 
 Any lambda_closure_0::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS(n);
+    SNK_DEF("<lambda>", 24, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n);
     // L24: n % 2
     Any tmp_1 = py::dyn::mod(n, py::box(Int(2)));  SNK_DROP(n); SNK_CHECK(24); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -82,16 +84,18 @@ Any lambda_closure_0::operator()(Any n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) held23, (Any) held23_2, (Any) held23_3, (Any) held24, (Any) xs, (Any) held24_2,
-            (list<Any>) comp, (Any) item25_13, (::snk::_dyn_itertools::groupby*) groupby_1,
-            (Any) held27, (Any) held27_2, (Any) held27_3, (Any) held27_4,
-            (list<std::pair<Int, Iterator<Int>*>>) comp_2, (std::pair<Int, Iterator<Int>*>) elt,
-            (Iterator<std::pair<Int, Iterator<Int>*>>*) generator_1,
-            (list<std::pair<Int, list<Int>>>) comp_3, (py::shadow::ErasedWide) held_2,
-            (py::shadow::ErasedWide) held_3, (list<Int>) comp_4, (Int) elt_2,
-            (Iterator<Int>*) generator_2, (Int) k_1, (Int) tmp_3, (Int) snk_u, (list<Int>) comp_5,
-            (Int) elt_3, (Iterator<Int>*) generator_3);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) held23, (Any) held23_2, (Any) held23_3, (Any) held24, (Any) xs,
+                    (Any) held24_2, (list<Any>) comp, (Any) item25_13,
+                    (::snk::_dyn_itertools::groupby*) groupby_1, (Any) held27, (Any) held27_2,
+                    (Any) held27_3, (Any) held27_4, (list<std::pair<Int, Iterator<Int>*>>) comp_2,
+                    (std::pair<Int, Iterator<Int>*>) elt,
+                    (Iterator<std::pair<Int, Iterator<Int>*>>*) generator_1,
+                    (list<std::pair<Int, list<Int>>>) comp_3, (py::shadow::ErasedWide) held_2,
+                    (py::shadow::ErasedWide) held_3, (list<Int>) comp_4, (Int) elt_2,
+                    (Iterator<Int>*) generator_2, (Int) k_1, (Int) tmp_3, (Int) snk_u,
+                    (list<Int>) comp_5, (Int) elt_3, (Iterator<Int>*) generator_3);
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(4);
 
     // L22: nan = float("nan")

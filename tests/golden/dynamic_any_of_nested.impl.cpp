@@ -27,6 +27,7 @@ void show()
 {
     SNK_DEF("show", 9, void);
 
+    const py::call_level level_;
     // L10: print(any(x for g in ROWS for x in g), all(x for g in ROWS for x in g))
     bool comp = false;
     bool part_running = false;
@@ -194,6 +195,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     dynamic_any_of_nested::ROWS = py::stored_global<Any>(py::dyn::unbound());

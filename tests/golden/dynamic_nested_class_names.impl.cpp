@@ -65,6 +65,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 46, Any);
 
+    const py::call_level level_;
     // L46: Outer.Color(5)
     Any tmp_1 = py::dyn::call(py::box(&snk_u_OuterZpColor::descriptor), {py::box(Int(5))});
             SNK_CHECK(46); SNK_GC_WITH(tmp_1);
@@ -75,6 +76,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 47, Any);
 
+    const py::call_level level_;
     // L47: color("a")
     Any tmp_1 = py::dyn::call(color, {py::box(str("a"))});  SNK_CHECK(47); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -84,6 +86,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 48, Any);
 
+    const py::call_level level_;
     // L48: Outer.Num(5)
     Any tmp_1 = py::dyn::call(py::box(&snk_u_OuterZpNum::descriptor), {py::box(Int(5))});
             SNK_CHECK(48); SNK_GC_WITH(tmp_1);
@@ -95,6 +98,7 @@ void main()
 {
     SNK_DEF("main", 41, void);
 
+    const py::call_level level_;
     py::stack<snk_u_OuterZpItemZpDeep> outer_item_deep_obj;
     static constinit const py::dyn::Site site_qualname_1{"__qualname__"};
     py::stack<snk_u_OuterZpItemZpDeep> outer_item_deep_obj_1;
@@ -177,6 +181,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_nested_class_names::snk_u_Zudyncls_OuterZpItemZd_Deep =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_ZuZumembers_Zu =

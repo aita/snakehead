@@ -123,6 +123,7 @@ Any go(Any o, dict<str, Any> _dyn_k)
 {
     SNK_DEF("go", 19, Any);
 
+    const py::call_level level_;
     Any k = py::box(_dyn_k);  SNK_GC_WITH(o, _dyn_k, k);
             SNK_ROOTS(o, _dyn_k, k, (::snk::io::StringIO*) f, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
                     (Any) tmp_4, (Any) tmp_5, (Any) tmp_7);
@@ -207,6 +208,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_len_1{"__len__"};
     static constinit const py::dyn::Site site_len_2{"__len__"};
     static constinit const py::dyn::Site site_get_1{"get"};

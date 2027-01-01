@@ -47,9 +47,10 @@ SNK_SMALL Any Board::do_name(Any arg)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Board*) board_1, (Any) held26, (Any) held26_2, (Any) held26_3, (Any) held26_4,
-            (Any) held26_5);
 
+    const py::call_level level_;
+            SNK_ROOTS((Board*) board_1, (Any) held26, (Any) held26_2, (Any) held26_3,
+                    (Any) held26_4, (Any) held26_5);
     // L25: b = Board()
 
     Board* board_1 = py::init_rooted(py::make<Board>());  SNK_KEEP(board_1); SNK_CHECK(25);

@@ -85,6 +85,7 @@ list<Any> f(Any x, list<Any> ys)
 {
     SNK_DEF("f", 60, list<Any>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_area_1{"area"};
     list<Any> comp = list<Any>::to_fill();
     Any y;  SNK_ROOTS(x, ys, comp, y, (py::dyn::Loop) loop_1);
@@ -108,6 +109,7 @@ SNK_SMALL Int g(Any x)
 {
     SNK_DEF("g", 64, Int);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_size_1{"size"};
             SNK_ROOTS(x, (Any) tmp_1, (Int) tmp_2);
     // L65: return x.size + len(x)
@@ -124,6 +126,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_area_1{"area"};
     static constinit const py::dyn::Site site_sides_1{"sides"};
     static constinit const py::dyn::Site site_area_2{"area"};

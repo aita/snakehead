@@ -26,6 +26,7 @@ str snk_h_ov200_shown(Int w, Int x, str conv)
 {
     SNK_DEF("shown", 4, str);
 
+    const py::call_level level_;
     str result = {};  SNK_ROOTS(w, x, conv, result, (Any) tmp_1);
     SNK_TRY {
         // L6: return repr(("%*" + conv) % (w, x))
@@ -44,6 +45,7 @@ str snk_h_ov250_shown(Int w, str x, str conv)
 {
     SNK_DEF("shown", 4, str);
 
+    const py::call_level level_;
     str result = {};  SNK_ROOTS(w, x, conv, result, (Any) tmp_1);
     SNK_TRY {
         // L6: return repr(("%*" + conv) % (w, x))

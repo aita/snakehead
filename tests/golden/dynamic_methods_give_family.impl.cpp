@@ -66,8 +66,9 @@ SNK_SMALL Record* Record::as_object()
 // L28: def other(self):
 SNK_SMALL Record* Record::other()
 {
-    SNK_DEF("other", 28, Record*);  SNK_ROOTS(this);
+    SNK_DEF("other", 28, Record*);
 
+    const py::call_level level_;  SNK_ROOTS(this);
     // L29: return Record({"other": self})
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("other")), py::box(this)});
             SNK_CHECK(29); SNK_GC_WITH(tmp_1);
@@ -78,8 +79,9 @@ SNK_SMALL Record* Record::other()
 // L31: def names(self):
 SNK_SMALL Any Record::names()
 {
-    SNK_DEF("names", 31, Any);  SNK_ROOTS(this);
+    SNK_DEF("names", 31, Any);
 
+    const py::call_level level_;  SNK_ROOTS(this);
     // L32: return sorted(self.items)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted", {this->items});
             SNK_CHECK(32); SNK_GC_WITH(tmp_1);
@@ -108,6 +110,7 @@ Record* Value::other()
 {
     SNK_DEF("other", 10, Record*);
 
+    const py::call_level level_;
     // L11: return Record({})
     Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(11);
     Record* record_1 = py::init(py::make<Record>(), tmp_1);  SNK_CHECK(11);
@@ -119,6 +122,7 @@ void show(dict<str, std::variant<Value*, Int>> kept, str k)
 {
     SNK_DEF("show", 35, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_as_object_1{"as_object"};
     static constinit const py::dyn::Site site_other_1{"other"};
     std::variant<Value*, Int, std::monostate> o = kept.get_or_none(k);
@@ -149,6 +153,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     // L44: found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
     Text* text_1 = py::init(py::make<Text>(), "a");  SNK_CHECK(44);
     std::variant<Value*, Int> snk_u_1 = std::variant<Value*, Int>{std::in_place_index<0>, text_1};

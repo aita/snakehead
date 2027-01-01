@@ -76,8 +76,9 @@ void Rows::init_(Int w, Int h)
 double Rows::snk_u_ZuZugetitem_Zu(Any i)
 {
     SNK_DEF("__getitem__", 36, double);
-    SNK_ROOTS(this, i, (Any) part_sliced, (Any) value_2, (Any) part_sliced_result);
 
+    const py::call_level level_;
+            SNK_ROOTS(this, i, (Any) part_sliced, (Any) value_2, (Any) part_sliced_result);
     // L38: return self.data[i[1]][i[0]]
     Any part_sliced = py::dyn::box_list(data, "list[array[float]]");
             SNK_KEEP(part_sliced); SNK_CHECK_GC(38);
@@ -136,8 +137,9 @@ SNK_SMALL py::array<double> Rows::snk_h_ov240_ZuZugetitem_Zu(Int i)
 void Rows::snk_u_ZuZusetitem_Zu(Any i, Any val)
 {
     SNK_DEF("__setitem__", 42, void);
-    SNK_ROOTS(this, i, val, (Any) part_sliced6, (Any) value_1, (Any) part_sliced6_result);
 
+    const py::call_level level_;
+            SNK_ROOTS(this, i, val, (Any) part_sliced6, (Any) value_1, (Any) part_sliced6_result);
     // L44: self.data[i[1]][i[0]] = val
     Any part_sliced6 = py::dyn::box_list(data, "list[array[float]]");
             SNK_KEEP(part_sliced6); SNK_CHECK_GC(44);
@@ -183,6 +185,7 @@ SNK_SMALL void Rows::snk_h_ov240_ZuZusetitem_Zu(Int i, py::array<double> val)
 {
     SNK_DEF("__setitem__", 42, void);
 
+    const py::call_level level_;
     py::dyn::own_list(this->data);  SNK_CHECK(46);
     SNK_REQUIRE(this->data.put(i, val), 46);
 }
@@ -288,6 +291,7 @@ Int Kept::value()
 {
     SNK_DEF("value", 89, Int);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this);
     // L90: return self.n
     Int tmp_1 = py::dyn::is_exactly<Half>(py::box(this)) ? py::dyn::as_a<Half>(py::box(this))->n
@@ -300,6 +304,7 @@ SNK_SMALL Int Kept::other()
 {
     SNK_DEF("other", 92, Int);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this);
     // L93: return self.n + 1
     Int tmp_1 = py::dyn::is_exactly<Half>(py::box(this)) ? py::dyn::as_a<Half>(py::box(this))->n
@@ -401,9 +406,10 @@ bool Flat_places::next(std::pair<Int, Int>& out)
 void Flat::init_(Any w, Any h)
 {
     SNK_DEF("__init__", 8, void);
-    SNK_ROOTS(this, w, h, (Int) tmp_1, (Int) tmp_2, (py::array<double>) tmp_3, (Any) snk_u,
-            (Any) tmp_4, (Any) tmp_5);
 
+    const py::call_level level_;
+            SNK_ROOTS(this, w, h, (Int) tmp_1, (Int) tmp_2, (py::array<double>) tmp_3, (Any) snk_u,
+                    (Any) tmp_4, (Any) tmp_5);
     // L9: self.width = w
     Int tmp_1 = py::unbox_int(w, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
     this->width = py::stored<Int>(this, tmp_1);
@@ -464,6 +470,7 @@ void main()
 {
     SNK_DEF("main", 104, void);
 
+    const py::call_level level_;
     py::stack<Rows> rows_obj;
     Any n = py::dyn::unbound();
             SNK_ROOTS((py::stack<Rows>) rows_obj, (Any) n, (Rows*) a,

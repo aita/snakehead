@@ -25,48 +25,48 @@ file flow_function_fields.impl.cpp flow_function_fields.py
 37 15 self.record = record
 38 16 self.fn = fn
 42 18 def run(self, step):
-47 19 return self.fn(self.record, step)
-f 43 51 18 run
-54 21 def fn_of(self):
-56 22 return self.fn
-59 26 def add(record, step):
-67 27 record.count = record.count + step
-72 28 return record.count
-f 60 76 26 add
-78 30 def double(record, step):
-87 31 record.count = record.count * 2 + step
-94 32 return record.count
-f 79 98 30 double
-101 25 def chain():
-105 26 def add(record, step):
-111 30 def double(record, step):
-115 34 t = Task(None, Record(), add)
-g 120
-121 34 t = Task(None, Record(), add)
-124 35 t = Task(t, Record(), double)
-g 131
-132 35 t = Task(t, Record(), double)
-136 36 return t
-f 102 137 25 chain
-139 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
-150 46 def main():
-160 47 t = chain()
-165 48 total = 0
-166 49 while t is not None:
-167 50 for i in range(3):
-169 51 total += t.run(i + 1)
-177 52 print(t.record.count, t.fn_of() is t.fn)
-188 53 t = t.link
-194 54 print(total)
-196 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
-f 151 206 46 main
-209 58 main()
-f 210 214 1 <module>
-g 275
-276 58 main()
-g 301
-302 58 main()
+48 19 return self.fn(self.record, step)
+f 43 52 18 run
+55 21 def fn_of(self):
+57 22 return self.fn
+60 26 def add(record, step):
+69 27 record.count = record.count + step
+74 28 return record.count
+f 61 78 26 add
+80 30 def double(record, step):
+90 31 record.count = record.count * 2 + step
+97 32 return record.count
+f 81 101 30 double
+104 25 def chain():
+109 26 def add(record, step):
+115 30 def double(record, step):
+119 34 t = Task(None, Record(), add)
+g 124
+125 34 t = Task(None, Record(), add)
+128 35 t = Task(t, Record(), double)
+g 135
+136 35 t = Task(t, Record(), double)
+140 36 return t
+f 105 141 25 chain
+143 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
+154 46 def main():
+165 47 t = chain()
+170 48 total = 0
+171 49 while t is not None:
+172 50 for i in range(3):
+174 51 total += t.run(i + 1)
+182 52 print(t.record.count, t.fn_of() is t.fn)
+193 53 t = t.link
+199 54 print(total)
+201 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
+f 155 211 46 main
+214 58 main()
+f 215 219 1 <module>
+g 280
+281 58 main()
 g 306
 307 58 main()
-g 310
-311 58 main()
+g 311
+312 58 main()
+g 315
+316 58 main()

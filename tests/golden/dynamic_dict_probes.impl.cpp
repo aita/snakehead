@@ -61,6 +61,7 @@ void main()
 {
     SNK_DEF("main", 21, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_update_2{"update"};
     Any d2 = py::dyn::unbound();

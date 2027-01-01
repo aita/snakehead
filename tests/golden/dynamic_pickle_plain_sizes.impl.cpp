@@ -81,14 +81,15 @@ str digest(Any value)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n_item_1, (Int) n_1, (Int) n_2, (list<Int>) comp,
-            (Any) tmp_1, (str) digest_1, (Any) comp_2, (Int) i_from_1, (Int) n_3, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) snk_u, (str) tmp_2,
-            (str) digest_2, (Int) n_4, (Any) tmp_3, (py::shadow::ErasedWide) held_2, (Int) n_item_2,
-            (Int) n_5, (str) value_1, (str) digest_4, (bytes) value_2, (str) digest_5, (Any) tmp_6,
-            (Any) tmp_7, (str) value_4, (list<Any>) comp_3, (str) digest_7, (Any) comp_4,
-            (Any) tmp_9);
 
+    const py::call_level level_;
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n_item_1, (Int) n_1, (Int) n_2,
+                    (list<Int>) comp, (Any) tmp_1, (str) digest_1, (Any) comp_2, (Int) i_from_1,
+                    (Int) n_3, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (Any) snk_u, (str) tmp_2, (str) digest_2, (Int) n_4, (Any) tmp_3,
+                    (py::shadow::ErasedWide) held_2, (Int) n_item_2, (Int) n_5, (str) value_1,
+                    (str) digest_4, (bytes) value_2, (str) digest_5, (Any) tmp_6, (Any) tmp_7,
+                    (str) value_4, (list<Any>) comp_3, (str) digest_7, (Any) comp_4, (Any) tmp_9);
     ::snk::pickle::snk_h_init();  SNK_CHECK(4);
 
     {

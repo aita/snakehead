@@ -44,6 +44,7 @@ void work(Any o, Any k, Any bad)
 {
     SNK_DEF("work", 21, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_v_1{"v"};
     static constinit const py::dyn::Site site_v_2{"v"};
     static constinit const py::dyn::Site site_append_1{"append"};
@@ -270,6 +271,7 @@ void main()
 {
     SNK_DEF("main", 52, void);
 
+    const py::call_level level_;
     Any bad = py::dyn::unbound();
             SNK_ROOTS((Any) bad, (Node*) o, (list<::snk::threading::Thread*>) comp,
                     (fn<void(Any, Any, Any)>) function, (Node*) item_1, (fn<void()>) _call3_1,
@@ -320,6 +322,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     ::snk::threading::snk_h_init();
     py::store_global(threads_dynamic_fields::snk_u_Zudyncls_NodeZd_count,
             py::stored_global<Any>(py::dyn::unbound()));

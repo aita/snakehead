@@ -49,59 +49,59 @@ f 79 83 3 isinstance
 86 4 def str(x): return "my"
 f 87 91 4 str
 94 6 def run(f, exc):
-99 7 try: f()
-l 101 102
-104 8 except exc as e: print("caught", type(e).__name__)
-l 110 113
-l 114 115
-118 9 except (OSError, exc): print("never")
-127 10 except ValueError as e: print("val", e.args)
-l 130 133
-l 134 135
-138 8 except exc as e: print("caught", type(e).__name__)
-l 103 141
-f 95 142 6 run
-145 14 def p(*a, sep=None, end=None): print(*a, sep=sep, end=end)
-g 160
-161 14 def p(*a, sep=None, end=None): print(*a, sep=sep, end=end)
-f 146 176 14 p
-179 24 def f(x): log.append(x); return x
-f 180 188 24 f
-191 36 def m(v):
-199 37 match v:
-200 38 case Pt(1): return "one"
-218 39 case Pt(x=y): return y
-234 40 case _: return "no"
-238 37 match v:
-f 192 240 36 m
-242 11 run(lambda: {}["a"], KeyError)
-f 243 251 11 <lambda>
-253 12 run(lambda: int("x"), KeyError)
-f 254 260 12 <lambda>
-f 263 269 12 <lambda>
-f 272 278 12 <lambda>
-281 0 
-290 11 run(lambda: {}["a"], KeyError)
-292 12 run(lambda: int("x"), KeyError)
-294 13 print(*[1, 2], sep="-")
-297 15 p(1, 2); p(3, sep=", "); p(4, 5, sep=", ", end="!\n")
-303 21 try: print(*[Bad("a"), Bad(None)], 3)
-l 304 309
-310 22 except RuntimeError as e: print("|", e)
-l 310 311
-312 23 log = []
-315 27 print(T(), *[T()], end=f("\n"), sep=f(" ")); print(log)
-326 30 log.clear(); print(1, *[2, "x"], file=W(), sep="-"); print(log)
-333 31 try: print(*[1], sep=3)
-l 334 336
-338 32 except TypeError as e: print(e)
-l 337 340
-341 34 __match_args__ = ("x",)
-344 41 print(m(Pt(1)), m(Pt(5)), m(3))
-f 282 351 1 <module>
-355 0 
-g 447
-g 451
-g 467
-g 480
-g 498
+100 7 try: f()
+l 102 103
+105 8 except exc as e: print("caught", type(e).__name__)
+l 111 114
+l 115 116
+119 9 except (OSError, exc): print("never")
+128 10 except ValueError as e: print("val", e.args)
+l 131 134
+l 135 136
+139 8 except exc as e: print("caught", type(e).__name__)
+l 104 142
+f 95 143 6 run
+146 14 def p(*a, sep=None, end=None): print(*a, sep=sep, end=end)
+g 162
+163 14 def p(*a, sep=None, end=None): print(*a, sep=sep, end=end)
+f 147 178 14 p
+181 24 def f(x): log.append(x); return x
+f 182 190 24 f
+193 36 def m(v):
+202 37 match v:
+203 38 case Pt(1): return "one"
+221 39 case Pt(x=y): return y
+237 40 case _: return "no"
+241 37 match v:
+f 194 243 36 m
+245 11 run(lambda: {}["a"], KeyError)
+f 246 255 11 <lambda>
+257 12 run(lambda: int("x"), KeyError)
+f 258 264 12 <lambda>
+f 267 273 12 <lambda>
+f 276 282 12 <lambda>
+285 0 
+295 11 run(lambda: {}["a"], KeyError)
+297 12 run(lambda: int("x"), KeyError)
+299 13 print(*[1, 2], sep="-")
+302 15 p(1, 2); p(3, sep=", "); p(4, 5, sep=", ", end="!\n")
+308 21 try: print(*[Bad("a"), Bad(None)], 3)
+l 309 314
+315 22 except RuntimeError as e: print("|", e)
+l 315 316
+317 23 log = []
+320 27 print(T(), *[T()], end=f("\n"), sep=f(" ")); print(log)
+331 30 log.clear(); print(1, *[2, "x"], file=W(), sep="-"); print(log)
+338 31 try: print(*[1], sep=3)
+l 339 341
+343 32 except TypeError as e: print(e)
+l 342 345
+346 34 __match_args__ = ("x",)
+349 41 print(m(Pt(1)), m(Pt(5)), m(3))
+f 286 356 1 <module>
+360 0 
+g 452
+g 456
+g 472
+g 485
+g 503

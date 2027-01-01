@@ -38,6 +38,7 @@ V* V::operator+(Any o)
 {
     SNK_DEF("__add__", 10, V*);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_x_2{"x"};
@@ -100,6 +101,7 @@ SNK_SMALL bool V::snk_u_ZuZult_Zu(Any o)
     static constexpr py::Function fn_{"__lt__", snk_file_, 14};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_x_1{"x"};
     // L15: return self.x < o.x
@@ -166,8 +168,9 @@ bool gen::next(V*& out)
 
 Any lambda_closure_0::operator()(V* v)
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS(v);
+    SNK_DEF("<lambda>", 24, Any);
 
+    const py::call_level level_;  SNK_ROOTS(v);
     // L24: -v.x
     Any tmp_1 = py::dyn::neg(v->x);  SNK_DROP(v); SNK_CHECK(24); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -177,6 +180,7 @@ Any lambda_closure_1::operator()(Any v)
 {
     SNK_DEF("<lambda>", 24, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(v);
     // L24: -v.x
     Any tmp_1 = py::dyn::is_exactly<V>(v) ? py::dyn::as_a<V>(v)->x : py::dyn::getattr(site_x_1, v);
@@ -190,6 +194,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<V> v_obj;
     static constinit const py::dyn::Site site_y_1{"y"};
     py::stack<V> v_obj_1;

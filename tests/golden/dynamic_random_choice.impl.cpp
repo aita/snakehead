@@ -55,7 +55,8 @@ SNK_SMALL Any Tens::snk_u_ZuZugetitem_Zu(Any i)
     }
     static constexpr py::Function fn_{"__getitem__", snk_file_, 30};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(i);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(i);
     // L31: return i * 10
     Any tmp_1 = py::dyn::mul(i, py::box(Int(10)));  SNK_DROP(i); SNK_CHECK(31); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -66,6 +67,7 @@ void go(Any xs)
 {
     SNK_DEF("go", 6, void);
 
+    const py::call_level level_;
     py::stack<::snk::random::Random> random_obj;
             SNK_ROOTS(xs, random_obj, (Any) held9, (list<Any>) own_7_choices_Random_1,
                     (Any) held9_2, (Any) held9_3);
@@ -93,6 +95,7 @@ void show(Any f, tuple_of<Any> _dyn_a, Optional<Int> k)
 {
     SNK_DEF("show", 34, void);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, k, a);
             SNK_ROOTS(f, _dyn_a, k, a, (Any) value_1, (Any) tmp_1, (str) print_arg0);
     ::snk::random::seed(Optional<Int>{py::some, 1});
@@ -137,6 +140,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<::snk::random::Random> random_obj;
     py::stack<::snk::random::Random> random_obj_1;
             SNK_ROOTS((py::stack<::snk::random::Random>) random_obj,

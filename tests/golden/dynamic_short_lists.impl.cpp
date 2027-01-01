@@ -67,7 +67,8 @@ str G::snk_u_ZuZugetattr_Zu(Any n)
     }
     static constexpr py::Function fn_{"__getattr__", snk_file_, 24};
     SNK_FRAME(str);
-    SNK_ENTER();  SNK_ROOTS(n);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(n);
     // L25: if n == "z":
     //          return "zz"
     bool tmp_1 = py::dyn::eq(n, py::box(str("z")));  SNK_CHECK_GC(25);
@@ -94,8 +95,9 @@ SNK_SMALL void B::init_(Int v, list<std::variant<B*, Int>> l)
 // L105: def __bool__(self):
 SNK_SMALL bool B::snk_u_ZuZubool_Zu()
 {
-    SNK_DEF("__bool__", 105, bool);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("__bool__", 105, bool);
 
+    const py::call_level level_;  SNK_ROOTS(this, (Any) tmp_1);
     // L106: if self.l is not None:
     //           self.l.append(self.v)
     //           self.v += 1
@@ -129,6 +131,7 @@ Int H::hash_()
 {
     SNK_DEF_RECURSIVE("__hash__", 140, Int);
 
+    const py::call_level level_;
     py::dyn::own_list(this->l);  SNK_CHECK(141);
     this->l.clear();
     return 4;
@@ -139,6 +142,7 @@ Any look(Any o)
 {
     SNK_DEF("look", 42, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_c_1{"c"};
     static constinit const py::dyn::Site site_q_1{"q"};
@@ -266,6 +270,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_short_lists::snk_u_Zudyncls_PZd_c = py::stored_global<Any>(py::dyn::unbound());
     dynamic_short_lists::snk_u_Zudyncls_NZd_Zufields = py::stored_global<Any>(py::dyn::unbound());
     dynamic_short_lists::snk_u_Zudyncls_CZd_ZuZumembers_Zu =

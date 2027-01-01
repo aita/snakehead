@@ -33,6 +33,7 @@ Any A::go()
 {
     SNK_DEF("go", 19, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_p_1{"p"};
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_s_1{"s"};
@@ -77,6 +78,7 @@ SNK_SMALL Any function(Any self, Any x)
 {
     SNK_DEF("function", 4, Any);
 
+    const py::call_level level_;
     // L4: return "function", type(self).__name__, x
     Any tmp_1 = py::box(str("function"));  SNK_GC_WITH(self, x, tmp_1);  SNK_ROOTS(self, x, tmp_1);
     str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {self}));
@@ -97,6 +99,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_p_1{"p"};
     static constinit const py::dyn::Site site_p_2{"p"};
     dynamic_class_functions_read::snk_u_Zudyncls_AZd_p = py::stored_global<Any>(py::dyn::unbound());

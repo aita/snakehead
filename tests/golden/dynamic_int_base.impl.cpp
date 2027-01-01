@@ -32,8 +32,9 @@ SNK_SMALL Int Two::snk_u_ZuZuindex_Zu()
 // L3: def number(s, b):
 SNK_SMALL Int number(std::variant<Int, str, std::monostate> s, std::variant<Int, str> b)
 {
-    SNK_DEF("number", 3, Int);  SNK_ROOTS(s, b, (Any) tmp_1, (str) tmp_2);
+    SNK_DEF("number", 3, Int);
 
+    const py::call_level level_;  SNK_ROOTS(s, b, (Any) tmp_1, (str) tmp_2);
     // L4: return int(s, b)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "digits_of",
             {std::visit([](const auto& v) { return py::box(v); }, s)});
@@ -61,8 +62,9 @@ Int snk_h_ov200_number(str s, Int b)
 // L3: def number(s, b):
 Any snk_h_ov250_number(Any s, Any b)
 {
-    SNK_DEF("number", 3, Any);  SNK_ROOTS(s, b, (str) tmp_2);
+    SNK_DEF("number", 3, Any);
 
+    const py::call_level level_;  SNK_ROOTS(s, b, (str) tmp_2);
     // L4: return int(s, b)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "digits_of", {s});
             SNK_DROP(s); SNK_CHECK(4); SNK_GC_WITH(tmp_1);
@@ -77,8 +79,9 @@ Any snk_h_ov250_number(Any s, Any b)
 // L3: def number(s, b):
 Int snk_h_ov300_number(str s, Any b)
 {
-    SNK_DEF("number", 3, Int);  SNK_ROOTS(s, b);
+    SNK_DEF("number", 3, Int);
 
+    const py::call_level level_;  SNK_ROOTS(s, b);
     // L4: return int(s, b)
     Any tmp_1 = py::box(py::dyn::index_value(b));  SNK_DROP(b); SNK_CHECK(4); SNK_GC_WITH(tmp_1);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(4);
@@ -91,6 +94,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     // L7: print(number("ff", 16), number("0b11", 0), int(number("7", 8)), number(b"12", 5),
     //         number(" -1_0 ", 10))
     Int held7 = dynamic_int_base::snk_h_ov200_number("ff", 16);  SNK_CHECK(7);

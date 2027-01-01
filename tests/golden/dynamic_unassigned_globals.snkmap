@@ -20,93 +20,93 @@ f 59 66 11 later
 74 17 count += 1
 f 70 78 15 bump
 81 20 def tried(f):
-87 21 try:
-89 22 return f()
-l 88 92
-95 24 return str(e)
-l 93 98
-99 21 try:
-f 82 102 20 tried
-105 71 def t(f):
-111 72 try: return f()
-l 112 116
-118 73 except NameError as e: return e
-l 117 120
-121 72 try: return f()
-f 106 124 71 t
-126 59 print(n, [n for _ in range(2)], (lambda: n)())
-f 127 131 59 <lambda>
-133 65 print(zz, tried(lambda: zz))
-138 78 try: print(sorted([3, 1], key=lambda x: x * sign))
-f 139 146 78 <lambda>
-148 81 print(a, a.go(), sorted([3, 1], key=lambda x: x * sign))
-f 149 156 81 <lambda>
-159 0 
-187 27 print(tried(early))
-g 192
-193 27 print(tried(early))
-196 28 late = 3
-199 29 print(tried(early))
-g 204
-205 29 print(tried(early))
-208 30 if len(sys.argv) > 9:
-210 31 cfg = {}
-215 32 print(tried(later))
-g 220
-221 32 print(tried(later))
-224 33 for item in []:
-235 35 try:
-237 36 print(item)
-l 236 241
-243 38 print(e)
-l 242 245
-246 39 try:
-248 40 text = unicode2
-l 247 253
-255 42 unicode2 = str
-l 254 259
-261 43 print(unicode2(5))
-266 44 try:
-268 45 w = int("x")
-l 267 271
-l 272 272
-273 48 try:
-275 49 print(w + 1)
-l 274 281
-283 51 print(e)
-l 282 285
-287 52 print(tried(bump))
-g 292
-293 52 print(tried(bump))
-296 53 count = 1
-298 54 bump()
-300 55 print(count)
-302 56 while True:
-303 57 n = 1
-304 58 break
-307 59 print(n, [n for _ in range(2)], (lambda: n)())
-315 60 try:
-317 61 print([zz for _ in range(1)])
-l 316 323
-325 63 print(e)
-l 324 327
-328 64 zz = None
-330 65 print(zz, tried(lambda: zz))
-g 334
-335 65 print(zz, tried(lambda: zz))
-338 74 a = A()
-340 75 print(t(a.go), t(a.__str__))
-347 76 try: print(a)
-l 348 349
-351 77 except NameError as e: print(e)
-l 350 353
-354 78 try: print(sorted([3, 1], key=lambda x: x * sign))
-l 355 361
-363 79 except NameError as e: print(e)
-l 362 365
-366 80 tag = "!"; sign = -1
-371 81 print(a, a.go(), sorted([3, 1], key=lambda x: x * sign))
-f 160 385 1 <module>
-389 0 
-g 435
+88 21 try:
+90 22 return f()
+l 89 93
+96 24 return str(e)
+l 94 99
+100 21 try:
+f 82 103 20 tried
+106 71 def t(f):
+113 72 try: return f()
+l 114 118
+120 73 except NameError as e: return e
+l 119 122
+123 72 try: return f()
+f 107 126 71 t
+128 59 print(n, [n for _ in range(2)], (lambda: n)())
+f 129 133 59 <lambda>
+135 65 print(zz, tried(lambda: zz))
+140 78 try: print(sorted([3, 1], key=lambda x: x * sign))
+f 141 148 78 <lambda>
+150 81 print(a, a.go(), sorted([3, 1], key=lambda x: x * sign))
+f 151 158 81 <lambda>
+161 0 
+190 27 print(tried(early))
+g 195
+196 27 print(tried(early))
+199 28 late = 3
+202 29 print(tried(early))
+g 207
+208 29 print(tried(early))
+211 30 if len(sys.argv) > 9:
+213 31 cfg = {}
+218 32 print(tried(later))
+g 223
+224 32 print(tried(later))
+227 33 for item in []:
+238 35 try:
+240 36 print(item)
+l 239 244
+246 38 print(e)
+l 245 248
+249 39 try:
+251 40 text = unicode2
+l 250 256
+258 42 unicode2 = str
+l 257 262
+264 43 print(unicode2(5))
+269 44 try:
+271 45 w = int("x")
+l 270 274
+l 275 275
+276 48 try:
+278 49 print(w + 1)
+l 277 284
+286 51 print(e)
+l 285 288
+290 52 print(tried(bump))
+g 295
+296 52 print(tried(bump))
+299 53 count = 1
+301 54 bump()
+303 55 print(count)
+305 56 while True:
+306 57 n = 1
+307 58 break
+310 59 print(n, [n for _ in range(2)], (lambda: n)())
+318 60 try:
+320 61 print([zz for _ in range(1)])
+l 319 326
+328 63 print(e)
+l 327 330
+331 64 zz = None
+333 65 print(zz, tried(lambda: zz))
+g 337
+338 65 print(zz, tried(lambda: zz))
+341 74 a = A()
+343 75 print(t(a.go), t(a.__str__))
+350 76 try: print(a)
+l 351 352
+354 77 except NameError as e: print(e)
+l 353 356
+357 78 try: print(sorted([3, 1], key=lambda x: x * sign))
+l 358 364
+366 79 except NameError as e: print(e)
+l 365 368
+369 80 tag = "!"; sign = -1
+374 81 print(a, a.go(), sorted([3, 1], key=lambda x: x * sign))
+f 162 388 1 <module>
+392 0 
 g 438
+g 441

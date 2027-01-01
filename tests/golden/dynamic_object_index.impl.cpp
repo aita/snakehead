@@ -61,8 +61,9 @@ SNK_SMALL Any pick(Any x)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 33, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 33, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L33: xs[At(7)]
     Any tmp_1 = py::dyn::box_list(xs, "list[int]");  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
     Any tmp_2 = py::dyn::getitem(tmp_1, py::box(py::init(py::make<At>(), 7)));
@@ -74,6 +75,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 34, Any);
 
+    const py::call_level level_;
     // L34: xs[pick("a")]
     Any part_index = dynamic_object_index::pick(py::box(str("a")));  SNK_GC_WITH(part_index);
     Int value_1;
@@ -96,6 +98,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 35, Any);
 
+    const py::call_level level_;
     // L35: "abc"[pick(1.5)]
     Any part_index = dynamic_object_index::pick(py::box(1.5));  SNK_GC_WITH(part_index);
     Int value_1;
@@ -119,6 +122,7 @@ Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 36, Any);
 
+    const py::call_level level_;
     // L36: [1, 2][pick(None)]
     list<Int> tmp_1 = list<Int>{1, 2};  SNK_ROOTS(tmp_1, (Any) part_index, (Int) value_1);
     Any part_index = dynamic_object_index::pick(Any());  SNK_KEEP(part_index); SNK_GC();
@@ -143,6 +147,7 @@ void main()
 {
     SNK_DEF("main", 25, void);
 
+    const py::call_level level_;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame_1;
     Any a = py::dyn::unbound();

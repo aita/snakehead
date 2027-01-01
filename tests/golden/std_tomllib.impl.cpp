@@ -27,8 +27,10 @@ constexpr const char* snk_file_ = "std_tomllib.py";
 void run(str doc)
 {
     SNK_DEF("run", 22, void);
-    SNK_ROOTS((dict<str, Any>) loads_1, (Int) print_arg2, (Int) print_arg3, (Int) print_arg4);
 
+    const py::call_level level_;
+            SNK_ROOTS((dict<str, Any>) loads_1, (Int) print_arg2, (Int) print_arg3,
+                    (Int) print_arg4);
     SNK_TRY {
         // L24: print(repr(tomllib.loads(doc)))
         dict<str, Any> loads_1 = ::snk::tomllib::_parser::loads(doc,

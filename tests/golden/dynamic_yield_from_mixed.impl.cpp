@@ -324,6 +324,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_send_1{"send"};
     static constinit const py::dyn::Site site_close_1{"close"};
     dynamic_yield_from_mixed::g = py::stored_global<Any>(py::dyn::unbound());

@@ -84,15 +84,17 @@ bool counted::next(Int& out)
 void main()
 {
     SNK_DEF("main", 14, void);
-    SNK_ROOTS((Any) tee_1, (Any) a, (Any) t, (Any) b, (Any) c, (Any) held18, (Any) held18_2,
-            (Any) held18_3, (Any) tee_2, (Any) d, (Any) held20, (Any) held20_2, (Any) held20_3,
-            (Any) held20_4, (Any) held20_5, (Any) held20_6, (list<Int>) log, (Any) iterable,
-            (Any) u, (Any) tmp_1, (Any) held23, (Any) tmp_2, (Any) held23_2, (Any) tmp_3,
-            (Any) held23_3, (Any) tmp_4, (Any) v, (Any) tmp_5, (Any) held25, (Any) tmp_6,
-            (Any) held25_2, (Any) tmp_7, (Any) held25_3, (Any) tmp_8, (Any) held25_4, (Any) tmp_9,
-            (Any) held25_5, (Any) tee_3, (Int) held26, (Any) tee_4, (Any) tmp_10, (Any) held26_2,
-            (Any) x, (Any) tee_5, (py::dyn::Loop) loop_1);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tee_1, (Any) a, (Any) t, (Any) b, (Any) c, (Any) held18, (Any) held18_2,
+                    (Any) held18_3, (Any) tee_2, (Any) d, (Any) held20, (Any) held20_2,
+                    (Any) held20_3, (Any) held20_4, (Any) held20_5, (Any) held20_6, (list<Int>) log,
+                    (Any) iterable, (Any) u, (Any) tmp_1, (Any) held23, (Any) tmp_2, (Any) held23_2,
+                    (Any) tmp_3, (Any) held23_3, (Any) tmp_4, (Any) v, (Any) tmp_5, (Any) held25,
+                    (Any) tmp_6, (Any) held25_2, (Any) tmp_7, (Any) held25_3, (Any) tmp_8,
+                    (Any) held25_4, (Any) tmp_9, (Any) held25_5, (Any) tee_3, (Int) held26,
+                    (Any) tee_4, (Any) tmp_10, (Any) held26_2, (Any) x, (Any) tee_5,
+                    (py::dyn::Loop) loop_1);
     // L15: a = tee("xyz", 1)[0]
     Any tee_1 = ::snk::_dyn_itertools::tee(py::box(str("xyz")), py::box(Int(1)));
             SNK_KEEP(tee_1); SNK_CHECK_GC(15);
@@ -186,10 +188,11 @@ void main()
 void drawn(Any xs)
 {
     SNK_DEF("drawn", 34, void);
-    SNK_ROOTS(xs, (Any) tmp_1, (Any) tee_1, (py::shadow::ErasedWide) held, (Any) tee_2,
-            (py::shadow::ErasedWide) held_2, (Any) held38, (Any) held38_2, (Any) held38_3,
-            (Any) held38_4, (Any) held38_5, (Any) held38_6);
 
+    const py::call_level level_;
+            SNK_ROOTS(xs, (Any) tmp_1, (Any) tee_1, (py::shadow::ErasedWide) held, (Any) tee_2,
+                    (py::shadow::ErasedWide) held_2, (Any) held38, (Any) held38_2, (Any) held38_3,
+                    (Any) held38_4, (Any) held38_5, (Any) held38_6);
     // L35: p, q = tee(iter(xs))
     Any tmp_1 = py::dyn::iterator_of(xs);  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
     Any tee_1 = ::snk::_dyn_itertools::tee(tmp_1, py::box(Int(2)));
@@ -219,8 +222,9 @@ void drawn(Any xs)
 // dynamic_tee_again.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(5);
 
     dynamic_tee_again::main();  SNK_CHECK(31);

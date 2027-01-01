@@ -24,8 +24,9 @@ constexpr const char* snk_file_ = "dynamic_method_names.py";
 // L5: def cut(x):
 SNK_SMALL str cut(Any x)
 {
-    SNK_DEF("cut", 5, str);  SNK_ROOTS(x, (str) text);
+    SNK_DEF("cut", 5, str);
 
+    const py::call_level level_;  SNK_ROOTS(x, (str) text);
     str text = py::dyn::as_str(py::dyn::repr_text(x));  SNK_KEEP(text); SNK_DROP(x); SNK_CHECK(6);
     Int at = text.find(" at 0x");  SNK_GC_WITH(at);
     return at < 0 ? text : text.slice(0, at) + " at 0x";
@@ -36,6 +37,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_qualname_1{"__qualname__"};
     static constinit const py::dyn::Site site_join_1{"join"};

@@ -15,26 +15,26 @@ file dynamic_override_defaults.impl.cpp dynamic_override_defaults.py
 49 23 return "D" + end
 f 45 50 22 label
 53 26 def show(s):
-59 27 print(s.label())
-f 54 62 26 show
-65 30 def of_a(s: A):
-71 31 print(s.label())
-f 66 74 30 of_a
-77 34 def of_b(s: B):
-85 35 print(s.label(), s.label("-"), s.label(end="+"))
-f 78 93 34 of_b
-96 38 for o in (B(), C(), D()):
-113 39 show(o)
-116 40 of_a(o)
-119 41 of_b(o)
-124 42 print([x.label() for x in [A(), B(), C(), D()]])
-f 97 134 1 <module>
-138 38 for o in (B(), C(), D()):
-g 208
-209 38 for o in (B(), C(), D()):
-g 221
-222 38 for o in (B(), C(), D()):
-g 235
-236 38 for o in (B(), C(), D()):
-g 249
-250 38 for o in (B(), C(), D()):
+60 27 print(s.label())
+f 54 63 26 show
+66 30 def of_a(s: A):
+73 31 print(s.label())
+f 67 76 30 of_a
+79 34 def of_b(s: B):
+88 35 print(s.label(), s.label("-"), s.label(end="+"))
+f 80 96 34 of_b
+99 38 for o in (B(), C(), D()):
+117 39 show(o)
+120 40 of_a(o)
+123 41 of_b(o)
+128 42 print([x.label() for x in [A(), B(), C(), D()]])
+f 100 138 1 <module>
+142 38 for o in (B(), C(), D()):
+g 212
+213 38 for o in (B(), C(), D()):
+g 225
+226 38 for o in (B(), C(), D()):
+g 239
+240 38 for o in (B(), C(), D()):
+g 253
+254 38 for o in (B(), C(), D()):

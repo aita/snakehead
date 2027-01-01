@@ -64,8 +64,9 @@ SNK_SMALL void Tool::snk_h_set_size(Any v)
 // L28: def key(self, x):
 SNK_SMALL Any Tool::key(Any x)
 {
-    SNK_DEF("key", 28, Any);  SNK_ROOTS(this, x);
+    SNK_DEF("key", 28, Any);
 
+    const py::call_level level_;  SNK_ROOTS(this, x);
     // L29: self.n = str(x)
     str tmp_1 = py::dyn::as_str(py::dyn::str_text(x));  SNK_CHECK(29); SNK_GC_WITH(tmp_1);
     this->n = py::stored<Any>(this, py::box(tmp_1));  SNK_GC();
@@ -128,6 +129,7 @@ SNK_SMALL void Tool::never(Any x)
 {
     SNK_DEF("never", 47, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_shared_1{"shared"};  SNK_ROOTS(x);
     py::dyn::setattr(site_shared_1, py::box(&Tool::descriptor), x);  SNK_DROP(x); SNK_CHECK_GC(48);
 }
@@ -146,6 +148,7 @@ SNK_SMALL void Tool::nor_that(Any x)
 {
     SNK_DEF("nor_that", 54, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_nor_this_1{"nor_this"};
             SNK_ROOTS(this, x, (Any) tmp_1);
     // L55: self.log = {x: self.nor_this}
@@ -204,6 +207,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_by_str_1{"by_str"};
     static constinit const py::dyn::Site site_key_1{"key"};
     py::stack<Sub> sub_obj;

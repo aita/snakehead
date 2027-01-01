@@ -33,8 +33,9 @@ SNK_SMALL Any told(str name, Any v)
 // L11: def both(a, b, c):
 Any both(std::variant<Int, str> a, Optional<double> b, Any c)
 {
-    SNK_DEF("both", 11, Any);  SNK_ROOTS(a, c, (Any) boolop, (Any) boolops);
+    SNK_DEF("both", 11, Any);
 
+    const py::call_level level_;  SNK_ROOTS(a, c, (Any) boolop, (Any) boolops);
     // L12: return told("a", a) and told("b", b) or told("c", c)
     Any boolop = dynamic_and_or_mixed::told("a",
             std::visit([](const auto& v) { return py::box(v); }, a));
@@ -57,8 +58,9 @@ Any both(std::variant<Int, str> a, Optional<double> b, Any c)
 // L15: def either(a, b, c):
 Any either(std::variant<Int, str> a, Optional<double> b, Any c)
 {
-    SNK_DEF("either", 15, Any);  SNK_ROOTS(a, c, (Any) boolop, (Any) boolop_2);
+    SNK_DEF("either", 15, Any);
 
+    const py::call_level level_;  SNK_ROOTS(a, c, (Any) boolop, (Any) boolop_2);
     // L16: return (told("a", a) or told("b", b)) and told("c", c)
     Any boolop = dynamic_and_or_mixed::told("a",
             std::visit([](const auto& v) { return py::box(v); }, a));
@@ -82,10 +84,12 @@ Any either(std::variant<Int, str> a, Optional<double> b, Any c)
 Any nested(std::variant<Int, str> a, Optional<double> b, Any c, Int d)
 {
     SNK_DEF("nested", 19, Any);
-    SNK_ROOTS(a, c, d, (Any) boolop, (Any) boolops, (Any) boolop_2, (Any) x, (Any) boolop_3,
-            (Any) boolop_4, (Any) boolop_5, (Any) boolops_2, (Any) y, (Any) boolop_6,
-            (Any) boolops_3, (Any) boolop_7, (Any) boolops_4, (Any) boolop_8, (Any) boolops_5);
 
+    const py::call_level level_;
+            SNK_ROOTS(a, c, d, (Any) boolop, (Any) boolops, (Any) boolop_2, (Any) x, (Any) boolop_3,
+                    (Any) boolop_4, (Any) boolop_5, (Any) boolops_2, (Any) y, (Any) boolop_6,
+                    (Any) boolops_3, (Any) boolop_7, (Any) boolops_4, (Any) boolop_8,
+                    (Any) boolops_5);
     // L20: x = a and b or c and d
     Any boolop = std::visit([](const auto& v) { return py::box(v); }, a);
             SNK_KEEP(boolop); SNK_GC();
@@ -174,8 +178,9 @@ Any nested(std::variant<Int, str> a, Optional<double> b, Any c, Int d)
 // L26: def kind(o):
 Any kind(Any o)
 {
-    SNK_DEF("kind", 26, Any);  SNK_ROOTS(o, (Any) boolop, (Any) boolops);
+    SNK_DEF("kind", 26, Any);
 
+    const py::call_level level_;  SNK_ROOTS(o, (Any) boolop, (Any) boolops);
     // L27: return callable(o) and not isinstance(o, int) or isinstance(o, str)
     Any boolop = py::dyn::run(py::dyn::Op(49), "callable", {o});
             SNK_KEEP(boolop); SNK_CHECK_GC(27);
@@ -196,6 +201,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_and_or_mixed::a = py::stored_global<Any>(py::dyn::unbound());
     dynamic_and_or_mixed::snk_h_set_a = false;
     dynamic_and_or_mixed::b = py::stored_global<Any>(py::dyn::unbound());

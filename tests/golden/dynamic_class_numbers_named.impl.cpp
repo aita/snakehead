@@ -27,6 +27,7 @@ SNK_SMALL Any Late::read()
 {
     SNK_DEF("read", 14, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_named_1{"named"};  SNK_ROOTS(this);
     // L15: return self.named, self.size
     Any tmp_1 = py::dyn::getattr(site_named_1, py::box(this));  SNK_CHECK(15); SNK_GC_WITH(tmp_1);
@@ -44,6 +45,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_class_numbers_named::snk_u_Zudyncls_LateZd_size =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_numbers_named::snk_u_Zudyncls_LateZd_named =

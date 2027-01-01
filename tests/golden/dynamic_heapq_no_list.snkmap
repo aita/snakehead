@@ -295,50 +295,50 @@ file _dyn_heapq.impl.cpp ../../stdlib/_dyn_heapq.py
 file dynamic_heapq_no_list.cppm dynamic_heapq_no_list.py
 file dynamic_heapq_no_list.impl.cpp dynamic_heapq_no_list.py
 28 6 def attempt(f, *args):
-37 7 try:
-39 8 return f(*args)
-l 38 44
-47 10 return type(e).__name__, str(e)
-l 45 52
-53 7 try:
-f 29 56 6 attempt
-59 0 
-72 3 import heapq
-81 13 for bad in (None, 5, (3, 1), "ba", {1: 2}):
-98 14 print([attempt(f, bad, 1) for f in (heapq.heappush, heapq.heapreplace, heapq.heappushpop)])
-g 106
-107 14 print([attempt(f, bad, 1) for f in (heapq.heappush, heapq.heapreplace, heapq.heappushpop)])
-g 116
-117 14 print([attempt(f, bad, 1) for f in (heapq.heappush, heapq.heapreplace, heapq.heappushpop)])
-g 126
-127 14 print([attempt(f, bad, 1) for f in (heapq.heappush, heapq.heapreplace, heapq.heappushpop)])
-139 15 print([attempt(f, bad) for f in (heapq.heappop, heapq.heapify)])
-g 146
-147 15 print([attempt(f, bad) for f in (heapq.heappop, heapq.heapify)])
-g 154
-155 15 print([attempt(f, bad) for f in (heapq.heappop, heapq.heapify)])
-168 16 print([attempt(f, bad, 1) for f in (heapq.heappush_max, heapq.heapreplace_max, heapq.heappushpop_max)])
-g 177
-178 16 print([attempt(f, bad, 1) for f in (heapq.heappush_max, heapq.heapreplace_max, heapq.heappushpop_max)])
-g 187
-188 16 print([attempt(f, bad, 1) for f in (heapq.heappush_max, heapq.heapreplace_max, heapq.heappushpop_max)])
-g 197
-198 16 print([attempt(f, bad, 1) for f in (heapq.heappush_max, heapq.heapreplace_max, heapq.heappushpop_max)])
-210 17 print([attempt(f, bad) for f in (heapq.heappop_max, heapq.heapify_max)])
-g 218
-219 17 print([attempt(f, bad) for f in (heapq.heappop_max, heapq.heapify_max)])
-g 226
-227 17 print([attempt(f, bad) for f in (heapq.heappop_max, heapq.heapify_max)])
-241 18 h = []
-244 19 print(attempt(heapq.heappush, h, None), h, attempt(heapq.heappush, h, None), attempt(heapq.heappop, []))
-g 250
-251 19 print(attempt(heapq.heappush, h, None), h, attempt(heapq.heappush, h, None), attempt(heapq.heappop, []))
-g 262
-263 19 print(attempt(heapq.heappush, h, None), h, attempt(heapq.heappush, h, None), attempt(heapq.heappop, []))
-g 273
-274 19 print(attempt(heapq.heappush, h, None), h, attempt(heapq.heappush, h, None), attempt(heapq.heappop, []))
-278 20 xs = [3, 1.5, 2]
-280 21 heapq.heapify(xs)
-282 22 print(heapq.heappop(xs), heapq.heappushpop(xs, 0), heapq.heapreplace(xs, 9), sorted(xs))
-f 60 294 1 <module>
-298 0 
+38 7 try:
+40 8 return f(*args)
+l 39 45
+48 10 return type(e).__name__, str(e)
+l 46 53
+54 7 try:
+f 29 57 6 attempt
+60 0 
+75 3 import heapq
+84 13 for bad in (None, 5, (3, 1), "ba", {1: 2}):
+101 14 print([attempt(f, bad, 1) for f in (heapq.heappush, heapq.heapreplace, heapq.heappushpop)])
+g 109
+110 14 print([attempt(f, bad, 1) for f in (heapq.heappush, heapq.heapreplace, heapq.heappushpop)])
+g 119
+120 14 print([attempt(f, bad, 1) for f in (heapq.heappush, heapq.heapreplace, heapq.heappushpop)])
+g 129
+130 14 print([attempt(f, bad, 1) for f in (heapq.heappush, heapq.heapreplace, heapq.heappushpop)])
+142 15 print([attempt(f, bad) for f in (heapq.heappop, heapq.heapify)])
+g 149
+150 15 print([attempt(f, bad) for f in (heapq.heappop, heapq.heapify)])
+g 157
+158 15 print([attempt(f, bad) for f in (heapq.heappop, heapq.heapify)])
+171 16 print([attempt(f, bad, 1) for f in (heapq.heappush_max, heapq.heapreplace_max, heapq.heappushpop_max)])
+g 180
+181 16 print([attempt(f, bad, 1) for f in (heapq.heappush_max, heapq.heapreplace_max, heapq.heappushpop_max)])
+g 190
+191 16 print([attempt(f, bad, 1) for f in (heapq.heappush_max, heapq.heapreplace_max, heapq.heappushpop_max)])
+g 200
+201 16 print([attempt(f, bad, 1) for f in (heapq.heappush_max, heapq.heapreplace_max, heapq.heappushpop_max)])
+213 17 print([attempt(f, bad) for f in (heapq.heappop_max, heapq.heapify_max)])
+g 221
+222 17 print([attempt(f, bad) for f in (heapq.heappop_max, heapq.heapify_max)])
+g 229
+230 17 print([attempt(f, bad) for f in (heapq.heappop_max, heapq.heapify_max)])
+244 18 h = []
+247 19 print(attempt(heapq.heappush, h, None), h, attempt(heapq.heappush, h, None), attempt(heapq.heappop, []))
+g 253
+254 19 print(attempt(heapq.heappush, h, None), h, attempt(heapq.heappush, h, None), attempt(heapq.heappop, []))
+g 265
+266 19 print(attempt(heapq.heappush, h, None), h, attempt(heapq.heappush, h, None), attempt(heapq.heappop, []))
+g 276
+277 19 print(attempt(heapq.heappush, h, None), h, attempt(heapq.heappush, h, None), attempt(heapq.heappop, []))
+281 20 xs = [3, 1.5, 2]
+283 21 heapq.heapify(xs)
+285 22 print(heapq.heappop(xs), heapq.heappushpop(xs, 0), heapq.heapreplace(xs, 9), sorted(xs))
+f 61 297 1 <module>
+301 0 

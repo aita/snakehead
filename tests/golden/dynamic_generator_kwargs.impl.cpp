@@ -26,8 +26,8 @@ constexpr const char* snk_file_ = "dynamic_generator_kwargs.py";
 Generator<Any, Any, Any>* S::g(Any a, tuple_of<Any> _dyn_xs, Any b, dict<str, Any> _dyn_kw)
 {
     SNK_DEF("g", 6, Generator<Any, Any, Any>*);
-    SNK_ROOTS(this, a, _dyn_xs, b, _dyn_kw, (Any) tmp_1, (Any) tmp_2);
 
+    const py::call_level level_;  SNK_ROOTS(this, a, _dyn_xs, b, _dyn_kw, (Any) tmp_1, (Any) tmp_2);
     // L6: def g(self, a, *xs, b=1, **kw):
     //         yield a, xs, b, kw
     Any tmp_1 =
@@ -64,8 +64,9 @@ Generator<Any, Any, Any>* S::g(Any a, tuple_of<Any> _dyn_xs, Any b, dict<str, An
 // L9: def h(self, **kw):
 SNK_SMALL Generator<Any, Any, Any>* S::h(dict<str, Any> _dyn_kw)
 {
-    SNK_DEF("h", 9, Generator<Any, Any, Any>*);  SNK_ROOTS(this, _dyn_kw, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("h", 9, Generator<Any, Any, Any>*);
 
+    const py::call_level level_;  SNK_ROOTS(this, _dyn_kw, (Any) tmp_1, (Any) tmp_2);
     // L9: def h(self, **kw):
     //         kw["z"] = 1
     //         yield kw
@@ -98,8 +99,8 @@ SNK_SMALL Generator<Any, Any, Any>* S::h(dict<str, Any> _dyn_kw)
 SNK_SMALL Generator<Any, Any, Any>* S::where(dict<str, Any> _dyn_kw)
 {
     SNK_DEF("where", 13, Generator<Any, Any, Any>*);
-    SNK_ROOTS(this, _dyn_kw, (Any) tmp_1, (Any) tmp_2);
 
+    const py::call_level level_;  SNK_ROOTS(this, _dyn_kw, (Any) tmp_1, (Any) tmp_2);
     // L13: def where(self, **kw):
     //          for it in [1, 2, 3]:
     //              if all(it == v if not callable(v) else v(it) for v in kw.values()):
@@ -132,8 +133,9 @@ SNK_SMALL Generator<Any, Any, Any>* S::where(dict<str, Any> _dyn_kw)
 // L19: def s(**kw):
 SNK_SMALL Generator<Any, Any, Any>* S::s(dict<str, Any> _dyn_kw)
 {
-    SNK_DEF("s", 19, Generator<Any, Any, Any>*);  SNK_ROOTS(_dyn_kw, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("s", 19, Generator<Any, Any, Any>*);
 
+    const py::call_level level_;  SNK_ROOTS(_dyn_kw, (Any) tmp_1, (Any) tmp_2);
     // L19: def s(**kw):
     //          yield kw
     Any tmp_1 =
@@ -162,8 +164,8 @@ SNK_SMALL Generator<Any, Any, Any>* S::s(dict<str, Any> _dyn_kw)
 SNK_SMALL Generator<Any, Any, Any>* S::c(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_kw)
 {
     SNK_DEF("c", 23, Generator<Any, Any, Any>*);
-    SNK_ROOTS(this, _dyn_a, _dyn_kw, (Any) tmp_1, (Any) tmp_2);
 
+    const py::call_level level_;  SNK_ROOTS(this, _dyn_a, _dyn_kw, (Any) tmp_1, (Any) tmp_2);
     // L23: def c(cls, *a, **kw):
     //          yield cls.__name__, a, kw
     Any tmp_1 =
@@ -196,8 +198,8 @@ SNK_SMALL Generator<Any, Any, Any>* S::c(tuple_of<Any> _dyn_a, dict<str, Any> _d
 SNK_SMALL Generator<Any, Any, Any>* T::g(Any a, tuple_of<Any> _dyn_xs, dict<str, Any> _dyn_kw)
 {
     SNK_DEF("g", 28, Generator<Any, Any, Any>*);
-    SNK_ROOTS(this, a, _dyn_xs, _dyn_kw, (Any) tmp_1, (Any) tmp_2);
 
+    const py::call_level level_;  SNK_ROOTS(this, a, _dyn_xs, _dyn_kw, (Any) tmp_1, (Any) tmp_2);
     // L28: def g(self, a, *xs, **kw):
     //          yield a
     //          yield from super().g(a, *xs, x=1, **kw)
@@ -792,6 +794,7 @@ void go(Any o)
 {
     SNK_DEF("go", 33, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_g_1{"g"};
     static constinit const py::dyn::Site site_g_2{"g"};
             SNK_ROOTS(o, (Any) tmp_1, (Any) held34, (Any) tmp_2, (Any) held34_2, (Any) tmp_3,
@@ -830,8 +833,9 @@ void go(Any o)
 
 Any lambda_closure_0::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 38, Any);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 38, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L38: x > 1
     bool tmp_1 = py::dyn::gt(x, py::box(Int(1)));  SNK_DROP(x); SNK_CHECK_GC(38);
     return py::box(tmp_1);
@@ -839,8 +843,9 @@ Any lambda_closure_0::operator()(Any x)
 
 Any lambda_closure_1::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 38, Any);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 38, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L38: x < 3
     bool tmp_1 = py::dyn::lt(x, py::box(Int(3)));  SNK_DROP(x); SNK_CHECK_GC(38);
     return py::box(tmp_1);
@@ -851,6 +856,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_generator_kwargs::s = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_generator_kwargs::s = py::stored_global<Any>(py::box(py::make<S>()));  SNK_GC();

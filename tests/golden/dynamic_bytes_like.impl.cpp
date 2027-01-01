@@ -63,6 +63,7 @@ SNK_SMALL Int fed(Any o, Any data)
 {
     SNK_DEF("fed", 25, Int);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_compress_1{"compress"};  SNK_ROOTS(o, data);
     // L26: return len(o.compress(data))
     Any tmp_1 = py::dyn::is_exactly_plainly<Other>(o) ? py::dyn::as_a<Other>(o)->compress(data)
@@ -76,6 +77,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_hexdigest_1{"hexdigest"};
     static constinit const py::dyn::Site site_hexdigest_2{"hexdigest"};

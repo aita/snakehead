@@ -55,6 +55,7 @@ Int many(list<Any> vs, Int n)
 {
     SNK_DEF("many", 19, Int);
 
+    const py::call_level level_;
     Int total = 0;
     // L21: for _ in range(n):
     //          for v in vs:
@@ -88,9 +89,11 @@ Int many(list<Any> vs, Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Any) x_item_1, (Any) x_1,
-            (std::variant<Int, str>) tmp_1, (Int) snk_u, (Any) x_2, (Int) snk_u_1, (str) kind_2,
-            (str) kind_3);
+
+    const py::call_level level_;
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) x_item_1, (Any) x_1,
+                    (std::variant<Int, str>) tmp_1, (Int) snk_u, (Any) x_2, (Int) snk_u_1,
+                    (str) kind_2, (str) kind_3);
 
     {
         auto&& held = list<Any>{py::box(Int(1)), py::box(true), py::box(false)};

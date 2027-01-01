@@ -28,6 +28,7 @@ Any inner_closure_0::operator()(tuple_of<Any> _dyn_args)
 {
     SNK_DEF("inner", 6, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     Any args = py::box(_dyn_args);  SNK_GC_WITH(_dyn_args, args);
             SNK_ROOTS(_dyn_args, args, (Any) held7, (Any) tmp_1);
@@ -47,6 +48,7 @@ Any told(Any fn)
 {
     SNK_DEF("told", 5, Any);
 
+    const py::call_level level_;
     py::fn<Any(tuple_of<Any>)> inner = inner_closure_0{fn};  SNK_ROOTS(fn, inner);
     // L9: return inner
     Any tmp_1 = py::dyn::function(py::fn<Any(tuple_of<Any>)>(inner),
@@ -83,6 +85,7 @@ SNK_SMALL Any _decorated_area(Any w, Any h)
     static constexpr py::Function fn_{"area", snk_file_, 10};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     // L12: return w * h
     Any tmp_1 = py::dyn::mul(w, h);  SNK_CHECK(12); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -98,6 +101,7 @@ Any outer()
 {
     SNK_DEF("outer", 14, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     Any nested = py::dyn::unbound();
             SNK_ROOTS(nested, (py::fn<Any(Any)>) _decorated_nested, (Any) tmp_2);
@@ -134,6 +138,7 @@ Any inner_closure_2::operator()(tuple_of<Any> _dyn_args)
 {
     SNK_DEF("inner", 26, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_qualname_1{"__qualname__"};
     static constinit const py::dyn::Site site_name_1{"__name__"};
     Any args = py::box(_dyn_args);  SNK_GC_WITH(_dyn_args, args);
@@ -151,6 +156,7 @@ Any names(Any fn)
 {
     SNK_DEF("names", 25, Any);
 
+    const py::call_level level_;
     py::fn<Any(tuple_of<Any>)> inner = inner_closure_2{fn};  SNK_ROOTS(fn, inner);
     // L28: return inner
     Any tmp_1 = py::dyn::function(py::fn<Any(tuple_of<Any>)>(inner),
@@ -187,6 +193,7 @@ SNK_SMALL Any _decorated_size(Any w, Any h)
     static constexpr py::Function fn_{"size", snk_file_, 29};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     // L30: return w * h
     Any tmp_1 = py::dyn::mul(w, h);  SNK_CHECK(30); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -202,6 +209,7 @@ Any around()
 {
     SNK_DEF("around", 32, Any);
 
+    const py::call_level level_;
     Any nested = py::dyn::unbound();
             SNK_ROOTS(nested, (py::fn<Any(Any)>) snk_u_Zudecorated_nestedZd_2);
     py::fn<Any(Any)> snk_u_Zudecorated_nestedZd_2 =
@@ -232,8 +240,9 @@ Any b_closure_4::operator()()
 // L40: def a():
 Any a()
 {
-    SNK_DEF("a", 40, Any);  SNK_ROOTS((py::fn<Any()>) b);
+    SNK_DEF("a", 40, Any);
 
+    const py::call_level level_;  SNK_ROOTS((py::fn<Any()>) b);
     py::fn<Any()> b = py::fn<Any()>::anew(b_closure_4{});  SNK_KEEP(b); SNK_GC();
     // L42: return b
     Any tmp_1 = py::dyn::function(py::fn<Any()>(b),
@@ -249,6 +258,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_name_2{"__name__"};
     static constinit const py::dyn::Site site_name_3{"__name__"};

@@ -88,6 +88,7 @@ void pops()
 {
     SNK_DEF("pops", 5, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_pop_1{"pop"};
     static constinit const py::dyn::Site site_pop_2{"pop"};
     static constinit const py::dyn::Site site_pop_3{"pop"};
@@ -149,6 +150,7 @@ void updates()
 {
     SNK_DEF("updates", 22, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_intersection_update_1{"intersection_update"};
     static constinit const py::dyn::Site site_difference_update_1{"difference_update"};
     static constinit const py::dyn::Site site_difference_update_2{"difference_update"};
@@ -257,6 +259,7 @@ void raises()
 {
     SNK_DEF("raises", 44, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_intersection_update_1{"intersection_update"};
     static constinit const py::dyn::Site site_symmetric_difference_update_1{
             "symmetric_difference_update"};
@@ -336,6 +339,7 @@ void texts()
 {
     SNK_DEF("texts", 64, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_pop_1{"pop"};
     static constinit const py::dyn::Site site_pop_2{"pop"};
     static constinit const py::dyn::Site site_difference_update_1{"difference_update"};

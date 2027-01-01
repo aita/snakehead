@@ -41,8 +41,9 @@ SNK_SMALL std::variant<Int, list<std::tuple<str, Int, bytes>>> rows(Int k)
 SNK_SMALL list<std::tuple<str, Int, bytes>> add(list<std::tuple<str, Int, bytes>> xs,
         std::tuple<str, Int, bytes> t)
 {
-    SNK_DEF("add", 12, list<std::tuple<str, Int, bytes>>);  SNK_ROOTS(xs, t);
+    SNK_DEF("add", 12, list<std::tuple<str, Int, bytes>>);
 
+    const py::call_level level_;  SNK_ROOTS(xs, t);
     py::dyn::own_list(xs);  SNK_CHECK_GC(13);
     xs.append(t);
     return xs;
@@ -66,6 +67,7 @@ Any lambda_closure_0::operator()(Any _value)
 {
     SNK_DEF("<lambda>", 28, Any);
 
+    const py::call_level level_;
     // L28: len
     Int tmp_1 = py::dyn::len(_value);  SNK_CHECK(28); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
@@ -76,6 +78,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_sort_1{"sort"};
     static constinit const py::dyn::Site site_index_1{"index"};

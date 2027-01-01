@@ -370,6 +370,7 @@ Optional<str> shlex::get_token()
 {
     SNK_LIB_DEF_RECURSIVE(Optional<str>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_pop_1{"pop"};
     Any tok = py::dyn::unbound();
     Any raw = py::dyn::unbound();

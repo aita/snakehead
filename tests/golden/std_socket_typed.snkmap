@@ -2603,25 +2603,25 @@ file _dyn_enums_snakehead_sockets.cppm <snakehead_sockets.py> (its Enums in dyna
 34 32 
 file _dyn_enums_snakehead_sockets.impl.cpp <snakehead_sockets.py> (its Enums in dynamic code)
 25 1 # snakehead: dynamic
-29 0 
-43 25 
-85 26 
-105 27 
-125 28 
-145 29 
-172 32 
-180 33 
-199 34 
-218 35 
-236 36 
-254 37 
-274 38 
-294 39 
-312 315 
-315 310 
-337 319 
-f 26 393 1 <module>
-397 1 # snakehead: dynamic
+30 0 
+44 25 
+86 26 
+106 27 
+126 28 
+146 29 
+173 32 
+181 33 
+200 34 
+219 35 
+237 36 
+255 37 
+275 38 
+295 39 
+313 315 
+316 310 
+338 319 
+f 26 394 1 <module>
+398 1 # snakehead: dynamic
 file gc.cppm ../../stdlib/gc.py
 file gc.impl.cpp ../../stdlib/gc.py
 32 19 def _collect() -> None: ...
@@ -3837,21 +3837,21 @@ file std_socket_typed.impl.cpp std_socket_typed.py
 l 37 45
 f 32 46 6 serve
 49 2 import socket
-62 16 srv = socket.create_server(("127.0.0.1", 0))
-69 17 t = threading.Thread(target=serve, args=(srv,))
-76 18 t.start()
-78 19 name = srv.getsockname()
-80 20 assert isinstance(name, tuple)
-85 21 port = name[1]
-90 22 assert isinstance(port, int)
-95 23 c = socket.create_connection(("127.0.0.1", port), timeout=5)
-102 24 c.sendall(b"hello")
-105 25 print(c.recv(100))
-107 26 c.shutdown(socket.SHUT_WR)
-110 27 print(c.recv(100), c.family, repr(c.family), repr(c.type), c.gettimeout())
-122 28 t.join()
-123 29 c.close()
-124 30 srv.close()
-126 31 print(repr(c))
-f 50 129 1 <module>
-133 2 import socket
+63 16 srv = socket.create_server(("127.0.0.1", 0))
+70 17 t = threading.Thread(target=serve, args=(srv,))
+77 18 t.start()
+79 19 name = srv.getsockname()
+81 20 assert isinstance(name, tuple)
+86 21 port = name[1]
+91 22 assert isinstance(port, int)
+96 23 c = socket.create_connection(("127.0.0.1", port), timeout=5)
+103 24 c.sendall(b"hello")
+106 25 print(c.recv(100))
+108 26 c.shutdown(socket.SHUT_WR)
+111 27 print(c.recv(100), c.family, repr(c.family), repr(c.type), c.gettimeout())
+123 28 t.join()
+124 29 c.close()
+125 30 srv.close()
+127 31 print(repr(c))
+f 50 130 1 <module>
+134 2 import socket

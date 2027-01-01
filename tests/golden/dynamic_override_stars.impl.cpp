@@ -42,6 +42,7 @@ SNK_SMALL void show(A* s)
 {
     SNK_DEF("show", 16, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_label_1{"label"};  SNK_ROOTS(s);
     // L17: print(s.label())
     Any tmp_1 = py::dyn::callmethod(site_label_1, py::box(s), {});

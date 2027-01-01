@@ -74,7 +74,8 @@ Any f(Any n)
     }
     static constexpr py::Function fn_{"f", snk_file_, 7};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(n);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(n);
     // L8: if not 5 <= n <= 7: raise OverflowError("x")
     bool tmp_1 = py::dyn::le(py::box(Int(5)), n);  SNK_CHECK_GC(8);
     bool and_1 = tmp_1;
@@ -111,7 +112,8 @@ SNK_SMALL Any h(Any n)
     }
     static constexpr py::Function fn_{"h", snk_file_, 10};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(n);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(n);
     // L10: return 1 < n < 5
     bool tmp_1 = py::dyn::lt(py::box(Int(1)), n);  SNK_CHECK_GC(10);
     bool and_1 = tmp_1;
@@ -127,6 +129,7 @@ SNK_SMALL Any k(Any a, Any b, Any c)
 {
     SNK_DEF("k", 11, Any);
 
+    const py::call_level level_;
     Any r = py::dyn::unbound();
     Any value_1;
     bool quick_1 = false;  SNK_ROOTS(a, b, c, (Any) value_1);
@@ -170,6 +173,7 @@ Any w(Any n)
 {
     SNK_DEF("w", 14, Any);
 
+    const py::call_level level_;
     Any i = py::dyn::unbound();
     i = py::box(Int(0));  SNK_GC_WITH(n, i);  SNK_ROOTS(n, i);
     // L16: while 0 <= i < n: i += 1
@@ -192,6 +196,7 @@ void t(Any g, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("t", 18, void);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(g, _dyn_a, a);
             SNK_ROOTS(g, _dyn_a, a, (Any) tmp_1, (str) print_arg0);
     SNK_TRY {
@@ -239,9 +244,10 @@ Any snk_h_ov250_z(str x)
 Any y(Any a, Any b)
 {
     SNK_DEF("y", 26, Any);
-    SNK_ROOTS(a, b, (Any) part_chained_0, (Int) ov200_z_2, (list<Any>) comp, (Any) part_chained_1,
-            (Any) tmp_9);
 
+    const py::call_level level_;
+            SNK_ROOTS(a, b, (Any) part_chained_0, (Int) ov200_z_2, (list<Any>) comp,
+                    (Any) part_chained_1, (Any) tmp_9);
     // L27: while z(a) < b <= z(10): a += 1; b = b + 1 if b < 9 else 0
     while (true) {  SNK_GC();
         Int tmp_1 = py::unbox_int(a, nullptr);  SNK_CHECK(27);
@@ -447,6 +453,7 @@ Any lambda_closure_2::operator()(Any a)
 {
     SNK_DEF("<lambda>", 24, Any);
 
+    const py::call_level level_;
     // L24: a < z(2) < 3 < z(4)
     Int ov200_z_1 = dynamic_chain_raises::snk_h_ov200_z(2);  SNK_CHECK(24);
     Any part_chained_1 = py::box(ov200_z_1);  SNK_GC_WITH(a, ov200_z_1, part_chained_1);
@@ -476,6 +483,7 @@ Any lambda_closure_3::operator()(Any a)
 {
     SNK_DEF("<lambda>", 24, Any);
 
+    const py::call_level level_;
     // L24: a == z("q") != z(4)
     Any part_chained_1 = dynamic_chain_raises::snk_h_ov250_z("q");  SNK_CHECK(24);
             SNK_ROOTS(part_chained_1, (Int) ov200_z_1);
@@ -495,6 +503,7 @@ Any lambda_closure_4::operator()(Any a)
 {
     SNK_DEF("<lambda>", 25, Any);
 
+    const py::call_level level_;
     // L25: [a] < [2] < [3]
     Any part_chained_0 = py::box(list<Any>{a});  SNK_GC_WITH(a, part_chained_0);
     // L25: [a] < [2] < [3]
@@ -515,8 +524,9 @@ Any lambda_closure_4::operator()(Any a)
 
 Any lambda_closure_5::operator()(Any a)
 {
-    SNK_DEF("<lambda>", 25, Any);  SNK_ROOTS(a, (Any) part_chained_1);
+    SNK_DEF("<lambda>", 25, Any);
 
+    const py::call_level level_;  SNK_ROOTS(a, (Any) part_chained_1);
     // L25: a is None is not a
     Any part_chained_1 = Any();  SNK_KEEP(part_chained_1); SNK_GC();
     // L25: a is None is not a
@@ -534,6 +544,7 @@ Any lambda_closure_6::operator()(Any a)
 {
     SNK_DEF("<lambda>", 25, Any);
 
+    const py::call_level level_;
     // L25: a < 5 == True
     Any part_chained_1 = py::box(Int(5));  SNK_GC_WITH(a, part_chained_1);
             SNK_ROOTS(part_chained_1);
@@ -552,11 +563,12 @@ Any lambda_closure_6::operator()(Any a)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-            (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
-            (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18,
-            (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
+                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
+                    (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
+                    (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22);
     // L21: t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1),
     //         V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
     Any tmp_1 =

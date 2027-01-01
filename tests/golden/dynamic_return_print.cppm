@@ -99,6 +99,7 @@ template <> inline Any g<T*>(T* k)
 {
     SNK_DEF("g", 19, Any);
 
+    const py::call_level level_;
     py::stack<T> t_obj;
     py::stack<T> t_obj_1;  SNK_ROOTS(k, t_obj, (py::stack<T>) t_obj_1, (Any) x, (Any) tmp_2);
     // L20: x = print("g", k, T())

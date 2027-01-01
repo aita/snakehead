@@ -65,6 +65,7 @@ SNK_SMALL V* V::operator+(Any o)
     static constexpr py::Function fn_{"__add__", snk_file_, 14};
     SNK_FRAME(V*);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_x_1{"x"};
     // L15: return V(self.x + o.x)
@@ -110,6 +111,7 @@ SNK_SMALL V* V::snk_u_ZuZuiadd_Zu(Any o)
     static constexpr py::Function fn_{"__iadd__", snk_file_, 17};
     SNK_FRAME(V*);
     SNK_ENTER();
+    const py::call_level level_;
     static constinit const py::dyn::Site site_x_1{"x"};
     Any aug_item18_8 = this->x;  SNK_ROOTS(this, o, aug_item18_8);
     // L18: self.x += o.x
@@ -151,7 +153,8 @@ SNK_SMALL V* V::snk_u_ZuZuabs_Zu()
     }
     static constexpr py::Function fn_{"__abs__", snk_file_, 21};
     SNK_FRAME(V*);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L22: return V(-self.x if self.x < 0 else self.x)
     bool tmp_1 = py::dyn::lt(this->x, py::box(Int(0)));  SNK_CHECK_GC(22);
     Any value_1;
@@ -169,6 +172,7 @@ SNK_SMALL str V::repr_()
 {
     SNK_DEF("__repr__", 24, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
     // L25: return f"V({self.x})"
     str tmp_1 = py::dyn::as_str(py::dyn::plain_text(this->x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
@@ -199,7 +203,8 @@ SNK_SMALL V* V::times(Any n)
     }
     static constexpr py::Function fn_{"times", snk_file_, 27};
     SNK_FRAME(V*);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L28: return V(self.x * n)
     Any tmp_1 = py::dyn::mul(this->x, n);  SNK_CHECK(28); SNK_GC_WITH(tmp_1);
     return py::init(py::make<V>(), tmp_1);
@@ -210,6 +215,7 @@ SNK_SMALL Any fold(Any f, Any xs, tuple_of<Any> _dyn_start)
 {
     SNK_DEF("fold", 56, Any);
 
+    const py::call_level level_;
     Any start = py::box(_dyn_start);  SNK_GC_WITH(f, xs, _dyn_start, start);
             SNK_ROOTS(f, xs, _dyn_start, start, (Any) tmp_1, (Any) tmp_2);
     // L57: return functools.reduce(f, xs, *start)
@@ -236,8 +242,9 @@ SNK_SMALL Any fold(Any f, Any xs, tuple_of<Any> _dyn_start)
 // L60: def local(xs):
 SNK_SMALL Any local(Any xs)
 {
-    SNK_DEF("local", 60, Any);  SNK_ROOTS(xs, (Any) tmp_1);
+    SNK_DEF("local", 60, Any);
 
+    const py::call_level level_;  SNK_ROOTS(xs, (Any) tmp_1);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(61);
     // L63: return fn.reduce(m, xs)
     Any tmp_1 =
@@ -317,6 +324,7 @@ Any lambda_closure_6::operator()(Any a, Any b)
 {
     SNK_DEF("<lambda>", 68, Any);
 
+    const py::call_level level_;
     // L68: a + b
     Any tmp_1 = py::dyn::add(a, b);  SNK_CHECK(68); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -324,8 +332,9 @@ Any lambda_closure_6::operator()(Any a, Any b)
 
 Any lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 69, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 69, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L69: reduce(add, [])
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_operator::add>,
@@ -342,8 +351,9 @@ Any lambda_closure_7::operator()()
 
 Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 69, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 69, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L69: reduce(add, 5)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_operator::add>,
@@ -363,6 +373,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
             SNK_ROOTS_GROUPS(((Any) snk_u, (Any) tmp_1, (Any) snk_u_1, (Any) tmp_2, (Any) snk_u_2,
                     (Any) tmp_3, (Any) snk_u_3, (Any) tmp_4, (Any) snk_u_4, (Any) tmp_5,

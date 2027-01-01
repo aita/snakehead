@@ -32,8 +32,9 @@ constexpr const char* snk_file_ = "dynamic_struct_parameters.py";
 Any M::acc2(bytes d, str fmt, Any got)
 {
     SNK_DEF("acc2", 54, Any);
-    SNK_ROOTS(this, d, fmt, got, (tuple_of<Any>) unpack_from_1, (Any) snk_u, (Any) tmp_2);
 
+    const py::call_level level_;
+            SNK_ROOTS(this, d, fmt, got, (tuple_of<Any>) unpack_from_1, (Any) snk_u, (Any) tmp_2);
     // L54: {}
     bool tmp_1 = py::dyn::is_omitted(got);  SNK_CHECK_GC(54);
     if (tmp_1) {
@@ -61,6 +62,7 @@ Any g_closure_0::operator()(Any x)
 {
     SNK_DEF("g", 9, Any);
 
+    const py::call_level level_;
     Any fmt;  SNK_ROOTS(x, fmt);
     // L11: [fmt, _]
     bool or_1 = py::any_is_list(x);  SNK_GC();
@@ -114,9 +116,10 @@ Any g_closure_0::operator()(Any x)
 Any f(bytes d, str fmt)
 {
     SNK_DEF("f", 8, Any);
-    SNK_ROOTS(d, fmt, (fn<Any(Any)>) g, (tuple_of<Any>) unpack_from_1, (Any) tmp_1, (Any) result_1,
-            (Any) result_2, (Any) result_3);
 
+    const py::call_level level_;
+            SNK_ROOTS(d, fmt, (fn<Any(Any)>) g, (tuple_of<Any>) unpack_from_1, (Any) tmp_1,
+                    (Any) result_1, (Any) result_2, (Any) result_3);
     fn<Any(Any)> g = fn<Any(Any)>::anew(g_closure_0{});  SNK_KEEP(g); SNK_GC();
     // L15: return struct.unpack_from(fmt, d), g([5, 6]), g({"k": 1}), g("s"), g(1)
     tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
@@ -243,6 +246,7 @@ Any h(bytes d, str fmt_arg)
 {
     SNK_DEF("h", 23, Any);
 
+    const py::call_level level_;
     py::Cell<str>* fmt = py::make<py::Cell<str>>();
     fmt->value = py::shaded(fmt_arg);
     py::stack<py::fn_object<fn<void()>, nn_closure_4>> nn_frame;
@@ -299,6 +303,7 @@ Any acc(bytes d, str fmt, Any got)
 {
     SNK_DEF("acc", 44, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
             SNK_ROOTS(d, fmt, got, (Any) tmp_2, (Any) snk_u);
@@ -333,8 +338,9 @@ SNK_SMALL Int t()
 // L51: def kk(d, fmt, k=t()):
 SNK_SMALL Any kk(bytes d, str fmt, Any k)
 {
-    SNK_DEF("kk", 51, Any);  SNK_ROOTS(d, fmt, k);
+    SNK_DEF("kk", 51, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d, fmt, k);
     // L51: t()
     bool tmp_1 = py::dyn::is_omitted(k);  SNK_CHECK_GC(51);
     if (tmp_1) {
@@ -356,6 +362,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<M> m_obj;
     py::stack<M> m_obj_1;
             SNK_ROOTS((py::stack<M>) m_obj, (py::stack<M>) m_obj_1, (Any) held16, (Any) held16_2,

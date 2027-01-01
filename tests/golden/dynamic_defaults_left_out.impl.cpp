@@ -31,6 +31,7 @@ SNK_SMALL void Vec::init_(Int size, std::variant<Int, str, std::monostate> fill)
 {
     SNK_DEF("__init__", 6, void);
 
+    const py::call_level level_;
     // L7: self.items = [fill] * size
     list<std::variant<Int, str, std::monostate>> value_1 =
             list<std::variant<Int, str, std::monostate>>{fill} * size;
@@ -44,6 +45,7 @@ SNK_SMALL Int Vec::grow(Int by, Optional<str> fill)
 {
     SNK_DEF("grow", 9, Int);
 
+    const py::call_level level_;
     // L10: self.items = self.items + [fill] * by
     Any snk_u = this->items;
     list<Optional<str>> value_1 = list<Optional<str>>{fill} * by;
@@ -59,8 +61,9 @@ SNK_SMALL Int Vec::grow(Int by, Optional<str> fill)
 // L14: def make(n=3, label="v", flag=None, other=()):
 SNK_SMALL Any make(Optional<Int> n, Optional<str> label, Any flag, Any other)
 {
-    SNK_DEF("make", 14, Any);  SNK_ROOTS(n, label, flag, other);
+    SNK_DEF("make", 14, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n, label, flag, other);
     // L14: ()
 
     bool tmp_1 = py::dyn::is_omitted(other);  SNK_CHECK_GC(14);
@@ -76,6 +79,7 @@ void main()
 {
     SNK_DEF("main", 18, void);
 
+    const py::call_level level_;
     py::stack<Vec> vec_obj;
     py::stack<Vec> vec_obj_1;
     py::stack<Vec> vec_obj_2;
@@ -188,6 +192,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_defaults_left_out::snk_u_Zudyndef_makeZd_other =
             py::stored_global<Any>(py::dyn::unbound());
 

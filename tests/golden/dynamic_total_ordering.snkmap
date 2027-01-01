@@ -9,53 +9,53 @@ file dynamic_total_ordering.impl.cpp dynamic_total_ordering.py
 26 7 def __init__(self, *p): self.p = p
 f 27 32 7 __init__
 35 8 def __eq__(self, o): return self.p == o.p if isinstance(o, V) else NotImplemented
-f 36 73 8 __eq__
-76 9 def __lt__(self, o): return self.p < o.p if isinstance(o, V) else NotImplemented
-f 77 92 9 __lt__
-95 6 class V:
-f 96 137 6 __gt__
-f 141 185 6 __le__
-f 189 224 6 __ge__
-227 15 def __init__(self, n): self.n = n
-233 16 def __eq__(self, o): return self.n == o.n
-f 234 260 16 __eq__
-263 17 def __ge__(self, o): return self.n >= o.n
-269 14 class W:
-f 270 311 14 __le__
-f 315 358 14 __gt__
-f 362 398 14 __lt__
-400 10 print(V(1) < V(2), V(1) >= V(2), V(2) > V(1), V(1) <= V(1), max(V(1), V(3)).p, sorted([V(3), V(1)])[0].p)
-f 401 409 10 <lambda>
-412 3 from functools import total_ordering
-426 10 print(V(1) < V(2), V(1) >= V(2), V(2) > V(1), V(1) <= V(1), max(V(1), V(3)).p, sorted([V(3), V(1)])[0].p)
-480 11 try: V(1) >= 3
-l 481 486
-488 12 except TypeError as e: print(e)
-l 487 490
-492 18 print(W(1) < W(2), W(2) <= W(2), W(3) > W(3))
-f 413 502 1 <module>
-506 3 from functools import total_ordering
-g 563
-564 3 from functools import total_ordering
-g 567
-568 3 from functools import total_ordering
-g 570
-571 3 from functools import total_ordering
-g 575
-576 3 from functools import total_ordering
+f 36 74 8 __eq__
+77 9 def __lt__(self, o): return self.p < o.p if isinstance(o, V) else NotImplemented
+f 78 94 9 __lt__
+97 6 class V:
+f 98 140 6 __gt__
+f 144 189 6 __le__
+f 193 229 6 __ge__
+232 15 def __init__(self, n): self.n = n
+238 16 def __eq__(self, o): return self.n == o.n
+f 239 266 16 __eq__
+269 17 def __ge__(self, o): return self.n >= o.n
+275 14 class W:
+f 276 318 14 __le__
+f 322 366 14 __gt__
+f 370 407 14 __lt__
+409 10 print(V(1) < V(2), V(1) >= V(2), V(2) > V(1), V(1) <= V(1), max(V(1), V(3)).p, sorted([V(3), V(1)])[0].p)
+f 410 419 10 <lambda>
+422 3 from functools import total_ordering
+437 10 print(V(1) < V(2), V(1) >= V(2), V(2) > V(1), V(1) <= V(1), max(V(1), V(3)).p, sorted([V(3), V(1)])[0].p)
+491 11 try: V(1) >= 3
+l 492 497
+499 12 except TypeError as e: print(e)
+l 498 501
+503 18 print(W(1) < W(2), W(2) <= W(2), W(3) > W(3))
+f 423 513 1 <module>
+517 3 from functools import total_ordering
+g 574
+575 3 from functools import total_ordering
 g 578
 579 3 from functools import total_ordering
 g 581
 582 3 from functools import total_ordering
-g 607
-608 3 from functools import total_ordering
-g 611
-612 3 from functools import total_ordering
-g 614
-615 3 from functools import total_ordering
+g 586
+587 3 from functools import total_ordering
+g 589
+590 3 from functools import total_ordering
+g 592
+593 3 from functools import total_ordering
 g 618
 619 3 from functools import total_ordering
-g 621
-622 3 from functools import total_ordering
-g 624
-625 3 from functools import total_ordering
+g 622
+623 3 from functools import total_ordering
+g 625
+626 3 from functools import total_ordering
+g 629
+630 3 from functools import total_ordering
+g 632
+633 3 from functools import total_ordering
+g 635
+636 3 from functools import total_ordering

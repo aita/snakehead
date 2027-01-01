@@ -26,6 +26,7 @@ SNK_SMALL str Named::str_()
 {
     SNK_DEF("__str__", 4, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_args_1{"args"};  SNK_ROOTS(this, (Any) tmp_1);
     // L5: return "named " + str(self.args)
@@ -45,6 +46,7 @@ ValueError* fails(Any cause)
 {
     SNK_DEF("fails", 13, ValueError*);
 
+    const py::call_level level_;
     ValueError* result = nullptr;
             SNK_ROOTS(cause, result, (BaseException*) print_arg2, (str) print_arg4,
                     (str) print_arg6, (str) tmp_3, (str) print_arg8);
@@ -106,7 +108,8 @@ SNK_SMALL Any last(Any errors)
     }
     static constexpr py::Function fn_{"last", snk_file_, 32};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(errors);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(errors);
     // L33: return errors[-1]
     Any tmp_1 = py::dyn::getitem(errors, py::box(Int(-1)));
             SNK_DROP(errors); SNK_CHECK(33); SNK_GC_WITH(tmp_1);
@@ -118,6 +121,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     // L24: for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:
     //          fails(cause)
     Any tmp_1 = py::box(py::exception_with<Named>(py::box(Int(1)), py::box(Int(2))));

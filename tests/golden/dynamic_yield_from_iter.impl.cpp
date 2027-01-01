@@ -527,8 +527,8 @@ Iterator<Int>* Loud::snk_u_ZuZuiter_Zu()
 Any make(Int lo, Int hi, Any cls)
 {
     SNK_DEF_RECURSIVE("make", 47, Any);
-    SNK_ROOTS(lo, hi, cls, (Int) mid, (Any) make_1, (Any) snk_u);
 
+    const py::call_level level_;  SNK_ROOTS(lo, hi, cls, (Int) mid, (Any) make_1, (Any) snk_u);
     // L47: Tree
 
     bool tmp_1 = py::dyn::is_omitted(cls);  SNK_CHECK_GC(47);
@@ -553,6 +553,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_throw_1{"throw"};
     static constinit const py::dyn::Site site_throw_2{"throw"};
     static constinit const py::dyn::Site site_close_1{"close"};

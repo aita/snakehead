@@ -33,6 +33,7 @@ SNK_SMALL str K::repr_()
 {
     SNK_DEF("__repr__", 10, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L11: return f"K{self.x}"
     str tmp_1 = py::dyn::as_str(py::dyn::plain_text(this->x));  SNK_CHECK(11); SNK_GC_WITH(tmp_1);
@@ -44,6 +45,7 @@ SNK_SMALL Int K::hash_()
 {
     SNK_DEF("__hash__", 13, Int);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L14: return hash(self.x)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {this->x});
@@ -78,6 +80,7 @@ SNK_SMALL bool K::eq_(Any other)
     static constexpr py::Function fn_{"__eq__", snk_file_, 16};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L17: return self.x == (other.x if isinstance(other, K) else other)
     Any snk_u = this->x;
@@ -128,6 +131,7 @@ void main()
 {
     SNK_DEF("main", 44, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};
     static constinit const py::dyn::Site site_add_1{"add"};

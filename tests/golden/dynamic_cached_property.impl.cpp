@@ -34,8 +34,9 @@ void A::init_(Any x)
 // L12: def v(self):
 list<Any> A::_snk_compute_v()
 {
-    SNK_DEF("_snk_compute_v", 12, list<Any>);  SNK_ROOTS(this);
+    SNK_DEF("_snk_compute_v", 12, list<Any>);
 
+    const py::call_level level_;  SNK_ROOTS(this);
     // L13: A.n += 1; return [self.x, A.n]
     Any tmp_1 = py::dyn::iadd(dynamic_cached_property::snk_u_Zudyncls_AZd_n, py::box(Int(1)));
             SNK_CHECK(13); SNK_GC_WITH(tmp_1);
@@ -48,6 +49,7 @@ Any A::v()
 {
     SNK_DEF("v", 11, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_snk_cached_v_1{"_snk_cached_v"};
     static constinit const py::dyn::Site site_snk_cached_v_2{"_snk_cached_v"};
     static constinit const py::dyn::Site site_snk_cached_v_3{"_snk_cached_v"};
@@ -74,6 +76,7 @@ void A::snk_h_set_v(Any value)
 {
     SNK_DEF("v", 11, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_snk_cached_v_1{"_snk_cached_v"};
             SNK_ROOTS(this, value);
     py::dyn::setattr(site_snk_cached_v_1, py::box(this), value);  SNK_DROP(value); SNK_CHECK_GC(11);
@@ -84,6 +87,7 @@ Any g(Any n)
 {
     SNK_DEF("g", 3, Any);
 
+    const py::call_level level_;
     Int r = 1;
     // L5: for i in range(2, n + 1): r *= i
     Int i_from_1 = Int(2);  SNK_ROOTS(n, r, i_from_1, (Any) tmp_1);
@@ -119,9 +123,10 @@ Any g(Any n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) held14, (Any) v_1, (Any) held14_3, (Any) held14_4, (Any) held15,
-            (Any) object_dict_1, (Any) held15_2);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) held14, (Any) v_1, (Any) held14_3, (Any) held14_4, (Any) held15,
+                    (Any) object_dict_1, (Any) held15_2);
     ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
     dynamic_cached_property::snk_u_Zudyncls_AZd_n = py::stored_global<Any>(py::dyn::unbound());
     dynamic_cached_property::snk_u_Zudyncls_AZd_n = py::stored_global<Any>(py::box(Int(0)));

@@ -25,64 +25,64 @@ f 35 39 31 __init__
 42 41 def x(self):
 44 42 return 3
 48 46 def __init__(self):
-52 47 for name in "xy":
-55 48 setattr(self, name, 0)
-f 49 59 46 __init__
-62 52 def go(self):
-64 53 return 1
-68 55 def stop(self):
-70 56 return 0
-74 66 def go(self):
-76 67 return 1
-80 75 def __init__(self, x):
-82 76 self.x = x
-86 87 def attempt(f, *a):
-95 88 try:
-97 89 return f(*a)
-l 96 103
-106 91 return str(e)
-l 104 109
-110 88 try:
-f 87 113 87 attempt
-115 94 print(attempt(lambda: 1 + "a"))
-f 116 123 94 <lambda>
-126 0 
-148 8 x: int
-151 14 def stop(self) -> int: ...
-154 19 y: int
-157 23 def go(self) -> int: ...
-160 36 x = 2
-163 60 y = 5
-166 64 stop = None
-169 79 protocols = [HasX, Goes, Both]
-174 80 values = [cls() for cls in (Empty, WithX, ClassX, PropX, Late, Runner, RunnerY, NoStop, Nominal)] + [NominalX(1), 5, "x", None, [1]]
-191 81 for p in protocols:
-197 82 print(p.__name__, [isinstance(v, p) for v in values])
-214 83 print([isinstance(v, (p, int)) for v in values for p in protocols].count(True))
-228 84 print([isinstance(Nominal(), c) for c in (Nominal, NominalX, Goes)], NominalX(4).x)
-244 94 print(attempt(lambda: 1 + "a"))
-g 247
+53 47 for name in "xy":
+56 48 setattr(self, name, 0)
+f 49 60 46 __init__
+63 52 def go(self):
+65 53 return 1
+69 55 def stop(self):
+71 56 return 0
+75 66 def go(self):
+77 67 return 1
+81 75 def __init__(self, x):
+83 76 self.x = x
+87 87 def attempt(f, *a):
+97 88 try:
+99 89 return f(*a)
+l 98 105
+108 91 return str(e)
+l 106 111
+112 88 try:
+f 88 115 87 attempt
+117 94 print(attempt(lambda: 1 + "a"))
+f 118 126 94 <lambda>
+129 0 
+152 8 x: int
+155 14 def stop(self) -> int: ...
+158 19 y: int
+161 23 def go(self) -> int: ...
+164 36 x = 2
+167 60 y = 5
+170 64 stop = None
+173 79 protocols = [HasX, Goes, Both]
+178 80 values = [cls() for cls in (Empty, WithX, ClassX, PropX, Late, Runner, RunnerY, NoStop, Nominal)] + [NominalX(1), 5, "x", None, [1]]
+195 81 for p in protocols:
+201 82 print(p.__name__, [isinstance(v, p) for v in values])
+218 83 print([isinstance(v, (p, int)) for v in values for p in protocols].count(True))
+232 84 print([isinstance(Nominal(), c) for c in (Nominal, NominalX, Goes)], NominalX(4).x)
 248 94 print(attempt(lambda: 1 + "a"))
-252 95 for p in [Unmarked, HasX]:
-258 96 try:
-260 97 print(isinstance(Empty(), p))
-l 259 266
-268 99 print(e)
-l 267 270
-271 100 try:
-273 101 print(p())
-l 272 276
-278 103 print(e)
-l 277 280
-285 104 print(issubclass(Nominal, protocols[1]), isinstance(WithX(), HasX), isinstance(Empty(), HasX))
-f 127 300 1 <module>
-304 0 
-g 461
-g 464
-g 484
-g 507
-g 546
-g 559
-g 562
-g 588
-g 618
+g 251
+252 94 print(attempt(lambda: 1 + "a"))
+256 95 for p in [Unmarked, HasX]:
+262 96 try:
+264 97 print(isinstance(Empty(), p))
+l 263 270
+272 99 print(e)
+l 271 274
+275 100 try:
+277 101 print(p())
+l 276 280
+282 103 print(e)
+l 281 284
+289 104 print(issubclass(Nominal, protocols[1]), isinstance(WithX(), HasX), isinstance(Empty(), HasX))
+f 130 304 1 <module>
+308 0 
+g 465
+g 468
+g 488
+g 511
+g 550
+g 563
+g 566
+g 592
+g 622

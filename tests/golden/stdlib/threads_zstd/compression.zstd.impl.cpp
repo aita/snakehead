@@ -282,6 +282,7 @@ void ZstdFile::snk_h_own_5_flush_ZZstdFile(Int mode)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_last_mode_1{"last_mode"};
     static constinit const py::dyn::Site site_flush_1{"flush"};
     Any c = py::dyn::unbound();

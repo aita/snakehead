@@ -13,28 +13,28 @@ file dynamic_mul_errors.impl.cpp dynamic_mul_errors.py
 38 21 def __index__(self):
 40 22 return 3
 43 29 for f in (lambda: s * x, lambda: x * s):
-f 44 50 29 <lambda>
-f 53 59 29 <lambda>
-62 25 def main():
-67 26 seqs = [(1,), [2], "ab", b"cd", bytearray(b"ef")]
-76 27 for x in [R(), M(), S(), Three(), 2, True, 2.0, None, (3,), [4], "x", b"y"]:
-84 28 for s in seqs:
-91 29 for f in (lambda: s * x, lambda: x * s):
-g 95
-96 29 for f in (lambda: s * x, lambda: x * s):
-g 101
-102 29 for f in (lambda: s * x, lambda: x * s):
-106 30 try:
-108 31 print(f())
-l 107 110
-112 33 print(e)
-l 111 114
-f 63 120 25 main
-123 36 main()
-f 124 128 1 <module>
-g 199
-200 36 main()
-g 212
-213 36 main()
-g 231
-232 36 main()
+f 44 51 29 <lambda>
+f 54 61 29 <lambda>
+64 25 def main():
+70 26 seqs = [(1,), [2], "ab", b"cd", bytearray(b"ef")]
+79 27 for x in [R(), M(), S(), Three(), 2, True, 2.0, None, (3,), [4], "x", b"y"]:
+87 28 for s in seqs:
+94 29 for f in (lambda: s * x, lambda: x * s):
+g 98
+99 29 for f in (lambda: s * x, lambda: x * s):
+g 104
+105 29 for f in (lambda: s * x, lambda: x * s):
+109 30 try:
+111 31 print(f())
+l 110 113
+115 33 print(e)
+l 114 117
+f 65 123 25 main
+126 36 main()
+f 127 131 1 <module>
+g 202
+203 36 main()
+g 215
+216 36 main()
+g 234
+235 36 main()

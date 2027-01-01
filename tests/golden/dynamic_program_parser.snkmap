@@ -3987,152 +3987,152 @@ file _dyn_re.impl.cpp ../../stdlib/_dyn_re.py
 1516 339 out.append(string[last:])
 1522 340 return string[:0].join(out), n
 1529 342 def __eq__(self, other):
-1534 343 if not isinstance(other, Pattern):
-1536 344 return NotImplemented
-1543 345 if self is other:
-1546 346 return True
-1550 347 return self.flags == other.flags and type(self.pattern) is type(other.pattern) and self.pattern == other.pattern
-1577 349 def __hash__(self):
-1583 350 return hash((self.flags, self.pattern))
-1592 352 def __repr__(self):
-1598 353 return repr(self._snk_s) if self._snk_s is not None else repr(self._snk_of_b())
-1627 18 def _no_text(string, of_str):
-1631 20 if isinstance(string, str):
-1632 21 return TypeError("cannot use a bytes pattern on a string-like object")
-1637 22 if of_str and isinstance(string, (bytes, bytearray)):
-1650 23 return TypeError("cannot use a string pattern on a bytes-like object")
-1655 24 return TypeError(f"expected string or bytes-like object, got '{type(string).__name__}'")
-1662 27 def _str(string) -> str:
-1666 28 if isinstance(string, str):
-1668 29 return string
-1672 30 raise _no_text(string, True)
-1680 33 def _bytes(string) -> bytes:
-1686 34 if isinstance(string, bytes):
-1691 35 return string
-1696 36 if isinstance(string, bytearray):
-1701 37 return bytes(string)
-1706 38 raise _no_text(string, False)
-1716 41 def _group(group):
-1720 43 if isinstance(group, (int, str)):
-1721 44 return group
-1724 45 raise IndexError("no such group")
-1732 360 def compile(pattern, flags: int = 0):
-1738 361 "Compile a regular expression pattern, returning a Pattern object."
-1741 362 if isinstance(pattern, Pattern):
-1742 363 if flags:
-1744 364 raise ValueError("cannot process flags argument with a compiled pattern")
-1747 365 return pattern
-1751 366 if not isinstance(pattern, (str, bytes)):
-1760 367 raise TypeError("first argument must be string or compiled pattern")
-1763 368 bits = flags
-1765 369 key = (type(pattern), pattern, bits)
-1767 370 p = _known.get(key)
-1768 371 if p is None:
-1771 372 p = Pattern(re.compile(_str(pattern), bits), None) if isinstance(pattern, str) else Pattern(None, re.compile(_bytes(pattern), bits))
-1795 373 if len(_known) >= _MAXCACHE:
-1798 374 _known.clear()
-1802 375 if not bits & 128:   # (DEBUG)
-1805 376 _known[key] = p
-1808 377 return p
-1812 12 import re
-1817 0 
-1828 15 _END = 9223372036854775807
-1831 267 def match(self, string, pos=0, endpos=_END):
-1833 273 def fullmatch(self, string, pos=0, endpos=_END):
-1835 279 def search(self, string, pos=0, endpos=_END):
-1837 287 def finditer(self, string, pos=0, endpos=_END):
-1839 295 def findall(self, string, pos=0, endpos=_END):
-1841 356 _MAXCACHE = 512
-1843 357 _known = {}
-1849 12 import re
-g 1947
-1948 12 import re
-g 1950
-1951 12 import re
-g 1953
-1954 12 import re
-g 1956
-1957 12 import re
-g 1959
-1960 12 import re
-g 1962
-1963 12 import re
-g 1965
-1966 12 import re
-g 1968
-1969 12 import re
-g 1971
-1972 12 import re
-g 1974
-1975 12 import re
-g 1977
-1978 12 import re
-g 1980
-1981 12 import re
-g 1983
-1984 12 import re
-g 1987
-1988 12 import re
-g 1990
-1991 12 import re
-g 1993
-1994 12 import re
-g 1996
-1997 12 import re
-g 2040
-2041 12 import re
-g 2046
-2047 12 import re
-g 2049
-2050 12 import re
-g 2052
-2053 12 import re
-g 2056
-2057 12 import re
-g 2059
-2060 12 import re
-g 2063
-2064 12 import re
-g 2067
-2068 12 import re
-g 2071
-2072 12 import re
-g 2075
-2076 12 import re
-g 2079
-2080 12 import re
-g 2082
-2083 12 import re
-g 2159
-2160 12 import re
-g 2164
-2165 12 import re
-g 2167
-2168 12 import re
-g 2171
-2172 12 import re
-g 2176
-2177 12 import re
-g 2182
-2183 12 import re
-g 2188
-2189 12 import re
-g 2194
-2195 12 import re
-g 2200
-2201 12 import re
-g 2206
-2207 12 import re
-g 2210
-2211 12 import re
-g 2214
-2215 12 import re
-g 2218
-2219 12 import re
-g 2221
-2222 12 import re
-g 2224
-2225 12 import re
+1535 343 if not isinstance(other, Pattern):
+1537 344 return NotImplemented
+1544 345 if self is other:
+1547 346 return True
+1551 347 return self.flags == other.flags and type(self.pattern) is type(other.pattern) and self.pattern == other.pattern
+1578 349 def __hash__(self):
+1584 350 return hash((self.flags, self.pattern))
+1593 352 def __repr__(self):
+1599 353 return repr(self._snk_s) if self._snk_s is not None else repr(self._snk_of_b())
+1628 18 def _no_text(string, of_str):
+1632 20 if isinstance(string, str):
+1633 21 return TypeError("cannot use a bytes pattern on a string-like object")
+1638 22 if of_str and isinstance(string, (bytes, bytearray)):
+1651 23 return TypeError("cannot use a string pattern on a bytes-like object")
+1656 24 return TypeError(f"expected string or bytes-like object, got '{type(string).__name__}'")
+1663 27 def _str(string) -> str:
+1667 28 if isinstance(string, str):
+1669 29 return string
+1673 30 raise _no_text(string, True)
+1681 33 def _bytes(string) -> bytes:
+1687 34 if isinstance(string, bytes):
+1692 35 return string
+1697 36 if isinstance(string, bytearray):
+1702 37 return bytes(string)
+1707 38 raise _no_text(string, False)
+1717 41 def _group(group):
+1721 43 if isinstance(group, (int, str)):
+1722 44 return group
+1725 45 raise IndexError("no such group")
+1733 360 def compile(pattern, flags: int = 0):
+1739 361 "Compile a regular expression pattern, returning a Pattern object."
+1742 362 if isinstance(pattern, Pattern):
+1743 363 if flags:
+1745 364 raise ValueError("cannot process flags argument with a compiled pattern")
+1748 365 return pattern
+1752 366 if not isinstance(pattern, (str, bytes)):
+1761 367 raise TypeError("first argument must be string or compiled pattern")
+1764 368 bits = flags
+1766 369 key = (type(pattern), pattern, bits)
+1768 370 p = _known.get(key)
+1769 371 if p is None:
+1772 372 p = Pattern(re.compile(_str(pattern), bits), None) if isinstance(pattern, str) else Pattern(None, re.compile(_bytes(pattern), bits))
+1796 373 if len(_known) >= _MAXCACHE:
+1799 374 _known.clear()
+1803 375 if not bits & 128:   # (DEBUG)
+1806 376 _known[key] = p
+1809 377 return p
+1813 12 import re
+1818 0 
+1829 15 _END = 9223372036854775807
+1832 267 def match(self, string, pos=0, endpos=_END):
+1834 273 def fullmatch(self, string, pos=0, endpos=_END):
+1836 279 def search(self, string, pos=0, endpos=_END):
+1838 287 def finditer(self, string, pos=0, endpos=_END):
+1840 295 def findall(self, string, pos=0, endpos=_END):
+1842 356 _MAXCACHE = 512
+1844 357 _known = {}
+1850 12 import re
+g 1948
+1949 12 import re
+g 1951
+1952 12 import re
+g 1954
+1955 12 import re
+g 1957
+1958 12 import re
+g 1960
+1961 12 import re
+g 1963
+1964 12 import re
+g 1966
+1967 12 import re
+g 1969
+1970 12 import re
+g 1972
+1973 12 import re
+g 1975
+1976 12 import re
+g 1978
+1979 12 import re
+g 1981
+1982 12 import re
+g 1984
+1985 12 import re
+g 1988
+1989 12 import re
+g 1991
+1992 12 import re
+g 1994
+1995 12 import re
+g 1997
+1998 12 import re
+g 2041
+2042 12 import re
+g 2047
+2048 12 import re
+g 2050
+2051 12 import re
+g 2053
+2054 12 import re
+g 2057
+2058 12 import re
+g 2060
+2061 12 import re
+g 2064
+2065 12 import re
+g 2068
+2069 12 import re
+g 2072
+2073 12 import re
+g 2076
+2077 12 import re
+g 2080
+2081 12 import re
+g 2083
+2084 12 import re
+g 2160
+2161 12 import re
+g 2165
+2166 12 import re
+g 2168
+2169 12 import re
+g 2172
+2173 12 import re
+g 2177
+2178 12 import re
+g 2183
+2184 12 import re
+g 2189
+2190 12 import re
+g 2195
+2196 12 import re
+g 2201
+2202 12 import re
+g 2207
+2208 12 import re
+g 2211
+2212 12 import re
+g 2215
+2216 12 import re
+g 2219
+2220 12 import re
+g 2222
+2223 12 import re
+g 2225
+2226 12 import re
 file dynamic_program_parser.cppm dynamic_program_parser.py
 59 4 class Token:
 77 7 class Lexer:
@@ -4142,67 +4142,67 @@ file dynamic_program_parser.cppm dynamic_program_parser.py
 file dynamic_program_parser.impl.cpp dynamic_program_parser.py
 35 5 def __init__(self, kind, val, pos): self.kind, self.val, self.pos = kind, val, pos
 46 6 def __repr__(self): return f"Token({self.kind!r}, {self.val!r})"
-f 47 55 6 __repr__
-67 12 for m in self.RX.finditer(self.s):
-72 13 if m.lastgroup != "WS": yield Token(m.lastgroup, m.group(), m.start())
-c 61 122 11 Lexer___iter__
-136 12 for m in self.RX.finditer(self.s):
-c 126 175 11 Lexer___iter__
-209 10 def __init__(self, s): self.s = s
-215 11 def __iter__(self):
-f 216 220 11 __iter__
-223 17 def __init__(self, s): self.toks = collections.deque(Lexer(s)); self.env = {}
-f 224 236 17 __init__
-239 18 def peek(self): return self.toks[0] if self.toks else None
-f 240 253 18 peek
-256 19 def expr(self, p=0):
-270 20 t = self.toks.popleft()
-276 21 if t.val == "(": left = self.expr(); self.toks.popleft()
-284 22 elif t.val == "-": left = -self.expr(3)
-291 23 elif t.kind == "NUM": left = float(t.val) if "." in t.val else int(t.val)
-304 24 else: left = self.env.get(t.val, 0)
-318 25 while (n := self.peek()) and n.kind == "OP" and self.PREC.get(n.val, -1) > p:
-338 26 self.toks.popleft(); left = self.OPS[n.val](left, self.expr(self.PREC[n.val]))
-352 27 return left
-f 257 353 19 expr
-355 16 OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}
-f 356 362 16 <lambda>
-f 365 371 16 <lambda>
-f 374 380 16 <lambda>
-f 383 389 16 <lambda>
-392 3 import sys, re, collections, itertools, functools
-405 0 
-412 8 SPEC = [("NUM", r"\d+(\.\d+)?"), ("ID", r"[A-Za-z_]\w*"), ("OP", r"[-+*/()=]"), ("WS", r"\s+")]
-420 9 RX = re.compile("|".join(f"(?P<{n}>{p})" for n, p in SPEC))
-l 423 435
-l 436 442
-448 15 PREC = {"+": 1, "-": 1, "*": 2, "/": 2}
-456 16 OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}
-g 461
-462 16 OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}
-g 468
-469 16 OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}
-g 475
-476 16 OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}
-g 482
-483 16 OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}
-489 28 for s in ["1 + 2 * 3", "(1 + 2) * 3 - 4 / 2", "-2 * (3 + 1.5)", "10 - 3 - 2"]: print(s, "=", Parser(s).expr())
-505 29 print(list(Lexer("a = 1")))
-l 511 515
-l 516 517
-f 393 519 1 <module>
-523 3 import sys, re, collections, itertools, functools
-g 622
-623 3 import sys, re, collections, itertools, functools
-g 625
-626 3 import sys, re, collections, itertools, functools
-g 648
-649 3 import sys, re, collections, itertools, functools
-g 652
-653 3 import sys, re, collections, itertools, functools
-g 688
-689 3 import sys, re, collections, itertools, functools
-g 692
-693 3 import sys, re, collections, itertools, functools
-g 695
-696 3 import sys, re, collections, itertools, functools
+f 47 56 6 __repr__
+68 12 for m in self.RX.finditer(self.s):
+73 13 if m.lastgroup != "WS": yield Token(m.lastgroup, m.group(), m.start())
+c 62 123 11 Lexer___iter__
+137 12 for m in self.RX.finditer(self.s):
+c 127 176 11 Lexer___iter__
+210 10 def __init__(self, s): self.s = s
+216 11 def __iter__(self):
+f 217 221 11 __iter__
+224 17 def __init__(self, s): self.toks = collections.deque(Lexer(s)); self.env = {}
+f 225 238 17 __init__
+241 18 def peek(self): return self.toks[0] if self.toks else None
+f 242 255 18 peek
+258 19 def expr(self, p=0):
+273 20 t = self.toks.popleft()
+279 21 if t.val == "(": left = self.expr(); self.toks.popleft()
+287 22 elif t.val == "-": left = -self.expr(3)
+294 23 elif t.kind == "NUM": left = float(t.val) if "." in t.val else int(t.val)
+307 24 else: left = self.env.get(t.val, 0)
+321 25 while (n := self.peek()) and n.kind == "OP" and self.PREC.get(n.val, -1) > p:
+341 26 self.toks.popleft(); left = self.OPS[n.val](left, self.expr(self.PREC[n.val]))
+355 27 return left
+f 259 356 19 expr
+358 16 OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}
+f 359 366 16 <lambda>
+f 369 376 16 <lambda>
+f 379 386 16 <lambda>
+f 389 396 16 <lambda>
+399 3 import sys, re, collections, itertools, functools
+413 0 
+420 8 SPEC = [("NUM", r"\d+(\.\d+)?"), ("ID", r"[A-Za-z_]\w*"), ("OP", r"[-+*/()=]"), ("WS", r"\s+")]
+428 9 RX = re.compile("|".join(f"(?P<{n}>{p})" for n, p in SPEC))
+l 431 443
+l 444 450
+456 15 PREC = {"+": 1, "-": 1, "*": 2, "/": 2}
+464 16 OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}
+g 469
+470 16 OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}
+g 476
+477 16 OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}
+g 483
+484 16 OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}
+g 490
+491 16 OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a / b}
+497 28 for s in ["1 + 2 * 3", "(1 + 2) * 3 - 4 / 2", "-2 * (3 + 1.5)", "10 - 3 - 2"]: print(s, "=", Parser(s).expr())
+513 29 print(list(Lexer("a = 1")))
+l 519 523
+l 524 525
+f 400 527 1 <module>
+531 3 import sys, re, collections, itertools, functools
+g 630
+631 3 import sys, re, collections, itertools, functools
+g 633
+634 3 import sys, re, collections, itertools, functools
+g 656
+657 3 import sys, re, collections, itertools, functools
+g 660
+661 3 import sys, re, collections, itertools, functools
+g 696
+697 3 import sys, re, collections, itertools, functools
+g 700
+701 3 import sys, re, collections, itertools, functools
+g 703
+704 3 import sys, re, collections, itertools, functools

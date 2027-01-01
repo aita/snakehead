@@ -1647,25 +1647,25 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file dynamic_print_keywords.cppm dynamic_print_keywords.py
 file dynamic_print_keywords.impl.cpp dynamic_print_keywords.py
 26 4 def log(*a, **k): print("LOG", *a, **k)
-g 44
-45 4 def log(*a, **k): print("LOG", *a, **k)
-f 27 56 4 log
-59 3 import sys, io
-64 0 
-70 5 log(1, 2); log("a", "b", sep="-"); log("x", end="|\n"); log()
-79 6 b = io.StringIO(); log("f", file=b); log("g", file=b, sep="+", flush=True); print(repr(b.getvalue()))
-91 7 opts = {"sep": ","}; print(1, 2, **opts); print(*[3, 4], **opts, end=".\n")
-g 104
-105 7 opts = {"sep": ","}; print(1, 2, **opts); print(*[3, 4], **opts, end=".\n")
-g 126
-127 7 opts = {"sep": ","}; print(1, 2, **opts); print(*[3, 4], **opts, end=".\n")
-141 8 log("err", file=sys.stderr); log("fl", flush=True)
-149 9 try: log(1, nope=2)
-l 150 152
-153 10 except TypeError as e: print("TypeError")
-l 153 154
-156 11 p = print; p("as value", 1, sep=":")
-g 166
-167 11 p = print; p("as value", 1, sep=":")
-f 60 180 1 <module>
-184 3 import sys, io
+g 45
+46 4 def log(*a, **k): print("LOG", *a, **k)
+f 27 57 4 log
+60 3 import sys, io
+66 0 
+72 5 log(1, 2); log("a", "b", sep="-"); log("x", end="|\n"); log()
+81 6 b = io.StringIO(); log("f", file=b); log("g", file=b, sep="+", flush=True); print(repr(b.getvalue()))
+93 7 opts = {"sep": ","}; print(1, 2, **opts); print(*[3, 4], **opts, end=".\n")
+g 106
+107 7 opts = {"sep": ","}; print(1, 2, **opts); print(*[3, 4], **opts, end=".\n")
+g 128
+129 7 opts = {"sep": ","}; print(1, 2, **opts); print(*[3, 4], **opts, end=".\n")
+143 8 log("err", file=sys.stderr); log("fl", flush=True)
+151 9 try: log(1, nope=2)
+l 152 154
+155 10 except TypeError as e: print("TypeError")
+l 155 156
+158 11 p = print; p("as value", 1, sep=":")
+g 168
+169 11 p = print; p("as value", 1, sep=":")
+f 61 182 1 <module>
+186 3 import sys, io

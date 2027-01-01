@@ -32,6 +32,7 @@ Any R::go(Any d)
 {
     SNK_DEF("go", 49, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_F_1{"F"};
             SNK_ROOTS(this, d, (Any) tmp_1, (std::variant<bytes, str>) tmp_2);
     // L50: return struct.unpack(self.F, d)
@@ -53,8 +54,9 @@ Any R::go(Any d)
 // L71: def __init__(self, big):
 SNK_SMALL void Reader::init_(Any big)
 {
-    SNK_DEF("__init__", 71, void);  SNK_ROOTS(this, big);
+    SNK_DEF("__init__", 71, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, big);
     // L72: self.s = struct.Struct("<hhi")
     ::snk::struct_::Struct* struct_1 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
@@ -84,6 +86,7 @@ Int Reader::go(Any d)
 {
     SNK_DEF("go", 78, Int);
 
+    const py::call_level level_;
     // L79: a, b, c = self.s.unpack(d)
     ::snk::struct_::Struct* part_layout = this->s;
             SNK_ROOTS(this, d, part_layout, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2,
@@ -113,6 +116,7 @@ Any Reader::go2(Any d)
 {
     SNK_DEF("go2", 82, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_HEAD_1{"HEAD"};
     static constinit const py::dyn::Site site_unpack_from_1{"unpack_from"};
     // L83: return self.two.unpack(d), self.HEAD.unpack_from(d)
@@ -135,6 +139,7 @@ Int Reader::next(Any d)
 {
     SNK_DEF("next", 85, Int);
 
+    const py::call_level level_;
     // L86: x = self.s.unpack_from(d, self.at)
     ::snk::struct_::Struct* part_layout = this->s;
             SNK_ROOTS(this, d, part_layout, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2,
@@ -191,6 +196,7 @@ Any H::f(Any d)
 {
     SNK_DEF("f", 103, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_FMT_1{"FMT"};
             SNK_ROOTS(this, d, (Any) tmp_1, (std::variant<bytes, str>) tmp_2);
     // L104: return struct.unpack(self.FMT, d)
@@ -212,8 +218,9 @@ Any H::f(Any d)
 // L107: def g(cls, d):
 Any H::g(Any d)
 {
-    SNK_DEF("g", 107, Any);  SNK_ROOTS(this, d, (std::variant<bytes, str>) tmp_1);
+    SNK_DEF("g", 107, Any);
 
+    const py::call_level level_;  SNK_ROOTS(this, d, (std::variant<bytes, str>) tmp_1);
     // L108: return struct.unpack(H.FMT, d)
     SNK_REQUIRE(py::var_is_set(dynamic_struct_known::snk_h_set_Zudyncls_HZd_FMT,
             py::FaultKind::NameError, "name '_dyncls_H$_FMT' is not defined"), 108);  SNK_GC();
@@ -235,8 +242,9 @@ Any H::g(Any d)
 // L111: def h(d, fmt="<hhi"):
 Any H::h(Any d, Any fmt)
 {
-    SNK_DEF("h", 111, Any);  SNK_ROOTS(d, fmt, (std::variant<bytes, str>) tmp_1);
+    SNK_DEF("h", 111, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d, fmt, (std::variant<bytes, str>) tmp_1);
     // L112: return struct.unpack(fmt, d)
     std::variant<bytes, str> tmp_1 =
             py::dyn::to_union<std::variant<bytes, str>>(fmt, "bytes | str");
@@ -256,9 +264,10 @@ Any H::h(Any d, Any fmt)
 Any H::snk_h_ov200_h(Any d, Any fmt)
 {
     SNK_DEF("h", 111, Any);
-    SNK_ROOTS(d, fmt, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2,
-            (tuple_of<Any>) unpack_1);
 
+    const py::call_level level_;
+            SNK_ROOTS(d, fmt, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2,
+                    (tuple_of<Any>) unpack_1);
     // L112: return struct.unpack(fmt, d)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {d, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
@@ -283,9 +292,10 @@ Any H::snk_h_ov200_h(Any d, Any fmt)
 Any H::snk_h_ov250_h(Any d, Any fmt)
 {
     SNK_DEF("h", 111, Any);
-    SNK_ROOTS(d, fmt, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2,
-            (tuple_of<Any>) unpack_1);
 
+    const py::call_level level_;
+            SNK_ROOTS(d, fmt, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2,
+                    (tuple_of<Any>) unpack_1);
     // L112: return struct.unpack(fmt, d)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {d, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
@@ -310,9 +320,10 @@ Any H::snk_h_ov250_h(Any d, Any fmt)
 Any H::snk_h_ov300_h(Any d, Any fmt)
 {
     SNK_DEF("h", 111, Any);
-    SNK_ROOTS(d, fmt, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2,
-            (tuple_of<Any>) unpack_1);
 
+    const py::call_level level_;
+            SNK_ROOTS(d, fmt, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2,
+                    (tuple_of<Any>) unpack_1);
     // L112: return struct.unpack(fmt, d)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {d, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
@@ -335,9 +346,10 @@ Any H::snk_h_ov300_h(Any d, Any fmt)
 Any H::snk_h_ov350_h(Any d, Any fmt)
 {
     SNK_DEF("h", 111, Any);
-    SNK_ROOTS(d, fmt, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2,
-            (tuple_of<Any>) unpack_1);
 
+    const py::call_level level_;
+            SNK_ROOTS(d, fmt, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2,
+                    (tuple_of<Any>) unpack_1);
     // L112: return struct.unpack(fmt, d)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {d, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
@@ -358,8 +370,9 @@ Any H::snk_h_ov350_h(Any d, Any fmt)
 // L114: def named(self, name):
 Any H::named(Any name)
 {
-    SNK_DEF("named", 114, Any);  SNK_ROOTS(this, name);
+    SNK_DEF("named", 114, Any);
 
+    const py::call_level level_;  SNK_ROOTS(this, name);
     // L115: return getattr(self, name)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {py::box(this), name});
             SNK_DROP(name); SNK_CHECK(115); SNK_GC_WITH(tmp_1);
@@ -371,6 +384,7 @@ Any H::snk_h_ov200_named(Any name)
 {
     SNK_DEF("named", 114, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_FMT_1{"FMT"};  SNK_ROOTS(this);
     // L115: return getattr(self, name)
     Any tmp_1 = py::dyn::getattr(site_FMT_1, py::box(this));  SNK_CHECK(115); SNK_GC_WITH(tmp_1);
@@ -382,6 +396,7 @@ Int local(Any d)
 {
     SNK_DEF("local", 11, Int);
 
+    const py::call_level level_;
     str fmt = "<hhi";
             SNK_ROOTS(d, fmt, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2,
                     (tuple_of<Any>) unpack_1);
@@ -410,6 +425,7 @@ std::pair<Int, Int> choice(Any d, bool big)
 {
     SNK_DEF("choice", 17, std::pair<Int, Int>);
 
+    const py::call_level level_;
     str fmt = big ? str("<hhi") : str("<hhI");  SNK_GC_WITH(d, fmt);
             SNK_ROOTS(d, fmt, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2,
                     (tuple_of<Any>) unpack_1);
@@ -435,8 +451,9 @@ std::pair<Int, Int> choice(Any d, bool big)
 // L23: def mixed(d, big):
 SNK_SMALL Any mixed(Any d, bool big)
 {
-    SNK_DEF("mixed", 23, Any);  SNK_ROOTS(d, (std::variant<bytearray, bytes>) tmp_2);
+    SNK_DEF("mixed", 23, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d, (std::variant<bytearray, bytes>) tmp_2);
     // L24: return struct.unpack("<if" if big else "<hhI", d)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {d, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
@@ -455,11 +472,13 @@ SNK_SMALL Any mixed(Any d, bool big)
 Int named(Any d)
 {
     SNK_DEF("named", 27, Int);
-    SNK_ROOTS(d, (std::variant<bytes, str>) format, (Any) tmp_1,
-            (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-            (std::tuple<Int, Int, Int>) tmp_3, (Int) tmp_4, (std::variant<bytes, str>) format_1,
-            (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_2);
 
+    const py::call_level level_;
+            SNK_ROOTS(d, (std::variant<bytes, str>) format, (Any) tmp_1,
+                    (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
+                    (std::tuple<Int, Int, Int>) tmp_3, (Int) tmp_4,
+                    (std::variant<bytes, str>) format_1, (Any) tmp_5,
+                    (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_2);
     // L28: return struct.unpack(f"{E1}hhi", d)[1] + struct.unpack("%shhi" % E1, d)[0]
     std::variant<bytes, str> format =
             std::variant<bytes, str>{std::in_place_index<1>,
@@ -507,11 +526,12 @@ Int named(Any d)
 std::pair<Int, tuple_of<Int>> counts(Any d, Int n)
 {
     SNK_DEF("counts", 31, std::pair<Int, tuple_of<Int>>);
-    SNK_ROOTS(d, n, (str) value_1, (str) fmt, (Any) tmp_1, (Any) tmp_2,
-            (std::variant<bytearray, bytes>) tmp_3, (tuple_of<Any>) part_settled3, (list<Int>) comp,
-            (tuple_of<Int>) part_settled3_result, (Int) tmp_5, (str) tmp_6,
-            (std::variant<bytes, str>) format, (Any) tmp_7);
 
+    const py::call_level level_;
+            SNK_ROOTS(d, n, (str) value_1, (str) fmt, (Any) tmp_1, (Any) tmp_2,
+                    (std::variant<bytearray, bytes>) tmp_3, (tuple_of<Any>) part_settled3,
+                    (list<Int>) comp, (tuple_of<Int>) part_settled3_result, (Int) tmp_5,
+                    (str) tmp_6, (std::variant<bytes, str>) format, (Any) tmp_7);
     // L32: fmt = f"{E1}{n}H"
     str value_1 = py::format(dynamic_struct_known::E1, n, "H");
             SNK_KEEP(value_1); SNK_CHECK_GC(32);
@@ -569,6 +589,7 @@ Any again(Any d, Int k)
 {
     SNK_DEF("again", 39, Any);
 
+    const py::call_level level_;
     str fmt = "<hhi";
     if (k != 0) {
         fmt = "<ii";
@@ -592,6 +613,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_go_1{"go"};
     static constinit const py::dyn::Site site_go2_1{"go2"};
     static constinit const py::dyn::Site site_next_1{"next"};

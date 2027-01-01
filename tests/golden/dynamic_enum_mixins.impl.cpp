@@ -30,6 +30,7 @@ SNK_SMALL str S::str_()
 {
     SNK_DEF("__str__", 5, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_name_1{"_name_"};
     // L5: class S(str, Enum):
@@ -47,6 +48,7 @@ SNK_SMALL str S::format_(str spec)
 {
     SNK_DEF("__format__", 5, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L5: class S(str, Enum):
     //         OK = "ok"; BAD = "bad"
@@ -65,6 +67,7 @@ SNK_SMALL str N::str_()
 {
     SNK_DEF("__str__", 7, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_name_1{"_name_"};
     // L7: class N(int, enum.Enum):
@@ -82,6 +85,7 @@ SNK_SMALL str N::format_(str spec)
 {
     SNK_DEF("__format__", 7, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L7: class N(int, enum.Enum):
     //         ONE = 1; TWO = 2
@@ -100,6 +104,7 @@ SNK_SMALL str Color::hex()
 {
     SNK_DEF("hex", 18, str);
 
+    const py::call_level level_;
     // L18: return {1: "f00", 2: "0f0", 3: "00f"}[self.value]
     Any value_1 = value();  SNK_CHECK(18);
     Int tmp_1 = py::dyn::to_int(value_1);  SNK_CHECK(18);
@@ -110,8 +115,9 @@ SNK_SMALL str Color::hex()
 // L20: def parse(cls, s):
 SNK_SMALL Color* Color::parse(str s)
 {
-    SNK_DEF("parse", 20, Color*);  SNK_ROOTS(this, s);
+    SNK_DEF("parse", 20, Color*);
 
+    const py::call_level level_;  SNK_ROOTS(this, s);
     // L20: return cls[s.upper()]
     Any tmp_1 = py::dyn::getitem(py::box(py::type_of(this)), py::box(s.upper()));
             SNK_DROP(s); SNK_CHECK(20); SNK_GC_WITH(tmp_1);
@@ -124,6 +130,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"name"};
     static constinit const py::dyn::Site site_value_1{"value"};
     static constinit const py::dyn::Site site_upper_1{"upper"};

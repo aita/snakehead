@@ -38,6 +38,7 @@ void write(Any c, Any names, Any values, Any n)
 {
     SNK_DEF("write", 14, void);
 
+    const py::call_level level_;
     // L15: for i in range(n):
     //          setattr(c, names[i % len(names)], values[i % len(values)])
     Int i_from_1 = Int(0);
@@ -99,6 +100,7 @@ void read(Any c, Any names, Any n, Any out_)
 {
     SNK_DEF("read", 19, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     Int seen = 0;
     // L21: for i in range(n):
@@ -183,6 +185,7 @@ void main()
 {
     SNK_DEF("main", 30, void);
 
+    const py::call_level level_;
     Any names = py::dyn::unbound();
     Cell* c = py::init(py::make<Cell>());  SNK_CHECK(31);
             SNK_ROOTS((Any) names, c, (list<Any>) out_, (fn<void()>) _call4_1,

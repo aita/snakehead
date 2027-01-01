@@ -72,6 +72,7 @@ void PlainEncoder::value(Any o, Int level)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
+    const py::call_level level_;
     bytearray out_ = py::load(this->out_);
             SNK_ROOTS(this, o, level, out_, (str) value_3, (dict<str, Any>) items);
     if (py::dyn::is_str(o)) {

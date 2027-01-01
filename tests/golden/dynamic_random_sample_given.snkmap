@@ -598,34 +598,34 @@ file dynamic_random_sample_given.impl.cpp dynamic_random_sample_given.py
 59 8 yield 3
 c 29 71 5 gen
 98 11 def f(name, xs):
-102 12 try:
-104 13 print(name, len(random.sample(xs, 2)))
-l 103 108
-110 15 print(name, type(e).__name__, e)
-l 109 113
-f 99 114 11 f
-117 30 def g():
-121 31 try:
-123 32 print(random.sample(gen(), 2))
-l 122 128
-129 34 print("TypeError", e)
-l 129 130
-f 118 131 30 g
-133 26 f("map", map(str, [1, 2]))
-f 134 140 26 <lambda>
-f 143 149 26 <lambda>
-152 0 
-158 2 import random
-160 18 f("gen", gen())
-163 19 f("list", [1, 2, 3])
-166 20 f("tuple", (1, 2, 3))
-170 21 f("set", {1, 2, 3})
-175 22 f("iter", iter([1, 2]))
-179 23 f("range", range(5))
-182 24 f("str", "abc")
-184 25 f("dict", {1: 2, 3: 4})
-189 26 f("map", map(str, [1, 2]))
-195 27 f("int", 5)
-197 37 g()
-f 153 198 1 <module>
-202 0 
+103 12 try:
+105 13 print(name, len(random.sample(xs, 2)))
+l 104 109
+111 15 print(name, type(e).__name__, e)
+l 110 114
+f 99 115 11 f
+118 30 def g():
+123 31 try:
+125 32 print(random.sample(gen(), 2))
+l 124 130
+131 34 print("TypeError", e)
+l 131 132
+f 119 133 30 g
+135 26 f("map", map(str, [1, 2]))
+f 136 142 26 <lambda>
+f 145 151 26 <lambda>
+154 0 
+161 2 import random
+163 18 f("gen", gen())
+166 19 f("list", [1, 2, 3])
+169 20 f("tuple", (1, 2, 3))
+173 21 f("set", {1, 2, 3})
+178 22 f("iter", iter([1, 2]))
+182 23 f("range", range(5))
+185 24 f("str", "abc")
+187 25 f("dict", {1: 2, 3: 4})
+192 26 f("map", map(str, [1, 2]))
+198 27 f("int", 5)
+200 37 g()
+f 155 201 1 <module>
+205 0 

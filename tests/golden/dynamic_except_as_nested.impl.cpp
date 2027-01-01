@@ -26,6 +26,7 @@ void f(Int n)
 {
     SNK_DEF("f", 2, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
     Any e = py::dyn::unbound();
             SNK_ROOTS(n, (Any) e, (str) held6, (Any) tmp_1, (Any) held6_2, (str) held6_3,
@@ -112,6 +113,7 @@ void h()
 {
     SNK_DEF("h", 34, void);
 
+    const py::call_level level_;
     Any e = py::dyn::unbound();
     SNK_TRY {
         // L36: raise ValueError("a")
@@ -146,6 +148,7 @@ void k(Int n)
 {
     SNK_DEF("k", 54, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
     Any e = py::dyn::unbound();  SNK_ROOTS(n, (Any) e, (Any) tmp_1, (str) tmp_3, (Any) tmp_6);
     SNK_TRY {
@@ -207,6 +210,7 @@ void m()
 {
     SNK_DEF("m", 77, void);
 
+    const py::call_level level_;
     Any e = py::dyn::unbound();  SNK_ROOTS((Any) e);
     SNK_TRY {
         // L79: raise ValueError("outer")

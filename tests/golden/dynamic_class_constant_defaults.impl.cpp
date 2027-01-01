@@ -61,7 +61,8 @@ Any Search::go(Any xs, Any how, Any n)
     }
     static constexpr py::Function fn_{"go", snk_file_, 10};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(xs, how, n);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(xs, how, n);
     // L11: return xs[0] if how == Search.FIRST else xs[-1], how, n
     bool tmp_1 = py::dyn::eq(how, dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_FIRST);
             SNK_CHECK_GC(11);
@@ -95,6 +96,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_go_1{"go"};
     static constinit const py::dyn::Site site_go_2{"go"};
     static constinit const py::dyn::Site site_go_3{"go"};

@@ -565,74 +565,74 @@ file dynamic_enum_mixed_values.cppm dynamic_enum_mixed_values.py
 143 26 @loud
 file dynamic_enum_mixed_values.impl.cpp dynamic_enum_mixed_values.py
 24 5 class S(str, Enum):
-f 25 40 5 __str__
-f 44 60 5 __format__
-63 9 class N(int, Enum):
-f 64 81 9 __str__
-f 85 103 9 __format__
-106 27 def text(self): return self.value + "!"
-f 107 117 27 text
-120 21 class T(str, enum.Enum):
-f 121 139 21 __str__
-f 143 162 21 __format__
-165 29 class A2(int, enum.Enum):
-f 166 179 29 __str__
-f 183 197 29 __format__
-199 18 def g(self): return f(self).upper()
-f 200 208 18 g
-211 17 def loud(f):
-215 18 def g(self): return f(self).upper()
-217 19 return g
-g 221
-222 19 return g
-f 212 224 17 loud
-230 26 @loud
-f 231 247 26 text
-g 265
-266 26 @loud
-f 251 270 26 <class>T
-277 3 import enum
-291 0 
-309 5 class S(str, Enum):
-336 6 A = auto()
-347 7 B = 1
-358 8 C = "c"
-374 9 class N(int, Enum):
-379 10 A = 7
-391 11 B = auto()
-409 12 C = "3"
-421 13 D = 2.5
-435 14 E = True
-447 15 print(repr(S.A.value), repr(S.B.value), S.C, S.A == "1", len(S.B), repr(S.A), S("1"))
-475 16 print(repr(N.A.value), repr(N.B.value), N.A + 1, repr(N.C), N.C + 1, repr(N.D), N(8), len(N), N.E.name)
-511 20 K = "k"
-513 26 @loud
-527 21 class T(str, enum.Enum):
-532 22 LOW = K
-548 23 NEG = -3
-561 24 P = f"x{K}"
-578 25 Q = enum.auto() if False else "q"
-595 28 print([m.value for m in T], T.LOW.text(), T("-3").name, T.P == "xk", T.NEG.startswith("-"))
-622 29 class A2(int, enum.Enum):
-627 30 X = enum.auto(); Y = enum.auto(); Z = 10; W = enum.auto()
-694 31 print([m.value for m in A2], A2.W > A2.Z)
-f 278 710 1 <module>
-714 3 import enum
-g 797
-798 3 import enum
-g 800
-801 3 import enum
-g 837
-838 3 import enum
-g 840
-841 3 import enum
-g 885
-886 3 import enum
-g 888
-889 3 import enum
-g 891
-892 3 import enum
-g 936
-937 3 import enum
-g 939
-940 3 import enum
+f 25 41 5 __str__
+f 45 62 5 __format__
+65 9 class N(int, Enum):
+f 66 84 9 __str__
+f 88 107 9 __format__
+110 27 def text(self): return self.value + "!"
+f 111 122 27 text
+125 21 class T(str, enum.Enum):
+f 126 145 21 __str__
+f 149 169 21 __format__
+172 29 class A2(int, enum.Enum):
+f 173 187 29 __str__
+f 191 206 29 __format__
+208 18 def g(self): return f(self).upper()
+f 209 218 18 g
+221 17 def loud(f):
+226 18 def g(self): return f(self).upper()
+228 19 return g
+g 232
+233 19 return g
+f 222 235 17 loud
+241 26 @loud
+f 242 259 26 text
+g 278
+279 26 @loud
+f 263 283 26 <class>T
+290 3 import enum
+305 0 
+323 5 class S(str, Enum):
+350 6 A = auto()
+361 7 B = 1
+372 8 C = "c"
+388 9 class N(int, Enum):
+393 10 A = 7
+405 11 B = auto()
+423 12 C = "3"
+435 13 D = 2.5
+449 14 E = True
+461 15 print(repr(S.A.value), repr(S.B.value), S.C, S.A == "1", len(S.B), repr(S.A), S("1"))
+489 16 print(repr(N.A.value), repr(N.B.value), N.A + 1, repr(N.C), N.C + 1, repr(N.D), N(8), len(N), N.E.name)
+525 20 K = "k"
+527 26 @loud
+541 21 class T(str, enum.Enum):
+546 22 LOW = K
+562 23 NEG = -3
+575 24 P = f"x{K}"
+592 25 Q = enum.auto() if False else "q"
+609 28 print([m.value for m in T], T.LOW.text(), T("-3").name, T.P == "xk", T.NEG.startswith("-"))
+636 29 class A2(int, enum.Enum):
+641 30 X = enum.auto(); Y = enum.auto(); Z = 10; W = enum.auto()
+708 31 print([m.value for m in A2], A2.W > A2.Z)
+f 291 724 1 <module>
+728 3 import enum
+g 811
+812 3 import enum
+g 814
+815 3 import enum
+g 851
+852 3 import enum
+g 854
+855 3 import enum
+g 899
+900 3 import enum
+g 902
+903 3 import enum
+g 905
+906 3 import enum
+g 950
+951 3 import enum
+g 953
+954 3 import enum

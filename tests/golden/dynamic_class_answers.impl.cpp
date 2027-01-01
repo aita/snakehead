@@ -98,6 +98,7 @@ Vec* Point::operator-(Point* o)
     static constexpr py::Function fn_{"__sub__", snk_file_, 32};
     SNK_FRAME(Vec*);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L33: if o.is_point():
     //          return Vec(self.x - o.x, self.y - o.y)
@@ -337,8 +338,9 @@ SNK_SMALL bool Odd::is_point()
 // L64: def __init__(self, x, y):
 void Own::init_(Int x, Int y)
 {
-    SNK_DEF("__init__", 64, void);  SNK_ROOTS(this, x, y);
+    SNK_DEF("__init__", 64, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, x, y);
     Vec::init_(std::variant<double, Int>{std::in_place_index<1>, x},
             std::variant<double, Int>{std::in_place_index<1>, y});  SNK_GC();
     // L66: self.is_point = lambda: True
@@ -363,6 +365,7 @@ Vec* Vec::operator-(std::variant<Point*, Vec*> o)
 {
     SNK_DEF("__sub__", 12, Vec*);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_is_point_1{"is_point"};
     bool value_1;
@@ -513,8 +516,9 @@ bool Vec::is_point()
 // L20: def scale(self, k):
 Vec* Vec::scale(Optional<double> k)
 {
-    SNK_DEF("scale", 20, Vec*);  SNK_ROOTS(this, (Any) tmp_1, (std::variant<double, Int>) tmp_2);
+    SNK_DEF("scale", 20, Vec*);
 
+    const py::call_level level_;  SNK_ROOTS(this, (Any) tmp_1, (std::variant<double, Int>) tmp_2);
     // L21: return Vec(k * self.x, k * self.y)
     Any tmp_1 = py::dyn::mul(std::visit([](const auto& v) { return py::box(v); }, k),
             std::visit([](const auto& v) { return py::box(v); }, this->x));
@@ -654,6 +658,7 @@ SNK_SMALL str kind(std::variant<Point*, Vec*> a)
     static constexpr py::Function fn_{"kind", snk_file_, 73};
     SNK_FRAME(str);
     SNK_ENTER();
+    const py::call_level level_;
     static constinit const py::dyn::Site site_is_point_1{"is_point"};
     // L74: if not a.is_point():
     //          return "vector"
@@ -679,6 +684,7 @@ Optional<double> first_time(Any ts)
 {
     SNK_DEF("first_time", 79, Optional<double>);
 
+    const py::call_level level_;
     Any t;  SNK_ROOTS(ts, t, (py::dyn::Loop) loop_1);
     // L81: for t in ts:
     //          if t is not None:
@@ -755,11 +761,12 @@ Vec* lambda_closure_2::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Ray*) ray_1, (Vec*) print_arg0, (Vec*) print_arg1, (Vec*) print_arg2,
-            (Optional<double>) first_time_1, (Vec*) print_arg3, (Vec*) _sub_1, (str) _str_1,
-            (list<Any>) comp, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-            (py::shadow::ErasedWide) held, (Any) a);
 
+    const py::call_level level_;
+            SNK_ROOTS((Ray*) ray_1, (Vec*) print_arg0, (Vec*) print_arg1, (Vec*) print_arg2,
+                    (Optional<double>) first_time_1, (Vec*) print_arg3, (Vec*) _sub_1, (str) _str_1,
+                    (list<Any>) comp, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
+                    (Any) tmp_5, (py::shadow::ErasedWide) held, (Any) a);
     // L94: r = Ray(Point(1, 2.5), Point(4, 8))
 
     Ray* ray_1 = py::init_rooted(py::make<Ray>(),

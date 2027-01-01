@@ -94,8 +94,9 @@ Any through(Int x, Any acc)
 Any grown(Any xs, Any acc)
 {
     SNK_DEF_RECURSIVE("grown", 11, Any);
-    SNK_ROOTS(xs, acc, (Any) value_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
 
+    const py::call_level level_;
+            SNK_ROOTS(xs, acc, (Any) value_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
     // L11: ()
 
     bool tmp_1 = py::dyn::is_omitted(acc);  SNK_CHECK_GC(11);
@@ -141,6 +142,7 @@ bool swapped(Int x, Optional<Int> a, Optional<Int> b)
 {
     SNK_DEF_RECURSIVE("swapped", 15, bool);
 
+    const py::call_level level_;
     if (!(x != 0)) {  SNK_ROOTS(x, a, b);
         // L17: return a is b
         bool tmp_1 = py::dyn::is_same(std::visit([](const auto& v) { return py::box(v); }, a),
@@ -158,6 +160,7 @@ void main()
 {
     SNK_DEF("main", 26, void);
 
+    const py::call_level level_;
     py::stack<Walk> walk_obj;
             SNK_ROOTS((py::stack<Walk>) walk_obj, (Any) held27, (Any) held27_2, (Any) held27_3,
                     (Any) held27_4, (Any) held27_7);
@@ -185,6 +188,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<Steps> steps_obj;
     py::stack<Steps> steps_obj_1;
     recursion_defaults::snk_u_Zudyndef_grownZd_acc = py::stored_global<Any>(py::dyn::unbound());

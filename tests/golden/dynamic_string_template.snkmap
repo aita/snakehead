@@ -277,12 +277,12 @@ l 42 48
 49 6 try: return f()
 f 33 50 5 e
 52 8 def s(t, m, **k): return e(lambda: Template(t).substitute(m, **k)), e(lambda: Template(t).safe_substitute(m, **k)), Template(t).is_valid(), Template(t).get_identifiers()
-f 53 67 8 <lambda>
-f 70 84 8 <lambda>
-f 88 117 8 s
-120 3 import string, collections
-135 9 print(Template("$a ${b} $$ $a.").substitute(a=1, b="x"), string.Template("$x").substitute({"x": [1]}, y=2))
-151 10 for t in ["$a-$b", "$$a ${a}b", "x $ y", "a\nb $1", "${a", "$", "é$aé", "", "$_x1", "$A ${ a}"]: print(repr(t), s(t, {"a": 1, "b": None}), s(t, {}, a="k"))
-192 11 print(Template("$q").substitute(collections.defaultdict(int)), Template("$q").safe_substitute())
-f 121 212 1 <module>
-216 3 import string, collections
+f 53 69 8 <lambda>
+f 72 88 8 <lambda>
+f 92 121 8 s
+124 3 import string, collections
+141 9 print(Template("$a ${b} $$ $a.").substitute(a=1, b="x"), string.Template("$x").substitute({"x": [1]}, y=2))
+157 10 for t in ["$a-$b", "$$a ${a}b", "x $ y", "a\nb $1", "${a", "$", "é$aé", "", "$_x1", "$A ${ a}"]: print(repr(t), s(t, {"a": 1, "b": None}), s(t, {}, a="k"))
+198 11 print(Template("$q").substitute(collections.defaultdict(int)), Template("$q").safe_substitute())
+f 125 218 1 <module>
+222 3 import string, collections

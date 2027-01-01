@@ -98,6 +98,7 @@ Any f(Any h)
 {
     SNK_DEF("f", 33, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;
     str r;  SNK_ROOTS(h, result, r, (Any) tmp_2, (Any) tmp_3, (Int) tmp_4, (Any) tmp_5);
@@ -139,6 +140,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     // L39: for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]:
     //         print(type(h).__name__, f(h))
     Any tmp_1 = py::box(py::init(py::make<H>(), py::box(Int(1))));  SNK_GC_WITH(tmp_1);

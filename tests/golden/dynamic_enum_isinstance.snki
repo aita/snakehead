@@ -19,4 +19,4 @@ def b[T](n: T) -> bool: may raise RecursionError; noalloc
 def e(n: Any) -> bool: may raise RecursionError; noalloc
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
-cpp-interface 48196a671ddc41bb426bb31203171389
+cpp-interface cd13b13c860109590211f0c52a8ed856

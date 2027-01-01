@@ -186,6 +186,7 @@ void f(str name, Any v)
 {
     SNK_DEF("f", 6, void);
 
+    const py::call_level level_;
     list<str> r = list<str>::to_fill();
             SNK_ROOTS(name, v, r, (py::shadow::ErasedWide) held, (str) a, (str) tmp_3, (str) tmp_4);
     {
@@ -258,6 +259,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_keys_1{"keys"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
                     (fn<Iterator<Any>*(Any)>) _genexpr_22_12, (Any) tmp_6,

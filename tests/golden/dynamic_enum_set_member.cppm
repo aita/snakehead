@@ -45,8 +45,9 @@ template <class T> SNK_SMALL void put(const py::Descriptor* c, str n, T v);
 
 template <> inline void put<Int>(const py::Descriptor* c, str n, Int v)
 {
-    SNK_DEF("put", 13, void);  SNK_ROOTS(n, v);
+    SNK_DEF("put", 13, void);
 
+    const py::call_level level_;  SNK_ROOTS(n, v);
     SNK_TRY {
         py::dyn::run(py::dyn::Op(49), "setattr", {py::box(c), py::box(n), py::box(v)});
                 SNK_CHECK_GC(15);
@@ -57,8 +58,9 @@ template <> inline void put<Int>(const py::Descriptor* c, str n, Int v)
 
 template <> inline void put<Color*>(const py::Descriptor* c, str n, Color* v)
 {
-    SNK_DEF("put", 13, void);  SNK_ROOTS(n, v, (Any) snk_u, (Any) snk_u_1, (Any) tmp_1);
+    SNK_DEF("put", 13, void);
 
+    const py::call_level level_;  SNK_ROOTS(n, v, (Any) snk_u, (Any) snk_u_1, (Any) tmp_1);
     SNK_TRY {
         // L15: setattr(c, n, v)
         Any snk_u = py::box(c);  SNK_KEEP(snk_u); SNK_GC();

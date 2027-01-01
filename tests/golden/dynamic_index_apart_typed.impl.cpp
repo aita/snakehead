@@ -397,6 +397,7 @@ double picks(Rows* m, bool up)
 {
     SNK_DEF("picks", 96, double);
 
+    const py::call_level level_;
     std::int64_t k = (up ? Int(1) : Int(0)).value();
     // L98: t = sum([c * 2 for c in m[k]])
     list<Any> comp = list<Any>::to_fill();

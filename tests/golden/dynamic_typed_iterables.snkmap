@@ -1983,86 +1983,86 @@ f 45 75 14 __iter__
 c 85 114 35 <genexpr>
 c 118 149 35 <genexpr>
 187 18 def tried(f, *a):
-195 19 try:
-197 20 return f(*a)
-l 196 209
-210 22 return type(e).__name__
-l 210 212
-213 19 try:
-f 188 214 18 tried
-221 27 tried(math.fsum, xs),
-235 35 tried(math.fsum, (x for x in xs)),
-f 236 240 35 <genexpr>
-243 0 
-248 6 import math
-266 7 import os
-267 0 
-270 25 xs = [0.1] * 10
-279 27 tried(math.fsum, xs),
-g 285
-286 27 tried(math.fsum, xs),
-290 28 tried(math.fsum, tuple(xs)),
-g 296
-297 28 tried(math.fsum, tuple(xs)),
-302 29 tried(math.fsum, Up(4)),
-g 308
-309 29 tried(math.fsum, Up(4)),
-314 30 tried(math.fsum, {1.5, 2.5}),
-g 320
-321 30 tried(math.fsum, {1.5, 2.5}),
-326 26 print(
-327 27 tried(math.fsum, xs),
-328 28 tried(math.fsum, tuple(xs)),
-329 29 tried(math.fsum, Up(4)),
-330 30 tried(math.fsum, {1.5, 2.5}),
-337 33 tried(math.fsum, [1, 2.5, True]),
-g 343
-344 33 tried(math.fsum, [1, 2.5, True]),
-349 34 tried(math.fsum, []),
-g 355
-356 34 tried(math.fsum, []),
-360 35 tried(math.fsum, (x for x in xs)),
-g 366
-367 35 tried(math.fsum, (x for x in xs)),
-376 36 tried(math.fsum, range(5)),
-g 382
-383 36 tried(math.fsum, range(5)),
-389 32 print(
-390 33 tried(math.fsum, [1, 2.5, True]),
-391 34 tried(math.fsum, []),
-392 35 tried(math.fsum, (x for x in xs)),
-393 36 tried(math.fsum, range(5)),
-400 39 tried(math.fsum, [1.0, "a"]),
-g 406
-407 39 tried(math.fsum, [1.0, "a"]),
-412 40 tried(math.fsum, 5),
-g 418
-419 40 tried(math.fsum, 5),
-423 41 tried(math.fsum, [10**400]),
-g 429
-430 41 tried(math.fsum, [10**400]),
-446 42 tried(math.fsum, [2**70, 1e10]),
-g 452
-453 42 tried(math.fsum, [2**70, 1e10]),
-464 38 print(
-465 39 tried(math.fsum, [1.0, "a"]),
-466 40 tried(math.fsum, 5),
-467 41 tried(math.fsum, [10**400]),
-468 42 tried(math.fsum, [2**70, 1e10]),
-470 44 print(math.fsum(xs + [1e100, 1.0, -1e100]), xs == [0.1] * 10)
-479 45 big = [i * 0.1 for i in range(2000)]
-485 46 print(math.fsum(big), math.fsum(big))
-490 47 xs.append(3)
-493 48 print(math.fsum(xs), xs[-1], type(xs[-1]).__name__)
-509 49 print(math.gcd(*[12, 18]), math.dist([1, 2], [4.0, 6]), os.path.join(*["a", "b"]))
-523 51 bisect.bisect([1, 3, 5], 3),
-525 52 os.path.commonprefix(["abc", "abd"]),
-527 53 os.path.commonpath(("/a/b", "/a/c")),
-529 50 print(
-530 51 bisect.bisect([1, 3, 5], 3),
-531 52 os.path.commonprefix(["abc", "abd"]),
-532 53 os.path.commonpath(("/a/b", "/a/c")),
-f 244 533 1 <module>
-537 0 
-g 603
-g 607
+196 19 try:
+198 20 return f(*a)
+l 197 210
+211 22 return type(e).__name__
+l 211 213
+214 19 try:
+f 188 215 18 tried
+222 27 tried(math.fsum, xs),
+236 35 tried(math.fsum, (x for x in xs)),
+f 237 241 35 <genexpr>
+244 0 
+250 6 import math
+268 7 import os
+269 0 
+272 25 xs = [0.1] * 10
+281 27 tried(math.fsum, xs),
+g 287
+288 27 tried(math.fsum, xs),
+292 28 tried(math.fsum, tuple(xs)),
+g 298
+299 28 tried(math.fsum, tuple(xs)),
+304 29 tried(math.fsum, Up(4)),
+g 310
+311 29 tried(math.fsum, Up(4)),
+316 30 tried(math.fsum, {1.5, 2.5}),
+g 322
+323 30 tried(math.fsum, {1.5, 2.5}),
+328 26 print(
+329 27 tried(math.fsum, xs),
+330 28 tried(math.fsum, tuple(xs)),
+331 29 tried(math.fsum, Up(4)),
+332 30 tried(math.fsum, {1.5, 2.5}),
+339 33 tried(math.fsum, [1, 2.5, True]),
+g 345
+346 33 tried(math.fsum, [1, 2.5, True]),
+351 34 tried(math.fsum, []),
+g 357
+358 34 tried(math.fsum, []),
+362 35 tried(math.fsum, (x for x in xs)),
+g 368
+369 35 tried(math.fsum, (x for x in xs)),
+378 36 tried(math.fsum, range(5)),
+g 384
+385 36 tried(math.fsum, range(5)),
+391 32 print(
+392 33 tried(math.fsum, [1, 2.5, True]),
+393 34 tried(math.fsum, []),
+394 35 tried(math.fsum, (x for x in xs)),
+395 36 tried(math.fsum, range(5)),
+402 39 tried(math.fsum, [1.0, "a"]),
+g 408
+409 39 tried(math.fsum, [1.0, "a"]),
+414 40 tried(math.fsum, 5),
+g 420
+421 40 tried(math.fsum, 5),
+425 41 tried(math.fsum, [10**400]),
+g 431
+432 41 tried(math.fsum, [10**400]),
+448 42 tried(math.fsum, [2**70, 1e10]),
+g 454
+455 42 tried(math.fsum, [2**70, 1e10]),
+466 38 print(
+467 39 tried(math.fsum, [1.0, "a"]),
+468 40 tried(math.fsum, 5),
+469 41 tried(math.fsum, [10**400]),
+470 42 tried(math.fsum, [2**70, 1e10]),
+472 44 print(math.fsum(xs + [1e100, 1.0, -1e100]), xs == [0.1] * 10)
+481 45 big = [i * 0.1 for i in range(2000)]
+487 46 print(math.fsum(big), math.fsum(big))
+492 47 xs.append(3)
+495 48 print(math.fsum(xs), xs[-1], type(xs[-1]).__name__)
+511 49 print(math.gcd(*[12, 18]), math.dist([1, 2], [4.0, 6]), os.path.join(*["a", "b"]))
+525 51 bisect.bisect([1, 3, 5], 3),
+527 52 os.path.commonprefix(["abc", "abd"]),
+529 53 os.path.commonpath(("/a/b", "/a/c")),
+531 50 print(
+532 51 bisect.bisect([1, 3, 5], 3),
+533 52 os.path.commonprefix(["abc", "abd"]),
+534 53 os.path.commonpath(("/a/b", "/a/c")),
+f 245 535 1 <module>
+539 0 
+g 605
+g 609

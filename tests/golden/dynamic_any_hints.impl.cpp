@@ -38,8 +38,9 @@ SNK_SMALL void Vec::init_(Any x, std::variant<double, Int> y)
 std::variant<double, Int> Vec::dot(Vec* o)
 {
     SNK_DEF("dot", 17, std::variant<double, Int>);
-    SNK_ROOTS(this, o, (Any) tmp_1, (std::variant<double, Int>) tmp_2);
 
+    const py::call_level level_;
+            SNK_ROOTS(this, o, (Any) tmp_1, (std::variant<double, Int>) tmp_2);
     // L18: return self.x * o.x + self.y * o.y
     Any tmp_1 = py::dyn::mul(this->x, o->x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
     std::variant<double, Int> tmp_2 = py::num::mul(this->y, o->y);  SNK_KEEP(tmp_2); SNK_CHECK(18);
@@ -87,6 +88,7 @@ SNK_SMALL Vec* Vec::scaled(Int k)
     static constexpr py::Function fn_{"scaled", snk_file_, 20};
     SNK_FRAME(Vec*);
     SNK_ENTER();
+    const py::call_level level_;
     if (k == 0) {
         return nullptr;
     }
@@ -121,6 +123,7 @@ std::variant<double, Int> total(Any xs)
 {
     SNK_DEF("total", 30, std::variant<double, Int>);
 
+    const py::call_level level_;
     std::variant<double, Int> t = std::variant<double, Int>{std::in_place_index<1>, 0};
     Any x;  SNK_ROOTS(xs, t, x, (py::dyn::Loop) loop_1);
     // L32: for x in xs:

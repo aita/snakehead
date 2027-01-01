@@ -59,6 +59,7 @@ std::variant<list<str>, str> names(std::variant<list<str>, str, std::monostate> 
 {
     SNK_DEF("names", 19, std::variant<list<str>, str>);
 
+    const py::call_level level_;
     if (x == none) {
         x = std::variant<list<str>, str, std::monostate>{std::in_place_index<0>,
                 list<str>::to_fill()};
@@ -92,6 +93,7 @@ Any lambda_closure_0::operator()(Any _value)
 {
     SNK_DEF("<lambda>", 45, Any);
 
+    const py::call_level level_;
     // L45: len
     Int tmp_1 = py::dyn::len(_value);  SNK_CHECK(45); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
@@ -102,6 +104,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_append_1{"append"};
 

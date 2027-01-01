@@ -74,8 +74,10 @@ template <class T, class U> Any product(T n, U m);
 template <> inline Any product<Num*, Int>(Num* n, Int m)
 {
     SNK_DEF_RECURSIVE("product", 35, Any);
-    SNK_ROOTS(n, m, (Any) tmp_1, (Num*) _add_1, (Any) product_2, (Num*) _add_2, (Num*) _floordiv_2);
 
+    const py::call_level level_;
+            SNK_ROOTS(n, m, (Any) tmp_1, (Num*) _add_1, (Any) product_2, (Num*) _add_2,
+                    (Num*) _floordiv_2);
     // L36: if n > m:
     //          return product(m, n)
     //      elif m == 0:
@@ -127,6 +129,7 @@ template <> inline Any product<Num*, Num*>(Num* n, Num* m)
 {
     SNK_DEF_RECURSIVE("product", 35, Any);
 
+    const py::call_level level_;
     // L36: if n > m:
     //          return product(m, n)
     //      elif m == 0:
@@ -192,6 +195,7 @@ template <> inline Any product<Int, Int>(Int n, Int m)
 {
     SNK_DEF_RECURSIVE("product", 35, Any);
 
+    const py::call_level level_;
     if (n > m) {
         // L37: return product(m, n)
         Any product_1 = dynamic_recursive_of_two_types::product<Int, Int>(m, n);
@@ -217,9 +221,10 @@ template <> inline Any product<Int, Int>(Int n, Int m)
 template <> inline Any product<Int, Num*>(Int n, Num* m)
 {
     SNK_DEF_RECURSIVE("product", 35, Any);
-    SNK_ROOTS(n, m, (Any) tmp_1, (Num*) _radd_1, (Any) product_2, (Num*) _radd_2,
-            (Num*) _floordiv_2);
 
+    const py::call_level level_;
+            SNK_ROOTS(n, m, (Any) tmp_1, (Num*) _radd_1, (Any) product_2, (Num*) _radd_2,
+                    (Num*) _floordiv_2);
     // L36: if n > m:
     //          return product(m, n)
     //      elif m == 0:

@@ -80,56 +80,56 @@ f 313 365 80 total
 392 93 return x + a + b
 f 369 393 88 change
 396 96 def picks(m, up):
-400 97 k = 1 if up else 0
-402 98 t = sum([c * 2 for c in m[k]])
-414 99 return t + (m[0] if up else m[1])[0] + (m[k, 0] if up else 0.0)
-f 397 433 96 picks
-436 102 r = Rows(3, 2)
-445 103 f = Flat(3, 2)
-448 104 b = Below(3, 2)
-450 105 fill(r, 3, 2)
-451 106 fill(f, 3, 2)
-452 107 b.copy_from(r)
-453 108 swap(r, 0, 1)
-454 109 swap(b, 1, 0)
-457 110 print(total(r, 3, 2), total(f, 3, 2), total(b, 3, 2), change(r), picks(r, True), picks(b, False), f.size(), b.size(), b.first())
-475 111 print(total(r, 3, 2), r[0] is r[1], r[1][2])
-488 112 top = r[0]
-493 113 r[0] = r[1]
-499 114 r[1] = top
-503 115 e = Early()
-505 116 print(e[4], e[5, 6], e[1, 2] + 1, e.pairs, e.ones)
-513 117 try:
-515 118 print(r[7])
-l 514 518
-520 120 print(ex)
-l 519 522
-523 121 try:
-525 122 print(r[7, 0])
-l 524 528
-530 124 print(ex)
-l 529 532
-f 437 533 1 <module>
-537 102 r = Rows(3, 2)
-g 636
-637 102 r = Rows(3, 2)
-g 640
-641 102 r = Rows(3, 2)
-g 647
-648 102 r = Rows(3, 2)
-g 654
-655 102 r = Rows(3, 2)
-g 686
-687 102 r = Rows(3, 2)
-g 690
-691 102 r = Rows(3, 2)
-g 697
-698 102 r = Rows(3, 2)
-g 704
-705 102 r = Rows(3, 2)
-g 719
-720 102 r = Rows(3, 2)
-g 740
-741 102 r = Rows(3, 2)
-g 743
-744 102 r = Rows(3, 2)
+401 97 k = 1 if up else 0
+403 98 t = sum([c * 2 for c in m[k]])
+415 99 return t + (m[0] if up else m[1])[0] + (m[k, 0] if up else 0.0)
+f 397 434 96 picks
+437 102 r = Rows(3, 2)
+446 103 f = Flat(3, 2)
+449 104 b = Below(3, 2)
+451 105 fill(r, 3, 2)
+452 106 fill(f, 3, 2)
+453 107 b.copy_from(r)
+454 108 swap(r, 0, 1)
+455 109 swap(b, 1, 0)
+458 110 print(total(r, 3, 2), total(f, 3, 2), total(b, 3, 2), change(r), picks(r, True), picks(b, False), f.size(), b.size(), b.first())
+476 111 print(total(r, 3, 2), r[0] is r[1], r[1][2])
+489 112 top = r[0]
+494 113 r[0] = r[1]
+500 114 r[1] = top
+504 115 e = Early()
+506 116 print(e[4], e[5, 6], e[1, 2] + 1, e.pairs, e.ones)
+514 117 try:
+516 118 print(r[7])
+l 515 519
+521 120 print(ex)
+l 520 523
+524 121 try:
+526 122 print(r[7, 0])
+l 525 529
+531 124 print(ex)
+l 530 533
+f 438 534 1 <module>
+538 102 r = Rows(3, 2)
+g 637
+638 102 r = Rows(3, 2)
+g 641
+642 102 r = Rows(3, 2)
+g 648
+649 102 r = Rows(3, 2)
+g 655
+656 102 r = Rows(3, 2)
+g 687
+688 102 r = Rows(3, 2)
+g 691
+692 102 r = Rows(3, 2)
+g 698
+699 102 r = Rows(3, 2)
+g 705
+706 102 r = Rows(3, 2)
+g 720
+721 102 r = Rows(3, 2)
+g 741
+742 102 r = Rows(3, 2)
+g 744
+745 102 r = Rows(3, 2)

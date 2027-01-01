@@ -54,6 +54,7 @@ SNK_SMALL str MyOs2::str_()
 {
     SNK_DEF("__str__", 59, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_args_1{"args"};  SNK_ROOTS(this, (Any) tmp_1);
     // L59: return "own " + str(self.args)
@@ -78,6 +79,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 36, Any);
 
+    const py::call_level level_;
     // L36: {}["z"]
     Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(36);  SNK_ROOTS(tmp_1);
     Any tmp_2 = py::dyn::getitem(tmp_1, py::box(str("z")));

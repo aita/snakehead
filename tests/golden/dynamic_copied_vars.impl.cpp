@@ -55,6 +55,7 @@ SNK_SMALL void C::snk_u_ZuZusetstate_Zu(Any state_)
 {
     SNK_DEF("__setstate__", 15, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_update_1{"update"};  SNK_ROOTS(this, state_);
     // L16: self.__dict__.update(state)
     Any object_dict_1 = ::snk::_dyn_vars::object_dict(py::box(this));
@@ -67,6 +68,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_b_1{"b"};
     static constinit const py::dyn::Site site_a_2{"a"};

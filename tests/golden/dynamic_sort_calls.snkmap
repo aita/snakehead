@@ -655,161 +655,161 @@ f 56 92 18 choice
 95 23 def __init__(self, n):
 97 24 self.n = n
 101 26 def __lt__(self, other):
-109 27 print("lt", self.n, other.n)
-113 28 return self.n < other.n
-f 102 116 26 __lt__
-119 30 def __gt__(self, other):
-126 31 print("gt", self.n, other.n)
-130 32 return self.n > other.n
-f 120 133 30 __gt__
-136 36 def __lt__(self, other):
-152 37 return not isinstance(other, Dev) or self.n < other.n
-f 137 159 36 __lt__
-162 39 def __gt__(self, other):
-177 40 return isinstance(other, Dev) and self.n > other.n
-f 163 184 39 __gt__
-187 61 def __init__(self, name, pri):
-191 62 self.name = name
-192 63 self.pri = pri
-f 188 193 61 __init__
-196 65 def __lt__(self, other):
-227 66 if self.pri is None or other.pri is None:
-235 67 raise ValueError("no priority")
-238 68 return self.pri < other.pri
-f 197 243 65 __lt__
-246 85 def __init__(self, n):
-248 86 self.n = n
-252 88 def __lt__(self, other):
-258 89 if len(held) < 8:
-259 90 held.append(self)
-262 91 return self.n < other.n
-f 253 265 88 __lt__
-268 137 def __init__(self, n):
-270 138 self.n = n
-274 140 def __lt__(self, other):
-282 141 count[0] += 1
-288 142 if self.n == 77 and other.n > 990:
-292 143 raise ValueError("stop")
-296 144 return self.n < other.n
-f 275 300 140 __lt__
-303 43 def shown(vs):
-309 44 return " ".join(f"{type(v).__name__}{v.n}" for v in vs)
-l 312 323
-l 324 330
-f 304 332 43 shown
-335 120 def key(x):
-339 121 return x[1]
-f 336 340 120 key
-342 73 heapq.heappush(jobs, Job("new", 1))
-f 343 349 73 <lambda>
-351 77 heapq.heappop(jobs)
-f 352 358 77 <lambda>
-360 96 heapq.heappush(held, Grows(1))
-f 361 367 96 <lambda>
-369 113 print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5, xs), heapq.nsmallest(3, xs, key=lambda x: -x))
-f 370 376 113 <lambda>
-378 132 print(sorted(zs) == sorted(sorted(zs)), sorted(zs)[::50], sorted(map(str, zs))[:9])
-f 379 385 132 <lambda>
-387 147 print([c.n for c in sorted([C(z) for z in zs])][::60], count)
-f 388 395 147 <lambda>
-397 149 sorted([C(77), C(995), C(3)])
-f 398 404 149 <lambda>
-406 157 ws.sort(reverse=True)
-f 407 413 157 <lambda>
-415 159 ws.sort(key=lambda w: w.n % 10)
-421 0 
-451 5 import heapq
-452 0 
-457 47 vs = [Version(3), Dev(5), Version(1), Dev(2), Dev(4), Version(2)]
-463 48 print("sort", shown(sorted(vs)))
-468 49 print("rev", shown(sorted(vs, reverse=True)))
-473 50 print("min", min(vs).n, max(vs).n, min(vs[0], vs[1]).n, max(vs[0], vs[1]).n)
-492 51 heap = []
-495 52 for x in vs:
-503 53 heapq.heappush(heap, x)
-507 52 for x in vs:
-509 54 print("heap", shown(heap))
-513 55 print("pop", shown([heapq.heappop(heap) for _ in vs]))
-525 56 vs.sort()
-527 57 print("bisect", bisect.bisect_left(vs, Version(2)), bisect.bisect_right(vs, Dev(4)))
-537 71 jobs = [Job("root", None), Job("b", 4), Job("c", 3), Job("d", 8), Job("e", 5), Job("f", 9)]
-551 72 try:
-553 73 heapq.heappush(jobs, Job("new", 1))
-l 552 557
-559 75 print(e, [j.name for j in jobs])
-l 558 568
-569 76 try:
-570 77 heapq.heappop(jobs)
-l 570 572
-574 79 print(e, [j.name for j in jobs])
-l 573 584
-586 94 held = [Grows(n) for n in (5, 6, 7, 8)]
-599 95 try:
-601 96 heapq.heappush(held, Grows(1))
-l 600 606
-608 98 print(e, [g.n for g in held])
-l 607 618
-620 100 rng = Rng(3)
-621 101 xs = [rng.randrange(100) for _ in range(200)]
-631 102 h = []
-634 103 for x in xs:
-642 104 heapq.heappush(h, x)
-646 103 for x in xs:
-647 105 print(h[:20])
-649 106 g = list(xs)
-652 107 heapq.heapify(g)
-654 108 print(g[:20], heapq.heappushpop(g, 5), heapq.heapreplace(g, 50), g[:9])
-664 109 m = list(xs)
-667 110 heapq.heapify_max(m)
-668 111 heapq.heappush_max(m, 1000)
-671 112 print(m[:9], heapq.heappop_max(m), heapq.heapreplace_max(m, 3), heapq.heappushpop_max(m, 2), m[:9])
-684 113 print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5, xs), heapq.nsmallest(3, xs, key=lambda x: -x))
-g 703
-704 113 print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5, xs), heapq.nsmallest(3, xs, key=lambda x: -x))
-708 114 try:
-709 115 heapq.heapify(["a", 1, "b"])
-l 709 712
-714 117 print(e)
-l 713 716
-719 124 nan = float("nan")
-721 125 rng = Rng(5)
-722 126 xs = [rng.choice([1.5, nan, 2, 0.5, -3, 7.25]) for _ in range(40)]
-743 127 print(sorted(xs))
-747 128 print(sorted(xs, reverse=True))
-750 129 ys = [(i, rng.randrange(9)) for i in range(150)]
-761 130 print(sorted(ys, key=key)[:30], sorted(ys, key=key, reverse=True)[:30])
-770 131 zs = [rng.randrange(1000) for _ in range(500)]
-781 132 print(sorted(zs) == sorted(sorted(zs)), sorted(zs)[::50], sorted(map(str, zs))[:9])
-796 133 count = [0]
-799 147 print([c.n for c in sorted([C(z) for z in zs])][::60], count)
-823 148 try:
-825 149 sorted([C(77), C(995), C(3)])
-l 824 830
-832 151 print(e, count)
-l 831 834
-835 152 try:
-836 153 sorted([1, "a", 2])
-l 836 839
-841 155 print(e)
-l 840 843
-844 156 ws = [C(z) for z in zs[:80]]
-852 157 ws.sort(reverse=True)
-855 158 print([w.n for w in ws][:10], count)
-864 159 ws.sort(key=lambda w: w.n % 10)
-875 160 print([w.n for w in ws][:10], count)
-f 422 885 1 <module>
-889 0 
-g 1000
-g 1004
-g 1008
-g 1035
-g 1039
-g 1042
-g 1060
-g 1063
-g 1085
-g 1090
-g 1113
-g 1117
-g 1139
-g 1143
+110 27 print("lt", self.n, other.n)
+114 28 return self.n < other.n
+f 102 117 26 __lt__
+120 30 def __gt__(self, other):
+128 31 print("gt", self.n, other.n)
+132 32 return self.n > other.n
+f 121 135 30 __gt__
+138 36 def __lt__(self, other):
+155 37 return not isinstance(other, Dev) or self.n < other.n
+f 139 162 36 __lt__
+165 39 def __gt__(self, other):
+181 40 return isinstance(other, Dev) and self.n > other.n
+f 166 188 39 __gt__
+191 61 def __init__(self, name, pri):
+195 62 self.name = name
+196 63 self.pri = pri
+f 192 197 61 __init__
+200 65 def __lt__(self, other):
+232 66 if self.pri is None or other.pri is None:
+240 67 raise ValueError("no priority")
+243 68 return self.pri < other.pri
+f 201 248 65 __lt__
+251 85 def __init__(self, n):
+253 86 self.n = n
+257 88 def __lt__(self, other):
+264 89 if len(held) < 8:
+265 90 held.append(self)
+268 91 return self.n < other.n
+f 258 271 88 __lt__
+274 137 def __init__(self, n):
+276 138 self.n = n
+280 140 def __lt__(self, other):
+289 141 count[0] += 1
+295 142 if self.n == 77 and other.n > 990:
+299 143 raise ValueError("stop")
+303 144 return self.n < other.n
+f 281 307 140 __lt__
+310 43 def shown(vs):
+317 44 return " ".join(f"{type(v).__name__}{v.n}" for v in vs)
+l 320 331
+l 332 338
+f 311 340 43 shown
+343 120 def key(x):
+347 121 return x[1]
+f 344 348 120 key
+350 73 heapq.heappush(jobs, Job("new", 1))
+f 351 357 73 <lambda>
+359 77 heapq.heappop(jobs)
+f 360 366 77 <lambda>
+368 96 heapq.heappush(held, Grows(1))
+f 369 375 96 <lambda>
+377 113 print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5, xs), heapq.nsmallest(3, xs, key=lambda x: -x))
+f 378 385 113 <lambda>
+387 132 print(sorted(zs) == sorted(sorted(zs)), sorted(zs)[::50], sorted(map(str, zs))[:9])
+f 388 394 132 <lambda>
+396 147 print([c.n for c in sorted([C(z) for z in zs])][::60], count)
+f 397 404 147 <lambda>
+406 149 sorted([C(77), C(995), C(3)])
+f 407 413 149 <lambda>
+415 157 ws.sort(reverse=True)
+f 416 422 157 <lambda>
+424 159 ws.sort(key=lambda w: w.n % 10)
+430 0 
+461 5 import heapq
+462 0 
+467 47 vs = [Version(3), Dev(5), Version(1), Dev(2), Dev(4), Version(2)]
+473 48 print("sort", shown(sorted(vs)))
+478 49 print("rev", shown(sorted(vs, reverse=True)))
+483 50 print("min", min(vs).n, max(vs).n, min(vs[0], vs[1]).n, max(vs[0], vs[1]).n)
+502 51 heap = []
+505 52 for x in vs:
+513 53 heapq.heappush(heap, x)
+517 52 for x in vs:
+519 54 print("heap", shown(heap))
+523 55 print("pop", shown([heapq.heappop(heap) for _ in vs]))
+535 56 vs.sort()
+537 57 print("bisect", bisect.bisect_left(vs, Version(2)), bisect.bisect_right(vs, Dev(4)))
+547 71 jobs = [Job("root", None), Job("b", 4), Job("c", 3), Job("d", 8), Job("e", 5), Job("f", 9)]
+561 72 try:
+563 73 heapq.heappush(jobs, Job("new", 1))
+l 562 567
+569 75 print(e, [j.name for j in jobs])
+l 568 578
+579 76 try:
+580 77 heapq.heappop(jobs)
+l 580 582
+584 79 print(e, [j.name for j in jobs])
+l 583 594
+596 94 held = [Grows(n) for n in (5, 6, 7, 8)]
+609 95 try:
+611 96 heapq.heappush(held, Grows(1))
+l 610 616
+618 98 print(e, [g.n for g in held])
+l 617 628
+630 100 rng = Rng(3)
+631 101 xs = [rng.randrange(100) for _ in range(200)]
+641 102 h = []
+644 103 for x in xs:
+652 104 heapq.heappush(h, x)
+656 103 for x in xs:
+657 105 print(h[:20])
+659 106 g = list(xs)
+662 107 heapq.heapify(g)
+664 108 print(g[:20], heapq.heappushpop(g, 5), heapq.heapreplace(g, 50), g[:9])
+674 109 m = list(xs)
+677 110 heapq.heapify_max(m)
+678 111 heapq.heappush_max(m, 1000)
+681 112 print(m[:9], heapq.heappop_max(m), heapq.heapreplace_max(m, 3), heapq.heappushpop_max(m, 2), m[:9])
+694 113 print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5, xs), heapq.nsmallest(3, xs, key=lambda x: -x))
+g 713
+714 113 print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5, xs), heapq.nsmallest(3, xs, key=lambda x: -x))
+718 114 try:
+719 115 heapq.heapify(["a", 1, "b"])
+l 719 722
+724 117 print(e)
+l 723 726
+729 124 nan = float("nan")
+731 125 rng = Rng(5)
+732 126 xs = [rng.choice([1.5, nan, 2, 0.5, -3, 7.25]) for _ in range(40)]
+753 127 print(sorted(xs))
+757 128 print(sorted(xs, reverse=True))
+760 129 ys = [(i, rng.randrange(9)) for i in range(150)]
+771 130 print(sorted(ys, key=key)[:30], sorted(ys, key=key, reverse=True)[:30])
+780 131 zs = [rng.randrange(1000) for _ in range(500)]
+791 132 print(sorted(zs) == sorted(sorted(zs)), sorted(zs)[::50], sorted(map(str, zs))[:9])
+806 133 count = [0]
+809 147 print([c.n for c in sorted([C(z) for z in zs])][::60], count)
+833 148 try:
+835 149 sorted([C(77), C(995), C(3)])
+l 834 840
+842 151 print(e, count)
+l 841 844
+845 152 try:
+846 153 sorted([1, "a", 2])
+l 846 849
+851 155 print(e)
+l 850 853
+854 156 ws = [C(z) for z in zs[:80]]
+862 157 ws.sort(reverse=True)
+865 158 print([w.n for w in ws][:10], count)
+874 159 ws.sort(key=lambda w: w.n % 10)
+885 160 print([w.n for w in ws][:10], count)
+f 431 895 1 <module>
+899 0 
+g 1010
+g 1014
+g 1018
+g 1045
+g 1049
+g 1052
+g 1070
+g 1073
+g 1095
+g 1100
+g 1123
+g 1127
+g 1149
+g 1153

@@ -64,6 +64,7 @@ SNK_SMALL bool V::eq_(Any o)
     static constexpr py::Function fn_{"__eq__", snk_file_, 34};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_v_1{"v"};
     // L34: return self.v == o.v
@@ -96,6 +97,7 @@ SNK_SMALL bool V::snk_u_ZuZugt_Zu(Any o)
     static constexpr py::Function fn_{"__gt__", snk_file_, 35};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     static constinit const py::dyn::Site site_v_1{"v"};
     // L35: return self.v > o.v
     Any snk_u = this->v;  SNK_ROOTS(o, snk_u);
@@ -110,6 +112,7 @@ bool V::snk_u_ZuZult_Zu(Any other)
 {
     SNK_DEF("__lt__", 32, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L32: class V:
     //          def __init__(self, v): self.v = v
@@ -156,6 +159,7 @@ bool V::snk_u_ZuZuge_Zu(Any other)
 {
     SNK_DEF("__ge__", 32, bool);
 
+    const py::call_level level_;
     // L32: class V:
     //          def __init__(self, v): self.v = v
     //          def __eq__(self, o): return self.v == o.v
@@ -204,6 +208,7 @@ bool V::snk_u_ZuZule_Zu(Any other)
 {
     SNK_DEF("__le__", 32, bool);
 
+    const py::call_level level_;
     // L32: class V:
     //          def __init__(self, v): self.v = v
     //          def __eq__(self, o): return self.v == o.v
@@ -256,8 +261,9 @@ SNK_SMALL Int Sq::area()
 // L46: def __getattr__(self, n):
 SNK_SMALL Any P::snk_u_ZuZugetattr_Zu(Any n)
 {
-    SNK_DEF("__getattr__", 46, Any);  SNK_ROOTS(n);
+    SNK_DEF("__getattr__", 46, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n);
     // L46: return "got " + n
     Any tmp_1 = py::dyn::add(py::box(str("got ")), n);  SNK_CHECK(46); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -266,8 +272,9 @@ SNK_SMALL Any P::snk_u_ZuZugetattr_Zu(Any n)
 // L50: def __getattr__(self, n):
 SNK_SMALL Any snk_u_OuterZpP::snk_u_ZuZugetattr_Zu(Any n)
 {
-    SNK_DEF("__getattr__", 50, Any);  SNK_ROOTS(n);
+    SNK_DEF("__getattr__", 50, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n);
     // L50: return "inner " + n
     Any tmp_1 = py::dyn::add(py::box(str("inner ")), n);  SNK_CHECK(50); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -278,6 +285,7 @@ SNK_SMALL str snk_u_OuterZpE::str_()
 {
     SNK_DEF("__str__", 51, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_name_1{"_name_"};
     // L51: class E(str, en.Enum):
@@ -295,6 +303,7 @@ SNK_SMALL str snk_u_OuterZpE::format_(str spec)
 {
     SNK_DEF("__format__", 51, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L51: class E(str, en.Enum):
     //          A = "a"
@@ -348,6 +357,7 @@ Any Seq::snk_u_ZuZugetitem_Zu(Any i)
     static constexpr py::Function fn_{"__getitem__", snk_file_, 56};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     // L56: return ("slice", i.start, i.stop, i.step) if isinstance(i, slice) else self.xs[i]
     Any value_1;  SNK_ROOTS(this, i, (Any) value_1, (Any) tmp_1, (Any) tmp_3, (Any) tmp_5);
     if (py::any_is_object<::snk::_dyn_slice::slice>(i)) {
@@ -392,6 +402,7 @@ Any CC::v()
 {
     SNK_DEF("v", 91, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_snk_cached_v_1{"_snk_cached_v"};
     static constinit const py::dyn::Site site_snk_cached_v_2{"_snk_cached_v"};
     static constinit const py::dyn::Site site_snk_cached_v_3{"_snk_cached_v"};
@@ -417,6 +428,7 @@ SNK_SMALL void CC::snk_h_set_v(Any value)
 {
     SNK_DEF("v", 91, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_snk_cached_v_1{"_snk_cached_v"};
             SNK_ROOTS(this, value);
     py::dyn::setattr(site_snk_cached_v_1, py::box(this), value);  SNK_CHECK_GC(91);
@@ -427,6 +439,7 @@ SNK_SMALL str E2::str_()
 {
     SNK_DEF("__str__", 94, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_name_1{"_name_"};
     // L94: class E2(int, en.Enum):
@@ -444,6 +457,7 @@ SNK_SMALL str E2::format_(str spec)
 {
     SNK_DEF("__format__", 94, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L94: class E2(int, en.Enum):
     //          ONE = 1
@@ -496,6 +510,7 @@ Any _decorated_inner_closure_2::operator()(tuple_of<Any> _dyn_a, py::dict<str, A
 {
     SNK_DEF("inner", 18, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, _dyn_k, a);
     Any k = py::box(_dyn_k);  SNK_GC_WITH(_dyn_a, _dyn_k, a, k);  SNK_ROOTS(_dyn_a, _dyn_k, a, k);
     // L19: return f(*a, **k)
@@ -509,6 +524,7 @@ Any deco(Any f)
 {
     SNK_DEF("deco", 17, Any);
 
+    const py::call_level level_;
     Any inner = py::dyn::unbound();
     fn<Any(tuple_of<Any>, py::dict<str, Any>)> _decorated_inner = _decorated_inner_closure_2{f};
             SNK_ROOTS(f, inner, _decorated_inner, (Any) wraps_1);
@@ -535,6 +551,7 @@ Any snk_u_Zudecorated_innerZd_2_closure_3::operator()(tuple_of<Any> _dyn_a,
 {
     SNK_DEF("inner", 22, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, _dyn_k, a);
     Any k = py::box(_dyn_k);  SNK_GC_WITH(_dyn_a, _dyn_k, a, k);  SNK_ROOTS(_dyn_a, _dyn_k, a, k);
     // L23: return f(*a, **k)
@@ -548,6 +565,7 @@ Any deco2(Any f)
 {
     SNK_DEF("deco2", 21, Any);
 
+    const py::call_level level_;
     Any inner = py::dyn::unbound();
     fn<Any(tuple_of<Any>, py::dict<str, Any>)> snk_u_Zudecorated_innerZd_2 =
             snk_u_Zudecorated_innerZd_2_closure_3{f};
@@ -595,7 +613,8 @@ SNK_SMALL Any _decorated_named(Any a, Any b)
     }
     static constexpr py::Function fn_{"named", snk_file_, 25};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(a, b);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(a, b);
     // L29: return a + b
     Any tmp_1 = py::dyn::add(a, b);  SNK_CHECK(29); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -612,6 +631,7 @@ SNK_SMALL void pr(tuple_of<Int> a, py::dict<str, Any> _dyn_k)
 {
     SNK_DEF("pr", 59, void);
 
+    const py::call_level level_;
     Any k = py::box(_dyn_k);  SNK_GC_WITH(a, _dyn_k, k);
             SNK_ROOTS(a, _dyn_k, k, (Any) tmp_1, (Any) tmp_3);
     // L59: print(*a, **k)
@@ -644,6 +664,7 @@ void g(const py::Descriptor* n)
 {
     SNK_DEF("g", 61, void);
 
+    const py::call_level level_;
     Any e = py::dyn::unbound();
     e = py::box(Int(1));  SNK_GC_WITH(e);  SNK_ROOTS(e);
     SNK_TRY {
@@ -686,6 +707,7 @@ Any mm(Any x)
 {
     SNK_DEF("mm", 71, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_a_2{"a"};
     static constinit const py::dyn::Site site_b_1{"b"};
@@ -790,6 +812,7 @@ SNK_SMALL Any dict(tuple_of<Any> _dyn_a, py::dict<str, Any> _dyn_k)
 {
     SNK_DEF("dict", 89, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, _dyn_k, a);
     Any k = py::box(_dyn_k);  SNK_GC_WITH(_dyn_a, _dyn_k, a, k);
     // L89: return {}
@@ -812,6 +835,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     py::stack<Sq> sq_obj;
     static constinit const py::dyn::Site site_zip_1{"zip"};

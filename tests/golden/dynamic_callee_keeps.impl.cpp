@@ -81,6 +81,7 @@ str Node::alone()
 {
     SNK_DEF("alone", 27, str);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS(this, (str) tmp_1);
     py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK_GC(28);
     dynamic_callee_keeps::churn(40);  SNK_CHECK(29);
@@ -96,6 +97,7 @@ Any Node::swap(Any other)
 {
     SNK_DEF("swap", 32, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_clear_1{"clear"};
     static constinit const py::dyn::Site site_name_1{"name"};
     static constinit const py::dyn::Site site_name_2{"name"};  SNK_ROOTS(this, other, (Any) snk_u);
@@ -120,6 +122,7 @@ Any Node::many(Any first, tuple_of<Any> _dyn_rest, Any last, dict<str, Any> _dyn
 {
     SNK_DEF("many", 39, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_clear_1{"clear"};
     static constinit const py::dyn::Site site_name_1{"name"};
     static constinit const py::dyn::Site site_name_2{"name"};
@@ -172,6 +175,7 @@ Any Node::defaulted(Node* a, Any b, Any c)
 {
     SNK_DEF("defaulted", 44, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS(this, a, b, c);
     py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK_GC(45);
     dynamic_callee_keeps::churn(40);  SNK_CHECK(46);
@@ -183,6 +187,7 @@ Any Node::snk_u_ZuZucall_Zu(Any x)
 {
     SNK_DEF("__call__", 49, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_clear_1{"clear"};
     static constinit const py::dyn::Site site_name_1{"name"};  SNK_ROOTS(this, x, (Any) snk_u);
     py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK_GC(50);
@@ -247,6 +252,7 @@ Any run_closure_0::operator()(Any x, Any y)
 {
     SNK_DEF("run", 59, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_clear_1{"clear"};
     static constinit const py::dyn::Site site_name_1{"name"};
             SNK_ROOTS(x, y, (Any) snk_u, (Any) tmp_3, (str) tmp_4);
@@ -270,6 +276,7 @@ Any closure(str name)
 {
     SNK_DEF("closure", 55, Any);
 
+    const py::call_level level_;
     list<Any> words{py::box(name + "?"), py::box(list<Any>{py::box(name)})};
             SNK_GC_WITH(name, words);
             SNK_ROOTS(name, words, (Node*) node, (fn<Any(Any, Any)>) run);
@@ -294,6 +301,7 @@ Any run_closure_1::operator()(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw)
 {
     SNK_DEF("run", 70, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_clear_1{"clear"};
     static constinit const py::dyn::Site site_name_1{"name"};
     static constinit const py::dyn::Site site_name_2{"name"};
@@ -339,8 +347,9 @@ Any run_closure_1::operator()(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw)
 Any keeper(str name)
 {
     SNK_DEF("keeper", 67, Any);
-    SNK_ROOTS(name, (Node*) node, (fn<Any(tuple_of<Any>, dict<str, Any>)>) run);
 
+    const py::call_level level_;
+            SNK_ROOTS(name, (Node*) node, (fn<Any(tuple_of<Any>, dict<str, Any>)>) run);
     Node* node = py::init_rooted(py::make<Node>(), name);  SNK_KEEP(node); SNK_CHECK(68);
 
     fn<Any(tuple_of<Any>, dict<str, Any>)> run = run_closure_1{node};  SNK_KEEP(run);
@@ -397,6 +406,7 @@ void run_closure_3::operator()(Any x)
 {
     SNK_DEF("run", 113, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_clear_1{"clear"};
     static constinit const py::dyn::Site site_name_1{"name"};  SNK_ROOTS(x, (Any) snk_u);
     py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK_GC(114);
@@ -412,8 +422,9 @@ void run_closure_3::operator()(Any x)
 // L110: def raises(name):
 Any raises(str name)
 {
-    SNK_DEF("raises", 110, Any);  SNK_ROOTS(name, (Node*) node, (fn<void(Any)>) run);
+    SNK_DEF("raises", 110, Any);
 
+    const py::call_level level_;  SNK_ROOTS(name, (Node*) node, (fn<void(Any)>) run);
     Node* node = py::init_rooted(py::make<Node>(), name);  SNK_KEEP(node); SNK_CHECK(111);
 
     fn<void(Any)> run = run_closure_3{node};  SNK_KEEP(run);
@@ -451,6 +462,7 @@ void main()
 {
     SNK_DEF("main", 121, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_alone_1{"alone"};
     static constinit const py::dyn::Site site_swap_1{"swap"};
     static constinit const py::dyn::Site site_swap_2{"swap"};
@@ -802,6 +814,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_callee_keeps::box = py::stored_global<Any>(py::dyn::unbound());
 
     // L7: box = {}

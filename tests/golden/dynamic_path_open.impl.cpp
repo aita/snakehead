@@ -31,6 +31,7 @@ void go(Any p)
 {
     SNK_DEF("go", 7, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_open_1{"open"};
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_write_1{"write"};

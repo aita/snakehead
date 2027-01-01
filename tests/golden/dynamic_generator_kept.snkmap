@@ -21,29 +21,29 @@ f 93 99 10 keeper
 107 28 for x in map(str, k.keeper()):
 f 108 114 28 <lambda>
 117 0 
-124 20 k = ident(K())
-139 21 for x in k.keeper():
-149 22 if x == 8:
-152 23 break
-155 21 for x in k.keeper():
-157 24 print(list(k.kept))
-168 25 k = ident(K())
-171 26 print(any(x == 8 for x in k.keeper()), list(k.kept))
-194 27 k = ident(K())
-199 28 for x in map(str, k.keeper()):
-215 29 if x == "8":
-218 30 break
-223 31 print(list(k.kept))
-234 32 k = ident(K())
-236 33 for i, x in enumerate(k.keeper()):
-256 34 if i == 1:
-258 35 break
-263 36 print(list(k.kept))
-274 37 k = ident(K())
-279 38 for x, y in zip(k.keeper(), [1, 2]):
-297 40 print(list(k.kept))
-f 118 308 1 <module>
-312 0 
-g 369
-g 372
-g 375
+125 20 k = ident(K())
+140 21 for x in k.keeper():
+150 22 if x == 8:
+153 23 break
+156 21 for x in k.keeper():
+158 24 print(list(k.kept))
+169 25 k = ident(K())
+172 26 print(any(x == 8 for x in k.keeper()), list(k.kept))
+195 27 k = ident(K())
+200 28 for x in map(str, k.keeper()):
+216 29 if x == "8":
+219 30 break
+224 31 print(list(k.kept))
+235 32 k = ident(K())
+237 33 for i, x in enumerate(k.keeper()):
+257 34 if i == 1:
+259 35 break
+264 36 print(list(k.kept))
+275 37 k = ident(K())
+280 38 for x, y in zip(k.keeper(), [1, 2]):
+298 40 print(list(k.kept))
+f 118 309 1 <module>
+313 0 
+g 370
+g 373
+g 376

@@ -53,7 +53,7 @@ types: `-> Iterator[int]` is `Generator<snakehead::Int, snakehead::NoneType, sna
 base holds `state` (0 before it starts, -1 when finished, `snakehead::running_state` while it
 runs), `sent` (an `S | None`), `returned` and `exc_`, the exception it handles across its
 suspensions; `Iterator[Y]` values are `snakehead::Iterator<Y>*`, its base, and `Generator[Y, S,
-R]` values `snakehead::Generator<Y, S, R>*`. `snk_h_next(out)` counts the depth, then
+R]` values `snakehead::Generator<Y, S, R>*`. `snk_h_next(out)` tests the stack, then
 `snakehead::resuming` (its `exc_` becomes the one being handled), runs the machine
 `snk_h_step(out)` (whose first case raises ValueError, "generator already executing", for a
 generator resumed while it runs), and `snakehead::suspending(this, ...)` puts the caller's
@@ -121,7 +121,7 @@ those above the entry's are marked finished (`finish_running` in `errors.cpp`).
   that makes the generator function `Class_items(self, ...)`, emitted with the generators; the
   method itself is ordinary (virtual when overridden), defined out of line after the
   generators. A loop over a method no subclass overrides makes the generator directly.
-- **Recursion through a generator**: every resumption counts its depth in `next()`
+- **Recursion through a generator**: every resumption tests the stack in `next()`
   (`snakehead::resume()` and an `activation`, C1 part 4; an inner generator's next() is
   called from the outer one's). Generators are emitted
   so that one making another comes after it. Of generators that make each other, the one

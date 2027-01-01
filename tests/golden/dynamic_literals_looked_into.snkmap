@@ -10,109 +10,109 @@ file dynamic_literals_looked_into.impl.cpp dynamic_literals_looked_into.py
 34 9 self.equal = equal
 f 30 35 7 __init__
 38 11 def __hash__(self):
-43 12 print("hash", end=" ")
-45 13 return hash(self.h)
-f 39 49 11 __hash__
-52 15 def __eq__(self, other):
-58 16 print("eq", repr(other), end=" ")
-61 17 return self.equal
-f 53 62 15 __eq__
-65 21 def __eq__(self, other):
-67 22 return True
-71 26 def __hash__(self):
-76 27 raise ValueError("no hash today")
-f 72 77 26 __hash__
-80 30 def in_set(x):
-85 31 return x in {"if", "for", 3}
-f 81 87 30 in_set
-90 34 def in_list(x):
-95 35 return x in ["if", "for", 3]
-f 91 97 34 in_list
-100 38 def not_in_list(x):
-105 39 return x not in ["IF", 3, -4]
-f 101 109 38 not_in_list
-112 42 def in_dict(x):
-117 43 return x in {"n": 1, "e": "x", 7: None}
-f 113 119 42 in_dict
-122 46 def item(x):
-127 47 return {"n": 1, "e": "x", 7: None, "f": 2.5, "t": True}[x]
-f 123 130 46 item
-133 50 def get(x):
-138 51 return {"n": 1, "e": "x", 7: None}.get(x)
-f 134 144 50 get
-147 54 def get_or(x, y):
-152 55 return {"n": 1, "e": "x", 7: None}.get(x, y)
-f 148 155 54 get_or
-158 58 def attempt(f, *args):
-166 59 try:
-168 60 return repr(f(*args))
-l 167 175
-177 62 return type(e).__name__ + ": " + str(e)
-l 176 180
-181 59 try:
-f 159 182 58 attempt
-184 79 def note(x):
-188 80 log.append(x)
-190 81 return x
-f 185 191 79 note
-194 78 def order(log):
-204 79 def note(x):
-207 83 a = note("n") in {"n", "m"}
-210 84 b = {"n": 1}.get(note("q"), note("other"))
-220 85 c = {"n": 1, "z": "end"}[note("z")]
-225 86 return a, b, c, log
-f 195 226 78 order
-229 0 
-242 65 values = ["if", "n", "e", 3, 7, 3.0, 7.0, True, None, "", "for", 10**30, (1, 2), b"if", float("nan"), -4]
-285 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
-g 291
-292 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
-g 299
-300 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
-g 307
-308 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
-g 315
-316 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
-g 323
-324 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
-g 333
-334 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
-344 67 print(f.__name__, [attempt(f, v) for v in values])
-362 68 print([attempt(get_or, v, v) for v in values])
-g 373
-374 68 print([attempt(get_or, v, v) for v in values])
-384 69 for bad in ([1], {}, NoHash(), Broken()):
-399 70 print([attempt(f, bad).replace("__main__.", "") for f in (in_set, in_dict, item, get)])
-g 406
-407 70 print([attempt(f, bad).replace("__main__.", "") for f in (in_set, in_dict, item, get)])
-g 414
-415 70 print([attempt(f, bad).replace("__main__.", "") for f in (in_set, in_dict, item, get)])
-g 422
-423 70 print([attempt(f, bad).replace("__main__.", "") for f in (in_set, in_dict, item, get)])
-g 433
-434 70 print([attempt(f, bad).replace("__main__.", "") for f in (in_set, in_dict, item, get)])
-451 71 print(attempt(in_list, [1]), attempt(in_list, Broken()))
-g 457
-458 71 print(attempt(in_list, [1]), attempt(in_list, Broken()))
-g 468
-469 71 print(attempt(in_list, [1]), attempt(in_list, Broken()))
-477 72 for loud in (Loud(3, True), Loud(3, False), Loud("n", True), Loud("other", True)):
-493 73 for f in (in_set, in_list, in_dict, get):
-g 499
-500 73 for f in (in_set, in_list, in_dict, get):
-g 507
-508 73 for f in (in_set, in_list, in_dict, get):
-g 515
-516 73 for f in (in_set, in_list, in_dict, get):
-g 526
-527 73 for f in (in_set, in_list, in_dict, get):
-537 74 print(f.__name__, attempt(f, loud))
-554 75 print(get_or("missing", [1, 2]), get_or("missing", y=None), get_or("e", [1]))
-565 89 print(order([]))
-f 230 568 1 <module>
-572 0 
-g 645
-g 650
-g 653
-g 670
+44 12 print("hash", end=" ")
+46 13 return hash(self.h)
+f 39 50 11 __hash__
+53 15 def __eq__(self, other):
+60 16 print("eq", repr(other), end=" ")
+63 17 return self.equal
+f 54 64 15 __eq__
+67 21 def __eq__(self, other):
+69 22 return True
+73 26 def __hash__(self):
+78 27 raise ValueError("no hash today")
+f 74 79 26 __hash__
+82 30 def in_set(x):
+88 31 return x in {"if", "for", 3}
+f 83 90 30 in_set
+93 34 def in_list(x):
+99 35 return x in ["if", "for", 3]
+f 94 101 34 in_list
+104 38 def not_in_list(x):
+110 39 return x not in ["IF", 3, -4]
+f 105 114 38 not_in_list
+117 42 def in_dict(x):
+123 43 return x in {"n": 1, "e": "x", 7: None}
+f 118 125 42 in_dict
+128 46 def item(x):
+134 47 return {"n": 1, "e": "x", 7: None, "f": 2.5, "t": True}[x]
+f 129 137 46 item
+140 50 def get(x):
+146 51 return {"n": 1, "e": "x", 7: None}.get(x)
+f 141 152 50 get
+155 54 def get_or(x, y):
+161 55 return {"n": 1, "e": "x", 7: None}.get(x, y)
+f 156 164 54 get_or
+167 58 def attempt(f, *args):
+176 59 try:
+178 60 return repr(f(*args))
+l 177 185
+187 62 return type(e).__name__ + ": " + str(e)
+l 186 190
+191 59 try:
+f 168 192 58 attempt
+194 79 def note(x):
+199 80 log.append(x)
+201 81 return x
+f 195 202 79 note
+205 78 def order(log):
+216 79 def note(x):
+219 83 a = note("n") in {"n", "m"}
+222 84 b = {"n": 1}.get(note("q"), note("other"))
+232 85 c = {"n": 1, "z": "end"}[note("z")]
+237 86 return a, b, c, log
+f 206 238 78 order
+241 0 
+255 65 values = ["if", "n", "e", 3, 7, 3.0, 7.0, True, None, "", "for", 10**30, (1, 2), b"if", float("nan"), -4]
+298 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
+g 304
+305 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
+g 312
+313 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
+g 320
+321 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
+g 328
+329 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
+g 336
+337 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
+g 346
+347 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
+357 67 print(f.__name__, [attempt(f, v) for v in values])
+375 68 print([attempt(get_or, v, v) for v in values])
+g 386
+387 68 print([attempt(get_or, v, v) for v in values])
+397 69 for bad in ([1], {}, NoHash(), Broken()):
+412 70 print([attempt(f, bad).replace("__main__.", "") for f in (in_set, in_dict, item, get)])
+g 419
+420 70 print([attempt(f, bad).replace("__main__.", "") for f in (in_set, in_dict, item, get)])
+g 427
+428 70 print([attempt(f, bad).replace("__main__.", "") for f in (in_set, in_dict, item, get)])
+g 435
+436 70 print([attempt(f, bad).replace("__main__.", "") for f in (in_set, in_dict, item, get)])
+g 446
+447 70 print([attempt(f, bad).replace("__main__.", "") for f in (in_set, in_dict, item, get)])
+464 71 print(attempt(in_list, [1]), attempt(in_list, Broken()))
+g 470
+471 71 print(attempt(in_list, [1]), attempt(in_list, Broken()))
+g 481
+482 71 print(attempt(in_list, [1]), attempt(in_list, Broken()))
+490 72 for loud in (Loud(3, True), Loud(3, False), Loud("n", True), Loud("other", True)):
+506 73 for f in (in_set, in_list, in_dict, get):
+g 512
+513 73 for f in (in_set, in_list, in_dict, get):
+g 520
+521 73 for f in (in_set, in_list, in_dict, get):
+g 528
+529 73 for f in (in_set, in_list, in_dict, get):
+g 539
+540 73 for f in (in_set, in_list, in_dict, get):
+550 74 print(f.__name__, attempt(f, loud))
+567 75 print(get_or("missing", [1, 2]), get_or("missing", y=None), get_or("e", [1]))
+578 89 print(order([]))
+f 242 581 1 <module>
+585 0 
+g 658
+g 663
+g 666
 g 683
+g 696

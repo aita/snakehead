@@ -39,6 +39,7 @@ SNK_SMALL Int Loud::hash_()
 {
     SNK_DEF("__hash__", 11, Int);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this);
     py::print_with(" ", " ", "hash");  SNK_GC();
     // L13: return hash(self.h)
@@ -53,6 +54,7 @@ SNK_SMALL bool Loud::eq_(Any other)
 {
     SNK_DEF("__eq__", 15, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, other);
     // L16: print("eq", repr(other), end=" ")
     str tmp_1 = py::dyn::as_str(py::dyn::repr_text(other));
@@ -81,6 +83,7 @@ SNK_SMALL bool in_set(Any x)
 {
     SNK_DEF("in_set", 30, bool);
 
+    const py::call_level level_;
     // L31: return x in {"if", "for", 3}
     bool tmp_1 = py::dyn::in_literal_set(x, "if", "for", 3);  SNK_CHECK_GC(31);
     return tmp_1;
@@ -91,6 +94,7 @@ SNK_SMALL bool in_list(Any x)
 {
     SNK_DEF("in_list", 34, bool);
 
+    const py::call_level level_;
     // L35: return x in ["if", "for", 3]
     bool tmp_1 = py::dyn::in_literal_list(x, "if", "for", 3);  SNK_CHECK_GC(35);
     return tmp_1;
@@ -99,8 +103,9 @@ SNK_SMALL bool in_list(Any x)
 // L38: def not_in_list(x):
 SNK_SMALL bool not_in_list(Any x)
 {
-    SNK_DEF("not_in_list", 38, bool);  SNK_ROOTS(x);
+    SNK_DEF("not_in_list", 38, bool);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L39: return x not in ["IF", 3, -4]
     bool tmp_1 = py::dyn::is_not_in(x,
             py::box(list<Any>{py::box(str("IF")), py::box(Int(3)), py::box(Int(-4))}));
@@ -113,6 +118,7 @@ SNK_SMALL bool in_dict(Any x)
 {
     SNK_DEF("in_dict", 42, bool);
 
+    const py::call_level level_;
     // L43: return x in {"n": 1, "e": "x", 7: None}
     bool tmp_1 = py::dyn::in_literal_dict(x, "n", "e", 7);  SNK_CHECK_GC(43);
     return tmp_1;
@@ -123,6 +129,7 @@ SNK_SMALL Any item(Any x)
 {
     SNK_DEF("item", 46, Any);
 
+    const py::call_level level_;
     // L47: return {"n": 1, "e": "x", 7: None, "f": 2.5, "t": True}[x]
     Any tmp_1 = py::dyn::literal_item(x, "n", 1, "e", "x", 7, nullptr, "f", 2.5, "t", true);
             SNK_CHECK(47); SNK_GC_WITH(tmp_1);
@@ -134,6 +141,7 @@ SNK_SMALL std::variant<Int, str, std::monostate> get(Any x)
 {
     SNK_DEF("get", 50, std::variant<Int, str, std::monostate>);
 
+    const py::call_level level_;
     // L51: return {"n": 1, "e": "x", 7: None}.get(x)
     Any tmp_1 = py::dyn::literal_get_or_none(x, "n", 1, "e", "x", 7, nullptr);
             SNK_CHECK(51); SNK_GC_WITH(tmp_1);
@@ -148,6 +156,7 @@ SNK_SMALL Any get_or(Any x, Any y)
 {
     SNK_DEF("get_or", 54, Any);
 
+    const py::call_level level_;
     // L55: return {"n": 1, "e": "x", 7: None}.get(x, y)
     Any tmp_1 = py::dyn::literal_get(x, y, "n", 1, "e", "x", 7, nullptr);
             SNK_CHECK(55); SNK_GC_WITH(tmp_1);
@@ -159,6 +168,7 @@ str attempt(Any f, tuple_of<Any> _dyn_args)
 {
     SNK_DEF("attempt", 58, str);
 
+    const py::call_level level_;
     str result = {};
 
     Any args = py::box(_dyn_args);  SNK_GC_WITH(f, _dyn_args, result, args);
@@ -183,8 +193,9 @@ str attempt(Any f, tuple_of<Any> _dyn_args)
 
 str note_closure_0::operator()(str x)
 {
-    SNK_DEF("note", 79, str);  SNK_ROOTS(x);
+    SNK_DEF("note", 79, str);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     py::dyn::own_list(log);  SNK_CHECK_GC(80);
     log.append(x);
     return x;
@@ -196,6 +207,7 @@ std::tuple<bool, std::variant<Int, str>, std::variant<Int, str>, list<str>> orde
     SNK_DEF("order", 78,
             std::tuple<bool, std::variant<Int, str>, std::variant<Int, str>, list<str>>);
 
+    const py::call_level level_;
     py::stack<py::fn_object<fn<str(str)>, note_closure_0>> note_frame;
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};
@@ -230,6 +242,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_name_2{"__name__"};
     dynamic_literals_looked_into::f = py::stored_global<Any>(py::dyn::unbound());

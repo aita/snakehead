@@ -155,8 +155,9 @@ void leave_registers()
 // (counted: called by C++ of the runtime's that may hold values in no root, list(it) say, which leaves the count to the
 // one it calls, as compiled code's own generators and methods count themselves. No collection runs under it then. A call of a
 // function or a method is counted by its caller, where it has to be)
-// The recursion is counted once for both sides: the VM has as many frames more as the context has levels left, and what it
-// has pushed is taken from the context when it calls the program (Left).
+// Where the recursion is counted it is counted once for both sides: the VM has as many frames more as the context has
+// levels left, and what it has pushed is taken from the context when it calls the program (Left). Where the stack guards
+// the program's own code, the limit is of the VM's frames alone.
 int frames_entered = 0;   // the frames there were when the program last called the VM
 #if SNAKEHEAD_VM_LOADING
 bool program_on_vm();   // loading.inc
@@ -170,12 +171,26 @@ void limit_frames(int n)
     frame_limit = std::clamp(n, 1, static_cast<int>(SNAKEHEAD_VM_MOST_FRAMES));
     frame_last = &frames[frame_limit - 1];
 }
-// sys.setrecursionlimit() of a loaded module: at the levels of both sides
+#if !defined(SNAKEHEAD_COUNT_DEPTH)
+int frames_allowed()
+{
+    return entry_frame() + static_cast<int>((std::min)(snakehead::depth_limit.load(std::memory_order_relaxed), std::uint32_t{SNAKEHEAD_VM_MOST_FRAMES}));
+}
+#endif
+// sys.setrecursionlimit() of a loaded module: of both sides
 void set_recursion_limit(Int n)
 {
+#if !defined(SNAKEHEAD_COUNT_DEPTH)
+    if (n >= Int(1) && n <= Int(nframes - entry_frame()))   // (its own frames, which the stack does not tell: the error)
+        return snakehead::sys::set_limit_at(n, static_cast<std::uint32_t>(nframes - entry_frame()));
+    snakehead::sys::setrecursionlimit(n);
+    if (!raised())
+        limit_frames(frames_allowed());
+#else
     snakehead::sys::set_limit_at(n, static_cast<std::uint32_t>(static_cast<std::int32_t>(ctx().limit) - ctx().depth_left + nframes - frames_entered - entry_frame()));
     if (!raised())
         limit_frames(frames_entered + entry_frame() + std::max(ctx().depth_left, std::int32_t{0}));
+#endif
 }
 struct Entered {
     const snakehead::Unrooted unrooted;
@@ -186,7 +201,11 @@ struct Entered {
         own_register_file();
         loop.entered();
         frames_entered = nframes;
+#if defined(SNAKEHEAD_COUNT_DEPTH)
         limit_frames(nframes + std::max(ctx().depth_left, std::int32_t{0}));
+#else
+        limit_frames(frames_allowed());
+#endif
     }
     ~Entered()
     {
@@ -198,17 +217,25 @@ struct Entered {
 // The VM enters the program's code: its frames are rooted, and a step it takes traces the VM's registers and C stack
 struct Left {
     const std::uint32_t before = ctx().rooted_depth;
+#if defined(SNAKEHEAD_COUNT_DEPTH)
     const int pushed = nframes - frames_entered - entry_frame();
+#endif
     Left()
     {
         if (may_collect())
             ctx().rooted_depth = snakehead::gc::unrooted_frames();
+#if defined(SNAKEHEAD_COUNT_DEPTH)
         ctx().depth_left -= pushed;
+#endif
+        ++ctx().level;
     }
     ~Left()
     {
         ctx().rooted_depth = before;
+#if defined(SNAKEHEAD_COUNT_DEPTH)
         ctx().depth_left += pushed;
+#endif
+        --ctx().level;
     }
 };
 

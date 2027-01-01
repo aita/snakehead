@@ -40,6 +40,7 @@ void says(tuple_of<Any> _dyn_args)
 {
     SNK_DEF("says", 15, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_from_number_1{"from_number"};
 
     Any args = py::box(_dyn_args);  SNK_GC_WITH(_dyn_args, args);
@@ -70,6 +71,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_from_number_1{"from_number"};
     static constinit const py::dyn::Site site_from_number_2{"from_number"};
     static constinit const py::dyn::Site site_from_number_3{"from_number"};

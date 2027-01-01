@@ -45,89 +45,89 @@ f 31 36 8 __init__
 59 25 def size(self, v):
 61 26 self.n = v
 65 28 def key(self, x):
-70 29 self.n = str(x)
-73 30 return -x
-f 66 75 28 key
-78 32 def __len__(self):
-82 33 self.n = 4.5
-83 34 return 3
-f 79 84 32 __len__
-87 36 def __contains__(self, x):
-91 37 self.log = None
-92 38 return True
-f 88 93 36 __contains__
-96 40 def hook(self):
-98 41 return "base"
-102 43 def run_hook(self):
-122 44 return self.hook()
-f 103 124 43 run_hook
-127 47 def never(x):
-132 48 Tool.shared = x
-f 128 133 47 never
-136 50 def nor_this(self, x):
-140 51 self.n = [x]
-141 52 self.nor_that(x)
-f 137 142 50 nor_this
-145 54 def nor_that(self, x):
-152 55 self.log = {x: self.nor_this}
-f 146 157 54 nor_that
-160 59 def hook(self):
-164 60 self.n = None
-165 61 return "sub"
-f 161 166 59 hook
-169 64 def unused(x):
-173 66 count = [x]
-f 170 174 64 unused
-177 69 def handler(x):
-182 71 count = str(x)
-184 72 return x
-f 178 185 69 handler
-188 75 def last(xs):
-190 76 return len(xs) - 1
-193 88 print(t.size, sorted([1, 3, 2], key=t.key), t.n)
-f 194 200 88 <lambda>
-203 4 import operator
-214 0 
-215 55 self.log = {x: self.nor_this}
-218 79 count = 1
-219 80 rest = [1, 2, 3]
-228 81 del rest[last(rest)]
-230 82 print(rest)
-232 83 t = Tool(2)
-236 84 print(t.n, t.log, count)
-241 85 print(getattr(t, "by_str")("new"), t.log)
-247 86 print(operator.methodcaller("by_caller", 1.5)(t), t.n, t.size)
-257 87 t.size = "large"
-259 88 print(t.size, sorted([1, 3, 2], key=t.key), t.n)
-269 89 print(len(t), t.n, 5 in t, t.log)
-277 90 print(Sub(1).run_hook(), t.run_hook())
-282 91 table = {"h": handler}
-289 92 print(table["h"](7), count, hasattr(t, "never"), hasattr(t, "missing"))
-300 94 case Tool(hook=h):
-310 95 print(h())
-f 204 314 1 <module>
-318 4 import operator
-g 383
-384 4 import operator
-g 386
-387 4 import operator
-g 389
-390 4 import operator
-g 392
-393 4 import operator
-g 395
-396 4 import operator
-g 398
-399 4 import operator
-g 401
-402 4 import operator
-g 404
-405 4 import operator
-g 407
-408 4 import operator
-g 410
-411 4 import operator
-g 413
-414 4 import operator
-g 437
-438 4 import operator
+71 29 self.n = str(x)
+74 30 return -x
+f 66 76 28 key
+79 32 def __len__(self):
+83 33 self.n = 4.5
+84 34 return 3
+f 80 85 32 __len__
+88 36 def __contains__(self, x):
+92 37 self.log = None
+93 38 return True
+f 89 94 36 __contains__
+97 40 def hook(self):
+99 41 return "base"
+103 43 def run_hook(self):
+123 44 return self.hook()
+f 104 125 43 run_hook
+128 47 def never(x):
+134 48 Tool.shared = x
+f 129 135 47 never
+138 50 def nor_this(self, x):
+142 51 self.n = [x]
+143 52 self.nor_that(x)
+f 139 144 50 nor_this
+147 54 def nor_that(self, x):
+155 55 self.log = {x: self.nor_this}
+f 148 160 54 nor_that
+163 59 def hook(self):
+167 60 self.n = None
+168 61 return "sub"
+f 164 169 59 hook
+172 64 def unused(x):
+176 66 count = [x]
+f 173 177 64 unused
+180 69 def handler(x):
+185 71 count = str(x)
+187 72 return x
+f 181 188 69 handler
+191 75 def last(xs):
+193 76 return len(xs) - 1
+196 88 print(t.size, sorted([1, 3, 2], key=t.key), t.n)
+f 197 203 88 <lambda>
+206 4 import operator
+218 0 
+219 55 self.log = {x: self.nor_this}
+222 79 count = 1
+223 80 rest = [1, 2, 3]
+232 81 del rest[last(rest)]
+234 82 print(rest)
+236 83 t = Tool(2)
+240 84 print(t.n, t.log, count)
+245 85 print(getattr(t, "by_str")("new"), t.log)
+251 86 print(operator.methodcaller("by_caller", 1.5)(t), t.n, t.size)
+261 87 t.size = "large"
+263 88 print(t.size, sorted([1, 3, 2], key=t.key), t.n)
+273 89 print(len(t), t.n, 5 in t, t.log)
+281 90 print(Sub(1).run_hook(), t.run_hook())
+286 91 table = {"h": handler}
+293 92 print(table["h"](7), count, hasattr(t, "never"), hasattr(t, "missing"))
+304 94 case Tool(hook=h):
+314 95 print(h())
+f 207 318 1 <module>
+322 4 import operator
+g 387
+388 4 import operator
+g 390
+391 4 import operator
+g 393
+394 4 import operator
+g 396
+397 4 import operator
+g 399
+400 4 import operator
+g 402
+403 4 import operator
+g 405
+406 4 import operator
+g 408
+409 4 import operator
+g 411
+412 4 import operator
+g 414
+415 4 import operator
+g 417
+418 4 import operator
+g 441
+442 4 import operator

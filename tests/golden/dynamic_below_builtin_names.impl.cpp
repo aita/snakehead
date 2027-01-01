@@ -89,8 +89,9 @@ void D::snk_u_ZuZusetitem_Zu(Any k, Any v)
 // L16: def __missing__(self, k):
 SNK_SMALL Any D::snk_u_ZuZumissing_Zu(Any k)
 {
-    SNK_DEF("__missing__", 16, Any);  SNK_ROOTS(k);
+    SNK_DEF("__missing__", 16, Any);
 
+    const py::call_level level_;  SNK_ROOTS(k);
     // L16: return "miss " + k
     Any tmp_1 = py::dyn::add(py::box(str("miss ")), k);
             SNK_DROP(k); SNK_CHECK(16); SNK_GC_WITH(tmp_1);
@@ -227,6 +228,7 @@ void U::update(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("update", 76, void);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(this, _dyn_a, _dyn_k, a);
     Any k = py::box(_dyn_k);  SNK_GC_WITH(this, _dyn_a, _dyn_k, a, k);
             SNK_ROOTS(this, _dyn_a, _dyn_k, a, k, (Any) name, (Any) names, (Any) kinds, (Any) given,
@@ -292,6 +294,7 @@ SNK_SMALL Any K::plain(str xs)
 {
     SNK_DEF("plain", 83, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_fromkeys_1{"fromkeys"};
     // L83: return dict.fromkeys(xs)
     Any tmp_1 = py::box(&py::dict_type);  SNK_CHECK(83); SNK_GC_WITH(xs, tmp_1);
@@ -306,6 +309,7 @@ Any K::make()
 {
     SNK_DEF("make", 84, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_fromkeys_1{"fromkeys"};
     static constinit const py::dyn::Site site_fromkeys_2{"fromkeys"};
     // L84: return dict.fromkeys(["a"], 1), type(dict.fromkeys(["a"])) is dict
@@ -354,6 +358,7 @@ Any lambda_closure_10::operator()(Any x)
 {
     SNK_DEF("<lambda>", 37, Any);
 
+    const py::call_level level_;
     // L37: -x
     Any tmp_1 = py::dyn::neg(x);  SNK_CHECK(37); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -364,6 +369,7 @@ void by_name()
 {
     SNK_DEF("by_name", 28, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_setitem_1{"__setitem__"};
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_repr_1{"__repr__"};
@@ -626,6 +632,7 @@ void doubled(Any self, Any x)
 {
     SNK_DEF("doubled", 44, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     // L44: list.append(self, x * 2)
     // L44: list.append(self, x * 2)
@@ -653,6 +660,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 89, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_update_1{"update"};  SNK_ROOTS((Any) tmp_1);
     // L89: K().update(None)
 
@@ -690,6 +698,7 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 89, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_update_1{"update"};  SNK_ROOTS((Any) tmp_1);
     // L89: K().update(3)
 
@@ -705,6 +714,7 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 89, Any);
 
+    const py::call_level level_;
     // L89: K({}, {})
     Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(89);
     Any tmp_2 = py::dyn::empty_dict();  SNK_CHECK(89);
@@ -719,6 +729,7 @@ Any lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 89, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_update_2{"update"};
 
@@ -757,6 +768,7 @@ Any lambda_closure_9::operator()()
 {
     SNK_DEF("<lambda>", 89, Any);
 
+    const py::call_level level_;
     py::stack<P> p_obj;  SNK_ROOTS(p_obj);
 
     // L89: P().extend(None)
@@ -774,6 +786,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_update_1{"update"};

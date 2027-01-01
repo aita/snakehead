@@ -29,6 +29,7 @@ Any f(Any xs)
 {
     SNK_DEF("f", 3, Any);
 
+    const py::call_level level_;
     Any e = py::dyn::unbound();
     Any x = py::dyn::unbound();
     e = py::box(Int(0));  SNK_GC_WITH(xs, e, x);
@@ -77,6 +78,7 @@ Any g(Any e)
 {
     SNK_DEF("g", 31, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(e, result);
     SNK_TRY {
@@ -108,6 +110,7 @@ Any broken()
 {
     SNK_DEF("broken", 41, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;
     Any e = py::dyn::unbound();
@@ -177,6 +180,7 @@ void outer()
 {
     SNK_DEF("outer", 56, void);
 
+    const py::call_level level_;
     py::Cell<Any>* e = py::make<py::Cell<Any>>();
     e->value = py::stored<Any>(e, py::dyn::unbound());
     Any g = py::dyn::unbound();  SNK_ROOTS(e, g);
@@ -219,6 +223,7 @@ void two()
 {
     SNK_DEF("two", 69, void);
 
+    const py::call_level level_;
     Any e = py::dyn::unbound();
     Any f = py::dyn::unbound();
     e = py::box(Int(1));  SNK_GC_WITH(e, f);
@@ -308,6 +313,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
     ::snk::io::snk_h_init();
     dynamic_except_name_bound::e = py::stored_global<Any>(py::dyn::unbound());

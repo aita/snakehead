@@ -212,6 +212,7 @@ Any _asdict_inner(Any obj, Any dict_factory)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_fields_1{"_fields"};
     static constinit const py::dyn::Site site_default_factory_1{"default_factory"};
     static constinit const py::dyn::Site site_default_factory_2{"default_factory"};
@@ -511,6 +512,7 @@ Any _astuple_inner(Any obj, Any tuple_factory)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_fields_1{"_fields"};
     static constinit const py::dyn::Site site_default_factory_1{"default_factory"};
     static constinit const py::dyn::Site site_default_factory_2{"default_factory"};

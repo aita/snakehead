@@ -34,8 +34,9 @@ SNK_SMALL double area(Int w, double h)
 // L11: def describe(v):
 SNK_SMALL str describe(Any v)
 {
-    SNK_DEF("describe", 11, str);  SNK_ROOTS(v);
+    SNK_DEF("describe", 11, str);
 
+    const py::call_level level_;  SNK_ROOTS(v);
     if (v.is_none()) {
         return "nothing";
     }
@@ -115,6 +116,7 @@ Any words(str text)
 {
     SNK_DEF("words", 26, Any);
 
+    const py::call_level level_;
     Any counts = py::dyn::unbound();
     counts = py::dyn::empty_dict();  SNK_CHECK(27);
     {  SNK_ROOTS(text, counts, (py::shadow::ErasedWide) held, (str) w, (Any) tmp_2, (Any) tmp_3);
@@ -145,6 +147,7 @@ void main()
 {
     SNK_DEF("main", 37, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_upper_1{"upper"};
     static constinit const py::dyn::Site site_replace_1{"replace"};
     static constinit const py::dyn::Site site_find_1{"find"};

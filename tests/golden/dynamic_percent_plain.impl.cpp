@@ -37,6 +37,7 @@ str of(str text, Any args)
 {
     SNK_DEF("of", 11, str);
 
+    const py::call_level level_;
     str result = {};  SNK_ROOTS(text, args, result, (str) tmp_3);
     SNK_TRY {
         // L13: return text % args
@@ -57,6 +58,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_percent_plain::big = py::stored_global<Int>(
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,

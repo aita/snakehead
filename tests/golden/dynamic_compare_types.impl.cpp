@@ -73,7 +73,8 @@ SNK_SMALL std::tuple<bool, bool, bool, bool> f(Any a, Any b)
     }
     static constexpr py::Function fn_{"f", snk_file_, 18};
     SNK_FRAME(std::tuple<bool, bool, bool, bool>);
-    SNK_ENTER();  SNK_ROOTS(a, b);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(a, b);
     // L19: return a == b, a != b, b == a, b != a
     bool tmp_1 = py::dyn::eq(a, b);  SNK_CHECK(19);
     bool tmp_2 = py::dyn::ne(a, b);  SNK_CHECK(19);
@@ -99,7 +100,8 @@ SNK_SMALL std::pair<bool, bool> g(Any a, Any b)
     }
     static constexpr py::Function fn_{"g", snk_file_, 43};
     SNK_FRAME(std::pair<bool, bool>);
-    SNK_ENTER();  SNK_ROOTS(a, b);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(a, b);
     // L44: return a != b, b != a
     bool tmp_1 = py::dyn::ne(a, b);  SNK_CHECK(44);
     bool tmp_2 = py::dyn::ne(b, a);  SNK_CHECK(44);
@@ -123,7 +125,8 @@ SNK_SMALL std::tuple<bool, bool, bool, bool> h(Any a, Any b)
     }
     static constexpr py::Function fn_{"h", snk_file_, 62};
     SNK_FRAME(std::tuple<bool, bool, bool, bool>);
-    SNK_ENTER();  SNK_ROOTS(a, b);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(a, b);
     // L63: return a != b, b != a, a == b, b == a
     bool tmp_1 = py::dyn::ne(a, b);  SNK_CHECK(63);
     bool tmp_2 = py::dyn::ne(b, a);  SNK_CHECK(63);
@@ -136,20 +139,25 @@ SNK_SMALL std::tuple<bool, bool, bool, bool> h(Any a, Any b)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((std::tuple<bool, bool, bool, bool>) f_1, (Any) tmp_1,
-            (std::tuple<bool, bool, bool, bool>) f_2, (Any) tmp_2,
-            (std::tuple<bool, bool, bool, bool>) f_3, (std::tuple<bool, bool, bool, bool>) f_4,
-            (std::tuple<bool, bool, bool, bool>) f_5, (std::tuple<bool, bool, bool, bool>) f_6,
-            (std::tuple<bool, bool, bool, bool>) f_7, (Any) tmp_3,
-            (std::tuple<bool, bool, bool, bool>) f_8, (Any) tmp_4,
-            (std::tuple<bool, bool, bool, bool>) f_9, (std::tuple<bool, bool, bool, bool>) f_10,
-            (Any) tmp_5, (std::tuple<bool, bool, bool, bool>) f_11,
-            (std::tuple<bool, bool, bool, bool>) f_12, (std::pair<bool, bool>) g_1,
-            (std::pair<bool, bool>) g_2, (std::pair<bool, bool>) g_3, (Any) a, (Any) tmp_6,
-            (std::pair<bool, bool>) g_4, (std::pair<bool, bool>) g_5, (std::pair<bool, bool>) g_6,
-            (std::pair<bool, bool>) g_7, (std::tuple<bool, bool, bool, bool>) h_1, (Any) a_1,
-            (std::tuple<bool, bool, bool, bool>) h_2);
 
+    const py::call_level level_;
+            SNK_ROOTS((std::tuple<bool, bool, bool, bool>) f_1, (Any) tmp_1,
+                    (std::tuple<bool, bool, bool, bool>) f_2, (Any) tmp_2,
+                    (std::tuple<bool, bool, bool, bool>) f_3,
+                    (std::tuple<bool, bool, bool, bool>) f_4,
+                    (std::tuple<bool, bool, bool, bool>) f_5,
+                    (std::tuple<bool, bool, bool, bool>) f_6,
+                    (std::tuple<bool, bool, bool, bool>) f_7, (Any) tmp_3,
+                    (std::tuple<bool, bool, bool, bool>) f_8, (Any) tmp_4,
+                    (std::tuple<bool, bool, bool, bool>) f_9,
+                    (std::tuple<bool, bool, bool, bool>) f_10, (Any) tmp_5,
+                    (std::tuple<bool, bool, bool, bool>) f_11,
+                    (std::tuple<bool, bool, bool, bool>) f_12, (std::pair<bool, bool>) g_1,
+                    (std::pair<bool, bool>) g_2, (std::pair<bool, bool>) g_3, (Any) a, (Any) tmp_6,
+                    (std::pair<bool, bool>) g_4, (std::pair<bool, bool>) g_5,
+                    (std::pair<bool, bool>) g_6, (std::pair<bool, bool>) g_7,
+                    (std::tuple<bool, bool, bool, bool>) h_1, (Any) a_1,
+                    (std::tuple<bool, bool, bool, bool>) h_2);
     // L22: print(
     //          f(A, C()),
     //          f(int, C()),

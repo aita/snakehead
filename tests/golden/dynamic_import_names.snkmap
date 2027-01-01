@@ -579,34 +579,34 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 132 185 self._snk_found[cls] = self.registry[best]
 135 186 return self.registry[best]
 141 188 def register(self, cls, func=None):
-153 190 if not isinstance(cls, type):
-157 191 if func is None:
-160 192 raise TypeError(f"Invalid first argument to `register()`: {cls!r}. Use either `@register(some_class)` or plain `@register` on an annotated function.")
-169 193 raise TypeError(f"Invalid first argument to `register()`. {cls!r} is not a class or union type.")
-174 194 if func is None:
-176 195 return lambda f: self.register(cls, f)
-g 181
-182 195 return lambda f: self.register(cls, f)
-186 196 self.registry[cls] = func
-187 197 self._snk_found.clear()
-188 198 return func
-192 200 def __call__(self, *args, **kw):
-202 201 if not args:
-205 202 raise TypeError(f"{self.__name__} requires at least 1 positional argument")
-211 203 return self.dispatch(type(args[0]))(*args, **kw)
-220 205 def __repr__(self):
-226 206 return repr(self.__wrapped__)
-231 195 return lambda f: self.register(cls, f)
-241 0 
-251 15 _missing = object()
-254 18 def reduce(function, iterable, initial=_missing, /):
-258 35 _kwd_mark = (object(),)
-264 0 
-g 323
-g 326
-g 329
-g 334
-g 339
+154 190 if not isinstance(cls, type):
+158 191 if func is None:
+161 192 raise TypeError(f"Invalid first argument to `register()`: {cls!r}. Use either `@register(some_class)` or plain `@register` on an annotated function.")
+170 193 raise TypeError(f"Invalid first argument to `register()`. {cls!r} is not a class or union type.")
+175 194 if func is None:
+177 195 return lambda f: self.register(cls, f)
+g 182
+183 195 return lambda f: self.register(cls, f)
+187 196 self.registry[cls] = func
+188 197 self._snk_found.clear()
+189 198 return func
+193 200 def __call__(self, *args, **kw):
+203 201 if not args:
+206 202 raise TypeError(f"{self.__name__} requires at least 1 positional argument")
+212 203 return self.dispatch(type(args[0]))(*args, **kw)
+221 205 def __repr__(self):
+227 206 return repr(self.__wrapped__)
+232 195 return lambda f: self.register(cls, f)
+242 0 
+252 15 _missing = object()
+255 18 def reduce(function, iterable, initial=_missing, /):
+259 35 _kwd_mark = (object(),)
+265 0 
+g 324
+g 327
+g 330
+g 335
+g 340
 file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
 file dynamic_import_names.cppm dynamic_import_names.py
@@ -619,84 +619,84 @@ file dynamic_import_names.cppm dynamic_import_names.py
 file dynamic_import_names.impl.cpp dynamic_import_names.py
 40 27 def __init__(self, v): self.v = v
 46 28 def __eq__(self, o): return self.v == o.v
-f 47 73 28 __eq__
-76 29 def __lt__(self, o): return self.v < o.v
-f 77 103 29 __lt__
-106 26 class V:
-f 107 148 26 __gt__
-f 152 196 26 __le__
-f 200 235 26 __ge__
-238 33 def up(self): return self.value.upper()
-f 239 249 33 up
-252 31 class S(str, enum.Enum):
-f 253 267 31 __str__
-f 271 286 31 __format__
-289 34 class N(int, enum.Enum):
-f 290 303 34 __str__
-f 307 321 34 __format__
-324 9 class In:
-328 10 xs: list = field(default_factory=lambda: [1])
-f 325 329 9 <lambda>
-332 13 class In:
-336 14 xs: list = field(default_factory=lambda: [2])
-f 333 337 13 <lambda>
-340 16 @sd
-344 17 def show(x): return "any"
-f 341 345 16 show
-348 18 @show.register
-352 19 def _(x: int): return "int"
-f 349 353 18 _
-356 20 @ft.singledispatch
-360 21 def show2(x): return "any"
-f 357 361 20 show2
-364 22 @show2.register
-368 23 def _(x: str): return "str"
-f 365 369 22 _
-372 3 import enum
-379 0 
-399 5 from functools import singledispatch as sd, total_ordering as to
-400 11 n: int = 0
-403 15 print(Out.In(), In(), Out.In(n=3))
-417 16 @sd
-g 423
-424 16 @sd
-430 18 @show.register
-g 440
+f 47 74 28 __eq__
+77 29 def __lt__(self, o): return self.v < o.v
+f 78 105 29 __lt__
+108 26 class V:
+f 109 151 26 __gt__
+f 155 200 26 __le__
+f 204 240 26 __ge__
+243 33 def up(self): return self.value.upper()
+f 244 255 33 up
+258 31 class S(str, enum.Enum):
+f 259 274 31 __str__
+f 278 294 31 __format__
+297 34 class N(int, enum.Enum):
+f 298 312 34 __str__
+f 316 331 34 __format__
+334 9 class In:
+338 10 xs: list = field(default_factory=lambda: [1])
+f 335 339 9 <lambda>
+342 13 class In:
+346 14 xs: list = field(default_factory=lambda: [2])
+f 343 347 13 <lambda>
+350 16 @sd
+354 17 def show(x): return "any"
+f 351 355 16 show
+358 18 @show.register
+362 19 def _(x: int): return "int"
+f 359 363 18 _
+366 20 @ft.singledispatch
+370 21 def show2(x): return "any"
+f 367 371 20 show2
+374 22 @show2.register
+378 23 def _(x: str): return "str"
+f 375 379 22 _
+382 3 import enum
+390 0 
+410 5 from functools import singledispatch as sd, total_ordering as to
+411 11 n: int = 0
+414 15 print(Out.In(), In(), Out.In(n=3))
+428 16 @sd
+g 434
+435 16 @sd
 441 18 @show.register
-446 20 @ft.singledispatch
-g 452
-453 20 @ft.singledispatch
-459 22 @show2.register
-g 469
+g 451
+452 18 @show.register
+457 20 @ft.singledispatch
+g 463
+464 20 @ft.singledispatch
 470 22 @show2.register
-478 24 print(show(1), show("a"), show2("a"), show2(1))
-489 30 print(V(1) >= V(1), V(2) > V(1))
-499 31 class S(str, enum.Enum):
-504 32 A = "a"
-517 34 class N(int, enum.Enum):
-522 35 ONE = 1
-534 36 print(S.A.up(), S.A == "a", N.ONE + 1, str(S.A), f"{N.ONE}")
-f 373 556 1 <module>
-560 3 import enum
-g 729
-730 3 import enum
-g 733
-734 3 import enum
-g 736
-737 3 import enum
-g 739
-740 3 import enum
-g 742
-743 3 import enum
-g 745
-746 3 import enum
-g 761
-762 3 import enum
-g 763
-764 3 import enum
-g 766
-767 3 import enum
-g 794
-795 3 import enum
-g 797
-798 3 import enum
+g 480
+481 22 @show2.register
+489 24 print(show(1), show("a"), show2("a"), show2(1))
+500 30 print(V(1) >= V(1), V(2) > V(1))
+510 31 class S(str, enum.Enum):
+515 32 A = "a"
+528 34 class N(int, enum.Enum):
+533 35 ONE = 1
+545 36 print(S.A.up(), S.A == "a", N.ONE + 1, str(S.A), f"{N.ONE}")
+f 383 567 1 <module>
+571 3 import enum
+g 740
+741 3 import enum
+g 744
+745 3 import enum
+g 747
+748 3 import enum
+g 750
+751 3 import enum
+g 753
+754 3 import enum
+g 756
+757 3 import enum
+g 772
+773 3 import enum
+g 774
+775 3 import enum
+g 777
+778 3 import enum
+g 805
+806 3 import enum
+g 808
+809 3 import enum

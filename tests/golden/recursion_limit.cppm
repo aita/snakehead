@@ -5,7 +5,10 @@
 // does not read like the Python.
 //
 // sys.setrecursionlimit() and sys.getrecursionlimit() (SPEC.md 4.3): the errors of a limit CPython
-// refuses, a lower limit, a higher one.
+// refuses, one that is too low where it is set, and how deep a recursion gets: no less than the
+//         limit says, and deeper
+// under a higher one. (The depth itself is no number of CPython's: the limit is reckoned in bytes
+//         of the stack.)
 module;
 
 #include "snakehead/check.hpp"
@@ -23,13 +26,38 @@ using py::Int;
 
 export namespace snk::recursion_limit {
 
-// L7: def down(n: int) -> int:
+inline Int reached{};
+
+// L8: def down(n: int) -> int:
 Int down(Int n);
 
-// L11: def lowered(n: int) -> None:
+// L12: def lowered(n: int) -> None:
 void lowered(Int n);
 
-// L21: def main() -> None:
+// L25: def endless(n: int) -> int:
+Int endless(Int n);
+
+// L31: def deepest() -> int:
+// How deep a recursion without an end gets
+Int deepest();
+
+// L40: def main() -> None:
 void main();
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, reached);
+}
+
+// recursion_limit.py's top, which the initialisation runs.
+void snk_h_top();
+
+// The module's initialisation (recursion_limit.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
+void snk_h_init();
+
+// L40: def main() -> None:
+void snk_h_start();
 
 }  // namespace snk::recursion_limit

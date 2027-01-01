@@ -143,6 +143,7 @@ Any pairs(Int n, Any d)
 {
     SNK_DEF_RECURSIVE("pairs", 33, Any);
 
+    const py::call_level level_;
     // L34: return d if n == 0 else pairs(n - 1, d | {n: n * n})
     Any value_2;
     if (n == 0) {
@@ -161,10 +162,11 @@ Any pairs(Int n, Any d)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Int) queens_1, (Int) walk_1, (dict<Int, str>) fill_1, (Optional<Int>) last_1,
-            (list<Any>) mixed_1, (Any) held32, (list<Any>) mixed_2, (Any) held32_2, (Any) tmp_1,
-            (Any) held35, (Any) held35_2);
 
+    const py::call_level level_;
+            SNK_ROOTS((Int) queens_1, (Int) walk_1, (dict<Int, str>) fill_1, (Optional<Int>) last_1,
+                    (list<Any>) mixed_1, (Any) held32, (list<Any>) mixed_2, (Any) held32_2,
+                    (Any) tmp_1, (Any) held35, (Any) held35_2);
     // L12: print(queens(6, 0, []))
     Int queens_1 = dynamic_recursion_displays::queens(6, 0, list<Int>::to_fill());
             SNK_KEEP(queens_1); SNK_CHECK(12);

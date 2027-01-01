@@ -8,43 +8,43 @@ file dynamic_any_hints.impl.cpp dynamic_any_hints.py
 34 15 self.tag: Any = None
 f 29 35 12 __init__
 38 17 def dot(self, o: Any) -> Any:
-44 18 return self.x * o.x + self.y * o.y
-f 39 50 17 dot
-53 20 def scaled(self, k: Any) -> Any:
-90 21 if k == 0:
-91 22 return None
-95 23 return Vec(self.x * k, self.y * k)
-f 54 99 20 scaled
-102 8 class Vec:
-f 103 111 8 __repr__
-114 26 def anything(x: Any) -> Any:
-116 27 return x
-120 30 def total(xs: Any) -> Any:
-124 31 t: Any = 0
-128 32 for x in xs:
-131 33 t += x
-136 34 return t
-f 121 137 30 total
-140 40 def main() -> None:
-144 41 v = Vec(1, 2.5)
-152 42 print(v.dot(v), v.dot(Vec(2)), Vec(True).x, v.scaled(0), v.scaled(2).y, v.tag)
-172 43 v.x = "text"
-173 44 v.tag = [1, "a"]
-174 45 print(v.x, v.tag, anything(1), anything("s"), anything(None), anything([1, 2.5]))
-179 46 print(total([1, 2]), total([1, 0.5]), total((2**70, 1)), LIMIT + 0.5)
-198 47 k: Any = 1
-199 48 k = k + 1
-200 49 print(k, type(k).__name__)
-f 141 201 40 main
-204 37 LIMIT: Any = 3
-210 52 main()
-f 205 211 1 <module>
-215 37 LIMIT: Any = 3
-g 266
-267 37 LIMIT: Any = 3
-g 273
-274 37 LIMIT: Any = 3
-g 277
-278 37 LIMIT: Any = 3
-g 281
-282 37 LIMIT: Any = 3
+45 18 return self.x * o.x + self.y * o.y
+f 39 51 17 dot
+54 20 def scaled(self, k: Any) -> Any:
+92 21 if k == 0:
+93 22 return None
+97 23 return Vec(self.x * k, self.y * k)
+f 55 101 20 scaled
+104 8 class Vec:
+f 105 113 8 __repr__
+116 26 def anything(x: Any) -> Any:
+118 27 return x
+122 30 def total(xs: Any) -> Any:
+127 31 t: Any = 0
+131 32 for x in xs:
+134 33 t += x
+139 34 return t
+f 123 140 30 total
+143 40 def main() -> None:
+147 41 v = Vec(1, 2.5)
+155 42 print(v.dot(v), v.dot(Vec(2)), Vec(True).x, v.scaled(0), v.scaled(2).y, v.tag)
+175 43 v.x = "text"
+176 44 v.tag = [1, "a"]
+177 45 print(v.x, v.tag, anything(1), anything("s"), anything(None), anything([1, 2.5]))
+182 46 print(total([1, 2]), total([1, 0.5]), total((2**70, 1)), LIMIT + 0.5)
+201 47 k: Any = 1
+202 48 k = k + 1
+203 49 print(k, type(k).__name__)
+f 144 204 40 main
+207 37 LIMIT: Any = 3
+213 52 main()
+f 208 214 1 <module>
+218 37 LIMIT: Any = 3
+g 269
+270 37 LIMIT: Any = 3
+g 276
+277 37 LIMIT: Any = 3
+g 280
+281 37 LIMIT: Any = 3
+g 284
+285 37 LIMIT: Any = 3

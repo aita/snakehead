@@ -96,6 +96,7 @@ SNK_SMALL bool WithEq::eq_(Any other)
     static constexpr py::Function fn_{"__eq__", snk_file_, 21};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_v_1{"v"};  SNK_ROOTS(this, other, (Int) tmp_1);
     // L22: return isinstance(other, WithEq) and self.v == other.v
@@ -147,6 +148,7 @@ SNK_SMALL bool eq(Any a, Any b)
     static constexpr py::Function fn_{"eq", snk_file_, 50};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     // L51: return a == b
     bool tmp_1 = py::dyn::eq(a, b);  SNK_CHECK(51);
     return tmp_1;
@@ -167,6 +169,7 @@ SNK_SMALL bool ne(Any a, Any b)
     static constexpr py::Function fn_{"ne", snk_file_, 54};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     // L55: return a != b
     bool tmp_1 = py::dyn::ne(a, b);  SNK_CHECK(55);
     return tmp_1;
@@ -177,6 +180,7 @@ void main()
 {
     SNK_DEF("main", 58, void);
 
+    const py::call_level level_;
     std::uint64_t row_room = 0;
     Plain* p = py::init(py::make<Plain>(), 1);
     Plain* q = py::init(py::make<Plain>(), 1);

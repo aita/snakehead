@@ -4,7 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Functions that call nothing count no depth (SPEC.md 4.3): called deep in a recursion, up to the
+// Functions that call nothing test no stack (SPEC.md 4.3): called deep in a recursion, up to the
 // limit and to the end of the native stack, they work, and the recursion ends in RecursionError.
 module;
 
@@ -1602,20 +1602,19 @@ void main()
             SNK_ROOTS(point_obj, (py::stack<Point>) point_obj_1, (py::stack<Point>) point_obj_2,
                     (py::stack<Text>) text_obj, (py::stack<Shown>) shown_obj,
                     (py::stack<Shown>) shown_obj_1, (Point*) p, (Int) base, (list<bool>) comp,
-                    (Int) many_leaves_1, (str) snk_u_1, (str) tmp_1, (Int) deepest_3,
-                    (str) bottom_2);
+                    (Int) many_leaves_1, (str) snk_u_1, (str) tmp_1, (str) bottom_2);
     Point* p = py::init_fresh(point_obj.make(), 3, 4);  SNK_KEEP(p); SNK_GC();
     Int base = recursion_leaf::deepest(0, p, 0);  SNK_KEEP(base); SNK_CHECK(239);
-    // L241: print([abs(deepest(k, p, 0) - base) <= 5 for k in range(7)], 990 < base < 1001)
+    // L241: print([deepest(k, p, 0) > 150 for k in range(7)], base > 150)
     list<bool> comp = list<bool>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 7; ) {  SNK_GC_POLL(241);
         const std::int64_t k_end_1 = py::range_block_end(k, 7, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             Int deepest_1 = recursion_leaf::deepest(py::small(k), p, 0);  SNK_CHECK(241);
-            comp.append(py::abs_int(deepest_1 - base) <= 5);
+            comp.append(deepest_1 > 150);
         }
     }
-    py::print(comp, 990 < base && base < 1001);  SNK_DROP(comp); SNK_GC();
+    py::print(comp, base > 150);  SNK_DROP(comp); SNK_GC();
     // L242: print(many_leaves(5000), at_the_limit(0, p))
     Int many_leaves_1 = recursion_leaf::many_leaves(5000);  SNK_KEEP(many_leaves_1); SNK_CHECK(242);
     str at_the_limit_1 = recursion_leaf::at_the_limit(0, p);  SNK_CHECK(242);
@@ -1636,10 +1635,16 @@ void main()
             SNK_KEEP(tmp_1); SNK_CHECK_GC(249); SNK_KEEP(shown_obj_1);
     py::print(snk_u_1, tmp_1, shown_obj_1.make()->str_());
             SNK_DROP(snk_u_1, tmp_1); SNK_CHECK_GC(249);
-    py::sys::setrecursionlimit(200);  SNK_CHECK_GC(250);
-    // L251: print(base - deepest(0, p, 0))
-    Int deepest_3 = recursion_leaf::deepest(0, p, 0);  SNK_KEEP(deepest_3); SNK_CHECK(251);
-    py::print(base - deepest_3);  SNK_CHECK_GC(251);
+    py::sys::setrecursionlimit(100);  SNK_CHECK_GC(250);
+    // L251: print(50 < deepest(0, p, 0) < base)
+    bool chain_1 = false;
+    Int deepest_3 = recursion_leaf::deepest(0, p, 0);  SNK_CHECK(251);
+    Int tmp_2 = deepest_3;
+    chain_1 = 50 < tmp_2;
+    if (chain_1) {
+        chain_1 = tmp_2 < base;
+    }
+    py::print(chain_1);  SNK_GC();
     py::sys::setrecursionlimit(1000);  SNK_CHECK_GC(252);
     // L253: print(deepest(0, p, 0) == base, bottom())
     Int deepest_4 = recursion_leaf::deepest(0, p, 0);  SNK_DROP(p); SNK_CHECK(253);

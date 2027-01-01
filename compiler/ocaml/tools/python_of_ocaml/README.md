@@ -153,9 +153,8 @@ known to stay in 63 bits with Python's operators, constants `Final`, sorts and s
 - **To measure**: callgrind's instructions, function by function against the OCaml's (`tests/questions/check_q_main.exe` asks the
   same questions); the times of a shared machine move by a fifth. In instructions a large program is at 1.4 times the OCaml's; the runtime functions and the
   collector are then level with OCaml's `List`, `Hashtbl`, `compare` and collector. What is left is in the modules' own
-  code (a function's entry counts its depth, 4.3, and tests the stack; a call is followed by a test for an exception) and in
+  code (a function's entry tests the stack, 4.3; a call is followed by a test for an exception) and in
   allocation (20 instructions an object to OCaml's 4).
 - **Tried, and no gain**: a `dict` beside the buckets of a table of strings (small programs a tenth slower); the thread's state read by
   its segment, not a register; the depth put back by a store; the places of a tree's nodes (`Loc`) shared, not held whole (memory -5%); the order of functions; `-O3` with LTO (1 to 2%).
-- **Not adopted, a gain**: clang's profile-guided optimisation, trained on 119 programs: 7 to 9%, text +20%. A program that
-  counted no depth would be some 5% faster (specification 4.3 has it counted).
+- **Adopted since**: clang's profile-guided optimisation (7 to 9%), LLVM's BOLT (2 to 4%), no count of the depth (4 to 6%), no interrupt checks (3%).

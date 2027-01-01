@@ -49,6 +49,7 @@ SNK_SMALL void Some::init_(Any go, Any x)
 {
     SNK_DEF("__init__", 17, void);
 
+    const py::call_level level_;
     py::stamp_field(this->s, this->fields_order_, 3) = py::stored<Any>(this, py::box(Int(1)));
             SNK_GC_WITH(this, go, x);  SNK_ROOTS(this, x, (Int) tmp_2);
     // L19: if go:
@@ -72,6 +73,7 @@ list<Any> names(Some* p)
 {
     SNK_DEF("names", 23, list<Any>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     list<Any> out_ = list<Any>::to_fill();
     Any item25_8;
@@ -96,6 +98,7 @@ void main()
 {
     SNK_DEF("main", 30, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_y_1{"y"};
             SNK_ROOTS((Some*) b, (Some*) e, (list<Any>) names_1, (Any) held33, (list<Any>) names_2,
                     (Any) held33_2, (Any) tmp_1, (Any) held35, (Any) held35_2, (Int) held35_3,

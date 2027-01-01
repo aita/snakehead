@@ -64,7 +64,8 @@ SNK_SMALL Any Adder::snk_u_ZuZucall_Zu(Any n)
     }
     static constexpr py::Function fn_{"__call__", snk_file_, 54};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, n);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this, n);
     // L55: return n + self.k
     Any tmp_1 = py::dyn::add(n, py::box(this->k));  SNK_DROP(n); SNK_CHECK(55); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -107,7 +108,8 @@ SNK_SMALL Any Adder::by(Any n, Any m)
     }
     static constexpr py::Function fn_{"by", snk_file_, 57};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, n, m);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this, n, m);
     // L58: return n * self.k + m
     Any tmp_1 = py::dyn::mul(n, py::box(this->k));  SNK_DROP(n); SNK_CHECK(58); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::add(tmp_1, m);  SNK_CHECK(58);
@@ -192,7 +194,8 @@ SNK_SMALL Any add(Any n)
     }
     static constexpr py::Function fn_{"add", snk_file_, 29};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(n);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(n);
     // L30: return n + 1
     Any tmp_1 = py::dyn::add(n, py::box(Int(1)));  SNK_DROP(n); SNK_CHECK(30); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -201,8 +204,9 @@ SNK_SMALL Any add(Any n)
 // L33: def total(xs):
 SNK_SMALL Any total(Any xs)
 {
-    SNK_DEF("total", 33, Any);  SNK_ROOTS(xs);
+    SNK_DEF("total", 33, Any);
 
+    const py::call_level level_;  SNK_ROOTS(xs);
     // L34: return sum(xs)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum", {xs});
             SNK_DROP(xs); SNK_CHECK(34); SNK_GC_WITH(tmp_1);
@@ -233,8 +237,9 @@ Int lambda_closure_0::operator()(Int n)
 
 Any lambda_closure_1::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 65, Any);  SNK_ROOTS(n);
+    SNK_DEF("<lambda>", 65, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n);
     // L65: n * 2
     Any tmp_1 = py::dyn::mul(n, py::box(Int(2)));  SNK_DROP(n); SNK_CHECK(65); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -242,8 +247,9 @@ Any lambda_closure_1::operator()(Any n)
 
 Any lambda_closure_2::operator()(Any s, Any x)
 {
-    SNK_DEF("<lambda>", 66, Any);  SNK_ROOTS(s, x, (str) tmp_1);
+    SNK_DEF("<lambda>", 66, Any);
 
+    const py::call_level level_;  SNK_ROOTS(s, x, (str) tmp_1);
     // L66: s + str(x)
     str tmp_1 = py::dyn::as_str(py::dyn::str_text(x));
             SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(66);
@@ -256,6 +262,7 @@ Any lambda_closure_3::operator()(Any n)
 {
     SNK_DEF("<lambda>", 70, Any);
 
+    const py::call_level level_;
     // L70: seen.append(-n)
     // L70: seen.append(-n)
     Any tmp_1 = py::dyn::neg(n);  SNK_CHECK(70); SNK_GC_WITH(tmp_1);
@@ -269,6 +276,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_m_1{"m"};
     static constinit const py::dyn::Site site_by_1{"by"};
     static constinit const py::dyn::Site site_append_1{"append"};

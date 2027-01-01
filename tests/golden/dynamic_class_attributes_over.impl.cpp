@@ -96,6 +96,7 @@ SNK_SMALL std::pair<Int, Int> of(Any o)
 {
     SNK_DEF("of", 16, std::pair<Int, Int>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_b_1{"b"};  SNK_ROOTS(o, (Int) tmp_2);
     // L16: return o.a, o.b
@@ -111,6 +112,7 @@ SNK_SMALL Int store(Any o)
 {
     SNK_DEF("store", 34, Int);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_a_2{"a"};  SNK_ROOTS(o);
     py::dyn::setattr(site_a_1, o, py::box(Int(7)));  SNK_CHECK_GC(34);
@@ -180,6 +182,7 @@ Any lambda_closure_8::operator()(Any self)
 {
     SNK_DEF("<lambda>", 51, Any);
 
+    const py::call_level level_;
     // L51: iter([])
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>::to_fill()));
             SNK_CHECK(51); SNK_GC_WITH(tmp_1);
@@ -204,6 +207,7 @@ Any lambda_closure_11::operator()()
 {
     SNK_DEF("<lambda>", 56, Any);
 
+    const py::call_level level_;
     // L56: len(H())
     Int tmp_1 = py::dyn::len(py::box(py::make<H>()));  SNK_CHECK(56); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
@@ -213,6 +217,7 @@ Any lambda_closure_12::operator()()
 {
     SNK_DEF("<lambda>", 56, Any);
 
+    const py::call_level level_;
     // L56: H()[0]
     Any tmp_1 = py::dyn::getitem(py::box(py::make<H>()), py::box(Int(0)));
             SNK_CHECK(56); SNK_GC_WITH(tmp_1);
@@ -223,6 +228,7 @@ Any lambda_closure_13::operator()()
 {
     SNK_DEF("<lambda>", 56, Any);
 
+    const py::call_level level_;
     // L56: list(H())
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {py::box(py::make<H>())});
             SNK_CHECK(56); SNK_GC_WITH(tmp_1);
@@ -233,6 +239,7 @@ Any lambda_closure_14::operator()()
 {
     SNK_DEF("<lambda>", 56, Any);
 
+    const py::call_level level_;
     // L56: H() + 1
     Any tmp_1 = py::dyn::add(py::box(py::make<H>()), py::box(Int(1)));
             SNK_CHECK(56); SNK_GC_WITH(tmp_1);
@@ -244,6 +251,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_b_1{"b"};
     static constinit const py::dyn::Site site_m_1{"m"};

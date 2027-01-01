@@ -27,14 +27,14 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 75 246 return wrapper
 78 251 return lambda wrapper: update_wrapper(wrapper, wrapped)
 90 249 def wraps(wrapped, assigned=None, updated=None):
-95 251 return lambda wrapper: update_wrapper(wrapper, wrapped)
-g 99
-100 251 return lambda wrapper: update_wrapper(wrapper, wrapped)
-105 0 
-115 15 _missing = object()
-118 18 def reduce(function, iterable, initial=_missing, /):
-122 35 _kwd_mark = (object(),)
-128 0 
+96 251 return lambda wrapper: update_wrapper(wrapper, wrapped)
+g 100
+101 251 return lambda wrapper: update_wrapper(wrapper, wrapped)
+106 0 
+116 15 _missing = object()
+119 18 def reduce(function, iterable, initial=_missing, /):
+123 35 _kwd_mark = (object(),)
+129 0 
 file dynamic_function_own_attributes.cppm dynamic_function_own_attributes.py
 26 40 class K:
 107 13 def inc():
@@ -46,122 +46,122 @@ file dynamic_function_own_attributes.impl.cpp dynamic_function_own_attributes.py
 30 41 def m(self): "m doc"; return 1
 f 31 35 41 m
 42 0 
-l 49 60
-l 61 71
-f 43 73 0 _dyn_attr_f$calls$of
-l 83 94
-l 95 105
-f 77 107 0 _dyn_attr_f$tag$of
-l 117 125
-l 126 136
-f 111 138 0 _dyn_attr_fact$memo$of
-l 148 157
-l 158 168
-f 142 170 0 _dyn_attr_handler$default$of
-l 180 188
-l 189 199
-f 174 201 0 _dyn_attr_handler$table$of
-l 211 219
-l 220 230
-f 205 232 0 _dyn_attr_reg$all$of
-236 5 def f(x):
-240 7 f.calls += 1
-250 8 return x
-f 237 251 5 f
-257 13 def inc():
-265 14 inc.n += 1
-273 15 return inc.n
-f 258 276 13 inc
-279 12 def counter():
-285 13 def inc():
-g 294
-295 13 def inc():
-297 16 inc.n = 10
-298 17 return inc
-f 280 299 12 counter
-301 22 def w(*a, **k): "w doc"; return (tag, fn(*a, **k))
-f 302 311 22 w
-313 20 def d(fn):
-319 22 def w(*a, **k): "w doc"; return (tag, fn(*a, **k))
-324 21 @functools.wraps(fn)
-g 334
+l 50 61
+l 62 72
+f 43 74 0 _dyn_attr_f$calls$of
+l 85 96
+l 97 107
+f 78 109 0 _dyn_attr_f$tag$of
+l 120 128
+l 129 139
+f 113 141 0 _dyn_attr_fact$memo$of
+l 152 161
+l 162 172
+f 145 174 0 _dyn_attr_handler$default$of
+l 185 193
+l 194 204
+f 178 206 0 _dyn_attr_handler$table$of
+l 217 225
+l 226 236
+f 210 238 0 _dyn_attr_reg$all$of
+242 5 def f(x):
+247 7 f.calls += 1
+257 8 return x
+f 243 258 5 f
+264 13 def inc():
+273 14 inc.n += 1
+281 15 return inc.n
+f 265 284 13 inc
+287 12 def counter():
+294 13 def inc():
+g 303
+304 13 def inc():
+306 16 inc.n = 10
+307 17 return inc
+f 288 308 12 counter
+310 22 def w(*a, **k): "w doc"; return (tag, fn(*a, **k))
+f 311 321 22 w
+323 20 def d(fn):
+330 22 def w(*a, **k): "w doc"; return (tag, fn(*a, **k))
 335 21 @functools.wraps(fn)
-340 22 def w(*a, **k): "w doc"; return (tag, fn(*a, **k))
-342 23 w.tag = tag; w.original = fn
-344 24 return w
-f 314 345 20 d
-348 19 def deco(tag):
-352 20 def d(fn):
-354 25 return d
-g 358
-359 25 return d
-f 349 361 19 deco
-369 26 @deco("T")
-392 29 return x + y
-f 370 394 26 g
-401 31 def reg(fn): reg.all.append(fn.__name__); return fn
-f 402 416 31 reg
-423 33 @reg
-427 35 @reg
-f 428 430 35 h2
-437 38 def fact(n): return 1 if n < 2 else n * fact(n - 1)
-f 438 469 38 fact
-472 45 def handler(e): return handler.table.get(e, handler.default)(e)
-f 473 493 45 handler
-500 50 def plain(x): return x
-509 52 def plain(y): return y * 2
-f 510 516 52 plain
-519 51 def outer():
-524 52 def plain(y): return y * 2
-g 535
-536 52 def plain(y): return y * 2
-538 53 plain.k = 1
-539 54 return plain
-f 520 540 51 outer
-542 46 handler.table = {"x": lambda e: "X"}; handler.default = str.upper
-f 543 547 46 <lambda>
-550 4 import functools
-593 0 
-634 5 def f(x):
-g 642
-643 5 def f(x):
-646 9 f.calls = 0
-649 10 f(1); f(2); print(f.calls, f.__name__, f.__doc__, hasattr(f, "zz"), getattr(f, "tag", None))
-663 11 f.tag = ["a"]; f.tag.append("b"); print(f.tag, f(3), [g(4) for g in (f,)], f.calls)
-687 18 a, b = counter(), counter(); a(); a(); b(); print(a.n, b.n, a(), a is b)
-705 26 @deco("T")
-713 27 def g(x, y=1):
-g 729
-730 27 def g(x, y=1):
-738 26 @deco("T")
-746 30 print(g(1), g(1, y=5), g.tag, g.original(2), g.__name__, g.__doc__, g.__wrapped__(3))
-763 32 reg.all = []
-766 34 def h1(): pass
-g 776
-777 34 def h1(): pass
-784 33 @reg
-790 36 def h2(): "two"
-g 800
-801 36 def h2(): "two"
-808 35 @reg
-814 37 print(reg.all, h1.__doc__, h2.__doc__)
-821 39 fact.memo = True; print(fact(6), fact.memo)
-830 42 print(K().m())
-832 43 try: print(f.nope)
-l 833 837
-839 44 except AttributeError as e: print(e)
-l 838 841
-843 46 handler.table = {"x": lambda e: "X"}; handler.default = str.upper
-g 848
-849 46 handler.table = {"x": lambda e: "X"}; handler.default = str.upper
-860 47 print(handler("x"), handler("other"))
-867 50 def plain(x): return x
-g 873
-874 50 def plain(x): return x
-887 55 print(plain(1), outer()(4), outer().k)
-896 56 setattr(plain, "z", 3); print(plain.z, plain(2))
-905 57 for q in (plain, outer()): q.seen = 1; print(q.seen)
-f 551 922 1 <module>
-926 4 import functools
-g 984
-985 4 import functools
+g 345
+346 21 @functools.wraps(fn)
+351 22 def w(*a, **k): "w doc"; return (tag, fn(*a, **k))
+353 23 w.tag = tag; w.original = fn
+355 24 return w
+f 324 356 20 d
+359 19 def deco(tag):
+364 20 def d(fn):
+366 25 return d
+g 370
+371 25 return d
+f 360 373 19 deco
+381 26 @deco("T")
+405 29 return x + y
+f 382 407 26 g
+414 31 def reg(fn): reg.all.append(fn.__name__); return fn
+f 415 430 31 reg
+437 33 @reg
+441 35 @reg
+f 442 444 35 h2
+451 38 def fact(n): return 1 if n < 2 else n * fact(n - 1)
+f 452 484 38 fact
+487 45 def handler(e): return handler.table.get(e, handler.default)(e)
+f 488 509 45 handler
+516 50 def plain(x): return x
+525 52 def plain(y): return y * 2
+f 526 533 52 plain
+536 51 def outer():
+542 52 def plain(y): return y * 2
+g 553
+554 52 def plain(y): return y * 2
+556 53 plain.k = 1
+557 54 return plain
+f 537 558 51 outer
+560 46 handler.table = {"x": lambda e: "X"}; handler.default = str.upper
+f 561 565 46 <lambda>
+568 4 import functools
+612 0 
+653 5 def f(x):
+g 661
+662 5 def f(x):
+665 9 f.calls = 0
+668 10 f(1); f(2); print(f.calls, f.__name__, f.__doc__, hasattr(f, "zz"), getattr(f, "tag", None))
+682 11 f.tag = ["a"]; f.tag.append("b"); print(f.tag, f(3), [g(4) for g in (f,)], f.calls)
+706 18 a, b = counter(), counter(); a(); a(); b(); print(a.n, b.n, a(), a is b)
+724 26 @deco("T")
+732 27 def g(x, y=1):
+g 748
+749 27 def g(x, y=1):
+757 26 @deco("T")
+765 30 print(g(1), g(1, y=5), g.tag, g.original(2), g.__name__, g.__doc__, g.__wrapped__(3))
+782 32 reg.all = []
+785 34 def h1(): pass
+g 795
+796 34 def h1(): pass
+803 33 @reg
+809 36 def h2(): "two"
+g 819
+820 36 def h2(): "two"
+827 35 @reg
+833 37 print(reg.all, h1.__doc__, h2.__doc__)
+840 39 fact.memo = True; print(fact(6), fact.memo)
+849 42 print(K().m())
+851 43 try: print(f.nope)
+l 852 856
+858 44 except AttributeError as e: print(e)
+l 857 860
+862 46 handler.table = {"x": lambda e: "X"}; handler.default = str.upper
+g 867
+868 46 handler.table = {"x": lambda e: "X"}; handler.default = str.upper
+879 47 print(handler("x"), handler("other"))
+886 50 def plain(x): return x
+g 892
+893 50 def plain(x): return x
+906 55 print(plain(1), outer()(4), outer().k)
+915 56 setattr(plain, "z", 3); print(plain.z, plain(2))
+924 57 for q in (plain, outer()): q.seen = 1; print(q.seen)
+f 569 941 1 <module>
+945 4 import functools
+g 1003
+1004 4 import functools

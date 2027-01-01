@@ -67,7 +67,8 @@ Any Row::snk_u_ZuZugetitem_Zu(Any i)
     }
     static constexpr py::Function fn_{"__getitem__", snk_file_, 14};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(i);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(i);
     // L15: if i > 3:
     //          raise IndexError(i)
     bool tmp_1 = py::dyn::gt(i, py::box(Int(3)));  SNK_CHECK_GC(15);
@@ -141,8 +142,9 @@ bool bad::next(Int& out)
 void take(Any v, Int n)
 {
     SNK_DEF("take", 20, void);
-    SNK_ROOTS(v, n, (Any) islice_1, (Any) held22, (Any) pairwise_1, (Any) held22_2);
 
+    const py::call_level level_;
+            SNK_ROOTS(v, n, (Any) islice_1, (Any) held22, (Any) pairwise_1, (Any) held22_2);
     SNK_TRY {
         // L22: print(list(itertools.islice(v, n)), list(itertools.pairwise(v)))
         Any islice_1 = ::snk::_dyn_itertools::islice(v, tuple_of<Any>{py::box(n)});
@@ -163,6 +165,7 @@ void changed()
 {
     SNK_DEF("changed", 31, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     Any xs = py::dyn::unbound();
@@ -208,8 +211,9 @@ Any lambda_closure_0::operator()(Any x)
 void raising(Any g)
 {
     SNK_DEF("raising", 50, void);
-    SNK_ROOTS(g, (Any) x, (::snk::_dyn_itertools::takewhile*) takewhile_1);
 
+    const py::call_level level_;
+            SNK_ROOTS(g, (Any) x, (::snk::_dyn_itertools::takewhile*) takewhile_1);
     SNK_TRY {
         Any x;  SNK_KEEP(x);
         // L52: for x in itertools.takewhile(lambda x: True, g):
@@ -240,9 +244,10 @@ void raising(Any g)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-            (py::shadow::ErasedWide) held, (Any) v_item_1);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (py::shadow::ErasedWide) held, (Any) v_item_1);
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(2);
 
     // L27: for v in [[1, 2, 3], (4, 5), "abc", {"a": 1, "b": 2}, range(4), Bag([7, 8]), Row(), 5,

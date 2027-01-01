@@ -120,6 +120,7 @@ template <> inline void go<V*>(V* m)
 {
     SNK_DEF("go", 31, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_exit_1{"__exit__"};
     static constinit const py::dyn::Site site_exit_2{"__exit__"};
@@ -199,6 +200,7 @@ template <> inline Optional<Int> quiet<V*>(V* m)
 {
     SNK_DEF("quiet", 37, Optional<Int>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_exit_1{"__exit__"};
     static constinit const py::dyn::Site site_exit_2{"__exit__"};

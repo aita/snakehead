@@ -37,6 +37,7 @@ void show(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("show", 6, void);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, a);
     Any r = py::dyn::unbound();  SNK_ROOTS(f, _dyn_a, a, r, (Any) tmp_1, (str) tmp_4, (str) tmp_5);
     SNK_TRY {
@@ -72,6 +73,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 13, Any);
 
+    const py::call_level level_;
     // L13: m[2]
     Any tmp_1 = py::dyn::getitem(dynamic_re_values::m, py::box(Int(2)));
             SNK_CHECK(13); SNK_GC_WITH(tmp_1);
@@ -82,6 +84,7 @@ Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 13, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_re_1{"re"};
     // L13: m.re is p
     Any tmp_1 = py::dyn::is_exactly<::snk::_dyn_re::Match>(dynamic_re_values::m)
@@ -95,6 +98,7 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 14, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_pos_1{"pos"};
     static constinit const py::dyn::Site site_endpos_1{"endpos"};
     static constinit const py::dyn::Site site_lastindex_1{"lastindex"};
@@ -136,6 +140,7 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 15, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_flags_1{"flags"};
     static constinit const py::dyn::Site site_groups_1{"groups"};
     static constinit const py::dyn::Site site_groupindex_1{"groupindex"};
@@ -169,6 +174,7 @@ Any lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 16, Any);
 
+    const py::call_level level_;
     // L16: re.compile(p) is p
     Any compile_1 = ::snk::_dyn_re::compile(dynamic_re_values::p, 0);
             SNK_CHECK(16); SNK_GC_WITH(compile_1);
@@ -178,8 +184,9 @@ Any lambda_closure_7::operator()()
 
 Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 16, Any);  SNK_ROOTS((Any) compile_1);
+    SNK_DEF("<lambda>", 16, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) compile_1);
     // L16: re.compile("q") is re.compile("q")
     Any compile_1 = ::snk::_dyn_re::compile(py::box(str("q")), 0);
             SNK_KEEP(compile_1); SNK_CHECK_GC(16);
@@ -207,6 +214,7 @@ Any lambda_closure_11::operator()()
 {
     SNK_DEF("<lambda>", 17, Any);
 
+    const py::call_level level_;
     // L17: bool(m)
     bool tmp_1 = py::dyn::truth(dynamic_re_values::m);  SNK_CHECK_GC(17);
     return py::box(tmp_1);
@@ -226,6 +234,7 @@ Any lambda_closure_13::operator()()
 {
     SNK_DEF("<lambda>", 18, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_findall_1{"findall"};  SNK_ROOTS((Any) compile_1);
     // L18: re.compile("A", re.I).findall("aAb")
     Any compile_1 = ::snk::_dyn_re::compile(py::box(str("A")), enum_value_(::snk::re::I));
@@ -239,6 +248,7 @@ Any lambda_closure_14::operator()()
 {
     SNK_DEF("<lambda>", 19, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_findall_1{"findall"};  SNK_ROOTS((Any) compile_1);
     // L19: re.compile(rb"\d+").findall(b"1 22")
     Any compile_1 = ::snk::_dyn_re::compile(py::box(py::bytes_literal<"\\d+">()), 0);
@@ -253,6 +263,7 @@ Any lambda_closure_15::operator()()
 {
     SNK_DEF("<lambda>", 19, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_sub_1{"sub"};
     static constinit const py::dyn::Site site_sub_2{"sub"};  SNK_ROOTS((Any) tmp_1);
     // L19: re.compile(b"a").sub(b"x", bytearray(b"aba"))
@@ -270,6 +281,7 @@ Any lambda_closure_16::operator()()
 {
     SNK_DEF("<lambda>", 19, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_match_1{"match"};  SNK_ROOTS((Any) compile_1);
     // L19: re.compile(b"a").match("a")
     Any compile_1 = ::snk::_dyn_re::compile(py::box(py::bytes_literal<"a">()), 0);
@@ -283,6 +295,7 @@ Any lambda_closure_17::operator()()
 {
     SNK_DEF("<lambda>", 20, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_split_1{"split"};
     // L20: p.split("a1b2")
     Any tmp_1 = py::dyn::callmethod(site_split_1, dynamic_re_values::p, {py::box(str("a1b2"))});
@@ -294,6 +307,7 @@ Any lambda_closure_18::operator()()
 {
     SNK_DEF("<lambda>", 20, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_findall_1{"findall"};
     // L20: p.findall("a1b2c")
     Any tmp_1 = py::dyn::callmethod(site_findall_1, dynamic_re_values::p, {py::box(str("a1b2c"))});
@@ -325,6 +339,7 @@ Any lambda_closure_21::operator()()
 {
     SNK_DEF("<lambda>", 21, Any);
 
+    const py::call_level level_;
     // L21: p.sub(r"\2", "a1b", count=1)
     Any tmp_1 = py::dyn::run(py::dyn::Op(36), "sub/count",
             {dynamic_re_values::p, py::box(str("\\2")), py::box(str("a1b")), py::box(Int(1))});
@@ -377,6 +392,7 @@ Any lambda_closure_27::operator()()
 {
     SNK_DEF("<lambda>", 21, Any);
 
+    const py::call_level level_;
     // L21: re.sub("a", lambda m: "é", "ñañ")
     Any pattern = py::box(str("a"));  SNK_GC_WITH(pattern);  SNK_ROOTS(pattern, (Any) tmp_1);
     Any tmp_1 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_26{})),
@@ -393,8 +409,9 @@ Any lambda_closure_27::operator()()
 
 Any lambda_closure_28::operator()()
 {
-    SNK_DEF("<lambda>", 22, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 22, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L22: {p: 1}[re.compile(r"(?P<a>\w)(\d)?")]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {dynamic_re_values::p, py::box(Int(1))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
@@ -408,6 +425,7 @@ Any lambda_closure_29::operator()()
 {
     SNK_DEF("<lambda>", 22, Any);
 
+    const py::call_level level_;
     // L22: p == re.compile("a")
     Any compile_1 = ::snk::_dyn_re::compile(py::box(str("a")), 0);
             SNK_CHECK(22); SNK_GC_WITH(compile_1);
@@ -419,6 +437,7 @@ Any lambda_closure_30::operator()()
 {
     SNK_DEF("<lambda>", 22, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_finditer_1{"finditer"};
     static constinit const py::dyn::Site site_span_1{"span"};
     // L22: [m.span() for m in p.finditer("a1 b")]
@@ -439,8 +458,9 @@ Any lambda_closure_30::operator()()
 
 Any lambda_closure_31::operator()()
 {
-    SNK_DEF("<lambda>", 23, Any);  SNK_ROOTS((Any) boolop);
+    SNK_DEF("<lambda>", 23, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) boolop);
     // L23: re.match("a", "b") or "none"
     Any boolop = ::snk::_dyn_re::match(py::box(str("a")), py::box(str("b")), 0);
             SNK_KEEP(boolop); SNK_CHECK_GC(23);
@@ -456,6 +476,7 @@ Any lambda_closure_32::operator()()
 {
     SNK_DEF("<lambda>", 23, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_match_1{"match"};
     static constinit const py::dyn::Site site_span_1{"span"};
     // L23: p.match("abc", 1).span()
@@ -469,6 +490,7 @@ Any lambda_closure_33::operator()()
 {
     SNK_DEF("<lambda>", 23, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_group_1{"group"};
     // L23: p.match("abc", pos=2, endpos=3).group()
     Any tmp_1 = py::dyn::run(py::dyn::Op(36), "match/pos,endpos",
@@ -483,6 +505,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_match_1{"match"};
     static constinit const py::dyn::Site site_match_2{"match"};
     static constinit const py::dyn::Site site_sub_1{"sub"};

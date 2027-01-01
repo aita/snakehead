@@ -257,23 +257,23 @@ file dynamic_class_constants_computed.cppm dynamic_class_constants_computed.py
 56 20 class Panel(object):
 file dynamic_class_constants_computed.impl.cpp dynamic_class_constants_computed.py
 27 9 def out(self, x):
-33 10 return x * self.gain
-f 28 36 9 out
-39 23 def out(self):
-45 24 return self.depth + 0.5
-f 40 49 23 out
-52 0 
-71 7 gain = 2
-74 13 k = Knobs()
-76 14 print(k.out(5))
-81 15 for n, v in [("ga" + "in", 3), ("other", 4)]:
-92 16 setattr(k, n, v)
-102 17 print(k.out(5), Knobs().out(5))
-109 21 depth = 8
-113 27 p = Panel()
-117 28 p.__dict__["depth"] = 1
-124 29 print(p.out(), Panel().out())
-f 53 131 1 <module>
-135 0 
-g 190
-g 211
+34 10 return x * self.gain
+f 28 37 9 out
+40 23 def out(self):
+47 24 return self.depth + 0.5
+f 41 51 23 out
+54 0 
+74 7 gain = 2
+77 13 k = Knobs()
+79 14 print(k.out(5))
+84 15 for n, v in [("ga" + "in", 3), ("other", 4)]:
+95 16 setattr(k, n, v)
+105 17 print(k.out(5), Knobs().out(5))
+112 21 depth = 8
+116 27 p = Panel()
+120 28 p.__dict__["depth"] = 1
+127 29 print(p.out(), Panel().out())
+f 55 134 1 <module>
+138 0 
+g 193
+g 214

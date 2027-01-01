@@ -62,9 +62,10 @@ str A::repr_()
 void f(Any x, Any y)
 {
     SNK_DEF("f", 47, void);
-    SNK_ROOTS(x, y, (Any) tmp_1, (str) tmp_2, (str) tmp_3, (str) snk_u, (str) tmp_4, (str) snk_u_1,
-            (str) tmp_6);
 
+    const py::call_level level_;
+            SNK_ROOTS(x, y, (Any) tmp_1, (str) tmp_2, (str) tmp_3, (str) snk_u, (str) tmp_4,
+                    (str) snk_u_1, (str) tmp_6);
     // L48: print("%a %s" % (x, y), "%r %5s" % (y, x), "%s %s" % (x, [x, y]), "%.1s%s" % (x, None))
     Any tmp_1 = py::dyn::mod(py::box(str("%a %s")), py::box(std::pair<Any, Any>{x, y}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
@@ -87,6 +88,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dyn_percent_order::g = 65;
     dyn_percent_order::shown = 0;
 

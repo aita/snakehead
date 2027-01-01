@@ -4,37 +4,37 @@ file dynamic_text_in_order.impl.cpp dynamic_text_in_order.py
 28 6 def boom(): raise KeyError('boom')
 f 29 34 6 boom
 37 7 def g(m):
-43 8 for k in range(4):
-46 9 try:
-47 10 if k == 0: print(f'{m} {boom()}')
-56 11 elif k == 1: print(f'{m!r}{m!s}{boom()}')
-66 12 elif k == 2: print(f'{[m]} {boom()}')
-79 13 else: print(str(m) + str(boom()))
-l 47 87
-88 15 print(k, type(e).__name__)
-l 88 89
-f 38 92 7 g
-95 7 def g(m):
-101 8 for k in range(4):
-104 9 try:
-105 10 if k == 0: print(f'{m} {boom()}')
-112 11 elif k == 1: print(f'{m!r}{m!s}{boom()}')
-119 12 elif k == 2: print(f'{[m]} {boom()}')
-132 13 else: print(str(m) + str(boom()))
-l 105 138
-139 15 print(k, type(e).__name__)
-l 139 140
-f 96 143 7 g
-146 19 def f(x, s="a red ball"):
-151 20 print(x in "a red ball", x not in s, x in str(s))
-f 147 158 19 f
-161 5 n = 10 ** 5000
-232 16 g(n); g(1.5)
-234 21 f("red")
-235 22 f("")
-236 23 try: f(3)
-l 237 238
-240 24 except TypeError as e: print(e)
-l 239 242
-f 162 243 1 <module>
-247 5 n = 10 ** 5000
+45 8 for k in range(4):
+48 9 try:
+49 10 if k == 0: print(f'{m} {boom()}')
+58 11 elif k == 1: print(f'{m!r}{m!s}{boom()}')
+68 12 elif k == 2: print(f'{[m]} {boom()}')
+81 13 else: print(str(m) + str(boom()))
+l 49 89
+90 15 print(k, type(e).__name__)
+l 90 91
+f 38 94 7 g
+97 7 def g(m):
+105 8 for k in range(4):
+108 9 try:
+109 10 if k == 0: print(f'{m} {boom()}')
+116 11 elif k == 1: print(f'{m!r}{m!s}{boom()}')
+123 12 elif k == 2: print(f'{[m]} {boom()}')
+136 13 else: print(str(m) + str(boom()))
+l 109 142
+143 15 print(k, type(e).__name__)
+l 143 144
+f 98 147 7 g
+150 19 def f(x, s="a red ball"):
+156 20 print(x in "a red ball", x not in s, x in str(s))
+f 151 163 19 f
+166 5 n = 10 ** 5000
+237 16 g(n); g(1.5)
+239 21 f("red")
+240 22 f("")
+241 23 try: f(3)
+l 242 243
+245 24 except TypeError as e: print(e)
+l 244 247
+f 167 248 1 <module>
+252 5 n = 10 ** 5000

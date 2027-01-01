@@ -56,7 +56,8 @@ SNK_SMALL void ior(Any s, Any x)
     }
     static constexpr py::Function fn_{"ior", snk_file_, 17};
     SNK_FRAME(void);
-    SNK_ENTER();  SNK_ROOTS(s, x);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(s, x);
     s = py::dyn::arith(py::dyn::Op(61), s, x);  SNK_DROP(s, x); SNK_CHECK_GC(18);
 }
 
@@ -65,6 +66,7 @@ void main()
 {
     SNK_DEF("main", 29, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     Any item30_8;
             SNK_ROOTS(item30_8, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held, (Zoo*) z);
@@ -95,6 +97,7 @@ Any lambda_closure_0::operator()(Any z)
 {
     SNK_DEF("<lambda>", 22, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_some_1{"some"};
     static constinit const py::dyn::Site site_add_1{"add"};  SNK_ROOTS(z, (Any) tmp_1);
     // L22: z.some.add(None)
@@ -109,6 +112,7 @@ Any lambda_closure_1::operator()(Any z)
 {
     SNK_DEF("<lambda>", 23, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_some_1{"some"};
     static constinit const py::dyn::Site site_update_1{"update"};  SNK_ROOTS(z, (Any) tmp_1);
     // L23: z.some.update([None])
@@ -123,6 +127,7 @@ Any lambda_closure_2::operator()(Any z)
 {
     SNK_DEF("<lambda>", 24, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_some_1{"some"};  SNK_ROOTS(z, (Any) tmp_1);
     // L24: ior(z.some, {None})
     // L24: ior(z.some, {None})
@@ -139,6 +144,7 @@ Any lambda_closure_3::operator()(Any z)
 {
     SNK_DEF("<lambda>", 25, Any);
 
+    const py::call_level level_;
     // L25: setattr(z, "some", {None})
     Any snk_u = py::box(str("some"));  SNK_GC_WITH(z, snk_u);  SNK_ROOTS(z, snk_u, (Any) tmp_1);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {Any()});
@@ -152,6 +158,7 @@ Any lambda_closure_4::operator()(Any z)
 {
     SNK_DEF("<lambda>", 23, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_some_1{"some"};
     static constinit const py::dyn::Site site_update_1{"update"};  SNK_ROOTS(z, (Any) tmp_1);
     // L23: z.some.update([None])
@@ -166,6 +173,7 @@ Any lambda_closure_5::operator()(Any z)
 {
     SNK_DEF("<lambda>", 24, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_some_1{"some"};  SNK_ROOTS(z, (Any) tmp_1);
     // L24: ior(z.some, {None})
     // L24: ior(z.some, {None})
@@ -182,6 +190,7 @@ Any lambda_closure_6::operator()(Any z)
 {
     SNK_DEF("<lambda>", 25, Any);
 
+    const py::call_level level_;
     // L25: setattr(z, "some", {None})
     Any snk_u = py::box(str("some"));  SNK_GC_WITH(z, snk_u);  SNK_ROOTS(z, snk_u, (Any) tmp_1);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {Any()});
@@ -195,6 +204,7 @@ Any lambda_closure_7::operator()(Any z)
 {
     SNK_DEF("<lambda>", 22, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_some_1{"some"};
     static constinit const py::dyn::Site site_add_1{"add"};  SNK_ROOTS(z, (Any) tmp_1);
     // L22: z.some.add(None)
@@ -209,6 +219,7 @@ Any lambda_closure_8::operator()(Any z)
 {
     SNK_DEF("<lambda>", 23, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_some_1{"some"};
     static constinit const py::dyn::Site site_update_1{"update"};  SNK_ROOTS(z, (Any) tmp_1);
     // L23: z.some.update([None])
@@ -223,6 +234,7 @@ Any lambda_closure_9::operator()(Any z)
 {
     SNK_DEF("<lambda>", 24, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_some_1{"some"};  SNK_ROOTS(z, (Any) tmp_1);
     // L24: ior(z.some, {None})
     // L24: ior(z.some, {None})
@@ -239,6 +251,7 @@ Any lambda_closure_10::operator()(Any z)
 {
     SNK_DEF("<lambda>", 25, Any);
 
+    const py::call_level level_;
     // L25: setattr(z, "some", {None})
     Any snk_u = py::box(str("some"));  SNK_GC_WITH(z, snk_u);  SNK_ROOTS(z, snk_u, (Any) tmp_1);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {Any()});
@@ -253,6 +266,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     // L21: CASES = {
     //          "add": lambda z: z.some.add(None),
     //          "update": lambda z: z.some.update([None]),

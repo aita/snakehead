@@ -93,16 +93,18 @@ template <class T> SNK_SMALL Any imul(Any x, T y);
 
 template <> inline Any imul<R*>(Any x, R* y)
 {
-    SNK_DEF("imul", 52, Any);  SNK_ROOTS(x, y);
+    SNK_DEF("imul", 52, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x, y);
     x = py::dyn::arith(py::dyn::Op(52), x, py::box(y));  SNK_KEEP(x); SNK_DROP(y); SNK_CHECK_GC(53);
     return x;
 }
 
 template <> inline Any imul<Ix*>(Any x, Ix* y)
 {
-    SNK_DEF("imul", 52, Any);  SNK_ROOTS(x, y);
+    SNK_DEF("imul", 52, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x, y);
     x = py::dyn::arith(py::dyn::Op(52), x, py::box(y));  SNK_KEEP(x); SNK_DROP(y); SNK_CHECK_GC(53);
     return x;
 }
