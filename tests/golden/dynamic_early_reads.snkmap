@@ -41,39 +41,39 @@ f 141 148 35 <lambda>
 150 45 tried(lambda a: a + a, k)
 f 151 158 45 <lambda>
 161 0 
-171 32 tried(g)
-g 175
-176 32 tried(g)
-179 33 tried(lambda: GIVEN)
-g 182
-183 33 tried(lambda: GIVEN)
-185 34 k = K(1)
-187 35 tried(lambda a: a + a, k)
-g 191
-192 35 tried(lambda a: a + a, k)
-196 36 tried(repr, k)
-g 202
-203 36 tried(repr, k)
-207 37 fs = {"g": g}
-g 212
-213 37 fs = {"g": g}
-218 38 tried(fs["g"])
-222 39 tried(getattr(k, "__add__"), 1)
-226 40 LATER = 1
-228 41 ADDED = 3
-230 42 SHOWN = 4
-232 43 GIVEN = 6
-235 44 tried(g)
-g 239
-240 44 tried(g)
-243 45 tried(lambda a: a + a, k)
-g 247
-248 45 tried(lambda a: a + a, k)
-252 46 tried(repr, k)
-g 258
-259 46 tried(repr, k)
-f 162 263 1 <module>
-267 0 
-g 322
-g 326
-g 329
+170 32 tried(g)
+g 174
+175 32 tried(g)
+178 33 tried(lambda: GIVEN)
+g 181
+182 33 tried(lambda: GIVEN)
+184 34 k = K(1)
+186 35 tried(lambda a: a + a, k)
+g 190
+191 35 tried(lambda a: a + a, k)
+195 36 tried(repr, k)
+g 201
+202 36 tried(repr, k)
+206 37 fs = {"g": g}
+g 211
+212 37 fs = {"g": g}
+217 38 tried(fs["g"])
+221 39 tried(getattr(k, "__add__"), 1)
+225 40 LATER = 1
+227 41 ADDED = 3
+229 42 SHOWN = 4
+231 43 GIVEN = 6
+234 44 tried(g)
+g 238
+239 44 tried(g)
+242 45 tried(lambda a: a + a, k)
+g 246
+247 45 tried(lambda a: a + a, k)
+251 46 tried(repr, k)
+g 257
+258 46 tried(repr, k)
+f 162 262 1 <module>
+266 0 
+g 321
+g 325
+g 328

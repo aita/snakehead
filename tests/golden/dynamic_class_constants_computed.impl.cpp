@@ -59,6 +59,8 @@ void snk_h_top()
     static constinit const py::dyn::Site site_out_1{"out"};
     static constinit const py::dyn::Site site_out_2{"out"};
     static constinit const py::dyn::Site site_out_3{"out"};
+    static constinit const py::dyn::Site site_out_4{"out"};
+    static constinit const py::dyn::Site site_out_5{"out"};
             SNK_ROOTS((Any) tmp_1, (py::shadow::ErasedWide) held, (std::pair<str, Int>) item15_4,
                     (std::pair<str, Int>) values_1, (Any) snk_u, (str) n_1, (Any) snk_u_1,
                     (Int) v_1, (Any) held17, (Any) held17_2, (Any) snk_u_2, (Panel*) p_1,
@@ -123,8 +125,11 @@ void snk_h_top()
             SNK_DROP(object_dict_1, snk_u_2); SNK_CHECK_GC(28);
     // L29: print(p.out(), Panel().out())
     Panel* p_2 = dynamic_class_constants_computed::p;  SNK_KEEP(p_2);
-    Any held29 = p_2->out_();  SNK_KEEP(held29); SNK_DROP(p_2); SNK_CHECK(29);
-    Any held29_2 = py::make<Panel>()->out_();  SNK_KEEP(held29_2); SNK_CHECK(29);
+    Any held29 = py::dyn::is_exactly_plainly<Panel>(py::box(p_2)) ? static_cast<Panel*>(p_2)->out_()
+            : py::dyn::callmethod(site_out_4, py::box(p_2), {});
+            SNK_KEEP(held29); SNK_DROP(p_2); SNK_CHECK_GC(29);
+    Any held29_2 = py::dyn::callmethod(site_out_5, py::box(py::make<Panel>()), {});
+            SNK_KEEP(held29_2); SNK_CHECK_GC(29);
     py::print_in_turn(held29, held29_2);  SNK_DROP(held29_2, held29); SNK_CHECK_GC(29);
 }
 

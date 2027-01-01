@@ -11,6 +11,7 @@ module;
 
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_class_constant_defaults;
@@ -20,7 +21,7 @@ import snakehead;
 namespace snk::dynamic_class_constant_defaults {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_class_constant_defaults
 
@@ -30,22 +31,22 @@ export namespace snk::dynamic_class_constant_defaults {
 struct Search : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    SNK_SMALL Any go(Any xs, Any how = py::box(str("first")), Any n = py::box(Int(1)));
+    Any go(std::variant<list<Int>, str> xs, Any how = py::box(str("first")),
+            Any n = py::box(Int(1)));
 
     SNK_SMALL Any again(Any n = py::box(Int(2)), Any how = Any());
 
     SNK_SMALL static std::pair<Int, str> plain(Int n = 2, str how = "last");
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any snk_u_Zudyncls_SearchZd_FIRST{};
 inline Any snk_u_Zudyncls_SearchZd_LAST{};
 inline Any snk_u_Zudyncls_SearchZd_how{};
 inline Any snk_u_Zudyncls_SearchZd_n{};
-inline Any s{};
+inline Search* s{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

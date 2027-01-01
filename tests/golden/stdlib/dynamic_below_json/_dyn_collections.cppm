@@ -162,7 +162,7 @@ namespace snk::_dyn_collections {
 
 // L111: def _fill(d, other):
 // dict.update()'s part for its positional argument: a mapping, or (key, value) pairs
-SNK_SMALL void _fill(Any d, Any other);
+void _fill(Any d, Any other);
 
 }  // namespace snk::_dyn_collections
 

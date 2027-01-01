@@ -129,13 +129,13 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
     Any result = {};
     bool returning = false;  SNK_ROOTS(name, other, has_other, there, result, (Any) tmp_75);
     SNK_TRY {
-        // L86: globals()[name]
+        // L86:
         bool tmp_1 = py::dyn::eq(name, py::box(str("I")));  SNK_CHECK_GC(86);
         if (tmp_1) {
-            // L86: f = globals()[name]
+            // L86:
             bool tmp_2 = py::dyn::truth(there);  SNK_CHECK(86);
             if (tmp_2) {
-                // L86:   f = globals()[name]
+                // L86:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
@@ -144,10 +144,13 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L86:
         bool tmp_3 = py::dyn::eq(name, py::box(str("N")));  SNK_CHECK_GC(86);
         if (tmp_3) {
+            // L86:
             bool tmp_4 = py::dyn::truth(there);  SNK_CHECK(86);
             if (tmp_4) {
+                // L86:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
@@ -156,10 +159,13 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L86:
         bool tmp_5 = py::dyn::eq(name, py::box(str("ONE")));  SNK_CHECK_GC(86);
         if (tmp_5) {
+            // L86:
             bool tmp_6 = py::dyn::truth(there);  SNK_CHECK(86);
             if (tmp_6) {
+                // L86:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
@@ -168,10 +174,13 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L86:
         bool tmp_7 = py::dyn::eq(name, py::box(str("S")));  SNK_CHECK_GC(86);
         if (tmp_7) {
+            // L86:
             bool tmp_8 = py::dyn::truth(there);  SNK_CHECK(86);
             if (tmp_8) {
+                // L86:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
@@ -180,14 +189,18 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L86:
         bool tmp_9 = py::dyn::eq(name, py::box(str("at")));  SNK_CHECK_GC(86);
         if (tmp_9) {
+            // L86:
             bool tmp_10 = py::dyn::truth(there);  SNK_CHECK(86);
             if (tmp_10) {
+                // L86:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
             }
+            // L86:
             Any tmp_11 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_operands::at>,
                     fn<Any(Any)>>(dynamic_none_operands::at,
@@ -200,14 +213,18 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L86:
         bool tmp_12 = py::dyn::eq(name, py::box(str("by_loop")));  SNK_CHECK_GC(86);
         if (tmp_12) {
+            // L86:
             bool tmp_13 = py::dyn::truth(there);  SNK_CHECK(86);
             if (tmp_13) {
+                // L86:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
             }
+            // L86:
             Any tmp_14 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_operands::by_loop>,
                     fn<Any(Any)>>(dynamic_none_operands::by_loop,
@@ -220,14 +237,18 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L86:
         bool tmp_15 = py::dyn::eq(name, py::box(str("by_object")));  SNK_CHECK_GC(86);
         if (tmp_15) {
+            // L86:
             bool tmp_16 = py::dyn::truth(there);  SNK_CHECK(86);
             if (tmp_16) {
+                // L86:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
             }
+            // L86:
             Any tmp_17 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_operands::by_object>,
                     fn<Any(Any)>>(dynamic_none_operands::by_object,
@@ -240,14 +261,18 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L86:
         bool tmp_18 = py::dyn::eq(name, py::box(str("by_property")));  SNK_CHECK_GC(86);
         if (tmp_18) {
+            // L86:
             bool tmp_19 = py::dyn::truth(there);  SNK_CHECK(86);
             if (tmp_19) {
+                // L86:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
             }
+            // L86:
             Any tmp_20 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_operands::by_property>,
                     fn<Any(Any)>>(dynamic_none_operands::by_property,
@@ -261,14 +286,18 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L86:
         bool tmp_21 = py::dyn::eq(name, py::box(str("by_slice")));  SNK_CHECK_GC(86);
         if (tmp_21) {
+            // L86:
             bool tmp_22 = py::dyn::truth(there);  SNK_CHECK(86);
             if (tmp_22) {
+                // L86:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
             }
+            // L86:
             Any tmp_23 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_operands::by_slice>,
                     fn<Any(Any, Any, Any)>>(dynamic_none_operands::by_slice,
@@ -286,14 +315,18 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L86:
         bool tmp_24 = py::dyn::eq(name, py::box(str("by_sum")));  SNK_CHECK_GC(86);
         if (tmp_24) {
+            // L86:
             bool tmp_25 = py::dyn::truth(there);  SNK_CHECK(86);
             if (tmp_25) {
+                // L86:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
             }
+            // L86:
             Any tmp_26 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_operands::by_sum>,
                     fn<Any(Any, Any, Any)>>(dynamic_none_operands::by_sum,
@@ -311,14 +344,18 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L86:
         bool tmp_27 = py::dyn::eq(name, py::box(str("by_unset")));  SNK_CHECK_GC(86);
         if (tmp_27) {
+            // L86:
             bool tmp_28 = py::dyn::truth(there);  SNK_CHECK(86);
             if (tmp_28) {
+                // L86:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
             }
+            // L86:
             Any tmp_29 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_operands::by_unset>,
                     fn<Any(Any)>>(dynamic_none_operands::by_unset,
@@ -331,14 +368,18 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L86:
         bool tmp_30 = py::dyn::eq(name, py::box(str("chain")));  SNK_CHECK_GC(86);
         if (tmp_30) {
+            // L86:
             bool tmp_31 = py::dyn::truth(there);  SNK_CHECK(86);
             if (tmp_31) {
+                // L86:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
             }
+            // L86:
             Any tmp_32 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_operands::chain>,
                     fn<Any(Any)>>(dynamic_none_operands::chain,
@@ -351,14 +392,18 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L86:
         bool tmp_33 = py::dyn::eq(name, py::box(str("change")));  SNK_CHECK_GC(86);
         if (tmp_33) {
+            // L86:
             bool tmp_34 = py::dyn::truth(there);  SNK_CHECK(86);
             if (tmp_34) {
+                // L86:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
             }
+            // L86:
             Any tmp_35 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_operands::change>,
                     fn<Any(Any)>>(dynamic_none_operands::change,
@@ -371,14 +416,18 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L86:
         bool tmp_36 = py::dyn::eq(name, py::box(str("change_sum")));  SNK_CHECK_GC(86);
         if (tmp_36) {
+            // L86:
             bool tmp_37 = py::dyn::truth(there);  SNK_CHECK(86);
             if (tmp_37) {
+                // L86:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
             }
+            // L86:
             Any tmp_38 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_operands::change_sum>,
                     fn<void(Any, Any, Any)>>(dynamic_none_operands::change_sum,
@@ -396,14 +445,18 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L86:
         bool tmp_39 = py::dyn::eq(name, py::box(str("every")));  SNK_CHECK_GC(86);
         if (tmp_39) {
+            // L86:
             bool tmp_40 = py::dyn::truth(there);  SNK_CHECK(86);
             if (tmp_40) {
+                // L86:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
             }
+            // L86:
             Any tmp_41 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_operands::every>,
                     fn<void()>>(dynamic_none_operands::every,
@@ -415,10 +468,13 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L86:
         bool tmp_42 = py::dyn::eq(name, py::box(str("loop")));  SNK_CHECK_GC(86);
         if (tmp_42) {
+            // L86:
             bool tmp_43 = py::dyn::truth(there);  SNK_CHECK(86);
             if (tmp_43) {
+                // L86:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
@@ -427,10 +483,13 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L86:
         bool tmp_44 = py::dyn::eq(name, py::box(str("n")));  SNK_CHECK_GC(86);
         if (tmp_44) {
+            // L86:
             bool tmp_45 = py::dyn::truth(there);  SNK_CHECK(86);
             if (tmp_45) {
+                // L86:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
@@ -439,14 +498,18 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L86:
         bool tmp_46 = py::dyn::eq(name, py::box(str("remove")));  SNK_CHECK_GC(86);
         if (tmp_46) {
+            // L86:
             bool tmp_47 = py::dyn::truth(there);  SNK_CHECK(86);
             if (tmp_47) {
+                // L86:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
             }
+            // L86:
             Any tmp_48 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_operands::remove>,
                     fn<Any(Any)>>(dynamic_none_operands::remove,
@@ -459,14 +522,18 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L86:
         bool tmp_49 = py::dyn::eq(name, py::box(str("remove_sum")));  SNK_CHECK_GC(86);
         if (tmp_49) {
+            // L86:
             bool tmp_50 = py::dyn::truth(there);  SNK_CHECK(86);
             if (tmp_50) {
+                // L86:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
             }
+            // L86:
             Any tmp_51 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_operands::remove_sum>,
                     fn<void(Any, Any, Any)>>(dynamic_none_operands::remove_sum,
@@ -484,14 +551,18 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L86:
         bool tmp_52 = py::dyn::eq(name, py::box(str("say")));  SNK_CHECK_GC(86);
         if (tmp_52) {
+            // L86:
             bool tmp_53 = py::dyn::truth(there);  SNK_CHECK(86);
             if (tmp_53) {
+                // L86:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
             }
+            // L86:
             Any tmp_54 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_operands::say>,
                     fn<Any(Any)>>(dynamic_none_operands::say,
@@ -504,14 +575,18 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L86:
         bool tmp_55 = py::dyn::eq(name, py::box(str("store")));  SNK_CHECK_GC(86);
         if (tmp_55) {
+            // L86:
             bool tmp_56 = py::dyn::truth(there);  SNK_CHECK(86);
             if (tmp_56) {
+                // L86:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
             }
+            // L86:
             Any tmp_57 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_operands::store>,
                     fn<Any(Any)>>(dynamic_none_operands::store,
@@ -524,14 +599,18 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L86:
         bool tmp_58 = py::dyn::eq(name, py::box(str("store_sum")));  SNK_CHECK_GC(86);
         if (tmp_58) {
+            // L86:
             bool tmp_59 = py::dyn::truth(there);  SNK_CHECK(86);
             if (tmp_59) {
+                // L86:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
             }
+            // L86:
             Any tmp_60 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_operands::store_sum>,
                     fn<void(Any, Any, Any)>>(dynamic_none_operands::store_sum,
@@ -549,14 +628,18 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             returning = true;
             return;
         }
+        // L86:
         bool tmp_61 = py::dyn::eq(name, py::box(str("swapped")));  SNK_CHECK_GC(86);
         if (tmp_61) {
+            // L86:
             bool tmp_62 = py::dyn::truth(there);  SNK_CHECK(86);
             if (tmp_62) {
+                // L86:
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
             }
+            // L86:
             Any tmp_63 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_operands::swapped>,
                     fn<Any(Any)>>(dynamic_none_operands::swapped,
@@ -712,6 +795,7 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
             value_1 = or_1;
         }
         if (value_1) {
+            // L86:
             Any tmp_75 = py::dyn::add(py::box(str("globals()['")), name);
                     SNK_KEEP(tmp_75); SNK_CHECK_GC(86);
             Any tmp_76 = py::dyn::add(tmp_75, py::box(str("'] is not supported by Snakehead yet")));
@@ -723,10 +807,12 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
     } SNK_END_GUARD  SNK_DROP(there); SNK_PASS();
     if (returning)
         return result;  SNK_DROP(result);
+    // L86:
     bool tmp_77 = py::dyn::truth(has_other);  SNK_DROP(has_other); SNK_CHECK_GC(86);
     if (tmp_77) {
         return other;
     }
+    // L86:
     SNK_RAISE(py::exception_with<KeyError>(name), 86);
 }
 
@@ -1452,7 +1538,6 @@ void snk_h_start()
 void S::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->xs);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(S, "S", "__main__");
@@ -1460,7 +1545,6 @@ SNK_CLASS_TABLES(S, "S", "__main__");
 void I::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(I, "I", "__main__");
@@ -1470,7 +1554,6 @@ void N::trace_fields(py::Tracer& t) const
     py::trace(t, this->v);
     py::trace(t, this->l);
     py::trace(t, this->nx);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(N, "N", "__main__");
@@ -1491,8 +1574,7 @@ static const py::dyn::Field snk_dyn_S_attrs_[] = {
         &py::dyn::property_set},
 };
 static const py::dyn::ClassTable snk_dyn_S_{&S::descriptor, snk_dyn_S_fields_, 1,
-        snk_dyn_S_methods_, 2, snk_dyn_S_attrs_, 1,
-        [](Object* o) -> Any* { return &static_cast<S*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_S_methods_, 2, snk_dyn_S_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<S>()))); },
         "S.__init__", 0, nullptr, 0, &py::dyn::clone_object<S>};
@@ -1513,8 +1595,7 @@ static const py::dyn::Method snk_dyn_I_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_I_init_[] = {{"v", 0, false}};
 static const py::dyn::ClassTable snk_dyn_I_{&I::descriptor, snk_dyn_I_fields_, 1,
-        snk_dyn_I_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<I*>(o)->dyn_attrs_; }, snk_dyn_I_init_, 1,
+        snk_dyn_I_methods_, 2, nullptr, 0, nullptr, snk_dyn_I_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<I>(), a[0]))); },
         "I.__init__", 0, nullptr, 0, &py::dyn::clone_object<I>};
@@ -1544,8 +1625,7 @@ static const py::dyn::Method snk_dyn_N_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_N_init_[] = {{"v", 0, false}};
 static const py::dyn::ClassTable snk_dyn_N_{&N::descriptor, snk_dyn_N_fields_, 3,
-        snk_dyn_N_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<N*>(o)->dyn_attrs_; }, snk_dyn_N_init_, 1,
+        snk_dyn_N_methods_, 3, nullptr, 0, nullptr, snk_dyn_N_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<N>(), a[0]))); },
         "N.__init__", 0, nullptr, 0, &py::dyn::clone_object<N>};

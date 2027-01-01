@@ -75,7 +75,7 @@ struct W : Object {
     SNK_SMALL void init_(Int n);
 
     // L15: def add(self, k):
-    SNK_SMALL Any add(Int k);
+    SNK_SMALL Any add(Any k);
 
     void trace_fields(py::Tracer& t) const;
 };

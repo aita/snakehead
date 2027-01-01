@@ -10,6 +10,8 @@
 module;
 
 #include <cstdint>
+#include <string>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -23,6 +25,30 @@ namespace snk::dynoverride {
 
 namespace py = snakehead;
 using py::Any, py::Int, py::Optional, py::list, py::str;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynoverride
 
@@ -55,19 +81,13 @@ struct A : ::snk::bases::Base {
     SNK_SMALL void note(str text) override;
 
     // L19: def note(self, text):
-    Any snk_h_own_4_note_A(Any text);
+    SNK_SMALL str snk_h_own_4_note_A(str text);
 
     // L23: def maybe(self, x):
-    Optional<Int> maybe(double x) override;
-
-    // L23: def maybe(self, x):
-    SNK_SMALL Any snk_h_own_5_maybe_A(Any x);
+    SNK_SMALL Optional<Int> maybe(double x) override;
 
     // L27: def size(self):
     SNK_SMALL Int size() override;
-
-    // L27: def size(self):
-    SNK_SMALL Any snk_h_own_4_size_A();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -82,10 +102,7 @@ struct B : A {
             Any more = py::box(Int(0))) override;
 
     // L35: def name(self, x):
-    SNK_SMALL Any snk_h_own_4_name_A(Any x) override;
-
-    // L35: def name(self, x):
-    Any snk_h_own_4_name_B(Any x);
+    Any snk_h_own_4_name_A(Any x) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -114,10 +131,10 @@ struct C : ::snk::bases::Base {
 struct V : ::snk::bases::U {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any n{};
+    Int n{};
 
     // L71: def __init__(self, n):
-    SNK_SMALL void init_(Any n);
+    SNK_SMALL void init_(Int n);
 
     // L74: def off(self, k=3, extra=None):
     SNK_SMALL Int snk_h_own_3_off_U(Int k = 3) override;
@@ -147,7 +164,7 @@ struct V : ::snk::bases::U {
     SNK_SMALL Int operator+(Int n) override;
 
     // L91: def __add__(self, n):
-    SNK_SMALL Any snk_h_own_7_ZuZuadd_ZuZuV(Any n);
+    SNK_SMALL Int snk_h_own_7_ZuZuadd_ZuZuV(Any n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -162,45 +179,33 @@ struct X : ::snk::bases::T {
     // L96: def pair(self, n):
     SNK_SMALL std::pair<Int, str> pair(Int n) override;
 
-    // L96: def pair(self, n):
-    SNK_SMALL Any snk_h_own_4_pair_X(Any n);
-
     // L99: def names(self):
     SNK_SMALL list<str> names() override;
-
-    // L99: def names(self):
-    SNK_SMALL Any snk_h_own_5_names_X();
 
     // L102: def off(self):
     SNK_SMALL Optional<Int> off() override;
 
-    // L102: def off(self):
-    SNK_SMALL Any snk_h_own_3_off_X();
-
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any a{};
-inline Any b{};
-inline Any o{};
-inline bool snk_h_set_o{};
 inline Any f{};
-inline Any u{};
-inline Any x{};
+inline A* a{};
+inline B* b{};
+inline A* o{};
+inline bool snk_h_set_o{};
+inline ::snk::bases::U* u{};
+inline X* x{};
 inline bool snk_h_set_x{};
-inline Any _dyn_o_61_0{};
-inline bool snk_h_set_Zudyn_o_61_0{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, f);
     py::trace(tracer, a);
     py::trace(tracer, b);
     py::trace(tracer, o);
-    py::trace(tracer, f);
     py::trace(tracer, u);
     py::trace(tracer, x);
-    py::trace(tracer, _dyn_o_61_0);
 }
 
 // dynoverride.py's top, which the initialisation runs.
@@ -210,7 +215,9 @@ void snk_h_top();
 //         module (again after one that raised).
 void snk_h_init();
 
-// L6: import bases class A(bases.Base):
+// L0: """Classes of dynamic code whose methods, without hints, override typed ones: a call from
+//         typed code reaches them, their results read as the typed method's; a call from dynamic
+//         code passes what they take.""" import bases class A(bases.Base):
 void snk_h_start();
 
 }  // namespace snk::dynoverride

@@ -11,6 +11,7 @@ module;
 
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_same_tuple;
@@ -20,7 +21,7 @@ import snakehead;
 namespace snk::dynamic_same_tuple {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::str;
 
 constexpr const char* snk_file_ = "dynamic_same_tuple.py";
 
@@ -47,35 +48,31 @@ SNK_SMALL str P::repr_()
 }
 
 // L6: def same(a, n, lo, hi, step, b):
-Any same(Any a, Any n, Any lo, Any hi, Any step, Any b)
+std::tuple<bool, bool, bool, bool, bool, bool> same(Any a, Any n, Optional<Int> lo,
+        Optional<Int> hi, Optional<Int> step, Any b)
 {
-    SNK_DEF("same", 6, Any);
+    SNK_DEF("same", 6, std::tuple<bool, bool, bool, bool, bool, bool>);
 
     const py::call_level level_;
-            SNK_ROOTS(a, n, lo, hi, step, b, (Any) tmp_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_6,
-                    (Any) tmp_7, (Any) tmp_9, (Any) tmp_12, (Any) tmp_15);
+            SNK_ROOTS(a, n, lo, hi, step, b, (Any) tmp_1, (Any) tmp_3, (Any) tmp_5);
     // L7: return a * n is a, n * a is a, a[lo:hi:step] is a, tuple(a) is a, a + b is a, b + a is a
     Any tmp_1 = py::dyn::mul(a, n);  SNK_KEEP(tmp_1); SNK_CHECK(7);
     bool tmp_2 = py::dyn::is_same(tmp_1, a);  SNK_CHECK_GC(7);
-    Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_GC();
-    Any tmp_4 = py::dyn::mul(n, a);  SNK_KEEP(tmp_4); SNK_CHECK(7);
-    bool tmp_5 = py::dyn::is_same(tmp_4, a);  SNK_CHECK_GC(7);
-    Any tmp_6 = py::box(tmp_5);  SNK_KEEP(tmp_6); SNK_GC();
-    Any tmp_7 = py::dyn::getslice(a, lo, hi, step);  SNK_KEEP(tmp_7); SNK_CHECK(7);
+    Any tmp_3 = py::dyn::mul(n, a);  SNK_KEEP(tmp_3); SNK_CHECK(7);
+    bool tmp_4 = py::dyn::is_same(tmp_3, a);  SNK_CHECK_GC(7);
+    Any tmp_5 = py::dyn::getslice(a, std::visit([](const auto& v) { return py::box(v); }, lo),
+            std::visit([](const auto& v) { return py::box(v); }, hi),
+            std::visit([](const auto& v) { return py::box(v); }, step));
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(7);
+    bool tmp_6 = py::dyn::is_same(tmp_5, a);  SNK_CHECK_GC(7);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "tuple", {a});
+            SNK_DROP(hi, lo, n, step, tmp_1, tmp_3, tmp_5); SNK_CHECK(7); SNK_GC_WITH(tmp_7);
     bool tmp_8 = py::dyn::is_same(tmp_7, a);  SNK_CHECK_GC(7);
-    Any tmp_9 = py::box(tmp_8);  SNK_KEEP(tmp_9); SNK_GC();
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "tuple", {a});
-            SNK_DROP(hi, lo, n, step, tmp_1, tmp_4, tmp_7); SNK_CHECK(7); SNK_GC_WITH(tmp_10);
-    bool tmp_11 = py::dyn::is_same(tmp_10, a);  SNK_CHECK_GC(7);
-    Any tmp_12 = py::box(tmp_11);  SNK_KEEP(tmp_12); SNK_GC();
-    Any tmp_13 = py::dyn::add(a, b);  SNK_CHECK(7);
-    bool tmp_14 = py::dyn::is_same(tmp_13, a);  SNK_CHECK_GC(7);
-    Any tmp_15 = py::box(tmp_14);  SNK_KEEP(tmp_15); SNK_GC();
-    Any tmp_16 = py::dyn::add(b, a);  SNK_DROP(b); SNK_CHECK(7);
-    bool tmp_17 = py::dyn::is_same(tmp_16, a);  SNK_DROP(a); SNK_CHECK_GC(7);
-    Any tmp_18 = py::box(tmp_17);  SNK_GC_WITH(tmp_18);
-    return py::box(std::tuple<Any, Any, Any, Any, Any, Any>{tmp_3, tmp_6, tmp_9, tmp_12, tmp_15,
-            tmp_18});
+    Any tmp_9 = py::dyn::add(a, b);  SNK_CHECK(7);
+    bool tmp_10 = py::dyn::is_same(tmp_9, a);  SNK_CHECK_GC(7);
+    Any tmp_11 = py::dyn::add(b, a);  SNK_DROP(b); SNK_CHECK(7);
+    bool tmp_12 = py::dyn::is_same(tmp_11, a);  SNK_DROP(a); SNK_CHECK_GC(7);
+    return {tmp_2, tmp_4, tmp_6, tmp_8, tmp_10, tmp_12};
 }
 
 // dynamic_same_tuple.py's top, which the initialisation runs.
@@ -97,7 +94,10 @@ void snk_h_top()
                     (Any) tmp_12, (Any) tmp_14, (Any) tmp_16, (Any) tmp_18, (Any) tmp_20,
                     (Any) tmp_22, (Any) tmp_24, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27,
                     (Any) held14_5, (Any) held14_6, (Any) held14_7, (Any) held14_8, (Any) held14_9,
-                    (Any) held15, (Any) held15_2, (Any) held15_3, (Any) held15_4, (Any) tmp_28,
+                    (std::tuple<bool, bool, bool, bool, bool, bool>) same_1,
+                    (std::tuple<bool, bool, bool, bool, bool, bool>) same_2,
+                    (std::tuple<bool, bool, bool, bool, bool, bool>) same_3,
+                    (std::tuple<bool, bool, bool, bool, bool, bool>) same_4, (Any) tmp_28,
                     (Any) tmp_29, (Any) tmp_30, (Any) held18_4, (Any) held18_5, (Any) tmp_31,
                     (str) held18_6, (Any) tmp_32, (str) held18_7, (Any) tmp_33, (str) held18_8,
                     (Any) tmp_34, (str) held18_9);
@@ -169,21 +169,26 @@ void snk_h_top()
             held14_9);  SNK_CHECK_GC(14);
     // L15: print(same((4, 5), 1, 0, 9, None, ()), same((4, 5), 2, 0, 1, 1, (6,)), same((4, 5),
     //         True, None, None, 1, ()), same((4,), 1, None, None, -1, ()))
-    Any held15 = dynamic_same_tuple::same(
-            py::box(std::pair<Any, Any>{py::box(Int(4)), py::box(Int(5))}), py::box(Int(1)),
-            py::box(Int(0)), py::box(Int(9)), Any(), py::box(std::tuple<>{}));
-            SNK_KEEP(held15); SNK_CHECK_GC(15);
-    Any held15_2 = dynamic_same_tuple::same(
-            py::box(std::pair<Any, Any>{py::box(Int(4)), py::box(Int(5))}), py::box(Int(2)),
-            py::box(Int(0)), py::box(Int(1)), py::box(Int(1)),
-            py::box(std::tuple<Any>{py::box(Int(6))}));  SNK_KEEP(held15_2); SNK_CHECK_GC(15);
-    Any held15_3 = dynamic_same_tuple::same(
-            py::box(std::pair<Any, Any>{py::box(Int(4)), py::box(Int(5))}), py::box(true), Any(),
-            Any(), py::box(Int(1)), py::box(std::tuple<>{}));  SNK_KEEP(held15_3); SNK_CHECK_GC(15);
-    Any held15_4 = dynamic_same_tuple::same(py::box(std::tuple<Any>{py::box(Int(4))}),
-            py::box(Int(1)), Any(), Any(), py::box(Int(-1)), py::box(std::tuple<>{}));
-            SNK_KEEP(held15_4); SNK_CHECK_GC(15);
-    py::print_in_turn(held15, held15_2, held15_3, held15_4);  SNK_CHECK_GC(15);
+    std::tuple<bool, bool, bool, bool, bool, bool> same_1 =
+            dynamic_same_tuple::same(py::box(std::pair<Any, Any>{py::box(Int(4)), py::box(Int(5))}),
+            py::box(Int(1)), Optional<Int>{py::some, 0}, Optional<Int>{py::some, 9},
+            Optional<Int>{py::nothing}, py::box(std::tuple<>{}));
+            SNK_KEEP(same_1); SNK_CHECK_GC(15);
+    std::tuple<bool, bool, bool, bool, bool, bool> same_2 =
+            dynamic_same_tuple::same(py::box(std::pair<Any, Any>{py::box(Int(4)), py::box(Int(5))}),
+            py::box(Int(2)), Optional<Int>{py::some, 0}, Optional<Int>{py::some, 1},
+            Optional<Int>{py::some, 1}, py::box(std::tuple<Any>{py::box(Int(6))}));
+            SNK_KEEP(same_2); SNK_CHECK_GC(15);
+    std::tuple<bool, bool, bool, bool, bool, bool> same_3 =
+            dynamic_same_tuple::same(py::box(std::pair<Any, Any>{py::box(Int(4)), py::box(Int(5))}),
+            py::box(true), Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
+            Optional<Int>{py::some, 1}, py::box(std::tuple<>{}));
+            SNK_KEEP(same_3); SNK_CHECK_GC(15);
+    std::tuple<bool, bool, bool, bool, bool, bool> same_4 =
+            dynamic_same_tuple::same(py::box(std::tuple<Any>{py::box(Int(4))}), py::box(Int(1)),
+            Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::some, -1},
+            py::box(std::tuple<>{}));  SNK_KEEP(same_4); SNK_CHECK_GC(15);
+    py::print(same_1, same_2, same_3, same_4);  SNK_GC();
     dynamic_same_tuple::snk_u_Zudyncls_PZd_Zufields =
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("x")), py::box(str("y"))}));  SNK_GC();
@@ -220,8 +225,8 @@ void snk_h_top()
             SNK_KEEP(tmp_34); SNK_CHECK_GC(18);
     str held18_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {tmp_34}));
             SNK_KEEP(held18_9);
-            SNK_DROP(held14_5, held14_6, held14_7, held14_8, held14_9, held15_4, held15_2, held15);
-            SNK_DROP(held15_3, tmp_1, tmp_10, tmp_12, tmp_14, tmp_16, tmp_18, tmp_2);
+            SNK_DROP(same_1, same_2, same_3, same_4, held14_5, held14_6, held14_7, held14_8);
+            SNK_DROP(held14_9, tmp_1, tmp_10, tmp_12, tmp_14, tmp_16, tmp_18, tmp_2);
             SNK_DROP(tmp_20, tmp_22, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28, tmp_29);
             SNK_DROP(tmp_30, tmp_31, tmp_32, tmp_33, tmp_34, tmp_4, tmp_6, tmp_8); SNK_CHECK_GC(18);
     py::print_in_turn(held18, held18_2, held18_3, held18_4, held18_5, held18_6, held18_7, held18_8,

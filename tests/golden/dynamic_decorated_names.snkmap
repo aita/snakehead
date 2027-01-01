@@ -4,57 +4,54 @@ file dynamic_decorated_names.cppm dynamic_decorated_names.py
 43 9 def deco(f):
 file dynamic_decorated_names.impl.cpp dynamic_decorated_names.py
 25 10 def inner(*a, **k):
-40 11 for _ in range(times):
-71 12 log.append(f"{prefix}{f.__name__}{a}{sorted(k.items())}")
-96 11 for _ in range(times):
-98 12 log.append(f"{prefix}{f.__name__}{a}{sorted(k.items())}")
-121 13 return f(*a, **k)
-f 26 124 10 inner
-126 9 def deco(f):
-131 10 def inner(*a, **k):
-135 15 return inner
-g 141
-142 15 return inner
-f 127 146 9 deco
-149 8 def logged(prefix="", *, times=1):
-154 9 def deco(f):
-157 17 return deco
-g 161
-162 17 return deco
-f 150 164 8 logged
-167 23 def register(f):
-175 24 registry[f.__name__] = f
-178 25 print(f.__qualname__)
-180 26 return f
-f 168 181 23 register
-188 29 @logged("> ")
-193 30 def add(a, b=2, *c, d=1):
-196 31 return a + b + sum(c) + d
-f 189 202 29 add
-205 34 @logged(times=2)
-222 36 return -a
-f 206 224 34 neg
-227 39 @register
-231 41 return 1
-f 228 232 39 one
-239 0 
-248 5 log = []
-251 20 registry = {}
-258 29 @logged("> ")
-g 268
-269 29 @logged("> ")
-278 34 @logged(times=2)
-g 286
-287 34 @logged(times=2)
-292 39 @register
-g 297
-298 39 @register
-304 44 print(add(1), add(1, 5, 6, d=7), neg(4), one(), one.__name__, list(registry))
-327 45 print(log)
-328 46 try:
-329 47 neg()
-l 329 330
-332 49 print(e)
-l 331 334
-f 240 335 1 <module>
-339 0 
+38 11 for _ in range(times):
+55 12 log.append(f"{prefix}{f.__name__}{a}{sorted(k.items())}")
+92 13 return f(*a, **k)
+f 26 95 10 inner
+97 9 def deco(f):
+102 10 def inner(*a, **k):
+106 15 return inner
+g 112
+113 15 return inner
+f 98 117 9 deco
+120 8 def logged(prefix="", *, times=1):
+125 9 def deco(f):
+128 17 return deco
+g 132
+133 17 return deco
+f 121 135 8 logged
+138 23 def register(f):
+146 24 registry[f.__name__] = f
+149 25 print(f.__qualname__)
+151 26 return f
+f 139 152 23 register
+155 29 @logged("> ")
+160 30 def add(a, b=2, *c, d=1):
+163 31 return a + b + sum(c) + d
+f 156 169 29 add
+172 34 @logged(times=2)
+189 36 return -a
+f 173 191 34 neg
+194 39 @register
+196 41 return 1
+200 0 
+211 5 log = []
+214 20 registry = {}
+221 29 @logged("> ")
+g 230
+231 29 @logged("> ")
+240 34 @logged(times=2)
+g 247
+248 34 @logged(times=2)
+253 39 @register
+g 258
+259 39 @register
+265 44 print(add(1), add(1, 5, 6, d=7), neg(4), one(), one.__name__, list(registry))
+288 45 print(log)
+289 46 try:
+290 47 neg()
+l 290 291
+293 49 print(e)
+l 292 295
+f 201 296 1 <module>
+300 0 

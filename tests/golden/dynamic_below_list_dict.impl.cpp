@@ -94,14 +94,14 @@ SNK_SMALL ::snk::_dyn_bases::DictObject* E::snk_h_new_1_DictObject_0()
 }
 
 // L14: def __init__(self, a, b):
-SNK_SMALL void NoInit::init_(Any a, Any b)
+SNK_SMALL void NoInit::init_(Int a, Int b)
 {
     SNK_DEF("__init__", 14, void);  SNK_ROOTS(this, a, b);
 
     _snk_start();  SNK_CHECK_GC(14);
-    py::set_field(this, &NoInit::a, &NoInit::fields_set_, 0) = py::stored<Any>(this, a);
+    py::set_field(this, &NoInit::a, &NoInit::fields_set_, 0) = py::stored<Int>(this, a);
             SNK_DROP(a);
-    append(b);  SNK_CHECK(14);
+    append(py::box(b));  SNK_DROP(b); SNK_CHECK_GC(14);
 }
 
 }  // namespace snk::dynamic_below_list_dict
@@ -452,8 +452,9 @@ Any lambda_closure_6::operator()()
     Any tmp_1 = py::box(dynamic_below_list_dict::n);  SNK_CHECK(26);
     SNK_REQUIRE(py::field_set_ok(dynamic_below_list_dict::n, &NoInit::fields_set_, 0, "a"), 26);
             SNK_GC_WITH(tmp_1);
-    Any tmp_2 = py::get_field(dynamic_below_list_dict::n, &NoInit::a, &NoInit::fields_set_, 0, "a");
-            SNK_ROOTS(tmp_1, tmp_2);
+    Any tmp_2 =
+            py::box(py::get_field(dynamic_below_list_dict::n, &NoInit::a, &NoInit::fields_set_, 0,
+            "a"));  SNK_GC_WITH(tmp_1, tmp_2);  SNK_ROOTS(tmp_1, tmp_2);
     Int tmp_3 = py::len(dynamic_below_list_dict::n->_snk_held());  SNK_CHECK(26);
     Any tmp_4 = py::box(tmp_3);  SNK_GC_WITH(tmp_4);
     return py::box(std::tuple<Any, Any, Any>{tmp_1, tmp_2, tmp_4});
@@ -1172,8 +1173,8 @@ void snk_h_top()
             SNK_CHECK_GC(23);
     dynamic_below_list_dict::show(fn<Any()>::anew(lambda_closure_5{}));  SNK_CHECK_GC(24);
     // L25: n = NoInit(1, 2)
-    NoInit* noinit_1 = py::init_rooted(py::make<NoInit>(), py::box(Int(1)), py::box(Int(2)));
-            SNK_KEEP(noinit_1); SNK_CHECK_GC(25);
+    NoInit* noinit_1 = py::init_rooted(py::make<NoInit>(), 1, 2);
+            SNK_KEEP(noinit_1); SNK_CHECK(25);
     dynamic_below_list_dict::n = py::stored_global<NoInit*>(noinit_1);  SNK_CHECK(25);
     dynamic_below_list_dict::show(fn<Any()>::anew(lambda_closure_6{}));  SNK_CHECK_GC(26);
     dynamic_below_list_dict::show(fn<Any()>::anew(lambda_closure_7{}));  SNK_CHECK_GC(27);
@@ -1500,9 +1501,10 @@ static const py::dyn::ClassTable snk_dyn_E_{&E::descriptor, nullptr, 0, snk_dyn_
 static const bool snk_dyn_E_registered_ = py::dyn::register_class(&snk_dyn_E_);
 // the names of class NoInit for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_NoInit_fields_[] = {
-    {"a", [](Object* o) -> Any { return static_cast<NoInit*>(o)->a; },
-        [](Object* o, const Any& v) { py::set_field(static_cast<NoInit*>(o), &NoInit::a,
-        &NoInit::fields_set_, 0) = py::stored<Any>(o, v); }, false, nullptr,
+    {"a", [](Object* o) -> Any { return py::box(static_cast<NoInit*>(o)->a); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        py::set_field(static_cast<NoInit*>(o), &NoInit::a, &NoInit::fields_set_, 0) =
+        py::stored<Int>(o, x); }, true, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<NoInit*>(o),
         &NoInit::fields_set_, 0); }},
 };
@@ -1510,15 +1512,16 @@ static const py::dyn::Param snk_dyn_NoInit_params0_[] = {{"a", 0, false}, {"b", 
 static const py::dyn::Method snk_dyn_NoInit_methods_[] = {
     {"__init__", snk_dyn_NoInit_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<NoInit*>(o)->init_(a[0], a[1]); return Any(); }},
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any(); static_cast<NoInit*>(o)->init_(a0_, a1_); return Any(); }},
 };
 static const py::dyn::Param snk_dyn_NoInit_init_[] = {{"a", 0, false}, {"b", 0, false}};
 static const py::dyn::ClassTable snk_dyn_NoInit_{&NoInit::descriptor, snk_dyn_NoInit_fields_, 1,
         snk_dyn_NoInit_methods_, 1, nullptr, 0, nullptr, snk_dyn_NoInit_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(
-        py::init_rooted(py::make<NoInit>(), a[0], a[1]))); }, "NoInit.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<NoInit>};
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<NoInit>(), a0_, a1_)));
+        }, "NoInit.__init__", 0, nullptr, 0, &py::dyn::clone_object<NoInit>};
 static const bool snk_dyn_NoInit_registered_ = py::dyn::register_class(&snk_dyn_NoInit_);
 
 }  // namespace snk::dynamic_below_list_dict

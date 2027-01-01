@@ -5,33 +5,33 @@ file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
 file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
 file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
 29 11 def note(module, docs):
-36 12 for name in docs:
-48 13 held = _noted.setdefault(name, [])
-52 14 if (module, docs[name]) not in held:  # (each line of the prompt says it again)
-57 15 held.append((module, docs[name]))
-64 12 for name in docs:
-68 47 def module_of(x):
-75 48 """x.__module__, x maybe a function"""
-81 49 if isinstance(x, type):
-86 50 return x.__module__
-89 51 name = getattr(x, "__qualname__", None)
-91 52 if name is None:
-93 53 return type(x).__module__
-97 54 own = attributes(x)
-100 55 if own is not None and "__module__" in own:
-104 56 return own["__module__"]
-109 57 found = _noted.get(name)
-111 58 if found is None:
-113 59 raise TypeError(f"the __module__ of '{name}' is not supported by Snakehead yet")
-123 60 if len(found) > 1:
-129 62 f"the __module__ of '{name}', which several modules define, is not supported by Snakehead yet"
-130 61 raise TypeError(
-131 62 f"the __module__ of '{name}', which several modules define, is not supported by Snakehead yet"
-136 64 return found[0][0]
-166 6 from _dyn_class_parts import attributes
-170 0 
-173 8 _noted = {}
-179 6 from _dyn_class_parts import attributes
+35 12 for name in docs:
+47 13 held = _noted.setdefault(name, [])
+51 14 if (module, docs[name]) not in held:  # (each line of the prompt says it again)
+56 15 held.append((module, docs[name]))
+65 12 for name in docs:
+69 47 def module_of(x):
+76 48 """x.__module__, x maybe a function"""
+82 49 if isinstance(x, type):
+87 50 return x.__module__
+90 51 name = getattr(x, "__qualname__", None)
+92 52 if name is None:
+94 53 return type(x).__module__
+98 54 own = attributes(x)
+101 55 if own is not None and "__module__" in own:
+105 56 return own["__module__"]
+110 57 found = _noted.get(name)
+112 58 if found is None:
+114 59 raise TypeError(f"the __module__ of '{name}' is not supported by Snakehead yet")
+124 60 if len(found) > 1:
+130 62 f"the __module__ of '{name}', which several modules define, is not supported by Snakehead yet"
+131 61 raise TypeError(
+132 62 f"the __module__ of '{name}', which several modules define, is not supported by Snakehead yet"
+137 64 return found[0][0]
+167 6 from _dyn_class_parts import attributes
+171 0 
+174 8 _noted = {}
+180 6 from _dyn_class_parts import attributes
 file copy.cppm ../../stdlib/copy.py
 98 72 class Error(Exception):
 121 136 class _Nothing:
@@ -181,59 +181,59 @@ g 553
 962 266 def _keep_alive(x, memo):
 969 267 """Keeps a reference to the object x in the memo.
 972 276 kept = memo.get(id(memo), _nil)
-981 277 if kept is not _nil:
-983 278 kept.append(x)
-986 281 memo[id(memo)]=[x]
-993 284 def _reconstruct(x, memo, func, args,
-1004 286 deep = memo is not None
-1026 287 if type(args) is tuple and len(args) == 0:
-1035 288 y = func()
-1039 290 if deep and args:
-1043 291 args = [_deepcopy(arg, memo) for arg in args]
-1055 292 y = func(*args)
-1062 293 if deep:
-1065 294 memo[id(x)] = y
-1069 296 if state is not None:
-1073 297 if deep:
-1075 298 flat = _flat_attributes(state)
-1077 299 state = flat if flat is not None else _deepcopy(state, memo)
-1100 300 if hasattr(y, '__setstate__'):
-1104 301 y.__setstate__(state)
-1110 303 if isinstance(state, tuple) and len(state) == 2:
-1118 304 state, slotstate = state
-1123 306 slotstate = None
-1125 307 if state is not None:
-1129 308 for key, value in state.items():
-1138 309 __put__(y, key, value)
-1143 310 if slotstate is not None:
-1147 311 for key, value in slotstate.items():
-1157 312 __put__(y, key, value)
-1167 314 if listiter is not None:
-1175 315 if deep:
-1181 316 for item in listiter:
-1184 317 item = _deepcopy(item, memo)
-1185 318 y.append(item)
-1192 320 for item in listiter:
-1195 321 y.append(item)
-1201 322 if dictiter is not None:
-1210 323 if deep:
-1217 324 for key, value in dictiter:
-1224 325 key = _deepcopy(key, memo)
-1225 326 value = _deepcopy(value, memo)
-1226 327 y[key] = value
-1233 329 for key, value in dictiter:
-1240 330 y[key] = value
-1246 331 return y
-1254 334 def replace(obj: Any, /, **changes: Any) -> Any:
-1258 335 """Return a new object replacing specified fields with new values.
-1260 340 func = getattr(obj, '__replace__', None)
-1262 341 if func is None:
-1264 342 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
-1271 343 return func(**changes)
-1278 0 
-1284 74 error = Error   # backward compatibility
-1286 140 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
-1291 0 
+983 277 if kept is not _nil:
+985 278 kept.append(x)
+988 281 memo[id(memo)]=[x]
+995 284 def _reconstruct(x, memo, func, args,
+1006 286 deep = memo is not None
+1028 287 if type(args) is tuple and len(args) == 0:
+1037 288 y = func()
+1041 290 if deep and args:
+1045 291 args = [_deepcopy(arg, memo) for arg in args]
+1057 292 y = func(*args)
+1064 293 if deep:
+1067 294 memo[id(x)] = y
+1071 296 if state is not None:
+1075 297 if deep:
+1077 298 flat = _flat_attributes(state)
+1079 299 state = flat if flat is not None else _deepcopy(state, memo)
+1102 300 if hasattr(y, '__setstate__'):
+1106 301 y.__setstate__(state)
+1112 303 if isinstance(state, tuple) and len(state) == 2:
+1120 304 state, slotstate = state
+1125 306 slotstate = None
+1127 307 if state is not None:
+1131 308 for key, value in state.items():
+1140 309 __put__(y, key, value)
+1145 310 if slotstate is not None:
+1149 311 for key, value in slotstate.items():
+1159 312 __put__(y, key, value)
+1169 314 if listiter is not None:
+1177 315 if deep:
+1183 316 for item in listiter:
+1186 317 item = _deepcopy(item, memo)
+1187 318 y.append(item)
+1194 320 for item in listiter:
+1197 321 y.append(item)
+1203 322 if dictiter is not None:
+1212 323 if deep:
+1219 324 for key, value in dictiter:
+1226 325 key = _deepcopy(key, memo)
+1227 326 value = _deepcopy(value, memo)
+1228 327 y[key] = value
+1235 329 for key, value in dictiter:
+1242 330 y[key] = value
+1248 331 return y
+1256 334 def replace(obj: Any, /, **changes: Any) -> Any:
+1260 335 """Return a new object replacing specified fields with new values.
+1262 340 func = getattr(obj, '__replace__', None)
+1264 341 if func is None:
+1266 342 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1273 343 return func(**changes)
+1280 0 
+1286 74 error = Error   # backward compatibility
+1288 140 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
+1293 0 
 file json._scan.cppm ../../stdlib/json/_scan.py
 47 89 class ScanError(Exception):
 85 109 class Scanner:
@@ -1085,7 +1085,7 @@ file json.encoder.impl.cpp ../../stdlib/json/encoder.py
 142 221 if self.markers is not None:
 143 222 del self.markers[markerid]
 148 224 def array(self, lst, level):
-161 225 out = self.out
+160 225 out = self.out
 175 226 if not (_size(lst) if self.whole else lst):
 185 227 out.append('[]')
 186 228 return
@@ -1107,174 +1107,174 @@ l 232 235
 l 236 244
 248 244 if self.indent is not None:
 250 245 out.append('\n' + self.indent * level)
-257 246 out.append(']')
-259 247 self.unmark(markerid)
-263 249 def object(self, dct, level):
+260 246 out.append(']')
+262 247 self.unmark(markerid)
+266 249 def object(self, dct, level):
 285 250 out = self.out
-303 251 if not (_size(dct) if self.whole else dct):
-313 252 out.append('{}')
-314 253 return
-316 254 markerid = self.mark(dct)
-317 255 out.append('{')
-318 256 item_separator = self.encoder.item_separator
-324 257 newline_indent = None
-325 258 if self.indent is not None:
-327 259 newline_indent = '\n' + self.indent * (level + 1)
-333 260 item_separator = item_separator + newline_indent
-337 261 first = True
-342 262 if self.encoder.sort_keys:
-351 263 items = sorted(dct.items())
-355 265 items = dct.items()
-391 266 for key, value in items:
-397 267 if isinstance(key, str):
-398 271 elif isinstance(key, float):
-399 272 key = self.floatstr(key)
-414 273 elif key is True:
-416 274 key = 'true'
-429 275 elif key is False:
-431 276 key = 'false'
-432 277 elif key is None:
-433 278 key = 'null'
-434 279 elif isinstance(key, int):
-436 280 key = str(int(key))
-445 281 elif self.encoder.skipkeys:
-451 282 continue
-455 285 f'not {type(key).__name__}')
-458 284 raise TypeError(f'keys must be str, int, float, bool or None, '
-461 285 f'not {type(key).__name__}')
-473 286 if first:
-475 287 first = False
-476 288 if newline_indent is not None:
-477 289 out.append(newline_indent)
-480 291 out.append(item_separator)
-483 292 out.append(self.string(key))
-487 293 out.append(self.encoder.key_separator)
-495 294 try:
-497 295 self.value(value, level + 1)
-l 496 499
-501 297 exc.add_note(f'when serializing {type(dct).__name__} item {key!r}')
-508 298 raise
-l 500 509
-515 299 if not first and newline_indent is not None:
-518 300 out.append('\n' + self.indent * level)
-525 301 out.append('}')
-527 302 self.unmark(markerid)
-531 304 def value(self, o, level):
-548 305 if isinstance(o, str):
-554 306 self.out.append(self.string(o))
-559 307 elif o is None:
-560 308 self.out.append('null')
-591 309 elif o is True:
-593 310 self.out.append('true')
-622 311 elif o is False:
-624 312 self.out.append('false')
-626 313 elif isinstance(o, int):
-628 317 self.out.append(str(int(o)))
-635 318 elif isinstance(o, float):
-637 320 self.out.append(self.floatstr(o))
-659 321 elif isinstance(o, (list, tuple)):
-665 322 self.array(o, level)
-682 323 elif isinstance(o, dict):
-690 324 self.object(o, level)
-692 326 markerid = self.mark(o)
-697 327 if self.encoder._snk_default is not None:
-702 328 newobj = self.encoder._snk_default(o)
-705 330 newobj = self.encoder.default(o)
-711 331 try:
-712 332 self.value(newobj, level)
-l 712 713
-716 334 exc.add_note(f'when serializing {type(o).__name__} object')
-723 335 raise
-l 714 724
-725 336 self.unmark(markerid)
-755 178 for chunk in self._snk_chunks(o, False):
-757 179 yield chunk
-789 168 """Encode the given object and yield each string
-791 178 for chunk in self._snk_chunks(o, False):
-834 54 def __init__(self, *, skipkeys: bool = False, ensure_ascii: bool = True,
-839 57 """Constructor for JSONEncoder, with sensible defaults.
-842 99 self.skipkeys = skipkeys
-843 100 self.ensure_ascii = ensure_ascii
-844 101 self.check_circular = check_circular
-845 102 self.allow_nan = allow_nan
-846 103 self.sort_keys = sort_keys
-847 104 self.indent = indent
-848 105 self.item_separator = ', '
-849 106 self.key_separator = ': '
-851 107 if separators is not None:
-853 108 item_separator, key_separator = separators
-857 109 self.item_separator = item_separator
-858 110 self.key_separator = key_separator
-859 111 elif indent is not None:
-860 112 self.item_separator = ','
-862 114 self._snk_default = default
-882 116 def default(self, o: Any) -> Any:
-888 135 raise TypeError(f'Object of type {type(o).__name__} '
-895 138 def _snk_indent_text(self):
-899 139 if self.indent is None or isinstance(self.indent, str):
-900 140 return self.indent
-903 141 return ' ' * self.indent
-908 143 def _snk_plain(self, o):
-912 144 """o's text where json._encode can make it, else None."""
-916 145 for option in (self.ensure_ascii, self.allow_nan, self.sort_keys):
-923 146 if option is not True and option is not False:
-927 147 return None
-932 148 for option in (self.item_separator, self.key_separator):
-936 149 if not isinstance(option, str):
-937 150 return None
-944 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-950 152 self.item_separator, self.key_separator).encode(o)
-952 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-954 152 self.item_separator, self.key_separator).encode(o)
-956 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-960 154 def encode(self, o: Any) -> str:
-965 155 """Return a JSON string representation of a Python data structure.
-967 162 text = self._snk_plain(o)
-968 163 if text is None:
-970 164 text = ''.join(self._snk_chunks(o, True))
-977 165 return text
-982 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-988 181 def _snk_chunks(self, o, whole):
-994 182 writer = _Writer(self, whole)
-1000 183 writer.value(o, 0)
-1007 184 return writer.out
-1020 187 def _size(x):
-1028 189 if isinstance(x, dict):
-1037 190 return dict.__len__(x)
-1042 191 return list.__len__(x) if isinstance(x, list) else len(x)
-1059 19 from json._encode import PlainEncoder, float_text
-1062 0 
-1068 19 from json._encode import PlainEncoder, float_text
-g 1183
-1184 19 from json._encode import PlainEncoder, float_text
-g 1199
-1200 19 from json._encode import PlainEncoder, float_text
-g 1202
-1203 19 from json._encode import PlainEncoder, float_text
-g 1205
-1206 19 from json._encode import PlainEncoder, float_text
-g 1208
-1209 19 from json._encode import PlainEncoder, float_text
-g 1211
-1212 19 from json._encode import PlainEncoder, float_text
-g 1216
-1217 19 from json._encode import PlainEncoder, float_text
-g 1266
-1267 19 from json._encode import PlainEncoder, float_text
-g 1269
-1270 19 from json._encode import PlainEncoder, float_text
-g 1272
-1273 19 from json._encode import PlainEncoder, float_text
-g 1275
-1276 19 from json._encode import PlainEncoder, float_text
-g 1278
-1279 19 from json._encode import PlainEncoder, float_text
-g 1281
-1282 19 from json._encode import PlainEncoder, float_text
-g 1284
-1285 19 from json._encode import PlainEncoder, float_text
-g 1287
-1288 19 from json._encode import PlainEncoder, float_text
+304 251 if not (_size(dct) if self.whole else dct):
+314 252 out.append('{}')
+315 253 return
+317 254 markerid = self.mark(dct)
+318 255 out.append('{')
+319 256 item_separator = self.encoder.item_separator
+325 257 newline_indent = None
+326 258 if self.indent is not None:
+328 259 newline_indent = '\n' + self.indent * (level + 1)
+334 260 item_separator = item_separator + newline_indent
+338 261 first = True
+343 262 if self.encoder.sort_keys:
+352 263 items = sorted(dct.items())
+356 265 items = dct.items()
+392 266 for key, value in items:
+398 267 if isinstance(key, str):
+399 271 elif isinstance(key, float):
+400 272 key = self.floatstr(key)
+415 273 elif key is True:
+417 274 key = 'true'
+430 275 elif key is False:
+432 276 key = 'false'
+433 277 elif key is None:
+434 278 key = 'null'
+435 279 elif isinstance(key, int):
+437 280 key = str(int(key))
+446 281 elif self.encoder.skipkeys:
+452 282 continue
+456 285 f'not {type(key).__name__}')
+459 284 raise TypeError(f'keys must be str, int, float, bool or None, '
+462 285 f'not {type(key).__name__}')
+474 286 if first:
+476 287 first = False
+477 288 if newline_indent is not None:
+478 289 out.append(newline_indent)
+481 291 out.append(item_separator)
+484 292 out.append(self.string(key))
+491 293 out.append(self.encoder.key_separator)
+502 294 try:
+504 295 self.value(value, level + 1)
+l 503 506
+508 297 exc.add_note(f'when serializing {type(dct).__name__} item {key!r}')
+515 298 raise
+l 507 516
+524 299 if not first and newline_indent is not None:
+527 300 out.append('\n' + self.indent * level)
+537 301 out.append('}')
+539 302 self.unmark(markerid)
+543 304 def value(self, o, level):
+557 305 if isinstance(o, str):
+563 306 self.out.append(self.string(o))
+570 307 elif o is None:
+571 308 self.out.append('null')
+602 309 elif o is True:
+604 310 self.out.append('true')
+633 311 elif o is False:
+635 312 self.out.append('false')
+637 313 elif isinstance(o, int):
+639 317 self.out.append(str(int(o)))
+647 318 elif isinstance(o, float):
+649 320 self.out.append(self.floatstr(o))
+672 321 elif isinstance(o, (list, tuple)):
+678 322 self.array(o, level)
+695 323 elif isinstance(o, dict):
+703 324 self.object(o, level)
+705 326 markerid = self.mark(o)
+710 327 if self.encoder._snk_default is not None:
+715 328 newobj = self.encoder._snk_default(o)
+718 330 newobj = self.encoder.default(o)
+724 331 try:
+725 332 self.value(newobj, level)
+l 725 726
+729 334 exc.add_note(f'when serializing {type(o).__name__} object')
+736 335 raise
+l 727 737
+738 336 self.unmark(markerid)
+768 178 for chunk in self._snk_chunks(o, False):
+770 179 yield chunk
+802 168 """Encode the given object and yield each string
+804 178 for chunk in self._snk_chunks(o, False):
+847 54 def __init__(self, *, skipkeys: bool = False, ensure_ascii: bool = True,
+852 57 """Constructor for JSONEncoder, with sensible defaults.
+855 99 self.skipkeys = skipkeys
+856 100 self.ensure_ascii = ensure_ascii
+857 101 self.check_circular = check_circular
+858 102 self.allow_nan = allow_nan
+859 103 self.sort_keys = sort_keys
+860 104 self.indent = indent
+861 105 self.item_separator = ', '
+862 106 self.key_separator = ': '
+864 107 if separators is not None:
+866 108 item_separator, key_separator = separators
+870 109 self.item_separator = item_separator
+871 110 self.key_separator = key_separator
+872 111 elif indent is not None:
+873 112 self.item_separator = ','
+875 114 self._snk_default = default
+895 116 def default(self, o: Any) -> Any:
+901 135 raise TypeError(f'Object of type {type(o).__name__} '
+908 138 def _snk_indent_text(self):
+912 139 if self.indent is None or isinstance(self.indent, str):
+913 140 return self.indent
+916 141 return ' ' * self.indent
+921 143 def _snk_plain(self, o):
+925 144 """o's text where json._encode can make it, else None."""
+929 145 for option in (self.ensure_ascii, self.allow_nan, self.sort_keys):
+936 146 if option is not True and option is not False:
+940 147 return None
+945 148 for option in (self.item_separator, self.key_separator):
+949 149 if not isinstance(option, str):
+950 150 return None
+957 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+963 152 self.item_separator, self.key_separator).encode(o)
+965 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+967 152 self.item_separator, self.key_separator).encode(o)
+969 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+973 154 def encode(self, o: Any) -> str:
+978 155 """Return a JSON string representation of a Python data structure.
+980 162 text = self._snk_plain(o)
+981 163 if text is None:
+983 164 text = ''.join(self._snk_chunks(o, True))
+990 165 return text
+995 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+1001 181 def _snk_chunks(self, o, whole):
+1007 182 writer = _Writer(self, whole)
+1013 183 writer.value(o, 0)
+1020 184 return writer.out
+1033 187 def _size(x):
+1041 189 if isinstance(x, dict):
+1050 190 return dict.__len__(x)
+1055 191 return list.__len__(x) if isinstance(x, list) else len(x)
+1072 19 from json._encode import PlainEncoder, float_text
+1075 0 
+1081 19 from json._encode import PlainEncoder, float_text
+g 1196
+1197 19 from json._encode import PlainEncoder, float_text
+g 1212
+1213 19 from json._encode import PlainEncoder, float_text
+g 1215
+1216 19 from json._encode import PlainEncoder, float_text
+g 1218
+1219 19 from json._encode import PlainEncoder, float_text
+g 1221
+1222 19 from json._encode import PlainEncoder, float_text
+g 1224
+1225 19 from json._encode import PlainEncoder, float_text
+g 1229
+1230 19 from json._encode import PlainEncoder, float_text
+g 1279
+1280 19 from json._encode import PlainEncoder, float_text
+g 1282
+1283 19 from json._encode import PlainEncoder, float_text
+g 1285
+1286 19 from json._encode import PlainEncoder, float_text
+g 1288
+1289 19 from json._encode import PlainEncoder, float_text
+g 1291
+1292 19 from json._encode import PlainEncoder, float_text
+g 1294
+1295 19 from json._encode import PlainEncoder, float_text
+g 1297
+1298 19 from json._encode import PlainEncoder, float_text
+g 1300
+1301 19 from json._encode import PlainEncoder, float_text
 file json.cppm ../../stdlib/json/__init__.py
 file json.impl.cpp ../../stdlib/json/__init__.py
 132 127 def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,
@@ -1368,31 +1368,30 @@ file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 259 87 def pop(self, key, *default):
 271 88 if default:
 274 89 return self._snk_d.pop(key, default[0])
-282 90 return self._snk_d.pop(key)
-287 92 def popitem(self):
-293 93 return self._snk_d.popitem()
-300 95 def clear(self):
-305 96 self._snk_d.clear()
-311 98 def update(self, /, *args, **kwds):
-318 99 self._snk_merge(self._snk_d, "update", args, kwds)
-322 101 def _snk_merge(self, d, what, args, kwds):
-326 102 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
-332 103 if len(args) > 1:
-335 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
-345 105 for other in args:
-348 106 _fill(d, other)
-354 107 for key in kwds:
-358 108 d[key] = kwds[key]
-361 107 for key in kwds:
-370 111 def _fill(d, other):
-378 113 if isinstance(other, DictBase):
-380 114 d.update(other._snk_held())
-386 116 d.update(other)
-395 0 
-401 28 _nothing = _Nothing()   # (what no dict of the program's holds)
-403 826 def update(self, other=(), /, **kwds):
-409 0 
-g 484
+284 90 return self._snk_d.pop(key)
+289 92 def popitem(self):
+295 93 return self._snk_d.popitem()
+302 95 def clear(self):
+307 96 self._snk_d.clear()
+313 98 def update(self, /, *args, **kwds):
+320 99 self._snk_merge(self._snk_d, "update", args, kwds)
+324 101 def _snk_merge(self, d, what, args, kwds):
+328 102 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
+334 103 if len(args) > 1:
+337 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+347 105 for other in args:
+350 106 _fill(d, other)
+356 107 for key in kwds:
+360 108 d[key] = kwds[key]
+363 107 for key in kwds:
+372 111 def _fill(d, other):
+379 113 if isinstance(other, DictBase):
+381 114 d.update(other._snk_held())
+389 116 d.update(other)
+398 0 
+404 28 _nothing = _Nothing()   # (what no dict of the program's holds)
+406 826 def update(self, other=(), /, **kwds):
+412 0 
 g 487
 g 490
 g 493
@@ -1407,12 +1406,13 @@ g 517
 g 520
 g 523
 g 526
-g 531
-g 536
-g 540
+g 529
+g 534
+g 539
 g 543
 g 546
-g 551
+g 549
+g 554
 file _dyn_vars.cppm ../../stdlib/_dyn_vars.py
 39 41 class ObjectDict(DictBase):
 file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
@@ -1708,484 +1708,484 @@ f 279 297 23 t
 333 158 match v:
 f 301 334 157 mt
 337 204 def bx():
-348 205 b = bytearray(b"ab")
-353 206 b += A("b", [1])
-357 207 b.extend(A("h", [2]))
-362 208 b[0:1] = A("b", [7, 7])
-368 209 return b, A("b", [7, 7]) in b, b.find(A("b", [1])), b.replace(A("b", [7]), b"Q")
-f 338 384 204 bx
-387 215 def two():
-394 216 x, y, z = a[:3]
-404 217 p, *q = a
-412 218 return x, y, z, p, q
-f 388 413 215 two
-416 224 def growing():
-423 225 b = A("i", [1, 2])
-428 226 out = []
-434 227 for x in b:
-436 228 out.append(x)
-439 229 if len(b) < 5:
-442 230 b.append(x * 2)
-448 231 return out, b
-f 417 449 224 growing
-451 238 def g():
-f 452 456 238 g
-459 237 def partial():
-468 238 def g():
-474 243 b = A("i")
-475 244 try:
-477 245 b.extend(g())
-l 476 481
-482 247 return b, e
-l 482 484
-485 244 try:
-f 460 488 237 partial
-490 34 def g():
-495 35 a = A(c, [0])
-502 36 a[0] = v
-505 37 return a
-f 491 506 34 g
-508 43 t(f"get {kk}", lambda: a[k])
-f 509 520 43 <lambda>
-522 44 t(f"set {kk}", lambda: A("i", [1, 2, 3, 4]).__setitem__(k, 1))
-f 523 538 44 <lambda>
-540 46 def d():
-545 47 b = A("i", [1, 2, 3, 4])
-551 48 del b[k]
-554 49 return b
-f 541 555 46 d
-557 54 t(f"+ {n}", lambda: a + o)
-f 558 569 54 <lambda>
-571 55 t(f"r+ {n}", lambda: o + a)
-f 572 583 55 <lambda>
-585 56 t(f"* {n}", lambda: a * o)
-f 586 597 56 <lambda>
-599 57 t(f"r* {n}", lambda: o * a)
-f 600 611 57 <lambda>
-613 59 def ia():
-618 60 b = A("i", [1, 2])
-623 61 b += o
-626 62 return b
-f 614 627 59 ia
-629 64 def im():
-634 65 b = A("i", [1, 2])
-639 66 b *= o
-642 67 return b
-f 630 643 64 im
-645 71 t(f"== {n}", lambda: a == o)
-f 646 657 71 <lambda>
-659 72 t(f"< {n}", lambda: a < o)
-f 660 671 72 <lambda>
-673 73 t(f"in {n}", lambda: o in a)
-f 674 685 73 <lambda>
-687 74 t(f"extend {n}", lambda: [b := A("i", [1, 2]), b.extend(o)])
-f 688 702 74 <lambda>
-704 75 t(f"fromlist {n}", lambda: [b := A("i", [1, 2]), b.fromlist(o)])
-f 705 719 75 <lambda>
-721 76 t(f"frombytes {n}", lambda: [b := A("i", [1, 2]), b.frombytes(o)])
-f 722 736 76 <lambda>
-738 78 def ss():
-743 79 b = A("i", [1, 2])
-748 80 b[:] = o
-751 81 return b
-f 739 752 78 ss
-754 83 def s2():
-759 84 b = A("i", [1, 2])
-764 85 b[::2] = o
-767 86 return b
-f 755 768 83 s2
-770 90 t(f"new i {n}", lambda: A("i", o))
-f 771 780 90 <lambda>
-782 91 t(f"new d {n}", lambda: A("d", o))
-f 783 792 91 <lambda>
-794 92 t(f"new code {n}", lambda: A(o))
-f 795 804 92 <lambda>
-806 93 t(f"-{n}", lambda: a - o)
-f 807 818 93 <lambda>
-820 94 t("hash", lambda: hash(a))
-f 821 831 94 <lambda>
-833 95 t("call", lambda: a())
-f 834 843 95 <lambda>
-845 96 t("neg", lambda: -a)
-f 846 855 96 <lambda>
-857 97 t("int", lambda: int(a))
-f 858 867 97 <lambda>
-869 98 t("float", lambda: float(a))
-f 870 879 98 <lambda>
-881 99 t("bool", lambda: (bool(a), bool(A("i"))))
-f 882 896 99 <lambda>
-898 100 t("str", lambda: str(a))
-f 899 908 100 <lambda>
-910 101 t("fmt", lambda: f"{a}")
-f 911 921 101 <lambda>
-923 102 t("fmt2", lambda: f"{a:>30}")
-f 924 934 102 <lambda>
-936 103 t("%", lambda: "%s %r" % (a, a))
-f 937 951 103 <lambda>
-953 104 t("attr", lambda: a.foo)
-f 954 964 104 <lambda>
-966 105 t("typecode", lambda: (a.typecode, a.itemsize))
-f 967 982 105 <lambda>
-984 146 def g():
-989 147 b = A("i", [1, 2, 3])
-994 148 r = getattr(b, m)(*args)
-1003 149 return r, b
-f 985 1004 146 g
-1006 152 t("append kw", lambda: a.append(x=1))
-f 1007 1017 152 <lambda>
-1019 153 t("pop empty", lambda: A("i").pop())
-f 1020 1030 153 <lambda>
-1032 154 t("match", lambda: [1 for x in [a] if (lambda v: v)(x) is a])
-f 1038 1064 154 <lambda>
-1066 165 t("match", lambda: mt(a))
-f 1067 1075 165 <lambda>
-1077 166 t("bytes", lambda: bytes(a))
-f 1078 1088 166 <lambda>
-1090 167 t("bytearray", lambda: bytearray(a))
-f 1091 1101 167 <lambda>
-1103 168 t("join", lambda: b"".join([a, b"x"]))
-f 1104 1117 168 <lambda>
-1119 169 t("sum", lambda: sum(a))
-f 1120 1130 169 <lambda>
-1132 170 t("max", lambda: max(a))
-f 1133 1143 170 <lambda>
-1145 171 t("sorted", lambda: sorted(a, reverse=True))
-f 1146 1156 171 <lambda>
-1158 172 t("list", lambda: list(a))
-f 1159 1169 172 <lambda>
-1171 173 t("rev", lambda: list(reversed(a)))
-f 1172 1184 173 <lambda>
-1186 174 t("unpack", lambda: [*a])
-f 1187 1197 174 <lambda>
-1199 175 t("copy", lambda: copy.copy(a))
-f 1200 1208 175 <lambda>
-1210 176 t("deepcopy", lambda: copy.deepcopy([a, a]))
-f 1211 1223 176 <lambda>
-1225 177 t("vars", lambda: vars(a))
-f 1226 1234 177 <lambda>
-1236 178 t("dir", lambda: hasattr(a, "__iadd__"))
-f 1237 1247 178 <lambda>
-1249 179 t("next", lambda: next(a))
-f 1250 1260 179 <lambda>
-1262 180 t("len", lambda: len(a))
-f 1263 1272 180 <lambda>
-1274 181 t("b+", lambda: b"x" + a)
-f 1275 1285 181 <lambda>
-1287 182 t("ba+", lambda: bytearray(b"x") + a)
-f 1288 1298 182 <lambda>
-1300 183 t("b==", lambda: a == b"x")
-f 1301 1311 183 <lambda>
-1313 184 t("round", lambda: round(a))
-f 1314 1324 184 <lambda>
-1326 185 t("abs", lambda: abs(a))
-f 1327 1336 185 <lambda>
-1338 186 t("int8", lambda: int.from_bytes(A("B", [1, 2]), "little"))
-f 1339 1356 186 <lambda>
-1358 187 t("rangeassign", lambda: A("i", range(3)))
-f 1359 1370 187 <lambda>
-1372 188 t("gen", lambda: A("i", (i for i in range(3))))
-f 1373 1377 188 <genexpr>
-f 1380 1397 188 <lambda>
-1399 189 t("set", lambda: A("i", {1}))
-f 1400 1411 189 <lambda>
-1413 190 t("dict", lambda: A("i", {1: 2}))
-f 1414 1425 190 <lambda>
-1427 191 t("dset", lambda: {a: 1})
-f 1428 1438 191 <lambda>
-1440 194 lambda: (
-1454 195 bytearray(b"\1\2") == A("b", [1, 2]),
-1460 194 lambda: (
-1461 195 bytearray(b"\1\2") == A("b", [1, 2]),
-1462 196 A("b", [1, 2]) == bytearray(b"\1\2"),
-1467 194 lambda: (
-1468 196 A("b", [1, 2]) == bytearray(b"\1\2"),
-1469 197 A("b", [1, 2]) == b"\1\2",
-1474 194 lambda: (
-1475 197 A("b", [1, 2]) == b"\1\2",
-1476 198 b"\1\2" == A("b", [1, 2]),
-1481 194 lambda: (
-1482 198 b"\1\2" == A("b", [1, 2]),
-1483 199 bytearray(b"\1\2") < A("b", [1, 3]),
-1489 194 lambda: (
-1490 199 bytearray(b"\1\2") < A("b", [1, 3]),
-1491 194 lambda: (
-f 1441 1492 194 <lambda>
-1494 261 t("eq obj", lambda: (a.index(E()), a.count(E()), E() in a))
-f 1495 1523 261 <lambda>
-1525 262 t("json", lambda: json.dumps(a))
-f 1526 1535 262 <lambda>
-1537 265 lambda: (
-1552 266 type(a).__name__,
+347 205 b = bytearray(b"ab")
+352 206 b += A("b", [1])
+356 207 b.extend(A("h", [2]))
+364 208 b[0:1] = A("b", [7, 7])
+370 209 return b, A("b", [7, 7]) in b, b.find(A("b", [1])), b.replace(A("b", [7]), b"Q")
+f 338 388 204 bx
+391 215 def two():
+398 216 x, y, z = a[:3]
+408 217 p, *q = a
+416 218 return x, y, z, p, q
+f 392 417 215 two
+420 224 def growing():
+426 225 b = A("i", [1, 2])
+432 226 out = []
+438 227 for x in b:
+440 228 out.append(x)
+443 229 if len(b) < 5:
+446 230 b.append(x * 2)
+455 231 return out, b
+f 421 456 224 growing
+458 238 def g():
+f 459 463 238 g
+466 237 def partial():
+474 238 def g():
+480 243 b = A("i")
+481 244 try:
+483 245 b.extend(g())
+l 482 489
+490 247 return b, e
+l 490 492
+493 244 try:
+f 467 496 237 partial
+498 34 def g():
+503 35 a = A(c, [0])
+510 36 a[0] = v
+513 37 return a
+f 499 514 34 g
+516 43 t(f"get {kk}", lambda: a[k])
+f 517 528 43 <lambda>
+530 44 t(f"set {kk}", lambda: A("i", [1, 2, 3, 4]).__setitem__(k, 1))
+f 531 546 44 <lambda>
+548 46 def d():
+553 47 b = A("i", [1, 2, 3, 4])
+559 48 del b[k]
+562 49 return b
+f 549 563 46 d
+565 54 t(f"+ {n}", lambda: a + o)
+f 566 577 54 <lambda>
+579 55 t(f"r+ {n}", lambda: o + a)
+f 580 591 55 <lambda>
+593 56 t(f"* {n}", lambda: a * o)
+f 594 605 56 <lambda>
+607 57 t(f"r* {n}", lambda: o * a)
+f 608 619 57 <lambda>
+621 59 def ia():
+626 60 b = A("i", [1, 2])
+631 61 b += o
+634 62 return b
+f 622 635 59 ia
+637 64 def im():
+642 65 b = A("i", [1, 2])
+647 66 b *= o
+650 67 return b
+f 638 651 64 im
+653 71 t(f"== {n}", lambda: a == o)
+f 654 665 71 <lambda>
+667 72 t(f"< {n}", lambda: a < o)
+f 668 679 72 <lambda>
+681 73 t(f"in {n}", lambda: o in a)
+f 682 693 73 <lambda>
+695 74 t(f"extend {n}", lambda: [b := A("i", [1, 2]), b.extend(o)])
+f 696 710 74 <lambda>
+712 75 t(f"fromlist {n}", lambda: [b := A("i", [1, 2]), b.fromlist(o)])
+f 713 727 75 <lambda>
+729 76 t(f"frombytes {n}", lambda: [b := A("i", [1, 2]), b.frombytes(o)])
+f 730 744 76 <lambda>
+746 78 def ss():
+751 79 b = A("i", [1, 2])
+756 80 b[:] = o
+759 81 return b
+f 747 760 78 ss
+762 83 def s2():
+767 84 b = A("i", [1, 2])
+772 85 b[::2] = o
+775 86 return b
+f 763 776 83 s2
+778 90 t(f"new i {n}", lambda: A("i", o))
+f 779 788 90 <lambda>
+790 91 t(f"new d {n}", lambda: A("d", o))
+f 791 800 91 <lambda>
+802 92 t(f"new code {n}", lambda: A(o))
+f 803 812 92 <lambda>
+814 93 t(f"-{n}", lambda: a - o)
+f 815 826 93 <lambda>
+828 94 t("hash", lambda: hash(a))
+f 829 839 94 <lambda>
+841 95 t("call", lambda: a())
+f 842 851 95 <lambda>
+853 96 t("neg", lambda: -a)
+f 854 863 96 <lambda>
+865 97 t("int", lambda: int(a))
+f 866 875 97 <lambda>
+877 98 t("float", lambda: float(a))
+f 878 887 98 <lambda>
+889 99 t("bool", lambda: (bool(a), bool(A("i"))))
+f 890 904 99 <lambda>
+906 100 t("str", lambda: str(a))
+f 907 916 100 <lambda>
+918 101 t("fmt", lambda: f"{a}")
+f 919 929 101 <lambda>
+931 102 t("fmt2", lambda: f"{a:>30}")
+f 932 942 102 <lambda>
+944 103 t("%", lambda: "%s %r" % (a, a))
+f 945 959 103 <lambda>
+961 104 t("attr", lambda: a.foo)
+f 962 972 104 <lambda>
+974 105 t("typecode", lambda: (a.typecode, a.itemsize))
+f 975 990 105 <lambda>
+992 146 def g():
+997 147 b = A("i", [1, 2, 3])
+1002 148 r = getattr(b, m)(*args)
+1011 149 return r, b
+f 993 1012 146 g
+1014 152 t("append kw", lambda: a.append(x=1))
+f 1015 1025 152 <lambda>
+1027 153 t("pop empty", lambda: A("i").pop())
+f 1028 1038 153 <lambda>
+1040 154 t("match", lambda: [1 for x in [a] if (lambda v: v)(x) is a])
+f 1046 1072 154 <lambda>
+1074 165 t("match", lambda: mt(a))
+f 1075 1083 165 <lambda>
+1085 166 t("bytes", lambda: bytes(a))
+f 1086 1096 166 <lambda>
+1098 167 t("bytearray", lambda: bytearray(a))
+f 1099 1109 167 <lambda>
+1111 168 t("join", lambda: b"".join([a, b"x"]))
+f 1112 1125 168 <lambda>
+1127 169 t("sum", lambda: sum(a))
+f 1128 1138 169 <lambda>
+1140 170 t("max", lambda: max(a))
+f 1141 1151 170 <lambda>
+1153 171 t("sorted", lambda: sorted(a, reverse=True))
+f 1154 1164 171 <lambda>
+1166 172 t("list", lambda: list(a))
+f 1167 1177 172 <lambda>
+1179 173 t("rev", lambda: list(reversed(a)))
+f 1180 1192 173 <lambda>
+1194 174 t("unpack", lambda: [*a])
+f 1195 1205 174 <lambda>
+1207 175 t("copy", lambda: copy.copy(a))
+f 1208 1216 175 <lambda>
+1218 176 t("deepcopy", lambda: copy.deepcopy([a, a]))
+f 1219 1231 176 <lambda>
+1233 177 t("vars", lambda: vars(a))
+f 1234 1242 177 <lambda>
+1244 178 t("dir", lambda: hasattr(a, "__iadd__"))
+f 1245 1255 178 <lambda>
+1257 179 t("next", lambda: next(a))
+f 1258 1268 179 <lambda>
+1270 180 t("len", lambda: len(a))
+f 1271 1280 180 <lambda>
+1282 181 t("b+", lambda: b"x" + a)
+f 1283 1293 181 <lambda>
+1295 182 t("ba+", lambda: bytearray(b"x") + a)
+f 1296 1306 182 <lambda>
+1308 183 t("b==", lambda: a == b"x")
+f 1309 1319 183 <lambda>
+1321 184 t("round", lambda: round(a))
+f 1322 1332 184 <lambda>
+1334 185 t("abs", lambda: abs(a))
+f 1335 1344 185 <lambda>
+1346 186 t("int8", lambda: int.from_bytes(A("B", [1, 2]), "little"))
+f 1347 1368 186 <lambda>
+1370 187 t("rangeassign", lambda: A("i", range(3)))
+f 1371 1382 187 <lambda>
+1384 188 t("gen", lambda: A("i", (i for i in range(3))))
+f 1385 1389 188 <genexpr>
+f 1392 1409 188 <lambda>
+1411 189 t("set", lambda: A("i", {1}))
+f 1412 1423 189 <lambda>
+1425 190 t("dict", lambda: A("i", {1: 2}))
+f 1426 1437 190 <lambda>
+1439 191 t("dset", lambda: {a: 1})
+f 1440 1450 191 <lambda>
+1452 194 lambda: (
+1466 195 bytearray(b"\1\2") == A("b", [1, 2]),
+1472 194 lambda: (
+1473 195 bytearray(b"\1\2") == A("b", [1, 2]),
+1474 196 A("b", [1, 2]) == bytearray(b"\1\2"),
+1479 194 lambda: (
+1480 196 A("b", [1, 2]) == bytearray(b"\1\2"),
+1481 197 A("b", [1, 2]) == b"\1\2",
+1486 194 lambda: (
+1487 197 A("b", [1, 2]) == b"\1\2",
+1488 198 b"\1\2" == A("b", [1, 2]),
+1493 194 lambda: (
+1494 198 b"\1\2" == A("b", [1, 2]),
+1495 199 bytearray(b"\1\2") < A("b", [1, 3]),
+1501 194 lambda: (
+1502 199 bytearray(b"\1\2") < A("b", [1, 3]),
+1503 194 lambda: (
+f 1453 1504 194 <lambda>
+1506 261 t("eq obj", lambda: (a.index(E()), a.count(E()), E() in a))
+f 1507 1542 261 <lambda>
+1544 262 t("json", lambda: json.dumps(a))
+f 1545 1554 262 <lambda>
 1556 265 lambda: (
-1557 266 type(a).__name__,
-1558 267 type(a).__module__,
-1562 268 type(a) is type(a[:]),
-1571 265 lambda: (
-1572 268 type(a) is type(a[:]),
-1573 265 lambda: (
-1576 270 isinstance(a, (bytes, bytearray)),
-1581 265 lambda: (
-1582 270 isinstance(a, (bytes, bytearray)),
-1583 265 lambda: (
-1584 270 isinstance(a, (bytes, bytearray)),
-1593 265 lambda: (
-1594 271 repr(type(a)),
-1598 265 lambda: (
-1599 271 repr(type(a)),
+1571 266 type(a).__name__,
+1575 265 lambda: (
+1576 266 type(a).__name__,
+1577 267 type(a).__module__,
+1581 268 type(a) is type(a[:]),
+1590 265 lambda: (
+1591 268 type(a) is type(a[:]),
+1592 265 lambda: (
+1595 270 isinstance(a, (bytes, bytearray)),
 1600 265 lambda: (
-1601 267 type(a).__module__,
-f 1538 1602 265 <lambda>
-1605 2 """Every operation of an array.array whose type is known only as the program runs, on values of every kind."""
-1651 5 import copy
-1652 6 import json
-1653 0 
-1660 2 """Every operation of an array.array whose type is known only as the program runs, on values of every kind."""
-1673 31 for c in "bBhHiIlLqQfd":
-1682 32 for v in ("x", None, 1.5, True, I(), F(), 10**30, -1, 300, 70000, 2**31 - 1):
-1696 34 def g():
-1701 37 return a
-g 1706
-1707 37 return a
-1712 39 t(f"{c} {type(v).__name__} {v if not isinstance(v, (I, F)) else ''}", g)
-1739 40 a = A("i", [1, 2, 3])
-1744 41 for k in ("x", None, 1.5, True, I(), 10, -9, 2**70):
-1756 42 kk = k if not isinstance(k, I) else "I"
-1767 43 t(f"get {kk}", lambda: a[k])
-g 1773
-1774 43 t(f"get {kk}", lambda: a[k])
-1777 44 t(f"set {kk}", lambda: A("i", [1, 2, 3, 4]).__setitem__(k, 1))
-g 1783
-1784 44 t(f"set {kk}", lambda: A("i", [1, 2, 3, 4]).__setitem__(k, 1))
-1787 46 def d():
-1792 51 t(f"del {kk}", d)
-g 1799
-1800 51 t(f"del {kk}", d)
-1848 52 for o in ([1], (1,), 1, 2.5, "a", None, b"a", A("i", [4]), A("h", [4]), A("d", [1.0]), range(2), I()):
-1870 53 n = o if not isinstance(o, I) else "I"
-1881 54 t(f"+ {n}", lambda: a + o)
-g 1888
-1889 54 t(f"+ {n}", lambda: a + o)
-1892 55 t(f"r+ {n}", lambda: o + a)
-g 1899
-1900 55 t(f"r+ {n}", lambda: o + a)
-1903 56 t(f"* {n}", lambda: a * o)
-g 1910
-1911 56 t(f"* {n}", lambda: a * o)
-1914 57 t(f"r* {n}", lambda: o * a)
-g 1921
-1922 57 t(f"r* {n}", lambda: o * a)
-1925 59 def ia():
-1929 64 def im():
-1934 69 t(f"+= {n}", ia)
-g 1942
-1943 69 t(f"+= {n}", ia)
-1946 70 t(f"*= {n}", im)
-g 1954
-1955 70 t(f"*= {n}", im)
-1958 71 t(f"== {n}", lambda: a == o)
-g 1965
-1966 71 t(f"== {n}", lambda: a == o)
-1969 72 t(f"< {n}", lambda: a < o)
-g 1976
-1977 72 t(f"< {n}", lambda: a < o)
-1980 73 t(f"in {n}", lambda: o in a)
-g 1987
-1988 73 t(f"in {n}", lambda: o in a)
-1991 74 t(f"extend {n}", lambda: [b := A("i", [1, 2]), b.extend(o)])
-g 1998
-1999 74 t(f"extend {n}", lambda: [b := A("i", [1, 2]), b.extend(o)])
-2002 75 t(f"fromlist {n}", lambda: [b := A("i", [1, 2]), b.fromlist(o)])
-g 2009
-2010 75 t(f"fromlist {n}", lambda: [b := A("i", [1, 2]), b.fromlist(o)])
-2013 76 t(f"frombytes {n}", lambda: [b := A("i", [1, 2]), b.frombytes(o)])
-g 2020
-2021 76 t(f"frombytes {n}", lambda: [b := A("i", [1, 2]), b.frombytes(o)])
-2024 78 def ss():
-2028 83 def s2():
-2033 88 t(f"[:]= {n}", ss)
-g 2041
-2042 88 t(f"[:]= {n}", ss)
-2045 89 t(f"[::2]= {n}", s2)
-g 2053
-2054 89 t(f"[::2]= {n}", s2)
-2057 90 t(f"new i {n}", lambda: A("i", o))
-g 2064
-2065 90 t(f"new i {n}", lambda: A("i", o))
-2068 91 t(f"new d {n}", lambda: A("d", o))
-g 2075
-2076 91 t(f"new d {n}", lambda: A("d", o))
-2079 92 t(f"new code {n}", lambda: A(o))
-g 2086
-2087 92 t(f"new code {n}", lambda: A(o))
-2090 93 t(f"-{n}", lambda: a - o)
-g 2097
-2098 93 t(f"-{n}", lambda: a - o)
-2113 94 t("hash", lambda: hash(a))
+1601 270 isinstance(a, (bytes, bytearray)),
+1602 265 lambda: (
+1603 270 isinstance(a, (bytes, bytearray)),
+1612 265 lambda: (
+1613 271 repr(type(a)),
+1617 265 lambda: (
+1618 271 repr(type(a)),
+1619 265 lambda: (
+1620 267 type(a).__module__,
+f 1557 1621 265 <lambda>
+1624 2 """Every operation of an array.array whose type is known only as the program runs, on values of every kind."""
+1670 5 import copy
+1671 6 import json
+1672 0 
+1679 2 """Every operation of an array.array whose type is known only as the program runs, on values of every kind."""
+1692 31 for c in "bBhHiIlLqQfd":
+1701 32 for v in ("x", None, 1.5, True, I(), F(), 10**30, -1, 300, 70000, 2**31 - 1):
+1715 34 def g():
+1720 37 return a
+g 1725
+1726 37 return a
+1731 39 t(f"{c} {type(v).__name__} {v if not isinstance(v, (I, F)) else ''}", g)
+1758 40 a = A("i", [1, 2, 3])
+1763 41 for k in ("x", None, 1.5, True, I(), 10, -9, 2**70):
+1775 42 kk = k if not isinstance(k, I) else "I"
+1786 43 t(f"get {kk}", lambda: a[k])
+g 1792
+1793 43 t(f"get {kk}", lambda: a[k])
+1796 44 t(f"set {kk}", lambda: A("i", [1, 2, 3, 4]).__setitem__(k, 1))
+g 1802
+1803 44 t(f"set {kk}", lambda: A("i", [1, 2, 3, 4]).__setitem__(k, 1))
+1806 46 def d():
+1811 51 t(f"del {kk}", d)
+g 1818
+1819 51 t(f"del {kk}", d)
+1867 52 for o in ([1], (1,), 1, 2.5, "a", None, b"a", A("i", [4]), A("h", [4]), A("d", [1.0]), range(2), I()):
+1889 53 n = o if not isinstance(o, I) else "I"
+1900 54 t(f"+ {n}", lambda: a + o)
+g 1907
+1908 54 t(f"+ {n}", lambda: a + o)
+1911 55 t(f"r+ {n}", lambda: o + a)
+g 1918
+1919 55 t(f"r+ {n}", lambda: o + a)
+1922 56 t(f"* {n}", lambda: a * o)
+g 1929
+1930 56 t(f"* {n}", lambda: a * o)
+1933 57 t(f"r* {n}", lambda: o * a)
+g 1940
+1941 57 t(f"r* {n}", lambda: o * a)
+1944 59 def ia():
+1948 64 def im():
+1953 69 t(f"+= {n}", ia)
+g 1961
+1962 69 t(f"+= {n}", ia)
+1965 70 t(f"*= {n}", im)
+g 1973
+1974 70 t(f"*= {n}", im)
+1977 71 t(f"== {n}", lambda: a == o)
+g 1984
+1985 71 t(f"== {n}", lambda: a == o)
+1988 72 t(f"< {n}", lambda: a < o)
+g 1995
+1996 72 t(f"< {n}", lambda: a < o)
+1999 73 t(f"in {n}", lambda: o in a)
+g 2006
+2007 73 t(f"in {n}", lambda: o in a)
+2010 74 t(f"extend {n}", lambda: [b := A("i", [1, 2]), b.extend(o)])
+g 2017
+2018 74 t(f"extend {n}", lambda: [b := A("i", [1, 2]), b.extend(o)])
+2021 75 t(f"fromlist {n}", lambda: [b := A("i", [1, 2]), b.fromlist(o)])
+g 2028
+2029 75 t(f"fromlist {n}", lambda: [b := A("i", [1, 2]), b.fromlist(o)])
+2032 76 t(f"frombytes {n}", lambda: [b := A("i", [1, 2]), b.frombytes(o)])
+g 2039
+2040 76 t(f"frombytes {n}", lambda: [b := A("i", [1, 2]), b.frombytes(o)])
+2043 78 def ss():
+2047 83 def s2():
+2052 88 t(f"[:]= {n}", ss)
+g 2060
+2061 88 t(f"[:]= {n}", ss)
+2064 89 t(f"[::2]= {n}", s2)
+g 2072
+2073 89 t(f"[::2]= {n}", s2)
+2076 90 t(f"new i {n}", lambda: A("i", o))
+g 2083
+2084 90 t(f"new i {n}", lambda: A("i", o))
+2087 91 t(f"new d {n}", lambda: A("d", o))
+g 2094
+2095 91 t(f"new d {n}", lambda: A("d", o))
+2098 92 t(f"new code {n}", lambda: A(o))
+g 2105
+2106 92 t(f"new code {n}", lambda: A(o))
+2109 93 t(f"-{n}", lambda: a - o)
 g 2116
-2117 94 t("hash", lambda: hash(a))
-2120 95 t("call", lambda: a())
-g 2123
-2124 95 t("call", lambda: a())
-2127 96 t("neg", lambda: -a)
-g 2130
-2131 96 t("neg", lambda: -a)
-2134 97 t("int", lambda: int(a))
-g 2137
-2138 97 t("int", lambda: int(a))
-2141 98 t("float", lambda: float(a))
-g 2144
-2145 98 t("float", lambda: float(a))
-2148 99 t("bool", lambda: (bool(a), bool(A("i"))))
-g 2151
-2152 99 t("bool", lambda: (bool(a), bool(A("i"))))
-2155 100 t("str", lambda: str(a))
-g 2158
-2159 100 t("str", lambda: str(a))
-2162 101 t("fmt", lambda: f"{a}")
-g 2165
-2166 101 t("fmt", lambda: f"{a}")
-2169 102 t("fmt2", lambda: f"{a:>30}")
-g 2172
-2173 102 t("fmt2", lambda: f"{a:>30}")
-2176 103 t("%", lambda: "%s %r" % (a, a))
-g 2179
-2180 103 t("%", lambda: "%s %r" % (a, a))
-2183 104 t("attr", lambda: a.foo)
-g 2186
-2187 104 t("attr", lambda: a.foo)
-2190 105 t("typecode", lambda: (a.typecode, a.itemsize))
-g 2193
-2194 105 t("typecode", lambda: (a.typecode, a.itemsize))
-2196 106 for m, args in (
-2246 146 def g():
-2251 149 return r, b
-g 2255
-2256 149 return r, b
-2261 151 t(f"{m}{args}", g)
-2273 152 t("append kw", lambda: a.append(x=1))
-g 2276
-2277 152 t("append kw", lambda: a.append(x=1))
-2280 153 t("pop empty", lambda: A("i").pop())
-g 2283
-2284 153 t("pop empty", lambda: A("i").pop())
-2287 154 t("match", lambda: [1 for x in [a] if (lambda v: v)(x) is a])
-g 2290
-2291 154 t("match", lambda: [1 for x in [a] if (lambda v: v)(x) is a])
-2295 165 t("match", lambda: mt(a))
-g 2298
-2299 165 t("match", lambda: mt(a))
-2302 166 t("bytes", lambda: bytes(a))
-g 2305
-2306 166 t("bytes", lambda: bytes(a))
-2309 167 t("bytearray", lambda: bytearray(a))
-g 2312
-2313 167 t("bytearray", lambda: bytearray(a))
-2316 168 t("join", lambda: b"".join([a, b"x"]))
-g 2319
-2320 168 t("join", lambda: b"".join([a, b"x"]))
-2323 169 t("sum", lambda: sum(a))
-g 2326
-2327 169 t("sum", lambda: sum(a))
-2330 170 t("max", lambda: max(a))
-g 2333
-2334 170 t("max", lambda: max(a))
-2337 171 t("sorted", lambda: sorted(a, reverse=True))
-g 2340
-2341 171 t("sorted", lambda: sorted(a, reverse=True))
-2344 172 t("list", lambda: list(a))
-g 2347
-2348 172 t("list", lambda: list(a))
-2351 173 t("rev", lambda: list(reversed(a)))
-g 2354
-2355 173 t("rev", lambda: list(reversed(a)))
-2358 174 t("unpack", lambda: [*a])
-g 2361
-2362 174 t("unpack", lambda: [*a])
-2365 175 t("copy", lambda: copy.copy(a))
-g 2368
-2369 175 t("copy", lambda: copy.copy(a))
-2372 176 t("deepcopy", lambda: copy.deepcopy([a, a]))
-g 2375
-2376 176 t("deepcopy", lambda: copy.deepcopy([a, a]))
-2379 177 t("vars", lambda: vars(a))
-g 2382
-2383 177 t("vars", lambda: vars(a))
-2386 178 t("dir", lambda: hasattr(a, "__iadd__"))
-g 2389
-2390 178 t("dir", lambda: hasattr(a, "__iadd__"))
-2393 179 t("next", lambda: next(a))
-g 2396
-2397 179 t("next", lambda: next(a))
-2400 180 t("len", lambda: len(a))
-g 2403
-2404 180 t("len", lambda: len(a))
-2407 181 t("b+", lambda: b"x" + a)
-g 2410
-2411 181 t("b+", lambda: b"x" + a)
-2414 182 t("ba+", lambda: bytearray(b"x") + a)
-g 2417
-2418 182 t("ba+", lambda: bytearray(b"x") + a)
-2421 183 t("b==", lambda: a == b"x")
-g 2424
-2425 183 t("b==", lambda: a == b"x")
-2428 184 t("round", lambda: round(a))
-g 2431
-2432 184 t("round", lambda: round(a))
-2435 185 t("abs", lambda: abs(a))
-g 2438
-2439 185 t("abs", lambda: abs(a))
-2442 186 t("int8", lambda: int.from_bytes(A("B", [1, 2]), "little"))
-g 2445
-2446 186 t("int8", lambda: int.from_bytes(A("B", [1, 2]), "little"))
-2449 187 t("rangeassign", lambda: A("i", range(3)))
-g 2452
-2453 187 t("rangeassign", lambda: A("i", range(3)))
-2457 188 t("gen", lambda: A("i", (i for i in range(3))))
-g 2460
-2461 188 t("gen", lambda: A("i", (i for i in range(3))))
-2465 189 t("set", lambda: A("i", {1}))
-g 2468
-2469 189 t("set", lambda: A("i", {1}))
-2472 190 t("dict", lambda: A("i", {1: 2}))
-g 2475
-2476 190 t("dict", lambda: A("i", {1: 2}))
-2479 191 t("dset", lambda: {a: 1})
-g 2482
-2483 191 t("dset", lambda: {a: 1})
-2495 192 t(
-g 2498
-2499 192 t(
-2503 212 t("ba ops", bx)
-g 2509
-2510 212 t("ba ops", bx)
-2514 221 t("two", two)
-g 2521
-2522 221 t("two", two)
-2526 234 t("growing", growing)
-g 2531
-2532 234 t("growing", growing)
-2536 250 t("partial", partial)
-g 2543
-2544 250 t("partial", partial)
-2548 261 t("eq obj", lambda: (a.index(E()), a.count(E()), E() in a))
-g 2551
-2552 261 t("eq obj", lambda: (a.index(E()), a.count(E()), E() in a))
-2555 262 t("json", lambda: json.dumps(a))
-g 2558
-2559 262 t("json", lambda: json.dumps(a))
-2572 263 t(
-g 2575
-2576 263 t(
-2585 274 m = a.append
-2590 275 m(77)
-2593 276 print(a, a.pop.__name__)
-f 1606 2598 1 <module>
-2602 2 """Every operation of an array.array whose type is known only as the program runs, on values of every kind."""
-g 2836
-2837 2 """Every operation of an array.array whose type is known only as the program runs, on values of every kind."""
-g 2848
-2849 2 """Every operation of an array.array whose type is known only as the program runs, on values of every kind."""
-g 2861
-2862 2 """Every operation of an array.array whose type is known only as the program runs, on values of every kind."""
-g 2864
-2865 2 """Every operation of an array.array whose type is known only as the program runs, on values of every kind."""
+2117 93 t(f"-{n}", lambda: a - o)
+2132 94 t("hash", lambda: hash(a))
+g 2135
+2136 94 t("hash", lambda: hash(a))
+2139 95 t("call", lambda: a())
+g 2142
+2143 95 t("call", lambda: a())
+2146 96 t("neg", lambda: -a)
+g 2149
+2150 96 t("neg", lambda: -a)
+2153 97 t("int", lambda: int(a))
+g 2156
+2157 97 t("int", lambda: int(a))
+2160 98 t("float", lambda: float(a))
+g 2163
+2164 98 t("float", lambda: float(a))
+2167 99 t("bool", lambda: (bool(a), bool(A("i"))))
+g 2170
+2171 99 t("bool", lambda: (bool(a), bool(A("i"))))
+2174 100 t("str", lambda: str(a))
+g 2177
+2178 100 t("str", lambda: str(a))
+2181 101 t("fmt", lambda: f"{a}")
+g 2184
+2185 101 t("fmt", lambda: f"{a}")
+2188 102 t("fmt2", lambda: f"{a:>30}")
+g 2191
+2192 102 t("fmt2", lambda: f"{a:>30}")
+2195 103 t("%", lambda: "%s %r" % (a, a))
+g 2198
+2199 103 t("%", lambda: "%s %r" % (a, a))
+2202 104 t("attr", lambda: a.foo)
+g 2205
+2206 104 t("attr", lambda: a.foo)
+2209 105 t("typecode", lambda: (a.typecode, a.itemsize))
+g 2212
+2213 105 t("typecode", lambda: (a.typecode, a.itemsize))
+2215 106 for m, args in (
+2265 146 def g():
+2270 149 return r, b
+g 2274
+2275 149 return r, b
+2280 151 t(f"{m}{args}", g)
+2292 152 t("append kw", lambda: a.append(x=1))
+g 2295
+2296 152 t("append kw", lambda: a.append(x=1))
+2299 153 t("pop empty", lambda: A("i").pop())
+g 2302
+2303 153 t("pop empty", lambda: A("i").pop())
+2306 154 t("match", lambda: [1 for x in [a] if (lambda v: v)(x) is a])
+g 2309
+2310 154 t("match", lambda: [1 for x in [a] if (lambda v: v)(x) is a])
+2314 165 t("match", lambda: mt(a))
+g 2317
+2318 165 t("match", lambda: mt(a))
+2321 166 t("bytes", lambda: bytes(a))
+g 2324
+2325 166 t("bytes", lambda: bytes(a))
+2328 167 t("bytearray", lambda: bytearray(a))
+g 2331
+2332 167 t("bytearray", lambda: bytearray(a))
+2335 168 t("join", lambda: b"".join([a, b"x"]))
+g 2338
+2339 168 t("join", lambda: b"".join([a, b"x"]))
+2342 169 t("sum", lambda: sum(a))
+g 2345
+2346 169 t("sum", lambda: sum(a))
+2349 170 t("max", lambda: max(a))
+g 2352
+2353 170 t("max", lambda: max(a))
+2356 171 t("sorted", lambda: sorted(a, reverse=True))
+g 2359
+2360 171 t("sorted", lambda: sorted(a, reverse=True))
+2363 172 t("list", lambda: list(a))
+g 2366
+2367 172 t("list", lambda: list(a))
+2370 173 t("rev", lambda: list(reversed(a)))
+g 2373
+2374 173 t("rev", lambda: list(reversed(a)))
+2377 174 t("unpack", lambda: [*a])
+g 2380
+2381 174 t("unpack", lambda: [*a])
+2384 175 t("copy", lambda: copy.copy(a))
+g 2387
+2388 175 t("copy", lambda: copy.copy(a))
+2391 176 t("deepcopy", lambda: copy.deepcopy([a, a]))
+g 2394
+2395 176 t("deepcopy", lambda: copy.deepcopy([a, a]))
+2398 177 t("vars", lambda: vars(a))
+g 2401
+2402 177 t("vars", lambda: vars(a))
+2405 178 t("dir", lambda: hasattr(a, "__iadd__"))
+g 2408
+2409 178 t("dir", lambda: hasattr(a, "__iadd__"))
+2412 179 t("next", lambda: next(a))
+g 2415
+2416 179 t("next", lambda: next(a))
+2419 180 t("len", lambda: len(a))
+g 2422
+2423 180 t("len", lambda: len(a))
+2426 181 t("b+", lambda: b"x" + a)
+g 2429
+2430 181 t("b+", lambda: b"x" + a)
+2433 182 t("ba+", lambda: bytearray(b"x") + a)
+g 2436
+2437 182 t("ba+", lambda: bytearray(b"x") + a)
+2440 183 t("b==", lambda: a == b"x")
+g 2443
+2444 183 t("b==", lambda: a == b"x")
+2447 184 t("round", lambda: round(a))
+g 2450
+2451 184 t("round", lambda: round(a))
+2454 185 t("abs", lambda: abs(a))
+g 2457
+2458 185 t("abs", lambda: abs(a))
+2461 186 t("int8", lambda: int.from_bytes(A("B", [1, 2]), "little"))
+g 2464
+2465 186 t("int8", lambda: int.from_bytes(A("B", [1, 2]), "little"))
+2468 187 t("rangeassign", lambda: A("i", range(3)))
+g 2471
+2472 187 t("rangeassign", lambda: A("i", range(3)))
+2476 188 t("gen", lambda: A("i", (i for i in range(3))))
+g 2479
+2480 188 t("gen", lambda: A("i", (i for i in range(3))))
+2484 189 t("set", lambda: A("i", {1}))
+g 2487
+2488 189 t("set", lambda: A("i", {1}))
+2491 190 t("dict", lambda: A("i", {1: 2}))
+g 2494
+2495 190 t("dict", lambda: A("i", {1: 2}))
+2498 191 t("dset", lambda: {a: 1})
+g 2501
+2502 191 t("dset", lambda: {a: 1})
+2514 192 t(
+g 2517
+2518 192 t(
+2522 212 t("ba ops", bx)
+g 2528
+2529 212 t("ba ops", bx)
+2533 221 t("two", two)
+g 2540
+2541 221 t("two", two)
+2545 234 t("growing", growing)
+g 2550
+2551 234 t("growing", growing)
+2555 250 t("partial", partial)
+g 2562
+2563 250 t("partial", partial)
+2567 261 t("eq obj", lambda: (a.index(E()), a.count(E()), E() in a))
+g 2570
+2571 261 t("eq obj", lambda: (a.index(E()), a.count(E()), E() in a))
+2574 262 t("json", lambda: json.dumps(a))
+g 2577
+2578 262 t("json", lambda: json.dumps(a))
+2591 263 t(
+g 2594
+2595 263 t(
+2604 274 m = a.append
+2609 275 m(77)
+2612 276 print(a, a.pop.__name__)
+f 1625 2617 1 <module>
+2621 2 """Every operation of an array.array whose type is known only as the program runs, on values of every kind."""
+g 2855
+2856 2 """Every operation of an array.array whose type is known only as the program runs, on values of every kind."""
+g 2867
+2868 2 """Every operation of an array.array whose type is known only as the program runs, on values of every kind."""
+g 2880
+2881 2 """Every operation of an array.array whose type is known only as the program runs, on values of every kind."""
+g 2883
+2884 2 """Every operation of an array.array whose type is known only as the program runs, on values of every kind."""

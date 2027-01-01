@@ -182,69 +182,69 @@ f 447 451 46 <lambda>
 f 454 458 46 <lambda>
 461 4 import functools
 511 0 
-520 4 import functools
-533 9 f.calls = 0
-g 539
-540 9 f.calls = 0
-542 10 f(1); f(2); print(f.calls, f.__name__, f.__doc__, hasattr(f, "zz"), getattr(f, "tag", None))
-g 551
-552 10 f(1); f(2); print(f.calls, f.__name__, f.__doc__, hasattr(f, "zz"), getattr(f, "tag", None))
-g 560
-561 10 f(1); f(2); print(f.calls, f.__name__, f.__doc__, hasattr(f, "zz"), getattr(f, "tag", None))
-g 569
-570 10 f(1); f(2); print(f.calls, f.__name__, f.__doc__, hasattr(f, "zz"), getattr(f, "tag", None))
-g 579
-580 10 f(1); f(2); print(f.calls, f.__name__, f.__doc__, hasattr(f, "zz"), getattr(f, "tag", None))
-585 11 f.tag = ["a"]; f.tag.append("b"); print(f.tag, f(3), [g(4) for g in (f,)], f.calls)
-g 592
-593 11 f.tag = ["a"]; f.tag.append("b"); print(f.tag, f(3), [g(4) for g in (f,)], f.calls)
-g 601
-602 11 f.tag = ["a"]; f.tag.append("b"); print(f.tag, f(3), [g(4) for g in (f,)], f.calls)
-g 611
-612 11 f.tag = ["a"]; f.tag.append("b"); print(f.tag, f(3), [g(4) for g in (f,)], f.calls)
-g 623
-624 11 f.tag = ["a"]; f.tag.append("b"); print(f.tag, f(3), [g(4) for g in (f,)], f.calls)
-g 639
-640 11 f.tag = ["a"]; f.tag.append("b"); print(f.tag, f(3), [g(4) for g in (f,)], f.calls)
-644 18 a, b = counter(), counter(); a(); a(); b(); print(a.n, b.n, a(), a is b)
-665 26 @deco("T")
-g 673
-674 26 @deco("T")
-680 30 print(g(1), g(1, y=5), g.tag, g.original(2), g.__name__, g.__doc__, g.__wrapped__(3))
-698 32 reg.all = []
-g 705
-706 32 reg.all = []
-709 33 @reg
-g 714
-715 33 @reg
-719 35 @reg
-g 724
-725 35 @reg
-729 37 print(reg.all, h1.__doc__, h2.__doc__)
-g 735
-736 37 print(reg.all, h1.__doc__, h2.__doc__)
-743 39 fact.memo = True; print(fact(6), fact.memo)
-749 42 print(K().m())
-750 43 try: print(f.nope)
-g 758
-759 43 try: print(f.nope)
-l 751 762
-764 44 except AttributeError as e: print(e)
-l 763 766
-768 46 handler.table = {"x": lambda e: "X"}; handler.default = str.upper
-g 773
-774 46 handler.table = {"x": lambda e: "X"}; handler.default = str.upper
-787 47 print(handler("x"), handler("other"))
-792 55 print(plain(1), outer()(4), outer().k)
-800 56 setattr(plain, "z", 3); print(plain.z, plain(2))
-g 806
-807 56 setattr(plain, "z", 3); print(plain.z, plain(2))
-g 815
-816 56 setattr(plain, "z", 3); print(plain.z, plain(2))
-820 57 for q in (plain, outer()): q.seen = 1; print(q.seen)
-g 826
-827 57 for q in (plain, outer()): q.seen = 1; print(q.seen)
-f 462 853 1 <module>
-857 4 import functools
-g 917
-918 4 import functools
+519 4 import functools
+532 9 f.calls = 0
+g 538
+539 9 f.calls = 0
+541 10 f(1); f(2); print(f.calls, f.__name__, f.__doc__, hasattr(f, "zz"), getattr(f, "tag", None))
+g 550
+551 10 f(1); f(2); print(f.calls, f.__name__, f.__doc__, hasattr(f, "zz"), getattr(f, "tag", None))
+g 559
+560 10 f(1); f(2); print(f.calls, f.__name__, f.__doc__, hasattr(f, "zz"), getattr(f, "tag", None))
+g 568
+569 10 f(1); f(2); print(f.calls, f.__name__, f.__doc__, hasattr(f, "zz"), getattr(f, "tag", None))
+g 578
+579 10 f(1); f(2); print(f.calls, f.__name__, f.__doc__, hasattr(f, "zz"), getattr(f, "tag", None))
+584 11 f.tag = ["a"]; f.tag.append("b"); print(f.tag, f(3), [g(4) for g in (f,)], f.calls)
+g 591
+592 11 f.tag = ["a"]; f.tag.append("b"); print(f.tag, f(3), [g(4) for g in (f,)], f.calls)
+g 600
+601 11 f.tag = ["a"]; f.tag.append("b"); print(f.tag, f(3), [g(4) for g in (f,)], f.calls)
+g 610
+611 11 f.tag = ["a"]; f.tag.append("b"); print(f.tag, f(3), [g(4) for g in (f,)], f.calls)
+g 622
+623 11 f.tag = ["a"]; f.tag.append("b"); print(f.tag, f(3), [g(4) for g in (f,)], f.calls)
+g 638
+639 11 f.tag = ["a"]; f.tag.append("b"); print(f.tag, f(3), [g(4) for g in (f,)], f.calls)
+643 18 a, b = counter(), counter(); a(); a(); b(); print(a.n, b.n, a(), a is b)
+664 26 @deco("T")
+g 672
+673 26 @deco("T")
+679 30 print(g(1), g(1, y=5), g.tag, g.original(2), g.__name__, g.__doc__, g.__wrapped__(3))
+697 32 reg.all = []
+g 704
+705 32 reg.all = []
+708 33 @reg
+g 713
+714 33 @reg
+718 35 @reg
+g 723
+724 35 @reg
+728 37 print(reg.all, h1.__doc__, h2.__doc__)
+g 734
+735 37 print(reg.all, h1.__doc__, h2.__doc__)
+742 39 fact.memo = True; print(fact(6), fact.memo)
+748 42 print(K().m())
+749 43 try: print(f.nope)
+g 757
+758 43 try: print(f.nope)
+l 750 761
+763 44 except AttributeError as e: print(e)
+l 762 765
+767 46 handler.table = {"x": lambda e: "X"}; handler.default = str.upper
+g 772
+773 46 handler.table = {"x": lambda e: "X"}; handler.default = str.upper
+786 47 print(handler("x"), handler("other"))
+791 55 print(plain(1), outer()(4), outer().k)
+799 56 setattr(plain, "z", 3); print(plain.z, plain(2))
+g 805
+806 56 setattr(plain, "z", 3); print(plain.z, plain(2))
+g 814
+815 56 setattr(plain, "z", 3); print(plain.z, plain(2))
+819 57 for q in (plain, outer()): q.seen = 1; print(q.seen)
+g 825
+826 57 for q in (plain, outer()): q.seen = 1; print(q.seen)
+f 462 852 1 <module>
+856 4 import functools
+g 916
+917 4 import functools

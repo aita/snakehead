@@ -23,61 +23,67 @@ f 121 152 30 count_of
 179 35 return GRID[key]
 f 156 182 34 row_of
 185 38 def tried(f, key):
-189 39 try:
-191 40 print(f(key), end=" ")
-l 190 193
-195 42 print(type(e).__name__, e, end=" ")
-l 194 198
-f 186 199 38 tried
-202 45 def made(log):
-207 46 log.append("dict")
-209 47 return NAMES
-f 203 210 45 made
-213 50 def key(log):
-217 51 log.append("key")
-219 52 return "none"
-f 214 220 50 key
-223 55 def main():
-229 56 given = {"color": "red", "count": 1, "rest": [Same("red"), 2.5], "call": name_of}
-g 270
-271 56 given = {"color": "red", "count": 1, "rest": [Same("red"), 2.5], "call": name_of}
-275 57 color, count = given["color"], given["count"]
-278 58 row = NAMES[color]
-305 59 row[0] += 1.0
-312 60 print(NAMES, COUNTS[count])
-340 61 for k in [color, "none", "blue", 1, None, 2.5, [1], Same("red"), Same("x"), b"red", ("red",)]:
-354 62 tried(name_of, k)
-358 63 print()
-361 64 for k in [count, True, False, 1.0, 1.5, 10 ** 30, 1e30, "1", None, {}, 7, -1]:
-380 65 tried(count_of, k)
-384 66 print()
-385 67 for k in [(0, 1), (0, 2), "a", count]:
-391 68 tried(row_of, k)
-395 69 print()
-396 70 for k in [(0, 1), color]:
-401 71 try:
-403 72 r = row_of(k) if isinstance(k, tuple) else name_of(k)
-413 73 r[0] += 10
-415 74 r.append(7)
-416 75 print(r, GRID, NAMES)
-l 402 418
-420 77 print(e)
-l 419 422
-425 78 log = []
-426 79 try:
-428 80 made(log)[key(log) if count else color]
-l 427 464
-465 82 print(log, e)
-l 465 466
-f 224 467 55 main
-470 0 
-477 21 NAMES = {"red": [1.5], "blue": [2.5]}
-486 22 COUNTS = {1: "one", 0: "zero", 10 ** 30: "big"}
-495 23 GRID = {(0, 1): [1, 2], (1, 1): [3, 4]}
-503 85 main()
-f 471 504 1 <module>
-508 0 
-g 556
-g 560
-g 563
-g 566
+190 39 try:
+192 40 print(f(key), end=" ")
+l 191 194
+196 42 print(type(e).__name__, e, end=" ")
+l 195 199
+f 186 200 38 tried
+203 45 def made(log):
+208 46 log.append("dict")
+210 47 return NAMES
+f 204 211 45 made
+214 50 def key(log):
+218 51 log.append("key")
+220 52 return "none"
+f 215 221 50 key
+224 55 def main():
+230 56 given = {"color": "red", "count": 1, "rest": [Same("red"), 2.5], "call": name_of}
+g 267
+268 56 given = {"color": "red", "count": 1, "rest": [Same("red"), 2.5], "call": name_of}
+272 57 color, count = given["color"], given["count"]
+275 58 row = NAMES[color]
+302 59 row[0] += 1.0
+309 60 print(NAMES, COUNTS[count])
+338 61 for k in [color, "none", "blue", 1, None, 2.5, [1], Same("red"), Same("x"), b"red", ("red",)]:
+353 62 tried(name_of, k)
+g 359
+360 62 tried(name_of, k)
+364 63 print()
+367 64 for k in [count, True, False, 1.0, 1.5, 10 ** 30, 1e30, "1", None, {}, 7, -1]:
+387 65 tried(count_of, k)
+g 393
+394 65 tried(count_of, k)
+398 66 print()
+399 67 for k in [(0, 1), (0, 2), "a", count]:
+406 68 tried(row_of, k)
+g 412
+413 68 tried(row_of, k)
+417 69 print()
+418 70 for k in [(0, 1), color]:
+423 71 try:
+425 72 r = row_of(k) if isinstance(k, tuple) else name_of(k)
+435 73 r[0] += 10
+437 74 r.append(7)
+438 75 print(r, GRID, NAMES)
+l 424 440
+442 77 print(e)
+l 441 444
+447 78 log = []
+448 79 try:
+450 80 made(log)[key(log) if count else color]
+l 449 486
+487 82 print(log, e)
+l 487 488
+f 225 489 55 main
+492 0 
+499 21 NAMES = {"red": [1.5], "blue": [2.5]}
+508 22 COUNTS = {1: "one", 0: "zero", 10 ** 30: "big"}
+517 23 GRID = {(0, 1): [1, 2], (1, 1): [3, 4]}
+525 85 main()
+f 493 526 1 <module>
+530 0 
+g 578
+g 582
+g 585
+g 588

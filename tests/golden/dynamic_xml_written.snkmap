@@ -9405,25 +9405,25 @@ g 230
 314 28 ET.SubElement(top, "side", n=str(i))
 325 29 print(len(ET.tostring(top)), ET.tostring(top)[-200:])
 345 30 for tag, text, attrib in ((5, None, {}), ("a", 5, {}), ("a", None, {"k": 5}), ("a", None, {"k": None}), ("a", ["x"], {}), (b"a", None, {})):
-390 31 e = ET.Element(tag, attrib)
-399 32 e.text = text
-403 33 outer = ET.Element("outer")
-412 34 outer.append(e)
-421 35 for what in (e, outer):
-431 36 try:
-433 37 print(ET.tostring(what), end=" ")
-l 432 439
-441 39 print(type(x).__name__, x, end=" ")
-l 440 444
-449 40 print()
-450 44 kept = []
-454 51 parent = Keeping("p")
-458 52 mine = {"a": "1"}
-468 53 ET.SubElement(parent, "x", mine)
-470 54 ET.SubElement(parent, "y")
-472 55 ET.SubElement(parent, "z")
-476 56 print([k is mine for k in Keeping.kept], len({id(k) for k in Keeping.kept}))
-f 55 500 1 <module>
-504 3 """xml.etree.ElementTree.tostring() of trees with everything that is written in a way of its own: comments, instructions,
-g 573
-574 3 """xml.etree.ElementTree.tostring() of trees with everything that is written in a way of its own: comments, instructions,
+391 31 e = ET.Element(tag, attrib)
+400 32 e.text = text
+404 33 outer = ET.Element("outer")
+413 34 outer.append(e)
+422 35 for what in (e, outer):
+432 36 try:
+434 37 print(ET.tostring(what), end=" ")
+l 433 440
+442 39 print(type(x).__name__, x, end=" ")
+l 441 445
+450 40 print()
+451 44 kept = []
+455 51 parent = Keeping("p")
+459 52 mine = {"a": "1"}
+469 53 ET.SubElement(parent, "x", mine)
+471 54 ET.SubElement(parent, "y")
+473 55 ET.SubElement(parent, "z")
+477 56 print([k is mine for k in Keeping.kept], len({id(k) for k in Keeping.kept}))
+f 55 501 1 <module>
+505 3 """xml.etree.ElementTree.tostring() of trees with everything that is written in a way of its own: comments, instructions,
+g 574
+575 3 """xml.etree.ElementTree.tostring() of trees with everything that is written in a way of its own: comments, instructions,

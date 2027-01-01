@@ -56,8 +56,13 @@ bool _dyn_co_ask::snk_h_step(Any& out)
             }
             sent = py::none_value<decltype(sent)>();  SNK_GC();
         }
-        awaited_1 = ::snk::_dyn_coroutines::awaited(py::box(py::init(py::make<Wait>(), what)));
-                SNK_GC();
+        wait_1 = py::init(py::make<Wait>(), py::box(what));  SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 16);  SNK_GC();
+            state = -1;
+            return py::raised_out(this);
+        }
+        awaited_1 = ::snk::_dyn_coroutines::awaited(py::box(wait_1));  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 16);  SNK_GC();
             state = -1;
@@ -1431,9 +1436,13 @@ bool Wait_ZuZuawait_Zu::next(Any& out)
 }
 
 // L7: def __init__(self, what):
-void Wait::init_(str what)
+void Wait::init_(Any what)
 {
-    this->what = py::stored<str>(this, what);
+    SNK_DEF_LEAF("__init__", 7, void);
+
+    // L8: self.what = what
+    str tmp_1 = py::unbox_str(what, nullptr);  SNK_CHECK(8);
+    this->what = py::stored<str>(this, tmp_1);
 }
 
 // L10: def __await__(self):
@@ -1890,6 +1899,7 @@ void _dyn_co_ask::trace_fields(py::Tracer& t) const
     py::trace(t, this->what);
     py::trace(t, this->snk_h_from_it);
     py::trace(t, this->snk_h_result_16_11);
+    py::trace(t, this->wait_1);
     py::trace(t, this->awaited_1);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
@@ -2120,9 +2130,8 @@ static const py::dyn::Field snk_dyn_Wait_fields_[] = {
 static const py::dyn::Param snk_dyn_Wait_params0_[] = {{"what", 0, false}};
 static const py::dyn::Method snk_dyn_Wait_methods_[] = {
     {"__init__", snk_dyn_Wait_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
-        static_cast<Wait*>(o)->init_(a0_); return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Wait*>(o)->init_(a[0]);
+        return Any(); }},
     {"__await__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::dyn::from_generator(static_cast<Wait*>(o)->snk_u_ZuZuawait_Zu()); }},
@@ -2131,9 +2140,8 @@ static const py::dyn::Param snk_dyn_Wait_init_[] = {{"what", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Wait_{&Wait::descriptor, snk_dyn_Wait_fields_, 1,
         snk_dyn_Wait_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Wait*>(o)->dyn_attrs_; }, snk_dyn_Wait_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Wait>(), a0_))); },
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Wait>(), a[0]))); },
         "Wait.__init__", 0, nullptr, 0, &py::dyn::clone_object<Wait>};
 static const bool snk_dyn_Wait_registered_ = py::dyn::register_class(&snk_dyn_Wait_);
 

@@ -329,6 +329,8 @@ def of_field(hint: Expr, x: Expr) -> Expr | None:
             of = b
         case _:
             of = hint
+    if is_name(of, "object") or is_name(of, "Any"):
+        return name_expr("Any", x.loc)  # (what a field of any value is given is an Any at once)
     match x.e:
         case List() | ListComp():
             return hint if is_name(of, "list") else None
@@ -365,7 +367,9 @@ def field_factory(cname: str, loc: Loc, s: Stmt, made: list[Stmt]) -> Stmt:
                     given.append(k)
                     continue
                 fname = f"_snk_factory_{word(cname)}_{n}"
-                at = Loc(loc.line, loc.col + 2 + len(made), loc.end_line, loc.end_col)  # (before the class for who asks by line)
+                # (before the class for who asks by line; what is in the class is not in it)
+                col = loc.col + 2 + len(made)
+                at = Loc(loc.line, col, loc.line, col)
                 params = Arguments([], [], None, [], [], None, [])
                 ret = Stmt(Return(body), body.loc)
                 made.append(Stmt(FunctionDef(fname, params, [ret], [], of_field(a, body), [], False), at))

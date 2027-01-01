@@ -26,23 +26,23 @@ file dynamic_hasattr_every.impl.cpp dynamic_hasattr_every.py
 25 7 def m(self):
 27 8 return 1
 44 20 yield 1
-c 34 56 19 numbers
-83 0 
-92 12 x = 3
-94 16 __slots__ = ("a",)
-97 27 ALL = ("__class__", "__doc__", "__module__", "__eq__", "__hash__", "__init__", "__repr__", "__dict__", "__call__", "__len__", "__iter__", "m", "x")
-102 28 shown(Plain(), ALL)
-104 29 shown(Below(), ALL)
-106 30 shown(Slots(), ALL)
-108 31 shown(Plain, ("__name__", "__mro__", "__bases__", "__init__", "m", "x", "__dict__", "__nothing__"))
-112 32 shown(Below, ("__name__", "__qualname__", "__base__", "m", "x", "y"))
-117 33 shown(numbers, ("__name__", "__call__", "__code__", "__defaults__", "__closure__", "__iter__", "name"))
-g 121
-122 33 shown(numbers, ("__name__", "__call__", "__code__", "__defaults__", "__closure__", "__iter__", "name"))
-127 34 shown(Plain().m, ("__self__", "__func__", "__name__", "__call__", "__len__"))
-133 35 shown(numbers(), ("send", "__next__", "__iter__", "__name__", "__len__"))
-139 36 shown(ValueError("a"), ("args", "__cause__", "__context__", "__traceback__", "__class__", "code"))
-143 37 shown(None, ("__class__", "__bool__", "x"))
-f 84 145 1 <module>
-149 0 
-g 212
+c 34 57 19 numbers
+84 0 
+93 12 x = 3
+95 16 __slots__ = ("a",)
+98 27 ALL = ("__class__", "__doc__", "__module__", "__eq__", "__hash__", "__init__", "__repr__", "__dict__", "__call__", "__len__", "__iter__", "m", "x")
+103 28 shown(Plain(), ALL)
+105 29 shown(Below(), ALL)
+107 30 shown(Slots(), ALL)
+109 31 shown(Plain, ("__name__", "__mro__", "__bases__", "__init__", "m", "x", "__dict__", "__nothing__"))
+113 32 shown(Below, ("__name__", "__qualname__", "__base__", "m", "x", "y"))
+118 33 shown(numbers, ("__name__", "__call__", "__code__", "__defaults__", "__closure__", "__iter__", "name"))
+g 125
+126 33 shown(numbers, ("__name__", "__call__", "__code__", "__defaults__", "__closure__", "__iter__", "name"))
+131 34 shown(Plain().m, ("__self__", "__func__", "__name__", "__call__", "__len__"))
+137 35 shown(numbers(), ("send", "__next__", "__iter__", "__name__", "__len__"))
+143 36 shown(ValueError("a"), ("args", "__cause__", "__context__", "__traceback__", "__class__", "code"))
+147 37 shown(None, ("__class__", "__bool__", "x"))
+f 85 149 1 <module>
+153 0 
+g 216

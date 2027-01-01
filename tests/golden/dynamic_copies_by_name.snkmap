@@ -40,7 +40,7 @@ f 36 70 11 scaled
 91 18 print(operator.methodcaller("scaled", 2)(b), getattr(b, "scaled")(1.5))
 f 74 103 1 <module>
 107 4 import operator
-g 150
-151 4 import operator
-g 153
-154 4 import operator
+g 149
+150 4 import operator
+g 152
+153 4 import operator

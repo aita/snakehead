@@ -145,11 +145,10 @@ void snk_h_top()
 
     const py::call_level level_;
     static constinit const py::dyn::Site site_copy_1{"__copy__"};
-            SNK_ROOTS_GROUPS(((py::shadow::ErasedWide) held, (Any) _dyn_args_24_0_item_1,
-                    (Any) _dyn_args_24_0_1, (Any) tmp_1, (Any) snk_u, (Any) args_1, (Any) tmp_2,
-                    (list<str>) comp, (str) elt, (Iterator<str>*) islice_1,
-                    (Iterator<str>*) generator_1, (list<str>) comp_2, (str) elt_2,
-                    (Iterator<str>*) generator_2, (list<str>) comp_3, (str) elt_3,
+            SNK_ROOTS_GROUPS(((py::shadow::ErasedWide) held, (Any) args_item_1, (Any) tmp_1,
+                    (Any) snk_u, (Any) args_1, (Any) tmp_2, (list<str>) comp, (str) elt,
+                    (Iterator<str>*) islice_1, (Iterator<str>*) generator_1, (list<str>) comp_2,
+                    (str) elt_2, (Iterator<str>*) generator_2, (list<str>) comp_3, (str) elt_3,
                     (Iterator<str>*) islice_2, (Iterator<str>*) generator_3, (list<str>) comp_4,
                     (str) elt_4, (Iterator<str>*) generator_4,
                     (::snk::_dyn_itertools::snk_h_type_count*) count_1, (Any) iterable,
@@ -162,15 +161,13 @@ void snk_h_top()
                     (py::shadow::ErasedWide) held_2, (str) print_arg0, (Any) tmp_8, (Any) tee_4,
                     (std::pair<Any, Any>) values_2, (Any) tee_5, (std::pair<Any, Any>) values_3,
                     (Any) held53, (Any) held53_2, (Any) held53_3, (Any) held53_4, (Any) held53_5,
-                    (Any) held53_6, (Any) tmp_9, (Any) tmp_10, (Any) held55_2, (Any) iterable_2),
-                    ((Any) tee_6, (std::pair<Any, Any>) values_4, (py::shadow::ErasedWide) held_3,
+                    (Any) held53_6, (Any) tmp_9, (Any) tmp_10, (Any) held55_2, (Any) iterable_2,
+                    (Any) tee_6), ((std::pair<Any, Any>) values_4, (py::shadow::ErasedWide) held_3,
                     (Any) t_item_1, (Any) t_1, (Any) tmp_12, (Any) tee_7,
                     (std::pair<Any, Any>) values_5, (Any) islice_5, (Any) tmp_13, (Any) tmp_14,
                     (::snk::_dyn_itertools::compress*) compress_1, (Any) held71,
                     (::snk::_dyn_itertools::compress*) compress_2, (Any) held71_2));
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(3);
-    dynamic_islice_tee::args = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_islice_tee::snk_h_set_args = false;
 
     {
         auto&& held = list<Any>{py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(3))}),
@@ -220,15 +217,9 @@ void snk_h_top()
                 py::box(std::tuple<Any, Any, Any>{py::box(Int(0)), Any(), py::box(Int(2))})};
                 SNK_KEEP(held); SNK_GC();
 
-        for (Any _dyn_args_24_0_item_1 : held) {  SNK_KEEP(_dyn_args_24_0_item_1); SNK_GC();
-            dynamic_islice_tee::_dyn_args_24_0 = _dyn_args_24_0_item_1;  SNK_POLL(24);
+        for (Any args_item_1 : held) {  SNK_KEEP(args_item_1); SNK_GC();
+            dynamic_islice_tee::args = args_item_1;  SNK_POLL(24);
 
-
-            dynamic_islice_tee::snk_h_set_Zudyn_args_24_0 = true;
-
-            // L24: args
-            Any _dyn_args_24_0_1 = dynamic_islice_tee::_dyn_args_24_0;  SNK_KEEP(_dyn_args_24_0_1);
-            dynamic_islice_tee::args = py::stored_global<Any>(_dyn_args_24_0_1);
 
             dynamic_islice_tee::snk_h_set_args = true;
             // L26: show([1, "b", 2.5, None], *args)
@@ -249,7 +240,7 @@ void snk_h_top()
             Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {snk_u, args_1});
                     SNK_KEEP(tmp_2); SNK_CHECK(26);
             Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                    SNK_DROP(_dyn_args_24_0_1, args_1, snk_u); SNK_CHECK(26);
+                    SNK_DROP(args_1, snk_u); SNK_CHECK(26);
             py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(26);
         }
     }

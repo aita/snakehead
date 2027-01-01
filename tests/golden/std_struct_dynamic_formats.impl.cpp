@@ -133,12 +133,11 @@ void main()
     SNK_DEF("main", 13, void);
 
     const py::call_level level_;
-    Any g = py::dyn::unbound();
     {
-                SNK_ROOTS(g, (py::shadow::ErasedWide) held, (Any) f, (Any) tmp_1, (Any) tmp_2,
+                SNK_ROOTS((py::shadow::ErasedWide) held, (Any) f, (Any) tmp_1, (Any) tmp_2,
                         (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
-                        (Any) tmp_8, (py::shadow::ErasedWide) held_2, (str) tmp_9, (Any) tmp_10,
-                        (str) print_arg0, (str) print_arg1);
+                        (Any) tmp_8, (py::shadow::ErasedWide) held_2, (Any) g, (str) tmp_9,
+                        (Any) tmp_10, (str) print_arg0, (str) print_arg1);
         auto&& held = list<Any>{py::box(py::bytes_literal<"<i">()),
                 py::box(str(std::string_view("<i\000", 3))),
                 py::box(str(std::string_view("\000", 1))), py::box(str("é")),
@@ -216,8 +215,7 @@ void main()
             {
                 auto&& held_2 = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8};
                         SNK_KEEP(held_2);
-                for (Any _dyn_g_15_8 : held_2) {  SNK_GC_WITH(_dyn_g_15_8); SNK_POLL(15);
-                    g = _dyn_g_15_8;  SNK_KEEP(g);
+                for (Any g : held_2) {  SNK_KEEP(g); SNK_GC_POLL(15);
                     SNK_TRY {
                         // L18: print(repr(f), repr(g(f)))
                         str tmp_9 = py::dyn::as_str(py::dyn::repr_text(f));

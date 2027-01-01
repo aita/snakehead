@@ -458,6 +458,8 @@ implemented and tested.
 - **The size of `int`.** A file that includes the runtime's C++ headers and is compiled apart from the program
   takes the program's `SNAKEHEAD_INT_BITS` (0 for an int of any size, 64 or 32) and
   `SNAKEHEAD_NO_MODULES`: with both, one of another size does not link; without the second, nothing notices.
+- **On macOS** Xcode's clang does not compile C++20 modules, so a host that is a module needs LLVM's own clang there
+  (`brew install llvm`, and `CXX` with its `clang++`); one that is a header does not.
 - **Which build form a host allows.** A `__cpp_module__` host needs the module form
   (`cxx-modules = true`). A `__cpp_header__` host that includes only `snakehead/host.h` builds in both
   forms; one that includes the runtime's C++ headers (`snakehead/snakehead.hpp`, for classes

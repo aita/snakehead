@@ -116,8 +116,8 @@ f 82 101 12 pr
 123 16 @pr
 g 129
 130 16 @pr
-135 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
-g 147
-148 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
-f 111 164 1 <module>
-168 4 import functools
+136 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
+g 148
+149 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
+f 111 165 1 <module>
+169 4 import functools

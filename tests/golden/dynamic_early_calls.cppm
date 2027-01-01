@@ -29,12 +29,11 @@ Int helper(Int x);
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L12: def go(self):
     SNK_SMALL Int go();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L16: class Deep(Base):
@@ -52,7 +51,6 @@ struct Deep : Base {
 struct Prop : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     SNK_SMALL Int p();
 
@@ -64,14 +62,10 @@ struct Prop : Object {
 
     SNK_SMALL Int snk_u_ZuZucall_Zu(Any x = py::box(Int(5)));
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any reg{};
-inline Any V8{};
-inline bool snk_h_set_V8{};
-inline Any V9{};
-inline bool snk_h_set_V9{};
 inline list<Any> registry = list<Any>::of_object(nullptr);
 inline Prop* q{};
 inline Any gen{};
@@ -90,6 +84,10 @@ inline Int V6{};
 inline bool snk_h_set_V6{};
 inline Int V7{};
 inline bool snk_h_set_V7{};
+inline Int V8{};
+inline bool snk_h_set_V8{};
+inline Int V9{};
+inline bool snk_h_set_V9{};
 
 // L58: def __iter__(self):
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -243,8 +241,6 @@ struct lambda_closure_6 {
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, reg);
-    py::trace(tracer, V8);
-    py::trace(tracer, V9);
     py::trace(tracer, registry);
     py::trace(tracer, q);
     py::trace(tracer, gen);
@@ -255,6 +251,8 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, V4);
     py::trace(tracer, V6);
     py::trace(tracer, V7);
+    py::trace(tracer, V8);
+    py::trace(tracer, V9);
 }
 
 // dynamic_early_calls.py's top, which the initialisation runs.

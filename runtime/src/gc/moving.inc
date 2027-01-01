@@ -177,7 +177,7 @@ void move_young(Heap &h, Records &r) noexcept
     });
     close_old_runs(r);
     if (verify_generations() && !verify_mark(h, r)) {
-        std::fprintf(stderr, "GC moving: a reference to an object that was moved or not reached\n");
+        snakehead::detail::write_whole(true, "GC moving: a reference to an object that was moved or not reached\n");
         std::abort();
     }
     r.spare_cap = std::max({r.totals.live_bytes / 4, g.nursery, spare_floor});
@@ -218,7 +218,7 @@ void mark_where_it_is(Heap &h, const Object *o) noexcept
     if (c.index >= c.page->cells || (c.page->alloc[c.word()] & c.bit()) == 0 || (c.page->mark[c.word()] & c.bit()) != 0)
         return;
     if (moved_to(o) != nullptr) {
-        std::fprintf(stderr, "GC moving: an object that was moved is referred to by what is no field\n");
+        snakehead::detail::write_whole(true, "GC moving: an object that was moved is referred to by what is no field\n");
         std::abort();
     }
     c.page->mark[c.word()] |= c.bit();

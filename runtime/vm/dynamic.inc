@@ -5536,7 +5536,9 @@ void delete_attribute(Word v, const std::string& name)
     } else if (const Word own = any_kind(v) == A_OBJ ? function_dict(v, false) : wp(nullptr); own.p != nullptr) {
         if (Word at[2] = {own, of_str(str(name))}; dyn_contains(own, at[1]))
             return (void)dyn_exec(DOp::DelItem, "", at, 2);
-    } else if (is_typebox(v) || any_kind(v) == A_OBJ)
+    } else if (snakehead::dyn::of_built_in_type(any_type_name(v)))
+        return snakehead::dyn::attribute_store_error(to_any(v), name);   // (CPython's words for both)
+    else if (is_typebox(v) || any_kind(v) == A_OBJ)
         return throw_refused<TypeError>("deleting an attribute of a '" + std::string(any_type_name(v)) + "' is not supported in dynamic code yet");
     return throw_text<AttributeError>("'" + std::string(any_type_name(v)) + "' object has no attribute '" + name + "'");
 }

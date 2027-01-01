@@ -10,9 +10,6 @@
 // by one on an object known when it runs.
 module;
 
-#include <string>
-#include <type_traits>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_exit_any;
@@ -22,8 +19,8 @@ import snakehead;
 namespace snk::dynamic_exit_any {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Int, py::KeyError, py::OSError, py::Object, py::Optional,
-        py::ValueError, py::list, py::str, py::tuple_of;
+using py::Any, py::BaseException, py::Int, py::KeyError, py::OSError, py::Object, py::ValueError,
+        py::list, py::str, py::tuple_of;
 
 // L6: def __enter__(self):
 SNK_SMALL V* V::enter_()
@@ -106,9 +103,10 @@ void snk_h_top()
     static constinit const py::dyn::Site site_exit_2{"__exit__"};
     static constinit const py::dyn::Site site_exit_3{"__exit__"};
     static constinit const py::dyn::Site site_exit_4{"__exit__"};
-            SNK_ROOTS((Any) _dyn_with_mgr_43_5, (Any) tmp_1, (Optional<Int>) quiet_1,
-                    (Optional<Int>) quiet_2, (Optional<Int>) quiet_3, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2, (Any) m_1);
+    dynamic_exit_any::o = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS((Any) _dyn_with_mgr_43_5, (Any) tmp_1, (Any) held45, (Any) held45_2,
+                    (Any) held45_3, (py::shadow::ErasedWide) held, (py::dyn::Loop) loop_1,
+                    (Any) m_1);
 
     dynamic_exit_any::go<V*>(py::make<V>());  SNK_CHECK(42);
     Any _dyn_with_mgr_43_5 = py::box(py::make<V>());  SNK_KEEP(_dyn_with_mgr_43_5); SNK_GC();
@@ -144,15 +142,11 @@ void snk_h_top()
         }
     } SNK_END_GUARD  SNK_DROP(_dyn_with_mgr_43_5); SNK_PASS();
     // L45: print(quiet(V()), quiet(M()), quiet(T()))
-    Optional<Int> quiet_1 = dynamic_exit_any::quiet<V*>(py::make<V>());
-            SNK_KEEP(quiet_1); SNK_CHECK(45);
-    Optional<Int> quiet_2 = dynamic_exit_any::quiet<M*>(py::make<M>());
-            SNK_KEEP(quiet_2); SNK_CHECK(45);
-    Optional<Int> quiet_3 = dynamic_exit_any::quiet<T*>(py::make<T>());
-            SNK_KEEP(quiet_3); SNK_CHECK(45);
-    py::print(dynamic_exit_any::union_text_(quiet_1), dynamic_exit_any::union_text_(quiet_2),
-            dynamic_exit_any::union_text_(quiet_3));
-            SNK_DROP(quiet_1, quiet_2, quiet_3); SNK_CHECK_GC(45);
+    Any held45 = dynamic_exit_any::quiet<V*>(py::make<V>());  SNK_KEEP(held45); SNK_CHECK(45);
+    Any held45_2 = dynamic_exit_any::quiet<M*>(py::make<M>());  SNK_KEEP(held45_2); SNK_CHECK(45);
+    Any held45_3 = dynamic_exit_any::quiet<T*>(py::make<T>());  SNK_KEEP(held45_3); SNK_CHECK(45);
+    py::print_in_turn(held45, held45_2, held45_3);
+            SNK_DROP(held45_2, held45_3, held45); SNK_CHECK_GC(45);
     dynamic_exit_any::go<M*>(py::make<M>());  SNK_CHECK(46);
     {
         auto&& held = py::make<M>();  SNK_KEEP(held);
@@ -163,21 +157,21 @@ void snk_h_top()
     }
             SNK_PASS();
 
-    dynamic_exit_any::o = py::stored_global<list<Any>>(
-            list<Any>{py::box(py::make<M>()), py::box(py::make<T>()), py::box(py::make<V>())});
-            SNK_GC();
-    {
-        auto&& held_2 = dynamic_exit_any::o;  SNK_KEEP(held_2);
-        for (Any m_item_1 : held_2) {  SNK_GC_WITH(m_item_1);
-            dynamic_exit_any::m = m_item_1;  SNK_POLL(51);
-            dynamic_exit_any::snk_h_set_m = true;
-            // L52: print(m.__exit__(None, None, None))
-            Any m_1 = dynamic_exit_any::m;  SNK_KEEP(m_1);
-            Any tmp_4 = py::dyn::callmethod(site_exit_4, m_1, {Any(), Any(), Any()});
-                    SNK_DROP(m_1); SNK_CHECK(52);
-            py::print(tmp_4);  SNK_CHECK(52);
-        }
+    dynamic_exit_any::o = py::stored_global<Any>(
+            py::box(list<Any>{py::box(py::make<M>()), py::box(py::make<T>()),
+            py::box(py::make<V>())}));  SNK_GC();
+    // L51: for m in o:
+    //          print(m.__exit__(None, None, None))
+    py::dyn::Loop loop_1 = py::dyn::loop(dynamic_exit_any::o);  SNK_KEEP(loop_1); SNK_CHECK_GC(51);
+    while (loop_1.next(m)) {  SNK_GC_POLL(51);
+        dynamic_exit_any::snk_h_set_m = true;
+        // L52: print(m.__exit__(None, None, None))
+        Any m_1 = dynamic_exit_any::m;  SNK_KEEP(m_1);
+        Any tmp_4 = py::dyn::callmethod(site_exit_4, m_1, {Any(), Any(), Any()});
+                SNK_DROP(m_1); SNK_CHECK(52);
+        py::print(tmp_4);  SNK_CHECK(52);
     }
+            SNK_DROP(loop_1); SNK_CHECK_GC(51);
     SNK_TRY {
         dynamic_exit_any::go<T*>(py::make<T>());  SNK_CHECK(54);
     } SNK_EXCEPT(ValueError, e) {
@@ -207,36 +201,37 @@ void snk_h_init()
     }
 }
 
-// L42: go(V()) with V() as v:
+// L0: """An __exit__ of dynamic code that takes *args, or hints some parameters, called by a with
+//         on a known class or\nby one on an object known when it runs.""" class V:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_exit_any::snk_h_init();  SNK_CHECK(42);
+    dynamic_exit_any::snk_h_init();  SNK_CHECK(0);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void V::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void V::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(V, "V", "__main__");
+const py::GcType V::gc_type{sizeof(V), nullptr, nullptr, false, 0, &V::descriptor};
+const py::Descriptor V::descriptor{"V", nullptr, &V::gc_type, "__main__",
+        py::type_id("__main__", "V"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<V>};
 
-void M::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void M::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(M, "M", "__main__");
+const py::GcType M::gc_type{sizeof(M), nullptr, nullptr, false, 0, &M::descriptor};
+const py::Descriptor M::descriptor{"M", nullptr, &M::gc_type, "__main__",
+        py::type_id("__main__", "M"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<M>};
 
-void T::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void T::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(T, "T", "__main__");
+const py::GcType T::gc_type{sizeof(T), nullptr, nullptr, false, 0, &T::descriptor};
+const py::Descriptor T::descriptor{"T", nullptr, &T::gc_type, "__main__",
+        py::type_id("__main__", "T"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<T>};
 // the names of class V for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_V_params1_[] = {{"_dyn_a", 3, false}};
 static const py::dyn::Method snk_dyn_V_methods_[] = {
@@ -249,7 +244,7 @@ static const py::dyn::Method snk_dyn_V_methods_[] = {
         return py::box(static_cast<V*>(o)->exit_(a0_)); }},
 };
 static const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, nullptr, 0, snk_dyn_V_methods_, 2,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<V*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<V>())); }, "V", 0, nullptr, 0,
         &py::dyn::clone_object<V>};
@@ -267,7 +262,7 @@ static const py::dyn::Method snk_dyn_M_methods_[] = {
         py::dyn::to_object<BaseException>(a[1], true))); }},
 };
 static const py::dyn::ClassTable snk_dyn_M_{&M::descriptor, nullptr, 0, snk_dyn_M_methods_, 2,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<M*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<M>())); }, "M", 0, nullptr, 0,
         &py::dyn::clone_object<M>};
@@ -285,7 +280,7 @@ static const py::dyn::Method snk_dyn_T_methods_[] = {
         return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, snk_dyn_T_methods_, 2,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<T>())); }, "T", 0, nullptr, 0,
         &py::dyn::clone_object<T>};

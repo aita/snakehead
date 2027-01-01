@@ -86,9 +86,9 @@ g 227
 254 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
 261 15 from _dyn_class_parts import attributes as _attributes
 file dynamic_decorated_methods.cppm dynamic_decorated_methods.py
-29 25 class M:
-56 58 class N(M):
-91 41 def gen(self, n):
+30 25 class M:
+57 58 class N(M):
+92 41 def gen(self, n):
 123 7 @functools.wraps(f)
 134 17 def w(*a, **k):
 143 16 def deco(f):
@@ -99,137 +99,140 @@ file dynamic_decorated_methods.cppm dynamic_decorated_methods.py
 198 59 @log
 file dynamic_decorated_methods.impl.cpp dynamic_decorated_methods.py
 46 42 for i in range(n):
-66 43 yield i + self.x
-c 37 77 41 M__snk_plain_dynamic_decorated_methods_M_snk_as_gen
-104 26 def __init__(self, x=0, **kw):
-109 27 self.x = x
-110 28 self.kw = kw
-f 105 111 26 __init__
-115 31 def go(self, x, y=2):
-148 33 return x + y + self.x
-f 116 151 31 go
-154 37 def twice(self, x):
-177 38 return x * 2
-f 155 179 37 twice
-182 41 def gen(self, n):
-f 183 188 41 gen
-191 46 def __add__(self, o):
-217 47 return self.x + o
-f 192 219 46 __add__
-222 50 def make(cls, d):
-228 51 return cls(**d)
-f 223 233 50 make
-236 54 def made(cls, *a):
-243 55 return cls(*a, z=1)
-f 237 250 54 made
-253 45 @log
-f 254 266 45 __add__
-269 60 def go(self, x, y=3):
-275 61 return ("N", super().go(x, y))
-f 270 282 60 go
-285 63 def twice(self, x):
-289 64 return "plain"
-f 286 290 63 twice
-292 7 @functools.wraps(f)
-298 8 def w(self, *a, **k):
-302 9 print("call", f.__name__, a, k)
-305 10 return f(self, *a, **k)
-f 293 310 7 w
-313 6 def log(f):
-318 7 @functools.wraps(f)
-g 331
-332 7 @functools.wraps(f)
-337 12 return w
-f 314 338 6 log
-340 17 def w(*a, **k):
-347 18 return [f(*a, **k) for i in range(n)]
-f 341 382 17 w
-384 16 def deco(f):
-389 17 def w(*a, **k):
-392 20 return w
-g 398
-399 20 return w
-f 385 403 16 deco
-406 15 def times(n):
-411 16 def deco(f):
-414 22 return deco
-g 418
-419 22 return deco
-f 407 421 15 times
-423 30 @log
-f 424 444 30 go
-g 465
-466 30 @log
-f 448 470 30 <class>M
-472 35 @times(2)
-f 473 493 35 twice
-g 514
-515 35 @times(2)
-f 497 519 35 <class>M
-521 40 @log
-f 522 542 40 gen
-g 563
-564 40 @log
-f 546 568 40 <class>M
-570 45 @log
-f 571 591 45 __add__
-g 613
-614 45 @log
-f 595 618 45 <class>M
-620 59 @log
-f 621 638 59 go
-g 657
-658 59 @log
-f 642 662 59 <class>N
-665 67 def f(o):
-675 68 return o.go(1), o.go(1, y=5), o.twice(4), list(o.gen(2)), o + 1
-f 666 687 67 f
-690 83 def swap(s):
-709 84 x, y = s
-711 85 return y, x
-f 691 712 83 swap
-715 3 import functools
-742 0 
-760 30 @log
-771 35 @times(2)
-786 40 @log
-798 45 @log
-817 59 @log
-827 71 m = M(10)
-831 72 print(m.go(1), m.go(1, y=5), m.twice(4), list(m.gen(2)), m + 1)
-846 73 print(f(m))
-850 74 print(f(N(1)))
-855 75 g = m.go
-860 76 print(g(7), M.go(m, 8), M.make({"x": 1, "q": 2}).kw, type(N.make({"x": 5})).__name__, N.made(3).x, N.made(3).kw)
+63 43 yield i + self.x
+c 37 74 41 M__snk_plain_dynamic_decorated_methods_M_snk_as_gen
+101 26 def __init__(self, x=0, **kw):
+106 27 self.x = x
+107 28 self.kw = kw
+f 102 108 26 __init__
+112 31 def go(self, x, y=2):
+145 33 return x + y + self.x
+f 113 148 31 go
+151 37 def twice(self, x):
+174 38 return x * 2
+f 152 176 37 twice
+179 41 def gen(self, n):
+f 180 185 41 gen
+188 46 def __add__(self, o):
+214 47 return self.x + o
+f 189 216 46 __add__
+219 50 def make(cls, d):
+225 51 return cls(**d)
+f 220 231 50 make
+234 54 def made(cls, *a):
+241 55 return cls(*a, z=1)
+f 235 249 54 made
+252 45 @log
+f 253 265 45 __add__
+268 60 def go(self, x, y=3):
+274 61 return ("N", super().go(x, y))
+f 269 281 60 go
+284 63 def twice(self, x):
+286 64 return "plain"
+289 7 @functools.wraps(f)
+295 8 def w(self, *a, **k):
+299 9 print("call", f.__name__, a, k)
+302 10 return f(self, *a, **k)
+f 290 307 7 w
+310 6 def log(f):
+315 7 @functools.wraps(f)
+g 328
+329 7 @functools.wraps(f)
+334 12 return w
+f 311 335 6 log
+337 17 def w(*a, **k):
+344 18 return [f(*a, **k) for i in range(n)]
+f 338 376 17 w
+378 16 def deco(f):
+383 17 def w(*a, **k):
+386 20 return w
+g 392
+393 20 return w
+f 379 397 16 deco
+400 15 def times(n):
+405 16 def deco(f):
+408 22 return deco
+g 412
+413 22 return deco
+f 401 415 15 times
+417 30 @log
+f 418 438 30 go
+g 459
+460 30 @log
+f 442 464 30 <class>M
+466 35 @times(2)
+f 467 487 35 twice
+g 508
+509 35 @times(2)
+f 491 513 35 <class>M
+515 40 @log
+f 516 536 40 gen
+g 557
+558 40 @log
+f 540 562 40 <class>M
+564 45 @log
+f 565 585 45 __add__
+g 607
+608 45 @log
+f 589 612 45 <class>M
+614 59 @log
+f 615 632 59 go
+g 651
+652 59 @log
+f 636 656 59 <class>N
+659 67 def f(o):
+669 68 return o.go(1), o.go(1, y=5), o.twice(4), list(o.gen(2)), o + 1
+f 660 682 67 f
+685 83 def swap(s):
+690 84 x, y = s
+694 85 return y, x
+f 686 697 83 swap
+700 83 def swap(s):
+704 84 x, y = s
+719 85 return y, x
+f 701 720 83 swap
+723 3 import functools
+747 0 
+764 30 @log
+775 35 @times(2)
+789 40 @log
+801 45 @log
+820 59 @log
+830 71 m = M(10)
+834 72 print(m.go(1), m.go(1, y=5), m.twice(4), list(m.gen(2)), m + 1)
+849 73 print(f(m))
+853 74 print(f(N(1)))
+858 75 g = m.go
+863 76 print(g(7), M.go(m, 8), M.make({"x": 1, "q": 2}).kw, type(N.make({"x": 5})).__name__, N.made(3).x, N.made(3).kw)
 886 77 a, *b = "abc"
 903 78 print(a, b)
 905 79 for i, j in ["ab", "cd"]:
 916 80 print(j, i)
 923 88 print(swap("pq"), swap([1, 2]))
-931 89 try:
-933 90 a, b = "abc"
-l 932 938
-940 92 print(e)
-l 939 942
-f 716 943 1 <module>
-947 3 import functools
-g 1054
-1055 3 import functools
-g 1059
-1060 3 import functools
-g 1064
-1065 3 import functools
+928 89 try:
+930 90 a, b = "abc"
+l 929 935
+937 92 print(e)
+l 936 939
+f 724 940 1 <module>
+944 3 import functools
+g 1050
+1051 3 import functools
+g 1055
+1056 3 import functools
+g 1060
+1061 3 import functools
+g 1063
+1064 3 import functools
 g 1067
 1068 3 import functools
 g 1071
 1072 3 import functools
-g 1075
-1076 3 import functools
+g 1074
+1075 3 import functools
 g 1078
 1079 3 import functools
-g 1082
-1083 3 import functools
-g 1126
-1127 3 import functools
-g 1131
-1132 3 import functools
+g 1122
+1123 3 import functools
+g 1127
+1128 3 import functools

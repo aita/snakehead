@@ -30,7 +30,7 @@ Any _snk_lambda_4_8_closure_0::operator()(tuple_of<Any> _dyn_a, Any k)
     // L4: o + 1
     bool tmp_1 = py::dyn::is_omitted(k);  SNK_CHECK_GC(4);
     if (tmp_1) {
-        k = snk_u_Zudyndef_fZd_Zusnk_lambda_4_8Zd_k;
+        k = py::box(snk_u_Zudyndef_fZd_Zusnk_lambda_4_8Zd_k);  SNK_KEEP(k); SNK_GC();
     }
     return py::box(std::pair<Any, Any>{a, k});
 }
@@ -50,13 +50,11 @@ Any f(Int o)
     SNK_DEF("f", 3, Any);
 
     const py::call_level level_;
-    Any snk_u_Zudyndef_fZd_Zusnk_lambda_4_8Zd_k = py::dyn::unbound();
     Any g = py::dyn::unbound();
-    snk_u_Zudyndef_fZd_Zusnk_lambda_4_8Zd_k = py::box(o + 1);
-            SNK_GC_WITH(o, snk_u_Zudyndef_fZd_Zusnk_lambda_4_8Zd_k, g);
+    Int snk_u_Zudyndef_fZd_Zusnk_lambda_4_8Zd_k = o + 1;
     fn<Any(tuple_of<Any>, Any)> _snk_lambda_4_8 =
             _snk_lambda_4_8_closure_0{snk_u_Zudyndef_fZd_Zusnk_lambda_4_8Zd_k};
-            SNK_ROOTS(o, snk_u_Zudyndef_fZd_Zusnk_lambda_4_8Zd_k, g, _snk_lambda_4_8,
+            SNK_ROOTS(o, g, snk_u_Zudyndef_fZd_Zusnk_lambda_4_8Zd_k, _snk_lambda_4_8,
                     (fn<Any(tuple_of<Any>, Any, dict<str, Any>)>) _snk_lambda_5_18, (Any) tmp_1);
     g = py::dyn::function(fn<Any(tuple_of<Any>, Any)>(_snk_lambda_4_8),
             []() -> const py::dyn::FuncInfo* {
@@ -70,8 +68,7 @@ Any f(Int o)
             if (py::raised()) return Any(); return f(a0_, a1_); });  SNK_KEEP(g); SNK_CHECK_GC(4);
     fn<Any(tuple_of<Any>, Any, dict<str, Any>)> _snk_lambda_5_18 =
             fn<Any(tuple_of<Any>, Any, dict<str, Any>)>::anew(_snk_lambda_5_18_closure_1{});
-            SNK_KEEP(_snk_lambda_5_18);
-            SNK_DROP(_snk_lambda_4_8, o, snk_u_Zudyndef_fZd_Zusnk_lambda_4_8Zd_k); SNK_GC();
+            SNK_KEEP(_snk_lambda_5_18); SNK_DROP(_snk_lambda_4_8, o); SNK_GC();
     // L5: return g(1), (lambda *a, k=3, **z: (a, k, z))(2, y=1)
     Any tmp_1 = py::dyn::call(g, {py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_DROP(g); SNK_CHECK_GC(5);
     Any result_1 = _snk_lambda_5_18(tuple_of<Any>{py::box(Int(2))}, py::box(Int(3)),

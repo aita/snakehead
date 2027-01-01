@@ -143,11 +143,9 @@ Any twice(Any f)
 
     const py::call_level level_;
     Any snk_u_Zudecorated_wZd_3 = py::dyn::unbound();
-    Any snk_u_Zudecorated_wZd_4 = py::dyn::unbound();
     Any w = py::dyn::unbound();
     fn<Any(Any)> snk_u_Zudecorated_wZd_2 = snk_u_Zudecorated_wZd_2_closure_5{f};
-            SNK_ROOTS(f, (Any) snk_u_Zudecorated_wZd_3, snk_u_Zudecorated_wZd_4, w,
-                    snk_u_Zudecorated_wZd_2);
+            SNK_ROOTS(f, (Any) snk_u_Zudecorated_wZd_3, w, snk_u_Zudecorated_wZd_2);
     snk_u_Zudecorated_wZd_3 = ::snk::_dyn_functools::wraps(f, Any(), Any());
             SNK_KEEP(snk_u_Zudecorated_wZd_3); SNK_CHECK_GC(19);
     // L19: functools.wraps(f)
@@ -157,7 +155,7 @@ Any twice(Any f)
             static constexpr py::dyn::FuncInfo info{"twice.<locals>.w", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_DROP(f, snk_u_Zudecorated_wZd_2); SNK_CHECK(19); SNK_GC_WITH(tmp_1);
-    snk_u_Zudecorated_wZd_4 = py::dyn::call(snk_u_Zudecorated_wZd_3, {tmp_1});
+    Any snk_u_Zudecorated_wZd_4 = py::dyn::call(snk_u_Zudecorated_wZd_3, {tmp_1});
             SNK_DROP(snk_u_Zudecorated_wZd_3); SNK_CHECK(19);
     w = dynamic_functools_wraps::log(snk_u_Zudecorated_wZd_4);  SNK_CHECK(18);
     return w;

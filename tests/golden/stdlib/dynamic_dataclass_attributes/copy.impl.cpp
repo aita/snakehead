@@ -965,27 +965,25 @@ void _keep_alive(Any x, Any memo)
     static constinit const py::dyn::Site site_get_2{"get"};
     static constinit const py::dyn::Site site_append_1{"append"};
     Any kept = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), x, memo, (Any) kept, (Any) attribute_of_3, (Any) snk_u);
+            SNK_ROOTS_IN(py::ctx(), x, memo, (Any) kept, (Any) tmp_1, (Any) snk_u);
     // L276: kept = memo.get(id(memo), _nil)
-    Any attribute_of_3 = py::dyn::method_kept(site_get_1, memo);
-            SNK_KEEP(attribute_of_3); SNK_CHECK(276);
-    Any tmp_1 = py::dyn::id_of(memo);  SNK_CHECK(276);
-    Any attribute_value_3 = py::dyn::call_kept(site_get_2, attribute_of_3, {tmp_1, copy::_nil});
-            SNK_DROP(attribute_of_3); SNK_CHECK(276);
-    kept = attribute_value_3;  SNK_KEEP(kept);
+    Any tmp_1 = py::dyn::method_there(site_get_1, memo);  SNK_KEEP(tmp_1); SNK_CHECK(276);
+    Any tmp_2 = py::dyn::id_of(memo);  SNK_CHECK(276);
+    kept = py::dyn::callmethod(site_get_2, tmp_1, {tmp_2, copy::_nil});
+            SNK_KEEP(kept); SNK_DROP(tmp_1); SNK_CHECK(276);
     // L277: if kept is not _nil:
     //           kept.append(x)
     //       else:
     //           # aha, this is the first one :-)
     //           memo[id(memo)]=[x]
-    bool tmp_2 = py::dyn::is_not_same(kept, copy::_nil);  SNK_CHECK(277);
-    if (tmp_2) {
+    bool tmp_3 = py::dyn::is_not_same(kept, copy::_nil);  SNK_CHECK(277);
+    if (tmp_3) {
         py::dyn::callmethod(site_append_1, kept, {x});  SNK_CHECK(278);
     } else {
         // L281: memo[id(memo)]=[x]
         Any snk_u = py::box(list<Any>{x});  SNK_KEEP(snk_u);
-        Any tmp_3 = py::dyn::id_of(memo);  SNK_CHECK(281);
-        py::dyn::setitem(memo, tmp_3, snk_u);  SNK_CHECK(281);
+        Any tmp_4 = py::dyn::id_of(memo);  SNK_CHECK(281);
+        py::dyn::setitem(memo, tmp_4, snk_u);  SNK_CHECK(281);
     }
 }
 

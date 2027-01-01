@@ -31,8 +31,8 @@ file dynamic_own_names.cppm dynamic_own_names.py
 50 25 class T:
 60 28 class W:
 70 33 class Pt:
-105 11 run(lambda: {}["a"], KeyError)
-113 12 run(lambda: int("x"), KeyError)
+102 11 run(lambda: {}["a"], KeyError)
+110 12 run(lambda: int("x"), KeyError)
 file dynamic_own_names.impl.cpp dynamic_own_names.py
 28 17 def __init__(self, s): self.s = s
 34 18 def __str__(self):
@@ -44,64 +44,62 @@ f 35 45 18 __str__
 f 55 64 26 __str__
 67 29 def write(self, s): log.append(s)
 f 68 75 29 write
-78 3 def isinstance(a, b): return True
-f 79 83 3 isinstance
-86 4 def str(x): return "my"
-f 87 91 4 str
-94 6 def run(f, exc):
-100 7 try: f()
-l 102 103
-105 8 except exc as e: print("caught", type(e).__name__)
-l 111 114
-l 115 116
-119 9 except (OSError, exc): print("never")
-128 10 except ValueError as e: print("val", e.args)
-l 131 134
-l 135 136
-139 8 except exc as e: print("caught", type(e).__name__)
-l 104 142
-f 95 143 6 run
-146 14 def p(*a, sep=None, end=None): print(*a, sep=sep, end=end)
-g 162
-163 14 def p(*a, sep=None, end=None): print(*a, sep=sep, end=end)
-f 147 178 14 p
-181 24 def f(x): log.append(x); return x
-f 182 190 24 f
-193 36 def m(v):
-202 37 match v:
-203 38 case Pt(1): return "one"
-221 39 case Pt(x=y): return y
-237 40 case _: return "no"
-241 37 match v:
-f 194 243 36 m
-245 11 run(lambda: {}["a"], KeyError)
-f 246 255 11 <lambda>
-257 12 run(lambda: int("x"), KeyError)
-f 258 264 12 <lambda>
-f 267 273 12 <lambda>
-f 276 282 12 <lambda>
-285 0 
-295 11 run(lambda: {}["a"], KeyError)
-297 12 run(lambda: int("x"), KeyError)
-299 13 print(*[1, 2], sep="-")
-302 15 p(1, 2); p(3, sep=", "); p(4, 5, sep=", ", end="!\n")
-308 21 try: print(*[Bad("a"), Bad(None)], 3)
-l 309 314
-315 22 except RuntimeError as e: print("|", e)
-l 315 316
-317 23 log = []
-320 27 print(T(), *[T()], end=f("\n"), sep=f(" ")); print(log)
-331 30 log.clear(); print(1, *[2, "x"], file=W(), sep="-"); print(log)
-338 31 try: print(*[1], sep=3)
-l 339 341
-343 32 except TypeError as e: print(e)
-l 342 345
-346 34 __match_args__ = ("x",)
-349 41 print(m(Pt(1)), m(Pt(5)), m(3))
-f 286 356 1 <module>
-360 0 
-g 450
-g 454
-g 469
-g 482
-g 500
+78 4 def str(x): return "my"
+f 79 83 4 str
+86 6 def run(f, exc):
+92 7 try: f()
+l 94 95
+97 8 except exc as e: print("caught", type(e).__name__)
+l 103 106
+l 107 108
+111 9 except (OSError, exc): print("never")
+120 10 except ValueError as e: print("val", e.args)
+l 123 126
+l 127 128
+131 8 except exc as e: print("caught", type(e).__name__)
+l 96 134
+f 87 135 6 run
+138 14 def p(*a, sep=None, end=None): print(*a, sep=sep, end=end)
+g 154
+155 14 def p(*a, sep=None, end=None): print(*a, sep=sep, end=end)
+f 139 170 14 p
+173 24 def f(x): log.append(x); return x
+f 174 182 24 f
+185 36 def m(v):
+194 37 match v:
+195 38 case Pt(1): return "one"
+213 39 case Pt(x=y): return y
+229 40 case _: return "no"
+233 37 match v:
+f 186 235 36 m
+237 11 run(lambda: {}["a"], KeyError)
+f 238 247 11 <lambda>
+249 12 run(lambda: int("x"), KeyError)
+f 250 256 12 <lambda>
+f 259 265 12 <lambda>
+f 268 274 12 <lambda>
+277 0 
+287 11 run(lambda: {}["a"], KeyError)
+289 12 run(lambda: int("x"), KeyError)
+291 13 print(*[1, 2], sep="-")
+294 15 p(1, 2); p(3, sep=", "); p(4, 5, sep=", ", end="!\n")
+300 21 try: print(*[Bad("a"), Bad(None)], 3)
+l 301 306
+307 22 except RuntimeError as e: print("|", e)
+l 307 308
+309 23 log = []
+312 27 print(T(), *[T()], end=f("\n"), sep=f(" ")); print(log)
+323 30 log.clear(); print(1, *[2, "x"], file=W(), sep="-"); print(log)
+330 31 try: print(*[1], sep=3)
+l 331 333
+335 32 except TypeError as e: print(e)
+l 334 337
+338 34 __match_args__ = ("x",)
+341 41 print(m(Pt(1)), m(Pt(5)), m(3))
+f 278 348 1 <module>
+352 0 
+g 442
+g 446
+g 461
+g 474
+g 492

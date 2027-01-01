@@ -450,60 +450,60 @@ g 2928
 file dynamic_pprint_formats.cppm dynamic_pprint_formats.py
 39 9 class Loud(pprint.PrettyPrinter):
 65 16 class Other(pprint.PrettyPrinter):
-108 46 p.format = lambda object, context, maxlevels, level: ("X" if level else "XX", True, False)
+102 46 p.format = lambda object, context, maxlevels, level: ("X" if level else "XX", True, False)
 file dynamic_pprint_formats.impl.cpp dynamic_pprint_formats.py
-34 10 def format(self, object, context, maxlevels, level):
-38 11 if isinstance(object, str):
-40 12 return object.upper(), True, False
-46 13 return pprint.PrettyPrinter.format(self, object, context, maxlevels, level)
-f 35 49 10 format
-52 29 def bad(x, c):
-68 30 return x in c
-f 53 70 29 bad
-73 33 def bad_not(x, c):
-89 34 return x not in c
-f 74 91 33 bad_not
-93 46 p.format = lambda object, context, maxlevels, level: ("X" if level else "XX", True, False)
-f 94 102 46 <lambda>
-105 6 import pprint
+35 10 def format(self, object, context, maxlevels, level):
+39 11 if isinstance(object, str):
+41 12 return object.upper(), True, False
+47 13 return pprint.PrettyPrinter.format(self, object, context, maxlevels, level)
+f 36 50 10 format
+53 29 def bad(x, c):
+69 30 return x in c
+f 54 71 29 bad
+74 33 def bad_not(x, c):
+90 34 return x not in c
+f 75 92 33 bad_not
+94 46 p.format = lambda object, context, maxlevels, level: ("X" if level else "XX", True, False)
+f 95 103 46 <lambda>
+106 6 import pprint
 137 0 
-148 20 data = {"b": [1, 2.5, None, True, ("x",), (), [], {}], "a": {3: "z", 1: "y", "k": b"q"}, 7: {1.5: 2, 0.5: 3}, "s": {3, 1, 2}}
-176 21 loop = [1, 2]
-178 22 loop.append(loop)
-185 23 for p in (pprint.PrettyPrinter(), pprint.PrettyPrinter(width=20), pprint.PrettyPrinter(depth=1), pprint.PrettyPrinter(underscore_numbers=True), Loud(), Loud(width=30), Other(width=40, compact=True)):
-217 24 print(p.pformat(data), p.pformat([10**6] * 12), p.isreadable(data), p.isrecursive(loop), p.isreadable(loop))
-234 25 print(pprint.saferepr({2: 1, 1: 2}), pprint.pformat({"b": 1, "a": 2}, sort_dicts=False), pprint.pformat({True: 1, 0: 2, None: 3}))
-250 26 print(pprint.PrettyPrinter()._safe_repr([1, "a", ("b",)], {}, None, 0))
-263 27 x = {1: 2}
-268 28 print("k" in x, 1 in x, 1 not in x, "a" in "abc", 2 in [1, 2], (1, 2) not in {(1, 2)}, 3 in range(4))
-287 37 for f, a, c in ((bad, 1, 5), (bad, [], {}), (bad, 1, "a"), (bad_not, 1, None), (bad_not, [], {1}), (bad, 1, [1]), (bad_not, 1, {1: 2})):
-g 293
-294 37 for f, a, c in ((bad, 1, 5), (bad, [], {}), (bad, 1, "a"), (bad_not, 1, None), (bad_not, [], {1}), (bad, 1, [1]), (bad_not, 1, {1: 2})):
-g 304
-305 37 for f, a, c in ((bad, 1, 5), (bad, [], {}), (bad, 1, "a"), (bad_not, 1, None), (bad_not, [], {1}), (bad, 1, [1]), (bad_not, 1, {1: 2})):
-g 316
-317 37 for f, a, c in ((bad, 1, 5), (bad, [], {}), (bad, 1, "a"), (bad_not, 1, None), (bad_not, [], {1}), (bad, 1, [1]), (bad_not, 1, {1: 2})):
-g 327
-328 37 for f, a, c in ((bad, 1, 5), (bad, [], {}), (bad, 1, "a"), (bad_not, 1, None), (bad_not, [], {1}), (bad, 1, [1]), (bad_not, 1, {1: 2})):
-g 337
-338 37 for f, a, c in ((bad, 1, 5), (bad, [], {}), (bad, 1, "a"), (bad_not, 1, None), (bad_not, [], {1}), (bad, 1, [1]), (bad_not, 1, {1: 2})):
-g 350
-351 37 for f, a, c in ((bad, 1, 5), (bad, [], {}), (bad, 1, "a"), (bad_not, 1, None), (bad_not, [], {1}), (bad, 1, [1]), (bad_not, 1, {1: 2})):
-g 361
-362 37 for f, a, c in ((bad, 1, 5), (bad, [], {}), (bad, 1, "a"), (bad_not, 1, None), (bad_not, [], {1}), (bad, 1, [1]), (bad_not, 1, {1: 2})):
-402 38 try:
-404 39 print(f(a, c))
-l 403 409
-411 41 print(e)
-l 410 413
-418 42 print(str(5), repr("a'b"), f"{x}{'s'}{5}{None}{1.5}", str(2**70), f"{2**70}", f"{True}", repr(False), str(None))
-439 44 p = pprint.PrettyPrinter()
-446 45 print(p.pformat([1, "a"]), p.isreadable([1]))
-454 46 p.format = lambda object, context, maxlevels, level: ("X" if level else "XX", True, False)
-g 462
-463 46 p.format = lambda object, context, maxlevels, level: ("X" if level else "XX", True, False)
-475 47 print(p.pformat([1, "a"]), p.isreadable([1]), p._safe_repr([1, "a"], {}, None, 0))
-f 106 486 1 <module>
-490 6 import pprint
-g 549
-550 6 import pprint
+141 20 data = {"b": [1, 2.5, None, True, ("x",), (), [], {}], "a": {3: "z", 1: "y", "k": b"q"}, 7: {1.5: 2, 0.5: 3}, "s": {3, 1, 2}}
+169 21 loop = [1, 2]
+171 22 loop.append(loop)
+178 23 for p in (pprint.PrettyPrinter(), pprint.PrettyPrinter(width=20), pprint.PrettyPrinter(depth=1), pprint.PrettyPrinter(underscore_numbers=True), Loud(), Loud(width=30), Other(width=40, compact=True)):
+210 24 print(p.pformat(data), p.pformat([10**6] * 12), p.isreadable(data), p.isrecursive(loop), p.isreadable(loop))
+227 25 print(pprint.saferepr({2: 1, 1: 2}), pprint.pformat({"b": 1, "a": 2}, sort_dicts=False), pprint.pformat({True: 1, 0: 2, None: 3}))
+243 26 print(pprint.PrettyPrinter()._safe_repr([1, "a", ("b",)], {}, None, 0))
+255 27 x = {1: 2}
+258 28 print("k" in x, 1 in x, 1 not in x, "a" in "abc", 2 in [1, 2], (1, 2) not in {(1, 2)}, 3 in range(4))
+279 37 for f, a, c in ((bad, 1, 5), (bad, [], {}), (bad, 1, "a"), (bad_not, 1, None), (bad_not, [], {1}), (bad, 1, [1]), (bad_not, 1, {1: 2})):
+g 285
+286 37 for f, a, c in ((bad, 1, 5), (bad, [], {}), (bad, 1, "a"), (bad_not, 1, None), (bad_not, [], {1}), (bad, 1, [1]), (bad_not, 1, {1: 2})):
+g 296
+297 37 for f, a, c in ((bad, 1, 5), (bad, [], {}), (bad, 1, "a"), (bad_not, 1, None), (bad_not, [], {1}), (bad, 1, [1]), (bad_not, 1, {1: 2})):
+g 308
+309 37 for f, a, c in ((bad, 1, 5), (bad, [], {}), (bad, 1, "a"), (bad_not, 1, None), (bad_not, [], {1}), (bad, 1, [1]), (bad_not, 1, {1: 2})):
+g 319
+320 37 for f, a, c in ((bad, 1, 5), (bad, [], {}), (bad, 1, "a"), (bad_not, 1, None), (bad_not, [], {1}), (bad, 1, [1]), (bad_not, 1, {1: 2})):
+g 329
+330 37 for f, a, c in ((bad, 1, 5), (bad, [], {}), (bad, 1, "a"), (bad_not, 1, None), (bad_not, [], {1}), (bad, 1, [1]), (bad_not, 1, {1: 2})):
+g 342
+343 37 for f, a, c in ((bad, 1, 5), (bad, [], {}), (bad, 1, "a"), (bad_not, 1, None), (bad_not, [], {1}), (bad, 1, [1]), (bad_not, 1, {1: 2})):
+g 353
+354 37 for f, a, c in ((bad, 1, 5), (bad, [], {}), (bad, 1, "a"), (bad_not, 1, None), (bad_not, [], {1}), (bad, 1, [1]), (bad_not, 1, {1: 2})):
+379 38 try:
+381 39 print(f(a, c))
+l 380 386
+388 41 print(e)
+l 387 390
+395 42 print(str(5), repr("a'b"), f"{x}{'s'}{5}{None}{1.5}", str(2**70), f"{2**70}", f"{True}", repr(False), str(None))
+415 44 p = pprint.PrettyPrinter()
+422 45 print(p.pformat([1, "a"]), p.isreadable([1]))
+430 46 p.format = lambda object, context, maxlevels, level: ("X" if level else "XX", True, False)
+g 438
+439 46 p.format = lambda object, context, maxlevels, level: ("X" if level else "XX", True, False)
+451 47 print(p.pformat([1, "a"]), p.isreadable([1]), p._safe_repr([1, "a"], {}, None, 0))
+f 107 462 1 <module>
+466 6 import pprint
+g 525
+526 6 import pprint

@@ -2268,7 +2268,7 @@ file dynamic_pickle_objects.cppm dynamic_pickle_objects.py
 314 54 class Table:
 369 61 class Late:
 412 128 class Local:
-448 134 for make in (local, lambda: [1, (x for x in "ab")]):
+446 134 for make in (local, lambda: [1, (x for x in "ab")]):
 file dynamic_pickle_objects.impl.cpp dynamic_pickle_objects.py
 52 27 def __init__(self, value, next=None):
 54 28 self.value = value
@@ -2322,52 +2322,52 @@ f 365 369 134 <genexpr>
 f 372 387 134 <lambda>
 390 7 import pickle
 402 0 
-409 41 self.name = "text"
-412 48 class Named(NamedTuple):
-416 82 show("point", Point(1, 2.5))
-423 85 [Point(i, i / 2, f"p{i % 3}", ["t"] * (i % 4), {"k": i}) for i in range(30)],
-434 83 show(
-436 87 show("many", [Point(i, 0.0) for i in range(3000)])
-446 88 shared = [1, 2]
-448 89 show("shared", [Pair(shared, shared), Pair(shared, "s"), Pair("t", "u")])
-457 90 loop = Node(1)
-459 91 loop.next = loop
-462 92 show("loop", loop)
-464 93 chain = None
-465 94 for i in range(50):
-471 95 chain = Node(i, chain)
-477 96 show("chain", chain)
-481 97 show("child", [Child("text"), Child(None), Node((1, 2))])
-493 98 show("nested", [Outer.Inner(), Outer(), Empty(), Outer.Inner()])
-497 99 show("named", [Named(1, "x"), Named(2, "y")])
-501 100 show("late", [Late(), Late().grow()])
-506 101 show("types", [Point, Point(1, 1.0), Point])
-510 102 show("strs", ["w", Point(1, 1.0), "v", "w"])
-515 121 typed()
-517 122 show("set", [{7}, set(), frozenset({"q"}), frozenset(), {frozenset({3})}])
-534 123 show("sets", [set(range(n)) for n in (999, 1000, 1001, 2000)])
-547 124 show("frozen", frozenset(range(1200)))
-558 134 for make in (local, lambda: [1, (x for x in "ab")]):
-g 563
-564 134 for make in (local, lambda: [1, (x for x in "ab")]):
-g 568
-569 134 for make in (local, lambda: [1, (x for x in "ab")]):
-586 135 try:
-588 136 print(pickle.dumps(make()))
-l 587 593
-594 138 print("refused")
-l 594 595
-f 391 598 1 <module>
-602 7 import pickle
-g 886
-887 7 import pickle
-g 910
-911 7 import pickle
-g 931
-932 7 import pickle
-g 987
-988 7 import pickle
-g 1098
-1099 7 import pickle
-g 1101
-1102 7 import pickle
+407 41 self.name = "text"
+410 48 class Named(NamedTuple):
+414 82 show("point", Point(1, 2.5))
+421 85 [Point(i, i / 2, f"p{i % 3}", ["t"] * (i % 4), {"k": i}) for i in range(30)],
+432 83 show(
+434 87 show("many", [Point(i, 0.0) for i in range(3000)])
+444 88 shared = [1, 2]
+446 89 show("shared", [Pair(shared, shared), Pair(shared, "s"), Pair("t", "u")])
+455 90 loop = Node(1)
+457 91 loop.next = loop
+460 92 show("loop", loop)
+462 93 chain = None
+463 94 for i in range(50):
+469 95 chain = Node(i, chain)
+475 96 show("chain", chain)
+479 97 show("child", [Child("text"), Child(None), Node((1, 2))])
+491 98 show("nested", [Outer.Inner(), Outer(), Empty(), Outer.Inner()])
+495 99 show("named", [Named(1, "x"), Named(2, "y")])
+499 100 show("late", [Late(), Late().grow()])
+504 101 show("types", [Point, Point(1, 1.0), Point])
+508 102 show("strs", ["w", Point(1, 1.0), "v", "w"])
+513 121 typed()
+515 122 show("set", [{7}, set(), frozenset({"q"}), frozenset(), {frozenset({3})}])
+532 123 show("sets", [set(range(n)) for n in (999, 1000, 1001, 2000)])
+545 124 show("frozen", frozenset(range(1200)))
+556 134 for make in (local, lambda: [1, (x for x in "ab")]):
+g 561
+562 134 for make in (local, lambda: [1, (x for x in "ab")]):
+g 566
+567 134 for make in (local, lambda: [1, (x for x in "ab")]):
+579 135 try:
+581 136 print(pickle.dumps(make()))
+l 580 586
+587 138 print("refused")
+l 587 588
+f 391 591 1 <module>
+595 7 import pickle
+g 879
+880 7 import pickle
+g 903
+904 7 import pickle
+g 924
+925 7 import pickle
+g 980
+981 7 import pickle
+g 1091
+1092 7 import pickle
+g 1094
+1095 7 import pickle

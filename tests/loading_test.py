@@ -638,7 +638,7 @@ class Suite:
             del cases["int"]
         checked = self.compiled is not None and "--release" not in options
         if not checked:   # (a module with the runtime's checks in a program without them)
-            r = subprocess.run([str(self.snakehead), "build", "--lib", *options, "--config=profile.release.debug-checks=true", str(d / "loud.py"), "--build-dir", str(d / "build")], capture_output=True, text=True, timeout=600)
+            r = subprocess.run([str(self.snakehead), "build", "--lib", *options, f"--config=profile.{'release' if '--release' in options else 'dev'}.debug-checks=true", str(d / "loud.py"), "--build-dir", str(d / "build")], capture_output=True, text=True, timeout=600)
             cases["checks"] = ((d / "libloud.so").read_bytes() if r.returncode == 0 else b"", "checks on, where the program has off")
             (d / "libloud.so").write_bytes(good)
         for what, (data, says) in cases.items():
@@ -972,7 +972,7 @@ def main() -> int:
         shvm = ROOT / "build" / "vm-native-hashlib-loading" / "shvm"
     if shvm is None:
         out = ROOT / "build" / ("vm-loading-asan" if a.sanitize else f"vm-loading-{a.gc}" if a.gc else "vm-loading")
-        options = ["--sanitize", a.sanitize, "--arena", str(1 << 20)] if a.sanitize else ['--config=build.gc="incremental"', "--gc-stress"] if a.gc == "checked" else [f'--config=build.gc="{a.gc}"'] if a.gc else []
+        options = ["--sanitize", a.sanitize, "--arena", str(1 << 20)] if a.sanitize else ["--gc", "incremental", "--gc-stress"] if a.gc == "checked" else ["--gc", a.gc] if a.gc else []
         r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"), "-o", str(out), "--loading", *options], stdout=subprocess.PIPE, text=True)
         if r.returncode != 0:
             return 1

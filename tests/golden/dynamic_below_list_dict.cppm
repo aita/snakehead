@@ -82,11 +82,11 @@ struct E : ::snk::_dyn_bases::DictObject {
 struct NoInit : ::snk::_dyn_bases::ListObject {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any a{};
+    Int a{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L14: def __init__(self, a, b):
-    SNK_SMALL void init_(Any a, Any b);
+    SNK_SMALL void init_(Int a, Int b);
 
     void trace_fields(py::Tracer& t) const;
 };

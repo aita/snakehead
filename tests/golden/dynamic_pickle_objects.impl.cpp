@@ -404,8 +404,6 @@ void snk_h_top()
     dynamic_pickle_objects::snk_u_Zudyncls_NamedZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_pickle_objects::shared = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_pickle_objects::make = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_pickle_objects::snk_h_set_make = false;
     dynamic_pickle_objects::snk_u_Zudyncls_OuterZd_Inner =
             py::stored_global<Any>(py::box(&snk_u_OuterZpInner::descriptor));  SNK_GC();
 
@@ -573,14 +571,9 @@ void snk_h_top()
     {
         auto&& held_2 = list<Any>{tmp_17, tmp_18};  SNK_KEEP(held_2);
 
-        for (Any _dyn_make_134_0_item_1 : held_2) {  SNK_GC_WITH(_dyn_make_134_0_item_1);
-            dynamic_pickle_objects::_dyn_make_134_0 = _dyn_make_134_0_item_1;  SNK_POLL(134);
+        for (Any make_item_1 : held_2) {  SNK_GC_WITH(make_item_1);
+            dynamic_pickle_objects::make = make_item_1;  SNK_POLL(134);
 
-
-            dynamic_pickle_objects::snk_h_set_Zudyn_make_134_0 = true;
-
-            Any _dyn_make_134_0_1 = dynamic_pickle_objects::_dyn_make_134_0;
-            dynamic_pickle_objects::make = py::stored_global<Any>(_dyn_make_134_0_1);
 
             dynamic_pickle_objects::snk_h_set_make = true;
             SNK_TRY {

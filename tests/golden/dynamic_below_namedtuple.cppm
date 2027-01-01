@@ -54,7 +54,6 @@ inline std::pair<Any, Any> as_tuple_(const Base_0* o) { return {o->x, o->y}; }
 struct P_0 : Base_0 {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L7: def norm(self):
     SNK_SMALL Any norm();
@@ -92,10 +91,9 @@ inline bool key_equal(const B_1* a,
 struct P_1 : B_1 {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L15: def norm(self):
-    SNK_SMALL Any norm();
+    SNK_SMALL Int norm();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -129,6 +127,15 @@ struct Token_2 : Object {
 };
 inline std::pair<Any, Any> as_tuple_(const Token_2* o) { return {o->kind, o->value}; }
 
+struct Point_3;
+
+// L36: int
+struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
+    Int operator()(str snk_h_key);
+    void trace_fields(py::Tracer&) const;
+};
+
 // L28: class Point_3(namedtuple("PointBase", "x y")):
 // A point.
 struct Point_3 : Object {
@@ -150,10 +157,10 @@ struct Point_3 : Object {
     SNK_SMALL Any r2();
 
     // L33: def __add__(self, o):
-    SNK_SMALL Any operator+(Any o);
+    SNK_SMALL Point_3* operator+(Any o);
 
     // L35: def at(cls, s):
-    Any at(Any s);
+    Point_3* at(str s);
 
     // L28: namedtuple("PointBase", "x y")
     SNK_SMALL Any _make(Any iterable);
@@ -193,7 +200,6 @@ inline std::tuple<Any> as_tuple_(const Named_3* o) { return {o->name}; }
 struct Q_3 : Point_3 {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L41: def __repr__(self):
     SNK_SMALL str repr_() override;
@@ -205,13 +211,13 @@ inline Any snk_u_Zudyncls_Base_0Zd_Zufields{};
 inline Any p{};
 inline Any snk_u_Zudyncls_B_1Zd_Zufields{};
 inline Any snk_u_Zudyncls_Token_2Zd_Zufields{};
-inline Any t{};
-inline Any k{};
-inline Any v{};
 inline Any snk_u_Zudyncls_Point_3Zd_origin{};
 inline Any snk_u_Zudyncls_Point_3Zd_Zufields{};
 inline Any snk_u_Zudyncls_Named_3Zd_Zufields{};
-inline Any q{};
+inline Token_2* t{};
+inline Any k{};
+inline Any v{};
+inline Q_3* q{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -220,12 +226,12 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, p);
     py::trace(tracer, snk_u_Zudyncls_B_1Zd_Zufields);
     py::trace(tracer, snk_u_Zudyncls_Token_2Zd_Zufields);
-    py::trace(tracer, t);
-    py::trace(tracer, k);
-    py::trace(tracer, v);
     py::trace(tracer, snk_u_Zudyncls_Point_3Zd_origin);
     py::trace(tracer, snk_u_Zudyncls_Point_3Zd_Zufields);
     py::trace(tracer, snk_u_Zudyncls_Named_3Zd_Zufields);
+    py::trace(tracer, t);
+    py::trace(tracer, k);
+    py::trace(tracer, v);
     py::trace(tracer, q);
 }
 

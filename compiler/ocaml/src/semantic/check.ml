@@ -722,7 +722,7 @@ and reads_any_ fs (e : A.expr) =
       (* (rng.sample(range(10 ** 9), 3): an ordinary module makes a list of it) *)
       | A.Call ({ desc = A.Attribute (_, ("sample" | "choice" | "choices")); _ }, { desc = A.Call ({ desc = A.Name ("range", _); _ }, _, _); _ } :: _, _) -> true
       | A.Attribute ({ desc = A.Name (("copy" | "pickle" | "dataclasses" as m), _); _ }, _) when lookup_local fs m = None && Stdmods.is_std_module m -> true
-      | A.Attribute (_, x) -> Dynamic.is_class_stored x || Dynamic.any_name_stored () || (Dynamic.is_stored x && List.mem x [ "add_note"; "with_traceback"; "args" ])   (* (an exception's own) *)
+      | A.Attribute (_, x) -> Dynamic.is_class_stored x || Dynamic.may_store x || (Dynamic.is_stored x && List.mem x [ "add_note"; "with_traceback"; "args" ])   (* (an exception's own) *)
                               || (Dynamic.is_stored x && List.exists (fun (c : cls) -> not (Stdmods.is_std_module c.cmod) && List.exists (fun (m : meth) -> m.mname = x) c.methods) !all_classes)
       | _ -> Anys.is_display !Syntax.Diag.file (A.written_there e.loc)) e
 
@@ -829,6 +829,18 @@ and check_display fs ?expected (e : A.expr) : expr =
     dyn "builtin:complex_zero" TAny loc [ to_any a.loc (check_expr fs a) ]
   | A.Call ({ desc = A.Name ("_dataclass_fields", _); _ }, [ a ], []) when dynamic_now () && Stdmods.in_std_module () ->   (* (stdlib/_dyn_dataclasses.py) *)
     dyn "builtin:dataclass_fields" TAny loc [ to_any a.loc (check_expr fs a) ]
+  (* object.__setattr__(o, "x", v) where every class is an ordinary one: a value of another type than the field's, or a name that is computed,
+     makes the field dynamic code's *)
+  | A.Call ({ desc = A.Name (("_snk_of_attributes_put" | "_snk_of_attributes_store"), _); _ }, [ o; name; v ], [])
+    when Hashtbl.mem marked_mods !cur_mod && not (dynamic_now ()) && not (Hashtbl.mem Types.hinted_mods !cur_mod) && not (
+        let ty a = try Syntax.Diag.quietly (fun () -> Anys.unreached (fun () -> (as_bound (check_expr fs a)).ty)) with Syntax.Diag.Error _ -> TNone in
+        match name.desc, ty o with
+        | A.Constant (A.Str n), TClass c ->
+          (match List.find_map (fun (c : cls) -> List.find_opt (fun (f : field) -> f.fname = n) (generic_of c).fields) (c :: strict_ancestors c) with
+           | Some f -> equal_ty f.fty (ty v)
+           | None -> false)
+        | _ -> false) ->
+    error loc "__setattr__() may give an attribute a value of any type here"
   | A.Call ({ desc = A.Name (n, _); _ }, [ a ], []) when n = Dynamic.bound_name || (n = "vars" && (late_name () || (dynamic_now () && Stdmods.in_std_module ())) && builtin_name fs "vars") ->
     let x = to_any a.loc (check_expr fs a) in
     if n = "vars" then begin
@@ -1263,7 +1275,13 @@ and check_binop_expr fs ?expected loc (a : A.expr) op (b : A.expr) =
     | Some (TOptional (TList _ as l)) -> Some l
     | Some (TUnion ts) when op = A.Mult -> (match List.filter (function TList _ -> true | _ -> false) ts with [ l ] -> Some l | _ -> expected)
     | _ -> expected in
-  let held e = match wanted with Some (TList t) when op = A.Mult && list_display e && (if t = TAny then not (dynamic_now ()) else dynamic_now () || takes_none t) -> wanted | _ -> None in
+  (* ([v] + [f() for f in fs] likewise: each makes a list, and none of them is another name's) *)
+  let rec makes_list (e : A.expr) = match e.desc with
+    | A.Comp (`List, _, _) -> true
+    | A.BinOp (a, A.Add, b) -> makes_list a && makes_list b
+    | _ -> list_display e in
+  let both_made = op = A.Add && dynamic_now () && makes_list a && makes_list b in
+  let held e = match wanted with Some (TList t) when both_made && t <> TAny -> wanted | Some (TList t) when op = A.Mult && list_display e && (if t = TAny then not (dynamic_now ()) else dynamic_now () || takes_none t) -> wanted | _ -> None in
   let y = check_expr fs ?expected:(held b) b in
   let x = check_expr fs ?expected:(held a) a in
   let y = beside_any fs x b y in
@@ -6659,7 +6677,11 @@ and hold_hidden fs loc ?ty what l (e : expr) =
   Hashtbl.replace fs.vars v.vname v;
   (v, mk_stmt (Assign (v, e)) loc)
 
-and next_default ~float y (d : expr) = if float && y = TFloat && d.ty = TInt then expect_ty d.loc ~target:y d else d
+and next_default ~float y (d : expr) =
+  if float && y = TFloat && d.ty = TInt then expect_ty d.loc ~target:y d
+  (* (beside items that may be anything the default is one of those, in dynamic code) *)
+  else if y = TAny && d.ty <> TAny && dynamic_now () && dyn_boxable [ d ] then to_any d.loc d
+  else d
 
 (* next(e for x in xs if c), with a default or not: the loops, left at the first element (kept in
    the comprehension's hidden list). CPython evaluates the first iterable, then the default, then
@@ -8072,6 +8094,8 @@ and reflect_attr fs loc n (o : A.expr) (name : A.expr) (default : A.expr option)
 (* setattr(o, name, value) with a computed name: a strict store (R4), the value checked against
    the field's type at run time; through the field's own store (its write barrier). *)
 and reflect_setattr fs loc (o : A.expr) (name : A.expr) (v : A.expr) =
+  (* (a field takes any value there, and an object a name that its class does not have) *)
+  if Hashtbl.mem marked_mods !cur_mod && not (Hashtbl.mem Types.hinted_mods !cur_mod) then error loc "setattr() with a computed name, which dynamic code may give any name and value";
   let x = reflect_object fs "setattr() with a computed name" o in
   let c = match x.ty with TClass c | TOptional (TClass c) -> c | _ -> Exceptions.base_exc in
   List.iter (fun (k : cls) ->
@@ -8419,7 +8443,8 @@ and instance_of fs loc (x : expr) (c : cls) (t : A.expr) =
     | A.Name (n, _) -> (
       match global_of fs n with
       | Some (GClass d) when lookup_local fs n = None -> d
-      | _ -> error t.A.loc "isinstance() of a %s with %s: a class is expected" (ty_name x.ty) n)
+      (* (at the call: the class may be a member of a union that a name stands for, written elsewhere) *)
+      | _ -> error (if mixed_mod () then loc else t.A.loc) "isinstance() of a %s with %s: a class is expected" (ty_name x.ty) n)
     | _ -> error t.A.loc "isinstance() of a %s takes a class (or a tuple of classes) here" (ty_name x.ty) in
   (* (an Exception that is a BaseExceptionGroup is an ExceptionGroup, or of a class below it) *)
   let d = if is_base_group d && List.exists is_exception (c :: strict_ancestors c) then List.find is_group d.subclasses
@@ -9453,16 +9478,19 @@ and kept_in_any (t : ty) = match t with
 and whose (b : expr) attr : cls list =
   let above = match b.ty with TClass c -> Some (generic_of c) | _ -> None in
   (* (a computed name may be this one, of the objects that it is stored to) *)
-  let by_a_name = match !Anys.named_known, above with
-    | Some _, Some c when Dynamic.known_alone () -> Anys.may_be_set (Syntax.Nested.own_name c.cname)
-    | Some _, None when Dynamic.known_alone () -> !stored_to_by_names !cur_mod b.loc
-    | _ -> Dynamic.any_name_stored () || !Whose.by_dict in
-  if by_a_name || !Dynamic.late_names || Hashtbl.mem Anys.reached Anys.Any_set || Hashtbl.mem Anys.reached Anys.Given_set
+  let by_a_name = (Dynamic.may_store attr || !Whose.by_dict) && (match above with
+      | Some c -> !Dynamic.stores_so ~cname:(Syntax.Nested.own_name c.cname) attr
+      | None -> !stored_to_by_names !cur_mod b.loc attr) in
+  if by_a_name || !Dynamic.late_names || List.exists (fun o -> !Anys.stored_so ~origin:o attr) (Anys.from Anys.Any_set @ !Whose.by_dict_std)
      || (match above with None -> Whose.is_built_in attr | Some c -> String.starts_with ~prefix:"__" attr || subclass c Exceptions.base_exc) then []
   else
-    let names = Hashtbl.find_all Whose.definers attr in
+    (* (of a standard module, where the program may have an object of its where that may be anything; an exception comes by an except clause) *)
+    let possible m (c : cls option) = !Anys.std_objects m || (match c with Some c -> subclass c Exceptions.base_exc && !Anys.std_raised () | None -> false) in
+    let names = Hashtbl.find_all Whose.definers attr
+                @ List.filter_map (fun (n, m) -> if possible m (List.find_opt (fun (c : cls) -> c.cname = n && c.cmod = m) !all_classes) then Some n else None) (Hashtbl.find_all Whose.definers_std attr) in
     let own (c : cls) = c.fields <> [] && List.exists (fun (f : field) -> f.fname = attr) c.fields || List.exists (fun (m : meth) -> m.mname = attr) c.methods in
-    let here = List.filter (fun (c : cls) -> generic_of c == c && (List.mem c.cname names || own c)) !all_classes in
+    let there (c : cls) = not (Stdmods.is_std_module c.cmod) || possible c.cmod (Some c) in
+    let here = List.filter (fun (c : cls) -> generic_of c == c && (List.mem c.cname names || own c) && there c) !all_classes in
     let plain (c : cls) = List.mem c.cname names && c.tparams = [] && c.chost = None && not c.cbuiltin in
     match above with
     | None -> if List.length here = List.length names && List.for_all plain here then here else []
@@ -9541,7 +9569,7 @@ and read_by_name fs loc (b : expr) attr =
         | Some var ->
           (* (not where it may be a function, or an object with a __get__: self.f binds those) *)
           let unbound (t : ty) = match t with TInt | TFloat | TBool | TStr | TBytes | TNone | TList _ | TTuple _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _ | TArray _ | TEnum _ -> true | _ -> false in
-          let x = if b.e = Self && Dynamic.bound_once ~cls:c.cname attr && not !Whose.by_dict && find_method c "__getattribute__" = None then begin
+          let x = if b.e = Self && Dynamic.bound_once ~cls:c.cname attr && not (!Whose.by_dict && !Dynamic.stores_so ~cname:(Syntax.Nested.own_name c.cname) attr || List.exists (fun o -> !Anys.stored_so ~origin:o attr) !Whose.by_dict_std) && find_method c "__getattribute__" = None then begin
               let read = check_expr fs (match class_number fs var loc with Some n -> n | None -> A.mk (A.Name (var, A.Made)) loc) in
               if unbound read.ty then read
               else match read_as_number read with Some y -> y | None -> x
@@ -12259,7 +12287,8 @@ and deep_fields fs loc (t : ty) =
 and factory_value (c : cls) ty (fx : A.expr) =
   let menv = { globals = Hashtbl.find pctx.module_globals (generic_of c).cmod } in
   let fs = make_scope menv ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] [] in
-  expect_ty fx.loc ~target:ty (check_expr fs ~expected:ty fx)
+  let x = check_expr fs ~expected:ty fx in
+  into true (fun () -> expect_ty fx.loc ~target:ty x)   (* (a dataclass's field has a hint) *)
 
 (* -- fields of ordinary classes, inferred from __init__ --------------------------- *)
 
@@ -13406,7 +13435,9 @@ and check_unit_ fs (st : A.stmt) : stmt list =
   let any_around = !any_display and typed_around = !typed_only in
   any_display := false;
   if fs.comp_state = None then typed_only := false;   (* (another function's body) *)
-  Fun.protect ~finally:(fun () -> any_display := any_around; typed_only := typed_around) @@ fun () ->
+  let left_around = !left_now in
+  left_now := Anys.stmt_left !Syntax.Diag.file st.sloc || fs.comp_state <> None && left_around;
+  Fun.protect ~finally:(fun () -> any_display := any_around; typed_only := typed_around; left_now := left_around) @@ fun () ->
   let saved = !current_unit in
   current_unit := (match head with Some h -> h | None -> W.stmt_exprs st);
   ended := [];
@@ -13449,7 +13480,7 @@ and all_bound (es : A.expr list) (ss : stmt list) =
     (List.concat_map find es)
 
 and check_stmt_counted fs (st : A.stmt) : stmt list =
-  if not (mixed_now () && fs.comp_state = None) || !Anys.trying then check_stmt_settled fs st
+  if not (mixed_mod () && fs.comp_state = None) || !Anys.trying then check_stmt_settled fs st
   else
     (* a dynamic module with types inferred: the error makes one of the names Anys in the next run (Anys),
        and this one goes on without the statement, to find others *)
@@ -14649,7 +14680,12 @@ and aug_by_item fs loc (target : A.expr) op (value : A.expr) =
   let pre, target = match target.desc with
     | A.Subscript (b, k) ->
       let pre_b, b = once (Hidden.prop_object b.loc) b in
-      let pre_k, k = once (Hidden.item_key k.loc) k in
+      let pre_k, k = match k.desc with
+        (* (d[a, b] += x of a dict of dynamic code: its key is made as an Any, which a tuple in a variable could not become) *)
+        | A.Tuple _ when mixed_now () && (match (check_expr_ fs b).ty with TDict _ -> false | _ -> true) ->
+          let n = Hidden.item_key k.loc in
+          (check_stmt fs { A.s = A.AnnAssign (a_name n loc, Dynamic.any_ann loc, Some k, true); sloc = loc }, a_name n k.loc)
+        | _ -> once (Hidden.item_key k.loc) k in
       (pre_b @ pre_k, { target with desc = A.Subscript (b, k) })
     | A.Attribute (b, f) ->
       let pre, b = once (Hidden.prop_object b.loc) b in
@@ -15295,7 +15331,20 @@ and for_iterate fs (iter : A.expr) loop (it : expr) =
   | t -> error iter.loc "iterating a %s is not supported yet" (ty_name t)
 
 (* return, of what the function gives (a generator's return type, an async def's result) *)
-and hinted_ret fs = match fs.body_ast with st :: _ -> Hashtbl.mem hinted_rets (!cur_mod, st.sloc) | [] -> false
+and hinted_ret fs = (match fs.body_ast with st :: _ -> Hashtbl.mem hinted_rets (!cur_mod, st.sloc) | [] -> false)
+  || (* (a method without a hint whose result's type is that of an ordinary module's class above: the compiler's own, as a bridge
+        (Decl.make_bridge) or what makes an object of a class below int (stdlib/_dyn_values.py)) *)
+  (mixed_mod () && fs.outer = None && match fctx.meth with
+   | Some m when Decl.trampoline_of_name m.mname -> true
+   | Some { mast = { returns = Some r; _ }; _ } when written_ann r -> true   (* (Dynamic's Generator[Any, Any, Any]) *)
+   | Some ({ mast = { returns = None; _ }; _ } as m) ->
+     let rec above (c : cls) = match c.base with
+       | Some b -> (match List.find_opt (fun (x : meth) -> x.mname = m.mname) b.methods with
+           | Some x -> not (Hashtbl.mem mixed_mods b.cmod) && equal_ty x.msig.ret fs.ret
+           | None -> above b)
+       | None -> false in
+     above m.mcls
+   | _ -> false)
 and check_return fs loc (v : A.expr option) =
   match (v, fctx.meth) with
   | Some { desc = A.Name ("NotImplemented", _); _ }, Some m
@@ -16479,12 +16528,17 @@ and nested_def fs loc (f : A.funcdef) =
               match (x.annotation, List.nth_opt tys k) with
               | None, Some t ->
                 let text = ty_name t in
-                { x with annotation = Some (try Syntax.Ast_walk.expr_of_text ~made:true text with _ -> S.mk (S.Name text) loc) }
+                { x with annotation = Some (try Syntax.Ast_walk.relocate x.aloc (Syntax.Ast_walk.expr_of_text ~made:true text) with _ -> S.mk (S.Name text) loc) }
               | _ -> x) f.fargs.args in
           let f' = { f with fname = f.fname ^ "'" ^ string_of_int !count; fargs = { f.fargs with args };
                             returns = (match f.returns with Some r -> Some r | None -> Some (S.mk (S.Name (match retv with TVar n -> n | _ -> "?")) loc)) } in
           (* (of a generator the body alone is checked, for what it yields: the def with its hints is made when they are known) *)
-          ignore (if is_gen then nested_generator ~yields:retv fs loc { f' with returns = f.returns } else nested_def fs loc f');
+          (* (the types are written as hints are, whose Callable and Generator the module may not import) *)
+          let g = fs.menv.globals in
+          let lent = List.filter (fun n -> not (Hashtbl.mem g n)) [ "Callable"; "Iterator"; "Generator" ] in
+          List.iter (fun n -> Hashtbl.replace g n (GTyping n)) lent;
+          Fun.protect ~finally:(fun () -> List.iter (Hashtbl.remove g) lent) (fun () ->
+              ignore (if is_gen then nested_generator ~yields:retv fs loc { f' with returns = f.returns } else nested_def fs loc f'));
           match f.returns with
           | Some r -> ann_ty fs.menv r
           | None when is_gen -> (match i.yields with

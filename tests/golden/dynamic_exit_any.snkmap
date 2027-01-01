@@ -1,104 +1,99 @@
 snakehead-sourcemap 1
 file dynamic_exit_any.cppm dynamic_exit_any.py
-67 5 class V:
-82 14 class M:
-97 23 class T:
-119 31 def go(m):
-128 32 with m as x:
-136 33 print(x is m)
-138 34 raise ValueError(1)
-l 135 139
-140 32 with m as x:
-l 140 156
-l 134 157
-l 158 162
-f 120 163 31 go
-165 31 def go(m):
-169 32 with m as x:
-173 33 print(x is m)
-175 34 raise ValueError(1)
-l 171 176
-178 32 with m as x:
-f 166 179 31 go
-181 31 def go(m):
-185 32 with m as x:
-189 33 print(x is m)
-191 34 raise ValueError(1)
-l 187 192
-194 32 with m as x:
-f 182 195 31 go
-199 37 def quiet(m):
-210 38 with m:
-216 39 return 5
-l 216 218
-220 38 with m:
-l 219 234
-l 215 237
-l 238 242
-f 200 246 37 quiet
-248 37 def quiet(m):
-254 38 with m:
-255 39 return 5
-l 254 257
-260 38 with m:
-f 249 264 37 quiet
-266 37 def quiet(m):
-272 38 with m:
-273 39 return 5
-l 272 275
-276 38 with m:
-f 267 279 37 quiet
-file dynamic_exit_any.impl.cpp dynamic_exit_any.py
-29 6 def __enter__(self):
-31 7 return self
-35 9 def __exit__(self, *a):
-45 10 print(len(a), a[0], repr(a[1]))
-52 11 return len(a) == 3 and a[1] is not None
-f 36 59 9 __exit__
-62 15 def __enter__(self):
-64 16 return self
-68 18 def __exit__(self, t, v: BaseException | None, tb):
-75 19 print(t, repr(v))
-77 20 return "yes"
-f 69 78 18 __exit__
-81 24 def __enter__(self):
-83 25 return self
-87 27 def __exit__(self, t, v: BaseException | None, tb: object) -> None:
-93 28 print("T", repr(v))
-f 88 96 27 __exit__
-99 42 go(V())
-114 43 with V() as v:
-123 44 raise KeyError("k")
+31 5 class V:
+45 14 class M:
+59 23 class T:
+80 31 def go(m):
+89 32 with m as x:
+98 33 print(x is m)
+100 34 raise ValueError(1)
+l 97 101
+102 32 with m as x:
+l 102 118
+l 96 119
 l 120 124
-125 43 with V() as v:
-l 125 139
-l 119 140
-l 141 145
-147 45 print(quiet(V()), quiet(M()), quiet(T()))
-156 46 go(M())
-157 47 with M():
-161 48 raise OSError("o")
-l 159 162
-164 47 with M():
-166 50 o = [M(), T(), V()]
-169 51 for m in o:
-175 52 print(m.__exit__(None, None, None))
-181 53 try:
-182 54 go(T())
-l 182 183
-185 56 print("out", repr(e))
-l 184 187
-f 100 188 1 <module>
-192 42 go(V())
-g 244
-245 42 go(V())
-g 247
-248 42 go(V())
-g 262
-263 42 go(V())
-g 265
-266 42 go(V())
-g 280
-281 42 go(V())
-g 283
-284 42 go(V())
+f 81 125 31 go
+127 31 def go(m):
+132 32 with m as x:
+140 33 print(x is m)
+142 34 raise ValueError(1)
+l 137 143
+145 32 with m as x:
+f 128 146 31 go
+148 31 def go(m):
+153 32 with m as x:
+161 33 print(x is m)
+163 34 raise ValueError(1)
+l 158 164
+166 32 with m as x:
+f 149 167 31 go
+171 37 def quiet(m):
+182 38 with m:
+188 39 return 5
+l 188 190
+192 38 with m:
+l 191 206
+l 187 209
+l 210 214
+f 172 218 37 quiet
+220 37 def quiet(m):
+226 38 with m:
+227 39 return 5
+l 226 229
+232 38 with m:
+f 221 236 37 quiet
+238 37 def quiet(m):
+244 38 with m:
+245 39 return 5
+l 244 247
+248 38 with m:
+f 239 251 37 quiet
+file dynamic_exit_any.impl.cpp dynamic_exit_any.py
+26 6 def __enter__(self):
+28 7 return self
+32 9 def __exit__(self, *a):
+42 10 print(len(a), a[0], repr(a[1]))
+49 11 return len(a) == 3 and a[1] is not None
+f 33 56 9 __exit__
+59 15 def __enter__(self):
+61 16 return self
+65 18 def __exit__(self, t, v: BaseException | None, tb):
+72 19 print(t, repr(v))
+74 20 return "yes"
+f 66 75 18 __exit__
+78 24 def __enter__(self):
+80 25 return self
+84 27 def __exit__(self, t, v: BaseException | None, tb: object) -> None:
+90 28 print("T", repr(v))
+f 85 93 27 __exit__
+96 0 
+111 42 go(V())
+112 43 with V() as v:
+121 44 raise KeyError("k")
+l 118 122
+123 43 with V() as v:
+l 123 137
+l 117 138
+l 139 143
+145 45 print(quiet(V()), quiet(M()), quiet(T()))
+150 46 go(M())
+151 47 with M():
+155 48 raise OSError("o")
+l 153 156
+158 47 with M():
+160 50 o = [M(), T(), V()]
+165 51 for m in o:
+169 52 print(m.__exit__(None, None, None))
+175 53 try:
+176 54 go(T())
+l 176 177
+179 56 print("out", repr(e))
+l 178 181
+f 97 182 1 <module>
+186 0 
+g 239
+g 242
+g 257
+g 260
+g 275
+g 278

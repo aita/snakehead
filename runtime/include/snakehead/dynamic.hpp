@@ -438,6 +438,7 @@ struct AnyTo<T> {
         static inline T get([[maybe_unused]] const Any& a) { return GET; }                                                    \
     }
 SNK_ANY_TO(std::monostate, a.is_none(), {});
+SNK_ANY_TO(NoneType, a.is_none(), {});   // (a dict[str, None]'s values)
 SNK_ANY_TO(Int, a.kind() == Kind::Int, to_int(a));
 SNK_ANY_TO(bool, a.kind() == Kind::Bool, to_bool(a));
 SNK_ANY_TO(double, a.kind() == Kind::Float, to_float(a));
@@ -468,7 +469,7 @@ template <class T, class... Us>
 concept OneOf = (std::is_same_v<T, Us> || ...);
 template <class T>
 concept ReadOfAny = (std::is_pointer_v<T> && requires { std::remove_pointer_t<T>::descriptor; }) || std::is_enum_v<T> || BoxedValue<T>
-    || OneOf<T, std::monostate, Int, double, bool, str, bytes, bytearray, list<Any>, tuple_of<Any>, dict<str, Any>>;
+    || OneOf<T, std::monostate, NoneType, Int, double, bool, str, bytes, bytearray, list<Any>, tuple_of<Any>, dict<str, Any>>;
 // the int, str... that a is as an object of a class below one, or an IntEnum's or a StrEnum's member
 bool plain_value(const Any& a, Any& out);
 template <class V, std::size_t I = 0>
@@ -528,6 +529,7 @@ bool item_from(const Any& x, Int& out);
 bool item_from(const Any& x, double& out);
 bool item_from(const Any& x, bool& out);
 bool item_from(const Any& x, str& out);
+inline bool item_from(const Any& x, NoneType&) { return x.is_none(); }
 bool item_from(const Any& x, bytes& out);
 bool item_from(const Any& x, bytearray& out);
 template <class E>
@@ -897,7 +899,7 @@ struct HeldText {
         else if constexpr (std::is_same_v<T, bytearray>) return "bytearray";
         else if constexpr (std::is_same_v<T, const Descriptor*>) return "type";
         else if constexpr (std::is_pointer_v<T>) return type_short_name(&std::remove_pointer_t<T>::descriptor);
-        else if constexpr (std::is_same_v<T, std::monostate>) return "None";
+        else if constexpr (OneOf<T, std::monostate, NoneType>) return "None";
         else return "Any";
     }
 };
@@ -3795,6 +3797,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void attribute_error(const Any& a, std::string_v
 // Whether Dynamic.unordered's names have the class `name` ("C "), or with `gives` "+C "
 bool vars_unordered(std::string_view names, std::string_view name, bool gives);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void attribute_store_error(const Any& a, std::string_view name);
+bool of_built_in_type(std::string_view type);
 // CPython's AttributeError for setting a read-only property: "property 'n' of 'C' object has no setter"
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void no_setter(const Any& a, std::string_view name);
 // A class table's set for a property (listed with the class attributes): it is never called; a

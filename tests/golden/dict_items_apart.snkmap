@@ -75,28 +75,28 @@ f 389 398 75 <lambda>
 521 72 t = hide({(i % 5, "x" * i): i for i in range(12)})
 532 73 print(t[(1, "x")], t.get((1, "x")), t.get((1, "y")), t.get((1, "y"), 5), (True, "x") in t, (1.0, "x") in t, (1, "x", 1) in t, (0, "") in t)
 561 74 for bad in ((1, [2]), [1], ({},)):
-577 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
-g 581
-582 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
-g 587
-588 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
-g 593
-594 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
-g 599
-600 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
-g 605
-606 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
-613 76 try:
-615 77 print(f(bad))
-l 614 619
-621 79 print(e)
-l 620 623
-628 80 try:
-629 81 del t[(9, 9)]
-l 629 631
-633 83 print("KeyError", e, e.args)
-l 632 637
-638 84 del t[(1, "x")]
-641 85 print(t.pop((2, "xx")), t.pop((2, "xx"), "gone"), len(t), list(t)[:3])
-f 402 659 1 <module>
-663 0 
+578 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
+g 582
+583 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
+g 588
+589 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
+g 594
+595 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
+g 600
+601 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
+g 606
+607 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
+614 76 try:
+616 77 print(f(bad))
+l 615 620
+622 79 print(e)
+l 621 624
+629 80 try:
+630 81 del t[(9, 9)]
+l 630 632
+634 83 print("KeyError", e, e.args)
+l 633 638
+639 84 del t[(1, "x")]
+642 85 print(t.pop((2, "xx")), t.pop((2, "xx"), "gone"), len(t), list(t)[:3])
+f 402 660 1 <module>
+664 0 

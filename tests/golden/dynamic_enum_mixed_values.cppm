@@ -105,7 +105,6 @@ inline Any snk_u_Zudyncls_NZd_D{};
 inline bool snk_h_set_Zudyncls_NZd_D{};
 inline Any snk_u_Zudyncls_NZd_E{};
 inline bool snk_h_set_Zudyncls_NZd_E{};
-inline Any K{};
 inline Any snk_u_Zudyncls_TZd_text{};
 inline Any snk_u_Zudyncls_TZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_TZd_ZuZumembers_Zu{};
@@ -131,6 +130,7 @@ inline Any snk_u_Zudyncls_A2Zd_ZZ{};
 inline bool snk_h_set_Zudyncls_A2Zd_ZZ{};
 inline Any snk_u_Zudyncls_A2Zd_W{};
 inline bool snk_h_set_Zudyncls_A2Zd_W{};
+inline str K{};
 
 // L18: def g(self):
 struct g_closure_0 {
@@ -143,10 +143,6 @@ struct g_closure_0 {
 // L17: def loud(f):
 Any loud(Any f);
 
-}  // namespace snk::dynamic_enum_mixed_values
-
-namespace snk::dynamic_enum_mixed_values {
-
 // L26: oud def text(self):
 struct text_closure_1 {
     static constexpr bool made_anew = true;
@@ -157,10 +153,6 @@ struct text_closure_1 {
 
 // L26: loud def text(self):
 Any _snk_function_dynamic_enum_mixed_values_T_snk_as_text();
-
-}  // namespace snk::dynamic_enum_mixed_values
-
-export namespace snk::dynamic_enum_mixed_values {
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -177,7 +169,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_NZd_C);
     py::trace(tracer, snk_u_Zudyncls_NZd_D);
     py::trace(tracer, snk_u_Zudyncls_NZd_E);
-    py::trace(tracer, K);
     py::trace(tracer, snk_u_Zudyncls_TZd_text);
     py::trace(tracer, snk_u_Zudyncls_TZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_TZd_Zuraw_);
@@ -191,6 +182,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_A2Zd_Y);
     py::trace(tracer, snk_u_Zudyncls_A2Zd_ZZ);
     py::trace(tracer, snk_u_Zudyncls_A2Zd_W);
+    py::trace(tracer, K);
 }
 
 // dynamic_enum_mixed_values.py's top, which the initialisation runs.

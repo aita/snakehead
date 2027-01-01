@@ -1,79 +1,73 @@
 snakehead-sourcemap 1
 file dynamic_operator_order.cppm dynamic_operator_order.py
-25 5 class A:
-42 18 class Same(A):
-50 22 class Own(A):
-64 31 class Shy(A):
-78 40 class Other:
-92 57 tried(names + " +", lambda: a + b)
-101 58 tried(names + " -", lambda: a - b)
-file dynamic_operator_order.impl.cpp dynamic_operator_order.py
-23 6 def __add__(self, other):
-29 7 print("A.add", end=" ")
-31 8 return NotImplemented
-f 24 34 6 __add__
-37 10 def __radd__(self, other):
-41 11 print("A.radd", end=" ")
-42 12 return "A.radd"
-f 38 43 10 __radd__
-46 14 def __sub__(self, other):
-50 15 return "A.sub"
-f 47 51 14 __sub__
-54 23 def __radd__(self, other):
-58 24 print("Own.radd", end=" ")
-59 25 return "Own.radd"
-f 55 60 23 __radd__
-63 27 def __rsub__(self, other):
-67 28 return "Own.rsub"
-f 64 68 27 __rsub__
-71 32 def __radd__(self, other):
-76 33 print("Shy.radd", end=" ")
-78 34 return NotImplemented
-f 72 81 32 __radd__
-84 36 def __rsub__(self, other):
-90 37 return NotImplemented
-f 85 93 36 __rsub__
-96 41 def __radd__(self, other):
-100 42 return "Other.radd"
-f 97 101 41 __radd__
-104 45 def tried(what, f):
-109 46 try:
-111 47 print(what, f())
-l 110 113
-114 49 print(what, "TypeError", e)
-l 114 115
-f 105 116 45 tried
-118 57 tried(names + " +", lambda: a + b)
-f 119 126 57 <lambda>
+52 5 class A:
+69 18 class Same(A):
+77 22 class Own(A):
+91 31 class Shy(A):
+105 40 class Other:
+119 57 tried(names + " +", lambda: a + b)
 128 58 tried(names + " -", lambda: a - b)
-f 129 136 58 <lambda>
-139 52 def main():
-144 53 vs = [A(), Same(), Own(), Shy(), Other(), 3]
-163 54 for a in vs:
-171 55 for b in vs:
-175 56 names = type(a).__name__ + " " + type(b).__name__
-181 57 tried(names + " +", lambda: a + b)
-g 186
-187 57 tried(names + " +", lambda: a + b)
-190 58 tried(names + " -", lambda: a - b)
-g 195
-196 58 tried(names + " -", lambda: a - b)
-f 140 202 52 main
-205 61 main()
-f 206 210 1 <module>
-g 302
-303 61 main()
-g 305
-306 61 main()
-g 308
-309 61 main()
-g 329
-330 61 main()
-g 332
-333 61 main()
-g 346
-347 61 main()
-g 349
-350 61 main()
-g 362
-363 61 main()
+file dynamic_operator_order.impl.cpp dynamic_operator_order.py
+26 6 def __add__(self, other):
+32 7 print("A.add", end=" ")
+34 8 return NotImplemented
+f 27 37 6 __add__
+40 10 def __radd__(self, other):
+44 11 print("A.radd", end=" ")
+45 12 return "A.radd"
+f 41 46 10 __radd__
+49 14 def __sub__(self, other):
+51 15 return "A.sub"
+55 23 def __radd__(self, other):
+59 24 print("Own.radd", end=" ")
+60 25 return "Own.radd"
+f 56 61 23 __radd__
+64 27 def __rsub__(self, other):
+66 28 return "Own.rsub"
+70 32 def __radd__(self, other):
+75 33 print("Shy.radd", end=" ")
+77 34 return NotImplemented
+f 71 80 32 __radd__
+83 36 def __rsub__(self, other):
+89 37 return NotImplemented
+f 84 92 36 __rsub__
+95 41 def __radd__(self, other):
+99 42 return "Other.radd"
+f 96 100 41 __radd__
+103 45 def tried(what, f):
+107 46 try:
+109 47 print(what, f())
+l 108 112
+113 49 print(what, "TypeError", e)
+l 113 114
+f 104 115 45 tried
+117 57 tried(names + " +", lambda: a + b)
+f 118 127 57 <lambda>
+129 58 tried(names + " -", lambda: a - b)
+f 130 139 58 <lambda>
+142 52 def main():
+150 53 vs = [A(), Same(), Own(), Shy(), Other(), 3]
+164 54 for a in vs:
+166 55 for b in vs:
+169 56 names = type(a).__name__ + " " + type(b).__name__
+175 57 tried(names + " +", lambda: a + b)
+178 58 tried(names + " -", lambda: a - b)
+f 143 183 52 main
+186 61 main()
+f 187 191 1 <module>
+g 283
+284 61 main()
+g 286
+287 61 main()
+g 289
+290 61 main()
+g 310
+311 61 main()
+g 313
+314 61 main()
+g 327
+328 61 main()
+g 330
+331 61 main()
+g 343
+344 61 main()

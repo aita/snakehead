@@ -112,7 +112,7 @@ err_del.py:2:5: error: __del__ is not supported: compiled objects are freed with
 err_eval.py:1:7: error: eval() is not supported yet
 ```
 
-A compiled program has no compiler in it. To run code that arrives later, see
+A compiled program has no compiler in it. Code without hints may have `eval()` and `exec()` of a text that is written in the program. To run code that arrives later, see
 [modules loaded while a program runs](usage.md#modules-loaded-while-a-program-runs).
 
 ## An import

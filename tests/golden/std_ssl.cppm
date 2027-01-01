@@ -21,7 +21,7 @@ import threading;
 namespace snk::std_ssl {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::dict, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::Optional, py::dict, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::std_ssl
 
@@ -74,16 +74,16 @@ struct serve_closure_1 {
 
 // L172: def talk(s, c, name="localhost", inside=None, outside=None):
 // One connection: what the server does with it, and what the client does.
-void talk(Any s, Any c, Any name = py::box(str("localhost")), Any inside = Any(),
-        Any outside = Any());
+void talk(Any s, Any c, Optional<str> name = Optional<str>{py::some, "localhost"},
+        Any inside = Any(), Any outside = Any());
 
-// L207: def echo(t, out):
+// L211: def echo(t, out):
 void echo(Any t, Any out_);
 
-// L216: def speak(t):
+// L220: def speak(t):
 void speak(Any t);
 
-// L245: lambda t:
+// L249: lambda t:
 struct lambda_closure_2 {
     static constexpr bool made_anew = true;
     Any operator()(Any t);
@@ -91,7 +91,7 @@ struct lambda_closure_2 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L246: lambda t:
+// L250: lambda t:
 struct lambda_closure_3 {
     static constexpr bool made_anew = true;
     Any operator()(Any t);
@@ -99,7 +99,7 @@ struct lambda_closure_3 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L264: def unknown(t):
+// L268: def unknown(t):
 struct unknown_closure_4 {
     static constexpr bool made_anew = true;
     void operator()(Any t);
@@ -107,7 +107,7 @@ struct unknown_closure_4 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L276: def who(t, out):
+// L280: def who(t, out):
 struct who_closure_5 {
     static constexpr bool made_anew = true;
     void operator()(Any t, Any out_);
@@ -115,7 +115,7 @@ struct who_closure_5 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L280: lambda t:
+// L284: lambda t:
 struct lambda_closure_6 {
     static constexpr bool made_anew = true;
     Any operator()(Any t);
@@ -123,7 +123,7 @@ struct lambda_closure_6 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L288: def plain(t, out):
+// L292: def plain(t, out):
 struct plain_closure_7 {
     static constexpr bool made_anew = true;
     void operator()(Any t, Any out_);
@@ -131,7 +131,7 @@ struct plain_closure_7 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L293: def ends(t):
+// L297: def ends(t):
 struct ends_closure_8 {
     static constexpr bool made_anew = true;
     void operator()(Any t);
@@ -139,7 +139,7 @@ struct ends_closure_8 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L305: def reads():
+// L309: def reads():
 struct reads_closure_9 {
     Any t;
     list<Int> got;
@@ -148,7 +148,7 @@ struct reads_closure_9 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L302: def both(t):
+// L306: def both(t):
 struct both_closure_10 {
     static constexpr bool made_anew = true;
     void operator()(Any t);
@@ -156,7 +156,7 @@ struct both_closure_10 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L323: def waits(t, out):
+// L327: def waits(t, out):
 struct waits_closure_11 {
     ::snk::threading::Event* gate;
     void operator()(Any t, Any out_);
@@ -164,7 +164,7 @@ struct waits_closure_11 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L326: def late(t):
+// L330: def late(t):
 struct late_closure_12 {
     ::snk::threading::Event* gate;
     void operator()(Any t);
@@ -172,7 +172,7 @@ struct late_closure_12 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L342: def once(t):
+// L346: def once(t):
 struct once_closure_13 {
     py::Cell<Any>* kept;
     void operator()(Any t);
@@ -180,7 +180,7 @@ struct once_closure_13 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L348: lambda t, out:
+// L352: lambda t, out:
 struct lambda_closure_14 {
     static constexpr bool made_anew = true;
     Any operator()(Any t, Any out_);
@@ -188,7 +188,7 @@ struct lambda_closure_14 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L354: def rude():
+// L358: def rude():
 struct rude_closure_15 {
     ::snk::socket::socket* listener;
     void operator()();
@@ -196,7 +196,7 @@ struct rude_closure_15 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L238: def main():
+// L242: def main():
 void main();
 
 // The module variables that hold references: roots of the collector.

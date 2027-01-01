@@ -77,10 +77,10 @@ struct Set : Object {
     Any dyn_attrs_{};
 
     // L24: def a(self):
-    SNK_SMALL Any a();
+    SNK_SMALL Int a();
 
     // L26: def a(self, v):
-    void snk_h_set_a(Any v);
+    SNK_SMALL void snk_h_set_a(Int v);
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -516,7 +516,6 @@ bool Bag_ZuZuiter_Zu::body_1(Any& out)
                 tstate_1 = 0;
                 return false;
             }
-            sent = py::none_value<decltype(sent)>();
         }
         if (py::raised()) {
             py::tb_here(&fn_, 110);
@@ -622,12 +621,6 @@ bool Turns_Zusnk_iterate::snk_h_step(Any& out)
                     _snk_value = _next_1;
                 }
             } SNK_EXCEPT(StopIteration) {
-                // L121: def __next__(self):
-                //           self.k += 1
-                //           if self.k > 3:
-                //               raise StopIteration("done")
-                //           return self.k if self.k < 3 else "three"
-                returned = Any();
                 returning = true;
             } SNK_END_GUARD  SNK_LEAVE_PASS();
             if (returning) {
@@ -644,7 +637,6 @@ bool Turns_Zusnk_iterate::snk_h_step(Any& out)
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_PASS();
-            sent = py::none_value<decltype(sent)>();
         }
     }
     state = -1;
@@ -682,9 +674,9 @@ void Bag::init_(Any xs)
 }
 
 // L109: def __iter__(self):
-Generator<Any, Any, Any>* Bag::snk_u_ZuZuiter_Zu()
+Iterator<Any>* Bag::snk_u_ZuZuiter_Zu()
 {
-    SNK_DEF("__iter__", 109, Generator<Any, Any, Any>*);
+    SNK_DEF("__iter__", 109, Iterator<Any>*);
 
     return py::make<dynamic_flow_wider::Bag_ZuZuiter_Zu>(this);
 }
@@ -696,11 +688,9 @@ void Turns::init_()
 }
 
 // L118: def __iter__(self):
-Any Turns::snk_u_ZuZuiter_Zu()
+Turns* Turns::snk_u_ZuZuiter_Zu()
 {
-    SNK_DEF("__iter__", 118, Any);
-
-    return py::box(this);
+    return this;
 }
 
 // L121: def __next__(self):
@@ -717,9 +707,9 @@ Any Turns::snk_u_ZuZunext_Zu()
 }
 
 // L121: ef __next__(self):
-Generator<Any, Any, Any>* Turns::_snk_iterate()
+Iterator<Any>* Turns::_snk_iterate()
 {
-    SNK_DEF("_snk_iterate", 121, Generator<Any, Any, Any>*);
+    SNK_DEF("_snk_iterate", 121, Iterator<Any>*);
 
     return py::make<dynamic_flow_wider::Turns_Zusnk_iterate>(this);
 }
@@ -1006,13 +996,14 @@ void generators()
             SNK_ROOTS((Any) g, q, held, last, x, (Any) first, (Any) sent, (Any) tmp_1, (Any) tmp_2,
                     (Any) _dyn_q_134_4, (dynamic_flow_wider::lists*) lists_1, (Any) tmp_3,
                     (Any) tmp_4, (Any) _dyn_q_138_4, (Any) tmp_5, (py::dyn::Loop) loop_1,
-                    (Any) tmp_6, (Any) _dyn_q_141_4, (py::dyn::Loop) loop_2, (Any) tmp_7,
+                    (Any) tmp_6, (Any) _dyn_q_141_4,
+                    (dynamic_flow_wider::Turns_Zusnk_iterate*) Turns_snk_iterate_1, (Any) tmp_7,
                     (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (list<str>) comp,
-                    (Any) elt, (py::dyn::Loop) loop_3, (str) held144, (Any) elt_2,
-                    (py::dyn::Loop) loop_4, (Any) held144_3, (Any) tmp_14, (Any) held144_4,
-                    (list<Any>) any_of, (Any) b, (Any) _dyn_q_147_8, (py::dyn::Loop) loop_5,
+                    (Any) elt, (py::dyn::Loop) loop_2, (str) held144, (Any) elt_2,
+                    (py::dyn::Loop) loop_3, (Any) held144_3, (Any) tmp_14, (Any) held144_4,
+                    (list<Any>) any_of, (Any) b, (Any) _dyn_q_147_8, (py::dyn::Loop) loop_4,
                     (std::pair<Any, Any>) values_1, (Any) a, (Bag*) unpacked152_4,
-                    (list<Any>) comp_3, (Any) elt_3, (py::dyn::Loop) loop_6, (list<Any>) items152_4,
+                    (list<Any>) comp_3, (Any) elt_3, (py::dyn::Loop) loop_5, (list<Any>) items152_4,
                     (Any) star, (Any) item_1, (Any) item_2);
     g = py::dyn::from_generator(py::make<dynamic_flow_wider::numbers>(3));  SNK_KEEP(g); SNK_GC();
     Any first = py::dyn::run(py::dyn::Op(42), "", {g});  SNK_KEEP(first); SNK_CHECK_GC(130);
@@ -1058,15 +1049,15 @@ void generators()
     }
             SNK_KEEP(_dyn_q_138_4); SNK_CHECK_GC(138);
     Any _dyn_q_141_4;  SNK_KEEP(_dyn_q_141_4);
-    // L141: for q in Turns():
-    //           last = q
-    py::dyn::Loop loop_2 = py::dyn::loop(py::box(py::init(py::make<Turns>())));
-            SNK_KEEP(loop_2); SNK_CHECK_GC(141);
-    while (loop_2.next(_dyn_q_141_4)) {  SNK_KEEP(_dyn_q_141_4); SNK_GC_POLL(141);
+    dynamic_flow_wider::Turns_Zusnk_iterate* Turns_snk_iterate_1 =
+            py::make<dynamic_flow_wider::Turns_Zusnk_iterate>(
+            py::init(py::make<Turns>())->snk_u_ZuZuiter_Zu());  SNK_KEEP(Turns_snk_iterate_1);
+    while (Turns_snk_iterate_1->snk_h_next(_dyn_q_141_4)) {
+                SNK_KEEP(_dyn_q_141_4); SNK_GC_POLL(141);
         q = _dyn_q_141_4;  SNK_KEEP(q);
         last = q;  SNK_KEEP(last);
     }
-            SNK_KEEP(_dyn_q_141_4); SNK_CHECK_GC(141);
+            SNK_KEEP(_dyn_q_141_4); SNK_CHECK(141);
     // L143: show(last, next(iter(Turns())), next(iter([]), None))
     Any tmp_7 = py::dyn::bound(last, "last");  SNK_KEEP(tmp_7); SNK_CHECK(143);
     Any tmp_8 = py::dyn::iterator_of(py::box(py::init(py::make<Turns>())));
@@ -1081,11 +1072,11 @@ void generators()
     //         dict(enumerate(Bag("xy"))))
     list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     Any elt;  SNK_KEEP(elt);
-    py::dyn::Loop loop_3 = py::dyn::loop(
+    py::dyn::Loop loop_2 = py::dyn::loop(
             py::box(py::init(py::make<Bag>(),
             py::box(list<Any>{py::box(str("a")), py::box(str("b"))}))));
-            SNK_KEEP(loop_3); SNK_CHECK_GC(144);
-    while (loop_3.next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(144);
+            SNK_KEEP(loop_2); SNK_CHECK_GC(144);
+    while (loop_2.next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(144);
         str tmp_12 = py::dyn::to_str(elt);  SNK_CHECK(144);
         comp.append(tmp_12);
     }
@@ -1093,11 +1084,11 @@ void generators()
     str held144 = str(",").join(comp);  SNK_KEEP(held144); SNK_GC();
     bool comp_2 = false;
     Any elt_2;  SNK_KEEP(elt_2);
-    py::dyn::Loop loop_4 = py::dyn::loop(
+    py::dyn::Loop loop_3 = py::dyn::loop(
             py::box(py::init(py::make<Bag>(),
             py::box(list<Any>{py::box(Int(0)), py::box(Int(1))}))));
-            SNK_KEEP(loop_4); SNK_CHECK_GC(144);
-    while (loop_4.next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(144);
+            SNK_KEEP(loop_3); SNK_CHECK_GC(144);
+    while (loop_3.next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(144);
         bool tmp_13 = py::dyn::truth(elt_2);  SNK_CHECK(144);
         if (tmp_13) {
             comp_2 = true;
@@ -1126,13 +1117,13 @@ void generators()
         // L147: for q in b:
         //           x = q
         //           show(x)
-        py::dyn::Loop loop_5 = py::dyn::loop(b);  SNK_KEEP(loop_5); SNK_CHECK(147);
-        while (loop_5.next(_dyn_q_147_8)) {  SNK_KEEP(_dyn_q_147_8); SNK_GC_POLL(147);
+        py::dyn::Loop loop_4 = py::dyn::loop(b);  SNK_KEEP(loop_4); SNK_CHECK(147);
+        while (loop_4.next(_dyn_q_147_8)) {  SNK_KEEP(_dyn_q_147_8); SNK_GC_POLL(147);
             q = _dyn_q_147_8;  SNK_KEEP(q);
             x = q;  SNK_KEEP(x);
             dynamic_flow_wider::show(tuple_of<Any>{x});  SNK_CHECK(149);
         }
-                SNK_DROP(_dyn_q_147_8, loop_5); SNK_CHECK(147);
+                SNK_DROP(_dyn_q_147_8, loop_4); SNK_CHECK(147);
     }
     // L150: a, b = Bag([1, "two"])
     std::pair<Any, Any> values_1 = py::dyn::as_pair(
@@ -1149,9 +1140,9 @@ void generators()
     list<Any> comp_3 = list<Any>::to_fill();  SNK_KEEP(comp_3);
     Any elt_3;  SNK_KEEP(elt_3);
     // L152: Bag([1.5, 2, "three"])
-    py::dyn::Loop loop_6 = py::dyn::loop(py::box(unpacked152_4));
-            SNK_KEEP(loop_6); SNK_CHECK_GC(152);
-    while (loop_6.next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(152);
+    py::dyn::Loop loop_5 = py::dyn::loop(py::box(unpacked152_4));
+            SNK_KEEP(loop_5); SNK_CHECK_GC(152);
+    while (loop_5.next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(152);
         comp_3.append(elt_3);  SNK_CHECK(152);
     }
             SNK_KEEP(elt_3); SNK_CHECK_GC(152);
@@ -1162,11 +1153,11 @@ void generators()
                 py::box(py::format("not enough values to unpack (expected at least 1, got ",
                 py::len(items152_4), ")"))), 152);
     }
-            SNK_DROP(_dyn_q_134_4, _dyn_q_138_4, _dyn_q_141_4, a, any_of, b, first, g);
-            SNK_DROP(held, last, lists_1, loop_1, loop_2, loop_3, loop_4, loop_6);
-            SNK_DROP(q, sent, comp, comp_3, elt, elt_2, elt_3, held144);
-            SNK_DROP(held144_3, held144_4, unpacked152_4, tmp_1, tmp_10, tmp_11, tmp_14, tmp_2);
-            SNK_DROP(tmp_5, tmp_7, tmp_8, tmp_9, values_1, x);
+            SNK_DROP(Turns_snk_iterate_1, _dyn_q_134_4, _dyn_q_138_4, _dyn_q_141_4, a, any_of, b);
+            SNK_DROP(first, g, held, last, lists_1, loop_1, loop_2, loop_3);
+            SNK_DROP(loop_5, q, sent, comp, comp_3, elt, elt_2, elt_3);
+            SNK_DROP(held144, held144_3, held144_4, unpacked152_4, tmp_1, tmp_10, tmp_11, tmp_14);
+            SNK_DROP(tmp_2, tmp_5, tmp_7, tmp_8, tmp_9, values_1, x);
     Any star = items152_4.unchecked(0);  SNK_KEEP(star);
     list<Any> rest = items152_4.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
             SNK_DROP(items152_4); SNK_GC_WITH(rest);
@@ -1659,7 +1650,7 @@ SNK_GENERATOR_TABLES(throwing, "throwing");
 
 void Bag_ZuZuiter_Zu::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, Any, Any>::trace_fields(t);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->self);
     py::trace(t, this->q);
     py::trace(t, this->tmp_1);
@@ -1676,7 +1667,7 @@ const py::Descriptor Bag_ZuZuiter_Zu::descriptor{"Bag___iter__", nullptr, &Bag_Z
 
 void Turns_Zusnk_iterate::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, Any, Any>::trace_fields(t);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->self);
     py::trace(t, this->_snk_value);
     py::trace(t, this->returning);
@@ -1755,7 +1746,7 @@ static const py::dyn::Method snk_dyn_Bag_methods_[] = {
         return Any(); }},
     {"__iter__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_generator(static_cast<Bag*>(o)->snk_u_ZuZuiter_Zu()); }},
+         return py::dyn::from_iterator(static_cast<Bag*>(o)->snk_u_ZuZuiter_Zu()); }},
 };
 static const py::dyn::Param snk_dyn_Bag_init_[] = {{"xs", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Bag_{&Bag::descriptor, snk_dyn_Bag_fields_, 1,
@@ -1775,13 +1766,13 @@ static const py::dyn::Method snk_dyn_Turns_methods_[] = {
         return Any(); }},
     {"__iter__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Turns*>(o)->snk_u_ZuZuiter_Zu(); }},
+         return py::box(static_cast<Turns*>(o)->snk_u_ZuZuiter_Zu()); }},
     {"__next__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Turns*>(o)->snk_u_ZuZunext_Zu(); }},
     {"_snk_iterate", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_generator(static_cast<Turns*>(o)->_snk_iterate()); }},
+         return py::dyn::from_iterator(static_cast<Turns*>(o)->_snk_iterate()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Turns_{&Turns::descriptor, snk_dyn_Turns_fields_, 1,
         snk_dyn_Turns_methods_, 4, nullptr, 0,

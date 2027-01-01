@@ -381,14 +381,6 @@ SNK_SMALL void put(Kept* o, str name, Int v)
             SNK_DROP(name, o, v); SNK_CHECK_GC(113);
 }
 
-// L135: def other(self):
-SNK_SMALL Any other(Any self)
-{
-    SNK_DEF("other", 135, Any);
-
-    return py::box(str("other"));
-}
-
 // L138: def go(x):
 SNK_SMALL Any go(A* x)
 {

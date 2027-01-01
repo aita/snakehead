@@ -42,7 +42,6 @@ class B.run: heap
   def __init__() -> None: noalloc
   def __repr__() -> str: noalloc
 class B(A): heap
-def other(self: Any) -> Any: may raise RecursionError; noalloc
 class E(A): heap
   field run: Any
   def __init__(f: Any) -> None: noalloc; escapes f
@@ -60,4 +59,4 @@ class Field(A): heap
   def __init__(f: Any) -> None: noalloc; escapes f
 def $init() -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface d3174177c6da53217b525da3f33a3046
+cpp-interface 5d3296c07a4e282b81f34f87818a7000

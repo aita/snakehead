@@ -46,31 +46,30 @@ file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 259 87 def pop(self, key, *default):
 271 88 if default:
 274 89 return self._snk_d.pop(key, default[0])
-282 90 return self._snk_d.pop(key)
-287 92 def popitem(self):
-293 93 return self._snk_d.popitem()
-300 95 def clear(self):
-305 96 self._snk_d.clear()
-311 98 def update(self, /, *args, **kwds):
-318 99 self._snk_merge(self._snk_d, "update", args, kwds)
-322 101 def _snk_merge(self, d, what, args, kwds):
-326 102 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
-332 103 if len(args) > 1:
-335 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
-345 105 for other in args:
-348 106 _fill(d, other)
-354 107 for key in kwds:
-358 108 d[key] = kwds[key]
-361 107 for key in kwds:
-370 111 def _fill(d, other):
-378 113 if isinstance(other, DictBase):
-380 114 d.update(other._snk_held())
-386 116 d.update(other)
-395 0 
-401 28 _nothing = _Nothing()   # (what no dict of the program's holds)
-403 826 def update(self, other=(), /, **kwds):
-409 0 
-g 484
+284 90 return self._snk_d.pop(key)
+289 92 def popitem(self):
+295 93 return self._snk_d.popitem()
+302 95 def clear(self):
+307 96 self._snk_d.clear()
+313 98 def update(self, /, *args, **kwds):
+320 99 self._snk_merge(self._snk_d, "update", args, kwds)
+324 101 def _snk_merge(self, d, what, args, kwds):
+328 102 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
+334 103 if len(args) > 1:
+337 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+347 105 for other in args:
+350 106 _fill(d, other)
+356 107 for key in kwds:
+360 108 d[key] = kwds[key]
+363 107 for key in kwds:
+372 111 def _fill(d, other):
+379 113 if isinstance(other, DictBase):
+381 114 d.update(other._snk_held())
+389 116 d.update(other)
+398 0 
+404 28 _nothing = _Nothing()   # (what no dict of the program's holds)
+406 826 def update(self, other=(), /, **kwds):
+412 0 
 g 487
 g 490
 g 493
@@ -85,12 +84,13 @@ g 517
 g 520
 g 523
 g 526
-g 531
-g 536
-g 540
+g 529
+g 534
+g 539
 g 543
 g 546
-g 551
+g 549
+g 554
 file _dyn_vars.cppm ../../stdlib/_dyn_vars.py
 39 41 class ObjectDict(DictBase):
 file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
@@ -425,59 +425,59 @@ g 553
 962 266 def _keep_alive(x, memo):
 969 267 """Keeps a reference to the object x in the memo.
 972 276 kept = memo.get(id(memo), _nil)
-981 277 if kept is not _nil:
-983 278 kept.append(x)
-986 281 memo[id(memo)]=[x]
-993 284 def _reconstruct(x, memo, func, args,
-1004 286 deep = memo is not None
-1026 287 if type(args) is tuple and len(args) == 0:
-1035 288 y = func()
-1039 290 if deep and args:
-1043 291 args = [_deepcopy(arg, memo) for arg in args]
-1055 292 y = func(*args)
-1062 293 if deep:
-1065 294 memo[id(x)] = y
-1069 296 if state is not None:
-1073 297 if deep:
-1075 298 flat = _flat_attributes(state)
-1077 299 state = flat if flat is not None else _deepcopy(state, memo)
-1100 300 if hasattr(y, '__setstate__'):
-1104 301 y.__setstate__(state)
-1110 303 if isinstance(state, tuple) and len(state) == 2:
-1118 304 state, slotstate = state
-1123 306 slotstate = None
-1125 307 if state is not None:
-1129 308 for key, value in state.items():
-1138 309 __put__(y, key, value)
-1143 310 if slotstate is not None:
-1147 311 for key, value in slotstate.items():
-1157 312 __put__(y, key, value)
-1167 314 if listiter is not None:
-1175 315 if deep:
-1181 316 for item in listiter:
-1184 317 item = _deepcopy(item, memo)
-1185 318 y.append(item)
-1192 320 for item in listiter:
-1195 321 y.append(item)
-1201 322 if dictiter is not None:
-1210 323 if deep:
-1217 324 for key, value in dictiter:
-1224 325 key = _deepcopy(key, memo)
-1225 326 value = _deepcopy(value, memo)
-1226 327 y[key] = value
-1233 329 for key, value in dictiter:
-1240 330 y[key] = value
-1246 331 return y
-1254 334 def replace(obj: Any, /, **changes: Any) -> Any:
-1258 335 """Return a new object replacing specified fields with new values.
-1260 340 func = getattr(obj, '__replace__', None)
-1262 341 if func is None:
-1264 342 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
-1271 343 return func(**changes)
-1278 0 
-1284 74 error = Error   # backward compatibility
-1286 140 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
-1291 0 
+983 277 if kept is not _nil:
+985 278 kept.append(x)
+988 281 memo[id(memo)]=[x]
+995 284 def _reconstruct(x, memo, func, args,
+1006 286 deep = memo is not None
+1028 287 if type(args) is tuple and len(args) == 0:
+1037 288 y = func()
+1041 290 if deep and args:
+1045 291 args = [_deepcopy(arg, memo) for arg in args]
+1057 292 y = func(*args)
+1064 293 if deep:
+1067 294 memo[id(x)] = y
+1071 296 if state is not None:
+1075 297 if deep:
+1077 298 flat = _flat_attributes(state)
+1079 299 state = flat if flat is not None else _deepcopy(state, memo)
+1102 300 if hasattr(y, '__setstate__'):
+1106 301 y.__setstate__(state)
+1112 303 if isinstance(state, tuple) and len(state) == 2:
+1120 304 state, slotstate = state
+1125 306 slotstate = None
+1127 307 if state is not None:
+1131 308 for key, value in state.items():
+1140 309 __put__(y, key, value)
+1145 310 if slotstate is not None:
+1149 311 for key, value in slotstate.items():
+1159 312 __put__(y, key, value)
+1169 314 if listiter is not None:
+1177 315 if deep:
+1183 316 for item in listiter:
+1186 317 item = _deepcopy(item, memo)
+1187 318 y.append(item)
+1194 320 for item in listiter:
+1197 321 y.append(item)
+1203 322 if dictiter is not None:
+1212 323 if deep:
+1219 324 for key, value in dictiter:
+1226 325 key = _deepcopy(key, memo)
+1227 326 value = _deepcopy(value, memo)
+1228 327 y[key] = value
+1235 329 for key, value in dictiter:
+1242 330 y[key] = value
+1248 331 return y
+1256 334 def replace(obj: Any, /, **changes: Any) -> Any:
+1260 335 """Return a new object replacing specified fields with new values.
+1262 340 func = getattr(obj, '__replace__', None)
+1264 341 if func is None:
+1266 342 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1273 343 return func(**changes)
+1280 0 
+1286 74 error = Error   # backward compatibility
+1288 140 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
+1293 0 
 file dynamic_getattr_method.cppm dynamic_getattr_method.py
 33 3 class Proxy:
 66 6 class Real:

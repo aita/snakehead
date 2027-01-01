@@ -29,7 +29,6 @@ struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any v{};
-    Any dyn_attrs_{};
 
     // L8: def __init__(self, v):
     SNK_SMALL void init_(Any v);

@@ -1,27 +1,26 @@
 snakehead-sourcemap 1
 file dynamic_class_constant_defaults.cppm dynamic_class_constant_defaults.py
-30 5 class Search:
+31 5 class Search:
 file dynamic_class_constant_defaults.impl.cpp dynamic_class_constant_defaults.py
 29 10 def go(self, xs, how=FIRST, n=n):
-67 11 return xs[0] if how == Search.FIRST else xs[-1], how, n
-f 30 78 10 go
-81 15 def again(self, n=n, how=how):
-85 16 return n, how
-f 82 86 15 again
-89 19 def plain(n=n, *, how=LAST):
-91 20 return n, how
-95 0 
-116 6 FIRST, LAST = "first", "last"
-123 7 how = None
-125 8 n = 1
-128 13 n = 2
-131 23 s = Search()
-134 24 print(s.go([1, 2, 3]), s.go([1, 2, 3], Search.LAST), s.go("ab", n=5))
-149 25 print(s.again(), s.again("x"), Search.plain(), Search.n)
-157 26 Search.n = 9
-160 27 print(s.again(), Search.plain(), s.n)
-f 96 167 1 <module>
-171 0 
-g 213
-g 218
-g 223
+36 11 return xs[0] if how == Search.FIRST else xs[-1], how, n
+f 30 51 10 go
+54 15 def again(self, n=n, how=how):
+58 16 return n, how
+f 55 59 15 again
+62 19 def plain(n=n, *, how=LAST):
+64 20 return n, how
+68 0 
+82 6 FIRST, LAST = "first", "last"
+88 7 how = None
+90 8 n = 1
+93 13 n = 2
+96 23 s = Search()
+98 24 print(s.go([1, 2, 3]), s.go([1, 2, 3], Search.LAST), s.go("ab", n=5))
+111 25 print(s.again(), s.again("x"), Search.plain(), Search.n)
+119 26 Search.n = 9
+122 27 print(s.again(), Search.plain(), s.n)
+f 69 129 1 <module>
+133 0 
+g 176
+g 181

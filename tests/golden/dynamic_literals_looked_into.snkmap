@@ -3,7 +3,7 @@ file dynamic_literals_looked_into.cppm dynamic_literals_looked_into.py
 30 6 class Loud:
 51 20 class NoHash:  # (an __eq__ takes the __hash__ away)
 62 25 class Broken:
-113 79 def note(x):
+107 79 def note(x):
 file dynamic_literals_looked_into.impl.cpp dynamic_literals_looked_into.py
 29 7 def __init__(self, h, equal):
 33 8 self.h = h
@@ -62,57 +62,61 @@ f 195 201 79 note
 231 85 c = {"n": 1, "z": "end"}[note("z")]
 236 86 return a, b, c, log
 f 205 237 78 order
-240 0 
-254 65 values = ["if", "n", "e", 3, 7, 3.0, 7.0, True, None, "", "for", 10**30, (1, 2), b"if", float("nan"), -4]
-296 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
-g 302
-303 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
-g 310
-311 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
-g 318
-319 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
-g 326
-327 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
-g 334
-335 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
-g 344
-345 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
-355 67 print(f.__name__, [attempt(f, v) for v in values])
-373 68 print([attempt(get_or, v, v) for v in values])
-g 384
-385 68 print([attempt(get_or, v, v) for v in values])
-395 69 for bad in ([1], {}, NoHash(), Broken()):
-410 70 print([attempt(f, bad).replace("__main__.", "") for f in (in_set, in_dict, item, get)])
-g 417
-418 70 print([attempt(f, bad).replace("__main__.", "") for f in (in_set, in_dict, item, get)])
-g 425
-426 70 print([attempt(f, bad).replace("__main__.", "") for f in (in_set, in_dict, item, get)])
-g 433
-434 70 print([attempt(f, bad).replace("__main__.", "") for f in (in_set, in_dict, item, get)])
-g 444
-445 70 print([attempt(f, bad).replace("__main__.", "") for f in (in_set, in_dict, item, get)])
-462 71 print(attempt(in_list, [1]), attempt(in_list, Broken()))
-g 468
-469 71 print(attempt(in_list, [1]), attempt(in_list, Broken()))
-g 479
-480 71 print(attempt(in_list, [1]), attempt(in_list, Broken()))
-488 72 for loud in (Loud(3, True), Loud(3, False), Loud("n", True), Loud("other", True)):
-504 73 for f in (in_set, in_list, in_dict, get):
-g 510
-511 73 for f in (in_set, in_list, in_dict, get):
-g 518
-519 73 for f in (in_set, in_list, in_dict, get):
-g 526
-527 73 for f in (in_set, in_list, in_dict, get):
-g 537
-538 73 for f in (in_set, in_list, in_dict, get):
-548 74 print(f.__name__, attempt(f, loud))
-565 75 print(get_or("missing", [1, 2]), get_or("missing", y=None), get_or("e", [1]))
-576 89 print(order([]))
-f 241 579 1 <module>
-583 0 
-g 651
-g 656
-g 659
-g 675
-g 687
+240 65 values = ["if", "n", "e", 3, 7, 3.0, 7.0, True, None, "", "for", 10**30, (1, 2), b"if", float("nan"), -4]
+291 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
+g 297
+298 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
+g 305
+306 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
+g 313
+314 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
+g 321
+322 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
+g 329
+330 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
+g 339
+340 66 for f in (in_set, in_list, not_in_list, in_dict, item, get):
+347 67 print(f.__name__, [attempt(f, v) for v in values])
+365 68 print([attempt(get_or, v, v) for v in values])
+g 376
+377 68 print([attempt(get_or, v, v) for v in values])
+387 69 for bad in ([1], {}, NoHash(), Broken()):
+398 70 print([attempt(f, bad).replace("__main__.", "") for f in (in_set, in_dict, item, get)])
+g 405
+406 70 print([attempt(f, bad).replace("__main__.", "") for f in (in_set, in_dict, item, get)])
+g 413
+414 70 print([attempt(f, bad).replace("__main__.", "") for f in (in_set, in_dict, item, get)])
+g 421
+422 70 print([attempt(f, bad).replace("__main__.", "") for f in (in_set, in_dict, item, get)])
+g 432
+433 70 print([attempt(f, bad).replace("__main__.", "") for f in (in_set, in_dict, item, get)])
+449 71 print(attempt(in_list, [1]), attempt(in_list, Broken()))
+g 455
+456 71 print(attempt(in_list, [1]), attempt(in_list, Broken()))
+g 466
+467 71 print(attempt(in_list, [1]), attempt(in_list, Broken()))
+475 72 for loud in (Loud(3, True), Loud(3, False), Loud("n", True), Loud("other", True)):
+491 73 for f in (in_set, in_list, in_dict, get):
+g 497
+498 73 for f in (in_set, in_list, in_dict, get):
+g 505
+506 73 for f in (in_set, in_list, in_dict, get):
+g 513
+514 73 for f in (in_set, in_list, in_dict, get):
+g 524
+525 73 for f in (in_set, in_list, in_dict, get):
+532 74 print(f.__name__, attempt(f, loud))
+549 75 print(get_or("missing", [1, 2]), get_or("missing", y=None), get_or("e", [1]))
+560 89 print(order([]))
+f 241 563 1 <module>
+567 65 values = ["if", "n", "e", 3, 7, 3.0, 7.0, True, None, "", "for", 10**30, (1, 2), b"if", float("nan"), -4]
+g 636
+637 65 values = ["if", "n", "e", 3, 7, 3.0, 7.0, True, None, "", "for", 10**30, (1, 2), b"if", float("nan"), -4]
+g 641
+642 65 values = ["if", "n", "e", 3, 7, 3.0, 7.0, True, None, "", "for", 10**30, (1, 2), b"if", float("nan"), -4]
+g 644
+645 65 values = ["if", "n", "e", 3, 7, 3.0, 7.0, True, None, "", "for", 10**30, (1, 2), b"if", float("nan"), -4]
+g 660
+661 65 values = ["if", "n", "e", 3, 7, 3.0, 7.0, True, None, "", "for", 10**30, (1, 2), b"if", float("nan"), -4]
+g 672
+673 65 values = ["if", "n", "e", 3, 7, 3.0, 7.0, True, None, "", "for", 10**30, (1, 2), b"if", float("nan"), -4]

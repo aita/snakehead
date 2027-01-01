@@ -280,7 +280,6 @@ void snk_h_top()
     static constinit const py::dyn::Site site_m_1{"m"};
     static constinit const py::dyn::Site site_by_1{"by"};
     static constinit const py::dyn::Site site_append_1{"append"};
-    dyn_callable_given::t = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) held63, (Any) held63_2,
                     (Any) tmp_4, (Any) held63_3, (Int) twice_1, (Any) tmp_5, (Any) held65,
                     (Any) tmp_6, (Any) held65_2, (Any) held65_3, (Any) tmp_7, (Any) held65_4,

@@ -19,11 +19,14 @@
 #   - KEEP=1 adds the names the file already has, for a run where one of these is not available
 #     (WITHOUT_WINDOWS=1 KEEP=1 keeps the Windows names of the last full run).
 #
-# Not covered: the macOS SDK's headers (not available where this is run): a name only they define
+#   - MACOS, by hand: the names of functions that only the macOS SDK has as macros in what every C++ source reads (sys/_endian.h).
+#
+# Not covered: the rest of the macOS SDK's headers (not available where this is run): a name only they define
 # (TARGET_OS_*, ...) is not escaped there.
 #
 #     tools/gen_c_macros.sh [CLANG]        (from snakehead/, rewrites both files)
 #     tools/gen_c_macros.sh --port         (only compiler/python/semantic/c_macros.py, of the names c_macros.ml has)
+MACOS="htonl htonll htons ntohl ntohll ntohs"
 set -e
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
@@ -101,11 +104,12 @@ fi
 : > $tmp/kept
 if [ -n "$KEEP" ]; then known > $tmp/kept; fi
 
-LC_ALL=C sort -u $tmp/linux $tmp/windows $tmp/emscripten $tmp/kept > $tmp/names
+echo $MACOS | tr ' ' '\n' > $tmp/macos
+LC_ALL=C sort -u $tmp/macos $tmp/linux $tmp/windows $tmp/emscripten $tmp/kept > $tmp/names
 {
   echo "(* SPDX-License-Identifier: MIT *)"
   echo "(* The preprocessor macros the generated C++ meets, one name each: written by"
-  echo "   tools/gen_c_macros.sh (Linux, the MSVC CRT with the Windows SDK and Emscripten; not macOS); do not edit."
+  echo "   tools/gen_c_macros.sh (Linux, the MSVC CRT with the Windows SDK and Emscripten; of macOS a few by hand); do not edit."
   echo "   Names.cpp escapes a Python name found here. *)"
   echo
   echo "let names = ["

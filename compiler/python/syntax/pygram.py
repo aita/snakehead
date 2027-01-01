@@ -2794,7 +2794,7 @@ def _p_push_0_2_list_Withitem(__v: list[Value], __l: list[Loc], __loc: Loc, __x:
 def _p_action_139(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # with_items -> separated_nonempty_list(",", with_item)
     items: list[Withitem] = _p_get_list_Withitem(__v[0])
-    if len(items) == 1 and isinstance(items[0].context_expr, Tuple) and items[0].optional_vars is None and _p_loc_Expr(items[0].context_expr).start == __loc.start:
+    if len(items) == 1 and isinstance(items[0].context_expr, Tuple) and len(_p_as_Tuple(items[0].context_expr)._0) > 0 and items[0].optional_vars is None and _p_loc_Expr(items[0].context_expr).start == __loc.start:
         return V_list_Withitem(_fn_each_5(_p_as_Tuple(items[0].context_expr)._0, []))
     return V_list_Withitem(items)
 
