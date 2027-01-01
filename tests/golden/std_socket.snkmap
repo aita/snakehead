@@ -5207,223 +5207,224 @@ f 93 127 21 echo
 154 44 echo(conn)
 f 130 157 40 serve
 160 30 def tcp(family, host):
-186 31 srv = socket.socket(family, socket.SOCK_STREAM)
-203 32 srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-205 33 srv.bind((host, 0))
-206 34 srv.listen()
-208 35 port = srv.getsockname()[1]
-213 36 print(srv.family, repr(srv.family), srv.type, srv.proto, len(srv.getsockname()), srv.getsockname()[0])
-230 38 seen = []
-232 40 def serve():
-235 46 t = threading.Thread(target=serve)
-239 47 t.start()
-251 48 with socket.create_connection((host, port), 5) as c:
-257 49 with c.makefile("rw", encoding="utf-8", newline="\n") as f:
-266 50 f.write("één\n")
-267 51 f.flush()
-269 52 print(f.readline())
-271 53 f.write("two\nthree\n")
-273 54 f.flush()
-275 55 print(f.readline(), f.readline())
-l 265 280
-281 49 with c.makefile("rw", encoding="utf-8", newline="\n") as f:
-l 281 305
-l 264 306
-l 307 311
-312 56 c.shutdown(socket.SHUT_WR)
-314 57 print(c.recv(10))
-l 254 316
-317 58 c = socket.socket(family)
-320 59 print(c.connect_ex((host, port)))
-323 60 r = c.makefile("rb")
-325 61 c.sendall(b"a" * 5000 + b"\n" + b"b" * 200000 + b"\nxyz\n")
-328 62 c.shutdown(socket.SHUT_WR)
-330 63 print(len(r.readline()), len(r.readline()), r.read(3), r.read())
-339 64 c.close()
-341 65 print(c.fileno() >= 0, r.closed)
-344 66 r.close()
-346 67 print(c.fileno(), r.closed)
-349 68 c = socket.create_connection((host, port))
-352 69 big = bytearray(300000)
-353 70 c.sendall(bytearray(b"q" * 299999))
-355 71 c.send(b"\n")
-356 72 got = 0
-357 73 while got < 300002:
-359 74 n = c.recv_into(big if got == 0 else bytearray(70000), 70000)
-368 75 got += n
-370 76 print(got, big[:3])
-371 77 c.close()
-372 78 t.join()
-373 79 print(seen)
-374 80 srv.close()
-376 81 show(srv.accept)
-379 82 show(c.recv, 3)
-381 83 s = socket.socket(family)
-384 84 show(s.connect, (host, port))
-388 85 print(errno.errorcode[s.connect_ex((host, port))] in ("ECONNREFUSED", "ECONNABORTED"))
-397 86 s.close()
-f 161 398 30 tcp
-401 89 def udp(family, host):
-415 90 a = socket.socket(family, socket.SOCK_DGRAM)
-418 91 b = socket.socket(family, socket.SOCK_DGRAM)
-421 92 a.bind((host, 0))
-422 93 b.bind((host, 0))
-425 94 print(a.sendto(b"one", b.getsockname()), b.recvfrom(100)[0])
-432 95 print(a.sendto(b"", 0, b.getsockname()), b.recvfrom(100) == (b"", a.getsockname()))
-446 96 a.connect(b.getsockname())
-448 97 a.send(b"three")
-449 98 buf = bytearray(10)
-451 99 print(b.recvfrom_into(buf)[0], bytes(buf), a.getpeername() == b.getsockname())
-460 100 b.settimeout(0.05)
-462 101 show(b.recv, 10)
-465 102 show(b.recvfrom, 10)
-467 103 b.setblocking(False)
-469 104 show(b.recv, 10)
-471 105 print(b.gettimeout(), b.getblocking(), b.timeout)
-473 106 a.close()
-474 107 b.close()
-f 402 475 89 udp
-478 110 def unix():
-502 111 d = tempfile.mkdtemp()
-505 112 path = os.path.join(d, "s")
-510 113 s = socket.socket(socket.AF_UNIX)
-514 114 print(repr(s.getsockname()))
-518 115 s.bind(path)
-519 116 s.listen(1)
-521 117 print(s.getsockname() == path)
-525 118 c = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-529 119 c.connect(path)
-530 120 conn, addr = s.accept()
-533 121 print(repr(addr), c.getpeername() == path)
-538 122 c.sendall(b"x")
-540 123 print(conn.recv(5))
-542 124 r, w = os.pipe()
-545 125 print(socket.send_fds(c, [b"fd", b"s"], [w]))
-550 126 data, fds, flags, _ = socket.recv_fds(conn, 100, 4)
-552 127 print(data, len(fds), flags)
-554 128 os.write(fds[0], b"through")
-558 129 print(os.read(r, 100))
-563 130 for fd in (r, w, fds[0]):
-569 131 os.close(fd)
-572 132 for x in (s, c, conn):
-575 133 x.close()
-578 134 os.unlink(path)
-583 135 with socket.socket(socket.AF_UNIX) as n:
-591 136 show(n.bind, "x" * 200)
-l 587 594
-595 137 n = socket.socket(socket.AF_UNIX)
-599 138 n.bind(b"\0snk-abstract-" + str(os.getpid()).encode())
-605 139 print(n.getsockname()[:14])
-609 140 n.close()
-610 141 os.rmdir(d)
-612 142 a, b = socket.socketpair()
-614 143 a.settimeout(0.02)
-615 144 t0 = time.monotonic()
-617 145 show(a.recv, 1)
-620 146 print(0.015 < time.monotonic() - t0 < 5)
-622 147 a.sendall(b"pair")
-625 148 print(b.recv(10, socket.MSG_PEEK), b.recv(2), b.recv(10), repr(a.family), a.family == 1)
-640 149 print(a.sendmsg([b"ab", bytearray(b"cd")]), b.recvmsg(3), b.recvmsg(10, 100))
-651 150 d2 = b.dup()
-652 151 b.close()
-653 152 d2.sendall(b"dup")
-655 153 print(a.recv(10))
-657 154 fd = d2.detach()
-658 155 print(d2.fileno(), fd >= 0)
-659 156 e = socket.socket(fileno=fd)
-662 157 print(e.family, e.type, e.proto)
-669 158 e.close()
-671 159 print(a.recv(10))
-674 160 show(a.send, b"z")
-677 161 a.close()
-f 479 678 110 unix
-681 164 def bad():
-706 165 s = socket.socket()
-709 166 show(s.bind, "x")
-712 167 show(s.bind, ("127.0.0.1",))
-716 168 show(s.bind, ("127.0.0.1", 70000))
-722 169 show(s.bind, ("127.0.0.1", "1"))
-728 170 show(s.connect, (3, 4))
-733 171 show(s.recv, -1)
-736 172 show(s.send, "text")
-739 173 show(s.settimeout, -1)
-743 174 show(s.settimeout, "a")
-747 175 show(s.getpeername)
-751 176 show(s.getsockopt, 999, 1)
-755 177 show(s.makefile, "a")
-759 178 show(s.makefile, "r", 0)
-762 179 s.close()
-763 180 show(socket.socket, 12345)
-766 181 show(socket.inet_aton, "1.2.3.400")
-g 772
-773 181 show(socket.inet_aton, "1.2.3.400")
-777 182 show(socket.inet_pton, socket.AF_INET, "1.2")
-g 784
-785 182 show(socket.inet_pton, socket.AF_INET, "1.2")
-790 183 show(socket.inet_ntoa, b"123")
-g 796
-797 183 show(socket.inet_ntoa, b"123")
-801 184 show(socket.inet_ntop, 99, b"123")
-g 808
-809 184 show(socket.inet_ntop, 99, b"123")
-813 185 show(socket.htons, 70000)
-g 819
-820 185 show(socket.htons, 70000)
-823 186 show(socket.htons, -1)
-g 829
-830 186 show(socket.htons, -1)
-833 187 show(socket.getservbyname, "nonesuch")
-g 840
-841 187 show(socket.getservbyname, "nonesuch")
-847 188 show(socket.if_nametoindex, "nonesuch")
-g 853
-854 188 show(socket.if_nametoindex, "nonesuch")
-857 189 for args in [("300.1.1.1", 80, 0, 0, 0, socket.AI_NUMERICHOST), ("x", "y", 77)]:
-866 190 try:
-868 191 socket.getaddrinfo(*args)
-g 880
-881 191 socket.getaddrinfo(*args)
-l 867 895
-898 193 print("gaierror", e.args, e.errno == socket.EAI_NONAME, isinstance(e, OSError))
-l 896 907
-f 682 910 164 bad
-917 185 show(socket.htons, 70000)
-929 191 socket.getaddrinfo(*args)
-950 3 import errno
-974 4 import os
-975 5 import socket
-976 6 import tempfile
-978 196 tcp(socket.AF_INET, "127.0.0.1")
-979 197 six = True
-980 198 try:
-983 199 with socket.socket(socket.AF_INET6) as probe:
-993 200 probe.bind(("::1", 0))
-l 987 996
-l 981 997
-998 202 six = False
-l 998 999
-1000 203 if six:
-1001 204 tcp(socket.AF_INET6, "::1")
-1003 205 udp(socket.AF_INET, "127.0.0.1")
-1004 206 if six:
-1005 207 udp(socket.AF_INET6, "::1")
-1007 208 unix()
-1008 209 bad()
-1010 210 print(socket.getaddrinfo("127.0.0.1", 80, type=socket.SOCK_STREAM))
-1016 211 print(socket.getaddrinfo("::1", "80", 0, socket.SOCK_DGRAM), socket.getaddrinfo(None, 0, socket.AF_INET, 1, 0, socket.AI_PASSIVE))
-1028 212 print(socket.gethostbyname("127.0.0.1"), socket.gethostname() == open("/proc/sys/kernel/hostname").read().strip())
-1047 213 print(socket.getnameinfo(("127.0.0.1", 80), socket.NI_NUMERICHOST | socket.NI_NUMERICSERV))
-1056 214 print(socket.inet_aton("1.2.3.4"), socket.inet_ntoa(b"\1\2\3\4"), socket.inet_pton(socket.AF_INET6, "::1"), socket.inet_ntop(socket.AF_INET6, b"\0" * 15 + b"\2"))
-1068 215 print(socket.htons(1), socket.ntohl(1), socket.getdefaulttimeout(), socket.has_ipv6, socket.timeout is TimeoutError, socket.error is OSError)
-1077 216 print("lo" in [n for _, n in socket.if_nameindex()], socket.if_indextoname(socket.if_nametoindex("lo")))
-1089 217 socket.setdefaulttimeout(3)
-1091 218 s = socket.socket()
-1099 219 print(s.gettimeout(), s.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE), s.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE, 4), s.get_inheritable())
-1116 220 s.set_inheritable(True)
-1119 221 s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, True)
-1124 222 s.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, b"\1\0\0\0\0\0\0\0")
-1131 223 print(s.get_inheritable(), s.getsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY), s.getsockopt(socket.SOL_SOCKET, socket.SO_LINGER, 8))
-1144 224 print(repr(s)[:17], repr(s)[repr(s).index(","):])
-1156 225 s.close()
-f 951 1158 1 <module>
-1162 3 import errno
+187 31 srv = socket.socket(family, socket.SOCK_STREAM)
+205 32 srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+207 33 srv.bind((host, 0))
+208 34 srv.listen()
+210 35 port = srv.getsockname()[1]
+215 36 print(srv.family == family, srv.family.name, srv.type, srv.proto, len(srv.getsockname()), srv.getsockname()[0])
+233 38 seen = []
+235 40 def serve():
+238 46 t = threading.Thread(target=serve)
+242 47 t.start()
+254 48 with socket.create_connection((host, port), 5) as c:
+260 49 with c.makefile("rw", encoding="utf-8", newline="\n") as f:
+269 50 f.write("één\n")
+270 51 f.flush()
+272 52 print(f.readline())
+274 53 f.write("two\nthree\n")
+276 54 f.flush()
+278 55 print(f.readline(), f.readline())
+l 268 283
+284 49 with c.makefile("rw", encoding="utf-8", newline="\n") as f:
+l 284 308
+l 267 309
+l 310 314
+315 56 c.shutdown(socket.SHUT_WR)
+317 57 print(c.recv(10))
+l 257 319
+320 58 c = socket.socket(family)
+323 59 print(c.connect_ex((host, port)))
+326 60 r = c.makefile("rb")
+328 61 c.sendall(b"a" * 5000 + b"\n" + b"b" * 200000 + b"\nxyz\n")
+331 62 c.shutdown(socket.SHUT_WR)
+333 63 print(len(r.readline()), len(r.readline()), r.read(3), r.read())
+342 64 c.close()
+344 65 print(c.fileno() >= 0, r.closed)
+347 66 r.close()
+349 67 print(c.fileno(), r.closed)
+352 68 c = socket.create_connection((host, port))
+355 69 big = bytearray(300000)
+356 70 c.sendall(bytearray(b"q" * 299999))
+358 71 c.send(b"\n")
+359 72 got = 0
+360 73 while got < 300002:
+362 74 n = c.recv_into(big if got == 0 else bytearray(70000), 70000)
+371 75 got += n
+373 76 print(got, big[:3])
+374 77 c.close()
+375 78 t.join()
+376 79 print(seen)
+377 80 srv.close()
+379 81 show(srv.accept)
+382 82 show(c.recv, 3)
+384 83 s = socket.socket(family)
+387 84 show(s.connect, (host, port))
+391 85 print(errno.errorcode[s.connect_ex((host, port))] in ("ECONNREFUSED", "ECONNABORTED"))
+400 86 s.close()
+f 161 401 30 tcp
+404 89 def udp(family, host):
+418 90 a = socket.socket(family, socket.SOCK_DGRAM)
+421 91 b = socket.socket(family, socket.SOCK_DGRAM)
+424 92 a.bind((host, 0))
+425 93 b.bind((host, 0))
+428 94 print(a.sendto(b"one", b.getsockname()), b.recvfrom(100)[0])
+435 95 print(a.sendto(b"", 0, b.getsockname()), b.recvfrom(100) == (b"", a.getsockname()))
+449 96 a.connect(b.getsockname())
+451 97 a.send(b"three")
+452 98 buf = bytearray(10)
+454 99 print(b.recvfrom_into(buf)[0], bytes(buf), a.getpeername() == b.getsockname())
+463 100 b.settimeout(0.05)
+465 101 show(b.recv, 10)
+468 102 show(b.recvfrom, 10)
+470 103 b.setblocking(False)
+472 104 show(b.recv, 10)
+474 105 print(b.gettimeout(), b.getblocking(), b.timeout)
+476 106 a.close()
+477 107 b.close()
+f 405 478 89 udp
+481 110 def unix():
+505 111 d = tempfile.mkdtemp()
+508 112 path = os.path.join(d, "s")
+513 113 s = socket.socket(socket.AF_UNIX)
+517 114 print(repr(s.getsockname()))
+521 115 s.bind(path)
+522 116 s.listen(1)
+524 117 print(s.getsockname() == path)
+528 118 c = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+532 119 c.connect(path)
+533 120 conn, addr = s.accept()
+536 121 print(repr(addr), c.getpeername() == path)
+541 122 c.sendall(b"x")
+543 123 print(conn.recv(5))
+545 124 r, w = os.pipe()
+548 125 print(socket.send_fds(c, [b"fd", b"s"], [w]))
+553 126 data, fds, flags, _ = socket.recv_fds(conn, 100, 4)
+555 127 print(data, len(fds), flags)
+557 128 os.write(fds[0], b"through")
+561 129 print(os.read(r, 100))
+566 130 for fd in (r, w, fds[0]):
+572 131 os.close(fd)
+575 132 for x in (s, c, conn):
+578 133 x.close()
+581 134 os.unlink(path)
+586 135 with socket.socket(socket.AF_UNIX) as n:
+594 136 show(n.bind, "x" * 200)
+l 590 597
+598 137 n = socket.socket(socket.AF_UNIX)
+602 138 n.bind(b"\0snk-abstract-" + str(os.getpid()).encode())
+608 139 print(n.getsockname()[:14])
+612 140 n.close()
+613 141 os.rmdir(d)
+615 142 a, b = socket.socketpair()
+617 143 a.settimeout(0.02)
+618 144 t0 = time.monotonic()
+620 145 show(a.recv, 1)
+623 146 print(0.015 < time.monotonic() - t0 < 5)
+625 147 a.sendall(b"pair")
+628 148 print(b.recv(10, socket.MSG_PEEK), b.recv(2), b.recv(10), repr(a.family), a.family == 1)
+643 149 print(a.sendmsg([b"ab", bytearray(b"cd")]), b.recvmsg(3), b.recvmsg(10, 100))
+654 150 d2 = b.dup()
+655 151 b.close()
+656 152 d2.sendall(b"dup")
+658 153 print(a.recv(10))
+660 154 fd = d2.detach()
+661 155 print(d2.fileno(), fd >= 0)
+662 156 e = socket.socket(fileno=fd)
+665 157 print(e.family, e.type, e.proto)
+672 158 e.close()
+674 159 print(a.recv(10))
+677 160 show(a.send, b"z")
+680 161 a.close()
+f 482 681 110 unix
+684 164 def bad():
+709 165 s = socket.socket()
+712 166 show(s.bind, "x")
+715 167 show(s.bind, ("127.0.0.1",))
+719 168 show(s.bind, ("127.0.0.1", 70000))
+725 169 show(s.bind, ("127.0.0.1", "1"))
+731 170 show(s.connect, (3, 4))
+736 171 show(s.recv, -1)
+739 172 show(s.send, "text")
+742 173 show(s.settimeout, -1)
+746 174 show(s.settimeout, "a")
+750 175 show(s.getpeername)
+754 176 show(s.getsockopt, 999, 1)
+758 177 show(s.makefile, "a")
+762 178 show(s.makefile, "r", 0)
+765 179 s.close()
+766 180 show(socket.socket, 12345)
+769 181 show(socket.inet_aton, "1.2.3.400")
+g 775
+776 181 show(socket.inet_aton, "1.2.3.400")
+780 182 show(socket.inet_pton, socket.AF_INET, "1.2")
+g 787
+788 182 show(socket.inet_pton, socket.AF_INET, "1.2")
+793 183 show(socket.inet_ntoa, b"123")
+g 799
+800 183 show(socket.inet_ntoa, b"123")
+804 184 show(socket.inet_ntop, 99, b"123")
+g 811
+812 184 show(socket.inet_ntop, 99, b"123")
+816 185 show(socket.htons, 70000)
+g 822
+823 185 show(socket.htons, 70000)
+826 186 show(socket.htons, -1)
+g 832
+833 186 show(socket.htons, -1)
+836 187 show(socket.getservbyname, "nonesuch")
+g 843
+844 187 show(socket.getservbyname, "nonesuch")
+850 188 show(socket.if_nametoindex, "nonesuch")
+g 856
+857 188 show(socket.if_nametoindex, "nonesuch")
+860 189 for args in [("300.1.1.1", 80, 0, 0, 0, socket.AI_NUMERICHOST), ("x", "y", 77)]:
+869 190 try:
+871 191 socket.getaddrinfo(*args)
+g 883
+884 191 socket.getaddrinfo(*args)
+l 870 898
+901 193 print("gaierror", e.args, e.errno == socket.EAI_NONAME, isinstance(e, OSError))
+l 899 910
+f 685 913 164 bad
+920 185 show(socket.htons, 70000)
+932 191 socket.getaddrinfo(*args)
+953 3 import errno
+977 4 import os
+978 5 import socket
+979 6 import tempfile
+981 196 tcp(socket.AF_INET, "127.0.0.1")
+982 197 six = True
+983 198 try:
+986 199 with socket.socket(socket.AF_INET6) as probe:
+996 200 probe.bind(("::1", 0))
+l 990 999
+l 984 1000
+1001 202 six = False
+l 1001 1002
+1003 203 if six:
+1004 204 tcp(socket.AF_INET6, "::1")
+1006 205 udp(socket.AF_INET, "127.0.0.1")
+1007 206 if six:
+1008 207 udp(socket.AF_INET6, "::1")
+1010 208 if os.name == "posix":   # (CPython has no AF_UNIX on Windows)
+1011 209 unix()
+1013 210 bad()
+1015 211 print(socket.getaddrinfo("127.0.0.1", 80, type=socket.SOCK_STREAM))
+1021 212 print(socket.getaddrinfo("::1", "80", 0, socket.SOCK_DGRAM), socket.getaddrinfo(None, 0, socket.AF_INET, 1, 0, socket.AI_PASSIVE))
+1033 213 print(socket.gethostbyname("127.0.0.1"), socket.gethostname() == open("/proc/sys/kernel/hostname").read().strip())
+1052 214 print(socket.getnameinfo(("127.0.0.1", 80), socket.NI_NUMERICHOST | socket.NI_NUMERICSERV))
+1061 215 print(socket.inet_aton("1.2.3.4"), socket.inet_ntoa(b"\1\2\3\4"), socket.inet_pton(socket.AF_INET6, "::1"), socket.inet_ntop(socket.AF_INET6, b"\0" * 15 + b"\2"))
+1073 216 print(socket.htons(1), socket.ntohl(1), socket.getdefaulttimeout(), socket.has_ipv6, socket.timeout is TimeoutError, socket.error is OSError)
+1082 217 print("lo" in [n for _, n in socket.if_nameindex()], socket.if_indextoname(socket.if_nametoindex("lo")))
+1094 218 socket.setdefaulttimeout(3)
+1096 219 s = socket.socket()
+1104 220 print(s.gettimeout(), s.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE), s.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE, 4), s.get_inheritable())
+1121 221 s.set_inheritable(True)
+1124 222 s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, True)
+1129 223 s.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, b"\1\0\0\0\0\0\0\0")
+1136 224 print(s.get_inheritable(), s.getsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY), s.getsockopt(socket.SOL_SOCKET, socket.SO_LINGER, 8))
+1149 225 print(repr(s)[:17], repr(s)[repr(s).index(","):])
+1161 226 s.close()
+f 954 1163 1 <module>
+1167 3 import errno
