@@ -57,10 +57,12 @@ function inside it, and is small: 100 expressions of the typed tree at most, and
 places it is written. A function written out as an argument of such a function, which calls it, is written at those
 calls too. Else it stays a function of Python, whose object and shared variables are made at every call.
 
-A library function that is given such a function, or one by name, is the loop that it is, with the function's body in it:
-`List.iter`, `iteri`, `exists`, `for_all`, `map`, `mapi`, `filter`, `filter_map`, `concat_map`, `fold_left`, `find_opt` and
-`find_map`, and `Option.iter`, `map` and `bind`. It stays a call where a function made in the body is kept and uses what a
-turn binds, in a case's condition, and at a module's level.
+A library function that is given such a function, one by name, or some of a function's arguments (`List.iter (walk env) l`),
+is the loop that it is, with the function's body in it: `List.iter`, `iteri`, `exists`, `for_all`, `map`, `mapi`, `filter`,
+`filteri`, `filter_map`, `concat_map`, `fold_left`, `find_opt`, `find_map`, `find_index`, `partition`, `init`, `iter2` and `map2`,
+`Hashtbl.iter` and `fold`, and `Option.iter`, `map` and `bind`. The arguments given are worked out once, before the first turn.
+It stays a call where a function made in the body is kept and uses what a turn binds, in a case's condition, and at a
+module's level.
 
 What is translated may be compiled with ints of 64 bits that wrap (`--int 64`), which is faster: nothing in `ocaml_rt.py` needs more.
 
