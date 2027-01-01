@@ -39,12 +39,26 @@ let module_ (m : A.module_) : A.module_ =
   Hashtbl.iter (fun n () -> Hashtbl.remove ours n) assigned;
   if Hashtbl.length ours = 0 then m
   else begin
+    (* the type arguments of a class's bases are hints too (class Fn[U](Base[Callable[[U], int]])): [outside f s] is [f s] without them *)
+    let outside f (s : A.stmt) : A.stmt =
+      let kept = Hashtbl.create 4 in
+      let rec bases on (s : A.stmt) : A.stmt = match s.s with
+        | A.ClassDef c -> { s with s = A.ClassDef { c with bases = List.map on c.bases; cbody = List.map (bases on) c.cbody } }
+        | A.FunctionDef f -> { s with s = A.FunctionDef { f with body = List.map (bases on) f.body } }
+        | _ -> W.map_blocks (List.map (bases on)) s in
+      let out (e : A.expr) = match e.desc with
+        | A.Subscript (b, i) -> Hashtbl.replace kept e.loc i; { e with desc = A.Subscript (b, { i with desc = A.Constant A.None_ }) }
+        | _ -> e in
+      let back (e : A.expr) = match e.desc with
+        | A.Subscript (b, { desc = A.Constant A.None_; _ }) when Hashtbl.mem kept e.loc -> { e with desc = A.Subscript (b, Hashtbl.find kept e.loc) }
+        | _ -> e in
+      bases back (f (bases out s)) in
     (* those read as values: outside the hints, which Ctxmgr.map_stmt leaves *)
     let read = Hashtbl.create 8 in
     let rec note (e : A.expr) = match e.desc with
       | A.Name n when Hashtbl.mem ours n -> Hashtbl.replace read n ()
       | _ -> List.iter note (W.children e) in
-    List.iter (fun s -> ignore (Ctxmgr.map_stmt (fun e -> (match e.A.desc with A.Name _ -> note e | _ -> ()); e) s)) m.body;
+    List.iter (fun s -> ignore (outside (Ctxmgr.map_stmt (fun e -> (match e.A.desc with A.Name _ -> note e | _ -> ()); e)) s)) m.body;
     let taken n = Hashtbl.mem read n || (match Hashtbl.find_opt ours n with Some k -> not (List.mem k in_hints) | None -> false) in
     (* dynamic code's own hints import these from collections.abc (Semantic.Dynamic): the program's go by another name *)
     let inner = W.inner_names ~functions:true m.body in
@@ -73,6 +87,8 @@ let module_ (m : A.module_) : A.module_ =
       | A.Tuple xs -> { e with desc = A.Tuple (List.map hint xs) }
       | A.List xs -> { e with desc = A.List (List.map hint xs) }
       | _ -> e in
+    let renamed = Hashtbl.create 4 in
+    Hashtbl.iter (fun n () -> Hashtbl.replace renamed (own_name n) ()) read;
     let ho = Option.map hint in
     let arg (a : A.arg) = { a with annotation = ho a.annotation } in
     let rec hints (s : A.stmt) : A.stmt = match s.s with
@@ -82,12 +98,11 @@ let module_ (m : A.module_) : A.module_ =
                              kwonlyargs = List.map arg a.kwonlyargs; kwarg = Option.map arg a.kwarg } in
         { s with s = A.FunctionDef { f with fargs; returns = ho f.returns; body = List.map hints f.body } }
       | A.ClassDef c ->
-        let base (b : A.expr) = match b.desc with A.Subscript (({ desc = A.Name n; _ } as b), _) when Hashtbl.mem read n -> b | _ -> b in
+        let base (b : A.expr) = match b.desc with A.Subscript (({ desc = A.Name n; _ } as b), _) when Hashtbl.mem read n || Hashtbl.mem renamed n -> b
+                                            | A.Subscript (x, i) -> { b with desc = A.Subscript (x, hint i) } | _ -> b in
         { s with s = A.ClassDef { c with bases = List.map base c.bases; cbody = List.map hints c.cbody } }
       | A.AnnAssign (t, h, v, simple) -> { s with s = A.AnnAssign (t, hint h, v, simple) }
       | _ -> W.map_blocks (List.map hints) s in
-    let renamed = Hashtbl.create 4 in
-    Hashtbl.iter (fun n () -> Hashtbl.replace renamed (own_name n) ()) read;
     let is_ours (e : A.expr) = match e.desc with A.Name n -> Hashtbl.mem read n || Hashtbl.mem renamed n | _ -> false in
     let expr (e : A.expr) = match e.desc with
       | A.Call (({ desc = A.Name "isinstance"; _ } as f), ([ _; p ] as args), [])
@@ -95,7 +110,7 @@ let module_ (m : A.module_) : A.module_ =
         { e with desc = A.Call ({ f with desc = A.Name Dyn_protocols.instance }, args, []) }
       | A.Name n when own_name n <> n -> { e with desc = A.Name (own_name n) }
       | _ -> e in
-    let put = List.concat_map (fun s -> imports (hints (Ctxmgr.map_stmt expr s))) in
+    let put = List.concat_map (fun s -> imports (hints (outside (Ctxmgr.map_stmt expr) s))) in
     let body = put m.body in
     let rec at_top = function
       | ({ A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as s) :: rest -> s :: at_top rest

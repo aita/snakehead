@@ -92,7 +92,7 @@ def check(snakehead: str, source: str) -> list[str]:
             dirs = [Path(tmp, " ".join(command) + side) for side in (" source", " json")]
             results = []
             of, its_hir = source, path
-            if command[0] == "build" and re.search(r"\b__file__\b", Path(source).read_text(encoding="utf-8")):
+            if command[0] == "build" and Path(source).is_file() and re.search(r"\b__file__\b", Path(source).read_text(encoding="utf-8")):
                 # an image is built to be moved and finds __file__ when it runs, which the HIR of emit, a program
                 # in its source tree, has as this machine's path: compared with a text in its place
                 copy = Path(tmp, "without_file")
