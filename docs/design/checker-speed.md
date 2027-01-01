@@ -9,18 +9,29 @@
 
 ## 今の比
 
-`claude/05-selfhost-front` 2cf5a3166 を取り込んだ版。`tests/cases` と `tests/rejects` の 2,923 本、答えの違いは全ての版で 0。
-CPU 時間 (user + sys)、`SNAKEHEAD_GC_PACE=8`、3 並列、4 コアの共有機で 1 回ずつ。同じ版でも 3% ほど動く。
+`tests/cases` と `tests/rejects` の 2,923 本。答え (標準出力、標準エラー、終了コード) の違いは 0。CPU 時間 (user + sys)、`SNAKEHEAD_GC_PACE=8`、
+3 並列、4 コアの共有機で 1 回ずつ。同じ版でも 3% ほど動く。区分は OCaml 版の時間による。
 
-| 版 | 合計 | 20 ms 未満 | 20〜100 ms | 100〜500 ms | 500 ms 超 |
-|---|---:|---:|---:|---:|---:|
-| 取り込んだだけ | 1.35 | 0.93 | 1.32 | 1.52 | 1.38 |
-| `--int 64` と、関数をループに開く翻訳 | 1.26 | 0.85 | 1.19 | 1.37 | 1.33 |
+| 版 | 合計 | 20 ms 未満 | 20〜100 ms | 100〜500 ms | 500 ms 超 | 1.1 倍以内 |
+|---|---:|---:|---:|---:|---:|---:|
+| `--int 64` と、関数をループに開く翻訳 (引き継いだ版) | 1.26 | 0.85 | 1.19 | 1.37 | 1.33 | 2,131 本 |
+| 残りの関数も開き、割り込みの検査なし、PGO と BOLT | 1.09 | 0.78 | 0.94 | 1.23 | 1.14 | 2,436 本 |
 
-(区分は OCaml 版の時間による。) 下の版で OCaml 以下の時間のものは 1,814 本、1.1 倍以内は 2,131 本。500 ms を超える 54 本で 1.1 倍以内は
-2 本だけである。プログラム `std_re_assertions` の命令数は、OCaml 31.5 億に対し 47.9 億、`--int 64` で 43.1 億、ループに開いて 39.5 億 (1.25 倍)。
+差の大きい 16 本 (下の表) の合計では、手を 1 つずつ足して次のようになる。上の 4 行は 2 回の最小を 15 本 (`dynamic_program_template` を除く)、
+下の 2 行は別の時に 3 回の最小を 16 本で。
 
-## 差の内訳
+| 版 | 16 本の合計 | 最悪 |
+|---|---:|---:|
+| 引き継いだ版 | 1.36 | 1.65 |
+| 部分適用、`Hashtbl.iter` などもループに開く | 1.31 | 1.63 |
+| PGO | 1.21 | 1.48 |
+| PGO と BOLT | 1.19 | 1.46 |
+| PGO と BOLT (16 本) | 1.20 | 1.42 |
+| さらに `--no-interrupt-checks`、学習を 411 本に (16 本) | 1.17 | 1.38 |
+
+学習に使ったプログラムは、16 本と、OCaml で遅い 45 本を含まない。1.1 倍以内は 16 本中 3 本。
+
+## 差の内訳 (引き継いだ版)
 
 差の大きい 16 本。ミリ秒。時間は 4 回の最小、内訳は 1 ms ごとの標本の割合を掛けたもの。「OCaml → 翻訳版」。
 
@@ -51,15 +62,30 @@ CPU 時間 (user + sys)、`SNAKEHEAD_GC_PACE=8`、3 並列、4 コアの共有�
 
 差 15.7 秒のうち、検査器とリストが +13.2 秒、確保が +3.8 秒、表と集合が +1.5 秒、その他が +1.7 秒。GC は −0.6 秒、文字列と比較は −3.7 秒で、翻訳版の方が速い。
 
+## 残りは命令キャッシュ
+
+`std_re_names` を callgrind で模擬した数 (L1 命令 32 KB、L1 データ 48 KB、L2 2 MB。単位は百万):
+
+| 版 | 命令 | L1 命令のミス | L1 データのミス | L2 のミス |
+|---|---:|---:|---:|---:|
+| OCaml | 3,212 | 11.5 | 27.0 | 18.9 |
+| PGO | 3,429 | 39.7 | 28.3 | 17.0 |
+| PGO と BOLT | 3,410 | 35.7 | 28.1 | 16.8 |
+| 割り込みの検査なし、PGO と BOLT | 3,320 | 32.7 | 28.3 | 16.8 |
+
+命令の数とデータのミスはもう OCaml と同じ水準で、命令キャッシュのミスだけが 3 倍ある。1 回 14 周期とすると時間の 1 割ほどになる。
+BOLT の並べ方 (hfsort+、cdsort) や学習の集合を変えても、ミスは 32〜33 のまま動かない。減らすには、よく走るコードを小さくする。
+
+- 効かなかったもの: ThinLTO を PGO に足す (1%、雑音の内)、BOLT の `-hugify`、`-plt=hot`、`-indirect-call-promotion`。
+- 影のスタックを減らすこと (`claude/05-caller-roots`) はコードも小さくする。
+
 ## 届くか
 
-- **GC をこれ以上速くしても足りない。** GC は既に OCaml と同じ水準で、全部なくしても 16 本の合計は 1.23 倍。ただし間隔 8 はメモリを使う (最大で OCaml の 4〜6 倍)。
-- 確保を OCaml と同じにできれば 1.27 倍。両方を合わせると 1.1 倍台に入るが、どちらも上限の数字である。
-- 測った手では PGO が 7〜9% (以前の版)。[調査](https://github.com/aita/snakehead/blob/claude/05-checker-speed-study/docs/design/checker-speed-study.md) では PGO + BOLT が 12%、
-  深さの数えと割り込みの検査をやめて 6.5%、影のスタックを全部外して命令の 15%。
-- 掛け算の見積もり (測っていない): PGO + BOLT で全体は 1.26 → 約 1.11 倍、上の 16 本は 1.36 → 約 1.20 倍。さらに深さの数えと割り込みの検査をやめて
-  16 本は約 1.12 倍。影のスタックも外すと 1.0 倍前後。
-- **見立て: 合計の 1.1 倍前後は今の決定のままで届きうるが、代表それぞれの 1.1 倍以内には、仕様 4.3 (深さ) か exact GC の決定のどちらかに触れる見込みが高い。**
+合計はほぼ届いた。代表それぞれの 1.1 倍以内には、まだ 1 割前後足りないものが多い (`dynamic_re_*`、`dynamic_flow_*`、`dynamic_xml_*`)。
+
+- **GC**: 間隔 8 でも時間の約 1 割。メモリは OCaml の 4〜6 倍。`claude/05-short-lived` の担当。
+- **確保**: 1 個 30 命令ほど (OCaml は 4)。速い道で退避レジスタを 3 つ積んでいる (遅い道のため)。同じ担当の範囲。
+- **深さの数え** (仕様 4.3) と、影のスタックの保守的な走査は、所有者の決定なしに変えない。
 
 ## `--int 64` で答えが変わらない理由
 
@@ -77,27 +103,26 @@ OCaml と違う値になりうるのは、63 ビットに入らない float の 
 
 1. `tools/self_host.py` の `translate` と同じ呼び方で、`syntax h1 hir semantic host` と `check_q` を翻訳する。`snk_os` は `.hpp`、`.cpp`、`.snkstub` を使い、
    `snakehead.build` を置く。入口は `threading` を使わず `sys.setrecursionlimit(1_000_000)` だけにしたもの。
-2. `snakehead emit cpp --int 64 --cpython-may-diff-warnings=off`、`ulimit -s unlimited` で。1 コアで 7 分、C++ は 85 MB、206 個。
-3. 各 `.cpp` を clang 18 で `-O2 -fno-exceptions -fno-rtti -fbracket-depth=65536 -mllvm -enable-tail-merge=false -DSNAKEHEAD_NO_MODULES -DSNAKEHEAD_INT_BITS=64`。
-   ランタイムは `build --release --int 64` のもの (ThinLTO)。4 コアで 7 分。機械語は 32.5 MB (`--int big` でループに開かない版は 37.3 MB)。
-4. 走らせるときは `SNAKEHEAD_GC_PACE=8`。時間は共有機で大きく動くので、命令数 (callgrind) も見る。
+2. `snakehead emit cpp --int 64 --cpython-may-diff-warnings=off`、`ulimit -s unlimited` で。1 コアで 7 分、C++ は 109 MB、205 個。
+3. 各 `.cpp` を clang 18 の `-O2` で、フラグは `snakehead build --release --no-debug --separate-methods` が渡すもの (小さいプログラムのビルドで、
+   `clang++` の代わりの小さいスクリプトに書き出させた)。4 コアで 8〜12 分。
+4. PGO: `-fprofile-generate` で作り、学習の集合を走らせ、`-fprofile-use` で作る。BOLT: `-Wl,--emit-relocs` でリンクし、
+   `llvm-bolt -instrument` の版を同じ集合で走らせる。フラグは `Toolchain.lay_out` にある。1 つのプログラムなら
+   `snakehead build --bolt FILE -- ARGS` が全部をする。
+5. 走らせるときは `SNAKEHEAD_GC_PACE=8`、`ulimit -s unlimited`。時間は共有機で大きく動くので、命令数とキャッシュのミス (callgrind の `--cache-sim=yes`) も見る。
+
+`--no-interrupt-checks` は翻訳したコンパイラでは使える (入口が `snk_os::run`)。Ctrl-C はすぐプロセスを終える (OCaml と同じ)。Windows では
+まだ効かなくなるので使わない。
 
 ## 次にすること
 
-1. PGO と BOLT。学習に使うプログラムと、比べるプログラムを分ける。
-2. 残った関数: `hashtbl_iter` と `hashtbl_fold`、`list_init`、`list_partition`、`list_map2` など。今は関数として渡す。クロージャが
-   ループの変数を後まで使うとき (`keeps_bound`) も開かない。モジュールの一番上の式も開かない。
-3. 確保: 1 個 20 命令ほど (OCaml は 4)。GC の担当の `claude/05-short-lived` と合わせる。入ったら、こちらの「連なりからの確保」は外す。
-4. option を `tuple[T] | None` で書く案は試していない。表引きの後だけは速いという測定がある。
-5. polypact を aita/polypact の b60068aa に上げる。`main.ml` の `grown_in_place` のうちリストの分が要らなくなる。64 ビットを超える定数の分は残る。
-6. `claude/05-codesize` の `live_needed` (0b6050fe と a6f0a522 を一緒に) は取り込んでいない。
-
-深さの数え (仕様 4.3) と、影のスタックの保守的な走査は、変える前に所有者に知らせる。
+1. よく走るコードを小さくする (上)。
+2. 学習の仕方を `tools/self_host.py` に入れる。`--bolt` の学習は 1 回の実行なので、1 回で多くのプログラムを調べる引数が要る。
+3. まだ開かない呼び出し: 場合の条件の中、モジュールの一番上、作った関数が後まで残るもの、`List.sort` など比べる関数を取るもの。
+4. `claude/05-codesize` の `live_needed` (0b6050fe と a6f0a522 を一緒に) は取り込んでいない。コードが小さくなるなら 1 に効く。
 
 ## 試験したもの、していないもの
 
-取り込みの後に通ったもの: `runtime_test.py`、`runtime/tests/gc` 143 本 (通常、ASan と UBSan、TSan)、
-`python_of_ocaml_test.py --compiled`、検査器の 2,923 本、corpus の 20 分の 1 と stress の 40 分の 1。取り込みの前の 6a754c6d では、corpus の stress を 20 分の 10 まで。
-**golden は 16 ファイルが食い違う** (`_dyn_enums_http`、`_dyn_enums_snakehead_sockets`): 複数のプログラムが共有する生成モジュールの内容が、プログラムによって違う
-(`py::box(this)` の後の `SNK_GC_WITH`)。取り込み元の 2cf5a3166 でも同じ数だけ食い違う。原因は未調査。
-**していないもの**: 取り込みの後の corpus の全体、`vm_test`、gc-mini の試験、CI、MSVC、WebAssembly。ループに開く翻訳で `self_host.py` の全体 (driver と cli) を作ること。
+05-next (4a6f35cf) を取り込んだ後に通ったもの: golden、`python_of_ocaml_test.py --compiled`、`parser_port_test.py`、`cli_test.py`、`runtime_test.py`、
+corpus の 40 分の 1 と stress の 80 分の 1、検査器の 2,923 本。
+**していないもの**: corpus の全体、`vm_test`、gc-mini の試験、CI、MSVC、WebAssembly、`self_host.py` の全体 (driver と cli) を作ること。

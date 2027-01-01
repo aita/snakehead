@@ -98,7 +98,7 @@ it does what any build does, faster. Over are-we-fast-yet's 14 programs a run ta
   use or made it slower, so Snakehead has none of its own to give.
 - **`--bolt`** (Linux) does all of that and then lets LLVM's BOLT lay out the executable: the program runs a second time, and the blocks
   and functions that ran often are put together, what never ran apart. It is for a program of much code: the compiler's
-  checker compiled from Python (30 MB) takes 4% less time than with `--pgo` alone, a small program the same. It needs `llvm-bolt`
+  checker compiled from Python (30 MB) takes 2 to 4% less time than with `--pgo` alone, a small program the same. It needs `llvm-bolt`
   and `merge-fdata`, in Debian's and Ubuntu's package `bolt-<version>`. Do not `strip` the result: a build with `--no-debug` has no symbols
   already, and strip may leave a file that does not run.
 - clang only, with `llvm-profdata` and clang's profiling library beside it: on Debian and Ubuntu the packages `llvm` and
