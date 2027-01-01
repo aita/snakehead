@@ -177,9 +177,11 @@ size (`2**40 - 1`; `7 // 2` is `3`). A name is never one, whatever it was given:
   *value* `n`: an operation is not a place.
 - **Exact or refused.** The constant must be a float exactly (every int up to `2**53`, and those above that are); `x: float = 2**53 + 1` fails the build. A float never shows other digits than were written.
 - **The other way is an error**: `n: int = 2.0`, though Go allows it; Python's `2.0` is a float that somebody wrote.
-- **An int value for a `float`** (`x: float = n`, `area(len(xs))`, a `list[int]` for a `list[float]`): the build fails and says `float(n)`. **A bool for an `int`** (`n: int = flag`, `count(ok)`, `True` itself):
+- **[Decided]** (2027-01-01, in place of the two lines below and of what section 8 says: 「暗黙な型変換の禁止はpedanticオプションに移す」) **An int value for a `float`, and a bool for an `int`, are converted; with `pedantic` they fail
+  the build.** What else the owner means by it is being asked. Proposed: as `pedantic` is of the build, a border converts as the program runs with it too, so that no result hangs on the option.
+- **Before that**: **an int value for a `float`** (`x: float = n`, `area(len(xs))`, a `list[int]` for a `list[float]`): the build fails and says `float(n)`. **A bool for an `int`** (`n: int = flag`, `count(ok)`, `True` itself):
   the build fails and says `int(flag)`. `n + flag` and `sum(flags)` are operations and stay. An int for a `bool`: fails, as today.
-- **At a border** (section 8), where the value comes as the program runs: an int given to a `snakehead` `float`, or a bool to an `int`, is a `TypeError`, as any misfit is. There is no literal there, with one exception:
+- **At a border** (section 8), where the value comes as the program runs: an int given to a `snakehead` `float`, or a bool to an `int`, was to be a `TypeError`, and is converted since the line of 2027-01-01. There is no literal there, with one exception:
 - **[Decided] A literal that a `python` caller gives to a `snakehead` `float` parameter** is converted to a `float`, where the compiler knows the callee: `geometry.area(2)` at a `python` prompt passes `2.0`. This is an
   exception to line 10's 「互換は 0 のまま」. An int *value* (`n = 2; area(n)`) stays a `TypeError`.
 - **What is seen.** `x: float = 0; print(x)` prints `0.0` in `snakehead` and `0` in CPython and in `python`. That is this rule's meaning and the `snakehead` mode's one listed difference in what this note
@@ -213,8 +215,7 @@ check.**
 | the same, compiled as `snakehead` with what the program gives out before it (`app.exports`, check-cache.md, 8) | known to the **plug-in's** build | a misfit fails that build. **[Decided]** for 0.5 that is all: the errors are found, the calls stay as they are. Later (section 13): the image carries the digest of each name it uses, and a name that differs is an `ImportError` |
 | a host | the C++ types of the glue | a misfit fails the C++ build |
 
-- **[Decided]** (2027-01-01) **Until 0.6 an int that comes to a `float`, and a bool that comes to an `int`, are converted at this border**, as inside `snakehead` code, whose own rule (section 6) is for 0.6.
-  From 0.6 on both are misfits; an integer literal still takes the type of its place.
+- **[Decided]** (2027-01-01) **An int that comes to a `float`, and a bool that comes to an `int`, are converted at this border**, as inside `snakehead` code (section 6): no `TypeError`.
 - **Into a `python` module** nothing is ever tested, from wherever.
 - **A call from `snakehead` code into a `python` module**: the result has the type of the callee's hint and is tested as it comes back, since nothing inside that module held it to the hint; without a hint it
   is an `Any`, which `snakehead` code narrows.
