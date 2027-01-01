@@ -1,5 +1,5 @@
 // A host API as a header (hand-written host code, not generated): the counter
-// test's host. `snakehead stubgen` (counter.snkstub) describes it as counter.pyi;
+// test's host. `snakehead stubgen` (counter_stub.py) describes it as counter.pyi;
 // counter.py is its CPython twin.
 #pragma once
 

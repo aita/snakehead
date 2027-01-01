@@ -1,6 +1,6 @@
 # The Snakehead compiler (OCaml)
 
-The compiler of the specification (`SPEC.md`): Python, with or without type hints, to a header and a source per Python module (or, with `--cxx-modules`, one
+The compiler of the specification (`SPEC.md`): Python, with or without type hints, to a header and a source per Python module (or, with `cxx-modules = true`, one
 C++20 module per module), against the runtime in `runtime/`. Experimental, like the rest of
 Snakehead.
 
@@ -85,7 +85,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Exceptions | built in part | [docs/design/exceptions.md](docs/design/exceptions.md) |
 | Integers | built in part | [docs/design/integers.md](docs/design/integers.md) |
 | Integers: where the work stands | built | [docs/design/integers-status.md](docs/design/integers-status.md) |
-| The size of `int` as an option: `--int big`, `native`, `64`, `32` | built | [docs/design/int-size.md](docs/design/int-size.md) |
+| The size of `int` as an option: `int = "big"`, `native`, `64`, `32` | built | [docs/design/int-size.md](docs/design/int-size.md) |
 | Relations between values: the prover behind index checks, ranges and claims | built | [docs/design/relations.md](docs/design/relations.md) |
 | Ranges of ints over the whole program | built in part | [docs/design/program-ranges.md](docs/design/program-ranges.md) |
 | Build speed | built in part | [docs/design/build-speed.md](docs/design/build-speed.md) |

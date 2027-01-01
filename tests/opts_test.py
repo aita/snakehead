@@ -35,7 +35,7 @@ def main() -> int:
     failed = 0
 
     def check(file: Path, *options: str, no_opt: str = "") -> tuple[int, str]:
-        r = subprocess.run([str(args.snakehead), "check", "-X", "no-ast-compare", "--cpython-may-diff-warnings=off", *options, str(file)],
+        r = subprocess.run([str(args.snakehead), "check", "-X", "no-ast-compare", '--config=lints.cpython-may-diff="off"', *options, str(file)],
                            capture_output=True, text=True, env={**os.environ, "SNAKEHEAD_NO_OPT": no_opt, "SNAKEHEAD_INLINE": "1" if file.name == "inline.py" else "0"})
         lines = (r.stdout + r.stderr).splitlines()
         return r.returncode, "".join(line + "\n" for line in lines if not line.endswith(": ok"))

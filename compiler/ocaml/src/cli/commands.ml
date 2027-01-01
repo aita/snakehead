@@ -12,53 +12,52 @@ type command = {
   sources : bool;  (* whether it takes these: all that the comment at a file's top may say *)
 }
 
-(* What the comment at a file's top may say of a program, but for the form that `build` gives it *)
+(* What the comment at a file's top may say of a program and the command line too, but for the form that `build` gives it *)
 let form = [ "vm"; "native"; "standalone"; "target"; "lib" ]
 let source_options =
   List.filter_map (fun (o : O.t) -> match o.scope with
-      | (O.Of_module | O.Meaning | O.Build) when not (List.mem o.name form) -> Some o.name
+      | (O.Of_module | O.Meaning | O.Build) when not (List.mem o.name form) && O.as_config o.name None = None -> Some o.name
       | _ -> None) O.table
 
 (* How C++ is compiled, for the commands that do *)
-let compiling = [ "cc"; "release"; "dev"; "size"; "cpu"; "debug"; "debug-checks"; "jobs"; "explain"; "build-dir" ]
-let reading = [ "bin"; "project"; "runtime"; "record"; "no-opt"; "no-relations" ]
+let compiling = [ "cc"; "profile"; "release"; "jobs"; "build-dir" ]
+let reading = [ "bin"; "manifest-path"; "config"; "runtime"; "record"; "no-opt"; "no-relations" ]
 
 let table = [
   { name = "run"; args = "FILE [-- ARGS]"; summary = "run a program, on the VM or with --native compiled to C++"; sources = true;
     about = "The program runs on Snakehead's register VM, which starts at once and needs no C++ compiler.\n\
              With --native it is compiled to C++ first: give --release too where speed is measured.\n\
              What the VM cannot run is an error that says so; it is never compiled to C++ unasked.\n";
-    takes = [ "vm"; "native"; "target"; "shvm"; "pgo-generate"; "no-interrupt-checks"; "timings"; "from-hir" ] @ compiling @ reading };
+    takes = [ "vm"; "native"; "target"; "pgo-generate"; "timings"; "from-hir" ] @ compiling @ reading };
   { name = "build"; args = "FILE"; summary = "compile a program to an executable, or to another form"; sources = true;
     about = "Prints where the result is: in DIR/<compiler>-<system>-<profile>/ (--build-dir DIR, default build), or\n\
              where -o says. Without --vm or --target=wasm it is an executable compiled from C++.\n\
              A second build compiles only what changed. `build --pgo FILE -- ARGS` runs the program with ARGS.\n";
-    takes = [ "o"; "vm"; "native"; "standalone"; "target"; "lib"; "pack"; "pgo"; "pgo-generate"; "shvm"; "no-interrupt-checks"; "timings"; "from-hir"; "uses"; "host-glue"; "for-tests"; "against" ] @ compiling @ reading };
+    takes = [ "o"; "vm"; "native"; "standalone"; "target"; "lib"; "pack"; "pgo"; "pgo-generate"; "timings"; "from-hir"; "uses"; "host-glue"; "for-tests"; "against" ] @ compiling @ reading };
   { name = "check"; args = "FILE"; summary = "report what would not compile; build nothing"; sources = true;
     about = "A program that has not changed since its last check is not checked again: what was said is said again.\n";
     takes = [ "report"; "target"; "native-bits"; "certificates"; "write-record"; "emit-annotated"; "ast-compare"; "no-ast-compare" ] @ reading };
   { name = "test"; args = "FILE [TESTS...]"; summary = "run a program's tests, on the VM or with --native against its C++"; sources = true;
     about = "TESTS are the functions test* of the files test_*.py and *_test.py: those named (a file, a directory, or\n\
              FILE.py::NAME), or all beside FILE and below. Tests run on the VM; with --native they test the program\n\
-             compiled to C++, by default with --release, as it is shipped (--dev builds faster).\n\
+             compiled to C++, by default optimised, as it is shipped (--profile dev builds faster).\n\
              One process runs all the files, as with pytest.\n";
-    takes = [ "vm"; "native"; "k"; "x"; "each-file"; "continue-on-collection-errors"; "shvm" ] @ compiling @ reading };
+    takes = [ "vm"; "native"; "k"; "x" ] @ compiling @ reading };
   { name = "repl"; args = "[FILE [-- ARGS]]"; summary = "the prompt, after FILE has run if one is given"; sources = false;
     about = "Each chunk typed is compiled here and runs on the VM. %reload MODULE loads a changed module again.\n\
              What is typed is dynamic code (names without a hint take anything), or with --typed a typed module.\n";
-    takes = [ "typed"; "device"; "shvm"; "gc"; "c-libs"; "int"; "dynamic"; "pedantic" ] @ reading
-            @ List.map (fun (k : Syntax.Diag.kind) -> k.name ^ "-warnings") Syntax.Diag.kinds };
+    takes = [ "typed"; "device"; "dynamic"; "pedantic" ] @ reading };
   { name = "fmt"; args = "FILE..."; summary = "format files in place, as ruff format does"; sources = false;
     about = "--check and --diff change nothing, and exit with 1 where a file would change.\n";
     takes = [ "check"; "diff" ] };
   { name = "annotate"; args = "FILE..."; summary = "write the inferred type hints into the source"; sources = false;
     about = "The record of the hints written is snakehead.hints beside the project file.\n\
              --check and --diff change nothing, and exit with 1 where a file lacks hints.\n";
-    takes = [ "check"; "diff"; "dynamic"; "project"; "record" ] };
-  { name = "stubgen"; args = "[FILE.snkstub ...]"; summary = "write the stubs (.pyi) of a C++ host's API"; sources = false;
+    takes = [ "check"; "diff"; "dynamic"; "manifest-path"; "config"; "record" ] };
+  { name = "stubgen"; args = "[NAME_stub.py ...]"; summary = "write the stubs (.pyi) of a C++ host's API"; sources = false;
     about = "Without files: those of stubs in [host] of snakehead.toml. --check writes nothing, and exits with 1 where a\n\
              stub is out of date.\n";
-    takes = [ "check"; "project"; "runtime"; "cc"; "build-dir" ] };
+    takes = [ "check"; "manifest-path"; "config"; "runtime"; "cc"; "build-dir" ] };
   { name = "symbolize"; args = "PROG.js [REPORT]"; summary = "name the lines in an error report of a WebAssembly build"; sources = false;
     about = "REPORT is a file, or the standard input: a report printed where `snakehead run` did not run the program.\n"; takes = [] };
   { name = "merge-pgo"; args = "FILE..."; summary = "join the PGO data of several runs into one file"; sources = false;
@@ -72,18 +71,20 @@ let table = [
              the packages and modules NAME whole, each of their functions, called or not: without a name all on\n\
              the project's paths.\n\
              With names it does that and the library's C++ alone. It exits with 1 where one of them has errors.\n";
-    takes = [ "o"; "objects"; "gc"; "cc"; "debug"; "debug-checks"; "jobs"; "library-cpp"; "unit"; "pedantic" ] @ reading
-            @ List.map (fun (k : Syntax.Diag.kind) -> k.name ^ "-warnings") Syntax.Diag.kinds };
+    takes = [ "o"; "objects"; "cc"; "jobs"; "library-cpp"; "unit"; "pedantic" ] @ reading };
   { name = "emit"; args = "cpp|hir|ast FILE"; summary = "write what the compiler makes on the way: C++, HIR, syntax tree"; sources = true;
     about = "cpp: the C++, the entry point and the source map, into the directory -o DIR (default .).\n\
              hir: the checked program as JSON (docs/design/hir-json.md), to -o PATH or the standard output.\n\
              ast: the normalised syntax tree, to the standard output; it takes no options.\n";
-    takes = [ "o"; "size"; "target"; "explain"; "value-classes"; "native-bits"; "dump-cpp-tree"; "from-hir"; "analyse" ] @ reading };
+    takes = [ "o"; "target"; "value-classes"; "native-bits"; "dump-cpp-tree"; "from-hir"; "analyse" ] @ reading };
 ]
 
 let find name = List.find_opt (fun c -> c.name = name) table
 
-let accepts c option = List.mem option c.takes || (c.sources && List.mem option source_options)
+(* What every command takes *)
+let common = [ "verbose"; "quiet"; "color" ]
+
+let accepts c option = List.mem option common || List.mem option c.takes || (c.sources && List.mem option source_options)
 
 (* The commands that take an option, for the error of one that does not *)
 let of_option option = List.filter_map (fun c -> if accepts c option then Some c.name else None) table
@@ -116,46 +117,40 @@ let options = [
      relations  each proof about an index, a divisor or a shift\n\
      types      the types that inference found\n\
      options    each option that is not the default, and where it is from");
-  ("release", "--release", "optimised: for what is shipped, and wherever time is measured");
-  ("dev", "--dev", "not optimised, quick to build: the default, but for test --native");
-  ("size", "--size=small|normal", "small: a release for size before speed");
-  ("cpu", "--cpu NAME", "a release that uses all instructions of this processor (x86-64-v3, native);\nbaseline: any of the target's, the default");
+  ("profile", "--profile NAME", "how it is optimised: dev (the default), release, test, or a\n[profile.NAME] of the project file");
+  ("release", "--release", "--profile release, optimised: for what is shipped, and for measuring time");
   ("pgo", "--pgo", "a release optimised by a run of the program with the arguments after --");
   ("pgo-generate", "--pgo-generate[=PATH]", "run: also write to PATH what types came to each place of the source, on\nthe VM; for you to read: the compiler does not use it yet\nbuild --vm: also write IMAGE.places, which snakehead merge-pgo needs");
   ("cc", "--cc NAME[=PATH]", "the C++ compiler: clang (the default), gcc or msvc");
-  ("static-cxx", "--static-cxx", "link the C++ standard library into the program");
-  ("separate-methods", "--separate-methods", "a release without link-time optimisation compiles each method once: faster\nto build");
-  ("c-libs", "--c-libs=MODE", "the C libraries of standard modules (zlib): auto (the system's, else from\nsource; the default), system, static or source");
-  ("cxx-modules", "--cxx-modules[=off]", "write C++20 modules, not headers and sources");
-  ("gc", "--gc mini|incremental|default", "the collector (docs/memory.md)");
-  ("debug", "--debug=full|lines|none", "the debug information of the C++: all, the lines alone, or none;\nthe default is full, but lines for a release");
-  ("debug-checks", "--debug-checks", "the runtime's checks in a release too");
-  ("no-interrupt-checks", "--no-interrupt-checks", "under a host: a running script cannot be interrupted, for what is shipped");
-  ("shvm", "--shvm PATH", "the VM to use, which may be another system's for --standalone; default\nSNAKEHEAD_SHVM, or one built once");
   ("device", "--device CMD", "the machine that runs what is typed: a command that speaks shvm --repl's\nprotocol");
   ("typed", "--typed", "what is typed is checked as a typed module");
   ("k", "-k EXPR", "the tests whose names match (\"cart and not slow\")");
   ("x", "-x", "stop at the first failure");
-  ("each-file", "--each-file", "a process for each test file");
-  ("continue-on-collection-errors", "--continue-on-collection-errors", "run the other files' tests where one raises as it is imported");
   ("check", "--check", "change nothing; list the files that would change");
   ("diff", "--diff", "change nothing; print the change");
-  ("int", "--int big|native|64|32", "the size of int: Python's (big, the default), or so many bits that wrap;\nnative is the target's. Compiled C++ only");
-  ("threads", "--threads=racy", "no locks: for a program that synchronises its threads itself");
-  ("hash-seed", "--hash-seed N", "the seed of the hashes, 0 to 4294967295, for sets in one order");
   ("dynamic", "--dynamic[=NAME,...]", "the program's modules, or those named, are dynamic code");
-  ("open-exports", "--open-exports[=NAME,...]", "what loaded modules put in the containers of the registered modules is not\nheld to their hints");
   ("pedantic", "--pedantic[=off]", "code that is likely broken is an error");
-  ("cpython-diff-warnings", "--TAG-warnings=error|warn|off", "one kind of warning: " ^ String.concat ", " (List.filteri (fun i _ -> i < 3) Syntax.Diag.tag_names)
-      ^ ",\n" ^ String.concat ", " (List.filteri (fun i _ -> i >= 3) Syntax.Diag.tag_names));
-  ("explain", "--explain", "print each file compiled again");
+  ("verbose", "-v, --verbose", "print also each file compiled again");
+  ("quiet", "-q, --quiet", "print the errors and warnings alone: no notes, and not where the result is");
+  ("color", "--color WHEN", "colours in errors: auto (in a terminal; the default), always or never");
   ("timings", "--timings", "print the seconds of each stage; <program>.timings.json has the parts");
   ("objects", "--objects", "compile the library's C++ too, for --cc's compiler");
   ("jobs", "-j N, --jobs N", "compiles at a time (default SNAKEHEAD_JOBS, or the number of cores)");
   ("build-dir", "--build-dir DIR", "where compiled files are kept between builds (default build)");
   ("bin", "--bin NAME", "the program that [bin.NAME] of the project file names, for FILE");
-  ("project", "--project FILE", "the project file (default: snakehead.toml, or a pyproject.toml with\n[tool.snakehead], found upward from FILE)");
-  ("runtime", "--runtime DIR", "the snakehead runtime (default: found from the executable)");
+  ("config", "--config KEY=VALUE", "a setting of the project file for this once, as in TOML: build.int=64,\n'build.gc=\"mini\"'");
+  ("manifest-path", "--manifest-path FILE", "the project file (default: snakehead.toml, or a pyproject.toml with\n[tool.snakehead], found upward from FILE)");
+]
+
+(* ... under these headings *)
+let headings = [
+  ("What is made", [ "vm"; "native"; "standalone"; "target"; "lib"; "against"; "pack"; "o" ]);
+  ("How it is optimised", [ "profile"; "release"; "pgo"; "pgo-generate" ]);
+  ("What the program is", [ "dynamic"; "pedantic"; "typed" ]);
+  ("Which tests", [ "k"; "x" ]);
+  ("The work", [ "check"; "diff"; "cc"; "objects"; "jobs"; "build-dir"; "device" ]);
+  ("What is printed", [ "report"; "verbose"; "quiet"; "timings"; "color" ]);
+  ("The project file", [ "bin"; "config"; "manifest-path" ]);
 ]
 
 (* -X's: for work on the compiler and its tests *)
@@ -180,6 +175,8 @@ let internal = [
   ("library-cpp=KIND", "prebuild: the library's C++ of one kind alone, into -o DIR");
   ("unit", "prebuild: the check of one NAME, in this process");
   ("emit-annotated", "check: print FILE with the inferred hints written in");
+  ("runtime=DIR", "the snakehead runtime (default: found from the executable)");
+  ("threads-always", "every program built as one that imports threading");
   ("record=FILE", "the record of hints written by inference");
   ("write-record=FILE", "check: write that record");
 ]
@@ -191,17 +188,25 @@ let rows ~width pairs =
       let head = if String.length left > width - 2 then "  " ^ left ^ pad else "  " ^ left ^ String.make (width - String.length left) ' ' in
       head ^ String.concat pad lines ^ "\n") pairs)
 
+(* The commands of every day, which --help lists; --list has them all *)
+let everyday = [ "run"; "build"; "check"; "test"; "repl"; "fmt" ]
+
+let listed commands = rows ~width:12 (List.map (fun c -> (c.name, c.summary)) commands)
+let all () = listed table
+
 let general () =
   "usage: snakehead COMMAND FILE [options]\n\n"
-  ^ rows ~width:12 (List.map (fun c -> (c.name, c.summary)) table)
-  ^ "\nsnakehead COMMAND --help says more, with the command's options. Options may also stand in a comment at a\n\
-     file's top (# snakehead: dynamic) or in snakehead.toml: docs/options.md. What follows -- is the program's.\n\
+  ^ listed (List.filter (fun c -> List.mem c.name everyday) table)
+  ^ "\nsnakehead --list has the other commands. snakehead COMMAND --help says more, with the command's options.\n\
+     How a program is built is written in snakehead.toml, or in a comment at a file's top (# snakehead: dynamic):\n\
+     docs/options.md. What follows -- is the program's.\n\
      snakehead --version prints the version; snakehead --help internal the options for work on the compiler.\n"
 
 let of_command c =
   Printf.sprintf "usage: snakehead %s%s\n\n%s" c.name (String.concat "" (List.filter_map (fun s -> if s = "" then None else Some (" " ^ s)) [ c.args; "[options]" ])) c.about
-  ^ (match List.filter (fun (n, _, _) -> accepts c n) options with
+  ^ String.concat "" (List.map (fun (heading, names) ->
+      match List.filter (fun (n, _, _) -> List.mem n names && accepts c n) options with
       | [] -> ""
-      | os -> "\noptions:\n" ^ rows ~width:30 (List.map (fun (_, written, text) -> (written, text)) os))
+      | os -> "\n" ^ heading ^ ":\n" ^ rows ~width:30 (List.map (fun (_, written, text) -> (written, text)) os)) headings)
 
 let of_internal () = "-X NAME[=VALUE], for work on the compiler and its tests; they may change at any time.\n\n" ^ rows ~width:24 internal

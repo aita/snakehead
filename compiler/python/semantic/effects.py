@@ -581,7 +581,7 @@ class Effects:
             self.library[m.name] = "stdlib/" in m.path
             if m.init is not None:
                 self.inits[m.init.index] = True
-        # a program with threads (Syntax.Threads; not --threads=racy, which the document does not tell)
+        # a program with threads (Syntax.Threads; not threads = "racy", which the document does not tell)
         self.threads = "threading" in self.library
         self.generated_nodes: dict[str, int] = {}
         self.generated_of: list[tuple[Cls, str]] = []

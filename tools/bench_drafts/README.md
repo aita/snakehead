@@ -16,5 +16,5 @@ can be reproduced. Only the language comparison is here.
   laid out as `c/`, `cpp/`, `rust/`, `snakehead/out/`, `snakehead/dbg/` (see its `impls`).
   - C: `clang -O2 -ffp-contract=off X.c -lm`; C++: `clang++ -std=c++20 -O2 -ffp-contract=off`;
     Rust: `rustc --edition 2021 -C opt-level=3`; snakehead: `snakehead build X.py --cc clang --release
-    --debug=none -o out`, and `--release -o dbg` with debug information (the numbers
+    --config 'profile.release.debug="none"' -o out`, and `--release -o dbg` with debug information (the numbers
     predate the profiles, B1: they are of the same builds without `--release`, at `-O2`).

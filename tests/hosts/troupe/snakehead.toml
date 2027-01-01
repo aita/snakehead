@@ -5,4 +5,4 @@ modules = true
 
 [host]
 main = "troupe_run.cpp"
-stubs = ["circus.snkstub"]
+stubs = ["circus_stub.py"]

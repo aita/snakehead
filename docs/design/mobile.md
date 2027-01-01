@@ -62,7 +62,7 @@ which gives the compiler, flags, linker, lowest version and C libraries. This is
 | **`subprocess`** | runs from adb (**run**). An app may not `execve` files of its own directory ([Android 10](https://developer.android.com/about/versions/10/behavior-changes-10)), and new system calls may be fatal there | none | `ImportError`, as on Windows |
 | **`ffi.dlopen`** | works | `OSError` already | none |
 | **Suspension** | the process is frozen | about 5 seconds after leaving (SDL's page), then frozen | none for the collector: all threads stop together and go on. Waits with a timeout may end at once after it |
-| **C libraries** | none of `--c-libs=system` but zlib | the simulator's zlib differs from CPython's in one line of `std_zlib` (**run**) | `--c-libs=source` the default |
+| **C libraries** | none of `c-libs = "system"` but zlib | the simulator's zlib differs from CPython's in one line of `std_zlib` (**run**) | `c-libs = "source"` the default |
 
 ## 3. The VM
 
@@ -104,7 +104,7 @@ These runners are free for a public repository, five Macs at once ([GitHub](http
 
 ## 6. Size and start
 
-**Run**, release without debug information, arm64: `print("hello")` as an Android library 309 KB (134 packed), with `--size=small` 266 (118); aobench 407 (186). As an iOS executable 470 (174) and 533 (210).
+**Run**, release without debug information, arm64: `print("hello")` as an Android library 309 KB (134 packed), with `opt-level = "s"` 266 (118); aobench 407 (186). As an iOS executable 470 (174) and 533 (210).
 With files and threads *est.* 0.6 to 1 MB; with the VM about 3 MB more. hello takes 2.3 ms on desktop Linux from start to end; on a phone *est.* 5 to 15 ms, beside the 200 and more of any app.
 
 ## 7. Steps

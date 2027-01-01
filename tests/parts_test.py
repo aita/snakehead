@@ -57,7 +57,7 @@ def precompiled(snakehead: Path, d: Path, env: dict[str, str]) -> bool:
     """Three builds in one directory: with the program's headers precompiled, again unchanged, and after an edit of a class"""
     env = {**env, "SNAKEHEAD_PROGRAM_PCH_FROM": "1"}
     out = d / "build" / "precompiled"
-    build = [str(snakehead), "build", "--explain", "--cpython-may-diff-warnings=off", "--runtime", str(ROOT / "runtime"), "--build-dir", str(out), str(d / "unions.py")]
+    build = [str(snakehead), "build", "-v", '--config=lints.cpython-may-diff="off"', "-X", f"runtime={str(ROOT / "runtime")}", "--build-dir", str(out), str(d / "unions.py")]
     for step, made in ("first", True), ("unchanged", False), ("edited", True):
         if step == "edited":
             (d / "shapes.py").write_text(SHAPES + "\n    def twice(self) -> int:\n        return self.n * 2\n")
@@ -88,7 +88,7 @@ def main() -> int:
         for f in [d / "unions.py", *(ROOT / "tests" / "cases" / f"{c}.py" for c in CASES)]:
             out = d / "build" / f.stem
             want = subprocess.run([sys.executable, str(f)], capture_output=True, env=env, cwd=d)
-            r = subprocess.run([str(args.snakehead), "build", "--cpython-may-diff-warnings=off", "--runtime", str(ROOT / "runtime"), "--build-dir", str(out), str(f)],
+            r = subprocess.run([str(args.snakehead), "build", '--config=lints.cpython-may-diff="off"', "-X", f"runtime={str(ROOT / "runtime")}", "--build-dir", str(out), str(f)],
                                capture_output=True, text=True, env=env, cwd=d)  # fmt: skip
             if r.returncode != 0:
                 print(f"FAIL {f.stem}: build: {r.stderr[-1500:]}")

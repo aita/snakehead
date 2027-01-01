@@ -110,7 +110,7 @@ Ten small programs on a shared machine: under 5% is noise. "Without ranges" stil
 
 - **Representations chosen for the VM.** In 1,020 programs that write neither `Any` nor `dynamic`, 433 of 12,142 functions (3.6%) have dynamic operations (**measured**), nearly all from sets and from dicts whose keys are no strs or ints. `s.add(x)` of a
   `set[int]` is a `BOX` and a call by the method's name. C++ has a table of ints. No fact beside such code mends it: the code itself has to say the typed operation.
-- **What does not compile for the VM.** 121 of the 1,655 programs that pass `check` (7%): 109 use `threading`, 9 `snakehead.ffi`, 3 others. A host's C++ classes work through glue, as `Any`s; `--int 64` and `32` do not work.
+- **What does not compile for the VM.** 121 of the 1,655 programs that pass `check` (7%): 109 use `threading`, 9 `snakehead.ffi`, 3 others. A host's C++ classes work through glue, as `Any`s; `int = 64` and `32` do not work.
 - **256 registers a function.** One program of the corpus is over it. Bodies that generated code makes will be too.
 
 ## 4. The design
@@ -494,7 +494,7 @@ moves over, and in the end the two may be one.
 | `d[k] += 1`, `d.get(k, 0) + 1` | two lookups | `CALLN dict.update_add`, `dict.add_or`, as in C++ |
 | `for b in data` of bytes; `print(x)` | a list first; a text first | the byte at a place; `CALLN print` of typed values |
 | more than 256 registers | refused | a prefix word with the operands' high bits |
-| `--int 64`, `32` | refused | said in the header; the instructions mean that size |
+| `int = 64`, `32` | refused | said in the header; the instructions mean that size |
 | rewrites of the HIR | the VM's choice: a sum of floats is left alone, chains of at most 32 pieces, bodies of at most 200 registers | the C++ route's |
 
 **That it is enough was tried for the largest group** (**measured**): with ten functions of `snakehead::threading` taken for natives by their name, and one test in the generator taken out, all 109 programs of the corpus that are refused for `threading` gave an image. None was run. What the VM

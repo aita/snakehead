@@ -14,7 +14,7 @@ DivisionByZero is a ZeroDivisionError and no DecimalException, Overflow is an In
 Rounded, Underflow an Inexact and neither Rounded nor Subnormal, FloatOperation no TypeError, so an
 `except` of the base left out lets them through. ctx.flags and ctx.traps take a signal class as a
 key and are no dicts (no items(), no update()). The hash of a NaN is 0. It needs ints of any size
-(not the build with --int=native). sqrt, exp, ln and log10 are _pydecimal's; a power that is not
+(not the build with int = "native"). sqrt, exp, ln and log10 are _pydecimal's; a power that is not
 exact is computed as libmpdec does (to the same digits, then the context's rounding).
 
 Lib/_pydecimal.py is Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used
@@ -54,7 +54,7 @@ MAX_EMAX: int = 999999999999999999
 MIN_EMIN: int = -999999999999999999
 MIN_ETINY: int = -1999999999999999997
 
-# an int past 64 bits: the module needs ints of any size, and says so under --int=native
+# an int past 64 bits: the module needs ints of any size, and says so under int = "native"
 _NEEDS_ANY_SIZE = 100000000000000000000
 
 _PyHASH_MODULUS = 2305843009213693951

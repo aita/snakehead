@@ -165,7 +165,7 @@ def main() -> int:
         sides = {"cpython": {p: [sys.executable, str(python / f"{p}.py")] for p in PROGRAMS}}
         if args.compiled:
             def build(p: str) -> list[str]:
-                r = subprocess.run([str(BUILD / "src" / "cli" / "main.exe"), "build", "--release", "--cpython-may-diff-warnings=off", "--runtime", str(ROOT / "runtime"),
+                r = subprocess.run([str(BUILD / "src" / "cli" / "main.exe"), "build", "--release", '--config=lints.cpython-may-diff="off"', "-X", f"runtime={str(ROOT / "runtime")}",
                                     "--build-dir", str(out / "build" / p), str(python / f"{p}.py")], cwd=ROOT, capture_output=True, text=True)
                 if r.returncode != 0:
                     print(f"FAIL snakehead build {p}: {r.stdout}{r.stderr}")
@@ -194,7 +194,7 @@ def main() -> int:
         oracle = subprocess.run([str(BUILD / "tools" / "python_of_ocaml" / "tests" / "questions" / "stdlib_q_main.exe")], capture_output=True)
         stdlib_sides = {"cpython": [sys.executable, str(stdlib / "stdlib_q.py")]}
         if args.compiled:
-            r = subprocess.run([str(BUILD / "src" / "cli" / "main.exe"), "build", "--release", "--cpython-may-diff-warnings=off", "--runtime", str(ROOT / "runtime"),
+            r = subprocess.run([str(BUILD / "src" / "cli" / "main.exe"), "build", "--release", '--config=lints.cpython-may-diff="off"', "-X", f"runtime={str(ROOT / "runtime")}",
                                 "--build-dir", str(out / "build" / "stdlib_q"), str(stdlib / "stdlib_q.py")], cwd=ROOT, capture_output=True, text=True)
             if r.returncode != 0:
                 print(f"FAIL snakehead build stdlib_q: {r.stdout}{r.stderr}")

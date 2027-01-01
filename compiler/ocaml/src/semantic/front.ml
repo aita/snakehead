@@ -2354,7 +2354,7 @@ let registered (r : Project.register) (u : unit_) =
 (* The program's units, of the load that is going on or was last *)
 let all_units : (string, unit_) Hashtbl.t ref = ref (Hashtbl.create 1)
 
-(* The modules that a module loaded while the program runs may import (modules in [exports]), that --open-exports is of and that have containers
+(* The modules that a module loaded while the program runs may import (modules in [exports]), that its open is of and that have containers
    (Syntax.Open_containers): the Python name and the file *)
 let open_exports (project : Project.t) =
   let by_option (u : unit_) = match project.open_exports with Marked -> false | Every -> true | Named ns -> List.mem u.pyname ns | Ruled _ -> false in

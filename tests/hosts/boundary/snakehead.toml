@@ -3,4 +3,4 @@
 [host]
 main = "boundary_run.cpp"
 sources = ["gate.cppm"]
-stubs = ["gate.snkstub"]
+stubs = ["gate_stub.py"]

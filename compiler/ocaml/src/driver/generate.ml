@@ -67,7 +67,7 @@ let check_no_module_hosts (project : Semantic.Project.t) (p : Hir.program) =
    it: a host header that includes the runtime's C++ headers (snakehead/snakehead.hpp and the
    like, for host classes deriving snakehead::Object) would declare them again in the global
    module, which clang refuses ("different definitions in different modules"). Such a program
-   is built in the header form, with a note (build); `snakehead emit cpp --cxx-modules` reports it. (Where the
+   is built in the header form, with a note (build); `snakehead emit cpp ` reports it. (Where the
    compiler merges the two, [header_hosts], a program whose host has main() is too: main's unit is no
    module's, so the header has no global module fragment there, and clang 19 does not merge.) A
    header that includes only snakehead/host.h (the C interface) builds in both forms. *)
@@ -183,7 +183,7 @@ let on_trees : (trees -> unit) option ref = ref None
 
 (* [split_members]: the header form moves member functions out of their classes (Split.split
    ~members), and both forms those of the generic classes (~templates); a release build without
-   link-time optimisation keeps them inside, so that they are inlined into other modules, unless --separate-methods
+   link-time optimisation keeps them inside, so that they are inlined into other modules, unless separate-methods
    (COMPILER.md "Build speed", S2, B4b). An import cycle's modules always move them, since
    another member's class a method uses may be defined after its own. [program]: [file]'s program,
    checked and analysed already (read back from its JSON, Hirjson.Read). *)

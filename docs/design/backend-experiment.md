@@ -36,7 +36,7 @@ The note's decided points are left as they are. What this report would change in
 | Interpreter | Memory with bounds, lifetimes, written and unwritten parts, and the object each pointer came from; a report with the call stack | Races, since there are no threads |
 | WebAssembly | Module writer, Beyond Relooper, shared locals, a line table, two modules sharing a memory | The runtime (W2) and error reports (W3) themselves |
 | MIR to C | C11 through labels and `goto`; `#line` | Address units, byte orders and address spaces other than the usual ones |
-| Pass manager | Order, properties, the verifier and the text round trip after each pass, `--print-after` | `--explain`, the HTML view, plugins |
+| Pass manager | Order, properties, the verifier and the text round trip after each pass, `--print-after` | `-v`, the HTML view, plugins |
 
 There are no optimising passes.
 
@@ -151,7 +151,7 @@ accepted it. None made the code worse. These were met, some of them closed since
 - a callable in an optional field has to be read into a local before the call;
 - `__init__` may not call a method before every field is set.
 
-**`int` was 64 bits when this was written** (it is a big integer now, 64 bits with `--int=native`), so the interpreter keeps an integer as its *signed* value and unsigned
+**`int` was 64 bits when this was written** (it is a big integer now, 64 bits with `int = "native"`), so the interpreter keeps an integer as its *signed* value and unsigned
 operations work from that. It is a good rule in any case: a constant prints one way.
 `snakehead check` looks only at what the program reaches, so checking a library takes a program
 that uses all of it (`tests/subset_main.py`).

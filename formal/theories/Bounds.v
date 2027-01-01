@@ -977,7 +977,7 @@ Qed.
 
 (** ** Ints of a fixed size
 
-    An int is then one of [n] bits, whose arithmetic wraps modulo 2^n ([--int 64], [--int 32], SPEC.md 3.3): the size
+    An int is then one of [n] bits, whose arithmetic wraps modulo 2^n ([int = 64], [int = 32], SPEC.md 3.3): the size
     is a parameter, and what is proved holds of every one. A result that is not proven inside the [n] bits has no range,
     nor one bound of one ([wrapping]). *)
 Inductive intsize : Type := AnySize | Bits (n : positive).

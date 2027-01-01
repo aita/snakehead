@@ -16,27 +16,22 @@ type opts = {
   mutable target : string option;  (** --target *)
   mutable lib : bool;  (** --lib: a module for importlib.import_module *)
   mutable pack : string option;  (** --pack *)
-  mutable gc : string option;  (** --gc: mini or incremental (default: None, or the default one asked for by name) *)
-  mutable shvm : string option;  (** --shvm *)
+  mutable gc : string option;  (** gc, of the comment or --config: mini or incremental (default: None, or the default one asked for by name) *)
   mutable cpp_options : string list;  (** the options given that only a program compiled to C++ has *)
   mutable runtime : string option;
-  mutable debug : string option;  (** --debug=full|lines|none; None: the project file's, else the toolchain's own choice *)
-  mutable debug_checks : bool;  (** --debug-checks: the runtime's debug checks in the release profile too *)
-  mutable release : bool option;
-  mutable cpu : string option;  (** --cpu *)
+  mutable profile : string option;  (** --profile, --release *)
+  mutable configured : (Syntax.Options.t * string option) list;  (** what --config says, as options *)
   mutable pgo : bool;  (** --pgo *)
   mutable pgo_generate : string option option;  (** --pgo-generate, and the path that run gives it *)
-  mutable small : bool option;  (** --size=small, --size=normal *)
-  mutable separate_methods : bool;  (** --separate-methods, or the project's separate-methods = true in [profile.release] *)
-  mutable static_cxx : bool;  (** --static-cxx, or the project's static-cxx = true in [build] *)
-  mutable shipping : bool;  (** --no-interrupt-checks *)
+  mutable separate_methods : bool;  (** the comment's separate-methods *)
+  mutable static_cxx : bool;  (** the comment's static-cxx *)
   mutable ast_compare : bool;  (** -X ast-compare *)
   mutable reports : string list;  (** check --report *)
   mutable value_classes : bool;  (** emit cpp -X value-classes *)
   mutable no_opt : string option;  (** -X no-opt (""), -X no-opt=NAMES *)
   mutable project : string option;
-  mutable explain : bool;
-  mutable modules : bool option;  (** --cxx-modules; the project's cxx-modules in [build] otherwise *)
+  mutable explain : bool;  (** -v, --verbose *)
+  mutable modules : bool option;  (** the comment's cxx-modules; the project's cxx-modules in [build] otherwise *)
   mutable emit_annotated : bool;
   mutable write_record : string option;
   mutable jobs : int option;
@@ -49,16 +44,15 @@ type opts = {
   mutable library_cpp : string option;  (** prebuild -X library-cpp=KIND *)
   mutable unit : bool;  (** prebuild -X unit *)
   mutable typed_repl : bool;  (** repl --typed *)
-  mutable libs : string option;  (** --c-libs=...; the project's c-libs in [build] otherwise *)
-  mutable int_size : Syntax.Int_mode.size option;  (** --int; the project's int in [build] otherwise *)
-  mutable threads : bool;  (** whether --threads or the comment says how threads are compiled *)
-  mutable open_exports : Semantic.Project.dynamic option;  (** --open-exports; the project's open in [exports] otherwise *)
+  mutable libs : string option;  (** the comment's c-libs; the project's c-libs in [build] otherwise *)
+  mutable int_size : Syntax.Int_mode.size option;  (** the comment's int; the project's int in [build] otherwise *)
+  mutable threads : bool;  (** whether the comment or --config says how threads are compiled *)
+  mutable open_exports : Semantic.Project.dynamic option;  (** the comment's open-exports; the project's open in [exports] otherwise *)
   mutable dynamic : Semantic.Project.dynamic option;  (** --dynamic; the project's dynamic in [build] otherwise *)
   mutable from_hir : bool;  (** -X from-hir *)
   mutable analyse : bool;  (** emit hir -X from-hir -X analyse *)
   mutable check : bool;  (** fmt, annotate, stubgen --check *)
   mutable diff : bool;  (** fmt, annotate --diff *)
-  mutable each_file : bool;  (** test --each-file *)
   mutable tests : Driver.Tests.options;  (** test's options that are pytest's *)
   mutable given : (Syntax.Options.t * string option) list;  (** the command line's, as written *)
   mutable from_comment : Syntax.Options.word list;  (** the program's options that the main file's comment gave *)
@@ -83,15 +77,28 @@ let modules_option name = function
     | Named [] -> raise (Syntax.Options.Wrong (Printf.sprintf "%s= takes the names of modules: %s=NAME[,NAME]" name name))
     | d -> Some d
 
+(* --color: auto, always or never *)
+let paint how =
+  Syntax.Diag.painted := match how with
+    | "always" -> true
+    | "never" -> false
+    | _ -> Unix.isatty Unix.stderr && Sys.getenv_opt "NO_COLOR" = None && (match Sys.getenv_opt "TERM" with None | Some ("" | "dumb") -> Sys.win32 | Some _ -> true)
+
 (* What an option of the table does, given on the command line or, one that is not of a machine, in the main file's comment *)
-let take ?(comment = false) o (option : Syntax.Options.t) value =
+let rec take ?(comment = false) o (option : Syntax.Options.t) value =
   let text = Option.value value ~default:"" in
   let on = value <> Some "off" in
   (* (how C++ is built is the comment's to say in a program that has an image too) *)
   if option.cpp && not (comment && option.scope <> Syntax.Options.Of_module) then o.cpp_options <- o.cpp_options @ [ Syntax.Options.as_given option value ];
   match option.name with
-  | "project" -> o.project <- value
+  | "manifest-path" -> o.project <- value
   | "bin" -> o.bin <- value
+  | "config" ->
+    let given = try Semantic.Project.add_config text with Failure why -> raise (Syntax.Options.Wrong why) in
+    (* (what the comment may say too is said here, over it: the project alone would not be) *)
+    let same (g, _) = List.exists (fun (h, _) -> Syntax.Options.subject g = Syntax.Options.subject h) given in
+    o.configured <- List.filter (fun g -> not (same g)) o.configured @ given;
+    List.iter (fun (g, v) -> take ~comment:true o g v) given
   | "build-dir" -> o.build_dir <- value
   | "cc" -> o.cc <- text
   | "vm" -> o.vm <- Some true
@@ -100,10 +107,7 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "target" -> o.target <- value
   | "lib" -> o.lib <- true
   | "pack" -> o.pack <- value
-  | "shvm" -> o.shvm <- value
   | "runtime" -> o.runtime <- value
-  | "debug" -> o.debug <- value
-  | "debug-checks" -> o.debug_checks <- true
   | "dump-cpp-tree" -> Driver.Tree_dump.path := value
   | "for-tests" -> o.for_tests <- true
   | "uses" -> o.uses <- value
@@ -119,24 +123,22 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "int" -> o.int_size <- Syntax.Int_mode.size_of_text text
   | "native-bits" -> Syntax.Int_mode.native_bits := int_of_string text
   | "dynamic" -> o.dynamic <- modules_option "--dynamic" value
-  | "open-exports" -> o.open_exports <- modules_option "--open-exports" value
-  | "threads" -> o.threads <- true; if text = "always" then Syntax.Threads.always := true else Syntax.Threads.racy := text = "racy"   (* (always: a test's) *)
+  | "open-exports" -> o.open_exports <- modules_option "open-exports" value
+  | "threads" -> o.threads <- true; Syntax.Threads.racy := text = "racy"
+  | "threads-always" -> o.threads <- true; Syntax.Threads.always := true
   | "assert-ranges" -> Syntax.Int_mode.assert_ranges := true
   | "hash-seed" ->
     (match Syntax.Options.hash_seed_of_text text with
      | Some n -> Driver.Toolchain.hash_seed := Some n
-     | None -> raise (Syntax.Options.Wrong ("--hash-seed takes a number, 0 to 4294967295, not " ^ text)))
+     | None -> raise (Syntax.Options.Wrong ("hash-seed takes a number, 0 to 4294967295, not " ^ text)))
   | "no-eager-free" -> Syntax.Int_mode.eager_free := false
   | "c-libs" -> o.libs <- value
-  | "release" -> o.release <- Some true
-  | "dev" -> o.release <- Some false
-  | "size" -> o.small <- Some (text = "small")
-  | "cpu" -> o.cpu <- value
+  | "profile" -> o.profile <- value
+  | "release" -> o.profile <- Some option.name
   | "pgo" -> o.pgo <- true
   | "pgo-generate" -> o.pgo_generate <- Some value
   | "static-cxx" -> o.static_cxx <- true
   | "separate-methods" -> o.separate_methods <- true
-  | "no-interrupt-checks" -> o.shipping <- true
   | "gc" -> o.gc <- value
   | "ast-compare" -> o.ast_compare <- true
   | "no-ast-compare" -> o.ast_compare <- false
@@ -155,7 +157,9 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "no-opt" ->
     if value = Some "" then raise (Syntax.Options.Wrong "-X no-opt= takes the rewrites' names, or -X no-opt alone");
     o.no_opt <- Some text
-  | "explain" -> o.explain <- true
+  | "verbose" -> o.explain <- true
+  | "quiet" -> Syntax.Diag.silent := true
+  | "color" -> paint text
   | "timings" -> Syntax.Timing.enabled := true
   | "jobs" -> o.jobs <- Some (jobs_count text)
   | "cxx-modules" -> o.modules <- Some on
@@ -164,16 +168,14 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "write-record" -> o.write_record <- value; Semantic.Const_params.off := true
   | "check" -> o.check <- true
   | "diff" -> o.diff <- true
-  | "each-file" -> o.each_file <- true
-  | "continue-on-collection-errors" -> o.tests <- { o.tests with go_on = true }
   | _ -> if not (Syntax.Options.set_warnings Syntax.Diag.command option value) then failwith ("--" ^ option.name ^ ": an option that nothing takes")
 
 let no_options () =
-  { bin = None; files = []; args = []; out = None; build_dir = None; cc = "clang"; vm = None; standalone = false; target = None; lib = false; pack = None; gc = None; shvm = None;
-    cpp_options = []; runtime = None; debug = None; debug_checks = false; release = None; cpu = None; pgo = false; pgo_generate = None; small = None; separate_methods = false; static_cxx = false;
-    shipping = false; ast_compare = false; reports = []; value_classes = false; no_opt = None; project = None; explain = false; modules = None; emit_annotated = false; write_record = None;
+  { bin = None; files = []; args = []; out = None; build_dir = None; cc = "clang"; vm = None; standalone = false; target = None; lib = false; pack = None; gc = None;
+    cpp_options = []; runtime = None; profile = None; configured = []; pgo = false; pgo_generate = None; separate_methods = false; static_cxx = false;
+    ast_compare = false; reports = []; value_classes = false; no_opt = None; project = None; explain = false; modules = None; emit_annotated = false; write_record = None;
     jobs = None; for_tests = false; against = None; uses = None; objects = false; library_cpp = None; unit = false; host_glue = false; device = None; typed_repl = false; libs = None; int_size = None; threads = false; open_exports = None; dynamic = None;
-    from_hir = false; analyse = false; check = false; diff = false; each_file = false; tests = { Driver.Tests.go_on = false; expression = None; stop_at_first = false };
+    from_hir = false; analyse = false; check = false; diff = false; tests = { Driver.Tests.go_on = false; expression = None; stop_at_first = false };
     given = []; from_comment = [] }
 
 (* The arguments of a command *)
@@ -189,6 +191,8 @@ let parse_opts (c : Commands.command) args =
     | "-o" :: d :: rest -> accepted "o" "-o"; o.out <- Some d; go rest
     | "-k" :: e :: rest -> accepted "k" "-k"; o.tests <- { o.tests with expression = Some e }; go rest
     | [ ("-o" | "-k" | "-j") as x ] -> wrong ~cmd:c.name (x ^ (match x with "-o" -> " takes a path" | "-k" -> " needs an expression" | _ -> " takes a number of jobs"))
+    | "-v" :: rest -> go ("--verbose" :: rest)
+    | "-q" :: rest -> go ("--quiet" :: rest)
     | "-x" :: rest -> accepted "x" "-x"; o.tests <- { o.tests with stop_at_first = true }; go rest
     | "-j" :: n :: rest -> accepted "jobs" "-j"; o.jobs <- Some (jobs_count n); go rest
     | x :: rest when String.length x > 2 && String.sub x 0 2 = "-j" -> accepted "jobs" "-j"; o.jobs <- Some (jobs_count (String.sub x 2 (String.length x - 2))); go rest
@@ -200,6 +204,7 @@ let parse_opts (c : Commands.command) args =
       | None when String.length x > 1 && x.[0] = '-' -> wrong ~cmd:c.name ("there is no option " ^ x)
       | None -> o.files <- o.files @ [ x ]; go rest in
   (try go args with Syntax.Options.Wrong why -> wrong ~cmd:c.name why);
+  if o.explain && !Syntax.Diag.silent then wrong ~cmd:c.name "--verbose and --quiet: one or the other";
   o
 
 let gives o name = List.exists (fun ((g : Syntax.Options.t), _) -> g.name = name) o.given
@@ -243,7 +248,7 @@ let take_comment o ~uses file =
     end in
   List.iter (fun (w : Syntax.Options.word) ->
       let about = Syntax.Options.subject w.option in
-      if w.option.scope <> Of_module && not (List.exists (fun (g, _) -> Syntax.Options.subject g = about) o.given) then begin
+      if w.option.scope <> Of_module && not (List.exists (fun (g, _) -> Syntax.Options.subject g = about) (o.given @ o.configured)) then begin
         o.from_comment <- o.from_comment @ [ w ];
         if w.option.scope = Meaning || uses about then take ~comment:true o w.option w.value
       end) words
@@ -254,6 +259,7 @@ let show_options o ~(project : Semantic.Project.t) file (p : Hir.program) =
   let of_program = ref (List.map (fun (g, v) -> (g, v, "the command line")) o.given) in
   let said about = List.exists (fun (g, _, _) -> subject g = about) !of_program in
   let add xs = of_program := !of_program @ List.filter (fun (g, _, _) -> g.name = "dynamic" || not (said (subject g))) xs in
+  add (List.map (fun (g, v) -> (g, v, "--config")) o.configured);
   add (List.map (fun w -> (w.option, w.value, Printf.sprintf "%s:%d" file w.loc.line)) o.from_comment);
   let own_words = Hashtbl.fold (fun _ ws all -> ws @ all) modules [] in
   add (List.map (fun (g, v) ->
@@ -267,19 +273,26 @@ let show_options o ~(project : Semantic.Project.t) file (p : Hir.program) =
       if standard then [] else
       List.filter_map (fun w ->
           let about = subject w.option in
-          if w.option.scope <> Of_module || (about <> "dynamic" && List.exists (fun (g, _) -> subject g = about) o.given) then None
+          if w.option.scope <> Of_module || (about <> "dynamic" && List.exists (fun (g, _) -> subject g = about) (o.given @ o.configured)) then None
           else Some (w.option, w.value, Printf.sprintf "%s:%d, for that module" display w.loc.line)) (Option.value (Hashtbl.find_opt modules display) ~default:[])) p.modules in
   let of_modules = List.filter (fun (g, v, _) -> not (is_default g v) || of_all (subject g)) of_modules in
   List.iter (fun (g, v, from) -> if g.scope <> Machine && (not (is_default g v) || List.exists (fun (h, _, _) -> h == g) of_modules) then print_endline (Printf.sprintf "%-28s %s" (shown g.name v) from))
     (!of_program @ of_modules);
   let from = Option.value (Option.map Filename.basename project.pfile) ~default:"" in
+  (* what the profile has otherwise than dev or release, whichever it comes from *)
+  let name, (q : Semantic.Project.profile) = project.built in
+  let dev = q.inherits = Some "dev" in
+  List.iter (fun (key, said) -> if said then print_endline (Printf.sprintf "%-28s the profile %s" key name))
+    [ ("opt-level=0", q.level = Some Plain && not dev); ("opt-level=3", q.level = Some Speed && dev); ("opt-level=s", q.level = Some Size); ("debug=" ^ Option.value q.debug ~default:"", q.debug <> None);
+      ("debug-checks", q.checks = Some true && not dev); ("debug-checks=off", q.checks = Some false && dev && q.debug <> Some "none"); ("cpu=" ^ Option.value q.p_cpu ~default:"", q.p_cpu <> None);
+      ("separate-methods", q.apart = Some true) ];
   List.iter (fun (r : Semantic.Project.override) ->
       let says name = print_endline (Printf.sprintf "%-28s %s, for %s" name from (String.concat ", " r.modules)) in
       let switch name = Option.iter (fun on -> says (if on then name else name ^ "=off")) in
       switch "dynamic" r.o_dynamic; switch "pedantic" r.o_pedantic;
       List.iter (fun (tag, mode) -> says (Printf.sprintf "%s-warnings=%s" (Syntax.Diag.tag_name tag) (Syntax.Diag.mode_name mode))) (List.rev r.o_lints)) project.overrides
 
-(* --gc mini of a program compiled to C++: every unit is built with SNAKEHEAD_GC_MINI
+(* gc = "mini" of a program compiled to C++: every unit is built with SNAKEHEAD_GC_MINI
    (docs/design/microcontroller.md), through the flags that key the build's objects *)
 let compile_with_gc o (project : Semantic.Project.t) =
   if (match o.gc with Some _ as g -> g | None -> project.gc) = Some "mini" then begin
@@ -288,26 +301,27 @@ let compile_with_gc o (project : Semantic.Project.t) =
       Unix.putenv "SNAKEHEAD_CLANG_FLAGS" (String.trim (flags ^ " -DSNAKEHEAD_GC_MINI"))
   end
 
-(* [release]: the project's default profile (profile = "release" in [build]), which --release and --dev override *)
-let toolchain ?debug ?(wasm = false) ?(release = false) ?(small = false) ?(static_cxx = false) ?(separate_methods = false) ?cpu o ~build_dir =
-  (fun t -> match (match o.cpu with Some _ as c -> c | None -> cpu) with
+(* The toolchain of a build in the profile of [project] (Project.choose_profile), over which the comment's options win *)
+let toolchain ?(wasm = false) ?(static_cxx = false) (project : Semantic.Project.t) o ~build_dir =
+  let _, (q : Semantic.Project.profile) = project.built in
+  let checks = q.checks = Some true in
+  (fun (t : Driver.Toolchain.t) -> { t with checks; debug_lines = Option.map (( = ) "lines") q.debug }) @@
+  (fun t -> match q.p_cpu with
     | None -> t
     | Some c when Driver.Toolchain.valid_cpu c -> Driver.Toolchain.with_cpu c t
-    | Some c -> failwith (Printf.sprintf "--cpu takes a processor's name (x86-64-v3, native, baseline), not %S" c)) @@
-  (fun t -> if Option.value o.small ~default:small then Driver.Toolchain.with_small t else t) @@
-  (fun t -> if o.separate_methods || separate_methods then Driver.Toolchain.with_separate_methods t else t) @@
+    | Some c -> failwith (Printf.sprintf "cpu takes a processor's name (x86-64-v3, native, baseline), not %S" c)) @@
+  (fun t -> if project.small then Driver.Toolchain.with_small t else t) @@
+  (fun t -> if o.separate_methods || q.apart = Some true then Driver.Toolchain.with_separate_methods t else t) @@
   (fun t -> if o.static_cxx || static_cxx then Driver.Toolchain.with_static_cxx t else t) @@
-  let asked = match o.debug with Some _ as d -> d | None -> debug in
-  let debug = asked <> Some "none" in
-  (fun t -> { t with Driver.Toolchain.debug_lines = Option.map (( = ) "lines") asked }) @@
-  let profile = if Option.value o.release ~default:release then Driver.Toolchain.Release else Driver.Toolchain.Dev in
-  if wasm then Driver.Toolchain.emscripten ~profile ~checks:o.debug_checks ~debug () else
+  let profile = if project.release then Driver.Toolchain.Release else Driver.Toolchain.Dev in
+  let debug = q.debug <> Some "none" in
+  if wasm then Driver.Toolchain.emscripten ~profile ~checks ~debug () else
   match String.split_on_char '=' o.cc with
-  | [ "clang" ] -> Driver.Toolchain.clang ~profile ~checks:o.debug_checks ~debug ()
-  | "clang" :: rest -> Driver.Toolchain.clang ~exe:(String.concat "=" rest) ~profile ~checks:o.debug_checks ~debug ()
-  | [ "msvc" ] -> Driver.Toolchain.msvc ~build_dir ~profile ~checks:o.debug_checks ~debug ()
-  | [ "gcc" ] -> Driver.Toolchain.gcc ~profile ~checks:o.debug_checks ~debug ()
-  | "gcc" :: rest -> Driver.Toolchain.gcc ~exe:(String.concat "=" rest) ~profile ~checks:o.debug_checks ~debug ()
+  | [ "clang" ] -> Driver.Toolchain.clang ~profile ~checks ~debug ()
+  | "clang" :: rest -> Driver.Toolchain.clang ~exe:(String.concat "=" rest) ~profile ~checks ~debug ()
+  | [ "msvc" ] -> Driver.Toolchain.msvc ~build_dir ~profile ~checks ~debug ()
+  | [ "gcc" ] -> Driver.Toolchain.gcc ~profile ~checks ~debug ()
+  | "gcc" :: rest -> Driver.Toolchain.gcc ~exe:(String.concat "=" rest) ~profile ~checks ~debug ()
   | [ ("wasm" | "emscripten") ] -> failwith (Printf.sprintf "--cc names a C++ compiler for this machine: write --target=wasm for %s" o.cc)
   | _ -> failwith ("unknown toolchain " ^ o.cc)
 
@@ -321,7 +335,7 @@ let annotate o : unit =
   guarded ~file:(List.hd o.files) @@ fun () ->
   (* what the program is compiled as (check's): the main file's comment, then the project file *)
   let prepare (project : Semantic.Project.t) file =
-    let o = no_options () in
+    let o = { (no_options ()) with configured = o.configured } in
     Syntax.Threads.racy := project.racy; Semantic.Relations.host_threads := project.host_threads;
     take_comment o ~uses:(fun about -> about = "host-threads") file;
     Syntax.Int_mode.set (match o.int_size, project.int_size with Some s, _ | None, Some s -> s | None, None -> Syntax.Int_mode.Big) in
@@ -385,27 +399,30 @@ let symbolize o : unit =
 
 (* The project file for a command without a program *)
 let project_here o = match o.project with
-  | Some p -> Some (Semantic.Project.read p)
-  | None -> Option.map Semantic.Project.read (Semantic.Project.find_for (Filename.concat (Sys.getcwd ()) "x.py"))
+  | Some p -> Some (Semantic.Project.with_config (Semantic.Project.read p))
+  | None -> Option.map (fun p -> Semantic.Project.with_config (Semantic.Project.read p)) (Semantic.Project.find_for (Filename.concat (Sys.getcwd ()) "x.py"))
 
-(* snakehead stubgen [FILE.snkstub ...] *)
+(* snakehead stubgen [NAME_stub.py ...] *)
 let stubgen o : unit =
   guarded ~file:"(stub)" @@ fun () ->
-  (match List.find_opt (fun f -> not (Filename.check_suffix f ".snkstub")) o.files with
-   | Some f -> failwith (f ^ " is no .snkstub file")
+  (match List.find_opt (fun f -> not (Filename.check_suffix f ".py")) o.files with
+   | Some f when Filename.check_suffix f ".snkstub" ->
+     failwith (Printf.sprintf "%s: write it as Python, %s_stub.py, with `from snakehead.stubs import function, stubgen` above the call" f (Filename.remove_extension f))
+   | Some f -> failwith (f ^ " is no Python file (NAME_stub.py)")
    | None -> ());
   (* (from a project: its include directories too, where the headers its C++ includes are) *)
+  let project = if o.files <> [] then None else project_here o in
   let specs, include_dirs =
-    if o.files <> [] then (List.map Semantic.Project.read_snkstub o.files, [])
-    else match project_here o with
+    if o.files <> [] then (List.map Semantic.Project.read_stub_file o.files, [])
+    else match project with
       | Some p -> (p.stubs, p.include_dirs)
-      | None -> failwith "no .snkstub files given and no snakehead.toml found" in
+      | None -> failwith "no file given, and no snakehead.toml found with stubs in [host]" in
   let build_dir = Option.value o.build_dir ~default:"build" in
-  let t = toolchain o ~build_dir in
+  let t = toolchain (Option.value project ~default:Semantic.Project.empty) o ~build_dir in
   exit (if Driver.Build.stubgen t ?runtime:o.runtime ~include_dirs ~build_dir ~check:o.check specs > 0 then 1 else 0)
 
-(* --shvm of a command that runs the VM: as the variable of the environment *)
-let use_shvm o = Option.iter (fun p -> Unix.putenv "SNAKEHEAD_SHVM" p) o.shvm
+(* path in [vm], for what runs the VM or puts a program in it: as the variable of the environment *)
+let use_shvm project = Option.iter (fun p -> Unix.putenv "SNAKEHEAD_SHVM" p) (Semantic.Project.shvm project)
 
 (* snakehead repl [FILE [-- ARGS]] *)
 let repl o : unit =
@@ -426,8 +443,8 @@ let repl o : unit =
    | (Some (Native | Bits _), _ | None, Some (Native | Bits _)) -> failwith Kinds.no_fixed_int
    | _ -> ());
   if o.gc = Some "incremental" && o.device <> None then
-    failwith "--gc incremental: --device names a machine that has its VM already, a board's with the mini collector: the incremental one needs more memory than a board has";
-  use_shvm o;
+    failwith "gc = \"incremental\": --device names a machine that has its VM already, a board's with the mini collector: the incremental one needs more memory than a board has";
+  use_shvm project;
   let project = if o.device <> None then project else Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc project in
   Vm_cmd.repl ~project ?runtime:o.runtime ~device:o.device ~dynamic:(not o.typed_repl) ~program:(match file with Some f -> f :: o.args | None -> []) ()
 
@@ -463,7 +480,7 @@ let prebuild o : unit =
     end;
     if o.files = [] && o.out = None then begin
       let project = Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc project in
-      let building () = prerr_endline "note: building the register VM with runtime/vm/build.py" in
+      let building () = Syntax.Diag.notice "note: building the register VM with runtime/vm/build.py" in
       print_endline (Vm_cmd.shvm ?runtime:o.runtime ~project ~building ());
       print_endline (Vm_cmd.shvm ?runtime:o.runtime ~project ~loading:true ~building ());
       print_endline (Lazy.force Driver.Standard.path);
@@ -472,7 +489,7 @@ let prebuild o : unit =
     let jobs = match o.jobs with Some n -> n | None -> Driver.Jobs.default_count () in
     (* (what goes to each part: the options that are not of the whole) *)
     let words = List.concat_map (fun ((g : Syntax.Options.t), v) ->
-        if List.mem g.name [ "objects"; "jobs"; "gc" ] then []
+        if List.mem g.name [ "objects"; "jobs"; "quiet"; "verbose"; "color" ] then []
         else if g.internal then [ "-X"; Syntax.Options.shown g.name v ] else [ Syntax.Options.as_given g v ]) o.given in
     exit (if Driver.Prebuild.run ~project ~root ~jobs ~objects:o.objects ~out:o.out ~words o.files > 0 then 1 else 0)
 
@@ -547,7 +564,7 @@ let check o ~(project : Semantic.Project.t) file =
      (* (but a module made here, which is in no file: Enum_twins) *)
      let made = Hashtbl.fold (fun _ (path, _) acc -> path :: acc) Semantic.Enum_twins.made [] in
      let files = List.filter (fun f -> not (List.mem f made)) (List.map (fun (m : Hir.module_) -> Hashtbl.find Hir.mod_files m.mod_name) p.modules) in
-     let note why = prerr_endline ("note: not compared with CPython's ast (" ^ why ^ ")") in
+     let note why = Syntax.Diag.notice ("note: not compared with CPython's ast (" ^ why ^ ")") in
      (* CPython's dumps of every file, from one process *)
      match Driver.Astcheck.cpython_dumps ~root files with
      | Error why -> note why
@@ -562,7 +579,7 @@ let check o ~(project : Semantic.Project.t) file =
        in
        go (List.combine files dumps));
   if has "options" then show_options o ~project file p;
-  print_endline (file ^ ": ok");
+  if not !Syntax.Diag.silent then print_endline (file ^ ": ok");
   Driver.Check_cache.ended := Some 0
 
 let emit_hir o ?program ~project file =
@@ -586,8 +603,9 @@ let emit_cpp o ?program ~(project : Semantic.Project.t) file =
       failwith (why ^ ": the module form imports the runtime as a module, so it needs the header form (build falls back to it)") in
   let cppms, main_cpp, register_cpp, smap, spis = Driver.Build.write_generated (Option.value o.out ~default:".") g in
   (* (for a build of the C++ by other means, runtime/mcu/build.py: what the project file asks for) *)
-  if Option.value o.small ~default:project.small then
+  if project.small then
     Option.iter (fun f -> Driver.Toolchain.write_file f (Syntax.Parse.read_file f ^ "\n// size: small\n")) main_cpp;
+  if not !Syntax.Diag.silent then
   List.iter print_endline (List.map snd cppms @ Option.to_list main_cpp @ Option.to_list register_cpp @ [ smap ] @ spis)
 
 (* What is said of the forms on the command line and in the main file's comment, else in the project file *)
@@ -612,16 +630,12 @@ let prepare_pgo o = match o.pgo_generate with
 
 let build_dir_of o = Option.value o.build_dir ~default:"build"
 
-(* The toolchain of a program's build *)
-let program_toolchain o ~wasm ~release ~static_cxx (project : Semantic.Project.t) ~build_dir =
-  toolchain ?debug:project.debug ~wasm ~release ~small:project.small ~static_cxx ~separate_methods:project.separate_methods ?cpu:project.cpu o ~build_dir
-
 (* snakehead build --lib FILE: a module, or a package's directory, that programs load while they run (docs/design/loading.md) *)
 let library o ~libs ~(project : Semantic.Project.t) (form : Kinds.form) file =
   let no what = failwith (what ^ ": a library is loaded by a program, and is no program itself") in
   if form = Wasm then no "--target=wasm";
   if o.against <> None && form = Native then failwith "--against is of a library for the VM: build --lib --vm --against APP.exports FILE";
-  List.iter (fun n -> if gives o n then no (Syntax.Options.as_given (Option.get (Syntax.Options.find n)) None)) [ "standalone"; "pack"; "pgo"; "shvm"; "gc"; "from-hir"; "uses"; "host-glue" ];
+  List.iter (fun n -> if gives o n then no (Syntax.Options.as_given (Option.get (Syntax.Options.find n)) None)) [ "standalone"; "pack"; "pgo"; "from-hir"; "uses"; "host-glue" ];
   match form with
   | Image | Standalone ->
     Kinds.check_options ~what:"--lib --vm" ~cpp_options:o.cpp_options Image;
@@ -635,13 +649,12 @@ let library o ~libs ~(project : Semantic.Project.t) (form : Kinds.form) file =
     else Vm_cmd.vm_module ~project ~for_tests:o.for_tests ~against:o.against ~out:o.out file
   | Native | Wasm ->
     let build_dir = build_dir_of o in
-    if o.shipping then no "--no-interrupt-checks";
     if o.pgo_generate <> None then no "--pgo-generate";
     compile_with_gc o project;
     Syntax.Place.moved := false;
-    let t = program_toolchain o ~wasm:false ~release:project.release ~static_cxx:project.static_cxx project ~build_dir in
+    let t = toolchain ~wasm:(false) ~static_cxx:project.static_cxx project o ~build_dir in
     (* (without the runtime's debug checks, which a dev build has else: it goes with programs that have them and with those that have not) *)
-    let t = { t with checks = o.debug_checks } in
+    let t = { t with checks = project.checked } in
     (* (what those options are of is the program) *)
     let project = { project with register = Semantic.Project.Reg_none; load_native = None } in
     Vm_cmd.build_module ?out:o.out file (fun ~loadable root ->
@@ -655,18 +668,15 @@ let run_compiled (t : Driver.Toolchain.t) exe args = match t.kind with
 let build o ?program ~libs ~(project : Semantic.Project.t) (form : Kinds.form) file =
   let build_dir = build_dir_of o in
   Kinds.check_options ~what:"--vm" ~cpp_options:o.cpp_options form;
-  if form = Image && gives o "gc" then
-    failwith "--gc is of the VM that runs the program, not of its image: --vm makes an image alone";
-  if o.shvm <> None && form <> Standalone then failwith "--shvm is the VM that --vm --standalone puts the program in";
   (match form with
    | Image -> ()
    | _ ->
      List.iter (fun n -> if gives o n then failwith (Printf.sprintf "-X %s is of an image for the VM: give it with --vm" n)) [ "from-hir"; "uses"; "host-glue" ]);
   if not (Kinds.on_vm form) then compile_with_gc o project;
-  let project = if form = Standalone then Vm_cmd.with_gc ?runtime:o.runtime ?given:o.shvm ~gc:o.gc project else project in
+  let project = if form = Standalone then (use_shvm project; Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc project) else project in
   let packs = Kinds.packs_of_options ~pack:o.pack ~form project in
   let modules = Option.value o.modules ~default:project.modules in
-  (* (what goes to another machine has its C libraries in it, unless --c-libs says otherwise) *)
+  (* (what goes to another machine has its C libraries in it, unless c-libs says otherwise) *)
   let libs_to_ship = if o.libs = None && project.libs = None then Driver.Native.Static else libs in
   if o.pgo && form <> Native then failwith "--pgo is of a program compiled to C++ for this machine";
   if o.pgo_generate <> None && form <> Image then
@@ -677,8 +687,7 @@ let build o ?program ~libs ~(project : Semantic.Project.t) (form : Kinds.form) f
   if o.out = Some file then failwith (Printf.sprintf "-o %s is the program itself" file);
   (* a program built to be moved finds its files beside itself; one run here, or a dev build, by
      the source's path (Syntax.Place) *)
-  let release = Option.value o.release ~default:(o.pgo || project.release) in
-  Syntax.Place.moved := Kinds.on_vm form || release || packs <> [ "file" ];
+  Syntax.Place.moved := Kinds.on_vm form || project.release || packs <> [ "file" ];
   let laid out = if !Syntax.Place.moved then Driver.Build.lay_data ~project (Filename.dirname out); out in
   let without = "without --vm it is compiled to C++" in
   let built = match form with
@@ -690,11 +699,11 @@ let build o ?program ~libs ~(project : Semantic.Project.t) (form : Kinds.form) f
       laid out :: Vm_cmd.write_glue ~project ~out glue
     | Standalone ->
       (* the image first, which is checked before any file is written *)
-      let image, glue = Kinds.image ~host:(o.shvm = None && project.main = None) ~board:false ~without ~project file in
+      let image, glue = Kinds.image ~host:(project.vm_path = None && project.main = None) ~board:false ~without ~project file in
       let needs = List.map (fun (l : Driver.Native.t) -> l.name) (Driver.Native.needed ()) in
       let loading = Vmgen.loads_modules () in
       let shvm = match glue with
-        | None -> Vm_cmd.shvm_to_ship ?runtime:o.runtime ?given:o.shvm ~loading ~libs:libs_to_ship ~project ()
+        | None -> Vm_cmd.shvm_to_ship ?runtime:o.runtime ~loading ~libs:libs_to_ship ~project ()
         | Some ((text, modules), program) ->
           (* (a VM of the program's own, with its host in it) *)
           let dir = Filename.concat build_dir "bundle-vm" in
@@ -707,15 +716,15 @@ let build o ?program ~libs ~(project : Semantic.Project.t) (form : Kinds.form) f
     | Native | Wasm ->
       (* (an .AppImage is for systems whose C++ library is another, or missing) *)
       let static_cxx = project.static_cxx || (form = Native && List.mem "appimage" packs) in
-      let t = program_toolchain o ~wasm:(form = Wasm) ~release:(o.pgo || project.release) ~static_cxx project ~build_dir in
+      let t = toolchain ~wasm:(form = Wasm) ~static_cxx project o ~build_dir in
       if o.pgo then Syntax.Diag.once_a_build ();
-      let build t = laid (Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules ~shipping:o.shipping ~libs:(if packs = [ "file" ] then libs else libs_to_ship) ?jobs:o.jobs ~build_dir file) in
+      let build t = laid (Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules ~shipping:(not project.interrupt_checks) ~libs:(if packs = [ "file" ] then libs else libs_to_ship) ?jobs:o.jobs ~build_dir file) in
       let exe = if o.pgo then Driver.Build.with_profile t ~build_dir ~args:o.args build else build t in
       Kinds.packed ?runtime:o.runtime ~project ~build_dir ~packs ~form file exe in
   let built = match o.out with
     | Some out when form <> Image -> Kinds.deliver ~project ~form ~packs ~out file built
     | _ -> built in
-  List.iter print_endline built
+  if not !Syntax.Diag.silent then List.iter print_endline built
 
 (* snakehead run FILE [-- ARGS] *)
 let run o ?program ~libs ~(project : Semantic.Project.t) file =
@@ -729,7 +738,7 @@ let run o ?program ~libs ~(project : Semantic.Project.t) file =
     (match o.cpp_options with
      | g :: _ -> failwith (Printf.sprintf "%s is of a program compiled to C++, and `snakehead run` uses the VM: write snakehead run --native %s" g g)
      | [] -> ());
-    use_shvm o;
+    use_shvm project;
     let pgo = Option.map (function
         | Some path -> Vmgen.Places.wanted := true; path
         | None -> failwith "--pgo-generate needs the file to write: --pgo-generate=PATH") o.pgo_generate in
@@ -739,13 +748,12 @@ let run o ?program ~libs ~(project : Semantic.Project.t) file =
     Kinds.write_image ?runtime:o.runtime ~project ~out image;
     exit (Vm_cmd.run ?runtime:o.runtime ?pgo ~libs ~project ~out ~args:o.args glue)
   | _, target ->
-    if o.shvm <> None then failwith "--shvm is the VM, which a program compiled to C++ does not run on";
     if o.from_hir then failwith "-X from-hir: a program's HIR runs on the VM alone";
     if o.pgo_generate <> None then failwith "--pgo-generate records on the VM so far: for a program compiled to C++, snakehead build --pgo FILE -- ARGS runs it and uses what it measured";
     compile_with_gc o project;
-    let t = program_toolchain o ~wasm:(target <> None) ~release:project.release ~static_cxx:project.static_cxx project ~build_dir in
+    let t = toolchain ~wasm:(target <> None) ~static_cxx:project.static_cxx project o ~build_dir in
     let modules = Option.value o.modules ~default:project.modules in
-    let exe = Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules ~shipping:o.shipping ~libs ?jobs:o.jobs ~build_dir file in
+    let exe = Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules ~shipping:(not project.interrupt_checks) ~libs ?jobs:o.jobs ~build_dir file in
     exit (run_compiled t exe o.args)
 
 (* snakehead test FILE [TESTS...] *)
@@ -757,35 +765,34 @@ let test o ~libs ~(project : Semantic.Project.t) ~given file =
     (match o.cpp_options with
      | g :: _ -> failwith (Printf.sprintf "%s is of compiled C++: give it with test --native" g)
      | [] -> ());
-  if native && o.shvm <> None then failwith "--shvm: with --native the VM is a part of the program that is tested";
+  let options = { o.tests with go_on = project.go_on } in
   let t = try Driver.Tests.prepare ~project ~given file
     with Driver.Tests.No_tests (status, why) -> prerr_endline ("snakehead test: " ^ why); exit status in
   Syntax.Place.moved := false;
   if native then begin
     compile_with_gc o project;
-    let release = Option.value o.release ~default:true in
     (* (what was built before without `re` is built again: said, as a change of a test does not build else) *)
     let with_re = Filename.concat build_dir "with-re" in
     if t.regexps && not (Sys.file_exists with_re) then begin
       if Sys.file_exists (Filename.concat build_dir "plan.txt") then
-        prerr_endline "note: a test file imports pytest now, so the program that runs the tests is built again, once, with `re` for pytest.raises(match=)";
+        Syntax.Diag.notice "note: a test file imports pytest now, so the program that runs the tests is built again, once, with `re` for pytest.raises(match=)";
       Driver.Toolchain.mkdir_p build_dir;
       Out_channel.with_open_bin with_re (fun oc -> output_string oc "")
     end;
-    let tc = program_toolchain o ~wasm:false ~release:true ~static_cxx:project.static_cxx project ~build_dir in
+    let tc = toolchain ~wasm:(false) ~static_cxx:project.static_cxx project o ~build_dir in
     let exe = Driver.Build.build tc ~project:t.project ?runtime:o.runtime ~explain:o.explain ~modules:false ~libs ?jobs:o.jobs ~build_dir t.source in
-    Test_cmd.run ~t ~dir:build_dir ~each:o.each_file ~options:o.tests (exe, [])
-      ~note:(Some (Printf.sprintf "note: tested: the C++ of a %s build made for tests. It keeps functions that the shipped program may leave out, and holds by reference classes that that one may hold by value (docs/usage.md, \"Tests\")"
-                     (if release then "release" else "dev")))
+    Test_cmd.run ~t ~dir:build_dir ~each:project.each_file ~options (exe, [])
+      ~note:(Some (Printf.sprintf "note: tested: the C++ of a build in the profile %s, made for tests. It keeps functions that the shipped program may leave out, and holds by reference classes that that one may hold by value (docs/usage.md, \"Tests\")"
+                     (fst project.built)))
   end
   else begin
-    use_shvm o;
+    use_shvm project;
     let project = Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc t.project in
     let image, _ = Kinds.image ~host:false ~board:false ~without:"`snakehead test --native` compiles it to C++" ~project t.source in
     let out = Kinds.image_path ~build_dir t.source in
     Kinds.write_image ?runtime:o.runtime ~project ~out image;
-    let shvm = Vm_cmd.shvm ?runtime:o.runtime ~libs ~project ~loading:true ~building:(fun () -> prerr_endline "note: building the register VM with runtime/vm/build.py, once") () in
-    Test_cmd.run ~t ~dir:build_dir ~each:o.each_file ~options:o.tests (shvm, Vm_cmd.vm_args shvm [ out ]) ~note:None
+    let shvm = Vm_cmd.shvm ?runtime:o.runtime ~libs ~project ~loading:true ~building:(fun () -> Syntax.Diag.notice "note: building the register VM with runtime/vm/build.py, once") () in
+    Test_cmd.run ~t ~dir:build_dir ~each:project.each_file ~options (shvm, Vm_cmd.vm_args shvm [ out ]) ~note:None
   end
 
 (* The commands that compile a program: [cmd] is check, build, run, test, or emit's cpp or hir *)
@@ -799,7 +806,7 @@ let of_program cmd o =
   if cmd = "hir" then
     List.iter (fun n -> if gives o n then no ("-X " ^ n) "is of emit cpp") [ "dump-cpp-tree"; "value-classes" ];
   if o.analyse && not (cmd = "hir" && o.from_hir) then no "-X analyse" "goes with emit hir -X from-hir (a program just checked is analysed)";
-  if o.from_hir && o.int_size <> None then no "--int" "is of a program's check: its HIR says what int is";
+  if o.from_hir && o.int_size <> None then no "int" "is of a program's check: its HIR says what int is";
   if o.from_hir && o.dynamic <> None then no "--dynamic" "is of a program's check: its HIR says which modules are dynamic code";
   if o.against <> None && not o.lib then no "--against" "is of a module for a program to load: build --lib --vm --against APP.exports FILE";
   (* (not where it writes a file, or asks a CPython that may be another next time) *)
@@ -825,6 +832,14 @@ let of_program cmd o =
         | "vm" | "standalone" | "target" -> cmd <> "run" && cmd <> "test" && not formed
         | _ -> true);
   let project = Semantic.Project.load ?project:o.project ?bin:o.bin file in
+  let project = Semantic.Project.choose_profile project (match o.profile, project.profile with
+      | Some name, _ -> name
+      | None, _ when cmd = "test" -> "test"
+      | None, Some name when not o.pgo || (Semantic.Project.choose_profile project name).release -> name
+      | None, _ -> if o.pgo then "release" else "dev") in
+  (* (what emit writes is for a build of the user's own, whose size is that of a release: a board's) *)
+  let project = if cmd = "cpp" && project.profile = None then { project with small = (Semantic.Project.choose_profile project "release").small } else project in
+  if o.pgo && not project.release then failwith (Printf.sprintf "--pgo measures an optimised build, and the profile %s does not optimise" (fst project.built));
   let project = match o.dynamic with Some d -> { project with dynamic = d } | None -> project in
   let project = match o.open_exports with Some d -> { project with open_exports = d } | None -> project in
   Semantic.Project.set_lints project;
@@ -845,8 +860,8 @@ let of_program cmd o =
   (* (a VM image runs on any system) *)
   Syntax.Implicit_import.target :=
     (match form with Wasm -> Some "WebAssembly" | Image -> None | Native | Standalone -> if Sys.win32 then Some "Windows" else None);
-  let small = Option.value o.small ~default:project.small in
-  let inline = (Option.value o.release ~default:false || o.pgo || project.release || cmd = "test") && not small && form <> Wasm in
+  let small = project.small in
+  let inline = (project.release || cmd = "test") && not small && form <> Wasm in
   Opt.configure ~inline ~small ~command:o.no_opt ~project:project.opt;
   Lowering.Quick.enabled := Opt.quick_loops ();
   Semantic.Quiet.on := Opt.branches ();
@@ -865,7 +880,7 @@ let of_program cmd o =
 (* snakehead emit ast FILE: the parser's differential test reads it *)
 let emit_ast o =
   let file = one_file ~cmd:"emit" o in
-  if o.given <> [] || o.out <> None then wrong ~cmd:"emit" "ast takes no options";
+  if List.exists (fun ((g : Syntax.Options.t), _) -> not (List.mem g.name Commands.common)) o.given || o.out <> None then wrong ~cmd:"emit" "ast takes no options";
   match Syntax.Dump.module_ (Syntax.Parse.module_ (Syntax.Parse.read_file file)) with
   | text -> print_endline text
   | exception Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file l msg); exit 1
@@ -898,6 +913,7 @@ let run_command () =
   match List.tl (Array.to_list Sys.argv) with
   | [ "--version" ] -> print_endline ("snakehead " ^ Version.number)
   | [ ("--help" | "-h") ] -> print_string (Commands.general ())
+  | [ "--list" ] -> print_string (Commands.all ())
   | [ "--help"; "internal" ] -> print_string (Commands.of_internal ())
   | [] -> prerr_string (Commands.general ()); exit 2
   | words ->
@@ -906,6 +922,7 @@ let run_command () =
       | Some c, _ -> c
       | None, Some now -> wrong (Printf.sprintf "there is no command %s any more: %s" name now)
       | None, None -> wrong (Printf.sprintf "there is no command %s%s" name (Syntax.Options.near name (List.map (fun (c : Commands.command) -> c.name) Commands.table))) in
+    paint "auto";
     if help then print_string (Commands.of_command c) else
     let o = parse_opts c rest in
     match name with

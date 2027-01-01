@@ -119,7 +119,7 @@ std::string differs(std::string_view theirs, std::string_view ours)
         cpu.remove_prefix(feature.size());
     }
     if (!missing.empty())
-        say("its code is for a processor with" + missing + " (--cpu), which this one has not");
+        say("its code is for a processor with" + missing + " (cpu in [profile.NAME]), which this one has not");
     return out;
 }
 

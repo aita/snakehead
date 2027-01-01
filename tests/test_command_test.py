@@ -279,8 +279,8 @@ def main() -> int:
         here = Path(tmp) / "p"
         shutil.copytree(HERE, here, ignore=shutil.ignore_patterns("build", "__pycache__"))
         for mode in ["vm"] * (not args.native) + ["native"] * (not args.vm):
-            options = [] if mode == "vm" else ["--native"] + ["--dev"] * args.dev
-            code, output = run(snakehead, here, "app.py", "--continue-on-collection-errors", *options)   # (test_top raises)
+            options = [] if mode == "vm" else ["--native"] + ["--profile=dev"] * args.dev
+            code, output = run(snakehead, here, "app.py", "--config=test.continue-on-collection-errors=true", *options)   # (test_top raises)
             before = len(failures)
             check(code == 1, f"{mode}: exit status {code}\n{output[-3000:]}")
             compare(output, REFUSED[mode])
@@ -305,7 +305,7 @@ def main() -> int:
 
         for mode in ["vm"] * (not args.native) + ["native"] * (not args.vm):
             before = len(failures)
-            names(snakehead, Path(tmp), mode, [] if mode == "vm" else ["--native"] + ["--dev"] * args.dev)
+            names(snakehead, Path(tmp), mode, [] if mode == "vm" else ["--native"] + ["--profile=dev"] * args.dev)
             print(f"{mode}: the names of CPython's dir(): {'there, or refused' if len(failures) == before else 'FAILED'}")
         table = subprocess.run([sys.executable, str(ROOT / "tools" / "absent_names.py"), "--check"], capture_output=True, text=True, timeout=60)
         check(table.returncode == 0, table.stdout)
@@ -315,13 +315,13 @@ def main() -> int:
         (traps / "build" / "test_not_here.py").write_text("def test_never():\n    raise AssertionError\n")
         want = traps_oracle(traps)
         for mode in ["vm"] * (not args.native) + ["native"] * (not args.vm):
-            options = [] if mode == "vm" else ["--native"] + ["--dev"] * args.dev
+            options = [] if mode == "vm" else ["--native"] + ["--profile=dev"] * args.dev
             before = len(failures)
             code, output = run(snakehead, traps, "app.py", *options)
             check(code == 1, f"{mode}: the traps: exit status {code}")
             compare_traps(mode, output, want)
             # one process for each file: each has the program's state anew
-            code, output = run(snakehead, traps, "app.py", "tests/sub/state_test.py", "tests/test_state.py", "--each-file", *options)
+            code, output = run(snakehead, traps, "app.py", "tests/sub/state_test.py", "tests/test_state.py", "--config=test.each-file=true", *options)
             check([m for m in re.findall(r"^(ok|FAILED) +(\w+)", output, re.MULTILINE)] == [("ok", "test_first"), ("FAILED", "test_second"), ("FAILED", "test_third")],
                   f"{mode}: --each-file: {output}")
             # a file that raises when it is imported: no test runs, as with pytest
@@ -329,7 +329,7 @@ def main() -> int:
             raises.write_text("import app\n\nassert app.double(1.0) == 3\n\n\ndef test_x():\n    pass\n")
             code, output = run(snakehead, traps, "app.py", "tests/test_state.py", str(raises), *options)
             check(code == 2 and "Interrupted: 1 error during collection" in output and "test_second" not in output, f"{mode}: a file that raises: {code}\n{output}")
-            code, output = run(snakehead, traps, "app.py", "tests/test_state.py", str(raises), "--continue-on-collection-errors", *options)
+            code, output = run(snakehead, traps, "app.py", "tests/test_state.py", str(raises), "--config=test.continue-on-collection-errors=true", *options)
             check(code == 1 and "test_second" in output and "ERROR    test_raises (the file)" in output, f"{mode}: --continue-on-collection-errors: {code}\n{output}")
             raises.write_text("import app\n")
             code, output = run(snakehead, traps, "app.py", str(raises), *options)
@@ -382,7 +382,7 @@ def main() -> int:
         error("never is never called in the program, and a test may call it: its types cannot be inferred, so it needs written hints", "app.py", "--native")
         (here / "empty" / "threads.py").write_text("import threading\n\nlock = threading.Lock()\n")
         error("--native: the program imports threading, and the register VM that the tests run on has one thread", "empty/threads.py", "empty/test_one.py", "--native")
-        error("--native: the register VM that the tests run on has no ints of 32 bits", "empty/app.py", "empty/test_one.py", "--native", "--int", "32")
+        error("--native: the register VM that the tests run on has no ints of 32 bits", "empty/app.py", "empty/test_one.py", "--native", "--config=build.int=32")
         (here / "engine.cpp").write_text("")
         (here / "snakehead.toml").write_text('[host]\nmain = "engine.cpp"\n')
         error("a program with a host is not tested this way yet", "app.py")

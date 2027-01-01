@@ -34,8 +34,8 @@ a process that has nothing of the compiler but its file.
 
 The VM's runtime and the compiler's differ in how they are compiled (the collector, the dynamic code), so both are there:
 `--embed` compiles shvm's in the namespace `snakehead_vm`, and the C names with `vm_` before them, by macros alone. It is the same
-VM otherwise, JIT included. `hashlib` is the one C library it has. A program that needs another, or a VM of other options (`--gc`,
-`[vm]`), gets one built for it as before, and `--shvm` and `SNAKEHEAD_SHVM` name one. A bundle (`--vm --standalone`) is not made of
+VM otherwise, JIT included. `hashlib` is the one C library it has. A program that needs another, or a VM of other options (`gc`,
+`[vm]`), gets one built for it as before, and `path` in `[vm]` or `SNAKEHEAD_SHVM` names one. A bundle (`--vm --standalone`) is not made of
 this executable but of a small shvm: a release's `lib/shvm`, or one that is built.
 
 The OCaml compiler has no VM in it: `Host_unix.vm_inside` says which it is.

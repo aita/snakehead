@@ -171,7 +171,7 @@ def main() -> int:
     port = str(ROOT / "compiler" / "python" / "print_analyses.py")
     sides = {"ocaml": [str(args.analyses)], "cpython": [sys.executable, port]}
     if args.compiled:
-        r = subprocess.run([str(args.snakehead), "build", "--release", "--cpython-may-diff-warnings=off", "--build-dir", str(ROOT / "build" / "compiler" / "python"), port],
+        r = subprocess.run([str(args.snakehead), "build", "--release", '--config=lints.cpython-may-diff="off"', "--build-dir", str(ROOT / "build" / "compiler" / "python"), port],
                            capture_output=True, text=True, cwd=ROOT)
         if r.returncode != 0:
             print(f"FAIL snakehead build: {r.stdout}{r.stderr}")
@@ -184,11 +184,11 @@ def main() -> int:
         out = Path(tmp)
         tests = ROOT / "tests"
         programs = [p for d in ("cases", "escapes", "ranges", "ffi", "warnings") for p in sorted((tests / d).glob("*.py"))]
-        programs += [tests / "analyses" / "leaves.py", *sorted((tests / "hosts").glob("*/*.py")), *(ROOT / "compiler" / "python" / f"{n}.py" for n in ("run_vmgen", "print_passes", "print_analyses"))]
+        programs += [tests / "analyses" / "leaves.py", *sorted(p for p in (tests / "hosts").glob("*/*.py") if not p.name.endswith("_stub.py")), *(ROOT / "compiler" / "python" / f"{n}.py" for n in ("run_vmgen", "print_passes", "print_analyses"))]
 
         def hir(p: Path) -> Path | None:
             to = out / f"{p.parent.name}.{p.stem}.json"
-            r = subprocess.run([str(args.snakehead), "emit", "hir", "-X", "no-relations", "--cpython-may-diff-warnings=off", str(p), "-o", str(to)], capture_output=True, text=True)
+            r = subprocess.run([str(args.snakehead), "emit", "hir", "-X", "no-relations", '--config=lints.cpython-may-diff="off"', str(p), "-o", str(to)], capture_output=True, text=True)
             return to if r.returncode == 0 else None
 
         with ThreadPoolExecutor(os.cpu_count()) as pool:

@@ -4,4 +4,4 @@
 [host]
 main = "tasks_run.cpp"
 sources = ["mockcore.cppm"]
-stubs = ["mockcore.snkstub"]
+stubs = ["mockcore_stub.py"]

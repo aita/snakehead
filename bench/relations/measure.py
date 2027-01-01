@@ -32,7 +32,7 @@ def main() -> int:
     exes = {}
     for name, compiler in compilers.items():
         out = OUT / name
-        r = subprocess.run([str(compiler), "build", "--release", "--debug=none", "--runtime", str(ROOT / "runtime"), "--build-dir", str(out), str(source)],
+        r = subprocess.run([str(compiler), "build", "--release", '--config=profile.release.debug="none"', "-X", f"runtime={str(ROOT / "runtime")}", "--build-dir", str(out), str(source)],
                            capture_output=True, text=True)
         if r.returncode != 0:
             print(r.stderr)

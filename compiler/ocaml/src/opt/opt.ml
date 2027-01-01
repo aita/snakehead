@@ -42,7 +42,7 @@ let inlines ~inline = match Sys.getenv_opt "SNAKEHEAD_INLINE" with Some "1" -> t
 
 (* What to leave out: the command line's -X no-opt[=NAMES] ([Some ""]: all), then the environment's
    SNAKEHEAD_NO_OPT (1: all; 0 or empty: not set), then the project's opt in [build]. [small]: a build for size
-   (--size=small), which has no loop twice. *)
+   (opt-level = "s"), which has no loop twice. *)
 let configure ~inline ~small ~(command : string option) ~(project : Semantic.Project.opt) =
   off := (if inlines ~inline then [] else [ Inline.rewrite.name ]) @ (if small then [ Bounds.rewrite.name; quick ] else []) @ (match (command, Sys.getenv_opt "SNAKEHEAD_NO_OPT", project) with
       | Some "", _, _ -> all

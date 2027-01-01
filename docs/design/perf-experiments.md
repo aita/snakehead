@@ -40,11 +40,11 @@ programs it matters most to:
 | the depth count and the stack test (`no-depth`) | -3.8% | -4.4% | Towers -14%, Richards -14% with hints |
 | the pending-exception test after a call (`no-raised`) | -3.5% | -3.1% | Queens -14% |
 | a list's bounds test (`no-bounds`) | -5.3% | -5.8% | Sieve -32%, Queens -16% |
-| big ints (`--int native`) | -16.5% | -18.9% | Permute -60%, Sieve -29%, Queens -29% |
+| big ints (`int = "native"`) | -16.5% | -18.9% | Permute -60%, Sieve -29%, Queens -29% |
 
 The suite's programs check their own results, and each was right in every one of these builds. Ints stay the first cost by far, as
 [performance-budget.md](performance-budget.md) found for typed programs; code without hints is no different. CD without hints
-takes 7% more with `--int native`, and Bounce 5 to 7%: not looked into.
+takes 7% more with `int = "native"`, and Bounce 5 to 7%: not looked into.
 
 ## Inlining by hand
 

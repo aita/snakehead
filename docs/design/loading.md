@@ -131,9 +131,9 @@ wrote. `native = true` in `[load]` makes a build where they are not supported an
    `-ftls-model=initial-exec`). Inline functions and templates of the runtime's headers are weak in both: the first one loaded serves all, so a type of the runtime's has one address, which is what says a type.
    The names of generated code (`snk::...`, and the runtime's templates over its types) are local to the library, by its version script: it may have its own copy of `functools`,
    compiled for other uses than the program's.
-4. **The key** (`Driver.Loadable.key`) is a text in both, a line for each thing that the two have to agree on: the module's name, this Snakehead's version and executable, the C++ compiler and its version, `--int`,
+4. **The key** (`Driver.Loadable.key`) is a text in both, a line for each thing that the two have to agree on: the module's name, this Snakehead's version and executable, the C++ compiler and its version, `int`,
    the collector, threads, the options that the project and `SNAKEHEAD_CLANG_FLAGS` add, and the contents of the runtime. **The profile is no such thing** (measured with clang's record layouts: the same in dev, release and the VM, but for two
-   fields that the VM's `Context` has at its end), so one library serves all three. A library with debug checks needs a program with them. The instruction sets that the compiler was let use (`--cpu`) are lines too, each asked of the processor.
+   fields that the VM's `Context` has at its end), so one library serves all three. A library with debug checks needs a program with them. The instruction sets that the compiler was let use (`cpu`) are lines too, each asked of the processor.
    The library's text is read in the file **before** `dlopen`, which would run its constructors, and so are its ELF header (another machine's file) and its size (a file cut short, which would end the program with a signal). What is
    said then names every line that differs, with both values. It is no protection against a file that lies: compiled code is not verified as an image is, and can do anything.
    **Not judged**: whether what the module imports of the program has the types it had (it is dynamic code: a call finds that out, with a `TypeError`), the version of the C++ library that is loaded, and instruction sets of processors other than x86-64.
@@ -159,7 +159,7 @@ On the VM, against the one that loads bytecode alone: its size is 15.1 MB for 13
 
 - a class that derives from one of the program's, the standard library's or another loaded module's. Section 11 makes such a class out of one of the VM's;
   it needs a form for C++'s. Nor does a loaded module derive from a class of a compiled one. Such modules are loaded as bytecode, beside compiled ones;
-- Windows (per-thread state is read through the TEB there, decided 2026-12-20, with the dynamic C runtime for both), macOS, `--static-cxx`, and the VM of `build --vm --standalone`, which has its own C++ library in it: such a program loads bytecode;
+- Windows (per-thread state is read through the TEB there, decided 2026-12-20, with the dynamic C runtime for both), macOS, `static-cxx = true`, and the VM of `build --vm --standalone`, which has its own C++ library in it: such a program loads bytecode;
 - replacing a module while the program runs;
 - hints: a loaded module's are not read (section 9), so its code is dynamic code's, compiled. Keeping those that name only built-in types would make it typed code.
 

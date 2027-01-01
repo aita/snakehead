@@ -2,4 +2,4 @@
 
 [host]
 runner = "arena::run_program"
-stubs = ["arena.snkstub"]
+stubs = ["arena_stub.py"]

@@ -9,7 +9,7 @@
    with threads (`-X host-threads`). What
    makes a program one with threads is tested on its own (`with_threads`).
 2. Every answer against CPython. Random programs (`--fuzz N`, 400 without it; --seed;
-   half as many again, or `--wraps N`, with ints of 64 bits that wrap, `--int=native`) are checked
+   half as many again, or `--wraps N`, with ints of 64 bits that wrap, int = "native") are checked
    by the compiler, then run by this Python with each operation the compiler has an answer for
    replaced by one that tests it: an index proven to be inside its container, a divisor proven
    not to be 0, a count not negative, a pop() of a list not empty; and each int expression's and
@@ -73,8 +73,8 @@ class Answers:
         self.ranges: dict[tuple[int, str], tuple[int | None, int | None]] = {}
         self.locals: dict[tuple[str, str], tuple[int | None, int | None]] = {}
         proofs = file.with_name(file.stem + f".{os.getpid()}.json")   # (beside a test's own file: one name a process)
-        r = subprocess.run([str(exe), "check", "-X", "no-ast-compare", "--report=relations", "-X", f"certificates={proofs}", "--cpython-diff-warnings=off",
-                            "--cpython-may-diff-warnings=off", *options, str(file)], capture_output=True, text=True)
+        r = subprocess.run([str(exe), "check", "-X", "no-ast-compare", "--report=relations", "-X", f"certificates={proofs}", '--config=lints.cpython-diff="off"',
+                            '--config=lints.cpython-may-diff="off"', *options, str(file)], capture_output=True, text=True)
         self.error = r.stderr if r.returncode != 0 else ""
         self.crashed = r.returncode not in (0, 1) or "exception" in r.stderr.lower() and "Fatal" in r.stderr
         for line in r.stdout.splitlines():
@@ -87,7 +87,7 @@ class Answers:
             listed = {(g["at"][0], g["text"]) for m in json.loads(proofs.read_text(encoding="utf-8"))["modules"] for f in m["functions"] for g in f["goals"] if g["used"]}
             self.refused += [f"no certificate of line {line}: {goal}" for line, goals in self.goals.items() for goal in sorted(goals) if (line, goal) not in listed]
             proofs.unlink()
-        r = subprocess.run([str(exe), "check", "-X", "no-ast-compare", "--report=ranges", "--cpython-diff-warnings=off", "--cpython-may-diff-warnings=off",
+        r = subprocess.run([str(exe), "check", "-X", "no-ast-compare", "--report=ranges", '--config=lints.cpython-diff="off"', '--config=lints.cpython-may-diff="off"',
                             *options, str(file)], capture_output=True, text=True)
         for line in r.stdout.splitlines():
             m = LINE.fullmatch(line)
@@ -791,7 +791,7 @@ def one(job: tuple[int, str, str, bool, int]) -> tuple[int, str, int, int, int]:
     source = Maker(rng, wraps=wraps).program() + "\n\nif __name__ == \"__main__\":\n    print(f([1], [2], 1, 2, 3, Box([1], 1), Box([2], 2)))\n"
     file = Path(out) / f"{'w' if wraps else 'p'}{seed}.py"
     file.write_text(source, encoding="utf-8", newline="\n")
-    answers = Answers(Path(exe), file, *(["--int", str(wraps)] if wraps else []))
+    answers = Answers(Path(exe), file, *([f"--config=build.int={wraps}"] if wraps else []))
     if answers.error:
         if not keep:
             file.unlink()
@@ -868,7 +868,7 @@ def one(job: tuple[int, str, str, bool, int]) -> tuple[int, str, int, int, int]:
 
 def with_threads(snakehead: Path) -> int:
     """What makes a program one with threads, whose lists in fields keep their checks: threading among its
-    modules, --threads=always, threads = true in [host], -X host-threads, and the HIR of such a program read back
+    modules, -X threads-always, threads = true in [host], -X host-threads, and the HIR of such a program read back
     (also one where only the HIR names threading)."""
     failed = 0
     source = "import {}\n\n\nclass Box:\n    def __init__(self, xs: list[int]) -> None:\n        self.xs = xs\n\n\ndef total(b: Box) -> int:\n    t = 0\n    for i in range(len(b.xs)):\n        t += b.xs[i]\n    return t\n\n\nprint(total(Box([1, 2])), {}.one())\n"
@@ -898,8 +898,8 @@ def with_threads(snakehead: Path) -> int:
             "no threads, from its HIR: proven": unchecked(plain),
             "-X host-threads, from its HIR": not unchecked(declared),
             "import threading": kept in snk("check", "--report=bounds", "q.py"),
-            "import threading, --threads=racy": kept in snk("check", "--report=bounds", "--threads=racy", "q.py"),
-            "--threads=always": kept in snk("check", "--report=bounds", "--threads=always", "p.py"),
+            "import threading, threads = racy": kept in snk("check", "--report=bounds", '--config=build.threads="racy"', "q.py"),
+            "every program with threads": kept in snk("check", "--report=bounds", "-X", "threads-always", "p.py"),
             "a module threading": not unchecked(plain.replace("stand_ins", "threading")),
         }
         (t / "snakehead.toml").write_text('[host]\nthreads = true\n', encoding="utf-8")
@@ -1148,7 +1148,7 @@ def main() -> int:
     failed = 0
     files = sorted((ROOT / "tests" / "relations").glob("*.py"))
     reports: list[tuple[Path, Path, list[str]]] = [(f, f.with_suffix(".txt"), []) for f in files] + [(f, f.with_suffix(".threads.txt"), ["-X", "host-threads"]) for f in files if f.stem == "threads"]
-    reports += [(f, f.with_suffix(f".wrap{n}.txt"), ["--int", n]) for f in files for n in {"wraps": ("64",), "wraps_narrow": ("64", "32"), "wraps_constants": ("64", "32")}.get(f.stem, ())]
+    reports += [(f, f.with_suffix(f".wrap{n}.txt"), [f"--config=build.int={n}"]) for f in files for n in {"wraps": ("64",), "wraps_narrow": ("64", "32"), "wraps_constants": ("64", "32")}.get(f.stem, ())]
     for f, expected, options in reports:
         r = subprocess.run([str(args.snakehead), "check", "-X", "no-ast-compare", "--report=bounds", "--report=relations", *options, str(f)], capture_output=True, text=True)
         got = "".join(line + "\n" for line in r.stdout.splitlines() if not line.endswith(": ok"))

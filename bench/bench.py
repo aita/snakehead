@@ -11,7 +11,7 @@ What it builds and runs (see bench/README.md):
 - CPython: the `.py` file as it is (the same file Snakehead compiles).
 - C++: the hand-written programs in tools/bench_drafts/langs/cpp, `clang++ -std=c++20
   -ffp-contract=off` at -O2 and at -O3, the level of the release profile.
-- Snakehead: `snakehead build --release --debug=none` with clang (the release profile, ThinLTO
+- Snakehead: `snakehead build --release` without debug information with clang (the release profile, ThinLTO
   where lld is found).
 
 Each program runs at two sizes. At the small size every implementation runs, CPython included,
@@ -99,11 +99,11 @@ def build_all(build: Path, clangxx: str) -> None:
                     must([clangxx, "-std=c++20", level, "-ffp-contract=off", str(p.cpp), "-o", str(exe)])
                 p.exes[impl] = exe
         out = build / "snakehead" / p.name.replace(", ", "_")
-        cmd = [str(snk), "build", str(p.snakehead_src or p.py), "--cc", "clang", "--release", "--debug=none",
+        cmd = [str(snk), "build", str(p.snakehead_src or p.py), "--cc", "clang", "--release", '--config=profile.release.debug="none"',
                "--build-dir", str(out)]
         if p.project is not None:
             # (its driver imports the runtime as a module: `import snakehead;`)
-            cmd += ["--project", str(p.project), "--cxx-modules"]
+            cmd += ["--manifest-path", str(p.project), "--config=build.cxx-modules=true"]
         must(cmd, cwd=ROOT)
         stem = (p.snakehead_src or p.py).stem
         found = sorted(out.glob(f"*-release/{stem}.exe"))   # (.exe on every system)

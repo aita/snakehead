@@ -508,9 +508,9 @@ class Snakehead:
         self.env = {k: v for k, v in os.environ.items() if k not in ("SNAKEHEADPATH",)}
 
     def build(self, src: Path, out: Path) -> tuple[float, int, str]:
-        """Build; return the time, the files compiled again (--explain) and the executable."""
+        """Build; return the time, the files compiled again (-v) and the executable."""
         elapsed, stdout = timed([str(self.exe), "build", str(src), "--cc", self.cc, "--build-dir", str(out),
-                                 "--explain", *self.flags], env=self.env)
+                                 "-v", *self.flags], env=self.env)
         lines = stdout.strip().splitlines()
         # the program's files (the runtime's, "compile (runtime) ...", are built once per directory)
         files = sum(1 for ln in lines if ln.startswith("compile ") and not ln.startswith("compile (runtime) "))
@@ -637,7 +637,7 @@ def table(n: int, shape: str, nlines: int, rows: dict[str, Row], rust: bool) -> 
 def profile_of(flags: list[str]) -> str:
     if "--release" in flags:
         return "release"
-    if "--dev" in flags:
+    if "--profile=dev" in flags:
         return "dev"
     return "the driver's default (no profile flag passed)"
 
@@ -727,7 +727,7 @@ def main() -> int:
         + (f"; {tool_version([args.cargo, '--version'])}" if rust else "; Rust not measured")
         + f". Wall-clock seconds; clean builds one run, the other rows the median of {args.repeat}."
         " A snakehead clean build includes the runtime module. \"files compiled\" is what"
-        " `snakehead build --explain` lists for the last run of the row. The check row is"
+        " `snakehead build -v` lists for the last run of the row. The check row is"
         " `snakehead check -X no-ast-compare` against a full `cargo check` (`main.rs` touched,"
         " `CARGO_INCREMENTAL=0`). The last column is decision 5's criterion for the edit rows"
         " (it is held at 400 modules in the `dev` profile).",

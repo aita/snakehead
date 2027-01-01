@@ -259,7 +259,7 @@ namespace wide {
 inline std::optional<std::int64_t> twice(std::int64_t n) noexcept { return n < 0 ? std::nullopt : std::optional<std::int64_t>(n * 2); }
 }
 """,
-    "snakehead.toml": '[host]\nstubs = ["wide.snkstub"]\n',
+    "snakehead.toml": '[host]\nstubs = ["wide_stub.py"]\n',
     "wide.pyi": '''from typing import Final
 
 from snakehead.pragma import cpp
@@ -270,7 +270,7 @@ __cpp_header__: Final = "wide.hpp"
 @cpp("wide::twice")
 def twice(n: int) -> int | None: ...
 ''',
-    "wide.snkstub": 'stubgen(header="wide.hpp", namespace="wide", output="wide.pyi", module="wide")\n',
+    "wide_stub.py": 'stubgen(header="wide.hpp", namespace="wide", output="wide.pyi", module="wide")\n',
     "wide_use.py": "from wide import twice\n\n\ndef main() -> None:\n    print(twice(5), twice(-1))\n    print(twice(2000000000))\n\n\nmain()\n",
 }
 
@@ -311,7 +311,7 @@ def linked(cc: str, tmp: Path) -> str | None:
     return None
 
 
-# every standard module of stdlib/ is checked with an int of 64 bits, as --int=native builds it on a 64-bit target: none
+# every standard module of stdlib/ is checked with an int of 64 bits, as int = "native" builds it on a 64-bit target: none
 # holds a literal past them, but for these, which need ints of any size and are refused (docs/stdlib.md)
 NEED_BIG = {"decimal", "ipaddress", "statistics"}
 # and these are no modules a program may import by that name, with any int
@@ -340,7 +340,7 @@ def main() -> int:
             nonlocal failed
             src = Path(tmp) / f"{name}.py"
             src.write_text(text, encoding="utf-8")
-            cmd = [a.snakehead, "run", "--native", str(src), "--cc", a.cc, "--build-dir", str(Path(tmp) / "build"), "--cpython-diff-warnings=off", *options]
+            cmd = [a.snakehead, "run", "--native", str(src), "--cc", a.cc, "--build-dir", str(Path(tmp) / "build"), '--config=lints.cpython-diff="off"', *options]
             r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8")
             got = r.stdout.splitlines()
             bad = [(i, w, g) for i, (w, g) in enumerate(zip(want, got + ["(nothing)"] * len(want))) if w != g]
@@ -355,38 +355,38 @@ def main() -> int:
 
         for bits in a.size or [64, 32]:
             text, want = program(bits)
-            check(f"arithmetic_{bits}", text, want, "--int", str(bits))
+            check(f"arithmetic_{bits}", text, want, f"--config=build.int={bits}")
             for f in sorted((ROOT / "tests" / "int_size").glob("*.py")):
                 text = f.read_text(encoding="utf-8")
                 sizes = next(line for line in text.splitlines() if line.startswith("# int-size: ")).split()[2:]
                 if str(bits) in sizes:
                     oracle = subprocess.run([sys.executable, str(f)], capture_output=True, text=True, check=True, encoding="utf-8",
                                             env={**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat"), "PYTHONIOENCODING": "utf-8"})
-                    check(f"{f.stem}_{bits}", text, oracle.stdout.splitlines(), "--int", str(bits))
-            check(f"wrapped_divisor_{bits}", WRAPPED_DIVISOR.replace("64", str(bits)), ["division by zero"] * 3, "--int", str(bits))
+                    check(f"{f.stem}_{bits}", text, oracle.stdout.splitlines(), f"--config=build.int={bits}")
+            check(f"wrapped_divisor_{bits}", WRAPPED_DIVISOR.replace("64", str(bits)), ["division by zero"] * 3, f"--config=build.int={bits}")
             src = Path(tmp) / "wrapped_noraise.py"
             src.write_text(WRAPPED_NORAISE.replace("64", str(bits)), encoding="utf-8")
-            r = subprocess.run([a.snakehead, "check", str(src), "--int", str(bits), "-X", "no-ast-compare"], capture_output=True, text=True)
+            r = subprocess.run([a.snakehead, "check", str(src), f"--config=build.int={bits}", "-X", "no-ast-compare"], capture_output=True, text=True)
             if r.returncode == 0 or "claimed @noraise" not in r.stderr or "ZeroDivisionError" not in r.stderr:
                 failed += 1
                 print(f"FAIL wrapped_noraise_{bits}: not refused:\n{r.stderr}")
         if 64 in (a.size or [64]):
-            check("limits", LIMITS, LIMITS_WANT, "--int", "64")
+            check("limits", LIMITS, LIMITS_WANT, "--config=build.int=64")
             for module in standard_modules():
                 src = Path(tmp) / "imports.py"
                 src.write_text(f"import {module}\n", encoding="utf-8")
-                r = subprocess.run([a.snakehead, "check", str(src), "--int", "64", "-X", "no-ast-compare"], capture_output=True, text=True)
+                r = subprocess.run([a.snakehead, "check", str(src), "--config=build.int=64", "-X", "no-ast-compare"], capture_output=True, text=True)
                 if (r.returncode != 0) != (module in NEED_BIG):
                     failed += 1
                     print(f"FAIL import {module} with --int 64: status {r.returncode}\n{r.stderr[-800:]}")
-            check("rationals", RATIONALS, ["past"] * 6 + ["1/2"], "--int", "64")
+            check("rationals", RATIONALS, ["past"] * 6 + ["1/2"], "--config=build.int=64")
         if 32 in (a.size or [32]):
-            check("narrow", NARROW, narrow_wants(), "--int", "32")
-            check("caught", CAUGHT, CAUGHT_WANT, "--int", "32")
+            check("narrow", NARROW, narrow_wants(), "--config=build.int=32")
+            check("caught", CAUGHT, CAUGHT_WANT, "--config=build.int=32")
             for name, text in HOST.items():
                 (Path(tmp) / "host" / name).parent.mkdir(exist_ok=True)
                 (Path(tmp) / "host" / name).write_text(text, encoding="utf-8")
-            r = subprocess.run([a.snakehead, "run", "--native", str(Path(tmp) / "host" / "wide_use.py"), "--cc", a.cc, "--build-dir", str(Path(tmp) / "build"), "--int", "32"],
+            r = subprocess.run([a.snakehead, "run", "--native", str(Path(tmp) / "host" / "wide_use.py"), "--cc", a.cc, "--build-dir", str(Path(tmp) / "build"), "--config=build.int=32"],
                                capture_output=True, text=True, encoding="utf-8")
             if r.returncode != 1 or r.stdout != "10 None\n" or "OverflowError" not in r.stderr:
                 failed += 1
@@ -396,7 +396,7 @@ def main() -> int:
             if why is not None:
                 failed += 1
                 print(f"FAIL {why}")
-            r = subprocess.run([a.snakehead, "run", "--native", "callbacks.py", "--cc", a.cc, "--build-dir", str(Path(tmp) / "build"), "--int", "32"],
+            r = subprocess.run([a.snakehead, "run", "--native", "callbacks.py", "--cc", a.cc, "--build-dir", str(Path(tmp) / "build"), "--config=build.int=32"],
                                capture_output=True, text=True, encoding="utf-8", cwd=ROOT / "tests" / "ffi")
             if r.returncode != 0 or "cffi callback <function on_mix>" not in r.stderr or "OverflowError: a C value past 32 bits" not in r.stderr:
                 failed += 1
@@ -404,7 +404,7 @@ def main() -> int:
             for i, (text, why) in enumerate(REFUSED):
                 src = Path(tmp) / f"refused_{i}.py"
                 src.write_text(text, encoding="utf-8")
-                r = subprocess.run([a.snakehead, "check", str(src), "--int", "32", "-X", "no-ast-compare"], capture_output=True, text=True)
+                r = subprocess.run([a.snakehead, "check", str(src), "--config=build.int=32", "-X", "no-ast-compare"], capture_output=True, text=True)
                 if r.returncode == 0 or why not in r.stderr:
                     failed += 1
                     print(f"FAIL refused_{i}: not refused with {why!r}:\n{r.stderr}")

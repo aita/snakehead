@@ -158,7 +158,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
   | | dev | 5.13 | 0.60 | 0.28 |
   | | release | 7.43 | 0.77 | 0.53 |
 
-  Run time (best of five, `--debug=none`): aobench 128x128 0.123 s before, 0.397 s dev, 0.121 s
+  Run time (best of five, `debug = "none"`): aobench 128x128 0.123 s before, 0.397 s dev, 0.121 s
   release. Release is as fast as before, dev
   about three times slower, as expected of `-O0`.
 
@@ -215,7 +215,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
   - The implementation unit is `m.impl.cpp` and its object `m-impl.o`: a module's name has no
     `-`, so neither can be another module's file. It repeats the interface's headers and
     imports, and exists for every module, empty or not.
-  - The header form (`--cxx-modules=off`, and so GCC) makes the same split since B4b (
+  - The header form (`cxx-modules = false`, and so GCC) makes the same split since B4b (
     compilers without C++20 modules get the build-speed gains too): `m.hpp` holds
     the declarations, `m.cpp` the bodies, member functions among them, and an object is keyed by
     the headers it includes (comments blanked), not by the summaries. A release build without
@@ -234,7 +234,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
   - **Across modules, without link-time optimisation** (the review of B4b): those
     three are one module each, so they did not see what the split costs a call into another
     module. `tests/modules/vecbench` calls `vec.Vec`'s `dot` and `getx` from another module in
-    a loop (`vecbench.py 200000000`, `--release --debug=none`, WSL2, best of 5 runs, seconds;
+    a loop (`vecbench.py 200000000`, `--release --config 'profile.release.debug="none"'`, WSL2, best of 5 runs, seconds;
     "before" is the code before the split, "split" the split before the rule below,
     "now" with it; "no lld" is clang with `ld.lld` hidden, so `Toolchain.lto` is false):
 
@@ -326,7 +326,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
 - With clang this is the two-phase compile (`--precompile`, then `-c m.pcm`). MSVC writes the
   IFC and the object in one compile, and still runs in parallel once the IFCs it imports exist.
 - Each job's output is kept and printed whole, in the order the jobs were listed, so the
-  output of a parallel build reads like that of a serial one. `--explain` prints in that order
+  output of a parallel build reads like that of a serial one. `-v` prints in that order
   too.
 - The critical path is the deepest chain of `precompile` jobs. A BMI without bodies (S2) is
   smaller, and so is its import chain. In the chain program that path is 400 deep, which is the
@@ -347,10 +347,10 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
     more for a large one, and a 16-thread machine runs 16 of them. Set `SNAKEHEAD_JOBS` (or
     pass `-j`) there; the default is not capped.
   - **The output** of each job (stdout and stderr, in one file) is printed whole when the jobs
-    listed before it have been printed, with its `--explain` line; MSVC's only when it fails,
+    listed before it have been printed, with its `-v` line; MSVC's only when it fails,
     as before. When a job fails, no job listed after it starts, the ones before it still run,
     and the build stops with the first failure in the list's order: what a serial build
-    prints. `tests/cache_test.py` checks that `-j 1` and `-j 3` print the same `--explain`
+    prints. `tests/cache_test.py` checks that `-j 1` and `-j 3` print the same `-v`
     lines, and that a build in which every compile fails prints the first failure alone.
   - **The cache under parallel and concurrent builds.** An object's `.key` is removed before
     its compile and written after it succeeded, whole (written beside and renamed), so a build
@@ -358,7 +358,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
     compile, which the program's keys read instead of the runtime objects' times (those are
     not known before the jobs run). A build holds the build directory's lock
     (`<dir>/snakehead.lock`, released when the process ends) from its first look at the cache to
-    its link: two builds into one directory, as a build with and one without `--debug=none`
+    its link: two builds into one directory, as a build with and one without `debug = "none"`
     are, run one after the other (`note: waiting for another build in DIR`), so neither
     compiles an object the other is writing or keys it (cache_test runs two at once). Where the
     file system has no locks (`lockf` fails with ENOLCK, EINVAL, EOPNOTSUPP or ENOSYS) the build
@@ -599,7 +599,7 @@ Clang 18, a Linux container of 4 processors; **one run a number, and the machine
 - **The headers, 180 times.** The sources read 271 MB of generated headers between them, and instantiated what these use. They are precompiled once
   (`Build.program_pch`), with `-fpch-instantiate-templates`: compiling took 1,176 s for 1,675. It gained nothing at first: an empty `bytes`, `str` or
   `list` was no constant, so each `inline` variable of a header had an initialiser that every source which read the header made again. They are `constexpr` now.
-- **The debug information was three quarters of the bitcode.** With the lines alone (`--debug=lines`, the default of a release build):
+- **The debug information was three quarters of the bitcode.** With the lines alone (`debug = "lines"`, the default of a release build):
   997 s for 1,176, and the link 566 s for 923. What an error's report reads is the same.
 - **LLVM checked its own work in the link** (`--disable-verify` now): 1,103 s to 923, with the constants above.
 - **The front end searched lists** whose length is the program's: private names, the instances of a generic class, function values by type, closures by the function

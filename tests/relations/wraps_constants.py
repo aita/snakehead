@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Constants that pass 32 bits on the way: with --int 32 65536 * 65536 is 0, and no index is proven by what it would be."""
+"""Constants that pass 32 bits on the way: with int = 32 65536 * 65536 is 0, and no index is proven by what it would be."""
 K = 65536 * 65536
 Z = 65536 * 32768
 

@@ -23,7 +23,7 @@ need where they meet typed code (`compiler/ocaml/src/opt/lend.ml`): a call that 
 it is given the marks around it (`dyn::hand`, `dyn::handed_over`).
 
 Without `-o`, `snakehead emit hir` writes to the standard output. `-X from-hir` takes the project
-(`snakehead.toml`) of the program's `source`, or `--project`. `snakehead build` and `run` do not take
+(`snakehead.toml`) of the program's `source`, or `--manifest-path`. `snakehead build` and `run` do not take
 `-X from-hir`; build the files `cpp` writes.
 
 ## What the format promises
@@ -87,7 +87,7 @@ line; that layout is no part of the format.
 | `version` | `17` |
 | `name` | the program's name (the executable's) |
 | `source` | the file the program was compiled from, as given on the command line |
-| `int` | `"big"`: Python's int, of any size; `"wrap64"`, `"wrap32"`: 64 or 32 bits that wrap (`--int`) |
+| `int` | `"big"`: Python's int, of any size; `"wrap64"`, `"wrap32"`: 64 or 32 bits that wrap (`int`) |
 | `host_threads` | whether threads of the host's run the program's code (`threads = true` in `[host]`; relations.md, section 3). |
 | `root` | the index in `modules` of the first module, which runs as `__main__` |
 | `modules` | the modules, each after the ones it imports (but in an import cycle), the first module last |

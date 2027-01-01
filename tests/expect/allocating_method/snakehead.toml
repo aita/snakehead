@@ -2,4 +2,4 @@
 
 [host]
 sources = ["../../hosts/tables/tables.cppm"]
-stubs = ["tables.snkstub"]
+stubs = ["tables_stub.py"]

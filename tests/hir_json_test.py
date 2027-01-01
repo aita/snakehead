@@ -87,7 +87,7 @@ def check(snakehead: str, source: str) -> list[str]:
             code, out, err = run(snakehead, "emit", "hir", "-X", "from-hir", path, *options)
             if out != text:
                 failures.append(f"{source}: {' '.join(['hir -X from-hir', *options])} differs: {err.decode()[:500]}")
-        for command in (["emit", "cpp", "--cxx-modules=off"], ["emit", "cpp", "--cxx-modules"], ["build", "--vm", "-X", "host-glue"]):
+        for command in (["emit", "cpp", "--config=build.cxx-modules=false"], ["emit", "cpp", "--config=build.cxx-modules=true"], ["build", "--vm", "-X", "host-glue"]):
             dirs = [Path(tmp, " ".join(command) + side) for side in (" source", " json")]
             results = []
             for d, program_ in zip(dirs, ([source], ["-X", "from-hir", path])):

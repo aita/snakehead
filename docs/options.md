@@ -2,6 +2,7 @@
 
 An option can be given on the command line, in a comment at the top of a file, or in the project file
 `snakehead.toml`. The command line wins over the comment, and the comment over the project file.
+Any setting of the project file can be given for once on the command line: [`--config`](#for-once).
 [Commands](usage.md) lists the commands.
 
 ## In the source
@@ -53,7 +54,7 @@ opt_release.py:1:14: error: release is no option of the source, as the same prog
 
 ## The project file
 
-`snakehead.toml` stands beside your program, or in a directory above it (`--project FILE` names another). It is [TOML](https://toml.io):
+`snakehead.toml` stands beside your program, or in a directory above it (`--manifest-path FILE` names another). It is [TOML](https://toml.io):
 
 ```toml
 [build]
@@ -73,35 +74,77 @@ pedantic = true
 | Table | Says |
 |---|---|
 | `[build]` | what the program is built as, and what its code means |
-| `[profile.release]` | how a release build is optimised |
+| `[profile.NAME]` | [how a build is optimised](#profiles) |
 | `[bin.NAME]` | a program of the project, by a name |
 | `[lints]` | the levels of the [warnings](#warnings) |
 | `[[overrides]]` | what holds for some modules alone |
 | `[run]` | `native = true`: `snakehead run` compiles to C++, as with `--native` |
+| `[test]` | `each-file = true`: a process for each test file; `continue-on-collection-errors = true` |
 | `[application]` | what a packed program says of itself: [Packaging](packaging.md) |
 | `[host]`, `[exports]`, `[load]` | the C++ of a host, and what it and loaded modules may reach: [Hosts](hosts.md), [Libraries](libraries.md) |
 | `[ffi]` | C libraries: [Calling C](ffi.md) |
-| `[vm]` | the register VM's own options: [Building](build.md) |
+| `[vm]` | the register VM's own options, and `path`, the `shvm` to use: [Building](build.md) |
 
-### [build] and [profile.release]
+### [build]
 
-A key has the name of its option on the command line.
+Some keys are options of the command line too, for what changes from one build to the next. The others are written here,
+or in the [comment at a file's top](#in-the-source), or given [for once](#for-once) with `--config`.
 
-| In `[build]` | Same as |
+| In `[build]` | Is |
 |---|---|
-| `profile = "release"` | `--release` |
+| `profile = "release"` | `--profile release`, or `--release` |
 | `dynamic = true`, or an array of modules | `--dynamic` |
-| `int = 64`, `threads = "racy"`, `gc = "mini"` | `--int 64`, `--threads=racy`, `--gc mini` |
+| `int = 64`, `32` or `"native"` | [the size of `int`](#options-that-change-results) |
+| `threads = "racy"` | [no locks](#options-that-change-results) |
+| `gc = "mini"`, `"incremental"` | [the collector](memory.md) |
 | `vm = true`, `standalone = true`, `target = "wasm"`, `pack = "appimage"` | the options of the same names, of `build` |
-| `static-cxx = true`, `cxx-modules = true`, `c-libs = "source"`, `hash-seed = 0` | the options of the same names |
+| `static-cxx = true` | the C++ library is linked into the program |
+| `c-libs = "system"`, `"static"`, `"source"` | where the C libraries of standard modules come from; `"auto"`: the system's, else from source |
+| `cxx-modules = true` | C++20 modules, not headers and sources |
+| `hash-seed = 0` | [the seed of the hashes](#the-seed-of-the-hashes) |
+| `interrupt-checks = false` | under a [host](hosts.md), for what is shipped: a running script cannot be interrupted |
 | `paths = [...]` | more directories to find your modules in (the variable `SNAKEHEADPATH` adds some too) |
 | `files = true` or `false` | whether the program has files, where it has a [host](hosts.md) |
 
-| In `[profile.release]` | Same as |
-|---|---|
-| `opt-level = "s"` | `--size=small`: size before speed. The default is `3` |
-| `cpu = "x86-64-v3"` | `--cpu` |
-| `separate-methods = true` | `--separate-methods` |
+### Profiles
+
+A profile says how a program is optimised, not what it does. `dev` is the default of `build` and `run --native`, `release` is for what is
+shipped, and `test` is what `test --native` uses. Write `[profile.NAME]` to change one, or to have another:
+
+```toml
+[profile.release]
+cpu = "x86-64-v3"
+
+[profile.tiny]
+inherits = "release"
+opt-level = "s"
+debug = "none"
+```
+
+`snakehead build --profile tiny app.py` uses it, and `profile = "tiny"` in `[build]` or in a `[bin.NAME]` makes it that program's default.
+
+| Key | Values | In `dev` | In `release` |
+|---|---|---|---|
+| `opt-level` | `0`: quick to compile; `3`: for speed; `"s"`: for size | `0` | `3` |
+| `debug` | `"full"`; `"lines"`: the lines alone, enough for error reports; `"none"`: no debug information | `"full"` | `"lines"` (on Windows `"full"`) |
+| `debug-checks` | `true`, `false`: the runtime's own checks | `true` | `false` |
+| `cpu` | a processor whose instructions may all be used (`"x86-64-v3"`, `"native"`) | | any of the target's |
+| `separate-methods` | `true`: a release without link-time optimisation compiles each method once | | `false` |
+
+- What a profile does not say is as in the one that it inherits. `test` inherits `release` unless you write another.
+- `emit cpp`, which has no profile of its own, writes the code of a small program when `[profile.release]` has `opt-level = "s"`.
+- `check --report=options` prints the profile and what it has otherwise than `dev` or `release`.
+
+### For once
+
+```bash
+snakehead run --config build.int=64 app.py
+snakehead build --release --config 'profile.release.debug="none"' app.py
+snakehead check --config 'lints.untyped="warn"' --config 'build.gc="mini"' app.py
+```
+
+`--config KEY=VALUE` sets one key, written as in the file: a string has its quotes, so the shell needs another pair around all of it. It
+wins over the project file, `[bin.NAME]` and the comments in the source. It cannot name a program (`[bin.NAME]`).
 
 ### Several programs
 
@@ -150,7 +193,8 @@ A warning ends with its tag, in brackets.
 | `untyped` | a name of dynamic code for which no type was found | off | error |
 | `unchecked-any` | an `Any` used before its type is tested | off | error |
 
-`--TAG-warnings=error|warn|off` sets one, as does `TAG = "off"` in `[lints]` of the project file, whatever `--pedantic` says.
+`TAG = "error"`, `"warn"` or `"off"` in `[lints]` of the project file sets one, whatever `--pedantic` says; for once
+`--config 'lints.TAG="off"'`.
 
 Silence one line with `# snakehead: ignore[TAG]`:
 
@@ -198,9 +242,11 @@ It does not look for unused variables or unreachable code: use a linter for thos
 
 ## Options that change results
 
-- `--int 64` and `--int 32` (`--int native`: the target's size) make `int` a fixed number of bits that wraps.
+These are keys of `[build]`, and words of the comment at a file's top.
+
+- `int = 64` and `int = 32` (`int = "native"`: the target's size) make `int` a fixed number of bits that wraps.
   Faster, and no longer Python's `int`. The register VM does not have it.
-- `--threads=racy` removes the locks from a program that uses `threading`. A data race can then corrupt
+- `threads = "racy"` removes the locks from a program that uses `threading`. A data race can then corrupt
   memory.
 
 ## The seed of the hashes
@@ -212,6 +258,6 @@ keeps the order of insertion. For runs that are the same:
 - `SNAKEHEAD_HASH_SEED=N` in the environment, 0 to 4294967295, gives what CPython gives under
   `PYTHONHASHSEED=N`. `random`, an empty value or none draws a secret. Another value ends the program at its first
   such hash, with CPython's message. The register VM reads it too.
-- `--hash-seed N` makes the seed a constant of a program compiled to C++, which then does not read the
+- `hash-seed = N` in `[build]` makes the seed a constant of a program compiled to C++, which then does not read the
   variable: for a replay or a lockstep simulation. Anyone who has the program can then prepare such keys.
 - A build for a microcontroller or WebAssembly has the seed 0, unless the option says another.

@@ -450,7 +450,7 @@ them, and asks that none is wider than the compiler's and that no definition of 
 range: each definition alone, or the counted ones together. Theorem `ranges_sound`: in a function the
 check accepts, no run gives an int local a value outside its range, and each expression has, whenever
 it is computed, a value in its range. A bound that a relation between values gives is taken as known (`EMeet`: in a run, the value is in it):
-where the walk of `Relations.v` proves it, that is so; the others are counted (`N of them given M bounds by relations between values, not proven`: 3227 in 1138 functions, most of them in the programs with threads, where the walk proves none). Both hold with ints of any size and with ints of `n` bits, for every `n` (`--int 64`, `--int 32`),
+where the walk of `Relations.v` proves it, that is so; the others are counted (`N of them given M bounds by relations between values, not proven`: 3227 in 1138 functions, most of them in the programs with threads, where the walk proves none). Both hold with ints of any size and with ints of `n` bits, for every `n` (`int = 64`, `int = 32`),
 which wrap modulo 2^`n`: there a result that may leave the `n` bits has no range (`op_range_sound`). `compiler/ocaml/src/formal/range_bridge.ml` states each function in these terms
 and runs the check: every function of the test programs passes (56655 functions, 674712 expressions; 55481 functions with ints
 of 64 bits, 27548 of 32, where a literal past the bits is an error), and a range narrower by one is refused
@@ -499,13 +499,13 @@ the calls it makes and however deep, each claim it comes to, there or in a funct
 
 Not in it: fields and elements, so a claim that rests on those is reported as not proven; a function that changes only the length of an object of its own (its
 caller forgets every length); a generator run by a `for`, and a call of a function value, after which every length is unknown too; two names of one list whose length changes in a loop; and programs with threads, which are reported as not checked. Taken as given: the
-bridge, with which bodies a call may run; that a container has at most 2^48 items; and with `--int 32` that a `len()` past 2^31 - 1 raises.
+bridge, with which bodies a call may run; that a container has at most 2^48 items; and with `int = 32` that a `len()` past 2^31 - 1 raises.
 
 `snakehead-formal relations FILE` runs it, on the program as the compiler analyses it with relations. What it proves of the test programs
 (a standard module's places count again in each program that imports it):
 
 <!-- relations: written by tests/formal_test.py --corpus --update -->
-| | proven, ints of any size | `--int 64` | `--int 32` |
+| | proven, ints of any size | `int = 64` | `int = 32` |
 |---|---|---|---|
 | an index inside its container | 6007 of 7168 | 5436 of 6638 | 2306 of 2577 |
 | a divisor not 0 | 291 of 292 | 207 of 208 | 135 of 135 |
