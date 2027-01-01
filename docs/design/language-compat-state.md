@@ -57,3 +57,6 @@ the others at most 1.4 times, most the same. Not measured: the public benchmarks
 ## Known costs
 
 `itertools.accumulate` and `takewhile` of dynamic code take about twice as long as before this work, `zip_longest` three times: they go on after an exception as CPython's do.
+
+The inference looks again at some programs more often (`tests/check_counts_test.py`, whose bounds were raised): `dynamic_paths_files` is loaded 18 times and not 15, and
+`dynamic_library` has a sixth more statements checked.
