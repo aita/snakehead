@@ -31,7 +31,7 @@ VM's containers. Another type in a signature that an image uses means that the p
 - **Tracebacks** have no line of the standard library's in either form, and none of the entries.
 - **The collector, threads, Ctrl-C** are the VM's: the library has nothing of the runtime's in it and calls the executable's functions.
 
-`Driver.Std_library` writes a program of its own, a function for each thing that an image may ask for, and compiles it as one whose functions a host calls (`build(register=True)`): so nothing that the analyses find in it rests on who calls.
+`Driver.Std_library` writes a program of its own, a function for each thing that an image may ask for, and compiles it as one whose functions a host calls (`[exports]` of all of it): so nothing that the analyses find in it rests on who calls.
 
 ## 3. The same source
 
