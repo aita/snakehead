@@ -56,6 +56,9 @@ DERIVE = ("shapes", "plugins", "errors", "more", "std", "star", "refused", "data
 PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "optionals.py", "one.py", "two.py", "both.py", "calls.py", "stepping.py", "held.py",
            "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", "sets.py", "keeps.py", "named.py", "named_late.py", "shares.py", "shares_derive.py", *(f"std_{n}.py" for n in STANDARD), *(f"across_{n}.py" for n in ACROSS), *(f"derive_{n}.py" for n in DERIVE), "given_iterables.py", "given_tables.py", "given_functions.py", "given_wrong.py", "open_bare.py", "open_hinted.py", "strict_plug.py")
 
+# With --native: programs of tests/cases that are always in the sample of the corpus. What they use went wrong in compiled modules alone: a slot without
+# a value, generators that the VM closes at the end, bytes.maketrans() of a type as a value, a Protocol
+NATIVE_ALWAYS = {"dynamic_slots_followed", "suspended_at_end", "bytes_translate", "protocol_name_field"}
 DERIVES = "derives from one of a module imported while the program runs, which a module compiled to C++ cannot do yet"
 # With --native: the plugins that are loaded as bytecode all the same, and what the compiler says of them
 BYTECODE = {**{f"derive_{n}.py": DERIVES for n in DERIVE}, "given_iterables.py": DERIVES, "shares_derive.py": DERIVES,
@@ -718,7 +721,7 @@ class Suite:
         d = self.out / "corpus"
         d.mkdir()
         # (one in every: by its name, so that a new case moves no other one in or out of the sample)
-        files = [f for f in sorted((ROOT / "tests" / "cases").glob("*.py")) if zlib.crc32(f.stem.encode()) % every == 0]
+        files = [f for f in sorted((ROOT / "tests" / "cases").glob("*.py")) if zlib.crc32(f.stem.encode()) % every == 0 or (self.native and f.stem in NATIVE_ALWAYS)]
 
         def one(f: Path) -> tuple[Path | None, str]:
             image = d / f"{f.stem}.shbc"
