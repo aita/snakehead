@@ -432,6 +432,17 @@ let as_it_is = "vm:as_it_is"
 let boxed_any (x : expr) = match base_ty x.ty with TAny -> x | _ -> Semantic.Builtin_facts.call AnyBox TAny x.loc [ x ]
 let rec holds_list t = match base_ty t with TList _ -> true | TTupleOf e | TOptional e -> holds_list e | TTuple ts -> List.exists holds_list ts | _ -> false
 let rec holds_dict t = match t with TDict _ -> true | TList e | TTupleOf e | TOptional e -> holds_dict e | TTuple ts | TUnion ts -> List.exists holds_dict ts | _ -> false
+(* x[i] of an Any x by an int of typed code, where the program's lists may be a loaded module's (LGETV and LSETV of an Any; image version 37: the
+   dynamic operation with no Any made of the int and of the item, for the lists that hints were dropped of) *)
+let any_list_item (x : expr) = match x.e with
+  | Call (Builtin { bk = Dyn "getitem"; _ }, [ o; { e = Call (Builtin { bk = AnyBox; _ }, [ i ], _); _ } ], ([] | [ 0; 1 ])) when o.ty = TAny && i.ty = TInt -> Some (o, i)
+  | _ -> None
+let any_list_set op args =
+  let at_hand (x : expr) = match x.e with Local _ | Int _ | Float _ -> true | _ -> false in
+  match op, args with
+  | "setitem", [ o; { e = Call (Builtin { bk = AnyBox; _ }, [ i ], _); _ }; { e = Call (Builtin { bk = AnyBox; _ }, [ v ], _); _ } ]
+    when o.ty = TAny && i.ty = TInt && (v.ty = TInt || v.ty = TFloat) && at_hand i && at_hand v -> Some (o, i, v)
+  | _ -> None
 let any_box (x : expr) = match base_ty x.ty with
   (* (a tuple's lists by reference: they stay the lists that they are) *)
   | TTuple _ | TTupleOf _ when holds_list x.ty && (!shared_dicts || not (holds_dict x.ty)) -> Semantic.Builtin_facts.call (Dyn "reflist") TAny x.loc [ x ]
@@ -628,7 +639,7 @@ let rec untagged_dict (t : ty) =
   | _ -> false
 
 (* DYNTO's C, and a parameter's: what becomes of the list a typed one is made of (image version 31) *)
-let lent_number = function LKeep -> 0 | LRead -> 1 | LHold -> 2 | LBack -> 3 | LRefuse -> 4 | LBytes -> 5
+let lent_number = function LKeep -> 0 | LRead -> 1 | LHold -> 2 | LBack -> 3 | LRefuse -> 4 | LBytes -> 5 | LLoop -> 6
 
 let param_type_ref : (A.loc -> ty -> int) ref = ref (fun _ _ -> 0)
 
@@ -2856,6 +2867,13 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     abx fc "CALLN" base (n + 1);
     word fc (native name);
     if op = "notcontains" then abc fc "NOT" d base 0 else if base <> d then abc fc "MOV" d base 0
+  | Dyn op when !Semantic.Dropped_hints.lists_dropped && any_list_set op args <> None ->
+    let o, i, v = Option.get (any_list_set op args) in
+    let ro = expr fc o in
+    let ri = expr fc i in
+    let rv = expr fc v in
+    abc fc "LSETV" ro ri rv; word fc (0x80000000 lor read_type loc v.ty);
+    abc fc "LOADNIL" d 0 0
   | Dyn op ->
     walked_here := false;
     (* a dynamic operation (runtime/vm/dynamic.inc): its arguments (Anys) in a window *)
@@ -2890,6 +2908,11 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     let x = match args with [ { e = Call (_, [ x ], _); _ } ] -> x | _ -> assert false in
     let call bk t xs = Semantic.Builtin_facts.call bk t loc xs in
     into fc (mk (IfExp (call (AnyIs TFloat) TBool [ x ], call (AnyGet TFloat) TFloat [ x ], call (DynTo (TFloat, LRead)) TFloat [ call (Dyn "builtin:real") TAny [ call AnyBox TAny [ x ] ] ])) TFloat loc) d
+  | DynTo ((TInt | TFloat) as t, _) when !Semantic.Dropped_hints.lists_dropped && any_list_item (arg 0) <> None ->
+    let o, i = Option.get (any_list_item (arg 0)) in
+    let ro = expr fc o in
+    let ri = expr fc i in
+    abc fc "LGETV" d ro ri; word fc (0x80000000 lor read_type loc t)
   | DynTo (t, lent) ->
     let r = expr fc (arg 0) in
     abc fc "DYNTO" d r (lent_number lent); word fc (read_type loc t)
@@ -5297,7 +5320,7 @@ let write_image ?exports ~entry () =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 36;
+  u16 b 37;
   u16 b (match exports with None -> 0 | Some _ -> if !verified then 1 else 2);   (* (1 a module's, 2 a program's with its table of modules) *)
   let consts = items im.consts in
   u32 b (List.length consts);

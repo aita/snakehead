@@ -404,6 +404,8 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
     the function keeps it too or may run dynamic code, where dynamic code calls it by a name of any type, where the same
     list is given twice, where its items are lists, and where an int in it became a float of a `list[float]`.
 
+  Not in the dynamic code of a program that loads modules, where the hint of a list that such a module may have counts as none ([no hints](no-hints.md#hints-that-say-nothing)): there this is so where typed modules are given such a list.
+
   Each error says what to do: give the variable the hint (`xs: list[int] = ...`), or give typed code `list(xs)`.
   These refuse programs that no difference would have shown in: the compiler does not know that nobody looks at `xs` again.
   Without an error: a change that typed code makes in a later call to a list it kept (`s = Stack(xs)`, then `s.push(1)`:

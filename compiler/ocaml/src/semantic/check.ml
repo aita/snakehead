@@ -898,6 +898,14 @@ and check_display fs ?expected (e : A.expr) : expr =
     else if t = TInt then is Typed_loops.just_int
     else if n = Typed_loops.is_bytes then mk (Or [ is TBytes; is TByteArray ]) TBool loc
     else is t
+  | A.Call ({ desc = A.Name (n, _); _ }, [ a; { desc = A.Constant (A.Int k); _ } ], []) when n = Typed_loops.holds_list ->
+    let x = check_expr fs a in
+    (match x.ty with
+     | TAny -> call_rt (runtime ~allocates:nothing (CFunc "snakehead::dyn::holds_list")) TBool loc [ x; mk (Int (Int64.of_string k)) TInt loc ]
+     | TList t -> mk (Bool (match List.nth_opt [ TInt; TFloat; TBool; TStr ] (int_of_string k - 1) with Some u -> equal_ty t u | None -> false)) TBool loc
+     | _ -> mk (Bool false) TBool loc)
+  | A.Call ({ desc = A.Name (n, _); _ }, [ a; { desc = A.Constant (A.Int k); _ } ], []) when n = Typed_loops.typed_list ->
+    call_rt (runtime ~fails:true ~allocates:(Some "allocates a list") (CFunc "snakehead::dyn::typed_list_of")) TAny loc [ to_any loc (check_expr fs a); mk (Int (Int64.of_string k)) TInt loc ]
   | A.Call ({ desc = A.Name (n, _); _ }, [ a; i ], []) when n = Typed_loops.byte_at ->
     (* (the head of the loop asked for a bytes or a bytearray) *)
     let x = check_expr fs a in
