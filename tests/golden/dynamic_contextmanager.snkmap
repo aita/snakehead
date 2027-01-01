@@ -1,13 +1,4 @@
 snakehead-sourcemap 1
-file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
-file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-file _dyn_coroutines.cppm ../../stdlib/_dyn_coroutines.py
-file _dyn_coroutines.impl.cpp ../../stdlib/_dyn_coroutines.py
-28 0 
-37 104 __slots__ = ("value",)
-41 275 _none = object()
-44 285 def anext(it, default=_none):
-50 0 
 file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
 file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
 25 18 def attributes(f: Any, /) -> Any:
@@ -85,88 +76,87 @@ l 118 118
 231 277 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
 238 15 from _dyn_class_parts import attributes as _attributes
 file _dyn_contextlib.cppm ../../stdlib/_dyn_contextlib.py
-38 28 def inner(*args, **kwds):
-47 18 class GeneratorContextManager:
-75 83 def helper(*args, **kwds):
+38 24 def inner(*args, **kwds):
+47 14 class GeneratorContextManager:
+75 79 def helper(*args, **kwds):
 file _dyn_contextlib.impl.cpp ../../stdlib/_dyn_contextlib.py
-36 21 def __init__(self, func, args, kwds):
-41 22 self.gen = func(*args, **kwds)
-44 23 self.func = func
-45 24 self.args = args
-46 25 self.kwds = kwds
-50 27 def __call__(self, func):
-54 28 def inner(*args, **kwds):
-58 32 return inner
-g 65
-66 32 return inner
-72 34 def __enter__(self):
-79 35 try:
-81 36 return next(self.gen)
-l 80 84
-87 38 raise RuntimeError("generator didn't yield") from None
-l 85 90
-91 35 try:
-97 40 def __exit__(self, typ, value, traceback):
-107 41 if typ is None:
-108 42 try:
-109 43 next(self.gen)
-l 109 110
-111 45 return False
-l 111 113
+34 17 def __init__(self, func, args, kwds):
+39 18 self.gen = func(*args, **kwds)
+42 19 self.func = func
+43 20 self.args = args
+44 21 self.kwds = kwds
+48 23 def __call__(self, func):
+52 24 def inner(*args, **kwds):
+56 28 return inner
+g 63
+64 28 return inner
+70 30 def __enter__(self):
+77 31 try:
+79 32 return next(self.gen)
+l 78 82
+85 34 raise RuntimeError("generator didn't yield") from None
+l 83 88
+89 31 try:
+95 36 def __exit__(self, typ, value, traceback):
+105 37 if typ is None:
+106 38 try:
+107 39 next(self.gen)
+l 107 108
+109 41 return False
+l 109 111
+112 38 try:
 114 42 try:
-116 46 try:
-118 47 raise RuntimeError("generator didn't stop")
-l 117 119
-120 49 self.gen.close()
-l 120 121
-123 50 try:
-124 51 self.gen.throw(value)
-l 124 125
-126 56 return exc is not value
-l 126 128
-129 59 if exc is value:
-130 60 return False
-136 64 if isinstance(value, StopIteration) and exc.__cause__ is value:
-139 65 return False
-145 66 raise
-l 129 146
-147 71 if exc is not value:
-149 72 raise
-151 73 return False
-l 147 153
-154 50 try:
-156 74 try:
-158 75 raise RuntimeError("generator didn't stop after throw()")
-l 157 160
-161 77 self.gen.close()
-l 161 162
-163 74 try:
-167 28 def inner(*args, **kwds):
-183 29 with GeneratorContextManager(self.func, self.args, self.kwds):
-188 30 return func(*args, **kwds)
-l 186 194
-198 29 with GeneratorContextManager(self.func, self.args, self.kwds):
-203 83 def helper(*args, **kwds):
-211 84 return GeneratorContextManager(func, args, kwds)
-219 80 def contextmanager(func):
-223 83 def helper(*args, **kwds):
-227 86 return update_wrapper(helper, func)
-g 234
-235 86 return update_wrapper(helper, func)
-244 14 from _dyn_coroutines import awaited, coroutine
-249 15 from _dyn_functools import update_wrapper
-250 0 
-254 291 _snk_which = 1
-257 323 _snk_which = 2
-263 14 from _dyn_coroutines import awaited, coroutine
+116 43 raise RuntimeError("generator didn't stop")
+l 115 117
+118 45 self.gen.close()
+l 118 119
+121 46 try:
+122 47 self.gen.throw(value)
+l 122 123
+124 52 return exc is not value
+l 124 126
+127 55 if exc is value:
+128 56 return False
+134 60 if isinstance(value, StopIteration) and exc.__cause__ is value:
+137 61 return False
+143 62 raise
+l 127 144
+145 67 if exc is not value:
+147 68 raise
+149 69 return False
+l 145 151
+152 46 try:
+154 70 try:
+156 71 raise RuntimeError("generator didn't stop after throw()")
+l 155 158
+159 73 self.gen.close()
+l 159 160
+161 70 try:
+165 24 def inner(*args, **kwds):
+181 25 with GeneratorContextManager(self.func, self.args, self.kwds):
+186 26 return func(*args, **kwds)
+l 184 192
+196 25 with GeneratorContextManager(self.func, self.args, self.kwds):
+201 79 def helper(*args, **kwds):
+209 80 return GeneratorContextManager(func, args, kwds)
+217 76 def contextmanager(func):
+221 79 def helper(*args, **kwds):
+225 82 return update_wrapper(helper, func)
+g 232
+233 82 return update_wrapper(helper, func)
+242 11 from _dyn_functools import update_wrapper
+247 0 
+251 206 _snk_which = 1
+254 238 _snk_which = 2
+260 11 from _dyn_functools import update_wrapper
+g 326
+327 11 from _dyn_functools import update_wrapper
 g 329
-330 14 from _dyn_coroutines import awaited, coroutine
+330 11 from _dyn_functools import update_wrapper
 g 332
-333 14 from _dyn_coroutines import awaited, coroutine
+333 11 from _dyn_functools import update_wrapper
 g 335
-336 14 from _dyn_coroutines import awaited, coroutine
-g 338
-339 14 from _dyn_coroutines import awaited, coroutine
+336 11 from _dyn_functools import update_wrapper
 file snakehead_group_parts.cppm ../../stdlib/snakehead_group_parts.py
 file snakehead_group_parts.impl.cpp ../../stdlib/snakehead_group_parts.py
 25 38 def group_size(exc: BaseException, /) -> int:

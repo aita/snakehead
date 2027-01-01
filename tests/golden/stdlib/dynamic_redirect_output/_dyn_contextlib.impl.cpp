@@ -22,8 +22,6 @@ module;
 module _dyn_contextlib;
 
 import snakehead;
-import _dyn_builtins;
-import _dyn_coroutines;
 import _dyn_functools;
 
 namespace snk::_dyn_contextlib {
@@ -31,31 +29,31 @@ namespace snk::_dyn_contextlib {
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::TypeError, py::str;
 
-// L293: def __init__(self, new_target):
+// L208: def __init__(self, new_target):
 void RedirectStream::init_(Any new_target)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, new_target, (Any) tmp_1, (str) tmp_3);
 
-    // L294: if not hasattr(new_target, "_snk_redirect"):
+    // L209: if not hasattr(new_target, "_snk_redirect"):
     //           raise TypeError(f"the output goes to an io.StringIO or an open file here, not to
     //         {type(new_target).__name__!r}")
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr",
-            {new_target, py::box(str("_snk_redirect"))});  SNK_KEEP(tmp_1); SNK_CHECK(294);
-    bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(294);
+            {new_target, py::box(str("_snk_redirect"))});  SNK_KEEP(tmp_1); SNK_CHECK(209);
+    bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(209);
     if (!tmp_2) {
-        // L295: raise TypeError(f"the output goes to an io.StringIO or an open file here, not to
+        // L210: raise TypeError(f"the output goes to an io.StringIO or an open file here, not to
         //         {type(new_target).__name__!r}")
         str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {new_target}));
-                SNK_KEEP(tmp_3); SNK_CHECK(295);
+                SNK_KEEP(tmp_3); SNK_CHECK(210);
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
                 py::format("the output goes to an io.StringIO or an open file here, not to ",
-                py::repr(tmp_3)))), 295);
+                py::repr(tmp_3)))), 210);
     }
     this->_new_target = py::stored<Any>(this, new_target);
 }
 
-// L298: def __enter__(self):
+// L213: def __enter__(self):
 SNK_SMALL Any RedirectStream::enter_()
 {
     SNK_LIB_FRAME(Any);
@@ -65,15 +63,15 @@ SNK_SMALL Any RedirectStream::enter_()
     static constinit const py::dyn::Site site_snk_which_1{"_snk_which"};
     static constinit const py::dyn::Site site_snk_redirect_2{"_snk_redirect"};
             SNK_ROOTS_IN(py::ctx(), this, (Any) tmp_1, (Any) tmp_2);
-    // L299: self._new_target._snk_redirect(self._snk_which, True)
+    // L214: self._new_target._snk_redirect(self._snk_which, True)
     Any tmp_1 = py::dyn::method_there(site_snk_redirect_1, this->_new_target);
-            SNK_KEEP(tmp_1); SNK_CHECK(299);
-    Any tmp_2 = py::dyn::getattr(site_snk_which_1, py::box(this));  SNK_KEEP(tmp_2); SNK_CHECK(299);
-    py::dyn::callmethod(site_snk_redirect_2, tmp_1, {tmp_2, py::box(true)});  SNK_CHECK(299);
+            SNK_KEEP(tmp_1); SNK_CHECK(214);
+    Any tmp_2 = py::dyn::getattr(site_snk_which_1, py::box(this));  SNK_KEEP(tmp_2); SNK_CHECK(214);
+    py::dyn::callmethod(site_snk_redirect_2, tmp_1, {tmp_2, py::box(true)});  SNK_CHECK(214);
     return this->_new_target;
 }
 
-// L302: def __exit__(self, exctype, excinst, exctb):
+// L217: def __exit__(self, exctype, excinst, exctb):
 SNK_SMALL void RedirectStream::exit_(Any exctype, Any excinst, Any exctb)
 {
     SNK_LIB_FRAME(void);
@@ -83,11 +81,11 @@ SNK_SMALL void RedirectStream::exit_(Any exctype, Any excinst, Any exctb)
     static constinit const py::dyn::Site site_snk_which_1{"_snk_which"};
     static constinit const py::dyn::Site site_snk_redirect_2{"_snk_redirect"};
             SNK_ROOTS_IN(py::ctx(), this, exctype, excinst, exctb, (Any) tmp_1, (Any) tmp_2);
-    // L303: self._new_target._snk_redirect(self._snk_which, False)
+    // L218: self._new_target._snk_redirect(self._snk_which, False)
     Any tmp_1 = py::dyn::method_there(site_snk_redirect_1, this->_new_target);
-            SNK_KEEP(tmp_1); SNK_CHECK(303);
-    Any tmp_2 = py::dyn::getattr(site_snk_which_1, py::box(this));  SNK_KEEP(tmp_2); SNK_CHECK(303);
-    py::dyn::callmethod(site_snk_redirect_2, tmp_1, {tmp_2, py::box(false)});  SNK_CHECK(303);
+            SNK_KEEP(tmp_1); SNK_CHECK(218);
+    Any tmp_2 = py::dyn::getattr(site_snk_which_1, py::box(this));  SNK_KEEP(tmp_2); SNK_CHECK(218);
+    py::dyn::callmethod(site_snk_redirect_2, tmp_1, {tmp_2, py::box(false)});  SNK_CHECK(218);
 }
 
 // ../../stdlib/_dyn_contextlib.py's top, which the initialisation runs.
@@ -95,8 +93,7 @@ void snk_h_top()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::_dyn_coroutines::snk_h_init();  SNK_CHECK(14);
-    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(15);
+    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(11);
     _dyn_contextlib::snk_u_Zudyncls_RedirectStreamZd_Zusnk_which =
             py::stored_global<Any>(py::dyn::unbound());
     _dyn_contextlib::snk_u_Zudyncls_redirect_stderrZd_Zusnk_which =

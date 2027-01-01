@@ -1462,10 +1462,7 @@ Any drive(Any coro, Any answers)
                     ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine>(coro)->send(value)
                     : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine_wrapper>(coro)
                     ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(coro)->send(value)
-                    : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(
-                    coro)
-                    ? py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(coro)->send(
-                    value) : py::dyn::callmethod(site_send_1, coro, {value});
+                    : py::dyn::callmethod(site_send_1, coro, {value});
                     SNK_KEEP(value); SNK_CHECK(57);
             asked.append(tmp_1);  SNK_CHECK(57);
         } SNK_EXCEPT(StopIteration, e) {
@@ -1575,10 +1572,6 @@ Any lambda_closure_0::operator()()
             ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine>(fibonacci_1)->send(py::box(Int(1)))
             : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine_wrapper>(fibonacci_1)
             ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(fibonacci_1)->send(
-            py::box(Int(1)))
-            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(
-            fibonacci_1)
-            ? py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(fibonacci_1)->send(
             py::box(Int(1))) : py::dyn::callmethod(site_send_1, fibonacci_1, {py::box(Int(1))});
             SNK_KEEP(tmp_1); SNK_DROP(fibonacci_1); SNK_CHECK_GC(100);
     return tmp_1;
@@ -1596,8 +1589,6 @@ Any lambda_closure_1::operator()()
             ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine>(twice_1)->send(Any())
             : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine_wrapper>(twice_1)
             ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(twice_1)->send(Any())
-            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(twice_1)
-            ? py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(twice_1)->send(Any())
             : py::dyn::callmethod(site_send_1, twice_1, {Any()});
             SNK_KEEP(tmp_1); SNK_DROP(twice_1); SNK_CHECK_GC(101);
     return tmp_1;
@@ -1616,10 +1607,7 @@ Any lambda_closure_2::operator()()
             ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine>(no_awaitable_1)->send(Any())
             : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine_wrapper>(no_awaitable_1)
             ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(no_awaitable_1)->send(Any())
-            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(
-            no_awaitable_1)
-            ? py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(no_awaitable_1)->send(
-            Any()) : py::dyn::callmethod(site_send_1, no_awaitable_1, {Any()});
+            : py::dyn::callmethod(site_send_1, no_awaitable_1, {Any()});
             SNK_KEEP(tmp_1); SNK_DROP(no_awaitable_1); SNK_CHECK_GC(102);
     return tmp_1;
 }
@@ -1637,10 +1625,6 @@ Any lambda_closure_3::operator()()
             : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine_wrapper>(
             dynamic_coroutines_driven::c)
             ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(
-            dynamic_coroutines_driven::c)->send(Any())
-            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(
-            dynamic_coroutines_driven::c)
-            ? py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(
             dynamic_coroutines_driven::c)->send(Any())
             : py::dyn::callmethod(site_send_1, dynamic_coroutines_driven::c, {Any()});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(103);
@@ -1688,11 +1672,10 @@ void snk_h_top()
                     (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
                     (py::shadow::ErasedWide) held, (Any) run_item_1, (str) print_arg0,
                     (Any) outer_1, (Any) drive_3);
-    ::snk::_dyn_coroutines::snk_h_init();  SNK_CHECK_GC(0);
-
     // L63: print(drive(fibonacci(12), []))
+
     Any fibonacci_1 = dynamic_coroutines_driven::fibonacci(12);
-            SNK_KEEP(fibonacci_1); SNK_CHECK(63);
+            SNK_KEEP(fibonacci_1); SNK_CHECK_GC(63);
     Any drive_1 = dynamic_coroutines_driven::drive(fibonacci_1, py::box(list<Any>()));
             SNK_KEEP(drive_1); SNK_CHECK_GC(63);
     py::print(drive_1);  SNK_CHECK_GC(63);
@@ -1734,10 +1717,6 @@ void snk_h_top()
             dynamic_coroutines_driven::c)
             ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(
             dynamic_coroutines_driven::c)->send(Any())
-            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(
-            dynamic_coroutines_driven::c)
-            ? py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(
-            dynamic_coroutines_driven::c)->send(Any())
             : py::dyn::callmethod(site_send_1, dynamic_coroutines_driven::c, {Any()});
             SNK_KEEP(held79); SNK_CHECK_GC(79);
     Any tmp_1 = py::dyn::method_there(site_throw_1, dynamic_coroutines_driven::c);
@@ -1747,9 +1726,6 @@ void snk_h_top()
             py::box(py::exception_with<ValueError>(py::box(str("bad")))))
             : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine_wrapper>(tmp_1)
             ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(tmp_1)->throw_(
-            py::box(py::exception_with<ValueError>(py::box(str("bad")))))
-            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(tmp_1)
-            ? py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(tmp_1)->throw_(
             py::box(py::exception_with<ValueError>(py::box(str("bad")))))
             : py::dyn::callmethod(site_throw_2, tmp_1,
             {py::box(py::exception_with<ValueError>(py::box(str("bad"))))});
@@ -1763,10 +1739,6 @@ void snk_h_top()
                 : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine_wrapper>(
                 dynamic_coroutines_driven::c)
                 ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(
-                dynamic_coroutines_driven::c)->send(py::box(str("last")))
-                : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(
-                dynamic_coroutines_driven::c)
-                ? py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(
                 dynamic_coroutines_driven::c)->send(py::box(str("last")))
                 : py::dyn::callmethod(site_send_2, dynamic_coroutines_driven::c,
                 {py::box(str("last"))}));  SNK_CHECK_GC(81);
@@ -1784,10 +1756,6 @@ void snk_h_top()
             dynamic_coroutines_driven::c)
             ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(
             dynamic_coroutines_driven::c)->send(Any())
-            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(
-            dynamic_coroutines_driven::c)
-            ? py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(
-            dynamic_coroutines_driven::c)->send(Any())
             : py::dyn::callmethod(site_send_3, dynamic_coroutines_driven::c, {Any()}));
             SNK_CHECK_GC(85);
     static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine>(
@@ -1797,10 +1765,6 @@ void snk_h_top()
             : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine_wrapper>(
             dynamic_coroutines_driven::c)
             ? (py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(
-            dynamic_coroutines_driven::c)->close() , Any())
-            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(
-            dynamic_coroutines_driven::c)
-            ? (py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(
             dynamic_coroutines_driven::c)->close() , Any())
             : py::dyn::callmethod(site_close_1, dynamic_coroutines_driven::c, {}));
             SNK_CHECK_GC(86);

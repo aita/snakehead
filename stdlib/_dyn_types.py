@@ -3,7 +3,7 @@
 """types for dynamic code: the types of its functions and generators as values, SimpleNamespace and MappingProxyType
 (compiler/ocaml/src/syntax/twins.ml)."""
 
-from _dyn_coroutines import async_generator as _async_generator, coroutine as _coroutine
+from _dyn_coroutines import coroutine as _coroutine
 from _dyn_ellipsis import ellipsis as _ellipsis
 from _dyn_functools import update_wrapper
 from _dyn_modules import module as _module
@@ -34,7 +34,6 @@ NoneType = type(None)
 EllipsisType = _ellipsis
 NotImplementedType = type(NotImplemented)
 CoroutineType = _coroutine
-AsyncGeneratorType = _async_generator
 ModuleType = _module
 UnionType = type(int | str)
 

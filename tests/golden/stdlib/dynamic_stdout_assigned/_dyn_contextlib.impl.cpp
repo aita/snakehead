@@ -22,8 +22,6 @@ module;
 module _dyn_contextlib;
 
 import snakehead;
-import _dyn_builtins;
-import _dyn_coroutines;
 import _dyn_functools;
 
 namespace snk::_dyn_contextlib {
@@ -36,8 +34,7 @@ void snk_h_top()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::_dyn_coroutines::snk_h_init();  SNK_CHECK(14);
-    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(15);
+    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(11);
     _dyn_contextlib::snk_u_Zudyncls_RedirectStreamZd_Zusnk_which =
             py::stored_global<Any>(py::dyn::unbound());
     _dyn_contextlib::snk_u_Zudyncls_redirect_stderrZd_Zusnk_which =

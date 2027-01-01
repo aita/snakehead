@@ -11,7 +11,6 @@
 //         call of it gives is one of these around the generator.
 module;
 
-#include <tuple>
 #include "snakehead/check.hpp"
 
 export module _dyn_coroutines;
@@ -27,7 +26,7 @@ using py::Any, py::Object, py::str;
 
 export namespace snk::_dyn_coroutines {
 
-// L11: class coroutine:
+// L8: class coroutine:
 struct coroutine : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -56,7 +55,7 @@ struct coroutine : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L56: class coroutine_wrapper:
+// L53: class coroutine_wrapper:
 // c.__await__(): what `yield from` goes over
 struct coroutine_wrapper : Object {
     static const py::GcType gc_type;
@@ -64,81 +63,28 @@ struct coroutine_wrapper : Object {
     Any _snk_of{};
     Any dyn_attrs_{};
 
-    // L59: def __init__(self, of):
+    // L56: def __init__(self, of):
     SNK_SMALL void init_(Any of);
 
-    // L62: def __iter__(self):
+    // L59: def __iter__(self):
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
-    // L65: def __next__(self):
+    // L62: def __next__(self):
     SNK_SMALL Any snk_u_ZuZunext_Zu();
 
-    // L68: def send(self, value):
+    // L65: def send(self, value):
     SNK_SMALL Any send(Any value);
 
-    // L71: def throw(self, value):
+    // L68: def throw(self, value):
     SNK_SMALL Any throw_(Any value);
 
-    // L74: def close(self):
+    // L71: def close(self):
     SNK_SMALL void close();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L201: class async_generator_asend:
-// What an async generator's methods give, to be awaited
-struct async_generator_asend : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Any _snk_gen{};
-    Any _snk_name{};
-    Any _snk_begun{};
-    Any dyn_attrs_{};
-
-    // L204: def __init__(self, gen, name):
-    SNK_SMALL void init_(Any gen, Any name);
-
-    // L209: def __await__(self):
-    SNK_SMALL Any snk_u_ZuZuawait_Zu();
-
-    // L212: def __iter__(self):
-    SNK_SMALL Any snk_u_ZuZuiter_Zu();
-
-    // L215: def __next__(self):
-    SNK_SMALL Any snk_u_ZuZunext_Zu();
-
-    // L218: def send(self, value):
-    SNK_SMALL Any send(Any value);
-
-    // L222: def throw(self, value):
-    SNK_SMALL Any throw_(Any value);
-
-    // L226: def close(self):
-    SNK_SMALL void close();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-inline Any snk_u_Zudyncls_ItemZd_ZuZuslots_Zu{};
-inline Any _none{};
-inline Any snk_u_Zudyndef_anextZd_default{};
-
-// L78: def awaited(x):
+// L75: def awaited(x):
 Any awaited(Any x);
-
-// The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
-{
-    py::trace(tracer, snk_u_Zudyncls_ItemZd_ZuZuslots_Zu);
-    py::trace(tracer, _none);
-    py::trace(tracer, snk_u_Zudyndef_anextZd_default);
-}
-
-// ../../stdlib/_dyn_coroutines.py's top, which the initialisation runs.
-void snk_h_top();
-
-// The module's initialisation (../../stdlib/_dyn_coroutines.py's top): it runs once, at the first
-//         import of the module (again after one that raised).
-void snk_h_init();
 
 }  // namespace snk::_dyn_coroutines

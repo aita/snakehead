@@ -95,11 +95,7 @@ let rec expr ?(in_fstring = false) (e : expr) =
   | Tuple es -> n "Tuple" [ ("elts", list expr es) ]
   | Slice (a, b, c) -> n "Slice" [ ("lower", opt expr a); ("upper", opt expr b); ("step", opt expr c) ]
 
-(* (`async for`, `async with`: python.polypact's $async(e)) *)
-and unasync (e : expr) = match e.desc with Call ({ desc = Name "$async"; _ }, [ x ], []) -> (true, x) | _ -> (false, e)
-
 and comprehension (c : comprehension) =
-  let c = { c with iter = snd (unasync c.iter) } in
   node "comprehension" ""
     [ ("target", expr c.target); ("iter", expr c.iter); ("ifs", list expr c.ifs) ]
 
@@ -149,14 +145,10 @@ let rec stmt (s : stmt) =
       [ ("target", expr t); ("annotation", expr a); ("value", opt expr v);
         ("simple", if simple then "1" else "0") ]
   | For (t, it, b, e) ->
-    let is_async, it = unasync it in
-    n (if is_async then "AsyncFor" else "For") [ ("target", expr t); ("iter", expr it); ("body", body b); ("orelse", body e) ]
+    n "For" [ ("target", expr t); ("iter", expr it); ("body", body b); ("orelse", body e) ]
   | While (t, b, e) -> n "While" [ ("test", expr t); ("body", body b); ("orelse", body e) ]
   | If (t, b, e) -> n "If" [ ("test", expr t); ("body", body b); ("orelse", body e) ]
-  | With (items, b) ->
-    let is_async = List.exists (fun (i : withitem) -> fst (unasync i.context_expr)) items in
-    let items = List.map (fun (i : withitem) -> { i with context_expr = snd (unasync i.context_expr) }) items in
-    n (if is_async then "AsyncWith" else "With") [ ("items", list withitem items); ("body", body b) ]
+  | With (items, b) -> n "With" [ ("items", list withitem items); ("body", body b) ]
   | Raise (e, c) -> n "Raise" [ ("exc", opt expr e); ("cause", opt expr c) ]
   | Try (b, hs, e, f) ->
     n (if List.exists is_star hs then "TryStar" else "Try")

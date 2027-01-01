@@ -575,18 +575,14 @@ and genexp_inner ctx elt gens = genexp_inner_with ctx (fun c -> expr c elt) gens
 and genexp_inner_with ctx elt gens =
   D.group (D.concat [ D.group (elt ctx); D.concat (List.map (fun g -> D.concat [ D.soft_space; comp_for ctx g ]) gens) ])
 
-(* (whether an iterable or a manager stands after `async`: python.polypact's $async(e)) *)
-and unasync (e : expr) = match e.desc with Call ({ desc = Name "$async"; _ }, [ x ], []) -> (true, x) | _ -> (false, e)
-
 and genexp_bare ctx elt gens = genexp_inner (in_paren ctx) elt gens
 
 and comp_for ctx (g : comprehension) =
   let target = match g.target.desc with
     | Tuple es when not (tuple_parenthesized g.target) -> tuple ctx `Flat g.target es
     | _ -> expr ctx g.target in
-  let is_async, iter = unasync g.iter in
   D.concat [
-    D.text (if is_async then "async for" else "for"); D.space; target; D.space; D.text "in"; D.space; expr ctx iter;
+    D.text "for"; D.space; target; D.space; D.text "in"; D.space; expr ctx g.iter;
     D.concat (List.map (fun cond -> D.concat [ D.soft_space; D.group (D.concat [ D.text "if"; D.space; expr ctx cond ]) ]) g.ifs) ]
 
 and ifexp ctx (e : expr) =
@@ -1296,23 +1292,20 @@ and compound ~depth ~limit (s : stmt) =
         ~header:(fun () -> D.concat [ D.text "while"; D.space; stmt_value ~parent:P_test c t ]) ~header_end:(hend t) b in
     D.concat [ head; else_clause ~depth ~limit kw b o ]
   | For (t, it, b, o) ->
-    let is_async, it = unasync it in
     let kw = if o <> [] then find_kw Token.ELSE (send_of b) else None in
     let tgt () = match t.desc with
       | Tuple es when not (tuple_parenthesized t) || true -> (match t.desc with Tuple (_ :: _ as es) -> tuple c `Never_preserve t es | _ -> expr c t)
       | _ -> stmt_value c t in
     let head = clause ~depth ~limit:(match kw with Some k -> k | None -> limit) ~kind:K_other
-        ~header:(fun () -> D.concat [ D.text (if is_async then "async for" else "for"); D.space; tgt (); D.space; D.text "in"; D.space; value_tuple ~parent:P_other c it ])
+        ~header:(fun () -> D.concat [ D.text "for"; D.space; tgt (); D.space; D.text "in"; D.space; value_tuple ~parent:P_other c it ])
         ~header_end:(hend it) b in
     D.concat [ head; else_clause ~depth ~limit kw b o ]
   | With (items, b) ->
-    let is_async = List.exists (fun (w : withitem) -> fst (unasync w.context_expr)) items in
-    let items = List.map (fun (w : withitem) -> { w with context_expr = snd (unasync w.context_expr) }) items in
     (* the parentheses around the items, where the source has them *)
     let parens = match (if real s.sloc then Src.tok_starting !src (off_start s.sloc) else None) with
       | None -> None
       | Some k ->
-        let opn = if is_async then k + 2 else k + 1 in
+        let opn = k + 1 in
         if Src.kind !src opn <> Some Token.LPAR then None
         else begin
           let rec close i depth = match Src.kind !src i with
@@ -1337,7 +1330,7 @@ and compound ~depth ~limit (s : stmt) =
             | Some (a, _), Some (_, b) -> Some (a, b) | r, _ -> r in
           let body, oc = comma_list ~one_or_more:true c ~opn ~close ~magic (List.map (fun w -> (spans w, fun c -> item c w)) items) in
           [ D.group (D.concat [ D.if_break (D.text "(") D.Nil; trailing_comments oc; D.indent (D.concat [ D.soft; body ]); D.soft; D.if_break (D.text ")") D.Nil ]) ] in
-      D.concat (D.text (if is_async then "async with" else "with") :: D.space :: ds) in
+      D.concat (D.text "with" :: D.space :: ds) in
     let he = match List.rev items with
       | _ when parens <> None -> Src.tok_end !src (snd (Option.get parens))
       | w :: _ -> (match w.optional_vars with Some v -> hend v | None -> hend w.context_expr) | [] -> 0 in

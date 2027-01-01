@@ -1,14 +1,5 @@
 # SPDX-License-Identifier: MIT
-async def f():
-    async for x in y:
-        pass
-    else:
-        pass
-    async with a as b, c:
-        pass
-    async with a as b, c as d:
-        pass
-    z = [x async for x in y if x]
+def f():
     with (
         open("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa") as f,
         open("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb") as g,
@@ -44,4 +35,3 @@ async def f():
         pass
     with (a, b)[0] as d, e:
         pass
-    g = (x async for x in y async for z in x)
