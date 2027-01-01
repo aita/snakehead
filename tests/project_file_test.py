@@ -171,7 +171,7 @@ def main() -> int:
             (d / name).parent.mkdir(parents=True, exist_ok=True)
             (d / name).write_text(text, encoding="utf-8")
         r = subprocess.run([exe, *command], cwd=d, capture_output=True, text=True, encoding="utf-8")
-        said = "\0" + (r.stderr + r.stdout).replace(f"{d}/", "").replace("\\", "/")
+        said = "\0" + (r.stderr + r.stdout).replace("\\", "/").replace(f"{d.as_posix()}/", "")
         if (r.returncode == 0) == succeeds and says in said:
             return None
         return f"FAIL {what}: {' '.join(command)}\n  expected: {'success' if succeeds else 'an error'}, {says!r}\n  got exit {r.returncode}: {said!r}"

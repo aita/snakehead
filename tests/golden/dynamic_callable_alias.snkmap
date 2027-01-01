@@ -1,0 +1,392 @@
+snakehead-sourcemap 1
+file _dyn_abc.cppm ../../stdlib/_dyn_abc.py
+29 9 class _Items:
+53 30 class Hashable(Protocol):
+62 36 class Callable(Protocol):
+71 42 class Sized(Protocol):
+80 48 class Container(Protocol):
+92 56 class Iterable(Protocol):
+101 62 class Reversible(Protocol):
+110 69 class Collection(Protocol):
+122 79 class Iterator(Protocol):
+134 88 class Generator(Protocol):
+158 109 class Sequence(Protocol):
+179 144 class MutableSequence(Protocol):
+224 215 class Mapping(Protocol):
+253 251 class MutableMapping(Protocol):
+286 336 class Set(Protocol):
+318 387 class MutableSet(Protocol):
+file _dyn_abc.impl.cpp ../../stdlib/_dyn_abc.py
+32 10 def __init__(self, sequence):
+34 11 self._snk_sequence = sequence
+35 12 self._snk_next = 0
+39 14 def __iter__(self):
+41 15 return self
+45 17 def __next__(self):
+49 18 if self._snk_sequence is None:
+52 19 raise StopIteration
+54 20 try:
+56 21 value = self._snk_sequence[self._snk_next]
+l 55 58
+59 23 self._snk_sequence = None
+61 24 raise StopIteration from None
+l 59 62
+63 25 self._snk_next += 1
+67 26 return value
+75 51 def __contains__(self, x):
+77 52 return False
+81 74 def __contains__(self, x):
+83 75 return False
+87 83 def __iter__(self):
+89 84 return self
+93 90 def send(self, value): ...
+96 91 def throw(self, typ, val=None, tb=None): ...
+99 93 def __iter__(self):
+101 94 return self
+105 96 def __next__(self):
+113 97 return self.send(None)
+119 99 def close(self):
+123 100 try:
+124 101 self.throw(GeneratorExit)
+l 124 125
+l 126 126
+128 105 raise RuntimeError("generator ignored GeneratorExit")
+l 127 130
+134 114 def __iter__(self):
+143 115 return _Items(self)
+147 117 def __contains__(self, value):
+151 118 for v in self:
+162 119 if v is value or v == value:
+169 120 return True
+173 121 return False
+177 123 def index(self, value, start=0, stop=None):
+181 124 if start < 0:
+190 125 start = max(len(self) + start, 0)
+197 126 if stop is not None and stop < 0:
+201 127 stop += len(self)
+205 128 i = start
+214 129 while stop is None or i < stop:
+223 130 try:
+225 131 v = self[i]
+l 224 227
+228 133 break
+l 228 229
+230 130 try:
+234 134 if v is value or v == value:
+241 135 return i
+243 136 i += 1
+247 137 raise ValueError
+251 139 def count(self, value):
+256 140 return sum([1 for v in self if v is value or v == value])
+276 150 def insert(self, index, value): ...
+279 152 def __iter__(self):
+288 153 return _Items(self)
+292 155 def __contains__(self, value):
+296 156 for v in self:
+307 157 if v is value or v == value:
+314 158 return True
+318 159 return False
+322 161 def count(self, value):
+327 162 return sum([1 for v in self if v is value or v == value])
+347 164 def index(self, value, start=0, stop=None):
+351 165 if start < 0:
+360 166 start = max(len(self) + start, 0)
+367 167 if stop is not None and stop < 0:
+371 168 stop += len(self)
+375 169 i = start
+384 170 while stop is None or i < stop:
+393 171 try:
+395 172 v = self[i]
+l 394 397
+398 174 break
+l 398 399
+400 171 try:
+404 175 if v is value or v == value:
+411 176 return i
+413 177 i += 1
+417 178 raise ValueError
+421 180 def append(self, value):
+426 181 self.insert(len(self), value)
+431 183 def clear(self):
+435 184 try:
+436 185 while True:
+437 186 self.pop()
+l 436 439
+l 440 440
+444 190 def reverse(self):
+448 191 n = len(self)
+459 192 for i in range(n // 2):
+478 193 self[i], self[n - i - 1] = self[n - i - 1], self[i]
+497 195 def extend(self, values):
+501 196 if values is self:
+504 197 values = list(values)
+509 198 for v in values:
+513 199 self.append(v)
+519 201 def pop(self, index=-1):
+523 202 v = self[index]
+525 203 del self[index]
+526 204 return v
+530 206 def remove(self, value):
+535 207 del self[self.index(value)]
+541 209 def __iadd__(self, values):
+545 210 self.extend(values)
+546 211 return self
+550 221 def get(self, key, default=None):
+556 222 try:
+558 223 return self[key]
+l 557 562
+564 225 return default
+l 563 566
+567 222 try:
+573 227 def __contains__(self, key):
+579 228 try:
+581 229 self[key]
+l 580 583
+584 231 return False
+l 584 586
+587 233 return True
+l 587 589
+590 228 try:
+596 235 def keys(self):
+602 236 return dict([(k, None) for k in self]).keys()
+622 238 def items(self):
+628 239 return dict([(k, self[k]) for k in self]).items()
+648 241 def values(self):
+654 242 return dict([(k, self[k]) for k in self]).values()
+677 244 def __eq__(self, other):
+686 245 if not isinstance(other, Mapping):
+691 246 return NotImplemented
+696 247 return dict(self.items()) == dict(other.items())
+710 341 def __contains__(self, value):
+712 342 return False
+716 344 def __le__(self, other):
+720 345 if not isinstance(other, Set):
+730 346 return NotImplemented
+736 347 if len(self) > len(other):
+740 348 return False
+746 349 for elem in self:
+752 350 if elem not in other:
+754 351 return False
+758 352 return True
+762 354 def __lt__(self, other):
+769 355 if not isinstance(other, Set):
+774 356 return NotImplemented
+779 357 return len(self) < len(other) and self <= other
+792 359 def __gt__(self, other):
+798 360 if not isinstance(other, Set):
+803 361 return NotImplemented
+808 362 return len(self) > len(other) and self >= other
+821 364 def __ge__(self, other):
+825 365 if not isinstance(other, Set):
+835 366 return NotImplemented
+841 367 if len(self) < len(other):
+845 368 return False
+851 369 for elem in other:
+854 370 if elem not in self:
+855 371 return False
+859 372 return True
+863 374 def __eq__(self, other):
+870 375 if not isinstance(other, Set):
+875 376 return NotImplemented
+880 377 return len(self) == len(other) and self <= other
+893 379 def isdisjoint(self, other):
+897 380 for value in other:
+906 381 if value in self:
+907 382 return False
+911 383 return True
+915 392 def __contains__(self, value):
+917 393 return False
+921 395 def add(self, value): ...
+924 396 def discard(self, value): ...
+927 398 def isdisjoint(self, other):
+931 399 for value in other:
+940 400 if value in self:
+941 401 return False
+945 402 return True
+949 404 def remove(self, value):
+953 405 if value not in self:
+955 406 raise KeyError(value)
+957 407 self.discard(value)
+961 409 def pop(self):
+965 410 it = iter(self)
+968 411 try:
+970 412 value = next(it)
+l 969 972
+974 414 raise KeyError from None
+l 973 975
+976 415 self.discard(value)
+977 416 return value
+981 418 def clear(self):
+985 419 try:
+986 420 while True:
+987 421 self.pop()
+l 986 989
+l 990 990
+994 259 def get(self, key, default=None):
+1000 260 try:
+1002 261 return self[key]
+l 1001 1006
+1008 263 return default
+l 1007 1010
+1011 260 try:
+1017 265 def __contains__(self, key):
+1023 266 try:
+1025 267 self[key]
+l 1024 1027
+1028 269 return False
+l 1028 1030
+1031 271 return True
+l 1031 1033
+1034 266 try:
+1040 273 def keys(self):
+1046 274 return dict([(k, None) for k in self]).keys()
+1066 276 def items(self):
+1072 277 return dict([(k, self[k]) for k in self]).items()
+1092 279 def values(self):
+1098 280 return dict([(k, self[k]) for k in self]).values()
+1121 282 def __eq__(self, other):
+1130 283 if not isinstance(other, Mapping):
+1135 284 return NotImplemented
+1140 285 return dict(self.items()) == dict(other.items())
+1154 287 def pop(self, key, *default):
+1163 288 try:
+1166 289 value = self[key]
+l 1165 1169
+1172 291 if default:
+1175 292 return default[0]
+1181 293 raise
+l 1170 1182
+1184 295 del self[key]
+1186 296 return value
+l 1183 1188
+1189 288 try:
+1195 298 def popitem(self):
+1199 299 try:
+1204 300 key = next(iter(self))
+l 1203 1209
+1211 302 raise KeyError from None
+l 1210 1212
+1214 303 value = self[key]
+1217 304 del self[key]
+1219 305 return key, value
+1223 307 def clear(self):
+1227 308 try:
+1228 309 while True:
+1229 310 self.popitem()
+l 1228 1231
+l 1232 1232
+1236 314 def update(self, other=(), /, **kwds):
+1273 315 if isinstance(other, Mapping):
+1280 316 for key in other:
+1284 317 self[key] = other[key]
+1296 318 elif hasattr(other, "keys"):
+1302 319 for key in other.keys():
+1311 320 self[key] = other[key]
+1320 322 for key, value in other:
+1327 323 self[key] = value
+1337 324 for key, value in kwds.items():
+1348 325 self[key] = value
+1355 327 def setdefault(self, key, default=None):
+1361 328 try:
+1363 329 return self[key]
+l 1362 1367
+1370 331 self[key] = default
+l 1368 1372
+1373 328 try:
+1375 332 return default
+1379 0 
+1386 32 def __hash__(self): ...
+1389 38 def __call__(self, *args, **kwds): ...
+1392 44 def __len__(self): ...
+1395 52 return False
+1398 58 def __iter__(self): ...
+1401 65 def __reversed__(self): ...
+1405 75 return False
+1409 84 return self
+1412 105 raise RuntimeError("generator ignored GeneratorExit")
+1416 140 return sum([1 for v in self if v is value or v == value])
+1420 211 return self
+1426 247 return dict(self.items()) == dict(other.items())
+1433 314 def update(self, other=(), /, **kwds):
+1437 332 return default
+1443 383 return True
+1449 423 pass
+1459 0 
+g 1664
+g 1667
+g 1670
+g 1709
+g 1739
+g 1752
+g 1768
+g 1771
+g 1777
+g 1780
+g 1783
+g 1800
+g 1803
+g 1806
+g 1811
+g 1835
+g 1838
+g 1841
+g 1844
+g 1847
+g 1853
+g 1856
+g 1859
+g 1862
+g 1865
+g 1869
+g 1872
+g 1889
+g 1893
+g 1896
+g 1899
+g 1902
+g 1905
+g 1928
+g 1932
+g 1935
+g 1938
+g 1941
+g 1944
+g 1947
+g 1951
+g 1954
+g 1957
+g 1963
+g 1986
+g 1989
+g 1992
+g 1995
+g 1998
+g 2001
+g 2004
+g 2021
+g 2024
+g 2027
+g 2030
+g 2033
+g 2036
+g 2039
+file dynamic_callable_alias.cppm dynamic_callable_alias.py
+40 22 print(over(lambda x: x + 1, 3), twice(lambda x: x * 3, 2), kind([1]), kind(2))
+file dynamic_callable_alias.impl.cpp dynamic_callable_alias.py
+27 10 def over(s, x):
+32 11 return s(x)
+f 28 34 10 over
+37 14 def twice(f: Step, x):
+42 15 return f(f(x))
+f 38 45 14 twice
+48 18 def kind(x):
+53 19 return "sequence" if isinstance(x, Sequence) else "other"
+f 49 59 18 kind
+62 18 def kind(x):
+67 19 return "sequence" if isinstance(x, Sequence) else "other"
+f 63 72 18 kind
+74 22 print(over(lambda x: x + 1, 3), twice(lambda x: x * 3, 2), kind([1]), kind(2))
+85 3 """What a type alias stands for is a hint: Callable in it is typing's, beside one that is read as a value."""
+92 22 print(over(lambda x: x + 1, 3), twice(lambda x: x * 3, 2), kind([1]), kind(2))
+f 86 101 1 <module>
+105 3 """What a type alias stands for is a hint: Callable in it is typing's, beside one that is read as a value."""

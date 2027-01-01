@@ -698,6 +698,8 @@ struct Popen : Object {
     Int _input_offset{};
     list<bytes> _outs = snakehead::unfilled<snakehead::list<snakehead::bytes>>();
     list<bytes> _errs = snakehead::unfilled<snakehead::list<snakehead::bytes>>();
+    virtual void snk_h_vtable_() const {}  
+            // (the header after the vtable pointer, in the classes below as here)
 
     // L451: def __init__(self, args: _Command, encoding: str, errors: str) -> None:
     void init_(std::variant<list<str>, str> args, str encoding, str errors);

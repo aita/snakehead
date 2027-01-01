@@ -102,51 +102,51 @@ file struct_.impl.cpp ../../stdlib/struct.py
 353 304 raise error("embedded null character")
 355 305 return text
 359 316 def _items(format: str, buffer: bytes, start: int) -> list[Any]:
-367 317 little = not format.startswith((">", "!"))
-368 318 out: list[Any] = []
-387 319 for code, count, offset, size in _groups(format)[0]:
-393 320 at = start + offset
-394 321 if code == "s":
-395 322 out.append(_read_bytes(buffer, at, count))
-396 323 elif code == "p":
-397 324 out.append(_read_pascal(buffer, at, count))
-398 325 elif code != "x":
-410 326 for k in range(count):
-422 327 if code == "c":
-423 328 out.append(_read_bytes(buffer, at + k, 1))
-425 329 elif code == "?":
-426 330 out.append(_read_bool(buffer, at + k))
-428 331 elif code in "efd":
-429 332 out.append(_read_float(buffer, at + k * size, size, little))
-433 333 elif code in "bhilqn":
-434 334 out.append(_read_int(buffer, at + k * size, size, little))
-439 336 out.append(_read_uint(buffer, at + k * size, size, little))
-447 327 if code == "c":
-448 328 out.append(_read_bytes(buffer, at + k, 1))
-450 329 elif code == "?":
-451 330 out.append(_read_bool(buffer, at + k))
-453 331 elif code in "efd":
-454 332 out.append(_read_float(buffer, at + k * size, size, little))
-458 333 elif code in "bhilqn":
-459 334 out.append(_read_int(buffer, at + k * size, size, little))
-464 336 out.append(_read_uint(buffer, at + k * size, size, little))
-474 337 return out
-478 452 def _held(buffer: bytes | bytearray) -> bytes:
-482 453 return buffer if isinstance(buffer, bytes) else bytes(_snapshot(buffer))
-493 464 def unpack_from(format: str | bytes, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
-500 466 text = _text(format)
-502 467 size = _groups(text)[1]
-505 468 at = _index(offset)
-506 469 if not -sys.maxsize - 1 <= at <= sys.maxsize:
-509 470 raise OverflowError("Python int too large to convert to C ssize_t")
-513 471 b = _held(buffer)
-515 472 return tuple(_items(text, b, _start(len(b), at, size)))
-521 115 _AS_INT = 0  # its __index__()
-524 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
-525 117 _AS_BOOL = 2  # bool() of it, and of any value
-526 118 _TYPE_NAME = 3  # the name of any value's type
-528 241 _known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
-535 115 _AS_INT = 0  # its __index__()
+366 317 little = not format.startswith((">", "!"))
+367 318 out: list[Any] = []
+386 319 for code, count, offset, size in _groups(format)[0]:
+392 320 at = start + offset
+393 321 if code == "s":
+394 322 out.append(_read_bytes(buffer, at, count))
+395 323 elif code == "p":
+396 324 out.append(_read_pascal(buffer, at, count))
+397 325 elif code != "x":
+409 326 for k in range(count):
+421 327 if code == "c":
+422 328 out.append(_read_bytes(buffer, at + k, 1))
+424 329 elif code == "?":
+425 330 out.append(_read_bool(buffer, at + k))
+427 331 elif code in "efd":
+428 332 out.append(_read_float(buffer, at + k * size, size, little))
+432 333 elif code in "bhilqn":
+433 334 out.append(_read_int(buffer, at + k * size, size, little))
+438 336 out.append(_read_uint(buffer, at + k * size, size, little))
+446 327 if code == "c":
+447 328 out.append(_read_bytes(buffer, at + k, 1))
+449 329 elif code == "?":
+450 330 out.append(_read_bool(buffer, at + k))
+452 331 elif code in "efd":
+453 332 out.append(_read_float(buffer, at + k * size, size, little))
+457 333 elif code in "bhilqn":
+458 334 out.append(_read_int(buffer, at + k * size, size, little))
+463 336 out.append(_read_uint(buffer, at + k * size, size, little))
+473 337 return out
+477 452 def _held(buffer: bytes | bytearray) -> bytes:
+481 453 return buffer if isinstance(buffer, bytes) else bytes(_snapshot(buffer))
+492 464 def unpack_from(format: str | bytes, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
+499 466 text = _text(format)
+501 467 size = _groups(text)[1]
+504 468 at = _index(offset)
+505 469 if not -sys.maxsize - 1 <= at <= sys.maxsize:
+508 470 raise OverflowError("Python int too large to convert to C ssize_t")
+512 471 b = _held(buffer)
+514 472 return tuple(_items(text, b, _start(len(b), at, size)))
+520 115 _AS_INT = 0  # its __index__()
+523 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+524 117 _AS_BOOL = 2  # bool() of it, and of any value
+525 118 _TYPE_NAME = 3  # the name of any value's type
+527 241 _known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
+534 115 _AS_INT = 0  # its __index__()
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
 49 46 inf: Final = float("inf")

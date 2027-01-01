@@ -98,4 +98,8 @@ EAFNOSUPPORT EADDRINUSE EADDRNOTAVAIL ENETDOWN ENETUNREACH ENETRESET ECONNABORTE
 ENOBUFS EISCONN ENOTCONN ETIMEDOUT ECONNREFUSED ELOOP EHOSTUNREACH ECANCELED
 EOVERFLOW ENOTSUP EPROTO EIDRM ENOMSG""".split()
 
-errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
+# (Winsock's go by their own names, which CPython has beside the others and puts here)
+errorcode = {
+    lib.sys_errno(i): "WSA" + name if lib.sys_errno(i) > 10000 else name
+    for i, name in enumerate(_names)
+}

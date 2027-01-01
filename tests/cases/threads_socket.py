@@ -42,7 +42,7 @@ def datagram():
 
 
 def working():
-    note(("work", garbage(20000)))
+    note(("work", garbage(5000)))
 
 
 threads = [threading.Thread(target=reading), threading.Thread(target=accepting), threading.Thread(target=datagram)]

@@ -39,12 +39,17 @@ let module_ (m : A.module_) : A.module_ =
   Hashtbl.iter (fun n () -> Hashtbl.remove ours n) assigned;
   if Hashtbl.length ours = 0 then m
   else begin
-    (* the type arguments of a class's bases are hints too (class Fn[U](Base[Callable[[U], int]])): [outside f s] is [f s] without them *)
+    (* the type arguments of a class's bases are hints too (class Fn[U](Base[Callable[[U], int]])), and what an alias stands for
+       (type Step = Callable[[int], int]): [outside f s] is [f s] without them *)
+    let alias (h : A.expr) = h.desc = A.Name "TypeAlias" in
     let outside f (s : A.stmt) : A.stmt =
-      let kept = Hashtbl.create 4 in
+      let kept = Hashtbl.create 4 and aliases = Hashtbl.create 4 in
       let rec bases on (s : A.stmt) : A.stmt = match s.s with
         | A.ClassDef c -> { s with s = A.ClassDef { c with bases = List.map on c.bases; cbody = List.map (bases on) c.cbody } }
         | A.FunctionDef f -> { s with s = A.FunctionDef { f with body = List.map (bases on) f.body } }
+        | A.AnnAssign (t, h, Some v, simple) when alias h ->
+          let v = match Hashtbl.find_opt aliases v.loc with Some v -> v | None -> Hashtbl.replace aliases v.loc v; { v with desc = A.Constant A.None_ } in
+          { s with s = A.AnnAssign (t, h, Some v, simple) }
         | _ -> W.map_blocks (List.map (bases on)) s in
       let out (e : A.expr) = match e.desc with
         | A.Subscript (b, i) -> Hashtbl.replace kept e.loc i; { e with desc = A.Subscript (b, { i with desc = A.Constant A.None_ }) }
@@ -101,7 +106,7 @@ let module_ (m : A.module_) : A.module_ =
         let base (b : A.expr) = match b.desc with A.Subscript (({ desc = A.Name n; _ } as b), _) when Hashtbl.mem read n || Hashtbl.mem renamed n -> b
                                             | A.Subscript (x, i) -> { b with desc = A.Subscript (x, hint i) } | _ -> b in
         { s with s = A.ClassDef { c with bases = List.map base c.bases; cbody = List.map hints c.cbody } }
-      | A.AnnAssign (t, h, v, simple) -> { s with s = A.AnnAssign (t, hint h, v, simple) }
+      | A.AnnAssign (t, h, v, simple) -> { s with s = A.AnnAssign (t, hint h, (if alias h then ho v else v), simple) }
       | _ -> W.map_blocks (List.map hints) s in
     let is_ours (e : A.expr) = match e.desc with A.Name n -> Hashtbl.mem read n || Hashtbl.mem renamed n | _ -> false in
     let expr (e : A.expr) = match e.desc with
