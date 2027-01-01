@@ -63,17 +63,17 @@ SNK_SMALL double maybe(::snk::snakehead_complex::complex* z)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((::snk::snakehead_complex::complex*) held21,
+            (::snk::snakehead_complex::complex*) held21_2,
+            (::snk::snakehead_complex::complex*) held21_3,
+            (::snk::snakehead_complex::complex*) held21_4,
+            (::snk::snakehead_complex::complex*) held25,
+            (::snk::snakehead_complex::complex*) held25_2,
+            (::snk::snakehead_complex::complex*) held27_3);
 
     ::snk::snakehead_complex::snk_h_init();  SNK_CHECK(2);
-            SNK_ROOTS((::snk::snakehead_complex::complex*) held21,
-                    (::snk::snakehead_complex::complex*) held21_2,
-                    (::snk::snakehead_complex::complex*) held21_3,
-                    (::snk::snakehead_complex::complex*) held21_4,
-                    (::snk::snakehead_complex::complex*) held25,
-                    (::snk::snakehead_complex::complex*) held25_2,
-                    (::snk::snakehead_complex::complex*) held27_3);
-    // L21: print(turned(1.5), turned(2), turned(True), turned(1 + 2j))
 
+    // L21: print(turned(1.5), turned(2), turned(True), turned(1 + 2j))
     ::snk::snakehead_complex::complex* held21 =
             complex_of_real::turned(::snk::snakehead_complex::snk_u_snk_real_complex(1.5));
             SNK_KEEP(held21); SNK_CHECK(21);

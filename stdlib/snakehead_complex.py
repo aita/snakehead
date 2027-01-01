@@ -10,6 +10,7 @@ Software Foundation; All Rights Reserved. Used under the PSF License Agreement, 
 from __future__ import annotations
 
 import math
+import sys
 from dataclasses import dataclass
 from typing import Final
 
@@ -248,7 +249,10 @@ def _pow(a: complex, b: complex) -> complex:
                 length *= _INF
             phase += b.imag * math.log(size)
         if math.isinf(phase):
-            raise ZeroDivisionError("zero to a negative or complex power")   # (what C's cos() says of it, as CPython reads it)
+            # (what C's cos() says of it by errno, as CPython reads it: macOS's sets none)
+            if sys.platform != "darwin":
+                raise ZeroDivisionError("zero to a negative or complex power")
+            r = complex(_NAN, _NAN)
         else:
             r = complex(length * math.cos(phase), length * math.sin(phase))
     if math.isinf(r.real) or math.isinf(r.imag):

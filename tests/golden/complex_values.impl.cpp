@@ -75,30 +75,29 @@ std::int64_t mandel(::snk::snakehead_complex::complex* c)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((::snk::snakehead_complex::complex*) held6,
+            (::snk::snakehead_complex::complex*) held6_2,
+            (::snk::snakehead_complex::complex*) held6_3,
+            (::snk::snakehead_complex::complex*) held6_4,
+            (::snk::snakehead_complex::complex*) held6_5,
+            (::snk::snakehead_complex::complex*) held6_6,
+            (::snk::snakehead_complex::complex*) held6_7,
+            (::snk::snakehead_complex::complex*) held6_8,
+            (::snk::snakehead_complex::complex*) held6_9,
+            (::snk::snakehead_complex::complex*) held6_13,
+            (::snk::snakehead_complex::complex*) held6_14,
+            (::snk::snakehead_complex::complex*) held6_15,
+            (::snk::snakehead_complex::complex*) held6_16,
+            (::snk::snakehead_complex::complex*) held6_17,
+            (::snk::snakehead_complex::complex*) held6_18, (Int) held7,
+            (dict<::snk::snakehead_complex::complex*, Int>) tmp_1, (Int) item_1, (Int) held7_2,
+            (::snk::snakehead_complex::complex*) held7_4,
+            (list<::snk::snakehead_complex::complex*>) held7_6, (str) _format_1, (str) held7_7,
+            (str) held7_8, (str) held7_9, (::snk::snakehead_complex::complex*) held7_10,
+            (::snk::snakehead_complex::complex*) held7_11,
+            (::snk::snakehead_complex::complex*) held7_12);
 
     ::snk::snakehead_complex::snk_h_init();  SNK_CHECK(2);
-            SNK_ROOTS((::snk::snakehead_complex::complex*) held6,
-                    (::snk::snakehead_complex::complex*) held6_2,
-                    (::snk::snakehead_complex::complex*) held6_3,
-                    (::snk::snakehead_complex::complex*) held6_4,
-                    (::snk::snakehead_complex::complex*) held6_5,
-                    (::snk::snakehead_complex::complex*) held6_6,
-                    (::snk::snakehead_complex::complex*) held6_7,
-                    (::snk::snakehead_complex::complex*) held6_8,
-                    (::snk::snakehead_complex::complex*) held6_9,
-                    (::snk::snakehead_complex::complex*) held6_13,
-                    (::snk::snakehead_complex::complex*) held6_14,
-                    (::snk::snakehead_complex::complex*) held6_15,
-                    (::snk::snakehead_complex::complex*) held6_16,
-                    (::snk::snakehead_complex::complex*) held6_17,
-                    (::snk::snakehead_complex::complex*) held6_18, (Int) held7,
-                    (dict<::snk::snakehead_complex::complex*, Int>) tmp_1, (Int) item_1,
-                    (Int) held7_2, (::snk::snakehead_complex::complex*) held7_4,
-                    (list<::snk::snakehead_complex::complex*>) held7_6, (str) _format_1,
-                    (str) held7_7, (str) held7_8, (str) held7_9,
-                    (::snk::snakehead_complex::complex*) held7_10,
-                    (::snk::snakehead_complex::complex*) held7_11,
-                    (::snk::snakehead_complex::complex*) held7_12);
     // L3: a = 1.5 - 2j
     ::snk::snakehead_complex::complex* _rsub_1 =
             ::snk::snakehead_complex::imaginary(2.0)->snk_u_ZuZursub_Zu(
