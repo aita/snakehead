@@ -53,8 +53,8 @@ import snakehead;
 namespace snk::traceback {
 
 namespace py = snakehead;
-using py::AttributeError, py::BaseException, py::Int, py::Optional, py::list, py::none, py::set,
-        py::str;
+using py::AttributeError, py::BaseException, py::Int, py::Iterator, py::Optional, py::list,
+        py::none, py::set, py::str;
 using py::operator*;
 
 // L104: def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None =
@@ -335,10 +335,9 @@ void Text_::exception(Shown_* top)
     list<std::pair<str, Shown_*>> links = list<std::pair<str, Shown_*>>::to_fill();
     Shown_* s = top;
             SNK_ROOTS(this, top, links, s, (Shown_*) value_1, (Shown_*) value_2,
-                    (list<std::pair<str, Shown_*>>) from1_item366_12,
-                    (std::pair<str, Shown_*>) item_1, (std::pair<str, Shown_*>) item366_12,
-                    (py::shadow::ErasedWide) held, (list<FrameSummary*>) extract_tb_1,
-                    (list<str>) frames, (str) value_3);
+                    (std::pair<str, Shown_*>) item366_12,
+                    (Iterator<std::pair<str, Shown_*>>*) generator_1, (py::shadow::ErasedWide) held,
+                    (list<FrameSummary*>) extract_tb_1, (list<str>) frames, (str) value_3);
     while (s != none) {  SNK_POLL(356);
         if (py::load(this->chain) && py::load(s->cause) != none) {  SNK_GC();
             links.append(std::pair<str, Shown_*>{py::load_global(traceback::CAUSE_), s});
@@ -357,18 +356,23 @@ void Text_::exception(Shown_* top)
             s = nullptr;  SNK_KEEP(s);
         }
     }
-    list<std::pair<str, Shown_*>> from1_item366_12 = links;  SNK_KEEP(from1_item366_12);
-    std::int64_t n1_item366_12 = py::len(from1_item366_12).value();
-    for (std::int64_t k1_item366_12 = 0; k1_item366_12 < n1_item366_12; k1_item366_12++) {
-                SNK_GC_POLL(366);
-        std::int64_t i1_item366_12 = n1_item366_12 - 1 - k1_item366_12;
-        if (py::small(i1_item366_12) >= py::len(from1_item366_12)) {
-            break;
-        }
-        // L366: reversed(links)
-        std::pair<str, Shown_*> item_1{};
-        SNK_REQUIRE(from1_item366_12.item(i1_item366_12, item_1), 366);  SNK_KEEP(item_1);
-        std::pair<str, Shown_*> item366_12 = item_1;  SNK_KEEP(item366_12);
+    std::pair<str, Shown_*> item366_12;  SNK_KEEP(item366_12);
+    // L366: for sentence, link in reversed(links):
+    //           if sentence != "":
+    //               self.emit([sentence])
+    //           frames = _format_frames(extract_tb(link.exc.__traceback__, self.limit))
+    //           if _group_size(link.exc) < 0:
+    //               if frames:
+    //                   self.emit(["Traceback (most recent call last):\n"])
+    //                   self.emit(frames)
+    //               self.emit(_exception_only(link.exc))
+    //           elif self.depth > _GROUP_DEPTH:
+    //               self.emit([f"... (max_group_depth is {_GROUP_DEPTH})\n"])
+    //           else:
+    //               self.group(link, frames)
+    Iterator<std::pair<str, Shown_*>>* generator_1 = py::reversed_list(links);
+            SNK_KEEP(generator_1); SNK_GC();
+    while (generator_1->next(item366_12)) {  SNK_KEEP(item366_12); SNK_GC_POLL(366);
         auto held = item366_12;  SNK_KEEP(held);
         auto& [sentence, link] = held;
         if (sentence != "") {
@@ -398,8 +402,9 @@ void Text_::exception(Shown_* top)
         } else {
             group(link, frames);  SNK_CHECK(378);
         }
-                SNK_DROP(extract_tb_1, frames, item_1, item366_12);
+                SNK_DROP(extract_tb_1, frames);
     }
+            SNK_KEEP(item366_12); SNK_CHECK(366);
 }
 
 // L49: def _tb_name(tb: TracebackType, /) -> str:

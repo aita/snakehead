@@ -24,6 +24,7 @@ module;
 module dynamic_types_kept;
 
 import snakehead;
+import _dyn_snakehead_complex;
 
 namespace snk::dynamic_types_kept {
 
@@ -345,10 +346,10 @@ void snk_h_top()
                     (Any) held68, (list<std::variant<double, Int>>) held68_2, (Any) held68_3,
                     (Any) held68_4, (list<list<Int>>) comp_8, (list<Int>) comp_9,
                     (py::shadow::ErasedWide) held_3, (list<Int>) row_item_1, (list<str>) comp_10,
-                    (py::shadow::ErasedWide) held_4, (str) n, (Any) tmp_6,
-                    (std::variant<double, Int>) total_1, (std::variant<double, Int>) total_2,
-                    (std::variant<double, Int>) total_3),
-                    ((std::variant<double, Int>) total_4, (py::dyn::Loop) loop_1,
+                    (py::shadow::ErasedWide) held_4, (str) n, (Any) tmp_6, (list<str>) held80,
+                    (Any) held80_2, (std::variant<double, Int>) total_1),
+                    ((std::variant<double, Int>) total_2, (std::variant<double, Int>) total_3,
+                    (std::variant<double, Int>) total_4, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held_5, (Any) _dyn_v_86_0_item_1,
                     (std::tuple<Int, str, double>) taken89_9, (list<Any>) taken_items89_9,
                     (Any) _dyn_v_89_0_item_1, (Any) tmp_7, (list<Any>) comp_11, (Any) v,
@@ -356,16 +357,17 @@ void snk_h_top()
                     (Any) tmp_11, (Any) held93_3, (Any) held93_4, (Any) tmp_12, (list<Any>) comp_12,
                     (Any) v_4, (py::dyn::Loop) loop_3, (Any) tmp_14, (bytes) snk_u,
                     (list<str>) comp_13, (Any) v_5, (py::dyn::Loop) loop_4, (str) snk_u_1,
-                    (list<Int>) own35, (list<Int>) grown_1, (list<Int>) own35_2,
+                    (Any) held98_4, (list<Int>) own35, (list<Int>) grown_1, (list<Int>) own35_2,
                     (list<Int>) grown_2, (list<Int>) own35_3, (Box*) box_1, (Int) snk_u_4,
                     (list<Int>) snk_u_6, (snk_u_BoxZd901*) box901_1, (Int) snk_u_7,
                     (snk_u_BoxZd902*) box902_1, (snk_u_BoxZd903*) box903_1,
                     (dynamic_types_kept::in_turn*) in_turn_1, (Any) one_1, (Any) comp_14,
-                    (Any) one_2, (Int) tmp_19, (Any) comp_15, (Any) one_3, (Any) part_element_2,
-                    (Int) tmp_20, (Any) comp_16, (Any) one_4));
+                    (Any) one_2, (Int) tmp_16, (Any) comp_15, (Any) one_3, (Any) part_element_2,
+                    (Int) tmp_17, (Any) comp_16, (Any) one_4));
     py::stack<snk_u_BoxZd901> box901_obj;  SNK_KEEP(box901_obj);
     py::stack<snk_u_BoxZd902> box902_obj;  SNK_KEEP(box902_obj);
     py::stack<snk_u_BoxZd903> box903_obj;  SNK_KEEP(box903_obj);
+    ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK_GC(2);
     dynamic_types_kept::PAIR = py::stored_global<Any>(py::dyn::unbound());
     dynamic_types_kept::snk_h_default_sameZd_t = py::stored_global<Any>(py::dyn::unbound());
     dynamic_types_kept::squares = py::stored_global<Any>(py::dyn::unbound());
@@ -612,7 +614,10 @@ void snk_h_top()
             SNK_GC();
     py::dyn::callmethod(site_append_3, dynamic_types_kept::held.unchecked(0), {py::box(str("d"))});
             SNK_CHECK_GC(79);
-    py::print(dynamic_types_kept::names, py::box(dynamic_types_kept::held));  SNK_CHECK_GC(80);
+    // L80: print(names, held)
+    list<str> held80 = dynamic_types_kept::names;  SNK_KEEP(held80);
+    Any held80_2 = py::box(dynamic_types_kept::held);  SNK_KEEP(held80_2); SNK_GC();
+    py::print_in_turn(held80, held80_2);  SNK_CHECK_GC(80);
 
     // L83: print(total((1, 2)), total((1, 2, 3)), total((1, 2.5)), total([True, True]))
     std::variant<double, Int> total_1 =
@@ -737,9 +742,9 @@ void snk_h_top()
             SNK_DROP(held54_5, held54_6, held55_7, held55_2, held56_2, held56_3, held56_4);
             SNK_DROP(held56_5, held58_6, held58_7, held58_9, held58_2, held58_3, held58_4, held58);
             SNK_DROP(held59_2, held59_3, held59_4, held59, held59_5, held64_2, held64_3, held64);
-            SNK_DROP(held68_2, held68_3, held68_4, held68, held93_2, held93_3, held93, held93_4);
-            SNK_DROP(taken89_9, taken_items89_9, v, tmp_10, tmp_11, tmp_3, tmp_4, tmp_6);
-            SNK_DROP(tmp_7, tmp_9, total_1, total_2, total_3, total_4); SNK_PASS();
+            SNK_DROP(held68_2, held68_3, held68_4, held68, held80_2, held80, held93_2, held93_3);
+            SNK_DROP(held93, held93_4, taken89_9, taken_items89_9, v, tmp_10, tmp_11, tmp_3);
+            SNK_DROP(tmp_4, tmp_6, tmp_7, tmp_9, total_1, total_2, total_3, total_4); SNK_PASS();
     Any tmp_14 = py::dyn::callmethod(site_join_2, tmp_12, {py::box(comp_12)});
             SNK_KEEP(tmp_14); SNK_DROP(comp_12, tmp_12); SNK_CHECK_GC(94);
     bytes snk_u = py::bytes_literal<"-">().join(
@@ -777,19 +782,19 @@ void snk_h_top()
     double ov300_scaled_1 = dynamic_types_kept::snk_h_ov300_scaled(1.0, 1, 1);  SNK_CHECK(97);
     py::print(ov200_scaled_1, snk_u_2, ov200_scaled_2, ov300_scaled_1);  SNK_CHECK_GC(97);
     // L98: print(same() is PAIR, same() is same(), same((1, 2)) == PAIR, same("t"))
-    bool tmp_16 =
+    bool held98 =
             py::dyn::is_same(dynamic_types_kept::same(dynamic_types_kept::snk_h_default_sameZd_t),
             dynamic_types_kept::PAIR);  SNK_CHECK_GC(98);
-    bool tmp_17 =
-            py::dyn::is_same(dynamic_types_kept::same(dynamic_types_kept::snk_h_default_sameZd_t),
+    bool held98_2 = py::dyn::is_same(
+            dynamic_types_kept::same(dynamic_types_kept::snk_h_default_sameZd_t),
             dynamic_types_kept::same(dynamic_types_kept::snk_h_default_sameZd_t));
             SNK_CHECK_GC(98);
-    bool tmp_18 =
+    bool held98_3 =
             py::dyn::eq(dynamic_types_kept::same(
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))})),
             dynamic_types_kept::PAIR);  SNK_CHECK_GC(98);
-    py::print(tmp_16, tmp_17, tmp_18, dynamic_types_kept::same(py::box(str("t"))));
-            SNK_CHECK_GC(98);
+    Any held98_4 = dynamic_types_kept::same(py::box(str("t")));  SNK_KEEP(held98_4); SNK_GC();
+    py::print_in_turn(held98, held98_2, held98_3, held98_4);  SNK_DROP(held98_4); SNK_CHECK_GC(98);
 
     // L99: print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
     list<Int> own35 = dynamic_types_kept::snk_h_default_grownZd_xs;  SNK_KEEP(own35);
@@ -869,7 +874,7 @@ void snk_h_top()
                     py::with_cause(py::exception_with<RuntimeError>(
                     py::box(str("generator raised StopIteration"))), part_stop_3), 115);
         } SNK_END_TRY
-        Int tmp_19 = py::dyn::len(comp_14);  SNK_KEEP(tmp_19); SNK_DROP(comp_14); SNK_CHECK(115);
+        Int tmp_16 = py::dyn::len(comp_14);  SNK_KEEP(tmp_16); SNK_DROP(comp_14); SNK_CHECK(115);
         Any comp_15 = py::dyn::empty_dict();  SNK_KEEP(comp_15); SNK_CHECK(115);
         bool part_running_4 = false;
         SNK_TRY {
@@ -892,16 +897,16 @@ void snk_h_top()
                     py::with_cause(py::exception_with<RuntimeError>(
                     py::box(str("generator raised StopIteration"))), part_stop_4), 115);
         } SNK_END_TRY
-        Int tmp_20 = py::dyn::len(comp_15);  SNK_KEEP(tmp_20); SNK_DROP(comp_15); SNK_CHECK(115);
+        Int tmp_17 = py::dyn::len(comp_15);  SNK_KEEP(tmp_17); SNK_DROP(comp_15); SNK_CHECK(115);
         Any comp_16 = py::dyn::empty_set();  SNK_KEEP(comp_16); SNK_CHECK(115);
         for (std::int64_t i_8 = 0; i_8 < 2; i_8++) {  SNK_GC();
             Any one_4 = dynamic_types_kept::one;  SNK_KEEP(one_4);
-            Any tmp_21 = py::dyn::getitem(one_4, py::box(Int(i_8)));
+            Any tmp_18 = py::dyn::getitem(one_4, py::box(Int(i_8)));
                     SNK_DROP(one_4); SNK_CHECK(115);
-            py::dyn::include(comp_16, tmp_21);  SNK_CHECK(115);
+            py::dyn::include(comp_16, tmp_18);  SNK_CHECK(115);
         }
-        Int tmp_22 = py::dyn::len(comp_16);  SNK_DROP(comp_16); SNK_CHECK(115);
-        py::print(one_1, tmp_19, tmp_20, tmp_22);  SNK_DROP(one_1); SNK_CHECK(115);
+        Int tmp_19 = py::dyn::len(comp_16);  SNK_DROP(comp_16); SNK_CHECK(115);
+        py::print(one_1, tmp_16, tmp_17, tmp_19);  SNK_DROP(one_1); SNK_CHECK(115);
     }
             SNK_CHECK(114);
 }
@@ -926,7 +931,7 @@ void snk_h_init()
     }
 }
 
-// L0: """Names without hints that have a type beside ones that have none: built-ins of values of
+// L2: """Names without hints that have a type beside ones that have none: built-ins of values of
 //         one type, list comprehensions, tuples that are walked, defaults read from variables. An
 //         int stays an int, a bool a bool, and a tuple the object it is.""" COUNT = 3 RATE = 1.5
 //         PAIR = (1, 2) SHARED = [1] def clamp(low, x, high):
@@ -934,7 +939,7 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_types_kept::snk_h_init();  SNK_CHECK(0);
+    dynamic_types_kept::snk_h_init();  SNK_CHECK(2);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

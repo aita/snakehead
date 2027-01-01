@@ -147,13 +147,13 @@ Int near_the_end(Int n)
     SNK_DEF_RECURSIVE("near_the_end", 28, Int);
 
     // L30: return n if n > 2**62 else near_the_end(n + 200)
-    Int value_1;  SNK_ROOTS(n, value_1, (Int) near_the_end_1);
+    Int value_1;  SNK_ROOTS(n, (Int) near_the_end_1);
     if (n > std::int64_t{4611686018427387904}) {
-        value_1 = n;  SNK_KEEP(value_1);
+        value_1 = n;
     } else {
         Int near_the_end_1 = param_ranges::near_the_end(n + 200);
                 SNK_KEEP(near_the_end_1); SNK_CHECK_GC(30);
-        value_1 = near_the_end_1;  SNK_KEEP(value_1);
+        value_1 = near_the_end_1;
     }
     return value_1;
 }
@@ -266,13 +266,13 @@ Int fib(std::int64_t n)
     SNK_DEF_RECURSIVE("fib", 85, Int);
 
     // L86: return n if n < 2 else fib(n - 1) + fib(n - 2)
-    Int value_1;  SNK_ROOTS(value_1, (Int) fib_1);
+    Int value_1;  SNK_ROOTS((Int) fib_1);
     if (n < 2) {
-        value_1 = py::small(n);  SNK_KEEP(value_1);
+        value_1 = py::small(n);
     } else {
         Int fib_1 = param_ranges::fib(n - 1);  SNK_KEEP(fib_1); SNK_CHECK_GC(86);
         Int fib_2 = param_ranges::fib(n - 2);  SNK_CHECK(86);
-        value_1 = fib_1 + fib_2;  SNK_KEEP(value_1);
+        value_1 = fib_1 + fib_2;
     }
     return value_1;
 }
@@ -335,7 +335,7 @@ void snk_h_top()
             param_ranges::past(py::int_constant<std::int64_t{4611686018427387904}>()),
             param_ranges::past(py::int_constant<(-std::int64_t{9223372036854775807} - 1)>()));
             SNK_CHECK_GC(176);
-    param_ranges::seen = py::stored_global<list<Int>>(list<Int>());  SNK_GC();
+    param_ranges::seen = py::stored_global<list<Int>>(list<Int>::to_fill());
     // L178: print(down(4, seen), seen)
     std::int64_t down_1 = param_ranges::down(4, param_ranges::seen);  SNK_CHECK(178);
     py::print(down_1, param_ranges::seen);  SNK_CHECK_GC(178);
@@ -388,7 +388,7 @@ void snk_h_top()
     Int fib_1 = param_ranges::fib(20);  SNK_CHECK(189);
     std::int64_t tak_1 = param_ranges::tak(12, 8, 4);  SNK_CHECK(189);
     py::print(fib_1, tak_1);  SNK_CHECK_GC(189);
-    param_ranges::log = py::stored_global<list<Int>>(list<Int>());  SNK_GC();
+    param_ranges::log = py::stored_global<list<Int>>(list<Int>::to_fill());
     // L191: print(ordered(b=traced(1, log), a=traced(2, log)), log)
     std::int64_t traced_1 = param_ranges::traced(1, param_ranges::log);
     std::int64_t traced_2 = param_ranges::traced(2, param_ranges::log);
@@ -403,7 +403,7 @@ void snk_h_top()
     std::int64_t snk_u_5 = param_ranges::b->rest;
     std::int64_t snk_u_6 = param_ranges::d->size;
     std::int64_t snk_u_7 = param_ranges::d->rest;
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<Base*>{param_ranges::b, param_ranges::d};  SNK_KEEP(held);
         for (Base* o : held) {  SNK_KEEP(o); SNK_GC_POLL(194);

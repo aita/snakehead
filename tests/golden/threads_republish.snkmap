@@ -247,9 +247,9 @@ l 767 771
 796 401 _counter: int = 0
 801 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_republish.cppm threads_republish.py
-32 7 class Point:
-45 13 class Node:
-60 21 class Data:
+33 7 class Point:
+46 13 class Node:
+61 21 class Data:
 file threads_republish.impl.cpp threads_republish.py
 31 8 def __init__(self, x: float, y: float) -> None:
 33 9 self.x = x
@@ -267,67 +267,55 @@ f 39 46 14 __init__
 57 26 self.round = 0
 f 50 58 22 __init__
 61 34 def new_node(n: int) -> Node:
-66 35 node = Node(n, Point(n * 1.0, n * 2.0))
-75 36 node.next = Node(-n, Point(0.0, n * 1.0))
-81 37 node.names.append(f"node {n}")
-84 38 return node
-f 62 85 34 new_node
-88 41 def look(node: Node) -> None:
-92 42 below = node.next
-95 43 if node.at.y != 2.0 * node.n or node.at.x != 1.0 * node.n:
-106 44 WRONG.append("a place")
-110 45 if below is None or below.n != -node.n or below.at.y != 1.0 * node.n:
-121 46 WRONG.append("what is below")
-125 47 if node.names[0] != f"node {node.n}":
-130 48 WRONG.append("a name")
-f 89 132 41 look
-135 51 def read(d: Data) -> None:
-142 52 while not STOP.is_set():
-144 53 for node in d.nodes:
-148 54 look(node)
-151 55 for maybe in d.maybe:
-154 56 if maybe is not None:
-155 57 look(maybe)
-159 58 for group in d.groups:
-162 59 for node in group:
-166 60 look(node)
-f 136 172 51 read
-175 63 def renew(d: Data, rounds: int) -> None:
-193 64 for r in range(rounds):
-212 65 kept: list[Node] = []
-213 66 for i, node in enumerate(d.nodes):
-222 67 if (i + r) % 5 != 0:
-223 68 kept.append(node)
-227 69 at = r % 7
-228 70 for k in range(12):
-232 71 kept.insert(min(at * k, len(kept)), new_node(r * 20 + k))
-238 72 d.nodes = kept
-239 73 d.maybe = [None if i % 3 == 0 else node if i % 3 == 1 else new_node(i) for i, node in enumerate(kept)]
-263 74 d.groups = [kept[i::4] for i in range(4)]
-272 75 d.groups[r % 4] = [new_node(r), kept[0], new_node(r + 1)]
-281 76 d.round = r
-288 65 kept: list[Node] = []
-289 66 for i, node in enumerate(d.nodes):
-298 67 if (i + r) % 5 != 0:
-299 68 kept.append(node)
-303 69 at = r % 7
-304 70 for k in range(12):
-308 71 kept.insert(min(at * k, len(kept)), new_node(r * 20 + k))
-314 72 d.nodes = kept
-315 73 d.maybe = [None if i % 3 == 0 else node if i % 3 == 1 else new_node(i) for i, node in enumerate(kept)]
-340 74 d.groups = [kept[i::4] for i in range(4)]
-350 75 d.groups[r % 4] = [new_node(r), kept[0], new_node(r + 1)]
-360 76 d.round = r
-f 176 364 63 renew
-367 2 """Lists made anew, of objects that are shared already and of new ones, and stored where another thread reads them
-377 29 DATA = Data()
-380 30 WRONG: list[str] = []
-381 31 STOP = threading.Event()
-386 79 t = threading.Thread(target=read, args=(DATA,))
-395 80 t.start()
-396 81 renew(DATA, 300)
-397 82 STOP.set()
-398 83 t.join()
-400 84 print(WRONG[:3], len(DATA.nodes), DATA.round, sum(node.n for node in DATA.nodes))
-f 368 413 1 <module>
-417 2 """Lists made anew, of objects that are shared already and of new ones, and stored where another thread reads them
+65 35 node = Node(n, Point(n * 1.0, n * 2.0))
+69 36 node.next = Node(-n, Point(0.0, n * 1.0))
+73 37 node.names.append(f"node {n}")
+74 38 return node
+f 62 75 34 new_node
+78 41 def look(node: Node) -> None:
+82 42 below = node.next
+85 43 if node.at.y != 2.0 * node.n or node.at.x != 1.0 * node.n:
+94 44 WRONG.append("a place")
+98 45 if below is None or below.n != -node.n or below.at.y != 1.0 * node.n:
+108 46 WRONG.append("what is below")
+112 47 if node.names[0] != f"node {node.n}":
+117 48 WRONG.append("a name")
+f 79 119 41 look
+122 51 def read(d: Data) -> None:
+129 52 while not STOP.is_set():
+131 53 for node in d.nodes:
+135 54 look(node)
+138 55 for maybe in d.maybe:
+141 56 if maybe is not None:
+142 57 look(maybe)
+146 58 for group in d.groups:
+149 59 for node in group:
+153 60 look(node)
+f 123 159 51 read
+162 63 def renew(d: Data, rounds: int) -> None:
+170 64 for r in range(rounds):
+173 65 kept: list[Node] = []
+174 66 for i, node in enumerate(d.nodes):
+183 67 if (i + r) % 5 != 0:
+184 68 kept.append(node)
+188 69 at = r % 7
+189 70 for k in range(12):
+193 71 kept.insert(min(at * k, len(kept)), new_node(r * 20 + k))
+198 72 d.nodes = kept
+199 73 d.maybe = [None if i % 3 == 0 else node if i % 3 == 1 else new_node(i) for i, node in enumerate(kept)]
+223 74 d.groups = [kept[i::4] for i in range(4)]
+232 75 d.groups[r % 4] = [new_node(r), kept[0], new_node(r + 1)]
+239 76 d.round = r
+f 163 242 63 renew
+245 2 """Lists made anew, of objects that are shared already and of new ones, and stored where another thread reads them
+255 29 DATA = Data()
+258 30 WRONG: list[str] = []
+259 31 STOP = threading.Event()
+264 79 t = threading.Thread(target=read, args=(DATA,))
+273 80 t.start()
+274 81 renew(DATA, 300)
+275 82 STOP.set()
+276 83 t.join()
+278 84 print(WRONG[:3], len(DATA.nodes), DATA.round, sum(node.n for node in DATA.nodes))
+f 246 291 1 <module>
+295 2 """Lists made anew, of objects that are shared already and of new ones, and stored where another thread reads them

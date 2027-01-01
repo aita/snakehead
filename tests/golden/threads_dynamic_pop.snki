@@ -1,18 +1,18 @@
 snakehead-interface 1
 module threads_dynamic_pop (threads_dynamic_pop.py)
-imports threading
-def taken_at(n: int) -> None: may raise IndexError, KeyError, KeyboardInterrupt, RecursionError; may allocate
-def taken_last(n: int) -> None: may raise IndexError, KeyError, KeyboardInterrupt, RecursionError; may allocate
-def turned(n: int) -> None: may raise IndexError, KeyError, KeyboardInterrupt, RecursionError; may allocate
-def held(n: int) -> None: may raise IndexError, KeyError, KeyboardInterrupt, RecursionError; may allocate
+imports _dyn_docs threading
+def taken_at(n: int) -> None: may raise NameError, IndexError, KeyError, KeyboardInterrupt, RecursionError; may allocate
+def taken_last(n: int) -> None: may raise NameError, IndexError, KeyError, KeyboardInterrupt, RecursionError; may allocate
+def turned(n: int) -> None: may raise NameError, IndexError, KeyError, KeyboardInterrupt, RecursionError; may allocate
+def held(n: int) -> None: may raise NameError, IndexError, KeyError, KeyboardInterrupt, RecursionError; may allocate
 class Same: heap
   field n: int
   def __init__(n: int) -> None: noalloc; escapes n
   def __eq__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes other
   def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def removed(n: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
-def work(k: int) -> None: may raise IndexError, KeyError, KeyboardInterrupt, RecursionError; may allocate
-def main() -> None: may raise KeyboardInterrupt, BaseException, RuntimeError, ValueError, OverflowError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+def work(k: int) -> None: may raise NameError, IndexError, KeyError, KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise KeyboardInterrupt, BaseException, RuntimeError, ValueError, OverflowError, NameError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, StopIteration, RecursionError, AssertionError, NotImplementedError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, UnicodeEncodeError; may allocate
-cpp-interface 31af8cafd2413913557521e5429c5984
+cpp-interface 9be75bc9b2f5a2f86dd23a8c4b9bd24e

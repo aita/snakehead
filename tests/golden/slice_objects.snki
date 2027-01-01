@@ -17,4 +17,4 @@ def every() -> None: may raise TypeError, ValueError, ZeroDivisionError, IndexEr
 def main() -> None: may raise RecursionError, UnicodeEncodeError, TypeError, ValueError, ZeroDivisionError, KeyboardInterrupt, IndexError, AssertionError; may allocate
 def $init() -> None: may raise RecursionError, UnicodeEncodeError, TypeError, ValueError, ZeroDivisionError, KeyboardInterrupt, IndexError, AssertionError; may allocate
 def $start() -> None: may raise RecursionError, UnicodeEncodeError, TypeError, ValueError, ZeroDivisionError, KeyboardInterrupt, IndexError, AssertionError; may allocate
-cpp-interface 7d59325ae84da265ddacd5fa3a2ff284
+cpp-interface e779517d5943f0dff292131472f7316e

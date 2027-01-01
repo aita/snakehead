@@ -29,7 +29,7 @@ constexpr const char* snk_file_ = "functools_cache_depth.py";
 // L7: @cache def deep(n: int) -> int:
 Int _decorated_deep(std::int64_t n)
 {
-    SNK_DEF_RECURSIVE("deep", 7, Int);  SNK_ROOTS((Int) cached_deep_1);
+    SNK_DEF_RECURSIVE("deep", 7, Int);
 
     if (n == 0) {
         // L10: raise KeyError("bottom")
@@ -37,7 +37,7 @@ Int _decorated_deep(std::int64_t n)
     }
     // L11: return 1 + deep(n - 1)
     Int cached_deep_1 = functools_cache_depth::snk_h_cached_deep(2,
-            py::counted_to(n - 1, "$cached_deep(n)"));  SNK_KEEP(cached_deep_1); SNK_CHECK_GC(11);
+            py::counted_to(n - 1, "$cached_deep(n)"));  SNK_CHECK(11); SNK_GC_WITH(cached_deep_1);
     return 1 + cached_deep_1;
 }
 

@@ -10,7 +10,7 @@ class Gate: heap
   field n: int
   field inside: int
   def __init__(n: int) -> None: may raise ValueError, RecursionError; may allocate; escapes n
-  def __enter__() -> int: may allocate
+  def __enter__() -> int: noalloc
   def __exit__(t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None: may raise ValueError, AssertionError, RecursionError; may allocate
 def items(k: int) -> list[Item]: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
 class State: heap
@@ -28,4 +28,4 @@ def own() -> int: may raise ValueError, KeyboardInterrupt, RecursionError, Asser
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError, AssertionError; may allocate
 def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError; may allocate
-cpp-interface 6c16dbdd5111ee7d603e01532e795a0d
+cpp-interface 35647397a9665f62cec67b7739c1750e

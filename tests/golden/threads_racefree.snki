@@ -29,4 +29,4 @@ def poll(ready: Event, seen: list[int]) -> None: may raise ValueError, OverflowE
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, ValueError, OverflowError, AssertionError, TypeError, KeyError, IndexError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, TypeError, KeyError, IndexError; may allocate
-cpp-interface e3b3ca038947dbf8074b004bc1cc630e
+cpp-interface 2be9300fc42f9514c41be8eeceeedc42

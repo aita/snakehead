@@ -64,49 +64,49 @@ SNK_SMALL Own* Own::snk_u_ZuZurmul_Zu(Any o)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 32, Any);
 
     // L32: SE.A + 1
     SNK_REQUIRE(py::var_is_set(dynamic_enum_reflected::snk_h_set_Zudyncls_SEZd_A,
             py::FaultKind::NameError, "name '_dyncls_SE$_A' is not defined"), 32);  SNK_GC();
     Any tmp_1 = py::dyn::add(dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A, py::box(Int(1)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
+            SNK_CHECK(32); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 32, Any);
 
     // L32: SE.A + None
     SNK_REQUIRE(py::var_is_set(dynamic_enum_reflected::snk_h_set_Zudyncls_SEZd_A,
             py::FaultKind::NameError, "name '_dyncls_SE$_A' is not defined"), 32);  SNK_GC();
     Any tmp_1 = py::dyn::add(dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A, Any());
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
+            SNK_CHECK(32); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 32, Any);
 
     // L32: SE.A * "a"
     SNK_REQUIRE(py::var_is_set(dynamic_enum_reflected::snk_h_set_Zudyncls_SEZd_A,
             py::FaultKind::NameError, "name '_dyncls_SE$_A' is not defined"), 32);  SNK_GC();
     Any tmp_1 = py::dyn::mul(dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A, py::box(str("a")));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
+            SNK_CHECK(32); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 32, Any);
 
     // L32: IE.A * None
     SNK_REQUIRE(py::var_is_set(dynamic_enum_reflected::snk_h_set_Zudyncls_IEZd_A,
             py::FaultKind::NameError, "name '_dyncls_IE$_A' is not defined"), 32);  SNK_GC();
     Any tmp_1 = py::dyn::mul(dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A, Any());
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
+            SNK_CHECK(32); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

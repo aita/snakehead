@@ -9,6 +9,7 @@
 //         fields'.
 module;
 
+#include <cstdint>
 #include <string>
 #include <tuple>
 #include <type_traits>
@@ -56,25 +57,25 @@ export namespace snk::dynamic_canvas {
 struct Canvas : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int w{};
-    Int h{};
+    std::int64_t w{};
+    std::int64_t h{};
     bytearray buf{};
     list<double> depth = py::unfilled<list<double>>();
 
     // L12: def __init__(self, w=W, h=H):
-    SNK_SMALL void init_(Int w = 64, Int h = 40);
+    SNK_SMALL void init_(std::int64_t w = 64, std::int64_t h = 40);
 
     // L18: def clear(self, rgb):
     void clear(std::tuple<Int, Int, Int> rgb);
 
     // L31: def column(self, x, top, bottom, tex, u, shade):
-    void column(Int x, double top, double bottom, bytes tex, Int u, double shade);
+    void column(std::int64_t x, double top, double bottom, bytes tex, std::int64_t u, double shade);
 
     // L52: def rect(self, x0, y0, x1, y1, rgb):
     void rect(Int x0, Int y0, Int x1, Int y1, std::tuple<Int, Int, Int> rgb);
 
     // L66: def blend(self, x, y, rgb, a):
-    void blend(Int x, Int y, std::tuple<Int, Int, Int> rgb, double a);
+    void blend(std::int64_t x, std::int64_t y, std::tuple<Int, Int, Int> rgb, double a);
 
     // L72: def total(self):
     Int total();

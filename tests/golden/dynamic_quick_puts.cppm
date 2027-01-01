@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -58,10 +59,10 @@ struct Room : Object {
     SNK_SMALL void put(Int at, Item* item);
 
     // L35: def move(self, a, b):
-    SNK_SMALL Item* move(Int a, Int b);
+    SNK_SMALL Item* move(std::int64_t a, std::int64_t b);
 
     // L41: def twice(self, at, item, other):
-    SNK_SMALL Item* twice(Int at, Item* item, Item* other);
+    SNK_SMALL Item* twice(std::int64_t at, Item* item, Item* other);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -74,10 +75,10 @@ struct Numbers : Object {
     Int count{};
 
     // L51: def __init__(self, n):
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L55: def add(self, at, x):
-    SNK_SMALL Int add(Int at, Int x);
+    SNK_SMALL Int add(std::int64_t at, Int x);
 
     void trace_fields(py::Tracer& t) const;
 };

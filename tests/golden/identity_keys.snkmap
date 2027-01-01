@@ -16,58 +16,58 @@ file identity_keys.impl.cpp identity_keys.py
 33 10 self.loads = 0
 37 12 @cache
 41 14 self.loads += 1
-43 15 return self.name + str(k)
-f 38 45 12 load
-48 12 @cache
-f 49 56 12 load
-59 17 @cache
-63 19 print("note", self.name)
-f 60 64 17 note
-67 17 @cache
-f 68 72 17 note
-75 21 def forget(self) -> int:
-79 22 self.note()
-80 23 self.note()
-81 24 self.note.cache_clear()
-82 25 self.note()
-83 26 return self.note.cache_info().misses
-f 76 84 21 forget
-87 12 @cache
-146 17 @cache
-199 42 def main() -> None:
-214 43 a, b, c = Repo("a"), Repo("a"), Sub("s")
-220 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
+42 15 return self.name + str(k)
+f 38 43 12 load
+46 12 @cache
+f 47 54 12 load
+57 17 @cache
+61 19 print("note", self.name)
+f 58 62 17 note
+65 17 @cache
+f 66 70 17 note
+73 21 def forget(self) -> int:
+77 22 self.note()
+78 23 self.note()
+79 24 self.note.cache_clear()
+80 25 self.note()
+81 26 return self.note.cache_info().misses
+f 74 82 21 forget
+85 12 @cache
+144 17 @cache
+197 42 def main() -> None:
+212 43 a, b, c = Repo("a"), Repo("a"), Sub("s")
+218 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
+224 44 print(
+225 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
 226 44 print(
 227 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
-228 44 print(
-229 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
-234 44 print(
-235 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
-244 47 print(Repo.load.cache_info(), a.load.cache_info().hits, a.forget())
-249 48 seen: dict[Node, int] = {}
-250 49 nodes = [Node() for _ in range(1000)]
-258 50 for i, n in enumerate(nodes):
-263 51 seen[n] = i
-266 52 print(all(seen[n] == i for i, n in enumerate(nodes)), Node() in seen, len(seen))
-281 53 s = {nodes[0], nodes[1], nodes[0]}
-287 54 s.discard(nodes[1])
-291 55 print(len(s), nodes[0] in s, nodes[1] in s)
-298 56 t: dict[tuple[int, str], int] = {(1, "a"): 2}
-300 57 pairs: set[Repo] = {a, b, c}
-302 58 print(len(pairs), a in pairs, Repo("a") in pairs, t[(1, "a")])
-308 59 boxes: dict[Box[int], str] = {}
-309 60 x, y = Box(1), Box(1)
-312 61 boxes[x] = "x"
-313 62 print(x in boxes, y in boxes, boxes.get(y, "none"))
-315 63 try:
-316 64 del seen[Node()]
+232 44 print(
+233 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
+242 47 print(Repo.load.cache_info(), a.load.cache_info().hits, a.forget())
+247 48 seen: dict[Node, int] = {}
+248 49 nodes = [Node() for _ in range(1000)]
+256 50 for i, n in enumerate(nodes):
+261 51 seen[n] = i
+264 52 print(all(seen[n] == i for i, n in enumerate(nodes)), Node() in seen, len(seen))
+279 53 s = {nodes[0], nodes[1], nodes[0]}
+285 54 s.discard(nodes[1])
+289 55 print(len(s), nodes[0] in s, nodes[1] in s)
+296 56 t: dict[tuple[int, str], int] = {(1, "a"): 2}
+298 57 pairs: set[Repo] = {a, b, c}
+300 58 print(len(pairs), a in pairs, Repo("a") in pairs, t[(1, "a")])
+306 59 boxes: dict[Box[int], str] = {}
+307 60 x, y = Box(1), Box(1)
+310 61 boxes[x] = "x"
+311 62 print(x in boxes, y in boxes, boxes.get(y, "none"))
+313 63 try:
+314 64 del seen[Node()]
+l 314 315
+316 66 print("KeyError")
 l 316 317
-318 66 print("KeyError")
-l 318 319
-f 200 320 42 main
-323 1 """Objects of classes without a __hash__ or an __eq__: dict keys, set elements and self of cached
-327 12 @cache
-335 17 @cache
-343 69 main()
-f 324 344 1 <module>
-348 1 """Objects of classes without a __hash__ or an __eq__: dict keys, set elements and self of cached
+f 198 318 42 main
+321 1 """Objects of classes without a __hash__ or an __eq__: dict keys, set elements and self of cached
+325 12 @cache
+333 17 @cache
+341 69 main()
+f 322 342 1 <module>
+346 1 """Objects of classes without a __hash__ or an __eq__: dict keys, set elements and self of cached

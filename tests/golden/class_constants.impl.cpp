@@ -122,7 +122,7 @@ str Shape::info()
 }
 
 // L52: def static() -> int:
-Int Shape::static_()
+std::int64_t Shape::static_()
 {
     return Shape::sides + Shape::MASK;
 }
@@ -235,11 +235,11 @@ SNK_SMALL list<Int> noisy(str what)
 }
 
 // L112: def make(n: int) -> Shape:
-SNK_SMALL Shape* make(Int n)
+SNK_SMALL Shape* make(std::int64_t n)
 {
-    SNK_DEF("make", 112, Shape*);  SNK_ROOTS(n);
+    SNK_DEF("make", 112, Shape*);
 
-    py::print("make", n);  SNK_CHECK_GC(113);
+    py::print("make", n);  SNK_GC();
     return n != 0 ? static_cast<Shape*>(py::init(py::make<Right>()))
             : static_cast<Shape*>(py::init(py::make<Plain>()));
 }

@@ -56,39 +56,39 @@ file values_not_read.impl.cpp values_not_read.py
 121 65 xs == [1]
 f 43 122 13 f
 126 69 def failing(k: int, z: int, s: str, xs: list[int], d: dict[str, int], ys: list[tuple[int, str]]) -> None:
-132 70 if k == 0:
-134 71 d["b"]
-136 72 elif k == 1:
-138 73 xs[7]
-140 74 elif k == 2:
-142 75 s[9]
-144 76 elif k == 3:
-146 77 1 // z
-148 78 elif k == 4:
-150 79 ys[4][1]
-153 80 elif k == 5:
-155 81 s[9] == "b"
-160 83 ys[0][0] % z
-f 128 164 69 failing
-167 86 def main() -> None:
-173 87 for k in range(7):
-176 88 try:
-177 89 failing(k, 0, "abc", [1, 2], {"a": 1}, [(1, "a"), (2, "b")])
-l 177 180
-182 91 print(k, type(e).__name__, e)
-l 181 185
-189 92 for v, w in [(300, 0), (300, 9), (3, 9), (300, -3), (65, -1)]:
-195 93 b = bytearray(b"ab")
-196 94 try:
-197 95 b[w] = v   # (the byte before the index)
-198 96 print(b)
-l 197 199
-201 98 print(type(e).__name__, e)
-l 200 204
-207 99 p = P(3)
-208 100 p.o = p
-209 101 f(1, 2, (1, "a"), p, [1, 2], 3, 2.5, {"a": p}, [(1, p)])
-212 102 print("done")
-f 168 213 86 main
-216 105 main()
-f 217 221 1 <module>
+131 70 if k == 0:
+133 71 d["b"]
+135 72 elif k == 1:
+137 73 xs[7]
+139 74 elif k == 2:
+141 75 s[9]
+143 76 elif k == 3:
+145 77 1 // z
+147 78 elif k == 4:
+149 79 ys[4][1]
+152 80 elif k == 5:
+154 81 s[9] == "b"
+159 83 ys[0][0] % z
+f 128 163 69 failing
+166 86 def main() -> None:
+172 87 for k in range(7):
+175 88 try:
+176 89 failing(k, 0, "abc", [1, 2], {"a": 1}, [(1, "a"), (2, "b")])
+l 176 179
+181 91 print(k, type(e).__name__, e)
+l 180 184
+188 92 for v, w in [(300, 0), (300, 9), (3, 9), (300, -3), (65, -1)]:
+194 93 b = bytearray(b"ab")
+195 94 try:
+196 95 b[w] = v   # (the byte before the index)
+197 96 print(b)
+l 196 198
+200 98 print(type(e).__name__, e)
+l 199 203
+206 99 p = P(3)
+207 100 p.o = p
+208 101 f(1, 2, (1, "a"), p, [1, 2], 3, 2.5, {"a": p}, [(1, p)])
+211 102 print("done")
+f 167 212 86 main
+215 105 main()
+f 216 220 1 <module>

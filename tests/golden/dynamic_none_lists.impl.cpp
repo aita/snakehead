@@ -191,36 +191,10 @@ SNK_SMALL Int Late::go()
 // L33: def __init__(self, n):
 void Cells::init_(Int n)
 {
-    SNK_DEF("__init__", 33, void);
+    SNK_DEF("__init__", 33, void);  SNK_ROOTS(this, (list<Optional<Int>>) comp);
 
-    list<Optional<Int>> comp = list<Optional<Int>>::to_fill();
-    // L34: [None for _ in range(n)]
-    Int ZuZu34_21_from_1 = Int(0);
-    Int ZuZu34_21_to_1 = n;
-    std::int64_t ZuZu34_21_a_1 = 0;
-    std::int64_t ZuZu34_21_b_1 = 0;
-    bool ZuZu34_21_cut_1 = false;
-    py::range_bounds(ZuZu34_21_from_1, ZuZu34_21_to_1, 1, ZuZu34_21_a_1, ZuZu34_21_b_1, nullptr,
-            &ZuZu34_21_cut_1);
-    if (ZuZu34_21_cut_1) {
-        py::RangeLoop<true> ZuZu34_21_range_1 =
-                py::RangeLoop<true>(ZuZu34_21_from_1, ZuZu34_21_to_1, 1);
-                SNK_GC_WITH(this, comp, ZuZu34_21_range_1);
-        Int ZuZu34_21_big_1;
-        for (; ZuZu34_21_range_1.next(ZuZu34_21_big_1); ) {
-                    SNK_GC_WITH(this, comp, ZuZu34_21_range_1, ZuZu34_21_big_1); SNK_POLL(34);
-            comp.append(Optional<Int>{py::nothing});
-        }
-                SNK_GC_WITH(this, comp);
-    } else {
-        for (std::int64_t ZuZu34_21 = ZuZu34_21_a_1; ZuZu34_21 < ZuZu34_21_b_1; ) {
-                    SNK_GC_WITH(this, comp); SNK_POLL(34);
-            const std::int64_t ZuZu34_21_end_1 = py::range_block_end(ZuZu34_21, ZuZu34_21_b_1, 1);
-            for (; ZuZu34_21 < ZuZu34_21_end_1; ZuZu34_21++) {  SNK_GC_WITH(this, comp);
-                comp.append(Optional<Int>{py::nothing});
-            }
-        }
-    }
+    list<Optional<Int>> comp = list<Optional<Int>>::same(n, Optional<Int>{py::nothing});
+            SNK_KEEP(comp); SNK_GC();
     this->cells = py::stored<list<Optional<Int>>>(this, comp);
     this->rows = py::stored<Optional<dict<str, list<Int>>>>(this,
             Optional<dict<str, list<Int>>>{py::nothing});
@@ -297,36 +271,11 @@ std::pair<Int, Int> Cells::fill()
 list<Optional<str>> table(Int n)
 {
     SNK_DEF("table", 41, list<Optional<str>>);
+    SNK_ROOTS(n, (list<Optional<str>>) comp, (list<Optional<str>>) t,
+            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
-    list<Optional<str>> comp = list<Optional<str>>::to_fill();
-    // L42: [None for _ in range(n)]
-    Int ZuZu42_8_from_1 = Int(0);
-    Int ZuZu42_8_to_1 = n;
-    std::int64_t ZuZu42_8_a_1 = 0;
-    std::int64_t ZuZu42_8_b_1 = 0;
-    bool ZuZu42_8_cut_1 = false;
-    py::range_bounds(ZuZu42_8_from_1, ZuZu42_8_to_1, 1, ZuZu42_8_a_1, ZuZu42_8_b_1, nullptr,
-            &ZuZu42_8_cut_1);
-            SNK_ROOTS(n, comp, (py::RangeLoop<true>) ZuZu42_8_range_1, (Int) ZuZu42_8_big_1,
-                    (list<Optional<str>>) t, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
-    if (ZuZu42_8_cut_1) {
-        py::RangeLoop<true> ZuZu42_8_range_1 =
-                py::RangeLoop<true>(ZuZu42_8_from_1, ZuZu42_8_to_1, 1);
-                SNK_KEEP(ZuZu42_8_range_1); SNK_GC();
-        Int ZuZu42_8_big_1;  SNK_KEEP(ZuZu42_8_big_1);
-        for (; ZuZu42_8_range_1.next(ZuZu42_8_big_1); ) {
-                    SNK_KEEP(ZuZu42_8_big_1); SNK_KEEP_MOVED(ZuZu42_8_range_1); SNK_GC_POLL(42);
-            comp.append(Optional<str>{py::nothing});
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t ZuZu42_8 = ZuZu42_8_a_1; ZuZu42_8 < ZuZu42_8_b_1; ) {  SNK_GC_POLL(42);
-            const std::int64_t ZuZu42_8_end_1 = py::range_block_end(ZuZu42_8, ZuZu42_8_b_1, 1);
-            for (; ZuZu42_8 < ZuZu42_8_end_1; ZuZu42_8++) {  SNK_GC();
-                comp.append(Optional<str>{py::nothing});
-            }
-        }
-    }
+    list<Optional<str>> comp = list<Optional<str>>::same(n, Optional<str>{py::nothing});
+            SNK_KEEP(comp); SNK_GC();
     list<Optional<str>> t = comp;  SNK_KEEP(t); SNK_DROP(comp);
     // L43: for i in range(n): t[i] = str(i)
     Int i_from_1 = Int(0);
@@ -364,7 +313,7 @@ void early(Int n)
             (str) tmp_1, (Optional<Int>) value_2);
 
     // L46: xs = [None] * n
-    list<Optional<Int>> value_1 = list<Optional<Int>>{Optional<Int>{py::nothing}} * n;
+    list<Optional<Int>> value_1 = list<Optional<Int>>::filled(n, Optional<Int>{py::nothing});
             SNK_KEEP(value_1); SNK_CHECK_GC(46);
     list<Optional<Int>> xs = value_1;  SNK_KEEP(xs);
     SNK_TRY {

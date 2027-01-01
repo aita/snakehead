@@ -9,6 +9,7 @@
 //         on, given to a builtin.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module infer_method_values;
@@ -28,10 +29,10 @@ export namespace snk::infer_method_values {
 struct Scale : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L8: def __init__(self, n):
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L11: def by(self, x):
     SNK_SMALL Int by(Int x);
@@ -60,10 +61,10 @@ struct Plain : Object {
 struct Double : Plain {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    std::int64_t k{};
 
     // L27: def __init__(self, k):
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(std::int64_t k);
 
     // L30: def go(self, n):
     SNK_SMALL Int go(Int n) override;
@@ -116,7 +117,7 @@ struct Button : Object {
     SNK_SMALL void init_(fn<void(Int)> clicked = nullptr);
 
     // L100: def click(self, v):
-    SNK_SMALL void click(Int v);
+    SNK_SMALL void click(std::int64_t v);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -128,7 +129,7 @@ struct Emitter : Object {
 
     SNK_SMALL void on(str name, fn<void(Int)> f);
 
-    void emit(str name, Int x);
+    void emit(str name, std::int64_t x);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -143,7 +144,7 @@ inline dict<str, list<fn<void(Int)>>> snk_h_class_EmitterZd_handlers =
 inline Emitter* e{};
 
 // L34: def apply(g, v):
-SNK_SMALL Int apply(fn<Int(Int)> g, Int v);
+SNK_SMALL Int apply(fn<Int(Int)> g, std::int64_t v);
 
 // L38: def use(p):
 SNK_SMALL Int use(Plain* p);

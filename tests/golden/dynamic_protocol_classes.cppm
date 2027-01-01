@@ -8,7 +8,6 @@
 // A Protocol and a TypedDict in code without hints: neither makes an object of its own.
 module;
 
-#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -40,10 +39,10 @@ struct HasArea : Object {
 struct Square : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    std::int64_t n{};
+    Int n{};
 
     // L11: def __init__(self, n):
-    SNK_SMALL void init_(std::int64_t n);
+    SNK_SMALL void init_(Int n);
 
     // L14: def area(self):
     SNK_SMALL Int area();

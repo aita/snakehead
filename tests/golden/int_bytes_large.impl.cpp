@@ -26,43 +26,17 @@ using py::Int, py::Optional, py::bytearray, py::bytes, py::list, py::str;
 constexpr const char* snk_file_ = "int_bytes_large.py";
 
 // L6: def pattern(n: int, seed: int) -> bytes:
-bytes pattern(Int n, Int seed)
+bytes pattern(std::int64_t n, std::int64_t seed)
 {
     SNK_DEF("pattern", 6, bytes);
-    SNK_ROOTS(n, seed, (bytearray) out_, (Int) x, (py::RangeLoop<true>) _range_1, (Int) _big_1);
 
-    bytearray out_ = bytearray();  SNK_KEEP(out_); SNK_GC();
-    Int x = seed;  SNK_KEEP(x); SNK_DROP(seed);
-    // L9: for _ in range(n):
-    //         x = (x * 1103515245 + 12345) % 2147483648
-    //         out.append(x >> 16 & 255)
-    Int _from_1 = Int(0);
-    Int _to_1 = n;  SNK_DROP(n);
-    std::int64_t _a_1 = 0;
-    std::int64_t _b_1 = 0;
-    bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-    if (_cut_1) {
-        py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1); SNK_GC();
-        Int _big_1;  SNK_KEEP(_big_1);
-        for (; _range_1.next(_big_1); ) {
-                    SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(9);
-            x =
-                    py::small(static_cast<std::int64_t>(x.low_bits() * 1103515245ULL +
-                    12345ULL & 2147483647ULL));  SNK_KEEP(x);
-            out_.append(py::small(py::rshift64(x.value(), 16) & 255));  SNK_CHECK(11);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(9);
-            const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
-            for (; _ < _end_1; _++) {  SNK_GC();
-                x =
-                        py::small(static_cast<std::int64_t>(x.low_bits() * 1103515245ULL +
-                        12345ULL & 2147483647ULL));  SNK_KEEP(x);
-                out_.append(py::small(py::rshift64(x.value(), 16) & 255));  SNK_CHECK(11);
-            }
+    bytearray out_ = bytearray();  SNK_GC_WITH(out_);
+    std::int64_t x = seed;
+    for (std::int64_t _ = 0; _ < n; ) {  SNK_GC_WITH(out_); SNK_POLL(9);
+        const std::int64_t _end_1 = py::range_block_end(_, n, 1);
+        for (; _ < _end_1; _++) {  SNK_GC_WITH(out_);
+            x = py::mod64(x * 1103515245 + 12345, std::int64_t{2147483648});
+            out_.append(py::small(py::rshift64(x, 16) & 255));  SNK_CHECK(11);
         }
     }
     return bytes::of_view(out_);
@@ -241,7 +215,7 @@ void main()
     // L48: print(all(there_and_back(pattern(n, n + 1)) for n in range(60)))
     bool comp = true;
     for (std::int64_t n = 0; n < 60; n++) {  SNK_GC_POLL(48);
-        bytes pattern_1 = int_bytes_large::pattern(py::small(n), py::small(n + 1));  SNK_CHECK(48);
+        bytes pattern_1 = int_bytes_large::pattern(n, n + 1);  SNK_CHECK(48);
         bool there_and_back_1 = int_bytes_large::there_and_back(pattern_1);  SNK_CHECK(48);
         if (!there_and_back_1) {
             comp = false;

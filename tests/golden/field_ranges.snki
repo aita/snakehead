@@ -22,7 +22,7 @@ class Ball: heap
   field x: int
   field vx: int
   def __init__(seed: int) -> None: noalloc
-  def move() -> bool: may allocate
+  def move() -> bool: noalloc
 class Counter: heap
   field n: int
   def __init__() -> None: noalloc
@@ -52,7 +52,7 @@ class Base: heap
   field shared: int
   field own: int
   def __init__() -> None: noalloc
-  def change() -> None: virtual; may allocate; overridden in field_ranges.Below
+  def change() -> None: virtual; noalloc; overridden in field_ranges.Below
   def around() -> int: may raise RecursionError; may allocate
 class Below(Base): heap
   def change() -> None: may allocate
@@ -65,19 +65,19 @@ class Operations: heap
 class Constant: heap
   field v: int
   def __init__() -> None: noalloc
-  def run(up: int) -> int: may raise RecursionError; may allocate
-  def half() -> int: may allocate
+  def run(up: int) -> int: may raise RecursionError; noalloc
+  def half() -> int: noalloc
 class Late: heap
   field first: int
   field late: int
   def __init__(early: bool) -> None: noalloc
-  def bump() -> int: may raise AttributeError; may allocate
-def steps(b: Base) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes b
+  def bump() -> int: may raise AttributeError; noalloc
+def steps(b: Base) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; noalloc; escapes b
 def adder(b: Pair) -> Callable[[int], int]: may raise RecursionError; may allocate; escapes b
 def attempt(h: Halfway, what: int) -> None: may raise UnicodeEncodeError, RecursionError; may allocate
 def swapped(e: Edges) -> None: noalloc
-def local(balls: list[Ball]) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+def local(balls: list[Ball]) -> int: may raise KeyboardInterrupt, RecursionError; noalloc
 def main() -> None: may raise OverflowError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, Stopped; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, OverflowError, KeyboardInterrupt, UnicodeEncodeError, BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, Stopped; may allocate
-cpp-interface d09a64904066b1cbdbf9656ee15dbe60
+cpp-interface 8b96c4ab4fa217fbce7c57fa2c5f8d70

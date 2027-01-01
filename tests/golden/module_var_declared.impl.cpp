@@ -41,12 +41,12 @@ SNK_SMALL str label()
 }
 
 // L44: def add(key: str, n: int) -> None:
-SNK_SMALL void add(str key, Int n)
+SNK_SMALL void add(str key, std::int64_t n)
 {
-    SNK_DEF("add", 44, void);  SNK_ROOTS(key, n);
+    SNK_DEF("add", 44, void);  SNK_ROOTS(key);
 
-    module_var_declared::cache.setdefault(key, list<Int>::to_fill()).append(n);
-            SNK_DROP(key, n); SNK_GC();
+    module_var_declared::cache.setdefault(key, list<Int>::to_fill()).append(py::small(n));
+            SNK_DROP(key); SNK_GC();
 }
 
 // L48: def grow() -> None:

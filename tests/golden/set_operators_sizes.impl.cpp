@@ -33,13 +33,13 @@ SNK_SMALL Int mixed(str text, Int total)
 }
 
 // L13: def numbers(n: int, start: int, step: int, form: int) -> set[int]:
-set<Int> numbers(Int n, Int start, Int step, Int form)
+set<Int> numbers(Int n, Int start, Int step, std::int64_t form)
 {
     SNK_DEF("numbers", 13, set<Int>);
 
     set<Int> out_;
     std::int64_t i;
-            SNK_ROOTS(n, start, step, form, out_, (set<Int>) comp, (Int) part_range_start,
+            SNK_ROOTS(n, start, step, out_, (set<Int>) comp, (Int) part_range_start,
                     (Int) part_range_stop, (Int) part_range_step,
                     (py::RangeLoop<true>) part_range_at_16_18_range_1,
                     (Int) part_range_at_16_18_big_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
@@ -359,10 +359,10 @@ void main()
                                     py::own::mod<1>(k + n, Int(5)).value());
                             start = values_2.first;  SNK_KEEP(start);
                             step = values_2.second;  SNK_KEEP(step);
-                            set<Int> a = set_operators_sizes::numbers(n, 0, 1, py::small(form));
+                            set<Int> a = set_operators_sizes::numbers(n, 0, 1, form);
                                     SNK_KEEP(a); SNK_CHECK(58);
                             set<Int> b = set_operators_sizes::numbers(m, start, step,
-                                    py::own::mod<1>(py::small(form) + m, Int(3)));
+                                    py::own::mod<1>(py::small(form) + m, Int(3)).value());
                                     SNK_KEEP(b); SNK_CHECK(59);
                             // L60: total = mixed(f"{a | b}{a & b}{a - b}{a ^ b}{b | a}{b & a}{b -
                             //         a}", total)

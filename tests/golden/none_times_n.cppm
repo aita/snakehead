@@ -87,7 +87,7 @@ template <class T> SNK_SMALL void Slots<T>::init_(std::int64_t size)
         value_1 = Optional<list<Optional<T>>>{py::nothing};
     } else {
         list<Optional<T>> value_2 = list<Optional<T>>::filled(size, py::none_of<T>());
-                SNK_CHECK(7); SNK_GC_WITH(this, value_1, value_2);
+                SNK_CHECK(7); SNK_GC_WITH(this, value_2);
         value_1 = Optional<list<Optional<T>>>{py::some, value_2};
     }
     this->items = py::stored<Optional<list<Optional<T>>>>(this, value_1);

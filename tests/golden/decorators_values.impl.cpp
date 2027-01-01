@@ -46,36 +46,14 @@ fn<Int(Int)> twice(fn<Int(Int)> f)
 
 Int wrapper_closure_1::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("wrapper", 21, Int);
+    SNK_DEF_RECURSIVE("wrapper", 21, Int);  SNK_ROOTS(x);
 
-    // L22: for _ in range(n):
-    //          x = f(x)
-    Int _from_1 = Int(0);
-    Int _to_1 = n;
-    std::int64_t _a_1 = 0;
-    std::int64_t _b_1 = 0;
-    bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(x, (py::RangeLoop<true>) _range_1, (Int) _big_1);
-    if (_cut_1) {
-        py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1); SNK_GC();
-        Int _big_1;  SNK_KEEP(_big_1);
-        for (; _range_1.next(_big_1); ) {
-                    SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(22);
+    for (std::int64_t _ = 0; _ < n; ) {  SNK_GC_POLL(22);
+        const std::int64_t _end_1 = py::range_block_end(_, n, 1);
+        for (; _ < _end_1; _++) {  SNK_GC();
             // L23: x = f(x)
             Int result_1 = f(x);  SNK_CHECK(23);
             x = result_1;  SNK_KEEP(x);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(22);
-            const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
-            for (; _ < _end_1; _++) {  SNK_GC();
-                // L23: x = f(x)
-                Int result_2 = f(x);  SNK_CHECK(23);
-                x = result_2;  SNK_KEEP(x);
-            }
         }
     }
     return x;
@@ -91,11 +69,11 @@ fn<Int(Int)> deco_closure_2::operator()(fn<Int(Int)> f)
 }
 
 // L17: def repeat(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-fn<fn<Int(Int)>(fn<Int(Int)>)> repeat(Int n)
+fn<fn<Int(Int)>(fn<Int(Int)>)> repeat(std::int64_t n)
 {
-    SNK_DEF("repeat", 17, fn<fn<Int(Int)>(fn<Int(Int)>)>);  SNK_ROOTS(n);
+    SNK_DEF("repeat", 17, fn<fn<Int(Int)>(fn<Int(Int)>)>);
 
-    py::print("repeat", n);  SNK_CHECK_GC(18);
+    py::print("repeat", n);  SNK_GC();
 
     fn<fn<Int(Int)>(fn<Int(Int)>)> deco = deco_closure_2{n};
 

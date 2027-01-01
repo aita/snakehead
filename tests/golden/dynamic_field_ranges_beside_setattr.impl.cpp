@@ -183,9 +183,9 @@ void snk_h_top()
             dynamic_field_ranges_beside_setattr::union_text_(first_2));  SNK_CHECK_GC(46);
     dynamic_field_ranges_beside_setattr::c =
             py::stored_global<Counter*>(py::init(py::make<Counter>()));
-    for (std::int64_t _i_1 = 0; _i_1 < 1000; ) {  SNK_GC_POLL(48);
+    for (std::int64_t _i_1 = 0; _i_1 < 1000; ) {  SNK_POLL(48);
         const std::int64_t _i_1_end_1 = py::range_block_end(_i_1, 1000, 1);
-        for (; _i_1 < _i_1_end_1; _i_1++) {  SNK_GC();
+        for (; _i_1 < _i_1_end_1; _i_1++) {
             dynamic_field_ranges_beside_setattr::_ = _i_1;
             dynamic_field_ranges_beside_setattr::snk_h_set_Zu = true;
             dynamic_field_ranges_beside_setattr::c->step();

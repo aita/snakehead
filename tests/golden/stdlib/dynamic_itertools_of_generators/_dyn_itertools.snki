@@ -74,7 +74,7 @@ class _grouper: heap
   field _snk_target: Any
   def __init__(parent: Any, target: Any) -> None: noalloc; escapes parent, target
   def __iter__() -> Any: noalloc; escapes self
-  def __next__() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
+  def __next__() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 class starmap: heap
   field _snk_items: Any
   field _snk_function: Any

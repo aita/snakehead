@@ -113,11 +113,10 @@ bool gen::next(str& out)
 SNK_SMALL std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> t(std::int64_t i)
 {
     SNK_DEF("t", 17, std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>);
-    SNK_ROOTS((str) tmp_1, (str) value_1);
 
     // L18: return (str(i), "b" * i, "c", "d", "e", i, i + 1, i + 2, i + 3, i + 4)
-    str tmp_1 = py::to_str(Int(i));  SNK_KEEP(tmp_1); SNK_GC();
-    str value_1 = str("b") * i;  SNK_KEEP(value_1); SNK_CHECK_GC(18);
+    str tmp_1 = py::to_str(Int(i));  SNK_GC_WITH(tmp_1);
+    str value_1 = str("b") * i;  SNK_CHECK(18); SNK_GC_WITH(tmp_1, value_1);
     return {tmp_1, value_1, "c", "d", "e", i, i + 1, i + 2, i + 3, i + 4};
 }
 

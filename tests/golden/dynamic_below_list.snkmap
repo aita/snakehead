@@ -88,265 +88,277 @@ g 622
 g 625
 g 628
 g 633
+file _dyn_slice.cppm ../../stdlib/_dyn_slice.py
+file _dyn_slice.impl.cpp ../../stdlib/_dyn_slice.py
+29 0 
+41 8 _none_given = object()
+44 14 def __init__(self, first=_none_given, second=_none_given, step=None, /, *more):
+49 12 __slots__ = ("start", "stop", "step")
+57 0 
 file _dyn_bases.cppm ../../stdlib/_dyn_bases.py
-40 13 class DictObject(DictBase):
-90 94 class ListObject:
+40 14 class DictObject(DictBase):
+90 95 class ListObject:
 file _dyn_bases.impl.cpp ../../stdlib/_dyn_bases.py
-32 14 def __init__(self, /, *args, **kwds):
-39 16 self._snk_d: dict = self._snk_own()
-43 17 self._snk_merge(self._snk_d, "dict", args, kwds)   # (not self.update(), as in CPython)
-52 19 def _snk_own(self) -> dict:
-57 21 return self._snk_d if hasattr(self, "_snk_d") else {}
-71 23 def _snk_start(self):
-76 24 self._snk_d = self._snk_own()
-83 26 def _snk_raw(self):
-88 28 return self._snk_d
-95 30 def __repr__(self):
-101 31 return repr(self._snk_d)
-111 33 def __copy__(self):
-117 34 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below dict, is not supported in dynamic code yet")
-124 36 def copy(self):
-129 38 return dict(self._snk_d)
-138 41 def fromkeys(cls, iterable, value=None, /):
-142 42 """Create a new dictionary with keys from iterable and values set to value."""
-147 43 made = cls()
-152 44 for key in iterable:
-156 45 made[key] = value
-159 46 return made
-163 48 def __or__(self, other):
-168 49 if not isinstance(other, dict):
-180 50 return NotImplemented
-184 51 made = dict(self._snk_d)
-190 52 made.update(other)
-191 53 return made
-195 55 def __ror__(self, other):
-201 56 if not isinstance(other, dict):
-213 57 return NotImplemented
-216 58 made = dict(other)
-219 59 made.update(self._snk_d)
-225 60 return made
-229 62 def __ior__(self, other):
-234 63 self._snk_merge(self._snk_d, "update", (other,), {})
-244 64 return self
-249 66 def __ne__(self, other):   # (dict's own, whatever __eq__ the class has)
-272 67 if isinstance(other, DictBase):
-274 68 return self._snk_d != other._snk_held()
-286 69 if isinstance(other, dict):
-295 70 return self._snk_d != other
-304 71 return NotImplemented
-309 41 def fromkeys(cls, iterable, value=None, /):
-g 325
-331 95 def __init__(self, iterable=_EMPTY, /):
-342 96 self._snk_l: list = self._snk_own()   # (as DictObject's)
-347 97 if self._snk_l:
-351 98 self._snk_l.clear()
-357 99 if iterable is not _EMPTY:
-360 100 _extend(self._snk_l, iterable)
-368 102 def _snk_own(self) -> list:
-373 103 return self._snk_l if hasattr(self, "_snk_l") else []
-384 105 def _snk_start(self):
-389 106 self._snk_l = self._snk_own()
-397 108 def _snk_held(self) -> list:
-402 110 return self._snk_l
-407 112 def __repr__(self):
-413 113 return repr(self._snk_l)
-423 115 def __copy__(self):
-429 116 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below list, is not supported in dynamic code yet")
-435 118 def __len__(self):
-440 119 return len(self._snk_l)
-445 121 def __iter__(self):
-450 122 return iter(self._snk_l)
-459 124 def __reversed__(self):
-464 125 return reversed(self._snk_l)
-474 127 def __contains__(self, value):
-479 128 return value in self._snk_l
-488 131 def __getitem__(self, i):
-498 132 if not isinstance(i, int) and hasattr(i, "_snk_get"):
-503 133 return i._snk_get(self._snk_l)
-513 134 return self._snk_l[i]
-532 136 def __setitem__(self, i, value):
-544 137 if not isinstance(i, int) and hasattr(i, "_snk_set"):
-552 138 i._snk_set(self._snk_l, value)
-560 140 self._snk_l[i] = value
-578 142 def __delitem__(self, i):
-590 143 if not isinstance(i, int) and hasattr(i, "_snk_del"):
-598 144 i._snk_del(self._snk_l)
-606 146 del self._snk_l[i]
-624 148 def __eq__(self, other):
-629 149 items = _items(other)
-632 150 return NotImplemented if items is None else self._snk_l == items
-649 152 def __ne__(self, other):   # (list's own, whatever __eq__ the class has)
-653 153 items = _items(other)
-656 154 return NotImplemented if items is None else self._snk_l != items
-673 156 def __lt__(self, other):
-678 157 items = _items(other)
-681 158 return NotImplemented if items is None else self._snk_l < items
-698 160 def __le__(self, other):
-702 161 items = _items(other)
-705 162 return NotImplemented if items is None else self._snk_l <= items
-722 164 def __gt__(self, other):
-726 165 items = _items(other)
-729 166 return NotImplemented if items is None else self._snk_l > items
-746 168 def __ge__(self, other):
-750 169 items = _items(other)
-753 170 return NotImplemented if items is None else self._snk_l >= items
-770 172 def __add__(self, other):
-775 173 items = _items(other)
-777 174 if items is None:
-780 175 raise TypeError(f'can only concatenate list (not "{type(other).__name__}") to list')
-788 176 return self._snk_l + items
-797 178 def __radd__(self, other):
-801 179 items = _items(other)
-804 180 return NotImplemented if items is None else items + self._snk_l
-819 182 def __iadd__(self, other):
-824 183 _extend(self._snk_l, other)
-830 184 return self
-835 186 def __mul__(self, n):
-841 187 return self._snk_l * n
-851 189 def __rmul__(self, n):
-856 190 return self._snk_l * n
-866 192 def __imul__(self, n):
-871 193 self._snk_l[:] = self._snk_l * n
-882 194 return self
-888 196 def append(self, value, /):
-893 198 self._snk_l.append(value)
-900 200 def extend(self, iterable, /):
-905 202 _extend(self._snk_l, iterable)
-914 204 def insert(self, index, value, /):
-920 206 items: Any = self._snk_l   # (an index of any kind, as list's own insert() takes)
-925 207 items.insert(index, value)
-935 209 def pop(self, index=-1, /):
-941 214 if isinstance(index, int) and not isinstance(index, bool):
-943 215 return self._snk_l.pop(index)
-951 216 items: Any = self._snk_l
-956 217 return items.pop(index)
-966 219 def remove(self, value, /):
-972 224 self._snk_l.remove(value)
-981 226 def clear(self):
-986 228 self._snk_l.clear()
-992 230 def index(self, value, /, *where):
-1002 235 items: Any = self._snk_l
-1007 236 return items.index(value, *where)
-1014 238 def count(self, value, /):
-1020 240 return self._snk_l.count(value)
-1030 242 def sort(self, *, key=None, reverse=False):
-1035 244 items: Any = self._snk_l
-1040 245 items.sort(key=key, reverse=reverse)
-1045 247 def reverse(self):
-1050 249 self._snk_l.reverse()
-1057 251 def copy(self):
-1062 253 return self._snk_l[:]
-1074 74 def _items(x):
-1090 76 if isinstance(x, ListObject):
-1092 77 return x._snk_l
-1099 78 return x if type(x) is list else None
-1106 84 def _extend(items: Any, iterable):
-1114 85 items.extend(_given(iterable))
-1123 88 def _given(x):
-1127 89 """What x gives an extend(): the list that it holds is read as it was, where x is the list extended"""
-1128 90 items = _items(x)
-1129 91 return x if items is None else items
-1137 10 from _dyn_collections import DictBase
-1140 0 
-1144 81 _EMPTY = ()   # (what list() is given where nothing is)
-1145 95 def __init__(self, iterable=_EMPTY, /):
-1151 10 from _dyn_collections import DictBase
-g 1211
-1212 10 from _dyn_collections import DictBase
-g 1216
-1217 10 from _dyn_collections import DictBase
-g 1219
-1220 10 from _dyn_collections import DictBase
-g 1222
-1223 10 from _dyn_collections import DictBase
-g 1225
-1226 10 from _dyn_collections import DictBase
-g 1228
-1229 10 from _dyn_collections import DictBase
-g 1231
-1232 10 from _dyn_collections import DictBase
-g 1234
-1235 10 from _dyn_collections import DictBase
-g 1239
-1240 10 from _dyn_collections import DictBase
-g 1242
-1243 10 from _dyn_collections import DictBase
-g 1245
-1246 10 from _dyn_collections import DictBase
-g 1248
-1249 10 from _dyn_collections import DictBase
-g 1300
-1301 10 from _dyn_collections import DictBase
-g 1305
-1306 10 from _dyn_collections import DictBase
-g 1308
-1309 10 from _dyn_collections import DictBase
-g 1311
-1312 10 from _dyn_collections import DictBase
-g 1314
-1315 10 from _dyn_collections import DictBase
-g 1317
-1318 10 from _dyn_collections import DictBase
-g 1320
-1321 10 from _dyn_collections import DictBase
-g 1323
-1324 10 from _dyn_collections import DictBase
-g 1326
-1327 10 from _dyn_collections import DictBase
-g 1329
-1330 10 from _dyn_collections import DictBase
-g 1332
-1333 10 from _dyn_collections import DictBase
-g 1335
-1336 10 from _dyn_collections import DictBase
-g 1338
-1339 10 from _dyn_collections import DictBase
-g 1341
-1342 10 from _dyn_collections import DictBase
-g 1344
-1345 10 from _dyn_collections import DictBase
-g 1347
-1348 10 from _dyn_collections import DictBase
-g 1350
-1351 10 from _dyn_collections import DictBase
-g 1353
-1354 10 from _dyn_collections import DictBase
-g 1356
-1357 10 from _dyn_collections import DictBase
-g 1359
-1360 10 from _dyn_collections import DictBase
-g 1362
-1363 10 from _dyn_collections import DictBase
-g 1365
-1366 10 from _dyn_collections import DictBase
-g 1368
-1369 10 from _dyn_collections import DictBase
-g 1371
-1372 10 from _dyn_collections import DictBase
-g 1374
-1375 10 from _dyn_collections import DictBase
-g 1377
-1378 10 from _dyn_collections import DictBase
-g 1380
-1381 10 from _dyn_collections import DictBase
-g 1383
-1384 10 from _dyn_collections import DictBase
-g 1386
-1387 10 from _dyn_collections import DictBase
+33 15 def __init__(self, /, *args, **kwds):
+40 17 self._snk_d: dict = self._snk_own()
+44 18 self._snk_merge(self._snk_d, "dict", args, kwds)   # (not self.update(), as in CPython)
+53 20 def _snk_own(self) -> dict:
+58 22 return self._snk_d if hasattr(self, "_snk_d") else {}
+72 24 def _snk_start(self):
+77 25 self._snk_d = self._snk_own()
+84 27 def _snk_raw(self):
+89 29 return self._snk_d
+96 31 def __repr__(self):
+102 32 return repr(self._snk_d)
+112 34 def __copy__(self):
+118 35 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below dict, is not supported in dynamic code yet")
+125 37 def copy(self):
+130 39 return dict(self._snk_d)
+139 42 def fromkeys(cls, iterable, value=None, /):
+143 43 """Create a new dictionary with keys from iterable and values set to value."""
+148 44 made = cls()
+153 45 for key in iterable:
+157 46 made[key] = value
+160 47 return made
+164 49 def __or__(self, other):
+169 50 if not isinstance(other, dict):
+181 51 return NotImplemented
+185 52 made = dict(self._snk_d)
+191 53 made.update(other)
+192 54 return made
+196 56 def __ror__(self, other):
+202 57 if not isinstance(other, dict):
+214 58 return NotImplemented
+217 59 made = dict(other)
+220 60 made.update(self._snk_d)
+226 61 return made
+230 63 def __ior__(self, other):
+235 64 self._snk_merge(self._snk_d, "update", (other,), {})
+245 65 return self
+250 67 def __ne__(self, other):   # (dict's own, whatever __eq__ the class has)
+273 68 if isinstance(other, DictBase):
+275 69 return self._snk_d != other._snk_held()
+287 70 if isinstance(other, dict):
+296 71 return self._snk_d != other
+305 72 return NotImplemented
+310 42 def fromkeys(cls, iterable, value=None, /):
+g 326
+332 96 def __init__(self, iterable=_EMPTY, /):
+343 97 self._snk_l: list = self._snk_own()   # (as DictObject's)
+348 98 if self._snk_l:
+352 99 self._snk_l.clear()
+358 100 if iterable is not _EMPTY:
+361 101 _extend(self._snk_l, iterable)
+369 103 def _snk_own(self) -> list:
+374 104 return self._snk_l if hasattr(self, "_snk_l") else []
+385 106 def _snk_start(self):
+390 107 self._snk_l = self._snk_own()
+398 109 def _snk_held(self) -> list:
+403 111 return self._snk_l
+408 113 def __repr__(self):
+414 114 return repr(self._snk_l)
+424 116 def __copy__(self):
+430 117 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below list, is not supported in dynamic code yet")
+436 119 def __len__(self):
+441 120 return len(self._snk_l)
+446 122 def __iter__(self):
+451 123 return iter(self._snk_l)
+460 125 def __reversed__(self):
+465 126 return reversed(self._snk_l)
+475 128 def __contains__(self, value):
+480 129 return value in self._snk_l
+489 132 def __getitem__(self, i):
+499 133 if not isinstance(i, int) and hasattr(i, "_snk_get"):
+504 134 return i._snk_get(self._snk_l)
+514 135 return self._snk_l[i]
+533 137 def __setitem__(self, i, value):
+545 138 if not isinstance(i, int) and hasattr(i, "_snk_set"):
+553 139 i._snk_set(self._snk_l, value)
+561 141 self._snk_l[i] = value
+579 143 def __delitem__(self, i):
+591 144 if not isinstance(i, int) and hasattr(i, "_snk_del"):
+599 145 i._snk_del(self._snk_l)
+607 147 del self._snk_l[i]
+625 149 def __eq__(self, other):
+630 150 items = _items(other)
+633 151 return NotImplemented if items is None else self._snk_l == items
+650 153 def __ne__(self, other):   # (list's own, whatever __eq__ the class has)
+654 154 items = _items(other)
+657 155 return NotImplemented if items is None else self._snk_l != items
+674 157 def __lt__(self, other):
+679 158 items = _items(other)
+682 159 return NotImplemented if items is None else self._snk_l < items
+699 161 def __le__(self, other):
+703 162 items = _items(other)
+706 163 return NotImplemented if items is None else self._snk_l <= items
+723 165 def __gt__(self, other):
+727 166 items = _items(other)
+730 167 return NotImplemented if items is None else self._snk_l > items
+747 169 def __ge__(self, other):
+751 170 items = _items(other)
+754 171 return NotImplemented if items is None else self._snk_l >= items
+771 173 def __add__(self, other):
+776 174 items = _items(other)
+778 175 if items is None:
+781 176 raise TypeError(f'can only concatenate list (not "{type(other).__name__}") to list')
+789 177 return self._snk_l + items
+798 179 def __radd__(self, other):
+802 180 items = _items(other)
+805 181 return NotImplemented if items is None else items + self._snk_l
+820 183 def __iadd__(self, other):
+825 184 _extend(self._snk_l, other)
+831 185 return self
+836 187 def __mul__(self, n):
+842 188 return self._snk_l * n
+852 190 def __rmul__(self, n):
+857 191 return self._snk_l * n
+867 193 def __imul__(self, n):
+872 194 self._snk_l[:] = self._snk_l * n
+883 195 return self
+889 197 def append(self, value, /):
+894 199 self._snk_l.append(value)
+901 201 def extend(self, iterable, /):
+906 203 _extend(self._snk_l, iterable)
+915 205 def insert(self, index, value, /):
+921 207 items: Any = self._snk_l   # (an index of any kind, as list's own insert() takes)
+926 208 items.insert(index, value)
+936 210 def pop(self, index=-1, /):
+942 215 if isinstance(index, int) and not isinstance(index, bool):
+944 216 return self._snk_l.pop(index)
+952 217 items: Any = self._snk_l
+957 218 return items.pop(index)
+967 220 def remove(self, value, /):
+973 225 self._snk_l.remove(value)
+982 227 def clear(self):
+987 229 self._snk_l.clear()
+993 231 def index(self, value, /, *where):
+1003 236 items: Any = self._snk_l
+1008 237 return items.index(value, *where)
+1015 239 def count(self, value, /):
+1021 241 return self._snk_l.count(value)
+1031 243 def sort(self, *, key=None, reverse=False):
+1036 245 items: Any = self._snk_l
+1041 246 items.sort(key=key, reverse=reverse)
+1046 248 def reverse(self):
+1051 250 self._snk_l.reverse()
+1058 252 def copy(self):
+1063 254 return self._snk_l[:]
+1075 75 def _items(x):
+1091 77 if isinstance(x, ListObject):
+1093 78 return x._snk_l
+1100 79 return x if type(x) is list else None
+1107 85 def _extend(items: Any, iterable):
+1115 86 items.extend(_given(iterable))
+1124 89 def _given(x):
+1128 90 """What x gives an extend(): the list that it holds is read as it was, where x is the list extended"""
+1129 91 items = _items(x)
+1130 92 return x if items is None else items
+1138 10 from _dyn_collections import DictBase
+1143 11 from _dyn_slice import slice
+1144 0 
+1154 82 _EMPTY = ()   # (what list() is given where nothing is)
+1155 96 def __init__(self, iterable=_EMPTY, /):
+1158 269 _shown: Any = []   # (the sets whose repr() is being made)
+1159 394 def __init__(self, iterable=_EMPTY, /):
+1161 486 def __init__(self, iterable=_EMPTY, /):
+1164 489 def _snk_start(self, iterable=_EMPTY, /):
+1170 10 from _dyn_collections import DictBase
+g 1230
+1231 10 from _dyn_collections import DictBase
+g 1235
+1236 10 from _dyn_collections import DictBase
+g 1238
+1239 10 from _dyn_collections import DictBase
+g 1241
+1242 10 from _dyn_collections import DictBase
+g 1244
+1245 10 from _dyn_collections import DictBase
+g 1247
+1248 10 from _dyn_collections import DictBase
+g 1250
+1251 10 from _dyn_collections import DictBase
+g 1253
+1254 10 from _dyn_collections import DictBase
+g 1258
+1259 10 from _dyn_collections import DictBase
+g 1261
+1262 10 from _dyn_collections import DictBase
+g 1264
+1265 10 from _dyn_collections import DictBase
+g 1267
+1268 10 from _dyn_collections import DictBase
+g 1319
+1320 10 from _dyn_collections import DictBase
+g 1324
+1325 10 from _dyn_collections import DictBase
+g 1327
+1328 10 from _dyn_collections import DictBase
+g 1330
+1331 10 from _dyn_collections import DictBase
+g 1333
+1334 10 from _dyn_collections import DictBase
+g 1336
+1337 10 from _dyn_collections import DictBase
+g 1339
+1340 10 from _dyn_collections import DictBase
+g 1342
+1343 10 from _dyn_collections import DictBase
+g 1345
+1346 10 from _dyn_collections import DictBase
+g 1348
+1349 10 from _dyn_collections import DictBase
+g 1351
+1352 10 from _dyn_collections import DictBase
+g 1354
+1355 10 from _dyn_collections import DictBase
+g 1357
+1358 10 from _dyn_collections import DictBase
+g 1360
+1361 10 from _dyn_collections import DictBase
+g 1363
+1364 10 from _dyn_collections import DictBase
+g 1366
+1367 10 from _dyn_collections import DictBase
+g 1369
+1370 10 from _dyn_collections import DictBase
+g 1372
+1373 10 from _dyn_collections import DictBase
+g 1375
+1376 10 from _dyn_collections import DictBase
+g 1378
+1379 10 from _dyn_collections import DictBase
+g 1381
+1382 10 from _dyn_collections import DictBase
+g 1384
+1385 10 from _dyn_collections import DictBase
+g 1387
+1388 10 from _dyn_collections import DictBase
 g 1390
 1391 10 from _dyn_collections import DictBase
 g 1393
 1394 10 from _dyn_collections import DictBase
 g 1396
 1397 10 from _dyn_collections import DictBase
-g 1400
-1401 10 from _dyn_collections import DictBase
-g 1403
-1404 10 from _dyn_collections import DictBase
+g 1399
+1400 10 from _dyn_collections import DictBase
+g 1402
+1403 10 from _dyn_collections import DictBase
+g 1405
+1406 10 from _dyn_collections import DictBase
 g 1409
 1410 10 from _dyn_collections import DictBase
 g 1412
 1413 10 from _dyn_collections import DictBase
+g 1415
+1416 10 from _dyn_collections import DictBase
+g 1419
+1420 10 from _dyn_collections import DictBase
+g 1422
+1423 10 from _dyn_collections import DictBase
+g 1428
+1429 10 from _dyn_collections import DictBase
+g 1431
+1432 10 from _dyn_collections import DictBase
 file json._scan.cppm ../../stdlib/json/_scan.py
 43 89 class ScanError(Exception):
 60 109 class Scanner:
@@ -775,244 +787,244 @@ file json.decoder.impl.cpp ../../stdlib/json/decoder.py
 189 368 return value
 193 369 obj, end = self.raw_decode(s, idx=_space(s, 0))
 201 370 end = _space(s, end)
-206 371 if end != len(s):
-209 372 raise JSONDecodeError("Extra data", s, end)
-215 373 return obj
-219 375 def scan_once(self, s, idx):
-227 376 if not -sys.maxsize - 1 <= idx <= sys.maxsize:
-260 377 raise OverflowError("Python int too large to convert to C ssize_t")
-263 378 if not self._snk_plain:
-265 379 return _scan_once(self, s, idx)
-270 380 if idx < 0:
-273 381 raise ValueError("idx cannot be negative")
-277 382 if idx >= len(s):
-281 383 raise StopIteration(idx)
-284 384 scanner: Scanner = Scanner(s, self.strict)
-289 385 obj = scanner.value_from(idx)
-291 386 if scanner.failed:
-292 387 if not scanner.msg:
-294 388 raise StopIteration(scanner.at)
-297 389 raise JSONDecodeError(scanner.msg, s, scanner.at)
-305 390 return obj, scanner.stop()
-309 392 def raw_decode(self, s: str, idx: int = 0) -> tuple[Any, int]:
-313 393 """Decode a JSON document from ``s`` (a ``str`` beginning with
-316 401 try:
-318 402 obj, end = self.scan_once(s, idx)
-l 317 324
-326 404 raise JSONDecodeError("Expecting value", s, err.value) from None
-l 325 331
-333 405 return obj, end
-342 60 def _space(s: str, end: int) -> int:
-346 62 size: int = len(s)
-347 63 if end > size:
-348 64 return size
-353 65 while end < size and s[end] in WHITESPACE_STR:
-364 66 end += 1
-366 67 return end
-374 70 def py_scanstring(s, end, strict=True):
-382 71 """Scan the string s for a JSON string. End is the index of the
-385 79 if end > sys.maxsize:
-389 80 raise OverflowError("Python int too large to convert to C ssize_t")
-392 81 if end < 0 or end > len(s):
-430 82 raise ValueError("end is out of bounds")
-433 83 scanner: Scanner = Scanner(s, bool(strict))
-438 84 text = scanner.string_from(end)
-441 85 if scanner.failed:
-443 86 raise JSONDecodeError(scanner.msg, s, scanner.at)
-451 87 return text, scanner.stop()
-459 93 def JSONObject(decoder, s, end):
-467 94 object_hook = decoder.object_hook
-487 95 object_pairs_hook = decoder.object_pairs_hook
-491 96 _ws = WHITESPACE_STR
-492 97 pairs = []
-494 100 nextchar = s[end:end + 1]
-512 102 if nextchar != '"':
-517 103 if nextchar and nextchar in _ws:
-522 104 end = _space(s, end)
-527 105 nextchar = s[end:end + 1]
-543 107 if nextchar == '}':
-545 108 if object_pairs_hook is not None:
-546 109 result = object_pairs_hook(pairs)
-549 110 return result, end + 1
-553 111 pairs = {}
-554 112 if object_hook is not None:
-555 113 pairs = object_hook(pairs)
-559 114 return pairs, end + 1
-565 115 elif nextchar != '"':
-569 117 "Expecting property name enclosed in double quotes", s, end)
-571 116 raise JSONDecodeError(
-574 117 "Expecting property name enclosed in double quotes", s, end)
-577 116 raise JSONDecodeError(
-581 118 end += 1
-582 119 while True:
-584 120 key, end = scanstring(s, end, decoder.strict)
-599 123 if s[end:end + 1] != ':':
-605 124 end = _space(s, end)
-611 125 if s[end:end + 1] != ':':
-617 126 raise JSONDecodeError("Expecting ':' delimiter", s, end)
-625 127 end += 1
-627 129 try:
-632 130 if s[end] in _ws:
-636 131 end += 1
-640 132 if s[end] in _ws:
-644 133 end = _space(s, end + 1)
-l 628 652
-l 653 653
-655 137 try:
-657 138 value, end = _scan_once(decoder, s, end)
-l 656 663
-665 140 raise JSONDecodeError("Expecting value", s, err.value) from None
-l 664 672
-673 141 pairs.append((key, value))
-675 142 try:
-677 143 nextchar = s[end]
-682 144 if nextchar in _ws:
-685 145 end = _space(s, end + 1)
-691 146 nextchar = s[end]
-l 676 694
-695 148 nextchar = ''
-l 695 696
-697 149 end += 1
-703 151 if nextchar == '}':
-705 152 break
-709 153 elif nextchar != ',':
-712 154 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
-721 155 comma_idx = end - 1
-723 156 end = _space(s, end)
-728 157 nextchar = s[end:end + 1]
-731 158 end += 1
-738 159 if nextchar != '"':
-743 160 if nextchar == '}':
-747 161 raise JSONDecodeError("Illegal trailing comma before end of object", s, comma_idx)
-757 163 "Expecting property name enclosed in double quotes", s, end - 1)
-760 162 raise JSONDecodeError(
-763 163 "Expecting property name enclosed in double quotes", s, end - 1)
-765 162 raise JSONDecodeError(
-768 164 if object_pairs_hook is not None:
-769 165 result = object_pairs_hook(pairs)
-770 166 return result, end
-773 167 pairs = dict(pairs)
-777 168 if object_hook is not None:
-778 169 pairs = object_hook(pairs)
-781 170 return pairs, end
-785 173 def JSONArray(decoder, s, end):
-790 174 _ws = WHITESPACE_STR
-801 175 values = []
-803 176 nextchar = s[end:end + 1]
-809 177 if nextchar in _ws:
-812 178 end = _space(s, end + 1)
-818 179 nextchar = s[end:end + 1]
-824 181 if nextchar == ']':
-827 182 return values, end + 1
-830 183 while True:
-831 184 try:
-833 185 value, end = _scan_once(decoder, s, end)
-l 832 839
-841 187 raise JSONDecodeError("Expecting value", s, err.value) from None
-l 840 848
-849 188 values.append(value)
-851 189 nextchar = s[end:end + 1]
-857 190 if nextchar in _ws:
-860 191 end = _space(s, end + 1)
-866 192 nextchar = s[end:end + 1]
-870 193 end += 1
-875 194 if nextchar == ']':
-877 195 break
-881 196 elif nextchar != ',':
-884 197 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
-893 198 comma_idx = end - 1
-894 199 try:
-899 200 if s[end] in _ws:
-903 201 end += 1
-907 202 if s[end] in _ws:
-911 203 end = _space(s, end + 1)
-920 204 nextchar = s[end:end + 1]
-l 895 924
-l 925 925
-929 207 if nextchar == ']':
-933 208 raise JSONDecodeError("Illegal trailing comma before end of array", s, comma_idx)
-944 210 return values, end
-948 213 def _number(s, idx):
-952 214 """NUMBER_RE.match(s, idx): the end of the number at idx and whether it has a fraction or an
-960 216 size = len(s)
-962 217 digits = "0123456789"
-963 218 pos = idx
-966 219 if s[pos:pos + 1] == "-":
-971 220 pos += 1
-973 221 if pos >= size or s[pos] not in digits:
-1017 222 return None
-1019 223 if s[pos] == "0":
-1045 224 pos += 1
-1049 226 while pos < size and s[pos] in digits:
-1059 227 pos += 1
-1062 228 real = False
-1068 229 if s[pos:pos + 1] == "." and pos + 1 < size and s[pos + 1] in digits:
-1080 230 real = True
-1081 231 pos += 1
-1084 232 while pos < size and s[pos] in digits:
-1094 233 pos += 1
-1099 234 if pos < size and s[pos] in "eE":
-1122 235 at = pos + 1
-1123 236 if at < size and s[at] in "+-":
-1146 237 at += 1
-1148 238 if at < size and s[at] in digits:
-1192 239 real = True
-1195 240 while at < size and s[at] in digits:
-1205 241 at += 1
-1207 242 pos = at
-1211 243 return pos, real
-1215 246 def _scan_once(decoder, string, idx):
-1225 247 if idx < 0:
-1243 248 raise ValueError("idx cannot be negative")
-1246 249 nextchar = string[idx:idx + 1]
-1251 250 if not nextchar:
-1254 251 raise StopIteration(idx)
-1269 253 if nextchar == '"':
-1272 254 return scanstring(string, idx + 1, decoder.strict)
-1292 255 elif nextchar == '{':
-1295 256 return JSONObject(decoder, string, idx + 1)
-1308 257 elif nextchar == '[':
-1311 258 return JSONArray(decoder, string, idx + 1)
-1317 259 elif nextchar == 'n' and string[idx:idx + 4] == 'null':
-1346 260 return None, idx + 4
-1351 261 elif nextchar == 't' and string[idx:idx + 4] == 'true':
-1380 262 return True, idx + 4
-1385 263 elif nextchar == 'f' and string[idx:idx + 5] == 'false':
-1415 264 return False, idx + 5
-1426 266 m = _number(string, idx)
-1427 267 if m is not None:
-1429 268 end, real = m
-1433 269 text = string[idx:end]
-1436 270 if real:
-1439 271 return decoder.parse_float(text), end
-1444 272 return decoder.parse_int(text), end
-1448 273 elif nextchar == 'N' and string[idx:idx + 3] == 'NaN':
-1477 274 return decoder.parse_constant('NaN'), idx + 3
-1482 275 elif nextchar == 'I' and string[idx:idx + 8] == 'Infinity':
-1511 276 return decoder.parse_constant('Infinity'), idx + 8
-1517 277 elif nextchar == '-' and string[idx:idx + 9] == '-Infinity':
-1546 278 return decoder.parse_constant('-Infinity'), idx + 9
-1553 280 raise StopIteration(idx)
-1558 267 if m is not None:
-1566 19 from json._scan import Scanner
-1571 0 
-1582 24 NaN = float("nan")
-1585 25 PosInf = float("inf")
-1588 26 NegInf = float("-inf")
-1596 51 _CONSTANTS = {
-1603 57 WHITESPACE_STR = ' \t\n\r'
-1606 90 scanstring = py_scanstring
-g 1613
-1614 90 scanstring = py_scanstring
-1621 19 from json._scan import Scanner
-g 1737
-1738 19 from json._scan import Scanner
-g 1747
-1748 19 from json._scan import Scanner
-g 1751
-1752 19 from json._scan import Scanner
-g 1754
-1755 19 from json._scan import Scanner
+207 371 if end != len(s):
+210 372 raise JSONDecodeError("Extra data", s, end)
+217 373 return obj
+221 375 def scan_once(self, s, idx):
+229 376 if not -sys.maxsize - 1 <= idx <= sys.maxsize:
+262 377 raise OverflowError("Python int too large to convert to C ssize_t")
+265 378 if not self._snk_plain:
+267 379 return _scan_once(self, s, idx)
+272 380 if idx < 0:
+275 381 raise ValueError("idx cannot be negative")
+279 382 if idx >= len(s):
+283 383 raise StopIteration(idx)
+286 384 scanner: Scanner = Scanner(s, self.strict)
+291 385 obj = scanner.value_from(idx)
+294 386 if scanner.failed:
+295 387 if not scanner.msg:
+297 388 raise StopIteration(scanner.at)
+300 389 raise JSONDecodeError(scanner.msg, s, scanner.at)
+308 390 return obj, scanner.stop()
+312 392 def raw_decode(self, s: str, idx: int = 0) -> tuple[Any, int]:
+316 393 """Decode a JSON document from ``s`` (a ``str`` beginning with
+319 401 try:
+321 402 obj, end = self.scan_once(s, idx)
+l 320 327
+329 404 raise JSONDecodeError("Expecting value", s, err.value) from None
+l 328 335
+337 405 return obj, end
+346 60 def _space(s: str, end: int) -> int:
+350 62 size: int = len(s)
+351 63 if end > size:
+352 64 return size
+357 65 while end < size and s[end] in WHITESPACE_STR:
+368 66 end += 1
+370 67 return end
+378 70 def py_scanstring(s, end, strict=True):
+386 71 """Scan the string s for a JSON string. End is the index of the
+389 79 if end > sys.maxsize:
+393 80 raise OverflowError("Python int too large to convert to C ssize_t")
+396 81 if end < 0 or end > len(s):
+434 82 raise ValueError("end is out of bounds")
+437 83 scanner: Scanner = Scanner(s, bool(strict))
+442 84 text = scanner.string_from(end)
+446 85 if scanner.failed:
+448 86 raise JSONDecodeError(scanner.msg, s, scanner.at)
+456 87 return text, scanner.stop()
+464 93 def JSONObject(decoder, s, end):
+472 94 object_hook = decoder.object_hook
+494 95 object_pairs_hook = decoder.object_pairs_hook
+498 96 _ws = WHITESPACE_STR
+499 97 pairs = []
+501 100 nextchar = s[end:end + 1]
+519 102 if nextchar != '"':
+524 103 if nextchar and nextchar in _ws:
+529 104 end = _space(s, end)
+535 105 nextchar = s[end:end + 1]
+551 107 if nextchar == '}':
+553 108 if object_pairs_hook is not None:
+554 109 result = object_pairs_hook(pairs)
+557 110 return result, end + 1
+562 111 pairs = {}
+563 112 if object_hook is not None:
+564 113 pairs = object_hook(pairs)
+568 114 return pairs, end + 1
+574 115 elif nextchar != '"':
+578 117 "Expecting property name enclosed in double quotes", s, end)
+583 116 raise JSONDecodeError(
+586 117 "Expecting property name enclosed in double quotes", s, end)
+589 116 raise JSONDecodeError(
+593 118 end += 1
+594 119 while True:
+596 120 key, end = scanstring(s, end, decoder.strict)
+611 123 if s[end:end + 1] != ':':
+617 124 end = _space(s, end)
+624 125 if s[end:end + 1] != ':':
+630 126 raise JSONDecodeError("Expecting ':' delimiter", s, end)
+639 127 end += 1
+641 129 try:
+646 130 if s[end] in _ws:
+650 131 end += 1
+654 132 if s[end] in _ws:
+658 133 end = _space(s, end + 1)
+l 642 669
+l 670 670
+672 137 try:
+674 138 value, end = _scan_once(decoder, s, end)
+l 673 680
+682 140 raise JSONDecodeError("Expecting value", s, err.value) from None
+l 681 689
+690 141 pairs.append((key, value))
+692 142 try:
+694 143 nextchar = s[end]
+699 144 if nextchar in _ws:
+702 145 end = _space(s, end + 1)
+710 146 nextchar = s[end]
+l 693 713
+714 148 nextchar = ''
+l 714 715
+716 149 end += 1
+722 151 if nextchar == '}':
+724 152 break
+728 153 elif nextchar != ',':
+731 154 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
+742 155 comma_idx = end - 1
+744 156 end = _space(s, end)
+750 157 nextchar = s[end:end + 1]
+753 158 end += 1
+760 159 if nextchar != '"':
+765 160 if nextchar == '}':
+769 161 raise JSONDecodeError("Illegal trailing comma before end of object", s, comma_idx)
+780 163 "Expecting property name enclosed in double quotes", s, end - 1)
+784 162 raise JSONDecodeError(
+787 163 "Expecting property name enclosed in double quotes", s, end - 1)
+789 162 raise JSONDecodeError(
+792 164 if object_pairs_hook is not None:
+793 165 result = object_pairs_hook(pairs)
+794 166 return result, end
+797 167 pairs = dict(pairs)
+801 168 if object_hook is not None:
+802 169 pairs = object_hook(pairs)
+805 170 return pairs, end
+809 173 def JSONArray(decoder, s, end):
+814 174 _ws = WHITESPACE_STR
+825 175 values = []
+827 176 nextchar = s[end:end + 1]
+833 177 if nextchar in _ws:
+836 178 end = _space(s, end + 1)
+844 179 nextchar = s[end:end + 1]
+850 181 if nextchar == ']':
+853 182 return values, end + 1
+856 183 while True:
+857 184 try:
+859 185 value, end = _scan_once(decoder, s, end)
+l 858 865
+867 187 raise JSONDecodeError("Expecting value", s, err.value) from None
+l 866 874
+875 188 values.append(value)
+877 189 nextchar = s[end:end + 1]
+883 190 if nextchar in _ws:
+886 191 end = _space(s, end + 1)
+893 192 nextchar = s[end:end + 1]
+897 193 end += 1
+902 194 if nextchar == ']':
+904 195 break
+908 196 elif nextchar != ',':
+911 197 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
+922 198 comma_idx = end - 1
+923 199 try:
+928 200 if s[end] in _ws:
+932 201 end += 1
+936 202 if s[end] in _ws:
+940 203 end = _space(s, end + 1)
+952 204 nextchar = s[end:end + 1]
+l 924 956
+l 957 957
+961 207 if nextchar == ']':
+965 208 raise JSONDecodeError("Illegal trailing comma before end of array", s, comma_idx)
+977 210 return values, end
+981 213 def _number(s, idx):
+985 214 """NUMBER_RE.match(s, idx): the end of the number at idx and whether it has a fraction or an
+993 216 size = len(s)
+995 217 digits = "0123456789"
+996 218 pos = idx
+999 219 if s[pos:pos + 1] == "-":
+1004 220 pos += 1
+1006 221 if pos >= size or s[pos] not in digits:
+1050 222 return None
+1052 223 if s[pos] == "0":
+1078 224 pos += 1
+1082 226 while pos < size and s[pos] in digits:
+1092 227 pos += 1
+1095 228 real = False
+1101 229 if s[pos:pos + 1] == "." and pos + 1 < size and s[pos + 1] in digits:
+1113 230 real = True
+1114 231 pos += 1
+1117 232 while pos < size and s[pos] in digits:
+1127 233 pos += 1
+1132 234 if pos < size and s[pos] in "eE":
+1155 235 at = pos + 1
+1156 236 if at < size and s[at] in "+-":
+1179 237 at += 1
+1181 238 if at < size and s[at] in digits:
+1225 239 real = True
+1228 240 while at < size and s[at] in digits:
+1238 241 at += 1
+1240 242 pos = at
+1244 243 return pos, real
+1248 246 def _scan_once(decoder, string, idx):
+1258 247 if idx < 0:
+1276 248 raise ValueError("idx cannot be negative")
+1279 249 nextchar = string[idx:idx + 1]
+1284 250 if not nextchar:
+1287 251 raise StopIteration(idx)
+1302 253 if nextchar == '"':
+1305 254 return scanstring(string, idx + 1, decoder.strict)
+1325 255 elif nextchar == '{':
+1328 256 return JSONObject(decoder, string, idx + 1)
+1341 257 elif nextchar == '[':
+1344 258 return JSONArray(decoder, string, idx + 1)
+1350 259 elif nextchar == 'n' and string[idx:idx + 4] == 'null':
+1379 260 return None, idx + 4
+1384 261 elif nextchar == 't' and string[idx:idx + 4] == 'true':
+1413 262 return True, idx + 4
+1418 263 elif nextchar == 'f' and string[idx:idx + 5] == 'false':
+1448 264 return False, idx + 5
+1459 266 m = _number(string, idx)
+1460 267 if m is not None:
+1462 268 end, real = m
+1466 269 text = string[idx:end]
+1469 270 if real:
+1472 271 return decoder.parse_float(text), end
+1477 272 return decoder.parse_int(text), end
+1481 273 elif nextchar == 'N' and string[idx:idx + 3] == 'NaN':
+1510 274 return decoder.parse_constant('NaN'), idx + 3
+1515 275 elif nextchar == 'I' and string[idx:idx + 8] == 'Infinity':
+1544 276 return decoder.parse_constant('Infinity'), idx + 8
+1550 277 elif nextchar == '-' and string[idx:idx + 9] == '-Infinity':
+1579 278 return decoder.parse_constant('-Infinity'), idx + 9
+1586 280 raise StopIteration(idx)
+1591 267 if m is not None:
+1599 19 from json._scan import Scanner
+1604 0 
+1615 24 NaN = float("nan")
+1618 25 PosInf = float("inf")
+1621 26 NegInf = float("-inf")
+1629 51 _CONSTANTS = {
+1636 57 WHITESPACE_STR = ' \t\n\r'
+1639 90 scanstring = py_scanstring
+g 1646
+1647 90 scanstring = py_scanstring
+1654 19 from json._scan import Scanner
+g 1770
+1771 19 from json._scan import Scanner
+g 1780
+1781 19 from json._scan import Scanner
+g 1784
+1785 19 from json._scan import Scanner
+g 1787
+1788 19 from json._scan import Scanner
 file json._encode.cppm ../../stdlib/json/_encode.py
 35 41 class _Other(Exception):
 47 112 class PlainEncoder:

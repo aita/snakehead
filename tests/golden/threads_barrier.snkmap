@@ -380,94 +380,94 @@ f 156 168 59 waits
 f 172 177 67 until_waiting
 180 72 def start(barrier: Barrier, n: int, timeout: float | None = None) -> list[Thread]:
 185 73 threads = [Thread(target=waits, args=(barrier, timeout)) for _ in range(n)]
-232 74 for t in threads:
-233 75 t.start()
-235 76 return threads
-f 182 236 72 start
-239 79 def check_abort() -> None:
-247 80 barrier = Barrier(3)
-250 81 threads = start(barrier, 2)
-253 82 until_waiting(barrier, 2)
-254 83 barrier.abort()
-256 84 for t in threads:
-258 85 t.join()
-262 86 print("abort", drain(), barrier.broken, barrier.n_waiting)
-265 87 waits(barrier, None)
-267 88 print("after", drain())
-269 89 barrier.reset()
-270 90 print("reset", barrier.broken)
-273 91 for t in start(barrier, 3):
-278 92 t.join()
-282 93 print("again", drain(), barrier.broken)
-f 240 284 79 check_abort
-287 96 def check_reset() -> None:
-293 97 barrier = Barrier(3)
-296 98 threads = start(barrier, 2)
-299 99 until_waiting(barrier, 2)
-300 100 barrier.reset()
-301 101 for t in threads:
-302 102 t.join()
-306 103 print("reset while waiting", drain(), barrier.broken)
-f 288 309 96 check_reset
-312 106 def check_timeout() -> None:
-318 107 barrier = Barrier(2, timeout=0.01)
-321 108 waits(barrier, None)
-323 109 print("the default timeout", drain(), barrier.broken)
-326 110 other = Barrier(2)
-329 111 waits(other, 0.01)
-330 112 waits(other, None)
-332 113 print("a timeout", drain(), other.broken)
-f 313 334 106 check_timeout
-337 116 def fails() -> None:
-342 117 raise KeyError("action")
-f 338 343 116 fails
-346 120 def meets(barrier: Barrier) -> None:
-350 121 try:
-351 122 barrier.wait()
-352 123 note("passed")
-l 351 353
-354 125 note("broken")
-l 354 355
-357 127 note(f"KeyError {e}")
-l 356 359
-f 347 360 120 meets
-363 130 def check_action_error() -> None:
-371 131 barrier = Barrier(3, action=fails)
-374 132 threads = [Thread(target=meets, args=(barrier,)) for _ in range(3)]
-390 133 for t in threads:
-392 134 t.start()
-394 135 for t in threads:
-396 136 t.join()
-400 137 print("an action that raises", drain(), barrier.broken)
-f 364 403 130 check_action_error
-406 140 def main() -> None:
-414 141 check_rounds()
-415 142 check_abort()
-416 143 check_reset()
-417 144 check_timeout()
-418 145 check_action_error()
-424 147 Barrier(1).wait(),
-429 149 threading.Barrier(3).parties,
-432 146 print(
-433 147 Barrier(1).wait(),
-434 149 threading.Barrier(3).parties,
-435 151 try:
-436 152 Barrier(0)
-l 436 438
-439 154 print("ValueError", e)
-l 439 440
-442 155 text = repr(Barrier(2))
-447 156 print(text[: text.index(" at ")], text[text.index(": ") :])
-451 157 broken = Barrier(2)
-454 158 broken.abort()
-456 159 print(repr(broken).endswith(": broken>"))
-f 407 458 140 main
-461 2 """threading.Barrier: rounds of several threads, the action, abort, reset, a timeout, the errors."""
-467 9 lock = Lock()
-470 10 log: list[str] = []
-472 25 rounds: list[int] = []
-473 26 arrived: list[int] = [0]
-f 462 474 1 <module>
-478 2 """threading.Barrier: rounds of several threads, the action, abort, reset, a timeout, the errors."""
-494 140 def main() -> None:
-499 163 main()
+203 74 for t in threads:
+204 75 t.start()
+206 76 return threads
+f 182 207 72 start
+210 79 def check_abort() -> None:
+218 80 barrier = Barrier(3)
+221 81 threads = start(barrier, 2)
+224 82 until_waiting(barrier, 2)
+225 83 barrier.abort()
+227 84 for t in threads:
+229 85 t.join()
+233 86 print("abort", drain(), barrier.broken, barrier.n_waiting)
+236 87 waits(barrier, None)
+238 88 print("after", drain())
+240 89 barrier.reset()
+241 90 print("reset", barrier.broken)
+244 91 for t in start(barrier, 3):
+249 92 t.join()
+253 93 print("again", drain(), barrier.broken)
+f 211 255 79 check_abort
+258 96 def check_reset() -> None:
+264 97 barrier = Barrier(3)
+267 98 threads = start(barrier, 2)
+270 99 until_waiting(barrier, 2)
+271 100 barrier.reset()
+272 101 for t in threads:
+273 102 t.join()
+277 103 print("reset while waiting", drain(), barrier.broken)
+f 259 280 96 check_reset
+283 106 def check_timeout() -> None:
+289 107 barrier = Barrier(2, timeout=0.01)
+292 108 waits(barrier, None)
+294 109 print("the default timeout", drain(), barrier.broken)
+297 110 other = Barrier(2)
+300 111 waits(other, 0.01)
+301 112 waits(other, None)
+303 113 print("a timeout", drain(), other.broken)
+f 284 305 106 check_timeout
+308 116 def fails() -> None:
+313 117 raise KeyError("action")
+f 309 314 116 fails
+317 120 def meets(barrier: Barrier) -> None:
+321 121 try:
+322 122 barrier.wait()
+323 123 note("passed")
+l 322 324
+325 125 note("broken")
+l 325 326
+328 127 note(f"KeyError {e}")
+l 327 330
+f 318 331 120 meets
+334 130 def check_action_error() -> None:
+342 131 barrier = Barrier(3, action=fails)
+345 132 threads = [Thread(target=meets, args=(barrier,)) for _ in range(3)]
+361 133 for t in threads:
+363 134 t.start()
+365 135 for t in threads:
+367 136 t.join()
+371 137 print("an action that raises", drain(), barrier.broken)
+f 335 374 130 check_action_error
+377 140 def main() -> None:
+385 141 check_rounds()
+386 142 check_abort()
+387 143 check_reset()
+388 144 check_timeout()
+389 145 check_action_error()
+395 147 Barrier(1).wait(),
+400 149 threading.Barrier(3).parties,
+403 146 print(
+404 147 Barrier(1).wait(),
+405 149 threading.Barrier(3).parties,
+406 151 try:
+407 152 Barrier(0)
+l 407 409
+410 154 print("ValueError", e)
+l 410 411
+413 155 text = repr(Barrier(2))
+418 156 print(text[: text.index(" at ")], text[text.index(": ") :])
+422 157 broken = Barrier(2)
+425 158 broken.abort()
+427 159 print(repr(broken).endswith(": broken>"))
+f 378 429 140 main
+432 2 """threading.Barrier: rounds of several threads, the action, abort, reset, a timeout, the errors."""
+438 9 lock = Lock()
+441 10 log: list[str] = []
+443 25 rounds: list[int] = []
+444 26 arrived: list[int] = [0]
+f 433 445 1 <module>
+449 2 """threading.Barrier: rounds of several threads, the action, abort, reset, a timeout, the errors."""
+465 140 def main() -> None:
+470 163 main()

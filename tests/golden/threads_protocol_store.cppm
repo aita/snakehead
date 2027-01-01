@@ -9,6 +9,7 @@
 //         thread.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -78,7 +79,7 @@ struct Bag : Object {
     list<Int> parts = py::unfilled<list<Int>>();
 
     // L14: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -87,12 +88,12 @@ struct Bag : Object {
 struct Rope : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int pad{};
+    std::int64_t pad{};
     list<Int> parts = py::unfilled<list<Int>>();
     str unit{};
 
     // L20: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -89,7 +90,7 @@ Int work(list<Exception*> errors);
 SNK_SMALL str f(Exception* x);
 
 // L51: def h(x: ExceptionGroup[ValueError]) -> int:
-SNK_SMALL Int h(::snk::snakehead_groups::ExceptionGroup* x);
+SNK_SMALL std::int64_t h(::snk::snakehead_groups::ExceptionGroup* x);
 
 // L33: lambda e:
 struct lambda_closure_0 {

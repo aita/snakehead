@@ -92,25 +92,23 @@ f 161 167 89 __init__
 f 177 206 98 heavy
 209 66 def products(a: int, k: Keep, rounds: int) -> int:
 213 67 t = 0
-217 68 for _ in range(rounds):
-232 69 q = a * a * k.f(a) * k.f(a)
-237 70 t += k.f(q)
-246 69 q = a * a * k.f(a) * k.f(a)
-251 70 t += k.f(q)
-256 71 return t
-f 210 257 66 products
-260 112 def paged(a: int, k: Pages) -> int:
-264 113 t = 0
-265 114 for _ in range(3):
-268 115 k.pad = [a * a * a + j for j in range(300)]
-273 116 q = a * a * k.f(a) * k.f(a)
-275 117 t += k.heavy(q)
-279 118 return t
-f 261 280 112 paged
-283 121 def main() -> None:
-295 122 for e in range(20, 81, 10):
-301 123 print(e, products(2**e, Keep(False), 6) % 1000003, products(2**e, Keep(True), 2) % 1000003)
-314 124 k = Pages()
-315 125 for e in (100, 300, 500, 600, 1300, 1500):
-320 126 print(e, paged(2**e, k) % 1000003)
-f 284 326 121 main
+214 68 for _ in range(rounds):
+218 69 q = a * a * k.f(a) * k.f(a)
+223 70 t += k.f(q)
+227 71 return t
+f 210 228 66 products
+231 112 def paged(a: int, k: Pages) -> int:
+235 113 t = 0
+236 114 for _ in range(3):
+239 115 k.pad = [a * a * a + j for j in range(300)]
+244 116 q = a * a * k.f(a) * k.f(a)
+246 117 t += k.heavy(q)
+250 118 return t
+f 232 251 112 paged
+254 121 def main() -> None:
+266 122 for e in range(20, 81, 10):
+272 123 print(e, products(2**e, Keep(False), 6) % 1000003, products(2**e, Keep(True), 2) % 1000003)
+285 124 k = Pages()
+286 125 for e in (100, 300, 500, 600, 1300, 1500):
+291 126 print(e, paged(2**e, k) % 1000003)
+f 255 297 121 main

@@ -413,16 +413,16 @@ void growing()
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_n_1{"n"};
-            SNK_ROOTS((Node*) x, (Node*) y, (Quiet*) q, (Any) tmp_1, (Any) attribute_of_1,
+            SNK_ROOTS((Node*) y, (Node*) x, (Quiet*) q, (Any) tmp_1, (Any) attribute_of_1,
                     (Any) attribute_value_1, (py::shadow::ErasedWide) held, (Any) item81_8,
                     (Any) attribute_of_5, (Any) tmp_4, (Any) print_arg2, (Node*) read84,
                     (Int) _len_1, (Int) tmp_5, (Any) tmp_6,
                     (std::variant<Node*, str, std::monostate>) d, (py::shadow::ErasedWide) held_2,
                     (Any) item89_8, (str) tmp_8);
-    Node* x;
-    bool is_set_x = false;
     Node* y;
     bool is_set_y = false;
+    Node* x;
+    bool is_set_x = false;
     Quiet* q = py::init_rooted(py::make<Quiet>(), py::dyn::omitted_value());
             SNK_KEEP(q); SNK_CHECK_GC(79);
     // L80: q.append(Node(3))

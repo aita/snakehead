@@ -1497,208 +1497,208 @@ l 2144 2155
 4888 1571 resolution: ClassVar[timedelta] = timedelta(microseconds=1)
 4902 33 import math as _math
 file std_datetime.cppm std_datetime.py
-54 7 class Fixed(tzinfo):
-79 25 class Holiday(date):
-87 43 print(min(values, key=lambda d: d.total_seconds()), sorted(values, key=lambda d: d.total_seconds())[-1])
-104 68 print(sorted([d, date(1, 2, 3), date(2000, 1, 1)], key=lambda x: x.toordinal()))
+55 7 class Fixed(tzinfo):
+80 25 class Holiday(date):
+88 43 print(min(values, key=lambda d: d.total_seconds()), sorted(values, key=lambda d: d.total_seconds())[-1])
+105 68 print(sorted([d, date(1, 2, 3), date(2000, 1, 1)], key=lambda x: x.toordinal()))
 file std_datetime.impl.cpp std_datetime.py
 30 8 def __init__(self, minutes: int, name: str) -> None:
-36 9 self._offset = timedelta(minutes=minutes)
-47 10 self._label = name
-f 31 48 8 __init__
-51 12 def utcoffset(self, dt: datetime | None, /) -> timedelta | None:
-53 13 return self._offset
-57 15 def tzname(self, dt: datetime | None, /) -> str | None:
-59 16 return self._label
-63 18 def dst(self, dt: datetime | None, /) -> timedelta | None:
-68 19 return timedelta(0)
-f 64 79 18 dst
-82 21 def __repr__(self) -> str:
-87 22 return f"Fixed({self._label!r})"
-f 83 88 21 __repr__
-90 43 print(min(values, key=lambda d: d.total_seconds()), sorted(values, key=lambda d: d.total_seconds())[-1])
-f 91 97 43 <lambda>
-f 100 106 43 <lambda>
-109 29 def deltas() -> None:
-154 31 timedelta(), timedelta(1), timedelta(-1), timedelta(days=1, seconds=1, microseconds=1),
-194 32 timedelta(hours=25, minutes=61, seconds=-5), timedelta(weeks=2, milliseconds=1500),
-214 33 timedelta(0.5, 0.25, 0.125), timedelta(microseconds=2.5), timedelta(microseconds=3.5),
-244 34 timedelta(seconds=-1e-7), timedelta(days=1e-6, hours=-0.1), timedelta(microseconds=315537897599999999),
-274 30 values = [
-275 31 timedelta(), timedelta(1), timedelta(-1), timedelta(days=1, seconds=1, microseconds=1),
-279 32 timedelta(hours=25, minutes=61, seconds=-5), timedelta(weeks=2, milliseconds=1500),
-281 33 timedelta(0.5, 0.25, 0.125), timedelta(microseconds=2.5), timedelta(microseconds=3.5),
-284 34 timedelta(seconds=-1e-7), timedelta(days=1e-6, hours=-0.1), timedelta(microseconds=315537897599999999),
-291 36 for d in values:
-294 37 print(repr(d), d, d.days, d.seconds, d.microseconds, d.total_seconds(), bool(d), repr(-d))
-308 38 a, b = timedelta(days=3, seconds=7), timedelta(hours=-5, microseconds=3)
-332 39 print(a + b, a - b, a * 3, a * -2, a * 0.5, b * 1.25, a // 7, b // -3, a / b, a % b)
-361 40 print(a == b, a != b, a < b, a <= b, a > b, a >= b, a == timedelta(3, 7))
-378 41 print(hash(a) == hash(timedelta(3, 7)), {a: "a"}[timedelta(3, 7)])
-408 42 print(timedelta.min, timedelta.max, timedelta.resolution)
-418 43 print(min(values, key=lambda d: d.total_seconds()), sorted(values, key=lambda d: d.total_seconds())[-1])
-427 44 for make in range(4):
-430 45 try:
-431 46 if make == 0:
-432 47 timedelta(days=1000000000)
-440 48 elif make == 1:
-441 49 timedelta(days=10**12)
-450 50 elif make == 2:
-452 51 timedelta(seconds=float("nan"))
-462 53 timedelta.max * 2
-l 431 465
-467 55 print(e)
-l 466 469
-f 110 472 29 deltas
-474 68 print(sorted([d, date(1, 2, 3), date(2000, 1, 1)], key=lambda x: x.toordinal()))
-f 475 481 68 <lambda>
-484 58 def dates() -> None:
-541 59 for d in [date(1, 1, 1), date(1999, 12, 31), date(2000, 2, 29), date(2024, 12, 30), date.max]:
-561 60 print(repr(d), d, d.year, d.month, d.day, d.toordinal(), d.weekday(), d.isoweekday(),
-568 61 d.ctime(), d.isocalendar(), date.fromordinal(d.toordinal()) == d)
-579 60 print(repr(d), d, d.year, d.month, d.day, d.toordinal(), d.weekday(), d.isoweekday(),
-584 62 d = date(2024, 3, 5)
-589 63 print(d + timedelta(400), d + -timedelta(days=65), d - date(2023, 1, 1), d.replace(year=2023),
-622 64 d.replace(day=31), date.fromisocalendar(2024, 1, 1), date.min, date.resolution)
-632 63 print(d + timedelta(400), d + -timedelta(days=65), d - date(2023, 1, 1), d.replace(year=2023),
-636 65 print(d < date(2024, 4, 1), d >= date(2024, 3, 5), d == date(2024, 3, 5), d != date.max)
-659 66 print(Holiday(2024, 1, 1), repr(Holiday(2024, 1, 1)), Holiday(2024, 1, 1) < d)
-674 67 print(f"{d}|{d:%d/%m/%y %A %B %j %U %W %G-W%V-%u %%}|{d.strftime('%F %x %X')}")
-681 68 print(sorted([d, date(1, 2, 3), date(2000, 1, 1)], key=lambda x: x.toordinal()))
-692 69 for y, m, day in [(0, 1, 1), (10000, 1, 1), (2023, 13, 1), (2023, 2, 29), (2023, 4, 0)]:
-699 70 try:
-701 71 print(date(y, m, day))
-l 700 705
-707 73 print(e)
-l 706 709
-712 74 for text in ["2024-03-05", "20240305", "2024-W10-2", "2024W102", "2024-W10", "2024-3-5", "x", "2024-02-30",
-731 76 try:
-733 77 print(text, date.fromisoformat(text))
-l 732 737
-739 79 print(e)
-l 738 741
-f 485 744 58 dates
-747 82 def times() -> None:
-788 83 values = [time(), time(1), time(13, 5), time(13, 5, 9), time(23, 59, 59, 999999),
-803 84 time(12, 30, tzinfo=UTC), time(12, 30, tzinfo=Fixed(-330, "IST-"))]
-811 83 values = [time(), time(1), time(13, 5), time(13, 5, 9), time(23, 59, 59, 999999),
-812 84 time(12, 30, tzinfo=UTC), time(12, 30, tzinfo=Fixed(-330, "IST-"))]
-815 85 for t in values:
-820 86 print(repr(t), t, t.hour, t.minute, t.second, t.microsecond, t.utcoffset(), t.tzname(),
-828 87 t.strftime("%H:%M:%S.%f %I %p [%z] [%:z] [%Z]"), f"{t:%R}")
-832 86 print(repr(t), t, t.hour, t.minute, t.second, t.microsecond, t.utcoffset(), t.tzname(),
-838 88 t = time(13, 5, 9, 120000)
-839 89 for spec in ["auto", "hours", "minutes", "seconds", "milliseconds", "microseconds"]:
-844 90 print(t.isoformat(spec), t.isoformat(timespec=spec))
-851 91 print(t.replace(hour=1, fold=1), repr(t.replace(tzinfo=UTC).replace(tzinfo=None)), time.min, time.max)
-880 92 print(t < time(14), t == time(13, 5, 9, 120000), time(12, tzinfo=UTC) == time(13, tzinfo=Fixed(60, "+1")))
-900 93 try:
-902 94 print(t < time(1, tzinfo=UTC))
-l 901 909
-911 96 print(e)
-l 910 913
-915 97 print(t == time(1, tzinfo=UTC))
-920 98 for text in ["04:05", "04:05:06.5", "040506", "T04:05+09:00", "04:05Z", "24:00", "04:05:06,123456789-0130",
-942 100 try:
-944 101 print(text, repr(time.fromisoformat(text)))
-l 943 950
-952 103 print(e)
-l 951 954
-f 748 957 82 times
-960 106 def datetimes() -> None:
-1025 107 values = [datetime(1, 1, 1), datetime(2024, 3, 5, 13, 4), datetime(2024, 3, 5, 13, 4, 9),
-1034 108 datetime(2024, 3, 5, 13, 4, 9, 123456), datetime(2024, 3, 5, fold=1),
-1040 109 datetime(2024, 3, 5, 13, 4, tzinfo=UTC),
-1043 110 datetime(2024, 3, 5, 13, 4, tzinfo=timezone(timedelta(hours=9), "JST")),
-1059 111 datetime(2024, 3, 5, 13, 4, tzinfo=Fixed(345, "NPT")), datetime.max]
-1064 107 values = [datetime(1, 1, 1), datetime(2024, 3, 5, 13, 4), datetime(2024, 3, 5, 13, 4, 9),
-1065 108 datetime(2024, 3, 5, 13, 4, 9, 123456), datetime(2024, 3, 5, fold=1),
-1067 109 datetime(2024, 3, 5, 13, 4, tzinfo=UTC),
-1068 110 datetime(2024, 3, 5, 13, 4, tzinfo=timezone(timedelta(hours=9), "JST")),
-1069 111 datetime(2024, 3, 5, 13, 4, tzinfo=Fixed(345, "NPT")), datetime.max]
-1073 112 for d in values:
-1076 113 print(repr(d), d, d.date(), d.time(), repr(d.timetz()), d.ctime(), d.utcoffset(), d.tzname(), d.dst())
-1099 114 print(d.isoformat(), d.isoformat(" ", "minutes"), f"{d:%Y-%m-%dT%H:%M:%S%z %Z %a %b %p}")
-1107 115 a = datetime(2024, 3, 5, 13, 4, 9, 123456)
-1109 116 step = timedelta(days=40, hours=23, seconds=59, microseconds=900000)
-1120 117 print(a + step, a + -step, a - datetime(2000, 1, 1), datetime(2000, 1, 1) - a)
-1140 118 print(a.replace(year=2000, month=1), a.replace(tzinfo=UTC), a.weekday(), a.toordinal(), a.isocalendar())
-1165 119 print(datetime.combine(date(2024, 1, 2), time(3, 4)), datetime.combine(date(2024, 1, 2), time(3, 4, tzinfo=UTC)),
-1188 120 datetime.combine(date(2024, 1, 2), time(3, 4, tzinfo=UTC), tzinfo=None),
-1200 121 datetime.combine(date(2024, 1, 2), time(3, 4), UTC))
-1211 119 print(datetime.combine(date(2024, 1, 2), time(3, 4)), datetime.combine(date(2024, 1, 2), time(3, 4, tzinfo=UTC)),
-1216 122 print(datetime.fromordinal(738000), datetime.fromisocalendar(2024, 10, 2), datetime.min, datetime.resolution)
-1229 123 try:
-1231 124 print(datetime.max + timedelta(microseconds=1))
-l 1230 1246
-1248 126 print(e)
-l 1247 1250
-f 961 1251 106 datetimes
-1254 129 def aware() -> None:
-1287 130 est = timezone(timedelta(hours=-5), "EST")
-1301 131 jst = timezone(timedelta(hours=9))
-1314 132 a = datetime(2024, 3, 5, 12, 0, tzinfo=est)
-1317 133 print(a.astimezone(jst), a.astimezone(UTC), a.astimezone(est) is a)
-1325 134 b = datetime(2024, 3, 6, 2, 0, tzinfo=jst)
-1328 135 print(a == b, a < b, a - b, b - a, hash(a) == hash(b), {a: 1}[b])
-1347 136 naive = datetime(2024, 3, 5, 12, 0)
-1351 137 print(a == naive, a != naive)
-1354 138 try:
-1356 139 print(a < naive)
-l 1355 1358
-1360 141 print(e)
-l 1359 1362
-1363 142 try:
-1365 143 print(a - naive)
-l 1364 1369
-1371 145 print(e)
-l 1370 1373
-1377 146 print(a.timestamp(), datetime.fromtimestamp(a.timestamp(), jst), datetime.fromtimestamp(-1, UTC),
-1388 147 datetime.fromtimestamp(1.9999996, UTC), datetime.fromtimestamp(1.5e-6, UTC))
-1396 146 print(a.timestamp(), datetime.fromtimestamp(a.timestamp(), jst), datetime.fromtimestamp(-1, UTC),
-1400 148 print(est.fromutc(datetime(2024, 1, 1, 12, tzinfo=est)))
-1407 149 f = Fixed(90, "F")
-1410 150 print(f.fromutc(datetime(2024, 1, 1, 12, tzinfo=f)), datetime(2024, 1, 1, 12, tzinfo=f).astimezone(UTC))
-1424 151 print(repr(UTC), UTC, repr(est), est, repr(jst), jst, repr(timezone(timedelta(0))), repr(timezone(timedelta(0), "Z")))
-1468 152 print(timezone.min, timezone.max, timezone.utc == UTC, est == timezone(timedelta(hours=-5)), est != jst,
-1488 153 timezone(timedelta(seconds=-3661, microseconds=-5)))
-1502 152 print(timezone.min, timezone.max, timezone.utc == UTC, est == timezone(timedelta(hours=-5)), est != jst,
-1505 154 try:
-1507 155 timezone(timedelta(hours=24))
-l 1506 1519
-1521 157 print(e)
-l 1520 1523
-f 1255 1524 129 aware
-1527 160 def parse_datetimes() -> None:
-1533 161 for text in ["2024-03-05", "2024-03-05T13", "2024-03-05 13:04", "20240305T130409", "2024-03-05T13:04:09.123456",
-1562 166 try:
-1564 167 print(text, repr(datetime.fromisoformat(text)))
-l 1563 1570
-1572 169 print(e)
-l 1571 1574
-f 1528 1577 160 parse_datetimes
-1580 172 def clocks() -> None:
-1592 173 before = datetime.now()
-1594 174 after = datetime.now()
-1598 175 print(before <= after, date.today().year >= 2025, datetime.now(UTC).tzname(), MINYEAR, MAXYEAR)
-1609 176 local = datetime(2024, 6, 15, 12, 30, 45, 500000)
-1612 177 stamp = local.timestamp()
-1616 178 print(datetime.fromtimestamp(stamp) == local, local.astimezone().timestamp() == stamp,
-1625 179 local.astimezone(UTC).astimezone().replace(tzinfo=None) == local,
-1636 178 print(datetime.fromtimestamp(stamp) == local, local.astimezone().timestamp() == stamp,
-1637 179 local.astimezone(UTC).astimezone().replace(tzinfo=None) == local,
-1638 180 date.fromtimestamp(stamp) == local.date())
-1643 178 print(datetime.fromtimestamp(stamp) == local, local.astimezone().timestamp() == stamp,
-1644 180 date.fromtimestamp(stamp) == local.date())
-1649 178 print(datetime.fromtimestamp(stamp) == local, local.astimezone().timestamp() == stamp,
-f 1581 1650 172 clocks
-1653 3 from datetime import (MAXYEAR, MINYEAR, UTC, date, datetime, time, timedelta, timezone,
-1659 183 deltas()
-1660 184 dates()
-1661 185 times()
-1662 186 datetimes()
-1663 187 aware()
-1664 188 parse_datetimes()
-1665 189 clocks()
-f 1654 1666 1 <module>
-1670 3 from datetime import (MAXYEAR, MINYEAR, UTC, date, datetime, time, timedelta, timezone,
+35 9 self._offset = timedelta(minutes=minutes)
+46 10 self._label = name
+f 31 47 8 __init__
+50 12 def utcoffset(self, dt: datetime | None, /) -> timedelta | None:
+52 13 return self._offset
+56 15 def tzname(self, dt: datetime | None, /) -> str | None:
+58 16 return self._label
+62 18 def dst(self, dt: datetime | None, /) -> timedelta | None:
+67 19 return timedelta(0)
+f 63 78 18 dst
+81 21 def __repr__(self) -> str:
+86 22 return f"Fixed({self._label!r})"
+f 82 87 21 __repr__
+89 43 print(min(values, key=lambda d: d.total_seconds()), sorted(values, key=lambda d: d.total_seconds())[-1])
+f 90 96 43 <lambda>
+f 99 105 43 <lambda>
+108 29 def deltas() -> None:
+153 31 timedelta(), timedelta(1), timedelta(-1), timedelta(days=1, seconds=1, microseconds=1),
+193 32 timedelta(hours=25, minutes=61, seconds=-5), timedelta(weeks=2, milliseconds=1500),
+213 33 timedelta(0.5, 0.25, 0.125), timedelta(microseconds=2.5), timedelta(microseconds=3.5),
+243 34 timedelta(seconds=-1e-7), timedelta(days=1e-6, hours=-0.1), timedelta(microseconds=315537897599999999),
+273 30 values = [
+274 31 timedelta(), timedelta(1), timedelta(-1), timedelta(days=1, seconds=1, microseconds=1),
+278 32 timedelta(hours=25, minutes=61, seconds=-5), timedelta(weeks=2, milliseconds=1500),
+280 33 timedelta(0.5, 0.25, 0.125), timedelta(microseconds=2.5), timedelta(microseconds=3.5),
+283 34 timedelta(seconds=-1e-7), timedelta(days=1e-6, hours=-0.1), timedelta(microseconds=315537897599999999),
+290 36 for d in values:
+293 37 print(repr(d), d, d.days, d.seconds, d.microseconds, d.total_seconds(), bool(d), repr(-d))
+307 38 a, b = timedelta(days=3, seconds=7), timedelta(hours=-5, microseconds=3)
+331 39 print(a + b, a - b, a * 3, a * -2, a * 0.5, b * 1.25, a // 7, b // -3, a / b, a % b)
+360 40 print(a == b, a != b, a < b, a <= b, a > b, a >= b, a == timedelta(3, 7))
+377 41 print(hash(a) == hash(timedelta(3, 7)), {a: "a"}[timedelta(3, 7)])
+407 42 print(timedelta.min, timedelta.max, timedelta.resolution)
+417 43 print(min(values, key=lambda d: d.total_seconds()), sorted(values, key=lambda d: d.total_seconds())[-1])
+426 44 for make in range(4):
+429 45 try:
+430 46 if make == 0:
+431 47 timedelta(days=1000000000)
+439 48 elif make == 1:
+440 49 timedelta(days=10**12)
+449 50 elif make == 2:
+451 51 timedelta(seconds=float("nan"))
+461 53 timedelta.max * 2
+l 430 464
+466 55 print(e)
+l 465 468
+f 109 471 29 deltas
+473 68 print(sorted([d, date(1, 2, 3), date(2000, 1, 1)], key=lambda x: x.toordinal()))
+f 474 480 68 <lambda>
+483 58 def dates() -> None:
+540 59 for d in [date(1, 1, 1), date(1999, 12, 31), date(2000, 2, 29), date(2024, 12, 30), date.max]:
+560 60 print(repr(d), d, d.year, d.month, d.day, d.toordinal(), d.weekday(), d.isoweekday(),
+567 61 d.ctime(), d.isocalendar(), date.fromordinal(d.toordinal()) == d)
+578 60 print(repr(d), d, d.year, d.month, d.day, d.toordinal(), d.weekday(), d.isoweekday(),
+583 62 d = date(2024, 3, 5)
+588 63 print(d + timedelta(400), d + -timedelta(days=65), d - date(2023, 1, 1), d.replace(year=2023),
+621 64 d.replace(day=31), date.fromisocalendar(2024, 1, 1), date.min, date.resolution)
+631 63 print(d + timedelta(400), d + -timedelta(days=65), d - date(2023, 1, 1), d.replace(year=2023),
+635 65 print(d < date(2024, 4, 1), d >= date(2024, 3, 5), d == date(2024, 3, 5), d != date.max)
+658 66 print(Holiday(2024, 1, 1), repr(Holiday(2024, 1, 1)), Holiday(2024, 1, 1) < d)
+673 67 print(f"{d}|{d:%d/%m/%y %A %B %j %U %W %G-W%V-%u %%}|{d.strftime('%F %x %X')}")
+680 68 print(sorted([d, date(1, 2, 3), date(2000, 1, 1)], key=lambda x: x.toordinal()))
+691 69 for y, m, day in [(0, 1, 1), (10000, 1, 1), (2023, 13, 1), (2023, 2, 29), (2023, 4, 0)]:
+698 70 try:
+700 71 print(date(y, m, day))
+l 699 704
+706 73 print(e)
+l 705 708
+711 74 for text in ["2024-03-05", "20240305", "2024-W10-2", "2024W102", "2024-W10", "2024-3-5", "x", "2024-02-30",
+730 76 try:
+732 77 print(text, date.fromisoformat(text))
+l 731 736
+738 79 print(e)
+l 737 740
+f 484 743 58 dates
+746 82 def times() -> None:
+787 83 values = [time(), time(1), time(13, 5), time(13, 5, 9), time(23, 59, 59, 999999),
+802 84 time(12, 30, tzinfo=UTC), time(12, 30, tzinfo=Fixed(-330, "IST-"))]
+810 83 values = [time(), time(1), time(13, 5), time(13, 5, 9), time(23, 59, 59, 999999),
+811 84 time(12, 30, tzinfo=UTC), time(12, 30, tzinfo=Fixed(-330, "IST-"))]
+814 85 for t in values:
+819 86 print(repr(t), t, t.hour, t.minute, t.second, t.microsecond, t.utcoffset(), t.tzname(),
+827 87 t.strftime("%H:%M:%S.%f %I %p [%z] [%:z] [%Z]"), f"{t:%R}")
+831 86 print(repr(t), t, t.hour, t.minute, t.second, t.microsecond, t.utcoffset(), t.tzname(),
+837 88 t = time(13, 5, 9, 120000)
+838 89 for spec in ["auto", "hours", "minutes", "seconds", "milliseconds", "microseconds"]:
+843 90 print(t.isoformat(spec), t.isoformat(timespec=spec))
+850 91 print(t.replace(hour=1, fold=1), repr(t.replace(tzinfo=UTC).replace(tzinfo=None)), time.min, time.max)
+879 92 print(t < time(14), t == time(13, 5, 9, 120000), time(12, tzinfo=UTC) == time(13, tzinfo=Fixed(60, "+1")))
+899 93 try:
+901 94 print(t < time(1, tzinfo=UTC))
+l 900 908
+910 96 print(e)
+l 909 912
+914 97 print(t == time(1, tzinfo=UTC))
+919 98 for text in ["04:05", "04:05:06.5", "040506", "T04:05+09:00", "04:05Z", "24:00", "04:05:06,123456789-0130",
+941 100 try:
+943 101 print(text, repr(time.fromisoformat(text)))
+l 942 949
+951 103 print(e)
+l 950 953
+f 747 956 82 times
+959 106 def datetimes() -> None:
+1024 107 values = [datetime(1, 1, 1), datetime(2024, 3, 5, 13, 4), datetime(2024, 3, 5, 13, 4, 9),
+1033 108 datetime(2024, 3, 5, 13, 4, 9, 123456), datetime(2024, 3, 5, fold=1),
+1039 109 datetime(2024, 3, 5, 13, 4, tzinfo=UTC),
+1042 110 datetime(2024, 3, 5, 13, 4, tzinfo=timezone(timedelta(hours=9), "JST")),
+1058 111 datetime(2024, 3, 5, 13, 4, tzinfo=Fixed(345, "NPT")), datetime.max]
+1063 107 values = [datetime(1, 1, 1), datetime(2024, 3, 5, 13, 4), datetime(2024, 3, 5, 13, 4, 9),
+1064 108 datetime(2024, 3, 5, 13, 4, 9, 123456), datetime(2024, 3, 5, fold=1),
+1066 109 datetime(2024, 3, 5, 13, 4, tzinfo=UTC),
+1067 110 datetime(2024, 3, 5, 13, 4, tzinfo=timezone(timedelta(hours=9), "JST")),
+1068 111 datetime(2024, 3, 5, 13, 4, tzinfo=Fixed(345, "NPT")), datetime.max]
+1072 112 for d in values:
+1075 113 print(repr(d), d, d.date(), d.time(), repr(d.timetz()), d.ctime(), d.utcoffset(), d.tzname(), d.dst())
+1098 114 print(d.isoformat(), d.isoformat(" ", "minutes"), f"{d:%Y-%m-%dT%H:%M:%S%z %Z %a %b %p}")
+1106 115 a = datetime(2024, 3, 5, 13, 4, 9, 123456)
+1108 116 step = timedelta(days=40, hours=23, seconds=59, microseconds=900000)
+1119 117 print(a + step, a + -step, a - datetime(2000, 1, 1), datetime(2000, 1, 1) - a)
+1139 118 print(a.replace(year=2000, month=1), a.replace(tzinfo=UTC), a.weekday(), a.toordinal(), a.isocalendar())
+1164 119 print(datetime.combine(date(2024, 1, 2), time(3, 4)), datetime.combine(date(2024, 1, 2), time(3, 4, tzinfo=UTC)),
+1187 120 datetime.combine(date(2024, 1, 2), time(3, 4, tzinfo=UTC), tzinfo=None),
+1199 121 datetime.combine(date(2024, 1, 2), time(3, 4), UTC))
+1210 119 print(datetime.combine(date(2024, 1, 2), time(3, 4)), datetime.combine(date(2024, 1, 2), time(3, 4, tzinfo=UTC)),
+1215 122 print(datetime.fromordinal(738000), datetime.fromisocalendar(2024, 10, 2), datetime.min, datetime.resolution)
+1228 123 try:
+1230 124 print(datetime.max + timedelta(microseconds=1))
+l 1229 1245
+1247 126 print(e)
+l 1246 1249
+f 960 1250 106 datetimes
+1253 129 def aware() -> None:
+1286 130 est = timezone(timedelta(hours=-5), "EST")
+1300 131 jst = timezone(timedelta(hours=9))
+1313 132 a = datetime(2024, 3, 5, 12, 0, tzinfo=est)
+1316 133 print(a.astimezone(jst), a.astimezone(UTC), a.astimezone(est) is a)
+1324 134 b = datetime(2024, 3, 6, 2, 0, tzinfo=jst)
+1327 135 print(a == b, a < b, a - b, b - a, hash(a) == hash(b), {a: 1}[b])
+1346 136 naive = datetime(2024, 3, 5, 12, 0)
+1350 137 print(a == naive, a != naive)
+1353 138 try:
+1355 139 print(a < naive)
+l 1354 1357
+1359 141 print(e)
+l 1358 1361
+1362 142 try:
+1364 143 print(a - naive)
+l 1363 1368
+1370 145 print(e)
+l 1369 1372
+1376 146 print(a.timestamp(), datetime.fromtimestamp(a.timestamp(), jst), datetime.fromtimestamp(-1, UTC),
+1387 147 datetime.fromtimestamp(1.9999996, UTC), datetime.fromtimestamp(1.5e-6, UTC))
+1395 146 print(a.timestamp(), datetime.fromtimestamp(a.timestamp(), jst), datetime.fromtimestamp(-1, UTC),
+1399 148 print(est.fromutc(datetime(2024, 1, 1, 12, tzinfo=est)))
+1406 149 f = Fixed(90, "F")
+1409 150 print(f.fromutc(datetime(2024, 1, 1, 12, tzinfo=f)), datetime(2024, 1, 1, 12, tzinfo=f).astimezone(UTC))
+1423 151 print(repr(UTC), UTC, repr(est), est, repr(jst), jst, repr(timezone(timedelta(0))), repr(timezone(timedelta(0), "Z")))
+1467 152 print(timezone.min, timezone.max, timezone.utc == UTC, est == timezone(timedelta(hours=-5)), est != jst,
+1487 153 timezone(timedelta(seconds=-3661, microseconds=-5)))
+1501 152 print(timezone.min, timezone.max, timezone.utc == UTC, est == timezone(timedelta(hours=-5)), est != jst,
+1504 154 try:
+1506 155 timezone(timedelta(hours=24))
+l 1505 1518
+1520 157 print(e)
+l 1519 1522
+f 1254 1523 129 aware
+1526 160 def parse_datetimes() -> None:
+1532 161 for text in ["2024-03-05", "2024-03-05T13", "2024-03-05 13:04", "20240305T130409", "2024-03-05T13:04:09.123456",
+1561 166 try:
+1563 167 print(text, repr(datetime.fromisoformat(text)))
+l 1562 1569
+1571 169 print(e)
+l 1570 1573
+f 1527 1576 160 parse_datetimes
+1579 172 def clocks() -> None:
+1591 173 before = datetime.now()
+1593 174 after = datetime.now()
+1597 175 print(before <= after, date.today().year >= 2025, datetime.now(UTC).tzname(), MINYEAR, MAXYEAR)
+1608 176 local = datetime(2024, 6, 15, 12, 30, 45, 500000)
+1611 177 stamp = local.timestamp()
+1615 178 print(datetime.fromtimestamp(stamp) == local, local.astimezone().timestamp() == stamp,
+1624 179 local.astimezone(UTC).astimezone().replace(tzinfo=None) == local,
+1635 178 print(datetime.fromtimestamp(stamp) == local, local.astimezone().timestamp() == stamp,
+1636 179 local.astimezone(UTC).astimezone().replace(tzinfo=None) == local,
+1637 180 date.fromtimestamp(stamp) == local.date())
+1642 178 print(datetime.fromtimestamp(stamp) == local, local.astimezone().timestamp() == stamp,
+1643 180 date.fromtimestamp(stamp) == local.date())
+1648 178 print(datetime.fromtimestamp(stamp) == local, local.astimezone().timestamp() == stamp,
+f 1580 1649 172 clocks
+1652 3 from datetime import (MAXYEAR, MINYEAR, UTC, date, datetime, time, timedelta, timezone,
+1658 183 deltas()
+1659 184 dates()
+1660 185 times()
+1661 186 datetimes()
+1662 187 aware()
+1663 188 parse_datetimes()
+1664 189 clocks()
+f 1653 1665 1 <module>
+1669 3 from datetime import (MAXYEAR, MINYEAR, UTC, date, datetime, time, timedelta, timezone,

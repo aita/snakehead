@@ -10,4 +10,4 @@ def loose(n: Any) -> Any: may raise TypeError, AttributeError, ValueError, Index
 def others(n: int) -> list[list[int]]: may raise KeyboardInterrupt, IndexError, TypeError, RecursionError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface e3e81848310024f27c40f390724c2992
+cpp-interface 5a4df0739f2119c881dbdc6e44cda3e4

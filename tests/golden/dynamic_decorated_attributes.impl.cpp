@@ -462,10 +462,10 @@ Any lambda_closure_0::operator()()
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 40, Any);  SNK_ROOTS((Any) f_1);
+    SNK_DEF("<lambda>", 40, Any);
 
     // L40: f()()
-    Any f_1 = dynamic_decorated_attributes::f();  SNK_KEEP(f_1); SNK_CHECK_GC(40);
+    Any f_1 = dynamic_decorated_attributes::f();  SNK_CHECK(40); SNK_GC_WITH(f_1);
     Any tmp_1 = py::dyn::call(f_1, {});  SNK_CHECK(40);
     return tmp_1;
 }

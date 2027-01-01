@@ -185,24 +185,296 @@ void snk_h_top()
             py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_ZuSSLMethodZd_ZuZumembers_Zu,
             false);
+    py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS,
+            false);
+    py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1,
+            false);
+    py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1_1,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1_1,
+            false);
+    py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1_2,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1_2,
+            false);
+    py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS_CLIENT,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS_CLIENT,
+            false);
+    py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS_SERVER,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS_SERVER,
+            false);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_ZuZumembers_Zu,
             py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_TLSVersionZd_ZuZumembers_Zu,
+            false);
+    py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_MINIMUM_SUPPORTED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_TLSVersionZd_MINIMUM_SUPPORTED,
+            false);
+    py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_SSLv3,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_TLSVersionZd_SSLv3, false);
+    py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_TLSVersionZd_TLSv1, false);
+    py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1_1,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_TLSVersionZd_TLSv1_1, false);
+    py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1_2,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_TLSVersionZd_TLSv1_2, false);
+    py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1_3,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_TLSVersionZd_TLSv1_3, false);
+    py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_MAXIMUM_SUPPORTED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_TLSVersionZd_MAXIMUM_SUPPORTED,
             false);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_VerifyModeZd_ZuZumembers_Zu,
             py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_VerifyModeZd_ZuZumembers_Zu,
             false);
+    py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_VerifyModeZd_CERT_NONE,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_VerifyModeZd_CERT_NONE, false);
+    py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_VerifyModeZd_CERT_OPTIONAL,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_VerifyModeZd_CERT_OPTIONAL,
+            false);
+    py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_VerifyModeZd_CERT_REQUIRED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_VerifyModeZd_CERT_REQUIRED,
+            false);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_ZuZumembers_Zu,
             py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_SSLErrorNumberZd_ZuZumembers_Zu,
             false);
+    py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_SSL,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_SSLErrorNumberZd_SSL_ERROR_SSL,
+            false);
+    py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_READ,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_READ,
+            false);
+    py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_WRITE,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_WRITE,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_X509_LOOKUP,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_X509_LOOKUP,
+            false);
+    py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_SYSCALL,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_SSLErrorNumberZd_SSL_ERROR_SYSCALL, false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_ZZERO_RETURN,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_SSLErrorNumberZd_SSL_ERROR_ZZERO_RETURN,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_CONNECT,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_CONNECT,
+            false);
+    py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_EOF,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_SSLErrorNumberZd_SSL_ERROR_EOF,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_INVALID_ERROR_CODE,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_SSLErrorNumberZd_SSL_ERROR_INVALID_ERROR_CODE,
+            false);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_PurposeZd_ZuZumembers_Zu,
             py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_PurposeZd_ZuZumembers_Zu, false);
+    py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_PurposeZd_SERVER_AUTH,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_PurposeZd_SERVER_AUTH, false);
+    py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_PurposeZd_CLIENT_AUTH,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_PurposeZd_CLIENT_AUTH, false);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ZuZumembers_Zu,
             py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ZuZumembers_Zu,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CLOSE_NOTIFY,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CLOSE_NOTIFY,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNEXPECTED_MESSAGE,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNEXPECTED_MESSAGE,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_RECORD_MAC,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_RECORD_MAC,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_RECORD_OVERFLOW,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_RECORD_OVERFLOW,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECOMPRESSION_FAILURE,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECOMPRESSION_FAILURE,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_HANDSHAKE_FAILURE,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_HANDSHAKE_FAILURE,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNSUPPORTED_CERTIFICATE,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNSUPPORTED_CERTIFICATE,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_REVOKED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_REVOKED,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_EXPIRED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_EXPIRED,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_UNKNOWN,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_UNKNOWN,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_ILLEGAL_PARAMETER,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_ILLEGAL_PARAMETER,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNKNOWN_CA,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNKNOWN_CA,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_ACCESS_DENIED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_ACCESS_DENIED,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECODE_ERROR,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECODE_ERROR,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECRYPT_ERROR,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECRYPT_ERROR,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_PROTOCOL_VERSION,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_PROTOCOL_VERSION,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_INSUFFICIENT_SECURITY,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_INSUFFICIENT_SECURITY,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_INTERNAL_ERROR,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_INTERNAL_ERROR,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_USER_CANCELLED,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_USER_CANCELLED,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_NO_RENEGOTIATION,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_NO_RENEGOTIATION,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNSUPPORTED_EXTENSION,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNSUPPORTED_EXTENSION,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_UNOBTAINABLE,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_UNOBTAINABLE,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNRECOGNIZZED_NAME,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNRECOGNIZZED_NAME,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE_STATUS_RESPONSE,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE_STATUS_RESPONSE,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE_HASH_VALUE,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE_HASH_VALUE,
+            false);
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNKNOWN_PSK_IDENTITY,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(
+            _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNKNOWN_PSK_IDENTITY,
             false);
 
     // L32:
@@ -219,253 +491,159 @@ void snk_h_top()
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_ZuSSLMethodZd_ZuZumembers_Zu,
             true);
             SNK_ROOTS_GROUPS((tmp_1, (SSLMethod_*) self_1, (Any) _dyncls_SSLMethod_members_1,
-                    (SSLMethod_*) _sslmethod_1, (Any) tmp_2, (Any) _add_1, (SSLMethod_*) tmp_3,
-                    (SSLMethod_*) self_2, (Any) _dyncls_SSLMethod_members_2,
-                    (SSLMethod_*) _sslmethod_2, (Any) tmp_4, (Any) _add_2, (SSLMethod_*) tmp_5,
-                    (SSLMethod_*) self_3, (Any) _dyncls_SSLMethod_members_3,
-                    (SSLMethod_*) _sslmethod_3, (Any) tmp_6, (Any) _add_3, (SSLMethod_*) tmp_7,
-                    (SSLMethod_*) self_4, (Any) _dyncls_SSLMethod_members_4,
-                    (SSLMethod_*) _sslmethod_4, (Any) tmp_8, (Any) _add_4, (SSLMethod_*) tmp_9,
-                    (SSLMethod_*) self_5, (Any) _dyncls_SSLMethod_members_5,
-                    (SSLMethod_*) _sslmethod_5, (Any) tmp_10, (Any) _add_5, (SSLMethod_*) tmp_11,
-                    (SSLMethod_*) self_6, (Any) _dyncls_SSLMethod_members_6,
-                    (SSLMethod_*) _sslmethod_6, (Any) tmp_12, (Any) _add_6, (SSLMethod_*) tmp_13,
-                    (Any) tmp_14, (TLSVersion*) self_7, (Any) _dyncls_TLSVersion_members_1,
-                    (TLSVersion*) tlsversion_1, (Any) tmp_15, (Any) _add_7, (TLSVersion*) tmp_16,
-                    (TLSVersion*) self_8, (Any) _dyncls_TLSVersion_members_2,
-                    (TLSVersion*) tlsversion_2, (Any) tmp_17, (Any) _add_8, (TLSVersion*) tmp_18,
-                    (TLSVersion*) self_9, (Any) _dyncls_TLSVersion_members_3,
-                    (TLSVersion*) tlsversion_3, (Any) tmp_19, (Any) _add_9, (TLSVersion*) tmp_20,
-                    (TLSVersion*) self_10, (Any) _dyncls_TLSVersion_members_4,
-                    (TLSVersion*) tlsversion_4, (Any) tmp_21, (Any) _add_10, (TLSVersion*) tmp_22,
-                    (TLSVersion*) self_11, (Any) _dyncls_TLSVersion_members_5),
-                    ((TLSVersion*) tlsversion_5, (Any) tmp_23, (Any) _add_11, (TLSVersion*) tmp_24,
-                    (TLSVersion*) self_12, (Any) _dyncls_TLSVersion_members_6,
-                    (TLSVersion*) tlsversion_6, (Any) tmp_25, (Any) _add_12, (TLSVersion*) tmp_26,
-                    (TLSVersion*) self_13, (Any) _dyncls_TLSVersion_members_7,
-                    (TLSVersion*) tlsversion_7, (Any) tmp_27, (Any) _add_13, (TLSVersion*) tmp_28,
-                    (Any) tmp_29, (VerifyMode*) self_14, (Any) _dyncls_VerifyMode_members_1,
-                    (VerifyMode*) verifymode_1, (Any) tmp_30, (Any) _add_14, (VerifyMode*) tmp_31,
-                    (VerifyMode*) self_15, (Any) _dyncls_VerifyMode_members_2,
-                    (VerifyMode*) verifymode_2, (Any) tmp_32, (Any) _add_15, (VerifyMode*) tmp_33,
-                    (VerifyMode*) self_16, (Any) _dyncls_VerifyMode_members_3,
-                    (VerifyMode*) verifymode_3, (Any) tmp_34, (Any) _add_16, (VerifyMode*) tmp_35,
-                    (Any) tmp_36, (SSLErrorNumber*) self_17, (Any) _dyncls_SSLErrorNumber_members_1,
-                    (SSLErrorNumber*) sslerrornumber_1, (Any) tmp_37, (Any) _add_17,
-                    (SSLErrorNumber*) tmp_38, (SSLErrorNumber*) self_18,
-                    (Any) _dyncls_SSLErrorNumber_members_2, (SSLErrorNumber*) sslerrornumber_2,
-                    (Any) tmp_39, (Any) _add_18, (SSLErrorNumber*) tmp_40,
+                    (SSLMethod_*) _sslmethod_1, (Any) tmp_2, (Any) _add_1, (SSLMethod_*) self_2,
+                    (Any) _dyncls_SSLMethod_members_2, (SSLMethod_*) _sslmethod_2, (Any) tmp_3,
+                    (Any) _add_2, (SSLMethod_*) self_3, (Any) _dyncls_SSLMethod_members_3,
+                    (SSLMethod_*) _sslmethod_3, (Any) tmp_4, (Any) _add_3, (SSLMethod_*) self_4,
+                    (Any) _dyncls_SSLMethod_members_4, (SSLMethod_*) _sslmethod_4, (Any) tmp_5,
+                    (Any) _add_4, (SSLMethod_*) self_5, (Any) _dyncls_SSLMethod_members_5,
+                    (SSLMethod_*) _sslmethod_5, (Any) tmp_6, (Any) _add_5, (SSLMethod_*) self_6,
+                    (Any) _dyncls_SSLMethod_members_6, (SSLMethod_*) _sslmethod_6, (Any) tmp_7,
+                    (Any) _add_6, (Any) tmp_8, (TLSVersion*) self_7,
+                    (Any) _dyncls_TLSVersion_members_1, (TLSVersion*) tlsversion_1, (Any) tmp_9,
+                    (Any) _add_7, (TLSVersion*) self_8, (Any) _dyncls_TLSVersion_members_2,
+                    (TLSVersion*) tlsversion_2, (Any) tmp_10, (Any) _add_8, (TLSVersion*) self_9,
+                    (Any) _dyncls_TLSVersion_members_3, (TLSVersion*) tlsversion_3, (Any) tmp_11,
+                    (Any) _add_9, (TLSVersion*) self_10, (Any) _dyncls_TLSVersion_members_4,
+                    (TLSVersion*) tlsversion_4, (Any) tmp_12, (Any) _add_10, (TLSVersion*) self_11,
+                    (Any) _dyncls_TLSVersion_members_5, (TLSVersion*) tlsversion_5, (Any) tmp_13,
+                    (Any) _add_11, (TLSVersion*) self_12, (Any) _dyncls_TLSVersion_members_6,
+                    (TLSVersion*) tlsversion_6, (Any) tmp_14, (Any) _add_12, (TLSVersion*) self_13,
+                    (Any) _dyncls_TLSVersion_members_7),
+                    ((TLSVersion*) tlsversion_7, (Any) tmp_15, (Any) _add_13, (Any) tmp_16,
+                    (VerifyMode*) self_14, (Any) _dyncls_VerifyMode_members_1,
+                    (VerifyMode*) verifymode_1, (Any) tmp_17, (Any) _add_14, (VerifyMode*) self_15,
+                    (Any) _dyncls_VerifyMode_members_2, (VerifyMode*) verifymode_2, (Any) tmp_18,
+                    (Any) _add_15, (VerifyMode*) self_16, (Any) _dyncls_VerifyMode_members_3,
+                    (VerifyMode*) verifymode_3, (Any) tmp_19, (Any) _add_16, (Any) tmp_20,
+                    (SSLErrorNumber*) self_17, (Any) _dyncls_SSLErrorNumber_members_1,
+                    (SSLErrorNumber*) sslerrornumber_1, (Any) tmp_21, (Any) _add_17,
+                    (SSLErrorNumber*) self_18, (Any) _dyncls_SSLErrorNumber_members_2,
+                    (SSLErrorNumber*) sslerrornumber_2, (Any) tmp_22, (Any) _add_18,
                     (SSLErrorNumber*) self_19, (Any) _dyncls_SSLErrorNumber_members_3,
-                    (SSLErrorNumber*) sslerrornumber_3, (Any) tmp_41, (Any) _add_19,
-                    (SSLErrorNumber*) tmp_42, (SSLErrorNumber*) self_20,
-                    (Any) _dyncls_SSLErrorNumber_members_4, (SSLErrorNumber*) sslerrornumber_4,
-                    (Any) tmp_43, (Any) _add_20, (SSLErrorNumber*) tmp_44,
+                    (SSLErrorNumber*) sslerrornumber_3, (Any) tmp_23, (Any) _add_19,
+                    (SSLErrorNumber*) self_20, (Any) _dyncls_SSLErrorNumber_members_4,
+                    (SSLErrorNumber*) sslerrornumber_4, (Any) tmp_24, (Any) _add_20,
                     (SSLErrorNumber*) self_21, (Any) _dyncls_SSLErrorNumber_members_5,
-                    (SSLErrorNumber*) sslerrornumber_5, (Any) tmp_45),
-                    ((Any) _add_21, (SSLErrorNumber*) tmp_46, (SSLErrorNumber*) self_22,
-                    (Any) _dyncls_SSLErrorNumber_members_6, (SSLErrorNumber*) sslerrornumber_6,
-                    (Any) tmp_47, (Any) _add_22, (SSLErrorNumber*) tmp_48,
+                    (SSLErrorNumber*) sslerrornumber_5, (Any) tmp_25, (Any) _add_21,
+                    (SSLErrorNumber*) self_22, (Any) _dyncls_SSLErrorNumber_members_6,
+                    (SSLErrorNumber*) sslerrornumber_6, (Any) tmp_26, (Any) _add_22,
                     (SSLErrorNumber*) self_23, (Any) _dyncls_SSLErrorNumber_members_7,
-                    (SSLErrorNumber*) sslerrornumber_7, (Any) tmp_49, (Any) _add_23,
-                    (SSLErrorNumber*) tmp_50, (SSLErrorNumber*) self_24,
-                    (Any) _dyncls_SSLErrorNumber_members_8, (SSLErrorNumber*) sslerrornumber_8,
-                    (Any) tmp_51, (Any) _add_24, (SSLErrorNumber*) tmp_52,
+                    (SSLErrorNumber*) sslerrornumber_7, (Any) tmp_27, (Any) _add_23,
+                    (SSLErrorNumber*) self_24, (Any) _dyncls_SSLErrorNumber_members_8,
+                    (SSLErrorNumber*) sslerrornumber_8, (Any) tmp_28, (Any) _add_24,
                     (SSLErrorNumber*) self_25, (Any) _dyncls_SSLErrorNumber_members_9,
-                    (SSLErrorNumber*) sslerrornumber_9, (Any) tmp_53, (Any) _add_25,
-                    (SSLErrorNumber*) tmp_54, (Any) tmp_55, (Purpose*) self_26,
-                    (Any) _dyncls_Purpose_members_1, (Purpose*) purpose_1, (Any) tmp_56,
-                    (Any) _add_26, (Purpose*) tmp_57, (Purpose*) self_27,
-                    (Any) _dyncls_Purpose_members_2, (Purpose*) purpose_2, (Any) tmp_58,
-                    (Any) _add_27, (Purpose*) tmp_59, (Any) tmp_60, (AlertDescription*) self_28,
-                    (Any) _dyncls_AlertDescription_members_1,
-                    (AlertDescription*) alertdescription_1, (Any) tmp_61, (Any) _add_28,
-                    (AlertDescription*) tmp_62, (AlertDescription*) self_29,
-                    (Any) _dyncls_AlertDescription_members_2,
-                    (AlertDescription*) alertdescription_2, (Any) tmp_63, (Any) _add_29,
-                    (AlertDescription*) tmp_64, (AlertDescription*) self_30,
-                    (Any) _dyncls_AlertDescription_members_3,
-                    (AlertDescription*) alertdescription_3, (Any) tmp_65, (Any) _add_30,
-                    (AlertDescription*) tmp_66, (AlertDescription*) self_31,
-                    (Any) _dyncls_AlertDescription_members_4,
-                    (AlertDescription*) alertdescription_4, (Any) tmp_67, (Any) _add_31,
-                    (AlertDescription*) tmp_68),
-                    ((AlertDescription*) self_32, (Any) _dyncls_AlertDescription_members_5,
-                    (AlertDescription*) alertdescription_5, (Any) tmp_69, (Any) _add_32,
-                    (AlertDescription*) tmp_70, (AlertDescription*) self_33,
-                    (Any) _dyncls_AlertDescription_members_6,
-                    (AlertDescription*) alertdescription_6, (Any) tmp_71, (Any) _add_33,
-                    (AlertDescription*) tmp_72, (AlertDescription*) self_34,
-                    (Any) _dyncls_AlertDescription_members_7,
-                    (AlertDescription*) alertdescription_7, (Any) tmp_73, (Any) _add_34,
-                    (AlertDescription*) tmp_74, (AlertDescription*) self_35,
-                    (Any) _dyncls_AlertDescription_members_8,
-                    (AlertDescription*) alertdescription_8, (Any) tmp_75, (Any) _add_35,
-                    (AlertDescription*) tmp_76, (AlertDescription*) self_36,
-                    (Any) _dyncls_AlertDescription_members_9,
-                    (AlertDescription*) alertdescription_9, (Any) tmp_77, (Any) _add_36,
-                    (AlertDescription*) tmp_78, (AlertDescription*) self_37,
-                    (Any) _dyncls_AlertDescription_members_10,
-                    (AlertDescription*) alertdescription_10, (Any) tmp_79, (Any) _add_37,
-                    (AlertDescription*) tmp_80, (AlertDescription*) self_38,
-                    (Any) _dyncls_AlertDescription_members_11,
-                    (AlertDescription*) alertdescription_11, (Any) tmp_81, (Any) _add_38,
-                    (AlertDescription*) tmp_82, (AlertDescription*) self_39,
-                    (Any) _dyncls_AlertDescription_members_12,
-                    (AlertDescription*) alertdescription_12, (Any) tmp_83, (Any) _add_39,
-                    (AlertDescription*) tmp_84, (AlertDescription*) self_40,
-                    (Any) _dyncls_AlertDescription_members_13,
-                    (AlertDescription*) alertdescription_13, (Any) tmp_85, (Any) _add_40,
-                    (AlertDescription*) tmp_86, (AlertDescription*) self_41,
-                    (Any) _dyncls_AlertDescription_members_14,
-                    (AlertDescription*) alertdescription_14, (Any) tmp_87, (Any) _add_41,
-                    (AlertDescription*) tmp_88, (AlertDescription*) self_42,
-                    (Any) _dyncls_AlertDescription_members_15,
-                    (AlertDescription*) alertdescription_15, (Any) tmp_89),
-                    ((Any) _add_42, (AlertDescription*) tmp_90, (AlertDescription*) self_43,
-                    (Any) _dyncls_AlertDescription_members_16,
-                    (AlertDescription*) alertdescription_16, (Any) tmp_91, (Any) _add_43,
-                    (AlertDescription*) tmp_92, (AlertDescription*) self_44,
-                    (Any) _dyncls_AlertDescription_members_17,
-                    (AlertDescription*) alertdescription_17, (Any) tmp_93, (Any) _add_44,
-                    (AlertDescription*) tmp_94, (AlertDescription*) self_45,
-                    (Any) _dyncls_AlertDescription_members_18,
-                    (AlertDescription*) alertdescription_18, (Any) tmp_95, (Any) _add_45,
-                    (AlertDescription*) tmp_96, (AlertDescription*) self_46,
-                    (Any) _dyncls_AlertDescription_members_19,
-                    (AlertDescription*) alertdescription_19, (Any) tmp_97, (Any) _add_46,
-                    (AlertDescription*) tmp_98, (AlertDescription*) self_47,
-                    (Any) _dyncls_AlertDescription_members_20,
-                    (AlertDescription*) alertdescription_20, (Any) tmp_99, (Any) _add_47,
-                    (AlertDescription*) tmp_100, (AlertDescription*) self_48,
-                    (Any) _dyncls_AlertDescription_members_21,
-                    (AlertDescription*) alertdescription_21, (Any) tmp_101, (Any) _add_48,
-                    (AlertDescription*) tmp_102, (AlertDescription*) self_49,
-                    (Any) _dyncls_AlertDescription_members_22,
-                    (AlertDescription*) alertdescription_22, (Any) tmp_103, (Any) _add_49,
-                    (AlertDescription*) tmp_104, (AlertDescription*) self_50,
-                    (Any) _dyncls_AlertDescription_members_23,
-                    (AlertDescription*) alertdescription_23, (Any) tmp_105, (Any) _add_50,
-                    (AlertDescription*) tmp_106, (AlertDescription*) self_51,
-                    (Any) _dyncls_AlertDescription_members_24,
-                    (AlertDescription*) alertdescription_24, (Any) tmp_107, (Any) _add_51,
-                    (AlertDescription*) tmp_108, (AlertDescription*) self_52,
-                    (Any) _dyncls_AlertDescription_members_25,
-                    (AlertDescription*) alertdescription_25, (Any) tmp_109, (Any) _add_52,
-                    (AlertDescription*) tmp_110, (AlertDescription*) self_53,
-                    (Any) _dyncls_AlertDescription_members_26),
-                    ((AlertDescription*) alertdescription_26, (Any) tmp_111, (Any) _add_53,
-                    (AlertDescription*) tmp_112, (AlertDescription*) self_54,
-                    (Any) _dyncls_AlertDescription_members_27,
-                    (AlertDescription*) alertdescription_27, (Any) tmp_113, (Any) _add_54,
-                    (AlertDescription*) tmp_114, (Any) snk_u, (Any) snk_u_1,
-                    (SSLMethod_*) _dyncls_SSLMethod_PROTOCOL_TLS_1, (Any) tmp_115,
-                    (SSLMethod_*) _dyncls_SSLMethod_PROTOCOL_TLSv1_1, (Any) tmp_116,
-                    (SSLMethod_*) _dyncls_SSLMethod_PROTOCOL_TLSv1_1_1, (Any) tmp_117,
-                    (SSLMethod_*) _dyncls_SSLMethod_PROTOCOL_TLSv1_2_1, (Any) tmp_118,
-                    (SSLMethod_*) _dyncls_SSLMethod_PROTOCOL_TLS_CLIENT_1, (Any) tmp_119,
-                    (SSLMethod_*) _dyncls_SSLMethod_PROTOCOL_TLS_SERVER_1, (Any) tmp_120,
-                    (Any) snk_u_2, (Any) snk_u_3, (Any) snk_u_4,
-                    (TLSVersion*) _dyncls_TLSVersion_MINIMUM_SUPPORTED_1, (Any) tmp_121,
-                    (TLSVersion*) _dyncls_TLSVersion_SSLv3_1, (Any) tmp_122,
-                    (TLSVersion*) _dyncls_TLSVersion_TLSv1_1, (Any) tmp_123,
-                    (TLSVersion*) _dyncls_TLSVersion_TLSv1_1_1, (Any) tmp_124,
-                    (TLSVersion*) _dyncls_TLSVersion_TLSv1_2_1, (Any) tmp_125,
-                    (TLSVersion*) _dyncls_TLSVersion_TLSv1_3_1, (Any) tmp_126,
-                    (TLSVersion*) _dyncls_TLSVersion_MAXIMUM_SUPPORTED_1, (Any) tmp_127,
-                    (Any) snk_u_5, (Any) snk_u_6, (Any) snk_u_7,
-                    (VerifyMode*) _dyncls_VerifyMode_CERT_NONE_1, (Any) tmp_128,
-                    (VerifyMode*) _dyncls_VerifyMode_CERT_OPTIONAL_1, (Any) tmp_129,
-                    (VerifyMode*) _dyncls_VerifyMode_CERT_REQUIRED_1, (Any) tmp_130, (Any) snk_u_8,
-                    (Any) snk_u_9, (Any) snk_u_10,
-                    (SSLErrorNumber*) _dyncls_SSLErrorNumber_SSL_ERROR_SSL_1, (Any) tmp_131,
-                    (SSLErrorNumber*) _dyncls_SSLErrorNumber_SSL_ERROR_WANT_READ_1, (Any) tmp_132,
-                    (SSLErrorNumber*) _dyncls_SSLErrorNumber_SSL_ERROR_WANT_WRITE_1, (Any) tmp_133,
-                    (SSLErrorNumber*) _dyncls_SSLErrorNumber_SSL_ERROR_WANT_X509_LOOKUP_1,
-                    (Any) tmp_134, (SSLErrorNumber*) _dyncls_SSLErrorNumber_SSL_ERROR_SYSCALL_1,
-                    (Any) tmp_135,
-                    (SSLErrorNumber*) _dyncls_SSLErrorNumber_SSL_ERROR_ZERO_RETURN_1),
-                    ((Any) tmp_136,
-                    (SSLErrorNumber*) _dyncls_SSLErrorNumber_SSL_ERROR_WANT_CONNECT_1,
-                    (Any) tmp_137, (SSLErrorNumber*) _dyncls_SSLErrorNumber_SSL_ERROR_EOF_1,
-                    (Any) tmp_138,
-                    (SSLErrorNumber*) _dyncls_SSLErrorNumber_SSL_ERROR_INVALID_ERROR_CODE_1,
-                    (Any) tmp_139, (Any) snk_u_11, (Any) snk_u_12, (Any) snk_u_13,
-                    (Purpose*) _dyncls_Purpose_SERVER_AUTH_1, (Any) tmp_140,
-                    (Purpose*) _dyncls_Purpose_CLIENT_AUTH_1, (Any) tmp_141, (Any) snk_u_14,
-                    (Any) snk_u_15, (Any) snk_u_16,
-                    (AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_CLOSE_NOTIFY_1,
-                    (Any) tmp_142,
+                    (SSLErrorNumber*) sslerrornumber_9, (Any) tmp_29),
+                    ((Any) _add_25, (Any) tmp_30, (Purpose*) self_26,
+                    (Any) _dyncls_Purpose_members_1, (Purpose*) purpose_1, (Any) tmp_31,
+                    (Any) _add_26, (Purpose*) self_27, (Any) _dyncls_Purpose_members_2,
+                    (Purpose*) purpose_2, (Any) tmp_32, (Any) _add_27, (Any) tmp_33,
+                    (AlertDescription*) self_28, (Any) _dyncls_AlertDescription_members_1,
+                    (AlertDescription*) alertdescription_1, (Any) tmp_34, (Any) _add_28,
+                    (AlertDescription*) self_29, (Any) _dyncls_AlertDescription_members_2,
+                    (AlertDescription*) alertdescription_2, (Any) tmp_35, (Any) _add_29,
+                    (AlertDescription*) self_30, (Any) _dyncls_AlertDescription_members_3,
+                    (AlertDescription*) alertdescription_3, (Any) tmp_36, (Any) _add_30,
+                    (AlertDescription*) self_31, (Any) _dyncls_AlertDescription_members_4,
+                    (AlertDescription*) alertdescription_4, (Any) tmp_37, (Any) _add_31,
+                    (AlertDescription*) self_32, (Any) _dyncls_AlertDescription_members_5,
+                    (AlertDescription*) alertdescription_5, (Any) tmp_38, (Any) _add_32,
+                    (AlertDescription*) self_33, (Any) _dyncls_AlertDescription_members_6,
+                    (AlertDescription*) alertdescription_6, (Any) tmp_39, (Any) _add_33,
+                    (AlertDescription*) self_34, (Any) _dyncls_AlertDescription_members_7,
+                    (AlertDescription*) alertdescription_7, (Any) tmp_40, (Any) _add_34,
+                    (AlertDescription*) self_35, (Any) _dyncls_AlertDescription_members_8,
+                    (AlertDescription*) alertdescription_8, (Any) tmp_41, (Any) _add_35,
+                    (AlertDescription*) self_36, (Any) _dyncls_AlertDescription_members_9,
+                    (AlertDescription*) alertdescription_9, (Any) tmp_42, (Any) _add_36,
+                    (AlertDescription*) self_37, (Any) _dyncls_AlertDescription_members_10,
+                    (AlertDescription*) alertdescription_10, (Any) tmp_43, (Any) _add_37,
+                    (AlertDescription*) self_38),
+                    ((Any) _dyncls_AlertDescription_members_11,
+                    (AlertDescription*) alertdescription_11, (Any) tmp_44, (Any) _add_38,
+                    (AlertDescription*) self_39, (Any) _dyncls_AlertDescription_members_12,
+                    (AlertDescription*) alertdescription_12, (Any) tmp_45, (Any) _add_39,
+                    (AlertDescription*) self_40, (Any) _dyncls_AlertDescription_members_13,
+                    (AlertDescription*) alertdescription_13, (Any) tmp_46, (Any) _add_40,
+                    (AlertDescription*) self_41, (Any) _dyncls_AlertDescription_members_14,
+                    (AlertDescription*) alertdescription_14, (Any) tmp_47, (Any) _add_41,
+                    (AlertDescription*) self_42, (Any) _dyncls_AlertDescription_members_15,
+                    (AlertDescription*) alertdescription_15, (Any) tmp_48, (Any) _add_42,
+                    (AlertDescription*) self_43, (Any) _dyncls_AlertDescription_members_16,
+                    (AlertDescription*) alertdescription_16, (Any) tmp_49, (Any) _add_43,
+                    (AlertDescription*) self_44, (Any) _dyncls_AlertDescription_members_17,
+                    (AlertDescription*) alertdescription_17, (Any) tmp_50, (Any) _add_44,
+                    (AlertDescription*) self_45, (Any) _dyncls_AlertDescription_members_18,
+                    (AlertDescription*) alertdescription_18, (Any) tmp_51, (Any) _add_45,
+                    (AlertDescription*) self_46, (Any) _dyncls_AlertDescription_members_19,
+                    (AlertDescription*) alertdescription_19, (Any) tmp_52, (Any) _add_46,
+                    (AlertDescription*) self_47, (Any) _dyncls_AlertDescription_members_20,
+                    (AlertDescription*) alertdescription_20, (Any) tmp_53, (Any) _add_47,
+                    (AlertDescription*) self_48, (Any) _dyncls_AlertDescription_members_21,
+                    (AlertDescription*) alertdescription_21, (Any) tmp_54, (Any) _add_48,
+                    (AlertDescription*) self_49, (Any) _dyncls_AlertDescription_members_22,
+                    (AlertDescription*) alertdescription_22, (Any) tmp_55, (Any) _add_49,
+                    (AlertDescription*) self_50, (Any) _dyncls_AlertDescription_members_23,
+                    (AlertDescription*) alertdescription_23, (Any) tmp_56, (Any) _add_50),
+                    ((AlertDescription*) self_51, (Any) _dyncls_AlertDescription_members_24,
+                    (AlertDescription*) alertdescription_24, (Any) tmp_57, (Any) _add_51,
+                    (AlertDescription*) self_52, (Any) _dyncls_AlertDescription_members_25,
+                    (AlertDescription*) alertdescription_25, (Any) tmp_58, (Any) _add_52,
+                    (AlertDescription*) self_53, (Any) _dyncls_AlertDescription_members_26,
+                    (AlertDescription*) alertdescription_26, (Any) tmp_59, (Any) _add_53,
+                    (AlertDescription*) self_54, (Any) _dyncls_AlertDescription_members_27,
+                    (AlertDescription*) alertdescription_27, (Any) tmp_60, (Any) _add_54,
+                    (Any) snk_u, (Any) snk_u_1, (Any) _dyncls_SSLMethod_PROTOCOL_TLS_1,
+                    (Any) _dyncls_SSLMethod_PROTOCOL_TLSv1_1,
+                    (Any) _dyncls_SSLMethod_PROTOCOL_TLSv1_1_1,
+                    (Any) _dyncls_SSLMethod_PROTOCOL_TLSv1_2_1,
+                    (Any) _dyncls_SSLMethod_PROTOCOL_TLS_CLIENT_1,
+                    (Any) _dyncls_SSLMethod_PROTOCOL_TLS_SERVER_1, (Any) snk_u_2, (Any) snk_u_3,
+                    (Any) _dyncls_TLSVersion_MINIMUM_SUPPORTED_1, (Any) _dyncls_TLSVersion_SSLv3_1,
+                    (Any) _dyncls_TLSVersion_TLSv1_1, (Any) _dyncls_TLSVersion_TLSv1_1_1,
+                    (Any) _dyncls_TLSVersion_TLSv1_2_1, (Any) _dyncls_TLSVersion_TLSv1_3_1,
+                    (Any) _dyncls_TLSVersion_MAXIMUM_SUPPORTED_1, (Any) snk_u_4, (Any) snk_u_5,
+                    (Any) _dyncls_VerifyMode_CERT_NONE_1, (Any) _dyncls_VerifyMode_CERT_OPTIONAL_1,
+                    (Any) _dyncls_VerifyMode_CERT_REQUIRED_1, (Any) snk_u_6, (Any) snk_u_7,
+                    (Any) _dyncls_SSLErrorNumber_SSL_ERROR_SSL_1,
+                    (Any) _dyncls_SSLErrorNumber_SSL_ERROR_WANT_READ_1,
+                    (Any) _dyncls_SSLErrorNumber_SSL_ERROR_WANT_WRITE_1,
+                    (Any) _dyncls_SSLErrorNumber_SSL_ERROR_WANT_X509_LOOKUP_1,
+                    (Any) _dyncls_SSLErrorNumber_SSL_ERROR_SYSCALL_1,
+                    (Any) _dyncls_SSLErrorNumber_SSL_ERROR_ZERO_RETURN_1,
+                    (Any) _dyncls_SSLErrorNumber_SSL_ERROR_WANT_CONNECT_1,
+                    (Any) _dyncls_SSLErrorNumber_SSL_ERROR_EOF_1,
+                    (Any) _dyncls_SSLErrorNumber_SSL_ERROR_INVALID_ERROR_CODE_1, (Any) snk_u_8,
+                    (Any) snk_u_9, (Any) _dyncls_Purpose_SERVER_AUTH_1,
+                    (Any) _dyncls_Purpose_CLIENT_AUTH_1, (Any) snk_u_10, (Any) snk_u_11,
+                    (Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_CLOSE_NOTIFY_1,
+                    (Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_UNEXPECTED_MESSAGE_1,
+                    (Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_RECORD_MAC_1,
+                    (Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_RECORD_OVERFLOW_1,
+                    (Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_DECOMPRESSION_FAILURE_1),
+                    ((Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_HANDSHAKE_FAILURE_1,
+                    (Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_CERTIFICATE_1,
+                    (Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_UNSUPPORTED_CERTIFICATE_1,
+                    (Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_REVOKED_1,
+                    (Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_EXPIRED_1,
+                    (Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_UNKNOWN_1,
+                    (Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_ILLEGAL_PARAMETER_1,
+                    (Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_UNKNOWN_CA_1,
+                    (Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_ACCESS_DENIED_1,
+                    (Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_DECODE_ERROR_1,
+                    (Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_DECRYPT_ERROR_1,
+                    (Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_PROTOCOL_VERSION_1,
+                    (Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_INSUFFICIENT_SECURITY_1,
+                    (Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_INTERNAL_ERROR_1,
+                    (Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_USER_CANCELLED_1,
+                    (Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_NO_RENEGOTIATION_1,
+                    (Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_UNSUPPORTED_EXTENSION_1,
+                    (Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_UNOBTAINABLE_1,
+                    (Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_UNRECOGNIZED_NAME_1,
                     (
-                    AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_UNEXPECTED_MESSAGE_1,
-                    (Any) tmp_143,
-                    (AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_RECORD_MAC_1,
-                    (Any) tmp_144,
-                    (
-                    AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_RECORD_OVERFLOW_1,
-                    (Any) tmp_145,
-                    (
-                    AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_DECOMPRESSION_FAILURE_1,
-                    (Any) tmp_146,
-                    (
-                    AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_HANDSHAKE_FAILURE_1,
-                    (Any) tmp_147,
-                    (
-                    AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_CERTIFICATE_1,
-                    (Any) tmp_148,
-                    (
-                    AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_UNSUPPORTED_CERTIFICATE_1,
-                    (Any) tmp_149,
-                    (
-                    AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_REVOKED_1,
-                    (Any) tmp_150,
-                    (
-                    AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_EXPIRED_1,
-                    (Any) tmp_151,
-                    (
-                    AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_UNKNOWN_1,
-                    (Any) tmp_152,
-                    (
-                    AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_ILLEGAL_PARAMETER_1,
-                    (Any) tmp_153,
-                    (AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_UNKNOWN_CA_1,
-                    (Any) tmp_154,
-                    (AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_ACCESS_DENIED_1,
-                    (Any) tmp_155,
-                    (AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_DECODE_ERROR_1,
-                    (Any) tmp_156,
-                    (AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_DECRYPT_ERROR_1,
-                    (Any) tmp_157,
-                    (
-                    AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_PROTOCOL_VERSION_1,
-                    (Any) tmp_158,
-                    (
-                    AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_INSUFFICIENT_SECURITY_1,
-                    (Any) tmp_159,
-                    (AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_INTERNAL_ERROR_1,
-                    (Any) tmp_160,
-                    (AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_USER_CANCELLED_1,
-                    (Any) tmp_161,
-                    (
-                    AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_NO_RENEGOTIATION_1,
-                    (Any) tmp_162,
-                    (
-                    AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_UNSUPPORTED_EXTENSION_1,
-                    (Any) tmp_163,
-                    (
-                    AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_UNOBTAINABLE_1,
-                    (Any) tmp_164,
-                    (
-                    AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_UNRECOGNIZED_NAME_1),
-                    ((Any) tmp_165,
-                    (
-                    AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_CERTIFICATE_STATUS_RESPONSE_1,
-                    (Any) tmp_166,
-                    (
-                    AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_CERTIFICATE_HASH_VALUE_1,
-                    (Any) tmp_167,
-                    (
-                    AlertDescription*) _dyncls_AlertDescription_ALERT_DESCRIPTION_UNKNOWN_PSK_IDENTITY_1,
-                    (Any) tmp_168, (Any) snk_u_17));
+                    Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_CERTIFICATE_STATUS_RESPONSE_1,
+                    (Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_CERTIFICATE_HASH_VALUE_1,
+                    (Any) _dyncls_AlertDescription_ALERT_DESCRIPTION_UNKNOWN_PSK_IDENTITY_1));
     // L33:
 
     SSLMethod_* self_1 = py::class_object<SSLMethod_>();  SNK_KEEP(self_1); SNK_GC();
@@ -477,10 +655,8 @@ void snk_h_top()
     Any tmp_2 = py::box(_sslmethod_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(33);
     Any _add_1 = SSLMethod_::_add_(_dyncls_SSLMethod_members_1, tmp_2);
             SNK_KEEP(_add_1); SNK_CHECK(33);
-    SSLMethod_* tmp_3 = py::dyn::to_object<SSLMethod_>(_add_1, false);
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(33);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS,
-            py::stored_global<SSLMethod_*>(tmp_3));  SNK_CHECK(33);
+            py::stored_global<Any>(_add_1));  SNK_CHECK(33);
 
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS, true);
 
@@ -492,13 +668,11 @@ void snk_h_top()
     SSLMethod_* _sslmethod_2 = py::init_rooted(py::make<SSLMethod_>(),
             py::box(str("PROTOCOL_TLSv1")), py::box(Int(3)));
             SNK_KEEP(_sslmethod_2); SNK_CHECK_GC(34);
-    Any tmp_4 = py::box(_sslmethod_2);  SNK_KEEP(tmp_4); SNK_CHECK_GC(34);
-    Any _add_2 = SSLMethod_::_add_(_dyncls_SSLMethod_members_2, tmp_4);
+    Any tmp_3 = py::box(_sslmethod_2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(34);
+    Any _add_2 = SSLMethod_::_add_(_dyncls_SSLMethod_members_2, tmp_3);
             SNK_KEEP(_add_2); SNK_CHECK(34);
-    SSLMethod_* tmp_5 = py::dyn::to_object<SSLMethod_>(_add_2, false);
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(34);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1,
-            py::stored_global<SSLMethod_*>(tmp_5));  SNK_CHECK(34);
+            py::stored_global<Any>(_add_2));  SNK_CHECK(34);
 
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1,
             true);
@@ -511,13 +685,11 @@ void snk_h_top()
     SSLMethod_* _sslmethod_3 = py::init_rooted(py::make<SSLMethod_>(),
             py::box(str("PROTOCOL_TLSv1_1")), py::box(Int(4)));
             SNK_KEEP(_sslmethod_3); SNK_CHECK_GC(35);
-    Any tmp_6 = py::box(_sslmethod_3);  SNK_KEEP(tmp_6); SNK_CHECK_GC(35);
-    Any _add_3 = SSLMethod_::_add_(_dyncls_SSLMethod_members_3, tmp_6);
+    Any tmp_4 = py::box(_sslmethod_3);  SNK_KEEP(tmp_4); SNK_CHECK_GC(35);
+    Any _add_3 = SSLMethod_::_add_(_dyncls_SSLMethod_members_3, tmp_4);
             SNK_KEEP(_add_3); SNK_CHECK(35);
-    SSLMethod_* tmp_7 = py::dyn::to_object<SSLMethod_>(_add_3, false);
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(35);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1_1,
-            py::stored_global<SSLMethod_*>(tmp_7));  SNK_CHECK(35);
+            py::stored_global<Any>(_add_3));  SNK_CHECK(35);
 
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1_1,
             true);
@@ -530,13 +702,11 @@ void snk_h_top()
     SSLMethod_* _sslmethod_4 = py::init_rooted(py::make<SSLMethod_>(),
             py::box(str("PROTOCOL_TLSv1_2")), py::box(Int(5)));
             SNK_KEEP(_sslmethod_4); SNK_CHECK_GC(36);
-    Any tmp_8 = py::box(_sslmethod_4);  SNK_KEEP(tmp_8); SNK_CHECK_GC(36);
-    Any _add_4 = SSLMethod_::_add_(_dyncls_SSLMethod_members_4, tmp_8);
+    Any tmp_5 = py::box(_sslmethod_4);  SNK_KEEP(tmp_5); SNK_CHECK_GC(36);
+    Any _add_4 = SSLMethod_::_add_(_dyncls_SSLMethod_members_4, tmp_5);
             SNK_KEEP(_add_4); SNK_CHECK(36);
-    SSLMethod_* tmp_9 = py::dyn::to_object<SSLMethod_>(_add_4, false);
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(36);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1_2,
-            py::stored_global<SSLMethod_*>(tmp_9));  SNK_CHECK(36);
+            py::stored_global<Any>(_add_4));  SNK_CHECK(36);
 
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1_2,
             true);
@@ -549,13 +719,11 @@ void snk_h_top()
     SSLMethod_* _sslmethod_5 = py::init_rooted(py::make<SSLMethod_>(),
             py::box(str("PROTOCOL_TLS_CLIENT")), py::box(Int(16)));
             SNK_KEEP(_sslmethod_5); SNK_CHECK_GC(37);
-    Any tmp_10 = py::box(_sslmethod_5);  SNK_KEEP(tmp_10); SNK_CHECK_GC(37);
-    Any _add_5 = SSLMethod_::_add_(_dyncls_SSLMethod_members_5, tmp_10);
+    Any tmp_6 = py::box(_sslmethod_5);  SNK_KEEP(tmp_6); SNK_CHECK_GC(37);
+    Any _add_5 = SSLMethod_::_add_(_dyncls_SSLMethod_members_5, tmp_6);
             SNK_KEEP(_add_5); SNK_CHECK(37);
-    SSLMethod_* tmp_11 = py::dyn::to_object<SSLMethod_>(_add_5, false);
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(37);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS_CLIENT,
-            py::stored_global<SSLMethod_*>(tmp_11));  SNK_CHECK(37);
+            py::stored_global<Any>(_add_5));  SNK_CHECK(37);
 
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS_CLIENT,
             true);
@@ -568,13 +736,11 @@ void snk_h_top()
     SSLMethod_* _sslmethod_6 = py::init_rooted(py::make<SSLMethod_>(),
             py::box(str("PROTOCOL_TLS_SERVER")), py::box(Int(17)));
             SNK_KEEP(_sslmethod_6); SNK_CHECK_GC(38);
-    Any tmp_12 = py::box(_sslmethod_6);  SNK_KEEP(tmp_12); SNK_CHECK_GC(38);
-    Any _add_6 = SSLMethod_::_add_(_dyncls_SSLMethod_members_6, tmp_12);
+    Any tmp_7 = py::box(_sslmethod_6);  SNK_KEEP(tmp_7); SNK_CHECK_GC(38);
+    Any _add_6 = SSLMethod_::_add_(_dyncls_SSLMethod_members_6, tmp_7);
             SNK_KEEP(_add_6); SNK_CHECK(38);
-    SSLMethod_* tmp_13 = py::dyn::to_object<SSLMethod_>(_add_6, false);
-            SNK_KEEP(tmp_13); SNK_CHECK_GC(38);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS_SERVER,
-            py::stored_global<SSLMethod_*>(tmp_13));  SNK_CHECK(38);
+            py::stored_global<Any>(_add_6));  SNK_CHECK(38);
 
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS_SERVER,
             true);
@@ -587,9 +753,9 @@ void snk_h_top()
     //
     //
     //
-    Any tmp_14 = py::dyn::empty_dict();  SNK_KEEP(tmp_14); SNK_CHECK(41);
+    Any tmp_8 = py::dyn::empty_dict();  SNK_KEEP(tmp_8); SNK_CHECK(41);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_ZuZumembers_Zu,
-            py::stored_global<Any>(tmp_14));  SNK_CHECK(41);
+            py::stored_global<Any>(tmp_8));  SNK_CHECK(41);
 
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_TLSVersionZd_ZuZumembers_Zu,
             true);
@@ -602,13 +768,11 @@ void snk_h_top()
     TLSVersion* tlsversion_1 = py::init_rooted(py::make<TLSVersion>(),
             py::box(str("MINIMUM_SUPPORTED")), py::box(Int(-2)));
             SNK_KEEP(tlsversion_1); SNK_CHECK_GC(42);
-    Any tmp_15 = py::box(tlsversion_1);  SNK_KEEP(tmp_15); SNK_CHECK_GC(42);
-    Any _add_7 = TLSVersion::_add_(_dyncls_TLSVersion_members_1, tmp_15);
+    Any tmp_9 = py::box(tlsversion_1);  SNK_KEEP(tmp_9); SNK_CHECK_GC(42);
+    Any _add_7 = TLSVersion::_add_(_dyncls_TLSVersion_members_1, tmp_9);
             SNK_KEEP(_add_7); SNK_CHECK(42);
-    TLSVersion* tmp_16 = py::dyn::to_object<TLSVersion>(_add_7, false);
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(42);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_MINIMUM_SUPPORTED,
-            py::stored_global<TLSVersion*>(tmp_16));  SNK_CHECK(42);
+            py::stored_global<Any>(_add_7));  SNK_CHECK(42);
 
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_TLSVersionZd_MINIMUM_SUPPORTED,
             true);
@@ -620,13 +784,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_TLSVersion_members_2);
     TLSVersion* tlsversion_2 = py::init_rooted(py::make<TLSVersion>(), py::box(str("SSLv3")),
             py::box(Int(768)));  SNK_KEEP(tlsversion_2); SNK_CHECK_GC(43);
-    Any tmp_17 = py::box(tlsversion_2);  SNK_KEEP(tmp_17); SNK_CHECK_GC(43);
-    Any _add_8 = TLSVersion::_add_(_dyncls_TLSVersion_members_2, tmp_17);
+    Any tmp_10 = py::box(tlsversion_2);  SNK_KEEP(tmp_10); SNK_CHECK_GC(43);
+    Any _add_8 = TLSVersion::_add_(_dyncls_TLSVersion_members_2, tmp_10);
             SNK_KEEP(_add_8); SNK_CHECK(43);
-    TLSVersion* tmp_18 = py::dyn::to_object<TLSVersion>(_add_8, false);
-            SNK_KEEP(tmp_18); SNK_CHECK_GC(43);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_SSLv3,
-            py::stored_global<TLSVersion*>(tmp_18));  SNK_CHECK(43);
+            py::stored_global<Any>(_add_8));  SNK_CHECK(43);
 
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_TLSVersionZd_SSLv3, true);
 
@@ -637,13 +799,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_TLSVersion_members_3);
     TLSVersion* tlsversion_3 = py::init_rooted(py::make<TLSVersion>(), py::box(str("TLSv1")),
             py::box(Int(769)));  SNK_KEEP(tlsversion_3); SNK_CHECK_GC(44);
-    Any tmp_19 = py::box(tlsversion_3);  SNK_KEEP(tmp_19); SNK_CHECK_GC(44);
-    Any _add_9 = TLSVersion::_add_(_dyncls_TLSVersion_members_3, tmp_19);
+    Any tmp_11 = py::box(tlsversion_3);  SNK_KEEP(tmp_11); SNK_CHECK_GC(44);
+    Any _add_9 = TLSVersion::_add_(_dyncls_TLSVersion_members_3, tmp_11);
             SNK_KEEP(_add_9); SNK_CHECK(44);
-    TLSVersion* tmp_20 = py::dyn::to_object<TLSVersion>(_add_9, false);
-            SNK_KEEP(tmp_20); SNK_CHECK_GC(44);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1,
-            py::stored_global<TLSVersion*>(tmp_20));  SNK_CHECK(44);
+            py::stored_global<Any>(_add_9));  SNK_CHECK(44);
 
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_TLSVersionZd_TLSv1, true);
 
@@ -654,13 +814,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_TLSVersion_members_4);
     TLSVersion* tlsversion_4 = py::init_rooted(py::make<TLSVersion>(), py::box(str("TLSv1_1")),
             py::box(Int(770)));  SNK_KEEP(tlsversion_4); SNK_CHECK_GC(45);
-    Any tmp_21 = py::box(tlsversion_4);  SNK_KEEP(tmp_21); SNK_CHECK_GC(45);
-    Any _add_10 = TLSVersion::_add_(_dyncls_TLSVersion_members_4, tmp_21);
+    Any tmp_12 = py::box(tlsversion_4);  SNK_KEEP(tmp_12); SNK_CHECK_GC(45);
+    Any _add_10 = TLSVersion::_add_(_dyncls_TLSVersion_members_4, tmp_12);
             SNK_KEEP(_add_10); SNK_CHECK(45);
-    TLSVersion* tmp_22 = py::dyn::to_object<TLSVersion>(_add_10, false);
-            SNK_KEEP(tmp_22); SNK_CHECK_GC(45);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1_1,
-            py::stored_global<TLSVersion*>(tmp_22));  SNK_CHECK(45);
+            py::stored_global<Any>(_add_10));  SNK_CHECK(45);
 
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_TLSVersionZd_TLSv1_1, true);
 
@@ -671,13 +829,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_TLSVersion_members_5);
     TLSVersion* tlsversion_5 = py::init_rooted(py::make<TLSVersion>(), py::box(str("TLSv1_2")),
             py::box(Int(771)));  SNK_KEEP(tlsversion_5); SNK_CHECK_GC(46);
-    Any tmp_23 = py::box(tlsversion_5);  SNK_KEEP(tmp_23); SNK_CHECK_GC(46);
-    Any _add_11 = TLSVersion::_add_(_dyncls_TLSVersion_members_5, tmp_23);
+    Any tmp_13 = py::box(tlsversion_5);  SNK_KEEP(tmp_13); SNK_CHECK_GC(46);
+    Any _add_11 = TLSVersion::_add_(_dyncls_TLSVersion_members_5, tmp_13);
             SNK_KEEP(_add_11); SNK_CHECK(46);
-    TLSVersion* tmp_24 = py::dyn::to_object<TLSVersion>(_add_11, false);
-            SNK_KEEP(tmp_24); SNK_CHECK_GC(46);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1_2,
-            py::stored_global<TLSVersion*>(tmp_24));  SNK_CHECK(46);
+            py::stored_global<Any>(_add_11));  SNK_CHECK(46);
 
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_TLSVersionZd_TLSv1_2, true);
 
@@ -688,13 +844,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_TLSVersion_members_6);
     TLSVersion* tlsversion_6 = py::init_rooted(py::make<TLSVersion>(), py::box(str("TLSv1_3")),
             py::box(Int(772)));  SNK_KEEP(tlsversion_6); SNK_CHECK_GC(47);
-    Any tmp_25 = py::box(tlsversion_6);  SNK_KEEP(tmp_25); SNK_CHECK_GC(47);
-    Any _add_12 = TLSVersion::_add_(_dyncls_TLSVersion_members_6, tmp_25);
+    Any tmp_14 = py::box(tlsversion_6);  SNK_KEEP(tmp_14); SNK_CHECK_GC(47);
+    Any _add_12 = TLSVersion::_add_(_dyncls_TLSVersion_members_6, tmp_14);
             SNK_KEEP(_add_12); SNK_CHECK(47);
-    TLSVersion* tmp_26 = py::dyn::to_object<TLSVersion>(_add_12, false);
-            SNK_KEEP(tmp_26); SNK_CHECK_GC(47);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1_3,
-            py::stored_global<TLSVersion*>(tmp_26));  SNK_CHECK(47);
+            py::stored_global<Any>(_add_12));  SNK_CHECK(47);
 
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_TLSVersionZd_TLSv1_3, true);
 
@@ -706,13 +860,11 @@ void snk_h_top()
     TLSVersion* tlsversion_7 = py::init_rooted(py::make<TLSVersion>(),
             py::box(str("MAXIMUM_SUPPORTED")), py::box(Int(-1)));
             SNK_KEEP(tlsversion_7); SNK_CHECK_GC(48);
-    Any tmp_27 = py::box(tlsversion_7);  SNK_KEEP(tmp_27); SNK_CHECK_GC(48);
-    Any _add_13 = TLSVersion::_add_(_dyncls_TLSVersion_members_7, tmp_27);
+    Any tmp_15 = py::box(tlsversion_7);  SNK_KEEP(tmp_15); SNK_CHECK_GC(48);
+    Any _add_13 = TLSVersion::_add_(_dyncls_TLSVersion_members_7, tmp_15);
             SNK_KEEP(_add_13); SNK_CHECK(48);
-    TLSVersion* tmp_28 = py::dyn::to_object<TLSVersion>(_add_13, false);
-            SNK_KEEP(tmp_28); SNK_CHECK_GC(48);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_MAXIMUM_SUPPORTED,
-            py::stored_global<TLSVersion*>(tmp_28));  SNK_CHECK(48);
+            py::stored_global<Any>(_add_13));  SNK_CHECK(48);
 
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_TLSVersionZd_MAXIMUM_SUPPORTED,
             true);
@@ -721,9 +873,9 @@ void snk_h_top()
     //
     //
     //
-    Any tmp_29 = py::dyn::empty_dict();  SNK_KEEP(tmp_29); SNK_CHECK(51);
+    Any tmp_16 = py::dyn::empty_dict();  SNK_KEEP(tmp_16); SNK_CHECK(51);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_VerifyModeZd_ZuZumembers_Zu,
-            py::stored_global<Any>(tmp_29));  SNK_CHECK(51);
+            py::stored_global<Any>(tmp_16));  SNK_CHECK(51);
 
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_VerifyModeZd_ZuZumembers_Zu,
             true);
@@ -735,13 +887,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_VerifyMode_members_1);
     VerifyMode* verifymode_1 = py::init_rooted(py::make<VerifyMode>(), py::box(str("CERT_NONE")),
             py::box(Int(0)));  SNK_KEEP(verifymode_1); SNK_CHECK_GC(52);
-    Any tmp_30 = py::box(verifymode_1);  SNK_KEEP(tmp_30); SNK_CHECK_GC(52);
-    Any _add_14 = VerifyMode::_add_(_dyncls_VerifyMode_members_1, tmp_30);
+    Any tmp_17 = py::box(verifymode_1);  SNK_KEEP(tmp_17); SNK_CHECK_GC(52);
+    Any _add_14 = VerifyMode::_add_(_dyncls_VerifyMode_members_1, tmp_17);
             SNK_KEEP(_add_14); SNK_CHECK(52);
-    VerifyMode* tmp_31 = py::dyn::to_object<VerifyMode>(_add_14, false);
-            SNK_KEEP(tmp_31); SNK_CHECK_GC(52);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_VerifyModeZd_CERT_NONE,
-            py::stored_global<VerifyMode*>(tmp_31));  SNK_CHECK(52);
+            py::stored_global<Any>(_add_14));  SNK_CHECK(52);
 
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_VerifyModeZd_CERT_NONE, true);
 
@@ -753,13 +903,11 @@ void snk_h_top()
     VerifyMode* verifymode_2 = py::init_rooted(py::make<VerifyMode>(),
             py::box(str("CERT_OPTIONAL")), py::box(Int(1)));
             SNK_KEEP(verifymode_2); SNK_CHECK_GC(53);
-    Any tmp_32 = py::box(verifymode_2);  SNK_KEEP(tmp_32); SNK_CHECK_GC(53);
-    Any _add_15 = VerifyMode::_add_(_dyncls_VerifyMode_members_2, tmp_32);
+    Any tmp_18 = py::box(verifymode_2);  SNK_KEEP(tmp_18); SNK_CHECK_GC(53);
+    Any _add_15 = VerifyMode::_add_(_dyncls_VerifyMode_members_2, tmp_18);
             SNK_KEEP(_add_15); SNK_CHECK(53);
-    VerifyMode* tmp_33 = py::dyn::to_object<VerifyMode>(_add_15, false);
-            SNK_KEEP(tmp_33); SNK_CHECK_GC(53);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_VerifyModeZd_CERT_OPTIONAL,
-            py::stored_global<VerifyMode*>(tmp_33));  SNK_CHECK(53);
+            py::stored_global<Any>(_add_15));  SNK_CHECK(53);
 
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_VerifyModeZd_CERT_OPTIONAL, true);
 
@@ -771,13 +919,11 @@ void snk_h_top()
     VerifyMode* verifymode_3 = py::init_rooted(py::make<VerifyMode>(),
             py::box(str("CERT_REQUIRED")), py::box(Int(2)));
             SNK_KEEP(verifymode_3); SNK_CHECK_GC(54);
-    Any tmp_34 = py::box(verifymode_3);  SNK_KEEP(tmp_34); SNK_CHECK_GC(54);
-    Any _add_16 = VerifyMode::_add_(_dyncls_VerifyMode_members_3, tmp_34);
+    Any tmp_19 = py::box(verifymode_3);  SNK_KEEP(tmp_19); SNK_CHECK_GC(54);
+    Any _add_16 = VerifyMode::_add_(_dyncls_VerifyMode_members_3, tmp_19);
             SNK_KEEP(_add_16); SNK_CHECK(54);
-    VerifyMode* tmp_35 = py::dyn::to_object<VerifyMode>(_add_16, false);
-            SNK_KEEP(tmp_35); SNK_CHECK_GC(54);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_VerifyModeZd_CERT_REQUIRED,
-            py::stored_global<VerifyMode*>(tmp_35));  SNK_CHECK(54);
+            py::stored_global<Any>(_add_16));  SNK_CHECK(54);
 
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_VerifyModeZd_CERT_REQUIRED, true);
 
@@ -791,9 +937,9 @@ void snk_h_top()
     //
     //
     //
-    Any tmp_36 = py::dyn::empty_dict();  SNK_KEEP(tmp_36); SNK_CHECK(57);
+    Any tmp_20 = py::dyn::empty_dict();  SNK_KEEP(tmp_20); SNK_CHECK(57);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_ZuZumembers_Zu,
-            py::stored_global<Any>(tmp_36));  SNK_CHECK(57);
+            py::stored_global<Any>(tmp_20));  SNK_CHECK(57);
 
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_SSLErrorNumberZd_ZuZumembers_Zu,
             true);
@@ -807,13 +953,11 @@ void snk_h_top()
     SSLErrorNumber* sslerrornumber_1 =
             py::init_rooted(py::make<SSLErrorNumber>(), py::box(str("SSL_ERROR_SSL")),
             py::box(Int(1)));  SNK_KEEP(sslerrornumber_1); SNK_CHECK_GC(58);
-    Any tmp_37 = py::box(sslerrornumber_1);  SNK_KEEP(tmp_37); SNK_CHECK_GC(58);
-    Any _add_17 = SSLErrorNumber::_add_(_dyncls_SSLErrorNumber_members_1, tmp_37);
+    Any tmp_21 = py::box(sslerrornumber_1);  SNK_KEEP(tmp_21); SNK_CHECK_GC(58);
+    Any _add_17 = SSLErrorNumber::_add_(_dyncls_SSLErrorNumber_members_1, tmp_21);
             SNK_KEEP(_add_17); SNK_CHECK(58);
-    SSLErrorNumber* tmp_38 = py::dyn::to_object<SSLErrorNumber>(_add_17, false);
-            SNK_KEEP(tmp_38); SNK_CHECK_GC(58);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_SSL,
-            py::stored_global<SSLErrorNumber*>(tmp_38));  SNK_CHECK(58);
+            py::stored_global<Any>(_add_17));  SNK_CHECK(58);
 
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_SSLErrorNumberZd_SSL_ERROR_SSL,
             true);
@@ -827,13 +971,11 @@ void snk_h_top()
     SSLErrorNumber* sslerrornumber_2 =
             py::init_rooted(py::make<SSLErrorNumber>(), py::box(str("SSL_ERROR_WANT_READ")),
             py::box(Int(2)));  SNK_KEEP(sslerrornumber_2); SNK_CHECK_GC(59);
-    Any tmp_39 = py::box(sslerrornumber_2);  SNK_KEEP(tmp_39); SNK_CHECK_GC(59);
-    Any _add_18 = SSLErrorNumber::_add_(_dyncls_SSLErrorNumber_members_2, tmp_39);
+    Any tmp_22 = py::box(sslerrornumber_2);  SNK_KEEP(tmp_22); SNK_CHECK_GC(59);
+    Any _add_18 = SSLErrorNumber::_add_(_dyncls_SSLErrorNumber_members_2, tmp_22);
             SNK_KEEP(_add_18); SNK_CHECK(59);
-    SSLErrorNumber* tmp_40 = py::dyn::to_object<SSLErrorNumber>(_add_18, false);
-            SNK_KEEP(tmp_40); SNK_CHECK_GC(59);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_READ,
-            py::stored_global<SSLErrorNumber*>(tmp_40));  SNK_CHECK(59);
+            py::stored_global<Any>(_add_18));  SNK_CHECK(59);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_READ,
@@ -848,13 +990,11 @@ void snk_h_top()
     SSLErrorNumber* sslerrornumber_3 =
             py::init_rooted(py::make<SSLErrorNumber>(), py::box(str("SSL_ERROR_WANT_WRITE")),
             py::box(Int(3)));  SNK_KEEP(sslerrornumber_3); SNK_CHECK_GC(60);
-    Any tmp_41 = py::box(sslerrornumber_3);  SNK_KEEP(tmp_41); SNK_CHECK_GC(60);
-    Any _add_19 = SSLErrorNumber::_add_(_dyncls_SSLErrorNumber_members_3, tmp_41);
+    Any tmp_23 = py::box(sslerrornumber_3);  SNK_KEEP(tmp_23); SNK_CHECK_GC(60);
+    Any _add_19 = SSLErrorNumber::_add_(_dyncls_SSLErrorNumber_members_3, tmp_23);
             SNK_KEEP(_add_19); SNK_CHECK(60);
-    SSLErrorNumber* tmp_42 = py::dyn::to_object<SSLErrorNumber>(_add_19, false);
-            SNK_KEEP(tmp_42); SNK_CHECK_GC(60);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_WRITE,
-            py::stored_global<SSLErrorNumber*>(tmp_42));  SNK_CHECK(60);
+            py::stored_global<Any>(_add_19));  SNK_CHECK(60);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_WRITE,
@@ -869,14 +1009,12 @@ void snk_h_top()
     SSLErrorNumber* sslerrornumber_4 =
             py::init_rooted(py::make<SSLErrorNumber>(), py::box(str("SSL_ERROR_WANT_X509_LOOKUP")),
             py::box(Int(4)));  SNK_KEEP(sslerrornumber_4); SNK_CHECK_GC(61);
-    Any tmp_43 = py::box(sslerrornumber_4);  SNK_KEEP(tmp_43); SNK_CHECK_GC(61);
-    Any _add_20 = SSLErrorNumber::_add_(_dyncls_SSLErrorNumber_members_4, tmp_43);
+    Any tmp_24 = py::box(sslerrornumber_4);  SNK_KEEP(tmp_24); SNK_CHECK_GC(61);
+    Any _add_20 = SSLErrorNumber::_add_(_dyncls_SSLErrorNumber_members_4, tmp_24);
             SNK_KEEP(_add_20); SNK_CHECK(61);
-    SSLErrorNumber* tmp_44 = py::dyn::to_object<SSLErrorNumber>(_add_20, false);
-            SNK_KEEP(tmp_44); SNK_CHECK_GC(61);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_X509_LOOKUP,
-            py::stored_global<SSLErrorNumber*>(tmp_44));  SNK_CHECK(61);
+            py::stored_global<Any>(_add_20));  SNK_CHECK(61);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_X509_LOOKUP,
@@ -891,13 +1029,11 @@ void snk_h_top()
     SSLErrorNumber* sslerrornumber_5 =
             py::init_rooted(py::make<SSLErrorNumber>(), py::box(str("SSL_ERROR_SYSCALL")),
             py::box(Int(5)));  SNK_KEEP(sslerrornumber_5); SNK_CHECK_GC(62);
-    Any tmp_45 = py::box(sslerrornumber_5);  SNK_KEEP(tmp_45); SNK_CHECK_GC(62);
-    Any _add_21 = SSLErrorNumber::_add_(_dyncls_SSLErrorNumber_members_5, tmp_45);
+    Any tmp_25 = py::box(sslerrornumber_5);  SNK_KEEP(tmp_25); SNK_CHECK_GC(62);
+    Any _add_21 = SSLErrorNumber::_add_(_dyncls_SSLErrorNumber_members_5, tmp_25);
             SNK_KEEP(_add_21); SNK_CHECK(62);
-    SSLErrorNumber* tmp_46 = py::dyn::to_object<SSLErrorNumber>(_add_21, false);
-            SNK_KEEP(tmp_46); SNK_CHECK_GC(62);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_SYSCALL,
-            py::stored_global<SSLErrorNumber*>(tmp_46));  SNK_CHECK(62);
+            py::stored_global<Any>(_add_21));  SNK_CHECK(62);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_SSLErrorNumberZd_SSL_ERROR_SYSCALL, true);
@@ -911,14 +1047,12 @@ void snk_h_top()
     SSLErrorNumber* sslerrornumber_6 =
             py::init_rooted(py::make<SSLErrorNumber>(), py::box(str("SSL_ERROR_ZERO_RETURN")),
             py::box(Int(6)));  SNK_KEEP(sslerrornumber_6); SNK_CHECK_GC(63);
-    Any tmp_47 = py::box(sslerrornumber_6);  SNK_KEEP(tmp_47); SNK_CHECK_GC(63);
-    Any _add_22 = SSLErrorNumber::_add_(_dyncls_SSLErrorNumber_members_6, tmp_47);
+    Any tmp_26 = py::box(sslerrornumber_6);  SNK_KEEP(tmp_26); SNK_CHECK_GC(63);
+    Any _add_22 = SSLErrorNumber::_add_(_dyncls_SSLErrorNumber_members_6, tmp_26);
             SNK_KEEP(_add_22); SNK_CHECK(63);
-    SSLErrorNumber* tmp_48 = py::dyn::to_object<SSLErrorNumber>(_add_22, false);
-            SNK_KEEP(tmp_48); SNK_CHECK_GC(63);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_ZZERO_RETURN,
-            py::stored_global<SSLErrorNumber*>(tmp_48));  SNK_CHECK(63);
+            py::stored_global<Any>(_add_22));  SNK_CHECK(63);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_SSLErrorNumberZd_SSL_ERROR_ZZERO_RETURN,
@@ -933,14 +1067,12 @@ void snk_h_top()
     SSLErrorNumber* sslerrornumber_7 =
             py::init_rooted(py::make<SSLErrorNumber>(), py::box(str("SSL_ERROR_WANT_CONNECT")),
             py::box(Int(7)));  SNK_KEEP(sslerrornumber_7); SNK_CHECK_GC(64);
-    Any tmp_49 = py::box(sslerrornumber_7);  SNK_KEEP(tmp_49); SNK_CHECK_GC(64);
-    Any _add_23 = SSLErrorNumber::_add_(_dyncls_SSLErrorNumber_members_7, tmp_49);
+    Any tmp_27 = py::box(sslerrornumber_7);  SNK_KEEP(tmp_27); SNK_CHECK_GC(64);
+    Any _add_23 = SSLErrorNumber::_add_(_dyncls_SSLErrorNumber_members_7, tmp_27);
             SNK_KEEP(_add_23); SNK_CHECK(64);
-    SSLErrorNumber* tmp_50 = py::dyn::to_object<SSLErrorNumber>(_add_23, false);
-            SNK_KEEP(tmp_50); SNK_CHECK_GC(64);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_CONNECT,
-            py::stored_global<SSLErrorNumber*>(tmp_50));  SNK_CHECK(64);
+            py::stored_global<Any>(_add_23));  SNK_CHECK(64);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_CONNECT,
@@ -955,13 +1087,11 @@ void snk_h_top()
     SSLErrorNumber* sslerrornumber_8 =
             py::init_rooted(py::make<SSLErrorNumber>(), py::box(str("SSL_ERROR_EOF")),
             py::box(Int(8)));  SNK_KEEP(sslerrornumber_8); SNK_CHECK_GC(65);
-    Any tmp_51 = py::box(sslerrornumber_8);  SNK_KEEP(tmp_51); SNK_CHECK_GC(65);
-    Any _add_24 = SSLErrorNumber::_add_(_dyncls_SSLErrorNumber_members_8, tmp_51);
+    Any tmp_28 = py::box(sslerrornumber_8);  SNK_KEEP(tmp_28); SNK_CHECK_GC(65);
+    Any _add_24 = SSLErrorNumber::_add_(_dyncls_SSLErrorNumber_members_8, tmp_28);
             SNK_KEEP(_add_24); SNK_CHECK(65);
-    SSLErrorNumber* tmp_52 = py::dyn::to_object<SSLErrorNumber>(_add_24, false);
-            SNK_KEEP(tmp_52); SNK_CHECK_GC(65);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_EOF,
-            py::stored_global<SSLErrorNumber*>(tmp_52));  SNK_CHECK(65);
+            py::stored_global<Any>(_add_24));  SNK_CHECK(65);
 
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_SSLErrorNumberZd_SSL_ERROR_EOF,
             true);
@@ -976,14 +1106,12 @@ void snk_h_top()
             py::init_rooted(py::make<SSLErrorNumber>(),
             py::box(str("SSL_ERROR_INVALID_ERROR_CODE")), py::box(Int(10)));
             SNK_KEEP(sslerrornumber_9); SNK_CHECK_GC(66);
-    Any tmp_53 = py::box(sslerrornumber_9);  SNK_KEEP(tmp_53); SNK_CHECK_GC(66);
-    Any _add_25 = SSLErrorNumber::_add_(_dyncls_SSLErrorNumber_members_9, tmp_53);
+    Any tmp_29 = py::box(sslerrornumber_9);  SNK_KEEP(tmp_29); SNK_CHECK_GC(66);
+    Any _add_25 = SSLErrorNumber::_add_(_dyncls_SSLErrorNumber_members_9, tmp_29);
             SNK_KEEP(_add_25); SNK_CHECK(66);
-    SSLErrorNumber* tmp_54 = py::dyn::to_object<SSLErrorNumber>(_add_25, false);
-            SNK_KEEP(tmp_54); SNK_CHECK_GC(66);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_INVALID_ERROR_CODE,
-            py::stored_global<SSLErrorNumber*>(tmp_54));  SNK_CHECK(66);
+            py::stored_global<Any>(_add_25));  SNK_CHECK(66);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_SSLErrorNumberZd_SSL_ERROR_INVALID_ERROR_CODE,
@@ -1010,9 +1138,9 @@ void snk_h_top()
     //
     //
     //
-    Any tmp_55 = py::dyn::empty_dict();  SNK_KEEP(tmp_55); SNK_CHECK(69);
+    Any tmp_30 = py::dyn::empty_dict();  SNK_KEEP(tmp_30); SNK_CHECK(69);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_PurposeZd_ZuZumembers_Zu,
-            py::stored_global<Any>(tmp_55));  SNK_CHECK(69);
+            py::stored_global<Any>(tmp_30));  SNK_CHECK(69);
 
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_PurposeZd_ZuZumembers_Zu, true);
 
@@ -1023,13 +1151,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_Purpose_members_1);
     Purpose* purpose_1 = py::init_rooted(py::make<Purpose>(), py::box(str("SERVER_AUTH")),
             py::box(str("1.3.6.1.5.5.7.3.1")));  SNK_KEEP(purpose_1); SNK_CHECK_GC(72);
-    Any tmp_56 = py::box(purpose_1);  SNK_KEEP(tmp_56); SNK_CHECK_GC(72);
-    Any _add_26 = Purpose::_add_(_dyncls_Purpose_members_1, tmp_56);
+    Any tmp_31 = py::box(purpose_1);  SNK_KEEP(tmp_31); SNK_CHECK_GC(72);
+    Any _add_26 = Purpose::_add_(_dyncls_Purpose_members_1, tmp_31);
             SNK_KEEP(_add_26); SNK_CHECK(72);
-    Purpose* tmp_57 = py::dyn::to_object<Purpose>(_add_26, false);
-            SNK_KEEP(tmp_57); SNK_CHECK_GC(72);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_PurposeZd_SERVER_AUTH,
-            py::stored_global<Purpose*>(tmp_57));  SNK_CHECK(72);
+            py::stored_global<Any>(_add_26));  SNK_CHECK(72);
 
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_PurposeZd_SERVER_AUTH, true);
 
@@ -1040,13 +1166,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_Purpose_members_2);
     Purpose* purpose_2 = py::init_rooted(py::make<Purpose>(), py::box(str("CLIENT_AUTH")),
             py::box(str("1.3.6.1.5.5.7.3.2")));  SNK_KEEP(purpose_2); SNK_CHECK_GC(73);
-    Any tmp_58 = py::box(purpose_2);  SNK_KEEP(tmp_58); SNK_CHECK_GC(73);
-    Any _add_27 = Purpose::_add_(_dyncls_Purpose_members_2, tmp_58);
+    Any tmp_32 = py::box(purpose_2);  SNK_KEEP(tmp_32); SNK_CHECK_GC(73);
+    Any _add_27 = Purpose::_add_(_dyncls_Purpose_members_2, tmp_32);
             SNK_KEEP(_add_27); SNK_CHECK(73);
-    Purpose* tmp_59 = py::dyn::to_object<Purpose>(_add_27, false);
-            SNK_KEEP(tmp_59); SNK_CHECK_GC(73);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_PurposeZd_CLIENT_AUTH,
-            py::stored_global<Purpose*>(tmp_59));  SNK_CHECK(73);
+            py::stored_global<Any>(_add_27));  SNK_CHECK(73);
 
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_PurposeZd_CLIENT_AUTH, true);
 
@@ -1078,9 +1202,9 @@ void snk_h_top()
     //
     //
     //
-    Any tmp_60 = py::dyn::empty_dict();  SNK_KEEP(tmp_60); SNK_CHECK(104);
+    Any tmp_33 = py::dyn::empty_dict();  SNK_KEEP(tmp_33); SNK_CHECK(104);
     py::store_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ZuZumembers_Zu,
-            py::stored_global<Any>(tmp_60));  SNK_CHECK(104);
+            py::stored_global<Any>(tmp_33));  SNK_CHECK(104);
 
     py::store_global(_dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ZuZumembers_Zu,
             true);
@@ -1095,14 +1219,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_CLOSE_NOTIFY")), py::box(Int(0)));
             SNK_KEEP(alertdescription_1); SNK_CHECK_GC(105);
-    Any tmp_61 = py::box(alertdescription_1);  SNK_KEEP(tmp_61); SNK_CHECK_GC(105);
-    Any _add_28 = AlertDescription::_add_(_dyncls_AlertDescription_members_1, tmp_61);
+    Any tmp_34 = py::box(alertdescription_1);  SNK_KEEP(tmp_34); SNK_CHECK_GC(105);
+    Any _add_28 = AlertDescription::_add_(_dyncls_AlertDescription_members_1, tmp_34);
             SNK_KEEP(_add_28); SNK_CHECK(105);
-    AlertDescription* tmp_62 = py::dyn::to_object<AlertDescription>(_add_28, false);
-            SNK_KEEP(tmp_62); SNK_CHECK_GC(105);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CLOSE_NOTIFY,
-            py::stored_global<AlertDescription*>(tmp_62));  SNK_CHECK(105);
+            py::stored_global<Any>(_add_28));  SNK_CHECK(105);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CLOSE_NOTIFY,
@@ -1118,14 +1240,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_UNEXPECTED_MESSAGE")), py::box(Int(10)));
             SNK_KEEP(alertdescription_2); SNK_CHECK_GC(106);
-    Any tmp_63 = py::box(alertdescription_2);  SNK_KEEP(tmp_63); SNK_CHECK_GC(106);
-    Any _add_29 = AlertDescription::_add_(_dyncls_AlertDescription_members_2, tmp_63);
+    Any tmp_35 = py::box(alertdescription_2);  SNK_KEEP(tmp_35); SNK_CHECK_GC(106);
+    Any _add_29 = AlertDescription::_add_(_dyncls_AlertDescription_members_2, tmp_35);
             SNK_KEEP(_add_29); SNK_CHECK(106);
-    AlertDescription* tmp_64 = py::dyn::to_object<AlertDescription>(_add_29, false);
-            SNK_KEEP(tmp_64); SNK_CHECK_GC(106);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNEXPECTED_MESSAGE,
-            py::stored_global<AlertDescription*>(tmp_64));  SNK_CHECK(106);
+            py::stored_global<Any>(_add_29));  SNK_CHECK(106);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNEXPECTED_MESSAGE,
@@ -1141,14 +1261,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_BAD_RECORD_MAC")), py::box(Int(20)));
             SNK_KEEP(alertdescription_3); SNK_CHECK_GC(107);
-    Any tmp_65 = py::box(alertdescription_3);  SNK_KEEP(tmp_65); SNK_CHECK_GC(107);
-    Any _add_30 = AlertDescription::_add_(_dyncls_AlertDescription_members_3, tmp_65);
+    Any tmp_36 = py::box(alertdescription_3);  SNK_KEEP(tmp_36); SNK_CHECK_GC(107);
+    Any _add_30 = AlertDescription::_add_(_dyncls_AlertDescription_members_3, tmp_36);
             SNK_KEEP(_add_30); SNK_CHECK(107);
-    AlertDescription* tmp_66 = py::dyn::to_object<AlertDescription>(_add_30, false);
-            SNK_KEEP(tmp_66); SNK_CHECK_GC(107);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_RECORD_MAC,
-            py::stored_global<AlertDescription*>(tmp_66));  SNK_CHECK(107);
+            py::stored_global<Any>(_add_30));  SNK_CHECK(107);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_RECORD_MAC,
@@ -1164,14 +1282,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_RECORD_OVERFLOW")), py::box(Int(22)));
             SNK_KEEP(alertdescription_4); SNK_CHECK_GC(108);
-    Any tmp_67 = py::box(alertdescription_4);  SNK_KEEP(tmp_67); SNK_CHECK_GC(108);
-    Any _add_31 = AlertDescription::_add_(_dyncls_AlertDescription_members_4, tmp_67);
+    Any tmp_37 = py::box(alertdescription_4);  SNK_KEEP(tmp_37); SNK_CHECK_GC(108);
+    Any _add_31 = AlertDescription::_add_(_dyncls_AlertDescription_members_4, tmp_37);
             SNK_KEEP(_add_31); SNK_CHECK(108);
-    AlertDescription* tmp_68 = py::dyn::to_object<AlertDescription>(_add_31, false);
-            SNK_KEEP(tmp_68); SNK_CHECK_GC(108);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_RECORD_OVERFLOW,
-            py::stored_global<AlertDescription*>(tmp_68));  SNK_CHECK(108);
+            py::stored_global<Any>(_add_31));  SNK_CHECK(108);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_RECORD_OVERFLOW,
@@ -1187,14 +1303,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_DECOMPRESSION_FAILURE")), py::box(Int(30)));
             SNK_KEEP(alertdescription_5); SNK_CHECK_GC(109);
-    Any tmp_69 = py::box(alertdescription_5);  SNK_KEEP(tmp_69); SNK_CHECK_GC(109);
-    Any _add_32 = AlertDescription::_add_(_dyncls_AlertDescription_members_5, tmp_69);
+    Any tmp_38 = py::box(alertdescription_5);  SNK_KEEP(tmp_38); SNK_CHECK_GC(109);
+    Any _add_32 = AlertDescription::_add_(_dyncls_AlertDescription_members_5, tmp_38);
             SNK_KEEP(_add_32); SNK_CHECK(109);
-    AlertDescription* tmp_70 = py::dyn::to_object<AlertDescription>(_add_32, false);
-            SNK_KEEP(tmp_70); SNK_CHECK_GC(109);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECOMPRESSION_FAILURE,
-            py::stored_global<AlertDescription*>(tmp_70));  SNK_CHECK(109);
+            py::stored_global<Any>(_add_32));  SNK_CHECK(109);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECOMPRESSION_FAILURE,
@@ -1210,14 +1324,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_HANDSHAKE_FAILURE")), py::box(Int(40)));
             SNK_KEEP(alertdescription_6); SNK_CHECK_GC(110);
-    Any tmp_71 = py::box(alertdescription_6);  SNK_KEEP(tmp_71); SNK_CHECK_GC(110);
-    Any _add_33 = AlertDescription::_add_(_dyncls_AlertDescription_members_6, tmp_71);
+    Any tmp_39 = py::box(alertdescription_6);  SNK_KEEP(tmp_39); SNK_CHECK_GC(110);
+    Any _add_33 = AlertDescription::_add_(_dyncls_AlertDescription_members_6, tmp_39);
             SNK_KEEP(_add_33); SNK_CHECK(110);
-    AlertDescription* tmp_72 = py::dyn::to_object<AlertDescription>(_add_33, false);
-            SNK_KEEP(tmp_72); SNK_CHECK_GC(110);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_HANDSHAKE_FAILURE,
-            py::stored_global<AlertDescription*>(tmp_72));  SNK_CHECK(110);
+            py::stored_global<Any>(_add_33));  SNK_CHECK(110);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_HANDSHAKE_FAILURE,
@@ -1233,14 +1345,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_BAD_CERTIFICATE")), py::box(Int(42)));
             SNK_KEEP(alertdescription_7); SNK_CHECK_GC(111);
-    Any tmp_73 = py::box(alertdescription_7);  SNK_KEEP(tmp_73); SNK_CHECK_GC(111);
-    Any _add_34 = AlertDescription::_add_(_dyncls_AlertDescription_members_7, tmp_73);
+    Any tmp_40 = py::box(alertdescription_7);  SNK_KEEP(tmp_40); SNK_CHECK_GC(111);
+    Any _add_34 = AlertDescription::_add_(_dyncls_AlertDescription_members_7, tmp_40);
             SNK_KEEP(_add_34); SNK_CHECK(111);
-    AlertDescription* tmp_74 = py::dyn::to_object<AlertDescription>(_add_34, false);
-            SNK_KEEP(tmp_74); SNK_CHECK_GC(111);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE,
-            py::stored_global<AlertDescription*>(tmp_74));  SNK_CHECK(111);
+            py::stored_global<Any>(_add_34));  SNK_CHECK(111);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE,
@@ -1256,14 +1366,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_UNSUPPORTED_CERTIFICATE")), py::box(Int(43)));
             SNK_KEEP(alertdescription_8); SNK_CHECK_GC(112);
-    Any tmp_75 = py::box(alertdescription_8);  SNK_KEEP(tmp_75); SNK_CHECK_GC(112);
-    Any _add_35 = AlertDescription::_add_(_dyncls_AlertDescription_members_8, tmp_75);
+    Any tmp_41 = py::box(alertdescription_8);  SNK_KEEP(tmp_41); SNK_CHECK_GC(112);
+    Any _add_35 = AlertDescription::_add_(_dyncls_AlertDescription_members_8, tmp_41);
             SNK_KEEP(_add_35); SNK_CHECK(112);
-    AlertDescription* tmp_76 = py::dyn::to_object<AlertDescription>(_add_35, false);
-            SNK_KEEP(tmp_76); SNK_CHECK_GC(112);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNSUPPORTED_CERTIFICATE,
-            py::stored_global<AlertDescription*>(tmp_76));  SNK_CHECK(112);
+            py::stored_global<Any>(_add_35));  SNK_CHECK(112);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNSUPPORTED_CERTIFICATE,
@@ -1279,14 +1387,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_CERTIFICATE_REVOKED")), py::box(Int(44)));
             SNK_KEEP(alertdescription_9); SNK_CHECK_GC(113);
-    Any tmp_77 = py::box(alertdescription_9);  SNK_KEEP(tmp_77); SNK_CHECK_GC(113);
-    Any _add_36 = AlertDescription::_add_(_dyncls_AlertDescription_members_9, tmp_77);
+    Any tmp_42 = py::box(alertdescription_9);  SNK_KEEP(tmp_42); SNK_CHECK_GC(113);
+    Any _add_36 = AlertDescription::_add_(_dyncls_AlertDescription_members_9, tmp_42);
             SNK_KEEP(_add_36); SNK_CHECK(113);
-    AlertDescription* tmp_78 = py::dyn::to_object<AlertDescription>(_add_36, false);
-            SNK_KEEP(tmp_78); SNK_CHECK_GC(113);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_REVOKED,
-            py::stored_global<AlertDescription*>(tmp_78));  SNK_CHECK(113);
+            py::stored_global<Any>(_add_36));  SNK_CHECK(113);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_REVOKED,
@@ -1302,14 +1408,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_CERTIFICATE_EXPIRED")), py::box(Int(45)));
             SNK_KEEP(alertdescription_10); SNK_CHECK_GC(114);
-    Any tmp_79 = py::box(alertdescription_10);  SNK_KEEP(tmp_79); SNK_CHECK_GC(114);
-    Any _add_37 = AlertDescription::_add_(_dyncls_AlertDescription_members_10, tmp_79);
+    Any tmp_43 = py::box(alertdescription_10);  SNK_KEEP(tmp_43); SNK_CHECK_GC(114);
+    Any _add_37 = AlertDescription::_add_(_dyncls_AlertDescription_members_10, tmp_43);
             SNK_KEEP(_add_37); SNK_CHECK(114);
-    AlertDescription* tmp_80 = py::dyn::to_object<AlertDescription>(_add_37, false);
-            SNK_KEEP(tmp_80); SNK_CHECK_GC(114);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_EXPIRED,
-            py::stored_global<AlertDescription*>(tmp_80));  SNK_CHECK(114);
+            py::stored_global<Any>(_add_37));  SNK_CHECK(114);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_EXPIRED,
@@ -1325,14 +1429,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_CERTIFICATE_UNKNOWN")), py::box(Int(46)));
             SNK_KEEP(alertdescription_11); SNK_CHECK_GC(115);
-    Any tmp_81 = py::box(alertdescription_11);  SNK_KEEP(tmp_81); SNK_CHECK_GC(115);
-    Any _add_38 = AlertDescription::_add_(_dyncls_AlertDescription_members_11, tmp_81);
+    Any tmp_44 = py::box(alertdescription_11);  SNK_KEEP(tmp_44); SNK_CHECK_GC(115);
+    Any _add_38 = AlertDescription::_add_(_dyncls_AlertDescription_members_11, tmp_44);
             SNK_KEEP(_add_38); SNK_CHECK(115);
-    AlertDescription* tmp_82 = py::dyn::to_object<AlertDescription>(_add_38, false);
-            SNK_KEEP(tmp_82); SNK_CHECK_GC(115);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_UNKNOWN,
-            py::stored_global<AlertDescription*>(tmp_82));  SNK_CHECK(115);
+            py::stored_global<Any>(_add_38));  SNK_CHECK(115);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_UNKNOWN,
@@ -1348,14 +1450,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_ILLEGAL_PARAMETER")), py::box(Int(47)));
             SNK_KEEP(alertdescription_12); SNK_CHECK_GC(116);
-    Any tmp_83 = py::box(alertdescription_12);  SNK_KEEP(tmp_83); SNK_CHECK_GC(116);
-    Any _add_39 = AlertDescription::_add_(_dyncls_AlertDescription_members_12, tmp_83);
+    Any tmp_45 = py::box(alertdescription_12);  SNK_KEEP(tmp_45); SNK_CHECK_GC(116);
+    Any _add_39 = AlertDescription::_add_(_dyncls_AlertDescription_members_12, tmp_45);
             SNK_KEEP(_add_39); SNK_CHECK(116);
-    AlertDescription* tmp_84 = py::dyn::to_object<AlertDescription>(_add_39, false);
-            SNK_KEEP(tmp_84); SNK_CHECK_GC(116);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_ILLEGAL_PARAMETER,
-            py::stored_global<AlertDescription*>(tmp_84));  SNK_CHECK(116);
+            py::stored_global<Any>(_add_39));  SNK_CHECK(116);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_ILLEGAL_PARAMETER,
@@ -1371,14 +1471,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_UNKNOWN_CA")), py::box(Int(48)));
             SNK_KEEP(alertdescription_13); SNK_CHECK_GC(117);
-    Any tmp_85 = py::box(alertdescription_13);  SNK_KEEP(tmp_85); SNK_CHECK_GC(117);
-    Any _add_40 = AlertDescription::_add_(_dyncls_AlertDescription_members_13, tmp_85);
+    Any tmp_46 = py::box(alertdescription_13);  SNK_KEEP(tmp_46); SNK_CHECK_GC(117);
+    Any _add_40 = AlertDescription::_add_(_dyncls_AlertDescription_members_13, tmp_46);
             SNK_KEEP(_add_40); SNK_CHECK(117);
-    AlertDescription* tmp_86 = py::dyn::to_object<AlertDescription>(_add_40, false);
-            SNK_KEEP(tmp_86); SNK_CHECK_GC(117);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNKNOWN_CA,
-            py::stored_global<AlertDescription*>(tmp_86));  SNK_CHECK(117);
+            py::stored_global<Any>(_add_40));  SNK_CHECK(117);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNKNOWN_CA,
@@ -1394,14 +1492,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_ACCESS_DENIED")), py::box(Int(49)));
             SNK_KEEP(alertdescription_14); SNK_CHECK_GC(118);
-    Any tmp_87 = py::box(alertdescription_14);  SNK_KEEP(tmp_87); SNK_CHECK_GC(118);
-    Any _add_41 = AlertDescription::_add_(_dyncls_AlertDescription_members_14, tmp_87);
+    Any tmp_47 = py::box(alertdescription_14);  SNK_KEEP(tmp_47); SNK_CHECK_GC(118);
+    Any _add_41 = AlertDescription::_add_(_dyncls_AlertDescription_members_14, tmp_47);
             SNK_KEEP(_add_41); SNK_CHECK(118);
-    AlertDescription* tmp_88 = py::dyn::to_object<AlertDescription>(_add_41, false);
-            SNK_KEEP(tmp_88); SNK_CHECK_GC(118);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_ACCESS_DENIED,
-            py::stored_global<AlertDescription*>(tmp_88));  SNK_CHECK(118);
+            py::stored_global<Any>(_add_41));  SNK_CHECK(118);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_ACCESS_DENIED,
@@ -1417,14 +1513,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_DECODE_ERROR")), py::box(Int(50)));
             SNK_KEEP(alertdescription_15); SNK_CHECK_GC(119);
-    Any tmp_89 = py::box(alertdescription_15);  SNK_KEEP(tmp_89); SNK_CHECK_GC(119);
-    Any _add_42 = AlertDescription::_add_(_dyncls_AlertDescription_members_15, tmp_89);
+    Any tmp_48 = py::box(alertdescription_15);  SNK_KEEP(tmp_48); SNK_CHECK_GC(119);
+    Any _add_42 = AlertDescription::_add_(_dyncls_AlertDescription_members_15, tmp_48);
             SNK_KEEP(_add_42); SNK_CHECK(119);
-    AlertDescription* tmp_90 = py::dyn::to_object<AlertDescription>(_add_42, false);
-            SNK_KEEP(tmp_90); SNK_CHECK_GC(119);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECODE_ERROR,
-            py::stored_global<AlertDescription*>(tmp_90));  SNK_CHECK(119);
+            py::stored_global<Any>(_add_42));  SNK_CHECK(119);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECODE_ERROR,
@@ -1440,14 +1534,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_DECRYPT_ERROR")), py::box(Int(51)));
             SNK_KEEP(alertdescription_16); SNK_CHECK_GC(120);
-    Any tmp_91 = py::box(alertdescription_16);  SNK_KEEP(tmp_91); SNK_CHECK_GC(120);
-    Any _add_43 = AlertDescription::_add_(_dyncls_AlertDescription_members_16, tmp_91);
+    Any tmp_49 = py::box(alertdescription_16);  SNK_KEEP(tmp_49); SNK_CHECK_GC(120);
+    Any _add_43 = AlertDescription::_add_(_dyncls_AlertDescription_members_16, tmp_49);
             SNK_KEEP(_add_43); SNK_CHECK(120);
-    AlertDescription* tmp_92 = py::dyn::to_object<AlertDescription>(_add_43, false);
-            SNK_KEEP(tmp_92); SNK_CHECK_GC(120);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECRYPT_ERROR,
-            py::stored_global<AlertDescription*>(tmp_92));  SNK_CHECK(120);
+            py::stored_global<Any>(_add_43));  SNK_CHECK(120);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECRYPT_ERROR,
@@ -1463,14 +1555,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_PROTOCOL_VERSION")), py::box(Int(70)));
             SNK_KEEP(alertdescription_17); SNK_CHECK_GC(121);
-    Any tmp_93 = py::box(alertdescription_17);  SNK_KEEP(tmp_93); SNK_CHECK_GC(121);
-    Any _add_44 = AlertDescription::_add_(_dyncls_AlertDescription_members_17, tmp_93);
+    Any tmp_50 = py::box(alertdescription_17);  SNK_KEEP(tmp_50); SNK_CHECK_GC(121);
+    Any _add_44 = AlertDescription::_add_(_dyncls_AlertDescription_members_17, tmp_50);
             SNK_KEEP(_add_44); SNK_CHECK(121);
-    AlertDescription* tmp_94 = py::dyn::to_object<AlertDescription>(_add_44, false);
-            SNK_KEEP(tmp_94); SNK_CHECK_GC(121);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_PROTOCOL_VERSION,
-            py::stored_global<AlertDescription*>(tmp_94));  SNK_CHECK(121);
+            py::stored_global<Any>(_add_44));  SNK_CHECK(121);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_PROTOCOL_VERSION,
@@ -1486,14 +1576,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_INSUFFICIENT_SECURITY")), py::box(Int(71)));
             SNK_KEEP(alertdescription_18); SNK_CHECK_GC(122);
-    Any tmp_95 = py::box(alertdescription_18);  SNK_KEEP(tmp_95); SNK_CHECK_GC(122);
-    Any _add_45 = AlertDescription::_add_(_dyncls_AlertDescription_members_18, tmp_95);
+    Any tmp_51 = py::box(alertdescription_18);  SNK_KEEP(tmp_51); SNK_CHECK_GC(122);
+    Any _add_45 = AlertDescription::_add_(_dyncls_AlertDescription_members_18, tmp_51);
             SNK_KEEP(_add_45); SNK_CHECK(122);
-    AlertDescription* tmp_96 = py::dyn::to_object<AlertDescription>(_add_45, false);
-            SNK_KEEP(tmp_96); SNK_CHECK_GC(122);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_INSUFFICIENT_SECURITY,
-            py::stored_global<AlertDescription*>(tmp_96));  SNK_CHECK(122);
+            py::stored_global<Any>(_add_45));  SNK_CHECK(122);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_INSUFFICIENT_SECURITY,
@@ -1509,14 +1597,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_INTERNAL_ERROR")), py::box(Int(80)));
             SNK_KEEP(alertdescription_19); SNK_CHECK_GC(123);
-    Any tmp_97 = py::box(alertdescription_19);  SNK_KEEP(tmp_97); SNK_CHECK_GC(123);
-    Any _add_46 = AlertDescription::_add_(_dyncls_AlertDescription_members_19, tmp_97);
+    Any tmp_52 = py::box(alertdescription_19);  SNK_KEEP(tmp_52); SNK_CHECK_GC(123);
+    Any _add_46 = AlertDescription::_add_(_dyncls_AlertDescription_members_19, tmp_52);
             SNK_KEEP(_add_46); SNK_CHECK(123);
-    AlertDescription* tmp_98 = py::dyn::to_object<AlertDescription>(_add_46, false);
-            SNK_KEEP(tmp_98); SNK_CHECK_GC(123);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_INTERNAL_ERROR,
-            py::stored_global<AlertDescription*>(tmp_98));  SNK_CHECK(123);
+            py::stored_global<Any>(_add_46));  SNK_CHECK(123);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_INTERNAL_ERROR,
@@ -1532,14 +1618,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_USER_CANCELLED")), py::box(Int(90)));
             SNK_KEEP(alertdescription_20); SNK_CHECK_GC(124);
-    Any tmp_99 = py::box(alertdescription_20);  SNK_KEEP(tmp_99); SNK_CHECK_GC(124);
-    Any _add_47 = AlertDescription::_add_(_dyncls_AlertDescription_members_20, tmp_99);
+    Any tmp_53 = py::box(alertdescription_20);  SNK_KEEP(tmp_53); SNK_CHECK_GC(124);
+    Any _add_47 = AlertDescription::_add_(_dyncls_AlertDescription_members_20, tmp_53);
             SNK_KEEP(_add_47); SNK_CHECK(124);
-    AlertDescription* tmp_100 = py::dyn::to_object<AlertDescription>(_add_47, false);
-            SNK_KEEP(tmp_100); SNK_CHECK_GC(124);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_USER_CANCELLED,
-            py::stored_global<AlertDescription*>(tmp_100));  SNK_CHECK(124);
+            py::stored_global<Any>(_add_47));  SNK_CHECK(124);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_USER_CANCELLED,
@@ -1555,14 +1639,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_NO_RENEGOTIATION")), py::box(Int(100)));
             SNK_KEEP(alertdescription_21); SNK_CHECK_GC(125);
-    Any tmp_101 = py::box(alertdescription_21);  SNK_KEEP(tmp_101); SNK_CHECK_GC(125);
-    Any _add_48 = AlertDescription::_add_(_dyncls_AlertDescription_members_21, tmp_101);
+    Any tmp_54 = py::box(alertdescription_21);  SNK_KEEP(tmp_54); SNK_CHECK_GC(125);
+    Any _add_48 = AlertDescription::_add_(_dyncls_AlertDescription_members_21, tmp_54);
             SNK_KEEP(_add_48); SNK_CHECK(125);
-    AlertDescription* tmp_102 = py::dyn::to_object<AlertDescription>(_add_48, false);
-            SNK_KEEP(tmp_102); SNK_CHECK_GC(125);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_NO_RENEGOTIATION,
-            py::stored_global<AlertDescription*>(tmp_102));  SNK_CHECK(125);
+            py::stored_global<Any>(_add_48));  SNK_CHECK(125);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_NO_RENEGOTIATION,
@@ -1578,14 +1660,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_UNSUPPORTED_EXTENSION")), py::box(Int(110)));
             SNK_KEEP(alertdescription_22); SNK_CHECK_GC(126);
-    Any tmp_103 = py::box(alertdescription_22);  SNK_KEEP(tmp_103); SNK_CHECK_GC(126);
-    Any _add_49 = AlertDescription::_add_(_dyncls_AlertDescription_members_22, tmp_103);
+    Any tmp_55 = py::box(alertdescription_22);  SNK_KEEP(tmp_55); SNK_CHECK_GC(126);
+    Any _add_49 = AlertDescription::_add_(_dyncls_AlertDescription_members_22, tmp_55);
             SNK_KEEP(_add_49); SNK_CHECK(126);
-    AlertDescription* tmp_104 = py::dyn::to_object<AlertDescription>(_add_49, false);
-            SNK_KEEP(tmp_104); SNK_CHECK_GC(126);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNSUPPORTED_EXTENSION,
-            py::stored_global<AlertDescription*>(tmp_104));  SNK_CHECK(126);
+            py::stored_global<Any>(_add_49));  SNK_CHECK(126);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNSUPPORTED_EXTENSION,
@@ -1601,14 +1681,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_CERTIFICATE_UNOBTAINABLE")), py::box(Int(111)));
             SNK_KEEP(alertdescription_23); SNK_CHECK_GC(127);
-    Any tmp_105 = py::box(alertdescription_23);  SNK_KEEP(tmp_105); SNK_CHECK_GC(127);
-    Any _add_50 = AlertDescription::_add_(_dyncls_AlertDescription_members_23, tmp_105);
+    Any tmp_56 = py::box(alertdescription_23);  SNK_KEEP(tmp_56); SNK_CHECK_GC(127);
+    Any _add_50 = AlertDescription::_add_(_dyncls_AlertDescription_members_23, tmp_56);
             SNK_KEEP(_add_50); SNK_CHECK(127);
-    AlertDescription* tmp_106 = py::dyn::to_object<AlertDescription>(_add_50, false);
-            SNK_KEEP(tmp_106); SNK_CHECK_GC(127);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_UNOBTAINABLE,
-            py::stored_global<AlertDescription*>(tmp_106));  SNK_CHECK(127);
+            py::stored_global<Any>(_add_50));  SNK_CHECK(127);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_UNOBTAINABLE,
@@ -1624,14 +1702,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_UNRECOGNIZED_NAME")), py::box(Int(112)));
             SNK_KEEP(alertdescription_24); SNK_CHECK_GC(128);
-    Any tmp_107 = py::box(alertdescription_24);  SNK_KEEP(tmp_107); SNK_CHECK_GC(128);
-    Any _add_51 = AlertDescription::_add_(_dyncls_AlertDescription_members_24, tmp_107);
+    Any tmp_57 = py::box(alertdescription_24);  SNK_KEEP(tmp_57); SNK_CHECK_GC(128);
+    Any _add_51 = AlertDescription::_add_(_dyncls_AlertDescription_members_24, tmp_57);
             SNK_KEEP(_add_51); SNK_CHECK(128);
-    AlertDescription* tmp_108 = py::dyn::to_object<AlertDescription>(_add_51, false);
-            SNK_KEEP(tmp_108); SNK_CHECK_GC(128);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNRECOGNIZZED_NAME,
-            py::stored_global<AlertDescription*>(tmp_108));  SNK_CHECK(128);
+            py::stored_global<Any>(_add_51));  SNK_CHECK(128);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNRECOGNIZZED_NAME,
@@ -1647,14 +1723,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_BAD_CERTIFICATE_STATUS_RESPONSE")), py::box(Int(113)));
             SNK_KEEP(alertdescription_25); SNK_CHECK_GC(129);
-    Any tmp_109 = py::box(alertdescription_25);  SNK_KEEP(tmp_109); SNK_CHECK_GC(129);
-    Any _add_52 = AlertDescription::_add_(_dyncls_AlertDescription_members_25, tmp_109);
+    Any tmp_58 = py::box(alertdescription_25);  SNK_KEEP(tmp_58); SNK_CHECK_GC(129);
+    Any _add_52 = AlertDescription::_add_(_dyncls_AlertDescription_members_25, tmp_58);
             SNK_KEEP(_add_52); SNK_CHECK(129);
-    AlertDescription* tmp_110 = py::dyn::to_object<AlertDescription>(_add_52, false);
-            SNK_KEEP(tmp_110); SNK_CHECK_GC(129);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE_STATUS_RESPONSE,
-            py::stored_global<AlertDescription*>(tmp_110));  SNK_CHECK(129);
+            py::stored_global<Any>(_add_52));  SNK_CHECK(129);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE_STATUS_RESPONSE,
@@ -1670,14 +1744,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_BAD_CERTIFICATE_HASH_VALUE")), py::box(Int(114)));
             SNK_KEEP(alertdescription_26); SNK_CHECK_GC(130);
-    Any tmp_111 = py::box(alertdescription_26);  SNK_KEEP(tmp_111); SNK_CHECK_GC(130);
-    Any _add_53 = AlertDescription::_add_(_dyncls_AlertDescription_members_26, tmp_111);
+    Any tmp_59 = py::box(alertdescription_26);  SNK_KEEP(tmp_59); SNK_CHECK_GC(130);
+    Any _add_53 = AlertDescription::_add_(_dyncls_AlertDescription_members_26, tmp_59);
             SNK_KEEP(_add_53); SNK_CHECK(130);
-    AlertDescription* tmp_112 = py::dyn::to_object<AlertDescription>(_add_53, false);
-            SNK_KEEP(tmp_112); SNK_CHECK_GC(130);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE_HASH_VALUE,
-            py::stored_global<AlertDescription*>(tmp_112));  SNK_CHECK(130);
+            py::stored_global<Any>(_add_53));  SNK_CHECK(130);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE_HASH_VALUE,
@@ -1693,14 +1765,12 @@ void snk_h_top()
             py::init_rooted(py::make<AlertDescription>(),
             py::box(str("ALERT_DESCRIPTION_UNKNOWN_PSK_IDENTITY")), py::box(Int(115)));
             SNK_KEEP(alertdescription_27); SNK_CHECK_GC(131);
-    Any tmp_113 = py::box(alertdescription_27);  SNK_KEEP(tmp_113); SNK_CHECK_GC(131);
-    Any _add_54 = AlertDescription::_add_(_dyncls_AlertDescription_members_27, tmp_113);
+    Any tmp_60 = py::box(alertdescription_27);  SNK_KEEP(tmp_60); SNK_CHECK_GC(131);
+    Any _add_54 = AlertDescription::_add_(_dyncls_AlertDescription_members_27, tmp_60);
             SNK_KEEP(_add_54); SNK_CHECK(131);
-    AlertDescription* tmp_114 = py::dyn::to_object<AlertDescription>(_add_54, false);
-            SNK_KEEP(tmp_114); SNK_CHECK_GC(131);
     py::store_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNKNOWN_PSK_IDENTITY,
-            py::stored_global<AlertDescription*>(tmp_114));  SNK_CHECK(131);
+            py::stored_global<Any>(_add_54));  SNK_CHECK(131);
 
     py::store_global(
             _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNKNOWN_PSK_IDENTITY,
@@ -1709,350 +1779,289 @@ void snk_h_top()
     // L181:
     Any snk_u = py::box(str("snakehead_tls"));  SNK_KEEP(snk_u); SNK_GC();
     Any snk_u_1 = py::box(str("_SSLMethod"));  SNK_KEEP(snk_u_1); SNK_GC();
-    SSLMethod_* _dyncls_SSLMethod_PROTOCOL_TLS_1 =
+    Any _dyncls_SSLMethod_PROTOCOL_TLS_1 =
             py::load_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS);
             SNK_KEEP(_dyncls_SSLMethod_PROTOCOL_TLS_1);
-    Any tmp_115 = py::box(_dyncls_SSLMethod_PROTOCOL_TLS_1);  SNK_KEEP(tmp_115); SNK_CHECK_GC(181);
-    SSLMethod_* _dyncls_SSLMethod_PROTOCOL_TLSv1_1 =
+    Any _dyncls_SSLMethod_PROTOCOL_TLSv1_1 =
             py::load_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1);
             SNK_KEEP(_dyncls_SSLMethod_PROTOCOL_TLSv1_1);
-    Any tmp_116 = py::box(_dyncls_SSLMethod_PROTOCOL_TLSv1_1);
-            SNK_KEEP(tmp_116); SNK_CHECK_GC(181);
-    SSLMethod_* _dyncls_SSLMethod_PROTOCOL_TLSv1_1_1 =
+    Any _dyncls_SSLMethod_PROTOCOL_TLSv1_1_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1_1);
             SNK_KEEP(_dyncls_SSLMethod_PROTOCOL_TLSv1_1_1);
-    Any tmp_117 = py::box(_dyncls_SSLMethod_PROTOCOL_TLSv1_1_1);
-            SNK_KEEP(tmp_117); SNK_CHECK_GC(181);
-    SSLMethod_* _dyncls_SSLMethod_PROTOCOL_TLSv1_2_1 =
+    Any _dyncls_SSLMethod_PROTOCOL_TLSv1_2_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1_2);
             SNK_KEEP(_dyncls_SSLMethod_PROTOCOL_TLSv1_2_1);
-    Any tmp_118 = py::box(_dyncls_SSLMethod_PROTOCOL_TLSv1_2_1);
-            SNK_KEEP(tmp_118); SNK_CHECK_GC(181);
-    SSLMethod_* _dyncls_SSLMethod_PROTOCOL_TLS_CLIENT_1 =
+    Any _dyncls_SSLMethod_PROTOCOL_TLS_CLIENT_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS_CLIENT);
             SNK_KEEP(_dyncls_SSLMethod_PROTOCOL_TLS_CLIENT_1);
-    Any tmp_119 = py::box(_dyncls_SSLMethod_PROTOCOL_TLS_CLIENT_1);
-            SNK_KEEP(tmp_119); SNK_CHECK_GC(181);
-    SSLMethod_* _dyncls_SSLMethod_PROTOCOL_TLS_SERVER_1 =
+    Any _dyncls_SSLMethod_PROTOCOL_TLS_SERVER_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS_SERVER);
             SNK_KEEP(_dyncls_SSLMethod_PROTOCOL_TLS_SERVER_1);
-    Any tmp_120 = py::box(_dyncls_SSLMethod_PROTOCOL_TLS_SERVER_1);
-            SNK_KEEP(tmp_120); SNK_CHECK_GC(181);
-    Any snk_u_2 = py::box(list<Any>{tmp_115, tmp_116, tmp_117, tmp_118, tmp_119, tmp_120});
-            SNK_KEEP(snk_u_2); SNK_GC();
-    py::dyn::run(py::dyn::Op(49), "enum_twin", {snk_u, snk_u_1, snk_u_2});  SNK_CHECK_GC(181);
+    py::dyn::run(py::dyn::Op(49), "enum_twin",
+            {snk_u, snk_u_1,
+            py::box(list<Any>{_dyncls_SSLMethod_PROTOCOL_TLS_1, _dyncls_SSLMethod_PROTOCOL_TLSv1_1,
+            _dyncls_SSLMethod_PROTOCOL_TLSv1_1_1, _dyncls_SSLMethod_PROTOCOL_TLSv1_2_1,
+            _dyncls_SSLMethod_PROTOCOL_TLS_CLIENT_1, _dyncls_SSLMethod_PROTOCOL_TLS_SERVER_1})});
+            SNK_CHECK_GC(181);
 
     // L190:
-    Any snk_u_3 = py::box(str("snakehead_tls"));  SNK_KEEP(snk_u_3); SNK_GC();
-    Any snk_u_4 = py::box(str("TLSVersion"));  SNK_KEEP(snk_u_4); SNK_GC();
-    TLSVersion* _dyncls_TLSVersion_MINIMUM_SUPPORTED_1 =
+    Any snk_u_2 = py::box(str("snakehead_tls"));  SNK_KEEP(snk_u_2); SNK_GC();
+    Any snk_u_3 = py::box(str("TLSVersion"));  SNK_KEEP(snk_u_3); SNK_GC();
+    Any _dyncls_TLSVersion_MINIMUM_SUPPORTED_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_MINIMUM_SUPPORTED);
             SNK_KEEP(_dyncls_TLSVersion_MINIMUM_SUPPORTED_1);
-    Any tmp_121 = py::box(_dyncls_TLSVersion_MINIMUM_SUPPORTED_1);
-            SNK_KEEP(tmp_121); SNK_CHECK_GC(190);
-    TLSVersion* _dyncls_TLSVersion_SSLv3_1 =
+    Any _dyncls_TLSVersion_SSLv3_1 =
             py::load_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_SSLv3);
             SNK_KEEP(_dyncls_TLSVersion_SSLv3_1);
-    Any tmp_122 = py::box(_dyncls_TLSVersion_SSLv3_1);  SNK_KEEP(tmp_122); SNK_CHECK_GC(190);
-    TLSVersion* _dyncls_TLSVersion_TLSv1_1 =
+    Any _dyncls_TLSVersion_TLSv1_1 =
             py::load_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1);
             SNK_KEEP(_dyncls_TLSVersion_TLSv1_1);
-    Any tmp_123 = py::box(_dyncls_TLSVersion_TLSv1_1);  SNK_KEEP(tmp_123); SNK_CHECK_GC(190);
-    TLSVersion* _dyncls_TLSVersion_TLSv1_1_1 =
+    Any _dyncls_TLSVersion_TLSv1_1_1 =
             py::load_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1_1);
             SNK_KEEP(_dyncls_TLSVersion_TLSv1_1_1);
-    Any tmp_124 = py::box(_dyncls_TLSVersion_TLSv1_1_1);  SNK_KEEP(tmp_124); SNK_CHECK_GC(190);
-    TLSVersion* _dyncls_TLSVersion_TLSv1_2_1 =
+    Any _dyncls_TLSVersion_TLSv1_2_1 =
             py::load_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1_2);
             SNK_KEEP(_dyncls_TLSVersion_TLSv1_2_1);
-    Any tmp_125 = py::box(_dyncls_TLSVersion_TLSv1_2_1);  SNK_KEEP(tmp_125); SNK_CHECK_GC(190);
-    TLSVersion* _dyncls_TLSVersion_TLSv1_3_1 =
+    Any _dyncls_TLSVersion_TLSv1_3_1 =
             py::load_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1_3);
             SNK_KEEP(_dyncls_TLSVersion_TLSv1_3_1);
-    Any tmp_126 = py::box(_dyncls_TLSVersion_TLSv1_3_1);  SNK_KEEP(tmp_126); SNK_CHECK_GC(190);
-    TLSVersion* _dyncls_TLSVersion_MAXIMUM_SUPPORTED_1 =
+    Any _dyncls_TLSVersion_MAXIMUM_SUPPORTED_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_MAXIMUM_SUPPORTED);
             SNK_KEEP(_dyncls_TLSVersion_MAXIMUM_SUPPORTED_1);
-    Any tmp_127 = py::box(_dyncls_TLSVersion_MAXIMUM_SUPPORTED_1);
-            SNK_KEEP(tmp_127); SNK_CHECK_GC(190);
-    Any snk_u_5 = py::box(list<Any>{tmp_121, tmp_122, tmp_123, tmp_124, tmp_125, tmp_126, tmp_127});
-            SNK_KEEP(snk_u_5); SNK_GC();
-    py::dyn::run(py::dyn::Op(49), "enum_twin", {snk_u_3, snk_u_4, snk_u_5});  SNK_CHECK_GC(190);
+    py::dyn::run(py::dyn::Op(49), "enum_twin",
+            {snk_u_2, snk_u_3,
+            py::box(list<Any>{_dyncls_TLSVersion_MINIMUM_SUPPORTED_1, _dyncls_TLSVersion_SSLv3_1,
+            _dyncls_TLSVersion_TLSv1_1, _dyncls_TLSVersion_TLSv1_1_1, _dyncls_TLSVersion_TLSv1_2_1,
+            _dyncls_TLSVersion_TLSv1_3_1, _dyncls_TLSVersion_MAXIMUM_SUPPORTED_1})});
+            SNK_CHECK_GC(190);
 
     // L199:
-    Any snk_u_6 = py::box(str("snakehead_tls"));  SNK_KEEP(snk_u_6); SNK_GC();
-    Any snk_u_7 = py::box(str("VerifyMode"));  SNK_KEEP(snk_u_7); SNK_GC();
-    VerifyMode* _dyncls_VerifyMode_CERT_NONE_1 =
+    Any snk_u_4 = py::box(str("snakehead_tls"));  SNK_KEEP(snk_u_4); SNK_GC();
+    Any snk_u_5 = py::box(str("VerifyMode"));  SNK_KEEP(snk_u_5); SNK_GC();
+    Any _dyncls_VerifyMode_CERT_NONE_1 =
             py::load_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_VerifyModeZd_CERT_NONE);
             SNK_KEEP(_dyncls_VerifyMode_CERT_NONE_1);
-    Any tmp_128 = py::box(_dyncls_VerifyMode_CERT_NONE_1);  SNK_KEEP(tmp_128); SNK_CHECK_GC(199);
-    VerifyMode* _dyncls_VerifyMode_CERT_OPTIONAL_1 =
+    Any _dyncls_VerifyMode_CERT_OPTIONAL_1 =
             py::load_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_VerifyModeZd_CERT_OPTIONAL);
             SNK_KEEP(_dyncls_VerifyMode_CERT_OPTIONAL_1);
-    Any tmp_129 = py::box(_dyncls_VerifyMode_CERT_OPTIONAL_1);
-            SNK_KEEP(tmp_129); SNK_CHECK_GC(199);
-    VerifyMode* _dyncls_VerifyMode_CERT_REQUIRED_1 =
+    Any _dyncls_VerifyMode_CERT_REQUIRED_1 =
             py::load_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_VerifyModeZd_CERT_REQUIRED);
             SNK_KEEP(_dyncls_VerifyMode_CERT_REQUIRED_1);
-    Any tmp_130 = py::box(_dyncls_VerifyMode_CERT_REQUIRED_1);
-            SNK_KEEP(tmp_130); SNK_CHECK_GC(199);
-    Any snk_u_8 = py::box(list<Any>{tmp_128, tmp_129, tmp_130});  SNK_KEEP(snk_u_8); SNK_GC();
-    py::dyn::run(py::dyn::Op(49), "enum_twin", {snk_u_6, snk_u_7, snk_u_8});  SNK_CHECK_GC(199);
+    py::dyn::run(py::dyn::Op(49), "enum_twin",
+            {snk_u_4, snk_u_5,
+            py::box(list<Any>{_dyncls_VerifyMode_CERT_NONE_1, _dyncls_VerifyMode_CERT_OPTIONAL_1,
+            _dyncls_VerifyMode_CERT_REQUIRED_1})});  SNK_CHECK_GC(199);
 
     // L208:
-    Any snk_u_9 = py::box(str("snakehead_tls"));  SNK_KEEP(snk_u_9); SNK_GC();
-    Any snk_u_10 = py::box(str("SSLErrorNumber"));  SNK_KEEP(snk_u_10); SNK_GC();
-    SSLErrorNumber* _dyncls_SSLErrorNumber_SSL_ERROR_SSL_1 =
+    Any snk_u_6 = py::box(str("snakehead_tls"));  SNK_KEEP(snk_u_6); SNK_GC();
+    Any snk_u_7 = py::box(str("SSLErrorNumber"));  SNK_KEEP(snk_u_7); SNK_GC();
+    Any _dyncls_SSLErrorNumber_SSL_ERROR_SSL_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_SSL);
             SNK_KEEP(_dyncls_SSLErrorNumber_SSL_ERROR_SSL_1);
-    Any tmp_131 = py::box(_dyncls_SSLErrorNumber_SSL_ERROR_SSL_1);
-            SNK_KEEP(tmp_131); SNK_CHECK_GC(208);
-    SSLErrorNumber* _dyncls_SSLErrorNumber_SSL_ERROR_WANT_READ_1 =
+    Any _dyncls_SSLErrorNumber_SSL_ERROR_WANT_READ_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_READ);
             SNK_KEEP(_dyncls_SSLErrorNumber_SSL_ERROR_WANT_READ_1);
-    Any tmp_132 = py::box(_dyncls_SSLErrorNumber_SSL_ERROR_WANT_READ_1);
-            SNK_KEEP(tmp_132); SNK_CHECK_GC(208);
-    SSLErrorNumber* _dyncls_SSLErrorNumber_SSL_ERROR_WANT_WRITE_1 =
+    Any _dyncls_SSLErrorNumber_SSL_ERROR_WANT_WRITE_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_WRITE);
             SNK_KEEP(_dyncls_SSLErrorNumber_SSL_ERROR_WANT_WRITE_1);
-    Any tmp_133 = py::box(_dyncls_SSLErrorNumber_SSL_ERROR_WANT_WRITE_1);
-            SNK_KEEP(tmp_133); SNK_CHECK_GC(208);
-    SSLErrorNumber* _dyncls_SSLErrorNumber_SSL_ERROR_WANT_X509_LOOKUP_1 =
+    Any _dyncls_SSLErrorNumber_SSL_ERROR_WANT_X509_LOOKUP_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_X509_LOOKUP);
             SNK_KEEP(_dyncls_SSLErrorNumber_SSL_ERROR_WANT_X509_LOOKUP_1);
-    Any tmp_134 = py::box(_dyncls_SSLErrorNumber_SSL_ERROR_WANT_X509_LOOKUP_1);
-            SNK_KEEP(tmp_134); SNK_CHECK_GC(208);
-    SSLErrorNumber* _dyncls_SSLErrorNumber_SSL_ERROR_SYSCALL_1 =
+    Any _dyncls_SSLErrorNumber_SSL_ERROR_SYSCALL_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_SYSCALL);
             SNK_KEEP(_dyncls_SSLErrorNumber_SSL_ERROR_SYSCALL_1);
-    Any tmp_135 = py::box(_dyncls_SSLErrorNumber_SSL_ERROR_SYSCALL_1);
-            SNK_KEEP(tmp_135); SNK_CHECK_GC(208);
-    SSLErrorNumber* _dyncls_SSLErrorNumber_SSL_ERROR_ZERO_RETURN_1 =
+    Any _dyncls_SSLErrorNumber_SSL_ERROR_ZERO_RETURN_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_ZZERO_RETURN);
             SNK_KEEP(_dyncls_SSLErrorNumber_SSL_ERROR_ZERO_RETURN_1);
-    Any tmp_136 = py::box(_dyncls_SSLErrorNumber_SSL_ERROR_ZERO_RETURN_1);
-            SNK_KEEP(tmp_136); SNK_CHECK_GC(208);
-    SSLErrorNumber* _dyncls_SSLErrorNumber_SSL_ERROR_WANT_CONNECT_1 =
+    Any _dyncls_SSLErrorNumber_SSL_ERROR_WANT_CONNECT_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_CONNECT);
             SNK_KEEP(_dyncls_SSLErrorNumber_SSL_ERROR_WANT_CONNECT_1);
-    Any tmp_137 = py::box(_dyncls_SSLErrorNumber_SSL_ERROR_WANT_CONNECT_1);
-            SNK_KEEP(tmp_137); SNK_CHECK_GC(208);
-    SSLErrorNumber* _dyncls_SSLErrorNumber_SSL_ERROR_EOF_1 =
+    Any _dyncls_SSLErrorNumber_SSL_ERROR_EOF_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_EOF);
             SNK_KEEP(_dyncls_SSLErrorNumber_SSL_ERROR_EOF_1);
-    Any tmp_138 = py::box(_dyncls_SSLErrorNumber_SSL_ERROR_EOF_1);
-            SNK_KEEP(tmp_138); SNK_CHECK_GC(208);
-    SSLErrorNumber* _dyncls_SSLErrorNumber_SSL_ERROR_INVALID_ERROR_CODE_1 =
+    Any _dyncls_SSLErrorNumber_SSL_ERROR_INVALID_ERROR_CODE_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_INVALID_ERROR_CODE);
             SNK_KEEP(_dyncls_SSLErrorNumber_SSL_ERROR_INVALID_ERROR_CODE_1);
-    Any tmp_139 = py::box(_dyncls_SSLErrorNumber_SSL_ERROR_INVALID_ERROR_CODE_1);
-            SNK_KEEP(tmp_139); SNK_CHECK_GC(208);
-    Any snk_u_11 =
-            py::box(list<Any>{tmp_131, tmp_132, tmp_133, tmp_134, tmp_135, tmp_136, tmp_137,
-            tmp_138, tmp_139});  SNK_KEEP(snk_u_11); SNK_GC();
-    py::dyn::run(py::dyn::Op(49), "enum_twin", {snk_u_9, snk_u_10, snk_u_11});  SNK_CHECK_GC(208);
+    py::dyn::run(py::dyn::Op(49), "enum_twin",
+            {snk_u_6, snk_u_7,
+            py::box(list<Any>{_dyncls_SSLErrorNumber_SSL_ERROR_SSL_1,
+            _dyncls_SSLErrorNumber_SSL_ERROR_WANT_READ_1,
+            _dyncls_SSLErrorNumber_SSL_ERROR_WANT_WRITE_1,
+            _dyncls_SSLErrorNumber_SSL_ERROR_WANT_X509_LOOKUP_1,
+            _dyncls_SSLErrorNumber_SSL_ERROR_SYSCALL_1,
+            _dyncls_SSLErrorNumber_SSL_ERROR_ZERO_RETURN_1,
+            _dyncls_SSLErrorNumber_SSL_ERROR_WANT_CONNECT_1, _dyncls_SSLErrorNumber_SSL_ERROR_EOF_1,
+            _dyncls_SSLErrorNumber_SSL_ERROR_INVALID_ERROR_CODE_1})});  SNK_CHECK_GC(208);
 
     // L217:
-    Any snk_u_12 = py::box(str("snakehead_tls"));  SNK_KEEP(snk_u_12); SNK_GC();
-    Any snk_u_13 = py::box(str("Purpose"));  SNK_KEEP(snk_u_13); SNK_GC();
-    Purpose* _dyncls_Purpose_SERVER_AUTH_1 =
+    Any snk_u_8 = py::box(str("snakehead_tls"));  SNK_KEEP(snk_u_8); SNK_GC();
+    Any snk_u_9 = py::box(str("Purpose"));  SNK_KEEP(snk_u_9); SNK_GC();
+    Any _dyncls_Purpose_SERVER_AUTH_1 =
             py::load_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_PurposeZd_SERVER_AUTH);
             SNK_KEEP(_dyncls_Purpose_SERVER_AUTH_1);
-    Any tmp_140 = py::box(_dyncls_Purpose_SERVER_AUTH_1);  SNK_KEEP(tmp_140); SNK_CHECK_GC(217);
-    Purpose* _dyncls_Purpose_CLIENT_AUTH_1 =
+    Any _dyncls_Purpose_CLIENT_AUTH_1 =
             py::load_global(_dyn_enums_snakehead_tls::snk_u_Zudyncls_PurposeZd_CLIENT_AUTH);
             SNK_KEEP(_dyncls_Purpose_CLIENT_AUTH_1);
-    Any tmp_141 = py::box(_dyncls_Purpose_CLIENT_AUTH_1);  SNK_KEEP(tmp_141); SNK_CHECK_GC(217);
-    Any snk_u_14 = py::box(list<Any>{tmp_140, tmp_141});  SNK_KEEP(snk_u_14); SNK_GC();
-    py::dyn::run(py::dyn::Op(49), "enum_twin", {snk_u_12, snk_u_13, snk_u_14});  SNK_CHECK_GC(217);
+    py::dyn::run(py::dyn::Op(49), "enum_twin",
+            {snk_u_8, snk_u_9,
+            py::box(list<Any>{_dyncls_Purpose_SERVER_AUTH_1, _dyncls_Purpose_CLIENT_AUTH_1})});
+            SNK_CHECK_GC(217);
 
     // L226:
-    Any snk_u_15 = py::box(str("snakehead_tls"));  SNK_KEEP(snk_u_15); SNK_GC();
-    Any snk_u_16 = py::box(str("AlertDescription"));  SNK_KEEP(snk_u_16); SNK_GC();
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_CLOSE_NOTIFY_1 =
+    Any snk_u_10 = py::box(str("snakehead_tls"));  SNK_KEEP(snk_u_10); SNK_GC();
+    Any snk_u_11 = py::box(str("AlertDescription"));  SNK_KEEP(snk_u_11); SNK_GC();
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_CLOSE_NOTIFY_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CLOSE_NOTIFY);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_CLOSE_NOTIFY_1);
-    Any tmp_142 = py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_CLOSE_NOTIFY_1);
-            SNK_KEEP(tmp_142); SNK_CHECK_GC(226);
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_UNEXPECTED_MESSAGE_1 =
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_UNEXPECTED_MESSAGE_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNEXPECTED_MESSAGE);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_UNEXPECTED_MESSAGE_1);
-    Any tmp_143 = py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_UNEXPECTED_MESSAGE_1);
-            SNK_KEEP(tmp_143); SNK_CHECK_GC(226);
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_RECORD_MAC_1 =
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_RECORD_MAC_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_RECORD_MAC);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_RECORD_MAC_1);
-    Any tmp_144 = py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_RECORD_MAC_1);
-            SNK_KEEP(tmp_144); SNK_CHECK_GC(226);
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_RECORD_OVERFLOW_1 =
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_RECORD_OVERFLOW_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_RECORD_OVERFLOW);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_RECORD_OVERFLOW_1);
-    Any tmp_145 = py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_RECORD_OVERFLOW_1);
-            SNK_KEEP(tmp_145); SNK_CHECK_GC(226);
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_DECOMPRESSION_FAILURE_1 =
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_DECOMPRESSION_FAILURE_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECOMPRESSION_FAILURE);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_DECOMPRESSION_FAILURE_1);
-    Any tmp_146 = py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_DECOMPRESSION_FAILURE_1);
-            SNK_KEEP(tmp_146); SNK_CHECK_GC(226);
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_HANDSHAKE_FAILURE_1 =
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_HANDSHAKE_FAILURE_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_HANDSHAKE_FAILURE);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_HANDSHAKE_FAILURE_1);
-    Any tmp_147 = py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_HANDSHAKE_FAILURE_1);
-            SNK_KEEP(tmp_147); SNK_CHECK_GC(226);
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_CERTIFICATE_1 =
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_CERTIFICATE_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_CERTIFICATE_1);
-    Any tmp_148 = py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_CERTIFICATE_1);
-            SNK_KEEP(tmp_148); SNK_CHECK_GC(226);
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_UNSUPPORTED_CERTIFICATE_1 =
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_UNSUPPORTED_CERTIFICATE_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNSUPPORTED_CERTIFICATE);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_UNSUPPORTED_CERTIFICATE_1);
-    Any tmp_149 = py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_UNSUPPORTED_CERTIFICATE_1);
-            SNK_KEEP(tmp_149); SNK_CHECK_GC(226);
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_REVOKED_1 =
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_REVOKED_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_REVOKED);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_REVOKED_1);
-    Any tmp_150 = py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_REVOKED_1);
-            SNK_KEEP(tmp_150); SNK_CHECK_GC(226);
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_EXPIRED_1 =
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_EXPIRED_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_EXPIRED);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_EXPIRED_1);
-    Any tmp_151 = py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_EXPIRED_1);
-            SNK_KEEP(tmp_151); SNK_CHECK_GC(226);
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_UNKNOWN_1 =
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_UNKNOWN_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_UNKNOWN);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_UNKNOWN_1);
-    Any tmp_152 = py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_UNKNOWN_1);
-            SNK_KEEP(tmp_152); SNK_CHECK_GC(226);
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_ILLEGAL_PARAMETER_1 =
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_ILLEGAL_PARAMETER_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_ILLEGAL_PARAMETER);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_ILLEGAL_PARAMETER_1);
-    Any tmp_153 = py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_ILLEGAL_PARAMETER_1);
-            SNK_KEEP(tmp_153); SNK_CHECK_GC(226);
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_UNKNOWN_CA_1 =
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_UNKNOWN_CA_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNKNOWN_CA);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_UNKNOWN_CA_1);
-    Any tmp_154 = py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_UNKNOWN_CA_1);
-            SNK_KEEP(tmp_154); SNK_CHECK_GC(226);
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_ACCESS_DENIED_1 =
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_ACCESS_DENIED_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_ACCESS_DENIED);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_ACCESS_DENIED_1);
-    Any tmp_155 = py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_ACCESS_DENIED_1);
-            SNK_KEEP(tmp_155); SNK_CHECK_GC(226);
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_DECODE_ERROR_1 =
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_DECODE_ERROR_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECODE_ERROR);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_DECODE_ERROR_1);
-    Any tmp_156 = py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_DECODE_ERROR_1);
-            SNK_KEEP(tmp_156); SNK_CHECK_GC(226);
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_DECRYPT_ERROR_1 =
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_DECRYPT_ERROR_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECRYPT_ERROR);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_DECRYPT_ERROR_1);
-    Any tmp_157 = py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_DECRYPT_ERROR_1);
-            SNK_KEEP(tmp_157); SNK_CHECK_GC(226);
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_PROTOCOL_VERSION_1 =
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_PROTOCOL_VERSION_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_PROTOCOL_VERSION);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_PROTOCOL_VERSION_1);
-    Any tmp_158 = py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_PROTOCOL_VERSION_1);
-            SNK_KEEP(tmp_158); SNK_CHECK_GC(226);
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_INSUFFICIENT_SECURITY_1 =
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_INSUFFICIENT_SECURITY_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_INSUFFICIENT_SECURITY);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_INSUFFICIENT_SECURITY_1);
-    Any tmp_159 = py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_INSUFFICIENT_SECURITY_1);
-            SNK_KEEP(tmp_159); SNK_CHECK_GC(226);
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_INTERNAL_ERROR_1 =
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_INTERNAL_ERROR_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_INTERNAL_ERROR);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_INTERNAL_ERROR_1);
-    Any tmp_160 = py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_INTERNAL_ERROR_1);
-            SNK_KEEP(tmp_160); SNK_CHECK_GC(226);
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_USER_CANCELLED_1 =
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_USER_CANCELLED_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_USER_CANCELLED);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_USER_CANCELLED_1);
-    Any tmp_161 = py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_USER_CANCELLED_1);
-            SNK_KEEP(tmp_161); SNK_CHECK_GC(226);
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_NO_RENEGOTIATION_1 =
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_NO_RENEGOTIATION_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_NO_RENEGOTIATION);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_NO_RENEGOTIATION_1);
-    Any tmp_162 = py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_NO_RENEGOTIATION_1);
-            SNK_KEEP(tmp_162); SNK_CHECK_GC(226);
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_UNSUPPORTED_EXTENSION_1 =
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_UNSUPPORTED_EXTENSION_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNSUPPORTED_EXTENSION);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_UNSUPPORTED_EXTENSION_1);
-    Any tmp_163 = py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_UNSUPPORTED_EXTENSION_1);
-            SNK_KEEP(tmp_163); SNK_CHECK_GC(226);
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_UNOBTAINABLE_1 =
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_UNOBTAINABLE_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_UNOBTAINABLE);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_UNOBTAINABLE_1);
-    Any tmp_164 = py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_UNOBTAINABLE_1);
-            SNK_KEEP(tmp_164); SNK_CHECK_GC(226);
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_UNRECOGNIZED_NAME_1 =
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_UNRECOGNIZED_NAME_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNRECOGNIZZED_NAME);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_UNRECOGNIZED_NAME_1);
-    Any tmp_165 = py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_UNRECOGNIZED_NAME_1);
-            SNK_KEEP(tmp_165); SNK_CHECK_GC(226);
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_CERTIFICATE_STATUS_RESPONSE_1 =
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_CERTIFICATE_STATUS_RESPONSE_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE_STATUS_RESPONSE);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_CERTIFICATE_STATUS_RESPONSE_1);
-    Any tmp_166 =
-            py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_CERTIFICATE_STATUS_RESPONSE_1);
-            SNK_KEEP(tmp_166); SNK_CHECK_GC(226);
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_CERTIFICATE_HASH_VALUE_1 =
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_CERTIFICATE_HASH_VALUE_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE_HASH_VALUE);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_CERTIFICATE_HASH_VALUE_1);
-    Any tmp_167 = py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_CERTIFICATE_HASH_VALUE_1);
-            SNK_KEEP(tmp_167); SNK_CHECK_GC(226);
-    AlertDescription* _dyncls_AlertDescription_ALERT_DESCRIPTION_UNKNOWN_PSK_IDENTITY_1 =
+    Any _dyncls_AlertDescription_ALERT_DESCRIPTION_UNKNOWN_PSK_IDENTITY_1 =
             py::load_global(
             _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNKNOWN_PSK_IDENTITY);
             SNK_KEEP(_dyncls_AlertDescription_ALERT_DESCRIPTION_UNKNOWN_PSK_IDENTITY_1);
-    Any tmp_168 = py::box(_dyncls_AlertDescription_ALERT_DESCRIPTION_UNKNOWN_PSK_IDENTITY_1);
-            SNK_KEEP(tmp_168); SNK_CHECK_GC(226);
-    Any snk_u_17 =
-            py::box(list<Any>{tmp_142, tmp_143, tmp_144, tmp_145, tmp_146, tmp_147, tmp_148,
-            tmp_149, tmp_150, tmp_151, tmp_152, tmp_153, tmp_154, tmp_155, tmp_156, tmp_157,
-            tmp_158, tmp_159, tmp_160, tmp_161, tmp_162, tmp_163, tmp_164, tmp_165, tmp_166,
-            tmp_167, tmp_168});  SNK_KEEP(snk_u_17); SNK_GC();
-    py::dyn::run(py::dyn::Op(49), "enum_twin", {snk_u_15, snk_u_16, snk_u_17});
+    py::dyn::run(py::dyn::Op(49), "enum_twin",
+            {snk_u_10, snk_u_11,
+            py::box(list<Any>{_dyncls_AlertDescription_ALERT_DESCRIPTION_CLOSE_NOTIFY_1,
+            _dyncls_AlertDescription_ALERT_DESCRIPTION_UNEXPECTED_MESSAGE_1,
+            _dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_RECORD_MAC_1,
+            _dyncls_AlertDescription_ALERT_DESCRIPTION_RECORD_OVERFLOW_1,
+            _dyncls_AlertDescription_ALERT_DESCRIPTION_DECOMPRESSION_FAILURE_1,
+            _dyncls_AlertDescription_ALERT_DESCRIPTION_HANDSHAKE_FAILURE_1,
+            _dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_CERTIFICATE_1,
+            _dyncls_AlertDescription_ALERT_DESCRIPTION_UNSUPPORTED_CERTIFICATE_1,
+            _dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_REVOKED_1,
+            _dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_EXPIRED_1,
+            _dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_UNKNOWN_1,
+            _dyncls_AlertDescription_ALERT_DESCRIPTION_ILLEGAL_PARAMETER_1,
+            _dyncls_AlertDescription_ALERT_DESCRIPTION_UNKNOWN_CA_1,
+            _dyncls_AlertDescription_ALERT_DESCRIPTION_ACCESS_DENIED_1,
+            _dyncls_AlertDescription_ALERT_DESCRIPTION_DECODE_ERROR_1,
+            _dyncls_AlertDescription_ALERT_DESCRIPTION_DECRYPT_ERROR_1,
+            _dyncls_AlertDescription_ALERT_DESCRIPTION_PROTOCOL_VERSION_1,
+            _dyncls_AlertDescription_ALERT_DESCRIPTION_INSUFFICIENT_SECURITY_1,
+            _dyncls_AlertDescription_ALERT_DESCRIPTION_INTERNAL_ERROR_1,
+            _dyncls_AlertDescription_ALERT_DESCRIPTION_USER_CANCELLED_1,
+            _dyncls_AlertDescription_ALERT_DESCRIPTION_NO_RENEGOTIATION_1,
+            _dyncls_AlertDescription_ALERT_DESCRIPTION_UNSUPPORTED_EXTENSION_1,
+            _dyncls_AlertDescription_ALERT_DESCRIPTION_CERTIFICATE_UNOBTAINABLE_1,
+            _dyncls_AlertDescription_ALERT_DESCRIPTION_UNRECOGNIZED_NAME_1,
+            _dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_CERTIFICATE_STATUS_RESPONSE_1,
+            _dyncls_AlertDescription_ALERT_DESCRIPTION_BAD_CERTIFICATE_HASH_VALUE_1,
+            _dyncls_AlertDescription_ALERT_DESCRIPTION_UNKNOWN_PSK_IDENTITY_1})});
             SNK_DROP(_add_1, _add_10, _add_11, _add_12, _add_13, _add_14, _add_15, _add_16);
             SNK_DROP(_add_17, _add_18, _add_19, _add_2, _add_20, _add_21, _add_22, _add_23);
             SNK_DROP(_add_24, _add_25, _add_26, _add_27, _add_28, _add_29, _add_3, _add_30);
@@ -2150,33 +2159,19 @@ void snk_h_top()
             SNK_DROP(self_40, self_41, self_42, self_43, self_44, self_45, self_46, self_47);
             SNK_DROP(self_48, self_49, self_5, self_50, self_51, self_52, self_53, self_54);
             SNK_DROP(self_6, self_7, self_8, self_9, snk_u, snk_u_1, snk_u_10, snk_u_11);
-            SNK_DROP(snk_u_12, snk_u_13, snk_u_14, snk_u_15, snk_u_16, snk_u_17, snk_u_2, snk_u_3);
-            SNK_DROP(snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8, snk_u_9, sslerrornumber_1);
-            SNK_DROP(sslerrornumber_2, sslerrornumber_3, sslerrornumber_4, sslerrornumber_5);
-            SNK_DROP(sslerrornumber_6, sslerrornumber_7, sslerrornumber_8, sslerrornumber_9);
-            SNK_DROP(tlsversion_1, tlsversion_2, tlsversion_3, tlsversion_4, tlsversion_5);
-            SNK_DROP(tlsversion_6, tlsversion_7, tmp_1, tmp_10, tmp_100, tmp_101, tmp_102, tmp_103);
-            SNK_DROP(tmp_104, tmp_105, tmp_106, tmp_107, tmp_108, tmp_109, tmp_11, tmp_110);
-            SNK_DROP(tmp_111, tmp_112, tmp_113, tmp_114, tmp_115, tmp_116, tmp_117, tmp_118);
-            SNK_DROP(tmp_119, tmp_12, tmp_120, tmp_121, tmp_122, tmp_123, tmp_124, tmp_125);
-            SNK_DROP(tmp_126, tmp_127, tmp_128, tmp_129, tmp_13, tmp_130, tmp_131, tmp_132);
-            SNK_DROP(tmp_133, tmp_134, tmp_135, tmp_136, tmp_137, tmp_138, tmp_139, tmp_14);
-            SNK_DROP(tmp_140, tmp_141, tmp_142, tmp_143, tmp_144, tmp_145, tmp_146, tmp_147);
-            SNK_DROP(tmp_148, tmp_149, tmp_15, tmp_150, tmp_151, tmp_152, tmp_153, tmp_154);
-            SNK_DROP(tmp_155, tmp_156, tmp_157, tmp_158, tmp_159, tmp_16, tmp_160, tmp_161);
-            SNK_DROP(tmp_162, tmp_163, tmp_164, tmp_165, tmp_166, tmp_167, tmp_168, tmp_17);
-            SNK_DROP(tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24);
-            SNK_DROP(tmp_25, tmp_26, tmp_27, tmp_28, tmp_29, tmp_3, tmp_30, tmp_31);
-            SNK_DROP(tmp_32, tmp_33, tmp_34, tmp_35, tmp_36, tmp_37, tmp_38, tmp_39);
-            SNK_DROP(tmp_4, tmp_40, tmp_41, tmp_42, tmp_43, tmp_44, tmp_45, tmp_46);
-            SNK_DROP(tmp_47, tmp_48, tmp_49, tmp_5, tmp_50, tmp_51, tmp_52, tmp_53);
-            SNK_DROP(tmp_54, tmp_55, tmp_56, tmp_57, tmp_58, tmp_59, tmp_6, tmp_60);
-            SNK_DROP(tmp_61, tmp_62, tmp_63, tmp_64, tmp_65, tmp_66, tmp_67, tmp_68);
-            SNK_DROP(tmp_69, tmp_7, tmp_70, tmp_71, tmp_72, tmp_73, tmp_74, tmp_75);
-            SNK_DROP(tmp_76, tmp_77, tmp_78, tmp_79, tmp_8, tmp_80, tmp_81, tmp_82);
-            SNK_DROP(tmp_83, tmp_84, tmp_85, tmp_86, tmp_87, tmp_88, tmp_89, tmp_9);
-            SNK_DROP(tmp_90, tmp_91, tmp_92, tmp_93, tmp_94, tmp_95, tmp_96, tmp_97);
-            SNK_DROP(tmp_98, tmp_99, verifymode_1, verifymode_2, verifymode_3); SNK_CHECK_GC(226);
+            SNK_DROP(snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8, snk_u_9);
+            SNK_DROP(sslerrornumber_1, sslerrornumber_2, sslerrornumber_3, sslerrornumber_4);
+            SNK_DROP(sslerrornumber_5, sslerrornumber_6, sslerrornumber_7, sslerrornumber_8);
+            SNK_DROP(sslerrornumber_9, tlsversion_1, tlsversion_2, tlsversion_3, tlsversion_4);
+            SNK_DROP(tlsversion_5, tlsversion_6, tlsversion_7, tmp_1, tmp_10, tmp_11, tmp_12);
+            SNK_DROP(tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2);
+            SNK_DROP(tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27);
+            SNK_DROP(tmp_28, tmp_29, tmp_3, tmp_30, tmp_31, tmp_32, tmp_33, tmp_34);
+            SNK_DROP(tmp_35, tmp_36, tmp_37, tmp_38, tmp_39, tmp_4, tmp_40, tmp_41);
+            SNK_DROP(tmp_42, tmp_43, tmp_44, tmp_45, tmp_46, tmp_47, tmp_48, tmp_49);
+            SNK_DROP(tmp_5, tmp_50, tmp_51, tmp_52, tmp_53, tmp_54, tmp_55, tmp_56);
+            SNK_DROP(tmp_57, tmp_58, tmp_59, tmp_6, tmp_60, tmp_7, tmp_8, tmp_9);
+            SNK_DROP(verifymode_1, verifymode_2, verifymode_3); SNK_CHECK_GC(226);
 }
 
 // The module's initialisation (<snakehead_tls.py> (its Enums in dynamic code)'s top): it runs once,
@@ -2286,35 +2281,53 @@ static const py::dyn::Field snk_dyn_SSLMethod_p_attrs_[] = {
         py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
         &_dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_ZuZumembers_Zu},
     {"PROTOCOL_TLS",
-        [](Object* ) -> Any { return py::box(
-        static_cast<SSLMethod_*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS))); },
-        [](Object*, const Any&) { py::dyn::over_member("PROTOCOL_TLS"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS},
     {"PROTOCOL_TLSv1",
-        [](Object* ) -> Any { return py::box(
-        static_cast<SSLMethod_*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1))); },
-        [](Object*, const Any&) { py::dyn::over_member("PROTOCOL_TLSv1"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1},
     {"PROTOCOL_TLSv1_1",
-        [](Object* ) -> Any { return py::box(
-        static_cast<SSLMethod_*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1_1))); },
-        [](Object*, const Any&) { py::dyn::over_member("PROTOCOL_TLSv1_1"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1_1); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1_1,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1_1},
     {"PROTOCOL_TLSv1_2",
-        [](Object* ) -> Any { return py::box(
-        static_cast<SSLMethod_*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1_2))); },
-        [](Object*, const Any&) { py::dyn::over_member("PROTOCOL_TLSv1_2"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1_2); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1_2,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLSv1_2},
     {"PROTOCOL_TLS_CLIENT",
-        [](Object* ) -> Any { return py::box(
-        static_cast<SSLMethod_*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS_CLIENT))); },
-        [](Object*, const Any&) { py::dyn::over_member("PROTOCOL_TLS_CLIENT"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS_CLIENT); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS_CLIENT,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS_CLIENT},
     {"PROTOCOL_TLS_SERVER",
-        [](Object* ) -> Any { return py::box(
-        static_cast<SSLMethod_*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS_SERVER))); },
-        [](Object*, const Any&) { py::dyn::over_member("PROTOCOL_TLS_SERVER"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS_SERVER); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS_SERVER,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_PROTOCOL_TLS_SERVER},
 };
 static const py::dyn::Param snk_dyn_SSLMethod_p_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -2336,40 +2349,61 @@ static const py::dyn::Field snk_dyn_TLSVersion_attrs_[] = {
         py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
         &_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_ZuZumembers_Zu},
     {"MINIMUM_SUPPORTED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<TLSVersion*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_MINIMUM_SUPPORTED))); },
-        [](Object*, const Any&) { py::dyn::over_member("MINIMUM_SUPPORTED"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_MINIMUM_SUPPORTED); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_MINIMUM_SUPPORTED,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_MINIMUM_SUPPORTED},
     {"SSLv3",
-        [](Object* ) -> Any { return py::box(
-        static_cast<TLSVersion*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_SSLv3))); },
-        [](Object*, const Any&) { py::dyn::over_member("SSLv3"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_SSLv3); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_SSLv3, py::stored_global<Any>(v)); },
+        false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_SSLv3},
     {"TLSv1",
-        [](Object* ) -> Any { return py::box(
-        static_cast<TLSVersion*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1))); },
-        [](Object*, const Any&) { py::dyn::over_member("TLSv1"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1, py::stored_global<Any>(v)); },
+        false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1},
     {"TLSv1_1",
-        [](Object* ) -> Any { return py::box(
-        static_cast<TLSVersion*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1_1))); },
-        [](Object*, const Any&) { py::dyn::over_member("TLSv1_1"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1_1); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1_1, py::stored_global<Any>(v));
+        }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1_1},
     {"TLSv1_2",
-        [](Object* ) -> Any { return py::box(
-        static_cast<TLSVersion*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1_2))); },
-        [](Object*, const Any&) { py::dyn::over_member("TLSv1_2"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1_2); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1_2, py::stored_global<Any>(v));
+        }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1_2},
     {"TLSv1_3",
-        [](Object* ) -> Any { return py::box(
-        static_cast<TLSVersion*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1_3))); },
-        [](Object*, const Any&) { py::dyn::over_member("TLSv1_3"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1_3); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1_3, py::stored_global<Any>(v));
+        }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_TLSv1_3},
     {"MAXIMUM_SUPPORTED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<TLSVersion*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_MAXIMUM_SUPPORTED))); },
-        [](Object*, const Any&) { py::dyn::over_member("MAXIMUM_SUPPORTED"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_MAXIMUM_SUPPORTED); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_MAXIMUM_SUPPORTED,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_TLSVersionZd_MAXIMUM_SUPPORTED},
 };
 static const py::dyn::Param snk_dyn_TLSVersion_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -2391,20 +2425,29 @@ static const py::dyn::Field snk_dyn_VerifyMode_attrs_[] = {
         py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
         &_dyn_enums_snakehead_tls::snk_u_Zudyncls_VerifyModeZd_ZuZumembers_Zu},
     {"CERT_NONE",
-        [](Object* ) -> Any { return py::box(
-        static_cast<VerifyMode*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_VerifyModeZd_CERT_NONE))); },
-        [](Object*, const Any&) { py::dyn::over_member("CERT_NONE"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_VerifyModeZd_CERT_NONE); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_VerifyModeZd_CERT_NONE, py::stored_global<Any>(v));
+        }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_VerifyModeZd_CERT_NONE},
     {"CERT_OPTIONAL",
-        [](Object* ) -> Any { return py::box(
-        static_cast<VerifyMode*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_VerifyModeZd_CERT_OPTIONAL))); },
-        [](Object*, const Any&) { py::dyn::over_member("CERT_OPTIONAL"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_VerifyModeZd_CERT_OPTIONAL); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_VerifyModeZd_CERT_OPTIONAL,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_VerifyModeZd_CERT_OPTIONAL},
     {"CERT_REQUIRED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<VerifyMode*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_VerifyModeZd_CERT_REQUIRED))); },
-        [](Object*, const Any&) { py::dyn::over_member("CERT_REQUIRED"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_VerifyModeZd_CERT_REQUIRED); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_VerifyModeZd_CERT_REQUIRED,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_VerifyModeZd_CERT_REQUIRED},
 };
 static const py::dyn::Param snk_dyn_VerifyMode_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -2426,50 +2469,77 @@ static const py::dyn::Field snk_dyn_SSLErrorNumber_attrs_[] = {
         py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
         &_dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_ZuZumembers_Zu},
     {"SSL_ERROR_SSL",
-        [](Object* ) -> Any { return py::box(
-        static_cast<SSLErrorNumber*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_SSL))); },
-        [](Object*, const Any&) { py::dyn::over_member("SSL_ERROR_SSL"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_SSL); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_SSL,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_SSL},
     {"SSL_ERROR_WANT_READ",
-        [](Object* ) -> Any { return py::box(
-        static_cast<SSLErrorNumber*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_READ))); },
-        [](Object*, const Any&) { py::dyn::over_member("SSL_ERROR_WANT_READ"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_READ); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_READ,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_READ},
     {"SSL_ERROR_WANT_WRITE",
-        [](Object* ) -> Any { return py::box(
-        static_cast<SSLErrorNumber*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_WRITE))); },
-        [](Object*, const Any&) { py::dyn::over_member("SSL_ERROR_WANT_WRITE"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_WRITE); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_WRITE,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_WRITE},
     {"SSL_ERROR_WANT_X509_LOOKUP",
-        [](Object* ) -> Any { return py::box(
-        static_cast<SSLErrorNumber*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_X509_LOOKUP))); },
-        [](Object*, const Any&) { py::dyn::over_member("SSL_ERROR_WANT_X509_LOOKUP"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_X509_LOOKUP); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_X509_LOOKUP,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_X509_LOOKUP},
     {"SSL_ERROR_SYSCALL",
-        [](Object* ) -> Any { return py::box(
-        static_cast<SSLErrorNumber*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_SYSCALL))); },
-        [](Object*, const Any&) { py::dyn::over_member("SSL_ERROR_SYSCALL"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_SYSCALL); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_SYSCALL,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_SYSCALL},
     {"SSL_ERROR_ZERO_RETURN",
-        [](Object* ) -> Any { return py::box(
-        static_cast<SSLErrorNumber*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_ZZERO_RETURN))); },
-        [](Object*, const Any&) { py::dyn::over_member("SSL_ERROR_ZERO_RETURN"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_ZZERO_RETURN); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_ZZERO_RETURN,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_ZZERO_RETURN},
     {"SSL_ERROR_WANT_CONNECT",
-        [](Object* ) -> Any { return py::box(
-        static_cast<SSLErrorNumber*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_CONNECT))); },
-        [](Object*, const Any&) { py::dyn::over_member("SSL_ERROR_WANT_CONNECT"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_CONNECT); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_CONNECT,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_WANT_CONNECT},
     {"SSL_ERROR_EOF",
-        [](Object* ) -> Any { return py::box(
-        static_cast<SSLErrorNumber*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_EOF))); },
-        [](Object*, const Any&) { py::dyn::over_member("SSL_ERROR_EOF"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_EOF); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_EOF,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_EOF},
     {"SSL_ERROR_INVALID_ERROR_CODE",
-        [](Object* ) -> Any { return py::box(
-        static_cast<SSLErrorNumber*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_INVALID_ERROR_CODE)));
-        }, [](Object*, const Any&) { py::dyn::over_member("SSL_ERROR_INVALID_ERROR_CODE"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_INVALID_ERROR_CODE); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_INVALID_ERROR_CODE,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_SSLErrorNumberZd_SSL_ERROR_INVALID_ERROR_CODE},
 };
 static const py::dyn::Param snk_dyn_SSLErrorNumber_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -2500,15 +2570,21 @@ static const py::dyn::Field snk_dyn_Purpose_attrs_[] = {
         py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
         &_dyn_enums_snakehead_tls::snk_u_Zudyncls_PurposeZd_ZuZumembers_Zu},
     {"SERVER_AUTH",
-        [](Object* ) -> Any { return py::box(
-        static_cast<Purpose*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_PurposeZd_SERVER_AUTH))); },
-        [](Object*, const Any&) { py::dyn::over_member("SERVER_AUTH"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_PurposeZd_SERVER_AUTH); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_PurposeZd_SERVER_AUTH, py::stored_global<Any>(v));
+        }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_PurposeZd_SERVER_AUTH},
     {"CLIENT_AUTH",
-        [](Object* ) -> Any { return py::box(
-        static_cast<Purpose*>(py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_PurposeZd_CLIENT_AUTH))); },
-        [](Object*, const Any&) { py::dyn::over_member("CLIENT_AUTH"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_PurposeZd_CLIENT_AUTH); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_PurposeZd_CLIENT_AUTH, py::stored_global<Any>(v));
+        }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_PurposeZd_CLIENT_AUTH},
 };
 static const py::dyn::Param snk_dyn_Purpose_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -2530,189 +2606,248 @@ static const py::dyn::Field snk_dyn_AlertDescription_attrs_[] = {
         py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
         &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ZuZumembers_Zu},
     {"ALERT_DESCRIPTION_CLOSE_NOTIFY",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CLOSE_NOTIFY)));
-        }, [](Object*, const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_CLOSE_NOTIFY"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CLOSE_NOTIFY);
+        },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CLOSE_NOTIFY,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CLOSE_NOTIFY},
     {"ALERT_DESCRIPTION_UNEXPECTED_MESSAGE",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNEXPECTED_MESSAGE)));
-        }, [](Object*, const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_UNEXPECTED_MESSAGE");
-        }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNEXPECTED_MESSAGE);
+        },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNEXPECTED_MESSAGE,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNEXPECTED_MESSAGE},
     {"ALERT_DESCRIPTION_BAD_RECORD_MAC",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_RECORD_MAC)));
-        }, [](Object*, const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_BAD_RECORD_MAC"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_RECORD_MAC);
+        },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_RECORD_MAC,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_RECORD_MAC},
     {"ALERT_DESCRIPTION_RECORD_OVERFLOW",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_RECORD_OVERFLOW)));
-        }, [](Object*, const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_RECORD_OVERFLOW"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_RECORD_OVERFLOW);
+        },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_RECORD_OVERFLOW,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_RECORD_OVERFLOW},
     {"ALERT_DESCRIPTION_DECOMPRESSION_FAILURE",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECOMPRESSION_FAILURE)));
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECOMPRESSION_FAILURE);
         },
-        [](Object*, const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_DECOMPRESSION_FAILURE");
-        }},
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECOMPRESSION_FAILURE,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECOMPRESSION_FAILURE},
     {"ALERT_DESCRIPTION_HANDSHAKE_FAILURE",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_HANDSHAKE_FAILURE)));
-        }, [](Object*, const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_HANDSHAKE_FAILURE");
-        }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_HANDSHAKE_FAILURE);
+        },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_HANDSHAKE_FAILURE,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_HANDSHAKE_FAILURE},
     {"ALERT_DESCRIPTION_BAD_CERTIFICATE",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE)));
-        }, [](Object*, const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_BAD_CERTIFICATE"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE);
+        },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE},
     {"ALERT_DESCRIPTION_UNSUPPORTED_CERTIFICATE",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNSUPPORTED_CERTIFICATE)));
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNSUPPORTED_CERTIFICATE);
         },
-        [](Object*, const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_UNSUPPORTED_CERTIFICATE");
-        }},
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNSUPPORTED_CERTIFICATE,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNSUPPORTED_CERTIFICATE},
     {"ALERT_DESCRIPTION_CERTIFICATE_REVOKED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_REVOKED)));
-        }, [](Object*, const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_CERTIFICATE_REVOKED");
-        }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_REVOKED);
+        },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_REVOKED,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_REVOKED},
     {"ALERT_DESCRIPTION_CERTIFICATE_EXPIRED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_EXPIRED)));
-        }, [](Object*, const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_CERTIFICATE_EXPIRED");
-        }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_EXPIRED);
+        },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_EXPIRED,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_EXPIRED},
     {"ALERT_DESCRIPTION_CERTIFICATE_UNKNOWN",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_UNKNOWN)));
-        }, [](Object*, const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_CERTIFICATE_UNKNOWN");
-        }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_UNKNOWN);
+        },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_UNKNOWN,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_UNKNOWN},
     {"ALERT_DESCRIPTION_ILLEGAL_PARAMETER",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_ILLEGAL_PARAMETER)));
-        }, [](Object*, const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_ILLEGAL_PARAMETER");
-        }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_ILLEGAL_PARAMETER);
+        },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_ILLEGAL_PARAMETER,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_ILLEGAL_PARAMETER},
     {"ALERT_DESCRIPTION_UNKNOWN_CA",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNKNOWN_CA)));
-        }, [](Object*, const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_UNKNOWN_CA"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNKNOWN_CA);
+        },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNKNOWN_CA,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNKNOWN_CA},
     {"ALERT_DESCRIPTION_ACCESS_DENIED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_ACCESS_DENIED)));
-        }, [](Object*, const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_ACCESS_DENIED"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_ACCESS_DENIED);
+        },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_ACCESS_DENIED,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_ACCESS_DENIED},
     {"ALERT_DESCRIPTION_DECODE_ERROR",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECODE_ERROR)));
-        }, [](Object*, const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_DECODE_ERROR"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECODE_ERROR);
+        },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECODE_ERROR,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECODE_ERROR},
     {"ALERT_DESCRIPTION_DECRYPT_ERROR",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECRYPT_ERROR)));
-        }, [](Object*, const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_DECRYPT_ERROR"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECRYPT_ERROR);
+        },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECRYPT_ERROR,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_DECRYPT_ERROR},
     {"ALERT_DESCRIPTION_PROTOCOL_VERSION",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_PROTOCOL_VERSION)));
-        }, [](Object*, const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_PROTOCOL_VERSION"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_PROTOCOL_VERSION);
+        },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_PROTOCOL_VERSION,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_PROTOCOL_VERSION},
     {"ALERT_DESCRIPTION_INSUFFICIENT_SECURITY",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_INSUFFICIENT_SECURITY)));
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_INSUFFICIENT_SECURITY);
         },
-        [](Object*, const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_INSUFFICIENT_SECURITY");
-        }},
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_INSUFFICIENT_SECURITY,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_INSUFFICIENT_SECURITY},
     {"ALERT_DESCRIPTION_INTERNAL_ERROR",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_INTERNAL_ERROR)));
-        }, [](Object*, const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_INTERNAL_ERROR"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_INTERNAL_ERROR);
+        },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_INTERNAL_ERROR,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_INTERNAL_ERROR},
     {"ALERT_DESCRIPTION_USER_CANCELLED",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_USER_CANCELLED)));
-        }, [](Object*, const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_USER_CANCELLED"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_USER_CANCELLED);
+        },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_USER_CANCELLED,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_USER_CANCELLED},
     {"ALERT_DESCRIPTION_NO_RENEGOTIATION",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_NO_RENEGOTIATION)));
-        }, [](Object*, const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_NO_RENEGOTIATION"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_NO_RENEGOTIATION);
+        },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_NO_RENEGOTIATION,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_NO_RENEGOTIATION},
     {"ALERT_DESCRIPTION_UNSUPPORTED_EXTENSION",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNSUPPORTED_EXTENSION)));
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNSUPPORTED_EXTENSION);
         },
-        [](Object*, const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_UNSUPPORTED_EXTENSION");
-        }},
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNSUPPORTED_EXTENSION,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNSUPPORTED_EXTENSION},
     {"ALERT_DESCRIPTION_CERTIFICATE_UNOBTAINABLE",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_UNOBTAINABLE)));
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_UNOBTAINABLE);
         },
-        [](Object*,
-        const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_CERTIFICATE_UNOBTAINABLE"); }},
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_UNOBTAINABLE,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_CERTIFICATE_UNOBTAINABLE},
     {"ALERT_DESCRIPTION_UNRECOGNIZED_NAME",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNRECOGNIZZED_NAME)));
-        }, [](Object*, const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_UNRECOGNIZED_NAME");
-        }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNRECOGNIZZED_NAME);
+        },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNRECOGNIZZED_NAME,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNRECOGNIZZED_NAME},
     {"ALERT_DESCRIPTION_BAD_CERTIFICATE_STATUS_RESPONSE",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE_STATUS_RESPONSE)));
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE_STATUS_RESPONSE);
         },
-        [](Object*,
-        const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_BAD_CERTIFICATE_STATUS_RESPONSE"); }},
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE_STATUS_RESPONSE,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE_STATUS_RESPONSE},
     {"ALERT_DESCRIPTION_BAD_CERTIFICATE_HASH_VALUE",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE_HASH_VALUE)));
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE_HASH_VALUE);
         },
-        [](Object*,
-        const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_BAD_CERTIFICATE_HASH_VALUE"); }},
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE_HASH_VALUE,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_BAD_CERTIFICATE_HASH_VALUE},
     {"ALERT_DESCRIPTION_UNKNOWN_PSK_IDENTITY",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AlertDescription*>(
-        py::load_global(
-        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNKNOWN_PSK_IDENTITY)));
-        }, [](Object*, const Any&) { py::dyn::over_member("ALERT_DESCRIPTION_UNKNOWN_PSK_IDENTITY");
-        }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNKNOWN_PSK_IDENTITY);
+        },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNKNOWN_PSK_IDENTITY,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_tls::snk_u_Zudyncls_AlertDescriptionZd_ALERT_DESCRIPTION_UNKNOWN_PSK_IDENTITY},
 };
 static const py::dyn::Param snk_dyn_AlertDescription_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};

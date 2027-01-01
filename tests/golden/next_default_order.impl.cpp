@@ -89,9 +89,9 @@ SNK_SMALL Int d(Int n)
 }
 
 // L19: def bad() -> int:
-Int bad()
+std::int64_t bad()
 {
-    SNK_DEF_LEAF("bad", 19, Int);
+    SNK_DEF_LEAF("bad", 19, std::int64_t);
 
     next_default_order::LOG.append("bad");
     // L21: raise ValueError("bad")
@@ -202,7 +202,7 @@ void main()
     SNK_TRY {
         // L44: print(next(gen(1), bad()))
         Iterator<Int>* snk_u = py::make<next_default_order::gen>(1);  SNK_KEEP(snk_u);
-        Int bad_1 = next_default_order::bad();  SNK_CHECK(44);
+        std::int64_t bad_1 = next_default_order::bad();  SNK_CHECK(44);
         Int tmp_3 = py::next_or(snk_u, bad_1);  SNK_KEEP(tmp_3); SNK_DROP(snk_u); SNK_CHECK_GC(44);
         py::print(tmp_3);  SNK_CHECK_GC(44);
     } SNK_EXCEPT(ValueError, e) {

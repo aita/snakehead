@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -22,9 +23,9 @@ using py::AttributeError, py::BaseException, py::Generator, py::Int, py::Iterato
 constexpr const char* snk_file_ = "module_var_narrowed_steps.py";
 
 // L7: def __init__(self, number: int) -> None:
-SNK_SMALL void Node::init_(Int number)
+SNK_SMALL void Node::init_(std::int64_t number)
 {
-    this->number = py::stored<Int>(this, number);
+    this->number = number;
 }
 
 // L55: def __enter__(self) -> None:
@@ -321,7 +322,7 @@ Iterator<Int>* Reader::steps()
 }
 
 // L40: def put() -> int:
-SNK_SMALL Int put()
+SNK_SMALL std::int64_t put()
 {
     module_var_narrowed_steps::value =
             py::stored_global<std::variant<Int, str>>(
@@ -338,8 +339,8 @@ SNK_SMALL Int resumed()
         Int first = py::next_or_stop(py::make<module_var_narrowed_steps::steps>());
                 SNK_CHECK(49); SNK_GC_WITH(first);
         // L50: return first + put() + value
-        Int put_1 = module_var_narrowed_steps::put();
-        Int tmp_1 = first + put_1;
+        std::int64_t put_1 = module_var_narrowed_steps::put();
+        Int tmp_1 = first + py::small(put_1);
         SNK_REQUIRE(py::holds_member<0>(module_var_narrowed_steps::value, nullptr, "int",
                 "int|str"), 50);
         Int tmp_2 = *std::get_if<0>(&module_var_narrowed_steps::value);  SNK_GC_WITH(tmp_1, tmp_2);

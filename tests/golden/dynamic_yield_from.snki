@@ -9,7 +9,7 @@ class It: heap
   field n: int
   def __init__() -> None: noalloc
   def __iter__() -> It: noalloc; escapes self
-  def __next__() -> int: may raise StopIteration; may allocate
+  def __next__() -> int: may raise StopIteration; noalloc
   def _snk_iterate() -> Iterator[int]: may raise RecursionError; may allocate; escapes self
 class It2(It): heap
   def send(v: Any) -> Any: may raise RecursionError; may allocate; escapes v
@@ -20,7 +20,7 @@ def two(x: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, Att
 def three(x: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, UnicodeEncodeError; may allocate; escapes x
 def catches(x: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, ValueError; may allocate; escapes x
 def bad() -> Iterator[int]: generator; may raise ValueError, RecursionError; may allocate
-def It__snk_iterate(self: It) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes self
+def It__snk_iterate(self: It) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; noalloc; escapes self
 def $init() -> None: may raise BaseException, NameError, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise BaseException, NameError, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, KeyboardInterrupt; may allocate
 cpp-interface 38bc080161905ea88b476d357997794f

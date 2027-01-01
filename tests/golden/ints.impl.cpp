@@ -163,9 +163,9 @@ void main()
 
     // L58: print(triangle(LIMIT), mixed(5), weighted([3, 1, 4, 1, 5]))
     std::int64_t triangle_1 = ints::triangle(LIMIT);  SNK_CHECK(58);
-    double mixed_1 = ints::mixed(5);  SNK_CHECK(58);  SNK_ROOTS((Int) weighted_1);
+    double mixed_1 = ints::mixed(5);  SNK_CHECK(58);
     Int weighted_1 = ints::weighted(list<Int>{3, 1, 4, 1, 5});
-            SNK_KEEP(weighted_1); SNK_CHECK_GC(58);
+            SNK_CHECK(58); SNK_GC_WITH(weighted_1);
     py::print(triangle_1, mixed_1, weighted_1);  SNK_CHECK_GC(58);
     ints::floors();  SNK_CHECK(59);
     // L60: print(last_index([2, 7, 2, 9], 2), countdown(10), LIMIT * 2)

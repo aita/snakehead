@@ -40,17 +40,17 @@ using py::Any, py::Int, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "super_init_skipped_pattern.py";
 
 // L22: def __init__(self, n: int) -> None:
-SNK_SMALL void Say::init_(Int n)
+SNK_SMALL void Say::init_(std::int64_t n)
 {
-    py::set_field(this, &Say::n, &Say::fields_set_, 0) = py::stored<Int>(this, n);
+    py::set_field(this, &Say::n, &Say::fields_set_, 0) = n;
 }
 
 // L27: def __init__(self, k: int) -> None:
-SNK_SMALL void Quiet::init_(Int k)
+SNK_SMALL void Quiet::init_(std::int64_t k)
 {
     SNK_DEF("__init__", 27, void);
 
-    this->k = py::stored<Int>(this, k);
+    this->k = k;
     if (k > 0) {
         Say::init_(k * 10);
     }
@@ -127,10 +127,8 @@ SNK_SMALL str first(std::variant<Say*, Int> v)
         Say* value_1 = *std::get_if<0>(&v);
         SNK_REQUIRE(py::field_set_ok(value_1, &Say::fields_set_, 0, "n"), 35);
                 SNK_GC_WITH(value_1);
-        Int m = py::get_field(value_1, &Say::n, &Say::fields_set_, 0, "n");
-        // L36: return "say " + str(m)
-        str value_2 = py::format("say ", m);  SNK_CHECK(36); SNK_GC_WITH(value_2);
-        return value_2;
+        std::int64_t m = py::get_field(value_1, &Say::n, &Say::fields_set_, 0, "n");
+        return py::format("say ", m);
     } else if (v.index() == 1) {
         return "int";
     } else {
@@ -148,10 +146,8 @@ SNK_SMALL str last(Say* v)
     } else if (v != none && py::field_is_set(v, &Say::fields_set_, 0)) {
         // L47: m
         SNK_REQUIRE(py::field_set_ok(v, &Say::fields_set_, 0, "n"), 47);
-        Int m = py::get_field(v, &Say::n, &Say::fields_set_, 0, "n");
-        // L48: return "say " + str(m)
-        str value_1 = py::format("say ", m);  SNK_CHECK(48); SNK_GC_WITH(value_1);
-        return value_1;
+        std::int64_t m = py::get_field(v, &Say::n, &Say::fields_set_, 0, "n");
+        return py::format("say ", m);
     }
     return "no case matched";
 }
@@ -172,10 +168,8 @@ SNK_SMALL str again(Say* v)
     } else if (py::field_is_set(v, &Say::fields_set_, 0)) {
         // L56: m
         SNK_REQUIRE(py::field_set_ok(v, &Say::fields_set_, 0, "n"), 56);
-        Int m = py::get_field(v, &Say::n, &Say::fields_set_, 0, "n");
-        // L57: return "say " + str(m)
-        str value_1 = py::format("say ", m);  SNK_CHECK(57); SNK_GC_WITH(value_1);
-        return value_1;
+        std::int64_t m = py::get_field(v, &Say::n, &Say::fields_set_, 0, "n");
+        return py::format("say ", m);
     } else {
         return "a Say all the same";
     }
@@ -186,18 +180,16 @@ SNK_SMALL str of_any(Any v)
 {
     SNK_DEF("of_any", 62, str);
 
-    bool matched = false;  SNK_ROOTS(v, (Say*) part_object, (str) value_1);
+    bool matched = false;  SNK_ROOTS(v, (Say*) part_object);
     if (py::any_is_object<Say>(v)) {
         Say* part_object = py::unbox_object<Say>(v, nullptr);
                 SNK_KEEP(part_object); SNK_CHECK_GC(64);
         if (py::field_is_set(part_object, &Say::fields_set_, 0)) {
             // L64: m
             SNK_REQUIRE(py::field_set_ok(part_object, &Say::fields_set_, 0, "n"), 64);
-            Int m = py::get_field(part_object, &Say::n, &Say::fields_set_, 0, "n");
+            std::int64_t m = py::get_field(part_object, &Say::n, &Say::fields_set_, 0, "n");
             matched = true;
-            // L65: return "say " + str(m)
-            str value_1 = py::format("say ", m);  SNK_KEEP(value_1); SNK_CHECK_GC(65);
-            return value_1;
+            return py::format("say ", m);
         }
                 SNK_DROP(part_object);
     }
@@ -267,7 +259,7 @@ void main()
     if (py::field_is_set(subject, &Say::fields_set_, 0)) {
         // L116: m
         SNK_REQUIRE(py::field_set_ok(subject, &Say::fields_set_, 0, "n"), 116);
-        Int m = py::get_field(subject, &Say::n, &Say::fields_set_, 0, "n");
+        std::int64_t m = py::get_field(subject, &Say::n, &Say::fields_set_, 0, "n");
         if (m > 0) {
             matched = true;
             py::print("guarded");  SNK_GC();
@@ -275,7 +267,7 @@ void main()
     }
     Int k;  SNK_KEEP(k);
     if (!matched) {
-        k = subject->k;  SNK_KEEP(k);
+        k = py::small(subject->k);  SNK_KEEP(k);
         py::print("quiet", k);  SNK_CHECK_GC(119);
     }
             SNK_DROP(subject);

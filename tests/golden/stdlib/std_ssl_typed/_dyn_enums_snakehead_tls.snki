@@ -13,4 +13,4 @@ class Purpose(_enum.Enum): heap
 class AlertDescription(_enum.IntEnum): heap
 def _own_Purpose(m: Any) -> Purpose: may raise TypeError, RecursionError; noalloc; escapes m
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, binascii.Error, io.UnsupportedOperation, socket.gaierror, socket.herror, ssl.SSLError, ssl.SSLZeroReturnError, ssl.SSLWantReadError, ssl.SSLWantWriteError, ssl.SSLSyscallError, ssl.SSLEOFError, ssl.SSLCertVerificationError, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, TimeoutError; may allocate
-cpp-interface 1b1e00141833ca213b0dc46d2be2dc24
+cpp-interface afccd90a77fdcfc0d145ffd4b3d7f61f

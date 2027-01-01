@@ -7,6 +7,7 @@
 // complex in typed code: a value of two floats.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -18,7 +19,7 @@ import snakehead_complex;
 namespace snk::complex_values {
 
 namespace py = snakehead;
-using py::Int, py::list;
+using py::list;
 
 }  // namespace snk::complex_values
 
@@ -30,7 +31,7 @@ inline list<::snk::snakehead_complex::complex*> xs =
         list<::snk::snakehead_complex::complex*>::of_object(nullptr);
 
 // L10: def mandel(c: complex) -> int:
-Int mandel(::snk::snakehead_complex::complex* c);
+std::int64_t mandel(::snk::snakehead_complex::complex* c);
 
 // L22: def largest(zs: list[complex]) -> complex:
 ::snk::snakehead_complex::complex* largest(list<::snk::snakehead_complex::complex*> zs);

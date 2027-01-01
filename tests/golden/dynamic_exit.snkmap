@@ -113,58 +113,71 @@ l 407 409
 411 151 print(e)
 l 410 413
 f 390 414 142 keep
-417 0 
-437 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
-456 67 go(W(r))
-459 68 go(V(r))
-464 69 print(noexc(W(3)))
-468 70 print(noexc(V(T())) is None)
-472 71 print(fin(W(1)))
-476 72 print(list(gen(W("x"))))
-l 481 485
-l 486 487
-489 73 try:
-491 74 print(list(gen(W(T()))))
-l 496 500
-l 501 502
-l 490 504
-506 76 print(repr(e), repr(e.__context__))
-l 505 510
-511 77 w = W(5)
-514 78 print(w.__exit__(None, None, None))
-519 85 print(callit(W(7)), callit(V("s")))
-527 116 with Mixed() as three:
-533 117 print(three)
-535 118 raise OSError(2, "no")
-l 530 536
-538 116 with Mixed() as three:
-539 119 with Bools():
-543 120 raise KeyError(1)
-l 541 544
-546 119 with Bools():
-547 121 try:
-548 122 with Bools(), Nones():
-555 123 raise IndexError("i")
-l 553 556
-558 122 with Bools(), Nones():
-l 550 559
-l 548 562
-564 125 print(e)
-l 563 566
-569 154 keep(Keep())
-f 418 571 1 <module>
-575 0 
-g 673
+417 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+455 67 go(W(r))
+458 68 go(V(r))
+463 69 print(noexc(W(3)))
+467 70 print(noexc(V(T())) is None)
+471 71 print(fin(W(1)))
+475 72 print(list(gen(W("x"))))
+l 480 484
+l 485 486
+488 73 try:
+490 74 print(list(gen(W(T()))))
+l 495 499
+l 500 501
+l 489 503
+505 76 print(repr(e), repr(e.__context__))
+l 504 509
+510 77 w = W(5)
+512 78 print(w.__exit__(None, None, None))
+517 85 print(callit(W(7)), callit(V("s")))
+525 116 with Mixed() as three:
+531 117 print(three)
+533 118 raise OSError(2, "no")
+l 528 534
+536 116 with Mixed() as three:
+537 119 with Bools():
+541 120 raise KeyError(1)
+l 539 542
+544 119 with Bools():
+545 121 try:
+546 122 with Bools(), Nones():
+553 123 raise IndexError("i")
+l 551 554
+556 122 with Bools(), Nones():
+l 548 557
+l 546 560
+562 125 print(e)
+l 561 564
+567 154 keep(Keep())
+f 418 569 1 <module>
+573 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 670
+671 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 688
+689 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
 g 691
+692 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
 g 694
-g 697
-g 712
+695 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 709
+710 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 724
+725 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
 g 727
-g 730
+728 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 742
+743 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
 g 745
-g 748
+746 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 759
+760 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
 g 762
-g 765
+763 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+g 779
+780 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
 g 782
+783 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
 g 785
-g 788
+786 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:

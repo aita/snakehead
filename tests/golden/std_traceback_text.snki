@@ -3,7 +3,7 @@ module std_traceback_text (std_traceback_text.py)
 imports traceback
 def lines(tb: TracebackType | None) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate
 def strip(parts: list[str]) -> list[str]: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
-def down(n: int) -> int: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
+def down(n: int) -> int: may raise ValueError, RecursionError, KeyboardInterrupt; noalloc
 class Temp: heap
   field c: float
   def __init__(c: float) -> None: noalloc; escapes c
@@ -13,4 +13,4 @@ def chained() -> None: may raise ValueError, RuntimeError, RecursionError; may a
 def main() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError, TypeError, MemoryError, OverflowError, IndexError; may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError, TypeError, MemoryError, OverflowError, IndexError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError, TypeError, MemoryError, OverflowError, IndexError; may allocate
-cpp-interface 31902f03ee108d4ea343d5327a9049fa
+cpp-interface a70b1600ea34982607f70ac955801e1d

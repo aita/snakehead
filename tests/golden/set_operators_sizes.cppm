@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -29,7 +30,7 @@ inline list<Int> SIZES = list<Int>::of_object(nullptr);
 SNK_SMALL Int mixed(str text, Int total);
 
 // L13: def numbers(n: int, start: int, step: int, form: int) -> set[int]:
-set<Int> numbers(Int n, Int start, Int step, Int form);
+set<Int> numbers(Int n, Int start, Int step, std::int64_t form);
 
 // L28: def words(n: int, start: int, step: int) -> set[str]:
 set<str> words(Int n, Int start, Int step);

@@ -14,19 +14,19 @@ file bytearray_alias_grow.impl.cpp bytearray_alias_grow.py
 70 14 return n
 f 30 71 8 grow
 74 17 def main() -> None:
-80 18 ba = bytearray(b"abc")
-82 19 print(grow(ba), ba, len(ba))
-84 20 other = ba
-88 21 for _ in range(len(ba)):
-100 22 other *= 1
-101 23 other.append(33)
-108 22 other *= 1
-109 23 other.append(33)
-114 24 print(ba)
-115 25 BUFFER.extend(b"zz")
-117 26 print(grow(BUFFER), len(BUFFER), BUFFER)
-f 75 121 17 main
-124 5 BUFFER = bytearray(2)
-f 125 131 1 <module>
-154 17 def main() -> None:
-159 30 main()
+79 18 ba = bytearray(b"abc")
+81 19 print(grow(ba), ba, len(ba))
+83 20 other = ba
+87 21 for _ in range(len(ba)):
+99 22 other *= 1
+100 23 other.append(33)
+107 22 other *= 1
+108 23 other.append(33)
+113 24 print(ba)
+114 25 BUFFER.extend(b"zz")
+116 26 print(grow(BUFFER), len(BUFFER), BUFFER)
+f 75 119 17 main
+122 5 BUFFER = bytearray(2)
+f 123 129 1 <module>
+152 17 def main() -> None:
+157 30 main()

@@ -24,7 +24,7 @@ using py::Int, py::Object, py::dict, py::list, py::set, py::str;
 
 export namespace snk::init_containers_unmade {
 
-list<Int> f(Int n);
+list<Int> f(std::int64_t n);
 
 // L3: class A:
 struct A : Object {
@@ -34,7 +34,7 @@ struct A : Object {
     dict<Int, str> d = py::unfilled<dict<Int, str>>();
 
     // L4: def __init__(self, n: int) -> None:
-    void init_(Int n);
+    void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -48,7 +48,7 @@ struct B : Object {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L14: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -60,7 +60,7 @@ struct C : B {
     list<Int> ys = py::unfilled<list<Int>>();
 
     // L18: def __init__(self, n: int) -> None:
-    void init_(Int n);
+    void init_(std::int64_t n);
 
     // L24: def show(self) -> None:
     void show();
@@ -69,10 +69,10 @@ struct C : B {
 };
 
 // L9: def f(n: int) -> list[int]:
-list<Int> f(Int n);
+list<Int> f(std::int64_t n);
 
 // L29: def make(n: int) -> None:
-void make(Int n);
+void make(std::int64_t n);
 
 // L34: def main() -> None:
 SNK_SMALL void main();

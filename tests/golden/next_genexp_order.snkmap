@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file next_genexp_order.cppm next_genexp_order.py
-57 14 class Box:
-72 58 class S:
-84 63 class T(S):
-96 40 def fail_gen(n: int) -> Iterator[int]:
+58 14 class Box:
+73 58 class S:
+85 63 class T(S):
+97 40 def fail_gen(n: int) -> Iterator[int]:
 file next_genexp_order.impl.cpp next_genexp_order.py
 30 59 def __init__(self, n: int) -> None:
 32 60 self.n = n
@@ -49,39 +49,39 @@ f 170 187 49 pick
 250 68 print(
 f 191 252 67 defaults
 255 75 def main() -> None:
-279 76 defaults([S(1)], T(7))
-281 78 b = Box()
-283 79 print(next((x for x in b.changing), total), total)
-300 81 next((x for x in items()), total),
-312 82 next((x for x in range(total) if x > 100), total),
-346 80 print(
-352 85 next((x for x in b.xs if x > 5), say(3)),
+278 76 defaults([S(1)], T(7))
+280 78 b = Box()
+282 79 print(next((x for x in b.changing), total), total)
+299 81 next((x for x in items()), total),
+311 82 next((x for x in range(total) if x > 100), total),
+345 80 print(
+351 85 next((x for x in b.xs if x > 5), say(3)),
 366 86 next((x for x in b.fresh(4)), say(4)),
-378 87 next((i for i in range(len(b.xs)) if i > 7), len(b.xs)),
-392 84 print(
-398 90 next((i + v for i, v in enumerate(b.xs) if v == 2), -1),
-417 91 pick([1], 2, 7),
-418 92 next((k for k, v in {"a": 1}.items() if v > 1), str(total)),
-437 89 print(
-438 91 pick([1], 2, 7),
-440 94 print(next((a for a, c in zip(b.xs, items()) if a == c), total))
-473 95 for n in range(4):
-476 96 try:
-478 97 print(next(x for x in [1, 2, 3] if fail(x) > n))
-l 480 490
-l 491 494
-l 477 500
-501 99 print("stop")
-l 501 502
-506 102 "runtime", e, type(e.__cause__).__name__, type(e.__context__).__name__
-510 101 print(
-l 503 512
-515 104 for n in range(2):
-518 105 try:
-520 106 print(next((fail(x) for x in fail_list(n)), 9))
-l 523 531
+379 87 next((i for i in range(len(b.xs)) if i > 7), len(b.xs)),
+393 84 print(
+399 90 next((i + v for i, v in enumerate(b.xs) if v == 2), -1),
+418 91 pick([1], 2, 7),
+419 92 next((k for k, v in {"a": 1}.items() if v > 1), str(total)),
+438 89 print(
+439 91 pick([1], 2, 7),
+441 94 print(next((a for a, c in zip(b.xs, items()) if a == c), total))
+474 95 for n in range(4):
+477 96 try:
+479 97 print(next(x for x in [1, 2, 3] if fail(x) > n))
+l 481 491
+l 492 495
+l 478 501
+502 99 print("stop")
+l 502 503
+507 102 "runtime", e, type(e.__cause__).__name__, type(e.__context__).__name__
+511 101 print(
+l 504 513
+516 104 for n in range(2):
+519 105 try:
+521 106 print(next((fail(x) for x in fail_list(n)), 9))
+l 524 531
 l 532 538
-l 519 545
+l 520 545
 546 108 print("stop")
 l 546 547
 548 110 print("runtime", e)

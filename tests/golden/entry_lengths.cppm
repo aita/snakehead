@@ -27,8 +27,8 @@ Int at(list<Int> xs, std::int64_t i);
 struct Board : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> cells{};
-    list<Int> other{};
+    list<Int> cells = py::unfilled<list<Int>>();
+    list<Int> other = py::unfilled<list<Int>>();
     Int moves{};
     std::int64_t n{};
 
@@ -69,8 +69,8 @@ struct Board : Object {
 struct Pair : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> xs{};
-    list<Int> ys{};
+    list<Int> xs = py::unfilled<list<Int>>();
+    list<Int> ys = py::unfilled<list<Int>>();
 
     // L69: def __init__(self, xs: list[int]) -> None:
     SNK_SMALL void init_(list<Int> xs);

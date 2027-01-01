@@ -27,15 +27,15 @@ constexpr const char* snk_file_ = "dynamic_protocol_classes.py";
 SNK_SMALL void HasArea::area() {}
 
 // L11: def __init__(self, n):
-SNK_SMALL void Square::init_(std::int64_t n)
+SNK_SMALL void Square::init_(Int n)
 {
-    this->n = n;
+    this->n = py::stored<Int>(this, n);
 }
 
 // L14: def area(self):
 SNK_SMALL Int Square::area()
 {
-    return py::small(this->n * this->n);
+    return this->n * this->n;
 }
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
@@ -85,8 +85,8 @@ Int total(list<Square*> shapes)
     SNK_ENTER();
     // L24: return sum([s.area() for s in shapes])
     Int sum_of_comp = 0;
-    for (Square* s : shapes) {  SNK_POLL(24);
-        sum_of_comp += s->area();  SNK_GC_BIG_WITH(sum_of_comp, shapes, sum_of_comp);
+    for (Square* s : shapes) {  SNK_GC_WITH(shapes, sum_of_comp, s); SNK_POLL(24);
+        sum_of_comp += s->area();
     }
     return sum_of_comp;
 }

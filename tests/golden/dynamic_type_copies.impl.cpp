@@ -20,7 +20,6 @@ module dynamic_type_copies;
 
 import snakehead;
 import _dyn_builtins;
-import _dyn_docs;
 import _dyn_functools;
 import functools;
 import traceback;
@@ -38,37 +37,6 @@ SNK_SMALL void Node::init_(std::variant<Int, str> v)
     SNK_DEF("__init__", 26, void);
 
     this->v = py::stored<Any>(this, std::visit([](const auto& v) { return py::box(v); }, v));
-}
-
-// L25: class Node:
-str Node::repr_()
-{
-    SNK_DEF("__repr__", 25, str);
-
-    py::Unrooted unrooted_;
-            SNK_ROOTS(this, (Any) snk_u, (Any) module_of_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
-    // L25: class Node:
-    //          def __init__(self, v):
-    //              self.v = v
-
-    Any snk_u = py::box(str("<"));  SNK_KEEP(snk_u); SNK_GC();
-    Any module_of_1 = ::snk::_dyn_docs::module_of(py::box(py::type_of(this)));
-            SNK_KEEP(module_of_1); SNK_CHECK_GC(25);
-    Any tmp_1 = py::dyn::add(snk_u, module_of_1);
-            SNK_KEEP(tmp_1); SNK_DROP(module_of_1, snk_u); SNK_CHECK(25);
-    Any tmp_2 = py::dyn::add(tmp_1, py::box(str(".")));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(25);
-    Any tmp_3 = py::dyn::add(tmp_2, py::box(py::type_attr_name(py::type_of(this))));
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(25);
-    Any tmp_4 = py::dyn::add(tmp_3, py::box(str(" object at ")));
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(25);
-    Any tmp_5 = py::dyn::add(tmp_4, py::box(py::format_int(py::id_of(this), "#x")));
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(25);
-    Any tmp_6 = py::dyn::add(tmp_5, py::box(str(">")));
-            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(25);
-    str tmp_7 = py::dyn::to_str(tmp_6);  SNK_CHECK(25);
-    return tmp_7;
 }
 
 // L149: def __init__(self):
@@ -260,13 +228,9 @@ Any snk_u_Zudyn_attr_countedZdcallsZdof(Any other, Any has_other, Any there)
 
     Any result = {};  SNK_ROOTS(other, has_other, there, result, (Int) found);
     SNK_TRY {
-        // L0:
-        SNK_REQUIRE(py::var_is_set(dynamic_type_copies::snk_h_set_Zudyn_attr_countedZdcalls,
-                py::FaultKind::NameError, "name '_dyn_attr_counted$calls' is not defined"), 0);
-                SNK_GC();
         Int found = dynamic_type_copies::snk_u_Zudyn_attr_countedZdcalls;  SNK_KEEP(found);
         // L0:
-        bool tmp_1 = py::dyn::truth(there);  SNK_CHECK(0);
+        bool tmp_1 = py::dyn::truth(there);  SNK_CHECK_GC(0);
         if (tmp_1) {
             result = py::box(true);  SNK_KEEP(result); SNK_GC();
             return;
@@ -588,21 +552,16 @@ Int flat(Any x)
 }
 
 // L50: def flat(x):
-Int snk_h_ov200_flat(Any x)
+Int snk_h_ov200_flat(list<Any> x)
 {
     SNK_DEF("flat", 50, Int);
 
-    Int t = 0;
-    Any y;  SNK_ROOTS(t, y, (py::dyn::Loop) loop_1);
-    // L53: for y in x:
-    //          t += flat(y)
-    py::dyn::Loop loop_1 = py::dyn::loop(x);  SNK_KEEP(loop_1); SNK_CHECK_GC(53);
-    while (loop_1.next(y)) {  SNK_KEEP(y); SNK_GC_POLL(53);
+    Int t = 0;  SNK_ROOTS(x, t, (Any) y);
+    for (Any y : x) {  SNK_KEEP(y); SNK_GC_POLL(53);
         // L54: t += flat(y)
         Int flat_1 = dynamic_type_copies::flat(y);  SNK_CHECK(54);
         t = py::own::add<1>(t, flat_1);  SNK_KEEP(t);
     }
-            SNK_DROP(loop_1, y); SNK_CHECK_GC(53);
     return t;
 }
 
@@ -749,10 +708,6 @@ Any gathers(std::variant<Int, str> x, Any into)
 
     bool tmp_1 = py::dyn::is_omitted(into);  SNK_CHECK_GC(87);
     if (tmp_1) {
-        // L87: []
-        SNK_REQUIRE(py::var_is_set(dynamic_type_copies::snk_h_set_Zudyndef_gathersZd_into,
-                py::FaultKind::NameError, "name '_dyndef_gathers$_into' is not defined"), 87);
-                SNK_GC();
         into = dynamic_type_copies::snk_u_Zudyndef_gathersZd_into;  SNK_KEEP(into);
     }
     if (x.index() == 0) {
@@ -779,10 +734,6 @@ SNK_SMALL Any counted(std::variant<Int, str> x)
 
     dynamic_type_copies::snk_u_Zudyn_attr_countedZdcallsZdof(Any(), py::box(false), py::box(false));
             SNK_CHECK_GC(101);
-    // L101: counted.calls += 1
-    SNK_REQUIRE(py::var_is_set(dynamic_type_copies::snk_h_set_Zudyn_attr_countedZdcalls,
-            py::FaultKind::NameError, "name '_dyn_attr_counted$calls' is not defined"), 101);
-            SNK_GC();
     dynamic_type_copies::snk_u_Zudyn_attr_countedZdcalls += 1;
     dynamic_type_copies::snk_u_Zudyn_attr_countedZdcalls =
             py::stored_global<Int>(dynamic_type_copies::snk_u_Zudyn_attr_countedZdcalls);
@@ -859,17 +810,9 @@ fn<std::variant<Int, str>(Int)> closes(std::variant<Int, str> x)
 // L141: def adds(x):
 SNK_SMALL Int adds(std::variant<Int, str> x)
 {
-    SNK_DEF_LEAF("adds", 141, Int);
-
-    // L143: total += x if isinstance(x, int) else len(x)
-    SNK_REQUIRE(py::var_is_set(dynamic_type_copies::snk_h_set_total, py::FaultKind::NameError,
-            "name 'total' is not defined"), 143);
     dynamic_type_copies::total += x.index() == 0 ? *std::get_if<0>(&x)
             : py::len(*std::get_if<1>(&x));
     dynamic_type_copies::total = py::stored_global<Int>(dynamic_type_copies::total);
-    // L144: return total
-    SNK_REQUIRE(py::var_is_set(dynamic_type_copies::snk_h_set_total, py::FaultKind::NameError,
-            "name 'total' is not defined"), 144);
     return dynamic_type_copies::total;
 }
 
@@ -1022,17 +965,15 @@ void main()
                     (str) snk_u_1, (str) snk_u_2, (str) ov200_named_2, (str) ov200_named_3,
                     (Any) held192, (Any) held192_2, (Any) held192_3, (Any) held194, (Any) tmp_7,
                     (Any) held194_4, (Any) held195, (Any) held195_2, (Any) held195_3,
-                    (std::pair<std::variant<Int, str>, std::variant<Int, str>>) snk_u_3,
                     (std::variant<Int, str>) result_1, (std::variant<Int, str>) result_2,
                     (Any) held197, (Any) held197_2, (Any) held197_3, (Any) held197_4,
                     (fn<std::variant<Int, str>(Int)>) closes_1, (std::variant<Int, str>) result_3,
-                    (fn<std::variant<Int, str>(Int)>) closes_2),
-                    ((std::variant<Int, str>) result_4, (list<Int>) comp_3, (Int) elt,
-                    (dynamic_type_copies::yields*) yields_1, (list<Int>) comp_4, (Int) elt_2,
-                    (dynamic_type_copies::yields*) yields_2, (Int) adds_1, (Int) adds_2, (Box*) b,
-                    (Box*) ov250_put_1, (Box*) ov200_put_1, (Any) snk_u_4, (Int) held203,
-                    (str) held203_2, (Any) held203_3, (str) held203_4, (Int) held203_5,
-                    (str) print_arg0, (list<Any>) comp_5,
+                    (fn<std::variant<Int, str>(Int)>) closes_2, (std::variant<Int, str>) result_4),
+                    ((list<Int>) comp_3, (Int) elt, (dynamic_type_copies::yields*) yields_1,
+                    (list<Int>) comp_4, (Int) elt_2, (dynamic_type_copies::yields*) yields_2,
+                    (Int) adds_1, (Int) adds_2, (Box*) b, (Box*) ov250_put_1, (Box*) ov200_put_1,
+                    (Any) snk_u_3, (Int) held203, (str) held203_2, (Any) held203_3, (str) held203_4,
+                    (Int) held203_5, (str) print_arg0, (list<Any>) comp_5,
                     (list<::snk::traceback::FrameSummary*>) extract_tb_1,
                     (::snk::traceback::FrameSummary*) s, (Any) print_arg2,
                     (list<std::pair<str, Optional<Int>>>) comp_6,
@@ -1110,8 +1051,8 @@ void main()
     py::print_in_turn(held187, held187_2, held187_3, held187_4);  SNK_CHECK_GC(187);
     // L188: print(flat([1, [2, 3], [[4]]]), flat(5))
     Int ov200_flat_1 = dynamic_type_copies::snk_h_ov200_flat(
-            py::box(list<Any>{py::box(Int(1)), py::box(list<Any>{py::box(Int(2)), py::box(Int(3))}),
-            py::box(list<Any>{py::box(list<Any>{py::box(Int(4))})})}));
+            list<Any>{py::box(Int(1)), py::box(list<Any>{py::box(Int(2)), py::box(Int(3))}),
+            py::box(list<Any>{py::box(list<Any>{py::box(Int(4))})})});
             SNK_KEEP(ov200_flat_1); SNK_CHECK_GC(188);
     py::print(ov200_flat_1, dynamic_type_copies::snk_h_ov250_flat(5));  SNK_CHECK_GC(188);
     // L189: print(binds("s"), binds(1))
@@ -1183,37 +1124,21 @@ void main()
             py::box(false));  SNK_KEEP(held195_3); SNK_CHECK_GC(195);
     py::print_in_turn(held195, held195_2, held195_3);  SNK_CHECK_GC(195);
     // L196: print(first, twice(4), twice("ab"))
-    SNK_REQUIRE(py::var_is_set(dynamic_type_copies::snk_h_set_first, py::FaultKind::NameError,
-            "name 'first' is not defined"), 196);  SNK_GC();
-    std::pair<std::variant<Int, str>, std::variant<Int, str>> snk_u_3 = dynamic_type_copies::first;
-            SNK_KEEP(snk_u_3);
-    SNK_REQUIRE(py::var_is_set(dynamic_type_copies::snk_h_set_twice, py::FaultKind::NameError,
-            "name 'twice' is not defined"), 196);  SNK_GC();
     std::variant<Int, str> result_1 =
             dynamic_type_copies::twice(std::variant<Int, str>{std::in_place_index<0>, 4});
             SNK_KEEP(result_1); SNK_CHECK(196);
-    SNK_REQUIRE(py::var_is_set(dynamic_type_copies::snk_h_set_twice, py::FaultKind::NameError,
-            "name 'twice' is not defined"), 196);  SNK_GC();
     std::variant<Int, str> result_2 =
             dynamic_type_copies::twice(std::variant<Int, str>{std::in_place_index<1>, "ab"});
             SNK_KEEP(result_2); SNK_CHECK(196);
-    py::print(snk_u_3, dynamic_type_copies::union_text_(result_1),
+    py::print(dynamic_type_copies::first, dynamic_type_copies::union_text_(result_1),
             dynamic_type_copies::union_text_(result_2));  SNK_CHECK_GC(196);
     // L197: print(cached(1), cached("1"), cached(1), cached("1"))
-    SNK_REQUIRE(py::var_is_set(dynamic_type_copies::snk_h_set_cached, py::FaultKind::NameError,
-            "name 'cached' is not defined"), 197);  SNK_GC();
     Any held197 = py::dyn::call(dynamic_type_copies::cached, {py::box(Int(1))});
             SNK_KEEP(held197); SNK_CHECK_GC(197);
-    SNK_REQUIRE(py::var_is_set(dynamic_type_copies::snk_h_set_cached, py::FaultKind::NameError,
-            "name 'cached' is not defined"), 197);  SNK_GC();
     Any held197_2 = py::dyn::call(dynamic_type_copies::cached, {py::box(str("1"))});
             SNK_KEEP(held197_2); SNK_CHECK_GC(197);
-    SNK_REQUIRE(py::var_is_set(dynamic_type_copies::snk_h_set_cached, py::FaultKind::NameError,
-            "name 'cached' is not defined"), 197);  SNK_GC();
     Any held197_3 = py::dyn::call(dynamic_type_copies::cached, {py::box(Int(1))});
             SNK_KEEP(held197_3); SNK_CHECK_GC(197);
-    SNK_REQUIRE(py::var_is_set(dynamic_type_copies::snk_h_set_cached, py::FaultKind::NameError,
-            "name 'cached' is not defined"), 197);  SNK_GC();
     Any held197_4 = py::dyn::call(dynamic_type_copies::cached, {py::box(str("1"))});
             SNK_KEEP(held197_4); SNK_CHECK_GC(197);
     py::print_in_turn(held197, held197_2, held197_3, held197_4);  SNK_CHECK_GC(197);
@@ -1251,18 +1176,16 @@ void main()
     py::print(comp_3, comp_4);  SNK_CHECK_GC(199);
     // L200: print(adds(1), adds("abc"), total)
     Int adds_1 = dynamic_type_copies::adds(std::variant<Int, str>{std::in_place_index<0>, 1});
-            SNK_KEEP(adds_1); SNK_CHECK(200);
+            SNK_KEEP(adds_1);
     Int adds_2 = dynamic_type_copies::adds(std::variant<Int, str>{std::in_place_index<1>, "abc"});
-            SNK_KEEP(adds_2); SNK_CHECK(200);
-    SNK_REQUIRE(py::var_is_set(dynamic_type_copies::snk_h_set_total, py::FaultKind::NameError,
-            "name 'total' is not defined"), 200);  SNK_GC();
+            SNK_KEEP(adds_2);
     py::print(adds_1, adds_2, dynamic_type_copies::total);  SNK_CHECK_GC(200);
     Box* b = py::init(py::make<Box>());  SNK_KEEP(b); SNK_CHECK(201);
     // L202: print(b.put(1).put("abc").n, Box.shown(1), Box.shown("a"), b.shown(2))
     Box* ov250_put_1 = b->snk_h_ov250_put(1);  SNK_KEEP(ov250_put_1); SNK_CHECK(202);
     Box* ov200_put_1 = ov250_put_1->snk_h_ov200_put("abc");  SNK_KEEP(ov200_put_1); SNK_CHECK(202);
-    Any snk_u_4 = ov200_put_1->n;  SNK_KEEP(snk_u_4);
-    py::print(snk_u_4, Box::snk_h_ov200_shown(1), Box::snk_h_ov250_shown("a"),
+    Any snk_u_3 = ov200_put_1->n;  SNK_KEEP(snk_u_3);
+    py::print(snk_u_3, Box::snk_h_ov200_shown(1), Box::snk_h_ov250_shown("a"),
             b->snk_h_ov200_shown(2));  SNK_CHECK_GC(202);
     // L203: print(pair(2, 3), pair("a", 3), pair(2, "b", last=1), pair(b=2, a="c"), pair(2, 3,
     //         last=4))
@@ -1320,8 +1243,8 @@ void main()
             SNK_DROP(held197_3, held197_4, held203_2, held203_3, held203_4, ov200_assigns_1);
             SNK_DROP(ov200_kind_1, ov200_named_1, ov200_named_2, ov200_named_3, ov200_put_1);
             SNK_DROP(ov250_assigns_1, ov250_kind_1, ov250_put_1, ov300_kind_1, ov350_kind_1, snk_u);
-            SNK_DROP(snk_u_1, snk_u_2, snk_u_3, snk_u_4, tmp_1, tmp_2, tmp_3, tmp_4);
-            SNK_DROP(tmp_5, tmp_6, tmp_7, yields_1, yields_2);
+            SNK_DROP(snk_u_1, snk_u_2, snk_u_3, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
+            SNK_DROP(tmp_6, tmp_7, yields_1, yields_2);
     SNK_TRY {
         dynamic_type_copies::snk_h_ov250_fails("x");  SNK_CHECK(210);
     } SNK_EXCEPT(ValueError, e) {
@@ -1355,89 +1278,49 @@ void main()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) module_1, (Any) tmp_1,
-            (fn<std::variant<Int, str>(std::variant<Int, str>)>) twice_1,
-            (std::variant<Int, str>) result_1,
-            (fn<std::variant<Int, str>(std::variant<Int, str>)>) twice_2,
-            (std::variant<Int, str>) result_2, (Any) tmp_2);
+    SNK_ROOTS((std::variant<Int, str>) result_1, (std::variant<Int, str>) result_2, (Any) tmp_1);
 
-    ::snk::_dyn_docs::snk_h_init();  SNK_CHECK_GC(2);
-    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(3);
+    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK_GC(3);
     ::snk::traceback::snk_h_init();
     dynamic_type_copies::snk_u_Zudyndef_gathersZd_into = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_type_copies::snk_h_set_Zudyndef_gathersZd_into = false;
-    // L2: """A function that some calls give an int and others a str: a copy for each type that a
-    //         call's argument has."""
-    Any module_1 = py::box(str("__main__"));  SNK_KEEP(module_1); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
-            {py::box(str("Box")), Any(), py::box(str("Box.__init__")), Any(),
-            py::box(str("Box.put")), Any(), py::box(str("Box.shown")), Any(), py::box(str("Node")),
-            Any(), py::box(str("Node.__init__")), Any(), py::box(str("Node.__repr__")), Any(),
-            py::box(str("adds")), Any(), py::box(str("as_value")), Any(), py::box(str("assigns")),
-            Any(), py::box(str("binds")), Any(), py::box(str("cached")), Any(),
-            py::box(str("closes")), Any(), py::box(str("closes.<locals>.inner")), Any(),
-            py::box(str("counted")), Any(), py::box(str("deep")), Any(), py::box(str("fails")),
-            Any(), py::box(str("flat")), Any(), py::box(str("gathers")), Any(),
-            py::box(str("kind")), Any(), py::box(str("main")), Any(), py::box(str("named")), Any(),
-            py::box(str("outer")), Any(), py::box(str("pair")), Any(), py::box(str("poly")), Any(),
-            py::box(str("size")), Any(), py::box(str("twice")), Any(), py::box(str("yields")),
-            Any()});  SNK_KEEP(tmp_1); SNK_CHECK_GC(2);
-    ::snk::_dyn_docs::note(module_1, tmp_1);  SNK_CHECK(2);
 
     dynamic_type_copies::only = py::stored_global<str>("the module's");
-
-    dynamic_type_copies::snk_h_set_only = true;
 
     dynamic_type_copies::snk_u_Zudyndef_gathersZd_into =
             py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
 
-    dynamic_type_copies::snk_h_set_Zudyndef_gathersZd_into = true;
-
     dynamic_type_copies::snk_u_Zudyn_attr_countedZdcalls = 0;
-
-    dynamic_type_copies::snk_h_set_Zudyn_attr_countedZdcalls = true;
     dynamic_type_copies::twice =
             py::stored_global<fn<std::variant<Int, str>(std::variant<Int, str>)>>(
             dynamic_type_copies::snk_u_twiceZd1);
-    dynamic_type_copies::snk_h_set_twice = true;
 
     // L112: first = twice(4), twice("ab")
-    fn<std::variant<Int, str>(std::variant<Int, str>)> twice_1 = dynamic_type_copies::twice;
-            SNK_KEEP(twice_1);
-    std::variant<Int, str> result_1 = twice_1(std::variant<Int, str>{std::in_place_index<0>, 4});
-            SNK_KEEP(result_1); SNK_CHECK_GC(112);
-    fn<std::variant<Int, str>(std::variant<Int, str>)> twice_2 = dynamic_type_copies::twice;
-            SNK_KEEP(twice_2);
-    std::variant<Int, str> result_2 = twice_2(std::variant<Int, str>{std::in_place_index<1>, "ab"});
-            SNK_KEEP(result_2); SNK_CHECK_GC(112);
+    std::variant<Int, str> result_1 =
+            dynamic_type_copies::twice(std::variant<Int, str>{std::in_place_index<0>, 4});
+            SNK_KEEP(result_1); SNK_CHECK(112);
+    std::variant<Int, str> result_2 =
+            dynamic_type_copies::twice(std::variant<Int, str>{std::in_place_index<1>, "ab"});
+            SNK_KEEP(result_2); SNK_CHECK(112);
     dynamic_type_copies::first =
             py::stored_global<std::pair<std::variant<Int, str>, std::variant<Int, str>>>(
             std::pair<std::variant<Int, str>, std::variant<Int, str>>{result_1, result_2});
-
-    dynamic_type_copies::snk_h_set_first = true;
     dynamic_type_copies::twice =
             py::stored_global<fn<std::variant<Int, str>(std::variant<Int, str>)>>(
             dynamic_type_copies::snk_u_twiceZd2);
-    dynamic_type_copies::snk_h_set_twice = true;
 
     // L119: functools.cache
-    Any tmp_2 =
+    Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_type_copies::_decorated_cached>,
             fn<Any(Any)>>(dynamic_type_copies::_decorated_cached,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"cached", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_2); SNK_DROP(module_1, result_1, result_2, tmp_1, twice_1, twice_2);
-            SNK_CHECK_GC(119);
-    Any cache_1 = ::snk::_dyn_functools::cache(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(119);
+            SNK_KEEP(tmp_1); SNK_DROP(result_1, result_2); SNK_CHECK_GC(119);
+    Any cache_1 = ::snk::_dyn_functools::cache(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(119);
     dynamic_type_copies::cached = py::stored_global<Any>(cache_1);  SNK_CHECK(119);
 
-    dynamic_type_copies::snk_h_set_cached = true;
-
     dynamic_type_copies::total = 0;
-
-    dynamic_type_copies::snk_h_set_total = true;
 
     dynamic_type_copies::main();  SNK_CHECK(223);
 }
@@ -1462,13 +1345,12 @@ void snk_h_init()
     }
 }
 
-// L2: """A function that some calls give an int and others a str: a copy for each type that a
-//         call's argument has.""" import functools import traceback def size(x, k):
+// L3: import functools import traceback def size(x, k):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_type_copies::snk_h_init();  SNK_CHECK(2);
+    dynamic_type_copies::snk_h_init();  SNK_CHECK(3);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -1476,6 +1358,7 @@ void snk_h_start()
 void Node::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
@@ -1483,6 +1366,7 @@ SNK_CLASS_TABLES(Node, "Node", "__main__");
 void Box::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Box, "Box", "__main__");
@@ -1513,13 +1397,11 @@ static const py::dyn::Method snk_dyn_Node_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<std::variant<Int, str>>(a[0], "int | str");
         if (py::raised()) return Any(); static_cast<Node*>(o)->init_(a0_); return Any(); }},
-    {"__repr__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Node*>(o)->repr_()); }},
 };
 static const py::dyn::Param snk_dyn_Node_init_[] = {{"v", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 1,
-        snk_dyn_Node_methods_, 2, nullptr, 0, nullptr, snk_dyn_Node_init_, 1,
+        snk_dyn_Node_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<std::variant<Int, str>>(a[0], "int | str");
         if (py::raised()) return Any();
@@ -1544,7 +1426,8 @@ static const py::dyn::Method snk_dyn_Box_methods_[] = {
          return static_cast<Box*>(o)->shown(a[0]); }, true},
 };
 static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 1,
-        snk_dyn_Box_methods_, 3, nullptr, 0, nullptr, nullptr, 0,
+        snk_dyn_Box_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>()))); },
         "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>, false,

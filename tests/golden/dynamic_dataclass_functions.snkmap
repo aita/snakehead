@@ -345,7 +345,7 @@ g 2308
 g 2311
 file copy.cppm ../../stdlib/copy.py
 95 72 class Error(Exception):
-108 135 class _Nothing:
+108 136 class _Nothing:
 file copy.impl.cpp ../../stdlib/copy.py
 82 69 def _module_is(cls: Any, name: str, /) -> bool: ...
 92 79 def copy(x: Any) -> Any:
@@ -372,177 +372,178 @@ file copy.impl.cpp ../../stdlib/copy.py
 g 183
 184 105 return _reconstruct(x, None, *rv)
 202 108 def _reduced(x, how):
-213 109 """What x's own __reduce_ex__ or __reduce__ gives, None without one"""
-218 110 reductor = getattr(x, "__reduce_ex__", None)
-219 111 if reductor is not None:
-221 112 return reductor(4)
-224 113 reductor = getattr(x, "__reduce__", None)
-225 114 if reductor is not None:
-227 115 return reductor()
-236 117 name = ("__getstate__" if getattr(x, "__getstate__", None) is not None
-241 118 else "__setstate__" if getattr(x, "__setstate__", None) is not None
-248 119 else "__getnewargs__" if getattr(x, "__getnewargs__", None) is not None
-255 120 else "__getnewargs_ex__" if getattr(x, "__getnewargs_ex__", None) is not None
-262 121 else "__getinitargs__" if getattr(x, "__getinitargs__", None) is not None else None)
-277 117 name = ("__getstate__" if getattr(x, "__getstate__", None) is not None
-278 122 if name is not None:
-281 123 raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
-290 124 return None
-301 127 def deepcopy(x: Any, memo: Any = None) -> Any:
-306 132 return _deepcopy(x, {} if memo is None else memo)
-323 142 def _deepcopy(x, memo):
-328 143 cls = type(x)
-338 145 if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
-361 146 return x
-364 148 d = id(x)
-365 149 y = memo.get(d, _nil)
-368 150 if y is not _nil:
-370 151 return y
-385 153 if cls is list:
-388 154 y = _deepcopy_list(x, memo)
-400 155 elif cls is dict:
-403 156 y = _deepcopy_dict(x, memo)
-413 157 elif cls is tuple:
-416 158 y = _deepcopy_tuple(x, memo)
-424 159 elif cls is set:
-428 160 y = set([_deepcopy(a, memo) for a in x])
-443 161 elif cls is frozenset:
-448 162 y = frozenset([_deepcopy(a, memo) for a in x])
-460 164 y = _deepcopy_other(x, cls, memo)
-475 167 if y is not x:
-477 168 memo[d] = y
-478 169 _keep_alive(x, memo) # Make sure x lives at least as long as d
-480 170 return y
-484 173 def _deepcopy_other(x, cls, memo):
-490 174 if isinstance(x, BaseException):
-497 175 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
-504 176 if _module_is(cls, "builtins"):   # a range, a function ...: itself
-506 177 return __clone__(x)
-511 178 if _module_is(cls, "_dyn_vars"):   # z.__dict__: a dict of its own, no longer z's attributes
-513 179 return _deepcopy_dict(x, memo)
-517 180 copier = getattr(x, "__deepcopy__", None)
-518 181 if copier is not None:
-520 182 return copier(memo)
-524 183 rv = _reduced(x, "deep")
-525 184 if rv is None:
-527 185 return _deepcopy_object(x, memo)
-531 186 if isinstance(rv, str):
-532 187 return x
-537 188 if type(rv) is tuple and len(rv) == 3:   # (a call that takes no tuple apart)
-544 189 return _reconstruct(x, memo, rv[0], rv[1], rv[2])
-553 190 return _reconstruct(x, memo, *rv)
-g 563
-564 190 return _reconstruct(x, memo, *rv)
-578 193 def _deepcopy_list(x, memo):
-582 194 y: list = []
-587 195 memo[id(x)] = y
-596 196 for a in x:
-599 197 cls = type(a)
-602 199 y.append(a if cls is int or cls is str or cls is float or cls is bool or a is None else _deepcopy(a, memo))
-630 200 return y
-634 203 def _deepcopy_tuple(x, memo):
-638 204 for a in x:
-658 205 cls = type(a)
-661 206 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
-680 207 break
-685 204 for a in x:
-686 209 return x
-688 210 y = [_deepcopy(a, memo) for a in x]
-701 213 if id(x) in memo:
-705 214 return memo[id(x)]
-713 215 for k, j in zip(x, y):
-722 216 if k is not j:
-725 217 return tuple(y)
-731 218 return x
-735 221 def _deepcopy_dict(x, memo):
-740 222 y = {}
-747 223 memo[id(x)] = y
-752 224 for key, value in x.items():
-760 225 y[_deepcopy(key, memo)] = _deepcopy(value, memo)
-765 226 return y
-769 229 def _deepcopy_object(x, memo):
-774 230 y = __clone__(x)
-785 231 memo[id(x)] = y
-806 232 for name in __fields__(y):
-828 233 if hasattr(y, name):
-832 234 held = getattr(y, name)
-849 235 if type(held) is list and __alias__(y, name, y, name):
-861 238 key = ("field", id(held))
-864 239 first = memo.get(key)
-866 240 if first is None:
-867 241 __put__(y, name, [])
-869 242 memo[key] = (y, name)
-872 243 __fill__(y, name, [_deepcopy(value, memo) for value in held])
-884 245 __alias__(y, name, first[0], first[1])
-894 247 __put__(y, name, _deepcopy(held, memo))
-904 248 return y
-908 251 def _flat_attributes(x):
-914 252 """The dict of an x.__dict__ whose values are all their own copies; else None. (Such a dict is made for each read of
-922 254 if getattr(x, "_snk_of", None) is None:
-924 255 return None
-927 256 held = x._snk_held()
-935 257 for key in held:
-938 258 a = held[key]
-939 259 cls = type(a)
-942 260 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
-961 261 return None
-965 262 return held
-969 265 def _keep_alive(x, memo):
-976 266 """Keeps a reference to the object x in the memo.
-979 275 kept = memo.get(id(memo), _nil)
-988 276 if kept is not _nil:
-990 277 kept.append(x)
-993 280 memo[id(memo)]=[x]
-1000 283 def _reconstruct(x, memo, func, args,
-1010 285 deep = memo is not None
-1034 286 if type(args) is tuple and len(args) == 0:
-1043 287 y = func()
-1047 289 if deep and args:
-1051 290 args = [_deepcopy(arg, memo) for arg in args]
-1063 291 y = func(*args)
-1071 292 if deep:
-1074 293 memo[id(x)] = y
-1078 295 if state is not None:
-1082 296 if deep:
-1084 297 flat = _flat_attributes(state)
-1086 298 state = flat if flat is not None else _deepcopy(state, memo)
-1109 299 if hasattr(y, '__setstate__'):
-1113 300 y.__setstate__(state)
-1119 302 if isinstance(state, tuple) and len(state) == 2:
-1127 303 state, slotstate = state
-1132 305 slotstate = None
-1134 306 if state is not None:
-1138 307 for key, value in state.items():
-1147 308 __put__(y, key, value)
-1152 309 if slotstate is not None:
-1156 310 for key, value in slotstate.items():
-1166 311 __put__(y, key, value)
-1176 313 if listiter is not None:
-1184 314 if deep:
-1190 315 for item in listiter:
-1193 316 item = _deepcopy(item, memo)
-1194 317 y.append(item)
-1201 319 for item in listiter:
-1204 320 y.append(item)
-1210 321 if dictiter is not None:
-1219 322 if deep:
-1226 323 for key, value in dictiter:
-1233 324 key = _deepcopy(key, memo)
-1234 325 value = _deepcopy(value, memo)
-1235 326 y[key] = value
-1242 328 for key, value in dictiter:
-1249 329 y[key] = value
-1255 330 return y
-1263 333 def replace(obj: Any, /, **changes: Any) -> Any:
-1267 334 """Return a new object replacing specified fields with new values.
-1269 339 func = getattr(obj, '__replace__', None)
-1271 340 if func is None:
-1273 341 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
-1280 342 return func(**changes)
-1287 0 
-1293 74 error = Error   # backward compatibility
-1295 139 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
-1300 0 
+214 109 """What x's own __reduce_ex__ or __reduce__ gives, None without one"""
+219 110 reductor = getattr(x, "__reduce_ex__", None)
+220 111 if reductor is not None:
+222 112 return reductor(4)
+225 113 reductor = getattr(x, "__reduce__", None)
+226 114 if reductor is not None:
+228 115 return reductor()
+238 117 name = ("__getstate__" if getattr(x, "__getstate__", None) is not None
+243 118 else "__setstate__" if getattr(x, "__setstate__", None) is not None
+250 119 else "__getnewargs__" if getattr(x, "__getnewargs__", None) is not None
+257 120 else "__getnewargs_ex__" if getattr(x, "__getnewargs_ex__", None) is not None
+264 121 else "__getinitargs__" if getattr(x, "__getinitargs__", None) is not None
+271 122 else "__new__" if getattr(x, "_snk_new", None) is not None else None)   # (which CPython's copy calls: Syntax.New_method)
+288 117 name = ("__getstate__" if getattr(x, "__getstate__", None) is not None
+289 123 if name is not None:
+292 124 raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
+301 125 return None
+312 128 def deepcopy(x: Any, memo: Any = None) -> Any:
+317 133 return _deepcopy(x, {} if memo is None else memo)
+334 143 def _deepcopy(x, memo):
+339 144 cls = type(x)
+349 146 if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
+372 147 return x
+375 149 d = id(x)
+376 150 y = memo.get(d, _nil)
+379 151 if y is not _nil:
+381 152 return y
+396 154 if cls is list:
+399 155 y = _deepcopy_list(x, memo)
+411 156 elif cls is dict:
+414 157 y = _deepcopy_dict(x, memo)
+424 158 elif cls is tuple:
+427 159 y = _deepcopy_tuple(x, memo)
+435 160 elif cls is set:
+439 161 y = set([_deepcopy(a, memo) for a in x])
+454 162 elif cls is frozenset:
+459 163 y = frozenset([_deepcopy(a, memo) for a in x])
+471 165 y = _deepcopy_other(x, cls, memo)
+486 168 if y is not x:
+488 169 memo[d] = y
+489 170 _keep_alive(x, memo) # Make sure x lives at least as long as d
+491 171 return y
+495 174 def _deepcopy_other(x, cls, memo):
+501 175 if isinstance(x, BaseException):
+508 176 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
+515 177 if _module_is(cls, "builtins"):   # a range, a function ...: itself
+517 178 return __clone__(x)
+522 179 if _module_is(cls, "_dyn_vars"):   # z.__dict__: a dict of its own, no longer z's attributes
+524 180 return _deepcopy_dict(x, memo)
+528 181 copier = getattr(x, "__deepcopy__", None)
+529 182 if copier is not None:
+531 183 return copier(memo)
+535 184 rv = _reduced(x, "deep")
+536 185 if rv is None:
+538 186 return _deepcopy_object(x, memo)
+542 187 if isinstance(rv, str):
+543 188 return x
+548 189 if type(rv) is tuple and len(rv) == 3:   # (a call that takes no tuple apart)
+555 190 return _reconstruct(x, memo, rv[0], rv[1], rv[2])
+564 191 return _reconstruct(x, memo, *rv)
+g 574
+575 191 return _reconstruct(x, memo, *rv)
+589 194 def _deepcopy_list(x, memo):
+593 195 y: list = []
+598 196 memo[id(x)] = y
+607 197 for a in x:
+610 198 cls = type(a)
+613 200 y.append(a if cls is int or cls is str or cls is float or cls is bool or a is None else _deepcopy(a, memo))
+641 201 return y
+645 204 def _deepcopy_tuple(x, memo):
+649 205 for a in x:
+669 206 cls = type(a)
+672 207 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
+691 208 break
+696 205 for a in x:
+697 210 return x
+699 211 y = [_deepcopy(a, memo) for a in x]
+712 214 if id(x) in memo:
+716 215 return memo[id(x)]
+724 216 for k, j in zip(x, y):
+733 217 if k is not j:
+736 218 return tuple(y)
+742 219 return x
+746 222 def _deepcopy_dict(x, memo):
+751 223 y = {}
+758 224 memo[id(x)] = y
+763 225 for key, value in x.items():
+771 226 y[_deepcopy(key, memo)] = _deepcopy(value, memo)
+776 227 return y
+780 230 def _deepcopy_object(x, memo):
+785 231 y = __clone__(x)
+796 232 memo[id(x)] = y
+817 233 for name in __fields__(y):
+839 234 if hasattr(y, name):
+843 235 held = getattr(y, name)
+860 236 if type(held) is list and __alias__(y, name, y, name):
+872 239 key = ("field", id(held))
+875 240 first = memo.get(key)
+877 241 if first is None:
+878 242 __put__(y, name, [])
+880 243 memo[key] = (y, name)
+883 244 __fill__(y, name, [_deepcopy(value, memo) for value in held])
+895 246 __alias__(y, name, first[0], first[1])
+905 248 __put__(y, name, _deepcopy(held, memo))
+915 249 return y
+919 252 def _flat_attributes(x):
+925 253 """The dict of an x.__dict__ whose values are all their own copies; else None. (Such a dict is made for each read of
+933 255 if getattr(x, "_snk_of", None) is None:
+935 256 return None
+938 257 held = x._snk_held()
+946 258 for key in held:
+949 259 a = held[key]
+950 260 cls = type(a)
+953 261 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
+972 262 return None
+976 263 return held
+980 266 def _keep_alive(x, memo):
+987 267 """Keeps a reference to the object x in the memo.
+990 276 kept = memo.get(id(memo), _nil)
+999 277 if kept is not _nil:
+1001 278 kept.append(x)
+1004 281 memo[id(memo)]=[x]
+1011 284 def _reconstruct(x, memo, func, args,
+1021 286 deep = memo is not None
+1045 287 if type(args) is tuple and len(args) == 0:
+1054 288 y = func()
+1058 290 if deep and args:
+1062 291 args = [_deepcopy(arg, memo) for arg in args]
+1074 292 y = func(*args)
+1082 293 if deep:
+1085 294 memo[id(x)] = y
+1089 296 if state is not None:
+1093 297 if deep:
+1095 298 flat = _flat_attributes(state)
+1097 299 state = flat if flat is not None else _deepcopy(state, memo)
+1120 300 if hasattr(y, '__setstate__'):
+1124 301 y.__setstate__(state)
+1130 303 if isinstance(state, tuple) and len(state) == 2:
+1138 304 state, slotstate = state
+1143 306 slotstate = None
+1145 307 if state is not None:
+1149 308 for key, value in state.items():
+1158 309 __put__(y, key, value)
+1163 310 if slotstate is not None:
+1167 311 for key, value in slotstate.items():
+1177 312 __put__(y, key, value)
+1187 314 if listiter is not None:
+1195 315 if deep:
+1201 316 for item in listiter:
+1204 317 item = _deepcopy(item, memo)
+1205 318 y.append(item)
+1212 320 for item in listiter:
+1215 321 y.append(item)
+1221 322 if dictiter is not None:
+1230 323 if deep:
+1237 324 for key, value in dictiter:
+1244 325 key = _deepcopy(key, memo)
+1245 326 value = _deepcopy(value, memo)
+1246 327 y[key] = value
+1253 329 for key, value in dictiter:
+1260 330 y[key] = value
+1266 331 return y
+1274 334 def replace(obj: Any, /, **changes: Any) -> Any:
+1278 335 """Return a new object replacing specified fields with new values.
+1280 340 func = getattr(obj, '__replace__', None)
+1282 341 if func is None:
+1284 342 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1291 343 return func(**changes)
+1298 0 
+1304 74 error = Error   # backward compatibility
+1306 140 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
+1311 0 
 file json._scan.cppm ../../stdlib/json/_scan.py
 43 89 class ScanError(Exception):
 60 109 class Scanner:
@@ -971,244 +972,244 @@ file json.decoder.impl.cpp ../../stdlib/json/decoder.py
 189 368 return value
 193 369 obj, end = self.raw_decode(s, idx=_space(s, 0))
 201 370 end = _space(s, end)
-206 371 if end != len(s):
-209 372 raise JSONDecodeError("Extra data", s, end)
-215 373 return obj
-219 375 def scan_once(self, s, idx):
-227 376 if not -sys.maxsize - 1 <= idx <= sys.maxsize:
-260 377 raise OverflowError("Python int too large to convert to C ssize_t")
-263 378 if not self._snk_plain:
-265 379 return _scan_once(self, s, idx)
-270 380 if idx < 0:
-273 381 raise ValueError("idx cannot be negative")
-277 382 if idx >= len(s):
-281 383 raise StopIteration(idx)
-284 384 scanner: Scanner = Scanner(s, self.strict)
-289 385 obj = scanner.value_from(idx)
-291 386 if scanner.failed:
-292 387 if not scanner.msg:
-294 388 raise StopIteration(scanner.at)
-297 389 raise JSONDecodeError(scanner.msg, s, scanner.at)
-305 390 return obj, scanner.stop()
-309 392 def raw_decode(self, s: str, idx: int = 0) -> tuple[Any, int]:
-313 393 """Decode a JSON document from ``s`` (a ``str`` beginning with
-316 401 try:
-318 402 obj, end = self.scan_once(s, idx)
-l 317 324
-326 404 raise JSONDecodeError("Expecting value", s, err.value) from None
-l 325 331
-333 405 return obj, end
-342 60 def _space(s: str, end: int) -> int:
-346 62 size: int = len(s)
-347 63 if end > size:
-348 64 return size
-353 65 while end < size and s[end] in WHITESPACE_STR:
-364 66 end += 1
-366 67 return end
-374 70 def py_scanstring(s, end, strict=True):
-382 71 """Scan the string s for a JSON string. End is the index of the
-385 79 if end > sys.maxsize:
-389 80 raise OverflowError("Python int too large to convert to C ssize_t")
-392 81 if end < 0 or end > len(s):
-430 82 raise ValueError("end is out of bounds")
-433 83 scanner: Scanner = Scanner(s, bool(strict))
-438 84 text = scanner.string_from(end)
-441 85 if scanner.failed:
-443 86 raise JSONDecodeError(scanner.msg, s, scanner.at)
-451 87 return text, scanner.stop()
-459 93 def JSONObject(decoder, s, end):
-467 94 object_hook = decoder.object_hook
-487 95 object_pairs_hook = decoder.object_pairs_hook
-491 96 _ws = WHITESPACE_STR
-492 97 pairs = []
-494 100 nextchar = s[end:end + 1]
-512 102 if nextchar != '"':
-517 103 if nextchar and nextchar in _ws:
-522 104 end = _space(s, end)
-527 105 nextchar = s[end:end + 1]
-543 107 if nextchar == '}':
-545 108 if object_pairs_hook is not None:
-546 109 result = object_pairs_hook(pairs)
-549 110 return result, end + 1
-553 111 pairs = {}
-554 112 if object_hook is not None:
-555 113 pairs = object_hook(pairs)
-559 114 return pairs, end + 1
-565 115 elif nextchar != '"':
-569 117 "Expecting property name enclosed in double quotes", s, end)
-571 116 raise JSONDecodeError(
-574 117 "Expecting property name enclosed in double quotes", s, end)
-577 116 raise JSONDecodeError(
-581 118 end += 1
-582 119 while True:
-584 120 key, end = scanstring(s, end, decoder.strict)
-599 123 if s[end:end + 1] != ':':
-605 124 end = _space(s, end)
-611 125 if s[end:end + 1] != ':':
-617 126 raise JSONDecodeError("Expecting ':' delimiter", s, end)
-625 127 end += 1
-627 129 try:
-632 130 if s[end] in _ws:
-636 131 end += 1
-640 132 if s[end] in _ws:
-644 133 end = _space(s, end + 1)
-l 628 652
-l 653 653
-655 137 try:
-657 138 value, end = _scan_once(decoder, s, end)
-l 656 663
-665 140 raise JSONDecodeError("Expecting value", s, err.value) from None
-l 664 672
-673 141 pairs.append((key, value))
-675 142 try:
-677 143 nextchar = s[end]
-682 144 if nextchar in _ws:
-685 145 end = _space(s, end + 1)
-691 146 nextchar = s[end]
-l 676 694
-695 148 nextchar = ''
-l 695 696
-697 149 end += 1
-703 151 if nextchar == '}':
-705 152 break
-709 153 elif nextchar != ',':
-712 154 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
-721 155 comma_idx = end - 1
-723 156 end = _space(s, end)
-728 157 nextchar = s[end:end + 1]
-731 158 end += 1
-738 159 if nextchar != '"':
-743 160 if nextchar == '}':
-747 161 raise JSONDecodeError("Illegal trailing comma before end of object", s, comma_idx)
-757 163 "Expecting property name enclosed in double quotes", s, end - 1)
-760 162 raise JSONDecodeError(
-763 163 "Expecting property name enclosed in double quotes", s, end - 1)
-765 162 raise JSONDecodeError(
-768 164 if object_pairs_hook is not None:
-769 165 result = object_pairs_hook(pairs)
-770 166 return result, end
-773 167 pairs = dict(pairs)
-777 168 if object_hook is not None:
-778 169 pairs = object_hook(pairs)
-781 170 return pairs, end
-785 173 def JSONArray(decoder, s, end):
-790 174 _ws = WHITESPACE_STR
-801 175 values = []
-803 176 nextchar = s[end:end + 1]
-809 177 if nextchar in _ws:
-812 178 end = _space(s, end + 1)
-818 179 nextchar = s[end:end + 1]
-824 181 if nextchar == ']':
-827 182 return values, end + 1
-830 183 while True:
-831 184 try:
-833 185 value, end = _scan_once(decoder, s, end)
-l 832 839
-841 187 raise JSONDecodeError("Expecting value", s, err.value) from None
-l 840 848
-849 188 values.append(value)
-851 189 nextchar = s[end:end + 1]
-857 190 if nextchar in _ws:
-860 191 end = _space(s, end + 1)
-866 192 nextchar = s[end:end + 1]
-870 193 end += 1
-875 194 if nextchar == ']':
-877 195 break
-881 196 elif nextchar != ',':
-884 197 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
-893 198 comma_idx = end - 1
-894 199 try:
-899 200 if s[end] in _ws:
-903 201 end += 1
-907 202 if s[end] in _ws:
-911 203 end = _space(s, end + 1)
-920 204 nextchar = s[end:end + 1]
-l 895 924
-l 925 925
-929 207 if nextchar == ']':
-933 208 raise JSONDecodeError("Illegal trailing comma before end of array", s, comma_idx)
-944 210 return values, end
-948 213 def _number(s, idx):
-952 214 """NUMBER_RE.match(s, idx): the end of the number at idx and whether it has a fraction or an
-960 216 size = len(s)
-962 217 digits = "0123456789"
-963 218 pos = idx
-966 219 if s[pos:pos + 1] == "-":
-971 220 pos += 1
-973 221 if pos >= size or s[pos] not in digits:
-1017 222 return None
-1019 223 if s[pos] == "0":
-1045 224 pos += 1
-1049 226 while pos < size and s[pos] in digits:
-1059 227 pos += 1
-1062 228 real = False
-1068 229 if s[pos:pos + 1] == "." and pos + 1 < size and s[pos + 1] in digits:
-1080 230 real = True
-1081 231 pos += 1
-1084 232 while pos < size and s[pos] in digits:
-1094 233 pos += 1
-1099 234 if pos < size and s[pos] in "eE":
-1122 235 at = pos + 1
-1123 236 if at < size and s[at] in "+-":
-1146 237 at += 1
-1148 238 if at < size and s[at] in digits:
-1192 239 real = True
-1195 240 while at < size and s[at] in digits:
-1205 241 at += 1
-1207 242 pos = at
-1211 243 return pos, real
-1215 246 def _scan_once(decoder, string, idx):
-1225 247 if idx < 0:
-1243 248 raise ValueError("idx cannot be negative")
-1246 249 nextchar = string[idx:idx + 1]
-1251 250 if not nextchar:
-1254 251 raise StopIteration(idx)
-1269 253 if nextchar == '"':
-1272 254 return scanstring(string, idx + 1, decoder.strict)
-1292 255 elif nextchar == '{':
-1295 256 return JSONObject(decoder, string, idx + 1)
-1308 257 elif nextchar == '[':
-1311 258 return JSONArray(decoder, string, idx + 1)
-1317 259 elif nextchar == 'n' and string[idx:idx + 4] == 'null':
-1346 260 return None, idx + 4
-1351 261 elif nextchar == 't' and string[idx:idx + 4] == 'true':
-1380 262 return True, idx + 4
-1385 263 elif nextchar == 'f' and string[idx:idx + 5] == 'false':
-1415 264 return False, idx + 5
-1426 266 m = _number(string, idx)
-1427 267 if m is not None:
-1429 268 end, real = m
-1433 269 text = string[idx:end]
-1436 270 if real:
-1439 271 return decoder.parse_float(text), end
-1444 272 return decoder.parse_int(text), end
-1448 273 elif nextchar == 'N' and string[idx:idx + 3] == 'NaN':
-1477 274 return decoder.parse_constant('NaN'), idx + 3
-1482 275 elif nextchar == 'I' and string[idx:idx + 8] == 'Infinity':
-1511 276 return decoder.parse_constant('Infinity'), idx + 8
-1517 277 elif nextchar == '-' and string[idx:idx + 9] == '-Infinity':
-1546 278 return decoder.parse_constant('-Infinity'), idx + 9
-1553 280 raise StopIteration(idx)
-1558 267 if m is not None:
-1566 19 from json._scan import Scanner
-1571 0 
-1582 24 NaN = float("nan")
-1585 25 PosInf = float("inf")
-1588 26 NegInf = float("-inf")
-1596 51 _CONSTANTS = {
-1603 57 WHITESPACE_STR = ' \t\n\r'
-1606 90 scanstring = py_scanstring
-g 1613
-1614 90 scanstring = py_scanstring
-1621 19 from json._scan import Scanner
-g 1737
-1738 19 from json._scan import Scanner
-g 1747
-1748 19 from json._scan import Scanner
-g 1751
-1752 19 from json._scan import Scanner
-g 1754
-1755 19 from json._scan import Scanner
+207 371 if end != len(s):
+210 372 raise JSONDecodeError("Extra data", s, end)
+217 373 return obj
+221 375 def scan_once(self, s, idx):
+229 376 if not -sys.maxsize - 1 <= idx <= sys.maxsize:
+262 377 raise OverflowError("Python int too large to convert to C ssize_t")
+265 378 if not self._snk_plain:
+267 379 return _scan_once(self, s, idx)
+272 380 if idx < 0:
+275 381 raise ValueError("idx cannot be negative")
+279 382 if idx >= len(s):
+283 383 raise StopIteration(idx)
+286 384 scanner: Scanner = Scanner(s, self.strict)
+291 385 obj = scanner.value_from(idx)
+294 386 if scanner.failed:
+295 387 if not scanner.msg:
+297 388 raise StopIteration(scanner.at)
+300 389 raise JSONDecodeError(scanner.msg, s, scanner.at)
+308 390 return obj, scanner.stop()
+312 392 def raw_decode(self, s: str, idx: int = 0) -> tuple[Any, int]:
+316 393 """Decode a JSON document from ``s`` (a ``str`` beginning with
+319 401 try:
+321 402 obj, end = self.scan_once(s, idx)
+l 320 327
+329 404 raise JSONDecodeError("Expecting value", s, err.value) from None
+l 328 335
+337 405 return obj, end
+346 60 def _space(s: str, end: int) -> int:
+350 62 size: int = len(s)
+351 63 if end > size:
+352 64 return size
+357 65 while end < size and s[end] in WHITESPACE_STR:
+368 66 end += 1
+370 67 return end
+378 70 def py_scanstring(s, end, strict=True):
+386 71 """Scan the string s for a JSON string. End is the index of the
+389 79 if end > sys.maxsize:
+393 80 raise OverflowError("Python int too large to convert to C ssize_t")
+396 81 if end < 0 or end > len(s):
+434 82 raise ValueError("end is out of bounds")
+437 83 scanner: Scanner = Scanner(s, bool(strict))
+442 84 text = scanner.string_from(end)
+446 85 if scanner.failed:
+448 86 raise JSONDecodeError(scanner.msg, s, scanner.at)
+456 87 return text, scanner.stop()
+464 93 def JSONObject(decoder, s, end):
+472 94 object_hook = decoder.object_hook
+494 95 object_pairs_hook = decoder.object_pairs_hook
+498 96 _ws = WHITESPACE_STR
+499 97 pairs = []
+501 100 nextchar = s[end:end + 1]
+519 102 if nextchar != '"':
+524 103 if nextchar and nextchar in _ws:
+529 104 end = _space(s, end)
+535 105 nextchar = s[end:end + 1]
+551 107 if nextchar == '}':
+553 108 if object_pairs_hook is not None:
+554 109 result = object_pairs_hook(pairs)
+557 110 return result, end + 1
+562 111 pairs = {}
+563 112 if object_hook is not None:
+564 113 pairs = object_hook(pairs)
+568 114 return pairs, end + 1
+574 115 elif nextchar != '"':
+578 117 "Expecting property name enclosed in double quotes", s, end)
+583 116 raise JSONDecodeError(
+586 117 "Expecting property name enclosed in double quotes", s, end)
+589 116 raise JSONDecodeError(
+593 118 end += 1
+594 119 while True:
+596 120 key, end = scanstring(s, end, decoder.strict)
+611 123 if s[end:end + 1] != ':':
+617 124 end = _space(s, end)
+624 125 if s[end:end + 1] != ':':
+630 126 raise JSONDecodeError("Expecting ':' delimiter", s, end)
+639 127 end += 1
+641 129 try:
+646 130 if s[end] in _ws:
+650 131 end += 1
+654 132 if s[end] in _ws:
+658 133 end = _space(s, end + 1)
+l 642 669
+l 670 670
+672 137 try:
+674 138 value, end = _scan_once(decoder, s, end)
+l 673 680
+682 140 raise JSONDecodeError("Expecting value", s, err.value) from None
+l 681 689
+690 141 pairs.append((key, value))
+692 142 try:
+694 143 nextchar = s[end]
+699 144 if nextchar in _ws:
+702 145 end = _space(s, end + 1)
+710 146 nextchar = s[end]
+l 693 713
+714 148 nextchar = ''
+l 714 715
+716 149 end += 1
+722 151 if nextchar == '}':
+724 152 break
+728 153 elif nextchar != ',':
+731 154 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
+742 155 comma_idx = end - 1
+744 156 end = _space(s, end)
+750 157 nextchar = s[end:end + 1]
+753 158 end += 1
+760 159 if nextchar != '"':
+765 160 if nextchar == '}':
+769 161 raise JSONDecodeError("Illegal trailing comma before end of object", s, comma_idx)
+780 163 "Expecting property name enclosed in double quotes", s, end - 1)
+784 162 raise JSONDecodeError(
+787 163 "Expecting property name enclosed in double quotes", s, end - 1)
+789 162 raise JSONDecodeError(
+792 164 if object_pairs_hook is not None:
+793 165 result = object_pairs_hook(pairs)
+794 166 return result, end
+797 167 pairs = dict(pairs)
+801 168 if object_hook is not None:
+802 169 pairs = object_hook(pairs)
+805 170 return pairs, end
+809 173 def JSONArray(decoder, s, end):
+814 174 _ws = WHITESPACE_STR
+825 175 values = []
+827 176 nextchar = s[end:end + 1]
+833 177 if nextchar in _ws:
+836 178 end = _space(s, end + 1)
+844 179 nextchar = s[end:end + 1]
+850 181 if nextchar == ']':
+853 182 return values, end + 1
+856 183 while True:
+857 184 try:
+859 185 value, end = _scan_once(decoder, s, end)
+l 858 865
+867 187 raise JSONDecodeError("Expecting value", s, err.value) from None
+l 866 874
+875 188 values.append(value)
+877 189 nextchar = s[end:end + 1]
+883 190 if nextchar in _ws:
+886 191 end = _space(s, end + 1)
+893 192 nextchar = s[end:end + 1]
+897 193 end += 1
+902 194 if nextchar == ']':
+904 195 break
+908 196 elif nextchar != ',':
+911 197 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
+922 198 comma_idx = end - 1
+923 199 try:
+928 200 if s[end] in _ws:
+932 201 end += 1
+936 202 if s[end] in _ws:
+940 203 end = _space(s, end + 1)
+952 204 nextchar = s[end:end + 1]
+l 924 956
+l 957 957
+961 207 if nextchar == ']':
+965 208 raise JSONDecodeError("Illegal trailing comma before end of array", s, comma_idx)
+977 210 return values, end
+981 213 def _number(s, idx):
+985 214 """NUMBER_RE.match(s, idx): the end of the number at idx and whether it has a fraction or an
+993 216 size = len(s)
+995 217 digits = "0123456789"
+996 218 pos = idx
+999 219 if s[pos:pos + 1] == "-":
+1004 220 pos += 1
+1006 221 if pos >= size or s[pos] not in digits:
+1050 222 return None
+1052 223 if s[pos] == "0":
+1078 224 pos += 1
+1082 226 while pos < size and s[pos] in digits:
+1092 227 pos += 1
+1095 228 real = False
+1101 229 if s[pos:pos + 1] == "." and pos + 1 < size and s[pos + 1] in digits:
+1113 230 real = True
+1114 231 pos += 1
+1117 232 while pos < size and s[pos] in digits:
+1127 233 pos += 1
+1132 234 if pos < size and s[pos] in "eE":
+1155 235 at = pos + 1
+1156 236 if at < size and s[at] in "+-":
+1179 237 at += 1
+1181 238 if at < size and s[at] in digits:
+1225 239 real = True
+1228 240 while at < size and s[at] in digits:
+1238 241 at += 1
+1240 242 pos = at
+1244 243 return pos, real
+1248 246 def _scan_once(decoder, string, idx):
+1258 247 if idx < 0:
+1276 248 raise ValueError("idx cannot be negative")
+1279 249 nextchar = string[idx:idx + 1]
+1284 250 if not nextchar:
+1287 251 raise StopIteration(idx)
+1302 253 if nextchar == '"':
+1305 254 return scanstring(string, idx + 1, decoder.strict)
+1325 255 elif nextchar == '{':
+1328 256 return JSONObject(decoder, string, idx + 1)
+1341 257 elif nextchar == '[':
+1344 258 return JSONArray(decoder, string, idx + 1)
+1350 259 elif nextchar == 'n' and string[idx:idx + 4] == 'null':
+1379 260 return None, idx + 4
+1384 261 elif nextchar == 't' and string[idx:idx + 4] == 'true':
+1413 262 return True, idx + 4
+1418 263 elif nextchar == 'f' and string[idx:idx + 5] == 'false':
+1448 264 return False, idx + 5
+1459 266 m = _number(string, idx)
+1460 267 if m is not None:
+1462 268 end, real = m
+1466 269 text = string[idx:end]
+1469 270 if real:
+1472 271 return decoder.parse_float(text), end
+1477 272 return decoder.parse_int(text), end
+1481 273 elif nextchar == 'N' and string[idx:idx + 3] == 'NaN':
+1510 274 return decoder.parse_constant('NaN'), idx + 3
+1515 275 elif nextchar == 'I' and string[idx:idx + 8] == 'Infinity':
+1544 276 return decoder.parse_constant('Infinity'), idx + 8
+1550 277 elif nextchar == '-' and string[idx:idx + 9] == '-Infinity':
+1579 278 return decoder.parse_constant('-Infinity'), idx + 9
+1586 280 raise StopIteration(idx)
+1591 267 if m is not None:
+1599 19 from json._scan import Scanner
+1604 0 
+1615 24 NaN = float("nan")
+1618 25 PosInf = float("inf")
+1621 26 NegInf = float("-inf")
+1629 51 _CONSTANTS = {
+1636 57 WHITESPACE_STR = ' \t\n\r'
+1639 90 scanstring = py_scanstring
+g 1646
+1647 90 scanstring = py_scanstring
+1654 19 from json._scan import Scanner
+g 1770
+1771 19 from json._scan import Scanner
+g 1780
+1781 19 from json._scan import Scanner
+g 1784
+1785 19 from json._scan import Scanner
+g 1787
+1788 19 from json._scan import Scanner
 file json._encode.cppm ../../stdlib/json/_encode.py
 35 41 class _Other(Exception):
 47 112 class PlainEncoder:

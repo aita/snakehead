@@ -1305,8 +1305,9 @@ Any lambda_closure_99::operator()()
     SNK_DEF("<lambda>", 119, Any);
 
     // L119: bytes(v(1),2,3,4)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes",
-            {dynamic_bytes_errors::v(py::box(Int(1))), py::box(Int(2)), py::box(Int(3)),
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "wrong_arguments",
+            {py::box(str("bytes() takes at most 3 arguments (4 given)")),
+            dynamic_bytes_errors::v(py::box(Int(1))), py::box(Int(2)), py::box(Int(3)),
             py::box(Int(4))});  SNK_CHECK(119); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }

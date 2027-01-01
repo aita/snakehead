@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -57,7 +58,7 @@ inline bool snk_h_set_w{};
 SNK_SMALL bool in_set(Int k);
 
 // L9: def in_list(k: int) -> bool:
-SNK_SMALL bool in_list(Int k);
+SNK_SMALL bool in_list(std::int64_t k);
 
 // L13: def word(w: str) -> bool:
 SNK_SMALL bool word(str w);
@@ -69,10 +70,10 @@ SNK_SMALL bool in_dict(str w);
 SNK_SMALL Int item(str w);
 
 // L25: def name(k: int) -> str:
-SNK_SMALL str name(Int k);
+SNK_SMALL str name(std::int64_t k);
 
 // L29: def ratio(k: int) -> float:
-SNK_SMALL double ratio(Int k);
+SNK_SMALL double ratio(std::int64_t k);
 
 // L33: def maybe(w: str) -> str | None:
 SNK_SMALL Optional<str> maybe(str w);
@@ -87,7 +88,7 @@ SNK_SMALL bool near_(double x);
 SNK_SMALL Int twice(str w);
 
 // L53: def called(k: int) -> int:
-SNK_SMALL Int called(Int k);
+SNK_SMALL std::int64_t called(std::int64_t k);
 
 // L59: def char_kinds(text: str) -> list[int]:
 list<Int> char_kinds(str text);

@@ -15,4 +15,4 @@ class HTTPMethod(_enum.StrEnum): heap
 def _own_HTTPStatus(m: Any) -> HTTPStatus: may raise TypeError, RecursionError; noalloc; escapes m
 def _own_HTTPMethod(m: Any) -> HTTPMethod: may raise TypeError, RecursionError; noalloc; escapes m
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, socket.gaierror, socket.herror, http.client.HTTPException, http.client.NotConnected, http.client.InvalidURL, http.client.UnknownProtocol, http.client.UnknownTransferEncoding, http.client.UnimplementedFileMode, http.client.IncompleteRead, http.client.ImproperConnectionState, http.client.CannotSendRequest, http.client.CannotSendHeader, http.client.ResponseNotReady, http.client.BadStatusLine, http.client.LineTooLong, http.client.RemoteDisconnected, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, TimeoutError; may allocate
-cpp-interface dcd1dbd19cd0e6c615c1124b20ce629a
+cpp-interface 4bb3ff4f3b320f745c8d57ff62fb1b49

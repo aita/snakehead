@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file dynamic_quick_puts.cppm dynamic_quick_puts.py
-26 6 class Item:
-45 11 class Room:
-70 50 class Numbers:
+27 6 class Item:
+46 11 class Room:
+71 50 class Numbers:
 file dynamic_quick_puts.impl.cpp dynamic_quick_puts.py
 g 26
 32 7 def __init__(self, n):
@@ -48,57 +48,57 @@ f 218 237 41 twice
 247 53 self.count = 0
 f 241 248 51 __init__
 251 55 def add(self, at, x):
-293 56 if x < 0:
-294 57 print("below", [x])
-297 58 self.of[at] = self.of[at] + x
-300 59 self.count += x
-301 60 return self.count
-f 252 302 55 add
-305 63 def names(room):
-309 64 return [None if x is None else x.n for x in room.items]
-f 306 320 63 names
-323 67 room = Room()
-335 68 try:
-336 69 room.put(0, Item(0))
-l 336 337
-338 71 print("TypeError", e)
-l 338 339
-340 72 print(room.used)
-341 73 for i in range(9):
-347 74 room.append(Item(i))
-352 75 print(names(room), room.used)
-355 76 room.put(3, Item(33))
-356 77 room.put(-1, Item(99))
-358 78 print(names(room), room.used)
-361 79 for at in (16, -17, 1000):
-366 80 try:
-368 81 room.put(at, Item(at))
-l 367 372
-374 83 print("IndexError", e, room.used)
-l 373 376
-380 84 print(room.move(1, 3).n, room.move(2, 2).n, names(room))
-390 85 print(room.twice(4, Item(44), Item(55)).n, names(room), room.used)
-398 87 print(room.twice(-1, Item(66), Item(77)).n, names(room), room.used)
-406 88 print(room.twice(15, Item(66), None), names(room), room.used)
-412 89 try:
-413 90 room.twice(20, Item(1), Item(2))
-l 413 415
-417 92 print("IndexError", e, room.used)
-l 416 419
-422 94 many = Numbers(3)
-426 95 for i in range(12):
-432 96 many.add(i % 3, i)
-438 97 print(many.of, many.count, many.add(-1, 5), many.add(0, -2), many.of)
-445 98 print(many.add(1, 2**61), many.add(1, 2**61), many.add(1, 2**61), many.of)
-451 99 try:
-452 100 many.add(3, 1)
-l 452 453
-455 102 print("IndexError", e, many.count)
-l 454 457
-459 105 other = Room()
-460 106 other.items = room.items
-463 107 other.used = 0
-464 108 other.append(Item(-1))
-466 109 print(names(room)[:3], room.move(0, 1).n, names(other)[:3])
-f 324 478 1 <module>
-482 67 room = Room()
+290 56 if x < 0:
+291 57 print("below", [x])
+294 58 self.of[at] = self.of[at] + x
+297 59 self.count += x
+298 60 return self.count
+f 252 299 55 add
+302 63 def names(room):
+306 64 return [None if x is None else x.n for x in room.items]
+f 303 317 63 names
+320 67 room = Room()
+332 68 try:
+333 69 room.put(0, Item(0))
+l 333 334
+335 71 print("TypeError", e)
+l 335 336
+337 72 print(room.used)
+338 73 for i in range(9):
+344 74 room.append(Item(i))
+349 75 print(names(room), room.used)
+352 76 room.put(3, Item(33))
+353 77 room.put(-1, Item(99))
+355 78 print(names(room), room.used)
+358 79 for at in (16, -17, 1000):
+363 80 try:
+365 81 room.put(at, Item(at))
+l 364 369
+371 83 print("IndexError", e, room.used)
+l 370 373
+377 84 print(room.move(1, 3).n, room.move(2, 2).n, names(room))
+387 85 print(room.twice(4, Item(44), Item(55)).n, names(room), room.used)
+395 87 print(room.twice(-1, Item(66), Item(77)).n, names(room), room.used)
+403 88 print(room.twice(15, Item(66), None), names(room), room.used)
+409 89 try:
+410 90 room.twice(20, Item(1), Item(2))
+l 410 412
+414 92 print("IndexError", e, room.used)
+l 413 416
+419 94 many = Numbers(3)
+423 95 for i in range(12):
+429 96 many.add(i % 3, i)
+435 97 print(many.of, many.count, many.add(-1, 5), many.add(0, -2), many.of)
+442 98 print(many.add(1, 2**61), many.add(1, 2**61), many.add(1, 2**61), many.of)
+448 99 try:
+449 100 many.add(3, 1)
+l 449 450
+452 102 print("IndexError", e, many.count)
+l 451 454
+456 105 other = Room()
+457 106 other.items = room.items
+460 107 other.used = 0
+461 108 other.append(Item(-1))
+463 109 print(names(room)[:3], room.move(0, 1).n, names(other)[:3])
+f 321 475 1 <module>
+479 67 room = Room()

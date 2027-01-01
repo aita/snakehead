@@ -30,9 +30,51 @@ void snk_h_top()
             py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(
             _dyn_enums_snakehead_sockets::snk_h_set_Zudyncls_AddressFamilyZd_ZuZumembers_Zu, false);
+    py::store_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_UNSPEC,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_sockets::snk_h_set_Zudyncls_AddressFamilyZd_AF_UNSPEC,
+            false);
+    py::store_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_UNIX,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_sockets::snk_h_set_Zudyncls_AddressFamilyZd_AF_UNIX,
+            false);
+    py::store_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_INET,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_sockets::snk_h_set_Zudyncls_AddressFamilyZd_AF_INET,
+            false);
+    py::store_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_INET6,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_sockets::snk_h_set_Zudyncls_AddressFamilyZd_AF_INET6,
+            false);
     py::store_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_ZuZumembers_Zu,
             py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(_dyn_enums_snakehead_sockets::snk_h_set_Zudyncls_SocketKindZd_ZuZumembers_Zu,
+            false);
+    py::store_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_STREAM,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_sockets::snk_h_set_Zudyncls_SocketKindZd_SOCK_STREAM,
+            false);
+    py::store_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_DGRAM,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_sockets::snk_h_set_Zudyncls_SocketKindZd_SOCK_DGRAM,
+            false);
+    py::store_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_RAW,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_sockets::snk_h_set_Zudyncls_SocketKindZd_SOCK_RAW, false);
+    py::store_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_RDM,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_sockets::snk_h_set_Zudyncls_SocketKindZd_SOCK_RDM, false);
+    py::store_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_SEQPACKET,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_sockets::snk_h_set_Zudyncls_SocketKindZd_SOCK_SEQPACKET,
+            false);
+    py::store_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_NONBLOCK,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_sockets::snk_h_set_Zudyncls_SocketKindZd_SOCK_NONBLOCK,
+            false);
+    py::store_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_CLOEXEC,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_enums_snakehead_sockets::snk_h_set_Zudyncls_SocketKindZd_SOCK_CLOEXEC,
             false);
 
     // L25:
@@ -48,38 +90,31 @@ void snk_h_top()
             _dyn_enums_snakehead_sockets::snk_h_set_Zudyncls_AddressFamilyZd_ZuZumembers_Zu, true);
             SNK_ROOTS_GROUPS((tmp_1, (AddressFamily*) self_1, (Any) _dyncls_AddressFamily_members_1,
                     (AddressFamily*) addressfamily_1, (Any) tmp_2, (Any) _add_1,
-                    (AddressFamily*) tmp_3, (AddressFamily*) self_2,
-                    (Any) _dyncls_AddressFamily_members_2, (AddressFamily*) addressfamily_2,
-                    (Any) tmp_4, (Any) _add_2, (AddressFamily*) tmp_5, (AddressFamily*) self_3,
-                    (Any) _dyncls_AddressFamily_members_3, (AddressFamily*) addressfamily_3,
-                    (Any) tmp_6, (Any) _add_3, (AddressFamily*) tmp_7, (AddressFamily*) self_4,
-                    (Any) _dyncls_AddressFamily_members_4, (AddressFamily*) addressfamily_4,
-                    (Any) tmp_8, (Any) _add_4, (AddressFamily*) tmp_9, (Any) tmp_10,
+                    (AddressFamily*) self_2, (Any) _dyncls_AddressFamily_members_2,
+                    (AddressFamily*) addressfamily_2, (Any) tmp_3, (Any) _add_2,
+                    (AddressFamily*) self_3, (Any) _dyncls_AddressFamily_members_3,
+                    (AddressFamily*) addressfamily_3, (Any) tmp_4, (Any) _add_3,
+                    (AddressFamily*) self_4, (Any) _dyncls_AddressFamily_members_4,
+                    (AddressFamily*) addressfamily_4, (Any) tmp_5, (Any) _add_4, (Any) tmp_6,
                     (SocketKind*) self_5, (Any) _dyncls_SocketKind_members_1,
-                    (SocketKind*) socketkind_1, (Any) tmp_11, (Any) _add_5, (SocketKind*) tmp_12,
-                    (SocketKind*) self_6, (Any) _dyncls_SocketKind_members_2,
-                    (SocketKind*) socketkind_2, (Any) tmp_13, (Any) _add_6, (SocketKind*) tmp_14,
-                    (SocketKind*) self_7, (Any) _dyncls_SocketKind_members_3,
-                    (SocketKind*) socketkind_3, (Any) tmp_15, (Any) _add_7, (SocketKind*) tmp_16,
-                    (SocketKind*) self_8, (Any) _dyncls_SocketKind_members_4,
-                    (SocketKind*) socketkind_4, (Any) tmp_17, (Any) _add_8, (SocketKind*) tmp_18,
-                    (SocketKind*) self_9, (Any) _dyncls_SocketKind_members_5,
-                    (SocketKind*) socketkind_5, (Any) tmp_19, (Any) _add_9, (SocketKind*) tmp_20,
-                    (SocketKind*) self_10, (Any) _dyncls_SocketKind_members_6,
-                    (SocketKind*) socketkind_6, (Any) tmp_21, (Any) _add_10, (SocketKind*) tmp_22,
-                    (SocketKind*) self_11, (Any) _dyncls_SocketKind_members_7),
-                    ((SocketKind*) socketkind_7, (Any) tmp_23, (Any) _add_11, (SocketKind*) tmp_24,
-                    (Any) snk_u, (Any) snk_u_1, (AddressFamily*) _dyncls_AddressFamily_AF_UNSPEC_1,
-                    (Any) tmp_25, (AddressFamily*) _dyncls_AddressFamily_AF_UNIX_1, (Any) tmp_26,
-                    (AddressFamily*) _dyncls_AddressFamily_AF_INET_1, (Any) tmp_27,
-                    (AddressFamily*) _dyncls_AddressFamily_AF_INET6_1, (Any) tmp_28, (Any) snk_u_2,
-                    (Any) snk_u_3, (Any) snk_u_4, (SocketKind*) _dyncls_SocketKind_SOCK_STREAM_1,
-                    (Any) tmp_29, (SocketKind*) _dyncls_SocketKind_SOCK_DGRAM_1, (Any) tmp_30,
-                    (SocketKind*) _dyncls_SocketKind_SOCK_RAW_1, (Any) tmp_31,
-                    (SocketKind*) _dyncls_SocketKind_SOCK_RDM_1, (Any) tmp_32,
-                    (SocketKind*) _dyncls_SocketKind_SOCK_SEQPACKET_1, (Any) tmp_33,
-                    (SocketKind*) _dyncls_SocketKind_SOCK_NONBLOCK_1, (Any) tmp_34,
-                    (SocketKind*) _dyncls_SocketKind_SOCK_CLOEXEC_1, (Any) tmp_35, (Any) snk_u_5));
+                    (SocketKind*) socketkind_1, (Any) tmp_7, (Any) _add_5, (SocketKind*) self_6,
+                    (Any) _dyncls_SocketKind_members_2, (SocketKind*) socketkind_2, (Any) tmp_8,
+                    (Any) _add_6, (SocketKind*) self_7, (Any) _dyncls_SocketKind_members_3,
+                    (SocketKind*) socketkind_3, (Any) tmp_9, (Any) _add_7, (SocketKind*) self_8,
+                    (Any) _dyncls_SocketKind_members_4, (SocketKind*) socketkind_4, (Any) tmp_10,
+                    (Any) _add_8, (SocketKind*) self_9, (Any) _dyncls_SocketKind_members_5,
+                    (SocketKind*) socketkind_5, (Any) tmp_11, (Any) _add_9, (SocketKind*) self_10,
+                    (Any) _dyncls_SocketKind_members_6, (SocketKind*) socketkind_6, (Any) tmp_12,
+                    (Any) _add_10, (SocketKind*) self_11, (Any) _dyncls_SocketKind_members_7,
+                    (SocketKind*) socketkind_7, (Any) tmp_13, (Any) _add_11, (Any) snk_u,
+                    (Any) snk_u_1, (Any) _dyncls_AddressFamily_AF_UNSPEC_1,
+                    (Any) _dyncls_AddressFamily_AF_UNIX_1, (Any) _dyncls_AddressFamily_AF_INET_1,
+                    (Any) _dyncls_AddressFamily_AF_INET6_1, (Any) snk_u_2),
+                    ((Any) snk_u_3, (Any) _dyncls_SocketKind_SOCK_STREAM_1,
+                    (Any) _dyncls_SocketKind_SOCK_DGRAM_1, (Any) _dyncls_SocketKind_SOCK_RAW_1,
+                    (Any) _dyncls_SocketKind_SOCK_RDM_1, (Any) _dyncls_SocketKind_SOCK_SEQPACKET_1,
+                    (Any) _dyncls_SocketKind_SOCK_NONBLOCK_1,
+                    (Any) _dyncls_SocketKind_SOCK_CLOEXEC_1));
     // L26:
 
     AddressFamily* self_1 = py::class_object<AddressFamily>();  SNK_KEEP(self_1); SNK_GC();
@@ -93,10 +128,8 @@ void snk_h_top()
     Any tmp_2 = py::box(addressfamily_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(26);
     Any _add_1 = AddressFamily::_add_(_dyncls_AddressFamily_members_1, tmp_2);
             SNK_KEEP(_add_1); SNK_CHECK(26);
-    AddressFamily* tmp_3 = py::dyn::to_object<AddressFamily>(_add_1, false);
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(26);
     py::store_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_UNSPEC,
-            py::stored_global<AddressFamily*>(tmp_3));  SNK_CHECK(26);
+            py::stored_global<Any>(_add_1));  SNK_CHECK(26);
 
     py::store_global(_dyn_enums_snakehead_sockets::snk_h_set_Zudyncls_AddressFamilyZd_AF_UNSPEC,
             true);
@@ -110,13 +143,11 @@ void snk_h_top()
     AddressFamily* addressfamily_2 =
             py::init_rooted(py::make<AddressFamily>(), py::box(str("AF_UNIX")), py::box(Int(1)));
             SNK_KEEP(addressfamily_2); SNK_CHECK_GC(27);
-    Any tmp_4 = py::box(addressfamily_2);  SNK_KEEP(tmp_4); SNK_CHECK_GC(27);
-    Any _add_2 = AddressFamily::_add_(_dyncls_AddressFamily_members_2, tmp_4);
+    Any tmp_3 = py::box(addressfamily_2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(27);
+    Any _add_2 = AddressFamily::_add_(_dyncls_AddressFamily_members_2, tmp_3);
             SNK_KEEP(_add_2); SNK_CHECK(27);
-    AddressFamily* tmp_5 = py::dyn::to_object<AddressFamily>(_add_2, false);
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(27);
     py::store_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_UNIX,
-            py::stored_global<AddressFamily*>(tmp_5));  SNK_CHECK(27);
+            py::stored_global<Any>(_add_2));  SNK_CHECK(27);
 
     py::store_global(_dyn_enums_snakehead_sockets::snk_h_set_Zudyncls_AddressFamilyZd_AF_UNIX,
             true);
@@ -130,13 +161,11 @@ void snk_h_top()
     AddressFamily* addressfamily_3 =
             py::init_rooted(py::make<AddressFamily>(), py::box(str("AF_INET")), py::box(Int(2)));
             SNK_KEEP(addressfamily_3); SNK_CHECK_GC(28);
-    Any tmp_6 = py::box(addressfamily_3);  SNK_KEEP(tmp_6); SNK_CHECK_GC(28);
-    Any _add_3 = AddressFamily::_add_(_dyncls_AddressFamily_members_3, tmp_6);
+    Any tmp_4 = py::box(addressfamily_3);  SNK_KEEP(tmp_4); SNK_CHECK_GC(28);
+    Any _add_3 = AddressFamily::_add_(_dyncls_AddressFamily_members_3, tmp_4);
             SNK_KEEP(_add_3); SNK_CHECK(28);
-    AddressFamily* tmp_7 = py::dyn::to_object<AddressFamily>(_add_3, false);
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(28);
     py::store_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_INET,
-            py::stored_global<AddressFamily*>(tmp_7));  SNK_CHECK(28);
+            py::stored_global<Any>(_add_3));  SNK_CHECK(28);
 
     py::store_global(_dyn_enums_snakehead_sockets::snk_h_set_Zudyncls_AddressFamilyZd_AF_INET,
             true);
@@ -150,13 +179,11 @@ void snk_h_top()
     AddressFamily* addressfamily_4 =
             py::init_rooted(py::make<AddressFamily>(), py::box(str("AF_INET6")), py::box(Int(10)));
             SNK_KEEP(addressfamily_4); SNK_CHECK_GC(29);
-    Any tmp_8 = py::box(addressfamily_4);  SNK_KEEP(tmp_8); SNK_CHECK_GC(29);
-    Any _add_4 = AddressFamily::_add_(_dyncls_AddressFamily_members_4, tmp_8);
+    Any tmp_5 = py::box(addressfamily_4);  SNK_KEEP(tmp_5); SNK_CHECK_GC(29);
+    Any _add_4 = AddressFamily::_add_(_dyncls_AddressFamily_members_4, tmp_5);
             SNK_KEEP(_add_4); SNK_CHECK(29);
-    AddressFamily* tmp_9 = py::dyn::to_object<AddressFamily>(_add_4, false);
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(29);
     py::store_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_INET6,
-            py::stored_global<AddressFamily*>(tmp_9));  SNK_CHECK(29);
+            py::stored_global<Any>(_add_4));  SNK_CHECK(29);
 
     py::store_global(_dyn_enums_snakehead_sockets::snk_h_set_Zudyncls_AddressFamilyZd_AF_INET6,
             true);
@@ -169,9 +196,9 @@ void snk_h_top()
     //
     //
     //
-    Any tmp_10 = py::dyn::empty_dict();  SNK_KEEP(tmp_10); SNK_CHECK(32);
+    Any tmp_6 = py::dyn::empty_dict();  SNK_KEEP(tmp_6); SNK_CHECK(32);
     py::store_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_ZuZumembers_Zu,
-            py::stored_global<Any>(tmp_10));  SNK_CHECK(32);
+            py::stored_global<Any>(tmp_6));  SNK_CHECK(32);
 
     py::store_global(_dyn_enums_snakehead_sockets::snk_h_set_Zudyncls_SocketKindZd_ZuZumembers_Zu,
             true);
@@ -184,13 +211,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_SocketKind_members_1);
     SocketKind* socketkind_1 = py::init_rooted(py::make<SocketKind>(), py::box(str("SOCK_STREAM")),
             py::box(Int(1)));  SNK_KEEP(socketkind_1); SNK_CHECK_GC(33);
-    Any tmp_11 = py::box(socketkind_1);  SNK_KEEP(tmp_11); SNK_CHECK_GC(33);
-    Any _add_5 = SocketKind::_add_(_dyncls_SocketKind_members_1, tmp_11);
+    Any tmp_7 = py::box(socketkind_1);  SNK_KEEP(tmp_7); SNK_CHECK_GC(33);
+    Any _add_5 = SocketKind::_add_(_dyncls_SocketKind_members_1, tmp_7);
             SNK_KEEP(_add_5); SNK_CHECK(33);
-    SocketKind* tmp_12 = py::dyn::to_object<SocketKind>(_add_5, false);
-            SNK_KEEP(tmp_12); SNK_CHECK_GC(33);
     py::store_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_STREAM,
-            py::stored_global<SocketKind*>(tmp_12));  SNK_CHECK(33);
+            py::stored_global<Any>(_add_5));  SNK_CHECK(33);
 
     py::store_global(_dyn_enums_snakehead_sockets::snk_h_set_Zudyncls_SocketKindZd_SOCK_STREAM,
             true);
@@ -203,13 +228,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_SocketKind_members_2);
     SocketKind* socketkind_2 = py::init_rooted(py::make<SocketKind>(), py::box(str("SOCK_DGRAM")),
             py::box(Int(2)));  SNK_KEEP(socketkind_2); SNK_CHECK_GC(34);
-    Any tmp_13 = py::box(socketkind_2);  SNK_KEEP(tmp_13); SNK_CHECK_GC(34);
-    Any _add_6 = SocketKind::_add_(_dyncls_SocketKind_members_2, tmp_13);
+    Any tmp_8 = py::box(socketkind_2);  SNK_KEEP(tmp_8); SNK_CHECK_GC(34);
+    Any _add_6 = SocketKind::_add_(_dyncls_SocketKind_members_2, tmp_8);
             SNK_KEEP(_add_6); SNK_CHECK(34);
-    SocketKind* tmp_14 = py::dyn::to_object<SocketKind>(_add_6, false);
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(34);
     py::store_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_DGRAM,
-            py::stored_global<SocketKind*>(tmp_14));  SNK_CHECK(34);
+            py::stored_global<Any>(_add_6));  SNK_CHECK(34);
 
     py::store_global(_dyn_enums_snakehead_sockets::snk_h_set_Zudyncls_SocketKindZd_SOCK_DGRAM,
             true);
@@ -222,13 +245,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_SocketKind_members_3);
     SocketKind* socketkind_3 = py::init_rooted(py::make<SocketKind>(), py::box(str("SOCK_RAW")),
             py::box(Int(3)));  SNK_KEEP(socketkind_3); SNK_CHECK_GC(35);
-    Any tmp_15 = py::box(socketkind_3);  SNK_KEEP(tmp_15); SNK_CHECK_GC(35);
-    Any _add_7 = SocketKind::_add_(_dyncls_SocketKind_members_3, tmp_15);
+    Any tmp_9 = py::box(socketkind_3);  SNK_KEEP(tmp_9); SNK_CHECK_GC(35);
+    Any _add_7 = SocketKind::_add_(_dyncls_SocketKind_members_3, tmp_9);
             SNK_KEEP(_add_7); SNK_CHECK(35);
-    SocketKind* tmp_16 = py::dyn::to_object<SocketKind>(_add_7, false);
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(35);
     py::store_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_RAW,
-            py::stored_global<SocketKind*>(tmp_16));  SNK_CHECK(35);
+            py::stored_global<Any>(_add_7));  SNK_CHECK(35);
 
     py::store_global(_dyn_enums_snakehead_sockets::snk_h_set_Zudyncls_SocketKindZd_SOCK_RAW, true);
 
@@ -240,13 +261,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_SocketKind_members_4);
     SocketKind* socketkind_4 = py::init_rooted(py::make<SocketKind>(), py::box(str("SOCK_RDM")),
             py::box(Int(4)));  SNK_KEEP(socketkind_4); SNK_CHECK_GC(36);
-    Any tmp_17 = py::box(socketkind_4);  SNK_KEEP(tmp_17); SNK_CHECK_GC(36);
-    Any _add_8 = SocketKind::_add_(_dyncls_SocketKind_members_4, tmp_17);
+    Any tmp_10 = py::box(socketkind_4);  SNK_KEEP(tmp_10); SNK_CHECK_GC(36);
+    Any _add_8 = SocketKind::_add_(_dyncls_SocketKind_members_4, tmp_10);
             SNK_KEEP(_add_8); SNK_CHECK(36);
-    SocketKind* tmp_18 = py::dyn::to_object<SocketKind>(_add_8, false);
-            SNK_KEEP(tmp_18); SNK_CHECK_GC(36);
     py::store_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_RDM,
-            py::stored_global<SocketKind*>(tmp_18));  SNK_CHECK(36);
+            py::stored_global<Any>(_add_8));  SNK_CHECK(36);
 
     py::store_global(_dyn_enums_snakehead_sockets::snk_h_set_Zudyncls_SocketKindZd_SOCK_RDM, true);
 
@@ -259,13 +278,11 @@ void snk_h_top()
     SocketKind* socketkind_5 = py::init_rooted(py::make<SocketKind>(),
             py::box(str("SOCK_SEQPACKET")), py::box(Int(5)));
             SNK_KEEP(socketkind_5); SNK_CHECK_GC(37);
-    Any tmp_19 = py::box(socketkind_5);  SNK_KEEP(tmp_19); SNK_CHECK_GC(37);
-    Any _add_9 = SocketKind::_add_(_dyncls_SocketKind_members_5, tmp_19);
+    Any tmp_11 = py::box(socketkind_5);  SNK_KEEP(tmp_11); SNK_CHECK_GC(37);
+    Any _add_9 = SocketKind::_add_(_dyncls_SocketKind_members_5, tmp_11);
             SNK_KEEP(_add_9); SNK_CHECK(37);
-    SocketKind* tmp_20 = py::dyn::to_object<SocketKind>(_add_9, false);
-            SNK_KEEP(tmp_20); SNK_CHECK_GC(37);
     py::store_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_SEQPACKET,
-            py::stored_global<SocketKind*>(tmp_20));  SNK_CHECK(37);
+            py::stored_global<Any>(_add_9));  SNK_CHECK(37);
 
     py::store_global(_dyn_enums_snakehead_sockets::snk_h_set_Zudyncls_SocketKindZd_SOCK_SEQPACKET,
             true);
@@ -279,13 +296,11 @@ void snk_h_top()
     SocketKind* socketkind_6 = py::init_rooted(py::make<SocketKind>(),
             py::box(str("SOCK_NONBLOCK")), py::box(Int(2048)));
             SNK_KEEP(socketkind_6); SNK_CHECK_GC(38);
-    Any tmp_21 = py::box(socketkind_6);  SNK_KEEP(tmp_21); SNK_CHECK_GC(38);
-    Any _add_10 = SocketKind::_add_(_dyncls_SocketKind_members_6, tmp_21);
+    Any tmp_12 = py::box(socketkind_6);  SNK_KEEP(tmp_12); SNK_CHECK_GC(38);
+    Any _add_10 = SocketKind::_add_(_dyncls_SocketKind_members_6, tmp_12);
             SNK_KEEP(_add_10); SNK_CHECK(38);
-    SocketKind* tmp_22 = py::dyn::to_object<SocketKind>(_add_10, false);
-            SNK_KEEP(tmp_22); SNK_CHECK_GC(38);
     py::store_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_NONBLOCK,
-            py::stored_global<SocketKind*>(tmp_22));  SNK_CHECK(38);
+            py::stored_global<Any>(_add_10));  SNK_CHECK(38);
 
     py::store_global(_dyn_enums_snakehead_sockets::snk_h_set_Zudyncls_SocketKindZd_SOCK_NONBLOCK,
             true);
@@ -298,13 +313,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_SocketKind_members_7);
     SocketKind* socketkind_7 = py::init_rooted(py::make<SocketKind>(), py::box(str("SOCK_CLOEXEC")),
             py::box(Int(524288)));  SNK_KEEP(socketkind_7); SNK_CHECK_GC(39);
-    Any tmp_23 = py::box(socketkind_7);  SNK_KEEP(tmp_23); SNK_CHECK_GC(39);
-    Any _add_11 = SocketKind::_add_(_dyncls_SocketKind_members_7, tmp_23);
+    Any tmp_13 = py::box(socketkind_7);  SNK_KEEP(tmp_13); SNK_CHECK_GC(39);
+    Any _add_11 = SocketKind::_add_(_dyncls_SocketKind_members_7, tmp_13);
             SNK_KEEP(_add_11); SNK_CHECK(39);
-    SocketKind* tmp_24 = py::dyn::to_object<SocketKind>(_add_11, false);
-            SNK_KEEP(tmp_24); SNK_CHECK_GC(39);
     py::store_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_CLOEXEC,
-            py::stored_global<SocketKind*>(tmp_24));  SNK_CHECK(39);
+            py::stored_global<Any>(_add_11));  SNK_CHECK(39);
 
     py::store_global(_dyn_enums_snakehead_sockets::snk_h_set_Zudyncls_SocketKindZd_SOCK_CLOEXEC,
             true);
@@ -314,61 +327,56 @@ void snk_h_top()
     // L310:
     Any snk_u = py::box(str("snakehead_sockets"));  SNK_KEEP(snk_u); SNK_GC();
     Any snk_u_1 = py::box(str("AddressFamily"));  SNK_KEEP(snk_u_1); SNK_GC();
-    AddressFamily* _dyncls_AddressFamily_AF_UNSPEC_1 =
+    Any _dyncls_AddressFamily_AF_UNSPEC_1 =
             py::load_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_UNSPEC);
             SNK_KEEP(_dyncls_AddressFamily_AF_UNSPEC_1);
-    Any tmp_25 = py::box(_dyncls_AddressFamily_AF_UNSPEC_1);  SNK_KEEP(tmp_25); SNK_CHECK_GC(310);
-    AddressFamily* _dyncls_AddressFamily_AF_UNIX_1 =
+    Any _dyncls_AddressFamily_AF_UNIX_1 =
             py::load_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_UNIX);
             SNK_KEEP(_dyncls_AddressFamily_AF_UNIX_1);
-    Any tmp_26 = py::box(_dyncls_AddressFamily_AF_UNIX_1);  SNK_KEEP(tmp_26); SNK_CHECK_GC(310);
-    AddressFamily* _dyncls_AddressFamily_AF_INET_1 =
+    Any _dyncls_AddressFamily_AF_INET_1 =
             py::load_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_INET);
             SNK_KEEP(_dyncls_AddressFamily_AF_INET_1);
-    Any tmp_27 = py::box(_dyncls_AddressFamily_AF_INET_1);  SNK_KEEP(tmp_27); SNK_CHECK_GC(310);
-    AddressFamily* _dyncls_AddressFamily_AF_INET6_1 =
+    Any _dyncls_AddressFamily_AF_INET6_1 =
             py::load_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_INET6);
             SNK_KEEP(_dyncls_AddressFamily_AF_INET6_1);
-    Any tmp_28 = py::box(_dyncls_AddressFamily_AF_INET6_1);  SNK_KEEP(tmp_28); SNK_CHECK_GC(310);
-    Any snk_u_2 = py::box(list<Any>{tmp_25, tmp_26, tmp_27, tmp_28});  SNK_KEEP(snk_u_2); SNK_GC();
-    py::dyn::run(py::dyn::Op(49), "enum_twin", {snk_u, snk_u_1, snk_u_2});  SNK_CHECK_GC(310);
+    py::dyn::run(py::dyn::Op(49), "enum_twin",
+            {snk_u, snk_u_1,
+            py::box(list<Any>{_dyncls_AddressFamily_AF_UNSPEC_1, _dyncls_AddressFamily_AF_UNIX_1,
+            _dyncls_AddressFamily_AF_INET_1, _dyncls_AddressFamily_AF_INET6_1})});
+            SNK_CHECK_GC(310);
 
     // L319:
-    Any snk_u_3 = py::box(str("snakehead_sockets"));  SNK_KEEP(snk_u_3); SNK_GC();
-    Any snk_u_4 = py::box(str("SocketKind"));  SNK_KEEP(snk_u_4); SNK_GC();
-    SocketKind* _dyncls_SocketKind_SOCK_STREAM_1 =
+    Any snk_u_2 = py::box(str("snakehead_sockets"));  SNK_KEEP(snk_u_2); SNK_GC();
+    Any snk_u_3 = py::box(str("SocketKind"));  SNK_KEEP(snk_u_3); SNK_GC();
+    Any _dyncls_SocketKind_SOCK_STREAM_1 =
             py::load_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_STREAM);
             SNK_KEEP(_dyncls_SocketKind_SOCK_STREAM_1);
-    Any tmp_29 = py::box(_dyncls_SocketKind_SOCK_STREAM_1);  SNK_KEEP(tmp_29); SNK_CHECK_GC(319);
-    SocketKind* _dyncls_SocketKind_SOCK_DGRAM_1 =
+    Any _dyncls_SocketKind_SOCK_DGRAM_1 =
             py::load_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_DGRAM);
             SNK_KEEP(_dyncls_SocketKind_SOCK_DGRAM_1);
-    Any tmp_30 = py::box(_dyncls_SocketKind_SOCK_DGRAM_1);  SNK_KEEP(tmp_30); SNK_CHECK_GC(319);
-    SocketKind* _dyncls_SocketKind_SOCK_RAW_1 =
+    Any _dyncls_SocketKind_SOCK_RAW_1 =
             py::load_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_RAW);
             SNK_KEEP(_dyncls_SocketKind_SOCK_RAW_1);
-    Any tmp_31 = py::box(_dyncls_SocketKind_SOCK_RAW_1);  SNK_KEEP(tmp_31); SNK_CHECK_GC(319);
-    SocketKind* _dyncls_SocketKind_SOCK_RDM_1 =
+    Any _dyncls_SocketKind_SOCK_RDM_1 =
             py::load_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_RDM);
             SNK_KEEP(_dyncls_SocketKind_SOCK_RDM_1);
-    Any tmp_32 = py::box(_dyncls_SocketKind_SOCK_RDM_1);  SNK_KEEP(tmp_32); SNK_CHECK_GC(319);
-    SocketKind* _dyncls_SocketKind_SOCK_SEQPACKET_1 =
+    Any _dyncls_SocketKind_SOCK_SEQPACKET_1 =
             py::load_global(
             _dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_SEQPACKET);
             SNK_KEEP(_dyncls_SocketKind_SOCK_SEQPACKET_1);
-    Any tmp_33 = py::box(_dyncls_SocketKind_SOCK_SEQPACKET_1);  SNK_KEEP(tmp_33); SNK_CHECK_GC(319);
-    SocketKind* _dyncls_SocketKind_SOCK_NONBLOCK_1 =
+    Any _dyncls_SocketKind_SOCK_NONBLOCK_1 =
             py::load_global(
             _dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_NONBLOCK);
             SNK_KEEP(_dyncls_SocketKind_SOCK_NONBLOCK_1);
-    Any tmp_34 = py::box(_dyncls_SocketKind_SOCK_NONBLOCK_1);  SNK_KEEP(tmp_34); SNK_CHECK_GC(319);
-    SocketKind* _dyncls_SocketKind_SOCK_CLOEXEC_1 =
+    Any _dyncls_SocketKind_SOCK_CLOEXEC_1 =
             py::load_global(_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_CLOEXEC);
             SNK_KEEP(_dyncls_SocketKind_SOCK_CLOEXEC_1);
-    Any tmp_35 = py::box(_dyncls_SocketKind_SOCK_CLOEXEC_1);  SNK_KEEP(tmp_35); SNK_CHECK_GC(319);
-    Any snk_u_5 = py::box(list<Any>{tmp_29, tmp_30, tmp_31, tmp_32, tmp_33, tmp_34, tmp_35});
-            SNK_KEEP(snk_u_5); SNK_GC();
-    py::dyn::run(py::dyn::Op(49), "enum_twin", {snk_u_3, snk_u_4, snk_u_5});
+    py::dyn::run(py::dyn::Op(49), "enum_twin",
+            {snk_u_2, snk_u_3,
+            py::box(list<Any>{_dyncls_SocketKind_SOCK_STREAM_1, _dyncls_SocketKind_SOCK_DGRAM_1,
+            _dyncls_SocketKind_SOCK_RAW_1, _dyncls_SocketKind_SOCK_RDM_1,
+            _dyncls_SocketKind_SOCK_SEQPACKET_1, _dyncls_SocketKind_SOCK_NONBLOCK_1,
+            _dyncls_SocketKind_SOCK_CLOEXEC_1})});
             SNK_DROP(_add_1, _add_10, _add_11, _add_2, _add_3, _add_4, _add_5, _add_6);
             SNK_DROP(_add_7, _add_8, _add_9, _dyncls_AddressFamily_AF_INET6_1);
             SNK_DROP(_dyncls_AddressFamily_AF_INET_1, _dyncls_AddressFamily_AF_UNIX_1);
@@ -384,12 +392,10 @@ void snk_h_top()
             SNK_DROP(_dyncls_SocketKind_members_7, addressfamily_1, addressfamily_2);
             SNK_DROP(addressfamily_3, addressfamily_4, self_1, self_10, self_11, self_2, self_3);
             SNK_DROP(self_4, self_5, self_6, self_7, self_8, self_9, snk_u, snk_u_1);
-            SNK_DROP(snk_u_2, snk_u_3, snk_u_4, snk_u_5, socketkind_1, socketkind_2, socketkind_3);
-            SNK_DROP(socketkind_4, socketkind_5, socketkind_6, socketkind_7, tmp_1, tmp_10, tmp_11);
-            SNK_DROP(tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19);
-            SNK_DROP(tmp_2, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26);
-            SNK_DROP(tmp_27, tmp_28, tmp_29, tmp_3, tmp_30, tmp_31, tmp_32, tmp_33);
-            SNK_DROP(tmp_34, tmp_35, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(319);
+            SNK_DROP(snk_u_2, snk_u_3, socketkind_1, socketkind_2, socketkind_3, socketkind_4);
+            SNK_DROP(socketkind_5, socketkind_6, socketkind_7, tmp_1, tmp_10, tmp_11, tmp_12);
+            SNK_DROP(tmp_13, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_DROP(tmp_9);
+            SNK_CHECK_GC(319);
 }
 
 // The module's initialisation (<snakehead_sockets.py> (its Enums in dynamic code)'s top): it runs
@@ -447,25 +453,37 @@ static const py::dyn::Field snk_dyn_AddressFamily_attrs_[] = {
         py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
         &_dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_ZuZumembers_Zu},
     {"AF_UNSPEC",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AddressFamily*>(py::load_global(
-        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_UNSPEC))); },
-        [](Object*, const Any&) { py::dyn::over_member("AF_UNSPEC"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_UNSPEC); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_UNSPEC,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_UNSPEC},
     {"AF_UNIX",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AddressFamily*>(py::load_global(
-        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_UNIX))); },
-        [](Object*, const Any&) { py::dyn::over_member("AF_UNIX"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_UNIX); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_UNIX,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_UNIX},
     {"AF_INET",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AddressFamily*>(py::load_global(
-        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_INET))); },
-        [](Object*, const Any&) { py::dyn::over_member("AF_INET"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_INET); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_INET,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_INET},
     {"AF_INET6",
-        [](Object* ) -> Any { return py::box(
-        static_cast<AddressFamily*>(py::load_global(
-        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_INET6))); },
-        [](Object*, const Any&) { py::dyn::over_member("AF_INET6"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_INET6); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_INET6,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_sockets::snk_u_Zudyncls_AddressFamilyZd_AF_INET6},
 };
 static const py::dyn::Param snk_dyn_AddressFamily_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
@@ -488,40 +506,61 @@ static const py::dyn::Field snk_dyn_SocketKind_attrs_[] = {
         py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
         &_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_ZuZumembers_Zu},
     {"SOCK_STREAM",
-        [](Object* ) -> Any { return py::box(
-        static_cast<SocketKind*>(py::load_global(
-        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_STREAM))); },
-        [](Object*, const Any&) { py::dyn::over_member("SOCK_STREAM"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_STREAM); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_STREAM,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_STREAM},
     {"SOCK_DGRAM",
-        [](Object* ) -> Any { return py::box(
-        static_cast<SocketKind*>(py::load_global(
-        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_DGRAM))); },
-        [](Object*, const Any&) { py::dyn::over_member("SOCK_DGRAM"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_DGRAM); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_DGRAM,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_DGRAM},
     {"SOCK_RAW",
-        [](Object* ) -> Any { return py::box(
-        static_cast<SocketKind*>(py::load_global(
-        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_RAW))); },
-        [](Object*, const Any&) { py::dyn::over_member("SOCK_RAW"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_RAW); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_RAW,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_RAW},
     {"SOCK_RDM",
-        [](Object* ) -> Any { return py::box(
-        static_cast<SocketKind*>(py::load_global(
-        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_RDM))); },
-        [](Object*, const Any&) { py::dyn::over_member("SOCK_RDM"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_RDM); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_RDM,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_RDM},
     {"SOCK_SEQPACKET",
-        [](Object* ) -> Any { return py::box(
-        static_cast<SocketKind*>(py::load_global(
-        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_SEQPACKET))); },
-        [](Object*, const Any&) { py::dyn::over_member("SOCK_SEQPACKET"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_SEQPACKET); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_SEQPACKET,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_SEQPACKET},
     {"SOCK_NONBLOCK",
-        [](Object* ) -> Any { return py::box(
-        static_cast<SocketKind*>(py::load_global(
-        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_NONBLOCK))); },
-        [](Object*, const Any&) { py::dyn::over_member("SOCK_NONBLOCK"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_NONBLOCK); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_NONBLOCK,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_NONBLOCK},
     {"SOCK_CLOEXEC",
-        [](Object* ) -> Any { return py::box(
-        static_cast<SocketKind*>(py::load_global(
-        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_CLOEXEC))); },
-        [](Object*, const Any&) { py::dyn::over_member("SOCK_CLOEXEC"); }},
+        [](Object* ) -> Any { return py::load_global(
+        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_CLOEXEC); },
+        [](Object* ,
+        const Any& v) { py::store_global(
+        _dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_CLOEXEC,
+        py::stored_global<Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr,
+        &_dyn_enums_snakehead_sockets::snk_u_Zudyncls_SocketKindZd_SOCK_CLOEXEC},
 };
 static const py::dyn::Param snk_dyn_SocketKind_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};

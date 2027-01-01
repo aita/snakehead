@@ -32,45 +32,45 @@ f 80 103 37 enums
 f 107 115 48 spots
 118 52 def deeper(n: int) -> int:
 122 53 xs = [n + i for i in range(20)]
-128 54 return sum(xs) if n == 0 else deeper(n - 1)
-f 119 137 52 deeper
-140 57 def objects() -> None:
-146 58 try:
-148 59 print(spots({Spot(1, "a"): 1}))
-l 147 152
-154 61 print(deeper(20))
-157 62 print(k, repr(k))
-l 153 159
-160 63 d = {Named("a"): 1}
-162 64 try:
-164 65 print(d.pop(Named("b")))
-l 163 166
-168 67 print(deeper(20))
-171 68 print(k)
-l 167 173
-174 69 s = {Spot(1, "a")}
-175 70 try:
-176 71 s.remove(Spot(3, "c"))
-l 176 177
-179 73 print(k)
-l 178 181
-f 141 182 57 objects
-185 76 def bytes_and_enum_tuples() -> None:
-191 77 b = {b"a": 1}
-192 78 try:
-194 79 print(b[b"\xff"])
-l 193 197
-199 81 print(k)
-l 198 201
-202 82 t = {(Color.RED, 1): 1}
-205 83 try:
-207 84 print(t[(Color.BLUE, 2)])
-l 206 210
-212 86 print(k)
-l 211 214
-f 186 215 76 bytes_and_enum_tuples
-218 89 enums({Color.RED: 1}, {Level.LOW: 1})
-224 90 objects()
-225 91 bytes_and_enum_tuples()
-f 219 226 1 <module>
-230 89 enums({Color.RED: 1}, {Level.LOW: 1})
+129 54 return sum(xs) if n == 0 else deeper(n - 1)
+f 119 138 52 deeper
+141 57 def objects() -> None:
+147 58 try:
+149 59 print(spots({Spot(1, "a"): 1}))
+l 148 153
+155 61 print(deeper(20))
+158 62 print(k, repr(k))
+l 154 160
+161 63 d = {Named("a"): 1}
+163 64 try:
+165 65 print(d.pop(Named("b")))
+l 164 167
+169 67 print(deeper(20))
+172 68 print(k)
+l 168 174
+175 69 s = {Spot(1, "a")}
+176 70 try:
+177 71 s.remove(Spot(3, "c"))
+l 177 178
+180 73 print(k)
+l 179 182
+f 142 183 57 objects
+186 76 def bytes_and_enum_tuples() -> None:
+192 77 b = {b"a": 1}
+193 78 try:
+195 79 print(b[b"\xff"])
+l 194 198
+200 81 print(k)
+l 199 202
+203 82 t = {(Color.RED, 1): 1}
+206 83 try:
+208 84 print(t[(Color.BLUE, 2)])
+l 207 211
+213 86 print(k)
+l 212 215
+f 187 216 76 bytes_and_enum_tuples
+219 89 enums({Color.RED: 1}, {Level.LOW: 1})
+225 90 objects()
+226 91 bytes_and_enum_tuples()
+f 220 227 1 <module>
+231 89 enums({Color.RED: 1}, {Level.LOW: 1})

@@ -384,28 +384,6 @@ void shown()
 void start(std::int64_t case_)
 {
     SNK_DEF("start", 38, void);
-    SNK_ROOTS(
-            (
-            std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
-            ::snk::subprocess::_snk_class_Popen_str*>) _snk_new_Popen_1,
-            (
-            std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
-            ::snk::subprocess::_snk_class_Popen_str*>) _snk_new_Popen_2,
-            (
-            std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
-            ::snk::subprocess::_snk_class_Popen_str*>) _snk_new_Popen_3,
-            (
-            std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
-            ::snk::subprocess::_snk_class_Popen_str*>) _snk_new_Popen_4,
-            (
-            std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
-            ::snk::subprocess::_snk_class_Popen_str*>) _snk_new_Popen_5,
-            (
-            std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
-            ::snk::subprocess::_snk_class_Popen_str*>) _snk_new_Popen_6,
-            (
-            std::variant<::snk::subprocess::CompletedProcess<bytes>*,
-            ::snk::subprocess::CompletedProcess<str>*>) run_1);
 
     if (case_ == 0) {
         // L40: subprocess.Popen(["cat"], stdin=PIPE, stdout=io.BytesIO())
@@ -428,10 +406,9 @@ void start(std::int64_t case_)
                 Optional<list<Int>>{py::nothing}, Optional<bool>{py::nothing},
                 Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<Int>{py::nothing},
                 Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
-                Optional<Int>{py::nothing});  SNK_KEEP(_snk_new_Popen_1); SNK_CHECK_GC(40);
+                Optional<Int>{py::nothing});  SNK_CHECK(40); SNK_GC_WITH(_snk_new_Popen_1);
         py::overload_member<0>(_snk_new_Popen_1, "_snk_new_Popen", "_snk_class_Popen_bytes",
-                "_snk_class_Popen_bytes|_snk_class_Popen_str");
-                SNK_DROP(_snk_new_Popen_1); SNK_CHECK_GC(40);
+                "_snk_class_Popen_bytes|_snk_class_Popen_str");  SNK_CHECK_GC(40);
     } else if (case_ == 1) {
         // L42: subprocess.Popen(["cat"], stdin=PIPE, stdout=PIPE, stderr=io.BytesIO())
         std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
@@ -454,10 +431,9 @@ void start(std::int64_t case_)
                 Optional<list<Int>>{py::nothing}, Optional<bool>{py::nothing},
                 Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<Int>{py::nothing},
                 Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
-                Optional<Int>{py::nothing});  SNK_KEEP(_snk_new_Popen_2); SNK_CHECK_GC(42);
+                Optional<Int>{py::nothing});  SNK_CHECK(42); SNK_GC_WITH(_snk_new_Popen_2);
         py::overload_member<0>(_snk_new_Popen_2, "_snk_new_Popen", "_snk_class_Popen_bytes",
-                "_snk_class_Popen_bytes|_snk_class_Popen_str");
-                SNK_DROP(_snk_new_Popen_2); SNK_CHECK_GC(42);
+                "_snk_class_Popen_bytes|_snk_class_Popen_str");  SNK_CHECK_GC(42);
     } else if (case_ == 2) {
         // L44: subprocess.Popen(["no-such-program"], stdin=PIPE, stdout=PIPE, stderr=PIPE)
         std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
@@ -479,10 +455,9 @@ void start(std::int64_t case_)
                 Optional<list<Int>>{py::nothing}, Optional<bool>{py::nothing},
                 Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<Int>{py::nothing},
                 Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
-                Optional<Int>{py::nothing});  SNK_KEEP(_snk_new_Popen_3); SNK_CHECK_GC(44);
+                Optional<Int>{py::nothing});  SNK_CHECK(44); SNK_GC_WITH(_snk_new_Popen_3);
         py::overload_member<0>(_snk_new_Popen_3, "_snk_new_Popen", "_snk_class_Popen_bytes",
-                "_snk_class_Popen_bytes|_snk_class_Popen_str");
-                SNK_DROP(_snk_new_Popen_3); SNK_CHECK_GC(44);
+                "_snk_class_Popen_bytes|_snk_class_Popen_str");  SNK_CHECK_GC(44);
     } else if (case_ == 3) {
         // L46: subprocess.Popen(["cat"], stdin=PIPE, stdout=io.BytesIO(), text=True)
         std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
@@ -504,10 +479,9 @@ void start(std::int64_t case_)
                 Optional<list<Int>>{py::nothing}, Optional<bool>{py::some, true},
                 Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<Int>{py::nothing},
                 Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
-                Optional<Int>{py::nothing});  SNK_KEEP(_snk_new_Popen_4); SNK_CHECK_GC(46);
+                Optional<Int>{py::nothing});  SNK_CHECK(46); SNK_GC_WITH(_snk_new_Popen_4);
         py::overload_member<1>(_snk_new_Popen_4, "_snk_new_Popen", "_snk_class_Popen_str",
-                "_snk_class_Popen_bytes|_snk_class_Popen_str");
-                SNK_DROP(_snk_new_Popen_4); SNK_CHECK_GC(46);
+                "_snk_class_Popen_bytes|_snk_class_Popen_str");  SNK_CHECK_GC(46);
     } else if (case_ == 4) {
         // L48: subprocess.Popen(["cat"], stdin=PIPE, stdout=PIPE, stderr=io.BytesIO(), text=True)
         std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
@@ -530,10 +504,9 @@ void start(std::int64_t case_)
                 Optional<list<Int>>{py::nothing}, Optional<bool>{py::some, true},
                 Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<Int>{py::nothing},
                 Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
-                Optional<Int>{py::nothing});  SNK_KEEP(_snk_new_Popen_5); SNK_CHECK_GC(48);
+                Optional<Int>{py::nothing});  SNK_CHECK(48); SNK_GC_WITH(_snk_new_Popen_5);
         py::overload_member<1>(_snk_new_Popen_5, "_snk_new_Popen", "_snk_class_Popen_str",
-                "_snk_class_Popen_bytes|_snk_class_Popen_str");
-                SNK_DROP(_snk_new_Popen_5); SNK_CHECK_GC(48);
+                "_snk_class_Popen_bytes|_snk_class_Popen_str");  SNK_CHECK_GC(48);
     } else if (case_ == 5) {
         // L50: subprocess.Popen(["no-such-program"], stdin=PIPE, stdout=PIPE, stderr=PIPE,
         //         text=True)
@@ -556,10 +529,9 @@ void start(std::int64_t case_)
                 Optional<list<Int>>{py::nothing}, Optional<bool>{py::some, true},
                 Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<Int>{py::nothing},
                 Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
-                Optional<Int>{py::nothing});  SNK_KEEP(_snk_new_Popen_6); SNK_CHECK_GC(50);
+                Optional<Int>{py::nothing});  SNK_CHECK(50); SNK_GC_WITH(_snk_new_Popen_6);
         py::overload_member<1>(_snk_new_Popen_6, "_snk_new_Popen", "_snk_class_Popen_str",
-                "_snk_class_Popen_bytes|_snk_class_Popen_str");
-                SNK_DROP(_snk_new_Popen_6); SNK_CHECK_GC(50);
+                "_snk_class_Popen_bytes|_snk_class_Popen_str");  SNK_CHECK_GC(50);
     } else {
         // L52: subprocess.run(["cat"], input=b"a", stdout=io.BytesIO())
         std::variant<::snk::subprocess::CompletedProcess<bytes>*,
@@ -585,9 +557,9 @@ void start(std::int64_t case_)
                 std::variant<double, Int, std::monostate>{std::in_place_index<2>}, false,
                 Optional<bool>{py::nothing}, Optional<str>{py::nothing}, Optional<str>{py::nothing},
                 Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
-                -1, -1, Optional<Int>{py::nothing});  SNK_KEEP(run_1); SNK_CHECK_GC(52);
+                -1, -1, Optional<Int>{py::nothing});  SNK_CHECK(52); SNK_GC_WITH(run_1);
         py::overload_member<0>(run_1, "run", "CompletedProcess",
-                "CompletedProcess|CompletedProcess");  SNK_DROP(run_1); SNK_CHECK_GC(52);
+                "CompletedProcess|CompletedProcess");  SNK_CHECK_GC(52);
     }
 }
 

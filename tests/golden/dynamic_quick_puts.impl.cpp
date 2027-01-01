@@ -192,9 +192,9 @@ SNK_SMALL void Room::put(Int at, Item* item)
 }
 
 // L35: def move(self, a, b):
-SNK_SMALL Item* Room::move(Int a, Int b)
+SNK_SMALL Item* Room::move(std::int64_t a, std::int64_t b)
 {
-    SNK_DEF("move", 35, Item*);  SNK_ROOTS(this, a, b, (Item*) item_1);
+    SNK_DEF("move", 35, Item*);  SNK_ROOTS(this, (Item*) item_1);
 
     if (a == b) {
         py::print("the same place", list<Int>{a});  SNK_CHECK_GC(37);
@@ -203,20 +203,20 @@ SNK_SMALL Item* Room::move(Int a, Int b)
     SNK_REQUIRE(py::not_none_or(this->items, "'NoneType' object is not subscriptable"), 38);
             SNK_GC();
     Item* item_1 = nullptr;
-    SNK_REQUIRE(py::not_none(this->items).item(b, item_1), 38);  SNK_KEEP(item_1); SNK_DROP(b);
+    SNK_REQUIRE(py::not_none(this->items).item(b, item_1), 38);  SNK_KEEP(item_1);
     SNK_REQUIRE(py::not_none_or(this->items, "'NoneType' object does not support item assignment"),
             38);
     SNK_REQUIRE(py::not_none(this->items).put(a, item_1), 38);  SNK_DROP(item_1); SNK_GC();
     // L39: return self.items[a]
     SNK_REQUIRE(py::not_none_or(this->items, "'NoneType' object is not subscriptable"), 39);
             SNK_GC();
-    return py::not_none(this->items)[a];
+    return py::not_none(this->items).unchecked(a);
 }
 
 // L41: def twice(self, at, item, other):
-SNK_SMALL Item* Room::twice(Int at, Item* item, Item* other)
+SNK_SMALL Item* Room::twice(std::int64_t at, Item* item, Item* other)
 {
-    SNK_DEF("twice", 41, Item*);  SNK_ROOTS(this, at, item, other);
+    SNK_DEF("twice", 41, Item*);  SNK_ROOTS(this, item, other);
 
     if (other == none) {
         py::print("nothing", list<Int>{at});  SNK_CHECK_GC(43);
@@ -237,7 +237,7 @@ SNK_SMALL Item* Room::twice(Int at, Item* item, Item* other)
 }
 
 // L51: def __init__(self, n):
-SNK_SMALL void Numbers::init_(Int n)
+SNK_SMALL void Numbers::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 51, void);
 
@@ -248,31 +248,28 @@ SNK_SMALL void Numbers::init_(Int n)
 }
 
 // L55: def add(self, at, x):
-SNK_SMALL Int Numbers::add(Int at, Int x)
+SNK_SMALL Int Numbers::add(std::int64_t at, Int x)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(1)) {
         while (true) {
-            std::int64_t at_1 = 0;
-            if (!py::quick_int(at, at_1))
-                break;
             std::int64_t x_1 = 0;
             if (!py::quick_int(x, x_1))
                 break;
             if (x_1 < 0)
                 break;
             const list<Int> of_1 = this->of;
-            std::int64_t at_2 = 0;
-            if (!py::quick_index(at_1, py::dyn::quick_size(of_1), at_2))
+            std::int64_t at_1 = 0;
+            if (!py::quick_index(at, py::dyn::quick_size(of_1), at_1))
                 break;
             std::int64_t item_1 = 0;
-            if (!py::quick_int(py::dyn::quick_item(of_1, at_2), item_1))
+            if (!py::quick_int(py::dyn::quick_item(of_1, at_1), item_1))
                 break;
             std::int64_t n_1 = 0;
             if (!py::quick_add(item_1, x_1, n_1))
                 break;
-            std::int64_t at_3 = 0;
-            if (!py::quick_index(at_1, py::dyn::quick_size(of_1), at_3))
+            std::int64_t at_2 = 0;
+            if (!py::quick_index(at, py::dyn::quick_size(of_1), at_2))
                 break;
             if (!py::dyn::quick_owned(of_1))
                 break;
@@ -282,14 +279,14 @@ SNK_SMALL Int Numbers::add(Int at, Int x)
             std::int64_t n_2 = 0;
             if (!py::quick_add(count_1, x_1, n_2))
                 break;
-            py::dyn::quick_put<Int>(of_1, at_3, Int(n_1));
+            py::dyn::quick_put<Int>(of_1, at_2, Int(n_1));
             py::quick_store<Int>(this, this->count, Int(n_2));
             return Int(n_2);
         }
     }
     static constexpr py::Function fn_{"add", snk_file_, 55};
     SNK_FRAME(Int);
-    SNK_ENTER();  SNK_ROOTS(this, at, x);
+    SNK_ENTER();  SNK_ROOTS(this, x);
     if (x < 0) {
         py::print("below", list<Int>{x});  SNK_CHECK_GC(57);
     }
@@ -328,8 +325,8 @@ void snk_h_top()
             SNK_ROOTS((Int) i_1, (py::shadow::ErasedWide) held, (Int) at_item_1, (Int) at_1,
                     (Int) at_2, (Int) print_arg2, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2,
                     (Int) snk_u_3, (Item*) held88, (Int) print_arg2_2, (Numbers*) numbers_1,
-                    (Int) i_2, (list<Int>) snk_u_4, (Int) snk_u_5, (Int) add_1, (Int) add_3,
-                    (Int) add_4, (Int) print_arg2_3, (list<Optional<Int>>) names_6,
+                    (Int) i_2, (Int) i_3, (list<Int>) snk_u_4, (Int) snk_u_5, (Int) add_1,
+                    (Int) add_3, (Int) add_4, (Int) print_arg2_3, (list<Optional<Int>>) names_6,
                     (list<Optional<Int>>) snk_u_6, (Int) snk_u_7, (list<Optional<Int>>) names_7,
                     (list<Optional<Int>>) snk_u_8);
     SNK_TRY {
@@ -430,8 +427,8 @@ void snk_h_top()
             dynamic_quick_puts::snk_h_set_i = true;
             // L96: many.add(i % 3, i)
             Int i_2 = dynamic_quick_puts::i;  SNK_KEEP(i_2);
-            Int i_3 = dynamic_quick_puts::i;
-            dynamic_quick_puts::many->add(i_2 % 3, i_3);  SNK_CHECK(96);
+            Int i_3 = dynamic_quick_puts::i;  SNK_KEEP(i_3);
+            dynamic_quick_puts::many->add((i_2 % 3).value(), i_3);  SNK_CHECK(96);
         }
     }
     // L97: print(many.of, many.count, many.add(-1, 5), many.add(0, -2), many.of)

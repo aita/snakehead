@@ -44,85 +44,76 @@ f 108 126 44 powers
 f 130 139 56 divide
 142 61 def zero(n: int) -> str:
 147 62 out = ""
-151 63 for b in range(-1, 2):
-159 64 for a in range(n):
-171 65 try:
-173 66 out += str(a // b) + str(a % b) + ","
-l 172 180
-181 68 out += "z,"
-l 181 182
-188 65 try:
-190 66 out += str(a // b) + str(a % b) + ","
-l 189 197
-198 68 out += "z,"
-l 198 199
-205 69 return out
-f 143 206 61 zero
-209 72 def negative_count(n: int) -> str:
-214 73 out = ""
-218 74 for c in range(-2, 2):
-226 75 for a in range(n):
-238 76 try:
-240 77 out += str(a << c) + str(a >> c) + ","
-l 239 248
-249 79 out += "v,"
-l 249 250
-256 76 try:
-258 77 out += str(a << c) + str(a >> c) + ","
-l 257 266
-267 79 out += "v,"
-l 267 268
-274 80 return out
-f 210 275 72 negative_count
-278 83 def updates(n: int) -> str:
-283 88 out = ""
-285 89 for a in range(1, 40):
-286 90 h = a * 1000
-287 91 h //= 7
-288 92 h %= 97
-289 93 h >>= 1
-290 94 h //= a
-291 95 out += str(h) + " "
-293 96 p = 12345
-294 97 p //= abs(n) + 1
-295 98 out += str(p) + " "
-296 99 r = 12345
-297 100 r //= n
-300 101 out += str(r) + " "
-301 102 q = 3
-302 103 q <<= n % 60
-303 104 out += str(q) + " "
-304 105 m = 12345
-305 106 m %= n
-309 107 out += str(m) + " "
-311 108 for b in range(-1, 1):
-312 109 g = 100
-313 110 g >>= 0
-314 111 try:
-315 112 g //= b
-319 113 out += str(g) + " "
-l 315 321
-322 115 out += "z "
-l 322 323
-324 116 try:
-325 117 g >>= b
-329 118 out += str(g) + " "
-l 325 331
-332 120 out += "v "
-l 332 333
-335 121 return out
-f 279 336 83 updates
-339 124 def main() -> None:
-344 125 print(floors())
-347 126 print(by_constant())
-350 127 print(hashing("the quick brown fox jumps over the lazy dog" * 3))
-354 128 print(shifts())
-357 129 print(powers())
-360 130 print(divide(-(2**70), 7), divide(10**30, -(10**15) - 3))
-371 131 print(zero(3))
-374 132 print(negative_count(3))
-377 133 print(updates(10**30))
-384 134 print(updates(-17))
-f 340 386 124 main
-389 137 main()
-f 390 394 1 <module>
+149 63 for b in range(-1, 2):
+152 64 for a in range(n):
+155 65 try:
+158 66 out += str(a // b) + str(a % b) + ","
+l 157 167
+l 168 169
+170 65 try:
+171 68 out += "z,"
+177 69 return out
+f 143 178 61 zero
+181 72 def negative_count(n: int) -> str:
+186 73 out = ""
+188 74 for c in range(-2, 2):
+191 75 for a in range(n):
+194 76 try:
+196 77 out += str(a << c) + str(a >> c) + ","
+l 195 204
+205 79 out += "v,"
+l 205 206
+211 80 return out
+f 182 212 72 negative_count
+215 83 def updates(n: int) -> str:
+220 88 out = ""
+222 89 for a in range(1, 40):
+223 90 h = a * 1000
+224 91 h //= 7
+225 92 h %= 97
+226 93 h >>= 1
+227 94 h //= a
+228 95 out += str(h) + " "
+230 96 p = 12345
+231 97 p //= abs(n) + 1
+232 98 out += str(p) + " "
+233 99 r = 12345
+234 100 r //= n
+237 101 out += str(r) + " "
+238 102 q = 3
+239 103 q <<= n % 60
+240 104 out += str(q) + " "
+241 105 m = 12345
+242 106 m %= n
+246 107 out += str(m) + " "
+248 108 for b in range(-1, 1):
+249 109 g = 100
+250 110 g >>= 0
+251 111 try:
+252 112 g //= b
+256 113 out += str(g) + " "
+l 252 258
+259 115 out += "z "
+l 259 260
+261 116 try:
+262 117 g >>= b
+266 118 out += str(g) + " "
+l 262 268
+269 120 out += "v "
+l 269 270
+272 121 return out
+f 216 273 83 updates
+276 124 def main() -> None:
+281 125 print(floors())
+284 126 print(by_constant())
+287 127 print(hashing("the quick brown fox jumps over the lazy dog" * 3))
+291 128 print(shifts())
+294 129 print(powers())
+297 130 print(divide(-(2**70), 7), divide(10**30, -(10**15) - 3))
+308 131 print(zero(3))
+311 132 print(negative_count(3))
+314 133 print(updates(10**30))
+321 134 print(updates(-17))
+f 277 323 124 main
+326 137 main()
+f 327 331 1 <module>

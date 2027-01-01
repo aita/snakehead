@@ -84,10 +84,10 @@ SNK_SMALL double by_math(double x)
 // L30: def by_name(x, n):
 SNK_SMALL Any by_name(double x, double n)
 {
-    SNK_DEF("by_name", 30, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("by_name", 30, Any);
 
     // L31: return x**n
-    Any tmp_1 = py::dyn::power(py::box(x), py::box(n));  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
+    Any tmp_1 = py::dyn::power(py::box(x), py::box(n));  SNK_CHECK(31); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

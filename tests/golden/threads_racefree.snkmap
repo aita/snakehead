@@ -261,9 +261,9 @@ file time.impl.cpp ../../stdlib/time.py
 39 78 def sleep(secs: int | float, /) -> None:
 file threads_racefree.cppm threads_racefree.py
 0 141 main()
-34 10 class Node:
-48 17 class Account:
-68 33 class Channel:
+35 10 class Node:
+49 17 class Account:
+69 33 class Channel:
 file threads_racefree.impl.cpp threads_racefree.py
 0 141 main()
 34 11 def __init__(self, key: int, below: "Node | None") -> None:
@@ -298,46 +298,46 @@ f 86 95 34 __init__
 98 40 def put(self, node: Node) -> None:
 102 41 with self.changed:
 105 42 while len(self.items) >= self.room:
-106 43 self.changed.wait()
-108 44 self.items.append(node)
-109 45 self.changed.notify_all()
-l 104 110
-112 41 with self.changed:
-f 99 113 40 put
-116 47 def take(self) -> Node | None:
-121 48 with self.changed:
-124 49 while len(self.items) == 0:
-125 50 if self.closed:
-126 51 return None
-129 52 self.changed.wait()
-131 53 node = self.items.pop(0)
-132 54 self.changed.notify_all()
-133 55 return node
-l 123 134
-136 48 with self.changed:
-f 117 138 47 take
-141 57 def close(self) -> None:
-145 58 with self.changed:
-148 59 self.closed = True
-149 60 self.changed.notify_all()
-l 147 150
-152 58 with self.changed:
-f 142 153 57 close
-156 69 def pay(rounds: int) -> None:
-165 71 for i in range(rounds):
-179 72 ACCOUNT.add(i % 7)
-180 73 with COUNT_LOCK:
-183 74 COUNT += 1
-185 75 WORDS.add(str(i % 50))
-l 182 186
-188 73 with COUNT_LOCK:
-195 72 ACCOUNT.add(i % 7)
+107 43 self.changed.wait()
+109 44 self.items.append(node)
+110 45 self.changed.notify_all()
+l 104 111
+113 41 with self.changed:
+f 99 114 40 put
+117 47 def take(self) -> Node | None:
+122 48 with self.changed:
+125 49 while len(self.items) == 0:
+126 50 if self.closed:
+127 51 return None
+130 52 self.changed.wait()
+132 53 node = self.items.pop(0)
+133 54 self.changed.notify_all()
+134 55 return node
+l 124 135
+137 48 with self.changed:
+f 118 139 47 take
+142 57 def close(self) -> None:
+146 58 with self.changed:
+149 59 self.closed = True
+150 60 self.changed.notify_all()
+l 148 151
+153 58 with self.changed:
+f 143 154 57 close
+157 69 def pay(rounds: int) -> None:
+166 71 for i in range(rounds):
+180 72 ACCOUNT.add(i % 7)
+181 73 with COUNT_LOCK:
+184 74 COUNT += 1
+186 75 WORDS.add(str(i % 50))
+l 183 187
+189 73 with COUNT_LOCK:
+196 72 ACCOUNT.add(i % 7)
 197 73 with COUNT_LOCK:
 200 74 COUNT += 1
 203 75 WORDS.add(str(i % 50))
 l 199 205
 207 73 with COUNT_LOCK:
-f 157 211 69 pay
+f 158 211 69 pay
 214 78 def produce(ch: Channel, first: int, n: int) -> None:
 218 79 node: Node | None = None
 219 80 for i in range(first, first + n):

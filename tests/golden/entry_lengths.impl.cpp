@@ -22,10 +22,10 @@ constexpr const char* snk_file_ = "entry_lengths.py";
 // L6: def __init__(self, n: int) -> None:
 SNK_SMALL void Board::init_(std::int64_t n)
 {
-    SNK_DEF("__init__", 6, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 6, void);
 
-    this->cells = py::stored<list<Int>>(this, list<Int>());  SNK_GC();
-    this->other = py::stored<list<Int>>(this, list<Int>());  SNK_GC();
+    this->cells = py::stored<list<Int>>(this, list<Int>::to_fill());
+    this->other = py::stored<list<Int>>(this, list<Int>::to_fill());
     this->moves = 0;
     this->n = n;
 }
@@ -330,13 +330,13 @@ Int halves(list<Int> xs)
     SNK_DEF_RECURSIVE("halves", 123, Int);
 
     // L124: return halves(xs[: len(xs) // 2]) + xs[1] if len(xs) > 1 else xs[0]
-    Int value_1;  SNK_ROOTS(xs, value_1, (Int) halves_1);
+    Int value_1;  SNK_ROOTS(xs, (Int) halves_1);
     if (py::len(xs) > 1) {
         Int halves_1 = entry_lengths::halves(xs.slice(0, py::floordiv64(py::len(xs).value(), 2)));
                 SNK_KEEP(halves_1); SNK_CHECK_GC(124);
-        value_1 = halves_1 + xs.unchecked(1);  SNK_KEEP(value_1);
+        value_1 = halves_1 + xs.unchecked(1);
     } else {
-        value_1 = xs.unchecked(0);  SNK_KEEP(value_1);
+        value_1 = xs.unchecked(0);
     }
     return value_1;
 }

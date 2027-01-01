@@ -162,9 +162,9 @@ SNK_SMALL snk_h_type_B* make()
 // L73: def f(B: int) -> int:
 SNK_SMALL std::int64_t f(std::int64_t B)
 {
-    SNK_DEF("f", 73, std::int64_t);  SNK_ROOTS((snk_h_type_B*) x);
+    SNK_DEF("f", 73, std::int64_t);
 
-    snk_h_type_B* x = names_of_classes::make();  SNK_KEEP(x); SNK_CHECK_GC(74);
+    snk_h_type_B* x = names_of_classes::make();  SNK_CHECK(74); SNK_GC_WITH(x);
     return x->v + B;
 }
 

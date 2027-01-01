@@ -460,9 +460,11 @@ const py::Descriptor Vec::descriptor{"Vec", nullptr, &Vec::gc_type, "__main__",
 void Box::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->w);
+    py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType Box::gc_type{sizeof(Box), nullptr, nullptr, false, 0, &Box::descriptor};
+const py::GcType Box::gc_type{sizeof(Box), &py::trace_object<Box>, nullptr, false, 0,
+        &Box::descriptor};
 const py::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
         py::type_id("__main__", "Box"), py::Kind::Class, 0, py::object_offset_of<Box>};
 // the names of class Vec for dynamic code (snakehead::dyn::ClassTable)
@@ -511,7 +513,8 @@ static const py::dyn::DataField snk_dyn_Box_data_[] = {
     {"w", 15},
 };
 static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 1, nullptr, 0,
-        nullptr, 0, nullptr, snk_dyn_Box_init_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; },
+        snk_dyn_Box_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_float(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a0_))); },

@@ -57,12 +57,12 @@ Int tot(list<snk_h_type_Shape*> xs)
 // L30: def loc(Shape: int) -> int:
 SNK_SMALL Int loc(std::int64_t Shape)
 {
-    SNK_DEF("loc", 30, Int);  SNK_ROOTS((Int) tot_1);
+    SNK_DEF("loc", 30, Int);
 
     // L31: return tot([Sq(Shape)])
     Int tot_1 = protocol_name_hidden::tot(
             list<snk_h_type_Shape*>{py::make<Shape_of<Sq*>>(py::init(py::make<Sq>(), Shape))});
-            SNK_KEEP(tot_1); SNK_CHECK_GC(31);
+            SNK_CHECK(31); SNK_GC_WITH(tot_1);
     return tot_1;
 }
 
