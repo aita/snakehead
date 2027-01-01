@@ -90,6 +90,7 @@ def main() -> None:
     p.add_argument("--size", choices=("normal", "small"), default="normal")
     p.add_argument("--lto", action="store_true", help="link-time optimisation (clang): it needs more memory")
     p.add_argument("--int", dest="int_size", choices=("big", "64"), default="64", help="what an int of the translated Python is: 64, faster, is enough for OCaml's")
+    p.add_argument("--gc", choices=("incremental", "generational"), default="generational", help="the collector of the translated compiler (docs/memory.md)")
     p.add_argument("--no-vm", action="store_true", help="without the register VM in the executable: run, test and repl build one apart")
     p.add_argument("--translate", action="store_true", help="only the Python")
     p.add_argument("--translated", type=Path, nargs="?", const=ROOT / "build" / "self-host" / "python", metavar="DIR", help="build what --translate wrote, into DIR")
@@ -119,7 +120,7 @@ def main() -> None:
     # (each method compiled once, in its module: the build without link-time optimisation would write it in every one)
     # (the seed of its hashes is fixed: SNAKEHEAD_HASH_SEED, a wrong one too, is for the program that it runs, whose VM reads it)
     compiled = ["--config=build.hash-seed=0", "--cc", o.cc, "--release", '--config=profile.release.debug="none"', "--config=profile.release.separate-methods=true",
-                f"--config=profile.release.opt-level={3 if o.size == 'normal' else repr('s')}", f"--config=build.int={o.int_size if str(o.int_size).isdigit() else repr(o.int_size)}", "-j", str(o.jobs)]
+                f"--config=profile.release.opt-level={3 if o.size == 'normal' else repr('s')}", f"--config=build.int={o.int_size if str(o.int_size).isdigit() else repr(o.int_size)}", f"--config=build.gc={o.gc!r}", "-j", str(o.jobs)]
     if not o.no_vm:
         step("the VM", lambda: with_vm(o.cc, program.parent, out / "vm"))
     step("build", lambda: run([OCAML, "build", program, *compiled, "--build-dir", out / "build"], more={} if o.lto else {"SNAKEHEAD_LTO": "0"}))

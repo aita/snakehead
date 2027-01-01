@@ -8376,13 +8376,13 @@ file std_ssl.cppm std_ssl.py
 119 284 talk(s, c, inside=who, outside=lambda t: print(t.recv(1)))
 127 292 def plain(t, out):
 135 297 def ends(t):
-143 309 def reads():
-152 306 def both(t):
-160 327 def waits(t, out):
-168 330 def late(t):
-176 346 def once(t):
-184 352 talk(s, c, inside=lambda t, out: t.sendall(b"1"), outside=once)
-192 358 def rude():
+143 311 def reads():
+152 307 def both(t):
+160 329 def waits(t, out):
+168 332 def late(t):
+176 348 def once(t):
+184 354 talk(s, c, inside=lambda t, out: t.sendall(b"1"), outside=once)
+192 360 def rude():
 file std_ssl.impl.cpp std_ssl.py
 42 96 def file(name, text):
 48 97 path = os.path.join(folder, name)
@@ -8560,166 +8560,167 @@ f 1001 1020 292 plain
 1030 299 r.sendall(b"plain")
 1033 300 print(r.recv(20))
 f 1023 1036 297 ends
-1038 309 def reads():
-1043 310 n = 0
-1044 311 while n < 400000:
-1046 312 n += len(t.recv(65536))
-1050 313 got.append(n)
-f 1039 1052 309 reads
-1054 306 def both(t):
-1059 307 got = []
-1061 309 def reads():
-1066 315 r = threading.Thread(target=reads)
-1070 316 r.start()
-1071 317 for _ in range(40):
-1075 318 t.sendall(b"y" * 10000)
-1082 319 r.join()
-1083 320 print(got)
-f 1055 1084 306 both
-1086 327 def waits(t, out):
-1090 328 gate.wait()
-f 1087 1091 327 waits
-1093 330 def late(t):
-1103 331 t.settimeout(0.05)
-1104 332 try:
-1105 333 t.recv(1)
-l 1105 1106
-1108 335 print(type(e).__name__, e)
-l 1107 1111
-1112 336 t.setblocking(False)
-1113 337 try:
-1114 338 t.recv(1)
-l 1114 1115
-1117 340 print(type(e).__name__, e.errno, text(e))
-l 1116 1123
-1124 341 gate.set()
-f 1094 1125 330 late
-1127 346 def once(t):
-1135 347 t.recv(1)
-1138 348 kept.append(t.session)
-f 1128 1144 346 once
-1146 352 talk(s, c, inside=lambda t, out: t.sendall(b"1"), outside=once)
-f 1147 1155 352 <lambda>
-1157 358 def rude():
-1169 359 conn, _ = listener.accept()
-1174 360 conn.recv(5)
-1175 361 conn.sendall(b"HTTP/1.1 400 Bad Request\r\n\r\n")
-1178 362 try:
-1179 363 conn.shutdown(socket.SHUT_WR)
-1183 364 while conn.recv(1000):
-l 1179 1190
-l 1191 1191
-1192 368 conn.close()
-f 1158 1193 358 rude
-1196 242 def main():
-1219 243 contexts()
-1248 244 s, c = contexts_of()
-1254 245 s.set_alpn_protocols(["h2", "http/1.1"])
-1256 246 c.set_alpn_protocols(["http/1.1", "h2"])
-1259 247 talk(s, c, inside=echo, outside=speak)
-g 1264
-1265 247 talk(s, c, inside=echo, outside=speak)
-g 1271
-1272 247 talk(s, c, inside=echo, outside=speak)
-1274 248 c.maximum_version = ssl.TLSVersion.TLSv1_2
-1278 249 talk(s, c, "a.example.test", echo, lambda t: print(t.version(), t.cipher()[1], len(t.get_channel_binding())))
-g 1283
-1284 249 talk(s, c, "a.example.test", echo, lambda t: print(t.version(), t.cipher()[1], len(t.get_channel_binding())))
-g 1289
-1290 249 talk(s, c, "a.example.test", echo, lambda t: print(t.version(), t.cipher()[1], len(t.get_channel_binding())))
-1293 250 talk(s, c, "127.0.0.1", None, lambda t: print("by address", t.version()))
-g 1298
-1299 250 talk(s, c, "127.0.0.1", None, lambda t: print("by address", t.version()))
-1303 253 s, c = contexts_of()
-1309 254 talk(s, c, "other.test")
-1310 255 talk(s, c, "10.0.0.1")
-1313 256 talk(s, ssl.create_default_context(cadata=CLIENT[: CLIENT.index("-----BEGIN PRIVATE")]))
-1322 257 s.minimum_version = ssl.TLSVersion.TLSv1_3
-1324 258 c.maximum_version = ssl.TLSVersion.TLSv1_2
-1326 259 talk(s, c)
-1328 260 show(c.wrap_socket, socket.socket())
-1336 261 with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as d:
-1345 262 show(c.wrap_socket, d, server_hostname="x")
-l 1341 1349
-1352 265 s, c = contexts_of()
-1359 266 c = ssl._create_unverified_context()
-1365 268 def unknown(t):
-1368 272 talk(s, c, None, echo, unknown)
-g 1373
-1374 272 talk(s, c, None, echo, unknown)
-g 1379
-1380 272 talk(s, c, None, echo, unknown)
-1384 275 s, c = contexts_of()
-1390 276 s.verify_mode = ssl.CERT_REQUIRED
-1392 277 s.load_verify_locations(ca)
-1394 278 c.load_cert_chain(client)
-1397 280 def who(t, out):
-1400 284 talk(s, c, inside=who, outside=lambda t: print(t.recv(1)))
-g 1404
-1405 284 talk(s, c, inside=who, outside=lambda t: print(t.recv(1)))
-g 1410
-1411 284 talk(s, c, inside=who, outside=lambda t: print(t.recv(1)))
-1414 285 s, c = contexts_of()
-1420 286 s.verify_mode = ssl.CERT_REQUIRED
-1422 287 s.load_verify_locations(ca)
-1424 288 c.maximum_version = ssl.TLSVersion.TLSv1_2
-1426 289 talk(s, c)
-1428 292 def plain(t, out):
-1431 297 def ends(t):
-1434 302 s, c = contexts_of()
-1441 303 talk(s, c, inside=plain, outside=ends)
-g 1446
-1447 303 talk(s, c, inside=plain, outside=ends)
-g 1452
-1453 303 talk(s, c, inside=plain, outside=ends)
-1456 306 def both(t):
-1459 322 talk(s, c, inside=echo, outside=both)
-g 1464
-1465 322 talk(s, c, inside=echo, outside=both)
-g 1470
-1471 322 talk(s, c, inside=echo, outside=both)
-1474 325 gate = threading.Event()
-1477 327 def waits(t, out):
-1479 330 def late(t):
-1482 343 talk(s, c, inside=waits, outside=late)
-g 1487
-1488 343 talk(s, c, inside=waits, outside=late)
-g 1493
-1494 343 talk(s, c, inside=waits, outside=late)
-1497 346 def once(t):
-1499 350 kept = []
-1501 351 s, c = contexts_of()
-1508 352 talk(s, c, inside=lambda t, out: t.sendall(b"1"), outside=once)
-g 1513
-1514 352 talk(s, c, inside=lambda t, out: t.sendall(b"1"), outside=once)
-g 1519
-1520 352 talk(s, c, inside=lambda t, out: t.sendall(b"1"), outside=once)
-1530 353 print(kept[0].has_ticket, len(kept[0].id), kept[0].timeout)
-1543 356 listener = socket.create_server(("127.0.0.1", 0))
-1548 358 def rude():
-1551 370 t = threading.Thread(target=rude)
-1554 371 t.start()
-1557 372 with socket.create_connection(listener.getsockname()) as raw:
-1567 373 show(c.wrap_socket, raw, server_hostname="localhost")
-l 1563 1571
-1572 374 t.join()
-1573 375 listener.close()
-f 1197 1574 242 main
-1577 4 import os
-1586 5 import shutil
-1587 6 import socket
-1588 7 import ssl
-1589 8 import tempfile
-1591 11 CA = """-----BEGIN CERTIFICATE-----
-1594 23 SERVER = """-----BEGIN CERTIFICATE-----
-1597 47 LOCKED = """-----BEGIN CERTIFICATE-----
-1600 73 CLIENT = """-----BEGIN CERTIFICATE-----
-1605 93 folder = tempfile.mkdtemp()
-1610 103 ca, server, locked, client = file("ca.pem", CA), file("server.pem", SERVER), file("locked.pem", LOCKED), file("client.pem", CLIENT)
-1629 378 try:
-1630 379 main()
-l 1630 1631
-1632 381 shutil.rmtree(folder)
-l 1632 1635
-f 1578 1636 1 <module>
-1640 4 import os
+1038 311 def reads():
+1043 312 n = 0
+1044 313 while n < 400000:
+1046 314 n += len(t.recv(65536))
+1050 315 got.append(n)
+f 1039 1052 311 reads
+1054 307 def both(t):
+1062 308 t.settimeout(None)
+1063 309 got = []
+1065 311 def reads():
+1068 317 r = threading.Thread(target=reads)
+1071 318 r.start()
+1072 319 for _ in range(40):
+1076 320 t.sendall(b"y" * 10000)
+1083 321 r.join()
+1084 322 print(got)
+f 1055 1085 307 both
+1087 329 def waits(t, out):
+1091 330 gate.wait()
+f 1088 1092 329 waits
+1094 332 def late(t):
+1104 333 t.settimeout(0.05)
+1105 334 try:
+1106 335 t.recv(1)
+l 1106 1107
+1109 337 print(type(e).__name__, e)
+l 1108 1112
+1113 338 t.setblocking(False)
+1114 339 try:
+1115 340 t.recv(1)
+l 1115 1116
+1118 342 print(type(e).__name__, e.errno, text(e))
+l 1117 1124
+1125 343 gate.set()
+f 1095 1126 332 late
+1128 348 def once(t):
+1136 349 t.recv(1)
+1139 350 kept.append(t.session)
+f 1129 1145 348 once
+1147 354 talk(s, c, inside=lambda t, out: t.sendall(b"1"), outside=once)
+f 1148 1156 354 <lambda>
+1158 360 def rude():
+1170 361 conn, _ = listener.accept()
+1175 362 conn.recv(5)
+1176 363 conn.sendall(b"HTTP/1.1 400 Bad Request\r\n\r\n")
+1179 364 try:
+1180 365 conn.shutdown(socket.SHUT_WR)
+1184 366 while conn.recv(1000):
+l 1180 1191
+l 1192 1192
+1193 370 conn.close()
+f 1159 1194 360 rude
+1197 242 def main():
+1220 243 contexts()
+1249 244 s, c = contexts_of()
+1255 245 s.set_alpn_protocols(["h2", "http/1.1"])
+1257 246 c.set_alpn_protocols(["http/1.1", "h2"])
+1260 247 talk(s, c, inside=echo, outside=speak)
+g 1265
+1266 247 talk(s, c, inside=echo, outside=speak)
+g 1272
+1273 247 talk(s, c, inside=echo, outside=speak)
+1275 248 c.maximum_version = ssl.TLSVersion.TLSv1_2
+1279 249 talk(s, c, "a.example.test", echo, lambda t: print(t.version(), t.cipher()[1], len(t.get_channel_binding())))
+g 1284
+1285 249 talk(s, c, "a.example.test", echo, lambda t: print(t.version(), t.cipher()[1], len(t.get_channel_binding())))
+g 1290
+1291 249 talk(s, c, "a.example.test", echo, lambda t: print(t.version(), t.cipher()[1], len(t.get_channel_binding())))
+1294 250 talk(s, c, "127.0.0.1", None, lambda t: print("by address", t.version()))
+g 1299
+1300 250 talk(s, c, "127.0.0.1", None, lambda t: print("by address", t.version()))
+1304 253 s, c = contexts_of()
+1310 254 talk(s, c, "other.test")
+1311 255 talk(s, c, "10.0.0.1")
+1314 256 talk(s, ssl.create_default_context(cadata=CLIENT[: CLIENT.index("-----BEGIN PRIVATE")]))
+1323 257 s.minimum_version = ssl.TLSVersion.TLSv1_3
+1325 258 c.maximum_version = ssl.TLSVersion.TLSv1_2
+1327 259 talk(s, c)
+1329 260 show(c.wrap_socket, socket.socket())
+1337 261 with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as d:
+1346 262 show(c.wrap_socket, d, server_hostname="x")
+l 1342 1350
+1353 265 s, c = contexts_of()
+1360 266 c = ssl._create_unverified_context()
+1366 268 def unknown(t):
+1369 272 talk(s, c, None, echo, unknown)
+g 1374
+1375 272 talk(s, c, None, echo, unknown)
+g 1380
+1381 272 talk(s, c, None, echo, unknown)
+1385 275 s, c = contexts_of()
+1391 276 s.verify_mode = ssl.CERT_REQUIRED
+1393 277 s.load_verify_locations(ca)
+1395 278 c.load_cert_chain(client)
+1398 280 def who(t, out):
+1401 284 talk(s, c, inside=who, outside=lambda t: print(t.recv(1)))
+g 1405
+1406 284 talk(s, c, inside=who, outside=lambda t: print(t.recv(1)))
+g 1411
+1412 284 talk(s, c, inside=who, outside=lambda t: print(t.recv(1)))
+1415 285 s, c = contexts_of()
+1421 286 s.verify_mode = ssl.CERT_REQUIRED
+1423 287 s.load_verify_locations(ca)
+1425 288 c.maximum_version = ssl.TLSVersion.TLSv1_2
+1427 289 talk(s, c)
+1429 292 def plain(t, out):
+1432 297 def ends(t):
+1435 302 s, c = contexts_of()
+1442 303 talk(s, c, inside=plain, outside=ends)
+g 1447
+1448 303 talk(s, c, inside=plain, outside=ends)
+g 1453
+1454 303 talk(s, c, inside=plain, outside=ends)
+1457 307 def both(t):
+1460 324 talk(s, c, inside=echo, outside=both)
+g 1465
+1466 324 talk(s, c, inside=echo, outside=both)
+g 1471
+1472 324 talk(s, c, inside=echo, outside=both)
+1475 327 gate = threading.Event()
+1478 329 def waits(t, out):
+1480 332 def late(t):
+1483 345 talk(s, c, inside=waits, outside=late)
+g 1488
+1489 345 talk(s, c, inside=waits, outside=late)
+g 1494
+1495 345 talk(s, c, inside=waits, outside=late)
+1498 348 def once(t):
+1500 352 kept = []
+1502 353 s, c = contexts_of()
+1509 354 talk(s, c, inside=lambda t, out: t.sendall(b"1"), outside=once)
+g 1514
+1515 354 talk(s, c, inside=lambda t, out: t.sendall(b"1"), outside=once)
+g 1520
+1521 354 talk(s, c, inside=lambda t, out: t.sendall(b"1"), outside=once)
+1531 355 print(kept[0].has_ticket, len(kept[0].id), kept[0].timeout)
+1544 358 listener = socket.create_server(("127.0.0.1", 0))
+1549 360 def rude():
+1552 372 t = threading.Thread(target=rude)
+1555 373 t.start()
+1558 374 with socket.create_connection(listener.getsockname()) as raw:
+1568 375 show(c.wrap_socket, raw, server_hostname="localhost")
+l 1564 1572
+1573 376 t.join()
+1574 377 listener.close()
+f 1198 1575 242 main
+1578 4 import os
+1587 5 import shutil
+1588 6 import socket
+1589 7 import ssl
+1590 8 import tempfile
+1592 11 CA = """-----BEGIN CERTIFICATE-----
+1595 23 SERVER = """-----BEGIN CERTIFICATE-----
+1598 47 LOCKED = """-----BEGIN CERTIFICATE-----
+1601 73 CLIENT = """-----BEGIN CERTIFICATE-----
+1606 93 folder = tempfile.mkdtemp()
+1611 103 ca, server, locked, client = file("ca.pem", CA), file("server.pem", SERVER), file("locked.pem", LOCKED), file("client.pem", CLIENT)
+1630 380 try:
+1631 381 main()
+l 1631 1632
+1633 383 shutil.rmtree(folder)
+l 1633 1636
+f 1579 1637 1 <module>
+1641 4 import os

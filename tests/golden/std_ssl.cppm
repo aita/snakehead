@@ -139,7 +139,7 @@ struct ends_closure_8 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L309: def reads():
+// L311: def reads():
 struct reads_closure_9 {
     Any t;
     list<Int> got;
@@ -148,7 +148,7 @@ struct reads_closure_9 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L306: def both(t):
+// L307: def both(t):
 struct both_closure_10 {
     static constexpr bool made_anew = true;
     void operator()(Any t);
@@ -156,7 +156,7 @@ struct both_closure_10 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L327: def waits(t, out):
+// L329: def waits(t, out):
 struct waits_closure_11 {
     ::snk::threading::Event* gate;
     void operator()(Any t, Any out_);
@@ -164,7 +164,7 @@ struct waits_closure_11 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L330: def late(t):
+// L332: def late(t):
 struct late_closure_12 {
     ::snk::threading::Event* gate;
     void operator()(Any t);
@@ -172,7 +172,7 @@ struct late_closure_12 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L346: def once(t):
+// L348: def once(t):
 struct once_closure_13 {
     py::Cell<Any>* kept;
     void operator()(Any t);
@@ -180,7 +180,7 @@ struct once_closure_13 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L352: lambda t, out:
+// L354: lambda t, out:
 struct lambda_closure_14 {
     static constexpr bool made_anew = true;
     Any operator()(Any t, Any out_);
@@ -188,7 +188,7 @@ struct lambda_closure_14 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L358: def rude():
+// L360: def rude():
 struct rude_closure_15 {
     ::snk::socket::socket* listener;
     void operator()();
