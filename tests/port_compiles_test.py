@@ -24,7 +24,7 @@ PORT = ROOT / "compiler" / "python"
 def refused(snakehead: Path, program: Path) -> str:
     """What the compiler says of a program it does not compile; empty: it does."""
     with tempfile.TemporaryDirectory() as out:
-        r = subprocess.run([str(snakehead), "emit", "cpp", "--cpython-may-diff-warnings=off", str(program), "-o", out], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+        r = subprocess.run([str(snakehead), "emit", "cpp", '--config=lints.cpython-may-diff="off"', str(program), "-o", out], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
     return "" if r.returncode == 0 else (r.stderr or r.stdout).strip() or f"exit {r.returncode}"
 
 

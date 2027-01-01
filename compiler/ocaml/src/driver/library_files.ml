@@ -70,9 +70,9 @@ let get ?(quiet = false) k =
         match read_dir dir with
         | Some t -> Some t
         | None ->
-          if not quiet then prerr_endline "note: compiling the standard library to the C++ that all development builds share, once";
+          if not quiet then Syntax.Diag.notice "note: compiling the standard library to the C++ that all development builds share, once";
           let argv = [| Sys.executable_name; "prebuild"; "-X"; "library-cpp=" ^ kind_name k; "-o"; dir |] in
           let pid = Unix.create_process Sys.executable_name argv Unix.stdin Unix.stderr Unix.stderr in
           (match Unix.waitpid [] pid with
            | _, Unix.WEXITED 0 -> Cache.mark_used root; read_dir dir
-           | _ -> prerr_endline "note: that failed: the program's own C++ of the library is compiled"; None))
+           | _ -> Syntax.Diag.notice "note: that failed: the program's own C++ of the library is compiled"; None))

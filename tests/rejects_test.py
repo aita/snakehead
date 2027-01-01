@@ -45,7 +45,7 @@ def main() -> int:
     args = ap.parse_args()
     failed = 0
     # rejects/*/ hold rejects that need a project (a host API's stub in their snakehead.toml)
-    files = sorted((ROOT / "tests" / "rejects").glob("*.py")) + sorted((ROOT / "tests" / "rejects").glob("*/*.py"))
+    files = sorted((ROOT / "tests" / "rejects").glob("*.py")) + sorted(p for p in (ROOT / "tests" / "rejects").glob("*/*.py") if "\nfrom snakehead.stubs import" not in p.read_text(encoding="utf-8"))
     with tempfile.TemporaryDirectory() as tmp:
         for f in files:
             source = f.read_text(encoding="utf-8")

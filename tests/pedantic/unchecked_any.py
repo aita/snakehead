@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
-# pedantic_test: --unchecked-any-warnings=warn
-# pedantic_test: --unchecked-any-warnings=off
-# pedantic_test: --untyped-warnings=off --unchecked-any-warnings=warn
+# pedantic_test: --config=lints.unchecked-any="warn"
+# pedantic_test: --config=lints.unchecked-any="off"
+# pedantic_test: --config=lints.untyped="off" --config=lints.unchecked-any="warn"
 # A program may declare an Any, and may do nothing with it before it has said which type it is
 import json
 from typing import Any

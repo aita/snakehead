@@ -165,7 +165,7 @@ def main() -> int:
         sides = {"cpython": {p: [sys.executable, str(python / f"{p}.py")] for p in PROGRAMS}}
         if args.compiled:
             def build(p: str, bits: str) -> list[str]:
-                r = subprocess.run([str(BUILD / "src" / "cli" / "main.exe"), "build", "--release", "--cpython-may-diff-warnings=off", "--int", bits, "--runtime", str(ROOT / "runtime"),
+                r = subprocess.run([str(BUILD / "src" / "cli" / "main.exe"), "build", "--release", '--config=lints.cpython-may-diff="off"', f"--config=build.int={bits if bits.isdigit() else repr(bits)}", "-X", f"runtime={ROOT / 'runtime'}",
                                     "--build-dir", str(out / "build" / bits / p), str(stdlib / f"{p}.py" if p == "stdlib_q" else python / f"{p}.py")], cwd=ROOT, capture_output=True, text=True)
                 if r.returncode != 0:
                     print(f"FAIL snakehead build {p}: {r.stdout}{r.stderr}")

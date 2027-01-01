@@ -20,7 +20,7 @@ tests/pedantic/packages/packages.py:14:11: error: always raises: the divisor is 
   hint: divide by a value that is not zero
 exit 1
 
-$ --pedantic --cpython-diff-warnings=error
+$ --pedantic --config=lints.cpython-diff="error"
 tests/pedantic/packages/site-packages/pack.py:3:12: warning: always raises: the divisor is zero: ZeroDivisionError when it runs, as in CPython [always-raises]
   hint: divide by a value that is not zero
 tests/pedantic/packages/site-packages/pack.py:11:17: warning: differs from CPython: an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2) [cpython-diff]
@@ -31,5 +31,5 @@ tests/pedantic/packages/packages.py:14:11: error: always raises: the divisor is 
   hint: divide by a value that is not zero
 exit 1
 
-$ --pedantic --cpython-diff-warnings=off --always-raises-warnings=off
+$ --pedantic --config=lints.cpython-diff="off" --config=lints.always-raises="off"
 exit 0

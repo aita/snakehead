@@ -111,7 +111,7 @@ ends in a check of its own, `Release result`, with a line for each job: ran here
 ## The clang variants
 
 `-X assert-ranges`, `--assert-wrapping`, `-X no-opt`, `--poison-freed`, `--one-thread` and `--share-at-call`, in 17 to 79 runs each, **never** found
-a program that no other corpus job found. `--store-entry` did in 5 runs, `--stress` in 2, `--cxx-modules` in 2, `--all-threads` in 1; GCC in 1.
+a program that no other corpus job found. `--store-entry` did in 5 runs, `--stress` in 2, `cxx-modules = true` in 2, `--all-threads` in 1; GCC in 1.
 
 - `--poison-freed` was `corpus-clang` run again: the dev profile's debug checks fill freed cells already, and the runtime's preprocessed text is the same
   byte for byte. It goes. `-X assert-ranges --store-entry` become one build, `corpus-clang-checks`: 55 minutes to about 22 (*est.*).

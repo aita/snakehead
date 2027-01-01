@@ -75,7 +75,7 @@ OCaml と違う値になりうるのは、63 ビットに入らない float の 
 
 ## 作り方と測り方
 
-1. `tools/self_host.py` の `translate` と同じ呼び方で、`syntax h1 hir semantic host` と `check_q` を翻訳する。`snk_os` は `.hpp`、`.cpp`、`.snkstub` を使い、
+1. `tools/self_host.py` の `translate` と同じ呼び方で、`syntax h1 hir semantic host` と `check_q` を翻訳する。`snk_os` は `.hpp`、`.cpp`、`.stubgen.py` を使い、
    `snakehead.build` を置く。入口は `threading` を使わず `sys.setrecursionlimit(1_000_000)` だけにしたもの。
 2. `snakehead emit cpp --int 64 --cpython-may-diff-warnings=off`、`ulimit -s unlimited` で。1 コアで 7 分、C++ は 85 MB、206 個。
 3. 各 `.cpp` を clang 18 で `-O2 -fno-exceptions -fno-rtti -fbracket-depth=65536 -mllvm -enable-tail-merge=false -DSNAKEHEAD_NO_MODULES -DSNAKEHEAD_INT_BITS=64`。

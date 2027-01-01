@@ -162,7 +162,7 @@ What follows is the full rules.
     values; it has no base, subclass or decorator; no field is assigned later; nothing compares its objects by identity or
     looks for one in a container, shows their default text or takes one as an `Any`, an `object` or a dict's key. It may have
     32 bytes, or 64 where only locals and parameters hold its objects. `snakehead check --report=values` lists each class with what became
-    of it and why, and so does `snakehead build --explain`. Only the speed differs: a store added anywhere makes such a class an
+    of it and why, and so does `snakehead build -v`. Only the speed differs: a store added anywhere makes such a class an
     object again. One that must stay a value is written `@dataclass(frozen=True)`, for which the store is an error. Not in a program with a
     host, dynamic code or threads, nor in `stdlib/`, nor on the VM.
   - A value struct goes to a function by reference (`const V&`) and its method runs on the place the object is in, while Python

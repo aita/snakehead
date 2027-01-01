@@ -81,7 +81,7 @@
  "bench/str_list/gc_probe.py": {"sha256": "b9395af96cfaac3e83a22d1c3abc9dd884b72f1762563e7cdc4475d2e9aabdee"},
  "bench/str_list/list_bench.py": {"sha256": "5d0534feace55a5d636f1165818250cb8f4573b678fe4faf78368c6e1a41224a"},
  "bench/str_list/str_bench.py": {"sha256": "4bb464120c6264d887205f035ccce9b138c8c45131e89b0a933c27ec57c028b8"},
- "bench/threads/frames.py": {"sha256": "865c054bd2000c0385947a82822d0b789e099e11b27eec1bfe4ca6fd3f6a0e22"},
+ "bench/threads/frames.py": {"sha256": "7b2e1c49dda08df5c9af7cba1c82aad0e79a8bf3854a9ab1ea2423d4a906dec6"},
  "bench/threads/frames_run.cpp": {"sha256": "42870e7daec0b9e57f788378bd025f5d4610d240ce6ae64acc701239ddfb1a38"},
  "bench/threads/large.py": {"sha256": "27026ed61cb4f5ecaa0ce11b6b9b4bfb54cffbcb382053abf4bc9e9012f6f49b"},
  "bench/threads/noise.cpp": {"sha256": "3ad653c925f2af8686b846dd6188f78a0425aea9f0213b97593251a81a056120"},

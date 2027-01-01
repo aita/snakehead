@@ -207,7 +207,7 @@ Diagnostics hold places and quote the source, so they are out of the shape's dig
 | the digest of each source, and the listings of the directories where a module was looked for and **not** found | a new file can shadow one, or make an `except ImportError` untrue |
 | of each direct import, the digest of its **shape** | not its body, its places or its facts |
 | of each template or generic body that was specialised: that body's digest | SC 8 |
-| **what changes H2**: each module's **language mode** (TO 5.2: said in the module, or the build's default for a file that says nothing); `--int`; threads (they rewrite the tree); the target system where it decides an import (`Implicit_import.target`). `dynamic`, `ignore-hints` and open containers are no options any more but the `cpython` mode; the record `snakehead.hints` is proposed to go (TO 13), and is in the key while it exists. **Whether the program loads modules** is proposed to be in no key, a unit being built open always (TO 10.3); step 1 tries that | SC 3; TO 4, P7 |
+| **what changes H2**: each module's **language mode** (TO 5.2: said in the module, or the build's default for a file that says nothing); `int`; threads (they rewrite the tree); the target system where it decides an import (`Implicit_import.target`). `dynamic`, `ignore-hints` and open containers are no options any more but the `cpython` mode; the record `snakehead.hints` is proposed to go (TO 13), and is in the key while it exists. **Whether the program loads modules** is proposed to be in no key, a unit being built open always (TO 10.3); step 1 tries that | SC 3; TO 4, P7 |
 | the compiler: section below | |
 
 **Not in it**: what is for the C++ alone (toolchain, profile, collector, defines, debug information, `--small`, the rewrites' switches, which run on H2, after it), and the options of diagnostics (`pedantic`, the warnings' settings). These are TO's three kinds: meaning, in the key; build, in the key of the objects alone; diagnostics, in none. A module's mode is its own and no configuration: a library has each module once. That is the reason to end the file at H2: the usual configurations are two, with threads and without, where C++ has that number times every toolchain and profile. An option that
@@ -219,7 +219,7 @@ nobody has sorted into one of the two lists should fail the build of the compile
 - *What is shipped with Snakehead* (section 5): the same digest, written as both are packaged.
 
 **No promise across versions**: a file of another version is never read, not even with a converter. A shape made by an older checker may be wrong by a fault mended since, so a readable format would not make it right. The source is always there, and a miss costs seconds. The format has a number of its own
-all the same, so that a reader refuses with a reason (`--explain`), and because the compiler in OCaml and the one in Python will both read it.
+all the same, so that a reader refuses with a reason (`-v`), and because the compiler in OCaml and the one in Python will both read it.
 
 **The form**: the schema of [hir-json.md](hir-json.md) in a binary encoding with an index, as SC 4 says, and the two figures it is held to: reading all of what `re` needs within 20 ms (3 times `Marshal`), and reading a shape without its bodies in a tenth of the bodies' time. **Not `Marshal`**, for SC's reasons. A digest of the content at its end; a file that does not read back is a miss.
 
@@ -229,7 +229,7 @@ all the same, so that a reader refuses with a reason (`--explain`), and because 
 
 | library | who builds it | when | where | what |
 |---|---|---|---|---|
-| **standard** | we | when Snakehead is packaged | beside the compiler, read-only | shape, H2, facts for `--int big`, with threads and without. No objects |
+| **standard** | we | when Snakehead is packaged | beside the compiler, read-only | shape, H2, facts for `int = "big"`, with threads and without. No objects |
 | ... another configuration | the user's compiler | at the first use | the cache | the same |
 | **a user's or a third party's package** | the user's compiler | at the first use, or by a command after `pip install` | the cache | the same, and objects if asked for |
 
