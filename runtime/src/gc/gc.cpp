@@ -1708,6 +1708,12 @@ void release(const void *p) noexcept
     if ((pg->alloc[c.word()] & c.bit()) == 0) [[unlikely]]
         return;
     Records &r = records(h);
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    /* (a page that waits with free cells for allocation would be among the young as well: the next cycle would sweep it with the runs
+     * that allocation takes there meanwhile. A whole cycle frees the object) */
+    if (r.gen.on && pg->handed == 0 && pg->listed != 0)
+        return;
+#endif
     char *cell = reinterpret_cast<char *>(pg) + page_header + c.index * pg->cell;
     /* an identity number of the object goes with it (its header at the cell's start, or after
      * a vtable pointer), so that the next object made in the cell is not given it */
@@ -2919,6 +2925,13 @@ void begin_mark(Heap &h, Records &r) noexcept
     } else {
         g.cycle.swap(g.young);
         g.cycle_larges.swap(g.young_larges);
+#if defined(SNAKEHEAD_DEBUG) || defined(SNAKEHEAD_GC_STRESS)
+        for (const PageHeader *pg : g.cycle)
+            if (pg->listed == 1) {   /* (allocation would take cells of it that the sweep then frees) */
+                snakehead::detail::write_whole(true, "fatal error: a page that the cycle is to sweep waits for allocation\n");
+                std::abort();
+            }
+#endif
     }
     g.runs.clear();
     g.next = 0;
