@@ -159,8 +159,7 @@ SNK_SMALL Int maybe(fn<Int(list<Int>)> f)
     if (f == none) {
         value_1 = Int(-1);
     } else {  SNK_ROOTS(f);
-        Int result_1 = f(list<Int>{1, 2, 3});
-                SNK_DROP(f); SNK_CHECK(22); SNK_GC_WITH(value_1, result_1);
+        Int result_1 = f(list<Int>{1, 2, 3});  SNK_DROP(f); SNK_CHECK(22); SNK_GC_WITH(result_1);
         value_1 = result_1;
     }
     return value_1;

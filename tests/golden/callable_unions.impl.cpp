@@ -54,7 +54,7 @@ SNK_SMALL str Adder::shown(std::int64_t n)
         value_1 = *std::get_if<1>(&show) + "!";  SNK_GC_WITH(value_1);
     } else {  SNK_ROOTS(this, show);
         str result_1 = (*std::get_if<0>(&show))(Int(n));
-                SNK_DROP(show); SNK_CHECK(34); SNK_GC_WITH(value_1, result_1);
+                SNK_DROP(show); SNK_CHECK(34); SNK_GC_WITH(result_1);
         value_1 = result_1;
     }
     return value_1;

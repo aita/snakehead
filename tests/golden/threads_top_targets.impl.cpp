@@ -176,18 +176,18 @@ void snk_h_top()
     threads_top_targets::churn(400);  SNK_CHECK(47);
     // L48: print(seen())
     str seen_2 = threads_top_targets::seen();  SNK_CHECK(48);
-    py::print(seen_2);  SNK_CHECK(48); SNK_GC_WITH(word_value); SNK_KEEP(node_obj);
+    py::print(seen_2);  SNK_CHECK_GC(48); SNK_KEEP(node_obj);
     // L49: with Node(7) as node:
     //          churn(400)
     //          print(node.text)
-    Node* node_8 = py::init_rooted(node_obj.make(), 7);  SNK_CHECK(49); SNK_GC_WITH(word_value);
+    Node* node_8 = py::init_rooted(node_obj.make(), 7);  SNK_CHECK_GC(49);
     SNK_WITH(node_8, 49, Node* node_value_1) {
                 SNK_KEEP(node_value_1);
         node_value = node_value_1;
         py::store_global(threads_top_targets::node, py::stored_own_global<Node*>(node_value));
         threads_top_targets::churn(400);  SNK_CHECK(50);
         py::print(py::load(py::load_own_global(threads_top_targets::node)->text));
-                SNK_CHECK(51); SNK_GC_WITH(word_value);
+                SNK_CHECK_GC(51);
     } SNK_END_WITH  SNK_DROP(node_value); SNK_PASS();
     // L52: node.next = Node(8)
     Node* node_9 = py::init_rooted(py::make<Node>(), 8);  SNK_CHECK(52);
@@ -206,18 +206,18 @@ void snk_h_top()
     }
     SNK_REQUIRE(py::not_none_attr_ok(attribute_value_7, "text"), 54);
     str snk_u = py::load(py::not_none(attribute_value_7)->text);  SNK_KEEP(snk_u);
-    bool snk_u_1 = py::threading::get_ident() > 0;  SNK_GC_WITH(word_value);
+    bool snk_u_1 = py::threading::get_ident() > 0;  SNK_GC();
     py::print(snk_u, py::load_own_global(threads_top_targets::KINDS), snk_u_1);
-            SNK_DROP(snk_u); SNK_CHECK(54); SNK_GC_WITH(word_value);
+            SNK_DROP(snk_u); SNK_CHECK_GC(54);
     // L55: for word in ["x" + str(k) for k in range(3)]:
     //          churn(400)
     //          print(seen())
     list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     py::ListNote comp_own_1 = comp.look();
-    for (std::int64_t k_2 = 0; k_2 < 3; k_2++) {  SNK_GC_WITH(word_value);
+    for (std::int64_t k_2 = 0; k_2 < 3; k_2++) {  SNK_GC();
         comp.append(py::format("x", k_2), py::Asked{comp_own_1});
     }
-    for (str word_value_item_1 : comp) {  SNK_GC_WITH(word_value, word_value_item_1);
+    for (str word_value_item_1 : comp) {  SNK_GC_WITH(word_value_item_1);
         word_value = word_value_item_1;
         SNK_REQUIRE(SNK_POLLED_WITH(word_value), 55);
         py::store_global(threads_top_targets::word, py::stored_own_global<str>(word_value));

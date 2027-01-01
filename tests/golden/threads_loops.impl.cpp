@@ -272,7 +272,7 @@ void reads(Int rounds, list<Int> out_)
             {
                 auto held = even ? py::load(py::load_global(threads_loops::s)->xs)
                         : py::load_global(threads_loops::gx);  SNK_KEEP(held);
-                for (Item* x_item_4 : held) {  SNK_GC_WITH(x, x_item_4);
+                for (Item* x_item_4 : held) {  SNK_GC_WITH(x_item_4);
                     x = x_item_4;
                     SNK_REQUIRE(SNK_POLLED_WITH(x), 74);
                     // L75: n += check(x)
@@ -285,7 +285,7 @@ void reads(Int rounds, list<Int> out_)
                 auto held_2 = even ? py::load(py::load_global(threads_loops::s)->a)
                         : py::load(py::load_global(threads_loops::s)->a) +
                         py::load(py::load_global(threads_loops::s)->a);  SNK_KEEP(held_2);
-                for (Item* x_item_5 : held_2) {  SNK_GC_WITH(x, x_item_5);
+                for (Item* x_item_5 : held_2) {  SNK_GC_WITH(x_item_5);
                     x = x_item_5;
                     SNK_REQUIRE(SNK_POLLED_WITH(x), 77);
                     // L78: n += check(x) * (2 if even else 1)
@@ -296,7 +296,7 @@ void reads(Int rounds, list<Int> out_)
             }
             {
                 auto held_3 = py::load_global(threads_loops::gx);  SNK_KEEP(held_3);
-                for (Item* x_item_6 : held_3) {  SNK_GC_WITH(x, x_item_6);
+                for (Item* x_item_6 : held_3) {  SNK_GC_WITH(x_item_6);
                     x = x_item_6;
                     SNK_REQUIRE(SNK_POLLED_WITH(x), 80);
                     // L81: n += check(x)
@@ -307,8 +307,8 @@ void reads(Int rounds, list<Int> out_)
             std::int64_t count82_20 = 0;
             {
                 auto held_4 = py::load(py::load_global(threads_loops::s)->xs);  SNK_KEEP(held_4);
-                for (Item* counted82_20 : held_4) {  SNK_GC_WITH(x, counted82_20);
-                    SNK_REQUIRE(SNK_POLLED_WITH(x, counted82_20), 82);
+                for (Item* counted82_20 : held_4) {  SNK_GC_WITH(counted82_20);
+                    SNK_REQUIRE(SNK_POLLED_WITH(counted82_20), 82);
                     // L82: for k, x in enumerate(s.xs):
                     std::pair<Int, Item*> values_2 =
                             std::pair<Int, Item*>{count82_20, counted82_20};
@@ -347,7 +347,7 @@ void reads(Int rounds, list<Int> out_)
                 {
                     auto held_7 = even ? py::load(py::load_global(threads_loops::s)->xs)
                             : py::load_global(threads_loops::gx);  SNK_KEEP(held_7);
-                    for (Item* x_item_1 : held_7) {  SNK_GC_WITH(x, x_item_1);
+                    for (Item* x_item_1 : held_7) {  SNK_GC_WITH(x_item_1);
                         x = x_item_1;
                         SNK_REQUIRE(SNK_POLLED_WITH(x), 74);
                         // L75: n += check(x)
@@ -360,7 +360,7 @@ void reads(Int rounds, list<Int> out_)
                     auto held_8 = even ? py::load(py::load_global(threads_loops::s)->a)
                             : py::load(py::load_global(threads_loops::s)->a) +
                             py::load(py::load_global(threads_loops::s)->a);  SNK_KEEP(held_8);
-                    for (Item* x_item_2 : held_8) {  SNK_GC_WITH(x, x_item_2);
+                    for (Item* x_item_2 : held_8) {  SNK_GC_WITH(x_item_2);
                         x = x_item_2;
                         SNK_REQUIRE(SNK_POLLED_WITH(x), 77);
                         // L78: n += check(x) * (2 if even else 1)
@@ -371,7 +371,7 @@ void reads(Int rounds, list<Int> out_)
                 }
                 {
                     auto held_9 = py::load_global(threads_loops::gx);  SNK_KEEP(held_9);
-                    for (Item* x_item_3 : held_9) {  SNK_GC_WITH(x, x_item_3);
+                    for (Item* x_item_3 : held_9) {  SNK_GC_WITH(x_item_3);
                         x = x_item_3;
                         SNK_REQUIRE(SNK_POLLED_WITH(x), 80);
                         // L81: n += check(x)
@@ -383,8 +383,8 @@ void reads(Int rounds, list<Int> out_)
                 {
                     auto held_10 = py::load(py::load_global(threads_loops::s)->xs);
                             SNK_KEEP(held_10);
-                    for (Item* counted82_20 : held_10) {  SNK_GC_WITH(x, counted82_20);
-                        SNK_REQUIRE(SNK_POLLED_WITH(x, counted82_20), 82);
+                    for (Item* counted82_20 : held_10) {  SNK_GC_WITH(counted82_20);
+                        SNK_REQUIRE(SNK_POLLED_WITH(counted82_20), 82);
                         // L82: for k, x in enumerate(s.xs):
                         std::pair<Int, Item*> values_1 =
                                 std::pair<Int, Item*>{count82_20, counted82_20};
@@ -488,12 +488,12 @@ void main()
     list<::snk::threading::Thread*> ts = comp + list<::snk::threading::Thread*>{thread_2};
             SNK_KEEP(ts); SNK_DROP(comp); SNK_GC();
     ::snk::threading::Thread* t = nullptr;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t, t_item_1);
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t_item_1);
         t = t_item_1;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 108);
         t->start();  SNK_CHECK(109);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t, t_item_2);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t_item_2);
         t = t_item_2;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 110);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(111);

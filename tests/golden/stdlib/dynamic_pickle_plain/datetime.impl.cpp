@@ -3778,8 +3778,7 @@ str _strftime(str format, Int year, Int month, Int day, Int hour, Int minute, In
         }
         str flag = "";  SNK_KEEP(flag);
         bool upper = false;
-        while (i < n && py::text_has("-_0^#", format.code_unchecked(i))) {
-                    SNK_GC_WITH(ch); SNK_POLL(397);
+        while (i < n && py::text_has("-_0^#", format.code_unchecked(i))) {  SNK_GC_POLL(397);
             if (format.code_unchecked(i) == U'^') {
                 upper = true;
             } else if (format.code_unchecked(i) != U'#') {
@@ -3789,7 +3788,7 @@ str _strftime(str format, Int year, Int month, Int day, Int hour, Int minute, In
         }
         Int width = 0;  SNK_KEEP(width);
         while (i < n && py::text_has("0123456789", format.code_unchecked(i)) && width < 1000000) {
-                    SNK_GC_WITH(ch); SNK_POLL(404);
+                    SNK_GC_POLL(404);
             // L405: width = width * 10 + ord(format[i]) - ord("0")
             Int tmp_1 = py::ord_code(format.code_unchecked(i));  SNK_CHECK(405);
             Int tmp_2 = py::own::add<1>(width * 10, tmp_1);

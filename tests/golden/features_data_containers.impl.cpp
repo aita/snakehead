@@ -167,13 +167,13 @@ void dicts()
     py::print(py::dict_merged(snk_u, dict<str, Int>{{"e", 5}}));  SNK_DROP(snk_u); SNK_CHECK_GC(56);
     py::print(py::len(d1), d1.contains("b"), !d1.contains("z"));  SNK_GC();
     str k;
-    for (str k_item_1 : d1) {  SNK_GC_WITH(k, k_item_1);
+    for (str k_item_1 : d1) {  SNK_GC_WITH(k_item_1);
         k = k_item_1;  SNK_POLL(58);
         py::print("key", k);  SNK_CHECK(59);
     }
     {
-        auto&& held = d1.items();  SNK_KEEP(held); SNK_GC_WITH(k);
-        for (std::pair<str, Int> item60_8 : held) {  SNK_GC_WITH(k, item60_8); SNK_POLL(60);
+        auto&& held = d1.items();  SNK_KEEP(held); SNK_GC();
+        for (std::pair<str, Int> item60_8 : held) {  SNK_GC_WITH(item60_8); SNK_POLL(60);
             // L60: for k, v in d1.items():
             std::pair<str, Int> values_1 = item60_8;
             k = values_1.first;

@@ -78,7 +78,7 @@ SNK_SMALL str pair_text(Pair* p)
             if (n > 5) {
                 matched = true;
                 // L40: return f"big x {n}"
-                str value_1 = py::format("big x ", n);  SNK_CHECK(40); SNK_GC_WITH(p, r, value_1);
+                str value_1 = py::format("big x ", n);  SNK_CHECK(40); SNK_GC_WITH(value_1);
                 return value_1;
             }
         }

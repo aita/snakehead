@@ -125,7 +125,7 @@ void main()
     str value_1;
     if (e.index() == 0) {
         str tmp_1 = py::to_str(Int(py::load((*std::get_if<0>(&e))->n)));
-                SNK_CHECK(52); SNK_GC_WITH(value_1, tmp_1);
+                SNK_CHECK(52); SNK_GC_WITH(tmp_1);
         value_1 = tmp_1;
     } else {
         value_1 = py::load((*std::get_if<1>(&e))->s);

@@ -146,7 +146,7 @@ void main()
                         bytes c;
                         // L21: while c := g.read(step):
                         //          parts.append(c)
-                        while (true) {  SNK_GC_WITH(c);
+                        while (true) {  SNK_GC();
                             bytes read_4 = g->read(Optional<Int>{py::some, step});  SNK_CHECK(21);
                             c = read_4;
                             if (!(py::len(c) != 0))

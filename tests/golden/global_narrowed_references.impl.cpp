@@ -69,7 +69,7 @@ SNK_SMALL Int t2(A* a)
     if (a->g != none) {
         global_narrowed_references::clear(a);  SNK_ROOTS(a, (fn<Int()>) g);
         // L40: g = a.g
-        SNK_REQUIRE(py::not_none_ok(a->g, "field 'g' of 'A'", "function"), 40);  SNK_GC_WITH(k);
+        SNK_REQUIRE(py::not_none_ok(a->g, "field 'g' of 'A'", "function"), 40);  SNK_GC();
         fn<Int()> g = py::not_none(a->g);  SNK_KEEP(g); SNK_DROP(a);
         k = g();  SNK_DROP(g); SNK_GC_WITH(k);
     }

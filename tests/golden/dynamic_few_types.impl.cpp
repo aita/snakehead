@@ -237,7 +237,7 @@ void poly(std::variant<Int, str> x)
         Any value_2;
         if (x.index() == 0) {
             Any tmp_10 = py::dyn::callmethod(site_upper_1, py::box(*std::get_if<0>(&x)), {});
-                    SNK_CHECK(84); SNK_GC_WITH(value_2, tmp_10);
+                    SNK_CHECK(84); SNK_GC_WITH(tmp_10);
             value_2 = tmp_10;
         } else {
             value_2 = py::box((*std::get_if<1>(&x)).upper());  SNK_GC_WITH(value_2);

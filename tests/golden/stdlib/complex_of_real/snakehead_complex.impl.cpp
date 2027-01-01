@@ -848,7 +848,7 @@ str _formatted(complex* z, str spec)
     Int value_1;
     if (py::small(j) > i) {
         Int tmp_3 = py::parse_int(spec.slice(i, j));
-                SNK_CHECK(380); SNK_GC_WITH(z, spec, i, fill, align, sign, flags, value_1, tmp_3);
+                SNK_CHECK(380); SNK_GC_WITH(z, spec, i, fill, align, sign, flags, tmp_3);
         value_1 = tmp_3;
     } else {
         value_1 = Int(0);

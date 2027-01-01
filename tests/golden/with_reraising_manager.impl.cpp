@@ -209,8 +209,7 @@ str a(std::variant<Int, str> x, std::int64_t n)
         if (x.index() == 1) {
             value_1 = "?";
         } else {
-            str tmp_1 = py::to_str(*std::get_if<0>(&x) + 1);
-                    SNK_CHECK(17); SNK_GC_WITH(value_1, tmp_1);
+            str tmp_1 = py::to_str(*std::get_if<0>(&x) + 1);  SNK_CHECK(17); SNK_GC_WITH(tmp_1);
             value_1 = tmp_1;
         }
         return value_1;

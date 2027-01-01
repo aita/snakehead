@@ -92,237 +92,237 @@ g 613
 637 461 def update(self, iterable=None, /, **kwds):
 646 462 """Like dict.update() but add counts instead of replacing them."""
 651 463 counts = self._snk_d if type(self) is Counter else self   # (a subclass may have a __setitem__ of its own)
-665 464 if iterable is not None:
-678 465 if isinstance(iterable, dict) and not self._snk_d:
-691 466 _fill(self._snk_d, iterable)   # (values that are no numbers too)
-703 467 elif isinstance(iterable, dict):
-714 468 for elem, count in iterable.items():
-725 469 counts[elem] = count + counts.get(elem, 0)
-733 471 if type(self) is Counter:
-737 472 for elem in iterable:
-742 473 _bump(counts, elem, 1)
-749 475 for elem in iterable:
-755 476 counts[elem] = counts.get(elem, 0) + 1
-770 477 if kwds:
-772 478 self.update(kwds)
-777 480 def subtract(self, iterable=None, /, **kwds):
-787 481 """Like dict.update() but subtracts counts instead of replacing them.
-792 485 counts = self._snk_d if type(self) is Counter else self   # (a subclass may have a __setitem__ of its own)
-804 486 if iterable is not None:
-811 487 if isinstance(iterable, dict):
-822 488 for elem, count in iterable.items():
-832 489 counts[elem] = counts.get(elem, 0) - count
-844 491 for elem in iterable:
-848 492 counts[elem] = counts.get(elem, 0) - 1
-862 493 for elem in kwds:
-866 494 counts[elem] = counts.get(elem, 0) - kwds[elem]
-874 493 for elem in kwds:
-879 496 def copy(self):
-884 498 return _new(type(self), self)
-892 500 def __copy__(self):
-897 501 return self.copy()
-902 503 def __repr__(self):
-907 504 if not self._snk_d:
-913 505 return f"{type(self).__name__}()"
-915 506 try:
-918 507 d = dict(self.most_common())   # dict() preserves the ordering returned by most_common()
-l 916 922
-923 509 d = self._snk_d                    # handle case where values are not orderable
-l 923 924
-926 510 return f"{type(self).__name__}({d!r})"
-932 512 def __eq__(self, other):
-938 513 "True if all counts agree. Missing counts are treated as zero."
-943 514 if not isinstance(other, Counter):
-946 515 return DictBase.__eq__(self, other)   # (as the dict they both are, which == then asks)
-954 516 for c in (self, other):
-963 517 for e in c._snk_d:
-970 518 if self[e] != other[e]:
-977 519 return False
-983 520 return True
-987 522 def __le__(self, other):
-992 523 "True if all counts in self are a subset of those in other."
-997 524 if not isinstance(other, Counter):
-999 525 return NotImplemented
-1007 526 for c in (self, other):
-1016 527 for e in c._snk_d:
-1023 528 if self[e] > other[e]:
-1030 529 return False
-1036 530 return True
-1041 532 def __lt__(self, other):
-1048 534 if not isinstance(other, Counter):
-1050 535 return NotImplemented
-1055 536 return self <= other and self != other
-1074 538 def __ge__(self, other):
-1078 540 if not isinstance(other, Counter):
-1080 541 return NotImplemented
-1085 542 return other <= self
-1095 544 def __gt__(self, other):
-1101 546 if not isinstance(other, Counter):
-1103 547 return NotImplemented
-1108 548 return other <= self and self != other
-1126 550 def __add__(self, other):
-1133 551 """Add counts from two counters."""
-1140 552 if not isinstance(other, Counter):
-1142 553 return NotImplemented
-1146 554 result = Counter()
-1154 555 for elem, count in self._snk_d.items():
-1164 556 newcount = count + other[elem]
-1170 557 if newcount > 0:
-1172 558 result[elem] = newcount
-1180 559 for elem, count in other._snk_held().items():
-1192 560 if elem not in self._snk_d and count > 0:
-1196 561 result[elem] = count
-1200 559 for elem, count in other._snk_held().items():
-1201 562 return result
-1205 564 def __sub__(self, other):
-1212 565 """Subtract count, but keep only results with positive counts."""
-1219 566 if not isinstance(other, Counter):
-1221 567 return NotImplemented
-1225 568 result = Counter()
-1233 569 for elem, count in self._snk_d.items():
-1243 570 newcount = count - other[elem]
-1249 571 if newcount > 0:
-1251 572 result[elem] = newcount
-1259 573 for elem, count in other._snk_held().items():
-1271 574 if elem not in self._snk_d and count < 0:
-1276 575 result[elem] = 0 - count
-1281 573 for elem, count in other._snk_held().items():
-1282 576 return result
-1286 578 def __or__(self, other):
-1292 579 """Union is the maximum of value in either of the input counters."""
-1300 580 if not isinstance(other, Counter):
-1302 581 return NotImplemented
-1306 582 result = Counter()
-1315 583 for elem, count in self._snk_d.items():
-1325 584 other_count = other[elem]
-1330 585 newcount = other_count if count < other_count else count
-1334 586 if newcount > 0:
-1336 587 result[elem] = newcount
-1344 588 for elem, count in other._snk_held().items():
-1356 589 if elem not in self._snk_d and count > 0:
-1360 590 result[elem] = count
-1364 588 for elem, count in other._snk_held().items():
-1365 591 return result
-1369 593 def __and__(self, other):
-1374 594 """Intersection is the minimum of corresponding counts."""
-1381 595 if not isinstance(other, Counter):
-1383 596 return NotImplemented
-1387 597 result = Counter()
-1396 598 for elem, count in self._snk_d.items():
-1406 599 other_count = other[elem]
-1411 600 newcount = count if count < other_count else other_count
-1415 601 if newcount > 0:
-1417 602 result[elem] = newcount
-1420 598 for elem, count in self._snk_d.items():
-1421 603 return result
-1425 605 def __pos__(self):
-1430 606 "Adds an empty counter, effectively stripping negative and zero counts"
-1436 607 result = Counter()
-1443 608 for elem, count in self._snk_d.items():
-1454 609 if count > 0:
-1456 610 result[elem] = count
-1459 608 for elem, count in self._snk_d.items():
-1460 611 return result
-1464 613 def __neg__(self):
-1469 614 """Subtracts from an empty counter.  Strips positive and zero counts,
-1475 617 result = Counter()
-1482 618 for elem, count in self._snk_d.items():
-1493 619 if count < 0:
-1496 620 result[elem] = 0 - count
-1500 618 for elem, count in self._snk_d.items():
-1501 621 return result
-1505 623 def _keep_positive(self):
-1510 624 """Internal method to strip elements with a negative or zero count"""
-1513 625 for elem in [e for e, count in self._snk_d.items() if not count > 0]:
-1532 626 del self._snk_d[elem]
-1535 627 return self
-1540 629 def __iadd__(self, other):
-1545 630 "Inplace add from another counter, keeping only positive counts."
-1551 631 for elem, count in other.items():
-1559 632 self[elem] += count
-1565 633 return self._keep_positive()
-1570 635 def __isub__(self, other):
-1575 636 "Inplace subtract counter, but keep only results with positive counts."
-1581 637 for elem, count in other.items():
-1589 638 self[elem] -= count
-1595 639 return self._keep_positive()
-1600 641 def __ior__(self, other):
-1605 642 "Inplace union is the maximum of value from either counter."
-1615 643 for elem, other_count in other.items():
-1623 644 count = self[elem]
-1626 645 if other_count > count:
-1628 646 self[elem] = other_count
-1633 647 return self._keep_positive()
-1638 649 def __iand__(self, other):
-1643 650 "Inplace intersection is the minimum of corresponding counts."
-1653 651 for elem, count in list(self._snk_d.items()):
-1663 652 other_count = other[elem]
-1666 653 if other_count < count:
-1668 654 self[elem] = other_count
-1673 655 return self._keep_positive()
-1682 21 def _bump(d: Any, key: Any, n: Any, /) -> None: ...
-1691 111 def _fill(d, other):
-1699 113 if isinstance(other, DictBase):
-1701 114 d.update(other._snk_held())
-1706 116 d.update(other)
-1711 119 def _new(cls, *args):
-1717 121 return cls(*args)
-1725 413 def _count_of(item):
-1740 414 return item[1]
-1749 0 
-1755 28 _nothing = _Nothing()   # (what no dict of the program's holds)
-1757 826 def update(self, other=(), /, **kwds):
-1763 0 
-g 1881
-g 1884
-g 1887
-g 1890
-g 1893
-g 1896
-g 1899
-g 1902
-g 1905
-g 1908
-g 1911
-g 1914
-g 1917
-g 1920
-g 1923
-g 1927
-g 1931
-g 1935
-g 1938
-g 1941
-g 1946
-g 1983
-g 1988
-g 1991
-g 1994
-g 1997
-g 2000
-g 2003
-g 2007
-g 2010
-g 2015
-g 2020
-g 2023
-g 2026
-g 2029
-g 2032
-g 2035
-g 2038
-g 2041
-g 2044
-g 2047
-g 2050
-g 2053
-g 2056
-g 2059
-g 2062
-g 2065
-g 2068
-g 2071
-g 2074
+664 464 if iterable is not None:
+677 465 if isinstance(iterable, dict) and not self._snk_d:
+690 466 _fill(self._snk_d, iterable)   # (values that are no numbers too)
+702 467 elif isinstance(iterable, dict):
+713 468 for elem, count in iterable.items():
+724 469 counts[elem] = count + counts.get(elem, 0)
+732 471 if type(self) is Counter:
+736 472 for elem in iterable:
+741 473 _bump(counts, elem, 1)
+748 475 for elem in iterable:
+754 476 counts[elem] = counts.get(elem, 0) + 1
+769 477 if kwds:
+771 478 self.update(kwds)
+776 480 def subtract(self, iterable=None, /, **kwds):
+786 481 """Like dict.update() but subtracts counts instead of replacing them.
+791 485 counts = self._snk_d if type(self) is Counter else self   # (a subclass may have a __setitem__ of its own)
+803 486 if iterable is not None:
+810 487 if isinstance(iterable, dict):
+821 488 for elem, count in iterable.items():
+831 489 counts[elem] = counts.get(elem, 0) - count
+843 491 for elem in iterable:
+847 492 counts[elem] = counts.get(elem, 0) - 1
+861 493 for elem in kwds:
+865 494 counts[elem] = counts.get(elem, 0) - kwds[elem]
+873 493 for elem in kwds:
+878 496 def copy(self):
+883 498 return _new(type(self), self)
+891 500 def __copy__(self):
+896 501 return self.copy()
+901 503 def __repr__(self):
+906 504 if not self._snk_d:
+912 505 return f"{type(self).__name__}()"
+914 506 try:
+917 507 d = dict(self.most_common())   # dict() preserves the ordering returned by most_common()
+l 915 921
+922 509 d = self._snk_d                    # handle case where values are not orderable
+l 922 923
+925 510 return f"{type(self).__name__}({d!r})"
+931 512 def __eq__(self, other):
+937 513 "True if all counts agree. Missing counts are treated as zero."
+942 514 if not isinstance(other, Counter):
+945 515 return DictBase.__eq__(self, other)   # (as the dict they both are, which == then asks)
+953 516 for c in (self, other):
+962 517 for e in c._snk_d:
+969 518 if self[e] != other[e]:
+976 519 return False
+982 520 return True
+986 522 def __le__(self, other):
+991 523 "True if all counts in self are a subset of those in other."
+996 524 if not isinstance(other, Counter):
+998 525 return NotImplemented
+1006 526 for c in (self, other):
+1015 527 for e in c._snk_d:
+1022 528 if self[e] > other[e]:
+1029 529 return False
+1035 530 return True
+1040 532 def __lt__(self, other):
+1047 534 if not isinstance(other, Counter):
+1049 535 return NotImplemented
+1054 536 return self <= other and self != other
+1073 538 def __ge__(self, other):
+1077 540 if not isinstance(other, Counter):
+1079 541 return NotImplemented
+1084 542 return other <= self
+1094 544 def __gt__(self, other):
+1100 546 if not isinstance(other, Counter):
+1102 547 return NotImplemented
+1107 548 return other <= self and self != other
+1125 550 def __add__(self, other):
+1132 551 """Add counts from two counters."""
+1139 552 if not isinstance(other, Counter):
+1141 553 return NotImplemented
+1145 554 result = Counter()
+1153 555 for elem, count in self._snk_d.items():
+1163 556 newcount = count + other[elem]
+1169 557 if newcount > 0:
+1171 558 result[elem] = newcount
+1179 559 for elem, count in other._snk_held().items():
+1191 560 if elem not in self._snk_d and count > 0:
+1195 561 result[elem] = count
+1199 559 for elem, count in other._snk_held().items():
+1200 562 return result
+1204 564 def __sub__(self, other):
+1211 565 """Subtract count, but keep only results with positive counts."""
+1218 566 if not isinstance(other, Counter):
+1220 567 return NotImplemented
+1224 568 result = Counter()
+1232 569 for elem, count in self._snk_d.items():
+1242 570 newcount = count - other[elem]
+1248 571 if newcount > 0:
+1250 572 result[elem] = newcount
+1258 573 for elem, count in other._snk_held().items():
+1270 574 if elem not in self._snk_d and count < 0:
+1275 575 result[elem] = 0 - count
+1280 573 for elem, count in other._snk_held().items():
+1281 576 return result
+1285 578 def __or__(self, other):
+1291 579 """Union is the maximum of value in either of the input counters."""
+1299 580 if not isinstance(other, Counter):
+1301 581 return NotImplemented
+1305 582 result = Counter()
+1314 583 for elem, count in self._snk_d.items():
+1324 584 other_count = other[elem]
+1329 585 newcount = other_count if count < other_count else count
+1333 586 if newcount > 0:
+1335 587 result[elem] = newcount
+1343 588 for elem, count in other._snk_held().items():
+1355 589 if elem not in self._snk_d and count > 0:
+1359 590 result[elem] = count
+1363 588 for elem, count in other._snk_held().items():
+1364 591 return result
+1368 593 def __and__(self, other):
+1373 594 """Intersection is the minimum of corresponding counts."""
+1380 595 if not isinstance(other, Counter):
+1382 596 return NotImplemented
+1386 597 result = Counter()
+1395 598 for elem, count in self._snk_d.items():
+1405 599 other_count = other[elem]
+1410 600 newcount = count if count < other_count else other_count
+1414 601 if newcount > 0:
+1416 602 result[elem] = newcount
+1419 598 for elem, count in self._snk_d.items():
+1420 603 return result
+1424 605 def __pos__(self):
+1429 606 "Adds an empty counter, effectively stripping negative and zero counts"
+1435 607 result = Counter()
+1442 608 for elem, count in self._snk_d.items():
+1453 609 if count > 0:
+1455 610 result[elem] = count
+1458 608 for elem, count in self._snk_d.items():
+1459 611 return result
+1463 613 def __neg__(self):
+1468 614 """Subtracts from an empty counter.  Strips positive and zero counts,
+1474 617 result = Counter()
+1481 618 for elem, count in self._snk_d.items():
+1492 619 if count < 0:
+1495 620 result[elem] = 0 - count
+1499 618 for elem, count in self._snk_d.items():
+1500 621 return result
+1504 623 def _keep_positive(self):
+1509 624 """Internal method to strip elements with a negative or zero count"""
+1512 625 for elem in [e for e, count in self._snk_d.items() if not count > 0]:
+1531 626 del self._snk_d[elem]
+1534 627 return self
+1539 629 def __iadd__(self, other):
+1544 630 "Inplace add from another counter, keeping only positive counts."
+1550 631 for elem, count in other.items():
+1558 632 self[elem] += count
+1564 633 return self._keep_positive()
+1569 635 def __isub__(self, other):
+1574 636 "Inplace subtract counter, but keep only results with positive counts."
+1580 637 for elem, count in other.items():
+1588 638 self[elem] -= count
+1594 639 return self._keep_positive()
+1599 641 def __ior__(self, other):
+1604 642 "Inplace union is the maximum of value from either counter."
+1614 643 for elem, other_count in other.items():
+1622 644 count = self[elem]
+1625 645 if other_count > count:
+1627 646 self[elem] = other_count
+1632 647 return self._keep_positive()
+1637 649 def __iand__(self, other):
+1642 650 "Inplace intersection is the minimum of corresponding counts."
+1652 651 for elem, count in list(self._snk_d.items()):
+1662 652 other_count = other[elem]
+1665 653 if other_count < count:
+1667 654 self[elem] = other_count
+1672 655 return self._keep_positive()
+1681 21 def _bump(d: Any, key: Any, n: Any, /) -> None: ...
+1690 111 def _fill(d, other):
+1698 113 if isinstance(other, DictBase):
+1700 114 d.update(other._snk_held())
+1705 116 d.update(other)
+1710 119 def _new(cls, *args):
+1716 121 return cls(*args)
+1724 413 def _count_of(item):
+1739 414 return item[1]
+1748 0 
+1754 28 _nothing = _Nothing()   # (what no dict of the program's holds)
+1756 826 def update(self, other=(), /, **kwds):
+1762 0 
+g 1880
+g 1883
+g 1886
+g 1889
+g 1892
+g 1895
+g 1898
+g 1901
+g 1904
+g 1907
+g 1910
+g 1913
+g 1916
+g 1919
+g 1922
+g 1926
+g 1930
+g 1934
+g 1937
+g 1940
+g 1945
+g 1982
+g 1987
+g 1990
+g 1993
+g 1996
+g 1999
+g 2002
+g 2006
+g 2009
+g 2014
+g 2019
+g 2022
+g 2025
+g 2028
+g 2031
+g 2034
+g 2037
+g 2040
+g 2043
+g 2046
+g 2049
+g 2052
+g 2055
+g 2058
+g 2061
+g 2064
+g 2067
+g 2070
+g 2073
 file _dyn_slice.cppm ../../stdlib/_dyn_slice.py
 file _dyn_slice.impl.cpp ../../stdlib/_dyn_slice.py
 29 0 

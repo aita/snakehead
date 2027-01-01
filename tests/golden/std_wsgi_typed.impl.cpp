@@ -140,10 +140,10 @@ list<bytes> app(dict<str, Any> environ_, fn<Any(str, list<std::pair<str, str>>)>
     if (and_1) {
         ::snk::io::BufferedReader* tmp_2 =
                 py::unbox_object<::snk::io::BufferedReader>(stream, nullptr);
-                SNK_CHECK(24); SNK_GC_WITH(value_1, tmp_2);
+                SNK_CHECK(24); SNK_GC_WITH(tmp_2);
         ::snk::io::BufferedReader* self_1 = tmp_2;  SNK_KEEP(self_1);
         str tmp_3 = py::dyn::to_str(size);  SNK_CHECK(24);
-        Int tmp_4 = py::parse_int(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(24); SNK_GC_WITH(value_1);
+        Int tmp_4 = py::parse_int(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK_GC(24);
         bytes read_1 = self_1->read(Optional<Int>{py::some, tmp_4});
                 SNK_DROP(self_1); SNK_CHECK(24);
         value_1 = read_1;

@@ -191,7 +191,7 @@ Int taken(list<Optional<Int>> xs)
     Optional<Int> x;  SNK_ROOTS(xs);
     // L71: while (x := xs.pop()) is None:
     //          pass
-    while (true) {  SNK_GC_WITH(x);
+    while (true) {  SNK_GC();
         x = xs.pop();  SNK_CHECK(71);
         if (!(x == none))
             break;  SNK_POLL(71);

@@ -383,7 +383,7 @@ Vec* Vec::operator-(std::variant<Point*, Vec*> o)
             value_2 = py::box((*std::get_if<0>(&o))->is_point());  SNK_GC_WITH(value_2);
         } else {
             Any tmp_1 = py::dyn::callmethod(site_is_point_1, py::box(*std::get_if<1>(&o)), {});
-                    SNK_CHECK(13); SNK_GC_WITH(value_2, tmp_1);
+                    SNK_CHECK(13); SNK_GC_WITH(tmp_1);
             value_2 = tmp_1;
         }
         bool tmp_2 = py::dyn::truth(value_2);  SNK_CHECK(13);
@@ -661,7 +661,7 @@ SNK_SMALL str kind(std::variant<Point*, Vec*> a)
         value_1 = py::box((*std::get_if<0>(&a))->is_point());  SNK_GC_WITH(value_1);
     } else {
         Any tmp_1 = py::dyn::callmethod(site_is_point_1, py::box(*std::get_if<1>(&a)), {});
-                SNK_CHECK(74); SNK_GC_WITH(value_1, tmp_1);
+                SNK_CHECK(74); SNK_GC_WITH(tmp_1);
         value_1 = tmp_1;
     }
             SNK_DROP(a);

@@ -547,7 +547,7 @@ void main()
     }
     list<::snk::threading::Thread*> threads = comp;  SNK_KEEP(threads); SNK_DROP(comp);
     ::snk::threading::Thread* t = nullptr;
-    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_GC_WITH(t, t_item_1);
+    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_GC_WITH(t_item_1);
         t = t_item_1;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 86);
         t->start();  SNK_CHECK(87);
@@ -565,25 +565,23 @@ void main()
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1); SNK_GC_WITH(t);
+                SNK_KEEP(_range_1); SNK_GC();
         Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {
-                    SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_WITH(t);
-            SNK_REQUIRE(SNK_POLLED_WITH(t), 90);
+                    SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(90);
             py::load_global(threads_lent::GO)->wait(Optional<double>{py::nothing});  SNK_CHECK(91);
         }
-                SNK_GC_WITH(t);
+                SNK_GC();
     } else {
-        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_WITH(t);
-            SNK_REQUIRE(SNK_POLLED_WITH(t), 90);
+        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(90);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
-            for (; _ < _end_1; _++) {  SNK_GC_WITH(t);
+            for (; _ < _end_1; _++) {  SNK_GC();
                 py::load_global(threads_lent::GO)->wait(Optional<double>{py::nothing});
                         SNK_CHECK(91);
             }
         }
     }
-    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_GC_WITH(t, t_item_2);
+    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_GC_WITH(t_item_2);
         t = t_item_2;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 92);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(93);

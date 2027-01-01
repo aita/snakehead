@@ -131,7 +131,7 @@ void main()
     Int a = unpacked47;
     auto held = unpacked47_2;  SNK_KEEP(held);
     auto& [s, f] = held;
-    py::print(a, s, f);  SNK_CHECK(48); SNK_GC_WITH(a);
+    py::print(a, s, f);  SNK_CHECK_GC(48);
     Int unpacked49 = 2;
     std::pair<Int, std::pair<Int, double>> unpacked49_2 =
             std::pair<Int, std::pair<Int, double>>{3, std::pair<Int, double>{4, 0.25}};

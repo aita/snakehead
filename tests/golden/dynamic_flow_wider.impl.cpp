@@ -181,7 +181,7 @@ SNK_SMALL Any Told::snk_u_ZuZuiadd_Zu(Any o)
     if (tmp_1) {
         value_1 = py::box(1.5);  SNK_GC_WITH(value_1);
     } else {
-        Any tmp_2 = py::box(this);  SNK_CHECK(46); SNK_GC_WITH(value_1, tmp_2);
+        Any tmp_2 = py::box(this);  SNK_CHECK(46); SNK_GC_WITH(tmp_2);
         value_1 = tmp_2;
     }
     return value_1;

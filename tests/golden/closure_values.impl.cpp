@@ -373,8 +373,7 @@ Int go_closure_18::operator()(Int n)
     if (n == 0) {
         value_1 = Int(0);
     } else {  SNK_ROOTS(n);
-        Int result_1 = go->value(n - 1);
-                SNK_DROP(n); SNK_CHECK(145); SNK_GC_WITH(value_1, result_1);
+        Int result_1 = go->value(n - 1);  SNK_DROP(n); SNK_CHECK(145); SNK_GC_WITH(result_1);
         value_1 = 1 + result_1;
     }
     return value_1;
@@ -389,8 +388,7 @@ Int go_closure_19::operator()(Int n)
     if (n == 0) {
         value_1 = Int(0);
     } else {  SNK_ROOTS(n);
-        Int result_1 = go->value(n - 1);
-                SNK_DROP(n); SNK_CHECK(148); SNK_GC_WITH(value_1, result_1);
+        Int result_1 = go->value(n - 1);  SNK_DROP(n); SNK_CHECK(148); SNK_GC_WITH(result_1);
         value_1 = 2 + result_1;
     }
     return value_1;

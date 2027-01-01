@@ -176,7 +176,7 @@ Int g_closure_2::operator()()
     bool is_set_fmt = false;
     {
         auto held = list<Int>{1, 2};
-        for (Int fmt_item_1 : held) {  SNK_GC_WITH(fmt, held, fmt_item_1);
+        for (Int fmt_item_1 : held) {  SNK_GC_WITH(held, fmt_item_1);
             fmt = fmt_item_1;  SNK_POLL(25);
             is_set_fmt = true;
         }

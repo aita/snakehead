@@ -79,7 +79,7 @@ str g(Int x)
         if (k == 3) {
             matched = true;
             // L13: return f"three {k} {x}"
-            str value_3 = py::format("three ", k, " ", x);  SNK_CHECK(13); SNK_GC_WITH(x, value_3);
+            str value_3 = py::format("three ", k, " ", x);  SNK_CHECK(13); SNK_GC_WITH(value_3);
             return value_3;
         }
         if (!matched) {
@@ -134,7 +134,7 @@ void comps(list<Int> xs)
     Int n = 0;
     // L28: print([(n := v) + n for v in xs], n)
     list<Int> comp = list<Int>::with_room(py::room_of(xs));
-    for (Int v : xs) {  SNK_GC_WITH(xs, x, n, comp, v); SNK_POLL(28);
+    for (Int v : xs) {  SNK_GC_WITH(xs, x, comp, v); SNK_POLL(28);
         n = v;
         comp.append(n + n);
     }
@@ -313,7 +313,7 @@ void texts()
             py::int_constant<std::int64_t{9223372036854775807}>());  SNK_GC_WITH(xs, snk_u);
     list<Int> held_read89_32 = xs;
     list<Int> tmp_9 = held_read89_32.slice(0,
-            py::int_constant<std::int64_t{9223372036854775807}>());  SNK_GC_WITH(xs, snk_u, tmp_9);
+            py::int_constant<std::int64_t{9223372036854775807}>());  SNK_GC_WITH(snk_u, tmp_9);
     xs = list<Int>::to_fill();
     list<Int> snk_u_1 = tmp_9 + xs + xs;  SNK_GC_WITH(snk_u, snk_u_1);
     py::print(snk_u, snk_u_1);  SNK_CHECK_GC(89);

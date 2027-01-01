@@ -215,7 +215,7 @@ str loop_else(list<Int> xs, std::int64_t want)
     }
     if (!broke100_4) {
         // L104: return f"no {it}"
-        str value_1 = py::format("no ", it);  SNK_CHECK(104); SNK_GC_WITH(it, got, value_1);
+        str value_1 = py::format("no ", it);  SNK_CHECK(104); SNK_GC_WITH(value_1);
         return value_1;
     }
     // L105: return f"yes {it} {got}"

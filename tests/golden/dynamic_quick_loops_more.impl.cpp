@@ -122,7 +122,7 @@ void step(Rows* a, Int ii, Int j, Int n)
     std::int64_t jj_quick_1 = 0;
     std::int64_t jj_stop_1 = 0;
     if (py::quick_int(jj_from_1, jj_quick_1) && py::quick_int(jj_to_1, jj_stop_1)) {
-        for (; jj_quick_1 < jj_stop_1; ) {  SNK_GC_WITH(a, ii, j, jj_from_1, jj_to_1); SNK_POLL(25);
+        for (; jj_quick_1 < jj_stop_1; ) {  SNK_GC_WITH(a, ii, j, jj_to_1); SNK_POLL(25);
             std::int64_t ii_4 = 0;
             if (!py::quick_int(ii, ii_4))
                 break;
@@ -189,7 +189,7 @@ double dot(py::array<double> x, py::array<Int> col, py::array<double> val, Int l
         std::int64_t i_quick_1 = 0;
         std::int64_t i_stop_1 = 0;
         if (py::quick_int(i_from_1, i_quick_1) && py::quick_int(i_to_1, i_stop_1)) {
-            for (; i_quick_1 < i_stop_1; ) {  SNK_GC_WITH(i_from_1, i_to_1); SNK_POLL(32);
+            for (; i_quick_1 < i_stop_1; ) {  SNK_GC_WITH(i_to_1); SNK_POLL(32);
                 double* items_1 = nullptr;
                 std::int64_t items_len_1 = 0;
                 if (!py::quick_items(x, items_1, items_len_1))
@@ -202,7 +202,7 @@ double dot(py::array<double> x, py::array<Int> col, py::array<double> val, Int l
                 if (!py::quick_items(val, items_2, items_len_2))
                     break;  SNK_KEEP(val);
                 const std::int64_t i_end_1 = py::range_block_end(i_quick_1, i_stop_1, 1);
-                for (; i_quick_1 < i_end_1; i_quick_1++) {  SNK_GC_WITH(i_from_1, i_to_1);
+                for (; i_quick_1 < i_end_1; i_quick_1++) {  SNK_GC_WITH(i_to_1);
                     if (!py::quick_inside(i_quick_1, ints_1.size))
                         break;
                     const std::int64_t at_1 = py::quick_int_item(ints_1, i_quick_1);

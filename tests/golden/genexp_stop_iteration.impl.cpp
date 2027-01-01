@@ -314,7 +314,7 @@ Int none_raised(list<Int> xs)
     // L61: return next((x for x in xs if big(x)), 0)
     list<Int> comp = list<Int>::to_fill();
     for (Int x : xs) {  SNK_POLL(61);
-        if (genexp_stop_iteration::big(x)) {  SNK_GC_WITH(xs, comp, x);
+        if (genexp_stop_iteration::big(x)) {  SNK_GC_WITH(comp, x);
             comp.append(x);
             break;
         }
@@ -335,7 +335,7 @@ double half(list<double> xs, std::int64_t n)
     std::int64_t part_default = n;
     list<double> comp = list<double>::to_fill();
     for (double x : xs) {  SNK_POLL(65);
-        if (x > 1) {  SNK_GC_WITH(xs, comp);
+        if (x > 1) {  SNK_GC_WITH(comp);
             comp.append(x);
             break;
         }

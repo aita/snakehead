@@ -170,7 +170,7 @@ Int _decorated_every(std::int64_t n)
         value_1 = py::small(n);
     } else {
         Int cached_every_1 = threads_cache::snk_h_cached_every(2, n - 1);
-                SNK_CHECK(15); SNK_GC_WITH(value_1, cached_every_1);
+                SNK_CHECK(15); SNK_GC_WITH(cached_every_1);
         value_1 = cached_every_1 + py::small(n);
     }
     return value_1;
@@ -384,12 +384,12 @@ void main()
     }
     list<::snk::threading::Thread*> ts = comp;  SNK_KEEP(ts); SNK_DROP(comp);
     ::snk::threading::Thread* t = nullptr;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t, t_item_1);
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t_item_1);
         t = t_item_1;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 45);
         t->start();  SNK_CHECK(46);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t, t_item_2);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t_item_2);
         t = t_item_2;
         SNK_REQUIRE(SNK_POLLED_WITH(t), 47);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(48);

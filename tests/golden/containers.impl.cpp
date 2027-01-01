@@ -46,8 +46,8 @@ void main()
             SNK_KEEP(counts); SNK_CHECK(16);
     Int n;
     {
-        auto&& held = counts.items();  SNK_KEEP(held); SNK_GC_WITH(n);
-        for (std::pair<str, Int> item17_8 : held) {  SNK_GC_WITH(n, item17_8); SNK_POLL(17);
+        auto&& held = counts.items();  SNK_KEEP(held); SNK_GC();
+        for (std::pair<str, Int> item17_8 : held) {  SNK_GC_WITH(item17_8); SNK_POLL(17);
             // L17: for word, n in counts.items():
             std::pair<str, Int> values_1 = item17_8;
             str word = values_1.first;
@@ -60,14 +60,14 @@ void main()
     Int item_1{};
     SNK_REQUIRE(counts.item("b", item_1), 19);  SNK_KEEP(item_1);
     py::print(snk_u, item_1, counts.get("z", 0), counts.contains("a"), !counts.contains("z"));
-            SNK_CHECK(19); SNK_GC_WITH(n);
-    py::print(counts);  SNK_CHECK(20); SNK_GC_WITH(n);
+            SNK_CHECK_GC(19);
+    py::print(counts);  SNK_CHECK_GC(20);
     Int total = 0;  SNK_KEEP(total);
     {
-        auto held_2 = counts.values();  SNK_GC_WITH(n, held_2);
+        auto held_2 = counts.values();  SNK_GC_WITH(held_2);
         for (Int n_item_1 : held_2) {
             n = n_item_1;  SNK_POLL(22);
-            total += n;  SNK_KEEP(total); SNK_GC_BIG_WITH(total, n, held_2);
+            total += n;  SNK_KEEP(total); SNK_GC_BIG_WITH(total, held_2);
         }
     }
     for (str k : counts) {  SNK_POLL(24);

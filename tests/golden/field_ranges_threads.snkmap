@@ -111,9 +111,9 @@ f 39 97 14 run
 110 24 s = Shared()
 112 25 ts = [Thread(target=s.run, args=(200,)) for _ in range(3)]
 130 26 for t in ts:
-140 27 t.start()
-145 28 for t in ts:
-155 29 t.join()
-160 30 print(s.clamped, s.masked, s.fixed, s.fixed + 1, s.turns)
-f 101 165 1 <module>
-169 3 from threading import Lock, Thread
+139 27 t.start()
+144 28 for t in ts:
+153 29 t.join()
+158 30 print(s.clamped, s.masked, s.fixed, s.fixed + 1, s.turns)
+f 101 163 1 <module>
+167 3 from threading import Lock, Thread

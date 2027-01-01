@@ -127,7 +127,7 @@ void read(Data* d)
         Node* node = nullptr;
         {
             auto held = py::load(d->nodes);  SNK_KEEP(held);
-            for (Node* node_item_1 : held) {  SNK_GC_WITH(node, node_item_1);
+            for (Node* node_item_1 : held) {  SNK_GC_WITH(node_item_1);
                 node = node_item_1;
                 SNK_REQUIRE(SNK_POLLED_WITH(node), 53);
                 threads_republish::look(node);  SNK_CHECK(54);
@@ -136,19 +136,17 @@ void read(Data* d)
         {
             auto held_2 = py::load(d->maybe);  SNK_KEEP(held_2);
             for (Node* maybe : held_2) {
-                SNK_REQUIRE(SNK_POLLED_WITH(node, maybe), 55);
-                if (maybe != none) {  SNK_GC_WITH(node, maybe);
+                SNK_REQUIRE(SNK_POLLED_WITH(maybe), 55);
+                if (maybe != none) {  SNK_GC_WITH(maybe);
                     threads_republish::look(maybe);  SNK_CHECK(57);
                 }
             }
         }
         {
             auto held_3 = py::load(d->groups);  SNK_KEEP(held_3);
-            for (list<Node*> group : held_3) {  SNK_KEEP(group); SNK_GC_WITH(node);
-                SNK_REQUIRE(SNK_POLLED_WITH(node), 58);
+            for (list<Node*> group : held_3) {  SNK_KEEP(group); SNK_GC_POLL(58);
                 py::ListNote group_own_1 = group.look();
-                for (Node* node_item_2 : group.each_asked(group_own_1)) {
-                            SNK_GC_WITH(node, node_item_2);
+                for (Node* node_item_2 : group.each_asked(group_own_1)) {  SNK_GC_WITH(node_item_2);
                     node = node_item_2;
                     SNK_REQUIRE(SNK_POLLED_WITH(node), 59);
                     threads_republish::look(node);  SNK_CHECK(60);

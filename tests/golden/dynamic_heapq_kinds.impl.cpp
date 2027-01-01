@@ -230,8 +230,7 @@ Any lambda_closure_3::operator()(Any n)
     if (tmp_2) {
         value_1 = n;
     } else {
-        Any tmp_3 = py::dyn::truediv(n, py::box(Int(2)));
-                SNK_CHECK(59); SNK_GC_WITH(value_1, tmp_3);
+        Any tmp_3 = py::dyn::truediv(n, py::box(Int(2)));  SNK_CHECK(59); SNK_GC_WITH(tmp_3);
         value_1 = tmp_3;
     }
     return value_1;
@@ -295,8 +294,7 @@ Any lambda_closure_8::operator()(Any n)
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
-                return py::bigint::constant_int(k); }())));
-                SNK_CHECK(64); SNK_GC_WITH(value_1, tmp_3);
+                return py::bigint::constant_int(k); }())));  SNK_CHECK(64); SNK_GC_WITH(tmp_3);
         value_1 = tmp_3;
     } else {
         value_1 = n;
@@ -382,8 +380,7 @@ Any lambda_closure_16::operator()(Any n)
     if (tmp_2) {
         value_1 = n;
     } else {
-        Any tmp_3 = py::dyn::truediv(n, py::box(Int(2)));
-                SNK_CHECK(59); SNK_GC_WITH(value_1, tmp_3);
+        Any tmp_3 = py::dyn::truediv(n, py::box(Int(2)));  SNK_CHECK(59); SNK_GC_WITH(tmp_3);
         value_1 = tmp_3;
     }
     return value_1;
@@ -447,8 +444,7 @@ Any lambda_closure_21::operator()(Any n)
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
-                return py::bigint::constant_int(k); }())));
-                SNK_CHECK(64); SNK_GC_WITH(value_1, tmp_3);
+                return py::bigint::constant_int(k); }())));  SNK_CHECK(64); SNK_GC_WITH(tmp_3);
         value_1 = tmp_3;
     } else {
         value_1 = n;
@@ -513,7 +509,7 @@ Any lambda_closure_26::operator()()
     Any value_1;
     if (tmp_1 == 11) {
         SNK_REQUIRE(py::var_is_set(dynamic_heapq_kinds::snk_h_set_h, py::FaultKind::NameError,
-                "name 'h' is not defined"), 88);  SNK_GC_WITH(value_1);
+                "name 'h' is not defined"), 88);  SNK_GC();
         Any tmp_2 = py::dyn::callmethod(site_pop_1, dynamic_heapq_kinds::h, {});  SNK_CHECK(88);
         value_1 = tmp_2;
     } else {

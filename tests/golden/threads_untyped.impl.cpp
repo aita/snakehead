@@ -332,8 +332,7 @@ void snk_h_top()
     ::snk::threading::Thread* t_value = nullptr;
     {
         auto held = py::load_global(threads_untyped::ts);  SNK_KEEP(held);
-        for (::snk::threading::Thread* t_value_item_1 : held) {
-                    SNK_GC_WITH(t_value, t_value_item_1);
+        for (::snk::threading::Thread* t_value_item_1 : held) {  SNK_GC_WITH(t_value_item_1);
             t_value = t_value_item_1;
             SNK_REQUIRE(SNK_POLLED_WITH(t_value), 60);
             py::store_global(threads_untyped::t,
@@ -346,8 +345,7 @@ void snk_h_top()
     }
     {
         auto held_2 = py::load_global(threads_untyped::ts);  SNK_KEEP(held_2);
-        for (::snk::threading::Thread* t_value_item_2 : held_2) {
-                    SNK_GC_WITH(t_value, t_value_item_2);
+        for (::snk::threading::Thread* t_value_item_2 : held_2) {  SNK_GC_WITH(t_value_item_2);
             t_value = t_value_item_2;
             SNK_REQUIRE(SNK_POLLED_WITH(t_value), 62);
             py::store_global(threads_untyped::t,

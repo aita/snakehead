@@ -205,7 +205,7 @@ SNK_SMALL str Scale::snk_u_ZuZuradd_Zu(std::variant<Date*, double> d)
     str value_1;
     if (d.index() == 0) {  SNK_ROOTS(d);
         str tmp_1 = str(repr_text(*std::get_if<0>(&d)));
-                SNK_DROP(d); SNK_CHECK(68); SNK_GC_WITH(value_1, tmp_1);
+                SNK_DROP(d); SNK_CHECK(68); SNK_GC_WITH(tmp_1);
         value_1 = tmp_1;
     } else {  SNK_ROOTS(d);
         value_1 = py::to_str(*std::get_if<1>(&d));  SNK_DROP(d); SNK_GC_WITH(value_1);

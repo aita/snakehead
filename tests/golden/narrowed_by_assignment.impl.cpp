@@ -72,7 +72,7 @@ std::int64_t h(Node* n)
     py::stack<Node> node_obj;  SNK_ROOTS((py::stack<Node>) node_obj);
     while (n != none) {  SNK_POLL(32);
         n = n->nxt;
-        if (n == none) {  SNK_GC_WITH(n); SNK_KEEP(node_obj);
+        if (n == none) {  SNK_GC(); SNK_KEEP(node_obj);
             n = py::init_rooted(node_obj.make(), 9, nullptr);  SNK_CHECK(35);
             return n->k;
         }

@@ -77,7 +77,7 @@ void show(Exception* e)
                 str _repr_1 = py::narrowed_cast<Bad, Exception>(e)->repr_();  SNK_CHECK(25);
                 value_3 = _repr_1;
             } else {
-                str tmp_2 = py::exception_own_repr(e);  SNK_CHECK(25); SNK_GC_WITH(value_3, tmp_2);
+                str tmp_2 = py::exception_own_repr(e);  SNK_CHECK(25); SNK_GC_WITH(tmp_2);
                 value_3 = tmp_2;
             }
             value_2 = value_3;  SNK_KEEP(value_2);

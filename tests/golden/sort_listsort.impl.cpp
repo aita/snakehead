@@ -479,9 +479,9 @@ void heapq_cases()
             Int next_1 = g->next();
             std::int64_t size = 2 + (next_1 % 90).value();
             list<double> zs = list<double>::to_fill();  SNK_KEEP(zs);
-            for (std::int64_t _i_1 = 0; _i_1 < size; ) {  SNK_GC_WITH(_); SNK_POLL(138);
+            for (std::int64_t _i_1 = 0; _i_1 < size; ) {  SNK_GC_POLL(138);
                 const std::int64_t _i_1_end_1 = py::range_block_end(_i_1, size, 1);
-                for (; _i_1 < _i_1_end_1; _i_1++) {  SNK_GC_WITH(_);
+                for (; _i_1 < _i_1_end_1; _i_1++) {  SNK_GC();
                     _ = _i_1;
                     // L139: zs.append(float("nan") if g.next() % 10 == 0 else float(g.next() % 7))
                     Int next_2 = g->next();

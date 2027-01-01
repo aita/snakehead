@@ -455,29 +455,29 @@ f 418 441 145 <lambda>
 528 152 alias = BOX.raw
 529 153 top = RAW
 532 154 ts = [Thread(target=grow, args=(BOX, 1000)) for _ in range(3)] + [Thread(target=grow_global, args=(1000,)) for _ in range(3)]
-562 155 for t in ts:
-565 156 t.start()
-567 157 for t in ts:
-570 158 t.join()
-572 159 print(len(BOX.raw), len(alias), len(RAW), len(top))
-576 161 keys = [Key(1) for _ in range(300)]
-590 162 HELD.append({k: Value([]) for k in keys[:1]})
-597 163 shared: list[list[Key]] = [keys]
-598 164 ts = [Thread(target=take_out, args=(shared[0], 100)) for _ in range(3)]
-615 165 for t in ts:
-618 166 t.start()
-620 167 for t in ts:
-623 168 t.join()
-627 169 print(len(keys))
-f 445 629 131 main
-632 1 """One operation is one question (SPEC.md 5.3 T7): the runtime's functions that need a container's length
-637 5 import math
-640 38 BOX = Box()
-642 39 RAW = bytearray()
-643 40 LOCK = threading.Lock()
-646 41 SHARES: list[dict[Key, Value]] = []
-648 42 HELD: list[dict[Key, Value]] = []
-f 633 650 1 <module>
-654 1 """One operation is one question (SPEC.md 5.3 T7): the runtime's functions that need a container's length
-671 131 def main() -> None:
-676 173 main()
+560 155 for t in ts:
+563 156 t.start()
+565 157 for t in ts:
+568 158 t.join()
+570 159 print(len(BOX.raw), len(alias), len(RAW), len(top))
+574 161 keys = [Key(1) for _ in range(300)]
+588 162 HELD.append({k: Value([]) for k in keys[:1]})
+595 163 shared: list[list[Key]] = [keys]
+596 164 ts = [Thread(target=take_out, args=(shared[0], 100)) for _ in range(3)]
+612 165 for t in ts:
+615 166 t.start()
+617 167 for t in ts:
+620 168 t.join()
+624 169 print(len(keys))
+f 445 626 131 main
+629 1 """One operation is one question (SPEC.md 5.3 T7): the runtime's functions that need a container's length
+634 5 import math
+637 38 BOX = Box()
+639 39 RAW = bytearray()
+640 40 LOCK = threading.Lock()
+643 41 SHARES: list[dict[Key, Value]] = []
+645 42 HELD: list[dict[Key, Value]] = []
+f 630 647 1 <module>
+651 1 """One operation is one question (SPEC.md 5.3 T7): the runtime's functions that need a container's length
+668 131 def main() -> None:
+673 173 main()

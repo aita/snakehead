@@ -169,16 +169,15 @@ Int move_items(std::int64_t rounds)
     }
     list<Node*> x = py::unset<list<Node*>>();
     list<Node*> y = py::unset<list<Node*>>();  SNK_KEEP(y);
-    Node* held = nullptr;
-    Node* kept = nullptr;
-    Node* in_table = nullptr;
+    Node* held;
+    Node* kept;
+    Node* in_table;
     // ints within these bounds: the loop in 64 bits; any other: the loop as written
     if (py::within<61>(rounds)) {
         std::int64_t rounds_2 = rounds;
-        for (std::int64_t r_2 = 0; r_2 < rounds_2; ) {
-                    SNK_GC_WITH(x, held, kept, in_table); SNK_POLL(70);
+        for (std::int64_t r_2 = 0; r_2 < rounds_2; ) {  SNK_GC_POLL(70);
             const std::int64_t r_end_1_2 = py::range_block_end(r_2, rounds_2, 1);
-            for (; r_2 < r_end_1_2; r_2++) {  SNK_GC_WITH(x, held, kept, in_table);
+            for (; r_2 < r_end_1_2; r_2++) {  SNK_GC();
                 // L71: x, y = lists[r % 8], lists[(r * 3 + 1) % 8]
                 std::pair<list<Node*>, list<Node*>> values_1 =
                         std::pair<list<Node*>, list<Node*>>{lists.unchecked(py::mod64(r_2, 8)),
@@ -210,10 +209,9 @@ Int move_items(std::int64_t rounds)
             }
         }
     } else {
-        for (std::int64_t r = 0; r < rounds; ) {
-                    SNK_GC_WITH(x, held, kept, in_table); SNK_POLL(70);
+        for (std::int64_t r = 0; r < rounds; ) {  SNK_GC_POLL(70);
             const std::int64_t r_end_1 = py::range_block_end(r, rounds, 1);
-            for (; r < r_end_1; r++) {  SNK_GC_WITH(x, held, kept, in_table);
+            for (; r < r_end_1; r++) {  SNK_GC();
                 // L71: x, y = lists[r % 8], lists[(r * 3 + 1) % 8]
                 std::pair<list<Node*>, list<Node*>> values_2 =
                         std::pair<list<Node*>, list<Node*>>{lists.unchecked(py::mod64(r, 8)),

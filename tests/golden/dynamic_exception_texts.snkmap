@@ -36,29 +36,29 @@ f 294 313 4 show
 f 316 335 4 show
 337 4 def show(e):
 343 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
-f 338 418 4 show
-420 4 def show(e):
-428 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
-f 421 440 4 show
-442 4 def show(e):
-450 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
-f 443 462 4 show
-464 4 def show(e):
-472 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
-f 465 484 4 show
-486 4 def show(e):
-494 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
-f 487 506 4 show
-508 4 def show(e):
-516 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
-f 509 528 4 show
-530 4 def show(e):
-538 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
-f 531 550 4 show
-556 36 t(lambda: {}["z"])
-564 37 t(lambda: int("x"))
-588 38 t(lambda: [][1])
-596 39 t(lambda: 1 / 0)
+f 338 415 4 show
+417 4 def show(e):
+425 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 418 437 4 show
+439 4 def show(e):
+447 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 440 459 4 show
+461 4 def show(e):
+469 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 462 481 4 show
+483 4 def show(e):
+491 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 484 503 4 show
+505 4 def show(e):
+513 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 506 525 4 show
+527 4 def show(e):
+535 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+f 528 547 4 show
+553 36 t(lambda: {}["z"])
+561 37 t(lambda: int("x"))
+585 38 t(lambda: [][1])
+593 39 t(lambda: 1 / 0)
 file dynamic_exception_texts.impl.cpp dynamic_exception_texts.py
 26 9 def __str__(self): return "mine!"
 32 13 def __init__(self, a, b): super().__init__(a, b); self.a = a

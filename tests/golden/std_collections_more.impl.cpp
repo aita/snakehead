@@ -395,7 +395,7 @@ void main()
     object100_4->_shown = py::stored<str>(object100_4, shown_text);
     // L101: print(d)
     str _str_6 = d->str_();  SNK_KEEP(_str_6); SNK_CHECK(101);
-    py::print(_str_6);  SNK_CHECK(101); SNK_GC_WITH(shown_text);
+    py::print(_str_6);  SNK_CHECK_GC(101);
     fn<Int()> value102_24 = lambda_closure_3{};  SNK_KEEP(value102_24);
     shown_text = "<class 'int'>";
     ::snk::collections::defaultdict<str, Int>* object102_4 = d;  SNK_KEEP(object102_4);
@@ -403,15 +403,13 @@ void main()
     object102_4->_shown = py::stored<str>(object102_4, shown_text);
     // L103: print(d, d["new"])
     Int print_arg1_5 = d->snk_u_ZuZugetitem_Zu("new");  SNK_KEEP(print_arg1_5); SNK_CHECK(103);
-    py::print(py::text_of(d), print_arg1_5);
-            SNK_CHECK(103); SNK_GC_WITH(shown_text); SNK_KEEP(defaultdict_obj_2);
+    py::print(py::text_of(d), print_arg1_5);  SNK_CHECK_GC(103); SNK_KEEP(defaultdict_obj_2);
     ::snk::collections::defaultdict<str, Int>* other =
             py::init_rooted(defaultdict_obj_2.make(), d->default_factory, nullptr,
-            Optional<dict<str, Int>>{py::nothing}, d->_shown);
-            SNK_CHECK(104); SNK_GC_WITH(shown_text);
+            Optional<dict<str, Int>>{py::nothing}, d->_shown);  SNK_CHECK_GC(104);
     // L105: print(other)
     str _str_7 = other->str_();  SNK_KEEP(_str_7); SNK_CHECK(105);
-    py::print(_str_7);  SNK_CHECK(105); SNK_GC_WITH(shown_text);
+    py::print(_str_7);  SNK_CHECK_GC(105);
     fn<Int()> value106_24 = std_collections_more::one;  SNK_KEEP(value106_24);
     shown_text = "<function>";
     ::snk::collections::defaultdict<str, Int>* object106_4 = d;  SNK_KEEP(object106_4);
@@ -420,7 +418,7 @@ void main()
     fn<Int()> made = d->default_factory;  SNK_KEEP(made);
     // L108: print(made is None, d["newer"])
     Int _getitem_1 = d->snk_u_ZuZugetitem_Zu("newer");  SNK_KEEP(_getitem_1); SNK_CHECK(108);
-    py::print(made == none, _getitem_1);  SNK_CHECK(108); SNK_GC_WITH(shown_text);
+    py::print(made == none, _getitem_1);  SNK_CHECK_GC(108);
     fn<Int()> value109_24 = other->default_factory;
     shown_text = other->_shown;
     ::snk::collections::defaultdict<str, Int>* object109_4 = d;

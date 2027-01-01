@@ -321,7 +321,7 @@ Int C::_decorated_decorators_methods_1_C_fact(Int n)
     if (n <= 1) {
         value_1 = Int(1);
     } else {  SNK_ROOTS(this, n);
-        Int fact_1 = fact(n - 1);  SNK_CHECK(77); SNK_GC_WITH(value_1, fact_1);
+        Int fact_1 = fact(n - 1);  SNK_CHECK(77); SNK_GC_WITH(fact_1);
         value_1 = n * fact_1;
     }
     return value_1;

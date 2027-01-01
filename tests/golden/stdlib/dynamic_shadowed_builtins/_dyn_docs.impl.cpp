@@ -148,10 +148,9 @@ Any doc_of(Any x)
     }
             SNK_GC_WITH(value_1);
     if (!quick_1) {
-        Any tmp_12 = py::dyn::getitem(docs, py::box(Int(0)));
-                SNK_KEEP(tmp_12); SNK_CHECK(38); SNK_GC_WITH(value_1);
+        Any tmp_12 = py::dyn::getitem(docs, py::box(Int(0)));  SNK_KEEP(tmp_12); SNK_CHECK_GC(38);
         Any tmp_13 = py::dyn::getitem(tmp_12, py::box(Int(1)));
-                SNK_DROP(tmp_12); SNK_CHECK(38); SNK_GC_WITH(value_1, tmp_13);
+                SNK_DROP(tmp_12); SNK_CHECK(38); SNK_GC_WITH(tmp_13);
         value_1 = tmp_13;  SNK_CHECK(38);
     }
     doc = value_1;  SNK_KEEP(doc);

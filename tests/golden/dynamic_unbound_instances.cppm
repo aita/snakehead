@@ -58,7 +58,7 @@ template <> inline Any last<Int>(list<Int> xs)
     Any result = {};
     bool returning = false;
     Any found = py::dyn::unbound();
-    for (Int x : xs) {  SNK_GC_WITH(xs, result, found, x); SNK_POLL(15);
+    for (Int x : xs) {  SNK_GC_WITH(xs, result, x); SNK_POLL(15);
         found = py::box(x);
     }
     SNK_TRY {
@@ -83,7 +83,7 @@ template <> inline Any last<str>(list<str> xs)
     Any result = {};
     bool returning = false;
     Any found = py::dyn::unbound();
-    for (str x : xs) {  SNK_GC_WITH(xs, result, found, x); SNK_POLL(15);
+    for (str x : xs) {  SNK_GC_WITH(xs, result, x); SNK_POLL(15);
         found = py::box(x);
     }
     SNK_TRY {

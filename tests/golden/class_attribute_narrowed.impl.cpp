@@ -119,7 +119,7 @@ Int Node::total()
         }
         SNK_REQUIRE(py::not_none_attr_ok(attribute_value_1, "total"), 26);
         Int total_1 = py::not_none(attribute_value_1)->total();
-                SNK_CHECK(26); SNK_GC_WITH(this, total_1);
+                SNK_CHECK(26); SNK_GC_WITH(total_1);
         return py::small(tmp_1) + total_1;
     }
     return py::small(this->v);

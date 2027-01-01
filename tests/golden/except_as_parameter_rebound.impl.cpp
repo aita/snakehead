@@ -51,7 +51,7 @@ str first(list<str> words)
     str result = {};
     bool returning = false;
     str w = "none";  SNK_ROOTS(words, result, (str) x);
-    for (str x : words) {  SNK_KEEP(x); SNK_GC_WITH(w); SNK_POLL(19);
+    for (str x : words) {  SNK_KEEP(x); SNK_GC_POLL(19);
         SNK_TRY {
             // L21: return str(int(x))
             Int tmp_1 = py::parse_int(x);  SNK_CHECK(21);

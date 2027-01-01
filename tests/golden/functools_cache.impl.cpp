@@ -36,7 +36,7 @@ Int _decorated_fib(Int n)
         value_1 = n;
     } else {  SNK_ROOTS(n, (Int) cached_fib_1);
         Int cached_fib_1 = functools_cache::snk_h_cached_fib(2, n - 1);
-                SNK_KEEP(cached_fib_1); SNK_CHECK(9); SNK_GC_WITH(value_1);
+                SNK_KEEP(cached_fib_1); SNK_CHECK_GC(9);
         Int cached_fib_2 = functools_cache::snk_h_cached_fib(2, n - 2);  SNK_CHECK(9);
         value_1 = cached_fib_1 + cached_fib_2;
     }
