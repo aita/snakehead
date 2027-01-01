@@ -31,6 +31,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path[:0] = [str(ROOT / "bench"), str(ROOT / "bench" / "awfy")]
 import fetch  # noqa: E402
+import originals  # noqa: E402
 
 OUT = ROOT / "build" / "mir_vm"
 WAYS = {"interpreter": {"SNAKEHEAD_VM_JIT": "off"}, "JIT": {}, "MIR": {"SNAKEHEAD_VM_MIR": "1000,stats"}}
@@ -55,6 +56,7 @@ class Bench:
     def __init__(self, shvm: str, exe: str) -> None:
         self.shvm = shvm
         self.exe = exe
+        originals.check("bench/vm_jit/")
         self.awfy, self.pyperformance = load("awfy"), load("pyperformance")
 
     def image(self, source: Path, name: str, *options: str) -> Path:
