@@ -240,7 +240,6 @@ dyn_sys_exit
 dyn_typed_dict_changes
 dyn_typed_dict_steps
 dyn_typed_none
-dyn_typed_none_sets
 dyn_vars_loop
 dynabstract
 dynamic_abstract_family
@@ -330,6 +329,7 @@ dynamic_ellipsis_body
 dynamic_enum_call
 dynamic_enum_isinstance
 dynamic_enum_loops
+dynamic_enum_member_typed
 dynamic_enum_members
 dynamic_enum_mixins
 dynamic_enum_reflected
@@ -389,6 +389,7 @@ dynamic_hint_fits
 dynamic_hint_guarded
 dynamic_hints_dropped
 dynamic_hints_import
+dynamic_hints_optional
 dynamic_import_dataclasses
 dynamic_import_names
 dynamic_in_tuple_of_values
@@ -497,7 +498,6 @@ dynamic_same_items
 dynamic_same_tuple
 dynamic_seen_dels
 dynamic_self_by_name
-dynamic_set_changed_by_eq
 dynamic_set_looked_for
 dynamic_set_operators_sizes
 dynamic_set_strs
@@ -547,6 +547,7 @@ dynamic_unpack_texts
 dynamic_unreached_attribute
 dynamic_unread_table
 dynamic_vars_order
+dynamic_vars_order_optional
 dynamic_vars_order_quick
 dynamic_vars_updated
 dynamic_ways_at_once
