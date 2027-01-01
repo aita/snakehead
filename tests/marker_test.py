@@ -36,7 +36,7 @@ COMPLEX = {"builtins_more.py", "features_operators.py", "float_pow_last_digit.py
 OWN_MODULES = {"std_colorsys.py", "std_random.py"}
 # (written in another way that does the same: a class again for each kind of contents (docs/design/flow-types.md, section 20), a default that is
 # a constant's name as its value, `except*` by a list of classes)
-REWRITTEN = {"protocol_property.py", "fields_and_defaults.py", "exception_groups.py"}
+REWRITTEN = {"fields_and_defaults.py", "exception_groups.py"}
 OTHERWISE = CONVERTS | WHEN_RUN | COMPLEX | OWN_MODULES | REWRITTEN
 # (the numbers of variables and statements start where the runs of the inference before left them; a module's mode is the marker itself)
 NUMBERS = re.compile(rb'"id":\d+|"mode":"(?:python|snakehead)"')

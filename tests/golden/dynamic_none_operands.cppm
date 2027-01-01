@@ -45,7 +45,6 @@ struct S : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any xs{};
-    Any dyn_attrs_{};
 
     // L5: def __init__(self):
     SNK_SMALL void init_();
@@ -64,7 +63,6 @@ struct I : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any v{};
-    Any dyn_attrs_{};
 
     // L19: def __init__(self, v):
     SNK_SMALL void init_(Any v);
@@ -82,7 +80,6 @@ struct N : Object {
     Any v{};
     Any l{};
     py::member<N> nx{};
-    Any dyn_attrs_{};
 
     // L95: def __init__(self, v):
     SNK_SMALL void init_(Any v);

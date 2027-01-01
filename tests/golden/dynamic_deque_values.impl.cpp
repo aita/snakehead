@@ -28,11 +28,11 @@ using py::Any, py::Exception, py::Int, py::Object, py::fn, py::list, py::str, py
 constexpr const char* snk_file_ = "dynamic_deque_values.py";
 
 // L25: def __init__(self, n):
-SNK_SMALL void Hist::init_(Any n)
+SNK_SMALL void Hist::init_(Int n)
 {
     SNK_DEF("__init__", 25, void);  SNK_ROOTS(this, n);
 
-    ::snk::_dyn_collections::deque::init_(py::box(list<Any>::to_fill()), n);
+    ::snk::_dyn_collections::deque::init_(py::box(list<Any>::to_fill()), py::box(n));
             SNK_DROP(n); SNK_CHECK_GC(25);
     py::set_field(this, &Hist::k, &Hist::fields_set_, 0) = 0;
 }
@@ -694,8 +694,7 @@ void snk_h_top()
             SNK_KEEP(held23_2); SNK_CHECK(23);
     py::print_in_turn(held23, held23_2);  SNK_CHECK_GC(23);
     // L27: h = Hist(2)
-    Hist* hist_1 = py::init_rooted(py::make<Hist>(), py::box(Int(2)));
-            SNK_KEEP(hist_1); SNK_CHECK_GC(27);
+    Hist* hist_1 = py::init_rooted(py::make<Hist>(), 2);  SNK_KEEP(hist_1); SNK_CHECK_GC(27);
     dynamic_deque_values::h = py::stored_global<Hist*>(hist_1);  SNK_CHECK(27);
     for (std::int64_t i_i_1 = 0; i_i_1 < 4; ) {  SNK_GC_POLL(28);
         const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, 4, 1);
@@ -881,8 +880,9 @@ static const py::dyn::Param snk_dyn_Hist_params0_[] = {{"n", 0, false}};
 static const py::dyn::Param snk_dyn_Hist_params1_[] = {{"x", 0, false}};
 static const py::dyn::Method snk_dyn_Hist_methods_[] = {
     {"__init__", snk_dyn_Hist_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Hist*>(o)->init_(a[0]);
-        return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Hist*>(o)->init_(a0_); return Any(); }},
     {"append", snk_dyn_Hist_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Hist*>(o)->append(a[0]);
         return Any(); }},
@@ -890,8 +890,9 @@ static const py::dyn::Method snk_dyn_Hist_methods_[] = {
 static const py::dyn::Param snk_dyn_Hist_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Hist_{&Hist::descriptor, snk_dyn_Hist_fields_, 1,
         snk_dyn_Hist_methods_, 2, nullptr, 0, nullptr, snk_dyn_Hist_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Hist>(), a[0]))); },
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Hist>(), a0_))); },
         "Hist.__init__", 0, nullptr, 0, &py::dyn::clone_object<Hist>};
 static const bool snk_dyn_Hist_registered_ = py::dyn::register_class(&snk_dyn_Hist_);
 

@@ -306,7 +306,8 @@ let private_names (m : module_) =
       | IFunc f -> fn f
       | IClass c ->
         at := c.cloc;
-        Option.iter cls_ c.base;
+        (* (its run-time type information names every class above it: Decls.lower_class) *)
+        if c.value then Option.iter cls_ c.base else List.iter cls_ (strict_ancestors c);
         List.iter (fun f -> ty f.fty; Option.iter (iter_expr expr_) f.fdefault) c.fields;
         List.iter (fun me -> sig_ me.mloc me.msig; body_ me.mbody) c.methods
       | IConst k -> iter_expr expr_ k.kvalue

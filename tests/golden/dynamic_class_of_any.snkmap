@@ -1,0 +1,28 @@
+snakehead-sourcemap 1
+file dynamic_class_of_any.cppm dynamic_class_of_any.py
+28 4 class Num:
+50 17 print([q.n for q in sorted([Num(3), Num(1), Num(2)])])
+file dynamic_class_of_any.impl.cpp dynamic_class_of_any.py
+23 5 def __init__(self, n):
+25 6 self.n = n
+29 8 def __lt__(self, o):
+35 9 return other_way(o, self)
+f 30 37 8 __lt__
+40 12 def other_way(a, b):
+49 13 made = type(a)(str(b.n))
+55 14 return made.n > str(a.n)
+f 41 63 12 other_way
+65 17 print([q.n for q in sorted([Num(3), Num(1), Num(2)])])
+f 66 73 17 <lambda>
+f 76 83 17 <lambda>
+f 86 93 17 <lambda>
+f 96 103 17 <lambda>
+132 18 xs = [1, "a", Num(3)]
+135 19 for x in xs:
+142 20 print(type(x)("7") if not isinstance(x, Num) else type(x)("7").n)
+f 107 172 1 <module>
+176 17 print([q.n for q in sorted([Num(3), Num(1), Num(2)])])
+g 227
+228 17 print([q.n for q in sorted([Num(3), Num(1), Num(2)])])
+g 230
+231 17 print([q.n for q in sorted([Num(3), Num(1), Num(2)])])

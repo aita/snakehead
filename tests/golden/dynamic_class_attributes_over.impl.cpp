@@ -47,19 +47,17 @@ SNK_SMALL str P::m()
 }
 
 // L24: def a(self):
-SNK_SMALL Any Set::a()
+SNK_SMALL Int Set::a()
 {
-    SNK_DEF("a", 24, Any);
-
-    return py::box(Int(1));
+    return 1;
 }
 
 // L26: def a(self, v):
-void Set::snk_h_set_a(Any v)
+SNK_SMALL void Set::snk_h_set_a(Int v)
 {
-    SNK_DEF("a", 26, void);  SNK_ROOTS(v);
+    SNK_DEF("a", 26, void);
 
-    py::print_in_turn("set", v);  SNK_DROP(v); SNK_CHECK_GC(26);
+    py::print("set", v);  SNK_CHECK(26);
 }
 
 // (object.__str__: its __repr__)
@@ -859,8 +857,9 @@ static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, nullptr,
 static const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
 // the names of class Set for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Set_attrs_[] = {
-    {"a", [](Object* o) -> Any { return static_cast<Set*>(o)->a(); }, &py::dyn::property_set, false,
-        nullptr, nullptr, [](Object* o, const Any& v) { const auto x_ = v;
+    {"a", [](Object* o) -> Any { return py::box(static_cast<Set*>(o)->a()); },
+        &py::dyn::property_set, false, nullptr, nullptr,
+        [](Object* o, const Any& v) { const auto x_ = py::dyn::to_int(v);
         if (!py::raised()) static_cast<Set*>(o)->snk_h_set_a(x_); }},
 };
 static const py::dyn::ClassTable snk_dyn_Set_{&Set::descriptor, nullptr, 0, nullptr, 0,

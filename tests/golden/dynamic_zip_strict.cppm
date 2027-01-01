@@ -39,8 +39,6 @@ struct Yes : Object {
 
 inline Any sizes{};
 inline bool snk_h_set_sizes{};
-inline Any _dyn_sizes_43_0{};
-inline bool snk_h_set_Zudyn_sizes_43_0{};
 inline Any z{};
 inline Iterator<Int>* first{};
 inline Any a{};
@@ -116,7 +114,6 @@ struct lambda_closure_2 {
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, sizes);
-    py::trace(tracer, _dyn_sizes_43_0);
     py::trace(tracer, z);
     py::trace(tracer, first);
     py::trace(tracer, a);
@@ -130,8 +127,8 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L0: """zip() and map() with strict=True: the ValueError once one is at its end before the others,
-//         after the items that all have.""" def attempt(f):
+// L43: for sizes in [(), (2,), (2, 2), (2, 1), (1, 2), (2, 2, 1), (2, 2, 3), (1, 2, 2), (1, 1, 2),
+//         (0, 0, 0), (0, 0, 1), (3, 4, 4, 2)]:
 void snk_h_start();
 
 }  // namespace snk::dynamic_zip_strict

@@ -165,4 +165,4 @@ class ChainMap: heap
   def $new_0_ChainMap_1($maker_arg0: Any) -> ChainMap: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes $maker_arg0
 def Counter_elements(self: Counter) -> Generator[Any, Any, Any]: generator; may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
 def $init() -> None: may allocate
-cpp-interface 2a63e4a87967326a7b74b987d1a8d48a
+cpp-interface e83961e41483254da1e9d40e5c57e6dc

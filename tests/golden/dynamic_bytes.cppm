@@ -92,7 +92,7 @@ struct Free : Object {
     Any dyn_attrs_{};
 
     // L18: def __init__(self, data):
-    SNK_SMALL void init_(Any data);
+    SNK_SMALL void init_(bytes data);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -101,11 +101,11 @@ struct Free : Object {
 struct Ix : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any i{};
+    Int i{};
     Any dyn_attrs_{};
 
     // L24: def __init__(self, i):
-    SNK_SMALL void init_(Any i);
+    SNK_SMALL void init_(Int i);
 
     // L27: def __index__(self):
     SNK_SMALL Int snk_u_ZuZuindex_Zu();

@@ -3292,31 +3292,31 @@ f 123 203 19 go
 232 4 import io
 233 5 import json
 234 0 
-243 23 for k in ({}, {"indent": 1}, {"sort_keys": True}):
-259 24 for o in (D(a=1), D(), L([1, 2]), L(), M([1]), E(a=2), {"x": L([3])}, [D(q=1)], G(b=1), G({1: 2})):
+239 23 for k in ({}, {"indent": 1}, {"sort_keys": True}):
+252 24 for o in (D(a=1), D(), L([1, 2]), L(), M([1]), E(a=2), {"x": L([3])}, [D(q=1)], G(b=1), G({1: 2})):
+297 25 print(go(o, **k))
+g 306
 307 25 print(go(o, **k))
-g 316
-317 25 print(go(o, **k))
-335 28 a = A()
-339 29 print(json.dumps(a.__dict__), json.dumps(vars(a)), dict.__len__(a.__dict__), dict.get(vars(a), "x"), dict.keys(vars(a)))
-367 30 vars(a).update({"x": 5}, y=6); print(a.x, a.__dict__)
-382 31 try: vars(a).update(None)
-l 383 388
-390 32 except TypeError as e: print(e)
-l 389 392
-f 207 393 1 <module>
-397 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
-g 501
-502 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
-g 504
-505 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
-g 519
-520 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
-g 534
-535 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
-g 549
-550 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
-g 565
-566 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
-g 584
-585 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
+325 28 a = A()
+329 29 print(json.dumps(a.__dict__), json.dumps(vars(a)), dict.__len__(a.__dict__), dict.get(vars(a), "x"), dict.keys(vars(a)))
+357 30 vars(a).update({"x": 5}, y=6); print(a.x, a.__dict__)
+372 31 try: vars(a).update(None)
+l 373 378
+380 32 except TypeError as e: print(e)
+l 379 382
+f 207 383 1 <module>
+387 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
+g 491
+492 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
+g 494
+495 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
+g 509
+510 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
+g 524
+525 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
+g 539
+540 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
+g 555
+556 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
+g 574
+575 3 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""

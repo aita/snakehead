@@ -1,0 +1,79 @@
+snakehead-sourcemap 1
+file dynamic_tuple_of_lists.cppm dynamic_tuple_of_lists.py
+file dynamic_tuple_of_lists.impl.cpp dynamic_tuple_of_lists.py
+26 3 def a(s):
+31 4 q = [[1, 2], [3]]
+36 5 q[0].append(s)
+38 6 return q
+f 27 39 3 a
+42 7 def b(s):
+47 8 n, q = 1, [[1, 2], [3]]
+55 9 q[0].append(s)
+57 10 return q
+f 43 58 7 b
+61 11 def c(s):
+67 12 n, q = 1, ([1, 2], [(1, 2)])
+83 13 q[0].append(s)
+86 14 q[1].append(s)
+88 15 return q
+f 62 89 11 c
+92 16 def d(s):
+97 17 n, q = 1, {"a": [1]}
+107 18 q["a"].append(s)
+109 19 q["b"] = s
+110 20 return q
+f 93 111 16 d
+114 21 def e(s):
+120 22 q = {"a": [(1, 2)]}, {1}
+133 23 q[0]["a"].append(s)
+138 24 q[1].add(s)
+140 25 return q[0], len(q[1]), s in q[1]
+f 115 190 21 e
+193 26 def f(s):
+198 27 n, q = 1, [1, 2]
+208 28 q.append(s)
+209 29 return q
+f 194 210 26 f
+213 30 def g(s):
+220 31 q = [1, {"a": [(1, 2)]}]
+227 32 q[1]["a"].append(s)
+230 33 return q
+f 214 231 30 g
+234 34 def h(s):
+240 35 n, q = (1, [(1, 2)]), [([1], 2)]
+255 36 n[1].append(s)
+258 37 q[0][0].append(s)
+262 38 return n, q
+f 235 263 34 h
+266 39 def i(s):
+271 40 n = (1, [(1, 2)]) if s else (2, [(3, 4)])
+281 41 n[1].append(s)
+283 42 return n
+f 267 284 39 i
+287 43 for w in (a, b, c, d, e, f, g, h, i):
+g 308
+309 43 for w in (a, b, c, d, e, f, g, h, i):
+g 316
+317 43 for w in (a, b, c, d, e, f, g, h, i):
+g 324
+325 43 for w in (a, b, c, d, e, f, g, h, i):
+g 332
+333 43 for w in (a, b, c, d, e, f, g, h, i):
+g 340
+341 43 for w in (a, b, c, d, e, f, g, h, i):
+g 348
+349 43 for w in (a, b, c, d, e, f, g, h, i):
+g 356
+357 43 for w in (a, b, c, d, e, f, g, h, i):
+g 364
+365 43 for w in (a, b, c, d, e, f, g, h, i):
+g 372
+373 43 for w in (a, b, c, d, e, f, g, h, i):
+380 44 for v in ("s", 2.5, (1, 2, 3)):
+386 45 try:
+388 46 print(w(v))
+l 387 392
+394 48 print(w.__name__, x)
+l 393 399
+f 288 404 1 <module>
+408 43 for w in (a, b, c, d, e, f, g, h, i):

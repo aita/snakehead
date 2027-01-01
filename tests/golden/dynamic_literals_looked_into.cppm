@@ -71,19 +71,13 @@ struct Broken : Object {
 inline std::uint64_t hash_key(Broken* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(Broken* a, Broken* b) { return py::py_eq(a, b); }
 
+inline list<Any> values = list<Any>::of_object(nullptr);
 inline Any f{};
 inline bool snk_h_set_f{};
 inline Any bad{};
 inline bool snk_h_set_bad{};
-inline list<Any> values = list<Any>::of_object(nullptr);
-inline Any _dyn_f_66_0{};
-inline bool snk_h_set_Zudyn_f_66_0{};
-inline Any _dyn_bad_69_0{};
-inline bool snk_h_set_Zudyn_bad_69_0{};
 inline Loud* loud{};
 inline bool snk_h_set_loud{};
-inline Any _dyn_f_73_4{};
-inline bool snk_h_set_Zudyn_f_73_4{};
 
 // L30: def in_set(x):
 SNK_SMALL bool in_set(Any x);
@@ -123,13 +117,10 @@ std::tuple<bool, std::variant<Int, str>, std::variant<Int, str>, list<str>> orde
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, values);
     py::trace(tracer, f);
     py::trace(tracer, bad);
-    py::trace(tracer, values);
-    py::trace(tracer, _dyn_f_66_0);
-    py::trace(tracer, _dyn_bad_69_0);
     py::trace(tracer, loud);
-    py::trace(tracer, _dyn_f_73_4);
 }
 
 // dynamic_literals_looked_into.py's top, which the initialisation runs.
@@ -139,7 +130,8 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L0: class Loud:
+// L65: values = ["if", "n", "e", 3, 7, 3.0, 7.0, True, None, "", "for", 10**30, (1, 2), b"if",
+//         float("nan"), -4] for f in (in_set, in_list, not_in_list, in_dict, item, get):
 void snk_h_start();
 
 }  // namespace snk::dynamic_literals_looked_into

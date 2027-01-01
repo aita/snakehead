@@ -41,7 +41,7 @@ struct Wait : Object {
     str what{};
     Any dyn_attrs_{};
 
-    SNK_SMALL void init_(str what);
+    SNK_SMALL void init_(Any what);
 
     SNK_SMALL Generator<Any, Any, Any>* snk_u_ZuZuawait_Zu();
 
@@ -63,6 +63,7 @@ struct _dyn_co_ask final : Generator<Any, Any, Any> {
     str what;
     Any snk_h_from_it;
     Any snk_h_result_16_11;
+    Wait* wait_1 = nullptr;
     Any awaited_1;
     Any tmp_1;
     bool tmp_2;

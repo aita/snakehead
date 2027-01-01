@@ -138,7 +138,7 @@ dynamic.py: 1 names without hints: 0 are Any (module variables 0 of 1), 0 hold A
 dynamic.py: ok
 ```
 
-Dynamic code is not all of Python either: `eval()` and `exec()` are still refused, and some forms that
+Dynamic code is not all of Python either: `eval()` and `exec()` take a text that is written in the program (`eval("a + b")`) and are refused for any other, and some forms that
 typed code has are not there yet ([Differences](differences.md#not-yet)).
 
 
@@ -161,7 +161,8 @@ TypeError. A module that compiles as an ordinary one drops none, and in one with
 ## Making them fast
 
 An `Any` costs time: each operation on it looks at the value's type first, and numbers in it are not held
-as plain machine values. A name with a type costs nothing extra. So:
+as plain machine values. A name with a type costs nothing extra. Where many names are `Any`s, `check --report=types` begins with the line of the
+program that most of them come from (`most types are lost here, 25 of the 62 Anys: game.py:35: ...`): start there. So:
 
 1. **Keep dynamic code to the modules that need it.** Do not mark a whole program dynamic for one module.
 2. **Ask which names have no type.** `untyped = "warn"` in `[lints]` (or the word `untyped-warnings=warn` in the
