@@ -2178,8 +2178,10 @@ Int sys::getrecursionlimit() { return static_cast<std::int64_t>(limit_set.load(s
 
 void sys::setrecursionlimit(Int n)
 {
+#if defined(SNAKEHEAD_COUNT_DEPTH)
     set_limit_at(n, depth_of(ctx()));
-#if !defined(SNAKEHEAD_COUNT_DEPTH)
+#else
+    set_limit_at(n, depth_of(ctx()) + 1);   // (and the caller, which the stack in use may be too short to tell: a limit of 1 is too low, as in CPython)
     if (raised())
         return;
     stack_allowed.store(static_cast<std::uintptr_t>((std::min)(static_cast<std::uint64_t>(n.value()) * stack_per_activation, std::uint64_t{UINTPTR_MAX})),

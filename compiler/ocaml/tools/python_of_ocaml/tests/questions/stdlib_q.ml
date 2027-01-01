@@ -524,6 +524,10 @@ let () =
   List.iter (fun x ->
       print_endline ("float.bits " ^ Int64.to_string (Int64.bits_of_float x) ^ " " ^ string_of_int (Hashtbl.hash x) ^ Printf.sprintf " %h %.3h" x x))
     [ 0.0; -0.0; 1.0; -1.5; 1e300; -1e-300; 5e-324; infinity; neg_infinity; 0.1 ];
+  let timed : (string * float, int) Hashtbl.t = Hashtbl.create 4 in
+  List.iteri (fun i k -> Hashtbl.replace timed k i) [ ("a", 1.5); ("a", 0.0); ("b", 1.5); ("a", -0.0); ("a", 1.5); ("c", nan); ("c", nan); ("d", 1e300); ("d", infinity) ];
+  print_endline ("key.float " ^ show_ints (Hashtbl.length timed :: List.sort compare (Hashtbl.fold (fun _ v l -> v :: l) timed [])) ^ " " ^ show_opt string_of_int (Hashtbl.find_opt timed ("a", 0.0)));
+  Hashtbl.iter (fun (s, _) v -> print_endline ("key.float.order " ^ s ^ string_of_int v)) timed;
   let did = Buffer.create 16 in
   let noted on x = if on then (Buffer.add_string did ("noted " ^ x ^ ";"); fun n -> n + String.length x) else fun _ -> 0 in
   let noted_too x = noted true x in

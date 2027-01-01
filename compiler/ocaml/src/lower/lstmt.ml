@@ -1042,7 +1042,8 @@ and aug fx sx ?read ?(read_first = false) ?write ?write_stmt (s : stmt) (target 
          (the value's evaluation may have rebound it) *)
       let old = fresh fx "old" in
       split (pre_target @ [ C.s (C.Decl (cty target_h.ty, old, C.Eq source)) ] @ pre_v)
-        ([ update (C.Id old) ] @ after @ [ assign (C.Id old) ])
+        (* (a list that may not be changed has left its TypeError pending: nothing is stored) *)
+        ([ update (C.Id old) ] @ (if after = [] && Semantic.Effects.changed_raises s <> [] then [ check_stmt fx sx ] else after) @ [ assign (C.Id old) ])
     end else split (pre_target @ pre_v) (update source :: after)
   end else
   (* target = c, c an operation that may raise (Effects.arith_raises): the runtime function that
