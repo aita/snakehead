@@ -1,0 +1,38 @@
+snakehead-sourcemap 1
+file dynamic_generator_send_none.cppm dynamic_generator_send_none.py
+20 6 def count(n):
+50 12 def words():
+72 17 def fails():
+file dynamic_generator_send_none.impl.cpp dynamic_generator_send_none.py
+35 7 for i in range(n):
+63 8 yield i
+76 9 return "done"
+c 23 83 6 count
+145 13 yield "a"
+157 14 yield 2.5
+c 132 171 12 words
+225 18 yield "one"
+236 19 raise ValueError("two")
+c 212 245 17 fails
+283 22 def drive(g):
+292 23 while True:
+296 24 try:
+300 25 print(g.send(None))
+l 297 305
+309 27 print("stop", e.args)
+313 28 break
+l 306 314
+318 30 print("error", e)
+l 315 322
+323 24 try:
+f 284 327 22 drive
+330 33 def main():
+336 34 drive(count(3))
+342 35 drive(count(0))
+345 36 drive(words())
+348 37 drive(fails())
+351 38 g = count(3)
+355 39 print(next(g), g.send(None), next(g))
+f 331 377 33 main
+380 42 main()
+f 381 388 1 <module>

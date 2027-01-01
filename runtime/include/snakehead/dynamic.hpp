@@ -1244,9 +1244,16 @@ struct GenAdapter final : DynIterator {
     }
     bool send(const Any& v, Any& out) override
     {
-        if (sends == nullptr)
-            return false;
-        out = sends(it, v);
+        if (sends == nullptr) {
+            if (!v.is_none())
+                return false;
+            const T x = next_or_stop(it);   // (send(None) is next())
+            if constexpr (std::is_same_v<T, Any>)
+                out = x;
+            else if (!raised())
+                out = boxed(x);
+        } else
+            out = sends(it, v);
         ended = ended || it->state == -1;
         return true;
     }
