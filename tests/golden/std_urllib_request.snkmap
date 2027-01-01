@@ -14206,85 +14206,85 @@ l 839 845
 851 183 os.rmdir(folder)
 f 671 858 165 files
 861 186 def proxied(base):
-866 188 handler = urllib.request.ProxyHandler({"http": base})
-879 189 saved = {name: os.environ.pop(name) for name in ("no_proxy", "NO_PROXY") if name in os.environ}
-893 190 opener = urllib.request.build_opener(handler)
-897 191 print(opener.open("http://elsewhere.test/page").read())
-903 192 for n, v in saved.items():
-909 193 os.environ[n] = v
-914 192 for n, v in saved.items():
-917 194 print(urllib.request.proxy_bypass_environment("a.test:80", {"no": "b.test, .test"}), urllib.request.proxy_bypass_environment("a.test", {"no": "b.test"}))
-f 862 929 186 proxied
-932 197 def secure():
-939 198 fd, server_file = tempfile.mkstemp()
-957 199 os.write(fd, SERVER.encode())
-960 200 os.close(fd)
-962 201 context = ssl.create_default_context(cadata=CA)
-983 202 with http.server.ThreadingHTTPSServer(("127.0.0.1", 0), Handler, certfile=server_file) as server:
-996 203 t = threading.Thread(target=server.serve_forever)
-1007 204 t.start()
-1009 205 port = server.server_address[1]
-1015 206 show(f"https://localhost:{port}/tls", context=context)
-1021 207 show(f"https://localhost:{port}/moved", context=context)
-1027 208 show(f"https://localhost:{port}/tls")
-1033 209 c = http.client.HTTPSConnection("localhost", port, context=context)
-1040 210 c.request("GET", "/direct")
-1041 211 r = c.getresponse()
-1043 212 print(r.status, r.read())
-1046 213 c.close()
-1047 214 server.shutdown()
-1048 215 t.join()
-l 988 1049
-1050 216 os.unlink(server_file)
-f 933 1052 197 secure
-1055 4 import http.client
-1073 5 import http.server
-1074 6 import json
-1075 7 import os
-1076 9 import ssl
-1077 10 import tempfile
-1078 12 import urllib.error
-1079 13 import urllib.parse
-1080 14 import urllib.request
-1081 0 
-1091 16 CA = """-----BEGIN CERTIFICATE-----
-1094 28 SERVER = """-----BEGIN CERTIFICATE-----
-1097 106 daemon_threads = False
-1099 107 
-1101 106 daemon_threads = False
-1113 219 with Threaded(("127.0.0.1", 0), Handler) as server:
-1125 220 t = threading.Thread(target=server.serve_forever)
-1140 221 t.start()
-1142 222 base = "http://127.0.0.1:%d" % server.server_address[1]
-1151 223 plain(base)
-1154 224 files(base)
-1157 225 proxied(base)
-1159 226 server.shutdown()
-1161 227 t.join()
-l 1116 1163
-1164 228 secure()
-1166 229 show(base + "/closed")
-f 1056 1171 1 <module>
-1175 4 import http.client
-g 1301
-1302 4 import http.client
-g 1305
-1306 4 import http.client
-g 1308
-1309 4 import http.client
-g 1311
-1312 4 import http.client
-g 1314
-1315 4 import http.client
-g 1317
-1318 4 import http.client
-g 1337
-1338 4 import http.client
-g 1341
-1342 4 import http.client
-g 1344
-1345 4 import http.client
-g 1410
-1411 4 import http.client
-g 1413
-1414 4 import http.client
+873 188 handler = urllib.request.ProxyHandler({"http": base})
+878 189 saved = {name: os.environ.pop(name) for name in ("no_proxy", "NO_PROXY") if name in os.environ}
+892 190 opener = urllib.request.build_opener(handler)
+896 191 print(opener.open("http://elsewhere.test/page").read())
+902 192 for n, v in saved.items():
+907 193 os.environ[n] = v
+912 192 for n, v in saved.items():
+915 194 print(urllib.request.proxy_bypass_environment("a.test:80", {"no": "b.test, .test"}), urllib.request.proxy_bypass_environment("a.test", {"no": "b.test"}))
+f 862 927 186 proxied
+930 197 def secure():
+937 198 fd, server_file = tempfile.mkstemp()
+955 199 os.write(fd, SERVER.encode())
+958 200 os.close(fd)
+960 201 context = ssl.create_default_context(cadata=CA)
+981 202 with http.server.ThreadingHTTPSServer(("127.0.0.1", 0), Handler, certfile=server_file) as server:
+994 203 t = threading.Thread(target=server.serve_forever)
+1005 204 t.start()
+1007 205 port = server.server_address[1]
+1013 206 show(f"https://localhost:{port}/tls", context=context)
+1019 207 show(f"https://localhost:{port}/moved", context=context)
+1025 208 show(f"https://localhost:{port}/tls")
+1031 209 c = http.client.HTTPSConnection("localhost", port, context=context)
+1038 210 c.request("GET", "/direct")
+1039 211 r = c.getresponse()
+1041 212 print(r.status, r.read())
+1044 213 c.close()
+1045 214 server.shutdown()
+1046 215 t.join()
+l 986 1047
+1048 216 os.unlink(server_file)
+f 931 1050 197 secure
+1053 4 import http.client
+1071 5 import http.server
+1072 6 import json
+1073 7 import os
+1074 9 import ssl
+1075 10 import tempfile
+1076 12 import urllib.error
+1077 13 import urllib.parse
+1078 14 import urllib.request
+1079 0 
+1089 16 CA = """-----BEGIN CERTIFICATE-----
+1092 28 SERVER = """-----BEGIN CERTIFICATE-----
+1095 106 daemon_threads = False
+1097 107 
+1099 106 daemon_threads = False
+1111 219 with Threaded(("127.0.0.1", 0), Handler) as server:
+1123 220 t = threading.Thread(target=server.serve_forever)
+1138 221 t.start()
+1140 222 base = "http://127.0.0.1:%d" % server.server_address[1]
+1149 223 plain(base)
+1152 224 files(base)
+1155 225 proxied(base)
+1157 226 server.shutdown()
+1159 227 t.join()
+l 1114 1161
+1162 228 secure()
+1164 229 show(base + "/closed")
+f 1054 1169 1 <module>
+1173 4 import http.client
+g 1299
+1300 4 import http.client
+g 1303
+1304 4 import http.client
+g 1306
+1307 4 import http.client
+g 1309
+1310 4 import http.client
+g 1312
+1313 4 import http.client
+g 1315
+1316 4 import http.client
+g 1335
+1336 4 import http.client
+g 1339
+1340 4 import http.client
+g 1342
+1343 4 import http.client
+g 1408
+1409 4 import http.client
+g 1411
+1412 4 import http.client

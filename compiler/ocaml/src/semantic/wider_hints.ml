@@ -147,6 +147,8 @@ let module_ ~whole ~path md (m : A.module_) : A.module_ =
         go [] e in
     let arg (a : A.arg) = { a with annotation = Option.map hint a.annotation } in
     let rec stmt (s : A.stmt) : A.stmt = match s.s with
+      (* (a helper that the compiler wrote, whose hints are its own: Module_values) *)
+      | A.FunctionDef f when String.starts_with ~prefix:"_snk_" f.fname -> s
       | A.FunctionDef f ->
         let a = f.fargs in
         let fargs = { a with posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; vararg = Option.map arg a.vararg;
