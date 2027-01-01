@@ -527,7 +527,7 @@ Only the originals count ([mir-bench.md](mir-bench.md), 17, has the figures). In
 | | | work |
 |---|---|---|
 | The build | **Done** (2027-01-01, later): `runtime/vm/build.py --mir EXE`, with `--ship --loading` too; without it nothing changes. What is given to users gets it by the session that makes the distributions (the VM in the compiler, not the small one for bundles). Also by GCC 13 alone, but for the stencils, which want a clang as before | – |
-| The size | `shvm` has 3.95 MB, and 8.36 with the compiler in it (x86-64, stripped). **Decided**: it goes into the VM (the owner, 「VM に同梱する」) | – |
+| The size | `shvm` has 3.95 MB, and 8.36 with the compiler in it (x86-64, stripped). **Decided**: it goes into the VM (the owner, 「VM に同梱する」): the one that the compiler has in itself, and not the small one for a user's bundles | – |
 | CI | **Done**, and not run there yet: `tests/vm_mir_test.py`, which builds and runs all; `vm-mir` on each push (some 13 minutes on 4 processors), `vm-mir-checks` (stress) and `vm-mir-gcc` by night. `vm_jit_test.py` in the job `arm64` shows that `mir_none.inc` builds | – |
 | Windows | no JIT there at all, as before | none |
 | The stress collector | **Done**: each of `test.py`'s programs, in `vm-mir-checks` | – |
