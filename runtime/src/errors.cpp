@@ -2092,8 +2092,7 @@ void set_stack_low(Context& c)
 std::uint32_t depth_of(const Context&)
 {
     const std::uintptr_t here = stack_address();
-    // (one begun counts: what calls setrecursionlimit() is under way itself, so that a limit of 1 is too low, as in CPython)
-    return stack_bounds.base <= here ? 0 : static_cast<std::uint32_t>((stack_bounds.base - here) / stack_per_activation + 1);
+    return stack_bounds.base <= here ? 0 : static_cast<std::uint32_t>((stack_bounds.base - here) / stack_per_activation);
 }
 #endif
 
@@ -2179,8 +2178,10 @@ Int sys::getrecursionlimit() { return static_cast<std::int64_t>(limit_set.load(s
 
 void sys::setrecursionlimit(Int n)
 {
+#if defined(SNAKEHEAD_COUNT_DEPTH)
     set_limit_at(n, depth_of(ctx()));
-#if !defined(SNAKEHEAD_COUNT_DEPTH)
+#else
+    set_limit_at(n, depth_of(ctx()) + 1);   // (and the caller, which the stack in use may be too short to tell: a limit of 1 is too low, as in CPython)
     if (raised())
         return;
     stack_allowed.store(static_cast<std::uintptr_t>((std::min)(static_cast<std::uint64_t>(n.value()) * stack_per_activation, std::uint64_t{UINTPTR_MAX})),
