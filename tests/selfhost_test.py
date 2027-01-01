@@ -266,7 +266,7 @@ UNREAD = {
                 "no_init", "self_type"},
     "fields": {"factory_syntax", "metadata_syntax", "tags_syntax"},
     "enums": {"doc"},
-    "functions": {"allocation", "decorators", "doc"},
+    "functions": {"allocation", "doc"},
     "methods": {"doc"},
     "variables": set(),
     "constants": set(),
