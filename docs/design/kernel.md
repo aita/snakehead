@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: CPU の作り方 (ispc が先、その後 V1 と V2) と、GPU 向けの順 (OpenCL、計算シェーダー、頂点と断片、CUDA)、スレッドを OpenMP で始めることは決定。ほかは提案。何も作っていない** (2027-01-01)。
+**Status: CPU の作り方 (ispc が先、その後 V1 と V2) と、GPU 向けの順 (OpenCL、計算シェーダー、頂点と断片、CUDA)、スレッドを OpenMP で始めること、デコレータかモードで指定することは決定。ほかは提案。何も作っていない** (2027-01-01)。
 
 オーナーの言葉: 「simd, gpuカーネルのコンパイルの設計をしたい」(中央の伝達)、「ispcなどを使うのではない？」「シェーダーやcudaやopenclにでも対応したい」「MIRから使えるようにしたい」(この設計のセッションで直接)。**OpenCL、CUDA、シェーダーの三つを対象にすることと、MIR から使えることは、オーナーの希望**として扱う。順番も決まった (1 節の 7)。最後の言葉は「MIR で書いた kernel を各出力へ書き出せる」と「MIR のプログラムから kernel を始められる」の両方に読み、両方を入れた (6 節)。
 
@@ -62,13 +62,41 @@ dot = kernel.sum(len(x), product, x, y)            # ほかに min、max
 
 mypy が見つけるもの (全部測った): `f32` の所に `2.0`、`Span[f32]` の所に `Span[i32]`、番号が二つの kernel に一次元の形、その逆、値を返す kernel を `run` に渡すこと。
 
+### デコレータかモードで指定する
+
+**[決定]** kernel であることは、**デコレータか、モジュールのモード**で指定する (オーナー、2027-01-01、この設計のセッションで: 「デコレータかモードで指定」)。[dialects-plan.md](dialects-plan.md) 4 節の案と同じ形。細かい規則は提案。
+
+```python
+# snakehead: mode=kernel
+from snakehead.kernel import Index, Span
+from snakehead.types import f32
+
+def square(v: f32) -> f32:                                  # Index がないので、補助の関数
+    return v * v
+
+def energy(i: Index, v: Span[f32], out: Span[f32]) -> None:  # Index があるので、始められる
+    out[i] = square(v[i]) * 0.5
+```
+
+| | デコレータ `@pragma.kernel` | モード `# snakehead: mode=kernel` |
+|---|---|---|
+| 範囲 | 関数一つ。普通のモジュールの中に置ける | モジュールの全部の関数 |
+| 向く所 | 一つか二つの小さな kernel | 補助の関数やレコードの多いもの、シェーダーの集まり |
+| モジュールに置けるもの | 何でも | `import`、固定幅の `Final` の定数、レコード、関数だけ |
+
+- どちらでも、`Index` で始まる関数が始められる kernel で、それ以外は補助の関数。規則も出力も同じ。
+- **`kernel.run` は kernel の中では書けない。** モードを使うモジュールの kernel は、普通のモジュールから `import` して始める。
+- 頂点と断片は、段を言う必要があるので、モードの中でも `@shader.vertex` と `@shader.fragment` を付ける。
+- `--mode` と `build(mode=)` では指定できない。ファイルを見れば、kernel かどうかが分かる。
+- どちらも書かずに `kernel.run` に渡した関数は、ビルドエラーにして、付けるものを示す。CPython でも双子が `TypeError` にする (モードは、関数のあるファイルの先頭の行を読んで調べる)。
+
 ### 言えること、言えないこと
 
 | 書ける | 書けない (ビルドエラー) |
 |---|---|
 | 固定幅の数、`bool`、固定の大きさのレコード、そのタプル | `int` と `float` の変数、`str`、リスト、クラスのオブジェクト、`Any` |
 | `if`、`while`、`for k in range(...)`、`break`、`continue`、途中の `return` | `raise`、`try`、`with`、`yield`、クロージャ、再帰 |
-| kernel の印を持つ関数 (`Index` なしの補助の関数) の直接の呼び出し | 値を通した呼び出し、ほかの関数 |
+| kernel の関数 (`Index` なしの補助の関数) の直接の呼び出し | 値を通した呼び出し、ほかの関数 |
 | `kernel` の数学関数 (`sqrt`、`exp`、`sin` など) | `math` (結果が `float` になる)、入出力、グローバル変数の書き換え |
 | どの要素の読み出しも | **書いている窓の、ほかの要素の読み出し** |
 | `out[i] = ...`、`out[i, k] = ...` (先頭が自分の番号) | `out[i + 1] = ...`、`out[table[i]] = ...` |
@@ -414,7 +442,7 @@ with gpu.buffer(x) as bx, gpu.buffer(y) as by:
 | **12** | 版 | (a) 1a、1b、2 を 0.8 か 0.9、残りは後、(b) 全部 1.0 の後 | **(a)** |
 | **13** | スレッドの最初の形 | (a) OpenMP を、選んだときだけ、(b) 自前のスレッドの組ができるのを待つ | **[決定] (a)** (オーナー、2027-01-01、同じセッションで: 「OpenMPで始めてよい」) |
 
-1 から 3 と 13 は決まった。ほかは、段階 1b を始めるまででよい。**決まったら直す文書**: [dialects-plan.md](dialects-plan.md) 7 節 (K1、K2、K4、K5)、[performance.md](performance.md) 7 節 (OpenMP) と 8 節。
+1 から 3 と 13 は決まった。ほかは、段階 1b を始めるまででよい。**決まったら直す文書**: [dialects-plan.md](dialects-plan.md) 4 節 (指定のしかた) と 7 節 (K1、K2、K4、K5)、[performance.md](performance.md) 7 節 (OpenMP) と 8 節。
 
 ## 13. 測り方と、確かめていないこと
 
