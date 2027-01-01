@@ -1,0 +1,5 @@
+made: noraise; may allocate: line 47 allocates a Num object (it escapes: returned at line 47)
+size: noraise; may allocate: line 66 calls size, which makes an int that has no range (`size(of)` is a call's result of plain int), which may be a big int, which allocates (line 66)
+both: noraise; may allocate: line 82 allocates a Num object (it escapes: passed to Both(), which keeps it at line 83)
+$init: may raise NameError, IndexError, ValueError, TypeError; may allocate: line 86 allocates a list
+$start: may raise NameError, IndexError, ValueError, TypeError; may allocate: line 86 calls $init, which allocates a list (line 86)

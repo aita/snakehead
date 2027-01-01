@@ -40,6 +40,7 @@ bigint_ranges_of_values
 binascii_groups
 bool_arithmetic
 bool_values
+bound_again_after_a_call
 bound_method_of_field
 break_in_loop_else
 builtins_more
@@ -83,6 +84,7 @@ class_level_final
 class_level_methods
 class_make_types
 class_method_attributes
+class_named_object
 class_slots
 classattrs
 classconsts
@@ -95,9 +97,11 @@ closure_defaults
 closure_forward_reference
 closure_reads_later_name
 closure_shared_targets
+closure_values
 closure_varargs
 closures
 closures_assign_set_fields
+closures_in_frame
 codec_name_surrogate
 comp_nested
 composed_names
@@ -600,7 +604,6 @@ enumerate_zip
 enums
 eq_any_dunder
 eq_asked
-eq_asked_more
 eq_changes_container
 eq_declined
 eq_declined_dropped
@@ -780,6 +783,7 @@ generic_optional_param
 generic_optional_sent
 generic_param_unions
 generic_partial_constrained
+generic_recursion_inner
 genexp_stop_consumer
 genexp_stop_iteration
 genexpat
@@ -950,6 +954,7 @@ keyerror_tuple_key
 keys
 keys_of_tuples
 kinds
+large_frame_results
 large_tuple_list
 launch
 layout_and_literals
@@ -1043,6 +1048,7 @@ namedtuple_as_object
 names
 names_hidden_by_members
 names_of_classes
+names_of_the_runtime
 nan_dataclasses
 nan_elements_dynamic
 nan_sign_formats
@@ -1173,6 +1179,7 @@ recursion_defaults
 recursion_leaf
 recursion_limit
 recursion_limit_deep
+recursion_through_values
 recursion_values
 reflect_containers
 reflect_errors
@@ -1397,12 +1404,14 @@ text_dunders_raise_caught
 text_order
 text_order_later
 text_order_print
+text_runs_collected
 timeclash
 toplevel
 trace_pair_value_structs
 traceback_field
 tracebacks
 tuple_concat
+tuple_element_held
 tuple_len_truth
 tuple_of_ops
 tuple_of_unions
