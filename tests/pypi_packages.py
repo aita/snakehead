@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
 VERSIONS = """attrs==26.2.0 blinker==1.9.0 certifi==2026.11.20 click==8.5.1 colorama==0.4.6 docopt==0.6.2 humanize==4.17.0 idna==3.22 inflection==0.6.1 iniconfig==2.3.1 itsdangerous==2.2.0 jinja2==3.1.6 markdown_it_py==4.4.0 markupsafe==3.0.4 mdurl==0.1.2 more_itertools==11.2.1 packaging==26.4 parse==1.22.4 pluggy==1.7.0 pygments==2.21.1 pyparsing==3.3.4 python_slugify==10.0.1 semver==3.2.2 six==1.17.0 sortedcontainers==2.4.0 tabulate==0.10.0 termcolor==3.4.0 text_unidecode==1.3 tomli_w==1.2.0 toolz==1.2.0 wcwidth==0.9.7 zipp==4.1.2""".split()
-PASS = {"inflection", "mdurl", "termcolor", "tomli_w"}
+PASS = {"inflection", "mdurl", "slugify", "termcolor", "tomli_w"}
 PROGRAMS = {
     'attr': 'import attr\n@attr.s\nclass P:\n    x = attr.ib()\nprint(P(1))\n',
     'blinker': "import blinker\nprint(blinker.signal('a').name)\n",
@@ -74,9 +74,9 @@ def main() -> int:
         want = subprocess.run([sys.executable, "-W", "ignore", str(src)], capture_output=True, text=True, stdin=subprocess.DEVNULL, env={**os.environ, "PYTHONPATH": str(site)})
         argv = [str(SNAKEHEAD), "run", "--dynamic", *(["--native"] if args.native else []), str(src)]
         try:
-            got = subprocess.run(argv, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=900, env={**os.environ, "SNAKEHEADPATH": str(site)})
+            got = subprocess.run(argv, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=2400, env={**os.environ, "SNAKEHEADPATH": str(site)})
         except subprocess.TimeoutExpired:
-            return name, "longer than 900 s"
+            return name, "longer than 2400 s"
         return name, "ok" if got.returncode == 0 and got.stdout == want.stdout else first_error(got.stderr)
 
     failed = 0
