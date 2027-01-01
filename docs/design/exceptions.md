@@ -346,7 +346,7 @@ is narrowed), and OSError's `[Errno n]` text.
 
 - *The rest* (R2's steps 3 to 7): the conversions of an int to a machine integer say whether it fits
   (`value_fits`, `index_fits`, `count_fits`, with CPython's text for each); `Int::value()` of one past
-  64 bits, which nothing asked first, is a fatal error, as is a value past the ints of `--int 64` or
+  64 bits, which nothing asked first, is a fatal error, as is a value past the ints of `int = 64` or
   `32` that the runtime itself meets (`Int::fit`). The containers' and the texts' methods, dynamic
   code (`dynamic*.cpp`), reflection and the VM's natives return with the exception pending. A field set
   or a method called by dynamic code converts its arguments first and tests, so a refused one neither
@@ -398,7 +398,7 @@ The choices, one line each:
 
 Prototypes, kept outside the tree (their sources, the patch scripts and the run scripts are
 attached to the pull request that added this section): hand-patched copies of the C++ that
-`snakehead emit cpp --cxx-modules=off` writes for `tests/corpus/aobench.py` and for `ops.py`
+`snakehead emit cpp --config build.cxx-modules=false` writes for `tests/corpus/aobench.py` and for `ops.py`
 (a program written for this, below), a one-file form of `tests/hosts/reentry` (its script, its
 mock host and its driver), and `micro.cpp`, hand-written against the
 runtime. The copies were rewritten into the shape the pending model needs (a statement per user
@@ -1399,7 +1399,7 @@ the header and of two lines per function, not of the tests.
 - **Methods the runtime calls** (`__eq__`, `__hash__`, `__repr__`, `__str__`, `__lt__`, ...,
   `runtime_called` in decls.ml): one on a cycle of calls polls at its entry, and the runtime returns
   with a `KeyboardInterrupt` pending there as with any exception they raise.
-- **Shipping builds:** the generated C++ is the same; `snakehead build --no-interrupt-checks` (and
+- **Shipping builds:** the generated C++ is the same; `snakehead build --config build.interrupt-checks=false` (and
   `run`; only under a host: `main` or `runner` in `[host]`; refused on `check` and
   `cpp`) compiles every unit it compiles for the program (its modules, the host's sources and
   main) with `SNAKEHEAD_NO_INTERRUPT_CHECKS`, which turns `SNK_ENTER_POLL` into `SNK_ENTER`

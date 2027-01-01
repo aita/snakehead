@@ -54,7 +54,7 @@ opt_release.py:1:14: error: release is no option of the source, as the same prog
 
 ## The project file
 
-`snakehead.toml` stands beside your program, or in a directory above it (`--project FILE` names another). It is [TOML](https://toml.io):
+`snakehead.toml` stands beside your program, or in a directory above it (`--manifest-path FILE` names another). It is [TOML](https://toml.io):
 
 ```toml
 [build]
@@ -79,22 +79,30 @@ pedantic = true
 | `[lints]` | the levels of the [warnings](#warnings) |
 | `[[overrides]]` | what holds for some modules alone |
 | `[run]` | `native = true`: `snakehead run` compiles to C++, as with `--native` |
+| `[test]` | `each-file = true`: a process for each test file; `continue-on-collection-errors = true` |
 | `[application]` | what a packed program says of itself: [Packaging](packaging.md) |
 | `[host]`, `[exports]`, `[load]` | the C++ of a host, and what it and loaded modules may reach: [Hosts](hosts.md), [Libraries](libraries.md) |
 | `[ffi]` | C libraries: [Calling C](ffi.md) |
-| `[vm]` | the register VM's own options: [Building](build.md) |
+| `[vm]` | the register VM's own options, and `path`, the `shvm` to use: [Building](build.md) |
 
 ### [build]
 
-A key has the name of its option on the command line.
+Some keys are options of the command line too, for what changes from one build to the next. The others are written here,
+or in the [comment at a file's top](#in-the-source), or given [for once](#for-once) with `--config`.
 
-| In `[build]` | Same as |
+| In `[build]` | Is |
 |---|---|
 | `profile = "release"` | `--profile release`, or `--release` |
 | `dynamic = true`, or an array of modules | `--dynamic` |
-| `int = 64`, `threads = "racy"`, `gc = "mini"` | `--int 64`, `--threads=racy`, `--gc mini` |
+| `int = 64`, `32` or `"native"` | [the size of `int`](#options-that-change-results) |
+| `threads = "racy"` | [no locks](#options-that-change-results) |
+| `gc = "mini"`, `"incremental"` | [the collector](memory.md) |
 | `vm = true`, `standalone = true`, `target = "wasm"`, `pack = "appimage"` | the options of the same names, of `build` |
-| `static-cxx = true`, `cxx-modules = true`, `c-libs = "source"`, `hash-seed = 0` | the options of the same names |
+| `static-cxx = true` | the C++ library is linked into the program |
+| `c-libs = "system"`, `"static"`, `"source"` | where the C libraries of standard modules come from; `"auto"`: the system's, else from source |
+| `cxx-modules = true` | C++20 modules, not headers and sources |
+| `hash-seed = 0` | [the seed of the hashes](#the-seed-of-the-hashes) |
+| `interrupt-checks = false` | under a [host](hosts.md), for what is shipped: a running script cannot be interrupted |
 | `paths = [...]` | more directories to find your modules in (the variable `SNAKEHEADPATH` adds some too) |
 | `files = true` or `false` | whether the program has files, where it has a [host](hosts.md) |
 
@@ -185,7 +193,8 @@ A warning ends with its tag, in brackets.
 | `untyped` | a name of dynamic code for which no type was found | off | error |
 | `unchecked-any` | an `Any` used before its type is tested | off | error |
 
-`--TAG-warnings=error|warn|off` sets one, as does `TAG = "off"` in `[lints]` of the project file, whatever `--pedantic` says.
+`TAG = "error"`, `"warn"` or `"off"` in `[lints]` of the project file sets one, whatever `--pedantic` says; for once
+`--config 'lints.TAG="off"'`.
 
 Silence one line with `# snakehead: ignore[TAG]`:
 
@@ -233,9 +242,11 @@ It does not look for unused variables or unreachable code: use a linter for thos
 
 ## Options that change results
 
-- `--int 64` and `--int 32` (`--int native`: the target's size) make `int` a fixed number of bits that wraps.
+These are keys of `[build]`, and words of the comment at a file's top.
+
+- `int = 64` and `int = 32` (`int = "native"`: the target's size) make `int` a fixed number of bits that wraps.
   Faster, and no longer Python's `int`. The register VM does not have it.
-- `--threads=racy` removes the locks from a program that uses `threading`. A data race can then corrupt
+- `threads = "racy"` removes the locks from a program that uses `threading`. A data race can then corrupt
   memory.
 
 ## The seed of the hashes
@@ -247,6 +258,6 @@ keeps the order of insertion. For runs that are the same:
 - `SNAKEHEAD_HASH_SEED=N` in the environment, 0 to 4294967295, gives what CPython gives under
   `PYTHONHASHSEED=N`. `random`, an empty value or none draws a secret. Another value ends the program at its first
   such hash, with CPython's message. The register VM reads it too.
-- `--hash-seed N` makes the seed a constant of a program compiled to C++, which then does not read the
+- `hash-seed = N` in `[build]` makes the seed a constant of a program compiled to C++, which then does not read the
   variable: for a replay or a lockstep simulation. Anyone who has the program can then prepare such keys.
 - A build for a microcontroller or WebAssembly has the seed 0, unless the option says another.

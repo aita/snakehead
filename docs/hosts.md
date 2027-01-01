@@ -437,7 +437,7 @@ goes out when the process exits, also in a process that is not the runtime's own
 A host may take the lines itself: `snakehead::set_stream_sink(sink, data)`, or `set_line_sink`, whose sink gets a `std::FILE*`, `stdout` or `stderr`, for the stream.
 
 **`SNAKEHEAD_HASH_SEED`** ([Options](options.md#the-seed-of-the-hashes)) is read under a host too. A bad value does not end the host's process: the sink above, or stderr where there is none, is told
-once, and a random secret is taken. A host that wants one seed whatever the environment says builds with `--hash-seed N`.
+once, and a random secret is taken. A host that wants one seed whatever the environment says builds with `hash-seed = N` in `[build]`.
 
 ## The host API and the project file
 
@@ -455,7 +455,7 @@ implemented and tested.
   takes the program's `SNAKEHEAD_INT_BITS` (0 for an int of any size, 64 or 32) and
   `SNAKEHEAD_NO_MODULES`: with both, one of another size does not link; without the second, nothing notices.
 - **Which build form a host allows.** A `__cpp_module__` host needs the module form
-  (`--cxx-modules`). A `__cpp_header__` host that includes only `snakehead/host.h` builds in both
+  (`cxx-modules = true`). A `__cpp_header__` host that includes only `snakehead/host.h` builds in both
   forms; one that includes the runtime's C++ headers (`snakehead/snakehead.hpp`, for classes
   deriving `snakehead::Object`, as `tests/vm/hosts/gauge/gauge.hpp`) needs the header form: the
   module form imports the runtime as the module `snakehead`, and the header would declare its
@@ -464,8 +464,8 @@ implemented and tested.
   the header's declarations are the same entities, which the compiler merges, and such a program
   builds in the module form. With clang 18 (which fails to merge a class with inline virtual
   members), clang 21 and later (which with libstdc++ 15 fails to merge the standard headers'
-  functions) and MSVC (not measured), `snakehead build --cxx-modules` builds it in the header form,
-  with a note, as it does for `--cc gcc`; `snakehead emit cpp --cxx-modules` reports it
+  functions) and MSVC (not measured), `snakehead build --config build.cxx-modules=true` builds it in the header form,
+  with a note, as it does for `--cc gcc`; `snakehead emit cpp --config build.cxx-modules=true` reports it
   (`tests/corpus_test.py`, RUNTIME_HEADER_HOSTS). A program whose host has `main` (`runner` or `main` in `[host]`) is
   built so with every compiler: its `main` is in no module, where clang 19 does not merge the two (`tests/hosts/arena`).
 - **An `int` at the boundary** is the host's `std::int64_t`. An argument is converted where the
@@ -968,7 +968,7 @@ implemented and tested.
   **`snakehead stubgen` with explicit `.snkstub` files reads no project**: `snakehead stubgen
   host.snkstub` takes the files' own `stubgen(...)` calls and none of a `snakehead.toml`'s
   `include_dirs`, so a header the C++ includes by a path relative to a directory such as the
-  checkout's root is not found. Such a host is generated with `snakehead stubgen --project FILE`,
+  checkout's root is not found. Such a host is generated with `snakehead stubgen --manifest-path FILE`,
   or with no file named, from the `snakehead.toml` found upward (its `stubs` in `[host]` and
   `include-dirs` in `[host]`).
 
@@ -976,7 +976,7 @@ implemented and tested.
   MSVC or clang on Windows with the static C runtime, `-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded`
   in CMake, which Snakehead's toolchains link), and write `include-dirs` its headers' root,
   its `defines` and `libraries` that file. `snakehead_gc` is not listed: the collector is
-  in Snakehead's runtime. A library that uses the collector is a release build, without `SNAKEHEAD_GC_DEBUG` (Snakehead's dev builds, and `--debug-checks`, define it with
+  in Snakehead's runtime. A library that uses the collector is a release build, without `SNAKEHEAD_GC_DEBUG` (Snakehead's dev builds, and `debug-checks = true`, define it with
   `SNAKEHEAD_DEBUG`) and, with MSVC, without `/D_HAS_EXCEPTIONS=0`; neither changes what the
   headers declare.
 

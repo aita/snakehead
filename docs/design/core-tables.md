@@ -279,7 +279,7 @@ source is the system's (`getrandom` without waiting, `getentropy`, `BCryptGenRan
 |---|---|
 | `SNAKEHEAD_HASH_SEED=random`, empty, or not set | a secret drawn |
 | `SNAKEHEAD_HASH_SEED=N`, 0 to 4294967295 | the secret CPython makes of `PYTHONHASHSEED=N` (its generator's first 16 bytes; the dicts take the next 32; for 0 CPython's are zeros, and the dicts' are constants), so `hash(s)` and the order of sets are CPython's with that seed. A trial gave CPython's values for the seeds 0, 1, 42 and 4294967295, in ASCII, Latin-1 and wider text. Another value stops the program at the first hash with a message (below) |
-| `--hash-seed N`, `hash-seed` in `[build]` of the project file, `# snakehead: hash-seed=N` at the main file's top | the macro of the same name, `SNAKEHEAD_HASH_SEED=N`: the seed is a constant of the program and the variable is not read, for a build whose runs must be the same (a replay, a lockstep simulation). Of a program compiled to C++: the register VM reads the variable |
+| `hash-seed = N` in `[build]` of the project file, `# snakehead: hash-seed=N` at the main file's top | the macro of the same name, `SNAKEHEAD_HASH_SEED=N`: the seed is a constant of the program and the variable is not read, for a build whose runs must be the same (a replay, a lockstep simulation). Of a program compiled to C++: the register VM reads the variable |
 | microcontrollers, WebAssembly | built with the seed 0, or the option's. A dict keeps 0.3's hash of a str there (FNV-1a), which needs no wide multiplication, and has it for a bytes too, so nothing gets slower |
 
 What the building settled (2026-12-26):
@@ -304,7 +304,7 @@ Keeping a literal's hash beside its object was tried. A find of 8 bytes then tak
 `set_constants_shared` and `dynamic_set_strs`. The compiler's own warnings, over the 1,045 programs under `tests`, name the same ones (but the last, which is dynamic code) and two tests of these warnings, which print nothing at run time. Generated C++ holds no hash, so no golden changes.
 
 - The suites set `SNAKEHEAD_HASH_SEED=0` where they set `PYTHONHASHSEED=0`, and so do the stress runs.
-- One existing job of the corpus, `corpus-gcc`, gives both sides another seed (`--hash-seed`), which shows that nothing else depends on it. No job is added.
+- One existing job of the corpus, `corpus-gcc`, gives both sides another seed (`hash-seed`), which shows that nothing else depends on it. No job is added.
 - `tests/hash_seed_test.py`: two processes without the variable print different hashes, a seed gives CPython's, a bad value its message; children, the option, and threads that hash first at the same moment.
   `tests/cases/hash_secret.py` and `dynamic_hash_secret.py` have what no seed may change.
 

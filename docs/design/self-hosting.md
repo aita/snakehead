@@ -363,7 +363,7 @@ calls and conditions in their fields, sorting by a key of tuples.
 
 One nuisance: every function on a cycle of calls gives a `cpython-may-diff` warning about the depth
 of `RecursionError`, 26 for this port; a compiler is made of such functions. The test passes
-`--cpython-may-diff-warnings=off`.
+`cpython-may-diff = "off"`.
 
 ## What it suggests
 

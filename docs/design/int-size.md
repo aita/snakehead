@@ -7,7 +7,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 This note extends
 "Turning big integers off" of [integers.md](integers.md); the rules are SPEC.md 3.3 and 8.1 item 20.
 
-`--int big | native | 64 | 32`, and `int = "big" | "native" | 64 | 32` in `[build]` of the project file:
+`int = "big" | "native" | 64 | 32` in `[build]` of the project file:
 
 | value | `int` is |
 |---|---|

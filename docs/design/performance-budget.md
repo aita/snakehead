@@ -25,11 +25,11 @@ times are the median of 11 interleaved runs of whole programs of 0.2 to 2 s, the
 | instructions, C++ | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | Rust | 1.06 | 0.68 | 1.41 | 1.01 | 0.98 | 2.12 | 1.00 | 1.10 | 1.53 |
 | **Snakehead** | **1.28** | **1.55** | **4.37** | **5.16** | **0.99** | **3.25** | **3.68** | **1.97** | **4.08** |
-| `--int native` | 1.23 | 1.53 | 2.41 | 1.74 | 0.91 | 3.10 | 2.72 | 1.71 | 3.28 |
+| `int = "native"` | 1.23 | 1.53 | 2.41 | 1.74 | 0.91 | 3.10 | 2.72 | 1.71 | 3.28 |
 | time, C++ | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | Rust | 1.0 | 0.8 | 1.2 | 1.1 | 1.0 | 1.5 | 1.0 | 0.9 | 1.6 |
 | **Snakehead** | **1.1** | **1.4** | **3.2** | **2.4** | **1.4** | **2.5** | **1.8** | **1.7** | **4.3** |
-| `--int native` | 1.0 | 1.4 | 1.7 | 1.2 | 1.4 | 2.2 | 1.4 | 1.4 | 5.3 |
+| `int = "native"` | 1.0 | 1.4 | 1.7 | 1.2 | 1.4 | 2.2 | 1.4 | 1.4 | 5.3 |
 
 The times are of a shared machine: the runs of one program spread by 10 to 70% of their median, so
 they show the size of a difference and not its percents, and the page reasons with the instructions.
@@ -57,12 +57,12 @@ programs' results did not change, so none of them meets what the mechanism is th
 | the write barrier | 0 | 0 | 0 | -6.7 | -14.0 | -1 | -8.7 | -0.2 | 0 |
 | a list's bounds test and negative index | 0 | 0 | 0 | -5.4 | 0 | 0 | -15.2 | -0.6 | -21.5 |
 | tag and overflow tests of ints (the tag stays) | -3.8 | -1.4 | -59.3 | -25.8 | -2.9 | 0 | -8.7 | -6.2 | -15.4 |
-| arbitrary precision (`--int native`) | -4.0 | -1.4 | -44.7 | -66.2 | -8.5 | -5 | -26.1 | -13.2 | -19.7 |
-| `--int native` and the list's bounds test | -4.0 | -1.4 | -44.8 | -71.5 | -8.5 | -5 | -41.3 | -14.7 | -41.7 |
-| all of them, `--int native` | -12.7 | -12.6 | -48.0 | -76.9 | -65.9 | -28 | -52.1 | -37.7 | -54.9 |
+| arbitrary precision (`int = "native"`) | -4.0 | -1.4 | -44.7 | -66.2 | -8.5 | -5 | -26.1 | -13.2 | -19.7 |
+| `int = "native"` and the list's bounds test | -4.0 | -1.4 | -44.8 | -71.5 | -8.5 | -5 | -41.3 | -14.7 | -41.7 |
+| all of them, `int = "native"` | -12.7 | -12.6 | -48.0 | -76.9 | -65.9 | -28 | -52.1 | -37.7 | -54.9 |
 
 words varies by 2% and more from run to run, as the collector's steps are cut by the clock. spectral
-gains more with the tests alone out than with `--int native`, which keeps its overflow test (it
+gains more with the tests alone out than with `int = "native"`, which keeps its overflow test (it
 raises).
 
 - **Ints are the first cost** wherever a program counts with them, then the list's index where no

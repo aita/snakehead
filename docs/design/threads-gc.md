@@ -290,7 +290,7 @@ other mark missed is a fatal error.
 - A thread blocked with a large region (a main thread in `join()`) needs its region marked by
   the others, or each cycle ends in a long last stop.
 - T7's rule for a lock (nothing raised, no user code, no safe point under it) is what lets the
-  collector take it. Under `--threads=racy` an operation takes it while a cycle marks, for the collector alone (section 12).
+  collector take it. Under `threads = "racy"` an operation takes it while a cycle marks, for the collector alone (section 12).
 
 **Whether a program starts threads** is one flag for the whole compiler, `Syntax.Threads.on`
 (`compiler/ocaml/src/syntax/threads.ml`): the program imports `threading`, in any of its modules. It is
@@ -298,11 +298,11 @@ set once the modules are loaded (`Front.load_program`), and from the module list
 read as HIR (`hirjson/read.ml`), before anything is checked or proven. An analysis that proves
 something of an object by what the code between does (a length, a bound, a field not None) asks it:
 when it is on, that holds for an object only while no other thread can reach it. `atomic ()` says
-that it is on and `--threads=racy` was not given, so that single operations are atomic (T7); racy
+that it is on and `threads = "racy"` was not given, so that single operations are atomic (T7); racy
 turns no proof back on.
 
 **A program that never makes a thread** but imports `threading`, for a `Lock` or by way of a library, is built as under
-`--threads=racy` (`Threads.alone`): it has nobody to race with. `Thread_vars.find_alone` asks the checked program,
+`threads = "racy"` (`Threads.alone`): it has nobody to race with. `Thread_vars.find_alone` asks the checked program,
 all of it, reached or not. Any of these makes it an ordinary one: a constructor of `Thread` or of a class below it, or such a
 class as a value; reflection or dynamic code; an executor; a host's function or class, or a C library's, which may call back from a thread
 of its own. And only `snakehead build` and `run` of a stand-alone program do it: under a host, and in what `snakehead emit cpp`
@@ -327,7 +327,7 @@ atomic exchange at each end; every function pays it, as none says how long it ta
 ## 9. What T7 costs, and what lowers it
 
 What threads cost one thread now is in docs/memory.md ("The pauses of threads"). When this section was begun importing
-`threading` cost 3% to 42%, and 160% for nbody; `--threads=racy` was the bound of what could be won: 9% there, 8% for the containers.
+`threading` cost 3% to 42%, and 160% for nbody; `threads = "racy"` was the bound of what could be won: 9% there, 8% for the containers.
 Almost all of the difference is the test for a shared object at each operation of a container, and what
 the C++ compiler can no longer do around it; the atomic load of a field costs nothing that was
 measured.
@@ -472,7 +472,7 @@ start(): load runs dynamic code").
   what a host's thread enters.
 - *Checked.* In a debug build and with a collection at every safe point each access of such a variable by another thread than
   the first is the fatal error, so a hole in the walk shows as one wherever a test runs the code
-  (`corpus_test --threads`, each configuration). `tests/cases/threads_vars.py` has a case for each rule of
+  (`corpus_test threads`, each configuration). `tests/cases/threads_vars.py` has a case for each rule of
   the walk; with a rule left out it stops. The rules for a Protocol's method and for `with` were not seen to matter
   alone: another rule finds the same variables.
 
@@ -528,7 +528,7 @@ loads with nothing shared, before the first `start()` and after it.
 - *`b.life -= 1`, then `if b.life <= 0`* is one operation, as in a program without threads (`shadow::update_test_at`).
 - *`len(xs)`* had lost that its answer is a small int, where the shared read's path met the other.
 
-Against the same load without threads, clang 18, `--release --no-debug`, nothing shared; time is the median of four rounds in turn:
+Against the same load without threads, clang 18, `--release --config 'profile.release.debug="none"'`, nothing shared; time is the median of four rounds in turn:
 
 | | lcg | entities | tiles | churn | pool |
 |---|---|---|---|---|---|
@@ -609,7 +609,7 @@ The fields of every other class are plain ones, and a store into one asks nothin
 `tests/cases/threads_unshared.py` has an object for each way to another thread, and `threads_unshared_bound.py` one more; with a rule of the
 walk left out the program ends with the fatal error (each of eight was tried).
 
-Under `--threads=racy` the proof holds as well, and takes away the two questions that racy keeps: the holder's header at the store of a
+Under `threads = "racy"` the proof holds as well, and takes away the two questions that racy keeps: the holder's header at the store of a
 reference, and whether a cycle marks before a list's change, where the list's elements are of such a class (`kept_apart`,
 core.hpp: a list that leads to an unshared class is itself reached by no other thread, or the walk had met the class). The second is asked
 all the same in a debug build and with a collection at every safe point, where a hole in the proof ends the program.
@@ -637,7 +637,7 @@ walk and no list. A cycle that marks has nothing to trace in it, so it is marked
 promotion added to the counts that all threads share and asked for a step of the collector at the next safe point; now each KiB
 promoted does.
 
-Against no threads, time of a frame (instructions in brackets), clang 18, `--release --no-debug`:
+Against no threads, time of a frame (instructions in brackets), clang 18, `--release --config 'profile.release.debug="none"'`:
 
 | | lcg | entities | tiles | churn | pool |
 |---|---|---|---|---|---|
@@ -756,7 +756,7 @@ stopping point and does not block: it spins, and when it gives up it drops the p
 - *A key met on the way* may have left the dict. It is an object that was reachable when the read began, so it is
   there until this thread stops, and following it is safe before the count is looked at.
 
-**Measured**: compiled code, `--release --no-debug`, clang 18, 4 cores (x86-64), 1000 elements read and
+**Measured**: compiled code, `--release --config 'profile.release.debug="none"'`, clang 18, 4 cores (x86-64), 1000 elements read and
 written at random places; nanoseconds an operation in each thread with the loop around it (about 10), the median of nine
 runs in turn. The noise with 4 threads and writes is 10 to 20%.
 
@@ -826,9 +826,9 @@ checked against a full stop's mark, and finds each rule left out (mutants 55 and
 `tests/cases/threads_long_list.py` does the same operations in a program, where leaving out the first rule or the fourth is
 found with a collection at every safe point, and leaving out the third is not.
 
-## 12. Short stops under `--threads=racy`
+## 12. Short stops under `threads = "racy"`
 
-**Built.** `--threads=racy` had the full stop: 218 to 234 ms with a million nodes, where the default has 0.08 to
+**Built.** `threads = "racy"` had the full stop: 218 to 234 ms with a million nodes, where the default has 0.08 to
 0.12 ms. A program that has a frame to finish every 16.7 ms could not use it. The reason was that racy's containers take no
 lock, so a tracer could look at one in the middle of a change.
 
@@ -899,7 +899,7 @@ SPEC.md 5.3 T8 (proposed) lets a program give up a part of T7 for single objects
 - **Confined** has little speed left to win: `Thread_types` proves most such classes by itself, and data that no other thread reaches costs 0 to 4% of
   the time. Its worth is the promise that the program checks, and the classes that the walk cannot follow.
 - **Sealed** is for safety mostly: reads of a list or a dict take no lock and scale already. Elements of several words and sets still take it, and would gain.
-- **Racy** for single objects is the one with a measured gain: threads that each fill a shared list of their own pay 23 ns a store, and 2 under `--threads=racy`.
+- **Racy** for single objects is the one with a measured gain: threads that each fill a shared list of their own pay 23 ns a store, and 2 under `threads = "racy"`.
 
 ## 14. A lock lent to the thread that keeps using it
 
@@ -946,7 +946,7 @@ region's objects are promoted and scanned is written by its own thread alone, wh
 of the frames. With 2 MiB promoted between two cycles (or as much as is live, if that is more) a frame of `churn` takes a quarter less time in the middle and a tenth less on average;
 4 MiB gave no more to speak of for more memory, and with 8 the caches hold less of it and it is slower again. What did not help: shorter waits between the marking's steps, and more steps in a host's one.
 
-**All together.** Time of a frame of `bench/host_frames` against no threads, all data shared, before and after (clang 18, `--release --no-debug`, 4 cores, the
+**All together.** Time of a frame of `bench/host_frames` against no threads, all data shared, before and after (clang 18, `--release --config 'profile.release.debug="none"'`, 4 cores, the
 quarter from below of 24 runs taken in turn):
 
 | | lcg | entities | tiles | churn | pool |

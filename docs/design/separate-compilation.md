@@ -61,12 +61,12 @@ They decide the order of steps 3 to 7 (section 11), and whether inference inside
 
 - **A directory with its own modules is a unit**, as in Go: `app/net/*.py` is one, `app/net/tls/*.py` another. A module that lies in no package (beside the program's first file) is a unit by itself.
 - **Units that import each other are one unit**: the strongly connected components of the import graph over units. Imports inside functions and under `TYPE_CHECKING` count. A package's `__init__.py` that imports
-  from its subpackages, which import from it, joins them; `--explain` names the import that did.
+  from its subpackages, which import from it, joins them; `-v` names the import that did.
 - Inside a unit all is as today: types from all its callers, any import cycle, the solver, `Unreached` for private names.
 - The program's first module is a unit whose users are none, so it is compiled closed.
 - Units with no path between them can be checked at the same time. The checker's state is global tables ([internals.md](../internals.md), "Global state"), so a worker is a process, not a domain.
 
-**A configuration** is part of every key, since it changes the checked tree or the C++ itself (**read**): `--int`, threads (`Syntax.Threads.on` rewrites trees, and is on when any
+**A configuration** is part of every key, since it changes the checked tree or the C++ itself (**read**): `int`, threads (`Syntax.Threads.on` rewrites trees, and is on when any
 module imports `threading`), which of the two executors a program has (`Pools`), `host_threads`, whether the program loads modules, the compiler's executable. The C++ adds the toolchain, profile, collector, debug information and defines. A unit is found in the configuration of the program that asks;
 two programs that differ in one have two copies.
 
@@ -80,7 +80,7 @@ In the shared cache, `units/<name>-<key>/`; for the standard library, in a read-
 | `unit.snkb` | **bodies**: the checked tree of each function, before the rewrites (`Opt`), with an index by name. For a template (unhinted, or generic) its syntax tree too | who specialises one function: that one. A release build: all |
 | `*.hpp`, `*.o` | the C++ and its objects, one set for each toolchain and profile | clang, the linker |
 | `unit.shbc` | the VM's image | `snakehead build --vm`, bundles |
-| `unit.key` | the fingerprint's parts, one a line, so that `--explain` can say which one changed | the driver |
+| `unit.key` | the fingerprint's parts, one a line, so that `-v` can say which one changed | the driver |
 
 **The format.** Build-speed.md chose `Marshal` for S6b. It is wrong here for two reasons: 0.5 ports the compiler to Python, which cannot read it, and a marshalled graph is read whole, where most users
 want an interface and no body. Proposed: **the schema of [hir-json.md](hir-json.md)** (tables of records with indexes; `write.ml` fails to build when `Hir` gains a constructor it does not have), in a binary encoding with an index, with two additions:
@@ -99,7 +99,7 @@ The rule: **a unit's result may rest only on what is in its sources, its imports
 - **S**, specialise on the using side, from the unit's bodies.
 - **T**, a table or function made in an object of its own, linked in where asked for.
 - **G**, an obligation: the check is stored as data and done again on the using side, where the error is given.
-- **J**, join: the two units, and those between them, are built as one for this program, by today's path. Always right, and slow; `--explain` says why.
+- **J**, join: the two units, and those between them, are built as one for this program, by today's path. Always right, and slow; `-v` says why.
 
 | decision (**read**) | what a later unit does | remedy |
 |---|---|---|

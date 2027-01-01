@@ -213,7 +213,7 @@ defined twice, a bug fix).
 **[Decided]** (2026-12-25) In dynamic code (`# snakehead: dynamic`, `--dynamic`) a name without a hint whose type
 inference does not find is an `Any`, and what is done with it is looked up while the program runs. That is what
 such code asks for, so nothing is said by default. For a program that means to have none left there is the tag
-**`untyped`**: off by default, an error under `--pedantic`, and `--untyped-warnings=error|warn|off` sets it alone.
+**`untyped`**: off by default, an error under `--pedantic`, and `untyped = "error"|"warn"|"off"` sets it alone.
 
 - **What is reported:** each parameter, result, local, field and module variable **without a hint** that stays an
   `Any`, or holds items that are (`list[Any]`), at the place it is bound, with the cause: the operation or the call
@@ -237,7 +237,7 @@ such code asks for, so nothing is said by default. For a program that means to h
 **[Decided]** (2026-12-25) Under `--pedantic` a program may declare an `Any`, and may do nothing with its value
 before it has said which type it is. Typed code has that rule always ([docs/types.md](../types.md), "Any"); this is
 the same rule for dynamic code, with the same checks and the same texts. The tag is **`unchecked-any`**: off by
-default, as dynamic code asks for the looking up, and `--unchecked-any-warnings=error|warn|off` sets it alone.
+default, as dynamic code asks for the looking up, and `unchecked-any = "error"|"warn"|"off"` sets it alone.
 
 ```python
 def port(config: Any) -> int:          # the declaration: fine
@@ -286,14 +286,14 @@ def port(config: Any) -> int:
 ## 3. The never-called unannotated function
 
 **[Decided]** (2026-12-09) **Its own tag, `never-called`, warn by default, not in
-`--pedantic`.** A user who wants every line checked adds `--never-called-warnings=error`.
+`--pedantic`.** A user who wants every line checked adds `never-called = "error"`.
 
 The reasoning kept for the record. For pedantic: its body is not checked at all, so a type error
 inside is found only when something calls it; a function never called is often a caller-side
 bug. Against: it does not change what the program does; in a library shared by several
 programs it is normal, and the fix (hints on every parameter) is the burden inference exists to
 remove; the C and OCaml analogues apply to private functions only. The tag gets
-`--never-called-warnings=error|warn|off`, `# snakehead: ignore[never-called]` on the `def`
+`never-called = "error"|"warn"|"off"`, `# snakehead: ignore[never-called]` on the `def`
 line. Each function has a warning of its own: one for a build would name the first alone, and the others would be left out
 of the program without a word. C6 (an unused `_private` annotated function) joins the
 same tag, as "functions nothing calls".
@@ -306,7 +306,7 @@ same tag, as "functions nothing calls".
 
 - `--pedantic` sets each **pedantic tag** (4.2) to `error`.
 - An explicit per-tag option **wins over** `--pedantic`, whatever their order:
-  `--pedantic --unreachable-warnings=warn` is pedantic except that unreachable code warns
+  `--pedantic` with `unreachable = "warn"` is pedantic except that unreachable code warns
   (gcc's `-Werror -Wno-error=foo`).
 - `cpython-diff` and `cpython-may-diff` are not pedantic tags.
 - `# snakehead: ignore[tag]` silences a site under `--pedantic` as without it (R1). Under

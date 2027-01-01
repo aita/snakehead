@@ -159,7 +159,7 @@ An `Any` costs time: each operation on it looks at the value's type first, and n
 as plain machine values. A name with a type costs nothing extra. So:
 
 1. **Keep dynamic code to the modules that need it.** Do not mark a whole program dynamic for one module.
-2. **Ask which names have no type.** `--untyped-warnings=warn` (or the word `untyped-warnings=warn` in the
+2. **Ask which names have no type.** `untyped = "warn"` in `[lints]` (or the word `untyped-warnings=warn` in the
    comment) names the first of them for each cause:
 
    <!-- from: examples/dynamic_warned.py -->

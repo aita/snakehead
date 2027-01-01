@@ -25,7 +25,7 @@ release build), and CPython 3.13 or later. Builds go to `build/bench/`.
 
 - **C++:** `clang++ -std=c++20 -ffp-contract=off` at `-O2` and at `-O3`, the level of the release profile. The C and Rust versions in
   `tools/bench_drafts/langs` are not run here.
-- **Snakehead:** `snakehead build --cc clang --release --no-debug` (the release profile: `-O3`,
+- **Snakehead:** `snakehead build --cc clang --release --config 'profile.release.debug="none"'` (the release profile: `-O3`,
   ThinLTO with lld).
 - **CPython:** the same `.py` file.
 - **Times** are the program's own, printed on its stderr (the work, not process start).
@@ -108,7 +108,7 @@ Figures of 2026-12-26: 0.4 at ad910818d. A virtual machine with Linux and 4 CPUs
 moves by up to a third between runs; clang 18, PyPy 3.11.15, CPython 3.14.6, node 22.24, ruby 3.3.6.
 
 The ways of running Snakehead: as built from the code without hints; `typed`, the same program with type hints
-(`bench/awfy/typed.py`); `no-bigint`, without hints and with `--int=native`, so ints are 64 bits and wrap; the register
+(`bench/awfy/typed.py`); `no-bigint`, without hints and with `int = "native"`, so ints are 64 bits and wrap; the register
 VM with and without its JIT. What `typed` gains over the code without hints is what inference can still find; what it
 lacks to C++ is the runtime's own cost.
 
