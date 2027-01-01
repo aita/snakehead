@@ -42,7 +42,7 @@ Options you are likely to use with `build`, and with `run --native`:
 
 | Option | Does |
 |---|---|
-| `--release` | the optimised build; without it, the `dev` build |
+| `--release` | the optimised build; without it, the `dev` build. `--profile NAME`: [one of your own](options.md#profiles) |
 | `-o PATH` | `build` alone: where the result goes, a file, or a directory that is there or ends in `/`; what the program needs is put beside it |
 | `--build-dir DIR` | keeps what is compiled under DIR instead of `build/`; without `-o` the result is there too |
 | `--cc clang`, `msvc`, `gcc` | the C++ compiler; `--cc clang=PATH` names one |

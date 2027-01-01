@@ -181,6 +181,19 @@ type override = {
   o_pedantic : bool option;
 }
 
+(* What [profile.NAME] says; what it does not say is as in the profile that it inherits *)
+type level = Plain  (** 0: quick to compile *) | Speed  (** 3 *) | Size  (** "s" *)
+type profile = {
+  inherits : string option;
+  level : level option;
+  p_cpu : string option;  (** the processor it is for *)
+  apart : bool option;  (** separate-methods: compiled in their module alone *)
+  debug : bool option;  (** debug information *)
+  checks : bool option;  (** the runtime's debug checks *)
+}
+
+let no_profile = { inherits = None; level = None; p_cpu = None; apart = None; debug = None; checks = None }
+
 (* A program that the project names: [bin.NAME] *)
 type bin = { bname : string; bpath : string; bkeys : Syntax.Toml.table  (** path, and what it says otherwise than [build] *) }
 
@@ -241,10 +254,11 @@ type t = {
   defines : string list;  (** more macros it is compiled with: NAME or NAME=VALUE, as -D (/D) *)
   libraries : string list;  (** more libraries it is linked with: a path, or a name the linker finds *)
   static_cxx : bool;  (** the C++ standard library linked into the program: static-cxx = true in [build] *)
-  release : bool;  (** the release profile by default: profile = "release" in [build] (--dev overrides it) *)
-  cpu : string option;  (** the processor a release build is for: cpu = "x86-64-v3" in [profile.release] (--cpu overrides it) *)
-  separate_methods : bool;  (** a release build's methods compiled in their module alone: separate-methods = true in [profile.release] *)
-  small : bool;  (** a release build for size before speed: opt-level = "s" in [profile.release] (--size overrides it) *)
+  profiles : (string * profile) list;  (** [profile.NAME] *)
+  profile : string option;  (** profile in [build] or [bin.NAME] *)
+  built : string * profile;  (** the profile of this build, with all that it inherits (choose_profile) *)
+  release : bool;  (** whether that one optimises *)
+  small : bool;  (** ... for size before speed (--size overrides it) *)
   int_size : Syntax.Int_mode.size option;
       (** int = "big" | "native" | 64 | 32 in [build] *)
   hash_seed : int option;
@@ -300,7 +314,7 @@ type t = {
 }
 
 let empty = { pfile = None; bins = []; overrides = []; given = []; pack = []; application = None; vm = false; standalone = false; target = None; run_native = false; gc = None; racy = false; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; separate_methods = false; small = false; cpu = None; int_size = None; hash_seed = None; host_threads = false; host_shares = false; host_enters = false; register = Reg_none; refuse = []; open_exports = Marked; load_native = None; pedantic = false; warnings = []; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; profiles = []; profile = None; built = ("dev", { no_profile with level = Some Plain; debug = Some true; checks = Some true }); release = false; static_cxx = false; small = false; int_size = None; hash_seed = None; host_threads = false; host_shares = false; host_enters = false; register = Reg_none; refuse = []; open_exports = Marked; load_native = None; pedantic = false; warnings = []; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
 
 (* The modules of --dynamic=NAME[,NAME] *)
 let dynamic_named text = Named (List.filter (( <> ) "") (List.map String.trim (String.split_on_char ',' text)))
@@ -400,6 +414,7 @@ let each_key at (known : (string * (string -> T.value -> unit)) list) (t : T.tab
 (* What the option [name] says as the command line has it, for `check --report=options` *)
 let option_of name (v : T.value) = match Syntax.Options.find name, v.d with
   | Some o, T.Bool true -> [ (o, None) ]
+  | Some ({ values = Syntax.Options.Switch; _ } as o), T.Bool false -> [ (o, Some "off") ]
   | Some o, T.String s -> [ (o, Some s) ]
   | Some o, T.Int n -> [ (o, Some (string_of_int n)) ]
   | Some o, T.Array vs -> [ (o, Some (String.concat "," (List.filter_map (fun (x : T.value) -> match x.d with T.String s -> Some s | _ -> None) vs))) ]
@@ -432,10 +447,7 @@ let build_keys dir (p : t ref) =
     plain "standalone" (fun key v -> { !p with standalone = t_bool key v });
     plain "target" (fun key v -> { !p with target = Some (one_of Syntax.Options.(choices (Option.get (find "target"))) key v) });
     plain "pack" (fun key v -> { !p with pack = t_packs key v });
-    ("profile", fun key v ->
-        let name = one_of [ "dev"; "release" ] key v in
-        let release = name = "release" in
-        p := saying { !p with release } "release" (if release then option_of "release" { v with d = T.Bool true } else []));
+    plain "profile" (fun key v -> { !p with profile = Some (t_str key v) });
     plain "int" (fun key v -> { !p with int_size = Some (match v.d with
         | T.Int (32 | 64 as n) -> Syntax.Int_mode.Bits n
         | T.String "big" -> Big
@@ -458,16 +470,63 @@ let build_keys dir (p : t ref) =
           | _ -> error v.loc "%s takes true, false or an array with the rewrites' names" key in
         p := saying { !p with opt } "no-opt" (if opt = Opt_none then option_of "no-opt" { v with d = T.Bool true } else [])) ]
 
-(* What only release builds take *)
-let release_keys (p : t ref) =
-  [ ("opt-level", fun key (v : T.value) ->
-        let small = match v.d with T.Int 3 -> false | T.String "s" -> true | _ -> error v.loc "%s takes 3 (for speed) or \"s\" (for size)" key in
-        p := saying { !p with small } "size" (if small then option_of "size" { v with d = T.String "small" } else []));
-    ("cpu", fun key v -> p := saying { !p with cpu = Some (t_str key v) } "cpu" (option_of "cpu" v));
-    ("separate-methods", fun key v -> p := saying { !p with separate_methods = t_bool key v } "separate-methods" (option_of "separate-methods" v)) ]
+(* [profile.NAME], over what is said of it already *)
+let profile_keys (p : profile ref) =
+  [ ("inherits", fun key (v : T.value) -> p := { !p with inherits = Some (t_str key v) });
+    ("opt-level", fun key (v : T.value) ->
+        let level = match v.d with
+          | T.Int 0 -> Plain | T.Int 3 -> Speed | T.String "s" -> Size
+          | _ -> error v.loc "%s takes 0 (quick to compile), 3 (for speed) or \"s\" (for size)" key in
+        p := { !p with level = Some level });
+    ("debug", fun key v -> p := { !p with debug = Some (one_of [ "full"; "none" ] key v = "full") });
+    ("debug-checks", fun key v -> p := { !p with checks = Some (t_bool key v) });
+    ("cpu", fun key v -> p := { !p with p_cpu = Some (t_str key v) });
+    ("separate-methods", fun key v -> p := { !p with apart = Some (t_bool key v) }) ]
+
+(* The profiles that are there without being written, and what they inherit *)
+let own_profiles = [ ("dev", None); ("release", None); ("test", Some "release") ]
+
+let profiles_of (p : t) (t : T.table) =
+  List.fold_left (fun all (f : T.field) ->
+      let r = ref (Option.value (List.assoc_opt f.key all) ~default:no_profile) in
+      each_key ("profile." ^ f.key) (profile_keys r) (t_table ("[profile." ^ f.key ^ "]") f.value);
+      (match List.assoc_opt f.key own_profiles, !r.inherits with
+       | Some None, Some _ -> error f.at "[profile.%s] inherits nothing: it is what others inherit" f.key
+       | None, None -> error f.at "[profile.%s] needs inherits, the profile that it is like: inherits = \"release\"" f.key
+       | _ -> ());
+      (f.key, !r) :: List.remove_assoc f.key all) p.profiles (T.fields t)
+
+(* [p] built in the profile [name]. *)
+let choose_profile (p : t) name =
+  let first a b = match a with Some _ -> a | None -> b in
+  let rec whole seen name =
+    if List.mem name seen then failwith (Printf.sprintf "[profile.%s] inherits itself: %s" name (String.concat ", " (List.rev (name :: seen))));
+    let own = List.assoc_opt name p.profiles in
+    let q = Option.value own ~default:no_profile in
+    match q.inherits, List.assoc_opt name own_profiles with
+    | None, None ->
+      let names = List.sort_uniq compare (List.map fst own_profiles @ List.map fst p.profiles) in
+      failwith (Printf.sprintf "there is no profile %s%s" name
+                  (match Syntax.Options.near name names with
+                   | "" -> Printf.sprintf ": there is %s%s" (String.concat ", " names) (if p.pfile = None then "" else "; write [profile." ^ name ^ "] for another")
+                   | near -> near))
+    | None, Some None -> { q with inherits = Some name }   (* (the one at the root) *)
+    | Some above, _ | None, Some (Some above) ->
+      let a = whole (name :: seen) above in
+      { inherits = a.inherits; level = first q.level a.level; p_cpu = first q.p_cpu a.p_cpu; apart = first q.apart a.apart; debug = first q.debug a.debug; checks = first q.checks a.checks } in
+  let q = whole [] name in
+  let dev = q.inherits = Some "dev" in
+  let level = Option.value q.level ~default:(if dev then Plain else Speed) in
+  if level = Plain && (q.p_cpu <> None || q.apart = Some true) then
+    failwith (Printf.sprintf "the profile %s has %s, which is of an optimised build, and its opt-level is 0" name (if q.p_cpu <> None then "cpu" else "separate-methods"));
+  let debug = Option.value q.debug ~default:true in
+  (* (the checks of a dev build are read by its lines) *)
+  let checks = Option.value q.checks ~default:(dev && debug) in
+  { p with built = (name, { q with level = Some level; debug = Some debug; checks = Some checks }); release = level <> Plain; small = level = Size }
 
 let vm_keys (p : t ref) =
-  let add name value = p := { !p with vm_options = !p.vm_options @ [ name ^ "=" ^ value ] } in
+  let add name value =
+    p := { !p with vm_options = List.filter (fun o -> not (String.starts_with ~prefix:(name ^ "=") o)) !p.vm_options @ [ name ^ "=" ^ value ] } in
   let on name = (name, fun key v -> add (String.map (fun c -> if c = '-' then '_' else c) name) (if t_bool key v then "on" else "off")) in
   [ ("preset", fun key v -> p := { !p with vm_profile = Some (one_of [ "desktop"; "mcu"; "mcu-fast" ] key v) });
     ("image", fun key v -> add "image" (one_of [ "ram"; "flash" ] key v)); on "quicken"; on "caches"; on "hot-sram";
@@ -619,19 +678,13 @@ let with_bin (p : t) b =
   each_key ("bin." ^ b.bname) (("path", fun _ _ -> ()) :: build_keys (Filename.dirname (Option.value p.pfile ~default:"")) p') b.bkeys;
   !p'
 
-let read path : t =
-  let dir = Filename.dirname path in
-  let p = ref { empty with pfile = Some path } in
-  let t = match settings path with
-    | Some t -> t
-    | None -> failwith (path ^ " has no [tool.snakehead]") in
-  within path @@ fun () ->
+(* The tables of a project file, into [p] *)
+let tables dir (p : t ref) =
   let table name keys = (name, fun key v -> each_key name (keys ()) (t_table key v)) in
-  each_key "" [
+  [
     table "build" (fun () -> build_keys dir p);
     table "run" (fun () -> [ ("native", fun key v -> p := { !p with run_native = t_bool key v }) ]);
-    ("profile", (fun key v ->
-         each_key "profile" [ ("release", fun key v -> each_key "profile.release" (release_keys p) (t_table key v)) ] (t_table key v)));
+    ("profile", (fun key v -> p := { !p with profiles = profiles_of !p (t_table key v) }));
     table "exports" (fun () -> [
           ("modules", (fun key v ->
                p := { !p with register = (match t_modules key v with Every -> Reg_all | Named ns -> Reg_modules ns | _ -> Reg_none) }));
@@ -640,22 +693,33 @@ let read path : t =
           ("native", (fun key v -> p := { !p with load_native = Some (t_bool key v) }));
           ("refuse", fun key v -> p := { !p with refuse = t_strs key v }) ]);
     ("lints", (fun key v ->
-         let levels = ref [] and t = t_table key v in
+         let levels = ref !p.warnings and t = t_table key v in
          lints "lints" levels (fun b -> p := { !p with pedantic = b }) t;
-         let given = List.concat_map (fun (f : T.field) -> option_of (if f.key = "pedantic" then "pedantic" else f.key ^ "-warnings") f.value) (T.fields t) in
-         p := { !p with warnings = !levels; given = !p.given @ given }));
+         p := { !p with warnings = !levels };
+         List.iter (fun (f : T.field) ->
+             let name = if f.key = "pedantic" then "pedantic" else f.key ^ "-warnings" in
+             p := saying !p name (option_of name f.value)) (T.fields t)));
     ("overrides", (fun key v -> match v.d with
-         | T.Tables ts -> p := { !p with overrides = List.rev_map (override v.loc) ts.all }
+         | T.Tables ts -> p := { !p with overrides = !p.overrides @ List.rev_map (override v.loc) ts.all }
          | _ -> error v.loc "%s is written [[%s]], once for each group of modules" key key));
     table "host" (fun () -> host_keys dir p);
     table "ffi" (fun () -> ffi_keys dir p);
     table "vm" (fun () -> vm_keys p);
     ("application", (fun key v ->
          let package = package_version dir in
-         let a = ref { no_application with version = package } in
+         let was = Option.value !p.application ~default:no_application in
+         let a = ref { was with version = (match package with Some _ -> package | None -> was.version) } in
          each_key "application" (application_keys dir ~package a) (t_table key v);
-         p := { !p with application = Some !a }));
-    ("bin", fun key v -> p := { !p with bins = List.map (bin dir) (T.fields (t_table key v)) }) ] t;
+         p := { !p with application = Some !a })) ]
+
+let read path : t =
+  let dir = Filename.dirname path in
+  let p = ref { empty with pfile = Some path } in
+  let t = match settings path with
+    | Some t -> t
+    | None -> failwith (path ^ " has no [tool.snakehead]") in
+  within path @@ fun () ->
+  each_key "" (tables dir p @ [ ("bin", fun key v -> p := { !p with bins = List.map (bin dir) (T.fields (t_table key v)) }) ]) t;
   check_build A.no_loc !p;
   (* (a program's own keys are read when it is chosen: here for their errors) *)
   List.iter (fun b -> ignore (with_bin !p b)) !p.bins;
@@ -723,19 +787,44 @@ let program (p : t) name =
                 (if names = [] then file ^ " names no program: write [bin." ^ name ^ "] with path = \"FILE.py\""
                  else Printf.sprintf "%s has %s" file (String.concat ", " (List.map (fun n -> "[bin." ^ n ^ "]") names))))
 
+(* --config KEY=VALUE, each as TOML of its own ([gc], [build.gc="mini"]), over all that the project file says: its text, and what it holds.
+   Lifetime: the process, set by the command line *)
+let config : (string * T.table) list ref = ref []
+
+let with_config (p : t) =
+  List.fold_left (fun p (text, t) ->
+      let r = ref p in
+      (match each_key "" (tables (Sys.getcwd ()) r) t with
+       | () -> ()
+       | exception Syntax.Diag.Error (_, msg) -> failwith (Printf.sprintf "--config %s: %s" text msg));
+      !r) p !config
+
+(* One more --config, and the options that it is as the command line has them *)
+let add_config text =
+  let t = match T.read text with
+    | t -> t
+    | exception Syntax.Diag.Error (_, msg) -> failwith (Printf.sprintf "--config %s: %s" text msg) in
+  let before = !config in
+  config := [ (text, t) ];
+  let given = (with_config empty).given in
+  config := before @ [ (text, t) ];
+  given
+
 (* What the project file says of the program [source]: with [bin], or where one [bin.NAME] alone has it as its path, that table's too *)
 let load ?project ?bin source =
+  let done_ p = let p = with_config p in check_build A.no_loc p; ruled p in
   match (match project with Some p -> Some p | None -> find_for source) with
   | None ->
     Option.iter (fun n -> failwith (Printf.sprintf "--bin %s names a program of a project file, and there is none" n)) bin;
-    empty
+    done_ empty
   | Some f ->
     let p = read f in
     let mine = match bin with
       | Some n -> [ program p n ]
       | None -> let at = whole source in List.filter (fun b -> whole b.bpath = at) p.bins in
-    ruled (match mine with
-        | [ b ] -> within f (fun () -> let p = with_bin p b in check_build A.no_loc p; p)
+    within f @@ fun () ->
+    done_ (match mine with
+        | [ b ] -> with_bin p b
         | [] -> p
         | b :: c :: _ -> failwith (Printf.sprintf "%s: [bin.%s] and [bin.%s] both have the path %s: say which with --bin" f b.bname c.bname source))
 
