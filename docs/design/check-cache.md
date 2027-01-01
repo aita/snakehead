@@ -360,6 +360,23 @@ the compiler in Python as well. `snakehead emit cpp`, 4 cores, seconds, **measur
 - **What is left for the units**, of those 88 s, where one body of a late module was edited (*est.*): parsing and the check of the other modules, 15; the analyses, 45, which need the
   summaries of section 13's last list; the C++ of modules for which no fact changed, 12 to 15. No hot spot is left in any of them: the profile is flat.
 
+### For who makes the units
+
+State of `claude/05-incremental`, 2027-01-01, on `claude/05-selfhost-front` at 88143fec6e. The same program translated from that tree: 272 s there, 105 here, the same
+C++ and messages byte for byte.
+
+- **Nothing of a program is in files yet**, and no form of a key was chosen. A module's language mode (later its dialect) goes into the unit's key, as section 4 has it; `Library_store.options`,
+  for the standard modules, has no place for it yet.
+- **Order proposed**: the standard library first (section 13, "What is left"), with `program_state` and `library_store_test` to find a table that was forgotten; then the program's modules.
+  Both need the same parts: references in a body found again by name, numbers moved, summaries of the analyses. Whether and when is the owner's to say.
+- **What it can rest on**: each load numbers from the same (`Front.first_ids`), what goes by a number starts again with them (`Front.reset_by_id`: a new table by `vid` belongs there), and
+  the C++ goes by no number (`tests/numbers_test.py`). `Unchanged.gaps` is of one run and is no form for a file.
+- **`Marshal` is of no use to the compiler in Python**: a form that it reads too is a decision to make first.
+- **How the time was found**: a clock at each phase, and stacks taken with gdb (perf loses OCaml's callers at each call of C). Sampling favours shallow stacks, so a phase's own clock has the last word.
+- **Merging with `claude/05-next`** (d6043aec82): a clone with recent commits alone finds old merge bases and thousands of false conflicts; `git merge-tree --merge-base=4a6f35cfaf` has
+  38 files beside the golden ones, 35 of them between `claude/05-selfhost-front` and `claude/05-next` without this branch. Of this branch are four places: `front.ml` (`load_program`'s numbers: both sides' lines),
+  `infer.ml` (`Unchanged.order_too := whole` stays), `unchanged.ml` (this side) and `docs/types.md` (this side).
+
 ## 11. Decided
 
 By the owner, 2026-12-30, as passed on by the session that coordinates the work: 「OK。」 to the question whether to go as recommended here, with step 0 in 0.5.
