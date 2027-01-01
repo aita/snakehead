@@ -286,6 +286,7 @@ dynamic_class_lambdas
 dynamic_class_lists
 dynamic_class_numbers
 dynamic_class_numbers_named
+dynamic_class_of_any
 dynamic_class_scope
 dynamic_class_value_methods
 dynamic_codec_name_surrogate
@@ -293,6 +294,8 @@ dynamic_collections_int_float
 dynamic_compare_types
 dynamic_computed_names
 dynamic_computed_names_apart
+dynamic_computed_reach
+dynamic_const_eval
 dynamic_constant_branches
 dynamic_copied_vars
 dynamic_copies_assigned
@@ -308,6 +311,7 @@ dynamic_dataclass_text
 dynamic_declared_only
 dynamic_declined_by_name
 dynamic_deepcopy_fields
+dynamic_deepcopy_lists
 dynamic_deepcopy_reduce
 dynamic_default_calls_later
 dynamic_default_factories
@@ -446,6 +450,7 @@ dynamic_mul_errors
 dynamic_namedtuple_asdict
 dynamic_namedtuple_hash_kept
 dynamic_names_computed
+dynamic_narrower_override
 dynamic_none_lists
 dynamic_none_operands
 dynamic_none_updates
@@ -453,7 +458,6 @@ dynamic_object_dict
 dynamic_object_identity
 dynamic_object_text
 dynamic_operator_defaults
-dynamic_operator_order
 dynamic_orders_above
 dynamic_orders_inherited
 dynamic_override_defaults
@@ -524,11 +528,13 @@ dynamic_translate_once
 dynamic_tuple_boxes
 dynamic_tuple_identity
 dynamic_tuple_identity_asked
+dynamic_tuple_of_lists
 dynamic_tuples_put
 dynamic_type_copies_modules
 dynamic_type_parameter_names
 dynamic_type_union
 dynamic_type_values
+dynamic_typed_dict_any_key
 dynamic_typed_list_places
 dynamic_typed_list_raises
 dynamic_typed_list_reads
@@ -566,6 +572,7 @@ dyniters
 dynkept
 dynlists_tuples
 dynnesteddict
+dynnone
 dynnone_one
 dynnone_typed
 dynoverride
@@ -868,7 +875,6 @@ init_dispatch
 init_dispatch_more
 init_dispatch_special
 init_fields_in_branches
-init_late_fields
 init_names_later
 init_raises_midway
 init_self_link
@@ -949,7 +955,6 @@ keyerror_enum_key
 keyerror_tuple_key
 keys
 keys_of_tuples
-kinds
 large_tuple_list
 launch
 layout_and_literals
@@ -1205,7 +1210,6 @@ reraise_nothing
 reraise_uncaught
 reservednames
 round_default_overridden
-rtti
 runtime_called_raises
 runtime_calls_order
 runtime_errors_caught
@@ -1403,6 +1407,7 @@ trace_pair_value_structs
 traceback_field
 tracebacks
 tuple_concat
+tuple_element_held
 tuple_len_truth
 tuple_of_ops
 tuple_of_unions
@@ -1545,7 +1550,6 @@ vm_dynamic_frozen_post_init
 vm_dynamic_frozen_store
 vm_dynamic_frozenset
 vm_dynamic_function_class_bases
-vm_dynamic_function_class_defaults
 vm_dynamic_function_class_kinds
 vm_dynamic_function_class_runs
 vm_dynamic_generator_close
@@ -1579,13 +1583,11 @@ vm_dynamic_methods_stored_fields
 vm_dynamic_methods_stored_kinds
 vm_dynamic_methods_stored_order
 vm_dynamic_methods_stored_self_computed
-vm_dynamic_named_tuples
 vm_dynamic_namedtuple_frozen
 vm_dynamic_nested
 vm_dynamic_nested_class_bodies
 vm_dynamic_nested_classes
 vm_dynamic_nested_over_method
-vm_dynamic_new_arguments
 vm_dynamic_new_method
 vm_dynamic_none_item_store
 vm_dynamic_order
@@ -1608,11 +1610,11 @@ vm_dynamic_setattr_targets
 vm_dynamic_sets
 vm_dynamic_slice_errors
 vm_dynamic_slices_held
+vm_dynamic_slots_documented
 vm_dynamic_special_attrs
 vm_dynamic_special_attrs_more
 vm_dynamic_special_calls
 vm_dynamic_star_beside_tuple
-vm_dynamic_star_objects
 vm_dynamic_star_targets
 vm_dynamic_stored_builtin_names
 vm_dynamic_stored_nested
