@@ -80,7 +80,8 @@ let program (p : program) =
       (* (the place is of the topmost class, for all of those below it) *)
       let top c = List.hd (List.rev (chain c)) in
       let bad = List.filter_map (fun c -> if not (plain c) || kept c then Some (top c) else None) classes in
-      List.iter (fun (c : cls) -> if plain c && not (List.memq (top c) bad) then Hashtbl.replace without (c.cmod, c.cname) ()) classes
+      (* (of a class of typed code nobody asks: it has no such place) *)
+      List.iter (fun (c : cls) -> if Hashtbl.mem Types.dynamic_mods c.cmod && plain c && not (List.memq (top c) bad) then Hashtbl.replace without (c.cmod, c.cname) ()) classes
     end
   end
 
