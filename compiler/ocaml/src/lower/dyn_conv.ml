@@ -146,6 +146,10 @@ let rec to_text (t : ty) (v : string) =
   | TFloat -> f "to_float"
   | TBool -> f "to_bool"
   | TStr -> f "to_str"
+  (* a class: one of the hint's, or below it *)
+  | (TType TAny | TOptional (TType TAny)) as t -> Some (Printf.sprintf "snakehead::dyn::to_type(%s, nullptr, %b)" v (t <> TType TAny))
+  | TType (TClass k) | TOptional (TType (TClass k)) when not k.value && not k.cbuiltin && k.chost = None && k.tparams = [] && not (is_protocol k) ->
+    Some (Printf.sprintf "snakehead::dyn::to_type(%s, &%s::descriptor, %b)" v (cls_cpp k) (match t with TOptional _ -> true | _ -> false))
   | TBytes -> f "to_bytes"
   | TByteArray -> f "to_bytearray"
   | TArray t -> f (Printf.sprintf "to_array<%s>" (cty t))

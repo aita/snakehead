@@ -379,6 +379,7 @@ double to_float(const Any& a);
 void note_rounded(Int n, double x);   // n was given for a float: noted (snakehead test) where x is not it
 bool to_bool(const Any& a);
 str to_str(const Any& a);
+const Descriptor* to_type(const Any& a, const Descriptor* of, bool none);   // of: the class it is, or is below; null: any
 bytes to_bytes(const Any& a);
 bytes to_bytes_taken(const Any& a);   // (Given::Bytes)
 bytearray to_bytearray(const Any& a);

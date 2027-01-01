@@ -13208,6 +13208,17 @@ bool to_bool(const Any& a)
         return expected(a, "bool"), false;
     return a.bool_value();
 }
+const Descriptor* to_type(const Any& a, const Descriptor* of, bool none)
+{
+    if (none && a.is_none())
+        return nullptr;
+    if (a.kind() == Kind::Type)
+        for (const Descriptor* d = a.type_value(); d != nullptr; d = d->base)
+            if (of == nullptr || d == of)
+                return a.type_value();
+    const std::string what = of == nullptr ? "type" : "type[" + std::string(type_short_name(of)) + "]";
+    return expected(a, what.c_str()), nullptr;
+}
 str to_str(const Any& a)
 {
     if (Any x; a.kind() != Kind::Str && enum_prim(a, true, x))

@@ -232,6 +232,12 @@ let types_given ?returns (made : made) (written : A.expr option) args (kws : A.k
 (* The function of a method under a descriptor's class as its decorator: @Lazy def v(self) -> int *)
 let plain c x = "_snk_descr_function_" ^ c ^ "_" ^ x
 
+(* The module that is read is dynamic code's from now on (one with the marker is taken as typed code first): what was noted of it goes *)
+let drop () =
+  let md = Descriptors.stem !Diag.file in
+  let clear t = Hashtbl.filter_map_inplace (fun (m, _) v -> if m = md then None else Some v) t in
+  clear classes; clear owners; clear makers
+
 let module_ (m : A.module_) : A.module_ =
   let md = Descriptors.stem !Diag.file in
   List.iter (fun (s : A.stmt) -> match s.s with

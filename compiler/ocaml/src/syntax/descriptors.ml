@@ -186,7 +186,19 @@ let note_stored (f : A.funcdef) = match f.fargs.posonlyargs @ f.fargs.args with
     List.iter stmt f.body
   | _ -> ()
 
+(* (the overloads of __get__ and __set__ say types alone) *)
+let without_overloads (m : A.module_) : A.module_ =
+  let overload (d : A.expr) = match d.desc with A.Name "overload" | A.Attribute ({ desc = A.Name _; _ }, "overload") -> true | _ -> false in
+  let rec stmt (s : A.stmt) : A.stmt = match s.s with
+    | A.ClassDef c ->
+      let form (b : A.stmt) = match b.s with A.FunctionDef f -> List.mem_assoc f.fname methods && List.exists overload f.decorators | _ -> false in
+      if List.exists form c.cbody then { s with s = A.ClassDef { c with cbody = List.map stmt (List.filter (fun b -> not (form b)) c.cbody) } }
+      else { s with s = A.ClassDef { c with cbody = List.map stmt c.cbody } }
+    | _ -> s in
+  { A.body = List.map stmt m.body }
+
 let module_ (m : A.module_) : A.module_ =
+  let m = without_overloads m in
   let imported = Hashtbl.create 8 in
   let rec find (s : A.stmt) =
     (match s.s with
