@@ -43,86 +43,86 @@ file dynamic_yield_from_iter.cppm dynamic_yield_from_iter.py
 file dynamic_yield_from_iter.impl.cpp dynamic_yield_from_iter.py
 42 39 yield from t
 c 36 66 38 sent
-100 40 return 5
-c 70 106 38 sent
-149 44 yield from t
-c 143 172 43 always
-c 176 214 43 always
-257 16 try:
-266 23 print("caught", self.value, e)
-288 24 yield -self.value
-298 16 try:
-c 251 305 15 Tree___iter__
-314 17 if self.left:
-316 18 yield from self.left
-334 19 yield self.value
-343 20 if self.right is not None:
-345 21 yield from self.right
-c 309 365 15 Tree___iter__
-380 16 try:
-388 26 if self.value < 0:
-389 27 print("left", self.value)
-396 16 try:
-c 369 405 15 Tree___iter__
-455 32 print("loud")
-457 33 yield from super().__iter__()
-469 34 if self.value == 9:
-471 35 raise ValueError("nine")
-c 446 479 31 Loud___iter__
-506 10 def __init__(self, left: "Tree | None", value: int, right: "Tree | None") -> None:
-508 11 self.left = left
-509 12 self.value = value
-510 13 self.right = right
-514 15 def __iter__(self) -> Iterator[int]:
-f 515 519 15 __iter__
-522 31 def __iter__(self) -> Iterator[int]:
-f 523 527 31 __iter__
-530 47 def make(lo, hi, cls=Tree):
-541 48 if lo >= hi:
-542 49 return None
-544 50 mid = (lo + hi) // 2
-546 51 return cls(make(lo, mid, cls), mid, make(mid + 1, hi, cls))
-f 531 555 47 make
-558 0 
-580 47 def make(lo, hi, cls=Tree):
-584 54 print(list(make(0, 20)), sum(make(-3, 4)))
-l 596 602
-l 603 604
-l 617 623
-l 624 625
-628 55 print(list(make(0, 5, Loud)))
-637 56 try:
-640 57 for x in make(7, 12, Loud):
-649 58 print(x, end=" ")
-l 638 653
-655 60 print(e)
-l 654 657
-659 61 it = iter(make(-4, 5))
-667 62 print(next(it), next(it), it.throw(KeyError("k")), next(it), next(it))
-682 63 it.close()
-685 64 print(next(it, "ended"))
-690 65 g = sent(make(1, 4))
-696 66 print(next(g), next(g), [x for x in g])
-708 67 try:
-710 68 print(list(always(None)))
-l 715 719
-l 720 721
-l 709 723
-725 70 print(e)
-l 724 727
-729 71 print(list(always(make(3, 5))))
-l 736 740
-l 741 742
-744 72 deep = None
-745 73 for i in range(150):
-751 74 deep = Tree(deep, i, None)
-758 75 print(sum(deep), len(list(deep)))
-l 766 770
-l 771 772
-l 781 785
-l 786 787
-f 559 789 1 <module>
-793 0 
-g 932
-g 938
-g 957
+106 40 return 5
+c 70 112 38 sent
+155 44 yield from t
+c 149 178 43 always
+c 182 220 43 always
+263 16 try:
+272 23 print("caught", self.value, e)
+294 24 yield -self.value
+304 16 try:
+c 257 311 15 Tree___iter__
+320 17 if self.left:
+322 18 yield from self.left
+340 19 yield self.value
+349 20 if self.right is not None:
+351 21 yield from self.right
+c 315 371 15 Tree___iter__
+386 16 try:
+394 26 if self.value < 0:
+395 27 print("left", self.value)
+402 16 try:
+c 375 411 15 Tree___iter__
+461 32 print("loud")
+463 33 yield from super().__iter__()
+475 34 if self.value == 9:
+477 35 raise ValueError("nine")
+c 452 485 31 Loud___iter__
+512 10 def __init__(self, left: "Tree | None", value: int, right: "Tree | None") -> None:
+514 11 self.left = left
+515 12 self.value = value
+516 13 self.right = right
+520 15 def __iter__(self) -> Iterator[int]:
+f 521 525 15 __iter__
+528 31 def __iter__(self) -> Iterator[int]:
+f 529 533 31 __iter__
+536 47 def make(lo, hi, cls=Tree):
+547 48 if lo >= hi:
+548 49 return None
+550 50 mid = (lo + hi) // 2
+552 51 return cls(make(lo, mid, cls), mid, make(mid + 1, hi, cls))
+f 537 561 47 make
+564 0 
+586 47 def make(lo, hi, cls=Tree):
+590 54 print(list(make(0, 20)), sum(make(-3, 4)))
+l 602 608
+l 609 610
+l 623 629
+l 630 631
+634 55 print(list(make(0, 5, Loud)))
+643 56 try:
+646 57 for x in make(7, 12, Loud):
+655 58 print(x, end=" ")
+l 644 659
+661 60 print(e)
+l 660 663
+665 61 it = iter(make(-4, 5))
+673 62 print(next(it), next(it), it.throw(KeyError("k")), next(it), next(it))
+688 63 it.close()
+691 64 print(next(it, "ended"))
+696 65 g = sent(make(1, 4))
+701 66 print(next(g), next(g), [x for x in g])
+713 67 try:
+715 68 print(list(always(None)))
+l 720 724
+l 725 726
+l 714 728
+730 70 print(e)
+l 729 732
+734 71 print(list(always(make(3, 5))))
+l 741 745
+l 746 747
+749 72 deep = None
+750 73 for i in range(150):
+756 74 deep = Tree(deep, i, None)
+763 75 print(sum(deep), len(list(deep)))
+l 771 775
+l 776 777
+l 786 790
+l 791 792
+f 565 794 1 <module>
+798 0 
+g 937
+g 943
+g 962

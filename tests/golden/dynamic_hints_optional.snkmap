@@ -39,14 +39,15 @@ f 131 145 47 put
 311 121 def __init__(self) -> None:
 313 122 self.root: Link[K, V] | None = None
 317 124 def rotate(self, x: Link[K, V]):
-319 125 return x.key
-323 127 def go(self, k: K, v: V) -> K:
-327 128 n = Link(k, v)
-328 129 n.left = Link(k, v)
-330 130 n.left.parent = n
-333 131 x = n.left
-336 132 return self.rotate(x.parent)
-f 324 338 127 go
+322 125 return x.key
+f 318 324 124 rotate
+327 127 def go(self, k: K, v: V) -> K:
+331 128 n = Link(k, v)
+332 129 n.left = Link(k, v)
+334 130 n.left.parent = n
+337 131 x = n.left
+340 132 return self.rotate(x.parent)
+f 328 342 127 go
 file dynamic_hints_optional.impl.cpp dynamic_hints_optional.py
 25 8 def __init__(self, n: int):
 27 9 self.n = n
@@ -59,27 +60,29 @@ file dynamic_hints_optional.impl.cpp dynamic_hints_optional.py
 48 13 return P(i) if i > 0 else None
 f 45 49 12 pick
 52 16 def show(p: P) -> int:
-54 17 return p.n
-58 20 def num(i: int) -> int | None:
-60 21 return i if i > 0 else None
-64 24 def inc(i: int) -> int:
-66 25 return i + 1
-70 69 def go(z: Node, c: bool) -> int:
-73 70 if c:
-74 71 y = z
-76 73 y = z.succ()
-78 74 if y is None:
-79 75 return -1
-81 76 return y.v
-85 28 print(show(pick(3)), inc(num(2)))
-102 29 try:
-104 30 print(show(pick(0)))
-l 103 108
-109 32 print("raised")
-l 109 110
-111 33 try:
-113 34 print(inc(num(0)))
-l 112 117
+57 17 return p.n
+f 53 59 16 show
+62 20 def num(i: int) -> int | None:
+64 21 return i if i > 0 else None
+68 24 def inc(i: int) -> int:
+73 25 return i + 1
+f 69 75 24 inc
+78 69 def go(z: Node, c: bool) -> int:
+81 70 if c:
+82 71 y = z
+84 73 y = z.succ()
+86 74 if y is None:
+87 75 return -1
+89 76 return y.v
+93 28 print(show(pick(3)), inc(num(2)))
+105 29 try:
+107 30 print(show(pick(0)))
+l 106 110
+111 32 print("raised")
+l 111 112
+113 33 try:
+115 34 print(inc(num(0)))
+l 114 117
 118 36 print("raised")
 l 118 119
 122 53 v: Vector[int] = Vector(3)
@@ -87,16 +90,16 @@ l 118 119
 128 55 w: Vector[str] = Vector()
 132 56 w.put(1, "x")
 134 57 print(v.items, v.at(1), v.at(2), v.pairs, w.items, w.pairs)
-143 79 n = Node(1)
-144 80 print(go(n, True), go(n, False))
-146 81 n.left = Node(5)
-147 82 print(go(n, True), go(n, False))
-150 105 m = GNode(1)
-151 106 walk: Walk[int] = Walk()
-152 107 print(walk.go(m, True), walk.go(m, False))
-157 108 m.left = GNode(5)
-158 109 print(walk.go(m, True), walk.go(m, False))
-164 135 t: Tree[int, str] = Tree()
-167 136 print(t.go(3, "a"))
-f 86 169 1 <module>
-173 28 print(show(pick(3)), inc(num(2)))
+142 79 n = Node(1)
+143 80 print(go(n, True), go(n, False))
+145 81 n.left = Node(5)
+146 82 print(go(n, True), go(n, False))
+149 105 m = GNode(1)
+150 106 walk: Walk[int] = Walk()
+151 107 print(walk.go(m, True), walk.go(m, False))
+156 108 m.left = GNode(5)
+157 109 print(walk.go(m, True), walk.go(m, False))
+163 135 t: Tree[int, str] = Tree()
+166 136 print(t.go(3, "a"))
+f 94 168 1 <module>
+172 28 print(show(pick(3)), inc(num(2)))

@@ -7,7 +7,10 @@
 module;
 
 #include <cstdint>
+#include <string>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_iterator_any;
@@ -17,8 +20,8 @@ import snakehead;
 namespace snk::dynamic_iterator_any {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::StopIteration, py::TypeError,
-        py::ZeroDivisionError, py::fn, py::list, py::none, py::str;
+using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::Optional, py::StopIteration,
+        py::TypeError, py::ZeroDivisionError, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "dynamic_iterator_any.py";
 
@@ -3564,11 +3567,12 @@ Iterator<Int>* Up::_snk_iterate()
 }
 
 // L7: def total(it: Iterator[Any]) -> int:
-Int total(Iterator<Any>* it)
+Optional<Int> total(Iterator<Any>* it)
 {
-    SNK_DEF("total", 7, Int);
+    SNK_DEF("total", 7, Optional<Int>);
 
-    Any n = py::dyn::unbound();  SNK_ROOTS(it, n, (Any) x, (Iterator<Any>*) generator_1);
+    Any n = py::dyn::unbound();
+            SNK_ROOTS(it, n, (Any) x, (Iterator<Any>*) generator_1, (Optional<Int>) tmp_1);
     n = py::box(Int(0));  SNK_KEEP(n); SNK_GC();
     Any x;  SNK_KEEP(x);
     // L9: for x in it:
@@ -3577,9 +3581,10 @@ Int total(Iterator<Any>* it)
     while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(9);
         n = py::dyn::iadd(n, x);  SNK_KEEP(n); SNK_CHECK(10);
     }
-            SNK_KEEP(x); SNK_CHECK(9);
+            SNK_DROP(generator_1, x); SNK_CHECK(9);
     // L11: return n
-    Int tmp_1 = py::dyn::to_int(n);  SNK_CHECK(11);
+    Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(n, "int | None");
+            SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(11);
     return tmp_1;
 }
 
@@ -3898,11 +3903,11 @@ void snk_h_top()
                     (fn<Iterator<Any>*(Any)>) _genexpr_23_12, (Any) tmp_4,
                     (Iterator<Any>*) result_1, (Iterator<Any>*) part_settled_walk,
                     (Iterator<Any>*) part_settled_iter, (Iterator<Any>*) part_settled_result,
-                    (Int) total_1, (Any) part_settled_2, (Any) tmp_5, (str) tmp_7,
+                    (Optional<Int>) total_1, (Any) part_settled_2, (Any) tmp_5, (str) tmp_7,
                     (fn<Iterator<Any>*(Any)>) _genexpr_24_12, (Any) tmp_8,
                     (Iterator<Any>*) result_2, (Iterator<Any>*) part_settled_walk_2,
                     (Iterator<Any>*) part_settled_iter_2, (Iterator<Any>*) part_settled_result_2,
-                    (Int) held24, (Any) part_settled_3, (Any) tmp_9, (str) tmp_11,
+                    (Optional<Int>) held24, (Any) part_settled_3, (Any) tmp_9, (str) tmp_11,
                     (fn<Iterator<Any>*(Any)>) _genexpr_24_33, (Any) tmp_12,
                     (Iterator<Any>*) result_3, (Iterator<Any>*) part_settled_walk_3,
                     (Iterator<Any>*) part_settled_iter_3, (Iterator<Any>*) part_settled_result_3,
@@ -4024,9 +4029,9 @@ void snk_h_top()
 
     Iterator<Any>* part_settled_result = part_settled_iter;  SNK_KEEP(part_settled_result);
 
-    Int total_1 = dynamic_iterator_any::total(part_settled_result);
+    Optional<Int> total_1 = dynamic_iterator_any::total(part_settled_result);
             SNK_KEEP(total_1); SNK_CHECK(23);
-    py::print(total_1);  SNK_CHECK_GC(23);
+    py::print(dynamic_iterator_any::union_text_(total_1));  SNK_CHECK_GC(23);
     // L24: print(total(iter([1, 2])), first(iter("ab")), first(iter((1, "x"))))
     Any part_settled_2 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_KEEP(part_settled_2); SNK_CHECK_GC(24);
@@ -4045,7 +4050,7 @@ void snk_h_top()
     Iterator<Any>* part_settled_walk_2 = result_2;  SNK_KEEP(part_settled_walk_2);
     Iterator<Any>* part_settled_iter_2 = part_settled_walk_2;  SNK_KEEP(part_settled_iter_2);
     Iterator<Any>* part_settled_result_2 = part_settled_iter_2;  SNK_KEEP(part_settled_result_2);
-    Int held24 = dynamic_iterator_any::total(part_settled_result_2);
+    Optional<Int> held24 = dynamic_iterator_any::total(part_settled_result_2);
             SNK_KEEP(held24); SNK_CHECK(24);
     Any part_settled_3 = py::dyn::iterator_of(py::box(str("ab")));
             SNK_KEEP(part_settled_3); SNK_CHECK_GC(24);
@@ -4086,7 +4091,8 @@ void snk_h_top()
     Iterator<Any>* part_settled_result_4 = part_settled_iter_4;  SNK_KEEP(part_settled_result_4);
     Any held24_3 = dynamic_iterator_any::first(part_settled_result_4);
             SNK_KEEP(held24_3); SNK_CHECK(24);
-    py::print_in_turn(held24, held24_2, held24_3);  SNK_CHECK_GC(24);
+    py::print_with(" ", " ", dynamic_iterator_any::union_text_(held24));  SNK_CHECK_GC(24);
+    py::print_in_turn(held24_2, held24_3);  SNK_CHECK_GC(24);
     dynamic_iterator_any::a = py::stored_global<Iterator<Int>*>(py::iter_list(list<Int>{1, 2, 3}));
             SNK_GC();
     // L26: print(first(a), first(a), next(a))
@@ -4802,39 +4808,39 @@ void snk_h_top()
             SNK_DROP(result_1, result_10, result_11, result_16, result_17, result_18, result_2);
             SNK_DROP(result_20, result_23, result_25, result_3, result_4, result_5, result_6);
             SNK_DROP(result_7, result_8, result_9, comp_2, comp_3, held112_5, held112, held24_2);
-            SNK_DROP(held24_3, held26_2, held26, held29, held30, held31, held32, held56_3);
-            SNK_DROP(held56_4, held56_5, held56, held73_2, held73_3, held73, part_settled5);
-            SNK_DROP(part_settled5_result, part_settled_17, part_settled_18, part_settled_19);
-            SNK_DROP(part_settled_20, part_settled_21, part_settled_22, part_settled_24);
-            SNK_DROP(part_settled, part_settled_2, part_settled_3, part_settled_4, part_settled_5);
-            SNK_DROP(part_settled_6, part_settled_7, part_settled_8, part_settled_9);
-            SNK_DROP(part_settled_10, part_settled_11, part_settled_12, part_settled_16);
-            SNK_DROP(part_settled_iter_18, part_settled_iter_19, part_settled_iter_20);
-            SNK_DROP(part_settled_iter_21, part_settled_iter_22, part_settled_iter_23);
-            SNK_DROP(part_settled_iter_25, part_settled_iter, part_settled_iter_2);
-            SNK_DROP(part_settled_iter_3, part_settled_iter_4, part_settled_iter_5);
-            SNK_DROP(part_settled_iter_6, part_settled_iter_7, part_settled_iter_8);
-            SNK_DROP(part_settled_iter_9, part_settled_iter_10, part_settled_iter_11);
-            SNK_DROP(part_settled_iter_12, part_settled_iter_16, part_settled_iter_17);
-            SNK_DROP(part_settled_result_17, part_settled_result_18, part_settled_result_19);
-            SNK_DROP(part_settled_result_20, part_settled_result_21, part_settled_result_22);
-            SNK_DROP(part_settled_result_24, part_settled_result, part_settled_result_2);
-            SNK_DROP(part_settled_result_3, part_settled_result_4, part_settled_result_5);
-            SNK_DROP(part_settled_result_6, part_settled_result_7, part_settled_result_8);
-            SNK_DROP(part_settled_result_9, part_settled_result_10, part_settled_result_11);
-            SNK_DROP(part_settled_result_12, part_settled_result_16, part_settled_walk_18);
-            SNK_DROP(part_settled_walk_20, part_settled_walk_23, part_settled_walk_25);
-            SNK_DROP(part_settled_walk, part_settled_walk_2, part_settled_walk_3);
-            SNK_DROP(part_settled_walk_4, part_settled_walk_5, part_settled_walk_6);
-            SNK_DROP(part_settled_walk_7, part_settled_walk_8, part_settled_walk_9);
-            SNK_DROP(part_settled_walk_10, part_settled_walk_11, part_settled_walk_16);
-            SNK_DROP(part_settled_walk_17, tmp_1, tmp_103, tmp_106, tmp_107, tmp_108, tmp_109);
-            SNK_DROP(tmp_110, tmp_12, tmp_122, tmp_123, tmp_13, tmp_16, tmp_17, tmp_20);
-            SNK_DROP(tmp_21, tmp_24, tmp_25, tmp_28, tmp_29, tmp_30, tmp_33, tmp_34);
-            SNK_DROP(tmp_35, tmp_38, tmp_39, tmp_4, tmp_42, tmp_43, tmp_46, tmp_5);
-            SNK_DROP(tmp_65, tmp_68, tmp_69, tmp_72, tmp_73, tmp_76, tmp_8, tmp_81);
-            SNK_DROP(tmp_84, tmp_89, tmp_9, tmp_94, tmp_97, value_1, value_2, value_3);
-            SNK_DROP(value_4, value_5);
+            SNK_DROP(held24_3, held24, held26_2, held26, held29, held30, held31, held32);
+            SNK_DROP(held56_3, held56_4, held56_5, held56, held73_2, held73_3, held73);
+            SNK_DROP(part_settled5, part_settled5_result, part_settled_17, part_settled_18);
+            SNK_DROP(part_settled_19, part_settled_20, part_settled_21, part_settled_22);
+            SNK_DROP(part_settled_24, part_settled, part_settled_2, part_settled_3, part_settled_4);
+            SNK_DROP(part_settled_5, part_settled_6, part_settled_7, part_settled_8);
+            SNK_DROP(part_settled_9, part_settled_10, part_settled_11, part_settled_12);
+            SNK_DROP(part_settled_16, part_settled_iter_18, part_settled_iter_19);
+            SNK_DROP(part_settled_iter_20, part_settled_iter_21, part_settled_iter_22);
+            SNK_DROP(part_settled_iter_23, part_settled_iter_25, part_settled_iter);
+            SNK_DROP(part_settled_iter_2, part_settled_iter_3, part_settled_iter_4);
+            SNK_DROP(part_settled_iter_5, part_settled_iter_6, part_settled_iter_7);
+            SNK_DROP(part_settled_iter_8, part_settled_iter_9, part_settled_iter_10);
+            SNK_DROP(part_settled_iter_11, part_settled_iter_12, part_settled_iter_16);
+            SNK_DROP(part_settled_iter_17, part_settled_result_17, part_settled_result_18);
+            SNK_DROP(part_settled_result_19, part_settled_result_20, part_settled_result_21);
+            SNK_DROP(part_settled_result_22, part_settled_result_24, part_settled_result);
+            SNK_DROP(part_settled_result_2, part_settled_result_3, part_settled_result_4);
+            SNK_DROP(part_settled_result_5, part_settled_result_6, part_settled_result_7);
+            SNK_DROP(part_settled_result_8, part_settled_result_9, part_settled_result_10);
+            SNK_DROP(part_settled_result_11, part_settled_result_12, part_settled_result_16);
+            SNK_DROP(part_settled_walk_18, part_settled_walk_20, part_settled_walk_23);
+            SNK_DROP(part_settled_walk_25, part_settled_walk, part_settled_walk_2);
+            SNK_DROP(part_settled_walk_3, part_settled_walk_4, part_settled_walk_5);
+            SNK_DROP(part_settled_walk_6, part_settled_walk_7, part_settled_walk_8);
+            SNK_DROP(part_settled_walk_9, part_settled_walk_10, part_settled_walk_11);
+            SNK_DROP(part_settled_walk_16, part_settled_walk_17, tmp_1, tmp_103, tmp_106, tmp_107);
+            SNK_DROP(tmp_108, tmp_109, tmp_110, tmp_12, tmp_122, tmp_123, tmp_13, tmp_16);
+            SNK_DROP(tmp_17, tmp_20, tmp_21, tmp_24, tmp_25, tmp_28, tmp_29, tmp_30);
+            SNK_DROP(tmp_33, tmp_34, tmp_35, tmp_38, tmp_39, tmp_4, tmp_42, tmp_43);
+            SNK_DROP(tmp_46, tmp_5, tmp_65, tmp_68, tmp_69, tmp_72, tmp_73, tmp_76);
+            SNK_DROP(tmp_8, tmp_81, tmp_84, tmp_89, tmp_9, tmp_94, tmp_97, total_1);
+            SNK_DROP(value_1, value_2, value_3, value_4, value_5);
     py::print(py::box(comp_4));  SNK_DROP(comp_4); SNK_CHECK_GC(125);
 }
 

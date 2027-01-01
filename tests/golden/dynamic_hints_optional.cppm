@@ -316,7 +316,11 @@ template <class K, class V> SNK_SMALL void Tree<K, V>::init_()
 // L124: def rotate(self, x: Link[K, V]):
 template <class K, class V> SNK_SMALL K Tree<K, V>::rotate(Link<K, V>* x)
 {
-    return x->key;
+    SNK_DEF_LEAF("rotate", 124, K);
+
+    // L125: return x.key
+    SNK_REQUIRE(py::not_none_attr_ok(x, "key"), 125);
+    return py::not_none(x)->key;
 }
 
 // L127: def go(self, k: K, v: V) -> K:
@@ -325,16 +329,16 @@ template <class K, class V> SNK_SMALL K Tree<K, V>::go(K k, V v)
     SNK_DEF("go", 127, K);
 
     Link<K, V>* n = py::init(py::make<Link<K, V>>(), k, v);
-    n->left = py::init(py::make<Link<K, V>>(), k, v);  SNK_ROOTS(this, n, (Link<K, V>*) x);
+    n->left = py::init(py::make<Link<K, V>>(), k, v);  SNK_ROOTS(this, n);
     // L130: n.left.parent = n
     SNK_REQUIRE(py::not_none_store_ok(n->left, "parent"), 130);  SNK_GC();
     py::not_none(n->left)->parent = n;
     // L131: x = n.left
     SNK_REQUIRE(py::not_none_ok(n->left, "field 'left' of 'Link'", "Link"), 131);  SNK_GC();
-    Link<K, V>* x = py::not_none(n->left);  SNK_KEEP(x); SNK_DROP(n);
+    Link<K, V>* x = py::not_none(n->left);
     // L132: return self.rotate(x.parent)
-    SNK_REQUIRE(py::not_none_or(x->parent, "expected Link[K, V], got NoneType"), 132);  SNK_GC();
-    return rotate(py::not_none(x->parent));
+    K rotate_1 = rotate(x->parent);  SNK_CHECK(132);
+    return rotate_1;
 }
 
 template <class K, class V> void Tree<K, V>::trace_fields(py::Tracer& t) const
@@ -365,7 +369,7 @@ SNK_SMALL Int show(P* p);
 SNK_SMALL Optional<Int> num(Int i);
 
 // L24: def inc(i: int) -> int:
-SNK_SMALL Int inc(Int i);
+SNK_SMALL Int inc(Optional<Int> i);
 
 // L69: def go(z: Node, c: bool) -> int:
 SNK_SMALL Int go(Node* z, bool c);

@@ -6,7 +6,6 @@
 // does not read like the Python.
 module;
 
-#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -20,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_hint_guarded {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::TypeError, py::list, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::TypeError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_hint_guarded.py";
 
@@ -39,29 +38,15 @@ SNK_SMALL void Holder::init_(Any v)
 }
 
 // L101: def go(self):
-SNK_SMALL Any Holder::go()
+Any Holder::go()
 {
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1)) {
-        while (true) {
-            const bool ok_1 = this->ok;
-            if (ok_1) {
-                const Any v_1 = this->v;
-                std::int64_t n_1 = 0;
-                if (!py::dyn::quick_small(v_1, n_1))
-                    break;
-                return py::box(Int(n_1));
-            }
-            return py::box(str("no"));
-        }
-    }
-    static constexpr py::Function fn_{"go", snk_file_, 101};
-    SNK_FRAME(Any);
-    SNK_ENTER();
+    SNK_DEF("go", 101, Any);  SNK_ROOTS(this, (Optional<Int>) tmp_1);
+
     if (this->ok) {
         // L103: return f(self.v)
-        Int tmp_1 = py::dyn::to_int(this->v);  SNK_CHECK(103);
-        return py::box(dynamic_hint_guarded::f(tmp_1));
+        Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(this->v, "int | None");
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(103);
+        return std::visit([](const auto& v) { return py::box(v); }, dynamic_hint_guarded::f(tmp_1));
     }
     return py::box(str("no"));
 }
@@ -73,7 +58,7 @@ SNK_SMALL Int Holder::take(Int n)
 }
 
 // L7: def f(n: int) -> int:
-SNK_SMALL Int f(Int n)
+SNK_SMALL Optional<Int> f(Optional<Int> n)
 {
     return n;
 }
@@ -121,15 +106,17 @@ Any tests(Any v)
     static constinit const py::dyn::Site site_extend_1{"extend"};
     static constinit const py::dyn::Site site_extend_2{"extend"};
     Any out_ = py::dyn::unbound();
-            SNK_ROOTS(v, out_, (Any) tmp_2, (Int) tmp_3, (Any) tmp_5, (Int) tmp_6, (Any) tmp_7,
-                    (Any) tmp_9, (Int) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13,
-                    (Any) tmp_15, (Int) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_20,
-                    (Int) tmp_21, (Any) tmp_23, (Int) tmp_24, (Any) tmp_25, (Any) tmp_27,
-                    (Int) tmp_28, (str) tmp_29, (Any) tmp_30, (Int) tmp_31, (Any) tmp_33,
-                    (Int) tmp_34, (str) tmp_35, (Any) tmp_36, (Int) tmp_37, (Any) tmp_39,
-                    (Int) tmp_40, (Any) tmp_41, (Any) value_1, (Int) tmp_43, (Any) tmp_44,
-                    (Any) boolop, (Int) tmp_47, (Any) tmp_48, (list<Any>) comp,
-                    (py::shadow::ErasedWide) held, (Any) x, (Int) tmp_50);
+            SNK_ROOTS(v, out_, (Any) tmp_2, (Optional<Int>) tmp_3, (Any) tmp_5,
+                    (Optional<Int>) tmp_6, (Any) tmp_7, (Any) tmp_9, (Optional<Int>) tmp_10,
+                    (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_15, (Optional<Int>) tmp_16,
+                    (Any) tmp_17, (Any) tmp_18, (Any) tmp_20, (Optional<Int>) tmp_21, (Any) tmp_23,
+                    (Optional<Int>) tmp_24, (Any) tmp_25, (Any) tmp_27, (Optional<Int>) tmp_28,
+                    (str) tmp_29, (Any) tmp_30, (Optional<Int>) tmp_31, (Any) tmp_33,
+                    (Optional<Int>) tmp_34, (str) tmp_35, (Any) tmp_36, (Optional<Int>) tmp_37,
+                    (Any) tmp_39, (Optional<Int>) tmp_40, (Any) tmp_41, (Any) value_1,
+                    (Optional<Int>) tmp_43, (Any) tmp_44, (Any) boolop, (Optional<Int>) tmp_47,
+                    (Any) tmp_48, (list<Any>) comp, (py::shadow::ErasedWide) held, (Any) x,
+                    (Optional<Int>) tmp_50);
     out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_); SNK_GC();
     // L17: if type(v) is int:
     //          out.append(f(v))
@@ -139,9 +126,11 @@ Any tests(Any v)
     if (tmp_1) {
         // L18: out.append(f(v))
         Any tmp_2 = py::dyn::method_there(site_append_1, out_);  SNK_KEEP(tmp_2); SNK_CHECK(18);
-        Int tmp_3 = py::dyn::to_int(v);  SNK_KEEP(tmp_3); SNK_CHECK(18);
-        py::dyn::callmethod(site_append_2, tmp_2, {py::box(dynamic_hint_guarded::f(tmp_3))});
-                SNK_DROP(tmp_2); SNK_CHECK_GC(18);
+        Optional<Int> tmp_3 = py::dyn::to_union<Optional<Int>>(v, "int | None");
+                SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
+        py::dyn::callmethod(site_append_2, tmp_2,
+                {std::visit([](const auto& v) { return py::box(v); },
+                dynamic_hint_guarded::f(tmp_3))});  SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(18);
     }
     // L19: if type(v) == int:
     //          out.append(f(v))
@@ -151,9 +140,11 @@ Any tests(Any v)
     if (tmp_4) {
         // L20: out.append(f(v))
         Any tmp_5 = py::dyn::method_there(site_append_3, out_);  SNK_KEEP(tmp_5); SNK_CHECK(20);
-        Int tmp_6 = py::dyn::to_int(v);  SNK_KEEP(tmp_6); SNK_CHECK(20);
-        py::dyn::callmethod(site_append_4, tmp_5, {py::box(dynamic_hint_guarded::f(tmp_6))});
-                SNK_DROP(tmp_5); SNK_CHECK_GC(20);
+        Optional<Int> tmp_6 = py::dyn::to_union<Optional<Int>>(v, "int | None");
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(20);
+        py::dyn::callmethod(site_append_4, tmp_5,
+                {std::visit([](const auto& v) { return py::box(v); },
+                dynamic_hint_guarded::f(tmp_6))});  SNK_DROP(tmp_5, tmp_6); SNK_CHECK_GC(20);
     }
     // L21: if v.__class__ is int:
     //          out.append(f(v))
@@ -162,9 +153,11 @@ Any tests(Any v)
     if (tmp_8) {
         // L22: out.append(f(v))
         Any tmp_9 = py::dyn::method_there(site_append_5, out_);  SNK_KEEP(tmp_9); SNK_CHECK(22);
-        Int tmp_10 = py::dyn::to_int(v);  SNK_KEEP(tmp_10); SNK_CHECK(22);
-        py::dyn::callmethod(site_append_6, tmp_9, {py::box(dynamic_hint_guarded::f(tmp_10))});
-                SNK_DROP(tmp_9); SNK_CHECK_GC(22);
+        Optional<Int> tmp_10 = py::dyn::to_union<Optional<Int>>(v, "int | None");
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(22);
+        py::dyn::callmethod(site_append_6, tmp_9,
+                {std::visit([](const auto& v) { return py::box(v); },
+                dynamic_hint_guarded::f(tmp_10))});  SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(22);
     }
     // L23: if type(v) in (int, bool):
     //          out.append(f(v))
@@ -178,9 +171,11 @@ Any tests(Any v)
     if (tmp_14) {
         // L24: out.append(f(v))
         Any tmp_15 = py::dyn::method_there(site_append_7, out_);  SNK_KEEP(tmp_15); SNK_CHECK(24);
-        Int tmp_16 = py::dyn::to_int(v);  SNK_KEEP(tmp_16); SNK_CHECK(24);
-        py::dyn::callmethod(site_append_8, tmp_15, {py::box(dynamic_hint_guarded::f(tmp_16))});
-                SNK_DROP(tmp_15); SNK_CHECK_GC(24);
+        Optional<Int> tmp_16 = py::dyn::to_union<Optional<Int>>(v, "int | None");
+                SNK_KEEP(tmp_16); SNK_CHECK_GC(24);
+        py::dyn::callmethod(site_append_8, tmp_15,
+                {std::visit([](const auto& v) { return py::box(v); },
+                dynamic_hint_guarded::f(tmp_16))});  SNK_DROP(tmp_15, tmp_16); SNK_CHECK_GC(24);
     }
     // L25: if issubclass(type(v), int):
     //          out.append(f(v))
@@ -192,9 +187,11 @@ Any tests(Any v)
     if (tmp_19) {
         // L26: out.append(f(v))
         Any tmp_20 = py::dyn::method_there(site_append_9, out_);  SNK_KEEP(tmp_20); SNK_CHECK(26);
-        Int tmp_21 = py::dyn::to_int(v);  SNK_KEEP(tmp_21); SNK_CHECK(26);
-        py::dyn::callmethod(site_append_10, tmp_20, {py::box(dynamic_hint_guarded::f(tmp_21))});
-                SNK_DROP(tmp_20); SNK_CHECK_GC(26);
+        Optional<Int> tmp_21 = py::dyn::to_union<Optional<Int>>(v, "int | None");
+                SNK_KEEP(tmp_21); SNK_CHECK_GC(26);
+        py::dyn::callmethod(site_append_10, tmp_20,
+                {std::visit([](const auto& v) { return py::box(v); },
+                dynamic_hint_guarded::f(tmp_21))});  SNK_DROP(tmp_20, tmp_21); SNK_CHECK_GC(26);
     }
     // L27: if type(v) != str:
     //          out.append(f(v))
@@ -204,9 +201,11 @@ Any tests(Any v)
     if (!tmp_22) {
         // L28: out.append(f(v))
         Any tmp_23 = py::dyn::method_there(site_append_11, out_);  SNK_KEEP(tmp_23); SNK_CHECK(28);
-        Int tmp_24 = py::dyn::to_int(v);  SNK_KEEP(tmp_24); SNK_CHECK(28);
-        py::dyn::callmethod(site_append_12, tmp_23, {py::box(dynamic_hint_guarded::f(tmp_24))});
-                SNK_DROP(tmp_23); SNK_CHECK_GC(28);
+        Optional<Int> tmp_24 = py::dyn::to_union<Optional<Int>>(v, "int | None");
+                SNK_KEEP(tmp_24); SNK_CHECK_GC(28);
+        py::dyn::callmethod(site_append_12, tmp_23,
+                {std::visit([](const auto& v) { return py::box(v); },
+                dynamic_hint_guarded::f(tmp_24))});  SNK_DROP(tmp_23, tmp_24); SNK_CHECK_GC(28);
     }
     // L29: if not hasattr(v, "upper"):
     //          out.append(f(v))
@@ -215,9 +214,11 @@ Any tests(Any v)
     if (!tmp_26) {
         // L30: out.append(f(v))
         Any tmp_27 = py::dyn::method_there(site_append_13, out_);  SNK_KEEP(tmp_27); SNK_CHECK(30);
-        Int tmp_28 = py::dyn::to_int(v);  SNK_KEEP(tmp_28); SNK_CHECK(30);
-        py::dyn::callmethod(site_append_14, tmp_27, {py::box(dynamic_hint_guarded::f(tmp_28))});
-                SNK_DROP(tmp_27); SNK_CHECK_GC(30);
+        Optional<Int> tmp_28 = py::dyn::to_union<Optional<Int>>(v, "int | None");
+                SNK_KEEP(tmp_28); SNK_CHECK_GC(30);
+        py::dyn::callmethod(site_append_14, tmp_27,
+                {std::visit([](const auto& v) { return py::box(v); },
+                dynamic_hint_guarded::f(tmp_28))});  SNK_DROP(tmp_27, tmp_28); SNK_CHECK_GC(30);
     }
     // L31: if type(v).__name__ == "int":
     //          out.append(f(v))
@@ -226,9 +227,11 @@ Any tests(Any v)
     if (tmp_29 == "int") {
         // L32: out.append(f(v))
         Any tmp_30 = py::dyn::method_there(site_append_15, out_);  SNK_KEEP(tmp_30); SNK_CHECK(32);
-        Int tmp_31 = py::dyn::to_int(v);  SNK_KEEP(tmp_31); SNK_CHECK(32);
-        py::dyn::callmethod(site_append_16, tmp_30, {py::box(dynamic_hint_guarded::f(tmp_31))});
-                SNK_DROP(tmp_30); SNK_CHECK_GC(32);
+        Optional<Int> tmp_31 = py::dyn::to_union<Optional<Int>>(v, "int | None");
+                SNK_KEEP(tmp_31); SNK_CHECK_GC(32);
+        py::dyn::callmethod(site_append_16, tmp_30,
+                {std::visit([](const auto& v) { return py::box(v); },
+                dynamic_hint_guarded::f(tmp_31))});  SNK_DROP(tmp_30, tmp_31); SNK_CHECK_GC(32);
     }
     // L33: if isinstance(v, int) or type(v) is bool:
     //          out.append(f(v))
@@ -242,9 +245,11 @@ Any tests(Any v)
     if (or_1) {
         // L34: out.append(f(v))
         Any tmp_33 = py::dyn::method_there(site_append_17, out_);  SNK_KEEP(tmp_33); SNK_CHECK(34);
-        Int tmp_34 = py::dyn::to_int(v);  SNK_KEEP(tmp_34); SNK_CHECK(34);
-        py::dyn::callmethod(site_append_18, tmp_33, {py::box(dynamic_hint_guarded::f(tmp_34))});
-                SNK_DROP(tmp_33); SNK_CHECK_GC(34);
+        Optional<Int> tmp_34 = py::dyn::to_union<Optional<Int>>(v, "int | None");
+                SNK_KEEP(tmp_34); SNK_CHECK_GC(34);
+        py::dyn::callmethod(site_append_18, tmp_33,
+                {std::visit([](const auto& v) { return py::box(v); },
+                dynamic_hint_guarded::f(tmp_34))});  SNK_DROP(tmp_33, tmp_34); SNK_CHECK_GC(34);
     }
     // L35: if is_int(v):
     //          out.append(f(v))
@@ -253,9 +258,11 @@ Any tests(Any v)
     if (is_int_1) {
         // L36: out.append(f(v))
         Any tmp_36 = py::dyn::method_there(site_append_19, out_);  SNK_KEEP(tmp_36); SNK_CHECK(36);
-        Int tmp_37 = py::dyn::to_int(v);  SNK_KEEP(tmp_37); SNK_CHECK(36);
-        py::dyn::callmethod(site_append_20, tmp_36, {py::box(dynamic_hint_guarded::f(tmp_37))});
-                SNK_DROP(tmp_36); SNK_CHECK_GC(36);
+        Optional<Int> tmp_37 = py::dyn::to_union<Optional<Int>>(v, "int | None");
+                SNK_KEEP(tmp_37); SNK_CHECK_GC(36);
+        py::dyn::callmethod(site_append_20, tmp_36,
+                {std::visit([](const auto& v) { return py::box(v); },
+                dynamic_hint_guarded::f(tmp_37))});  SNK_DROP(tmp_36, tmp_37); SNK_CHECK_GC(36);
     }
     // L37: while type(v) is int:
     //          out.append(f(v))
@@ -267,9 +274,11 @@ Any tests(Any v)
             break;  SNK_POLL(37);
         // L38: out.append(f(v))
         Any tmp_39 = py::dyn::method_there(site_append_21, out_);  SNK_KEEP(tmp_39); SNK_CHECK(38);
-        Int tmp_40 = py::dyn::to_int(v);  SNK_KEEP(tmp_40); SNK_CHECK(38);
-        py::dyn::callmethod(site_append_22, tmp_39, {py::box(dynamic_hint_guarded::f(tmp_40))});
-                SNK_DROP(tmp_39); SNK_CHECK(38);
+        Optional<Int> tmp_40 = py::dyn::to_union<Optional<Int>>(v, "int | None");
+                SNK_KEEP(tmp_40); SNK_CHECK(38);
+        py::dyn::callmethod(site_append_22, tmp_39,
+                {std::visit([](const auto& v) { return py::box(v); },
+                dynamic_hint_guarded::f(tmp_40))});  SNK_DROP(tmp_39, tmp_40); SNK_CHECK(38);
         break;
     }
     // L40: out.append(f(v) if type(v) is int else "no")
@@ -279,8 +288,10 @@ Any tests(Any v)
             SNK_CHECK_GC(40);
     Any value_1;  SNK_KEEP(value_1);
     if (tmp_42) {
-        Int tmp_43 = py::dyn::to_int(v);  SNK_KEEP(tmp_43); SNK_CHECK(40);
-        value_1 = py::box(dynamic_hint_guarded::f(tmp_43));  SNK_KEEP(value_1); SNK_GC();
+        Optional<Int> tmp_43 = py::dyn::to_union<Optional<Int>>(v, "int | None");
+                SNK_KEEP(tmp_43); SNK_CHECK_GC(40);
+        value_1 = std::visit([](const auto& v) { return py::box(v); },
+                dynamic_hint_guarded::f(tmp_43));  SNK_KEEP(value_1); SNK_DROP(tmp_43); SNK_GC();
     } else {
         value_1 = py::box(str("no"));  SNK_KEEP(value_1); SNK_GC();
     }
@@ -293,8 +304,10 @@ Any tests(Any v)
     Any boolop = py::box(tmp_45);  SNK_KEEP(boolop); SNK_GC();
     bool tmp_46 = py::dyn::truth(boolop);  SNK_CHECK(41);
     if (tmp_46) {
-        Int tmp_47 = py::dyn::to_int(v);  SNK_KEEP(tmp_47); SNK_CHECK(41);
-        boolop = py::box(dynamic_hint_guarded::f(tmp_47));  SNK_KEEP(boolop); SNK_GC();
+        Optional<Int> tmp_47 = py::dyn::to_union<Optional<Int>>(v, "int | None");
+                SNK_KEEP(tmp_47); SNK_CHECK_GC(41);
+        boolop = std::visit([](const auto& v) { return py::box(v); },
+                dynamic_hint_guarded::f(tmp_47));  SNK_KEEP(boolop); SNK_DROP(tmp_47); SNK_GC();
     }
     py::dyn::callmethod(site_append_26, tmp_44, {boolop});  SNK_CHECK(41);
     // L42: out.extend([f(x) for x in [v] if type(x) is int])
@@ -307,8 +320,10 @@ Any tests(Any v)
                     py::dyn::run(py::dyn::Op(49), "typeis", {x, py::box(str("int"))}));
                     SNK_CHECK(42);
             if (tmp_49) {
-                Int tmp_50 = py::dyn::to_int(x);  SNK_KEEP(tmp_50); SNK_CHECK(42);
-                comp.append(py::box(dynamic_hint_guarded::f(tmp_50)));  SNK_CHECK(42);
+                Optional<Int> tmp_50 = py::dyn::to_union<Optional<Int>>(x, "int | None");
+                        SNK_KEEP(tmp_50); SNK_CHECK(42);
+                comp.append(std::visit([](const auto& v) { return py::box(v); },
+                        dynamic_hint_guarded::f(tmp_50)));  SNK_DROP(tmp_50); SNK_CHECK(42);
             }
         }
     }
@@ -320,25 +335,27 @@ Any tests(Any v)
 }
 
 // L46: def flag(v):
-SNK_SMALL Any flag(Any v)
+Any flag(Any v)
 {
-    SNK_DEF("flag", 46, Any);
+    SNK_DEF("flag", 46, Any);  SNK_ROOTS(v, (Optional<Int>) tmp_1);
 
-    bool ok = py::any_is_int(v);
+    bool ok = py::any_is_int(v);  SNK_GC();
     if (ok) {
         // L49: return f(v)
-        Int tmp_1 = py::dyn::to_int(v);  SNK_CHECK(49);
-        return py::box(dynamic_hint_guarded::f(tmp_1));
+        Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(v, "int | None");
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(49);
+        return std::visit([](const auto& v) { return py::box(v); }, dynamic_hint_guarded::f(tmp_1));
     }
+            SNK_DROP(v);
     return py::box(str("no"));
 }
 
 // L53: def early(v):
-SNK_SMALL Any early(Any v)
+Any early(Any v)
 {
     SNK_DEF("early", 53, Any);
 
-    Any w = py::dyn::unbound();  SNK_ROOTS(v, w, (Int) tmp_2);
+    Any w = py::dyn::unbound();  SNK_ROOTS(v, w, (Optional<Int>) tmp_2);
     // L54: if type(v) is not int:
     //          return "no"
     bool tmp_1 =
@@ -347,18 +364,19 @@ SNK_SMALL Any early(Any v)
     if (!tmp_1) {
         return py::box(str("no"));
     }
-    w = v;  SNK_KEEP(w); SNK_DROP(v);
+    w = v;  SNK_KEEP(w);
     // L57: return f(w)
-    Int tmp_2 = py::dyn::to_int(w);  SNK_KEEP(tmp_2); SNK_DROP(w); SNK_CHECK(57);
-    return py::box(dynamic_hint_guarded::f(tmp_2));
+    Optional<Int> tmp_2 = py::dyn::to_union<Optional<Int>>(w, "int | None");
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(57);
+    return std::visit([](const auto& v) { return py::box(v); }, dynamic_hint_guarded::f(tmp_2));
 }
 
 // L60: def alias(raw):
-SNK_SMALL Any alias(Any raw)
+Any alias(Any raw)
 {
     SNK_DEF("alias", 60, Any);
 
-    Any v = py::dyn::unbound();  SNK_ROOTS(raw, v, (Int) tmp_2);
+    Any v = py::dyn::unbound();  SNK_ROOTS(raw, v, (Optional<Int>) tmp_2);
     // L61: if type(raw) is int:
     //          v = raw
     //          return f(v)
@@ -368,8 +386,9 @@ SNK_SMALL Any alias(Any raw)
     if (tmp_1) {
         v = raw;  SNK_KEEP(v);
         // L63: return f(v)
-        Int tmp_2 = py::dyn::to_int(v);  SNK_KEEP(tmp_2); SNK_CHECK(63);
-        return py::box(dynamic_hint_guarded::f(tmp_2));
+        Optional<Int> tmp_2 = py::dyn::to_union<Optional<Int>>(v, "int | None");
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(63);
+        return std::visit([](const auto& v) { return py::box(v); }, dynamic_hint_guarded::f(tmp_2));
     }
             SNK_DROP(raw, v);
     return py::box(str("no"));
@@ -381,19 +400,20 @@ Any guard(str v)
     SNK_DEF("guard", 67, Any);
 
     Any x = py::dyn::unbound();
-    bool matched = false;  SNK_ROOTS(v, x, (Int) tmp_2);
+    bool matched = false;  SNK_ROOTS(v, x, (Optional<Int>) tmp_2);
     x = py::box(v);  SNK_KEEP(x); SNK_GC();
     // L69: x
     bool tmp_1 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "typeis", {x, py::box(str("int"))}));
-            SNK_DROP(v); SNK_CHECK_GC(69);
+            SNK_CHECK_GC(69);
     if (tmp_1) {
         matched = true;
         // L70: return f(x)
-        Int tmp_2 = py::dyn::to_int(x);  SNK_KEEP(tmp_2); SNK_CHECK(70);
-        return py::box(dynamic_hint_guarded::f(tmp_2));
+        Optional<Int> tmp_2 = py::dyn::to_union<Optional<Int>>(x, "int | None");
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(70);
+        return std::visit([](const auto& v) { return py::box(v); }, dynamic_hint_guarded::f(tmp_2));
     }
-            SNK_DROP(x);
+            SNK_DROP(v, x);
     if (!matched) {
         return py::box(str("no"));
     }
@@ -407,7 +427,7 @@ Any tried(Any v)
     SNK_DEF("tried", 75, Any);
 
     Any result = {};
-    bool returning = false;  SNK_ROOTS(v, result, (Int) tmp_1);
+    bool returning = false;  SNK_ROOTS(v, result, (Optional<Int>) tmp_1);
     SNK_TRY {
         py::dyn::add(v, py::box(Int(1)));  SNK_CHECK_GC(77);
     } SNK_EXCEPT(TypeError) {
@@ -415,36 +435,28 @@ Any tried(Any v)
         returning = true;
     } SNK_END_TRY
     if (returning)
-        return result;  SNK_DROP(result);
+        return result;
     // L80: return f(v)
-    Int tmp_1 = py::dyn::to_int(v);  SNK_KEEP(tmp_1); SNK_DROP(v); SNK_CHECK(80);
-    return py::box(dynamic_hint_guarded::f(tmp_1));
+    Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(v, "int | None");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(80);
+    return std::visit([](const auto& v) { return py::box(v); }, dynamic_hint_guarded::f(tmp_1));
 }
 
 // L83: def inner(x):
-SNK_SMALL Int inner(Any x)
+SNK_SMALL Optional<Int> inner(Any x)
 {
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1)) {
-        while (true) {
-            std::int64_t n_1 = 0;
-            if (!py::dyn::quick_small(x, n_1))
-                break;
-            return Int(n_1);
-        }
-    }
-    static constexpr py::Function fn_{"inner", snk_file_, 83};
-    SNK_FRAME(Int);
-    SNK_ENTER();
+    SNK_DEF("inner", 83, Optional<Int>);  SNK_ROOTS((Optional<Int>) tmp_1);
+
     // L84: return f(x)
-    Int tmp_1 = py::dyn::to_int(x);  SNK_CHECK(84);
+    Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(x, "int | None");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(84);
     return dynamic_hint_guarded::f(tmp_1);
 }
 
 // L87: def caller(v):
-SNK_SMALL Any caller(Any v)
+Any caller(Any v)
 {
-    SNK_DEF("caller", 87, Any);  SNK_ROOTS(v);
+    SNK_DEF("caller", 87, Any);  SNK_ROOTS(v, (Optional<Int>) inner_1);
 
     // L88: if type(v) is int:
     //          return inner(v)
@@ -453,8 +465,8 @@ SNK_SMALL Any caller(Any v)
             SNK_CHECK_GC(88);
     if (tmp_1) {
         // L89: return inner(v)
-        Int inner_1 = dynamic_hint_guarded::inner(v);  SNK_CHECK(89);
-        return py::box(inner_1);
+        Optional<Int> inner_1 = dynamic_hint_guarded::inner(v);  SNK_KEEP(inner_1); SNK_CHECK(89);
+        return std::visit([](const auto& v) { return py::box(v); }, inner_1);
     }
             SNK_DROP(v);
     return py::box(str("no"));
@@ -483,30 +495,20 @@ SNK_SMALL std::variant<Int, str> by_name(Holder* o, Any v)
 }
 
 // L120: def reads():
-SNK_SMALL Int reads()
+SNK_SMALL Optional<Int> reads()
 {
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1)) {
-        while (true) {
-            const Any word_1 = dynamic_hint_guarded::word;
-            std::int64_t n_1 = 0;
-            if (!py::dyn::quick_small(word_1, n_1))
-                break;
-            return Int(n_1);
-        }
-    }
-    static constexpr py::Function fn_{"reads", snk_file_, 120};
-    SNK_FRAME(Int);
-    SNK_ENTER();
+    SNK_DEF("reads", 120, Optional<Int>);  SNK_ROOTS((Optional<Int>) tmp_1);
+
     // L121: return f(word)
-    Int tmp_1 = py::dyn::to_int(dynamic_hint_guarded::word);  SNK_CHECK(121);
+    Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(dynamic_hint_guarded::word,
+            "int | None");  SNK_KEEP(tmp_1); SNK_CHECK_GC(121);
     return dynamic_hint_guarded::f(tmp_1);
 }
 
 // L124: def asks():
-SNK_SMALL Any asks()
+Any asks()
 {
-    SNK_DEF("asks", 124, Any);
+    SNK_DEF("asks", 124, Any);  SNK_ROOTS((Optional<Int>) reads_1);
 
     // L125: if type(word) is int:
     //           return reads()
@@ -515,8 +517,8 @@ SNK_SMALL Any asks()
             {dynamic_hint_guarded::word, py::box(str("int"))}));  SNK_CHECK_GC(125);
     if (tmp_1) {
         // L126: return reads()
-        Int reads_1 = dynamic_hint_guarded::reads();  SNK_CHECK(126);
-        return py::box(reads_1);
+        Optional<Int> reads_1 = dynamic_hint_guarded::reads();  SNK_KEEP(reads_1); SNK_CHECK(126);
+        return std::visit([](const auto& v) { return py::box(v); }, reads_1);
     }
     return py::box(str("no"));
 }

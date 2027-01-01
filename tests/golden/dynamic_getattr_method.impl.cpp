@@ -10,6 +10,7 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_getattr_method;
@@ -21,8 +22,8 @@ import copy;
 namespace snk::dynamic_getattr_method {
 
 namespace py = snakehead;
-using py::Any, py::AttributeError, py::Int, py::KeyError, py::Object, py::RecursionError,
-        py::TypeError, py::dict, py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::AttributeError, py::Int, py::KeyError, py::Object, py::Optional,
+        py::RecursionError, py::TypeError, py::dict, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_getattr_method.py";
 
@@ -372,9 +373,9 @@ SNK_SMALL Any Endless::snk_u_ZuZugetattr_Zu(Any name)
 }
 
 // (the __init__ @dataclass generates)
-void P::init_(Int x)
+void P::init_(Optional<Int> x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::stored<Optional<Int>>(this, x);
 }
 
 // L120: def __getattr__(self, name):
@@ -383,24 +384,18 @@ SNK_SMALL Any P::snk_u_ZuZugetattr_Zu(Any name)
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(1)) {
         while (true) {
-            std::int64_t x_2 = 0;
-            if (!py::quick_int(this->x, x_2))
+            const Any x_2 = py::dyn::quick_boxed(this->x);
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(name, x_2, left_1, right_1))
                 break;
-            double real_4 = 0.0;
-            if (!py::dyn::quick_float(name, real_4))
-                break;
-            double real_5 = 0.0;
-            if (!py::dyn::quick_exact(x_2, real_5))
-                break;
-            const double real_6 = real_4 * real_5;
-            return py::box(real_6);
+            const double real_4 = left_1 * right_1;
+            return py::box(real_4);
         }
         while (true) {
-            std::int64_t x_3 = 0;
-            if (!py::quick_int(this->x, x_3))
-                break;
+            const Any x_3 = py::dyn::quick_boxed(this->x);
             Any sum_1 = {};
-            if (!py::dyn::quick_mul(name, py::box(Int(x_3)), sum_1))
+            if (!py::dyn::quick_mul(name, x_3, sum_1))
                 break;
             return sum_1;
         }
@@ -409,7 +404,7 @@ SNK_SMALL Any P::snk_u_ZuZugetattr_Zu(Any name)
     SNK_FRAME(Any);
     SNK_ENTER();  SNK_ROOTS(this, name, (Any) tmp_1);
     // L120: return name * self.x
-    Any tmp_1 = py::dyn::mul(name, py::box(this->x));
+    Any tmp_1 = py::dyn::mul(name, std::visit([](const auto& v) { return py::box(v); }, this->x));
             SNK_KEEP(tmp_1); SNK_DROP(name); SNK_CHECK_GC(120);
     return tmp_1;
 }
@@ -687,7 +682,7 @@ void snk_h_top()
     Any held10 = py::dyn::is_exactly<Real>(dynamic_getattr_method::p)
             ? py::dyn::as_a<Real>(dynamic_getattr_method::p)->x
             : py::dyn::is_exactly<P>(dynamic_getattr_method::p)
-            ? py::box(py::dyn::as_a<P>(dynamic_getattr_method::p)->x)
+            ? py::dyn::boxed(py::dyn::as_a<P>(dynamic_getattr_method::p)->x)
             : py::dyn::getattr(site_x_1, dynamic_getattr_method::p);
             SNK_KEEP(held10); SNK_CHECK_GC(10);
     Any held10_2 = py::dyn::callmethod(site_hi_1, dynamic_getattr_method::p, {});
@@ -968,20 +963,21 @@ void snk_h_top()
     } SNK_EXCEPT(RecursionError) {
         py::print("RecursionError");  SNK_GC();
     } SNK_END_TRY
-    dynamic_getattr_method::p = py::stored_global<Any>(py::box(py::init_rooted(py::make<P>(), 2)));
-            SNK_GC();
+    dynamic_getattr_method::p = py::stored_global<Any>(
+            py::box(py::init_rooted(py::make<P>(), Optional<Int>{py::some, 2})));  SNK_GC();
     // L121: print(p.ab, p.x, p, p == P(2))
     Any held121 = py::dyn::getattr(site_ab_1, dynamic_getattr_method::p);
             SNK_KEEP(held121); SNK_CHECK(121);
     Any held121_2 = py::dyn::is_exactly<Real>(dynamic_getattr_method::p)
             ? py::dyn::as_a<Real>(dynamic_getattr_method::p)->x
             : py::dyn::is_exactly<P>(dynamic_getattr_method::p)
-            ? py::box(py::dyn::as_a<P>(dynamic_getattr_method::p)->x)
+            ? py::dyn::boxed(py::dyn::as_a<P>(dynamic_getattr_method::p)->x)
             : py::dyn::getattr(site_x_9, dynamic_getattr_method::p);
             SNK_KEEP(held121_2); SNK_CHECK_GC(121);
     Any held121_3 = dynamic_getattr_method::p;  SNK_KEEP(held121_3);
     bool held121_4 = py::dyn::eq(dynamic_getattr_method::p,
-            py::box(py::init_rooted(py::make<P>(), 2)));  SNK_CHECK_GC(121);
+            py::box(py::init_rooted(py::make<P>(), Optional<Int>{py::some, 2})));
+            SNK_CHECK_GC(121);
     py::print_in_turn(held121, held121_2, held121_3, held121_4);  SNK_CHECK_GC(121);
     // L123: print(attrs(p, ["x", "y"]))
     list<Any> attrs_1 = dynamic_getattr_method::attrs(dynamic_getattr_method::p,
@@ -1558,9 +1554,10 @@ static const py::dyn::ClassTable snk_dyn_Endless_{&Endless::descriptor, nullptr,
 static const bool snk_dyn_Endless_registered_ = py::dyn::register_class(&snk_dyn_Endless_);
 // the names of class P for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_P_fields_[] = {
-    {"x", [](Object* o) -> Any { return py::box(static_cast<P*>(o)->x); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<P*>(o)->x = py::stored<Int>(o, x); }, true},
+    {"x", [](Object* o) -> Any { return py::dyn::boxed(static_cast<P*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<Int>>(v, "int | None"); if (py::raised()) return;
+        static_cast<P*>(o)->x = py::stored<Optional<Int>>(o, x); }, true},
 };
 static const py::dyn::Param snk_dyn_P_params0_[] = {{"name", 0, false}};
 static const py::dyn::Method snk_dyn_P_methods_[] = {
@@ -1569,7 +1566,8 @@ static const py::dyn::Method snk_dyn_P_methods_[] = {
          return static_cast<P*>(o)->snk_u_ZuZugetattr_Zu(a[0]); }},
 };
 static const py::dyn::Field snk_dyn_P_attrs_[] = {
-    {"x", [](Object*) -> Any { return py::box(Int(1)); }, nullptr},
+    {"x", [](Object*) -> Any { return py::dyn::boxed(Optional<Int>(Optional<Int>{py::some, 1})); },
+        nullptr},
 };
 static const py::dyn::Param snk_dyn_P_init_[] = {{"x", 0, true}};
 static const py::dyn::DataField snk_dyn_P_data_[] = {
@@ -1579,8 +1577,9 @@ static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1
         snk_dyn_P_methods_, 1, snk_dyn_P_attrs_, 1,
         [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, snk_dyn_P_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(1) : py::dyn::to_int(a[0]));
-        if (py::raised()) return Any();
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::some, 1})
+        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a0_))); },
         "P.__init__", 131, snk_dyn_P_data_, 1, &py::dyn::clone_object<P>};
 static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);

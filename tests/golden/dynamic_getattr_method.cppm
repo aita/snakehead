@@ -10,6 +10,7 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_getattr_method;
@@ -19,7 +20,7 @@ import snakehead;
 namespace snk::dynamic_getattr_method {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::dict, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::Optional, py::dict, py::list, py::str, py::tuple_of;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] =
@@ -437,11 +438,11 @@ inline constexpr py::TypeTable Endless_table_{reflect_pool_, nullptr, nullptr, 0
 struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    Optional<Int> x{};
     Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int x = 1);
+    void init_(Optional<Int> x = Optional<Int>{py::some, 1});
 
     // L120: def __getattr__(self, name):
     SNK_SMALL Any snk_u_ZuZugetattr_Zu(Any name);
@@ -453,7 +454,7 @@ struct P : Object {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr py::FieldType P_types_[] = {{py::Kind::Int, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::FieldType P_types_[] = {{py::Kind::Int, 0, true, 4, nullptr, nullptr}};
 inline constexpr py::Member P_members_[] =
         {{3, py::MemberKind::Field, 1039, &P_types_[0],
         static_cast<std::uint32_t>(offsetof(P, x) - py::object_offset_of<P>), 0, 0, 0, 0, nullptr}};

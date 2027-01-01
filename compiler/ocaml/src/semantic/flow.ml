@@ -292,6 +292,8 @@ let made_as g = Hashtbl.find_opt (s ()).made_as (whole_site g)
 
 (* Types.proved; SNAKEHEAD_FLOW_CONVERT=0: without it *)
 let convert = Sys.getenv_opt "SNAKEHEAD_FLOW_CONVERT" <> Some "0"
+(* (what is not known may be None, as any other value: Wider_hints) *)
+let may_hold_none = function Of v -> S.mem None_ v | Top -> !Wider_hints.level = All
 let site_ : (unit_in -> A.loc -> int -> int) ref = ref (fun _ _ _ -> assert false)
 
 (* The list that an object of a class below list is, for what is done with it as one: of the object's context, if it has one *)
@@ -4243,6 +4245,32 @@ let result_set id =
          if same all v || List.for_all (function Obj _ | None_ -> true | _ -> false) (atoms all) then v else all)
   | _ -> v
 
+(* A function that dynamic code calls unseen, or a field that it sets: the hints of its parameters, or the field's, that None comes to and that
+   say nothing of it (Wider_hints) *)
+let () =
+  Anys.given_unseen := (fun path loc (f : A.funcdef) ->
+      let id = if !solved && !st <> None then Hashtbl.find_opt fn_at_place (path, Anys.at loc) else None in
+      let widen md i (x : A.arg) = match x.annotation with
+        | Some h when not (Wider_hints.says_none h) && (match id with Some id -> (match slot_set id i with Of v when S.is_empty (S.remove None_ v) -> false | v -> may_hold_none v) | None -> !Wider_hints.level = All) ->
+          Option.iter (fun h -> ignore (Wider_hints.add h)) (Wider_hints.of_hint md h)
+        | _ -> () in
+      match id, Hashtbl.find_opt Wider_hints.modules path with
+      | Some id, _ -> List.iteri (widen (fn_of id).u.cname) (own_params id)
+      | None, Some md -> List.iteri (widen md) (f.fargs.posonlyargs @ f.fargs.args @ f.fargs.kwonlyargs)
+      | None, None -> ());
+  Anys.set_unseen := (fun x ->
+      let none md = match if !solved then !st else None with
+        | None -> !Wider_hints.level = All
+        | Some s ->
+          let any = ref (may_hold_none (place (Wild x)).v) in
+          for c = 0 to s.ncls - 1 do
+            if s.classes.(c).cu.cname = md && List.mem_assoc x (field_sites s.classes.(c)) && may_hold_none (place (Field (c, 0, x))).v then any := true
+          done;
+          !any in
+      Hashtbl.iter (fun (md, _, y) (h : Wider_hints.t) ->
+          if x = y && (Hashtbl.mem Types.dynamic_mods md || Hashtbl.mem Types.marked_mods md) && not (Wider_hints.says_none h.part) && none md then ignore (Wider_hints.add h))
+        Types.field_hints)
+
 let plain_hint_of (k : Anys.key) : string option =
   let s = s () in
   let gathers id n =   (* `*args`, `**kwargs`: a hint there is of one item *)
@@ -4552,3 +4580,9 @@ let only_boxed (p : Hir.program) (tried : Anys.key list) : Anys.key list =
   List.iter (fun (c : Hir.cls) -> List.iter (fun (m : Hir.meth) -> body c.cmod m.mloc m.mbody) c.methods) (Hir.program_classes p);
   Hashtbl.iter (fun k n -> if n = Hashtbl.find uses k && List.mem k tried && not (Hashtbl.mem support k) then out := k :: !out) boxed;
   List.sort_uniq compare !out
+
+(* (where no type that comes fits the hint the program is refused: Hint_conflicts) *)
+let () = if convert then Types.none_comes := (fun cname loc target ->
+    if not !solved then !Wider_hints.level = All else misfits cname loc target = None && (match !full_state with
+        | Some s -> (match Hashtbl.find_opt s.values (cname, loc) with Some v -> may_hold_none v | None -> !Wider_hints.level = All)
+        | None -> false))

@@ -12,6 +12,7 @@ module;
 #include <cstddef>
 #include <cstdint>
 #include <tuple>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_named_attributes;
@@ -21,7 +22,7 @@ import snakehead;
 namespace snk::dynamic_named_attributes {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::fn;
+using py::Any, py::Int, py::Object, py::Optional, py::fn;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "x\000m\000twice\000none\000";
@@ -84,10 +85,10 @@ inline constexpr py::TypeTable P_table_{reflect_pool_, P_members_, P_by_name_, 4
 struct F : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    Optional<Int> x{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int x);
+    void init_(Optional<Int> x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -96,7 +97,7 @@ struct F : Object {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr py::FieldType F_types_[] = {{py::Kind::Int, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::FieldType F_types_[] = {{py::Kind::Int, 0, true, 4, nullptr, nullptr}};
 inline constexpr py::Member F_members_[] =
         {{0, py::MemberKind::Field, 1103, &F_types_[0],
         static_cast<std::uint32_t>(offsetof(F, x) - py::object_offset_of<F>), 0, 0, 0, 0, nullptr}};

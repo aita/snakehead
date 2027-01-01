@@ -744,7 +744,7 @@ and kept_key = { held : Class_consts.held; defaults : (string * int * int) list;
 (* ... a dynamic one's: the methods whose result is an Any for another's, the classes with a hook, the loops not to write twice, the hints
    dropped, the names that the program gives other values *)
 and dynamic_key = { more : (string * (int * int)) list; hooks : ((string * string) * (string * string) option) list; loops : (string * int * int) list;
-                    dropped : bool; imports : (string * string) list; patched : string list }
+                    dropped : bool; wider : int; imports : (string * string) list; patched : string list }
 
 let kept_units : (string, kept) Hashtbl.t = Hashtbl.create 16   (* by path: the last *)
 let versions = ref 0
@@ -789,7 +789,7 @@ let key_now (u : unit_) =
     dynamic_of = { more = List.sort compare (Hashtbl.fold (fun ((p, _) as k) () l -> if p = u.path then k :: l else l) Dynamic.gives_more []);
                    hooks = List.sort compare (Hashtbl.fold (fun k v l -> (k, v) :: l) Dynamic.hooked []);
                    loops = List.sort compare (Hashtbl.fold (fun ((p, _, _) as k) () l -> if p = u.path then k :: l else l) Typed_loops.refused []);
-                   dropped = Hashtbl.fold (fun (p, _) _ any -> any || p = u.path) Dropped_hints.dropped false;
+                   dropped = Hashtbl.fold (fun (p, _) _ any -> any || p = u.path) Dropped_hints.dropped false; wider = Wider_hints.in_module u.cname;
                    imports = Hashtbl.find_all Anys.type_imports u.path; patched = Syntax.Module_stores.of_module "re" } }
 
 let rec require st (u : unit_) (n : string) (loc : A.loc) : unit_ =
@@ -1249,6 +1249,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
       let ast = Syntax.Overloads.module_ ~md:u.cname ast in
       let ast = Super_args.module_ ast in
       let ast = if (marked || dynamic) && not (Stdmods.in_dir u.path) then Bare_hints.module_ ~any:((dynamic || !Flow.all_names) && !Flow.solved) u.path ast else ast in
+      let ast = if (marked || dynamic) && not (Stdmods.in_dir u.path || Enum_twins.is_twin u.pyname || Class_consts.is_adapter u.pyname) then Wider_hints.module_ ~whole:(dynamic && whole) ~path:u.path u.cname ast else ast in
       let ast = Apart.module_ ~file:u.display ast in
       let ast = Const_params.module_ ~file:u.display ast in
       (* dynamic code (Dynamic): a module marked `# snakehead: dynamic` has its unannotated
@@ -3660,7 +3661,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   Library_store.start ~files:(Project.has_files project)
     ~ordinary:(!loaded = None && not !Dynamic.late_names && !Dynamic.forced = [] && !Syntax.Open_containers.files = [] && !Context.test_names = None
                && not !Class_consts.all_plain && not !Class_consts.open_ended && not !Library_apart.building && !Library_apart.whole = []);
-  forget_sources (); Unchanged.reset (); Hashtbl.reset kept_units; last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
+  forget_sources (); Unchanged.reset (); Hashtbl.reset kept_units; last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites; Hashtbl.reset Types.field_hints;
   Hashtbl.reset Syntax.Own_member.names; Hashtbl.reset Syntax.Own_member.sought; Hashtbl.reset Syntax.Several_bases.exported; Hashtbl.reset Syntax.Several_bases.unions;
   let runs = ref 0 in
   (* (the first load is that of an ordinary program: one that passes is the same with the marker as without, SPEC.md 3.2.
@@ -3695,7 +3696,10 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       Types.param_asked := false;
       Hashtbl.length Anys.marked > 0 && (Hashtbl.iter (fun _ path -> Hashtbl.replace Anys.some path ()) Anys.marked; true)
     end in
-  let later_none () = !Types.Later_none.asked && (Types.Later_none.asked := false; true) in
+  let later_none () =
+    let some = !Types.Later_none.asked || !Wider_hints.asked in
+    if !Dynamic.why && !Wider_hints.asked then prerr_endline (Printf.sprintf "%d hints that None comes to" (Hashtbl.length Wider_hints.known));
+    Types.Later_none.asked := false; Wider_hints.asked := false; some in
   let rec go again =
     (* (another form of a standard module: other functions are reached) *)
     if Hashtbl.length Anys.std_added > 0 then (last_reach := None; last_unreached := None);
@@ -3730,6 +3734,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     | _ when Late_fields.more Anys.trees -> once_more (); go false
     | p ->
       if Hashtbl.length Anys.some > 0 && (dynamic_copies (); Anys.close ()) then (Anys.trial := true; go false)
+      else if later_none () then (once_more (); go again)
       (* (... and the parameters with the solver's hint that a call by name reaches, which does not convert to their type. A field
          set by its name tests the value) *)
       else if (Anys.flow_postponed := List.filter (function Anys.Local _ -> true | Anys.Field x -> Hashtbl.mem Anys.remade x | _ -> false) !Anys.flow_postponed; lay_back None) then go false
@@ -3882,7 +3887,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
         match load_program_once ~first:false ~again ~project source with
         | p ->
           if Hashtbl.length Anys.some > 0 then (dynamic_copies (); ignore (Anys.close ()));
-          if later_none () && n < 4 then load false (n + 1) else
+          if later_none () && n < 12 then load false (n + 1) else
           if !Typed_loops.dropped || !Anys.flow_failed || !Anys.flow_blamed <> [] then None
           (* (the program asks for an identity, a proof of who has an attribute fell: the same load again, as go has it) *)
           else if n < 4 && (!Anys.imports_asked || Whose.disproved ()) then (Anys.imports_asked := false; load false (n + 1))
@@ -4017,7 +4022,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   | exception ((Syntax.Diag.Error _ | Failure _) as e) when !Types.typed_takes ->
     (* (what compiles without the marker compiles with it) *)
     let file = !Syntax.Diag.file in
-    Anys.reset (); Dropped_hints.reset ();
+    Anys.reset (); Dropped_hints.reset (); Wider_hints.reset (); Wider_hints.level := Off;
     Types.typed_rules := true;
     next_id := first_id; next_site := first_site; Context.pctx.var_count <- first_var; reset_by_id ();
     (match go false with
@@ -4278,7 +4283,7 @@ and load_program_once ~first ~again ~project source : program =
     if !Anys.imports_asked then raise Anys.Widened;
     reset_check ();
     Anys.start_run ();
-    Hashtbl.reset Types.any_defs; Hashtbl.reset Types.hinted_defs; Hashtbl.reset Types.Later_none.sites; Hashtbl.reset Types.hinted_vars; Hashtbl.reset Types.hinted_temps; Types.tuples_made := false;
+    Hashtbl.reset Types.any_defs; Hashtbl.reset Types.hinted_defs; Hashtbl.reset Types.def_params; Hashtbl.reset Types.var_hints; Hashtbl.reset Types.ret_hints; Hashtbl.reset Types.Later_none.sites; Hashtbl.reset Types.hinted_vars; Hashtbl.reset Types.hinted_temps; Types.tuples_made := false;
     (* (the first load with the flow of types asks anew, of what it has not seen to be no tuple) *)
     if !Flow.solved && not !Types.identity_solved then (Types.identity_solved := true; Types.identity_asked := false);
     Hashtbl.reset Types.hinted_rets; Hashtbl.reset Types.hinted_fields;
@@ -4513,6 +4518,37 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   let ids = !next_id, !next_site, Context.pctx.var_count in
   let from_start () = let a, b, c = ids in next_id := a; next_site := b; Context.pctx.var_count <- c; reset_by_id () in
   let load_program ~project source = Flow.gave_up := false; load_program ~project source in
+  (* (a program that does not pass with None where its hints say T, or only with every name of a module an Any, has the None let through where
+     one is known to come alone, and then nowhere: Wider_hints. Nor is it at the prompt, whose next line goes on with the types of this one, or in
+     a module that a program loads) *)
+  let load_program ~project source =
+    let at level = Wider_hints.reset (); Wider_hints.level := level; load_program ~project source in
+    let whole () = Hashtbl.fold (fun path () any -> any || not (Stdmods.in_dir path)) Anys.whole false in
+    (* (the VM has no class default of a field of such a type, for the objects that may lack the field: Vmgen) *)
+    let lacks_default () = List.exists (fun (c : cls) ->
+        Hashtbl.mem Types.dynamic_mods c.cmod && List.exists (fun (k : cls) -> k.maybe_unset <> []) (Unset.chain c)
+        && List.exists (fun (f : field) -> match class_default_of c f.fname with
+            | Some { fdefault = Some { e = None_ | Int _ | Float _ | Bool _ | Str _ | ToFloat _; _ }; _ } | None -> false
+            | Some _ -> (match Types.field_hint c f with Some h -> Wider_hints.is_known h | None -> false)) (List.concat_map (fun (k : cls) -> k.fields) (Unset.chain c))) !all_classes in
+    let unfit () = if whole () then Some ("every name of a module would be an Any: " ^ !Anys.whole_for) else if lacks_default () then Some "the class default of a field" else None in
+    let tell why = if !Dynamic.why then prerr_endline (Printf.sprintf "the hints stay as they are written%s, for: %s" (if !Wider_hints.level = All then " but where a None is seen to come" else "") why) in
+    let rec go ~passed = function
+      | [] -> at Off
+      | level :: less ->
+        match at level with
+        | p when not (Wider_hints.any ()) || unfit () = None -> p
+        | p ->
+          tell (Option.get (unfit ()));
+          let said = !Syntax.Diag.warnings in
+          from_start ();
+          let q = go ~passed:true less in
+          (* (it is so anyway) *)
+          if passed || unfit () = None then q else (ignore p; from_start (); Syntax.Diag.warnings := said; at level)
+        | exception Syntax.Diag.Error (l, m) when Wider_hints.any () ->
+          tell (Printf.sprintf "%s:%d: %s" !Syntax.Diag.file l.line m);
+          from_start (); go ~passed less in
+    Fun.protect ~finally:(fun () -> Wider_hints.level := All) (fun () ->
+        go ~passed:false (if !Dynamic.forced <> [] || !Dynamic.late_names || !loaded <> None then [] else [ All; Known ])) in
   let as_written () = Bare_hints.keep_any := true; Fun.protect ~finally:(fun () -> Bare_hints.keep_any := false) (fun () -> load_program ~project source) in
   Bare_hints.any_seen := false;
   let p = as_written () in

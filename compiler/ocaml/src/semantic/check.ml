@@ -455,6 +455,7 @@ and callable_wanted fs ?expected (x : expr) =
     match List.find_opt (function TFunc _ -> true | _ -> false) ts with
     | Some (TFunc (pts, r)) -> as_callable fs x c pts r
     | _ -> x)
+  | Some (TFunc (pts, r) | TOptional (TFunc (pts, r))), TFunc (own, r') when not (equal_ty x.ty (TFunc (pts, r))) && List.length own = List.length pts && wider_function x own r' pts r -> x
   | Some (TFunc (pts, TNone) | TOptional (TFunc (pts, TNone))), TFunc (own, r)
     when r <> TNone && types_looked_for () && List.length own = List.length pts && List.for_all2 equal_ty own pts && not (List.exists has_type_var pts && List.exists Implicit.is_placeholder pts) ->
     dropped_result fs x pts
@@ -462,11 +463,28 @@ and callable_wanted fs ?expected (x : expr) =
     passed_on fs x pts r
   | _ -> x
 
+(* A function whose hint says T where it will be called with a `T | None`, or one that gives a `T | None` where the hint of its place says T:
+   those hints are read with the None in the next load (Wider_hints). Gives false, as nothing is changed yet *)
+and wider_function (x : expr) own ret pts r =
+  let more a b = takes_none b && not (takes_none a) && equal_ty b (or_none a) in
+  let params ps i = Option.bind (List.nth_opt ps i) (fun (p : param) -> Hashtbl.find_opt var_hints p.pvar.vid) in
+  let hint i = match x.e with
+    | FuncRef f | Closure f -> params f.fsig.params i
+    | BoundMethod (_, m) -> params m.msig.params i
+    | Local v when Hashtbl.mem def_params v.vid -> params (Hashtbl.find def_params v.vid) i
+    | _ -> Option.bind (place_hint x) (Wider_hints.parameter i) in
+  List.iteri (fun i (o, p) -> if more o p then Option.iter widen_hint (hint i)) (List.combine own pts);
+  if more r ret then (match !hint_there with
+      | Some (h, (TFunc (_, r') | TOptional (TFunc (_, r')))) when equal_ty r r' -> Option.iter widen_hint (Wider_hints.result h)
+      | _ -> ());
+  false
+
 (* Whether the function [x] of dynamic code, whose parameters have hints, takes objects of classes below those of a place that holds several such
    (Implicit.join) *)
 and narrower_function (x : expr) own ret pts r =
   types_looked_for () && List.length own = List.length pts
-  && List.for_all2 (fun o p -> equal_ty o p || (match o with TClass d -> below ~target:d p | _ -> false)) own pts
+  && List.for_all2 (fun o p -> equal_ty o p || (match o with TClass d -> below ~target:d p | _ -> false)
+                              || (Wider_hints.any () && equal_ty o (or_none p))) own pts
   && (equal_ty ret r || assignable ~target:r ret)
   && (match x.e with
       | Closure f -> !hinted_params f.fsig.params
@@ -4824,7 +4842,7 @@ and bind_args ?(floats = false) ?(held = fun _ -> None) ?(iters = `No) ?recv fs 
       else fst (iter_source fs (dyn_to a.loc ~target:(TList t) (dyn "builtin:list" TAny a.loc [ to_any a.loc x ])))
     | _ -> conv ?held ty (check_expr fs ~expected:(guide ty) a) in
   (* the argument of parameter p *)
-  let arg (p : param) (a : A.expr) = into ?who:(param p.pvar) (Option.value (held p) ~default:(floats || hinted_var p.pvar)) @@ fun () ->
+  let arg (p : param) (a : A.expr) = into ?who:(param p.pvar) ?hint:(var_hint p.pvar p.pty) (Option.value (held p) ~default:(floats || hinted_var p.pvar)) @@ fun () ->
     if is_dynamic_any p && not (dynamic_now ()) then given_to_dynamic fs a
     else
       let x = std_arg ~held:(held p <> None) p.pty a in
@@ -4897,7 +4915,7 @@ and bind_args ?(floats = false) ?(held = fun _ -> None) ?(iters = `No) ?recv fs 
                 if !next < npos then begin
                   let i = !next in
                   let p = List.nth params i in
-                  bind_positional i (into ?who:(param p.pvar) (floats || hinted_var p.pvar) (fun () -> expect_ty s.loc ~target:p.pty item));
+                  bind_positional i (into ?who:(param p.pvar) ?hint:(var_hint p.pvar p.pty) (floats || hinted_var p.pvar) (fun () -> expect_ty s.loc ~target:p.pty item));
                   incr next
                 end else (
                   match elt with
@@ -4919,7 +4937,7 @@ and bind_args ?(floats = false) ?(held = fun _ -> None) ?(iters = `No) ?recv fs 
           match vararg with
           | Some vi -> (
             match (List.nth params vi).pty with
-            | TTupleOf t -> to_pack a (into ?who:(param (List.nth params vi).pvar) (floats || hinted_var (List.nth params vi).pvar) (fun () -> expect_ty a.loc ~target:t (conv t (check_expr fs ~expected:t a)))) false
+            | TTupleOf t -> to_pack a (into ?who:(param (List.nth params vi).pvar) ?hint:(var_hint (List.nth params vi).pvar t) (floats || hinted_var (List.nth params vi).pvar) (fun () -> expect_ty a.loc ~target:t (conv t (check_expr fs ~expected:t a)))) false
             | _ -> assert false)
           | None -> too_many ())) args;
   (match vararg with
@@ -9972,7 +9990,7 @@ and dunder_of fs loc (b : expr) (c : cls) name (args : (A.loc * expr) list) ~ord
           | TDict _, Some k when Dunders.trusted c -> dunder_of fs at x k "_as_dict" [] ~order:[ 0 ]
           | _ -> x in
         let p = List.nth m.msig.params i in
-        into ?who:(param p.pvar) (Option.value (held_by b m p) ~default:(hinted_var p.pvar)) (fun () -> expect_ty at ~target x)) args in
+        into ?who:(param p.pvar) ?hint:(var_hint p.pvar target) (Option.value (held_by b m p) ~default:(hinted_var p.pvar)) (fun () -> expect_ty at ~target x)) args in
     List.iter (fun p -> no_inner_self loc c m.mcls p.pty) m.msig.params;
     self_result fs loc c m.mcls m.msig.ret (fun t -> mk (Call (Method m, b :: xs, order)) t loc)
   end
@@ -10477,7 +10495,7 @@ and overload_pick ?(skip = 0) fs loc name ~std (sigs : signature list) (impl : s
       if List.length (List.sort_uniq compare names) <> List.length names then raise Not_found;
       List.iter (fun p -> if p.pdefault = None && not (List.mem p.pname names) then raise Not_found) sg.params;
       Some (List.map (fun ((p : param), (x : expr)) ->
-          (p.pname, into ?who:(param p.pvar) (hinted_var p.pvar) (fun () -> expect_ty x.loc ~target:p.pty (if std then std_float fs p.pty x else x)))) given)
+          (p.pname, into ?who:(param p.pvar) ?hint:(var_hint p.pvar p.pty) (hinted_var p.pvar) (fun () -> expect_ty x.loc ~target:p.pty (if std then std_float fs p.pty x else x)))) given)
     with Not_found | Syntax.Diag.Error _ -> None in
   let rec pick = function
     | [] when name = "open" && std
@@ -10818,6 +10836,11 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
       (* a `T | Any` (Hir.TMaybe): that type for a type parameter that may be any; a T where the
          parameter's bound or constraints, or its form, have no place for None *)
       let x = match pt with
+        (* (what has its None by Wider_hints, given to a class for a T: of the type without it, and the class's own hint is read with the None) *)
+        | TVar _ when ctor && how = `One && open_ pt && Wider_hints.any () && may_be_none x && Option.fold ~none:false ~some:Wider_hints.is_known (place_hint x)
+                      && Hashtbl.mem var_hints (List.nth params i).pvar.vid ->
+          widen_hint (Hashtbl.find var_hints (List.nth params i).pvar.vid);
+          settle (Raises (none_where (Option.get (but_none x.ty)))) x
         | TVar m when maybe_none x && open_ pt
                       && not (List.exists (fun (orig, fresh) -> fresh = m && List.mem_assoc orig bounds) fresh) -> unwiden x
         | _ when maybe_none x && open_ pt && not (takes_none pt) ->
@@ -10916,7 +10939,7 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
             std_float fs pt x
           | _ -> x in
         let p = List.nth params i in
-        slots.(i) <- Some (into ?who:(param p.pvar) (hinted_var p.pvar && not (has_type_var p.pty)) (fun () -> expect_ty a.loc ~target:pt x))
+        slots.(i) <- Some (into ?who:(param p.pvar) ?hint:(var_hint p.pvar pt) (hinted_var p.pvar && not (has_type_var p.pty)) (fun () -> expect_ty a.loc ~target:pt x))
       | `Item -> pack := (expect_ty a.loc ~target:(item_ty pt) x, false) :: !pack
       | `Spread ->
         let t = item_ty pt in
@@ -11474,7 +11497,9 @@ and call_value fs loc (c : expr) (args : A.expr list) kws =
   | TFunc (pts, r) ->
     if List.length args <> List.length pts then
       error loc "this %s takes %d argument(s), not %d" (ty_name c.ty) (List.length pts) (List.length args);
-    let xs = into (hinted_place c || (match c.e with Local v -> v.vname = passed_function | _ -> false)) (fun () -> List.map2 (fun (a : A.expr) t -> expect_ty a.loc ~target:t (check_expr fs ~expected:t a)) args pts) in
+    let hinted = hinted_place c || (match c.e with Local v -> v.vname = passed_function | _ -> false) and hint = place_hint c in
+    let xs = List.mapi (fun i ((a : A.expr), t) ->
+        into ?hint:(with_type t (Option.bind hint (Wider_hints.parameter i))) hinted (fun () -> expect_ty a.loc ~target:t (check_expr fs ~expected:t a))) (List.combine args pts) in
     mk (CallValue (c, xs, List.mapi (fun i _ -> i) xs)) r loc
   | _ -> assert false
 
@@ -12189,7 +12214,7 @@ and assign_var fs (loc : A.loc) name (value : expr) : var * expr =
   | Some v ->
     let given = value.ty in
     if later_none v value then Later_none.add v;
-    let value = into (hinted_var v) (fun () -> expect_ty loc ~target:v.vty value) in
+    let value = into ?hint:(var_hint v v.vty) (hinted_var v) (fun () -> expect_ty loc ~target:v.vty value) in
     (* an assignment ends a narrowing (`is not None`) unless the value is narrow too (its type
        before it becomes the union's member) *)
     if not (equal_ty given (match List.assoc_opt v.vid fs.narrowed with Some t -> t | None -> v.vty)) then
@@ -12455,7 +12480,7 @@ and implicit_args ?(fkey = "") ?(body = []) fs loc name (params : param list) (a
         | Some r -> r
         | None -> Implicit.wait k; Implicit.partial_var k "none")
       | Some a when Implicit.is_placeholder p.pty -> (unwiden (check_expr fs a)).ty
-      | Some a -> into ?who:(param p.pvar) (hinted_var p.pvar) (fun () -> ignore (expect_ty a.loc ~target:p.pty (check_expr fs ~expected:p.pty a))); p.pty
+      | Some a -> into ?who:(param p.pvar) ?hint:(var_hint p.pvar p.pty) (hinted_var p.pvar) (fun () -> ignore (expect_ty a.loc ~target:p.pty (check_expr fs ~expected:p.pty a))); p.pty
       | None -> (
         match p.pdefault with
         (* (computed where the def runs: the type of the variable that holds it, Def_defaults) *)
@@ -13989,14 +14014,15 @@ and check_ann_assign fs loc (target : A.expr) (ann : A.hint) (value : A.expr opt
   (* `x: T` alone: the variable's type; what assigns it comes later (a read before that is Defassign's error) *)
   | A.Name (n, _), None ->
     let var = declare_var fs loc n ty in
-    if written then note_var var;
+    if written then note_var ~ann var;
     []
   | _, None -> error loc "a declaration needs a value"
   | A.Name (n, _), Some v ->
     (* (a declaration narrows nothing, as in mypy: `x: int | None = 5` is an int | None) *)
-    let x = into written (fun () -> expect_ty v.loc ~target:ty (as_iterator ty (check_expr fs ~expected:ty v))) in
+    let hint = with_type ty (Wider_hints.of_hint !cur_mod ann) in
+    let x = into ?hint written (fun () -> expect_ty v.loc ~target:ty (as_iterator ty (check_expr fs ~expected:ty v))) in
     let var = declare_var fs loc n ty in
-    if written then note_var var;
+    if written then note_var ~ann var;
     one (Assign (var, x))
   | A.Attribute (b, f), Some v when (not written || (dynamic_now () && ty = TAny)) && is_self fs b && held_by_exception (Option.get fs.self_cls) f ->
     (* (dynamic code's hint; the None before what sets it on some paths only, Dynamic.fields: nothing) *)
@@ -14004,7 +14030,7 @@ and check_ann_assign fs loc (target : A.expr) (ann : A.hint) (value : A.expr opt
   | A.Attribute (b, f), Some v when is_self fs b && fs.in_init ->
     let c = Option.get fs.self_cls in
     no_host_shadow loc c f;
-    let x = into written (fun () -> expect_ty v.loc ~target:ty (check_expr fs ~expected:ty v)) in
+    let x = into ?hint:(with_type ty (Wider_hints.of_hint !cur_mod ann)) written (fun () -> expect_ty v.loc ~target:ty (check_expr fs ~expected:ty v)) in
     (match find_field c f with
     | Some fld when !mono_init && (generic_of c).fields |> List.memq fld && equal_ty (member_ty c fld.fty) ty ->
       (* a combination of a constrained generic class's __init__: the class's field *)
@@ -14019,7 +14045,7 @@ and check_ann_assign fs loc (target : A.expr) (ann : A.hint) (value : A.expr opt
     if const_owner c f <> None then error loc "%s is a constant of the class %s: assigning it is not supported" f (Option.get (const_owner c f)).cname;
     let fld = { fname = f; fty = ty; fdefault = None; floc = target.loc; fopts = plain_fopts () } in
     let g = generic_of c in
-    if written then note_field g.cmod fld;
+    if written then note_field ~ann g.cmod fld;
     g.fields <- g.fields @ [ fld ];
     Implicit.note_field c fld;
     one (SetField (mk Self (TClass c) b.loc, c, fld, x)))
@@ -15107,6 +15133,7 @@ and for_iterate fs (iter : A.expr) loop (it : expr) =
 
 (* return, of what the function gives (a generator's return type, an async def's result) *)
 and hinted_ret fs = match fs.body_ast with st :: _ -> Hashtbl.mem hinted_rets (!cur_mod, st.sloc) | [] -> false
+and ret_hint fs = match fs.body_ast with st :: _ -> Hashtbl.find_opt ret_hints (!cur_mod, st.sloc) | [] -> None
 and check_return fs loc (v : A.expr option) =
   match (v, fctx.meth) with
   | Some { desc = A.Name ("NotImplemented", _); _ }, Some m
@@ -15116,7 +15143,6 @@ and check_return fs loc (v : A.expr option) =
   let one s = [ mk_stmt s loc ] in
   if fs.in_finally <> None then error loc "return inside finally is not allowed (it would swallow the exception in flight; PEP 765)";
   (* what return gives: in a generator its return type, in an async def its result *)
-  into (hinted_ret fs) @@ fun () ->
   let target = match fs.ret with
     | TVar n when runs_on () && (match Hashtbl.find_opt Implicit.placeholders n with
         | Some (Implicit.PRet { binding = Some TAny; _ }) -> true | _ -> false) -> TAny   (* (an Any whatever this one gives) *)
@@ -15124,6 +15150,8 @@ and check_return fs loc (v : A.expr option) =
     | TGen (_, _, r) -> r
     | TCoro t -> t
     | _ -> TNone in
+  let hint = with_type target (if fs.gen_elt = None then ret_hint fs else Option.bind (ret_hint fs) Wider_hints.returned) in
+  into ?hint (hinted_ret fs) @@ fun () ->
   let x =
     match v with
     | None when !Implicit.active && Implicit.is_placeholder target -> ignore (expect_ty loc ~target (mk None_ TNone loc)); None
@@ -16322,7 +16350,7 @@ and nested_def fs loc (f : A.funcdef) =
       | A.Name (n, _) -> lookup_local fs n = None && (match Hashtbl.find_opt fs.menv.globals n with Some (GConst _) -> true | _ -> false)
       | A.Attribute ({ desc = A.Name (n, _); _ }, _) -> lookup_local fs n = None && (match Hashtbl.find_opt fs.menv.globals n with Some (GEnum _) -> true | _ -> false)
       | _ -> false in
-    let dx = into (match x.annotation with Some a -> written_ann a | None -> false) (fun () -> expect_ty d.loc ~target:t (check_expr fs ~expected:t d)) in
+    let dx = into ?hint:(with_type t (Option.bind x.annotation (Wider_hints.of_hint !cur_mod))) (match x.annotation with Some a -> written_ann a | None -> false) (fun () -> expect_ty d.loc ~target:t (check_expr fs ~expected:t d)) in
     if constant d then dx
     else begin
       let rec pick k =
@@ -16364,6 +16392,7 @@ and nested_def fs loc (f : A.funcdef) =
   let fn = make_closure fs inner f.fname loc params ret body in
   if List.memq var fn.captures then box fs loc var;
   if !hinted_params params then Hashtbl.replace hinted_defs var.vid ();
+  Hashtbl.replace def_params var.vid params;
   if List.exists (fun p -> p.pdefault <> None || p.pkind <> Positional) params then begin
     if W.binding_sites fs.body_ast f.fname > 1 then
       error loc "%s has default values, /, * or *args and is assigned more than once: not supported yet" f.fname;
@@ -16547,7 +16576,7 @@ and check_suspend fs loc (v : A.expr) (target : (A.loc * string * ty option) opt
         | None when Implicit.is_placeholder t && runs_on () -> expect_ty v.loc ~target:t (mk None_ TNone v.loc)
         | None -> error v.loc "a bare yield in a generator of %s: yield a value" (ty_name t)
         | Some y -> (
-          match into (hinted_ret fs) (fun () -> expect_ty y.loc ~target:t (check_expr fs ~expected:t y)), t with
+          match into ?hint:(with_type t (Option.bind (ret_hint fs) Wider_hints.yielded)) (hinted_ret fs) (fun () -> expect_ty y.loc ~target:t (check_expr fs ~expected:t y)), t with
           | { ty = TNone; _ } as x, TOptional _ -> { x with ty = t }   (* the null object, not a generator of None's value *)
           | x, _ -> x) in
       (* the send type S, as mypy and ty type the yield: None for an
@@ -16996,7 +17025,7 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
     one (Assign (var, x))
   | A.Name (n, _) ->
     let known = lookup_local fs n and empties = !Implicit.empties in
-    let x = into (match known with Some v -> hinted_var v | None -> false) (fun () ->
+    let x = into ?hint:(Option.bind known (fun (v : var) -> var_hint v v.vty)) (match known with Some v -> hinted_var v | None -> false) (fun () ->
         check_expr fs ?expected:(Option.map (fun (v : var) -> v.vty) known) value) in
     if known = None && fs.comp_state = None then hint_empties empties ~value loc ~target:n x.ty;
     note_holder empties value x ((match Implicit.current () with Some i -> i.key | None -> ""), n);
@@ -17176,8 +17205,12 @@ and assign_field_ fs loc (target : A.expr) f (value : A.expr) =
     | Call (Method m, [ obj ], _) ->
       let setter = Option.get (property_setter m) in
       let pty = member_ty (match obj.ty with TClass c -> c | _ -> m.mcls) m.msig.ret in
-      let hinted = match List.rev setter.msig.params with p :: _ -> hinted_var p.pvar | [] -> false in
-      let x = into hinted (fun () -> expect_ty value.loc ~target:pty (check_expr fs ~expected:pty value)) in
+      let hinted, hint = match List.rev setter.msig.params with p :: _ ->
+          (* (of the setter's parameter, or where that has the None, of what the property gives) *)
+          (hinted_var p.pvar, if equal_ty p.pty pty then var_hint p.pvar pty
+                              else match m.mast.body with st :: _ -> with_type pty (Hashtbl.find_opt ret_hints (m.mcls.cmod, st.sloc)) | [] -> None)
+        | [] -> (false, None) in
+      let x = into ?hint hinted (fun () -> expect_ty value.loc ~target:pty (check_expr fs ~expected:pty value)) in
       one (ExprStmt (mk (Call (Method setter, [ obj; x ], [ 1; 0 ])) TNone loc))   (* v, then obj *)
     | _ -> assert false in
   match t.e with
@@ -17189,12 +17222,12 @@ and assign_field_ fs loc (target : A.expr) f (value : A.expr) =
     if c.frozen then error loc "%s is frozen" c.cname;
     let fty = member_ty c fld.fty in
     (* the value first, under what holds before the assignment (`self.n = self.n + 1`) *)
-    let written = hinted_field c fld in
+    let written = hinted_field c fld and hint = with_type fty (field_hint c fld) in
     let x = if fty = TAny && not (dynamic_now ()) && Hashtbl.mem dynamic_mods c.cmod then given_to_dynamic fs value
-      else into ~who:(Attr fld.fname) written (fun () -> check_expr fs ~expected:fty value) in
+      else into ~who:(Attr fld.fname) ?hint written (fun () -> check_expr fs ~expected:fty value) in
     fs.narrowed <- drop_field f fs.narrowed;
     let given = x.ty in
-    let x = into ~who:(Attr fld.fname) written (fun () -> expect_ty value.loc ~target:fty x) in
+    let x = into ~who:(Attr fld.fname) ?hint written (fun () -> expect_ty value.loc ~target:fty x) in
     (* `self.kids = []`: the field holds a list until something may change it (each read of it
        checked again, as after `if self.kids is not None`) *)
     (match (narrow_key t, assigned_narrowing fty given) with

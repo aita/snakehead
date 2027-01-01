@@ -51,7 +51,11 @@ SNK_SMALL P* pick(Int i)
 // L16: def show(p: P) -> int:
 SNK_SMALL Int show(P* p)
 {
-    return p->n;
+    SNK_DEF_LEAF("show", 16, Int);
+
+    // L17: return p.n
+    SNK_REQUIRE(py::not_none_attr_ok(p, "n"), 17);
+    return py::not_none(p)->n;
 }
 
 // L20: def num(i: int) -> int | None:
@@ -61,9 +65,13 @@ SNK_SMALL Optional<Int> num(Int i)
 }
 
 // L24: def inc(i: int) -> int:
-SNK_SMALL Int inc(Int i)
+SNK_SMALL Int inc(Optional<Int> i)
 {
-    return i + 1;
+    SNK_DEF_LEAF("inc", 24, Int);
+
+    // L25: return i + 1
+    SNK_REQUIRE(py::not_none_or(i, "unsupported operand type(s) for +: 'NoneType' and 'int'"), 25);
+    return py::not_none(i) + 1;
 }
 
 // L69: def go(z: Node, c: bool) -> int:
@@ -85,35 +93,27 @@ SNK_SMALL Int go(Node* z, bool c)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((P*) pick_1, (Int) snk_u, (Optional<Int>) value_1, (P*) pick_2,
-            (Optional<Int>) value_2, (Vector<Int>*) vector_1, (Vector<str>*) vector_2,
-            (Optional<list<Optional<Int>>>) snk_u_1, (Optional<Int>) at_1, (Optional<Int>) at_2);
+    SNK_ROOTS((P*) pick_1, (Vector<Int>*) vector_1, (Vector<str>*) vector_2,
+            (Optional<list<Optional<Int>>>) snk_u, (Optional<Int>) at_1, (Optional<Int>) at_2);
 
     // L28: print(show(pick(3)), inc(num(2)))
 
-    P* pick_1 = dynamic_hints_optional::pick(3);  SNK_KEEP(pick_1); SNK_CHECK(28);
-    SNK_REQUIRE(py::not_none_or(pick_1, "expected P, got NoneType"), 28);  SNK_GC(); SNK_GC();
-    Int snk_u = dynamic_hints_optional::show(py::not_none(pick_1));
-            SNK_KEEP(snk_u); SNK_DROP(pick_1);
-    Optional<Int> value_1 = dynamic_hints_optional::num(2);  SNK_KEEP(value_1);
-    SNK_REQUIRE(py::not_none_or(value_1, "expected int, got NoneType"), 28);  SNK_GC();
-    py::print(snk_u, dynamic_hints_optional::inc(py::not_none(value_1)));
-            SNK_DROP(value_1); SNK_CHECK_GC(28);
+    P* pick_1 = dynamic_hints_optional::pick(3);  SNK_KEEP(pick_1); SNK_CHECK_GC(28);
+    Int show_1 = dynamic_hints_optional::show(pick_1);  SNK_DROP(pick_1); SNK_CHECK(28);
+    Int inc_1 = dynamic_hints_optional::inc(dynamic_hints_optional::num(2));  SNK_CHECK(28);
+    py::print(show_1, inc_1);  SNK_CHECK_GC(28);
     SNK_TRY {
         // L30: print(show(pick(0)))
-        P* pick_2 = dynamic_hints_optional::pick(0);  SNK_KEEP(pick_2); SNK_CHECK(30);
-        SNK_REQUIRE(py::not_none_or(pick_2, "expected P, got NoneType"), 30);  SNK_GC();
-        py::print(dynamic_hints_optional::show(py::not_none(pick_2)));
-                SNK_DROP(pick_2); SNK_CHECK_GC(30);
+        P* pick_2 = dynamic_hints_optional::pick(0);  SNK_CHECK(30);
+        Int show_2 = dynamic_hints_optional::show(pick_2);  SNK_CHECK(30);
+        py::print(show_2);  SNK_CHECK_GC(30);
     } SNK_EXCEPT_OF(Exception, (TypeError, AttributeError), e) {
         py::print("raised");  SNK_GC();
     } SNK_END_TRY
     SNK_TRY {
         // L34: print(inc(num(0)))
-        Optional<Int> value_2 = dynamic_hints_optional::num(0);  SNK_KEEP(value_2);
-        SNK_REQUIRE(py::not_none_or(value_2, "expected int, got NoneType"), 34);  SNK_GC();
-        py::print(dynamic_hints_optional::inc(py::not_none(value_2)));
-                SNK_DROP(value_2); SNK_CHECK_GC(34);
+        Int inc_2 = dynamic_hints_optional::inc(dynamic_hints_optional::num(0));  SNK_CHECK(34);
+        py::print(inc_2);  SNK_CHECK_GC(34);
     } SNK_EXCEPT(TypeError, e) {
         py::print("raised");  SNK_GC();
     } SNK_END_TRY
@@ -131,14 +131,13 @@ void snk_h_top()
             SNK_DROP(vector_2); SNK_CHECK(55);
     dynamic_hints_optional::w->put(1, "x");  SNK_CHECK(56);
     // L57: print(v.items, v.at(1), v.at(2), v.pairs, w.items, w.pairs)
-    Optional<list<Optional<Int>>> snk_u_1 = dynamic_hints_optional::v->items;  SNK_KEEP(snk_u_1);
+    Optional<list<Optional<Int>>> snk_u = dynamic_hints_optional::v->items;  SNK_KEEP(snk_u);
     Optional<Int> at_1 = dynamic_hints_optional::v->at(1);  SNK_KEEP(at_1); SNK_CHECK(57);
     Optional<Int> at_2 = dynamic_hints_optional::v->at(2);  SNK_KEEP(at_2); SNK_CHECK(57);
-    py::print(dynamic_hints_optional::union_text_(snk_u_1),
-            dynamic_hints_optional::union_text_(at_1), dynamic_hints_optional::union_text_(at_2),
-            dynamic_hints_optional::v->pairs,
+    py::print(dynamic_hints_optional::union_text_(snk_u), dynamic_hints_optional::union_text_(at_1),
+            dynamic_hints_optional::union_text_(at_2), dynamic_hints_optional::v->pairs,
             dynamic_hints_optional::union_text_(dynamic_hints_optional::w->items),
-            dynamic_hints_optional::w->pairs);  SNK_DROP(at_1, at_2, snk_u_1); SNK_CHECK_GC(57);
+            dynamic_hints_optional::w->pairs);  SNK_DROP(at_1, at_2, snk_u); SNK_CHECK_GC(57);
 
     dynamic_hints_optional::n = py::stored_global<Node*>(py::init(py::make<Node>(), 1));
     py::print(dynamic_hints_optional::go(dynamic_hints_optional::n, true),

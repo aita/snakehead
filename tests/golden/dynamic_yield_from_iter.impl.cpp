@@ -77,7 +77,13 @@ bool snk_u_sent::snk_h_step(Int& out)
         return py::detail::already_running();
     case 0:
         // L39: yield from t
-        _iter_1 = t->snk_u_ZuZuiter_Zu();  SNK_GC();
+        if (!py::not_none_or(t, "'NoneType' object is not iterable")) {
+            py::tb_here(&fn_, 39);  SNK_GC();
+            state = -1;
+            return py::raised_out(this);
+        }
+                SNK_GC();
+        _iter_1 = py::not_none(t)->snk_u_ZuZuiter_Zu();  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 39);  SNK_GC();
             state = -1;
@@ -688,10 +694,9 @@ void snk_h_top()
     py::print(dynamic_yield_from_iter::union_text_(tmp_4));  SNK_DROP(tmp_4); SNK_CHECK_GC(64);
     // L65: g = sent(make(1, 4))
     Tree* make_6 = dynamic_yield_from_iter::make(1, 4, py::dyn::omitted_value());
-            SNK_KEEP(make_6); SNK_CHECK(65);
-    SNK_REQUIRE(py::not_none_or(make_6, "expected Tree, got NoneType"), 65);  SNK_GC(); SNK_GC();
+            SNK_KEEP(make_6); SNK_CHECK_GC(65);
     dynamic_yield_from_iter::g = py::stored_global<Generator<Int, Int, Int>*>(
-            py::make<dynamic_yield_from_iter::snk_u_sent>(py::not_none(make_6)));  SNK_DROP(make_6);
+            py::make<dynamic_yield_from_iter::snk_u_sent>(make_6));  SNK_DROP(make_6);
     // L66: print(next(g), next(g), [x for x in g])
     Int held66 = py::next_or_stop(dynamic_yield_from_iter::g);  SNK_KEEP(held66); SNK_CHECK_GC(66);
     Int held66_2 = py::next_or_stop(dynamic_yield_from_iter::g);

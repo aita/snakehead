@@ -97,7 +97,7 @@ inline list<Any> xs = list<Any>::of_object(nullptr);
 inline bool snk_h_set_xs{};
 
 // L40: def collect(*args: int) -> tuple:
-SNK_SMALL tuple_of<Any> collect(tuple_of<Int> args);
+SNK_SMALL Any collect(tuple_of<Int> args);
 
 // L44: def total(xs: list) -> int:
 Int total(list<Any> xs);

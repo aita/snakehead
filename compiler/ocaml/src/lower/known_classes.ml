@@ -66,7 +66,7 @@ let goes ~(target : ty) (t : ty) =
 
 (* The class that an argument held as an Any, or of a type parameter, is asked for before it goes where its parameter's hint says so *)
 let tested (t : ty) = match t with
-  | TClass c when c.ckind = CKPlain && c.chost = None && not c.value && not c.cbuiltin && c.targs = [] && c.tparams = [] && Dyn_conv.reached c -> Some c
+  | (TClass c | TOptional (TClass c)) when c.ckind = CKPlain && c.chost = None && not c.value && not c.cbuiltin && c.targs = [] && c.tparams = [] && Dyn_conv.reached c -> Some c
   | _ -> None
 
 (* a method that takes its arguments as they come, by position: each an Any, [typed] of the parameter's type, or asked for its class *)
@@ -81,7 +81,7 @@ let plain (typed : typed list) (me : meth) =
   && List.for_all2 (fun (p : param) (l, x) -> (p.pkind = Positional || p.pkind = PosOnly) && match p.pty, x with
       | TAny, _ -> Dyn_conv.lent_text l TAny "x" = Some "x"
       | t, Some (u, _) when goes ~target:t u -> true
-      | t, _ -> tested t <> None && (match x with Some (TVar _, _) | None -> true | _ -> false))
+      | t, _ -> tested t <> None && (match x with Some ((TVar _ | TOptional (TVar _) | TUnion [ TVar _; TNone ]), _) | None -> true | _ -> false))
     me.msig.params (List.combine (Semantic.Given.meth_lents me) typed)
 
 (* a value read twice with nothing of the program's between *)

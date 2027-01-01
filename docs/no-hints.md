@@ -154,7 +154,9 @@ TypeError. A module that compiles as an ordinary one drops none, and in one with
 
 Some programs run although a type checker refuses their hints. Dynamic code takes them where the value decides:
 
-- a `T | None` given where a hint says `T`, and an object of a class where one says a class below it: tested as the program runs, a `TypeError` where it does not fit;
+- a `T | None` given where a hint says `T`: the hint is read as `T | None`, also the `T` of a `Callable[[T], None]`, a `list[T]` or a `tuple[T, int]`. A None passes, and what is done with it raises
+  what CPython raises (`'NoneType' object has no attribute 'n'`), or nothing. So it is where a value comes of which nothing is known (`json.loads()`). A `None` written there, or a name that holds nothing else, is an error when you compile;
+- an object of a class where a hint says a class below it: tested as the program runs, a `TypeError` where it does not fit;
 - a local without a hint that is a `T` first and a `T | None` later is a `T | None` from the start;
 - a function that returns something, given for a `Callable[[T], None]`: what it returns is dropped;
 - functions whose hints name different classes, held in one field or list: one type, of what those classes derive from, each function with a test of its own class;

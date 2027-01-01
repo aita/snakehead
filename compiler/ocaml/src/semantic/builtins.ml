@@ -484,6 +484,7 @@ let union_operands loc ~ne (a : ty) (b : ty) =
         error loc "== on %s, a dataclass with a subclass that has an __eq__ written there, is not supported yet" c.cname
       | TClass c when not (has_gen_eq c) && List.exists (fun d -> find_method d "__eq__" <> None) (subtree (generic_of c)) ->
         error loc "== on %s is not supported yet: a class derived from %s has an __eq__ of its own" (ty_name u) c.cname
+      | TVar n when types_looked_for () && written_param n -> ()   (* (dynamic code: as in Check.check_chain) *)
       | TVar n -> error loc "comparing values of the type parameter %s is not supported in a union" n
       | _ -> ()) ts;
   if not (eq_comparable u) then

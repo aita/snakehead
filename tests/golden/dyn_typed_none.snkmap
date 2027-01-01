@@ -801,585 +801,585 @@ f 123 131 56 ri
 f 135 143 60 rs
 146 64 def read(self) -> str:
 153 65 return self.d["k"].speak() + self.l[0].speak() + self.dl["k"][0].speak() + self.dt["k"][0].speak() + self.dd["k"]["k"].speak() + self.a.speak() + self.tu[0].speak()
-f 147 174 64 read
-177 67 def rdi(self) -> int:
-182 68 return self.di["k"]["k"] + 1
-f 178 187 67 rdi
-190 71 def take(d: dict[str, Animal]) -> str:
-195 72 return d["k"].speak()
-f 191 198 71 take
-201 75 def keep(z: Zoo, d: dict[str, Animal]) -> str:
-205 76 z.d = d
-207 77 return d["k"].speak()
-f 202 210 75 keep
-213 80 def take_o(d: dict[str, Animal | None]) -> int:
-215 81 return len(d)
-219 84 def keep_o(z: Zoo, d: dict[str, Animal | None]) -> None:
-223 85 z.o = d
-224 86 z.o["k"] = None
-f 220 225 84 keep_o
-228 89 def take_l(d: list[Animal]) -> str:
-242 90 return d[0].speak()
-f 229 245 89 take_l
-248 93 def keep_l(z: Zoo, d: list[Animal]) -> str:
-262 94 z.l = d
-264 95 return z.l[0].speak()
-f 249 267 93 keep_l
-270 98 def put(d, k, v):
-274 99 d[k] = v
-276 100 return d[k]
-f 271 278 98 put
-281 103 def nothing():
-284 107 def anys(x):
-288 108 return [x][0]
-f 285 289 107 anys
-292 111 def ior(d, x):
-310 112 d |= x
-f 293 311 111 ior
-314 183 def main() -> None:
-327 184 for name, f in CASES.items():
-334 185 try:
-336 186 print(name, f(Zoo()))
-l 335 340
-341 188 print(name, "refused")
-l 341 342
-f 315 345 183 main
-347 116 "many": lambda z: (put(z.many, "k", (1, 2)), z.many),
-f 348 363 116 <lambda>
-365 117 "many of a list": lambda z: put(z.many, "k", [1]),
-f 366 377 117 <lambda>
-379 118 "many of another": lambda z: put(z.many, "k", ("s",)),
-f 380 392 118 <lambda>
-394 119 "many in a list, of a list": lambda z: put(z.manys, 0, [1]),
-f 395 405 119 <lambda>
-407 120 "member of an IntEnum": lambda z: put(z.ints, "k", Level.HIGH),
-f 408 424 120 <lambda>
-426 121 "member in a list": lambda z: put(z.li, 0, Level.HIGH),
-f 427 442 121 <lambda>
-444 122 "given with a bool": lambda z: put(z.di, "k", {"a": True}),
-f 445 458 122 <lambda>
-460 123 "d": lambda z: (put(z.d, "k", nothing()), z.read()),
-f 461 479 123 <lambda>
-481 124 "d update": lambda z: (z.d.update({"k": None}), z.read()),
-f 482 502 124 <lambda>
-504 125 "d update kw": lambda z: (z.d.update(k=None), z.read()),
-f 505 520 125 <lambda>
-522 126 "d ior": lambda z: (ior(z.d, {"k": None}), z.read()),
-f 523 540 126 <lambda>
-542 127 "d setdefault": lambda z: (z.d.clear(), z.d.setdefault("k", None), z.read()),
-f 543 565 127 <lambda>
-567 128 "d setdefault alone": lambda z: (z.d.clear(), z.d.setdefault("k"), z.read()),
-f 568 590 128 <lambda>
-592 129 "d setitem": lambda z: (z.d.__setitem__("k", None), z.read()),
-f 593 609 129 <lambda>
-611 130 "key": lambda z: (put(z.keys, nothing(), 1), len(z.keys)),
-f 612 629 130 <lambda>
-631 131 "list item": lambda z: (put(z.l, 0, nothing()), z.read()),
-f 632 649 131 <lambda>
-651 132 "list append": lambda z: (z.l.append(None), len(z.l)),
-f 652 666 132 <lambda>
-668 133 "list in dict": lambda z: (put(z.dl["k"], 0, nothing()), z.read()),
-f 669 690 133 <lambda>
-692 134 "list to dict": lambda z: (put(z.dl, "k", [nothing()]), z.read()),
-f 693 713 134 <lambda>
-715 135 "none for list": lambda z: (put(z.dl, "k", nothing()), z.read()),
-f 716 734 135 <lambda>
-736 136 "tuple to dict": lambda z: (put(z.dt, "k", (nothing(), 1)), z.read()),
-f 737 758 136 <lambda>
-760 137 "none for tuple": lambda z: (put(z.dt, "k", nothing()), z.read()),
-f 761 779 137 <lambda>
-781 138 "dict in dict": lambda z: (put(z.dd["k"], "k", nothing()), z.read()),
-f 782 803 138 <lambda>
-805 139 "dict to dict": lambda z: (put(z.dd, "k", {"k": nothing()}), z.read()),
-f 806 828 139 <lambda>
-830 140 "none for dict": lambda z: (put(z.dd, "k", nothing()), z.read()),
-f 831 849 140 <lambda>
-851 141 "field": lambda z: (setattr(z, "a", nothing()), z.read()),
-f 852 867 141 <lambda>
-869 142 "field dict": lambda z: (setattr(z, "d", {"k": nothing()}), z.read()),
-f 870 889 142 <lambda>
-891 143 "field list": lambda z: (setattr(z, "l", [nothing()]), z.read()),
-f 892 910 143 <lambda>
-912 144 "field tuple": lambda z: (setattr(z, "tu", (nothing(), 1)), z.read()),
-f 913 930 144 <lambda>
-932 145 "none for field dict": lambda z: (setattr(z, "d", nothing()), z.read()),
-f 933 948 145 <lambda>
-950 146 "o none": lambda z: (put(z.o, "k", nothing()), z.ro(), "k" in z.o, z.o.get("k")),
-f 951 986 146 <lambda>
-988 147 "o animal": lambda z: (put(z.o, "k", Animal("x")).n, z.ro(), z.o.pop("k").n, len(z.o)),
-f 989 1029 147 <lambda>
-1031 148 "o wrong": lambda z: put(z.o, "k", 1),
-f 1032 1043 148 <lambda>
-1045 149 "o update": lambda z: (z.o.update({"k": Animal("u"), "n": None}), z.ro(), z.o["n"]),
-f 1046 1076 149 <lambda>
-1078 150 "o setdefault": lambda z: (z.o.setdefault("q"), z.o.setdefault("w", None), len(z.o)),
-f 1079 1105 150 <lambda>
-1107 151 "t": lambda z: (put(z.t, "k", (None, 2)), z.rt(), z.t["k"]),
-f 1108 1135 151 <lambda>
-1137 152 "t animal": lambda z: (put(z.t, "k", (Animal("t"), 2))[1], z.rt()),
-f 1138 1159 152 <lambda>
-1161 153 "oo": lambda z: (put(z.oo["k"], "k", Animal("oo")).n, z.roo(), put(z.oo, "k", {"k": None}), z.roo()),
-f 1162 1203 153 <lambda>
-1205 154 "oo wrong": lambda z: put(z.oo, "k", {"k": "s"}),
-f 1206 1221 154 <lambda>
-1223 155 "i": lambda z: (put(z.i, "k", 3), z.ri(), put(z.i, "k", None), z.ri()),
-f 1224 1252 155 <lambda>
-1254 156 "i bool": lambda z: (put(z.i, "k", True) == 1, z.ri()),
-f 1255 1274 156 <lambda>
-1276 157 "i wrong": lambda z: put(z.i, "k", "x"),
-f 1277 1287 157 <lambda>
-1289 158 "i wrong update": lambda z: z.i.update({"k": "x"}),
-f 1290 1305 158 <lambda>
-1307 159 "i wrong update kw": lambda z: z.i.update(k="x"),
-f 1308 1318 159 <lambda>
-1320 160 "i wrong ior": lambda z: ior(z.i, {"k": "x"}),
-f 1321 1335 160 <lambda>
-1337 161 "i wrong setdefault": lambda z: z.i.setdefault("n", "x"),
-f 1338 1351 161 <lambda>
-1353 162 "i float": lambda z: put(z.i, "k", 1.5),
-f 1354 1364 162 <lambda>
-1366 163 "s": lambda z: (put(z.s, "k", "abc"), z.rs(), put(z.s, "k", None), z.rs()),
-f 1367 1395 163 <lambda>
-1397 164 "s wrong": lambda z: put(z.s, "k", 1),
-f 1398 1408 164 <lambda>
-1410 165 "di wrong": lambda z: put(z.di, "k", 5),
-f 1411 1421 165 <lambda>
-1423 166 "di wrong str": lambda z: put(z.di, "k", "s"),
-f 1424 1434 166 <lambda>
-1436 167 "di wrong none": lambda z: put(z.di, "k", None),
-f 1437 1447 167 <lambda>
-1449 168 "di wrong list": lambda z: put(z.di, "k", [1]),
-f 1450 1460 168 <lambda>
-1462 169 "di": lambda z: (put(z.di, "k", {"k": 6}), z.rdi()),
-f 1463 1482 169 <lambda>
-1484 170 "given o as d": lambda z: take(anys(z.o)),
-f 1485 1502 170 <lambda>
-1504 171 "kept o as d": lambda z: keep(z, anys(z.o)),
-f 1505 1523 171 <lambda>
-1525 172 "given d as o": lambda z: take_o(anys(z.d)),
-f 1526 1542 172 <lambda>
-1544 173 "kept d as o": lambda z: (keep_o(z, anys(z.d)), z.d["k"]),
-f 1545 1570 173 <lambda>
-1572 174 "kept d as o, read": lambda z: (keep_o(z, anys(z.d)), take(z.d)),
-f 1573 1602 174 <lambda>
-1604 175 "given ol as l": lambda z: take_l(anys(z.ol)),
-f 1605 1618 175 <lambda>
-1620 176 "kept ol as l": lambda z: keep_l(z, anys(z.ol)),
-f 1621 1637 176 <lambda>
-1639 177 "kept plain": lambda z: (keep_o(z, {"k": Animal("p")}), z.ro()),
-f 1640 1655 177 <lambda>
-1657 178 "kept same": lambda z: (keep_o(z, anys(z.o)), z.ro()),
-f 1658 1684 178 <lambda>
-1686 179 "text": lambda z: (repr(z.o), repr(z.t), z.o == {"k": None}),
-f 1687 1715 179 <lambda>
-1717 117 "many of a list": lambda z: put(z.many, "k", [1]),
-f 1718 1729 117 <lambda>
-1731 118 "many of another": lambda z: put(z.many, "k", ("s",)),
-f 1732 1744 118 <lambda>
-1746 119 "many in a list, of a list": lambda z: put(z.manys, 0, [1]),
-f 1747 1757 119 <lambda>
-1759 120 "member of an IntEnum": lambda z: put(z.ints, "k", Level.HIGH),
-f 1760 1776 120 <lambda>
-1778 121 "member in a list": lambda z: put(z.li, 0, Level.HIGH),
-f 1779 1794 121 <lambda>
-1796 122 "given with a bool": lambda z: put(z.di, "k", {"a": True}),
-f 1797 1810 122 <lambda>
-1812 123 "d": lambda z: (put(z.d, "k", nothing()), z.read()),
-f 1813 1831 123 <lambda>
-1833 124 "d update": lambda z: (z.d.update({"k": None}), z.read()),
-f 1834 1854 124 <lambda>
-1856 125 "d update kw": lambda z: (z.d.update(k=None), z.read()),
-f 1857 1872 125 <lambda>
-1874 126 "d ior": lambda z: (ior(z.d, {"k": None}), z.read()),
-f 1875 1892 126 <lambda>
-1894 127 "d setdefault": lambda z: (z.d.clear(), z.d.setdefault("k", None), z.read()),
-f 1895 1917 127 <lambda>
-1919 128 "d setdefault alone": lambda z: (z.d.clear(), z.d.setdefault("k"), z.read()),
-f 1920 1942 128 <lambda>
-1944 129 "d setitem": lambda z: (z.d.__setitem__("k", None), z.read()),
-f 1945 1961 129 <lambda>
-1963 130 "key": lambda z: (put(z.keys, nothing(), 1), len(z.keys)),
-f 1964 1981 130 <lambda>
-1983 131 "list item": lambda z: (put(z.l, 0, nothing()), z.read()),
-f 1984 2001 131 <lambda>
-2003 132 "list append": lambda z: (z.l.append(None), len(z.l)),
-f 2004 2018 132 <lambda>
-2020 133 "list in dict": lambda z: (put(z.dl["k"], 0, nothing()), z.read()),
-f 2021 2042 133 <lambda>
-2044 134 "list to dict": lambda z: (put(z.dl, "k", [nothing()]), z.read()),
-f 2045 2065 134 <lambda>
-2067 135 "none for list": lambda z: (put(z.dl, "k", nothing()), z.read()),
-f 2068 2086 135 <lambda>
-2088 136 "tuple to dict": lambda z: (put(z.dt, "k", (nothing(), 1)), z.read()),
-f 2089 2110 136 <lambda>
-2112 137 "none for tuple": lambda z: (put(z.dt, "k", nothing()), z.read()),
-f 2113 2131 137 <lambda>
-2133 138 "dict in dict": lambda z: (put(z.dd["k"], "k", nothing()), z.read()),
-f 2134 2155 138 <lambda>
-2157 139 "dict to dict": lambda z: (put(z.dd, "k", {"k": nothing()}), z.read()),
-f 2158 2180 139 <lambda>
-2182 140 "none for dict": lambda z: (put(z.dd, "k", nothing()), z.read()),
-f 2183 2201 140 <lambda>
-2203 141 "field": lambda z: (setattr(z, "a", nothing()), z.read()),
-f 2204 2219 141 <lambda>
-2221 142 "field dict": lambda z: (setattr(z, "d", {"k": nothing()}), z.read()),
-f 2222 2241 142 <lambda>
-2243 143 "field list": lambda z: (setattr(z, "l", [nothing()]), z.read()),
-f 2244 2262 143 <lambda>
-2264 144 "field tuple": lambda z: (setattr(z, "tu", (nothing(), 1)), z.read()),
-f 2265 2282 144 <lambda>
-2284 145 "none for field dict": lambda z: (setattr(z, "d", nothing()), z.read()),
-f 2285 2300 145 <lambda>
-2302 146 "o none": lambda z: (put(z.o, "k", nothing()), z.ro(), "k" in z.o, z.o.get("k")),
-f 2303 2338 146 <lambda>
-2340 147 "o animal": lambda z: (put(z.o, "k", Animal("x")).n, z.ro(), z.o.pop("k").n, len(z.o)),
-f 2341 2381 147 <lambda>
-2383 148 "o wrong": lambda z: put(z.o, "k", 1),
-f 2384 2395 148 <lambda>
-2397 149 "o update": lambda z: (z.o.update({"k": Animal("u"), "n": None}), z.ro(), z.o["n"]),
-f 2398 2428 149 <lambda>
-2430 150 "o setdefault": lambda z: (z.o.setdefault("q"), z.o.setdefault("w", None), len(z.o)),
-f 2431 2457 150 <lambda>
-2459 151 "t": lambda z: (put(z.t, "k", (None, 2)), z.rt(), z.t["k"]),
-f 2460 2487 151 <lambda>
-2489 152 "t animal": lambda z: (put(z.t, "k", (Animal("t"), 2))[1], z.rt()),
-f 2490 2511 152 <lambda>
-2513 153 "oo": lambda z: (put(z.oo["k"], "k", Animal("oo")).n, z.roo(), put(z.oo, "k", {"k": None}), z.roo()),
-f 2514 2555 153 <lambda>
-2557 154 "oo wrong": lambda z: put(z.oo, "k", {"k": "s"}),
-f 2558 2573 154 <lambda>
-2575 155 "i": lambda z: (put(z.i, "k", 3), z.ri(), put(z.i, "k", None), z.ri()),
-f 2576 2604 155 <lambda>
-2606 156 "i bool": lambda z: (put(z.i, "k", True) == 1, z.ri()),
-f 2607 2626 156 <lambda>
-2628 157 "i wrong": lambda z: put(z.i, "k", "x"),
-f 2629 2639 157 <lambda>
-2641 158 "i wrong update": lambda z: z.i.update({"k": "x"}),
-f 2642 2657 158 <lambda>
-2659 159 "i wrong update kw": lambda z: z.i.update(k="x"),
-f 2660 2670 159 <lambda>
-2672 160 "i wrong ior": lambda z: ior(z.i, {"k": "x"}),
-f 2673 2687 160 <lambda>
-2689 161 "i wrong setdefault": lambda z: z.i.setdefault("n", "x"),
-f 2690 2703 161 <lambda>
-2705 162 "i float": lambda z: put(z.i, "k", 1.5),
-f 2706 2716 162 <lambda>
-2718 163 "s": lambda z: (put(z.s, "k", "abc"), z.rs(), put(z.s, "k", None), z.rs()),
-f 2719 2747 163 <lambda>
-2749 164 "s wrong": lambda z: put(z.s, "k", 1),
-f 2750 2760 164 <lambda>
-2762 165 "di wrong": lambda z: put(z.di, "k", 5),
-f 2763 2773 165 <lambda>
-2775 166 "di wrong str": lambda z: put(z.di, "k", "s"),
-f 2776 2786 166 <lambda>
-2788 167 "di wrong none": lambda z: put(z.di, "k", None),
-f 2789 2799 167 <lambda>
-2801 168 "di wrong list": lambda z: put(z.di, "k", [1]),
-f 2802 2812 168 <lambda>
-2814 169 "di": lambda z: (put(z.di, "k", {"k": 6}), z.rdi()),
-f 2815 2834 169 <lambda>
-2836 170 "given o as d": lambda z: take(anys(z.o)),
-f 2837 2854 170 <lambda>
-2856 171 "kept o as d": lambda z: keep(z, anys(z.o)),
-f 2857 2875 171 <lambda>
-2877 172 "given d as o": lambda z: take_o(anys(z.d)),
-f 2878 2894 172 <lambda>
-2896 173 "kept d as o": lambda z: (keep_o(z, anys(z.d)), z.d["k"]),
-f 2897 2922 173 <lambda>
-2924 174 "kept d as o, read": lambda z: (keep_o(z, anys(z.d)), take(z.d)),
-f 2925 2954 174 <lambda>
-2956 175 "given ol as l": lambda z: take_l(anys(z.ol)),
-f 2957 2970 175 <lambda>
-2972 176 "kept ol as l": lambda z: keep_l(z, anys(z.ol)),
-f 2973 2989 176 <lambda>
-2991 177 "kept plain": lambda z: (keep_o(z, {"k": Animal("p")}), z.ro()),
-f 2992 3007 177 <lambda>
-3009 178 "kept same": lambda z: (keep_o(z, anys(z.o)), z.ro()),
-f 3010 3036 178 <lambda>
-3038 179 "text": lambda z: (repr(z.o), repr(z.t), z.o == {"k": None}),
-f 3039 3067 179 <lambda>
-3069 116 "many": lambda z: (put(z.many, "k", (1, 2)), z.many),
-f 3070 3085 116 <lambda>
-3087 117 "many of a list": lambda z: put(z.many, "k", [1]),
-f 3088 3099 117 <lambda>
-3101 118 "many of another": lambda z: put(z.many, "k", ("s",)),
-f 3102 3114 118 <lambda>
-3116 119 "many in a list, of a list": lambda z: put(z.manys, 0, [1]),
-f 3117 3127 119 <lambda>
-3129 120 "member of an IntEnum": lambda z: put(z.ints, "k", Level.HIGH),
-f 3130 3146 120 <lambda>
-3148 121 "member in a list": lambda z: put(z.li, 0, Level.HIGH),
-f 3149 3164 121 <lambda>
-3166 122 "given with a bool": lambda z: put(z.di, "k", {"a": True}),
-f 3167 3180 122 <lambda>
-3182 123 "d": lambda z: (put(z.d, "k", nothing()), z.read()),
-f 3183 3201 123 <lambda>
-3203 124 "d update": lambda z: (z.d.update({"k": None}), z.read()),
-f 3204 3224 124 <lambda>
-3226 125 "d update kw": lambda z: (z.d.update(k=None), z.read()),
-f 3227 3242 125 <lambda>
-3244 126 "d ior": lambda z: (ior(z.d, {"k": None}), z.read()),
-f 3245 3262 126 <lambda>
-3264 127 "d setdefault": lambda z: (z.d.clear(), z.d.setdefault("k", None), z.read()),
-f 3265 3287 127 <lambda>
-3289 128 "d setdefault alone": lambda z: (z.d.clear(), z.d.setdefault("k"), z.read()),
-f 3290 3312 128 <lambda>
-3314 129 "d setitem": lambda z: (z.d.__setitem__("k", None), z.read()),
-f 3315 3331 129 <lambda>
-3333 130 "key": lambda z: (put(z.keys, nothing(), 1), len(z.keys)),
-f 3334 3351 130 <lambda>
-3353 131 "list item": lambda z: (put(z.l, 0, nothing()), z.read()),
-f 3354 3371 131 <lambda>
-3373 132 "list append": lambda z: (z.l.append(None), len(z.l)),
-f 3374 3388 132 <lambda>
-3390 133 "list in dict": lambda z: (put(z.dl["k"], 0, nothing()), z.read()),
-f 3391 3412 133 <lambda>
-3414 134 "list to dict": lambda z: (put(z.dl, "k", [nothing()]), z.read()),
-f 3415 3435 134 <lambda>
-3437 135 "none for list": lambda z: (put(z.dl, "k", nothing()), z.read()),
-f 3438 3456 135 <lambda>
-3458 136 "tuple to dict": lambda z: (put(z.dt, "k", (nothing(), 1)), z.read()),
-f 3459 3480 136 <lambda>
-3482 137 "none for tuple": lambda z: (put(z.dt, "k", nothing()), z.read()),
-f 3483 3501 137 <lambda>
-3503 138 "dict in dict": lambda z: (put(z.dd["k"], "k", nothing()), z.read()),
-f 3504 3525 138 <lambda>
-3527 139 "dict to dict": lambda z: (put(z.dd, "k", {"k": nothing()}), z.read()),
-f 3528 3550 139 <lambda>
-3552 140 "none for dict": lambda z: (put(z.dd, "k", nothing()), z.read()),
-f 3553 3571 140 <lambda>
-3573 141 "field": lambda z: (setattr(z, "a", nothing()), z.read()),
-f 3574 3589 141 <lambda>
-3591 142 "field dict": lambda z: (setattr(z, "d", {"k": nothing()}), z.read()),
-f 3592 3611 142 <lambda>
-3613 143 "field list": lambda z: (setattr(z, "l", [nothing()]), z.read()),
-f 3614 3632 143 <lambda>
-3634 144 "field tuple": lambda z: (setattr(z, "tu", (nothing(), 1)), z.read()),
-f 3635 3652 144 <lambda>
-3654 145 "none for field dict": lambda z: (setattr(z, "d", nothing()), z.read()),
-f 3655 3670 145 <lambda>
-3672 146 "o none": lambda z: (put(z.o, "k", nothing()), z.ro(), "k" in z.o, z.o.get("k")),
-f 3673 3708 146 <lambda>
-3710 147 "o animal": lambda z: (put(z.o, "k", Animal("x")).n, z.ro(), z.o.pop("k").n, len(z.o)),
-f 3711 3751 147 <lambda>
-3753 148 "o wrong": lambda z: put(z.o, "k", 1),
-f 3754 3765 148 <lambda>
-3767 149 "o update": lambda z: (z.o.update({"k": Animal("u"), "n": None}), z.ro(), z.o["n"]),
-f 3768 3798 149 <lambda>
-3800 150 "o setdefault": lambda z: (z.o.setdefault("q"), z.o.setdefault("w", None), len(z.o)),
-f 3801 3827 150 <lambda>
-3829 151 "t": lambda z: (put(z.t, "k", (None, 2)), z.rt(), z.t["k"]),
-f 3830 3857 151 <lambda>
-3859 152 "t animal": lambda z: (put(z.t, "k", (Animal("t"), 2))[1], z.rt()),
-f 3860 3881 152 <lambda>
-3883 153 "oo": lambda z: (put(z.oo["k"], "k", Animal("oo")).n, z.roo(), put(z.oo, "k", {"k": None}), z.roo()),
-f 3884 3925 153 <lambda>
-3927 154 "oo wrong": lambda z: put(z.oo, "k", {"k": "s"}),
-f 3928 3943 154 <lambda>
-3945 155 "i": lambda z: (put(z.i, "k", 3), z.ri(), put(z.i, "k", None), z.ri()),
-f 3946 3974 155 <lambda>
-3976 156 "i bool": lambda z: (put(z.i, "k", True) == 1, z.ri()),
-f 3977 3996 156 <lambda>
-3998 157 "i wrong": lambda z: put(z.i, "k", "x"),
-f 3999 4009 157 <lambda>
-4011 158 "i wrong update": lambda z: z.i.update({"k": "x"}),
-f 4012 4027 158 <lambda>
-4029 159 "i wrong update kw": lambda z: z.i.update(k="x"),
-f 4030 4040 159 <lambda>
-4042 160 "i wrong ior": lambda z: ior(z.i, {"k": "x"}),
-f 4043 4057 160 <lambda>
-4059 161 "i wrong setdefault": lambda z: z.i.setdefault("n", "x"),
-f 4060 4073 161 <lambda>
-4075 162 "i float": lambda z: put(z.i, "k", 1.5),
-f 4076 4086 162 <lambda>
-4088 163 "s": lambda z: (put(z.s, "k", "abc"), z.rs(), put(z.s, "k", None), z.rs()),
-f 4089 4117 163 <lambda>
-4119 164 "s wrong": lambda z: put(z.s, "k", 1),
-f 4120 4130 164 <lambda>
-4132 165 "di wrong": lambda z: put(z.di, "k", 5),
-f 4133 4143 165 <lambda>
-4145 166 "di wrong str": lambda z: put(z.di, "k", "s"),
-f 4146 4156 166 <lambda>
-4158 167 "di wrong none": lambda z: put(z.di, "k", None),
-f 4159 4169 167 <lambda>
-4171 168 "di wrong list": lambda z: put(z.di, "k", [1]),
-f 4172 4182 168 <lambda>
-4184 169 "di": lambda z: (put(z.di, "k", {"k": 6}), z.rdi()),
-f 4185 4204 169 <lambda>
-4206 170 "given o as d": lambda z: take(anys(z.o)),
-f 4207 4224 170 <lambda>
-4226 171 "kept o as d": lambda z: keep(z, anys(z.o)),
-f 4227 4245 171 <lambda>
-4247 172 "given d as o": lambda z: take_o(anys(z.d)),
-f 4248 4264 172 <lambda>
-4266 173 "kept d as o": lambda z: (keep_o(z, anys(z.d)), z.d["k"]),
-f 4267 4292 173 <lambda>
-4294 174 "kept d as o, read": lambda z: (keep_o(z, anys(z.d)), take(z.d)),
-f 4295 4324 174 <lambda>
-4326 175 "given ol as l": lambda z: take_l(anys(z.ol)),
-f 4327 4340 175 <lambda>
-4342 176 "kept ol as l": lambda z: keep_l(z, anys(z.ol)),
-f 4343 4359 176 <lambda>
-4361 177 "kept plain": lambda z: (keep_o(z, {"k": Animal("p")}), z.ro()),
-f 4362 4377 177 <lambda>
-4379 178 "kept same": lambda z: (keep_o(z, anys(z.o)), z.ro()),
-f 4380 4406 178 <lambda>
-4408 179 "text": lambda z: (repr(z.o), repr(z.t), z.o == {"k": None}),
-f 4409 4437 179 <lambda>
-4440 7 from enum import IntEnum
-4444 0 
-4450 18 class Level(IntEnum):
-4484 19 HIGH = 3
-4565 115 CASES = {
-g 4570
-4571 115 CASES = {
-g 4577
-4578 115 CASES = {
-g 4584
-4585 115 CASES = {
-g 4591
-4592 115 CASES = {
-g 4598
-4599 115 CASES = {
-g 4605
-4606 115 CASES = {
-g 4612
-4613 115 CASES = {
-g 4619
-4620 115 CASES = {
-g 4626
-4627 115 CASES = {
-g 4633
-4634 115 CASES = {
-g 4640
-4641 115 CASES = {
-g 4647
-4648 115 CASES = {
-g 4654
-4655 115 CASES = {
-g 4661
-4662 115 CASES = {
-g 4668
-4669 115 CASES = {
-g 4675
-4676 115 CASES = {
-g 4682
-4683 115 CASES = {
-g 4689
-4690 115 CASES = {
-g 4696
-4697 115 CASES = {
-g 4703
-4704 115 CASES = {
-g 4710
-4711 115 CASES = {
-g 4717
-4718 115 CASES = {
-g 4724
-4725 115 CASES = {
-g 4731
-4732 115 CASES = {
-g 4738
-4739 115 CASES = {
-g 4745
-4746 115 CASES = {
-g 4752
-4753 115 CASES = {
-g 4759
-4760 115 CASES = {
-g 4766
-4767 115 CASES = {
-g 4773
-4774 115 CASES = {
-g 4780
-4781 115 CASES = {
-g 4787
-4788 115 CASES = {
-g 4794
-4795 115 CASES = {
-g 4801
-4802 115 CASES = {
-g 4808
-4809 115 CASES = {
-g 4815
-4816 115 CASES = {
-g 4822
-4823 115 CASES = {
-g 4829
-4830 115 CASES = {
-g 4836
-4837 115 CASES = {
-g 4843
-4844 115 CASES = {
-g 4850
-4851 115 CASES = {
-g 4857
-4858 115 CASES = {
-g 4864
-4865 115 CASES = {
-g 4871
-4872 115 CASES = {
-g 4878
-4879 115 CASES = {
-g 4885
-4886 115 CASES = {
-g 4892
-4893 115 CASES = {
-g 4899
-4900 115 CASES = {
-g 4906
-4907 115 CASES = {
-g 4913
-4914 115 CASES = {
-g 4920
-4921 115 CASES = {
-g 4927
-4928 115 CASES = {
-g 4934
-4935 115 CASES = {
-g 4941
-4942 115 CASES = {
-g 4948
-4949 115 CASES = {
-g 4955
-4956 115 CASES = {
-g 4962
-4963 115 CASES = {
-g 4969
-4970 115 CASES = {
-g 4976
-4977 115 CASES = {
-g 4983
-4984 115 CASES = {
-g 4990
-4991 115 CASES = {
-g 4997
-4998 115 CASES = {
-g 5004
-5005 115 CASES = {
-g 5011
-5012 115 CASES = {
-f 4441 5048 1 <module>
-5052 7 from enum import IntEnum
-5071 183 def main() -> None:
-5076 192 main()
-g 5517
-5518 192 main()
-g 5521
-5522 192 main()
-g 5731
-5732 192 main()
-g 5734
-5735 192 main()
-g 5737
-5738 192 main()
-g 5740
-5741 192 main()
-g 5743
-5744 192 main()
-g 5746
-5747 192 main()
-g 5749
-5750 192 main()
-g 5752
-5753 192 main()
+f 147 176 64 read
+179 67 def rdi(self) -> int:
+184 68 return self.di["k"]["k"] + 1
+f 180 189 67 rdi
+192 71 def take(d: dict[str, Animal]) -> str:
+197 72 return d["k"].speak()
+f 193 200 71 take
+203 75 def keep(z: Zoo, d: dict[str, Animal]) -> str:
+207 76 z.d = d
+209 77 return d["k"].speak()
+f 204 212 75 keep
+215 80 def take_o(d: dict[str, Animal | None]) -> int:
+217 81 return len(d)
+221 84 def keep_o(z: Zoo, d: dict[str, Animal | None]) -> None:
+225 85 z.o = d
+226 86 z.o["k"] = None
+f 222 227 84 keep_o
+230 89 def take_l(d: list[Animal]) -> str:
+244 90 return d[0].speak()
+f 231 247 89 take_l
+250 93 def keep_l(z: Zoo, d: list[Animal]) -> str:
+264 94 z.l = d
+266 95 return z.l[0].speak()
+f 251 269 93 keep_l
+272 98 def put(d, k, v):
+276 99 d[k] = v
+278 100 return d[k]
+f 273 280 98 put
+283 103 def nothing():
+286 107 def anys(x):
+290 108 return [x][0]
+f 287 291 107 anys
+294 111 def ior(d, x):
+312 112 d |= x
+f 295 313 111 ior
+316 183 def main() -> None:
+329 184 for name, f in CASES.items():
+336 185 try:
+338 186 print(name, f(Zoo()))
+l 337 342
+343 188 print(name, "refused")
+l 343 344
+f 317 347 183 main
+349 116 "many": lambda z: (put(z.many, "k", (1, 2)), z.many),
+f 350 365 116 <lambda>
+367 117 "many of a list": lambda z: put(z.many, "k", [1]),
+f 368 379 117 <lambda>
+381 118 "many of another": lambda z: put(z.many, "k", ("s",)),
+f 382 394 118 <lambda>
+396 119 "many in a list, of a list": lambda z: put(z.manys, 0, [1]),
+f 397 407 119 <lambda>
+409 120 "member of an IntEnum": lambda z: put(z.ints, "k", Level.HIGH),
+f 410 426 120 <lambda>
+428 121 "member in a list": lambda z: put(z.li, 0, Level.HIGH),
+f 429 444 121 <lambda>
+446 122 "given with a bool": lambda z: put(z.di, "k", {"a": True}),
+f 447 460 122 <lambda>
+462 123 "d": lambda z: (put(z.d, "k", nothing()), z.read()),
+f 463 481 123 <lambda>
+483 124 "d update": lambda z: (z.d.update({"k": None}), z.read()),
+f 484 504 124 <lambda>
+506 125 "d update kw": lambda z: (z.d.update(k=None), z.read()),
+f 507 522 125 <lambda>
+524 126 "d ior": lambda z: (ior(z.d, {"k": None}), z.read()),
+f 525 542 126 <lambda>
+544 127 "d setdefault": lambda z: (z.d.clear(), z.d.setdefault("k", None), z.read()),
+f 545 567 127 <lambda>
+569 128 "d setdefault alone": lambda z: (z.d.clear(), z.d.setdefault("k"), z.read()),
+f 570 592 128 <lambda>
+594 129 "d setitem": lambda z: (z.d.__setitem__("k", None), z.read()),
+f 595 611 129 <lambda>
+613 130 "key": lambda z: (put(z.keys, nothing(), 1), len(z.keys)),
+f 614 631 130 <lambda>
+633 131 "list item": lambda z: (put(z.l, 0, nothing()), z.read()),
+f 634 651 131 <lambda>
+653 132 "list append": lambda z: (z.l.append(None), len(z.l)),
+f 654 668 132 <lambda>
+670 133 "list in dict": lambda z: (put(z.dl["k"], 0, nothing()), z.read()),
+f 671 692 133 <lambda>
+694 134 "list to dict": lambda z: (put(z.dl, "k", [nothing()]), z.read()),
+f 695 715 134 <lambda>
+717 135 "none for list": lambda z: (put(z.dl, "k", nothing()), z.read()),
+f 718 736 135 <lambda>
+738 136 "tuple to dict": lambda z: (put(z.dt, "k", (nothing(), 1)), z.read()),
+f 739 760 136 <lambda>
+762 137 "none for tuple": lambda z: (put(z.dt, "k", nothing()), z.read()),
+f 763 781 137 <lambda>
+783 138 "dict in dict": lambda z: (put(z.dd["k"], "k", nothing()), z.read()),
+f 784 805 138 <lambda>
+807 139 "dict to dict": lambda z: (put(z.dd, "k", {"k": nothing()}), z.read()),
+f 808 830 139 <lambda>
+832 140 "none for dict": lambda z: (put(z.dd, "k", nothing()), z.read()),
+f 833 851 140 <lambda>
+853 141 "field": lambda z: (setattr(z, "a", nothing()), z.read()),
+f 854 869 141 <lambda>
+871 142 "field dict": lambda z: (setattr(z, "d", {"k": nothing()}), z.read()),
+f 872 891 142 <lambda>
+893 143 "field list": lambda z: (setattr(z, "l", [nothing()]), z.read()),
+f 894 912 143 <lambda>
+914 144 "field tuple": lambda z: (setattr(z, "tu", (nothing(), 1)), z.read()),
+f 915 932 144 <lambda>
+934 145 "none for field dict": lambda z: (setattr(z, "d", nothing()), z.read()),
+f 935 950 145 <lambda>
+952 146 "o none": lambda z: (put(z.o, "k", nothing()), z.ro(), "k" in z.o, z.o.get("k")),
+f 953 988 146 <lambda>
+990 147 "o animal": lambda z: (put(z.o, "k", Animal("x")).n, z.ro(), z.o.pop("k").n, len(z.o)),
+f 991 1031 147 <lambda>
+1033 148 "o wrong": lambda z: put(z.o, "k", 1),
+f 1034 1045 148 <lambda>
+1047 149 "o update": lambda z: (z.o.update({"k": Animal("u"), "n": None}), z.ro(), z.o["n"]),
+f 1048 1078 149 <lambda>
+1080 150 "o setdefault": lambda z: (z.o.setdefault("q"), z.o.setdefault("w", None), len(z.o)),
+f 1081 1107 150 <lambda>
+1109 151 "t": lambda z: (put(z.t, "k", (None, 2)), z.rt(), z.t["k"]),
+f 1110 1137 151 <lambda>
+1139 152 "t animal": lambda z: (put(z.t, "k", (Animal("t"), 2))[1], z.rt()),
+f 1140 1161 152 <lambda>
+1163 153 "oo": lambda z: (put(z.oo["k"], "k", Animal("oo")).n, z.roo(), put(z.oo, "k", {"k": None}), z.roo()),
+f 1164 1205 153 <lambda>
+1207 154 "oo wrong": lambda z: put(z.oo, "k", {"k": "s"}),
+f 1208 1223 154 <lambda>
+1225 155 "i": lambda z: (put(z.i, "k", 3), z.ri(), put(z.i, "k", None), z.ri()),
+f 1226 1254 155 <lambda>
+1256 156 "i bool": lambda z: (put(z.i, "k", True) == 1, z.ri()),
+f 1257 1276 156 <lambda>
+1278 157 "i wrong": lambda z: put(z.i, "k", "x"),
+f 1279 1289 157 <lambda>
+1291 158 "i wrong update": lambda z: z.i.update({"k": "x"}),
+f 1292 1307 158 <lambda>
+1309 159 "i wrong update kw": lambda z: z.i.update(k="x"),
+f 1310 1320 159 <lambda>
+1322 160 "i wrong ior": lambda z: ior(z.i, {"k": "x"}),
+f 1323 1337 160 <lambda>
+1339 161 "i wrong setdefault": lambda z: z.i.setdefault("n", "x"),
+f 1340 1353 161 <lambda>
+1355 162 "i float": lambda z: put(z.i, "k", 1.5),
+f 1356 1366 162 <lambda>
+1368 163 "s": lambda z: (put(z.s, "k", "abc"), z.rs(), put(z.s, "k", None), z.rs()),
+f 1369 1397 163 <lambda>
+1399 164 "s wrong": lambda z: put(z.s, "k", 1),
+f 1400 1410 164 <lambda>
+1412 165 "di wrong": lambda z: put(z.di, "k", 5),
+f 1413 1423 165 <lambda>
+1425 166 "di wrong str": lambda z: put(z.di, "k", "s"),
+f 1426 1436 166 <lambda>
+1438 167 "di wrong none": lambda z: put(z.di, "k", None),
+f 1439 1449 167 <lambda>
+1451 168 "di wrong list": lambda z: put(z.di, "k", [1]),
+f 1452 1462 168 <lambda>
+1464 169 "di": lambda z: (put(z.di, "k", {"k": 6}), z.rdi()),
+f 1465 1484 169 <lambda>
+1486 170 "given o as d": lambda z: take(anys(z.o)),
+f 1487 1504 170 <lambda>
+1506 171 "kept o as d": lambda z: keep(z, anys(z.o)),
+f 1507 1525 171 <lambda>
+1527 172 "given d as o": lambda z: take_o(anys(z.d)),
+f 1528 1544 172 <lambda>
+1546 173 "kept d as o": lambda z: (keep_o(z, anys(z.d)), z.d["k"]),
+f 1547 1572 173 <lambda>
+1574 174 "kept d as o, read": lambda z: (keep_o(z, anys(z.d)), take(z.d)),
+f 1575 1604 174 <lambda>
+1606 175 "given ol as l": lambda z: take_l(anys(z.ol)),
+f 1607 1620 175 <lambda>
+1622 176 "kept ol as l": lambda z: keep_l(z, anys(z.ol)),
+f 1623 1639 176 <lambda>
+1641 177 "kept plain": lambda z: (keep_o(z, {"k": Animal("p")}), z.ro()),
+f 1642 1657 177 <lambda>
+1659 178 "kept same": lambda z: (keep_o(z, anys(z.o)), z.ro()),
+f 1660 1686 178 <lambda>
+1688 179 "text": lambda z: (repr(z.o), repr(z.t), z.o == {"k": None}),
+f 1689 1717 179 <lambda>
+1719 117 "many of a list": lambda z: put(z.many, "k", [1]),
+f 1720 1731 117 <lambda>
+1733 118 "many of another": lambda z: put(z.many, "k", ("s",)),
+f 1734 1746 118 <lambda>
+1748 119 "many in a list, of a list": lambda z: put(z.manys, 0, [1]),
+f 1749 1759 119 <lambda>
+1761 120 "member of an IntEnum": lambda z: put(z.ints, "k", Level.HIGH),
+f 1762 1778 120 <lambda>
+1780 121 "member in a list": lambda z: put(z.li, 0, Level.HIGH),
+f 1781 1796 121 <lambda>
+1798 122 "given with a bool": lambda z: put(z.di, "k", {"a": True}),
+f 1799 1812 122 <lambda>
+1814 123 "d": lambda z: (put(z.d, "k", nothing()), z.read()),
+f 1815 1833 123 <lambda>
+1835 124 "d update": lambda z: (z.d.update({"k": None}), z.read()),
+f 1836 1856 124 <lambda>
+1858 125 "d update kw": lambda z: (z.d.update(k=None), z.read()),
+f 1859 1874 125 <lambda>
+1876 126 "d ior": lambda z: (ior(z.d, {"k": None}), z.read()),
+f 1877 1894 126 <lambda>
+1896 127 "d setdefault": lambda z: (z.d.clear(), z.d.setdefault("k", None), z.read()),
+f 1897 1919 127 <lambda>
+1921 128 "d setdefault alone": lambda z: (z.d.clear(), z.d.setdefault("k"), z.read()),
+f 1922 1944 128 <lambda>
+1946 129 "d setitem": lambda z: (z.d.__setitem__("k", None), z.read()),
+f 1947 1963 129 <lambda>
+1965 130 "key": lambda z: (put(z.keys, nothing(), 1), len(z.keys)),
+f 1966 1983 130 <lambda>
+1985 131 "list item": lambda z: (put(z.l, 0, nothing()), z.read()),
+f 1986 2003 131 <lambda>
+2005 132 "list append": lambda z: (z.l.append(None), len(z.l)),
+f 2006 2020 132 <lambda>
+2022 133 "list in dict": lambda z: (put(z.dl["k"], 0, nothing()), z.read()),
+f 2023 2044 133 <lambda>
+2046 134 "list to dict": lambda z: (put(z.dl, "k", [nothing()]), z.read()),
+f 2047 2067 134 <lambda>
+2069 135 "none for list": lambda z: (put(z.dl, "k", nothing()), z.read()),
+f 2070 2088 135 <lambda>
+2090 136 "tuple to dict": lambda z: (put(z.dt, "k", (nothing(), 1)), z.read()),
+f 2091 2112 136 <lambda>
+2114 137 "none for tuple": lambda z: (put(z.dt, "k", nothing()), z.read()),
+f 2115 2133 137 <lambda>
+2135 138 "dict in dict": lambda z: (put(z.dd["k"], "k", nothing()), z.read()),
+f 2136 2157 138 <lambda>
+2159 139 "dict to dict": lambda z: (put(z.dd, "k", {"k": nothing()}), z.read()),
+f 2160 2182 139 <lambda>
+2184 140 "none for dict": lambda z: (put(z.dd, "k", nothing()), z.read()),
+f 2185 2203 140 <lambda>
+2205 141 "field": lambda z: (setattr(z, "a", nothing()), z.read()),
+f 2206 2221 141 <lambda>
+2223 142 "field dict": lambda z: (setattr(z, "d", {"k": nothing()}), z.read()),
+f 2224 2243 142 <lambda>
+2245 143 "field list": lambda z: (setattr(z, "l", [nothing()]), z.read()),
+f 2246 2264 143 <lambda>
+2266 144 "field tuple": lambda z: (setattr(z, "tu", (nothing(), 1)), z.read()),
+f 2267 2284 144 <lambda>
+2286 145 "none for field dict": lambda z: (setattr(z, "d", nothing()), z.read()),
+f 2287 2302 145 <lambda>
+2304 146 "o none": lambda z: (put(z.o, "k", nothing()), z.ro(), "k" in z.o, z.o.get("k")),
+f 2305 2340 146 <lambda>
+2342 147 "o animal": lambda z: (put(z.o, "k", Animal("x")).n, z.ro(), z.o.pop("k").n, len(z.o)),
+f 2343 2383 147 <lambda>
+2385 148 "o wrong": lambda z: put(z.o, "k", 1),
+f 2386 2397 148 <lambda>
+2399 149 "o update": lambda z: (z.o.update({"k": Animal("u"), "n": None}), z.ro(), z.o["n"]),
+f 2400 2430 149 <lambda>
+2432 150 "o setdefault": lambda z: (z.o.setdefault("q"), z.o.setdefault("w", None), len(z.o)),
+f 2433 2459 150 <lambda>
+2461 151 "t": lambda z: (put(z.t, "k", (None, 2)), z.rt(), z.t["k"]),
+f 2462 2489 151 <lambda>
+2491 152 "t animal": lambda z: (put(z.t, "k", (Animal("t"), 2))[1], z.rt()),
+f 2492 2513 152 <lambda>
+2515 153 "oo": lambda z: (put(z.oo["k"], "k", Animal("oo")).n, z.roo(), put(z.oo, "k", {"k": None}), z.roo()),
+f 2516 2557 153 <lambda>
+2559 154 "oo wrong": lambda z: put(z.oo, "k", {"k": "s"}),
+f 2560 2575 154 <lambda>
+2577 155 "i": lambda z: (put(z.i, "k", 3), z.ri(), put(z.i, "k", None), z.ri()),
+f 2578 2606 155 <lambda>
+2608 156 "i bool": lambda z: (put(z.i, "k", True) == 1, z.ri()),
+f 2609 2628 156 <lambda>
+2630 157 "i wrong": lambda z: put(z.i, "k", "x"),
+f 2631 2641 157 <lambda>
+2643 158 "i wrong update": lambda z: z.i.update({"k": "x"}),
+f 2644 2659 158 <lambda>
+2661 159 "i wrong update kw": lambda z: z.i.update(k="x"),
+f 2662 2672 159 <lambda>
+2674 160 "i wrong ior": lambda z: ior(z.i, {"k": "x"}),
+f 2675 2689 160 <lambda>
+2691 161 "i wrong setdefault": lambda z: z.i.setdefault("n", "x"),
+f 2692 2705 161 <lambda>
+2707 162 "i float": lambda z: put(z.i, "k", 1.5),
+f 2708 2718 162 <lambda>
+2720 163 "s": lambda z: (put(z.s, "k", "abc"), z.rs(), put(z.s, "k", None), z.rs()),
+f 2721 2749 163 <lambda>
+2751 164 "s wrong": lambda z: put(z.s, "k", 1),
+f 2752 2762 164 <lambda>
+2764 165 "di wrong": lambda z: put(z.di, "k", 5),
+f 2765 2775 165 <lambda>
+2777 166 "di wrong str": lambda z: put(z.di, "k", "s"),
+f 2778 2788 166 <lambda>
+2790 167 "di wrong none": lambda z: put(z.di, "k", None),
+f 2791 2801 167 <lambda>
+2803 168 "di wrong list": lambda z: put(z.di, "k", [1]),
+f 2804 2814 168 <lambda>
+2816 169 "di": lambda z: (put(z.di, "k", {"k": 6}), z.rdi()),
+f 2817 2836 169 <lambda>
+2838 170 "given o as d": lambda z: take(anys(z.o)),
+f 2839 2856 170 <lambda>
+2858 171 "kept o as d": lambda z: keep(z, anys(z.o)),
+f 2859 2877 171 <lambda>
+2879 172 "given d as o": lambda z: take_o(anys(z.d)),
+f 2880 2896 172 <lambda>
+2898 173 "kept d as o": lambda z: (keep_o(z, anys(z.d)), z.d["k"]),
+f 2899 2924 173 <lambda>
+2926 174 "kept d as o, read": lambda z: (keep_o(z, anys(z.d)), take(z.d)),
+f 2927 2956 174 <lambda>
+2958 175 "given ol as l": lambda z: take_l(anys(z.ol)),
+f 2959 2972 175 <lambda>
+2974 176 "kept ol as l": lambda z: keep_l(z, anys(z.ol)),
+f 2975 2991 176 <lambda>
+2993 177 "kept plain": lambda z: (keep_o(z, {"k": Animal("p")}), z.ro()),
+f 2994 3009 177 <lambda>
+3011 178 "kept same": lambda z: (keep_o(z, anys(z.o)), z.ro()),
+f 3012 3038 178 <lambda>
+3040 179 "text": lambda z: (repr(z.o), repr(z.t), z.o == {"k": None}),
+f 3041 3069 179 <lambda>
+3071 116 "many": lambda z: (put(z.many, "k", (1, 2)), z.many),
+f 3072 3087 116 <lambda>
+3089 117 "many of a list": lambda z: put(z.many, "k", [1]),
+f 3090 3101 117 <lambda>
+3103 118 "many of another": lambda z: put(z.many, "k", ("s",)),
+f 3104 3116 118 <lambda>
+3118 119 "many in a list, of a list": lambda z: put(z.manys, 0, [1]),
+f 3119 3129 119 <lambda>
+3131 120 "member of an IntEnum": lambda z: put(z.ints, "k", Level.HIGH),
+f 3132 3148 120 <lambda>
+3150 121 "member in a list": lambda z: put(z.li, 0, Level.HIGH),
+f 3151 3166 121 <lambda>
+3168 122 "given with a bool": lambda z: put(z.di, "k", {"a": True}),
+f 3169 3182 122 <lambda>
+3184 123 "d": lambda z: (put(z.d, "k", nothing()), z.read()),
+f 3185 3203 123 <lambda>
+3205 124 "d update": lambda z: (z.d.update({"k": None}), z.read()),
+f 3206 3226 124 <lambda>
+3228 125 "d update kw": lambda z: (z.d.update(k=None), z.read()),
+f 3229 3244 125 <lambda>
+3246 126 "d ior": lambda z: (ior(z.d, {"k": None}), z.read()),
+f 3247 3264 126 <lambda>
+3266 127 "d setdefault": lambda z: (z.d.clear(), z.d.setdefault("k", None), z.read()),
+f 3267 3289 127 <lambda>
+3291 128 "d setdefault alone": lambda z: (z.d.clear(), z.d.setdefault("k"), z.read()),
+f 3292 3314 128 <lambda>
+3316 129 "d setitem": lambda z: (z.d.__setitem__("k", None), z.read()),
+f 3317 3333 129 <lambda>
+3335 130 "key": lambda z: (put(z.keys, nothing(), 1), len(z.keys)),
+f 3336 3353 130 <lambda>
+3355 131 "list item": lambda z: (put(z.l, 0, nothing()), z.read()),
+f 3356 3373 131 <lambda>
+3375 132 "list append": lambda z: (z.l.append(None), len(z.l)),
+f 3376 3390 132 <lambda>
+3392 133 "list in dict": lambda z: (put(z.dl["k"], 0, nothing()), z.read()),
+f 3393 3414 133 <lambda>
+3416 134 "list to dict": lambda z: (put(z.dl, "k", [nothing()]), z.read()),
+f 3417 3437 134 <lambda>
+3439 135 "none for list": lambda z: (put(z.dl, "k", nothing()), z.read()),
+f 3440 3458 135 <lambda>
+3460 136 "tuple to dict": lambda z: (put(z.dt, "k", (nothing(), 1)), z.read()),
+f 3461 3482 136 <lambda>
+3484 137 "none for tuple": lambda z: (put(z.dt, "k", nothing()), z.read()),
+f 3485 3503 137 <lambda>
+3505 138 "dict in dict": lambda z: (put(z.dd["k"], "k", nothing()), z.read()),
+f 3506 3527 138 <lambda>
+3529 139 "dict to dict": lambda z: (put(z.dd, "k", {"k": nothing()}), z.read()),
+f 3530 3552 139 <lambda>
+3554 140 "none for dict": lambda z: (put(z.dd, "k", nothing()), z.read()),
+f 3555 3573 140 <lambda>
+3575 141 "field": lambda z: (setattr(z, "a", nothing()), z.read()),
+f 3576 3591 141 <lambda>
+3593 142 "field dict": lambda z: (setattr(z, "d", {"k": nothing()}), z.read()),
+f 3594 3613 142 <lambda>
+3615 143 "field list": lambda z: (setattr(z, "l", [nothing()]), z.read()),
+f 3616 3634 143 <lambda>
+3636 144 "field tuple": lambda z: (setattr(z, "tu", (nothing(), 1)), z.read()),
+f 3637 3654 144 <lambda>
+3656 145 "none for field dict": lambda z: (setattr(z, "d", nothing()), z.read()),
+f 3657 3672 145 <lambda>
+3674 146 "o none": lambda z: (put(z.o, "k", nothing()), z.ro(), "k" in z.o, z.o.get("k")),
+f 3675 3710 146 <lambda>
+3712 147 "o animal": lambda z: (put(z.o, "k", Animal("x")).n, z.ro(), z.o.pop("k").n, len(z.o)),
+f 3713 3753 147 <lambda>
+3755 148 "o wrong": lambda z: put(z.o, "k", 1),
+f 3756 3767 148 <lambda>
+3769 149 "o update": lambda z: (z.o.update({"k": Animal("u"), "n": None}), z.ro(), z.o["n"]),
+f 3770 3800 149 <lambda>
+3802 150 "o setdefault": lambda z: (z.o.setdefault("q"), z.o.setdefault("w", None), len(z.o)),
+f 3803 3829 150 <lambda>
+3831 151 "t": lambda z: (put(z.t, "k", (None, 2)), z.rt(), z.t["k"]),
+f 3832 3859 151 <lambda>
+3861 152 "t animal": lambda z: (put(z.t, "k", (Animal("t"), 2))[1], z.rt()),
+f 3862 3883 152 <lambda>
+3885 153 "oo": lambda z: (put(z.oo["k"], "k", Animal("oo")).n, z.roo(), put(z.oo, "k", {"k": None}), z.roo()),
+f 3886 3927 153 <lambda>
+3929 154 "oo wrong": lambda z: put(z.oo, "k", {"k": "s"}),
+f 3930 3945 154 <lambda>
+3947 155 "i": lambda z: (put(z.i, "k", 3), z.ri(), put(z.i, "k", None), z.ri()),
+f 3948 3976 155 <lambda>
+3978 156 "i bool": lambda z: (put(z.i, "k", True) == 1, z.ri()),
+f 3979 3998 156 <lambda>
+4000 157 "i wrong": lambda z: put(z.i, "k", "x"),
+f 4001 4011 157 <lambda>
+4013 158 "i wrong update": lambda z: z.i.update({"k": "x"}),
+f 4014 4029 158 <lambda>
+4031 159 "i wrong update kw": lambda z: z.i.update(k="x"),
+f 4032 4042 159 <lambda>
+4044 160 "i wrong ior": lambda z: ior(z.i, {"k": "x"}),
+f 4045 4059 160 <lambda>
+4061 161 "i wrong setdefault": lambda z: z.i.setdefault("n", "x"),
+f 4062 4075 161 <lambda>
+4077 162 "i float": lambda z: put(z.i, "k", 1.5),
+f 4078 4088 162 <lambda>
+4090 163 "s": lambda z: (put(z.s, "k", "abc"), z.rs(), put(z.s, "k", None), z.rs()),
+f 4091 4119 163 <lambda>
+4121 164 "s wrong": lambda z: put(z.s, "k", 1),
+f 4122 4132 164 <lambda>
+4134 165 "di wrong": lambda z: put(z.di, "k", 5),
+f 4135 4145 165 <lambda>
+4147 166 "di wrong str": lambda z: put(z.di, "k", "s"),
+f 4148 4158 166 <lambda>
+4160 167 "di wrong none": lambda z: put(z.di, "k", None),
+f 4161 4171 167 <lambda>
+4173 168 "di wrong list": lambda z: put(z.di, "k", [1]),
+f 4174 4184 168 <lambda>
+4186 169 "di": lambda z: (put(z.di, "k", {"k": 6}), z.rdi()),
+f 4187 4206 169 <lambda>
+4208 170 "given o as d": lambda z: take(anys(z.o)),
+f 4209 4226 170 <lambda>
+4228 171 "kept o as d": lambda z: keep(z, anys(z.o)),
+f 4229 4247 171 <lambda>
+4249 172 "given d as o": lambda z: take_o(anys(z.d)),
+f 4250 4266 172 <lambda>
+4268 173 "kept d as o": lambda z: (keep_o(z, anys(z.d)), z.d["k"]),
+f 4269 4294 173 <lambda>
+4296 174 "kept d as o, read": lambda z: (keep_o(z, anys(z.d)), take(z.d)),
+f 4297 4326 174 <lambda>
+4328 175 "given ol as l": lambda z: take_l(anys(z.ol)),
+f 4329 4342 175 <lambda>
+4344 176 "kept ol as l": lambda z: keep_l(z, anys(z.ol)),
+f 4345 4361 176 <lambda>
+4363 177 "kept plain": lambda z: (keep_o(z, {"k": Animal("p")}), z.ro()),
+f 4364 4379 177 <lambda>
+4381 178 "kept same": lambda z: (keep_o(z, anys(z.o)), z.ro()),
+f 4382 4408 178 <lambda>
+4410 179 "text": lambda z: (repr(z.o), repr(z.t), z.o == {"k": None}),
+f 4411 4439 179 <lambda>
+4442 7 from enum import IntEnum
+4446 0 
+4452 18 class Level(IntEnum):
+4486 19 HIGH = 3
+4567 115 CASES = {
+g 4572
+4573 115 CASES = {
+g 4579
+4580 115 CASES = {
+g 4586
+4587 115 CASES = {
+g 4593
+4594 115 CASES = {
+g 4600
+4601 115 CASES = {
+g 4607
+4608 115 CASES = {
+g 4614
+4615 115 CASES = {
+g 4621
+4622 115 CASES = {
+g 4628
+4629 115 CASES = {
+g 4635
+4636 115 CASES = {
+g 4642
+4643 115 CASES = {
+g 4649
+4650 115 CASES = {
+g 4656
+4657 115 CASES = {
+g 4663
+4664 115 CASES = {
+g 4670
+4671 115 CASES = {
+g 4677
+4678 115 CASES = {
+g 4684
+4685 115 CASES = {
+g 4691
+4692 115 CASES = {
+g 4698
+4699 115 CASES = {
+g 4705
+4706 115 CASES = {
+g 4712
+4713 115 CASES = {
+g 4719
+4720 115 CASES = {
+g 4726
+4727 115 CASES = {
+g 4733
+4734 115 CASES = {
+g 4740
+4741 115 CASES = {
+g 4747
+4748 115 CASES = {
+g 4754
+4755 115 CASES = {
+g 4761
+4762 115 CASES = {
+g 4768
+4769 115 CASES = {
+g 4775
+4776 115 CASES = {
+g 4782
+4783 115 CASES = {
+g 4789
+4790 115 CASES = {
+g 4796
+4797 115 CASES = {
+g 4803
+4804 115 CASES = {
+g 4810
+4811 115 CASES = {
+g 4817
+4818 115 CASES = {
+g 4824
+4825 115 CASES = {
+g 4831
+4832 115 CASES = {
+g 4838
+4839 115 CASES = {
+g 4845
+4846 115 CASES = {
+g 4852
+4853 115 CASES = {
+g 4859
+4860 115 CASES = {
+g 4866
+4867 115 CASES = {
+g 4873
+4874 115 CASES = {
+g 4880
+4881 115 CASES = {
+g 4887
+4888 115 CASES = {
+g 4894
+4895 115 CASES = {
+g 4901
+4902 115 CASES = {
+g 4908
+4909 115 CASES = {
+g 4915
+4916 115 CASES = {
+g 4922
+4923 115 CASES = {
+g 4929
+4930 115 CASES = {
+g 4936
+4937 115 CASES = {
+g 4943
+4944 115 CASES = {
+g 4950
+4951 115 CASES = {
+g 4957
+4958 115 CASES = {
+g 4964
+4965 115 CASES = {
+g 4971
+4972 115 CASES = {
+g 4978
+4979 115 CASES = {
+g 4985
+4986 115 CASES = {
+g 4992
+4993 115 CASES = {
+g 4999
+5000 115 CASES = {
+g 5006
+5007 115 CASES = {
+g 5013
+5014 115 CASES = {
+f 4443 5050 1 <module>
+5054 7 from enum import IntEnum
+5073 183 def main() -> None:
+5078 192 main()
+g 5519
+5520 192 main()
+g 5523
+5524 192 main()
+g 5733
+5734 192 main()
+g 5736
+5737 192 main()
+g 5739
+5740 192 main()
+g 5742
+5743 192 main()
+g 5745
+5746 192 main()
+g 5748
+5749 192 main()
+g 5751
+5752 192 main()
+g 5754
+5755 192 main()

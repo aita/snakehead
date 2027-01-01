@@ -7,7 +7,10 @@
 module;
 
 #include <cstdint>
+#include <string>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_iterator_any;
@@ -17,8 +20,32 @@ import snakehead;
 namespace snk::dynamic_iterator_any {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::list,
-        py::str;
+using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::Optional,
+        py::list, py::str;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_iterator_any
 
@@ -1329,7 +1356,7 @@ struct _genexpr_125_16_gen final : Generator<Any, py::NoneType, py::NoneType> {
 export namespace snk::dynamic_iterator_any {
 
 // L7: def total(it: Iterator[Any]) -> int:
-Int total(Iterator<Any>* it);
+Optional<Int> total(Iterator<Any>* it);
 
 // L14: def first(it: Iterator[Any]) -> Any:
 SNK_SMALL Any first(Iterator<Any>* it);

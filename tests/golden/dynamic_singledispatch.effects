@@ -10,7 +10,7 @@ lambda (line 195): may raise TypeError, AttributeError, ValueError, IndexError, 
 [dynamic_singledispatch.py]
 _decorated_show: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 8 runs a dynamic operation, which may do anything
 _decorated__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 10 runs a dynamic operation, which may do anything
-_decorated__$_2: noraise; may allocate: line 12 allocates a str
+_decorated__$_2: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 12 runs a dynamic operation, which may do anything
 _decorated_show_seq: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 15 runs a dynamic operation, which may do anything
 _decorated__$_3: noraise; noalloc
 _decorated__$_4: noraise; noalloc
