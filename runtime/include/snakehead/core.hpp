@@ -2328,9 +2328,15 @@ public:
     {
         if (overlaps(first, last)) {
             const std::vector<T> copy(first, last);
-            assign(copy.data(), copy.data() + copy.size());
-            return;
+            assign_others(copy.data(), copy.data() + copy.size());
         }
+        else
+            assign_others(first, last);
+    }
+    // ... of elements that are not this one's own
+    template <class It>
+    void assign_others(It first, It last)
+    {
         write_size(0);
         reserve_unfilled(static_cast<std::size_t>(std::distance(first, last)));
         publish(first, last);
