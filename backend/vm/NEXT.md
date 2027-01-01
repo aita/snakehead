@@ -11,7 +11,10 @@ dicts, natives). **Next**, by what stops loops now:
 - **Waiting to be merged, each one commit**: `claude/05-mir-sharing` (after `claude/05-module-sharing`: image version 37) and, on it, `claude/05-mir-moving` (with `claude/05-moving-front`: the collector's runs of cells). Both were run whole on trial merges
   (`mir-functions.md`, 30 and 31, which come with them). `claude/05-next` has the rest (`407b66d66`), and CI's `vm-mir` and `vm-mir-gcc` pass. **Left open**: three operations on a loaded module's lists are 1.3 to 1.5 ns slower than the baseline's (30).
 - **After a compiler is built anew**, the first `build --vm` of a program that loads modules compiles the standard library for minutes: `loading_test.py` ends by its 120 s then. Build one such program first.
-- **For 0.5** (the owner: 「0.5に入れたい」; on by default is not decided): `mir-functions.md`, 25, has what is missing. The session that merges is `claude/05-next`'s.
+- **Off by default in 0.5** (the owner, 2027-01-01: 「0.5は無効のまま」); whether it is on is asked again for 0.6. Still to wait for the owner's word: measuring every unit against the baseline, and a thread for the baseline.
+  **Before it is on, to mend**: 1. reads of a `property`: 51 ns with MIR's JIT, 29 without (measured by the session of the descriptors, after its `1aa9c18a4`; not measured here): the code goes to the VM and back for each;
+  2. `len`, a store and a step of a loop on a list that a loaded module shares: 1.3 to 1.5 ns more than the baseline's.
+- **For 0.5** (the owner: 「0.5に入れたい」): `mir-functions.md`, 25, has what is missing. The session that merges is `claude/05-next`'s.
 - **No more tuning for speed** (the owner: done when nothing is slower than what it is compared with; so it is, `mir-bench.md`, 18). What is slower than the baseline is another matter: `mir-functions.md`, 27; look with the small loops of `bench/vm_jit`, by sizes that run for 10 ms and more.
 - **After a merge**: run `chaos` and see with `,why` that nothing is refused that was not: one new builtin made it twice as slow.
 - **Next**: 1. `deltablue`: lists that grow, `mir_records`; 2. `nbody`: the code around `pow`; 3. numbers of two kinds among `Any`s (`1 + 2.0`) in the code; 4. one question to the VM where there are two; 5. why `Towers` is 9% slower.
