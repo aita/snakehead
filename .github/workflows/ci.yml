@@ -351,6 +351,11 @@ jobs:
           else python -m pip install --disable-pip-version-check -r .github/ci/requirements.txt; fi
 
       # clang 18 first on the PATH, with its own lld and llvm-symbolizer
+      # (Xcode's clang does not compile the stencils of the VM's JIT: runtime/vm/build.py looks for this one)
+      - &llvm-mac
+        name: LLVM 18 (macOS)
+        if: runner.os == 'macOS'
+        run: brew list llvm@18 > /dev/null 2>&1 || brew install llvm@18
       - &llvm
         name: LLVM 18
         if: contains(matrix.tools, 'llvm')
@@ -627,7 +632,10 @@ jobs:
           name: translated
           path: build/self-host/python
       - run: chmod +x _build/default/compiler/ocaml/src/cli/main.exe
+      - *llvm-mac
       - *llvm
+      - if: runner.os != 'Windows'   # (an error, not a note, where the JIT cannot be made)
+        run: echo "SNAKEHEAD_SHVM_JIT=1" >> "$GITHUB_ENV"
       - run: $(command -v python3 || command -v python) tools/self_host.py --translated
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
