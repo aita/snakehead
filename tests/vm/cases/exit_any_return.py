@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 class Q:
     def __enter__(self):
         return self

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A class of several bases by a value: isinstance(), its methods, its attributes."""
 class A:
     n = 0

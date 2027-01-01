@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The same changed in place: ints of two classes, a str, a float, and the object evaluated once."""
 
 

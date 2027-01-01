@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # itertools.groupby() over values that are not equal to themselves, and values of several types.
 import itertools
 

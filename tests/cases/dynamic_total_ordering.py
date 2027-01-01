@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # functools.total_ordering, from __lt__ and from __ge__.
 from functools import total_ordering
 import functools

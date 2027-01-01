@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Names of other modules given other values: a function and a variable of a module of the program, and re's functions."""
 
 import re

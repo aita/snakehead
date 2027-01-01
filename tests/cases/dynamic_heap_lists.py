@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A list that a call fills: h = [] given to heapq.heappush."""
 import heapq
 from heapq import heappush, heappop

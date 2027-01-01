@@ -209,7 +209,7 @@ def main() -> None:
 
 main()
 '''
-RATIONALS = '''# snakehead: dynamic
+RATIONALS = '''# snakehead: mode=python
 from fractions import Fraction
 
 

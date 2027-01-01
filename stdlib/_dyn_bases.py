@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The base of a class below dict or list in dynamic code (Dynamic.builtin_bases): `class D(dict)` derives from
 DictObject, which holds a dict, and `class L(list)` from ListObject. isinstance(x, dict) and isinstance(x, list) are True
 of one, which the runtime knows by the two bases. A class below that has an __init__ of its own calls _snk_start() first, as

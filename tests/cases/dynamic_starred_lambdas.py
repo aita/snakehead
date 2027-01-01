@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # Lambdas with *args, **kwargs and parameters by keyword alone.
 f = lambda *a: a
 g = lambda x, *a, k=2, **kw: (x, a, k, sorted(kw.items()))

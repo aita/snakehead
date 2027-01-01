@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A constant that a call passes and a branch of the function is not for: `if callable(key): return key(o)` with "x".
 class P:
     def __init__(self): self.v = 7

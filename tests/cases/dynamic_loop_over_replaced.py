@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # loop_over_replaced without its hints
 from collections.abc import Iterator
 

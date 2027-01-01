@@ -30,7 +30,7 @@ snakehead run --native tests/modules/arcade/arcade                # a whole pack
 snakehead run --native tests/modules/zoo/zoo.py --cxx-modules=off  # the header form explicitly (the default; below)
 snakehead run --native app.py --cc gcc                            # g++ on PATH (Linux): always the header form
 snakehead run --native app.py --int 64                            # int as 64 bits that wrap: no big integers (below); 32, native
-snakehead run --native app.py --dynamic                           # every module of the program as dynamic code (below)
+snakehead run --native app.py --mode=python                     # every module of the program as dynamic code (below)
 snakehead run --native app.py -X assert-ranges                    # check every proven int range where it runs (a test mode)
 snakehead run --native app.py -X no-eager-free                    # leave every big int and large text to the collector (none given back at once)
 snakehead run --native app.py -X no-opt                           # without the rewrites of the checked program (below)
@@ -67,7 +67,7 @@ A file can carry its options itself, in a comment among its first ten lines and 
 ([design/source-options.md](design/source-options.md)):
 
 ```python
-# snakehead: dynamic, pedantic
+# snakehead: mode=python, pedantic
 # snakehead: int=native, gc=mini
 ```
 
@@ -77,15 +77,15 @@ is an error in a program compiled otherwise. How the program is built (`gc=`, `v
 file alone. The profile (`release`), paths and tools are given on the command line or in the project file. The command line wins
 over the comment, and the comment over `snakehead.toml`; `check --report=options` prints what holds and where it is from.
 
-`--dynamic` (`check`, `build`, `run`, `test`, `repl`, `emit`, `annotate`; or `dynamic = true` in `[build]` of
-`snakehead.toml`) takes every module of the program as dynamic code (SPEC.md 3.2), as if each had the
-line `# snakehead: dynamic`, so that a program written for CPython need not be changed. A module that would
+`--mode=python` (`check`, `build`, `run`, `test`, `repl`, `emit`, `annotate`; or `mode = "python"` in `[build]` of
+`snakehead.toml`) takes every module of the program that does not say its mode as dynamic code (SPEC.md 3.2), as if each had the
+line `# snakehead: mode=python`, so that a program written for CPython need not be changed. A module that would
 compile without the option is the same program with it, its types inferred. One that would be refused keeps the types
 of what does have one, and the names that do not (a variable that holds an int here and a str there, and what is
 computed from it) are `Any`s, which hold any value and are looked at when the program runs. The standard
-library's modules and those of installed packages (in a `site-packages` or `dist-packages` directory) are
-left as they are. `--dynamic=NAME[,NAME]` (`dynamic = ["NAME", ...]` in `[build]`) takes those modules alone, named as
-Python imports them; the option replaces the project file's.
+library's modules are left as they are, and those of installed packages (in a `site-packages` or `dist-packages` directory) are
+dynamic code without it. For some modules alone, write `[[overrides]]` in the project file; which place wins is in
+[Options](options.md#the-language-mode).
 
 `check --report=types` prints the types found, and for each module how many of its names without hints are `Any`s;
 `SNAKEHEAD_DYNAMIC_WHY=1` prints each error that made names `Any`s, and which. A hint on such a name, a parameter above all (in a program with typed code),

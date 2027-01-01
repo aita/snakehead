@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 type Num = int
 type Names = list[str]
 

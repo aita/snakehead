@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Attributes that the paths of __init__ set in different orders: where their types are found, vars() lists them as the
 # path taken set them
 

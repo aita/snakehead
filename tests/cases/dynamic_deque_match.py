@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A sequence pattern matches a deque and a range, no str, bytes or set."""
 from collections import deque
 def m(x):

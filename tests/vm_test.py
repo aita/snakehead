@@ -330,7 +330,7 @@ def corpus(snakehead: Path, shvm: Path, out: Path, names: set[str] | None = None
 
 
 # Calls that raise, each with keyword arguments: what the VM holds of one when it leaves by a jump
-RAISING_PROGRAM = """# snakehead: dynamic
+RAISING_PROGRAM = """# snakehead: mode=python
 class A:
     def method_of_a_long_name(self, a, b, *, c=1):
         return a
@@ -418,7 +418,7 @@ def one_program_check(snakehead: Path, out: Path) -> int:
     """A VM with the instructions and natives of one program's image (runtime/vm/build.py --uses, as a
     board's firmware for a program is built) runs that image, and refuses at load, by its name, an
     instruction or a native of another's."""
-    programs = {"one": "# snakehead: dynamic\nimport math\nx = 2.25\nprint(x * 2.0)\nprint(math.sqrt(x))\ndef f(v, x):\n    v.insert(0, x)\n    return v.pop() + v.copy().pop()\nprint(f([1, 2], 5))\n", "op": "x = 1.5\nprint(x / 2.0)\n",
+    programs = {"one": "# snakehead: mode=python\nimport math\nx = 2.25\nprint(x * 2.0)\nprint(math.sqrt(x))\ndef f(v, x):\n    v.insert(0, x)\n    return v.pop() + v.copy().pop()\nprint(f([1, 2], 5))\n", "op": "x = 1.5\nprint(x / 2.0)\n",
                 "native": "import math\nx = 2.25\nprint(math.cos(x))\n"}
     uses = out / "one_uses.hpp"
     for name, text in programs.items():
@@ -497,7 +497,7 @@ TYPED_DICT_CLASS = """class A:
         return [self.d]
 """
 
-TYPED_DICT_PROGRAM = """# snakehead: dynamic
+TYPED_DICT_PROGRAM = """# snakehead: mode=python
 from typed_dict_class import A
 
 
@@ -559,7 +559,7 @@ def repl_sessions(cmd: list[str], env: dict[str, str], out: Path) -> int:
     sessions = re.split(r"^=== ", (ROOT / "tests" / "vm" / "repl_sessions.txt").read_text(), flags=re.M)[1:]
     for session in sessions:
         name, text = session.split("\n", 1)
-        typed = ["--typed"] if name.startswith("typed: ") else []
+        typed = ["--mode=snakehead"] if name.startswith("typed: ") else []
         vm = subprocess.run(cmd + typed, input=text, capture_output=True, text=True, cwd=out, env=env, timeout=600)
         py = subprocess.run([sys.executable, "-i", "-q", "-I"], input=text, capture_output=True, text=True, cwd=out, timeout=60)
         printed, errors = prompt_output(vm)
@@ -630,7 +630,7 @@ def repl_reload(cmd: list[str], env: dict[str, str]) -> int:
         {"m3.py": "from enum import Enum\nclass E(Enum):\n    A = 1\ndef same(e: E) -> bool: return e == E.A\n"},
         ("import m3\ne = m3.E.A\nm3.same(e), m3.E.A is e\n%reload m3\nm3.same(m3.E.A), m3.E.A is e, m3.E(1) is m3.E.A\n", ["(True, True)", "(True, False, True)"]),
         # (modules as values: one that another module of the session read, asked for names it does not write)
-        {"m4.py": "# snakehead: dynamic\nimport math\nx = math\ndef get(): return math\n", "m5.py": "k = 1\ndef f(): return k\n"},
+        {"m4.py": "# snakehead: mode=python\nimport math\nx = math\ndef get(): return math\n", "m5.py": "k = 1\ndef f(): return k\n"},
         ("import m4, m5\ny = m4.x\ny.floor(2.5)\nm4.get().ceil(2.5), y is m4.get()\ny.gcd(4, 6)\nz = m5\nz.f(), z.k\n", ["2", "(3, True)", "2", "(1, 1)"]),
         {"m5.py": "k = 2\ndef f(): return k * 10\n"},
         ("%reload m5\nz.f(), z.k, y.floor(3.5)\n", ["(20, 2, 3)"]),

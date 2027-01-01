@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Functions and a class of a typed module with union parameters, called through values: an argument
 # that is no member is refused before the body runs, which CPython finds where the body uses it (the
 # VM called a method of a class the object is not of, and stopped)

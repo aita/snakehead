@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """csv.writer: dynamic code, so that a row may hold values of several types.
 
 Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License

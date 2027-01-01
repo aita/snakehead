@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 from enum import IntEnum, Enum
 import math, json
 class K(IntEnum):

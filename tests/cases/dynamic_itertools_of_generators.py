@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 import functools
 import heapq
 import itertools

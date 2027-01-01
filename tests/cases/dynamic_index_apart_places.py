@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # An index of two kinds that is made two (Semantic.Apart), where it stands in a class's body, a guard, a default of a lambda or a text.
 class Pair(object):
     def __getitem__(self, i):

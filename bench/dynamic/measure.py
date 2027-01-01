@@ -4,7 +4,7 @@
     python bench/dynamic/measure.py [PROGRAM ...] [--runs 9] [--no-cython] [--no-instructions]
                                     [--no-times] [--ops] [--json FILE]
 
-Each program of this directory (`# snakehead: dynamic`, nothing annotated) is built once per
+Each program of this directory (`# snakehead: mode=python`, nothing annotated) is built once per
 engine: Snakehead's release profile, shvm, Cython (the same file, embedded; left out where cython
 is not installed), and typed/'s twin of it, with hints, on both of Snakehead's paths. The engines take
 turns, one process at a time, and the fastest run of each counts: a shared machine's noise only ever

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The base of a class below int, float, str, bytes or tuple in dynamic code (Dynamic.builtin_bases): `class C(int)` derives from
 IntObject, whose _value_ is the int. What the built-in type does is done with that, and gives a plain value, as CPython's own methods
 do of an object of such a class. isinstance(x, int) is True of one, which the runtime knows by these bases (built_in_above), and

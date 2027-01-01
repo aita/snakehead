@@ -31,7 +31,7 @@ FILES = {
 LOOSE = "def f(x: int) -> int:\n    y = x\n    y = str(y)\n    return x + len(y)\n"   # (a variable of two types, which typed code has not)
 
 # (what, the files over FILES, the command, whether it succeeds, what it says)
-CASES: list[tuple[str, dict[str, str], list[str], bool, str]] = [
+CASES: list[tuple[str, dict[str, str | None], list[str], bool, str]] = [
     ("an empty file", {"snakehead.toml": ""}, ["check", "--report=options", "app.py"], True, "\0app.py: ok"),
     ("[build]", {"snakehead.toml": '[build]\ngc = "mini"\nhash-seed = 7\nstatic-cxx = true\nopt = false\n'}, ["check", "--report=options", "app.py"], True,
      "\0gc=mini                      snakehead.toml\nhash-seed=7                  snakehead.toml\nstatic-cxx                   snakehead.toml\n"),
@@ -92,12 +92,20 @@ CASES: list[tuple[str, dict[str, str], list[str], bool, str]] = [
     ("... said", {"snakehead.toml": '[bin.a]\npath = "app.py"\n[bin.b]\npath = "app.py"\nint = 64\n'}, ["check", "--report=options", "--bin", "b"], True, "\0int=64"),
     # [[overrides]]
     ("no hints, no override", {"legacy/old.py": LOOSE}, ["check", "app.py"], False, "legacy/old.py:3:"),
-    ("a pattern", {"legacy/old.py": LOOSE, "snakehead.toml": '[[overrides]]\nmodule = "legacy.*"\ndynamic = true\n'}, ["check", "--report=options", "app.py"], True, "\0dynamic                      snakehead.toml, for legacy.*\n"),
-    ("a module's name", {"legacy/old.py": LOOSE, "snakehead.toml": '[[overrides]]\nmodule = ["legacy.old", "legacy"]\ndynamic = true\n'}, ["check", "app.py"], True, "app.py: ok"),
-    ("a package without its modules", {"legacy/old.py": LOOSE, "snakehead.toml": '[[overrides]]\nmodule = "legacy"\ndynamic = true\n'}, ["check", "app.py"], False, "legacy/old.py:3:"),
-    ("the last that names it", {"legacy/old.py": LOOSE, "snakehead.toml": '[[overrides]]\nmodule = "legacy.*"\ndynamic = true\n[[overrides]]\nmodule = "legacy.old"\ndynamic = false\n'}, ["check", "app.py"], False, "legacy/old.py:3:"),
-    ("all but some", {"legacy/old.py": LOOSE, "snakehead.toml": '[build]\ndynamic = true\n[[overrides]]\nmodule = "legacy.*"\ndynamic = false\n'}, ["check", "app.py"], False, "legacy/old.py:3:"),
-    ("over a program's own keys", {"legacy/old.py": LOOSE, "snakehead.toml": '[bin.app]\npath = "app.py"\ndynamic = false\n[[overrides]]\nmodule = "legacy.*"\ndynamic = true\n'}, ["check", "app.py"], True, "app.py: ok"),
+    ("a pattern", {"legacy/old.py": LOOSE, "snakehead.toml": '[[overrides]]\nmodule = "legacy.*"\nmode = "python"\n'}, ["check", "--report=options", "app.py"], True, "\0mode=python                  snakehead.toml, for legacy.*\n"),
+    ("a module's name", {"legacy/old.py": LOOSE, "snakehead.toml": '[[overrides]]\nmodule = ["legacy.old", "legacy"]\nmode = "python"\n'}, ["check", "app.py"], True, "app.py: ok"),
+    ("a package without its modules", {"legacy/old.py": LOOSE, "snakehead.toml": '[[overrides]]\nmodule = "legacy"\nmode = "python"\n'}, ["check", "app.py"], False, "legacy/old.py:3:"),
+    ("the last that names it", {"legacy/old.py": LOOSE, "snakehead.toml": '[[overrides]]\nmodule = "legacy.*"\nmode = "python"\n[[overrides]]\nmodule = "legacy.old"\nmode = "snakehead"\n'}, ["check", "app.py"], False, "legacy/old.py:3:"),
+    ("all but some", {"legacy/old.py": LOOSE, "snakehead.toml": '[build]\nmode = "python"\n[[overrides]]\nmodule = "legacy.*"\nmode = "snakehead"\n'}, ["check", "app.py"], False, "legacy/old.py:3:"),
+    ("the file before an override", {"legacy/old.py": "# snakehead: mode=snakehead\n" + LOOSE, "snakehead.toml": '[[overrides]]\nmodule = "legacy.*"\nmode = "python"\n'}, ["check", "app.py"], False, "legacy/old.py:4:"),
+    ("an override before the command line", {"legacy/old.py": LOOSE, "snakehead.toml": '[[overrides]]\nmodule = "legacy.*"\nmode = "snakehead"\n'}, ["check", "--mode=python", "app.py"], False, "legacy/old.py:3:"),
+    ("[build] before the command line", {"legacy/old.py": LOOSE, "snakehead.toml": '[build]\nmode = "snakehead"\n'}, ["check", "--mode=python", "app.py"], False, "legacy/old.py:3:"),
+    ("--config for [build]", {"legacy/old.py": LOOSE, "snakehead.toml": '[build]\nmode = "snakehead"\n'}, ["check", "--config", 'build.mode="python"', "app.py"], True, "app.py: ok"),
+    ("the file before --config", {"legacy/old.py": "# snakehead: mode=snakehead\n" + LOOSE}, ["check", "--config", 'build.mode="python"', "app.py"], False, "legacy/old.py:4:"),
+    ("the command line for what says nothing", {"legacy/old.py": LOOSE}, ["check", "--mode=python", "app.py"], True, "app.py: ok"),
+    ("an installed package is python by itself", {"site-packages/legacy/old.py": "import os  # type: ignore\n" + LOOSE, "legacy/__init__.py": None, "legacy/old.py": None, "snakehead.toml": '[build]\npaths = ["site-packages"]\nmode = "snakehead"\n'}, ["check", "app.py"], True, "app.py: ok"),
+    ("... but for an override", {"site-packages/legacy/old.py": LOOSE, "legacy/__init__.py": None, "legacy/old.py": None, "snakehead.toml": '[build]\npaths = ["site-packages"]\n[[overrides]]\nmodule = "legacy.*"\nmode = "snakehead"\n'}, ["check", "app.py"], False, "old.py:3:"),
+    ("over a program's own keys", {"legacy/old.py": LOOSE, "snakehead.toml": '[bin.app]\npath = "app.py"\nmode = "snakehead"\n[[overrides]]\nmodule = "legacy.*"\nmode = "python"\n'}, ["check", "app.py"], True, "app.py: ok"),
     ("a warning of one module", {"legacy/old.py": "def f(x: int) -> int:\n    y: float = 2\n    print(y)\n    return x\n", "tidy.py": "def g(x: int) -> int:\n    y: float = 2\n    print(y)\n    return x\n",
                                  "snakehead.toml": '[[overrides]]\nmodule = "legacy.*"\nlints = { cpython-diff = "off" }\n'}, ["check", "app.py"], True, "\0./tidy.py:2:16: warning: differs from CPython"),
     ("... an error in one", {"legacy/old.py": "def f(x: int) -> int:\n    y: float = 2\n    print(y)\n    return x\n",
@@ -122,7 +130,9 @@ WRONG = [
     ("[build]\npaths = [1]\n", "2:10: error: paths in [build] takes an array of strings, and a whole number is in it"),
     ("[build]\nstandalone = true\n", " error: standalone goes with vm = true"),
     ('[build]\nvm = true\ntarget = "wasm"\n', " error: vm and target: a program is an image for the VM"),
-    ("[build]\ndynamic = []\n", "2:11: error: dynamic in [build] takes true, false or an array with the names of modules"),
+    ('[build]\nmode = "dynamic"\n', '2:8: error: mode in [build] takes "snakehead" or "python", not "dynamic"'),
+    ('[build]\nmode = "system"\n', "2:8: error: mode=system is not in this version yet: a module is written in snakehead or python"),
+    ("[build]\ndynamic = true\n", "2:1: error: there is no dynamic in [build]"),
     ("build = 1\n", "1:9: error: build takes a table, not a whole number"),
     ('[profile.dev]\ninherits = "release"\n', "1:10: error: [profile.dev] inherits nothing: it is what others inherit"),
     ("[profile.fast]\ncpu = 'native'\n", "1:10: error: [profile.fast] needs inherits, the profile that it is like"),
@@ -139,8 +149,8 @@ WRONG = [
     ("[bin.a]\npath = 'a.py'\nmain = 'x'\n", "3:1: error: there is no main in [bin.a]"),
     ("[overrides]\nmodule = 'a'\n", "1:1: error: overrides is written [[overrides]], once for each group of modules"),
     ("[[overrides]]\nmodule = 'a*'\n", "2:10: error: module in [[overrides]] takes a module's name (a.b), or with .* after it"),
-    ("[[overrides]]\nmodule = 'a'\ngc = 'mini'\n", "3:1: error: there is no gc in [[overrides]]: it has module, dynamic, lints"),
-    ("[[overrides]]\ndynamic = true\n", "1:1: error: [[overrides]] needs module, the names of modules"),
+    ("[[overrides]]\nmodule = 'a'\ngc = 'mini'\n", "3:1: error: there is no gc in [[overrides]]: it has module, mode, lints"),
+    ('[[overrides]]\nmode = "python"\n', "1:1: error: [[overrides]] needs module, the names of modules"),
 ]
 
 
@@ -152,10 +162,12 @@ def main() -> int:
     version = '[project]\nversion = "1.2"\n[tool.snakehead.application]\nversion = "3"\n'
     wrong.append(("a version twice", {"pyproject.toml": version}, ["check", "app.py"], False, "\0pyproject.toml:4:11: error: version in [application]: the version is in [project] of pyproject.toml already"))
 
-    def one(job: tuple[int, tuple[str, dict[str, str], list[str], bool, str]]) -> str | None:
+    def one(job: tuple[int, tuple[str, dict[str, str | None], list[str], bool, str]]) -> str | None:
         k, (what, files, command, succeeds, says) = job
         d = Path(tmp) / str(k)
         for name, text in {**FILES, **files}.items():
+            if text is None:   # (not there)
+                continue
             (d / name).parent.mkdir(parents=True, exist_ok=True)
             (d / name).write_text(text, encoding="utf-8")
         r = subprocess.run([exe, *command], cwd=d, capture_output=True, text=True, encoding="utf-8")

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Classes in functions whose class statement makes another class in each run: the variables they read (compiler/ocaml/src/syntax/class_scopes.ml)."""
 def simple(n):
     class C:

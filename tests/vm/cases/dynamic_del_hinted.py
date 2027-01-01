@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 def f(n):
     rows: list[int] = [n]
     print(rows)

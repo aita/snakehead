@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 class P:
     def near(self, other: P) -> bool:
         return other is self

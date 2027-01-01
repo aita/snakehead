@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A dict of dynamic code that typed code takes as a dict[str, Any]: one dict for both."""
 
 import givendicts_typed as t

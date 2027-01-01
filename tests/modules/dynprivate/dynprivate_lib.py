@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What dynprivate imports: private names, and a name of a type that hints read."""
 from typing import Dict, List
 

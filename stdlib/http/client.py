@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 r"""HTTP/1.1 client library
 
 <intro stuff goes here>

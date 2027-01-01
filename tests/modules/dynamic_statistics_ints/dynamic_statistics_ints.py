@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A module with the marker whose types are all known: the mean of ints is an int where it is one, as CPython's.
 import statistics
 from statistics import median

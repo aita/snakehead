@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Names that hold a list or something else: a union, whose list an Any made of it holds as it is."""
 class T:
     def __init__(self, v, kids):

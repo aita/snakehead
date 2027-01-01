@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # own_private_places.py in dynamic code
 import random
 from collections import Counter

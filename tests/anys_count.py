@@ -6,7 +6,7 @@
 
 - bench: the benchmarks, as their scripts give them to Snakehead: bench/awfy, bench/pyperformance, bench/duum (fetched
   at the first run) and bench/dynamic
-- corpus: tests/corpus and the demos of one file, the hints of functions and of what is assigned in them taken out, with --dynamic
+- corpus: tests/corpus and the demos of one file, the hints of functions and of what is assigned in them taken out, with --mode=python
 - cases: tests/cases, so too, but those that are dynamic code already
 - dynamic: the programs of the tests that are written as dynamic code
 
@@ -59,14 +59,14 @@ def without_hints(paths: list[Path], into: Path) -> list[Program]:
         to = into / path.stem / path.name   # (beside nothing else: an import finds the library's module)
         to.parent.mkdir(parents=True, exist_ok=True)
         to.write_text(text, encoding="utf-8")
-        out.append((path.stem, to, ["--dynamic"]))
+        out.append((path.stem, to, ["--mode=python"]))
     return out
 
 
 def programs(group: str, into: Path) -> list[Program]:
     if group == "bench":
         own = sorted(p for p in (ROOT / "bench" / "dynamic").glob("*.py") if p.name not in ("measure.py", "ops.py"))
-        return [*types_lost.suites(), *((f"dynamic {p.stem}", p, ["--dynamic"]) for p in own)]
+        return [*types_lost.suites(), *((f"dynamic {p.stem}", p, ["--mode=python"]) for p in own)]
     if group == "corpus":
         return without_hints(sorted([*(ROOT / "tests" / "corpus").glob("*.py"), *(ROOT / "demos").glob("*.py")]), into / group)
     if group == "cases":

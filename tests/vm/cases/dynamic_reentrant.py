@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A dataclass of a function whose default is `...`, and a group of groupby() whose comparison takes from it."""
 from dataclasses import dataclass
 

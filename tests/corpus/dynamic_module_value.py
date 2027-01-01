@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A module as a value: an argument, a variable, an item, a class attribute; one object wherever it is read."""
 from __future__ import annotations
 

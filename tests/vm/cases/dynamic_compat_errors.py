@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Wrong numbers and types of arguments of the built-in types' methods, and the operations' errors, with
 # CPython's texts; ints past 64 bits in pow(), round(), hex() and %: found as dynamic_compat_sequences.py's
 def a(x):

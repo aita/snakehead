@@ -111,7 +111,7 @@ for name, (k, mk, klen) in KINDS.items():
     dyn = re.sub(r"(\w+): = ", r"\1 = ", dyn)
     dyn = re.sub(r": (int|list\[str\]|list\[int\]|tuple\[int, int\]|str)(?=[,)])", "", dyn)
     dyn = re.sub(r" -> (None|list\[int\]|int|str|tuple\[int, int\]):", ":", dyn)
-    open(f"y_{name}.py", "w").write("# snakehead: dynamic\n" + dyn)
+    open(f"y_{name}.py", "w").write("# snakehead: mode=python\n" + dyn)
 
 # a_*: every dict and key list goes through hide(), so that no type of them is found
 HIDE = "def hide(x: Any) -> Any:\n    box: list[Any] = [x, 0.5]\n    return box[len(sys.argv) - len(sys.argv)]\n\n\n"
@@ -120,7 +120,7 @@ for name, (k, mk, klen) in KINDS.items():
     src = src.replace("import time\n", "import time\nfrom typing import Any\n")
     src = src.replace("def shuffled", HIDE + "def shuffled")
     src = re.sub(r"(\n +)(d|hits|misses|stream|e|c): (?:dict|list)\[[^=]*\] = (.*)", r"\1\2: Any = hide(\3)", src)
-    open(f"a_{name}.py", "w").write("# snakehead: dynamic\n" + src)
+    open(f"a_{name}.py", "w").write("# snakehead: mode=python\n" + src)
 
 # m_*: the dicts alone, for the memory
 for name, (k, mk, _) in KINDS.items():

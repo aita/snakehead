@@ -11,7 +11,7 @@ table of [stdlib.md](stdlib.md); what dynamic code is, SPEC.md 3.2 and
 
 - **Typed**: written for Snakehead, passing `mypy --strict`, for what must be fast: most of `stdlib/`,
   for example `fnmatch`, `html`, `fractions`, and `json`'s scanner and encoder of plain values (`json/_scan.py`, `json/_encode.py`).
-- **Dynamic**: CPython's own file with `# snakehead: dynamic` and typeshed's types on the public
+- **Dynamic**: CPython's own file with `# snakehead: mode=python` and typeshed's types on the public
   signatures (`Any` where typeshed has a type parameter). `graphlib`, `copy`, `shlex`, `difflib`, `tomllib`, `argparse`,
   `calendar`, `pprint`, `logging`, `hmac`, and the rest of `json` (hooks, `cls=`, `default=`).
 
@@ -62,7 +62,7 @@ What else holds back tests of CPython's in the modules here: objects of generic 
 ## Adding a module
 
 1. Copy CPython 3.14's file to `stdlib/`. First lines: the SPDX line (`MIT AND PSF-2.0`), then
-   `# snakehead: dynamic`. The docstring keeps CPython's text, then says what differs
+   `# snakehead: mode=python`. The docstring keeps CPython's text, then says what differs
    ("Snakehead: ..."), where it comes from, the copyright, `LICENSE-CPYTHON`, and "Changes: ...".
 2. Name the file and its changes in `runtime/THIRD-PARTY-NOTICES.txt`, and run
    `python tools/notices.py`, which writes its two copies
@@ -241,7 +241,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   only at the optimisation it was made with: `re` is then 2.8 times CPython's time instead of 8, and a
   program's first build takes about 4 seconds more.
 - **The dynamic tier.** A module whose speed does not matter is CPython's own `Lib/*.py`, nearly
-  unchanged, as dynamic code (`# snakehead: dynamic`, SPEC.md 3.2;
+  unchanged, as dynamic code (`# snakehead: mode=python`, SPEC.md 3.2;
   docs/design/microcontroller.md 9.8, "What library code asked for"). Its public signatures carry
   typeshed's types where Snakehead can write them, so a typed caller stays typed; where typeshed
   has a type parameter the signature says `Any`, which the caller narrows (`snakehead.types.narrow`).

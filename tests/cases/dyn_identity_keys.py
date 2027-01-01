@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Objects as keys: by identity where their class has no __hash__ and no __eq__, else by those
 from collections import namedtuple
 from dataclasses import dataclass

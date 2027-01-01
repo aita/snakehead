@@ -3298,7 +3298,7 @@ file _dyn_enums_snakehead_sockets.cppm <snakehead_sockets.py> (its Enums in dyna
 26 25 
 34 32 
 file _dyn_enums_snakehead_sockets.impl.cpp <snakehead_sockets.py> (its Enums in dynamic code)
-25 1 # snakehead: dynamic
+25 1 # snakehead: mode=python
 29 0 
 43 25 
 85 26 
@@ -3317,7 +3317,7 @@ file _dyn_enums_snakehead_sockets.impl.cpp <snakehead_sockets.py> (its Enums in 
 315 310 
 337 319 
 f 26 393 1 <module>
-397 1 # snakehead: dynamic
+397 1 # snakehead: mode=python
 file gc.cppm ../../stdlib/gc.py
 file gc.impl.cpp ../../stdlib/gc.py
 32 19 def _collect() -> None: ...
@@ -5552,7 +5552,7 @@ f 94 124 84 shortname
 f 128 158 88 longname
 165 218 
 167 219 
-175 1 # snakehead: dynamic
+175 1 # snakehead: mode=python
 179 0 
 210 32 
 466 33 
@@ -5621,7 +5621,7 @@ f 128 158 88 longname
 1866 217 
 1880 226 
 f 176 2175 1 <module>
-2179 1 # snakehead: dynamic
+2179 1 # snakehead: mode=python
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
 51 380 def _floor(x: float, /) -> int: ...

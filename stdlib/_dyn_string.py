@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """string for dynamic code: Template, whose mapping holds values of any types and whose substitute() takes keywords, and Formatter
 (compiler/ocaml/src/syntax/twins.ml). A class derived from it is a TypeError when it is made: the pattern is fixed.
 

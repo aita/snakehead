@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A dataclass with a default_factory, called by what is known as it runs: T(**d), map(T, xs), a class as a parameter.
 from dataclasses import dataclass, field
 from collections import defaultdict

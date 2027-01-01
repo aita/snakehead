@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # An Enum's member of dynamic code in a log record: its class and name, whatever its __str__ and __repr__ give.
 import sys
 from enum import Enum, IntEnum, StrEnum

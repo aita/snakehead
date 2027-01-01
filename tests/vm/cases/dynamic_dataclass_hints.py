@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The fields of dataclasses, whose hints are only a guess at what they hold."""
 from dataclasses import dataclass, field
 from typing import Optional

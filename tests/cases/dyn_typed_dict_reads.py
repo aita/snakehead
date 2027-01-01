@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Typed dicts and sets that dynamic code reads: each operation on one that typed code made and holds, and on an equal one of
 dynamic code. Both are as CPython's; a line starts with `differs` where the two are not alike."""
 from __future__ import annotations

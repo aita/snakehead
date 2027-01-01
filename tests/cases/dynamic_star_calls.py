@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """f(*xs) of a tuple, a list, which the call may change, and other iterables; partial, starmap, attrgetter and Template."""
 import functools
 import itertools

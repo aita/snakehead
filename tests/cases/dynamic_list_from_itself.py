@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A list whose items' type comes from the list itself: what is appended reads it.
 from dataclasses import dataclass
 

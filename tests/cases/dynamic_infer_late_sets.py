@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Names without hints: what sorted(), min() and max() take of a str, a dict and a set, a method as their key, a
 table of None for translate(), a set or a dict put where None was; an int
 raised to a power that is known when it runs."""

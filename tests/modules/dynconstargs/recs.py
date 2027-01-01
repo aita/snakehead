@@ -1,6 +1,6 @@
 """Functions that give a parameter to struct as the format, or to getattr() as the name."""
 
-# snakehead: dynamic
+# snakehead: mode=python
 import struct
 
 PAIR = "<hh"

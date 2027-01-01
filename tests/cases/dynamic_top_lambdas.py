@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Lambdas in a loop of the module's top whose types the inference finds only in a later round
 from typing import Any
 

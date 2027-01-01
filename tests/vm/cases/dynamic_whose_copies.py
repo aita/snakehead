@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Copies of an object that was given an attribute that another class sets."""
 
 import copy

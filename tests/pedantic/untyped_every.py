@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # An attribute whose name is computed may be any method: what calls one is not known then
 
 

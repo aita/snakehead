@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # super().run of what the class above has as an attribute.
 def make():
     return lambda self: "other"

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """The functions of re with a pattern and a text of no known type, and functions of re held as values."""
 import re
 cache = {}

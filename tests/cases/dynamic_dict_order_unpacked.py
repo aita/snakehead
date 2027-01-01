@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # The order of the attributes in __dict__ where one statement sets more than one.
 class R:
     def __init__(self, w, h=None):

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """An iterable of dynamic code given to a typed standard function that takes an Iterable[T]."""
 import fnmatch
 import math

@@ -1,6 +1,6 @@
 """Methods that give None alone, and the calls of them for their values."""
 
-# snakehead: dynamic
+# snakehead: mode=python
 from abc import ABC, abstractmethod
 
 

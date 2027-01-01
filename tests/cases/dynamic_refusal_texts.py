@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What CPython says of a value that an operation does not take, a class of datetime by its module's name too.
 import datetime
 from collections import ChainMap, OrderedDict, deque

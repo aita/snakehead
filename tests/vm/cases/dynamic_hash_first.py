@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A key's __eq__ is called only of a key with the same hash: one that reads o.n is safe beside a str."""
 
 

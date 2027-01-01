@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A descriptor in a class of a function
 class D:
     def __set_name__(self, o, n): print("name", n, o.__name__)

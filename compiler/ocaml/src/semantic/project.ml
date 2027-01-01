@@ -164,20 +164,20 @@ let ffi_library_path dir l =
     String.map (fun c -> if c = Char.chr 92 then '/' else c) f
   end
 
-(* Which modules an option is of besides those that say so in a line of their own: every module of the program (dynamic = true in
-   [build], --dynamic), or those named (dynamic = ["a", "b.c"], --dynamic=a,b.c) *)
+(* Which modules an option is of: none but those that say so, every module of the program, or those named *)
 type modules =
   | Marked
   | Every
   | Named of string list
-  | Ruled of modules * (string list * bool) list  (** what [[overrides]] say of some modules: the last that names one holds *)
-(* What the program's modules are written in where they do not say so themselves *)
-type dialects = (Syntax.Dialect.t * modules) list
+(* What the program's modules are written in where they do not say so themselves, the first that says it: [rules], of the modules they name (a.b, or a.*
+   for a and all below it; the last that names one holds); then mode in [build], and --mode *)
+type dialects = { rules : (string list * Syntax.Dialect.t) list; of_build : Syntax.Dialect.t option; of_command : Syntax.Dialect.t option }
+let no_dialects = { rules = []; of_build = None; of_command = None }
 
 (* A group of modules with settings of its own: [[overrides]] *)
 type override = {
   modules : string list;  (** a.b, or a.* for a and all below it (Syntax.Diag.names_module) *)
-  o_dynamic : bool option;
+  o_mode : Syntax.Dialect.t option;
   o_lints : (Syntax.Diag.tag * Syntax.Diag.mode) list;
   o_pedantic : bool option;
 }
@@ -315,27 +315,23 @@ type t = {
 }
 
 let empty = { pfile = None; bins = []; overrides = []; given = []; pack = []; application = None; vm = false; standalone = false; target = None; run_native = false; gc = None; racy = false; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; profiles = []; profile = None; built = ("dev", { no_profile with level = Some Plain; debug = Some true; checks = Some true }); release = false; static_cxx = false; small = false; int_size = None; hash_seed = None; host_threads = false; host_shares = false; host_enters = false; register = Reg_none; refuse = []; open_exports = Marked; load_native = None; pedantic = false; warnings = []; dialects = []; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; profiles = []; profile = None; built = ("dev", { no_profile with level = Some Plain; debug = Some true; checks = Some true }); release = false; static_cxx = false; small = false; int_size = None; hash_seed = None; host_threads = false; host_shares = false; host_enters = false; register = Reg_none; refuse = []; open_exports = Marked; load_native = None; pedantic = false; warnings = []; dialects = no_dialects; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
 
-(* The modules of --dynamic=NAME[,NAME] *)
-let dynamic_named text = Named (List.filter (( <> ) "") (List.map String.trim (String.split_on_char ',' text)))
+(* The modules of --open-exports=NAME[,NAME] *)
+let modules_named text = Named (List.filter (( <> ) "") (List.map String.trim (String.split_on_char ',' text)))
 
 (* [d], and the modules [names] too *)
-let rec also d names = match d with
+let also d names = match d with
   | Marked -> Named names
   | Named ns -> Named (ns @ names)
   | Every -> Every
-  | Ruled (d, rules) -> Ruled (also d names, rules @ [ (names, true) ])
 
-let rec modules_key = function
-  | Marked -> "marked" | Every -> "every" | Named ns -> String.concat "," ns
-  | Ruled (d, rules) -> String.concat ";" (modules_key d :: List.map (fun (ms, on) -> String.concat "," ms ^ (if on then "=on" else "=off")) rules)
-(* (for a cache's key: "python=every", "python=a,b") *)
+(* (for a cache's key: "a,b.*=python build=snakehead") *)
 let dialects_key (ds : dialects) =
-  String.concat " " (List.filter_map (fun (d, m) -> if m = Marked then None else Some (Syntax.Dialect.name d ^ "=" ^ modules_key m)) ds)
-(* Which modules are written in [d]; ... [d] for [m] alone *)
-let said_of d (ds : dialects) = Option.value (List.assoc_opt d ds) ~default:Marked
-let with_dialect d m (ds : dialects) : dialects = List.sort compare ((d, m) :: List.remove_assoc d ds)
+  let said what = Option.map (fun d -> what ^ "=" ^ Syntax.Dialect.name d) in
+  String.concat " " (List.map (fun (ms, d) -> String.concat "," ms ^ "=" ^ Syntax.Dialect.name d) ds.rules @ List.filter_map Fun.id [ said "build" ds.of_build; said "command" ds.of_command ])
+(* The modules [names] in [d] too, whatever the others say *)
+let with_dialect d names (ds : dialects) = { ds with rules = ds.rules @ [ (names, d) ] }
 
 (* The installed package that a path is in: its parts, to the name after site-packages; None: in none *)
 let installed path =
@@ -357,17 +353,19 @@ let own_module path =
   not (Stdmods.in_dir path) && (match installed path with None -> true | package -> package = installed !main_path)
 
 (* Whether the module [name], a file at [path], is among [d] *)
-let rec takes d ~name ~path =
+let takes d ~name ~path =
   match d with
   | Marked -> false
   | Every -> own_module path
   | Named ns -> List.mem name ns
-  | Ruled (d, rules) ->
-    (match List.find_opt (fun (ms, _) -> Syntax.Diag.names_module ms name) (List.rev rules) with
-     | Some (_, on) -> on
-     | None -> takes d ~name ~path)
-(* What the module [name], a file at [path], is written in by the options; None: they do not say *)
-let dialect_of (ds : dialects) ~name ~path = Option.map fst (List.find_opt (fun (_, m) -> takes m ~name ~path) ds)
+(* What the module [name], a file at [path], is written in where it does not say so; None: nothing says it. A standard module's own text does, and an
+   installed package's is Python's by itself: it is written for CPython *)
+let dialect_of (ds : dialects) ~name ~path =
+  if Stdmods.in_dir path then None else
+  match List.find_opt (fun (ms, _) -> Syntax.Diag.names_module ms name) (List.rev ds.rules) with
+  | Some (_, d) -> Some d
+  | None when not (own_module path) -> Some Syntax.Dialect.Python
+  | None -> (match ds.of_build with Some _ as d -> d | None -> ds.of_command)
 
 (* Whether the build's program has files: as files in [build] says; else one with a generated main
    does, and one that runs under a host has the host's (docs/design/files.md) *)
@@ -403,6 +401,12 @@ let one_of vs key v =
   let s = t_str key v in
   if not (List.mem s vs) then error v.T.loc "%s takes %s, not %S" key (Syntax.Options.either (List.map (Printf.sprintf "%S") vs)) s;
   s
+let t_mode key v =
+  let s = t_str key v in
+  match Syntax.Dialect.of_name s with
+  | Some d -> d
+  | None -> error v.T.loc "%s" (if List.mem s Syntax.Dialect.later then Syntax.Options.not_taken "mode" (Syntax.Options.either (List.map fst Syntax.Dialect.table)) s
+                                else Printf.sprintf "%s takes %s, not %S" key (Syntax.Options.either (List.map (fun (n, _) -> Printf.sprintf "%S" n) Syntax.Dialect.table)) s)
 (* true, false, or the names of modules *)
 let t_modules key (v : T.value) = match v.d with
   | T.Bool true -> Every
@@ -462,7 +466,7 @@ let build_keys dir (p : t ref) =
         | T.String "big" -> Big
         | T.String "native" -> Native
         | _ -> error v.loc "%s takes \"big\", \"native\", 64 or 32" key) });
-    plain "dynamic" (fun key v -> { !p with dialects = with_dialect Syntax.Dialect.Python (t_modules key v) !p.dialects });
+    plain "mode" (fun key v -> { !p with dialects = { !p.dialects with of_build = Some (t_mode key v) } });
     plain "gc" (fun key v -> { !p with gc = Some (one_of Syntax.Options.(choices (Option.get (find "gc"))) key v) });
     plain "threads" (fun key v -> { !p with racy = one_of [ "racy"; "atomic" ] key v = "racy" });
     plain "hash-seed" (fun key v -> { !p with hash_seed = (match v.d with
@@ -626,17 +630,17 @@ let application_keys dir ~package (a : application ref) =
 
 (* [[overrides]]: what holds for some modules alone *)
 let override at (t : T.table) : override =
-  let modules = ref [] and dynamic = ref None and levels = ref [] and pedantic = ref None in
+  let modules = ref [] and mode = ref None and levels = ref [] and pedantic = ref None in
   each_key "[overrides]" [
     ("module", (fun key v ->
          modules := (match v.d with T.String s -> [ s ] | _ -> t_strs key v);
          List.iter (fun m ->
              let name = if String.ends_with ~suffix:".*" m then String.sub m 0 (String.length m - 2) else m in
              if name = "" || String.contains name '*' then error v.loc "%s takes a module's name (a.b), or with .* after it that module and all below it, not %S" key m) !modules));
-    ("dynamic", (fun key v -> dynamic := Some (t_bool key v)));
+    ("mode", (fun key v -> mode := Some (t_mode key v)));
     ("lints", (fun key v -> lints "overrides.lints" levels (fun b -> pedantic := Some b) (t_table key v))) ] t;
   if !modules = [] then error at "[[overrides]] needs module, the names of modules";
-  { modules = !modules; o_dynamic = !dynamic; o_lints = !levels; o_pedantic = !pedantic }
+  { modules = !modules; o_mode = !mode; o_lints = !levels; o_pedantic = !pedantic }
 
 (* [bin.NAME] *)
 let bin dir (f : T.field) =
@@ -744,11 +748,9 @@ let read path : t =
   dups !p.stubs;
   !p
 
-(* The rules of [[overrides]] for dynamic code, over what [build] or the program's own table says *)
+(* The rules of [[overrides]] for the mode, over what [build] or the program's own table says *)
 let ruled (p : t) =
-  match List.filter_map (fun (o : override) -> Option.map (fun d -> (o.modules, d)) o.o_dynamic) p.overrides with
-  | [] -> p
-  | rules -> { p with dialects = with_dialect Syntax.Dialect.Python (Ruled (said_of Syntax.Dialect.Python p.dialects, rules)) p.dialects }
+  { p with dialects = { p.dialects with rules = List.filter_map (fun (o : override) -> Option.map (fun d -> (o.modules, d)) o.o_mode) p.overrides } }
 
 (* What the project says of the warnings, where Diag looks for it *)
 let set_lints (p : t) =

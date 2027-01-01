@@ -25,7 +25,7 @@ They are fetched, and not in this repository. `bench/awfy/hints.json` holds name
 
 | program | more than hints | now |
 |---|---|---|
-| are-we-fast-yet without hints | the line `# snakehead: dynamic` on top of each file | gone: the option `--dynamic` |
+| are-we-fast-yet without hints | the line `# snakehead: dynamic` on top of each file | gone: the option `--mode=python` |
 | | `run.py`: `__import__(name)` and `getattr` became an import | **stays, marked †**: the compiler has no `__import__`, so none of the 14 would build. Two lines, run once before the timed loop |
 | ... with hints, all 12 | `run.py` made the benchmark itself; `pass` became `raise NotImplementedError` in `benchmark.py` | the originals and hints |
 | Richards | `== _NO_TASK` became `is None`; locals and asserts in place of `self._current_task`; two tests taken out | the same; **does not build** |

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A lambda, or a function, given to a class as an attribute is its method: the special ones too."""
 
 

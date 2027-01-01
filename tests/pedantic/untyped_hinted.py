@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # pedantic_test: --untyped-warnings=warn
 # pedantic_test: --unchecked-any-warnings=off
 # The program of untyped.py with a hint where it reports a name: no name is left to report, and what is done with the

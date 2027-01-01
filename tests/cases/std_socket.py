@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # socket over the loopback: TCP, UDP and Unix sockets, timeouts, options, makefile(), names and errors, against CPython.
 import errno
 import os

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A codec's or an error handler's name that holds a surrogate: UnicodeEncodeError, before any codec is looked up."""
 
 

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """int held as a value and called with a base."""
 import functools
 def f(t, *a, **k): return t(*a, **k)

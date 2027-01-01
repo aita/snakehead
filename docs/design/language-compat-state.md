@@ -9,14 +9,12 @@ packages of PyPI and what stops each. This note is for whoever goes on.
 
 | Stage | Done | Left |
 |---|---|---|
-| 0: the modes by name | a table of them (`syntax/dialect.ml`), held by module in the project, the caches' keys and the HIR (`mode`) | `mode=` in the comment, the project file and the command; an installed package is `python` by itself |
+| 0: the modes by name | built: `mode=` in the comment, `[build]`, `[[overrides]]` and `--mode`, which wins where ([options.md](../options.md#the-language-mode)); an installed package is `python` by itself; `dynamic` and `repl --typed` are gone | |
 | 1: hints say nothing in `python` | in a program of dynamic code alone ([no-hints.md](../no-hints.md), "Hints in dynamic code"); private names of other modules | a program with typed code, with a host, with `build(register=...)`, and the prompt; fixed-width types as an error; functions that nothing calls are compiled |
 | 2: the border | nothing | all of it; `configparser.getfloat`'s fallback and `TimeoutExpired.timeout` make an int a float until then (`tests/infer_compat`) |
 | 3 to 5 | nothing | the VM's images and the prompt, `snakehead` mode's own rules, the rest |
 
-SPEC.md 3.2 says since 2027-01-01 that a `float` hint of dynamic code converts nothing. What it says beside that and a program of dynamic code alone no longer
-does, left for a decision: that a value which fits no hint is a compile error, or a `TypeError` as it runs; that annotated names keep their types; that a
-list with the hint `list[int]` refuses another value; that a hint whose type cannot be made is named by `--report=types` (none is read now, but a field's).
+SPEC.md 3.2 has the two modes as decided, and what of them is built.
 
 ## How stage 1 works
 
@@ -27,14 +25,14 @@ list with the hint `list[int]` refuses another value; that a hint whose type can
 - A program that dynamic code does not compile is no longer taken by typed code's rules there, which converted an int without an error.
 - `SNAKEHEAD_PLAIN_HINTS=0` reads the hints as before, to compare the two.
 
-**Speed** (the register VM, the 33 of some 1200 typed test programs that take 30 ms or more, run with `--dynamic`): `tests/cases/dict_tables.py` takes 2.7 times as long,
+**Speed** (the register VM, the 33 of some 1200 typed test programs that take 30 ms or more, run with `--mode=python`): `tests/cases/dict_tables.py` takes 2.7 times as long,
 the others at most 1.4 times, most the same. Not measured: the public benchmarks, and the C++ path but for `nbody` and `bintrees` (the same).
 
 ## To do first
 
 1. A `TypeVar` that only hints read goes with them, and a module that imports it from there finds no such name (`semver`, `itsdangerous`): a fault of
    `Plain_hints.without_unread`.
-2. Typed test programs run with `--dynamic` that did before stage 1 and do not now: 18, most with an error that says why. Two print something else:
+2. Typed test programs run with `--mode=python` that did before stage 1 and do not now: 18, most with an error that says why. Two print something else:
    `genexp_stop_consumer` (a `StopIteration` from `__bool__` in `any()`) and `yield_from_iterators` (`iter(d.keys())` held as a value is a generator).
 3. The small stops of the packages, then the survey again (`tests/cpython_survey.py`), with its row in language-gaps.md.
 

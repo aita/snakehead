@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Class constants, read through an object."""
 
 from typing import Any

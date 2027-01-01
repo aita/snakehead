@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # Attributes given to classes as the program runs: cls.n = v, type(self).n = v, C.n = v and setattr(C, "n", v), each class its own.
 class P_0:
     count = 0

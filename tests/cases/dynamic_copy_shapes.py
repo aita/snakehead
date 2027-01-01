@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """copy.deepcopy() of what programs hold: what is shared stays shared, and what a class or an object says of its copy goes first."""
 import collections
 import copy

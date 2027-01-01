@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """asdict(), astuple(), fields(), replace() and is_dataclass() of objects of no known type."""
 import dataclasses, collections, copy, json
 from dataclasses import dataclass, field, asdict, replace, astuple, fields, is_dataclass

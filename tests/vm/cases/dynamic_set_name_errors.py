@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # __set_name__ that raises, cmp_to_key() with another object, update_wrapper() and the attributes of functions
 import functools, contextlib
 def outer():

@@ -32,7 +32,7 @@ VALUES = {
     "next": ["None", "self"],
 }
 
-LIB = """# snakehead: dynamic
+LIB = """# snakehead: mode=python
 class Record:
     def kind(self):
         return type(self).__name__
@@ -288,7 +288,7 @@ def program(seed: int) -> str | dict[str, str]:
             + text["run"]
         )
     # the readers in a module that knows nothing of who gives the name, or of the class that comes later
-    here = "# snakehead: dynamic\n"
+    here = "# snakehead: mode=python\n"
     base = LIB + HELPERS + text["classes"]
     names = "from base import A, B, C, Holder, Record\n"
     files = {

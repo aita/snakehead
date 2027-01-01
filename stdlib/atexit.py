@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """allow programmer to define multiple exit functions to be executed
 upon normal program termination.
 

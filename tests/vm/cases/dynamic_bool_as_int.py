@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A bool where isinstance(v, int) was asked: an int in arithmetic, itself elsewhere."""
 def kind(v):
     if v is None:

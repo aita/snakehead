@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The quick ways through small functions, expressions and loops (docs/design/quick-functions.md), and where each leaves for the body: big
 ints, bools, other classes, attributes of an object's own, exceptions, and what must not have happened before them."""
 import math

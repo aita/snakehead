@@ -24,7 +24,7 @@ def run(n: int, f: Callable[[], None]) -> None:
 
 ''',
     False: '''\
-# snakehead: dynamic
+# snakehead: mode=python
 def run(n, f):
     try:
         f()

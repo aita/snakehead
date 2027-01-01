@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Empty sequences repeated any number of times, repeats no memory holds, nesting past the recursion
 # limit, and equality of ranges and views inside containers
 from dataclasses import dataclass

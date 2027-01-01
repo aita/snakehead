@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What object.__new__ says of arguments, and a __new__ without any."""
 class R: pass
 class K(R):

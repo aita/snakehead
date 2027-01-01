@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # SPDX-License-Identifier: MIT
 # int-size: 64
 """struct's formats of 8 bytes and random's seeds, whose limits are no ints of 64 bits."""

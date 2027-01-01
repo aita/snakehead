@@ -1,6 +1,6 @@
 """Classes between the bases of plain.py and those of dynnone.py."""
 
-# snakehead: dynamic
+# snakehead: mode=python
 from plain import Shape
 
 

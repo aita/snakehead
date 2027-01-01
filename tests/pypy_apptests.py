@@ -10,7 +10,7 @@ The files are apptest_*.py of the directories DIRS names, of github.com/pypy/pyp
 COMMIT names, fetched once into build/pypy_apptests/ (they are never committed). For each top-level
 `def test*` the tool writes a program of its own: the module's definitions the test uses, the test,
 a call of it; an `assert` becomes a check that prints a line where it does not hold, and
-`raises(E, ...)` a try statement. It runs as dynamic code (`# snakehead: dynamic`, SPEC.md 3.2).
+`raises(E, ...)` a try statement. It runs as dynamic code (`# snakehead: mode=python`, SPEC.md 3.2).
 
 CPython 3.14 runs the same program first: a test that does not pass there (it is of PyPy's own
 behaviour, or needs pytest), or uses __pypy__, is not counted. The rest run as tests/cpython_survey.py

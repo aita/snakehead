@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """warnings: filters, once a place, recorded, as errors, showwarning replaced, deprecated()."""
 import os
 import sys

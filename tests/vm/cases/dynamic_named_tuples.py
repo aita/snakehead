@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # NamedTuple and namedtuple() of dynamic code: objects that behave as tuples (Dynamic.named_tuples), and
 # match statements on values whose type only the run tells.
 import collections

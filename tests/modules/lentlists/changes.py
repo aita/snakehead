@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Each way typed code changes a list[Any]: refused, and the list as it was, while other typed code holds a copy
 of it (corpus_test.KNOWN_STDOUT)."""
 

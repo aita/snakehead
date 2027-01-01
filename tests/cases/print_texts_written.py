@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # print() writes what is before a text that code of the program makes, a container's too
 import sys
 

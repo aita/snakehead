@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # The text and == of values nested a hundred and more deep (WebAssembly holds 200), and of a list and a dict that hold themselves.
 def nest(n):
     x = []

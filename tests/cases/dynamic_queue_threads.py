@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A queue.Queue() whose items no argument tells, and threads.
 import threading, queue, time, random, collections
 q = queue.Queue(); results = []

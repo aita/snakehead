@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A method hidden by a class in the body of a class below, and by a dataclass's field without a default."""
 
 from dataclasses import dataclass

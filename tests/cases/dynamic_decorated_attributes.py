@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # The names of decorated functions and methods, and of the functions made in them.
 import functools
 def reg(f):

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What the classes of loaded modules that derive from another loaded module's, or from several, are below where no class of the
 program's or the library's is (runtime/vm/derived.inc, line_of): one for object, and one for each built-in exception."""
 

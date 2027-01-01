@@ -1,5 +1,5 @@
 # error: 8:20: self read in a function inside a method that assigns self is not supported yet: give the variable another name
-# snakehead: dynamic
+# snakehead: mode=python
 class A:
     def by(self, other):
         def put():

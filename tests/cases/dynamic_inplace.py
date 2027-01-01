@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # x op= v changes the set, dict or list itself; its object and index are evaluated once.
 def main():
     s = {1, 2}

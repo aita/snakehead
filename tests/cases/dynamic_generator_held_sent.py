@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """send() to generators held as values of any type, where what they are sent has a type of its own."""
 
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """math.sumprod of any numbers; functools.WRAPPER_ASSIGNMENTS."""
 import math, random
 from fractions import Fraction

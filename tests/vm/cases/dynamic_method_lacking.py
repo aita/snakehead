@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The AttributeError of a method that an object lacks comes before the call's arguments run, of every kind of object; a method that is there is looked up once."""
 
 

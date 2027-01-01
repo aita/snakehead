@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # unicodedata in dynamic code: defaults of any type, functions as values.
 import unicodedata
 from unicodedata import name, normalize

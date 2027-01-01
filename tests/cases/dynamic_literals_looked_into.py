@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # Containers of constants looked into by dynamic code: no container for a str, an int or None; the container CPython makes for
 # any other value, whose __hash__ and __eq__ run, and whose TypeError it is.
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What may fit a hint is tested when the program runs, and is no error (Hint_conflicts; tests/rejects/dynamic_hint_*.py
 # have what cannot fit). What the test raises is Snakehead's: CPython checks no hint, so no value here conflicts.
 from __future__ import annotations

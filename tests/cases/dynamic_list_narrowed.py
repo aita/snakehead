@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """isinstance(x, list) leaves x the list it is: what is changed after it is no copy of a list whose
 element type is written, nor are heapq's and bisect's changes."""
 

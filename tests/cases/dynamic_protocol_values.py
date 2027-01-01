@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Protocols that are values: isinstance() with one that only the run knows."""
 from typing import Protocol, runtime_checkable
 

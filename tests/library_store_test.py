@@ -91,7 +91,7 @@ def state(jobs: int, shown: shard.Shard, tmp: Path) -> list[str]:
         return f"import {name}{' in dynamic code' if marker else ''}: differs in {'; '.join(differs)}" if differs else ""
 
     with ThreadPoolExecutor(jobs) as pool:
-        return [w for w in pool.map(one, shown.of([(m, k) for m in modules() for k in ("", "# snakehead: dynamic\n")])) if w]
+        return [w for w in pool.map(one, shown.of([(m, k) for m in modules() for k in ("", "# snakehead: mode=python\n")])) if w]
 
 
 def run(snakehead: Path, cmd: list[str], mode: str, cache: Path, **env: str) -> tuple[str, str]:
@@ -192,7 +192,7 @@ def files(snakehead: Path, tmp: Path) -> list[str]:
         if now != without or now[1] != "exit 0\n":
             wrong.append(f"files: a source changed: not as without the store: {now[1][:300]}")
     # other options are other files
-    for option in (["--int", "64"], ["--dynamic"]):
+    for option in (["--int", "64"], ["--mode=python"]):
         if run(snakehead, [*cmd, *option], "", cache) != run(snakehead, [*cmd, *option], "0", cache):
             wrong.append(f"files: {' '.join(option)}: not as without the store")
     return wrong
@@ -234,7 +234,7 @@ def programs(snakehead: Path, names: list[str], forms: list[str], part: shard.Sh
             file = tmp / form / p.parent.name / p.name
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_text(text, encoding="utf-8")
-        cmd = ["emit", "hir", str(file), *(["--dynamic"] if form == "dynamic" else [])]
+        cmd = ["emit", "hir", str(file), *(["--mode=python"] if form == "dynamic" else [])]
         now, now_said = run(snakehead, cmd, "", cache)
         ref, ref_said = run(snakehead, cmd, "0", cache)
         name = f"{p.relative_to(ROOT)} ({form})"

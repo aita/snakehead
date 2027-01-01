@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # Classes of dynamic code with and without __slots__ below classes of a typed module: which take an attribute of any name.
 from slotted import Base, Data, Free
 

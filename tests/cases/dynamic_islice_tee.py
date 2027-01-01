@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """islice(), tee() and compress() of values of any types: the errors are CPython's."""
 import itertools
 from itertools import compress, islice, tee

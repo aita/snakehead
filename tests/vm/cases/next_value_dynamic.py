@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The value of the StopIteration that ends next(): what a generator returned, what a __next__ raised."""
 
 

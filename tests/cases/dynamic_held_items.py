@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A typed list that is read out of a container that may be None, or by a key that only the run knows, and becomes an
 Any: the list itself, not a copy."""
 

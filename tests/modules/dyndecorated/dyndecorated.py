@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # Decorated methods: over a plain method, under one, of a class whose module has one of the same name, in an Enum, of a class in a class.
 import enum
 import dyndecorated_lib as lib

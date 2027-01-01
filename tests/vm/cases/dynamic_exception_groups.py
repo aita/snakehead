@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 class D(ExceptionGroup):
     def __init__(self, message, excs):
         super().__init__(message, excs)

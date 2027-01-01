@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Lists whose element type is written, in dynamic code that slices, stores and tests with values of no known type."""
 
 

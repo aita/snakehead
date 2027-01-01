@@ -4979,7 +4979,7 @@ f 832 860 278 description
 869 283 
 873 291 
 875 292 
-883 1 # snakehead: dynamic
+883 1 # snakehead: mode=python
 887 0 
 991 162 
 1227 165 
@@ -5062,9 +5062,9 @@ f 832 860 278 description
 2500 281 
 2813 290 
 f 884 2995 1 <module>
-2999 1 # snakehead: dynamic
+2999 1 # snakehead: mode=python
 g 3360
-3361 1 # snakehead: dynamic
+3361 1 # snakehead: mode=python
 file std_http_cookies.cppm std_http_cookies.py
 37 40 for f in (lambda: m.set("path", 1, 1), lambda: m.set("a b", 1, 1), lambda: m.set("a", "x\r", "x\r"), lambda: m.update({"nope": 1}), lambda: b.load("a=b; path=/\x01")):
 file std_http_cookies.impl.cpp std_http_cookies.py

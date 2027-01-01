@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """The tests' programs with their hints taken out are the same programs (SPEC.md 3.2): each runs as
-dynamic code (--dynamic) and prints what CPython prints.
+dynamic code (--mode=python) and prints what CPython prints.
 
     python tests/hints_out_test.py [--native N --seed S] [--cc clang] [--build DIR] [--print-gaps] [NAME ...]
 
@@ -171,7 +171,7 @@ class Strip(ast.NodeTransformer):
 def stripped(path: Path) -> str | None:
     """The program without its hints; None where it has none to take out."""
     source = path.read_text(encoding="utf-8")
-    if "# snakehead: dynamic" in source[:400] or "def " not in source:
+    if "# snakehead: mode=python" in source[:400] or "def " not in source:
         return None
     try:
         text = ast.unparse(ast.fix_missing_locations(Strip().visit(ast.parse(source))))
@@ -205,9 +205,9 @@ def expected(program: Path) -> bytes | None:
 def outcome(program: Path, want: bytes, cc: str | None) -> tuple[str, str]:
     """'same', 'differs' or 'refused', and why; compiled with [cc], or on the VM."""
     if cc is None:
-        command = [SNAKEHEAD, "run", program.name, "--dynamic", "--build-dir", program.stem + "_vm"]
+        command = [SNAKEHEAD, "run", program.name, "--mode=python", "--build-dir", program.stem + "_vm"]
     else:
-        command = [SNAKEHEAD, "run", "--native", program.name, "--dynamic", "--cc", cc, "--no-debug", "--build-dir", program.stem + "_" + cc]
+        command = [SNAKEHEAD, "run", "--native", program.name, "--mode=python", "--cc", cc, "--no-debug", "--build-dir", program.stem + "_" + cc]
     _, out, err = run([*command], program.parent, timeout=600)
     if out == want:
         return "same", ""

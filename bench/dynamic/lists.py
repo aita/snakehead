@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Indexing: a[i] = a[i] + k over a list of 1000 ints, n times."""
 import sys
 import time

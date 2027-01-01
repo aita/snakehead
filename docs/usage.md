@@ -52,7 +52,7 @@ Options you are likely to use with `build`, and with `run --native`:
 | `--separate-methods` | a faster build where a release has no link-time optimisation (GCC, clang without lld): methods are not inlined into other modules |
 | `--cpu NAME` | uses a processor's instructions (`native`: this one's; the program may not run elsewhere) |
 | `--pgo` | builds, runs the program once and builds it again by what that run did (`build` alone; [below](#a-build-by-a-profile-of-the-program)) |
-| `--dynamic`, `--pedantic` | [dynamic code](no-hints.md#dynamic-code); [stricter errors](options.md#--pedantic) |
+| `--mode=python`, `--pedantic` | [dynamic code](no-hints.md#dynamic-code); [stricter errors](options.md#--pedantic) |
 
 A second `build` compiles only what changed.
 
@@ -201,7 +201,7 @@ can check: like CPython's extension modules, they may do whatever the program ma
     of theirs is not found (`random.Random(1).choice(xs)`, an `AttributeError`; `random.choice(xs)` is there); a tuple that one of their functions gives back is a copy (`copy.deepcopy(t) is t` is False);
     a dict with values of one type that they give (`urllib.parse.parse_qs()`) and `pickle` of an object of a class of the module's are a `TypeError`; and `json.dumps()` asks the `__len__` of an object whose class derives from `dict` or `list`.
 - **What it gives** is a module whose attributes are read when the program runs: a module of the program that imports
-  `importlib` is taken as with `--dynamic`. Its functions, classes and variables are the module's own; an exception
+  `importlib` is taken as with `--mode=python`. Its functions, classes and variables are the module's own; an exception
   of a class of its own is caught with `except Exception` and tested with `isinstance(e, m.Error)`.
 - **Its classes derive from the program's** (`class Star(api.Shape):`), those of the modules that `modules` in `[exports]` names, and from classes of the standard library that
   programs derive from: `json.JSONEncoder` and `JSONDecoder`, `html.parser.HTMLParser`, `logging`'s handlers, `Formatter` and `Filter`, `argparse.Action` and the formatters,

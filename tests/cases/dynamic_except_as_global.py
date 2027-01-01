@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A function called in a module-level except clause assigns the clause's name through `global`."""
 
 e = None

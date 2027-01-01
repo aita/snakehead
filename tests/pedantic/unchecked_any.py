@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # pedantic_test: --unchecked-any-warnings=warn
 # pedantic_test: --unchecked-any-warnings=off
 # pedantic_test: --untyped-warnings=off --unchecked-any-warnings=warn

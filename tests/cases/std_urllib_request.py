@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # env: no_proxy=*
 # urllib.request over the loopback: requests, redirects, errors, passwords, a proxy, data: and file: URLs, and https, against CPython.
 import http.client

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The flow of types (docs/design/flow-types.md): a function kept in a field is called through the field, not
 looked for as a method; the functions that meet in one field get their parameters from all that call them."""
 

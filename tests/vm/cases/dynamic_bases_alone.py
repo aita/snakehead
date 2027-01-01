@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A mixin alone, whose super() has no such method."""
 class M:
     def go(self, x):

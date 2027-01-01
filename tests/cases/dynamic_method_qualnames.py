@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # The __qualname__ and the text of methods of classes that a function or a class holds, and what a wrong call of one says.
 def f():
     class B:

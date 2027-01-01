@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """What a method gives, by the methods of its family that give something; a class that a function gives, imported in it."""
 
 

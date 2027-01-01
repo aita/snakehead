@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # math's functions with a Decimal, a Fraction, objects with __float__ and __index__, and wrong ones
 import math
 from decimal import Decimal

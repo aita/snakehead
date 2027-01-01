@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """json of classes below list and dict: dumps() asks no __len__ or __bool__ of them, dump() does."""
 import io
 import json

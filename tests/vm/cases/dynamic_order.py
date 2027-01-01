@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # The order methods of @dataclass(order=True) on objects held as Anys.
 from dataclasses import dataclass
 

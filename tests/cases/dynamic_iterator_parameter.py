@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A generator given to a parameter hinted Iterator[Any], beside a lambda.
 from collections.abc import Iterator
 from typing import Any

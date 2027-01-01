@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # An except clause's `as` name: the function's own (or the module's) outside the clause, and unbound there.
 err = "module"
 

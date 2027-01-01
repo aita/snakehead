@@ -446,7 +446,7 @@ let build_module ?out file build =
    Driver.Standard runs this, once for each version. *)
 let vm_standard ~out =
   let root = "<standard>.py" in
-  let text steps = "# snakehead: dynamic\nfrom __future__ import annotations\nfrom importlib import _provide\n" ^ steps ^ Semantic.Given_std.(text (alone ())) in
+  let text steps = "# snakehead: mode=python\nfrom __future__ import annotations\nfrom importlib import _provide\n" ^ steps ^ Semantic.Given_std.(text (alone ())) in
   Syntax.Diag.warning_view := (fun _ -> None);
   (* (loaded once for what its classes have: Driver.Adapters, and for the iterators that it takes) *)
   let load steps adapters =

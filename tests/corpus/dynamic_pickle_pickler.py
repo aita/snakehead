@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """pickle.dump() and Pickler: the bytes are CPython's, and a pickler refers to what it wrote before."""
 import io
 import pickle

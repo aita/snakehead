@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Dynamic code that uses the program's Enum, so that a loaded module can have it"""
 
 

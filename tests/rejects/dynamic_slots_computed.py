@@ -1,5 +1,5 @@
 # error: 9:17: __slots__ takes a tuple or a list of names written out, or one name
-# snakehead: dynamic
+# snakehead: mode=python
 """__slots__ whose names are not written in the class."""
 
 names = ("a", "b")

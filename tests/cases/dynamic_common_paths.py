@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What loops call most, by the short way and by what the short way leaves alone: list(chain), a list's pop, a bound __next__,
 o.m(*xs), slice(), attrgetter, partial, `in` of a set, and strs sorted by their first bytes."""
 

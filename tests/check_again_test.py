@@ -67,7 +67,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         def one(item: tuple[Path, str]) -> tuple[str, int, int] | None:
             p, form = item
-            options = ["--dynamic"] if form == "dynamic" else []
+            options = ["--mode=python"] if form == "dynamic" else []
             if form == "as-is":
                 file = p
             else:

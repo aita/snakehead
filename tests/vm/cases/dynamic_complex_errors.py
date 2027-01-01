@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What a complex number does not take: CPython's TypeErrors."""
 def f(x): return x
 def t(g):

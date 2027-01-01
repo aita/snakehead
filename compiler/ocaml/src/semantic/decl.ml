@@ -1133,7 +1133,7 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
        (* (by the names: a method that nothing is known to call is not declared) *)
        if not (Hashtbl.mem Types.dynamic_mods cls.cmod) then
          List.iter (fun (h, _) -> if Syntax.Attribute_hooks.above h bc.cname then
-             error loc "a class of typed code below %s, which has a %s, is not supported yet: mark the module as dynamic code (# snakehead: dynamic)" b h)
+             error loc "a class of typed code below %s, which has a %s, is not supported yet: mark the module as dynamic code (# snakehead: mode=python)" b h)
            Syntax.Attribute_hooks.methods;
        cls.base <- Some bc
      | _ -> error loc "unknown base class %s" b)

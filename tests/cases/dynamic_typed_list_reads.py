@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What reads a whole list, a slice or an item of one whose element type is written, held by dynamic code."""
 
 

@@ -656,11 +656,11 @@ let dialect_of (ds : Project.dialects) ~name path src (tree : A.module_) =
       | A.FunctionDef f -> List.exists imports f.body
       | A.ClassDef c -> List.exists imports c.cbody
       | _ -> false) || List.exists (List.exists imports) (W.blocks s) in
-  if (not (Stdmods.in_dir path) && List.exists imports tree.body) || List.mem path !Dynamic.forced
-     || (!Dynamic.late_names && not (Stdmods.in_dir path) && Dynamic.lacks_hints tree.body) then Syntax.Dialect.Python
-  else match Syntax.Options.dialect src, Project.dialect_of ds ~name ~path with
-    | Some d, _ | None, Some d -> d
-    | None, None -> Syntax.Dialect.default
+  if List.mem path !Dynamic.forced then Syntax.Dialect.Python
+  else match Syntax.Options.dialect src with
+    | Some d -> d
+    | None when not (Stdmods.in_dir path) && (List.exists imports tree.body || (!Dynamic.late_names && Dynamic.lacks_hints tree.body)) -> Syntax.Dialect.Python
+    | None -> Option.value (Project.dialect_of ds ~name ~path) ~default:Syntax.Dialect.default
 let is_dynamic ds ~name path src tree = dialect_of ds ~name path src tree = Syntax.Dialect.Python
 
 (* The files as they are parsed, for the loads of one program (forget_sources) *)
@@ -693,7 +693,7 @@ let enum_twin st m =
           let twin = Enum_twins.make m ~cname:(cpp_module_name m) tree in
           (* (not in the library's directory: dynamic code as a program's) *)
           let place = if Stdmods.in_dir path then "<" ^ m ^ ".py>" else path in
-          Hashtbl.replace Enum_twins.made name (place ^ " (its Enums in dynamic code)", ("# snakehead: dynamic\n", twin));
+          Hashtbl.replace Enum_twins.made name (place ^ " (its Enums in dynamic code)", ("# snakehead: mode=python\n", twin));
           Hashtbl.replace Enum_twins.mods (cpp_module_name name) (cpp_module_name m);
           List.iter (fun n -> Hashtbl.replace Enum_twins.has (cpp_module_name m, n) ()) (names tree);
           Some (name, names tree)
@@ -1218,7 +1218,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
       (* (names of a standard module that the program gives other values are dynamic code's: Syntax.Module_stores) *)
       if not (Stdmods.in_dir u.path) && (Syntax.Module_stores.takes_patched ast || Syntax.Module_stores.of_module u.pyname <> []) then
         if marked then Hashtbl.replace Anys.some u.path ()
-        else error A.no_loc "this module uses a module whose names another one gives other values: mark it as dynamic code (# snakehead: dynamic)";
+        else error A.no_loc "this module uses a module whose names another one gives other values: mark it as dynamic code (# snakehead: mode=python)";
       let whole = Hashtbl.mem Anys.whole u.path and some = Hashtbl.mem Anys.some u.path in
       let dynamic = whole || some in
       Class_consts.one_meaning ~dynamic:(dynamic || marked) ast;
@@ -1292,7 +1292,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
       let ast = Class_copies.module_ ~file:u.display ast in
       let ast = Apart.module_ ~file:u.display ast in
       let ast = Const_params.module_ ~file:u.display ast in
-      (* dynamic code (Dynamic): a module marked `# snakehead: dynamic` has its unannotated
+      (* dynamic code (Dynamic): a module marked `# snakehead: mode=python` has its unannotated
          names declared as Any, and its Any values used without narrowing *)
       Dynamic.adapters := Class_consts.is_adapter u.pyname;
       (* (super().$set_x(v): the setter of the class above, which Python has no name for: Driver.Adapters) *)
@@ -2407,7 +2407,7 @@ let all_units : (string, unit_) Hashtbl.t ref = ref (Hashtbl.create 1)
 (* The modules that a module loaded while the program runs may import (modules in [exports]), that --open-exports is of and that have containers
    (Syntax.Open_containers): the Python name and the file *)
 let open_exports (project : Project.t) =
-  let by_option (u : unit_) = match project.open_exports with Marked -> false | Every -> true | Named ns -> List.mem u.pyname ns | Ruled _ -> false in
+  let by_option (u : unit_) = match project.open_exports with Marked -> false | Every -> true | Named ns -> List.mem u.pyname ns in
   Hashtbl.fold (fun _ (u : unit_) acc ->
       let src = match Hashtbl.find_opt parsed_files u.path with Some (src, _) -> src | None -> "" in
       if Stdmods.in_dir u.path || not (registered project.register u && by_option u) then acc
@@ -4192,14 +4192,6 @@ and load_program_once ~first ~again ~project source : program =
   (* (before anything is told of the names whose value is not there yet) *)
   if !Syntax.Several_bases.found && Hashtbl.fold (fun _ (u : unit_) n -> if Stdmods.in_dir u.path then n else n + 1) st.units 0 > 1 then raise Syntax.Several_bases.Load_again;
   if Module_values.again () then raise Module_values.Load_again;
-  let rec named = function
-    | Project.Named ns ->
-      List.iter (fun n -> if not (Hashtbl.mem st.units n) then
-                   failwith (Printf.sprintf "--dynamic (dynamic in [build]): the program has no module %s (it has %s)" n
-                               (String.concat ", " (List.filter_map (fun (u : unit_) -> if Project.own_module u.path then Some u.pyname else None) st.order)))) ns
-    | Ruled (d, _) -> named d   (* (its patterns are of a project that may have several programs) *)
-    | Marked | Every -> () in
-  List.iter (fun (_, ms) -> named ms) project.dialects;
   (* a program that imports threading (T7): how its units are lowered and built *)
   Syntax.Threads.on := !Syntax.Threads.always || Hashtbl.mem st.units "threading";
   Syntax.Threads.alone := false;
@@ -4645,7 +4637,7 @@ let library_unit ~project name : (string * (stored, Unchanged.stored) Library_st
     match load_program ~project program with
     | _ -> note ()
     | exception (Syntax.Diag.Error _ | Failure _ | Not_found | Invalid_argument _) -> note () in
-  List.iter load [ ""; "# snakehead: dynamic\n" ];
+  List.iter load [ ""; "# snakehead: mode=python\n" ];
   Hashtbl.fold (fun cname path l ->
       let bodies = Hashtbl.fold (fun (c, _) b l -> if c = cname then b :: l else l) recorded_bodies [] in
       (cname, { Library_store.source = Digest.file path; dir = Option.value (Lazy.force Stdmods.dir) ~default:"";

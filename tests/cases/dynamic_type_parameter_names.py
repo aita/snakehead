@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # In dynamic code: a function whose inferred type parameter would be named T where T is something else: a parameter, a local, a class or a
 # variable of the module, a name of a function inside it, or a class that only a hint of it names.
 from typing import NamedTuple

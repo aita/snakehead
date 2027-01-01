@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Dicts of dynamic code that threads share, taken by typed code while others write them: no write is lost."""
 
 import threading

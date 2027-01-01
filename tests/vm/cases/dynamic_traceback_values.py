@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 import traceback
 def f(): raise ValueError(1)
 def g(): f()

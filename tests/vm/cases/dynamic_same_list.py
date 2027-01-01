@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A list[Any] passed to dynamic code is the same list, not a copy."""
 
 from typing import Any

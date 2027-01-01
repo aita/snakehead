@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """What through.py gives plugins/both.py."""
 
 

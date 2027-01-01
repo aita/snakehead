@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """The message of a failed assert is the exception's argument, whatever it is, and made only then."""
 def f(x, m): 
     try:

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # SPDX-License-Identifier: MIT
 """A list of a range that no list can hold: the error at once, not a loop until memory ends (SPEC.md 4.3)."""
 

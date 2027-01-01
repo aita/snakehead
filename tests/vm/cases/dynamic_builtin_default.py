@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A built-in as a default value of a parameter, with a hint and without one."""
 from collections.abc import Callable
 

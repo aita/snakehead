@@ -308,7 +308,7 @@ python tests/check_counts_test.py [--update]        # how often a check loads a 
 python tests/opts_test.py [--update]                # tests/opts: each rewrite of the HIR, and each candidate left and why (--report=rewrites);
                                                     # -X no-opt and its other forms; no verdict depends on them
 python tests/ranges_test.py [--update]              # tests/ranges: each int local's and expression's range, or why it has none (--report=ranges)
-python tests/marker_test.py [NAME ...]              # `# snakehead: dynamic` changes nothing in a program that compiles without it
+python tests/marker_test.py [NAME ...]              # `# snakehead: mode=python` changes nothing in a program that compiles without it
 python tests/flow_test.py [--awfy] [NAME ...]       # the flow of types: no type that a name holds under CPython is outside the solver's set for it;
                                                     # the definitions shuffled give the same sets; the sets a program of tests/flow says it has
                                                     # (design/flow-types.md)

@@ -1,6 +1,6 @@
 # error: 7:13: a generator expression that reads i, a comprehension's variable, is supported in dynamic code only where it is used up at once (tuple(...), sum(...), a for clause): CPython reads i as the generator runs
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 
 
 def f():

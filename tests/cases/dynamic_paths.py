@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A path of no known type given to os.path, open(), pathlib and shutil: a str, a Path, an object with __fspath__."""
 import pathlib
 def f(a, b): return a / b

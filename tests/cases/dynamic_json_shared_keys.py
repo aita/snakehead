@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """json.loads() reads each key of a document as one str, however many keys it has and however alike they are."""
 
 import json

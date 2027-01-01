@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Names that hold an int or a float: lists of both under one name, and methods whose quick way takes them (lower/twin.ml)."""
 import math
 

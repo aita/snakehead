@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Functions given as class attributes: an object has them as methods, whatever parameters they take; a built-in or a class it has not."""
 
 

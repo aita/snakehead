@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The built-in functions as values in dynamic code: `f = max` is this module's max_, a function like
 any other (Dynamic.built_ins), shown as <built-in function max>. A call that names one, max(a, b), is
 the compiler's.

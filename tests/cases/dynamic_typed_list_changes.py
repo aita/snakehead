@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Slices, insertions and removals of lists whose element type is written, by dynamic code."""
 
 

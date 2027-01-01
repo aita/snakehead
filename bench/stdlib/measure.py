@@ -23,7 +23,7 @@ def build(job):
     name, mode = job
     out = os.path.join(OUT, mode, name)
     command = [SNAKEHEAD, "build", os.path.join(HERE, name + ".py"), "--release", "-j", "1", "--build-dir", out]
-    done = subprocess.run(command + (["--dynamic"] if mode == "dynamic" else []), capture_output=True, text=True)
+    done = subprocess.run(command + (["--mode=python"] if mode == "dynamic" else []), capture_output=True, text=True)
     if done.returncode:
         print(f"{name} ({mode}): {done.stdout[-1500:]}{done.stderr[-1500:]}", file=sys.stderr)
         return None

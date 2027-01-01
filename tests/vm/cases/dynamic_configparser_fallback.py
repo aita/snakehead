@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """configparser: a fallback of any type is given back as it is."""
 import configparser
 

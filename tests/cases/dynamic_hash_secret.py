@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """What the secret of the hashes of strs and bytes may not change in dynamic code (hash_secret.py)."""
 
 table = {"one": 1, b"two": 2, 3: "three", None: 4}

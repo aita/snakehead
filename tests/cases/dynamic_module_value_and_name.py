@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A module as a value beside what gives a class's or a function's module: two helpers of the compiler's
 import json
 import math

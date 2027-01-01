@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # Abstract classes of two modules, and dataclasses, called as values.
 import dynabstractvalues_lib, abc
 from dataclasses import dataclass

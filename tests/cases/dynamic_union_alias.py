@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """T = int | str at the top of a module: isinstance() of it, alone or among others, and a hint."""
 T = int | str
 U = T | None

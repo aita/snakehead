@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """importlib.metadata: what the packages installed beside the program say of themselves.
 
 Adapted from CPython 3.14's Lib/importlib/metadata. Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License

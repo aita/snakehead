@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """complex in dynamic code: powers of negative numbers, containers, patterns, defaults."""
 import cmath, operator, math, json, pickle, copy
 def f(x): return x

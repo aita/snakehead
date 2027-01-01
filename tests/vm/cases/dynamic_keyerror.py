@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # str(e) and repr(e) of the KeyErrors that dynamic code raises: a missing key as its repr, and the
 # message of an empty set or dict as a str's.
 def missing(s, d):

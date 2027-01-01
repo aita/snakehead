@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Values given to a slice by an iterator that raises: its error, and the list as it was."""
 
 

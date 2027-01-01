@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What a set or a dict is filled from gives its values one at a time: what comes after an error does not run
 log = []
 indices = [3, 1, "a"]

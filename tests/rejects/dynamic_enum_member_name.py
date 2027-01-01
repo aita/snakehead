@@ -1,5 +1,5 @@
 # error: 7:5: an Enum's member called name is not supported in dynamic code yet
-# snakehead: dynamic
+# snakehead: mode=python
 from enum import Enum
 
 

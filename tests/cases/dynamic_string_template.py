@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """string.Template with keywords and values of any types."""
 import string, collections
 from string import Template

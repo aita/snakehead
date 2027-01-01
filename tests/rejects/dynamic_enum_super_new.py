@@ -1,5 +1,5 @@
 # error: 8:15: super().__new__() is Enum's own, which looks a member up (CPython raises an error here): make the object with object.__new__(cls)
-# snakehead: dynamic
+# snakehead: mode=python
 from enum import Enum
 
 

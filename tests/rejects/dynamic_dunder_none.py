@@ -1,5 +1,5 @@
 # error: 9:5: __iadd__ = None in a class
-# snakehead: dynamic
+# snakehead: mode=python
 class A:
     def __iadd__(self, x):
         return self

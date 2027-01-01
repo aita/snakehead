@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Imports in an if that the version of Python decides, and in one that the program does."""
 import sys
 from sys import hexversion

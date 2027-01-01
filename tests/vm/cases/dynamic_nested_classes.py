@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Classes defined inside classes in dynamic code: also read from an Any (k.B), by getattr(), and overridden in a subclass."""
 from enum import Enum
 class A:

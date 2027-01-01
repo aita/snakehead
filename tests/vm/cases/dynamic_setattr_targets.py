@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Each kind of statement that stores in an object with a __setattr__
 import functools, copy
 def ro(self, n, v): raise AttributeError("ro " + n)

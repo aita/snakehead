@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """range.index() of what the range has not, by the type of it, and a range read past 64 bits."""
 
 

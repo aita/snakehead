@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # SPDX-License-Identifier: MIT
 # Dynamic code's == of a typed class's object and a value of another type, also in containers
 from numtyped import Num, Sub

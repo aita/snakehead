@@ -1,5 +1,5 @@
 # error: 8:10: a method as an Enum's member (f) is not supported yet
-# snakehead: dynamic
+# snakehead: mode=python
 from enum import Enum, member
 
 

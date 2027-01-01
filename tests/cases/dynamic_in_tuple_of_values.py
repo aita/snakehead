@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # `x in (a, b)` of any values: one object is in it whatever == says of it, as in every container.
 
 

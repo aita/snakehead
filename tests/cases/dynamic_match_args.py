@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # Positional sub-patterns of classes with a __match_args__ of their own.
 class Node:
     __match_args__ = ("op", "args")

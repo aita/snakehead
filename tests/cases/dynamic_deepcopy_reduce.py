@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """copy.deepcopy() of objects with __reduce__ that give their __dict__, and what __dict__ is after changes."""
 import copy
 

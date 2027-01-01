@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # __setattr__, __delattr__ and __getattr__ that a dict's methods are; classes with one each beside each other
 class Attr(dict):
     def __getattr__(self, n):

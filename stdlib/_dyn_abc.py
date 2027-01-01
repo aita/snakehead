@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """collections.abc for dynamic code: each class is what isinstance() asks of an object, and the methods a class that derives from it
 is given (compiler/ocaml/src/syntax/abcs.ml). The methods without a body are the abstract ones. __subclasshook__ says that a class
 as an object is asked for what its own type has, and not for its methods."""

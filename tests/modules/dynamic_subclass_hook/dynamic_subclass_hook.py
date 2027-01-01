@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # The __init_subclass__ of a class of another module, whose name the import gives another.
 import hooked_base
 from hooked_base import Plugin, seen

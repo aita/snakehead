@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """What a call without hints evaluates first: the defaults of an override, a list spread before keywords that
 change it, the arguments beside a generator expression."""
 

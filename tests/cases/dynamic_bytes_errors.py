@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Each operation, method and constructor of bytes and bytearray in dynamic code: its result, or its
 # error with CPython's text.
 A = b"abc"

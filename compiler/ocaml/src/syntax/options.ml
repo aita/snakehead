@@ -38,7 +38,7 @@ let hash_seed_of_text s =
   else None
 
 let table =
-  [ valued Of_module "dynamic" (Flag_or "the names of modules") ~key:"dynamic = true in [build]"; valued Of_module "pedantic" Switch ~key:"pedantic = true in [lints]" ]
+  [ valued Of_module "mode" (One (List.map fst Dialect.table)) ~key:"mode in [build]"; valued Of_module "pedantic" Switch ~key:"pedantic = true in [lints]" ]
   @ List.map (fun (k : Diag.kind) -> valued Of_module (k.name ^ "-warnings") (One [ "error"; "warn"; "off" ])) Diag.kinds
   @ [
     valued Meaning "int" (One [ "big"; "native"; "64"; "32" ]) ~key:"int in [build]";
@@ -85,7 +85,7 @@ let table =
     flag Machine "timings" ~cpp:true;
     valued Machine "report" (Several reports);
     valued Machine "against" (Text "a file") ]
-  @ List.map (flag Machine) [ "typed"; "objects"; "check"; "diff"; "each-file"; "continue-on-collection-errors" ]
+  @ List.map (flag Machine) [ "objects"; "check"; "diff"; "each-file"; "continue-on-collection-errors" ]
   @ List.map internal
     ([ valued Machine "native-bits" (One [ "32"; "64" ]);
        valued Machine "record" (Text "a file");
@@ -103,6 +103,10 @@ let find name = List.find_opt (fun o -> o.name = name) table
 let rec either = function [] -> "" | [ x ] -> x | [ x; y ] -> x ^ " or " ^ y | x :: rest -> x ^ ", " ^ either rest
 let choices o = match o.values with One vs | Several vs -> vs | Switch -> [ "on"; "off" ] | Flag | Text _ | Flag_or _ -> []
 let takes o = either (choices o)
+(* "mode takes python or snakehead, not x"; one of the modes to come is said to be that *)
+let not_taken name known v =
+  if name = "mode" && List.mem v Dialect.later then Printf.sprintf "mode=%s is not in this version yet: a module is written in %s" v known
+  else Printf.sprintf "%s takes %s, not %s" name known v
 
 (* What an option says, by what it is about: --native is no --vm, and --dev is no --release. Two options of one
    subject and another answer contradict each other. *)
@@ -127,6 +131,8 @@ let renamed name value =
     | _ -> None in
   let tag = "-warnings" in
   match name, value with
+  | "dynamic", _ -> Some "mode=python"
+  | "typed", _ -> Some "mode=snakehead"
   | "no-bigint", _ -> Some "int=native"
   | "no-pedantic", _ -> Some "pedantic=off"
   | "modules", _ -> Some "cxx-modules"
@@ -185,7 +191,7 @@ let of_arguments args =
     | Some o when o.internal && not internal -> raise (Wrong (Printf.sprintf "--%s is written -X %s: it is for work on the compiler" name (shown name value)))
     | Some o when internal && not o.internal -> raise (Wrong (Printf.sprintf "-X %s is written --%s" name (shown name value)))
     | Some o ->
-      let bad v = raise (Wrong (Printf.sprintf "%s takes %s, not %s" (dashes name) (takes o) v)) in
+      let bad v = raise (Wrong (if name = "mode" && List.mem v Dialect.later then not_taken name (takes o) v else Printf.sprintf "%s takes %s, not %s" (dashes name) (takes o) v)) in
       let checked v rest = match o.values with
         | One _ | Switch when not (List.mem v (choices o)) -> bad v
         | _ -> (o, Some v, rest) in
@@ -253,7 +259,7 @@ let of_words (words : (Ast.loc * string) list) : word list =
          | (One _ | Several _), None -> error loc "%s takes a value: %s" name (either (List.map (fun v -> name ^ "=" ^ v) known))
          | Text what, Some v when name = "hash-seed" && hash_seed_of_text v = None -> error loc "%s takes %s, not %s" name what v
          | (One _ | Several _), Some v ->
-           List.iter (fun v -> if not (List.mem v known) then error loc "%s takes %s, not %s" name (either known) v) (String.split_on_char ',' v)
+           List.iter (fun v -> if not (List.mem v known) then error loc "%s" (not_taken name (either known) v)) (String.split_on_char ',' v)
          | Switch, Some v when not (List.mem v known) -> error loc "%s takes %s, not %s" name (either known) v
          | _ -> ());
         { option = o; value = Option.map (fun v -> String.concat "," (v :: more)) value; loc } :: read rest in
@@ -326,7 +332,7 @@ let no_option = Printf.sprintf "this names no option, so it does nothing: write 
 
 (* The comments of the marker that count, and what to say of those that look like one and do not *)
 let comments = Parse.once @@ fun src ->
-  let plain = marker ^ " dynamic" in
+  let plain = marker ^ " mode=python" in
   (* the comments and blank lines before anything else: what a file with the marker alone has there *)
   let rec top line from acc =
     if line > lines_read || from >= String.length src then (from, acc)
@@ -374,7 +380,9 @@ let in_source src = of_words (List.concat (fst (comments src)))
 (* What its top says that it is written in, if anything; an error there is said where the module is read (note) *)
 let dialect src =
   match fst (comments src) with
-  | words -> if List.exists (List.exists (fun (_, w) -> w = "dynamic")) words then Some Dialect.Python else None
+  | words -> List.find_map (List.find_map (fun (_, w) -> match String.split_on_char '=' w with
+      | [ n; v ] when String.trim n = "mode" -> Dialect.of_name (String.trim v)
+      | _ -> None)) words
   | exception Diag.Error _ -> None
 
 (* What a word sets of the warnings, in a place's settings *)
@@ -390,7 +398,7 @@ let set_warnings (s : Diag.settings) o value =
 (* Whether it is what the compiler does with no option *)
 let is_default o value =
   match says o value with
-  | ("int", "big") | ("threads", "atomic") | ("gc", "default") | ("c-libs", "auto") | ("size", "normal") | (("cxx-modules" | "pedantic" | "vm"), "off") | ("profile", "dev") -> true
+  | ("mode", "snakehead") | ("int", "big") | ("threads", "atomic") | ("gc", "default") | ("c-libs", "auto") | ("size", "normal") | (("cxx-modules" | "pedantic" | "vm"), "off") | ("profile", "dev") -> true
   | about, answer when String.ends_with ~suffix:"-warnings" about ->
     (match Diag.tag_named (String.sub about 0 (String.length about - 9)) with
      | Some tag -> Diag.mode_name (Diag.kind_of tag).default = answer
@@ -432,4 +440,4 @@ let note ~file ~own ~main src =
         Diag.error w.loc "this module is written for %s, and the program is compiled with %s: write `%s %s` in its main file too, or give --%s"
           word (compiled_with w.option) marker word word) words;
   (* (of a module that is not the program's own, what it says of the warnings does not count) *)
-  Hashtbl.replace modules file (List.filter (fun w -> own || subject w.option = "dynamic") words)
+  Hashtbl.replace modules file (List.filter (fun w -> own || subject w.option = "mode") words)

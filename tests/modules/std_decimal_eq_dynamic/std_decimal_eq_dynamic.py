@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 from decimal import Decimal
 
 d = Decimal("0.0")

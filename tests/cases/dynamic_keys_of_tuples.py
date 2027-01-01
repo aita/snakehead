@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # Tuples as the keys of dicts and sets: of plain values, nested, of numbers that are equal across their types, of
 # objects with an __eq__ of their own; and loops over items() that take the pair apart.
 from typing import Any

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A canvas without hints: numbers and bytes go in, and every name has a type but the
 one that holds two (tests/checks/inferred). The methods that nothing calls say nothing of the fields'."""
 

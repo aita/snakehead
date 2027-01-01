@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # An attribute set on an object hides the method of its name, also for the calls that the class itself makes.
 class Task:
     def __init__(self, n):

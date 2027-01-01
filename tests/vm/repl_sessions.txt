@@ -1,5 +1,5 @@
 # Sessions typed at `snakehead repl` and at CPython's prompt (python -i), whose output and errors
-# must be the same (tests/vm_test.py): each after a line `=== WHAT IT IS ABOUT` (`typed: ...` with --typed).
+# must be the same (tests/vm_test.py): each after a line `=== WHAT IT IS ABOUT` (`typed: ...` with --mode=snakehead).
 === a function typed again: its callers, and a value made before
 def f(n):
     return n * 2

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # type_is.py in dynamic code, which a function that is more than the test tells nothing: is_short() is wrong of a long str, and
 # nothing is raised
 import enum

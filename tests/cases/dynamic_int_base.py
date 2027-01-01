@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # int(x, base) of values whose types only the run knows
 def number(s, b):
     return int(s, b)

@@ -1,5 +1,5 @@
 # error: 12:13: HasX is a Protocol: it cannot be made
-# snakehead: dynamic
+# snakehead: mode=python
 from typing import Protocol, runtime_checkable
 
 

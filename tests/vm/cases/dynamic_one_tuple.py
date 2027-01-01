@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A tuple is one object wherever it is held, and an int beside a float stays an int."""
 
 t = (1, 2)

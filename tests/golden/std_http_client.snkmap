@@ -2883,7 +2883,7 @@ file _dyn_enums_snakehead_sockets.cppm <snakehead_sockets.py> (its Enums in dyna
 26 25 
 34 32 
 file _dyn_enums_snakehead_sockets.impl.cpp <snakehead_sockets.py> (its Enums in dynamic code)
-25 1 # snakehead: dynamic
+25 1 # snakehead: mode=python
 29 0 
 43 25 
 85 26 
@@ -2902,7 +2902,7 @@ file _dyn_enums_snakehead_sockets.impl.cpp <snakehead_sockets.py> (its Enums in 
 315 310 
 337 319 
 f 26 393 1 <module>
-397 1 # snakehead: dynamic
+397 1 # snakehead: mode=python
 file gc.cppm ../../stdlib/gc.py
 file gc.impl.cpp ../../stdlib/gc.py
 32 19 def _collect() -> None: ...
@@ -4159,7 +4159,7 @@ f 832 860 278 description
 869 283 
 873 291 
 875 292 
-883 1 # snakehead: dynamic
+883 1 # snakehead: mode=python
 887 0 
 991 162 
 1227 165 
@@ -4242,9 +4242,9 @@ f 832 860 278 description
 2584 281 
 2910 290 
 f 884 3101 1 <module>
-3105 1 # snakehead: dynamic
+3105 1 # snakehead: mode=python
 g 3517
-3518 1 # snakehead: dynamic
+3518 1 # snakehead: mode=python
 file urllib.cppm ../../stdlib/urllib/__init__.py
 file urllib.impl.cpp ../../stdlib/urllib/__init__.py
 file urllib.parse.cppm ../../stdlib/urllib/parse.py

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A compiled pattern and a match held in fields, lists and names of any type: every method and attribute, and the errors."""
 import re
 p = re.compile(r"(?P<a>\w)(\d)?")

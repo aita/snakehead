@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A deque held in names of any type: every method and operator, the errors, a class derived from it."""
 from collections import deque
 ds = [deque([1, 2, 3]), None, "a"]

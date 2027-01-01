@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Classes with __next__, __enter__ and super() calls, without hints."""
 class R:
     def __init__(self, n):

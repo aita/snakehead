@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A pattern, a match and a deque in the fields of an object, whose other uses are of other types."""
 import re
 import sys

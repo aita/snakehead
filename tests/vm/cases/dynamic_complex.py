@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """complex in dynamic code: its operators with every kind of number, its text, its errors."""
 def f(x): return x
 xs = [1.5 - 2j, 2, 3.5, 1j, True, -0.5]

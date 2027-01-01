@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """urllib.parse.urlencode as a value of dynamic code, for the modules that a program loads while it runs
 (compiler/ocaml/src/semantic/given_std.ml): CPython 3.14's Lib/urllib/parse.py. Copyright (c) 2001 Python Software Foundation; All
 Rights Reserved. Used under the PSF License Agreement (stdlib/LICENSE-CPYTHON in this repository).

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """float.from_number: a float of a number, and never of a str."""
 
 

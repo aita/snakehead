@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Dynamic code whose time is in small objects and in what classes define: digits by a constant, lists of nodes, tuples returned, operators'
 methods, objects that are called, powers of floats. Each part's seconds go to stderr as `part NAME: S s`, its result to stdout."""
 import sys

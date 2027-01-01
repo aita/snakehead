@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Such an attribute given to an object of another class with a value of another type, and to its own with several."""
 
 

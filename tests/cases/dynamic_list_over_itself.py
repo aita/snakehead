@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A list filled by a loop over itself: it is not made with the room for its own items."""
 
 

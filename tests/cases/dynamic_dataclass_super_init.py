@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """super().__init__() of the __init__ that @dataclass generates, and the other methods it generates, called from methods
 whose own body is small enough to be done in place."""
 

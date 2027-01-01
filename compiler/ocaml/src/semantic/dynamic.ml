@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(* Dynamic code (docs/design/microcontroller.md, 9.8). A module that says `# snakehead: dynamic`
+(* Dynamic code (docs/design/microcontroller.md, 9.8). A module that says `# snakehead: mode=python`
    on a line of its own near its top, or the REPL's program, is rewritten before it is checked so
    that every name it leaves unannotated is an Any; the checker then lets an Any of such a module
    be used without narrowing, each use a dynamic operation (Hir.Dyn) that only the register VM

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A frozen dataclass hashes as the tuple of its fields; a hash of 64 bits is taken as it is, a longer one
 # hashed; a dataclass with order=True compares as its fields do; a container held by its own element
 from dataclasses import dataclass

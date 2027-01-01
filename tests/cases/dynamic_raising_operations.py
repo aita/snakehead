@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """What a special method raises leaves the statement it is in, wherever the runtime calls it."""
 class B:
     def __bool__(self): print("b"); raise ValueError("bool")

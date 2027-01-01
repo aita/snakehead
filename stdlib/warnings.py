@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """Python part of the warnings subsystem.
 
 Adapted from CPython 3.14's Lib/_py_warnings.py. Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License

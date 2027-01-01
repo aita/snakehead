@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Names of types made of typing's forms, read by hints alone; typing.cast."""
 import typing
 from typing import Dict, List, Optional, Union, Literal, Callable, cast, TypeVar

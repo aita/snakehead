@@ -5,7 +5,7 @@
                                  [--engines NAME ...] [--tree DIR] [--before DIR]
 
 The 14 programs are https://github.com/smarr/are-we-fast-yet at a pinned commit, fetched into a cache
-outside the repository (bench/fetch.py). Snakehead builds them with --dynamic, as they are but for one edit of the
+outside the repository (bench/fetch.py). Snakehead builds them with --mode=python, as they are but for one edit of the
 harness that it cannot do without (bench/originals.py says which and why; its columns bear the mark †): an import of the
 program in place of `__import__(name)`. Every other engine runs the files as they are: PyPy (PYPY, or pypy3 on PATH),
 CPython (the interpreter that runs this script), node, java, C++ (clang++ -O3 -flto) and ruby, those
@@ -120,7 +120,7 @@ class Suite:
             if engine == "typed" and name not in typed.programs():
                 raise Failed("", "")
             out, source = OUT / engine.lower().replace(" ", "-") / name, self.copy(name, engine == "typed", OUT / "source" / engine / name)
-            run(self.snakehead[engine].build(source, out, "--dynamic"), "does not build", ROOT)
+            run(self.snakehead[engine].build(source, out, "--mode=python"), "does not build", ROOT)
             return [*self.snakehead[engine].command(source, out), name]
         if engine in ("PyPy", "CPython"):
             return [(fetch.pypy() or "") if engine == "PyPy" else sys.executable, "-B", str(self.at / "Python" / "harness.py"), name]

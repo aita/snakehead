@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # for k, v in d.items() of values of no known type: the pair that the loop takes apart is one tuple, which nobody else may meet
 import sys
 

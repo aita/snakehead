@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """complex(...) of dynamic code, of any values; and 0j for the runtimes, which make a negative number to a fractional power of it
 (compiler/ocaml/src/syntax/complex_forms.ml)."""
 

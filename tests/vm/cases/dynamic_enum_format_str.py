@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # format() of an IntEnum, StrEnum or IntFlag member whose class has a __str__
 from enum import IntEnum, StrEnum, Enum, IntFlag, Flag
 class A(IntEnum):

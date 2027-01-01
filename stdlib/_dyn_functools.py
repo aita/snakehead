@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """functools for dynamic code: cache, lru_cache, partial, reduce, cmp_to_key,
 update_wrapper, wraps and singledispatch
 (compiler/ocaml/src/syntax/twins.ml).

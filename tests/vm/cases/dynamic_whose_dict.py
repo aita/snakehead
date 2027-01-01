@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """An attribute that one class sets, put into the __dict__ of another class's object: that object is no proof of the class."""
 
 

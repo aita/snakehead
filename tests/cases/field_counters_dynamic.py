@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # Counters (field_counters.py) as code that knows no types meets them: read by name, copied, compared, stored in containers of
 # Any; and those that it stores into, which are ints of any size.
 import copy

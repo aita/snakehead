@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A dict or a set changed while it is iterated, and iterators of them, as CPython has them."""
 
 def f(d):

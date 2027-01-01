@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # (through a name without a hint, and in a try as well: a literal there is refused too)
 
 

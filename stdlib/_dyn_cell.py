@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A variable that a nested generator of dynamic code shares with the functions around it (compiler/ocaml/src/syntax/cells.ml)."""
 
 

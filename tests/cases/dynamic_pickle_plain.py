@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """pickle of plain values, whose stream is written and read at once: its bytes at the sizes where an opcode changes
 (a batch or a frame: dynamic_pickle_plain_sizes), values met again, values that hold themselves, and streams with a fault."""
 import datetime

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # with (a as b, c as d): the items in parentheses
 import io
 class C:

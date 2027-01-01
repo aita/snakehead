@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What x.send, held as a value, sends to generators of values of one type, and through a `yield from`."""
 
 

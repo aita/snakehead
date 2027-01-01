@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """None put into a set of objects that typed code holds: refused where the program is compiled to C++, taken as in CPython on the VM"""
 from __future__ import annotations
 

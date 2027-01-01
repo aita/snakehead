@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A log call whose values cannot be a record: a set in dynamic data, a dict's key that is no str, and a __repr__ that
 raises SystemExit. No record is written, and the exception goes on from the call."""
 

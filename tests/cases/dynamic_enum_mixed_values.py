@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # class S(str, Enum) and class N(int, Enum): the values are what str() and int() make of those written, auto() too.
 import enum
 from enum import Enum, auto

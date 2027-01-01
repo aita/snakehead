@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What Lib/test/test_json/__init__.py gives its tests: loads and dumps as methods."""
 import json
 import unittest

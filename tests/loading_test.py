@@ -174,7 +174,7 @@ a list 3
 map ['<1>', '<2>']
 filter [1]
 """
-NOT_THE_SAME = {   # (dynamic code's limits, which `--dynamic` has too: X | Y and list[X] as values, throw() and close(), ...)
+NOT_THE_SAME = {   # (dynamic code's limits, which `--mode=python` has too: X | Y and list[X] as values, throw() and close(), ...)
     "str_padding_huge", "alias_beside_module_var", "dataclass_key_object_field", "dict_get_union", "dyn_vars_order_by_path", "dynamic_bool_in_union", "dynamic_exit", "exit_object_parameters", "exit_star_args", "features_generics_unions",
     "functools_cache", "generator_made_for_loop", "generator_throw_context", "global_narrowed_again", "heapq_raising", "init_fields_in_branches", "int_big_containers", "int_huge_positions",
     "map_goes_on", "match_or_nested", "match_or_tested", "module_var_augmented_unassigned", "narrow_unions",
@@ -792,7 +792,7 @@ class Suite:
         run = self.program(d, "calls_loop")
         texts = {vm_jit_test.LOOPS: "loose_loops", vm_jit_test.TYPED_LOOPS: "typed_loops"}
         for text, name in texts.items():
-            (d / f"{name}.py").write_text(("# snakehead: dynamic\n" if name == "loose_loops" else "") + text, encoding="utf-8")
+            (d / f"{name}.py").write_text(("# snakehead: mode=python\n" if name == "loose_loops" else "") + text, encoding="utf-8")
             r = self.module(d / f"{name}.py", d / f"{name}.shbc")
             if r.returncode != 0:
                 return self.fail(name, r.stderr)

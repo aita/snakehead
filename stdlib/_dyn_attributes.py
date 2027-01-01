@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """o.x, o.x = v and del o.x of dynamic code where a class of the program has a __getattribute__, a __setattr__ or a __delattr__,
 whose names are _snk_get_attribute, _snk_set_attr and _snk_del_attr (compiler/ocaml/src/syntax/attribute_hooks.ml).
 """

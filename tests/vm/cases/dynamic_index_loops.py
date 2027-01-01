@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Loops over an object's __iter__ and over range() of its __index__; ranges as keys and sliced.
 class I:
     def __iter__(self):

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Attributes given to functions, and their __doc__.
 import functools
 def f(x):

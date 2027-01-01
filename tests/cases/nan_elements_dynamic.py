@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A nan looked for in tables that hold none, and stored as a key and an element, in dynamic code."""
 
 n = float("nan")

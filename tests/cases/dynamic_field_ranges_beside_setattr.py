@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Fields that hold small ints, beside an object that a computed name is stored to: those of its class and of the ones above it may hold
 anything, a counter's of another class do not."""
 

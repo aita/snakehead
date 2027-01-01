@@ -72,7 +72,7 @@ def main() -> int:
         src = programs / f"use_{name}.py"
         src.write_text(PROGRAMS[name], encoding="utf-8")
         want = subprocess.run([sys.executable, "-W", "ignore", str(src)], capture_output=True, text=True, stdin=subprocess.DEVNULL, env={**os.environ, "PYTHONPATH": str(site)})
-        argv = [str(SNAKEHEAD), "run", "--dynamic", *(["--native"] if args.native else []), str(src)]
+        argv = [str(SNAKEHEAD), "run", "--mode=python", *(["--native"] if args.native else []), str(src)]
         try:
             got = subprocess.run(argv, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=2400, env={**os.environ, "SNAKEHEADPATH": str(site)})
         except subprocess.TimeoutExpired:

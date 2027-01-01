@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # struct with formats made when the program runs: bytes, a NUL, a character past ASCII
 import struct
 

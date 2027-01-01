@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A dict whose keys are all strs, or all ints, asked for what only the run knows: its values keep their type, and the
 key is looked up as what it is."""
 class Same:

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # bytes and bytearray of dynamic code: a name, items, keys, a buffer changed, methods.
 name = b"POSS"
 print(name)

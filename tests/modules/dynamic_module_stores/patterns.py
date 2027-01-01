@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A module that uses re, imported while its functions are others."""
 
 import re

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # o.p(x) where p is a property: what it gives is called, without the object
 def add(x, y=1):
     return x + y

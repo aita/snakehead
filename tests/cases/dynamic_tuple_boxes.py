@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Nothing here asks which object a tuple is, so one with a type may go where any value does.
 class Place:
     def __init__(self, pos):

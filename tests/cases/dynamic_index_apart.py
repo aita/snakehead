@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # An index that is a tuple or not, told apart by isinstance in __getitem__ and __setitem__: a method for each (Semantic.Apart), and
 # a field that two classes of one family use for values of two types. What the program does is as it is written.
 import traceback

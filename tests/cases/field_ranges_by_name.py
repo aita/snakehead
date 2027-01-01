@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A field that dynamic code sets by its name takes any value (Semantic.Field_ranges); the others are proven as in typed code.
 import copy
 

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # SPDX-License-Identifier: MIT
 # int-size: 64
 """Offsets and sizes that the standard modules compare with what a C integer holds, known as the program runs."""

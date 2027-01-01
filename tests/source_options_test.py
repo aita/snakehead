@@ -62,7 +62,7 @@ SAME_CPP = [
     ("host-shares", ["-X", "host-shares"]),
     ("host-enters", ["-X", "host-enters"]),
     ("int=native, cxx-modules,assert-ranges", ["--int=native", "--cxx-modules", "-X", "assert-ranges"]),
-    ("dynamic", ["--dynamic"]),
+    ("mode=python", ["--mode=python"]),
 ]
 
 # A file's text, options, and what the answer says (an error, or where the options are from; "\0": from its start)
@@ -81,7 +81,7 @@ SAID = [
     ("x = 1\n", ["PROJECT", '[build]\nvm = true\ntarget = "wasm"'], "vm and target: a program is an image for the VM, or compiled to C++"),
     ("x = 1\n", ["--report=options", "PROJECT", '[build]\nthreads = "racy"\ngc = "mini"'], "threads=racy                 snakehead.toml\ngc=mini                      snakehead.toml\n"),
     ("# snakehead: something\n", [], "1:14: error: there is no option something\n"),
-    ("# snakehead: dynamic, --pedantic\n", [], "1:23: error: an option has no dashes in this comment: write pedantic"),
+    ("# snakehead: mode=python, --pedantic\n", [], "1:27: error: an option has no dashes in this comment: write pedantic"),
     ("# snakehead: gc=big\n", [], "1:14: error: gc takes mini, incremental or default, not big"),
     ("# snakehead: gc\n", [], "1:14: error: gc takes a value: gc=mini, gc=incremental or gc=default"),
     ("# snakehead: threads=always\n", [], "1:14: error: threads takes racy or atomic, not always"),
@@ -98,7 +98,7 @@ SAID = [
     ("# snakehead: release\n", [], "1:14: error: release is no option of the source, as the same program is built both ways: "
      "give --release on the command line, or write profile = \"release\" in [build] of snakehead.toml"),
     ("# snakehead: cc=clang\n", [], "1:14: error: cc is no option of the source, but of the machine or of one command"),
-    ("# snakehead: dynamic, ignore[untyped]\n", [], "is about its own line: write it as a comment of its own"),
+    ("# snakehead: mode=python, ignore[untyped]\n", [], "is about its own line: write it as a comment of its own"),
     # where it stands: after a docstring, in several lines; a repeated word says nothing new
     ('"""What it is."""\n\n# snakehead: int=native, int=native\n# snakehead: gc=mini\n', ["--report=options"], "int=native                   program.py:3\n"),
     ("# snakehead: vm, standalone, gc=mini\n", ["--report=options"], "vm                           program.py:1\nstandalone                   program.py:1\n"),
@@ -120,10 +120,10 @@ SAID = [
     ("# snakehead: gc mini\n", [], "an option's value stands after a =: write gc=mini"),
     ("# snakehead: static-cxx  # why\n", [], "a note cannot follow the options on their line"),
     # the comment alone counts, not what looks like it: a file that has only the plain marker is not parsed for it
-    ('x = """\n# snakehead: dynamic\n"""\n', ["--report=options"], "\0program.py: ok"),
-    ('"""\n# snakehead: dynamic\n"""\n', ["--report=options"], "\0program.py: ok"),
-    ("import sys\n# snakehead: dynamic\n", [], "2:1: warning: this comes too late to count"),
-    ("def f() -> int:\n    # snakehead: dynamic\n    return 1\nf()\n", [], "2:5: warning: this comes too late to count"),
+    ('x = """\n# snakehead: mode=python\n"""\n', ["--report=options"], "\0program.py: ok"),
+    ('"""\n# snakehead: mode=python\n"""\n', ["--report=options"], "\0program.py: ok"),
+    ("import sys\n# snakehead: mode=python\n", [], "2:1: warning: this comes too late to count"),
+    ("def f() -> int:\n    # snakehead: mode=python\n    return 1\nf()\n", [], "2:5: warning: this comes too late to count"),
     ("# snakehead: pedantic=off\n", ["--report=options", "PROJECT", '[lints]\npedantic = true'], "pedantic=off                 program.py:1, for that module"),
     # ignore[...] is another comment
     ("# snakehead: ignore[cpython-diff]\n", [], "ok"),
@@ -133,7 +133,7 @@ SAID = [
     ("# snakehead: int=big\nassert 2**64 > 0\n", ["--report=options", "PROJECT", '[build]\nint = 32\nstatic-cxx = true'], "static-cxx                   snakehead.toml\n"),
     ("x = 1\n", ["--report=options", "PROJECT", '[build]\nprofile = "release"\n[profile.release]\nseparate-methods = true'], "separate-methods             the profile release\n"),
     ("x = 1\n", ["--report=options", "PROJECT", '[build]\nint = 32'], "int=32                       snakehead.toml\n"),
-    ("# snakehead: dynamic, pedantic\nimport json\nd = json.loads('1')\nprint(d)\n", [], "[untyped]"),
+    ("# snakehead: mode=python, pedantic\nimport json\nd = json.loads('1')\nprint(d)\n", [], "[untyped]"),
     # the warnings' levels are the module's
     ("# snakehead: cpython-diff-warnings=error, int=64\nprint(2**64)\n", [], "error: differs from CPython"),
     ("# snakehead: cpython-diff-warnings=error, int=64\nprint(2**64)\n", ["--cpython-diff-warnings=warn"], "warning: differs from CPython"),
@@ -181,7 +181,7 @@ def same_cpp(snakehead: Path, tmp: Path, job: tuple[int, str, list[str]]) -> str
     if out[0] != out[1]:
         return f"{words}: the C++ differs from that of {' '.join(options)}"
     # (some change nothing here: what they are of is not in the program)
-    if out[0] == out[2] and words not in ("no-eager-free", "host-threads", "host-shares", "host-enters", "assert-ranges", "dynamic"):
+    if out[0] == out[2] and words not in ("no-eager-free", "host-threads", "host-shares", "host-enters", "assert-ranges", "mode=python"):
         return f"{words}: the C++ is that of no option"
     return None
 
@@ -296,7 +296,7 @@ def others(snakehead: Path, tmp: Path) -> list[str]:
         r = run(snakehead, "annotate", "--check", *given, cwd=d)
         if r.returncode != code:
             wrong.append(f"annotate --check {given}: exit {r.returncode}, not {code}\n{r.stdout}{r.stderr}")
-    text = '"""Doc."""\n\n# snakehead: dynamic,pedantic\n# snakehead: gc=mini ,  vm , standalone\nprint(1)\n'
+    text = '"""Doc."""\n\n# snakehead: mode=python,pedantic\n# snakehead: gc=mini ,  vm , standalone\nprint(1)\n'
     (d / "fmt.py").write_text(text, encoding="utf-8")
     run(snakehead, "fmt", "fmt.py", cwd=d)
     if (d / "fmt.py").read_text(encoding="utf-8") != text:

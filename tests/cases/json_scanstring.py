@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """json.decoder.scanstring and raw_decode from every place, those past the text's ends too."""
 from json import JSONDecoder, JSONDecodeError
 from json.decoder import scanstring

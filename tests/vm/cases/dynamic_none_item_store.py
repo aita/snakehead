@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """None in a field or a parameter of a type `T | None`: an item stored into it or deleted from it, by CPython's texts."""
 
 

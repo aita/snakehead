@@ -1,7 +1,7 @@
 """Methods of another module that give None alone, overridden with ones that give values: what calls them
 takes the object's, for its value, in a test, passed on, two modules away."""
 
-# snakehead: dynamic
+# snakehead: mode=python
 from middle import Again, Middle
 from plain import Rule, Shape
 from special import Base, Node, Task

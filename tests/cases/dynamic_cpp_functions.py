@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Function values and generators of dynamic code through the C++ path (docs/design/
 # microcontroller.md 9.8, stage 4): module functions, lambdas and nested defs as values, called
 # by position and keyword with defaults and CPython's TypeErrors; key= functions; generators

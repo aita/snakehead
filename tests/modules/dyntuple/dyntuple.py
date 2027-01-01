@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # An object of a typed module's NamedTuple in dynamic code: a tuple too
 import ntm
 from ntm import N

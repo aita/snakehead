@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """The __exit__ of dynamic code: it takes any object and swallows the exception by the truth of what it
 returns, asked while the exception is handled."""
 class T:

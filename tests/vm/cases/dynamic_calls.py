@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Calls of function values and methods in dynamic code: keywords, defaults, CPython's TypeErrors;
 # attributes added after __init__ (docs/design/microcontroller.md 9.8).
 def f(a, b=2):

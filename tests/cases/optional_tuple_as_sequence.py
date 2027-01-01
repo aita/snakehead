@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A field of the type tuple[Any, ...] | None where a sequence is read: len(), a loop, an index, a copy."""
 from typing import Any
 

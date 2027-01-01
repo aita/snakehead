@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The other rewritten forms in classes with several bases."""
 class B:
     def __init__(self): self.x = 1; self.y = 2

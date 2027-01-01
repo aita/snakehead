@@ -110,7 +110,7 @@ def grown(to: Path) -> list[str]:
     found = []
     for n in (1, 2, 4):
         p = to / f"grown{n}.py"
-        p.write_text("# snakehead: dynamic\n" + "".join(GROWN.replace("{k}", str(k)) for k in range(n)), encoding="utf-8")
+        p.write_text("# snakehead: mode=python\n" + "".join(GROWN.replace("{k}", str(k)) for k in range(n)), encoding="utf-8")
         found.append(counts(p))
     print("a program once, twice and four times:", ", ".join(f"{a} loads and {b} statements" for a, b, _ in found))
     for n, (loads, own, _) in zip((2, 4), found[1:]):
@@ -121,7 +121,7 @@ def grown(to: Path) -> list[str]:
     deep = []
     for n in (2, 6):
         p = to / f"nested{n}.py"
-        p.write_text("# snakehead: dynamic\n" + nested(n), encoding="utf-8")
+        p.write_text("# snakehead: mode=python\n" + nested(n), encoding="utf-8")
         deep.append(counts(p))
     print("a function two and six deep:", ", ".join(f"{a} loads and {b} statements" for a, b, _ in deep))
     if deep[1][0] > deep[0][0] + 1 or deep[1][1] > 3 * deep[0][1]:

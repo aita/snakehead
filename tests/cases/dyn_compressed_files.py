@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """The files of gzip, bz2, lzma and compression.zstd in dynamic code: a file or a mode held as an Any, and
 their open() as a value"""
 import bz2

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Loops over range(a, b, step) whose step is not known before the program runs."""
 
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What a test file has as `pytest` in `snakehead test`, and the runner of the tests (docs/design/test-pytest.md).
 
 It is compiled to bytecode as the test files are, and runs on the register VM. Its names, their arguments and what they

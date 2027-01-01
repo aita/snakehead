@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A list of dynamic code that typed code keeps is a list of its own there: a change of either by dynamic code
 # is a TypeError, never a change that the other does not have. So the two are equal after each attempt, as
 # in CPython, where they are one list.

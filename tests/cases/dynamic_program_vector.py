@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A class with __slots__ and the operators, copied.
 import copy, operator, functools
 class Vec:

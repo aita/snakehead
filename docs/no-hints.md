@@ -99,12 +99,12 @@ Give the values different names, write the union (`setting: int | str = 80`), or
 
 ## Dynamic code
 
-A line `# snakehead: dynamic` among the first lines of a module, before its first statement, lets its
+A line `# snakehead: mode=python` among the first lines of a module, before its first statement, lets its
 names hold values of any type, as in CPython:
 
 <!-- from: examples/dynamic.py -->
 ```python
-# snakehead: dynamic
+# snakehead: mode=python
 
 
 def describe(value):
@@ -123,8 +123,8 @@ int: 80
 str: eighty
 ```
 
-To do the same without editing the file, give `--dynamic` to `check`, `build` or `run`. It applies to
-every module of your program. `--dynamic=NAME,...` takes the named modules only.
+To do the same without editing the file, give `--mode=python` to `check`, `build` or `run`. It applies to
+every module of your program that does not say its [mode](options.md#the-language-mode) itself.
 
 A name that has one type keeps it, and compiles as before. One that holds a few types, as `setting` does, is a union
 of them. Only a name for which no type is found becomes an `Any`, whose type is looked at while the program runs. `check --report=types` counts them:
@@ -170,7 +170,7 @@ as plain machine values. A name with a type costs nothing extra. So:
 
    <!-- from: examples/dynamic_warned.py -->
    ```python
-   # snakehead: dynamic, untyped-warnings=warn
+   # snakehead: mode=python, untyped-warnings=warn
    setting = 80
    print(f"{setting}")
    setting = "eighty"

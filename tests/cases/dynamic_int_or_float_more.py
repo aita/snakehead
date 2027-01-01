@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # An int or a float beside None, in the fields of objects, in lists and tuples, kept by closures and generators, and big
 # ints among them where other threads allocate (docs/design/flow-types.md, 13).
 import threading

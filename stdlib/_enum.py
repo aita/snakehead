@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """_enum: the base class of an Enum in dynamic code.
 
 `from enum import Enum` in a dynamic module (and at the REPL's prompt) means this class: a class

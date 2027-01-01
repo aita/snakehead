@@ -18,7 +18,7 @@ import sys
 
 from stored_methods_random_test import main
 
-HEAD = '''# snakehead: dynamic
+HEAD = '''# snakehead: mode=python
 from dataclasses import dataclass
 
 

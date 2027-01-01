@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Hints that count as none: of a type that cannot be made here."""
 from collections.abc import Iterable
 from dataclasses import dataclass, field

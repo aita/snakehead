@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 def t(x):
     class M(Exception): pass
     y = M(x)

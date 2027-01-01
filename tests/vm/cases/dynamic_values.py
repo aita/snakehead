@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What CPython's library code does with values: `:=`, `is` between Anys, built-in types and
 # methods as values, type(x), isinstance with types known when it runs, map and filter, generator
 # expressions as values, objects with __iter__ and __next__, `yield from` any iterable, f"{x=}",

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """CPython's errors for a value of the wrong type in code without hints: `in` on a str or a bytes, an attribute stored on
 a number or None, an index past 64 bits."""
 

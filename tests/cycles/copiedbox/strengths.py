@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Its class is public, so a copy of Shelf.put can name it (_Strength had none)."""
 from shelf import Shelf
 

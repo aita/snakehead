@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 import os
 # A __setattr__ with observers, of an exception, with __slots__ and by __dict__
 class Meta: pass

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # isinstance(x, dict) of a dict of any keys, the exception a generator sees, an iterator that ended,
 # hasattr() of built-in values, containers changed inside their loop or sort, errors in __eq__, find()
 # in a text that nearly matches: found as dynamic_compat_sequences.py's

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """What statistics gives of ints or Fractions, kept in names, fields and results: of the data's type, as CPython's."""
 import statistics
 from fractions import Fraction

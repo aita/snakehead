@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # class P(namedtuple("P", "x y")), and classes below a NamedTuple: _replace() and _make() give one of their own class.
 from collections import namedtuple
 from typing import NamedTuple

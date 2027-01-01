@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The flow of types leaves an Any what dynamic code must find as one: a field that hasattr() names, a
 function that is called as a value of no known type, a field that is read before it is set."""
 

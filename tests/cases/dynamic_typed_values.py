@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What keeps its types in dynamic code: the index of a class's own __getitem__ and __setitem__, the parameters of a function and of a
 # class that are values in a table, and the names of a loop over zip() of lists (tests/checks/inferred).
 from array import array

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # bytes(x) and bytearray(x) of an object of the program: its __bytes__ (bytes alone asks it), __index__ or __iter__
 class B:
     def __bytes__(self):

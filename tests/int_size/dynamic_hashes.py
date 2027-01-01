@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # SPDX-License-Identifier: MIT
 # int-size: 64 32
 """Every value dynamic code can hash has a hash that an int of the size holds, equal where the values are."""

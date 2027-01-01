@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Async generators: asend(), athrow(), aclose(), what awaits in them; aiter() and anext()
 class Aw:
     def __init__(self, v): self.v = v

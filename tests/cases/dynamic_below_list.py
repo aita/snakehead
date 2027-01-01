@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
 class L(list): pass
 class D(dict): pass

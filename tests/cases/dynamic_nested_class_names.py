@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # The names of classes defined inside others, of an object whose class is known when the program
 # runs: a dataclass's repr() and an Enum's error have the whole name, as type(x).__qualname__
 from dataclasses import dataclass

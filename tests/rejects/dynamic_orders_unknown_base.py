@@ -1,5 +1,5 @@
 # error: 13:1: functools.total_ordering of a class below one that is not of this module is not supported yet: the orders it has are not known here
-# snakehead: dynamic
+# snakehead: mode=python
 import fractions
 from functools import total_ordering
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """str.translate(): a table asked once for each ASCII character, a mapping of the program's at each one."""
 
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """import builtins: its names, beside the module's own of the same names."""
 import builtins
 import builtins as b

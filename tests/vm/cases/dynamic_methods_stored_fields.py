@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A field and a method of one name: in one class, the field in a base, the method in a base."""
 
 

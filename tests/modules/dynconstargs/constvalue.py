@@ -1,6 +1,6 @@
 """A function that gives a parameter to struct as the format, called and used as a value."""
 
-# snakehead: dynamic
+# snakehead: mode=python
 from recs import first
 
 DATA = b"\x01\x02\x03\x04"

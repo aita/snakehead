@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A name that a class body binds more than once, read through the class and its objects.
 class Shop:
     rate = 2

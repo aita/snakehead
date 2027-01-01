@@ -1,6 +1,6 @@
 # error: 17:5: deleting A.x is not supported yet: A is one of several bases of a class
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 class A:
     x = 1
 

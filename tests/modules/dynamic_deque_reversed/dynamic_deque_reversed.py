@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # SPDX-License-Identifier: MIT
 """reversed() of a deque changed in the loop: it ends before it looks at the deque's state; a deque forwards does not."""
 

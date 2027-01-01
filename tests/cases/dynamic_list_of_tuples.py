@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Lists of tuples in dynamic code: comprehensions and annotated lists as values, returned, held in
 # a field, in another container, and changed after.
 def f(px, py):

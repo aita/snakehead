@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # pickle of objects of dynamic code's classes: attributes set later, class attributes, properties, private names
 import pickle
 from functools import cached_property

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """statistics of lists of floats alone: each gives a float, as CPython's does."""
 import statistics
 from statistics import stdev

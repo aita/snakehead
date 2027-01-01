@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A template language: re.split, match over tuples, str methods as values.
 import re, sys, collections, itertools, textwrap, string, json
 class Template:

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A decorated function's __name__, __qualname__ and repr() without hints: its own."""
 
 

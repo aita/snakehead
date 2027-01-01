@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Shortest paths and the containers of collections without hints."""
 import collections, heapq, functools, operator
 class Graph:

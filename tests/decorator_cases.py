@@ -50,7 +50,7 @@ DECORATORS = [
         ("'A'", "'A'", "'B'", "'C'", ""), ("'A'", "A", "'list[A]'", "list[A]", ""), ("list[A]", "'list[A]'", "a.b", "a.b", ""), ("A | 1", "A | 1", "f(k=1)", "f(k=1)", ""), ("A", "A", "B", "B", ", *a"), ("A", "A", "B", "B", ", *, k"), ("A", "A", "B", "B", ", **k"))),
     HEAD + "def d(n: int) -> X:\n    def e[**P, R](f: Callable[P, R]) -> Callable[P, R]:\n        def w(*args: P.args, **kwargs: P.kwargs) -> R: return f(*args, **kwargs)\n        return w\n    return e\n@d(1)\ndef h() -> int: return 1\n",
     HEAD + "def d[**P, R](n: int) -> Callable[[Callable[P, R]], Callable[P, R]]:\n    def e(f: Callable[P, R]) -> Callable[P, R]:\n        def w(*args: P.args, **kwargs: P.kwargs) -> R:\n            print(n)\n            return f(*args, **kwargs)\n        return w\n    return e\n@d(1)\ndef h() -> int: return 1\nclass C:\n    @d(n=2)\n    def m(self, n: str) -> None: pass\n",
-    HEAD + "# snakehead: dynamic\ndef d(n):\n    def e(f: Callable[[int], str]) -> Callable[[int], str]:\n        def w(x: int) -> str:\n            print(n)\n            return f(x)\n        return w\n    return e\n@d(1)\ndef h(x): return x\n",
+    HEAD + "# snakehead: mode=python\ndef d(n):\n    def e(f: Callable[[int], str]) -> Callable[[int], str]:\n        def w(x: int) -> str:\n            print(n)\n            return f(x)\n        return w\n    return e\n@d(1)\ndef h(x): return x\n",
     *(FACTORY.format(ps, b) + f"@d({args})\ndef h(y: int) -> str: return ''\nclass C:\n    @d({args})\n    def m(self) -> str: return ''\n" for ps, b, args in (
         ("n: int", "print(n)", "1"), ("n: int", "print(n)", "-1"), ("n: int", "print(n)", "n=1"), ("n: int", "print(n)", ""), ("n: int", "print(n)", "1, 2"), ("n: int", "print(n)", "m=1"), ("n: int", "print(n)", "x"), ("n: int", "print(n)", "**k"), ("n: int", "pass", "1"), ("n", "print(n)", "1"),
         ("n: str | None = None", "print(n)", ""), ("n: str | None, m: int = 2, *, k: float = 1.5, j: 'str' = 'a'", "print(n, m, k, j)", "None, j='b'"), ("n: int, *, k: int", "print(n)", "1"), ("n: int, /, m: int = 1", "print(m, n)", "1, m=3"), ("*n: int", "print(n)", "1"), ("**n: int", "print(n)", ""),
@@ -76,7 +76,7 @@ DECORATORS = [
     *(SPEC.format(SPEC_WRAPPERS[0]) + s for s in (
         "class C:\n    @d\n    def h(self, **k) -> str: return ''\n@d\ndef h(x): pass\n", "@d\ndef h(x): pass\n", "@d\ndef h(**k) -> int: pass\n", "@d\nclass C: pass\n", "x = d(f)\n", "def g():\n    @d\n    def h() -> int: pass\n", "@d\ndef h[T]() -> int: pass\n", "@d\n@m\ndef h() -> int: pass\n")),
     SPEC.format(SPEC_WRAPPERS[1]) + "@d\n@d\ndef h(x: int, r: str) -> int: return x\ndef g(d): return d\n",
-    *("# snakehead: dynamic\n" + HEAD + UNTYPED + PLAIN + s for s in (
+    *("# snakehead: mode=python\n" + HEAD + UNTYPED + PLAIN + s for s in (
         "@u\ndef h(): pass\n", "@u\n@d\n@m(1)\ndef h(): yield\n", "@d\ndef h(y: int) -> str: return ''\n", "@u\nclass C:\n    @u\n    def f(self): pass\n", "def g():\n    @u\n    def h(): pass\n", "@functools.cache\ndef h(): pass\n", "@m\ndef main(): pass\nif __name__ == '__main__':\n    main()\n")),
 ]
 

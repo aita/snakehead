@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # expect: vars() of a 'Either', whose attributes are not all set in one order, is not supported in dynamic code yet
 # expect-line: 23
 """Paths of __init__ that set the attributes in different orders: what vars() lists first is not known, and it says so."""

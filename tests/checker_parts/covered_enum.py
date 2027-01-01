@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """For tests/checker_replay_test.py: matches over the members of an Enum of dynamic code, whose subject's hint names it."""
 import enum
 from enum import Enum

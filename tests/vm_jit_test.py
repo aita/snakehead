@@ -39,7 +39,7 @@ COMPARE = ["==", "!=", "<", "<=", ">", ">="]
 def program(dynamic: bool) -> str:
     """Each operation as functions f(a, b), called on every pair of values; its result or error
     printed (hashed into one line a function, so that the output stays short)."""
-    out = ["# snakehead: dynamic"] if dynamic else []
+    out = ["# snakehead: mode=python"] if dynamic else []
     out += ["import math", "", ""]
     calls = []
 
@@ -142,7 +142,7 @@ DIVISORS = [1, 2, 3, 5, 6, 7, 9, 10, 11, 12, 13, 25, 60, 64, 100, 101, 127, 641,
 
 
 def divisions(dynamic: bool) -> str:
-    head = "# snakehead: dynamic\n" if dynamic else ""
+    head = "# snakehead: mode=python\n" if dynamic else ""
     a, b, c = ("", "", "") if dynamic else (": int", ": list[int]", " -> int")
     out = [head + f"def near(d{a}){'' if dynamic else ' -> list[int]'}:\n    xs{b} = [0, 1, -1, d, -d]\n"
            f"    for top in (2**30, 2**31, 2**32, 2**33, 2**46, 2**47, 2**48, 2**61, 2**62, 2**63, d * 1000):\n        k = top // d * d\n"
@@ -376,7 +376,7 @@ class Named(NamedTuple):
     def m(self, a: int) -> int:
         return self.i - a
 """
-LOOSE = """# snakehead: dynamic
+LOOSE = """# snakehead: mode=python
 from dataclasses import dataclass
 import held
 
@@ -535,7 +535,7 @@ def below_and_above(snakehead: Path, shvm: Path, out: Path, seeds: int) -> int:
 
 
 # One instruction for objects of one class, of two, of four and of seven, in turn: a cell holds four
-CLASSES = """# snakehead: dynamic
+CLASSES = """# snakehead: mode=python
 class Base:
     def __init__(self, k):
         self.k = k
@@ -738,7 +738,7 @@ def rounds(classes, n):
 
 
 # Slices of lists: the bounds of the short way and those of the general one
-SLICES = """# snakehead: dynamic
+SLICES = """# snakehead: mode=python
 class Two:
     def __index__(self):
         return 2
@@ -808,7 +808,7 @@ main()
 
 
 # Calls whose arguments are converted, where there is no room for one more frame
-CONVERTING = """# snakehead: dynamic
+CONVERTING = """# snakehead: mode=python
 import sys
 
 
@@ -911,7 +911,7 @@ def without_hints(text: str) -> str:
         for field, body in list(ast.iter_fields(n)):
             if isinstance(body, list):
                 setattr(n, field, [ast.copy_location(ast.Assign([x.target], x.value), x) if isinstance(x, ast.AnnAssign) and x.value else x for x in body])
-    return "# snakehead: dynamic\n" + ast.unparse(tree) + "\n"
+    return "# snakehead: mode=python\n" + ast.unparse(tree) + "\n"
 
 
 # An Any read as what a test said it is, or the code around it: classes and their subclasses, typed lists and dicts, functions, strs
@@ -1550,7 +1550,7 @@ def leaves(snakehead: Path, shvm: Path, out: Path) -> int:
         text, loop = which
         name = f"loop_{loop}" if text is LOOPS else f"typed_loop_{loop}"
         src, image = out / f"{name}.py", out / f"{name}.shbc"
-        src.write_text(f"{'# snakehead: dynamic' if text is LOOPS else ''}\n{text}print({loop}(20))\nprint({loop}({rounds}))\n", encoding="utf-8")
+        src.write_text(f"{'# snakehead: mode=python' if text is LOOPS else ''}\n{text}print({loop}(20))\nprint({loop}({rounds}))\n", encoding="utf-8")
         c = subprocess.run([str(snakehead), "build", "--vm", str(src), "-o", str(image)], capture_output=True, text=True)
         if c.returncode != 0:
             return f"does not compile\n{c.stderr[-2000:]}"
@@ -1571,7 +1571,7 @@ def leaves(snakehead: Path, shvm: Path, out: Path) -> int:
 
 
 # As deep as sys.setrecursionlimit() lets it: a function with many locals, whose registers may not run out before the frames do
-DEEP = '''# snakehead: dynamic
+DEEP = '''# snakehead: mode=python
 import sys
 
 
@@ -1593,7 +1593,7 @@ except RecursionError:
 # What a program holds that does next to nothing
 # How deep each kind of call goes under a limit above 1000 and below (tests/vm/cases/dynamic_recursion_limit.py, which programs compiled to
 # C++ run too, whose stack may hold less, has the same without the depths)
-LIMITS = '''# snakehead: dynamic
+LIMITS = '''# snakehead: mode=python
 import sys
 
 
@@ -1649,7 +1649,7 @@ def main():
 
 main()
 '''
-IDLE = '''# snakehead: dynamic
+IDLE = '''# snakehead: mode=python
 with open("/proc/self/status") as f:
     for line in f:
         if line.startswith("RssAnon"):
@@ -1695,7 +1695,7 @@ def main() -> int:
     failures = 0
     for name, text in (("typed_edges", program(False)), ("dynamic_edges", program(True)), ("divisions", divisions(False)), ("dynamic_divisions", divisions(True)), ("operators", (ROOT / "tests" / "vm" / "cases" / "dynamic_operator_methods.py").read_text(encoding="utf-8")), ("narrow_lists", narrow_lists()), ("control", CONTROL), ("deep", DEEP), ("limits", LIMITS), ("converting", CONVERTING), ("slices", SLICES), ("read_as", READ_AS), ("dynamic_read_as", without_hints(READ_AS)),
                        # (close() of a generator is not in dynamic code yet)
-                       ("dynamic_control", "# snakehead: dynamic\n" + CONTROL.replace("        c.close()\n", ""))):
+                       ("dynamic_control", "# snakehead: mode=python\n" + CONTROL.replace("        c.close()\n", ""))):
         src, image = out / f"{name}.py", out / f"{name}.shbc"
         src.write_text(text)
         c = subprocess.run([str(a.snakehead), "build", "--vm", str(src), "-o", str(image)], capture_output=True, text=True)

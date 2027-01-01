@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """vars() of exceptions whose __init__ sets the attributes that an exception holds itself on some of its paths,
 and a method of an exception's that an object has another value for."""
 

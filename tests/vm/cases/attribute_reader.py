@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Dynamic code that reads objects of typed classes by name (class_attributes_by_name.py runs it, in the
 # VM only: C++ does not run such a read of a typed class yet).
 def rd(o):

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A dataclass of a function with a default_factory=lambda.
 from dataclasses import dataclass, field
 def nested():

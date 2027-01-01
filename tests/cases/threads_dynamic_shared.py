@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Dynamic code's own objects shared by threads: sets, attributes made after __init__, dicts by methods,
 and iterators that several threads step."""
 import threading

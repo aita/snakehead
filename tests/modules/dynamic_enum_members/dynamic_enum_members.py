@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # SPDX-License-Identifier: MIT
 """The members of Enums as values: by name, by value, in order, aliases among them, few and more than 32."""
 

@@ -638,7 +638,7 @@ let rec type_is_of menv (r : A.expr) = match r.desc with
   | A.Constant (A.Str s) when String.starts_with ~prefix:"TypeIs" s -> type_is_of menv (W.parse_string_annotation r.loc s)
   | _ -> None
 
-(* The modules written as dynamic code (`# snakehead: dynamic`, or a REPL chunk): their
+(* The modules written as dynamic code (`# snakehead: mode=python`, or a REPL chunk): their
    unannotated names are Anys (Dynamic.module_), and an Any is used there without narrowing,
    each use a dynamic operation (Dyn) that only the register VM runs. *)
 let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4

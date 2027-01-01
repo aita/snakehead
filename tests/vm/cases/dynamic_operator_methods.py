@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # operators and calls of objects whose classes have methods for them: every way an operation ends, at one instruction with classes that change
 class V:
     def __init__(self, x):

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # str() and repr() of e.__cause__ and e.__context__, an exception or None, in a program whose exceptions have texts of their own.
 class Named(Exception):
     def __str__(self):

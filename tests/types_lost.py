@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
-MARK = re.compile(r"^#\s*snakehead:.*\bdynamic\b", re.M)
+MARK = re.compile(r"^#\s*snakehead:.*\bmode=python\b", re.M)
 
 
 @dataclass
@@ -40,7 +40,7 @@ class Found:
 
 
 def corpus() -> list[tuple[str, Path, list[str]]]:
-    """The corpus's programs with the line `# snakehead: dynamic` in their first module, each file once."""
+    """The corpus's programs with the line `# snakehead: mode=python` in their first module, each file once."""
     sys.path.insert(0, str(ROOT / "tests"))
     import corpus_test
 
@@ -70,10 +70,10 @@ def suites() -> list[tuple[str, Path, list[str]]]:
         return module
     awfy, pyperformance, duum = script("awfy"), script("pyperformance"), script("duum")
     suite = awfy.Suite({})
-    out = [(f"awfy {n}", suite.copy(n, False, awfy.OUT / "source" / "lost" / n), ["--dynamic"]) for n in awfy.PROGRAMS]
+    out = [(f"awfy {n}", suite.copy(n, False, awfy.OUT / "source" / "lost" / n), ["--mode=python"]) for n in awfy.PROGRAMS]
     (pyperformance.OUT / "source").mkdir(parents=True, exist_ok=True)
-    out += [(f"pyperformance {n}", pyperformance.source(n), ["--dynamic"]) for n in pyperformance.PROGRAMS]
-    return [*out, ("duum", duum.program()[0], ["--dynamic"])]
+    out += [(f"pyperformance {n}", pyperformance.source(n), ["--mode=python"]) for n in pyperformance.PROGRAMS]
+    return [*out, ("duum", duum.program()[0], ["--mode=python"])]
 
 
 def look(snakehead: Path, program: tuple[str, Path, list[str]]) -> Found:

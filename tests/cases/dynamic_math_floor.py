@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # math.floor, ceil and trunc of an Any that holds no number: a str is no number to them, as it is to float()
 import math
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """importlib.metadata: a package's directory beside the program."""
 import importlib.metadata
 from importlib import metadata as md

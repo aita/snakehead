@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A function of dynamic code given to typed code that calls it: as a parameter, an optional one, kept in a field; it
 # gets and gives values of the hint's types, and comes back as itself
 from collections.abc import Callable

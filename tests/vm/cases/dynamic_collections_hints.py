@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Hints of the collections' classes in dynamic code, a class of one's own from one, and a match over
 an Enum that is exhaustive."""
 from collections import Counter, defaultdict, OrderedDict

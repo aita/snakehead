@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A set replaced or updated during a lookup, and sets made of a dict by the hashes it keeps.
 class K:
     def __init__(self, x):

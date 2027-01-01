@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # copy.deepcopy of objects whose fields hold containers of one type each, which the program's flow of types knows.
 import copy
 

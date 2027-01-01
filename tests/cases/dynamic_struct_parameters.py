@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A parameter's name bound again inside, and defaults that are one value for all calls.
 import struct
 D = b"\x01\x00\xfe\xff"

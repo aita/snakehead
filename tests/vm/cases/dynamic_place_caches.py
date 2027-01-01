@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # One place of the program meets objects of many kinds in shuffled orders: what the place keeps of the class it saw last must
 # never answer for another one, nor for an object that has an attribute of its own.
 import random

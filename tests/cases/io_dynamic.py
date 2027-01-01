@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """open() and os in dynamic code: a path that is an Any, and a mode known when the program runs."""
 
 import os

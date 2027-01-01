@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # "%*d" of dynamic code with a width that no memory holds: a MemoryError, as CPython's.
 def shown(w, x, conv):
     try:

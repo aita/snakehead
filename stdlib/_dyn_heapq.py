@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """heapq for dynamic code: lists of anything < compares, and key= (compiler/ocaml/src/syntax/twins.ml).
 
 Adapted from CPython 3.14's Lib/heapq.py (original code by Kevin O'Connor, augmented by Tim Peters

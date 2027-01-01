@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # bytes and bytearray with objects: __radd__ and __rmul__, __index__ as a count, a byte or a bound (one
 # that changes the bytearray too), pairs of bytes for a dict, sum(), fromhex() of an instance
 class R:

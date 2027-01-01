@@ -451,7 +451,7 @@ let has_guard (tree : A.module_) = List.exists (fun s -> W.main_block s <> None)
 let runner ~first ~guarded ~regexps ~enums modules =
   let b = Buffer.create 2048 in
   let line s = Buffer.add_string b s; Buffer.add_char b '\n' in
-  line "# snakehead: dynamic";
+  line "# snakehead: mode=python";
   if regexps then line "import re";
   line "import sys";
   line "import traceback";

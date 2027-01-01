@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # default_factory=lambda: a list, a dict or a set written out, whose items the field does not say.
 from dataclasses import dataclass, field
 @dataclass

@@ -1,4 +1,4 @@
-# snakehead: dynamic, untyped-warnings=warn
+# snakehead: mode=python, untyped-warnings=warn
 setting = 80
 print(f"{setting}")
 setting = "eighty"

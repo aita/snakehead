@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # setattr() with a computed name may store any name: a standard class's own calls of its private methods, on an object of a class
 # below it, still reach them, and what the program stores by such a name is a member of its own (Types.own_value_over)
 import datetime

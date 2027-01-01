@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """atexit: the order, arguments, exceptions, after the threads and before the open generators."""
 import atexit, sys, threading, time
 def f(*a, **k): print("f", a, k)

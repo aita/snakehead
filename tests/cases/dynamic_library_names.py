@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A library function under another name, given by an assignment at the module's top."""
 import functools
 import itertools

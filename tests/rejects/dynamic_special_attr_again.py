@@ -1,5 +1,5 @@
 # error: 18:1: A.__len__, a special method given as a class attribute, set again is not supported yet
-# snakehead: dynamic
+# snakehead: mode=python
 def make():
     return lambda self: 1
 

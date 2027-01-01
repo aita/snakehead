@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # sys as a value, and what of it the compiler does not know
 import sys, io, os
 orig = getattr(sys, "stdout"); print(orig is sys.stdout)

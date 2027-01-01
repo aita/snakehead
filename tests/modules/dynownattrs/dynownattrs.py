@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Attributes set later on objects of a dynamic class below a typed one."""
 from dataclasses import dataclass
 

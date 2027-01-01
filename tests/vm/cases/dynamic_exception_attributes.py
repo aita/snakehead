@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """An exception's args, __cause__, __context__ and __suppress_context__ read and assigned in dynamic code."""
 
 

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A StopIteration of map()'s or filter()'s function ends a loop over it; a later step goes on.
 def f(x):
     if x % 3 == 0:

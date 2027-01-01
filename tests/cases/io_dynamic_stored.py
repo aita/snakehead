@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A file without a name is closed when the call ends, also where the program stores the names of a file's methods."""
 import os
 import tempfile

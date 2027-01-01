@@ -1,5 +1,5 @@
 # error: 6:1: an Enum with another base class is not supported yet
-# snakehead: dynamic
+# snakehead: mode=python
 from enum import Enum
 
 

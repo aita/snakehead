@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # frozenset in dynamic code: a set's operations giving frozensets, a hash, no changes.
 
 

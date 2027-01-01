@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A local that is an Any by its values alone is unbound too before its first assignment.
 class P:
     def __init__(self, x):

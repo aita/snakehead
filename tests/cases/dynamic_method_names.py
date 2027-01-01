@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """The names and the texts of the methods of built-in types, of a value and of the type."""
 
 

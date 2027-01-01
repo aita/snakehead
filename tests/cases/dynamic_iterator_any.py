@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # An iterator of any kind given where a hint says Iterator[Any]: walked as it is taken, both sides see how far it is.
 from typing import Any, Iterator
 

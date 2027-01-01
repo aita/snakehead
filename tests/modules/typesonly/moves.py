@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Names no class of ships.py, whose objects its functions take: their types are imported for the types alone."""
 
 

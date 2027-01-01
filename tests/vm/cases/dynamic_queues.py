@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """queue in dynamic code: items of any kind, PriorityQueue, a class below Queue."""
 import queue, threading
 from queue import Queue, Empty

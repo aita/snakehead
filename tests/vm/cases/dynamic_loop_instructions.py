@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # SPDX-License-Identifier: MIT
 """Loops whose values have the types that the second copy of a loop asks for, and others, and fields that are not
 always set: the instructions of compiled code for these, at the limits of their fast paths."""

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """pickle: what a key reaches, lists in named tuples, values before their attributes, attributes over a class's (tests/pickle_test.py:
 reached.txt has Snakehead's lines)."""
 import datetime

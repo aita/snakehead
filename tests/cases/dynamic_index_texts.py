@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A text that asks an object for a key by its `__getitem__` (`"%(key)s" % o`, `"{0[key]}".format(o)`): a str comes where the
 # program's own indexes give ints alone.
 import string

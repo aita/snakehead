@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A method that a class inherits, called twice on an object of it, where a class below has one that gives another kind of value."""
 
 

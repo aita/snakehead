@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # `other: object` of an __eq__ of dynamic code is any value: its body is run for each, as CPython runs it.
 
 

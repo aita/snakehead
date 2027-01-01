@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """typing for dynamic code: TypeVar(), whose value only hints name (compiler/ocaml/src/syntax/twins.ml)."""
 
 

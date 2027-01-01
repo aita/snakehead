@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """@abstractmethod and @property over a decorator of the program's, and a decorated method that an abstract class asked for."""
 from abc import ABC, abstractmethod
 import functools

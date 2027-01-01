@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A call takes the defaults of the method it finds, also where the family's first method has no such parameter."""
 
 

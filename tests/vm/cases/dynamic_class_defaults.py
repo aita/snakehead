@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What a class itself has of its fields: the default of a dataclass's, and never that of an __init__'s parameter."""
 from dataclasses import dataclass, field
 from enum import Enum

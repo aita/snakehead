@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """functools.singledispatchmethod of dynamic code (compiler/ocaml/src/syntax/method_forms.ml): the classes that a method's
 implementations are for.
 """

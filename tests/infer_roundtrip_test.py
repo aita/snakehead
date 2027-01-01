@@ -111,7 +111,7 @@ SHORTER_CALLABLE = "a function with default values passed where a Callable of fe
 NE_OBJECT = "__ne__'s other: inference writes object (object.__ne__'s), which only __eq__ takes (narrowed to its class); a __ne__ needs its hint"
 OVERRIDE_DEFAULTS_UNHINTED = "an override family whose default values differ: its methods' trampolines copy their signatures, so Snakehead needs the hints (rejected without them, labelled not supported yet)"
 ALIASED_IMPORT = "a hint naming a type imported `as` another name (Future as F): inference writes the type's own name, which the module does not bind"
-DYNAMIC_MODULE = "by design: a module of dynamic code (`# snakehead: dynamic`, SPEC.md 3.2): a name left unannotated there is an Any, so a stripped hint gives an Any, never an inferred type"
+DYNAMIC_MODULE = "by design: a module of dynamic code (`# snakehead: mode=python`, SPEC.md 3.2): a name left unannotated there is an Any, so a stripped hint gives an Any, never an inferred type"
 BOOL_INT_JOIN = "a bool and an int meeting in a function without its hints (a parameter inferred from call sites that give a bool and an int): inference does not join them as a constrained type parameter does, so the comparison or the operation is rejected"
 REFLECTION_ONLY = "a method reached only by name through reflection (reflect.method, getattr, a name list), never called directly: it is not inferred"
 BY_DESIGN_RAISE_ONLY = "by design: a body that only raises gives no result type (inference writes None); its hint declares what a caller reads"

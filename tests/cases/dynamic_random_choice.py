@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # random.choice() and choices() of a str, a tuple, a range or bytes whose type the compiler does not know.
 import random
 

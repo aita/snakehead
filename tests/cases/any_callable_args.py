@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # Typed functions, methods and constructors that take Callables, called through Anys with functions of dynamic code.
 from collections.abc import Callable
 from typing import Any

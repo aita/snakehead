@@ -370,7 +370,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - There, a hint with no arguments in dynamic code (`def f(xs: list)`) is checked like any other: a tuple given to that
   parameter is an error, where CPython checks no hint. `dict`, `set` and `frozenset` hold an `Any`, so another value
   there is not noticed.
-- A list whose hint gives its items' type (`list[int]`) and that dynamic code (`# snakehead: dynamic`)
+- A list whose hint gives its items' type (`list[int]`) and that dynamic code (`# snakehead: mode=python`)
   holds is the same list there, and takes no value of another type: `xs.append("a")` is a `TypeError`
   that says so, where CPython, which does not check hints, stores it. A bool stored in a `list[int]`
   is the int, and an int in a `list[float]` the float. A tuple stored in a
@@ -504,7 +504,7 @@ is an error when it is typed, and nothing of that chunk runs:
 - An error of the checker (`error: ...`) has no counterpart in CPython: the construct is outside the
   language, or what dynamic code can hold (a typed module's Flag in an untyped name, "Not yet" below).
 - `import threading` is refused, and a module that imports it: the prompt has no threads yet.
-- With `--typed` a function that uses a name not bound yet is refused: define that first.
+- With `--mode=snakehead` a function that uses a name not bound yet is refused: define that first.
 - A hint that is a number's type, `str`, `bool` or a class is checked: `f("a")` of `def f(x: int)` is a
   `TypeError`, and an int given for a `float` becomes one. Hints of containers and functions
   (`list[int]`, `Callable[...]`) and type parameters (`class Box[T]`) say nothing there, as in CPython.
@@ -725,7 +725,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - In dynamic code and at the REPL's prompt these are refused as well: `...` as a
   value, a lambda with `*args`, `super().m` of a method without a call of it. A call of a known function
   with an argument missing is an error of the checker, not a `TypeError`.
-- In dynamic code (`# snakehead: dynamic`), a `with` on an object of unknown type, or on a class whose
+- In dynamic code (`# snakehead: mode=python`), a `with` on an object of unknown type, or on a class whose
   `__exit__` takes `*args`, gives `__exit__` None for the traceback. There the VM raises
   TypeError where the `__exit__` hints its first parameter as a class (`type[BaseException] | None`).
 - In dynamic code, `iter(f)` of an open file is an iterator over it, not the file itself: `iter(f) is f` is False. The two

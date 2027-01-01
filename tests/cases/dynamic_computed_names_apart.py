@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A name made as the program runs is an attribute of the objects it is used on: what the program knows of the classes of others
 stays known (tests/checks/inferred has the types)."""
 from dataclasses import dataclass

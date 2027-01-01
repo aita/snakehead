@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Coroutines that the program drives itself with send(), throw() and close(), without an event loop."""
 
 

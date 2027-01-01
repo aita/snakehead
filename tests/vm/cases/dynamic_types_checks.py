@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Hashable and the types of functions, asked of objects."""
 import types
 from collections.abc import Hashable

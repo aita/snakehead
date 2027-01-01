@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 class Base:
     def __init__(self, r):
         self.r = r

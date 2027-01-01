@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """dataclasses for dynamic code: asdict, astuple, fields, replace and is_dataclass of an object of any class
 (compiler/ocaml/src/syntax/twins.ml). The runtime knows each class's fields.
 

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """`del name` of a function's local: unbound from there on, as the name an except clause binds is at its end."""
 
 

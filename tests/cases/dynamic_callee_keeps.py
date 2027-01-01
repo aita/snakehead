@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Calls on values of no known type where the callee lets go of the last other reference to what it was
 called with (the receiver, the function value and its closure, an argument), then makes garbage, so
 that collections run below the call, and then uses it: the callee's own roots keep it."""

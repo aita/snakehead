@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A class that derives from a generic one: its base's methods are found by name in an object of no known type.
 
 

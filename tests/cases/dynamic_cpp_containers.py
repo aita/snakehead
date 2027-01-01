@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Dynamic code compiled to C++, stage 2 (docs/design/microcontroller.md 9.8): tuples, dicts of
 # any key, sets in CPython's order, dict views, ranges and iterators through snakehead::dyn.
 

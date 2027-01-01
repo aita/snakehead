@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
 
-PROGRAM = '''# snakehead: dynamic
+PROGRAM = '''# snakehead: mode=python
 import enum
 import random
 from typing import Any

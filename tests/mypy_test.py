@@ -41,7 +41,7 @@ def mypy(files: list[Path], cwd: Path, extra_path: list[Path]) -> tuple[bool, st
 def is_dynamic(path: Path) -> bool:
     """A module of dynamic code: the marker line among its first lines, as the compiler reads it."""
     head = path.read_text(encoding="utf-8").splitlines()[:10]
-    return any(line.strip() == "# snakehead: dynamic" for line in head)
+    return any(line.strip() == "# snakehead: mode=python" for line in head)
 
 
 def system_stub() -> str:
@@ -71,7 +71,7 @@ def main() -> int:
                                       ROOT / "cpython-compat" / "snakehead" / "_futures.py",
                                       ROOT / "cpython-compat" / "snakehead" / "_startup.py"], ROOT, []),
         ("corpus", sorted(p for p in (ROOT / "tests" / "corpus").glob("*.py") if not is_dynamic(p)), ROOT, []),
-        # not the modules of dynamic code (`# snakehead: dynamic`, SPEC.md 3.2): their unannotated
+        # not the modules of dynamic code (`# snakehead: mode=python`, SPEC.md 3.2): their unannotated
         # names are Any on purpose, which --strict rejects; the compiler and the corpus check them
         ("tests/cases", sorted(p for p in (ROOT / "tests" / "cases").glob("*.py") if not is_dynamic(p) and p.stem not in NOT_MYPYS and not p.stem.startswith("infer_")), ROOT, []),
     ]
@@ -83,7 +83,7 @@ def main() -> int:
             continue   # a module beside the program shadows (or would shadow) the standard one on
                        # purpose; mypy resolves files named like typing/random/math/sys there, so
                        # these programs are checked by the compiler and the corpus, not here
-        if any(is_dynamic(p) for p in d.rglob("*.py")) or any(re.search(r"(?m)^dynamic = true", p.read_text()) for p in d.rglob("snakehead.toml")):
+        if any(is_dynamic(p) for p in d.rglob("*.py")) or any(re.search(r"(?m)^mode = \"python\"", p.read_text()) for p in d.rglob("snakehead.toml")):
             continue   # (the modules of dynamic code, as above, and what calls their functions)
         if d.name in ("madelater", "uncalled", "hasnames", "hastypes", "importraise"):
             continue   # without hints, for inference across modules (infer_test.py checks what it writes); names bound on some paths only; a name imported in either of two ways

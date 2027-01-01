@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """`yield from` in a module whose types are otherwise inferred: what is sent goes on."""
 
 

@@ -62,7 +62,7 @@ def main() -> int:
             return f"{name}: the C++ differs: {', '.join(sorted(n for n in now[0].keys() | again[0].keys() if now[0].get(n) != again[0].get(n)))}"
         return f"{name}: {verified[1][-800:]}" if verified[1] != again[1] else ""
 
-    work = args.shard.of([(p, option) for p in programs for option in ("", "--dynamic")])
+    work = args.shard.of([(p, option) for p in programs for option in ("", "--mode=python")])
     with ThreadPoolExecutor(args.j) as pool:
         failed = [w for w in pool.map(one, work) if w]
     for w in failed:

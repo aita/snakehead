@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Format specs checked when they run, sum() of floats, ranges and methods compared, % with a list."""
 
 

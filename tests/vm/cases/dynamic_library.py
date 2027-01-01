@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What shlex and copy asked for: fields set in branches of __init__, methods called on a type,
 # str.maketrans, dynamic values given to a typed standard module's Iterable parameters, and
 # __eq__ and __repr__ that raise, called by comparisons and containers.

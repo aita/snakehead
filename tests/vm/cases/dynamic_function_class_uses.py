@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Uses of classes in functions: sorted, copied, called, subscripted, as decorators and context managers, with the self of the method around."""
 import copy, functools
 def reg(n):

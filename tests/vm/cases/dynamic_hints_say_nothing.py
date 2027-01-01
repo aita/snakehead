@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Hints that the values contradict: CPython reads none of them, and the values stay what they are."""
 from __future__ import annotations
 from dataclasses import dataclass, field, InitVar, KW_ONLY

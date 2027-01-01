@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # x op= v, x[i] and x.m() of an x that may be None: what is evaluated, in which order, and what is stored.
 class B:
     def __init__(self): self.xs = None

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A dict of dynamic code that changes size while a loop walks it is a RuntimeError.
 class K:
     def __init__(self, x: int) -> None:

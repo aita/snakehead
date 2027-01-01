@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """re's flags where an Any holds them, for a program that gives re's functions other values (compiler/ocaml/src/syntax/module_stores.ml)."""
 
 from _enum import IntEnum as Number   # (an int to the runtime; made here, not by a class statement's names)

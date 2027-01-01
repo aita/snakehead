@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """`await f(...)`: a function known by its name, and the ones whose name may be something else by then."""
 
 

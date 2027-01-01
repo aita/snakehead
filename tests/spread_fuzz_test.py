@@ -190,7 +190,7 @@ def one(seed: int) -> tuple[list[str], int, int]:
     with tempfile.TemporaryDirectory() as made:
         d = Path(made)
         text = program(seed)
-        for name, first in (("typed", ""), ("untyped", "# snakehead: dynamic\n")):
+        for name, first in (("typed", ""), ("untyped", "# snakehead: mode=python\n")):
             (d / f"{name}.py").write_text(first + text, encoding="utf-8")
         want = said(sys.executable, "typed.py", cwd=d)
         for name in ("typed", "untyped"):

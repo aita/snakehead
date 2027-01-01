@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """An inner function of which the compiler makes a copy for each kind of argument, the copies using what they capture in different ways."""
 
 

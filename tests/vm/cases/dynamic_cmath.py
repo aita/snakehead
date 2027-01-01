@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """cmath in dynamic code, whose functions take any number."""
 import cmath
 from cmath import phase, polar, rect

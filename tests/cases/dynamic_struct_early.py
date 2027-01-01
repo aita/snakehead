@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A struct format in a variable of the module, read before the top gives it a value: CPython's NameError."""
 import struct
 

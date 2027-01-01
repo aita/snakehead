@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """random for dynamic code: choice(), choices() and sample() of any value with a length and an item at each index, and triangular(),
 which may give back an argument as it got it (compiler/ocaml/src/syntax/twins.ml), by the typed module's randrange() and random().
 

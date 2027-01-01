@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A loop with a power that may be a complex number runs first as one of floats, and from its start where one is none.
 import math
 import traceback

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """*args and **kwargs without hints: the one type of what the calls give."""
 def f(*args):
     t = 0

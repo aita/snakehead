@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
 objects below list, lists made with room, short sorts, items deleted, names that nothing reads, yield from."""
 import collections

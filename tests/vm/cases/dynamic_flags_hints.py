@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Flags and Enums where a hint names them, and what a class of them is asked
 from __future__ import annotations
 import enum

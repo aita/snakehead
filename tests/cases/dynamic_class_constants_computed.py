@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # The same where a name made as the program runs, or an object's __dict__, gives the object a value of its own.
 
 

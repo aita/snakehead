@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """queue for dynamic code: queues of any items, LifoQueue and PriorityQueue below Queue (compiler/ocaml/src/syntax/twins.ml).
 
 Adapted from CPython 3.14's Lib/queue.py. Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License Agreement,

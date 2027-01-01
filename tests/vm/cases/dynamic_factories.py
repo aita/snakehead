@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # collections, heapq, bisect, functools, operator and itertools with values of any types: dynamic
 # code gets each in a form of its own (compiler/ocaml/src/syntax/twins.ml).
 import bisect

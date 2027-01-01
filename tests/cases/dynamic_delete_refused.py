@@ -1,6 +1,6 @@
 """del o[k] of what has no items to delete, and o.x = v of what takes no attribute: CPython's words."""
 
-# snakehead: dynamic
+# snakehead: mode=python
 from typing import NamedTuple
 
 

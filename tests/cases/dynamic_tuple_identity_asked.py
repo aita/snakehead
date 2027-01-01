@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """`is` between tuples that dynamic code holds: each stays the one object that it is."""
 import json
 

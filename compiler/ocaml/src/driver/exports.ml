@@ -80,7 +80,7 @@ let text (chosen : Settable.chosen list) =
   Fun.protect ~finally:(fun () -> if fresh then Hashtbl.remove Semantic.Types.dynamic_mods name) @@ fun () ->
   let b = Buffer.create 1024 in
   let line fmt = Printf.ksprintf (fun s -> Buffer.add_string b s; Buffer.add_char b '\n') fmt in
-  line "# snakehead: dynamic";
+  line "# snakehead: mode=python";
   line "from importlib import _provide";
   line "from collections.abc import Callable";
   line "from typing import TYPE_CHECKING, Any";
@@ -249,8 +249,7 @@ let first_opened ~more ~(project : Semantic.Project.t) ~view file =
     | found ->
       Syntax.Open_containers.files := List.map snd found;
       let names = more @ List.map fst found in
-      let given = Semantic.Project.also (Semantic.Project.said_of Syntax.Dialect.Python project.dialects) names in
-      load { project with dialects = Semantic.Project.with_dialect Syntax.Dialect.Python given project.dialects }
+      load { project with dialects = Semantic.Project.with_dialect Syntax.Dialect.Python names project.dialects }
   end
 
 (* [load], where an error in a typed module, which uses what such a container holds without narrowing it, makes that one dynamic code too *)
@@ -263,7 +262,7 @@ let with_users ~(project : Semantic.Project.t) load =
       result
     | exception (Syntax.Diag.Error _ as e) when !Syntax.Open_containers.files <> [] ->
       let at = !Syntax.Diag.file in
-      (match Front.typed_module { project with dialects = [ (Syntax.Dialect.Python, Named more) ] } at with
+      (match Front.typed_module { project with dialects = Semantic.Project.(with_dialect Syntax.Dialect.Python more no_dialects) } at with
        | Some m when not (List.mem m more || Front.is_open at) && List.length more < 50 -> go (m :: more)
        | _ -> raise e) in
   go []
@@ -394,7 +393,7 @@ let load_vm ~project file = with_users ~project @@ fun ~more ->
     let cs = classes shares and steps = steps shares in
     let again = if shares = [] && cs = [] && steps = "" then (fun () -> Front.load_program ~project file)
       else
-        let own = "# snakehead: dynamic\nfrom __future__ import annotations\nfrom importlib import _provide\n" ^ steps ^ Semantic.Given_std.text shares in
+        let own = "# snakehead: mode=python\nfrom __future__ import annotations\nfrom importlib import _provide\n" ^ steps ^ Semantic.Given_std.text shares in
         let load = with_made ~project ~view file (fun adapters -> own ^ derivable adapters) in
         fun () -> with_adapters cs load in
     fun () ->

@@ -1,7 +1,7 @@
 """Methods whose parameters, defaults and results differ from the overridden one's."""
 
 
-# snakehead: dynamic
+# snakehead: mode=python
 class Base:
     def f(self, x):
         return 1

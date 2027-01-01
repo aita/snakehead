@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """math for dynamic code: prod and sumprod, of numbers of any types (compiler/ocaml/src/syntax/twins.ml).
 
 sumprod is CPython 3.14's Modules/mathmodule.c in Python. Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF

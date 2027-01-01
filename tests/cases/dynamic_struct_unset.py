@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A constant that has no value yet, and a function bound again.
 import struct
 D = b"\x01\x00\xfe\xff"

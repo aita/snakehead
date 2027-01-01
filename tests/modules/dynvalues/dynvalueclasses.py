@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A typed module's value classes in dynamic code: held, read, made, compared, copied, given back to typed code
 import copy
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A function that gives a value on some paths and reaches its end on another gives None there."""
 
 

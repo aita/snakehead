@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
 
-HEAD = '''# snakehead: dynamic
+HEAD = '''# snakehead: mode=python
 import math
 
 

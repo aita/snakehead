@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Sets of small ints and strs searched, compared and taken the least of without a call for each element, and those that need one
 
 

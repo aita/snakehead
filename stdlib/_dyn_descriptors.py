@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Descriptors of dynamic code: x = Typed(int) in a class's body, Typed a class with a __get__, a __set__ or a __delete__
 (compiler/ocaml/src/syntax/descriptors.ml). The class has a property x, whose functions are these; the object under _snk_descr_x is
 the descriptor, and what an object of the class has of its own by the name x, in its __dict__, is its _snk_cached_x.

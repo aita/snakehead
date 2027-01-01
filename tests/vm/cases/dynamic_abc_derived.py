@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 from collections.abc import MutableMapping, Sequence, Mapping, Set, MutableSequence, Iterator
 import collections.abc as cabc
 import collections

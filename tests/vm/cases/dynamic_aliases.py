@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Lists that reach an Any through an iterator, `is` and id() of tuples, ** with an exponent known when it runs, and
 a generator that returns a value: as CPython has them, whatever types are inferred."""
 

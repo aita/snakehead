@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """cls.x in the class methods of dynamic code: read in the class that `cls` is, and set in a class that none derives from."""
 
 

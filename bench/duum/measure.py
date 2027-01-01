@@ -7,7 +7,7 @@
 duum (https://github.com/hmofet/duum, 3,400 lines of engine and 200 of rasteriser that import only
 struct and math) at a pinned commit, and Freedoom's levels, are fetched into a cache outside the
 repository (bench/fetch.py) and checked by their hashes. Its files are built as they are, byte for byte, with
---dynamic; this directory adds the platform they ask for (uno.py: a file, a clock and keys, no
+--mode=python; this directory adds the platform they ask for (uno.py: a file, a clock and keys, no
 window), the input (script.py) and the program (replay.py).
 
 Every engine first gives a CRC-32 of the picture and one of the game's state for 1200 frames of the input
@@ -88,7 +88,7 @@ def cost(build: fetch.Snakehead, replay: Path, made: Path) -> dict[str, float]:
     seconds = []
     for _ in range(3):
         began = time.perf_counter()
-        run([str(build.exe), "emit", "cpp", str(replay), "--dynamic", "--runtime", str(build.tree / "runtime"), "-o", str(out)])
+        run([str(build.exe), "emit", "cpp", str(replay), "--mode=python", "--runtime", str(build.tree / "runtime"), "-o", str(out)])
         seconds.append(time.perf_counter() - began)
     code = out / "engine.o"
     run(["clang++", "-O2", "-c", "-x", "ir", str(made / "duum.engine.o"), "-o", str(code)])
@@ -127,7 +127,7 @@ def main() -> int:
         elif e in builds:
             out = OUT / e.lower().replace(" ", "-")
             try:
-                run(builds[e].build(replay, out, "--dynamic"))
+                run(builds[e].build(replay, out, "--mode=python"))
                 commands[e] = builds[e].command(replay, out)
                 run([*commands[e], str(wad), "bench", "1"], e)
             except Failed as why:

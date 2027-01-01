@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A NamedTuple class of dynamic code (its own methods, __eq__ and __hash__), as a tuple; a frozen
 # dataclass, whose fields setattr() does not change
 from dataclasses import dataclass

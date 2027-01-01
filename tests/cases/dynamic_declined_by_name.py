@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # NotImplemented as the answer of a special method that is called by its name, and as a value a method compares with
 from typing import Any
 

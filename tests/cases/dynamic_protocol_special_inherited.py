@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """isinstance() with a Protocol that another one's class has the special method of, by deriving from it."""
 from typing import Protocol, runtime_checkable
 

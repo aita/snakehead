@@ -296,7 +296,7 @@ class Program:
         self.out += ["def main():", "    t = 0", *("    " + s for s in made)]
         for f in r.sample(range(len(self.functions)), len(self.functions)) * r.randrange(1, 3):
             self.out.append(f"    t += {self.call(['t'], [], [], f)}")
-        return "\n".join([*(["# snakehead: dynamic"] if self.dynamic else []), *self.out, "    print(t)", "", "", "main()", ""])
+        return "\n".join([*(["# snakehead: mode=python"] if self.dynamic else []), *self.out, "    print(t)", "", "", "main()", ""])
 
 
 def with_top(seed: int) -> str:

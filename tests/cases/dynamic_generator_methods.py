@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """g.throw() and g.close() of a generator in dynamic code, with the value they give, what they raise and its context."""
 
 

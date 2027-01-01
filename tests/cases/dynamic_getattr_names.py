@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # getattr() is the builtin only where nothing nearer binds the name.
 class O:
     x = 1

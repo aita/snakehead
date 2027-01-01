@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A host module with a few hints beside code without any: what the hints type goes into names that
 # hold other things too, and the host learns the engine's class from the calls alone.
 import engine

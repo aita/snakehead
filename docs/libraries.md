@@ -50,9 +50,9 @@ Snakehead does not use what `pip` installed. It compiles source, so:
   paths = ["../venv/lib/python3.14/site-packages"]
   ```
 
-  or in the variable `SNAKEHEADPATH`. `snakehead check` then says what in it is refused. You may also try
-  [`--dynamic`](no-hints.md#dynamic-code) for your own modules, but packages found in `site-packages` keep
-  their typed rules unless they say otherwise.
+  or in the variable `SNAKEHEADPATH`. `snakehead check` then says what in it is refused. A package found in `site-packages` is taken as
+  [dynamic code](no-hints.md#dynamic-code), which does what CPython does. To have one checked as typed code instead, name it in an
+  [`[[overrides]]`](options.md#some-modules-alone) with `mode = "snakehead"`.
 
 ## C and C++ libraries
 

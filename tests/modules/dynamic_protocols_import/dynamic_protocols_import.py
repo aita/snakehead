@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Protocols of another module: isinstance() by name and as values."""
 
 from protos import Goes, HasX

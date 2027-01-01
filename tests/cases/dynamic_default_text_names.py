@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # An object's default text in a module with variables named id, type and hex.
 class C: pass
 c = C()

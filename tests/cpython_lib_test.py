@@ -1978,7 +1978,7 @@ def program(source: str, tree: ast.Module, suite: Suite, module: str, cases: lis
             if kept == 0:   # a class of tests alone: a body
                 cut.discard(n.body[0].lineno)
                 lines[n.body[0].lineno - 1] = " " * n.body[0].col_offset + "pass"
-    out = ["# snakehead: dynamic"] + ([] if re.search(r"(?m)^import unittest$", source) else ["import unittest"])
+    out = ["# snakehead: mode=python"] + ([] if re.search(r"(?m)^import unittest$", source) else ["import unittest"])
     out += ["" if i + 1 in cut else line for i, line in enumerate(lines)]
     out += ["", "", 'if __name__ == "__main__":']
     for i, c in enumerate(cases):

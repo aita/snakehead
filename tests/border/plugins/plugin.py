@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 from dataclasses import dataclass
 from typing import NamedTuple
 class Shape:

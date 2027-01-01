@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # SPDX-License-Identifier: MIT
 """graphlib on random graphs: the orders, the cycles found and the errors, with nodes that are equal and not the same."""
 import graphlib

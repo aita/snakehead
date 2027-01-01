@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Coroutines that a program drives itself: await of objects with __await__, async with
 class Aw:
     def __init__(self, v): self.v = v

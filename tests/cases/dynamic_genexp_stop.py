@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A StopIteration raised inside a generator expression of dynamic code is a RuntimeError."""
 
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """colorsys and random.triangular() give back an int as they got it."""
 import colorsys
 import random

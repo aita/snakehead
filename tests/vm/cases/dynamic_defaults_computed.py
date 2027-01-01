@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Default values computed where the def runs, of dynamic code's parameters with a hint: through
 names, function values and methods."""
 

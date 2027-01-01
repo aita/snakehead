@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Exception classes whose __init__ takes *args and **kwargs: args as BaseException.__new__ and __init__ give them."""
 class E1(ValueError):
     def __init__(self, *args: object, code=None):

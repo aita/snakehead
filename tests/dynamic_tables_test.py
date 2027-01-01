@@ -47,7 +47,7 @@ def with_import(source: str) -> str:
         else:
             break
     lines = source.split("\n")
-    # comments there may be options that the compiler reads before the first statement (# env: ..., # snakehead: dynamic)
+    # comments there may be options that the compiler reads before the first statement (# env: ..., # snakehead: mode=python)
     after = line
     while after < len(lines) and (not lines[after].strip() or lines[after].startswith("#")):
         after += 1
@@ -68,7 +68,7 @@ def check(snakehead: Path, clang: str, pchs: dict[bool, Path], work: Path, file:
     threads = uses_threads(file)
     d.mkdir(parents=True)
     (d / file.name).write_text(with_import(file.read_text(encoding="utf-8")), encoding="utf-8")
-    (d / f"{PROBE}.py").write_text("# snakehead: dynamic\nx = 1\n", encoding="utf-8")
+    (d / f"{PROBE}.py").write_text("# snakehead: mode=python\nx = 1\n", encoding="utf-8")
     env = dict(os.environ, SNAKEHEADPATH=str(file.parent))
     r = subprocess.run([str(snakehead), "emit", "cpp", str(d / file.name), "--cxx-modules=off", "-o", str(d / "cpp")],
                        capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL, env=env)
@@ -89,7 +89,7 @@ def many_classes(snakehead: Path, work: Path) -> str:
     classes = [f"class C{i}:\n    def __init__(self, v: int) -> None:\n        self.v = v\n" for i in range(n)]
     d = work / "many"
     d.mkdir()
-    (d / f"{PROBE}.py").write_text("# snakehead: dynamic\ndef total(xs):\n    print(sum([x.v for x in xs]))\n", encoding="utf-8")
+    (d / f"{PROBE}.py").write_text("# snakehead: mode=python\ndef total(xs):\n    print(sum([x.v for x in xs]))\n", encoding="utf-8")
     (d / "many.py").write_text(f"from {PROBE} import total\n\n\n" + "\n\n".join(classes) + "\n\ntotal(["
                                + ", ".join(f"C{i}({i})" for i in range(n)) + "])\n", encoding="utf-8")
     r = subprocess.run([str(snakehead), "run", "--native", str(d / "many.py"), "--build-dir", str(d / "build")],

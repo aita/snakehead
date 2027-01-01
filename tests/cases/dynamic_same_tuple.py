@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A tuple times 1, a slice that is all of it and a sum with an empty one are the tuple itself, as in CPython."""
 from collections import namedtuple
 

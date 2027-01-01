@@ -45,8 +45,8 @@ let table = [
     takes = [ "vm"; "native"; "k"; "x"; "each-file"; "continue-on-collection-errors"; "shvm" ] @ compiling @ reading };
   { name = "repl"; args = "[FILE [-- ARGS]]"; summary = "the prompt, after FILE has run if one is given"; sources = false;
     about = "Each chunk typed is compiled here and runs on the VM. %reload MODULE loads a changed module again.\n\
-             What is typed is dynamic code (names without a hint take anything), or with --typed a typed module.\n";
-    takes = [ "typed"; "device"; "shvm"; "gc"; "c-libs"; "int"; "dynamic"; "pedantic" ] @ reading
+             What is typed is in python mode (names take anything), or with --mode=snakehead checked as a typed module.\n";
+    takes = [ "device"; "shvm"; "gc"; "c-libs"; "int"; "mode"; "pedantic" ] @ reading
             @ List.map (fun (k : Syntax.Diag.kind) -> k.name ^ "-warnings") Syntax.Diag.kinds };
   { name = "fmt"; args = "FILE..."; summary = "format files in place, as ruff format does"; sources = false;
     about = "--check and --diff change nothing, and exit with 1 where a file would change.\n";
@@ -54,7 +54,7 @@ let table = [
   { name = "annotate"; args = "FILE..."; summary = "write the inferred type hints into the source"; sources = false;
     about = "The record of the hints written is snakehead.hints beside the project file.\n\
              --check and --diff change nothing, and exit with 1 where a file lacks hints.\n";
-    takes = [ "check"; "diff"; "dynamic"; "project"; "config"; "record" ] };
+    takes = [ "check"; "diff"; "mode"; "project"; "config"; "record" ] };
   { name = "stubgen"; args = "[FILE.snkstub ...]"; summary = "write the stubs (.pyi) of a C++ host's API"; sources = false;
     about = "Without files: those of stubs in [host] of snakehead.toml. --check writes nothing, and exits with 1 where a\n\
              stub is out of date.\n";
@@ -134,7 +134,6 @@ let options = [
   ("no-interrupt-checks", "--no-interrupt-checks", "under a host: a running script cannot be interrupted, for what is shipped");
   ("shvm", "--shvm PATH", "the VM to use, which may be another system's for --standalone; default\nSNAKEHEAD_SHVM, or one built once");
   ("device", "--device CMD", "the machine that runs what is typed: a command that speaks shvm --repl's\nprotocol");
-  ("typed", "--typed", "what is typed is checked as a typed module");
   ("k", "-k EXPR", "the tests whose names match (\"cart and not slow\")");
   ("x", "-x", "stop at the first failure");
   ("each-file", "--each-file", "a process for each test file");
@@ -144,7 +143,7 @@ let options = [
   ("int", "--int big|native|64|32", "the size of int: Python's (big, the default), or so many bits that wrap;\nnative is the target's. Compiled C++ only");
   ("threads", "--threads=racy", "no locks: for a program that synchronises its threads itself");
   ("hash-seed", "--hash-seed N", "the seed of the hashes, 0 to 4294967295, for sets in one order");
-  ("dynamic", "--dynamic[=NAME,...]", "the program's modules, or those named, are dynamic code");
+  ("mode", "--mode=python|snakehead", "what modules are written in that do not say so, nor\nthe project file for them (docs/options.md)");
   ("open-exports", "--open-exports[=NAME,...]", "what loaded modules put in the containers of the registered modules is not\nheld to their hints");
   ("pedantic", "--pedantic[=off]", "code that is likely broken is an error");
   ("cpython-diff-warnings", "--TAG-warnings=error|warn|off", "one kind of warning: " ^ String.concat ", " (List.filteri (fun i _ -> i < 3) Syntax.Diag.tag_names)
@@ -197,7 +196,7 @@ let general () =
   "usage: snakehead COMMAND FILE [options]\n\n"
   ^ rows ~width:12 (List.map (fun c -> (c.name, c.summary)) table)
   ^ "\nsnakehead COMMAND --help says more, with the command's options. Options may also stand in a comment at a\n\
-     file's top (# snakehead: dynamic) or in snakehead.toml: docs/options.md. What follows -- is the program's.\n\
+     file's top (# snakehead: mode=python) or in snakehead.toml: docs/options.md. What follows -- is the program's.\n\
      snakehead --version prints the version; snakehead --help internal the options for work on the compiler.\n"
 
 let of_command c =

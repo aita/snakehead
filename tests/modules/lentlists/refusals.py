@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What a list that typed code holds or changes a copy of refuses, with a TypeError (docs/differences.md,
 corpus_test.KNOWN_STDOUT)."""
 

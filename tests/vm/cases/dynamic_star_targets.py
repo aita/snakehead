@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # Starred targets in dynamic code, and CPython's errors of them
 def f(xs):
     a, *b = xs

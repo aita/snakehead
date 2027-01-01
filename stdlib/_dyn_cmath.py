@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """cmath for dynamic code: its functions take any number, as CPython's (compiler/ocaml/src/syntax/twins.ml).
 
 The docstrings are CPython 3.14's Modules/cmathmodule.c's. Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used

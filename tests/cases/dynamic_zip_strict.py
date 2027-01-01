@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """zip() and map() with strict=True: the ValueError once one is at its end before the others, after the items that all have."""
 
 

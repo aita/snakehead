@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """argparse from dynamic code: the actions, groups, subcommands, help and errors, and values handed to typed code
 (std_argparse_typed.py)."""
 

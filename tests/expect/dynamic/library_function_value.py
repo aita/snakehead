@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # expect: unsupported operand type(s) for +: 'int' and 'str'
 # expect-line: 13
 # expect-cpython: TypeError

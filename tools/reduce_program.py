@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Takes a program down, statement by statement, while CPython and the register VM (--dynamic) print different things and both end well.
+"""Takes a program down, statement by statement, while CPython and the register VM (--mode=python) print different things and both end well.
 
     python tools/reduce_program.py PROGRAM.py OUT.py SNAKEHEAD SHVM
 
@@ -19,7 +19,7 @@ def bad(tree):
     open(out, "w").write(text + "\n")
     a = run([sys.executable, out])
     if not a or a[0]: return False
-    if run([M, "build", "--dynamic", "--vm", out, "-o", out + ".shbc"])[0]: return False
+    if run([M, "build", "--mode=python", "--vm", out, "-o", out + ".shbc"])[0]: return False
     b = run([VM, out + ".shbc"])
     return b is not None and b[0] == 0 and b[1] != a[1]
 tree = ast.parse(open(src).read())

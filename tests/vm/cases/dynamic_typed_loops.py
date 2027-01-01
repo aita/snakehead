@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Loops that are written twice, with typed locals and without (docs/design/dynamic-speed.md, 5): each way out of one, names that it
 # binds first, values that do not fit the types it asks for, and what changes while it runs
 from enum import IntEnum

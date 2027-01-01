@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 class Single:
     _it = None
     def __new__(cls, *args, **kwargs):
