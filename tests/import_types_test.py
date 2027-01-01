@@ -134,7 +134,7 @@ KNOWN = {("collected_beneath_dynamic.py", "argparse"), ("dynamic_enum_flow.py", 
 def types(path: Path, lines: int) -> tuple[bool, list[str]]:
     """What inference says of the first `lines` lines of a program."""
     try:
-        r = subprocess.run([str(SNAKEHEAD), "check", "--report=types", "--dynamic", "--untyped-warnings=off", path.name], capture_output=True, text=True,
+        r = subprocess.run([str(SNAKEHEAD), "check", "--report=types", "--dynamic", '--config=lints.untyped="off"', path.name], capture_output=True, text=True,
                            encoding="utf-8", errors="replace", cwd=path.parent, timeout=300)
     except subprocess.TimeoutExpired:
         return False, ["more than 300 s"]
