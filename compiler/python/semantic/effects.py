@@ -1405,7 +1405,7 @@ class Effects:
                 if own or (op == "ne" and find_method(g, "__ne__") is not None):
                     return self.dunders_raise(cmp_dunders(op), a)
                 return []
-            case TVar() if len(ordered_classes(self.program)) > 0:
+            case TVar() if param_methods(self.program, op):
                 return self.dunders_raise(compare_dunders(op, a), a)
             case _:
                 return []
@@ -2343,6 +2343,15 @@ def key_type(t: Ty) -> Ty | None:
 
 def generated_name(name: str) -> str:
     return "__repr__" if name in ("__str__", "__format__") else name
+
+
+def param_methods(p: Program, op: str) -> bool:
+    """Whether an operator of two values of a type parameter may run a method of a class that is given for it."""
+    if len(ordered_classes(p)) > 0:
+        return True
+    if op not in ("eq", "ne"):
+        return False
+    return any(generated_by(c, "__eq__") is not None or find_method(c, "__eq__") is not None or find_method(c, "__ne__") is not None for c in p.type_arguments)
 
 
 def generated_by(c: Cls, name: str) -> Cls | None:

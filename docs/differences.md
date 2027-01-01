@@ -334,6 +334,9 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - A value that conflicts with a hint is an error in dynamic code too, where CPython checks no hint: a compile error where nothing that the value
   can be fits (`v = "a"`, then `f(v)` of a `def f(n: int)`), also in a `try` with `except TypeError`; else a `TypeError` when it runs. A name
   hinted `Any` is always tested when it runs.
+- In dynamic code a `T | None` given where a hint says `T` is a `TypeError` where it is None (`expected int, got NoneType`), also in a function that
+  would have taken the None. A function given where a hint says `Callable[[T], None]` gives its caller None, whatever it returns; and one held with others
+  whose hints name other classes is another object than the function itself.
 - A hint with no arguments in dynamic code (`def f(xs: list)`) is checked like any other: a tuple given to that
   parameter is an error, where CPython checks no hint. `dict`, `set` and `frozenset` hold an `Any`, so another value
   there is not noticed.

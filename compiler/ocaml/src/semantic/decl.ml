@@ -2193,7 +2193,10 @@ let named_call (m : meth) =
 let by_name (m : meth) =
   named_call m && ((!Class_consts.open_ended && not (Stdmods.in_std_module () && Stdmods.is_std_module m.mcls.cmod)) || List.memq m !loose_methods)
 
-let loosely (bm : meth) (m : meth) = named_call bm && named_call m && (!Class_consts.open_ended || bm.mcls.cmod = m.mcls.cmod)
+(* (not of a generic class, whose objects are no Anys: a bridge, or an error) *)
+let loosely (bm : meth) (m : meth) =
+  let plain (x : meth) = x.mcls.tparams = [] && x.mcls.targs = [] in
+  plain bm && plain m && named_call bm && named_call m && (!Class_consts.open_ended || bm.mcls.cmod = m.mcls.cmod)
 
 (* [bm] and those it overrides itself: each may be the one a call finds *)
 let rec note_loose (bm : meth) =

@@ -151,6 +151,16 @@ for, as that of a name without a hint. So it is where a name with a hint is give
 
 Any other hint keeps its meaning: `x: float` converts an int, and a value of another type that only the run shows is a
 TypeError. A module that compiles as an ordinary one drops none, and in one without the marker each of these is an error.
+
+Some programs run although a type checker refuses their hints. Dynamic code takes them where the value decides:
+
+- a `T | None` given where a hint says `T`, and an object of a class where one says a class below it: tested as the program runs, a `TypeError` where it does not fit;
+- a local without a hint that is a `T` first and a `T | None` later is a `T | None` from the start;
+- a function that returns something, given for a `Callable[[T], None]`: what it returns is dropped;
+- functions whose hints name different classes, held in one field or list: one type, of what those classes derive from, each function with a test of its own class;
+- an attribute or a method of a value of a type parameter without a bound (`self.key.compare_to(key)` of a `class Node[K, V]`), and `==` of two such values: looked up by what the parameter stands for;
+- `class Nodes(Set)` of a `class Set[T]` of the program: the same type parameter, found for each object.
+
 `snakehead check --report=types` names every hint that was dropped, and why.
 
 ## Making them fast
