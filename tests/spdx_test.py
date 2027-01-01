@@ -57,6 +57,7 @@ OTHER = {
     "runtime/native/bz2_notice.inc": "bzip2-1.0.6",
     "runtime/native/lzma_notice.inc": "0BSD",
     "runtime/native/zstd_notice.inc": "BSD-3-Clause AND MIT",
+    "runtime/native/ssl_notice.inc": "Apache-2.0",
 }
 
 LINE = re.compile(r"SPDX-License-Identifier: (.+?)(?: \*\))?$")
