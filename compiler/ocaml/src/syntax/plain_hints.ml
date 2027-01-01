@@ -131,6 +131,8 @@ let with_order (c : A.classdef) loc : A.classdef =
    variable "x"; and by what its imports bind, `if TYPE_CHECKING:`'s too, where each name of such a hint is from. Lifetime: one program *)
 let shown : (string * string, A.expr) Hashtbl.t = Hashtbl.create 16
 let origins : (string * string, string * string) Hashtbl.t = Hashtbl.create 16
+(* ... and the parameters' hints of each function of the module's, for one that typed code has as a value *)
+let shown_params : (string * string, A.expr list) Hashtbl.t = Hashtbl.create 16
 let note_shown (m : A.module_) =
   let file = !Diag.file in
   let note n h = Hashtbl.replace shown (file, n) h in
@@ -145,6 +147,11 @@ let note_shown (m : A.module_) =
       (match f.returns with
        | Some h when not (f.is_async || W.contains_yield f.body) -> note (pre ^ f.fname) h
        | _ -> Hashtbl.remove shown (file, pre ^ f.fname));
+      let a = f.fargs in
+      let hints = List.filter_map (fun (x : A.arg) -> x.annotation) (a.posonlyargs @ a.args) in
+      if pre = "" && a.vararg = None && a.kwarg = None && a.kwonlyargs = [] && f.decorators = [] && List.compare_lengths hints (a.posonlyargs @ a.args) = 0 then
+        Hashtbl.replace shown_params (file, f.fname) hints
+      else Hashtbl.remove shown_params (file, f.fname);
       if pre <> "" then List.iter (own pre) f.body
     | A.ClassDef c -> List.iter (stmt (pre ^ c.cname ^ ".")) c.cbody
     | A.AnnAssign ({ desc = A.Name n; _ }, h, _, _) -> if not (is [ "TypeAlias" ] h) then note (pre ^ n) h

@@ -43,6 +43,17 @@ let type_of (md, file, (h : A.expr)) =
     | t -> Some t
     | exception (Syntax.Diag.Error _ | Failure _ | Not_found) -> None
 
+(* What the hints of a function [f] of dynamic code say that it takes and gives, where they say all of it *)
+let signature (f : func) =
+  match Hashtbl.find_opt mod_files f.fmod with
+  | None -> None
+  | Some file ->
+    match Hashtbl.find_opt Syntax.Plain_hints.shown_params (file, f.name), Hashtbl.find_opt Syntax.Plain_hints.shown (file, f.name) with
+    | Some ps, Some r ->
+      let ts = List.filter_map (fun h -> type_of (f.fmod, file, h)) ps in
+      if List.compare_lengths ts ps <> 0 then None else Option.map (fun r -> (ts, r)) (type_of (f.fmod, file, r))
+    | _ -> None
+
 (* [x] in an Any, for the test. One whose type cannot be in one (a list[int | None]) is an Any in its module from the next load on: the name to
    blame is that of the value there, and the error's place is here *)
 let boxed loc (x : expr) =

@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
-(* What conflicts with a written hint is an error (docs/design/trust-hints.md, 1), in dynamic code too where the value came
-   through a name without a hint: `v = "a"`, then `f(v)` of a `def f(n: int)`.
+(* What dynamic code gives a hint of typed code that no value of it fits: `v = "a"`, then `f(v)` of a typed module's `def f(n: int)`. CPython runs
+   that far too, so it is no error of the build, but the warning always-raises (docs/design/types-and-options.md, 8).
 
    The checker made such a name an Any, whose value is tested where the hint is (Hir.DynTo), and an operation by name
    on an object without a hint (`p.x = v`, `p.m(v)`) is one of dynamic code. This reads the checked program once, as it is, and
@@ -52,9 +52,13 @@ let written_any (x : expr) = match x.e with
     (match String.split_on_char ':' op with [ ("getattr" | "callmethod"); n ] -> Hashtbl.mem written (List.hd (String.split_on_char '/' n)) | _ -> false)
   | _ -> false
 
+(* What was found: the file, the place, the types. Lifetime: [check] *)
+let found : (string * A.loc * string * string) list ref = ref []
+let conflict (x : expr) target got = found := (!Syntax.Diag.file, x.loc, ty_name target, got) :: !found
+
 let refuse (x : expr) target =
   if not (written_any x) then
-    Option.iter (fun got -> Syntax.Diag.error x.loc "expected %s, got %s" (ty_name target) (String.concat " or " (List.map (fun n -> if n = "NoneType" then "None" else n) got)))
+    Option.iter (fun got -> conflict x target (String.concat " or " (List.map (fun n -> if n = "NoneType" then "None" else n) got)))
       (Flow.misfits !cur_mod x.loc target)
 
 (* a value that goes to a hint of type [target] *)
@@ -134,7 +138,7 @@ let stmt ~ret (s : stmt) =
        Option.iter (fun t -> match (t, (bare x).ty) with
            | TInt, TBool | TFloat, (TInt | TBool) -> ()
            | (TInt | TFloat | TBool | TStr), ((TInt | TFloat | TBool | TStr) as got) ->
-             if got <> t then Syntax.Diag.error x.loc "expected %s, got %s" (ty_name t) (ty_name got)
+             if got <> t then conflict x t (ty_name got)
            | _ -> refuse (bare x) t) (Option.join (Hashtbl.find_opt Class_consts.stored_hinted (c, n)))
      | _ -> ())
   | SetField (_, c, f, x) when Types.hinted_field c f -> into f.fty x
@@ -167,7 +171,15 @@ let look (p : program) =
 (* A conflict found is looked for again with the names in doubt (Flow.doubted) before it is one: a test that the flow does not
    read, here or in a caller, may keep the place from running. *)
 let check (p : program) =
-  let file = !Syntax.Diag.file in
-  match look p with
-  | () -> ()
-  | exception Syntax.Diag.Error _ -> Syntax.Diag.file := file; Flow.doubted (fun () -> look p)
+  found := [];
+  look p;
+  if !found <> [] then begin
+    found := [];
+    Flow.doubted (fun () -> look p);
+    let file = !Syntax.Diag.file in
+    List.iter (fun (at, loc, want, got) ->
+        Syntax.Diag.file := at;
+        Syntax.Diag.warn Syntax.Diag.Raises loc ~hint:"the hint is typed code's: give it a value of that type, or widen the hint" "expected %s, got %s: TypeError when it runs (CPython reads no hint and goes on)" want got)
+      (List.sort_uniq compare !found);
+    Syntax.Diag.file := file
+  end

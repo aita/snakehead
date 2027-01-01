@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 **Status: built on the C++ path** (2026-12-26), so for `snakehead test --native` too. On the register VM a typed set is a set of dynamic code anyway, and so is a dict whose keys are no strs and no ints. The words of a
 `dict[str, int]` have no tags there, so:
 
-- **where an `Any` is made of one**, each dict of that type is one of dynamic code in the whole image (`Vmgen.shared_types`); not at the prompt, where it is a `TypeError` that says so;
+- **where an `Any` is made of one, or one of an `Any`** (a dict that a dynamic module's function gives typed code), each dict of that type is one of dynamic code in the whole image (`Vmgen.shared_types`); not at the prompt, where it is a `TypeError` that says so;
 - **in a program that loads modules**, `snakehead test` among them, every dict but a `dict[str, Any]` is one (`Vmgen.shared_dicts`, 0.5): typed code boxes what it puts in and converts what it reads, and there is one object with nothing to
   translate. Once it has crossed, its type says which `dict[K, V]` it is (`HeldDict` in `runtime/vm/vm.cpp`), and an entry of another type is refused as below.
 

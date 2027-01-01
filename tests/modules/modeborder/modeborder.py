@@ -14,6 +14,11 @@ def total(c: Counter) -> int:
     return c.n + count()
 
 
+def summed(d: dict[str, int]) -> int:
+    d["sum"] = sum(d.values())
+    return d["sum"]
+
+
 def main() -> None:
     x: float = loose.scale(1.5)
     print(x + 0.5, loose.scale(3.0, 0.5))
@@ -29,6 +34,9 @@ def main() -> None:
     print(a + 1, b)
     d = loose.table(3)
     print(d["2"] + 1, sorted(d))
+    n = loose.counts(0)
+    n["z"] = 4
+    print(n["a"] + 1, summed(n), n, [k * v for k, v in n.items()])
     c = Counter(4)
     print(c.add() + 1, c.add(3), c.n, c.half + 0.25, c.last)
     last = c.last
@@ -39,6 +47,8 @@ def main() -> None:
     t = Twice(1)
     print(t.twice(), t.n, len(t.seen))
     print(loose.LIMIT + 1, loose.name)
+    take = [loose.first, lambda xs: 9]
+    print([f([5, 6]) for f in take], sorted(["b c", "a"], key=loose.words))
 
 
 main()

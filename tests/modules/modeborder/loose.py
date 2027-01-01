@@ -42,6 +42,14 @@ def table(n: int) -> dict[str, int]:
     return {str(i): i for i in range(n)}
 
 
+def counts(k: int) -> dict[str, int]:
+    """(one that is not ints alone in every call)"""
+    d = {"a": 1}
+    if k:
+        d["b"] = None
+    return d
+
+
 def free(x):
     return x
 

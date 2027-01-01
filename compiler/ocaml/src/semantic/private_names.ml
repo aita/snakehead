@@ -271,11 +271,11 @@ let names = [
     "_queue _ready"));
   (("random", "Random"),
    ("_bytes_of_bits _choice_of_range _choices_of_range _index_below _init_by_array _next _sample_indices _start _step_below \
-     _weighted",
+     _triangular _weighted",
     "_index _state"));
   (("random", "_Shared"),
    ("_bytes_of_bits _choice_of_range _choices_of_range _index_below _init_by_array _next _randbelow _sample_indices _start \
-     _step_below _weighted",
+     _step_below _triangular _weighted",
     "_index _state"));
   (("re", "Match"),
    ("_expand _from _index _mark _part _several _to _whole",
@@ -336,9 +336,6 @@ let names = [
   (("subprocess", "Popen"),
    ("_all_at_once _close_in _exchange _execute _expired _failed _leave _simple _wait_politely",
     "_err _errs _in _input_offset _out _outs _record"));
-  (("subprocess", "TimeoutExpired"),
-   ("",
-    "_seconds"));
   (("subprocess", "_snk_class_Popen_bytes"),
    ("_all_at_once _close_in _exchange _execute _expired _failed _leave _simple _wait_politely",
     "_err _errs _in _input_offset _out _outs _record"));

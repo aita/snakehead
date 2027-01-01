@@ -1,4 +1,4 @@
-# differs: typed dynamic
+# same
 # TimeoutExpired.timeout is a float, without a warning
 import subprocess, sys
 try:

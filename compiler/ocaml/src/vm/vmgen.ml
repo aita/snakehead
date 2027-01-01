@@ -5532,6 +5532,8 @@ let dicts_shared (p : program) =
     | _ -> () in
   let body b = List.iter (iter_expr (fun x -> match x.e with
       | Call (Builtin { bk = Dyn "reflist"; _ }, [ y ], _) -> inside y.ty
+      (* (one of dynamic code that typed code takes) *)
+      | Call (Builtin { bk = DynTo (t, _); _ }, _, _) -> inside t
       | _ -> ())) (block_exprs b) in
   List.iter (fun (f : func) -> body f.body) (program_funcs p);
   List.iter (fun (m : module_) -> Option.iter (fun (f : func) -> body f.body) m.main) p.modules;

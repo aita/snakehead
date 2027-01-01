@@ -482,6 +482,7 @@ PROGRAMS += [
     ("dynnesteddict", "tests/modules/dynnesteddict/dynnesteddict.py", "tests/modules/dynnesteddict/dynnesteddict.py", []),
     ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),
     ("typevars", "tests/modules/typevars/typevars.py", "tests/modules/typevars/typevars.py", []),
+    ("std_numbers", "tests/modules/std_numbers/std_numbers.py", "tests/modules/std_numbers/std_numbers.py", []),
     ("modeborder", "tests/modules/modeborder/modeborder.py", "tests/modules/modeborder/modeborder.py", []),
     ("modeborder_refused", "tests/modules/modeborder/refused.py", "tests/modules/modeborder/refused.py", []),
     ("dyntop", "tests/modules/dyntop/dyntop.py", "tests/modules/dyntop/dyntop.py", []),
