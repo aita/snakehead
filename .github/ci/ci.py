@@ -449,6 +449,7 @@ JOBS = [
         py("tests/corpus_test.py", "--cc", "clang", "--threads", sharded=True),
         py("tests/corpus_test.py", "--cc", "clang", "--only", "std_", sharded=True),
     ], 2),
+    Job("probe-macos", BY_HAND, APPLE, [py("tests/probe_cmath.py")]),
     Job("stubgen-macos", BY_HAND, APPLE, [py("tests/stubgen_test.py", "--hosts")]),   # (of `macos`, for a change of stubgen)
     # Windows with the image's clang: a release links by lld-link's ThinLTO, which no other job does
     Job("clang-windows", NIGHT, MSVC, [py("tests/release_link_test.py")]),
