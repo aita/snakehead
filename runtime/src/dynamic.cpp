@@ -1985,6 +1985,35 @@ struct nested_count {
 };
 #endif
 
+// The frames of this file's largest functions, on WebAssembly: 3 to 7 KB of the JavaScript stack each in the dev profile, where
+// the recursion limit reckons with 2.5 KB an activation (errors.hpp, default_depth_limit). So such a frame counts as `n`
+// activations more, and a recursion through it ends in RecursionError, not in V8's RangeError. Elsewhere the stack is measured.
+#if defined(__EMSCRIPTEN__)
+class LargeFrame {
+public:
+    explicit LargeFrame(std::int32_t n) : c_(ctx()), in_(n == 0 || c_.depth_left >= n), n_(in_ ? n : 0)
+    {
+        c_.depth_left -= n_;
+        if (!in_) [[unlikely]]
+            raise_recursion();
+    }
+    ~LargeFrame() { c_.depth_left += n_; }
+    LargeFrame(const LargeFrame&) = delete;
+    LargeFrame& operator=(const LargeFrame&) = delete;
+    bool in() const { return in_; }
+
+private:
+    Context& c_;
+    bool in_;
+    std::int32_t n_;
+};
+#else
+struct LargeFrame {
+    explicit LargeFrame(std::int32_t) {}
+    static constexpr bool in() { return true; }
+};
+#endif
+
 // -- the classes of dynamic code (dynamic.hpp's ClassTable) --
 
 // the tables register_class filed, before main() runs: one for each plain class of a program with
@@ -2881,6 +2910,10 @@ bool asked_getattr(const Any& v, std::string_view name, Any& out)
 {
     if (!has_table(v) || !has_method(v, "__getattr__"_site))
         return false;
+    // (a __getattr__ that reads what the object lacks again asks itself: the frames of a read of an attribute, large in the dev profile)
+    const LargeFrame frame(1);
+    if (!frame.in())
+        return true;
     const Any asked = of_str(str(name));
     return dunder(v, "__getattr__"_site, &asked, 1, out);
 }
@@ -6213,35 +6246,6 @@ Any unpack(const Any& v, std::int64_t n, std::int64_t after = -1)
 
 // key(x) for sorted(), min(), max(), list.sort(): x itself without a key
 Any key_of(const Any& key, const Any& x) { return key.is_none() ? x : call_value(key, "", &x, 1); }
-
-// The frames of this file's largest functions, on WebAssembly: 3 to 7 KB of the JavaScript stack each in the dev profile, where
-// the recursion limit reckons with 2.5 KB an activation (errors.hpp, default_depth_limit). So such a frame counts as `n`
-// activations more, and a recursion through it ends in RecursionError, not in V8's RangeError. Elsewhere the stack is measured.
-#if defined(__EMSCRIPTEN__)
-class LargeFrame {
-public:
-    explicit LargeFrame(std::int32_t n) : c_(ctx()), in_(n == 0 || c_.depth_left >= n), n_(in_ ? n : 0)
-    {
-        c_.depth_left -= n_;
-        if (!in_) [[unlikely]]
-            raise_recursion();
-    }
-    ~LargeFrame() { c_.depth_left += n_; }
-    LargeFrame(const LargeFrame&) = delete;
-    LargeFrame& operator=(const LargeFrame&) = delete;
-    bool in() const { return in_; }
-
-private:
-    Context& c_;
-    bool in_;
-    std::int32_t n_;
-};
-#else
-struct LargeFrame {
-    explicit LargeFrame(std::int32_t) {}
-    static constexpr bool in() { return true; }
-};
-#endif
 
 // ... of ints, of strs or of floats alone (listsort.hpp)
 bool sort_plain(const list<Any>& keys, std::vector<std::int64_t>& places)

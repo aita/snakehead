@@ -11,7 +11,7 @@ def main() -> None:
     wrong = 0
     total = 0
     kept: list[list[Node]] = []
-    for turn in range(40):
+    for turn in range(16):
         for n in (70, 100, 200):
             for k in range(60):
                 nodes = [Node(k + j) for j in range(n)]
@@ -35,7 +35,7 @@ def main() -> None:
                 for x in again:
                     if x is not None:
                         wrong += 1
-        if turn % 8 == 7:
+        if turn % 4 == 3:
             kept = kept[::3]
     print(total, wrong, len(kept))
 

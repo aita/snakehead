@@ -31,6 +31,8 @@ struct Box : Object {
     static const py::Descriptor descriptor;
     SNK_FIELD(Any) v{};
     list<Any> items = py::unfilled<list<Any>>();
+    virtual void snk_h_vtable_() const {}  
+            // (the header after the vtable pointer, in the classes below as here)
 
     // L10: def __init__(self, v):
     SNK_SMALL void init_(Any v);

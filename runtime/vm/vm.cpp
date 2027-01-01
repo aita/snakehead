@@ -5012,7 +5012,7 @@ inline bool dyn_fast(snakehead::dyn::Op op, const Word* x, Word* out)
         if (anyw::is_float(a) && anyw::is_float(x[1])) {
             const double base = any_float(a);
             if (base > 0.0)
-                if (const double r = std::pow(base, any_float(x[1])); std::isfinite(r)) {
+                if (const double r = snakehead::library_pow(base, any_float(x[1])); std::isfinite(r)) {
                     *out = box_float(r);
                     return true;
                 }

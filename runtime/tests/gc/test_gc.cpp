@@ -689,7 +689,8 @@ void drop_many() noexcept
         Dropped *d = make<Dropped>();
         d->held = make<Node>();
     }
-    for (std::size_t i = 0; i < 70000; ++i)
+    /* (more than 8 MiB, which a small heap waits for before a mark) */
+    for (std::size_t i = 0; i < 300000; ++i)
         (void)make<Node>();
 }
 

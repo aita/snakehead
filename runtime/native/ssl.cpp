@@ -1243,4 +1243,14 @@ Any system_certificates([[maybe_unused]] const bytes& name)
     return reply(Outcome{}, all);
 }
 
+#if defined(SNAKEHEAD_NATIVE_INSIDE)
+// the library is in the program (a static library): so is its licence
+namespace {
+const bool noted = (add_third_party_notices(
+#include "ssl_notice.inc"
+                        ),
+                    true);
+}
+#endif
+
 }  // namespace snakehead::ssl
