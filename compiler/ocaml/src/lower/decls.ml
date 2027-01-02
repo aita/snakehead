@@ -1691,16 +1691,18 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
      descriptor, which points to it *)
   let table = Reflect_tables.class_decls c in
   let members_arg = Reflect_tables.members_arg c in
-  (* a table that names a class defined after this one (a field's type) needs it whole: this class's
-     table and descriptor come after all the classes then *)
+  (* a table that names a class defined after this one (a field's type), or a property's getter that gives an object of one,
+     needs it whole: this class's table and descriptor come after all the classes then *)
   let after_all =
     let rec later = function
-      | IClass k :: rest when k == c -> List.filter_map (function IClass k -> Some ("&" ^ cls_name k ^ "::descriptor") | _ -> None) rest
+      | IClass k :: rest when k == c -> List.filter_map (function IClass k -> Some k | _ -> None) rest
       | _ :: rest -> later rest
       | [] -> [] in
     table <> [] && head = ""
-    && (let names = later m.items in
-        List.exists (function C.DText t -> List.exists (fun n -> Cppgen.Split.contains t n) names | _ -> false) table) in
+    && (let after = later m.items in
+        let names = List.map (fun k -> "&" ^ cls_name k ^ "::descriptor") after in
+        List.exists (function C.DText t -> List.exists (fun n -> Cppgen.Split.contains t n) names | _ -> false) table
+        || List.exists (fun (me : meth) -> is_user_property me && List.exists (fun (k : cls) -> List.memq k after) (classes_in_ty [] me.msig.ret)) c.methods) in
   let struct_ = C.DStruct (comment, head ^ cls_name c, base, members, Some (def_id m c.cloc)) in
   let described =
    table

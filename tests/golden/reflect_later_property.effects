@@ -1,0 +1,12 @@
+Number.__init__: noraise; noalloc
+Four.six: noraise; may allocate: line 16 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Four.maybe: noraise; may allocate: line 20 allocates a Six object (it escapes: returned at line 20)
+Four.span: noraise; may allocate: line 24 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Four.all: noraise; may allocate: line 28 allocates a list
+Four.count: noraise; noalloc
+Span.four: noraise; may allocate: line 42 allocates a Four object (it escapes: returned at line 42)
+Six.four: noraise; may allocate: line 48 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Six.next: noraise; may allocate: line 52 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+number: may raise AttributeError, TypeError, OverflowError; may allocate: line 56 reflects on an object by name, which may allocate
+$init: may raise AttributeError, TypeError, OverflowError; may allocate: line 64 allocates a Four object (it escapes: stored in a module variable at line 64)
+$start: may raise AttributeError, TypeError, OverflowError; may allocate: line 64 calls $init, which allocates a Four object (it escapes: stored in a module variable at line 64) (line 64)
