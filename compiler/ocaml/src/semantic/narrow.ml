@@ -676,6 +676,17 @@ let read_as_subclass (x : expr) (i, c, d) = mk (NarrowedAs (mk (UnionGet (x, i))
 (* An Any narrowed to [t] by isinstance, read as a [t]. *)
 let any_get (x : expr) t = Builtin_facts.call_ (AnyGet t) t x.loc [ x ] [ 0 ]
 
+(* Whether only is_type() tells the type, a container with the types of its items or an instance of a generic class: isinstance() names none *)
+let asked_by_type = function
+  | TList t | TTupleOf t -> t <> TAny
+  | TDict (k, v) -> not (k = TStr && v = TAny)
+  | TSet _ | TFrozenSet _ | TTuple _ -> true
+  | TClass c -> c.targs <> []
+  | _ -> false
+(* The local that has the value of an Any local as the type that is_type(x, T) found (Check.is_type): what the variable is read as there, one value
+   that typed code has as an argument, and not a conversion at each read. By the Any's variable and the type. Lifetime: one program *)
+let asked_as : (int * string, var) Hashtbl.t = Hashtbl.create 8
+
 (* A read of local [v]: as what a test narrowed it to. *)
 let rec local_expr fs (v : var) loc = held_read v (local_read fs v loc)
 
@@ -706,6 +717,10 @@ and local_read fs (v : var) loc =
   | TUnion ts, _ ->
     (* narrowed to one member: that member's value *)
     mk (UnionGet (mk (Local v) vty loc, member_index ts ty)) ty loc
+  | TAny, t when asked_by_type t -> (
+    match Hashtbl.find_opt asked_as (v.vid, ty_name t) with
+    | Some a when not shared -> mk (Local a) t loc
+    | _ -> Types.dyn_to loc ~target:t (mk (Local v) TAny loc))   (* (it may be another by now) *)
   | TAny, t when t <> TAny -> any_get (mk (Local v) TAny loc) t
   (* a local in a cell that a nested function assigns (nonlocal), or a module variable a function
      rebinds: a call may have changed it, so
@@ -742,6 +757,7 @@ let narrowed_field fs (x : expr) =
     | Some t, TUnion ts when subclass_of_member ts t <> None -> read_as_subclass x (Option.get (subclass_of_member ts t))
     | Some t, TUnion ts ->
       mk (UnionGet (x, member_index ts t)) t x.loc
+    | Some t, TAny when asked_by_type t -> Types.dyn_to x.loc ~target:t x
     | Some t, TAny when t <> TAny -> any_get x t   (* checked again: a call may have changed the field *)
     | _ -> x)
     | _ -> x in
@@ -919,7 +935,8 @@ let rec narrowings_of fs (c : expr) =
   (* isinstance(x, T) of an Any: a T where it holds; nothing where it does not (still an Any) *)
   (* (dynamic code's dict has keys of any type: it stays an Any, which takes them) *)
   | Call (Builtin { bk = AnyIs (TDict _ | TList _); _ }, _, _) when Types.dynamic_now () -> ([], [])
-  | Call (Builtin { bk = AnyIs t; _ }, [ x ], _) when narrow_key x <> None ->
+  | Call (Builtin { bk = IsType _; _ }, _, _) when Types.dynamic_now () -> ([], [])
+  | Call (Builtin { bk = AnyIs t | IsType t; _ }, [ x ], _) when narrow_key x <> None ->
     let t = match t with TLiteral (t, []) -> t | t -> t in
     ([ (Option.get (narrow_key x), t) ], [])
   | InstanceOf (({ ty = TClass c; _ } as x), d) when d.tparams <> [] && base_key x <> None && all_of c d ->

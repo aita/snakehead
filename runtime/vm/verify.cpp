@@ -2470,7 +2470,13 @@ bool Verifier::step(std::uint32_t ins, std::uint32_t here, std::uint32_t next)
         return true;
     }
     case ANYIS:
+        need(c <= 2, "a test of an unknown kind");
         want_any(b);
+        if (c == 2) {
+            (void)type_of_word(w);
+            write(a, bool_);
+            return true;
+        }
         if ((c & 1) != 0)
             (void)class_ref(w);
         else

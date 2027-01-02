@@ -118,7 +118,8 @@ OP(FORGT)    /* W off: R[A] += R[C]; if R[A] > R[B], pc += off (a range() with a
 /* Any (docs/design/microcontroller.md, 4.4): one word, NaN-boxed (vm.cpp, anyw) */
 OP(BOX)      /* W type: R[A] = R[B], of that static type, as an Any (C 1: a union's member; 2: a list, by reference) */
 OP(ANYIS)    /* W what: R[A] = isinstance(R[B], what) of an Any: C = 0, a type of the table (int,
-                float, bool, str, list, dict); C = 1, a classref */
+                float, bool, str, list, dict); C = 1, a classref; C = 2: whether typed code could be given it as that type
+                (snakehead.types.is_type) */
 OP(UNBOX)    /* W what, W where: R[A] = R[B] (an Any) as what (C bit 0 as ANYIS's), or TypeError
                 ("expected T, got U"); C bit 1: snakehead.narrow()'s text; bit 2: a union's member, a bool an int; where: K[where - 1]
                 names the field read (0: none) */

@@ -773,6 +773,29 @@ let member_kind loc (m : ty) =
   | TFrozenSet _ -> kind 2
   | _ -> type_index loc m
 
+(* The type that is_type(x, T) asks for (ANYIS's third form). Typed code's dicts of dynamic code and its sets are Anys, whose types say nothing
+   of what is in them: here they are a tuple of their kind and the types in them, which no other tuple looks like. *)
+let rec test_type loc (t : ty) =
+  let it f = let d, key = f () in intern !img.types key (fun () -> d) in
+  let tuple is = it (fun () -> (DTuple is, "t" ^ String.concat "," (List.map string_of_int is))) in
+  let rec told t = match t with   (* (whether the type in the table says it all) *)
+    | TList e | TTupleOf e | TOptional e | TMaybe e -> told e
+    | TTuple ts -> List.for_all told ts
+    | TDict _ | TSet _ | TFrozenSet _ | TUnion _ -> false
+    | _ -> true in
+  let t = match t with TVar n -> Option.value (List.assoc_opt n !tsubst) ~default:t | _ -> t in
+  if told t then type_index loc t
+  else match t with
+    | TDict (k, v) -> tuple [ it (fun () -> (DKind 0, "k0")); test_type loc k; test_type loc v ]
+    | TSet e -> tuple [ it (fun () -> (DKind 1, "k1")); test_type loc e ]
+    | TFrozenSet e -> tuple [ it (fun () -> (DKind 2, "k2")); test_type loc e ]
+    | TList e -> let i = test_type loc e in it (fun () -> (DList (i, 0), Printf.sprintf "l%d" i))
+    | TTupleOf e -> let i = test_type loc e in it (fun () -> (DTupleOf i, Printf.sprintf "T%d" i))
+    | TTuple ts -> tuple (List.map (test_type loc) ts)
+    | TOptional e | TMaybe e -> let is = [ test_type loc e; type_index loc TNone ] in it (fun () -> (DUnion is, "U" ^ String.concat "," (List.map string_of_int is)))
+    | TUnion ts -> let is = List.map (test_type loc) ts in it (fun () -> (DUnion is, "U" ^ String.concat "," (List.map string_of_int is)))
+    | t -> type_index loc t
+
 (* The type of a function's parameter, which a call from dynamic code checks its argument against
    (dynamic.inc's dyn_to): of a union every member, where a register holds any Any, and of a
    Protocol its members, which no class of the image's tells *)
@@ -1173,7 +1196,7 @@ let bk_name (b : bkind) =
   | GenOp o -> "the generator's " ^ o | Round -> "round" | RoundDigits _ -> "round(x, n)" | DivMod _ -> "divmod"
   | PowMod -> "pow(b, e, m)" | Hash _ -> "hash" | IterOp o -> "the iterator " ^ o | FrozenSetOf -> "frozenset"
   | RangeLast -> "reversed(range)" | Dyn o -> "the dynamic operation " ^ o | DynTo _ -> "a dynamic value's conversion"
-  | AnyBox -> "an Any's box" | AnyIs _ -> "isinstance of an Any" | AnyGet _ -> "an Any's value" | Narrow _ -> "narrow"
+  | AnyBox -> "an Any's box" | AnyIs _ -> "isinstance of an Any" | IsType _ -> "is_type()" | AnyGet _ -> "an Any's value" | Narrow _ -> "narrow"
   | JobSubmit -> "submit" | JobOp o -> "the job operation " ^ o | ExecutorNew -> "an executor"
   | Reflect (n, _) -> "reflect." ^ n
 
@@ -2885,6 +2908,9 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     let c, w = any_what t in
     let r = expr fc (arg 0) in
     abc fc "ANYIS" d r c; word fc w
+  (* snakehead.types.is_type(x, T): ANYIS's third form (image version 39) *)
+  | IsType (TClass c) -> let r = expr fc (arg 0) in abc fc "ANYIS" d r 1; word fc (classref c)
+  | IsType t -> let r = expr fc (arg 0) in abc fc "ANYIS" d r 2; word fc (test_type loc t)
   | AnyGet t ->
     let c, w = any_what t in
     let x = arg 0 in
@@ -5462,7 +5488,7 @@ let write_image ?exports ~entry () =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 38;
+  u16 b 39;
   u16 b (match exports with None -> 0 | Some _ -> if !verified then 1 else 2);   (* (1 a module's, 2 a program's with its table of modules) *)
   let consts = items im.consts in
   u32 b (List.length consts);

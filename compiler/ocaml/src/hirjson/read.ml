@@ -541,6 +541,7 @@ and bkind r j =
       | "any_box" -> AnyBox
       | "any_is" -> AnyIs (of_ ())
       | "any_get" -> AnyGet (of_ ())
+      | "is_type" -> IsType (of_ ())
       | "narrow" -> Narrow (of_ ())
       | "job_submit" -> JobSubmit
       | "job_op" -> JobOp (name ())

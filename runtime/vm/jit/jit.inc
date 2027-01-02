@@ -668,7 +668,7 @@ JH(h_more)
         break;
     }
     case TRUTH: v = wi(truth(R[b], im, ip[1])); break;
-    case ANYIS: v = wi(any_isinstance(R[b], im, (c & 1) != 0, ip[1]) ? 1 : 0); break;
+    case ANYIS: v = wi((c == 2 ? is_type(R[b], im, ip[1]) : any_isinstance(R[b], im, (c & 1) != 0, ip[1])) ? 1 : 0); break;
     case FUNC: {
         const Func* f = im->funcrefs[ip[1]];
         if (c == 0 && b == 1) {
@@ -2624,6 +2624,10 @@ void Compiler::instruction(std::uint32_t pc)
         break;
     }
     case ANYIS: {
+        if (c == 2) {
+            helper(pc, &h_more, a);
+            break;
+        }
         const bool cls = (c & 1) != 0, t = now.in_t(b);
         const TypeTag tag = cls ? T_CLASS : im->types[w].tag;
         if (cls || tag == T_LIST || tag == T_DICT) {

@@ -92,6 +92,10 @@ module Hidden = struct
   (* `made k x` in a tree: x as the k-th of made_types has it (Check.made_as) *)
   let made = h "made"
 
+  (* an Any local as the type that is_type(x, T) found it to be (Narrow.asked_as): read only where the answer was True, which assigned it *)
+  let asked (loc : A.loc) = h (Printf.sprintf "asked_as_%d_%d" loc.line loc.col)
+  let is_asked name = String.starts_with ~prefix:(h "asked_as_") name
+
   (* the list (set, dict, answer) a comprehension builds *)
   let comp (loc : A.loc) = h (Printf.sprintf "comp_%d_%d" loc.line loc.col)
 

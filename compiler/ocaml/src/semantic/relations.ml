@@ -1413,7 +1413,7 @@ and call fn (x : expr) c (xs : expr list) order any : value =
       match b with
       | { cs = []; k } when k <> 0 -> let q = one A.FloorDiv in Tup [ q; one A.Mod ]
       | _ -> any ())
-    | (AnyBox | AnyIs _ | AnyGet _ | Narrow _), _ -> any ()
+    | (AnyBox | AnyIs _ | IsType _ | AnyGet _ | Narrow _), _ -> any ()
     | _ ->
       touch fn eff ~since:(since ("calls " ^ callee_text c));
       (* a container a pure built-in gives back may be one it was given *)

@@ -1520,6 +1520,8 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
     C.Call (C.Id (if t = TInt then "snakehead::dyn::to_int" else "snakehead::dyn::to_str"), cargs)
   | CForm, AnyIs (TEnum _ as t) -> C.Call (C.Id ("snakehead::dyn::is_enum<" ^ cty t ^ ">"), cargs)
   | CForm, AnyGet (TEnum en as t) -> C.Call (C.Id ("snakehead::dyn::to_enum<" ^ cty t ^ ">"), cargs @ [ C.Id (c_string en.ename) ])
+  | CForm, IsType (TClass c) -> C.Call (C.Id (any_form "snakehead::any_is" (TClass c)), cargs)
+  | CForm, IsType t -> C.Call (C.Id ("snakehead::dyn::is_type<" ^ Dyn_conv.asked t ^ ">"), cargs)
   | CForm, AnyIs t -> C.Call (C.Id (any_form "snakehead::any_is" t), cargs)
   | CForm, AnyGet t -> C.Call (C.Id (any_form "snakehead::unbox" t), cargs @ (match args with [ x ] -> [ field_where x ] | _ -> []))
   (* snakehead.narrow(T, x) (runtime/include/snakehead/any.hpp): by what x is *)

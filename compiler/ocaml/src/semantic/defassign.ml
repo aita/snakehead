@@ -195,6 +195,7 @@ let read_field set loc (f : field) =
 let rec read (set : S.t) (e : expr) =
   match e.e with
   | _ when !quiet -> ()
+  | Local v when Context.Hidden.is_asked v.vname -> ()
   | Local v when !dynamic_fn && v.vglobal = None && not (S.mem v.vid set) ->
     (* (only a local declared as an Any starts unbound: Anys declares it. One of another type has a flag beside it: Unset_locals) *)
     if v.vty = TAny && Types.mixed_now () && not (Types.hinted_var v) then

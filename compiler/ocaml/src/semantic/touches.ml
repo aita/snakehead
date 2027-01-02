@@ -78,7 +78,7 @@ let builtin (b : builtin) (args : expr list) : t =
     | _ -> all)
   | GenOp _ | Dyn _ | DynTo _ | Reflect _ | JobOp _ | JobSubmit | ExecutorNew -> all
   (* boxes and tests of a type; an iterator made runs nothing until it is resumed *)
-  | AnyBox | AnyIs _ | AnyGet _ | Narrow _ | IterOp _ | DictView _ -> none
+  | AnyBox | AnyIs _ | IsType _ | AnyGet _ | Narrow _ | IterOp _ | DictView _ -> none
   | Append -> resized
   | _ ->
     let name = match b.info.bcall with CFunc n | CMethod n -> n | CForm -> "" in

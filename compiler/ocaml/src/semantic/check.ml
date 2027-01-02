@@ -5755,6 +5755,7 @@ and check_call_ fs ?expected loc (f : A.expr) args kws : expr =
     error loc "Future() is not supported: a Future comes from InterpreterPoolExecutor.submit()"
   | A.Name (n, _) when global_of fs n = Some (GTyping "narrow") -> snakehead_narrow fs loc args kws
   | A.Name (n, _) when global_of fs n = Some (GTyping "make") -> snakehead_make fs loc args kws
+  | A.Name (n, _) when global_of fs n = Some (GTyping "is_type") -> snakehead_is_type fs loc args kws
   | A.Name (n, _) when n = made_by "arg" -> (match args with [ t; at; x ] -> made_argument fs loc t at x | _ -> assert false)
   | A.Name (n, _) when n = Hidden.made -> (match args with
       | [ { desc = A.Constant (A.Int k); _ }; x ] -> made_as fs loc (Hashtbl.find made_types (int_of_string k)) x
@@ -6063,6 +6064,115 @@ and only_iterated fs (x : A.expr) =
   Syntax.Diag.warnings := warnings;
   none
 
+(* -- is_type(x, T) and narrow(T, x) of a container's type (docs/types.md, "is_type") -- *)
+
+(* The type that they ask for *)
+and asked_type fs who (t : A.expr) =
+  let ty = as_made_here (fun () -> type_argument fs t) in
+  let refuse why = error t.A.loc "%s takes a container's type with the types of its items, or a generic class's (list[int], dict[str, float], Box[int])%s" who why in
+  (match ty with
+   | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TTupleOf _ -> ()
+   | TClass c when c.targs <> [] && not (is_protocol c) -> ()
+   | TInt | TFloat | TBool | TStr | TBytes | TNone -> refuse (Printf.sprintf ": isinstance(x, %s) asks for a class" (ty_name ty))
+   | TClass c when (c.tparams <> [] || Hashtbl.mem dynamic_mods c.cmod) && dynamic_now () ->
+     refuse (Printf.sprintf ": the objects of %s, a class of python mode, do not have its types" c.cname)
+   | TClass c when not (is_protocol c || is_typeddict c) -> refuse (Printf.sprintf ": isinstance(x, %s) asks for a class" c.cname)
+   | _ -> refuse (Printf.sprintf ", and no %s, which no value is asked for" (ty_name ty)));
+  ty
+
+(* x as the Any that is asked. Of a container that dynamic code made, whose type inference found, that type is not what the program knows of it
+   (an empty one is one of any type yet): the name that holds it is one of Anys then, in the next run *)
+and asked_value fs who (x : expr) =
+  if x.ty <> TAny && (dynamic_now () || Hashtbl.mem marked_mods !cur_mod) && not (hinted_value x) && copied x.ty then
+    error x.loc "%s of a %s whose type is found by inference asks what it holds as the program runs" who (ty_name x.ty);
+  ignore fs;
+  if x.ty = TAny then x else to_any x.loc x
+
+and is_deque (c : cls) = (generic_of c).cname = "deque" && Stdmods.is_std_module (generic_of c).cmod
+
+and snakehead_is_type fs loc args kws =
+  if kws <> [] then error loc "is_type() takes no keyword arguments";
+  let a, t = match args with [ a; t ] -> (a, t) | _ -> error loc "is_type() takes a value and a type" in
+  let ty = asked_type fs "is_type()" t in
+  let x = check_expr fs a in
+  (* an Any narrowed already: its box *)
+  let x = match x.e with Call (Builtin { bk = AnyGet _; _ }, [ y ], _) -> y | _ -> x in
+  let asked (x : expr) = call_builtin (IsType ty) TBool loc [ x ] in
+  match ty, x.ty with
+  | TClass c, _ when is_deque c && (x.ty = TAny || dynamic_now ()) -> error t.A.loc "is_type() with a deque is not supported yet: ask isinstance(x, deque) and is_type(list(x), list[...])"
+  | _ when dynamic_now () || Hashtbl.mem marked_mods !cur_mod -> asked (asked_value fs "is_type()" x)
+  | _, TAny -> (
+    (* (what the variable is read as where the answer is True: Narrow.asked_as) *)
+    match x.e with
+    | Local v when dyn_reads_as ty && not (Hashtbl.mem shared_vars v.vid) ->
+      let set_as = match Hashtbl.find_opt Narrow.asked_as (v.vid, ty_name ty) with
+        | Some w when Hashtbl.mem fs.vars w.vname -> mk_stmt (Assign (w, dyn_to loc ~target:ty x)) loc
+        | _ ->
+          let w = new_var (Hidden.asked loc) ty in
+          Hashtbl.replace fs.local_names w.vname (); Hashtbl.replace fs.vars w.vname w;
+          let s = mk_stmt (Assign (w, dyn_to loc ~target:ty x)) loc in
+          Hashtbl.replace Narrow.asked_as (v.vid, ty_name ty) w;
+          s in
+      let test = asked x in
+      let answer, ask = hold_hidden fs loc "asked" loc test in
+      let c = mk (Comp ([ ask; mk_stmt (If (mk (Local answer) TBool loc, [ set_as ], [])) loc ], answer)) TBool loc in
+      Narrow.told_by := (c, test) :: !Narrow.told_by;
+      c
+    | _ -> asked x)
+  | _, TList TAny when (match ty with TList t -> t <> TAny | _ -> false) -> asked (to_any loc x)
+  | _, TUnion ts when List.exists (equal_ty ty) ts -> mk (IsInstance (x, member_index ts ty)) TBool loc
+  | _, TOptional u when equal_ty ty u -> mk (IsNone (x, false)) TBool loc
+  | _, from when equal_ty ty from ->
+    (match a.desc with
+     | A.Name _ -> mk (Bool true) TBool loc
+     | _ -> let _, s = hold_hidden fs loc "asked" loc x in
+       let yes, last = hold_hidden fs loc "answer" loc (mk (Bool true) TBool loc) in
+       mk (Comp ([ s; last ], yes)) TBool loc)
+  | _, from ->
+    let rec open_ = function
+      | TAny -> true
+      | TList t | TSet t | TFrozenSet t | TTupleOf t | TOptional t | TMaybe t -> open_ t
+      | TDict (k, v) -> open_ k || open_ v
+      | TTuple ts | TUnion ts -> List.exists open_ ts
+      | _ -> false in
+    if open_ from || (match ty, from with TTupleOf _, _ | _, (TTupleOf _ | TClass _) -> same_container ty from | _ -> false) then
+      error loc "is_type(x, %s) of a %s is not supported yet" (ty_name ty) (ty_name from)
+    else error loc "is_type(x, %s) of a %s is always False: no %s is one" (ty_name ty) (ty_name from) (ty_name from)
+
+(* narrow(list[int], x): x itself, or TypeError where is_type says that it is none. What typed code has then is what an argument of that type is *)
+and narrow_container fs loc (t : A.expr) (a : A.expr) =
+  let ty = asked_type fs "narrow()" t in
+  let x = check_expr fs a in
+  let x = match x.e with Call (Builtin { bk = AnyGet _; _ }, [ y ], _) -> y | _ -> x in
+  let tested_by test (x : expr) =
+    let v, s = hold_hidden fs loc "narrowed" loc x in
+    let it = mk (Local v) v.vty loc in
+    let name, named = hold_hidden fs loc "named" loc (if x.ty = TAny then dyn "builtin:typename" TStr loc [ it ] else union_type_name fs loc it) in
+    let text = A.mk (A.JoinedStr [ A.mk (A.Constant (A.Str (Printf.sprintf "expected %s, got " (ty_name ty)))) loc;
+                                   A.mk (A.FormattedValue (a_name name.vname loc, -1, None)) loc ]) loc in
+    let wrong = check_stmt fs { A.s = A.Raise (Some (a_call (Hidden.builtin "TypeError") [ text ] loc), None); sloc = loc } in
+    (it, [ s; mk_stmt (If (mk (Not (test it)) TBool loc, named :: wrong, [])) loc ]) in
+  let tested = tested_by (fun it -> call_builtin (IsType ty) TBool loc [ it ]) in
+  match ty, x.ty with
+  | TClass c, _ when is_deque c && (x.ty = TAny || dynamic_now ()) -> error t.A.loc "narrow() with a deque is not supported yet"
+  | _ when dynamic_now () || Hashtbl.mem marked_mods !cur_mod ->
+    let it, test = tested (asked_value fs "narrow()" x) in
+    let r, last = hold_hidden fs loc "same" loc it in
+    mk (Comp (test @ [ last ], r)) TAny loc
+  | _, TAny | _, TList TAny when (match ty with TList TAny -> x.ty = TAny | _ -> true) ->
+    if not (dyn_reads_as ty) then error t.A.loc "narrow() of an Any with %s is not supported yet" (ty_name ty);
+    let it, test = tested (to_any loc x) in
+    let r, last = hold_hidden fs loc "same" loc (dyn_to loc ~target:ty it) in
+    mk (Comp (test @ [ last ], r)) ty loc
+  | _, TUnion ts when List.exists (equal_ty ty) ts ->
+    let k = member_index ts ty in
+    let it, test = tested_by (fun it -> mk (IsInstance (it, k)) TBool loc) x in
+    let r, last = hold_hidden fs loc "same" loc (mk (UnionGet (it, k)) ty loc) in
+    mk (Comp (test @ [ last ], r)) ty loc
+  | _, from when equal_ty ty from -> x
+  | _, TOptional u when equal_ty ty u -> error loc "narrow() of a %s with %s is not supported yet: test `is not None`" (ty_name x.ty) (ty_name ty)
+  | _, from -> error loc "narrow(%s, x) of a %s always raises TypeError (it is never one)" (ty_name ty) (ty_name from)
+
 (* ... of an Any [v], which is tested as the program runs: of a union the containers are told by their kind, the numbers by what it has of them *)
 and made_of_any fs loc ty (v : expr) =
   let members = match ty with TUnion ts -> ts | TOptional t | TMaybe t -> [ t; TNone ] | _ -> [] in
@@ -6097,9 +6207,12 @@ and made_of_any fs loc ty (v : expr) =
 and snakehead_narrow fs loc args kws =
   if kws <> [] then error loc "narrow() takes no keyword arguments";
   let t, a = match args with [ t; a ] -> (t, a) | _ -> error loc "narrow() takes a class and a value" in
+  match t.A.desc with
+  | A.Subscript _ -> narrow_container fs loc t a
+  | _ ->
   let n = match t.A.desc with
     | A.Name (n, _) -> n
-    | _ -> error t.A.loc "narrow() takes one class by its name (not a union, a tuple of classes or a subscripted type)" in
+    | _ -> error t.A.loc "narrow() takes one class by its name, or a container's type (not a union or a tuple of classes)" in
   let x = check_expr fs a in
   (* an Any narrowed already: its box *)
   let x = match x.e with Call (Builtin { bk = AnyGet _; _ }, [ y ], _) -> y | _ -> x in
@@ -19062,7 +19175,7 @@ let import_names menv modname (names : A.alias list) =
         | ("collections.abc" | "typing"), ("Iterable" | "Sequence" | "Mapping") -> true   (* (a parameter's: Syntax.Read_params) *)
         | "_collections_abc", ("dict_keys" | "dict_values" | "dict_items") when Stdmods.in_std_module () -> true
         (* (what stands in annotations; `from snakehead import` gives the same) *)
-        | "snakehead.types", n -> n = "Ordered" || n = "Numeric" || n = "narrow" || n = "make" || fixed_of_name n <> None
+        | "snakehead.types", n -> n = "Ordered" || n = "Numeric" || n = "narrow" || n = "make" || n = "is_type" || fixed_of_name n <> None
         | "snakehead.runtime", n -> n = "third_party_notices"
         | "snakehead.pragma", ("noalloc" | "noraise") -> true
         | "snakehead.pragma", "cpp" when Stdmods.in_std_module () -> true
@@ -19084,7 +19197,7 @@ let import_names menv modname (names : A.alias list) =
           else if modname = "snakehead" then error a.alias_loc "from snakehead import %s: the support package has no %s" a.aname a.aname
           else error a.alias_loc "from snakehead.pragma import %s: the module has no %s (it has noalloc and noraise)" a.aname a.aname
         else if modname = "snakehead.types" && not ok then
-          error a.alias_loc "from snakehead.types import %s: the module has no %s (it has the fixed-width types i8 ... u64, f32, f64, Ordered, Numeric, Closable, Seekable, narrow and make)" a.aname a.aname
+          error a.alias_loc "from snakehead.types import %s: the module has no %s (it has the fixed-width types i8 ... u64, f32, f64, Ordered, Numeric, Closable, Seekable, narrow, is_type and make)" a.aname a.aname
         else if modname = "snakehead.runtime" && not ok then
           error a.alias_loc "from snakehead.runtime import %s: the module has no %s (it has heap_info, HeapInfo, collect_for and third_party_notices)" a.aname a.aname
         else if not !Stdmods.files_allowed

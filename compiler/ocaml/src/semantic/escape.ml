@@ -191,7 +191,7 @@ let kept_operands (e : expr) : (expr * string) list =
   match e.e with
   | Call (callee, args, _) -> (
     match callee with
-    | Builtin { bk = AnyBox | AnyIs _ | AnyGet _ | Narrow _; _ } -> []   (* the object flows on with the box (gives_back) *)
+    | Builtin { bk = AnyBox | AnyIs _ | IsType _ | AnyGet _ | Narrow _; _ } -> []   (* the object flows on with the box (gives_back) *)
     | Builtin { bk = Contains _; _ } -> those (fun x -> searching_escapes x args) "looked up by a __hash__ or an __eq__ that keeps it" args
     | Builtin { info = { args_escape = ArgsPrinted; _ }; _ } -> those printing_escapes "printed by a __str__ that keeps it" args @ functions args
     | Builtin { info = { args_escape = ArgsStored what; _ }; _ } ->

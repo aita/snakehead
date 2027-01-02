@@ -3711,7 +3711,7 @@ let reset_by_id () =
 
 let reset_generic_tables () =
   Types.protocol_instances := []; Decl.named_protocols := []; Decl.made_of_named := []; Hashtbl.reset Stdmods.left_out; Hashtbl.reset Types.protocols_ready;
-  Narrow.told_by := []; Narrow.told_of := []; Hashtbl.reset Decl.type_is
+  Narrow.told_by := []; Narrow.told_of := []; Hashtbl.reset Narrow.asked_as; Hashtbl.reset Decl.type_is
 
 (* What the file of the standard module [u] knows of its bodies, where the program has the module as the file does *)
 let bodies_known (u : unit_) ~state =

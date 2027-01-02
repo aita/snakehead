@@ -2059,6 +2059,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
    | AnyBox
    | AnyIs _
    | AnyGet _
+   | IsType _
    | Narrow _
    | JobSubmit
    | JobOp _
@@ -2108,6 +2109,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
      | AnyBox
      | AnyIs _
      | AnyGet _
+     | IsType _
      | Narrow _
      | JobSubmit
      | JobOp _
@@ -2470,7 +2472,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     F.Call (F.Func (fidx env (KFlagOf e)), [ v ])
   | (EnumOf e | EnumNamed e), [ _ ] ->
     let ci = enum_index env e in
-    let by_name = match b.bk with EnumNamed _ -> true | (Print _ | Len | ParseInt | ParseIntBase | FloatToInt | Abs | RandomRandom | RandomSeed | ThirdPartyNotices | Append | DictView _ | Contains _ | DictLit | DictMerge | SetLit | DictSet | DelItem | Sorted | StrOf | ReprOf | Ord | Chr | ParseFloat | StrSlice | EnumName | EnumValue | EnumOf _ | EnumAll _ | Runtime | AssertFail | StoreFixed _ | WrapFixed _ | GenOp _ | Round | RoundDigits _ | DivMod _ | PowMod | Hash _ | IterOp _ | FrozenSetOf | RangeLast | AnyBox | AnyIs _ | AnyGet _ | Narrow _ | JobSubmit | JobOp _ | ExecutorNew | ClassObject _ | Reflect _ | Dyn _ | DynTo _) -> false in
+    let by_name = match b.bk with EnumNamed _ -> true | (Print _ | Len | ParseInt | ParseIntBase | FloatToInt | Abs | RandomRandom | RandomSeed | ThirdPartyNotices | Append | DictView _ | Contains _ | DictLit | DictMerge | SetLit | DictSet | DelItem | Sorted | StrOf | ReprOf | Ord | Chr | ParseFloat | StrSlice | EnumName | EnumValue | EnumOf _ | EnumAll _ | Runtime | AssertFail | StoreFixed _ | WrapFixed _ | GenOp _ | Round | RoundDigits _ | DivMod _ | PowMod | Hash _ | IterOp _ | FrozenSetOf | RangeLast | AnyBox | AnyIs _ | IsType _ | AnyGet _ | Narrow _ | JobSubmit | JobOp _ | ExecutorNew | ClassObject _ | Reflect _ | Dyn _ | DynTo _) -> false in
     let v = spill ctx pre (List.hd (vs ())) in
     let r = fresh ctx and it = fresh ctx and k = fresh ctx and l = fresh ctx in
     push pre (F.Assign (r, F.None_));
@@ -2952,7 +2954,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
   | ThirdPartyNotices, [] -> (
     (* the runtime's notices, which a program without hosts' notices returns, as CPython's copy *)
     match !notices_text with Some t -> str t | None -> outside "the built-in notices (no runtime notices given)")
-  | ((RandomRandom | RandomSeed | ThirdPartyNotices | DictView _ | DictSet | StrOf | ReprOf | EnumName | EnumValue | EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _ | PowMod | Hash _ | IterOp _ | FrozenSetOf | AnyBox | AnyIs _ | AnyGet _ | Narrow _ | JobSubmit | JobOp _ | ExecutorNew | Reflect _ | Dyn _ | DynTo _) as k), _ -> outside "the built-in %s" (bk_name { b with bk = k })
+  | ((RandomRandom | RandomSeed | ThirdPartyNotices | DictView _ | DictSet | StrOf | ReprOf | EnumName | EnumValue | EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _ | PowMod | Hash _ | IterOp _ | FrozenSetOf | AnyBox | AnyIs _ | IsType _ | AnyGet _ | Narrow _ | JobSubmit | JobOp _ | ExecutorNew | Reflect _ | Dyn _ | DynTo _) as k), _ -> outside "the built-in %s" (bk_name { b with bk = k })
 
 and bk_name (b : builtin) =
   match b.bk with
@@ -2962,7 +2964,7 @@ and bk_name (b : builtin) =
       | JobSubmit | JobOp _ | ExecutorNew -> "a job" | EnumName | EnumValue | EnumOf _ | EnumNamed _ | EnumAll _ -> "an enum's"
       | StoreFixed _ | WrapFixed _ -> "a fixed-width type's" | RandomRandom | RandomSeed -> "random"
       | ClassObject _ -> "a class as a receiver" | ThirdPartyNotices -> "notices" | DictView v -> "dict view " ^ v | Sorted -> "sorted" | AnyIs _ -> "AnyIs"
-      | Dyn _ | DynTo _ -> "dynamic code" | Narrow _ -> "narrow" | (Print _ | Len | ParseInt | ParseIntBase | FloatToInt | Abs | Append | Contains _ | DictLit | DictMerge | SetLit | DictSet | DelItem | StrOf | ReprOf | Ord | Chr | ParseFloat | StrSlice | AssertFail | Round | RoundDigits _ | DivMod _ | AnyBox | AnyGet _) -> "(other)"
+      | Dyn _ | DynTo _ -> "dynamic code" | IsType _ -> "is_type" | Narrow _ -> "narrow" | (Print _ | Len | ParseInt | ParseIntBase | FloatToInt | Abs | Append | Contains _ | DictLit | DictMerge | SetLit | DictSet | DelItem | StrOf | ReprOf | Ord | Chr | ParseFloat | StrSlice | AssertFail | Round | RoundDigits _ | DivMod _ | AnyBox | AnyGet _) -> "(other)"
 
 (* Whether a function may add to a list (directly or through the functions it calls): a key that
    does so during list.sort is outside the translation, as CPython tells such a change from the

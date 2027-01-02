@@ -29,7 +29,7 @@ let rec expr (x : expr) =
       | Local _ -> not (has_iter x.ty)
       | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | TupleLit _ | ListLit _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _
       | UnionCast _ | UnionGet _ | IsInstance _ | Truth _ | IsNone _ | NotNone _ -> List.for_all expr (children x)
-      | Call (Builtin { bk = Dyn _ | DynTo _ | AnyBox | AnyIs _ | AnyGet _; _ }, _, _) -> false
+      | Call (Builtin { bk = Dyn _ | DynTo _ | AnyBox | AnyIs _ | IsType _ | AnyGet _; _ }, _, _) -> false
       | Call (Builtin b, xs, _) -> b.info.level = Pure && List.for_all expr xs
       (* (stdlib/snakehead_complex.py's not_real, which raises; math's functions) *)
       | Call (Func f, xs, _) -> ((f.fmod = "snakehead_complex" && f.name = "not_real") || f.fmod = "math") && Stdmods.is_std_module f.fmod && List.for_all expr xs

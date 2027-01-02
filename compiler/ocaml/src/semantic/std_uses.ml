@@ -88,7 +88,7 @@ let expression path (x : expr) =
     if List.exists from_any args then Option.iter (whole "its method is given an Any") (class_module_in m.mcls)
   | Call (Ctor (c, _), args, _) -> if List.exists from_any args then Option.iter (whole "it is made of an Any") (class_module_in c)
   | Call (Builtin { bk = AnyBox | Dyn _ | Reflect _; _ }, args, _) -> List.iter boxed args
-  | Call (Builtin { bk = DynTo (t, _) | AnyIs t | AnyGet t | Narrow t; _ }, _, _) -> List.iter (whole "an Any is asked for its class") (named t)
+  | Call (Builtin { bk = DynTo (t, _) | AnyIs t | IsType t | AnyGet t | Narrow t; _ }, _, _) -> List.iter (whole "an Any is asked for its class") (named t)
   | _ -> ()
 
 let check (modules : module_ list) =

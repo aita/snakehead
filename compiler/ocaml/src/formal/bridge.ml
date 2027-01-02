@@ -803,6 +803,7 @@ let builtin_name (b : bkind) =
   | AnyBox
   | AnyIs _
   | AnyGet _
+  | IsType _
   | Narrow _
   | JobSubmit
   | JobOp _

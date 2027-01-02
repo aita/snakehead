@@ -6084,6 +6084,7 @@ bool enum_prim(Word w, bool text, Word* out);
 bool enum_value_read(const snakehead::Any& a, snakehead::Any& out);
 
 // isinstance(w, what) of an Any: a type of the image's table, or (cls) a classref
+bool is_type(Word w, const Image* im, std::uint32_t t);
 bool any_isinstance(Word w, const Image* im, bool cls, std::uint32_t what)
 {
     const AnyKind k = any_kind(w);
@@ -9446,7 +9447,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         }
         VM_CASE(ANYIS) {
             const std::uint32_t what = *ip++;
-            const bool v_ = any_isinstance(R[opB(ins)], im, (opC(ins) & 1) != 0, what);
+            const bool v_ = opC(ins) == 2 ? is_type(R[opB(ins)], im, what) : any_isinstance(R[opB(ins)], im, (opC(ins) & 1) != 0, what);
             VM_RAISED();
             R[a] = wi(v_ ? 1 : 0);
             break;

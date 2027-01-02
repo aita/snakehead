@@ -39,6 +39,21 @@ let rec hint (t : ty) =
   | TTuple ts -> ignore (cty t); "std::tuple<" ^ String.concat ", " (List.map hint ts) ^ ">"
   | _ -> cty t
 let hinted t = hint t <> cty t
+(* The same for is_type(x, T) (dynamic.hpp, Asked), which asks for each part of the type *)
+let rec asked (t : ty) =
+  match t with
+  | TOptional t | TMaybe t -> "snakehead::dyn::Maybe<" ^ asked t ^ ">"
+  | TList e -> "snakehead::list<" ^ asked e ^ ">"
+  | TTupleOf e -> ignore (cty t); "snakehead::tuple_of<" ^ asked e ^ ">"
+  | TDict (k, v) -> "snakehead::dict<" ^ asked k ^ ", " ^ asked v ^ ">"
+  | TSet e -> "snakehead::set<" ^ asked e ^ ">"
+  | TFrozenSet e -> "snakehead::frozenset<" ^ asked e ^ ">"
+  | TTuple [ a; b ] -> ignore (cty t); "std::pair<" ^ asked a ^ ", " ^ asked b ^ ">"
+  | TTuple ts -> ignore (cty t); "std::tuple<" ^ String.concat ", " (List.map asked ts) ^ ">"
+  | TUnion ts -> ignore (cty t); "std::variant<" ^ String.concat ", " (List.map asked ts) ^ ">"
+  | TNone -> "snakehead::NoneType"
+  | TLiteral (b, _) -> asked b
+  | _ -> cty t
 
 (* A field's value that dynamic code gets as it is, an object, or one that no copy tells apart *)
 let rec by_reference (t : ty) =

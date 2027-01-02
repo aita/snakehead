@@ -3032,6 +3032,74 @@ inline bool plain_tuple_to(Word w, const Image* im, const TypeDesc& d, std::uint
     *out = wp(o);
     return true;
 }
+bool is_type(Word w, const Image* im, std::uint32_t t);
+// Whether the list w of Anys' could be given where typed code has one of type t (a T_LIST whose type in the table says it all), which changes nothing
+// of it and raises nothing. For now a list that no typed code holds is asked for its items.
+bool would_take(Word w, const Image* im, std::uint32_t t)
+{
+    if (is_list_object(w.p) && is_typed_ref(w.p) && !ref_part(w.p).loose) {
+        const RefPart& r = ref_part(w.p);
+        return (r.im == im && r.t == t) || type_text(r.im, r.t) == type_text(im, t);
+    }
+    const list<Word> xs = list_at<Word>(dyn_aslist(w).p);
+    for (std::int64_t i = 0; i < xs.size().value(); i++)
+        if (!is_type(xs[Int(i)], im, im->types[t].a))
+            return false;
+    return true;
+}
+// Whether the Any w is a value of type t, as typed code would be given it (snakehead.types.is_type, ANYIS): a bool is no int, an int no float. A dict
+// and a set are tuples of their kind and the types in them there (Vmgen.test_type).
+bool is_type(Word w, const Image* im, std::uint32_t t)
+{
+    const TypeDesc& d = im->types[t];
+    const AnyKind k = any_kind(w);
+    const bool object = k == A_OBJ && w.p != nullptr;
+    const auto all = [&](Word items, std::uint32_t of) {
+        const list<Word> xs = list_at<Word>(items.p);
+        for (std::int64_t i = 0; i < xs.size().value(); i++)
+            if (!is_type(xs[Int(i)], im, of))
+                return false;
+        return true;
+    };
+    const auto whole = [&](auto self, std::uint32_t u) -> bool {   // (whether the type u has neither a dict nor a set in it)
+        const TypeDesc& e = im->types[u];
+        return e.tag != T_KIND && e.tag != T_UNION && (e.tag == T_LIST || e.tag == T_OPT || e.tag == T_TUPOF ? self(self, e.a) : e.tag != T_TUPLE || std::all_of(e.items.begin(), e.items.end(), [&](std::uint32_t m) { return self(self, m); }));
+    };
+    switch (d.tag) {
+    case T_ANY: return d.a == 0 || any_isinstance(w, im, false, t);
+    case T_UNION: return std::any_of(d.items.begin(), d.items.end(), [&](std::uint32_t m) { return is_type(w, im, m); });
+    case T_OPT: return k == A_NONE || is_type(w, im, d.a);
+    case T_INT: return k == A_INT;
+    case T_LIST:
+        if (!object || !(is_list_object(w.p) || foreign_list(w)))
+            return false;
+        if (im->types[d.a].tag == T_ANY && im->types[d.a].a == 0)
+            return true;
+        return whole(whole, d.a) ? would_take(w, im, t) : all(dyn_aslist(w), d.a);
+    case T_TUPLE: {
+        if (!d.items.empty() && im->types[d.items[0]].tag == T_KIND) {
+            if (!any_isinstance(w, im, false, d.items[0]) || !all(dyn_aslist(w), d.items[1]))
+                return false;
+            Word args[1] = {w};
+            return d.items.size() == 2 || all(dyn_aslist(dyn_callmethod(args, 1, "values")), d.items[2]);
+        }
+        if (!object || !is_tuple_object(w.p) || tuple_size(w.p) != static_cast<std::int64_t>(d.items.size()))
+            return false;
+        for (std::size_t i = 0; i < d.items.size(); i++)
+            if (!is_type(fields_of(w.p)[i], im, d.items[i]))
+                return false;
+        return true;
+    }
+    case T_TUPOF:
+        if (!object || !is_tuple_object(w.p))
+            return false;
+        for (std::int64_t i = 0; i < tuple_size(w.p); i++)
+            if (!is_type(fields_of(w.p)[i], im, d.a))
+                return false;
+        return true;
+    default: return any_isinstance(w, im, false, t);
+    }
+}
 Word dyn_convert(Word w, const Image* im, std::uint32_t t, const char* where, Given how)
 {
     if (const std::uint8_t kinds = im->types[t].as_is; kinds != 0)   // (an int, or None, where an `int | None` is expected)

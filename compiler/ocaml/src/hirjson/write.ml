@@ -503,6 +503,7 @@ and bkind w (k : bkind) : json =
   | AnyBox -> node "any_box" []
   | AnyIs t -> of_ "any_is" t
   | AnyGet t -> of_ "any_get" t
+  | IsType t -> of_ "is_type" t
   | Narrow t -> of_ "narrow" t
   | JobSubmit -> node "job_submit" []
   | JobOp n -> op "job_op" n

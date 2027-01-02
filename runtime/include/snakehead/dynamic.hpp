@@ -4036,6 +4036,113 @@ inline constexpr const char* no_spread_args = "argument after * must be an itera
 inline constexpr const char* no_slice_items = "must assign iterable to extended slice";
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void not_container(const Any& a);
 
+// Whether the Any x is of the type H, as typed code would be given it (snakehead.types.is_type), which changes nothing of it and raises nothing: a
+// bool is no int, an int no float. H is a hint's type: list<H>, dict<K, V>, set<H>, frozenset<H>, std::pair, std::tuple, tuple_of<H>,
+// std::variant, Maybe<H>, and else what C++ holds (Dyn_conv.asked).
+list<Any> parts_of(const Any& a, int what);   // (a dict's keys, 0, or its values, 1; a set's elements)
+bool is_frozen_set(const Any& a);
+template <class H>
+struct Asked {
+    using type = H;   // what C++ holds
+    static constexpr bool none = false;
+    static bool of(const Any& x)
+    {
+        if constexpr (std::is_same_v<H, Any>)
+            return true;
+        else if constexpr (std::is_same_v<H, Int>)
+            return x.type() == &int_type;
+        else if constexpr (std::is_same_v<H, double>)
+            return x.type() == &float_type;
+        else if constexpr (std::is_same_v<H, bool>)
+            return x.type() == &bool_type;
+        else {
+            H v{};
+            return item_as<false>(x, v);
+        }
+    }
+};
+template <class H>
+bool is_type(const Any& x) { return Asked<H>::of(x); }
+template <class H>
+bool all_of_type(const list<Any>& xs)
+{
+    for (const Any& x : xs)
+        if (!is_type<H>(x))
+            return false;
+    return true;
+}
+// ... of a list. For now one that no typed code holds is asked for its items
+template <class H>
+bool would_take(const Any& x)
+{
+    using T = typename Asked<H>::type;
+    if (const FieldList* const f = typed_now(x); f != nullptr && !f->loose())
+        return f->kind->type == &ListObject<T>::descriptor && f->kind == &list_kind<Asked<H>::none && std::is_pointer_v<T>, T>;
+    return all_of_type<H>(items_given(x));
+}
+template <class H>
+struct Asked<Maybe<H>> {
+    using type = typename Asked<H>::type;
+    static constexpr bool none = true;
+    static bool of(const Any& x) { return x.is_none() || is_type<H>(x); }
+};
+template <class H>
+struct Asked<list<H>> {
+    using type = list<typename Asked<H>::type>;
+    static constexpr bool none = false;
+    static bool of(const Any& x) { return any_is_list(x) && (std::is_same_v<H, Any> || would_take<H>(x)); }
+};
+template <class K, class V>
+struct Asked<dict<K, V>> {
+    using type = dict<typename Asked<K>::type, typename Asked<V>::type>;
+    static constexpr bool none = false;
+    static bool of(const Any& x) { return any_is_dict(x) && all_of_type<K>(parts_of(x, 0)) && all_of_type<V>(parts_of(x, 1)); }
+};
+template <class H>
+struct Asked<set<H>> {
+    using type = set<typename Asked<H>::type>;
+    static constexpr bool none = false;
+    static bool of(const Any& x) { return x.kind() == Kind::Set && !is_frozen_set(x) && all_of_type<H>(parts_of(x, 0)); }
+};
+template <class H>
+struct Asked<frozenset<H>> {
+    using type = frozenset<typename Asked<H>::type>;
+    static constexpr bool none = false;
+    static bool of(const Any& x) { return is_frozen_set(x) && all_of_type<H>(parts_of(x, 0)); }
+};
+template <class H>
+struct Asked<tuple_of<H>> {
+    using type = tuple_of<typename Asked<H>::type>;
+    static constexpr bool none = false;
+    static bool of(const Any& x) { return is_any_tuple(x) && all_of_type<H>(items_given(x)); }
+};
+template <class... Hs>
+bool items_of_types(const Any& x)
+{
+    if (!is_any_tuple(x))
+        return false;
+    const list<Any> xs = items_given(x);
+    std::int64_t i = 0;
+    return xs.size().value() == static_cast<std::int64_t>(sizeof...(Hs)) && (is_type<Hs>(xs[Int(i++)]) && ...);
+}
+template <class... Hs>
+struct Asked<std::tuple<Hs...>> {
+    using type = std::tuple<typename Asked<Hs>::type...>;
+    static constexpr bool none = false;
+    static bool of(const Any& x) { return items_of_types<Hs...>(x); }
+};
+template <class A, class B>
+struct Asked<std::pair<A, B>> {
+    using type = std::pair<typename Asked<A>::type, typename Asked<B>::type>;
+    static constexpr bool none = false;
+    static bool of(const Any& x) { return items_of_types<A, B>(x); }
+};
+template <class... Hs>
+struct Asked<std::variant<Hs...>> {
+    using type = std::variant<typename Asked<Hs>::type...>;
+    static constexpr bool none = false;
+    static bool of(const Any& x) { return (is_type<Hs>(x) || ...); }
+};
 }  // namespace snakehead::dyn
 
 SNAKEHEAD_EXPORT namespace snakehead {

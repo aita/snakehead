@@ -14040,6 +14040,8 @@ int KeyOf<double>::of(const Any& x, double& out)
         return out = x.float_value(), 1;
     return known(x) ? 0 : -1;
 }
+list<Any> parts_of(const Any& a, int what) { return is_dict(a) ? dict_list(a, what) : list_of(a); }
+bool is_frozen_set(const Any& a) { return is_set(a) && is_frozenset(a); }
 bool dict_given(const Any& a, list<Any>& out)
 {
     if (!is_dict(a))

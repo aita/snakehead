@@ -507,6 +507,9 @@ and bkind =
   | AnyGet of ty
       (** an Any narrowed to T, read as a T: checked again (a TypeError where it holds
           another type: a bool narrowed to int, a field changed since the test) *)
+  | IsType of ty
+      (** snakehead.types.is_type(x, T) of an Any x, T a container with the types of its items or an instance of a generic class:
+          whether x could be given where a T is expected, which changes nothing of it *)
   | Narrow of ty
       (** snakehead.narrow(T, x): x (an Any, an object or a union) as T, its member or subclass, or
           TypeError("expected T, got U") *)

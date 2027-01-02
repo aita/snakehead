@@ -692,7 +692,7 @@ let choose ?(based = true) (p : program) (units : unit_ list) : plan =
       | Builtin { bk; info } -> (
         (match bk with
          | ClassObject c -> alone (here l) "the class itself is a value" c
-         | AnyIs t | AnyGet t | Narrow t | DynTo (t, _) | Hash t | Reflect (_, Some t) -> lose l "it is asked for by its type" t
+         | AnyIs t | IsType t | AnyGet t | Narrow t | DynTo (t, _) | Hash t | Reflect (_, Some t) -> lose l "it is asked for by its type" t
          | _ -> ());
         let args = List.map (fun (y : expr) -> y.ty) xs in
         match (bk, info.bcall, args) with
