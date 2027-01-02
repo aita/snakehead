@@ -68,6 +68,35 @@ let rec decl_names acc (xs : C.stmt list) =
       | C.WithGuard (_, _, _, a, c, _) -> decl_names (decl_names acc a) c
       | _ -> acc) acc xs
 
+(* The names in [s], an expression that was written as text (Dyn_conv.list_text): a temporary among them by its new name; not what a
+   literal says, nor a member *)
+let in_text mapping s =
+  let word c = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c = '_' in
+  if String.for_all word s then s
+  else begin
+    let out = Buffer.create (String.length s) and n = String.length s in
+    let rec go i =
+      if i < n then
+        if s.[i] = '"' || (s.[i] = '\'' && (i = 0 || not (word s.[i - 1]))) then begin
+          let q = s.[i] and j = ref (i + 1) in
+          while !j < n && s.[!j] <> q do j := !j + (if s.[!j] = '\\' then 2 else 1) done;
+          let j = min n (!j + 1) in
+          Buffer.add_string out (String.sub s i (j - i));
+          go j
+        end
+        else if word s.[i] then begin
+          let j = ref i in
+          while !j < n && word s.[!j] do incr j done;
+          let w = String.sub s i (!j - i) in
+          let member = i > 0 && (s.[i - 1] = '.' || (i > 1 && s.[i - 1] = '>' && s.[i - 2] = '-') || s.[i - 1] = ':') in
+          Buffer.add_string out (if member then w else Option.value (Hashtbl.find_opt mapping w) ~default:w);
+          go !j
+        end
+        else (Buffer.add_char out s.[i]; go (i + 1)) in
+    go 0;
+    Buffer.contents out
+  end
+
 let renumber_temps fx (body : C.stmt list) =
   let order = List.rev (decl_names [] body) |> List.filter (fun n -> Hashtbl.mem fx.temps n) in
   let split n = match String.rindex_opt n '_' with
@@ -84,4 +113,4 @@ let renumber_temps fx (body : C.stmt list) =
       let nums = List.sort compare (List.map snd items) in
       List.iter2 (fun (n, _) k -> Hashtbl.replace mapping n (Printf.sprintf "%s_%d" b k)) items nums) by_base;
   if Hashtbl.length mapping = 0 then body
-  else List.map (map_stmt (fun s -> Option.value (Hashtbl.find_opt mapping s) ~default:s)) body
+  else List.map (map_stmt (fun s -> match Hashtbl.find_opt mapping s with Some n -> n | None -> in_text mapping s)) body

@@ -419,7 +419,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
   end
 
 let class_decls ~cpp_name ~default_of mod_vars (c : cls) =
-  if c.tparams <> [] || not (dynamic c || reached c) then []   (* (a generic class is a template: no table of T) *)
+  if c.tparams <> [] || is_protocol c || not (dynamic c || reached c) then []   (* (a generic class is a template: no table of T; a Protocol no class of objects) *)
   else
     let text, table, _ = class_table ~purpose:Dynamic_code ~cpp_name ~default_of mod_vars c in
     let text = if not (Semantic.Class_consts.is_adapter c.cmod) then text else
