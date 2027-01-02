@@ -566,7 +566,7 @@ Any receive_message([[maybe_unused]] Int fd, [[maybe_unused]] Int size, [[maybe_
         pieces.append(start, static_cast<std::size_t>(std::max<std::ptrdiff_t>(n, 0)));
     }
     std::string all;
-    put(all, static_cast<std::int32_t>(m.msg_flags));
+    put(all, static_cast<std::int32_t>(m.msg_flags & ~(at_once & ~c_int(flags))));   // (macOS gives back the flags of the call: not call()'s own)
     put(all, static_cast<std::int32_t>(from.size));
     put(all, static_cast<std::int32_t>(pieces.size()));
     all.append(from.view()).append(pieces).append(content, 0, std::min(static_cast<std::size_t>(r), content.size()));
