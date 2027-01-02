@@ -92,7 +92,7 @@ let rec check_meth (m : meth) =
   end
 
 (* The bodies that have been through it. Lifetime: one program *)
-let assigned_in : unit Effects.Bodies.t = Effects.Bodies.create 64
+let assigned_in : unit By_body.Table.t = By_body.Table.create 64
 
 (* [again]: of a program that has been through it (analyse_again), whose flags are in it: what is asked of a body of typed code is of it
    alone, so that one which is as it was is not asked again *)
@@ -103,10 +103,10 @@ let definite_assignment ~again (p : program) =
           | IFunc f when f.name = Names.hidden "init" -> Defassign.note_unbound_globals f
           | _ -> ()) m.items) p.modules;
   Hashtbl.reset Defassign.maybe_free;
-  if not again then Effects.Bodies.reset assigned_in;
-  let as_it_was body = again && Hashtbl.length Types.dynamic_mods = 0 && Effects.Bodies.mem assigned_in body in
-  let check_func (f : func) = if not (as_it_was f.body) then (check_func f; Effects.Bodies.replace assigned_in f.body ()) in
-  let check_meth (m : meth) = if not (as_it_was m.mbody) then (check_meth m; Effects.Bodies.replace assigned_in m.mbody ()) in
+  if not again then By_body.Table.reset assigned_in;
+  let as_it_was body = again && Hashtbl.length Types.dynamic_mods = 0 && By_body.Table.mem assigned_in body in
+  let check_func (f : func) = if not (as_it_was f.body) then (check_func f; By_body.Table.replace assigned_in f.body ()) in
+  let check_meth (m : meth) = if not (as_it_was m.mbody) then (check_meth m; By_body.Table.replace assigned_in m.mbody ()) in
   let check () = List.iter (fun (m : module_) ->
       enter_mod m.mod_name;
       List.iter (function

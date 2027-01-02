@@ -2489,11 +2489,7 @@ let note_stores ~std (body : A.stmt list) =
    made has a value of its own, nor where the parameter has a hint: those stay errors. *)
 let default_var path f x = Syntax.Made.name Syntax.Made.dyn_default (List.rev_append path [ f; x ])
 
-(* What stands for such a default in the def: an object no program can name, so that a NotImplemented given
-   is the argument *)
-let omitted = Syntax.Local_classes.omitted
-
-let constant_default (d : A.expr) = Def_defaults.literal d || (match d.desc with A.Name n -> n = omitted || Def_defaults.is_hidden n | _ -> false)
+let constant_default (d : A.expr) = Def_defaults.literal d || (match d.desc with A.Name n -> n = Local_classes.omitted || Def_defaults.is_hidden n | _ -> false)
 
 (* Whether [defaults] has written a dataclasses.field(), which the module may not import *)
 let needs_field = ref false
@@ -2519,7 +2515,7 @@ let rec defaults ?(path = []) ~loop (body : A.stmt list) : A.stmt list =
       if x.annotation <> None || constant_default d || loop || Ast_walk.exists_expr reads d then d
       else begin
         made := (x, default_var path f.fname x.name, d) :: !made;
-        A.mk (A.Name omitted) d.loc
+        A.mk (A.Name Local_classes.omitted) d.loc
       end in
     let a = f.fargs in
     let positional = a.posonlyargs @ a.args in
@@ -2530,7 +2526,7 @@ let rec defaults ?(path = []) ~loop (body : A.stmt list) : A.stmt list =
     let assign n v (l : A.loc) = { A.s = A.Assign ([ A.mk (A.Name n) l ], v); sloc = l } in
     let fill ((x : A.arg), n, (d : A.expr)) =
       let name n = A.mk (A.Name n) d.loc in
-      { A.s = A.If (A.mk (A.Compare (name x.name, [ A.Is ], [ name omitted ])) d.loc, [ assign x.name (name n) d.loc ], []); sloc = d.loc } in
+      { A.s = A.If (A.mk (A.Compare (name x.name, [ A.Is ], [ name Local_classes.omitted ])) d.loc, [ assign x.name (name n) d.loc ], []); sloc = d.loc } in
     (* (the docstring stays first) *)
     let doc, rest = match f.body with
       | ({ A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as d) :: rest -> ([ d ], rest)

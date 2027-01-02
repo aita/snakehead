@@ -109,7 +109,8 @@ let rec constant (e : A.expr) = match e.desc with
 
 (* ... and what is the same in each run of a class statement of dynamic code: a property of the class's
    functions, a lambda, and what an Enum's body has. [names]: those of the body that are such *)
-let omitted = "$omitted"   (* Semantic.Dynamic.omitted: the default value of a parameter that its function gives one *)
+let omitted = "$omitted"   (* the default value of a parameter that its function gives one (Semantic.Dynamic.defaults): an object
+                              no program can name, so that a NotImplemented given is the argument *)
 let rec static ~kind ~names (e : A.expr) = constant e || (match e.desc with
     | A.Name n -> n = omitted || kind <> None && List.mem n names
     | A.UnaryOp (_, x) -> static ~kind ~names x

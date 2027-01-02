@@ -175,7 +175,8 @@ let called_by_name (f : func) = f.extern = None && f.generator = None && not (Ha
    its depth, or not, as before, so that a RecursionError comes where it did. Lifetime: one program (Passes.analyse). *)
 let leaf_as_written : (string, bool) Hashtbl.t = Hashtbl.create 16
 
-let rec every_override (m : meth) = List.concat_map (fun o -> o :: every_override o) m.moverrides
+(* Every override of [m], and theirs: what a call of [m] may dispatch to. *)
+let rec all_overrides (m : meth) = List.concat_map (fun o -> o :: all_overrides o) m.moverrides
 
 let find_leaves (p : program) =
   Hashtbl.reset leaves;
@@ -196,7 +197,7 @@ let find_leaves (p : program) =
   let called = function
     | Func f -> [ func_key f ]
     (* (a virtual one: whichever of them it comes to) *)
-    | Method m when List.for_all (fun (m : meth) -> m.mhost = None) (m :: every_override m) -> List.map meth_key (m :: every_override m)
+    | Method m when List.for_all (fun (m : meth) -> m.mhost = None) (m :: all_overrides m) -> List.map meth_key (m :: all_overrides m)
     | _ -> [] in
   (* what a loop of the runtime may call each round (sorted()'s key, a comparison): it counts where it calls a function, since only
      a caller that counts has a safe point after a call that allocates, and that loop has none of its own *)
@@ -889,13 +890,7 @@ let index_ok (l : expr) = match Relations.index l with Relations.Inside | Safe -
    expressions may be, for the raises and the allocations below. *)
 let cur_ranges : Ranges.result Lazy.t option ref = ref None
 
-module Bodies = Hashtbl.Make (struct
-    type t = stmt list
-    let equal = ( == )
-    let hash = Hashtbl.hash
-  end)
-
-let ranges_cache : Ranges.result Lazy.t Bodies.t = Bodies.create 64
+let ranges_cache : Ranges.result Lazy.t By_body.Table.t = By_body.Table.create 64
 
 (* each module's source, by its C++ module name, for the reasons' quotes *)
 let mod_texts : (string, loc -> string) Hashtbl.t = Hashtbl.create 8
@@ -908,7 +903,7 @@ let with_ranges (params : param list) (body : stmt list) k =
   if not !Syntax.Int_mode.bigint then k ()
   else begin
     let r =
-      match Bodies.find_opt ranges_cache body with
+      match By_body.Table.find_opt ranges_cache body with
       | Some r -> r
       | None ->
         let text = Option.value (Hashtbl.find_opt mod_texts !cur_mod) ~default:(fun _ -> "the expression") in
@@ -916,7 +911,7 @@ let with_ranges (params : param list) (body : stmt list) k =
         let r = lazy (match !whole with
             | None -> Ranges.analyse ~text ~params body
             | Some w -> Ranges.analyse ~text ~fields:w.field ~given:w.given ~result:w.result ~params body) in
-        Bodies.replace ranges_cache body r;
+        By_body.Table.replace ranges_cache body r;
         r
     in
     let saved = !cur_ranges in
@@ -1638,9 +1633,6 @@ let site at root = { at; path = []; root_at = at; root }
 let dc_factory_allocates (f : field) =
   let what = match f.fty with TList _ -> "list" | TDict _ -> "dict" | TSet _ -> "set" | TTuple _ -> "tuple" | _ -> "value" in
   Printf.sprintf "allocates a %s (the default_factory of field %s)" what f.fname
-
-(* Every override of [m], and theirs: what a call of [m] may dispatch to. *)
-let all_overrides = every_override
 
 (* The functions and methods a thread may stop in (find_stops, below), by key. *)
 let stopping : (string, unit) Hashtbl.t = Hashtbl.create 64
@@ -2701,7 +2693,7 @@ let raises_and_fails_anew (p : program) =
   fn_raises := [];
   any_generator_raises := [];
   job_raises := [];
-  Bodies.reset ranges_cache;
+  By_body.Table.reset ranges_cache;
   let run () = keeping_answers (fun () -> Callgraph.Worklist.run !w ~round ~eval) in
   run ();
   let resume changed = w := Callgraph.Worklist.create ~only:changed nroots; run () in
@@ -3125,7 +3117,7 @@ let allocations funcs meths =
 
 let claims_and_rules (p : program) =
   whole := None;
-  Bodies.reset ranges_cache;
+  By_body.Table.reset ranges_cache;
   Hashtbl.reset mod_texts;
   List.iter (fun (m : module_) -> Hashtbl.replace mod_texts m.mod_name (Ranges.source_text m.source)) p.modules;
   let funcs = program_funcs p and meths = program_meths p in
@@ -3280,7 +3272,7 @@ let find_stops funcs meths =
 let allocations_again (w : whole) (p : program) =
   let funcs = program_funcs p and meths = program_meths p in
   whole := Some w;
-  Bodies.reset ranges_cache;
+  By_body.Table.reset ranges_cache;
   List.iter (fun (f : func) -> if f.extern = None && f.body <> [] then f.unsafe <- None) funcs;
   List.iter (fun (m : meth) -> if m.mhost = None && m.mbody <> [] then m.munsafe <- None) meths;
   allocations funcs meths;

@@ -100,11 +100,11 @@ let rec check_lambda fs ?expected (loc : A.loc) (args : A.arguments) (body : A.e
     let held i = Printf.sprintf "%s%d_%d_%d" lambda_default loc.line loc.col i in
     let of_ i = (List.nth args.args (np - nd + i)).A.name in
     let mine = List.filteri (fun i _ -> not (Dynamic.constant_default (A.to_syntax (List.nth args.defaults i)))) (List.init nd Fun.id) in
-    let filled i = A.mk (A.IfExp (A.mk (A.Compare (name (of_ i), [ A.Is ], [ name Dynamic.omitted ])) loc, name (held i), name (of_ i))) loc in
+    let filled i = A.mk (A.IfExp (A.mk (A.Compare (name (of_ i), [ A.Is ], [ name Syntax.Local_classes.omitted ])) loc, name (held i), name (of_ i))) loc in
     let plain names = { args with args = List.map (fun n -> { A.name = n; annotation = None; aloc = loc }) names; defaults = []; vararg = None; kwarg = None } in
     (* (a function's place tells it from the others: the parameter's, and the one after it) *)
     let at = (List.nth args.args (np - nd + List.hd mine)).A.aloc in
-    let defaults = List.mapi (fun i d -> if List.mem i mine then name Dynamic.omitted else d) args.defaults in
+    let defaults = List.mapi (fun i d -> if List.mem i mine then name Syntax.Local_classes.omitted else d) args.defaults in
     let filled = A.mk (A.Call (A.mk (A.Lambda (plain (List.map of_ mine), body)) { at with col = at.col + 1 }, List.map filled mine, [])) body.loc in
     let inner = A.mk (A.Lambda ({ args with defaults }, filled)) loc in
     check_expr fs (A.mk (A.Call (A.mk (A.Lambda (plain (List.map held mine), inner)) at, List.map (List.nth args.defaults) mine, [])) loc)
@@ -399,7 +399,7 @@ let rec nested_def fs loc (f : A.funcdef) =
     let rec constant (e : A.expr) = match e.desc with
       | A.Constant _ -> true
       | A.UnaryOp (A.USub, x) -> constant x
-      | A.Name (n, _) when n = Dynamic.omitted -> true   (* (Dynamic.defaults) *)
+      | A.Name (n, _) when n = Syntax.Local_classes.omitted -> true   (* (Dynamic.defaults) *)
       | A.Name (n, _) -> lookup_local fs n = None && (match Hashtbl.find_opt fs.menv.globals n with Some (GConst _) -> true | _ -> false)
       | A.Attribute ({ desc = A.Name (n, _); _ }, _) -> lookup_local fs n = None && (match Hashtbl.find_opt fs.menv.globals n with Some (GEnum _) -> true | _ -> false)
       | _ -> false in
