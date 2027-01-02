@@ -325,6 +325,7 @@ PROGRAMS += [
     # a module beside the program shadows the standard one of that name, but not for the
     # standard modules' own imports, and a sys.py beside it is ignored
     # imports by several threads at once
+    ("threads_lists_taken", "tests/modules/threads_lists_taken/threads_lists_taken.py", "tests/modules/threads_lists_taken/threads_lists_taken.py", []),
     ("threads_lazy", "tests/modules/threads_lazy/threads_lazy.py", "tests/modules/threads_lazy/threads_lazy.py", []),
     ("shadow", "tests/modules/shadow/shadow.py", "tests/modules/shadow/shadow.py", []),
     # CPython's built-in/frozen modules (sys, math, time, itertools, abc) are not shadowed by a file
@@ -457,6 +458,8 @@ PROGRAMS += [
     ("dyntuple", "tests/modules/dyntuple/dyntuple.py", "tests/modules/dyntuple/dyntuple.py", []),
     # typed NamedTuples of values only, held and read by dynamic code
     # typed lists as dynamic code reaches them: a change is seen by typed code or refused
+    # lists of dynamic code that typed code takes: one list for both
+    ("softlists", "tests/modules/softlists/softlists.py", "tests/modules/softlists/softlists.py", []),
     ("dynlists", "tests/modules/dynlists/dynlists.py", "tests/modules/dynlists/dynlists.py", []),
     ("dynlists_tuples", "tests/modules/dynlists/dynlists_tuples.py", "tests/modules/dynlists/dynlists_tuples.py", []),
     ("dynvalues", "tests/modules/dynvalues/dynvalues.py", "tests/modules/dynvalues/dynvalues.py", []),
@@ -888,25 +891,6 @@ KNOWN_MESSAGES: dict[str, str] = {
 }
 
 
-# tests/modules/lentlists/changes.py, up to its last line
-LENT_CHANGES = (
-    "0 changed [1, 2, 3, 1]\n"
-    "1 changed [5, 2, 3]\n"
-    "2 changed [7, 7, 7]\n"
-    "3 changed [1, 2]\n"
-    "4 changed [1, 2, 3, 1]\n"
-    "5 changed [1, 2, 3, 1, 2, 3]\n"
-    "6 changed []\n"
-    "7 changed [1, 1, 2, 3]\n"
-    "8 changed [2, 3]\n"
-    "9 changed [2, 3]\n"
-    "10 changed [2, 3]\n"
-    "11 changed [3, 2, 1]\n"
-    "12 changed [1, 2, 3, 4]\n"
-    "13 changed [1, 2, 3, 1]\n"
-    "14 changed [1, 2, 3]\n"
-)
-
 # The same with the mini collector in a small arena alone (--gc-mini): what the program prints there, and CPython's
 KNOWN_MINI_STDOUT: dict[str, tuple[str, str]] = {
     # gc.disable() holds until the memory is all taken: then it collects, as the program would end otherwise (docs/differences.md)
@@ -935,34 +919,28 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
         "changed\nchanged\nchanged\nTrue False None 2\ntaken\ntaken\ntaken\ntaken\n"
         "{'a': 1, 2: 3, 'x': 1, 'list': [1], 'pair': 1, 'maybe': 1}\n",
     ),
-    # a list that typed code holds or changes a copy of takes no change from dynamic code (docs/differences.md)
-    "lentlists_changes": (LENT_CHANGES + "refused: 15\n", LENT_CHANGES + "refused: 0\n"),
+    # a list that typed code changes as one of another type than its items' (docs/differences.md)
     "lentlists_refusals": (
-        "append typed code holds a copy of this list, list[int], which a change would not reach (give the variable that hint, or give typed code list(...) of it)\n"
-        "store\n"
-        "slice\n"
-        "del\n"
-        "+=\n"
-        "*=\n"
-        "not changed\n"
-        "not changed\n"
-        "not changed\n"
-        "not changed\n"
-        "not changed\n"
-        "not changed\n"
-        "not changed\n"
-        "no True\n"
-        "6 1 [2, 1, 2, 1, 2] [1, 1, 1, 2, 2, 2] [1, 2, 1, 2, 1, 2, 1] 1 3 [1, 2, 1, 2, 1, 2] [1, 2, 1, 2, 1, 2]\n"
-        "clear\n"
-        "no no no\n"
-        "[1, 2, 1, 2, 1, 2, 3, 4]\n"
-        "read and changed typed code reads a copy of this list, list[int], at the moment (give the variable that hint, or give typed code list(...) of it)\n"
-        "twice a list that typed code changes is given to it twice, as list[int] (give one of them list(...) of it)\n"
-        "an int for a float typed code changes this list, which it takes as list[float]: it would change a copy (give the variable that hint, or give typed code list(...) of it)\n"
-        "by a name of any type typed code changes this list, which it takes as list[int]: it would change a copy (give the variable that hint, or give typed code list(...) of it)\n"
-        "[3, 1, 2, 5]\n"
+        "append done\n"
+        "changed\n"
+        "changed\n"
+        "changed\n"
+        "changed\n"
+        "changed\n"
+        "changed\n"
+        "changed\n"
+        "grown True\n"
+        "13 2 [2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1] [1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2] [2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] 0 4 [2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1] [2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1]\n"
+        "put\n"
+        "[3, 4]\n"
+        "read and changed done\n"
+        "twice done\n"
+        "an int for a float typed code keeps or changes this list as a list[float], and it holds a 'int' (typed code and dynamic code have one list then, in which no value is converted)\n"
+        "None\n"
+        "by a name of any type done\n"
+        "[1, 1, 1, 2, 2, 3, 3, 5]\n"
         "a kept row done\n"
-        "changed after typed code holds a copy of this list, list[int], which a change would not reach (give the variable that hint, or give typed code list(...) of it)\n"
+        "changed after done\n"
         "[]\n"
         "3\n",
         "append done\n"

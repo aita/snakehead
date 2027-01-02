@@ -825,10 +825,10 @@ let rec param_type loc (t : ty) =
   | _ -> type_index loc t
 let () = param_type_ref := param_type
 
-(* The type by which the VM refuses a dict of dynamic code that is given to a function that changes what it is given: the lists in it that typed code would have as
-   copies (dynamic.inc, copies_in), as a program compiled to C++ refuses it. A dict of typed code's own is none: its lists are what typed code has. In a program that
-   loads modules every such dict has its type already *)
-let refused_type loc lent (t : ty) =
+(* The type by which the VM takes a dict of dynamic code that is given to a function that changes or keeps what it is given: the lists in it, which the function's
+   hint gives a type, are typed code's too from then on (dynamic.inc, lists_in), as in a program compiled to C++. A dict of typed code's own is none: its lists are
+   what typed code has. In a program that loads modules every such dict has its type already *)
+let taking_type loc lent (t : ty) =
   let rec lists t = match resolve t with
     | TList e -> base_ty e <> TAny || lists e
     | TTuple ts | TUnion ts -> List.exists lists ts
@@ -853,7 +853,7 @@ let refused_type loc lent (t : ty) =
   let held = match resolve t with
     | TUnion ts -> List.exists (fun t -> is_adict (resolve t) && lists t) ts && not (List.exists opaque ts)
     | TOptional t | t -> is_adict t && lists t in
-  if lent <> LRefuse || !shared_dicts || not held then None
+  if (match lent with LRefuse | LKeep | LBack -> false | _ -> true) || !shared_dicts || not held then None
   else match go t with i -> Some i | exception Unsupported _ -> None
 
 (* whether a tuple holds a typed list, which dynamic code changes where it is, and no typed dict, which it does not read *)
@@ -2962,7 +2962,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
        abc fc "DYNTO" d r (lent_number lent); word fc (param_type loc t))
   | DynTo (t, lent) ->
     let r = expr fc (arg 0) in
-    abc fc "DYNTO" d r (lent_number lent); word fc (match refused_type loc lent t with Some i -> i | None -> read_type loc t)
+    abc fc "DYNTO" d r (lent_number lent); word fc (match taking_type loc lent t with Some i -> i | None -> read_type loc t)
   | Narrow t when base_ty (arg 0).ty = TAny || union_ok (arg 0).ty || (match base_ty (arg 0).ty, base_ty t with (TClass _ | TOptional (TClass _)), TClass k -> not (is_protocol k) | _ -> false) ->
     (* (an Any, a union's Any word, or an object narrowed to a subclass: one check, UNBOX's) *)
     let c, w = any_what t in
@@ -4442,7 +4442,7 @@ and write_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ~ptys ~params ~
     | Some t -> (try 1 + param_type defloc t with Unsupported _ -> 0) in
   let n = List.length lents - List.length ptys in   (* (a method's self has no type) *)
   let words = List.mapi (fun i t ->
-      match Option.bind (if i + n < 0 then None else List.nth_opt lents (i + n)) (fun l -> refused_type defloc l t) with
+      match Option.bind (if i + n < 0 then None else List.nth_opt lents (i + n)) (fun l -> taking_type defloc l t) with
       | Some i -> 1 + i
       | None -> param_word (Some t)) ptys in
   List.iter (u32 b) (List.init (nparams - List.length words) (fun _ -> 0) @ words);

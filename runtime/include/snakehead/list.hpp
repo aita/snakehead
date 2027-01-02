@@ -484,8 +484,9 @@ public:
             return static_cast<std::size_t>(n);
 #endif
         LockedRead hold(o_);
-        if (went()) [[unlikely]]
-            return hold.let_go(), static_cast<std::size_t>(dyn::Went<T>::size(o_));
+        if constexpr (may_go)
+            if (went()) [[unlikely]]
+                return hold.let_go(), static_cast<std::size_t>(dyn::Went<T>::size(o_));
         return o_->items.size();
     }
 

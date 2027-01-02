@@ -10665,16 +10665,16 @@ void become_typed(const Any& a, Object* made, const ListKind* kind, const char* 
     const list<Any> was = l == nullptr ? list<Any>() : list<Any>::of_object(l).copy();
     again_ = l == nullptr || !kind->just(made, was) || !list<Any>::of_object(l).go(was, Any::of_object(&FieldList::descriptor, f));
 }
-void other_items(const Any& a, const char* type)
+bool other_items(const list<Any>& items, const ListKind* kind, const char* type)
 {
-    const std::string_view item = std::string_view(type).substr(5, std::strlen(type) - 6);   // (of "list[...]")
-    std::string found = "other values";
-    for (const Any& x : list_of(a))
-        if (const std::string_view its = x.is_none() ? std::string_view("None") : std::string_view(type_name(x)); its != item) {
-            found = "a '" + std::string(its) + "'";
-            break;
-        }
-    other_found(found, type);
+    if (kind->just_one != nullptr)
+        for (const Any& x : items)
+            if (!kind->just_one(x)) {
+                if (!raised())
+                    other_found("a '" + (x.is_none() ? std::string("NoneType") : std::string(type_name(x))) + "'", type);
+                return true;
+            }
+    return false;
 }
 void other_found(const std::string& found, const std::string& type)
 {

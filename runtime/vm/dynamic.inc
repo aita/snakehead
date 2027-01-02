@@ -2691,9 +2691,9 @@ bool dict_is(Object* o, const Image* im, std::uint32_t t)
     return true;
 }
 #if !SNAKEHEAD_VM_LOADING
-// A dict of dynamic code given to typed code that changes what it is given (Vmgen.refused_type): a TypeError where a list in it would be a copy there, whose
-// change nobody would see. False: it is no dict, or that error is pending
-bool copies_in(Word w, const Image* im, std::uint32_t t)
+// A dict of dynamic code given to typed code that changes or keeps what it is given (Vmgen.taking_type): the lists in it, which typed code has by its hint's
+// type, are both's from then on. False: it is no dict, or an error is pending
+bool lists_in(Word w, const Image* im, std::uint32_t t)
 {
     if (any_kind(w) != A_OBJ || w.p == nullptr || !is_dict_object(w.p))
         return false;
@@ -2709,7 +2709,7 @@ bool copies_in(Word w, const Image* im, std::uint32_t t)
         Word as;
         // (one of another type: an error where typed code reads it)
         if (dyn_to(x, im, of, &as) && !inner && !raised())
-            (void)lend_word(x, im, of, as, Given::Refuse);
+            (void)lend_word(x, im, of, as, Given::Keep);
     }
     return !raised();
 }
@@ -2734,7 +2734,7 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
 #else
     case T_ANY:
         if (d.a == 5) [[unlikely]]
-            return copies_in(w, im, t);
+            return lists_in(w, im, t);
         return fits_any(w, d) && (member || d.items.empty() || as_member(w, im, t, out));
 #endif
     case T_UNION: return union_takes(w, im, d, out, member);

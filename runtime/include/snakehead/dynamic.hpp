@@ -1522,8 +1522,8 @@ list<Any> own_items(const Any& a);   // (the list of Anys that a is, itself or b
 // typed code has it as `how` says. Where another thread changed a meanwhile nothing is done, and the conversion is to be made again (again_)
 void become_typed(const Any& a, Object* made, const ListKind* kind, const char* text, Given how);
 extern constinit thread_local bool again_;
-// ... the TypeError where an item is of another type, which is given no other value in a list that both have
-SNAKEHEAD_COLD void other_items(const Any& a, const char* type);
+// ... the TypeError where an item is of another type, which is given no other value in a list that both have; false: none is
+SNAKEHEAD_COLD bool other_items(const list<Any>& items, const ListKind* kind, const char* type);
 SNAKEHEAD_COLD void other_found(const std::string& found, const std::string& type);
 // What the arguments of a call hold until it ends: of a function that dynamic code calls by a value (Dyn_conv.held_args)
 class Lends {
@@ -1581,8 +1581,7 @@ bool just_same_list(const Any& x, const list<T>& v)
         return same == v.object();
     if (typed_now(x) != nullptr)
         return false;
-    const list<Any> xs = items_given(x);
-    return ListOf<false, T>::just(v.object(), xs);
+    return ListOf<false, T>::just(v.object(), items_given(x).stable());
 }
 template <class T, bool Nones>
     requires (!std::is_same_v<T, Any>)
@@ -1605,7 +1604,7 @@ struct Lending<list<T>, Nones> {
             return;
         }
         const int hand = how == Given::Keep && snakehead::handed_now != 0 ? is_handed(a) : 0;
-        const list<Any> items = items_given(a);
+        const list<Any> items = items_given(a).stable();   // (as it is at one moment: other threads may change it)
         const std::int64_t n = std::min(items.size().value(), typed.size().value());
         if (hand != 0) {   // (nobody else has it: no second list)
             const HandedItems inside{hand - 1};
@@ -1623,10 +1622,8 @@ struct Lending<list<T>, Nones> {
         if (how == Given::Read)
             return;
         if (!kind->just(typed.object(), items)) {
-            if (items.size() == typed.size())
-                other_items(a, text());
-            else
-                again_ = true;   // (another thread changed it meanwhile)
+            // (an item of another type; or another thread changed the list since it was converted)
+            again_ = !other_items(items, kind, text());
             return;
         }
         // (the lists in it first, which typed code has with it)
