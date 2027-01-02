@@ -680,6 +680,7 @@ and check_expr_into fs ?expected (e : A.expr) : expr =
   (* what a hint gives the whole value is its parts' too, not the operands' or arguments' *)
   match e.desc with
   | _ when !into_hinted = Unknown -> check_expr_at fs ?expected e
+  | A.List _ | A.Tuple _ | A.Set _ | A.Dict _ | A.Comp _ when expected = None -> unsaid (fun () -> check_expr_at fs ?expected e)
   | A.Call ({ desc = A.Name ("next", _); _ }, [ _; _ ], []) -> check_expr_at fs ?expected e   (* (its default) *)
   | A.Constant _ | A.Name _ | A.List _ | A.Tuple _ | A.Set _ | A.Dict _ | A.IfExp _ | A.BoolOp _ | A.Lambda _ | A.Starred _
   | A.Comp _ -> check_expr_at fs ?expected e
@@ -13894,7 +13895,7 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
   | Some stmts, _ -> stmts
   | None, Some ({ cs_kind = `Any | `All; cs_elts = [ elt ]; _ } as cs) when st == cs.cs_append -> comp_answer fs cs loc elt
   | None, Some cs when st == cs.cs_done -> comp_done cs loc
-  | None, Some cs when st == cs.cs_append -> if cs.cs_hinted then into_ Hinted (fun () -> comp_append fs cs loc) else comp_append fs cs loc
+  | None, Some cs when st == cs.cs_append -> if cs.cs_hinted then into_ Hinted (fun () -> unsaid ~by:false (fun () -> comp_append fs cs loc)) else comp_append fs cs loc
   | None, _ ->
   deleted_assign fs st;
   match bound_method fs st with
@@ -17407,7 +17408,7 @@ and desugar_comp fs ~expected (loc : A.loc) kind (elts : A.expr list) (gens : A.
                           cs_any = (match (kind, expected) with (`Set | `Dict), Some TAny -> true | _ -> false) };
   let stmts = Fun.protect ~finally:(fun () -> fs.comp_state <- saved_state; fs.scoped <- saved_scoped)
       (fun () ->
-         let stmts = check_block fs body in
+         let stmts = unsaid (fun () -> check_block fs body) in
          match running with
          | Some running -> genexp_body fs loc ~running ~running_id stmts
          | None -> stmts) in

@@ -1445,11 +1445,20 @@ let param (v : var) = match Hashtbl.find_opt param_places v.vid with
   | None -> Option.map (fun f -> Attr f) (Hashtbl.find_opt field_params v.vid)
 (* the hint itself, or the part of it that says the type of the value being checked, and that type *)
 let hint_there : (Wider_hints.hint * ty) option ref = ref None
+(* whether what is checked is a part of that value of whose type the hint says nothing: an item of a display with no type expected, what a
+   comprehension goes over *)
+let part_unsaid = ref false
 let into_ ?hint h f =
   if !into_hinted = h && !hint_there = None && hint = None then f () else begin
-    let saved = !into_hinted and there = !hint_there in
-    into_hinted := h; hint_there := hint;
-    Fun.protect ~finally:(fun () -> into_hinted := saved; hint_there := there) f
+    let saved = !into_hinted and there = !hint_there and unsaid = !part_unsaid in
+    into_hinted := h; hint_there := hint; part_unsaid := false;
+    Fun.protect ~finally:(fun () -> into_hinted := saved; hint_there := there; part_unsaid := unsaid) f
+  end
+let unsaid ?(by = true) f =
+  let was = !part_unsaid in
+  if was = by then f () else begin
+    part_unsaid := by;
+    Fun.protect ~finally:(fun () -> part_unsaid := was) f
   end
 let into ?who ?hint hinted f = into_ ?hint:(if hinted then hint else None) (if hinted then Hinted else Inferred who) f
 
@@ -2510,7 +2519,7 @@ let rec in_any loc (e : expr) = match e.e with
     to_any loc { e with e = ListLit (List.map (in_any loc) xs); ty = TList TAny }
   | _ -> to_any loc e
 let tested_misfit ~target (e : expr) =
-  not !Syntax.Diag.probing && !Syntax.Plain_hints.on && dialect_of !cur_mod = Syntax.Dialect.Python && !into_hinted = Hinted
+  not !Syntax.Diag.probing && !Syntax.Plain_hints.on && dialect_of !cur_mod = Syntax.Dialect.Python && !into_hinted = Hinted && not !part_unsaid
   && dyn_reads_as target && (unboxable e.ty = None || (match e.e with ListLit _ -> literal e | _ -> false))
   && (literal e || (match Hashtbl.find_opt mod_files !cur_mod with Some f -> Hashtbl.mem Anys.whole f | None -> false))
 (* Whether a value of type [t] may be an object of [target], a class below its own *)
