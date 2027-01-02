@@ -1,0 +1,559 @@
+# How check.ml is taken apart (README.md)
+source compiler/ocaml/src/semantic/check.ml
+rest check
+forward check_expr check_stmt
+gone `open Hir` `open Context` `open Types` `open Narrow` `open Builtins` `open Decl` `module A = H1.Tree` `module W = H1.Walk` `module S = Syntax.Ast` `module SW = Syntax.Ast_walk` `module Lower = H1.Lower`
+drop (* -- match statements: the syntax they are checked as ------------------------------ *)
+drop (* -- expressions ------------------------------------------------------------------ *)
+drop (* -- calls ------------------------------------------------------------------------ *)
+drop (* -- statements ------------------------------------------------------------------- *)
+drop (* -- match statements (PEP 634) ---------------------------------------------------- *)
+drop (* -- function bodies -------------------------------------------------------------- *)
+drop (* -- implicit templates (an inference run: Implicit, Infer) ------------------------- *)
+drop (* -- reflection (step 1; COMPILER.md, Reflection) ------------------------------ *)
+drop (* -- iterators: iter, reversed, map, filter -------------------------------------------- *)
+drop (* -- the whole module ------------------------------------------------------------- *)
+drop (* (Crossing.ask: where the parts of this knot ask one another) *)
+edit check_expr
+let rec check_expr fs ?expected (e : A.expr) : expr =
+==
+let rec any_expr fs expected (e : A.expr) : expr =
+--
+edit check_stmt
+and check_stmt fs (st : A.stmt) : stmt list =
+==
+and any_stmt fs (st : A.stmt) : stmt list =
+--
+
+file check_base
+(* SPDX-License-Identifier: MIT *)
+(* What the parts of the checker of bodies share: the state of the check that is going on, the syntax they make, and
+   the two ways back to the whole: check_expr and check_stmt. An expression may hold any other, and a statement too,
+   so each part asks for what is inside its own through these two; Check_expr and Check_stmt, which come after the
+   parts, answer.
+
+   The parts, each of which uses only those before it: Check_base, Check_tools, Check_bodies, Check_names,
+   Check_comprehensions, Check_inferred, Check_dunders, Check_functions, Check_arguments, Check_calls, Check_generics,
+   Check_classes, Check_attributes, Check_reflection, Check_text, Check_operators, Check_iterators, Check_containers,
+   Check_library, Check_comparisons, Check_builtins, Check_expr, Check_control, Check_assign, Check_match, Check_stmt;
+   then Check, which checks a module. *)
+
+open Hir
+open Context
+open Types
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+
+(* The checks of an expression and of a statement: Check sets them, to Check_expr's and Check_stmt's *)
+let expr_checker : (fscope -> ty option -> A.expr -> expr) ref = ref (fun _ _ _ -> assert false)
+let stmt_checker : (fscope -> A.stmt -> stmt list) ref = ref (fun _ _ -> assert false)
+
+(* The expression [e] in the scope [fs], checked. [expected]: the type that it is expected to have, where one is known *)
+let check_expr fs ?expected (e : A.expr) : expr = !expr_checker fs expected e
+
+(* The statement [st], checked: what it is in the HIR *)
+let check_stmt fs (st : A.stmt) : stmt list = !stmt_checker fs st
+
+--
+passed_function of_inner_class inner_classes boxed_operands pool_module settling type_word settles displays_any not_starred stmt_call typed_lambdas
+any_display forget_met read_failed read_called first_met no_object_values reflect_checks comp_pairs used_up top_scope check_field_defaults
+field_defaults module_sets module_bodies is_frame_summary traceback_not_yet enum_as_list enum_named a_or a_and a_if a_assign a_int a_cmp a_call a_name
+vars_at comp_form_stmt as_genexp genexp_mark comp_form default_locals generic_field_sites in_combination mono_init soft_relaxed soft_ops written_type
+error
+
+file check_tools
+(* SPDX-License-Identifier: MIT *)
+(* What several parts of the checker of bodies use: small questions about expressions and types, hidden locals, the
+   declaration of a local and the check of a block. *)
+
+open Hir
+open Context
+open Types
+open Narrow
+open Builtins
+open Decl
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+
+--
+no_union iterable_vars wider_function narrower_function check_any operand_union operand_held boxed_unions with_typed_functions with_typed_functions_
+note_ordinary as_ordinary of_dynamic_std reads_any reads_any_ comprehension_call literal is_quiet surely_bound none_probe none_or_plain hold_none
+optional_items joined_classes expr_stmt bind_first held_by call_of_any module_var iterable_only hold_hidden genexp_body fixed_tuple_read object_order
+order_lambda whole class_attr_owner attr_over_method plain_read type_value is_type_operand struct_module builtin_exception none_call is_sys_exit
+calls_never cffi_unknown quiet_args having_method pool_function method_overloads tuple_item bind_once call_value box share_targets init_sets_args
+gives_own_args init_body shown_in_args exception_arg mk_stmt assign_var later_none declare_var check_block check_block_ static_test check_stmt_flagged
+is_self implicit_meth surely_read may_be_ours seen_of int_arg hinted_ret ret_hint check_raise a_runs_nothing given_to_dynamic
+
+file check_bodies
+(* SPDX-License-Identifier: MIT *)
+(* Checking the body of a function or a method: its scope, and the combinations of constrained type parameters that it
+   is checked for. *)
+
+open Hir
+open Context
+open Types
+open Builtins
+open Decl
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+module Lower = H1.Lower
+
+--
+max_combinations for_combination make_scope with_body_context check_method monomorphise check_combinations monomorphise_method note_field_hints
+discover_fields function_binding check_function
+
+file check_names
+(* SPDX-License-Identifier: MIT *)
+(* Checking what a name means: whether it is bound where it is read, the classes and their constants, and `:=`. *)
+
+open Hir
+open Context
+open Types
+open Narrow
+open Builtins
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+module Lower = H1.Lower
+
+--
+typing none_of_call twinned class_as_callable check_walrus bound_in_unit typed_by_top late_name undefined_name clause_ended forward_ref
+clause_name_read class_name class_receiver self_type_of self_result no_inner_self class_level_receiver class_object constant_value class_constant
+adapted asked_constant const_getter constant_known inherited_constant check_constant_type constant_getters nonlocal_note called_only own_local
+enum_class_value home_env
+
+file check_comprehensions
+(* SPDX-License-Identifier: MIT *)
+(* Checking comprehensions and generator expressions, as the loops that they are, and any() and all() of one. *)
+
+open Hir
+open Context
+open Types
+open Builtins
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+module S = Syntax.Ast
+module Lower = H1.Lower
+
+--
+consumer no_element comp_done comp_append comp_of mark_used_up dyn_genexp genexp_as_list no_super_in_genexp as_list_arg taken_after display_as_list
+items_taken iterator_arg class_of_name any_all desugar_comp
+
+file check_inferred
+(* SPDX-License-Identifier: MIT *)
+(* Checking calls of functions whose types are inferred (Implicit, Infer): each call an instance of the function, and
+   the containers that begin empty, whose type comes from what is put in them. *)
+
+open Hir
+open Context
+open Types
+open Decl
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+module Lower = H1.Lower
+
+--
+endless type_depth bound_ty note_late_items implicit_func made_implicitly module_menv parse_ty implicit_args template_instance calls_itself
+gives_value known_part appended_part no_end fresh_instance reuse_counters set_counters reuse_mark same_mark reuse_ty reuse_ty_exn record_instance
+reuse_instance implicit_call instantiate_method given_by_family implicit_method_args implicit_method_call implicit_family_call takes_count
+inferred_func_value inferred_method_value meet_function function_value inferred_function function_placeholder placeholder_call closure_instance
+place_key nones empty_container partial_value partial_part part_of recorded_part local_key empty_attribute own_place empty_part holds_empty
+note_holder hint_empties mixed_literal genexp_any
+
+file check_dunders
+(* SPDX-License-Identifier: MIT *)
+(* Checking what calls a special method (Dunders): `x[k]`, len(), truth, iteration, `op=`; and TypedDict's items. *)
+
+open Hir
+open Types
+open Narrow
+open Builtins
+open Decl
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+
+--
+iter_for iter_source std_float by_operand dunder_of method_overload_call special_result dunder_len dunder_truth iterated_object dunder_iter dunder_iop
+td_fact td_key td_written td_simple td_read td_get td_make nt_replace overload_pick
+
+file check_functions
+(* SPDX-License-Identifier: MIT *)
+(* Checking functions as values: lambdas, nested functions and their closures, generators and `yield`, and what is
+   passed where a Callable is expected. *)
+
+open Hir
+open Context
+open Types
+open Narrow
+open Decl
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+module S = Syntax.Ast
+module Lower = H1.Lower
+
+--
+callable_wanted dropped_result passed_on as_callable default_value check_lambda host_lambda_ast host_value_lambda plain_params method_lambda
+with_defaults with_defaults_params local_func closure_scope make_closure plain_generator nested_def nested_generator delegate_any check_suspend
+comp_expr
+
+file check_arguments
+(* SPDX-License-Identifier: MIT *)
+(* Checking a call's arguments against the parameters: by name, by default, spread by * and **. *)
+
+open Hir
+open Context
+open Types
+open Builtins
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+
+--
+bind_args mapping_args shown_class class_text iterable_arg spread_literals pack_args spreads_args struct_packs dyn_spreadable dyn_items dyn_spread
+dyn_dict_items dyn_spread_call simple_args own_arguments few_or_many of_unknown_defaults called_so raises_type_error super_arguments wrong_arguments
+star_held bound_method method_of_bound dyn_method_call
+
+file check_calls
+(* SPDX-License-Identifier: MIT *)
+(* Checking calls of local functions, of methods by a name, and of typing's functions; functools.cache. *)
+
+open Hir
+open Context
+open Types
+open Narrow
+open Builtins
+(* opens *)
+module A = H1.Tree
+
+--
+typing_cast snakehead_narrow assert_never call_local_func memo_part memo_method cached_method memo_call method_by_name check_keys
+
+file check_generics
+(* SPDX-License-Identifier: MIT *)
+(* Checking calls of generic functions and of overloaded ones: which type arguments, which overload. *)
+
+open Hir
+open Context
+open Types
+open Builtins
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+
+--
+objects_variant opens_file overload_call func_variants meth_variants variant_call read_call read_alternative overload_args objects_path
+objects_function result_by_values range_parts generic_call mixed_variant std_counted_args infer_generic generic_ref
+
+file check_classes
+(* SPDX-License-Identifier: MIT *)
+(* Checking calls of a class and of super(), and the fields that a class's __init__ gives. *)
+
+open Hir
+open Context
+open Types
+open Builtins
+open Decl
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+
+--
+super_call base_method_call constant_call type_call is_value_object construct check_positional fill_factories deep_fields factory_value ensure_fields
+find_fields pattern_field_may_be_unset bound_super super_init exception_init
+
+file check_attributes
+(* SPDX-License-Identifier: MIT *)
+(* Checking attributes read, `o.x`: of an object, a union, an exception, or by what dynamic code may have stored. *)
+
+open Hir
+open Context
+open Types
+open Narrow
+open Builtins
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+module Lower = H1.Lower
+
+--
+frame_summary_attribute check_attribute none_attr field_access union_field union_left of_each_member union_store as_union attribute_read as_traceback
+exception_method traceback_attribute exception_attribute field_of_implicit_init structural_attr_check asks_getattr set_by_init inner_attr
+no_attr_below has_attribute subclasses_with stored_over method_over_field is_class_object stored_call kept_in_any whose field_by_name unread_number
+class_number read_by_name checked_by_name store_by_name instance_attribute proof_of prove held_list
+
+file check_reflection
+(* SPDX-License-Identifier: MIT *)
+(* Checking reflection: getattr() and setattr(), vars(), snakehead.reflect, get_type_hints(), and dataclasses'
+   functions. *)
+
+open Hir
+open Context
+open Types
+open Builtins
+open Decl
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+module S = Syntax.Ast
+
+--
+`exception Computed of A.expr * A.expr * A.expr option`
+dataclass_fn attr_builtin attr_builtin_const reflect_call reflect_object reflect_name reflect_attr reflect_setattr reflect_class_arg fields_arg
+dataclass_reachable dc_fields_call reflect_type reflect_elem optional_of reflect_fn as_text dyn_vars builtin_vars vars_loop_body get_type_hints
+reflect_method reflect_find_type
+
+file check_text
+(* SPDX-License-Identifier: MIT *)
+(* Checking formats: `%`, str.format() and its specifications, struct's formats, and re's groups. *)
+
+open Hir
+open Context
+open Types
+open Builtins
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+
+--
+re_function match_group ordered_pop name_value pattern_groups typed_find re_find compiled_groups struct_typed assigned_once quiet_before only_value
+constant_text joined written_text struct_format struct_texts struct_unpack struct_layout struct_call str_maketrans translate_value format_field
+str_kw_args str_format formatted format_lookup str_format_map percent_format
+
+file check_operators
+(* SPDX-License-Identifier: MIT *)
+(* Checking operators: + and the like, `and`, `or`, `not`, `x if c else y`, conditions, and fixed-width numbers. *)
+
+open Hir
+open Context
+open Types
+open Narrow
+open Builtins
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+
+--
+has_reflected reflected_binop member_type_name union_type_name operator_declined check_binop_expr beside_any list_display repeated_display one_list
+check_unary operand_value check_ifexp maybe_joined check_cond told type_is_tests check_cond_ least_literal wide_literal fixed_name_is_int
+fixed_literal expect_read u64_as_int fixed_int_of fixed_binop tuple_of_operand host_operands_error none_operands none_texts none_checked
+calls_own_operator counted check_binop number_binop check_operands soft_number one_order_type ints_source comp_answer
+
+file check_iterators
+(* SPDX-License-Identifier: MIT *)
+(* Checking what makes an iterator: iter(), next(), reversed(), map(), zip(), enumerate(), filter(), and frozenset. *)
+
+open Hir
+open Context
+open Types
+open Builtins
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+
+--
+as_iterator builtin_next next_default next_of_genexp hold_iterable builtin_iter builtin_reversed iter_fn with_iterators builtin_map builtin_zip
+builtin_enumerate builtin_filter truth_testable builtin_frozenset frozenset_method generator_method_call
+
+file check_containers
+(* SPDX-License-Identifier: MIT *)
+(* Checking displays (`[..]`, `{..}`, f-strings) and indexes and slices. *)
+
+open Hir
+open Context
+open Types
+open Narrow
+open Builtins
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+
+--
+enum_subscript dyn_slice_bounds sliced_by_any any_as_int any_as_byte dyn_index sliced_by_ints held_index held_part equal_key check_index slice_class
+is_slice_object slice_maker slices_in_use dynamic_slice_class dynamic_slice slice_object view_bounds sliced_by empty_one_of list_lit join_maybe
+first_item starred_list joined_items shows_any may_be_object boxed_anys fstring dict_expr dict_unpack_lit set_lit set_display array_new dunder
+array_bounds array_source slice_bound dict_lit
+
+file check_library
+(* SPDX-License-Identifier: MIT *)
+(* Checking calls of a module's functions, of cffi's, of sys.exit(), of logging, and of executors (jobs). *)
+
+open Hir
+open Context
+open Types
+open Builtins
+(* opens *)
+module A = H1.Tree
+
+--
+executor_new executor_method executor_submit sendable_why thread_pool sys_exit call_module_fn cdata_call pool_call pool_function_call log_std log_call
+
+file check_comparisons
+(* SPDX-License-Identifier: MIT *)
+(* Checking comparisons, `in`, `is` and equality, and what orders values: sorted(), min(), max(), sum(). *)
+
+open Hir
+open Context
+open Types
+open Narrow
+open Builtins
+(* opens *)
+module A = H1.Tree
+
+--
+`exception Flag_in of expr`
+frame_summary_tuple value_key value_ordered check_compare same_place check_compare_ check_in check_in_ walrus_name same_before_equal in_tuple
+identity_class has_container_identity none_ordered check_chain family_of_union as_family dyn_chain compare_checked object_order_of check_dicts
+order_check own_sort_key optional_eq compare_optional eq_asks eq_asked union_asks eq_of_members plain_identity eq_apart sorted_by_method order_fn
+builtin_sorted sized sorted_of objects_min_max builtin_min_max builtin_sum sum_of sum_by_adding no_none_key sort_reverse key_fn bound_method_key
+sort_kws min_max_kws
+
+file check_builtins
+(* SPDX-License-Identifier: MIT *)
+(* Checking calls of the built-in functions: print(), len(), isinstance(), type() and the others. *)
+
+open Hir
+open Context
+open Types
+open Narrow
+open Builtins
+(* opens *)
+module A = H1.Tree
+
+--
+python_builtin_exceptions python_builtin_functions builtin_fn int_base_call print_to_file print_starred builtin_print builtin_len builtin_round
+builtin_divmod builtin_pow builtin_id builtin_hash builtin_radix builtin_format builtin_issubclass builtin_isinstance isinstance_names isinstance_one
+type_of_object type_of instance_of
+
+file check_expr
+(* SPDX-License-Identifier: MIT *)
+(* Checking an expression: which part checks it, and what becomes of the value where it is expected to be of a type.
+   Attributes called (`o.m()`), names read and `x[k]` are here too, for they check one another. *)
+
+open Hir
+open Context
+open Types
+open Narrow
+open Builtins
+open Decl
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+
+--
+collections_held collected_count gc_function split_on_type none_argument def_time_var_read traceback_call check_expr check_statement checked
+check_expr_ none_of_a_call check_expr_as_held check_expr_into check_expr_at typed_first check_display check_subscript check_subscript_of
+check_subscript_ check_name cls_call union_method is_union_object check_call star_before_keywords check_any_call check_call_ call_builtin_fn
+gen_before_others call_builtin_fn_ call_builtin_values settled_types call_global call_attribute method_call method_call_of typed_stored_call
+method_of_name object_method_call own_method_call container_method_call overload_by_kind seen_name comp_statement takes_any called_as_value
+
+file check_control
+(* SPDX-License-Identifier: MIT *)
+(* Checking if, while, for, try, with, return and raise. *)
+
+open Hir
+open Context
+open Types
+open Narrow
+open Builtins
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+
+--
+mypy_reads_as_any check_if loop_else check_while check_for flushed_print computed_range check_for_ check_for_known loop_target loop_body range_room
+range_args target_class for_iterate check_return check_try check_with dyn_with
+
+file check_assign
+(* SPDX-License-Identifier: MIT *)
+(* Checking assignments, to a name, a field, an item, a slice or several, and `op=`. *)
+
+open Hir
+open Context
+open Types
+open Narrow
+open Builtins
+open Decl
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+module S = Syntax.Ast
+
+--
+no_item_assignment setattr_stmt no_host_shadow check_ann_assign dyn_class_target enum_member_set inplace_call once no_const_target object_attribute
+only_class class_attr_target bound_by mentions check_aug_assign narrowed_container none_target number_target check_aug_assign_ aug_by_item
+cdata_aug_assign check_assign no_setter_text settable_host_property assign_field assign_field_ bytes_source assign_slice none_place assign_item
+into_none_place into_place stored_place assign_item_ assign_unpack assign_part assign_starred assign_chained unpack_counted assign_unpack_names
+
+file check_match
+(* SPDX-License-Identifier: MIT *)
+(* Checking match statements (PEP 634). *)
+
+open Hir
+open Context
+open Types
+open Narrow
+open Builtins
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+
+--
+`type mstep = MTest of A.expr | MLet of A.stmt * bool`
+irrefutable nest_steps covering_match own_dynamic_modules check_match check_match_
+
+file check_stmt
+(* SPDX-License-Identifier: MIT *)
+(* Checking a statement: which part checks it, what its expressions leave unproved, and del and assert. *)
+
+open Hir
+open Context
+open Types
+open Narrow
+open Builtins
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+module S = Syntax.Ast
+module Lower = H1.Lower
+
+--
+never_checked no_item_deletion check_stmt check_unit check_unit_ all_bound check_stmt_counted take_any widen_settled check_stmt_settled seen_targets
+check_stmt_ check_stmt_as decorated_class return_suspend deleted_assign check_assert del_slice del_item
+
+file check
+(* SPDX-License-Identifier: MIT *)
+(* The checker (specification 3, 4.1, 7.2): declares the module's classes,
+   functions and constants, checks every body against the annotations with
+   inference of locals (one type per variable), and produces the HIR. Only what
+   is reachable from the program's roots is checked (closed world): `main`, or,
+   for a module a host drives, its public names. Host APIs come from stubs.
+
+   This file holds the module driver (check_module): the order of a module's definitions, its initialisation and
+   the modules of an import cycle. Bodies are checked by the parts that Check_base lists. What they build on:
+   Context (the scope and the checker's state), Types, Narrow, Builtins (the builtins' facts), Format_parse,
+   Decl (declarations) and Stubs. *)
+
+open Hir
+open Context
+open Types
+open Builtins
+open Decl
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+module S = Syntax.Ast
+module Lower = H1.Lower
+
+(* The two ways back to the whole (Check_base) *)
+let () =
+  Check_base.expr_checker := Check_expr.any_expr;
+  Check_base.stmt_checker := Check_stmt.any_stmt
+
+--
