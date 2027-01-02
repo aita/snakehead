@@ -2624,9 +2624,10 @@ and host_value_lambda fs loc pts r call =
   | A.Lambda (args, body) -> check_lambda fs ~expected:(TFunc (pts, r)) loc args body
   | _ -> assert false
 
-and plain_params loc what (ps : param list) =
-  (* dynamic code calls a function value by its parameters' names (the image keeps them) *)
-  if List.exists (fun p -> p.pkind = VarArgs || p.pkind = KwOnly || p.pkind = KwArgs) ps && not (dynamic_now ()) then
+and plain_params ?(host = false) loc what (ps : param list) =
+  (* dynamic code calls a function value by its parameters' names (the image keeps them); a host function's value is a lambda that
+     gives it all of them by position, which one with others does not take: such a call, wrong itself, would be one of the value again *)
+  if List.exists (fun p -> p.pkind = VarArgs || p.pkind = KwOnly || p.pkind = KwArgs) ps && (host || not (dynamic_now ())) then
     error loc "%s has *args or keyword-only parameters: as a value it is not supported yet (call it, or wrap it in a lambda)" what
 
 (* x := value: a Comp that assigns x and gives what x holds then. Where the value is of a narrower
@@ -2782,7 +2783,7 @@ and check_name fs loc n =
       | Some (GFunc f) when f.generator = None && f.extern <> None ->
         (* a host function as a value: a lambda calling it, so that the call checks what any
            call of it checks (its exceptions, its allocations) *)
-        plain_params loc n f.fsig.params;
+        plain_params ~host:true loc n f.fsig.params;
         host_value_lambda fs loc (List.map (fun p -> p.pty) f.fsig.params) f.fsig.ret
           (fun args -> A.mk (A.Call (A.mk (A.Name (n, A.Made)) loc, args, [])) loc)
       | Some (GFunc f) when Log_calls.is_function f -> Log_calls.no_value loc ("log." ^ f.name)

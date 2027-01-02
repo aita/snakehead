@@ -33,6 +33,8 @@ COMMANDS = {
     "vm": ["build", "--vm", "-o", "@/image.shbc"],
     "check": ["check", "-X", "no-ast-compare", "--report=effects,ranges,bounds,escapes,rewrites,types"],
     "native": ["check", "-X", "no-ast-compare", "--int=native"],   # (the constants' arithmetic is folded for what wraps)
+    "python": ["check", "-X", "no-ast-compare", "--mode=python"],   # (what does not say its mode)
+    "snakehead": ["check", "-X", "no-ast-compare", "--mode=snakehead"],
     "hir": ["emit", "hir", "-o", "@/hir.json"],
     "dump": ["emit", "ast"],
     "fmt": ["fmt", "--diff"],
@@ -44,7 +46,9 @@ PLAIN = [["--version"], ["--help"], [], ["nonsense"], ["check"], ["check", "no_s
 # What starts processes of its own, and what it gives its input: what these print and how they end is compared, and no files. (A cache of their own)
 STARTING = [(["run", "tests/cases/locals.py"], ""), (["run", "--native", "--build-dir", "@/out", "tests/modules/zoo/zoo.py"], ""),
             (["test", "--build-dir", "@/out", "tests/pytested/app.py", "tests/pytested/tests"], ""),
-            (["repl"], "def f(n):\n    return n * 2\n\nf(4)\nimport json\njson.dumps([1])\n1 / 0\n")]
+            (["repl"], "def f(n):\n    return n * 2\n\nf(4)\nimport json\njson.dumps([1])\n1 / 0\n"),
+            (["repl", "--mode=snakehead"], "def f(n: int) -> int:\n    return n * 2\n\nx = f(4)\nx\nx = 'a'\n"),
+            (["repl"], "%mode\n%mode json\n%mode none\nimport json\n%mode json\n")]
 PREBUILD = (["prebuild", "-o", "@"], "")   # (minutes: --prebuild)
 
 
