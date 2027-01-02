@@ -122,6 +122,7 @@ experiment (made to measure, not a part of a release); dropped.
 | when a library's code is made: as the program is linked, or as a module is loaded | proposed | [docs/design/library-code.md](docs/design/library-code.md) |
 | static or dynamic linking, chosen for each thing that is linked | proposed | [docs/design/linking.md](docs/design/linking.md) |
 | the types of a container's items as the program runs, and how a program asks for them | wanted: decided; its form: proposed | [docs/design/runtime-types.md](docs/design/runtime-types.md) |
+| when a list of `python` mode is a `list[int]`, and how it is given to `snakehead` code without a copy | proposed | [docs/design/list-item-types.md](docs/design/list-item-types.md) |
 | the goals after 0.5: the language, the runtime, ahead of time, games | proposed | [docs/design/roadmap-06.md](docs/design/roadmap-06.md) |
 | The tables of dict and set in the core | proposed | [docs/design/core-tables.md](docs/design/core-tables.md) |
 | The runtime's output without stdio | built | [docs/design/output.md](docs/design/output.md) |

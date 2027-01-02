@@ -10,6 +10,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 
 印: **読んだ** は `claude/05-next` (`fd17db72ec`) のコードと文書。**動かした** は小さな例を動かしたもの。行数は**推測**。
 
+**見直し中**: リストがいつ `list[int]` になるか (3 節) と、`is_type` が CPython と違う所 (4.2) は、[list-item-types.md](list-item-types.md) の提案が決まれば変わる。
+
 ## 1. 結論
 
 1. **リスト、dict、set、総称のクラスの型は、オブジェクトごとのメモリを増やさずに持てる。** C++ の側では、`list[int]` と `list[str]` は今も別の型のオブジェクトで、ヘッダーがその型を指している。足りないのは、その型から「要素は int」と読めるようにすること。
