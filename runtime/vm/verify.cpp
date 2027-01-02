@@ -300,6 +300,7 @@ struct Verifier {
     };
     std::vector<Const> consts;
     std::vector<std::uint32_t> types;   // by the image's index: shapes
+    std::vector<std::uint32_t> own_types;   // those of a class that a loaded module made for itself below another: an Any here (type_of_word)
     std::vector<Shape> shapes;
     std::vector<std::vector<std::uint32_t>> class_type_at;
     std::vector<Fn> fns;
@@ -456,6 +457,7 @@ struct Verifier {
                     refuse("a class out of range");
                 s.a = classrefs[d.a];
                 if (made_below(classes[s.a].link)) {
+                    own_types.push_back(static_cast<std::uint32_t>(types.size()));
                     types.push_back(s_any);
                     continue;
                 }
@@ -482,6 +484,11 @@ struct Verifier {
                 break;
             default: break;
             }
+            // (and the type of what holds such values, which is read by what it is made of)
+            const auto own = [&](std::uint32_t t) { return std::find(own_types.begin(), own_types.end(), t) != own_types.end(); };
+            const bool one = d.tag == T_LIST || d.tag == T_TUPOF || d.tag == T_OPT || d.tag == T_DICT;
+            if ((one && own(d.a)) || (d.tag == T_DICT && own(d.b)) || std::any_of(d.items.begin(), d.items.end(), own))
+                own_types.push_back(static_cast<std::uint32_t>(types.size()));
             types.push_back(usable ? shape(std::move(s)) : nothing);
         }
     }
@@ -1327,6 +1334,8 @@ struct Verifier {
     std::uint32_t type_of_word(std::uint32_t w) const
     {
         need(w < types.size(), "a type out of range");
+        // (a value of it is an Any here, but the instruction would read it as an object of the class)
+        need(std::find(own_types.begin(), own_types.end(), w) == own_types.end(), "the type of a class that a loaded module made for itself");
         return type_at(w);
     }
     // the arguments of a call of f, from register `first` on

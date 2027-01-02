@@ -2436,6 +2436,17 @@ bool union_takes(Word w, const Image* im, const TypeDesc& d, Word* out, bool mem
             if (is_typebox(w))
                 return true;
             break;
+#if SNAKEHEAD_VM_LOADING
+        case T_ANY:
+            if (im->types[t].shared_dict()) {
+                if (dyn_to(w, im, t, out, member))
+                    return true;
+                if (raised())
+                    return false;
+                break;
+            }
+            [[fallthrough]];
+#endif
         default:
             has_int = has_int || im->types[t].tag == T_INT;
             has_float = has_float || im->types[t].tag == T_FLOAT;
