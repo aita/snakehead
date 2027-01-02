@@ -227,12 +227,26 @@ Int through_entries(Int n)
     }
     return Int(0);
 }
+bool through_entries_raises(std::size_t down)
+{
+    Outcome o = enter([&] {
+        volatile char* const some = static_cast<volatile char*>(__builtin_alloca(down));
+        some[0] = 1;
+        (void)through_entries(Int(0));
+        some[0] = 2;
+    });
+    return o.raised != nullptr && descriptor_of(o.raised) == &RecursionError::descriptor && nested_depth > 20 && nested_depth <= 512;
+}
 int unknown_depth = 0;
 void in_unknown()
 {
     unknown_depth = recursion_error();
-    Outcome o = enter([] { (void)through_entries(Int(0)); });
-    expect(o.raised != nullptr && descriptor_of(o.raised) == &RecursionError::descriptor, "RecursionError through entries on a stack not known");
+    // (each time from some bytes further below the outermost entry: the last one there is room for may begin above or under what that
+    // one allowed)
+    int errors = 0;
+    for (std::size_t down = 16; down <= 2048; down += 16)
+        errors += through_entries_raises(down) ? 1 : 0;
+    expect(errors == 128, "RecursionError through entries on a stack not known");
 }
 
 void own_stack()

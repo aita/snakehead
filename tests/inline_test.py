@@ -242,16 +242,17 @@ def ends(n: int) -> str:
 def main() -> None:
     for n in range(985, 1005):
         print(n, ends(n))
+    print(ends(1000000))
     d = D()
     try:
         d.down(0)
     except RecursionError:
-        print("down", d.most)
+        print("down", d.most >= 1000)
     d.most = 0
     try:
         d.even(0)
     except RecursionError:
-        print("even", d.most)
+        print("even", d.most >= 1000)
 
 
 main()
@@ -307,12 +308,14 @@ def random_one(seed: int, tmp: Path, release: bool) -> str:
 
 
 def depth(tmp: Path, release: bool) -> str:
+    """The recursion limit's calls are there with the bodies put in and without (their frames differ, so how many more fit does too:
+    docs/design/recursion-limit.md), and what no stack holds is the error."""
     d = tmp / "deep"
     d.mkdir(exist_ok=True)
     src = d / "deep.py"
     src.write_text(DEEP)
     without, taken = (run([build(src, v, release)]) for v in "01")
-    return "" if without == taken and "down" in taken else f"the depth: {without!r} without, {taken!r} with"
+    return "" if without == taken and "too deep\ndown True\neven True" in taken else f"the depth: {without!r} without, {taken!r} with"
 
 
 def main() -> int:
