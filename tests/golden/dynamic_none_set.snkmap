@@ -27,28 +27,28 @@ l 92 95
 l 96 99
 f 88 100 20 tried
 103 43 def use(o, i):
-110 44 o.put(pick(i), num(i))
-117 45 return o.p
-f 104 118 43 use
-120 48 tried(lambda: use(q, 0))
-f 121 127 48 <lambda>
-129 50 tried(lambda: use(q, 3).n)
-f 130 137 50 <lambda>
-140 37 q = Q()
-154 38 for n, v in [("p", pick(0)), ("k", num(0))]:
-170 39 setattr(q, n, v)
-176 40 print(q.p, q.k)
-179 48 tried(lambda: use(q, 0))
-180 49 print(q.k)
-181 50 tried(lambda: use(q, 3).n)
-183 51 m = getattr(q, "put")
-188 52 m(pick(0))
-191 53 print(q.p, q.k)
-f 141 193 1 <module>
-197 37 q = Q()
-g 255
-256 37 q = Q()
-g 281
-282 37 q = Q()
-g 284
-285 37 q = Q()
+111 44 o.put(pick(i), num(i))
+118 45 return o.p
+f 104 119 43 use
+121 48 tried(lambda: use(q, 0))
+f 122 128 48 <lambda>
+130 50 tried(lambda: use(q, 3).n)
+f 131 138 50 <lambda>
+141 37 q = Q()
+156 38 for n, v in [("p", pick(0)), ("k", num(0))]:
+172 39 setattr(q, n, v)
+178 40 print(q.p, q.k)
+181 48 tried(lambda: use(q, 0))
+182 49 print(q.k)
+183 50 tried(lambda: use(q, 3).n)
+185 51 m = getattr(q, "put")
+190 52 m(pick(0))
+193 53 print(q.p, q.k)
+f 142 195 1 <module>
+199 37 q = Q()
+g 257
+258 37 q = Q()
+g 283
+284 37 q = Q()
+g 286
+287 37 q = Q()

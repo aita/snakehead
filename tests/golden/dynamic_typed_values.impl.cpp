@@ -166,6 +166,7 @@ Int pairs(list<Int> xs, list<str> ys)
 {
     SNK_DEF("pairs", 35, Int);
 
+    const py::call_level level_;
     Int n = 0;  SNK_ROOTS(xs, ys, n);
     py::dyn::own_list(xs);  SNK_CHECK_GC(37);
     list<Int> from0_1_item37_8 = xs;
@@ -194,6 +195,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     // L43: TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
     Any snk_u = py::box(str("run"));  SNK_GC_WITH(snk_u);
             SNK_ROOTS(snk_u, (Any) tmp_1, (Any) snk_u_1, (Any) tmp_2, (Int) pairs_1, (Int) held45,

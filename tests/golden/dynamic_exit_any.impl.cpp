@@ -33,6 +33,7 @@ bool V::exit_(tuple_of<Any> _dyn_a)
 {
     SNK_DEF("__exit__", 9, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
 
     Any a = py::box(_dyn_a);  SNK_GC_WITH(this, _dyn_a, a);
@@ -96,6 +97,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_exit_1{"__exit__"};
     static constinit const py::dyn::Site site_exit_2{"__exit__"};

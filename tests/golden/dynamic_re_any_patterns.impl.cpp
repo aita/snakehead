@@ -57,7 +57,8 @@ SNK_SMALL Any rx(Any p)
     }
     static constexpr py::Function fn_{"rx", snk_file_, 5};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(p);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(p);
     // L6: if p not in cache: cache[p] = re.compile(p)
     bool tmp_1 = py::dyn::is_not_in(p, dynamic_re_any_patterns::cache);  SNK_CHECK(6);
     if (tmp_1) {
@@ -122,6 +123,7 @@ Any lambda_closure_0::operator()(Any m)
 {
     SNK_DEF("<lambda>", 13, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_group_1{"group"};
     static constinit const py::dyn::Site site_upper_1{"upper"};
     // L13: m.group().upper()
@@ -132,8 +134,9 @@ Any lambda_closure_0::operator()(Any m)
 
 Any lambda_closure_1::operator()(Any shorter_arg0, Any shorter_arg1, Any shorter_arg2)
 {
-    SNK_DEF("<lambda>", 22, Any);  SNK_ROOTS(shorter_arg0, shorter_arg1, shorter_arg2);
+    SNK_DEF("<lambda>", 22, Any);
 
+    const py::call_level level_;  SNK_ROOTS(shorter_arg0, shorter_arg1, shorter_arg2);
     // L22: collections.deque
     Any tmp_1 = py::dyn::call(py::box(&::snk::_dyn_collections::deque::descriptor),
             {shorter_arg0, shorter_arg1, shorter_arg2});
@@ -146,6 +149,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_group_1{"group"};
     static constinit const py::dyn::Site site_sub_1{"sub"};
     static constinit const py::dyn::Site site_match_1{"match"};

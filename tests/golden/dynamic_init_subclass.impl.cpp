@@ -34,6 +34,7 @@ SNK_SMALL void Shape::_snk_init_subclass_dynamic_init_subclass_of_Shape()
 {
     SNK_DEF("__init_subclass__", 18, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_kinds_1{"kinds"};
     static constinit const py::dyn::Site site_kind_1{"kind"};
     // L19: cls.kinds[cls.kind] = cls
@@ -77,7 +78,8 @@ SNK_SMALL Any Sq::area()
     }
     static constexpr py::Function fn_{"area", snk_file_, 23};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L23: return self.s ** 2
     Any tmp_1 = py::dyn::power(this->s, py::box(Int(2)));  SNK_CHECK(23); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -112,7 +114,8 @@ SNK_SMALL Any Ci::area()
     }
     static constexpr py::Function fn_{"area", snk_file_, 27};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L27: return 3 * self.r
     Any tmp_1 = py::dyn::mul(py::box(Int(3)), this->r);  SNK_CHECK(27); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -123,6 +126,7 @@ void T2::_snk_init_subclass_dynamic_init_subclass_of_T2(dict<str, Any> _dyn_kw)
 {
     SNK_DEF("__init_subclass__", 46, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     Any kw = py::box(_dyn_kw);  SNK_GC_WITH(this, _dyn_kw, kw);
     // L47: super().__init_subclass__(**kw)
@@ -163,8 +167,9 @@ void T2::_snk_init_subclass_dynamic_init_subclass_of_T2(dict<str, Any> _dyn_kw)
 // L5: def __init_subclass__(cls, **kwargs):
 void Runner::_snk_init_subclass_dynamic_init_subclass_of_Runner(dict<str, Any> kwargs)
 {
-    SNK_DEF("__init_subclass__", 5, void);  SNK_ROOTS(this, kwargs, (Any) tmp_1);
+    SNK_DEF("__init_subclass__", 5, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, kwargs, (Any) tmp_1);
     // L6: super().__init_subclass__(**kwargs)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict*1", {py::box(kwargs)});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
@@ -193,6 +198,7 @@ void Tagged::_snk_init_subclass_dynamic_init_subclass_of_Tagged(Any tag, dict<st
 {
     SNK_DEF("__init_subclass__", 36, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_name_2{"__name__"};
@@ -225,8 +231,9 @@ void Tagged::_snk_init_subclass_dynamic_init_subclass_of_Tagged(Any tag, dict<st
 // L28: def make(k, *a):
 SNK_SMALL Any make(str k, tuple_of<Int> a)
 {
-    SNK_DEF("make", 28, Any);  SNK_ROOTS(k, a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("make", 28, Any);
 
+    const py::call_level level_;  SNK_ROOTS(k, a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L28: return Shape.kinds[k](*a)
     Any tmp_1 = py::dyn::getitem(dynamic_init_subclass::snk_u_Zudyncls_ShapeZd_kinds, py::box(k));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
@@ -243,6 +250,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<RA> ra_obj;
     py::stack<RB> rb_obj;
     py::stack<RC> rc_obj;

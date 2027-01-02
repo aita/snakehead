@@ -54,6 +54,7 @@ SNK_SMALL void show(B* s)
 {
     SNK_DEF("show", 26, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_label_1{"label"};  SNK_ROOTS(s);
     // L27: print(s.label())
     Any tmp_1 = py::dyn::callmethod(site_label_1, py::box(s), {});
@@ -66,6 +67,7 @@ SNK_SMALL void of_a(A* s)
 {
     SNK_DEF("of_a", 30, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_label_1{"label"};  SNK_ROOTS(s);
     // L31: print(s.label())
     Any tmp_1 = py::dyn::callmethod(site_label_1, py::box(s), {});
@@ -78,6 +80,7 @@ void of_b(B* s)
 {
     SNK_DEF("of_b", 34, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_label_1{"label"};
     static constinit const py::dyn::Site site_label_2{"label"};
             SNK_ROOTS(s, (Any) held35, (Any) held35_2, (Any) held35_3);
@@ -97,6 +100,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_label_1{"label"};
             SNK_ROOTS((py::shadow::ErasedWide) held, (list<Any>) comp,
                     (py::shadow::ErasedWide) held_2, (A*) x);

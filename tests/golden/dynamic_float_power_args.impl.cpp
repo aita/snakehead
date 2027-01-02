@@ -29,6 +29,7 @@ void snk_h_ov200_power(double x, double y)
 {
     SNK_DEF("power", 7, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
     static constinit const py::dyn::Site site_args_2{"args"};
     static constinit const py::dyn::Site site_args_3{"args"};
@@ -78,6 +79,7 @@ void snk_h_ov250_power(double x, Int y)
 {
     SNK_DEF("power", 7, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
     static constinit const py::dyn::Site site_args_2{"args"};
     static constinit const py::dyn::Site site_args_3{"args"};

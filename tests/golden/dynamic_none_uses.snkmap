@@ -63,90 +63,90 @@ f 293 316 61 cat
 335 66 return -a
 f 320 337 65 neg
 340 69 def rng(a: int) -> int:
-345 70 return len(range(a))
-f 341 351 69 rng
-354 73 def call(f: Callable[[], int]) -> int:
-359 74 return f()
-f 355 362 73 call
-364 78 return (lambda: 4) if i else None
-370 77 def mk(i: int) -> Callable[[], int] | None:
-374 78 return (lambda: 4) if i else None
-f 371 375 77 mk
-377 82 tried(lambda: f(num(i), 2))
-f 378 387 82 <lambda>
-f 390 399 82 <lambda>
-f 402 411 82 <lambda>
-413 83 tried(lambda: f(2, num(i)))
-f 414 423 83 <lambda>
-f 426 435 83 <lambda>
-f 438 447 83 <lambda>
-449 84 tried(lambda: s(word(i)))
-f 450 458 84 <lambda>
-f 461 469 84 <lambda>
-f 472 480 84 <lambda>
-482 85 tried(lambda: ix(lst(i), 0))
-f 483 492 85 <lambda>
-f 495 504 85 <lambda>
-f 507 516 85 <lambda>
-518 86 tried(lambda: ix([5, 6], num(i)))
-f 519 529 86 <lambda>
-f 532 542 86 <lambda>
-f 545 555 86 <lambda>
-557 87 tried(lambda: it(lst(i)))
-f 558 567 87 <lambda>
-f 570 579 87 <lambda>
-f 582 591 87 <lambda>
-593 88 tried(lambda: cmp(num(i), 3))
-f 594 603 88 <lambda>
-f 606 615 88 <lambda>
-f 618 627 88 <lambda>
-629 89 tried(lambda: cmp(3, num(i)))
-f 630 639 89 <lambda>
-f 642 651 89 <lambda>
-f 654 663 89 <lambda>
-665 90 tried(lambda: cond(num(i)))
-f 666 673 90 <lambda>
-f 676 683 90 <lambda>
-f 686 693 90 <lambda>
-695 91 tried(lambda: fmt(fl(i), word(i)))
-f 696 708 91 <lambda>
-f 711 723 91 <lambda>
-f 726 738 91 <lambda>
-740 92 tried(lambda: cat(word(i), "x"))
-f 741 750 92 <lambda>
-f 753 762 92 <lambda>
-f 765 774 92 <lambda>
-776 93 tried(lambda: cat("x", word(i)))
-f 777 786 93 <lambda>
-f 789 798 93 <lambda>
-f 801 810 93 <lambda>
-812 94 tried(lambda: neg(num(i)))
-f 813 822 94 <lambda>
-f 825 834 94 <lambda>
-f 837 846 94 <lambda>
-848 95 tried(lambda: rng(num(i)))
-f 849 858 95 <lambda>
-f 861 870 95 <lambda>
-f 873 882 95 <lambda>
-884 96 tried(lambda: call(mk(i)))
-f 885 894 96 <lambda>
-f 897 906 96 <lambda>
-f 909 918 96 <lambda>
-921 81 for i in (0, 1):
-935 82 tried(lambda: f(num(i), 2))
-936 83 tried(lambda: f(2, num(i)))
-937 84 tried(lambda: s(word(i)))
-938 85 tried(lambda: ix(lst(i), 0))
-939 86 tried(lambda: ix([5, 6], num(i)))
-940 87 tried(lambda: it(lst(i)))
-941 88 tried(lambda: cmp(num(i), 3))
-942 89 tried(lambda: cmp(3, num(i)))
-943 90 tried(lambda: cond(num(i)))
-944 91 tried(lambda: fmt(fl(i), word(i)))
-945 92 tried(lambda: cat(word(i), "x"))
-946 93 tried(lambda: cat("x", word(i)))
-947 94 tried(lambda: neg(num(i)))
-948 95 tried(lambda: rng(num(i)))
-949 96 tried(lambda: call(mk(i)))
-f 922 952 1 <module>
-956 81 for i in (0, 1):
+346 70 return len(range(a))
+f 341 352 69 rng
+355 73 def call(f: Callable[[], int]) -> int:
+360 74 return f()
+f 356 363 73 call
+365 78 return (lambda: 4) if i else None
+371 77 def mk(i: int) -> Callable[[], int] | None:
+375 78 return (lambda: 4) if i else None
+f 372 376 77 mk
+378 82 tried(lambda: f(num(i), 2))
+f 379 388 82 <lambda>
+f 391 400 82 <lambda>
+f 403 412 82 <lambda>
+414 83 tried(lambda: f(2, num(i)))
+f 415 424 83 <lambda>
+f 427 436 83 <lambda>
+f 439 448 83 <lambda>
+450 84 tried(lambda: s(word(i)))
+f 451 459 84 <lambda>
+f 462 470 84 <lambda>
+f 473 481 84 <lambda>
+483 85 tried(lambda: ix(lst(i), 0))
+f 484 493 85 <lambda>
+f 496 505 85 <lambda>
+f 508 517 85 <lambda>
+519 86 tried(lambda: ix([5, 6], num(i)))
+f 520 530 86 <lambda>
+f 533 543 86 <lambda>
+f 546 556 86 <lambda>
+558 87 tried(lambda: it(lst(i)))
+f 559 568 87 <lambda>
+f 571 580 87 <lambda>
+f 583 592 87 <lambda>
+594 88 tried(lambda: cmp(num(i), 3))
+f 595 604 88 <lambda>
+f 607 616 88 <lambda>
+f 619 628 88 <lambda>
+630 89 tried(lambda: cmp(3, num(i)))
+f 631 640 89 <lambda>
+f 643 652 89 <lambda>
+f 655 664 89 <lambda>
+666 90 tried(lambda: cond(num(i)))
+f 667 674 90 <lambda>
+f 677 684 90 <lambda>
+f 687 694 90 <lambda>
+696 91 tried(lambda: fmt(fl(i), word(i)))
+f 697 709 91 <lambda>
+f 712 724 91 <lambda>
+f 727 739 91 <lambda>
+741 92 tried(lambda: cat(word(i), "x"))
+f 742 751 92 <lambda>
+f 754 763 92 <lambda>
+f 766 775 92 <lambda>
+777 93 tried(lambda: cat("x", word(i)))
+f 778 787 93 <lambda>
+f 790 799 93 <lambda>
+f 802 811 93 <lambda>
+813 94 tried(lambda: neg(num(i)))
+f 814 823 94 <lambda>
+f 826 835 94 <lambda>
+f 838 847 94 <lambda>
+849 95 tried(lambda: rng(num(i)))
+f 850 859 95 <lambda>
+f 862 871 95 <lambda>
+f 874 883 95 <lambda>
+885 96 tried(lambda: call(mk(i)))
+f 886 895 96 <lambda>
+f 898 907 96 <lambda>
+f 910 919 96 <lambda>
+922 81 for i in (0, 1):
+936 82 tried(lambda: f(num(i), 2))
+937 83 tried(lambda: f(2, num(i)))
+938 84 tried(lambda: s(word(i)))
+939 85 tried(lambda: ix(lst(i), 0))
+940 86 tried(lambda: ix([5, 6], num(i)))
+941 87 tried(lambda: it(lst(i)))
+942 88 tried(lambda: cmp(num(i), 3))
+943 89 tried(lambda: cmp(3, num(i)))
+944 90 tried(lambda: cond(num(i)))
+945 91 tried(lambda: fmt(fl(i), word(i)))
+946 92 tried(lambda: cat(word(i), "x"))
+947 93 tried(lambda: cat("x", word(i)))
+948 94 tried(lambda: neg(num(i)))
+949 95 tried(lambda: rng(num(i)))
+950 96 tried(lambda: call(mk(i)))
+f 923 953 1 <module>
+957 81 for i in (0, 1):

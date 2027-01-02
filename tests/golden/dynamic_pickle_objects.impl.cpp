@@ -58,8 +58,9 @@ SNK_SMALL void Node::init_(Any value, Any next)
 // L33: def __init__(self, value):
 SNK_SMALL void Child::init_(Any value)
 {
-    SNK_DEF("__init__", 33, void);  SNK_ROOTS(this, value);
+    SNK_DEF("__init__", 33, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, value);
     Node::init_(value, Any());  SNK_GC();
     // L35: self.extra = {"held": value}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("held")), value});
@@ -85,6 +86,7 @@ SNK_SMALL Any Named::_make(Any iterable)
 {
     SNK_DEF("_make", 48, Any);
 
+    const py::call_level level_;
     const py::Descriptor* made = py::type_of(this);
 
     // L48: NamedTuple
@@ -236,6 +238,7 @@ void show(str what, Any value, bool load)
 {
     SNK_DEF("show", 70, void);
 
+    const py::call_level level_;
     {
         auto&& held = list<Int>{4, 5};
                 SNK_ROOTS(what, value, (py::shadow::ErasedWide) held, (Int) p, (bytes) data,
@@ -284,6 +287,7 @@ void typed()
 {
     SNK_DEF("typed", 105, void);
 
+    const py::call_level level_;
     list<Int> ints{1, 300, -5, std::int64_t{1099511627776},
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
@@ -368,6 +372,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 134, Any);
 
+    const py::call_level level_;
     // L134: [1, (x for x in "ab")]
     Any tmp_1 = py::box(Int(1));  SNK_GC_WITH(tmp_1);
 
@@ -385,13 +390,14 @@ Any lambda_closure_1::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<Any>) comp, (list<Any>) comp_2, (Child*) child_1, (Any) tmp_1, (Child*) child_2,
-            (Any) tmp_2, (Any) shorter_value, (Any) tmp_3, (Late*) grow_1, (Any) tmp_4, (Any) tmp_5,
-            (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
-            (Any) tmp_12, (list<Any>) comp_3, (py::shadow::ErasedWide) held, (Int) n, (Any) tmp_13,
-            (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18,
-            (py::shadow::ErasedWide) held_2);
 
+    const py::call_level level_;
+            SNK_ROOTS((list<Any>) comp, (list<Any>) comp_2, (Child*) child_1, (Any) tmp_1,
+                    (Child*) child_2, (Any) tmp_2, (Any) shorter_value, (Any) tmp_3, (Late*) grow_1,
+                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
+                    (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (list<Any>) comp_3,
+                    (py::shadow::ErasedWide) held, (Int) n, (Any) tmp_13, (Any) tmp_15,
+                    (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (py::shadow::ErasedWide) held_2);
     ::snk::pickle::snk_h_init();  SNK_CHECK(7);
     dynamic_pickle_objects::snk_u_Zudyncls_OuterZd_Inner =
             py::stored_global<Any>(py::dyn::unbound());

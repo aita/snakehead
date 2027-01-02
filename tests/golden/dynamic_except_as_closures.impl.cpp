@@ -34,6 +34,7 @@ void f()
 {
     SNK_DEF("f", 2, void);
 
+    const py::call_level level_;
     py::stack<py::fn_object<fn<Any()>, rd_closure_0>> rd_frame;
     py::Cell<Any>* s = py::make<py::Cell<Any>>();
     s->value = py::stored<Any>(s, py::dyn::unbound());
@@ -79,6 +80,7 @@ void k()
 {
     SNK_DEF("k", 18, void);
 
+    const py::call_level level_;
     py::stack<py::fn_object<fn<void()>, up_closure_1>> up_frame;
     py::Cell<Any>* s = py::make<py::Cell<Any>>();
     s->value = py::stored<Any>(s, py::dyn::unbound());
@@ -113,6 +115,7 @@ str rd_closure_2::operator()()
 {
     SNK_DEF("rd", 43, str);
 
+    const py::call_level level_;
     // L44: return repr(s)
     Any tmp_1 = py::dyn::free(s->value, "s");  SNK_CHECK(44);  SNK_ROOTS(tmp_1);
     str tmp_2 = py::dyn::as_str(py::dyn::repr_text(tmp_1));
@@ -125,6 +128,7 @@ void m()
 {
     SNK_DEF("m", 40, void);
 
+    const py::call_level level_;
     py::stack<py::fn_object<fn<str()>, rd_closure_2>> rd_frame;
     py::Cell<Any>* s = py::make<py::Cell<Any>>();
     s->value = py::stored<Any>(s, py::dyn::unbound());

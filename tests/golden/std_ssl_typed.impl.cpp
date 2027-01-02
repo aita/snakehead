@@ -80,9 +80,9 @@ void snk_h_top()
     } SNK_EXCEPT(::snk::ssl::SSLError, e) {
         py::print("SSLError", py::text_of(e));  SNK_CHECK_GC(25);
     } SNK_END_TRY
-    // L26: print(ssl.OPENSSL_VERSION.startswith("OpenSSL 3"), len(ssl.RAND_bytes(8)),
+    // L26: print(ssl.OPENSSL_VERSION.startswith("OpenSSL "), len(ssl.RAND_bytes(8)),
     //         ssl.Purpose.SERVER_AUTH.name)
-    bool snk_u_1 = ::snk::ssl::OPENSSL_VERSION.startswith("OpenSSL 3");  SNK_GC();
+    bool snk_u_1 = ::snk::ssl::OPENSSL_VERSION.startswith("OpenSSL ");  SNK_GC();
     bytes RAND_bytes_1 = ::snk::ssl::RAND_bytes(8);  SNK_CHECK(26);
     Int snk_u_2 = py::len(RAND_bytes_1);  SNK_KEEP(snk_u_2);
     py::print(snk_u_1, snk_u_2, str(enum_name_(::snk::snakehead_tls::Purpose::SERVER_AUTH)));

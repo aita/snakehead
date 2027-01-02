@@ -25,8 +25,9 @@ constexpr const char* snk_file_ = "threads_dynamic_places.py";
 // L9: def __init__(self, n):
 SNK_SMALL void snk_h_type_A::init_(Any n)
 {
-    SNK_DEF("__init__", 9, void);  SNK_ROOTS(this, n);
+    SNK_DEF("__init__", 9, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, n);
     py::store(this, this->pad, py::stored<Any>(this, Any()));  SNK_GC();
     py::store(this, this->n, py::stored<Any>(this, n));
     // L12: self.k = n + 1
@@ -37,8 +38,9 @@ SNK_SMALL void snk_h_type_A::init_(Any n)
 // L14: def step(self, d):
 SNK_SMALL Any snk_h_type_A::step(Any d)
 {
-    SNK_DEF("step", 14, Any);  SNK_ROOTS(this);
+    SNK_DEF("step", 14, Any);
 
+    const py::call_level level_;  SNK_ROOTS(this);
     // L15: return self.n + d
     Any tmp_1 = py::dyn::add(py::load(this->n), d);  SNK_CHECK(15); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -49,6 +51,7 @@ SNK_SMALL Any snk_h_type_A::operator+(Any o)
 {
     SNK_DEF("__add__", 17, Any);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L18: return self.n + 1
     Any tmp_1 = py::dyn::add(py::load(this->n), py::box(Int(1)));
@@ -65,8 +68,9 @@ SNK_SMALL Int snk_h_type_A::snk_u_ZuZulen_Zu()
 // L25: def __init__(self, n):
 SNK_SMALL void snk_h_type_B::init_(Any n)
 {
-    SNK_DEF("__init__", 25, void);  SNK_ROOTS(this, n);
+    SNK_DEF("__init__", 25, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, n);
     // L26: self.k = n + 2
     Any tmp_1 = py::dyn::add(n, py::box(Int(2)));  SNK_CHECK(26); SNK_GC_WITH(tmp_1);
     py::store(this, this->k, py::stored<Any>(this, tmp_1));
@@ -78,6 +82,7 @@ SNK_SMALL Any snk_h_type_B::step(Any d)
 {
     SNK_DEF("step", 29, Any);
 
+    const py::call_level level_;
     // L30: return self.n + 2 * d
     Any snk_u = py::load(this->n);  SNK_ROOTS(d, snk_u);
     Any tmp_1 = py::dyn::mul(py::box(Int(2)), d);  SNK_DROP(d); SNK_CHECK(30); SNK_GC_WITH(tmp_1);
@@ -90,6 +95,7 @@ SNK_SMALL Any snk_h_type_B::operator+(Any o)
 {
     SNK_DEF("__add__", 32, Any);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L33: return self.n + 2
     Any tmp_1 = py::dyn::add(py::load(this->n), py::box(Int(2)));
@@ -117,6 +123,7 @@ SNK_SMALL Any snk_h_type_C::step(Any d)
 {
     SNK_DEF("step", 48, Any);
 
+    const py::call_level level_;
     // L49: return self.n + 3 * d
     Any snk_u = py::load(this->n);  SNK_ROOTS(d, snk_u);
     Any tmp_1 = py::dyn::mul(py::box(Int(3)), d);  SNK_DROP(d); SNK_CHECK(49); SNK_GC_WITH(tmp_1);
@@ -129,6 +136,7 @@ SNK_SMALL Any snk_h_type_C::operator+(Any o)
 {
     SNK_DEF("__add__", 51, Any);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L52: return self.n + 3
     Any tmp_1 = py::dyn::add(py::load(this->n), py::box(Int(3)));
@@ -147,6 +155,7 @@ Any visit(Any o)
 {
     SNK_DEF("visit", 58, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_n_2{"n"};
     static constinit const py::dyn::Site site_k_1{"k"};
@@ -173,6 +182,7 @@ void work(Any make, Any out_, Any at)
 {
     SNK_DEF("work", 63, void);
 
+    const py::call_level level_;
     Any total = py::dyn::unbound();
     Any i = py::dyn::unbound();
     total = py::box(Int(0));  SNK_GC_WITH(make, out_, at, total, i);
@@ -196,6 +206,7 @@ void main()
 {
     SNK_DEF("main", 70, void);
 
+    const py::call_level level_;
     Any out_ = py::dyn::unbound();
     list<Any> makers{py::box(&snk_h_type_A::descriptor), py::box(&snk_h_type_B::descriptor),
             py::box(&snk_h_type_C::descriptor), py::box(&snk_h_type_A::descriptor),
@@ -245,6 +256,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     ::snk::threading::snk_h_init();
     py::store_global(threads_dynamic_places::snk_u_Zudyncls_CZd_k,
             py::stored_global<Any>(py::dyn::unbound()));

@@ -3114,25 +3114,25 @@ file _dyn_enums_snakehead_sockets.cppm <snakehead_sockets.py> (its Enums in dyna
 34 32 
 file _dyn_enums_snakehead_sockets.impl.cpp <snakehead_sockets.py> (its Enums in dynamic code)
 25 1 # snakehead: dynamic
-29 0 
-41 25 
-82 26 
-100 27 
-118 28 
-136 29 
-161 32 
-168 33 
-185 34 
-202 35 
-219 36 
-236 37 
-254 38 
-272 39 
-288 315 
-291 310 
-313 319 
-f 26 367 1 <module>
-371 1 # snakehead: dynamic
+30 0 
+42 25 
+83 26 
+101 27 
+119 28 
+137 29 
+162 32 
+169 33 
+186 34 
+203 35 
+220 36 
+237 37 
+255 38 
+273 39 
+289 315 
+292 310 
+314 319 
+f 26 368 1 <module>
+372 1 # snakehead: dynamic
 file snakehead_tls.cppm ../../stdlib/snakehead_tls.py
 566 92 def method_of(number: int) -> _SSLMethod:
 571 93 return _SSLMethod(number)
@@ -3170,78 +3170,78 @@ f 90 118 84 shortname
 146 69 
 f 122 150 88 longname
 157 218 
-162 219 
-f 158 165 218 _own_Purpose
-172 1 # snakehead: dynamic
-176 0 
-202 32 
-457 33 
-474 34 
-492 35 
-510 36 
-528 37 
-546 38 
-571 41 
-578 42 
-596 43 
-613 44 
-630 45 
-647 46 
-664 47 
-681 48 
-702 51 
-709 52 
-726 53 
-744 54 
-771 57 
-778 58 
-796 59 
-814 60 
-832 61 
-850 62 
-868 63 
-886 64 
-904 65 
-922 66 
-962 69 
-969 72 
-986 73 
-1030 104 
-1037 105 
-1057 106 
-1077 107 
-1097 108 
-1117 109 
-1137 110 
-1157 111 
-1177 112 
-1197 113 
-1217 114 
-1237 115 
-1257 116 
-1277 117 
-1297 118 
-1317 119 
-1337 120 
-1357 121 
-1377 122 
-1397 123 
-1417 124 
-1437 125 
-1457 126 
-1477 127 
-1497 128 
-1517 129 
-1537 130 
-1557 131 
-1577 181 
-1613 190 
-1650 199 
-1670 208 
-1723 217 
-1737 226 
-f 173 2005 1 <module>
-2009 1 # snakehead: dynamic
+163 219 
+f 158 166 218 _own_Purpose
+173 1 # snakehead: dynamic
+178 0 
+204 32 
+459 33 
+476 34 
+494 35 
+512 36 
+530 37 
+548 38 
+573 41 
+580 42 
+598 43 
+615 44 
+632 45 
+649 46 
+666 47 
+683 48 
+704 51 
+711 52 
+728 53 
+746 54 
+773 57 
+780 58 
+798 59 
+816 60 
+834 61 
+852 62 
+870 63 
+888 64 
+906 65 
+924 66 
+964 69 
+971 72 
+988 73 
+1032 104 
+1039 105 
+1059 106 
+1079 107 
+1099 108 
+1119 109 
+1139 110 
+1159 111 
+1179 112 
+1199 113 
+1219 114 
+1239 115 
+1259 116 
+1279 117 
+1299 118 
+1319 119 
+1339 120 
+1359 121 
+1379 122 
+1399 123 
+1419 124 
+1439 125 
+1459 126 
+1479 127 
+1499 128 
+1519 129 
+1539 130 
+1559 131 
+1579 181 
+1615 190 
+1652 199 
+1672 208 
+1725 217 
+1739 226 
+f 174 2007 1 <module>
+2011 1 # snakehead: dynamic
 file gc.cppm ../../stdlib/gc.py
 file gc.impl.cpp ../../stdlib/gc.py
 32 19 def _collect() -> None: ...
@@ -7166,7 +7166,7 @@ l 72 77
 l 79 80
 81 25 print("SSLError", e)
 l 81 82
-85 26 print(ssl.OPENSSL_VERSION.startswith("OpenSSL 3"), len(ssl.RAND_bytes(8)), ssl.Purpose.SERVER_AUTH.name)
+85 26 print(ssl.OPENSSL_VERSION.startswith("OpenSSL "), len(ssl.RAND_bytes(8)), ssl.Purpose.SERVER_AUTH.name)
 91 27 print(ssl.cert_time_to_seconds("Feb 29 23:59:59 2024 GMT"))
 f 43 94 1 <module>
 98 2 import ssl

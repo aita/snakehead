@@ -5,8 +5,9 @@ def down(n: int) -> int: may raise RecursionError, KeyboardInterrupt; may alloca
 def endless(n: int) -> int: may raise RecursionError, KeyboardInterrupt; noalloc
 def ask(n: int, out: list[str]) -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
 def run_off(out: list[str]) -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def endless_in_threads() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, UnicodeEncodeError, RecursionError; may allocate
 def in_threads(n: int) -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError; may allocate; escapes n
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError, UnicodeEncodeError; may allocate
-cpp-interface 14d44b56ad6f3759e2e5f1fc02d1225a
+cpp-interface f123c9f76e2a4eac993670f78851fddd

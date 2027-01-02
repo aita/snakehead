@@ -66,6 +66,7 @@ SNK_SMALL Vec* Vec::operator+(Any other)
     static constexpr py::Function fn_{"__add__", snk_file_, 20};
     SNK_FRAME(Vec*);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_x_1{"x"};
     // L21: return Vec(self.x + (0 if other is None else other.x))
@@ -130,6 +131,7 @@ SNK_SMALL bool Vec::snk_u_ZuZult_Zu(Any other)
     static constexpr py::Function fn_{"__lt__", snk_file_, 26};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(this, other, (Int) tmp_1);
     // L27: return other is None or self.x < other.x
@@ -170,6 +172,7 @@ SNK_SMALL bool Vec::eq_(Any other)
     static constexpr py::Function fn_{"__eq__", snk_file_, 29};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(this, other, (Int) tmp_1);
     // L30: return other is not None and self.x == other.x
@@ -892,8 +895,9 @@ SNK_SMALL void Box::e43()
 // L201: def e44(self):
 void Box::e44()
 {
-    SNK_DEF("e44", 201, void);  SNK_ROOTS(this, (Any) part_chained_1);
+    SNK_DEF("e44", 201, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, (Any) part_chained_1);
     // L202: print(1 < self.n < 100)
     Any part_chained_1 = std::visit([](const auto& v) { return py::box(v); }, this->n);
             SNK_KEEP(part_chained_1); SNK_GC();
@@ -1070,6 +1074,7 @@ SNK_SMALL void Box::e54()
 {
     SNK_DEF("e54", 231, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_x_1{"x"};
     // L232: print((self.vec + Vec(1)).x)
     Any tmp_1 = py::box(this->vec);  SNK_CHECK(232); SNK_GC_WITH(this, tmp_1);
@@ -1086,6 +1091,7 @@ SNK_SMALL void Box::e55()
 {
     SNK_DEF("e55", 234, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_x_1{"x"};
     // L235: print((Vec(1) + self.vec).x)
     Any tmp_1 = py::box(py::init(py::make<Vec>(), 1));  SNK_CHECK(235); SNK_GC_WITH(this, tmp_1);
@@ -1102,6 +1108,7 @@ void Box::e56()
 {
     SNK_DEF("e56", 237, void);
 
+    const py::call_level level_;
     // L238: print(self.vec < Vec(9), Vec(9) == self.vec)
     Any tmp_1 = py::box(this->vec);  SNK_CHECK(238); SNK_GC_WITH(this, tmp_1);
     Any tmp_2 = py::box(py::init(py::make<Vec>(), 9));
@@ -1167,6 +1174,7 @@ void Box::e60()
 {
     SNK_DEF("e60", 249, void);
 
+    const py::call_level level_;
     // L250: print(self.item and self.item.w)
     Any boolop = py::box(this->item);  SNK_GC_WITH(this, boolop);  SNK_ROOTS(this, boolop);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(250);
@@ -1286,6 +1294,7 @@ SNK_SMALL void Box::s5()
 {
     SNK_DEF("s5", 272, void);
 
+    const py::call_level level_;
     Optional<list<Int>> part_none_before_273_15 = this->xs;
     // L273: self.xs += [noisy(4)]
     Int noisy_1 = dynamic_none::noisy(4);  SNK_CHECK(273);
@@ -1310,6 +1319,7 @@ SNK_SMALL void Box::s6()
 {
     SNK_DEF("s6", 276, void);
 
+    const py::call_level level_;
     // L277: self.xs[0] += 5
     SNK_REQUIRE(py::not_none_or(this->xs, "'NoneType' object is not subscriptable"), 277);
     list<Int> part_none_held_277_18 = py::not_none(this->xs);
@@ -1326,6 +1336,7 @@ void Box::s7()
 {
     SNK_DEF("s7", 280, void);
 
+    const py::call_level level_;
     Optional<list<Int>> part_none_of_281_25 = this->xs;
     Int part_none_index0_281_24 = dynamic_none::noisy(1);  SNK_CHECK(281);
     // L281: self.xs[noisy(1)] *= noisy(2)
@@ -1346,6 +1357,7 @@ SNK_SMALL void Box::s8()
 {
     SNK_DEF("s8", 284, void);
 
+    const py::call_level level_;
     // L285: self.xs[1] = 9
     SNK_REQUIRE(py::not_none_or(this->xs, "'NoneType' object does not support item assignment"),
             285);
@@ -1360,6 +1372,7 @@ void Box::s9()
 {
     SNK_DEF("s9", 288, void);
 
+    const py::call_level level_;
     Int part_none_value_289_25 = dynamic_none::noisy(8);  SNK_CHECK(289);
     Optional<list<Int>> part_none_of_289_25 = this->xs;
     Int part_none_index0_289_24 = dynamic_none::noisy(1);  SNK_CHECK(289);
@@ -1377,6 +1390,7 @@ SNK_SMALL void Box::s10()
 {
     SNK_DEF("s10", 292, void);
 
+    const py::call_level level_;
     list<Int> part_none_value_293_20{5, 6};
             SNK_ROOTS(this, part_none_value_293_20, (list<Int>) part_none_held_293_20);
     // L293: self.xs[0:1] = [5, 6]
@@ -1442,6 +1456,7 @@ SNK_SMALL void Box::s14()
 {
     SNK_DEF("s14", 308, void);
 
+    const py::call_level level_;
     // L309: del self.xs[0]
     SNK_REQUIRE(py::not_none_or(this->xs, "'NoneType' object does not support item deletion"), 309);
     list<Int> part_none_held_309_22 = py::not_none(this->xs);
@@ -1455,6 +1470,7 @@ SNK_SMALL void Box::s15()
 {
     SNK_DEF("s15", 312, void);
 
+    const py::call_level level_;
     Optional<list<Int>> part_none_of_313_29 = this->xs;
     Int part_none_index0_313_28 = dynamic_none::noisy(0);  SNK_CHECK(313);
     // L313: del self.xs[noisy(0)]
@@ -1471,6 +1487,7 @@ SNK_SMALL void Box::s16()
 {
     SNK_DEF("s16", 316, void);
 
+    const py::call_level level_;
     Optional<list<Int>> part_none_of_317_31 = this->xs;
     Int part_none_index1_317_30 = dynamic_none::noisy(1);  SNK_CHECK(317);
     // L317: del self.xs[: noisy(1)]
@@ -1499,6 +1516,7 @@ void Box::s18()
 {
     SNK_DEF("s18", 324, void);
 
+    const py::call_level level_;
     // L325: self.xs.append(noisy(3))
     SNK_REQUIRE(py::not_none_attr_ok(this->xs, "append"), 325);
     list<Int> part_called_on = py::not_none(this->xs);  SNK_ROOTS(part_called_on);
@@ -1591,6 +1609,7 @@ void Box::show()
 {
     SNK_DEF("show", 354, void);
 
+    const py::call_level level_;
     // L355: print(
     //           self.xs,
     //           self.d,

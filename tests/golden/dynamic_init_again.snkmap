@@ -8,21 +8,21 @@ file dynamic_init_again.impl.cpp dynamic_init_again.py
 44 7 self.y = y
 f 25 46 5 __init__
 49 14 def main():
-61 15 for c in (A, B):
-71 16 o = [c][0](1)
-88 17 o.z = 5
-89 18 o.__init__(7, y=8)
-92 19 print(o.x, o.y, o.z)
-98 20 f = o.__init__
-99 21 f(3)
-101 22 print(o.x, o.y)
-106 23 try:
-107 24 o.__init__()
-l 107 108
-110 26 print(e)
-l 109 112
-f 50 115 14 main
-118 29 main()
-f 119 123 1 <module>
-g 181
-182 29 main()
+62 15 for c in (A, B):
+72 16 o = [c][0](1)
+89 17 o.z = 5
+90 18 o.__init__(7, y=8)
+93 19 print(o.x, o.y, o.z)
+99 20 f = o.__init__
+100 21 f(3)
+102 22 print(o.x, o.y)
+107 23 try:
+108 24 o.__init__()
+l 108 109
+111 26 print(e)
+l 110 113
+f 50 116 14 main
+119 29 main()
+f 120 124 1 <module>
+g 182
+183 29 main()

@@ -263,6 +263,7 @@ list<std::variant<double, Int, str>> later(Int n)
 {
     SNK_DEF("later", 73, list<std::variant<double, Int, str>>);
 
+    const py::call_level level_;
     list<std::variant<double, Int, str>> xs = list<std::variant<double, Int, str>>::to_fill();
     // L75: for _ in range(n):
     //          xs.append(xs[-1] - 1 if xs else 0)
@@ -311,6 +312,7 @@ Any flags(Int n)
 {
     SNK_DEF("flags", 82, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
@@ -375,8 +377,9 @@ Any flags(Int n)
 
 Any lambda_closure_0::operator()(Any _value)
 {
-    SNK_DEF("<lambda>", 93, Any);  SNK_ROOTS(_value);
+    SNK_DEF("<lambda>", 93, Any);
 
+    const py::call_level level_;  SNK_ROOTS(_value);
     // L93: max
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "max", {_value});
             SNK_DROP(_value); SNK_CHECK(93); SNK_GC_WITH(tmp_1);
@@ -388,6 +391,7 @@ list<Int> reached(Int n)
 {
     SNK_DEF("reached", 90, list<Int>);
 
+    const py::call_level level_;
     py::set<Int> seen;
     // L92: for _ in range(n):
     //          seen.add(max(seen) + 2 if seen else 1)

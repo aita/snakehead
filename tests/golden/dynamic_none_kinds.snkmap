@@ -731,79 +731,79 @@ file dynamic_none_kinds.impl.cpp dynamic_none_kinds.py
 38 17 class NT(NamedTuple):
 f 39 49 17 __repr__
 53 23 def __init__(
-59 32 self.m = {} if m is None else m
-68 33 self.al = al
-69 34 self.a = a
-71 35 self.o = o
-74 36 self.u = u
-75 37 self.t = t
-76 38 self.e: Color = None
-77 39 self.cb: Optional[Callable[[int], None]] = None
-f 55 78 23 __init__
-81 41 def add(self, k: str = None, **more: int) -> A:
-85 42 if k is None:
-86 43 return self
-89 44 self.m[k] = more.get("v", None)
-92 45 return self
-f 82 93 41 add
-109 55 yield None
-119 56 yield n
-c 99 131 54 gen
-171 60 return None
-c 161 177 59 co
-204 48 def first(xs: list[T], default: T = None) -> T:
-211 49 for x in xs:
-213 50 return x
-216 51 return default
-f 205 217 48 first
-220 73 def rec(n: int, acc: list[int] = None) -> list[int]:
-224 74 if acc is None:
-225 75 acc = []
-227 76 if n == 0:
-228 77 return acc
-231 78 acc.append(n)
-235 79 return rec(n - 1, acc)
-f 221 237 73 rec
-240 85 def find(d: dict[str, int], k: str = None) -> int:
-244 86 for q in d:
-245 87 if q == k:
-247 88 return d[q]
-252 89 return None
-f 241 253 85 find
-256 100 def upd() -> None:
-258 102 best = None
-262 110 def take(n: int) -> int:
-264 111 return 0 if n is None else n
-268 5 from enum import Enum
-272 0 
-293 8 T = TypeVar("T")
-299 13 class Color(Enum):
-305 14 RED = 1
-317 17 class NT(NamedTuple):
-322 63 a = A()
-330 64 print(a.m, a.al, a.a, a.o, a.u, a.t, a.e, a.cb is None)
-352 65 b = A({"x": 1}, 2, "q", 3, 1.5, (1, "z"))
-361 66 print(b.m, b.al, b.a, b.o, b.u, b.t)
-378 67 print(a.add().add("k", v=3).add("j").m)
-387 68 print(first([]), first([1]), first([], 3), first(["a"], None))
-401 69 print(list(gen()), list(gen(3)))
-418 70 print(NT(1), NT(1, None))
-422 82 print(rec(4))
-427 92 print(find({"a": 1}), find({"a": 1}, "a"))
-433 93 best: int = None
-434 94 for v in [3, 1, 2]:
-441 95 if best is None or v < best:
-450 96 best = v
-457 97 print(best, best + 1)
-470 105 upd()
-471 106 print(best)
-472 107 x = None
-476 114 print(take(x), take(n=x), take(n=None))
-f 269 481 1 <module>
-485 5 from enum import Enum
-g 597
-598 5 from enum import Enum
-g 663
-664 5 from enum import Enum
-g 692
-693 5 from enum import Enum
+60 32 self.m = {} if m is None else m
+69 33 self.al = al
+70 34 self.a = a
+72 35 self.o = o
+75 36 self.u = u
+76 37 self.t = t
+77 38 self.e: Color = None
+78 39 self.cb: Optional[Callable[[int], None]] = None
+f 55 79 23 __init__
+82 41 def add(self, k: str = None, **more: int) -> A:
+87 42 if k is None:
+88 43 return self
+91 44 self.m[k] = more.get("v", None)
+94 45 return self
+f 83 95 41 add
+111 55 yield None
+121 56 yield n
+c 101 133 54 gen
+173 60 return None
+c 163 179 59 co
+206 48 def first(xs: list[T], default: T = None) -> T:
+214 49 for x in xs:
+216 50 return x
+219 51 return default
+f 207 220 48 first
+223 73 def rec(n: int, acc: list[int] = None) -> list[int]:
+228 74 if acc is None:
+229 75 acc = []
+231 76 if n == 0:
+232 77 return acc
+235 78 acc.append(n)
+239 79 return rec(n - 1, acc)
+f 224 241 73 rec
+244 85 def find(d: dict[str, int], k: str = None) -> int:
+248 86 for q in d:
+249 87 if q == k:
+251 88 return d[q]
+256 89 return None
+f 245 257 85 find
+260 100 def upd() -> None:
+262 102 best = None
+266 110 def take(n: int) -> int:
+268 111 return 0 if n is None else n
+272 5 from enum import Enum
+277 0 
+298 8 T = TypeVar("T")
+304 13 class Color(Enum):
+310 14 RED = 1
+322 17 class NT(NamedTuple):
+327 63 a = A()
+335 64 print(a.m, a.al, a.a, a.o, a.u, a.t, a.e, a.cb is None)
+357 65 b = A({"x": 1}, 2, "q", 3, 1.5, (1, "z"))
+366 66 print(b.m, b.al, b.a, b.o, b.u, b.t)
+383 67 print(a.add().add("k", v=3).add("j").m)
+392 68 print(first([]), first([1]), first([], 3), first(["a"], None))
+406 69 print(list(gen()), list(gen(3)))
+423 70 print(NT(1), NT(1, None))
+427 82 print(rec(4))
+432 92 print(find({"a": 1}), find({"a": 1}, "a"))
+438 93 best: int = None
+439 94 for v in [3, 1, 2]:
+446 95 if best is None or v < best:
+455 96 best = v
+462 97 print(best, best + 1)
+475 105 upd()
+476 106 print(best)
+477 107 x = None
+481 114 print(take(x), take(n=x), take(n=None))
+f 273 486 1 <module>
+490 5 from enum import Enum
+g 602
+603 5 from enum import Enum
+g 668
+669 5 from enum import Enum
+g 697
+698 5 from enum import Enum

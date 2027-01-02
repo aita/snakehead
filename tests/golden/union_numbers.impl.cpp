@@ -126,12 +126,14 @@ SNK_SMALL void Vec::grow()
 list<std::variant<double, Int>> ops(std::variant<double, Int> a, std::variant<double, Int> b)
 {
     SNK_DEF("ops", 23, list<std::variant<double, Int>>);
-    SNK_ROOTS(a, b, (std::variant<double, Int>) tmp_1, (std::variant<double, Int>) tmp_2,
-            (std::variant<double, Int>) tmp_3, (std::variant<double, Int>) tmp_5, (Any) tmp_6,
-            (std::variant<double, Int>) tmp_7, (std::variant<double, Int>) tmp_9,
-            (std::variant<double, Int>) tmp_10, (std::variant<double, Int>) tmp_11,
-            (std::variant<double, Int>) tmp_12, (std::variant<double, Int>) tmp_13);
 
+    const py::call_level level_;
+            SNK_ROOTS(a, b, (std::variant<double, Int>) tmp_1, (std::variant<double, Int>) tmp_2,
+                    (std::variant<double, Int>) tmp_3, (std::variant<double, Int>) tmp_5,
+                    (Any) tmp_6, (std::variant<double, Int>) tmp_7,
+                    (std::variant<double, Int>) tmp_9, (std::variant<double, Int>) tmp_10,
+                    (std::variant<double, Int>) tmp_11, (std::variant<double, Int>) tmp_12,
+                    (std::variant<double, Int>) tmp_13);
     // L24: return [a + b, a - b, a * b, a / b, a // b, a % b, -a, +a, a**2, abs(a), 1 - a, a * 2.0]
     std::variant<double, Int> tmp_1 = py::num::add(a, b);  SNK_KEEP(tmp_1); SNK_CHECK(24);
     std::variant<double, Int> tmp_2 = py::num::sub(a, b);  SNK_KEEP(tmp_2); SNK_CHECK(24);
@@ -165,8 +167,9 @@ list<std::variant<double, Int>> ops(std::variant<double, Int> a, std::variant<do
 // L27: def tests(a: int | float, b: int | float) -> list[bool]:
 list<bool> tests(std::variant<double, Int> a, std::variant<double, Int> b)
 {
-    SNK_DEF("tests", 27, list<bool>);  SNK_ROOTS(a, b, (Any) part_chained_1);
+    SNK_DEF("tests", 27, list<bool>);
 
+    const py::call_level level_;  SNK_ROOTS(a, b, (Any) part_chained_1);
     // L28: return [a < b, a <= b, a == b, a != b, a > b, a >= b, a < 1, 0 < a < 10, bool(a), not a]
     bool tmp_1 = py::num::lt(a, b);  SNK_CHECK(28);
     bool tmp_2 = py::num::le(a, b);  SNK_CHECK(28);
@@ -244,20 +247,23 @@ std::variant<double, Int> total(list<std::variant<double, Int>> xs)
 void main()
 {
     SNK_DEF("main", 40, void);
-    SNK_ROOTS((Vec*) v, (Vec*) print_arg1, (Vec*) print_arg2,
-            (list<std::pair<std::variant<double, Int>, std::variant<double, Int>>>) pairs,
-            (py::shadow::ErasedWide) held, (list<std::variant<double, Int>>) ops_1,
-            (list<Any>) comp, (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3,
-            (list<Any>) comp_2, (py::shadow::ErasedWide) held_4, (Int) tmp_2, (Any) tmp_3,
-            (std::variant<double, Int>) total_1, (std::variant<double, Int>) total_2,
-            (std::variant<double, Int>) total_3, (std::variant<double, Int>) total_4,
-            (list<Any>) comp_3, (py::shadow::ErasedWide) held_5, (Any) held59, (Any) held59_2,
-            (list<Any>) comp_4, (py::shadow::ErasedWide) held_6, (Any) held59_3, (list<Any>) comp_5,
-            (py::shadow::ErasedWide) held_7, (Any) held59_4, (list<Any>) comp_6,
-            (py::shadow::ErasedWide) held_8, (py::shadow::ErasedWide) held_9, (Any) held60,
-            (list<Any>) comp_7, (py::shadow::ErasedWide) held_10, (Any) held60_2,
-            (list<Any>) comp_8, (py::shadow::ErasedWide) held_11, (Any) held60_3);
 
+    const py::call_level level_;
+            SNK_ROOTS((Vec*) v, (Vec*) print_arg1, (Vec*) print_arg2,
+                    (list<std::pair<std::variant<double, Int>, std::variant<double, Int>>>) pairs,
+                    (py::shadow::ErasedWide) held, (list<std::variant<double, Int>>) ops_1,
+                    (list<Any>) comp, (py::shadow::ErasedWide) held_2,
+                    (py::shadow::ErasedWide) held_3, (list<Any>) comp_2,
+                    (py::shadow::ErasedWide) held_4, (Int) tmp_2, (Any) tmp_3,
+                    (std::variant<double, Int>) total_1, (std::variant<double, Int>) total_2,
+                    (std::variant<double, Int>) total_3, (std::variant<double, Int>) total_4,
+                    (list<Any>) comp_3, (py::shadow::ErasedWide) held_5, (Any) held59,
+                    (Any) held59_2, (list<Any>) comp_4, (py::shadow::ErasedWide) held_6,
+                    (Any) held59_3, (list<Any>) comp_5, (py::shadow::ErasedWide) held_7,
+                    (Any) held59_4, (list<Any>) comp_6, (py::shadow::ErasedWide) held_8,
+                    (py::shadow::ErasedWide) held_9, (Any) held60, (list<Any>) comp_7,
+                    (py::shadow::ErasedWide) held_10, (Any) held60_2, (list<Any>) comp_8,
+                    (py::shadow::ErasedWide) held_11, (Any) held60_3);
     Vec* v = py::init_fresh(py::make<Vec>(), std::variant<double, Int>{std::in_place_index<1>, 1},
             std::variant<double, Int>{std::in_place_index<0>, 2.5})->operator+(
             py::init_fresh(py::make<Vec>(), std::variant<double, Int>{std::in_place_index<1>, 2},

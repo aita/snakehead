@@ -82,7 +82,9 @@ struct OuterState {
     BaseException* raised;
     BaseException* fault_object;
     BaseException* handling;
+#if defined(SNAKEHEAD_COUNT_DEPTH)
     std::uint32_t depth;
+#endif
     bool host_fault;
     BaseException* (*host_fault_make)();
     BaseException* host_raised;
@@ -140,7 +142,11 @@ void repr_leave(std::int64_t at)
 void detail::save_outer()
 {
     Context& c = ctx();
-    outer_states.push_back(OuterState{c.raised, c.fault_object, c.handling, depth_of(c), c.host_fault, c.host_fault_make, c.host_raised, host_text});
+    outer_states.push_back(OuterState{c.raised, c.fault_object, c.handling,
+#if defined(SNAKEHEAD_COUNT_DEPTH)
+                                      depth_of(c),
+#endif
+                                      c.host_fault, c.host_fault_make, c.host_raised, host_text});
     c.raised = nullptr;
     c.fault_object = nullptr;
     c.handling = nullptr;
@@ -178,7 +184,9 @@ void detail::restore_outer()
     c.raised = o.raised;
     c.fault_object = o.fault_object;
     c.handling = o.handling;
+#if defined(SNAKEHEAD_COUNT_DEPTH)
     set_depth(c, o.depth);
+#endif
     c.host_fault = o.host_fault;
     c.host_fault_make = o.host_fault_make;
     c.host_raised = o.host_raised;
@@ -243,6 +251,7 @@ void finish_running(Context& c, const Recovery* r)
     finish_running(c, r);
     c.recovery = r->outer;
     set_depth(c, r->depth);
+    c.level = r->level;
     c.shadow_frames = r->shadow_frames;
     c.handling = r->handling;
     drop_reprs(c, r->repr_level);
@@ -1899,6 +1908,7 @@ namespace {
 struct StackBounds {
     std::uintptr_t low = 0, high = 0;   // [low, high): both 0 where they are not known
     bool found = false;                 // looked up, or given by the host (set_stack)
+    std::uintptr_t base = 0;            // where script code was entered nearest to the stack's top: the limit reckons from here
 };
 thread_local StackBounds stack_bounds;
 
@@ -1945,7 +1955,7 @@ void list_thread()
     listed = &l;
 }
 
-// Every other thread's next count goes to detail::count_slow()
+// Every other thread's next test goes to detail::count_slow()
 void reach_threads()
 {
     std::lock_guard<snakehead::os::mutex> hold(listed_lock);
@@ -1955,6 +1965,7 @@ void reach_threads()
 }
 #endif
 
+#if defined(SNAKEHEAD_COUNT_DEPTH)
 // Counts from the limit under way, where it changed since this thread last looked. Sequentially
 // consistent with reach_threads(): a thread that writes its stack_low after a reach, and so loses
 // it, reads the new limit here.
@@ -1967,6 +1978,7 @@ void follow_limit(Context& c)
         set_depth(c, depth);
     }
 }
+#endif
 
 // What stays free below the last activation: what the runtime calls between two tests, a raise and
 // its traceback, a host function. A quarter of a small stack.
@@ -2029,19 +2041,60 @@ std::atomic<std::uint32_t> limit_set{default_depth_limit};
 }  // namespace
 
 namespace {
+#if !defined(SNAKEHEAD_COUNT_DEPTH)
+// What a stack is taken to have below the entry where its bounds are not known (a host's own, with no set_stack())
+constexpr std::uintptr_t unknown_stack = 512 << 10;
+
+// The bytes of its stack that the limit under way allows a thread (stack_per_activation); the register VM counts its frames
+// by the limit itself, and only a higher one gives its C++ more of the stack (sys::set_limit_at).
+std::atomic<std::uintptr_t> stack_allowed{default_depth_limit * stack_per_activation};
+#endif
+
 // The thread's stack_low, from where its stack is now; the limit looked at
 void set_stack_low(Context& c)
 {
-#if !defined(__EMSCRIPTEN__)
+#if defined(__EMSCRIPTEN__)
+    follow_limit(c);
+#else
     StackBounds& b = stack_bounds;
     if (!b.found) [[unlikely]]
         find_stack(b);
     const std::uintptr_t here = stack_address();
-    c.stack_low.store(b.low <= here && here < b.high ? b.low + (std::min)(stack_margin, (b.high - b.low) / 4) : 0, std::memory_order_seq_cst);
-#endif
+    const bool known = b.low <= here && here < b.high;
+    const std::uintptr_t end = known ? b.low + (std::min)(stack_margin, (b.high - b.low) / 4) : 0;
+#if defined(SNAKEHEAD_COUNT_DEPTH)
+    c.stack_low.store(end, std::memory_order_seq_cst);
     follow_limit(c);
+#else
+    if (!known) {
+        // (an entry inside another on the same stack has what the outer one left, not as much again)
+        const std::uintptr_t was = c.stack_low.load(std::memory_order_relaxed);
+        if (was == 0 || here < was || here - was > unknown_stack)
+            c.stack_low.store(here - (std::min)(here, unknown_stack), std::memory_order_seq_cst);
+        return;
+    }
+    b.base = (std::max)(b.base, here);
+    // Sequentially consistent with reach_threads(): a thread that writes its stack_low after a reach, and so loses it,
+    // reads the new limit here.
+    for (std::uintptr_t allowed = stack_allowed.load(std::memory_order_seq_cst);;) {
+        c.stack_low.store((std::max)(end, b.base - (std::min)(b.base, allowed)), std::memory_order_seq_cst);
+        const std::uintptr_t now = stack_allowed.load(std::memory_order_seq_cst);
+        if (now == allowed) [[likely]]
+            break;
+        allowed = now;
+    }
+#endif
+#endif
 }
 }  // namespace
+
+#if !defined(SNAKEHEAD_COUNT_DEPTH)
+std::uint32_t depth_of(const Context&)
+{
+    const std::uintptr_t here = stack_address();
+    return stack_bounds.base <= here ? 0 : static_cast<std::uint32_t>((stack_bounds.base - here) / stack_per_activation);
+}
+#endif
 
 std::uintptr_t detail::enter_stack()
 {
@@ -2055,8 +2108,16 @@ std::uintptr_t detail::enter_stack()
 void detail::leave_stack(std::uintptr_t was)
 {
     Context& c = ctx();
+#if defined(SNAKEHEAD_COUNT_DEPTH)
     c.stack_low.store(was, std::memory_order_seq_cst);
     follow_limit(c);
+#else
+    const std::uintptr_t here = stack_address();
+    if (was != 0 && stack_bounds.low <= here && here < stack_bounds.high)
+        set_stack_low(c);   // (the limit may be another by now)
+    else
+        c.stack_low.store(was, std::memory_order_seq_cst);
+#endif
 }
 
 bool detail::stack_short_slow(Context& c)
@@ -2089,11 +2150,15 @@ bool enter_room([[maybe_unused]] std::size_t bytes)
 bool detail::count_slow(Context& c)
 {
     const bool is_short = stack_short(c);
+#if defined(SNAKEHEAD_COUNT_DEPTH)
     follow_limit(c);
     if (!is_short && c.depth_left >= 0)
         return true;
     count_out(c);
     return false;
+#else
+    return !is_short;
+#endif
 }
 
 void set_stack(void* low, std::size_t size)
@@ -2111,7 +2176,20 @@ extern "C" void snakehead_set_stack(void* low, unsigned long long size)
 
 Int sys::getrecursionlimit() { return static_cast<std::int64_t>(limit_set.load(std::memory_order_relaxed)); }
 
-void sys::setrecursionlimit(Int n) { set_limit_at(n, depth_of(ctx())); }
+void sys::setrecursionlimit(Int n)
+{
+#if defined(SNAKEHEAD_COUNT_DEPTH)
+    set_limit_at(n, depth_of(ctx()));
+#else
+    set_limit_at(n, depth_of(ctx()) + 1);   // (and the caller, which the stack in use may be too short to tell: a limit of 1 is too low, as in CPython)
+    if (raised())
+        return;
+    stack_allowed.store(static_cast<std::uintptr_t>((std::min)(static_cast<std::uint64_t>(n.value()) * stack_per_activation, std::uint64_t{UINTPTR_MAX})),
+                        std::memory_order_seq_cst);
+    set_stack_low(ctx());
+    reach_threads();
+#endif
+}
 
 void sys::set_limit_at(Int n, std::uint32_t depth)
 {
@@ -2133,8 +2211,16 @@ void sys::set_limit_at(Int n, std::uint32_t depth)
 #else
     depth_limit.store(set, std::memory_order_seq_cst);
 #endif
+#if defined(SNAKEHEAD_COUNT_DEPTH)
     follow_limit(ctx());
     reach_threads();
+#else
+    // (the register VM: a limit above the default gives its C++ more of the stack, a lower one counts its frames alone)
+    stack_allowed.store((std::max)(default_depth_limit, set) * std::uint64_t{1} > UINTPTR_MAX / stack_per_activation
+                            ? UINTPTR_MAX : (std::max)(default_depth_limit, set) * stack_per_activation, std::memory_order_seq_cst);
+    set_stack_low(ctx());
+    reach_threads();
+#endif
 }
 
 // repr(a), as any_repr_into writes it (dynamic code's repr() and str() on the C++ path)

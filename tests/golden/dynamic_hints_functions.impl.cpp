@@ -42,8 +42,9 @@ SNK_SMALL void Task::init_(Any fn, Any data)
 // L23: def run(self, x: int) -> int:
 SNK_SMALL Int Task::run(Int x)
 {
-    SNK_DEF("run", 23, Int);  SNK_ROOTS(this, x);
+    SNK_DEF("run", 23, Int);
 
+    const py::call_level level_;  SNK_ROOTS(this, x);
     // L24: return self.fn(x, self.data)
     Any tmp_1 = py::dyn::call(this->fn, {py::box(x), this->data});
             SNK_DROP(x); SNK_CHECK(24); SNK_GC_WITH(tmp_1);
@@ -65,6 +66,7 @@ void Sched::make_a()
 {
     SNK_DEF("make_a", 35, void);
 
+    const py::call_level level_;
     py::fn<Int(Int, A*)> fn = fn_closure_15{this};
 
     // L41: self.make(A(1), fn)
@@ -86,6 +88,7 @@ void Sched::make_b()
 {
     SNK_DEF("make_b", 43, void);
 
+    const py::call_level level_;
     py::fn<Int(Int, B*)> fn = fn_closure_16{this};
 
     // L49: self.make(B("q"), fn)

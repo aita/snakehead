@@ -69,129 +69,129 @@ f 392 437 12 __add__
 492 19 return Vector(self.x - o.x, self.y - o.y)
 f 441 499 17 __sub__
 502 21 def __mul__(self, k):
-568 22 if isinstance(k, Vector):
-570 23 return self.x * k.x + self.y * k.y
-583 24 if isinstance(k, (int, float)):
-585 25 return Vector(self.x * k, self.y * k)
-595 26 return NotImplemented
-f 503 598 21 __mul__
-601 28 def is_point(self):
-603 29 return False
-607 31 def must_be_vector(self):
-609 32 return self
-613 34 def length2(self):
-658 35 return self.x * self.x + self.y * self.y
-f 614 663 34 length2
-666 37 def __repr__(self):
-672 38 return "Vector(%s, %s)" % (self.x, self.y)
-f 667 675 37 __repr__
-678 101 def tried(f):
-684 102 try:
-686 103 return f()
-l 685 689
-691 105 return type(e).__name__ + ": " + str(e)
-l 690 696
-697 102 try:
-f 679 698 101 tried
-701 108 def colour(n):
-723 109 if n > 2:
-724 110 return (0, 0, 0)
-728 111 c = (0, 0, 0)
-735 112 for k in range(n):
-747 113 c = mixed(c, 0.5, (k, 1, 0.25))
-782 114 return c
-f 703 783 108 colour
-786 117 def mixed(a, k, b):
-793 118 return (a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2])
-f 789 803 117 mixed
-806 121 def nearest(shapes, d):
-812 122 best = None
-819 123 for s in shapes:
-820 124 h = s.hit(d)
-927 125 if h is not None and (best is None or h < best[1]):
-934 126 best = (s, h)
-943 127 return best
-f 808 944 121 nearest
-946 136 print(type(some).__name__, some.size, tried(lambda: some.r))
-f 947 963 136 <lambda>
-966 130 def resized(shapes):
-974 131 some = shapes[0]
-985 132 for s in shapes:
-986 133 if s.area() > some.area():
-1084 134 some = s
-1087 135 some.size = 7
-1099 136 print(type(some).__name__, some.size, tried(lambda: some.r))
-f 967 1123 130 resized
-1125 142 print(tried(lambda: v - p), tried(lambda: (p - v).length2()))
-f 1126 1133 142 <lambda>
-f 1136 1143 142 <lambda>
-f 1146 1153 142 <lambda>
-f 1156 1188 142 <lambda>
-1190 143 print(v * 2, v * v, v * Scaled(3), tried(lambda: v * "a"))
-f 1191 1204 143 <lambda>
-1207 139 def main():
-1220 140 v, p = Vector(1, 2.5), Point(0.5, 1)
-1261 141 print(v + v, v + p, p - p, p - v, v - v, (p - p).length2())
-1354 142 print(tried(lambda: v - p), tried(lambda: (p - v).length2()))
-1366 143 print(v * 2, v * v, v * Scaled(3), tried(lambda: v * "a"))
-1422 144 late = [Late(3, 4), v]
-1426 145 print([a - v for a in late], [a + v for a in late])
-1443 146 shapes = [Circle(1), Square(2.5), Circle(0.5)]
-1452 147 print([s.area() for s in shapes], sum(s.area() for s in shapes))
-l 1468 1481
-l 1482 1485
-1490 148 print([type(s).__name__ for s in shapes if isinstance(s, Circle)])
-1498 149 for d in (0, 0.5, 0.75, 4):
-1503 150 found = nearest(shapes, d)
-1507 151 print(d, None if found is None else (type(found[0]).__name__, found[1]))
-1532 152 print([colour(n) for n in range(4)])
-1546 153 resized(shapes)
-f 1208 1547 139 main
-1550 156 main()
-f 1551 1555 1 <module>
-g 1683
-1684 156 main()
-g 1688
-1689 156 main()
-g 1693
-1694 156 main()
-g 1698
-1699 156 main()
-g 1701
-1702 156 main()
+569 22 if isinstance(k, Vector):
+571 23 return self.x * k.x + self.y * k.y
+584 24 if isinstance(k, (int, float)):
+586 25 return Vector(self.x * k, self.y * k)
+596 26 return NotImplemented
+f 503 599 21 __mul__
+602 28 def is_point(self):
+604 29 return False
+608 31 def must_be_vector(self):
+610 32 return self
+614 34 def length2(self):
+659 35 return self.x * self.x + self.y * self.y
+f 615 664 34 length2
+667 37 def __repr__(self):
+673 38 return "Vector(%s, %s)" % (self.x, self.y)
+f 668 676 37 __repr__
+679 101 def tried(f):
+685 102 try:
+687 103 return f()
+l 686 690
+692 105 return type(e).__name__ + ": " + str(e)
+l 691 697
+698 102 try:
+f 680 699 101 tried
+702 108 def colour(n):
+724 109 if n > 2:
+725 110 return (0, 0, 0)
+729 111 c = (0, 0, 0)
+736 112 for k in range(n):
+748 113 c = mixed(c, 0.5, (k, 1, 0.25))
+783 114 return c
+f 704 784 108 colour
+787 117 def mixed(a, k, b):
+794 118 return (a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2])
+f 790 804 117 mixed
+807 121 def nearest(shapes, d):
+813 122 best = None
+820 123 for s in shapes:
+821 124 h = s.hit(d)
+928 125 if h is not None and (best is None or h < best[1]):
+935 126 best = (s, h)
+944 127 return best
+f 809 945 121 nearest
+947 136 print(type(some).__name__, some.size, tried(lambda: some.r))
+f 948 965 136 <lambda>
+968 130 def resized(shapes):
+977 131 some = shapes[0]
+988 132 for s in shapes:
+989 133 if s.area() > some.area():
+1087 134 some = s
+1090 135 some.size = 7
+1102 136 print(type(some).__name__, some.size, tried(lambda: some.r))
+f 969 1126 130 resized
+1128 142 print(tried(lambda: v - p), tried(lambda: (p - v).length2()))
+f 1129 1136 142 <lambda>
+f 1139 1146 142 <lambda>
+f 1149 1156 142 <lambda>
+f 1159 1192 142 <lambda>
+1194 143 print(v * 2, v * v, v * Scaled(3), tried(lambda: v * "a"))
+f 1195 1209 143 <lambda>
+1212 139 def main():
+1226 140 v, p = Vector(1, 2.5), Point(0.5, 1)
+1267 141 print(v + v, v + p, p - p, p - v, v - v, (p - p).length2())
+1360 142 print(tried(lambda: v - p), tried(lambda: (p - v).length2()))
+1372 143 print(v * 2, v * v, v * Scaled(3), tried(lambda: v * "a"))
+1428 144 late = [Late(3, 4), v]
+1432 145 print([a - v for a in late], [a + v for a in late])
+1449 146 shapes = [Circle(1), Square(2.5), Circle(0.5)]
+1458 147 print([s.area() for s in shapes], sum(s.area() for s in shapes))
+l 1474 1487
+l 1488 1491
+1496 148 print([type(s).__name__ for s in shapes if isinstance(s, Circle)])
+1504 149 for d in (0, 0.5, 0.75, 4):
+1509 150 found = nearest(shapes, d)
+1513 151 print(d, None if found is None else (type(found[0]).__name__, found[1]))
+1538 152 print([colour(n) for n in range(4)])
+1552 153 resized(shapes)
+f 1213 1553 139 main
+1556 156 main()
+f 1557 1561 1 <module>
+g 1689
+1690 156 main()
+g 1694
+1695 156 main()
+g 1699
+1700 156 main()
 g 1704
 1705 156 main()
 g 1707
 1708 156 main()
 g 1710
 1711 156 main()
-g 1738
-1739 156 main()
-g 1743
-1744 156 main()
-g 1748
-1749 156 main()
-g 1751
-1752 156 main()
+g 1713
+1714 156 main()
+g 1716
+1717 156 main()
+g 1744
+1745 156 main()
+g 1749
+1750 156 main()
 g 1754
 1755 156 main()
-g 1771
-1772 156 main()
-g 1774
-1775 156 main()
-g 1797
-1798 156 main()
-g 1801
-1802 156 main()
-g 1828
-1829 156 main()
-g 1832
-1833 156 main()
-g 1835
-1836 156 main()
-g 1863
-1864 156 main()
-g 1867
-1868 156 main()
-g 1870
-1871 156 main()
+g 1757
+1758 156 main()
+g 1760
+1761 156 main()
+g 1777
+1778 156 main()
+g 1780
+1781 156 main()
+g 1803
+1804 156 main()
+g 1807
+1808 156 main()
+g 1834
+1835 156 main()
+g 1838
+1839 156 main()
+g 1841
+1842 156 main()
+g 1869
+1870 156 main()
+g 1873
+1874 156 main()
+g 1876
+1877 156 main()

@@ -13,62 +13,62 @@ file dynamic_below_namedtuple.cppm dynamic_below_namedtuple.py
 200 40 class Q_3(Point_3):
 file dynamic_below_namedtuple.impl.cpp dynamic_below_namedtuple.py
 34 5 Base_0 = namedtuple("Base_0", "x y")
-f 35 47 5 _make
-f 51 60 5 __repr__
-63 7 def norm(self): return self.x + self.y
-f 64 70 7 norm
-80 11 class B_1(NamedTuple):
-f 81 94 11 _make
-97 15 def norm(self): return self.x + self.y
-110 22 def __str__(self): return f"{self.kind}:{self.value}"
-f 111 120 22 __str__
-123 20 class Token_2(namedtuple("Token_2", ["kind", "value"], defaults=[None])):
-f 124 136 20 _make
-f 140 149 20 __repr__
-159 32 def r2(self): return self.x ** 2 + self.y ** 2
-f 160 168 32 r2
-171 33 def __add__(self, o): return Point_3(self.x + o.x, self.y + o.y)
-f 172 186 33 __add__
-189 35 def at(cls, s):
-197 36 x, y = map(int, s.split(","))
-226 37 return Point_3(x, y)
-f 190 227 35 at
-230 28 class Point_3(namedtuple("PointBase", "x y")):
-f 231 243 28 _make
-f 247 256 28 __repr__
-265 38 class Named_3(collections.namedtuple("Named_3", "name")): pass
-f 266 278 38 _make
-f 282 290 38 __repr__
-293 41 def __repr__(self): return "Q_3" + super().__repr__()
-f 294 301 41 __repr__
-304 36 x, y = map(int, s.split(","))
-f 305 311 36 <lambda>
-314 0 
-339 5 Base_0 = namedtuple("Base_0", "x y")
-342 8 p = P_0(1, 2); print(p, p.norm(), p == (1, 2), P_0(y=3, x=1), p._replace(x=5), isinstance(p, tuple), p[0])
-375 11 class B_1(NamedTuple):
-378 16 p = P_1(1); print(p, p.norm(), p == (1, 2))
-391 20 class Token_2(namedtuple("Token_2", ["kind", "value"], defaults=[None])):
-394 23 t = Token_2("a"); print(t, repr(t), t.value, Token_2("b", 2)); k, v = t; print(k, v)
-412 30 origin = "o"
-414 28 class Point_3(namedtuple("PointBase", "x y")):
-417 38 class Named_3(collections.namedtuple("Named_3", "name")): pass
-422 39 p = Point_3.at("3,4"); print(p, p.r2, p + Point_3(1, 1), p.origin, Named_3("z"), p < Point_3(3, 5), hash(p) == hash((3, 4)), p._asdict(), Point_3._fields, sorted([Point_3(2, 1), Point_3(1, 9)]))
-453 42 q = Q_3(1, 2); print(q, q._replace(y=0), q.r2, type(q._replace(y=0)).__name__, Q_3._make([5, 6]))
-f 315 475 1 <module>
-479 0 
-g 609
-g 612
-g 638
-g 661
-g 688
-g 709
-g 712
-g 715
-g 749
-g 752
-g 756
-g 759
-g 795
-g 798
-g 822
+f 35 48 5 _make
+f 52 62 5 __repr__
+65 7 def norm(self): return self.x + self.y
+f 66 73 7 norm
+83 11 class B_1(NamedTuple):
+f 84 98 11 _make
+101 15 def norm(self): return self.x + self.y
+114 22 def __str__(self): return f"{self.kind}:{self.value}"
+f 115 125 22 __str__
+128 20 class Token_2(namedtuple("Token_2", ["kind", "value"], defaults=[None])):
+f 129 142 20 _make
+f 146 156 20 __repr__
+166 32 def r2(self): return self.x ** 2 + self.y ** 2
+f 167 176 32 r2
+179 33 def __add__(self, o): return Point_3(self.x + o.x, self.y + o.y)
+f 180 195 33 __add__
+198 35 def at(cls, s):
+206 36 x, y = map(int, s.split(","))
+235 37 return Point_3(x, y)
+f 199 236 35 at
+239 28 class Point_3(namedtuple("PointBase", "x y")):
+f 240 253 28 _make
+f 257 267 28 __repr__
+276 38 class Named_3(collections.namedtuple("Named_3", "name")): pass
+f 277 290 38 _make
+f 294 303 38 __repr__
+306 41 def __repr__(self): return "Q_3" + super().__repr__()
+f 307 314 41 __repr__
+317 36 x, y = map(int, s.split(","))
+f 318 324 36 <lambda>
+327 0 
+353 5 Base_0 = namedtuple("Base_0", "x y")
+356 8 p = P_0(1, 2); print(p, p.norm(), p == (1, 2), P_0(y=3, x=1), p._replace(x=5), isinstance(p, tuple), p[0])
+389 11 class B_1(NamedTuple):
+392 16 p = P_1(1); print(p, p.norm(), p == (1, 2))
+405 20 class Token_2(namedtuple("Token_2", ["kind", "value"], defaults=[None])):
+408 23 t = Token_2("a"); print(t, repr(t), t.value, Token_2("b", 2)); k, v = t; print(k, v)
+426 30 origin = "o"
+428 28 class Point_3(namedtuple("PointBase", "x y")):
+431 38 class Named_3(collections.namedtuple("Named_3", "name")): pass
+436 39 p = Point_3.at("3,4"); print(p, p.r2, p + Point_3(1, 1), p.origin, Named_3("z"), p < Point_3(3, 5), hash(p) == hash((3, 4)), p._asdict(), Point_3._fields, sorted([Point_3(2, 1), Point_3(1, 9)]))
+467 42 q = Q_3(1, 2); print(q, q._replace(y=0), q.r2, type(q._replace(y=0)).__name__, Q_3._make([5, 6]))
+f 328 489 1 <module>
+493 0 
+g 623
+g 626
+g 652
+g 675
+g 702
+g 723
+g 726
+g 729
+g 763
+g 766
+g 770
+g 773
+g 809
+g 812
+g 836

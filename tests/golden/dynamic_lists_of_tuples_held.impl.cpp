@@ -66,6 +66,7 @@ Any lambda_closure_0::operator()(Any _value)
 {
     SNK_DEF("<lambda>", 28, Any);
 
+    const py::call_level level_;
     // L28: len
     Int tmp_1 = py::dyn::len(_value);  SNK_CHECK(28); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
@@ -76,6 +77,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_sort_1{"sort"};
     static constinit const py::dyn::Site site_index_1{"index"};

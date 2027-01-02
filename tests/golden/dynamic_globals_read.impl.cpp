@@ -29,6 +29,7 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
 {
     SNK_DEF_RECURSIVE("_dyn_global", 22, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(name, other, has_other, there, result, (Any) tmp_33);
     SNK_TRY {
@@ -393,7 +394,8 @@ SNK_SMALL Any double_(Any x)
     }
     static constexpr py::Function fn_{"double", snk_file_, 11};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(x);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(x);
     // L12: return 2 * x
     Any tmp_1 = py::dyn::mul(py::box(Int(2)), x);  SNK_DROP(x); SNK_CHECK(12); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -404,6 +406,7 @@ Any run(Any cases)
 {
     SNK_DEF_RECURSIVE("run", 19, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     Any out_ = py::dyn::unbound();
@@ -437,6 +440,7 @@ Any ask(Any name)
 {
     SNK_DEF_RECURSIVE("ask", 27, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
     Any result = {};  SNK_ROOTS(name, result, (Any) tmp_1);
     SNK_TRY {
@@ -459,6 +463,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_sides_1{"sides"};
     dynamic_globals_read::EMPTY = py::stored_global<Any>(py::dyn::unbound());
     dynamic_globals_read::SMALL = py::stored_global<Any>(py::dyn::unbound());

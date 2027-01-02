@@ -26,8 +26,9 @@ constexpr const char* snk_file_ = "dynamic_enum_set_member.py";
 // L13: def put(c, n, v):
 void put(const py::Descriptor* c, str n, std::variant<Color*, Int> v)
 {
-    SNK_DEF("put", 13, void);  SNK_ROOTS(n, v, (Any) snk_u, (Any) snk_u_1, (Any) tmp_1);
+    SNK_DEF("put", 13, void);
 
+    const py::call_level level_;  SNK_ROOTS(n, v, (Any) snk_u, (Any) snk_u_1, (Any) tmp_1);
     SNK_TRY {
         // L15: setattr(c, n, v)
         Any snk_u = py::box(c);  SNK_KEEP(snk_u); SNK_GC();
@@ -46,6 +47,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_RED_1{"RED"};
     dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());

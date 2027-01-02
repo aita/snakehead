@@ -923,6 +923,7 @@ Any order_of(Any cls)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     Any bases = py::dyn::unbound();
             SNK_ROOTS(cls, (Any) bases, (Any) snk_u, (list<Any>) comp, (Any) b,
                     (py::dyn::Loop) loop_1, (Any) tmp_1);

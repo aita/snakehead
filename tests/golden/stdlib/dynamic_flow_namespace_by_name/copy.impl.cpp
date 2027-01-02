@@ -311,6 +311,7 @@ Any _deepcopy(Any x, Any memo)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     Any cls = py::dyn::unbound();
     Any d = py::dyn::unbound();
@@ -472,6 +473,7 @@ Any _deepcopy_other(Any x, Any cls, Any memo)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_deepcopy_1{"__deepcopy__"};
     Any copier = py::dyn::unbound();
@@ -565,6 +567,7 @@ Any _deepcopy_list(Any x, Any memo)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     Any a = py::dyn::unbound();
     Any cls = py::dyn::unbound();
     list<Any> y = list<Any>::to_fill();
@@ -621,6 +624,7 @@ Any _deepcopy_tuple(Any x, Any memo)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     Any a = py::dyn::unbound();
     Any cls = py::dyn::unbound();
     Any y = py::dyn::unbound();
@@ -721,6 +725,7 @@ Any _deepcopy_dict(Any x, Any memo)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     Any y = py::dyn::unbound();
     Any key = py::dyn::unbound();
@@ -755,6 +760,7 @@ Any _deepcopy_object(Any x, Any memo)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     Any y = py::dyn::unbound();
     Any name = py::dyn::unbound();
@@ -985,6 +991,7 @@ Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_, Any listiter, 
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_setstate_1{"__setstate__"};
     static constinit const py::dyn::Site site_setstate_2{"__setstate__"};
     static constinit const py::dyn::Site site_items_1{"items"};

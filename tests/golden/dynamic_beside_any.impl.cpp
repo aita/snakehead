@@ -39,6 +39,7 @@ SNK_SMALL Int Colour::twice()
 {
     SNK_DEF("twice", 21, Int);
 
+    const py::call_level level_;
     // L22: return self.value * 2
     Any value_2 = value();  SNK_CHECK(22);  SNK_ROOTS(value_2);
     Any tmp_1 = py::dyn::mul(value_2, py::box(Int(2)));
@@ -53,6 +54,7 @@ SNK_SMALL void Pair::_init_Pair(Any x, Any y)
 {
     SNK_DEF("__init__", 33, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_y_1{"y"};
     // L34: self.x = x
@@ -106,6 +108,7 @@ SNK_SMALL bool Job::eq_(Any o)
     static constexpr py::Function fn_{"__eq__", snk_file_, 51};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};
     // L52: return self.n == o.n
@@ -154,6 +157,7 @@ SNK_SMALL bool Job::snk_u_ZuZult_Zu(Any o)
     static constexpr py::Function fn_{"__lt__", snk_file_, 54};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};
     // L55: return self.n < o.n
@@ -210,6 +214,7 @@ SNK_SMALL bool Maybe::snk_u_ZuZult_Zu(Any o)
     static constexpr py::Function fn_{"__lt__", snk_file_, 62};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};
     // L63: return NotImplemented if o is None else self.n < o.n
@@ -323,6 +328,7 @@ void colours()
 {
     SNK_DEF("colours", 38, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_value_1{"value"};
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_y_1{"y"};
@@ -437,6 +443,7 @@ std::variant<bool, str> less(Maybe* a, Maybe* b)
 {
     SNK_DEF("less", 66, std::variant<bool, str>);
 
+    const py::call_level level_;
     std::variant<bool, str> result = {};  SNK_ROOTS(a, b, result);
     SNK_TRY {
         // L68: return a < b
@@ -605,6 +612,7 @@ Int loops(list<Int> a, list<Int> b)
 {
     SNK_DEF("loops", 97, Int);
 
+    const py::call_level level_;
     py::stack<py::fn_object<fn<Int()>, lambda_closure_7>> lambda_frame;
     Int total = 0;
     std::int64_t count99_21 = 0;
@@ -665,6 +673,7 @@ void hashes()
 {
     SNK_DEF("hashes", 120, void);
 
+    const py::call_level level_;
     {
         auto&& held = list<Base*>{py::make<Base>(), py::make<NoHash>()};
                 SNK_ROOTS((py::shadow::ErasedWide) held, (Base*) h); SNK_KEEP(held);
@@ -684,8 +693,9 @@ void hashes()
 
 Any lambda_closure_9::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 130, Any);  SNK_ROOTS(n);
+    SNK_DEF("<lambda>", 130, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n);
     // L130: n - 1
     Any tmp_1 = py::dyn::sub(n, py::box(Int(1)));  SNK_DROP(n); SNK_CHECK(130); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -693,8 +703,9 @@ Any lambda_closure_9::operator()(Any n)
 
 Any lambda_closure_10::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 130, Any);  SNK_ROOTS(n);
+    SNK_DEF("<lambda>", 130, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n);
     // L130: n - 1
     Any tmp_1 = py::dyn::sub(n, py::box(Int(1)));  SNK_DROP(n); SNK_CHECK(130); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -706,6 +717,7 @@ void given(list<Int> xs)
 {
     SNK_DEF("given", 128, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
             SNK_ROOTS(xs, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (list<Any>) kept, (Any) held132,
                     (Any) held132_2, (dict<std::pair<Int, Int>, list<std::pair<Int, str>>>) d);
@@ -744,6 +756,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_new_plain_1{"_new_plain_"};
     static constinit const py::dyn::Site site_init_Pair_1{"_init_Pair"};
             SNK_ROOTS((Any) tmp_1, (Colour*) self_1, (Any) _dyncls_Colour_members_1,

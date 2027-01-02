@@ -28,8 +28,10 @@ constexpr const char* snk_file_ = "dynamic_class_constant_defaults.py";
 // L10: def go(self, xs, how=FIRST, n=n):
 Any Search::go(std::variant<list<Int>, str> xs, Any how, Any n)
 {
-    SNK_DEF("go", 10, Any);  SNK_ROOTS(this, xs, how, n, (Any) value_2, (Any) tmp_2, (Any) tmp_4);
+    SNK_DEF("go", 10, Any);
 
+    const py::call_level level_;
+            SNK_ROOTS(this, xs, how, n, (Any) value_2, (Any) tmp_2, (Any) tmp_4);
     // L11: return xs[0] if how == Search.FIRST else xs[-1], how, n
     bool tmp_1 = py::dyn::eq(how, dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_FIRST);
             SNK_CHECK_GC(11);
@@ -67,6 +69,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};
     dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_FIRST =
             py::stored_global<Any>(py::dyn::unbound());

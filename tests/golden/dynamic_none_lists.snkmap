@@ -67,35 +67,35 @@ f 320 327 51 leaf
 347 68 return arr
 f 331 348 62 build
 351 24 print(Piles().go())
-362 31 print(Late().go())
-365 52 c = Cells(4)
-368 53 print(c.fill(), c.cells, c.rows, table(3), len(leaf(3)), leaf(2))
-378 54 g = Cells(2)
-380 55 print(g.cells, g.rows)
-382 56 try: g.rows["x"]
-l 383 388
-390 57 except TypeError as e: print(e)
-l 389 392
-393 58 early(2)
-396 71 tree = build(3)
-399 72 print(tree, len(tree[0]), tree[1][2] is None)
-f 352 409 1 <module>
-413 24 print(Piles().go())
-g 483
-484 24 print(Piles().go())
-g 517
-518 24 print(Piles().go())
-g 520
-521 24 print(Piles().go())
-g 525
-526 24 print(Piles().go())
-g 529
-530 24 print(Piles().go())
-g 554
-555 24 print(Piles().go())
-g 557
-558 24 print(Piles().go())
-g 593
-594 24 print(Piles().go())
-g 597
-598 24 print(Piles().go())
+364 31 print(Late().go())
+367 52 c = Cells(4)
+370 53 print(c.fill(), c.cells, c.rows, table(3), len(leaf(3)), leaf(2))
+380 54 g = Cells(2)
+382 55 print(g.cells, g.rows)
+384 56 try: g.rows["x"]
+l 385 390
+392 57 except TypeError as e: print(e)
+l 391 394
+395 58 early(2)
+398 71 tree = build(3)
+401 72 print(tree, len(tree[0]), tree[1][2] is None)
+f 352 411 1 <module>
+415 24 print(Piles().go())
+g 485
+486 24 print(Piles().go())
+g 519
+520 24 print(Piles().go())
+g 522
+523 24 print(Piles().go())
+g 527
+528 24 print(Piles().go())
+g 531
+532 24 print(Piles().go())
+g 556
+557 24 print(Piles().go())
+g 559
+560 24 print(Piles().go())
+g 595
+596 24 print(Piles().go())
+g 599
+600 24 print(Piles().go())

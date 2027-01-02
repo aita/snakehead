@@ -77,6 +77,7 @@ Any g(Any o, Any x)
 {
     SNK_DEF("g", 13, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_b_1{"b"};
     static constinit const py::dyn::Site site_b_2{"b"};
     Any result = {};
@@ -101,6 +102,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_b_1{"b"};
     static constinit const py::dyn::Site site_m_1{"m"};
     static constinit const py::dyn::Site site_k_1{"k"};

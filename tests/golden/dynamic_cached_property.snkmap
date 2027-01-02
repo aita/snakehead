@@ -284,21 +284,21 @@ file dynamic_cached_property.impl.cpp dynamic_cached_property.py
 30 10 def __init__(self, x): self.x = x
 f 31 35 10 __init__
 38 12 def v(self):
-43 13 A.n += 1; return [self.x, A.n]
-f 39 47 12 _snk_compute_v
-50 11 @functools.cached_property
-f 51 72 11 v
-f 76 82 11 v
-85 3 def g(n):
-89 4 r = 1
-91 5 for i in range(2, n + 1): r *= i
-117 6 return r
-f 86 118 3 g
-121 0 
-129 9 n = 0
-132 14 a = A("q"); print(a.v, a.v is a.v, a.v, A.n); b = A(2); print(b.v)
-149 15 a.v = 5; print(a.v, a.__dict__["v"])
-f 122 157 1 <module>
-161 0 
-g 207
-g 211
+44 13 A.n += 1; return [self.x, A.n]
+f 39 48 12 _snk_compute_v
+51 11 @functools.cached_property
+f 52 74 11 v
+f 78 85 11 v
+88 3 def g(n):
+93 4 r = 1
+95 5 for i in range(2, n + 1): r *= i
+121 6 return r
+f 89 122 3 g
+125 0 
+134 9 n = 0
+137 14 a = A("q"); print(a.v, a.v is a.v, a.v, A.n); b = A(2); print(b.v)
+154 15 a.v = 5; print(a.v, a.__dict__["v"])
+f 126 162 1 <module>
+166 0 
+g 212
+g 216

@@ -107,7 +107,8 @@ def text(e):
     """An error's text without the place in _ssl.c, which only CPython has."""
     s = str(e)
     s = s[: s.index(" (_ssl.c")] if " (_ssl.c" in s else s
-    return s.replace("] sslv3 alert", "] ssl/tls alert")   # (OpenSSL 3.2 changed it)
+    # (OpenSSL 3.2 changed the alerts' words, and 4 those and their names)
+    return s.replace("] sslv3 alert", "] tls alert").replace("] ssl/tls alert", "] tls alert").replace(": SSLV3_ALERT", ": TLS_ALERT")
 
 
 def show(f, *args, **kwargs):

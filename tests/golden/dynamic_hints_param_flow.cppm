@@ -142,6 +142,7 @@ template <class T> Any Best<T>::offer(T x)
 {
     SNK_DEF("offer", 46, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_rank_1{"rank"};
     static constinit const py::dyn::Site site_rank_2{"rank"};
             SNK_ROOTS(this, x, (Any) tmp_1, (Any) r);

@@ -29,6 +29,7 @@ Any _snk_module_math(str n)
 {
     SNK_DEF("_snk_module_math", 4, Any);
 
+    const py::call_level level_;
     ::snk::math::snk_h_init();  SNK_CHECK(4);
     if (n == "sqrt") {  SNK_ROOTS(n);
         // L10000001:
@@ -132,6 +133,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_sqrt_1{"sqrt"};
             SNK_ROOTS((Any) module_1, (Any) tmp_1, (Any) name, (Any) tmp_2, (Any) module_of_1,

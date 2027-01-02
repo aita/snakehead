@@ -83,234 +83,234 @@ file dynamic_none_places.impl.cpp dynamic_none_places.py
 39 15 def me(self) -> P:
 41 16 return self
 45 11 class P:
-f 46 74 11 __repr__
-77 49 def __init__(self) -> None:
-81 50 self.items: list[P] = []
-82 51 self.by: dict[str, P] = {}
-f 78 83 49 __init__
-86 53 def put(self, p: P) -> None:
-90 54 self.items.append(p)
-92 55 self.by["a"] = p
-f 87 93 53 put
-96 57 def first(self) -> P:
-101 58 return self.items[0]
-f 97 104 57 first
-107 89 def __init__(self) -> None:
-119 90 self._p: P = P(1)
-f 108 120 89 __init__
-123 93 def p(self) -> P:
-125 94 return self._p
-129 97 def p(self, v: P) -> None:
-131 98 self._p = v
-135 157 def f(self, p: P) -> int: ...
-f 136 141 157 f
-144 158 def g(self) -> P:
-155 159 return P(0)
-f 145 156 158 g
-159 163 def f(self, p: P) -> int:
-164 164 return p.n
-f 160 166 163 f
-169 166 def g(self) -> P:
-184 167 return pick(0)
-f 170 186 166 g
-189 171 def f(self, p: P) -> int:
-209 172 return 9 if p is None else super().f(p)
-f 190 217 171 f
-220 174 def g(self) -> P:
-235 175 return super().g()
-f 221 237 174 g
-240 19 def pick(i: int) -> P | None:
-257 20 return P(i) if i > 0 else None
-f 241 258 19 pick
-261 23 def num(i: int) -> int | None:
-263 24 return i if i > 0 else None
-267 27 def tried(f: Callable[[], object]) -> None:
-271 28 try:
-273 29 print("gives", f())
-l 272 275
-277 31 print(type(e).__name__, e)
-l 276 279
-f 268 280 27 tried
-283 34 def listed(i: int) -> int:
-287 35 xs: list[int] = [1]
-288 36 xs.append(num(i))
-290 37 print(xs)
-291 38 xs[0] = num(i)
-292 39 ys: list[int] = [num(i), 2]
-293 40 print(xs, ys)
-295 41 return ys[0] + 1
-f 284 299 34 listed
-302 68 def total(xs: list[P]) -> int:
-343 69 return sum(p.n for p in xs)
-f 303 349 68 total
-352 77 def paired(i: int) -> tuple[P, int]:
-371 78 return pick(i), num(i)
-f 353 373 77 paired
-376 112 def same(x: T) -> T:
-380 113 return x
-f 377 381 112 same
-384 116 def fst(xs: list[T]) -> T:
-389 117 return xs[0]
-f 385 392 116 fst
-395 120 def app(f: Callable[[T], int], x: T) -> int:
-400 121 return f(x)
-f 396 404 120 app
-407 124 def get(p: P) -> int:
-409 125 return 7 if p is None else p.n
-413 134 def either(p: P) -> str:
-418 135 return "a" if p is None else str(p.n)
-f 414 426 134 either
-429 138 def other(p: P) -> str:
-434 139 return "b" + str(p.n)
-f 430 438 138 other
-440 44 tried(lambda: listed(3))
-f 441 447 44 <lambda>
-f 450 456 44 <lambda>
-f 459 465 44 <lambda>
-467 45 tried(lambda: listed(0))
-f 468 474 45 <lambda>
-f 477 483 45 <lambda>
-f 486 492 45 <lambda>
-494 63 tried(lambda: held.first() is None)
-f 495 503 63 <lambda>
-f 506 514 63 <lambda>
-f 517 525 63 <lambda>
-527 64 tried(lambda: held.by["a"] is None)
-f 528 537 64 <lambda>
-f 540 549 64 <lambda>
-f 552 561 64 <lambda>
-563 65 tried(lambda: held.first().n)
-f 564 573 65 <lambda>
-f 576 585 65 <lambda>
-f 588 597 65 <lambda>
-599 72 tried(lambda: total(held.items))
-f 600 608 72 <lambda>
-f 611 619 72 <lambda>
-f 622 630 72 <lambda>
-632 74 tried(lambda: total(held.items))
-f 633 641 74 <lambda>
-f 644 652 74 <lambda>
-f 655 663 74 <lambda>
-665 85 tried(lambda: paired(0)[0].n)
-f 666 675 85 <lambda>
-f 678 687 85 <lambda>
-f 690 699 85 <lambda>
-701 105 tried(lambda: r.p.n)
-f 702 711 105 <lambda>
-713 128 tried(lambda: same(pick(0)))
-f 714 721 128 <lambda>
-723 129 tried(lambda: fst([pick(0), P(1)]))
-f 724 732 129 <lambda>
-734 130 tried(lambda: app(get, pick(0)))
-g 745
-746 130 tried(lambda: app(get, pick(0)))
-f 735 752 130 <lambda>
-754 131 tried(lambda: app(get, pick(5)))
-g 765
-766 131 tried(lambda: app(get, pick(5)))
-f 755 772 131 <lambda>
-774 145 tried(lambda: table[k](pick(0)))
-f 775 789 145 <lambda>
-791 146 tried(lambda: table[k](pick(2)))
-f 792 806 146 <lambda>
-808 148 tried(lambda: f(pick(0)))
-f 809 818 148 <lambda>
-820 150 tried(lambda: either(*args))
-f 821 830 150 <lambda>
-f 833 842 150 <lambda>
-g 857
-858 150 tried(lambda: either(*args))
-f 845 870 150 <lambda>
-872 152 tried(lambda: either(**kw))
-g 883
-884 152 tried(lambda: either(**kw))
-f 873 892 152 <lambda>
-894 180 tried(lambda: x.f(pick(0)))
-f 895 904 180 <lambda>
-f 907 916 180 <lambda>
-f 919 928 180 <lambda>
-930 181 tried(lambda: x.f(pick(1)))
-f 931 940 181 <lambda>
-f 943 952 181 <lambda>
-f 955 964 181 <lambda>
-966 182 tried(lambda: x.g())
-f 967 975 182 <lambda>
-977 183 tried(lambda: x.g().n)
-f 978 987 183 <lambda>
-f 990 999 183 <lambda>
-f 1002 1011 183 <lambda>
-1014 155 class A(ABC):
-1033 7 from abc import ABC, abstractmethod
-1034 0 
-1038 7 from abc import ABC, abstractmethod
-1054 44 tried(lambda: listed(3))
-1055 45 tried(lambda: listed(0))
-1058 61 held = Held()
-1063 62 held.put(pick(0))
-1066 63 tried(lambda: held.first() is None)
-1067 64 tried(lambda: held.by["a"] is None)
-1068 65 tried(lambda: held.first().n)
-1070 72 tried(lambda: total(held.items))
-1072 73 held.items[0] = pick(3)
-1078 74 tried(lambda: total(held.items))
-1081 81 a, b = paired(0)
-1090 82 print(a, b)
-1095 83 both: tuple[int, str] = (num(0), "a")
-1097 84 print(both)
-1098 85 tried(lambda: paired(0)[0].n)
-1101 101 r = R()
-1106 102 print(r.p.n)
-1111 103 r.p = pick(0)
-1115 104 print(r.p)
-1117 105 tried(lambda: r.p.n)
-1119 106 setattr(r, "p", pick(4))
-1125 107 print(r.p.n)
-1130 109 T = TypeVar("T")
-1134 128 tried(lambda: same(pick(0)))
-1135 129 tried(lambda: fst([pick(0), P(1)]))
-1136 130 tried(lambda: app(get, pick(0)))
-1137 131 tried(lambda: app(get, pick(5)))
-1140 142 table = {"a": either, "b": other}
-1145 143 fs = [either, other]
-1150 144 for k in table:
-1154 145 tried(lambda: table[k](pick(0)))
-1155 146 tried(lambda: table[k](pick(2)))
-1157 144 for k in table:
-1158 147 for f in fs:
-1163 148 tried(lambda: f(pick(0)))
-1167 149 args = (pick(0),)
-1170 150 tried(lambda: either(*args))
-1172 151 kw = {"p": pick(0)}
-1178 152 tried(lambda: either(**kw))
-1180 178 xs: list[A] = [B(), C()]
-1188 179 for x in xs:
-1192 180 tried(lambda: x.f(pick(0)))
-1193 181 tried(lambda: x.f(pick(1)))
-1194 182 tried(lambda: x.g())
-1195 183 tried(lambda: x.g().n)
-f 1015 1197 1 <module>
-1201 155 class A(ABC):
-g 1389
-1390 155 class A(ABC):
-g 1393
-1394 155 class A(ABC):
-g 1396
-1397 155 class A(ABC):
-g 1431
-1432 155 class A(ABC):
-g 1434
-1435 155 class A(ABC):
-g 1438
-1439 155 class A(ABC):
-g 1456
-1457 155 class A(ABC):
-g 1477
-1478 155 class A(ABC):
-g 1490
-1491 155 class A(ABC):
-g 1494
-1495 155 class A(ABC):
-g 1507
-1508 155 class A(ABC):
-g 1511
-1512 155 class A(ABC):
+f 46 75 11 __repr__
+78 49 def __init__(self) -> None:
+82 50 self.items: list[P] = []
+83 51 self.by: dict[str, P] = {}
+f 79 84 49 __init__
+87 53 def put(self, p: P) -> None:
+92 54 self.items.append(p)
+94 55 self.by["a"] = p
+f 88 95 53 put
+98 57 def first(self) -> P:
+103 58 return self.items[0]
+f 99 106 57 first
+109 89 def __init__(self) -> None:
+121 90 self._p: P = P(1)
+f 110 122 89 __init__
+125 93 def p(self) -> P:
+127 94 return self._p
+131 97 def p(self, v: P) -> None:
+133 98 self._p = v
+137 157 def f(self, p: P) -> int: ...
+f 138 143 157 f
+146 158 def g(self) -> P:
+157 159 return P(0)
+f 147 158 158 g
+161 163 def f(self, p: P) -> int:
+166 164 return p.n
+f 162 168 163 f
+171 166 def g(self) -> P:
+186 167 return pick(0)
+f 172 188 166 g
+191 171 def f(self, p: P) -> int:
+211 172 return 9 if p is None else super().f(p)
+f 192 219 171 f
+222 174 def g(self) -> P:
+237 175 return super().g()
+f 223 239 174 g
+242 19 def pick(i: int) -> P | None:
+259 20 return P(i) if i > 0 else None
+f 243 260 19 pick
+263 23 def num(i: int) -> int | None:
+265 24 return i if i > 0 else None
+269 27 def tried(f: Callable[[], object]) -> None:
+273 28 try:
+275 29 print("gives", f())
+l 274 277
+279 31 print(type(e).__name__, e)
+l 278 281
+f 270 282 27 tried
+285 34 def listed(i: int) -> int:
+289 35 xs: list[int] = [1]
+290 36 xs.append(num(i))
+292 37 print(xs)
+293 38 xs[0] = num(i)
+294 39 ys: list[int] = [num(i), 2]
+295 40 print(xs, ys)
+297 41 return ys[0] + 1
+f 286 301 34 listed
+304 68 def total(xs: list[P]) -> int:
+345 69 return sum(p.n for p in xs)
+f 305 351 68 total
+354 77 def paired(i: int) -> tuple[P, int]:
+373 78 return pick(i), num(i)
+f 355 375 77 paired
+378 112 def same(x: T) -> T:
+382 113 return x
+f 379 383 112 same
+386 116 def fst(xs: list[T]) -> T:
+391 117 return xs[0]
+f 387 394 116 fst
+397 120 def app(f: Callable[[T], int], x: T) -> int:
+403 121 return f(x)
+f 398 407 120 app
+410 124 def get(p: P) -> int:
+412 125 return 7 if p is None else p.n
+416 134 def either(p: P) -> str:
+421 135 return "a" if p is None else str(p.n)
+f 417 429 134 either
+432 138 def other(p: P) -> str:
+437 139 return "b" + str(p.n)
+f 433 441 138 other
+443 44 tried(lambda: listed(3))
+f 444 450 44 <lambda>
+f 453 459 44 <lambda>
+f 462 468 44 <lambda>
+470 45 tried(lambda: listed(0))
+f 471 477 45 <lambda>
+f 480 486 45 <lambda>
+f 489 495 45 <lambda>
+497 63 tried(lambda: held.first() is None)
+f 498 506 63 <lambda>
+f 509 517 63 <lambda>
+f 520 528 63 <lambda>
+530 64 tried(lambda: held.by["a"] is None)
+f 531 540 64 <lambda>
+f 543 552 64 <lambda>
+f 555 564 64 <lambda>
+566 65 tried(lambda: held.first().n)
+f 567 576 65 <lambda>
+f 579 588 65 <lambda>
+f 591 600 65 <lambda>
+602 72 tried(lambda: total(held.items))
+f 603 611 72 <lambda>
+f 614 622 72 <lambda>
+f 625 633 72 <lambda>
+635 74 tried(lambda: total(held.items))
+f 636 644 74 <lambda>
+f 647 655 74 <lambda>
+f 658 666 74 <lambda>
+668 85 tried(lambda: paired(0)[0].n)
+f 669 678 85 <lambda>
+f 681 690 85 <lambda>
+f 693 702 85 <lambda>
+704 105 tried(lambda: r.p.n)
+f 705 714 105 <lambda>
+716 128 tried(lambda: same(pick(0)))
+f 717 724 128 <lambda>
+726 129 tried(lambda: fst([pick(0), P(1)]))
+f 727 735 129 <lambda>
+737 130 tried(lambda: app(get, pick(0)))
+g 749
+750 130 tried(lambda: app(get, pick(0)))
+f 738 756 130 <lambda>
+758 131 tried(lambda: app(get, pick(5)))
+g 770
+771 131 tried(lambda: app(get, pick(5)))
+f 759 777 131 <lambda>
+779 145 tried(lambda: table[k](pick(0)))
+f 780 794 145 <lambda>
+796 146 tried(lambda: table[k](pick(2)))
+f 797 811 146 <lambda>
+813 148 tried(lambda: f(pick(0)))
+f 814 823 148 <lambda>
+825 150 tried(lambda: either(*args))
+f 826 835 150 <lambda>
+f 838 847 150 <lambda>
+g 863
+864 150 tried(lambda: either(*args))
+f 850 876 150 <lambda>
+878 152 tried(lambda: either(**kw))
+g 890
+891 152 tried(lambda: either(**kw))
+f 879 899 152 <lambda>
+901 180 tried(lambda: x.f(pick(0)))
+f 902 911 180 <lambda>
+f 914 923 180 <lambda>
+f 926 935 180 <lambda>
+937 181 tried(lambda: x.f(pick(1)))
+f 938 947 181 <lambda>
+f 950 959 181 <lambda>
+f 962 971 181 <lambda>
+973 182 tried(lambda: x.g())
+f 974 982 182 <lambda>
+984 183 tried(lambda: x.g().n)
+f 985 994 183 <lambda>
+f 997 1006 183 <lambda>
+f 1009 1018 183 <lambda>
+1021 155 class A(ABC):
+1043 7 from abc import ABC, abstractmethod
+1044 0 
+1048 7 from abc import ABC, abstractmethod
+1064 44 tried(lambda: listed(3))
+1065 45 tried(lambda: listed(0))
+1068 61 held = Held()
+1073 62 held.put(pick(0))
+1076 63 tried(lambda: held.first() is None)
+1077 64 tried(lambda: held.by["a"] is None)
+1078 65 tried(lambda: held.first().n)
+1080 72 tried(lambda: total(held.items))
+1082 73 held.items[0] = pick(3)
+1088 74 tried(lambda: total(held.items))
+1091 81 a, b = paired(0)
+1100 82 print(a, b)
+1105 83 both: tuple[int, str] = (num(0), "a")
+1107 84 print(both)
+1108 85 tried(lambda: paired(0)[0].n)
+1111 101 r = R()
+1116 102 print(r.p.n)
+1121 103 r.p = pick(0)
+1125 104 print(r.p)
+1127 105 tried(lambda: r.p.n)
+1129 106 setattr(r, "p", pick(4))
+1135 107 print(r.p.n)
+1140 109 T = TypeVar("T")
+1144 128 tried(lambda: same(pick(0)))
+1145 129 tried(lambda: fst([pick(0), P(1)]))
+1146 130 tried(lambda: app(get, pick(0)))
+1147 131 tried(lambda: app(get, pick(5)))
+1150 142 table = {"a": either, "b": other}
+1155 143 fs = [either, other]
+1160 144 for k in table:
+1164 145 tried(lambda: table[k](pick(0)))
+1165 146 tried(lambda: table[k](pick(2)))
+1167 144 for k in table:
+1168 147 for f in fs:
+1173 148 tried(lambda: f(pick(0)))
+1177 149 args = (pick(0),)
+1180 150 tried(lambda: either(*args))
+1182 151 kw = {"p": pick(0)}
+1188 152 tried(lambda: either(**kw))
+1190 178 xs: list[A] = [B(), C()]
+1198 179 for x in xs:
+1202 180 tried(lambda: x.f(pick(0)))
+1203 181 tried(lambda: x.f(pick(1)))
+1204 182 tried(lambda: x.g())
+1205 183 tried(lambda: x.g().n)
+f 1022 1207 1 <module>
+1211 155 class A(ABC):
+g 1399
+1400 155 class A(ABC):
+g 1403
+1404 155 class A(ABC):
+g 1406
+1407 155 class A(ABC):
+g 1441
+1442 155 class A(ABC):
+g 1444
+1445 155 class A(ABC):
+g 1448
+1449 155 class A(ABC):
+g 1466
+1467 155 class A(ABC):
+g 1487
+1488 155 class A(ABC):
+g 1500
+1501 155 class A(ABC):
+g 1504
+1505 155 class A(ABC):
+g 1517
+1518 155 class A(ABC):
+g 1521
+1522 155 class A(ABC):

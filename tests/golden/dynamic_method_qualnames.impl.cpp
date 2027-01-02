@@ -22,8 +22,9 @@ constexpr const char* snk_file_ = "dynamic_method_qualnames.py";
 // L5: def g(self):
 Any snk_u_fZpZflocalsZgZpB::g()
 {
-    SNK_DEF("g", 5, Any);  SNK_ROOTS(this, (fn<void()>) h);
+    SNK_DEF("g", 5, Any);
 
+    const py::call_level level_;  SNK_ROOTS(this, (fn<void()>) h);
     fn<void()> h = fn<void()>::anew(h_closure_6{});  SNK_KEEP(h); SNK_GC();
     // L7: return h
     Any tmp_1 = py::dyn::function(fn<void()>(h),
@@ -93,6 +94,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 31, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_g_1{"g"};
     // L31: b.g(1)
     Any tmp_1 = py::dyn::callmethod(site_g_1, dynamic_method_qualnames::b, {py::box(Int(1))});
@@ -104,6 +106,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 31, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_m_1{"m"};
             SNK_ROOTS((snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpD*) outer_1);
     // L31: outer().m()
@@ -118,6 +121,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 31, Any);
 
+    const py::call_level level_;
     // L31: b()
     Any tmp_1 = py::dyn::call(dynamic_method_qualnames::b, {});  SNK_CHECK(31); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -127,6 +131,7 @@ Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 31, Any);
 
+    const py::call_level level_;
     py::stack<A> a_obj;
     static constinit const py::dyn::Site site_q_1{"q"};  SNK_ROOTS(a_obj);
     // L31: A().mk().q(4)
@@ -139,6 +144,7 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 31, Any);
 
+    const py::call_level level_;
     // L31: b.g(z=1)
     Any tmp_1 = py::dyn::run(py::dyn::Op(36), "g/z",
             {dynamic_method_qualnames::b, py::box(Int(1))});  SNK_CHECK(31); SNK_GC_WITH(tmp_1);
@@ -150,6 +156,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_g_1{"g"};
     static constinit const py::dyn::Site site_qualname_1{"__qualname__"};
     static constinit const py::dyn::Site site_g_2{"g"};

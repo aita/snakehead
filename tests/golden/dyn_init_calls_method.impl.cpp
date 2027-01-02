@@ -205,6 +205,7 @@ SNK_SMALL void C::init_(bool f)
 {
     SNK_DEF("__init__", 117, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_late_1{"late"};
     start(f);
     if (f) {  SNK_ROOTS(this);
@@ -264,6 +265,7 @@ std::pair<bool, std::variant<Int, str>> Reg::show()
 {
     SNK_DEF("show", 61, std::pair<bool, std::variant<Int, str>>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_last_1{"last"};
     // L62: return hasattr(self, "last"), getattr(self, "last", "none")
     bool tmp_1 = py::field_is_set(this, &Reg::fields_set_, 2);  SNK_ROOTS(this);
@@ -279,6 +281,7 @@ void Reg::init_(Int n)
 {
     SNK_DEF("__init__", 64, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     py::set_field(this, &Reg::n, &Reg::fields_set_, 1) = py::stored<Int>(this, n);
             SNK_ROOTS(this, n, (std::variant<Int, str>) peek_1,
@@ -309,6 +312,7 @@ void Reg::reset()
 {
     SNK_DEF("reset", 72, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     // L73: self.items = [self.n]
     SNK_REQUIRE(py::field_set_ok(this, &Reg::fields_set_, 1, "n"), 73);  SNK_ROOTS(this);
@@ -323,6 +327,7 @@ Int lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 102, Int);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_v_1{"v"};  SNK_ROOTS((Any) tmp_1);
     // L102: self.v + k
     Any tmp_1 = py::dyn::getattr(site_v_1, py::box(self_));  SNK_KEEP(tmp_1); SNK_CHECK_GC(102);
@@ -356,6 +361,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<Sheets> sheets_obj;
     static constinit const py::dyn::Site site_cache_1{"cache"};
     static constinit const py::dyn::Site site_other_1{"other"};

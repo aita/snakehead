@@ -33,6 +33,7 @@ SNK_SMALL void Shape::init_(Any sides)
 {
     SNK_DEF("__init__", 11, void);
 
+    const py::call_level level_;
     this->sides = py::stored<Any>(this, sides);  SNK_ROOTS(this, sides);
     // L13: self.lengths = array.array("d", sides)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "array", {py::box(str("d")), sides});
@@ -46,6 +47,7 @@ std::variant<double, Int> Shape::grow(Any more)
 {
     SNK_DEF("grow", 15, std::variant<double, Int>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_extend_1{"extend"};  SNK_ROOTS(this, more);
     py::dyn::callmethod(site_extend_1, py::box(this->lengths), {more});  SNK_CHECK_GC(16);
     // L17: return sum(self.lengths)
@@ -77,6 +79,7 @@ void Grid::fill(list<std::variant<double, Int>> data)
 {
     SNK_DEF("fill", 43, void);
 
+    const py::call_level level_;
     // L44: for i in range(len(self.data)):
     //          self.data[i] = data[i]
     Int i_from_1 = Int(0);
@@ -122,8 +125,9 @@ void Grid::fill(list<std::variant<double, Int>> data)
 // L47: def copy_from(self, other):
 void Grid::copy_from(Grid* other)
 {
-    SNK_DEF("copy_from", 47, void);  SNK_ROOTS(this, other, (Any) tmp_1);
+    SNK_DEF("copy_from", 47, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, other, (Any) tmp_1);
     // L48: self.data[:] = other.data[:]
     Any tmp_1 = py::dyn::getslice(other->data, Any(), Any(), Any());
             SNK_KEEP(tmp_1); SNK_DROP(other); SNK_CHECK_GC(48);
@@ -146,6 +150,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<Shape> shape_obj;
     static constinit const py::dyn::Site site_append_1{"append"};
             SNK_ROOTS((py::stack<Shape>) shape_obj, (py::array<Int>) canvas_1, (Shape*) shape_1,

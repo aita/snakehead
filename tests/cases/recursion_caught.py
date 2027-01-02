@@ -1,8 +1,6 @@
-"""RecursionError, caught (SPEC.md 4.3; C1 part 4): every activation of the program's code
-counts its depth (SNK_ENTER), so the error is raised at the call that would be the 1001st (201st
-on WebAssembly), pending like any other exception, and the frames it leaves put their depth
-back. A plain recursion reaches CPython 3.14's depth (the module's top and main count, as its
-frames do; corpus_test.py pins WebAssembly's); other shapes print only that they caught it (8.1)."""
+"""RecursionError, caught (SPEC.md 4.3; C1 part 4): every activation of the program's code that calls something
+tests for room (SNK_ENTER), so the error is raised where a recursion is too deep, pending like any other exception, and
+there is as much room as before once its frames are left. How deep that is is Snakehead's own (8.1)."""
 from collections.abc import Callable, Generator, Iterator
 
 reached = 0
@@ -18,11 +16,12 @@ def plain() -> None:
     try:
         down(0)
     except RecursionError:
-        print("caught at", reached)
+        print("caught", reached > 150)
+    first = reached
     try:
         down(0)
     except RecursionError as e:
-        print("again at", reached, type(e).__name__)
+        print("again", reached == first, type(e).__name__)
 
 
 class Walker:

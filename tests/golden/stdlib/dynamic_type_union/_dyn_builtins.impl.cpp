@@ -28,6 +28,7 @@ Any isinstance_(Any obj, Any class_or_tuple)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     // L60: if isinstance(class_or_tuple, tuple):
     //          return any([isinstance_(obj, c) for c in class_or_tuple])
     bool tmp_1 = py::dyn::is_tuple_value(class_or_tuple);  SNK_CHECK(60);

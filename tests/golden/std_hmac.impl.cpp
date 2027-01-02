@@ -29,6 +29,7 @@ void main()
 {
     SNK_DEF("main", 7, void);
 
+    const py::call_level level_;
     py::stack<::snk::hmac::HMAC> hmac_obj;
     list<bytes> keys{py::bytes_literal<"">(), py::bytes_literal<"key">(),
             py::bytes_literal<"k">() * 64, py::bytes_literal<"k">() * 65,

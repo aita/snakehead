@@ -286,8 +286,8 @@ file dynamic_vars_order_optional.impl.cpp dynamic_vars_order_optional.py
 48 18 super().__init__(x)
 f 43 50 15 __init__
 53 0 
-65 21 for b in (Some(True, 3), Some(True, None), Some(False, 0)):
-80 22 print(vars(b), [k for k, v in vars(b).items()])
-f 54 100 1 <module>
-104 0 
-g 197
+66 21 for b in (Some(True, 3), Some(True, None), Some(False, 0)):
+81 22 print(vars(b), [k for k, v in vars(b).items()])
+f 54 101 1 <module>
+105 0 
+g 198

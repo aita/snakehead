@@ -26,6 +26,7 @@ Any inner_closure_0::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("inner", 10, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_name_2{"__name__"};
@@ -97,6 +98,7 @@ Any deco_closure_1::operator()(Any f)
 {
     SNK_DEF("deco", 9, Any);
 
+    const py::call_level level_;
     fn<Any(tuple_of<Any>, dict<str, Any>)> inner = inner_closure_0{times, prefix, f};
             SNK_ROOTS(f, inner);
     // L15: return inner
@@ -119,6 +121,7 @@ Any logged(str prefix, Int times)
 {
     SNK_DEF("logged", 8, Any);
 
+    const py::call_level level_;
     fn<Any(Any)> deco = deco_closure_1{times, prefix};  SNK_ROOTS(prefix, times, deco);
     // L17: return deco
 
@@ -136,6 +139,7 @@ SNK_SMALL Any register_(Any f)
 {
     SNK_DEF("register", 23, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_qualname_1{"__qualname__"};  SNK_ROOTS(f);
     // L24: registry[f.__name__] = f
@@ -152,6 +156,7 @@ SNK_SMALL Any _decorated_add(Any a, Any b, tuple_of<Any> _dyn_c, Any d)
 {
     SNK_DEF("add", 29, Any);
 
+    const py::call_level level_;
     Any c = py::box(_dyn_c);  SNK_GC_WITH(a, b, _dyn_c, d, c);
             SNK_ROOTS(a, b, _dyn_c, d, c, (Any) tmp_1);
     // L31: return a + b + sum(c) + d
@@ -179,6 +184,7 @@ SNK_SMALL Any _decorated_neg(Any a)
     static constexpr py::Function fn_{"neg", snk_file_, 34};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     // L36: return -a
     Any tmp_1 = py::dyn::neg(a);  SNK_CHECK(36); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -195,6 +201,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     dynamic_decorated_names::registry = py::stored_global<Any>(py::dyn::unbound());
     dynamic_decorated_names::add = py::stored_global<Any>(py::dyn::unbound());

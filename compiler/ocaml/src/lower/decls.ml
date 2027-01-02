@@ -309,6 +309,24 @@ let uses_tests = Lctx.uses_tests
 let uses_file = ref false
 let file_name () = uses_file := true; C.Id "snk_file_"
 
+(* Whether the code of dynamic code's values is in it (snakehead::dyn::): such a function is a level of calls of its own
+   (snakehead::call_level), by which the runtime tells the lists handed to one operation from those of the code it calls
+   (dynamic.hpp, hand). Compiled code whose types are all known counts nothing. *)
+let of_dynamic_code (body : C.stmt list) =
+  let said s = Syntax.Find.first "snakehead::dyn::" s 0 <> None in
+  let rec ex (e : C.expr) = match e with
+    | C.Id s -> said s
+    | C.Line _ -> false
+    | C.Call (f, xs) -> ex f || List.exists ex xs
+    | C.Bin (_, a, b) | C.Index (a, b) -> ex a || ex b
+    | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> ex a
+    | C.Cond (a, b, c) -> ex a || ex b || ex c
+    | C.Braced (t, xs) -> Option.fold ~none:false ~some:said t || List.exists ex xs
+    | C.Rows (f, t, xs) -> said f || said t || List.exists ex xs in
+  let rec st (x : C.stmt) =
+    List.exists ex (Shadow.own_exprs x) || List.exists st (Shadow.sub_stmts x) in
+  List.exists st body
+
 (* [enter]: the function counts its depth (Semantic.Effects.counts_func), so it has a frame and
    SNK_ENTER() under it, tests or none; SNK_ENTER_POLL() where [poll], an entry that is a safe
    point (SPEC.md 4.6, Semantic.Effects.polls_at_entry_func). [room]: what its frame may take
@@ -332,6 +350,7 @@ let with_frame ?(hidden = false) ?(enter = false) ?(poll = false) ?(room = 0) (m
     let large = enter && room > Semantic.Effects.large_frame in
     let macro name args = C.s (C.ExprS (C.Call (C.Id name, args))) in
     let enter = if enter then [ C.s (C.ExprS (C.Call (C.Id (if poll then "SNK_ENTER_POLL" else "SNK_ENTER"), []))) ] else [] in
+    let enter = if enter <> [] && of_dynamic_code body then enter @ [ C.s (C.Decl ("const snakehead::call_level", "level_", C.NoInit)) ] else enter in
     let body = fn @ (if enter <> [] || direct_test body then [ frame_line ~lib ret ] else []) @ enter @ body in
     if large then macro (if room <= Semantic.Effects.large_frame_dev then "SNK_LARGE_FRAME_DEV" else "SNK_LARGE_FRAME") [ C.Id (string_of_int room); C.Id ret ] :: body @ [ macro "SNK_LARGE_FRAME_END" [] ] else body
 
@@ -1672,16 +1691,18 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
      descriptor, which points to it *)
   let table = Reflect_tables.class_decls c in
   let members_arg = Reflect_tables.members_arg c in
-  (* a table that names a class defined after this one (a field's type) needs it whole: this class's
-     table and descriptor come after all the classes then *)
+  (* a table that names a class defined after this one (a field's type), or a property's getter that gives an object of one,
+     needs it whole: this class's table and descriptor come after all the classes then *)
   let after_all =
     let rec later = function
-      | IClass k :: rest when k == c -> List.filter_map (function IClass k -> Some ("&" ^ cls_name k ^ "::descriptor") | _ -> None) rest
+      | IClass k :: rest when k == c -> List.filter_map (function IClass k -> Some k | _ -> None) rest
       | _ :: rest -> later rest
       | [] -> [] in
     table <> [] && head = ""
-    && (let names = later m.items in
-        List.exists (function C.DText t -> List.exists (fun n -> Cppgen.Split.contains t n) names | _ -> false) table) in
+    && (let after = later m.items in
+        let names = List.map (fun k -> "&" ^ cls_name k ^ "::descriptor") after in
+        List.exists (function C.DText t -> List.exists (fun n -> Cppgen.Split.contains t n) names | _ -> false) table
+        || List.exists (fun (me : meth) -> is_user_property me && List.exists (fun (k : cls) -> List.memq k after) (classes_in_ty [] me.msig.ret)) c.methods) in
   let struct_ = C.DStruct (comment, head ^ cls_name c, base, members, Some (def_id m c.cloc)) in
   let described =
    table

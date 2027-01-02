@@ -71,6 +71,7 @@ Any work(Any a, Any b)
 {
     SNK_DEF("work", 26, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;
     // L27: log.info("work", a=a, b=b, c=[a, (b, None)], d={"k": a, "password": b, "in": [{"secret":
@@ -128,6 +129,7 @@ Optional<double> snk_h_ov200_work(Int a, Int b)
 {
     SNK_DEF("work", 26, Optional<double>);
 
+    const py::call_level level_;
     Optional<double> result = {};
     bool returning = false;
     // L27: log.info("work", a=a, b=b, c=[a, (b, None)], d={"k": a, "password": b, "in": [{"secret":
@@ -191,6 +193,7 @@ Optional<double> snk_h_ov250_work(Int a, double b)
 {
     SNK_DEF("work", 26, Optional<double>);
 
+    const py::call_level level_;
     Optional<double> result = {};
     bool returning = false;
     // L27: log.info("work", a=a, b=b, c=[a, (b, None)], d={"k": a, "password": b, "in": [{"secret":
@@ -256,6 +259,7 @@ void main()
 {
     SNK_DEF("main", 34, void);
 
+    const py::call_level level_;
     py::stack<P> p_obj;
     Any d = py::dyn::unbound();
             SNK_ROOTS((py::stack<P>) p_obj, d, (fn<void(::snk::_snakehead_log::Record*)>) Json_1,

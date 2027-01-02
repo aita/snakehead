@@ -19,123 +19,123 @@ f 40 47 36 __call__
 54 40 return (self.x, a, b)
 f 51 55 39 m
 57 7 def w(*a, **k):
-64 8 return f(*a, **k)
-f 58 67 7 w
-70 6 def deco(f):
-74 7 def w(*a, **k):
-77 10 return w
-g 82
-83 10 return w
-f 71 87 6 deco
-90 13 @deco
-94 15 return (x, y, z)
-f 91 95 13 g
-98 18 @deco
-102 19 def many(*a, **k):
-104 20 return (a, k)
-f 99 105 18 many
-108 23 def two(a, b):
-112 24 return (a, b)
-f 109 113 23 two
-116 27 def posonly(a, /, **k):
-121 28 return (a, k)
-f 117 122 27 posonly
-125 43 def show(f, *a, **k):
-132 44 try:
-134 45 print(f(*a, **k))
-l 133 137
-138 47 print("TypeError", e)
-l 138 139
-f 126 140 43 show
-143 80 def bad(m):
-147 81 try:
-149 82 print(two(**m))
-g 155
-156 82 print(two(**m))
-l 148 162
-163 84 print("TypeError", e)
-l 163 164
-f 144 165 80 bad
-168 92 def grow(*a, **k):
-175 93 k["n"] = 1
-176 94 return k
-f 169 177 92 grow
-180 102 def clear(a, b):
-185 103 l.clear()
-186 104 return (a, b)
-f 181 187 102 clear
-190 0 
-225 13 @deco
-g 232
-233 13 @deco
-241 18 @deco
-g 248
-249 18 @deco
-255 50 show(g, 1)
-257 51 show(g, 1, 5)
-259 52 show(g, 1, z=9)
-261 53 show(g, z=9, x=4)
-263 54 show(g)
-265 55 show(g, 1, 2, 3)
-268 56 show(g, 1, x=1)
-270 57 show(g, 1, q=1)
-272 58 show(many)
-274 59 show(many, 1, 2, a=3)
-278 60 show(two, b=1, a=2)
-g 284
+65 8 return f(*a, **k)
+f 58 68 7 w
+71 6 def deco(f):
+76 7 def w(*a, **k):
+79 10 return w
+g 84
+85 10 return w
+f 72 89 6 deco
+92 13 @deco
+96 15 return (x, y, z)
+f 93 97 13 g
+100 18 @deco
+104 19 def many(*a, **k):
+106 20 return (a, k)
+f 101 107 18 many
+110 23 def two(a, b):
+114 24 return (a, b)
+f 111 115 23 two
+118 27 def posonly(a, /, **k):
+123 28 return (a, k)
+f 119 124 27 posonly
+127 43 def show(f, *a, **k):
+135 44 try:
+137 45 print(f(*a, **k))
+l 136 140
+141 47 print("TypeError", e)
+l 141 142
+f 128 143 43 show
+146 80 def bad(m):
+151 81 try:
+153 82 print(two(**m))
+g 159
+160 82 print(two(**m))
+l 152 166
+167 84 print("TypeError", e)
+l 167 168
+f 147 169 80 bad
+172 92 def grow(*a, **k):
+180 93 k["n"] = 1
+181 94 return k
+f 173 182 92 grow
+185 102 def clear(a, b):
+191 103 l.clear()
+192 104 return (a, b)
+f 186 193 102 clear
+196 0 
+232 13 @deco
+g 239
+240 13 @deco
+248 18 @deco
+g 255
+256 18 @deco
+262 50 show(g, 1)
+264 51 show(g, 1, 5)
+266 52 show(g, 1, z=9)
+268 53 show(g, z=9, x=4)
+270 54 show(g)
+272 55 show(g, 1, 2, 3)
+275 56 show(g, 1, x=1)
+277 57 show(g, 1, q=1)
+279 58 show(many)
+281 59 show(many, 1, 2, a=3)
 285 60 show(two, b=1, a=2)
-289 61 show(two, 1)
-g 295
+g 291
+292 60 show(two, b=1, a=2)
 296 61 show(two, 1)
-300 62 show(two, *[1, 2])
-g 306
+g 302
+303 61 show(two, 1)
 307 62 show(two, *[1, 2])
-311 63 show(posonly, 1, a=2)
-g 317
+g 313
+314 62 show(two, *[1, 2])
 318 63 show(posonly, 1, a=2)
-323 64 show(posonly, a=2)
-g 329
+g 324
+325 63 show(posonly, 1, a=2)
 330 64 show(posonly, a=2)
-334 65 show(C(5), 1, k=2)
-339 66 show(C(5).m, 7)
-345 67 show(C(5).m, b=7, a=1)
-351 68 show(max, 1, 5, 2)
-g 359
-360 68 show(max, 1, 5, 2)
-367 69 show(sorted, [3, 1], reverse=True)
-g 374
-375 69 show(sorted, [3, 1], reverse=True)
-383 70 show(dict, a=1)
-386 71 show(5)
-389 72 print(show.__name__, C(*(1,), **{"y": 3}).y)
-g 398
-399 72 print(show.__name__, C(*(1,), **{"y": 3}).y)
-414 73 d = {"a": 1, "b": 2}
-419 74 print(two(**d), two(*(1,), **{"b": 4}), two(*[], **d))
-g 425
+g 336
+337 64 show(posonly, a=2)
+341 65 show(C(5), 1, k=2)
+346 66 show(C(5).m, 7)
+352 67 show(C(5).m, b=7, a=1)
+358 68 show(max, 1, 5, 2)
+g 366
+367 68 show(max, 1, 5, 2)
+374 69 show(sorted, [3, 1], reverse=True)
+g 381
+382 69 show(sorted, [3, 1], reverse=True)
+390 70 show(dict, a=1)
+393 71 show(5)
+396 72 print(show.__name__, C(*(1,), **{"y": 3}).y)
+g 405
+406 72 print(show.__name__, C(*(1,), **{"y": 3}).y)
+421 73 d = {"a": 1, "b": 2}
 426 74 print(two(**d), two(*(1,), **{"b": 4}), two(*[], **d))
-g 436
-437 74 print(two(**d), two(*(1,), **{"b": 4}), two(*[], **d))
-g 450
-451 74 print(two(**d), two(*(1,), **{"b": 4}), two(*[], **d))
-457 75 big = list(range(30))
-461 76 print(many(*big, **{"k" + str(i): i for i in big}))
-475 77 print(many(*big[:10], **{"k" + str(i): i for i in range(6)}))
-488 87 bad({1: 2})
-492 88 bad({"a": 1, "c": 2})
-497 89 bad({"a": 1, "b": 2, "": 3})
-503 97 k = {"m": 0}
-509 98 print(grow(**k), k)
-g 516
-517 98 print(grow(**k), k)
-526 99 l = [1, 2]
-530 107 print(clear(*l), l)
-g 536
+g 432
+433 74 print(two(**d), two(*(1,), **{"b": 4}), two(*[], **d))
+g 443
+444 74 print(two(**d), two(*(1,), **{"b": 4}), two(*[], **d))
+g 457
+458 74 print(two(**d), two(*(1,), **{"b": 4}), two(*[], **d))
+464 75 big = list(range(30))
+468 76 print(many(*big, **{"k" + str(i): i for i in big}))
+482 77 print(many(*big[:10], **{"k" + str(i): i for i in range(6)}))
+495 87 bad({1: 2})
+499 88 bad({"a": 1, "c": 2})
+504 89 bad({"a": 1, "b": 2, "": 3})
+510 97 k = {"m": 0}
+516 98 print(grow(**k), k)
+g 523
+524 98 print(grow(**k), k)
+533 99 l = [1, 2]
 537 107 print(clear(*l), l)
-547 108 grown = {"p": 1}
-552 109 print(many(**grown, q=grown.update(r=2)), many(**grown, **{"s": grown.pop("p")}), grown)
-f 191 587 1 <module>
-591 0 
-g 643
-g 647
-g 652
+g 543
+544 107 print(clear(*l), l)
+554 108 grown = {"p": 1}
+559 109 print(many(**grown, q=grown.update(r=2)), many(**grown, **{"s": grown.pop("p")}), grown)
+f 197 594 1 <module>
+598 0 
+g 650
+g 654
+g 659

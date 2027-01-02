@@ -8302,7 +8302,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         if (x[1].kind() != Kind::Str)
             return type_error(std::string("attribute name must be string, not '") + tp_name(x[1]) + "'"), Any();
         if (npos == 4)   // (__put__(y, name, x, True): x, and what is in it, is to be y's alone: pickle)
-            hand_list(nullptr, -100, ctx().depth_left);
+            hand_list(nullptr, -100, ctx().level);
         const bool there = object_setattr(x[0], str_of(x[1]).view(), x[2], name == "__put__");
         if (npos == 4)
             snakehead::handed_now = 0;
@@ -10295,7 +10295,7 @@ int is_handed(const Object* list, std::int64_t at)
     }
     return 0;
 }
-int is_handed(const Any& a) { return is_handed(a.object(), ctx().depth_left); }
+int is_handed(const Any& a) { return is_handed(a.object(), ctx().level); }
 HandedItems::HandedItems(int levels) : before(handed_inside)
 {
     if (levels >= 0)
@@ -10355,7 +10355,7 @@ Any typed_list_of(Any x, Int items)
 Any hand(Any x, Int levels)
 {
     if (is_list(x) && !is_field_list(x))
-        hand_list(x.object(), static_cast<int>(levels.value()), ctx().depth_left);
+        hand_list(x.object(), static_cast<int>(levels.value()), ctx().level);
     return x;
 }
 Any handed_over(Any r)
@@ -14307,7 +14307,7 @@ std::optional<Any> plain_read(std::string_view data, std::string_view modules)
                 if ((*f)->slot == nullptr && !take(e.value))
                     return std::nullopt;
                 if (holds(e.value))
-                    hand_list(nullptr, -100, ctx().depth_left);
+                    hand_list(nullptr, -100, ctx().level);
                 field_set(*f, x.object(), e.value);
                 snakehead::handed_now = 0;
                 if (raised()) {   // (a value that the hint does not take)

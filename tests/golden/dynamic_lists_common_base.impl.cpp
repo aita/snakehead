@@ -51,7 +51,8 @@ Any Item::step(Any n)
     }
     static constexpr py::Function fn_{"step", snk_file_, 9};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L10: return self.n + n
     Any tmp_1 = py::dyn::add(this->n, n);  SNK_CHECK(10); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -87,7 +88,8 @@ SNK_SMALL Any Special::step(Any n)
     }
     static constexpr py::Function fn_{"step", snk_file_, 14};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, n);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this, n);
     // L15: return self.n * 2 + n
     Any tmp_1 = py::dyn::mul(this->n, py::box(Int(2)));  SNK_CHECK(15); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::add(tmp_1, n);  SNK_CHECK(15);
@@ -124,7 +126,8 @@ SNK_SMALL Any Other::step(Any n)
     }
     static constexpr py::Function fn_{"step", snk_file_, 19};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, n);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this, n);
     // L20: return self.n * 3 + n
     Any tmp_1 = py::dyn::mul(this->n, py::box(Int(3)));  SNK_CHECK(20); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::add(tmp_1, n);  SNK_CHECK(20);
@@ -167,7 +170,8 @@ SNK_SMALL Any Apart::step(Any n)
     }
     static constexpr py::Function fn_{"step", snk_file_, 27};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, n);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this, n);
     // L28: return self.n * 5 + n
     Any tmp_1 = py::dyn::mul(this->n, py::box(Int(5)));  SNK_CHECK(28); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::add(tmp_1, n);  SNK_CHECK(28);
@@ -177,8 +181,9 @@ SNK_SMALL Any Apart::step(Any n)
 // L31: def poke(o, name):
 SNK_SMALL Any poke(std::variant<Apart*, Item*> o, str name)
 {
-    SNK_DEF("poke", 31, Any);  SNK_ROOTS(o, name);
+    SNK_DEF("poke", 31, Any);
 
+    const py::call_level level_;  SNK_ROOTS(o, name);
     // L32: return getattr(o, name)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr",
             {std::visit([](const auto& v) { return py::box(v); }, o), py::box(name)});
@@ -291,6 +296,7 @@ list<Any> unrelated(Int n)
 {
     SNK_DEF("unrelated", 62, list<Any>);
 
+    const py::call_level level_;
     list<std::variant<Apart*, Special*>> items = list<std::variant<Apart*, Special*>>::to_fill();
     items.append(std::variant<Apart*, Special*>{std::in_place_index<1>,
             py::init(py::make<Special>(), py::box(n))});  SNK_GC_WITH(n, items);

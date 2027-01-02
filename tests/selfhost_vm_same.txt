@@ -1198,6 +1198,7 @@ reflect_find_type
 reflect_gc
 reflect_late_field_vars
 reflect_later_class
+reflect_later_property
 reflect_method_values
 reflect_methods
 reflected_operators

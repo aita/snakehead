@@ -32,6 +32,7 @@ Any snk_h_ov200_g(A* o, str n)
 {
     SNK_DEF("g", 6, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(o);
     // L6: return getattr(o, n)
 
@@ -45,6 +46,7 @@ Any snk_h_ov250_g(A* o, str n)
 {
     SNK_DEF("g", 6, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_y_1{"y"};  SNK_ROOTS(o);
     // L6: return getattr(o, n)
 
@@ -58,6 +60,7 @@ Any snk_h_ov300_g(A* o, str n)
 {
     SNK_DEF("g", 6, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_z_1{"z"};  SNK_ROOTS(o);
     // L6: return getattr(o, n)
 
@@ -71,6 +74,7 @@ bytes snk_h_ov350_g(A* o, str n)
 {
     SNK_DEF("g", 6, bytes);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_q_1{"q"};  SNK_ROOTS(o);
     // L6: return getattr(o, n)
 
@@ -85,6 +89,7 @@ void tried(Int k)
 {
     SNK_DEF("tried", 9, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_join_1{"join"};
     static constinit const py::dyn::Site site_find_1{"find"};
     static constinit const py::dyn::Site site_find_2{"find"};
@@ -320,6 +325,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_y_1{"y"};
     static constinit const py::dyn::Site site_z_1{"z"};

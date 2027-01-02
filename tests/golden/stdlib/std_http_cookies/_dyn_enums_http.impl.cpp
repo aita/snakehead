@@ -853,6 +853,7 @@ SNK_SMALL ::snk::http::HTTPStatus _own_HTTPStatus(Any m)
 {
     SNK_DEF("_own_HTTPStatus", 282, ::snk::http::HTTPStatus);
 
+    const py::call_level level_;
     // L283:
     ::snk::http::HTTPStatus tmp_1 = py::dyn::to_enum<::snk::http::HTTPStatus>(m, "HTTPStatus");
             SNK_CHECK(283);
@@ -864,6 +865,7 @@ SNK_SMALL ::snk::http::HTTPMethod _own_HTTPMethod(Any m)
 {
     SNK_DEF("_own_HTTPMethod", 291, ::snk::http::HTTPMethod);
 
+    const py::call_level level_;
     // L292:
     ::snk::http::HTTPMethod tmp_1 = py::dyn::to_enum<::snk::http::HTTPMethod>(m, "HTTPMethod");
             SNK_CHECK(292);
@@ -879,6 +881,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     _dyn_enums_http::snk_u_Zudyncls_HTTPStatusZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     _dyn_enums_http::snk_h_set_Zudyncls_HTTPStatusZd_ZuZumembers_Zu = false;

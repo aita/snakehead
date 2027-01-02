@@ -15,19 +15,19 @@ f 49 53 26 rows
 56 30 def same(x):
 58 31 return x
 62 0 
-70 13 p = (1, 2)
-71 14 b = Place(p)
-73 15 c = Place("s")
-75 16 xs = [p, "x"]
-86 17 nan = (float("nan"), 1)
-89 18 ys = [nan, "x"]
-92 19 print(b.pos == p, xs, pick(0, p, "z"), c.pos)
-99 20 print(pick(1, p, "z"), p in xs, xs.index(p), {p: 1}[xs[0]], nan in ys, hash(xs[0]) == hash(p))
-119 21 print(b.pos is None, xs[1] is not None)
-124 22 xs[0] += (3,)
-130 23 print(xs, p)
-134 34 print(same(rows(3)), same(None), [t for t in same(rows(4))], {"a": rows(5)}, [rows(6), "x"])
-f 63 182 1 <module>
-186 0 
-g 243
-g 269
+71 13 p = (1, 2)
+72 14 b = Place(p)
+74 15 c = Place("s")
+76 16 xs = [p, "x"]
+87 17 nan = (float("nan"), 1)
+90 18 ys = [nan, "x"]
+93 19 print(b.pos == p, xs, pick(0, p, "z"), c.pos)
+100 20 print(pick(1, p, "z"), p in xs, xs.index(p), {p: 1}[xs[0]], nan in ys, hash(xs[0]) == hash(p))
+120 21 print(b.pos is None, xs[1] is not None)
+125 22 xs[0] += (3,)
+131 23 print(xs, p)
+135 34 print(same(rows(3)), same(None), [t for t in same(rows(4))], {"a": rows(5)}, [rows(6), "x"])
+f 63 183 1 <module>
+187 0 
+g 244
+g 270

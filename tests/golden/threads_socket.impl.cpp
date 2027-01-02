@@ -32,6 +32,7 @@ Int garbage(Int n)
 {
     SNK_DEF("garbage", 9, Int);
 
+    const py::call_level level_;
     Int total = 0;
     // L11: for i in range(n):
     //          x = [i, [i], {"a": i}]
@@ -81,6 +82,7 @@ void note(Any x)
 {
     SNK_DEF("note", 25, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     {
         auto held = py::load_global(threads_socket::lock);
@@ -155,6 +157,7 @@ void one(Any conn)
 {
     SNK_DEF("one", 76, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_makefile_1{"makefile"};
     static constinit const py::dyn::Site site_enter_2{"__enter__"};
@@ -246,6 +249,7 @@ void serve(Int n)
 {
     SNK_DEF("serve", 82, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_start_1{"start"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_start_2{"start"};
@@ -393,6 +397,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_close_1{"close"};
     static constinit const py::dyn::Site site_clear_1{"clear"};
     static constinit const py::dyn::Site site_start_1{"start"};

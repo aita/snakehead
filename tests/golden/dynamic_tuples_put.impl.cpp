@@ -29,6 +29,7 @@ void put(Any xs, Any item)
 {
     SNK_DEF("put", 9, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_insert_1{"insert"};
     static constinit const py::dyn::Site site_reverse_1{"reverse"};  SNK_ROOTS(xs, item);
@@ -46,6 +47,7 @@ void main()
 {
     SNK_DEF("main", 18, void);
 
+    const py::call_level level_;
     list<std::pair<Int, str>> pairs{std::pair<Int, str>{1, "a"}, std::pair<Int, str>{2, "b"}};
             SNK_ROOTS(pairs, (Any) tmp_1, (list<Int>) comp,
                     (list<std::pair<double, double>>) floats, (Any) tmp_2, (list<Any>) comp_2,

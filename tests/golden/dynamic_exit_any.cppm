@@ -81,6 +81,7 @@ template <> inline void go<V*>(V* m)
 {
     SNK_DEF("go", 31, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_exit_1{"__exit__"};
     static constinit const py::dyn::Site site_exit_2{"__exit__"};
@@ -127,6 +128,7 @@ template <> inline void go<M*>(M* m)
 {
     SNK_DEF("go", 31, void);
 
+    const py::call_level level_;
     Any x = py::dyn::unbound();
     {
         auto&& held = m;
@@ -147,6 +149,7 @@ template <> inline void go<T*>(T* m)
 {
     SNK_DEF("go", 31, void);
 
+    const py::call_level level_;
     Any x = py::dyn::unbound();
     {
         auto&& held = m;
@@ -169,6 +172,7 @@ template <> inline Any quiet<V*>(V* m)
 {
     SNK_DEF("quiet", 37, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_exit_1{"__exit__"};
     static constinit const py::dyn::Site site_exit_2{"__exit__"};

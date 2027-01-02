@@ -60,7 +60,8 @@ SNK_SMALL Optional<Int> P::next(Int by)
     }
     static constexpr py::Function fn_{"next", snk_file_, 13};
     SNK_FRAME(Optional<Int>);
-    SNK_ENTER();  SNK_ROOTS(this, by);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this, by);
     // L14: return self.n + by
     Any tmp_1 = py::dyn::add(this->n, py::box(by));
             SNK_DROP(by); SNK_CHECK(14); SNK_GC_WITH(tmp_1);
@@ -74,6 +75,7 @@ str P::repr_()
 {
     SNK_DEF("__repr__", 9, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
 
     // L9: class P:
@@ -106,6 +108,7 @@ str Shape::name(P* p)
 {
     SNK_DEF("name", 18, str);
 
+    const py::call_level level_;
     // L19: return "shape " + str(p.n)
     SNK_REQUIRE(py::not_none_attr_ok(p, "n"), 19);  SNK_ROOTS(p);
     str tmp_1 = py::dyn::as_str(py::dyn::str_text(py::not_none(p)->n));
@@ -355,8 +358,9 @@ SNK_SMALL P* returned(Int i)
 // L73: def given(p: P, q: P, k: int = 0) -> int:
 SNK_SMALL Optional<Int> given(P* p, P* q, Optional<Int> k)
 {
-    SNK_DEF("given", 73, Optional<Int>);  SNK_ROOTS(p, q);
+    SNK_DEF("given", 73, Optional<Int>);
 
+    const py::call_level level_;  SNK_ROOTS(p, q);
     py::print("given", p == none, q == none);  SNK_DROP(p); SNK_GC();
     // L75: return q.n
     SNK_REQUIRE(py::not_none_attr_ok(q, "n"), 75);
@@ -370,6 +374,7 @@ Optional<Int> many(tuple_of<P*> ps)
 {
     SNK_DEF("many", 78, Optional<Int>);
 
+    const py::call_level level_;
     // L79: return sum(1 if p is None else p.n for p in ps)
     list<Any> comp = list<Any>::to_fill();
     for (P* p : ps) {  SNK_GC_WITH(ps, comp, p); SNK_POLL(79);
@@ -780,6 +785,7 @@ Any lambda_closure_20::operator()()
 {
     SNK_DEF("<lambda>", 131, Any);
 
+    const py::call_level level_;
     // L131: half(num(0))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {std::visit([](const auto& v) { return py::box(v); }, dynamic_none_hints::num(0)),
@@ -795,6 +801,7 @@ Any lambda_closure_21::operator()()
 {
     SNK_DEF("<lambda>", 132, Any);
 
+    const py::call_level level_;
     // L132: half(num(3))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {std::visit([](const auto& v) { return py::box(v); }, dynamic_none_hints::num(3)),
@@ -877,10 +884,11 @@ Any lambda_closure_27::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) module_1, (Any) tmp_1, (P*) p_1, (P*) pick_1, (Box*) box_1, (P*) pick_2,
-            (P*) pick_3, (P*) item_1, (P*) value_1, (Any) held141_3, (P*) pick_4, (str) _str_1,
-            (py::shadow::ErasedWide) held);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) module_1, (Any) tmp_1, (P*) p_1, (P*) pick_1, (Box*) box_1, (P*) pick_2,
+                    (P*) pick_3, (P*) item_1, (P*) value_1, (Any) held141_3, (P*) pick_4,
+                    (str) _str_1, (py::shadow::ErasedWide) held);
     ::snk::_dyn_docs::snk_h_init();  SNK_CHECK(5);
     // L5: from dataclasses import dataclass
     Any module_1 = py::box(str("__main__"));  SNK_KEEP(module_1); SNK_GC();

@@ -108,6 +108,7 @@ void look(Neg* x)
 {
     SNK_DEF("look", 23, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_value_1{"value"};
     static constinit const py::dyn::Site site_value_2{"value"};
@@ -248,6 +249,7 @@ SNK_SMALL void put(Any x, Any v)
 {
     SNK_DEF("put", 39, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_of_1{"of"};
     static constinit const py::dyn::Site site_mixed_1{"mixed"};
     static constinit const py::dyn::Site site_of_2{"of"};

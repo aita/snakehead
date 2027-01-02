@@ -51,30 +51,30 @@ c 120 160 13 words
 215 21 print(r)
 c 190 224 19 whole
 251 24 def run(x, *vs):
-258 25 s = x.send
-262 26 out = [s(None)]
-264 27 try:
-268 28 for v in vs:
-271 29 out.append(s(v))
-l 265 275
-276 31 out.append(("end", e.value))
-l 276 278
-280 33 out.append(str(e))
-l 279 282
-283 34 print(out)
-f 252 284 24 run
-287 0 
-297 37 run(lists(), "xyz", 5, 6)
-303 38 run(lists(), 7)
-308 39 run(words(), 1, 2)
-313 40 run(whole(), "xyz", 5, 6)
-318 41 w = words()
-322 42 t = w.send
-324 43 try:
-325 44 t(3)
-l 325 326
-328 46 print(e)
-l 327 330
-332 47 print(t(None), t([4]))
-f 288 338 1 <module>
-342 0 
+259 25 s = x.send
+263 26 out = [s(None)]
+265 27 try:
+269 28 for v in vs:
+272 29 out.append(s(v))
+l 266 276
+277 31 out.append(("end", e.value))
+l 277 279
+281 33 out.append(str(e))
+l 280 283
+284 34 print(out)
+f 252 285 24 run
+288 0 
+299 37 run(lists(), "xyz", 5, 6)
+305 38 run(lists(), 7)
+310 39 run(words(), 1, 2)
+315 40 run(whole(), "xyz", 5, 6)
+320 41 w = words()
+324 42 t = w.send
+326 43 try:
+327 44 t(3)
+l 327 328
+330 46 print(e)
+l 329 332
+334 47 print(t(None), t([4]))
+f 289 340 1 <module>
+344 0 

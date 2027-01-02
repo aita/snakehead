@@ -40,6 +40,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     // L15: print(f(UserId(3)), g(UserId(4)), type(g(UserId(1))), [UserId(2)])
     Int held15 = new_types_dynamic::f(3);
             SNK_ROOTS(held15, (Int) held15_2, (Int) g_2, (Any) held15_3, (Any) held15_4);

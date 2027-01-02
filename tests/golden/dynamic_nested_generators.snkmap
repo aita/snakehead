@@ -204,114 +204,114 @@ f 1503 1588 51 two_types
 1590 60 def gen():
 f 1591 1595 60 gen
 1598 59 def mixed():
-1604 60 def gen():
-1607 65 return [repr(x) for x in gen()]
-l 1615 1622
-l 1623 1624
-f 1599 1627 59 mixed
-1629 69 def gen(n):
-f 1630 1634 69 gen
-1637 68 def sent():
-1644 69 def gen(n):
-1648 76 g = gen(1)
-1652 77 out = [next(g), next(g), g.send(10), next(g)]
-1657 78 g.close()
-1659 79 return out
-f 1638 1660 68 sent
-1662 83 def gen(n):
-f 1663 1675 83 gen
-1678 82 def closed(log):
-1686 83 def gen(n):
-1689 90 g = gen(5)
-1691 91 first = next(g)
-1692 92 g.close()
-1695 93 left = gen(1)
-1698 94 return first, next(left), next(left, "end")
-f 1679 1703 82 closed
-1705 98 def gen():
-f 1706 1710 98 gen
-1713 97 def thrown():
-1721 98 def gen():
-1725 104 g = gen()
-1728 105 return next(g), g.throw(ValueError("four")), next(g, None)
-f 1714 1740 97 thrown
-1742 109 def gen(n):
-f 1743 1747 109 gen
-1749 114 def outer(n):
-f 1750 1754 114 outer
-1757 108 def result():
-1767 109 def gen(n):
-1771 114 def outer(n):
-1774 118 return list(outer(3))
-f 1758 1778 108 result
-1780 122 def gen():
-f 1781 1785 122 gen
-1788 121 def given_away(n):
-1792 122 def gen():
-1794 126 return gen
-f 1789 1795 121 given_away
-1797 130 def gen(q):
-f 1798 1802 130 gen
-1805 129 def unused():
-1809 130 def gen(q):
-1812 133 return 3
-f 1806 1813 129 unused
-1815 138 def inner(k):
-f 1816 1820 138 inner
-1822 137 def outer(m):
-f 1823 1827 137 outer
-1830 136 def inside(n):
-1836 137 def outer(m):
-1840 146 return sum(outer(n))
-l 1847 1853
-l 1854 1855
-f 1831 1857 136 inside
-1859 150 def powers(k):
-f 1860 1864 150 powers
-1867 149 def big(n):
-1873 150 def powers(k):
-1877 156 return sum(powers(n))
-l 1885 1891
-l 1892 1893
-f 1868 1895 149 big
-1897 160 def gen():
-f 1898 1902 160 gen
-1905 159 def fails(n):
-1912 160 def gen():
-1914 164 out = []
-1915 165 try:
-1919 166 for x in gen():
-1923 167 out.append(x)
-l 1922 1926
-l 1927 1928
-l 1916 1929
-1931 169 out.append(str(e))
-l 1930 1933
-1934 170 return out
-f 1906 1935 159 fails
-1938 173 def main():
-1954 174 print(numbers(1000))
-1957 175 print(captured(["a", "", "bc"], "-"), captured([], "+"))
-1963 176 t = Tree(1, [Tree(2, [Tree(5, [])]), Tree(3, [])])
-1972 177 print(t.walk(), t.deep(5))
-1976 178 print(two_types(True), two_types(False))
-1986 179 print(mixed())
-1989 180 print(sent())
-1991 181 log = []
-1993 182 print(closed(log), log)
-1997 183 print(thrown())
-2000 184 print(result())
-2002 185 make = given_away(3)
-2005 186 print(list(make()), [b for a, b in make()], dict(make()))
-2036 187 print(unused())
-2039 188 print(inside(5))
-2042 189 print(big(12))
-2045 190 print(fails(4))
-f 1939 2047 173 main
-2050 0 
-2054 193 main()
-f 2051 2055 1 <module>
-2059 0 
-g 2390
-g 2394
-g 2397
+1605 60 def gen():
+1608 65 return [repr(x) for x in gen()]
+l 1616 1623
+l 1624 1625
+f 1599 1628 59 mixed
+1630 69 def gen(n):
+f 1631 1635 69 gen
+1638 68 def sent():
+1646 69 def gen(n):
+1650 76 g = gen(1)
+1654 77 out = [next(g), next(g), g.send(10), next(g)]
+1659 78 g.close()
+1661 79 return out
+f 1639 1662 68 sent
+1664 83 def gen(n):
+f 1665 1678 83 gen
+1681 82 def closed(log):
+1690 83 def gen(n):
+1693 90 g = gen(5)
+1695 91 first = next(g)
+1696 92 g.close()
+1699 93 left = gen(1)
+1702 94 return first, next(left), next(left, "end")
+f 1682 1707 82 closed
+1709 98 def gen():
+f 1710 1714 98 gen
+1717 97 def thrown():
+1726 98 def gen():
+1730 104 g = gen()
+1733 105 return next(g), g.throw(ValueError("four")), next(g, None)
+f 1718 1745 97 thrown
+1747 109 def gen(n):
+f 1748 1752 109 gen
+1754 114 def outer(n):
+f 1755 1759 114 outer
+1762 108 def result():
+1773 109 def gen(n):
+1777 114 def outer(n):
+1780 118 return list(outer(3))
+f 1763 1784 108 result
+1786 122 def gen():
+f 1787 1791 122 gen
+1794 121 def given_away(n):
+1798 122 def gen():
+1800 126 return gen
+f 1795 1801 121 given_away
+1803 130 def gen(q):
+f 1804 1808 130 gen
+1811 129 def unused():
+1815 130 def gen(q):
+1818 133 return 3
+f 1812 1819 129 unused
+1821 138 def inner(k):
+f 1822 1826 138 inner
+1828 137 def outer(m):
+f 1829 1833 137 outer
+1836 136 def inside(n):
+1842 137 def outer(m):
+1846 146 return sum(outer(n))
+l 1853 1859
+l 1860 1861
+f 1837 1863 136 inside
+1865 150 def powers(k):
+f 1866 1870 150 powers
+1873 149 def big(n):
+1879 150 def powers(k):
+1883 156 return sum(powers(n))
+l 1891 1897
+l 1898 1899
+f 1874 1901 149 big
+1903 160 def gen():
+f 1904 1908 160 gen
+1911 159 def fails(n):
+1918 160 def gen():
+1920 164 out = []
+1921 165 try:
+1925 166 for x in gen():
+1929 167 out.append(x)
+l 1928 1932
+l 1933 1934
+l 1922 1935
+1937 169 out.append(str(e))
+l 1936 1939
+1940 170 return out
+f 1912 1941 159 fails
+1944 173 def main():
+1960 174 print(numbers(1000))
+1963 175 print(captured(["a", "", "bc"], "-"), captured([], "+"))
+1969 176 t = Tree(1, [Tree(2, [Tree(5, [])]), Tree(3, [])])
+1978 177 print(t.walk(), t.deep(5))
+1982 178 print(two_types(True), two_types(False))
+1992 179 print(mixed())
+1995 180 print(sent())
+1997 181 log = []
+1999 182 print(closed(log), log)
+2003 183 print(thrown())
+2006 184 print(result())
+2008 185 make = given_away(3)
+2011 186 print(list(make()), [b for a, b in make()], dict(make()))
+2042 187 print(unused())
+2045 188 print(inside(5))
+2048 189 print(big(12))
+2051 190 print(fails(4))
+f 1945 2053 173 main
+2056 0 
+2060 193 main()
+f 2057 2061 1 <module>
+2065 0 
+g 2396
+g 2400
+g 2403

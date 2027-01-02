@@ -441,117 +441,117 @@ file dynamic_partial_calls.impl.cpp dynamic_partial_calls.py
 34 47 def __init__(self, n):
 36 48 self.n = n
 40 50 def add(self, x, times=1):
-72 51 return self.n + x * times
-f 41 76 50 add
-79 53 def __call__(self, x):
-104 54 return self.n - x
-f 80 106 53 __call__
-109 8 def show(*args, **kwargs):
-120 9 return args, list(kwargs.items())
-f 110 124 8 show
-127 12 def three(a, b=2, *, c=3):
-131 13 return a, b, c
-f 128 132 12 three
-135 68 def recursive(n, again=None):
-139 69 return n if n > 50 else functools.partial(recursive, n + 1)()
-g 167
-168 69 return n if n > 50 else functools.partial(recursive, n + 1)()
-f 136 184 68 recursive
-187 3 """functools.partial: what a call gives its function, by position and by keyword, and the errors of one that takes something else."""
-226 5 import functools
-229 16 p = functools.partial(show, 1, 2, x=1, y=2)
-g 237
-238 16 p = functools.partial(show, 1, 2, x=1, y=2)
-249 17 print(p(), p(3), p(3, z=4), p(x=5), p(9, y=6, w=7), p(*range(3), **{"y": 0}))
-271 18 print(functools.partial(p, 8, y="new", v=1)("last", x="x"))
-285 20 functools.partial(three, 5)(),
-g 292
-293 20 functools.partial(three, 5)(),
-302 21 functools.partial(three, c=1)(4),
-g 309
-310 21 functools.partial(three, c=1)(4),
-319 22 functools.partial(three, b=7)(1, c=8),
-g 326
-327 22 functools.partial(three, b=7)(1, c=8),
-337 19 print(
-343 25 functools.partial(show, *range(12), k=1)(
-g 353
-354 25 functools.partial(show, *range(12), k=1)(
-364 26 *range(9), **{f"n{i}": i for i in range(5)}
-370 25 functools.partial(show, *range(12), k=1)(
-372 26 *range(9), **{f"n{i}": i for i in range(5)}
-373 24 print(
-374 25 functools.partial(show, *range(12), k=1)(
-380 30 functools.partial(int, base=2)("101"),
-387 31 functools.partial(pow, 2)(10),
-g 394
-395 31 functools.partial(pow, 2)(10),
-404 32 functools.partial(max, 3, key=abs)(-5),
-g 412
-413 32 functools.partial(max, 3, key=abs)(-5),
-g 423
-424 32 functools.partial(max, 3, key=abs)(-5),
-431 29 print(
-442 35 (functools.partial(three), (), {}),
-g 449
-450 35 (functools.partial(three), (), {}),
-457 34 for f, args, kwargs in [
-458 35 (functools.partial(three), (), {}),
-459 34 for f, args, kwargs in [
-460 35 (functools.partial(three), (), {}),
-461 34 for f, args, kwargs in [
-462 35 (functools.partial(three), (), {}),
-463 36 (functools.partial(three, 1, 2), (3,), {}),
-g 470
-471 36 (functools.partial(three, 1, 2), (3,), {}),
-479 34 for f, args, kwargs in [
-480 36 (functools.partial(three, 1, 2), (3,), {}),
-481 34 for f, args, kwargs in [
-482 36 (functools.partial(three, 1, 2), (3,), {}),
-483 34 for f, args, kwargs in [
-484 36 (functools.partial(three, 1, 2), (3,), {}),
-485 37 (functools.partial(three, 1), (), {"a": 2}),
-g 492
-493 37 (functools.partial(three, 1), (), {"a": 2}),
-501 34 for f, args, kwargs in [
-502 37 (functools.partial(three, 1), (), {"a": 2}),
-503 34 for f, args, kwargs in [
-504 37 (functools.partial(three, 1), (), {"a": 2}),
+73 51 return self.n + x * times
+f 41 77 50 add
+80 53 def __call__(self, x):
+106 54 return self.n - x
+f 81 108 53 __call__
+111 8 def show(*args, **kwargs):
+123 9 return args, list(kwargs.items())
+f 112 127 8 show
+130 12 def three(a, b=2, *, c=3):
+134 13 return a, b, c
+f 131 135 12 three
+138 68 def recursive(n, again=None):
+143 69 return n if n > 50 else functools.partial(recursive, n + 1)()
+g 171
+172 69 return n if n > 50 else functools.partial(recursive, n + 1)()
+f 139 188 68 recursive
+191 3 """functools.partial: what a call gives its function, by position and by keyword, and the errors of one that takes something else."""
+231 5 import functools
+234 16 p = functools.partial(show, 1, 2, x=1, y=2)
+g 242
+243 16 p = functools.partial(show, 1, 2, x=1, y=2)
+254 17 print(p(), p(3), p(3, z=4), p(x=5), p(9, y=6, w=7), p(*range(3), **{"y": 0}))
+276 18 print(functools.partial(p, 8, y="new", v=1)("last", x="x"))
+290 20 functools.partial(three, 5)(),
+g 297
+298 20 functools.partial(three, 5)(),
+307 21 functools.partial(three, c=1)(4),
+g 314
+315 21 functools.partial(three, c=1)(4),
+324 22 functools.partial(three, b=7)(1, c=8),
+g 331
+332 22 functools.partial(three, b=7)(1, c=8),
+342 19 print(
+348 25 functools.partial(show, *range(12), k=1)(
+g 358
+359 25 functools.partial(show, *range(12), k=1)(
+369 26 *range(9), **{f"n{i}": i for i in range(5)}
+375 25 functools.partial(show, *range(12), k=1)(
+377 26 *range(9), **{f"n{i}": i for i in range(5)}
+378 24 print(
+379 25 functools.partial(show, *range(12), k=1)(
+385 30 functools.partial(int, base=2)("101"),
+392 31 functools.partial(pow, 2)(10),
+g 399
+400 31 functools.partial(pow, 2)(10),
+409 32 functools.partial(max, 3, key=abs)(-5),
+g 417
+418 32 functools.partial(max, 3, key=abs)(-5),
+g 428
+429 32 functools.partial(max, 3, key=abs)(-5),
+436 29 print(
+447 35 (functools.partial(three), (), {}),
+g 454
+455 35 (functools.partial(three), (), {}),
+462 34 for f, args, kwargs in [
+463 35 (functools.partial(three), (), {}),
+464 34 for f, args, kwargs in [
+465 35 (functools.partial(three), (), {}),
+466 34 for f, args, kwargs in [
+467 35 (functools.partial(three), (), {}),
+468 36 (functools.partial(three, 1, 2), (3,), {}),
+g 475
+476 36 (functools.partial(three, 1, 2), (3,), {}),
+484 34 for f, args, kwargs in [
+485 36 (functools.partial(three, 1, 2), (3,), {}),
+486 34 for f, args, kwargs in [
+487 36 (functools.partial(three, 1, 2), (3,), {}),
+488 34 for f, args, kwargs in [
+489 36 (functools.partial(three, 1, 2), (3,), {}),
+490 37 (functools.partial(three, 1), (), {"a": 2}),
+g 497
+498 37 (functools.partial(three, 1), (), {"a": 2}),
 506 34 for f, args, kwargs in [
 507 37 (functools.partial(three, 1), (), {"a": 2}),
-508 38 (functools.partial(three, 1), (), {"d": 2}),
-g 515
-516 38 (functools.partial(three, 1), (), {"d": 2}),
-524 34 for f, args, kwargs in [
-525 38 (functools.partial(three, 1), (), {"d": 2}),
-526 34 for f, args, kwargs in [
-527 38 (functools.partial(three, 1), (), {"d": 2}),
+508 34 for f, args, kwargs in [
+509 37 (functools.partial(three, 1), (), {"a": 2}),
+511 34 for f, args, kwargs in [
+512 37 (functools.partial(three, 1), (), {"a": 2}),
+513 38 (functools.partial(three, 1), (), {"d": 2}),
+g 520
+521 38 (functools.partial(three, 1), (), {"d": 2}),
 529 34 for f, args, kwargs in [
 530 38 (functools.partial(three, 1), (), {"d": 2}),
 531 34 for f, args, kwargs in [
-545 40 try:
-547 41 print(f(*args, **kwargs))
-l 546 554
-556 43 print(e)
-l 555 558
-562 57 a = Adder(10)
-571 59 functools.partial(a.add, times=3)(2),
-578 60 functools.partial(a)(1),
-584 61 functools.partial(Adder, 5)().n,
-591 58 print(
-593 63 q = functools.partial(show)
-g 601
-602 63 q = functools.partial(show)
-610 64 q.keywords["added"] = 1
-613 65 print(q(2), q.args, q.keywords, list(map(functools.partial(three, 0), [1, 2])))
-g 624
-625 65 print(q(2), q.args, q.keywords, list(map(functools.partial(three, 0), [1, 2])))
-655 72 print(recursive(0))
-f 188 658 1 <module>
-662 3 """functools.partial: what a call gives its function, by position and by keyword, and the errors of one that takes something else."""
-g 706
-707 3 """functools.partial: what a call gives its function, by position and by keyword, and the errors of one that takes something else."""
-g 709
-710 3 """functools.partial: what a call gives its function, by position and by keyword, and the errors of one that takes something else."""
-g 713
-714 3 """functools.partial: what a call gives its function, by position and by keyword, and the errors of one that takes something else."""
+532 38 (functools.partial(three, 1), (), {"d": 2}),
+534 34 for f, args, kwargs in [
+535 38 (functools.partial(three, 1), (), {"d": 2}),
+536 34 for f, args, kwargs in [
+550 40 try:
+552 41 print(f(*args, **kwargs))
+l 551 559
+561 43 print(e)
+l 560 563
+567 57 a = Adder(10)
+576 59 functools.partial(a.add, times=3)(2),
+583 60 functools.partial(a)(1),
+589 61 functools.partial(Adder, 5)().n,
+596 58 print(
+598 63 q = functools.partial(show)
+g 606
+607 63 q = functools.partial(show)
+615 64 q.keywords["added"] = 1
+618 65 print(q(2), q.args, q.keywords, list(map(functools.partial(three, 0), [1, 2])))
+g 629
+630 65 print(q(2), q.args, q.keywords, list(map(functools.partial(three, 0), [1, 2])))
+660 72 print(recursive(0))
+f 192 663 1 <module>
+667 3 """functools.partial: what a call gives its function, by position and by keyword, and the errors of one that takes something else."""
+g 711
+712 3 """functools.partial: what a call gives its function, by position and by keyword, and the errors of one that takes something else."""
+g 714
+715 3 """functools.partial: what a call gives its function, by position and by keyword, and the errors of one that takes something else."""
+g 718
+719 3 """functools.partial: what a call gives its function, by position and by keyword, and the errors of one that takes something else."""

@@ -38,6 +38,7 @@ SNK_SMALL str Two::repr_()
 {
     SNK_DEF("__repr__", 41, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L41: Two
 
@@ -62,6 +63,7 @@ SNK_SMALL bool Odd::eq_(Any other)
     static constexpr py::Function fn_{"__eq__", snk_file_, 45};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(other);
     // L46: return other == 2
     bool tmp_1 = py::dyn::eq(other, py::box(Int(2)));  SNK_DROP(other); SNK_CHECK_GC(46);
@@ -128,8 +130,9 @@ bool raising::next(Int& out)
 // L13: def pairs(a, b):
 SNK_SMALL Any pairs(Any a, Any b)
 {
-    SNK_DEF("pairs", 13, Any);  SNK_ROOTS(a, b, (Any) tmp_1);
+    SNK_DEF("pairs", 13, Any);
 
+    const py::call_level level_;  SNK_ROOTS(a, b, (Any) tmp_1);
     // L14: return list(zip(a, b))
     Any tmp_1 = py::dyn::zip_of(a, b);  SNK_KEEP(tmp_1); SNK_CHECK(14);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});
@@ -142,6 +145,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     dynamic_zip_pairs::xs = py::stored_global<Any>(py::dyn::unbound());

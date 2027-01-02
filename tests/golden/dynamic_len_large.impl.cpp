@@ -45,6 +45,7 @@ SNK_SMALL Int C::snk_u_ZuZulen_Zu()
     static constexpr py::Function fn_{"__len__", snk_file_, 10};
     SNK_FRAME(Int);
     SNK_ENTER();
+    const py::call_level level_;
     // L11: return self.n
     Int tmp_1 = py::dyn::to_int(this->n);  SNK_CHECK(11);
     return tmp_1;
@@ -61,6 +62,7 @@ Any f(Any n)
 {
     SNK_DEF("f", 17, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(n, result, (Any) tmp_2);
     SNK_TRY {

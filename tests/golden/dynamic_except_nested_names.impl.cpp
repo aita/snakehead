@@ -30,6 +30,7 @@ void two()
 {
     SNK_DEF("two", 3, void);
 
+    const py::call_level level_;
     Any e = py::dyn::unbound();
     e = py::box(Int(1));  SNK_GC_WITH(e);
             SNK_ROOTS(e,
@@ -126,6 +127,7 @@ void nested(Int k)
 {
     SNK_DEF("nested", 25, void);
 
+    const py::call_level level_;
     Any e = py::dyn::unbound();
     e = py::box(k);  SNK_GC_WITH(k, e);  SNK_ROOTS(k, e, (Any) tmp_2);
     SNK_TRY {
@@ -180,6 +182,7 @@ SNK_SMALL list<bool> asked(Any x)
 {
     SNK_DEF("asked", 44, list<bool>);
 
+    const py::call_level level_;
     // L45: return [isinstance(x, tuple)]
     bool tmp_1 = py::dyn::is_tuple_value(x);  SNK_CHECK(45);
     return list<bool>{tmp_1};
@@ -189,10 +192,11 @@ SNK_SMALL list<bool> asked(Any x)
 void main()
 {
     SNK_DEF("main", 46, void);
-    SNK_ROOTS((::snk::_dyn_collections::OrderedDict*) ordereddict_1, (Any) tmp_1,
-            (::snk::_dyn_collections::defaultdict*) defaultdict_1, (py::shadow::ErasedWide) held,
-            (::snk::_dyn_collections::DictBase*) x);
 
+    const py::call_level level_;
+            SNK_ROOTS((::snk::_dyn_collections::OrderedDict*) ordereddict_1, (Any) tmp_1,
+                    (::snk::_dyn_collections::defaultdict*) defaultdict_1,
+                    (py::shadow::ErasedWide) held, (::snk::_dyn_collections::DictBase*) x);
     // L47: for x in [collections.OrderedDict(), collections.defaultdict(int)]:
     //          print(asked(x))
     ::snk::_dyn_collections::OrderedDict* ordereddict_1 =

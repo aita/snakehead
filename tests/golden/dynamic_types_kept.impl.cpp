@@ -256,6 +256,7 @@ std::variant<double, Int> total(Any row)
 {
     SNK_DEF("total", 20, std::variant<double, Int>);
 
+    const py::call_level level_;
     std::variant<double, Int> n = std::variant<double, Int>{std::in_place_index<1>, 0};
     Any v;  SNK_ROOTS(row, n, v, (py::dyn::Loop) loop_1);
     // L22: for v in row:
@@ -324,6 +325,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};

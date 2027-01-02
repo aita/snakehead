@@ -52,6 +52,7 @@ SNK_SMALL bool Num::snk_u_ZuZugt_Zu(Any other)
     static constexpr py::Function fn_{"__gt__", snk_file_, 10};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     // L11: return self.n > (other.n if isinstance(other, Num) else other)
     Any snk_u = this->n;
     Any value_1;  SNK_ROOTS(other, snk_u);
@@ -92,6 +93,7 @@ SNK_SMALL bool Num::snk_u_ZuZult_Zu(Any other)
     static constexpr py::Function fn_{"__lt__", snk_file_, 13};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L14: return self.n < (other.n if isinstance(other, Num) else other)
     Any snk_u = this->n;
@@ -133,6 +135,7 @@ SNK_SMALL bool Num::eq_(Any other)
     static constexpr py::Function fn_{"__eq__", snk_file_, 16};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L17: return self.n == (other.n if isinstance(other, Num) else other)
     Any snk_u = this->n;
@@ -195,6 +198,7 @@ SNK_SMALL Num* Num::operator+(Any other)
     static constexpr py::Function fn_{"__add__", snk_file_, 19};
     SNK_FRAME(Num*);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L20: return Num(self.n + (other.n if isinstance(other, Num) else other))
     Any snk_u = this->n;
@@ -234,7 +238,8 @@ SNK_SMALL Num* Num::snk_u_ZuZuradd_Zu(Any other)
     }
     static constexpr py::Function fn_{"__radd__", snk_file_, 22};
     SNK_FRAME(Num*);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L23: return Num(self.n + other)
     Any tmp_1 = py::dyn::add(this->n, other);  SNK_CHECK(23); SNK_GC_WITH(tmp_1);
     return py::init(py::make<Num>(), tmp_1);
@@ -278,6 +283,7 @@ SNK_SMALL Num* Num::snk_u_ZuZufloordiv_Zu(Any other)
     static constexpr py::Function fn_{"__floordiv__", snk_file_, 25};
     SNK_FRAME(Num*);
     SNK_ENTER();
+    const py::call_level level_;
     // L26: return Num(self.n // (other.n if isinstance(other, Num) else other))
     Any snk_u = this->n;
     Any value_1;  SNK_ROOTS(other, snk_u);
@@ -339,6 +345,7 @@ SNK_SMALL Num* Num::operator*(Any other)
     static constexpr py::Function fn_{"__mul__", snk_file_, 28};
     SNK_FRAME(Num*);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L29: return Num(self.n * (other.n if isinstance(other, Num) else other))
     Any snk_u = this->n;
@@ -378,7 +385,8 @@ SNK_SMALL Num* Num::snk_u_ZuZurmul_Zu(Any other)
     }
     static constexpr py::Function fn_{"__rmul__", snk_file_, 31};
     SNK_FRAME(Num*);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L32: return Num(self.n * other)
     Any tmp_1 = py::dyn::mul(this->n, other);  SNK_CHECK(32); SNK_GC_WITH(tmp_1);
     return py::init(py::make<Num>(), tmp_1);

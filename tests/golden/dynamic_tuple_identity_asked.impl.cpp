@@ -39,6 +39,7 @@ SNK_SMALL bool same(Any a, Any b)
 {
     SNK_DEF("same", 11, bool);
 
+    const py::call_level level_;
     // L12: return a is b
     bool tmp_1 = py::dyn::is_same(a, b);  SNK_CHECK_GC(12);
     return tmp_1;
@@ -48,9 +49,11 @@ SNK_SMALL bool same(Any a, Any b)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_7, (list<Any>) comp, (Int) count22_37, (Any) counted22_37,
-            (py::dyn::Loop) loop_1, (Int) i, (Any) t, (Any) held22_2, (Any) tmp_12);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_7, (list<Any>) comp, (Int) count22_37,
+                    (Any) counted22_37, (py::dyn::Loop) loop_1, (Int) i, (Any) t, (Any) held22_2,
+                    (Any) tmp_12);
     ::snk::json::snk_h_init();  SNK_CHECK(4);
     dynamic_tuple_identity_asked::held = py::stored_global<Any>(py::dyn::unbound());
     dynamic_tuple_identity_asked::p = py::stored_global<Any>(py::dyn::unbound());

@@ -43,6 +43,7 @@ void show(Any f, tuple_of<Any> _dyn_args)
 {
     SNK_DEF("show", 11, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_errno_1{"errno"};
 
     Any args = py::box(_dyn_args);  SNK_GC_WITH(f, _dyn_args, args);
@@ -92,6 +93,7 @@ void echo(::snk::socket::socket* conn)
 {
     SNK_DEF("echo", 21, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_write_1{"write"};
     static constinit const py::dyn::Site site_strip_1{"strip"};
     static constinit const py::dyn::Site site_write_2{"write"};
@@ -129,6 +131,7 @@ void serve_closure_0::operator()()
 {
     SNK_DEF("serve", 40, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
             SNK_ROOTS((py::shadow::ErasedWide) held, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
@@ -159,6 +162,7 @@ void tcp(Any family, str host)
 {
     SNK_DEF("tcp", 30, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"name"};
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_write_1{"write"};
@@ -399,6 +403,7 @@ void udp(Any family, str host)
 {
     SNK_DEF("udp", 89, void);
 
+    const py::call_level level_;
     py::stack<::snk::socket::socket> socket_obj;
     static constinit const py::dyn::Site site_recv_1{"recv"};
     static constinit const py::dyn::Site site_recvfrom_1{"recvfrom"};
@@ -474,6 +479,7 @@ void unix()
 {
     SNK_DEF("unix", 110, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_bind_1{"bind"};
     static constinit const py::dyn::Site site_recv_1{"recv"};
     py::stack<::snk::socket::socket> socket_obj;
@@ -675,6 +681,7 @@ void bad()
 {
     SNK_DEF("bad", 164, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_bind_1{"bind"};
     static constinit const py::dyn::Site site_bind_2{"bind"};
     static constinit const py::dyn::Site site_bind_3{"bind"};
@@ -944,6 +951,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"name"};
             SNK_ROOTS((::snk::socket::socket*) socket_1, (::snk::socket::socket*) _dyn_as_199_43,
                     (::snk::socket::socket*) probe_1, (list<Any>) getaddrinfo_1, (list<Any>) comp,

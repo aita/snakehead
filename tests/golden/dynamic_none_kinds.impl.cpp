@@ -55,6 +55,7 @@ void A::init_(Optional<dict<str, Int>> m, Optional<Int> al, Optional<str> a, Any
 {
     SNK_DEF("__init__", 23, void);
 
+    const py::call_level level_;
     // L32: self.m = {} if m is None else m
     Any value_1;  SNK_ROOTS(this, m, al, a, o, u, t, value_1);
     if (m == none) {
@@ -82,6 +83,7 @@ SNK_SMALL A* A::add(Optional<str> k, dict<str, Int> more)
 {
     SNK_DEF("add", 41, A*);
 
+    const py::call_level level_;
     if (k == none) {
         return this;
     }
@@ -205,6 +207,7 @@ Any first(Any xs, std::variant<double, Int, std::monostate> default_)
 {
     SNK_DEF("first", 48, Any);
 
+    const py::call_level level_;
     Any x;  SNK_ROOTS(xs, default_, x, (py::dyn::Loop) loop_1);
     // L49: for x in xs:
     //          return x
@@ -221,6 +224,7 @@ list<Int> rec(Int n, Optional<list<Int>> acc)
 {
     SNK_DEF_RECURSIVE("rec", 73, list<Int>);
 
+    const py::call_level level_;
     if (acc == none) {
         acc = Optional<list<Int>>{py::some, list<Int>::to_fill()};
     }
@@ -269,6 +273,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_none_kinds::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_none_kinds::snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu = false;

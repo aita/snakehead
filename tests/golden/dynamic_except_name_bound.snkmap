@@ -2029,157 +2029,157 @@ file dynamic_except_name_bound.cppm dynamic_except_name_bound.py
 50 60 g = lambda: e
 file dynamic_except_name_bound.impl.cpp dynamic_except_name_bound.py
 28 3 def f(xs):
-32 4 e = 0
-43 5 for x in xs:
-45 6 try:
-47 7 e += int(x)
-l 46 51
-52 9 print("bad", e, type(e).__name__)
-58 10 e = -1
-l 54 59
-60 9 print("bad", e, type(e).__name__)
-l 60 61
-l 52 62
-63 12 print("type", t)
-l 63 64
-68 13 return e
-f 29 70 3 f
-73 31 def g(e):
-79 32 try:
-81 33 return e / 0
-l 80 85
-88 35 return str(e)
-l 86 91
-92 32 try:
-f 74 95 31 g
-98 41 def broken():
-104 42 e = 1
-106 43 for i in range(3):
-109 44 try:
-110 45 if i: raise ValueError(i)
-l 110 114
-115 46 except ValueError as e:
-117 47 if i == 1: continue
-121 48 break
-l 116 122
-123 46 except ValueError as e:
-l 123 124
-l 115 129
-130 44 try:
-135 49 try:
-137 50 return e
-l 136 140
-143 52 return str(z)
-l 141 146
-147 49 try:
-f 99 150 41 broken
-152 60 g = lambda: e
-f 153 159 60 <lambda>
-162 56 def outer():
-168 57 try:
-173 58 raise ValueError("a")
-l 172 174
-175 60 g = lambda: e
-180 61 print(g())
-l 177 182
-183 60 g = lambda: e
-l 183 184
-l 175 185
-186 62 try:
-187 63 g()
-l 187 188
-190 65 print(z)
-l 189 192
-193 66 e = 5
-195 67 print(g())
-f 163 197 56 outer
-200 69 def two():
-204 70 e = 1
-226 71 with open("/dev/null") as f:
-238 72 while True:
-240 73 try:
-242 74 raise ValueError("b")
-l 241 243
-244 76 try:
-248 77 raise KeyError("c") from e
-l 247 254
-255 79 print(repr(e))
-l 257 260
-l 261 262
-l 255 263
-264 80 try:
-266 81 print(e)
-l 265 268
-270 83 print(z)
+33 4 e = 0
+44 5 for x in xs:
+46 6 try:
+48 7 e += int(x)
+l 47 52
+53 9 print("bad", e, type(e).__name__)
+59 10 e = -1
+l 55 60
+61 9 print("bad", e, type(e).__name__)
+l 61 62
+l 53 63
+64 12 print("type", t)
+l 64 65
+69 13 return e
+f 29 71 3 f
+74 31 def g(e):
+80 32 try:
+82 33 return e / 0
+l 81 86
+89 35 return str(e)
+l 87 92
+93 32 try:
+f 75 96 31 g
+99 41 def broken():
+106 42 e = 1
+108 43 for i in range(3):
+111 44 try:
+112 45 if i: raise ValueError(i)
+l 112 116
+117 46 except ValueError as e:
+119 47 if i == 1: continue
+123 48 break
+l 118 124
+125 46 except ValueError as e:
+l 125 126
+l 117 131
+132 44 try:
+137 49 try:
+139 50 return e
+l 138 142
+145 52 return str(z)
+l 143 148
+149 49 try:
+f 100 152 41 broken
+154 60 g = lambda: e
+f 155 161 60 <lambda>
+164 56 def outer():
+171 57 try:
+176 58 raise ValueError("a")
+l 175 177
+178 60 g = lambda: e
+183 61 print(g())
+l 180 185
+186 60 g = lambda: e
+l 186 187
+l 178 188
+189 62 try:
+190 63 g()
+l 190 191
+193 65 print(z)
+l 192 195
+196 66 e = 5
+198 67 print(g())
+f 165 200 56 outer
+203 69 def two():
+208 70 e = 1
+230 71 with open("/dev/null") as f:
+242 72 while True:
+244 73 try:
+246 74 raise ValueError("b")
+l 245 247
+248 76 try:
+252 77 raise KeyError("c") from e
+l 251 258
+259 79 print(repr(e))
+l 261 264
+l 265 266
+l 259 267
+268 80 try:
+270 81 print(e)
 l 269 272
-273 84 break
-l 246 274
-275 76 try:
-l 275 276
-l 244 279
-280 73 try:
-l 236 283
-284 85 try:
-286 86 print(e)
-l 285 288
-290 88 print(z)
+274 83 print(z)
+l 273 276
+277 84 break
+l 250 278
+279 76 try:
+l 279 280
+l 248 283
+284 73 try:
+l 240 287
+288 85 try:
+290 86 print(e)
 l 289 292
-f 201 293 69 two
-296 3 def f(xs):
-302 0 
-314 16 print(f(["1", "2", None]))
-318 17 try:
-320 18 print(f(["1", "x"]))
-l 319 324
-326 20 print(z)
-l 325 328
-329 21 for e in [1, 2]:
-339 22 print(e)
-343 23 try:
-345 24 {}["k"]
-l 344 347
-348 26 print(repr(e), e.args)
-l 351 358
-l 359 361
-l 348 362
-363 27 e = [3]
-367 28 print(e)
-371 38 print(g(1))
-374 53 print(broken())
-376 68 outer()
-377 89 two()
-379 92 try:
-381 93 x = 1 / 0
-l 380 385
-386 95 msg = err
-394 96 err = "again"
-l 390 397
-398 95 msg = err
-l 398 400
-l 386 401
-403 97 print(repr(msg))
-408 98 try:
-410 99 err
-l 409 413
-415 101 print(z)
-l 414 417
-418 102 for i in range(3):
-422 103 try:
-425 104 if i == 1:
-428 105 raise KeyError(i)
-432 106 val = i
-l 423 435
-436 108 print("k", val)
-443 109 if i > 5: break
-l 439 448
-449 108 print("k", val)
-l 449 451
-l 436 454
-455 103 try:
-457 110 try:
-459 111 print("val", val)
-l 458 463
-465 113 print(z)
-l 464 467
-f 297 469 1 <module>
-473 3 def f(xs):
+294 88 print(z)
+l 293 296
+f 204 297 69 two
+300 3 def f(xs):
+307 0 
+319 16 print(f(["1", "2", None]))
+323 17 try:
+325 18 print(f(["1", "x"]))
+l 324 329
+331 20 print(z)
+l 330 333
+334 21 for e in [1, 2]:
+344 22 print(e)
+348 23 try:
+350 24 {}["k"]
+l 349 352
+353 26 print(repr(e), e.args)
+l 356 363
+l 364 366
+l 353 367
+368 27 e = [3]
+372 28 print(e)
+376 38 print(g(1))
+379 53 print(broken())
+381 68 outer()
+382 89 two()
+384 92 try:
+386 93 x = 1 / 0
+l 385 390
+391 95 msg = err
+399 96 err = "again"
+l 395 402
+403 95 msg = err
+l 403 405
+l 391 406
+408 97 print(repr(msg))
+413 98 try:
+415 99 err
+l 414 418
+420 101 print(z)
+l 419 422
+423 102 for i in range(3):
+427 103 try:
+430 104 if i == 1:
+433 105 raise KeyError(i)
+437 106 val = i
+l 428 440
+441 108 print("k", val)
+448 109 if i > 5: break
+l 444 453
+454 108 print("k", val)
+l 454 456
+l 441 459
+460 103 try:
+462 110 try:
+464 111 print("val", val)
+l 463 468
+470 113 print(z)
+l 469 472
+f 301 474 1 <module>
+478 3 def f(xs):

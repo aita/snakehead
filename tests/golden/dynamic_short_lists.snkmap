@@ -728,192 +728,192 @@ file dynamic_short_lists.impl.cpp dynamic_short_lists.py
 50 20 raise AttributeError("no")
 f 46 51 19 q
 54 24 def __getattr__(self, n):
-73 25 if n == "z":
-75 26 return "zz"
-78 27 raise AttributeError(n)
-f 55 79 24 __getattr__
-88 101 def __init__(self, v, l):
-90 102 self.v = v
-91 103 self.l = l
-95 105 def __bool__(self):
-102 106 if self.l is not None:
-104 107 self.l.append(self.v)
-106 108 self.v += 1
-109 109 return self.v < 5
-f 96 110 105 __bool__
-113 126 def __bool__(self):
-118 127 raise KeyError("k")
-f 114 119 126 __bool__
-122 137 def __init__(self, l):
-124 138 self.l = l
-128 140 def __hash__(self):
-132 141 self.l.clear()
-134 142 return 4
-f 129 135 140 __hash__
-138 42 def look(o):
-181 44 getattr(o, "x", 0),
-183 45 getattr(o, "c", 0),
-185 46 getattr(o, "q", 0),
-187 47 getattr(o, "z", 0),
-189 48 getattr(o, "args", 0),
-191 49 getattr(o, "a", 0),
-193 50 getattr(o, "name", 0),
-195 51 getattr(o, "real", 0),
-197 52 getattr(o, "_fields", 0),
-199 53 getattr(o, "errno", 0),
-201 43 out = [
-202 44 getattr(o, "x", 0),
-203 45 getattr(o, "c", 0),
-204 46 getattr(o, "q", 0),
-205 47 getattr(o, "z", 0),
-206 48 getattr(o, "args", 0),
-207 49 getattr(o, "a", 0),
-208 50 getattr(o, "name", 0),
-209 51 getattr(o, "real", 0),
-210 52 getattr(o, "_fields", 0),
-211 53 getattr(o, "errno", 0),
-230 57 hasattr(o, "x"),
-231 58 hasattr(o, "q"),
-232 59 hasattr(o, "z"),
-233 60 hasattr(o, "m"),
-234 61 hasattr(o, "args"),
-235 62 hasattr(o, "add_note"),
-237 63 hasattr(o, "count"),
-238 64 hasattr(o, "real"),
-239 65 hasattr(o, "_fields"),
-241 66 hasattr(o, "append"),
-243 67 hasattr(o, "value"),
-244 68 hasattr(o, "mro"),
-246 55 out.append(
-247 57 hasattr(o, "x"),
-248 58 hasattr(o, "q"),
-249 59 hasattr(o, "z"),
-250 60 hasattr(o, "m"),
-251 61 hasattr(o, "args"),
-252 62 hasattr(o, "add_note"),
-253 63 hasattr(o, "count"),
-254 64 hasattr(o, "real"),
-255 65 hasattr(o, "_fields"),
-256 66 hasattr(o, "append"),
-257 67 hasattr(o, "value"),
-258 68 hasattr(o, "mro"),
-261 71 return out
-f 139 262 42 look
-265 6 import enum
-269 0 
-274 10 c = 7
-276 34 class N(NamedTuple):
-281 38 class C(enum.Enum):
-324 39 R = 1
-335 74 p = P(1)
-336 75 q = P(2)
-337 76 q.z = 5
-338 77 for r in (1, 2):
-359 78 for o in (
-371 88 [1],
-372 78 for o in (
-373 90 {},
-374 78 for o in (
-g 380
-381 78 for o in (
-385 88 [1],
-386 90 {},
-387 78 for o in (
-391 93 print(look(o) if o is not look else look(o)[1:])
-g 399
-400 93 print(look(o) if o is not look else look(o)[1:])
-421 94 q.x = 9
-423 95 print(look(p))
-426 96 p.x = 3
-428 97 print(look(p), look(q))
-434 112 l = []
-436 113 l.append(B(0, l))
-439 114 print(all(l), len(l))
-460 116 any([0, "", None, [], False, 0.0]),
-473 117 any([0, 1]),
-483 120 all((1, "a", [])),
-495 121 all([1, 2.5, True]),
-507 115 print(
-509 130 try:
-511 131 any([0, R()])
-l 510 524
-525 133 print("raised", e)
-l 525 526
-528 145 l2 = [1, 2, 3, 4]
-533 146 l2.append(H(l2))
-535 147 l2.append(9)
-538 148 print(len(set(l2)), l2)
-546 149 try:
-547 150 set([1, [2]])
-l 547 550
-552 152 print(e)
-l 551 554
-555 153 for n in (0, 1, 4, 5, 6, 13, 30, 200):
-577 155 list(set([i * 37 % 101 for i in range(n)])),
-604 156 list(frozenset(tuple([str(i * 7 % 10) for i in range(n)])))
-633 157 == list(set([str(i * 7 % 10) for i in range(n)])),
-664 156 list(frozenset(tuple([str(i * 7 % 10) for i in range(n)])))
-665 157 == list(set([str(i * 7 % 10) for i in range(n)])),
-666 154 print(
-667 155 list(set([i * 37 % 101 for i in range(n)])),
-668 156 list(frozenset(tuple([str(i * 7 % 10) for i in range(n)])))
-675 160 set([1, 1.0, True, 2**70, 2**70, -1, -2, "a", "a", (1, 2), (1, 2), None])
-690 161 == {1, 2**70, -1, -2, "a", (1, 2), None}
-699 160 set([1, 1.0, True, 2**70, 2**70, -1, -2, "a", "a", (1, 2), (1, 2), None])
-700 161 == {1, 2**70, -1, -2, "a", (1, 2), None}
-701 159 print(
-702 160 set([1, 1.0, True, 2**70, 2**70, -1, -2, "a", "a", (1, 2), (1, 2), None])
-713 164 sorted([3, 1, 2]),
-714 165 sorted([3, 1, 2], reverse=True),
-715 166 sorted([3, True, 1, 0]),
-718 167 sorted([2**70, 1, -5]),
-725 168 sorted((5, 5, -1, 2**62)),
-730 169 sorted([]),
-732 170 sorted([2, 1.5]),
-735 171 sorted(range(20, 0, -1)),
-738 163 print(
-740 173 l3 = [4, -2, 9]
-741 174 l3.sort()
-742 175 print(l3)
-743 176 l3.sort(reverse=True)
-744 177 print(l3)
-746 178 print(bytes([1, 2, 255]), bytearray([]), bytes(range(40)))
-757 179 for bad in ([256], [-1], ["a"], [1, 2**80]):
-771 180 try:
-773 181 bytes(bad)
-l 772 775
-777 183 print(type(e).__name__, e)
-l 776 780
-783 184 xs = [3, 1, 3]
-785 185 print({k: 1 for k in xs}, {k: str(k) for k in "abca"}, dict())
-801 186 for n in range(12):
-806 187 ys = [(i * 13 - 20) * (1 if i % 2 else 8) for i in range(n)]
-820 188 print(list(set(ys)), list(frozenset(ys + ys)), sum(ys), hex(n * 77 - 300), oct(n), bin(-n))
-843 189 print(list(set([y % 4 for y in ys])), all(ys), any(ys), tuple(ys) == tuple(list(ys)))
-880 190 print(sum([2**60, 2**61, 2**62, 2**62, 5]), sum([True, 2]), sum([1, 2.5]), hex(2**70), hex(True), bin(-(2**62)))
-905 191 print([hex(v) + bin(v) + oct(v) for v in (0, 1, -1, 7, 8, 255, -256, 2**61, -(2**61), 2**63, -(2**64))])
-924 192 print([bytes(list(range(n)))[-3:] for n in (0, 1, 64, 65, 200)], bytes([True, 2]))
-943 193 print({k: v for k, v in [(1, 2), (1.0, 3), ("a", 4), ((1, 2), 5), (None, 6)]}, {i % 7: i for i in range(100)})
-963 194 try:
-965 195 print({k: 1 for k in [[1]]})
-l 964 975
-977 197 print(e)
-l 976 979
-f 266 980 1 <module>
-984 6 import enum
-g 1095
-1096 6 import enum
-g 1099
-1100 6 import enum
-g 1121
-1122 6 import enum
-g 1205
-1206 6 import enum
-g 1214
-1215 6 import enum
-g 1233
-1234 6 import enum
-g 1260
-1261 6 import enum
-g 1268
-1269 6 import enum
+74 25 if n == "z":
+76 26 return "zz"
+79 27 raise AttributeError(n)
+f 55 80 24 __getattr__
+89 101 def __init__(self, v, l):
+91 102 self.v = v
+92 103 self.l = l
+96 105 def __bool__(self):
+104 106 if self.l is not None:
+106 107 self.l.append(self.v)
+108 108 self.v += 1
+111 109 return self.v < 5
+f 97 112 105 __bool__
+115 126 def __bool__(self):
+120 127 raise KeyError("k")
+f 116 121 126 __bool__
+124 137 def __init__(self, l):
+126 138 self.l = l
+130 140 def __hash__(self):
+135 141 self.l.clear()
+137 142 return 4
+f 131 138 140 __hash__
+141 42 def look(o):
+185 44 getattr(o, "x", 0),
+187 45 getattr(o, "c", 0),
+189 46 getattr(o, "q", 0),
+191 47 getattr(o, "z", 0),
+193 48 getattr(o, "args", 0),
+195 49 getattr(o, "a", 0),
+197 50 getattr(o, "name", 0),
+199 51 getattr(o, "real", 0),
+201 52 getattr(o, "_fields", 0),
+203 53 getattr(o, "errno", 0),
+205 43 out = [
+206 44 getattr(o, "x", 0),
+207 45 getattr(o, "c", 0),
+208 46 getattr(o, "q", 0),
+209 47 getattr(o, "z", 0),
+210 48 getattr(o, "args", 0),
+211 49 getattr(o, "a", 0),
+212 50 getattr(o, "name", 0),
+213 51 getattr(o, "real", 0),
+214 52 getattr(o, "_fields", 0),
+215 53 getattr(o, "errno", 0),
+234 57 hasattr(o, "x"),
+235 58 hasattr(o, "q"),
+236 59 hasattr(o, "z"),
+237 60 hasattr(o, "m"),
+238 61 hasattr(o, "args"),
+239 62 hasattr(o, "add_note"),
+241 63 hasattr(o, "count"),
+242 64 hasattr(o, "real"),
+243 65 hasattr(o, "_fields"),
+245 66 hasattr(o, "append"),
+247 67 hasattr(o, "value"),
+248 68 hasattr(o, "mro"),
+250 55 out.append(
+251 57 hasattr(o, "x"),
+252 58 hasattr(o, "q"),
+253 59 hasattr(o, "z"),
+254 60 hasattr(o, "m"),
+255 61 hasattr(o, "args"),
+256 62 hasattr(o, "add_note"),
+257 63 hasattr(o, "count"),
+258 64 hasattr(o, "real"),
+259 65 hasattr(o, "_fields"),
+260 66 hasattr(o, "append"),
+261 67 hasattr(o, "value"),
+262 68 hasattr(o, "mro"),
+265 71 return out
+f 142 266 42 look
+269 6 import enum
+274 0 
+279 10 c = 7
+281 34 class N(NamedTuple):
+286 38 class C(enum.Enum):
+329 39 R = 1
+340 74 p = P(1)
+341 75 q = P(2)
+342 76 q.z = 5
+343 77 for r in (1, 2):
+364 78 for o in (
+376 88 [1],
+377 78 for o in (
+378 90 {},
+379 78 for o in (
+g 385
+386 78 for o in (
+390 88 [1],
+391 90 {},
+392 78 for o in (
+396 93 print(look(o) if o is not look else look(o)[1:])
+g 404
+405 93 print(look(o) if o is not look else look(o)[1:])
+426 94 q.x = 9
+428 95 print(look(p))
+431 96 p.x = 3
+433 97 print(look(p), look(q))
+439 112 l = []
+441 113 l.append(B(0, l))
+444 114 print(all(l), len(l))
+465 116 any([0, "", None, [], False, 0.0]),
+478 117 any([0, 1]),
+488 120 all((1, "a", [])),
+500 121 all([1, 2.5, True]),
+512 115 print(
+514 130 try:
+516 131 any([0, R()])
+l 515 529
+530 133 print("raised", e)
+l 530 531
+533 145 l2 = [1, 2, 3, 4]
+538 146 l2.append(H(l2))
+540 147 l2.append(9)
+543 148 print(len(set(l2)), l2)
+551 149 try:
+552 150 set([1, [2]])
+l 552 555
+557 152 print(e)
+l 556 559
+560 153 for n in (0, 1, 4, 5, 6, 13, 30, 200):
+582 155 list(set([i * 37 % 101 for i in range(n)])),
+609 156 list(frozenset(tuple([str(i * 7 % 10) for i in range(n)])))
+638 157 == list(set([str(i * 7 % 10) for i in range(n)])),
+669 156 list(frozenset(tuple([str(i * 7 % 10) for i in range(n)])))
+670 157 == list(set([str(i * 7 % 10) for i in range(n)])),
+671 154 print(
+672 155 list(set([i * 37 % 101 for i in range(n)])),
+673 156 list(frozenset(tuple([str(i * 7 % 10) for i in range(n)])))
+680 160 set([1, 1.0, True, 2**70, 2**70, -1, -2, "a", "a", (1, 2), (1, 2), None])
+695 161 == {1, 2**70, -1, -2, "a", (1, 2), None}
+704 160 set([1, 1.0, True, 2**70, 2**70, -1, -2, "a", "a", (1, 2), (1, 2), None])
+705 161 == {1, 2**70, -1, -2, "a", (1, 2), None}
+706 159 print(
+707 160 set([1, 1.0, True, 2**70, 2**70, -1, -2, "a", "a", (1, 2), (1, 2), None])
+718 164 sorted([3, 1, 2]),
+719 165 sorted([3, 1, 2], reverse=True),
+720 166 sorted([3, True, 1, 0]),
+723 167 sorted([2**70, 1, -5]),
+730 168 sorted((5, 5, -1, 2**62)),
+735 169 sorted([]),
+737 170 sorted([2, 1.5]),
+740 171 sorted(range(20, 0, -1)),
+743 163 print(
+745 173 l3 = [4, -2, 9]
+746 174 l3.sort()
+747 175 print(l3)
+748 176 l3.sort(reverse=True)
+749 177 print(l3)
+751 178 print(bytes([1, 2, 255]), bytearray([]), bytes(range(40)))
+762 179 for bad in ([256], [-1], ["a"], [1, 2**80]):
+776 180 try:
+778 181 bytes(bad)
+l 777 780
+782 183 print(type(e).__name__, e)
+l 781 785
+788 184 xs = [3, 1, 3]
+790 185 print({k: 1 for k in xs}, {k: str(k) for k in "abca"}, dict())
+806 186 for n in range(12):
+811 187 ys = [(i * 13 - 20) * (1 if i % 2 else 8) for i in range(n)]
+825 188 print(list(set(ys)), list(frozenset(ys + ys)), sum(ys), hex(n * 77 - 300), oct(n), bin(-n))
+848 189 print(list(set([y % 4 for y in ys])), all(ys), any(ys), tuple(ys) == tuple(list(ys)))
+885 190 print(sum([2**60, 2**61, 2**62, 2**62, 5]), sum([True, 2]), sum([1, 2.5]), hex(2**70), hex(True), bin(-(2**62)))
+910 191 print([hex(v) + bin(v) + oct(v) for v in (0, 1, -1, 7, 8, 255, -256, 2**61, -(2**61), 2**63, -(2**64))])
+929 192 print([bytes(list(range(n)))[-3:] for n in (0, 1, 64, 65, 200)], bytes([True, 2]))
+948 193 print({k: v for k, v in [(1, 2), (1.0, 3), ("a", 4), ((1, 2), 5), (None, 6)]}, {i % 7: i for i in range(100)})
+968 194 try:
+970 195 print({k: 1 for k in [[1]]})
+l 969 980
+982 197 print(e)
+l 981 984
+f 270 985 1 <module>
+989 6 import enum
+g 1100
+1101 6 import enum
+g 1104
+1105 6 import enum
+g 1126
+1127 6 import enum
+g 1210
+1211 6 import enum
+g 1219
+1220 6 import enum
+g 1238
+1239 6 import enum
+g 1265
+1266 6 import enum
+g 1273
+1274 6 import enum

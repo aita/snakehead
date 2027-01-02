@@ -42,6 +42,7 @@ std::variant<Int, str, std::monostate> Visitor::visit(Any node)
 {
     SNK_DEF("visit", 12, std::variant<Int, str, std::monostate>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_kind_1{"kind"};
     static constinit const py::dyn::Site site_other_1{"other"};
     // L13: return getattr(self, "visit_" + node.kind, self.other)(node)
@@ -66,6 +67,7 @@ Optional<Int> Visitor::visit_num(Any node)
 {
     SNK_DEF("visit_num", 15, Optional<Int>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_value_1{"value"};
     static constinit const py::dyn::Site site_value_2{"value"};
@@ -92,6 +94,7 @@ std::variant<Int, str> Visitor::visit_add(Any node)
 {
     SNK_DEF("visit_add", 19, std::variant<Int, str>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_left_1{"left"};
     static constinit const py::dyn::Site site_right_1{"right"};
     Any aug_item20_8 = this->depth;
@@ -127,6 +130,7 @@ SNK_SMALL str Visitor::other(Any node)
 {
     SNK_DEF("other", 23, str);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_kind_1{"kind"};
     // L24: return "no " + node.kind
     Any snk_u = py::box(str("no "));  SNK_GC_WITH(this, node, snk_u);  SNK_ROOTS(node, snk_u);
@@ -152,6 +156,7 @@ void Bag::init_(dict<str, Any> _dyn_given)
 {
     SNK_DEF("__init__", 39, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
 
     Any given = py::box(_dyn_given);  SNK_GC_WITH(this, _dyn_given, given);
@@ -200,7 +205,8 @@ SNK_SMALL Any Bag::twice()
     }
     static constexpr py::Function fn_{"twice", snk_file_, 48};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L49: return self.count * 2
     Any tmp_1 = py::dyn::mul(this->count, py::box(Int(2)));  SNK_CHECK(49); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -224,7 +230,8 @@ SNK_SMALL void Bag::snk_h_set_twice(Any v)
     }
     static constexpr py::Function fn_{"twice", snk_file_, 52};
     SNK_FRAME(void);
-    SNK_ENTER();  SNK_ROOTS(this, v);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this, v);
     // L53: self.count = v // 2
     Any tmp_1 = py::dyn::floordiv(v, py::box(Int(2)));
             SNK_DROP(v); SNK_CHECK(53); SNK_GC_WITH(tmp_1);
@@ -265,6 +272,7 @@ SNK_SMALL Any Plain::move(Any d)
     static constexpr py::Function fn_{"move", snk_file_, 63};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     Any aug_item64_8 = this->x;  SNK_ROOTS(this);
     aug_item64_8 = py::dyn::iadd(aug_item64_8, d);  SNK_CHECK(64); SNK_GC_WITH(aug_item64_8);
     this->x = py::stored<Any>(this, aug_item64_8);
@@ -282,6 +290,7 @@ SNK_SMALL void Base::set(Any n, Any v)
 {
     SNK_DEF("set", 72, void);
 
+    const py::call_level level_;
     // L73: setattr(self, "opt_" + n, v)
     Any snk_u = py::box(this);  SNK_GC_WITH(this, n, v, snk_u);
             SNK_ROOTS(this, n, v, snk_u, (Any) tmp_1);
@@ -295,6 +304,7 @@ std::variant<double, Int, str, std::monostate> Base::get(Any n)
 {
     SNK_DEF("get", 75, std::variant<double, Int, str, std::monostate>);
 
+    const py::call_level level_;
     // L76: return getattr(self, "opt_" + n, None)
     Any snk_u = py::box(this);  SNK_GC_WITH(this, n, snk_u);
             SNK_ROOTS(this, n, snk_u, (Any) tmp_1, (Any) tmp_2);
@@ -356,6 +366,7 @@ list<Any> fields(Any o, Any names)
 {
     SNK_DEF("fields", 93, list<Any>);
 
+    const py::call_level level_;
     list<Any> comp = list<Any>::to_fill();
     Any n;  SNK_ROOTS(o, names, comp, n, (py::dyn::Loop) loop_1);
     // L94: [getattr(o, n) for n in names]
@@ -372,8 +383,9 @@ list<Any> fields(Any o, Any names)
 // L97: def both(o, n, v):
 SNK_SMALL Any both(Any o, Any n, Any v)
 {
-    SNK_DEF("both", 97, Any);  SNK_ROOTS(o, n, v);
+    SNK_DEF("both", 97, Any);
 
+    const py::call_level level_;  SNK_ROOTS(o, n, v);
     py::dyn::run(py::dyn::Op(49), "setattr", {o, n, v});  SNK_CHECK_GC(98);
     // L99: return getattr(o, n)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {o, n});
@@ -386,6 +398,7 @@ Any tries(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("tries", 102, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;
 
@@ -418,8 +431,9 @@ Any lambda_closure_0::operator()()
 
 Any lambda_closure_1::operator()(Any a, Any n)
 {
-    SNK_DEF("<lambda>", 132, Any);  SNK_ROOTS(a, n);
+    SNK_DEF("<lambda>", 132, Any);
 
+    const py::call_level level_;  SNK_ROOTS(a, n);
     // L132: getattr(a, n)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {a, n});
             SNK_DROP(a, n); SNK_CHECK(132); SNK_GC_WITH(tmp_1);
@@ -431,6 +445,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_tag_1{"tag"};
     static constinit const py::dyn::Site site_size_1{"size"};
     static constinit const py::dyn::Site site_limit_1{"limit"};

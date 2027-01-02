@@ -237,7 +237,7 @@ let module_ ~dynamic ?(loaded = false) (m : A.module_) : A.module_ =
       let named = List.map (fun (k : A.keyword) -> k.arg) kws and starred = List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) args in
       let two = not starred && (match args, named with
           | [ _; _ ], [] | [ _ ], [ Some "imag" ] | [], ([ Some "imag" ] | [ Some "real"; Some "imag" ] | [ Some "imag"; Some "real" ]) -> true | _ -> false) in
-      (if two then paired else made) := true;
+      if two then paired := true else made := true;
       { e with desc = A.Call ({ f with desc = A.Name (if two then of_two else maker) }, args, kws) }
     | _ -> e in
   let body = List.map (Ctxmgr.map_stmt expr) m.body in

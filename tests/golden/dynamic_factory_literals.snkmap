@@ -10,30 +10,30 @@ f 49 53 5 <lambda>
 60 8 a: list = field(default_factory=lambda: [1, 2])
 f 57 61 7 <lambda>
 64 7 class U:
-69 9 b: dict = field(default_factory=lambda: {"k": 1})
-f 65 72 7 <lambda>
-75 7 class U:
-80 10 c: set = field(default_factory=lambda: {1})
-f 76 83 7 <lambda>
-86 7 class U:
-90 11 d: object = field(default_factory=lambda: (1, "x"))
-f 87 91 7 <lambda>
-94 7 class U:
-98 12 e: list = field(default_factory=lambda: [])
-f 95 99 7 <lambda>
-102 7 class U:
-106 13 f: list[int] = field(default_factory=lambda: [3])
-f 103 107 7 <lambda>
-110 21 class V: z: list = field(default_factory=lambda: ["in"])
-f 111 115 21 <lambda>
-118 19 def nested():
-122 22 m = V; return m(), V(**{})
-f 119 147 19 nested
-150 0 
-164 15 k = T; t = k(); t.z.append(5)
-183 16 print(T(**{}), k(), t, T())
-199 17 u = U(**{}); u.b[2] = None; u.a.append("s")
-220 18 print(u, U())
-242 23 r = nested(); print(r[0].z, r[1].z)
-f 151 250 1 <module>
-254 0 
+70 9 b: dict = field(default_factory=lambda: {"k": 1})
+f 65 73 7 <lambda>
+76 7 class U:
+82 10 c: set = field(default_factory=lambda: {1})
+f 77 85 7 <lambda>
+88 7 class U:
+92 11 d: object = field(default_factory=lambda: (1, "x"))
+f 89 93 7 <lambda>
+96 7 class U:
+100 12 e: list = field(default_factory=lambda: [])
+f 97 101 7 <lambda>
+104 7 class U:
+108 13 f: list[int] = field(default_factory=lambda: [3])
+f 105 109 7 <lambda>
+112 21 class V: z: list = field(default_factory=lambda: ["in"])
+f 113 117 21 <lambda>
+120 19 def nested():
+125 22 m = V; return m(), V(**{})
+f 121 150 19 nested
+153 0 
+168 15 k = T; t = k(); t.z.append(5)
+187 16 print(T(**{}), k(), t, T())
+203 17 u = U(**{}); u.b[2] = None; u.a.append("s")
+224 18 print(u, U())
+246 23 r = nested(); print(r[0].z, r[1].z)
+f 154 254 1 <module>
+258 0 

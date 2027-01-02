@@ -217,8 +217,9 @@ Any lambda_closure_0::operator()(Any wrapper)
 // Decorator factory to apply update_wrapper() to a wrapper function
 Any wraps(Any wrapped, Any assigned, Any updated)
 {
-    SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(wrapped, assigned, updated);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;  SNK_ROOTS(wrapped, assigned, updated);
     // L288: return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
     Any tmp_1 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{wrapped, assigned, updated}),
             []() -> const py::dyn::FuncInfo* {

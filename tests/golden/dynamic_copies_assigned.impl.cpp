@@ -69,7 +69,8 @@ SNK_SMALL Any Box::scaled(Any k)
     }
     static constexpr py::Function fn_{"scaled", snk_file_, 67};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, k);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this, k);
     k = py::dyn::add(k, py::box(Int(1)));  SNK_KEEP(k); SNK_CHECK_GC(68);
     // L69: return self.v * k
     Any tmp_1 = py::dyn::mul(py::box(this->v), k);  SNK_DROP(k); SNK_CHECK(69); SNK_GC_WITH(tmp_1);
@@ -100,6 +101,7 @@ Any collatz(Any a, Any n)
 {
     SNK_DEF("collatz", 7, Any);
 
+    const py::call_level level_;
     Any b = py::dyn::unbound();
     Int steps = 0;  SNK_ROOTS(a, n, b, steps, (Any) tmp_3, (Any) tmp_5);
     // L9: while a < n:
@@ -333,6 +335,7 @@ std::pair<Int, str> snk_h_ov300_collatz(Any a, Int n)
 {
     SNK_DEF("collatz", 7, std::pair<Int, str>);
 
+    const py::call_level level_;
     Any b = py::dyn::unbound();
     Int steps = 0;  SNK_ROOTS(a, n, b, steps, (Any) tmp_3, (Any) tmp_5);
     // L9: while a < n:
@@ -426,6 +429,7 @@ Any becomes(Any x, Any n)
 {
     SNK_DEF("becomes", 21, Any);
 
+    const py::call_level level_;
     list<str> kinds = list<str>::to_fill();
     // L24: for _ in range(n):
     //          kinds.append("int" if isinstance(x, int) else "float" if isinstance(x, float) else
@@ -473,6 +477,7 @@ Any snk_h_ov200_becomes(std::variant<double, Int> x, Int n)
 {
     SNK_DEF("becomes", 21, Any);
 
+    const py::call_level level_;
     list<str> kinds = list<str>::to_fill();
     // L24: for _ in range(n):
     //          kinds.append("int" if isinstance(x, int) else "float" if isinstance(x, float) else
@@ -520,6 +525,7 @@ Any snk_h_ov250_becomes(double x, Int n)
 {
     SNK_DEF("becomes", 21, Any);
 
+    const py::call_level level_;
     list<str> kinds = list<str>::to_fill();
     // L24: for _ in range(n):
     //          kinds.append("int" if isinstance(x, int) else "float" if isinstance(x, float) else
@@ -631,9 +637,10 @@ std::variant<double, str> snk_h_ov300_texts(std::variant<double, str> x)
 Any passes(Any x, Any n)
 {
     SNK_DEF("passes", 38, Any);
-    SNK_ROOTS(x, n, (Any) value_1, (Any) tmp_3, (std::variant<double, Int, str>) tmp_4,
-            (std::variant<double, Int, str>) texts_1);
 
+    const py::call_level level_;
+            SNK_ROOTS(x, n, (Any) value_1, (Any) tmp_3, (std::variant<double, Int, str>) tmp_4,
+                    (std::variant<double, Int, str>) texts_1);
     // L40: x = x * 0.5 if n else x
     bool tmp_1 = py::dyn::truth(n);  SNK_CHECK(40);
     Any value_1;
@@ -714,7 +721,8 @@ SNK_SMALL Any halves(Any x, Any k)
     }
     static constexpr py::Function fn_{"halves", snk_file_, 44};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS((decltype(x)) x, k);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS((decltype(x)) x, k);
     x = py::dyn::iadd(x, k);  SNK_KEEP(x); SNK_CHECK(45);
     x = py::dyn::arith(py::dyn::Op(55), x, py::box(Int(2)));
             SNK_KEEP(x); SNK_DROP(k); SNK_CHECK_GC(46);
@@ -744,7 +752,8 @@ Any snk_h_ov200_halves(Any x, Int k)
     }
     static constexpr py::Function fn_{"halves", snk_file_, 44};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(x, k);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(x, k);
     x = py::dyn::iadd(x, py::box(k));  SNK_KEEP(x); SNK_CHECK_GC(45);
     x = py::dyn::arith(py::dyn::Op(55), x, py::box(Int(2)));
             SNK_KEEP(x); SNK_DROP(k); SNK_CHECK_GC(46);
@@ -768,6 +777,7 @@ Any mandel(Any w, Any h, Any top)
 {
     SNK_DEF("mandel", 50, Any);
 
+    const py::call_level level_;
     Any x = py::dyn::unbound();
     Int count = 0;
     Int y = 0;  SNK_ROOTS(w, h, top, x, count, y, (Int) count_2, (Any) tmp_5, (Any) tmp_6);

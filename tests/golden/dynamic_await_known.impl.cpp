@@ -760,6 +760,7 @@ Int say_closure_0::operator()(Int x)
 {
     SNK_DEF("say", 46, Int);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(x);
     py::dyn::callmethod(site_append_1, log, {py::box(x)});  SNK_CHECK_GC(47);
     return x;
@@ -1455,8 +1456,9 @@ Generator<Any, Any, Any>* Wait::snk_u_ZuZuawait_Zu()
 // L19: async def plain(a, b):
 SNK_SMALL Any plain(Int a, Int b)
 {
-    SNK_DEF("plain", 19, Any);  SNK_ROOTS(a, b);
+    SNK_DEF("plain", 19, Any);
 
+    const py::call_level level_;  SNK_ROOTS(a, b);
     // L19: async def plain(a, b):
     //          return a, b
 
@@ -1471,6 +1473,7 @@ SNK_SMALL Any given(Int a, Int b, tuple_of<Any> _dyn_more, Int key)
 {
     SNK_DEF("given", 23, Any);
 
+    const py::call_level level_;
     Any more = py::box(_dyn_more);  SNK_GC_WITH(a, b, _dyn_more, key, more);
             SNK_ROOTS(a, b, key, more);
     // L23: async def given(a, b=2, *more, key=3):
@@ -1486,8 +1489,9 @@ SNK_SMALL Any given(Int a, Int b, tuple_of<Any> _dyn_more, Int key)
 // L27: async def later(a, b=5):
 SNK_SMALL Any later(Int a, Int b)
 {
-    SNK_DEF("later", 27, Any);  SNK_ROOTS(a, b);
+    SNK_DEF("later", 27, Any);
 
+    const py::call_level level_;  SNK_ROOTS(a, b);
     // L27: async def later(a, b=5):
     //          return a - b
 
@@ -1500,8 +1504,9 @@ SNK_SMALL Any later(Int a, Int b)
 // L31: async def replaced(n):
 SNK_SMALL Any replaced(Int n)
 {
-    SNK_DEF("replaced", 31, Any);  SNK_ROOTS(n);
+    SNK_DEF("replaced", 31, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n);
     // L31: async def replaced(n):
     //          return "first", n
 
@@ -1514,8 +1519,9 @@ SNK_SMALL Any replaced(Int n)
 // L35: async def tells(n):
 SNK_SMALL Any tells(Int n)
 {
-    SNK_DEF("tells", 35, Any);  SNK_ROOTS(n);
+    SNK_DEF("tells", 35, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n);
     // L35: async def tells(n):
     //          return "tells", n
 
@@ -1530,6 +1536,7 @@ SNK_SMALL Any calls()
 {
     SNK_DEF("calls", 39, Any);
 
+    const py::call_level level_;
     // L39: async def calls():
     //          out = [await plain(1, 2), await plain(b=1, a=2), await given(1), await given(1, 2,
     //         3, key=4)]
@@ -1544,8 +1551,9 @@ SNK_SMALL Any calls()
 // L45: async def order(log):
 SNK_SMALL Any order(Any log)
 {
-    SNK_DEF("order", 45, Any);  SNK_ROOTS(log);
+    SNK_DEF("order", 45, Any);
 
+    const py::call_level level_;  SNK_ROOTS(log);
     // L45: async def order(log):
     //          def say(x):
     //              log.append(x)
@@ -1563,8 +1571,9 @@ SNK_SMALL Any order(Any log)
 // L54: async def parameter(tells):
 SNK_SMALL Any parameter(Any tells)
 {
-    SNK_DEF("parameter", 54, Any);  SNK_ROOTS(tells);
+    SNK_DEF("parameter", 54, Any);
 
+    const py::call_level level_;  SNK_ROOTS(tells);
     // L54: async def parameter(tells):
     //          return await tells(1)
 
@@ -1579,6 +1588,7 @@ SNK_SMALL Any looped()
 {
     SNK_DEF("looped", 58, Any);
 
+    const py::call_level level_;
     // L58: async def looped():
     //          out = []
     //          for i in range(3):
@@ -1593,8 +1603,9 @@ SNK_SMALL Any looped()
 // L65: async def raises(n):
 SNK_SMALL Any raises(Int n)
 {
-    SNK_DEF("raises", 65, Any);  SNK_ROOTS(n);
+    SNK_DEF("raises", 65, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n);
     // L65: async def raises(n):
     //          if n == 0:
     //              raise ValueError("at the bottom")
@@ -1614,6 +1625,7 @@ SNK_SMALL Any thrown()
 {
     SNK_DEF("thrown", 74, Any);
 
+    const py::call_level level_;
     // L74: async def thrown():
     //          try:
     //              return await ask("a")
@@ -1630,6 +1642,7 @@ Any drive(Any coro, Any answers)
 {
     SNK_DEF("drive", 81, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_send_1{"send"};
     static constinit const py::dyn::Site site_append_2{"append"};
@@ -1693,6 +1706,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_send_1{"send"};
     static constinit const py::dyn::Site site_throw_1{"throw"};
     static constinit const py::dyn::Site site_throw_2{"throw"};

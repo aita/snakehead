@@ -40,6 +40,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
             SNK_ROOTS((::snk::_dyn_collections::defaultdict*) defaultdict_1, (Any) tmp_1,
                     (Any) held14, (Any) tmp_2, (Any) held14_2, (Any) held14_3, (Any) tmp_3,

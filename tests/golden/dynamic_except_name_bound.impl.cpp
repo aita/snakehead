@@ -29,6 +29,7 @@ Any f(Any xs)
 {
     SNK_DEF("f", 3, Any);
 
+    const py::call_level level_;
     Any e = py::dyn::unbound();
     e = py::box(Int(0));  SNK_GC_WITH(xs, e);
     Any x;  SNK_ROOTS(xs, e, x, (py::dyn::Loop) loop_1, (Any) tmp_1, (Int) tmp_2);
@@ -99,6 +100,7 @@ Any broken()
 {
     SNK_DEF("broken", 41, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;
     Any e = py::dyn::unbound();
@@ -163,6 +165,7 @@ void outer()
 {
     SNK_DEF("outer", 56, void);
 
+    const py::call_level level_;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;
     py::Cell<Any>* e = py::make<py::Cell<Any>>();
     e->value = py::stored<Any>(e, py::dyn::unbound());
@@ -201,6 +204,7 @@ void two()
 {
     SNK_DEF("two", 69, void);
 
+    const py::call_level level_;
     Any e = py::dyn::unbound();
     e = py::box(Int(1));  SNK_GC_WITH(e);
             SNK_ROOTS(e,
@@ -297,6 +301,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
     ::snk::io::snk_h_init();
     dynamic_except_name_bound::e = py::stored_global<Any>(py::dyn::unbound());

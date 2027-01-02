@@ -3,36 +3,36 @@ file dynamic_declared_only.cppm dynamic_declared_only.py
 43 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
 file dynamic_declared_only.impl.cpp dynamic_declared_only.py
 26 7 def declared():
-30 8 y: range
-32 9 return y
-f 27 34 7 declared
-37 12 def on_one_path(n):
-41 13 y: range
-42 14 if n:
-43 15 y = range(n)
-46 16 return list(y)
-f 38 50 12 on_one_path
-53 19 def in_a_block(n):
-57 20 if n:
-61 22 return y
-f 54 63 19 in_a_block
-65 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
-f 66 73 25 <lambda>
-f 76 83 25 <lambda>
-86 0 
-95 4 y: range = range(2)
-104 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
-g 109
-110 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
-g 114
-115 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
-g 119
-120 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
-134 26 try:
-136 27 print("no error", f())
-l 135 139
-141 29 print(e)
-l 140 143
-147 30 print(on_one_path(3), y)
-f 87 150 1 <module>
-154 0 
+31 8 y: range
+33 9 return y
+f 27 35 7 declared
+38 12 def on_one_path(n):
+43 13 y: range
+44 14 if n:
+45 15 y = range(n)
+48 16 return list(y)
+f 39 52 12 on_one_path
+55 19 def in_a_block(n):
+60 20 if n:
+64 22 return y
+f 56 66 19 in_a_block
+68 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
+f 69 76 25 <lambda>
+f 79 86 25 <lambda>
+89 0 
+99 4 y: range = range(2)
+108 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
+g 113
+114 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
+g 118
+119 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
+g 123
+124 25 for f in (declared, lambda: on_one_path(0), lambda: in_a_block(1)):
+138 26 try:
+140 27 print("no error", f())
+l 139 143
+145 29 print(e)
+l 144 147
+151 30 print(on_one_path(3), y)
+f 90 154 1 <module>
+158 0 

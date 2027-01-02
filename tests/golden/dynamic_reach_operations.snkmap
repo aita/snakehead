@@ -483,115 +483,115 @@ l 866 872
 890 112 lists = [rest for rest in [l[1:] if l[0] is head else l for l in lists] if rest]
 918 113 return out
 922 116 def order_of(cls):
-926 117 bases = bases_of(cls)
-931 118 return [cls] + merged([order_of(b) for b in bases] + [list(bases)])
-949 183 def annotate(format):
-956 184 raise TypeError(
-962 262 def names_in(cls):
-969 263 """The names that the class itself gives."""
-971 264 known = facts.get(cls)
-973 265 if known is not None:
-975 266 return list(known.names)
-981 267 names = about(cls)[1]
-983 268 if names is None:
-984 269 refuse("the names", cls)
-988 270 return names.split()
-993 273 def any_dict(x):
-1001 274 if not isinstance(x, type):
-1006 275 return object_dict(x)
-1020 276 if x is object:
-1033 277 return {
-1035 284 for name in OBJECT.split()
-1037 277 return {
-1038 284 for name in OBJECT.split()
-1039 277 return {
-1040 279 if name == "__class__"
-1041 277 return {
-1043 279 if name == "__class__"
-1048 282 if name == "__doc__"
-1056 277 return {
-1063 286 if x not in facts:
-1065 287 refuse("the __dict__", x)
-1068 288 return ClassDict(x)
-1073 295 def module_dir(m):
-1081 296 """dir(m) of a module that importlib gave"""
-1085 297 given = getattr(m, "_snk_names", None)
-1086 298 if given is None:
-1089 299 raise TypeError("dir() of a module that the program itself imports is not supported by Snakehead yet")
-1096 300 names = {n for n in given.split() if not n.startswith("_snk_")}
-1110 301 names.update(_of_modules)
-1112 302 return sorted(names)
-1117 305 def any_dir(x):
-1126 306 if type(x).__name__ == "module":
-1140 307 return module_dir(x)
-1143 308 names = set()
-1145 309 of = x if isinstance(x, type) else type(x)
-1161 310 for cls in order_of(of):
-1167 311 if of is not x and cls in facts and "__dir__" in facts[cls].names:
-1179 312 return sorted(cls.__dir__(x))
-1188 313 names.update(names_in(cls))
-1198 314 if x is not of and of in facts and "__dict__" in names:
-1205 315 names.update(object_dict(x))
-1214 316 given = attributes(x)  # (a function's own)
-1215 317 if given is not None:
-1216 318 names.update(given)
-1219 319 return sorted(names)
-1224 10 from _dyn_class_parts import about, attributes
-1228 11 from _dyn_vars import object_dict
-1229 0 
-1234 25 OBJECT = (
-1239 29 facts = {}
-1241 30 order = []
-1243 292 _of_modules = ["__builtins__", "__cached__", "__doc__", "__file__", "__loader__", "__name__", "__package__", "__spec__"]
-1251 10 from _dyn_class_parts import about, attributes
-g 1382
-1383 10 from _dyn_class_parts import about, attributes
-g 1406
-1407 10 from _dyn_class_parts import about, attributes
-g 1409
-1410 10 from _dyn_class_parts import about, attributes
-g 1414
-1415 10 from _dyn_class_parts import about, attributes
-g 1436
-1437 10 from _dyn_class_parts import about, attributes
-g 1439
-1440 10 from _dyn_class_parts import about, attributes
-g 1459
-1460 10 from _dyn_class_parts import about, attributes
-g 1462
-1463 10 from _dyn_class_parts import about, attributes
-g 1483
-1484 10 from _dyn_class_parts import about, attributes
-g 1486
-1487 10 from _dyn_class_parts import about, attributes
-g 1491
-1492 10 from _dyn_class_parts import about, attributes
-g 1522
-1523 10 from _dyn_class_parts import about, attributes
-g 1525
-1526 10 from _dyn_class_parts import about, attributes
-g 1528
-1529 10 from _dyn_class_parts import about, attributes
-g 1532
-1533 10 from _dyn_class_parts import about, attributes
-g 1535
-1536 10 from _dyn_class_parts import about, attributes
-g 1538
-1539 10 from _dyn_class_parts import about, attributes
-g 1541
-1542 10 from _dyn_class_parts import about, attributes
-g 1544
-1545 10 from _dyn_class_parts import about, attributes
-g 1547
-1548 10 from _dyn_class_parts import about, attributes
-g 1550
-1551 10 from _dyn_class_parts import about, attributes
-g 1553
-1554 10 from _dyn_class_parts import about, attributes
-g 1556
-1557 10 from _dyn_class_parts import about, attributes
-g 1559
-1560 10 from _dyn_class_parts import about, attributes
+927 117 bases = bases_of(cls)
+932 118 return [cls] + merged([order_of(b) for b in bases] + [list(bases)])
+950 183 def annotate(format):
+957 184 raise TypeError(
+963 262 def names_in(cls):
+970 263 """The names that the class itself gives."""
+972 264 known = facts.get(cls)
+974 265 if known is not None:
+976 266 return list(known.names)
+982 267 names = about(cls)[1]
+984 268 if names is None:
+985 269 refuse("the names", cls)
+989 270 return names.split()
+994 273 def any_dict(x):
+1002 274 if not isinstance(x, type):
+1007 275 return object_dict(x)
+1021 276 if x is object:
+1034 277 return {
+1036 284 for name in OBJECT.split()
+1038 277 return {
+1039 284 for name in OBJECT.split()
+1040 277 return {
+1041 279 if name == "__class__"
+1042 277 return {
+1044 279 if name == "__class__"
+1049 282 if name == "__doc__"
+1057 277 return {
+1064 286 if x not in facts:
+1066 287 refuse("the __dict__", x)
+1069 288 return ClassDict(x)
+1074 295 def module_dir(m):
+1082 296 """dir(m) of a module that importlib gave"""
+1086 297 given = getattr(m, "_snk_names", None)
+1087 298 if given is None:
+1090 299 raise TypeError("dir() of a module that the program itself imports is not supported by Snakehead yet")
+1097 300 names = {n for n in given.split() if not n.startswith("_snk_")}
+1111 301 names.update(_of_modules)
+1113 302 return sorted(names)
+1118 305 def any_dir(x):
+1127 306 if type(x).__name__ == "module":
+1141 307 return module_dir(x)
+1144 308 names = set()
+1146 309 of = x if isinstance(x, type) else type(x)
+1162 310 for cls in order_of(of):
+1168 311 if of is not x and cls in facts and "__dir__" in facts[cls].names:
+1180 312 return sorted(cls.__dir__(x))
+1189 313 names.update(names_in(cls))
+1199 314 if x is not of and of in facts and "__dict__" in names:
+1206 315 names.update(object_dict(x))
+1215 316 given = attributes(x)  # (a function's own)
+1216 317 if given is not None:
+1217 318 names.update(given)
+1220 319 return sorted(names)
+1225 10 from _dyn_class_parts import about, attributes
+1229 11 from _dyn_vars import object_dict
+1230 0 
+1235 25 OBJECT = (
+1240 29 facts = {}
+1242 30 order = []
+1244 292 _of_modules = ["__builtins__", "__cached__", "__doc__", "__file__", "__loader__", "__name__", "__package__", "__spec__"]
+1252 10 from _dyn_class_parts import about, attributes
+g 1383
+1384 10 from _dyn_class_parts import about, attributes
+g 1407
+1408 10 from _dyn_class_parts import about, attributes
+g 1410
+1411 10 from _dyn_class_parts import about, attributes
+g 1415
+1416 10 from _dyn_class_parts import about, attributes
+g 1437
+1438 10 from _dyn_class_parts import about, attributes
+g 1440
+1441 10 from _dyn_class_parts import about, attributes
+g 1460
+1461 10 from _dyn_class_parts import about, attributes
+g 1463
+1464 10 from _dyn_class_parts import about, attributes
+g 1484
+1485 10 from _dyn_class_parts import about, attributes
+g 1487
+1488 10 from _dyn_class_parts import about, attributes
+g 1492
+1493 10 from _dyn_class_parts import about, attributes
+g 1523
+1524 10 from _dyn_class_parts import about, attributes
+g 1526
+1527 10 from _dyn_class_parts import about, attributes
+g 1529
+1530 10 from _dyn_class_parts import about, attributes
+g 1533
+1534 10 from _dyn_class_parts import about, attributes
+g 1536
+1537 10 from _dyn_class_parts import about, attributes
+g 1539
+1540 10 from _dyn_class_parts import about, attributes
+g 1542
+1543 10 from _dyn_class_parts import about, attributes
+g 1545
+1546 10 from _dyn_class_parts import about, attributes
+g 1548
+1549 10 from _dyn_class_parts import about, attributes
+g 1551
+1552 10 from _dyn_class_parts import about, attributes
+g 1554
+1555 10 from _dyn_class_parts import about, attributes
+g 1557
+1558 10 from _dyn_class_parts import about, attributes
+g 1560
+1561 10 from _dyn_class_parts import about, attributes
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 31 39 def getattr_(obj, name, /, *default):
 38 40 return getattr(obj, name, *default)
@@ -619,41 +619,41 @@ f 102 107 23 __init__
 110 28 def key(a, b):
 112 29 return a + b
 116 32 def pairs(a, b):
-123 33 found = defaultdict(int)
-128 34 for i in range(4):
-131 35 found[a, b] += i
-138 36 found[b, i] -= 1
-147 37 return found
-f 117 148 32 pairs
-151 3 """What may give an object an attribute, or a value of another type, costs the objects that it is used on alone (docs/design/flow-types.md, 22):
-164 5 from collections import defaultdict
-165 0 
-168 17 return t
-179 21 kind = "hit"
-182 25 self.b = "s"
-195 40 h = Hit()
-197 41 setattr(h, key("", "a"), 2.5)
-201 42 print(h.a, h.b)
-204 43 object.__setattr__(h, "a", "text")
-206 44 print(h.a)
-207 45 object.__setattr__(h, key("", "b"), 7)
-209 46 print(h.b)
-210 47 SET = setattr
-214 48 SET(h, key("", "a"), [1])
-218 49 print(h.a, list(map(getattr, [h, h], ["a", "b"])))
-g 226
-227 49 print(h.a, list(map(getattr, [h, h], ["a", "b"])))
-240 50 print("a" in dir(h), sorted(n for n in vars(Hit) if n == "kind"), [n for n in dir(h) if not n.startswith("_")])
-l 247 259
-l 260 266
-288 51 print(pairs("x", 2)["x", 2], len(pairs("x", 2)))
-299 52 k = Keep(3)
-303 53 print(k.total())
-f 152 306 1 <module>
-310 3 """What may give an object an attribute, or a value of another type, costs the objects that it is used on alone (docs/design/flow-types.md, 22):
-g 385
-386 3 """What may give an object an attribute, or a value of another type, costs the objects that it is used on alone (docs/design/flow-types.md, 22):
-g 389
-390 3 """What may give an object an attribute, or a value of another type, costs the objects that it is used on alone (docs/design/flow-types.md, 22):
-g 408
-409 3 """What may give an object an attribute, or a value of another type, costs the objects that it is used on alone (docs/design/flow-types.md, 22):
+124 33 found = defaultdict(int)
+129 34 for i in range(4):
+132 35 found[a, b] += i
+139 36 found[b, i] -= 1
+148 37 return found
+f 117 149 32 pairs
+152 3 """What may give an object an attribute, or a value of another type, costs the objects that it is used on alone (docs/design/flow-types.md, 22):
+166 5 from collections import defaultdict
+167 0 
+170 17 return t
+181 21 kind = "hit"
+184 25 self.b = "s"
+197 40 h = Hit()
+199 41 setattr(h, key("", "a"), 2.5)
+203 42 print(h.a, h.b)
+206 43 object.__setattr__(h, "a", "text")
+208 44 print(h.a)
+209 45 object.__setattr__(h, key("", "b"), 7)
+211 46 print(h.b)
+212 47 SET = setattr
+216 48 SET(h, key("", "a"), [1])
+220 49 print(h.a, list(map(getattr, [h, h], ["a", "b"])))
+g 228
+229 49 print(h.a, list(map(getattr, [h, h], ["a", "b"])))
+242 50 print("a" in dir(h), sorted(n for n in vars(Hit) if n == "kind"), [n for n in dir(h) if not n.startswith("_")])
+l 249 261
+l 262 268
+290 51 print(pairs("x", 2)["x", 2], len(pairs("x", 2)))
+301 52 k = Keep(3)
+305 53 print(k.total())
+f 153 308 1 <module>
+312 3 """What may give an object an attribute, or a value of another type, costs the objects that it is used on alone (docs/design/flow-types.md, 22):
+g 387
+388 3 """What may give an object an attribute, or a value of another type, costs the objects that it is used on alone (docs/design/flow-types.md, 22):
+g 391
+392 3 """What may give an object an attribute, or a value of another type, costs the objects that it is used on alone (docs/design/flow-types.md, 22):
+g 410
+411 3 """What may give an object an attribute, or a value of another type, costs the objects that it is used on alone (docs/design/flow-types.md, 22):

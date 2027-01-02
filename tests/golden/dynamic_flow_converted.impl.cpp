@@ -41,8 +41,9 @@ SNK_SMALL void Node::init_(Int key, Int value)
 // L15: def weight(self):
 SNK_SMALL std::variant<Int, str> Leaf::weight()
 {
-    SNK_DEF("weight", 15, std::variant<Int, str>);  SNK_ROOTS(this);
+    SNK_DEF("weight", 15, std::variant<Int, str>);
 
+    const py::call_level level_;  SNK_ROOTS(this);
     // L16: return self.value * 2
     Any tmp_1 = py::dyn::mul(this->value, py::box(Int(2)));  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
@@ -72,8 +73,9 @@ void Queue::init_(Leaf* first, Any state_)
 // L27: def add(self, node):
 Node* Queue::add(Node* node)
 {
-    SNK_DEF("add", 27, Node*);  SNK_ROOTS(this, node, (Node*) at);
+    SNK_DEF("add", 27, Node*);
 
+    const py::call_level level_;  SNK_ROOTS(this, node, (Node*) at);
     // L28: node.next = NO_NODE
     Node* tmp_1 = py::dyn::to_object<Node>(dynamic_flow_converted::NO_NODE, true);
             SNK_CHECK(28); SNK_GC_WITH(tmp_1);
@@ -107,8 +109,9 @@ Node* Queue::add(Node* node)
 // L49: def idle(state, work):
 SNK_SMALL Queue* idle(Any state_, Any work)
 {
-    SNK_DEF("idle", 49, Queue*);  SNK_ROOTS(state_);
+    SNK_DEF("idle", 49, Queue*);
 
+    const py::call_level level_;  SNK_ROOTS(state_);
     // L50: return start(state, work)
     Leaf* tmp_1 = py::dyn::to_object<Leaf>(work, true);  SNK_CHECK(50); SNK_GC_WITH(tmp_1);
     Queue* start_1 = dynamic_flow_converted::start(state_, tmp_1);  SNK_CHECK(50);
@@ -133,8 +136,9 @@ SNK_SMALL Queue* start(Any state_, Leaf* work)
 // L57: def pick(n):
 SNK_SMALL Any pick(Int n)
 {
-    SNK_DEF("pick", 57, Any);  SNK_ROOTS(n);
+    SNK_DEF("pick", 57, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n);
     // L58: return {0: 1, 1: True, 2: 1.5, 3: "s", 4: None}[n]
     Any tmp_1 = py::dyn::literal_item(py::box(n), 0, 1, 1, true, 2, 1.5, 3, "s", 4, nullptr);
             SNK_DROP(n); SNK_CHECK(58); SNK_GC_WITH(tmp_1);
@@ -144,8 +148,9 @@ SNK_SMALL Any pick(Int n)
 // L61: def scale(x):
 SNK_SMALL std::variant<double, Int, str> scale(Any x)
 {
-    SNK_DEF("scale", 61, std::variant<double, Int, str>);  SNK_ROOTS(x, (Any) tmp_1);
+    SNK_DEF("scale", 61, std::variant<double, Int, str>);
 
+    const py::call_level level_;  SNK_ROOTS(x, (Any) tmp_1);
     // L62: return x * 2
     Any tmp_1 = py::dyn::mul(x, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(62);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "union",
@@ -220,6 +225,7 @@ SNK_SMALL Node* first_of(Int n)
 {
     SNK_DEF("first_of", 74, Node*);
 
+    const py::call_level level_;
     // L75: return Node(n, n) if n else NO_NODE
     Any value_1;
     if (n != 0) {
@@ -241,8 +247,9 @@ SNK_SMALL Int three()
 // L82: def with_default(d, k=three()):
 SNK_SMALL Any with_default(Any d, Any k)
 {
-    SNK_DEF("with_default", 82, Any);  SNK_ROOTS(d, k);
+    SNK_DEF("with_default", 82, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d, k);
     // L82: three()
 
     bool tmp_1 = py::dyn::is_omitted(k);  SNK_CHECK_GC(82);
@@ -267,6 +274,7 @@ Any total(Any node)
 {
     SNK_DEF("total", 90, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_key_1{"key"};
     static constinit const py::dyn::Site site_next_1{"next"};
     Any n = py::dyn::unbound();
@@ -291,6 +299,7 @@ void main()
 {
     SNK_DEF("main", 98, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_value_1{"value"};
     static constinit const py::dyn::Site site_next_1{"next"};
     static constinit const py::dyn::Site site_weight_1{"weight"};

@@ -51,6 +51,7 @@ SNK_SMALL bool Same::eq_(Any other)
     static constexpr py::Function fn_{"__eq__", snk_file_, 10};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(other);
     // L11: return isinstance(other, Node) and other.n == 1
@@ -74,6 +75,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_get_1{"get"};
     dyn_identity_meets_ints::d = py::stored_global<Any>(py::dyn::unbound());

@@ -38,6 +38,7 @@ SNK_SMALL str P::repr_()
 {
     SNK_DEF("__repr__", 16, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L16: P
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
@@ -51,8 +52,9 @@ std::tuple<bool, bool, bool, bool, bool, bool> same(Any a, Any n, Optional<Int> 
         Optional<Int> hi, Optional<Int> step, Any b)
 {
     SNK_DEF("same", 6, std::tuple<bool, bool, bool, bool, bool, bool>);
-    SNK_ROOTS(a, n, lo, hi, step, b, (Any) tmp_1, (Any) tmp_3, (Any) tmp_5);
 
+    const py::call_level level_;
+            SNK_ROOTS(a, n, lo, hi, step, b, (Any) tmp_1, (Any) tmp_3, (Any) tmp_5);
     // L7: return a * n is a, n * a is a, a[lo:hi:step] is a, tuple(a) is a, a + b is a, b + a is a
     Any tmp_1 = py::dyn::mul(a, n);  SNK_KEEP(tmp_1); SNK_CHECK(7);
     bool tmp_2 = py::dyn::is_same(tmp_1, a);  SNK_CHECK_GC(7);
@@ -78,6 +80,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_same_tuple::a = py::stored_global<Any>(py::dyn::unbound());
     dynamic_same_tuple::z = py::stored_global<Any>(py::dyn::unbound());
     dynamic_same_tuple::snk_u_Zudyncls_PZd_Zufields = py::stored_global<Any>(py::dyn::unbound());

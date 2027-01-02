@@ -25,53 +25,53 @@ f 63 83 30 make
 f 106 110 33 g
 113 31 class T(S):
 127 14 def h(c, *a):
-132 15 try: return type(c(*a)).__name__
-l 133 142
-144 16 except TypeError as e: return str(e)
-l 143 146
-147 15 try: return type(c(*a)).__name__
-f 128 148 14 h
-151 21 def mk(c=A): return c()
-f 152 167 21 mk
-170 4 class A(ABC):
-184 10 class M(A):
-190 28 class S(A):
-196 0 
-200 17 print(h(B), h(A), h(M), h(B, 1), h(A, 2))
-211 18 for c in (A, M, B): print(h(c))
-224 19 kinds = {"a": A, "b": B}
-228 20 print([h(k) for k in kinds.values()])
-238 21 def mk(c=A): return c()
-241 22 try: mk()
-l 242 243
-245 23 except TypeError as e: print(e)
-l 244 247
-249 24 print(mk(B).f())
-253 25 k = A
-254 26 try: k(**{"v": 3})
-l 255 262
-264 27 except TypeError as e: print(e)
-l 263 266
-268 34 print(T.make().f())
-271 35 try: S.make()
-l 272 273
-275 36 except TypeError as e: print(e)
-l 274 277
-278 37 try: A(1)
-l 279 287
-289 38 except TypeError as e: print(e)
-l 288 291
-f 171 292 1 <module>
-296 4 class A(ABC):
-g 387
-388 4 class A(ABC):
-g 406
-407 4 class A(ABC):
-g 421
-422 4 class A(ABC):
-g 435
-436 4 class A(ABC):
-g 450
-451 4 class A(ABC):
-g 453
-454 4 class A(ABC):
+133 15 try: return type(c(*a)).__name__
+l 134 143
+145 16 except TypeError as e: return str(e)
+l 144 147
+148 15 try: return type(c(*a)).__name__
+f 128 149 14 h
+152 21 def mk(c=A): return c()
+f 153 169 21 mk
+172 4 class A(ABC):
+188 10 class M(A):
+194 28 class S(A):
+200 0 
+204 17 print(h(B), h(A), h(M), h(B, 1), h(A, 2))
+215 18 for c in (A, M, B): print(h(c))
+228 19 kinds = {"a": A, "b": B}
+232 20 print([h(k) for k in kinds.values()])
+242 21 def mk(c=A): return c()
+245 22 try: mk()
+l 246 247
+249 23 except TypeError as e: print(e)
+l 248 251
+253 24 print(mk(B).f())
+257 25 k = A
+258 26 try: k(**{"v": 3})
+l 259 266
+268 27 except TypeError as e: print(e)
+l 267 270
+272 34 print(T.make().f())
+275 35 try: S.make()
+l 276 277
+279 36 except TypeError as e: print(e)
+l 278 281
+282 37 try: A(1)
+l 283 291
+293 38 except TypeError as e: print(e)
+l 292 295
+f 173 296 1 <module>
+300 4 class A(ABC):
+g 391
+392 4 class A(ABC):
+g 410
+411 4 class A(ABC):
+g 425
+426 4 class A(ABC):
+g 439
+440 4 class A(ABC):
+g 454
+455 4 class A(ABC):
+g 457
+458 4 class A(ABC):

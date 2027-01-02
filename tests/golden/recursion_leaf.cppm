@@ -4,7 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Functions that call nothing count no depth (SPEC.md 4.3): called deep in a recursion, up to the
+// Functions that call nothing test no stack (SPEC.md 4.3): called deep in a recursion, up to the
 // limit and to the end of the native stack, they work, and the recursion ends in RecursionError.
 module;
 

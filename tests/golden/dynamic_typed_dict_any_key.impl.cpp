@@ -59,6 +59,7 @@ SNK_SMALL bool Same::eq_(Any other)
     static constexpr py::Function fn_{"__eq__", snk_file_, 14};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, other);
     // L15: return self.name == other
     bool tmp_1 = py::dyn::eq(py::box(this->name), other);  SNK_DROP(other); SNK_CHECK_GC(15);
@@ -79,6 +80,7 @@ Any name_of(Any key)
 {
     SNK_DEF("name_of", 26, Any);
 
+    const py::call_level level_;
     // L27: return NAMES[key]
     dict<str, list<std::variant<double, Int>>> part_looked_in = dynamic_typed_dict_any_key::NAMES;
     Any part_looked_up = key;
@@ -119,6 +121,7 @@ str count_of(Any key)
 {
     SNK_DEF("count_of", 30, str);
 
+    const py::call_level level_;
     // L31: return COUNTS[key]
     dict<Int, str> part_looked_in = dynamic_typed_dict_any_key::COUNTS;
     Any part_looked_up = key;
@@ -171,6 +174,7 @@ SNK_SMALL Any row_of(Any key)
     static constexpr py::Function fn_{"row_of", snk_file_, 34};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     // L35: return GRID[key]
     Any tmp_1 = py::dyn::getitem(dynamic_typed_dict_any_key::GRID, key);
             SNK_CHECK(35); SNK_GC_WITH(tmp_1);
@@ -180,8 +184,9 @@ SNK_SMALL Any row_of(Any key)
 // L38: def tried(f, key):
 void tried(Any f, Any key)
 {
-    SNK_DEF("tried", 38, void);  SNK_ROOTS((str) print_arg0);
+    SNK_DEF("tried", 38, void);
 
+    const py::call_level level_;  SNK_ROOTS((str) print_arg0);
     SNK_TRY {
         // L40: print(f(key), end=" ")
         Any tmp_1 = py::dyn::call(f, {key});  SNK_CHECK(40);
@@ -220,6 +225,7 @@ void main()
 {
     SNK_DEF("main", 55, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     Any r = py::dyn::unbound();
     // L56: given = {"color": "red", "count": 1, "rest": [Same("red"), 2.5], "call": name_of}
@@ -487,6 +493,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_typed_dict_any_key::GRID = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_typed_dict_any_key::NAMES =

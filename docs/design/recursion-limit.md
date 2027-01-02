@@ -2,56 +2,71 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built** (checked 2026-12-25). Not built: what "Later" says.
+**Status: built** (the stack alone since 2027-01-01). Not built: what "Later" says.
 
-SPEC.md 4.3 says
-what a program sees; this note says how it is built, why the default is 1000, and what was measured
-in December 2026.
+SPEC.md 4.3 says what a program sees; this note says how it is built and what was measured.
 
-**In short.** The limit is one value for the process (`snakehead::depth_limit`); each thread counts its
-own depth. Beside the count, the same test compares the stack pointer with the lowest address the
-thread's stack may reach, so a limit beyond what the stack holds ends in `RecursionError`, not in a
-crash, and `sys.setrecursionlimit` is safe.
+**In short.** Compiled code counts no calls. A function's entry compares the stack pointer with one address,
+`Context::stack_low`: the lowest that the recursion limit and the thread's stack allow. The limit `n` is worth `n` times 8 KiB
+of the stack, so `sys.setrecursionlimit` works, no recursion ends in a crash, and the test is two instructions with nothing to
+undo at the function's end. WebAssembly and a microcontroller count activations, and the register VM its frames.
+
+## Why no count
+
+Until the end of 2026 each entry also counted the activation down and each exit counted it up again, so that the 1001st raised.
+The owner decided on 2027-01-01 that a recursion too deep must be an error and that the depth need not be exact. What the count
+cost, in the checker translated from OCaml (functions that call and do little else; release, a profile of its own for each):
+
+| | with the count | without |
+|---|---:|---:|
+| instructions, `std_re_names` | 3,321 million | 3,214 million |
+| time, four large programs, to the OCaml's | 1.31 | 1.23 |
+| time, all 2,923 programs, to the OCaml's | 1.11 | 1.06 |
+
+- **PyPy's way** is the same idea: its limit is reckoned in bytes of the stack, 768 for each. 8 KiB here, so that a program that
+  recurses less than `n` deep under CPython is not stopped: the largest activations of the tests take 3 KB in the dev profile. The
+  default's 1000 are so the 8 MiB that the first thread has.
+- **Not taken: a limit that does nothing** but be given back. It is as fast, but a program that raises the limit on a thread
+  with a larger stack, and one that lowers it, should see it work.
+- **Not built: the interrupt check in the same test** (a request writes `stack_low`, as another thread's new limit does). A build
+  with `interrupt-checks = false` has no such check at all, which took 3% off the checker's instructions: that is the most this could
+  give, and only to programs that keep the check.
 
 ## How it is built
 
-- **The test** is `count_in()` (`runtime/include/snakehead/errors.hpp`), in each place that counts the depth:
-  `enter()`, `enter_and_poll()`, `resume()` of a generator and `recursion_guard` of generated methods. Every function of a
-  program but those that call nothing (below) runs it, so it is short: a thread counts *down* the activations it may still begin
-  (`Context::depth_left`, from the limit it last saw, `Context::limit`), which counts and tests in one instruction, and
-  compares the stack's address with `Context::stack_low`. On x86-64 with clang and GCC the two are four instructions of
-  assembly: C++ compilers write nine, and `__builtin_frame_address` keeps a frame pointer in each function that asks for
+- **The test** is `count_in()` (`runtime/include/snakehead/errors.hpp`), in `enter()`, `enter_and_poll()`, `resume()` of a
+  generator and `recursion_guard` of generated methods. On x86-64 with clang and GCC it is a line of assembly, as
+  `__builtin_frame_address` keeps a frame pointer in each function that asks for
   it. Elsewhere the address is the frame's (`__builtin_frame_address`, MSVC's `_AddressOfReturnAddress`), not a local's:
   AddressSanitizer keeps locals in a stack of its own when it looks for uses after a return.
-  The assembly is there for what it saves: the same count and compare in C++ (`count_in()`'s other branch) take 10%
-  (lcg), 21% (entities), 15% (tiles), 4% (churn) and 2% (pool) more instructions in `bench/host_frames`, and 11% more time
-  in tiles, 4% in lcg, 2% in entities.
-- **A function that calls nothing** counts nothing and tests nothing (`Effects.leaves`: numbers, strings, fields,
+- **Levels of calls of dynamic code** (`Context::level`, `snakehead::call_level`): a list written in an operation of dynamic code
+  (`h.xs = [1]`) is handed over, not copied, and that holds for the operation's own conversions, not for those of the code it calls
+  (`dynamic.hpp`, `hand`). The count of the depth told the two apart. Now a function that converts dynamic code's values counts a
+  level for that alone (`Decls.of_dynamic_code`), and so does a generator's resumption; other functions count nothing.
+- **A function that calls nothing** tests nothing (`Effects.leaves`: numbers, strings, fields,
   elements, an object made of its arguments, a built-in exception raised, other such functions called; no other function
   of the program, no host, no loop; a frame of at most 64 KiB by a count of its operations, below, those of the functions
   it calls in it), so it raises no RecursionError and its callers need no test after it for one. No recursion passes
-  through it, and its caller keeps 256 KiB of stack free. Why: the count is one word in memory, and two small
-  functions inlined into a loop's body (`at()` and the `inside()` it calls, twice a tile in `tiles` of
-  `bench/host_frames`) added to it eight times a turn, each addition waiting for the last: 10% of the time at as many
-  instructions. The alternative, a test of the limit that writes no count, brought the time back and kept the depth
-  exact; counting nothing takes 4 to 9% more of the instructions away, for one activation more at the limit.
+  through it, and its caller keeps 256 KiB of stack free. It was made when the depth was counted, whose word in memory each of two small
+  functions in a loop's body changed; it still saves the test, and the callers' tests for its exception.
 - **The count of a frame** (`Effects.frame_bytes`): 640 bytes for each operation and three times its value's size. Without
   optimisation the locals of every runtime function inlined into the body stay in its frame. Measured with 20 of each
   in a function, bytes for one, clang 18 (GCC 13): `xs[i] += k` 624 (184), `k ** k` 557 (172), `xs[i] = k` 304 (80),
   `k // k` 256 (56), `k + k` 176 (56), `xs[i]` 176 (49), an object of two fields 192 (72), a field read 16 (0). MSVC was not
-  measured. So a function of some hundred operations counts its depth again, and one that passes has 192 KiB of the
+  measured. So a function of some hundred operations tests again, and one that passes has 192 KiB of the
   256 KiB left at least by the count.
 - **A limit set while other threads run**: `sys.setrecursionlimit` writes the process's limit and then, in every other
-  thread that has run script code, the highest address as `stack_low`. That thread's next count fails, looks again
-  (`detail::count_slow()`), follows the new limit and puts its `stack_low` back. So the fast test reads nothing shared.
-- **`stack_low`** is set at each host entry (`detail::enter_stack()`) from bounds looked up once for each thread:
+  thread that has run script code, the highest address as `stack_low`. That thread's next test fails, looks again
+  (`detail::count_slow()`) and works its `stack_low` out of the new limit. So the fast test reads nothing shared.
+- **`stack_low`** is set at each host entry (`detail::enter_stack()`): the limit's bytes below the entry nearest to the stack's top, or
+  the stack's end and what stays free above it, whichever is higher. The bounds are looked up once for each thread:
   `pthread_getattr_np` on Linux; the first thread's from where the program's name lies on it (`AT_EXECFN`) and `getrlimit` (256 MiB where it is
   unlimited), `pthread_get_stackaddr_np` on macOS, `GetCurrentThreadStackLimits` on Windows. 256 KiB above the end stay
   free, a quarter of the stack where that is less: for what the runtime calls between two tests, the
-  raise and its traceback, and host functions. The entry puts back what it found.
-- **A stack the host made.** An entry whose address is outside the known bounds sets `stack_low` to 0: only
-  the depth is tested. `snakehead_set_stack(low, size)` (`host.h`) gives the bounds; the host calls it after each
-  switch.
+  raise and its traceback, and host functions.
+- **A stack the host made.** An entry whose address is outside the known bounds takes 512 KiB below itself to be there; an entry inside
+  it on the same stack has what is left of them. `snakehead_set_stack(low, size)` (`host.h`) gives the bounds; the host calls it after each
+  switch. (Before, only the count guarded such a stack: 1000 activations of any size.)
 - **The runtime's recursions over nested values** (`==`, order, hash, `repr` in `dynamic.cpp`) test the
   stack alone (`nested_too_deep()`). `repr` cut what was nested deeper than 100 to `...`; it now shows it whole, and a
   list or dict that holds itself as `[...]` or `{...}`, as CPython does.
@@ -66,11 +81,9 @@ crash, and `sys.setrecursionlimit` is safe.
 
 ## Why 1000
 
-- **CPython's default is 1000**, so a program that relies on it finds the same number. The depth at
-  which it raises is a listed difference all the same (8.1 item 3): CPython's count depends on its
-  version and on which library code is Python.
-- **The count stood in for a stack check.** 4.3 promises native stack for a depth of 1000 on every target;
-  1000 activations fit the smallest stacks the targets give (8 MiB on Linux and, by a link option, on
+- **CPython's default is 1000**, so `sys.getrecursionlimit()` gives the same number. The depth at
+  which it raises is a listed difference (8.1 item 3).
+- **The stack for it** is there on every target (8 MiB on Linux and, by a link option, on
   Windows). On WebAssembly the browser's stack holds fewer, hence 200 there.
 - **`sys.setrecursionlimit` was rejected** until the stack check: a higher limit without one trades a
   catchable exception for a crash, with no report and no `finally`.
@@ -99,17 +112,12 @@ returned, and the stack an activation took.
 So no single number is safe and useful: 3,500 is the most the dev profile could promise for a
 function of ordinary size, and a function with more locals takes more.
 
-**The test's cost.** `fib(35)`, which does nothing but call, in the release profile: the best four of twelve
-runs took 0.136 to 0.148 s with the test and 0.137 to 0.148 s without: no difference beyond the noise. That did not hold for the loads of
-`bench/host_frames`, whose functions are small: the test as first written (a shared atomic limit, a frame address, a count
-upwards) took 2.9% to 11.8% more instructions in four of the five. As it is now they take 0.5% to 4.7% fewer than
-before there was a stack test; tiles takes 9% more time all the same, as the assembly keeps the compiler from
-merging the counts of calls inlined into one another.
-
-**What is tested.** `tests/runtime/stack_limit.cpp`: a limit of 2,000,000,000 with an endless recursion on the first
-thread, on a thread of 512 KiB and on a stack of 512 KiB the host made, also with AddressSanitizer.
-`tests/cases/recursion_limit_deep.py`: recursions of 1,050 levels after a higher limit (1,500 were
-too many for 8 MiB with MSVC in the dev profile: `RecursionError`, as it should be).
+**What is tested.** `tests/runtime/stack_limit.cpp`: that a limit allows at least as many activations as it says and no more of the
+stack than it is worth, on the first thread and as another thread changes it; a limit of 2,000,000,000 with an endless recursion on the first
+thread, on a thread of 512 KiB, on a stack of 512 KiB the host made and on one whose bounds it did not give, there through
+entries inside one another too; also with AddressSanitizer.
+`tests/cases/recursion_limit.py`, `recursion_limit_deep.py`, `recursion_leaf.py`, `recursion_caught.py`, `threads_recursion_limit.py` and
+`threads_limit_lowered.py`, which printed depths before.
 
 ## Later
 

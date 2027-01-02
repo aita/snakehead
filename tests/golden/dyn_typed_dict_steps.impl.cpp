@@ -42,6 +42,7 @@ void show(Any it)
 {
     SNK_DEF("show", 14, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
@@ -73,6 +74,7 @@ Any lambda_closure_0::operator()(Any _value)
 {
     SNK_DEF("<lambda>", 31, Any);
 
+    const py::call_level level_;
     // L31: iter
     Any tmp_1 = py::dyn::iterator_of(_value);  SNK_CHECK(31); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -82,6 +84,7 @@ Any lambda_closure_1::operator()(Any _value)
 {
     SNK_DEF("<lambda>", 35, Any);
 
+    const py::call_level level_;
     // L35: iter
     Any tmp_1 = py::dyn::iterator_of(_value);  SNK_CHECK(35); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -91,6 +94,7 @@ Any lambda_closure_2::operator()(Any _value)
 {
     SNK_DEF("<lambda>", 40, Any);
 
+    const py::call_level level_;
     // L40: iter
     Any tmp_1 = py::dyn::iterator_of(_value);  SNK_CHECK(40); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -101,6 +105,7 @@ void main()
 {
     SNK_DEF("main", 24, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_values_1{"values"};
     static constinit const py::dyn::Site site_clear_1{"clear"};

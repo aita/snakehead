@@ -51,6 +51,7 @@ Any values(Leaves* last)
 {
     SNK_DEF("values", 21, Any);
 
+    const py::call_level level_;
     // L22: return [1, {1, 2}, {"k": {3}}, {1: 2}, [{"a": 1}, {4}], last]
     Any tmp_1 = py::box(Int(1));  SNK_GC_WITH(last, tmp_1);
             SNK_ROOTS(last, tmp_1, (Any) tmp_2, (Any) snk_u, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
@@ -86,6 +87,7 @@ void one(Int k, Any held)
 {
     SNK_DEF("one", 30, void);
 
+    const py::call_level level_;
     py::stack<Fails> fails_obj;
     static constinit const py::dyn::Site site_code_1{"code"};
             SNK_ROOTS(k, held, (py::stack<Fails>) fails_obj, (Optional<dict<str, Any>>) made_33_68_,
@@ -175,8 +177,9 @@ void one(Int k, Any held)
 // L47: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 47, void);  SNK_ROOTS((Any) v, (py::dyn::Loop) loop_1);
+    SNK_DEF("main", 47, void);
 
+    const py::call_level level_;  SNK_ROOTS((Any) v, (py::dyn::Loop) loop_1);
     // L48: log.configure(sink=log.Text(sys.stdout, time=False))
     fn<void(::snk::_snakehead_log::Record*)> Text_1 =
             ::snk::_snakehead_log::Text(

@@ -61,10 +61,11 @@ SNK_SMALL void Quiet::log_message(str format, tuple_of<Any> args) {}
 void ask(Int port)
 {
     SNK_DEF("ask", 20, void);
-    SNK_ROOTS(port, (::snk::http::client::HTTPConnection*) c,
-            (::snk::http::client::HTTPResponse*) r, (Int) snk_u, (Optional<str>) tmp_1,
-            (Optional<str>) tmp_2, (bytes) read_1);
 
+    const py::call_level level_;
+            SNK_ROOTS(port, (::snk::http::client::HTTPConnection*) c,
+                    (::snk::http::client::HTTPResponse*) r, (Int) snk_u, (Optional<str>) tmp_1,
+                    (Optional<str>) tmp_2, (bytes) read_1);
     ::snk::http::client::HTTPConnection* c =
             py::init_rooted(py::make<::snk::http::client::HTTPConnection>(), "127.0.0.1",
             Optional<Int>{py::some, port}, py::box(Int(10)), Any(), 8192);

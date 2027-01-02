@@ -1,0 +1,46 @@
+snakehead-sourcemap 1
+file reflect_later_property.cppm reflect_later_property.py
+34 8 class Number:
+63 13 class Four(Number):
+82 36 class Span:
+124 45 class Six(Number):
+file reflect_later_property.impl.cpp reflect_later_property.py
+25 9 def __init__(self, n: int) -> None:
+27 10 self.n = n
+g 31
+37 41 def four(self) -> Four:
+42 42 return Four(self.first)
+f 38 43 41 four
+46 47 def four(self) -> Four:
+50 48 return Four(self.n // 100)
+f 47 51 47 four
+54 51 def next(self) -> Six:
+58 52 return Six(self.n + 1)
+f 55 59 51 next
+62 15 def six(self) -> Six:
+66 16 return Six(self.n * 100)
+f 63 67 15 six
+70 19 def maybe(self) -> Six | None:
+74 20 return Six(self.n) if self.n > 3 else None
+f 71 75 19 maybe
+78 23 def span(self) -> Span:
+80 24 return Span(self.n, self.n + 1)
+84 27 def all(self) -> list[Six]:
+88 28 return [Six(i) for i in range(self.n)]
+f 85 114 27 all
+117 31 def count(self) -> int:
+119 32 return self.n
+123 55 def number(x: Number, name: str) -> int:
+127 56 got = getattr(x, name)
+128 57 if isinstance(got, Four):
+130 58 return got.n
+134 59 if isinstance(got, Six):
+136 60 return -got.n
+141 61 return got if isinstance(got, int) else 0
+f 124 149 55 number
+152 64 four = Four(7)
+159 65 print([number(four, name) for name in ("six", "maybe", "count")], number(Four(1), "maybe"))
+175 66 print(number(four.six, "four"), number(four.six, "next"), four.span, four.span.four.n, [s.n for s in four.all])
+191 67 print(hasattr(four, "six"), hasattr(four, "span"), hasattr(four, "all"))
+f 153 192 1 <module>
+196 64 four = Four(7)

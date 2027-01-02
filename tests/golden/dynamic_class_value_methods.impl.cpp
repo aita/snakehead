@@ -34,6 +34,7 @@ SNK_SMALL const py::Descriptor* Shape::register_(str kind)
 {
     SNK_DEF("register", 11, const py::Descriptor*);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_kinds_1{"kinds"};
     // L12: cls.kinds[kind] = cls
     Any snk_u = py::box(py::type_of(this));  SNK_GC_WITH(this, kind, snk_u);
@@ -49,6 +50,7 @@ Any Shape::create(tuple_of<Any> _dyn_sizes, Any scale)
 {
     SNK_DEF("create", 16, Any);
 
+    const py::call_level level_;
     Any sizes = py::box(_dyn_sizes);  SNK_GC_WITH(this, _dyn_sizes, scale, sizes);
     list<Any> comp = list<Any>::to_fill();
     Any s;  SNK_ROOTS(this, scale, comp, s, (py::dyn::Loop) loop_1);
@@ -122,6 +124,7 @@ Any Cube::create(tuple_of<Any> _dyn_sizes, Any scale)
 {
     SNK_DEF("create", 34, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     Any sizes = py::box(_dyn_sizes);  SNK_GC_WITH(this, _dyn_sizes, scale, sizes);
     // L35: made = super().create(*sizes, scale=scale)
@@ -192,6 +195,7 @@ SNK_SMALL Int first(Any k)
 {
     SNK_DEF("first", 49, Int);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_create_1{"create"};
     static constinit const py::dyn::Site site_area_1{"area"};
             SNK_ROOTS((Any) make, (Any) tmp_1, (Any) tmp_2);
@@ -213,6 +217,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_register_1{"register"};
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_check_1{"check"};

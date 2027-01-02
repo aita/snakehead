@@ -104,6 +104,7 @@ P* use(Q* o, Int i)
 {
     SNK_DEF("use", 43, P*);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_put_1{"put"};
             SNK_ROOTS(o, i, (Any) attribute_of_2, (P*) pick_1);
     // L44: o.put(pick(i), num(i))
@@ -141,6 +142,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_put_1{"put"};
             SNK_ROOTS((Q*) q_1, (Any) tmp_1, (P*) pick_1, (py::shadow::ErasedWide) held,
                     (Any) item38_4, (std::pair<Any, Any>) values_1, (Any) snk_u, (Any) n_1,

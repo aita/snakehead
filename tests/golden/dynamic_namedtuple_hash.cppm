@@ -190,8 +190,9 @@ template <class T> SNK_SMALL bool same(T x);
 
 template <> inline bool same<Point*>(Point* x)
 {
-    SNK_DEF("same", 47, bool);  SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("same", 47, bool);
 
+    const py::call_level level_;  SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2);
     // L48: return hash(x) == hash(tuple(x))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(x)});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
@@ -205,8 +206,9 @@ template <> inline bool same<Point*>(Point* x)
 
 template <> inline bool same<Nothing*>(Nothing* x)
 {
-    SNK_DEF("same", 47, bool);  SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("same", 47, bool);
 
+    const py::call_level level_;  SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2);
     // L48: return hash(x) == hash(tuple(x))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(x)});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
@@ -220,8 +222,9 @@ template <> inline bool same<Nothing*>(Nothing* x)
 
 template <> inline bool same<Many*>(Many* x)
 {
-    SNK_DEF("same", 47, bool);  SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("same", 47, bool);
 
+    const py::call_level level_;  SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2);
     // L48: return hash(x) == hash(tuple(x))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(x)});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
@@ -235,8 +238,9 @@ template <> inline bool same<Many*>(Many* x)
 
 template <> inline bool same<Typed*>(Typed* x)
 {
-    SNK_DEF("same", 47, bool);  SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("same", 47, bool);
 
+    const py::call_level level_;  SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2);
     // L48: return hash(x) == hash(tuple(x))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(x)});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
@@ -250,8 +254,9 @@ template <> inline bool same<Typed*>(Typed* x)
 
 template <> inline bool same<Below*>(Below* x)
 {
-    SNK_DEF("same", 47, bool);  SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("same", 47, bool);
 
+    const py::call_level level_;  SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2);
     // L48: return hash(x) == hash(tuple(x))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(x)});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
@@ -265,8 +270,9 @@ template <> inline bool same<Below*>(Below* x)
 
 template <> inline bool same<Renamed*>(Renamed* x)
 {
-    SNK_DEF("same", 47, bool);  SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("same", 47, bool);
 
+    const py::call_level level_;  SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2);
     // L48: return hash(x) == hash(tuple(x))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(x)});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(48);

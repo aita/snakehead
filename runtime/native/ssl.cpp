@@ -743,6 +743,8 @@ Any add_certificates(const Any& context, const bytes& data, bool pem)
     int loaded = 0;
     bool good = true;
     while (good) {
+        if (!pem && loaded > 0 && BIO_eof(b))   // (the end: OpenSSL 3 and 4 have another error for a certificate read there)
+            break;
         X509* const x = pem ? PEM_read_bio_X509(b, nullptr, nullptr, nullptr) : d2i_X509_bio(b, nullptr);
         if (x == nullptr)
             break;

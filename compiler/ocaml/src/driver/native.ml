@@ -178,6 +178,15 @@ let quiet prog args = try Toolchain.capture prog args with Unix.Unix_error _ -> 
 
 let words s = List.filter (fun w -> w <> "") (String.split_on_char ' ' (String.trim s))
 
+(* A library's headers are the system's wherever they are (Homebrew's are under /opt): not held to the runtime's warnings. Not /usr/include, which
+   the compiler has in its place by itself. *)
+let rec as_system = function
+  | "-I" :: d :: rest -> as_system (("-I" ^ d) :: rest)
+  | f :: rest when String.starts_with ~prefix:"-I" f && f <> "-I" && f <> "-I/usr/include" ->
+    "-isystem" :: String.sub f 2 (String.length f - 2) :: as_system rest
+  | f :: rest -> f :: as_system rest
+  | [] -> []
+
 (* pkg-config's flags, or none where it is not there or does not know the library *)
 let pkg_config l args =
   match Toolchain.find_on_path (Option.value (Sys.getenv_opt "PATH") ~default:"") (if Sys.win32 then "pkg-config.exe" else "pkg-config") with
@@ -228,7 +237,7 @@ let system (toolchain : Toolchain.t) l ~static ~dir =
        | Toolchain.Msvc _ -> []
        | _ ->
          (match pkg_config l [ "--cflags" ], pkg_config l (if static then [ "--static"; "--libs" ] else [ "--libs" ]) with
-          | Some c, Some ls -> [ (c, as_static ls) ]
+          | Some c, Some ls -> [ (as_system c, as_static ls) ]
           | _ -> []))
       @ [ ([], as_static plain) ] in
   let result = List.find_opt builds candidates in

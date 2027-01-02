@@ -40,6 +40,7 @@ void Graph::init_(list<std::tuple<str, str, std::variant<double, Int>>> edges)
 {
     SNK_DEF("__init__", 5, void);
 
+    const py::call_level level_;
     // L6: self.adj = collections.defaultdict(dict)
     Any tmp_1 = py::box(&py::dict_type);  SNK_CHECK(6); SNK_GC_WITH(this, edges, tmp_1);
             SNK_ROOTS(this, edges, tmp_1, (::snk::_dyn_collections::defaultdict*) defaultdict_1,
@@ -70,6 +71,7 @@ std::pair<Any, Any> Graph::dijkstra(str s)
 {
     SNK_DEF("dijkstra", 8, std::pair<Any, Any>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};
     static constinit const py::dyn::Site site_items_1{"items"};
@@ -170,6 +172,7 @@ Any Graph::path(str s, str t)
 {
     SNK_DEF("path", 17, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     Any prev = py::dyn::unbound();
@@ -211,6 +214,7 @@ SNK_SMALL Any P::_make(Any iterable)
 {
     SNK_DEF("_make", 26, Any);
 
+    const py::call_level level_;
     Any made = py::dyn::unbound();
     made = py::box(py::type_of(this));  SNK_GC_WITH(this, iterable, made);
             SNK_ROOTS(this, iterable, made, (Any) tmp_1);
@@ -244,6 +248,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_asdict_1{"_asdict"};
             SNK_ROOTS((Graph*) graph_1, (std::pair<Any, Any>) dijkstra_1, (Any) held22,
                     (Any) held22_2, (::snk::_dyn_collections::Counter*) counter_1, (Any) held23,

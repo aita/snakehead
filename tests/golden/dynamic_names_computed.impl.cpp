@@ -47,6 +47,7 @@ SNK_SMALL std::variant<Int, str, std::monostate> Board::do_name(Any arg)
 {
     SNK_DEF("do_name", 13, std::variant<Int, str, std::monostate>);
 
+    const py::call_level level_;
     this->name = py::stored<Any>(this, arg);
     // L15: return arg
     std::variant<Int, str, std::monostate> tmp_1 =
@@ -59,8 +60,8 @@ SNK_SMALL std::variant<Int, str, std::monostate> Board::do_name(Any arg)
 std::variant<Int, str, std::monostate> run(Board* board, str command, std::variant<Int, str> arg)
 {
     SNK_DEF("run", 18, std::variant<Int, str, std::monostate>);
-    SNK_ROOTS(board, command, arg, (Any) f);
 
+    const py::call_level level_;  SNK_ROOTS(board, command, arg, (Any) f);
     Any f = py::dyn::run(py::dyn::Op(49), "getattr",
             {py::box(board), py::box("do_" + command), Any()});  SNK_KEEP(f); SNK_CHECK_GC(19);
     if (f.is_none()) {
@@ -80,10 +81,11 @@ std::variant<Int, str, std::monostate> run(Board* board, str command, std::varia
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Board*) board_1, (std::variant<Int, str, std::monostate>) run_1, (Any) snk_u,
-            (std::variant<Int, str, std::monostate>) run_2, (Any) snk_u_1,
-            (std::variant<Int, str, std::monostate>) run_3);
 
+    const py::call_level level_;
+            SNK_ROOTS((Board*) board_1, (std::variant<Int, str, std::monostate>) run_1, (Any) snk_u,
+                    (std::variant<Int, str, std::monostate>) run_2, (Any) snk_u_1,
+                    (std::variant<Int, str, std::monostate>) run_3);
     // L25: b = Board()
 
     Board* board_1 = py::init_rooted(py::make<Board>());  SNK_KEEP(board_1); SNK_CHECK(25);

@@ -26,8 +26,10 @@ constexpr const char* snk_file_ = "dynamic_unpack_texts.py";
 // L6: def two(values):
 void two(Any values)
 {
-    SNK_DEF("two", 6, void);  SNK_ROOTS(values, (py::shadow::ErasedWide) held, (str) print_arg0);
+    SNK_DEF("two", 6, void);
 
+    const py::call_level level_;
+            SNK_ROOTS(values, (py::shadow::ErasedWide) held, (str) print_arg0);
     SNK_TRY {
         auto held = py::dyn::as_pair(py::dyn::unpacked(values, 2));  SNK_KEEP(held); SNK_GC();
         auto& [a, b] = held;  SNK_CHECK(8);
@@ -44,6 +46,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_keys_1{"keys"};
     static constinit const py::dyn::Site site_items_1{"items"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,

@@ -46,8 +46,9 @@ SNK_SMALL void H::init_(std::variant<Never*, double, Int, str> a,
 // L19: def one(self):
 SNK_SMALL std::pair<bool, bool> H::one()
 {
-    SNK_DEF("one", 19, std::pair<bool, bool>);  SNK_ROOTS(this);
+    SNK_DEF("one", 19, std::pair<bool, bool>);
 
+    const py::call_level level_;  SNK_ROOTS(this);
     // L20: return self.a in (self.b,), self.a not in (self.b, 2)
     bool tmp_1 = py::dyn::is_in(std::visit([](const auto& v) { return py::box(v); }, this->a),
             py::box(std::tuple<std::variant<Never*, double, str>>{this->b}));  SNK_CHECK_GC(20);
@@ -60,8 +61,9 @@ SNK_SMALL std::pair<bool, bool> H::one()
 // L23: def g(x, y):
 SNK_SMALL bool g(Never* x, Never* y)
 {
-    SNK_DEF("g", 23, bool);  SNK_ROOTS(x, y);
+    SNK_DEF("g", 23, bool);
 
+    const py::call_level level_;  SNK_ROOTS(x, y);
     // L24: return x in (y, None)
     bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
             SNK_DROP(x, y); SNK_CHECK_GC(24);
@@ -73,6 +75,7 @@ bool snk_h_ov200_g(double x, double y)
 {
     SNK_DEF("g", 23, bool);
 
+    const py::call_level level_;
     // L24: return x in (y, None)
     bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
             SNK_CHECK_GC(24);
@@ -82,8 +85,9 @@ bool snk_h_ov200_g(double x, double y)
 // L23: def g(x, y):
 bool snk_h_ov250_g(str x, Int y)
 {
-    SNK_DEF("g", 23, bool);  SNK_ROOTS(x, y);
+    SNK_DEF("g", 23, bool);
 
+    const py::call_level level_;  SNK_ROOTS(x, y);
     // L24: return x in (y, None)
     bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
             SNK_DROP(x, y); SNK_CHECK_GC(24);
@@ -94,10 +98,11 @@ bool snk_h_ov250_g(str x, Int y)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Any) item29_4, (std::pair<Any, Any>) values_1,
-            (Any) a_1, (Any) tmp_2, (std::variant<Never*, double, Int, str>) tmp_3, (Any) b_1,
-            (std::variant<Never*, double, str>) tmp_5);
 
+    const py::call_level level_;
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) item29_4, (std::pair<Any, Any>) values_1,
+                    (Any) a_1, (Any) tmp_2, (std::variant<Never*, double, Int, str>) tmp_3,
+                    (Any) b_1, (std::variant<Never*, double, str>) tmp_5);
     // L27: n = float("nan")
 
     double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(27);

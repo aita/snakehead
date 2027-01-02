@@ -33,7 +33,7 @@ let table = [
     about = "Prints where the result is: in DIR/<compiler>-<system>-<profile>/ (--build-dir DIR, default build), or\n\
              where -o says. Without --vm or --target=wasm it is an executable compiled from C++.\n\
              A second build compiles only what changed. `build --pgo FILE -- ARGS` runs the program with ARGS.\n";
-    takes = [ "o"; "vm"; "native"; "standalone"; "target"; "lib"; "pack"; "pgo"; "pgo-generate"; "timings"; "from-hir"; "uses"; "host-glue"; "for-tests"; "against" ] @ compiling @ reading };
+    takes = [ "o"; "vm"; "native"; "standalone"; "target"; "lib"; "pack"; "pgo"; "bolt"; "pgo-generate"; "timings"; "from-hir"; "uses"; "host-glue"; "for-tests"; "against" ] @ compiling @ reading };
   { name = "check"; args = "FILE"; summary = "report what would not compile; build nothing"; sources = true;
     about = "A program that has not changed since its last check is not checked again: what was said is said again.\n";
     takes = [ "report"; "target"; "native-bits"; "certificates"; "write-record"; "emit-annotated"; "ast-compare"; "no-ast-compare" ] @ reading };
@@ -120,6 +120,7 @@ let options = [
   ("profile", "--profile NAME", "how it is optimised: dev (the default), release, test, or a\n[profile.NAME] of the project file");
   ("release", "--release", "--profile release, optimised: for what is shipped, and for measuring time");
   ("pgo", "--pgo", "a release optimised by a run of the program with the arguments after --");
+  ("bolt", "--bolt", "--pgo, and the code laid out by a second run (Linux: LLVM's BOLT)");
   ("pgo-generate", "--pgo-generate[=PATH]", "run: also write to PATH what types came to each place of the source, on\nthe VM; for you to read: the compiler does not use it yet\nbuild --vm: also write IMAGE.places, which snakehead merge-pgo needs");
   ("cc", "--cc NAME[=PATH]", "the C++ compiler: clang (the default), gcc or msvc");
   ("device", "--device CMD", "the machine that runs what is typed: a command that speaks shvm --repl's\nprotocol");

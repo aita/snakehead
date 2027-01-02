@@ -144,6 +144,7 @@ Any singledispatch::register_(Any cls, Any func)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_clear_1{"clear"};
             SNK_ROOTS(this, cls, func, (str) tmp_2, (str) tmp_3);
     // L194: if not isinstance(cls, type):

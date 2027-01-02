@@ -52,8 +52,10 @@ Any e(fn<Any()> f)
 Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 8, Any);
-    SNK_ROOTS((::snk::_dyn_string::Template*) template_1, (Any) snk_u, (Any) tmp_1, (Any) tmp_2);
 
+    const py::call_level level_;
+            SNK_ROOTS((::snk::_dyn_string::Template*) template_1, (Any) snk_u, (Any) tmp_1,
+                    (Any) tmp_2);
     // L8: Template(t).substitute(m, **k)
     ::snk::_dyn_string::Template* template_1 =
             py::init_rooted(py::make<::snk::_dyn_string::Template>(), t);
@@ -69,8 +71,10 @@ Any lambda_closure_0::operator()()
 Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 8, Any);
-    SNK_ROOTS((::snk::_dyn_string::Template*) template_1, (Any) snk_u, (Any) tmp_1, (Any) tmp_2);
 
+    const py::call_level level_;
+            SNK_ROOTS((::snk::_dyn_string::Template*) template_1, (Any) snk_u, (Any) tmp_1,
+                    (Any) tmp_2);
     // L8: Template(t).safe_substitute(m, **k)
     ::snk::_dyn_string::Template* template_1 =
             py::init_rooted(py::make<::snk::_dyn_string::Template>(), t);
@@ -120,14 +124,16 @@ Any s(Any t, Any m, dict<str, Any> _dyn_k)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((::snk::_dyn_string::Template*) template_1, (Any) held9,
-            (::snk::_dyn_string::Template*) template_2, (::snk::_dyn_string::Template*) self_1,
-            (Any) tmp_1, (Any) held9_2, (py::shadow::ErasedWide) held, (str) t_item_1, (str) t_1,
-            (str) held10, (str) t_2, (Any) t, (Any) tmp_2, (Any) held10_2, (Any) t_4, (Any) tmp_3,
-            (Any) held10_3, (::snk::_dyn_string::Template*) template_3,
-            (::snk::_dyn_string::Template*) self_2, (Any) tmp_4, (Any) tmp_5, (Any) held11,
-            (::snk::_dyn_string::Template*) template_4, (Any) held11_2);
 
+    const py::call_level level_;
+            SNK_ROOTS((::snk::_dyn_string::Template*) template_1, (Any) held9,
+                    (::snk::_dyn_string::Template*) template_2,
+                    (::snk::_dyn_string::Template*) self_1, (Any) tmp_1, (Any) held9_2,
+                    (py::shadow::ErasedWide) held, (str) t_item_1, (str) t_1, (str) held10,
+                    (str) t_2, (Any) t, (Any) tmp_2, (Any) held10_2, (Any) t_4, (Any) tmp_3,
+                    (Any) held10_3, (::snk::_dyn_string::Template*) template_3,
+                    (::snk::_dyn_string::Template*) self_2, (Any) tmp_4, (Any) tmp_5, (Any) held11,
+                    (::snk::_dyn_string::Template*) template_4, (Any) held11_2);
     ::snk::_dyn_string::snk_h_init();  SNK_CHECK(3);
     ::snk::_dyn_collections::snk_h_init();
     // L9: print(Template("$a ${b} $$ $a.").substitute(a=1, b="x"),

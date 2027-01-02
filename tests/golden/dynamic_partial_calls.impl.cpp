@@ -68,6 +68,7 @@ SNK_SMALL Any Adder::add(Any x, Any times)
     static constexpr py::Function fn_{"add", snk_file_, 50};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     // L51: return self.n + x * times
     Any snk_u = this->n;  SNK_ROOTS(this, snk_u);
     Any tmp_1 = py::dyn::mul(x, times);  SNK_CHECK(51); SNK_GC_WITH(tmp_1);
@@ -99,7 +100,8 @@ SNK_SMALL Any Adder::snk_u_ZuZucall_Zu(Any x)
     }
     static constexpr py::Function fn_{"__call__", snk_file_, 53};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L54: return self.n - x
     Any tmp_1 = py::dyn::sub(this->n, x);  SNK_CHECK(54); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -110,6 +112,7 @@ SNK_SMALL Any show(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwargs)
 {
     SNK_DEF("show", 8, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
 
     Any args = py::box(_dyn_args);  SNK_GC_WITH(_dyn_args, _dyn_kwargs, args);
@@ -136,6 +139,7 @@ Any recursive(Any n, Any again)
 {
     SNK_DEF_RECURSIVE("recursive", 68, Any);
 
+    const py::call_level level_;
     Any value_1;
     bool quick_1 = false;
             SNK_ROOTS(n, again, (Any) value_1, (Any) value_2, (Any) tmp_2,
@@ -188,6 +192,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_n_1{"n"};
             SNK_ROOTS_GROUPS(((Any) tmp_1, (::snk::_dyn_functools::partial*) partial_1,

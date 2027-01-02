@@ -69,8 +69,9 @@ SNK_SMALL void Text::init_(str text)
 // L21: def __init__(self, items):
 SNK_SMALL void snk_u_RecordZd901::init_(dict<str, Record*> items)
 {
-    SNK_DEF("__init__", 21, void);  SNK_ROOTS(this, items);
+    SNK_DEF("__init__", 21, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, items);
     snk_u_ValueZd901::init_();  SNK_CHECK_GC(22);
     // L23: self.items = items
     Any tmp_1 = py::dyn::boxed(items);  SNK_DROP(items); SNK_CHECK(23); SNK_GC_WITH(tmp_1);
@@ -98,8 +99,9 @@ SNK_SMALL void snk_u_RecordZd901::other()
 // L31: def names(self):
 SNK_SMALL Any snk_u_RecordZd901::names()
 {
-    SNK_DEF("names", 31, Any);  SNK_ROOTS(this);
+    SNK_DEF("names", 31, Any);
 
+    const py::call_level level_;  SNK_ROOTS(this);
     // L32: return sorted(self.items)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted", {this->items});
             SNK_CHECK(32); SNK_GC_WITH(tmp_1);
@@ -128,6 +130,7 @@ Any Value::other()
 {
     SNK_DEF("other", 10, Any);
 
+    const py::call_level level_;
     // L11: return Record({})
     Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(11);
     Record* record_1 = py::init(py::make<Record>(), tmp_1);  SNK_CHECK(11);
@@ -173,8 +176,9 @@ Any Record::other()
 // L31: def names(self):
 Any Record::names()
 {
-    SNK_DEF("names", 31, Any);  SNK_ROOTS(this);
+    SNK_DEF("names", 31, Any);
 
+    const py::call_level level_;  SNK_ROOTS(this);
     // L32: return sorted(self.items)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted", {this->items});
             SNK_CHECK(32); SNK_GC_WITH(tmp_1);
@@ -186,6 +190,7 @@ void show(dict<str, std::variant<Value*, Int>> kept, str k)
 {
     SNK_DEF("show", 35, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_as_object_1{"as_object"};
     static constinit const py::dyn::Site site_names_1{"names"};
     static constinit const py::dyn::Site site_other_1{"other"};
@@ -222,6 +227,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     // L44: found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
     Text* text_1 = py::init(py::make<Text>(), "a");  SNK_CHECK(44);
     std::variant<Value*, Int> snk_u_1 = std::variant<Value*, Int>{std::in_place_index<0>, text_1};

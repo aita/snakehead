@@ -111,6 +111,7 @@ void Q::init_(Any it)
 {
     SNK_DEF("__init__", 21, void);
 
+    const py::call_level level_;
     // L21: self.d = deque(it or [])
     Any boolop = it;  SNK_ROOTS(this, boolop);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK_GC(21);
@@ -163,6 +164,7 @@ Any f(Any d, Any x)
 {
     SNK_DEF("f", 9, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_copy_1{"copy"};
     static constinit const py::dyn::Site site_clear_1{"clear"};
@@ -208,6 +210,7 @@ Any snk_h_ov200_f(Any d, str x)
 {
     SNK_DEF("f", 9, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_copy_1{"copy"};
     static constinit const py::dyn::Site site_clear_1{"clear"};
@@ -253,6 +256,7 @@ Any snk_h_ov250_f(Any d, double x)
 {
     SNK_DEF("f", 9, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_copy_1{"copy"};
     static constinit const py::dyn::Site site_clear_1{"clear"};
@@ -298,6 +302,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_maxlen_1{"maxlen"};
             SNK_ROOTS((::snk::_dyn_collections::deque*) deque_1, (Any) tmp_1, (Int) i_1,

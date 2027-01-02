@@ -153,231 +153,231 @@ l 584 586
 593 235 def keys(self):
 599 236 return dict([(k, None) for k in self]).keys()
 618 238 def items(self):
-624 239 return dict([(k, self[k]) for k in self]).items()
-645 241 def values(self):
-651 242 return dict([(k, self[k]) for k in self]).values()
-673 244 def __eq__(self, other):
-682 245 if not isinstance(other, Mapping):
-687 246 return NotImplemented
-692 247 return dict(self.items()) == dict(other.items())
-706 341 def __contains__(self, value):
-708 342 return False
-712 344 def __le__(self, other):
-716 345 if not isinstance(other, Set):
-726 346 return NotImplemented
-732 347 if len(self) > len(other):
-736 348 return False
-742 349 for elem in self:
-748 350 if elem not in other:
-750 351 return False
-753 349 for elem in self:
-754 352 return True
-758 354 def __lt__(self, other):
-765 355 if not isinstance(other, Set):
-770 356 return NotImplemented
-775 357 return len(self) < len(other) and self <= other
-788 359 def __gt__(self, other):
-794 360 if not isinstance(other, Set):
-799 361 return NotImplemented
-804 362 return len(self) > len(other) and self >= other
-817 364 def __ge__(self, other):
-821 365 if not isinstance(other, Set):
-831 366 return NotImplemented
-837 367 if len(self) < len(other):
-841 368 return False
-847 369 for elem in other:
-850 370 if elem not in self:
-851 371 return False
-854 369 for elem in other:
-855 372 return True
-859 374 def __eq__(self, other):
-866 375 if not isinstance(other, Set):
-871 376 return NotImplemented
-876 377 return len(self) == len(other) and self <= other
-889 379 def isdisjoint(self, other):
-893 380 for value in other:
-901 381 if value in self:
-902 382 return False
-905 380 for value in other:
-906 383 return True
-910 392 def __contains__(self, value):
-912 393 return False
-916 395 def add(self, value): ...
-919 396 def discard(self, value): ...
-922 398 def isdisjoint(self, other):
-926 399 for value in other:
-934 400 if value in self:
-935 401 return False
-938 399 for value in other:
-939 402 return True
-943 404 def remove(self, value):
-947 405 if value not in self:
-949 406 raise KeyError(value)
-951 407 self.discard(value)
-955 409 def pop(self):
-959 410 it = iter(self)
-962 411 try:
-964 412 value = next(it)
-l 963 966
-968 414 raise KeyError from None
-l 967 969
-970 415 self.discard(value)
-971 416 return value
-975 418 def clear(self):
-979 419 try:
-980 420 while True:
-981 421 self.pop()
-l 980 983
-l 984 984
-988 259 def get(self, key, default=None):
-994 260 try:
-996 261 return self[key]
-l 995 1000
-1002 263 return default
-l 1001 1004
-1005 260 try:
-1011 265 def __contains__(self, key):
-1017 266 try:
-1019 267 self[key]
-l 1018 1021
-1022 269 return False
-l 1022 1024
-1025 271 return True
+625 239 return dict([(k, self[k]) for k in self]).items()
+646 241 def values(self):
+652 242 return dict([(k, self[k]) for k in self]).values()
+674 244 def __eq__(self, other):
+684 245 if not isinstance(other, Mapping):
+689 246 return NotImplemented
+694 247 return dict(self.items()) == dict(other.items())
+708 341 def __contains__(self, value):
+710 342 return False
+714 344 def __le__(self, other):
+718 345 if not isinstance(other, Set):
+728 346 return NotImplemented
+734 347 if len(self) > len(other):
+738 348 return False
+744 349 for elem in self:
+750 350 if elem not in other:
+752 351 return False
+755 349 for elem in self:
+756 352 return True
+760 354 def __lt__(self, other):
+767 355 if not isinstance(other, Set):
+772 356 return NotImplemented
+777 357 return len(self) < len(other) and self <= other
+790 359 def __gt__(self, other):
+796 360 if not isinstance(other, Set):
+801 361 return NotImplemented
+806 362 return len(self) > len(other) and self >= other
+819 364 def __ge__(self, other):
+823 365 if not isinstance(other, Set):
+833 366 return NotImplemented
+839 367 if len(self) < len(other):
+843 368 return False
+849 369 for elem in other:
+852 370 if elem not in self:
+853 371 return False
+856 369 for elem in other:
+857 372 return True
+861 374 def __eq__(self, other):
+869 375 if not isinstance(other, Set):
+874 376 return NotImplemented
+879 377 return len(self) == len(other) and self <= other
+892 379 def isdisjoint(self, other):
+896 380 for value in other:
+904 381 if value in self:
+905 382 return False
+908 380 for value in other:
+909 383 return True
+913 392 def __contains__(self, value):
+915 393 return False
+919 395 def add(self, value): ...
+922 396 def discard(self, value): ...
+925 398 def isdisjoint(self, other):
+929 399 for value in other:
+937 400 if value in self:
+938 401 return False
+941 399 for value in other:
+942 402 return True
+946 404 def remove(self, value):
+950 405 if value not in self:
+952 406 raise KeyError(value)
+954 407 self.discard(value)
+958 409 def pop(self):
+962 410 it = iter(self)
+965 411 try:
+967 412 value = next(it)
+l 966 969
+971 414 raise KeyError from None
+l 970 972
+973 415 self.discard(value)
+974 416 return value
+978 418 def clear(self):
+982 419 try:
+983 420 while True:
+984 421 self.pop()
+l 983 986
+l 987 987
+991 259 def get(self, key, default=None):
+997 260 try:
+999 261 return self[key]
+l 998 1003
+1005 263 return default
+l 1004 1007
+1008 260 try:
+1014 265 def __contains__(self, key):
+1020 266 try:
+1022 267 self[key]
+l 1021 1024
+1025 269 return False
 l 1025 1027
-1028 266 try:
-1034 273 def keys(self):
-1040 274 return dict([(k, None) for k in self]).keys()
-1059 276 def items(self):
-1065 277 return dict([(k, self[k]) for k in self]).items()
-1086 279 def values(self):
-1092 280 return dict([(k, self[k]) for k in self]).values()
-1114 282 def __eq__(self, other):
-1123 283 if not isinstance(other, Mapping):
-1128 284 return NotImplemented
-1133 285 return dict(self.items()) == dict(other.items())
-1147 287 def pop(self, key, *default):
-1155 288 try:
-1158 289 value = self[key]
-l 1157 1161
-1164 291 if default:
-1167 292 return default[0]
-1173 293 raise
-l 1162 1174
-1176 295 del self[key]
-1178 296 return value
-l 1175 1180
-1181 288 try:
-1187 298 def popitem(self):
-1191 299 try:
-1196 300 key = next(iter(self))
-l 1195 1201
-1203 302 raise KeyError from None
-l 1202 1204
-1206 303 value = self[key]
-1209 304 del self[key]
-1211 305 return key, value
-1215 307 def clear(self):
-1219 308 try:
-1220 309 while True:
-1221 310 self.popitem()
-l 1220 1223
-l 1224 1224
-1228 314 def update(self, other=(), /, **kwds):
-1264 315 if isinstance(other, Mapping):
-1271 316 for key in other:
-1275 317 self[key] = other[key]
-1287 318 elif hasattr(other, "keys"):
-1293 319 for key in other.keys():
-1302 320 self[key] = other[key]
-1311 322 for key, value in other:
-1318 323 self[key] = value
-1328 324 for key, value in kwds.items():
-1339 325 self[key] = value
-1342 324 for key, value in kwds.items():
-1346 327 def setdefault(self, key, default=None):
-1352 328 try:
-1354 329 return self[key]
-l 1353 1358
-1361 331 self[key] = default
-l 1359 1363
-1364 328 try:
-1366 332 return default
-1370 0 
-1377 32 def __hash__(self): ...
-1380 38 def __call__(self, *args, **kwds): ...
-1383 44 def __len__(self): ...
-1386 52 return False
-1389 58 def __iter__(self): ...
-1392 65 def __reversed__(self): ...
-1396 75 return False
-1400 84 return self
-1403 105 raise RuntimeError("generator ignored GeneratorExit")
-1407 140 return sum([1 for v in self if v is value or v == value])
-1411 211 return self
-1417 247 return dict(self.items()) == dict(other.items())
-1424 314 def update(self, other=(), /, **kwds):
-1428 332 return default
-1434 383 return True
-1440 423 pass
-1450 0 
-g 1655
-g 1658
-g 1661
-g 1700
-g 1730
-g 1743
-g 1759
-g 1762
-g 1768
-g 1771
-g 1774
-g 1791
-g 1794
-g 1797
+1028 271 return True
+l 1028 1030
+1031 266 try:
+1037 273 def keys(self):
+1043 274 return dict([(k, None) for k in self]).keys()
+1062 276 def items(self):
+1069 277 return dict([(k, self[k]) for k in self]).items()
+1090 279 def values(self):
+1096 280 return dict([(k, self[k]) for k in self]).values()
+1118 282 def __eq__(self, other):
+1128 283 if not isinstance(other, Mapping):
+1133 284 return NotImplemented
+1138 285 return dict(self.items()) == dict(other.items())
+1152 287 def pop(self, key, *default):
+1160 288 try:
+1163 289 value = self[key]
+l 1162 1166
+1169 291 if default:
+1172 292 return default[0]
+1178 293 raise
+l 1167 1179
+1181 295 del self[key]
+1183 296 return value
+l 1180 1185
+1186 288 try:
+1192 298 def popitem(self):
+1196 299 try:
+1201 300 key = next(iter(self))
+l 1200 1206
+1208 302 raise KeyError from None
+l 1207 1209
+1211 303 value = self[key]
+1214 304 del self[key]
+1216 305 return key, value
+1220 307 def clear(self):
+1224 308 try:
+1225 309 while True:
+1226 310 self.popitem()
+l 1225 1228
+l 1229 1229
+1233 314 def update(self, other=(), /, **kwds):
+1269 315 if isinstance(other, Mapping):
+1276 316 for key in other:
+1280 317 self[key] = other[key]
+1292 318 elif hasattr(other, "keys"):
+1298 319 for key in other.keys():
+1307 320 self[key] = other[key]
+1316 322 for key, value in other:
+1323 323 self[key] = value
+1333 324 for key, value in kwds.items():
+1344 325 self[key] = value
+1347 324 for key, value in kwds.items():
+1351 327 def setdefault(self, key, default=None):
+1357 328 try:
+1359 329 return self[key]
+l 1358 1363
+1366 331 self[key] = default
+l 1364 1368
+1369 328 try:
+1371 332 return default
+1375 0 
+1382 32 def __hash__(self): ...
+1385 38 def __call__(self, *args, **kwds): ...
+1388 44 def __len__(self): ...
+1391 52 return False
+1394 58 def __iter__(self): ...
+1397 65 def __reversed__(self): ...
+1401 75 return False
+1405 84 return self
+1408 105 raise RuntimeError("generator ignored GeneratorExit")
+1412 140 return sum([1 for v in self if v is value or v == value])
+1416 211 return self
+1422 247 return dict(self.items()) == dict(other.items())
+1429 314 def update(self, other=(), /, **kwds):
+1433 332 return default
+1439 383 return True
+1445 423 pass
+1455 0 
+g 1660
+g 1663
+g 1666
+g 1705
+g 1735
+g 1748
+g 1764
+g 1767
+g 1773
+g 1776
+g 1779
+g 1796
+g 1799
 g 1802
-g 1826
-g 1829
-g 1832
-g 1835
-g 1838
-g 1844
-g 1847
-g 1850
-g 1853
-g 1856
-g 1860
-g 1863
-g 1880
-g 1884
-g 1887
-g 1890
-g 1893
-g 1896
-g 1919
-g 1923
-g 1926
-g 1929
-g 1932
-g 1935
-g 1938
-g 1942
-g 1945
-g 1948
-g 1954
-g 1977
-g 1980
-g 1983
-g 1986
-g 1989
-g 1992
-g 1995
-g 2012
-g 2015
-g 2018
-g 2021
-g 2024
-g 2027
-g 2030
+g 1807
+g 1831
+g 1834
+g 1837
+g 1840
+g 1843
+g 1849
+g 1852
+g 1855
+g 1858
+g 1861
+g 1865
+g 1868
+g 1885
+g 1889
+g 1892
+g 1895
+g 1898
+g 1901
+g 1924
+g 1928
+g 1931
+g 1934
+g 1937
+g 1940
+g 1943
+g 1947
+g 1950
+g 1953
+g 1959
+g 1982
+g 1985
+g 1988
+g 1991
+g 1994
+g 1997
+g 2000
+g 2017
+g 2020
+g 2023
+g 2026
+g 2029
+g 2032
+g 2035
 file dynamic_callable_alias.cppm dynamic_callable_alias.py
 40 22 print(over(lambda x: x + 1, 3), twice(lambda x: x * 3, 2), kind([1]), kind(2))
 file dynamic_callable_alias.impl.cpp dynamic_callable_alias.py
@@ -388,13 +388,13 @@ f 28 34 10 over
 42 15 return f(f(x))
 f 38 45 14 twice
 48 18 def kind(x):
-53 19 return "sequence" if isinstance(x, Sequence) else "other"
-f 49 59 18 kind
-62 18 def kind(x):
-67 19 return "sequence" if isinstance(x, Sequence) else "other"
-f 63 72 18 kind
-74 22 print(over(lambda x: x + 1, 3), twice(lambda x: x * 3, 2), kind([1]), kind(2))
-85 3 """What a type alias stands for is a hint: Callable in it is typing's, beside one that is read as a value."""
-92 22 print(over(lambda x: x + 1, 3), twice(lambda x: x * 3, 2), kind([1]), kind(2))
-f 86 101 1 <module>
-105 3 """What a type alias stands for is a hint: Callable in it is typing's, beside one that is read as a value."""
+54 19 return "sequence" if isinstance(x, Sequence) else "other"
+f 49 60 18 kind
+63 18 def kind(x):
+69 19 return "sequence" if isinstance(x, Sequence) else "other"
+f 64 74 18 kind
+76 22 print(over(lambda x: x + 1, 3), twice(lambda x: x * 3, 2), kind([1]), kind(2))
+87 3 """What a type alias stands for is a hint: Callable in it is typing's, beside one that is read as a value."""
+94 22 print(over(lambda x: x + 1, 3), twice(lambda x: x * 3, 2), kind([1]), kind(2))
+f 88 103 1 <module>
+107 3 """What a type alias stands for is a hint: Callable in it is typing's, beside one that is read as a value."""

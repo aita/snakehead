@@ -36,6 +36,7 @@ str P::repr_()
 {
     SNK_DEF("__repr__", 9, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
 
     // L9: class P:
@@ -220,6 +221,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<P> p_obj;
     static constinit const py::dyn::Site site_get_1{"get"};
             SNK_ROOTS((py::stack<P>) p_obj, (Any) module_1, (Any) tmp_1, (D*) print_arg0,

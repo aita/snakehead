@@ -943,97 +943,97 @@ g 3498
 file threads_sqlite3.cppm threads_sqlite3.py
 file threads_sqlite3.impl.cpp threads_sqlite3.py
 28 12 def own(seed: int) -> None:
-35 13 con = sqlite3.connect(":memory:")
-38 14 con.execute("create table t (id integer primary key, v int, s text)")
-43 15 con.executemany("insert into t (v, s) values (?, ?)", [(i * seed, "text " + str(i)) for i in range(400)])
-51 16 total = 0
-52 17 for turn in range(5):
-62 18 for row in con.execute("select v, s from t where id % 5 = ? order by v desc", (turn,)):
-69 19 if isinstance(row, tuple):
-71 20 v = row[0]
-75 21 if isinstance(v, int):
-77 22 total += v
-84 23 con.execute("select id from t").fetchone()   # (left in the middle of its rows)
-92 24 con.commit()
-93 25 con.close()
-94 26 with lock:
-97 27 sums.append(total)
-l 96 98
-100 26 with lock:
-f 29 101 12 own
-104 30 def churn(rounds: int) -> None:
-112 31 for n in range(rounds):
-125 32 kept.append([str(n), str(n + 1)])
-129 33 if len(kept) > 50:
-130 34 kept.clear()
-138 32 kept.append([str(n), str(n + 1)])
-140 33 if len(kept) > 50:
-141 34 kept.clear()
-f 105 146 30 churn
-149 41 def add(who: int) -> None:
-155 42 for n in range(100):
-159 43 shared.execute(f"insert into c values ({who}, ?)", (n,))
-170 45 for row in shared.execute(f"select count(*) from c where who = {who}"):
-181 46 if isinstance(row, tuple):
-183 47 v = row[0]
-190 48 if not isinstance(v, int) or v != n + 1:
-196 49 with lock:
-199 50 sums.append(-1)
-l 198 200
-202 49 with lock:
-f 150 209 41 add
-212 57 def texts(who: int) -> None:
-218 58 for n in range(300):
-228 59 for row in small.execute(f"select {n % 7} + {who} * 10"):
-239 60 if isinstance(row, tuple):
-241 61 v = row[0]
-248 62 if not isinstance(v, int) or v != n % 7 + who * 10:
-254 63 with lock:
-257 64 sums.append(-2)
-l 256 258
-260 63 with lock:
-f 213 267 57 texts
-270 71 def refused() -> None:
-274 72 try:
-275 73 strict.execute("select 1")
-l 275 278
-280 75 said.append(str(e).split(".")[0])
-l 279 285
-f 271 286 71 refused
-289 82 def stop() -> None:
-295 83 while not stopped.wait(0.01):
-300 84 endless.interrupt()
-f 290 302 82 stop
-305 4 import sqlite3
-325 7 lock = threading.Lock()
-328 8 sums: list[int] = []
-329 9 kept: list[list[str]] = []
-333 37 shared = sqlite3.connect(":memory:", check_same_thread=False, isolation_level=None)
-338 38 shared.execute("create table c (who int, n int)")
-344 54 small = sqlite3.connect(":memory:", check_same_thread=False, isolation_level=None, cached_statements=2)
-351 67 strict = sqlite3.connect(":memory:")
-356 68 said: list[str] = []
-359 78 endless = sqlite3.connect(":memory:", check_same_thread=False)
-364 79 stopped = threading.Event()
-370 87 threads = [threading.Thread(target=own, args=(s,)) for s in (1, 2, 3)] + [threading.Thread(target=churn, args=(20000,))]
-399 88 threads += [threading.Thread(target=add, args=(n,)) for n in range(3)] + [threading.Thread(target=refused)]
-423 89 threads += [threading.Thread(target=texts, args=(n,)) for n in range(3)]
-442 90 threads.append(threading.Thread(target=stop))
-449 91 for t in threads:
-457 92 t.start()
-461 93 try:
-462 94 endless.execute("with recursive c(n) as (select 1 union all select n + 1 from c) select count(*) from c")
-466 95 print("it ended")
-l 462 467
-469 97 print(e, e.sqlite_errorname)
-l 468 471
-472 98 stopped.set()
-473 99 for t in threads:
-481 100 t.join()
-485 101 print(sorted(sums), said)
-492 102 for row in shared.execute("select who, count(*) = 100 from c group by who order by who"):
-506 103 if isinstance(row, tuple):
-509 104 print([v for v in row if isinstance(v, int)])
-523 102 for row in shared.execute("select who, count(*) = 100 from c group by who order by who"):
-f 306 524 1 <module>
-528 4 import sqlite3
+36 13 con = sqlite3.connect(":memory:")
+39 14 con.execute("create table t (id integer primary key, v int, s text)")
+44 15 con.executemany("insert into t (v, s) values (?, ?)", [(i * seed, "text " + str(i)) for i in range(400)])
+52 16 total = 0
+53 17 for turn in range(5):
+63 18 for row in con.execute("select v, s from t where id % 5 = ? order by v desc", (turn,)):
+70 19 if isinstance(row, tuple):
+72 20 v = row[0]
+76 21 if isinstance(v, int):
+78 22 total += v
+85 23 con.execute("select id from t").fetchone()   # (left in the middle of its rows)
+93 24 con.commit()
+94 25 con.close()
+95 26 with lock:
+98 27 sums.append(total)
+l 97 99
+101 26 with lock:
+f 29 102 12 own
+105 30 def churn(rounds: int) -> None:
+113 31 for n in range(rounds):
+126 32 kept.append([str(n), str(n + 1)])
+130 33 if len(kept) > 50:
+131 34 kept.clear()
+139 32 kept.append([str(n), str(n + 1)])
+141 33 if len(kept) > 50:
+142 34 kept.clear()
+f 106 147 30 churn
+150 41 def add(who: int) -> None:
+156 42 for n in range(100):
+160 43 shared.execute(f"insert into c values ({who}, ?)", (n,))
+171 45 for row in shared.execute(f"select count(*) from c where who = {who}"):
+182 46 if isinstance(row, tuple):
+184 47 v = row[0]
+191 48 if not isinstance(v, int) or v != n + 1:
+197 49 with lock:
+200 50 sums.append(-1)
+l 199 201
+203 49 with lock:
+f 151 210 41 add
+213 57 def texts(who: int) -> None:
+219 58 for n in range(300):
+229 59 for row in small.execute(f"select {n % 7} + {who} * 10"):
+240 60 if isinstance(row, tuple):
+242 61 v = row[0]
+249 62 if not isinstance(v, int) or v != n % 7 + who * 10:
+255 63 with lock:
+258 64 sums.append(-2)
+l 257 259
+261 63 with lock:
+f 214 268 57 texts
+271 71 def refused() -> None:
+275 72 try:
+276 73 strict.execute("select 1")
+l 276 279
+281 75 said.append(str(e).split(".")[0])
+l 280 286
+f 272 287 71 refused
+290 82 def stop() -> None:
+296 83 while not stopped.wait(0.01):
+301 84 endless.interrupt()
+f 291 303 82 stop
+306 4 import sqlite3
+326 7 lock = threading.Lock()
+329 8 sums: list[int] = []
+330 9 kept: list[list[str]] = []
+334 37 shared = sqlite3.connect(":memory:", check_same_thread=False, isolation_level=None)
+339 38 shared.execute("create table c (who int, n int)")
+345 54 small = sqlite3.connect(":memory:", check_same_thread=False, isolation_level=None, cached_statements=2)
+352 67 strict = sqlite3.connect(":memory:")
+357 68 said: list[str] = []
+360 78 endless = sqlite3.connect(":memory:", check_same_thread=False)
+365 79 stopped = threading.Event()
+371 87 threads = [threading.Thread(target=own, args=(s,)) for s in (1, 2, 3)] + [threading.Thread(target=churn, args=(20000,))]
+400 88 threads += [threading.Thread(target=add, args=(n,)) for n in range(3)] + [threading.Thread(target=refused)]
+424 89 threads += [threading.Thread(target=texts, args=(n,)) for n in range(3)]
+443 90 threads.append(threading.Thread(target=stop))
+450 91 for t in threads:
+458 92 t.start()
+462 93 try:
+463 94 endless.execute("with recursive c(n) as (select 1 union all select n + 1 from c) select count(*) from c")
+467 95 print("it ended")
+l 463 468
+470 97 print(e, e.sqlite_errorname)
+l 469 472
+473 98 stopped.set()
+474 99 for t in threads:
+482 100 t.join()
+486 101 print(sorted(sums), said)
+493 102 for row in shared.execute("select who, count(*) = 100 from c group by who order by who"):
+507 103 if isinstance(row, tuple):
+510 104 print([v for v in row if isinstance(v, int)])
+524 102 for row in shared.execute("select who, count(*) = 100 from c group by who order by who"):
+f 307 525 1 <module>
+529 4 import sqlite3

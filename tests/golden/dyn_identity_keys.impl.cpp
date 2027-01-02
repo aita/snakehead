@@ -56,6 +56,7 @@ SNK_SMALL bool Same::eq_(Any other)
     static constexpr py::Function fn_{"__eq__", snk_file_, 20};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this, other);
     // L21: return isinstance(other, Node) and other.n == self.n
@@ -74,6 +75,7 @@ SNK_SMALL Int Same::hash_()
 {
     SNK_DEF("__hash__", 23, Int);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L24: return hash(self.n)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {this->n});
@@ -106,6 +108,7 @@ SNK_SMALL str Pair::repr_()
 {
     SNK_DEF("__repr__", 37, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L37: NamedTuple
 
@@ -127,6 +130,7 @@ SNK_SMALL str Loose::repr_()
 {
     SNK_DEF("__repr__", 42, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L42: Loose
 
@@ -153,6 +157,7 @@ Any use(Any xs)
 {
     SNK_DEF("use", 59, Any);
 
+    const py::call_level level_;
     Any d = py::dyn::unbound();
     d = py::dyn::empty_dict();  SNK_CHECK(60);
     Int count61_16 = 0;
@@ -188,6 +193,7 @@ Any churn()
 {
     SNK_DEF("churn", 81, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};
     Any index = py::dyn::unbound();
     Any more = py::dyn::unbound();
@@ -318,6 +324,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_init_1{"__init__"};
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};

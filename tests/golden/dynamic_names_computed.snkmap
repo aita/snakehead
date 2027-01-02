@@ -9,24 +9,24 @@ f 30 36 6 __init__
 39 10 def do_clear(self, arg):
 41 11 self.cells = arg
 46 13 def do_name(self, arg):
-50 14 self.name = arg
-52 15 return arg
-f 47 56 13 do_name
-59 18 def run(board, command, arg):
-64 19 f = getattr(board, "do_" + command, None)
-66 20 if f is None:
-67 21 return "no " + command
-71 22 return f(arg)
-f 60 77 18 run
-80 25 b = Board()
-92 26 print(run(b, "clear", "none"), b.cells, run(b, "name", 5), b.name, run(b, "move", 1))
-107 27 setattr(b, "na" + "me", None)
-110 28 print(b.name)
-f 81 111 1 <module>
-115 25 b = Board()
-g 161
-162 25 b = Board()
-g 164
-165 25 b = Board()
-g 167
-168 25 b = Board()
+51 14 self.name = arg
+53 15 return arg
+f 47 57 13 do_name
+60 18 def run(board, command, arg):
+65 19 f = getattr(board, "do_" + command, None)
+67 20 if f is None:
+68 21 return "no " + command
+72 22 return f(arg)
+f 61 78 18 run
+81 25 b = Board()
+94 26 print(run(b, "clear", "none"), b.cells, run(b, "name", 5), b.name, run(b, "move", 1))
+109 27 setattr(b, "na" + "me", None)
+112 28 print(b.name)
+f 82 113 1 <module>
+117 25 b = Board()
+g 163
+164 25 b = Board()
+g 166
+167 25 b = Board()
+g 169
+170 25 b = Board()

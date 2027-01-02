@@ -27,8 +27,9 @@ constexpr const char* snk_file_ = "json_scanstring.py";
 // L8: def at(s, n):
 void at(str s, Int n)
 {
-    SNK_DEF("at", 8, void);  SNK_ROOTS(s, n, (str) print_arg1);
+    SNK_DEF("at", 8, void);
 
+    const py::call_level level_;  SNK_ROOTS(s, n, (str) print_arg1);
     SNK_TRY {
         Any r = py::dyn::call(::snk::json::decoder::scanstring, {py::box(s), py::box(n)});
                 SNK_CHECK(10); SNK_GC_WITH(r);

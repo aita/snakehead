@@ -327,31 +327,31 @@ l 358 364
 f 348 366 4 f
 file dynamic_object_dict_kinds.impl.cpp dynamic_object_dict_kinds.py
 36 17 def __init__(self): self.p2 = 1; self.p1 = 2; self.setup()
-f 37 46 17 __init__
-49 18 def setup(self): self.late = 0
-f 50 55 18 setup
-58 20 def setup(self): self.late = 2; self.other = 1
-f 59 66 20 setup
-69 22 def pr(self): return 1
-75 26 def __init__(self): self.a = 1
-f 76 80 26 __init__
-83 28 def __init__(self): super().__init__(); self.c = 2
-f 84 98 28 __init__
-101 0 
-115 7 p = P(); p.b = 1; p.a = 2
-121 8 print(f(p), f(3), f("a"), f(P()))
-129 14 print(f(D([1])), D(1).__dict__)
-136 16 k = 1
-140 23 print(f(A()), f(B()))
-145 25 __slots__ = ("a",)
-149 30 try: SL().__dict__
-l 150 153
-154 31 except (AttributeError, TypeError): print("AE")
-l 154 155
-f 102 156 1 <module>
-160 0 
-g 299
-g 302
-g 321
-g 340
-g 365
+f 37 47 17 __init__
+50 18 def setup(self): self.late = 0
+f 51 57 18 setup
+60 20 def setup(self): self.late = 2; self.other = 1
+f 61 69 20 setup
+72 22 def pr(self): return 1
+78 26 def __init__(self): self.a = 1
+f 79 83 26 __init__
+86 28 def __init__(self): super().__init__(); self.c = 2
+f 87 101 28 __init__
+104 0 
+119 7 p = P(); p.b = 1; p.a = 2
+125 8 print(f(p), f(3), f("a"), f(P()))
+133 14 print(f(D([1])), D(1).__dict__)
+140 16 k = 1
+144 23 print(f(A()), f(B()))
+149 25 __slots__ = ("a",)
+153 30 try: SL().__dict__
+l 154 157
+158 31 except (AttributeError, TypeError): print("AE")
+l 158 159
+f 105 160 1 <module>
+164 0 
+g 303
+g 306
+g 325
+g 344
+g 369

@@ -79,6 +79,7 @@ str result(Any f, tuple_of<Any> _dyn_args)
 {
     SNK_DEF("result", 38, str);
 
+    const py::call_level level_;
     str result_1 = {};
 
     Any args = py::box(_dyn_args);  SNK_GC_WITH(f, _dyn_args, result_1, args);
@@ -111,6 +112,7 @@ void both(str name, Any typed, Any plain, Any ops)
 {
     SNK_DEF("both", 46, void);
 
+    const py::call_level level_;
     Any item47_8;
             SNK_ROOTS(name, typed, plain, item47_8, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held, (str) one, (str) two);
@@ -137,6 +139,7 @@ Any loop(Any d)
 {
     SNK_DEF("loop", 53, Any);
 
+    const py::call_level level_;
     list<Any> out_ = list<Any>::to_fill();
     Any k;  SNK_ROOTS(out_, k, (py::dyn::Loop) loop_1);
     // L55: for k in d:
@@ -154,6 +157,7 @@ Any changed_copy(Any d)
 {
     SNK_DEF("changed_copy", 60, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_copy_1{"copy"};
             SNK_ROOTS(d, (Any) c, (Any) tmp_2, (Any) tmp_4);
     Any c = py::dyn::callmethod(site_copy_1, d, {});  SNK_KEEP(c); SNK_CHECK_GC(61);
@@ -173,6 +177,7 @@ SNK_SMALL Any updated(Any d)
 {
     SNK_DEF("updated", 66, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_update_1{"update"};
     Any out_ = py::dyn::unbound();  SNK_ROOTS(d, out_);
     out_ = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("z")), py::box(Int(0))});
@@ -195,6 +200,7 @@ SNK_SMALL Any unpacked(Any d)
 {
     SNK_DEF("unpacked", 76, Any);
 
+    const py::call_level level_;
     Any unpacked77_4 = d;  SNK_ROOTS(d, unpacked77_4);
     std::pair<Any, Any> items77_4 = py::dyn::as_pair(
             py::dyn::run(py::dyn::Op(48), "1*0", {unpacked77_4}));
@@ -209,6 +215,7 @@ Any matched(Any d)
 {
     SNK_DEF("matched", 81, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     Any x = py::dyn::unbound();
     Any rest = py::dyn::unbound();
@@ -267,6 +274,7 @@ SNK_SMALL Any popped(Any d)
 {
     SNK_DEF("popped", 90, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_popitem_1{"popitem"};  SNK_ROOTS(d, (Any) c);
     Any c = py::dyn::run(py::dyn::Op(49), "dict", {d});  SNK_KEEP(c); SNK_DROP(d); SNK_CHECK_GC(91);
     Any x = py::dyn::callmethod(site_popitem_1, c, {});  SNK_CHECK(92);
@@ -277,6 +285,7 @@ Any lambda_closure_91::operator()()
 {
     SNK_DEF("<lambda>", 141, Any);
 
+    const py::call_level level_;
     // L141: next(steps)
     Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {steps});  SNK_CHECK(141); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -286,6 +295,7 @@ Any lambda_closure_92::operator()(Any _value)
 {
     SNK_DEF("<lambda>", 142, Any);
 
+    const py::call_level level_;
     // L142: iter
     Any tmp_1 = py::dyn::iterator_of(_value);  SNK_CHECK(142); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -293,8 +303,9 @@ Any lambda_closure_92::operator()(Any _value)
 
 Any lambda_closure_93::operator()()
 {
-    SNK_DEF("<lambda>", 143, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 143, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
     // L143: [shop.nums, next(each)][1] in s
     Any tmp_1 = py::dyn::boxed(shop->nums);  SNK_KEEP(tmp_1); SNK_CHECK_GC(143);
     Any tmp_2 = py::dyn::run(py::dyn::Op(42), "", {each});  SNK_KEEP(tmp_2); SNK_CHECK_GC(143);
@@ -308,6 +319,7 @@ void main()
 {
     SNK_DEF("main", 123, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_keys_1{"keys"};
     static constinit const py::dyn::Site site_items_1{"items"};
     Any d = py::dyn::unbound();
@@ -490,6 +502,7 @@ Any lambda_closure_0::operator()(Any d)
 {
     SNK_DEF("<lambda>", 97, Any);
 
+    const py::call_level level_;
     // L97: len(d)
     Int tmp_1 = py::dyn::len(d);  SNK_CHECK(97); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
@@ -499,6 +512,7 @@ Any lambda_closure_1::operator()(Any d)
 {
     SNK_DEF("<lambda>", 97, Any);
 
+    const py::call_level level_;
     // L97: bool(d)
     bool tmp_1 = py::dyn::truth(d);  SNK_CHECK_GC(97);
     return py::box(tmp_1);
@@ -508,6 +522,7 @@ Any lambda_closure_2::operator()(Any d)
 {
     SNK_DEF("<lambda>", 97, Any);
 
+    const py::call_level level_;
     // L97: not d
     bool tmp_1 = py::dyn::truth(d);  SNK_CHECK_GC(97);
     return py::box(!tmp_1);
@@ -515,8 +530,9 @@ Any lambda_closure_2::operator()(Any d)
 
 Any lambda_closure_3::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 98, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 98, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L98: repr(d)
     str tmp_1 = py::dyn::as_str(py::dyn::repr_text(d));
             SNK_DROP(d); SNK_CHECK(98); SNK_GC_WITH(tmp_1);
@@ -525,8 +541,9 @@ Any lambda_closure_3::operator()(Any d)
 
 Any lambda_closure_4::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 98, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 98, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L98: str(d)
     str tmp_1 = py::dyn::as_str(py::dyn::str_text(d));
             SNK_DROP(d); SNK_CHECK(98); SNK_GC_WITH(tmp_1);
@@ -535,8 +552,9 @@ Any lambda_closure_4::operator()(Any d)
 
 Any lambda_closure_5::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 98, Any);  SNK_ROOTS(d, (str) tmp_1);
+    SNK_DEF("<lambda>", 98, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d, (str) tmp_1);
     // L98: f"{d}"
     str tmp_1 = py::dyn::as_str(py::dyn::plain_text(d));
             SNK_KEEP(tmp_1); SNK_DROP(d); SNK_CHECK_GC(98);
@@ -545,8 +563,9 @@ Any lambda_closure_5::operator()(Any d)
 
 Any lambda_closure_6::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 98, Any);  SNK_ROOTS(d, (str) tmp_1);
+    SNK_DEF("<lambda>", 98, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d, (str) tmp_1);
     // L98: f"{d!r:>40}"
     str tmp_1 = py::dyn::as_str(py::dyn::repr_text(d));
             SNK_KEEP(tmp_1); SNK_DROP(d); SNK_CHECK_GC(98);
@@ -555,8 +574,9 @@ Any lambda_closure_6::operator()(Any d)
 
 Any lambda_closure_7::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 99, Any);  SNK_ROOTS(d, (str) tmp_1);
+    SNK_DEF("<lambda>", 99, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d, (str) tmp_1);
     // L99: "%s" % (d,)
     str tmp_1 = py::dyn::as_str(py::dyn::str_text(d));
             SNK_KEEP(tmp_1); SNK_DROP(d); SNK_CHECK_GC(99);
@@ -565,8 +585,9 @@ Any lambda_closure_7::operator()(Any d)
 
 Any lambda_closure_8::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 99, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 99, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L99: "a" in d
     bool tmp_1 = py::dyn::is_in(py::box(str("a")), d);  SNK_DROP(d); SNK_CHECK_GC(99);
     return py::box(tmp_1);
@@ -574,8 +595,9 @@ Any lambda_closure_8::operator()(Any d)
 
 Any lambda_closure_9::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 99, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 99, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L99: 1 in d
     bool tmp_1 = py::dyn::is_in(py::box(Int(1)), d);  SNK_DROP(d); SNK_CHECK_GC(99);
     return py::box(tmp_1);
@@ -583,8 +605,9 @@ Any lambda_closure_9::operator()(Any d)
 
 Any lambda_closure_10::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 99, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 99, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L99: 1.0 in d
     bool tmp_1 = py::dyn::is_in(py::box(1.0), d);  SNK_DROP(d); SNK_CHECK_GC(99);
     return py::box(tmp_1);
@@ -592,8 +615,9 @@ Any lambda_closure_10::operator()(Any d)
 
 Any lambda_closure_11::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 99, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 99, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L99: True in d
     bool tmp_1 = py::dyn::is_in(py::box(true), d);  SNK_DROP(d); SNK_CHECK_GC(99);
     return py::box(tmp_1);
@@ -601,8 +625,9 @@ Any lambda_closure_11::operator()(Any d)
 
 Any lambda_closure_12::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 100, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 100, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L100: "q" not in d
     bool tmp_1 = py::dyn::is_not_in(py::box(str("q")), d);  SNK_DROP(d); SNK_CHECK_GC(100);
     return py::box(tmp_1);
@@ -610,8 +635,9 @@ Any lambda_closure_12::operator()(Any d)
 
 Any lambda_closure_13::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 100, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 100, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L100: (0, 1) in d
     bool tmp_1 = py::dyn::is_in(py::box(std::pair<Int, Int>{0, 1}), d);
             SNK_DROP(d); SNK_CHECK_GC(100);
@@ -620,8 +646,9 @@ Any lambda_closure_13::operator()(Any d)
 
 Any lambda_closure_14::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 100, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 100, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L100: [] in d
     bool tmp_1 = py::dyn::is_in(py::box(list<Any>::to_fill()), d);  SNK_DROP(d); SNK_CHECK_GC(100);
     return py::box(tmp_1);
@@ -629,8 +656,9 @@ Any lambda_closure_14::operator()(Any d)
 
 Any lambda_closure_15::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 101, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 101, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L101: d["a"]
     Any tmp_1 = py::dyn::getitem(d, py::box(str("a")));
             SNK_DROP(d); SNK_CHECK(101); SNK_GC_WITH(tmp_1);
@@ -639,8 +667,9 @@ Any lambda_closure_15::operator()(Any d)
 
 Any lambda_closure_16::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 101, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 101, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L101: d[1]
     Any tmp_1 = py::dyn::getitem(d, py::box(Int(1)));
             SNK_DROP(d); SNK_CHECK(101); SNK_GC_WITH(tmp_1);
@@ -649,8 +678,9 @@ Any lambda_closure_16::operator()(Any d)
 
 Any lambda_closure_17::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 101, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 101, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L101: d[1.0]
     Any tmp_1 = py::dyn::getitem(d, py::box(1.0));  SNK_DROP(d); SNK_CHECK(101); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -658,8 +688,9 @@ Any lambda_closure_17::operator()(Any d)
 
 Any lambda_closure_18::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 101, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 101, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L101: d[None]
     Any tmp_1 = py::dyn::getitem(d, Any());  SNK_DROP(d); SNK_CHECK(101); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -667,8 +698,9 @@ Any lambda_closure_18::operator()(Any d)
 
 Any lambda_closure_19::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 101, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 101, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L101: d[[]]
     Any tmp_1 = py::dyn::getitem(d, py::box(list<Any>::to_fill()));
             SNK_DROP(d); SNK_CHECK(101); SNK_GC_WITH(tmp_1);
@@ -677,8 +709,9 @@ Any lambda_closure_19::operator()(Any d)
 
 Any lambda_closure_20::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 102, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 102, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L102: d[(0, 1)]
     Any tmp_1 = py::dyn::getitem(d, py::box(std::pair<Any, Any>{py::box(Int(0)), py::box(Int(1))}));
             SNK_DROP(d); SNK_CHECK(102); SNK_GC_WITH(tmp_1);
@@ -689,6 +722,7 @@ Any lambda_closure_21::operator()(Any d)
 {
     SNK_DEF("<lambda>", 102, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};  SNK_ROOTS(d);
     // L102: d.get("a")
     Any tmp_1 = py::dyn::callmethod(site_get_1, d, {py::box(str("a"))});
@@ -700,6 +734,7 @@ Any lambda_closure_22::operator()(Any d)
 {
     SNK_DEF("<lambda>", 102, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};  SNK_ROOTS(d);
     // L102: d.get("nope")
     Any tmp_1 = py::dyn::callmethod(site_get_1, d, {py::box(str("nope"))});
@@ -711,6 +746,7 @@ Any lambda_closure_23::operator()(Any d)
 {
     SNK_DEF("<lambda>", 102, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};  SNK_ROOTS(d);
     // L102: d.get("nope", 7)
     Any tmp_1 = py::dyn::callmethod(site_get_1, d, {py::box(str("nope")), py::box(Int(7))});
@@ -722,6 +758,7 @@ Any lambda_closure_24::operator()(Any d)
 {
     SNK_DEF("<lambda>", 103, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_keys_1{"keys"};
     // L103: d.keys()
     Any tmp_1 = py::dyn::callmethod(site_keys_1, d, {});  SNK_CHECK(103); SNK_GC_WITH(tmp_1);
@@ -732,6 +769,7 @@ Any lambda_closure_25::operator()(Any d)
 {
     SNK_DEF("<lambda>", 103, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_values_1{"values"};
     // L103: d.values()
     Any tmp_1 = py::dyn::callmethod(site_values_1, d, {});  SNK_CHECK(103); SNK_GC_WITH(tmp_1);
@@ -742,6 +780,7 @@ Any lambda_closure_26::operator()(Any d)
 {
     SNK_DEF("<lambda>", 103, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     // L103: d.items()
     Any tmp_1 = py::dyn::callmethod(site_items_1, d, {});  SNK_CHECK(103); SNK_GC_WITH(tmp_1);
@@ -752,6 +791,7 @@ Any lambda_closure_27::operator()(Any d)
 {
     SNK_DEF("<lambda>", 104, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_keys_1{"keys"};
     // L104: len(d.keys())
     Any tmp_1 = py::dyn::callmethod(site_keys_1, d, {});  SNK_CHECK(104); SNK_GC_WITH(tmp_1);
@@ -763,6 +803,7 @@ Any lambda_closure_28::operator()(Any d)
 {
     SNK_DEF("<lambda>", 104, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_keys_1{"keys"};
     // L104: "a" in d.keys()
     Any snk_u = py::box(str("a"));  SNK_GC_WITH(d, snk_u);  SNK_ROOTS(snk_u);
@@ -775,6 +816,7 @@ Any lambda_closure_29::operator()(Any d)
 {
     SNK_DEF("<lambda>", 104, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_values_1{"values"};
     // L104: 1 in d.values()
     Any snk_u = py::box(Int(1));  SNK_GC_WITH(d, snk_u);  SNK_ROOTS(snk_u);
@@ -787,6 +829,7 @@ Any lambda_closure_30::operator()(Any d)
 {
     SNK_DEF("<lambda>", 104, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     // L104: ("a", 1) in d.items()
     Any snk_u = py::box(std::pair<str, Int>{"a", 1});  SNK_GC_WITH(d, snk_u);  SNK_ROOTS(snk_u);
@@ -799,6 +842,7 @@ Any lambda_closure_31::operator()(Any d)
 {
     SNK_DEF("<lambda>", 105, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_keys_1{"keys"};
             SNK_ROOTS(d, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L105: sorted(d.keys() & {"a", 1})
@@ -815,6 +859,7 @@ Any lambda_closure_32::operator()(Any d)
 {
     SNK_DEF("<lambda>", 105, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_keys_1{"keys"};  SNK_ROOTS(d, (Any) tmp_1);
     // L105: len(d.keys() | {"a", 1})
     Any tmp_1 = py::dyn::callmethod(site_keys_1, d, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(105);
@@ -829,6 +874,7 @@ Any lambda_closure_33::operator()(Any d)
 {
     SNK_DEF("<lambda>", 105, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_keys_1{"keys"};  SNK_ROOTS(d, (Any) tmp_1);
     // L105: len(d.keys() - {"a"})
     Any tmp_1 = py::dyn::callmethod(site_keys_1, d, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(105);
@@ -843,6 +889,7 @@ Any lambda_closure_34::operator()(Any d)
 {
     SNK_DEF("<lambda>", 105, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_keys_1{"keys"};  SNK_ROOTS(d, (Any) tmp_1);
     // L105: d.keys() == set(d)
     Any tmp_1 = py::dyn::callmethod(site_keys_1, d, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(105);
@@ -854,8 +901,9 @@ Any lambda_closure_34::operator()(Any d)
 
 Any lambda_closure_35::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 106, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 106, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L106: list(d)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {d});
             SNK_DROP(d); SNK_CHECK(106); SNK_GC_WITH(tmp_1);
@@ -864,8 +912,9 @@ Any lambda_closure_35::operator()(Any d)
 
 Any lambda_closure_36::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 106, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 106, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L106: tuple(d)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "tuple", {d});
             SNK_DROP(d); SNK_CHECK(106); SNK_GC_WITH(tmp_1);
@@ -874,8 +923,9 @@ Any lambda_closure_36::operator()(Any d)
 
 Any lambda_closure_37::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 106, Any);  SNK_ROOTS(d, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 106, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d, (Any) tmp_1, (Any) tmp_2);
     // L106: set(d) == set(list(d))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set", {d});  SNK_KEEP(tmp_1); SNK_CHECK_GC(106);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {d});  SNK_KEEP(tmp_2); SNK_CHECK_GC(106);
@@ -887,8 +937,9 @@ Any lambda_closure_37::operator()(Any d)
 
 Any lambda_closure_38::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 106, Any);  SNK_ROOTS(d, (Any) tmp_1);
+    SNK_DEF("<lambda>", 106, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d, (Any) tmp_1);
     // L106: list(reversed(d))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "reversed", {d});  SNK_KEEP(tmp_1); SNK_CHECK_GC(106);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});
@@ -900,6 +951,7 @@ Any lambda_closure_39::operator()(Any d)
 {
     SNK_DEF("<lambda>", 107, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
             SNK_ROOTS(d, (Any) tmp_1, (Any) tmp_2);
     // L107: list(reversed(d.items()))
@@ -915,6 +967,7 @@ Any lambda_closure_40::operator()(Any d)
 {
     SNK_DEF("<lambda>", 107, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};  SNK_ROOTS(d, (Any) tmp_1);
     // L107: list(d.items())
     Any tmp_1 = py::dyn::callmethod(site_items_1, d, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(107);
@@ -925,8 +978,9 @@ Any lambda_closure_40::operator()(Any d)
 
 Any lambda_closure_41::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 107, Any);  SNK_ROOTS(d, (Any) tmp_1);
+    SNK_DEF("<lambda>", 107, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d, (Any) tmp_1);
     // L107: next(iter(d))
     Any tmp_1 = py::dyn::iterator_of(d);  SNK_KEEP(tmp_1); SNK_CHECK_GC(107);
     Any tmp_2 = py::dyn::run(py::dyn::Op(42), "", {tmp_1});
@@ -936,8 +990,9 @@ Any lambda_closure_41::operator()(Any d)
 
 Any lambda_closure_42::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 108, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 108, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L108: sorted(d)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted", {d});
             SNK_DROP(d); SNK_CHECK(108); SNK_GC_WITH(tmp_1);
@@ -946,8 +1001,9 @@ Any lambda_closure_42::operator()(Any d)
 
 Any lambda_closure_43::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 108, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 108, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L108: max(d)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "max", {d});
             SNK_DROP(d); SNK_CHECK(108); SNK_GC_WITH(tmp_1);
@@ -958,6 +1014,7 @@ Any lambda_closure_44::operator()(Any d)
 {
     SNK_DEF("<lambda>", 108, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_values_1{"values"};  SNK_ROOTS(d, (Any) tmp_1);
     // L108: sum(d.values())
     Any tmp_1 = py::dyn::callmethod(site_values_1, d, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(108);
@@ -968,8 +1025,9 @@ Any lambda_closure_44::operator()(Any d)
 
 Any lambda_closure_45::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 108, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 108, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L108: any(d)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "any", {d});
             SNK_DROP(d); SNK_CHECK(108); SNK_GC_WITH(tmp_1);
@@ -981,6 +1039,7 @@ Any lambda_closure_46::operator()(Any d)
 {
     SNK_DEF("<lambda>", 108, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_values_1{"values"};
     // L108: all(d.values())
     bool comp = true;
@@ -1002,8 +1061,9 @@ Any lambda_closure_46::operator()(Any d)
 
 Any lambda_closure_47::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 109, Any);  SNK_ROOTS(d, (Any) tmp_1);
+    SNK_DEF("<lambda>", 109, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d, (Any) tmp_1);
     // L109: list(enumerate(d))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "enumerate", {d});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(109);
@@ -1016,6 +1076,7 @@ Any lambda_closure_48::operator()(Any d)
 {
     SNK_DEF("<lambda>", 109, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_values_1{"values"};
             SNK_ROOTS(d, (Any) tmp_1, (Any) tmp_2);
     // L109: list(zip(d, d.values()))
@@ -1028,8 +1089,9 @@ Any lambda_closure_48::operator()(Any d)
 
 Any lambda_closure_49::operator()(Any d)
 {
-    SNK_DEF_RECURSIVE("<lambda>", 109, Any);  SNK_ROOTS(d, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF_RECURSIVE("<lambda>", 109, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d, (Any) tmp_1, (Any) tmp_2);
     // L109: list(map(repr, d))
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::snk_u_repr_>,
@@ -1048,8 +1110,9 @@ Any lambda_closure_49::operator()(Any d)
 
 Any lambda_closure_50::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 109, Any);  SNK_ROOTS(d, (Any) tmp_1);
+    SNK_DEF("<lambda>", 109, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d, (Any) tmp_1);
     // L109: list(filter(None, d))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "filter", {Any(), d});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(109);
@@ -1062,6 +1125,7 @@ Any lambda_closure_51::operator()(Any d)
 {
     SNK_DEF("<lambda>", 110, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     // L110: {k: v for k, v in d.items()}
     Any comp = py::dyn::empty_dict();  SNK_CHECK(110);
@@ -1081,8 +1145,9 @@ Any lambda_closure_51::operator()(Any d)
 
 Any lambda_closure_52::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 110, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 110, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L110: {**d, "y": 0}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict*10", {d, py::box(str("y")), py::box(Int(0))});
             SNK_DROP(d); SNK_CHECK(110); SNK_GC_WITH(tmp_1);
@@ -1091,8 +1156,9 @@ Any lambda_closure_52::operator()(Any d)
 
 Any lambda_closure_53::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 110, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 110, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L110: [*d]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {d});
             SNK_DROP(d); SNK_CHECK(110); SNK_GC_WITH(tmp_1);
@@ -1101,8 +1167,9 @@ Any lambda_closure_53::operator()(Any d)
 
 Any lambda_closure_54::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 110, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 110, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L110: dict(d)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict", {d});
             SNK_DROP(d); SNK_CHECK(110); SNK_GC_WITH(tmp_1);
@@ -1113,6 +1180,7 @@ Any lambda_closure_55::operator()(Any d)
 {
     SNK_DEF("<lambda>", 111, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_copy_1{"copy"};
     // L111: d.copy()
     Any tmp_1 = py::dyn::callmethod(site_copy_1, d, {});  SNK_CHECK(111); SNK_GC_WITH(tmp_1);
@@ -1121,8 +1189,9 @@ Any lambda_closure_55::operator()(Any d)
 
 Any lambda_closure_56::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 111, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 111, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L111: d | {"o": 1}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("o")), py::box(Int(1))});
             SNK_CHECK(111); SNK_GC_WITH(tmp_1);
@@ -1132,8 +1201,9 @@ Any lambda_closure_56::operator()(Any d)
 
 Any lambda_closure_57::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 111, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 111, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L111: {"o": 1} | d
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("o")), py::box(Int(1))});
             SNK_CHECK(111); SNK_GC_WITH(tmp_1);
@@ -1143,8 +1213,9 @@ Any lambda_closure_57::operator()(Any d)
 
 Any lambda_closure_58::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 112, Any);  SNK_ROOTS(d, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 112, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d, (Any) tmp_1, (Any) tmp_2);
     // L112: spread(**d)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dyn_typed_dict_reads::spread>,
@@ -1165,6 +1236,7 @@ Any lambda_closure_59::operator()(Any d)
 {
     SNK_DEF("<lambda>", 112, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_join_1{"join"};  SNK_ROOTS(d);
     // L112: "-".join(d)
     str tmp_1 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("-")), {d}));
@@ -1176,6 +1248,7 @@ Any lambda_closure_60::operator()(Any d)
 {
     SNK_DEF("<lambda>", 113, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_copy_1{"copy"};  SNK_ROOTS(d);
     // L113: d == d.copy()
     Any tmp_1 = py::dyn::callmethod(site_copy_1, d, {});  SNK_CHECK(113); SNK_GC_WITH(tmp_1);
@@ -1185,8 +1258,9 @@ Any lambda_closure_60::operator()(Any d)
 
 Any lambda_closure_61::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 113, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 113, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L113: dict(d) == d
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict", {d});  SNK_CHECK(113); SNK_GC_WITH(tmp_1);
     bool tmp_2 = py::dyn::eq(tmp_1, d);  SNK_CHECK(113);
@@ -1197,6 +1271,7 @@ Any lambda_closure_62::operator()(Any d)
 {
     SNK_DEF("<lambda>", 113, Any);
 
+    const py::call_level level_;
     // L113: d == d
     bool tmp_1 = py::dyn::eq(d, d);  SNK_CHECK_GC(113);
     return py::box(tmp_1);
@@ -1206,6 +1281,7 @@ Any lambda_closure_63::operator()(Any d)
 {
     SNK_DEF("<lambda>", 113, Any);
 
+    const py::call_level level_;
     // L113: d != {}
     Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(113);
     bool tmp_2 = py::dyn::ne(d, tmp_1);  SNK_CHECK_GC(113);
@@ -1214,8 +1290,9 @@ Any lambda_closure_63::operator()(Any d)
 
 Any lambda_closure_64::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 113, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 113, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L113: d == []
     bool tmp_1 = py::dyn::eq(d, py::box(list<Any>::to_fill()));  SNK_DROP(d); SNK_CHECK_GC(113);
     return py::box(tmp_1);
@@ -1225,6 +1302,7 @@ Any lambda_closure_65::operator()(Any d)
 {
     SNK_DEF("<lambda>", 113, Any);
 
+    const py::call_level level_;
     // L113: d < d
     bool tmp_1 = py::dyn::lt(d, d);  SNK_CHECK_GC(113);
     return py::box(tmp_1);
@@ -1234,6 +1312,7 @@ Any lambda_closure_66::operator()(Any d)
 {
     SNK_DEF("<lambda>", 114, Any);
 
+    const py::call_level level_;
     // L114: [d] == [dict(d)]
     Any snk_u = py::box(list<Any>{d});  SNK_GC_WITH(d, snk_u);  SNK_ROOTS(d, snk_u);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict", {d});
@@ -1247,6 +1326,7 @@ Any lambda_closure_67::operator()(Any d)
 {
     SNK_DEF("<lambda>", 114, Any);
 
+    const py::call_level level_;
     // L114: d in [1, dict(d)]
     Any tmp_1 = py::box(Int(1));  SNK_GC_WITH(d, tmp_1);  SNK_ROOTS(d, tmp_1, (Any) tmp_2);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict", {d});  SNK_KEEP(tmp_2); SNK_CHECK_GC(114);
@@ -1259,6 +1339,7 @@ Any lambda_closure_68::operator()(Any d)
 {
     SNK_DEF("<lambda>", 114, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_index_1{"index"};  SNK_ROOTS(d);
     // L114: [0, d].index(d)
     Any tmp_1 = py::dyn::callmethod(site_index_1, py::box(list<Any>{py::box(Int(0)), d}), {d});
@@ -1275,8 +1356,9 @@ Any lambda_closure_69::operator()(Any d)
 
 Any lambda_closure_70::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 115, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 115, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L115: isinstance(d, dict)
     bool or_1 = py::any_is_dict(d);  SNK_GC();
     if (!or_1) {
@@ -1290,8 +1372,9 @@ Any lambda_closure_70::operator()(Any d)
 
 Any lambda_closure_71::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 115, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 115, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L115: isinstance(d, (set, list))
     bool tmp_1 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
@@ -1301,8 +1384,9 @@ Any lambda_closure_71::operator()(Any d)
 
 Any lambda_closure_72::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 115, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 115, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L115: type(d) is dict
     bool tmp_1 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "typeis", {d, py::box(str("dict"))}));
@@ -1314,6 +1398,7 @@ Any lambda_closure_73::operator()(Any d)
 {
     SNK_DEF("<lambda>", 115, Any);
 
+    const py::call_level level_;
     // L115: d is d
     bool tmp_1 = py::dyn::is_same(d, d);  SNK_CHECK_GC(115);
     return py::box(tmp_1);
@@ -1321,8 +1406,9 @@ Any lambda_closure_73::operator()(Any d)
 
 Any lambda_closure_74::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 116, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 116, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L116: hash(d)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {d});
             SNK_DROP(d); SNK_CHECK(116); SNK_GC_WITH(tmp_1);
@@ -1331,8 +1417,9 @@ Any lambda_closure_74::operator()(Any d)
 
 Any lambda_closure_75::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 116, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 116, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L116: {d: 1}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {d, py::box(Int(1))});
             SNK_DROP(d); SNK_CHECK(116); SNK_GC_WITH(tmp_1);
@@ -1341,8 +1428,9 @@ Any lambda_closure_75::operator()(Any d)
 
 Any lambda_closure_76::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 116, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 116, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L116: {1, d}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1)), d});
             SNK_DROP(d); SNK_CHECK(116); SNK_GC_WITH(tmp_1);
@@ -1353,6 +1441,7 @@ Any lambda_closure_77::operator()(Any d)
 {
     SNK_DEF("<lambda>", 116, Any);
 
+    const py::call_level level_;
     // L116: d()
     Any tmp_1 = py::dyn::call(d, {});  SNK_CHECK(116); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -1362,6 +1451,7 @@ Any lambda_closure_78::operator()(Any d)
 {
     SNK_DEF("<lambda>", 116, Any);
 
+    const py::call_level level_;
     // L116: d + d
     Any tmp_1 = py::dyn::add(d, d);  SNK_CHECK(116); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -1371,6 +1461,7 @@ Any lambda_closure_79::operator()(Any d)
 {
     SNK_DEF("<lambda>", 116, Any);
 
+    const py::call_level level_;
     // L116: -d
     Any tmp_1 = py::dyn::neg(d);  SNK_CHECK(116); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -1380,6 +1471,7 @@ Any lambda_closure_80::operator()(Any d)
 {
     SNK_DEF("<lambda>", 116, Any);
 
+    const py::call_level level_;
     // L116: int(d)
     Int tmp_1 = py::dyn::whole_of(d);  SNK_CHECK(116); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
@@ -1389,6 +1481,7 @@ Any lambda_closure_81::operator()(Any d)
 {
     SNK_DEF("<lambda>", 117, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_nothing_1{"nothing"};
     // L117: d.nothing
     Any tmp_1 = py::dyn::getattr(site_nothing_1, d);  SNK_CHECK(117); SNK_GC_WITH(tmp_1);
@@ -1399,6 +1492,7 @@ Any lambda_closure_82::operator()(Any d)
 {
     SNK_DEF("<lambda>", 117, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     // L117: d.get()
     Any tmp_1 = py::dyn::callmethod(site_get_1, d, {});  SNK_CHECK(117); SNK_GC_WITH(tmp_1);
@@ -1426,8 +1520,9 @@ Any lambda_closure_84::operator()(Any d)
 
 Any lambda_closure_85::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 118, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 118, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L118: "%(a)s" % d
     Any tmp_1 = py::dyn::mod(py::box(str("%(a)s")), d);
             SNK_DROP(d); SNK_CHECK(118); SNK_GC_WITH(tmp_1);
@@ -1438,6 +1533,7 @@ Any lambda_closure_86::operator()(Any d)
 {
     SNK_DEF("<lambda>", 118, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_fromkeys_1{"fromkeys"};
     // L118: dict.fromkeys(d, 0)
     Any tmp_1 = py::box(&py::dict_type);  SNK_CHECK(118); SNK_GC_WITH(d, tmp_1);
@@ -1451,6 +1547,7 @@ Any lambda_closure_87::operator()(Any d)
 {
     SNK_DEF("<lambda>", 119, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};  SNK_ROOTS(d);
     // L119: hasattr(d, "items")
     Any tmp_1 = py::box(py::dyn::hasattr_of(site_items_1, d));
@@ -1460,8 +1557,9 @@ Any lambda_closure_87::operator()(Any d)
 
 Any lambda_closure_88::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 119, Any);  SNK_ROOTS(d);
+    SNK_DEF("<lambda>", 119, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d);
     // L119: callable(d)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "callable", {d});
             SNK_DROP(d); SNK_CHECK(119); SNK_GC_WITH(tmp_1);
@@ -1472,6 +1570,7 @@ Any lambda_closure_89::operator()(Any d)
 {
     SNK_DEF("<lambda>", 119, Any);
 
+    const py::call_level level_;
     // L119: [0] + list(d)
     Any snk_u = py::box(list<Any>{py::box(Int(0))});  SNK_GC_WITH(d, snk_u);  SNK_ROOTS(d, snk_u);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {d});
@@ -1484,6 +1583,7 @@ Any lambda_closure_90::operator()(Any d)
 {
     SNK_DEF("<lambda>", 119, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};  SNK_ROOTS(d, (Any) tmp_1);
     // L119: min(d.items())
     Any tmp_1 = py::dyn::callmethod(site_items_1, d, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(119);
@@ -1496,62 +1596,67 @@ Any lambda_closure_90::operator()(Any d)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS_GROUPS(((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-            (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
-            (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18,
-            (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24,
-            (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30,
-            (Any) tmp_31, (Any) tmp_32, (Any) tmp_33, (Any) tmp_34, (Any) tmp_35, (Any) tmp_36,
-            (Any) tmp_37, (Any) tmp_38, (Any) tmp_39, (Any) tmp_40, (Any) tmp_41, (Any) tmp_42,
-            (Any) tmp_43, (Any) tmp_44, (Any) tmp_45, (Any) tmp_46, (Any) tmp_47, (Any) tmp_48,
-            (Any) tmp_49, (Any) tmp_50, (Any) tmp_51, (Any) tmp_52, (Any) tmp_53, (Any) tmp_54,
-            (Any) tmp_55, (Any) tmp_56, (Any) tmp_57, (Any) tmp_58, (Any) tmp_59, (Any) tmp_60,
-            (Any) tmp_61, (Any) tmp_62, (Any) tmp_63, (Any) tmp_64),
-            ((Any) tmp_65, (Any) tmp_66, (Any) tmp_67, (Any) tmp_68, (Any) tmp_69, (Any) tmp_70,
-            (Any) tmp_71, (Any) tmp_72, (Any) tmp_73, (Any) tmp_74, (Any) tmp_75, (Any) tmp_76,
-            (Any) tmp_77, (Any) tmp_78, (Any) tmp_79, (Any) tmp_80, (Any) tmp_81, (Any) tmp_82,
-            (Any) tmp_83, (Any) tmp_84, (Any) tmp_85, (Any) tmp_86, (Any) tmp_87, (Any) tmp_88,
-            (Any) tmp_89, (Any) tmp_90, (Any) tmp_91, (Any) tmp_92, (Any) tmp_93, (Any) tmp_94,
-            (Any) tmp_95, (Any) tmp_96, (Any) tmp_97, (Any) tmp_98, (Any) tmp_99, (Any) tmp_100,
-            (Any) tmp_101, (Any) tmp_102, (Any) tmp_103, (Any) tmp_104, (Any) tmp_105,
-            (Any) tmp_106, (Any) tmp_107, (Any) tmp_108, (Any) tmp_109, (Any) tmp_110,
-            (Any) tmp_111, (Any) tmp_112, (Any) tmp_113, (Any) tmp_114, (Any) tmp_115,
-            (Any) tmp_116, (Any) tmp_117, (Any) tmp_118, (Any) tmp_119, (Any) tmp_120,
-            (Any) tmp_121, (Any) tmp_122, (Any) tmp_123, (Any) tmp_124, (Any) tmp_125,
-            (Any) tmp_126, (Any) tmp_127, (Any) tmp_128),
-            ((Any) tmp_129, (Any) tmp_130, (Any) tmp_131, (Any) tmp_132, (Any) tmp_133,
-            (Any) tmp_134, (Any) tmp_135, (Any) tmp_136, (Any) tmp_137, (Any) tmp_138,
-            (Any) tmp_139, (Any) tmp_140, (Any) tmp_141, (Any) tmp_142, (Any) tmp_143,
-            (Any) tmp_144, (Any) tmp_145, (Any) tmp_146, (Any) tmp_147, (Any) tmp_148,
-            (Any) tmp_149, (Any) tmp_150, (Any) tmp_151, (Any) tmp_152, (Any) tmp_153,
-            (Any) tmp_154, (Any) tmp_155, (Any) tmp_156, (Any) tmp_157, (Any) tmp_158,
-            (Any) tmp_159, (Any) tmp_160, (Any) tmp_161, (Any) tmp_162, (Any) tmp_163,
-            (Any) tmp_164, (Any) tmp_165, (Any) tmp_166, (Any) tmp_167, (Any) tmp_168,
-            (Any) tmp_169, (Any) tmp_170, (Any) tmp_171, (Any) tmp_172, (Any) tmp_173,
-            (Any) tmp_174, (Any) tmp_175, (Any) tmp_176, (Any) tmp_177, (Any) tmp_178,
-            (Any) tmp_179, (Any) tmp_180, (Any) tmp_181, (Any) tmp_182, (Any) tmp_183,
-            (Any) tmp_184, (Any) tmp_185, (Any) tmp_186, (Any) tmp_187, (Any) tmp_188,
-            (Any) tmp_189, (Any) tmp_190, (Any) tmp_191, (Any) tmp_192),
-            ((Any) tmp_193, (Any) tmp_194, (Any) tmp_195, (Any) tmp_196, (Any) tmp_197,
-            (Any) tmp_198, (Any) tmp_199, (Any) tmp_200, (Any) tmp_201, (Any) tmp_202,
-            (Any) tmp_203, (Any) tmp_204, (Any) tmp_205, (Any) tmp_206, (Any) tmp_207,
-            (Any) tmp_208, (Any) tmp_209, (Any) tmp_210, (Any) tmp_211, (Any) tmp_212,
-            (Any) tmp_213, (Any) tmp_214, (Any) tmp_215, (Any) tmp_216, (Any) tmp_217,
-            (Any) tmp_218, (Any) tmp_219, (Any) tmp_220, (Any) tmp_221, (Any) tmp_222,
-            (Any) tmp_223, (Any) tmp_224, (Any) tmp_225, (Any) tmp_226, (Any) tmp_227,
-            (Any) tmp_228, (Any) tmp_229, (Any) tmp_230, (Any) tmp_231, (Any) tmp_232,
-            (Any) tmp_233, (Any) tmp_234, (Any) tmp_235, (Any) tmp_236, (Any) tmp_237,
-            (Any) tmp_238, (Any) tmp_239, (Any) tmp_240, (Any) tmp_241, (Any) tmp_242,
-            (Any) tmp_243, (Any) tmp_244, (Any) tmp_245, (Any) tmp_246, (Any) tmp_247,
-            (Any) tmp_248, (Any) tmp_249, (Any) tmp_250, (Any) tmp_251, (Any) tmp_252,
-            (Any) tmp_253, (Any) tmp_254, (Any) tmp_255, (Any) tmp_256),
-            ((Any) tmp_257, (Any) tmp_258, (Any) tmp_259, (Any) tmp_260, (Any) tmp_261,
-            (Any) tmp_262, (Any) tmp_263, (Any) tmp_264, (Any) tmp_265, (Any) tmp_266,
-            (Any) tmp_267, (Any) tmp_268, (Any) tmp_269, (Any) tmp_270, (Any) tmp_271,
-            (Any) tmp_272, (Any) tmp_273, (Any) tmp_274, (Any) tmp_275, (Any) tmp_276,
-            (Any) tmp_277, (Any) tmp_278, (Any) tmp_279, (Any) tmp_280, (Any) tmp_281,
-            (Any) tmp_282, (Any) tmp_283, (Any) tmp_284, (Any) tmp_285, (Any) tmp_286,
-            (Any) tmp_287, (Any) tmp_288, (Any) tmp_289));
+
+    const py::call_level level_;
+            SNK_ROOTS_GROUPS(((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
+                    (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21,
+                    (Any) tmp_22, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25, (Any) tmp_26,
+                    (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30, (Any) tmp_31,
+                    (Any) tmp_32, (Any) tmp_33, (Any) tmp_34, (Any) tmp_35, (Any) tmp_36,
+                    (Any) tmp_37, (Any) tmp_38, (Any) tmp_39, (Any) tmp_40, (Any) tmp_41,
+                    (Any) tmp_42, (Any) tmp_43, (Any) tmp_44, (Any) tmp_45, (Any) tmp_46,
+                    (Any) tmp_47, (Any) tmp_48, (Any) tmp_49, (Any) tmp_50, (Any) tmp_51,
+                    (Any) tmp_52, (Any) tmp_53, (Any) tmp_54, (Any) tmp_55, (Any) tmp_56,
+                    (Any) tmp_57, (Any) tmp_58, (Any) tmp_59, (Any) tmp_60, (Any) tmp_61,
+                    (Any) tmp_62, (Any) tmp_63, (Any) tmp_64),
+                    ((Any) tmp_65, (Any) tmp_66, (Any) tmp_67, (Any) tmp_68, (Any) tmp_69,
+                    (Any) tmp_70, (Any) tmp_71, (Any) tmp_72, (Any) tmp_73, (Any) tmp_74,
+                    (Any) tmp_75, (Any) tmp_76, (Any) tmp_77, (Any) tmp_78, (Any) tmp_79,
+                    (Any) tmp_80, (Any) tmp_81, (Any) tmp_82, (Any) tmp_83, (Any) tmp_84,
+                    (Any) tmp_85, (Any) tmp_86, (Any) tmp_87, (Any) tmp_88, (Any) tmp_89,
+                    (Any) tmp_90, (Any) tmp_91, (Any) tmp_92, (Any) tmp_93, (Any) tmp_94,
+                    (Any) tmp_95, (Any) tmp_96, (Any) tmp_97, (Any) tmp_98, (Any) tmp_99,
+                    (Any) tmp_100, (Any) tmp_101, (Any) tmp_102, (Any) tmp_103, (Any) tmp_104,
+                    (Any) tmp_105, (Any) tmp_106, (Any) tmp_107, (Any) tmp_108, (Any) tmp_109,
+                    (Any) tmp_110, (Any) tmp_111, (Any) tmp_112, (Any) tmp_113, (Any) tmp_114,
+                    (Any) tmp_115, (Any) tmp_116, (Any) tmp_117, (Any) tmp_118, (Any) tmp_119,
+                    (Any) tmp_120, (Any) tmp_121, (Any) tmp_122, (Any) tmp_123, (Any) tmp_124,
+                    (Any) tmp_125, (Any) tmp_126, (Any) tmp_127, (Any) tmp_128),
+                    ((Any) tmp_129, (Any) tmp_130, (Any) tmp_131, (Any) tmp_132, (Any) tmp_133,
+                    (Any) tmp_134, (Any) tmp_135, (Any) tmp_136, (Any) tmp_137, (Any) tmp_138,
+                    (Any) tmp_139, (Any) tmp_140, (Any) tmp_141, (Any) tmp_142, (Any) tmp_143,
+                    (Any) tmp_144, (Any) tmp_145, (Any) tmp_146, (Any) tmp_147, (Any) tmp_148,
+                    (Any) tmp_149, (Any) tmp_150, (Any) tmp_151, (Any) tmp_152, (Any) tmp_153,
+                    (Any) tmp_154, (Any) tmp_155, (Any) tmp_156, (Any) tmp_157, (Any) tmp_158,
+                    (Any) tmp_159, (Any) tmp_160, (Any) tmp_161, (Any) tmp_162, (Any) tmp_163,
+                    (Any) tmp_164, (Any) tmp_165, (Any) tmp_166, (Any) tmp_167, (Any) tmp_168,
+                    (Any) tmp_169, (Any) tmp_170, (Any) tmp_171, (Any) tmp_172, (Any) tmp_173,
+                    (Any) tmp_174, (Any) tmp_175, (Any) tmp_176, (Any) tmp_177, (Any) tmp_178,
+                    (Any) tmp_179, (Any) tmp_180, (Any) tmp_181, (Any) tmp_182, (Any) tmp_183,
+                    (Any) tmp_184, (Any) tmp_185, (Any) tmp_186, (Any) tmp_187, (Any) tmp_188,
+                    (Any) tmp_189, (Any) tmp_190, (Any) tmp_191, (Any) tmp_192),
+                    ((Any) tmp_193, (Any) tmp_194, (Any) tmp_195, (Any) tmp_196, (Any) tmp_197,
+                    (Any) tmp_198, (Any) tmp_199, (Any) tmp_200, (Any) tmp_201, (Any) tmp_202,
+                    (Any) tmp_203, (Any) tmp_204, (Any) tmp_205, (Any) tmp_206, (Any) tmp_207,
+                    (Any) tmp_208, (Any) tmp_209, (Any) tmp_210, (Any) tmp_211, (Any) tmp_212,
+                    (Any) tmp_213, (Any) tmp_214, (Any) tmp_215, (Any) tmp_216, (Any) tmp_217,
+                    (Any) tmp_218, (Any) tmp_219, (Any) tmp_220, (Any) tmp_221, (Any) tmp_222,
+                    (Any) tmp_223, (Any) tmp_224, (Any) tmp_225, (Any) tmp_226, (Any) tmp_227,
+                    (Any) tmp_228, (Any) tmp_229, (Any) tmp_230, (Any) tmp_231, (Any) tmp_232,
+                    (Any) tmp_233, (Any) tmp_234, (Any) tmp_235, (Any) tmp_236, (Any) tmp_237,
+                    (Any) tmp_238, (Any) tmp_239, (Any) tmp_240, (Any) tmp_241, (Any) tmp_242,
+                    (Any) tmp_243, (Any) tmp_244, (Any) tmp_245, (Any) tmp_246, (Any) tmp_247,
+                    (Any) tmp_248, (Any) tmp_249, (Any) tmp_250, (Any) tmp_251, (Any) tmp_252,
+                    (Any) tmp_253, (Any) tmp_254, (Any) tmp_255, (Any) tmp_256),
+                    ((Any) tmp_257, (Any) tmp_258, (Any) tmp_259, (Any) tmp_260, (Any) tmp_261,
+                    (Any) tmp_262, (Any) tmp_263, (Any) tmp_264, (Any) tmp_265, (Any) tmp_266,
+                    (Any) tmp_267, (Any) tmp_268, (Any) tmp_269, (Any) tmp_270, (Any) tmp_271,
+                    (Any) tmp_272, (Any) tmp_273, (Any) tmp_274, (Any) tmp_275, (Any) tmp_276,
+                    (Any) tmp_277, (Any) tmp_278, (Any) tmp_279, (Any) tmp_280, (Any) tmp_281,
+                    (Any) tmp_282, (Any) tmp_283, (Any) tmp_284, (Any) tmp_285, (Any) tmp_286,
+                    (Any) tmp_287, (Any) tmp_288, (Any) tmp_289));
 
     ::snk::copy::snk_h_init();
     dyn_typed_dict_reads::DICT = py::stored_global<Any>(py::dyn::unbound());

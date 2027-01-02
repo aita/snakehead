@@ -1,161 +1,162 @@
 snakehead-sourcemap 1
 file recursion_caught.cppm recursion_caught.py
-35 28 class Walker:
-50 111 class Deep:
-76 85 def counting(n: int) -> Iterator[int]:
-101 138 def closing() -> Generator[int, None, None]:
-149 64 apply(lambda n: via(n), 0)
-159 72 def deep(n: int) -> int:
-177 108 print(sorted([3, 1, 4], key=lambda n: -n))
+36 27 class Walker:
+51 110 class Deep:
+77 84 def counting(n: int) -> Iterator[int]:
+102 137 def closing() -> Generator[int, None, None]:
+150 63 apply(lambda n: via(n), 0)
+160 71 def deep(n: int) -> int:
+178 107 print(sorted([3, 1, 4], key=lambda n: -n))
 file recursion_caught.impl.cpp recursion_caught.py
-31 29 def __init__(self) -> None:
-33 30 self.steps = 0
-37 32 def walk(self, n: int) -> int:
-41 33 self.steps += 1
-43 34 return self.walk(n + 1) + 1
-f 38 45 32 walk
-48 112 def __init__(self, n: int) -> None:
-50 113 self.n = n
-54 115 def __repr__(self) -> str:
-60 116 return "Deep" + str(down(0) if self.n == 2 else self.n)
-f 55 69 115 __repr__
-72 118 def __eq__(self, other: object) -> bool:
-77 119 return isinstance(other, Deep) and down(0) == other.n
-f 73 79 118 __eq__
-82 121 def __hash__(self) -> int:
-84 122 return 7
-101 86 yield n
-111 87 yield from counting(n + 1)
-c 91 126 85 counting
-162 140 yield 1
-172 141 yield 2
-c 156 184 138 closing
-199 139 try:
-207 143 print("closed, then", helper(3))
-213 139 try:
-c 188 222 138 closing
-258 11 def down(n: int) -> int:
-262 13 reached = n
-264 14 return down(n + 1) + 1
-f 259 266 11 down
-269 17 def plain() -> None:
-273 18 try:
-274 19 down(0)
-l 274 275
-276 21 print("caught at", reached)
-l 276 277
-278 22 try:
-279 23 down(0)
-l 279 280
-281 25 print("again at", reached, type(e).__name__)
-l 281 283
-f 270 284 17 plain
-287 37 def method() -> None:
-292 38 w = Walker()
-293 39 try:
-294 40 w.walk(0)
-l 294 295
-296 42 print("method caught", w.steps > 100)
+32 28 def __init__(self) -> None:
+34 29 self.steps = 0
+38 31 def walk(self, n: int) -> int:
+42 32 self.steps += 1
+44 33 return self.walk(n + 1) + 1
+f 39 46 31 walk
+49 111 def __init__(self, n: int) -> None:
+51 112 self.n = n
+55 114 def __repr__(self) -> str:
+61 115 return "Deep" + str(down(0) if self.n == 2 else self.n)
+f 56 70 114 __repr__
+73 117 def __eq__(self, other: object) -> bool:
+78 118 return isinstance(other, Deep) and down(0) == other.n
+f 74 80 117 __eq__
+83 120 def __hash__(self) -> int:
+85 121 return 7
+102 85 yield n
+112 86 yield from counting(n + 1)
+c 92 127 84 counting
+163 139 yield 1
+173 140 yield 2
+c 157 185 137 closing
+200 138 try:
+208 142 print("closed, then", helper(3))
+214 138 try:
+c 189 223 137 closing
+259 9 def down(n: int) -> int:
+263 11 reached = n
+265 12 return down(n + 1) + 1
+f 260 267 9 down
+270 15 def plain() -> None:
+274 16 try:
+275 17 down(0)
+l 275 276
+277 19 print("caught", reached > 150)
+l 277 278
+279 20 first = reached
+280 21 try:
+281 22 down(0)
+l 281 282
+283 24 print("again", reached == first, type(e).__name__)
+l 283 285
+f 271 286 15 plain
+289 36 def method() -> None:
+294 37 w = Walker()
+295 38 try:
+296 39 w.walk(0)
 l 296 297
-298 43 w.steps = 0
-299 44 try:
-300 45 w.walk(0)
-l 300 301
-302 47 print("method caught as RuntimeError", w.steps > 100)
+298 41 print("method caught", w.steps > 100)
+l 298 299
+300 42 w.steps = 0
+301 43 try:
+302 44 w.walk(0)
 l 302 303
-f 288 304 37 method
-307 50 def apply(f: Callable[[int], int], n: int) -> int:
-312 51 return f(n)
-f 308 314 50 apply
-317 54 def via(n: int) -> int:
-322 55 return apply(via, n + 1)
-f 318 325 54 via
-327 64 apply(lambda n: via(n), 0)
-f 328 334 64 <lambda>
-337 58 def through_value() -> None:
-341 59 try:
-342 60 apply(via, 0)
-l 342 343
-344 62 print("function value caught")
+304 46 print("method caught as RuntimeError", w.steps > 100)
+l 304 305
+f 290 306 36 method
+309 49 def apply(f: Callable[[int], int], n: int) -> int:
+314 50 return f(n)
+f 310 316 49 apply
+319 53 def via(n: int) -> int:
+324 54 return apply(via, n + 1)
+f 320 327 53 via
+329 63 apply(lambda n: via(n), 0)
+f 330 336 63 <lambda>
+339 57 def through_value() -> None:
+343 58 try:
+344 59 apply(via, 0)
 l 344 345
-346 63 try:
-347 64 apply(lambda n: via(n), 0)
-l 347 348
-349 66 print("lambda caught")
+346 61 print("function value caught")
+l 346 347
+348 62 try:
+349 63 apply(lambda n: via(n), 0)
 l 349 350
-f 338 351 58 through_value
-353 72 def deep(n: int) -> int:
-358 73 try:
-360 74 return deep(n + 1)
-l 359 362
-363 76 if n == 0:
-364 77 log.append("finally at 0")
-l 363 366
-367 73 try:
-f 354 368 72 deep
-371 69 def cleanup() -> None:
-375 70 log: list[str] = []
-378 72 def deep(n: int) -> int:
-380 79 try:
-381 80 deep(0)
-l 381 382
-383 82 print("cleanup caught", log)
+351 65 print("lambda caught")
+l 351 352
+f 340 353 57 through_value
+355 71 def deep(n: int) -> int:
+360 72 try:
+362 73 return deep(n + 1)
+l 361 364
+365 75 if n == 0:
+366 76 log.append("finally at 0")
+l 365 368
+369 72 try:
+f 356 370 71 deep
+373 68 def cleanup() -> None:
+377 69 log: list[str] = []
+380 71 def deep(n: int) -> int:
+382 78 try:
+383 79 deep(0)
 l 383 384
-f 372 385 69 cleanup
-388 90 def generators() -> None:
-392 91 last = 0
-393 92 try:
-395 93 for v in counting(0):
-398 94 last = v
-l 394 401
-402 96 print("generator caught", last > 100)
-l 402 403
-f 389 404 90 generators
-407 99 def key(n: int) -> int:
-412 100 return down(0) if n == 2 else n
-f 408 420 99 key
-422 108 print(sorted([3, 1, 4], key=lambda n: -n))
-428 103 def key_function() -> None:
-432 104 try:
-434 105 print(sorted([3, 2, 1], key=key))
-l 433 437
-438 107 print("key caught")
-l 438 439
-441 108 print(sorted([3, 1, 4], key=lambda n: -n))
-f 429 445 103 key_function
-448 125 def dunders() -> None:
-453 126 try:
-454 127 print([Deep(1), Deep(2), Deep(3)])
-l 454 456
-457 129 print("repr caught")
-l 457 458
-459 130 d = {Deep(1): "one"}
-461 131 try:
-464 132 print(Deep(5) in d)
-l 462 466
-467 134 print("eq caught")
-l 467 468
-469 135 print([Deep(1)])
-f 449 470 125 dunders
-473 146 def helper(n: int) -> int:
-475 147 return n * 2
-479 150 def close_runs_code() -> None:
-483 151 g = closing()
-486 152 print(next(g))
-488 153 g.close()
-f 480 489 150 close_runs_code
-492 156 def main() -> None:
-496 157 plain()
-497 158 method()
-498 159 through_value()
-499 160 cleanup()
-500 161 generators()
-501 162 key_function()
-502 163 dunders()
-503 164 close_runs_code()
-504 165 print("after", helper(4))
-f 493 505 156 main
-508 8 reached = 0
-514 168 main()
-f 509 515 1 <module>
-519 8 reached = 0
+385 81 print("cleanup caught", log)
+l 385 386
+f 374 387 68 cleanup
+390 89 def generators() -> None:
+394 90 last = 0
+395 91 try:
+397 92 for v in counting(0):
+400 93 last = v
+l 396 403
+404 95 print("generator caught", last > 100)
+l 404 405
+f 391 406 89 generators
+409 98 def key(n: int) -> int:
+414 99 return down(0) if n == 2 else n
+f 410 422 98 key
+424 107 print(sorted([3, 1, 4], key=lambda n: -n))
+430 102 def key_function() -> None:
+434 103 try:
+436 104 print(sorted([3, 2, 1], key=key))
+l 435 439
+440 106 print("key caught")
+l 440 441
+443 107 print(sorted([3, 1, 4], key=lambda n: -n))
+f 431 447 102 key_function
+450 124 def dunders() -> None:
+455 125 try:
+456 126 print([Deep(1), Deep(2), Deep(3)])
+l 456 458
+459 128 print("repr caught")
+l 459 460
+461 129 d = {Deep(1): "one"}
+463 130 try:
+466 131 print(Deep(5) in d)
+l 464 468
+469 133 print("eq caught")
+l 469 470
+471 134 print([Deep(1)])
+f 451 472 124 dunders
+475 145 def helper(n: int) -> int:
+477 146 return n * 2
+481 149 def close_runs_code() -> None:
+485 150 g = closing()
+488 151 print(next(g))
+490 152 g.close()
+f 482 491 149 close_runs_code
+494 155 def main() -> None:
+498 156 plain()
+499 157 method()
+500 158 through_value()
+501 159 cleanup()
+502 160 generators()
+503 161 key_function()
+504 162 dunders()
+505 163 close_runs_code()
+506 164 print("after", helper(4))
+f 495 507 155 main
+510 6 reached = 0
+516 167 main()
+f 511 517 1 <module>
+521 6 reached = 0

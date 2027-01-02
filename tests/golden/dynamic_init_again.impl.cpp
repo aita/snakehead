@@ -50,6 +50,7 @@ void main()
 {
     SNK_DEF("main", 14, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_z_1{"z"};
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_y_1{"y"};

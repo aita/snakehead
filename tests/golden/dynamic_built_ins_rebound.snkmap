@@ -16,45 +16,45 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file dynamic_built_ins_rebound.cppm dynamic_built_ins_rebound.py
 file dynamic_built_ins_rebound.impl.cpp dynamic_built_ins_rebound.py
 26 9 def kinds(x):
-35 10 return isinstance(x, int), isinstance(x, str), [int(y) for y in "12"], str(x), list("ab"), max(1, 2), float("1.5")
-f 27 70 9 kinds
-73 13 def conv(x):
-79 14 return bool(x), dict(a=1), len("abc"), sorted([2, 1]), min([3, 2])
-f 74 99 13 conv
-102 33 def total(xs):
-107 34 return isinstance(xs, tuple), sum(xs), str(xs)
-f 103 121 33 total
-124 0 
-g 143
-g 167
-g 183
-g 197
-207 5 sys.setrecursionlimit(5000)
-208 6 input = "not read"
-211 17 print(kinds(1), conv(0), input)
-219 18 max = min
-g 228
-229 18 max = min
-234 19 int = float
-238 20 print(kinds(1))
-241 21 list = tuple
-244 22 dict = sorted = bool = None
-251 23 print(list("ab"))
-255 24 try:
-257 25 print(conv(1))
-l 256 259
-261 27 print(e)
-l 260 263
-265 28 print(len("ab"))
-270 29 len = sum
-274 30 print(len([4, 5]))
-280 37 print(total([1, 2]))
-286 38 if total([1])[0] is False:
-292 39 str = repr
-g 298
-299 39 str = repr
-307 40 sum = max
-310 41 tuple = list
-314 42 print(total([1, 2]), total((1, 2)), str("a"))
-f 125 325 1 <module>
-329 0 
+36 10 return isinstance(x, int), isinstance(x, str), [int(y) for y in "12"], str(x), list("ab"), max(1, 2), float("1.5")
+f 27 71 9 kinds
+74 13 def conv(x):
+81 14 return bool(x), dict(a=1), len("abc"), sorted([2, 1]), min([3, 2])
+f 75 101 13 conv
+104 33 def total(xs):
+110 34 return isinstance(xs, tuple), sum(xs), str(xs)
+f 105 124 33 total
+127 0 
+g 148
+g 172
+g 188
+g 202
+212 5 sys.setrecursionlimit(5000)
+213 6 input = "not read"
+216 17 print(kinds(1), conv(0), input)
+224 18 max = min
+g 233
+234 18 max = min
+239 19 int = float
+243 20 print(kinds(1))
+246 21 list = tuple
+249 22 dict = sorted = bool = None
+256 23 print(list("ab"))
+260 24 try:
+262 25 print(conv(1))
+l 261 264
+266 27 print(e)
+l 265 268
+270 28 print(len("ab"))
+275 29 len = sum
+279 30 print(len([4, 5]))
+285 37 print(total([1, 2]))
+291 38 if total([1])[0] is False:
+297 39 str = repr
+g 303
+304 39 str = repr
+312 40 sum = max
+315 41 tuple = list
+319 42 print(total([1, 2]), total((1, 2)), str("a"))
+f 128 330 1 <module>
+334 0 

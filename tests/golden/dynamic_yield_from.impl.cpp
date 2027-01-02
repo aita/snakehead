@@ -41,6 +41,7 @@ SNK_SMALL Any It2::throw_(Any e)
 {
     SNK_DEF("throw", 60, Any);
 
+    const py::call_level level_;
     // L61: return ["thrown", repr(e)]
     Any tmp_1 = py::box(str("thrown"));  SNK_GC_WITH(this, e, tmp_1);  SNK_ROOTS(e, tmp_1);
     str tmp_2 = py::dyn::as_str(py::dyn::repr_text(e));  SNK_DROP(e); SNK_CHECK(61);
@@ -1014,6 +1015,7 @@ Any use(Any g, tuple_of<Any> _dyn_vs)
 {
     SNK_DEF("use", 29, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
@@ -1079,6 +1081,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_close_1{"close"};
     static constinit const py::dyn::Site site_close_2{"close"};
     dynamic_yield_from::f = py::stored_global<Any>(py::dyn::unbound());
