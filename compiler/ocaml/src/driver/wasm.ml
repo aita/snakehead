@@ -26,7 +26,7 @@ let read_smap path =
         let l = String.trim raw in
         match (String.split_on_char ' ' l, !sections) with
         | "file" :: cpp :: rest, _ -> sections := (cpp, String.concat " " rest, ref []) :: !sections
-        (* a method CPython generates from this C++ line (Decls.generated_method): read as the
+        (* a method CPython generates from this C++ line (Decls_classes.generated_method): read as the
            record before it, and passed where the report walks out to its caller *)
         | [ "g"; a ], (_, _, records) :: _ -> (
           match (int_of_string_opt a, !records) with

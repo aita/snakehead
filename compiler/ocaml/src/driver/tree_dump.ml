@@ -126,7 +126,7 @@ let program ~program ~root ~modules ~split_members ~order ~cycles mods : json =
            ("cycles", list (fun (u, (ms : Hir.module_ list), closure) ->
                 Json.Assoc [ ("unit", str u); ("members", strs (List.map (fun (m : Hir.module_) -> m.mod_name) ms));
                          ("closure", strs closure) ]) cycles);
-           ("generated", Json.List (List.sort compare (Hashtbl.fold (fun id () acc -> int id :: acc) Lowering.Decls.generated_srcs [])));
+           ("generated", Json.List (List.sort compare (Hashtbl.fold (fun id () acc -> int id :: acc) Lowering.Decls_classes.generated_srcs [])));
            ("mods", list (fun (m, out, imports, closure) -> module_ m out ~imports ~closure) mods) ]
 
 let write path (j : json) =

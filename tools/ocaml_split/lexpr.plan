@@ -1,0 +1,65 @@
+# How lexpr.ml is taken apart (README.md)
+source compiler/ocaml/src/lower/lexpr.ml
+rest lexpr
+gone `open Hir` `module C = Cppgen.Cpp` `module An = Analysis` `open Cnames` `open Lctx` `open Temps`
+
+file lexpr_values
+(* SPDX-License-Identifier: MIT *)
+(* Expressions (Lexpr): the C++ of ints (a machine integer, a snakehead::Int), values, tests, items, stores and the
+   operations of dynamic code. *)
+
+open Hir
+open Cnames
+open Lctx
+open Temps
+(* opens *)
+module C = Cppgen.Cpp
+module An = Analysis
+
+--
+still joined_parts mentions_const fits_int constant_item binop_text cmp_text self_expr self_member seen_by field_cpp loaded is_word loaded_part
+loaded_global loaded_var stores stores_own stores_global field_read field_test none_pointer held_member held_value rereadable static_true
+`type ik = | KLit (** a literal of C++ int (or literal arithm` kept_method listed_range listed_first walked int_k field_k machine64 machine128
+proven_bounds proven big_literal const_prefix const_suffix int_constant machine_constant unconst past_small bits_of to64 int_value as_int_k small_int
+masked_shift low_shift low_mask low_step wide_step constant64 positive_constant read_only wide_tree wide_rest low_literal fixed_int_ty fixed_arith
+is_u64_read u64_unread temp_ty as_str_object made_here known_types copying by_class number_operation dyn_operation chain_cmp exact_cmp residual_done
+u64_key may_store stored_place own_value unchecked_index asserted proven_call proven_operand unchecked_arg unchecked_at text_of index_at asked
+asked_arg asked_at makes_container unfilled_value unfilled item_at twice_for_miss item_tests part_of_item stored stored_global barrier_needed
+store_into store_global_into checks_stores new_object_aug stored_field_ty field_holder set_at put_at set_asked_at set_unchecked_at callee_name
+method_cpp_name
+
+file lexpr_calls
+(* SPDX-License-Identifier: MIT *)
+(* Expressions (Lexpr): the C++ of calls: of a host's functions and methods, of a class, and of the built-in
+   functions. *)
+
+open Hir
+open Cnames
+open Lctx
+open Temps
+(* opens *)
+module C = Cppgen.Cpp
+module An = Analysis
+
+--
+host_optional_value host_args host_cty host_span traced_via ffi_int_result host_call fit_result host_method_call host_make bulk_operand copied_operand
+int_operand of_plain_keys call_mark fresh_init ctor_call any_form py_type_name narrow_expected union_names field_where closure_names lower_default
+def_closures def_generics note_def_closures read_kinds func_variants meth_variants box_value compared_codes code_temps is_to_union only_compared
+only_looked_for code_of_index site_ty dyn_site builtin_call checked_call var_id store_var assigned_test
+
+file lexpr
+(* SPDX-License-Identifier: MIT *)
+(* Expressions (specification 4.2, 7.5): each lowered to the statements that must run first
+   and its C++ value, operands with effects in Python's order, calls that can raise checked.
+
+   Its parts are the files that it opens below, each of which uses only those before it. *)
+
+open Hir
+open Cnames
+open Lctx
+open Temps
+(* opens *)
+module C = Cppgen.Cpp
+module An = Analysis
+
+--

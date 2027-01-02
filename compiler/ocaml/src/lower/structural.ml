@@ -1,7 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
 (* The C++ of the structural types (COMPILER.md, "Structural types"): what a NamedTuple, a
    TypedDict and a Protocol add to the struct of their class, and the declarations next to it.
-   Decls.lower_class calls these. *)
+   Decls_classes.lower_class calls these. *)
 
 open Hir
 open Cnames

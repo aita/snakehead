@@ -50,7 +50,7 @@ let rec value_bytes = function
 let small_frame = 64 * 1024
 let operation_bytes = 640
 (* A frame that may be larger than what is kept free: its function tests the stack with room for it before
-   it has it, and its body is a function of its own (Decls.with_frame, SNK_LARGE_FRAME) *)
+   it has it, and its body is a function of its own (Decls_setup.with_frame, SNK_LARGE_FRAME) *)
 let large_frame = 256 * 1024
 (* One whose count is no more than this is small in an optimised build (an eighth of it: frame_room, errors.hpp), which
    tests nothing and keeps the function whole (SNK_LARGE_FRAME_DEV) *)

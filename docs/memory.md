@@ -286,7 +286,7 @@ code and the runtime have nothing of what follows. How the threads' side works:
   promoted and marked scanned, a generator it reaches goes into the inbound set, and an
   object marked local, which no program has today, is refused (the fatal error). `stored_global(v)` is for a module variable, which every
   thread can read. Generated code stores fields, globals and closure cells through them
-  (`Lexpr.stored`, naming the target's type, so that a conversion that makes an object, a
+  (`Lexpr_values.stored`, naming the target's type, so that a conversion that makes an object, a
   function to a `snakehead::fn`, runs before the publication and not after); the containers' own stores (`list::set`, `Table::insert`, `dict::update`,
   `HeapVec`'s insertions and new blocks), `member<T>` (`gc::Ref`, `publish_at`) and the
   runtime's field stores do too. A store that passes the entry by leaves a shared object

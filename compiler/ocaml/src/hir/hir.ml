@@ -1303,7 +1303,7 @@ let rec find_default (pick : cls -> meth option) c =
 
 (* The default __ne__ of a class: object's, `not self == other`, which a class gets where it
    has no __ne__ and a class below it writes one: the topmost class of the program above that
-   one. A virtual ne_ in the C++ (Decls.default_ne_method) that the subclasses' __ne__
+   one. A virtual ne_ in the C++ (Decls_classes.default_ne_method) that the subclasses' __ne__
    override; recorded with the first such __ne__, whose signature they all share
    (Decl.overrides rejects another). *)
 let ne_defaults : (cls * meth) list ref = ref []

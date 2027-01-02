@@ -150,7 +150,7 @@ let int_held_or_small bk (c : bcpp) =
 (* the operations that make a new int: 2.3's table, int(), round(), sum(), divmod(), abs(),
    pow(), an int of a fixed-width value, a host function's int; not min, max, a conditional
    expression, a copy, a read or a comparison, nor a constant expression, whose value is in the
-   program's data (Lexpr.big_literal, int_constant) *)
+   program's data (Lexpr_values.big_literal, int_constant) *)
 let makes_int (e : expr) =
   match e.e with
   | Arith _ | Neg _ -> is_int_result e.ty && not (Types.int_folded e)
@@ -282,7 +282,7 @@ let runtime_calls_unsafe (e : expr) : unsafe option =
     runs [ "__eq__" ] r
   | _ -> None
 
-(* `E & m` of a constant m from 0 to 2**64 - 1, and `E % 2**k`: only E's low 64 bits are read (Lexpr.low_mask), so what + - * & | ^
+(* `E & m` of a constant m from 0 to 2**64 - 1, and `E % 2**k`: only E's low 64 bits are read (Lexpr_values.low_mask), so what + - * & | ^
    and a shift by a constant make on the way is no int. The operands that are computed as they are. Asked by the lowering's
    own round alone (allocations_again), as the claims go by the ranges *)
 let low_operands (e : expr) =
@@ -337,7 +337,7 @@ and expr_unsafe_ (e : expr) : unsafe option =
       match c with
       (* numbers, strs and Enum members are written as they are; the text of anything else may be made first *)
       | Builtin { bk = Print _; _ } when List.exists (fun (x : expr) -> not (printed_plainly x.ty)) xs -> here (Some "makes the text it prints, which allocates")
-      (* (what dynamic code makes an object of, to store as Any: Lexpr.box_value) *)
+      (* (what dynamic code makes an object of, to store as Any: Lexpr_calls.box_value) *)
       | Builtin { bk = AnyBox; _ } when List.exists (fun (x : expr) -> boxed_anew x.ty) xs ->
         here (Some "makes an object of what it stores as Any, which allocates")
       | Builtin b -> here b.info.balloc

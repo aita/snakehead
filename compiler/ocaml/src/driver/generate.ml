@@ -223,7 +223,7 @@ let generate ?program ?(loadable = false) ?(project = Semantic.Project.empty) ?(
   let members_of u = List.map (fun (m : Hir.module_) -> m.mod_name) (List.assoc u cycles) in
   Lowering.Cnames.note_hidden_types ~host:(project.main <> None || project.entry <> None) p;
   Lowering.Shadow.note_finalized !Hir.all_classes;
-  Lowering.By_type.start ~whole:(!Semantic.Value_classes.enabled && !Semantic.Value_classes.off = None) ~func_variants:Lowering.Lexpr.func_variants ~meth_variants:Lowering.Lexpr.meth_variants p;
+  Lowering.By_type.start ~whole:(!Semantic.Value_classes.enabled && !Semantic.Value_classes.off = None) ~func_variants:Lowering.Lexpr_calls.func_variants ~meth_variants:Lowering.Lexpr_calls.meth_variants p;
   Lowering.Known_classes.start ~vars_of:(fun m -> fst (Lowering.Decls.module_vars m)) p;
   (* (no class changes from here on) *)
   let lower (m : Hir.module_) =

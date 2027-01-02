@@ -1260,7 +1260,7 @@ let only_boxed (p : Hir.program) (tried : Anys.key list) : Anys.key list =
         | _ -> None in
       let rec expr (x : Hir.expr) =
         (match x.e with
-         (* (an operand of its arithmetic is boxed in the tree alone: Lexpr.number_operation) *)
+         (* (an operand of its arithmetic is boxed in the tree alone: Lexpr_values.number_operation) *)
          | Hir.Call (Hir.Builtin { bk = Hir.AnyBox; _ }, [ y ], _) when y.ty = Hir.TInt || y.ty = Hir.TFloat || not (Types.number_or_none y.ty) -> Option.iter (count boxed) (key y)
          | _ -> ());
         Option.iter (count uses) (key x);

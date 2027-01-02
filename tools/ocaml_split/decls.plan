@@ -1,0 +1,103 @@
+# How decls.ml is taken apart (README.md)
+source compiler/ocaml/src/lower/decls.ml
+rest decls
+gone `open Hir` `open Cnames` `open Comments` `open Lctx` `open Temps` `open Lexpr_values` `open Lexpr_calls` `open Lexpr` `open Genregions` `open Lstmt` `open Enum_cpp` `module C = Cppgen.Cpp` `module An = Analysis`
+
+file decls_setup
+(* SPDX-License-Identifier: MIT *)
+(* Declarations in C++ (Decls): what a function's lowering reads and keeps, and the frame that a body has for
+   tracebacks. *)
+
+open Hir
+open Cnames
+open Comments
+open Lctx
+open Temps
+open Lexpr_values
+open Lexpr_calls
+open Lexpr
+open Genregions
+open Lstmt
+open Enum_cpp
+(* opens *)
+module C = Cppgen.Cpp
+module An = Analysis
+
+--
+fact_owner_func fact_owner_meth fact_owner_class in_fact_scope collect_vars boxed_param_name arg_name module_names named_in names_in member_names
+def_id frameless make_fctx dummy_module top_sx sink_cells finish_body const_fctx default_cpp
+`let () = Lexpr_calls.lower_default := (fun d -> Some (defaul` default_text param_decl param_decls machine_result func_ret meth_ret returning
+trace_entry direct_test any_test frame_line frame_lambdas uses_tests uses_file file_name of_dynamic_code with_frame refers_to_nothing runtime_called
+owns_self assigned_params
+
+file decls_functions
+(* SPDX-License-Identifier: MIT *)
+(* Declarations in C++ (Decls): functions, methods and generators. *)
+
+open Hir
+open Cnames
+open Comments
+open Lctx
+open Temps
+open Lexpr_values
+open Lexpr_calls
+open Lexpr
+open Genregions
+open Lstmt
+open Enum_cpp
+(* opens *)
+module C = Cppgen.Cpp
+module An = Analysis
+
+--
+claim_locs template_head template_prefix meth_head shadow_frame small_prefix prototyped called_from_outside bodies_in_headers inline_prefix quick_name
+with_quick lower_func lower_mono by_words trace_method lower_closure mono_args lower_generator lower_mono_generator
+
+file decls_classes
+(* SPDX-License-Identifier: MIT *)
+(* Declarations in C++ (Decls): classes, with what a dataclass is given. *)
+
+open Hir
+open Cnames
+open Comments
+open Lctx
+open Temps
+open Lexpr_values
+open Lexpr_calls
+open Lexpr
+open Genregions
+open Lstmt
+open Enum_cpp
+(* opens *)
+module C = Cppgen.Cpp
+module An = Analysis
+
+--
+no_pre overrides_host static_member method_qual method_prefix lower_method_one mono_protos lower_method chain_members dc_default dc_value dc_params
+post_init_call require_set require_all dc_init_method dc_fresh_method generated_guard gen_repr repr_above repr_running load_fields repr_method
+written_repr_override default_ne_method reflects_marker default_text_methods other other_field field_eq other_param eq_method order_methods
+classvar_member generated_srcs generated_method lower_class lower_class_ float_value divided lower_const
+
+file decls
+(* SPDX-License-Identifier: MIT *)
+(* Functions, classes, generators and the module: one C++ module per Python
+   module (specification 7.5), plus the entry point's translation unit.
+
+   Its parts are the files that it opens below, each of which uses only those before it. *)
+
+open Hir
+open Cnames
+open Comments
+open Lctx
+open Temps
+open Lexpr_values
+open Lexpr_calls
+open Lexpr
+open Genregions
+open Lstmt
+open Enum_cpp
+(* opens *)
+module C = Cppgen.Cpp
+module An = Analysis
+
+--

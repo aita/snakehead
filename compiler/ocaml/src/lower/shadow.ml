@@ -74,7 +74,7 @@ let assigns op =
 let root_fn = "snakehead::shadow::root<"
 let unroot_fn = "snakehead::shadow::unroot<"
 let starts p s = String.length s >= String.length p && String.sub s 0 (String.length p) = p
-let is_unfilled f = starts "snakehead::unfilled<" f   (* (a temporary that holds nothing yet: Lexpr.unfilled) *)
+let is_unfilled f = starts "snakehead::unfilled<" f   (* (a temporary that holds nothing yet: Lexpr_values.unfilled) *)
 let is_root_fn s = starts root_fn s || starts unroot_fn s || starts "snakehead::shadow::root_moved<" s
 let root k x = C.Call (C.Id (Printf.sprintf "%s%d>" root_fn k), [ C.Id frame_name; x ])
 let unroot k = C.Call (C.Id (Printf.sprintf "%s%d>" unroot_fn k), [ C.Id frame_name ])
@@ -106,7 +106,7 @@ let as_prefix = "snk_as_"
 let is_as n = String.length n > String.length as_prefix && String.sub n 0 (String.length as_prefix) = as_prefix
 
 (* A name with a parenthesis in it is code the lowering wrote as text (a lambda), counted as a call of anything; but an
-   int's constant (Lexpr.big_literal, int_constant), which reads the program's data. *)
+   int's constant (Lexpr_values.big_literal, int_constant), which reads the program's data. *)
 let opaque s =
   String.contains s '('
   && not (starts "snakehead::int_constant<" s
@@ -177,7 +177,7 @@ let kept_vars (vars : Hir.var list) =
 
 (* -- liveness ("live") ---------------------------------------------------------------- *)
 
-(* The atomic reads and stores of a program with threads (Lexpr.loaded, Lexpr.stores): no call, as
+(* The atomic reads and stores of a program with threads (Lexpr_values.loaded, Lexpr_values.stores): no call, as
    no collection runs in one. *)
 let is_access f =
   match f with
@@ -229,7 +229,7 @@ let () = List.iter (fun f -> Hashtbl.replace no_room ("snakehead::" ^ f) ())
 let () = List.iter (fun f -> Hashtbl.replace quiet_calls f (); Hashtbl.replace no_room f ()) [ "std::get_if"; "std::get" ]
 (* Functions of the runtime that may take any room but run no code of the program's or a host's (read one by one:
    any.hpp, builtins.hpp, bytes.hpp, int.hpp, list.hpp, str.hpp), and wait for nothing, so that no collection runs in them;
-   and methods: all of the runtime's own types, as a call of the program's has its mark (Lexpr.call_mark) *)
+   and methods: all of the runtime's own types, as a call of the program's has its mark (Lexpr_calls.call_mark) *)
 let room_calls = Hashtbl.create 32
 let () = List.iter (fun f -> Hashtbl.replace room_calls ("snakehead::" ^ f) ())
     [ "RangeLoop"; "str"; "list"; "format_int"; "int_text"; "exception_with"; "raise_assertion"; "box"; "parse_int"; "ipow";
@@ -905,7 +905,7 @@ let rec step_safe_points (xs : C.stmt list) : C.stmt list =
     match x.st with
     | C.ExprS (C.Bin (("+=" | "-=" | "*="), p, C.Lined (k, r))) when k = C.mark_int && place p && quiet r -> Some p
     | C.ExprS (C.Bin ("=", p, C.Call (C.Id f, [ _; r ]))) when is_stored f && place p && made r -> Some p
-    (* a program with threads (Lexpr.stores): the place read again as any other is *)
+    (* a program with threads (Lexpr_values.stores): the place read again as any other is *)
     | C.ExprS (C.Call (C.Id "snakehead::store", ([ p; r ] | [ _; p; r ]))) when place p && made (value r) -> Some (C.Call (C.Id "snakehead::load", [ p ]))
     | C.ExprS (C.Call (C.Id "snakehead::store_own", [ p; r ])) when place p && made r -> Some p
     | C.ExprS (C.Bin ("=", p, r)) when place p && made r -> Some p

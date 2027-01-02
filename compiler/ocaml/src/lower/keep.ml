@@ -20,7 +20,7 @@ module C = Cppgen.Cpp
 
 type kind = Number | Reference | Other
 
-(* The fields that the function being lowered names (Lexpr.field_cpp), each as it is written: Other where the
+(* The fields that the function being lowered names (Lexpr_values.field_cpp), each as it is written: Other where the
    same text is a field of another kind as well. Lifetime: one function (the pass clears it). *)
 let fields : (C.expr, kind) Hashtbl.t = Hashtbl.create 32
 let note (place : C.expr) kind =

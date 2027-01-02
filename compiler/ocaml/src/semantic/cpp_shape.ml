@@ -95,11 +95,11 @@ let rec has_raising_call (e : expr) =
   | _ -> any (Hir.children e)
 
 (* A u64 (or another width whose values an int may not hold, Hir.past_int) read as an int (Hir.Widen), which a comparison or a print takes as the u64 itself
-   (Lexpr.is_u64_read, u64_unread). *)
+   (Lexpr_values.is_u64_read, u64_unread). *)
 let u64_read (x : expr) = match x.e with Widen { ty = TFixed k; _ } -> past_int k | _ -> false
 let u64_unread (x : expr) = match x.e with Widen ({ ty = TFixed k; _ } as y) when past_int k -> y | _ -> x
 
-(* A HasField that needs no test: True, left out of the C++ (Lexpr.static_true) *)
+(* A HasField that needs no test: True, left out of the C++ (Lexpr_values.static_true) *)
 let static_true (x : expr) = match x.e with HasField (y, f, false) -> has_field_static y f | _ -> false
 
 (* A long chain of int arithmetic, n + n + ..., is a call inside a call for each operator in C++

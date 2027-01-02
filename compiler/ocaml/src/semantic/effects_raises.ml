@@ -354,7 +354,7 @@ let is_exception_text = function
   | _ -> false
 
 (* Whether the method [name] a dataclass generates, [c]'s or a subclass's, reads a field that may be unset
-   (Lower.Decls.require_set: AttributeError) *)
+   (Lower.Decls_classes.require_set: AttributeError) *)
 let rec generated_reads_unset (c : cls) name =
   keep_answer 1 c name @@ fun () ->
   (match generator_of c name with

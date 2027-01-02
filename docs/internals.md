@@ -80,19 +80,19 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/lower/comments.ml` | the Python source as comments: statements' lines, definitions' headers, docstrings |
 | `compiler/ocaml/src/lower/lctx.ml` | the lowering's contexts (the function, the place in it), fresh names, leaving a function or a loop |
 | `compiler/ocaml/src/lower/temps.ml` | temporaries: fresh ones, renumbered in order of appearance |
-| `compiler/ocaml/src/lower/lexpr.ml` | expressions and calls: operands in Python's order, host calls, the built-ins in C++, the check after a call that can raise |
+| `compiler/ocaml/src/lower/lexpr.ml` | expressions and calls: operands in Python's order, host calls, the built-ins in C++, the check after a call that can raise; its parts: `lexpr_values.ml`, `lexpr_calls.ml` |
 | `compiler/ocaml/src/lower/genregions.ml` | generators: what their lowering depends on, regions (try, with, for) as state machines of their own |
 | `compiler/ocaml/src/lower/lstmt.ml` | statements: assignments, loops, returns, guards for try and with, suspending a generator |
 | `compiler/ocaml/src/lower/quick.ml` | the copy of an innermost `range()` loop that does its rounds while every int is small and every index in range ([design/quick-loops.md](design/quick-loops.md)) |
 | `compiler/ocaml/src/lower/twin.ml` | the quick way through a small function, an expression or a loop of dynamic code, before the general one ([design/quick-functions.md](design/quick-functions.md)) |
 | `compiler/ocaml/src/lower/enum_cpp.ml` | Enums and Flags as C++ text |
-| `compiler/ocaml/src/lower/shadow.ml`, `fuse.ml` | the shadow stack's frames and the safe points ([memory.md](memory.md)); a field counted and then tested, made one operation after them |
+| `compiler/ocaml/src/lower/shadow.ml`, `fuse.ml` | the shadow stack's frames and the safe points (with its parts `shadow_calls.ml`, `shadow_live.ml` and `shadow_points.ml`) ([memory.md](memory.md)); a field counted and then tested, made one operation after them |
 | `compiler/ocaml/src/lower/eager.ml`, `keep.ml` | which big integers are given back at once; the fields of numbers not read twice in a program with threads |
 | `compiler/ocaml/src/lower/dyn_conv.ml`, `dyn_tables.ml`, `known_classes.ml`, `reflect_tables.ml` | dynamic code's conversions and class tables, the classes a place asks for by name; reflection's tables |
 | `compiler/ocaml/src/lower/protocol_cpp.ml`, `structural.ml`, `ffi_cpp.ml` | Protocols; what NamedTuples, TypedDicts and Protocols add to a class; snakehead.ffi's wrappers |
 | `compiler/ocaml/src/lower/module_order.ml` | the order of a module's definitions in C++, prototypes, forward declarations |
 | `compiler/ocaml/src/lower/register_cpp.ml` | a program's functions and classes by name for a host (`modules` in `[exports]`): each module's record and `<program>_register.cpp`, which gathers them, as `snakehead/program.hpp` declares them; the classes' tables are `dyn_tables.ml`'s, those of dynamic code |
-| `compiler/ocaml/src/lower/decls.ml` | functions, closures, generators' structs, classes, constants, the module and its entry point |
+| `compiler/ocaml/src/lower/decls.ml` | functions, closures, generators' structs, classes, constants, the module and its entry point; its parts: `decls_setup.ml`, `decls_functions.ml`, `decls_classes.ml` |
 | `compiler/ocaml/src/vm/` | the register VM's back end ([design/microcontroller.md](design/microcontroller.md)): the HIR as an image (`vmgen.ml`), small functions in the place of their calls (`inline.ml`), the table of places and the profile made with it (`places.ml`, `seen.ml`: [design/bytecode-aot.md](design/bytecode-aot.md), 5.2), the VM's natives (`natives.def`, `natives.ml`), the glue of host calls (`host_glue.ml`), the REPL's chunks (`chunk.ml`, `repl_chunk.ml`) |
 | `compiler/ocaml/src/formal/`, `compiler/ocaml/formal/`, `formal/` | the checks extracted from the proofs, the program that runs them (`snakehead-formal`), and the proofs (formal/README.md) |
 | `compiler/ocaml/src/cpp/` | the C++ tree, its emitter, line records for the source map; `split.ml`: a module's tree as a header and a source (the header form); `spelling.ml`: the short names a file writes (`py::print`, `str`, a local's own name) |

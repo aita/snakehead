@@ -889,7 +889,7 @@ let file_names : names list ref = ref []
 (* A class's tables (Lower.Decls) with the words of check.hpp, where they are the usual ones: the texts of its GcType
    and its Descriptor. The usual class has no base and no finalizer, and == of its objects is `is` (DescFlags::identity_eq). *)
 let tables gc_type descriptor =
-  (* (one that is traced with no lock: Lower.Decls.by_words) *)
+  (* (one that is traced with no lock: Lower.Decls_functions.by_words) *)
   let made = "::gc_type = snakehead::by_words(snakehead::GcType{" in
   let gc_type, words = match String.split_on_char '=' gc_type with
     | [ owner; rest ] when String.ends_with ~suffix:"});" gc_type && String.ends_with ~suffix:"::gc_type " owner ->

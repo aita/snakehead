@@ -4,10 +4,10 @@
 
 open Hir
 module C = Cppgen.Cpp
-module An = Analysis
 open Cnames
 open Comments
 open Lctx
+open Lexpr_calls
 open Lexpr
 
 (* A block's statements, lowered by Lstmt (set there). *)

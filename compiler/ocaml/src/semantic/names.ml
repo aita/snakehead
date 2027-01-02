@@ -157,11 +157,11 @@ let python_keywords = [ "and"; "assert"; "break"; "class"; "continue"; "else"; "
 let keyword_name stem = is_cpp_keyword stem && not (List.mem stem python_keywords)
 
 (* The stems of the members a struct the compiler writes gets: a class's for its dunder methods
-   and the methods @dataclass generates (Lexpr.method_cpp_name: __repr__ -> repr_, __init__ ->
+   and the methods @dataclass generates (Lexpr_values.method_cpp_name: __repr__ -> repr_, __init__ ->
    init_; the comparisons lt_ ... ge_), "keys" for a TypedDict's field keys_, and "self" for a
    closure's field self_ holding the captured self. A program's own name spelled so
    (repr_, self_) is escaped, so it meets none of them. Keep in sync with
-   Lexpr.method_cpp_name. *)
+   Lexpr_values.method_cpp_name. *)
 let member_stems =
   [ "init"; "repr"; "str"; "format"; "eq"; "ne"; "hash"; "lt"; "le"; "gt"; "ge"; "enter"; "exit";
     "post_init"; "keys"; "self";
@@ -169,7 +169,7 @@ let member_stems =
     "fn"; "snk_ret"; "snk_fn"; "depth";
     (* a generator's members of the runtime's base (generators.hpp): exc_, caller_exc_ *)
     "exc"; "caller_exc";
-    (* the locals a generated dunder declares (Decls.generated_guard, repr_running):
+    (* the locals a generated dunder declares (Decls_classes.generated_guard, repr_running):
        recursion_depth_, repr_running_ *)
     "recursion_depth"; "repr_running";
     (* the functions beside an Enum, a union or a NamedTuple, called unqualified (Enum_cpp, Decls) *)

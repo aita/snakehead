@@ -306,7 +306,7 @@ order, with the order Python evaluates them in.
   method that leaves out a parameter whose default an override below gives otherwise calls the
   trampoline with that mask (`Check_expr.object_method_call`); any other call is the method's own, so
   a family that agrees costs nothing. The trampoline's frame is hidden from tracebacks (a library
-  frame, `Decls.with_frame ~hidden`): CPython's `TypeError` comes from the call's frame. An
+  frame, `Decls_setup.with_frame ~hidden`): CPython's `TypeError` comes from the call's frame. An
   override in another module than the family's top that changes a default is rejected (that
   module's calls were checked without the trampoline), as are unannotated methods and host
   virtuals with other defaults (`tests/cases/override_defaults.py`,

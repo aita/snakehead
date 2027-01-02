@@ -3,7 +3,7 @@
    per host function, host method, host constructor and host field read or write the program
    uses, which reads its arguments from the VM's words as the
    types generated code holds (runtime/vm/vm_host.hpp), calls the host exactly as generated code
-   does (Lowering.Lexpr.host_call: snakehead::host_call, an int checked against std::int64_t, a
+   does (Lowering.Lexpr_calls.host_call: snakehead::host_call, an int checked against std::int64_t, a
    str as its view, a str result copied), and writes the result's word. shvm is built with it and
    the hosts' sources (runtime/vm/build.py --host-glue). *)
 
@@ -119,7 +119,7 @@ let read_params b loc first (params : param list) =
       if copied p.pty && Semantic.Host_spans.item (List.nth declared j) = None then [ Printf.sprintf "    snakehead::vm::host::write_back(a[%d], a%d);\n" (first + j) (first + j) ] else []) params);
   let args = List.map (fun (p : param) -> { e = None_; ty = p.pty; loc }) params in
   let kargs = List.mapi (fun j (p : param) ->
-      (C.Id (Printf.sprintf "a%d" (first + j)), (match p.pty with TInt -> Lowering.Lexpr.KInt | _ -> Lowering.Lexpr.KNone))) params in
+      (C.Id (Printf.sprintf "a%d" (first + j)), (match p.pty with TInt -> Lowering.Lexpr_values.KInt | _ -> Lowering.Lexpr_values.KNone))) params in
   (args, kargs)
 
 (* the result's word; a tuple made with the image's type the VM gave after the n arguments
@@ -146,26 +146,26 @@ let native i (c : call) =
   (match c with
    | Fn (f, x) ->
      let args, kargs = read_params b f.floc_ 0 f.fsig.params in
-     result ~n:(List.length f.fsig.params) ~sig_types:(param_types f.fsig.params) b f.fsig.ret (Cppgen.Emit.expr (Lowering.Lexpr.host_call f x args kargs))
+     result ~n:(List.length f.fsig.params) ~sig_types:(param_types f.fsig.params) b f.fsig.ret (Cppgen.Emit.expr (Lowering.Lexpr_calls.host_call f x args kargs))
    | Meth (m, x) | SuperMeth (m, x) ->
      let super = (match c with SuperMeth _ -> true | _ -> false) in
      Printf.bprintf b "    %s* const a0 = snakehead::vm::host::pointer_from_word<%s*>(a[0]);\n" (host_name m.mcls) (host_name m.mcls);
      let args, kargs = read_params b m.mloc 1 m.msig.params in
-     result ~n:(1 + List.length m.msig.params) ~sig_types:(param_types m.msig.params) b m.msig.ret (Cppgen.Emit.expr (Lowering.Lexpr.host_method_call ~super m x (C.Id "a0") args kargs))
+     result ~n:(1 + List.length m.msig.params) ~sig_types:(param_types m.msig.params) b m.msig.ret (Cppgen.Emit.expr (Lowering.Lexpr_calls.host_method_call ~super m x (C.Id "a0") args kargs))
    | New c ->
      let params = Semantic.Decl.ctor_params c in
      let args, kargs = read_params b c.cloc 0 params in
-     let cargs = Lowering.Lexpr.host_args params args kargs in
+     let cargs = Lowering.Lexpr_calls.host_args params args kargs in
      result ~n:(List.length params) ~sig_types:(param_types params) b (TClass c)
-       (Cppgen.Emit.expr (Lowering.Lexpr.host_make c (host_name c) cargs))
+       (Cppgen.Emit.expr (Lowering.Lexpr_calls.host_make c (host_name c) cargs))
    | Get (c, f) ->
      result ~n:1 b f.fty (Printf.sprintf "snakehead::vm::host::pointer_from_word<%s*>(a[0])->%s" (host_name c) (Semantic.Names.cpp f.fname))
    | Exc _ | Desc _ | Sub _ -> ()
    | Var (q, _) -> Printf.bprintf b "    *r = snakehead::vm::host::to_word(%s);\n" q
    | NewSub (_, h, link, params) ->
      let args, kargs = read_params b Syntax.Ast.no_loc 0 params in
-     let cargs = Lowering.Lexpr.host_args params args kargs in
-     Printf.bprintf b "    auto* const o = %s;\n" (Cppgen.Emit.expr (Lowering.Lexpr.host_make h (sub_cpp link) cargs));
+     let cargs = Lowering.Lexpr_calls.host_args params args kargs in
+     Printf.bprintf b "    auto* const o = %s;\n" (Cppgen.Emit.expr (Lowering.Lexpr_calls.host_make h (sub_cpp link) cargs));
      (* (no object where an argument did not convert) *)
      Printf.bprintf b "    if (o)\n        snakehead::vm::adopt(o, %S);\n" link;
      Buffer.add_string b "    *r = snakehead::vm::host::to_word(o);\n"

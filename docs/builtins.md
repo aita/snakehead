@@ -879,7 +879,7 @@ checks it. A value of one is stored in its width:
   `pop_u64`, `count_u64`, `index_u64`, `remove_u64`, `discard_u64`): above 2**63 - 1 no int
   of a list, set or dict equals it, so `m in xs` is False, `d.get(m, v)` is v and `d[m]` a
   KeyError, as in CPython. `d[m]` stays an `Index` in the HIR, so `d[m] op= v` and `del d[m]`
-  take a u64 key too (`Lexpr.u64_key` lowers it to `getitem_u64`, the store of `d[m] op= v` to `setitem_u64`, `del` to `delitem_u64`);
+  take a u64 key too (`Lexpr_values.u64_key` lowers it to `getitem_u64`, the store of `d[m] op= v` to `setitem_u64`, `del` to `delitem_u64`);
   `d[m] = v` stores the key and asks for `int(m)`. Taken as an index (`xs.pop(m)`, `xs.insert(m, v)`, `xs[m]`,
   `s.zfill(m)`), one above 2**63 - 1 is an OverflowError fault, where CPython raises
   IndexError or OverflowError;

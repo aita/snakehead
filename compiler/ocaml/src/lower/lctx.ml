@@ -62,13 +62,13 @@ type fctx = {
           (Analysis.find_asks) *)
   frame_decls : Cppgen.Cpp.stmt list ref;  (** the storage, declared first in the body *)
   framed : bool;
-      (** its tests are snakehead/check.hpp's macros under a frame (Decls.with_frame): a function, a
+      (** its tests are snakehead/check.hpp's macros under a frame (Decls_setup.with_frame): a function, a
           method, a closure, a module's top; not a generator's machines, whose failed test also
           sets the state (C3 rewrites them) *)
   entries : bool;
       (** a generator's machines (and their regions' members), which are not framed: a test that
           the macros would give an entry calls snakehead::tb_here with the generator's fn_, which
-          each of its machine functions declares (Decls.lower_generator; E3) *)
+          each of its machine functions declares (Decls_functions.lower_generator; E3) *)
 }
 
 type sctx = {
@@ -84,7 +84,7 @@ type sctx = {
 }
 let no_miss _ = None
 
-(* Lowering the body of an __init__ (Decls.lower_method): a write of self's field there stamps
+(* Lowering the body of an __init__ (Decls_classes.lower_method): a write of self's field there stamps
    it in the object's order of first assignments, where the class keeps one (Semantic.Unset). *)
 let in_init = ref false
 

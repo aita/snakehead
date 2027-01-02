@@ -6,7 +6,7 @@ open Lctx
 module C = Cppgen.Cpp
 
 (* A fresh name for a temporary: renumbered with the others (renumber_temps), and known to
-   hold an operand already evaluated (Lexpr.residual_done). *)
+   hold an operand already evaluated (Lexpr_values.residual_done). *)
 let fresh_temp fx base =
   let t = fresh fx base in
   Hashtbl.replace fx.temps t ();

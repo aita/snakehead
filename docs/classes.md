@@ -167,9 +167,9 @@ What follows is the full rules.
     host, dynamic code or threads, nor in `stdlib/`, nor on the VM.
   - A value struct goes to a function by reference (`const V&`) and its method runs on the place the object is in, while Python
     gives both the object itself. So where the callee may store (`Levels`), an argument read from a module variable, an object's
-    field, an optional or a closure's shared variable is copied for the call (`f(V(g))`, `Lexpr.own_value`), and a method that may store,
+    field, an optional or a closure's shared variable is copied for the call (`f(V(g))`, `Lexpr_values.own_value`), and a method that may store,
     or in which a collection may run while its object has ints, begins with a copy of its own (`const V self = *this;`,
-    `Decls.owns_self`). `tests/modules/valueplaces`.
+    `Decls_setup.owns_self`). `tests/modules/valueplaces`.
 - An override may have another signature than its base's, where mypy takes it: a result of a
   subclass or of one member of the base's union (`-> "B"` under `-> "A"`), or any where the base gives an `object`;
   parameters of wider types, `object` too; and more parameters, with defaults or as a `*args`. Not an `int` where the

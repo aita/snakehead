@@ -251,7 +251,7 @@ let members (c : cls) =
       @ List.filter_map (fun (f : field) -> if List.exists (fun (g : field) -> g.fname = f.fname) c.dfields then None else Some (field_member f)) c.fields
     else List.map field_member c.fields in
   let classvars = List.map (fun (k : const) ->
-      (* an int ClassVar is a static constexpr std::int64_t (Decls.classvar_member), read as
+      (* an int ClassVar is a static constexpr std::int64_t (Decls_classes.classvar_member), read as
          one; one past 64 bits is a snakehead::Int *)
       let mtype = match (k.kty, k.kvalue.e) with TInt, BigInt _ -> TInt | TInt, _ -> TFixed I64 | t, _ -> t in
       { mname_ = k.kname; mkind = "ClassVar"; mflags = 0; mtype = Some mtype; moffset = "0"; mtags = []; mmeta = [];
@@ -276,7 +276,7 @@ let members (c : cls) =
 let property_access (c : cls) (m : meth) =
   let p = cls_cpp c in
   let call = Printf.sprintf "reinterpret_cast<%s*>(reinterpret_cast<char*>(const_cast<snakehead::Object*>(o)) - snakehead::object_offset_of<%s>)->%s()"
-      p p (Lexpr.method_cpp_name m) in
+      p p (Lexpr_values.method_cpp_name m) in
   let boxed, readable = match m.msig.ret with
     | TInt | TFloat | TBool | TStr | TAny | TList TAny | TDict (TStr, TAny) -> (Printf.sprintf "return snakehead::box(%s);" call, true)
     | TNone -> (Printf.sprintf "%s; return {};" call, true)

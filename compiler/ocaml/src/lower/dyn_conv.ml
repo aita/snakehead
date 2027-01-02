@@ -1,7 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
 (* Dynamic code's conversions on the C++ path, as text: a value boxed into an Any, and an Any
    converted to a type (Hir.DynTo's runtime functions). What the runtime's class tables
-   (Dyn_tables) and function values (Lexpr.box_value) pass to and from dynamic code. *)
+   (Dyn_tables) and function values (Lexpr_calls.box_value) pass to and from dynamic code. *)
 
 open Hir
 open Cnames

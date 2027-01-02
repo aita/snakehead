@@ -739,7 +739,7 @@ and check_subscript_ fs loc (v : expr) (i : A.expr) =
     mk (Comp ([ first; second; last ], res)) t loc
   | TDict (k, t), _ ->
     let i' = expect_read i.loc ~target:k (check_expr fs ~expected:k i) in
-    (* d[m] with a u64 read as an int: looked up by its value where it is lowered (Lexpr.u64_key) *)
+    (* d[m] with a u64 read as an int: looked up by its value where it is lowered (Lexpr_values.u64_key) *)
     mk (Index (v, i')) t loc
   | TStr, _ ->
     let i = check_index fs i in

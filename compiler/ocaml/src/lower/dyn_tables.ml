@@ -49,7 +49,7 @@ let field_entry ?has ?written ?(marked = "") ~cn ~(self_of : string) ?(boxed = f
   if t = TAny && self_of <> "" && has = None && written = None && marked = "" && not boxed then
     Printf.sprintf "    snakehead::dyn::any_field(%s, [](snakehead::Object* %s) -> snakehead::Any* { return &%s; })," (c_string name) self_of read
   else
-  (* with threads, one atomic read and store, as the program's own (Lexpr.loaded); not of a value in
+  (* with threads, one atomic read and store, as the program's own (Lexpr_values.loaded); not of a value in
      its box, which no thread changes *)
   let atomic = Syntax.Threads.atomic_fields () && not boxed in
   let global = if self_of = "" then "_global" else "" in
@@ -64,7 +64,7 @@ let field_entry ?has ?written ?(marked = "") ~cn ~(self_of : string) ?(boxed = f
       (* (converted, and tested, before the store: a conversion leaves its TypeError pending) *)
       let x = if t = TAny then given else "x" in
       let held = if t = TAny then "" else Printf.sprintf "const auto x = %s; if (snakehead::raised()) return; " given in
-      (* (through the write barrier, as the program's own stores: Lexpr.store_into) *)
+      (* (through the write barrier, as the program's own stores: Lexpr_values.store_into) *)
       let x = if is_member_field t || not (holds_references t) then x
         else if self_of = "" then Printf.sprintf "snakehead::stored_global<%s>(%s)" (cty t) x
         else Printf.sprintf "snakehead::stored<%s>(%s, %s)" (cty t) self_of x in
@@ -136,7 +136,7 @@ let rec held_text (t : ty) = match base_ty t with
 let held_fields (c : cls) =
   String.concat ";" (List.filter_map (fun (f : field) -> match held_text f.fty with "." -> None | h -> Some (f.fname ^ ":" ^ h)) c.fields)
 
-(* A class's table and the name of it; [default_of] a parameter's default as C++ (Decls.default_text's) *)
+(* A class's table and the name of it; [default_of] a parameter's default as C++ (Decls_setup.default_text's) *)
 let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option -> string option) (mod_vars : var list) (c : cls) =
   begin
     let shown n = purpose = Dynamic_code || not (Syntax.Ast_walk.is_private n) in
@@ -168,7 +168,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
     let cast = if c.value then Printf.sprintf "snakehead::boxed_value<%s>(o)" cn else Printf.sprintf "static_cast<%s*>(o)" cn in
     let fields = List.map (fun (f : field) ->
         let n = Semantic.Names.cpp f.fname in
-        (* one that may not be set yet has a bit, read before it and set with it (Lexpr.field_cpp): [written] is where *)
+        (* one that may not be set yet has a bit, read before it and set with it (Lexpr_values.field_cpp): [written] is where *)
         let has, written = match bit_field c f.fname with
           | Some (g, bit) ->
             let order = match Semantic.Unset.order_index g f.fname with
@@ -188,11 +188,11 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
         | Some (kind, [ cls; name ]) when kind = Syntax.Made.class_attr && cls = c.cname ->
           (* the object is not read: the lambdas name no parameter *)
           let member = match Semantic.Dynamic.enum_members c with Some ns -> List.mem_assoc name ns | None -> false in
-          let e = field_entry ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"" ~member name v.vty (Lexpr.var_id v) in
+          let e = field_entry ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"" ~member name v.vty (Lexpr_calls.var_id v) in
           (* (an Any: its place too, so that a read needs no call) *)
           let entry = "}," in
           if v.vty = TAny && not member && String.ends_with ~suffix:("; }" ^ entry) e then
-            Some (Printf.sprintf "%s, false, nullptr, nullptr, nullptr, nullptr, &%s}," (String.sub e 0 (String.length e - 2)) (Lexpr.var_id v))
+            Some (Printf.sprintf "%s, false, nullptr, nullptr, nullptr, nullptr, &%s}," (String.sub e 0 (String.length e - 2)) (Lexpr_calls.var_id v))
           else Some e
         | _ -> None) mod_vars in
     (* a read-only @property: a class attribute whose get runs its getter on the object *)
@@ -236,11 +236,11 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
             let getter = List.find_opt (fun (m : meth) -> Semantic.Class_consts.is_getter m.mname && Semantic.Class_consts.getter_of m.mname = Some n) c.methods in
             match getter with
             | Some { mbody = [ { s = Return (Some { e = Local v; _ }); _ } ]; _ } when Hashtbl.mem Hir.rebound_vars (c.cmod, v.vname) ->   (* (one that the program sets too) *)
-              field_entry ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"" n v.vty (Lexpr.var_id v)
+              field_entry ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"" n v.vty (Lexpr_calls.var_id v)
             | Some { msig; mbody = [ { s = Return (Some v); _ } ]; _ } ->
               (* (an object, made where the class statement ran: a variable of the module holds it) *)
               let rec held (e : expr) = match e.e with
-                | Local v when v.vglobal <> None -> Some (Lexpr.var_id v)
+                | Local v when v.vglobal <> None -> Some (Lexpr_calls.var_id v)
                 | NotNone (e, _) | Widen e -> held e
                 | _ -> None in
               entry n msig.ret (match default_of (Some v) with Some x -> Some x | None -> held v)
@@ -255,7 +255,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
     let defaults = if purpose <> Dynamic_code || Semantic.Stdmods.is_std_module c.cmod || not c.dataclass || is_namedtuple c then [] else
         List.filter_map (fun (f : field) -> match (f.fdefault, Hir.computed_default f) with
             | Some v, _ when not c.dslots -> Some (entry f.fname f.fty (default_of (Some v)))
-            | None, Some v when not c.dslots -> Some (entry f.fname f.fty (Some (Lexpr.var_id v)))
+            | None, Some v when not c.dslots -> Some (entry f.fname f.fty (Some (Lexpr_calls.var_id v)))
             | _ -> None) c.dfields in
     let attrs = props @ constants @ loaded @ defaults @ attrs in
     let methods = List.filter (fun (me : meth) -> shown (Hir.shown_own me.mname) && me.mhost = None
@@ -300,9 +300,9 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
         else if me.msig.ret = TNone then Some (held ^ call ^ "; return snakehead::Any();")
         else Option.map (fun b -> held ^ "return " ^ b ^ ";") (box_text me.msig.ret call) in
       (* a typed __eq__, whose `other: object` is the class (SPEC.md 8.1 item 28): not asked about another value *)
-      let body = match body, Lexpr.meth_variants me with
+      let body = match body, Lexpr_calls.meth_variants me with
         | Some b, (_ :: _ as vs) when purpose = Dynamic_code ->
-          Some (Dyn_conv.variants_text ~default_of:(fun p -> default_of (default_of_param p)) ~kinds:(Lexpr.read_kinds me.mcls.cmod me.mloc) ps
+          Some (Dyn_conv.variants_text ~default_of:(fun p -> default_of (default_of_param p)) ~kinds:(Lexpr_calls.read_kinds me.mcls.cmod me.mloc) ps
                   (List.map (fun (v : meth) -> { Dyn_conv.vparams = v.msig.params; vlents = Semantic.Given.meth_lents v; vret = v.msig.ret;
                                                  vcall = Printf.sprintf "%s->%s%s" cast own (cpp_name v) }) vs) ^ b)
         | _ -> body in
@@ -365,7 +365,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
             Printf.sprintf "%s{%s}" cn (String.concat ", " (List.filter_map (fun (f : field) ->
                 Option.map (fun x -> Printf.sprintf ".%s = %s" (Semantic.Names.cpp f.fname) x) (List.assoc_opt (Syntax.Own_member.unmarked f.fname) given)) c.fields))
           else if init_two_phase c then
-            (* (nothing but the call holds the object while its __init__ runs: Lexpr.ctor_call) *)
+            (* (nothing but the call holds the object while its __init__ runs: Lexpr_calls.ctor_call) *)
             Printf.sprintf "%s(snakehead::make<%s>()%s)" (if Shadow.enabled () then "snakehead::init_rooted" else "snakehead::init") cn (if xs = "" then "" else ", " ^ xs)
           else Printf.sprintf "snakehead::make<%s>(%s)" cn xs in
         (* (what one default_factory made is in no root while the next one runs) *)

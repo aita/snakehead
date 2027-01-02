@@ -19,7 +19,7 @@ let fname f = Semantic.Names.cpp f.fname
 
 let ret_text t = ret_cty t
 
-(* The function giving attribute [f] of a Protocol [p] with its set bit (item 6, Lexpr.field_cpp
+(* The function giving attribute [f] of a Protocol [p] with its set bit (item 6, Lexpr_values.field_cpp
    names it too), unqualified. *)
 let attr_fn (p : cls) f = Semantic.Names.join (Semantic.Names.cpp p.cname) (fname f ^ "_")
 

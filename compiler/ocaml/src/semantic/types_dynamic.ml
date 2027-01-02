@@ -608,7 +608,7 @@ let param_any (x : expr) = match (match x.ty with TOptional (TVar _ as t) | TUni
 
 (* The union int | float, whose arithmetic dynamic code has: what a name holds that the program gives ints and floats
    and nothing else. An int stays an int in it. The operations are dynamic code's on the two boxed (so the VM runs them as
-   any other), the result read as the type it is known to have; the C++ calls snakehead::num's (Lexpr.number_operation).
+   any other), the result read as the type it is known to have; the C++ calls snakehead::num's (Lexpr_values.number_operation).
    SNAKEHEAD_NUMBERS=0 is without it: such a name is an Any. *)
 let numbers_kept = Sys.getenv_opt "SNAKEHEAD_NUMBERS" <> Some "0"
 let number t = t = TInt || t = TFloat || num_union t

@@ -295,7 +295,7 @@ let construct fs loc (c : cls) (args : A.expr list) (kws : A.keyword list) =
           error k.kloc "%s=... of an exception class whose __init__ takes *args is not supported yet: CPython's args leave it out; give it by its place" (Option.get k.arg)) kws;
   if subclass c Exceptions.base_exc && not own_args && not (init_sets_args c) then begin
     (* the positional arguments are its args too (BaseException.__new__), boxed where it is made
-       (Lexpr.ctor_call): the first k parameters' values. Where one cannot be boxed, args stay
+       (Lexpr_calls.ctor_call): the first k parameters' values. Where one cannot be boxed, args stay
        () and a warning says so (CPython would have them) *)
     let k = List.length args in
     let firsts = List.filteri (fun i _ -> i < k) (List.combine params xs) in

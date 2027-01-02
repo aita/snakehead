@@ -754,7 +754,7 @@ implemented and tested.
   `host_noraise_function.py`). The effects count what a host function or method may raise
   as `Exception` and the host's own classes under `BaseException` (its stubs'). A host class's
   constructor and its `init()` are such methods too: what they report is raised where the object is
-  made (`Lexpr.host_make`; `Tag` in tests/hosts/attrs), unless the stub claims `@noraise` on
+  made (`Lexpr_calls.host_make`; `Tag` in tests/hosts/attrs), unless the stub claims `@noraise` on
   `__init__`: `functions={"ns::Vec::Vec": function(noraise=True)}` (or of `ns::Vec::init`), or
   `[[clang::annotate("snakehead::noraise")]]` before either. The claim is of both, and saves a test and a root where
   an object is made; a claimed one that reports an error is the fatal error (`tests/expect/noraise_init`). What else the

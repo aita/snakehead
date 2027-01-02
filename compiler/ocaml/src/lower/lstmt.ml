@@ -19,6 +19,8 @@ open Cnames
 open Comments
 open Lctx
 open Temps
+open Lexpr_values
+open Lexpr_calls
 open Lexpr
 open Genregions
 
@@ -302,7 +304,7 @@ and lstmt_ ?(part = false) fx sx (s : stmt) : C.stmt list =
     (* super().__init__(...): the base's init_ on self, where the call is (every class with an
        __init__ is made in two phases) *)
     let arr = Array.of_list xs in
-    let copies = Semantic.Levels.callee_level (Method bm) = Heap in   (* (Lexpr.may_store) *)
+    let copies = Semantic.Levels.callee_level (Method bm) = Heap in   (* (Lexpr_values.may_store) *)
     let pre, cs = seq_k ~copies fx sx (List.map (fun i -> (arr.(i), "", false)) order) in
     let by_param = Array.make (Array.length arr) (C.Id "", KNone) in
     List.iteri (fun k i -> by_param.(i) <- List.nth cs k) order;
@@ -340,7 +342,7 @@ and lstmt_ ?(part = false) fx sx (s : stmt) : C.stmt list =
     split pre (C.s (stores_global (C.Id (var_id v)) cx) :: (if raises_call x then [ check_stmt fx sx ] else []))
   | Assign (v, x) when v.raw ->
     (* a local held as a std::int64_t (C9b): the value, proven 64-bit; a call that may raise is
-       tested in its temporary before the store (Lexpr.checked_call) *)
+       tested in its temporary before the store (Lexpr_calls.checked_call) *)
     let decl = (Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) && fx.gen = None in
     let pre, c, k = lexpr_k fx sx x in
     let c = match Semantic.Ranges.local (Lazy.force fx.place.ranges) v with
@@ -390,7 +392,7 @@ and lstmt_ ?(part = false) fx sx (s : stmt) : C.stmt list =
                       && not ((Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) && fx.gen = None) ->
     (* a local that outlives a failure here (one a guard's body assigns, a generator's field):
        the call's result in a temporary, tested before the store, so that a failed call leaves
-       the local as it was, as CPython does (Lexpr.checked_call) *)
+       the local as it was, as CPython does (Lexpr_calls.checked_call) *)
     let pre, cx = lexpr fx sx x in
     split pre [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), cx))) ]
   | (Assign (v, _) | AugLocal (v, _, _)) when Eager.room v <> None && Eager.appended s <> None ->
@@ -506,7 +508,7 @@ and lstmt_ ?(part = false) fx sx (s : stmt) : C.stmt list =
     let pre, co, ko = lexpr_k fx sx obj in
     (* a target written as `t = t op v` names its object twice: evaluate it once *)
     let pre', co = if aug_twice op target_h x then once fx obj ko co else ([], co) in
-    (* a field that may be unset: tested first (Lexpr.field_test), its object read again *)
+    (* a field that may be unset: tested first (Lexpr_values.field_test), its object read again *)
     let pre', co, test =
       if not (Semantic.Effects.checked obj f) then (pre', co, [])
       else

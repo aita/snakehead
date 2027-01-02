@@ -386,7 +386,7 @@ let rec stop_is_stable (e : expr) (body : stmt list) =
    a length, assign the list or store the field; `n` must be assigned once in the function and
    not be shared with a closure (boxed).
 
-   The proofs of a function are made once (prove_indices, from Decls.make_fctx) into [verdicts],
+   The proofs of a function are made once (prove_indices, from Decls_setup.make_fctx) into [verdicts],
    keyed by the index's list operand (the node itself), which the lowering asks (unchecked); an
    index not found keeps its check. `snakehead check --report=bounds` reports the list indexes that keep
    theirs, with why (checks_report). *)

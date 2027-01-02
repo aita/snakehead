@@ -856,7 +856,7 @@ let canonical_index (e : enum_) =
   List.filteri (fun _ (_, v) -> match v with EInt k -> k > 0L && Int64.logand k (Int64.sub k 1L) = 0L | EStr _ -> false) e.members
   |> List.map (fun m -> Option.get (index_of ( == ) m e.members))
 
-(* A type's name as the runtime's TypeErrors give it (Lower.Lexpr.py_type_name) *)
+(* A type's name as the runtime's TypeErrors give it (Lower.Lexpr_calls.py_type_name) *)
 let rec py_type_name (t : ty) =
   match[@warning "-4"] t with
   | TInt -> "int" | TFloat -> "float" | TBool -> "bool" | TStr -> "str" | TNone -> "NoneType"
