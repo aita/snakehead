@@ -1352,7 +1352,7 @@ let box_value (x : expr) ((c : C.expr), k) =
   | TIter _ | TGen _ -> C.Call (C.Id "snakehead::dyn::from_iterator", [ c ])
   | TUnion _ when is_union x.ty ->
     (* the member it holds, boxed (std::monostate is None) *)
-    C.Call (C.Id "std::visit", [ C.Id (Printf.sprintf "[](const auto& v) { return snakehead::%s(v); }" (if Dyn_conv.has_typed_list x.ty then "dyn::boxed" else "box")); c ])
+    (need "variant"; C.Call (C.Id "std::visit", [ C.Id (Printf.sprintf "[](const auto& v) { return snakehead::%s(v); }" (if Dyn_conv.has_typed_list x.ty then "dyn::boxed" else "box")); c ]))
   (* a list of tuples of dynamic code: a copy, each tuple one of Anys, as the VM's *)
   | TList (TTuple _ | TEnum _) -> C.Call (C.Id "snakehead::dyn::box_copy", [ c ])
   | TTuple _ when Dyn_conv.has_typed_list x.ty -> C.Call (C.Id "snakehead::dyn::boxed", [ c ])
@@ -1994,7 +1994,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     (* from a union of some of the members: the member it holds (C++ types of members differ) *)
     let pre, c = lexpr fx sx x in
     let t = cty e.ty in
-    need "type_traits";
+    need "type_traits"; need "variant";
     (pre, C.Call (C.Id "std::visit", [ C.Id (Printf.sprintf "[](const auto& x) { return %s{std::in_place_type<std::decay_t<decltype(x)>>, x}; }" t); c ]), KNone)
   | ToUnion (k, x) when open_optional e.ty <> None ->
     let of_ name = C.Id (Printf.sprintf "snakehead::%s<%s>" name (cty (Option.get (open_optional e.ty)))) in
