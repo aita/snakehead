@@ -49,11 +49,20 @@ void* operator new(std::size_t n)
         no_memory();
     return p;
 }
+void* operator new(std::size_t n, std::align_val_t align)
+{
+    void* const p = aligned_alloc(static_cast<std::size_t>(align), n != 0 ? n : 1);
+    if (p == nullptr)
+        no_memory();
+    return p;
+}
 void* operator new[](std::size_t n) { return operator new(n); }
 void* operator new[](std::size_t n, const std::nothrow_t& t) noexcept { return operator new(n, t); }
 void operator delete(void* p) noexcept { std::free(p); }
 void operator delete(void* p, std::size_t) noexcept { std::free(p); }
 void operator delete(void* p, const std::nothrow_t&) noexcept { std::free(p); }
+void operator delete(void* p, std::align_val_t) noexcept { std::free(p); }
+void operator delete(void* p, std::size_t, std::align_val_t) noexcept { std::free(p); }
 void operator delete[](void* p) noexcept { std::free(p); }
 void operator delete[](void* p, std::size_t) noexcept { std::free(p); }
 void operator delete[](void* p, const std::nothrow_t&) noexcept { std::free(p); }

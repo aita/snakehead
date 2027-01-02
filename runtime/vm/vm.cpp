@@ -817,8 +817,9 @@ template <class T>
 const GcType LooseList<T>::gc_type = loose_heap_type<T>();
 template <class T>
 const Descriptor LooseList<T>::descriptor = snakehead::detail::runtime_descriptor<LooseList<T>>("list", Kind::List);
-inline constexpr std::size_t ref_at = sizeof(ListObject<Word>);
-static_assert(offsetof(FieldListW, ref) == ref_at && offsetof(LooseList<Int>, ref) == ref_at && offsetof(LooseList<double>, ref) == ref_at
+// (not sizeof(ListObject<Word>): a 32-bit machine's compiler puts the part in the padding at a list's end)
+inline constexpr std::size_t ref_at = offsetof(FieldListW, ref);
+static_assert(offsetof(LooseList<Int>, ref) == ref_at && offsetof(LooseList<double>, ref) == ref_at
               && offsetof(LooseList<bool>, ref) == ref_at && offsetof(LooseList<Object*>, ref) == ref_at);
 inline RefPart& ref_part(Object* o) { return *reinterpret_cast<RefPart*>(reinterpret_cast<char*>(o) + ref_at); }
 inline const RefPart& ref_part(const Object* o) { return *reinterpret_cast<const RefPart*>(reinterpret_cast<const char*>(o) + ref_at); }
