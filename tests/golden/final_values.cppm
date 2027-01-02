@@ -9,6 +9,7 @@
 module;
 
 #include <cstdint>
+#include <limits>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -41,7 +42,7 @@ constexpr std::int64_t R = 3;
 constexpr double U = 3.0;
 constexpr bool V = true;
 constexpr bool W = true;
-constexpr double Y = 1e308 * 10.0;
+constexpr double Y = std::numeric_limits<double>::infinity();
 constexpr double Z = 0.0;
 inline const Int AA =
         (

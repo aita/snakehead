@@ -9,6 +9,7 @@
 module;
 
 #include <cstdint>
+#include <limits>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"

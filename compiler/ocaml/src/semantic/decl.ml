@@ -1205,6 +1205,23 @@ let declare_constants menv ~const mod_name (ordered : A.stmt list) =
           if x.ty = TInt && !Syntax.Int_mode.bigint && const_value x = None then
             Option.value (exact_int_const x) ~default:x
           else x in
+        (* a float past the largest one on the way (1e308 * 10): GCC and MSVC take no such constant expression, so its value is written *)
+        let x =
+          let passes = ref false in
+          let seen f = if not (Float.is_finite f) then passes := true; f in
+          let rec value (e : expr) = match e.e with
+            | Float (f, _) -> f
+            | Const k -> value k.kvalue
+            | ToFloat i -> (match const_value i with Some v -> Int64.to_float v | None -> raise Exit)
+            | Neg a -> -. (value a)
+            | Arith (A.Add, a, b) -> let a = value a in seen (a +. value b)
+            | Arith (A.Sub, a, b) -> let a = value a in seen (a -. value b)
+            | Arith (A.Mult, a, b) -> let a = value a in seen (a *. value b)
+            | _ -> raise Exit in
+          if x.ty <> TFloat then x
+          else match value x with
+            | f when !passes -> mk (Float (f, Syntax.Pygram.ty_float_repr f)) TFloat x.loc
+            | _ | exception Exit -> x in
         let kint = if x.ty = TInt then const_value x else None in
         (* an int constant is a constexpr std::int64_t: its value must fold (one past 64 bits
            wraps, Types.fold_int, with a warning; with big integers it is a BigInt). A

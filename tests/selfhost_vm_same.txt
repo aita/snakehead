@@ -120,6 +120,7 @@ containers_in_any_dict
 contains_eq
 contextlib_contextmanager
 control_bytes_in_source
+crossing
 cycle_applyok
 cycle_callback
 cycle_classes
@@ -1446,6 +1447,7 @@ type_statement_dynamic
 type_values
 typechecking
 typed_dicts
+typedbelow
 typeis
 typesonly
 typestmt
