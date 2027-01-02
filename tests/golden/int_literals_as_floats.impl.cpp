@@ -339,6 +339,30 @@ SNK_SMALL void bump()
     int_literals_as_floats::count += 0.5;
 }
 
+void more_closure_2::operator()()
+{
+    int_literals_as_floats::moved += 0.25;
+}
+
+// L145: def move():
+void move()
+{
+    SNK_DEF("move", 145, void);
+
+    int_literals_as_floats::moved += 0.5;
+
+    fn<void()> more = more_closure_2{};  SNK_ROOTS(more);
+
+    more();  SNK_DROP(more); SNK_GC();
+}
+
+// L156: def keep(x):
+SNK_SMALL std::int64_t keep(double x)
+{
+    int_literals_as_floats::kept.append(x);
+    return py::len(int_literals_as_floats::kept).value();
+}
+
 // int_literals_as_floats.py's top, which the initialisation runs.
 void snk_h_top()
 {
@@ -371,6 +395,17 @@ void snk_h_top()
     SNK_REQUIRE(py::init(row_obj.make(), int_literals_as_floats::cells)->cells.item(1, item_1),
             137);  SNK_GC();
     py::print(py::format(py::fixed(item_1, 1)));  SNK_GC();
+
+    int_literals_as_floats::moved = 0.0;
+    int_literals_as_floats::kept = py::stored_global<list<double>>(list<double>{0.0});
+
+    int_literals_as_floats::move();  SNK_CHECK(161);
+    // L162: print(moved, keep(1.5), f"{kept[0]:.1f}")
+    double snk_u = int_literals_as_floats::moved;
+    std::int64_t keep_1 = int_literals_as_floats::keep(1.5);
+    double item_2{};
+    SNK_REQUIRE(int_literals_as_floats::kept.item(0, item_2), 162);
+    py::print(snk_u, keep_1, py::format(py::fixed(item_2, 1)));  SNK_CHECK_GC(162);
 }
 
 // The module's initialisation (int_literals_as_floats.py's top): it runs once, at the first import
@@ -419,5 +454,7 @@ void lambda_closure_1::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->near_);
 }
+
+void more_closure_2::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::int_literals_as_floats

@@ -25,7 +25,7 @@ using py::Int, py::Optional, py::dict, py::frozenset, py::list, py::set, py::str
 
 constexpr const char* snk_file_ = "typed_container_calls.py";
 
-// L7: def ints() -> list[int]:
+// L7: def ints() -> Ints:
 SNK_SMALL list<Int> ints()
 {
     SNK_DEF("ints", 7, list<Int>);

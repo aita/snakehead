@@ -43,6 +43,8 @@ struct Row : Object {
 inline list<double> weights = list<double>::of_object(nullptr);
 inline double count{};
 inline list<double> cells = list<double>::of_object(nullptr);
+inline double moved{};
+inline list<double> kept = list<double>::of_object(nullptr);
 
 // L12: def mean(xs: list[float]) -> float:
 SNK_SMALL double mean(list<double> xs);
@@ -102,11 +104,25 @@ SNK_SMALL void ints();
 // L124: def bump() -> None:
 SNK_SMALL void bump();
 
+// L149: def more():
+struct more_closure_2 {
+    void operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L145: def move():
+void move();
+
+// L156: def keep(x):
+SNK_SMALL std::int64_t keep(double x);
+
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, weights);
     py::trace(tracer, cells);
+    py::trace(tracer, kept);
 }
 
 // int_literals_as_floats.py's top, which the initialisation runs.
