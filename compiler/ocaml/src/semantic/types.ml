@@ -1832,6 +1832,9 @@ let rec to_any loc (e : expr) =
   (* (1, [2, 3]) written in dynamic code: each part as it would be alone, a list made there a list[Any] and not one that holds ints alone *)
   | TupleLit xs, TTuple _ when mixed_mod () && List.exists (fun (x : expr) -> copied x.ty) xs ->
     to_any loc { e with e = TupleLit (List.map (to_any loc) xs); ty = TTuple (List.map (fun _ -> TAny) xs) }
+  (* (... and a list with lists in it) *)
+  | ListLit xs, TList _ when mixed_mod () && List.exists (fun (x : expr) -> copied x.ty) xs ->
+    { e with e = ListLit (List.map (to_any loc) xs); ty = TList TAny } |> to_any loc
   (* a typed list in dynamic code: one made here (str.split()'s) as a list[Any] of its elements, one that
      something else holds by reference *)
   | _, TList (TTuple ts) when dynamic_now () && List.for_all dyn_tuple_item ts && not (fresh e) -> Builtin_facts.call (Dyn "reflist") TAny loc [ e ]
@@ -2000,7 +2003,7 @@ let rec dyn_reads_as (t : ty) =
   | TAny | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TList TAny | TTupleOf TAny | TDict (TStr, TAny) | TNone -> true
   | TOptional t -> dyn_reads_as t
   | TMaybe t -> dyn_reads_as (or_none t)
-  | TList e -> dyn_reads_as e && (match held e with TList _ | TDict _ | TOptional _ -> false | _ -> true)   (* a copy *)
+  | TList e -> dyn_reads_as e && (match held e with TDict _ | TOptional _ -> false | _ -> true)   (* (the list itself, and a list in it; a copy where it is only read) *)
   (* a function or an iterator of dynamic code takes and gives Anys, which typed code would read as
      its own types' values *)
   | TFunc (ps, r) -> List.for_all (fun p -> p = TAny) ps && (r = TAny || r = TNone)

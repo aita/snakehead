@@ -1026,7 +1026,8 @@ Not yet: in python mode a `deque` in another container; `*args` and `**kwargs`.
 `is_type(x, T)` says whether `x` could be given where a `T` is expected, and `narrow(T, x)` gives `x` itself if so. Neither copies or converts anything, and no list takes another type by being asked.
 
 - **`T`** is a container's type or a generic class's with its types. For `int`, `str` and plain classes use `isinstance()`; `narrow()` takes those too, as before.
-- **The type counts, not what `x` happens to hold**: a `list[int]` of snakehead mode is no `list[int | None]`, as it could not be given as one. An int is no float and a bool no int: `[1, True]` is no `list[int]`.
+- **The type counts, not what `x` holds at that moment**: a list of python mode is a `list[int]` where all that it ever held are ints, and an empty one that never held
+  anything is a list of any type. A `list[int]` of snakehead mode is no `list[int | None]`, as it could not be given as one. An int is no float and a bool no int: `[1, True]` is no `list[int]`.
 - **In snakehead mode** `x` is a `T` where the answer is `True`, and has what an argument of that type has until the function returns: a value of another type that other code puts in
   meanwhile is a `TypeError` there. Where the static type of `x` says that the answer is always `False`, the call is an error.
 - **Under CPython** a container does not know its type: the support package looks at every item. [Differences](differences.md) lists where the answers differ.

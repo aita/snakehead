@@ -440,6 +440,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   it). `fixed_type=False` gives a list that takes any value. On the VM a dict and a set that it gives take other values still. `make(Box[float], 1)` of a generic class converts the 1, which prints as `1.0`;
   the support package leaves it.
 - **`is_type(x, list[int])` and `narrow(list[int], x)` go by the type of the list**, where the support package looks at the items, as CPython's lists have no types:
+  - a list of python mode is a `list[int]` where every value that it ever held is an int: one that had a str is none, also when the str is gone. `list(xs)` is a new list, of what is in it now;
   - an empty list that snakehead mode made as a `list[str]` is no `list[int]`; under CPython it is;
   - a `list[int]` that snakehead mode or `make()` made is no `list[int | None]`; under CPython it is;
   - of `Box(1)`, made without its types, `is_type(b, Box[int])` is a `TypeError` under CPython, and `True` compiled.

@@ -208,6 +208,8 @@ struct ListKind {
     bool (*just_one)(const Any& x);                        // fits(x), and is one without a conversion (no int for a float)
     bool (*just)(Object* of, const list<Any>& was);        // whether its items are just those, each of its own type and value
     bool (*exchange)(Object* of, const list<Any>& was, const list<Any>& now);   // `now`, which all fit, for all items, where those are just `was`
+    const dyn::Kinds* (*held)() = nullptr;   // what a list[T] of typed code's may have in it
+    bool lists = false;   // whether there are lists in it, each of which may be one of Anys once no typed code has it
 };
 namespace dyn {
 SNAKEHEAD_INLINE bool has_gone(const Object* l) noexcept { return static_cast<const ListObject<Any>*>(l)->items.gone(); }
@@ -217,15 +219,17 @@ SNAKEHEAD_INLINE bool has_gone(const Object* l) noexcept { return static_cast<co
 // copy.deepcopy tell it by `of`.
 // (Its own items stay empty: what takes a whole list has a copy of them, dynamic.cpp's list_of.)
 #if defined(SNAKEHEAD_THREADS)
-using Counted = std::atomic<std::uint32_t>;
+template <class T>
+using CountedOf = std::atomic<T>;
 #else   // (a machine may have no such instruction)
-class Counted {
+template <class T>
+class CountedOf {
 public:
-    constexpr explicit Counted(std::uint32_t n) : n_(n) {}
-    std::uint32_t load(std::memory_order) const { return n_; }
-    void store(std::uint32_t n, std::memory_order) { n_ = n; }
-    void fetch_sub(std::uint32_t n, std::memory_order) { n_ -= n; }
-    bool compare_exchange_weak(std::uint32_t& was, std::uint32_t now, std::memory_order, std::memory_order)
+    constexpr explicit CountedOf(T n) : n_(n) {}
+    T load(std::memory_order) const { return n_; }
+    void store(T n, std::memory_order) { n_ = n; }
+    void fetch_sub(T n, std::memory_order) { n_ -= n; }
+    bool compare_exchange_weak(T& was, T now, std::memory_order, std::memory_order)
     {
         if (n_ != was)
             return was = n_, false;
@@ -233,9 +237,10 @@ public:
     }
 
 private:
-    std::uint32_t n_;
+    T n_;
 };
 #endif
+using Counted = CountedOf<std::uint32_t>;
 struct FieldList final : ListObject<Any> {
     static const GcType gc_type;
     static const Descriptor descriptor;
@@ -250,9 +255,12 @@ struct FieldList final : ListObject<Any> {
     static constexpr std::uint32_t change_one = 1, hold_one = 1u << 10, kept = 1u << 30, leaving = 1u << 31;
     Counted state{kept};
     enum Plain : std::uint8_t { Other, Ints, Floats, Strs };
+    // (dynamic) What kinds of values went out of it, before it was a typed list and since: it is a list[T] for typed code only where each is a T
+    CountedOf<const dyn::Kinds*> left{nullptr};
     Plain plain = Other;   // ... while no typed code holds it, what its items are: no mark is on such a list (plain_list)
     Plain items_are = Other;   // ... and at any time
     std::uint32_t touched = 0;   // the operations of dynamic code on it since no typed code holds it (dynamic.cpp, touch)
+    Object* inside = nullptr;   // the lists in it that are held with it, each as often as it was: a list[Any] of them (dyn::held_with)
     bool loose() const { return state.load(std::memory_order_relaxed) < hold_one; }
     // Whether its list is still it
     bool now() const { return !dynamic || static_cast<const ListObject<Any>*>(of)->items.gone_to() == this; }
@@ -260,11 +268,14 @@ struct FieldList final : ListObject<Any> {
     {
         ListObject<Any>::trace_fields(t);
         t.edge(of);
+        t.edge(inside);
     }
     inline std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
     {
-        if (from == 0)
+        if (from == 0) {
             t.edge(of);
+            t.edge(inside);
+        }
         return ListObject<Any>::trace_from(t, from, max_marks);
     }
 };
@@ -425,6 +436,38 @@ inline bool any_is_bytearray(const Any& a) { return a.type() == &ByteArrayObject
 inline bool any_is_tuple(const Any& a)
 {
     return a.type() == &tuple_type || (a.object() != nullptr && a.type()->tuple_items != nullptr);
+}
+namespace dyn {
+// The kind of a value that is none of an object of a class, a tuple, a bytes...; 0: it is such a one
+SNAKEHEAD_INLINE std::uint32_t basic_kind(const Any& x) noexcept
+{
+    const Descriptor* const d = x.type();
+    if (x.is_none())
+        return Kinds::None;
+    if (d == &int_type)
+        return Kinds::Int;
+    if (d == &StrObject::descriptor)
+        return Kinds::Str;
+    if (d == &float_type)
+        return Kinds::Float;
+    if (d == &bool_type)
+        return Kinds::Bool;
+    return d->kind == Kind::List ? Kinds::List : d->kind == Kind::Dict ? Kinds::Dict : d->kind == Kind::Set ? Kinds::Set : 0;
+}
+SNAKEHEAD_INLINE bool Went<Any>::known(const Kinds* k, const Any& x) noexcept
+{
+    if (k == nullptr)
+        return false;
+    if (const std::uint32_t basic = basic_kind(x); basic != 0) [[likely]]
+        return (k->basics & basic) != 0;
+    return x.type() == &tuple_type ? kinds_know_tuple(k, x) : k->has_type(x.type());
+}
+// (a tuple's kind is its items': of two it is not said here)
+SNAKEHEAD_INLINE bool Went<Any>::same_kind(const Any& a, const Any& b) noexcept { return a.type() == b.type() && a.type() != &tuple_type; }
+inline void Went<Any>::take_left(const Object* to, const Kinds* left)
+{
+    static_cast<FieldList*>(const_cast<Object*>(to))->left.store(left, std::memory_order_relaxed);
+}
 }
 namespace detail {
 // Descriptor::tuple_items of the NamedTuple class T

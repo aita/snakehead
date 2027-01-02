@@ -247,6 +247,10 @@ struct Went<Any> {
         return ops().splice(l, lo, hi, step, xs, given, wanted);
     }
     static void erase(const Object* l, const Bound& lo, const Bound& hi, Int step) { ops().erase(l, lo, hi, step); }
+    static bool known(const Kinds* k, const Any& x) noexcept;   // (any.hpp)
+    static bool same_kind(const Any& a, const Any& b) noexcept;
+    static const Kinds* with(const Kinds* k, const Any& x) { return kinds_with_value(k, x); }
+    static void take_left(const Object* to, const Kinds* left);   // (`to`: what an Any has for it)
     static bool exchange(const Object* l, const list<Any>& was, const list<Any>& now) { return ops().exchange(l, was, now); }
 };
 }
@@ -639,6 +643,7 @@ public:
         }
 #endif
         (void)in_place(value);
+        overwritten(static_cast<std::size_t>(i), value);
         o_->items.in_place(static_cast<std::size_t>(i)) = typename Slot::type(std::move(value));
         return true;
     }
@@ -712,8 +717,10 @@ public:
                 const auto n = static_cast<std::int64_t>(o_->items.size_now());
                 std::int64_t i;
                 const bool there = detail::placed(at, n, i);
-                if (there) [[likely]]
+                if (there) [[likely]] {
+                    overwritten(static_cast<std::size_t>(i), value);
                     o_->items.write_item(&o_->items.in_place(static_cast<std::size_t>(i)), typename Slot::type(std::move(value)));
+                }
                 detail::leave_lent(lent);
                 return there;
             }
@@ -727,6 +734,7 @@ public:
         if (!detail::placed(at, n, i)) [[unlikely]]
             return false;
         detail::dropping(Slot::get(o_->items[static_cast<std::size_t>(i)]));
+        overwritten(static_cast<std::size_t>(i), value);
         o_->items.write_item(&o_->items.in_place(static_cast<std::size_t>(i)), typename Slot::type(std::move(value)));
         return true;
     }
@@ -851,6 +859,27 @@ public:
 #endif
     }
 
+    // What goes out of a list of Anys, whose kind it notes (dyn::Kinds): a list[T] of typed code takes the list only where every value that it ever
+    // held is a T. (A way out that does not say so lets a value be forgotten, and nothing worse: what is in a list is looked at where it is taken)
+    SNAKEHEAD_INLINE void leaves([[maybe_unused]] const T& was) const
+    {
+        if constexpr (may_go)
+            if (const dyn::Kinds* const before = o_->items.left(); !dyn::Went<T>::known(before, was)) [[unlikely]]
+                o_->items.set_left(dyn::Went<T>::with(before, was));
+    }
+    void leave_all([[maybe_unused]] std::size_t lo, [[maybe_unused]] std::size_t n) const
+    {
+        if constexpr (may_go)
+            for (std::size_t k = 0; k < n; ++k)
+                leaves(Slot::get(o_->items[lo + k]));
+    }
+    // (nothing is forgotten where one of the same kind comes in its place)
+    SNAKEHEAD_INLINE void overwritten([[maybe_unused]] std::size_t i, [[maybe_unused]] const T& now) const
+    {
+        if constexpr (may_go)
+            if (const T was = Slot::get(o_->items[i]); !dyn::Went<T>::same_kind(was, now)) [[unlikely]]
+                leaves(was);
+    }
     // Before a change in place, under racy (detail::marked_now)
     SNAKEHEAD_INLINE bool marked_now() const noexcept
     {
@@ -1041,8 +1070,10 @@ public:
                 (void)dyn::Went<T>::put(o_, i, value);
                 return;
             }
-        if (changing()) [[likely]]
+        if (changing()) [[likely]] {
+            overwritten(static_cast<std::size_t>(i), value);
             Slot::get(o_->items.in_place(static_cast<std::size_t>(i))) = stored(o_, std::move(value));
+        }
     }
     SNAKEHEAD_INLINE void append(T value, [[maybe_unused]] Asked asked = {}) const
     {
@@ -1101,6 +1132,7 @@ public:
         if (n == 0 || o_->items.open_to_all() || marked_now()) [[unlikely]]
             return itself().pop_shared();   // (or it is empty)
         T v = Slot::get(o_->items[n - 1]);
+        leaves(v);
         o_->items.pop_back_unshared();
         return v;
     }
@@ -1118,6 +1150,7 @@ public:
                 // (no cycle marks: nobody has to be told what goes)
                 if (const std::size_t n = o_->items.size(); n != 0) [[likely]] {
                     T v = Slot::get(o_->items[n - 1]);
+                    leaves(v);
                     o_->items.write_size(n - 1);
                     detail::lock_drop(lent);
                     return v;
@@ -1132,6 +1165,7 @@ public:
             if (!o_->items.empty()) [[likely]] {
                 T v = Slot::get(o_->items.back());
                 detail::dropping(v);
+                leaves(v);
                 o_->items.pop_back();
                 return v;
             }
@@ -1303,7 +1337,7 @@ public:
             if (went()) [[unlikely]]
                 return hold.let_go(), dyn::Went<T>::erase(o_, nullptr, nullptr, Int(1));
         if (going(0, o_->items.size()) > at_once) [[unlikely]]
-            set_apart([&](HeapItems& gone) { gone.swap(o_->items); });
+            leave_all(0, o_->items.size()), set_apart([&](HeapItems& gone) { gone.swap(o_->items); });
         else
             dropping_all(0, o_->items.size());
         o_->items.clear();
@@ -1633,6 +1667,7 @@ public:
         for (std::int64_t k = 0; k < r.count; ++k) {
             const std::int64_t i = r.start + k * r.step;
             detail::dropping(Slot::get(o_->items[static_cast<std::size_t>(i)]));
+            leaves(Slot::get(o_->items[static_cast<std::size_t>(i)]));
             (void)stored(o_, Slot::get(v[k]));
             o_->items.write_item(&o_->items.in_place(static_cast<std::size_t>(i)), v[k]);
         }
@@ -1689,6 +1724,9 @@ public:
         if (going(lo, o_->items.size() - lo) != 0)
             for (std::size_t j = 0; j < out; ++j)
                 detail::dropping(Slot::get(o_->items[lo + j * static_cast<std::size_t>(by)]));
+        if constexpr (may_go)
+            for (std::size_t j = 0; j < out; ++j)
+                leaves(Slot::get(o_->items[lo + j * static_cast<std::size_t>(by)]));
         std::int64_t k = 0;
         o_->items.erase_if([&](const auto&) {
             const std::int64_t i = k++;
@@ -2036,6 +2074,7 @@ public:
         if constexpr (atomic_operations)   // (as many as it holds now)
             count = a.o_->items.size() * static_cast<std::uint64_t>(n > 0 ? n : 0);
         if (count == 0) {
+            a.leave_all(0, a.o_->items.size());
             a.o_->items.clear();
             return a;
         }
@@ -2355,6 +2394,7 @@ private:
     // The element at i goes out, those after it down over it.
     SNAKEHEAD_INLINE void take_out(std::size_t i) const
     {
+        leaves(Slot::get(o_->items[i]));
         detail::dropping(Slot::get(o_->items[i]));
         moving_down(i, 1);
         o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));
@@ -2379,6 +2419,7 @@ private:
 #endif
     void dropping_all(std::size_t lo, std::size_t n) const
     {
+        leave_all(lo, n);
         const std::size_t left = going(lo, n);
         if (left == 0) [[likely]]
             return;
@@ -2478,6 +2519,7 @@ public:
         const LockedWrite hold(o_);
         if (o_->type != &ListObject<T>::gc_type || !as_was(were))
             return false;
+        dyn::Went<T>::take_left(to, o_->items.left());
         snakehead::gc::before_move(o_);
         to_typed(o_, const_cast<Object*>(to), typed.object());
         snakehead::gc::replace_type(o_->type, dyn::Went<T>::template as<U>());
@@ -2491,18 +2533,20 @@ public:
         const LockedWrite hold(o_);
         if (o_->type != &ListObject<T>::gc_type || !as_was(were))
             return false;
+        dyn::Went<T>::take_left(to, o_->items.left());
         snakehead::gc::before_move(o_);
         o_->items.go(const_cast<Object*>(to));
         snakehead::gc::replace_type(o_->type, dyn::Went<T>::type());
         return true;
     }
-    // ... and a list of Anys again, with the elements of `now`, which nobody else has
-    void come_back(const list& now) const
+    // ... and a list of Anys again, with the elements of `now`, which nobody else has; `left`: what kinds went out of it, or did before it was taken
+    void come_back(const list& now, const dyn::Kinds* left) const
         requires(may_go)
     {
         const LockedWrite hold(o_);
         snakehead::gc::before_move(o_);
         to_anys(o_, now.o_);
+        o_->items.set_left(left);
         snakehead::gc::replace_type(o_->type, &ListObject<T>::gc_type);
     }
     // Its heap object, and a list of one: how snakehead::Any holds a list[Any].

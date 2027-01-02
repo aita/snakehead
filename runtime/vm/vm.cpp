@@ -360,6 +360,10 @@ struct snakehead::dyn::Went<snakehead::vm::Word> {
     static const GcType* type() { return &snakehead::vm::went_words; }
     template <class U>
     static const GcType* as() { return &snakehead::vm::TakenAs<U>::type; }
+    static bool known(const Kinds* k, const Word& x) noexcept;
+    static bool same_kind(const Word& a, const Word& b) noexcept;
+    static const Kinds* with(const Kinds* k, const Word& x);
+    static void take_left(const Object* to, const Kinds* left);
     static std::int64_t size(const Object* l);
     static bool item(const Object* l, std::int64_t at, Word& out);
     static void copy(const Object* l, const list<Word>& out);
@@ -695,8 +699,18 @@ const GcType TakenAs<Inside>::type = taken_heap_type<Object*>();
 inline const snakehead::gc::Type* taken_plain(const snakehead::gc::Type* t)
 {
     return t == &TakenAs<Int>::type ? &ListObject<Int>::gc_type : t == &TakenAs<double>::type ? &ListObject<double>::gc_type
-        : t == &TakenAs<bool>::type ? &ListObject<bool>::gc_type : &ListObject<Object*>::gc_type;
+        : t == &TakenAs<bool>::type ? &ListObject<bool>::gc_type : t == &TakenAs<Word>::type ? &ListObject<Word>::gc_type : &ListObject<Object*>::gc_type;
 }
+// One taken as a list whose items are words of Anys too, each of which has to be a value of a union (a list[int | None]): list<Word> would ask it as a
+// list of Anys that was taken. While this is there an operation finds the items
+struct Uncovered {
+    ListObject<Word>* const o;
+    const std::size_t word;
+    explicit Uncovered(Object* l) : o(static_cast<ListObject<Word>*>(l)), word(o->items.lift()) {}
+    ~Uncovered() { o->items.put_back(word); }
+    Uncovered(const Uncovered&) = delete;
+    Uncovered& operator=(const Uncovered&) = delete;
+};
 inline bool is_taken(const Object* o) { return o->type->id == taken_type; }
 
 // a list's type: of one that is typed code's copy of dynamic code's, the type it would have (dynamic.hpp, CopyType)
@@ -743,6 +757,10 @@ again:
 #endif
     if (t != &ListObject<Word>::gc_type && (t->id == snakehead::detail::copy_type || t->id == taken_type)) [[unlikely]] {
         t = plain_type(o);   // (no call here: the callers stay leaves)
+        if (t == &ListObject<Word>::gc_type && o->type->id == taken_type) {
+            const Uncovered now(o);
+            return f(list_at<Word>(o));
+        }
         goto again;
     }
     SNAKEHEAD_VM_HOLD(o);
@@ -858,8 +876,10 @@ struct RefPart {
     bool loose = false;   // no typed code holds the list: a value of another type makes it a list of Anys (loosen)
     bool soft = false;    // dynamic code made the list: it is loose while no typed code holds it
     bool back = false;    // it is a list of Anys again, and this says nothing any more
+    const snakehead::dyn::Kinds* left = nullptr;   // (soft) what kinds of values went out of it (kinds.hpp)
     std::uint32_t holds = 0;   // the calls of typed code that have it until they end (hold_ref)
     std::uint32_t touched = 0;   // the operations of dynamic code on it since none has it (touch_ref)
+    Object* inside = nullptr;   // the lists in it that are held with it, each as often as it was: a list of them (hold_list)
 };
 struct FieldListW final : ListObject<Word> {
     static const GcType gc_type;
@@ -870,12 +890,14 @@ struct FieldListW final : ListObject<Word> {
         ListObject<Word>::trace_fields(t);
         t.edge(ref.of);
         t.edge(ref.home);
+        t.edge(ref.inside);
     }
     std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
     {
         if (from == 0) {
             t.edge(ref.of);
             t.edge(ref.home);
+            t.edge(ref.inside);
         }
         return ListObject<Word>::trace_from(t, from, max_marks);
     }
@@ -918,7 +940,7 @@ inline std::int64_t list_size(Object* o)
 }
 inline Word list_get(Object* o, std::int64_t i)
 {
-    if (is_typed_ref(o)) [[unlikely]]
+    if (!is_taken(o) && is_typed_ref(o)) [[unlikely]]
         return typed_ref_item(o, i);
     return visit_list(o, [&](auto l) { return to_w(l[Int(i)]); });
 }
@@ -4134,8 +4156,12 @@ Native native_named(const std::string& n)
 
 struct Vm;
 std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str);
-// Whether the items of a list whose type says t for them are Anys: what reads such a list by its type reads Anys, whatever typed code took it as
-inline bool any_items(const Image* im, std::uint32_t t) { return im->types[t].any_value() && im->types[t].items.empty(); }
+// Whether the items of a list whose type says t for them are words of Anys: what reads such a list by its type reads Anys, whatever typed code took it as
+inline bool word_items(const Image* im, std::uint32_t t)
+{
+    const TypeDesc& d = im->types[t];
+    return d.tag == T_ANY || d.tag == T_UNION || (d.tag == T_OPT && (im->types[d.a].tag == T_INT || im->types[d.a].tag == T_FLOAT || im->types[d.a].tag == T_BOOL));
+}
 
 std::string gen_text(Object* o);
 std::string fn_text(Object* o);
@@ -4515,7 +4541,7 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
             return d.tag == T_LIST ? "[...]" : "(...)";
         std::string s = d.tag == T_LIST ? "[" : "(";
         std::int64_t n = 0;
-        list_each(any_items(im, d.a) ? as_words(w.p) : w.p, [&](Word x) {
+        list_each(word_items(im, d.a) ? as_words(w.p) : w.p, [&](Word x) {
             if (n++ > 0)
                 s += ", ";
             s += text_of(x, im, d.a, false);
@@ -4758,7 +4784,7 @@ bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct)
     case T_TUPOF: {
         if (list_size(a.p) != list_size(b.p))
             return false;
-        const bool words = any_items(im, d.a);
+        const bool words = word_items(im, d.a);
         // (an element's __eq__ may change the lengths: read again, as CPython)
         for (std::int64_t i = 0; i < list_size(a.p) && i < list_size(b.p); i++)
             if (!equal(list_get_kept(a.p, words, i), list_get_kept(b.p, words, i), im, d.a))
@@ -4908,7 +4934,7 @@ int compare3(Word a, Word b, const Image* im, std::uint32_t t)
     case T_LIST:
     case T_TUPOF: {
         const std::int64_t n = list_size(a.p), m = list_size(b.p);
-        const bool words = any_items(im, d.a);
+        const bool words = word_items(im, d.a);
         for (std::int64_t i = 0; i < n && i < m; i++) {
             const Word x = list_get_kept(a.p, words, i), y = list_get_kept(b.p, words, i);
             if (equal(x, y, im, d.a))
@@ -5721,7 +5747,7 @@ slog::Value log_typed(slog::Convert& c, Word w, const Image* im, std::uint32_t t
     case T_LIST:
     case T_TUPOF:
         return log_items(c, w.p, slog::Value::Kind::list, [&](slog::Items& items) {
-            list_each(any_items(im, d.a) ? as_words(w.p) : w.p, [&](Word x) { items.add(log_typed(c, x, im, d.a)); });
+            list_each(word_items(im, d.a) ? as_words(w.p) : w.p, [&](Word x) { items.add(log_typed(c, x, im, d.a)); });
         });
     case T_TUPLE:
         return log_items(c, w.p, slog::Value::Kind::list, [&](slog::Items& items) {
@@ -8305,7 +8331,7 @@ bool op_lin(Word* R, std::uint32_t ins, [[maybe_unused]] const std::uint32_t* at
     const std::uint32_t t = *at;
     const Word x = R[opB(ins)];
     // (an __eq__ it calls may change the list: its length read at each step)
-    const bool words = any_items(im, t);
+    const bool words = word_items(im, t);
     bool found = false;
     for (std::int64_t i = 0; !found && i < own_list_size(R[opC(ins)].p); i++) {
         found = equal(list_get_kept(R[opC(ins)].p, words, i), x, im, t);   // (the element's __eq__ first)
@@ -8382,7 +8408,7 @@ bool op_lfind(Word* R, std::uint32_t ins, [[maybe_unused]] const std::uint32_t* 
     const std::uint32_t w = *at;
     const std::uint32_t t = w & 0x3fffffffu, mode = w >> 30;
     const Word x = R[opB(ins)];
-    const bool words = any_items(im, t);
+    const bool words = word_items(im, t);
     std::int64_t found = -1, count = 0;
     for (std::int64_t i = 0; i < own_list_size(R[opC(ins)].p); i++) {
         const bool eq = equal(list_get_kept(R[opC(ins)].p, words, i), x, im, t);   // (the element's __eq__ first)

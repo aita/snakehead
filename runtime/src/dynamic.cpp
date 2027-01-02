@@ -1994,6 +1994,28 @@ Goes_in all_taken_by(const Any& a, const FieldList* f, const list<Any>& xs)
             return t;
     return f->kind->fits == nullptr ? (refuse_field_list("a change"), Goes_in::no) : changing_typed(f->of) ? Goes_in::yes : Goes_in::no;
 }
+// Items [lo, hi) of the typed list f go out of it, by dynamic code: their kinds are known from then on (Kinds). Those of an int, a float, a bool or a str
+// at the first time that one does, as all of its items are of it
+void note_out(FieldList* f, Bound lo, Bound hi, Int step)
+{
+    if (!f->dynamic || (f->state.load(std::memory_order_relaxed) & FieldList::kept) != 0)
+        return;
+    const Kinds* const was = f->left.load(std::memory_order_relaxed);
+    const std::uint32_t basic = f->kind == &list_kind<false, Int> ? Kinds::Int : f->kind == &list_kind<false, double> ? Kinds::Float
+        : f->kind == &list_kind<false, bool> ? Kinds::Bool : f->kind == &list_kind<false, str> ? Kinds::Str : 0;
+    if (basic != 0 && ((was != nullptr && (was->basics & basic) != 0) || f->kind->size(f->of) == 0))
+        return;
+    const Kinds* now = was;
+    if (basic != 0)
+        now = kinds_with(was, basic);
+    else if (const Any part = f->kind->slice(f->of, lo, hi, step); !raised())
+        for (const Any& x : unbox_list(part))
+            now = kinds_with_value(now, x);
+    // (another thread's, in between: both)
+    for (const Kinds* before = was; now != before && !f->left.compare_exchange_weak(before, now, std::memory_order_relaxed, std::memory_order_relaxed);)
+        now = before == nullptr ? now : kinds_with_all(now, before);
+}
+void note_out(FieldList* f, std::int64_t i) { note_out(f, Bound(Int(i)), i == -1 ? Bound(nullptr) : Bound(Int(i + 1)), Int(1)); }
 // op(f) of the typed list that a is now, which takes `xs`; false: it is a list of Anys, for which the caller does it. (With its error pending: true)
 template <class Ask, class Op>
 bool on_typed(const Any& a, Ask ask, Op op)
@@ -2018,21 +2040,31 @@ bool typed_append(const Any& a, const Any& x)
 }
 bool typed_store(const Any& a, std::int64_t i, const Any& x)
 {
-    return on_typed(a, [&](const FieldList* f) { return taken_by(a, f, x); }, [&](FieldList* f) { f->kind->set(f->of, static_cast<std::size_t>(i), x); });
+    return on_typed(a, [&](const FieldList* f) { return taken_by(a, f, x); }, [&](FieldList* f) {
+        note_out(f, i);
+        f->kind->set(f->of, static_cast<std::size_t>(i), x);
+    });
 }
 // xs in place of a slice of it
 bool typed_splice(const Any& a, Bound lo, Bound hi, Int step, const list<Any>& xs)
 {
-    return on_typed(a, [&](const FieldList* f) { return all_taken_by(a, f, xs); }, [&](FieldList* f) { f->kind->splice(f->of, lo, hi, step, xs); });
+    return on_typed(a, [&](const FieldList* f) { return all_taken_by(a, f, xs); }, [&](FieldList* f) {
+        note_out(f, lo, hi, step);
+        f->kind->splice(f->of, lo, hi, step, xs);
+    });
 }
 constexpr auto any_item = [](const FieldList* f) { return changing_typed(f->of) ? Goes_in::yes : Goes_in::no; };
 bool typed_erase(const Any& a, Bound lo, Bound hi, Int step)
 {
-    return on_typed(a, any_item, [&](FieldList* f) { f->kind->erase(f->of, lo, hi, step); });
+    return on_typed(a, any_item, [&](FieldList* f) {
+        note_out(f, lo, hi, step);
+        f->kind->erase(f->of, lo, hi, step);
+    });
 }
 bool typed_pull(const Any& a, std::int64_t at, Any* out, bool& there)
 {
     return on_typed(a, any_item, [&](FieldList* f) {
+        note_out(f, at);
         if (f->kind->take != nullptr) {
             there = f->kind->take(f->of, at, out);
             return;
@@ -2050,6 +2082,7 @@ bool typed_pull(const Any& a, std::int64_t at, Any* out, bool& there)
 bool typed_exchange(const Any& a, const list<Any>& was, const list<Any>& now, bool& same)
 {
     return on_typed(a, [&](const FieldList* f) { return all_taken_by(a, f, now); }, [&](FieldList* f) {
+        note_out(f, nullptr, nullptr, Int(1));
         if (f->kind->exchange != nullptr)
             same = f->kind->exchange(f->of, was, now);
         else
@@ -10426,6 +10459,18 @@ bool register_class(const ClassTable* t)
     return true;
 }
 
+const Kinds* left_of(const Any& a)
+{
+    if (a.type() == list_desc())
+        if (const auto& items = static_cast<const ListObject<Any>*>(a.object())->items; !items.gone())
+            return items.left();
+    const FieldList* const f = typed_now(a);
+    return f == nullptr ? nullptr : f->dynamic ? f->left.load(std::memory_order_relaxed) : f->kind->held != nullptr && f->kind->size(f->of) != 0 ? f->kind->held() : nullptr;
+}
+void held_others(const char* type)
+{
+    type_error(std::string("expected ") + type + ", got a list that held values of another type before (list(xs) gives a new list of those that are in it now)");
+}
 void refuse_field_list(std::string_view what)
 {
     return refusal(std::string(what) + " of this list by dynamic code is not supported yet: typed code holds it, and its items are of a type "
@@ -10629,7 +10674,7 @@ bool loosen(const Any& a)
     Any x;
     for (std::size_t i = 0; f->kind->read(f->of, i, x); i++)   // (nobody else is at it)
         items.append(x);
-    own_items(a).come_back(items);
+    own_items(a).come_back(items, f->left.load(std::memory_order_relaxed));
     return true;
 }
 // An operation of dynamic code on the typed list f that a is now. One that no typed code holds is a list of Anys again once as many of them
@@ -10639,12 +10684,35 @@ void touch(const Any& a)
     if (FieldList* const f = typed_now(a); f != nullptr && f->loose() && !detail::shared_now(f) && ++f->touched > f->kind->size(f->of)) [[unlikely]]
         (void)loosen(a);
 }
+static snakehead::os::mutex inside_guard;   // (FieldList::inside)
+void held_with(const Any& a, const list<Any>& lists)
+{
+    FieldList* const f = typed_now(a);
+    if (f == nullptr)
+        return;
+    for (;;) {   // (nothing is made while the lock is held)
+        Object* was;
+        {
+            const std::lock_guard<snakehead::os::mutex> hold(inside_guard);
+            was = f->inside;
+        }
+        const list<Any> all = lists.copy();
+        if (was != nullptr)
+            all.extend(list<Any>::of_object(static_cast<ListObject<Any>*>(was)));
+        (void)stored(f, static_cast<const Object*>(all.object()));
+        const std::lock_guard<snakehead::os::mutex> hold(inside_guard);
+        if (f->inside == was) {
+            f->inside = all.object();
+            return;
+        }
+    }
+}
 bool held(const Any& a, Given how)
 {
     FieldList* const f = typed_now(a);
     if (f == nullptr)
         return false;
-    if (how == Given::Read)
+    if (how == Given::Read || how == Given::Inside)
         return true;
     std::uint32_t was = f->state.load(std::memory_order_relaxed);
     do {
@@ -10668,8 +10736,22 @@ void release(const Any& a, const Object* typed)
         if ((was & FieldList::kept) != 0 || was < FieldList::hold_one)
             return;
     while (!f->state.compare_exchange_weak(was, was - FieldList::hold_one, std::memory_order_acq_rel, std::memory_order_relaxed));
-    if (was < 2 * FieldList::hold_one && !detail::shared_now(f))
+    if (was >= 2 * FieldList::hold_one)
+        return;
+    if (!detail::shared_now(f))
         f->plain = f->items_are;
+    const Object* lists = nullptr;
+    if (f->inside != nullptr) {
+        const std::lock_guard<snakehead::os::mutex> hold(inside_guard);
+        if (f->state.load(std::memory_order_relaxed) < FieldList::hold_one)   // (else another call has it again: at its end)
+            lists = std::exchange(f->inside, nullptr);
+    }
+    if (f->kind->lists)   // (one of them may be one of Anys by the next operation)
+        (void)loosen(a);
+    if (lists != nullptr)
+        for (const Any& x : list<Any>::of_object(static_cast<ListObject<Any>*>(const_cast<Object*>(lists))))
+            if (const FieldList* const g = typed_now(x); g != nullptr)
+                release(x, g->of);
 }
 constinit thread_local bool again_ = false, turned_ = false;
 FieldList* field_for(Object* of, const ListKind* kind, const char* text)
@@ -11013,7 +11095,7 @@ bool take_back(Object* list, const Object* typed, const GcType* plain, bool* cha
 void lend(const Any& a, const Object* typed, Given how, const char* type, bool same, std::size_t item)
 {
     if (const FieldList* const f = typed_now(a); f != nullptr) {   // (one of another type; the same: Lending)
-        if (how != Given::Read && how != Given::Hold)
+        if (how != Given::Read && how != Given::Hold)   // (Inside: as what it is in)
             type_error(std::string("a ") + f->text + " given where typed code keeps or changes a " + type);
         return;
     }
@@ -12590,12 +12672,15 @@ static bool plain_append_any(const FieldList* f, const Any& v)
     return v.type() == &int_type ? plain_append<Int>(f, v.int_value()) : v.type() == &float_type ? plain_append<double>(f, v.float_value())
         : v.type() == &StrObject::descriptor && plain_append<str>(f, str::of_object(static_cast<StrObject*>(v.object_unchecked())));
 }
+void last_out(const Any& a) { note_out(static_cast<FieldList*>(a.object_unchecked()), 0); }
 static bool plain_pop(const FieldList* f, Any& out)
 {
     std::int64_t n = 0;
     if (!plain_length(f, n) || n == 0)
         return false;
     out = plain_part(f, n - 1);
+    if (n == 1) [[unlikely]]
+        note_out(const_cast<FieldList*>(f), 0);
     if (const auto* const ints = plain_list<Int>(f))
         (void)list<Int>::of_object(static_cast<ListObject<Int>*>(f->of)).pop();
     else if (const auto* const floats = plain_list<double>(f))
@@ -13944,12 +14029,15 @@ list<T> list_copy(const Any& a, const char* type, F convert)
         return expected(a, type), unfilled<list<T>>();
     if (Object* const same = typed_list<T>(a); same != nullptr)
         return list<T>::of_object(static_cast<ListObject<T>*>(same));
+    if (!kinds_fit<T>(left_of(a))) [[unlikely]]
+        return held_others(type), unfilled<list<T>>();
     return items_copy<T>(list_of(a), type, convert);
 }
 
 list<Int> to_list_int(const Any& a)
 {
-    return list_copy<Int>(a, "list[int]", [](const Any& x, bool& ok) { ok = is_intlike(x); return ok ? int_val(x) : Int(0); });
+    return list_copy<Int>(a, "list[int]", [](const Any& x, bool& ok) { ok = is_intlike(x) && x.kind() != Kind::Bool;   // (a bool is no int here)
+        return ok ? int_val(x) : Int(0); });
 }
 list<double> to_list_float(const Any& a)
 {

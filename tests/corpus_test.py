@@ -463,10 +463,13 @@ PROGRAMS += [
     ("softlists", "tests/modules/softlists/softlists.py", "tests/modules/softlists/softlists.py", []),
     ("softlists_inside", "tests/modules/softlists/inside.py", "tests/modules/softlists/inside.py", []),
     ("softlists_same", "tests/modules/softlists/same.py", "tests/modules/softlists/same.py", []),
+    ("softlists_kinds", "tests/modules/softlists/kinds.py", "tests/modules/softlists/kinds.py", []),
+    ("softlists_nested", "tests/modules/softlists/nested.py", "tests/modules/softlists/nested.py", []),
     ("softlists_unions", "tests/modules/softlists/unions.py", "tests/modules/softlists/unions.py", []),
     # make(), is_type() and narrow() of snakehead.types, of containers
     ("makes", "tests/modules/makes/makes.py", "tests/modules/makes/makes.py", []),
     ("makes_asks", "tests/modules/makes/asks.py", "tests/modules/makes/asks.py", []),
+    ("makes_ever", "tests/modules/makes/ever.py", "tests/modules/makes/ever.py", []),
     ("makes_fixed", "tests/modules/makes/fixed.py", "tests/modules/makes/fixed.py", []),
     ("dynlists", "tests/modules/dynlists/dynlists.py", "tests/modules/dynlists/dynlists.py", []),
     ("dynlists_tuples", "tests/modules/dynlists/dynlists_tuples.py", "tests/modules/dynlists/dynlists_tuples.py", []),
@@ -926,6 +929,27 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
         "True False None 1\nrefused\nrefused\nrefused\nrefused\n{'a': 1, 2: 3}\n",
         "changed\nchanged\nchanged\nTrue False None 2\ntaken\ntaken\ntaken\ntaken\n"
         "{'a': 1, 2: 3, 'x': 1, 'list': [1], 'pair': 1, 'maybe': 1}\n",
+    ),
+    # is_type() goes by all that a list ever held (docs/differences.md)
+    "makes_ever": (
+        "False True\n"
+        "[1, 2] False True False True\n"
+        "TypeError: expected list[int], got list\n"
+        "other ints 3 10 [1, 2]\n"
+        "[2.5] False True\n"
+        "False True\n"
+        "False True\n"
+        "True False True\n"
+        "False\n",
+        "False True\n"
+        "[1, 2] True True False True\n"
+        "[1, 2]\n"
+        "ints 3 10 ints 4 17 [1, 2, 7]\n"
+        "[2.5] True True\n"
+        "True True\n"
+        "True True\n"
+        "True True True\n"
+        "True\n",
     ),
     # what make() makes takes values of its type alone (docs/differences.md)
     "makes_fixed": (
