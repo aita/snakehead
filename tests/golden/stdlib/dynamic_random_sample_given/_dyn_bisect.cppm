@@ -12,6 +12,10 @@
 //         Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 // Changes: bisect and insort are functions of their own.
+module;
+
+#include "snakehead/check.hpp"
+
 export module _dyn_bisect;
 
 import snakehead;
@@ -19,5 +23,23 @@ import snakehead;
 namespace snk::_dyn_bisect {
 
 namespace py = snakehead;
+using py::Any, py::Int;
+
+}  // namespace snk::_dyn_bisect
+
+export namespace snk::_dyn_bisect {
+
+// L29: def bisect_right(a, x, lo=0, hi=None, *, key=None):
+Any bisect_right(Any a, Any x, Any lo = py::box(Int(0)), Any hi = Any(), Any key = Any());
+
+// L119: def bisect(a, x, lo=0, hi=None, *, key=None):
+inline SNK_SMALL Any bisect(Any a, Any x, Any lo = py::box(Int(0)), Any hi = Any(), Any key = Any())
+{
+    SNK_LIB_FRAME(Any);
+
+    // L120: return bisect_right(a, x, lo, hi, key=key)
+    Any bisect_right_1 = _dyn_bisect::bisect_right(a, x, lo, hi, key);  SNK_CHECK(120);
+    return bisect_right_1;
+}
 
 }  // namespace snk::_dyn_bisect

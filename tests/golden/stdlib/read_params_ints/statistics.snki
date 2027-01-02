@@ -1,0 +1,10 @@
+snakehead-interface 1
+module statistics (../../stdlib/statistics.py)
+imports math random
+class StatisticsError(ValueError): heap
+def fmean(data: Iterator[float], weights: Iterator[float] | None) -> float: may raise ValueError, statistics.StatisticsError, OverflowError, IndexError, ZeroDivisionError; may allocate
+def _floats(data: Iterator[float]) -> list[float]: may raise ValueError; may allocate
+def _dot(x: list[float], y: list[float]) -> float: may raise IndexError, ValueError, OverflowError; noalloc
+def _dot_plain(x: list[float], y: list[float], start: int, total: float) -> float: may raise IndexError; noalloc; escapes total
+def $init() -> None: may raise ValueError, IndexError, OverflowError; may allocate
+cpp-interface a0abd4193774a0518486cc54bc90b400

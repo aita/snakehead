@@ -49,14 +49,14 @@ import io;
 namespace snk::mimetypes {
 
 namespace py = snakehead;
-using py::Object, py::Optional, py::dict, py::fn, py::list, py::str;
+using py::Iterator, py::Object, py::Optional, py::dict, py::fn, py::list, py::str;
 
 }  // namespace snk::mimetypes
 
 export namespace snk::mimetypes {
 
 struct MimeTypes;
-void init(Optional<list<str>> files);
+void init(Iterator<str>* files);
 
 }  // namespace snk::mimetypes
 
@@ -96,8 +96,7 @@ struct MimeTypes : Object {
     list<dict<str, str>> types_map = py::unfilled<list<dict<str, str>>>();
     list<dict<str, list<str>>> types_map_inv = py::unfilled<list<dict<str, list<str>>>>();
 
-    void init_(Optional<list<str>> filenames = Optional<list<str>>{py::nothing},
-            bool strict = true);
+    void init_(Iterator<str>* filenames = nullptr, bool strict = true);
 
     void add_type(str type_, str ext, bool strict = true);
 
@@ -196,21 +195,21 @@ Optional<str> guess_extension(str type_, bool strict = true);
 // types.
 SNK_SMALL void add_type(str type_, str ext, bool strict = true);
 
-// L576: def init(files: list[str] | None = None) -> None:
-void init(Optional<list<str>> files = Optional<list<str>>{py::nothing});
+// L576: def init(files: Iterable[str] | None = None) -> None:
+void init(Iterator<str>* files = nullptr);
 
 }  // namespace snk::mimetypes
 
 namespace snk::mimetypes {
 
-// L603: def _database() -> MimeTypes:
+// L604: def _database() -> MimeTypes:
 SNK_SMALL MimeTypes* _database();
 
 }  // namespace snk::mimetypes
 
 export namespace snk::mimetypes {
 
-// L611: def read_mime_types(file: str) -> dict[str, str] | None:
+// L612: def read_mime_types(file: str) -> dict[str, str] | None:
 Optional<dict<str, str>> read_mime_types(str file);
 
 // The module variables that hold references: roots of the collector.

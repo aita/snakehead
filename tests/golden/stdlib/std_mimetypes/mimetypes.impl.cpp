@@ -56,18 +56,18 @@ import urllib.parse;
 namespace snk::mimetypes {
 
 namespace py = snakehead;
-using py::Int, py::OSError, py::Optional, py::dict, py::fn, py::list, py::none, py::str;
-using py::operator*;
+using py::Int, py::Iterator, py::OSError, py::Optional, py::dict, py::fn, py::list, py::none,
+        py::str;
 
-// L317: def __init__(self, filenames: list[str] | None = None, strict: bool = True) -> None:
-void MimeTypes::init_(Optional<list<str>> filenames, bool strict)
+// L317: def __init__(self, filenames: Iterable[str] | None = None, strict: bool = True) -> None:
+void MimeTypes::init_(Iterator<str>* filenames, bool strict)
 {
     SNK_LIB_DEF_RECURSIVE(void);
     SNK_ROOTS(this, filenames, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-            (py::shadow::ErasedWide) held_3);
+            (str) name, (Iterator<str>*) generator_1);
 
     if (!mimetypes::inited) {
-        mimetypes::init(Optional<list<str>>{py::nothing});  SNK_CHECK_GC(319);
+        mimetypes::init(nullptr);  SNK_CHECK_GC(319);
     }
     this->encodings_map = py::stored<dict<str, str>>(this,
             mimetypes::_encodings_map_default.copy());  SNK_GC();
@@ -102,12 +102,14 @@ void MimeTypes::init_(Optional<list<str>> filenames, bool strict)
     }
             SNK_CHECK(326);
     if (filenames != none) {
-        {
-            auto&& held_3 = *filenames;  SNK_KEEP(held_3);
-            for (str name : held_3) {  SNK_GC_WITH(name); SNK_POLL(329);
-                read(name, strict);  SNK_CHECK(330);
-            }
+        str name;  SNK_KEEP(name);
+        // L329: for name in filenames:
+        //           self.read(name, strict)
+        Iterator<str>* generator_1 = filenames;  SNK_KEEP(generator_1);
+        while (generator_1->next(name)) {  SNK_KEEP(name); SNK_GC_POLL(329);
+            read(name, strict);  SNK_CHECK(330);
         }
+                SNK_CHECK(329);
     }
 }
 
@@ -565,50 +567,62 @@ SNK_SMALL void add_type(str type_, str ext, bool strict)
     _database_1->add_type(type_, ext, strict);  SNK_CHECK(573);
 }
 
-// L576: def init(files: list[str] | None = None) -> None:
-void init(Optional<list<str>> files)
+// L576: def init(files: Iterable[str] | None = None) -> None:
+void init(Iterator<str>* files)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
     mimetypes::inited = true;
 
     MimeTypes* found = mimetypes::_db;
-    MimeTypes* db = nullptr;
-            SNK_ROOTS(files, (MimeTypes*) db, (py::shadow::ErasedWide) held, (str) file);
+    // L582: names: list[str] = [] if files is None else list(files)
+    list<str> value_1 = py::unset<list<str>>();
+            SNK_ROOTS(files, found, (list<str>) comp, (str) elt, (Iterator<str>*) generator_1,
+                    (list<str>) names, (MimeTypes*) db, (str) file);
+    if (files == none) {
+        value_1 = list<str>::to_fill();
+    } else {
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
+        str elt;  SNK_KEEP(elt);
+        Iterator<str>* generator_1 = files;  SNK_KEEP(generator_1);
+        while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(582);
+            comp.append(elt);
+        }
+                SNK_DROP(generator_1, elt); SNK_CHECK_GC(582);
+        value_1 = comp;  SNK_DROP(comp);
+    }
+    list<str> names = value_1;  SNK_KEEP(names);
+    MimeTypes* db;
     if (files == none || found == none) {
-        db = py::init_rooted(py::make<MimeTypes>(), Optional<list<str>>{py::nothing}, true);
-                SNK_KEEP(db); SNK_CHECK_GC(583);
+        db = py::init_rooted(py::make<MimeTypes>(), nullptr, true);
+                SNK_KEEP(db); SNK_CHECK_GC(584);
 
         if (files == none) {
-            files = Optional<list<str>>{py::some, mimetypes::knownfiles};  SNK_KEEP(files);
+            names = mimetypes::knownfiles;  SNK_KEEP(names);
         } else {
-            files = Optional<list<str>>{py::some, mimetypes::knownfiles + *files};
-                    SNK_KEEP(files); SNK_GC();
+            names = mimetypes::knownfiles + names;  SNK_KEEP(names); SNK_GC();
         }
     } else {
         db = found;  SNK_KEEP(db);
     }
+            SNK_DROP(found);
 
-    {
-        auto&& held = *files;  SNK_KEEP(held);
+    for (str file : names) {  SNK_KEEP(file); SNK_GC_POLL(593);
 
-        for (str file : held) {  SNK_KEEP(file); SNK_GC_POLL(592);
-
-            // L593: if os.path.isfile(file):
-            //           db.read(file)
-            bool isfile_1 = ::snk::posixpath::isfile(
-                    std::variant<::snk::snakehead_files::PathLike*, Int, str>{
-                    std::in_place_index<2>, file});  SNK_CHECK(593);
-            if (isfile_1) {
-                db->read(file, true);  SNK_CHECK(594);
-            }
+        // L594: if os.path.isfile(file):
+        //           db.read(file)
+        bool isfile_1 = ::snk::posixpath::isfile(
+                std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>,
+                file});  SNK_CHECK(594);
+        if (isfile_1) {
+            db->read(file, true);  SNK_CHECK(595);
         }
     }
     mimetypes::encodings_map = py::stored_global<dict<str, str>>(db->encodings_map);
     mimetypes::suffix_map = py::stored_global<dict<str, str>>(db->suffix_map);
-    // L597: types_map = db.types_map[1]
+    // L598: types_map = db.types_map[1]
     dict<str, str> item_1 = py::unfilled<dict<str, str>>();
-    SNK_REQUIRE(db->types_map.item(1, item_1), 597);
+    SNK_REQUIRE(db->types_map.item(1, item_1), 598);
     mimetypes::types_map = py::stored_global<dict<str, str>>(item_1);
     mimetypes::common_types = py::stored_global<dict<str, str>>(db->types_map.unchecked(0));
     mimetypes::_db = py::stored_global<MimeTypes*>(db);
@@ -618,17 +632,17 @@ void init(Optional<list<str>> files)
 
 namespace snk::mimetypes {
 
-// L603: def _database() -> MimeTypes:
+// L604: def _database() -> MimeTypes:
 SNK_SMALL MimeTypes* _database()
 {
     SNK_LIB_FRAME(MimeTypes*);  SNK_ROOTS_IN(py::ctx(), (MimeTypes*) db);
 
     if (mimetypes::_db == none) {
-        mimetypes::init(Optional<list<str>>{py::nothing});  SNK_CHECK(605);
+        mimetypes::init(nullptr);  SNK_CHECK(606);
     }
     MimeTypes* db = mimetypes::_db;  SNK_KEEP(db);
     if (!(db != none)) {
-        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(607);
+        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(608);
     }
     return db;
 }
@@ -637,7 +651,7 @@ SNK_SMALL MimeTypes* _database()
 
 namespace snk::mimetypes {
 
-// L611: def read_mime_types(file: str) -> dict[str, str] | None:
+// L612: def read_mime_types(file: str) -> dict[str, str] | None:
 Optional<dict<str, str>> read_mime_types(str file)
 {
     SNK_LIB_FRAME(Optional<dict<str, str>>);
@@ -649,17 +663,17 @@ Optional<dict<str, str>> read_mime_types(str file)
             SNK_ROOTS_IN(py::ctx(), file, (py::stack<MimeTypes>) mimetypes_obj, result, f,
                     (py::shadow::ErasedWide) held);
     SNK_TRY {
-        // L613: f = open(file, encoding='utf-8')
+        // L614: f = open(file, encoding='utf-8')
         std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
                 ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
                 ::snk::io::TextIOWrapper*> open_1 =
                 ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
                 std::in_place_index<2>, file}, "r", -1, Optional<str>{py::some, "utf-8"},
-                Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);  SNK_CHECK(613);
+                Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);  SNK_CHECK(614);
         ::snk::io::TextIOWrapper* tmp_1 =
                 py::overload_member<4>(open_1, "open", "TextIOWrapper",
                 "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-                SNK_CHECK(613);
+                SNK_CHECK(614);
         f = tmp_1;  SNK_KEEP(f);
     } SNK_EXCEPT(OSError) {
         result = Optional<dict<str, str>>{py::nothing};  SNK_KEEP(result);
@@ -669,14 +683,13 @@ Optional<dict<str, str>> read_mime_types(str file)
         return result;
     {
         auto&& held = f;  SNK_KEEP(held);
-        SNK_WITH(held, 616, ::snk::io::TextIOWrapper*) {
+        SNK_WITH(held, 617, ::snk::io::TextIOWrapper*) {
                     SNK_KEEP(mimetypes_obj);
-            MimeTypes* db = py::init_rooted(mimetypes_obj.make(), Optional<list<str>>{py::nothing},
-                    true);  SNK_CHECK(617);
-            db->readfp(f, true);  SNK_CHECK(618);
-            // L619: return db.types_map[1]
+            MimeTypes* db = py::init_rooted(mimetypes_obj.make(), nullptr, true);  SNK_CHECK(618);
+            db->readfp(f, true);  SNK_CHECK(619);
+            // L620: return db.types_map[1]
             dict<str, str> item_1 = py::unfilled<dict<str, str>>();
-            SNK_REQUIRE(db->types_map.item(1, item_1), 619);
+            SNK_REQUIRE(db->types_map.item(1, item_1), 620);
             result = Optional<dict<str, str>>{py::some, item_1};  SNK_KEEP(result);
         } SNK_END_WITH
     }

@@ -558,37 +558,71 @@ g 1861
 g 1867
 1868 57 import math as _math
 file _dyn_bisect.cppm ../../stdlib/_dyn_bisect.py
+36 119 def bisect(a, x, lo=0, hi=None, *, key=None):
+41 120 return bisect_right(a, x, lo, hi, key=key)
 file _dyn_bisect.impl.cpp ../../stdlib/_dyn_bisect.py
+30 29 def bisect_right(a, x, lo=0, hi=None, *, key=None):
+34 30 """Return the index where to insert item x in list a, assuming a is sorted.
+39 42 if lo < 0:
+42 43 raise ValueError('lo must be non-negative')
+46 44 if hi is None or hi == -1:   # (-1: the C module reads it as not given)
+53 45 hi = len(a)
+56 48 if key is None:
+63 49 while lo < hi:
+67 50 mid = (lo + hi) // 2
+90 51 if x < a[mid]:
+116 52 hi = mid
+118 54 lo = mid + 1
+128 56 while lo < hi:
+132 57 mid = (lo + hi) // 2
+159 58 if x < key(a[mid]):
+163 59 hi = mid
+165 61 lo = mid + 1
+169 62 return lo
 file _dyn_random.cppm ../../stdlib/_dyn_random.py
 file _dyn_random.impl.cpp ../../stdlib/_dyn_random.py
-37 24 def sample(population, k):
-42 25 """Chooses k unique random elements from a population sequence."""
-57 26 if isinstance(population, (dict, set, frozenset)) or not hasattr(population, "__getitem__"):
-86 27 raise TypeError("Population must be a sequence.  For dicts or sets, use sorted(d).")
-91 28 n = len(population)
-93 29 if not 0 <= k <= n:
-127 30 raise ValueError("Sample larger than population or is negative")
-130 31 result = [None] * k
-131 32 setsize = 21  # size of a small set minus size of an empty list
-134 33 if k > 5:
-137 34 setsize += 4 ** math.ceil(math.log(k * 3, 4))  # table size for big sets
-181 35 if n <= setsize:
-183 38 pool = list(population)
-188 39 for i in range(k):
-206 40 j = random.randrange(n - i)
-214 41 result[i] = pool[j]
-217 42 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-225 44 selected = set()
-232 45 for i in range(k):
-250 46 j = random.randrange(n)
-257 47 while j in selected:
-262 48 j = random.randrange(n)
-268 49 selected.add(j)
-270 50 result[i] = population[j]
-275 51 return result
-279 11 import math
-284 12 import random
-289 11 import math
+37 24 def sample(population, k, *, counts=None):
+45 25 """Chooses k unique random elements from a population sequence; *counts* says how many times each of them is there."""
+66 26 if isinstance(population, (dict, set, frozenset)) or not hasattr(population, "__getitem__"):
+95 27 raise TypeError("Population must be a sequence.  For dicts or sets, use sorted(d).")
+100 28 n = len(population)
+102 29 if counts is not None:
+103 30 cum_counts = []
+104 31 total = 0
+109 32 for count in counts:
+112 33 total += count
+113 34 cum_counts.append(total)
+118 35 if len(cum_counts) != n:
+122 36 raise ValueError("The number of counts does not match the population")
+126 37 total = cum_counts.pop() if cum_counts else 0
+135 38 if not isinstance(total, int):
+137 39 raise TypeError("Counts must be integers")
+141 40 if total < 0:
+144 41 raise ValueError("Counts must be non-negative")
+147 42 return [population[bisect(cum_counts, s)] for s in sample(range(total), k)]
+166 43 if not 0 <= k <= n:
+201 44 raise ValueError("Sample larger than population or is negative")
+204 45 result = [None] * k
+205 46 setsize = 21  # size of a small set minus size of an empty list
+208 47 if k > 5:
+211 48 setsize += 4 ** math.ceil(math.log(k * 3, 4))  # table size for big sets
+256 49 if n <= setsize:
+258 52 pool = list(population)
+264 53 for i in range(k):
+283 54 j = random.randrange(n - i)
+291 55 result[i] = pool[j]
+294 56 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
+303 58 selected = set()
+310 59 for i in range(k):
+329 60 j = random.randrange(n)
+336 61 while j in selected:
+341 62 j = random.randrange(n)
+347 63 selected.add(j)
+349 64 result[i] = population[j]
+355 65 return result
+359 11 import math
+364 12 import random
+369 11 import math
 file dynamic_random_sample_given.cppm dynamic_random_sample_given.py
 27 5 def gen():
 55 26 f("map", map(str, [1, 2]))

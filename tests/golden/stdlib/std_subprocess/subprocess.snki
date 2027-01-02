@@ -15,6 +15,8 @@ class SubprocessError(Exception): heap
 class CalledProcessError(SubprocessError): heap
   field returncode: int
   field cmd: list[str] | str
+  field _given_cmd: Any
+  field _shown: str
   field output: bytes | str | None
   field stderr: bytes | str | None
   def __init__(returncode: int, cmd: list[str] | str, output: bytes | str | None, stderr: bytes | str | None) -> None: may allocate; escapes returncode, cmd, output, stderr
@@ -23,6 +25,8 @@ class CalledProcessError(SubprocessError): heap
 def _float(seconds: float | int) -> float: may raise OverflowError; noalloc; escapes seconds
 class TimeoutExpired(SubprocessError): heap
   field cmd: list[str] | str
+  field _given_cmd: Any
+  field _shown: str
   field timeout: float
   field _given_timeout: float | int
   field output: bytes | str | None
@@ -44,7 +48,7 @@ class CompletedProcess: heap
   def stderr() -> T: may raise TypeError; noalloc
   def __repr__() -> str: may raise ValueError, TypeError; may allocate
   def check_returncode() -> None: may raise subprocess.CalledProcessError; noalloc
-def list2cmdline(seq: list[str]) -> str: may raise MemoryError, OverflowError; may allocate
+def list2cmdline(seq: Iterator[str]) -> str: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, ZeroDivisionError, BaseException; may allocate
 class _Pipes: heap
   field p2cread: int
   field p2cwrite: int
@@ -135,4 +139,4 @@ def check_output(args: PathLike | list[str] | str, bufsize: int, executable: Pat
 def getstatusoutput(cmd: list[str] | str, encoding: str | None, errors: str | None) -> tuple[int, str]: may raise ValueError, subprocess.SubprocessError, TypeError, Exception, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, OverflowError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, BaseException, AttributeError, OSError, io.UnsupportedOperation, subprocess.TimeoutExpired; may allocate; escapes cmd, encoding, errors
 def getoutput(cmd: list[str] | str, encoding: str | None, errors: str | None) -> str: may raise ValueError, subprocess.SubprocessError, TypeError, Exception, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, OverflowError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, BaseException, AttributeError, OSError, io.UnsupportedOperation, subprocess.TimeoutExpired; may allocate; escapes cmd, encoding, errors
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
-cpp-interface 1dd4f6db12c7d469ed5466dc9a0d3f72
+cpp-interface f5f96492348242e472bc57136e4fc027

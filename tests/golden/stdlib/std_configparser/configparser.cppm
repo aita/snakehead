@@ -393,7 +393,7 @@ struct SectionProxy : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L478: class RawConfigParser:
+// L487: class RawConfigParser:
 // ConfigParser that does not do interpolation.
 struct RawConfigParser : Object {
     static const py::GcType gc_type;
@@ -444,6 +444,8 @@ struct RawConfigParser : Object {
     void read_string(str string, str source = "<string>");
 
     void read_dict(dict<str, dict<str, str>> dictionary, str source = "<dict>");
+
+    void _snk_read_texts(dict<str, dict<str, Optional<str>>> dictionary, str source);
 
     list<dict<str, Optional<str>>> _maps(str section, Optional<dict<str, str>> vars);
 
@@ -515,16 +517,16 @@ struct RawConfigParser : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L969: class ConfigParser(RawConfigParser):
+// L988: class ConfigParser(RawConfigParser):
 // ConfigParser implementing interpolation.
 struct ConfigParser : RawConfigParser {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L972: def _default_interpolation(self) -> Interpolation:
+    // L991: def _default_interpolation(self) -> Interpolation:
     SNK_SMALL Interpolation* _default_interpolation() override;
 
-    // L975: def _read_defaults(self, defaults: dict[str, str]) -> None:
+    // L994: def _read_defaults(self, defaults: dict[str, str]) -> None:
     void _read_defaults(dict<str, str> defaults) override;
 
     void trace_fields(py::Tracer& t) const;
@@ -660,7 +662,7 @@ struct SectionProxy_items final : Generator<std::pair<str, str>, py::NoneType, p
     void trace_fields(py::Tracer& t) const;
 };
 
-// L852: def __iter__(self) -> Iterator[str]:
+// L871: def __iter__(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct RawConfigParser_ZuZuiter_Zu final : Generator<str, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -687,7 +689,7 @@ struct RawConfigParser_ZuZuiter_Zu final : Generator<str, py::NoneType, py::None
     void trace_fields(py::Tracer& t) const;
 };
 
-// L857: def keys(self) -> Iterator[str]:
+// L876: def keys(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct RawConfigParser_keys final : Generator<str, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -713,7 +715,7 @@ struct RawConfigParser_keys final : Generator<str, py::NoneType, py::NoneType> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L861: def values(self) -> Iterator[SectionProxy]:
+// L880: def values(self) -> Iterator[SectionProxy]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct RawConfigParser_values final : Generator<SectionProxy*, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;

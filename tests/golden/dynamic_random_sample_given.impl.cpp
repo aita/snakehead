@@ -102,7 +102,7 @@ void f(str name, Any xs)
     const py::call_level level_;  SNK_ROOTS(name, xs, (str) print_arg1);
     SNK_TRY {
         // L13: print(name, len(random.sample(xs, 2)))
-        Any sample_1 = ::snk::_dyn_random::sample(xs, py::box(Int(2)));
+        Any sample_1 = ::snk::_dyn_random::sample(xs, py::box(Int(2)), Any());
                 SNK_CHECK(13); SNK_GC_WITH(sample_1);
         Int tmp_1 = py::dyn::len(sample_1);  SNK_CHECK(13);
         py::print(name, tmp_1);  SNK_CHECK_GC(13);
@@ -124,7 +124,7 @@ void g()
         // L32: print(random.sample(gen(), 2))
         Any population = py::dyn::from_iterator(py::make<dynamic_random_sample_given::gen>());
                 SNK_KEEP(population); SNK_GC();
-        Any sample_1 = ::snk::_dyn_random::sample(population, py::box(Int(2)));
+        Any sample_1 = ::snk::_dyn_random::sample(population, py::box(Int(2)), Any());
                 SNK_DROP(population); SNK_CHECK(32); SNK_GC_WITH(sample_1);
         py::print(sample_1);  SNK_CHECK_GC(32);
     } SNK_EXCEPT(TypeError, e) {

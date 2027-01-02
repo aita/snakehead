@@ -131,8 +131,9 @@ void main()
     } SNK_END_TRY
     if (py::len(some_systems::missing) == 0) {
         // L53: print(subprocess.list2cmdline(["a b", 'c"d']))
-        str list2cmdline_1 = ::snk::subprocess::list2cmdline(list<str>{"a b", "c\"d"});
-                SNK_CHECK(53);
+        str list2cmdline_1 = ::snk::subprocess::list2cmdline(
+                py::iter_list(list<str>{"a b", "c\"d"}));
+                SNK_CHECK(53); SNK_GC_WITH(list2cmdline_1);
         py::print(list2cmdline_1);  SNK_CHECK_GC(53);
     } else {
         py::print("\"a b\" c\\\"d");  SNK_GC();

@@ -599,59 +599,73 @@ file _dyn_random.impl.cpp ../../stdlib/_dyn_random.py
 48 19 if not n:
 51 20 raise IndexError("Cannot choose from an empty sequence")
 55 21 return seq[random.randrange(n)]
-64 24 def sample(population, k):
-69 25 """Chooses k unique random elements from a population sequence."""
-84 26 if isinstance(population, (dict, set, frozenset)) or not hasattr(population, "__getitem__"):
-113 27 raise TypeError("Population must be a sequence.  For dicts or sets, use sorted(d).")
-118 28 n = len(population)
-120 29 if not 0 <= k <= n:
-154 30 raise ValueError("Sample larger than population or is negative")
-157 31 result = [None] * k
-158 32 setsize = 21  # size of a small set minus size of an empty list
-161 33 if k > 5:
-164 34 setsize += 4 ** math.ceil(math.log(k * 3, 4))  # table size for big sets
-208 35 if n <= setsize:
-210 38 pool = list(population)
-215 39 for i in range(k):
-233 40 j = random.randrange(n - i)
-241 41 result[i] = pool[j]
-244 42 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-252 44 selected = set()
-259 45 for i in range(k):
-277 46 j = random.randrange(n)
-284 47 while j in selected:
-289 48 j = random.randrange(n)
-295 49 selected.add(j)
-297 50 result[i] = population[j]
-302 51 return result
-306 54 def choices(population, weights=None, *, cum_weights=None, k=1):
-311 55 """Return a k sized list of population elements chosen with replacement.
-322 60 n = len(population)
-324 61 if cum_weights is None:
-325 62 if weights is None:
-326 63 n += 0.0  # convert to float for a small speed improvement
-327 64 return [population[math.floor(random.random() * n)] for i in range(k)]
-364 65 if isinstance(weights, int):
-367 66 raise TypeError(f"The number of choices must be a keyword argument: k={weights!r}")
-372 67 cum_weights = []
-373 68 total = None
-378 69 for w in weights:
-382 70 total = w if total is None else total + w
-390 71 cum_weights.append(total)
-393 72 elif weights is not None:
-395 73 raise TypeError("Cannot specify both weights and cumulative weights")
-401 74 if len(cum_weights) != n:
-405 75 raise ValueError("The number of weights does not match the population")
-408 76 total = cum_weights[-1] + 0.0  # convert to float
-438 77 if total <= 0.0:
-441 78 raise ValueError("Total of weights must be greater than zero")
-446 79 if not math.isfinite(total):
-450 80 raise ValueError("Total of weights must be finite")
-454 81 hi = n - 1
-455 82 return [population[bisect(cum_weights, random.random() * total, 0, hi)] for i in range(k)]
-496 11 import math
-501 12 import random
-506 11 import math
+64 24 def sample(population, k, *, counts=None):
+72 25 """Chooses k unique random elements from a population sequence; *counts* says how many times each of them is there."""
+93 26 if isinstance(population, (dict, set, frozenset)) or not hasattr(population, "__getitem__"):
+122 27 raise TypeError("Population must be a sequence.  For dicts or sets, use sorted(d).")
+127 28 n = len(population)
+129 29 if counts is not None:
+130 30 cum_counts = []
+131 31 total = 0
+136 32 for count in counts:
+139 33 total += count
+140 34 cum_counts.append(total)
+145 35 if len(cum_counts) != n:
+149 36 raise ValueError("The number of counts does not match the population")
+153 37 total = cum_counts.pop() if cum_counts else 0
+162 38 if not isinstance(total, int):
+164 39 raise TypeError("Counts must be integers")
+168 40 if total < 0:
+171 41 raise ValueError("Counts must be non-negative")
+174 42 return [population[bisect(cum_counts, s)] for s in sample(range(total), k)]
+193 43 if not 0 <= k <= n:
+228 44 raise ValueError("Sample larger than population or is negative")
+231 45 result = [None] * k
+232 46 setsize = 21  # size of a small set minus size of an empty list
+235 47 if k > 5:
+238 48 setsize += 4 ** math.ceil(math.log(k * 3, 4))  # table size for big sets
+283 49 if n <= setsize:
+285 52 pool = list(population)
+291 53 for i in range(k):
+310 54 j = random.randrange(n - i)
+318 55 result[i] = pool[j]
+321 56 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
+330 58 selected = set()
+337 59 for i in range(k):
+356 60 j = random.randrange(n)
+363 61 while j in selected:
+368 62 j = random.randrange(n)
+374 63 selected.add(j)
+376 64 result[i] = population[j]
+382 65 return result
+386 68 def choices(population, weights=None, *, cum_weights=None, k=1):
+391 69 """Return a k sized list of population elements chosen with replacement.
+402 74 n = len(population)
+404 75 if cum_weights is None:
+405 76 if weights is None:
+406 77 n += 0.0  # convert to float for a small speed improvement
+407 78 return [population[math.floor(random.random() * n)] for i in range(k)]
+444 79 if isinstance(weights, int):
+447 80 raise TypeError(f"The number of choices must be a keyword argument: k={weights!r}")
+452 81 cum_weights = []
+453 82 total = None
+458 83 for w in weights:
+462 84 total = w if total is None else total + w
+470 85 cum_weights.append(total)
+473 86 elif weights is not None:
+475 87 raise TypeError("Cannot specify both weights and cumulative weights")
+481 88 if len(cum_weights) != n:
+485 89 raise ValueError("The number of weights does not match the population")
+488 90 total = cum_weights[-1] + 0.0  # convert to float
+518 91 if total <= 0.0:
+521 92 raise ValueError("Total of weights must be greater than zero")
+526 93 if not math.isfinite(total):
+530 94 raise ValueError("Total of weights must be finite")
+534 95 hi = n - 1
+535 96 return [population[bisect(cum_weights, random.random() * total, 0, hi)] for i in range(k)]
+576 11 import math
+581 12 import random
+586 11 import math
 file dynamic_random_choice.cppm dynamic_random_choice.py
 29 26 class Tens:
 55 42 for f in (random.choice, lambda xs: random.Random(1).choice(xs)):
@@ -722,8 +736,8 @@ g 379
 414 53 show(random.sample, xs, 3)
 g 421
 422 53 show(random.sample, xs, 3)
-430 54 print(random.Random(2).sample(range(10**9), 3))
-f 140 440 1 <module>
-444 0 
-g 485
-g 488
+432 54 print(random.Random(2).sample(range(10**9), 3))
+f 140 442 1 <module>
+446 0 
+g 487
+g 490

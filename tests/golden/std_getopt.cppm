@@ -6,7 +6,6 @@
 module;
 
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module std_getopt;

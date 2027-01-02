@@ -6,7 +6,6 @@
 module;
 
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module std_getopt;
@@ -17,7 +16,7 @@ import getopt;
 namespace snk::std_getopt {
 
 namespace py = snakehead;
-using py::Optional, py::list, py::str;
+using py::list, py::str;
 
 constexpr const char* snk_file_ = "std_getopt.py";
 
@@ -39,15 +38,15 @@ void run(list<str> args, str shortopts)
                 if (gnu) {
                     // L15: opts, rest = getopt.gnu_getopt(args, shortopts, LONG)
                     std::pair<list<std::pair<str, str>>, list<str>> values_1 =
-                            ::snk::getopt::gnu_getopt(args, shortopts,
-                            Optional<list<str>>{py::some, std_getopt::LONG});  SNK_CHECK(15);
+                            ::snk::getopt::gnu_getopt(py::iter_list(args), shortopts,
+                            py::iter_list(std_getopt::LONG));  SNK_CHECK(15);
                     opts = values_1.first;  SNK_KEEP(opts);
                     rest = values_1.second;  SNK_KEEP(rest);
                 } else {
                     // L17: opts, rest = getopt.getopt(args, shortopts, LONG)
                     std::pair<list<std::pair<str, str>>, list<str>> values_2 =
-                            ::snk::getopt::getopt(args, shortopts,
-                            Optional<list<str>>{py::some, std_getopt::LONG});  SNK_CHECK(17);
+                            ::snk::getopt::getopt(py::iter_list(args), shortopts,
+                            py::iter_list(std_getopt::LONG));  SNK_CHECK(17);
                     opts = values_2.first;  SNK_KEEP(opts);
                     rest = values_2.second;  SNK_KEEP(rest);
                 }
@@ -123,8 +122,7 @@ void snk_h_top()
         }
     }
     SNK_TRY {
-        ::snk::getopt::getopt(list<str>{"-q"}, "", Optional<list<str>>{py::nothing});
-                SNK_CHECK(29);
+        ::snk::getopt::getopt(py::iter_list(list<str>{"-q"}), "", nullptr);  SNK_CHECK_GC(29);
     } SNK_EXCEPT(::snk::getopt::GetoptError, e) {
         // L31: print(e)
         str tmp_1 = py::exception_str(e);  SNK_CHECK(31); SNK_GC_WITH(tmp_1);
@@ -132,8 +130,8 @@ void snk_h_top()
     } SNK_END_TRY
     // L32: opts, rest = getopt.getopt(["-v", "file"], "v")
     std::pair<list<std::pair<str, str>>, list<str>> values_1 =
-            ::snk::getopt::getopt(list<str>{"-v", "file"}, "v", Optional<list<str>>{py::nothing});
-            SNK_CHECK(32);
+            ::snk::getopt::getopt(py::iter_list(list<str>{"-v", "file"}), "v", nullptr);
+            SNK_CHECK(32); SNK_GC_WITH(values_1);
     std_getopt::opts = py::stored_global<list<std::pair<str, str>>>(values_1.first);
     std_getopt::rest = py::stored_global<list<str>>(values_1.second);
     py::print(std_getopt::opts, std_getopt::rest);  SNK_CHECK_GC(33);

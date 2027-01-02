@@ -14,7 +14,7 @@
 //         Rights Reserved.
 // Used under the PSF License Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON
 //         in this repository).
-// Changes: dynamic code; sample() has no counts.
+// Changes: dynamic code.
 module;
 
 #include <variant>
@@ -36,10 +36,10 @@ export namespace snk::_dyn_random {
 // L16: def choice(seq):
 Any choice(Any seq);
 
-// L24: def sample(population, k):
-Any sample(Any population, Any k);
+// L24: def sample(population, k, *, counts=None):
+Any sample(Any population, Any k, Any counts = Any());
 
-// L54: def choices(population, weights=None, *, cum_weights=None, k=1):
+// L68: def choices(population, weights=None, *, cum_weights=None, k=1):
 Any choices(Any population, Any weights = Any(), Any cum_weights = Any(), Any k = py::box(Int(1)));
 
 // ../../stdlib/_dyn_random.py's top, which the initialisation runs.

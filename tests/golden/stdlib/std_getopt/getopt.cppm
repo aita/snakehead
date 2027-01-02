@@ -15,7 +15,8 @@
 //
 // Snakehead: a program has no environment, so gnu_getopt() does not read POSIXLY_CORRECT (begin
 // the option string with '+' for it); an option string that begins with '-' (return in order)
-// raises ValueError; longopts is a list (not one str); catch GetoptError by that name (error, its
+// raises ValueError; longopts is a list or a tuple (not one str); catch GetoptError by that name
+//         (error, its
 // alias, is not there); the messages are not translated.
 //
 // Lib/getopt.py of CPython 3.14.
@@ -26,7 +27,6 @@ module;
 
 #include <tuple>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module getopt;
@@ -36,7 +36,20 @@ import snakehead;
 namespace snk::getopt {
 
 namespace py = snakehead;
-using py::Exception, py::Int, py::Optional, py::list, py::str;
+using py::Exception, py::Int, py::Iterator, py::list, py::str;
+
+}  // namespace snk::getopt
+
+export namespace snk::getopt {
+
+std::pair<list<std::pair<str, str>>, list<str>> _snk_getopt(list<str> given, str shortopts,
+        list<str> names);
+std::pair<list<std::pair<str, str>>, list<str>> _snk_gnu_getopt(list<str> given, str shortopts,
+        list<str> names);
+
+}  // namespace snk::getopt
+
+namespace snk::getopt {
 
 Int _do_longs(list<std::pair<str, str>> opts, str opt, list<str> longopts, list<str> args, Int at);
 std::pair<Int, str> _long_has_args(str opt, list<str> longopts);
@@ -48,14 +61,14 @@ Int _short_has_arg(str opt, str shortopts);
 
 export namespace snk::getopt {
 
-// L24: class GetoptError(Exception):
+// L26: class GetoptError(Exception):
 struct GetoptError : Exception {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str msg{};
     str opt{};
 
-    // L26: def __init__(self, msg: str, opt: str = "") -> None:
+    // L28: def __init__(self, msg: str, opt: str = "") -> None:
     SNK_SMALL void init_(str msg, str opt = "");
 
     void trace_fields(py::Tracer& t) const;
@@ -65,7 +78,7 @@ inline Int NONE_{};
 inline Int ONE_{};
 inline Int MAYBE_{};
 
-// L32: def getopt(args: list[str], shortopts: str, longopts: list[str] | None = None) ->
+// L34: def getopt(args: Iterable[str], shortopts: str, longopts: Iterable[str] | None = None) ->
 //         tuple[list[tuple[str, str]], list[str]]:
 // getopt(args, options[, long_options]) -> opts, args
 //
@@ -86,11 +99,16 @@ inline Int MAYBE_{};
 // The return value consists of two elements: the first is a list of
 // (option, value) pairs; the second is the list of program arguments
 // left after the option list was stripped.
-std::pair<list<std::pair<str, str>>, list<str>> getopt(list<str> args, str shortopts,
-        Optional<list<str>> longopts = Optional<list<str>>{py::nothing});
+std::pair<list<std::pair<str, str>>, list<str>> getopt(Iterator<str>* args, str shortopts,
+        Iterator<str>* longopts = nullptr);
 
-// L69: def gnu_getopt(args: list[str], shortopts: str, longopts: list[str] | None = None) ->
-//         tuple[list[tuple[str, str]], list[str]]:
+// L59: def _snk_getopt(given: list[str], shortopts: str, names: list[str]) -> tuple[list[tuple[str,
+//         str]], list[str]]:
+std::pair<list<std::pair<str, str>>, list<str>> _snk_getopt(list<str> given, str shortopts,
+        list<str> names);
+
+// L73: def gnu_getopt(args: Iterable[str], shortopts: str, longopts: Iterable[str] | None = None)
+//         -> tuple[list[tuple[str, str]], list[str]]:
 // getopt(args, options[, long_options]) -> opts, args
 //
 // This function works like getopt(), except that GNU style scanning
@@ -99,29 +117,34 @@ std::pair<list<std::pair<str, str>>, list<str>> getopt(list<str> args, str short
 //
 // If the first character of the option string is '+', option
 // processing stops as soon as a non-option argument is encountered.
-std::pair<list<std::pair<str, str>>, list<str>> gnu_getopt(list<str> args, str shortopts,
-        Optional<list<str>> longopts = Optional<list<str>>{py::nothing});
+std::pair<list<std::pair<str, str>>, list<str>> gnu_getopt(Iterator<str>* args, str shortopts,
+        Iterator<str>* longopts = nullptr);
+
+// L86: def _snk_gnu_getopt(given: list[str], shortopts: str, names: list[str]) ->
+//         tuple[list[tuple[str, str]], list[str]]:
+std::pair<list<std::pair<str, str>>, list<str>> _snk_gnu_getopt(list<str> given, str shortopts,
+        list<str> names);
 
 }  // namespace snk::getopt
 
 namespace snk::getopt {
 
-// L113: def _do_longs(opts: list[tuple[str, str]], opt: str, longopts: list[str], args: list[str],
+// L118: def _do_longs(opts: list[tuple[str, str]], opt: str, longopts: list[str], args: list[str],
 //         at: int) -> int:
 // one long option; where the reading of args goes on
 Int _do_longs(list<std::pair<str, str>> opts, str opt, list<str> longopts, list<str> args, Int at);
 
-// L133: def _long_has_args(opt: str, longopts: list[str]) -> tuple[int, str]:
+// L138: def _long_has_args(opt: str, longopts: list[str]) -> tuple[int, str]:
 // what the option takes, and its full name
 std::pair<Int, str> _long_has_args(str opt, list<str> longopts);
 
-// L156: def _do_shorts(opts: list[tuple[str, str]], optstring: str, shortopts: str, args:
+// L161: def _do_shorts(opts: list[tuple[str, str]], optstring: str, shortopts: str, args:
 //         list[str], at: int) -> int:
 // the short options written together; where the reading of args goes on
 Int _do_shorts(list<std::pair<str, str>> opts, str optstring, str shortopts, list<str> args,
         Int at);
 
-// L173: def _short_has_arg(opt: str, shortopts: str) -> int:
+// L178: def _short_has_arg(opt: str, shortopts: str) -> int:
 Int _short_has_arg(str opt, str shortopts);
 
 }  // namespace snk::getopt

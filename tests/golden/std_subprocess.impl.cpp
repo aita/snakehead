@@ -1452,7 +1452,8 @@ void errors()
             "_snk_class_Popen_bytes|_snk_class_Popen_str");  SNK_KEEP(p); SNK_CHECK_GC(150);
     // L151: print(subprocess.list2cmdline(["a b", 'c"d', "e\\", "f g\\", "", "h\ti"]))
     str list2cmdline_1 = ::snk::subprocess::list2cmdline(
-            list<str>{"a b", "c\"d", "e\\", "f g\\", "", "h\ti"});  SNK_CHECK(151);
+            py::iter_list(list<str>{"a b", "c\"d", "e\\", "f g\\", "", "h\ti"}));
+            SNK_CHECK(151); SNK_GC_WITH(list2cmdline_1);
     py::print(list2cmdline_1);  SNK_CHECK_GC(151);
     p->wait(std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(152);
 }

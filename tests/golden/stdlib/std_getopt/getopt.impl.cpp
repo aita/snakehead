@@ -15,7 +15,8 @@
 //
 // Snakehead: a program has no environment, so gnu_getopt() does not read POSIXLY_CORRECT (begin
 // the option string with '+' for it); an option string that begins with '-' (return in order)
-// raises ValueError; longopts is a list (not one str); catch GetoptError by that name (error, its
+// raises ValueError; longopts is a list or a tuple (not one str); catch GetoptError by that name
+//         (error, its
 // alias, is not there); the messages are not translated.
 //
 // Lib/getopt.py of CPython 3.14.
@@ -27,7 +28,6 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module getopt;
@@ -37,11 +37,10 @@ import snakehead;
 namespace snk::getopt {
 
 namespace py = snakehead;
-using py::BaseException, py::Exception, py::Int, py::Optional, py::ValueError, py::list, py::none,
+using py::BaseException, py::Exception, py::Int, py::Iterator, py::ValueError, py::list, py::none,
         py::str;
-using py::operator*;
 
-// L26: def __init__(self, msg: str, opt: str = "") -> None:
+// L28: def __init__(self, msg: str, opt: str = "") -> None:
 SNK_SMALL void GetoptError::init_(str msg, str opt)
 {
     SNK_ROOTS_IN(py::ctx(), this, msg, opt);
@@ -51,7 +50,7 @@ SNK_SMALL void GetoptError::init_(str msg, str opt)
     this->opt = py::stored<str>(this, opt);
 }
 
-// L32: def getopt(args: list[str], shortopts: str, longopts: list[str] | None = None) ->
+// L34: def getopt(args: Iterable[str], shortopts: str, longopts: Iterable[str] | None = None) ->
 //         tuple[list[tuple[str, str]], list[str]]:
 // getopt(args, options[, long_options]) -> opts, args
 //
@@ -72,60 +71,90 @@ SNK_SMALL void GetoptError::init_(str msg, str opt)
 // The return value consists of two elements: the first is a list of
 // (option, value) pairs; the second is the list of program arguments
 // left after the option list was stripped.
-std::pair<list<std::pair<str, str>>, list<str>> getopt(list<str> args, str shortopts,
-        Optional<list<str>> longopts)
+std::pair<list<std::pair<str, str>>, list<str>> getopt(Iterator<str>* args, str shortopts,
+        Iterator<str>* longopts)
+{
+    SNK_LIB_FRAME(std::pair<list<std::pair<str, str>>, list<str>>);
+
+    // L55: return _snk_getopt(list(args), shortopts, [] if longopts is None else list(longopts))
+    list<str> comp = list<str>::to_fill();
+    str elt;
+    Iterator<str>* generator_1 = args;
+            SNK_ROOTS_IN(py::ctx(), shortopts, longopts, comp, elt, generator_1, (list<str>) comp_2,
+                    (str) elt_2, (Iterator<str>*) generator_2);
+    while (generator_1->next(elt)) {  SNK_KEEP(elt);
+        comp.append(elt);
+    }
+            SNK_DROP(generator_1, elt); SNK_CHECK(55);
+    list<str> value_1 = py::unset<list<str>>();
+    if (longopts == none) {
+        value_1 = list<str>::to_fill();
+    } else {
+        list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
+        str elt_2;  SNK_KEEP(elt_2);
+        Iterator<str>* generator_2 = longopts;  SNK_KEEP(generator_2);
+        while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2);
+            comp_2.append(elt_2);
+        }
+                SNK_DROP(generator_2, elt_2); SNK_CHECK(55);
+        value_1 = comp_2;  SNK_DROP(comp_2);
+    }
+            SNK_DROP(longopts);
+    std::pair<list<std::pair<str, str>>, list<str>> _snk_getopt_1 =
+            getopt::_snk_getopt(comp, shortopts, value_1);  SNK_CHECK(55);
+    return _snk_getopt_1;
+}
+
+// L59: def _snk_getopt(given: list[str], shortopts: str, names: list[str]) -> tuple[list[tuple[str,
+//         str]], list[str]]:
+std::pair<list<std::pair<str, str>>, list<str>> _snk_getopt(list<str> given, str shortopts,
+        list<str> names)
 {
     SNK_LIB_FRAME(std::pair<list<std::pair<str, str>>, list<str>>);
 
     list<std::pair<str, str>> opts = list<std::pair<str, str>>::to_fill();
-    list<str> names = list<str>::to_fill();
-            SNK_ROOTS_IN(py::ctx(), args, shortopts, longopts, opts, names, (Int) at);
-    if (longopts != none) {
-        names.extend(*longopts);
-    }
-            SNK_DROP(longopts);
-    Int at = 0;  SNK_KEEP(at);
-    // L58: while at < len(args) and args[at].startswith("-") and args[at] != "-":
-    //          if args[at] == "--":
+    Int at = 0;  SNK_ROOTS_IN(py::ctx(), given, shortopts, names, opts, at);
+    // L62: while at < len(given) and given[at].startswith("-") and given[at] != "-":
+    //          if given[at] == "--":
     //              at += 1
     //              break
-    //          if args[at].startswith("--"):
-    //              at = _do_longs(opts, args[at][2:], names, args, at + 1)
+    //          if given[at].startswith("--"):
+    //              at = _do_longs(opts, given[at][2:], names, given, at + 1)
     //          else:
-    //              at = _do_shorts(opts, args[at][1:], shortopts, args, at + 1)
+    //              at = _do_shorts(opts, given[at][1:], shortopts, given, at + 1)
     while (true) {
-        bool and_1 = at < py::len(args);
+        bool and_1 = at < py::len(given);
         if (and_1) {
             str item_1{};
-            SNK_REQUIRE(args.item(at, item_1), 58);
+            SNK_REQUIRE(given.item(at, item_1), 62);
             and_1 = item_1.startswith("-");
         }
         if (and_1) {
-            and_1 = args[at] != "-";
+            and_1 = given[at] != "-";
         }
         if (!and_1)
             break;
-        if (args[at] == "--") {
+        if (given[at] == "--") {
             at += 1;
             break;
         }
-        if (args[at].startswith("--")) {
+        if (given[at].startswith("--")) {
             at =
-                    getopt::_do_longs(opts, args[at].slice(2,
-                    py::int_constant<std::int64_t{9223372036854775807}>()), names, args,
-                    py::small(at.value() + 1));  SNK_CHECK(63);
+                    getopt::_do_longs(opts, given[at].slice(2,
+                    py::int_constant<std::int64_t{9223372036854775807}>()), names, given,
+                    py::small(at.value() + 1));  SNK_CHECK(67);
         } else {
             at =
-                    getopt::_do_shorts(opts, args[at].slice(1,
-                    py::int_constant<std::int64_t{9223372036854775807}>()), shortopts, args,
-                    py::small(at.value() + 1));  SNK_CHECK(65);
+                    getopt::_do_shorts(opts, given[at].slice(1,
+                    py::int_constant<std::int64_t{9223372036854775807}>()), shortopts, given,
+                    py::small(at.value() + 1));  SNK_CHECK(69);
         }
     }
-    return {opts, args.slice(at, py::int_constant<std::int64_t{9223372036854775807}>())};
+    return {opts, given.slice(at, py::int_constant<std::int64_t{9223372036854775807}>())};
 }
 
-// L69: def gnu_getopt(args: list[str], shortopts: str, longopts: list[str] | None = None) ->
-//         tuple[list[tuple[str, str]], list[str]]:
+// L73: def gnu_getopt(args: Iterable[str], shortopts: str, longopts: Iterable[str] | None = None)
+//         -> tuple[list[tuple[str, str]], list[str]]:
 // getopt(args, options[, long_options]) -> opts, args
 //
 // This function works like getopt(), except that GNU style scanning
@@ -134,49 +163,80 @@ std::pair<list<std::pair<str, str>>, list<str>> getopt(list<str> args, str short
 //
 // If the first character of the option string is '+', option
 // processing stops as soon as a non-option argument is encountered.
-std::pair<list<std::pair<str, str>>, list<str>> gnu_getopt(list<str> args, str shortopts,
-        Optional<list<str>> longopts)
+std::pair<list<std::pair<str, str>>, list<str>> gnu_getopt(Iterator<str>* args, str shortopts,
+        Iterator<str>* longopts)
+{
+    SNK_LIB_FRAME(std::pair<list<std::pair<str, str>>, list<str>>);
+
+    // L83: return _snk_gnu_getopt(list(args), shortopts, [] if longopts is None else
+    //         list(longopts))
+    list<str> comp = list<str>::to_fill();
+    str elt;
+    Iterator<str>* generator_1 = args;
+            SNK_ROOTS_IN(py::ctx(), shortopts, longopts, comp, elt, generator_1, (list<str>) comp_2,
+                    (str) elt_2, (Iterator<str>*) generator_2);
+    while (generator_1->next(elt)) {  SNK_KEEP(elt);
+        comp.append(elt);
+    }
+            SNK_DROP(generator_1, elt); SNK_CHECK(83);
+    list<str> value_1 = py::unset<list<str>>();
+    if (longopts == none) {
+        value_1 = list<str>::to_fill();
+    } else {
+        list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
+        str elt_2;  SNK_KEEP(elt_2);
+        Iterator<str>* generator_2 = longopts;  SNK_KEEP(generator_2);
+        while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2);
+            comp_2.append(elt_2);
+        }
+                SNK_DROP(generator_2, elt_2); SNK_CHECK(83);
+        value_1 = comp_2;  SNK_DROP(comp_2);
+    }
+            SNK_DROP(longopts);
+    std::pair<list<std::pair<str, str>>, list<str>> _snk_gnu_getopt_1 =
+            getopt::_snk_gnu_getopt(comp, shortopts, value_1);  SNK_CHECK(83);
+    return _snk_gnu_getopt_1;
+}
+
+// L86: def _snk_gnu_getopt(given: list[str], shortopts: str, names: list[str]) ->
+//         tuple[list[tuple[str, str]], list[str]]:
+std::pair<list<std::pair<str, str>>, list<str>> _snk_gnu_getopt(list<str> given, str shortopts,
+        list<str> names)
 {
     SNK_LIB_FRAME(std::pair<list<std::pair<str, str>>, list<str>>);
 
     list<std::pair<str, str>> opts = list<std::pair<str, str>>::to_fill();
     list<str> prog_args = list<str>::to_fill();
-    list<str> names = list<str>::to_fill();
-            SNK_ROOTS_IN(py::ctx(), args, shortopts, longopts, opts, prog_args, names, (Int) at,
-                    (str) arg);
-    if (longopts != none) {
-        names.extend(*longopts);
-    }
-            SNK_DROP(longopts);
     bool all_options_first = false;
     if (shortopts.startswith("-")) {
-        // L86: raise ValueError("an option string that begins with '-' is not supported")
+        // L91: raise ValueError("an option string that begins with '-' is not supported")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("an option string that begins with '-' is not supported"))), 86);
+                py::box(str("an option string that begins with '-' is not supported"))), 91);
     }
     if (shortopts.startswith("+")) {
-        shortopts = shortopts.slice(1, py::len(shortopts));  SNK_KEEP(shortopts);
+        shortopts = shortopts.slice(1, py::len(shortopts));
         all_options_first = true;
     }
-    Int at = 0;  SNK_KEEP(at);
-    while (at < py::len(args)) {
-        // L92: arg = args[at]
+    Int at = 0;  SNK_ROOTS_IN(py::ctx(), given, shortopts, names, opts, prog_args, at, (str) arg);
+    while (at < py::len(given)) {
+        // L97: arg = given[at]
         str item_1{};
-        SNK_REQUIRE(args.item(at, item_1), 92);
+        SNK_REQUIRE(given.item(at, item_1), 97);
         str arg = item_1;  SNK_KEEP(arg);
         if (arg == "--") {
-            prog_args.extend(args.slice(at.value() + 1,
+            prog_args.extend(given.slice(at.value() + 1,
                     py::int_constant<std::int64_t{9223372036854775807}>()));
             break;
         }
         if (arg.slice(0, 2) == "--") {
-            at = getopt::_do_longs(opts, arg.slice(2, py::len(arg)), names, args,
-                    py::small(at.value() + 1));  SNK_KEEP(at); SNK_CHECK(97);
+            at = getopt::_do_longs(opts, arg.slice(2, py::len(arg)), names, given,
+                    py::small(at.value() + 1));  SNK_KEEP(at); SNK_CHECK(102);
         } else if (arg.slice(0, 1) == "-" && arg != "-") {
-            at = getopt::_do_shorts(opts, arg.slice(1, py::len(arg)), shortopts, args,
-                    py::small(at.value() + 1));  SNK_KEEP(at); SNK_CHECK(99);
+            at = getopt::_do_shorts(opts, arg.slice(1, py::len(arg)), shortopts, given,
+                    py::small(at.value() + 1));  SNK_KEEP(at); SNK_CHECK(104);
         } else if (all_options_first) {
-            prog_args.extend(args.slice(at, py::int_constant<std::int64_t{9223372036854775807}>()));
+            prog_args.extend(given.slice(at,
+                    py::int_constant<std::int64_t{9223372036854775807}>()));
             break;
         } else {
             prog_args.append(arg);
@@ -191,7 +251,7 @@ std::pair<list<std::pair<str, str>>, list<str>> gnu_getopt(list<str> args, str s
 
 namespace snk::getopt {
 
-// L113: def _do_longs(opts: list[tuple[str, str]], opt: str, longopts: list[str], args: list[str],
+// L118: def _do_longs(opts: list[tuple[str, str]], opt: str, longopts: list[str], args: list[str],
 //         at: int) -> int:
 // one long option; where the reading of args goes on
 Int _do_longs(list<std::pair<str, str>> opts, str opt, list<str> longopts, list<str> args, Int at)
@@ -202,40 +262,40 @@ Int _do_longs(list<std::pair<str, str>> opts, str opt, list<str> longopts, list<
     bool given = i >= 0;
     str optarg = "";  SNK_KEEP(optarg);
     if (given) {
-        // L119: opt, optarg = opt[:i], opt[i + 1:]
+        // L124: opt, optarg = opt[:i], opt[i + 1:]
         std::pair<str, str> values_1 = std::pair<str, str>{opt.slice(0, i),
                 opt.slice(i.value() + 1, py::len(opt))};
         opt = values_1.first;
         optarg = values_1.second;  SNK_KEEP(optarg);
     }
-    // L120: has_arg, opt = _long_has_args(opt, longopts)
+    // L125: has_arg, opt = _long_has_args(opt, longopts)
     std::pair<Int, str> values_2 = getopt::_long_has_args(opt, longopts);
-            SNK_DROP(longopts); SNK_CHECK(120);
+            SNK_DROP(longopts); SNK_CHECK(125);
     Int has_arg = values_2.first;
     opt = values_2.second;  SNK_KEEP(opt);
     if (has_arg != getopt::NONE_) {
         if (!given && has_arg != getopt::MAYBE_) {
             if (at >= py::len(args)) {
-                // L124: raise GetoptError(f"option --{opt} requires argument", opt)
+                // L129: raise GetoptError(f"option --{opt} requires argument", opt)
                 SNK_RAISE(py::init_rooted(py::make<GetoptError>(),
-                        py::format("option --", opt, " requires argument"), opt), 124);
+                        py::format("option --", opt, " requires argument"), opt), 129);
             }
-            // L125: optarg = args[at]
+            // L130: optarg = args[at]
             str item_1{};
-            SNK_REQUIRE(args.item(at, item_1), 125);
+            SNK_REQUIRE(args.item(at, item_1), 130);
             optarg = item_1;
             at += 1;
         }
     } else if (given) {
-        // L128: raise GetoptError(f"option --{opt} must not have an argument", opt)
+        // L133: raise GetoptError(f"option --{opt} must not have an argument", opt)
         SNK_RAISE(py::init_rooted(py::make<GetoptError>(),
-                py::format("option --", opt, " must not have an argument"), opt), 128);
+                py::format("option --", opt, " must not have an argument"), opt), 133);
     }
     opts.append(std::pair<str, str>{"--" + opt, optarg});
     return at;
 }
 
-// L133: def _long_has_args(opt: str, longopts: list[str]) -> tuple[int, str]:
+// L138: def _long_has_args(opt: str, longopts: list[str]) -> tuple[int, str]:
 // what the option takes, and its full name
 std::pair<Int, str> _long_has_args(str opt, list<str> longopts)
 {
@@ -249,9 +309,9 @@ std::pair<Int, str> _long_has_args(str opt, list<str> longopts)
     }
     list<str> possibilities = comp;
     if (py::len(possibilities) == 0) {  SNK_ROOTS_IN(py::ctx(), opt);
-        // L137: raise GetoptError(f"option --{opt} not recognized", opt)
+        // L142: raise GetoptError(f"option --{opt} not recognized", opt)
         SNK_RAISE(py::init_rooted(py::make<GetoptError>(),
-                py::format("option --", opt, " not recognized"), opt), 137);
+                py::format("option --", opt, " not recognized"), opt), 142);
     }
     if (possibilities.contains(opt)) {
         return {getopt::NONE_, opt};
@@ -261,11 +321,11 @@ std::pair<Int, str> _long_has_args(str opt, list<str> longopts)
         return {getopt::MAYBE_, opt};
     }
     if (py::len(possibilities) > 1) {  SNK_ROOTS_IN(py::ctx(), opt, possibilities);
-        // L147: raise GetoptError(f"option --{opt} not a unique prefix; possible options: {',
+        // L152: raise GetoptError(f"option --{opt} not a unique prefix; possible options: {',
         //         '.join(possibilities)}", opt)
         SNK_RAISE(py::init_rooted(py::make<GetoptError>(),
                 py::format("option --", opt, " not a unique prefix; possible options: ",
-                str(", ").join(possibilities)), opt), 147);
+                str(", ").join(possibilities)), opt), 152);
     }
     str unique_match = possibilities.unchecked(0);
     if (unique_match.endswith("=?")) {
@@ -277,7 +337,7 @@ std::pair<Int, str> _long_has_args(str opt, list<str> longopts)
     return {getopt::NONE_, unique_match};
 }
 
-// L156: def _do_shorts(opts: list[tuple[str, str]], optstring: str, shortopts: str, args:
+// L161: def _do_shorts(opts: list[tuple[str, str]], optstring: str, shortopts: str, args:
 //         list[str], at: int) -> int:
 // the short options written together; where the reading of args goes on
 Int _do_shorts(list<std::pair<str, str>> opts, str optstring, str shortopts, list<str> args, Int at)
@@ -285,29 +345,29 @@ Int _do_shorts(list<std::pair<str, str>> opts, str optstring, str shortopts, lis
     SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), opts, optstring, shortopts, args, at, (str) opt);
 
     while (optstring != "") {
-        // L159: opt, optstring = optstring[0], optstring[1:]
+        // L164: opt, optstring = optstring[0], optstring[1:]
         str item_1{};
-        SNK_REQUIRE(optstring.item(0, item_1), 159);
+        SNK_REQUIRE(optstring.item(0, item_1), 164);
         std::pair<str, str> values_1 = std::pair<str, str>{item_1,
                 optstring.slice(1, py::len(optstring))};
         str opt = values_1.first;  SNK_KEEP(opt);
         optstring = values_1.second;  SNK_KEEP(optstring);
-        Int has_arg = getopt::_short_has_arg(opt, shortopts);  SNK_CHECK(160);
+        Int has_arg = getopt::_short_has_arg(opt, shortopts);  SNK_CHECK(165);
         str optarg = "";
         if (has_arg != getopt::NONE_) {
             if (optstring == "" && has_arg != getopt::MAYBE_) {
                 if (at >= py::len(args)) {
-                    // L165: raise GetoptError(f"option -{opt} requires argument", opt)
+                    // L170: raise GetoptError(f"option -{opt} requires argument", opt)
                     SNK_RAISE(py::init_rooted(py::make<GetoptError>(),
-                            py::format("option -", opt, " requires argument"), opt), 165);
+                            py::format("option -", opt, " requires argument"), opt), 170);
                 }
-                // L166: optstring = args[at]
+                // L171: optstring = args[at]
                 str item_2{};
-                SNK_REQUIRE(args.item(at, item_2), 166);
+                SNK_REQUIRE(args.item(at, item_2), 171);
                 optstring = item_2;
                 at += 1;  SNK_KEEP(at);
             }
-            // L168: optarg, optstring = optstring, ""
+            // L173: optarg, optstring = optstring, ""
             std::pair<str, str> values_2 = std::pair<str, str>{optstring, ""};
             optarg = values_2.first;
             optstring = values_2.second;  SNK_KEEP(optstring);
@@ -317,12 +377,12 @@ Int _do_shorts(list<std::pair<str, str>> opts, str optstring, str shortopts, lis
     return at;
 }
 
-// L173: def _short_has_arg(opt: str, shortopts: str) -> int:
+// L178: def _short_has_arg(opt: str, shortopts: str) -> int:
 Int _short_has_arg(str opt, str shortopts)
 {
     SNK_LIB_FRAME(Int);
 
-    // L174: for i in range(len(shortopts)):
+    // L179: for i in range(len(shortopts)):
     //           if opt == shortopts[i] and opt != ":":
     //               if not shortopts.startswith(":", i + 1):
     //                   return _NONE
@@ -342,9 +402,9 @@ Int _short_has_arg(str opt, str shortopts)
         }
     }
             SNK_ROOTS_IN(py::ctx(), opt);
-    // L181: raise GetoptError(f"option -{opt} not recognized", opt)
+    // L186: raise GetoptError(f"option -{opt} not recognized", opt)
     SNK_RAISE(py::init_rooted(py::make<GetoptError>(),
-            py::format("option -", opt, " not recognized"), opt), 181);
+            py::format("option -", opt, " not recognized"), opt), 186);
 }
 
 }  // namespace snk::getopt
@@ -354,7 +414,7 @@ namespace snk::getopt {
 // ../../stdlib/getopt.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    // L110: _NONE, _ONE, _MAYBE = 0, 1, 2
+    // L115: _NONE, _ONE, _MAYBE = 0, 1, 2
     std::tuple<Int, Int, Int> values_1 = std::tuple<Int, Int, Int>{0, 1, 2};
     getopt::NONE_ = py::stored_global<Int>(std::get<0>(values_1));
     getopt::ONE_ = py::stored_global<Int>(std::get<1>(values_1));

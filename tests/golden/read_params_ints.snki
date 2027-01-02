@@ -1,0 +1,28 @@
+snakehead-interface 1
+module read_params_ints (read_params_ints.py)
+imports statistics
+def total(a: list[float]) -> float: may raise KeyboardInterrupt, RecursionError; noalloc
+def $ov1_total(a: tuple[float, ...]) -> float: may raise KeyboardInterrupt, RecursionError; noalloc
+def $ov2_total(a: Iterator[float]) -> float: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def first(a: list[float], n: int) -> float: may raise IndexError; noalloc
+def $ov1_first(a: tuple[float, ...], n: int) -> float: may raise IndexError; noalloc
+def maybe(a: list[float] | None) -> int: noalloc
+def $ov1_maybe(a: tuple[float, ...]) -> int: noalloc
+def kept(a: list[float]) -> list[float]: may raise RecursionError; may allocate
+def $ov1_kept(a: tuple[float, ...]) -> list[float]: may raise RecursionError; may allocate
+def two(a: list[float], b: list[float]) -> float: may raise KeyboardInterrupt, RecursionError; noalloc
+def $ov1_two(a: list[float], b: tuple[float, ...]) -> float: may raise KeyboardInterrupt, RecursionError; noalloc
+def $ov2_two(a: tuple[float, ...], b: list[float]) -> float: may raise KeyboardInterrupt, RecursionError; noalloc
+def $ov3_two(a: tuple[float, ...], b: tuple[float, ...]) -> float: may raise KeyboardInterrupt, RecursionError; noalloc
+def $ov4_two(a: Iterator[float], b: list[float]) -> float: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def $ov5_two(a: Iterator[float], b: tuple[float, ...]) -> float: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+class Plot: heap
+  def top(ys: list[float]) -> float: may raise ValueError, RecursionError; noalloc; escapes ys
+  def $ov1_top(ys: tuple[float, ...]) -> float: may raise ValueError, RecursionError; noalloc; escapes ys
+  def scaled(xs: list[float], by: float) -> list[float]: may raise KeyboardInterrupt, RecursionError; may allocate
+  def $ov1_scaled(xs: tuple[float, ...], by: float) -> list[float]: may raise KeyboardInterrupt, RecursionError; may allocate
+  def $ov2_scaled(xs: Iterator[float], by: float) -> list[float]: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def more(ns: list[int]) -> list[int]: may raise RecursionError; may allocate; escapes ns
+def $init() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RecursionError, IndexError, statistics.StatisticsError, ZeroDivisionError; may allocate
+def $start() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RecursionError, IndexError, statistics.StatisticsError, ZeroDivisionError; may allocate
+cpp-interface 015a97c1144bf2d19b47adc655df5420

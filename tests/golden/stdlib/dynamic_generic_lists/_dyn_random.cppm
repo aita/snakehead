@@ -14,7 +14,7 @@
 //         Rights Reserved.
 // Used under the PSF License Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON
 //         in this repository).
-// Changes: dynamic code; sample() has no counts.
+// Changes: dynamic code.
 module;
 
 #include <variant>

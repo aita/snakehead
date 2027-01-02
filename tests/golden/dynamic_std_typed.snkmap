@@ -839,34 +839,48 @@ file _dyn_random.impl.cpp ../../stdlib/_dyn_random.py
 48 19 if not n:
 51 20 raise IndexError("Cannot choose from an empty sequence")
 55 21 return seq[random.randrange(n)]
-64 24 def sample(population, k):
-69 25 """Chooses k unique random elements from a population sequence."""
-84 26 if isinstance(population, (dict, set, frozenset)) or not hasattr(population, "__getitem__"):
-113 27 raise TypeError("Population must be a sequence.  For dicts or sets, use sorted(d).")
-118 28 n = len(population)
-120 29 if not 0 <= k <= n:
-154 30 raise ValueError("Sample larger than population or is negative")
-157 31 result = [None] * k
-158 32 setsize = 21  # size of a small set minus size of an empty list
-161 33 if k > 5:
-164 34 setsize += 4 ** math.ceil(math.log(k * 3, 4))  # table size for big sets
-208 35 if n <= setsize:
-210 38 pool = list(population)
-215 39 for i in range(k):
-233 40 j = random.randrange(n - i)
-241 41 result[i] = pool[j]
-244 42 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-252 44 selected = set()
-259 45 for i in range(k):
-277 46 j = random.randrange(n)
-284 47 while j in selected:
-289 48 j = random.randrange(n)
-295 49 selected.add(j)
-297 50 result[i] = population[j]
-302 51 return result
-306 11 import math
-311 12 import random
-316 11 import math
+64 24 def sample(population, k, *, counts=None):
+72 25 """Chooses k unique random elements from a population sequence; *counts* says how many times each of them is there."""
+93 26 if isinstance(population, (dict, set, frozenset)) or not hasattr(population, "__getitem__"):
+122 27 raise TypeError("Population must be a sequence.  For dicts or sets, use sorted(d).")
+127 28 n = len(population)
+129 29 if counts is not None:
+130 30 cum_counts = []
+131 31 total = 0
+136 32 for count in counts:
+139 33 total += count
+140 34 cum_counts.append(total)
+145 35 if len(cum_counts) != n:
+149 36 raise ValueError("The number of counts does not match the population")
+153 37 total = cum_counts.pop() if cum_counts else 0
+162 38 if not isinstance(total, int):
+164 39 raise TypeError("Counts must be integers")
+168 40 if total < 0:
+171 41 raise ValueError("Counts must be non-negative")
+174 42 return [population[bisect(cum_counts, s)] for s in sample(range(total), k)]
+193 43 if not 0 <= k <= n:
+228 44 raise ValueError("Sample larger than population or is negative")
+231 45 result = [None] * k
+232 46 setsize = 21  # size of a small set minus size of an empty list
+235 47 if k > 5:
+238 48 setsize += 4 ** math.ceil(math.log(k * 3, 4))  # table size for big sets
+283 49 if n <= setsize:
+285 52 pool = list(population)
+291 53 for i in range(k):
+310 54 j = random.randrange(n - i)
+318 55 result[i] = pool[j]
+321 56 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
+330 58 selected = set()
+337 59 for i in range(k):
+356 60 j = random.randrange(n)
+363 61 while j in selected:
+368 62 j = random.randrange(n)
+374 63 selected.add(j)
+376 64 result[i] = population[j]
+382 65 return result
+386 11 import math
+391 12 import random
+396 11 import math
 file re._casefix.cppm ../../stdlib/re/_casefix.py
 file re._casefix.impl.cpp ../../stdlib/re/_casefix.py
 28 14 EXTRA_CASES: Final[dict[int, tuple[int, ...]]] = {

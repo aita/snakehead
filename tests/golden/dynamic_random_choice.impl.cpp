@@ -413,13 +413,15 @@ void snk_h_top()
             // L53: show(random.sample, xs, 3)
             Any tmp_30 =
                     py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_random::sample>,
-                    fn<Any(Any, Any)>>(::snk::_dyn_random::sample,
+                    fn<Any(Any, Any, Any)>>(::snk::_dyn_random::sample,
                     []() -> const py::dyn::FuncInfo* {
                      static constexpr py::dyn::Param ps[] =
-                    {{"population", 0, false}, {"k", 0, false}};
-                    static constexpr py::dyn::FuncInfo info{"sample", ps, 2}; return &info; }(),
-                    [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0], a[1]); });  SNK_KEEP(tmp_30); SNK_CHECK(53);
+                    {{"population", 0, false}, {"k", 0, false}, {"counts", 2, true}};
+                    static constexpr py::dyn::FuncInfo info{"sample", ps, 3}; return &info; }(),
+                    [](const fn<Any(Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+                     const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
+                    if (py::raised()) return Any(); return f(a[0], a[1], a2_); });
+                    SNK_KEEP(tmp_30); SNK_CHECK(53);
             Any xs_5 = dynamic_random_choice::xs;  SNK_KEEP(xs_5);
             dynamic_random_choice::show(tmp_30, tuple_of<Any>{xs_5, py::box(Int(3))},
                     Optional<Int>{py::nothing});  SNK_DROP(tmp_30, xs_5); SNK_CHECK(53);

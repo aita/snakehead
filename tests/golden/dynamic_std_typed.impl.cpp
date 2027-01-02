@@ -436,7 +436,7 @@ void places()
     bool tmp_1 = py::dyn::is_in(choice_2,
             py::box(std::pair<Any, Any>{py::box(str("x")), py::box(Int(1))}));
             SNK_DROP(choice_2); SNK_CHECK_GC(102);
-    Any sample_1 = ::snk::_dyn_random::sample(names, py::box(Int(2)));
+    Any sample_1 = ::snk::_dyn_random::sample(names, py::box(Int(2)), Any());
             SNK_DROP(names); SNK_CHECK(102); SNK_GC_WITH(sample_1);
     Int tmp_2 = py::dyn::len(sample_1);  SNK_CHECK(102);
     py::print(snk_u, tmp_1, tmp_2);  SNK_CHECK_GC(102);

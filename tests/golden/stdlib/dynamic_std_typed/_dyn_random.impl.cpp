@@ -14,7 +14,7 @@
 //         Rights Reserved.
 // Used under the PSF License Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON
 //         in this repository).
-// Changes: dynamic code; sample() has no counts.
+// Changes: dynamic code.
 module;
 
 #include <cstdint>
@@ -60,51 +60,60 @@ Any choice(Any seq)
     return tmp_5;
 }
 
-// L24: def sample(population, k):
-Any sample(Any population, Any k)
+// L24: def sample(population, k, *, counts=None):
+Any sample(Any population, Any k, Any counts)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
+    static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_pop_1{"pop"};
     static constinit const py::dyn::Site site_add_1{"add"};
     Any n = py::dyn::unbound();
+    Any cum_counts = py::dyn::unbound();
+    Any total = py::dyn::unbound();
+    Any count = py::dyn::unbound();
     Any result = py::dyn::unbound();
     Any setsize = py::dyn::unbound();
     Any pool = py::dyn::unbound();
     Any i = py::dyn::unbound();
     Any j = py::dyn::unbound();
     Any selected = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), population, k, n, result, setsize, pool, i, j, selected,
-                    (Int) tmp_6, (Any) overload_arg0, (Int) ipow_1, (Int) _dyn_i_39_8_from_1,
-                    (py::RangeLoop<true>) _dyn_i_39_8_range_1, (Int) _dyn_i_39_8_big_1,
-                    (Any) tmp_16, (Any) tmp_20, (Int) _dyn_i_45_8_from_1,
-                    (py::RangeLoop<true>) _dyn_i_45_8_range_1, (Int) _dyn_i_45_8_big_1);
+            SNK_ROOTS(population, k, counts, n, cum_counts, total, count, result, setsize, pool, i,
+                    j, selected, (Int) tmp_6, (Any) _dyn_count_32_8, (py::dyn::Loop) loop_1,
+                    (Int) tmp_7, (Any) value_1, (Int) tmp_11, (list<Any>) comp, (Any) s,
+                    (Any) tmp_12, (py::dyn::Loop) loop_2, (Any) overload_arg0, (Int) tmp_17,
+                    (Int) ipow_1, (Int) _dyn_i_53_8_from_1,
+                    (py::RangeLoop<true>) _dyn_i_53_8_range_1, (Int) _dyn_i_53_8_big_1,
+                    (Any) tmp_23, (Any) tmp_27, (Int) _dyn_i_59_8_from_1,
+                    (py::RangeLoop<true>) _dyn_i_59_8_range_1, (Int) _dyn_i_59_8_big_1);
     // L26: if isinstance(population, (dict, set, frozenset)) or not hasattr(population,
     //         "__getitem__"):
     //          raise TypeError("Population must be a sequence.  For dicts or sets, use sorted(d).")
-    bool or_1 = py::any_is_dict(population);
+    bool or_1 = py::any_is_dict(population);  SNK_GC();
     if (!or_1) {
         bool tmp_1 =
                 py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                {population, py::box(str("dict"))}));  SNK_CHECK(26);
+                {population, py::box(str("dict"))}));  SNK_CHECK_GC(26);
         or_1 = tmp_1;
     }
     bool or_2 = or_1;
     if (!or_2) {
         bool tmp_2 =
                 py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                {population, py::box(str("set"))}));  SNK_CHECK(26);
+                {population, py::box(str("set"))}));  SNK_CHECK_GC(26);
         or_2 = tmp_2;
     }
     if (!or_2) {
         bool tmp_3 =
                 py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                {population, py::box(str("frozenset"))}));  SNK_CHECK(26);
+                {population, py::box(str("frozenset"))}));  SNK_CHECK_GC(26);
         or_2 = tmp_3;
     }
     bool or_3 = or_2;
     if (!or_3) {
         Any tmp_4 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                {population, py::box(str("__getitem__"))});  SNK_CHECK(26);
+                {population, py::box(str("__getitem__"))});  SNK_CHECK(26); SNK_GC_WITH(tmp_4);
         bool tmp_5 = py::dyn::truth(tmp_4);  SNK_CHECK(26);
         or_3 = !tmp_5;
     }
@@ -116,10 +125,74 @@ Any sample(Any population, Any k)
     }
     // L28: n = len(population)
     Int tmp_6 = py::dyn::len(population);  SNK_KEEP(tmp_6); SNK_CHECK(28);
-    n = py::box(tmp_6);  SNK_KEEP(n);
-    bool value_1;
-    bool quick_1 = false;
-    while (!quick_1) {
+    n = py::box(tmp_6);  SNK_KEEP(n); SNK_GC();
+    if (!counts.is_none()) {
+        cum_counts = py::box(list<Any>::to_fill());  SNK_KEEP(cum_counts); SNK_GC();
+        total = py::box(Int(0));  SNK_KEEP(total); SNK_GC();
+        Any _dyn_count_32_8;  SNK_KEEP(_dyn_count_32_8);
+        // L32: for count in counts:
+        //          total += count
+        //          cum_counts.append(total)
+        py::dyn::Loop loop_1 = py::dyn::loop(counts);  SNK_KEEP(loop_1); SNK_CHECK_GC(32);
+        while (loop_1.next(_dyn_count_32_8)) {  SNK_KEEP(_dyn_count_32_8); SNK_GC_POLL(32);
+            count = _dyn_count_32_8;  SNK_KEEP(count);
+            total = py::dyn::iadd(total, count);  SNK_KEEP(total); SNK_CHECK(33);
+            py::dyn::callmethod(site_append_1, cum_counts, {total});  SNK_CHECK(34);
+        }
+                SNK_KEEP(_dyn_count_32_8); SNK_CHECK_GC(32);
+        // L35: if len(cum_counts) != n:
+        //          raise ValueError("The number of counts does not match the population")
+        Int tmp_7 = py::dyn::len(cum_counts);  SNK_KEEP(tmp_7); SNK_CHECK(35);
+        bool tmp_8 = py::dyn::ne(py::box(tmp_7), n);  SNK_CHECK_GC(35);
+        if (tmp_8) {
+            // L36: raise ValueError("The number of counts does not match the population")
+            SNK_RAISE(py::exception_with<ValueError>(
+                    py::box(str("The number of counts does not match the population"))), 36);
+        }
+        // L37: total = cum_counts.pop() if cum_counts else 0
+        bool tmp_9 = py::dyn::truth(cum_counts);  SNK_CHECK(37);
+        Any value_1;
+        if (tmp_9) {
+            Any tmp_10 = py::dyn::callmethod(site_pop_1, cum_counts, {});  SNK_CHECK(37);
+            value_1 = tmp_10;  SNK_KEEP(value_1);
+        } else {
+            value_1 = py::box(Int(0));  SNK_KEEP(value_1); SNK_GC();
+        }
+        total = value_1;  SNK_KEEP(total);
+        if (!py::any_is_int(total)) {
+            // L39: raise TypeError("Counts must be integers")
+            SNK_RAISE(py::exception_with<TypeError>(py::box(str("Counts must be integers"))), 39);
+        }
+        // L40: if total < 0:
+        //          raise ValueError("Counts must be non-negative")
+        Int tmp_11 = py::unbox_int(total, nullptr);  SNK_KEEP(tmp_11); SNK_CHECK_GC(40);
+        if (tmp_11 < 0) {
+            // L41: raise ValueError("Counts must be non-negative")
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("Counts must be non-negative"))),
+                    41);
+        }
+        list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
+        Any s;  SNK_KEEP(s);
+        // L42: [population[bisect(cum_counts, s)] for s in sample(range(total), k)]
+        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "range", {total});
+                SNK_KEEP(tmp_12); SNK_DROP(_dyn_count_32_8, loop_1, value_1); SNK_CHECK_GC(42);
+        Any sample_1 = _dyn_random::sample(tmp_12, k, Any());
+                SNK_DROP(tmp_12); SNK_CHECK(42); SNK_GC_WITH(sample_1);
+        py::dyn::Loop loop_2 = py::dyn::loop(sample_1);  SNK_KEEP(loop_2); SNK_CHECK_GC(42);
+        while (loop_2.next(s)) {  SNK_KEEP(s); SNK_GC_POLL(42);
+            // L42: [population[bisect(cum_counts, s)] for s in sample(range(total), k)]
+            Any bisect_1 = ::snk::_dyn_bisect::bisect(cum_counts, s, py::box(Int(0)), Any(), Any());
+                    SNK_CHECK(42);
+            Any tmp_13 = py::dyn::getitem(population, bisect_1);  SNK_CHECK(42);
+            comp.append(tmp_13);  SNK_CHECK(42);
+        }
+                SNK_DROP(loop_2, s); SNK_CHECK_GC(42);
+        return py::box(comp);
+    }
+            SNK_GC();
+    bool value_2;
+    bool quick_2 = false;
+    while (!quick_2) {
         bool is_1 = false;
         if (!py::dyn::quick_le(py::box(Int(0)), k, is_1))
             break;
@@ -128,68 +201,70 @@ Any sample(Any population, Any k)
             if (!py::dyn::quick_le(k, n, is_2))
                 break;
             if (is_2) {
-                value_1 = false;
-                quick_1 = true;
+                value_2 = false;
+                quick_2 = true;
                 break;
             }
-            value_1 = true;
-            quick_1 = true;
+            value_2 = true;
+            quick_2 = true;
             break;
         }
-        value_1 = true;
-        quick_1 = true;
+        value_2 = true;
+        quick_2 = true;
         break;
     }
-    if (!quick_1) {
-        bool tmp_7 = py::dyn::le(py::box(Int(0)), k);  SNK_CHECK(29);
-        bool and_1 = tmp_7;
+            SNK_GC();
+    if (!quick_2) {
+        bool tmp_14 = py::dyn::le(py::box(Int(0)), k);  SNK_CHECK_GC(43);
+        bool and_1 = tmp_14;
         if (and_1) {
-            bool tmp_8 = py::dyn::le(k, n);  SNK_CHECK(29);
-            and_1 = tmp_8;
+            bool tmp_15 = py::dyn::le(k, n);  SNK_CHECK(43);
+            and_1 = tmp_15;
         }
-        value_1 = !and_1;
+        value_2 = !and_1;
     }
-    if (value_1) {
-        // L30: raise ValueError("Sample larger than population or is negative")
+    if (value_2) {
+        // L44: raise ValueError("Sample larger than population or is negative")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("Sample larger than population or is negative"))), 30);
+                py::box(str("Sample larger than population or is negative"))), 44);
     }
-    result = py::dyn::mul(py::box(list<Any>{Any()}), k);  SNK_KEEP(result); SNK_CHECK(31);
-    setsize = py::box(Int(21));  SNK_KEEP(setsize);
-    // L33: if k > 5:
+    result = py::dyn::mul(py::box(list<Any>{Any()}), k);  SNK_KEEP(result); SNK_CHECK_GC(45);
+    setsize = py::box(Int(21));  SNK_KEEP(setsize); SNK_GC();
+    // L47: if k > 5:
     //          setsize += 4 ** math.ceil(math.log(k * 3, 4))  # table size for big sets
-    bool tmp_9 = py::dyn::gt(k, py::box(Int(5)));  SNK_CHECK(33);
-    if (tmp_9) {
-        // L34: setsize += 4 ** math.ceil(math.log(k * 3, 4))  # table size for big sets
+    bool tmp_16 = py::dyn::gt(k, py::box(Int(5)));  SNK_CHECK_GC(47);
+    if (tmp_16) {
+        // L48: setsize += 4 ** math.ceil(math.log(k * 3, 4))  # table size for big sets
         Any overload_arg0 = py::dyn::mul(k, py::box(Int(3)));
-                SNK_KEEP(overload_arg0); SNK_CHECK(34);
-        double value_3;
+                SNK_KEEP(overload_arg0); SNK_CHECK_GC(48);
+        double value_4;
         if (py::any_is_int(overload_arg0)) {
-            Int tmp_10 = py::dyn::to_int(overload_arg0);  SNK_CHECK(34);
+            Int tmp_17 = py::dyn::to_int(overload_arg0);  SNK_KEEP(tmp_17); SNK_CHECK(48);
             double log_1 = ::snk::math::log(
-                    std::variant<double, Int>{std::in_place_index<1>, tmp_10},
+                    std::variant<double, Int>{std::in_place_index<1>, tmp_17},
                     std::variant<double, Int, std::monostate>{std::in_place_index<1>, 4});
-                    SNK_CHECK(34);
-            value_3 = log_1;
+                    SNK_CHECK(48);
+            value_4 = log_1;
         } else {
-            Any tmp_11 = py::box(py::dyn::real_value(overload_arg0));  SNK_CHECK(34);
-            double tmp_12 = py::dyn::to_float(tmp_11);  SNK_CHECK(34);
+            Any tmp_18 = py::box(py::dyn::real_value(overload_arg0));
+                    SNK_CHECK(48); SNK_GC_WITH(tmp_18);
+            double tmp_19 = py::dyn::to_float(tmp_18);  SNK_CHECK(48);
             double log_2 = ::snk::math::log(
-                    std::variant<double, Int>{std::in_place_index<0>, tmp_12},
+                    std::variant<double, Int>{std::in_place_index<0>, tmp_19},
                     std::variant<double, Int, std::monostate>{std::in_place_index<1>, 4});
-                    SNK_CHECK(34);
-            value_3 = log_2;
+                    SNK_CHECK(48);
+            value_4 = log_2;
         }
                 SNK_DROP(overload_arg0);
-        double overload_result0 = value_3;
+        double overload_result0 = value_4;
         Int ceil_1 = ::snk::math::ceil(
                 std::variant<double, Int>{std::in_place_index<0>, overload_result0});
-                SNK_CHECK(34);
+                SNK_CHECK(48);
         Int ipow_1{};
-        SNK_REQUIRE(py::ipow(Int(4), ceil_1, ipow_1), 34);  SNK_KEEP(ipow_1);
-        setsize = py::dyn::iadd(setsize, py::box(ipow_1));  SNK_KEEP(setsize); SNK_CHECK(34);
+        SNK_REQUIRE(py::ipow(Int(4), ceil_1, ipow_1), 48);  SNK_KEEP(ipow_1); SNK_GC();
+        setsize = py::dyn::iadd(setsize, py::box(ipow_1));  SNK_KEEP(setsize); SNK_CHECK_GC(48);
     }
-    // L35: if n <= setsize:
+    // L49: if n <= setsize:
     //          # An n-length list is smaller than a k-length set.
     //          # Invariant:  non-selected at pool[0 : n-i]
     //          pool = list(population)
@@ -205,98 +280,103 @@ Any sample(Any population, Any k)
     //                  j = random.randrange(n)
     //              selected.add(j)
     //              result[i] = population[j]
-    bool tmp_13 = py::dyn::le(n, setsize);  SNK_CHECK(35);
-    if (tmp_13) {
-        pool = py::dyn::run(py::dyn::Op(49), "list", {population});  SNK_KEEP(pool); SNK_CHECK(38);
-        // L39: for i in range(k):
+    bool tmp_20 = py::dyn::le(n, setsize);  SNK_CHECK(49);
+    if (tmp_20) {
+        pool = py::dyn::run(py::dyn::Op(49), "list", {population});
+                SNK_KEEP(pool); SNK_CHECK_GC(52);
+        // L53: for i in range(k):
         //          j = random.randrange(n - i)
         //          result[i] = pool[j]
         //          pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-        Int _dyn_i_39_8_from_1 = Int(0);  SNK_KEEP(_dyn_i_39_8_from_1);
-        Any tmp_14 = py::box(py::dyn::index_value(k));  SNK_CHECK(39);
-        Int tmp_15 = py::dyn::to_int(tmp_14);  SNK_CHECK(39);
-        Int _dyn_i_39_8_to_1 = tmp_15;
-        std::int64_t _dyn_i_39_8_a_1 = 0;
-        std::int64_t _dyn_i_39_8_b_1 = 0;
-        bool _dyn_i_39_8_cut_1 = false;
-        py::range_bounds(_dyn_i_39_8_from_1, _dyn_i_39_8_to_1, 1, _dyn_i_39_8_a_1, _dyn_i_39_8_b_1,
-                nullptr, &_dyn_i_39_8_cut_1);  SNK_KEEP(_dyn_i_39_8_from_1);
+        Int _dyn_i_53_8_from_1 = Int(0);  SNK_KEEP(_dyn_i_53_8_from_1);
+        Any tmp_21 = py::box(py::dyn::index_value(k));  SNK_CHECK(53); SNK_GC_WITH(tmp_21);
+        Int tmp_22 = py::dyn::to_int(tmp_21);  SNK_CHECK(53);
+        Int _dyn_i_53_8_to_1 = tmp_22;
+        std::int64_t _dyn_i_53_8_a_1 = 0;
+        std::int64_t _dyn_i_53_8_b_1 = 0;
+        bool _dyn_i_53_8_cut_1 = false;
+        py::range_bounds(_dyn_i_53_8_from_1, _dyn_i_53_8_to_1, 1, _dyn_i_53_8_a_1, _dyn_i_53_8_b_1,
+                nullptr, &_dyn_i_53_8_cut_1);  SNK_KEEP(_dyn_i_53_8_from_1);
         {
-            py::RangeLoop<true> _dyn_i_39_8_range_1 =
-                    py::RangeLoop<true>(_dyn_i_39_8_from_1, _dyn_i_39_8_to_1, 1);
-                    SNK_KEEP(_dyn_i_39_8_range_1);
-            Int _dyn_i_39_8_big_1;  SNK_KEEP(_dyn_i_39_8_big_1);
-            for (; _dyn_i_39_8_range_1.next(_dyn_i_39_8_big_1); ) {
-                        SNK_KEEP(_dyn_i_39_8_big_1); SNK_KEEP_MOVED(_dyn_i_39_8_range_1);
-                i = py::box(_dyn_i_39_8_big_1);  SNK_KEEP(i);
-                // L40: j = random.randrange(n - i)
-                Any tmp_16 = py::dyn::sub(n, i);  SNK_KEEP(tmp_16); SNK_CHECK(40);
-                Any tmp_17 = py::box(py::dyn::index_value(tmp_16));
-                        SNK_DROP(tmp_16); SNK_CHECK(40);
-                Int tmp_18 = py::dyn::to_int(tmp_17);  SNK_CHECK(40);
-                Int randrange_1 = ::snk::random::randrange(tmp_18, Optional<Int>{py::nothing}, 1);
-                        SNK_CHECK(40);
+            py::RangeLoop<true> _dyn_i_53_8_range_1 =
+                    py::RangeLoop<true>(_dyn_i_53_8_from_1, _dyn_i_53_8_to_1, 1);
+                    SNK_KEEP(_dyn_i_53_8_range_1); SNK_GC();
+            Int _dyn_i_53_8_big_1;  SNK_KEEP(_dyn_i_53_8_big_1);
+            for (; _dyn_i_53_8_range_1.next(_dyn_i_53_8_big_1); ) {
+                        SNK_KEEP(_dyn_i_53_8_big_1); SNK_KEEP_MOVED(_dyn_i_53_8_range_1);
+                        SNK_GC_POLL(53);
+                i = py::box(_dyn_i_53_8_big_1);  SNK_KEEP(i);
+                // L54: j = random.randrange(n - i)
+                Any tmp_23 = py::dyn::sub(n, i);  SNK_KEEP(tmp_23); SNK_CHECK(54);
+                Any tmp_24 = py::box(py::dyn::index_value(tmp_23));
+                        SNK_DROP(tmp_23); SNK_CHECK(54);
+                Int tmp_25 = py::dyn::to_int(tmp_24);  SNK_CHECK(54);
+                Int randrange_1 = ::snk::random::randrange(tmp_25, Optional<Int>{py::nothing}, 1);
+                        SNK_CHECK(54);
                 j = py::box(randrange_1);  SNK_KEEP(j);
-                // L41: result[i] = pool[j]
-                Any tmp_19 = py::dyn::getitem(pool, j);  SNK_CHECK(41);
-                py::dyn::setitem(result, i, tmp_19);  SNK_CHECK(41);
-                // L42: pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-                Any tmp_20 = py::dyn::sub(n, i);  SNK_KEEP(tmp_20); SNK_CHECK(42);
-                Any tmp_21 = py::dyn::sub(tmp_20, py::box(Int(1)));
-                        SNK_DROP(tmp_20); SNK_CHECK(42);
-                Any tmp_22 = py::dyn::getitem(pool, tmp_21);  SNK_CHECK(42);
-                py::dyn::setitem(pool, j, tmp_22);  SNK_CHECK(42);
+                // L55: result[i] = pool[j]
+                Any tmp_26 = py::dyn::getitem(pool, j);  SNK_CHECK(55);
+                py::dyn::setitem(result, i, tmp_26);  SNK_CHECK(55);
+                // L56: pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
+                Any tmp_27 = py::dyn::sub(n, i);  SNK_KEEP(tmp_27); SNK_CHECK(56);
+                Any tmp_28 = py::dyn::sub(tmp_27, py::box(Int(1)));
+                        SNK_DROP(tmp_27); SNK_CHECK(56);
+                Any tmp_29 = py::dyn::getitem(pool, tmp_28);  SNK_CHECK(56);
+                py::dyn::setitem(pool, j, tmp_29);  SNK_CHECK(56);
             }
+                    SNK_GC();
         }
     } else {
-        selected = py::dyn::empty_set();  SNK_KEEP(selected); SNK_CHECK(44);
-        // L45: for i in range(k):
+        selected = py::dyn::empty_set();  SNK_KEEP(selected); SNK_CHECK_GC(58);
+        // L59: for i in range(k):
         //          j = random.randrange(n)
         //          while j in selected:
         //              j = random.randrange(n)
         //          selected.add(j)
         //          result[i] = population[j]
-        Int _dyn_i_45_8_from_1 = Int(0);  SNK_KEEP(_dyn_i_45_8_from_1);
-        Any tmp_23 = py::box(py::dyn::index_value(k));  SNK_CHECK(45);
-        Int tmp_24 = py::dyn::to_int(tmp_23);  SNK_CHECK(45);
-        Int _dyn_i_45_8_to_1 = tmp_24;
-        std::int64_t _dyn_i_45_8_a_1 = 0;
-        std::int64_t _dyn_i_45_8_b_1 = 0;
-        bool _dyn_i_45_8_cut_1 = false;
-        py::range_bounds(_dyn_i_45_8_from_1, _dyn_i_45_8_to_1, 1, _dyn_i_45_8_a_1, _dyn_i_45_8_b_1,
-                nullptr, &_dyn_i_45_8_cut_1);  SNK_KEEP(_dyn_i_45_8_from_1);
+        Int _dyn_i_59_8_from_1 = Int(0);  SNK_KEEP(_dyn_i_59_8_from_1);
+        Any tmp_30 = py::box(py::dyn::index_value(k));  SNK_CHECK(59); SNK_GC_WITH(tmp_30);
+        Int tmp_31 = py::dyn::to_int(tmp_30);  SNK_CHECK(59);
+        Int _dyn_i_59_8_to_1 = tmp_31;
+        std::int64_t _dyn_i_59_8_a_1 = 0;
+        std::int64_t _dyn_i_59_8_b_1 = 0;
+        bool _dyn_i_59_8_cut_1 = false;
+        py::range_bounds(_dyn_i_59_8_from_1, _dyn_i_59_8_to_1, 1, _dyn_i_59_8_a_1, _dyn_i_59_8_b_1,
+                nullptr, &_dyn_i_59_8_cut_1);  SNK_KEEP(_dyn_i_59_8_from_1);
         {
-            py::RangeLoop<true> _dyn_i_45_8_range_1 =
-                    py::RangeLoop<true>(_dyn_i_45_8_from_1, _dyn_i_45_8_to_1, 1);
-                    SNK_KEEP(_dyn_i_45_8_range_1);
-            Int _dyn_i_45_8_big_1;  SNK_KEEP(_dyn_i_45_8_big_1);
-            for (; _dyn_i_45_8_range_1.next(_dyn_i_45_8_big_1); ) {
-                        SNK_KEEP(_dyn_i_45_8_big_1); SNK_KEEP_MOVED(_dyn_i_45_8_range_1);
-                i = py::box(_dyn_i_45_8_big_1);  SNK_KEEP(i);
-                // L46: j = random.randrange(n)
-                Any tmp_25 = py::box(py::dyn::index_value(n));  SNK_CHECK(46);
-                Int tmp_26 = py::dyn::to_int(tmp_25);  SNK_CHECK(46);
-                Int randrange_2 = ::snk::random::randrange(tmp_26, Optional<Int>{py::nothing}, 1);
-                        SNK_CHECK(46);
+            py::RangeLoop<true> _dyn_i_59_8_range_1 =
+                    py::RangeLoop<true>(_dyn_i_59_8_from_1, _dyn_i_59_8_to_1, 1);
+                    SNK_KEEP(_dyn_i_59_8_range_1); SNK_GC();
+            Int _dyn_i_59_8_big_1;  SNK_KEEP(_dyn_i_59_8_big_1);
+            for (; _dyn_i_59_8_range_1.next(_dyn_i_59_8_big_1); ) {
+                        SNK_KEEP(_dyn_i_59_8_big_1); SNK_KEEP_MOVED(_dyn_i_59_8_range_1);
+                        SNK_GC_POLL(59);
+                i = py::box(_dyn_i_59_8_big_1);  SNK_KEEP(i);
+                // L60: j = random.randrange(n)
+                Any tmp_32 = py::box(py::dyn::index_value(n));  SNK_CHECK(60);
+                Int tmp_33 = py::dyn::to_int(tmp_32);  SNK_CHECK(60);
+                Int randrange_2 = ::snk::random::randrange(tmp_33, Optional<Int>{py::nothing}, 1);
+                        SNK_CHECK(60);
                 j = py::box(randrange_2);  SNK_KEEP(j);
-                // L47: while j in selected:
+                // L61: while j in selected:
                 //          j = random.randrange(n)
-                while (true) {
-                    bool tmp_27 = py::dyn::is_in(j, selected);  SNK_CHECK(47);
-                    if (!tmp_27)
-                        break;
-                    // L48: j = random.randrange(n)
-                    Any tmp_28 = py::box(py::dyn::index_value(n));  SNK_CHECK(48);
-                    Int tmp_29 = py::dyn::to_int(tmp_28);  SNK_CHECK(48);
-                    Int randrange_3 = ::snk::random::randrange(tmp_29, Optional<Int>{py::nothing},
-                            1);  SNK_CHECK(48);
+                while (true) {  SNK_GC();
+                    bool tmp_34 = py::dyn::is_in(j, selected);  SNK_CHECK(61);
+                    if (!tmp_34)
+                        break;  SNK_POLL(61);
+                    // L62: j = random.randrange(n)
+                    Any tmp_35 = py::box(py::dyn::index_value(n));  SNK_CHECK(62);
+                    Int tmp_36 = py::dyn::to_int(tmp_35);  SNK_CHECK(62);
+                    Int randrange_3 = ::snk::random::randrange(tmp_36, Optional<Int>{py::nothing},
+                            1);  SNK_CHECK(62);
                     j = py::box(randrange_3);  SNK_KEEP(j);
                 }
-                py::dyn::callmethod(site_add_1, selected, {j});  SNK_CHECK(49);
-                // L50: result[i] = population[j]
-                Any tmp_30 = py::dyn::getitem(population, j);  SNK_CHECK(50);
-                py::dyn::setitem(result, i, tmp_30);  SNK_CHECK(50);
+                py::dyn::callmethod(site_add_1, selected, {j});  SNK_CHECK(63);
+                // L64: result[i] = population[j]
+                Any tmp_37 = py::dyn::getitem(population, j);  SNK_CHECK(64);
+                py::dyn::setitem(result, i, tmp_37);  SNK_CHECK(64);
             }
+                    SNK_GC();
         }
     }
     return result;

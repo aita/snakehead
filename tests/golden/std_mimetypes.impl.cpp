@@ -84,8 +84,7 @@ void main()
                     (list<str>) guess_all_extensions_3,
                     (Optional<dict<str, str>>) read_mime_types_1, (str) item_3, (str) item_4,
                     (str) item_5);
-    ::snk::mimetypes::MimeTypes* types =
-            py::init_rooted(mimetypes_obj.make(), Optional<list<str>>{py::nothing}, true);
+    ::snk::mimetypes::MimeTypes* types = py::init_rooted(mimetypes_obj.make(), nullptr, true);
             SNK_CHECK_GC(12);
     for (str url : urls) {  SNK_KEEP(url); SNK_GC_POLL(13);
         // L14: print(url, types.guess_type(url), types.guess_type(url, False),
@@ -157,8 +156,7 @@ void main()
                 SNK_KEEP(f);
         f->write("# comment\ntext/x-foo foo bar  # trailing\nempty/type\n\n");  SNK_CHECK(22);
     } SNK_END_WITH  SNK_PASS(); SNK_KEEP(mimetypes_obj_1);
-    ::snk::mimetypes::MimeTypes* db =
-            py::init_rooted(mimetypes_obj_1.make(), Optional<list<str>>{py::nothing}, true);
+    ::snk::mimetypes::MimeTypes* db = py::init_rooted(mimetypes_obj_1.make(), nullptr, true);
             SNK_CHECK_GC(23);
     // L24: print(db.guess_type("a.foo"))
     std::pair<Optional<str>, Optional<str>> guess_type_5 = db->guess_type("a.foo", true);
@@ -195,12 +193,11 @@ void main()
     //         strict=False).guess_type("a.bar", strict=False))
     ::snk::mimetypes::MimeTypes* mimetypes_1 =
             py::init_rooted(mimetypes_obj_2.make(),
-            Optional<list<str>>{py::some, list<str>{"build/std_mimetypes.types"}}, false);
-            SNK_CHECK_GC(31);
+            py::iter_list(list<str>{"build/std_mimetypes.types"}), false);  SNK_CHECK_GC(31);
     std::pair<Optional<str>, Optional<str>> guess_type_8 = mimetypes_1->guess_type("a.bar", false);
             SNK_CHECK(31);
     py::print(guess_type_8);  SNK_CHECK_GC(31);
-    ::snk::mimetypes::init(Optional<list<str>>{py::nothing});  SNK_CHECK(32);
+    ::snk::mimetypes::init(nullptr);  SNK_CHECK(32);
     // L33: print(mimetypes.inited, ".py" in mimetypes.types_map, mimetypes.encodings_map[".gz"],
     //         mimetypes.suffix_map[".tgz"],
     //            mimetypes.common_types[".pic"], len(mimetypes.knownfiles))

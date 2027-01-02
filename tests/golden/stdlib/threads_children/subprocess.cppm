@@ -535,7 +535,7 @@ constexpr std::int64_t ENV_ = 16;
 
 export namespace snk::subprocess {
 
-// L85: class SubprocessError(Exception):
+// L86: class SubprocessError(Exception):
 struct SubprocessError : Exception {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -543,7 +543,7 @@ struct SubprocessError : Exception {
     void trace_fields(py::Tracer&) const;
 };
 
-// L122: class TimeoutExpired(SubprocessError):
+// L125: class TimeoutExpired(SubprocessError):
 // This exception is raised when the timeout expires while waiting for a
 // child process.
 //
@@ -553,23 +553,25 @@ struct TimeoutExpired : SubprocessError {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     SNK_FIELD(std::variant<list<str>, str>) cmd{};
+    SNK_FIELD(Any) _given_cmd{};
+    str _shown{};
     double timeout{};
     SNK_FIELD(std::variant<double, Int>) _given_timeout{};
     SNK_FIELD(std::variant<bytes, str, std::monostate>) output{};
     SNK_FIELD(std::variant<bytes, str, std::monostate>) stderr_{};
 
-    // L130: def __init__(self, cmd: _Command, timeout: int | float, output: _Output = None, stderr:
+    // L133: def __init__(self, cmd: _Command, timeout: int | float, output: _Output = None, stderr:
     //         _Output = None) -> None:
-    SNK_SMALL void init_(std::variant<list<str>, str> cmd, std::variant<double, Int> timeout,
+    void init_(std::variant<list<str>, str> cmd, std::variant<double, Int> timeout,
             std::variant<bytes, str, std::monostate> output =
             std::variant<bytes, str, std::monostate>{std::in_place_index<2>},
             std::variant<bytes, str, std::monostate> stderr_ =
             std::variant<bytes, str, std::monostate>{std::in_place_index<2>});
 
-    // L138: def __str__(self) -> str:
+    // L143: def __str__(self) -> str:
     SNK_SMALL str str_();
 
-    // L142: def stdout(self) -> _Output:
+    // L147: def stdout(self) -> _Output:
     SNK_SMALL std::variant<bytes, str, std::monostate> stdout_();
 
     void trace_fields(py::Tracer& t) const;
@@ -579,7 +581,7 @@ struct TimeoutExpired : SubprocessError {
 
 namespace snk::subprocess {
 
-// L283: class _Pipes:
+// L288: class _Pipes:
 // The descriptors of a child's three files: the child's ends, and the parent's, which are -1
 //         without
 // a pipe, as the child's are where it has the parent's own file.
@@ -595,32 +597,32 @@ struct Pipes_ : Object {
     Int devnull{};
     list<Int> pipes = py::unfilled<list<Int>>();
 
-    // L287: def __init__(self) -> None:
+    // L292: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    // L297: def take_input(self) -> io.FileIO:
+    // L302: def take_input(self) -> io.FileIO:
     // The parent's end of the child's input as a file, which closes it from here on.
     SNK_SMALL ::snk::io::FileIO* take_input();
 
-    // L303: def take_output(self) -> io.FileIO:
+    // L308: def take_output(self) -> io.FileIO:
     SNK_SMALL ::snk::io::FileIO* take_output();
 
-    // L308: def take_errors(self) -> io.FileIO:
+    // L313: def take_errors(self) -> io.FileIO:
     SNK_SMALL ::snk::io::FileIO* take_errors();
 
-    // L313: def null(self) -> int:
+    // L318: def null(self) -> int:
     SNK_SMALL Int null();
 
-    // L318: def open(self, stdin: _File, stdout: _File, stderr: _File) -> None:
+    // L323: def open(self, stdin: _File, stdout: _File, stderr: _File) -> None:
     void open(std::variant<::snk::io::IOBase*, Int, std::monostate> stdin_,
             std::variant<::snk::io::IOBase*, Int, std::monostate> stdout_,
             std::variant<::snk::io::IOBase*, Int, std::monostate> stderr_);
 
-    // L358: def close_childs(self) -> None:
+    // L363: def close_childs(self) -> None:
     // The child has its ends: the parent's copies of them.
     void close_childs();
 
-    // L368: def close(self) -> None:
+    // L373: def close(self) -> None:
     // There is no child: every end that no file has.
     void close();
 
@@ -631,7 +633,7 @@ struct Pipes_ : Object {
 
 export namespace snk::subprocess {
 
-// L401: class Popen[T]:
+// L406: class Popen[T]:
 // Execute a child program in a new process.
 //
 // For a complete description of the arguments see the Python documentation.
@@ -701,10 +703,10 @@ struct Popen : Object {
     virtual void snk_h_vtable_() const {}  
             // (the header after the vtable pointer, in the classes below as here)
 
-    // L451: def __init__(self, args: _Command, encoding: str, errors: str) -> None:
+    // L456: def __init__(self, args: _Command, encoding: str, errors: str) -> None:
     void init_(std::variant<list<str>, str> args, str encoding, str errors);
 
-    // L470: def _execute(self, args: _Command, executable: StrPath | None, close_fds: bool, shell:
+    // L475: def _execute(self, args: _Command, executable: StrPath | None, close_fds: bool, shell:
     //         bool, cwd: StrPath | None, env: dict[str, str] | None, restore_signals: bool,
     //         start_new_session: bool, pass_fds: list[int], umask: int, process_group: int, pipes:
     //         _Pipes) -> None:
@@ -715,70 +717,70 @@ struct Popen : Object {
             Optional<dict<str, str>> env, bool restore_signals, bool start_new_session,
             list<Int> pass_fds, Int umask, Int process_group, Pipes_* pipes);
 
-    // L515: def _failed(self, pipes: _Pipes) -> None:
+    // L520: def _failed(self, pipes: _Pipes) -> None:
     // No child: what was opened for it closed.
     void _failed(Pipes_* pipes);
 
-    // L525: def __repr__(self) -> str:
+    // L530: def __repr__(self) -> str:
     SNK_SMALL str repr_();
 
-    // L533: def poll(self) -> int | None:
+    // L538: def poll(self) -> int | None:
     // Check if child process has terminated. Set and return returncode
     // attribute.
     SNK_SMALL Optional<Int> poll();
 
-    // L542: def _wait(self, timeout: int | float | None) -> int:
+    // L547: def _wait(self, timeout: int | float | None) -> int:
     Int _wait(std::variant<double, Int, std::monostate> timeout);
 
-    // L557: def _wait_politely(self, timeout: int | float | None) -> None:
+    // L562: def _wait_politely(self, timeout: int | float | None) -> None:
     // After a first ^C: the child, which most likely got it as well, has a moment to end.
     void _wait_politely(std::variant<double, Int, std::monostate> timeout);
 
-    // L566: def wait(self, timeout: int | float | None = None) -> int:
+    // L571: def wait(self, timeout: int | float | None = None) -> int:
     // Wait for child process to terminate; returns self.returncode.
     Int wait(std::variant<double, Int, std::monostate> timeout =
             std::variant<double, snakehead::Int, std::monostate>{std::in_place_index<2>});
 
-    // L575: def send_signal(self, sig: int) -> None:
+    // L580: def send_signal(self, sig: int) -> None:
     // Send a signal to the process.
     void send_signal(Int sig);
 
-    // L582: def terminate(self) -> None:
+    // L587: def terminate(self) -> None:
     // Terminate the process with SIGTERM
     SNK_SMALL void terminate();
 
-    // L587: def kill(self) -> None:
+    // L592: def kill(self) -> None:
     // Kill the process with SIGKILL
     SNK_SMALL void kill();
 
-    // L592: def _leave(self, interrupted: bool) -> None:
+    // L597: def _leave(self, interrupted: bool) -> None:
     // __exit__()'s: the files closed, the child waited for.
     void snk_u_Zuleave(bool interrupted);
 
-    // L612: def _simple(self, input_given: bool, timeout: int | float | None) -> bool:
+    // L617: def _simple(self, input_given: bool, timeout: int | float | None) -> bool:
     // Whether one file at most is a pipe, and nothing else has to be watched.
     bool _simple(bool input_given, std::variant<double, Int, std::monostate> timeout);
 
-    // L619: def _close_in(self) -> None:
+    // L624: def _close_in(self) -> None:
     void _close_in();
 
-    // L626: def _exchange(self, data: bytes, timeout: int | float | None) -> None:
+    // L631: def _exchange(self, data: bytes, timeout: int | float | None) -> None:
     // data to the child's input, its output and errors to _outs and _errs, all at once, and its
     //         end.
     void _exchange(bytes data, std::variant<double, Int, std::monostate> timeout);
 
-    // L641: def _all_at_once(self, data: bytes, timeout: int | float | None, endtime: float) ->
+    // L646: def _all_at_once(self, data: bytes, timeout: int | float | None, endtime: float) ->
     //         None:
     void _all_at_once(bytes data, std::variant<double, Int, std::monostate> timeout,
             double endtime);
 
-    // L697: def _expired(self, timeout: int | float) -> TimeoutExpired:
+    // L702: def _expired(self, timeout: int | float) -> TimeoutExpired:
     SNK_SMALL TimeoutExpired* _expired(std::variant<double, Int> timeout);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L451: def __init__(self, args: _Command, encoding: str, errors: str) -> None:
+// L456: def __init__(self, args: _Command, encoding: str, errors: str) -> None:
 template <class T> void Popen<T>::init_(std::variant<list<str>, str> args, str encoding, str errors)
 {
     SNK_LIB_FRAME(void);
@@ -789,9 +791,9 @@ template <class T> void Popen<T>::init_(std::variant<list<str>, str> args, str e
     py::store(this, this->encoding, py::stored<str>(this, encoding));
     py::store(this, this->errors, py::stored<str>(this, errors));
     py::store(this->_sigint_wait_secs, 0.25);  SNK_ROOTS_IN(py::ctx(), this);
-    // L459: self._record = ffi.gc(lib.file_new(-1, 0, 0), lib.file_free)
+    // L464: self._record = ffi.gc(lib.file_new(-1, 0, 0), lib.file_free)
     py::ffi::CData* file_new_1 = py::host_call_allocating(ffi_fn_snakehead_system_file_new_,
-            Int(-1), Int(0), Int(0));  SNK_CHECK(459);
+            Int(-1), Int(0), Int(0));  SNK_CHECK(464);
     py::store(this, this->_record,
             py::ffi::Destructor{&ffi_fn_snakehead_system_file_free_}(file_new_1));
     py::store(this, this->_in, nullptr);
@@ -804,7 +806,7 @@ template <class T> void Popen<T>::init_(std::variant<list<str>, str> args, str e
     py::store(this, this->_errs, py::stored<list<bytes>>(this, list<bytes>::to_fill()));
 }
 
-// L470: def _execute(self, args: _Command, executable: StrPath | None, close_fds: bool, shell:
+// L475: def _execute(self, args: _Command, executable: StrPath | None, close_fds: bool, shell:
 //         bool, cwd: StrPath | None, env: dict[str, str] | None, restore_signals: bool,
 //         start_new_session: bool, pass_fds: list[int], umask: int, process_group: int, pipes:
 //         _Pipes) -> None:
@@ -835,14 +837,14 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
     if (shell) {
         argv = list<str>{"/bin/sh", "-c"} + argv;  SNK_KEEP(argv);
         if (program != none) {
-            SNK_REQUIRE(argv.put(0, *program), 478);
+            SNK_REQUIRE(argv.put(0, *program), 483);
         }
     }
-    // L479: name = argv[0] if program is None else program
+    // L484: name = argv[0] if program is None else program
     str value_1;
     if (program == none) {
         str item_1{};
-        SNK_REQUIRE(argv.item(0, item_1), 479);
+        SNK_REQUIRE(argv.item(0, item_1), 484);
         value_1 = item_1;
     } else {
         value_1 = *program;
@@ -852,50 +854,50 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
     list<bytes> given = list<bytes>::to_fill();  SNK_KEEP(given);
     if (env != none) {
         how = how | Int(ENV_);  SNK_KEEP(how);
-        // L484: for k, v in env.items():
+        // L489: for k, v in env.items():
         {
             auto held = (*env).items();  SNK_KEEP(held);
             for (auto held_2 : held) {  SNK_KEEP(held_2);
                 auto& [k, v] = held_2;
                 if (k.contains("=")) {
-                    // L486: raise ValueError("illegal environment variable name")
+                    // L491: raise ValueError("illegal environment variable name")
                     SNK_RAISE(py::exception_with<ValueError>(
-                            py::box(str("illegal environment variable name"))), 486);
+                            py::box(str("illegal environment variable name"))), 491);
                 }
-                // L487: given.append(encode_path(k) + b"=" + encode_path(v))
-                bytes encode_path_1 = ::snk::snakehead_files::encode_path(k);  SNK_CHECK(487);
+                // L492: given.append(encode_path(k) + b"=" + encode_path(v))
+                bytes encode_path_1 = ::snk::snakehead_files::encode_path(k);  SNK_CHECK(492);
                 bytes tmp_1 = encode_path_1 + py::bytes_literal<"=">();  SNK_KEEP(tmp_1);
-                bytes encode_path_2 = ::snk::snakehead_files::encode_path(v);  SNK_CHECK(487);
+                bytes encode_path_2 = ::snk::snakehead_files::encode_path(v);  SNK_CHECK(492);
                 given.append(tmp_1 + encode_path_2);  SNK_DROP(tmp_1);
             }
         }
-                SNK_CHECK(484);
+                SNK_CHECK(489);
     }
     list<bytes> programs = py::unset<list<bytes>>();
-    // L488: if os.path.dirname(name):
+    // L493: if os.path.dirname(name):
     //           programs = [encode_path(name)]
     //       else:
     //           programs = [encode_path(os.path.join(d, name)) for d in _exec_path(env)]
     str dirname_1 = ::snk::os::path::dirname(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, name});
-            SNK_CHECK(488);
+            SNK_CHECK(493);
     if (py::len(dirname_1) != 0) {
-        // L489: programs = [encode_path(name)]
-        bytes encode_path_3 = ::snk::snakehead_files::encode_path(name);  SNK_CHECK(489);
+        // L494: programs = [encode_path(name)]
+        bytes encode_path_3 = ::snk::snakehead_files::encode_path(name);  SNK_CHECK(494);
         programs = list<bytes>{encode_path_3};  SNK_KEEP(programs);
     } else {
         list<bytes> comp = list<bytes>::to_fill();  SNK_KEEP(comp);
-        // L491: [encode_path(os.path.join(d, name)) for d in _exec_path(env)]
+        // L496: [encode_path(os.path.join(d, name)) for d in _exec_path(env)]
         list<str> _exec_path_1 = subprocess::_exec_path(env);
-                SNK_KEEP(_exec_path_1); SNK_CHECK(491);
+                SNK_KEEP(_exec_path_1); SNK_CHECK(496);
         for (str d : _exec_path_1) {  SNK_KEEP(d);
-            // L491: [encode_path(os.path.join(d, name)) for d in _exec_path(env)]
+            // L496: [encode_path(os.path.join(d, name)) for d in _exec_path(env)]
             bytes encode_path_4 = ::snk::snakehead_files::encode_path(
                     ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, str>{
                     std::in_place_index<1>, d},
                     tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
                     std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                    name}}));  SNK_CHECK(491);
+                    name}}));  SNK_CHECK(496);
             comp.append(encode_path_4);
         }
                 SNK_DROP(_exec_path_1);
@@ -910,7 +912,7 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
                 py::union_cast<std::variant<::snk::snakehead_files::PathLike*, str>>(cwd));
                 SNK_KEEP(where);
         directory = ::snk::snakehead_files::encode_path(where);
-                SNK_KEEP(directory); SNK_CHECK(497);
+                SNK_KEEP(directory); SNK_CHECK(502);
     }
     if (close_fds || py::len(pass_fds) != 0) {
         how = how | Int(CLOSE_);  SNK_KEEP(how);
@@ -921,21 +923,21 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
     if (start_new_session) {
         how = how | Int(SESSION_);  SNK_KEEP(how);
     }
-    // L504: kept = " ".join(str(fd) for fd in sorted(set(pass_fds))).encode()
+    // L509: kept = " ".join(str(fd) for fd in sorted(set(pass_fds))).encode()
     list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     py::ListNote comp_own_1 = comp_2.look();
-    set<Int> tmp_2 = py::set_of(pass_fds);  SNK_KEEP(tmp_2); SNK_CHECK(504);
+    set<Int> tmp_2 = py::set_of(pass_fds);  SNK_KEEP(tmp_2); SNK_CHECK(509);
     {
         auto held_3 = tmp_2.sorted();  SNK_KEEP(held_3);
         for (Int fd : held_3) {
-            str tmp_3 = py::to_str(fd);  SNK_CHECK(504);
+            str tmp_3 = py::to_str(fd);  SNK_CHECK(509);
             comp_2.append(tmp_3, py::Asked{comp_own_1});
         }
     }
             SNK_DROP(tmp_2);
     bytes kept = py::encode_utf8(str(" ").join(comp_2));
-            SNK_KEEP(kept); SNK_DROP(comp_2); SNK_CHECK(504);
-    // L505: r = lib.child_start(self._record, _joined([encode_path(a) for a in argv]), len(argv),
+            SNK_KEEP(kept); SNK_DROP(comp_2); SNK_CHECK(509);
+    // L510: r = lib.child_start(self._record, _joined([encode_path(a) for a in argv]), len(argv),
     //         _joined(programs), len(programs),
     //                           _joined(given), len(given), directory, pipes.p2cread,
     //         pipes.c2pwrite, pipes.errwrite, kept, len(set(pass_fds)),
@@ -943,16 +945,16 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
     py::ffi::CData* a0 = py::load(this->_record);  SNK_KEEP(a0);
     list<bytes> comp_3 = list<bytes>::with_room(py::room_of(argv));  SNK_KEEP(comp_3);
     for (str a : argv) {
-        bytes encode_path_5 = ::snk::snakehead_files::encode_path(a);  SNK_CHECK(505);
+        bytes encode_path_5 = ::snk::snakehead_files::encode_path(a);  SNK_CHECK(510);
         comp_3.append(encode_path_5);
     }
-    bytes _joined_1 = subprocess::_joined(comp_3);  SNK_DROP(comp_3); SNK_CHECK(505);
+    bytes _joined_1 = subprocess::_joined(comp_3);  SNK_DROP(comp_3); SNK_CHECK(510);
     py::ffi::CData* a1 = py::ffi::of_bytes(_joined_1);  SNK_KEEP(a1);
     Int a2 = py::len(argv);  SNK_KEEP(a2); SNK_DROP(argv);
-    bytes _joined_2 = subprocess::_joined(programs);  SNK_CHECK(505);
+    bytes _joined_2 = subprocess::_joined(programs);  SNK_CHECK(510);
     py::ffi::CData* a3 = py::ffi::of_bytes(_joined_2);  SNK_KEEP(a3);
     Int a4 = py::len(programs);  SNK_KEEP(a4); SNK_DROP(programs);
-    bytes _joined_3 = subprocess::_joined(given);  SNK_KEEP(_joined_3); SNK_CHECK(506);
+    bytes _joined_3 = subprocess::_joined(given);  SNK_KEEP(_joined_3); SNK_CHECK(511);
     py::ffi::CData* a5 = py::ffi::of_bytes(
             py::line_arg(_joined_3));  SNK_KEEP(a5); SNK_DROP(_joined_3);
     Int a6 = py::len(given);  SNK_KEEP(a6); SNK_DROP(given);
@@ -964,30 +966,30 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
     Int a10 =
             py::load(pipes->errwrite);  SNK_KEEP(a10); SNK_DROP(pipes);
     py::ffi::CData* a11 = py::ffi::of_bytes(kept);  SNK_KEEP(a11); SNK_DROP(kept);
-    set<Int> tmp_4 = py::set_of(pass_fds);  SNK_DROP(pass_fds); SNK_CHECK(506);
+    set<Int> tmp_4 = py::set_of(pass_fds);  SNK_DROP(pass_fds); SNK_CHECK(511);
     Int a12 = py::len(
             py::line_arg(tmp_4));  SNK_KEEP(a12);
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_child_start_, a0, a1, a2, a3,
             a4, a5, a6, a7, a8, a9, a10, a11, a12, how, umask, process_group));
-            SNK_KEEP(r); SNK_DROP(a0, a1, a11, a3, a5, a7, process_group, umask); SNK_CHECK(505);
+            SNK_KEEP(r); SNK_DROP(a0, a1, a11, a3, a5, a7, process_group, umask); SNK_CHECK(510);
     if (r < 0) {
         Int step = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_child_step_));
-                SNK_KEEP(step); SNK_CHECK(509);
+                SNK_KEEP(step); SNK_CHECK(514);
         if (step == 0) {
-            // L511: raise os_error(r)
-            OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(511);
-            SNK_RAISE(os_error_1, 511);
+            // L516: raise os_error(r)
+            OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(516);
+            SNK_RAISE(os_error_1, 516);
         }
-        // L512: raise path_error(r, where if step == 1 else name)
+        // L517: raise path_error(r, where if step == 1 else name)
         OSError* path_error_1 = ::snk::snakehead_files::path_error(r, step == 1 ? where : name);
-                SNK_CHECK(512);
-        SNK_RAISE(path_error_1, 512);
+                SNK_CHECK(517);
+        SNK_RAISE(path_error_1, 517);
     }
     py::store(this, this->pid, py::stored<Int>(this, r));
 }
 
-// L515: def _failed(self, pipes: _Pipes) -> None:
+// L520: def _failed(self, pipes: _Pipes) -> None:
 // No child: what was opened for it closed.
 template <class T> void Popen<T>::_failed(Pipes_* pipes)
 {
@@ -1000,24 +1002,24 @@ template <class T> void Popen<T>::_failed(Pipes_* pipes)
         for (::snk::io::IOBase* f : held) {  SNK_KEEP(f);
             if (f != none) {
                 SNK_TRY {
-                    f->close();  SNK_CHECK(520);
+                    f->close();  SNK_CHECK(525);
                 } SNK_EXCEPT(OSError) {
                 } SNK_END_TRY
             }
         }
     }
-    pipes->close();  SNK_CHECK(523);
+    pipes->close();  SNK_CHECK(528);
 }
 
-// L525: def __repr__(self) -> str:
+// L530: def __repr__(self) -> str:
 template <class T> SNK_SMALL str Popen<T>::repr_()
 {
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, (str) tmp_1);
-    // L526: shown = f"<Popen: returncode: {self.returncode} args: {self.args!r}>"
+    // L531: shown = f"<Popen: returncode: {self.returncode} args: {self.args!r}>"
     str tmp_1 = str(subprocess::union_text_(py::load(this->returncode)));
-            SNK_KEEP(tmp_1); SNK_CHECK(526);
+            SNK_KEEP(tmp_1); SNK_CHECK(531);
     str shown = py::format("<Popen: returncode: ", tmp_1, " args: ",
             str(subprocess::union_repr_(py::load(this->args))), ">");
     if (py::len(shown) > 80) {
@@ -1026,7 +1028,7 @@ template <class T> SNK_SMALL str Popen<T>::repr_()
     return shown;
 }
 
-// L533: def poll(self) -> int | None:
+// L538: def poll(self) -> int | None:
 // Check if child process has terminated. Set and return returncode
 // attribute.
 template <class T> SNK_SMALL Optional<Int> Popen<T>::poll()
@@ -1036,7 +1038,7 @@ template <class T> SNK_SMALL Optional<Int> Popen<T>::poll()
     if (py::load(this->returncode) == none) {
         Int code = py::ffi::int_result(
                 py::host_call(ffi_fn_snakehead_system_child_poll_, py::load(this->_record)));
-                SNK_CHECK(537);
+                SNK_CHECK(542);
         if (code != RUNS_) {
             py::store(this, this->returncode,
                     py::stored<Optional<Int>>(this, Optional<Int>{py::some, code}));
@@ -1045,24 +1047,24 @@ template <class T> SNK_SMALL Optional<Int> Popen<T>::poll()
     return py::load(this->returncode);
 }
 
-// L542: def _wait(self, timeout: int | float | None) -> int:
+// L547: def _wait(self, timeout: int | float | None) -> int:
 template <class T> Int Popen<T>::_wait(std::variant<double, Int, std::monostate> timeout)
 {
     SNK_LIB_FRAME(Int);
 
-    // L543: endtime = 0.0 if timeout is None else _time() + _float(timeout)
+    // L548: endtime = 0.0 if timeout is None else _time() + _float(timeout)
     double value_1;  SNK_ROOTS_IN(py::ctx(), this, timeout, (Int) ms);
     if (timeout == none) {
         value_1 = 0.0;
     } else {
         double tmp_1 = py::time::perf_counter();
         double _float_1 = subprocess::_float(py::union_cast<std::variant<double, Int>>(timeout));
-                SNK_CHECK(543);
+                SNK_CHECK(548);
         value_1 = tmp_1 + _float_1;
     }
     double endtime = value_1;
     while (true) {
-        Optional<Int> code = poll();  SNK_CHECK(545);
+        Optional<Int> code = poll();  SNK_CHECK(550);
         if (code != none) {
             return *code;
         }
@@ -1070,38 +1072,38 @@ template <class T> Int Popen<T>::_wait(std::variant<double, Int, std::monostate>
         if (timeout != none) {
             double left = endtime - py::time::perf_counter();
             if (left <= 0) {
-                // L552: raise TimeoutExpired(self.args, timeout)
+                // L557: raise TimeoutExpired(self.args, timeout)
                 TimeoutExpired* timeoutexpired_1 =
                         py::init_rooted(py::make<TimeoutExpired>(), py::load(this->args),
                         py::union_cast<std::variant<double, Int>>(timeout),
                         std::variant<bytes, str, std::monostate>{std::in_place_index<2>},
                         std::variant<bytes, str, std::monostate>{std::in_place_index<2>});
-                        SNK_CHECK(552);
-                SNK_RAISE(timeoutexpired_1, 552);
+                        SNK_CHECK(557);
+                SNK_RAISE(timeoutexpired_1, 557);
             }
-            // L553: ms = int(left * 1000) + 1
-            Int tmp_2 = py::to_int(left * 1000.0);  SNK_CHECK(553);
+            // L558: ms = int(left * 1000) + 1
+            Int tmp_2 = py::to_int(left * 1000.0);  SNK_CHECK(558);
             ms = tmp_2 + 1;  SNK_KEEP(ms);
         }
-        // L554: if lib.child_sleep(self._record, ms) == EINTR:
+        // L559: if lib.child_sleep(self._record, ms) == EINTR:
         //           check_signals()
         Int child_sleep_1 = py::ffi::int_result(
                 py::host_call(ffi_fn_snakehead_system_child_sleep_, py::load(this->_record), ms));
-                SNK_CHECK(554);
+                SNK_CHECK(559);
         if (child_sleep_1 == ::snk::snakehead_files::EINTR_) {
-            py::check_signals();  SNK_CHECK(555);
+            py::check_signals();  SNK_CHECK(560);
         }
     }
     py::unreachable();
 }
 
-// L557: def _wait_politely(self, timeout: int | float | None) -> None:
+// L562: def _wait_politely(self, timeout: int | float | None) -> None:
 // After a first ^C: the child, which most likely got it as well, has a moment to end.
 template <class T> void Popen<T>::_wait_politely(std::variant<double, Int, std::monostate> timeout)
 {
     SNK_LIB_FRAME(void);
 
-    // L559: moment = self._sigint_wait_secs if timeout is None else min(self._sigint_wait_secs,
+    // L564: moment = self._sigint_wait_secs if timeout is None else min(self._sigint_wait_secs,
     //         _float(timeout))
     double value_1;  SNK_ROOTS_IN(py::ctx(), this, timeout);
     if (timeout == none) {
@@ -1109,7 +1111,7 @@ template <class T> void Popen<T>::_wait_politely(std::variant<double, Int, std::
     } else {
         double snk_u = py::load(this->_sigint_wait_secs);
         double _float_1 = subprocess::_float(py::union_cast<std::variant<double, Int>>(timeout));
-                SNK_CHECK(559);
+                SNK_CHECK(564);
         value_1 = py::min_of<double>(snk_u, _float_1);
     }
             SNK_DROP(timeout);
@@ -1117,86 +1119,86 @@ template <class T> void Popen<T>::_wait_politely(std::variant<double, Int, std::
     py::store(this->_sigint_wait_secs, 0.0);
     SNK_TRY {
         _wait(std::variant<double, Int, std::monostate>{std::in_place_index<0>, moment});
-                SNK_CHECK(562);
+                SNK_CHECK(567);
     } SNK_EXCEPT(TimeoutExpired) {
     } SNK_END_TRY
 }
 
-// L566: def wait(self, timeout: int | float | None = None) -> int:
+// L571: def wait(self, timeout: int | float | None = None) -> int:
 // Wait for child process to terminate; returns self.returncode.
 template <class T> Int Popen<T>::wait(std::variant<double, Int, std::monostate> timeout)
 {
     SNK_LIB_FRAME(Int);
 
     Int result = 0;
-    // L568: endtime = 0.0 if timeout is None else _time() + _float(timeout)
+    // L573: endtime = 0.0 if timeout is None else _time() + _float(timeout)
     double value_1;  SNK_ROOTS_IN(py::ctx(), this, timeout, result);
     if (timeout == none) {
         value_1 = 0.0;
     } else {
         double tmp_1 = py::time::perf_counter();
         double _float_1 = subprocess::_float(py::union_cast<std::variant<double, Int>>(timeout));
-                SNK_CHECK(568);
+                SNK_CHECK(573);
         value_1 = tmp_1 + _float_1;
     }
     double endtime = value_1;
     SNK_TRY {
-        // L570: return self._wait(timeout)
-        Int _wait_1 = _wait(timeout);  SNK_CHECK(570);
+        // L575: return self._wait(timeout)
+        Int _wait_1 = _wait(timeout);  SNK_CHECK(575);
         result = _wait_1;  SNK_KEEP(result);
     } SNK_EXCEPT(KeyboardInterrupt) {
         _wait_politely(timeout == none
                 ? std::variant<double, Int, std::monostate>{std::in_place_index<2>}
                 : std::variant<double, Int, std::monostate>{std::in_place_index<0>,
-                endtime - py::time::perf_counter()});  SNK_CHECK(572);
-        // L573: raise
-        SNK_REQUIRE(py::reraise(), 573);  SNK_PASS();
+                endtime - py::time::perf_counter()});  SNK_CHECK(577);
+        // L578: raise
+        SNK_REQUIRE(py::reraise(), 578);  SNK_PASS();
     } SNK_END_TRY
     return result;
 }
 
-// L575: def send_signal(self, sig: int) -> None:
+// L580: def send_signal(self, sig: int) -> None:
 // Send a signal to the process.
 template <class T> void Popen<T>::send_signal(Int sig)
 {
     SNK_LIB_FRAME(void);
 
-    // L577: if self.poll() is None:
+    // L582: if self.poll() is None:
     //           r = lib.child_signal(self._record, sig)
     //           if r < 0:
     //               raise os_error(r)
-    Optional<Int> poll_1 = poll();  SNK_CHECK(577);
+    Optional<Int> poll_1 = poll();  SNK_CHECK(582);
     if (poll_1 == none) {  SNK_ROOTS_IN(py::ctx(), this, sig);
         Int r =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_child_signal_,
-                py::load(this->_record), sig));  SNK_DROP(sig); SNK_CHECK(578);
+                py::load(this->_record), sig));  SNK_DROP(sig); SNK_CHECK(583);
         if (r < 0) {
-            // L580: raise os_error(r)
-            OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(580);
-            SNK_RAISE(os_error_1, 580);
+            // L585: raise os_error(r)
+            OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(585);
+            SNK_RAISE(os_error_1, 585);
         }
     }
 }
 
-// L582: def terminate(self) -> None:
+// L587: def terminate(self) -> None:
 // Terminate the process with SIGTERM
 template <class T> SNK_SMALL void Popen<T>::terminate()
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
-    send_signal(15);  SNK_CHECK(585);
+    send_signal(15);  SNK_CHECK(590);
 }
 
-// L587: def kill(self) -> None:
+// L592: def kill(self) -> None:
 // Kill the process with SIGKILL
 template <class T> SNK_SMALL void Popen<T>::kill()
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
-    send_signal(9);  SNK_CHECK(590);
+    send_signal(9);  SNK_CHECK(595);
 }
 
-// L592: def _leave(self, interrupted: bool) -> None:
+// L597: def _leave(self, interrupted: bool) -> None:
 // __exit__()'s: the files closed, the child waited for.
 template <class T> void Popen<T>::snk_u_Zuleave(bool interrupted)
 {
@@ -1205,38 +1207,38 @@ template <class T> void Popen<T>::snk_u_Zuleave(bool interrupted)
             (::snk::io::IOBase*) value_3);
 
     if (py::load(this->_out) != none) {
-        // L595: self._out.close()
+        // L600: self._out.close()
         ::snk::io::IOBase* value_1 = py::load(this->_out);  SNK_KEEP(value_1);
-        SNK_REQUIRE(py::not_none_attr_ok(value_1, "close"), 595);
-        py::not_none(value_1)->close();  SNK_DROP(value_1); SNK_CHECK(595);
+        SNK_REQUIRE(py::not_none_attr_ok(value_1, "close"), 600);
+        py::not_none(value_1)->close();  SNK_DROP(value_1); SNK_CHECK(600);
     }
     if (py::load(this->_err) != none) {
-        // L597: self._err.close()
+        // L602: self._err.close()
         ::snk::io::IOBase* value_2 = py::load(this->_err);  SNK_KEEP(value_2);
-        SNK_REQUIRE(py::not_none_attr_ok(value_2, "close"), 597);
-        py::not_none(value_2)->close();  SNK_DROP(value_2); SNK_CHECK(597);
+        SNK_REQUIRE(py::not_none_attr_ok(value_2, "close"), 602);
+        py::not_none(value_2)->close();  SNK_DROP(value_2); SNK_CHECK(602);
     }
     SNK_TRY {
         if (py::load(this->_in) != none) {
-            // L600: self._in.close()
+            // L605: self._in.close()
             ::snk::io::IOBase* value_3 = py::load(this->_in);  SNK_KEEP(value_3);
-            SNK_REQUIRE(py::not_none_attr_ok(value_3, "close"), 600);
-            py::not_none(value_3)->close();  SNK_CHECK(600);
+            SNK_REQUIRE(py::not_none_attr_ok(value_3, "close"), 605);
+            py::not_none(value_3)->close();  SNK_CHECK(605);
         }
     } SNK_FINALLY {
         if (interrupted) {
             if (py::load(this->_sigint_wait_secs) > 0) {
                 _wait_politely(std::variant<double, Int, std::monostate>{std::in_place_index<2>});
-                        SNK_CHECK(605);
+                        SNK_CHECK(610);
             }
         } else {
             wait(std::variant<double, Int, std::monostate>{std::in_place_index<2>});
-                    SNK_CHECK(608);
+                    SNK_CHECK(613);
         }
     } SNK_END_TRY
 }
 
-// L612: def _simple(self, input_given: bool, timeout: int | float | None) -> bool:
+// L617: def _simple(self, input_given: bool, timeout: int | float | None) -> bool:
 // Whether one file at most is a pipe, and nothing else has to be watched.
 template <class T> bool Popen<T>::_simple(bool input_given,
         std::variant<double, Int, std::monostate> timeout)
@@ -1244,78 +1246,78 @@ template <class T> bool Popen<T>::_simple(bool input_given,
     SNK_LIB_FRAME(bool);
 
     if (py::load(this->_communication_started) && input_given) {
-        // L615: raise ValueError("Cannot send input after starting communication")
+        // L620: raise ValueError("Cannot send input after starting communication")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("Cannot send input after starting communication"))), 615);
+                py::box(str("Cannot send input after starting communication"))), 620);
     }
     std::int64_t pipes = Int(py::load(this->_in) != none).value() +
             Int(py::load(this->_out) != none).value() + Int(py::load(this->_err) != none).value();
     return timeout == none && !py::load(this->_communication_started) && pipes <= 1;
 }
 
-// L619: def _close_in(self) -> None:
+// L624: def _close_in(self) -> None:
 template <class T> void Popen<T>::_close_in()
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), (::snk::io::IOBase*) value_1);
 
     SNK_TRY {
         if (py::load(this->_in) != none) {
-            // L622: self._in.close()
+            // L627: self._in.close()
             ::snk::io::IOBase* value_1 = py::load(this->_in);  SNK_KEEP(value_1);
-            SNK_REQUIRE(py::not_none_attr_ok(value_1, "close"), 622);
-            py::not_none(value_1)->close();  SNK_CHECK(622);
+            SNK_REQUIRE(py::not_none_attr_ok(value_1, "close"), 627);
+            py::not_none(value_1)->close();  SNK_CHECK(627);
         }
     } SNK_EXCEPT(BrokenPipeError) {
     } SNK_END_TRY
 }
 
-// L626: def _exchange(self, data: bytes, timeout: int | float | None) -> None:
+// L631: def _exchange(self, data: bytes, timeout: int | float | None) -> None:
 // data to the child's input, its output and errors to _outs and _errs, all at once, and its end.
 template <class T> void Popen<T>::_exchange(bytes data,
         std::variant<double, Int, std::monostate> timeout)
 {
     SNK_LIB_FRAME(void);
 
-    // L628: endtime = 0.0 if timeout is None else _time() + _float(timeout)
+    // L633: endtime = 0.0 if timeout is None else _time() + _float(timeout)
     double value_1;  SNK_ROOTS_IN(py::ctx(), this, data, timeout);
     if (timeout == none) {
         value_1 = 0.0;
     } else {
         double tmp_1 = py::time::perf_counter();
         double _float_1 = subprocess::_float(py::union_cast<std::variant<double, Int>>(timeout));
-                SNK_CHECK(628);
+                SNK_CHECK(633);
         value_1 = tmp_1 + _float_1;
     }
     double endtime = value_1;
     SNK_TRY {
-        _all_at_once(data, timeout, endtime);  SNK_CHECK(630);
+        _all_at_once(data, timeout, endtime);  SNK_CHECK(635);
     } SNK_EXCEPT(KeyboardInterrupt) {
         _wait_politely(timeout == none
                 ? std::variant<double, Int, std::monostate>{std::in_place_index<2>}
                 : std::variant<double, Int, std::monostate>{std::in_place_index<0>,
-                endtime - py::time::perf_counter()});  SNK_CHECK(632);
-        // L633: raise
-        SNK_REQUIRE(py::reraise(), 633);  SNK_PASS();
+                endtime - py::time::perf_counter()});  SNK_CHECK(637);
+        // L638: raise
+        SNK_REQUIRE(py::reraise(), 638);  SNK_PASS();
     } SNK_FINALLY {
         py::store(this->_communication_started, true);
     } SNK_END_GUARD  SNK_DROP(data); SNK_PASS();
     SNK_TRY {
         wait(timeout == none ? std::variant<double, Int, std::monostate>{std::in_place_index<2>}
                 : std::variant<double, Int, std::monostate>{std::in_place_index<0>,
-                endtime - py::time::perf_counter()});  SNK_CHECK(637);
+                endtime - py::time::perf_counter()});  SNK_CHECK(642);
     } SNK_EXCEPT(TimeoutExpired) {
-        // L639: raise TimeoutExpired(self.args, 0.0 if timeout is None else timeout) from None
+        // L644: raise TimeoutExpired(self.args, 0.0 if timeout is None else timeout) from None
         TimeoutExpired* timeoutexpired_1 =
                 py::init_rooted(py::make<TimeoutExpired>(), py::load(this->args),
                 timeout == none ? std::variant<double, Int>{std::in_place_index<0>, 0.0}
                 : py::union_cast<std::variant<double, Int>>(timeout),
                 std::variant<bytes, str, std::monostate>{std::in_place_index<2>},
-                std::variant<bytes, str, std::monostate>{std::in_place_index<2>});  SNK_CHECK(639);
-        SNK_RAISE(py::with_cause(timeoutexpired_1, nullptr), 639);
+                std::variant<bytes, str, std::monostate>{std::in_place_index<2>});  SNK_CHECK(644);
+        SNK_RAISE(py::with_cause(timeoutexpired_1, nullptr), 644);
     } SNK_END_TRY
 }
 
-// L641: def _all_at_once(self, data: bytes, timeout: int | float | None, endtime: float) -> None:
+// L646: def _all_at_once(self, data: bytes, timeout: int | float | None, endtime: float) -> None:
 template <class T> void Popen<T>::_all_at_once(bytes data,
         std::variant<double, Int, std::monostate> timeout, double endtime)
 {
@@ -1325,7 +1327,7 @@ template <class T> void Popen<T>::_all_at_once(bytes data,
             (::snk::io::IOBase*) value_10);
 
     if (!py::load(this->_communication_started)) {
-        // L643: if self._in is not None and not self._in.closed:
+        // L648: if self._in is not None and not self._in.closed:
         //           try:
         //               self._in.flush()
         //           except BrokenPipeError:
@@ -1334,18 +1336,18 @@ template <class T> void Popen<T>::_all_at_once(bytes data,
         //               self._close_in()
         if (py::load(this->_in) != none) {
             ::snk::io::IOBase* value_1 = py::load(this->_in);
-            SNK_REQUIRE(py::not_none_attr_ok(value_1, "closed"), 643);
-            bool closed_1 = py::not_none(value_1)->closed();  SNK_CHECK(643);
+            SNK_REQUIRE(py::not_none_attr_ok(value_1, "closed"), 648);
+            bool closed_1 = py::not_none(value_1)->closed();  SNK_CHECK(648);
             if (!closed_1) {
                 SNK_TRY {
-                    // L645: self._in.flush()
+                    // L650: self._in.flush()
                     ::snk::io::IOBase* value_2 = py::load(this->_in);  SNK_KEEP(value_2);
-                    SNK_REQUIRE(py::not_none_attr_ok(value_2, "flush"), 645);
-                    py::not_none(value_2)->flush();  SNK_DROP(value_2); SNK_CHECK(645);
+                    SNK_REQUIRE(py::not_none_attr_ok(value_2, "flush"), 650);
+                    py::not_none(value_2)->flush();  SNK_DROP(value_2); SNK_CHECK(650);
                 } SNK_EXCEPT(BrokenPipeError) {
                 } SNK_END_TRY
                 if (py::len(data) == 0) {
-                    _close_in();  SNK_CHECK(649);
+                    _close_in();  SNK_CHECK(654);
                 }
             }
         }
@@ -1356,43 +1358,43 @@ template <class T> void Popen<T>::_all_at_once(bytes data,
         Int into = -1;  SNK_KEEP(into);
         Int out_ = -1;  SNK_KEEP(out_);
         Int err = -1;  SNK_KEEP(err);
-        // L655: if self._in is not None and not self._in.closed and self._input:
+        // L660: if self._in is not None and not self._in.closed and self._input:
         //           into = self._in.fileno()
         if (py::load(this->_in) != none) {
             ::snk::io::IOBase* value_3 = py::load(this->_in);
-            SNK_REQUIRE(py::not_none_attr_ok(value_3, "closed"), 655);
-            bool closed_2 = py::not_none(value_3)->closed();  SNK_CHECK(655);
+            SNK_REQUIRE(py::not_none_attr_ok(value_3, "closed"), 660);
+            bool closed_2 = py::not_none(value_3)->closed();  SNK_CHECK(660);
             if (!closed_2 && py::len(py::load(this->_input)) != 0) {
-                // L656: into = self._in.fileno()
+                // L661: into = self._in.fileno()
                 ::snk::io::IOBase* value_4 = py::load(this->_in);
-                SNK_REQUIRE(py::not_none_attr_ok(value_4, "fileno"), 656);
-                into = py::not_none(value_4)->fileno();  SNK_KEEP(into); SNK_CHECK(656);
+                SNK_REQUIRE(py::not_none_attr_ok(value_4, "fileno"), 661);
+                into = py::not_none(value_4)->fileno();  SNK_KEEP(into); SNK_CHECK(661);
             }
         }
-        // L657: if self._out is not None and not self._out.closed:
+        // L662: if self._out is not None and not self._out.closed:
         //           out = self._out.fileno()
         if (py::load(this->_out) != none) {
             ::snk::io::IOBase* value_5 = py::load(this->_out);
-            SNK_REQUIRE(py::not_none_attr_ok(value_5, "closed"), 657);
-            bool closed_3 = py::not_none(value_5)->closed();  SNK_CHECK(657);
+            SNK_REQUIRE(py::not_none_attr_ok(value_5, "closed"), 662);
+            bool closed_3 = py::not_none(value_5)->closed();  SNK_CHECK(662);
             if (!closed_3) {
-                // L658: out = self._out.fileno()
+                // L663: out = self._out.fileno()
                 ::snk::io::IOBase* value_6 = py::load(this->_out);
-                SNK_REQUIRE(py::not_none_attr_ok(value_6, "fileno"), 658);
-                out_ = py::not_none(value_6)->fileno();  SNK_KEEP(out_); SNK_CHECK(658);
+                SNK_REQUIRE(py::not_none_attr_ok(value_6, "fileno"), 663);
+                out_ = py::not_none(value_6)->fileno();  SNK_KEEP(out_); SNK_CHECK(663);
             }
         }
-        // L659: if self._err is not None and not self._err.closed:
+        // L664: if self._err is not None and not self._err.closed:
         //           err = self._err.fileno()
         if (py::load(this->_err) != none) {
             ::snk::io::IOBase* value_7 = py::load(this->_err);
-            SNK_REQUIRE(py::not_none_attr_ok(value_7, "closed"), 659);
-            bool closed_4 = py::not_none(value_7)->closed();  SNK_CHECK(659);
+            SNK_REQUIRE(py::not_none_attr_ok(value_7, "closed"), 664);
+            bool closed_4 = py::not_none(value_7)->closed();  SNK_CHECK(664);
             if (!closed_4) {
-                // L660: err = self._err.fileno()
+                // L665: err = self._err.fileno()
                 ::snk::io::IOBase* value_8 = py::load(this->_err);
-                SNK_REQUIRE(py::not_none_attr_ok(value_8, "fileno"), 660);
-                err = py::not_none(value_8)->fileno();  SNK_KEEP(err); SNK_CHECK(660);
+                SNK_REQUIRE(py::not_none_attr_ok(value_8, "fileno"), 665);
+                err = py::not_none(value_8)->fileno();  SNK_KEEP(err); SNK_CHECK(665);
             }
         }
         if (into == -1 && out_ == -1 && err == -1) {
@@ -1402,82 +1404,82 @@ template <class T> void Popen<T>::_all_at_once(bytes data,
         if (timeout != none) {
             double left = endtime - py::time::perf_counter();
             if (left <= 0) {
-                // L667: raise self._expired(timeout)
+                // L672: raise self._expired(timeout)
                 TimeoutExpired* _expired_1 =
                         _expired(py::union_cast<std::variant<double, Int>>(timeout));
-                        SNK_CHECK(667);
-                SNK_RAISE(_expired_1, 667);
+                        SNK_CHECK(672);
+                SNK_RAISE(_expired_1, 672);
             }
-            // L668: ms = int(left * 1000) + 1
-            Int tmp_1 = py::to_int(left * 1000.0);  SNK_CHECK(668);
+            // L673: ms = int(left * 1000) + 1
+            Int tmp_1 = py::to_int(left * 1000.0);  SNK_CHECK(673);
             ms = tmp_1 + 1;  SNK_KEEP(ms);
         }
         Int ready = py::ffi::int_result(
                 py::host_call(ffi_fn_snakehead_system_child_ready_, into, out_, err, ms));
-                SNK_KEEP(ready); SNK_CHECK(669);
+                SNK_KEEP(ready); SNK_CHECK(674);
         if (ready == ::snk::snakehead_files::EINTR_) {
-            py::check_signals();  SNK_CHECK(671);
+            py::check_signals();  SNK_CHECK(676);
             continue;
         }
         if (ready < 0) {
-            // L674: raise os_error(ready)
-            OSError* os_error_1 = ::snk::snakehead_files::os_error(ready);  SNK_CHECK(674);
-            SNK_RAISE(os_error_1, 674);
+            // L679: raise os_error(ready)
+            OSError* os_error_1 = ::snk::snakehead_files::os_error(ready);  SNK_CHECK(679);
+            SNK_RAISE(os_error_1, 679);
         }
         if (timeout != none && py::time::perf_counter() > endtime) {
-            // L676: raise self._expired(timeout)
+            // L681: raise self._expired(timeout)
             TimeoutExpired* _expired_2 = _expired(
-                    py::union_cast<std::variant<double, Int>>(timeout));  SNK_CHECK(676);
-            SNK_RAISE(_expired_2, 676);
+                    py::union_cast<std::variant<double, Int>>(timeout));  SNK_CHECK(681);
+            SNK_RAISE(_expired_2, 681);
         }
         if (static_cast<std::int64_t>(ready.low_bits() & 1ULL) != 0) {
             SNK_TRY {
-                // L679: self._input_offset += os.write(into, self._input[self._input_offset :
+                // L684: self._input_offset += os.write(into, self._input[self._input_offset :
                 //         self._input_offset + 4096])
                 Int old_1 = py::load(this->_input_offset);  SNK_KEEP(old_1);
                 Int write_1 = ::snk::os::write(into,
                         py::load(this->_input).slice(py::load(this->_input_offset),
-                        py::load(this->_input_offset) + 4096));  SNK_CHECK(679);
+                        py::load(this->_input_offset) + 4096));  SNK_CHECK(684);
                 py::store(this, this->_input_offset, py::stored<Int>(this, old_1 + write_1));
                 if (py::load(this->_input_offset) >= py::len(py::load(this->_input))) {
-                    _close_in();  SNK_CHECK(681);
+                    _close_in();  SNK_CHECK(686);
                 }
             } SNK_EXCEPT(BrokenPipeError) {
-                _close_in();  SNK_CHECK(683);
+                _close_in();  SNK_CHECK(688);
             } SNK_END_TRY
         }
         bytes part;
         if (static_cast<std::int64_t>(ready.low_bits() & 2ULL) != 0) {
-            part = subprocess::_part(out_);  SNK_CHECK(685);
+            part = subprocess::_part(out_);  SNK_CHECK(690);
             if (py::len(part) != 0) {
                 py::load(this->_outs).append(part);
             } else if (py::load(this->_out) != none) {
-                // L689: self._out.close()
+                // L694: self._out.close()
                 ::snk::io::IOBase* value_9 = py::load(this->_out);  SNK_KEEP(value_9);
-                SNK_REQUIRE(py::not_none_attr_ok(value_9, "close"), 689);
-                py::not_none(value_9)->close();  SNK_DROP(value_9); SNK_CHECK(689);
+                SNK_REQUIRE(py::not_none_attr_ok(value_9, "close"), 694);
+                py::not_none(value_9)->close();  SNK_DROP(value_9); SNK_CHECK(694);
             }
         }
         if (static_cast<std::int64_t>(ready.low_bits() & 4ULL) != 0) {
-            part = subprocess::_part(err);  SNK_CHECK(691);
+            part = subprocess::_part(err);  SNK_CHECK(696);
             if (py::len(part) != 0) {
                 py::load(this->_errs).append(part);
             } else if (py::load(this->_err) != none) {
-                // L695: self._err.close()
+                // L700: self._err.close()
                 ::snk::io::IOBase* value_10 = py::load(this->_err);  SNK_KEEP(value_10);
-                SNK_REQUIRE(py::not_none_attr_ok(value_10, "close"), 695);
-                py::not_none(value_10)->close();  SNK_DROP(value_10); SNK_CHECK(695);
+                SNK_REQUIRE(py::not_none_attr_ok(value_10, "close"), 700);
+                py::not_none(value_10)->close();  SNK_DROP(value_10); SNK_CHECK(700);
             }
         }
     }
 }
 
-// L697: def _expired(self, timeout: int | float) -> TimeoutExpired:
+// L702: def _expired(self, timeout: int | float) -> TimeoutExpired:
 template <class T> SNK_SMALL TimeoutExpired* Popen<T>::_expired(std::variant<double, Int> timeout)
 {
     SNK_LIB_FRAME(TimeoutExpired*);  SNK_ROOTS_IN(py::ctx(), this, timeout);
 
-    // L698: return TimeoutExpired(self.args, timeout, b"".join(self._outs) if self._outs else None,
+    // L703: return TimeoutExpired(self.args, timeout, b"".join(self._outs) if self._outs else None,
     //         b"".join(self._errs) if self._errs else None)
     TimeoutExpired* timeoutexpired_1 =
             py::init_rooted(py::make<TimeoutExpired>(), py::load(this->args), timeout,
@@ -1488,7 +1490,7 @@ template <class T> SNK_SMALL TimeoutExpired* Popen<T>::_expired(std::variant<dou
             py::len(py::load(this->_errs)) != 0
             ? std::variant<bytes, str, std::monostate>{std::in_place_index<0>,
             py::bytes_literal<"">().join(py::load(this->_errs))}
-            : std::variant<bytes, str, std::monostate>{std::in_place_index<2>});  SNK_CHECK(698);
+            : std::variant<bytes, str, std::monostate>{std::in_place_index<2>});  SNK_CHECK(703);
     return timeoutexpired_1;
 }
 
@@ -1517,7 +1519,7 @@ template <class T> const py::Descriptor Popen<T>::descriptor{"subprocess.Popen",
         &Popen<T>::gc_type, "subprocess", py::type_id("subprocess", "Popen"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Popen<T>>};
 
-// L716: class _snk_class_Popen_bytes(Popen[bytes]):
+// L721: class _snk_class_Popen_bytes(Popen[bytes]):
 struct _snk_class_Popen_bytes : Popen<bytes> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -1525,7 +1527,7 @@ struct _snk_class_Popen_bytes : Popen<bytes> {
     py::member<::snk::io::BinaryBase_> stdout_{};
     py::member<::snk::io::BinaryBase_> stderr_{};
 
-    // L717: def __init__(self, args: _Command | os.PathLike[str], bufsize: int, executable: StrPath
+    // L722: def __init__(self, args: _Command | os.PathLike[str], bufsize: int, executable: StrPath
     //         | None, stdin: _File, stdout: _File, stderr: _File, close_fds: bool, shell: bool,
     //         cwd: StrPath | None, env: dict[str, str] | None, restore_signals: bool,
     //         start_new_session: bool, pass_fds: list[int], umask: int, process_group: int | None)
@@ -1539,20 +1541,20 @@ struct _snk_class_Popen_bytes : Popen<bytes> {
             Optional<dict<str, str>> env, bool restore_signals, bool start_new_session,
             list<Int> pass_fds, Int umask, Optional<Int> process_group);
 
-    // L763: def text_mode(self) -> bool:
+    // L768: def text_mode(self) -> bool:
     SNK_SMALL bool text_mode();
 
-    // L767: def universal_newlines(self) -> bool:
+    // L772: def universal_newlines(self) -> bool:
     SNK_SMALL bool universal_newlines();
 
-    // L770: def __enter__(self) -> "Popen[bytes]":
+    // L775: def __enter__(self) -> "Popen[bytes]":
     SNK_SMALL _snk_class_Popen_bytes* enter_();
 
-    // L773: def __exit__(self, exc_type: type[BaseException] | None, value: BaseException | None,
+    // L778: def __exit__(self, exc_type: type[BaseException] | None, value: BaseException | None,
     //         traceback: object) -> None:
     SNK_SMALL bool exit_(BaseException* value);
 
-    // L776: def communicate(self, input: bytes | None = None, timeout: int | float | None = None)
+    // L781: def communicate(self, input: bytes | None = None, timeout: int | float | None = None)
     //         -> tuple[bytes, bytes]:
     // Interact with process: Send data to stdin and close it.
     // Read data from stdout and stderr, until end-of-file is
@@ -1578,7 +1580,7 @@ struct _snk_class_Popen_bytes : Popen<bytes> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L819: class _snk_class_Popen_str(Popen[str]):
+// L824: class _snk_class_Popen_str(Popen[str]):
 struct _snk_class_Popen_str : Popen<str> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -1586,7 +1588,7 @@ struct _snk_class_Popen_str : Popen<str> {
     py::member<::snk::io::TextIOBase> stdout_{};
     py::member<::snk::io::TextIOBase> stderr_{};
 
-    // L820: def __init__(self, args: _Command | os.PathLike[str], bufsize: int, executable: StrPath
+    // L825: def __init__(self, args: _Command | os.PathLike[str], bufsize: int, executable: StrPath
     //         | None, stdin: _File, stdout: _File, stderr: _File, close_fds: bool, shell: bool,
     //         cwd: StrPath | None, env: dict[str, str] | None, restore_signals: bool,
     //         start_new_session: bool, pass_fds: list[int], umask: int, process_group: int | None,
@@ -1602,27 +1604,27 @@ struct _snk_class_Popen_str : Popen<str> {
             Optional<str> encoding = Optional<str>{py::nothing},
             Optional<str> errors = Optional<str>{py::nothing});
 
-    // L851: def _reader(self, raw: io.FileIO, bufsize: int) -> io.TextIOWrapper:
+    // L856: def _reader(self, raw: io.FileIO, bufsize: int) -> io.TextIOWrapper:
     SNK_SMALL ::snk::io::TextIOWrapper* _reader(::snk::io::FileIO* raw, Int bufsize);
 
-    // L857: def text_mode(self) -> bool:
+    // L862: def text_mode(self) -> bool:
     SNK_SMALL bool text_mode();
 
-    // L861: def universal_newlines(self) -> bool:
+    // L866: def universal_newlines(self) -> bool:
     SNK_SMALL bool universal_newlines();
 
-    // L864: def __enter__(self) -> "Popen[str]":
+    // L869: def __enter__(self) -> "Popen[str]":
     SNK_SMALL _snk_class_Popen_str* enter_();
 
-    // L867: def __exit__(self, exc_type: type[BaseException] | None, value: BaseException | None,
+    // L872: def __exit__(self, exc_type: type[BaseException] | None, value: BaseException | None,
     //         traceback: object) -> None:
     SNK_SMALL bool exit_(BaseException* value);
 
-    // L870: def _text(self, parts: list[bytes]) -> str:
+    // L875: def _text(self, parts: list[bytes]) -> str:
     // The parts decoded, with universal newlines.
     str _text(list<bytes> parts);
 
-    // L875: def communicate(self, input: str | None = None, timeout: int | float | None = None) ->
+    // L880: def communicate(self, input: str | None = None, timeout: int | float | None = None) ->
     //         tuple[str, str]:
     // Interact with process: Send data to stdin and close it.
     // Read data from stdout and stderr, until end-of-file is
@@ -1648,7 +1650,7 @@ struct _snk_class_Popen_str : Popen<str> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L78: def _snk_on_this_system() -> None:
+// L79: def _snk_on_this_system() -> None:
 // What an import of the module runs (Syntax.Implicit_import.some_systems).
 void _snk_on_this_system();
 
@@ -1656,40 +1658,40 @@ void _snk_on_this_system();
 
 namespace snk::subprocess {
 
-// L118: def _float(seconds: int | float) -> float:
+// L121: def _float(seconds: int | float) -> float:
 SNK_SMALL double _float(std::variant<double, Int> seconds);
 
-// L146: def _argument(cmd: _Command) -> Any:
+// L151: def _argument(cmd: _Command) -> Any:
 // The command as an exception's args hold it.
 Any _argument(std::variant<list<str>, str> cmd);
 
-// L154: def _shown(cmd: _Command) -> str:
+// L159: def _shown(cmd: _Command) -> str:
 SNK_SMALL str _shown(std::variant<list<str>, str> cmd);
 
-// L376: def _close(fd: int) -> None:
+// L381: def _close(fd: int) -> None:
 SNK_SMALL void _close(Int fd);
 
-// L380: def _part(fd: int) -> bytes:
+// L385: def _part(fd: int) -> bytes:
 // What a pipe has now, once it is known to have something, or its end.
 bytes _part(Int fd);
 
-// L388: def _joined(texts: list[bytes]) -> bytes:
+// L393: def _joined(texts: list[bytes]) -> bytes:
 // The texts one after another with a NUL after each, as C reads them.
 bytes _joined(list<bytes> texts);
 
-// L396: def _exec_path(env: dict[str, str] | None) -> list[str]:
+// L401: def _exec_path(env: dict[str, str] | None) -> list[str]:
 list<str> _exec_path(Optional<dict<str, str>> env);
 
-// L701: def _checked(stdout: _File, startupinfo: int | None, creationflags: int) -> None:
+// L706: def _checked(stdout: _File, startupinfo: int | None, creationflags: int) -> None:
 void _checked(std::variant<::snk::io::IOBase*, Int, std::monostate> stdout_,
         Optional<Int> startupinfo, Int creationflags);
 
-// L708: def _text_mode(encoding: str | None, errors: str | None, text: bool | None,
+// L713: def _text_mode(encoding: str | None, errors: str | None, text: bool | None,
 //         universal_newlines: bool | None) -> bool:
 bool _text_mode(Optional<str> encoding, Optional<str> errors, Optional<bool> text,
         Optional<bool> universal_newlines);
 
-// L919: def _command(args: _Command | os.PathLike[str], shell: bool) -> _Command:
+// L924: def _command(args: _Command | os.PathLike[str], shell: bool) -> _Command:
 // args, a path as its text.
 std::variant<list<str>, str> _command(
         std::variant<::snk::snakehead_files::PathLike*, list<str>, str> args, bool shell);
@@ -1698,7 +1700,7 @@ std::variant<list<str>, str> _command(
 
 export namespace snk::subprocess {
 
-// L984: def _snk_new_Popen(args: _Command | os.PathLike[str], bufsize: int = -1, executable:
+// L989: def _snk_new_Popen(args: _Command | os.PathLike[str], bufsize: int = -1, executable:
 //         StrPath | None = None, stdin: _File = None, stdout: _File = None, stderr: _File = None,
 //         preexec_fn: int | None = None, close_fds: bool = True, shell: bool = False, cwd: StrPath
 //         | None = None, env: dict[str, str] | None = None, universal_newlines: bool | None = None,
@@ -1736,7 +1738,7 @@ std::variant<_snk_class_Popen_bytes*, _snk_class_Popen_str*> _snk_new_Popen(
         Optional<Int> extra_groups = Optional<Int>{py::nothing}, Int umask = -1, Int pipesize = -1,
         Optional<Int> process_group = Optional<Int>{py::nothing});
 
-// L1166: def call(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None
+// L1171: def call(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None
 //         = None, stdin: _File = None, stdout: _File = None, stderr: _File = None, preexec_fn: int
 //         | None = None, close_fds: bool = True, shell: bool = False, cwd: StrPath | None = None,
 //         env: dict[str, str] | None = None, universal_newlines: bool | None = None, startupinfo:
