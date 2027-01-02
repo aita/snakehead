@@ -124,11 +124,8 @@ print(_use_base.loads("3").n)
 # but a program with one has no copies of its functions for constants and types (Const_params, Type_copies)
 SHARE = ("pickle", "dataclasses", "namespace", "action", "class attribute")
 # (the order in which names become Anys: with the import the functions that list(map(f, ...)) is given lose a hint one load later, and a class's with them)
-# (the first load ends with an error before the flow of types is asked, a decorator without hints, functools.partial and
-# a name assigned twice in a class body, so that the flow never is:
-# a computed name of the module's may reach any method then)
-KNOWN = {("collected_beneath_dynamic.py", "argparse"), ("dynamic_enum_flow.py", "argparse"), ("dynamic_program_graph.py", "argparse"),
-         ("dynamic_class_constant_defaults.py", "copy")}
+# (shape_bound_builtin_methods: a list whose append is a value keeps its class with the import, copy alone does it, and is an Any without)
+KNOWN = {("collected_beneath_dynamic.py", "argparse"), ("dynamic_enum_flow.py", "argparse"), ("shape_bound_builtin_methods.py", "argparse")}
 
 
 def types(path: Path, lines: int) -> tuple[bool, list[str]]:

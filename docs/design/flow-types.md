@@ -698,7 +698,9 @@ names, and one that is not stays as it is written. `SNAKEHEAD_ANY_HINTS=0` is wi
 
 **What compiles does not change**: the program is loaded as it is written first, and its errors and warnings are those; only one that passes is
 loaded again without the hints (`Front.load_program`), and as it is written once more should that fail. So `check` of such a program takes
-about twice as long (raytrace with every name an `Any`: 1.2 s, 2.2 s).
+about twice as long (raytrace with every name an `Any`: 1.2 s, 2.2 s). Only a program whose own source has such a hint: the passes write `Any` hints
+too (`Network_names`), for which alone nothing is loaded again (`Bare_hints.writes_any`; `std_urllib_request.py` took 15.3 s and 302 MB for the C++
+that it has in 9.1 s and 238 MB).
 
 **Measured** (2026-12-28, a Xeon at 2.3 GHz, clang 18, ms a call): with `Any` for every parameter and result, pyperformance's chaos 6.9 to 2.6 and its
 raytrace 56.5 to 25.0, the figures of the programs without hints.

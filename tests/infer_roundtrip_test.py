@@ -111,6 +111,7 @@ SHORTER_CALLABLE = "a function with default values passed where a Callable of fe
 NE_OBJECT = "__ne__'s other: inference writes object (object.__ne__'s), which only __eq__ takes (narrowed to its class); a __ne__ needs its hint"
 OVERRIDE_DEFAULTS_UNHINTED = "an override family whose default values differ: its methods' trampolines copy their signatures, so Snakehead needs the hints (rejected without them, labelled not supported yet)"
 ALIASED_IMPORT = "a hint naming a type imported `as` another name (Future as F): inference writes the type's own name, which the module does not bind"
+DEF_IN_BRANCHES = "a function that an if and its else each define: with its hints it is one function of two bodies, without them two functions and a variable (Syntax.Redefined), an Any"
 DYNAMIC_MODULE = "by design: a module of dynamic code (`# snakehead: dynamic`, SPEC.md 3.2): a name left unannotated there is an Any, so a stripped hint gives an Any, never an inferred type"
 BOOL_INT_JOIN = "a bool and an int meeting in a function without its hints (a parameter inferred from call sites that give a bool and an int): inference does not join them as a constrained type parameter does, so the comparison or the operation is rejected"
 REFLECTION_ONLY = "a method reached only by name through reflection (reflect.method, getattr, a name list), never called directly: it is not inferred"
@@ -194,6 +195,11 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/infer_empty_for_optional.py::first": NARROWED_UNIONS,
     "tests/cases/infer_empty_for_optional.py::sizes": NARROWED_UNIONS,
     "tests/cases/dynamic_same_items.py::typed": BY_DESIGN_DYNAMIC,
+    "tests/cases/dynamic_def_in_branches.py::pick.go": DEF_IN_BRANCHES,
+    "tests/cases/dynamic_def_in_branches.py::top": DEF_IN_BRANCHES,
+    "tests/cases/dynamic_lists_added.py::itself.go": DEF_IN_BRANCHES,
+    "tests/cases/dynamic_lists_added.py::two": ANY_LOOKED_FOR,
+    "tests/cases/dynamic_lists_added.py::three": ANY_LOOKED_FOR,
     "tests/cases/dynamic_any_items_optional.py::Row.__init__:self.names": BY_DESIGN_DYNAMIC,
     "tests/cases/dynamic_any_items_optional.py::Row.__init__:self.table": BY_DESIGN_DYNAMIC,
     "tests/cases/dynamic_any_hints.py::Vec.__init__:self.tag": ANY_LOOKED_FOR,
