@@ -226,33 +226,32 @@ let bound_line assigned_at (u : unit_) x =
   let b = Hashtbl.find_opt lines x in
   match (a, b) with Some a, Some b -> Some (min a b) | (Some _ as l), None | None, l -> l
 
-(* Which reads need a check, found by running the tops as CPython does, from the first module's
-   top (the import markers, depth first: a module not started runs its top in place, one running
-   or finished does nothing), and from each import inside a function of a module of a cycle (the
-   cycle entered there, its modules not started). At each top-level statement of a module of a
-   cycle, the modules of the cycle are running (at a statement), finished or not started, and:
-   - a read the statement makes itself of a name of a module of the cycle (`from m import x`,
-     `m.x`, at its top, in a def's decorators and defaults, a class's bases, decorators and
-     body; not in annotations, which CPython 3.14 evaluates lazily) is checked unless that
-     module is finished, or running past the statement binding the name (a def, a class, a
-     constant, an import, or an assignment outside compound statements);
-   - while another module of the cycle is not finished, the code the statement runs (the
-     functions and methods it calls or makes values of, every method of the classes whose values
-     it handles, and so on through their bodies, into every module: a function of another
-     module may call back into the cycle, a class's methods with those of its subclasses, and a
-     call of a value may run any function or class the program uses as a value) is reached: a
-     read in it of a name of a module of a cycle is checked unless that module was finished, or
-     past the statement binding it, everywhere code ran while it was still initialising. The
-     module's own names count only there (in code its own top runs, they are the checker's:
-     Check.check_init_order).
-   An import inside that code of a module of a cycle (its top may run there, in an order the
-   simulation does not follow) makes the cycle dynamic: every read of its names in its tops and
-   in the code they reach is checked. A check costs a test where it runs; code the tops do not
-   reach (main() and what it calls, usually) has none.
+(* -- the program's code, as a statement's run may follow it -- *)
 
-   `from m import *` of a module still initialising stays a compile-time rejection: CPython binds
-   the names bound so far, which the program's names do not follow. *)
-let cycle_guards (st : state) (cycles : unit_ list list) (checked : (unit_ * module_) list) =
+(* A function, a class (any method of it), or the calls of values of one type *)
+type node = [ `F of func | `C of cls | `V of ty ]
+
+type code = {
+  st : state;
+  checked : (unit_ * module_) list;
+  scc : (string, string list) Hashtbl.t;  (** the modules of a module's cycle; modules by their C++ names here *)
+  by_cname : (string, unit_) Hashtbl.t;
+  hir_of : (string, module_) Hashtbl.t;
+  module_funcs : string -> func list;  (** the functions of a module's top *)
+  init_of : string -> func option;  (** ... its initialisation *)
+  assigned_at : (string, (string, int) Hashtbl.t) Hashtbl.t;  (** bound_line's *)
+  node_of : (int, node) Hashtbl.t;  (** the nodes met so far, by their numbers *)
+  reads_of : expr -> (string * string) list;  (** the names of a cycle's modules that an expression reads itself: the module, the name *)
+  scan : top:bool -> reader:string -> stmt list list -> (string * string) list * string list * int list;
+  (** what statements do themselves, in the module [reader]: the names read, the cycle's modules imported, the nodes that they may run *)
+  direct : int -> string list * int list  (** a node's imports and the nodes that it may run *)
+}
+
+(* A module's initialisation *)
+let is_init (f : func) = f.name = Names.hidden "init" && f.extern = None
+
+(* The code of a program checked, whose import cycles are [cycles] *)
+let code_of (st : state) (cycles : unit_ list list) (checked : (unit_ * module_) list) : code =
   let scc = Hashtbl.create 16 in
   List.iter (fun (c : unit_ list) ->
       let names = List.map (fun (u : unit_) -> u.cname) c in
@@ -261,8 +260,6 @@ let cycle_guards (st : state) (cycles : unit_ list list) (checked : (unit_ * mod
   List.iter (fun (u : unit_) -> Hashtbl.replace by_cname u.cname u) st.order;
   let hir_of = Hashtbl.create 16 in
   List.iter (fun ((u : unit_), (m : module_)) -> Hashtbl.replace hir_of u.cname m) checked;
-  let init_name = Names.hidden "init" in
-  let is_init (f : func) = f.name = init_name && f.extern = None in
   let funcs_of = Hashtbl.create 16 in
   let module_funcs c =
     match Hashtbl.find_opt funcs_of c with
@@ -286,15 +283,6 @@ let cycle_guards (st : state) (cycles : unit_ list list) (checked : (unit_ * mod
         t in
     List.memq f (Hashtbl.find_all t f.name) in
   let assigned_at = Hashtbl.create 16 in
-  (* the markers of [u]'s imports at its top (not inside functions): their lines and modules *)
-  let markers (u : unit_) =
-    let acc = ref [] in
-    let rec go (s : H1.Tree.stmt) =
-      match H1.Walk.marker_module s with
-      | Some c -> acc := (s.sloc.line, c) :: !acc
-      | None -> (match s.s with H1.Tree.FunctionDef _ | H1.Tree.ClassDef _ -> () | _ -> List.iter (List.iter go) (H1.Walk.blocks s)) in
-    List.iter go u.h1.body;
-    List.rev !acc in
   let take n l = List.filteri (fun i _ -> i < n) l in
   (* whether a call of a value of type Callable[[args], r] may run [f] *)
   let func_matches (f : func) args r =
@@ -414,6 +402,43 @@ let cycle_guards (st : state) (cycles : unit_ list list) (checked : (unit_ * mod
           ([], List.map id_f fs @ List.map id_c cs) in
       Hashtbl.replace edges i r;
       r in
+  { st; checked; scc; by_cname; hir_of; module_funcs; init_of; assigned_at; node_of; reads_of; scan; direct }
+
+(* The markers of [u]'s imports at its top (not inside functions): their lines and modules *)
+let markers (u : unit_) =
+  let acc = ref [] in
+  let rec go (s : H1.Tree.stmt) =
+    match H1.Walk.marker_module s with
+    | Some c -> acc := (s.sloc.line, c) :: !acc
+    | None -> (match s.s with H1.Tree.FunctionDef _ | H1.Tree.ClassDef _ -> () | _ -> List.iter (List.iter go) (H1.Walk.blocks s)) in
+  List.iter go u.h1.body;
+  List.rev !acc
+
+(* Whether `from v import x` imports the submodule v.x: CPython finds it in sys.modules, however
+   far v and it are initialised *)
+let own_submodule (v : unit_) x = match resolve v x with Some (Mod m) -> m = v.pyname ^ "." ^ x | _ -> false
+
+(* -- the tops run as CPython runs them -- *)
+
+(* What running them finds *)
+type found = {
+  earliest : (string, earliest) Hashtbl.t;  (** the earliest state each module was in where code ran *)
+  solo : (string, int) Hashtbl.t;
+  (** where a module's top runs code while the other modules of its cycle are finished: the
+      earliest such statement's line; that code's reads of the module's names, from another
+      module's code, are CPython's AttributeError (the checker takes the module's own) *)
+  top_reads : (string * int, (string * string * top_read) list) Hashtbl.t;
+  (** the reads each top-level statement makes itself that need a check: (module, statement's
+      line) -> (module read, name, where) *)
+  certain : (string * int, unit_ * A.loc * string * string * int * bool) Hashtbl.t;
+  (** the reads certain to fail: (reader, place, module read, name, its order in the statement), and whether it is a
+      `from m import x`; by the reader's name and the statement's line *)
+  reached : int list;  (** the nodes of the code that the tops may run while a module of a cycle is still initialising *)
+  dynamic : (string, unit) Hashtbl.t  (** the cycles whose order is not followed, by the first module of each *)
+}
+
+(* The tops run, from the first module's and from each import of a cycle's module inside a function *)
+let run_tops { st; checked; scc; by_cname; init_of; assigned_at; scan; direct; _ } : found =
   (* the HIR of the top-level statement [t] of module [c]: its initialisation's statements on
      its lines (grouped once per module) *)
   let tops = Hashtbl.create 16 in
@@ -490,12 +515,7 @@ let cycle_guards (st : state) (cycles : unit_ list list) (checked : (unit_ * mod
        | _ -> [])
       @ List.concat_map (List.concat_map imported) (W.blocks s) in
     fst (scope_names stmts) @ List.concat_map imported stmts in
-  (* whether `from v import x` imports the submodule v.x: CPython finds it in sys.modules, however
-     far v and it are initialised *)
-  let own_submodule (v : unit_) x = match resolve v x with Some (Mod m) -> m = v.pyname ^ "." ^ x | _ -> false in
   let sure = ref false in
-  (* the reads certain to fail: (reader, place, module read, name, its order in the statement,
-     the statement's line), and whether it is a `from m import x` *)
   let certain = Hashtbl.create 8 in
   let certain_unbound state md x =
     match Hashtbl.find_opt state md with
@@ -513,16 +533,10 @@ let cycle_guards (st : state) (cycles : unit_ list list) (checked : (unit_ * mod
     match Hashtbl.find_opt certain k with
     | Some (_, _, _, _, o, _) when o <= order -> ()
     | _ -> Hashtbl.replace certain k (u, loc, md, x, order, import) in
-  (* -- what the simulation finds -- *)
   let earliest = Hashtbl.create 16 in
   let lower md w = Hashtbl.replace earliest md (earlier w (Option.value (Hashtbl.find_opt earliest md) ~default:EDone)) in
   let roots = ref [] in
-  (* where a module's top runs code while the other modules of its cycle are finished: the
-     earliest such statement's line; that code's reads of the module's names, from another
-     module's code, are CPython's AttributeError (the checker takes the module's own) *)
   let solo = Hashtbl.create 8 in
-  (* the reads each top-level statement makes itself that need a check: (module, statement's
-     line) -> (module read, name, where) *)
   let top_reads = Hashtbl.create 16 in
   let add_top (u : unit_) (t : A.stmt) md x where =
     let k = (u.cname, t.sloc.line) in
@@ -709,7 +723,10 @@ let cycle_guards (st : state) (cycles : unit_ list list) (checked : (unit_ * mod
       end;
       reach () in
   reach ();
-  (* D1's warnings: the reads certain to fail, in a cycle the simulation follows *)
+  { earliest; solo; top_reads; certain; reached = !order; dynamic }
+
+(* D1's warnings: the reads certain to fail, in a cycle the simulation follows *)
+let warn_certain { scc; by_cname; assigned_at; _ } { certain; dynamic; _ } =
   let saved_file = !Syntax.Diag.file in
   Hashtbl.iter (fun _ ((u : unit_), loc, md, x, _, import) ->
       let members = Hashtbl.find scc md in
@@ -727,21 +744,30 @@ let cycle_guards (st : state) (cycles : unit_ list list) (checked : (unit_ * mod
             "%s of module %s is read while %s is still initialising (an import cycle), before line %d of %s binds it: AttributeError when it runs, as in CPython"
             x v.pyname v.pyname l v.rel
       | _ -> ()) certain;
-  Syntax.Diag.file := saved_file;
-  (* -- the checks -- *)
-  let shadowing (u : unit_) =
-    (* a top-level module or package in the first directory of the search path: CPython 3.13+
-       names it as a module that may hide a library *)
-    (not (String.contains u.pyname '.'))
-    && (match st.dirs with first :: _ -> find_in [ first ] u.pyname <> None | [] -> false) in
-  let attr_message (u : unit_) x =
-    if shadowing u then
-      Printf.sprintf "module '%s' has no attribute '%s' (consider renaming '%s' if it has the same name as a library you intended to import)" u.pyname x u.rel
-    else Printf.sprintf "partially initialized module '%s' from '%s' has no attribute '%s' (most likely due to a circular import)" u.pyname u.rel x in
-  let import_message (u : unit_) x =
-    if shadowing u then
-      Printf.sprintf "cannot import name '%s' from '%s' (consider renaming '%s' if it has the same name as a library you intended to import)" x u.pyname u.rel
-    else Printf.sprintf "cannot import name '%s' from partially initialized module '%s' (most likely due to a circular import) (%s)" x u.pyname u.rel in
+  Syntax.Diag.file := saved_file
+
+(* -- the checks -- *)
+
+(* Whether CPython takes [u]'s file for one that may hide a library's *)
+let shadowing (st : state) (u : unit_) =
+  (* a top-level module or package in the first directory of the search path: CPython 3.13+
+     names it as a module that may hide a library *)
+  (not (String.contains u.pyname '.'))
+  && (match st.dirs with first :: _ -> find_in [ first ] u.pyname <> None | [] -> false)
+
+(* CPython's messages of a read of [x], a name that [u] does not have yet: as an attribute, and by `from u import x` *)
+let attr_message (st : state) (u : unit_) x =
+  if shadowing st u then
+    Printf.sprintf "module '%s' has no attribute '%s' (consider renaming '%s' if it has the same name as a library you intended to import)" u.pyname x u.rel
+  else Printf.sprintf "partially initialized module '%s' from '%s' has no attribute '%s' (most likely due to a circular import)" u.pyname u.rel x
+
+let import_message (st : state) (u : unit_) x =
+  if shadowing st u then
+    Printf.sprintf "cannot import name '%s' from '%s' (consider renaming '%s' if it has the same name as a library you intended to import)" x u.pyname u.rel
+  else Printf.sprintf "cannot import name '%s' from partially initialized module '%s' (most likely due to a circular import) (%s)" x u.pyname u.rel
+
+(* The checks put into the modules' code *)
+let place_guards { st; scc; by_cname; hir_of; module_funcs; init_of; assigned_at; node_of; reads_of; _ } { earliest; solo; top_reads; reached; _ } =
   (* each module's variables, by name (what its initialisation assigns) *)
   let vars = Hashtbl.create 16 in
   let var_of md x =
@@ -796,7 +822,7 @@ let cycle_guards (st : state) (cycles : unit_ list list) (checked : (unit_ * mod
   let read_of ~reader md x : Guards.read =
     let u = Hashtbl.find by_cname md in
     if md = reader then { md; bound = bound md x; err = "NameError"; message = Printf.sprintf "name '%s' is not defined" x }
-    else { md; bound = bound md x; err = "AttributeError"; message = attr_message u x } in
+    else { md; bound = bound md x; err = "AttributeError"; message = attr_message st u x } in
   (* in the code reached: the reads of names of modules found still initialising there *)
   let needs ~reader md x =
     let late at = not (match bound_line assigned_at (Hashtbl.find by_cname md) x with Some l -> l < at | None -> false) in
@@ -846,7 +872,7 @@ let cycle_guards (st : state) (cycles : unit_ list list) (checked : (unit_ * mod
         if needs ~reader md x then begin
           let r = read_of ~reader md x in
           let loc = { Syntax.Ast.line; col = 0; end_line = line; end_col = 0 } in
-          let g = Guards.guard { r with err = "ImportError"; message = import_message (Hashtbl.find by_cname md) x } loc in
+          let g = Guards.guard { r with err = "ImportError"; message = import_message st (Hashtbl.find by_cname md) x } loc in
           Hashtbl.replace imports line (Option.value ~default:[] (Hashtbl.find_opt imports line) @ [ g ])
         end) (List.rev (Option.value ~default:[] (Hashtbl.find_opt fn_imports (reader, def.line))));
     place_imports imports b in
@@ -854,7 +880,7 @@ let cycle_guards (st : state) (cycles : unit_ list list) (checked : (unit_ * mod
       match Hashtbl.find node_of i with
       | `F (f : func) -> f.body <- guard_fn f.fmod f.floc_ f.body
       | `C (c : cls) -> List.iter (fun (m : meth) -> m.mbody <- guard_fn c.cmod m.mloc m.mbody) c.methods
-      | `V _ -> ()) (List.rev !order);
+      | `V _ -> ()) (List.rev reached);
   (* in the tops: each statement's own reads *)
   List.iter (fun (u : unit_) ->
       match init_of u.cname with
@@ -887,7 +913,7 @@ let cycle_guards (st : state) (cycles : unit_ list list) (checked : (unit_ * mod
                   | TImport line ->
                     let r = read_of ~reader:u.cname md x in
                     let loc = { t.sloc with line; end_line = line } in
-                    let g = Guards.guard { r with err = "ImportError"; message = import_message (Hashtbl.find by_cname md) x } loc in
+                    let g = Guards.guard { r with err = "ImportError"; message = import_message st (Hashtbl.find by_cname md) x } loc in
                     Hashtbl.replace imports line (Option.value ~default:[] (Hashtbl.find_opt imports line) @ [ g ])
                   | _ -> ()) (List.rev (reads_at t.sloc.line))) u.parsed.body;
           f.body <- place_imports imports (Guards.before_lines (List.rev !sources) body)
@@ -909,3 +935,35 @@ let cycle_guards (st : state) (cycles : unit_ list list) (checked : (unit_ * mod
         List.iter (fun ((f : func), _) -> f.body <- set f.body) m.closures;
         List.iter (fun ((f : func), _) -> f.body <- set f.body) m.method_closures
       | None -> ()) by_module
+
+(* Which reads need a check, found by running the tops as CPython does, from the first module's
+   top (the import markers, depth first: a module not started runs its top in place, one running
+   or finished does nothing), and from each import inside a function of a module of a cycle (the
+   cycle entered there, its modules not started). At each top-level statement of a module of a
+   cycle, the modules of the cycle are running (at a statement), finished or not started, and:
+   - a read the statement makes itself of a name of a module of the cycle (`from m import x`,
+     `m.x`, at its top, in a def's decorators and defaults, a class's bases, decorators and
+     body; not in annotations, which CPython 3.14 evaluates lazily) is checked unless that
+     module is finished, or running past the statement binding the name (a def, a class, a
+     constant, an import, or an assignment outside compound statements);
+   - while another module of the cycle is not finished, the code the statement runs (the
+     functions and methods it calls or makes values of, every method of the classes whose values
+     it handles, and so on through their bodies, into every module: a function of another
+     module may call back into the cycle, a class's methods with those of its subclasses, and a
+     call of a value may run any function or class the program uses as a value) is reached: a
+     read in it of a name of a module of a cycle is checked unless that module was finished, or
+     past the statement binding it, everywhere code ran while it was still initialising. The
+     module's own names count only there (in code its own top runs, they are the checker's:
+     Check.check_init_order).
+   An import inside that code of a module of a cycle (its top may run there, in an order the
+   simulation does not follow) makes the cycle dynamic: every read of its names in its tops and
+   in the code they reach is checked. A check costs a test where it runs; code the tops do not
+   reach (main() and what it calls, usually) has none.
+
+   `from m import *` of a module still initialising stays a compile-time rejection: CPython binds
+   the names bound so far, which the program's names do not follow. *)
+let cycle_guards (st : state) (cycles : unit_ list list) (checked : (unit_ * module_) list) =
+  let code = code_of st cycles checked in
+  let found = run_tops code in
+  warn_certain code found;
+  place_guards code found
