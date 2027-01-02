@@ -511,7 +511,7 @@ bridge, with which bodies a call may run; that a container has at most 2^48 item
 | a divisor not 0 | 293 of 295 | 208 of 210 | 136 of 137 |
 | a shift's count not negative | 795 of 795 | 531 of 531 | 178 of 196 |
 | a `pop()` of a list not empty | 209 of 274 | 207 of 271 | 96 of 102 |
-| an int between two bounds | 53326 of 56052 | none claimed | none claimed |
+| an int between two bounds | 53332 of 56062 | none claimed | none claimed |
 | programs with threads, not checked | 137 of 2116 | 137 of 2102 | 110 of 1908 |
 <!-- /relations -->
 

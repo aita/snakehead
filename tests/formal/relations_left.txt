@@ -2,7 +2,7 @@
 # divisors: 293 of 295; 208 of 210; 136 of 137
 # shift counts: 795 of 795; 531 of 531; 178 of 196
 # pop()s: 209 of 274; 207 of 271; 96 of 102
-# bounds: 53326 of 56052; none claimed; none claimed
+# bounds: 53332 of 56062; none claimed; none claimed
 # programs with threads, not checked: 137 of 2116; 137 of 2102; 110 of 1908
 tests/cases/abstract_class_methods.py:
 tests/cases/alias_beside_module_var.py:
@@ -4050,6 +4050,8 @@ tests/cases/yield_from_iterators.py:
 tests/cases/yield_into_places.py:
 tests/cases/zero_products.py:
 tests/cases/zeros_of_used_memory.py:
+  main: bound  to 281474976710656 (x2)
+  main: bound 0 to 281474976710657 (x2)
 tests/expect/allocating/allocating.py:
 tests/expect/allocating_method/allocating_method.py:
 tests/expect/any/bool_narrowed_to_int.py:
