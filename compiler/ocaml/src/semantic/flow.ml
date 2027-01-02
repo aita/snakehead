@@ -44,8 +44,8 @@ let cap = match Option.bind (Sys.getenv_opt "SNAKEHEAD_FLOW_CAP") int_of_string_
 let none = Of S.empty
 let one a = Of (S.singleton a)
 let of_list l = Of (S.of_list l)
-(* The members of both, taken as sets alone (join, below, is what the solving uses) *)
-let union a b = match a, b with
+(* The members of both, taken as sets alone (union and join, below, are what the solving uses) *)
+let union_alone a b = match a, b with
   | Top, _ | _, Top -> Top
   | Of x, Of y -> if S.is_empty y then a else if S.is_empty x then b else let s = S.union x y in if S.cardinal s > cap then Top else Of s
 (* What a place whose hint is a type parameter holds of [v]: a bool may be an int there and an int a float; of a container the items may be
@@ -55,7 +55,7 @@ let in_param v = match v with
   | Of x when S.exists (function Int | Float | Bool | Str | Bytes | None_ | Obj _ -> false | _ -> true) x -> Top
   | Of x ->
     let more = if S.mem Bool x then [ Int; Float ] else if S.mem Int x then [ Float ] else [] in
-    List.fold_left (fun v a -> union v (one a)) v more
+    List.fold_left (fun v a -> union_alone v (one a)) v more
 let atoms = function Top -> [] | Of s -> S.elements s
 let same a b = match a, b with Top, Top -> true | Of x, Of y -> S.equal x y | _ -> false
 let empty = function Of s -> S.is_empty s | Top -> false

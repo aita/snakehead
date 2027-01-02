@@ -28,6 +28,7 @@ class Definition:
     recursive: bool
     text: str            # with the comments above it
     uses: list[str]
+    makes: list[str]     # types, constructors, fields, exceptions and modules
     after: str           # the definition before it, where no empty line is between them
     home: str = ""
 
@@ -127,8 +128,8 @@ def definitions(source: Path) -> list[Definition]:
         close = bool(out) and not text.startswith("\n\n")
         text = text.strip("\n")
         at = end
-        first = without_comments(text).split("\n", 1)[0]
-        out.append(Definition(d["name"] or f"`{first[:60].strip()}`", d["item"], d["rec"], text, d["uses"], out[-1].key if close else ""))
+        first = " ".join(without_comments(text).split())
+        out.append(Definition(d["name"] or f"`{first[:60].strip()}`", d["item"], d["rec"], text, d["uses"], d["makes"], out[-1].key if close else ""))
     if code[at:].strip():
         raise ValueError("there is more after the last definition")
     return out
@@ -214,6 +215,9 @@ def main() -> None:
     used = {f.name: {plan.files[at[n]].name for d in defs if d.home == f.name for n in d.uses} for f in plan.files}
     for f in plan.files:
         text = laid_out(groups([d for d in defs if d.home == f.name], plan.forward))
+        for d in defs:   # (the types and the like that its text names)
+            if d.makes and order[d.home] < order[f.name] and re.search(rf"\b({'|'.join(d.makes)})\b", text):
+                used[f.name].add(d.home)
         opens = "".join(f"open {n[0].upper()}{n[1:]}\n" for n in order if n in used[f.name] and n != f.name)
         header = "\n".join(f.header).replace("(* opens *)\n", opens)
         out = plan.source.parent / f"{f.name}.ml"
@@ -222,6 +226,7 @@ def main() -> None:
     # `Check.name` of what has moved, in the other files: the compiler's, and what is written of it. (Not stdlib/: its comments are in the C++)
     old = plan.source.stem[0].upper() + plan.source.stem[1:]
     homes = {d.key: d.home for d in defs if not d.key.startswith("`")}
+    homes |= {n: d.home for d in defs for n in d.makes}
     homes |= {n: plan.files[at[n]].name for n in plan.forward}
     moved = {name: home[0].upper() + home[1:] for name, home in homes.items() if home != plan.source.stem}
     writes = [*(ROOT / "compiler" / "ocaml").rglob("*.ml"), *(ROOT / "docs").glob("*.md"), *(ROOT / "tests").glob("*.py")]

@@ -24,14 +24,26 @@ let () =
       Tast_iterator.default_iterator.expr self e in
     visit { Tast_iterator.default_iterator with expr };
     String.concat "," (List.sort compare (Hashtbl.fold (fun n () l -> text n :: l) found [])) in
-  let part ~item ~recursive ~name ~(loc : Location.t) ~uses =
-    Printf.printf "{\"item\":%d,\"rec\":%b,\"name\":%s,\"start\":%d,\"end\":%d,\"uses\":[%s]},\n" item recursive (text name) loc.loc_start.pos_cnum loc.loc_end.pos_cnum uses in
+  let part ?(makes = []) ~item ~recursive ~name ~(loc : Location.t) ~uses () =
+    Printf.printf "{\"item\":%d,\"rec\":%b,\"name\":%s,\"start\":%d,\"end\":%d,\"uses\":[%s],\"makes\":[%s]},\n" item recursive (text name)
+      loc.loc_start.pos_cnum loc.loc_end.pos_cnum uses (String.concat "," (List.map text makes)) in
+  (* the names of types, constructors, fields, exceptions and modules *)
+  let made item = match item.str_desc with
+    | Tstr_type (_, types) ->
+      List.concat_map (fun t ->
+          t.typ_name.txt :: (match t.typ_kind with
+              | Ttype_variant cs -> List.map (fun c -> c.cd_name.txt) cs
+              | Ttype_record fs -> List.map (fun f -> f.ld_name.txt) fs
+              | _ -> [])) types
+    | Tstr_exception e -> [ e.tyexn_constructor.ext_name.txt ]
+    | Tstr_module { mb_name = { txt = Some n; _ }; _ } -> [ n ]
+    | _ -> [] in
   print_string "[";
   List.iteri (fun i item ->
       match item.str_desc with
       | Tstr_value (r, vbs) ->
         List.iter (fun vb ->
             part ~item:i ~recursive:(r = Recursive) ~name:(match defined vb with Some id -> Ident.name id | None -> "") ~loc:vb.vb_loc
-              ~uses:(used (fun it -> it.expr it vb.vb_expr))) vbs
-      | _ -> part ~item:i ~recursive:false ~name:"" ~loc:item.str_loc ~uses:(used (fun it -> it.structure_item it item))) structure.str_items;
+              ~uses:(used (fun it -> it.expr it vb.vb_expr)) ()) vbs
+      | _ -> part ~makes:(made item) ~item:i ~recursive:false ~name:"" ~loc:item.str_loc ~uses:(used (fun it -> it.structure_item it item)) ()) structure.str_items;
   print_string "null]\n"
