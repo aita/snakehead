@@ -25,7 +25,11 @@ let added = ref 0
 let written = ref false   (* whether a None is written where a hint says another type: the other defaults of the kind are looked for at once *)
 let note_written () = if not (!written || off || !level = Off) then (written := true; asked := true)
 let told = ref false   (* whether the program passed, and what is warned of is being told *)
-let reset () = told := false; Hashtbl.reset known; Hashtbl.reset modules; written := false; asked := false; added := 0
+(* The places of the hints that a module of python mode has in its source, by its name; none for a module of which that is not known (Front). A type that
+   the inference found is read with its None too, but leaves no program as it is written *)
+let places : (string, (int * int, unit) Hashtbl.t) Hashtbl.t = Hashtbl.create 8
+let in_source md at = match Hashtbl.find_opt places md with Some t -> Hashtbl.mem t at | None -> true
+let reset () = told := false; Hashtbl.reset known; Hashtbl.reset modules; Hashtbl.reset places; written := false; asked := false; added := 0
 let any () = Hashtbl.length known > 0
 let ever = ref false   (* whether one was added since the load at this level began, also if a later try of it forgot them: Front.load_program *)
 let in_module md = Hashtbl.fold (fun (m, _) _ n -> if m = md then n + 1 else n) known 0
@@ -34,7 +38,7 @@ let place (e : A.expr) = let l = A.written e.loc in (l.line, l.col)
 let is_known h = List.mem h.path (Hashtbl.find_all known (h.md, h.at))
 let add h =
   if off || !level = Off || is_known h || not (Hashtbl.fold (fun _ md any -> any || md = h.md) modules false) then false
-  else (Hashtbl.add known (h.md, h.at) h.path; asked := true; ever := true; incr added; true)
+  else (Hashtbl.add known (h.md, h.at) h.path; asked := true; if in_source h.md h.at then ever := true; incr added; true)
 
 (* (a hint in quotes is what it says) *)
 let rec read (e : A.expr) = match e.desc with
@@ -128,6 +132,23 @@ let none_defaults md (m : A.module_) =
   let before = !asked in
   List.iter stmt m.body;
   asked := before
+
+(* Notes the places of the hints of [m], a module as its source has it *)
+let note_source md (m : A.module_) =
+  let t = Hashtbl.create 16 in
+  let hint = Option.iter (fun h -> Hashtbl.replace t (place h) ()) in
+  let rec stmt (s : A.stmt) =
+    (match s.s with
+     | A.FunctionDef f ->
+       let a = f.fargs in
+       List.iter (fun (x : A.arg) -> hint x.annotation) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg);
+       hint f.returns;
+       List.iter stmt f.body
+     | A.ClassDef c -> List.iter stmt c.cbody
+     | A.AnnAssign (_, h, _, _) -> hint (Some h)
+     | _ -> List.iter (List.iter stmt) (Ast_walk.blocks s)) in
+  List.iter stmt m.body;
+  Hashtbl.replace places md t
 
 (* The module with the hints that are known. [whole]: every name of it is an Any, and such a hint too: a `T | None` is used there after a test of None alone *)
 let module_ ~whole ~path md (m : A.module_) : A.module_ =

@@ -741,6 +741,8 @@ let rec type_statements ~top (body : A.stmt list) =
 (* The files read and parsed for this program, by path: its loads (load_program) parse each once.
    The tree is after the rewritings of the source that no choice of a load changes *)
 let parsed_files : (string, string * A.module_) Hashtbl.t = Hashtbl.create 8
+(* ... and those in python mode as they are without their hints (Syntax.Plain_hints): an Any written there is no hint to leave out. Lifetime: as parsed_files *)
+let without_hints : (string, A.module_) Hashtbl.t = Hashtbl.create 8
 (* the modules that use a thread pool, which dynamic code does not: the error, by path. Lifetime: as parsed_files *)
 let pool_errors : (string, A.loc * string) Hashtbl.t = Hashtbl.create 2
 
@@ -1205,6 +1207,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
             let parsed = if plain then Syntax.Plain_hints.module_ ~keeps:(Syntax.Crossing_names.keeps u.pyname) (Syntax.Singledispatch.module_ parsed) else parsed in
             let parsed = if dynamic then Syntax.Type_aliases.module_ parsed else parsed in
             let parsed = if plain then Syntax.Plain_hints.without_unread parsed else parsed in
+            if plain then Hashtbl.replace without_hints u.path parsed;
             Syntax.Complex_forms.module_ ~dynamic ~loaded:(in_loaded u.path) (Syntax.Except_star.module_ ~dynamic parsed) in
         let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Std_names.module_ ~dynamic:(is_dynamic st.dialects ~name:u.pyname u.path src parsed)
             ~up:(List.length (String.split_on_char '.' u.pyname) - if Filename.basename u.path = "__init__.py" && not (String.ends_with ~suffix:"__init__" u.pyname) then 0 else 1) parsed in
@@ -1335,9 +1338,12 @@ and load_unit_anew ~again ~may st (u : unit_) =
       let ast = if (dynamic && not (Class_consts.is_adapter u.cname)) || Stdmods.in_dir u.path then ast else Syntax.Read_params.module_ ~md:u.cname ast in
       let ast = Syntax.Overloads.module_ ~md:u.cname ast in
       let ast = Super_args.module_ ast in
-      let ast = if (marked || dynamic) && not (Stdmods.in_dir u.path) then Bare_hints.module_ ~any:((dynamic || !Flow.all_names) && !Flow.solved) ~written:(lazy (match Hashtbl.find_opt parsed_files u.path with Some (src, _) -> Syntax.Parse.module_ src | None -> ast)) u.path ast else ast in
+      let ast = if (marked || dynamic) && not (Stdmods.in_dir u.path) then Bare_hints.module_ ~any:((dynamic || !Flow.all_names) && !Flow.solved) ~written:(lazy (match Hashtbl.find_opt without_hints u.path, Hashtbl.find_opt parsed_files u.path with
+          | Some m, _ -> m | None, Some (src, _) -> Syntax.Parse.module_ src | None, None -> ast)) u.path ast else ast in
       let ast = Class_copies.module_ ~file:u.display ast in
-      let ast = if (marked || dynamic) && not (Stdmods.in_dir u.path || Enum_twins.is_twin u.pyname || Class_consts.is_adapter u.pyname || !loaded <> None && not (List.mem u.path !Dynamic.forced)) then Wider_hints.module_ ~whole:(dynamic && whole) ~path:u.path u.cname ast else ast in
+      let ast = if (marked || dynamic) && not (Stdmods.in_dir u.path || Enum_twins.is_twin u.pyname || Class_consts.is_adapter u.pyname || !loaded <> None && not (List.mem u.path !Dynamic.forced)) then begin
+          if not (Hashtbl.mem Wider_hints.places u.cname) then Option.iter (Wider_hints.note_source u.cname) (Hashtbl.find_opt without_hints u.path);
+          Wider_hints.module_ ~whole:(dynamic && whole) ~path:u.path u.cname ast end else ast in
       let ast = Apart.module_ ~file:u.display ast in
       let ast = Const_params.module_ ~file:u.display ast in
       (* dynamic code (Dynamic): a module marked `# snakehead: mode=python` has its unannotated
@@ -3668,7 +3674,7 @@ let lend : (program -> unit) ref = ref ignore
 let forget_sources () =
   Hashtbl.reset found_in;
   Hashtbl.reset Given.fixed;
-  Hashtbl.reset read_trees; Hashtbl.reset parsed_files; Hashtbl.reset pool_errors;
+  Hashtbl.reset read_trees; Hashtbl.reset parsed_files; Hashtbl.reset without_hints; Hashtbl.reset pool_errors;
   not_there := []; Syntax.Place.named := []; Syntax.Implicit_import.unclosed := []; Syntax.Implicit_import.uncaught := []
 
 (* The ignore comments of the program's own modules in code that was checked: not in a function that nothing
