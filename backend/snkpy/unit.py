@@ -741,76 +741,12 @@ class Unit(Front):
 
     def any_op(self, pc: int) -> None:
         """What by_any says: in the code where the type is the one that was met, else the VM does it, or it is left before."""
-        m = self.b
         op, a, b, c = self.parts(pc)
         what = self.f.code[pc + 1] & 255 if op == DYN or op == DYN2 else -1  # (what follows the others is a type)
         gives = self.by_any(pc)
-        there = False
-        if op == DYN and what == D_BUILTIN:
-            name = self.image.constants[(self.f.code[pc + 1] >> 8) - 1]
-            if name == "unbound":
-                self.env[a] = m.number(T_I64, UNBOUND)
-                return
-            if name == "omitted" and c == 0:
-                self.env[a] = self.core("word of", [self.need(OMITTED, 0)])
-                return
-            if name == "exact" and gives <= K_INT:
-                self.env[a] = self.have(b)
-                return
-            if name == "real" and gives == K_FLOAT:
-                self.env[a] = self.number(self.get(b), self.have(b), False)
-                return
-            there = name == "method_there"
-        if op == DYN and what in [D_METHOD, D_CALL] or op == DYN2 and (self.operates(pc) or self.get(b) == K_ANY and len(self.inliner.having(operator(what))) > 0):
-            self.call_any(pc)
+        if self.any_at_once(pc, gives):
             return
-        if op == DYN and what == D_UNPACK:
-            self.unpack(pc)
-            return
-        if op == BOX:
-            of = self.image.types[self.f.code[pc + 1]]
-            of = self.image.types[of[1]] if of[0] == im.OPT else of
-            if of[0] == im.TYPE and self.get(b) > K_BOOL and self.type_as_any(b) >= 0:
-                self.env[a] = self.core("word of", [self.type_as_any(b)])
-                return
-            if of[0] in [im.CLASS, im.STR] and (self.get(b) == K_NONE or self.k.mir[self.get(b)] == self.k.ref):
-                self.env[a] = self.as_word(b)  # (an object's word is what an Any of it is)
-                return
-            self.do(pc)
-            self.dirty |= 1 << a
-            self.env[a] = self.core("load word in vm", [self.offset(self.file, 8 * a)])
-            return
-        if op == DYNTO and self.get(b) > K_ANY and self.is_below(self.k.all[self.get(b)], self.k.all[gives]):
-            self.env[a] = self.have(b)
-            return
-        if op == ANYIS and self.told(pc) >= 0:
-            self.env[a] = m.number(T_I8, self.told(pc))
-            return
-        if op == DYN2 and gives == K_SMALL and self.bits_of(what):  # (small ints as they are: twice their value)
-            self.env[a] = self.core(self.bits_of(what), [self.have(b), self.have(c)])
-            return
-        if op == DYN2 and gives == K_FLOAT and what == D_POW:
-            self.fails()
-            which, given = self.power(self.number(self.get(b), self.have(b), False), self.number(self.get(c), self.have(c), False))
-            out = self.runtime(f"vm {which}", given, [T_F64] * len(given), [T_F64, T_I64], [])
-            self.guard(self.core("none of", [out + 1, m.number(T_I64, 0)]))
-            self.env[a] = out
-            return
-        if op == DYN and what == D_MINUS and gives in [K_SMALL, K_FLOAT]:
-            if gives == K_FLOAT:
-                self.env[a] = self.core("fneg", [self.have(b)])
-                return
-            self.fails()
-            self.env[a] = self.tested("py::int::try_short", [self.tried("py::int::sub", [m.number(T_I64, 0), self.have(b)], True)])[0]
-            return
-        if op == DYN and what == D_INT and self.get(b) == K_FLOAT:
-            self.env[a] = self.quickly(pc, Q_TO_INT, [self.have(b)], K_INT)
-            return
-        if op == DYN and what == D_TRUTH and self.get(b) <= K_NONE:  # (a number, or None, that is known as one)
-            t = self.get(b)
-            self.env[a] = m.number(T_I8, 0) if t == K_NONE else self.have(b) if t == K_BOOL else self.core("fcmp ne", [self.have(b), m.real(T_F64, 0.0)]) if t == K_FLOAT else self.core("set", [self.have(b), m.number(T_I64, 0)])
-            return
-        no: list[int] = []
+        there = op == DYN and what == D_BUILTIN and self.image.constants[(self.f.code[pc + 1] >> 8) - 1] == "method_there"
         slow: list[int] = []
         ways: list[int] = []
         exact = -1  # the way with a number as the field has it
@@ -818,192 +754,345 @@ class Unit(Front):
         self.fails()  # (with what the registers hold before)
         x = self.as_word(b) if (op != DYN or c) and self.get(b) > K_BOOL else -1
         if op == DYNTO and gives == K_BOOL:
-            left, on = m.branch(self.core("is set", [self.core("and", [x, m.number(T_I64, -2)]), m.number(T_I64, 6)]), -1, no, -1, no)
-            slow.append(left)
-            m.enter([on], no, 0)
-            ways.append(m.go(-1, [self.core("none of", [x, m.number(T_I64, 7)])]))
+            self.any_to_bool(x, slow, ways)
         elif op == DYNTO and gives <= K_INT or op == DYNTO and gives == K_FLOAT:
-            y, far = self.op("py::any::try_float" if gives == K_FLOAT else "py::any::try_int", [x])
-            left, on = m.branch(far, -1, no, -1, no)
-            slow.append(left)
-            m.enter([on], no, 0)
-            ways.append(m.go(-1, [y]))
+            self.any_to_number(x, gives, slow, ways)
         elif op == ANYIS:
-            left, on = m.branch(self.no_object(x), -1, [m.number(T_I8, 0)], -1, no)
-            ways.append(left)
-            m.enter([on], no, 0)
-            cell = self.core("load word", [self.place(CELL + pc)])
-            left, on = m.branch(self.core("is set", [self.core("shl", [self.core("xor", [self.core("load word", [x]), cell]), m.number(T_I64, 16)]), m.number(T_I64, 0)]), -1, no, -1, no)
-            slow.append(left)
-            m.enter([on], no, 0)
-            ways.append(m.go(-1, [self.core("set", [self.core("lshr", [cell, m.number(T_I64, 48)]), m.number(T_I64, 0)])]))
+            self.any_is_instance(pc, x, slow, ways)
         elif what in [D_IS, D_ISNOT] and self.get(c if op == DYN2 else b + 1) > K_BOOL and x >= 0:
-            # (None is itself alone; so is an object of a class of the program's, as whose type the cell has it)
-            y = self.as_word(c if op == DYN2 else b + 1)
-            same = self.core("none of" if what == D_IS else "is set", [x, y])
-            for w in [x, y]:
-                left, on = m.branch(self.core("none of", [w, m.number(T_I64, 0)]), -1, [same], -1, no)
-                ways.append(left)
-                m.enter([on] if on >= 0 else no, no, 0)
-            left, on = m.branch(self.no_object(x), -1, no, -1, no)
-            slow.append(left)
-            m.enter([on] if on >= 0 else no, no, 0)
-            far, on = m.branch(self.core("none of", [x, y]), -1, [m.number(T_I8, 1 if what == D_IS else 0)], -1, no)  # (one object is itself, whatever it is)
-            ways.append(far)
-            m.enter([on] if on >= 0 else no, no, 0)
-            self.known_class(pc, x, slow)
-            ways.append(m.go(-1, [same]))
+            self.any_is(pc, x, slow, ways)
         elif op == DYN and what == D_TRUTH and x >= 0:
-            left, on = m.branch(self.core("none of", [x, m.number(T_I64, 0)]), -1, [m.number(T_I8, 0)], -1, no)
-            ways.append(left)
-            m.enter([on] if on >= 0 else no, no, 0)
-            left, on = m.branch(self.core("is set", [self.core("and", [x, m.number(T_I64, -2)]), m.number(T_I64, 6)]), -1, no, -1, no)
-            slow.append(left)
-            m.enter([on] if on >= 0 else no, no, 0)
-            ways.append(m.go(-1, [self.core("none of", [x, m.number(T_I64, 7)])]))
+            self.any_truth(x, slow, ways)
         elif what == D_ITEM and op == DYN2 or what == D_SETITEM and op == DYN:
-            i = c if op == DYN2 else b + 1
-            if x >= 0 and self.get(b) != K_STR and self.get(i) in [K_SMALL, K_INT, K_ANY]:  # (a list of Anys, and an int in its bounds)
-                left, on = m.branch(self.no_object(x), -1, no, -1, no)
-                slow.append(left)
-                m.enter([on] if on >= 0 else no, no, 0)
-                index = self.have(i)
-                if self.get(i) == K_ANY:
-                    index, far = self.op("py::any::try_int", [index])
-                    left, on = m.branch(far, -1, no, -1, no)
-                    slow.append(left)
-                    m.enter([on] if on >= 0 else no, no, 0)
-                if self.get(i) == K_INT:
-                    left, on = m.branch(self.core("set", [self.core("and", [index, m.number(T_I64, 1)]), m.number(T_I64, 0)]), -1, no, -1, no)
-                    slow.append(left)
-                    m.enter([on] if on >= 0 else no, no, 0)
-                held = self.core("load word", [x])
-                other, on = m.branch(self.core("is set", [held, self.core("load word in fixed", [self.place(WORDS)])]), -1, no, -1, no)
-                if what == D_ITEM and self.header == 16:  # (or a tuple of them)
-                    m.enter([other] if other >= 0 else no, no, 0)
-                    other, same = m.branch(self.core("is set", [held, self.core("word of", [self.need(TUPLE_TYPE, 0)])]), -1, no, -1, no)
-                    m.enter([same] if same >= 0 else no, no, 0)
-                    # (its number of items, and how they are traced; of one that is an Any all are Anys)
-                    head, k = self.core("load word in fixed", [self.offset(x, 8)]), self.core("lshr", [index, m.number(T_I64, 1)])
-                    left, same = m.branch(self.core("not under", [k, self.core("and", [head, m.number(T_I64, 0xFFFFFFFF)])]), -1, no, -1, no)
-                    slow.append(left)
-                    m.enter([same] if same >= 0 else no, no, 0)
-                    ways.append(m.go(-1, [self.core("load word in fixed", [self.offset(self.core("ptradd", [x, self.core("shl", [k, m.number(T_I64, 3)])]), 16)])]))
-                slow.append(other)
-                m.enter([on] if on >= 0 else no, no, 0)
-                k = index
-                left, on = m.branch(self.core("not under", [k, self.op("py::list::len", [x])[0]]), -1, no, -1, no)
-                slow.append(left)
-                m.enter([on] if on >= 0 else no, no, 0)
-                k = self.core("lshr", [k, m.number(T_I64, 1)])
-                if what == D_ITEM:
-                    ways.append(m.go(-1, [self.op("py::list::get<any>", [x, k])[0]]))
-                else:
-                    y = self.stored(b + 2, K_ANY)
-                    self.op("py::list::set<any>", [x, k, y])
-                    self.shade(b + 2, y)
-                    ways.append(m.go(-1, [m.number(T_I64, 0)]))
+            self.any_item(pc, x, slow, ways)
         elif op == DYN and what == D_ITER and c == 1 and x >= 0 and self.header == 16:
             ways += self.iterates(x, slow)
         elif op == DYN and what == D_BUILTIN and (self.image.constants[(self.f.code[pc + 1] >> 8) - 1] == "tuple_of" and c == 1 and x >= 0 or self.image.constants[(self.f.code[pc + 1] >> 8) - 1] == "set" and c == 0):
-            # (a tuple of a list of Anys; an empty set)
-            y = self.runtime(f"vm {Q_NEW_SET}", [], [], [T_I64], ["writes(vm)"]) if x < 0 else self.runtime(f"vm {Q_TUPLE_OF}", [x], [T_I64], [T_I64], ["writes(vm)"])
-            left, on = m.branch(self.core("none of", [y, m.number(T_I64, 0)]), -1, no, -1, [y])
-            slow.append(left)
-            ways.append(on)
+            self.any_new_of(x, slow, ways)
         elif op == DYN and what == D_BUILTIN and x >= 0 and self.image.constants[(self.f.code[pc + 1] >> 8) - 1] == "real":
-            # (what a function of `math` is given: a float is itself)
-            _, far = self.op("py::any::try_float", [x])
-            left, on = m.branch(far, -1, no, -1, [x])
-            slow.append(left)
-            ways.append(on)
+            self.any_real(x, slow, ways)
         elif op == DYN and what == D_BUILTIN and x >= 0 and self.image.constants[(self.f.code[pc + 1] >> 8) - 1] == "union":
-            # (what passes is given as it is: an int or a None, if one did before, and an object of the type that did)
-            passes = self.core("load word", [self.offset(self.place(CELL + pc), 8)])
-            left, on = m.branch(self.no_object(x), -1, no, -1, no)
-            m.enter([on] if on >= 0 else no, no, 0)
-            far, same = m.branch(self.core("is set", [self.core("load word", [x]), self.core("load word", [self.place(CELL + pc)])]), -1, no, -1, [x])
-            ways.append(same)
-            slow.append(far)
-            m.enter([left] if left >= 0 else no, no, 0)
-            number, other = m.branch(self.core("above", [x, m.number(T_I64, 0xFFFFFFFFFFFF)]), -1, no, -1, no)
-            for e, bit in [(number, 1), (other, 2)]:
-                if e < 0:
-                    continue
-                m.enter([e], no, 0)
-                far, on = m.branch(self.core("none of", [x if bit == 2 else self.core("lshr", [x, m.number(T_I64, 48)]), m.number(T_I64, 0 if bit == 2 else 0xFFFF)]), -1, no, -1, no)
-                slow.append(on)
-                m.enter([far] if far >= 0 else no, no, 0)
-                far, on = m.branch(self.core("none of", [self.core("and", [passes, m.number(T_I64, bit)]), m.number(T_I64, 0)]), -1, no, -1, [x])
-                slow.append(far)
-                ways.append(on)
+            self.any_union(pc, x, slow, ways)
         elif op == DYN2 and D_EQ <= what <= D_GE and all([self.get(q) in [K_ANY, K_SMALL, K_INT] for q in [b, c]]):
-            two: list[int] = []
-            for q in [b, c]:
-                if self.get(q) <= K_INT:
-                    if self.get(q) == K_INT:
-                        left, on = m.branch(self.core("set", [self.core("and", [self.have(q), m.number(T_I64, 1)]), m.number(T_I64, 0)]), -1, no, -1, no)
-                        slow.append(left)
-                        m.enter([on] if on >= 0 else no, no, 0)
-                    two.append(self.have(q))
-                    continue
-                y, far = self.op("py::any::try_int", [self.have(q)])
+            self.any_compare(pc, slow, ways)
+        elif x >= 0 and (op == DYNTO and gives > K_BOOL or there or op == DYN and what in [D_GETATTR, D_SETATTR]):
+            exact = self.any_field(pc, x, there, slow, ways)
+        self.any_end(pc, gives, exact, types, slow, ways)
+
+    def any_at_once(self, pc: int, gives: int) -> bool:
+        """What of an instruction for an Any needs no test of the word, or no way of its own; False: it is none of these."""
+        m = self.b
+        op, a, b, c = self.parts(pc)
+        what = self.f.code[pc + 1] & 255 if op == DYN or op == DYN2 else -1
+        if op == DYN and what == D_BUILTIN:
+            name = self.image.constants[(self.f.code[pc + 1] >> 8) - 1]
+            if name == "unbound":
+                self.env[a] = m.number(T_I64, UNBOUND)
+                return True
+            if name == "omitted" and c == 0:
+                self.env[a] = self.core("word of", [self.need(OMITTED, 0)])
+                return True
+            if name == "exact" and gives <= K_INT:
+                self.env[a] = self.have(b)
+                return True
+            if name == "real" and gives == K_FLOAT:
+                self.env[a] = self.number(self.get(b), self.have(b), False)
+                return True
+        if op == DYN and what in [D_METHOD, D_CALL] or op == DYN2 and (self.operates(pc) or self.get(b) == K_ANY and len(self.inliner.having(operator(what))) > 0):
+            self.call_any(pc)
+            return True
+        if op == DYN and what == D_UNPACK:
+            self.unpack(pc)
+            return True
+        if op == BOX:
+            of = self.image.types[self.f.code[pc + 1]]
+            of = self.image.types[of[1]] if of[0] == im.OPT else of
+            if of[0] == im.TYPE and self.get(b) > K_BOOL and self.type_as_any(b) >= 0:
+                self.env[a] = self.core("word of", [self.type_as_any(b)])
+                return True
+            if of[0] in [im.CLASS, im.STR] and (self.get(b) == K_NONE or self.k.mir[self.get(b)] == self.k.ref):
+                self.env[a] = self.as_word(b)  # (an object's word is what an Any of it is)
+                return True
+            self.do(pc)
+            self.dirty |= 1 << a
+            self.env[a] = self.core("load word in vm", [self.offset(self.file, 8 * a)])
+            return True
+        if op == DYNTO and self.get(b) > K_ANY and self.is_below(self.k.all[self.get(b)], self.k.all[gives]):
+            self.env[a] = self.have(b)
+            return True
+        if op == ANYIS and self.told(pc) >= 0:
+            self.env[a] = m.number(T_I8, self.told(pc))
+            return True
+        if op == DYN2 and gives == K_SMALL and self.bits_of(what):  # (small ints as they are: twice their value)
+            self.env[a] = self.core(self.bits_of(what), [self.have(b), self.have(c)])
+            return True
+        if op == DYN2 and gives == K_FLOAT and what == D_POW:
+            self.fails()
+            which, given = self.power(self.number(self.get(b), self.have(b), False), self.number(self.get(c), self.have(c), False))
+            out = self.runtime(f"vm {which}", given, [T_F64] * len(given), [T_F64, T_I64], [])
+            self.guard(self.core("none of", [out + 1, m.number(T_I64, 0)]))
+            self.env[a] = out
+            return True
+        if op == DYN and what == D_MINUS and gives in [K_SMALL, K_FLOAT]:
+            if gives == K_FLOAT:
+                self.env[a] = self.core("fneg", [self.have(b)])
+                return True
+            self.fails()
+            self.env[a] = self.tested("py::int::try_short", [self.tried("py::int::sub", [m.number(T_I64, 0), self.have(b)], True)])[0]
+            return True
+        if op == DYN and what == D_INT and self.get(b) == K_FLOAT:
+            self.env[a] = self.quickly(pc, Q_TO_INT, [self.have(b)], K_INT)
+            return True
+        if op == DYN and what == D_TRUTH and self.get(b) <= K_NONE:  # (a number, or None, that is known as one)
+            t = self.get(b)
+            self.env[a] = m.number(T_I8, 0) if t == K_NONE else self.have(b) if t == K_BOOL else self.core("fcmp ne", [self.have(b), m.real(T_F64, 0.0)]) if t == K_FLOAT else self.core("set", [self.have(b), m.number(T_I64, 0)])
+            return True
+        return False
+
+    def any_to_bool(self, x: int, slow: list[int], ways: list[int]) -> None:
+        """bool(x) where x is True or False."""
+        m = self.b
+        no: list[int] = []
+        left, on = m.branch(self.core("is set", [self.core("and", [x, m.number(T_I64, -2)]), m.number(T_I64, 6)]), -1, no, -1, no)
+        slow.append(left)
+        m.enter([on], no, 0)
+        ways.append(m.go(-1, [self.core("none of", [x, m.number(T_I64, 7)])]))
+
+    def any_to_number(self, x: int, gives: int, slow: list[int], ways: list[int]) -> None:
+        """An int or a float out of an Any."""
+        m = self.b
+        no: list[int] = []
+        y, far = self.op("py::any::try_float" if gives == K_FLOAT else "py::any::try_int", [x])
+        left, on = m.branch(far, -1, no, -1, no)
+        slow.append(left)
+        m.enter([on], no, 0)
+        ways.append(m.go(-1, [y]))
+
+    def any_is_instance(self, pc: int, x: int, slow: list[int], ways: list[int]) -> None:
+        """isinstance() of an Any, by the type that the cell has."""
+        m = self.b
+        no: list[int] = []
+        left, on = m.branch(self.no_object(x), -1, [m.number(T_I8, 0)], -1, no)
+        ways.append(left)
+        m.enter([on], no, 0)
+        cell = self.core("load word", [self.place(CELL + pc)])
+        left, on = m.branch(self.core("is set", [self.core("shl", [self.core("xor", [self.core("load word", [x]), cell]), m.number(T_I64, 16)]), m.number(T_I64, 0)]), -1, no, -1, no)
+        slow.append(left)
+        m.enter([on], no, 0)
+        ways.append(m.go(-1, [self.core("set", [self.core("lshr", [cell, m.number(T_I64, 48)]), m.number(T_I64, 0)])]))
+
+    def any_is(self, pc: int, x: int, slow: list[int], ways: list[int]) -> None:
+        """`is` and `is not`, with an operand that is a word."""
+        m = self.b
+        op, a, b, c = self.parts(pc)
+        what = self.f.code[pc + 1] & 255 if op == DYN or op == DYN2 else -1
+        no: list[int] = []
+        # (None is itself alone; so is an object of a class of the program's, as whose type the cell has it)
+        y = self.as_word(c if op == DYN2 else b + 1)
+        same = self.core("none of" if what == D_IS else "is set", [x, y])
+        for w in [x, y]:
+            left, on = m.branch(self.core("none of", [w, m.number(T_I64, 0)]), -1, [same], -1, no)
+            ways.append(left)
+            m.enter([on] if on >= 0 else no, no, 0)
+        left, on = m.branch(self.no_object(x), -1, no, -1, no)
+        slow.append(left)
+        m.enter([on] if on >= 0 else no, no, 0)
+        far, on = m.branch(self.core("none of", [x, y]), -1, [m.number(T_I8, 1 if what == D_IS else 0)], -1, no)  # (one object is itself, whatever it is)
+        ways.append(far)
+        m.enter([on] if on >= 0 else no, no, 0)
+        self.known_class(pc, x, slow)
+        ways.append(m.go(-1, [same]))
+
+    def any_truth(self, x: int, slow: list[int], ways: list[int]) -> None:
+        """The truth of an Any that is None or a bool."""
+        m = self.b
+        no: list[int] = []
+        left, on = m.branch(self.core("none of", [x, m.number(T_I64, 0)]), -1, [m.number(T_I8, 0)], -1, no)
+        ways.append(left)
+        m.enter([on] if on >= 0 else no, no, 0)
+        left, on = m.branch(self.core("is set", [self.core("and", [x, m.number(T_I64, -2)]), m.number(T_I64, 6)]), -1, no, -1, no)
+        slow.append(left)
+        m.enter([on] if on >= 0 else no, no, 0)
+        ways.append(m.go(-1, [self.core("none of", [x, m.number(T_I64, 7)])]))
+
+    def any_item(self, pc: int, x: int, slow: list[int], ways: list[int]) -> None:
+        """x[i] and x[i] = y of a list of Anys (x[i] of a tuple too) by an int."""
+        m = self.b
+        op, a, b, c = self.parts(pc)
+        what = self.f.code[pc + 1] & 255 if op == DYN or op == DYN2 else -1
+        no: list[int] = []
+        i = c if op == DYN2 else b + 1
+        if x >= 0 and self.get(b) != K_STR and self.get(i) in [K_SMALL, K_INT, K_ANY]:  # (a list of Anys, and an int in its bounds)
+            left, on = m.branch(self.no_object(x), -1, no, -1, no)
+            slow.append(left)
+            m.enter([on] if on >= 0 else no, no, 0)
+            index = self.have(i)
+            if self.get(i) == K_ANY:
+                index, far = self.op("py::any::try_int", [index])
                 left, on = m.branch(far, -1, no, -1, no)
                 slow.append(left)
                 m.enter([on] if on >= 0 else no, no, 0)
-                two.append(y)
-            ways.append(m.go(-1, [self.compared(what - D_EQ, two[0], two[1], False, True)]))
-        elif x >= 0 and (op == DYNTO and gives > K_BOOL or there or op == DYN and what in [D_GETATTR, D_SETATTR]):
-            if op == DYNTO and self.type_in(pc) == im.OPT:
-                left, on = m.branch(self.core("none of", [x, m.number(T_I64, 0)]), -1, [x], -1, no)
-                ways.append(left)
-                m.enter([on] if on >= 0 else no, no, 0)
-            left, on = m.branch(self.no_object(x), -1, no, -1, no)
-            slow.append(left)
-            m.enter([on], no, 0)
-            if op == DYN and what == D_SETATTR and (self.get(b + 1) == K_ANY or self.get(b + 1) == K_NONE or self.k.mir[self.get(b + 1)] == self.k.ref):
-                ways.append(self.sets_object(pc, x, b + 1))
-            cell = self.known_class(pc, x, slow, 4 if op == DYNTO or there or what == D_GETATTR else 2, op == DYN and what == D_GETATTR)
-            if op == DYNTO or there:
-                ways.append(m.go(-1, [x]))
-            else:
-                # (the field's place, 13 bits, and what it holds: an Any, an int, a bool or a float)
-                cell = self.core("lshr", [cell, m.number(T_I64, 48)])
-                at = self.core("ptradd", [x, self.core("mul", [self.core("and", [cell, m.number(T_I64, 0x1FFF)]), m.number(T_I64, 8)])])
-                holds = self.core("lshr", [cell, m.number(T_I64, 13)])
-                t = self.regs_after[a] if what == D_GETATTR else self.get(b + 1)
-                own = 1 if t == K_SMALL or t == K_INT else 2 if t == K_BOOL else 3 if t == K_FLOAT else 0
-                left, on = m.branch(self.core("is set", [holds, m.number(T_I64, own)]), -1, no, -1, no)
-                if what == D_GETATTR and left >= 0:
-                    m.enter([left], no, 0)
-                    left, any_ = m.branch(self.core("is set", [holds, m.number(T_I64, 0 if own else 2)]), -1, no, -1, no)
-                    m.enter([any_] if any_ >= 0 else no, no, 0)
-                    y = self.core("load word", [at])
-                    ways.append(m.go(-1, [y if own else self.core("add", [self.core("lshr", [y, m.number(T_I64, 1)]), m.number(T_I64, 6)])]))
-                elif own and left >= 0:  # (a number in a field for Anys)
-                    m.enter([left], no, 0)
-                    left, any_ = m.branch(self.core("is set", [holds, m.number(T_I64, 0)]), -1, no, -1, no)
-                    m.enter([any_] if any_ >= 0 else no, no, 0)
-                    y = self.stored(b + 1, K_ANY)
-                    self.core("store word", [y, at])
-                    self.shade(b + 1, y)
-                    ways.append(m.go(-1, [m.number(T_I64, 0)]))
+            if self.get(i) == K_INT:
+                left, on = m.branch(self.core("set", [self.core("and", [index, m.number(T_I64, 1)]), m.number(T_I64, 0)]), -1, no, -1, no)
                 slow.append(left)
                 m.enter([on] if on >= 0 else no, no, 0)
-                if what == D_GETATTR and own:
-                    direct = self.core("load float" if t == K_FLOAT else "load word", [at])
-                    if t == K_SMALL:
-                        self.tested("py::int::large", [direct])
-                    exact = m.go(-1, [direct])
-                elif what == D_GETATTR:
-                    ways.append(m.go(-1, [self.core("load word", [at])]))
-                else:
-                    y = self.stored(b + 1, K_ANY if own == 0 else t)
-                    if t == K_BOOL:
-                        y = self.core("select", [y, m.number(T_I64, 2), m.number(T_I64, 0)])
-                    self.core("store float" if t == K_FLOAT else "store word", [y, at])
-                    self.shade(b + 1, y)
-                    ways.append(m.go(-1, [m.number(T_I64, 0)]))
+            held = self.core("load word", [x])
+            other, on = m.branch(self.core("is set", [held, self.core("load word in fixed", [self.place(WORDS)])]), -1, no, -1, no)
+            if what == D_ITEM and self.header == 16:  # (or a tuple of them)
+                m.enter([other] if other >= 0 else no, no, 0)
+                other, same = m.branch(self.core("is set", [held, self.core("word of", [self.need(TUPLE_TYPE, 0)])]), -1, no, -1, no)
+                m.enter([same] if same >= 0 else no, no, 0)
+                # (its number of items, and how they are traced; of one that is an Any all are Anys)
+                head, k = self.core("load word in fixed", [self.offset(x, 8)]), self.core("lshr", [index, m.number(T_I64, 1)])
+                left, same = m.branch(self.core("not under", [k, self.core("and", [head, m.number(T_I64, 0xFFFFFFFF)])]), -1, no, -1, no)
+                slow.append(left)
+                m.enter([same] if same >= 0 else no, no, 0)
+                ways.append(m.go(-1, [self.core("load word in fixed", [self.offset(self.core("ptradd", [x, self.core("shl", [k, m.number(T_I64, 3)])]), 16)])]))
+            slow.append(other)
+            m.enter([on] if on >= 0 else no, no, 0)
+            k = index
+            left, on = m.branch(self.core("not under", [k, self.op("py::list::len", [x])[0]]), -1, no, -1, no)
+            slow.append(left)
+            m.enter([on] if on >= 0 else no, no, 0)
+            k = self.core("lshr", [k, m.number(T_I64, 1)])
+            if what == D_ITEM:
+                ways.append(m.go(-1, [self.op("py::list::get<any>", [x, k])[0]]))
+            else:
+                y = self.stored(b + 2, K_ANY)
+                self.op("py::list::set<any>", [x, k, y])
+                self.shade(b + 2, y)
+                ways.append(m.go(-1, [m.number(T_I64, 0)]))
+
+    def any_new_of(self, x: int, slow: list[int], ways: list[int]) -> None:
+        """tuple_of() of a list of Anys, and an empty set."""
+        m = self.b
+        no: list[int] = []
+        y = self.runtime(f"vm {Q_NEW_SET}", [], [], [T_I64], ["writes(vm)"]) if x < 0 else self.runtime(f"vm {Q_TUPLE_OF}", [x], [T_I64], [T_I64], ["writes(vm)"])
+        left, on = m.branch(self.core("none of", [y, m.number(T_I64, 0)]), -1, no, -1, [y])
+        slow.append(left)
+        ways.append(on)
+
+    def any_real(self, x: int, slow: list[int], ways: list[int]) -> None:
+        """What a function of `math` is given: a float is itself."""
+        m = self.b
+        no: list[int] = []
+        _, far = self.op("py::any::try_float", [x])
+        left, on = m.branch(far, -1, no, -1, [x])
+        slow.append(left)
+        ways.append(on)
+
+    def any_union(self, pc: int, x: int, slow: list[int], ways: list[int]) -> None:
+        """A value that a union lets through."""
+        m = self.b
+        no: list[int] = []
+        # (what passes is given as it is: an int or a None, if one did before, and an object of the type that did)
+        passes = self.core("load word", [self.offset(self.place(CELL + pc), 8)])
+        left, on = m.branch(self.no_object(x), -1, no, -1, no)
+        m.enter([on] if on >= 0 else no, no, 0)
+        far, same = m.branch(self.core("is set", [self.core("load word", [x]), self.core("load word", [self.place(CELL + pc)])]), -1, no, -1, [x])
+        ways.append(same)
+        slow.append(far)
+        m.enter([left] if left >= 0 else no, no, 0)
+        number, other = m.branch(self.core("above", [x, m.number(T_I64, 0xFFFFFFFFFFFF)]), -1, no, -1, no)
+        for e, bit in [(number, 1), (other, 2)]:
+            if e < 0:
+                continue
+            m.enter([e], no, 0)
+            far, on = m.branch(self.core("none of", [x if bit == 2 else self.core("lshr", [x, m.number(T_I64, 48)]), m.number(T_I64, 0 if bit == 2 else 0xFFFF)]), -1, no, -1, no)
+            slow.append(on)
+            m.enter([far] if far >= 0 else no, no, 0)
+            far, on = m.branch(self.core("none of", [self.core("and", [passes, m.number(T_I64, bit)]), m.number(T_I64, 0)]), -1, no, -1, [x])
+            slow.append(far)
+            ways.append(on)
+
+    def any_compare(self, pc: int, slow: list[int], ways: list[int]) -> None:
+        """A comparison of two Anys, or ints, that are small ints."""
+        m = self.b
+        op, _, b, c = self.parts(pc)
+        what = self.f.code[pc + 1] & 255 if op == DYN or op == DYN2 else -1
+        no: list[int] = []
+        two: list[int] = []
+        for q in [b, c]:
+            if self.get(q) <= K_INT:
+                if self.get(q) == K_INT:
+                    left, on = m.branch(self.core("set", [self.core("and", [self.have(q), m.number(T_I64, 1)]), m.number(T_I64, 0)]), -1, no, -1, no)
+                    slow.append(left)
+                    m.enter([on] if on >= 0 else no, no, 0)
+                two.append(self.have(q))
+                continue
+            y, far = self.op("py::any::try_int", [self.have(q)])
+            left, on = m.branch(far, -1, no, -1, no)
+            slow.append(left)
+            m.enter([on] if on >= 0 else no, no, 0)
+            two.append(y)
+        ways.append(m.go(-1, [self.compared(what - D_EQ, two[0], two[1], False, True)]))
+
+    def any_field(self, pc: int, x: int, there: bool, slow: list[int], ways: list[int]) -> int:
+        """Of an object: as a class or a str, a method that is there, an attribute got or set.
+        Gives the way with a number as the field has it; -1: there is none."""
+        m = self.b
+        op, a, b, _ = self.parts(pc)
+        what = self.f.code[pc + 1] & 255 if op == DYN or op == DYN2 else -1
+        no: list[int] = []
+        exact = -1
+        if op == DYNTO and self.type_in(pc) == im.OPT:
+            left, on = m.branch(self.core("none of", [x, m.number(T_I64, 0)]), -1, [x], -1, no)
+            ways.append(left)
+            m.enter([on] if on >= 0 else no, no, 0)
+        left, on = m.branch(self.no_object(x), -1, no, -1, no)
+        slow.append(left)
+        m.enter([on], no, 0)
+        if op == DYN and what == D_SETATTR and (self.get(b + 1) == K_ANY or self.get(b + 1) == K_NONE or self.k.mir[self.get(b + 1)] == self.k.ref):
+            ways.append(self.sets_object(pc, x, b + 1))
+        cell = self.known_class(pc, x, slow, 4 if op == DYNTO or there or what == D_GETATTR else 2, op == DYN and what == D_GETATTR)
+        if op == DYNTO or there:
+            ways.append(m.go(-1, [x]))
+        else:
+            # (the field's place, 13 bits, and what it holds: an Any, an int, a bool or a float)
+            cell = self.core("lshr", [cell, m.number(T_I64, 48)])
+            at = self.core("ptradd", [x, self.core("mul", [self.core("and", [cell, m.number(T_I64, 0x1FFF)]), m.number(T_I64, 8)])])
+            holds = self.core("lshr", [cell, m.number(T_I64, 13)])
+            t = self.regs_after[a] if what == D_GETATTR else self.get(b + 1)
+            own = 1 if t == K_SMALL or t == K_INT else 2 if t == K_BOOL else 3 if t == K_FLOAT else 0
+            left, on = m.branch(self.core("is set", [holds, m.number(T_I64, own)]), -1, no, -1, no)
+            if what == D_GETATTR and left >= 0:
+                m.enter([left], no, 0)
+                left, any_ = m.branch(self.core("is set", [holds, m.number(T_I64, 0 if own else 2)]), -1, no, -1, no)
+                m.enter([any_] if any_ >= 0 else no, no, 0)
+                y = self.core("load word", [at])
+                ways.append(m.go(-1, [y if own else self.core("add", [self.core("lshr", [y, m.number(T_I64, 1)]), m.number(T_I64, 6)])]))
+            elif own and left >= 0:  # (a number in a field for Anys)
+                m.enter([left], no, 0)
+                left, any_ = m.branch(self.core("is set", [holds, m.number(T_I64, 0)]), -1, no, -1, no)
+                m.enter([any_] if any_ >= 0 else no, no, 0)
+                y = self.stored(b + 1, K_ANY)
+                self.core("store word", [y, at])
+                self.shade(b + 1, y)
+                ways.append(m.go(-1, [m.number(T_I64, 0)]))
+            slow.append(left)
+            m.enter([on] if on >= 0 else no, no, 0)
+            if what == D_GETATTR and own:
+                direct = self.core("load float" if t == K_FLOAT else "load word", [at])
+                if t == K_SMALL:
+                    self.tested("py::int::large", [direct])
+                exact = m.go(-1, [direct])
+            elif what == D_GETATTR:
+                ways.append(m.go(-1, [self.core("load word", [at])]))
+            else:
+                y = self.stored(b + 1, K_ANY if own == 0 else t)
+                if t == K_BOOL:
+                    y = self.core("select", [y, m.number(T_I64, 2), m.number(T_I64, 0)])
+                self.core("store float" if t == K_FLOAT else "store word", [y, at])
+                self.shade(b + 1, y)
+                ways.append(m.go(-1, [m.number(T_I64, 0)]))
+        return exact
+
+    def any_end(self, pc: int, gives: int, exact: int, types: list[int], slow: list[int], ways: list[int]) -> None:
+        """The way by the VM (`slow`), where the ways meet, and what the instruction gives."""
+        m = self.b
+        op, a, _, _ = self.parts(pc)
+        what = self.f.code[pc + 1] & 255 if op == DYN or op == DYN2 else -1
+        no: list[int] = []
         if slow or not ways:
             if slow:
                 m.enter(slow, no, 0)
@@ -1909,23 +1998,67 @@ class Unit(Front):
         elif op == UNBOX and self.opens(pc):
             self.open_any(pc)
         elif op == RET or op == RET0:
-            if not self.whole:
-                raise Refused("a return")
-            zero = self.b.number(T_I64, 0)
-            if self.gen:
-                x = self.vm_word(a, self.known[pc][a]) if op == RET else zero
-                self.runtime(f"vm {Q_GEN_END}", [self.own], [T_PTR], [], ["writes(vm)"])
-                self.b.give([x, self.b.number(T_I64, ENDS)])
-            elif self.result == K_NONE:
-                self.b.give([zero])
-            else:
-                self.b.give([self.stored(a, self.result) if op == RET else self.nothing_of(self.passed(self.result)), zero])
-            self.returns = True
+            self.unit_return(pc, op, a)
         elif op == LOADK and self.large(n):
             self.env[a] = self.core("load word in fixed", [self.place(CONSTANT + n)])
         elif op == LOADK and gives != K_FLOAT and gives != K_ANY and self.k.mir[gives] == self.k.ref:
             self.env[a] = self.core("load ref in fixed", [self.place(CONSTANT + n)])
-        elif op == SHL or op == SHR:
+        elif (op in [SHL, SHR, DIVI, ABSI] or op == DYN and self.get(b) == K_ANY or op == TRUTH and self.truth_of(pc) != 0
+              or op == EQT and self.numbers(self.get(b), self.get(c)) and not self.f.code[pc + 1] >> 30 & 1):
+            self.unit_value(pc, op, a, b, c)
+        elif op == CHECK:
+            if self.get(a) != K_BOOL:
+                raise Refused("a test of what is no bool")
+            self.guard(self.core("not", [self.have(a), self.b.number(T_I8, 0)]))
+        elif op in [GETF, GETFC, TGET, GETG]:
+            self.unit_read(pc, op, a, b, c, n, gives)
+        elif op in [SETF, SETFS, SETG, LGET, LSET, LSETI, LSETR, LSETF, LSETB, LAPPEND] or LAPPENDI <= op <= LAPPENDR or op == DYN2 and self.dynamic_op(pc) == D_ITEM:
+            self.unit_store(pc, op, a, b, c, n, gives)
+        elif op == EQS or op == NES or op == EQT and self.asks_eqt(pc):
+            self.unit_equal(pc, op, a, b, c)
+        elif (op == NEW or op == NEWLIST) and self.makes(pc):
+            pass
+        elif op == RESUME:
+            self.steps(pc)
+        elif op == POWF and self.get(b) == K_FLOAT and self.get(c) == K_FLOAT:
+            which, given = self.power(self.have(b), self.have(c))
+            self.env[a] = self.quickly(pc, which, given, K_FLOAT)
+        elif op == F2I and self.get(b) == K_FLOAT:
+            self.env[a] = self.quickly(pc, Q_TO_INT, [self.have(b)], K_INT)
+        elif op == ISINST and (self.get(b) == K_NONE or self.k.mir[self.get(b)] == self.k.ref):
+            self.env[a] = self.instance(pc)
+        elif op == CALLN and self.fills(pc):
+            pass
+        elif (op == CALLN or op == LSLICE) and self.quick(pc):
+            pass
+        elif op == CALLN and self.known_native(pc):
+            pass
+        elif op in [FUNC, BIND, BINDV, NEWTUP] and self.makes_other(pc):
+            pass
+        elif HELPED[op] or op == EQT or op == TRUTH:
+            self.unit_helped(pc, op, a, gives)
+        else:
+            return False
+        return True
+
+    def unit_return(self, pc: int, op: int, a: int) -> None:
+        """RET and RET0 of a whole function's unit."""
+        if not self.whole:
+            raise Refused("a return")
+        zero = self.b.number(T_I64, 0)
+        if self.gen:
+            x = self.vm_word(a, self.known[pc][a]) if op == RET else zero
+            self.runtime(f"vm {Q_GEN_END}", [self.own], [T_PTR], [], ["writes(vm)"])
+            self.b.give([x, self.b.number(T_I64, ENDS)])
+        elif self.result == K_NONE:
+            self.b.give([zero])
+        else:
+            self.b.give([self.stored(a, self.result) if op == RET else self.nothing_of(self.passed(self.result)), zero])
+        self.returns = True
+
+    def unit_value(self, pc: int, op: int, a: int, b: int, c: int) -> None:
+        """What is computed from registers alone: a shift, len() of an Any, a comparison of numbers, a division, abs() and a truth."""
+        if op == SHL or op == SHR:
             self.env[a] = self.tested("py::int::try_shl" if op == SHL else "py::int::try_shr", [self.read(b, self.k.int), self.read(c, self.k.int)])[0]
         elif op == DYN and self.get(b) == K_ANY:
             self.env[a] = self.length(pc)
@@ -1955,14 +2088,13 @@ class Unit(Front):
         elif op == TRUTH and self.truth_of(pc) == 4:
             size = self.core("load word", [self.offset(self.read(b, self.k.ref), 8)])
             self.env[a] = self.core("set", [self.core("shl", [size, self.b.number(T_I64, 2)]), self.b.number(T_I64, 0)])
-        elif op == TRUTH and self.truth_of(pc) != 0:
+        else:
             x = self.op("py::list::len", [self.read(b, self.k.ref)])[0] if self.truth_of(pc) == 1 else self.as_word(b, True)
             self.env[a] = self.core("set", [x, self.b.number(T_I64, 0)])
-        elif op == CHECK:
-            if self.get(a) != K_BOOL:
-                raise Refused("a test of what is no bool")
-            self.guard(self.core("not", [self.have(a), self.b.number(T_I8, 0)]))
-        elif op == GETF or op == GETFC:
+
+    def unit_read(self, pc: int, op: int, a: int, b: int, c: int, n: int, gives: int) -> None:
+        """A field, an item of a tuple or a global read."""
+        if op == GETF or op == GETFC:
             p = self.read(b, self.k.ref)
             if op == GETFC:
                 self.guard(self.unset(p, c))
@@ -1972,9 +2104,12 @@ class Unit(Front):
             self.env[a] = self.recorded_as(pc, x, gives)
         elif op == TGET:
             self.env[a] = self.loaded_from(pc, self.offset(self.read(b, self.k.ref), self.header + 8 * c), self.given(pc), gives, "fixed")
-        elif op == GETG:
+        else:
             self.env[a] = self.loaded_from(pc, self.place(GLOBAL + n), self.given(pc), gives, "global")
-        elif op == SETF or op == SETFS:
+
+    def unit_store(self, pc: int, op: int, a: int, b: int, c: int, n: int, gives: int) -> None:
+        """A field or a global written; an item of a list read or written, and one appended."""
+        if op == SETF or op == SETFS:
             p = self.read(a, self.k.ref)
             t = self.field(a, b)
             x = self.stored(c, t)
@@ -1994,7 +2129,7 @@ class Unit(Front):
             x = self.stored(c, self.item_type(op, LSETI))
             self.op(f"py::list::set<{self.item_word(op, LSETI)}>", [xs, self.item(xs, self.read(b, self.k.int)), x])
             self.shade(c, x)
-        elif op == LAPPEND or LAPPENDI <= op <= LAPPENDR:
+        else:
             xs = self.words_list(a) if op == LAPPEND else self.read(a, self.k.ref)
             x = self.stored(b, self.item_type(op, LAPPENDI))
             room, full = self.b.branch(self.op("py::list::full", [xs])[0], -1, [], -1, [])
@@ -2018,66 +2153,48 @@ class Unit(Front):
                 self.shade(b, x)
                 ways.append(self.b.go(-1, []))
             self.b.enter([e for e in ways if e >= 0], none, 0)
-        elif op == EQS or op == NES or op == EQT and self.asks_eqt(pc):
-            self.fails()  # (with what the registers hold before)
-            m = self.b
-            no: list[int] = []
-            slow: list[int] = []
-            turned = op == NES or op == EQT and self.f.code[pc + 1] >> 31 == 1
-            if self.get(b) <= K_BOOL or self.get(c) <= K_BOOL:  # (a number beside an Any)
-                slow.append(m.go(-1, no))
-                done: list[int] = []
-            else:
-                done = self.compared_objects(pc, slow, turned) if op == EQT and self.of_classes(pc) else self.compared_texts(pc, slow, turned)
-            m.enter(slow, no, 0)
-            self.hand_over(pc)
-            said = self.runtime(f"vm {EQUAL}", [*self.where(pc), self.place(CELL + pc)], [T_PTR, T_PTR, T_PTR, T_PTR], [T_I64], ["raises", "writes(vm)"])
-            if op == EQT:
-                self.guard(self.core("none of", [said, m.number(T_I64, 2)]))
-                self.raises_if(pc, said)
-            self.dirty |= 1 << a
-            done.append(m.go(-1, [self.loaded_from(pc, self.offset(self.file, 8 * a), K_BOOL, K_BOOL, "vm")]))
-            self.env[a] = m.enter([e for e in done if e >= 0], [T_I8], 1)[0]
-        elif (op == NEW or op == NEWLIST) and self.makes(pc):
-            pass
-        elif op == RESUME:
-            self.steps(pc)
-        elif op == POWF and self.get(b) == K_FLOAT and self.get(c) == K_FLOAT:
-            which, given = self.power(self.have(b), self.have(c))
-            self.env[a] = self.quickly(pc, which, given, K_FLOAT)
-        elif op == F2I and self.get(b) == K_FLOAT:
-            self.env[a] = self.quickly(pc, Q_TO_INT, [self.have(b)], K_INT)
-        elif op == ISINST and (self.get(b) == K_NONE or self.k.mir[self.get(b)] == self.k.ref):
-            self.env[a] = self.instance(pc)
-        elif op == CALLN and self.fills(pc):
-            pass
-        elif (op == CALLN or op == LSLICE) and self.quick(pc):
-            pass
-        elif op == CALLN and self.known_native(pc):
-            pass
-        elif op in [FUNC, BIND, BINDV, NEWTUP] and self.makes_other(pc):
-            pass
-        elif HELPED[op] or op == EQT or op == TRUTH:
-            if op == TRUTH or op == CALLN and self.native(pc).effects is None and may_call(self.image.natives[self.f.code[pc + 1]]):
-                self.hand_over(pc)
-                said = self.asks_vm(pc, self.b.number(T_I64, 0))
-                way = self.leaves(pc, self.regs, False)
-                _, on = self.b.branch(self.core("none of", [said, self.b.number(T_I64, 2)]), way.block, [], -1, [])
-                self.b.enter([on] if on >= 0 else [], [], 0)
-                self.raises_if(pc, said)
-            else:
-                self.do(pc)
-            if op == CALLN and gives != K_NONE and self.given(pc) == K_ANY:
-                self.dirty |= 1 << a
-                x = self.core("load any in vm", [self.offset(self.file, 8 * a)])
-                self.behind(pc, a, x, len(self.env))
-                self.env[a] = self.recorded_as(pc, x, gives)
-            elif WRITES[op]:
-                self.dirty |= 1 << a
-                self.env[a] = self.loaded_from(pc, self.offset(self.file, 8 * a), gives if gives > K_FLOAT else self.given(pc), gives, "vm") if gives != K_NONE else -1
+
+    def unit_equal(self, pc: int, op: int, a: int, b: int, c: int) -> None:
+        """==, != of strs and of objects, by what is in them where that is short, else by the VM."""
+        self.fails()  # (with what the registers hold before)
+        m = self.b
+        no: list[int] = []
+        slow: list[int] = []
+        turned = op == NES or op == EQT and self.f.code[pc + 1] >> 31 == 1
+        if self.get(b) <= K_BOOL or self.get(c) <= K_BOOL:  # (a number beside an Any)
+            slow.append(m.go(-1, no))
+            done: list[int] = []
         else:
-            return False
-        return True
+            done = self.compared_objects(pc, slow, turned) if op == EQT and self.of_classes(pc) else self.compared_texts(pc, slow, turned)
+        m.enter(slow, no, 0)
+        self.hand_over(pc)
+        said = self.runtime(f"vm {EQUAL}", [*self.where(pc), self.place(CELL + pc)], [T_PTR, T_PTR, T_PTR, T_PTR], [T_I64], ["raises", "writes(vm)"])
+        if op == EQT:
+            self.guard(self.core("none of", [said, m.number(T_I64, 2)]))
+            self.raises_if(pc, said)
+        self.dirty |= 1 << a
+        done.append(m.go(-1, [self.loaded_from(pc, self.offset(self.file, 8 * a), K_BOOL, K_BOOL, "vm")]))
+        self.env[a] = m.enter([e for e in done if e >= 0], [T_I8], 1)[0]
+
+    def unit_helped(self, pc: int, op: int, a: int, gives: int) -> None:
+        """An instruction that the VM's function does, as for the interpreter."""
+        if op == TRUTH or op == CALLN and self.native(pc).effects is None and may_call(self.image.natives[self.f.code[pc + 1]]):
+            self.hand_over(pc)
+            said = self.asks_vm(pc, self.b.number(T_I64, 0))
+            way = self.leaves(pc, self.regs, False)
+            _, on = self.b.branch(self.core("none of", [said, self.b.number(T_I64, 2)]), way.block, [], -1, [])
+            self.b.enter([on] if on >= 0 else [], [], 0)
+            self.raises_if(pc, said)
+        else:
+            self.do(pc)
+        if op == CALLN and gives != K_NONE and self.given(pc) == K_ANY:
+            self.dirty |= 1 << a
+            x = self.core("load any in vm", [self.offset(self.file, 8 * a)])
+            self.behind(pc, a, x, len(self.env))
+            self.env[a] = self.recorded_as(pc, x, gives)
+        elif WRITES[op]:
+            self.dirty |= 1 << a
+            self.env[a] = self.loaded_from(pc, self.offset(self.file, 8 * a), gives if gives > K_FLOAT else self.given(pc), gives, "vm") if gives != K_NONE else -1
 
     # ---- operations on lists, and steps of iterators
 
@@ -3580,64 +3697,84 @@ class Unit(Front):
         other: list[int] = []
         args: list[int] = []
         for i in range(len(form)):
-            kind, x = form[i], given[i]
-            of = types[self.f.params[i]] if 0 <= self.f.params[i] < len(types) else [-1]
-            if kind == K_ANY and of[0] in [im.OPT, 18, 21]:  # (one of some types: None and an int by a look, an object by its type)
-                members = [types[k] for k in of[1:]] if of[0] != im.OPT else [[im.NONE], types[of[1]]]
-                cell = self.place(CELL + (1 << 30) + i)
-                good: list[int] = []
-                if [im.NONE] in members:
-                    left, on = m.branch(self.core("none of", [x, m.number(T_I64, 0)]), -1, no, -1, no)
-                    good.append(left)
-                    m.enter([on], no, 0)
-                if [im.INT] in members:
-                    left, on = m.branch(self.core("none of", [self.core("lshr", [x, m.number(T_I64, 48)]), m.number(T_I64, 0xFFFF)]), -1, no, -1, no)
-                    good.append(left)
-                    m.enter([on], no, 0)
-                slow, on = m.branch(self.no_object(x), -1, no, -1, no)
-                m.enter([on], no, 0)
-                far, on = m.branch(self.core("is set", [self.core("load word", [x]), self.core("load word", [cell])]), -1, no, -1, no)
-                good.append(on)
-                m.enter([slow, far], no, 0)
-                said = self.runtime(f"vm {PARAM}", [self.place(FUNCTION + ITSELF), m.number(T_I64, i), x, cell], [T_PTR, T_I64, T_I64, T_PTR], [T_I64], ["writes(vm)"])
-                left, on = m.branch(self.core("none of", [said, m.number(T_I64, 0)]), -1, no, -1, no)
-                other.append(left)
-                good.append(on)
-                m.enter(good, no, 0)
-                args.append(x)
-            elif kind == K_ANY:
-                args.append(x)
-            elif kind <= K_FLOAT:
-                y, far = self.op("py::any::try_float" if kind == K_FLOAT else "py::any::try_int", [x])
-                left, on = m.branch(far, -1, no, -1, no)
-                other.append(left)
-                m.enter([on], no, 0)
-                args.append(y)
-            elif kind == K_BOOL:
-                left, on = m.branch(self.core("is set", [self.core("and", [x, m.number(T_I64, -2)]), m.number(T_I64, 6)]), -1, no, -1, no)
-                other.append(left)
-                m.enter([on], no, 0)
-                args.append(self.core("none of", [x, m.number(T_I64, 7)]))
-            else:
-                cell = self.place(CELL + (1 << 30) + i)
-                slow, on = m.branch(self.no_object(x), -1, no, -1, no)
-                m.enter([on], no, 0)
-                far, on = m.branch(self.core("is set", [self.core("load word", [x]), self.core("load word", [cell])]), -1, no, -1, no)
-                m.enter([on], no, 0)
-                good = [m.go(-1, no)]  # (none yet)
-                m.enter([slow, far], no, 0)
-                said = self.runtime(f"vm {PARAM}", [self.place(FUNCTION + ITSELF), m.number(T_I64, i), x, cell], [T_PTR, T_I64, T_I64, T_PTR], [T_I64], ["writes(vm)"])
-                left, on = m.branch(self.core("none of", [said, m.number(T_I64, 0)]), -1, no, -1, no)
-                other.append(left)
-                m.enter([on], no, 0)
-                good.append(m.go(-1, no))
-                m.enter(good, no, 0)
-                args.append(x)
+            args.append(self.any_argument(i, given[i], form[i], other))
         gives = [T_I64] if self.result == K_NONE else [self.passed(self.result), T_I64]
         out = self.runtime(unit.name, [file, frame] + args, [T_PTR, T_PTR] + [self.passed(t) for t in form], gives)
         status = out + len(gives) - 1
         left, on = m.branch(self.core("set", [status, m.number(T_I64, 0)]), -1, no, -1, no)
         m.enter([on], no, 0)
+        zero = self.give_any(out)
+        m.enter([left], no, 0)
+        m.give([zero, status])
+        if other:
+            m.enter(other, no, 0)
+            m.give([zero, m.number(T_I64, OTHER)])
+        self.b = unit
+        tidy(m)
+        return [m]
+
+    def any_argument(self, i: int, x: int, kind: int, other: list[int]) -> int:
+        """Parameter i, of kind `kind`, out of the Any `x`: a way where it is of no such type goes to `other`."""
+        m = self.b
+        types = self.image.types
+        no: list[int] = []
+        of = types[self.f.params[i]] if 0 <= self.f.params[i] < len(types) else [-1]
+        if kind == K_ANY and of[0] in [im.OPT, 18, 21]:  # (one of some types: None and an int by a look, an object by its type)
+            members = [types[k] for k in of[1:]] if of[0] != im.OPT else [[im.NONE], types[of[1]]]
+            cell = self.place(CELL + (1 << 30) + i)
+            good: list[int] = []
+            if [im.NONE] in members:
+                left, on = m.branch(self.core("none of", [x, m.number(T_I64, 0)]), -1, no, -1, no)
+                good.append(left)
+                m.enter([on], no, 0)
+            if [im.INT] in members:
+                left, on = m.branch(self.core("none of", [self.core("lshr", [x, m.number(T_I64, 48)]), m.number(T_I64, 0xFFFF)]), -1, no, -1, no)
+                good.append(left)
+                m.enter([on], no, 0)
+            slow, on = m.branch(self.no_object(x), -1, no, -1, no)
+            m.enter([on], no, 0)
+            far, on = m.branch(self.core("is set", [self.core("load word", [x]), self.core("load word", [cell])]), -1, no, -1, no)
+            good.append(on)
+            m.enter([slow, far], no, 0)
+            said = self.runtime(f"vm {PARAM}", [self.place(FUNCTION + ITSELF), m.number(T_I64, i), x, cell], [T_PTR, T_I64, T_I64, T_PTR], [T_I64], ["writes(vm)"])
+            left, on = m.branch(self.core("none of", [said, m.number(T_I64, 0)]), -1, no, -1, no)
+            other.append(left)
+            good.append(on)
+            m.enter(good, no, 0)
+            return x
+        elif kind == K_ANY:
+            return x
+        elif kind <= K_FLOAT:
+            y, far = self.op("py::any::try_float" if kind == K_FLOAT else "py::any::try_int", [x])
+            left, on = m.branch(far, -1, no, -1, no)
+            other.append(left)
+            m.enter([on], no, 0)
+            return y
+        elif kind == K_BOOL:
+            left, on = m.branch(self.core("is set", [self.core("and", [x, m.number(T_I64, -2)]), m.number(T_I64, 6)]), -1, no, -1, no)
+            other.append(left)
+            m.enter([on], no, 0)
+            return self.core("none of", [x, m.number(T_I64, 7)])
+        else:
+            cell = self.place(CELL + (1 << 30) + i)
+            slow, on = m.branch(self.no_object(x), -1, no, -1, no)
+            m.enter([on], no, 0)
+            far, on = m.branch(self.core("is set", [self.core("load word", [x]), self.core("load word", [cell])]), -1, no, -1, no)
+            m.enter([on], no, 0)
+            good = [m.go(-1, no)]  # (none yet)
+            m.enter([slow, far], no, 0)
+            said = self.runtime(f"vm {PARAM}", [self.place(FUNCTION + ITSELF), m.number(T_I64, i), x, cell], [T_PTR, T_I64, T_I64, T_PTR], [T_I64], ["writes(vm)"])
+            left, on = m.branch(self.core("none of", [said, m.number(T_I64, 0)]), -1, no, -1, no)
+            other.append(left)
+            m.enter([on], no, 0)
+            good.append(m.go(-1, no))
+            m.enter(good, no, 0)
+            return x
+
+    def give_any(self, out: int) -> int:
+        """Returns what the function gave, as an Any and no status; gives the constant 0."""
+        m = self.b
+        no: list[int] = []
         zero = m.number(T_I64, 0)
         if self.result == K_NONE:
             m.give([zero, zero])
@@ -3654,14 +3791,7 @@ class Unit(Front):
             m.give([self.runtime(f"vm {BOXES}", [out], [T_I64], [T_I64], ["writes(vm)"]), zero])
         else:
             m.give([out, zero])
-        m.enter([left], no, 0)
-        m.give([zero, status])
-        if other:
-            m.enter(other, no, 0)
-            m.give([zero, m.number(T_I64, OTHER)])
-        self.b = unit
-        tidy(m)
-        return [m]
+        return zero
 
     def build(self) -> Flat:
         """Raises Refused where an instruction turns out not to be taken: `stop` says which, and it can be begun again."""
