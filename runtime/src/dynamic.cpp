@@ -1526,6 +1526,9 @@ struct SetObj : Object {
     std::uint64_t mask = 0, finger = 0;
     std::uint32_t tables = 0;   // counts the tables made, for a search that an __eq__ interrupts
     Object* now = nullptr;      // the TypedTable that it became when typed code took it (become): on_set asks
+    // (written by one thread, beside others that ask: as detail::Successor's)
+    std::atomic<Object*>& word() const { return reinterpret_cast<std::atomic<Object*>&>(const_cast<Object*&>(now)); }
+    TypedTable* gone_to() const { return static_cast<TypedTable*>(word().load(std::memory_order_acquire)); }
     // of a frozenset: whether its elements are ints of 0 to 63 alone (1; -1: not; 0: not looked at yet), and which (few_ints)
     std::int8_t few = 0;
     std::uint64_t which = 0;
@@ -1851,8 +1854,8 @@ SNK_AT_ONCE decltype(auto) on_set(const Any& a, F&& f)
     if (a.type() == &TypedTable::set_type || a.type() == &TypedTable::frozenset_type) [[unlikely]]
         return f(static_cast<TypedTable*>(a.object()));
     auto* const own = static_cast<SetObj*>(a.object());
-    if (own->now != nullptr) [[unlikely]]
-        return f(static_cast<TypedTable*>(own->now));
+    if (TypedTable* const now = own->gone_to(); now != nullptr) [[unlikely]]
+        return f(now);
     return f(own);
 }
 template <class... Fs>
@@ -4086,6 +4089,8 @@ bool slot_kept(const SetObj* s, std::uint32_t tables, std::uint64_t j, const Set
 // and no code of the program runs under it: set_seek() lets it go for each comparison and looks at
 // the slot again after, by the rule that CPython has for an __eq__ that changes the set.
 
+// Typed code may take a set of dynamic code's at any moment (become, under the lock), which leaves its table empty and names the
+// typed one that it is now. So each operation that has the lock asks whether that came before it, and is done on that one then.
 // f(whether key (hash h) is there, its slot or the free one that ends the search, the last dummy passed
 // or -1), under the lock; not called with an exception pending. To add, an equal element ends the
 // search first, as in CPython's set_add_entry.
@@ -4187,21 +4192,32 @@ inline int set_peek_now(const SetObj* s, const Any& key, std::int64_t h)   // (u
 int set_peek(SetObj* s, const Any& key, std::int64_t h)
 {
     const LockedRead hold(s);
-    return set_peek_now(s, key, h);
+    return s->gone_to() != nullptr ? -1 : set_peek_now(s, key, h);
 }
 bool set_has_h(SetObj* s, const Any& key, std::int64_t h)
 {
     if (const int at = set_peek(s, key, h); at >= 0) [[likely]]
         return at != 0;
     bool there = false;
-    set_seek(s, key, h, false, [&](bool found, std::uint64_t, std::int64_t) { there = found; });
-    return there;
+    const TypedTable* now = nullptr;
+    set_seek(s, key, h, false, [&](bool found, std::uint64_t, std::int64_t) {
+        there = found;
+        now = s->gone_to();
+    });
+    return now != nullptr ? typed_find(now, key, nullptr, "set element") : there;
 }
 // The hash by which `in`, discard() and remove() look: a set is no element, but is looked for as the frozenset of its
 // elements, as in CPython
 std::int64_t looked_hash(const Any& key)
 {
-    return is_set(key) && !is_frozenset(key) ? elements_hash(set_read(key)) : py_hash(key, "set element");
+    if (!is_set(key) || is_frozenset(key))
+        return py_hash(key, "set element");
+    for (;;) {
+        const SetObj* const s = set_read(key);
+        const std::int64_t h = elements_hash(s);
+        if (s->gone_to() == nullptr)
+            return h;
+    }
 }
 bool set_has(SetObj* s, const Any& key)
 {
@@ -4211,8 +4227,14 @@ bool set_has(SetObj* s, const Any& key)
 
 std::int64_t set_len(const SetObj* s)
 {
-    const LockedRead hold(s);
-    return s->used;
+    const TypedTable* now = nullptr;
+    {
+        const LockedRead hold(s);
+        now = s->gone_to();
+        if (now == nullptr) [[likely]]
+            return s->used;
+    }
+    return now->kind->size(now->of);
 }
 std::int64_t set_size(const Any& a)
 {
@@ -4270,8 +4292,10 @@ void set_resize(SetObj* s, std::int64_t minused)
 void set_add_h(SetObj* s, const Any& key, std::int64_t h)
 {
     (void)stored(s, key);   // (published before the lock is taken; and again, as an __eq__ may have shared the set)
+    const TypedTable* now = nullptr;
     set_seek(s, key, h, true, [&](bool found, std::uint64_t at, std::int64_t dummy) {
-        if (found)
+        now = s->gone_to();
+        if (found || now != nullptr)
             return;
         s->table.in_place(static_cast<std::size_t>(dummy >= 0 ? static_cast<std::uint64_t>(dummy) : at)) = SetSlot{stored(s, key), h};
         s->used++;
@@ -4281,6 +4305,8 @@ void set_add_h(SetObj* s, const Any& key, std::int64_t h)
         if (static_cast<std::uint64_t>(s->fill) * 5 >= s->mask * 3)
             set_resize(s, s->used > 50000 ? s->used * 2 : s->used * 4);
     });
+    if (now != nullptr)
+        typed_put(now, key, Any(), "set element");
 }
 
 // The same for a key that no element of s equals, of a set that no other thread knows yet: it goes to the place set_seek finds.
@@ -4324,8 +4350,10 @@ void set_add(SetObj* s, const Any& key)
 bool set_discard_h(SetObj* s, const Any& key, std::int64_t h)
 {
     bool there = false;
+    const TypedTable* now = nullptr;
     set_seek(s, key, h, false, [&](bool found, std::uint64_t at, std::int64_t) {
         there = found;
+        now = s->gone_to();
         if (!found)
             return;
         SetSlot& e = s->table.in_place(static_cast<std::size_t>(at));
@@ -4333,7 +4361,7 @@ bool set_discard_h(SetObj* s, const Any& key, std::int64_t h)
         e = SetSlot{Any(), -1};
         s->used--;
     });
-    return there;
+    return now != nullptr ? typed_take(now, key, nullptr, "set element") : there;
 }
 
 bool set_discard(SetObj* s, const Any& key)
@@ -4346,10 +4374,18 @@ bool set_discard(SetObj* s, const Any& key)
 list<Any> set_list(SetObj* s)
 {
     list<Any> out;
-    const LockedRead hold(s);
-    for (const SetSlot& e : s->table)
-        if (e.live())
-            out.append(e.key);
+    const TypedTable* now = nullptr;
+    {
+        const LockedRead hold(s);
+        now = s->gone_to();
+        for (const SetSlot& e : s->table)
+            if (e.live())
+                out.append(e.key);
+    }
+    if (Any key; now != nullptr)
+        for (std::int64_t i = 0, n = now->kind->places(now->of); i < n; i++)
+            if (now->kind->entry(now->of, i, &key, nullptr))
+                out.append(key);
     return out;
 }
 
@@ -4360,13 +4396,25 @@ void set_each(SetObj* s, F fn, std::uint64_t from = 0)
 {
     for (std::uint64_t i = from;; i++) {
         SetSlot e;
+        const TypedTable* now = nullptr;
         {
             const LockedRead hold(s);
-            while (i <= s->mask && !s->table[static_cast<std::size_t>(i)].live())
+            now = s->gone_to();
+            if (now == nullptr) [[likely]] {
+                while (i <= s->mask && !s->table[static_cast<std::size_t>(i)].live())
+                    i++;
+                if (i > s->mask)
+                    return;
+                e = s->table[static_cast<std::size_t>(i)];
+            }
+        }
+        if (now != nullptr) {   // (it kept the slots)
+            const auto n = static_cast<std::uint64_t>(now->kind->places(now->of));
+            while (i < n && (now->kind->slot(now->of, static_cast<std::int64_t>(i), &e.hash) != 1
+                             || !now->kind->entry(now->of, static_cast<std::int64_t>(i), &e.key, nullptr)))
                 i++;
-            if (i > s->mask)
+            if (i >= n)
                 return;
-            e = s->table[static_cast<std::size_t>(i)];
         }
         if constexpr (std::is_same_v<decltype(fn(e.key, e.hash)), bool>) {
             if (!fn(e.key, e.hash))
@@ -4380,21 +4428,26 @@ void set_each(SetObj* s, F fn, std::uint64_t from = 0)
 
 void set_clear(SetObj* s)
 {
-    const Locked hold(s);
-    for (const SetSlot& e : s->table)
-        if (e.live())
-            detail::dropping(e.key);
-    table_reset(s, 8);
-    s->fill = 0;
-    s->used = 0;
+    const TypedTable* now = nullptr;
+    {
+        const Locked hold(s);
+        now = s->gone_to();
+        for (const SetSlot& e : s->table)
+            if (e.live())
+                detail::dropping(e.key);
+        table_reset(s, 8);
+        s->fill = 0;
+        s->used = 0;
+    }
+    if (now != nullptr)
+        now->kind->clear(now->of);
 }
 
 void set_merge(SetObj* so, SetObj* other)
 {
     if (so == other)
         return;
-    {
-        const LockedPair hold(so, other);
+    if (const LockedPair hold(so, other); so->gone_to() == nullptr && other->gone_to() == nullptr) [[likely]] {
         if (other->used == 0)
             return;
         if ((so->fill + other->used) * 5 >= static_cast<std::int64_t>(so->mask) * 3)
@@ -4458,6 +4511,8 @@ void each_value(const Any& v, F fn)
 void set_expect(SetObj* s, std::int64_t n)
 {
     const Locked hold(s);
+    if (s->gone_to() != nullptr)
+        return;
     if ((s->fill + n) * 5 >= static_cast<std::int64_t>(s->mask) * 3)
         set_resize(s, (s->used + n) * 2);
 }
@@ -4560,8 +4615,10 @@ SetObj* set_of(const Any& iterable)
 
 Any set_pop(SetObj* s)
 {
+    const TypedTable* now = nullptr;
     {
         const Locked hold(s);
+        now = s->gone_to();
         if (s->used != 0) {
             std::uint64_t e = s->finger & s->mask;
             while (!s->table[static_cast<std::size_t>(e)].live())
@@ -4574,6 +4631,8 @@ Any set_pop(SetObj* s)
             return key;
         }
     }
+    if (Any key; now != nullptr && now->kind->pop(now->of, &key))
+        return key;
     return detail::raise_key_of(str("pop from an empty set")), Any();
 }
 
@@ -4711,7 +4770,7 @@ void set_difference_update(SetObj* so, const Any& other)
     }
     if (raised())
         return;
-    const Locked hold(so);
+    const Locked hold(so);   // (of one that typed code took, an empty table)
     if (static_cast<std::uint64_t>(so->fill - so->used) <= so->mask / 4)
         return;
     set_resize(so, so->used > 50000 ? so->used * 2 : so->used * 4);
@@ -5665,7 +5724,7 @@ inline bool few_ints(const Any& a, const Any& b, std::uint64_t& x, std::uint64_t
     if (a.type() != &frozenset_desc || b.type() != &frozenset_desc)
         return false;
     SetObj *const p = static_cast<SetObj*>(a.object_unchecked()), *const q = static_cast<SetObj*>(b.object_unchecked());
-    if (p->now != nullptr || q->now != nullptr || !few_ints(p) || !few_ints(q))
+    if (p->gone_to() != nullptr || q->gone_to() != nullptr || !few_ints(p) || !few_ints(q))
         return false;
     x = p->which;
     y = q->which;
@@ -5749,8 +5808,8 @@ bool order_sets(Op op, const Any& a, const Any& b)
     switch (op) {
     case Op::Le: return set_issubset(x, b);
     case Op::Ge: return set_issuperset(x, b);
-    case Op::Lt: return x->used < y->used && set_issubset(x, b);
-    default: return x->used > y->used && set_issuperset(x, b);
+    case Op::Lt: return set_len(x) < set_len(y) && set_issubset(x, b);
+    default: return set_len(x) > set_len(y) && set_issuperset(x, b);
     }
 }
 
@@ -7167,14 +7226,17 @@ Any set_method(const Any& self, std::string_view name, const Any* args, std::siz
             if (raised())
                 return Any();
         }
-        if (r != so) {   // its table becomes the result's (set_swap_bodies)
+        if (r == so)
+            return Any();
+        if (const Locked hold(so); so->gone_to() == nullptr) {   // its table becomes the result's (set_swap_bodies)
             so->table.swap(r->table);
             so->fill = r->fill;
             so->used = r->used;
             table_moved(so, r->mask);
             so->mask = r->mask;
+            return Any();
         }
-        return Any();
+        return change_typed_set(self, typed_of(self), name, args, n);
     }
     if (name == "difference_update") {
         for (std::size_t i = 0; i < n && !raised(); i++)
@@ -7954,7 +8016,7 @@ bool least_int(const Any& of, bool least, Any& out)
     bool any = false, ints = true;
     std::int64_t best = 0;
 #if !defined(SNAKEHEAD_THREADS)
-    if (of.type() == &frozenset_desc && static_cast<SetObj*>(of.object_unchecked())->now == nullptr && few_ints(static_cast<SetObj*>(of.object_unchecked()))) {
+    if (of.type() == &frozenset_desc && static_cast<SetObj*>(of.object_unchecked())->gone_to() == nullptr && few_ints(static_cast<SetObj*>(of.object_unchecked()))) {
         const std::uint64_t which = static_cast<SetObj*>(of.object_unchecked())->which;
         if (which == 0)
             return false;
@@ -10901,7 +10963,7 @@ bool Loop::step(Any& out)
         if (over_.type() == list_desc() && is_lent(over_.object()))
             check_kept(over_.object());
     } else if (of_ == Of::set) {
-        SetObj* const s = set_write(over_);
+        SetObj* s = set_write(over_);
         if (s == nullptr) {   // (typed code took it since: walked on from the same slot, as typed_iter_next does)
             const TypedTable* const t = typed_of(over_);
             const TableKind& kind = *t->kind;
@@ -10926,8 +10988,13 @@ bool Loop::step(Any& out)
         TableStep found = TableStep::ended;
         {
             const LockedRead hold(s);
-            found = set_step(s, size_, at_, out);
+            if (s->gone_to() == nullptr)
+                found = set_step(s, size_, at_, out);
+            else
+                s = nullptr;
         }
+        if (s == nullptr)   // (typed code took it since it was asked)
+            return step(out);
         if (found == TableStep::found)
             return true;
         if (found == TableStep::size_changed)
@@ -13593,7 +13660,7 @@ bool set_given(const Any& a, bool frozen, list<Any>& out, std::vector<SlotGiven>
     for (;;) {
         SetObj* const s = set_read(a);
         const LockedRead hold(s);
-        if (s->now != nullptr)   // (typed code took it meanwhile)
+        if (s->gone_to() != nullptr)   // (typed code took it meanwhile)
             continue;
         for (const SetSlot& e : s->table) {
             slots.push_back({e.hash, e.live() ? 1 : e.empty() ? 0 : 2});
@@ -13622,10 +13689,10 @@ bool become(const Any& a, const Any& typed, const list<Any>& was, bool same)
                                     for (const SetSlot& e : s->table)
                                         if (e.live() && !kept(i++, e.key))
                                             return false;
-                                    if (i != was.size().value() || s->now != nullptr)
+                                    if (i != was.size().value() || s->gone_to() != nullptr)
                                         return false;
-                                    s->now = stored(s, static_cast<Object*>(t));
                                     *t->kind->finger(t->of) = static_cast<std::uint32_t>(s->finger);
+                                    s->word().store(stored(s, static_cast<Object*>(t)), std::memory_order_release);
                                     table_reset(s, 8);
                                     s->fill = s->used = 0;
                                     return true;
