@@ -4,7 +4,7 @@ Ints = list[int]
 Prices = dict[str, float]
 
 
-def ints() -> list[int]:
+def ints() -> Ints:
     return [1, 2]
 
 

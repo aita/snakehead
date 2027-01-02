@@ -264,7 +264,7 @@ let check_field_defaults () =
 
 (* The scope of the module's top being checked (module_init): its except clauses' `as` names are
    module variables in CPython (clause_name_read). *)
-let top_scope : fscope option ref = ref None
+let top_scope = Int_literals.top_scope
 
 (* The generator expressions of dynamic code that are used up where they stand (Check.dyn_genexp), by
    module and place. Lifetime: the process. *)

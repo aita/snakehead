@@ -135,3 +135,28 @@ bump()
 print(f"{mean(weights):.1f}", count)
 cells = [1, 2]
 print(f"{Row(cells).cells[1]:.1f}")
+
+
+# Functions without hints, which an inference run checks where the top calls them
+moved = 0
+kept = [0]
+
+
+def move():
+    global moved
+    moved += 0.5
+
+    def more():
+        global moved
+        moved += 0.25
+
+    more()
+
+
+def keep(x):
+    kept.append(x)
+    return len(kept)
+
+
+move()
+print(moved, keep(1.5), f"{kept[0]:.1f}")

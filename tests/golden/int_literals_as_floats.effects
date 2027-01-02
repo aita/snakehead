@@ -13,7 +13,10 @@ scopes: may raise ValueError, ZeroDivisionError; may allocate: line 97 makes a f
 given: noraise; may allocate: line 109 allocates a list
 ints: noraise; may allocate: line 116 allocates a list
 bump: noraise; noalloc
+move: noraise; may allocate: line 149 makes a function value, which allocates
+keep: noraise; may allocate: line 157 appends to a list, which can allocate
 $init: may raise ZeroDivisionError, ValueError, KeyError, IndexError; may allocate: line 119 allocates a list
 $start: may raise ZeroDivisionError, ValueError, KeyError, IndexError; may allocate: line 119 calls $init, which allocates a list (line 119)
 add (line 97): noraise; noalloc
 lambda (line 103): may raise ValueError; noalloc
+more (line 149): noraise; noalloc

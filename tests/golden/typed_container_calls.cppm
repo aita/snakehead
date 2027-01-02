@@ -26,7 +26,7 @@ using py::Int, py::list, py::str;
 
 export namespace snk::typed_container_calls {
 
-// L7: def ints() -> list[int]:
+// L7: def ints() -> Ints:
 SNK_SMALL list<Int> ints();
 
 // L11: def shown(xs: list[float]) -> str:

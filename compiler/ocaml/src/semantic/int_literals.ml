@@ -128,23 +128,28 @@ let rec place (e : A.expr) = match e.desc with
   | A.Subscript (b, _) -> Option.map (fun (n, d) -> (n, d + 1)) (place b)
   | _ -> None
 
+(* The scope of the module's top, while its initialisation is checked (Check) *)
+let top_scope : fscope option ref = ref None
+
 (* The scope that the name [n] is of, as the body where it is bound, and its variable. None where it is a parameter, a
    comprehension's, or another module's *)
 let rec home (fs : fscope) n : (var * A.stmt list * (ty -> unit)) option =
-  let global (v : var) = if v.vglobal = Some !cur_mod then Some v else None in
+  let of_top = List.exists (fun (m, _) -> m = n) (W.global_decls fs.body_ast) in   (* (`global n`) *)
+  let own = if of_top then None else Hashtbl.find_opt fs.vars n in
+  let module_ set (v : var) = if v.vglobal = Some !cur_mod then Some (v, !W.module_body, set) else None in
   if List.mem_assoc n fs.scoped || List.mem n fs.param_names then None
-  else match Hashtbl.find_opt fs.vars n with
-    | Some v ->
+  else match own, fs.outer with
+    | Some v, _ ->
       let set t = Hashtbl.replace fs.vars n { v with vty = t } in
-      if v.vglobal = None then Some (v, fs.body_ast, set) else Option.map (fun v -> (v, !W.module_body, set)) (global v)
-    | None when Hashtbl.mem fs.local_names n -> None
-    | None ->
-      match fs.outer with
-      | Some o -> home o n
-      | None ->
-        match Hashtbl.find_opt fs.menv.globals n with
-        | Some (GVar v) -> Option.map (fun v -> (v, !W.module_body, fun t -> Hashtbl.replace fs.menv.globals n (GVar { v with vty = t }))) (global v)
-        | _ -> None
+      if v.vglobal = None then Some (v, fs.body_ast, set) else module_ set v
+    | None, _ when Hashtbl.mem fs.local_names n && not of_top -> None
+    | None, Some o when not of_top -> home o n
+    | _ ->
+      match Hashtbl.find_opt fs.menv.globals n, !top_scope with
+      | Some (GVar v), _ -> module_ (fun t -> Hashtbl.replace fs.menv.globals n (GVar { v with vty = t })) v
+      (* (an inference run checks a function in the middle of the top's statements, whose variables are there: Check.typed_by_top) *)
+      | None, Some t when t != fs && t.menv.globals == fs.menv.globals -> home t n
+      | _ -> None
 
 exception No   (* the name holds more than literals, or is bound in a way that is not followed *)
 

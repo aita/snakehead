@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file typed_container_calls.cppm typed_container_calls.py
 file typed_container_calls.impl.cpp typed_container_calls.py
-29 7 def ints() -> list[int]:
+29 7 def ints() -> Ints:
 33 8 return [1, 2]
 f 30 34 7 ints
 37 11 def shown(xs: list[float]) -> str:

@@ -1,8 +1,9 @@
 snakehead-sourcemap 1
 file int_literals_as_floats.cppm int_literals_as_floats.py
 32 7 class Row:
-78 97 def add(x: float) -> None:
-86 103 read: Callable[[], float] = lambda: largest(near)
+80 97 def add(x: float) -> None:
+88 103 read: Callable[[], float] = lambda: largest(near)
+108 149 def more():
 file int_literals_as_floats.impl.cpp int_literals_as_floats.py
 32 8 def __init__(self, cells: list[float]) -> None:
 34 9 self.cells = cells
@@ -108,17 +109,31 @@ f 319 324 108 given
 f 328 334 114 ints
 337 124 def bump() -> None:
 339 126 count += 0.5
-343 119 weights = [0, 1]
-351 120 weights.extend([0.5])
-352 121 count = 0
-354 129 lists()
-355 130 sums()
-356 131 others()
-358 132 print(scopes(True), scopes(False), f"{mean(given()):.1f}")
-363 133 ints()
-364 134 bump()
-366 135 print(f"{mean(weights):.1f}", count)
-368 136 cells = [1, 2]
-370 137 print(f"{Row(cells).cells[1]:.1f}")
-f 344 374 1 <module>
-378 119 weights = [0, 1]
+342 149 def more():
+344 151 moved += 0.25
+348 145 def move():
+352 147 moved += 0.5
+354 149 def more():
+356 153 more()
+f 349 357 145 move
+360 156 def keep(x):
+362 157 kept.append(x)
+363 158 return len(kept)
+367 119 weights = [0, 1]
+375 120 weights.extend([0.5])
+376 121 count = 0
+378 129 lists()
+379 130 sums()
+380 131 others()
+382 132 print(scopes(True), scopes(False), f"{mean(given()):.1f}")
+387 133 ints()
+388 134 bump()
+390 135 print(f"{mean(weights):.1f}", count)
+392 136 cells = [1, 2]
+394 137 print(f"{Row(cells).cells[1]:.1f}")
+399 141 moved = 0
+400 142 kept = [0]
+402 161 move()
+404 162 print(moved, keep(1.5), f"{kept[0]:.1f}")
+f 368 409 1 <module>
+413 119 weights = [0, 1]

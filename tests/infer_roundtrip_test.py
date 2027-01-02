@@ -157,7 +157,15 @@ WIDER_TUPLES = "the callers give tuples of narrower items than the tuple written
 # key (see the docstring) -> why inference cannot recover it yet
 INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
 NOT_IMPORTED = "a type that the calls give and the module does not import by its name (`srv` of a function of socket.create_server()): inference cannot write it"
+FLOAT_BY_HINT = "the hint alone says float: without it the function is given int literals, which are ints there"
+
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/int_literals_as_floats.py::Row.__init__": FLOAT_BY_HINT,
+    "tests/cases/int_literals_as_floats.py::mean": FLOAT_BY_HINT,
+    "tests/cases/int_literals_as_floats.py::corner": FLOAT_BY_HINT,
+    "tests/cases/int_literals_as_floats.py::first": FLOAT_BY_HINT,
+    "tests/cases/int_literals_as_floats.py::size": FLOAT_BY_HINT,
+    "tests/cases/int_literals_as_floats.py::given": FLOAT_BY_HINT,
     "tests/cases/barrier_moves.py::Node.__init__:self.next": PARTIAL_TYPES,
     "tests/cases/barrier_moves.py::Node.__init__:self.any": PARTIAL_TYPES,
     "tests/cases/barrier_moves.py::move_items:row": PARTIAL_TYPES,
