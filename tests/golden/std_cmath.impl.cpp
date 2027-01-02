@@ -297,19 +297,18 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((::snk::snakehead_complex::complex*) held41,
+            (::snk::snakehead_complex::complex*) held41_2, (std::pair<double, double>) held41_4,
+            (::snk::snakehead_complex::complex*) held41_5,
+            (::snk::snakehead_complex::complex*) held41_6,
+            (::snk::snakehead_complex::complex*) held41_7,
+            (::snk::snakehead_complex::complex*) held41_8,
+            (::snk::snakehead_complex::complex*) held41_11,
+            (::snk::snakehead_complex::complex*) held41_12,
+            (::snk::snakehead_complex::complex*) held41_14,
+            (::snk::snakehead_complex::complex*) held41_15);
 
     ::snk::snakehead_complex::snk_h_init();  SNK_CHECK(2);
-            SNK_ROOTS((::snk::snakehead_complex::complex*) held41,
-                    (::snk::snakehead_complex::complex*) held41_2,
-                    (std::pair<double, double>) held41_4,
-                    (::snk::snakehead_complex::complex*) held41_5,
-                    (::snk::snakehead_complex::complex*) held41_6,
-                    (::snk::snakehead_complex::complex*) held41_7,
-                    (::snk::snakehead_complex::complex*) held41_8,
-                    (::snk::snakehead_complex::complex*) held41_11,
-                    (::snk::snakehead_complex::complex*) held41_12,
-                    (::snk::snakehead_complex::complex*) held41_14,
-                    (::snk::snakehead_complex::complex*) held41_15);
     ::snk::cmath::snk_h_init();  SNK_CHECK(3);
 
     std_cmath::VALUES = py::stored_global<list<double>>([] {

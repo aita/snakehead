@@ -8,6 +8,9 @@ module;
 
 #include <cmath>
 #include <cstdint>
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_protocols;
@@ -17,7 +20,7 @@ import snakehead;
 namespace snk::dynamic_protocols {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_protocols.py";
 
@@ -104,9 +107,9 @@ list<Any> f(Any x, list<Any> ys)
 }
 
 // L64: def g(x: Sized) -> int:
-SNK_SMALL Int g(Any x)
+Optional<Int> g(Any x)
 {
-    SNK_DEF("g", 64, Int);
+    SNK_DEF("g", 64, Optional<Int>);
 
     static constinit const py::dyn::Site site_size_1{"size"};
             SNK_ROOTS(x, (Any) tmp_1, (Int) tmp_2);
@@ -115,7 +118,8 @@ SNK_SMALL Int g(Any x)
     Int tmp_2 = py::dyn::len(x);  SNK_KEEP(tmp_2); SNK_DROP(x); SNK_CHECK(65);
     Any tmp_3 = py::dyn::add(tmp_1, py::box(tmp_2));
             SNK_DROP(tmp_1); SNK_CHECK(65); SNK_GC_WITH(tmp_3);
-    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_CHECK(65);
+    Optional<Int> tmp_4 = py::dyn::to_union<Optional<Int>>(tmp_3, "int | None");
+            SNK_CHECK(65); SNK_GC_WITH(tmp_4);
     return tmp_4;
 }
 
@@ -139,7 +143,8 @@ void snk_h_top()
                     (py::shadow::ErasedWide) held, (Any) x_item_1, (Any) x_1, (Any) boolop,
                     (Any) x_2, (Any) tmp_3, (Any) boolop_2, (Any) x_3, (Any) held69, (Any) x_4,
                     (Any) boolop_3, (Any) x_5, (Any) tmp_7, (Any) boolop_4, (Any) x_6, (Any) tmp_9,
-                    (Any) x_7, (Any) held70, (Any) held70_2, (Int) held70_3, (Int) held70_4);
+                    (Any) x_7, (Any) held70, (Any) held70_2, (Optional<Int>) held70_3,
+                    (Int) held70_4);
 
     py::dyn::run(py::dyn::Op(49), "protocol",
             {py::box(&HasArea::descriptor), py::box(str("area")), py::box(str("sides")),
@@ -236,11 +241,12 @@ void snk_h_top()
             list<Any>{py::box(py::init(py::make<Ex>()))});  SNK_CHECK(70); SNK_GC_WITH(f_1);
     Any held70 = py::box(f_1);  SNK_KEEP(held70); SNK_GC(); SNK_KEEP(lazy_obj);
     Any held70_2 = lazy_obj.make()->area();  SNK_KEEP(held70_2); SNK_CHECK_GC(70);
-    Int held70_3 = dynamic_protocols::g(py::box(py::make<Bag>()));
+    Optional<Int> held70_3 = dynamic_protocols::g(py::box(py::make<Bag>()));
             SNK_KEEP(held70_3); SNK_CHECK_GC(70); SNK_KEEP(sq_obj);
     Int held70_4 = py::init(sq_obj.make(), 1)->area();  SNK_KEEP(held70_4); SNK_GC();
-    py::print_in_turn(held70, held70_2, "HasArea", held70_3, held70_4);
-            SNK_DROP(held70_2, held70); SNK_CHECK_GC(70);
+    py::print_with(" ", " ", held70);  SNK_DROP(held70); SNK_CHECK_GC(70);
+    py::print_with(" ", "\n", held70_2, "HasArea", dynamic_protocols::union_text_(held70_3),
+            held70_4);  SNK_DROP(held70_2, held70_3); SNK_CHECK_GC(70);
 }
 
 // The module's initialisation (dynamic_protocols.py's top): it runs once, at the first import of

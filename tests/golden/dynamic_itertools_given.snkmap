@@ -1,6 +1,92 @@
 snakehead-sourcemap 1
 file itertools.cppm ../../stdlib/itertools.py
+74 61 def count(start: int = 0, step: int = 1) -> Iterator[int]:
+104 414 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
+178 424 yield x
+202 427 taken += 1
+204 428 yield x
+212 429 if taken >= stop:
+213 430 return
+233 436 taken += 1
+234 437 old = at
+235 438 at += step
+236 439 if at < old or (stop != -1 and at > stop):
+237 440 at = stop
+240 441 yield x
+248 442 more = True
+249 443 break
+269 416 taken = 0
+270 417 while taken < start:
+273 418 if not _advance(it):
+279 419 return
+282 420 taken += 1
+284 421 if step == 1:
+285 422 if stop == -1:
+287 423 for x in it:
+297 425 elif taken < stop:
+299 426 for x in it:
+314 431 return
+317 432 at = start
+318 433 while stop == -1 or taken < stop:
+319 434 more = False
+321 435 for x in it:
+331 444 if not more:
+332 445 return
+335 446 while taken < at:
+338 447 if not _advance(it):
+344 448 return
+347 449 taken += 1
+423 490 def pairwise[T](iterable: Iterable[T], /) -> Iterator[tuple[T, T]]:
+473 501 yield (a, b)
+481 502 a = b
+501 495 it = iter(iterable)
+503 496 first = _take(it)
+509 497 if len(first) == 0:
+510 498 return
+513 499 a = first[0]
+515 500 for b in it:
+579 505 def takewhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
+634 508 if predicate(x):
+641 509 yield x
+650 511 break
+672 507 for x in iterable:
+752 377 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
+756 392 count = len(args)
+757 393 if count < 1:
+759 394 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+762 395 if count > 3:
+764 396 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+767 397 start: int | None = None if count == 1 else args[0]
+768 398 stop: int | None = args[0] if count == 1 else args[1]
+769 399 step: int | None = None if count < 3 else args[2]
+770 400 if stop is not None and (stop < 0 or not _fits(stop)):
+771 402 if stop == -1 or not _fits(stop):
+775 403 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+784 404 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+789 405 first = 0 if start is None else start
+790 406 by = 1 if step is None else step
+791 407 if first < 0 or not _fits(first):
+795 408 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+800 409 if by < 1 or not _fits(by):
+803 410 raise ValueError("Step for islice() must be a positive integer or None.")
+806 411 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+814 452 def _advance[T](it: Iterator[T]) -> bool:
+821 453 for _ in it:
+823 454 return True
+825 453 for _ in it:
+826 455 return False
+830 458 def _take[T](it: Iterator[T]) -> list[T]:
+837 459 for x in it:
+839 460 return [x]
+841 459 for x in it:
+842 461 return []
 file itertools.impl.cpp ../../stdlib/itertools.py
+66 71 n = start
+67 72 while True:
+69 73 yield n
+77 74 n += step
+108 47 def _fits(n: int) -> bool:
+110 49 return -sys.maxsize - 1 <= n <= sys.maxsize
 file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
 46 121 class count:
 71 186 class takewhile:
@@ -158,17 +244,15 @@ l 215 234
 235 55 print("ValueError", e)
 l 235 236
 f 209 237 50 raising
-240 2 import itertools
+240 0 
+246 2 import itertools
 251 27 for v in [[1, 2, 3], (4, 5), "abc", {"a": 1, "b": 2}, range(4), Bag([7, 8]), Row(), 5, None, 1.5]:
 272 28 take(v, 2)
 277 42 changed()
 279 58 raising(bad())
 281 59 raising(bad() if len("a") else None)
 f 241 284 1 <module>
-288 2 import itertools
+288 0 
 g 353
-354 2 import itertools
 g 358
-359 2 import itertools
 g 375
-376 2 import itertools

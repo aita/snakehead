@@ -899,7 +899,14 @@ let store_global_into (v : var) cv = if barrier_needed v.vty cv then stored_glob
 (* Whether `t op= v` on a target of type ty makes a new object (an immutable type holding
    references), which goes through T7's store entry; a mutable one (a list, a bytearray, a class
    with __iadd__) changes in place, its own stores publishing what it takes in *)
-let new_object_aug (ty : ty) = match ty with TStr | TBytes | TTuple _ | TTupleOf _ | TFrozenSet _ -> true | _ -> false
+(* (an int is its word as a rule, which `+=` writes; a result past the small ints is an object that nothing else refers to yet: only
+   the build that checks every store, -DSNAKEHEAD_GC_STORE_ENTRY, asks for the store entry. The generational collector's Int notes
+   its place itself, int.hpp) *)
+let checks_stores = lazy (List.mem "-DSNAKEHEAD_GC_STORE_ENTRY" (String.split_on_char ' ' (Option.value (Sys.getenv_opt "SNAKEHEAD_CLANG_FLAGS") ~default:"")))
+let new_object_aug (ty : ty) = match ty with
+  | TStr | TBytes | TTuple _ | TTupleOf _ | TFrozenSet _ -> true
+  | TInt -> Lazy.force checks_stores
+  | _ -> false
 
 (* A field's type as the object's class has it (a generic class's T, from outside, is its
    argument) *)
@@ -2266,7 +2273,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
       let t = fresh_temp fx (if op = NotEq then "ne" else "eq") in
       (pre @ [ C.s (C.Decl (temp_ty e KNone, t, C.Eq r)); check_stmt fx sx ], C.Id t, KNone)
     end else (pre, r, KNone)
-  | Compare (((Eq | NotEq | Lt | LtE | Gt | GtE) as op), ({ ty = TVar _; _ } as a), b) when Semantic.Types.ordered_classes () <> [] ->
+  | Compare (((Eq | NotEq | Lt | LtE | Gt | GtE) as op), ({ ty = TVar _; _ } as a), b) when Semantic.Types.param_methods ~order:(op <> Eq && op <> NotEq) () ->
     (* two of a type parameter that a class of the program may stand for: the class's method (core.hpp) *)
     let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
     let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in

@@ -1,0 +1,152 @@
+snakehead-sourcemap 1
+file dynamic_none_uses.cppm dynamic_none_uses.py
+103 78 return (lambda: 4) if i else None
+114 82 tried(lambda: f(num(i), 2))
+138 83 tried(lambda: f(2, num(i)))
+162 84 tried(lambda: s(word(i)))
+186 85 tried(lambda: ix(lst(i), 0))
+210 86 tried(lambda: ix([5, 6], num(i)))
+234 87 tried(lambda: it(lst(i)))
+258 88 tried(lambda: cmp(num(i), 3))
+282 89 tried(lambda: cmp(3, num(i)))
+306 90 tried(lambda: cond(num(i)))
+330 91 tried(lambda: fmt(fl(i), word(i)))
+354 92 tried(lambda: cat(word(i), "x"))
+378 93 tried(lambda: cat("x", word(i)))
+402 94 tried(lambda: neg(num(i)))
+426 95 tried(lambda: rng(num(i)))
+450 96 tried(lambda: call(mk(i)))
+file dynamic_none_uses.impl.cpp dynamic_none_uses.py
+29 7 def num(i: int) -> int | None:
+31 8 return i if i > 0 else None
+35 11 def tried(f: Callable[[], object]) -> None:
+39 12 try:
+41 13 print("gives", f())
+l 40 43
+45 15 print(type(e).__name__, e)
+l 44 47
+f 36 48 11 tried
+51 18 def f(a: int, b: int) -> int:
+90 19 return a * b
+f 52 108 18 f
+111 22 def s(a: str) -> str:
+116 23 return a.upper()
+f 112 118 22 s
+121 26 def ix(xs: list[int], i: int) -> int:
+142 27 return xs[i]
+f 122 148 26 ix
+151 30 def it(xs: list[int]) -> int:
+188 31 t = 0
+191 32 for x in xs:
+195 33 t += x
+198 34 return t
+f 152 199 30 it
+202 37 def lst(i: int) -> list[int] | None:
+206 38 return [1, 2] if i else None
+f 203 208 37 lst
+211 41 def cmp(a: int, b: int) -> bool:
+244 42 return a < b
+f 212 262 41 cmp
+265 45 def cond(a: int) -> str:
+267 46 return "t" if a else "f"
+271 49 def fmt(a: float, b: str) -> str:
+275 50 return f"{a}:{b}:{a!r}"
+f 272 277 49 fmt
+280 53 def word(i: int) -> str | None:
+282 54 return "w" if i else None
+286 57 def fl(i: int) -> float | None:
+288 58 return 1.5 if i else None
+292 61 def cat(a: str, b: str) -> str:
+297 62 return a + b
+f 293 316 61 cat
+319 65 def neg(a: int) -> int:
+335 66 return -a
+f 320 337 65 neg
+340 69 def rng(a: int) -> int:
+345 70 return len(range(a))
+f 341 351 69 rng
+354 73 def call(f: Callable[[], int]) -> int:
+359 74 return f()
+f 355 362 73 call
+364 78 return (lambda: 4) if i else None
+370 77 def mk(i: int) -> Callable[[], int] | None:
+374 78 return (lambda: 4) if i else None
+f 371 375 77 mk
+377 82 tried(lambda: f(num(i), 2))
+f 378 387 82 <lambda>
+f 390 399 82 <lambda>
+f 402 411 82 <lambda>
+413 83 tried(lambda: f(2, num(i)))
+f 414 423 83 <lambda>
+f 426 435 83 <lambda>
+f 438 447 83 <lambda>
+449 84 tried(lambda: s(word(i)))
+f 450 458 84 <lambda>
+f 461 469 84 <lambda>
+f 472 480 84 <lambda>
+482 85 tried(lambda: ix(lst(i), 0))
+f 483 492 85 <lambda>
+f 495 504 85 <lambda>
+f 507 516 85 <lambda>
+518 86 tried(lambda: ix([5, 6], num(i)))
+f 519 529 86 <lambda>
+f 532 542 86 <lambda>
+f 545 555 86 <lambda>
+557 87 tried(lambda: it(lst(i)))
+f 558 567 87 <lambda>
+f 570 579 87 <lambda>
+f 582 591 87 <lambda>
+593 88 tried(lambda: cmp(num(i), 3))
+f 594 603 88 <lambda>
+f 606 615 88 <lambda>
+f 618 627 88 <lambda>
+629 89 tried(lambda: cmp(3, num(i)))
+f 630 639 89 <lambda>
+f 642 651 89 <lambda>
+f 654 663 89 <lambda>
+665 90 tried(lambda: cond(num(i)))
+f 666 673 90 <lambda>
+f 676 683 90 <lambda>
+f 686 693 90 <lambda>
+695 91 tried(lambda: fmt(fl(i), word(i)))
+f 696 708 91 <lambda>
+f 711 723 91 <lambda>
+f 726 738 91 <lambda>
+740 92 tried(lambda: cat(word(i), "x"))
+f 741 750 92 <lambda>
+f 753 762 92 <lambda>
+f 765 774 92 <lambda>
+776 93 tried(lambda: cat("x", word(i)))
+f 777 786 93 <lambda>
+f 789 798 93 <lambda>
+f 801 810 93 <lambda>
+812 94 tried(lambda: neg(num(i)))
+f 813 822 94 <lambda>
+f 825 834 94 <lambda>
+f 837 846 94 <lambda>
+848 95 tried(lambda: rng(num(i)))
+f 849 858 95 <lambda>
+f 861 870 95 <lambda>
+f 873 882 95 <lambda>
+884 96 tried(lambda: call(mk(i)))
+f 885 894 96 <lambda>
+f 897 906 96 <lambda>
+f 909 918 96 <lambda>
+921 81 for i in (0, 1):
+935 82 tried(lambda: f(num(i), 2))
+936 83 tried(lambda: f(2, num(i)))
+937 84 tried(lambda: s(word(i)))
+938 85 tried(lambda: ix(lst(i), 0))
+939 86 tried(lambda: ix([5, 6], num(i)))
+940 87 tried(lambda: it(lst(i)))
+941 88 tried(lambda: cmp(num(i), 3))
+942 89 tried(lambda: cmp(3, num(i)))
+943 90 tried(lambda: cond(num(i)))
+944 91 tried(lambda: fmt(fl(i), word(i)))
+945 92 tried(lambda: cat(word(i), "x"))
+946 93 tried(lambda: cat("x", word(i)))
+947 94 tried(lambda: neg(num(i)))
+948 95 tried(lambda: rng(num(i)))
+949 96 tried(lambda: call(mk(i)))
+f 922 952 1 <module>
+956 81 for i in (0, 1):

@@ -63,7 +63,12 @@ let goes ~(target : ty) (t : ty) =
       | (TClass _ | TOptional (TClass _)), (TClass _ | TOptional (TClass _)) -> Semantic.Types.assignable ~target t
       | _ -> false)
 
-(* a method that takes its arguments as they come, by position: each an Any, or [typed] of the parameter's type *)
+(* The class that an argument held as an Any, or of a type parameter, is asked for before it goes where its parameter's hint says so *)
+let tested (t : ty) = match t with
+  | (TClass c | TOptional (TClass c)) when c.ckind = CKPlain && c.chost = None && not c.value && not c.cbuiltin && c.targs = [] && c.tparams = [] && Dyn_conv.reached c -> Some c
+  | _ -> None
+
+(* a method that takes its arguments as they come, by position: each an Any, [typed] of the parameter's type, or asked for its class *)
 let plain (typed : typed list) (me : meth) =
   (* (@abstractmethod alone changes nothing of how the method is called: a class below has the one that runs) *)
   let undecorated = match me.mast.decorators with
@@ -74,8 +79,8 @@ let plain (typed : typed list) (me : meth) =
   && not (Semantic.Decl.is_bridge me) && List.length me.msig.params = List.length typed
   && List.for_all2 (fun (p : param) (l, x) -> (p.pkind = Positional || p.pkind = PosOnly) && match p.pty, x with
       | TAny, _ -> Dyn_conv.lent_text l TAny "x" = Some "x"
-      | t, Some (u, _) -> goes ~target:t u
-      | _, None -> false)
+      | t, Some (u, _) when goes ~target:t u -> true
+      | t, _ -> tested t <> None && (match x with Some ((TVar _ | TOptional (TVar _) | TUnion [ TVar _; TNone ]), _) | None -> true | _ -> false))
     me.msig.params (List.combine (Semantic.Given.meth_lents me) typed)
 
 (* a value read twice with nothing of the program's between *)
@@ -188,8 +193,20 @@ let call ?(of_ = TAny) ?(kept = false) (o : C.expr) name (args : (C.expr * typed
                      && List.for_all (fun (d : cls) -> match own_method d name with
                          | None -> not (has d name)
                          | Some below -> me.mvirtual && plain typed below && List.for_all2 (fun (p : param) (q : param) -> equal_ty p.pty q.pty) me.msig.params below.msig.params && equal_ty below.msig.ret me.msig.ret && own_field d name = None && not (own_attr d name)) (below c) ->
-        boxed me.msig.ret (C.Call (C.Arrow (self, Semantic.Names.cpp name),
-                                      List.map2 (fun (p : param) (x, typed) -> match p.pty, typed with TAny, _ | _, None -> x | _, Some (_, x) -> x) me.msig.params args))
+        let asked = ref [] in
+        let given = List.map2 (fun (p : param) (x, typed) -> match p.pty, typed with
+            | TAny, _ -> x
+            | t, Some (u, y) when goes ~target:t u -> y
+            | t, _ -> let k = Option.get (tested t) in
+              asked := x :: !asked;
+              let as_ n = C.Id (Printf.sprintf "snakehead::dyn::%s<%s>" n (cls_cpp k)) in
+              C.Call (as_ "as_a", [ x ])) me.msig.params args in
+        if not (List.for_all settled !asked) then None else
+        let classes = List.filter_map (fun ((p : param), (x, _)) -> if List.memq x !asked then Option.map (fun k ->
+            C.Call (C.Id (Printf.sprintf "snakehead::dyn::%s<%s>" (if k.subclasses = [] then "is_exactly" else "is_a") (cls_cpp k)), [ x ])) (tested p.pty) else None)
+            (List.combine me.msig.params args) in
+        Option.map (fun made -> List.fold_right (fun test made -> C.Cond (test, made, general)) classes made)
+          (boxed me.msig.ret (C.Call (C.Arrow (self, Semantic.Names.cpp name), given)))
       | _ -> None)
 
 (* a field that is always there, and that no class below has another meaning for *)

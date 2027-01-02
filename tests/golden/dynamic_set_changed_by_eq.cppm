@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_set_changed_by_eq {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::fn, py::list, py::str;
 
 }  // namespace snk::dynamic_set_changed_by_eq
 
@@ -35,19 +35,19 @@ struct K : Object {
 
     SNK_SMALL Int hash_();
 
-    SNK_SMALL bool eq_(Any other);
+    bool eq_(Any other);
 
     void trace_fields(py::Tracer& t) const;
 };
 inline std::uint64_t hash_key(K* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 
-inline list<Any> ACT = list<Any>::of_object(nullptr);
+inline list<fn<void()>> ACT = list<fn<void()>>::of_object(nullptr);
 
 // L25: lambda:
 struct lambda_closure_0 {
     Any big;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -55,7 +55,7 @@ struct lambda_closure_0 {
 // L33: lambda:
 struct lambda_closure_1 {
     py::Cell<Any>* s;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -63,7 +63,7 @@ struct lambda_closure_1 {
 // L33: lambda:
 struct lambda_closure_2 {
     py::Cell<Any>* s;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -71,7 +71,7 @@ struct lambda_closure_2 {
 // L33: lambda:
 struct lambda_closure_3 {
     py::Cell<Any>* s;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -79,7 +79,7 @@ struct lambda_closure_3 {
 // L33: lambda:
 struct lambda_closure_4 {
     py::Cell<Any>* s;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };

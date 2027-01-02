@@ -8,7 +8,10 @@ module;
 
 #include <cmath>
 #include <cstdint>
+#include <string>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_singledispatch;
@@ -21,7 +24,7 @@ namespace snk::dynamic_singledispatch {
 
 namespace py = snakehead;
 using py::Any, py::Generator, py::Int, py::Iterator, py::NotImplementedError, py::Object,
-        py::TypeError, py::fn, py::list, py::str;
+        py::Optional, py::TypeError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_singledispatch.py";
 
@@ -170,11 +173,11 @@ SNK_SMALL Any snk_u_Zudecorated_Zu(Any x, Any sep)
 }
 
 // L11: @show.register def _(x: str, sep=","):
-SNK_SMALL Any snk_u_Zudecorated_ZuZd_2(str x, Any sep)
+SNK_SMALL Any snk_u_Zudecorated_ZuZd_2(Optional<str> x, Any sep)
 {
     SNK_DEF("_", 11, Any);  SNK_ROOTS(x);
 
-    return py::box(py::format("str ", py::repr(x)));
+    return py::box(py::format("str ", str(dynamic_singledispatch::union_repr_(x))));
 }
 
 Iterator<Any>* _genexpr_15_50_closure_1::operator()(Any _gen_iter)
@@ -239,6 +242,8 @@ SNK_SMALL Any snk_u_Zudecorated_ZuZd_5(Sq* s)
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(1)) {
         while (true) {
+            if (s == nullptr)
+                break;
             const Any a_1 = s->a;
             double real_1 = 0.0;
             if (!py::dyn::quick_float(a_1, real_1))
@@ -249,6 +254,8 @@ SNK_SMALL Any snk_u_Zudecorated_ZuZd_5(Sq* s)
             return py::box(square_1);
         }
         while (true) {
+            if (s == nullptr)
+                break;
             const Any a_3 = s->a;
             Any square_3 = {};
             if (!py::dyn::quick_square(a_3, square_3))
@@ -258,9 +265,10 @@ SNK_SMALL Any snk_u_Zudecorated_ZuZd_5(Sq* s)
     }
     static constexpr py::Function fn_{"_", snk_file_, 35};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(s);
+    SNK_ENTER();
     // L36: return s.a ** 2
-    Any tmp_1 = py::dyn::power(s->a, py::box(Int(2)));
+    SNK_REQUIRE(py::not_none_attr_ok(s, "a"), 36);  SNK_ROOTS(s);
+    Any tmp_1 = py::dyn::power(py::not_none(s)->a, py::box(Int(2)));
             SNK_DROP(s); SNK_CHECK(36); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
@@ -329,12 +337,12 @@ void snk_h_top()
             SNK_KEEP(register_2); SNK_CHECK_GC(11);
     Any tmp_6 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_singledispatch::snk_u_Zudecorated_ZuZd_2>,
-            fn<Any(str, Any)>>(dynamic_singledispatch::snk_u_Zudecorated_ZuZd_2,
+            fn<Any(Optional<str>, Any)>>(dynamic_singledispatch::snk_u_Zudecorated_ZuZd_2,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"sep", 0, true}};
             static constexpr py::dyn::FuncInfo info{"_", ps, 2}; return &info; }(),
-            [](const fn<Any(str, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_str(a[0]);
+            [](const fn<Any(Optional<str>, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_union<Optional<str>>(a[0], "str | None");
             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(","))) : a[1]);
             if (py::raised()) return Any(); return f(a0_, a1_); });
             SNK_KEEP(tmp_6); SNK_CHECK_GC(11);
@@ -502,7 +510,7 @@ void snk_h_top()
              static constexpr py::dyn::Param ps[] = {{"s", 0, false}};
             static constexpr py::dyn::FuncInfo info{"_", ps, 1}; return &info; }(),
             [](const fn<Any(Sq*)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_object<Sq>(a[0], false); if (py::raised()) return Any();
+             const auto a0_ = py::dyn::to_object<Sq>(a[0], true); if (py::raised()) return Any();
             return f(a0_); });
             SNK_DROP(_decorated_show_seq_2_1, _decorated_show_seq_3_1, _decorated_show_seq_4_1);
             SNK_DROP(cls, dispatch_1, dispatch_2, register_1, register_2, register_3, register_4);

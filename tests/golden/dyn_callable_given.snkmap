@@ -6,116 +6,118 @@ file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 61 70 return len(obj)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file dyn_callable_given.cppm dyn_callable_given.py
-25 45 class A:
-36 50 class Adder:
-89 64 print(twice(lambda n: n + 1, 5))
-97 65 print(t(add, 1), t(lambda n: n * 2, 3), t(Adder(4), 1), t(Adder(4).by, 1), t(abs, -3))
-105 66 print([join, 1][0](lambda s, x: s + str(x), ["a", "b"]))
-113 70 e(lambda n: seen.append(-n), 6)
+26 45 class A:
+37 50 class Adder:
+90 64 print(twice(lambda n: n + 1, 5))
+98 65 print(t(add, 1), t(lambda n: n * 2, 3), t(Adder(4), 1), t(Adder(4).by, 1), t(abs, -3))
+106 66 print([join, 1][0](lambda s, x: s + str(x), ["a", "b"]))
+114 70 e(lambda n: seen.append(-n), 6)
 file dyn_callable_given.impl.cpp dyn_callable_given.py
-26 46 def m(self, n: int) -> int:
-28 47 return n * 3
-32 51 def __init__(self, k):
-34 52 self.k = k
-38 54 def __call__(self, n):
-69 55 return n + self.k
-f 39 71 54 __call__
-74 57 def by(self, n, m=5):
-112 58 return n * self.k + m
-f 75 115 57 by
-118 8 def twice(f: Callable[[int], int], x: int) -> int:
-123 9 return f(f(x)) + 1
-f 119 126 8 twice
-129 12 def join(f: Callable[[str, float], str], xs: list[str]) -> str:
-134 13 return ", ".join([f(x, 0.5) for x in xs])
-f 130 141 12 join
-144 16 def each(f: Callable[[int], None], n: int) -> None:
-148 17 f(n)
-149 18 f(n + 1)
-f 145 150 16 each
-153 21 def maybe(f: Callable[[list[int]], int] | None) -> int:
-158 22 return -1 if f is None else f([1, 2, 3])
-f 154 166 21 maybe
-169 25 def inc(n: int) -> int:
-171 26 return n + 1
-175 29 def add(n):
-197 30 return n + 1
-f 176 199 29 add
-202 33 def total(xs):
-207 34 return sum(xs)
-f 203 210 33 total
-213 37 def text(n):
-217 38 return "x"
-f 214 218 37 text
-221 41 def fails(n):
-226 42 raise KeyError(n)
-f 222 227 41 fails
-229 64 print(twice(lambda n: n + 1, 5))
-234 65 print(t(add, 1), t(lambda n: n * 2, 3), t(Adder(4), 1), t(Adder(4).by, 1), t(abs, -3))
-f 235 241 65 <lambda>
-243 66 print([join, 1][0](lambda s, x: s + str(x), ["a", "b"]))
-f 244 253 66 <lambda>
-255 70 e(lambda n: seen.append(-n), 6)
-f 256 265 70 <lambda>
-268 0 
-285 61 t = [twice, 1][0]
-g 291
-292 61 t = [twice, 1][0]
-300 62 g = [inc, 2][0]
-g 306
-307 62 g = [inc, 2][0]
-312 63 print(t(inc, 1), t(g, 1), t(A().m, 2))
-g 318
-319 63 print(t(inc, 1), t(g, 1), t(A().m, 2))
-331 64 print(twice(lambda n: n + 1, 5))
-335 65 print(t(add, 1), t(lambda n: n * 2, 3), t(Adder(4), 1), t(Adder(4).by, 1), t(abs, -3))
-g 341
-342 65 print(t(add, 1), t(lambda n: n * 2, 3), t(Adder(4), 1), t(Adder(4).by, 1), t(abs, -3))
-g 349
-350 65 print(t(add, 1), t(lambda n: n * 2, 3), t(Adder(4), 1), t(Adder(4).by, 1), t(abs, -3))
-g 366
-367 65 print(t(add, 1), t(lambda n: n * 2, 3), t(Adder(4), 1), t(Adder(4).by, 1), t(abs, -3))
-372 66 print([join, 1][0](lambda s, x: s + str(x), ["a", "b"]))
-g 380
-381 66 print([join, 1][0](lambda s, x: s + str(x), ["a", "b"]))
-g 395
-396 66 print([join, 1][0](lambda s, x: s + str(x), ["a", "b"]))
-401 67 seen = []
-403 68 e = [each, 1][0]
-g 409
-410 68 e = [each, 1][0]
-418 69 e(seen.append, 4)
-423 70 e(lambda n: seen.append(-n), 6)
-g 428
-429 70 e(lambda n: seen.append(-n), 6)
-431 71 print(seen)
-433 72 m = [maybe, 1][0]
-g 439
-440 72 m = [maybe, 1][0]
-452 73 print(m(None), m(total), m(len))
-g 461
-462 73 print(m(None), m(total), m(len))
-g 471
-472 73 print(m(None), m(total), m(len))
-475 74 try:
-477 75 print(t(text, 1))
-g 483
-484 75 print(t(text, 1))
-l 476 488
-489 77 print("TypeError")
-l 489 490
-491 78 try:
-493 79 t(fails, 9)
-g 499
-500 79 t(fails, 9)
-l 492 503
-504 81 print("KeyError", e)
-l 507 510
-l 511 513
-l 504 514
-f 269 515 1 <module>
-519 0 
-g 573
-g 594
-g 598
-g 601
+27 46 def m(self, n: int) -> int:
+43 47 return n * 3
+f 28 45 46 m
+48 51 def __init__(self, k):
+50 52 self.k = k
+54 54 def __call__(self, n):
+85 55 return n + self.k
+f 55 87 54 __call__
+90 57 def by(self, n, m=5):
+128 58 return n * self.k + m
+f 91 131 57 by
+134 8 def twice(f: Callable[[int], int], x: int) -> int:
+139 9 return f(f(x)) + 1
+f 135 150 8 twice
+153 12 def join(f: Callable[[str, float], str], xs: list[str]) -> str:
+158 13 return ", ".join([f(x, 0.5) for x in xs])
+f 154 165 12 join
+168 16 def each(f: Callable[[int], None], n: int) -> None:
+172 17 f(n)
+173 18 f(n + 1)
+f 169 174 16 each
+177 21 def maybe(f: Callable[[list[int]], int] | None) -> int:
+182 22 return -1 if f is None else f([1, 2, 3])
+f 178 190 21 maybe
+193 25 def inc(n: int) -> int:
+209 26 return n + 1
+f 194 211 25 inc
+214 29 def add(n):
+236 30 return n + 1
+f 215 238 29 add
+241 33 def total(xs):
+246 34 return sum(xs)
+f 242 249 33 total
+252 37 def text(n):
+256 38 return "x"
+f 253 257 37 text
+260 41 def fails(n):
+265 42 raise KeyError(n)
+f 261 266 41 fails
+268 64 print(twice(lambda n: n + 1, 5))
+273 65 print(t(add, 1), t(lambda n: n * 2, 3), t(Adder(4), 1), t(Adder(4).by, 1), t(abs, -3))
+f 274 280 65 <lambda>
+282 66 print([join, 1][0](lambda s, x: s + str(x), ["a", "b"]))
+f 283 292 66 <lambda>
+294 70 e(lambda n: seen.append(-n), 6)
+f 295 304 70 <lambda>
+307 0 
+324 61 t = [twice, 1][0]
+g 330
+331 61 t = [twice, 1][0]
+340 62 g = [inc, 2][0]
+g 346
+347 62 g = [inc, 2][0]
+353 63 print(t(inc, 1), t(g, 1), t(A().m, 2))
+g 359
+360 63 print(t(inc, 1), t(g, 1), t(A().m, 2))
+373 64 print(twice(lambda n: n + 1, 5))
+377 65 print(t(add, 1), t(lambda n: n * 2, 3), t(Adder(4), 1), t(Adder(4).by, 1), t(abs, -3))
+g 383
+384 65 print(t(add, 1), t(lambda n: n * 2, 3), t(Adder(4), 1), t(Adder(4).by, 1), t(abs, -3))
+g 391
+392 65 print(t(add, 1), t(lambda n: n * 2, 3), t(Adder(4), 1), t(Adder(4).by, 1), t(abs, -3))
+g 408
+409 65 print(t(add, 1), t(lambda n: n * 2, 3), t(Adder(4), 1), t(Adder(4).by, 1), t(abs, -3))
+414 66 print([join, 1][0](lambda s, x: s + str(x), ["a", "b"]))
+g 422
+423 66 print([join, 1][0](lambda s, x: s + str(x), ["a", "b"]))
+g 437
+438 66 print([join, 1][0](lambda s, x: s + str(x), ["a", "b"]))
+443 67 seen = []
+445 68 e = [each, 1][0]
+g 451
+452 68 e = [each, 1][0]
+460 69 e(seen.append, 4)
+465 70 e(lambda n: seen.append(-n), 6)
+g 470
+471 70 e(lambda n: seen.append(-n), 6)
+473 71 print(seen)
+475 72 m = [maybe, 1][0]
+g 481
+482 72 m = [maybe, 1][0]
+494 73 print(m(None), m(total), m(len))
+g 503
+504 73 print(m(None), m(total), m(len))
+g 513
+514 73 print(m(None), m(total), m(len))
+517 74 try:
+519 75 print(t(text, 1))
+g 525
+526 75 print(t(text, 1))
+l 518 530
+531 77 print("TypeError")
+l 531 532
+533 78 try:
+535 79 t(fails, 9)
+g 541
+542 79 t(fails, 9)
+l 534 545
+546 81 print("KeyError", e)
+l 549 552
+l 553 555
+l 546 556
+f 308 557 1 <module>
+561 0 
+g 615
+g 636
+g 640
+g 643

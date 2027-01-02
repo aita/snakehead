@@ -1,7 +1,5 @@
 snakehead-interface 1
 module _dyn_docs (../../stdlib/_dyn_docs.py)
 imports _dyn_class_parts
-def note(module: Any, docs: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt; may allocate; escapes module, docs
-def module_of(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface 0f59f42b6caf8c92a74194636fbd3826
+cpp-interface 292d0b088481c1b5f45fdd6caecea6f1

@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_hint_fits {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
 
 }  // namespace snk::dynamic_hint_fits
 
@@ -53,7 +53,7 @@ struct S : Object {
     Any dyn_attrs_{};
 
     // L67: def send(self, n: int) -> int:
-    SNK_SMALL Int send(Int n);
+    SNK_SMALL Optional<Int> send(Optional<Int> n);
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module dynamic_narrower_override;
@@ -25,11 +26,11 @@ export namespace snk::dynamic_narrower_override {
 struct Task : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     py::member<Task> link{};
 
     // L5: def __init__(self, n):
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L9: def fn(self, p):
     virtual Task* fn(Int p);

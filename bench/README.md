@@ -164,7 +164,7 @@ are-we-fast-yet, milliseconds an iteration, the fastest:
 † Two lines of `run.py`, outside the timed loop, are not the original's: Snakehead has no `__import__(name)`.
 
 Geometric means: 0.29 of PyPy's time and 1.10 of node's (14 programs). The nine typed programs that build take the time of those
-without hints, and 1.47 of C++'s. Richards, CD and Havlak do not build with hints alone (ORIGINALS.md). The VM with its JIT takes 2.82
+without hints, and 1.47 of C++'s. Richards, CD and Havlak did not build with hints alone; they do since, and take 0.96, 0.79 and 0.85 of the time without (ORIGINALS.md). The VM with its JIT takes 2.82
 of the compiled programs' time.
 
 The most memory a process of five iterations holds, MB:

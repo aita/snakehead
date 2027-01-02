@@ -1,0 +1,14 @@
+snakehead-interface 1
+module dynamic_call_for_none (dynamic_call_for_none.py)
+imports threading
+class Server: heap
+  field name: str
+  field served: list[int | str]
+  def __init__(name: str) -> None: may raise RecursionError; may allocate; escapes name
+  def serve() -> int: may allocate
+  def fail() -> None: may raise ValueError; noalloc
+def make(name: str) -> Server: may raise RecursionError; may allocate; escapes name
+def main() -> None: may raise RecursionError, BaseException, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, NameError, UnicodeEncodeError; may allocate
+def $init() -> None: may raise RecursionError, BaseException, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, NameError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise RecursionError, BaseException, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, NameError, UnicodeEncodeError; may allocate
+cpp-interface fa0ac158c271af5e02216d5ddd9a011a

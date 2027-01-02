@@ -7,10 +7,11 @@
 //
 // [None] * n, [0] * n and [0.0] * n of a length for which the elements have a block of their own: a
 //         block whose memory
-// was another list's, beside one that is still in use, is cleared.
+// was another list's, beside one that is still in use, is cleared. (Few objects, and no loop over
+//         the items: a build that
+// collects at every step of a loop marks all that is kept each time.)
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module zeros_of_used_memory;
@@ -20,25 +21,25 @@ import snakehead;
 namespace snk::zeros_of_used_memory {
 
 namespace py = snakehead;
-using py::Object;
+using py::Int, py::Object;
 
 }  // namespace snk::zeros_of_used_memory
 
 export namespace snk::zeros_of_used_memory {
 
-// L5: class Node:
+// L6: class Node:
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    std::int64_t value{};
+    Int value{};
 
-    // L6: def __init__(self, value: int) -> None:
-    SNK_SMALL void init_(std::int64_t value);
+    // L7: def __init__(self, value: int) -> None:
+    SNK_SMALL void init_(Int value);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L10: def main() -> None:
+// L11: def main() -> None:
 void main();
 
 // zeros_of_used_memory.py's top, which the initialisation runs.
@@ -48,7 +49,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L43: main()
+// L36: main()
 void snk_h_start();
 
 }  // namespace snk::zeros_of_used_memory
