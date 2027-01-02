@@ -190,7 +190,14 @@ UNTYPED = {
     ("tests/cases/dynamic_class_constants_computed.py", "Knobs.out"): "x, of a method that no call is seen of",
     ("tests/cases/dynamic_declined_by_name.py", "A.__add__"): "its operand, of a method that is called by a name given as text",
     **{("tests/cases/dynamic_held_items.py", f): "the items of a list of ints at first, of ints and floats later" for f in ("Holder.$ov200_row", "Holder.name", "Holder.row", "main")},
-    ("tests/cases/dynamic_idle_methods.py", "Flat.__init__"): "w and h, of a class that every class below replaces: no call gives them",
+    # (a parameter that no call is seen of: a class of the library's or the program's that is made by a value, or not at all)
+    **{("tests/cases/dynamic_below_namedtuple.py", f"{c}._make"): "iterable, of a method that no call is seen of" for c in ("Base_0", "Named_3", "Token_2")},
+    **{("tests/cases/dynamic_class_called.py", f"{c}.__init__"): "x, of a class that is called as a value" for c in ("Below", "First")},
+    ("tests/cases/dynamic_program_graph.py", "Graph.__init__"): "edges, whose tuples the one call gives with an int or a float in them",
+    # (a list whose items come later, or are of another type later)
+    **{("tests/cases/dynamic_call_for_none.py", f): "the items of self.served, ints at first and strs later" for f in ("Server.serve", "main")},
+    **{("tests/cases/dynamic_hints_optional.py", f"Vector[{t}].__init__"): "a list made by [None] * n, whose items come later" for t in ("int", "str")},
+    ("tests/cases/tables_on_freed_cells.py", "zero_lists"): "lists made by [None] * n and the like, whose items come later",
     **{("tests/cases/dynamic_quick_puts.py", f): "the items of self.items, a list of None at first" for f in ("Room.append", "Room.move", "Room.put", "Room.twice", "names")},
     **{("tests/cases/dynamic_type_copies.py", f): "what a copy that nothing calls any more is given" for f in ("$ov200_flat", "main")},
     **{("tests/cases/none_times_n.py", f): "a list made by [None] * n, whose items come later" for f in ("$init", "tree", "Slots[Node].__init__", "Slots[Node].add", "Slots[int | None].__init__", "Slots[int | None].add", "Slots[int].__init__", "Slots[int].add", "Slots[str].__init__", "Slots[str].add")},
@@ -321,6 +328,13 @@ UNTYPED = {
 # a field that starts as None (or a list of None), where the functions that store another value are left to the compiler.
 DISPLAYS = {# (programs of 0.5, each of a kind below: a copy of a function for the types of a call, a list whose later items are of another type, a
             # field that starts as None, a tuple of Anys where the compiler has an Any)
+            # (the compiler has an Any, or None and a class below too, for what a lambda, a method or a field gives)
+            *((f"dynamic_{f}.py", n) for f in ("early_calls", "none_hints", "none_places", "none_returned", "none_uses", "none_written") for n in ("lambda", "lambda (value)")),
+            ("dynamic_computed_reach.py", "lambda (value)"), ("dynamic_none_set.py", "lambda (value)"), ("dynamic_except_computed.py", "lambda"),
+            ("dynamic_none_returned.py", "P.__init__"), *(("dynamic_narrower_override.py", u) for u in ("B.fn", "Task.__init__", "Task.fn")),
+            # (list displays: one whose later items are of another type, lists in a tuple, those of argparse and difflib)
+            ("dynamic_call_for_none.py", "Server.__init__"), ("dynamic_tuple_of_lists.py", "h"), ("dynamic_tuple_of_lists.py", "i"),
+            *((f"dynamic_argparse_{f}.py", u) for f in ("changed", "given", "types") for u in ("HtmlDiff._convert_flags", "SequenceMatcher._SequenceMatcher__chain_b", "consume_optional (value)")),
             ("dynamic_computed_names_apart.py", "lambda (value)"), ("dynamic_constant_branches.py", "$ov200_read"), ("dynamic_constant_branches.py", "$ov250_read"),
             ("dynamic_held_items.py", "Holder.__init__"), ("dynamic_held_items.py", "Holder.fill"), ("dynamic_none.py", "Box.__init__"),
             ("dynamic_quick_puts.py", "Room.__init__"), ("dynamic_struct_known.py", "H.f"),
