@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A typed list handed to dynamic code after a comprehension in the same statement: the temporary that holds it
 class A:
     def __init__(self, n):

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # str(x), f"{x}" and the like in functions whose types are found: an object of a class below str stays one
 class T(str):
     def own(self):

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # setattr() whose object or name is a call: each is asked once, in CPython's order, and the store is of that object
 class Plain:
     pass

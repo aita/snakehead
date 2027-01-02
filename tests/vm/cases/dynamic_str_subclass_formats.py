@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A format that is one field and nothing beside it gives the object that __str__, __repr__ or __format__ gave: of a class below str
 class T(str):
     pass

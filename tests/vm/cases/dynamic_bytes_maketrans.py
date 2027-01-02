@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # bytes.maketrans() and bytearray.maketrans() of dynamic code
 def table(kind, *args):
     return kind.maketrans(*args)
