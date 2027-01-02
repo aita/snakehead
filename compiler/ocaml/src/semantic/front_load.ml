@@ -273,6 +273,30 @@ let stored_variant (u : unit_) =
   | Some { variants = _ :: _ as l; _ } -> let key = key_now u in List.find_opt (fun s -> s.unit_.key = key) l
   | _ -> None
 
+(* __name__ assigned at the top: rejected, a compile-time difference (the loader takes each
+   module's __name__ as a constant, for m.__name__ and the main guard) *)
+let rec refuse_dunder_name (s : A.stmt) =
+  let targets = match s.s with
+    | A.Assign (ts, _) -> List.concat_map W.target_names ts
+    | A.AnnAssign (t, _, Some _, _) | A.AugAssign (t, _, _) -> W.target_names t
+    | A.For (t, _, _, _) -> W.target_names t
+    | A.With (items, _) -> List.concat_map (fun (it : A.withitem) -> match it.optional_vars with Some t -> W.target_names t | None -> []) items
+    | A.Import aliases -> List.map (fun (a : A.alias) -> match a.asname with Some x -> x | None -> List.hd (String.split_on_char '.' a.aname)) aliases
+    | A.ImportFrom (_, aliases, _) -> List.map (fun (a : A.alias) -> Option.value a.asname ~default:a.aname) aliases
+    | A.FunctionDef f -> [ f.fname ]
+    | A.ClassDef c -> [ c.cname ]
+    | _ -> [] in
+  if List.mem "__name__" targets || List.exists (fun e -> List.mem "__name__" (W.walrus_in e)) (W.own_exprs s) then
+    error s.sloc "binding __name__ at a module's top (an assignment, import, def or class) is not supported (a compile-time difference from CPython: snakehead takes each module's __name__ as a constant, for m.__name__ and the main guard); use another name";
+  match s.s with
+  | A.If (_, b, e) | A.While (_, b, e) | A.For (_, _, b, e) -> List.iter refuse_dunder_name b; List.iter refuse_dunder_name e
+  | A.With (_, b) -> List.iter refuse_dunder_name b
+  | A.Try (b, hs, e, f) ->
+    List.iter refuse_dunder_name b; List.iter (fun (h : A.handler) -> List.iter refuse_dunder_name h.hbody) hs;
+    List.iter refuse_dunder_name e; List.iter refuse_dunder_name f
+  | A.Match (_, cases) -> List.iter (fun (c : A.match_case) -> List.iter refuse_dunder_name c.mbody) cases
+  | _ -> ()
+
 (* The unit [u] needs module [n]: load it (depth first) unless it is loaded; a module still
    being loaded closes an import cycle, and is given as it is (partly loaded). A package's
    __init__.py naming itself (`from . import sub`, a submodule) is no cycle: [u] is what it
@@ -527,6 +551,222 @@ and take_kept (st : state) (u : unit_) (k : kept) =
     true
   end
 
+(* The source of [u] and its tree, after the rewritings of the source that are asked of it alone and that
+   no choice of a load changes (parsed_files) *)
+and read_source (st : state) (u : unit_) () =
+  let src, parsed = match given_or_made u.path with
+    | Some (src, Some tree) -> (src, tree)
+    | Some (src, None) -> (src, Syntax.Parse.module_ src)
+    | None -> read_tree u.path in
+  if not (is_dynamic st.dialects ~name:u.pyname u.path src parsed) then Syntax.Type_comments.refuse src;
+  (* what CPython 3.14 warns of when it compiles the tree: always an error here *)
+  Syntax.Cpython_warnings.check parsed;
+  if Project.own_module u.path then Syntax.Diag.override ~file:u.display ~name:u.pyname else Hashtbl.remove Syntax.Diag.overridden u.display;
+  Syntax.Ignores.note ~file:u.display ~own:(Project.own_module u.path) src;
+  Syntax.Options.note ~file:u.display ~own:(Project.own_module u.path) ~main:(u.pyname = st.root_py) src;
+  Syntax.Walrus.check parsed;
+  Syntax.Scope_errors.check parsed;
+  type_statements ~top:true parsed.body;
+  if not (Stdmods.in_dir u.path) then Stdmods.check_files parsed.body;
+  (* open(), input() and sys.stdin, which every module sees, are io's *)
+  let parsed = if u.pyname <> "io" && u.pyname <> "snakehead_sys" then Syntax.Implicit_import.files ~allowed:!Stdmods.files_allowed parsed else parsed in
+  let parsed = if Stdmods.in_dir u.path then parsed else
+      Syntax.Decided_ifs.module_ ~dynamic:(is_dynamic st.dialects ~name:u.pyname u.path src parsed) ~standard:Stdmods.has parsed in
+  let parsed = if Stdmods.in_dir u.path || in_loaded u.path then parsed else Syntax.Implicit_import.on_some_systems (Syntax.Network_names.module_ parsed) in
+  let parsed = if Stdmods.in_dir u.path then parsed else
+      let dynamic = is_dynamic st.dialects ~name:u.pyname u.path src parsed in
+      if dynamic && not (Enum_twins.is_twin u.pyname) then Syntax.Plain_hints.refuse_fixed parsed;
+      (* (a typed module's Enums as dynamic code has them, Enum_twins, keep its hints) *)
+      (* (and so does what the compiler writes for the modules that the program loads: Driver.Exports, Driver.Adapters) *)
+      let plain = !Syntax.Plain_hints.on && dynamic && not (Enum_twins.is_twin u.pyname || made u) in
+      if !Syntax.Plain_hints.on && not dynamic then Syntax.Plain_hints.typed_code := true;
+      if not dynamic then Dynamic.note_typed_stores parsed;
+      if !Syntax.Plain_hints.on && not (in_loaded u.path) then
+        (if dynamic then Syntax.Crossing_names.note_python u.pyname else Syntax.Crossing_names.note_typed) ~absolute:(from_module u) parsed;
+      if !Syntax.Plain_hints.on && dynamic && !Syntax.Plain_hints.found = None && List.exists Syntax.Diag.anywhere Syntax.Plain_hints.of_hints then raise Syntax.Plain_hints.Hints_looked_at;
+      if plain && not (Stdmods.in_dir u.path) then Dropped_hints.note_said u.path parsed;
+      let parsed = if plain then Syntax.Plain_hints.module_ ~keeps:(Syntax.Crossing_names.keeps u.pyname) (Syntax.Singledispatch.module_ parsed) else parsed in
+      let parsed = if dynamic then Syntax.Type_aliases.module_ parsed else parsed in
+      let parsed = if plain then Syntax.Plain_hints.without_unread parsed else parsed in
+      if plain then Hashtbl.replace without_hints u.path parsed;
+      Syntax.Complex_forms.module_ ~dynamic ~loaded:(in_loaded u.path) (Syntax.Except_star.module_ ~dynamic parsed) in
+  let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Std_names.module_ ~dynamic:(is_dynamic st.dialects ~name:u.pyname u.path src parsed)
+      ~up:(List.length (String.split_on_char '.' u.pyname) - if Filename.basename u.path = "__init__.py" && not (String.ends_with ~suffix:"__init__" u.pyname) then 0 else 1) parsed in
+  let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Warn_places.module_ ~file:u.display ~name:(if u.pyname = st.root_py then "__main__" else u.pyname) ~src parsed in
+  let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Place.expand ~pyname:u.pyname ~path:u.path parsed in
+  let parsed = if Stdmods.in_dir u.path || in_loaded u.path || not (is_dynamic st.dialects ~name:u.pyname u.path src parsed) then parsed else Syntax.Const_eval.module_ parsed in
+  (* (dataclasses' functions copy() values: the program's copy) *)
+  let parsed = if in_loaded u.path || (!loaded <> None && u.pyname = "_dyn_dataclasses") then
+      Syntax.Loaded.module_ ~file:u.path ~twins:(in_loaded u.path && not !Syntax.Loaded.native) ~own:own_of_loaded ~standard:Stdmods.has ~given:Given_std.has ~absolute:(from_module u) (Syntax.Bare_locals.module_ ~dynamic:true (Syntax.Singledispatch.module_ parsed)) else parsed in   (* (it leaves hints out) *)
+  let parsed = decided_imports st u parsed in
+  if not (Stdmods.in_dir u.path) then Stdmods.check_any_size parsed.body;
+  let parsed = if not (Stdmods.in_dir u.path) && (is_dynamic st.dialects ~name:u.pyname u.path src parsed)
+    then Syntax.Coroutines.module_ parsed else parsed in
+  let ast = Syntax.Suspend.module_ parsed in
+  let ast = { A.body = strip_future ast.body } in
+  let ast = { A.body = heap_imports ast.body } in
+  (* the functions and classes defined more than once (Syntax.Redefined); the REPL names its definitions itself *)
+  let ast = if not (Stdmods.in_dir u.path) && not (List.mem u.path !Dynamic.forced)
+               && (is_dynamic st.dialects ~name:u.pyname u.path src parsed)
+    then begin
+      Syntax.Local_classes.marks := true;
+      Syntax.Cells.module_ (Syntax.Class_scopes.module_ (Syntax.Redefined.module_ ast))
+    end else ast in
+  (* the classes defined inside functions (Syntax.Local_classes), and inside classes (Syntax.Nested) *)
+  Syntax.Local_classes.marks := not (Stdmods.in_dir u.path) && (is_dynamic st.dialects ~name:u.pyname u.path src parsed);
+  let ast = Syntax.Nested.module_ (Syntax.Local_classes.module_ ast) in
+  if not (Stdmods.in_dir u.path) && not (Pools.own_package (fun m -> find_file st m)) then begin
+    (try Pools.check ~dynamic:true ast.body with Syntax.Diag.Error (l, why) -> Hashtbl.replace pool_errors u.path (l, why));
+    Pools.check ~dynamic:false ast.body
+  end;
+  let ast = if Stdmods.in_dir u.path then ast else Pools.module_ ast in
+  (* @contextmanager and nullcontext() (Syntax.Ctxmgr), before the imports are resolved:
+     the rewrite imports what it uses *)
+  let ast = Syntax.Ctxmgr.module_ ast in
+  (* Thread(target=f, args=(...)) (Syntax.Threads), the same way *)
+  (src, Syntax.Threads.module_ ast)
+
+(* An import statement at the top, resolved: what it imports loaded, and its names bound ([bound_at]: by a statement, whether
+   in a block, a name). Gives the markers of the modules that run there, and what is left of the statement *)
+and resolved_import (st : state) (u : unit_) ~bound_at (s : A.stmt) =
+    match s.s with
+    | A.Import aliases ->
+      let markers = ref [] in
+      let kept = List.filter (fun (a : A.alias) ->
+          if is_builtin st a.aname || (find_file st a.aname = None && not (is_namespace st a.aname)) then begin
+            (* the standard library's: bound here too *)
+            bound_at s true (match a.asname with Some x -> x | None -> List.hd (String.split_on_char '.' a.aname));
+            true
+          end
+          else begin
+            if find_file st a.aname <> None then begin
+              (* the packages above it first: their __init__.py run before it *)
+              List.iter (fun p ->
+                  ignore (require st u p a.alias_loc);
+                  markers := !markers @ [ marker s p ]) (parent_packages st a.aname);
+              ignore (require st u a.aname a.alias_loc);
+              markers := !markers @ [ marker s a.aname ]
+            end;
+            (match a.asname with
+             | Some x ->
+               bound_at s true x;
+               Hashtbl.replace u.aliases x a.aname;
+               if x = List.nth (String.split_on_char '.' a.aname) (List.length (String.split_on_char '.' a.aname) - 1) then
+                 Hashtbl.replace u.exported x ()
+             | None ->
+               (* import a.b.c makes a, a.b and a.b.c usable *)
+               let parts = String.split_on_char '.' a.aname in
+               List.iteri (fun i _ ->
+                   let p = String.concat "." (List.filteri (fun j _ -> j <= i) parts) in
+                   bound_at s true p;
+                   Hashtbl.replace u.aliases p p) parts);
+            false
+          end) aliases in
+      (if kept = [] then [] else [ { s with s = A.Import kept } ]) @ !markers
+    | A.ImportFrom (modname, names, level) ->
+      let absolute = from_module u s modname level in
+      let missing = find_file st absolute = None && not (is_namespace st absolute) in
+      (* a module of a package beside the program that is not there: say so here *)
+      let first = List.hd (String.split_on_char '.' absolute) in
+      let in_package = first <> absolute && (find_file st first <> None || is_namespace st first) in
+      (* a module of the program's named snakehead would hide the support package (under
+         CPython too): rename it, as one named like an unsupported module (Stdmods) *)
+      if level = 0 && first = "snakehead" && not !std_importer && (find_file st first <> None || is_namespace st first) then
+        error s.sloc "from %s import ...: a module of the program is named snakehead (%s), the name of Snakehead's support package, which it would hide: rename it"
+          absolute (rel_path first (find_file st first |> Option.map snd |> Option.value ~default:true));
+      if level = 0 && (is_builtin st absolute || (missing && not in_package)) then begin
+        List.iter (fun (a : A.alias) -> if a.aname <> "*" then bound_at s true (Option.value a.asname ~default:a.aname)) names;
+        [ s ]
+      end
+      else begin
+        if missing then error s.sloc "no module %s beside the program (%s)" absolute (rel_path absolute false);
+        let above = List.map (fun p -> ignore (require st u p s.sloc); marker s p) (parent_packages st absolute) in
+        let src = if find_file st absolute <> None && not (submodules_of_loading st u absolute names) then Some (require st u absolute s.sloc) else None in
+        (* (a TypeVar that hints alone read, there and here: Plain_hints) *)
+        let names = match src with
+          | None -> names
+          | Some v -> List.filter (fun (a : A.alias) ->
+              let local = Option.value a.asname ~default:a.aname in
+              not (Hashtbl.mem Syntax.Plain_hints.gone (v.display, a.aname) && Hashtbl.mem Syntax.Plain_hints.unread (u.display, local)
+                   && (Hashtbl.replace Syntax.Plain_hints.gone (u.display, local) (); true))) names in
+        let own = above @ if src <> None then [ marker s absolute ] else [] in
+        (* the submodules it imports (from pkg import sub), each after the package *)
+        let subs () = List.filter_map (fun (a : A.alias) ->
+            let sub = absolute ^ "." ^ a.aname in
+            (* (the name may be the submodule already: bound by the package, or, in the second pass
+               over an import cycle, by this very import) *)
+            let own = match Option.bind src (fun v -> resolve v a.aname) with None -> true | Some (Mod m) -> m = sub | Some _ -> false in
+            if a.aname <> "*" && own && find_file st sub <> None then Some (marker s sub)
+            else None) names in
+        own @
+        match names with
+        | [ { aname = "*"; alias_loc; _ } ] -> (
+          match src with
+          | None -> error alias_loc "from %s import *: %s is a namespace package, which defines nothing" absolute absolute
+          | Some v ->
+            let targets, stmts = deferring st u ~none:([], []) (fun () -> star_names st u v alias_loc) in
+            List.iter (fun (n, t) ->
+                (match Hashtbl.find_opt u.defs n with
+                 | Some d ->
+                   error alias_loc "from %s import * binds %s, which this module also defines (line %d): rename one, or import names one by one"
+                     absolute n d.sloc.line
+                 | None -> ());
+                Hashtbl.replace u.exported n ();
+                bound_at s true n;
+                match t with
+                | Def _ -> Hashtbl.remove u.aliases n; Hashtbl.replace u.names n (t, alias_loc)
+                | Mod m -> Hashtbl.remove u.names n; Hashtbl.replace u.aliases n m) targets;
+            stmts)
+        | _ ->
+          let copies = List.filter_map (fun (a : A.alias) ->
+              let local = Option.value a.asname ~default:a.aname in
+              if a.asname = Some a.aname then Hashtbl.replace u.exported local ();
+              bound_at s true local;
+              match deferring st u ~none:None (fun () -> Some (import_target st u absolute src a)) with
+              | None -> None
+              | Some (Def (m, x) as t) when rebound st m x || cycle_variable st u m x ->
+                (* a variable a function of m rebinds (`global x`), or one of a module of this
+                   module's import cycle still initialising (its top may assign it again
+                   D6): the import copies its value at import time, as CPython's does, into a
+                   variable of this module *)
+                let key = bind_key u (m ^ "." ^ x) t a.alias_loc in
+                let l = a.alias_loc in
+                let copy = { A.s = A.Assign ([ A.mk (A.Name local) l ], A.mk (A.Name key) l); sloc = s.sloc } in
+                Hashtbl.remove u.aliases local;
+                Hashtbl.replace u.defs local copy;
+                Some copy
+              | Some (Def _ as t) -> Hashtbl.remove u.aliases local; Hashtbl.replace u.names local (t, a.alias_loc); None
+              | Some (Mod m) -> Hashtbl.remove u.names local; Hashtbl.replace u.aliases local m; None) names in
+          subs () @ copies
+      end
+    | _ -> [ s ]
+
+(* The twins (Enum_twins) of the typed modules that the imports so far have loaded: an Enum's member
+   of any of them may reach dynamic code from here, given by a function or passed to one, so their tops
+   have run by then. *)
+and twin_imports (st : state) (u : unit_) (s : A.stmt) =
+  (* (a standard module of dynamic code that holds such a member in an Any: socket, http.server) *)
+  if (!std_importer && not (Hashtbl.mem Types.dynamic_mods u.cname && List.exists (fun n -> List.mem n std_twins) u.deps)) || Enum_twins.is_twin u.pyname then []
+  else begin
+    let seen = Hashtbl.create 8 in
+    let rec visit acc n =
+      if Hashtbl.mem seen n then acc
+      else begin
+        Hashtbl.replace seen n ();
+        match Hashtbl.find_opt st.units n with
+        | Some v when (not (Stdmods.in_dir v.path) || List.mem n std_twins) && not (Enum_twins.is_twin n) -> List.fold_left visit (acc @ [ v ]) v.deps
+        | _ -> acc
+      end in
+    let loaded = List.fold_left visit [] u.deps in
+    let dynamic (v : unit_) = Hashtbl.mem Types.dynamic_mods v.cname in
+    if not (List.exists dynamic (u :: loaded)) then []
+    else List.filter_map (fun (v : unit_) ->
+        if dynamic v || v == u || List.mem v.pyname st.stack then None
+        else match enum_twin st v.pyname with
+          | Some (n, _) when not (List.mem n u.deps) -> ignore (require st u n s.sloc); Some (marker s n)
+          | _ -> None) loaded
+  end
+
 and load_unit_anew ~again ~may (st : state) (u : unit_) =
   let key = if may then Some (key_now u) else None in
   let typed = ref false and dyn = ref None and noted = ref A.{ body = [] } and constants = ref A.{ body = [] } and scanned = ref A.{ body = [] } in
@@ -549,81 +789,9 @@ and load_unit_anew ~again ~may (st : state) (u : unit_) =
       st.stack <- u.pyname :: st.stack;
       u.stack_at <- st.stack; u.types_at <- !loading_types;
       Hashtbl.replace st.provisional u.pyname ();
-      let source () =
-        let src, parsed = match given_or_made u.path with
-          | Some (src, Some tree) -> (src, tree)
-          | Some (src, None) -> (src, Syntax.Parse.module_ src)
-          | None -> read_tree u.path in
-        if not (is_dynamic st.dialects ~name:u.pyname u.path src parsed) then Syntax.Type_comments.refuse src;
-        (* what CPython 3.14 warns of when it compiles the tree: always an error here *)
-        Syntax.Cpython_warnings.check parsed;
-        if Project.own_module u.path then Syntax.Diag.override ~file:u.display ~name:u.pyname else Hashtbl.remove Syntax.Diag.overridden u.display;
-        Syntax.Ignores.note ~file:u.display ~own:(Project.own_module u.path) src;
-        Syntax.Options.note ~file:u.display ~own:(Project.own_module u.path) ~main:(u.pyname = st.root_py) src;
-        Syntax.Walrus.check parsed;
-        Syntax.Scope_errors.check parsed;
-        type_statements ~top:true parsed.body;
-        if not (Stdmods.in_dir u.path) then Stdmods.check_files parsed.body;
-        (* open(), input() and sys.stdin, which every module sees, are io's *)
-        let parsed = if u.pyname <> "io" && u.pyname <> "snakehead_sys" then Syntax.Implicit_import.files ~allowed:!Stdmods.files_allowed parsed else parsed in
-        let parsed = if Stdmods.in_dir u.path then parsed else
-            Syntax.Decided_ifs.module_ ~dynamic:(is_dynamic st.dialects ~name:u.pyname u.path src parsed) ~standard:Stdmods.has parsed in
-        let parsed = if Stdmods.in_dir u.path || in_loaded u.path then parsed else Syntax.Implicit_import.on_some_systems (Syntax.Network_names.module_ parsed) in
-        let parsed = if Stdmods.in_dir u.path then parsed else
-            let dynamic = is_dynamic st.dialects ~name:u.pyname u.path src parsed in
-            if dynamic && not (Enum_twins.is_twin u.pyname) then Syntax.Plain_hints.refuse_fixed parsed;
-            (* (a typed module's Enums as dynamic code has them, Enum_twins, keep its hints) *)
-            (* (and so does what the compiler writes for the modules that the program loads: Driver.Exports, Driver.Adapters) *)
-            let plain = !Syntax.Plain_hints.on && dynamic && not (Enum_twins.is_twin u.pyname || made u) in
-            if !Syntax.Plain_hints.on && not dynamic then Syntax.Plain_hints.typed_code := true;
-            if not dynamic then Dynamic.note_typed_stores parsed;
-            if !Syntax.Plain_hints.on && not (in_loaded u.path) then
-              (if dynamic then Syntax.Crossing_names.note_python u.pyname else Syntax.Crossing_names.note_typed) ~absolute:(from_module u) parsed;
-            if !Syntax.Plain_hints.on && dynamic && !Syntax.Plain_hints.found = None && List.exists Syntax.Diag.anywhere Syntax.Plain_hints.of_hints then raise Syntax.Plain_hints.Hints_looked_at;
-            if plain && not (Stdmods.in_dir u.path) then Dropped_hints.note_said u.path parsed;
-            let parsed = if plain then Syntax.Plain_hints.module_ ~keeps:(Syntax.Crossing_names.keeps u.pyname) (Syntax.Singledispatch.module_ parsed) else parsed in
-            let parsed = if dynamic then Syntax.Type_aliases.module_ parsed else parsed in
-            let parsed = if plain then Syntax.Plain_hints.without_unread parsed else parsed in
-            if plain then Hashtbl.replace without_hints u.path parsed;
-            Syntax.Complex_forms.module_ ~dynamic ~loaded:(in_loaded u.path) (Syntax.Except_star.module_ ~dynamic parsed) in
-        let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Std_names.module_ ~dynamic:(is_dynamic st.dialects ~name:u.pyname u.path src parsed)
-            ~up:(List.length (String.split_on_char '.' u.pyname) - if Filename.basename u.path = "__init__.py" && not (String.ends_with ~suffix:"__init__" u.pyname) then 0 else 1) parsed in
-        let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Warn_places.module_ ~file:u.display ~name:(if u.pyname = st.root_py then "__main__" else u.pyname) ~src parsed in
-        let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Place.expand ~pyname:u.pyname ~path:u.path parsed in
-        let parsed = if Stdmods.in_dir u.path || in_loaded u.path || not (is_dynamic st.dialects ~name:u.pyname u.path src parsed) then parsed else Syntax.Const_eval.module_ parsed in
-        (* (dataclasses' functions copy() values: the program's copy) *)
-        let parsed = if in_loaded u.path || (!loaded <> None && u.pyname = "_dyn_dataclasses") then
-            Syntax.Loaded.module_ ~file:u.path ~twins:(in_loaded u.path && not !Syntax.Loaded.native) ~own:own_of_loaded ~standard:Stdmods.has ~given:Given_std.has ~absolute:(from_module u) (Syntax.Bare_locals.module_ ~dynamic:true (Syntax.Singledispatch.module_ parsed)) else parsed in   (* (it leaves hints out) *)
-        let parsed = decided_imports st u parsed in
-        if not (Stdmods.in_dir u.path) then Stdmods.check_any_size parsed.body;
-        let parsed = if not (Stdmods.in_dir u.path) && (is_dynamic st.dialects ~name:u.pyname u.path src parsed)
-          then Syntax.Coroutines.module_ parsed else parsed in
-        let ast = Syntax.Suspend.module_ parsed in
-        let ast = { A.body = strip_future ast.body } in
-        let ast = { A.body = heap_imports ast.body } in
-        (* the functions and classes defined more than once (Syntax.Redefined); the REPL names its definitions itself *)
-        let ast = if not (Stdmods.in_dir u.path) && not (List.mem u.path !Dynamic.forced)
-                     && (is_dynamic st.dialects ~name:u.pyname u.path src parsed)
-          then begin
-            Syntax.Local_classes.marks := true;
-            Syntax.Cells.module_ (Syntax.Class_scopes.module_ (Syntax.Redefined.module_ ast))
-          end else ast in
-        (* the classes defined inside functions (Syntax.Local_classes), and inside classes (Syntax.Nested) *)
-        Syntax.Local_classes.marks := not (Stdmods.in_dir u.path) && (is_dynamic st.dialects ~name:u.pyname u.path src parsed);
-        let ast = Syntax.Nested.module_ (Syntax.Local_classes.module_ ast) in
-        if not (Stdmods.in_dir u.path) && not (Pools.own_package (fun m -> find_file st m)) then begin
-          (try Pools.check ~dynamic:true ast.body with Syntax.Diag.Error (l, why) -> Hashtbl.replace pool_errors u.path (l, why));
-          Pools.check ~dynamic:false ast.body
-        end;
-        let ast = if Stdmods.in_dir u.path then ast else Pools.module_ ast in
-        (* @contextmanager and nullcontext() (Syntax.Ctxmgr), before the imports are resolved:
-           the rewrite imports what it uses *)
-        let ast = Syntax.Ctxmgr.module_ ast in
-        (* Thread(target=f, args=(...)) (Syntax.Threads), the same way *)
-        (src, Syntax.Threads.module_ ast) in
       let src, ast = match Hashtbl.find_opt parsed_files u.path with
         | Some m -> m
-        | None -> let m = source () in Hashtbl.replace parsed_files u.path m; m in
+        | None -> let m = read_source st u () in Hashtbl.replace parsed_files u.path m; m in
       (* the program's own decorators (Syntax.Decorate) *)
       let forced = List.mem u.path !Dynamic.forced in
       let dialect = dialect_of st.dialects ~name:u.pyname u.path src ast in
@@ -812,163 +980,26 @@ and load_unit_anew ~again ~may (st : state) (u : unit_) =
     statement_defs u ast.body;
     Hashtbl.iter (Hashtbl.replace u.defs0) u.defs
   end;
-  let import_stmts (s : A.stmt) =
-      match s.s with
-      | A.Import aliases ->
-        let markers = ref [] in
-        let kept = List.filter (fun (a : A.alias) ->
-            if is_builtin st a.aname || (find_file st a.aname = None && not (is_namespace st a.aname)) then begin
-              (* the standard library's: bound here too *)
-              bound_at s true (match a.asname with Some x -> x | None -> List.hd (String.split_on_char '.' a.aname));
-              true
-            end
-            else begin
-              if find_file st a.aname <> None then begin
-                (* the packages above it first: their __init__.py run before it *)
-                List.iter (fun p ->
-                    ignore (require st u p a.alias_loc);
-                    markers := !markers @ [ marker s p ]) (parent_packages st a.aname);
-                ignore (require st u a.aname a.alias_loc);
-                markers := !markers @ [ marker s a.aname ]
-              end;
-              (match a.asname with
-               | Some x ->
-                 bound_at s true x;
-                 Hashtbl.replace u.aliases x a.aname;
-                 if x = List.nth (String.split_on_char '.' a.aname) (List.length (String.split_on_char '.' a.aname) - 1) then
-                   Hashtbl.replace u.exported x ()
-               | None ->
-                 (* import a.b.c makes a, a.b and a.b.c usable *)
-                 let parts = String.split_on_char '.' a.aname in
-                 List.iteri (fun i _ ->
-                     let p = String.concat "." (List.filteri (fun j _ -> j <= i) parts) in
-                     bound_at s true p;
-                     Hashtbl.replace u.aliases p p) parts);
-              false
-            end) aliases in
-        (if kept = [] then [] else [ { s with s = A.Import kept } ]) @ !markers
-      | A.ImportFrom (modname, names, level) ->
-        let absolute = from_module u s modname level in
-        let missing = find_file st absolute = None && not (is_namespace st absolute) in
-        (* a module of a package beside the program that is not there: say so here *)
-        let first = List.hd (String.split_on_char '.' absolute) in
-        let in_package = first <> absolute && (find_file st first <> None || is_namespace st first) in
-        (* a module of the program's named snakehead would hide the support package (under
-           CPython too): rename it, as one named like an unsupported module (Stdmods) *)
-        if level = 0 && first = "snakehead" && not !std_importer && (find_file st first <> None || is_namespace st first) then
-          error s.sloc "from %s import ...: a module of the program is named snakehead (%s), the name of Snakehead's support package, which it would hide: rename it"
-            absolute (rel_path first (find_file st first |> Option.map snd |> Option.value ~default:true));
-        if level = 0 && (is_builtin st absolute || (missing && not in_package)) then begin
-          List.iter (fun (a : A.alias) -> if a.aname <> "*" then bound_at s true (Option.value a.asname ~default:a.aname)) names;
-          [ s ]
-        end
-        else begin
-          if missing then error s.sloc "no module %s beside the program (%s)" absolute (rel_path absolute false);
-          let above = List.map (fun p -> ignore (require st u p s.sloc); marker s p) (parent_packages st absolute) in
-          let src = if find_file st absolute <> None && not (submodules_of_loading st u absolute names) then Some (require st u absolute s.sloc) else None in
-          (* (a TypeVar that hints alone read, there and here: Plain_hints) *)
-          let names = match src with
-            | None -> names
-            | Some v -> List.filter (fun (a : A.alias) ->
-                let local = Option.value a.asname ~default:a.aname in
-                not (Hashtbl.mem Syntax.Plain_hints.gone (v.display, a.aname) && Hashtbl.mem Syntax.Plain_hints.unread (u.display, local)
-                     && (Hashtbl.replace Syntax.Plain_hints.gone (u.display, local) (); true))) names in
-          let own = above @ if src <> None then [ marker s absolute ] else [] in
-          (* the submodules it imports (from pkg import sub), each after the package *)
-          let subs () = List.filter_map (fun (a : A.alias) ->
-              let sub = absolute ^ "." ^ a.aname in
-              (* (the name may be the submodule already: bound by the package, or, in the second pass
-                 over an import cycle, by this very import) *)
-              let own = match Option.bind src (fun v -> resolve v a.aname) with None -> true | Some (Mod m) -> m = sub | Some _ -> false in
-              if a.aname <> "*" && own && find_file st sub <> None then Some (marker s sub)
-              else None) names in
-          own @
-          match names with
-          | [ { aname = "*"; alias_loc; _ } ] -> (
-            match src with
-            | None -> error alias_loc "from %s import *: %s is a namespace package, which defines nothing" absolute absolute
-            | Some v ->
-              let targets, stmts = deferring st u ~none:([], []) (fun () -> star_names st u v alias_loc) in
-              List.iter (fun (n, t) ->
-                  (match Hashtbl.find_opt u.defs n with
-                   | Some d ->
-                     error alias_loc "from %s import * binds %s, which this module also defines (line %d): rename one, or import names one by one"
-                       absolute n d.sloc.line
-                   | None -> ());
-                  Hashtbl.replace u.exported n ();
-                  bound_at s true n;
-                  match t with
-                  | Def _ -> Hashtbl.remove u.aliases n; Hashtbl.replace u.names n (t, alias_loc)
-                  | Mod m -> Hashtbl.remove u.names n; Hashtbl.replace u.aliases n m) targets;
-              stmts)
-          | _ ->
-            let copies = List.filter_map (fun (a : A.alias) ->
-                let local = Option.value a.asname ~default:a.aname in
-                if a.asname = Some a.aname then Hashtbl.replace u.exported local ();
-                bound_at s true local;
-                match deferring st u ~none:None (fun () -> Some (import_target st u absolute src a)) with
-                | None -> None
-                | Some (Def (m, x) as t) when rebound st m x || cycle_variable st u m x ->
-                  (* a variable a function of m rebinds (`global x`), or one of a module of this
-                     module's import cycle still initialising (its top may assign it again
-                     D6): the import copies its value at import time, as CPython's does, into a
-                     variable of this module *)
-                  let key = bind_key u (m ^ "." ^ x) t a.alias_loc in
-                  let l = a.alias_loc in
-                  let copy = { A.s = A.Assign ([ A.mk (A.Name local) l ], A.mk (A.Name key) l); sloc = s.sloc } in
-                  Hashtbl.remove u.aliases local;
-                  Hashtbl.replace u.defs local copy;
-                  Some copy
-                | Some (Def _ as t) -> Hashtbl.remove u.aliases local; Hashtbl.replace u.names local (t, a.alias_loc); None
-                | Some (Mod m) -> Hashtbl.remove u.names local; Hashtbl.replace u.aliases local m; None) names in
-            subs () @ copies
-        end
-      | _ -> [ s ] in
   (* a name only an `if TYPE_CHECKING:` block imports is never bound when CPython runs the
      module: a read of it that runs is CPython's NameError. type_only_guards warns of
      each read and makes it raise that NameError where it runs; annotations are not run (3.14
      evaluates them lazily). *)
   let reads = W.runtime_reads (W.type_only_names ast.body) ast.body in
   Hashtbl.replace type_only_reads u.cname reads;
-  (* The twins (Enum_twins) of the typed modules that the imports so far have loaded: an Enum's member
-     of any of them may reach dynamic code from here, given by a function or passed to one, so their tops
-     have run by then. *)
-  let twins (s : A.stmt) =
-    (* (a standard module of dynamic code that holds such a member in an Any: socket, http.server) *)
-    if (!std_importer && not (Hashtbl.mem Types.dynamic_mods u.cname && List.exists (fun n -> List.mem n std_twins) u.deps)) || Enum_twins.is_twin u.pyname then []
-    else begin
-      let seen = Hashtbl.create 8 in
-      let rec visit acc n =
-        if Hashtbl.mem seen n then acc
-        else begin
-          Hashtbl.replace seen n ();
-          match Hashtbl.find_opt st.units n with
-          | Some v when (not (Stdmods.in_dir v.path) || List.mem n std_twins) && not (Enum_twins.is_twin n) -> List.fold_left visit (acc @ [ v ]) v.deps
-          | _ -> acc
-        end in
-      let loaded = List.fold_left visit [] u.deps in
-      let dynamic (v : unit_) = Hashtbl.mem Types.dynamic_mods v.cname in
-      if not (List.exists dynamic (u :: loaded)) then []
-      else List.filter_map (fun (v : unit_) ->
-          if dynamic v || v == u || List.mem v.pyname st.stack then None
-          else match enum_twin st v.pyname with
-            | Some (n, _) when not (List.mem n u.deps) -> ignore (require st u n s.sloc); Some (marker s n)
-            | _ -> None) loaded
-    end in
   let body = List.concat_map (fun (s : A.stmt) ->
       match s.s with
-      | A.Import _ | A.ImportFrom _ -> let own = import_stmts s in own @ twins s
+      | A.Import _ | A.ImportFrom _ -> let own = resolved_import st u ~bound_at s in own @ twin_imports st u s
       | A.If (test, block, []) when (match test.desc with A.Name "TYPE_CHECKING" -> true | _ -> false) ->
         (* `if TYPE_CHECKING:` (CPython does not run it): its imports bind their names for the
            checker but none is run, so their markers are dropped. The standard modules' imports
            move to the module's top, where the checker binds them (a typing name emits nothing);
            the block stays, with its imports taken out, for the checker to read. *)
         loading_types := u.pyname :: !loading_types;
-        let hoisted = Fun.protect ~finally:(fun () -> loading_types := List.tl !loading_types) @@ fun () -> List.concat_map (fun (st : A.stmt) ->
-            match st.s with
+        let hoisted = Fun.protect ~finally:(fun () -> loading_types := List.tl !loading_types) @@ fun () -> List.concat_map (fun (inner : A.stmt) ->
+            match inner.s with
             | A.Import _ | A.ImportFrom _ ->
               List.filter (fun (r : A.stmt) -> match r.s with A.Import _ | A.ImportFrom _ -> true | _ -> false)
-                (import_stmts st)
+                (resolved_import st u ~bound_at inner)
             | _ -> []) block in
         let rest = List.filter (fun (st : A.stmt) -> match st.s with A.Import _ | A.ImportFrom _ -> false | _ -> true) block in
         hoisted @ [ { s with s = A.If (test, rest, []) } ]
@@ -986,30 +1017,7 @@ and load_unit_anew ~again ~may (st : state) (u : unit_) =
        | _ -> markers @ body)
     | _ -> body in
   u.ast <- { body };
-  (* __name__ assigned at the top: rejected, a compile-time difference (the loader takes each
-     module's __name__ as a constant, for m.__name__ and the main guard) *)
-  let rec no_dunder_name (s : A.stmt) =
-    let targets = match s.s with
-      | A.Assign (ts, _) -> List.concat_map W.target_names ts
-      | A.AnnAssign (t, _, Some _, _) | A.AugAssign (t, _, _) -> W.target_names t
-      | A.For (t, _, _, _) -> W.target_names t
-      | A.With (items, _) -> List.concat_map (fun (it : A.withitem) -> match it.optional_vars with Some t -> W.target_names t | None -> []) items
-      | A.Import aliases -> List.map (fun (a : A.alias) -> match a.asname with Some x -> x | None -> List.hd (String.split_on_char '.' a.aname)) aliases
-      | A.ImportFrom (_, aliases, _) -> List.map (fun (a : A.alias) -> Option.value a.asname ~default:a.aname) aliases
-      | A.FunctionDef f -> [ f.fname ]
-      | A.ClassDef c -> [ c.cname ]
-      | _ -> [] in
-    if List.mem "__name__" targets || List.exists (fun e -> List.mem "__name__" (W.walrus_in e)) (W.own_exprs s) then
-      error s.sloc "binding __name__ at a module's top (an assignment, import, def or class) is not supported (a compile-time difference from CPython: snakehead takes each module's __name__ as a constant, for m.__name__ and the main guard); use another name";
-    match s.s with
-    | A.If (_, b, e) | A.While (_, b, e) | A.For (_, _, b, e) -> List.iter no_dunder_name b; List.iter no_dunder_name e
-    | A.With (_, b) -> List.iter no_dunder_name b
-    | A.Try (b, hs, e, f) ->
-      List.iter no_dunder_name b; List.iter (fun (h : A.handler) -> List.iter no_dunder_name h.hbody) hs;
-      List.iter no_dunder_name e; List.iter no_dunder_name f
-    | A.Match (_, cases) -> List.iter (fun (c : A.match_case) -> List.iter no_dunder_name c.mbody) cases
-    | _ -> () in
-  List.iter no_dunder_name ast.body;
+  List.iter refuse_dunder_name ast.body;
   (* a name the top both imports and assigns: rejected, as in a function (the imported
      module's variable and this module's would be one) *)
   List.iter (fun (s : A.stmt) ->

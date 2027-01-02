@@ -141,6 +141,91 @@ let type_only_guards (checked : (unit_ * module_) list) =
           | Some f -> f.body <- Guards.before_lines (List.rev !top) f.body
           | None -> ()) checked
 
+(* Whether a value of type [a] may be passed where [b] is expected, or the reverse: false
+   only for shapes that cannot meet (an int and a str, a list and a dict...) *)
+let rec may_match (a : ty) (b : ty) =
+  let shape = function
+    | TInt | TFloat | TBool | TFixed _ -> Some 0 | TStr -> Some 1 | TBytes -> Some 2 | TNone -> Some 3
+    | TList _ -> Some 4 | TDict _ -> Some 5 | TSet _ -> Some 6 | TTuple _ | TTupleOf _ -> Some 7
+    | TFunc _ -> Some 8 | TFrozenSet _ -> Some 9 | TByteArray -> Some 10 | TArray TInt -> Some 11 | TArray _ -> Some 12
+    | _ -> None in
+  match (a, b) with
+  | TList x, TList y | TSet x, TSet y | TFrozenSet x, TFrozenSet y -> may_match x y
+  | TDict (k, v), TDict (k', v') -> may_match k k' && may_match v v'
+  | TTuple xs, TTuple ys -> List.length xs = List.length ys && List.for_all2 may_match xs ys
+  | TFunc (ps, r), TFunc (qs, r') -> List.length ps = List.length qs && List.for_all2 may_match ps qs && may_match r r'
+  | TOptional x, TOptional y -> may_match x y
+  | (TOptional _, TNone) | (TNone, TOptional _) -> true
+  | (TOptional x, y) | (y, TOptional x) -> may_match x y
+  | _ -> (match (shape a, shape b) with Some s, Some s' -> s = s' | _ -> true)
+
+(* The dotted reads ([A.Attribute]s, by place) a statement of a module's top makes before
+   anything in it may run code (a call) or branch, in the order it makes them *)
+let sure_reads (t : A.stmt) =
+  let acc = ref [] in
+  let rec walk sure (e : A.expr) =
+    let rest_unsure xs = List.iter (fun x -> ignore (walk false x)) xs in
+    match e.desc with
+    | A.Attribute (o, _) ->
+      if sure then acc := e.loc :: !acc;
+      walk sure o
+    | A.Name _ | A.Constant _ | A.Lambda _ -> sure
+    | A.Call (f, args, kws) ->
+      let s = List.fold_left walk (walk sure f) args in
+      ignore (List.fold_left (fun s (k : A.keyword) -> walk s k.value) s kws);
+      false
+    | A.IfExp (c, a, b) -> ignore (walk sure c); rest_unsure [ a; b ]; false
+    | A.BoolOp (_, v :: rest) -> ignore (walk sure v); rest_unsure rest; false
+    | A.Compare (l, _, c :: rest) ->
+      let s = walk (walk sure l) c in
+      rest_unsure rest;
+      if rest = [] then s else false
+    | A.ListComp (x, g :: gs) | A.SetComp (x, g :: gs) | A.GeneratorExp (x, g :: gs) ->
+      ignore (walk sure g.iter); rest_unsure (x :: g.ifs @ List.concat_map (fun (c : A.comprehension) -> c.iter :: c.ifs) gs); false
+    | A.DictComp (k, v, g :: gs) ->
+      ignore (walk sure g.iter); rest_unsure (k :: v :: g.ifs @ List.concat_map (fun (c : A.comprehension) -> c.iter :: c.ifs) gs); false
+    | A.Dict (ks, vs) ->
+      List.fold_left2 (fun s k v -> walk (match k with Some k -> walk s k | None -> s) v) sure ks vs
+    | A.Yield _ | A.YieldFrom _ | A.Await _ -> rest_unsure (W.children e); false
+    | A.BinOp _ | A.UnaryOp _ | A.Set _ | A.List _ | A.Tuple _ | A.Subscript _ | A.Starred _ | A.Slice _ | A.JoinedStr _
+    | A.FormattedValue _ | A.NamedExpr _ ->
+      List.fold_left walk sure (W.children e)
+    | _ -> rest_unsure (W.children e); false in
+  let walk_all xs = ignore (List.fold_left walk true xs) in
+  (match t.s with
+   | A.Assign (ts, v) -> walk_all (v :: ts)
+   | A.AugAssign (x, _, v) -> walk_all [ x; v ]
+   | A.AnnAssign (x, _, Some v, _) -> walk_all [ v; x ]
+   | A.Expr e -> walk_all [ e ]
+   | A.FunctionDef f -> walk_all (f.decorators @ f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults)
+   | A.ClassDef c -> walk_all (c.cdecorators @ c.bases @ List.map (fun (k : A.keyword) -> k.value) c.keywords)
+   | _ -> ());
+  List.rev !acc
+
+(* Where [u]'s top binds [x]: the first def, class, constant or import binding it, or an
+   assignment outside compound statements; none: only once its top has run. [assigned_at]: each module's
+   first assignments, by its name, filled as they are asked *)
+let bound_line assigned_at (u : unit_) x =
+  let a = Option.map fst (Hashtbl.find_opt u.top_lines x) in
+  let lines = match Hashtbl.find_opt assigned_at u.cname with
+    | Some t -> t
+    | None ->
+      (* each name's first assignment at the top, once per module *)
+      let t = Hashtbl.create 64 in
+      let add n line = if not (Hashtbl.mem t n) then Hashtbl.replace t n line in
+      List.iter (fun (s : A.stmt) ->
+          List.iter (fun n -> add n s.sloc.line) (List.concat_map W.walrus_in (W.own_exprs s));
+          match s.s with
+          | A.Assign (ts, _) -> List.iter (fun n -> add n s.sloc.line) (List.concat_map W.target_names ts)
+          (* (the line of ours that says that a variable of dynamic code is unbound binds nothing) *)
+          | A.AnnAssign (_, _, Some { desc = A.Name v; _ }, _) when v = Dynamic.unbound_name -> ()
+          | A.AnnAssign ({ desc = A.Name n; _ }, _, Some _, _) -> add n s.sloc.line
+          | _ -> ()) u.parsed.body;
+      Hashtbl.replace assigned_at u.cname t;
+      t in
+  let b = Hashtbl.find_opt lines x in
+  match (a, b) with Some a, Some b -> Some (min a b) | (Some _ as l), None | None, l -> l
+
 (* Which reads need a check, found by running the tops as CPython does, from the first module's
    top (the import markers, depth first: a module not started runs its top in place, one running
    or finished does nothing), and from each import inside a function of a module of a cycle (the
@@ -200,29 +285,7 @@ let cycle_guards (st : state) (cycles : unit_ list list) (checked : (unit_ * mod
         Hashtbl.replace by_name f.fmod t;
         t in
     List.memq f (Hashtbl.find_all t f.name) in
-  (* where [u]'s top binds [x]: the first def, class, constant or import binding it, or an
-     assignment outside compound statements; none: only once its top has run *)
   let assigned_at = Hashtbl.create 16 in
-  let bound_line (u : unit_) x =
-    let a = Option.map fst (Hashtbl.find_opt u.top_lines x) in
-    let lines = match Hashtbl.find_opt assigned_at u.cname with
-      | Some t -> t
-      | None ->
-        (* each name's first assignment at the top, once per module *)
-        let t = Hashtbl.create 64 in
-        let add n line = if not (Hashtbl.mem t n) then Hashtbl.replace t n line in
-        List.iter (fun (s : A.stmt) ->
-            List.iter (fun n -> add n s.sloc.line) (List.concat_map W.walrus_in (W.own_exprs s));
-            match s.s with
-            | A.Assign (ts, _) -> List.iter (fun n -> add n s.sloc.line) (List.concat_map W.target_names ts)
-            (* (the line of ours that says that a variable of dynamic code is unbound binds nothing) *)
-            | A.AnnAssign (_, _, Some { desc = A.Name v; _ }, _) when v = Dynamic.unbound_name -> ()
-            | A.AnnAssign ({ desc = A.Name n; _ }, _, Some _, _) -> add n s.sloc.line
-            | _ -> ()) u.parsed.body;
-        Hashtbl.replace assigned_at u.cname t;
-        t in
-    let b = Hashtbl.find_opt lines x in
-    match (a, b) with Some a, Some b -> Some (min a b) | (Some _ as l), None | None, l -> l in
   (* the markers of [u]'s imports at its top (not inside functions): their lines and modules *)
   let markers (u : unit_) =
     let acc = ref [] in
@@ -232,25 +295,6 @@ let cycle_guards (st : state) (cycles : unit_ list list) (checked : (unit_ * mod
       | None -> (match s.s with H1.Tree.FunctionDef _ | H1.Tree.ClassDef _ -> () | _ -> List.iter (List.iter go) (H1.Walk.blocks s)) in
     List.iter go u.h1.body;
     List.rev !acc in
-  (* -- the code a statement may run (not the state: what it reaches is checked against the
-     earliest state its modules were in where code ran) -- *)
-  (* whether a value of type [a] may be passed where [b] is expected, or the reverse: false
-     only for shapes that cannot meet (an int and a str, a list and a dict...) *)
-  let rec may_match (a : ty) (b : ty) =
-    let shape = function
-      | TInt | TFloat | TBool | TFixed _ -> Some 0 | TStr -> Some 1 | TBytes -> Some 2 | TNone -> Some 3
-      | TList _ -> Some 4 | TDict _ -> Some 5 | TSet _ -> Some 6 | TTuple _ | TTupleOf _ -> Some 7
-      | TFunc _ -> Some 8 | TFrozenSet _ -> Some 9 | TByteArray -> Some 10 | TArray TInt -> Some 11 | TArray _ -> Some 12
-      | _ -> None in
-    match (a, b) with
-    | TList x, TList y | TSet x, TSet y | TFrozenSet x, TFrozenSet y -> may_match x y
-    | TDict (k, v), TDict (k', v') -> may_match k k' && may_match v v'
-    | TTuple xs, TTuple ys -> List.length xs = List.length ys && List.for_all2 may_match xs ys
-    | TFunc (ps, r), TFunc (qs, r') -> List.length ps = List.length qs && List.for_all2 may_match ps qs && may_match r r'
-    | TOptional x, TOptional y -> may_match x y
-    | (TOptional _, TNone) | (TNone, TOptional _) -> true
-    | (TOptional x, y) | (y, TOptional x) -> may_match x y
-    | _ -> (match (shape a, shape b) with Some s, Some s' -> s = s' | _ -> true) in
   let take n l = List.filteri (fun i _ -> i < n) l in
   (* whether a call of a value of type Callable[[args], r] may run [f] *)
   let func_matches (f : func) args r =
@@ -435,48 +479,6 @@ let cycle_guards (st : state) (cycles : unit_ list list) (checked : (unit_ * mod
       && List.for_all no_call (c.bases @ List.map (fun (k : A.keyword) -> k.value) c.keywords)
       && List.for_all (inert u ~in_class:true) c.cbody
     | _ -> false in
-  (* the dotted reads ([A.Attribute]s, by place) a statement of a module's top makes before
-     anything in it may run code (a call) or branch, in the order it makes them *)
-  let sure_reads (t : A.stmt) =
-    let acc = ref [] in
-    let rec walk sure (e : A.expr) =
-      let rest_unsure xs = List.iter (fun x -> ignore (walk false x)) xs in
-      match e.desc with
-      | A.Attribute (o, _) ->
-        if sure then acc := e.loc :: !acc;
-        walk sure o
-      | A.Name _ | A.Constant _ | A.Lambda _ -> sure
-      | A.Call (f, args, kws) ->
-        let s = List.fold_left walk (walk sure f) args in
-        ignore (List.fold_left (fun s (k : A.keyword) -> walk s k.value) s kws);
-        false
-      | A.IfExp (c, a, b) -> ignore (walk sure c); rest_unsure [ a; b ]; false
-      | A.BoolOp (_, v :: rest) -> ignore (walk sure v); rest_unsure rest; false
-      | A.Compare (l, _, c :: rest) ->
-        let s = walk (walk sure l) c in
-        rest_unsure rest;
-        if rest = [] then s else false
-      | A.ListComp (x, g :: gs) | A.SetComp (x, g :: gs) | A.GeneratorExp (x, g :: gs) ->
-        ignore (walk sure g.iter); rest_unsure (x :: g.ifs @ List.concat_map (fun (c : A.comprehension) -> c.iter :: c.ifs) gs); false
-      | A.DictComp (k, v, g :: gs) ->
-        ignore (walk sure g.iter); rest_unsure (k :: v :: g.ifs @ List.concat_map (fun (c : A.comprehension) -> c.iter :: c.ifs) gs); false
-      | A.Dict (ks, vs) ->
-        List.fold_left2 (fun s k v -> walk (match k with Some k -> walk s k | None -> s) v) sure ks vs
-      | A.Yield _ | A.YieldFrom _ | A.Await _ -> rest_unsure (W.children e); false
-      | A.BinOp _ | A.UnaryOp _ | A.Set _ | A.List _ | A.Tuple _ | A.Subscript _ | A.Starred _ | A.Slice _ | A.JoinedStr _
-      | A.FormattedValue _ | A.NamedExpr _ ->
-        List.fold_left walk sure (W.children e)
-      | _ -> rest_unsure (W.children e); false in
-    let walk_all xs = ignore (List.fold_left walk true xs) in
-    (match t.s with
-     | A.Assign (ts, v) -> walk_all (v :: ts)
-     | A.AugAssign (x, _, v) -> walk_all [ x; v ]
-     | A.AnnAssign (x, _, Some v, _) -> walk_all [ v; x ]
-     | A.Expr e -> walk_all [ e ]
-     | A.FunctionDef f -> walk_all (f.decorators @ f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults)
-     | A.ClassDef c -> walk_all (c.cdecorators @ c.bases @ List.map (fun (k : A.keyword) -> k.value) c.keywords)
-     | _ -> ());
-    List.rev !acc in
   (* the names [v]'s top binds in its statements up to line [at] (in their blocks too) *)
   let bound_by (v : unit_) at =
     let stmts = List.filter (fun (s : A.stmt) -> s.sloc.line <= at) v.parsed.body in
@@ -499,7 +501,7 @@ let cycle_guards (st : state) (cycles : unit_ list list) (checked : (unit_ * mod
     match Hashtbl.find_opt state md with
     | Some (Running at) -> (
       let v = Hashtbl.find by_cname md in
-      match bound_line v x with
+      match bound_line assigned_at v x with
       | Some l when l >= at ->
         (* (a module-level __getattr__ is rejected:) *)
         (not (List.mem x (bound_by v at))) && (not (List.mem x (W.rebound_globals v.parsed.body)))
@@ -535,7 +537,7 @@ let cycle_guards (st : state) (cycles : unit_ list list) (checked : (unit_ * mod
       force
       || match Hashtbl.find_opt state m with
       | Some Finished -> false
-      | Some (Running at) -> not (match bound_line (Hashtbl.find by_cname m) x with Some l -> l < at | None -> false)
+      | Some (Running at) -> not (match bound_line assigned_at (Hashtbl.find by_cname m) x with Some l -> l < at | None -> false)
       | None -> true in
     let unit_of py = Hashtbl.find_opt st.units py in
     (* a dotted name naming a module of the cycle's name: m.x, pkg.m.x (the module found
@@ -712,7 +714,7 @@ let cycle_guards (st : state) (cycles : unit_ list list) (checked : (unit_ * mod
   Hashtbl.iter (fun _ ((u : unit_), loc, md, x, _, import) ->
       let members = Hashtbl.find scc md in
       let v = Hashtbl.find by_cname md in
-      match bound_line v x with
+      match bound_line assigned_at v x with
       | Some l when not (Hashtbl.mem dynamic (List.hd members)) ->
         Syntax.Diag.file := u.display;
         let hint = Printf.sprintf "bind %s in %s before the import that leads here, or import %s and read %s.%s where its top has run" x v.pyname v.pyname v.pyname x in
@@ -781,7 +783,7 @@ let cycle_guards (st : state) (cycles : unit_ list list) (checked : (unit_ * mod
         if not v.vmaybe then Hashtbl.replace flagged (md, v.vid) v;
         Some (Guards.Flag (Check.flag_var v))
       | None -> None in
-    let b = match bound_line u x with
+    let b = match bound_line assigned_at u x with
       | _ when rebound st u.pyname x -> Option.value (flag ()) ~default:Guards.Finished
       | Some l -> (
         match holding u l with
@@ -797,7 +799,7 @@ let cycle_guards (st : state) (cycles : unit_ list list) (checked : (unit_ * mod
     else { md; bound = bound md x; err = "AttributeError"; message = attr_message u x } in
   (* in the code reached: the reads of names of modules found still initialising there *)
   let needs ~reader md x =
-    let late at = not (match bound_line (Hashtbl.find by_cname md) x with Some l -> l < at | None -> false) in
+    let late at = not (match bound_line assigned_at (Hashtbl.find by_cname md) x with Some l -> l < at | None -> false) in
     (match Hashtbl.find_opt earliest md with
      | None | Some EDone -> false
      | Some (EAt at) -> late at

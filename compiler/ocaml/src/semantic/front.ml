@@ -391,11 +391,14 @@ let lists_handed_out (p : program) =
   end;
   !added
 
-let load_program_once ~first ~again ~(project : Project.t) source : program =
+(* What the load before this one left in the tables of the checker and of the loader. [first], [again]: as load_program_once has them *)
+let forget_last_load ~first ~again (project : Project.t) =
   incr Syntax.Check_counts.loads;
   Passes.given := None;   (* (an earlier load's program is not the one that an error of this is about) *)
   Dynamic.forget_stored (); Whose.reset ();
-  Bare_hints.reset (); Hashtbl.reset Types.dynamic_mods; Hashtbl.reset Types.dialects; Hashtbl.reset Types.opened; Hashtbl.reset Types.mixed_mods; Hashtbl.reset Anys.trees; Hashtbl.reset Types.marked_mods; Hashtbl.reset Types.hinted_mods; Hashtbl.reset Anys.marked; Hashtbl.reset Types.inferred_anns;
+  Bare_hints.reset (); Hashtbl.reset Types.dynamic_mods; Hashtbl.reset Types.dialects; Hashtbl.reset Types.opened;
+  Hashtbl.reset Types.mixed_mods; Hashtbl.reset Anys.trees; Hashtbl.reset Types.marked_mods; Hashtbl.reset Types.hinted_mods;
+  Hashtbl.reset Anys.marked; Hashtbl.reset Types.inferred_anns;
   Class_consts.reset ~again ~first; Dynamic.hooks_found := false;
   Def_defaults.reset ~again ~standard:(fun file -> not first && Stdmods.in_dir file);
   Hashtbl.reset mod_files;
@@ -445,7 +448,12 @@ let load_program_once ~first ~again ~(project : Project.t) source : program =
   H1.Walk.var_cache := [];
   program_reflects := false; Effects.runtime_text := [];
   ne_defaults := [];
-  Type_args.reset (); Numeric_args.reset (); Decl.protocol_calls := []; Eq_object.reset (); Closed_world.reset ();
+  Type_args.reset (); Numeric_args.reset (); Decl.protocol_calls := []; Eq_object.reset (); Closed_world.reset ()
+
+(* One load of the program: its modules read, resolved, checked and analysed. [first]: no load of it was before this one; [again]: this one is made
+   as a load asked for it (Load_again and the like), and what that load found out about the program stays known *)
+let load_program_once ~first ~again ~(project : Project.t) source : program =
+  forget_last_load ~first ~again project;
   let path, root_dir, pyname, package, prog_name, rel = root_of source in
   Hashtbl.reset found_in;
   let st = { root_dir; root_py = pyname; dirs = search_dirs ~project source; stubs = project.stubs; dialects = project.dialects; units = Hashtbl.create 8;
@@ -869,27 +877,74 @@ let load_program_once ~first ~again ~(project : Project.t) source : program =
   enter_mod root_m.mod_name;
   p
 
-(* The program of [source], loaded until the names taken as Anys and the hints found no longer change. The marker of dynamic code is a permission (SPEC.md 3.2): a module with it is
-   checked as an ordinary one first, its types inferred; one that does not pass is taken again with the names
-   concerned as Anys, more of them until it does, at last all of them (Anys). The error of a program that does
-   not pass so either is that of all of them taken as Anys. *)
-let rec load_until_settled ?(project : Project.t = Project.empty) source : program =
+(* In a program that loads modules, the hints that say the items of a list, in its own dynamic code (Dropped_hints.without_lists). Asked after each
+   load: whether it loads any is known then *)
+let drop_lists (passed : (program, exn) result) =
+  let own (u : unit_) =
+    not (Stdmods.in_dir u.path) && not (made u) && (List.mem u.path !Dynamic.forced || Hashtbl.mem Anys.some u.path || Hashtbl.mem Anys.whole u.path || Hashtbl.mem Types.marked_mods u.cname) in
+  let ask goes =
+    Hashtbl.fold (fun _ (u : unit_) any ->
+        if not (Stdmods.in_dir u.path) then Dropped_hints.note_properties u.parsed;
+        (own u && begin
+            let globals = Hashtbl.find_opt Context.pctx.module_globals u.cname in
+            let alias n = match Option.bind globals (fun g -> Hashtbl.find_opt g n) with Some (Context.GAlias t) -> Some t | _ -> None in
+            Dropped_hints.without_lists u.path ~alias ~goes u.parsed
+          end) || any) !all_units false in
+  not !Dropped_hints.keep_lists && !loaded = None && (match passed with Ok _ -> !loads | Error _ -> may_load ())
+  && begin
+    Dropped_hints.any_lists := false;
+    (* (asked first for whether there are such hints, and whose they are) *)
+    let gone = ask (fun _ -> false) in
+    (* (those that python mode left out: what they say of lists is used from now on) *)
+    let said = Result.is_ok passed && not !Dropped_hints.expecting && Hashtbl.length Dropped_hints.said > 0 in
+    if said then (Dropped_hints.expecting := true; Dropped_hints.lists_dropped := true);
+    said || gone || !Dropped_hints.any_lists && (match passed with
+        | _ when !Dropped_hints.all_lists -> ask (fun _ -> true)
+        | Error e ->
+          let at = (match e with Syntax.Diag.Error (l, m) -> [ (!Syntax.Diag.file, l, m) ] | _ -> []) @ List.map (fun (f, l, m, _) -> (f, l, m)) !Anys.failures in
+          List.fold_left (fun any (f, l, m) -> Dropped_hints.drop_at f l m || any) false at
+        | Ok p -> ask (Dropped_hints.shown ~file_of:path_of_module ~given:(exported_types ()) ~named:(exported_places ()) p))
+  end
+  && begin
+    (* (a module that passed as an ordinary one is dynamic code from now on, where hints are left out) *)
+    Hashtbl.iter (fun _ path -> if Hashtbl.fold (fun (p, _) _ any -> any || p = path) Dropped_hints.dropped false then Hashtbl.replace Anys.some path ()) Anys.marked;
+    true
+  end
+
+(* What the program before this one left. Gives the next numbers of a statement, of a site and of a variable *)
+let forget_last_program (project : Project.t) source =
   Wider_hints.told := false;
   Hashtbl.reset Whose.no_proof; Types.Later_none.reset (); Types.param_asked := false;
-  Anys.reset (); Hashtbl.reset Context.wanted_names; Hashtbl.reset Types.wanted_bridges; Late_fields.reset (); Dropped_hints.reset (); Module_values.reset (); Syntax.Memo.reset (); Syntax.Module_stores.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false; Types.identity_solved := false;
+  Anys.reset (); Hashtbl.reset Context.wanted_names; Hashtbl.reset Types.wanted_bridges; Late_fields.reset (); Dropped_hints.reset ();
+  Module_values.reset (); Syntax.Memo.reset (); Syntax.Module_stores.reset (); Typed_loops.reset (); Types.typed_rules := false;
+  Types.typed_takes := false; Types.identity_asked := false; Types.identity_solved := false;
   Check.same_name := None;
   Flow.reset (); Anys.upgrading := false; Flow.every_load := !extra_loads; extra_loads := 0;
   Flow.all_names := false; Anys.flow_first := false; Flow.own_load := false; Flow.had_turn := false;
   Project.main_path := (let path, _, _, _, _, _ = root_of source in path);
-  Hashtbl.reset Dynamic.gives_more; Syntax.Docs.asked := false; Hashtbl.reset Class_consts.stored_hinted; Dynamic.forget_given (); Hashtbl.reset Dynamic.hooked; Hashtbl.reset Dynamic.hook_facts; Dynamic.found_more := false; Const_params.reset (); Type_copies.reset (); Apart.reset (); if not !Class_copies.barred then Class_copies.reset (); Hashtbl.reset Dynamic.unordered;
-  let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
+  Hashtbl.reset Dynamic.gives_more; Syntax.Docs.asked := false; Hashtbl.reset Class_consts.stored_hinted; Dynamic.forget_given ();
+  Hashtbl.reset Dynamic.hooked; Hashtbl.reset Dynamic.hook_facts; Dynamic.found_more := false; Const_params.reset (); Type_copies.reset ();
+  Apart.reset (); if not !Class_copies.barred then Class_copies.reset (); Hashtbl.reset Dynamic.unordered;
+  let ids = (!next_id, !next_site, Context.pctx.var_count) in
   if not !Type_copies.on then settled := None;
   Pools.on := false;
   Library_store.start ~files:(Project.has_files project)
     ~ordinary:(!loaded = None && not !Dynamic.late_names && !Dynamic.forced = [] && !Context.test_names = None
                && not !Class_consts.all_plain && not !Class_consts.open_ended && not !Library_apart.building && !Library_apart.whole = []);
-  forget_sources (); Unchanged.reset (); Hashtbl.reset kept_units; last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites; Hashtbl.reset Types.field_hints;
-  Syntax.Str_results.forget (); Hashtbl.reset Syntax.Own_member.names; Hashtbl.reset Syntax.Own_member.sought; Hashtbl.reset Syntax.Several_bases.exported; Syntax.Class_facts.asked := false; Syntax.Class_facts.at_prompt := !Dynamic.late_names; Hashtbl.reset Syntax.Descriptors.known; Hashtbl.reset Syntax.Descriptors.makers; Syntax.Attribute_hooks.forget (); Hashtbl.reset Syntax.Descriptors.stored; Hashtbl.reset Syntax.Several_bases.unions;
+  forget_sources (); Unchanged.reset (); Hashtbl.reset kept_units; last_reach := None; last_unreached := None;
+  Hashtbl.reset Types.hinted_sites; Hashtbl.reset Types.field_hints;
+  Syntax.Str_results.forget (); Hashtbl.reset Syntax.Own_member.names; Hashtbl.reset Syntax.Own_member.sought;
+  Hashtbl.reset Syntax.Several_bases.exported; Syntax.Class_facts.asked := false; Syntax.Class_facts.at_prompt := !Dynamic.late_names;
+  Hashtbl.reset Syntax.Descriptors.known; Hashtbl.reset Syntax.Descriptors.makers; Syntax.Attribute_hooks.forget ();
+  Hashtbl.reset Syntax.Descriptors.stored; Hashtbl.reset Syntax.Several_bases.unions;
+  ids
+
+(* The program of [source], loaded until the names taken as Anys and the hints found no longer change. The marker of
+   dynamic code is a permission (SPEC.md 3.2): a module with it is checked as an ordinary one first, its types
+   inferred; one that does not pass is taken again with the names concerned as Anys, more of them until it does, at
+   last all of them (Anys). The error of a program that does not pass so either is that of all of them taken as Anys. *)
+let rec load_until_settled ?(project : Project.t = Project.empty) source : program =
+  let first_id, first_site, first_var = forget_last_program project source in
   let runs = ref 0 and late_known = ref false and turned_order = ref false and fell_back = ref false in
   (* (the first load is that of an ordinary program: one that passes is the same with the marker as without, SPEC.md 3.2.
      Where it does not, the solver's hints come into the next) *)
@@ -899,39 +954,6 @@ let rec load_until_settled ?(project : Project.t = Project.empty) source : progr
     let any = Dropped_hints.unmade f || Dropped_hints.unreadable f in
     if any && !Dynamic.why then prerr_endline (Printf.sprintf "%d %s:%d:%d: a hint dropped, for: %s" !runs file l.line (l.col + 1) m);
     any in
-  (* In a program that loads modules, the hints that say the items of a list, in its own dynamic code (Dropped_hints.without_lists). Asked after each
-     load: whether it loads any is known then *)
-  let drop_lists (passed : (program, exn) result) =
-    let own (u : unit_) =
-      not (Stdmods.in_dir u.path) && not (made u) && (List.mem u.path !Dynamic.forced || Hashtbl.mem Anys.some u.path || Hashtbl.mem Anys.whole u.path || Hashtbl.mem Types.marked_mods u.cname) in
-    let ask goes =
-      Hashtbl.fold (fun _ (u : unit_) any ->
-          if not (Stdmods.in_dir u.path) then Dropped_hints.note_properties u.parsed;
-          (own u && begin
-              let globals = Hashtbl.find_opt Context.pctx.module_globals u.cname in
-              let alias n = match Option.bind globals (fun g -> Hashtbl.find_opt g n) with Some (Context.GAlias t) -> Some t | _ -> None in
-              Dropped_hints.without_lists u.path ~alias ~goes u.parsed
-            end) || any) !all_units false in
-    not !Dropped_hints.keep_lists && !loaded = None && (match passed with Ok _ -> !loads | Error _ -> may_load ())
-    && begin
-      Dropped_hints.any_lists := false;
-      (* (asked first for whether there are such hints, and whose they are) *)
-      let gone = ask (fun _ -> false) in
-      (* (those that python mode left out: what they say of lists is used from now on) *)
-      let said = Result.is_ok passed && not !Dropped_hints.expecting && Hashtbl.length Dropped_hints.said > 0 in
-      if said then (Dropped_hints.expecting := true; Dropped_hints.lists_dropped := true);
-      said || gone || !Dropped_hints.any_lists && (match passed with
-          | _ when !Dropped_hints.all_lists -> ask (fun _ -> true)
-          | Error e ->
-            let at = (match e with Syntax.Diag.Error (l, m) -> [ (!Syntax.Diag.file, l, m) ] | _ -> []) @ List.map (fun (f, l, m, _) -> (f, l, m)) !Anys.failures in
-            List.fold_left (fun any (f, l, m) -> Dropped_hints.drop_at f l m || any) false at
-          | Ok p -> ask (Dropped_hints.shown ~file_of:path_of_module ~given:(exported_types ()) ~named:(exported_places ()) p))
-    end
-    && begin
-      (* (a module that passed as an ordinary one is dynamic code from now on, where hints are left out) *)
-      Hashtbl.iter (fun _ path -> if Hashtbl.fold (fun (p, _) _ any -> any || p = path) Dropped_hints.dropped false then Hashtbl.replace Anys.some path ()) Anys.marked;
-      true
-    end in
   (* ... and those of them that a name has which gives its list to typed code, which would make a copy of a list of dynamic code *)
   let lists_back p =
     let back = Dropped_hints.given_to_typed ~file_of:path_of_module p in

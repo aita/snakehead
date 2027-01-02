@@ -141,29 +141,31 @@ let rule_out ts (known : types option) = match known with
     (match List.filter (fun t -> not (List.mem t ts || (t = "bool" && List.mem "int" ts))) known with [] -> None | left -> Some left)
   | known -> known
 
+(* How often a function binds each name, in a loop twice *)
+let bindings (f : A.funcdef) =
+  let n = Hashtbl.create 16 in
+  let add times p = Hashtbl.replace n p (times + Option.value (Hashtbl.find_opt n p) ~default:0) in
+  let targets times ts = List.iter (fun t -> Option.iter (add times) (path t)) (List.concat_map bound ts) in
+  let a = f.fargs in
+  List.iter (fun (x : A.arg) -> add 1 x.name) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg);
+  let rec stmt times (s : A.stmt) =
+    let inner = match s.s with A.For _ | A.While _ -> 2 | _ -> times in
+    List.iter (fun e -> targets inner (walrus e)) (W.own_exprs s);
+    (match s.s with
+     | A.Assign (ts, _) -> targets times ts
+     | A.AugAssign (t, _, _) | A.AnnAssign (t, _, _, _) | A.For (t, _, _, _) -> targets inner [ t ]
+     | A.With (items, _) -> List.iter (fun (w : A.withitem) -> targets times (Option.to_list w.optional_vars)) items
+     | A.Match (_, cases) -> List.iter (fun (c : A.match_case) -> List.iter (add times) (W.pattern_names c.pattern)) cases
+     | A.Global ns | A.Nonlocal ns -> List.iter (add 2) ns
+     | _ -> ());
+    List.iter (List.iter (stmt inner)) (W.blocks s) in
+  List.iter (stmt 1) f.body; n
+
 (* [type_is]: what a function of the module's names tells of its first argument, by its result TypeIs[T] *)
 let places ~(type_is : string -> types option) (m : A.module_) : (A.loc, types) Hashtbl.t =
   let out = Hashtbl.create 64 in
   (* the names that the function around binds more than once: a lambda may run after the next *)
   let changing : (string, int) Hashtbl.t ref = ref (Hashtbl.create 1) in
-  let bindings (f : A.funcdef) =
-    let n = Hashtbl.create 16 in
-    let add times p = Hashtbl.replace n p (times + Option.value (Hashtbl.find_opt n p) ~default:0) in
-    let targets times ts = List.iter (fun t -> Option.iter (add times) (path t)) (List.concat_map bound ts) in
-    let a = f.fargs in
-    List.iter (fun (x : A.arg) -> add 1 x.name) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg);
-    let rec stmt times (s : A.stmt) =
-      let inner = match s.s with A.For _ | A.While _ -> 2 | _ -> times in
-      List.iter (fun e -> targets inner (walrus e)) (W.own_exprs s);
-      (match s.s with
-       | A.Assign (ts, _) -> targets times ts
-       | A.AugAssign (t, _, _) | A.AnnAssign (t, _, _, _) | A.For (t, _, _, _) -> targets inner [ t ]
-       | A.With (items, _) -> List.iter (fun (w : A.withitem) -> targets times (Option.to_list w.optional_vars)) items
-       | A.Match (_, cases) -> List.iter (fun (c : A.match_case) -> List.iter (add times) (W.pattern_names c.pattern)) cases
-       | A.Global ns | A.Nonlocal ns -> List.iter (add 2) ns
-       | _ -> ());
-      List.iter (List.iter (stmt inner)) (W.blocks s) in
-    List.iter (stmt 1) f.body; n in
   let rec expr (k : known) (e : A.expr) : known =
     let note k ts = match ts with Some ts -> Hashtbl.replace out e.loc ts | None -> ignore k in
     match e.desc with

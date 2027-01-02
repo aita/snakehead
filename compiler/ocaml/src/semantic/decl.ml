@@ -336,6 +336,52 @@ let type_is_result menv ~is_method loc (f : A.funcdef) (t : A.hint) =
   Hashtbl.replace type_is (!Hir.cur_mod, f.fname, loc) (members ty, bare);
   TBool
 
+(* A parameter of [f] of the type [ty], with its default [d] where it has one *)
+let make_param ~const menv (f : A.funcdef) (x : A.arg) ty kind (d : A.expr option) =
+  (* `[]` in a host's stub, a std::span's `{}`: no list is made (Host_spans) *)
+  let empty = match (d, ty) with
+    | Some { desc = A.List []; loc }, TUnion ts when !host_stub ->
+      Option.map (fun t -> expect_ty loc ~target:ty (mk (ListLit []) t loc)) (List.find_opt (function TList _ -> true | _ -> false) ts)
+    | _ -> None in
+  if empty <> None then { pname = x.name; pty = ty; pdefault = empty; pvar = new_var x.name ty; pkind = kind } else begin
+  Option.iter check_default d;
+  let pdefault = Option.map (fun (d : A.expr) -> at_def_time (fun () ->
+      Def_defaults.checking := Some (A.to_syntax d);
+      Fun.protect ~finally:(fun () -> Def_defaults.checking := None) @@ fun () ->
+      match d.desc with
+      | A.Name (n, _) when Def_defaults.is_hidden n ->
+        (* computed where the def runs: the module's variable that holds it *)
+        let held () =
+          let v = new_var n ty in
+          v.vglobal <- Some !cur_mod; v in
+        (match ty with
+         | TVar _ when not (Implicit.is_placeholder ty) ->
+           error d.loc "a default value computed where the def runs, for parameter %s of %s, whose type is a type parameter, is not supported yet" x.name f.fname
+         | _ -> ());
+        (* (while types are looked for, the variable's is the default's: Check_inferred.implicit_args) *)
+        let v = if Implicit.is_placeholder ty then held () else match Hashtbl.find_opt menv.globals n with
+          | Some (GVar v) -> v
+          | _ ->
+            let v = held () in
+            Hashtbl.replace menv.globals n (GVar v);
+            v in
+        mk (Local v) v.vty d.loc
+      | _ ->
+      if Implicit.is_placeholder ty then const menv d
+      else match ty with
+        | TVar n when (match bound_of n with Some (TConstraints _) -> true | _ -> false) ->
+          (* a constrained type parameter's default (`b: T = 0`, T: (int, float)): a value of
+             each constraint, as mypy checks it; each call converts it to the type it gives T
+             (Check_generics.infer_generic) *)
+          let x = const menv d in
+          let cs = match bound_of n with Some (TConstraints cs) -> cs | _ -> [] in
+          List.iter (fun c ->
+              if not (assignable ~target:c x.ty || (c = TFloat && x.ty = TInt)) then
+                error d.A.loc "expected %s, got %s (the default of a parameter of type %s is a value of each of its constraints)" (ty_name c) (ty_name x.ty) n) cs;
+          x
+        | _ -> expect_ty d.A.loc ~target:ty (const menv d))) d in
+  { pname = x.name; pty = ty; pdefault; pvar = new_var x.name ty; pkind = kind } end
+
 (* A function's or method's signature (a method's without self): its parameters with their
    defaults ([const]: a constant expression's value) and its result. A generic one's type
    parameters must each appear in a parameter's type. *)
@@ -411,52 +457,8 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
       error x.aloc "a parameter of type None is not supported"
     end;
     ty in
-  let make_param (x : A.arg) ty kind (d : A.expr option) =
-    (* `[]` in a host's stub, a std::span's `{}`: no list is made (Host_spans) *)
-    let empty = match (d, ty) with
-      | Some { desc = A.List []; loc }, TUnion ts when !host_stub ->
-        Option.map (fun t -> expect_ty loc ~target:ty (mk (ListLit []) t loc)) (List.find_opt (function TList _ -> true | _ -> false) ts)
-      | _ -> None in
-    if empty <> None then { pname = x.name; pty = ty; pdefault = empty; pvar = new_var x.name ty; pkind = kind } else begin
-    Option.iter check_default d;
-    let pdefault = Option.map (fun (d : A.expr) -> at_def_time (fun () ->
-        Def_defaults.checking := Some (A.to_syntax d);
-        Fun.protect ~finally:(fun () -> Def_defaults.checking := None) @@ fun () ->
-        match d.desc with
-        | A.Name (n, _) when Def_defaults.is_hidden n ->
-          (* computed where the def runs: the module's variable that holds it *)
-          let held () =
-            let v = new_var n ty in
-            v.vglobal <- Some !cur_mod; v in
-          (match ty with
-           | TVar _ when not (Implicit.is_placeholder ty) ->
-             error d.loc "a default value computed where the def runs, for parameter %s of %s, whose type is a type parameter, is not supported yet" x.name f.fname
-           | _ -> ());
-          (* (while types are looked for, the variable's is the default's: Check_inferred.implicit_args) *)
-          let v = if Implicit.is_placeholder ty then held () else match Hashtbl.find_opt menv.globals n with
-            | Some (GVar v) -> v
-            | _ ->
-              let v = held () in
-              Hashtbl.replace menv.globals n (GVar v);
-              v in
-          mk (Local v) v.vty d.loc
-        | _ ->
-        if Implicit.is_placeholder ty then const menv d
-        else match ty with
-          | TVar n when (match bound_of n with Some (TConstraints _) -> true | _ -> false) ->
-            (* a constrained type parameter's default (`b: T = 0`, T: (int, float)): a value of
-               each constraint, as mypy checks it; each call converts it to the type it gives T
-               (Check_generics.infer_generic) *)
-            let x = const menv d in
-            let cs = match bound_of n with Some (TConstraints cs) -> cs | _ -> [] in
-            List.iter (fun c ->
-                if not (assignable ~target:c x.ty || (c = TFloat && x.ty = TInt)) then
-                  error d.A.loc "expected %s, got %s (the default of a parameter of type %s is a value of each of its constraints)" (ty_name c) (ty_name x.ty) n) cs;
-            x
-          | _ -> expect_ty d.A.loc ~target:ty (const menv d))) d in
-    { pname = x.name; pty = ty; pdefault; pvar = new_var x.name ty; pkind = kind } end in
   let make (x : A.arg) ty kind (d : A.expr option) =
-    let p = into ?hint:(with_type ty (Option.bind x.annotation (Wider_hints.of_hint !cur_mod))) (match x.annotation with Some a -> written_ann a | None -> false) (fun () -> make_param x ty kind d) in
+    let p = into ?hint:(with_type ty (Option.bind x.annotation (Wider_hints.of_hint !cur_mod))) (match x.annotation with Some a -> written_ann a | None -> false) (fun () -> make_param ~const menv f x ty kind d) in
     note_param p.pvar x; p in
   let params =
     List.mapi (fun i ((x : A.arg), kind) ->
@@ -2966,6 +2968,98 @@ let bind_ctor (cls : cls) npos kws =
 (* The types a value of type [t] may be of, a union's members *)
 let members_of = function TUnion ts -> ts | TOptional t -> [ t; TNone ] | t -> [ t ]
 
+(* The method that makes an object of [cls] from values of dynamic code, [ptys] the types of __init__'s parameters, of which the first
+   [npos] are given by position: each is tested ([test_name]: what the test of a type is called) *)
+let maker_method ~test_name (cls : cls) loc name npos kws (ptys : ty list) ret =
+  let e d = A.mk d loc in
+  let params = List.mapi (fun i ty ->
+      let n = Hidden.maker_arg i in { pname = n; pty = ty; pdefault = None; pvar = new_var n ty; pkind = PosOnly }) ptys in
+  let arg i = e (A.Name (Hidden.maker_arg i, A.Made)) in
+  let raise_expr x = A.Raise (Some (e (A.Call (e (A.Name ("TypeError", A.Made)), [ x ], []))), None) in
+  let raises msg = raise_expr (e (A.Constant (A.Str msg))) in
+  let stmt s = { A.s; sloc = loc } in
+  let body =
+    match Stdmods.missing_abstract cls with
+    | Some msg when Stdmods.checks_abstract cls -> [ stmt (raises msg) ]
+    | Some msg -> error cls.cloc "%s, which cls(...) in a class method makes: not supported where the class does not derive from abc.ABC (CPython makes it)" msg
+    | None -> (
+      match bind_ctor cls npos kws with
+      | Error msg -> [ stmt (raises msg) ]
+      | Ok ps ->
+        (* [nones]: the arguments that are None there *)
+        let made nones =
+          let arg i = if List.mem i nones then e (A.Constant A.None_) else arg i in
+          let kw = List.mapi (fun i k -> { A.arg = Some k; value = arg (npos + i); kloc = loc }) kws in
+          (* (an adapter's: the class of the loaded module that the method is called on, Driver.Adapters) *)
+          let made = if not (Class_consts.is_adapter cls.cmod) then e (A.Name (cls.cname, A.Made))
+            else e (A.Call (e (A.Name ("_over", A.Made)), [ e (A.Name ("cls", A.Made)); e (A.Constant (A.Str "$class")) ], [])) in
+          [ stmt (A.Return (Some (e (A.Call (made, List.init npos arg, kw))))) ] in
+        (* each argument of a type the __init__'s parameter takes, tested where only the value
+           tells; another raises TypeError before the object is made *)
+        let owner = match init_source cls with `Own m -> m.mcls.cname | `Gen d -> d.cname | `None -> cls.cname in
+        let rec fit nones i = function
+          | [] -> made nones
+          | ((p : param), t) :: rest when Implicit.is_placeholder p.pty || assignable ~target:p.pty t || (p.pty = TFloat && t = TInt) -> fit nones (i + 1) rest
+          | (p, t) :: rest ->
+            let unsupported () =
+              error cls.cloc "the __init__ of %s takes %s: %s, where cls(...) in a class method of a class above passes %s: not supported yet"
+                cls.cname p.pname (ty_name p.pty) (ty_name t) in
+            let must = Printf.sprintf "%s.__init__() argument %s must be %s, not " owner
+                (if i < npos then string_of_int (i + 1) else "'" ^ List.nth kws (i - npos) ^ "'") (ty_name p.pty) in
+            let is_a (m : ty) =
+              if m = TNone then e (A.Compare (arg i, [ A.Is ], [ e (A.Constant A.None_) ]))
+              else match test_name m with
+                | Some n -> e (A.Call (e (A.Name ("isinstance", A.Made)), [ arg i; e (A.Name (n, A.Made)) ], []))
+                | None -> unsupported () in
+            let wrong (m : ty) = match m with
+              | TAny ->
+                List.map (fun m -> stmt (A.If (is_a m, [ stmt (raises (must ^ ty_name m)) ], [])))
+                  (List.filter (fun m -> not (List.exists (equal_ty m) (members_of p.pty))) [ TNone; TBool; TInt; TFloat; TStr ])
+                @ [ stmt (raises (must ^ "a value of another type")) ]
+              | TClass _ ->
+                let name = e (A.Attribute (e (A.Call (e (A.Name ("type", A.Made)), [ arg i ], [])), "__name__")) in
+                [ stmt (raise_expr (e (A.BinOp (e (A.Constant (A.Str must)), A.Add, name)))) ]
+              | m -> [ stmt (raises (must ^ ty_name m)) ] in
+            let members = members_of t and wanted = members_of p.pty in
+            let takes m = List.exists (fun w -> equal_ty w m || assignable ~target:w m) (p.pty :: wanted) || (m = TInt && List.mem TFloat wanted) in
+            (* the types [m] may turn out to be that the parameter takes *)
+            let below (m : ty) = match m with
+              | TClass c -> List.filter (function TClass d -> not (is_protocol d) && derives d c | _ -> false) wanted
+              | TAny ->
+                List.iter (function TInt | TFloat | TBool | TStr | TNone | TClass { origin = None; _ } -> () | _ -> unsupported ()) wanted;
+                wanted @ (if List.mem TFloat wanted && not (List.mem TInt wanted) then [ TInt ] else [])
+              | _ -> [] in
+            let taken = List.filter takes members in
+            let tested = List.concat_map (fun m -> if takes m then [] else below m) members in
+            let refused = List.filter (fun m -> not (takes m) && below m = []) members in
+            if taken = [] && tested = [] then begin
+              Hashtbl.replace misfits (Printf.sprintf "m:%s:%s.%s" cls.cmod cls.cname name) (must ^ ty_name t);
+              let rec each = function
+                | [] -> []
+                | [ m ] -> wrong m
+                | m :: ms -> stmt (A.If (is_a m, wrong m, [])) :: each ms in
+              each refused
+            end
+            else
+              List.map (fun m -> stmt (A.If (is_a m, wrong m, []))) refused
+              @ (match taken, tested with
+                  | _, [] -> fit nones (i + 1) rest
+                  | [], [ d ] ->
+                    let other = List.find (fun m -> below m <> []) members in
+                    stmt (A.If (e (A.UnaryOp (A.Not, is_a d)), wrong other, [])) :: fit nones (i + 1) rest
+                  | _ ->
+                    let other = List.find (fun m -> below m <> []) members in
+                    List.map (fun m -> stmt (A.If (is_a m, fit (if m = TNone then i :: nones else nones) (i + 1) rest, []))) (taken @ tested)
+                    @ wrong other) in
+        fit [] 0 (List.combine ps ptys)) in
+  let arg n = { A.name = n; annotation = None; aloc = loc } in
+  let fargs = { A.posonlyargs = []; args = arg "cls" :: List.map (fun p -> arg p.pname) params; vararg = None; kwonlyargs = [];
+                kw_defaults = []; kwarg = None; defaults = [] } in
+  let mast = { A.fname = name; fargs; body; decorators = [ e (A.Name ("classmethod", A.Made)) ]; returns = None;
+               type_params = []; is_async = false } in
+  { mname = name; mcls = cls; msig = { params; ret }; mbody = []; mloc = loc; mdoc = None; mast; mraises = []; mfails = false;
+    mvirtual = false; moverrides = []; mnoalloc = None; mnoraise = None; munsafe = None; mhost = None; mmono = [] }
+
 let add_makers menv classes =
   (* a name for isinstance() of type [t] in the module, or none *)
   let test_name (t : ty) =
@@ -2979,95 +3073,6 @@ let add_makers menv classes =
     | TEnum en -> bound en.ename (GEnum en) (function GEnum d -> d == en | _ -> false)
     | _ -> None in
   let implicit (ps : param list) = List.exists Implicit.open_param ps in
-  let maker (cls : cls) loc name npos kws (ptys : ty list) ret =
-    let e d = A.mk d loc in
-    let params = List.mapi (fun i ty ->
-        let n = Hidden.maker_arg i in { pname = n; pty = ty; pdefault = None; pvar = new_var n ty; pkind = PosOnly }) ptys in
-    let arg i = e (A.Name (Hidden.maker_arg i, A.Made)) in
-    let raise_expr x = A.Raise (Some (e (A.Call (e (A.Name ("TypeError", A.Made)), [ x ], []))), None) in
-    let raises msg = raise_expr (e (A.Constant (A.Str msg))) in
-    let stmt s = { A.s; sloc = loc } in
-    let body =
-      match Stdmods.missing_abstract cls with
-      | Some msg when Stdmods.checks_abstract cls -> [ stmt (raises msg) ]
-      | Some msg -> error cls.cloc "%s, which cls(...) in a class method makes: not supported where the class does not derive from abc.ABC (CPython makes it)" msg
-      | None -> (
-        match bind_ctor cls npos kws with
-        | Error msg -> [ stmt (raises msg) ]
-        | Ok ps ->
-          (* [nones]: the arguments that are None there *)
-          let made nones =
-            let arg i = if List.mem i nones then e (A.Constant A.None_) else arg i in
-            let kw = List.mapi (fun i k -> { A.arg = Some k; value = arg (npos + i); kloc = loc }) kws in
-            (* (an adapter's: the class of the loaded module that the method is called on, Driver.Adapters) *)
-            let made = if not (Class_consts.is_adapter cls.cmod) then e (A.Name (cls.cname, A.Made))
-              else e (A.Call (e (A.Name ("_over", A.Made)), [ e (A.Name ("cls", A.Made)); e (A.Constant (A.Str "$class")) ], [])) in
-            [ stmt (A.Return (Some (e (A.Call (made, List.init npos arg, kw))))) ] in
-          (* each argument of a type the __init__'s parameter takes, tested where only the value
-             tells; another raises TypeError before the object is made *)
-          let owner = match init_source cls with `Own m -> m.mcls.cname | `Gen d -> d.cname | `None -> cls.cname in
-          let rec fit nones i = function
-            | [] -> made nones
-            | ((p : param), t) :: rest when Implicit.is_placeholder p.pty || assignable ~target:p.pty t || (p.pty = TFloat && t = TInt) -> fit nones (i + 1) rest
-            | (p, t) :: rest ->
-              let unsupported () =
-                error cls.cloc "the __init__ of %s takes %s: %s, where cls(...) in a class method of a class above passes %s: not supported yet"
-                  cls.cname p.pname (ty_name p.pty) (ty_name t) in
-              let must = Printf.sprintf "%s.__init__() argument %s must be %s, not " owner
-                  (if i < npos then string_of_int (i + 1) else "'" ^ List.nth kws (i - npos) ^ "'") (ty_name p.pty) in
-              let is_a (m : ty) =
-                if m = TNone then e (A.Compare (arg i, [ A.Is ], [ e (A.Constant A.None_) ]))
-                else match test_name m with
-                  | Some n -> e (A.Call (e (A.Name ("isinstance", A.Made)), [ arg i; e (A.Name (n, A.Made)) ], []))
-                  | None -> unsupported () in
-              let wrong (m : ty) = match m with
-                | TAny ->
-                  List.map (fun m -> stmt (A.If (is_a m, [ stmt (raises (must ^ ty_name m)) ], [])))
-                    (List.filter (fun m -> not (List.exists (equal_ty m) (members_of p.pty))) [ TNone; TBool; TInt; TFloat; TStr ])
-                  @ [ stmt (raises (must ^ "a value of another type")) ]
-                | TClass _ ->
-                  let name = e (A.Attribute (e (A.Call (e (A.Name ("type", A.Made)), [ arg i ], [])), "__name__")) in
-                  [ stmt (raise_expr (e (A.BinOp (e (A.Constant (A.Str must)), A.Add, name)))) ]
-                | m -> [ stmt (raises (must ^ ty_name m)) ] in
-              let members = members_of t and wanted = members_of p.pty in
-              let takes m = List.exists (fun w -> equal_ty w m || assignable ~target:w m) (p.pty :: wanted) || (m = TInt && List.mem TFloat wanted) in
-              (* the types [m] may turn out to be that the parameter takes *)
-              let below (m : ty) = match m with
-                | TClass c -> List.filter (function TClass d -> not (is_protocol d) && derives d c | _ -> false) wanted
-                | TAny ->
-                  List.iter (function TInt | TFloat | TBool | TStr | TNone | TClass { origin = None; _ } -> () | _ -> unsupported ()) wanted;
-                  wanted @ (if List.mem TFloat wanted && not (List.mem TInt wanted) then [ TInt ] else [])
-                | _ -> [] in
-              let taken = List.filter takes members in
-              let tested = List.concat_map (fun m -> if takes m then [] else below m) members in
-              let refused = List.filter (fun m -> not (takes m) && below m = []) members in
-              if taken = [] && tested = [] then begin
-                Hashtbl.replace misfits (Printf.sprintf "m:%s:%s.%s" cls.cmod cls.cname name) (must ^ ty_name t);
-                let rec each = function
-                  | [] -> []
-                  | [ m ] -> wrong m
-                  | m :: ms -> stmt (A.If (is_a m, wrong m, [])) :: each ms in
-                each refused
-              end
-              else
-                List.map (fun m -> stmt (A.If (is_a m, wrong m, []))) refused
-                @ (match taken, tested with
-                    | _, [] -> fit nones (i + 1) rest
-                    | [], [ d ] ->
-                      let other = List.find (fun m -> below m <> []) members in
-                      stmt (A.If (e (A.UnaryOp (A.Not, is_a d)), wrong other, [])) :: fit nones (i + 1) rest
-                    | _ ->
-                      let other = List.find (fun m -> below m <> []) members in
-                      List.map (fun m -> stmt (A.If (is_a m, fit (if m = TNone then i :: nones else nones) (i + 1) rest, []))) (taken @ tested)
-                      @ wrong other) in
-          fit [] 0 (List.combine ps ptys)) in
-    let arg n = { A.name = n; annotation = None; aloc = loc } in
-    let fargs = { A.posonlyargs = []; args = arg "cls" :: List.map (fun p -> arg p.pname) params; vararg = None; kwonlyargs = [];
-                  kw_defaults = []; kwarg = None; defaults = [] } in
-    let mast = { A.fname = name; fargs; body; decorators = [ e (A.Name ("classmethod", A.Made)) ]; returns = None;
-                 type_params = []; is_async = false } in
-    { mname = name; mcls = cls; msig = { params; ret }; mbody = []; mloc = loc; mdoc = None; mast; mraises = []; mfails = false;
-      mvirtual = false; moverrides = []; mnoalloc = None; mnoraise = None; munsafe = None; mhost = None; mmono = [] } in
   List.iter (fun ((cls : cls), _, _) ->
       if not cls.value && cls.ckind = CKPlain then begin
         (* the makers of the classes above, for this class (a @final one's too) *)
@@ -3081,7 +3086,7 @@ let add_makers menv classes =
             if cls.tparams <> [] then
               error cls.cloc "a generic class deriving from %s, whose class methods call cls(...), is not supported yet" bm.mcls.cname;
             let npos, kws = Hashtbl.find makers bm.mname in
-            let m = maker cls cls.cloc bm.mname npos kws (List.map (fun p -> p.pty) bm.msig.params) bm.msig.ret in
+            let m = maker_method ~test_name cls cls.cloc bm.mname npos kws (List.map (fun p -> p.pty) bm.msig.params) bm.msig.ret in
             cls.methods <- cls.methods @ [ m ];
             bm.mvirtual <- true;
             bm.moverrides <- bm.moverrides @ [ m ]) (above [] cls.base);
@@ -3098,7 +3103,7 @@ let add_makers menv classes =
                       | Ok ps ->
                         Hashtbl.replace makers name (npos, kws);
                         Hashtbl.replace Syntax.Diag.shown_names name "cls(...)";
-                        cls.methods <- cls.methods @ [ maker cls m.mloc name npos kws (List.map (fun p -> p.pty) ps) (TClass cls) ])
+                        cls.methods <- cls.methods @ [ maker_method ~test_name cls m.mloc name npos kws (List.map (fun p -> p.pty) ps) (TClass cls) ])
                   (Option.value (Hashtbl.find_opt class_method_calls (meth_key m)) ~default:[])) cls.methods
       end) classes
 
