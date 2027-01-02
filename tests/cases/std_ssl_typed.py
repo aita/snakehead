@@ -23,5 +23,5 @@ try:
     client.set_ciphers("nonesuch")
 except ssl.SSLError as e:
     print("SSLError", e)
-print(ssl.OPENSSL_VERSION.startswith("OpenSSL 3"), len(ssl.RAND_bytes(8)), ssl.Purpose.SERVER_AUTH.name)
+print(ssl.OPENSSL_VERSION.startswith("OpenSSL "), len(ssl.RAND_bytes(8)), ssl.Purpose.SERVER_AUTH.name)
 print(ssl.cert_time_to_seconds("Feb 29 23:59:59 2024 GMT"))

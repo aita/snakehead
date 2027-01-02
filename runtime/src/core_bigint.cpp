@@ -179,32 +179,48 @@ struct view {
     size_t n;
     int sign;
     digit small[3];
+#if defined(_MSC_VER) && !defined(__clang__)
+    // (MSVC 14.44, optimizing, leaves out the writes of `small` where it inlines this: int.to_bytes() gave what was on the stack.
+    // So there the view is filled by a call)
+    __declspec(noinline) explicit view(word w);
+#endif
 };
 
-SNK_FORCE_INLINE view view_of(word w)
+SNK_FORCE_INLINE void fill_view(view* v, word w)
 {
-    view v;
     if (is_big(w)) {
         snk_big* b = big_of(w);
         const int64_t size = b->size;
-        v.sign = size < 0 ? -1 : 1;
-        v.d = digits_of(b);
-        v.n = static_cast<size_t>(size < 0 ? -size : size);
-        return v;
+        v->sign = size < 0 ? -1 : 1;
+        v->d = digits_of(b);
+        v->n = static_cast<size_t>(size < 0 ? -size : size);
+        return;
     }
     const int64_t x = value_of(w);
     uint64_t u = magnitude(x);
     size_t n = 0;
     while (u != 0) {
-        v.small[n] = static_cast<digit>(u & digit_mask);
+        v->small[n] = static_cast<digit>(u & digit_mask);
         u >>= shift;
         ++n;
     }
-    v.sign = sign_of(x);
-    v.d = nullptr;
-    v.n = n;
+    v->sign = sign_of(x);
+    v->d = nullptr;
+    v->n = n;
+}
+
+#if defined(_MSC_VER) && !defined(__clang__)
+view::view(word w) { fill_view(this, w); }
+SNK_FORCE_INLINE view view_of(word w) { return view(w); }
+#else
+SNK_FORCE_INLINE view view_of(word w)
+{
+    view v;
+    fill_view(&v, w);
     return v;
 }
+#endif
+
 SNK_FORCE_INLINE span view_span(const digit* d, const digit* small, size_t n) { return span_of(d != nullptr ? d : small, n); }
 
 static void set_size(snk_big* b, int sign, size_t n)
