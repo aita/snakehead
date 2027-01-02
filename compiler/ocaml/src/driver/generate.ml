@@ -124,19 +124,19 @@ let cycles_of (p : Hir.program) =
       | _ -> None) (Semantic.Callgraph.sccs_of succ)
 
 (* An error on an import cycle: at the import that closed it, where the loader met one
-   (Front.closing). *)
+   (Front_find.closing). *)
 let cycle_error (members : Hir.module_ list) msg =
   Hir.enter_mod (List.hd members).mod_name;
   let pys = List.map (fun (m : Hir.module_) -> Option.value (Hashtbl.find_opt Hir.mod_pynames m.mod_name) ~default:m.mod_name) members in
-  let loc = match List.find_opt (fun (a, b, _, _) -> List.mem a pys && List.mem b pys) !Semantic.Front.closing with
+  let loc = match List.find_opt (fun (a, b, _, _) -> List.mem a pys && List.mem b pys) !Semantic.Front_find.closing with
     | Some (_, _, display, loc) -> Syntax.Diag.file := display; loc
     | None -> Syntax.Ast.no_loc in
   Syntax.Diag.error loc "%s" msg
 
-(* What cpp and build reject of an import cycle (Front.cycle_guards): `from m import *` of a
+(* What cpp and build reject of an import cycle (Front_cycles.cycle_guards): `from m import *` of a
    module still initialising. *)
 let check_cycle_reads () =
-  match !Semantic.Front.cycle_rejected with
+  match !Semantic.Front_cycles.cycle_rejected with
   | Some (file, loc, msg) -> Syntax.Diag.file := file; Syntax.Diag.error loc "%s" msg
   | None -> ()
 

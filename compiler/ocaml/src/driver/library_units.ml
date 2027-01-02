@@ -88,6 +88,6 @@ let write_all ~jobs root =
     | None -> () in
   List.iter (fun ((o : Store.options), m) ->
       if Hashtbl.length running >= jobs then wait ();
-      if not (Sys.file_exists (Store.path_in root (Store.dir_name o) (Semantic.Front.cpp_module_name m))) then Hashtbl.replace running (start root o m) m) work;
+      if not (Sys.file_exists (Store.path_in root (Store.dir_name o) (Semantic.Front_find.cpp_module_name m))) then Hashtbl.replace running (start root o m) m) work;
   while Hashtbl.length running > 0 do wait () done;
   (List.length names, List.sort_uniq compare !failed)

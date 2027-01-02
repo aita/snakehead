@@ -10,7 +10,7 @@
    No name of a program has a dot, and "A.B" is what CPython calls the class (__qualname__). A class body is no scope
    for what is inside its functions and its inner classes, so the bare B is A's only in A's own body: in its bases,
    its statements, and its methods' hints, decorators and defaults. What reads it from outside (A.B, m.A.B, and self.B
-   and cls.B in A's methods) is resolved where the module's names are (Semantic.Front.inner_class).
+   and cls.B in A's methods) is resolved where the module's names are (Semantic.Front_load.inner_class).
 
    Run on each module before the passes that look at its classes. *)
 

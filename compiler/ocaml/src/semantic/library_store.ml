@@ -1,12 +1,12 @@
 (* SPDX-License-Identifier: MIT *)
 (* What the compiler made of the standard modules, kept in files from one run of it to the next (docs/design/check-cache.md, 13):
    for each module its tree as the loader leaves it, what its loading told the rest of the compiler, and which of its
-   bodies are known to pass. A program that imports the module takes them (Front.load_unit, Unchanged.note) and neither parses
+   bodies are known to pass. A program that imports the module takes them (Front_load.load_unit, Unchanged.note) and neither parses
    nor rewrites it, nor checks its bodies while types are inferred.
 
    Nothing of a program is ever in a file: each is written by a process of its own, `snakehead library-unit`, which loads the
    standard module and nothing else. A program whose own code changes what a standard module becomes (it assigns one's class
-   attribute, say: Front.kept_key) finds no such variant and makes the module as if there were no files.
+   attribute, say: Front_units.kept_key) finds no such variant and makes the module as if there were no files.
 
    A file is of one compiler, one stdlib/ and one set of the options that a module's tree goes by: these are the directory's name
    ([setting]). In it is the digest of the module's source, and of what it was made with of each module that it
@@ -23,7 +23,7 @@ let verified = lazy (Lazy.force wish = Some "verify")
 
 (* -- the settings ------------------------------------------------------------------------------------------- *)
 
-(* The options that a standard module's tree goes by, but for those that a program sets while it is loaded (Front.kept_key).
+(* The options that a standard module's tree goes by, but for those that a program sets while it is loaded (Front_units.kept_key).
    They are given to the process that makes the files. *)
 type options = { bigint : bool; bits : int; native_bits : int; files : bool; web : bool; target : string option; threads : bool; loops : bool }
 
@@ -108,7 +108,7 @@ let no_entries = { ignores = []; own = []; words = []; shown_names = []; constan
                    passes_on = []; source_names = []; alone = []; attr_places = []; attr_values = []; loops_made = []; own_enums = []; flag_enums = []; enum_values = []; protocol_names = [] }
 type told = { entries : entries; unordered : (string * string list) list; walrus : bool }
 
-(* A module's file, with what the loader keeps of it (Front.kept) as ['k] and what is known of its bodies (Unchanged) as ['b]. [variants]: []
+(* A module's file, with what the loader keeps of it (Front_units.kept) as ['k] and what is known of its bodies (Unchanged) as ['b]. [variants]: []
    for a module that is made with each program (one of an import cycle). [dir]: stdlib/ as it was named then *)
 type ('k, 'b) file = { source : string; dir : string; variants : 'k list; bodies : 'b list }
 

@@ -15,7 +15,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/semantic/total_ordering.ml` | `functools.total_ordering`: the orders a class lacks, written from one it has as methods of its body |
 | `compiler/ocaml/src/syntax/made.ml` | the names of what the compiler puts beside a definition (a default, a decorator's argument, a class's attribute, a cache), made and taken apart: the REPL tells the definitions of one name apart by them |
 | `compiler/ocaml/src/syntax/memo.ml` | `functools.cache` and `lru_cache`: the lookup written into the module (types.md, "Decorators") |
-| `compiler/ocaml/src/semantic/` | the loader (`front.ml`: modules, imports, reachability), the checker, definite assignment, effects (raises, faults, allocation), escapes, side-effect levels (`levels.ml`), `snakehead.toml` (`project.ml`) |
+| `compiler/ocaml/src/semantic/` | the loader (`front.ml`: the loads of a program; `front_find.ml`, `front_scopes.ml`, `front_units.ml`, `front_load.ml`, `front_reach.ml`, `front_cycles.ml`: modules' files, scopes, what is kept between loads, imports, reachability, import cycles), the checker, definite assignment, effects (raises, faults, allocation), escapes, side-effect levels (`levels.ml`), `snakehead.toml` (`project.ml`) |
 | `compiler/ocaml/src/semantic/host_spans.ml` | the arguments of a host function's `*args` and `T \| list[T]` parameters, as they are evaluated and as the VM gives them (hosts.md) |
 | `compiler/ocaml/src/semantic/hold.ml` | once after the checker, in a program with `:=`: an operand that a later operand's `:=` would change is taken into a temporary, so that no analysis or lowering needs to know of the order |
 | `compiler/ocaml/src/semantic/passes.ml` | the passes after the checker, over the whole program in a stated order (`Passes.analyse`): generic functions whose instances have no end (`instances.ml`), definite assignment, the fields that may be read before they are set (`unset.ml`), raises and faults, escapes, the claims and the effect rules, side-effect levels, then the restrictions that depend on how the lowering writes C++ |
@@ -198,7 +198,7 @@ compiles one program, or `snakehead build` one program per run):
 | `Library_apart.building`, `used` | whether the program is the standard library itself, its users unseen; whether it may take the C++ made so (`Build.generate_shared`) | the process; one build |
 | `Library_apart.whole`, `excluded` | what `snakehead prebuild NAME` checks whole, and the functions it found not to compile | the process |
 | `Syntax.Seen.answers` | what a check asked of the file system (`Driver.Check_cache`): the front end asks through `Syntax.Seen` alone | the process, once `on` |
-| `Library_store.known`, `Front.version_at`, `stamp_of` | the standard modules' files read, and the numbers that stand for what they were made of | the process |
+| `Library_store.known`, `Front_units.version_at`, `stamp_of` | the standard modules' files read, and the numbers that stand for what they were made of | the process |
 | `Library_store.current` | the options that these files go by; None: none are taken | one program: `Front.load_program` sets it |
 | `Opt.off` | the rewrites of the HIR left out (`-X no-opt`) | the process: the command sets it |
 | `Facts.carried` | the facts a rewrite read, by the body it decided on | one program: `Opt.run` resets it |

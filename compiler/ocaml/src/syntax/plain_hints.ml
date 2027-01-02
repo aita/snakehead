@@ -253,7 +253,7 @@ let module_ ?(keeps = fun _ -> false) (m : A.module_) : A.module_ =
     | A.If ({ desc = A.UnaryOp (A.Not, t); _ }, body, _) when is [ "TYPE_CHECKING" ] t -> List.concat_map (stmt ?within ~fields) body
     | _ -> [ W.map_blocks (fun b -> if b = [] then [] else block ?within ~fields b) s ] in
   (* (a block of imports for type checkers stays where the module reads one of their names as it runs: that read is CPython's NameError,
-     Front.type_only_guards) *)
+     Front_cycles.type_only_guards) *)
   let stays (s : A.stmt) = match s.s with
     | A.FunctionDef { fname = n; _ } | A.ClassDef { cname = n; _ } | A.AnnAssign ({ desc = A.Name n; _ }, _, _, _) -> keeps n
     | _ -> false in

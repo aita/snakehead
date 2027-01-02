@@ -762,7 +762,7 @@ let rec runs_nothing (s : stmt) =
    reads the variable x (Early_reads).
    [cyclic]: the module is in an import cycle, where a read of this module's variable from
    another module's code is checked at run time instead (CPython's AttributeError, PR 4c:
-   Front.cycle_guards). *)
+   Front_cycles.cycle_guards). *)
 let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Hashtbl.t) ~(tops : loc list) ~mod_name ?init (stmts : stmt list) (vars : var list) =
   (* the statement of the module's top a statement of the initialisation comes from (one of a
      main block's): the scope its uses are recorded under *)
@@ -1069,7 +1069,7 @@ let flag_var (v : var) =
 (* The initialisation's statements with each such variable's flag set where it is assigned:
    after an assignment, at the start of a loop's body (its target), a with's body, a handler.
    [want]: the variables flagged (a variable a module of its import cycle may read before the
-   compound statement assigning it has run, PR 4c, has one too: Front.cycle_guards). *)
+   compound statement assigning it has run, PR 4c, has one too: Front_cycles.cycle_guards). *)
 let rec set_flags ?(want = fun (v : var) -> v.vmaybe) (b : stmt list) =
   let set_flags = set_flags ~want in
   (* (an expression's: `(x := 1)`, a comprehension's) *)

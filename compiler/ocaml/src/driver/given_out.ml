@@ -39,11 +39,11 @@ let cls (c : cls) =
     | _ -> Json.Null in
   [ ("kind", Json.String "class"); ("params", made) ]
 
-let export (e : Semantic.Front.export) : Json.t =
+let export (e : Semantic.Front_units.export) : Json.t =
   let find cmod n = Option.bind (Hashtbl.find_opt Semantic.Context.pctx.module_globals cmod) (fun g -> Hashtbl.find_opt g n) in
   let name (n, target, _) =
     let what : (string * Json.t) list = match target with
-      | Semantic.Front.Module m -> [ ("kind", Json.String "module"); ("module", Json.String m) ]
+      | Semantic.Front_units.Module m -> [ ("kind", Json.String "module"); ("module", Json.String m) ]
       | Defined (cmod, x) -> (
           match find cmod x with
           | Some (Semantic.Context.GFunc f) -> func f
@@ -56,9 +56,9 @@ let export (e : Semantic.Front.export) : Json.t =
 
 (* The text for the program that was just loaded; none for one that gives nothing *)
 let text () =
-  match List.filter (fun (e : Semantic.Front.export) -> e.shown && e.of_module <> "__main__") !Semantic.Front.exports with
+  match List.filter (fun (e : Semantic.Front_units.export) -> e.shown && e.of_module <> "__main__") !Semantic.Front_units.exports with
   | [] -> None
-  | shown when !Semantic.Front.loads ->
+  | shown when !Semantic.Front_units.loads ->
     Some (Json.to_lines (Json.Assoc [ ("format", Json.String format); ("version", Json.Int version); ("modules", Json.List (List.map export shown)) ]) ^ "\n")
   | _ -> None
 

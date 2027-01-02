@@ -58,7 +58,7 @@ let modules_in parent =
   own @ List.concat_map (fun d -> of_dir (under d)) (search_dirs ())
 
 (* The file of a module, its path as the loader writes it (the REPL knows a module by it); None: it has none *)
-let module_file m = Option.map fst (Semantic.Front.find_in (search_dirs ()) m)
+let module_file m = Option.map fst (Semantic.Front_find.find_in (search_dirs ()) m)
 
 let module_body m =
   match Option.map (fun f -> Syntax.Parse.module_ (Syntax.Parse.read_file f)) (module_file m) with

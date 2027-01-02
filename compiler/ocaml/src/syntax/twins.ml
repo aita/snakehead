@@ -83,7 +83,7 @@ let typed_of m n =
     | _ -> None
 
 (* The typed functions that such calls ask for, by module: a module that imports the other form imports theirs too, in the next
-   load, where they are reached (Front.reach). Lifetime: a program *)
+   load, where they are reached (Front_reach.reach). Lifetime: a program *)
 let wanted : (string * string, unit) Hashtbl.t = Hashtbl.create 4
 (* All functions with a typed form that the program's modules name: asked for together, as a question is a load of the program *)
 let named : (string * string, unit) Hashtbl.t = Hashtbl.create 8

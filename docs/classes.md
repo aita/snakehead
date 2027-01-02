@@ -691,7 +691,7 @@ dataclass, an exception, an Enum or a Flag, a Protocol, a TypedDict or a generic
 - **How.** The inner class becomes a class of the module, right before the outer one, by its qualified name `A.B`, which no
   name of a program can be. `__name__` is `B` and `__qualname__` is `A.B`; each text has the one CPython puts in it.
 - **Its names.** `A.B` anywhere, in hints, bases, `isinstance`, patterns and `except` too; `m.A.B` of a module;
-  `D.B` where `D` derives from `A` (`Front.inner_class`); the bare `B` in the body of `A` itself, its methods' hints,
+  `D.B` where `D` derives from `A` (`Front_load.inner_class`); the bare `B` in the body of `A` itself, its methods' hints,
   decorators and defaults included, and not inside a method, where CPython does not find it either.
 - **`self.B` and `cls.B`** in a method of `A` or of a class deriving from it are the class the text names. In CPython the object's class
   decides, so where a subclass has a `B` of its own they are a compile error in typed code (`Front.inner_overridden`). In dynamic
@@ -1094,7 +1094,7 @@ name with every global of every module of the program (`pctx.module_globals`, le
 exceptions each table holds), giving the class where it is C or derives from it, `TypeError:
 'name' is not a class derived from C` for any other global or a dunder name, and None otherwise
 (no such module of the program, or no such name). A program that names `find_type` reaches every
-definition of its modules (`Front.reach`), so that every class is compiled and found. The value
+definition of its modules (`Front_reach.reach`), so that every class is compiled and found. The value
 is a `type[C] | None`; tested `is not None`, it is called to construct, as any `type[C]` value.
 Under CPython the module is looked up in `sys.modules` (the standard library's and snakehead's
 are not the program's: None).

@@ -2900,7 +2900,7 @@ let built_in_values ~std ~known (body : A.stmt list) =
 
 (* The trees that the passes which only tell something read in the last module_: note_stores, and note_module *)
 let told_of : (A.module_ * A.module_) ref = ref (A.{ body = [] }, A.{ body = [] })
-(* What the rewriting of a standard module told, told again: for a load that takes its tree from the one before (Front.take_kept) *)
+(* What the rewriting of a standard module told, told again: for a load that takes its tree from the one before (Front_load.take_kept) *)
 let tell_again ~path:p (stores, named) =
   path := p;
   note_stores ~std:true stores.A.body;

@@ -1518,7 +1518,7 @@ and into fc (x : expr) d =
      let r = expr fc o in
      if m.mvirtual || !late_bind then (abc fc "BINDV" d r 0; word fc (vslot loc m))
      else (abc fc "BIND" d r 0; word fc (funcref (link_on o m)))
-   | CallValue (c, args, order) when (!verified || (!Semantic.Front.loads && not !signatures && List.for_all (fun t -> passes (resolve t)) (x.ty :: List.map (fun (a : expr) -> a.ty) args))) && not (known_function fc c) ->
+   | CallValue (c, args, order) when (!verified || (!Semantic.Front_units.loads && not !signatures && List.for_all (fun t -> passes (resolve t)) (x.ty :: List.map (fun (a : expr) -> a.ty) args))) && not (known_function fc c) ->
      (* (what signature the value has is not known where the image is verified, nor where it may be a loaded module's:
         called as dynamic code calls it) *)
      let base = temps loc fc (1 + List.length args) in
@@ -1537,7 +1537,7 @@ and into fc (x : expr) d =
      let arr = Array.of_list args in
      let order = full_order (Array.length arr) order in
      List.iter (fun i -> into fc arr.(i) (base + 1 + i)) order;
-     if !Semantic.Front.loads && not !signatures && not (known_function fc c) then begin
+     if !Semantic.Front_units.loads && not !signatures && not (known_function fc c) then begin
        let saved = fc.top in
        let t = temp loc fc in
        abc fc "MOV" t base 0;
@@ -4837,7 +4837,7 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
     ends := jump fc "JT" (t + 1) :: !ends;
     t in
   (* (a function of a loaded module takes and gives Anys: refused, as sort()'s: CallValue) *)
-  if (op = "map" || op = "filter") && !Semantic.Front.loads then begin
+  if (op = "map" || op = "filter") && !Semantic.Front_units.loads then begin
     let t = temp loc fc in
     abc fc "MOV" t (p 0) 0;
     abx fc "CALLN" t 1;
@@ -5183,8 +5183,8 @@ let emit_class (c : cls) =
             (w, gx.dataclass && List.exists (fun (d : field) -> d.fname = f.fname) gx.dfields, kind, opt, decl)) gx.fields) in
   let facts = field_facts c in
   (* (of a class of a module that programs load: its dataclass's fields alone, which either side's dataclasses functions ask for) *)
-  let in_loaded = !Semantic.Front.loaded <> None in
-  let facts_needed = (nearest_dc c <> None && (in_loaded || !Semantic.Front.loads || Hashtbl.mem Semantic.Types.dynamic_mods "_dyn_dataclasses"))
+  let in_loaded = !Semantic.Front_units.loaded <> None in
+  let facts_needed = (nearest_dc c <> None && (in_loaded || !Semantic.Front_units.loads || Hashtbl.mem Semantic.Types.dynamic_mods "_dyn_dataclasses"))
                      || not in_loaded && !Hir.program_reflects && (List.exists (fun (w, a, _, _, _) -> w <> 255 || a) facts || nearest_dc c <> None) in
   let rec slots (k : cls) = (generic_of k).dslots || (Semantic.Decl.declared_slots k <> None && not (Semantic.Decl.has_dict k)) || (match k.base with Some b when not b.cbuiltin -> slots b | _ -> false) in
   let order =
@@ -5227,7 +5227,7 @@ let emit_class (c : cls) =
         let o = f.fopts in
         u32 b (index_of name);
         Buffer.add_uint8 b ((if o.finit then 1 else 0) lor (if o.frepr then 2 else 0) lor (if o.fcompare then 4 else 0)
-                            lor (if o.fhash = Some true then 8 else 0) lor (if o.fhash = None then 16 else 0) lor (if o.fkw_only then 32 else 0) lor (if (in_loaded || !Semantic.Front.loads) && (f.fdefault <> None || o.ffactory <> None) then 64 else 0));
+                            lor (if o.fhash = Some true then 8 else 0) lor (if o.fhash = None then 16 else 0) lor (if o.fkw_only then 32 else 0) lor (if (in_loaded || !Semantic.Front_units.loads) && (f.fdefault <> None || o.ffactory <> None) then 64 else 0));
         let o = if in_loaded then { o with ftags = []; fmeta = [] } else o in
         u32 b (List.length o.ftags); List.iter (tag_value b f.floc) o.ftags;
         u32 b (List.length o.fmeta); List.iter (fun (key, v) -> str b key; tag_value b f.floc v) o.fmeta) listed
@@ -5314,30 +5314,30 @@ let instructions_hash () =
 let loads_modules () = List.exists (String.starts_with ~prefix:"import.") (items !img.natives)
 
 (* The end of a loaded module's image, and of a program's that loads some: each module's names and what they stand
-   for (Front.exports), for importlib.import_module. A name: its kind (0 a variable, of the table of globals; 1 a function
+   for (Front_units.exports), for importlib.import_module. A name: its kind (0 a variable, of the table of globals; 1 a function
    and 2 a class, by their references; 3 a module, its name a constant; 4 a constant, its type where the others have their line; 5 something of the
    program's that only its own code can use), its place, and the line that binds it. Interned before the image is written. *)
 (* Whether a module that the program loads may set the variable of one of its modules (Driver.Settable) *)
 let settable : (string -> string -> bool) ref = ref (fun _ _ -> false)
 (* What a loaded module has of a generic function: its instance of Any, or why it has none (Driver.Exports.offer); the instances' links *)
-let offer : (Semantic.Front.export_target -> [ `Instance of func | `Refused of string | `Plain ]) ref = ref (fun _ -> `Plain)
+let offer : (Semantic.Front_units.export_target -> [ `Instance of func | `Refused of string | `Plain ]) ref = ref (fun _ -> `Plain)
 let offered : (string * string, string) Hashtbl.t = Hashtbl.create 4
 let request_offered () =
   Hashtbl.reset offered;
-  List.iter (fun (e : Semantic.Front.export) ->
+  List.iter (fun (e : Semantic.Front_units.export) ->
       if e.shown then List.iter (fun (_, t, _) -> match t, !offer t with
-          | Semantic.Front.Defined (m, x), `Instance f when not (Hashtbl.mem offered (m, x)) ->
+          | Semantic.Front_units.Defined (m, x), `Instance f when not (Hashtbl.mem offered (m, x)) ->
             Hashtbl.replace offered (m, x) (!request_func A.no_loc f (List.map (fun _ -> TAny) f.fast.type_params))
-          | _ -> ()) e.binds) !Semantic.Front.exports
+          | _ -> ()) e.binds) !Semantic.Front_units.exports
 
 let exports_table ~name (p : program) =
   let b = Buffer.create 256 in
-  let shown = !Semantic.Front.exports in
+  let shown = !Semantic.Front_units.exports in
   u32 b (instructions_hash ());
   str b name;
   str b (if name = "" || !Syntax.Loaded.source = "" then "" else "snakehead-source " ^ !Syntax.Loaded.source ^ "\n");   (* (found in the file by that) *)
   u32 b (List.length shown);
-  List.iter (fun (e : Semantic.Front.export) ->
+  List.iter (fun (e : Semantic.Front_units.export) ->
       str b e.of_module;
       let items_of cname = match List.find_opt (fun (m : module_) -> m.mod_name = cname) p.modules with Some m -> m.items | None -> [] in
       let start = List.find_map (function IFunc f when f.name = "$init" -> Some f | _ -> None) (items_of e.in_cpp) in
@@ -5348,7 +5348,7 @@ let exports_table ~name (p : program) =
       List.iter (fun (n, target, line) ->
           str b n;
           word (match target with
-              | Semantic.Front.Module m -> (3, const_index (KStr m), line)
+              | Semantic.Front_units.Module m -> (3, const_index (KStr m), line)
               | Unnamed | Unseen -> (5, 0, 0)
               | Defined (cname, x) ->
                 (* (an Enum of typed code: the form that dynamic code has of it) *)
@@ -5705,8 +5705,8 @@ let dicts_shared (p : program) =
   !found
 
 let compile ?shared p =
-  shared_dicts := Sys.getenv_opt "SNAKEHEAD_SHARED_DICTS" <> None || Option.value shared ~default:!Semantic.Front.loads;
-  signatures := !shared_dicts || !Semantic.Front.loads;
+  shared_dicts := Sys.getenv_opt "SNAKEHEAD_SHARED_DICTS" <> None || Option.value shared ~default:!Semantic.Front_units.loads;
+  signatures := !shared_dicts || !Semantic.Front_units.loads;
   signatures_told := Hashtbl.length Semantic.Types.dynamic_mods > 0;
   let image () = compile_program ~leave_out:(fun _ -> false) ~entry:(fun () -> None) p in
   (* (at the prompt and with the images of other modules, each dict is as its type alone says) *)

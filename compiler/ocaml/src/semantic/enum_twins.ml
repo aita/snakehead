@@ -34,7 +34,7 @@ let python_name m =
   let n = String.length prefix in
   if String.starts_with ~prefix last then dir ^ String.sub last n (String.length last - n) else m
 let is_twin m = python_name m <> m
-(* the same of a module's C++ name (Front.cpp_module_name keeps no two underscores together) *)
+(* the same of a module's C++ name (Front_find.cpp_module_name keeps no two underscores together) *)
 let twin_cname md =
   let s = twin_name md in
   let b = Buffer.create (String.length s) in

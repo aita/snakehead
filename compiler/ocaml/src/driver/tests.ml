@@ -5,7 +5,7 @@
    A test file is compiled to bytecode as a module that a program loads while it runs (`build --lib --vm`). The program is one
    more module of dynamic code, written here: it imports the program's modules, which modules = true in [exports] then gives
    the files that it loads, and calls each file's tests. It is in no file, but beside the program's first module, where
-   the program's modules are found (Front.given).
+   the program's modules are found (Front_units.given).
 
    What a test file has that would not run is said, never left out: by [refused] of one test, or of the whole file. *)
 
@@ -13,6 +13,8 @@ module Unix = Host_unix
 
 module A = Syntax.Ast
 module W = Syntax.Ast_walk
+module Front_find = Semantic.Front_find
+module Front_units = Semantic.Front_units
 module Front = Semantic.Front
 
 let runner_name = "_snakehead_tests"
@@ -579,7 +581,7 @@ let prepare ~(project : Semantic.Project.t) ~given program =
   let source = dir ^ "/" ^ runner_name ^ ".py" in
   let std = Semantic.Stdmods.search_dirs () in
   let dirs = List.filter (fun d -> not (List.mem d std)) (Front.search_dirs ~project source) in
-  let place m = Option.map fst (Front.find_in dirs m) in
+  let place m = Option.map fst (Front_find.find_in dirs m) in
   let same a b = Unix.realpath a = Unix.realpath b in
   let files, runs = find ~program given in
   let files = List.map read files in
@@ -649,7 +651,7 @@ let prepare ~(project : Semantic.Project.t) ~given program =
       | Some p when m <> first && sets_in m <> [] -> Some (Unix.realpath p, (Syntax.Parse.read_file p, with_sets (sets_in m) t))
       | _ -> None) trees in
   let program_path = Unix.realpath program in
-  Front.given := (fun path ->
+  Front_units.given := (fun path ->
       if path = source then Some (own, own_tree)
       else if Filename.basename path = Filename.basename program && Sys.file_exists path && Unix.realpath path = program_path then Some (text, guarded)
       else if changed <> [] && Sys.file_exists path then List.assoc_opt (Unix.realpath path) changed

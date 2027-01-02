@@ -58,7 +58,7 @@ let reserved name =
   let n = String.length name in
   n >= 2 && name.[0] = '_' && (name.[1] = '_' || (name.[1] >= 'A' && name.[1] <= 'Z'))
 
-(* What a read of a name that a module does not have calls, in dynamic code (Semantic.Front.absent) *)
+(* What a read of a name that a module does not have calls, in dynamic code (Semantic.Front_load.absent) *)
 let module_attribute = "module attribute"
 (* ... and to note what isinstance() looks for in a Protocol of dynamic code (Syntax.Dyn_protocols.noted) *)
 let protocol = "protocol of dynamic code"

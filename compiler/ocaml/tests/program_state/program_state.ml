@@ -93,10 +93,10 @@ let rec show depth b v =
    that it was run on last, which nobody reads before the pass runs again. A table that is not here and differs is a fault: a module's loading told
    something that Library_store.tables does not keep. *)
 let may_differ = Semantic.[
-    Obj.repr Front.parsed_files; Obj.repr Front.read_trees; Obj.repr Front.found_in; Obj.repr Syntax.Ast_walk.var_cache; Obj.repr H1.Walk.var_cache;
-    Obj.repr Front.kept_units; Obj.repr Front.versions; Obj.repr Front.version_of; Obj.repr Front.version_at; Obj.repr Front.stamp_of;
+    Obj.repr Front_units.parsed_files; Obj.repr Front_units.read_trees; Obj.repr Front_find.found_in; Obj.repr Syntax.Ast_walk.var_cache; Obj.repr H1.Walk.var_cache;
+    Obj.repr Front_units.kept_units; Obj.repr Front_units.versions; Obj.repr Front_units.version_of; Obj.repr Front_units.version_at; Obj.repr Front_units.stamp_of;
     Obj.repr Driver.Library_bytes.known; Obj.repr Library_store.listing; Obj.repr Library_store.roots; Obj.repr Library_store.current; Obj.repr Library_store.wish; Obj.repr Library_store.verified;
-    Obj.repr Front.unordered_last; Obj.repr Dynamic.path; Obj.repr Dynamic.module_binds; Obj.repr Dynamic.speaks_of_bytes; Obj.repr Dynamic.told_of;
+    Obj.repr Front_units.unordered_last; Obj.repr Dynamic.path; Obj.repr Dynamic.module_binds; Obj.repr Dynamic.speaks_of_bytes; Obj.repr Dynamic.told_of;
     Obj.repr Dynamic.needs_field; Obj.repr Typed_loops.whole; Obj.repr Typed_loops.room; Obj.repr Syntax.Local_classes.marks;
     (* (the first two statements that store a name: how many there are is all that is asked) *)
     Obj.repr Dynamic.store_places ]

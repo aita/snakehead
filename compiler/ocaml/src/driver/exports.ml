@@ -9,6 +9,8 @@
 
    Its text needs the program's names, so the program is loaded twice. *)
 module A = Syntax.Ast
+module Front_find = Semantic.Front_find
+module Front_units = Semantic.Front_units
 module Front = Semantic.Front
 open Hir
 
@@ -35,7 +37,7 @@ let instance other (f : func) =
 
 (* What a name of an exported module is to a loaded one: 'v' a variable, read each time, 's' one that it may set too; 'f' a function, a class or a
    constant, read once; 'm' a module, and its name; 'x' what dynamic code cannot take, and why *)
-let kind (t : Front.export_target) =
+let kind (t : Front_units.export_target) =
   match t with
   | Module m -> ('m', m)
   | Unnamed -> ('x', "it is private, and no test file has its name")
@@ -63,7 +65,7 @@ let kind (t : Front.export_target) =
     | _ -> ('x', "")
 
 (* (for the VM, which has the names themselves: Vmgen.exports_table) *)
-let offer (t : Front.export_target) =
+let offer (t : Front_units.export_target) =
   let was = !Lowering.Dyn_conv.callables in
   Lowering.Dyn_conv.callables := true;
   match Fun.protect ~finally:(fun () -> Lowering.Dyn_conv.callables := was) (fun () -> kind t), t with
@@ -89,13 +91,13 @@ let text (chosen : Settable.chosen list) =
     | Some n -> n
     | None -> let n = Printf.sprintf "_x%d" (List.length !others) in others := !others @ [ (py, n) ]; n in
   (* (a generic function's instance: its name, and its type) *)
-  let instance n (t : Front.export_target) = match t with
+  let instance n (t : Front_units.export_target) = match t with
     | Defined (m, x) -> (match Option.bind (Hashtbl.find_opt Semantic.Context.pctx.module_globals m) (fun g -> Hashtbl.find_opt g x) with
         | Some (GFunc f) -> (match instance other f with Some (Ok h) -> Some (Printf.sprintf "_v_%s" n, h) | _ -> None)
         | _ -> None)
     | _ -> None in
-  let shown = List.mapi (fun i (e : Front.export) -> (i, e)) (List.filter (fun (e : Front.export) -> e.of_module <> "__main__" && not (Semantic.Enum_twins.is_twin e.of_module)) !Front.exports) in
-  List.iter (fun (i, (e : Front.export)) ->
+  let shown = List.mapi (fun i (e : Front_units.export) -> (i, e)) (List.filter (fun (e : Front_units.export) -> e.of_module <> "__main__" && not (Semantic.Enum_twins.is_twin e.of_module)) !Front_units.exports) in
+  List.iter (fun (i, (e : Front_units.export)) ->
       if e.shown then begin
         let plain = String.map (fun c -> if c = ';' then ',' else c) in
         let settable = match List.find_opt (fun (c : Settable.chosen) -> c.python = e.of_module) chosen with Some c -> List.map fst c.settable | None -> [] in
@@ -123,7 +125,7 @@ let text (chosen : Settable.chosen list) =
         line "_provide(%S, %S, _get%d, %s)" e.of_module (String.concat "" (List.map (fun (n, k, l, m) -> Printf.sprintf "%c %d %s %s;" k l n m) names)) i
           (if sets = [] then "None" else Printf.sprintf "_set%d" i)
       end) shown;
-  List.iter (fun (_, (e : Front.export)) -> if not e.shown then line "_provide(%S, \"\", None, None)" e.of_module) shown;
+  List.iter (fun (_, (e : Front_units.export)) -> if not e.shown then line "_provide(%S, \"\", None, None)" e.of_module) shown;
   if !others <> [] then line "if TYPE_CHECKING:";
   List.iter (fun (py, n) -> line "    import %s as %s" py n) !others;
   Buffer.contents b
@@ -175,14 +177,14 @@ let classes library =
         Option.iter (Hashtbl.iter (fun n g -> match g with
             | Semantic.Context.GClass c when c.cmod = cmod && c.cname = n && not (String.starts_with ~prefix:"_" n) && taken python c -> add python c
             | _ -> ())) (Hashtbl.find_opt Semantic.Context.pctx.module_globals cmod)) mod_pynames;
-  List.iter (fun (e : Front.export) ->
+  List.iter (fun (e : Front_units.export) ->
       if e.shown && not (Semantic.Enum_twins.is_twin e.of_module) then
-        List.iter (fun (_, (t : Front.export_target), _) -> match t with
+        List.iter (fun (_, (t : Front_units.export_target), _) -> match t with
             | Defined (m, x) -> (
               match Option.bind (Hashtbl.find_opt Semantic.Context.pctx.module_globals m) (fun g -> Hashtbl.find_opt g x), Hashtbl.find_opt mod_pynames m with
               | Some (Semantic.Context.GClass c), Some python when c.cmod = m && not (Semantic.Stdmods.is_std_module m) -> add python c
               | _ -> ())
-            | _ -> ()) e.binds) !Front.exports;
+            | _ -> ()) e.binds) !Front_units.exports;
   List.sort_uniq (fun (p, (a : cls)) (q, (b : cls)) -> compare (p, a.cname) (q, b.cname)) !found
 
 (* [load] with the classes below those of [cs] (Adapters), whose modules it is given and what says of them (importlib._derivable). What the
@@ -206,19 +208,19 @@ let with_adapters cs load =
    has nothing else *)
 let with_made ?(alone = false) ~project ~view file own =
   let root, _, _, _, _, _ = Front.root_of file in
-  let source, tree = match !Front.given root with   (* (a runner of tests is in no file) *)
+  let source, tree = match !Front_units.given root with   (* (a runner of tests is in no file) *)
     | Some made -> made
     | None -> let source = Syntax.Parse.read_file root in (source, Syntax.Parse.module_ source) in
   let tree = with_import (if alone then ({ body = [] } : A.module_) else tree) in
   fun (adapters : Adapters.made list) ->
     let made = (name, path, own adapters) :: List.map (fun (m : Adapters.made) -> (m.name, m.path, m.text)) adapters in
     let trees = List.map (fun (_, path, text) -> Syntax.Diag.file := path; (path, (text, Syntax.Parse.module_ text))) made in
-    let before = !Front.given in
-    Fun.protect ~finally:(fun () -> Front.given := before) @@ fun () ->
-    Front.given := (fun f -> if f = root then Some (source, tree) else match List.assoc_opt f trees with Some m -> Some m | None -> before f);
-    Front.made_modules := List.map (fun (name, path, _) -> (name, path)) made;
+    let before = !Front_units.given in
+    Fun.protect ~finally:(fun () -> Front_units.given := before) @@ fun () ->
+    Front_units.given := (fun f -> if f = root then Some (source, tree) else match List.assoc_opt f trees with Some m -> Some m | None -> before f);
+    Front_find.made_modules := List.map (fun (name, path, _) -> (name, path)) made;
     Syntax.Diag.warning_view := (fun w -> if List.exists (fun (n, p, _) -> w.wfile = p || Filename.basename w.wfile = n ^ ".py") made then None else view w);
-    Fun.protect ~finally:(fun () -> Front.made_modules := []; Syntax.Diag.warning_view := view) @@ fun () ->
+    Fun.protect ~finally:(fun () -> Front_find.made_modules := []; Syntax.Diag.warning_view := view) @@ fun () ->
     Front.load_program ~project file
 
 (* The program of [file] as it is, to see whether it loads modules and what it would give them; one that is loaded again warns then *)
@@ -226,7 +228,7 @@ let first_load ~project ~view file =
   check_refused project;
   Hashtbl.reset Semantic.Class_consts.adapted;
   Fun.protect ~finally:(fun () -> Syntax.Diag.warning_view := view) @@ fun () ->
-  Syntax.Diag.warning_view := (fun w -> if !Front.loads then None else view w);
+  Syntax.Diag.warning_view := (fun w -> if !Front_units.loads then None else view w);
   Front.load_program ~project file
 
 (* On the VM: a generator for each T of an Iterator[T] that typed code takes of a loaded module, and a function for each Callable[...], in the
@@ -264,7 +266,7 @@ let steps library =
       List.iter (fun (m : meth) -> if m.mast.type_params = [] then (params m.msig.params; ty m.msig.ret)) c.methods;
       List.iter (fun (f : field) -> ty f.fty) c.fields
     end in
-  let shown = List.filter_map (fun (e : Front.export) -> if e.shown then Some e.of_module else None) !Front.exports in
+  let shown = List.filter_map (fun (e : Front_units.export) -> if e.shown then Some e.of_module else None) !Front_units.exports in
   let was = !Lowering.Dyn_conv.callables in
   Lowering.Dyn_conv.callables := true;
   Fun.protect ~finally:(fun () -> Lowering.Dyn_conv.callables := was) (fun () ->
@@ -315,11 +317,11 @@ let derivable = function
 let load ~project file =
   let view = !Syntax.Diag.warning_view in
   let p = first_load ~project ~view file in
-  Lowering.Dyn_conv.callables := !Front.loads;
-  if not !Front.loads then p
+  Lowering.Dyn_conv.callables := !Front_units.loads;
+  if not !Front_units.loads then p
   else begin
     Semantic.Loading.check_compiled p;
-    let shares = !Front.shares in
+    let shares = !Front_units.shares in
     Settable.loading @@ fun chosen ->
     let names, refused = beside project in
     let own = text chosen ^ Semantic.Given_std.text shares
@@ -329,7 +331,7 @@ let load ~project file =
     { Settable.load = (fun () -> with_adapters cs load) }
   end
 
-(* The module or the package that Front.loaded names, compiled alone to be loaded as C++ (Loadable): [file] is a program that imports each of its
+(* The module or the package that Front_units.loaded names, compiled alone to be loaded as C++ (Loadable): [file] is a program that imports each of its
    files. What gives a program's module to those that it loads gives this one to the program; its own top runs when it is imported *)
 let load_module ~(project : Semantic.Project.t) file =
   let view = !Syntax.Diag.warning_view in
@@ -348,9 +350,9 @@ let load_module ~(project : Semantic.Project.t) file =
 let load_vm ~project file =
   let view = !Syntax.Diag.warning_view in
   let p = first_load ~project ~view file in
-  if not !Front.loads then (p, fun _ _ -> false)
+  if not !Front_units.loads then (p, fun _ _ -> false)
   else
-    let shares = !Front.shares in
+    let shares = !Front_units.shares in
     Settable.loading @@ fun chosen ->
     let cs = classes shares and steps = steps shares in
     let again = if shares = [] && cs = [] && steps = "" then (fun () -> Front.load_program ~project file)

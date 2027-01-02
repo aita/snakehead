@@ -37,7 +37,7 @@ let has_walrus (m : A.module_) =
 let some mine t = Hashtbl.fold (fun k v l -> if mine k then (k, v) :: l else l) t []
 let keys mine t = Hashtbl.fold (fun k () l -> if mine k then k :: l else l) t []
 
-(* The tables that a load fills as it rewrites a module, and that no pass fills again from the tree that it left. Those that Front.take_kept
+(* The tables that a load fills as it rewrites a module, and that no pass fills again from the tree that it left. Those that Front_load.take_kept
    fills are not here, nor what only the pass that is running reads. One that is missing is found by tests/library_store_test.py, which compares all that the
    compiler holds.
 
@@ -86,7 +86,7 @@ let tell (t : told) =
 
 (* -- the files ------------------------------------------------------------------------------------------------ *)
 
-type unit_file = (Front.stored, Unchanged.stored) Library_store.file
+type unit_file = (Front_units.stored, Unchanged.stored) Library_store.file
 
 let stdlib () = Option.value (Lazy.force Stdmods.dir) ~default:""
 
@@ -115,7 +115,7 @@ let put ~path (f : unit_file) =
 let known : (string * string, unit_file option) Hashtbl.t = Hashtbl.create 16
 
 (* The file of the standard module [u], read or made; None: there is none *)
-let find (u : Front.unit_) : unit_file option =
+let find (u : Front_find.unit_) : unit_file option =
   match !current with
   | None -> None
   | Some (o, name) ->
@@ -132,13 +132,13 @@ let find (u : Front.unit_) : unit_file option =
       (* (what of a variant has paths in stdlib/: a file beside the compiler was made where Snakehead was packaged) *)
       let dir = stdlib () in
       Option.iter (fun (f : unit_file) ->
-          if f.dir <> dir then List.iter (fun (s : Front.stored) -> Tree_bytes.moved ~from:f.dir ~dir s.unit_.key; Tree_bytes.moved ~from:f.dir ~dir s.said) f.variants) f;
+          if f.dir <> dir then List.iter (fun (s : Front_units.stored) -> Tree_bytes.moved ~from:f.dir ~dir s.unit_.key; Tree_bytes.moved ~from:f.dir ~dir s.said) f.variants) f;
       Hashtbl.replace known key f;
       f
 
 let on () =
   reads := true;
-  Front.file_of := find;
-  Front.stamp := (fun source (key : Front.kept_key) on -> Tree_bytes.digest ~at:(stdlib ()) (source, key, on));
-  Front.said := (fun ~file ~cname ~unordered trees -> told ~file ~cname ~unordered trees);
-  Front.say := tell
+  Front_units.file_of := find;
+  Front_units.stamp := (fun source (key : Front_units.kept_key) on -> Tree_bytes.digest ~at:(stdlib ()) (source, key, on));
+  Front_units.said := (fun ~file ~cname ~unordered trees -> told ~file ~cname ~unordered trees);
+  Front_units.say := tell

@@ -217,7 +217,7 @@ let taken (p : program) =
       List.iter (fun (f : field) -> if takes_list f.fty then list_params := true) c.dfields) (program_classes p)
 
 let prepare (p : program) =
-  copies := false; any_field := false; list_params := false; nested := false; dict_lists := !Semantic.Front.loaded <> None;
+  copies := false; any_field := false; list_params := false; nested := false; dict_lists := !Semantic.Front_units.loaded <> None;
   Hashtbl.reset given_fields; Hashtbl.reset given_vars; Hashtbl.reset list_attrs; Hashtbl.reset list_methods;
   if Hashtbl.length Semantic.Types.dynamic_mods > 0 then begin
     taken p;
@@ -422,7 +422,7 @@ let handed ~to_dicts comps spec (args : expr list) order =
 let handing (cx : Rewrite.ctx) (b : stmt list) =
   (* (in a module that is loaded, whose program's types are not known here, and in a typed module, which has few such operations, only what is
      put in a dict) *)
-  let to_dicts = !Semantic.Front.loaded <> None || not (Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod) in
+  let to_dicts = !Semantic.Front_units.loaded <> None || not (Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod) in
   if not !copies || (to_dicts && not !dict_lists) then b
   else begin
     let call name loc args =

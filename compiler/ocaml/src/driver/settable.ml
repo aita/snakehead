@@ -15,7 +15,7 @@
 
    The types are those that the program had when it was loaded without this, so it is loaded twice. *)
 module A = Syntax.Ast
-module Front = Semantic.Front
+module Front_units = Semantic.Front_units
 open Hir
 
 let prefix = Semantic.Context.loaded_setter
@@ -41,9 +41,9 @@ let is_final (hint : A.expr) =
 
 (* What of module [e] may be set, each with the hint of its value (none in dynamic code, which has no type to say).
    [constants]: also the names that the program binds once *)
-let names (e : Front.export) (tree : A.module_) ~constants =
+let names (e : Front_units.export) (tree : A.module_) ~constants =
   let dynamic = Hashtbl.mem Semantic.Types.dynamic_mods e.in_cpp in
-  List.filter_map (fun (n, (t : Front.export_target), _) ->
+  List.filter_map (fun (n, (t : Front_units.export_target), _) ->
       match t with
       | Defined (m, x) when m = e.in_cpp && x = n -> (
         let ty = match Option.bind (Hashtbl.find_opt Semantic.Context.pctx.module_globals m) (fun g -> Hashtbl.find_opt g x) with
@@ -90,26 +90,26 @@ type chosen = { file : string; source : string; tree : A.module_; python : strin
 
 (* The registered modules of the program just loaded, each with its tree and what of it may be set *)
 let modules ~constants =
-  List.filter_map (fun (e : Front.export) ->
+  List.filter_map (fun (e : Front_units.export) ->
       match if e.shown && e.of_module <> "__main__" && not (Semantic.Enum_twins.is_twin e.of_module) then Hashtbl.find_opt mod_files e.in_cpp else None with
       | None -> None
       | Some file ->
-        let source, tree = match !Front.given file with Some made -> made | None -> let source = Syntax.Parse.read_file file in (source, Syntax.Parse.module_ source) in
+        let source, tree = match !Front_units.given file with Some made -> made | None -> let source = Syntax.Parse.read_file file in (source, Syntax.Parse.module_ source) in
         let settable = names e tree ~constants in
-        if settable = [] then None else Some { file; source; tree; python = e.of_module; settable }) !Front.exports
+        if settable = [] then None else Some { file; source; tree; python = e.of_module; settable }) !Front_units.exports
 
 (* The program just loaded, loaded anew with the trees that have the setters: without the constants' where it does not compile with
    those, a `case` that names one, and as it was where it does not with any. [prepared chosen] reads what it needs of the program as it
    is now, and gives what loads it *)
 type 'a load = { load : unit -> 'a }
 let loading prepared =
-  let before = !Front.given in
+  let before = !Front_units.given in
   let ready chosen =
     let again = prepared chosen in
     fun () ->
-      Fun.protect ~finally:(fun () -> Front.given := before) @@ fun () ->
+      Fun.protect ~finally:(fun () -> Front_units.given := before) @@ fun () ->
       let trees = List.map (fun c -> (c.file, (c.source, with_setters c.tree c.settable))) chosen in
-      Front.given := (fun f -> match List.assoc_opt f trees with Some made -> Some made | None -> before f);
+      Front_units.given := (fun f -> match List.assoc_opt f trees with Some made -> Some made | None -> before f);
       again.load () in
   let all = modules ~constants:true and variables = modules ~constants:false in
   let first = ready all and second = ready variables and last = ready [] in

@@ -1,0 +1,128 @@
+# How front.ml is taken apart (README.md)
+source compiler/ocaml/src/semantic/front.ml
+rest front
+gone `module A = Syntax.Ast` `module W = Syntax.Ast_walk` `open Hir`
+
+file front_find
+(* SPDX-License-Identifier: MIT *)
+(* The loader (Front): where a module's file is, as CPython finds it or in the standard library, and what is known of
+   a module that is being loaded. *)
+
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+open Hir
+(* opens *)
+
+--
+type_only_reads error const_shape identifier module_name escaped top_level cpp_module_name all_names
+`type target = Def of string * string | Mod of string` `type unit_ = { pyname : string; (** the dotted Python name (` all_hinted builtin_modules
+`type state = { root_dir : string; root_py : string (** the f` `exception Defer` is_stub std_importer search_path candidates_in candidates
+unshadowable heap_names type_protocols log_module heap_imports cpythons_own cpythons_modules found_in find_in_ find_in made_modules made find_file
+is_namespace is_builtin is_builtin_ rel_path path_parts relative_to new_unit closing not_there miss
+
+file front_scopes
+(* SPDX-License-Identifier: MIT *)
+(* The loader (Front): the scopes of a module's names, for what a name is there: a module, a definition of another
+   one, or the code's own. *)
+
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+open Hir
+(* opens *)
+
+--
+deferring `exception Absent of string * string * string list` absent_read absent_ended `type bind = BMod of string | BKey of string | BLocal`
+`type entry = { bind : bind; since : A.loc option; top : bool` `module Scope = Map.Make (String)` `type env = entry Scope.t` within lookup module_of
+children target_names walrus_names scope_names inside_blocks nested_imports future_noops strip_future not_reexported no_name parent_packages marker
+function_markers binop_text cur_scope in_scope recording in_annotation receiver with_receiver method_def through_object top_use
+
+file front_units
+(* SPDX-License-Identifier: MIT *)
+(* The loader (Front): what is kept of each module from one load of the program to the next, and what a program that
+   loads modules while it runs gives them. *)
+
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+open Hir
+(* opens *)
+
+--
+still_loading loading_types for_types_alone submodules_of_loading fn_copies given main_module loaded
+`let () = Effects.is_loaded := fun () -> !loaded <> None` in_loaded own_of_loaded `type export_target = Defined of string * string (** the C++`
+`type export = { of_module : string; in_cpp : string; shown :` exports shares loads given_or_made dialect_of is_dynamic read_trees read_tree std_twins
+enum_twin type_statements parsed_files without_hints pool_errors last_reach reach_of last_unreached unreached_now
+`type kept = { version : int; key : kept_key; kdeps : (string` kept_differ kept_units versions version_of
+`type stored = { stamp : string; on : (string * string) list;` version_at stamp_of version_for making_units unordered_last recorded recorded_bodies
+compared file_of stamp said say same_said key_now
+
+file front_load
+(* SPDX-License-Identifier: MIT *)
+(* The loader (Front): a module loaded with those that it imports, depth first, and its uses of their names rewritten
+   into the names of the definitions. *)
+
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+open Hir
+(* opens *)
+
+--
+require from_module star_names load_module decided_imports load_unit stored_variant take_stored compare_stored said_of take_kept keep load_unit_anew
+imported_aliases statement_defs rebound cycle_variable import_target imports_name resolve hidden let_through reexported_import bind_key
+function_import module_ref module_of_chain module_as_value meet_module inner_class inner_key inner_of base_class check_since module_path dunder_name
+receivers_class module_has module_test live_operands absent first_of_marked rewrite_expr rewrite_comps arg_names rewrite_args no_module_store
+rewrite_stmts import_markers rewrite_stmt settle
+
+file front_reach
+(* SPDX-License-Identifier: MIT *)
+(* The loader (Front): what of each module the program reaches from its roots. *)
+
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+open Hir
+(* opens *)
+
+--
+number_classes numbers_first is_private_in objects_variant registered all_units may_load check_register reach
+
+file front_cycles
+(* SPDX-License-Identifier: MIT *)
+(* The loader (Front): the modules that import one another, and which reads of a module's names are checked when the
+   program runs, as that module may be initialising still. *)
+
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+open Hir
+(* opens *)
+
+--
+cycles cycle_rejected `type init_state = Running of int (** at the top-level statem` `type earliest = ENot | EAt of int | EDone` earlier
+`type top_read = TRead of A.loc | TSource of A.loc | TImport` `type bodied = Of_func of func | Of_meth of meth` type_only_guards cycle_guards
+
+file front
+(* SPDX-License-Identifier: MIT *)
+(* The front end as one call: load the program's modules, parse, check, definite assignment, effects, escapes and
+   levels (Passes.analyse; specification 7.2).
+
+   A program is its first module (the file given, or a package's __main__.py) and the modules it imports from beside
+   it, as CPython finds them with the first module's directory first on sys.path. Each becomes its own C++ module.
+   Modules may import each other in a cycle: a cycle's modules share one C++ unit (Cppgen.Cycle_unit), and a read of a
+   name of a module still initialising is checked where it runs (Front_cycles.cycle_guards). The loader:
+
+   - finds (Front_find) and parses each module, depth first (Front_load); an import of a module still being loaded
+     closes a cycle, and a name of it that is not bound yet is resolved once the cycle is loaded (Defer, settle);
+   - resolves `from m import x` to the definition it names (through re-exports), and rewrites `m.x` (after `import m`,
+     `import pkg.m`, `from pkg import m`) into the name "m.x", which the checker sees bound to the definition;
+   - finds what the program reaches from its roots across modules (Front_reach): only that is checked and compiled, as
+     in a program of one module;
+   - checks the modules with the imported ones first (a cycle's modules together, phase by phase: Check.check_cycle),
+     then runs the effects (raises, fails, allocation, escapes) over the whole program, since a subclass in an
+     importing module can override a method of the imported one.
+
+   This file has the last: the loads of a program, one after another until the types found no longer change. *)
+
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+open Hir
+(* opens *)
+
+--

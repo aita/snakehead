@@ -6,7 +6,10 @@
 
 module Unix = Host_unix
 
-module F = Semantic.Front
+module Front_find = Semantic.Front_find
+module Front_units = Semantic.Front_units
+module Front_reach = Semantic.Front_reach
+module Front = Semantic.Front
 module Diag = Syntax.Diag
 
 (* -- a whole check of one package or module --------------------------------------------------- *)
@@ -20,7 +23,7 @@ let modules_of ~dirs name =
         if Sys.is_directory p then (if Sys.file_exists (Filename.concat p "__init__.py") then files (sub f) p else [])
         else if Filename.check_suffix f ".py" && f <> "__init__.py" && f <> "__main__.py" then [ sub (Filename.chop_suffix f ".py") ] else [])
       (List.sort compare (Array.to_list (Sys.readdir path))) in
-  match F.find_in dirs name with
+  match Front_find.find_in dirs name with
   | Some (init, true) -> files name (Filename.dirname init)
   | Some (_, false) -> [ name ]
   | None -> failwith ("prebuild: there is no module or package " ^ name ^ " on the project's paths")
@@ -30,25 +33,25 @@ let text_of names = "from __future__ import annotations\n" ^ String.concat "" (L
 (* The errors of [name], each function's that does not compile where they can be told apart: a function with one is left out, and the rest
    checked again *)
 let check_unit ~(project : Semantic.Project.t) ~root name =
-  let names = modules_of ~dirs:(F.search_dirs ~project root) name in
+  let names = modules_of ~dirs:(Front.search_dirs ~project root) name in
   let text = text_of names in
   let tree = Syntax.Parse.module_ text in
-  F.given := (fun f -> if f = root then Some (text, tree) else None);
+  Front_units.given := (fun f -> if f = root then Some (text, tree) else None);
   Semantic.Library_apart.whole := names;
   (* (nothing calls them here) *)
   Diag.command.modes <- (Diag.Never_called, Diag.Off) :: Diag.command.modes;
   let rec go failed =
-    match F.load_program ~project root with
+    match Front.load_program ~project root with
     | _ -> List.sort compare failed
     | exception Diag.Error (l, m) ->
       let file = !Diag.file in
       let line = Diag.format ~file l (snd (Semantic.Stdmods.explain ~file l m)) in
       if List.mem line failed then List.rev failed
       else
-        let inside = Hashtbl.fold (fun _ (u : F.unit_) found ->
+        let inside = Hashtbl.fold (fun _ (u : Front_find.unit_) found ->
             if found <> None || u.display <> file || not (List.mem u.pyname names) then found
             else Hashtbl.fold (fun n (d : Syntax.Ast.stmt) found ->
-                if d.sloc.line <= l.line && l.line <= d.sloc.end_line then Some (u.pyname, n) else found) u.defs None) !F.all_units None in
+                if d.sloc.line <= l.line && l.line <= d.sloc.end_line then Some (u.pyname, n) else found) u.defs None) !Front_reach.all_units None in
         match inside with
         | Some d when not (List.mem d !Semantic.Library_apart.excluded) ->
           Semantic.Library_apart.excluded := d :: !Semantic.Library_apart.excluded;
@@ -103,7 +106,7 @@ let all_names (project : Semantic.Project.t) ~root =
           let p = Filename.concat d f in
           if Sys.is_directory p then (if Sys.file_exists (Filename.concat p "__init__.py") then Some f else None)
           else if Filename.check_suffix f ".py" then Some (Filename.chop_suffix f ".py") else None) (Array.to_list (Sys.readdir d)))
-      (F.search_dirs ~project root))
+      (Front.search_dirs ~project root))
 
 (* The library's modules of [k] but those that need a C library, themselves or by what they import: it may not be there. Nor those of a program
    that loads modules, which does not share *)
@@ -117,7 +120,7 @@ let programs (k : Library_files.kind) =
       Hashtbl.replace known n false;
       let r = native n || n = "_snakehead_load" || List.exists needs (Option.value (List.assoc_opt n units) ~default:[]) in
       Hashtbl.replace known n r; r in
-  List.filter (fun n -> not (native n || needs (F.cpp_module_name n))) (Shared_library.modules k)
+  List.filter (fun n -> not (native n || needs (Front_find.cpp_module_name n))) (Shared_library.modules k)
 
 let run ~project ~root ~jobs ~objects ~out ~words names =
   let ship k = match out with

@@ -254,7 +254,7 @@ module was the root.
   lineno), a given line is its first line stripped, as CPython's `line`; two compare equal by
   filename, lineno and name (CPython's `__eq__`, the locals always None) and are unhashable.
   Each part left out is a compile-time error "... is not supported by Snakehead yet (SPEC.md
-  4.2)": the module's other names (`print_stack`, `StackSummary`, ...; `Front.no_name`),
+  4.2)": the module's other names (`print_stack`, `StackSummary`, ...; `Front_scopes.no_name`),
   `file=`, the `(type, value, tb)` form, `StackSummary.format` on `extract_tb`'s list,
   `end_lineno`, `colno`, `end_colno` and `locals`, unpacking or indexing a `FrameSummary`, and
   comparing one with a tuple (Snakehead's `__eq__` takes its own class). Tests:
@@ -621,7 +621,7 @@ These came with the standard modules, and your code may use them:
   `class Vec[T: Numeric]`): int, float and `i8` ... `u64`. The body is checked once for each (`Check_bodies.monomorphise`), and the program keeps
   those its calls and its instances of the class ask for (`Numeric_args`); one whose body does not check is an error at the call, or where the
   instance is named. `decimal.Decimal` and `fractions.Fraction` are of them in a program that loads their module, which is then checked before every
-  module that names Numeric (`Front.numbers_first`). Not yet: a class with a type parameter that is no list of types beside it. Tests:
+  module that names Numeric (`Front_reach.numbers_first`). Not yet: a class with a type parameter that is no list of types beside it. Tests:
   `tests/cases/numeric_bound.py`, `numeric_class.py`, `tests/modules/numdecimal`, `numeric_decimal`, `numeric_fraction`, `tests/rejects/numeric_*.py`.
 - `snakehead.types.Closable` (`close()`) and `Seekable` (`seek(pos, whence=0)`, `tell()`), Protocols: bounds, and the types of parameters,
   fields and elements. The compiler reads their import as one of `stdlib/_snakehead_protocols.py`. Files, `StringIO`, `BytesIO` and a

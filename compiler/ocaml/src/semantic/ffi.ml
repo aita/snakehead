@@ -309,7 +309,7 @@ let files () =
 (* -- reading a module of the program --------------------------------------------------- *)
 
 (* The imports of generated modules in a module of the program (the loader's view: it treats
-   them as it treats host APIs, Front.is_builtin). Records them under [cname]; an import the
+   them as it treats host APIs, Front_find.is_builtin). Records them under [cname]; an import the
    compiler does not read is an error. *)
 let scan ~cname (body : A.stmt list) =
   let found = ref [] in

@@ -822,7 +822,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - Modules beyond the supported part:
   - Not supported yet:
     - `from m import *` of a cycle's member while it is still initialising: rejected when compiling (`Build.check_cycle_reads`); other reads of a partly initialised module are checked at run time, cycles compile as one C++ unit, and `snakehead check` accepts them;
-    - assigning or deleting another module's name (`m.X = v`, `m.X += 1`, `del m.X`): rejected when compiling, the error naming the form (`Front.no_module_store`); a store into what it holds (`m.X.f = v`, `m.X[i] = v`) is supported;
+    - assigning or deleting another module's name (`m.X = v`, `m.X += 1`, `del m.X`): rejected when compiling, the error naming the form (`Front_load.no_module_store`); a store into what it holds (`m.X.f = v`, `m.X[i] = v`) is supported;
     - a module variable read in a field's default, where the `class` statement runs: rejected when compiling (CPython reads it then), another module's only where that module sets it again; a `Final` constant works;
     - `from m import x` inside a function, of a variable a function of `m` rebinds: it reads `m`'s variable, not a copy taken at the import;
   - Rejected:
@@ -832,7 +832,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
     - another module's private names;
     - an import inside a compound statement or a class body, but `try: import m` with an
       `except ImportError` at a module's top: whether m is there is decided when compiling
-      (`Front.decided_imports`), and m's own ImportError while it runs is not caught. One
+      (`Front_load.decided_imports`), and m's own ImportError while it runs is not caught. One
       that is not there takes the except clause, with a warning (CPython may have it installed);
       a module CPython has and Snakehead does not is an error there too, not a missing one;
     - a module that some systems do not have yet: `subprocess`, on Windows and WebAssembly. A program that imports it

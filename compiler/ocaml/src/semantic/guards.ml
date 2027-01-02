@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (* The run-time checks of reads of a module still initialising (PR 4c): the HIR they are
-   made of. Front.cycle_guards decides which reads need one; this module writes them.
+   made of. Front_cycles.cycle_guards decides which reads need one; this module writes them.
 
    - Each module of an import cycle whose names such a read may find unbound keeps a progress
      mark, its hidden module variable `at` (D5): 0 until its top starts, the line of the

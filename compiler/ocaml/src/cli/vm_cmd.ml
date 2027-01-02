@@ -167,7 +167,7 @@ let std_key ?runtime t = Driver.Std_library.key t ~runtime:(Filename.concat (run
 let vm_library ?runtime ?jobs ~build_dir ~out (t : Driver.Toolchain.t) =
   let text, entries = Driver.Std_library.text () in
   let root = Driver.Std_library.root in
-  Semantic.Front.given := (fun path -> if path = root then Some (text, Syntax.Parse.module_ text) else None);
+  Semantic.Front_units.given := (fun path -> if path = root then Some (text, Syntax.Parse.module_ text) else None);
   Syntax.Diag.warning_view := (fun _ -> None);
   Driver.Build.vm_library := Some (fun name -> Driver.Std_library.unit ~key:(std_key ?runtime t) ~root:name entries);
   let made = Driver.Build.build t ~loadable:Driver.Std_library.module_name ~project:{ Semantic.Project.empty with register = Reg_all } ?runtime ?jobs ~build_dir root in
@@ -244,7 +244,7 @@ let shvm_to_ship ?runtime ?(loading = false) ~libs ~project () =
 
 (* What a program that loads modules has for them beside its own (Vmgen.beside) *)
 let give_beside project =
-  if !Semantic.Front.loads then begin
+  if !Semantic.Front_units.loads then begin
     let names, refused = Driver.Exports.beside project in
     Vmgen.beside := { image = Driver.Standard.image (); names; refused }
   end
@@ -287,7 +287,7 @@ let compile_file ?program ?(loaded = ignore) ?(std = false) ?runtime ?(libs = Dr
   give_beside project;
   std_file := if std then std_library ?runtime ~project ~libs () else None;
   Vmgen.Std_so.active := !std_file <> None;
-  let compile () = Vmgen.compile ~shared:(!Semantic.Front.loads && project.main = None && project.runner = None) p in
+  let compile () = Vmgen.compile ~shared:(!Semantic.Front_units.loads && project.main = None && project.runner = None) p in
   (* (a program that uses of these modules, which are the library's own, what the VM cannot reach in them) *)
   let as_bytecode () = Vmgen.Std_so.unmark (); std_file := None; compile () in
   let image = match compile () with
@@ -339,8 +339,8 @@ let shvm_with_host ?runtime ?entry ?(loading = false) ?(ship = false) ~libs ~(pr
 let report_unsupported file (l : Syntax.Ast.loc) msg =
   prerr_endline (Syntax.Diag.format ~file l ("not supported by the VM yet: " ^ msg))
 
-(* The path of a module's file as the loader makes it (Front.find_in), with "/" on Windows too: what is compiled
-   alone is known by it (Front.loaded, Dynamic.forced). *)
+(* The path of a module's file as the loader makes it (Front_find.find_in), with "/" on Windows too: what is compiled
+   alone is known by it (Front_units.loaded, Dynamic.forced). *)
 let within dir f = dir ^ "/" ^ f
 
 (* The files of the package in the directory [dir], each with its module's name, a package's __init__.py first *)
@@ -372,7 +372,7 @@ let module_files ?image file =
   if not ident then failwith (Printf.sprintf "%s: %S is not a module's name" file name);
   let dir = Filename.dirname file in
   let file = within dir (Filename.basename file) in
-  if name <> own then Semantic.Front.made_modules := [ (name, file) ];
+  if name <> own then Semantic.Front_find.made_modules := [ (name, file) ];
   (name, dir, file, if package then package_files name file else [ (name, file) ])
 
 (* The program that imports [files], which is in no file: [root]. [rewrite]: a module's tree, where it is another than its file's *)
@@ -383,9 +383,9 @@ let import_all ~name ~root ?(rewrite = fun _ -> None) files =
         Syntax.Diag.remark ~file:f at "mode=snakehead says nothing yet in a module that a program loads while it runs: it runs in python mode, its hints comments"
       | _ -> ()) files;
   let text = String.concat "" (List.map (fun (m, _) -> "import " ^ m ^ "\n") files) in
-  Semantic.Front.loaded := Some (name, List.map snd files);
+  Semantic.Front_units.loaded := Some (name, List.map snd files);
   Syntax.Loaded.source := Digest.to_hex (Digest.string (String.concat "\000" (List.concat_map (fun (m, f) -> [ m; Syntax.Parse.read_file f ]) (List.sort compare files))));
-  Semantic.Front.given := (fun path -> if path = root then Some (text, Syntax.Parse.module_ text) else rewrite path);
+  Semantic.Front_units.given := (fun path -> if path = root then Some (text, Syntax.Parse.module_ text) else rewrite path);
   Semantic.Dynamic.forced := List.map snd files
 
 (* `snakehead build --lib --vm FILE`: the image of a module, or of the package in a directory, alone, which a program
@@ -470,8 +470,8 @@ let vm_standard ~out =
     let own = if adapters = [] then text else text ^ Driver.Exports.derivable adapters in
     let made = (root, own) :: List.map (fun (m : Driver.Adapters.made) -> (m.path, m.text)) adapters in
     let trees = List.map (fun (path, text) -> Syntax.Diag.file := path; (path, (text, Syntax.Parse.module_ text))) made in
-    Semantic.Front.given := (fun path -> List.assoc_opt path trees);
-    Semantic.Front.made_modules := List.map (fun (m : Driver.Adapters.made) -> (m.name, m.path)) adapters;
+    Semantic.Front_units.given := (fun path -> List.assoc_opt path trees);
+    Semantic.Front_find.made_modules := List.map (fun (m : Driver.Adapters.made) -> (m.name, m.path)) adapters;
     Semantic.Front.load_program ~project:Semantic.Project.empty root in
   ignore (load "" []);
   let steps = Driver.Exports.steps (Semantic.Given_std.alone ()) in

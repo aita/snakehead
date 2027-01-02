@@ -109,7 +109,7 @@ let enum_as_list fs (e : A.expr) =
 
 (* The traceback module's surface narrower than CPython's (stdlib/traceback.py, SPEC.md 4.2):
    each part left out is a labelled error rather than a missing name or a type error (its missing
-   names: Front.no_name). *)
+   names: Front_scopes.no_name). *)
 let traceback_not_yet ?(hint = "") loc what =
   error loc "%s is not supported by Snakehead yet (SPEC.md 4.2)%s" what (if hint = "" then "" else ": " ^ hint)
 

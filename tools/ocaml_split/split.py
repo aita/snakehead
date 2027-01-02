@@ -29,6 +29,7 @@ class Definition:
     text: str            # with the comments above it
     uses: list[str]
     makes: list[str]     # types, constructors, fields, exceptions and modules
+    types: list[str]
     after: str           # the definition before it, where no empty line is between them
     home: str = ""
 
@@ -129,7 +130,7 @@ def definitions(source: Path) -> list[Definition]:
         text = text.strip("\n")
         at = end
         first = " ".join(without_comments(text).split())
-        out.append(Definition(d["name"] or f"`{first[:60].strip()}`", d["item"], d["rec"], text, d["uses"], d["makes"], out[-1].key if close else ""))
+        out.append(Definition(d["name"] or f"`{first[:60].strip()}`", d["item"], d["rec"], text, d["uses"], d["makes"], d["types"], out[-1].key if close else ""))
     if code[at:].strip():
         raise ValueError("there is more after the last definition")
     return out
@@ -228,18 +229,27 @@ def main() -> None:
     def module(home: str) -> str:
         return home[0].upper() + home[1:]
 
-    made = {n: module(d.home) for d in defs for n in d.makes}
-    moved = made | {d.key: module(d.home) for d in defs if not d.key.startswith("`")} | {n: module(plan.files[at[n]].name) for n in plan.forward}
+    types = {n: module(d.home) for d in defs for n in d.types}
+    moved = {n: module(d.home) for d in defs for n in d.makes} | {d.key: module(d.home) for d in defs if not d.key.startswith("`")} | {n: module(plan.files[at[n]].name) for n in plan.forward}
     writes = [*(ROOT / "compiler" / "ocaml").rglob("*.ml"), *(ROOT / "docs").glob("*.md"), *(ROOT / "tests").glob("*.py")]
     for path in sorted(writes):
-        text = path.read_text(encoding="utf-8")
-        new = re.sub(rf": {old}\.([a-z]\w*)", lambda m: f": {made.get(m[1], old)}.{m[1]}", text)   # (a type)
+        before = text = path.read_text(encoding="utf-8")
+        for name in re.findall(rf"(?m)^module (\w+) = (?:\w+\.)*{old}$", text):   # (`module F = Front`, by its own name)
+            if name != old and any(moved.get(n, old) != old for n in re.findall(rf"\b{name}\.(\w+)", text)):
+                text = re.sub(rf"(?m)^module {name} = {old}\n", "", text)
+                text = re.sub(rf"\b{name}\.(?=\w)", f"{old}.", re.sub(rf"(?m)^module {name} = ", f"module {old} = ", text))
+        new = re.sub(rf"(: (?:\w+\.)*){old}\.([a-z]\w*)", lambda m: f"{m[1]}{types.get(m[2], old)}.{m[2]}", text)   # (a type)
         new = re.sub(rf"\b{old}\.(\w+)", lambda m: f"{moved.get(m[1], old)}.{m[1]}", new)
         if re.search(rf"(?m)^open {old}$", new):
             words = set(re.findall(r"\w+", text))
             named = {d.home for d in defs if d.key in words or words & set(d.makes)}
             new = re.sub(rf"(?m)^open {old}$", "\n".join(f"open {n[0].upper()}{n[1:]}" for n in order if n in named), new)
-        if new != text:
+        # (`module Check = Semantic.Check`: one such line for each file that is named)
+        alias = re.search(rf"(?m)^module {old} = ((?:\w+\.)+){old}$", new)
+        if alias:
+            others = [module(n) for n in order if re.search(rf"(?<![\w.]){module(n)}\.", new.replace(alias[0], ""))]
+            new = new.replace(alias[0], "\n".join(f"module {n} = {alias[1]}{n}" for n in others))
+        if new != before:
             path.write_text(new, encoding="utf-8")
 
 

@@ -802,7 +802,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
     Semantic.Dynamic.known := (if last_shown then "_" :: vars else vars);
     Semantic.Dynamic.at_prompt := (if dynamic then prompt_imports tree.body else []);
     let given = (Buffer.contents text, tree) in
-    Semantic.Front.given := (fun path -> if path = file then Some given else module_as_loaded ~whole path);
+    Semantic.Front_units.given := (fun path -> if path = file then Some given else module_as_loaded ~whole path);
     (* (what differs from CPython is of interest in a program, and what always raises is about to) *)
     Diag.warning_view := (fun _ -> None);
     Diag.file := "";
@@ -1044,7 +1044,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
     let in_module m path =
       match Complete.module_file m, Complete.module_body m with
       | Some f, Some body ->
-        let src = Help.source ~module_:(if m = !Semantic.Front.main_module then "__main__" else m) (Syntax.Parse.read_file f) in
+        let src = Help.source ~module_:(if m = !Semantic.Front_units.main_module then "__main__" else m) (Syntax.Parse.read_file f) in
         if path = [] then Some (Help.of_module src body)
         else Option.bind (Help.definition (List.hd path) body) (Help.of_definition src ~path)
       | _ -> None in
@@ -1246,7 +1246,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
       let l = if l.line < first then { l with line = first; end_line = first; end_col = l.col } else l in
       complain ~kind:"SyntaxError" l msg
     | { A.body } ->
-      match Semantic.Front.strip_future body with
+      match Semantic.Front_scopes.strip_future body with
       | exception Diag.Error (l, msg) -> complain ~kind:"SyntaxError" l msg
       | []  -> ()
       (* (a device that does not tell a SystemExit from another end of a chunk) *)
@@ -1282,7 +1282,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
     ignore (add_text name src);
     (* (parsed again at its lines of the session's text) *)
     let body = if shift = 0 then body else (Syntax.Parse.module_ (String.make shift '\n' ^ src ^ "\n")).body in
-    let body = Semantic.Front.strip_future body in
+    let body = Semantic.Front_scopes.strip_future body in
     let span (group : A.stmt list) =
       let first = List.fold_left (fun m (s : A.stmt) ->
           let decorators = match s.s with A.FunctionDef f -> f.decorators | A.ClassDef c -> c.cdecorators | _ -> [] in
@@ -1320,7 +1320,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
       | None -> s in
     (* (by the path the loader finds it at: on Windows, not the one the command line gives) *)
     Hashtbl.replace loaded (Option.value (Complete.module_file m) ~default:path) (src, { A.body = List.map runs body });
-    Semantic.Front.main_module := m;
+    Semantic.Front_units.main_module := m;
     let imports = List.filter (fun (s : A.stmt) -> match s.s with A.Import _ | A.ImportFrom _ -> true | _ -> false) body in
     let imported = List.concat_map W.import_names imports in
     let names = List.filter_map (fun (s : A.stmt) -> match s.s with A.FunctionDef f -> Some f.fname | A.ClassDef c -> Some c.cname | _ -> None) body

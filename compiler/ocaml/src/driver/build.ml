@@ -92,7 +92,7 @@ let take_shared ~root_dir (lib : Library_files.t) (g : generated) =
         (* (each file of the library named from the program's directory, as this program's own text does) *)
         let above = match Lazy.force Semantic.Stdmods.dir with Some d -> Filename.dirname d | None -> "" in
         let placed l = match String.split_on_char ' ' l with
-          | "file" :: f :: (_ :: _ as path) -> String.concat " " [ "file"; f; Semantic.Front.relative_to root_dir (Filename.concat above (String.concat " " path)) ]
+          | "file" :: f :: (_ :: _ as path) -> String.concat " " [ "file"; f; Semantic.Front_find.relative_to root_dir (Filename.concat above (String.concat " " path)) ]
           | _ -> l in
         String.sub smap 0 (k + 1)
         ^ String.concat "" (List.map (fun (n, _) -> String.concat "\n" (List.map placed (String.split_on_char '\n' (text n ".map")))) units) ^ Buffer.contents b in
@@ -126,7 +126,7 @@ let generate_shared ?(explain = false) ~file make =
   Fun.protect ~finally:(fun () -> used := false) @@ fun () ->
   used := true;
   let g : generated = make () in
-  if g.declared = [] || !Semantic.Front.loads then g
+  if g.declared = [] || !Semantic.Front_units.loads then g
   else
     let some t = Hashtbl.length t > 0 in
     let kind = { Library_files.dynamic = some Semantic.Types.dynamic_mods || some Semantic.Types.mixed_mods; threads = !Syntax.Threads.on } in
@@ -1054,7 +1054,7 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
                (* (what a runner of tests is, which is in no file, and the private names that it keeps: Tests) *)
                "tests " ^ (match !Semantic.Context.test_names with
                    | None -> ""
-                   | Some names -> String.concat " " (Digest.to_hex (Digest.string (Option.fold ~none:"" ~some:fst (!Semantic.Front.given file))) :: List.sort_uniq compare names));
+                   | Some names -> String.concat " " (Digest.to_hex (Digest.string (Option.fold ~none:"" ~some:fst (!Semantic.Front_units.given file))) :: List.sort_uniq compare names));
                "library " ^ (if t.profile = Toolchain.Dev && may_share ~modules project then Lazy.force Library_files.key else "its own");
                Opt.key () ] in
   let opts = List.map (fun o -> String.concat "\\n" (String.split_on_char '\n' o)) opts in   (* (link_flags_key's has several) *)
@@ -1092,7 +1092,7 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
     Lowering.Decls.bodies_in_headers := t.profile <> Toolchain.Dev;
     let g = Fun.protect ~finally:(fun () -> Lowering.Decls.bodies_in_headers := true; Syntax.Threads.whole := false; Semantic.Value_classes.enabled := false; Lowering.By_type.enabled := false; Semantic.Escape.through_closures := false) @@ fun () -> (if share then generate_shared ~explain ~file else fun make -> make ()) @@ fun () -> generate ~loadable:(loadable <> None) ~project ~modules ~header_hosts:(Toolchain.runtime_global t) ~split_members:(Toolchain.methods_apart t) file in
     if explain then List.iter print_endline (Semantic.Value_classes.lines ());
-    let loads = !Semantic.Front.loads && loadable = None in
+    let loads = !Semantic.Front_units.loads && loadable = None in
     if loads || loadable <> None then check_loads t ~modules;
     if project.load_native = Some true && loadable = None && not loads then
       failwith "native = true in [load] of snakehead.toml is of a program that loads modules (importlib.import_module)";
@@ -1110,7 +1110,7 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
       | Some name ->
         Toolchain.vm_flags := vm_flags @ Loadable.flags;
         { g with register_cpp = None; main_cpp = Some (match !vm_library with Some unit -> unit g.root_name | None -> Loadable.entry ~name ~key:native_key ~root:g.root_name ~sources:(Hashtbl.fold (fun _ (_, file, path) all ->
-            if Semantic.Front.in_loaded path then (file, Syntax.Parse.read_file path) :: all else all) Semantic.Log_calls.places [])) } in
+            if Semantic.Front_units.in_loaded path then (file, Syntax.Parse.read_file path) :: all else all) Semantic.Log_calls.places [])) } in
     if !Syntax.Threads.on then begin
       (match t.kind with
        | Toolchain.Emscripten _ ->

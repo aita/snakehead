@@ -814,7 +814,7 @@ reads as a type by its spelling, names the type `T` in annotations, as mypy read
 `Mode = Literal["a", "b"]`, `MaybeShip = Optional[Ship]`) or of a generic class of the module, a
 union of such types, None and names of the builtin types and of the module's classes and
 aliases, or one such name alone (`Target = Ship`). A union may name other modules' classes and
-aliases too (`P = Dot | shapes.Circle`: `Front.imported_aliases`, `tests/modules/unionalias`).
+aliases too (`P = Dot | shapes.Circle`: `Front_load.imported_aliases`, `tests/modules/unionalias`).
 Anything else is a module variable; to make an alias of a class another module defines, alone,
 annotate it with `TypeAlias`. An alias is not a
 value: `Target()` is a compile-time error (call the class itself). Another module imports one
@@ -1124,8 +1124,8 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   The check of the start's order (`Check.check_init_order`) follows calls into such a body, and has it checked then. The check that counts leaves nothing out. `SNAKEHEAD_CHECK_AGAIN=1` checks every body in every run, and `tests/check_again_test.py` compares the two, by the whole
   checked program (`snakehead emit hir`); `=verify` checks them too and tells of one that was not as before.
 - **Trees kept from load to load**. A program of dynamic code is loaded several times. A standard module that is no part of an
-  import cycle, and imports only such modules, is rewritten once: the next load takes its tree and the names it binds (`Front.kept`), where the
-  modules it imports are those of that load and nothing that its rewriting goes by has changed (`Front.key_now`: the attributes that the
+  import cycle, and imports only such modules, is rewritten once: the next load takes its tree and the names it binds (`Front_units.kept`), where the
+  modules it imports are those of that load and nothing that its rewriting goes by has changed (`Front_units.key_now`: the attributes that the
   program assigns to its classes, the defaults found to be variables, the typed functions asked for). What the rewriting tells the other
   modules is told again. The two settings above are for this too.
 - **... and from one run of the compiler to the next** (`Semantic.Library_store`; [design/check-cache.md](design/check-cache.md), 13). The trees of the standard

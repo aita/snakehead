@@ -4,8 +4,8 @@
 
 let bindings t = List.sort compare (Hashtbl.fold (fun k v l -> (k, v) :: l) t [])
 
-let differ (a : Semantic.Front.kept) (b : Semantic.Front.kept) =
-  let all (k : Semantic.Front.kept) =
+let differ (a : Semantic.Front_units.kept) (b : Semantic.Front_units.kept) =
+  let all (k : Semantic.Front_units.kept) =
     (k.kast, k.kparsed, (bindings k.kdefs, bindings k.kdefs0, bindings k.knames, bindings k.kaliases, bindings k.kexported),
      (bindings k.ktop_lines, bindings k.kforeign), (k.noted, k.constants, k.scanned, k.dyn), k.kreads, List.sort compare k.kuses, k.told) in
   compare (all a) (all b) <> 0
@@ -23,5 +23,5 @@ let same_told ~first (now : Semantic.Library_store.told) (kept : Semantic.Librar
   && same a.protocol_names b.protocol_names
 
 let on () =
-  Semantic.Front.kept_differ := differ;
-  Semantic.Front.same_said := same_told
+  Semantic.Front_units.kept_differ := differ;
+  Semantic.Front_units.same_said := same_told

@@ -14,7 +14,7 @@
    all that it reaches is compiled, and all of `os` is not wanted for one name of it. Another name of the module's, which the
    program puts together as it runs, is a TypeError that says so, and never "no attribute".
 
-   Which names stand for modules the loader knows (Front.resolve), and what the program writes is known once it is read: so
+   Which names stand for modules the loader knows (Front_load.resolve), and what the program writes is known once it is read: so
    the program is loaded again with what was met (Front.load_program). *)
 open Syntax
 module A = Ast

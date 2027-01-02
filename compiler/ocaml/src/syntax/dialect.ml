@@ -3,7 +3,7 @@
    Hirjson), so that another one is a line here and no new flag beside the others.
 
    A module says its own with `# snakehead: mode=python`; for one that says nothing, the project file's [[overrides]], its [build], --mode and then
-   [default] do (Front.dialect_of; docs/options.md). How a module of
+   [default] do (Front_units.dialect_of; docs/options.md). How a module of
    [Python] is taken in the load at hand, all of it as Anys or typed as far as its types are known, is Types.dynamic_mods' and its
    like's. *)
 

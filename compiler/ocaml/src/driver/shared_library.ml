@@ -5,7 +5,7 @@
 
 open Library_files
 
-(* Those that no text can be of: they are written anew for each program (pickle has the names of its modules, Front.reach; importlib and _snakehead_derive what it may
+(* Those that no text can be of: they are written anew for each program (pickle has the names of its modules, Front_reach.reach; importlib and _snakehead_derive what it may
    load), are a build file, or stand for others where a target has no files *)
 let left_out n =
   List.exists (fun p -> n = p || String.starts_with ~prefix:(p ^ ".") n)
@@ -177,7 +177,7 @@ let make (k : kind) dir =
   (try Sys.remove (path made_file) with Sys_error _ -> ());
   let root = root () and text = root_text k in
   let tree = Syntax.Parse.module_ text in
-  Semantic.Front.given := (fun f -> if f = root then Some (text, tree) else None);
+  Semantic.Front_units.given := (fun f -> if f = root then Some (text, tree) else None);
   Semantic.Library_apart.building := true;
   Opt.off := Opt.in_development;
   (* (of the library: nothing to mend for who builds) *)

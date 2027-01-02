@@ -288,7 +288,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
               | Some _ -> Option.map (fun d -> Dyn_conv.or_default ~arg:a p.pty d x) (default_of (default_of_param p))) ps in
       let held, given = Dyn_conv.held_args (List.filter_map Fun.id args) in
       (* (the class's own, whose subclass may have another: C.m(o), and an object's is found in its class first) *)
-      let own = if me.mvirtual && not c.value && (!Semantic.Front.loads || not (Hir.is_class_level me)) then cn ^ "::" else "" in
+      let own = if me.mvirtual && not c.value && (!Semantic.Front_units.loads || not (Hir.is_class_level me)) then cn ^ "::" else "" in
       let call = Printf.sprintf "%s->%s%s(%s)" cast own (cpp_name me) given in
       let body =
         if pointers then
@@ -382,7 +382,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
     let bits xs = List.fold_left (fun n (b, on) -> if on then n lor b else n) 0 xs in
     let generated = bits [ (64, not (Semantic.Decl.has_dict c)) ] lor if not c.dataclass then 0 else bits [ (1, c.drepr); (2, c.deq); (4, c.dhash); (8, c.dorder); (16, is_namedtuple c); (32, c.frozen); (128, not (is_namedtuple c)) ] in
     let data_decl, data_ref = array "data" "DataField" (List.map (fun (f : field) ->
-        Printf.sprintf "    {%s, %d}," (c_string f.fname) (bits [ (1, f.fopts.frepr); (2, f.fopts.fcompare); (4, hash_field f); (8, f.fopts.finit); (16, f.fopts.fkw_only); (32, !Semantic.Front.loads && (f.fdefault <> None || f.fopts.ffactory <> None)) ])) data) in
+        Printf.sprintf "    {%s, %d}," (c_string f.fname) (bits [ (1, f.fopts.frepr); (2, f.fopts.fcompare); (4, hash_field f); (8, f.fopts.finit); (16, f.fopts.fkw_only); (32, !Semantic.Front_units.loads && (f.fdefault <> None || f.fopts.ffactory <> None)) ])) data) in
     let extras = if carries_extras c then Printf.sprintf "[](snakehead::Object* o) -> snakehead::Any* { return &%s->%s; }" cast extras_member else "nullptr" in
     (* (its static and class methods called on the class, by the modules that the program loads) *)
     let rec class_level (k : cls) = List.exists Hir.is_class_level k.methods || (match k.base with Some b when not b.cbuiltin -> class_level (generic_of b) | _ -> false) in

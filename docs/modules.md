@@ -59,7 +59,7 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   nor where a function, lambda, comprehension or class body binds the name itself (its
   parameters, assignments, `:=` targets, imports, classes; an `except ... as` name inside its
   clause, as the clause's end deletes it). After the checker's last run,
-  `Front.type_only_guards` gives the warnings and finds each read's HIR expression by its place
+  `Front_cycles.type_only_guards` gives the warnings and finds each read's HIR expression by its place
   (the innermost there, so `math.sqrt` is one read): `Guards.guard_block` takes it into a
   temporary after an unconditional raise (`Guards.Never`), so what runs before it in the
   statement still runs. A read with no expression of its own (folded away, or a class's base,
@@ -75,14 +75,14 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   shadows the typing names, each with a `cpython-may-diff` warning that carries CPython 3.13's
   "consider renaming" hint (`Front.shadow_warnings`; `tests/warnings/shadow_std`). The standard
   modules CPython has built in or frozen and Snakehead provides (`sys`, `math`, `time`,
-  `itertools`, `abc`, `gc`: `Front.unshadowable`) are not shadowed: its import machinery finds them
+  `itertools`, `abc`, `gc`: `Front_find.unshadowable`) are not shadowed: its import machinery finds them
   before `sys.path`, so a `math.py` or `sys.py` beside the program never stands for `import math`
   or `import sys`, from the program or from a standard module, and is ignored without an error
   (`tests/modules/shadow_math`, `tests/modules/shadow`). The other modules CPython has built in or frozen
-  (`Front.cpythons_own`) are refused where the program has a file of that name, since CPython would
+  (`Front_find.cpythons_own`) are refused where the program has a file of that name, since CPython would
   import its own (`tests/rejects/modules/builtin_shadowed.py`): those that Snakehead does not
   provide (`marshal`, `codecs`...), and `io`, `os`, `errno`, `stat`, `posixpath` and `ntpath`, which it does. The imports of a standard module are
-  resolved among the standard modules only (`Front.std_importer`, set by `load` for each unit),
+  resolved among the standard modules only (`Front_find.std_importer`, set by `load` for each unit),
   so a `typing.py` beside the program does not break `string`'s `from typing import Final`.
   `snakehead` stays the runtime's: it is the support package a program takes its decorators and
   types from.
@@ -203,7 +203,7 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   - **The initialisation.** Each module with variables, or importing a module that has an initialisation, gets one: the function `$init` (C++ `snk_h_init`), checked as the body of a function whose locals are the module variables (`Check.module_init`).
     - It runs the module's top once, under a static flag: its imports of the program's modules (the loader leaves a marker, `$import("m")`, where each was), its assignments and its other statements, in source order.
     - A top that raised runs again at the next import, as in CPython, which does not keep a module whose top raised: the flag is cleared when it raises.
-    - Importing `a.b.c` runs the `__init__.py` of `a`, then of `a.b`, before `a.b.c` (`Front.parent_packages`), as CPython does; a package whose `__init__.py` is still running (it imports its own submodule) is not run again.
+    - Importing `a.b.c` runs the `__init__.py` of `a`, then of `a.b`, before `a.b.c` (`Front_scopes.parent_packages`), as CPython does; a package whose `__init__.py` is still running (it imports its own submodule) is not run again.
     - So the order is CPython's: an imported module's top runs before the next statement of the module importing it, and a diamond of imports runs one top once.
     - An import inside a function runs the module's initialisation where it is, at the first call that reaches it. The generated main runs `snk_h_start`: the first module's initialisation, then the main guard's function.
     - When statements of the initialisation follow the main guard, the guard's call runs where the guard is, inside the initialisation, as in CPython: the statements after it run after the call.
@@ -226,15 +226,15 @@ constants, Enums, exceptions, generators and generic functions, as in one module
     - a name the top both imports and assigns (`from lib import X`, then `X = 2`): "imported and assigned at the module's top", as in a function. The two modules' variables would be one.
   - Rejected conservatively, though CPython runs them: a call of a generator function at the top whose body reads a later variable (making a generator runs none of its body; the check follows the body where the generator is made, not where it is iterated).
   - **Statements at the top.** Besides assignments to names, the top may hold expression statements (`print(...)`, calls), `if`, `for`, `while`, `try`, `with`, `match`, `assert`, `raise`, and assignments to other targets (`a, b = ...`, `x += 1`, `t[i] = v`).
-    - The names they bind are module variables, readable from other modules too: a `for` loop's target, a `with`'s `as`, a tuple or chained assignment's names (`A = B = []`, both bound to one list; `Front.statement_defs`). A name an `except ... as e` binds stays the initialisation's own: CPython deletes it after the handler.
+    - The names they bind are module variables, readable from other modules too: a `for` loop's target, a `with`'s `as`, a tuple or chained assignment's names (`A = B = []`, both bound to one list; `Front_load.statement_defs`). A name an `except ... as e` binds stays the initialisation's own: CPython deletes it after the handler.
     - The first module's main guard: one that only calls a function (`if __name__ == "__main__": main()`) is the start's call, as before, unless statements of the initialisation follow it: then the call runs where the guard is. One with any other body runs where it is, inside the initialisation (`Ast_walk.main_block`). Another module's main guard does not run.
     - A `with` whose target is a module variable stores the guard's parameter into it first, so the variable keeps the value after the block, as in CPython.
-    - What stays rejected at the top: `del` of a name (of an item or a slice it is accepted) and `global` ("this statement at module level is not supported"), a bare `x: int` ("module variable x has no value: give it one"), and an import inside an `if`, loop, `with` or a `try` without an `except ImportError` (with one it is decided when compiling: `Front.decided_imports`).
+    - What stays rejected at the top: `del` of a name (of an item or a slice it is accepted) and `global` ("this statement at module level is not supported"), a bare `x: int` ("module variable x has no value: give it one"), and an import inside an `if`, loop, `with` or a `try` without an `except ImportError` (with one it is decided when compiling: `Front_load.decided_imports`).
     - **A variable the top assigns only on some paths** (in one branch of an `if`, in a loop's body or as its target, in a `try`), then read by a function: a run-time difference resolved as CPython's. Where the top may leave it unassigned when a function reads it (a call at the top after the statement, the main guard's call, or any later call where the top's end does not assign it on every path: `Check.check_init_order`, following Defassign's paths), the variable has a flag, a bool module variable the top sets where it assigns it, and each read from a function tests it (`snakehead::module_var`): not set, CPython's `NameError: name 'S' is not defined` as a fault at the read, or `AttributeError: module 'm' has no attribute 'S'` for another module's (CPython raises ImportError at `from m import S` instead; here the fault is at the read). A variable every path assigns before any call can read it has no flag and costs nothing. The optimiser keeps the assignment of a flagged variable in code that never runs (`x: int`, then `if False: x = 3`), whose statement declares the C++ variable and its flag (`Simplify.keeps_variables`). A read in the top itself is still checked when compiling ("S may be used before it is assigned"; a compile-time difference: CPython raises NameError there only on the path that runs).
   - **`global`** (SPEC.md 3.4). `global x` in a function, a method, a generator or a nested function makes `x` the module's variable there: read and assigned where it is (`Check_bodies.make_scope`).
     - `x` must be a variable of the function's own module, given a value at the module's top, which types it. A name the top does not assign, a `Final` constant, and a function, class or import are rejected when compiling (`tests/rejects/global_*.py`); CPython would create the global, but it would have no declared type.
     - A call may now rebind a module variable, so a read of one that some function rebinds is not stable against a call: the lowering evaluates it into a temporary where a later call could change it (`Hir.rebound_vars`, `Cpp_shape.stable`), keeping Python's order.
-    - **`from m import x` copies.** When some function of `m` rebinds `x`, `from m import x` at the top makes `x` a variable of the importing module, assigned `m.x` where the import is (`Front.rebound`): later rebindings in `m` are not seen, as in CPython. Otherwise the import names `m`'s variable itself, which is the same while nothing rebinds it after `m`'s initialisation. Inside a function, `from m import x` of such a variable is rejected (a compile-time difference: CPython copies the value it has when the import runs; read `m.x`, or import it at the top; `tests/rejects/modules/import_rebound_in_function.py`).
+    - **`from m import x` copies.** When some function of `m` rebinds `x`, `from m import x` at the top makes `x` a variable of the importing module, assigned `m.x` where the import is (`Front_load.rebound`): later rebindings in `m` are not seen, as in CPython. Otherwise the import names `m`'s variable itself, which is the same while nothing rebinds it after `m`'s initialisation. Inside a function, `from m import x` of such a variable is rejected (a compile-time difference: CPython copies the value it has when the import runs; read `m.x`, or import it at the top; `tests/rejects/modules/import_rebound_in_function.py`).
     - CPython's compile-time SyntaxErrors are compile-time errors here too, with its text: a use or an assignment of `x` written before `global x` in the same function ("name 'x' is used prior to global declaration", "name 'x' is assigned to before global declaration", `tests/rejects/global_after_use.py`, `global_after_assign.py`), and a parameter declared global ("name 'x' is parameter and global").
     - The order check counts what the functions a statement of the top calls assign through `global`: a variable such a call assigns is assigned from that statement on, on some paths, so a later read from a function is checked at run time (its flag, which the function sets too; `tests/cases/global_set_by_call.py`). A read in the top itself before the top's own assignment is rejected, saying that such a call is not followed (`tests/rejects/global_set_early.py`; CPython reads the function's value there).
     - A method that reads or assigns a module variable is defined out of line (`Module_order`).
@@ -242,11 +242,11 @@ constants, Enums, exceptions, generators and generic functions, as in one module
 - **Import cycles** (they are accepted in CPython's order, SPEC.md 3.4). The loader accepts an import of a
   module still being loaded (CPython finds it partly initialised in `sys.modules`). A name
   of such a module that does not resolve yet (a re-export its top binds after the import that
-  closed the cycle) is left out (`Front.Defer`), and every module so left is loaded again once
-  the first module is, until nothing is left (`Front.settle`); a pass that resolves nothing
+  closed the cycle) is left out (`Front_find.Defer`), and every module so left is loaded again once
+  the first module is, until nothing is left (`Front_load.settle`); a pass that resolves nothing
   more is the last, where such a name is an error ("cannot import name x from m" when the
   cycle's modules import it from each other). The cycles are the strongly connected
-  components of the imports, at the top and inside functions (`Front.cycles`). A module alone
+  components of the imports, at the top and inside functions (`Front_cycles.cycles`). A module alone
   is checked as before; a cycle's modules are checked together once its last module is loaded,
   phase by phase (`Check.check_cycle`, `Check.module_phases`): Enums and class names, then
   bases, aliases and constants, then members, then the class checks, then the module
@@ -279,7 +279,7 @@ constants, Enums, exceptions, generators and generic functions, as in one module
     into a module outside it (`Cycle_unit.Order`). The unit stands in the program's order at
     its last member, so modules imported by any member come first.
   - **Reads of a partly initialised module are checked at run time** (PR 4c,
-    `Front.cycle_guards`, `Guards`). The analysis follows the tops in CPython's order (a
+    `Front_cycles.cycle_guards`, `Guards`). The analysis follows the tops in CPython's order (a
     module started by an import runs until its own import of a running module), and finds
     each read of a member's name the reader cannot know is bound: in the top, at a
     `from m import x`, through a function the top calls (followed through calls, methods of
@@ -344,10 +344,10 @@ constants, Enums, exceptions, generators and generic functions, as in one module
       that is still initialising (`tests/cycles/star`).
   - **`from m import x` inside a cycle copies** a module variable (D6):
     when `m` is still loading where the import is, the importer gets its own variable,
-    assigned `m.x` at the import (`Front.cycle_variable`, copy path); a later
+    assigned `m.x` at the import (`Front_load.cycle_variable`, copy path); a later
     rebinding in `m` is not seen, as in CPython (`tests/cycles/copied`). A def, class or
     constant stays an alias. Inside a function, the import copies too, into a local assigned
-    after the import's marker (`Front.fn_copies`, `tests/cycles/fncopy`).
+    after the import's marker (`Front_units.fn_copies`, `tests/cycles/fncopy`).
   - Initialisation follows CPython: each member's `snk_h_init` sets its flag and then runs
     its top, and an import inside it runs the imported member's, as between modules outside
     a cycle.

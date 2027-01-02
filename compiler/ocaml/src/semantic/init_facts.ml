@@ -124,7 +124,7 @@ let of_exprs xs = collect (fun add -> List.iter (expr add) xs)
 let of_statements iter b = collect (fun add -> List.iter (iter (statement add)) b)
 
 let part (s : stmt) =
-  (* (an import inside a try, an if ...: its names are read only after it in its block, Front.nested_imports) *)
+  (* (an import inside a try, an if ...: its names are read only after it in its block, Front_scopes.nested_imports) *)
   let rec inside (s : stmt) = List.concat_map (List.concat_map (fun t -> Option.to_list (import_of t) @ inside t)) (stmt_blocks s) in
   { inside = inside s; acts = of_statements iter_own_stmt [ s ] @ of_exprs (own_exprs [ s ]); import = import_of s }
 

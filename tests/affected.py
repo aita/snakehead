@@ -167,7 +167,7 @@ SUITES = [
     suite("stubgen", 110, r"compiler/ocaml/src/driver/stubgen\.ml", r"runtime/include/snakehead/(host|host_args)", r"tests/hosts/.*\.stubgen\.py"),
     suite("debug", 40, r"runtime/debug/", r"tests/debug/", r"runtime/include/snakehead/int\.hpp"),
     suite("io", 180, r"runtime/src/(interrupt|modules|ffi)", r"stdlib/(io|snakehead_|os/)", r"runtime/vm/", r"tests/io/", DRIVER),
-    suite("cache", 300, DRIVER, r"compiler/ocaml/src/cpp/", r"tests/cache/", r"compiler/ocaml/src/semantic/(front|project|infer)\.ml"),
+    suite("cache", 300, DRIVER, r"compiler/ocaml/src/cpp/", r"tests/cache/", r"compiler/ocaml/src/semantic/(front\w*|project|infer)\.ml"),
     suite("loading", 60, r"compiler/ocaml/src/(vm/|syntax/loaded|semantic/(loading|front|dynamic))", r"runtime/vm/", r"stdlib/(importlib|_snakehead_)", r"tests/loading/",
           r"tests/image_listing", args="--fuzz 2000"),
     suite("test_command", 90, r"compiler/ocaml/src/(vm/|syntax/loaded|semantic/(loading|front|infer|dynamic)|driver/(tests|exports|build)|lower/dyn_tables|cli/(test_cmd|main))", r"runtime/vm/",

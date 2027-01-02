@@ -108,13 +108,13 @@ let text () =
 (* The digest of the sources of each of the modules that the program just loaded has: its own and those of all standard modules that it imports, made
    as a loaded module's is (Syntax.Loaded.source) *)
 let sources () =
-  let units = !Semantic.Front.all_units in
+  let units = !Semantic.Front_reach.all_units in
   List.filter_map (fun md ->
       if not (Hashtbl.mem units md) then None
       else begin
         let seen = Hashtbl.create 16 in
         let rec visit n = match Hashtbl.find_opt units n with
-          | Some (u : Semantic.Front.unit_) when not (Hashtbl.mem seen n) && Semantic.Stdmods.in_dir u.path ->
+          | Some (u : Semantic.Front_find.unit_) when not (Hashtbl.mem seen n) && Semantic.Stdmods.in_dir u.path ->
             Hashtbl.replace seen n (Syntax.Parse.read_file u.path);
             List.iter visit u.deps
           | _ -> () in

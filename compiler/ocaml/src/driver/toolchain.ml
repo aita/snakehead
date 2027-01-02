@@ -7,7 +7,7 @@
 module Unix = Host_unix
 
 (* -Wno-reserved-module-identifier: a module named std and digits (std2.py) keeps its name, which
-   clang reserves for the standard library's modules; the escaped module names (Front.escaped:
+   clang reserves for the standard library's modules; the escaped module names (Front_find.escaped:
    main.py is snk_u_main) are not reserved *)
 (* _CRT_SECURE_NO_WARNINGS: the C library's headers on Windows call getenv and strerror deprecated
    (runtime/vm/build.py gives it too) *)

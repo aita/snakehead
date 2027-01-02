@@ -771,7 +771,7 @@ let reset () =
   Hashtbl.reset Semantic.Types.dynamic_mods; Hashtbl.reset Semantic.Types.dialects; Hashtbl.reset Semantic.Check.flags; Hashtbl.reset Syntax.Ctxmgr.source_names; Hashtbl.reset Syntax.Ctxmgr.passes_on;
   Semantic.Ffi.reset (); Hashtbl.reset Semantic.Stdmods.abstract;
   all_classes := []; attr_checks := []; ne_defaults := []; program_reflects := false; Semantic.Type_args.reset ();
-  Semantic.Front.closing := []; Semantic.Front.cycle_rejected := None
+  Semantic.Front_find.closing := []; Semantic.Front_cycles.cycle_rejected := None
 
 (* The program of the text [s], and the file it was compiled from. *)
 let of_string s : string * program =
