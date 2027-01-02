@@ -451,6 +451,7 @@ JOBS = [
     ], 2),
     Job("stubgen-macos", BY_HAND, APPLE, [py("tests/stubgen_test.py", "--hosts")]),   # (of `macos`, for a change of stubgen)
     # Windows with the image's clang: a release links by lld-link's ThinLTO, which no other job does
+    Job("probe-msvc", BY_HAND, MSVC, [py("tests/corpus_test.py", "--cc", "msvc", "--release", "--programs", "tests/probe_programs.txt", sharded=True)], 2),
     Job("clang-windows", NIGHT, MSVC, [py("tests/release_link_test.py")]),
     # WebAssembly: Emscripten, run by node
     Job("build-wasm", NIGHT, WASM, [
