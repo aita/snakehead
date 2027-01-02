@@ -22,20 +22,20 @@ using py::Any, py::AttributeError, py::Int, py::Object, py::Optional, py::fn, py
 
 constexpr const char* snk_file_ = "dynamic_none_used.py";
 
-// L11: def __init__(self, n: int, next: P | None = None) -> None:
+// L10: def __init__(self, n: int, next: P | None = None) -> None:
 SNK_SMALL void P::init_(Int n, P* next)
 {
     this->n = py::stored<Int>(this, n);
     this->next = next;
 }
 
-// L15: def more(self) -> int:
+// L14: def more(self) -> int:
 SNK_SMALL Int P::more()
 {
     return this->n + 1;
 }
 
-// L19: def pick(i: int) -> P | None:
+// L18: def pick(i: int) -> P | None:
 SNK_SMALL P* pick(Int i)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
@@ -50,55 +50,57 @@ SNK_SMALL P* pick(Int i)
             return nullptr;
         }
     }
-    static constexpr py::Function fn_{"pick", snk_file_, 19};
+    static constexpr py::Function fn_{"pick", snk_file_, 18};
     SNK_FRAME(P*);
     SNK_ENTER();
     return i > 0 ? py::init(py::make<P>(), i, nullptr) : nullptr;
 }
 
-// L23: def handled(p: P) -> None:
+// L22: def handled(p: P) -> None:
 void handled(P* p)
 {
-    SNK_DEF("handled", 23, void);  SNK_ROOTS(p);
+    SNK_DEF("handled", 22, void);  SNK_ROOTS(p);
 
     SNK_TRY {
-        // L25: print(p.n)
-        SNK_REQUIRE(py::not_none_attr_ok(p, "n"), 25);
-        py::print(py::not_none(p)->n);  SNK_CHECK_GC(25);
-        py::print(p->more(), p == none);  SNK_CHECK_GC(26);
+        // L24: print(p.n)
+        SNK_REQUIRE(py::not_none_attr_ok(p, "n"), 24);
+        py::print(py::not_none(p)->n);  SNK_CHECK_GC(24);
+        // L25: print(p.more(), p is None)
+        SNK_REQUIRE(py::not_none_attr_ok(p, "more"), 25);
+        py::print(py::not_none(p)->more(), p == none);  SNK_CHECK_GC(25);
     } SNK_EXCEPT(AttributeError, e) {
-        // L28: print(e, p is None)
+        // L27: print(e, p is None)
         bool print_arg1 = p == none;
-        py::print(py::text_of_exception(e), print_arg1);  SNK_CHECK_GC(28);
+        py::print(py::text_of_exception(e), print_arg1);  SNK_CHECK_GC(27);
     } SNK_END_TRY
     py::print(p == none);  SNK_GC();
     SNK_TRY {
-        // L31: print(p.n)
-        SNK_REQUIRE(py::not_none_attr_ok(p, "n"), 31);
-        py::print(py::not_none(p)->n);  SNK_CHECK_GC(31);
+        // L30: print(p.n)
+        SNK_REQUIRE(py::not_none_attr_ok(p, "n"), 30);
+        py::print(py::not_none(p)->n);  SNK_CHECK_GC(30);
     } SNK_FINALLY {
         py::print("finally", p == none);  SNK_GC();
     } SNK_END_TRY
 }
 
-// L36: def swallowed(p: P) -> None:
+// L35: def swallowed(p: P) -> None:
 void swallowed(P* p)
 {
-    SNK_DEF("swallowed", 36, void);  SNK_ROOTS(p);
+    SNK_DEF("swallowed", 35, void);  SNK_ROOTS(p);
 
     SNK_TRY {
-        // L38: print(p.n)
-        SNK_REQUIRE(py::not_none_attr_ok(p, "n"), 38);
-        py::print(py::not_none(p)->n);  SNK_CHECK_GC(38);
+        // L37: print(p.n)
+        SNK_REQUIRE(py::not_none_attr_ok(p, "n"), 37);
+        py::print(py::not_none(p)->n);  SNK_CHECK_GC(37);
     } SNK_EXCEPT(AttributeError) {
     } SNK_END_TRY
     py::print("after", p == none, p == none);  SNK_DROP(p); SNK_GC();
 }
 
-// L42: def walked(p: P) -> int:
+// L41: def walked(p: P) -> int:
 Int walked(P* p)
 {
-    SNK_DEF("walked", 42, Int);
+    SNK_DEF("walked", 41, Int);
 
     Int total = 0;  SNK_ROOTS(p, total);
     for (std::int64_t _ = 0; _ < 4; _++) {  SNK_GC();
@@ -113,38 +115,40 @@ Int walked(P* p)
     return total;
 }
 
-// L54: def until(p: P) -> int:
+// L53: def until(p: P) -> int:
 Int until(P* p)
 {
-    SNK_DEF("until", 54, Int);
+    SNK_DEF("until", 53, Int);
 
     Int k = 0;  SNK_ROOTS(p, k);
-    while (k < 5) {  SNK_GC_POLL(56);
-        // L57: k += p.n
-        SNK_REQUIRE(py::not_none_attr_ok(p, "n"), 57);
+    while (k < 5) {  SNK_GC_POLL(55);
+        // L56: k += p.n
+        SNK_REQUIRE(py::not_none_attr_ok(p, "n"), 56);
         k = py::own::add<1>(k, py::not_none(p)->n);  SNK_KEEP(k);
         py::print(p == none);
-        p = p->next;  SNK_KEEP(p);
+        // L58: p = p.next
+        SNK_REQUIRE(py::not_none_attr_ok(p, "next"), 58);
+        p = py::not_none(p)->next;  SNK_KEEP(p);
     }
     return k;
 }
 
-// L63: def branched(p: P, flag: bool) -> None:
+// L62: def branched(p: P, flag: bool) -> None:
 void branched(P* p, bool flag)
 {
-    SNK_DEF("branched", 63, void);  SNK_ROOTS(p, (P*) q);
+    SNK_DEF("branched", 62, void);  SNK_ROOTS(p, (P*) q);
 
     if (flag) {
-        // L65: print(p.n)
-        SNK_REQUIRE(py::not_none_attr_ok(p, "n"), 65);
-        py::print(py::not_none(p)->n);  SNK_CHECK_GC(65);
+        // L64: print(p.n)
+        SNK_REQUIRE(py::not_none_attr_ok(p, "n"), 64);
+        py::print(py::not_none(p)->n);  SNK_CHECK_GC(64);
     }
     py::print(p == none);  SNK_GC();
-    P* q = dynamic_none_used::pick(0);  SNK_KEEP(q); SNK_CHECK(67);
-    // L68: ok = flag and p.n > 0
+    P* q = dynamic_none_used::pick(0);  SNK_KEEP(q); SNK_CHECK(66);
+    // L67: ok = flag and p.n > 0
     bool and_1 = flag;
     if (and_1) {
-        SNK_REQUIRE(py::not_none_attr_ok(p, "n"), 68);
+        SNK_REQUIRE(py::not_none_attr_ok(p, "n"), 67);
         and_1 = py::not_none(p)->n > 0;
     }
     bool ok = and_1;
@@ -153,94 +157,94 @@ void branched(P* p, bool flag)
 
 void drop_closure_3::operator()()
 {
-    SNK_DEF("drop", 73, void);
+    SNK_DEF("drop", 72, void);
 
-    // L75: p = pick(0)
-    P* pick_1 = dynamic_none_used::pick(0);  SNK_CHECK(75); SNK_GC_WITH(pick_1);
-    p->value = py::stored<P*>(p, pick_1);  SNK_CHECK(75);
+    // L74: p = pick(0)
+    P* pick_1 = dynamic_none_used::pick(0);  SNK_CHECK(74); SNK_GC_WITH(pick_1);
+    p->value = py::stored<P*>(p, pick_1);  SNK_CHECK(74);
 }
 
-// L72: def changed(p: P) -> None:
+// L71: def changed(p: P) -> None:
 void changed(P* p_arg)
 {
-    SNK_DEF("changed", 72, void);
+    SNK_DEF("changed", 71, void);
 
     py::Cell<P*>* p = py::make<py::Cell<P*>>();
     p->value = py::shaded(p_arg);
     py::stack<py::fn_object<fn<void()>, drop_closure_3>> drop_frame;  SNK_ROOTS(p, drop_frame);
     fn<void()> drop = py::in_frame(drop_frame.make(drop_closure_3{p}));
 
-    // L77: print(p.n)
-    SNK_REQUIRE(py::not_none_attr_ok(p->value, "n"), 77);
-    py::print(py::not_none(p->value)->n);  SNK_CHECK_GC(77);
-    drop();  SNK_CHECK_GC(78);
+    // L76: print(p.n)
+    SNK_REQUIRE(py::not_none_attr_ok(p->value, "n"), 76);
+    py::print(py::not_none(p->value)->n);  SNK_CHECK_GC(76);
+    drop();  SNK_CHECK_GC(77);
     py::print(p->value == none);  SNK_DROP(p); SNK_GC();
 }
 
-// L82: def named(p: P) -> None:
+// L81: def named(p: P) -> None:
 SNK_SMALL void named(P* p)
 {
-    SNK_DEF("named", 82, void);
+    SNK_DEF("named", 81, void);
 
     static constinit const py::dyn::Site site_name_1{"__name__"};  SNK_ROOTS(p);
-    // L83: print(p.__class__.__name__)
-    Any tmp_1 = py::dyn::type_of(py::box(p));  SNK_CHECK(83); SNK_GC_WITH(tmp_1);
-    Any tmp_2 = py::dyn::getattr(site_name_1, tmp_1);  SNK_CHECK(83);
-    py::print(tmp_2);  SNK_CHECK_GC(83);
+    // L82: print(p.__class__.__name__)
+    Any tmp_1 = py::dyn::type_of(py::box(p));  SNK_CHECK(82); SNK_GC_WITH(tmp_1);
+    Any tmp_2 = py::dyn::getattr(site_name_1, tmp_1);  SNK_CHECK(82);
+    py::print(tmp_2);  SNK_CHECK_GC(82);
     py::print(p == none);  SNK_DROP(p); SNK_GC();
 }
 
-// L87: def tried(f) -> None:
+// L86: def tried(f) -> None:
 void tried(fn<Optional<Int>()> f)
 {
-    SNK_DEF("tried", 87, void);  SNK_ROOTS(f);
+    SNK_DEF("tried", 86, void);  SNK_ROOTS(f);
 
     SNK_TRY {
-        f();  SNK_CHECK_GC(89);
+        f();  SNK_CHECK_GC(88);
     } SNK_EXCEPT(AttributeError, e) {
-        py::print("AttributeError", py::text_of_exception(e));  SNK_CHECK_GC(91);
+        py::print("AttributeError", py::text_of_exception(e));  SNK_CHECK_GC(90);
     } SNK_END_TRY
 }
 
 Optional<Int> lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 96, Optional<Int>);
+    SNK_DEF("<lambda>", 95, Optional<Int>);
 
-    // L96: handled(pick(i))
-    // L96: handled(pick(i))
+    // L95: handled(pick(i))
+    // L95: handled(pick(i))
     SNK_REQUIRE(py::var_is_set(dynamic_none_used::snk_h_set_i, py::FaultKind::NameError,
-            "name 'i' is not defined"), 96);  SNK_GC();
-    P* pick_1 = dynamic_none_used::pick(dynamic_none_used::i);  SNK_CHECK(96);
-    dynamic_none_used::handled(pick_1);  SNK_CHECK(96);
+            "name 'i' is not defined"), 95);  SNK_GC();
+    P* pick_1 = dynamic_none_used::pick(dynamic_none_used::i);  SNK_CHECK(95);
+    dynamic_none_used::handled(pick_1);  SNK_CHECK(95);
     Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(shorter_value, "int | None");
-            SNK_CHECK(96); SNK_GC_WITH(tmp_1);
+            SNK_CHECK(95); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Optional<Int> lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 100, Optional<Int>);
+    SNK_DEF("<lambda>", 99, Optional<Int>);
 
-    // L100: changed(pick(i))
-    // L100: changed(pick(i))
+    // L99: changed(pick(i))
+    // L99: changed(pick(i))
     SNK_REQUIRE(py::var_is_set(dynamic_none_used::snk_h_set_i, py::FaultKind::NameError,
-            "name 'i' is not defined"), 100);  SNK_GC();
-    P* pick_1 = dynamic_none_used::pick(dynamic_none_used::i);  SNK_CHECK(100);
-    dynamic_none_used::changed(pick_1);  SNK_CHECK(100);
+            "name 'i' is not defined"), 99);  SNK_GC();
+    P* pick_1 = dynamic_none_used::pick(dynamic_none_used::i);  SNK_CHECK(99);
+    dynamic_none_used::changed(pick_1);  SNK_CHECK(99);
     Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(shorter_value, "int | None");
-            SNK_CHECK(100); SNK_GC_WITH(tmp_1);
+            SNK_CHECK(99); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Optional<Int> lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 103, Optional<Int>);
+    SNK_DEF("<lambda>", 102, Optional<Int>);
 
-    // L103: until(chain)
+    // L102: until(chain)
     Int until_1 = dynamic_none_used::until(dynamic_none_used::chain);
-            SNK_CHECK(103); SNK_GC_WITH(until_1);
+            SNK_CHECK(102); SNK_GC_WITH(until_1);
     return Optional<Int>{py::some, until_1};
 }
 
@@ -258,39 +262,39 @@ void snk_h_top()
             py::init(py::make<P>(), 1, py::init(py::make<P>(), 2, nullptr)));
     {
         auto&& held = list<Int>{0, 3};  SNK_KEEP(held);
-        for (Int i_value : held) {  SNK_KEEP(i_value); SNK_GC_POLL(95);
+        for (Int i_value : held) {  SNK_KEEP(i_value); SNK_GC_POLL(94);
             dynamic_none_used::i = py::stored_global<Int>(i_value);
             dynamic_none_used::snk_h_set_i = true;
-            dynamic_none_used::tried(fn<Optional<Int>()>::anew(lambda_closure_0{}));  SNK_CHECK(96);
-            // L97: swallowed(pick(i))
+            dynamic_none_used::tried(fn<Optional<Int>()>::anew(lambda_closure_0{}));  SNK_CHECK(95);
+            // L96: swallowed(pick(i))
             Int i_1 = dynamic_none_used::i;  SNK_KEEP(i_1);
-            P* pick_1 = dynamic_none_used::pick(i_1);  SNK_KEEP(pick_1); SNK_CHECK(97);
-            dynamic_none_used::swallowed(pick_1);  SNK_CHECK(97);
-            // L98: branched(pick(i), i > 0)
+            P* pick_1 = dynamic_none_used::pick(i_1);  SNK_KEEP(pick_1); SNK_CHECK(96);
+            dynamic_none_used::swallowed(pick_1);  SNK_CHECK(96);
+            // L97: branched(pick(i), i > 0)
             Int i_2 = dynamic_none_used::i;  SNK_KEEP(i_2);
-            P* pick_2 = dynamic_none_used::pick(i_2);  SNK_KEEP(pick_2); SNK_CHECK(98);
+            P* pick_2 = dynamic_none_used::pick(i_2);  SNK_KEEP(pick_2); SNK_CHECK(97);
             Int i_3 = dynamic_none_used::i;  SNK_KEEP(i_3);
-            dynamic_none_used::branched(pick_2, i_3 > 0);  SNK_CHECK(98);
-            // L99: branched(pick(i), False)
+            dynamic_none_used::branched(pick_2, i_3 > 0);  SNK_CHECK(97);
+            // L98: branched(pick(i), False)
             Int i_4 = dynamic_none_used::i;  SNK_KEEP(i_4);
-            P* pick_3 = dynamic_none_used::pick(i_4);  SNK_KEEP(pick_3); SNK_CHECK(99);
-            dynamic_none_used::branched(pick_3, false);  SNK_CHECK(99);
+            P* pick_3 = dynamic_none_used::pick(i_4);  SNK_KEEP(pick_3); SNK_CHECK(98);
+            dynamic_none_used::branched(pick_3, false);  SNK_CHECK(98);
             dynamic_none_used::tried(fn<Optional<Int>()>::anew(lambda_closure_1{}));
-                    SNK_DROP(pick_1, pick_2, pick_3); SNK_CHECK(100);
-            // L101: named(pick(i))
+                    SNK_DROP(pick_1, pick_2, pick_3); SNK_CHECK(99);
+            // L100: named(pick(i))
             Int i_5 = dynamic_none_used::i;
-            P* pick_4 = dynamic_none_used::pick(i_5);  SNK_CHECK(101);
-            dynamic_none_used::named(pick_4);  SNK_CHECK(101);
+            P* pick_4 = dynamic_none_used::pick(i_5);  SNK_CHECK(100);
+            dynamic_none_used::named(pick_4);  SNK_CHECK(100);
         }
     }
-    // L102: print(walked(chain), walked(pick(0)))
+    // L101: print(walked(chain), walked(pick(0)))
     Int walked_1 = dynamic_none_used::walked(dynamic_none_used::chain);
-            SNK_KEEP(walked_1); SNK_CHECK(102);
-    P* pick_5 = dynamic_none_used::pick(0);  SNK_KEEP(pick_5); SNK_CHECK(102);
-    Int walked_2 = dynamic_none_used::walked(pick_5);  SNK_KEEP(walked_2); SNK_CHECK(102);
-    py::print(walked_1, walked_2);  SNK_CHECK_GC(102);
+            SNK_KEEP(walked_1); SNK_CHECK(101);
+    P* pick_5 = dynamic_none_used::pick(0);  SNK_KEEP(pick_5); SNK_CHECK(101);
+    Int walked_2 = dynamic_none_used::walked(pick_5);  SNK_KEEP(walked_2); SNK_CHECK(101);
+    py::print(walked_1, walked_2);  SNK_CHECK_GC(101);
     dynamic_none_used::tried(fn<Optional<Int>()>::anew(lambda_closure_2{}));
-            SNK_DROP(pick_5); SNK_CHECK_GC(103);
+            SNK_DROP(pick_5); SNK_CHECK_GC(102);
 }
 
 // The module's initialisation (dynamic_none_used.py's top): it runs once, at the first import of
@@ -313,12 +317,12 @@ void snk_h_init()
     }
 }
 
-// L7: from contextlib import suppress class P:
+// L6: from contextlib import suppress class P:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_none_used::snk_h_init();  SNK_CHECK(7);
+    dynamic_none_used::snk_h_init();  SNK_CHECK(6);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

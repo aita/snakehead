@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
-# A name that held no None where it was used is known to hold none after it, until it may be given another value: loops, handlers, branches and
-# functions inside that change it.
+# A name that None comes to, used and then asked whether it is None: loops, handlers, branches and functions inside that change it.
 from __future__ import annotations
 
 from contextlib import suppress
