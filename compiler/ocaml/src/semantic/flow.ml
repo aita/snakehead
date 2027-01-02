@@ -3176,7 +3176,16 @@ and gives ctx (loc : A.loc) v =
     Hashtbl.replace t k (match Hashtbl.find_opt t k with Some old -> union old v | None -> v)
   end
 
+(* (str(x), f"{x}" and the like of an object whose __str__ may give one of a class below str: that object) *)
 and eval_ ctx (e : A.expr) : v =
+  let v = eval_written ctx e in
+  if not (Syntax.Str_results.active ()) || v = Top then v
+  else match Syntax.Str_results.text_of e with
+    | None -> v
+    | Some x -> (match eval_written ctx x with
+        | Of xs when S.for_all (function Int | Float | Bool | Str | Bytes | Barr | None_ | Range | Arr _ | Lst _ | Dct _ | St _ | Tup _ | Tups _ -> true | _ -> false) xs -> v
+        | _ -> Top)
+and eval_written ctx (e : A.expr) : v =
   let u = (fn_of ctx.f).u in
   let ev = eval ctx in
   match e.desc with

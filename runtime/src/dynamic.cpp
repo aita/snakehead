@@ -7449,7 +7449,7 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
             }
             if (m.name == "fromkeys")   // a class method
                 return dict_method(box_adict(ADict()), m.name, args, s.npos);
-            if (m.name == "maketrans")   // a static method
+            if (m.name == "maketrans" && std::string_view(t->name) == "str")   // a static method
                 return call_method(of_str(str("")), m, args, s.npos + s.nkw, held);
             if (Any out; type_method(t->name, m.name, args, s.npos, s.kw.data(), s.nkw, bytes_host, out))
                 return out;
@@ -9156,11 +9156,11 @@ bool has_builtin_method(std::string_view type, std::string_view name)
     {"frozenset", " copy difference intersection isdisjoint issubset issuperset symmetric_difference union "},
     {"tuple", " count index "},
     {"bytes", " capitalize center count decode endswith expandtabs find fromhex hex index isalnum isalpha isascii isdigit "
-        "islower isspace istitle isupper join ljust lower lstrip partition removeprefix removesuffix replace rfind "
+        "islower isspace istitle isupper join ljust lower lstrip maketrans partition removeprefix removesuffix replace rfind "
         "rindex rjust rpartition rsplit rstrip split splitlines startswith strip swapcase title translate upper zfill "},
     {"array", " __copy__ __deepcopy__ append byteswap clear count extend frombytes fromlist index insert itemsize pop remove reverse tobytes tolist typecode "},
     {"bytearray", " append clear copy extend insert pop remove reverse capitalize center count decode endswith expandtabs find fromhex hex index isalnum isalpha isascii isdigit "
-        "islower isspace istitle isupper join ljust lower lstrip partition removeprefix removesuffix replace rfind "
+        "islower isspace istitle isupper join ljust lower lstrip maketrans partition removeprefix removesuffix replace rfind "
         "rindex rjust rpartition rsplit rstrip split splitlines startswith strip swapcase title translate upper zfill "},
     };
     auto listed = [&](std::string_view names) {

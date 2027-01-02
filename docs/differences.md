@@ -256,7 +256,10 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   decorator, and a name that the body gives another value too, are compile-time errors, and so is one that the body makes in an `if` without an `else` for the
   name, a loop, a `with` or a `try`. One that comes by any other way (`x = table["typed"]`, `C.x = v`, `setattr(C, name, v)`) is a TypeError where the class
   gets it, which says so; but one that a standard module's function gives, or that a module gives a class which neither defines nor imports a descriptor's
-  class, or `setattr()` with an object or a name that is a call (`setattr(pick(), n, v)`), is a plain value of the class, with no word said.
+  class, is a plain value of the class, with no word said.
+- Where a `__str__`, a `__repr__` or a `__format__` of dynamic code gives an object of a class below `str`, `f"{x}"`, `"%s" % x`, `format(x)` and `"{}".format(x)` give that
+  object, as in CPython. Formats with a width, a precision or a name (`"%5s" % x`, `"%(k)s" % d`, `"{x}".format(x=x)`) give a `str`, also where CPython gives the object
+  because nothing was added to it.
 - `__getattr__`, `__getattribute__`, `__setattr__` and `__delattr__` in a class are compile-time
   errors: attributes are read and set directly, so CPython would call them and compiled code would
   not (`tests/rejects/getattr_method.py`, `setattr_method.py`; a host API stub may declare them,

@@ -2,12 +2,27 @@
 
 コンパイラの文書の 1 つ。索引は [COMPILER.md](../../COMPILER.md)。
 
-**状態: 途中** (2027-01-01)。目標は、時間のかかる代表的なプログラムのそれぞれが OCaml 版の 1.1 倍以内、合計が 1.0 倍前後。まだ届いていない。
+**状態: 途中** (2027-01-02)。目標は、時間のかかる代表的なプログラムのそれぞれが OCaml 版の 1.1 倍以内、合計が 1.0 倍前後。PGO と BOLT を使えば
+合計は 1.03 で、16 本のうち 12 本が 1.1 倍以内 (残りは 1.11〜1.12)。配布版はまだどちらも使わず、1.17。
 
 対象は `python_of_ocaml` が翻訳し、Snakehead が C++ にした検査器 (`tests/questions/check_q.ml`)。仕組みは
 [python_of_ocaml の README](../../compiler/ocaml/tools/python_of_ocaml/README.md)。
 
-## 今の比
+## 0.5 の比 (2027-01-02)
+
+05-next (35e7eb9f4b) に 0.5 の分 (bc5940fe19) を合流した木。`tools/self_host.py` と同じ設定 (世代別 GC、`opt-level` 3、`int` 64、ハッシュの種 0、
+LTO なし) で検査器だけを作り、GC の間隔は既定のまま。`tests/cases` と `tests/rejects` の 2,992 本の答えの違いは 0。全件は 2 並列で 1 回、16 本は 3 回の
+最小。PGO と BOLT の版は `-O2` で、学習は下の 411 本。
+
+| 版 | 全件の合計 | 20 ms 未満 | 20〜100 ms | 100〜500 ms | 500 ms 超 | 1.1 倍以内 | 16 本の合計 | 16 本の最悪 | 16 本で 1.1 倍以内 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 配布版の設定 | 1.17 | 0.85 | 1.13 | 1.23 | 1.22 | 2,057 本 | 1.22 | 1.27 | 0 本 |
+| PGO | | | | | | | 1.08 | 1.26 | 11 本 |
+| **PGO と BOLT** | **1.03** | 0.78 | 1.00 | 1.10 | 1.04 | 2,543 本 | **1.05** | 1.12 | 12 本 |
+
+次の節からは、間隔 8 で動く前の GC の数字。OCaml 版も検査器も変わっているので、比どうしを直接は比べない。
+
+## 前の版の比 (2027-01-01)
 
 `tests/cases` と `tests/rejects` の 2,923 本。答え (標準出力、標準エラー、終了コード) の違いは 0。CPU 時間 (user + sys)、`SNAKEHEAD_GC_PACE=8`、
 3 並列、4 コアの共有機で 1 回ずつ。同じ版でも 3% ほど動く。区分は OCaml 版の時間による。
@@ -140,12 +155,12 @@ OCaml と違う値になりうるのは、63 ビットに入らない float の 
 ## 次にすること
 
 1. よく走るコードを小さくする (上)。
-2. 学習の仕方を `tools/self_host.py` に入れる。`--bolt` の学習は 1 回の実行なので、1 回で多くのプログラムを調べる引数が要る。
+2. 学習の仕方を `tools/self_host.py` に入れる (配布版が 1.17 から 1.03 になる見込み)。`--bolt` の学習は 1 回の実行なので、1 回で多くのプログラムを調べる引数が要る。
 3. まだ開かない呼び出し: 場合の条件の中、モジュールの一番上、作った関数が後まで残るもの、`List.sort` など比べる関数を取るもの。
 4. `claude/05-codesize` の `live_needed` (0b6050fe と a6f0a522 を一緒に) は取り込んでいない。コードが小さくなるなら 1 に効く。
 
 ## 試験したもの、していないもの
 
-05-next (4a6f35cf) を取り込み、深さを数えなくした後に通ったもの: golden、`vm_test.py`、`vm_jit_test.py`、`loading_test.py`、`python_of_ocaml_test.py --compiled`、`parser_port_test.py`、`cli_test.py`、`runtime_test.py`、
-corpus の 40 分の 1 と stress の 80 分の 1、検査器の 2,923 本。
-**していないもの**: corpus の全体、gc-mini の試験、CI、MSVC、WebAssembly、`self_host.py` の全体 (driver と cli) を作ること。
+bc5940fe19 で通ったもの: corpus の全体、golden、`moves_test.py`、`runtime_test.py`、`vm_test.py`、`vm_jit_test.py`、`parser_port_test.py`、`test_command_test.py`、`ffi_test.py`、`cli_test.py`、
+`python_of_ocaml_test.py --compiled`、検査器の 2,992 本 (05-next との合流で)。
+**していないもの**: gc-mini の試験、MSVC、macOS、WebAssembly (CI で見る)、PGO と BOLT を使って `self_host.py` の全体 (driver と cli) を作ること。
