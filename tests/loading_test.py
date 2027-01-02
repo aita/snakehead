@@ -268,6 +268,8 @@ LIED: list[tuple[str, str, list[str]]] = [
     ("a field set to another type", "NEW 7 C=lies.Thing\nLOADI 1 4096\nBOX 2 1 | T=int\nSETF 7 0 {2;1}\nRET 0", ["holds an int, not a value of type Any"]),
     ("a field of what is no object", "NEW 7 C=lies.Thing\nMOV 8 7\nMOV 9 0\nCALL 8 2 | F=lies.Thing.__init__\nGETF 1 {7;0} 0\nRET 0", ["holds an Any, not an object of a class of the module's"]),
     ("a field used as another type", "NEW 7 C=lies.Thing\nMOV 8 7\nMOV 9 0\nCALL 8 2 | F=lies.Thing.__init__\nGETF 1 7 1\n{;STRLEN 2 1}\nRET 0", ["holds an Any, not a str"]),
+    ("a comparison of an int and a float", "LOADI 1 1\nI2F 2 1\nCMPIF 3 1 2 | {5;6;7}\nCMPIF 3 2 1 | 13\nRET 0", ["a comparison of an unknown kind"] * 2),
+    ("a comparison that nothing reaches", "RET 0\nCMPIF 3 1 2 | {5;7;14}", ["a comparison of an unknown kind"] * 2),
     ("the constants' end", "LOADK 1 {K=abc;K=+;K=+9000}\nRET 0", ["a constant out of range", "a constant out of range"]),
     ("the variables' end", "GETG 1 {G=lies.WORD;G=+;G=+9000}\nSETG 0 G=lies.WORD\nRET 0", ["a variable out of range", "a variable out of range"]),
     ("the variables' end, set", "SETG 0 {G=lies.WORD;G=+;G=lies.$done}\nRET 0", ["a variable out of range", "holds an Any, not a value of type bool"]),

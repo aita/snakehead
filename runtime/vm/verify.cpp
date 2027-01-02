@@ -1836,6 +1836,7 @@ struct Verifier {
                 named(fn->word(here + 2));
             break;
         case NOTNONE: case CALLM: (void)constant(w); break;
+        case CMPIF: need((w & 7) < 6, "a comparison of an unknown kind"); break;
         case DYN: case DYN2:
             need((w & 0xff) < static_cast<std::uint32_t>(DOp::Count), "an unknown operation");
             if ((w >> 8) != 0)
@@ -2094,6 +2095,7 @@ bool Verifier::step(std::uint32_t ins, std::uint32_t here, std::uint32_t next)
     case EQF: case NEF: case LTF: case LEF: case GTF: case GEF: floats(); write(a, bool_); return true;
     case EQS: case NES: case LTS: case LES: case GTS: case GES: strs(); write(a, bool_); return true;
     case CMPIF:
+        need((w & 7) < 6, "a comparison of an unknown kind");   // (the JIT's code for it is of a table)
         want((w & 8) != 0 ? c : b, T_INT);
         want((w & 8) != 0 ? b : c, T_FLOAT);
         write(a, bool_);
