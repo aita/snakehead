@@ -4471,6 +4471,56 @@ def _printf_float(conv: str, x: float, flags: str, width: int, prec: int) -> byt
     return _float_conv(spec, conv, x).encode()
 
 
+def _printf_conversion(conv: str, a: object, flags: str, width: int, prec: int, bits: int) -> bytes:
+    """One argument as the conversion `conv` writes it"""
+    if conv == "s" or conv == "S":
+        if isinstance(a, bytes):
+            s = a[:prec] if prec >= 0 else a
+            if conv == "S":
+                s = string_quoted(s)
+            return _printf_pad(s, width, "-" in flags)
+        elif isinstance(a, bytearray):
+            s = bytes(a[:prec]) if prec >= 0 else bytes(a)
+            if conv == "S":
+                s = string_quoted(s)
+            return _printf_pad(s, width, "-" in flags)
+        else:
+            raise InvalidArgument(b"printf")
+    elif conv == "c":
+        if isinstance(a, bool):
+            raise InvalidArgument(b"printf")
+        elif isinstance(a, int):
+            return _printf_pad(string_of_char(a), width, "-" in flags)
+        else:
+            raise InvalidArgument(b"printf")
+    elif conv == "C":
+        if isinstance(a, bool):
+            raise InvalidArgument(b"printf")
+        elif isinstance(a, int):
+            return _printf_pad(char_quoted(a), width, "-" in flags)
+        else:
+            raise InvalidArgument(b"printf")
+    elif conv == "b" or conv == "B":
+        if isinstance(a, bool):
+            return _printf_pad(string_of_bool(a), width, "-" in flags)
+        else:
+            raise InvalidArgument(b"printf")
+    elif conv == "d" or conv == "i" or conv == "u" or conv == "x" or conv == "X" or conv == "o":
+        if isinstance(a, bool):
+            raise InvalidArgument(b"printf")
+        elif isinstance(a, int):
+            return _printf_int(conv, a, flags, width, prec, bits)
+        else:
+            raise InvalidArgument(b"printf")
+    elif conv == "f" or conv == "g" or conv == "e" or conv == "h" or conv == "E" or conv == "G" or conv == "F" or conv == "H":
+        if isinstance(a, float):
+            return _printf_float(conv, a, flags, width, prec)
+        else:
+            raise InvalidArgument(b"printf")
+    else:
+        raise InvalidArgument(b"printf")
+
+
 def printf_bytes(fmt: bytes, args: list[object]) -> bytes:
     """A format read at run time: flags -+ #0, width, .precision, and the usual conversions"""
     out = bytearray()
@@ -4519,52 +4569,7 @@ def printf_bytes(fmt: bytes, args: list[object]) -> bytes:
             raise InvalidArgument(b"printf")
         a = args[ai]
         ai += 1
-        if conv == "s" or conv == "S":
-            if isinstance(a, bytes):
-                s = a[:prec] if prec >= 0 else a
-                if conv == "S":
-                    s = string_quoted(s)
-                out.extend(_printf_pad(s, width, "-" in flags))
-            elif isinstance(a, bytearray):
-                s = bytes(a[:prec]) if prec >= 0 else bytes(a)
-                if conv == "S":
-                    s = string_quoted(s)
-                out.extend(_printf_pad(s, width, "-" in flags))
-            else:
-                raise InvalidArgument(b"printf")
-        elif conv == "c":
-            if isinstance(a, bool):
-                raise InvalidArgument(b"printf")
-            elif isinstance(a, int):
-                out.extend(_printf_pad(string_of_char(a), width, "-" in flags))
-            else:
-                raise InvalidArgument(b"printf")
-        elif conv == "C":
-            if isinstance(a, bool):
-                raise InvalidArgument(b"printf")
-            elif isinstance(a, int):
-                out.extend(_printf_pad(char_quoted(a), width, "-" in flags))
-            else:
-                raise InvalidArgument(b"printf")
-        elif conv == "b" or conv == "B":
-            if isinstance(a, bool):
-                out.extend(_printf_pad(string_of_bool(a), width, "-" in flags))
-            else:
-                raise InvalidArgument(b"printf")
-        elif conv == "d" or conv == "i" or conv == "u" or conv == "x" or conv == "X" or conv == "o":
-            if isinstance(a, bool):
-                raise InvalidArgument(b"printf")
-            elif isinstance(a, int):
-                out.extend(_printf_int(conv, a, flags, width, prec, bits))
-            else:
-                raise InvalidArgument(b"printf")
-        elif conv == "f" or conv == "g" or conv == "e" or conv == "h" or conv == "E" or conv == "G" or conv == "F" or conv == "H":
-            if isinstance(a, float):
-                out.extend(_printf_float(conv, a, flags, width, prec))
-            else:
-                raise InvalidArgument(b"printf")
-        else:
-            raise InvalidArgument(b"printf")
+        out.extend(_printf_conversion(conv, a, flags, width, prec, bits))
     return bytes(out)
 
 
@@ -4654,6 +4659,128 @@ def _fmt_break_of_bytes(spec: bytes) -> tuple[int, int]:
     return (_fmt_int_of_bytes(parts[0]), _fmt_int_of_bytes(parts[1]))
 
 
+def _fmt_conversion(f: Formatter, fmt: bytes, i: int, args: list[object], ai: int, text: bytearray) -> tuple[int, int]:
+    """The conversion after a % at `i - 1`, of argument `ai`: where the format goes on, and the next argument.
+    A %% goes to `text`, which waits to be printed."""
+    n = len(fmt)
+    start = i
+    while i < n and fmt[i] in b"-+ #0":
+        i += 1
+    while i < n and 48 <= fmt[i] <= 57:
+        i += 1
+    if i < n and fmt[i] == 46:
+        i += 1
+        while i < n and 48 <= fmt[i] <= 57:
+            i += 1
+    if i + 1 < n and fmt[i] in b"Lln" and fmt[i + 1] in b"diuxXo":
+        i += 1
+    if i >= n:
+        raise InvalidArgument(b"printf")
+    conv = chr(fmt[i])
+    i += 1
+    if conv == "%":
+        text.append(37)
+        return i, ai
+    if conv == "!":
+        return i, ai
+    if conv == "a" or conv == "t" or conv == "T":
+        raise InvalidArgument(b"printf")
+    if ai >= len(args):
+        raise InvalidArgument(b"printf")
+    a = args[ai]
+    ai += 1
+    format_pp_print_string(f, printf_bytes(b"%" + fmt[start:i], [a]))
+    return i, ai
+
+
+def _fmt_directive(f: Formatter, fmt: bytes, i: int, text: bytearray) -> int:
+    """The directive after an @ at `i - 1` (a box, a break, ...): where the format goes on. What is no directive goes to `text`."""
+    n = len(fmt)
+    if i >= n:
+        text.append(64)
+        return i
+    d = fmt[i]
+    if d == 91:
+        i += 1
+        indent = 0
+        box_type = _PP_BOX
+        if i < n and fmt[i] == 60:
+            j = i + 1
+            while j < n and fmt[j] != 62:
+                j += 1
+            if j < n:
+                indent, box_type = _fmt_open_box_of_string(fmt[i + 1 : j])
+                i = j + 1
+        format_pp_open_box_gen(f, indent, box_type)
+    elif d == 93:
+        i += 1
+        format_pp_close_box(f)
+    elif d == 59:
+        i += 1
+        if i < n and fmt[i] == 60:
+            j = i + 1
+            while j < n and fmt[j] != 62:
+                j += 1
+            if j < n:
+                w, k = _fmt_break_of_bytes(fmt[i + 1 : j])
+                i = j + 1
+                format_pp_print_break(f, w, k)
+            else:
+                format_pp_print_break(f, 1, 0)
+        else:
+            format_pp_print_break(f, 1, 0)
+    elif d == 44:
+        i += 1
+        format_pp_print_break(f, 0, 0)
+    elif d == 32:
+        i += 1
+        format_pp_print_break(f, 1, 0)
+    elif d == 46:
+        i += 1
+        format_pp_print_newline(f)
+    elif d == 63:
+        i += 1
+        format_pp_print_flush(f)
+    elif d == 10:
+        i += 1
+        format_pp_force_newline(f)
+    elif d == 64:
+        i += 1
+        text.append(64)
+    elif d == 37:
+        if i + 1 < n and fmt[i + 1] == 37:
+            i += 2
+            text.append(37)
+        else:
+            i += 1
+            text.append(64)
+    elif d == 123:
+        i += 1
+        if i < n and fmt[i] == 60:
+            j = i + 1
+            while j < n and fmt[j] != 62:
+                j += 1
+            if j < n:
+                i = j + 1
+    elif d == 125:
+        i += 1
+    elif d == 60:
+        i += 1
+        j = i
+        while j < n and fmt[j] != 62:
+            j += 1
+        if j < n:
+            i = j + 1
+        else:
+            text.append(64)
+            text.append(60)
+    else:
+        i += 1
+        text.append(64)
+        text.append(d)
+    return i
+
+
 def _fmt_emit(f: Formatter, fmt: bytes, args: list[object]) -> None:
     """A Format format value's bytes, read at run time"""
     i = 0
@@ -4662,128 +4789,17 @@ def _fmt_emit(f: Formatter, fmt: bytes, args: list[object]) -> None:
     text = bytearray()
     while i < n:
         c = fmt[i]
-        if c == 37:
-            if len(text) > 0:
-                format_pp_print_string(f, bytes(text))
-                text.clear()
-            i += 1
-            start = i
-            while i < n and fmt[i] in b"-+ #0":
-                i += 1
-            while i < n and 48 <= fmt[i] <= 57:
-                i += 1
-            if i < n and fmt[i] == 46:
-                i += 1
-                while i < n and 48 <= fmt[i] <= 57:
-                    i += 1
-            if i + 1 < n and fmt[i] in b"Lln" and fmt[i + 1] in b"diuxXo":
-                i += 1
-            if i >= n:
-                raise InvalidArgument(b"printf")
-            conv = chr(fmt[i])
-            i += 1
-            if conv == "%":
-                text.append(37)
-                continue
-            if conv == "!":
-                continue
-            if conv == "a" or conv == "t" or conv == "T":
-                raise InvalidArgument(b"printf")
-            if ai >= len(args):
-                raise InvalidArgument(b"printf")
-            a = args[ai]
-            ai += 1
-            format_pp_print_string(f, printf_bytes(b"%" + fmt[start:i], [a]))
-        elif c == 64:
-            if len(text) > 0:
-                format_pp_print_string(f, bytes(text))
-                text.clear()
-            i += 1
-            if i >= n:
-                text.append(64)
-                break
-            d = fmt[i]
-            if d == 91:
-                i += 1
-                indent = 0
-                box_type = _PP_BOX
-                if i < n and fmt[i] == 60:
-                    j = i + 1
-                    while j < n and fmt[j] != 62:
-                        j += 1
-                    if j < n:
-                        indent, box_type = _fmt_open_box_of_string(fmt[i + 1 : j])
-                        i = j + 1
-                format_pp_open_box_gen(f, indent, box_type)
-            elif d == 93:
-                i += 1
-                format_pp_close_box(f)
-            elif d == 59:
-                i += 1
-                if i < n and fmt[i] == 60:
-                    j = i + 1
-                    while j < n and fmt[j] != 62:
-                        j += 1
-                    if j < n:
-                        w, k = _fmt_break_of_bytes(fmt[i + 1 : j])
-                        i = j + 1
-                        format_pp_print_break(f, w, k)
-                    else:
-                        format_pp_print_break(f, 1, 0)
-                else:
-                    format_pp_print_break(f, 1, 0)
-            elif d == 44:
-                i += 1
-                format_pp_print_break(f, 0, 0)
-            elif d == 32:
-                i += 1
-                format_pp_print_break(f, 1, 0)
-            elif d == 46:
-                i += 1
-                format_pp_print_newline(f)
-            elif d == 63:
-                i += 1
-                format_pp_print_flush(f)
-            elif d == 10:
-                i += 1
-                format_pp_force_newline(f)
-            elif d == 64:
-                i += 1
-                text.append(64)
-            elif d == 37:
-                if i + 1 < n and fmt[i + 1] == 37:
-                    i += 2
-                    text.append(37)
-                else:
-                    i += 1
-                    text.append(64)
-            elif d == 123:
-                i += 1
-                if i < n and fmt[i] == 60:
-                    j = i + 1
-                    while j < n and fmt[j] != 62:
-                        j += 1
-                    if j < n:
-                        i = j + 1
-            elif d == 125:
-                i += 1
-            elif d == 60:
-                i += 1
-                j = i
-                while j < n and fmt[j] != 62:
-                    j += 1
-                if j < n:
-                    i = j + 1
-                else:
-                    text.append(64)
-                    text.append(60)
-            else:
-                i += 1
-                text.append(64)
-                text.append(d)
-        else:
+        if c != 37 and c != 64:
             text.append(c)
             i += 1
+            continue
+        if len(text) > 0:
+            format_pp_print_string(f, bytes(text))
+            text.clear()
+        if c == 37:
+            i, ai = _fmt_conversion(f, fmt, i + 1, args, ai, text)
+        else:
+            i = _fmt_directive(f, fmt, i + 1, text)
     if len(text) > 0:
         format_pp_print_string(f, bytes(text))
 
