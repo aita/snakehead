@@ -1079,6 +1079,10 @@ NARROWER = {("any_callable_args.py", "maybe"), ("any_callable_args.py", "maybe (
             ("dynamic_method_family_results.py", "Node.value"), ("dynamic_method_family_results.py", "Text.value"), ("dynamic_any_items.py", "mixed"),
             ("dynamic_dict_other_keys.py", "lambda (value)"), ("dynamic_infer_late_sets.py", "LateA.__init__"),
             ("dynamic_optional_text_raises.py", "g"), ("dynamic_optional_text_raises.py", "g (value)"),
+            # dynamic code: what a name, a method's family or a field holds is None in one place and a value in another
+            ("dynamic_hints_optional.py", "Link[Any, Any].__init__"), ("dynamic_none_classes.py", "Base.get"), ("dynamic_none_classes.py", "Below.get"),
+            ("dynamic_none_hints.py", "Shape.find"), ("dynamic_none_kinds.py", "$init"), ("dynamic_none_places.py", "A.g"), ("dynamic_none_used.py", "lambda (value)"),
+            ("dynamic_none_uses.py", "call"), ("dynamic_none_uses.py", "mk"), ("dynamic_none_written.py", "f"), ("dynamic_none_written.py", "Node.__init__"),
             # the instances of a function without hints, one for each call's types
             ("int_text_pieces.py", "loc[str]"), ("int_text_pieces.py", "loc[int]"), ("int_text_pieces.py", "h[D]"), ("int_text_pieces.py", "h[str]"),
             ("ordered_listed.py", "of_bound[W]"), ("dyn_compressed_files.py", "lambda (value)"), ("os_pread.py", "lambda (value)"),
