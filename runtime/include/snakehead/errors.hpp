@@ -133,6 +133,13 @@ struct Recovery {
     bool is_main = false;               // run_main's entry: a fatal error there ends the program
 };
 
+// What guards a recursion (SPEC.md 4.3). Where the native stack can be read, the stack alone: the limit n allows the thread
+// n times stack_per_activation bytes of it, and never more than it has. Nothing is counted: a function's entry is one
+// comparison. On WebAssembly, whose stack is the JavaScript engine's, and on a microcontroller the activations are counted.
+#if defined(__EMSCRIPTEN__) || defined(SNAKEHEAD_MCU)
+#define SNAKEHEAD_COUNT_DEPTH 1
+#endif
+
 // Context has no default member initializers: the one Context of each thread (below) spells out its
 // first values, since MSVC constant-initializes a thread_local only of a type without them (otherwise
 // every access checks an on-demand initialization).
@@ -209,12 +216,6 @@ struct Context {
 inline constexpr std::uint32_t default_depth_limit = 200;
 #else
 inline constexpr std::uint32_t default_depth_limit = 1000;
-#endif
-// What guards a recursion (SPEC.md 4.3). Where the native stack can be read, the stack alone: the limit n allows the thread
-// n times stack_per_activation bytes of it, and never more than it has. Nothing is counted: a function's entry is one
-// comparison. On WebAssembly, whose stack is the JavaScript engine's, and on a microcontroller the activations are counted.
-#if defined(__EMSCRIPTEN__) || defined(SNAKEHEAD_MCU)
-#define SNAKEHEAD_COUNT_DEPTH 1
 #endif
 // (the default's 1000 are the 8 MiB that a program's first thread has; the largest activations of the tests take 3 KB in dev)
 inline constexpr std::uintptr_t stack_per_activation = 8 << 10;
