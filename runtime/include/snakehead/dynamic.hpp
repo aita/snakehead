@@ -893,6 +893,7 @@ struct ListOf {
             at(of).append(v);
     }
     static void erase(Object* of, Bound lo, Bound hi, Int step) { at(of).erase_slice(lo, hi, step); }
+    static const Kinds* held();
     static void splice(Object* of, Bound lo, Bound hi, Int step, const list<Any>& xs)
     {
         list<T> now;
@@ -942,9 +943,9 @@ constexpr ListKind kind_of_list()
 {
     using L = ListOf<OrNone, T>;
     if constexpr (ItemOfAny<T> || std::is_same_v<T, Any>)
-        return {&ListObject<T>::descriptor, &L::size, &L::read, &L::slice, &L::erase, &L::fits, &L::set, &L::append, &L::splice, &L::take, &L::just_one, &L::just, &L::exchange};
+        return {&ListObject<T>::descriptor, &L::size, &L::read, &L::slice, &L::erase, &L::fits, &L::set, &L::append, &L::splice, &L::take, &L::just_one, &L::just, &L::exchange, &L::held};
     else
-        return {&ListObject<T>::descriptor, &L::size, &L::read, &L::slice, &L::erase, nullptr, nullptr, nullptr, nullptr, &L::take, nullptr, &L::just, nullptr};
+        return {&ListObject<T>::descriptor, &L::size, &L::read, &L::slice, &L::erase, nullptr, nullptr, nullptr, nullptr, &L::take, nullptr, &L::just, nullptr, &L::held};
 }
 template <bool OrNone, class T>
 inline constexpr ListKind list_kind = kind_of_list<OrNone, T>();
@@ -1530,6 +1531,135 @@ list<Any> own_items(const Any& a);   // (a as a list of Anys: itself, whatever i
 // What an Any has for the list `of` of dynamic code once it is a typed list
 FieldList* field_for(Object* of, const ListKind* kind, const char* text);
 bool may_become(const Any& a);   // (false, with the TypeError: typed code reads a copy of it at the moment, whose items are of another type)
+// -- what a list held (kinds.hpp) --
+// The kinds that went out of the list a of dynamic code; of one that typed code made, none
+const Kinds* left_of(const Any& a);
+SNAKEHEAD_COLD void held_others(const char* type);   // (the TypeError: it is no list of that type, by what was in it)
+bool subclass_of(const Descriptor* d, const Descriptor* t);
+template <class T, bool OrNone = false>
+struct KindsIn {
+    static constexpr std::uint32_t none = OrNone ? Kinds::None : 0;
+    static constexpr bool is_class = std::is_pointer_v<T> && !std::is_same_v<T, const Descriptor*>;
+    static constexpr std::uint32_t basics = [] {
+        if constexpr (std::is_same_v<T, Int>)
+            return Kinds::Int | none;
+        else if constexpr (std::is_same_v<T, double>)
+            return Kinds::Float | none | (int_goes_as_float ? Kinds::Int : 0);
+        else if constexpr (std::is_same_v<T, bool>)
+            return Kinds::Bool | none;
+        else if constexpr (std::is_same_v<T, str>)
+            return Kinds::Str | none;
+        else if constexpr (std::is_same_v<T, NoneType> || std::is_same_v<T, std::monostate>)
+            return std::uint32_t{Kinds::None};
+        else if constexpr (is_class || is_typed_tuple<T> || requires { std::tuple_size<T>::value; })
+            return none;
+        else
+            return ~std::uint32_t{0};
+    }();
+    static bool type(const Descriptor* d)
+    {
+        if constexpr (is_class) {
+            if constexpr (requires { std::remove_cv_t<std::remove_pointer_t<T>>::descriptor; })
+                return subclass_of(d, &std::remove_cv_t<std::remove_pointer_t<T>>::descriptor);
+            else
+                return true;
+        } else if constexpr (is_typed_tuple<T> || requires { std::tuple_size<T>::value; })
+            return d->tuple_items != nullptr;
+        else if constexpr (std::is_same_v<T, Int>)   // (an IntEnum's member, a StrEnum's)
+            return subclass_of(d, &int_type);
+        else if constexpr (std::is_same_v<T, str>)
+            return subclass_of(d, &StrObject::descriptor);
+        else
+            return !(std::is_same_v<T, double> || std::is_same_v<T, bool> || std::is_same_v<T, NoneType> || std::is_same_v<T, std::monostate>);
+    }
+    static bool tuple(std::uint32_t n, const Kinds* const* places);   // (null: one of whose items nothing is known)
+    static const Kinds* add(const Kinds* k);
+};
+template <class... Ts, bool OrNone>
+struct KindsIn<std::variant<Ts...>, OrNone> {
+    static constexpr std::uint32_t basics = (KindsIn<Ts, OrNone>::basics | ...);
+    static bool type(const Descriptor* d) { return (KindsIn<Ts, OrNone>::type(d) || ...); }
+    static bool tuple(std::uint32_t n, const Kinds* const* places) { return (KindsIn<Ts, OrNone>::tuple(n, places) || ...); }
+    static const Kinds* add(const Kinds* k) { return ((k = KindsIn<Ts, OrNone>::add(k)), ...), k; }
+};
+// Whether all of them are values of T
+template <class T, bool OrNone = false>
+bool kinds_fit(const Kinds* k)
+{
+    using In = KindsIn<T, OrNone>;
+    if (k == nullptr) [[likely]]
+        return true;
+    if ((k->basics & ~In::basics) != 0)
+        return false;
+    for (std::uint32_t i = 0; i < k->n; i++)
+        if (!In::type(k->types[i]))
+            return false;
+    for (std::uint32_t n = 0; n <= Kinds::most_items; n++)
+        if ((k->lengths >> n & 1) != 0 && !In::tuple(n, k->places_of(n)))
+            return false;
+    return (k->lengths & Kinds::whole_tuples) == 0 || In::tuple(0, nullptr);
+}
+template <class T, bool OrNone>
+bool KindsIn<T, OrNone>::tuple([[maybe_unused]] std::uint32_t n, [[maybe_unused]] const Kinds* const* places)
+{
+    if constexpr (is_typed_tuple<T>) {
+        using U = std::remove_cvref_t<decltype(std::declval<const T&>()[Int(0)])>;
+        for (std::uint32_t i = 0; places != nullptr && i < n; i++)
+            if (!kinds_fit<U, std::is_pointer_v<U>>(places[i]))
+                return false;
+        return true;
+    } else if constexpr (requires { std::tuple_size<T>::value; }) {
+        return places == nullptr || (n == std::tuple_size_v<T> && [&]<std::size_t... I>(std::index_sequence<I...>) {
+            return (kinds_fit<std::tuple_element_t<I, T>, std::is_pointer_v<std::tuple_element_t<I, T>>>(places[I]) && ...);
+        }(std::make_index_sequence<std::tuple_size_v<T>>{}));
+    } else {
+        return !is_class && !std::is_same_v<T, Int> && !std::is_same_v<T, str> && type(&tuple_type);
+    }
+}
+// ... with every kind that a T may be: what typed code may have put into a list[T] that it changes
+template <class T, bool OrNone>
+const Kinds* KindsIn<T, OrNone>::add(const Kinds* k)
+{
+    if constexpr (is_class) {
+        if constexpr (requires { std::remove_cv_t<std::remove_pointer_t<T>>::descriptor; })
+            return kinds_with(k, none, &std::remove_cv_t<std::remove_pointer_t<T>>::descriptor);
+        else
+            return k;
+    } else if constexpr (is_typed_tuple<T>) {
+        return kinds_with_whole_tuples(k);
+    } else if constexpr (requires { std::tuple_size<T>::value; }) {
+        constexpr std::size_t n = std::tuple_size_v<T>;
+        if constexpr (n <= Kinds::most_items) {
+            return [&]<std::size_t... I>(std::index_sequence<I...>) {
+                const Kinds* const places[n + 1] = {KindsIn<std::tuple_element_t<I, T>>::add(kinds_at(k, n, I))..., nullptr};
+                return kinds_with_tuple(k, n, places);
+            }(std::make_index_sequence<n>{});
+        } else {
+            return kinds_with_whole_tuples(k);
+        }
+    } else if constexpr (std::is_same_v<T, double>) {
+        return kinds_with(k, Kinds::Float | none);
+    } else if constexpr (basics != ~std::uint32_t{0}) {
+        return kinds_with(k, basics);
+    } else if constexpr (is_typed_list<T>) {
+        return kinds_with(k, Kinds::List);
+    } else if constexpr (requires(const T& d) { typename T::key_type; typename T::mapped_type; }) {
+        return kinds_with(k, Kinds::Dict);
+    } else {
+        return k;
+    }
+}
+template <bool OrNone, class T>
+const Kinds* ListOf<OrNone, T>::held() { return KindsIn<T, OrNone>::add(nullptr); }
+// Typed code that changes the list a as a list[T] has it: it may put any T in
+template <class T, bool OrNone>
+void changed_as(const Any& a)
+{
+    if (FieldList* const f = typed_now(a); f != nullptr && f->dynamic) {
+        const Kinds* was = f->left.load(std::memory_order_relaxed);
+        while (!f->left.compare_exchange_weak(was, KindsIn<T, OrNone>::add(was), std::memory_order_relaxed, std::memory_order_relaxed)) {}
+    }
+}
 // The items of the list a of dynamic code, which are `was`, are in a list of the VM's from now on, which `typed` is an Any of (border.inc)
 bool become(const Any& a, const list<Any>& was, const Any& typed, Given how);
 // again_: another thread changed a list while it was converted. turned_: a list is a typed one by now, in place of the one that was made of it. In
@@ -1623,6 +1753,8 @@ struct Lending<list<T>, Nones> {
         if (typed.object() == nullptr || !any_is_list(a))   // (None)
             return;
         if (typed_list<T>(a) == typed.object()) {   // the list itself
+            if (how == Given::Back)
+                changed_as<T, Nones && std::is_pointer_v<T>>(a);
             if (!held(a, how))
                 again_ = true;
             else if (how != Given::Read && how != Given::Hold)
@@ -1889,6 +2021,8 @@ list<T> to_list_by(const Any& a, const char* type, F convert)
         return expected(a, type), unfilled<list<T>>();
     if (Object* const same = typed_list_as<T, OrNone>(a); same != nullptr)
         return list<T>::of_object(static_cast<ListObject<T>*>(same));
+    if (!kinds_fit<T, OrNone>(left_of(a))) [[unlikely]]
+        return held_others(type), unfilled<list<T>>();
     list<T> out;
     for (const Any& x : items_given(a)) {
         const T made = convert(x);
@@ -2924,8 +3058,11 @@ SNAKEHEAD_INLINE bool quick_last(const Any& a, Any& out)
     out = static_cast<ListObject<Any>*>(a.object_unchecked())->items.begin()[n - 1];
     return true;
 }
+void last_out(const Any& a);   // (the one item of a typed list goes: Kinds)
 SNAKEHEAD_INLINE void quick_drop(const Any& a)
 {
+    if (std::int64_t n = 0; a.type() == &FieldList::descriptor && plain_length(quick_field(a), n) && n == 1) [[unlikely]]
+        last_out(a);
     if (a.type() != &FieldList::descriptor)
         (void)list<Any>::of_object(static_cast<ListObject<Any>*>(a.object_unchecked())).pop();
     else if (quick_field(a)->plain == FieldList::Ints)

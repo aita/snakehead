@@ -888,6 +888,38 @@ STENCIL(SETFS_MORE)
     NEXT;
 }
 
+// an Any's word (vm.cpp, anyw)
+constexpr u64 int_tag = 0xFFFFull << 48, float_offset = 1ull << 49;
+AI bool both_int48(u64 b, u64 c) { return (b & c) >= int_tag; }
+AI bool is_int48(u64 b) { return b >= int_tag; }
+AI bool is_float(u64 b) { return b >= float_offset && b < int_tag; }
+AI bool is_ref(u64 b) { return b > 7 && b < (1ull << 48); }
+AI i64 high(u64 b) { return static_cast<i64>(b << 16); }        // the payload, 65536 times it
+AI i64 payload(u64 b) { return static_cast<i64>(b << 16) >> 16; }
+AI u64 int_word(i64 h) { return (static_cast<u64>(h) >> 16) | int_tag; }   // from high()'s form
+AI double as_double(u64 b) { W w; w.u = b - float_offset; return w.f; }
+AI u64 float_word(double d)
+{
+    if (unlikely(d != d))
+        return 0x7ff8000000000000ull + float_offset;
+    W w;
+    w.f = d;
+    return w.u + float_offset;
+}
+// Whether two of them are values of one kind, as a list notes those that go out of it (kinds.hpp); of two tuples, which are of one by their
+// items, and of a large int and a small one no is no lie
+AI bool same_kind(u64 a, u64 b)
+{
+    if (is_int48(a))
+        return is_int48(b);
+    if (a >= float_offset)
+        return is_float(b);
+    if (!is_ref(a) || !is_ref(b))
+        return a == b || (a != 0 && b != 0 && a <= 7 && b <= 7);
+    const u64 type = *reinterpret_cast<const u64*>(a);
+    return type == *reinterpret_cast<const u64*>(b) && type != NEAR(J_tuple_type);
+}
+
 // an index's word into the elements' offset (its word is twice the index); false: leave
 AI bool place(const L* l, i64 w, i64* at)
 {
@@ -924,6 +956,9 @@ VARIANTS_BC(LISTGET, LGETB, t = i64{*reinterpret_cast<const std::uint8_t*>(d + (
 // (one that typed code took has other words for its items, and in a program that holds the VM it may be the runtime's: the interpreter asks)
 VARIANTS_BC(LISTGET_IF, LGETW, ANY_CHANGE, t = *reinterpret_cast<const i64*>(d + at * 4); REG(A).i = t)
 #define LISTSET(NAME, INDEX, STORE) LISTSET_IF(NAME, false, INDEX, STORE)
+// (... and which notes what kinds of values go out of it, kinds.hpp: here one of the same kind comes in its place)
+#define LISTSET_WORD(NAME, INDEX, V, STORE) \
+    LISTSET_IF(NAME, ANY_CHANGE, INDEX, if (unlikely(!same_kind(static_cast<u64>(*reinterpret_cast<i64*>(d + at * 4)), V))) EXIT; STORE)
 #define LISTSET_IF(NAME, REFUSED, INDEX, STORE) \
     STENCIL(NAME) \
     { \
@@ -943,11 +978,11 @@ LISTSET(LSET_TF, t, *reinterpret_cast<double*>(d + at * 4) = f)
 LISTSET(LSETB_MM, REG(B).i, *reinterpret_cast<std::uint8_t*>(d + (at >> 1)) = REG(C).i != 0)
 LISTSET(LSETB_TM, t, *reinterpret_cast<std::uint8_t*>(d + (at >> 1)) = REG(C).i != 0)
 LISTSET(LSETB_MT, REG(B).i, *reinterpret_cast<std::uint8_t*>(d + (at >> 1)) = t != 0)
-LISTSET_IF(LSETW_MM, ANY_CHANGE, REG(B).i, BARRIER; *reinterpret_cast<i64*>(d + at * 4) = REG(C).i)
-LISTSET_IF(LSETW_MT, ANY_CHANGE, REG(B).i, BARRIER; *reinterpret_cast<i64*>(d + at * 4) = t)
-LISTSET_IF(LSETW_MF, ANY_CHANGE, REG(B).i, *reinterpret_cast<double*>(d + at * 4) = f)
-LISTSET_IF(LSETW_TM, ANY_CHANGE, t, BARRIER; *reinterpret_cast<i64*>(d + at * 4) = REG(C).i)
-LISTSET_IF(LSETW_TF, ANY_CHANGE, t, *reinterpret_cast<double*>(d + at * 4) = f)
+LISTSET_WORD(LSETW_MM, REG(B).i, REG(C).u, BARRIER; *reinterpret_cast<i64*>(d + at * 4) = REG(C).i)
+LISTSET_WORD(LSETW_MT, REG(B).i, static_cast<u64>(t), BARRIER; *reinterpret_cast<i64*>(d + at * 4) = t)
+LISTSET_WORD(LSETW_MF, REG(B).i, float_offset, *reinterpret_cast<double*>(d + at * 4) = f)
+LISTSET_WORD(LSETW_TM, t, REG(C).u, BARRIER; *reinterpret_cast<i64*>(d + at * 4) = REG(C).i)
+LISTSET_WORD(LSETW_TF, t, float_offset, *reinterpret_cast<double*>(d + at * 4) = f)
 #define LISTAPPEND(NAME, STORE) LISTAPPEND_IF(NAME, false, STORE)
 #define LISTAPPEND_IF(NAME, REFUSED, STORE) \
     STENCIL(NAME) \
@@ -1009,23 +1044,6 @@ STENCIL(LLEN_T) { const i64 n = static_cast<i64>(reinterpret_cast<const L*>(t)->
 
 // -- dynamic code: Anys (vm.cpp, anyw) --------------------------------------------------------------
 
-constexpr u64 int_tag = 0xFFFFull << 48, float_offset = 1ull << 49;
-AI bool both_int48(u64 b, u64 c) { return (b & c) >= int_tag; }
-AI bool is_int48(u64 b) { return b >= int_tag; }
-AI bool is_float(u64 b) { return b >= float_offset && b < int_tag; }
-AI bool is_ref(u64 b) { return b > 7 && b < (1ull << 48); }
-AI i64 high(u64 b) { return static_cast<i64>(b << 16); }        // the payload, 65536 times it
-AI i64 payload(u64 b) { return static_cast<i64>(b << 16) >> 16; }
-AI u64 int_word(i64 h) { return (static_cast<u64>(h) >> 16) | int_tag; }   // from high()'s form
-AI double as_double(u64 b) { W w; w.u = b - float_offset; return w.f; }
-AI u64 float_word(double d)
-{
-    if (unlikely(d != d))
-        return 0x7ff8000000000000ull + float_offset;
-    W w;
-    w.f = d;
-    return w.u + float_offset;
-}
 // a float, or an int as a double (exact); false for anything else
 AI bool number(u64 b, double* out)
 {
@@ -1401,6 +1419,8 @@ STENCIL(DSETITEM)
         REG(A).i = 0;
         NEXT;
     }
+    if (unlikely(!same_kind(static_cast<u64*>(l->data)[at], x[2].u)))
+        SLOW;
     BARRIER;
     static_cast<u64*>(l->data)[at] = x[2].u;
     t = 0;
@@ -1581,14 +1601,19 @@ ITEM_NUM(M) ITEM_NUM(T)
         } else { \
             if (type != NEAR(J_list_word_type)) \
                 SLOW; \
+            const u64 was = to->u; \
+            W now; \
             WORD; \
+            if (unlikely(!same_kind(was, now.u))) \
+                SLOW; \
+            *to = now; \
         } \
         NEXT; \
     }
 #define ITEM_SET(B_) \
     STENCIL(ITEM_SET_INT_##B_) ITEM_SET_OF(U_##B_(A), J_taken_ints, const i64 v = REG(C).i; if (unlikely((v & 1) != 0)) SLOW; to->i = v, \
-                                           const i64 v = REG(C).i; i64 h; if (unlikely((v & 1) != 0 || __builtin_mul_overflow(v, i64{1} << 15, &h))) SLOW; to->u = int_word(h)) \
-    STENCIL(ITEM_SET_FLOAT_##B_) ITEM_SET_OF(U_##B_(A), J_taken_floats, to->f = REG(C).f, to->u = float_word(REG(C).f))
+                                           const i64 v = REG(C).i; i64 h; if (unlikely((v & 1) != 0 || __builtin_mul_overflow(v, i64{1} << 15, &h))) SLOW; now.u = int_word(h)) \
+    STENCIL(ITEM_SET_FLOAT_##B_) ITEM_SET_OF(U_##B_(A), J_taken_floats, to->f = REG(C).f, now.u = float_word(REG(C).f))
 ITEM_SET(M) ITEM_SET(T)
 // xs.append(v) of a list of Anys with room (a window: the list, the value)
 STENCIL(DAPPEND)
@@ -1633,11 +1658,11 @@ STENCIL(DPOP)
     L* const l = reinterpret_cast<L*>(b);
     const u32 kind = reinterpret_cast<u64>(l->type) == NEAR(J_list_word_type) ? taken_ref : taken_kind(l);
     const std::size_t n = l->size;
-    if (unlikely(kind == taken_none || n == 0))
+    if (unlikely(kind == taken_none || n < 2))   // (the last one: its kind is noted)
         SLOW;
     BARRIER;
     const u64 v = taken_item(l, static_cast<i64>(n - 1), kind);
-    if (unlikely(v == 0))
+    if (unlikely(v == 0 || (kind == taken_ref && !same_kind(v, static_cast<const u64*>(l->data)[n - 2]))))
         SLOW;
     l->size = n - 1;
     t = static_cast<i64>(v);

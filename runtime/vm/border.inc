@@ -962,8 +962,12 @@ static_assert(sizeof(ListObject<Word>) == sizeof(ListObject<Any>));
 Any list_over(Object* o, Crossing& c)
 {
     const list<Word> held;
-    held.object()->items.swap(static_cast<ListObject<Word>*>(o)->items);
+    auto& words = static_cast<ListObject<Word>*>(o)->items;
+    held.object()->items.swap(words);
+    const snakehead::dyn::Kinds* const left = words.left();
+    words.set_left(nullptr);   // (that word is another of the runtime's list)
     o->type = &ListObject<Any>::gc_type;
+    static_cast<ListObject<Any>*>(o)->items.set_left(left);
     c.rest.push_back({[](Object* to, Object* from, Crossing& k) {
                           const auto l = list<Any>::of_object(static_cast<ListObject<Any>*>(to));
                           for (const Word& w : static_cast<ListObject<Word>*>(from)->items)
@@ -1419,6 +1423,7 @@ Word list_of_foreign(Word v)
     if (!raised() && xs.p->type == &ListObject<Any>::gc_type)
         for (const Any& x : list<Any>::of_object(static_cast<ListObject<Any>*>(xs.p)))
             out.append(back(x));
+    out.object()->items.set_left(snakehead::dyn::left_of(to_any(v)));
     return wp(out.object());
 }
 // A built-in function's result, a typed bool where the VM's code takes one

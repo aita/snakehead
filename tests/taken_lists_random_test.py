@@ -19,7 +19,8 @@ import sys
 from stored_methods_random_test import main
 
 ITEMS = {"int": ["1", "2", "30", "-7"], "str": ["'a'", "'bc'", "''"], "float": ["0.5", "2.0", "-1.5"], "bool": ["True", "False"],
-         "Node": ["lib.Node(1)", "lib.Node(5)"]}
+         "Node": ["lib.Node(1)", "lib.Node(5)"], "pair": ["(1, 'a')", "(2, 'b')"], "maybe": ["4", "None", "5"]}
+TYPES = {"pair": "tuple[int, str]", "maybe": "int | None"}    # (the others: themselves)
 JSON = {"int": "[3, 1, 2]", "str": '["b", "a"]', "float": "[1.5, 0.25]", "bool": "[true, false]"}
 
 LIB = '''# SPDX-License-Identifier: MIT
@@ -154,43 +155,44 @@ def act(xs: list[Any], what: int, x: Any, f: Callable[[], Any]) -> Any:
 
 ''' + "".join(f'''
 class Keep_{t}:
-    def __init__(self, items: list[{t}]) -> None:
+    def __init__(self, items: list[{T}]) -> None:
         self.items = items
 
-    def put(self, x: {t}) -> None:
+    def put(self, x: {T}) -> None:
         self.items.append(x)
 
 
-def size_{t}(xs: list[{t}]) -> int:
+def size_{t}(xs: list[{T}]) -> int:
     return len(xs)
 
 
-def turn_{t}(xs: list[{t}]) -> None:
+def turn_{t}(xs: list[{T}]) -> None:
     xs.reverse()
 
 
-def put_{t}(xs: list[{t}], x: {t}) -> int:
+def put_{t}(xs: list[{T}], x: {T}) -> int:
     xs.append(x)
     return len(xs)
 
 
-def each_{t}(xs: list[{t}], f: Callable[[], Any]) -> int:
+def each_{t}(xs: list[{T}], f: Callable[[], Any]) -> int:
     n = len(xs)
     f()
     return n * 100 + len(xs)
 
 
-def put_and_call_{t}(xs: list[{t}], x: {t}, f: Callable[[], Any]) -> int:
+def put_and_call_{t}(xs: list[{T}], x: {T}, f: Callable[[], Any]) -> int:
     xs.append(x)
     f()
     xs.insert(0, x)
     return len(xs)
 
-''' for t in ITEMS)
+''' for t in ITEMS for T in [TYPES.get(t, t)])
 
 HEAD = '''# SPDX-License-Identifier: MIT
 # snakehead: mode=python
 import json
+import sys
 
 import lib
 
@@ -210,6 +212,22 @@ def refused(xs, x):
         return "refused"
     xs.pop()
     return "refused"
+
+
+def denied(f, xs):
+    """xs held a value that f's list does not take, be it there or not: CPython calls f"""
+    try:
+        f(xs)
+    except TypeError:
+        return "denied"
+    return "denied" if sys.implementation.name == "cpython" else "TAKEN"
+
+
+def fits(kind, v):
+    """v is a value of the kind"""
+    if kind == "pair":
+        return type(v) is tuple and len(v) == 2 and type(v[1]) is str
+    return type(v) in {"int": [int], "str": [str], "float": [float], "bool": [bool], "Node": [lib.Node], "maybe": [int, type(None)]}[kind]
 
 
 def through(xs):
@@ -240,7 +258,8 @@ def value(r: random.Random, kind: str) -> str:
 
 
 def other(r: random.Random, kind: str) -> str:
-    return r.choice(["None", "(1, 2)", "[1]"] + [v for k in ITEMS if k != kind and {k, kind} not in ({"int", "bool"}, {"int", "float"}, {"bool", "float"}) for v in ITEMS[k][:1]])
+    near = ({"int", "bool"}, {"int", "float"}, {"bool", "float"}, {"maybe", "int"}, {"maybe", "bool"}, {"maybe", "float"})
+    return r.choice((["None"] if kind != "maybe" else []) + ["(1, 2)", "(3,)", "b'x'"] + [v for k in ITEMS if k != kind and {k, kind} not in near for v in ITEMS[k][:1]])
 
 
 def made(r: random.Random, kind: str) -> str:
@@ -248,7 +267,7 @@ def made(r: random.Random, kind: str) -> str:
     forms = [f"[{', '.join(vs)}]", f"through([{', '.join(vs)}])", f"([{', '.join(vs)}] + [])[:]"]
     if vs:
         forms += [f"list(({', '.join(vs)},))", f"[v for v in ({', '.join(vs)},)]"]
-    if kind != "Node":
+    if kind in JSON:
         forms += [f"json.loads('{JSON[kind]}')", f"sorted(json.loads('{JSON[kind]}'))", "json.loads('[]')"]
     return r.choice(forms)
 
@@ -292,6 +311,8 @@ def one(r: random.Random, at: int) -> str:
                 holders.append((f"h{step}", m, True))
             elif how == "act":
                 what = r.randrange(ACTS)
+                if "refused" in inside and m.kept is None:    # (a list[Any] holds nothing: the list takes it, and has held it from then on)
+                    inside = f"lib.turn_{k}({x})"
                 if what in (11, 13) and ("refused" in inside or "act" in inside or "append" in inside):    # (a sort's key that appends is an error, be it refused or not; min() never ends)
                     inside = f"lib.size_{k}({x})"
                 line = f"print(tried(lambda: lib.act({x}, {what}, {value(r, k)}, lambda: {inside})), {x})"
@@ -314,13 +335,18 @@ def one(r: random.Random, at: int) -> str:
             if m.kept is not None:
                 line = f"print(refused({x}, {v}), {x})"
             else:
-                put = r.choice([f"{x}.append({v})", f"{x}.insert(0, {v})", f"{x}.extend([{value(r, k)}, {v}])", f"{x}[0:0] = [{v}]"])
+                first = r.random() < 0.5
+                put = r.choice([f"{x}.insert(0, {v})", f"{x}[0:0] = [{v}]"] if first else [f"{x}.append({v})", f"{x}.extend([{value(r, k)}, {v}])", f"{x} += [{v}]"])
                 out.append(f"    {put}\n    print({x})")
-                if r.random() < 0.7:    # ... and out again: it may be given as before
-                    line = f"{x}[:] = [v for v in {x} if type(v) is type({value(r, k)})]"
+                m.pure = False
+                if first and r.random() < 0.7:    # ... and out again, one way or another
+                    out.append("    " + r.choice([f"{x}.pop(0)", f"del {x}[0]", f"{x}[0] = {value(r, k)}", f"{x}[0:1] = []", f"{x}.clear()", f"{x}.remove({x}[0])", f"del {x}[:1]",
+                                                  f"{x}[:] = [v for v in {x} if fits('{k}', v)]", f"{x}.reverse()\n    {x}.pop()", f"{x}[0], {x}[-1] = {value(r, k)}, {value(r, k)}"]))
+                if r.random() < 0.35 and not any(h[1] is m for h in holders):    # a new list of what it has: that may be given
+                    line = f"{x} = [v for v in {x} if fits('{k}', v)]"
+                    m.pure = True
                 else:
-                    m.pure = False
-                    line = f"print(len({x}), {x}[-1:])"
+                    line = f"print(denied(lib.size_{k}, {x}), denied(lib.Keep_{k}, {x}), len({x}), {x})"
         else:
             v = value(r, k)
             line = r.choice([f"{x}.append({v})", f"{x} += [{v}]", f"{x}.extend([{v}, {v}])", f"{x}.extend(v for v in [{v}])", f"{x}.insert(1, {v})", f"tried(lambda: {x}.pop())",
@@ -328,7 +354,7 @@ def one(r: random.Random, at: int) -> str:
                              f"del {x}[2:]", f"print(tried(lambda: {x}.__setitem__(0, {v})), {x})", f"print(tried(lambda: {x}[-1]), {x}[::-1], {x} + [{v}])", f"print({x} * 2, bool({x}), str({x}))",
                              f"for v in {x}:\n        if len({x}) < 6:\n            {x}.append(v)", f"print(next(iter({x}), None), list(zip({x}, {x})), tuple({x}))", f"{x}.clear()", f"{x} *= 2",
                              *([f"{x}.sort()", f"{x}.sort(reverse=True)", f"print(sorted({x}), min({x}, default=None), {v} in {x}, {x}.count({v}))", f"print(tried(lambda: {x}.remove({v})), {x})"]
-                               if m.pure and k != "Node" else [])])
+                               if m.pure and k not in ("Node", "maybe") else [])])
         out.append("    " + line)
     for m in lists:
         out.append(f"    print({m.name})")

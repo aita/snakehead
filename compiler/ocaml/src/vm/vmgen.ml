@@ -736,16 +736,18 @@ let rec type_index loc (t : ty) : int =
    where one has something typed inside or is a typed list, which dynamic code holds by its type; else any Any *)
 (* ... of what typed code reads out of an Any: a value of a Protocol by its members, as a parameter's *)
 and read_type loc (t : ty) =
-  let rec has t = match base_ty t with TClass c -> is_protocol c | TIter _ | TGen _ -> !signatures | TOptional e | TList e | TTupleOf e -> has e | TTuple ts -> List.exists has ts | _ -> false in
+  let rec has t = match base_ty t with TClass c -> is_protocol c | TIter _ | TGen _ -> !signatures | TOptional e -> has e | TList e | TTupleOf e -> inside e | TTuple ts -> List.exists inside ts | _ -> false
+  (* (an item of a union's type: the list may take no other value) *)
+  and inside t = has t || (match base_ty t with TUnion _ -> union_ok t | _ -> false) in
   let rec go t =
-    if not (has t) then type_index loc t
+    if not (inside t) then type_index loc t
     else match base_ty t with
       | TOptional e -> let i = go e in intern !img.types (Printf.sprintf "o%d" i) (fun () -> DOpt i)
       | TList e -> let i = go e in intern !img.types (Printf.sprintf "l%d" i) (fun () -> DList (i, 0))
       | TTupleOf e -> let i = go e in intern !img.types (Printf.sprintf "T%d" i) (fun () -> DTupleOf i)
       | TTuple ts -> let is = List.map go ts in intern !img.types ("t" ^ String.concat "," (List.map string_of_int is)) (fun () -> DTuple is)
       | t -> !param_type_ref loc t in
-  go t
+  if has t then go t else type_index loc t
 
 and any_of loc (ts : ty list) =
   let rec flat t = match t with
@@ -787,6 +789,7 @@ let member_kind loc (m : ty) =
 let rec param_type loc (t : ty) =
   let steps y = base_ty y <> TAny && Hashtbl.length Semantic.Types.dynamic_mods > 0 in
   let special t = match base_ty t with TUnion _ -> true | TClass c -> is_protocol c | TIter y | TGen (y, _, _) -> steps y | _ -> false in
+  let rec deep t = special t || match base_ty t with TList e | TTupleOf e | TOptional e -> deep e | TTuple ts -> List.exists deep ts | _ -> false in
   let rec flat t = match t with
     | TUnion us -> List.concat_map flat us
     | TOptional u -> flat u @ [ TNone ]
@@ -826,10 +829,13 @@ let rec param_type loc (t : ty) =
         name :: (if is_property m then 1 lsl 31 else List.length ps + 1) :: ret :: ps) c.methods in
     let ms = fields @ methods in
     intern !img.types (Printf.sprintf "P%d:%s" n (String.concat "," (List.map string_of_int ms))) (fun () -> DProtocol (n, ms))
-  | TOptional e when special e -> let i = param_type loc e in intern !img.types (Printf.sprintf "o%d" i) (fun () -> DOpt i)
+  | TOptional e when deep e -> let i = param_type loc e in intern !img.types (Printf.sprintf "o%d" i) (fun () -> DOpt i)
   (* (a generator says what it yields, which has to be what typed code takes its values for) *)
   | TIter y | TGen (y, _, _) when steps y -> let i = type_index loc y in intern !img.types (Printf.sprintf "g%d" i) (fun () -> DSteps i)
-  | TTupleOf e when special e -> let i = param_type loc e in intern !img.types (Printf.sprintf "T%d" i) (fun () -> DTupleOf i)
+  (* (in a list or a tuple as well: the list is one of both, and dynamic code may put into it only what the hint says) *)
+  | TTupleOf e when deep e -> let i = param_type loc e in intern !img.types (Printf.sprintf "T%d" i) (fun () -> DTupleOf i)
+  | TList e when deep e -> let i = param_type loc e in intern !img.types (Printf.sprintf "l%d" i) (fun () -> DList (i, 0))
+  | TTuple ts when List.exists deep ts -> let is = List.map (param_type loc) ts in intern !img.types ("t" ^ String.concat "," (List.map string_of_int is)) (fun () -> DTuple is)
   | _ -> type_index loc t
 let () = param_type_ref := param_type
 

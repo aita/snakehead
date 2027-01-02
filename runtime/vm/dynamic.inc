@@ -536,6 +536,213 @@ bool just_item(const Object* o, Word x)
     }
     }
 }
+// -- what a list of dynamic code held (kinds.hpp) --
+using snakehead::dyn::Kinds;
+std::uint32_t basic_kind(Word x)
+{
+    switch (any_kind(x)) {
+    case A_NONE: return Kinds::None;
+    case A_BOOL: return Kinds::Bool;
+    case A_INT: return Kinds::Int;
+    case A_FLOAT: return Kinds::Float;
+    case A_OBJ: break;
+    }
+    return x.p->type == &StrObject::gc_type ? Kinds::Str : is_list_object(x.p) || foreign_list(x) ? Kinds::List : is_dict_object(x.p) || foreign_dict(x) ? Kinds::Dict
+        : is_set_object(x.p) && !is_frozenset_object(x.p) ? Kinds::Set : 0;
+}
+// (an object's, which is neither of those nor a tuple)
+const Descriptor* kind_type(Word x)
+{
+    const VClass* const c = script_class(x);
+    return c != nullptr ? c->descp : snakehead::dyn::type_of_value(to_any(x));
+}
+const Kinds* kinds_with_word(const Kinds* k, Word x, std::uint32_t deep = 0)
+{
+    if (const std::uint32_t basic = basic_kind(x); basic != 0)
+        return snakehead::dyn::kinds_with(k, basic);
+    if (!is_tuple_object(x.p))
+        return snakehead::dyn::kinds_with(k, 0, kind_type(x));
+    const auto n = static_cast<std::uint32_t>(tuple_size(x.p));
+    if (n > Kinds::most_items || deep == Kinds::most_deep)
+        return snakehead::dyn::kinds_with_whole_tuples(k);
+    const Kinds* places[Kinds::most_items];
+    for (std::uint32_t i = 0; i < n; i++)
+        places[i] = kinds_with_word(snakehead::dyn::kinds_at(k, n, i), fields_of(x.p)[i], deep + 1);
+    return snakehead::dyn::kinds_with_tuple(k, n, places);
+}
+bool kinds_know(const Kinds* k, Word x, std::uint32_t deep = 0)
+{
+    if (const std::uint32_t basic = basic_kind(x); basic != 0)
+        return (k->basics & basic) != 0;
+    if (!is_tuple_object(x.p))
+        return k->n != 0 && k->has_type(kind_type(x));
+    const auto n = static_cast<std::uint32_t>(tuple_size(x.p));
+    if (n > Kinds::most_items || deep == Kinds::most_deep)
+        return (k->lengths & Kinds::whole_tuples) != 0;
+    if ((k->lengths >> n & 1) == 0)
+        return false;
+    for (std::uint32_t i = 0; i < n; i++)
+        if (!kinds_know(k->places_of(n)[i], fields_of(x.p)[i], deep + 1))
+            return false;
+    return true;
+}
+const Kinds* kinds_of_type(const Kinds* k, const Image* im, std::uint32_t t);
+const Kinds* left_of(const Object* o)
+{
+    if (is_typed_ref(o)) {   // (one that typed code made: what it may have in it, if it has anything)
+        const RefPart& r = ref_part(o);
+        return r.soft ? r.left : ref_size(o) == 0 ? nullptr : kinds_of_type(nullptr, r.im, r.im->types[r.t].a);
+    }
+    return is_any_list(o) ? static_cast<const ListObject<Word>*>(o)->items.left() : nullptr;
+}
+// Whether each of them is a value of type t
+bool type_fits(const Descriptor* of, const Image* im, std::uint32_t t);
+bool tuples_fit(const Kinds* k, std::uint32_t n, const Image* im, std::uint32_t t);   // (n: more than most_items: those of which nothing is known)
+std::uint32_t basics_of(const Image* im, std::uint32_t t)
+{
+    const TypeDesc& d = im->types[t];
+    switch (d.tag) {
+    case T_INT: return Kinds::Int;
+    case T_FLOAT: return Kinds::Float | (snakehead::dyn::int_goes_as_float ? Kinds::Int : 0);
+    case T_BOOL: return Kinds::Bool;
+    case T_STR: return Kinds::Str;
+    case T_NONE: return Kinds::None;
+    case T_LIST: return Kinds::List;
+    case T_DICT: return Kinds::Dict;
+    case T_TUPLE: case T_TUPOF: case T_CLASS: case T_ENUM: case T_TYPE: return 0;
+    case T_OPT: return Kinds::None | basics_of(im, d.a);
+    case T_ANY:
+        if (d.any_value() && d.items.empty())
+            return ~std::uint32_t{0};
+        if (d.a != 0)
+            return d.a == 5 ? Kinds::Dict : 0;
+        [[fallthrough]];
+    case T_UNION: {
+        std::uint32_t all = d.tag == T_ANY ? ~std::uint32_t{0} : 0;
+        for (const std::uint32_t m : d.items)
+            all |= basics_of(im, m);
+        return all;
+    }
+    default: return ~std::uint32_t{0};
+    }
+}
+bool type_fits(const Descriptor* of, const Image* im, std::uint32_t t)
+{
+    const TypeDesc& d = im->types[t];
+    switch (d.tag) {
+    case T_INT: return snakehead::dyn::subclass_of(of, &snakehead::int_type);   // (an IntEnum's member)
+    case T_STR: return snakehead::dyn::subclass_of(of, &StrObject::descriptor);
+    case T_FLOAT: case T_BOOL: case T_NONE: case T_LIST: case T_DICT: return false;
+    case T_TUPLE: case T_TUPOF: return of->tuple_items != nullptr || snakehead::dyn::subclass_of(of, &snakehead::tuple_type);
+    case T_CLASS: return snakehead::dyn::subclass_of(of, im->classrefs[d.a].desc);
+    case T_OPT: return type_fits(of, im, d.a);
+    case T_UNION: return std::any_of(d.items.begin(), d.items.end(), [&](std::uint32_t m) { return type_fits(of, im, m); });
+    default: return true;
+    }
+}
+bool kinds_fit(const Kinds* k, const Image* im, std::uint32_t t)
+{
+    if (k == nullptr)
+        return true;
+    if ((k->basics & ~basics_of(im, t)) != 0)
+        return false;
+    for (std::uint32_t i = 0; i < k->n; i++)
+        if (!type_fits(k->types[i], im, t))
+            return false;
+    for (std::uint32_t n = 0; n <= Kinds::most_items; n++)
+        if ((k->lengths >> n & 1) != 0 && !tuples_fit(k, n, im, t))
+            return false;
+    return (k->lengths & Kinds::whole_tuples) == 0 || tuples_fit(k, Kinds::most_items + 1, im, t);
+}
+bool tuples_fit(const Kinds* k, std::uint32_t n, const Image* im, std::uint32_t t)
+{
+    const TypeDesc& d = im->types[t];
+    const bool known = n <= Kinds::most_items;
+    switch (d.tag) {
+    case T_INT: case T_FLOAT: case T_BOOL: case T_STR: case T_NONE: case T_LIST: case T_DICT: case T_CLASS: return false;
+    case T_TUPOF:
+        for (std::uint32_t i = 0; known && i < n; i++)
+            if (!kinds_fit(k->places_of(n)[i], im, d.a))
+                return false;
+        return true;
+    case T_TUPLE:
+        if (known && n != d.items.size())
+            return false;
+        for (std::uint32_t i = 0; known && i < n; i++)
+            if (!kinds_fit(k->places_of(n)[i], im, d.items[i]))
+                return false;
+        return true;
+    case T_OPT: return tuples_fit(k, n, im, d.a);
+    case T_UNION: return std::any_of(d.items.begin(), d.items.end(), [&](std::uint32_t m) { return tuples_fit(k, n, im, m); });
+    default: return true;
+    }
+}
+// ... with every kind that a value of type t may be of: what typed code may have put into a list of them that it changes
+const Kinds* kinds_of_type(const Kinds* k, const Image* im, std::uint32_t t)
+{
+    const TypeDesc& d = im->types[t];
+    switch (d.tag) {
+    case T_CLASS: return snakehead::dyn::kinds_with(k, 0, im->classrefs[d.a].desc);
+    case T_TUPOF: return snakehead::dyn::kinds_with_whole_tuples(k);
+    case T_TUPLE: {
+        const auto n = static_cast<std::uint32_t>(d.items.size());
+        if (n > Kinds::most_items)
+            return snakehead::dyn::kinds_with_whole_tuples(k);
+        const Kinds* places[Kinds::most_items];
+        for (std::uint32_t i = 0; i < n; i++)
+            places[i] = kinds_of_type(snakehead::dyn::kinds_at(k, n, i), im, d.items[i]);
+        return snakehead::dyn::kinds_with_tuple(k, n, places);
+    }
+    case T_OPT: return kinds_of_type(snakehead::dyn::kinds_with(k, Kinds::None), im, d.a);
+    case T_UNION:
+        for (const std::uint32_t m : d.items)
+            k = kinds_of_type(k, im, m);
+        return k;
+    default: {
+        const std::uint32_t basics = d.tag == T_FLOAT ? Kinds::Float : basics_of(im, t);
+        return basics == ~std::uint32_t{0} || basics == 0 ? k : snakehead::dyn::kinds_with(k, basics);
+    }
+    }
+}
+// Items i to i + n of the typed list o, by what an Any has for it, go out of it by dynamic code: their kinds are known from then on. (Ints, floats, bools
+// and strs: that of all at the first time that one goes)
+void note_out(Object* o, std::int64_t i, std::int64_t n)
+{
+    RefPart& r = ref_part(o);
+    if (!r.soft || n <= 0)
+        return;
+    const std::uint32_t basic = r.plain == Ints ? Kinds::Int : r.plain == Floats ? Kinds::Float : r.plain == Bools ? Kinds::Bool : r.plain == Strs ? Kinds::Str : 0;
+    if (basic != 0) {
+        r.left = snakehead::dyn::kinds_with(r.left, basic);
+        return;
+    }
+    const std::int64_t all = ref_size(o);
+    for (const std::int64_t end = std::min(i + n, all); i < end; i++)
+        if (const Word x = typed_ref_item(o, i); r.left == nullptr || !kinds_know(r.left, x))
+            r.left = kinds_with_word(r.left, x);
+}
+bool held_others = false;   // dyn_to refused a list for what it held
+
+// Whether two reads of an item of a typed list gave the same one: a large int, a tuple and a list are in a box made for each
+bool same_read(Word x, Word y)
+{
+    if (x.u == y.u)
+        return true;
+    if (any_kind(x) != any_kind(y) || any_kind(x) == A_BOOL || any_kind(x) == A_NONE)
+        return false;
+    if (any_kind(x) == A_INT)
+        return any_Int(x) == any_Int(y);
+    if (any_kind(x) == A_FLOAT || x.p->type != y.p->type)
+        return false;
+    if (is_typed_ref(x.p))
+        return ref_part(x.p).of == ref_part(y.p).of;
+    if (!is_tuple_object(x.p) || tuple_size(x.p) != tuple_size(y.p))
+        return false;
+    for (std::int64_t i = 0; i < tuple_size(x.p); i++)
+        if (!same_read(fields_of(x.p)[i], fields_of(y.p)[i]))
+            return false;
+    return true;
+}
 // A typed list that no typed code holds (RefPart::loose) as a list of Anys from now on: the same object, for all that have it
 void loosen(Object* o)
 {
@@ -545,7 +752,7 @@ void loosen(Object* o)
         items.append(typed_ref_item(o, i));
     RefPart& r = ref_part(o);
     r.back = true;
-    list_at<Word>(r.of).come_back(items);
+    list_at<Word>(r.of).come_back(items, r.left);
 }
 // x as an item of the typed list o, or the TypeError. (o may be a list of Anys after it, and x is its item: put_item)
 Word item_for(Object* o, Word x)
@@ -584,6 +791,8 @@ void put_item(Word v, std::int64_t i, Word x)
             return;
         v.p = current(v.p);
         if (is_typed_ref(v.p)) {
+            if (i >= 0)
+                note_out(v.p, i, 1);
             return by_ref(v.p, [&](auto l) {
                 using T = std::remove_cvref_t<decltype(l.pop())>;
                 i < 0 ? l.append(from_w<T>(x)) : l.set(Int(i), from_w<T>(x));
@@ -591,6 +800,16 @@ void put_item(Word v, std::int64_t i, Word x)
         }
     }
     return i < 0 ? list_at<Word>(v.p).append(x) : list_at<Word>(v.p).set(Int(i), x);
+}
+void note_part(Object* o, snakehead::Bound lo, snakehead::Bound hi, Int step)
+{
+    if (!ref_part(o).soft || ref_part(o).of == nullptr || step.value() == 0)
+        return;
+    const auto r = snakehead::slice_range(lo, hi, step, ref_size(o));
+    if (r.step == 1 || ref_part(o).plain != Other)
+        return note_out(o, std::min(r.start, r.start + (r.count - 1) * r.step), ref_part(o).plain == Objects && r.step != 1 ? ref_size(o) : r.count);
+    for (std::int64_t k = 0; k < r.count; k++)
+        note_out(o, r.start + k * r.step, 1);
 }
 // xs (Anys) in place of a slice of the typed list v
 void splice_typed(Word v, snakehead::Bound lo, snakehead::Bound hi, Int step, const list<Word>& xs)
@@ -613,6 +832,7 @@ void splice_typed(Word v, snakehead::Bound lo, snakehead::Bound hi, Int step, co
         if (raised())
             return;
     }
+    note_part(v.p, lo, hi, step);
     by_ref(v.p, [&](auto l) {
         using T = std::remove_cvref_t<decltype(l.pop())>;
         list<T> now;
@@ -627,6 +847,7 @@ void erase_typed(Word v, snakehead::Bound lo, snakehead::Bound hi, Int step)
         return list_at<Word>(v.p).erase_slice(lo, hi, step);
     if (!snakehead::dyn::changing_typed(ref_part(v.p).of))
         return;
+    note_part(v.p, lo, hi, step);
     by_ref(v.p, [&](auto l) { l.erase_slice(lo, hi, step); });
 }
 // A change of a whole typed list, by f of a list of Anys with its items, which go back into it
@@ -663,10 +884,13 @@ Object* take_list(Object* o, Object* made, const Image* im, std::uint32_t t, Giv
 {
     return visit_own_list(made, [&](auto l) -> Object* {
         using T = std::remove_cvref_t<decltype(l.pop())>;
-        constexpr bool same = std::is_same_v<T, Int> || std::is_same_v<T, double> || std::is_same_v<T, bool> || std::is_same_v<T, Object*>;
+        constexpr bool same = std::is_same_v<T, Word> || std::is_same_v<T, Int> || std::is_same_v<T, double> || std::is_same_v<T, bool> || std::is_same_v<T, Object*>;
         Object* const f = reference_to(same ? o : made, im, t);
         RefPart& r = ref_part(f);
         r.soft = r.loose = true;
+        r.left = left_of(o);
+        if (how == Given::Back)
+            r.left = kinds_of_type(r.left, im, im->types[t].a);
         hold_ref(f, how);
         if constexpr (same) {
             const list<Word> to = list_at<Word>(o);
@@ -712,6 +936,15 @@ const GcType went_words = [] {
 namespace snakehead::dyn {
 using WordsGone = Went<snakehead::vm::Word>;
 // (of one that stood for a list that is one of Anys again: that list's)
+bool WordsGone::known(const Kinds* k, const Word& x) noexcept { return k != nullptr && snakehead::vm::kinds_know(k, x); }
+bool WordsGone::same_kind(const Word& a, const Word& b) noexcept
+{
+    using snakehead::vm::any_kind;
+    const auto k = any_kind(a);
+    return k == any_kind(b) && (k != snakehead::vm::A_OBJ || (a.p->type == b.p->type && !snakehead::vm::is_tuple_object(a.p)));
+}
+const Kinds* WordsGone::with(const Kinds* k, const Word& x) { return snakehead::vm::kinds_with_word(k, x); }
+void WordsGone::take_left(const Object*, const Kinds*) {}   // (take_list did)
 #define SNAKEHEAD_VM_CURRENT(l, ...) \
     if (Object* const now_ = snakehead::vm::current(const_cast<Object*>(l)); now_ != l) { \
         const list<Word> again = snakehead::vm::list_at<Word>(now_); \
@@ -774,11 +1007,9 @@ bool WordsGone::exchange(const Object* l, const list<Word>& was, const list<Word
     const std::int64_t n = snakehead::vm::ref_size(l);
     if (n != was.size().value())
         return false;
-    for (std::int64_t i = 0; i < n; i++) {   // (a number in a box of its own is the same by its value)
-        const Word x = snakehead::vm::typed_ref_item(const_cast<Object*>(l), i), y = was[Int(i)];
-        if (x.u != y.u && !(snakehead::vm::any_kind(x) == snakehead::vm::any_kind(y) && snakehead::vm::any_kind(x) != snakehead::vm::A_OBJ))
+    for (std::int64_t i = 0; i < n; i++)
+        if (!snakehead::vm::same_read(snakehead::vm::typed_ref_item(const_cast<Object*>(l), i), was[Int(i)]))
             return false;
-    }
     return snakehead::vm::splice_typed(snakehead::vm::wp(l), nullptr, nullptr, Int(1), now), true;
 }
 }  // namespace snakehead::dyn
@@ -2501,7 +2732,7 @@ const snakehead::gc::Type* list_storage(const Image* im, std::uint32_t elem)
     case T_INT: case T_ENUM: return &ListObject<Int>::gc_type;
     case T_FLOAT: return &ListObject<double>::gc_type;
     case T_BOOL: return &ListObject<bool>::gc_type;
-    case T_ANY: return &ListObject<Word>::gc_type;
+    case T_ANY: case T_UNION: return &ListObject<Word>::gc_type;
     case T_GEN: case T_FUNC: return nullptr;
     default: return &ListObject<Object*>::gc_type;   // (a tuple's: each converted, a copy)
     }
@@ -2773,6 +3004,7 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
         if (k != A_OBJ || !is_list_object(w.p))
             return false;
         const snakehead::gc::Type* want = list_storage(im, d.a);
+        const Kinds* const left = left_of(w.p);
         if (is_field_list(w)) {   // the list itself, or a list of its own
             if (im->types[d.a].any_value() && im->types[d.a].items.empty()) {   // (a list[Any]: the same list)
                 *out = wp(only_read && !is_gone(w.p) ? any_list_of(w.p) : shared_words(w.p));
@@ -2789,10 +3021,14 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
             else
                 *out = w = wp(any_list_of(w.p));
         }
-        if (plain_type(w.p) == want || (want == &ListObject<Word>::gc_type && is_any_list(w.p)))
+        if (im->types[d.a].tag != T_UNION && (plain_type(w.p) == want || (want == &ListObject<Word>::gc_type && is_any_list(w.p))))
             return true;
         if (want == nullptr)
             return false;
+        if (!kinds_fit(left, im, d.a)) {
+            held_others = true;
+            return false;
+        }
         // a list of other storage (a list[Any] where a list[int] is expected): a copy, each
         // element converted
         const ListKind kind = im->types[d.a].tag == T_INT ? K_I : im->types[d.a].tag == T_FLOAT ? K_F
@@ -2802,7 +3038,8 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
         const std::int64_t n = list_size(src);
         for (std::int64_t i = 0; i < n; i++) {
             Word x;
-            if (!dyn_to(list_get(src, i), im, d.a, &x, member))
+            const Word from = list_get(src, i);
+            if ((im->types[d.a].tag == T_INT && any_kind(from) == A_BOOL) || !dyn_to(from, im, d.a, &x, member))   // (a bool is no int here)
                 return false;
             list_append(l, x);
         }
@@ -2936,6 +3173,8 @@ Word lend_word(Word w, const Image* im, std::uint32_t t, Word out, Given how)
         const TypeTag e = im->types[d.a].tag;
         if (is_field_list(w)) {
             if (ref_part(w.p).of == out.p) {   // (typed code holds it from now on)
+                if (RefPart& r = ref_part(w.p); how == Given::Back && r.soft)
+                    r.left = kinds_of_type(r.left, r.im, r.im->types[r.t].a);
                 hold_ref(w.p, how);
                 if (how != Given::Hold)
                     (void)snakehead::dyn::changing_typed(out.p);
@@ -3049,12 +3288,15 @@ Word dyn_convert(Word w, const Image* im, std::uint32_t t, const char* where, Gi
         how = Given::Read;
     only_read = how == Given::Read;
     refused_inside = how == Given::Refuse;
+    held_others = false;
     const bool fits = dyn_to(w, im, t, &out);
     only_read = refused_inside = false;
     if (!fits) {
         if (raised())
             return Word();
         const std::string expected = type_text(im, t);
+        if (held_others && any_kind(w) == A_OBJ && is_list_object(w.p))
+            return snakehead::dyn::held_others(expected.c_str()), Word();
         if (im->types[t].tag == T_DICT && any_kind(w) == A_OBJ && w.p != nullptr && is_a_dict(w.p) && im->types[im->types[t].b].tag != T_ANY)
             return throw_refused<TypeError>("a dict of dynamic code given as a " + expected + " is not supported in the VM yet (a program compiled to C++ has it): give the variable that hint"), Word();
 #if SNAKEHEAD_VM_LOADING
@@ -6207,6 +6449,8 @@ SNAKEHEAD_VM_HOT bool typed_ref_pop(Object* o, Word* out)
         const list<T> l = list_at<T>(own);
         if (l.size() == 0)
             return false;
+        if (l.size().value() == 1 || ref_part(o).plain == Objects)
+            note_out(o, l.size().value() - 1, 1);
         const T x = l.pop();
         if constexpr (std::is_same_v<T, Int>)
             *out = box_int(x);

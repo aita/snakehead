@@ -39,6 +39,7 @@
 #include "snakehead/gc/ref.hpp"
 #include "snakehead/core/bigint.hpp"   // the core's (int.hpp)
 #include "snakehead/core/hash.hpp"   // (builtins.hpp)
+#include "snakehead/kinds.hpp"
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)
 #include "snakehead/gc/shared.hpp"
 #endif
@@ -2578,6 +2579,15 @@ public:
         empty_words();
         write_word(gone_word(), static_cast<std::size_t>(reinterpret_cast<std::uintptr_t>(to)) >> 1 | ~(SIZE_MAX >> 1));
     }
+    // While it is not gone, that word, or the first of those that a typed list has, says what kinds of values went out of it (dyn::Kinds)
+    SNAKEHEAD_INLINE const dyn::Kinds* left() const requires(Goes || aside)
+    {
+        return gone() ? nullptr : reinterpret_cast<const dyn::Kinds*>(static_cast<std::uintptr_t>(load_word(const_cast<HeapVec*>(this)->left_word())));
+    }
+    void set_left(const dyn::Kinds* k) requires(Goes || aside) { write_word(left_word(), static_cast<std::size_t>(reinterpret_cast<std::uintptr_t>(k))); }
+    // (aside) The word itself, and 0 in its place while an operation is done on the items as they are
+    std::size_t lift() requires(aside) { return std::exchange(this->aside_, 0); }
+    void put_back(std::size_t w) requires(aside) { this->aside_ = w; }
     void come_back() requires(Goes || aside)
     {
         write_word(gone_word(), 0);
@@ -2659,6 +2669,13 @@ private:
 #else
         w = v;
 #endif
+    }
+    std::size_t& left_word() requires(Goes || aside)
+    {
+        if constexpr (Goes)
+            return this->typed_size_;
+        else
+            return this->aside_;
     }
     std::size_t& gone_word() requires(Goes || aside)
     {
