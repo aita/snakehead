@@ -21,7 +21,6 @@
 #include <cstring>
 #include <optional>
 #include <string>
-#include <thread>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -1934,6 +1933,13 @@ Goes_in all_taken_by(const Any& a, const FieldList* f, const list<Any>& xs)
             return t;
     return f->kind->fits == nullptr ? (refuse_field_list("a change"), Goes_in::no) : changing_typed(f->of) ? Goes_in::yes : Goes_in::no;
 }
+// (another thread is in a step of a few instructions)
+void wait_a_little([[maybe_unused]] int tries)
+{
+#if defined(SNAKEHEAD_THREADS)
+    detail::read_again_after(std::min(tries + 1, 12));
+#endif
+}
 class ChangingTyped {
 public:
     explicit ChangingTyped(FieldList* f) : f_(detail::shared_now(f) ? f : nullptr)
@@ -1973,8 +1979,7 @@ bool on_typed(const Any& a, Ask ask, Op op)
             continue;
         if (const ChangingTyped now(f); now.in())
             return op(f), true;
-        if (tries > 16)
-            std::this_thread::yield();
+        wait_a_little(tries);
     }
 }
 bool typed_append(const Any& a, const Any& x)
@@ -10553,18 +10558,6 @@ FieldList* typed_behind(const Any& a)
 }
 }  // namespace snakehead
 namespace snakehead::dyn {
-// A list of Anys' header while its items are a typed list's: the one element left in its block says which
-const GcType went_type = [] {
-    GcType t = ListObject<Any>::gc_type;
-    t.id = detail::went_type_id;
-    t.trace = [](snakehead::gc::Object* g, Tracer& tr) noexcept {
-        const auto& items = static_cast<const ListObject<Any>*>(static_cast<Object*>(g))->items;
-        trace(tr, items.left());
-        items.trace_buffer(tr);
-    };
-    t.trace_range = nullptr;
-    return t;
-}();
 namespace {
 ListObject<Any>* last_of_anys(const Any& a)
 {
@@ -10584,6 +10577,7 @@ ListObject<Any>* last_of_anys(const Any& a)
     }
 }
 }  // namespace
+void set_went_ops();   // (below)
 list<Any> own_items(const Any& a)
 {
     ListObject<Any>* const l = last_of_anys(a);
@@ -10593,6 +10587,7 @@ list<Any> shared_list(const Any& a)
 {
     if (ListObject<Any>* const l = last_of_anys(a); l != nullptr)
         return list<Any>::of_object(l);
+    set_went_ops();
     const list<Any> out;
     (void)out.go(list<Any>(), a);
     return out;
@@ -10605,18 +10600,34 @@ bool loosen(const Any& a)
     std::uint32_t was = 0;
     while (!f->state.compare_exchange_weak(was, FieldList::leaving, std::memory_order_acquire, std::memory_order_relaxed)) {
         if ((was & FieldList::leaving) != 0) {   // (another thread does it)
-            while (f->next_word().load(std::memory_order_acquire) == nullptr)
-                std::this_thread::yield();
+            for (int tries = 0; f->next_word().load(std::memory_order_acquire) == nullptr; tries++)
+                wait_a_little(tries);
             return true;
         }
         if (was >= FieldList::hold_one)   // (typed code holds it)
             return false;
         was = 0;   // (changes under way: short ones)
     }
-    f->plain = FieldList::Other;
+    if (!detail::shared_now(f))
+        f->plain = FieldList::Other;
     const list<Any> items = field_list_items(Any::of_object(&FieldList::descriptor, f));
+    if (ListObject<Any>* const l = last_of_anys(a); l != nullptr && !detail::shared_now(l)) {   // (nobody else looks: the list that it was, in place)
+        snakehead::gc::before_move(l);
+        l->items.come_back();
+        snakehead::gc::replace_type(l->type, &ListObject<Any>::gc_type);
+        list<Any>::of_object(l).extend(items);
+        f->next = stored(f, static_cast<Object*>(l));
+        return true;
+    }
     f->next_word().store(stored(f, static_cast<Object*>(items.object())), std::memory_order_release);
     return true;
+}
+// An operation of dynamic code on the typed list f that a is now. One that no typed code holds is a list of Anys again once as many of them
+// came as it has items: a loop over it is as fast as of any list then, and the conversion cost no more than they did
+void touch(const Any& a, FieldList* f)
+{
+    if (f->loose() && !detail::shared_now(f) && ++f->touched > f->kind->size(f->of)) [[unlikely]]
+        (void)loosen(a);
 }
 bool held(const Any& a, Given how)
 {
@@ -10633,7 +10644,8 @@ bool held(const Any& a, Given how)
             return true;
     } while (!f->state.compare_exchange_weak(was, how == Given::Hold || how == Given::Back ? was + FieldList::hold_one : was | FieldList::kept, std::memory_order_acq_rel,
                                              std::memory_order_relaxed));
-    f->plain = FieldList::Other;
+    if (!detail::shared_now(f))   // (of a shared one nobody asks: plain_is)
+        f->plain = FieldList::Other, f->touched = 0;
     return true;
 }
 void release(const Any& a, const Object* typed)
@@ -10646,12 +10658,13 @@ void release(const Any& a, const Object* typed)
         if ((was & FieldList::kept) != 0 || was < FieldList::hold_one)
             return;
     while (!f->state.compare_exchange_weak(was, was - FieldList::hold_one, std::memory_order_acq_rel, std::memory_order_relaxed));
-    if (was < 2 * FieldList::hold_one)
+    if (was < 2 * FieldList::hold_one && !detail::shared_now(f))
         f->plain = f->items_are;
 }
 constinit thread_local bool again_ = false;
 void become_typed(const Any& a, Object* made, const ListKind* kind, const char* text, Given how)
 {
+    set_went_ops();
     ListObject<Any>* const l = last_of_anys(a);
     FieldList* const f = make<FieldList>();
     f->of = stored_new(f, made);
@@ -10703,9 +10716,10 @@ Object* typed_table_in(const Any& x)
     const TypedTable* const t = is_dict(x) || is_set(x) ? typed_of(x) : nullptr;
     return t != nullptr ? t->of : nullptr;
 }
+namespace {
 // (each again where the list is one of Anys by then)
-std::int64_t Went<Any>::size(const Object* l) { return seq_size(Any::of_object(list_desc(), const_cast<Object*>(l))); }
-bool Went<Any>::item(const Object* l, std::int64_t at, Any& out)
+std::int64_t went_size(const Object* l) { return seq_size(Any::of_object(list_desc(), const_cast<Object*>(l))); }
+bool went_item(const Object* l, std::int64_t at, Any& out)
 {
     const Any a = Any::of_object(list_desc(), const_cast<Object*>(l));
     const FieldList* const f = typed_now(a);
@@ -10715,16 +10729,16 @@ bool Went<Any>::item(const Object* l, std::int64_t at, Any& out)
         at += static_cast<std::int64_t>(f->kind->size(f->of));
     return at >= 0 && f->kind->read(f->of, static_cast<std::size_t>(at), out);
 }
-void Went<Any>::copy(const Object* l, const list<Any>& out)
+void went_copy(const Object* l, const list<Any>& out)
 {
     out.extend(list_of(Any::of_object(list_desc(), const_cast<Object*>(l))));
 }
-void Went<Any>::append(const Object* l, const Any& x)
+void went_append(const Object* l, const Any& x)
 {
     if (const Any a = Any::of_object(list_desc(), const_cast<Object*>(l)); !typed_append(a, x))
         own_items(a).append(x);
 }
-bool Went<Any>::put(const Object* l, std::int64_t at, const Any& x)
+bool went_put(const Object* l, std::int64_t at, const Any& x)
 {
     const Any a = Any::of_object(list_desc(), const_cast<Object*>(l));
     const std::int64_t n = seq_size(a), i = at < 0 ? at + n : at;
@@ -10732,7 +10746,7 @@ bool Went<Any>::put(const Object* l, std::int64_t at, const Any& x)
         return false;
     return typed_store(a, i, x) || own_items(a).store_element(i, x);
 }
-bool Went<Any>::take(const Object* l, std::int64_t at, Any* out)
+bool went_take(const Object* l, std::int64_t at, Any* out)
 {
     const Any a = Any::of_object(list_desc(), const_cast<Object*>(l));
     bool there = false;
@@ -10741,17 +10755,17 @@ bool Went<Any>::take(const Object* l, std::int64_t at, Any* out)
     Any was;
     return own_items(a).take_at(at, out != nullptr ? *out : was);
 }
-bool Went<Any>::splice(const Object* l, const Bound& lo, const Bound& hi, Int step, const list<Any>& xs, std::int64_t* given, std::int64_t* wanted)
+bool went_splice(const Object* l, const Bound& lo, const Bound& hi, Int step, const list<Any>& xs, std::int64_t* given, std::int64_t* wanted)
 {
     const Any a = Any::of_object(list_desc(), const_cast<Object*>(l));
     return typed_splice(a, lo, hi, step, xs) || own_items(a).replace_slice(lo, hi, step, xs, given, wanted);
 }
-void Went<Any>::erase(const Object* l, const Bound& lo, const Bound& hi, Int step)
+void went_erase(const Object* l, const Bound& lo, const Bound& hi, Int step)
 {
     if (const Any a = Any::of_object(list_desc(), const_cast<Object*>(l)); !typed_erase(a, lo, hi, step))
         own_items(a).erase_stepped(lo, hi, step);
 }
-bool Went<Any>::exchange(const Object* l, const list<Any>& was, const list<Any>& now)
+bool went_exchange(const Object* l, const list<Any>& was, const list<Any>& now)
 {
     const Any a = Any::of_object(list_desc(), const_cast<Object*>(l));
     bool same = true;
@@ -10759,6 +10773,9 @@ bool Went<Any>::exchange(const Object* l, const list<Any>& was, const list<Any>&
         return same;
     return own_items(a).replace_slice_if([&](const auto& xs) { return static_cast<std::int64_t>(xs.size()) == was.size().value() && just_same_items(was, xs.begin()); }, nullptr, nullptr, 1, now);
 }
+constexpr WentOps ops_of_went{&went_size, &went_item, &went_copy, &went_append, &went_put, &went_take, &went_splice, &went_erase, &went_exchange};
+}  // namespace
+void set_went_ops() { went_ops.store(&ops_of_went, std::memory_order_release); }
 Any typed_list_of(Any x, Int items)
 {
     if (!is_own_list(x) || is_lent(x.object()))
@@ -11238,8 +11255,12 @@ Loop loop_other(Any v)
     if ((is_own_list(v) && !is_lent(v.object_unchecked())) || is_plain_tuple(v)) {
         l.of_ = Loop::Of::sequence;
     } else if (FieldList* const f = typed_now(v); f != nullptr) {
-        l.of_ = Loop::Of::typed;
-        v = Any::of_object(&FieldList::descriptor, f);
+        if (f->loose() && v.type() == list_desc() && !detail::shared_now(f) && loosen(v)) {   // (the loop costs more than that)
+            l.of_ = Loop::Of::sequence;
+        } else {
+            l.of_ = Loop::Of::typed;
+            v = Any::of_object(&FieldList::descriptor, f);
+        }
     } else if (SetObj* const s = is_set(v) ? set_write(v) : nullptr; s != nullptr && set_len(s) != 0) {
         // (one of dynamic code's own; an empty one's size is asked at each step, as typed code may take it: TableIter)
         l.of_ = Loop::Of::set;
@@ -12586,7 +12607,10 @@ Any callmethod_of(const Site& s, Any o, std::initializer_list<Any> args)
     }
     if (args.size() == 1) {   // (the two that loops call most, of types whose methods are the runtime's)
         if (o.type() == list_desc() && s.hash == name_hash("append") && std::string_view(s.name, s.size) == "append") {
-            if (!has_gone(o.object_unchecked()) || !typed_append(o, *args.begin())) [[likely]]
+            FieldList* const f = typed_now(o);
+            if (f != nullptr)
+                touch(o, f);
+            if (f == nullptr || !typed_append(o, *args.begin())) [[likely]]
                 own_items(o).append(*args.begin());
             settle();
             return Any();
@@ -12851,7 +12875,8 @@ Any getitem_rest(Any a, Any key)
             i += n;
         if (i >= 0 && i < n) [[likely]]
             return items[static_cast<std::size_t>(i)];
-    } else if (const FieldList* const f = is_index(key) ? typed_now(a) : nullptr; f != nullptr) {
+    } else if (FieldList* const f = is_index(key) ? typed_now(a) : nullptr; f != nullptr) {
+        touch(a, f);   // (f has what it had)
         const std::int64_t i = key.int_value().value(), n = i < 0 ? static_cast<std::int64_t>(f->kind->size(f->of)) : 0;
         if (Any x; i + n >= 0 && f->kind->read(f->of, static_cast<std::size_t>(i + n), x)) [[likely]]
             return x;
@@ -12934,7 +12959,8 @@ void setitem_rest(Any a, Any key, Any v)
         }
         return (void)run(Op::SetItem, "", {a, key, v});
     }
-    if (const FieldList* const f = is_index(key) ? typed_now(a) : nullptr; f != nullptr) {
+    if (FieldList* const f = is_index(key) ? typed_now(a) : nullptr; f != nullptr) {
+        touch(a, f);
         const std::int64_t k = key.int_value().value(), n = static_cast<std::int64_t>(f->kind->size(f->of)), i = k < 0 ? k + n : k;
         if (i >= 0 && i < n && typed_store(a, i, v)) [[likely]]
             return;

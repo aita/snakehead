@@ -76,6 +76,20 @@ let rec flat (x : expr) = match (x.e, x.ty) with
   | _, (TList t | TOptional (TList t)) -> not (holds_list t)
   | _ -> false
 
+(* Whether a value of type [t] may be a part of one of type [whole]: d.get(k) of a dict[str, list[int]], t[0] of a tuple with a list in it *)
+let part_of (t : ty) (whole : ty) =
+  let rec parts (t : ty) = match t with
+    | TList t | TTupleOf t | TIter t | TGen (t, _, _) | TDict (_, t) -> with_members t
+    | TTuple ts -> List.concat_map with_members ts
+    | TDictView (_, k, v) -> with_members k @ with_members v
+    | TOptional t | TMaybe t -> parts t
+    | TUnion ts -> List.concat_map parts ts
+    | _ -> []
+  and with_members t = (t :: (match t with TOptional u | TMaybe u -> [ u ] | TUnion us -> us | _ -> [])) @ parts t in
+  let wanted = match t with TOptional u | TMaybe u -> [ u ] | TUnion us -> us | t -> [ t ] in
+  let all = parts whole in
+  List.exists (fun u -> holds_list u && List.exists (equal_ty u) all) wanted
+
 (* What a list may come from: a local, by its id, as the function was given it; a local as it is bound in the
    function; the conversion of an Any of dynamic code *)
 type source = Var of int | Bound of int | Made of expr
@@ -91,7 +105,9 @@ let rec roots (e : expr) : source list =
     | Index (x, _) -> roots x
     | Call (Builtin { bk = Dyn spec; _ }, xs, _) when only_reads spec -> List.concat_map (fun x -> if flat x then [] else roots x) xs
     (* (a slice, sorted(): a new list, of the same lists; an iterator reads the list itself) *)
-    | Call (Builtin _, xs, _) -> if lazy_view e.ty || of_lists e.ty then List.concat_map roots xs else []
+    | Call (Builtin _, xs, _) ->
+      if lazy_view e.ty || of_lists e.ty then List.concat_map roots xs
+      else List.concat_map roots (List.filter (fun (x : expr) -> part_of e.ty x.ty) xs)
     | ListLit xs | TupleLit xs -> List.concat_map roots xs
     | Arith (_, a, b) -> if of_lists e.ty then roots a @ roots b else []
     | _ -> List.concat_map roots (Escape.gives_back e)

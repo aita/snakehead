@@ -208,19 +208,36 @@ bool check_change(const Object* list);
 extern const GcType went_type;
 template <class T>
 struct Went;
+struct WentOps {
+    std::int64_t (*size)(const Object* l);
+    bool (*item)(const Object* l, std::int64_t at, Any& out);    // (from the end, if negative) false: outside
+    void (*copy)(const Object* l, const list<Any>& out);          // all of them, as they are at one moment, into an empty list
+    // (a value that the typed list does not take: the TypeError, or the list is one of Anys again where no typed code holds it)
+    void (*append)(const Object* l, const Any& x);
+    bool (*put)(const Object* l, std::int64_t at, const Any& x);
+    bool (*take)(const Object* l, std::int64_t at, Any* out);     // (out: null where it is only taken out) false: outside
+    bool (*splice)(const Object* l, const Bound& lo, const Bound& hi, Int step, const list<Any>& xs, std::int64_t* given, std::int64_t* wanted);
+    void (*erase)(const Object* l, const Bound& lo, const Bound& hi, Int step);
+    bool (*exchange)(const Object* l, const list<Any>& was, const list<Any>& now);   // false: it is not as it `was`
+};
+// (dynamic.cpp's, which sets them before it makes such a list: a program without dynamic code has none of it)
+extern std::atomic<const WentOps*> went_ops;
 template <>
 struct Went<Any> {
     static const GcType* type() { return &went_type; }
-    static std::int64_t size(const Object* l);
-    static bool item(const Object* l, std::int64_t at, Any& out);    // (from the end, if negative) false: outside
-    static void copy(const Object* l, const list<Any>& out);          // all of them, as they are at one moment, into an empty list
-    // (a value that the typed list does not take: the TypeError, or the list is one of Anys again where no typed code holds it)
-    static void append(const Object* l, const Any& x);
-    static bool put(const Object* l, std::int64_t at, const Any& x);
-    static bool take(const Object* l, std::int64_t at, Any* out);     // (out: null where it is only taken out) false: outside
-    static bool splice(const Object* l, const Bound& lo, const Bound& hi, Int step, const list<Any>& xs, std::int64_t* given, std::int64_t* wanted);
-    static void erase(const Object* l, const Bound& lo, const Bound& hi, Int step);
-    static bool exchange(const Object* l, const list<Any>& was, const list<Any>& now);   // false: it is not as it `was`
+    static const WentOps& ops() { return *went_ops.load(std::memory_order_acquire); }
+    static std::int64_t size(const Object* l) { return ops().size(l); }
+    static bool item(const Object* l, std::int64_t at, Any& out) { return ops().item(l, at, out); }
+    static void copy(const Object* l, const list<Any>& out) { ops().copy(l, out); }
+    static void append(const Object* l, const Any& x) { ops().append(l, x); }
+    static bool put(const Object* l, std::int64_t at, const Any& x) { return ops().put(l, at, x); }
+    static bool take(const Object* l, std::int64_t at, Any* out) { return ops().take(l, at, out); }
+    static bool splice(const Object* l, const Bound& lo, const Bound& hi, Int step, const list<Any>& xs, std::int64_t* given, std::int64_t* wanted)
+    {
+        return ops().splice(l, lo, hi, step, xs, given, wanted);
+    }
+    static void erase(const Object* l, const Bound& lo, const Bound& hi, Int step) { ops().erase(l, lo, hi, step); }
+    static bool exchange(const Object* l, const list<Any>& was, const list<Any>& now) { return ops().exchange(l, was, now); }
 };
 // (acquire: where its items are is written before)
 template <class T>

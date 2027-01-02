@@ -416,48 +416,27 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   In the VM a list in a tuple that a typed field holds as a union (`self.g: tuple[list[int], int] | int`) refuses it too:
   `b.g[0].append(9)` in dynamic code is a `TypeError` (`'append' of a 'list' is not supported in dynamic code yet`), where
   CPython appends. Reading it shows what the list has now. On the C++ path reading such a field is already the `TypeError`.
-- A list made by dynamic code and given where a hint says `list[int]` (an argument, a field, an item of a
-  `list[list[int]]`) cannot become a list of ints in place: typed code has a new one. By what typed code does with it:
-  - it only reads it: no difference;
-  - a function changes it and does not keep it (`sort_it(xs)`): its changes are in the caller's list when the call
-    ends, also by an exception;
-  - it keeps it (`Stack(xs)`, a generator's argument): a later change of `xs` by dynamic code is a `TypeError`, where
-    CPython changes both. Reading `xs` stays allowed;
-  - it changes it, and the list could be seen meanwhile or is not what it was: a `TypeError` where it is given. So where
-    the function keeps it too or may run dynamic code, where dynamic code calls it by a name of any type, where the same
-    list is given twice, where its items are lists, and where an int in it became a float of a `list[float]`.
-
-  Not in the dynamic code of a program that loads modules, where the hint of a list that such a module may have counts as none ([no hints](no-hints.md#hints-in-dynamic-code)): there this is so where typed modules are given such a list.
-
-  Each error says what to do: give the variable the hint (`xs: list[int] = ...`), or give typed code `list(xs)`.
-  These refuse programs that no difference would have shown in: the compiler does not know that nobody looks at `xs` again.
-  Without an error: a change that typed code makes in a later call to a list it kept (`s = Stack(xs)`, then `s.push(1)`:
-  `xs` does not have the 1), and one that it makes to a list a dynamic function returned, if that function's module holds
-  the list too.
-  A change that dynamic code makes to typed code's new list (`s.items.append(1)`, or the list a typed function gave
-  back) is a `TypeError` as one of `xs` is, whatever has the list in it, and so is `xs is s.items`, which CPython
-  answers with `True`. The error may come where the loop with the change begins, before its first turn. A list written where typed
-  code is given it (`s.items = [1]`, `s.rows.append([2])`, `f([3])`) is nobody else's, and there is no error; one with a
-  name first is (`t = [1]`, `s.items = t`), though `t` is not used again.
-  `s.items = [0] * x` counts as written there too: where `x` is an object whose own `__rmul__` gives back a list that it
-  holds, a later change of `s.items` does not reach that list, without an error.
-- **A dict of python mode given to a function of snakehead mode that changes it is a `TypeError` where a list in it would be a copy.** The function's hint gives the
-  items' type (`x: dict[str, list[int]]`, or `list[float]`, `list[str]`), and the list is not known as one of that type when the program is built: it comes from `json.loads()`, or has
-  ints where the hint says `float` (`{"a": [1]}` for a `dict[str, list[float]]`):
-
-  ```python
-  def app(x: dict[str, list[int]]) -> None:   # snakehead mode
-      x["a"].append(9)
-
-  d = json.loads('{"a": [1]}')    # python mode
-  app(d)    # TypeError: typed code changes this list, which it takes as list[int]: it would change a copy
-  ```
-
-  So are a function that only adds a key (`x["b"] = [3]`) and one that puts a changed list back (`x["a"] = xs`); one that only reads the dict is not. What works: the hint
-  `dict[str, Any]` in the function, with `xs = x["a"]` and `if isinstance(xs, list): xs.append(9)`.
-
-  Two forms are left in which the change is lost without an error, to be mended in 0.5.1: a dict that an object of typed code keeps and changes in a later call, on the VM
-  (`h = Holds(d)`, then a method's `self.d["a"].append(9)`); and a list in a tuple in the dict (`x["a"][0].append(9)` of a `dict[str, tuple[list[int], int]]`), on the VM and compiled.
+- **A list made by dynamic code and given where a hint says `list[int]` is one list for both**, as in CPython, where each of its items is
+  just an int: a change that one side makes, the other sees ([design/list-item-types.md](design/list-item-types.md)). What differs is which values go in:
+  - while typed code has the list, a value of another type is a `TypeError` where it is put in. CPython stores it;
+  - a function that does not keep the list (`sort_it(xs)`) has it until it returns or raises. Then the list takes any value again. So the
+    error comes only where a callback or another thread puts such a value in meanwhile;
+  - one that keeps it (`Stack(xs)`, a generator's or an `async` function's argument, a C++ host's function) has it for good: `xs.append("a")` is a `TypeError`
+    from then on. Give typed code `list(xs)` where the list is to take other values;
+  - a list that holds another value is a `TypeError` where it is given to a function that changes or keeps it, and no value is converted in it: an int for a
+    `list[float]`, a bool for a `list[int]`, a member of an `IntEnum`. Write `[1.0, 2.0]`, or give `[float(x) for x in xs]`. A function that only
+    reads takes such a list, and has the values converted, in a copy;
+  - a function that only reads has a copy of a list that no typed code held before. Nothing tells the two apart but another thread that
+    changes the list while the function runs: the function does not see that;
+  - a list written where it is given (`f([1, 2])`, `s.items = [1]`) is made with the hint's type: ints for a `list[float]` become floats;
+  - a list that the compiler finds to hold values of several types, all of which it knows (`xs = [1]`, and `xs.append("a")` somewhere), is a typed
+    list from the start, of those types: given as a `list[int]` it is a `TypeError`, whatever it holds at that moment;
+  - a typed function that takes a `list[Any]` has the same list too, and a value that it puts in is a `TypeError` in the same cases;
+  - `id(xs)` may be another number after the list was given. `is` answers as in CPython.
+- **A list in a dict of python mode** given to a function of snakehead mode that changes or keeps the dict (`x: dict[str, list[int]]`) is one list for both
+  in the same way, for good. Where such a function only reads the dict, it has a copy. On the VM one form is left in which a change is lost without an error, to be mended in
+  0.5.1: a list that dynamic code puts into the dict after typed code took that, and that typed code then changes (`h = Holds(d)`, `d["c"] = [1]`, then a method's
+  `self.d["c"].append(9)`). There, a dict with tuples in it that hold lists (`dict[str, tuple[list[int], int]]`) is a `TypeError`.
 - A method that an object was given itself (`a.get = f`) is called by `a.get(x)` where the class of `a` is not known (an `Any`).
   A call whose object's class is known, `self.get(x)` in a method of the class among them, calls the class's method (a
   subclass's method, but no function that an object or a subclass's `__init__` put there): give the function a name of its own.

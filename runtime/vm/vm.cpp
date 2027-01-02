@@ -792,6 +792,7 @@ struct RefPart {
     bool lent = false;    // ... from now on, as typed code may have `of` any time
     bool soft = false;    // dynamic code made the list: it is loose while no typed code holds it
     std::uint32_t holds = 0;   // the calls of typed code that have it until they end (hold_ref)
+    std::uint32_t touched = 0;   // the operations of dynamic code on it since none has it (touch_ref)
 };
 struct FieldListW final : ListObject<Word> {
     static const GcType gc_type;

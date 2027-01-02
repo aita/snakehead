@@ -213,6 +213,26 @@ struct ListKind {
 // reads and changes that one, and storing a value of another type is a TypeError. `is`, id() and
 // copy.deepcopy tell it by `of`.
 // (Its own items stay empty: what takes a whole list has a copy of them, dynamic.cpp's list_of.)
+#if defined(SNAKEHEAD_THREADS)
+using Counted = std::atomic<std::uint32_t>;
+#else   // (a machine may have no such instruction)
+class Counted {
+public:
+    constexpr explicit Counted(std::uint32_t n) : n_(n) {}
+    std::uint32_t load(std::memory_order) const { return n_; }
+    void store(std::uint32_t n, std::memory_order) { n_ = n; }
+    void fetch_sub(std::uint32_t n, std::memory_order) { n_ -= n; }
+    bool compare_exchange_weak(std::uint32_t& was, std::uint32_t now, std::memory_order, std::memory_order)
+    {
+        if (n_ != was)
+            return was = n_, false;
+        return n_ = now, true;
+    }
+
+private:
+    std::uint32_t n_;
+};
+#endif
 struct FieldList final : ListObject<Any> {
     static const GcType gc_type;
     static const Descriptor descriptor;
@@ -225,10 +245,11 @@ struct FieldList final : ListObject<Any> {
     // Who has `of`: how many operations of dynamic code are changing it (one each), how many calls of typed code it is given to (hold_one
     // each), and whether typed code keeps it. While neither of the last two is there, a value of another type makes it a list of Anys.
     static constexpr std::uint32_t change_one = 1, hold_one = 1u << 10, kept = 1u << 30, leaving = 1u << 31;
-    std::atomic<std::uint32_t> state{kept};
+    Counted state{kept};
     enum Plain : std::uint8_t { Other, Ints, Floats, Strs };
     Plain plain = Other;   // ... while no typed code holds it, what its items are: no mark is on such a list (plain_list)
     Plain items_are = Other;   // ... and at any time
+    std::uint32_t touched = 0;   // the operations of dynamic code on it since no typed code holds it (dynamic.cpp, touch)
     bool loose() const { return state.load(std::memory_order_relaxed) < hold_one; }
     std::atomic<Object*>& next_word() const { return reinterpret_cast<std::atomic<Object*>&>(const_cast<Object*&>(next)); }
     inline void trace_fields(Tracer& t) const

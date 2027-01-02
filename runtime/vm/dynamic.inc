@@ -382,6 +382,7 @@ void hold_ref(Object* o, Given how)
     else
         r.soft = false;
     r.loose = false;
+    r.touched = 0;
 }
 void release_ref(Object* o)
 {
@@ -6144,8 +6145,22 @@ inline bool index_in(Object* of, Word key, std::int64_t* at)
     *at = i;
     return i >= 0 && i < n;
 }
+// An operation of dynamic code on the typed list that o refers to. A list of Anys that no typed code holds is one again once as many of them
+// came as it has items: a loop over it is as fast as of any list then, and the conversion cost no more than they did. (True: it is one now)
+inline bool touch_ref(Object* o)
+{
+    if (!is_gone(o))
+        return false;
+    RefPart& r = ref_part(o);
+    if (!r.loose || ++r.touched <= ref_size(o)) [[likely]]
+        return false;
+    loosen(o);
+    return true;
+}
 SNAKEHEAD_VM_HOT bool typed_ref_get(Object* o, Word key, Word* out)
 {
+    if (touch_ref(o)) [[unlikely]]
+        return false;
     Object* const own = plain_ref(o);
     std::int64_t i;
     if (own == nullptr)
@@ -6159,6 +6174,8 @@ SNAKEHEAD_VM_HOT bool typed_ref_get(Object* o, Word key, Word* out)
 }
 SNAKEHEAD_VM_HOT bool typed_ref_set(Object* o, Word key, Word v)
 {
+    if (touch_ref(o)) [[unlikely]]
+        return false;
     Object* const own = plain_ref(o);
     std::int64_t i;
     if (own == nullptr)
@@ -6172,6 +6189,8 @@ SNAKEHEAD_VM_HOT bool typed_ref_set(Object* o, Word key, Word v)
 }
 SNAKEHEAD_VM_HOT bool typed_ref_append(Object* o, Word v)
 {
+    if (touch_ref(o)) [[unlikely]]
+        return false;
     Object* const own = plain_ref(o);
     if (own == nullptr)
         return false;
@@ -7924,6 +7943,8 @@ Word new_dyniter(Word src, DynIterKind kind, std::int64_t index)
 // over it
 Word dyn_iter(Word v, bool stepped)
 {
+    if (is_field_list(v) && is_gone(v.p) && ref_part(v.p).loose)   // (the loop costs more than that: touch_ref)
+        loosen(v.p);
     SNAKEHEAD_VM_DEFER(foreign(v), iter_foreign(v))
     if (is_dyniter(v))
         return v;

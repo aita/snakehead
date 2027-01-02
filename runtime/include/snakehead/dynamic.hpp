@@ -953,7 +953,7 @@ inline constexpr ListKind list_kind = kind_of_list<OrNone, T>();
 template <class T>
 inline constexpr FieldList::Plain plain_of = std::is_same_v<T, Int> ? FieldList::Ints : std::is_same_v<T, double> ? FieldList::Floats : std::is_same_v<T, str> ? FieldList::Strs : FieldList::Other;
 template <class T>
-SNAKEHEAD_INLINE bool plain_is(const FieldList* f) { return f->plain == plain_of<T> && !snakehead::detail::shared_now(f->of); }
+SNAKEHEAD_INLINE bool plain_is(const FieldList* f) { return !snakehead::detail::shared_now(f->of) && f->plain == plain_of<T>; }
 template <class T>
 SNAKEHEAD_INLINE ListObject<T>& plain_items(const FieldList* f) { return *static_cast<ListObject<T>*>(f->of); }
 template <class T>
@@ -1516,6 +1516,7 @@ struct HandedItems {
 };
 // Typed code holds the typed list that a has, from now on (Keep) or until release(a) (Hold, Back). False: it is a list of Anys by now
 bool held(const Any& a, Given how);
+void touch(const Any& a, FieldList* f);   // (an operation of dynamic code on the typed list f that a is now)
 void release(const Any& a, const Object* typed);
 list<Any> own_items(const Any& a);   // (the list of Anys that a is, itself or by what it was)
 // The list a of dynamic code, each of whose items is just that of the typed list `made`, is that one from now on, for all that have it, and

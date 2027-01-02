@@ -134,6 +134,8 @@ private:
             if constexpr (atomic_operations)
                 if (detail::shared_now(xs.object())) [[unlikely]]
                     return add(xs);
+            if (xs.went()) [[unlikely]]   // (its items are a typed list's: no block of Anys)
+                return add(xs);
             data_ = xs.slots();
             n_ = static_cast<std::size_t>(xs.size().value());
         } else {
