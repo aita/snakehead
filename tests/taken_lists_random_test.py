@@ -48,9 +48,109 @@ class KeepAny:
     def put(self, x: Any) -> None:
         self.items.append(x)
 
+    def act(self, what: int, x: Any, f: Callable[[], Any]) -> Any:
+        return act(self.items, what, x, f)
+
 
 def log(xs: list[Any]) -> int:
     return len(xs)
+
+
+def text(v: Any) -> str:
+    if isinstance(v, bool):
+        return "yes" if v else "no"
+    if isinstance(v, int):
+        return str(v)
+    if isinstance(v, str):
+        return v
+    if isinstance(v, float):
+        return str(v)
+    return "other"
+
+
+def act(xs: list[Any], what: int, x: Any, f: Callable[[], Any]) -> Any:
+    """An operation of typed code on a list of any values, which other typed code may have as a list of one type; f may give it to such"""
+    if what == 0:
+        return xs.pop()
+    if what == 1:
+        xs.insert(1, x)
+    elif what == 2:
+        xs.reverse()
+    elif what == 3:
+        return xs[1:], xs[::-1], xs[:-1]
+    elif what == 4:
+        xs[1:2] = [x, x]
+    elif what == 5:
+        del xs[0]
+    elif what == 6:
+        xs.extend([x])
+        xs += xs[:1]
+    elif what == 7:
+        xs.append(xs[0])
+        xs.append(xs.pop(0))
+    elif what == 8:
+        a, *rest = xs
+        return a, rest, [*xs, x, *xs]
+    elif what == 9:
+        xs[len(xs):] = xs
+        xs[:0] = [x]
+    elif what == 10:
+        texts: list[Any] = [text(v) for v in xs]
+        return texts
+    elif what == 11:
+        xs.sort(key=lambda v: (f(), len(text(v)))[1])
+    elif what == 12:
+        return sorted(xs, key=lambda v: (f(), text(v))[1], reverse=True)
+    elif what == 13:
+        return min(xs, key=lambda v: (f(), text(v))[1]), max(xs, key=lambda v: text(v))
+    elif what == 14:
+        out: list[Any] = []
+        for v in xs:
+            out.append(v)
+            if len(out) == 1:
+                f()
+        return out
+    elif what == 15:
+        xs[0] = x
+        f()
+        xs[-1] = x
+        return xs[0], xs[len(xs) - 1]
+    elif what == 16:
+        ys = xs.copy()
+        f()
+        return ys is xs, xs * 2, xs + ys, tuple(xs), list(xs)
+    elif what == 17:
+        f()
+        xs.append(x)
+        f()
+        return len(xs), bool(xs), not xs
+    elif what == 18:
+        xs.clear()
+    elif what == 19:
+        both: list[Any] = [(i, v) for i, v in enumerate(xs)]
+        both.extend([(v, w) for v, w in zip(xs, xs[1:])])
+        back: list[Any] = [v for v in reversed(xs)]
+        return both, back
+    elif what == 20:
+        del xs[1:]
+    elif what == 21:
+        xs *= 2
+    elif what == 22:
+        n = 0
+        while n < len(xs):
+            if n == 1:
+                f()
+            n += 1
+        return n, xs[n - 1]
+    elif what == 23:
+        d = {"a": xs}
+        t = (xs, 1)
+        f()
+        inside: list[Any] = [xs, xs]
+        return d["a"] is xs, t[0] is xs, inside
+    elif what == 24:
+        return any(v is None for v in xs), all(v is not None for v in xs), sum(1 for v in xs if v is not None)
+    return None
 
 ''' + "".join(f'''
 class Keep_{t}:
@@ -123,6 +223,9 @@ def call(f, *args):
 '''
 
 
+ACTS = 25    # (what lib.act has)
+
+
 class Model:
     """A list of the program, as far as the generator follows it: what may be in it, and whether typed code keeps it as one type."""
 
@@ -167,8 +270,9 @@ def one(r: random.Random, at: int) -> str:
         x, k = m.name, m.kind
         line = ""
         if r.random() < 0.45 and m.pure:    # given to typed code
-            how = r.choice(["size", "turn", "put", "each", "put_and_call", "keep", "keep any", "log", "by a value"])
-            inside = r.choice([f"{x}.append({value(r, k)})", f"refused({x}, {other(r, k)})", f"len({x})"])
+            how = r.choice(["size", "turn", "put", "each", "put_and_call", "keep", "keep any", "log", "by a value", "act", "act", "act"])
+            inside = r.choice([f"lib.turn_{k}({x})", f"lib.size_{k}({x})", f"lib.log({x})", f"{x}.append({value(r, k)})", f"refused({x}, {other(r, k)})", f"len({x})",
+                               f"(lib.act({x}, {r.choice([1, 2, 6, 15, 17])}, {value(r, k)}, lambda: None), refused({x}, {other(r, k)}))[0]"])
             if how == "size":
                 line = f"print(lib.size_{k}({x}), {x})"
             elif how == "turn":
@@ -186,6 +290,11 @@ def one(r: random.Random, at: int) -> str:
             elif how == "keep any":
                 line = f"h{step} = lib.KeepAny({x})"
                 holders.append((f"h{step}", m, True))
+            elif how == "act":
+                what = r.randrange(ACTS)
+                if what in (11, 13) and ("refused" in inside or "act" in inside or "append" in inside):    # (a sort's key that appends is an error, be it refused or not; min() never ends)
+                    inside = f"lib.size_{k}({x})"
+                line = f"print(tried(lambda: lib.act({x}, {what}, {value(r, k)}, lambda: {inside})), {x})"
             elif how == "log":
                 line = f"print(lib.log({x}))"
             else:
@@ -193,7 +302,11 @@ def one(r: random.Random, at: int) -> str:
         elif holders and r.random() < 0.3:
             h, m, any_ = r.choice(holders)
             x, k = m.name, m.kind
-            line = f"print({h}.put({value(r, k)}), {h}.items, {x}, {h}.items is {x})" if not any_ else f"print({h}.put({value(r, k)}), {h}.size(), {x})"
+            line = (f"print({h}.put({value(r, k)}), {h}.items, {x}, {h}.items is {x}, id({h}.items) == id({x}))" if not any_
+                    else f"print({h}.put({value(r, k)}), {h}.size(), {x}, {h}.items is {x})")
+            if any_ and r.random() < 0.6:
+                f = r.choice([f"lib.size_{k}({x})", f"lib.turn_{k}({x})", f"len({x})"] if m.pure else [f"len({x})"])
+                line = f"print(tried(lambda: {h}.act({r.randrange(ACTS)}, {value(r, k)}, lambda: {f})), {x})"
             if not any_ and m.kept is None:
                 continue
         elif r.random() < 0.25:    # a value of another type

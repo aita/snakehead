@@ -170,7 +170,15 @@ let request_closure : (A.loc -> func -> string) ref = ref (fun _ _ -> assert fal
 (* the generator an iterator built-in (iter(), reversed(), map(), zip(), enumerate(), filter())
    is: its operation, its arguments' types and what it yields; its link *)
 let request_iter : (A.loc -> string -> ty list -> bool list -> ty -> string) ref = ref (fun _ _ _ _ _ -> assert false)
-let native name = intern !img.natives name (fun () -> name)
+(* The natives that go by the type of the list object that they are given (vm.cpp, visit_list), where that is not always what the code has it as: each
+   call of one says what it is first (list_words, which sets [words_told]) *)
+let goes_by_type name =
+  List.exists (fun p -> String.starts_with ~prefix:p name) [ "list."; "sorted"; "min_"; "max_"; "sum_"; "slice3" ]
+  && not (List.mem name [ "list.words"; "list.own"; "list.boxed_t"; "list.as_floats"; "list.fill" ])
+let words_told = ref false
+let native name =
+  if goes_by_type name then (if not !words_told then failwith ("vmgen: " ^ name ^ " is not told whether its list is one of Anys"); words_told := false);
+  intern !img.natives name (fun () -> name)
 
 (* The instructions and the natives of the image just compiled, as the header a firmware for this
    image alone is built with (vm.cpp, SNAKEHEAD_VM_USES). An array of none is no C++: "" is no name. *)
@@ -1745,6 +1753,7 @@ and into fc (x : expr) d =
                let base = temps loc fc 2 in
                abc fc "MOV" base l 0;
                into fc p (base + 1);
+               list_words fc p.ty (base + 1);
                abx fc "CALLN" base 2;
                word fc (native "list.extend"));
          fc.top <- saved) parts;
@@ -1853,6 +1862,8 @@ and list_inplace fc loc o (cur : expr) (v : expr) =
   let base = temps loc fc 2 in
   into fc cur base;
   into fc v (base + 1);
+  list_words fc cur.ty base;
+  if name = "list.extend" then list_words fc v.ty (base + 1);
   abx fc "CALLN" base 2;
   word fc (native name)
 
@@ -1919,9 +1930,11 @@ and arith fc ~fresh loc ty o (a : expr) (b : expr) d =
     let ra = expr fc a in let rb = expr fc b in
     let base = temps loc fc 2 in
     abc fc "MOV" base ra 0;
+    list_words fc a.ty base;
     abx fc "CALLN" base 1;
     word fc (native "list.copy");
     abc fc "MOV" (base + 1) rb 0;
+    list_words fc b.ty (base + 1);
     let t = temp loc fc in
     abc fc "MOV" t base 0;
     abx fc "CALLN" base 2;
@@ -1947,6 +1960,7 @@ and arith fc ~fresh loc ty o (a : expr) (b : expr) d =
     (match base_ty a.ty with
      | TList _ | TTupleOf _ -> into fc a base; into fc b (base + 1)
      | _ -> into fc a (base + 1); into fc b base);
+    list_words fc ty base;
     abx fc "CALLN" base 2;
     word fc (native "list.repeat");
     if base <> d then abc fc "MOV" d base 0
@@ -2267,16 +2281,17 @@ and index fc loc (a : expr) (i : expr) d =
    result *)
 (* the image's types of the tuples a host call's signature names (Host_glue.tuple_types), in
    the registers after its n arguments: how many *)
-(* Before a native that goes by the type of the list it is given (vm.cpp, visit_list): a list[Any] in register r may be one that typed code took, a
-   typed list for that code, and is given as one of Anys *)
+(* Before a native that goes by the type of the list it is given (vm.cpp, visit_list): a list whose items are words of Anys (a list[Any], and where the
+   types are inferred a list[int | None]) in register r may be one that typed code took, a typed list for that code, and is given as one of Anys *)
 and list_words fc (ty : ty) r =
-  match base_ty ty with
-  | TList TAny -> abx fc "CALLN" r 1; word fc (native "list.words")
-  | _ -> ()
+  (match base_ty ty with
+   | TList t when storage_kind t = 0 -> abx fc "CALLN" r 1; word fc (native "list.words")
+   | _ -> ());
+  words_told := true
 
 and lslice fc loc ty d r base =
   match base_ty ty with
-  | TList TAny ->
+  | TList e when storage_kind e = 0 ->
     let t = temp loc fc in
     abc fc "MOV" t r 0;
     list_words fc ty t;
@@ -2702,8 +2717,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   (* (the element type of a native ending in _t: its type index the last argument) *)
   let ord_elt = ref None in
   let words base name =
-    let starts p = String.starts_with ~prefix:p name in
-    if List.exists starts [ "list."; "sorted"; "min_"; "max_"; "sum_" ] && args <> [] then list_words fc (arg 0).ty base;
+    if goes_by_type name then list_words fc (arg 0).ty base;
     if name = "list.extend" then list_words fc (arg 1).ty (base + 1) in
   let native_call name =
     if not (Natives.known name) then unsupported loc "the built-in %s in the VM" name;

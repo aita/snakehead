@@ -352,9 +352,9 @@ Object* reference_to(Object* of, const Image* im, std::uint32_t t)
     r.t = t;
     const TypeDesc& d = im->types[t];
     const TypeTag e = im->types[d.a].tag;
-    const Plain p = e == T_INT ? Ints : e == T_FLOAT ? Floats : e == T_STR ? Strs : e == T_CLASS && !typed_inside(im, d.a, false) ? Objects : Other;
-    r.own = p == Ints ? &ListObject<Int>::gc_type : p == Floats ? &ListObject<double>::gc_type : &ListObject<Object*>::gc_type;
-    r.plain = items_locked ? Other : p;
+    const Plain p = e == T_INT ? Ints : e == T_FLOAT ? Floats : e == T_BOOL ? Bools : e == T_STR ? Strs : e == T_CLASS && !typed_inside(im, d.a, false) ? Objects : Other;
+    r.own = p == Ints ? &ListObject<Int>::gc_type : p == Floats ? &ListObject<double>::gc_type : p == Bools ? &ListObject<bool>::gc_type : &ListObject<Object*>::gc_type;
+    r.plain = p;
     return out;
 }
 
@@ -3394,8 +3394,9 @@ public:
     Word convert(Word w, std::uint32_t i)
     {
         const Given how = lent_to(f_, i);
+        const std::uint32_t before = f_->lends ? holds_of(w) : 0;
         const Word out = dyn_convert(w, f_->image, f_->ptypes[i] - 1, nullptr, how);
-        if ((how == Given::Hold || how == Given::Back) && !raised() && any_kind(w) == A_OBJ && w.p != nullptr && (is_list_object(w.p) || foreign_list(w)) && out.p != w.p) {
+        if ((how == Given::Hold || how == Given::Back) && !raised() && any_kind(w) == A_OBJ && w.p != nullptr && (is_list_object(w.p) || foreign_list(w)) && (out.p != w.p || holds_of(w) > before)) {
             all_.push_back(w);
             all_.push_back(out);
             kept_.append(w);
@@ -3404,6 +3405,7 @@ public:
     }
 
 private:
+    static std::uint32_t holds_of(Word w) { return any_kind(w) == A_OBJ && w.p != nullptr && is_taken(w.p) ? ref_part(w.p).holds : 0; }
     const Func* f_;
     std::vector<Word> all_;
     list<Word> kept_ = f_->lends ? list<Word>() : snakehead::unfilled<list<Word>>();   // (a root)
@@ -6123,6 +6125,8 @@ SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, Fiel
 // here: changing_typed)
 inline Object* plain_ref(Object* o)
 {
+    if (items_locked)
+        return nullptr;
     Object* const own = ref_part(o).of;
     return own->type == ref_part(o).own || is_taken(own) ? own : nullptr;
 }

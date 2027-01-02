@@ -4134,8 +4134,12 @@ Native native_named(const std::string& n)
 
 struct Vm;
 std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str);
-// Whether the items of a list whose type says t for them are Anys: what reads such a list by its type reads Anys, whatever typed code took it as
-inline bool any_items(const Image* im, std::uint32_t t) { return im->types[t].any_value() && im->types[t].items.empty(); }
+// Whether the items of a list whose type says t for them are words of Anys: what reads such a list by its type reads Anys, whatever typed code took it as
+inline bool word_items(const Image* im, std::uint32_t t)
+{
+    const TypeDesc& d = im->types[t];
+    return d.tag == T_ANY || (d.tag == T_OPT && (im->types[d.a].tag == T_INT || im->types[d.a].tag == T_FLOAT || im->types[d.a].tag == T_BOOL));
+}
 
 std::string gen_text(Object* o);
 std::string fn_text(Object* o);
@@ -4515,7 +4519,7 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
             return d.tag == T_LIST ? "[...]" : "(...)";
         std::string s = d.tag == T_LIST ? "[" : "(";
         std::int64_t n = 0;
-        list_each(any_items(im, d.a) ? as_words(w.p) : w.p, [&](Word x) {
+        list_each(word_items(im, d.a) ? as_words(w.p) : w.p, [&](Word x) {
             if (n++ > 0)
                 s += ", ";
             s += text_of(x, im, d.a, false);
@@ -4758,7 +4762,7 @@ bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct)
     case T_TUPOF: {
         if (list_size(a.p) != list_size(b.p))
             return false;
-        const bool words = any_items(im, d.a);
+        const bool words = word_items(im, d.a);
         // (an element's __eq__ may change the lengths: read again, as CPython)
         for (std::int64_t i = 0; i < list_size(a.p) && i < list_size(b.p); i++)
             if (!equal(list_get_kept(a.p, words, i), list_get_kept(b.p, words, i), im, d.a))
@@ -4908,7 +4912,7 @@ int compare3(Word a, Word b, const Image* im, std::uint32_t t)
     case T_LIST:
     case T_TUPOF: {
         const std::int64_t n = list_size(a.p), m = list_size(b.p);
-        const bool words = any_items(im, d.a);
+        const bool words = word_items(im, d.a);
         for (std::int64_t i = 0; i < n && i < m; i++) {
             const Word x = list_get_kept(a.p, words, i), y = list_get_kept(b.p, words, i);
             if (equal(x, y, im, d.a))
@@ -5721,7 +5725,7 @@ slog::Value log_typed(slog::Convert& c, Word w, const Image* im, std::uint32_t t
     case T_LIST:
     case T_TUPOF:
         return log_items(c, w.p, slog::Value::Kind::list, [&](slog::Items& items) {
-            list_each(any_items(im, d.a) ? as_words(w.p) : w.p, [&](Word x) { items.add(log_typed(c, x, im, d.a)); });
+            list_each(word_items(im, d.a) ? as_words(w.p) : w.p, [&](Word x) { items.add(log_typed(c, x, im, d.a)); });
         });
     case T_TUPLE:
         return log_items(c, w.p, slog::Value::Kind::list, [&](slog::Items& items) {
@@ -8304,7 +8308,7 @@ bool op_lin(Word* R, std::uint32_t ins, [[maybe_unused]] const std::uint32_t* at
     const std::uint32_t t = *at;
     const Word x = R[opB(ins)];
     // (an __eq__ it calls may change the list: its length read at each step)
-    const bool words = any_items(im, t);
+    const bool words = word_items(im, t);
     bool found = false;
     for (std::int64_t i = 0; !found && i < own_list_size(R[opC(ins)].p); i++) {
         found = equal(list_get_kept(R[opC(ins)].p, words, i), x, im, t);   // (the element's __eq__ first)
@@ -8381,7 +8385,7 @@ bool op_lfind(Word* R, std::uint32_t ins, [[maybe_unused]] const std::uint32_t* 
     const std::uint32_t w = *at;
     const std::uint32_t t = w & 0x3fffffffu, mode = w >> 30;
     const Word x = R[opB(ins)];
-    const bool words = any_items(im, t);
+    const bool words = word_items(im, t);
     std::int64_t found = -1, count = 0;
     for (std::int64_t i = 0; i < own_list_size(R[opC(ins)].p); i++) {
         const bool eq = equal(list_get_kept(R[opC(ins)].p, words, i), x, im, t);   // (the element's __eq__ first)
