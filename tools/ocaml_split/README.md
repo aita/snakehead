@@ -1,8 +1,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 # Taking a large module of the compiler apart
 
-`split.py` writes the files that a module of `compiler/ocaml/src` is taken apart into, by a plan: `check.plan` is
-`semantic/check.ml`'s. The text of the definitions stays as it is, so the change can be made again. Where another branch has
+`split.py` writes the files that a module of `compiler/ocaml/src` is taken apart into, by a plan (`NAME.plan`). The text of the definitions stays as it is, so the change can be made again. Where another branch has
 changed the module, no conflict is resolved by hand:
 
 1. Merge, and take the other branch's whole module: `git checkout --theirs compiler/ocaml/src/semantic/check.ml`.
@@ -18,6 +17,7 @@ in the plan. A name of the plan that is gone is an error too.
 | `file NAME`, lines, `--`, names | a file, its text until the first definition (`(* opens *)` stands for the files it uses), and the definitions in it. Each file uses only those before it |
 | `` `type t = ..` `` | among the names: a definition without one, by the 60 first characters of its text |
 | `rest NAME` | the file of all that is not named |
+| `facade` | the file of the rest includes the others, so that the module has all that it had: for one that many files use by its name |
 | `forward NAMES` | functions called through a reference that a header defines: no file waits for theirs |
 | `gone NAMES` | definitions that are not written: the headers have them |
 | `drop COMMENT` | a comment that is not written: a section's title that the file's own says |

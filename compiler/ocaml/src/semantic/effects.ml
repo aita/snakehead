@@ -854,17 +854,17 @@ let call_cannot_raise (c : callee) (xs : expr list) =
   | _ -> false
 
 (* A divisor known not to be zero (a constant). *)
-let rec nonzero (e : expr) =
+let rec nonzero_constant (e : expr) =
   match e.e with
   | Float (f, _) -> f <> 0.0
   | Int n -> n <> 0L
-  | Const { kvalue; _ } -> nonzero kvalue
+  | Const { kvalue; _ } -> nonzero_constant kvalue
   | BigInt n -> Syntax.Bigint.sign n <> 0
   (* 2**64, which is 0 where an int has 64 bits *)
   | (Neg _ | Arith _) when Types.int_folded e ->
     if !Syntax.Int_mode.bigint then (match Types.const_big e with Some n -> Syntax.Bigint.sign n <> 0 | None -> false)
     else (match Types.const_value e with Some n -> n <> 0L | None -> false)
-  | Neg x | ToFloat x | Widen x -> nonzero x
+  | Neg x | ToFloat x | Widen x -> nonzero_constant x
   | _ -> false
 
 (* A constant 2, as an exponent: what the square is for *)
@@ -877,7 +877,7 @@ let rec two (e : expr) =
   | _ -> false
 
 (* A divisor that is not zero: a constant, or a value relations prove (docs/design/relations.md) *)
-let nonzero (e : expr) = nonzero e || Relations.nonzero e
+let nonzero (e : expr) = nonzero_constant e || Relations.nonzero e
 
 (* A shift's count that is not negative, likewise *)
 let count_ok (n : expr) =

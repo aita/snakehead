@@ -2105,7 +2105,7 @@ let rec expect_placeholder (loc : A.loc) ~target (e : expr) : expr =
     | Some c when equal_ty c t -> e
     (* (`return []` and a filled one elsewhere: the empty one's type is the other's) *)
     | Some c when not (runs_on ()) && Implicit.mentions_placeholder c <> Implicit.mentions_placeholder t && same_container c t ->
-      if Implicit.mentions_placeholder c then (settle loc c t; set t) else settle loc t c;
+      if Implicit.mentions_placeholder c then (settle_part loc c t; set t) else settle_part loc t c;
       e
     | Some c -> (
       match Implicit.join c t with
@@ -2120,7 +2120,7 @@ let rec expect_placeholder (loc : A.loc) ~target (e : expr) : expr =
     match Hashtbl.find Implicit.placeholders n with
     | Implicit.PRet i -> bind ("the result of " ^ Implicit.short i.fkey) i.binding (fun t -> i.binding <- Some t)
     | Implicit.PYield i -> bind ("what " ^ Implicit.short i.fkey ^ " yields") i.yields (fun t -> i.yields <- Some t)
-    | Implicit.PPartial _ -> settle loc target e.ty; e
+    | Implicit.PPartial _ -> settle_part loc target e.ty; e
     | Implicit.PFunc _ -> (match e.ty with TVar m when m <> n -> ignore (Implicit.grouped n m) | _ -> ()); e)
   | TFunc (ps, r) when Implicit.is_placeholder e.ty -> (
     match e.ty with
@@ -2136,24 +2136,24 @@ let rec expect_placeholder (loc : A.loc) ~target (e : expr) : expr =
         | None -> { e with ty = target })
       | _ -> { e with ty = target })
     | _ -> e)
-  | _ when Implicit.mentions_placeholder target -> settle loc target e.ty; e
+  | _ when Implicit.mentions_placeholder target -> settle_part loc target e.ty; e
   | _ when Implicit.is_placeholder e.ty -> e
   (* (a container that nothing is in yet, `h = []`, given where a list[int] is expected) *)
   | _ ->
     (match target, e.ty with
-     | (TList _ | TDict _ | TSet _), (TList _ | TDict _ | TSet _) -> settle loc e.ty target
-     | TClass { origin = Some _; _ }, TClass { origin = Some _; _ } -> settle loc e.ty target
-     | TOptional (TClass { origin = Some _; _ } as t), TClass { origin = Some _; _ } -> settle loc e.ty t
-     | TOptional ((TList _ | TDict _ | TSet _) as t), (TList _ | TDict _ | TSet _) -> settle loc e.ty t
+     | (TList _ | TDict _ | TSet _), (TList _ | TDict _ | TSet _) -> settle_part loc e.ty target
+     | TClass { origin = Some _; _ }, TClass { origin = Some _; _ } -> settle_part loc e.ty target
+     | TOptional (TClass { origin = Some _; _ } as t), TClass { origin = Some _; _ } -> settle_part loc e.ty t
+     | TOptional ((TList _ | TDict _ | TSet _) as t), (TList _ | TDict _ | TSet _) -> settle_part loc e.ty t
      | TUnion ts, (TList _ | TDict _ | TSet _) -> (
        match List.filter (same_container e.ty) ts with
-       | [ t ] -> settle loc e.ty t
+       | [ t ] -> settle_part loc e.ty t
        | _ -> ())
      | _ -> ());
     e
 
 (* A partial type in [target] settled by [t] (its first use): recorded, and the run starts over. *)
-and settle loc (target : ty) (t : ty) =
+and settle_part loc (target : ty) (t : ty) =
   let rec go (p : ty) (t : ty) =
     match (p, t) with
     | TVar n, t -> (
@@ -2190,8 +2190,6 @@ and settle loc (target : ty) (t : ty) =
     | TClass { origin = Some g; targs = xs; _ }, TClass { origin = Some h; targs = ys; _ } when g == h -> List.iter2 go xs ys
     | _ -> () in
   go target t
-
-let settle_part = settle
 
 (* An int where a float is expected (mypy's numeric promotion): a float,
    and a warning, since CPython keeps the int (2 prints as 2, not 2.0). *)

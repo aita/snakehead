@@ -2447,7 +2447,7 @@ let protocol_bridges classes =
 
 (* A method a subclass overrides is virtual: same signature (the "may raise" part is checked
    with the effects). *)
-let overrides classes =
+let check_overrides classes =
   (* a method over a base's constant, or the reverse *)
   List.iter (fun ((cls : cls), _, (s : A.stmt)) ->
       match cls.base with
@@ -2602,13 +2602,14 @@ let hooks_called classes =
           error s.sloc "class %s: the __init_subclass__ of a class above it is called only where its base is written by the name of its class statement, in dynamic code" cls.cname)
       classes
 
+(* ... once the rewrites of dynamic code that overrides ask for are made: the program is loaded again with those that are not *)
 let overrides classes =
   if !Dynamic.hooks_found then raise Class_consts.Load_again;
   if not !Dynamic.found_more then hooks_called classes;
   Dynamic.found_more := false;
   (* (another method's error may be one the next load has not) *)
   protocol_bridges classes;
-  try overrides classes with Syntax.Diag.Error _ when !Dynamic.found_more -> raise Class_consts.Load_again
+  try check_overrides classes with Syntax.Diag.Error _ when !Dynamic.found_more -> raise Class_consts.Load_again
 
 (* The generic methods of a standard module's classes for dynamic code, which looks a method up by name
    when it runs (r.sample(xs, 2)): each with Any for its type parameters, under the hidden name whose

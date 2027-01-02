@@ -50,6 +50,7 @@ class Plan:
     edits: list[tuple[str, str, str]]     # definition, old text, new text
     drop: list[str]                       # comments that said what the files now say
     gone: set[str]                        # definitions that the files' headers have
+    facade: bool = False                  # the rest's file includes the others: nothing changes for who uses the module
 
 
 def read_plan(path: Path) -> Plan:
@@ -63,6 +64,8 @@ def read_plan(path: Path) -> Plan:
             plan.source = ROOT / rest
         elif word == "rest":
             plan.rest = rest
+        elif word == "facade":
+            plan.facade = True
         elif word == "forward":
             plan.forward |= set(rest.split())
         elif word == "drop":
@@ -219,11 +222,14 @@ def main() -> None:
         for d in defs:   # (the types and the like that its text names)
             if d.makes and order[d.home] < order[f.name] and re.search(rf"\b({'|'.join(d.makes)})\b", text):
                 used[f.name].add(d.home)
-        opens = "".join(f"open {n[0].upper()}{n[1:]}\n" for n in order if n in used[f.name] and n != f.name)
+        whole = plan.facade and f.name == plan.rest
+        opens = "".join(f"{'include' if whole else 'open'} {n[0].upper()}{n[1:]}\n" for n in order if (whole or n in used[f.name]) and n != f.name)
         header = "\n".join(f.header).replace("(* opens *)\n", opens)
         out = plan.source.parent / f"{f.name}.ml"
         out.write_text(f"{header}\n{text}\n", encoding="utf-8")
         print(f"{text.count(chr(10)) + len(f.header):6} lines, {sum(d.home == f.name for d in defs):4} definitions: {out.relative_to(ROOT)}")
+    if plan.facade:
+        return
     # `Check.name` of what has moved, in the other files: the compiler's, and what is written of it. (Not stdlib/: its comments are in the C++)
     old = plan.source.stem[0].upper() + plan.source.stem[1:]
     def module(home: str) -> str:
