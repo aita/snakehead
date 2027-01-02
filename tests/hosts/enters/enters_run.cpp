@@ -27,6 +27,12 @@ void run()
         if (k % 20 == 0)
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
     }
+    // (as run.py: on a busy machine the worker may not have come round once yet)
+    for (bool begun = false; !begun;) {
+        if (snakehead::guarded_call([&] { begun = snk::enters::begun(world.get()); }))
+            return;
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
 #if defined(OUTSIDE)
     for (int k = 401; k <= 4000; ++k)
         snk::enters::frame(world.get(), k);

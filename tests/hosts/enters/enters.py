@@ -70,6 +70,10 @@ def frame(w: World, k: int) -> None:
             w.wrong.append("a store of the frame's is gone")
 
 
+def begun(w: World) -> bool:
+    return w.rounds > 0
+
+
 def finish(w: World) -> str:
     w.stop.set()
     THREADS.pop().join()
