@@ -870,6 +870,8 @@ and builtin st env (x : expr) (b : builtin) args k =
         | AnyGet TFloat, Dyn c -> float_given st env "real" (id "snakehead::dyn::quick_float") [ c ] (fun env v -> k (learn env c v) v)
         | AnyGet TFloat, (Num _ | Real _) -> raise No
         | _ -> convert st env t v k)
+  (* (builtin:union tests the types of the union, as [convert] does) *)
+  | DynTo (t, _), [ { e = Call (Builtin { bk = Dyn "builtin:union"; _ }, a :: _, _); _ } ] when optional_number t <> None -> eval st env a (fun env v -> convert st env t v k)
   | DynTo (t, _), [ a ] when number_type t || maybe_number t -> eval st env a (fun env v -> convert st env t v k)
   | AnyIs (TClass q), [ a ] when plain_class q -> eval st env a (fun env v -> match known env v with
       | Dyn c -> named st q; k env (Boo (dyn (Printf.sprintf "is_a<%s>" (cls_cpp q)) [ c ]))

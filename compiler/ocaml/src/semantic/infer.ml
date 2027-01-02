@@ -565,6 +565,7 @@ let apply (r : result) (u : unit_in) : A.module_ =
             { fargs with defaults = left (List.filteri (fun i _ -> i >= skip) ps) a.defaults;
                          kw_defaults = List.map2 (fun p d -> if unused p then None else d) a.kwonlyargs a.kw_defaults } in
           let returns = match (f.returns, fm.ret) with None, Some t -> Some (written u s.sloc t) | r, _ -> r in
+          if fm.tparams <> [] then Hashtbl.replace Type_args.inferred (u.cname, s.sloc) ();
           let tps = List.map (fun (n, b) -> { A.tname = n; tbound = Option.map (ann_expr s.sloc) b; tloc = s.sloc }) fm.tparams in
           (* (dynamic code's that gives None on a path past its end: there it says so) *)
           let ends = match f.returns, fm.ret, List.rev f.body with
@@ -1189,7 +1190,9 @@ let dynamic_notes : (string * A.loc * string) list ref = ref []
    reset). Of their trees Record.strip has taken the hints that are inferred again. *)
 let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : A.module_ list -> unit)
     (units : unit_in list) : result * unit_in list =
-  if not (has_gaps units) then (empty units, units)
+  (* (a program with every hint a signature has may still have a local whose type only the flow of types finds) *)
+  let flow = lazy (flow ()) in
+  if not (has_gaps units) && Lazy.force flow = ([], []) then (empty units, units)
   else begin
     Hashtbl.reset modules_of;
     List.iter (fun (u : unit_in) -> Hashtbl.replace modules_of u.cname u) units;
@@ -1218,7 +1221,7 @@ let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : 
         | None -> None) fns in
     (* ... and the hints that the flow of types gives (Flow; docs/design/flow-types.md): written before the runs as
        these are, where the slot has none of them *)
-    let flow_fns, flow_vars = flow () in
+    let flow_fns, flow_vars = Lazy.force flow in
     let qual_at (u : unit_in) (l : A.loc) =
       match List.filter (fun fi -> fi.iu.cname = u.cname && l.line >= fi.istmt.sloc.line && l.line <= fi.istmt.sloc.end_line) fns with
       | [] -> ""

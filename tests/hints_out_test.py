@@ -51,8 +51,6 @@ UNION_FIELD = "a field that is a union, read by dynamic code, is a TypeError whe
 COMPILED = {
     "cases/threads_dataclass": UNION_FIELD,
     "cases/threads_sets": "two reads of a set that other threads change between them (docs/differences.md)",
-    "cases/threads_given_optional": "an Any as a Callable[[], None] is not compiled to C++ yet",
-    "cases/threads_vars": "an Any as a Callable[[], None] is not compiled to C++ yet",
     "cases/protocol_left_out": "a method of a Protocol called by dynamic code is not compiled to C++ yet",
     "cases/protocol_generic_forms": "a Protocol below an instance of a generic one is not compiled to C++ in dynamic code yet",
     "cases/threads_top_targets": "range() past 64 bits is an OverflowError yet",

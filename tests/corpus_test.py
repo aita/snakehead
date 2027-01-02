@@ -1149,16 +1149,6 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
         "kept same (None, 'none')\n"
         "text (\"{'k': None}\", \"{'k': (None, 1)}\", True)\n",
     ),
-    "dyn_typed_none_sets": (
-        "add refused\n"
-        "update refused\n"
-        "ior refused\n"
-        "field refused\n",
-        "add 2\n"
-        "update 2\n"
-        "ior 2\n"
-        "field 1\n",
-    ),
     # two nans made apart are one item where their bits are, as in PyPy (SPEC.md 4.3 row 8a)
     "nan_tuples_by_value": (
         "[(1.0, 2), (nan, 1), (0.5, 3), (nan, 0)]\n"

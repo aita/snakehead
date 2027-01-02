@@ -687,10 +687,10 @@ Status get_status(const Object* o, const str& name, Want want, bool optional, An
     }
 }
 
-static Status class_vars_status(const Object* o, VarsPut put, void* to);
-Status vars_into(const Object* o, VarsPut put, void* to)
+static Status class_vars_status(const Object* o, VarsPut put, void* to, VarsRead read);
+Status vars_into(const Object* o, VarsPut put, void* to, VarsRead read)
 {
-    const Status s = class_vars_status(o, put, to);
+    const Status s = class_vars_status(o, put, to, read);
     if (s == Status::ok)
         if (const Any held = extras_of(o); !held.is_none())
             for (auto [k, v] : dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(held.object())).items())
@@ -702,7 +702,7 @@ Status vars_status(const Object* o, dict<str, Any>* out)
     return vars_into(o, [](void* to, const str& k, const Any& v) { static_cast<dict<str, Any>*>(to)->set(k, v); }, out);
 }
 
-static Status class_vars_status(const Object* o, VarsPut put, void* to)
+static Status class_vars_status(const Object* o, VarsPut put, void* to, VarsRead read)
 {
     const Descriptor* d = descriptor_of(o);
     const TypeTable* t = d->members;
@@ -723,6 +723,8 @@ static Status class_vars_status(const Object* o, VarsPut put, void* to)
         const Found f = deref(d, t->vars[i]);
         Any v;
         result = read_value(f.m->type, at(o, *f.m), false, &v);
+        if (result == Status::unreadable && read != nullptr && read(o, name_of(f.table, *f.m), &v))
+            result = Status::ok;
         if (result == Status::ok)
             put(to, str::of_literal(name_of(f.table, *f.m).data(), name_of(f.table, *f.m).size()), v);
         else

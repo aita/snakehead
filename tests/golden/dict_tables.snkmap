@@ -845,7 +845,7 @@ f 342 357 170 texts
 364 180 if len(sys.argv) > 1:
 365 181 if sys.argv[1] == "numbers":
 366 182 numbers(3, 1500, 700)
-368 184 texts(3, 1500, 700)
+368 184 texts(3, 900, 400)   # (each key is a text or more, all of them live at every collection of a build that collects at every step)
 370 185 return
 376 186 for seed, span in ((1, 12), (2, 90)):
 381 187 numbers(seed, 1500, span)

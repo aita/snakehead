@@ -24,6 +24,7 @@ dyn_init_calls_method
 dyn_operator
 dyn_typed_dict_reads
 dyn_typed_dict_taken
+dyn_typed_none_sets
 dyn_typed_sets
 dyn_vars_order_by_path
 dyn_zlib_bytearray
@@ -68,7 +69,6 @@ dynamic_del_name
 dynamic_early_calls
 dynamic_enum_flow
 dynamic_enum_mixed_values
-dynamic_enum_set_member
 dynamic_except_as_closures
 dynamic_except_computed
 dynamic_except_name_bound
@@ -92,6 +92,9 @@ dynamic_groupindex
 dynamic_hasattr_iterators
 dynamic_heapq_kinds
 dynamic_held_ranges
+dynamic_hints_functions
+dynamic_hints_param_flow
+dynamic_hints_params
 dynamic_hook_in_function
 dynamic_idle_methods
 dynamic_ids
@@ -104,6 +107,7 @@ dynamic_iterator_any
 dynamic_itertools_held
 dynamic_itertools_of_generators
 dynamic_library_names
+dynamic_lists_added
 dynamic_lists_by_reference
 dynamic_lists_of_classes
 dynamic_literals_looked_into
@@ -129,6 +133,16 @@ dynamic_nested_class_names
 dynamic_nested_generators
 dynamic_next_genexp
 dynamic_none
+dynamic_none_classes
+dynamic_none_hints
+dynamic_none_kinds
+dynamic_none_params
+dynamic_none_places
+dynamic_none_returned
+dynamic_none_set
+dynamic_none_used
+dynamic_none_uses
+dynamic_none_written
 dynamic_not_iterable
 dynamic_number_unions_quick
 dynamic_object_dict_kinds
@@ -159,6 +173,7 @@ dynamic_recursive_of_two_types
 dynamic_redirect_output
 dynamic_replaced_methods_of_base
 dynamic_return_print
+dynamic_set_changed_by_eq
 dynamic_set_small_table
 dynamic_shadowed_builtins
 dynamic_short_ways
@@ -409,6 +424,7 @@ vars_assignment_order_mixed
 vm_dynamic_abc_isinstance
 vm_dynamic_aliases
 vm_dynamic_argparse_action
+vm_dynamic_argparse_own_action
 vm_dynamic_assignment_expr
 vm_dynamic_async_for
 vm_dynamic_async_generators

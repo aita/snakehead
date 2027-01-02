@@ -2817,6 +2817,9 @@ inline bool plain_tuple_to(Word w, const Image* im, const TypeDesc& d, std::uint
 }
 Word dyn_convert(Word w, const Image* im, std::uint32_t t, const char* where, Given how)
 {
+    if (const std::uint8_t kinds = im->types[t].as_is; kinds != 0)   // (an int, or None, where an `int | None` is expected)
+        if (const AnyKind k = any_kind(w); (kinds >> k & 1) != 0 && (k != A_OBJ || w.p->type == &StrObject::gc_type))
+            return w;
     if (Word x; im->types[t].tag == T_TUPLE && plain_tuple_to(w, im, im->types[t], t, &x))
         return x;
     if (how == Given::Bytes) [[unlikely]] {

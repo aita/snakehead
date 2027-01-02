@@ -28,9 +28,9 @@ They are fetched, and not in this repository. `bench/awfy/hints.json` holds name
 | are-we-fast-yet without hints | the line `# snakehead: dynamic` on top of each file | gone: the option `--dynamic` |
 | | `run.py`: `__import__(name)` and `getattr` became an import | **stays, marked †**: the compiler has no `__import__`, so none of the 14 would build. Two lines, run once before the timed loop |
 | ... with hints, all 12 | `run.py` made the benchmark itself; `pass` became `raise NotImplementedError` in `benchmark.py` | the originals and hints |
-| Richards | `== _NO_TASK` became `is None`; locals and asserts in place of `self._current_task`; two tests taken out | the same; **does not build** |
-| CD | the red-black tree's `put`, `remove` and rotations written again; a base class `_Ordered`; `Vector` written again, half of it left out | the same; **does not build** |
-| Havlak | `Vector`, `Dictionary` and `IdentitySet` written again; `_type` and `_nodes` filled with objects and not None; `Set.has_some` made to return its answer, which the original does not, so sets held no second copy: another amount of work | the same; **does not build** |
+| Richards | `== _NO_TASK` became `is None`; locals and asserts in place of `self._current_task`; two tests taken out | the same |
+| CD | the red-black tree's `put`, `remove` and rotations written again; a base class `_Ordered`; `Vector` written again, half of it left out | the same |
+| Havlak | `Vector`, `Dictionary` and `IdentitySet` written again; `_type` and `_nodes` filled with objects and not None; `Set.has_some` made to return its answer, which the original does not, so sets held no second copy: another amount of work | the same |
 | Storage | a class `Tree` in place of lists in lists | the same |
 | Bounce | the list of balls made by a comprehension | the same |
 | Permute, Queens | fields that begin as None began as `[]` | the same |
@@ -42,10 +42,42 @@ They are fetched, and not in this repository. `bench/awfy/hints.json` holds name
 | duum | nothing | |
 | node, Java, C++ and Ruby programs | nothing | |
 
-Why three do not build with their hints (the hints are the right ones; weaker ones only moved the error):
+Three did not build with their hints at first (the hints are the right ones; weaker ones only moved the error). They do since 2027-01-01, by the
+compiler alone. What it lacked, in the order the programs met it (`docs/no-hints.md`, "Hints that say nothing"):
 
-- Richards: `self._task_table: list[_TaskControlBlock | None] = [_NO_TASK] * _NUM_TYPES`: "an Any value of dynamic code where list[...] is expected"
-- CD and Havlak: `self._storage: list[T | None] | None = None if size == 0 else [None] * size`: "expected list[T | None] | None, got list[Any]"
+| what dynamic code did not take | where | now |
+|---|---|---|
+| `[None] * n` where a hint says `list[T \| None] \| None`, or `[None] * n * 2` | `Vector.__init__`, `Dictionary._resize` | the hint reaches the display |
+| a `T \| None` given where a hint says `T` | Richards' packets, the tree of CD, `Vector.for_each` | the hint is read as `T \| None`, and a None passes as in CPython |
+| a local that is a `T` first and a `T \| None` later, of a generic class | `y` in CD's `remove` | a `T \| None` from the start |
+| a nested function with hints held as an `Any`; functions whose hints name different classes in one field | `fn` and `function` in Richards | one function type, of the classes' base, each function behind a test of its own class |
+| a method of a value of a type parameter: `key.compare_to(...)` | CD's tree | looked up by what the parameter stands for |
+| `==` of two values of a type parameter | `Set.contains` | as the items of a list are compared |
+| a method that returns something given for a `Callable[[T], None]` | `to_remove.for_each(self._state.remove)` | what it returns is dropped |
+| `class IdentitySet(Set)` of a `class Set[T]` | Havlak | the same type parameter |
+| an override that takes `Any` where the base takes `T` | `IdentitySet.contains` | a bridge, as between other types |
+| `return f()` of a call that gives None, in a function with `-> None` | `Set.contains` | compiles to C++ too |
+
+The same machine, the compiler before (ceb9b8469) and after (5591a1a04). Time: with hints over without them on the compiler before, the median of the
+ratios of 70, 70 and 25 pairs of processes in turns on one CPU, and the quartiles. The machine's speed moved between two levels while it was measured, so a
+single time says little: milliseconds are the fastest of four turns. Instructions are of one iteration of 5, 10 and 1, with the program's start.
+
+| program | no hints before, ms | hints before | hints now, ms | PyPy, ms | C++, ms | hints / no hints, time | instructions, no hints | with hints |
+|---|---:|---|---:|---:|---:|---:|---:|---:|
+| Richards | 47.6 | does not build | 46.7 | 67.3 | 30.2 | 0.96 (0.94 to 0.98) | 82.2M | 73.3M (-11%) |
+| CD | 36.6 | does not build | 25.6 | 126.5 | 9.9 | 0.79 (0.78 to 0.81) | 45.9M | 35.0M (-24%) |
+| Havlak | 357.1 | does not build | 300.1 | 635.5 | 87.8 | 0.85 (0.82 to 0.89) | 4,088.8M | 2,548.1M (-38%) |
+
+At first a None was a `TypeError` where it came to such a hint. That it passes now costs the three little (the same machine, in turns on one CPU, medians of the ratios and the quartiles; 40, 36 and 15
+rounds; `SNAKEHEAD_WIDER_HINTS=0` is the compiler without it):
+
+| program | the None passes / a `TypeError` | with hints / without |
+|---|---:|---:|
+| Richards | 1.02 (1.00 to 1.03) | 0.98 (0.96 to 0.99) |
+| CD | 1.01 (0.97 to 1.05) | 0.79 (0.76 to 0.82) |
+| Havlak | 0.96 (0.91 to 1.03) | 0.80 (0.77 to 0.86) |
+
+The tables below are of 4d79e83ae, before this.
 
 ## What it changed in the figures
 

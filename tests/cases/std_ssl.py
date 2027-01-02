@@ -302,8 +302,10 @@ def main():
     s, c = contexts_of()
     talk(s, c, inside=plain, outside=ends)
 
-    # one thread reads while another writes
+    # one thread reads while another writes (and waits as long as it takes: of a socket with a timeout, CPython's reading thread now and then
+    # takes the errno of the writing one for its own, a BlockingIOError)
     def both(t):
+        t.settimeout(None)
         got = []
 
         def reads():

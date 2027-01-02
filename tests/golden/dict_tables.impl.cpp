@@ -365,7 +365,7 @@ void main()
         if (py::sys::argv.unchecked(1) == "numbers") {
             dict_tables::numbers(3, 1500, 700);  SNK_CHECK(182);
         } else {
-            dict_tables::texts(3, 1500, 700);  SNK_CHECK(184);
+            dict_tables::texts(3, 900, 400);  SNK_CHECK(184);
         }
         return;
     }

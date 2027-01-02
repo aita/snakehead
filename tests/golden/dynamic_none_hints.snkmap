@@ -1,0 +1,264 @@
+snakehead-sourcemap 1
+file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+29 18 def attributes(f: Any, /) -> Any:
+file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
+file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
+file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
+29 11 def note(module, docs):
+36 12 for name in docs:
+48 13 held = _noted.setdefault(name, [])
+52 14 if (module, docs[name]) not in held:  # (each line of the prompt says it again)
+57 15 held.append((module, docs[name]))
+64 12 for name in docs:
+68 47 def module_of(x):
+75 48 """x.__module__, x maybe a function"""
+81 49 if isinstance(x, type):
+86 50 return x.__module__
+89 51 name = getattr(x, "__qualname__", None)
+91 52 if name is None:
+93 53 return type(x).__module__
+97 54 own = attributes(x)
+100 55 if own is not None and "__module__" in own:
+104 56 return own["__module__"]
+109 57 found = _noted.get(name)
+111 58 if found is None:
+113 59 raise TypeError(f"the __module__ of '{name}' is not supported by Snakehead yet")
+123 60 if len(found) > 1:
+129 62 f"the __module__ of '{name}', which several modules define, is not supported by Snakehead yet"
+130 61 raise TypeError(
+131 62 f"the __module__ of '{name}', which several modules define, is not supported by Snakehead yet"
+136 64 return found[0][0]
+166 6 from _dyn_class_parts import attributes
+170 0 
+173 8 _noted = {}
+179 6 from _dyn_class_parts import attributes
+file dynamic_none_hints.cppm dynamic_none_hints.py
+56 9 class P:
+77 17 class Shape:
+91 25 class Round(Shape):
+105 33 class Box:
+123 45 class Pair:
+154 101 def all_of(n: int) -> Iterator[P]:
+224 151 tried(lambda: s.name(pick(0)))
+248 152 tried(lambda: s.find(0) is None)
+272 153 tried(lambda: s.find(0).n)
+283 119 tried(lambda: returned(0) is None)
+307 120 tried(lambda: returned(2).n)
+315 121 tried(lambda: returned(0).n)
+323 122 tried(lambda: given(pick(1), pick(0)))
+331 123 tried(lambda: given(pick(0), pick(3)))
+339 124 tried(lambda: given(pick(0), q=pick(0), k=num(0)))
+347 125 tried(lambda: many(pick(0), P(4), pick(0)))
+355 126 tried(lambda: local(3))
+363 127 tried(lambda: local(0))
+371 128 tried(lambda: text(word(3)))
+395 129 tried(lambda: text(word(0)))
+419 130 tried(lambda: joined(word(0)))
+443 131 tried(lambda: half(num(0)))
+451 132 tried(lambda: half(num(3)))
+459 133 tried(lambda: [p is None for p in all_of(3)])
+467 135 tried(lambda: give(pick, 0))
+475 136 tried(lambda: give(pick, 5).n)
+483 142 tried(lambda: b.best.n)
+491 143 tried(lambda: b.best.next(2))
+499 146 tried(lambda: d.b + 1)
+file dynamic_none_hints.impl.cpp dynamic_none_hints.py
+g 29
+35 10 def __init__(self, n: int) -> None:
+39 11 self.n = n
+f 36 40 10 __init__
+43 13 def next(self, by: int) -> int:
+65 14 return self.n + by
+f 44 70 13 next
+73 9 class P:
+f 74 102 9 __repr__
+105 18 def name(self, p: P) -> str:
+110 19 return "shape " + str(p.n)
+f 106 114 18 name
+117 21 def find(self, i: int) -> P:
+132 22 return P(i)
+f 118 134 21 find
+137 26 def name(self, p: P) -> str:
+142 27 return "round " + str(p)
+f 138 144 26 name
+147 29 def find(self, i: int) -> P:
+165 30 return pick(i)
+f 148 167 29 find
+170 34 def __init__(self, p: P) -> None:
+174 35 self.p = p
+175 36 self.best: P = p
+176 37 self.seen: list[P] = []
+f 171 177 34 __init__
+180 39 def keep(self, p: P) -> None:
+182 40 self.best = p
+183 41 self.seen.append(p)
+g 194
+g 206
+224 102 for i in range(n):
+229 103 yield pick(i)
+c 215 239 101 all_of
+266 50 def tried(f: Callable[[], object]) -> None:
+270 51 try:
+272 52 print("gives", f())
+l 271 274
+276 54 print(type(e).__name__, e)
+l 275 278
+f 267 279 50 tried
+282 57 def pick(i: int) -> P | None:
+300 58 return P(i) if i > 0 else None
+f 283 308 57 pick
+311 61 def num(i: int) -> int | None:
+313 62 return i if i > 0 else None
+317 65 def word(i: int) -> str | None:
+322 66 return "w" * i if i > 0 else None
+f 318 330 65 word
+333 69 def returned(i: int) -> P:
+351 70 return pick(i)
+f 334 353 69 returned
+356 73 def given(p: P, q: P, k: int = 0) -> int:
+360 74 print("given", p is None, q is None)
+362 75 return q.n
+f 357 366 73 given
+369 78 def many(*ps: P) -> int:
+374 79 return sum(1 if p is None else p.n for p in ps)
+f 370 384 78 many
+387 82 def local(i: int) -> int:
+407 83 p: P = pick(i)
+408 84 if p is None:
+409 85 print("none here")
+412 86 return p.next(1)
+f 388 415 82 local
+418 89 def text(s: str) -> int:
+423 90 return len(s)
+f 419 425 89 text
+428 93 def joined(s: str) -> str:
+433 94 return s + "."
+f 429 435 93 joined
+438 97 def half(x: float) -> float:
+454 98 return x / 2
+f 439 456 97 half
+459 106 def each(xs: list[P | None], f: Callable[[P], None]) -> None:
+463 107 for x in xs:
+464 108 f(x)
+f 460 466 106 each
+469 111 def show(p: P) -> None:
+474 112 print("show", p if p is None else p.n)
+f 470 476 111 show
+479 115 def give(f: Callable[[int], P], i: int) -> P:
+484 116 return f(i)
+f 480 486 115 give
+488 151 tried(lambda: s.name(pick(0)))
+f 489 496 151 <lambda>
+f 499 506 151 <lambda>
+f 509 516 151 <lambda>
+518 152 tried(lambda: s.find(0) is None)
+f 519 525 152 <lambda>
+f 528 534 152 <lambda>
+f 537 543 152 <lambda>
+545 153 tried(lambda: s.find(0).n)
+f 546 553 153 <lambda>
+556 150 def shaped(s: Shape) -> None:
+566 151 tried(lambda: s.name(pick(0)))
+568 152 tried(lambda: s.find(0) is None)
+570 153 tried(lambda: s.find(0).n)
+f 557 572 150 shaped
+574 119 tried(lambda: returned(0) is None)
+f 575 581 119 <lambda>
+f 584 590 119 <lambda>
+f 593 599 119 <lambda>
+601 120 tried(lambda: returned(2).n)
+f 602 609 120 <lambda>
+611 121 tried(lambda: returned(0).n)
+f 612 619 121 <lambda>
+621 122 tried(lambda: given(pick(1), pick(0)))
+f 622 631 122 <lambda>
+633 123 tried(lambda: given(pick(0), pick(3)))
+f 634 643 123 <lambda>
+645 124 tried(lambda: given(pick(0), q=pick(0), k=num(0)))
+f 646 655 124 <lambda>
+657 125 tried(lambda: many(pick(0), P(4), pick(0)))
+f 658 669 125 <lambda>
+671 126 tried(lambda: local(3))
+f 672 678 126 <lambda>
+680 127 tried(lambda: local(0))
+f 681 687 127 <lambda>
+689 128 tried(lambda: text(word(3)))
+f 690 697 128 <lambda>
+f 700 707 128 <lambda>
+f 710 717 128 <lambda>
+719 129 tried(lambda: text(word(0)))
+f 720 727 129 <lambda>
+f 730 737 129 <lambda>
+f 740 747 129 <lambda>
+749 130 tried(lambda: joined(word(0)))
+f 750 757 130 <lambda>
+f 760 767 130 <lambda>
+f 770 777 130 <lambda>
+779 131 tried(lambda: half(num(0)))
+f 780 792 131 <lambda>
+794 132 tried(lambda: half(num(3)))
+f 795 807 132 <lambda>
+809 133 tried(lambda: [p is None for p in all_of(3)])
+f 810 823 133 <lambda>
+825 135 tried(lambda: give(pick, 0))
+f 826 833 135 <lambda>
+835 136 tried(lambda: give(pick, 5).n)
+f 836 843 136 <lambda>
+845 142 tried(lambda: b.best.n)
+f 846 852 142 <lambda>
+854 143 tried(lambda: b.best.next(2))
+f 855 864 143 <lambda>
+866 146 tried(lambda: d.b + 1)
+f 867 874 146 <lambda>
+877 5 from dataclasses import dataclass
+903 119 tried(lambda: returned(0) is None)
+904 120 tried(lambda: returned(2).n)
+905 121 tried(lambda: returned(0).n)
+906 122 tried(lambda: given(pick(1), pick(0)))
+907 123 tried(lambda: given(pick(0), pick(3)))
+908 124 tried(lambda: given(pick(0), q=pick(0), k=num(0)))
+909 125 tried(lambda: many(pick(0), P(4), pick(0)))
+910 126 tried(lambda: local(3))
+911 127 tried(lambda: local(0))
+912 128 tried(lambda: text(word(3)))
+913 129 tried(lambda: text(word(0)))
+914 130 tried(lambda: joined(word(0)))
+915 131 tried(lambda: half(num(0)))
+916 132 tried(lambda: half(num(3)))
+917 133 tried(lambda: [p is None for p in all_of(3)])
+919 134 each([P(1), None], show)
+921 135 tried(lambda: give(pick, 0))
+922 136 tried(lambda: give(pick, 5).n)
+924 137 b = Box(pick(0))
+927 138 print(b.p is None, b.best is None)
+929 139 b.keep(pick(4))
+932 140 b.keep(pick(0))
+935 141 print(len(b.seen), b.seen[1] is None, b.seen[0].n)
+943 142 tried(lambda: b.best.n)
+944 143 tried(lambda: b.best.next(2))
+946 144 d = Pair(pick(0), num(0))
+950 145 print(d)
+952 146 tried(lambda: d.b + 1)
+955 147 shapes: list[Shape] = [Shape(), Round()]
+958 156 for s in shapes:
+967 157 shaped(s)
+f 878 971 1 <module>
+975 5 from dataclasses import dataclass
+g 1160
+1161 5 from dataclasses import dataclass
+g 1164
+1165 5 from dataclasses import dataclass
+g 1168
+1169 5 from dataclasses import dataclass
+g 1184
+1185 5 from dataclasses import dataclass
+g 1188
+1189 5 from dataclasses import dataclass
+g 1203
+1204 5 from dataclasses import dataclass
+g 1207
+1208 5 from dataclasses import dataclass
+g 1239
+1240 5 from dataclasses import dataclass
+g 1243
+1244 5 from dataclasses import dataclass

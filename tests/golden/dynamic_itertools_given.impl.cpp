@@ -303,12 +303,12 @@ void snk_h_init()
     }
 }
 
-// L2: import itertools class Bag:
+// L0: import itertools class Bag:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_itertools_given::snk_h_init();  SNK_CHECK(2);
+    dynamic_itertools_given::snk_h_init();  SNK_CHECK(0);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

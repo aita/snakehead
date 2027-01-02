@@ -409,11 +409,11 @@ void growing()
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_n_1{"n"};
-    Node* y = nullptr;
-    bool is_set_y = false;
     Node* x = nullptr;
     bool is_set_x = false;
-            SNK_ROOTS(y, x, (Quiet*) q, (Any) tmp_1, (Any) attribute_of_1, (Any) attribute_value_1,
+    Node* y = nullptr;
+    bool is_set_y = false;
+            SNK_ROOTS(x, y, (Quiet*) q, (Any) tmp_1, (Any) attribute_of_1, (Any) attribute_value_1,
                     (py::shadow::ErasedWide) held, (Any) attribute_of_5, (Any) tmp_4,
                     (Any) print_arg2, (Node*) read84, (Int) _len_1, (Int) tmp_5, (Any) tmp_6,
                     (std::variant<Node*, str, std::monostate>) d, (py::shadow::ErasedWide) held_2);

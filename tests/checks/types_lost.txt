@@ -1,3 +1,4 @@
-0 programs lose every type
+1 programs lose every type
+dynamic_hints_param_flow: Best[Left] where Any is expected: an instance of a generic class could not be narrowed back (isinstance names no type arguments)
 1 programs whose types are not followed from place to place
 vm_attribute_reader: the program is not seen whole
