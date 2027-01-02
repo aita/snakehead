@@ -986,6 +986,7 @@ struct TableKind {
     bool (*change)(Object* of, char op, const Any& other);              // of a set: s |= other (&, -, ^), or = for the elements of `other` in its own's place, slot for slot; false: `other` is no set of its type
     bool (*pop)(Object* of, Any* key);                                  // of a set: false where it is empty
     std::uint32_t* (*finger)(Object* of);                               // of a set: where its next pop() begins to look
+    bool (*replace)(Object* of, Object* was, const Any& other, bool* there);   // of a set: change(of, '=', other) if it is still as `was`, a copy of it; *there: whether it was
     Object* (*stable)(Object* of);                                      // itself, or, when another thread may change it, a copy as it is now, place for place: to read all of it
 };
 enum class TableOf : std::uint8_t { Dict, Set, Frozenset };
@@ -1181,6 +1182,7 @@ struct TableAs<dict<HK, HV>> {
     static constexpr bool (*change)(Object*, char, const Any&) = nullptr;
     static constexpr bool (*pop)(Object*, Any*) = nullptr;
     static constexpr std::uint32_t* (*finger)(Object*) = nullptr;
+    static constexpr bool (*replace)(Object*, Object*, const Any&, bool*) = nullptr;
     static Object* stable(Object* of) { return dict<K, V>::of_object(at(of)).stable().object(); }
 };
 template <class S, class H>
@@ -1244,6 +1246,7 @@ struct SetAs {
     }
     static void clear(Object* of) { set<T>::of_object(at(of)).clear(); }
     static bool change(Object* of, char op, const Any& other);
+    static bool replace(Object* of, Object* was, const Any& other, bool* there);
     static bool pop(Object* of, Any* key)
     {
         const std::optional<T> x = set<T>::of_object(at(of)).pop_found();
@@ -1265,7 +1268,7 @@ struct TableAs<frozenset<T>> : SetAs<frozenset<Stored<T>>, T> {
 template <class C>
 inline constexpr TableKind table_kind = {&TableAs<C>::Object_::descriptor, Hint<C>::nones, &TableAs<C>::size, &TableAs<C>::places, &TableAs<C>::entry, &TableAs<C>::find, TableAs<C>::slot,
                                          &TableAs<C>::fits, &TableAs<C>::put, &TableAs<C>::take, &TableAs<C>::clear, TableAs<C>::change,
-                                         TableAs<C>::pop, TableAs<C>::finger, &TableAs<C>::stable};
+                                         TableAs<C>::pop, TableAs<C>::finger, TableAs<C>::replace, &TableAs<C>::stable};
 template <class C>
 Any box_table(Object* of)
 {
@@ -1847,9 +1850,11 @@ bool HeldAs<set<H>>::of(const Any& x, set<Stored<H>>& out)
     out = to_set_by<set<T>, T, set<H>>(x, text.c_str(), Given::Keep, held_value<H>);
     return true;
 }
-template <class S, class H>
-bool SetAs<S, H>::change(Object* of, char op, const Any& other)
+// A set of dynamic code, or a frozenset, as the typed one of its elements; false: one is of another type
+template <class H>
+bool set_from(const Any& other, set<Stored<H>>& from)
 {
+    using T = Stored<H>;
     list<Any> items;
     std::vector<SlotGiven> slots;
     const bool frozen = !set_given(other, false, items, slots);
@@ -1858,13 +1863,20 @@ bool SetAs<S, H>::change(Object* of, char op, const Any& other)
     for (const Any& i : items)
         if (T k{}; !held_as<H>(i, k))
             return false;
-    set<T> from;
     if (Object* const same = table_of_type(other, &SetObject<T>::descriptor, Hint<set<H>>::nones); same != nullptr)
-        from = set<T>::of_object(at(same));
+        from = set<T>::of_object(static_cast<SetObject<T>*>(same));
     else if (frozen)
         from = set<T>::of_object(to_set_by<frozenset<T>, T, frozenset<H>>(other, "", Given::Read, held_value<H>).object());
     else
         from = to_set_by<set<T>, T, set<H>>(other, "", Given::Read, held_value<H>);
+    return true;
+}
+template <class S, class H>
+bool SetAs<S, H>::change(Object* of, char op, const Any& other)
+{
+    set<T> from;
+    if (!set_from<H>(other, from))
+        return false;
     const set<T> s = set<T>::of_object(at(of));
     switch (op) {
     case '|': s |= from; break;
@@ -1873,6 +1885,15 @@ bool SetAs<S, H>::change(Object* of, char op, const Any& other)
     case '=': s.become(from); break;
     default: s ^= from; break;
     }
+    return true;
+}
+template <class S, class H>
+bool SetAs<S, H>::replace(Object* of, Object* was, const Any& other, bool* there)
+{
+    set<T> from;
+    if (!set_from<H>(other, from))
+        return false;
+    *there = set<T>::of_object(at(of)).become(set<T>::of_object(at(was)), from);
     return true;
 }
 

@@ -843,7 +843,7 @@ const snakehead::dyn::TableKind held_kind{
         Word self = wp(of);
         (void)dyn_callmethod(&self, 1, "clear");
     },
-    nullptr, nullptr, nullptr,
+    nullptr, nullptr, nullptr, nullptr,
     [](Object* of) { return of; },   // (the VM's threads take turns)
 };
 Any dict_by_reference(Object* o)
