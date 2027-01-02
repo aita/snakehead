@@ -785,7 +785,9 @@ let rec param_type loc (t : ty) =
     | TVar n when List.mem_assoc n !tsubst && not (equal_ty (resolve t) t) -> flat (resolve t)
     | t -> [ t ] in
   (* (a host's object, or any value: nothing to check) *)
+  let shared t = !shared_dicts && is_adict t in
   let opaque t = match base_ty t with
+    | TAny when shared t -> false
     | TAny | TJob _ | TExecutor | TTraceback | TArray _ -> true
     | TClass c -> is_host_class c
     | _ -> false in
@@ -794,7 +796,8 @@ let rec param_type loc (t : ty) =
     let ts = flat (base_ty t) in
     if List.exists opaque ts then type_index loc t
     else begin
-      let member m = match base_ty m with TClass c when is_protocol c -> param_type loc m | _ -> member_kind loc m in
+      (* (a dict of a program that loads modules has its type there, by which one of a module compiled to C++ comes over: dynamic.inc, shared_dict_to) *)
+      let member m = match base_ty m with TClass c when is_protocol c -> param_type loc m | _ when shared m -> type_index loc m | _ -> member_kind loc m in
       let ms = List.map member ts in
       intern !img.types ("U" ^ String.concat "," (List.map string_of_int ms)) (fun () -> DUnion ms)
     end
