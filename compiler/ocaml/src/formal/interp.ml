@@ -526,8 +526,8 @@ let cmpop (op : Syntax.Ast.cmpop) : F.cmpop option =
    resize), which is where something was added to it, even if taken out again. The list being
    sorted so (a global, None otherwise), and whether it grew meanwhile. *)
 let sort_watch = ref false
-let sorting_global env = global env { (Semantic.Check.new_var "$sorting" TInt) with vglobal = Some "$" }
-let grown_global env = global env { (Semantic.Check.new_var "$grown" TBool) with vglobal = Some "$" }
+let sorting_global env = global env { (Semantic.Context.new_var "$sorting" TInt) with vglobal = Some "$" }
+let grown_global env = global env { (Semantic.Context.new_var "$grown" TBool) with vglobal = Some "$" }
 
 (* What adding [arg] (pure; None: one item) to the list [target] (pure) notes first: a list or
    tuple added grows it only where not empty; another iterable is not modelled *)
@@ -1183,9 +1183,9 @@ let rec breaks_out (b : stmt list) =
       | Try (a, hs, c, d) -> breaks_out a || List.exists (fun (h : handler) -> breaks_out h.hbody) hs || breaks_out c || breaks_out d
       | With (_, _, _, _, a) -> breaks_out a
       | _ -> false) b
-let sp_global env = global env { (Semantic.Check.new_var "$hsp" TInt) with vglobal = Some "$" }   (* safe points since the last event *)
+let sp_global env = global env { (Semantic.Context.new_var "$hsp" TInt) with vglobal = Some "$" }   (* safe points since the last event *)
 
-let hglobal env name = global env { (Semantic.Check.new_var name (TList TNone)) with vglobal = Some "$" }
+let hglobal env name = global env { (Semantic.Context.new_var name (TList TNone)) with vglobal = Some "$" }
 let trace_global env = hglobal env "$htrace"   (* the events: (kind, name, fields, values) *)
 let tpos_global env = hglobal env "$htpos"     (* the next event's index *)
 let objs_global env = hglobal env "$hobjs"     (* the objects numbered: [object, "h" or "o", n] *)
@@ -1196,20 +1196,20 @@ let cbexc_global env = hglobal env "$hcbexc"   (* what the script code host code
 (* The causes `raise X from Y` gave: a dict from the exception (by identity) to its cause, a
    hidden global the start sets. *)
 let causes_global env =
-  global env { (Semantic.Check.new_var "$causes" (TDict (TNone, TNone))) with vglobal = Some "$" }
+  global env { (Semantic.Context.new_var "$causes" (TDict (TNone, TNone))) with vglobal = Some "$" }
 (* e.__traceback__ ([e] pure): None where no frame added an entry; a stand-in where not kept *)
 let tb_value (e : F.expr) = if !tb_watch then F.Field (e, 0, tb_slot) else str "<traceback>"
 
 (* a virtual clock, in nanoseconds: each reading moves it on by one, sleep() by the time asked;
    time() counts from a fixed moment (2027-01-15) *)
 let clock_global env =
-  global env { (Semantic.Check.new_var "$clock" TInt) with vglobal = Some "$" }
+  global env { (Semantic.Context.new_var "$clock" TInt) with vglobal = Some "$" }
 
 (* random's generator: CPython's MT19937 (Modules/_randommodule.c), its state and position; a
    position of -1 until seeded (then seeded with 5489, as Snakehead's runtime does: CPython's
    own unseeded generator is seeded from the system's randomness) *)
-let mt_global env = global env { (Semantic.Check.new_var "$mt" (TList TInt)) with vglobal = Some "$" }
-let mti_global env = global env { (Semantic.Check.new_var "$mti" TInt) with vglobal = Some "$" }
+let mt_global env = global env { (Semantic.Context.new_var "$mt" (TList TInt)) with vglobal = Some "$" }
+let mti_global env = global env { (Semantic.Context.new_var "$mti" TInt) with vglobal = Some "$" }
 
 let mt_mask = F.Int (Z.of_string "4294967295")
 let band a b = xp (F.PBin F.BitAnd) [ a; b ]
@@ -1280,13 +1280,13 @@ let mt_next env ctx (y : int) : F.stmt list =
 
 (* each exception's __notes__ (add_note), by identity *)
 let notes_global env =
-  global env { (Semantic.Check.new_var "$notes" (TDict (TNone, TNone))) with vglobal = Some "$" }
+  global env { (Semantic.Context.new_var "$notes" (TDict (TNone, TNone))) with vglobal = Some "$" }
 
 (* The hashes CPython keeps with the keys of a dict or set whose keys have a user __eq__: by the
    container's id, a dict of each key's hash when it went in; None after a key was taken out
    (CPython's table then has dummies, which change the order it meets equal hashes in) *)
 let htab_global env =
-  global env { (Semantic.Check.new_var "$htab" (TDict (TNone, TNone))) with vglobal = Some "$" }
+  global env { (Semantic.Context.new_var "$htab" (TDict (TNone, TNone))) with vglobal = Some "$" }
 
 (* CPython's __context__: the exceptions being handled (a stack, innermost last) and the context
    each exception got, by identity; kept only by a program that reads __context__. *)
@@ -1299,13 +1299,13 @@ let track_context = ref false
 let uses_jobs = ref false
 let jobs_inline () = Sys.getenv_opt "SNAKEHEAD_MAX_WORKERS" = Some "0"
 (* The depth of calls, a global: CPython's RecursionError past its limit. *)
-let depth_global env = global env { (Semantic.Check.new_var "$depth" TInt) with vglobal = Some "$" }
+let depth_global env = global env { (Semantic.Context.new_var "$depth" TInt) with vglobal = Some "$" }
 let injob_global env =
-  global env { (Semantic.Check.new_var "$injob" TInt) with vglobal = Some "$" }
+  global env { (Semantic.Context.new_var "$injob" TInt) with vglobal = Some "$" }
 let handling_global env =
-  global env { (Semantic.Check.new_var "$handling" (TList TNone)) with vglobal = Some "$" }
+  global env { (Semantic.Context.new_var "$handling" (TList TNone)) with vglobal = Some "$" }
 let contexts_global env =
-  global env { (Semantic.Check.new_var "$contexts" (TDict (TNone, TNone))) with vglobal = Some "$" }
+  global env { (Semantic.Context.new_var "$contexts" (TDict (TNone, TNone))) with vglobal = Some "$" }
 
 (* [x] gets the innermost exception being handled as its context: always ([over], a raise
    statement, as CPython sets it at each raise), or only when it has none (an exception the
@@ -1335,14 +1335,14 @@ let handling env ctx (x : F.expr) (body : F.stmt list) : F.stmt list =
 (* The objects whose dataclass __repr__ is under way (reprlib's recursive_repr: "..." for one met
    again inside its own repr), innermost last. *)
 let reprs_global env =
-  global env { (Semantic.Check.new_var "$reprs" (TList TNone)) with vglobal = Some "$" }
+  global env { (Semantic.Context.new_var "$reprs" (TList TNone)) with vglobal = Some "$" }
 
 let enum_global env i =
-  global env { (Semantic.Check.new_var (Printf.sprintf "$enum%d" i) (TList TNone)) with vglobal = Some "$" }
+  global env { (Semantic.Context.new_var (Printf.sprintf "$enum%d" i) (TList TNone)) with vglobal = Some "$" }
 
 (* A Flag's values made so far, by value (CPython's _value2member_map_): its members first. *)
 let flags_global env i =
-  global env { (Semantic.Check.new_var (Printf.sprintf "$flags%d" i) (TDict (TNone, TNone))) with vglobal = Some "$" }
+  global env { (Semantic.Context.new_var (Printf.sprintf "$flags%d" i) (TDict (TNone, TNone))) with vglobal = Some "$" }
 
 let flag_value (e : enum_) k = match snd (List.nth e.members k) with EInt v -> Z.of_int64 v | EStr _ -> Z.zero
 let flag_mask (e : enum_) = List.fold_left (fun acc (_, v) -> match v with EInt k -> Z.logor acc (Z.of_int64 k) | EStr _ -> acc) Z.zero e.members
@@ -5765,7 +5765,7 @@ let close_if_live ctx (g : F.expr) =
 
 (* The frames an exception leaves, with the owned generators they still hold: kept by its
    traceback, freed (the innermost first) when it goes; at the program's end for an uncaught one *)
-let pending_global env = global env { (Semantic.Check.new_var "$pending" TInt) with vglobal = Some "$" }
+let pending_global env = global env { (Semantic.Context.new_var "$pending" TInt) with vglobal = Some "$" }
 
 let func_body env ctx ~(caps : var list) (params : var list) (body : stmt list) =
   List.iter (fun v -> ignore (local ctx v)) caps;
@@ -5863,7 +5863,7 @@ let counted env (f : F.func) : F.func =
 let guarded env (fn : func) (f : F.func) : F.func =
   if fn.name <> "$init" then f
   else
-    let g = global env { (Semantic.Check.new_var ("$init_" ^ fn.fmod) TBool) with vglobal = Some "$" } in
+    let g = global env { (Semantic.Context.new_var ("$init_" ^ fn.fmod) TBool) with vglobal = Some "$" } in
     env.guards <- (fn.fmod, g) :: env.guards;
     { f with fbody = F.If (F.Global g, [ F.Return None ], []) :: F.SetGlobal (g, F.Bool true) :: f.fbody }
 

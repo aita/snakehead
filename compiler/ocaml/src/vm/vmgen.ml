@@ -2350,7 +2350,7 @@ and call fc loc ty callee args order d =
     if base <> d then abc fc "MOV" d base 0
   | Ctor (c, _) when is_host_class c ->
     (* a host class's object, made with its constructor (the glue's native) *)
-    let params = Semantic.Check.ctor_params c in
+    let params = Semantic.Decl.ctor_params c in
     if Std_so.is_class c then std_check loc (Option.get c.chost) params TNone else host_check_sig loc ("a constructor of " ^ c.cname) params TNone;
     if List.length args <> List.length params then unsupported loc "this construction of %s in the VM" c.cname;
     let base = window fc loc args order in
@@ -2446,7 +2446,7 @@ and ctor ?(site = -1) fc loc (c : cls) args order d =
     (match host with
      | Some h when not script_init ->
        (* made by the glue with the host class's constructor *)
-       let params = Semantic.Check.ctor_params c in
+       let params = Semantic.Decl.ctor_params c in
        host_check_sig loc ("a constructor of " ^ c.cname) params TNone;
        if List.length args <> List.length params then unsupported loc "this construction of %s in the VM" c.cname;
        let base = window fc loc args order in

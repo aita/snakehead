@@ -50,7 +50,7 @@ let rec mentions_const (x : expr) =
    be printed as written. *)
 let rec fits_int (x : expr) =
   let small v = Int64.compare v 2147483647L <= 0 && Int64.compare v (-2147483647L) >= 0 in
-  match (x.e, Semantic.Check.const_value x) with
+  match (x.e, Semantic.Types.const_value x) with
   | Int n, _ -> small n
   | Neg a, Some v -> small v && fits_int a
   | Arith (_, a, b), Some v -> small v && fits_int a && fits_int b
@@ -1726,16 +1726,16 @@ let rec lexpr_k fx sx ?text (e : expr) : C.stmt list * C.expr * ik =
     | Arith (Syntax.Ast.Div, a, _) when Semantic.Effects.float_overflows a -> true
     (* the text of an int past 4300 digits *)
     | Call (Builtin { bk = StrOf | ReprOf; _ }, [ x ], _) when !Syntax.Int_mode.bigint && Semantic.Effects.int_in_text x.ty ->
-      Semantic.Check.const_value x = None
+      Semantic.Types.const_value x = None
     | Arith ((Syntax.Ast.Div | Syntax.Ast.FloorDiv | Syntax.Ast.Mod), _, b) -> (
       (* a division by a constant other than zero cannot fail *)
-      match (b.e, Semantic.Check.const_value b) with
+      match (b.e, Semantic.Types.const_value b) with
       | Float (f, _), _ -> f = 0.0
       | _, Some v -> v = 0L
       | _ -> true)
     | Arith (Syntax.Ast.Pow, a, b) ->
       (* only zero to a negative power fails *)
-      let rec const (x : expr) = match (x.e, Semantic.Check.const_value x) with
+      let rec const (x : expr) = match (x.e, Semantic.Types.const_value x) with
         | Float (f, _), _ -> Some f
         | ToFloat y, _ -> const y
         | Neg y, _ -> Option.map Float.neg (const y)
@@ -1912,9 +1912,9 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
                  C.s (C.If (C.Bin ("<", C.Id at, C.Id "0"), error, [])) ],
      C.Call (C.Id ("static_cast<" ^ n ^ ">"), [ C.Id at ]), KNone)
   | Call (Builtin { bk = StoreFixed k; _ }, [ x ], _) -> lstore_fixed fx sx k x
-  | Call (Builtin { bk = WrapFixed k; _ }, [ x ], _) when Semantic.Check.const_value x <> None ->
+  | Call (Builtin { bk = WrapFixed k; _ }, [ x ], _) when Semantic.Types.const_value x <> None ->
     (* a constant: wrapped here, its value as written in the width (u64(-1) is 2**64 - 1) *)
-    let v = Option.get (Semantic.Check.const_value x) in
+    let v = Option.get (Semantic.Types.const_value x) in
     let bits = match k with I8 | U8 -> 8 | I16 | U16 -> 16 | I32 | U32 -> 32 | _ -> 64 in
     let w =
       if bits = 64 then v
@@ -2027,7 +2027,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     let pre, c = lexpr fx sx l in
     (pre, C.Call (C.Dot (c, "size_asked"), [ C.Id (Option.get (asked fx l)) ]), KInt)
   | Call (Builtin { bk = Runtime; info = { bcall = CFunc "snakehead::abs_int"; _ } }, [ a ], _)
-    when e.ty = TInt && a.ty = TInt && Semantic.Check.const_value e = None && machine64 fx.place e && machine64 fx.place a ->
+    when e.ty = TInt && a.ty = TInt && Semantic.Types.const_value e = None && machine64 fx.place e && machine64 fx.place a ->
     let pre, x, k = lexpr_k fx sx a in
     (pre, proven ~line:e.loc.line (Semantic.Ranges.of_expr (Lazy.force fx.place.ranges) e) (C.Call (C.Id "snakehead::abs64", [ to64 x k ]))
             (C.Call (C.Id "snakehead::abs_int", [ as_int_k x k ])), KRaw)
@@ -2080,7 +2080,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     let (ca, ka), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     let cb = proven_operand op b cb in
     if e.ty = TInt then begin
-      match Semantic.Check.const_value e with
+      match Semantic.Types.const_value e with
       | Some v when ((not (mentions_const e)) && not (fits_int e)) || op = FloorDiv || op = Mod || op = LShift || op = RShift || op = Pow
                     || not (Semantic.Types.const_exact e) ->
         (* folded at compile time: the value itself (wrapped where it passes the int's bits, which
@@ -2139,14 +2139,14 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
         | Syntax.Ast.(FloorDiv | Mod) when !Syntax.Int_mode.bigint && ika = KRaw && positive_constant b && ikb <> KInt ->
           (* a machine integer, such as a loop's counter, whose range is not known, by a constant above 0: neither can
              leave 64 bits, and what is left of a small divisor is small *)
-          let small = match Semantic.Check.const_value b with Some v -> small_int v | None -> false in
+          let small = match Semantic.Types.const_value b with Some v -> small_int v | None -> false in
           let call f = C.Call (C.Id ("snakehead::" ^ f), [ ia; to64 ib ikb ]) in
           if op = FloorDiv then (pre, C.Call (C.Id "snakehead::Int", [ call "floordiv64" ]), KInt)
           else (pre, C.Call (C.Id (if small then "snakehead::small" else "snakehead::Int"), [ call "mod64" ]), KInt)
         | Syntax.Ast.FloorDiv ->
           (* Int operands: raw ones would pick the double overload *)
           (pre, C.Call (C.Id "snakehead::floordiv", [ as_int ia ika; as_int ib ikb ]), KInt)
-        | Syntax.Ast.Pow when Semantic.Check.const_value b <> None ->
+        | Syntax.Ast.Pow when Semantic.Types.const_value b <> None ->
           (pre, C.Call (C.Id "snakehead::ipow", [ as_int ia ika; cb ]), KInt)   (* a constant exponent *)
         | Syntax.Ast.Pow -> (pre, C.Call (C.Id "snakehead::ipow", [ as_int ia ika; as_int ib ikb ]), KInt)
         | Syntax.Ast.LShift -> (pre, C.Call (C.Id "snakehead::lshift", [ as_int ia ika; as_int ib ikb ]), KInt)
@@ -2197,17 +2197,17 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     let pre, x = lexpr fx sx a in
     (pre, C.Call (C.Id ("snakehead::fixed_neg<" ^ cty e.ty ^ ">"), [ x ]), KNone)
   (* (one that is not a constant may still hold one past 64 bits: -(2**70 + n)) *)
-  | Neg _ when e.ty = TInt && Semantic.Check.const_value e <> None && not (Semantic.Types.const_exact e) ->
-    let v = Option.get (Semantic.Check.const_value e) in   (* -(-2**63): wraps to itself *)
+  | Neg _ when e.ty = TInt && Semantic.Types.const_value e <> None && not (Semantic.Types.const_exact e) ->
+    let v = Option.get (Semantic.Types.const_value e) in   (* -(-2**63): wraps to itself *)
     ([], C.Id (int_literal v), if small_int v then KLit else KRaw)
   | Neg a ->
     let pre, x, k = lexpr_k fx sx a in
-    let x, k = if Semantic.Check.const_value e <> None then unconst (x, k) else (x, k) in
+    let x, k = if Semantic.Types.const_value e <> None then unconst (x, k) else (x, k) in
     (* a std::int64_t that is not a constant (a range counter, a host function's result): negated
        as a snakehead::Int, which wraps, not as a C++ integer, whose overflow is undefined *)
-    if e.ty = TInt && Semantic.Check.const_value a = None && machine64 fx.place e && machine64 fx.place a then
+    if e.ty = TInt && Semantic.Types.const_value a = None && machine64 fx.place e && machine64 fx.place a then
       (pre, proven ~line:e.loc.line (Semantic.Ranges.of_expr (Lazy.force fx.place.ranges) e) (C.Un ("-", to64 x k)) (C.Un ("-", as_int_k x k)), KRaw)
-    else if e.ty = TInt && k = KRaw && Semantic.Check.const_value a = None then (pre, C.Un ("-", C.Call (C.Id "snakehead::Int", [ x ])), KInt)
+    else if e.ty = TInt && k = KRaw && Semantic.Types.const_value a = None then (pre, C.Un ("-", C.Call (C.Id "snakehead::Int", [ x ])), KInt)
     else if e.ty = TInt && k = KInt && Eager.enabled () && Eager.owned a then (pre, C.Call (C.Id "snakehead::own::neg", [ x ]), KInt)
     else (pre, C.Un ("-", (if k = KInt then int_operand x else x)), k)
   | Not { e = Truth x; _ } when (match x.ty with TList _ | TTupleOf _ | TStr | TBytes | TByteArray | TArray _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ -> true | _ -> false) ->
@@ -3137,7 +3137,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
        std::string_view), also as the constructor of a script class that has no __init__ of its own *)
     | Ctor (c, site) when c.chost <> None || (match find_method c "__init__" with Some { mhost = Some _; _ } -> true | _ -> false) ->
       if Semantic.Escape.is_frame site then internal "line %d: an object of a host class in the frame" e.loc.line;
-      host_make c (match c.chost with Some q -> q | None -> cls_cpp c) (host_args (Semantic.Check.ctor_params c) args kargs)
+      host_make c (match c.chost with Some q -> q | None -> cls_cpp c) (host_args (Semantic.Decl.ctor_params c) args kargs)
     | Ctor (c, site) when cargs <> [] && Hashtbl.find_opt exception_sites site = Some Boxed && subclass c Semantic.Exceptions.base_exc ->
       (* an exception class without an __init__ of its own: its arguments, boxed, are its args *)
       C.Call (C.Id ("snakehead::exception_with<" ^ cls_cpp c ^ ">"), cargs)
@@ -3180,7 +3180,7 @@ and lcall_args fx sx callee (args : expr list) order =
   let params = match callee with
     | Func f | Generic (f, _) -> List.map (fun p -> p.pname) f.fsig.params
     | Method m | GenericMethod (m, _) | Super m -> "self" :: List.map (fun p -> p.pname) m.msig.params
-    | Ctor (c, _) -> List.map (fun p -> p.pname) (Semantic.Check.ctor_params c)
+    | Ctor (c, _) -> List.map (fun p -> p.pname) (Semantic.Decl.ctor_params c)
     | Builtin _ -> List.map (fun _ -> "") args
   in
   let pre, recv, kargs = lcall_places fx sx callee params args order in

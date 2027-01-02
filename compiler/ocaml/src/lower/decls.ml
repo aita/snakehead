@@ -1092,7 +1092,7 @@ let dc_params (c : cls) =
   List.map (fun (f : field) ->
       param_ty f.fty ^ " " ^ Semantic.Names.cpp f.fname
       ^ (if List.mem f.fname with_default then
-           default_text { pname = f.fname; pty = f.fty; pdefault = f.fdefault; pvar = Semantic.Check.new_var f.fname f.fty; pkind = Positional }
+           default_text { pname = f.fname; pty = f.fty; pdefault = f.fdefault; pvar = Semantic.Context.new_var f.fname f.fty; pkind = Positional }
          else "")) fields
 
 (* __post_init__(InitVars...), which the generated __init__ calls last *)

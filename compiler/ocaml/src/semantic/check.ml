@@ -61,11 +61,6 @@ let iterable_vars : (int, unit) Hashtbl.t = Hashtbl.create 8
    one type for such a field (SPEC.md 3.1). *)
 let generic_field_sites : (cls * string * A.loc) list ref = ref []
 
-(* what the lowering uses of the checker *)
-let new_var = new_var
-let const_value = const_value
-let ctor_params = ctor_params
-
 (* The hidden locals holding the defaults of nested functions computed when their def ran. *)
 let default_locals : (int, unit) Hashtbl.t = Hashtbl.create 8
 

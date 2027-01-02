@@ -153,7 +153,7 @@ let native i (c : call) =
      let args, kargs = read_params b m.mloc 1 m.msig.params in
      result ~n:(1 + List.length m.msig.params) ~sig_types:(param_types m.msig.params) b m.msig.ret (Cppgen.Emit.expr (Lowering.Lexpr.host_method_call ~super m x (C.Id "a0") args kargs))
    | New c ->
-     let params = Semantic.Check.ctor_params c in
+     let params = Semantic.Decl.ctor_params c in
      let args, kargs = read_params b c.cloc 0 params in
      let cargs = Lowering.Lexpr.host_args params args kargs in
      result ~n:(List.length params) ~sig_types:(param_types params) b (TClass c)

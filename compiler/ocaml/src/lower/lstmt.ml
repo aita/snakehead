@@ -996,7 +996,7 @@ and aug fx sx ?read ?(read_first = false) ?write ?write_stmt (s : stmt) (target 
   (* a shift's count is an int, of any size: past 64 bits it is past every width *)
   let cx =
     if fixed <> None && (op = Syntax.Ast.LShift || op = RShift) then
-      C.Call (C.Dot (C.Call (C.Id "snakehead::Int", [ cx ]), if Semantic.Check.const_value x <> None then "value" else "clamped"), [])
+      C.Call (C.Dot (C.Call (C.Id "snakehead::Int", [ cx ]), if Semantic.Types.const_value x <> None then "value" else "clamped"), [])
     else cx in
   let cx = proven_operand op x cx in
   (* a set, list, dict or bytearray changes in place (an alias sees it: its operator op=); a frozenset or a
@@ -1242,7 +1242,7 @@ and lfor_range fx sx (s : stmt) v start stop step b =
      elsewhere snakehead::range_step, which gives the stop where the step would reach or
      pass it (CPython's range ends there) *)
   let far =
-    match (stop.e, Semantic.Check.const_value stop) with
+    match (stop.e, Semantic.Types.const_value stop) with
     | _, Some v -> if step > 0L then Int64.compare v (Int64.sub (Syntax.Int_mode.max_value ()) step) <= 0 else Int64.compare v (Int64.sub (Syntax.Int_mode.min_value ()) step) >= 0
     (* a length is in [0, 2**62): a counter below it plus a step below 2**62 fits, and a counter
        above it (> 0) plus a negative step fits too *)
