@@ -1,0 +1,122 @@
+# How dynamic.ml is taken apart (README.md)
+source compiler/ocaml/src/semantic/dynamic.ml
+rest dynamic
+facade
+gone `open Syntax` `module A = Ast`
+
+file dynamic_locals
+(* SPDX-License-Identifier: MIT *)
+(* Dynamic code (Dynamic): the locals that a function of it assigns, declared as Anys. *)
+
+open Syntax
+module A = Ast
+(* opens *)
+
+--
+forced why why_ordinary known late_names at_prompt session_modes late lacks_hints is_dynamic_source any_ann none path is_any local global is_dunder
+target_names walrus_names `type scan = { mutable assigned : string list; mutable kept :` scan_block scan_stmt to_declare declaration unbound_name
+members_name stub_name bound_name answer_name peek_name local_declaration loops loop_stmt dunder_ret
+
+file dynamic_fields
+(* SPDX-License-Identifier: MIT *)
+(* Dynamic code (Dynamic): the fields that a class of it gives its objects, and the functions and classes with the
+   hints that they lack. *)
+
+open Syntax
+module A = Ast
+(* opens *)
+
+--
+self_targets assigned_fields above_init field_orders unordered asks_vars not_in_order_now not_in_order fields returns_value stmt_returns gives_more
+found_more may_give_more packed_name module_binds speaks_of_bytes note_module returns_none func typed_fields nested nested_stmt cls imports
+has_generator has_genexp attr_places attr_values
+
+file dynamic_enums
+(* SPDX-License-Identifier: MIT *)
+(* Dynamic code (Dynamic): Enums and NamedTuples, rewritten into what the checker and stdlib/ know. *)
+
+open Syntax
+module A = Ast
+(* opens *)
+
+--
+class_scope class_attr_global enum_kinds own_kinds is_enum member_call members enum_module is_enum_class is_enum_base is_value_enum is_enum_of
+of_flags mixed_enums flags_by_name enum_imports made_base keywords made_tuple is_namedtuple_call tuple_members field_type named_tuples enum_hooks
+flag_enums enum_values own_enums read_enums enum_members is_flag_class has_new canonical made_auto made_enum word
+`type enum_info = { root : string; mixed : string option; new` is_flags enum_class enums
+
+file dynamic_classes
+(* SPDX-License-Identifier: MIT *)
+(* Dynamic code (Dynamic): what CPython does as a class is made (hooks, decorated methods, __slots__, bases that are
+   built in), the names that a program gives one more meaning, and `except` clauses whose class is computed. *)
+
+open Syntax
+module A = Ast
+(* opens *)
+
+--
+own_built_ins special_attr special_def cached_properties hooked hooks_found is_hooked module_stem hook_facts hook_prefix hook_name subclass_hooks
+plain_method decorated_methods slots_of given_below given_own given_first parents bound_in slots below binds_name has_slot given_as_it_runs
+maybe_unbound is_given given_names note_given `type meant = Kind of string | Member of string * string` meanings stars modules some_kind forget_given
+builtin_kinds value_kinds made_whole is_value_base one_value_base note_meanings kinds_above own_self builtin_bases own_match_args clause_name
+bound_names computed_handlers special_getattrs except_names starred_lambdas
+
+file dynamic_stores
+(* SPDX-License-Identifier: MIT *)
+(* Dynamic code (Dynamic): the attributes of classes that are stored as the program runs, and the default values of
+   parameters. *)
+
+open Syntax
+module A = Ast
+(* opens *)
+
+--
+named_factories class_attrs stored any_stored any_own_stored stores_so may_store is_stored class_stored is_class_stored own_values any_own loose bases
+enum_value dynamic_classes class_values getters note_bases derives class_value given store_places typed_stores note_typed_stores bound_once
+own_namespace computed_std gets_any imports_parser forget_stored adapters note_stores
+
+file dynamic_rewrites
+(* SPDX-License-Identifier: MIT *)
+(* Dynamic code (Dynamic): hints erased, built-in functions and classes as values, and what is displayed of a type. *)
+
+open Syntax
+module A = Ast
+(* opens *)
+
+--
+default_var constant_default needs_field field_value is_dataclass_mark is_dataclass defaults generics type_vars hint_names bare_containers kept_hint
+erase_hints base_init base_inits built_ins built_ins_module type_displays has_first_value `let () = Anys.first_values := has_first_value` first_value
+bind_name bind_keyword delegate_name vars_name vars_sorted_name vars_to_sort from_name iterator_name delegates_name as_generator_name of_functions
+library_names union_aliases built_in_values
+
+file dynamic
+(* SPDX-License-Identifier: MIT *)
+(* Dynamic code (docs/design/microcontroller.md, 9.8). A module that says `# snakehead: mode=python`
+   on a line of its own near its top, or the REPL's program, is rewritten before it is checked so
+   that every name it leaves unannotated is an Any; the checker then lets an Any of such a module
+   be used without narrowing, each use a dynamic operation (Hir.Dyn) that only the register VM
+   runs. Annotated names keep their types and stay as checked as in any module.
+
+   The rewrite:
+   - a parameter without an annotation: `: Any` (a method's self excepted); a function without a
+     return annotation: `-> Any`, or `-> None` for __init__ and the protocol's type for the
+     dunders whose result Snakehead types (__str__, __repr__: str; __len__, __hash__: int;
+     __bool__ and the comparisons: bool);
+   - each local a function assigns (not a parameter, a global, a nonlocal, a name it annotates,
+     a function, a class or an import): `x: Any = None` first thing in its body;
+   - each global the module's top level assigns without an annotation: `x: Any = None` before the
+     module's first statement that is not a docstring or an import;
+   - a for loop's targets: a hidden name each, the variables assigned from them first thing in
+     the body, so that a typed iterable (a range) still runs typed;
+   - in a class's __init__, `self.x = v`, the first for each x the class does not annotate:
+     `self.x: Any = v` (fields).
+   A local read before it is assigned raises UnboundLocalError, as in CPython (local_declaration);
+   a module variable read before it is assigned holds None, where CPython raises NameError.
+
+   It is made of the files below, each of which uses only those before it. *)
+
+open Syntax
+(* opens *)
+module A = Ast
+
+--

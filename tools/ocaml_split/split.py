@@ -209,6 +209,9 @@ def main() -> None:
                 d.text = d.text.replace(old, new)
         for dropped in plan.drop:
             d.text = d.text.replace(dropped + "\n", "").strip("\n")
+    there = {d.key for d in defs}
+    for d in defs:
+        d.uses = [n for n in d.uses if n in there]   # (not what a header defines)
     order = {f.name: i for i, f in enumerate(plan.files)}
     at = {d.key: order[d.home] for d in defs}
     wrong = [f"{d.key} ({d.home}) uses {n} ({plan.files[at[n]].name})" for d in defs for n in d.uses if n not in plan.forward and at[n] > order[d.home]]

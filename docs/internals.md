@@ -11,6 +11,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/syntax/walrus.ml` | where an assignment expression may stand: CPython's errors of its scopes, and the places not supported yet |
 | `compiler/ocaml/src/syntax/read_params.ml` | parameters of `Iterable`, `Sequence` and `Mapping`: the function written once for each type they may be |
 | `compiler/ocaml/src/syntax/decorate.ml` | the program's own decorators, rewritten on the tree: as values, or written into the functions they decorate (types.md, "Decorators") |
+| `compiler/ocaml/src/semantic/effects.ml`, `dynamic.ml` | effects (raises, faults, allocation), and the rewrites of dynamic code: each includes its parts, `effects_*.ml` and `dynamic_*.ml`, and its first comment says what it is |
 | `compiler/ocaml/src/semantic/eq_object.ml` | the `__eq__` of a class for an `other` of any type, which `v == 1` asks |
 | `compiler/ocaml/src/semantic/total_ordering.ml` | `functools.total_ordering`: the orders a class lacks, written from one it has as methods of its body |
 | `compiler/ocaml/src/syntax/made.ml` | the names of what the compiler puts beside a definition (a default, a decorator's argument, a class's attribute, a cache), made and taken apart: the REPL tells the definitions of one name apart by them |
@@ -36,7 +37,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/semantic/context.ml` | what the checker knows while it checks: a module's names, a function's scope, the checker's state (the body, the module and the program being checked), the names of the locals it makes |
 | `compiler/ocaml/src/semantic/quiet.ml` | which failures go to an `except` clause of their own function as a jump, with no exception made ([design/exceptions.md](design/exceptions.md)); both back ends ask |
 | `compiler/ocaml/src/semantic/ranges.ml` | the range rules of SPEC.md 3.3 as `docs/design/integers.md` section 2 makes them an algorithm: each int expression's range or why it has none (`of_expr`), each int local's, whether a value is held in 64 bits, 128 bits or tagged (`held`), the conversions to a plain int that may allocate (`conversions`); the `@noalloc` rule (`effects.ml`) and the lowering's decisions (`cpp_shape.ml`) read them, and `snakehead check --report=ranges` prints them (`report`) |
-| `compiler/ocaml/src/semantic/types.ml` | annotations, unions, type parameters and bounds, generic class instances, hashability, `assignable`, `expect_ty`, the unifier, constant folding |
+| `compiler/ocaml/src/semantic/types.ml` | annotations, unions, type parameters and bounds, generic class instances, hashability, `assignable`, `expect_ty`, the unifier, constant folding; its parts, in their order, are the `types_*.ml` that it includes (type parameters, keys, hints, Protocols, dynamic code, the value where a type is expected) |
 | `compiler/ocaml/src/semantic/closed_world.ml` | the checks that depend on the classes below a class, run at the use and again once every module is checked |
 | `compiler/ocaml/src/semantic/dunders.ml` | the special methods the language's operations call on objects (`o[k]`, `len(o)`, `in`, loops, truth, order, operators): which, and what their signatures must be |
 | `compiler/ocaml/src/semantic/type_args.ml` | the classes the program gives as type arguments, and which generic code compares or shows values of its type parameters |
@@ -47,7 +48,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/semantic/format_parse.ml` | the `%`, `str.format()` and format-spec parsers |
 | `compiler/ocaml/src/semantic/linear.ml`, `touches.ml`, `relations.ml`, `certificates.ml` | relations between values ([design/relations.md](design/relations.md)): the prover (linear inequalities, certificates), what a call may change, and the walk that collects facts and answers for indexes, divisors, counts, `pop()` and int ranges |
 | `compiler/ocaml/src/semantic/class_consts.ml` | the constants of class bodies, rewritten as a module is loaded: a number stays in the class, another value, or one the program assigns, becomes a hidden variable of the module |
-| `compiler/ocaml/src/semantic/decl.ml` | declarations: signatures, Enums, classes (members, overrides, value structs), constants, `module_shape`, `init_shape` |
+| `compiler/ocaml/src/semantic/decl.ml` | declarations: signatures, Enums, classes (members, overrides, value structs), constants, `module_shape`, `init_shape`; its parts are the `decl_*.ml` that it includes |
 | `compiler/ocaml/src/semantic/stubs.ml` | reading host API stubs (`.pyi`) |
 | `compiler/ocaml/src/semantic/log_calls.ml` | snakehead.log's calls with `**values`: which they are, the keys and values they refuse, a call's place (its logger's name, file, line and function); `Check_library.log_call` writes them out (stdlib.md, "The log library") |
 | `compiler/ocaml/src/semantic/place_of_compiler.ml` | where `runtime/` and `stdlib/` are: upward from the executable; and whether that is an unpacked release ([releases.md](releases.md#the-files)) |

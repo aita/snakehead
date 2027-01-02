@@ -1,0 +1,176 @@
+# How decl.ml is taken apart (README.md)
+source compiler/ocaml/src/semantic/decl.ml
+rest decl
+facade
+gone error `open Hir` `open Context` `open Types` `module A = H1.Tree` `module W = H1.Walk` `module S = Syntax.Ast` `module SW = Syntax.Ast_walk` `module Lower = H1.Lower`
+
+file decl_defaults
+(* SPDX-License-Identifier: MIT *)
+(* Declarations (Decl): the default values of parameters, the parameters of a constructor, and what __init__ must do
+   first (init_shape). *)
+
+open Hir
+open Context
+open Types
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+module S = Syntax.Ast
+module SW = Syntax.Ast_walk
+module Lower = H1.Lower
+
+let error = Syntax.Diag.error
+
+--
+own_class_attr `let () = Stdmods.has_attribute := own_class_attr` held_by_exception same_signature overrides_signature const_same defaults_compatible
+const_shape check_builtin_default host_stub check_default in_field_default in_def_time at_def_time factory_default is_factory_default dc_init_fields
+dc_init_params positional_count ctor_params ctor_shown type_self init_shape never_returns iterable_results type_is type_is_result
+
+file decl_signatures
+(* SPDX-License-Identifier: MIT *)
+(* Declarations (Decl): a function's signature, from its hints, and what its decorators claim. *)
+
+open Hir
+open Context
+open Types
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+module S = Syntax.Ast
+module SW = Syntax.Ast_walk
+module Lower = H1.Lower
+
+let error = Syntax.Diag.error
+
+--
+make_param signature plain_signature awaitable_cls generator_of claim_names is_claim `type claims = { c_noalloc : loc option; c_noraise : loc opti`
+claims_of final_methods override_methods final_classes
+
+file decl_shapes
+(* SPDX-License-Identifier: MIT *)
+(* Declarations (Decl): what may run as a module is imported (module_shape), type aliases, and Enums. *)
+
+open Hir
+open Context
+open Types
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+module S = Syntax.Ast
+module SW = Syntax.Ast_walk
+module Lower = H1.Lower
+
+let error = Syntax.Diag.error
+
+--
+type_alias declare_aliases split_cpp is_overload_dec module_shape enum_kind_of enum_decl
+
+file decl_classes
+(* SPDX-License-Identifier: MIT *)
+(* Declarations (Decl): classes, with their bases, decorators, constants and methods. *)
+
+open Hir
+open Context
+open Types
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+module S = Syntax.Ast
+module SW = Syntax.Ast_walk
+module Lower = H1.Lower
+
+let error = Syntax.Diag.error
+
+--
+declare_enums declare_classes slots slots_value declared_slots slot_names has_dict family_has_dict declare_slots check_slots dc_unsafe_hash dc_kw_only
+dc_no_match_args generic_base protocol_bases named_protocols leave_out made_of_named note_made named_protocol class_header declare_constants
+check_special_method cls_calls sure_cls_calls class_method_calls overload_signature declare_method_overloads declare_method declare_setter base_ctor
+assigned_first base_init_shape
+
+file decl_fields
+(* SPDX-License-Identifier: MIT *)
+(* Declarations (Decl): the fields of dataclasses, and of the others that a class's body declares. *)
+
+open Hir
+open Context
+open Types
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+module S = Syntax.Ast
+module SW = Syntax.Ast_walk
+module Lower = H1.Lower
+
+let error = Syntax.Diag.error
+
+--
+typing_name wrapped_ann literal_value factory_expr dc_field declared_above dc_fields_of dc_init_meth text_defaults no_declared_twice with_no_hash
+is_ours `let () = Syntax.Own_member.is_ours := is_ours` ours_somewhere private_clash shared_names private_clashes
+
+file decl_members
+(* SPDX-License-Identifier: MIT *)
+(* Declarations (Decl): the members of classes together: what a class may derive from, what overrides what, and the
+   methods made between two that differ (bridges). *)
+
+open Hir
+open Context
+open Types
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+module S = Syntax.Ast
+module SW = Syntax.Ast_walk
+module Lower = H1.Lower
+
+let error = Syntax.Diag.error
+
+--
+late_attribute empty_attribute class_members protocol_members check_bases loose_methods named_call by_name loosely note_loose wider_override
+gives_more valued note_valued default_exprs widens default_as moved_facts bridge_to make_bridge same_default behind_bridges protocol_bridges
+check_overrides hooks_called overrides
+
+file decl_makers
+(* SPDX-License-Identifier: MIT *)
+(* Declarations (Decl): the methods that the compiler adds: for default values that overrides do not share
+   (trampolines), and for what dynamic code makes (makers). *)
+
+open Hir
+open Context
+open Types
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+module S = Syntax.Ast
+module SW = Syntax.Ast_walk
+module Lower = H1.Lower
+
+let error = Syntax.Diag.error
+
+--
+dynamic_instances misfits makers default_trampolines trampoline_of trampoline_prefix maker_prefix trampoline_of_name is_bridge hidden_frame
+family_members varying_defaults missing_message make_trampoline add_default_trampolines protocol_calls check_protocol_calls depth maker_name
+bind_shape makes_itself bind_ctor members_of maker_method add_makers
+
+file decl
+(* SPDX-License-Identifier: MIT *)
+(* Declarations: what a module's definitions declare before any body is checked. Signatures, Enums, classes (bases,
+   decorators, fields, methods, overrides, value structs), constants, what may run at import time (module_shape) and
+   what __init__ must do first (init_shape). The checker passes what needs it: [const], a constant expression's value;
+   [check_value], an Enum member's.
+
+   It is made of the files below, each of which uses only those before it; functions, and the classes that are C++
+   values, are declared here. *)
+
+open Hir
+open Context
+open Types
+(* opens *)
+module A = H1.Tree
+module W = H1.Walk
+module S = Syntax.Ast
+module SW = Syntax.Ast_walk
+module Lower = H1.Lower
+
+let error = Syntax.Diag.error
+
+--

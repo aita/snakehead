@@ -1,0 +1,100 @@
+# How effects.ml is taken apart (README.md)
+source compiler/ocaml/src/semantic/effects.ml
+rest effects
+facade
+gone `open Hir`
+
+file effects_stack
+(* SPDX-License-Identifier: MIT *)
+(* Effects (Effects): which functions are on a cycle of calls, and how much of the stack one takes: which count their
+   depth, and which ask for an interrupt. *)
+
+open Hir
+(* opens *)
+
+--
+recursive fact_names fact_digest fact_bool fact_func_key is_recursive_func is_recursive_meth largest_value value_bytes small_frame operation_bytes
+large_frame large_frame_dev frame_bytes begins_nothing leaves passed_on called_by_name leaf_as_written all_overrides find_leaves counts_func
+counts_meth polling_loops polls short_range_steps leaf_body short_range mark_polling_loops polls_at_entry_func polls_at_entry_meth below unwritten
+too_long unordered written
+
+file effects_raises
+(* SPDX-License-Identifier: MIT *)
+(* Effects (Effects): which exceptions an operation, an expression or a statement may raise, with those of the
+   functions it calls. *)
+
+open Hir
+(* opens *)
+
+--
+counted_raises script_recursive is_script_recursive_func is_script_recursive_meth joining joined union kept_answers keep_answer forget_kept
+keeping_answers `include Runtime_calls` generated_dunder_name generator_of generates generated_key generated_nodes generated_of generated_node
+is_recursive_generated runtime_runs hashed_in base_init_runs any_generator_raises host_exceptions host_raised converts_int claimed_raises_overflow
+converted converting settled host_own_raises own_raises job_raises pep479 resumption_errors resumed_raises fn_raises loads is_loaded meets_others
+note_raise_tables kept_value_raises value_raises runtime_raises runtime_raises_ in_text int_in_text args_text exception_in_text is_exception_text
+generated_reads_unset generated_text_raises generated_text_runs builtin_raises callee_raises_raw runtime_text note_runtime_text callee_key
+callee_raises callee_fails_raw callee_fails fits_host claimed_host call_cannot_raise nonzero_constant two nonzero count_ok index_ok cur_ranges
+ranges_cache mod_texts `type whole = { field : cls -> field -> Ranges.range option;` whole with_ranges always_le is_int_result int_bits
+float_overflows iterates_dict runs_code writes_dict_expr may_write_dict loop_may_change checked arith_raises small_repeat repeated_ty arith_tested
+optional_global int_known fits_word short_text word_arguments encodes holds_any argument_raises unassigned in_generator range_may_cut element_tested
+op_tested op_raises `type raised_by = Raised of cls | By_func of func | By_meth o` same_raised kept_dunders
+`let () = forget_kept := fun () -> Hashtbl.reset kept_dunders` dunders_raised dunders_raises text_dunders key_dunders cmp_dunders compare_dunders
+combined_keys stores_key combined_raises chain_dunders held_classes held_texts logged_texts runtime_methods compare_raises note_held_texts
+held_by_generated exception_texts runs_no_key meets_no_item runtime_calls_raises result_tested change_raises call_raises changed_raises stmt_op_raises
+exit_truth expr_raises idle_handler exit_raises block_raises stmt_raises stmt_raises_ checked_answers has_checked_read fails_answers expr_fails
+block_fails stmt_fails
+
+file effects_noalloc
+(* SPDX-License-Identifier: MIT *)
+(* Effects (Effects): what may allocate, for the claim @noalloc and for the collector's safe points. *)
+
+open Hir
+(* opens *)
+
+--
+first first_of meth_name describe via site dc_factory_allocates stopping may_stop_func may_stop_meth step_keys for_steps func_steps meth_steps
+func_site made_without_body meth_site meth_unsafe operator_makes aug_unsafe dc_ctor_unsafe int_held_or_small makes_int big_why big_range big_int_site
+boxed_local boxed_in boxed_by range_makes cur_tparams constrained_site aug_int_site aug_site dunders_unsafe runtime_calls_unsafe low_operands
+printed_plainly boxed_anew expr_unsafe expr_unsafe_ block_unsafe stmt_unsafe check_noalloc
+
+file effects_noraise
+(* SPDX-License-Identifier: MIT *)
+(* Effects (Effects): where a function may raise, for the error that says so of one that claims @noraise. *)
+
+open Hir
+(* opens *)
+
+--
+claimed_raises class_names raise_sites raise_busy stmt_own_raises missing_index missing_operand block_raise_site stmt_raise_site expr_raise_site
+body_raise_site meth_raise_site callee_raise_site broken_claim check_noraise
+
+file effects_graph
+(* SPDX-License-Identifier: MIT *)
+(* Effects (Effects): the edges of the call graph (Callgraph), and over it the fixed point of what every function
+   raises and whether it fails. *)
+
+open Hir
+(* opens *)
+
+--
+body_of overrides_cache with_overrides resumed_by_call resumed_by_loop host_reentry first_value direct_generator first_group
+`type groups = { nodes_of : string list -> repr:bool -> ty ->` groups run_by_runtime generated_callees calls_of reads_of roots_of counts_node
+raised_by_node values_made `type last = { roots : Callgraph.node array; bodies : stmt li` found_last found_now raises_and_fails_anew raises_as_before
+forget_raises raises_and_fails
+
+file effects
+(* SPDX-License-Identifier: MIT *)
+(* Effects (specification 4.1, 4.2, 7.2, 7.3, 7.4): which exceptions a function may raise, by class (those of its
+   raise statements and those of the runtime's operations it performs: an IndexError of xs[i], a KeyError of d[k],
+   ...), and whether it may allocate, as fixed points over the call graph. The raise set decides where the error
+   lowering checks after a call and after a guard; the claims @noalloc and @noraise (SPEC.md 4.5) are checked against
+   both. The fail flag (an operation's error: one of the raise set's classes, or an int's overflow, which no except
+   clause catches until C9) is kept for the lowering's evaluation order and lines.
+
+   It is made of the files below, each of which uses only those before it; what may allocate, the claims, and where a
+   thread may stop are found here. *)
+
+open Hir
+(* opens *)
+
+--

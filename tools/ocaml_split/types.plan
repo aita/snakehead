@@ -1,0 +1,128 @@
+# How types.ml is taken apart (README.md)
+source compiler/ocaml/src/semantic/types.ml
+rest types
+facade
+gone `module A = Syntax.Ast` `module W = Syntax.Ast_walk` `open Hir` `open Context`
+
+file types_generics
+(* SPDX-License-Identifier: MIT *)
+(* Types (Types): type parameters with their bounds, the instances of generic classes and of generic Protocols, and
+   unions. *)
+
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+open Hir
+open Context
+(* opens *)
+
+--
+error bound_of written_param as_bound as_seq_tuple view_list is_pool_future as_seq dict_keys_list dict_keys_view as_seq_keys as_base shape wild
+outside outsides alike `type 'a by_function = { all : (ty * 'a) list; kept_by : (int` by_function matching
+`type kept_instance = { icls : cls; mutable live : bool }` instance_table instance_key instance_stack sync_instances instantiate given_class
+instance_base map_ty `type protocol_instance = { pgeneric : cls; pargs : ty list;` protocol_instances protocols_ready instance_of_protocol
+protocol_instance fill_protocol protocol_ready self_class member_ty is_cdata_class union_ty union_ann literal_ty wrap_of_name param_may_be_object
+generated_by has_gen_eq
+
+file types_keys
+(* SPDX-License-Identifier: MIT *)
+(* Types (Types): which types have equality, an order and a hash, and so what may be a dict's key and a set's element. *)
+
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+open Hir
+open Context
+(* opens *)
+
+--
+less_met members_apart compared_by_eq own_eq gen_eq eq_root subtree replaces_gen_eq dc_eq_dispatches union_eq_ok plain_union eq_family union_family
+hashed_by_fields identity_root hash_or_eq_below any_fields_unhashed hashable hashable_kinds hashable_decl typed_only may_lose_hash require_hashable
+`type traits = { ordered : bool; hashed : bool; numeric : boo` no_traits protocol_traits traits_of
+
+file types_hints
+(* SPDX-License-Identifier: MIT *)
+(* Types (Types): the type that an annotation writes (ann_ty), and which modules are dynamic code. *)
+
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+open Hir
+open Context
+(* opens *)
+
+--
+numbers numeric is_numeric bound_only bare_generics satisfies_hook annotated_parts is_reflect_module cdata_class cdata_annotation cdata_c_type
+library_type is_library_of ffi_module cdata_converted is_array_type typing_names is_never type_is_of dynamic_mods dialects opened dialect_of read_only
+marked_mods hinted_mods mixed_mods class_elsewhere ann_ty literal_ann type_param_bounds
+
+file types_protocols
+(* SPDX-License-Identifier: MIT *)
+(* Types (Types): whether a value of a type may be stored where another is expected as it is (assignable), and whether
+   a class has what a Protocol asks for. *)
+
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+open Hir
+open Context
+(* opens *)
+
+--
+held assignable member_of_union wanted_bridges want_bridge own_value_over conform_error class_of_value wrapper_name wrapper_of erase ordered
+order_methods ordered_class ordered_classes param_methods satisfies `let () = satisfies_hook := satisfies` enum_as_value
+
+file types_dynamic
+(* SPDX-License-Identifier: MIT *)
+(* Types (Types): Any, and the values of dynamic code: when one is boxed and how it is read
+   (docs/design/microcontroller.md, 9.8). *)
+
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+open Hir
+open Context
+(* opens *)
+
+--
+any_use_text any_use no_any mentions_any unboxable `module Later_none = struct let known : (string * (int * int)` any_reads_as
+`type place = Unknown | Hinted | Inferred of name option (* t` into_hinted param_places field_params param hint_there part_unsaid into_ unsaid into
+objects_as_prims suspect mixed_mod left_now mixed_now `let () = any_fields_unhashed := mixed_mod` runs_on typed_rules typed_takes as_typed
+known_when_run inferred_anns written_ann hinted_vars hinted_rets hinted_fields body_place ret_written var_hints ret_hints field_hints keep_hint
+ret_hint_of note_var note_param note_ret hinted_sites note_field `let () = Implicit.map_ty := map_ty` note_replayed hinted_var hinted_field same_hint
+hinted_place var_hint field_hint place_hint with_type widen_hint hint_parts hint_too_narrow widen_as into_elements is_dyn_exit boxing_for_dynamic
+dynamic_now dynamic_params is_dynamic_any for_dynamic dyn_tuple_item table copied fresh hinted_temps hinted_value hinted_number takes_anys any_defs
+hinted_params hinted_defs def_params identity_asked holds_tuple identity_solved tuples_made note_identity may_be_tuple num_union plain_tuple loop_over
+one_box note_temp held_tables contents_proved list_member with_lists held_table held_as_it_is other_keys to_any boxed_in_dynamic own_names
+`let () = Anys.origin := (fun () -> if Stdmods.in_std_module` note_reach dyn dyn_ordered dyn_binop dyn_cmpop dyn_any param_asked param_any
+numbers_kept number number_or_none known_as dyn_number dyn_object of_dynamic_class dyn_boxable by_reference twin_class twin_enum dyn_reads_as
+dyn_union_member immutable deep_copied any_unread any_place_text any_test dyn_to `let () = hinted_params := List.for_all (fun p -> p.pkind = P`
+lit_of_expr as_tuple nt_fits same_container
+
+file types_fit
+(* SPDX-License-Identifier: MIT *)
+(* Types (Types): the value that an expression is where a type is expected (expect_ty): converted, its None ruled out,
+   or an error; and the types that a call's arguments give its type parameters (unify). *)
+
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+open Hir
+open Context
+(* opens *)
+
+--
+expect_placeholder settle_part int_as_float_text to_c_double warn_int_as_float int_as_float is_complex as_complex real_as_complex bool_as_int_hint
+unnamed_file maker then_close iterate_object types_looked_for but_none may_be_none maybe_none settle scope settled_items any_checked std_result
+any_item items_settle widens_numbers tuple_fits same_to_a_checker takes_none good_as_text no_hidden_member may_be_hidden widened_union spreads_as
+proved converted stored_to_by_names lists_own target_objects never_comes none_comes proved_why plain_class plain_object call_alone read_as_proved
+read_as_number literal in_any tested_misfit below only_none as_none none_where fits_but_none expect_ty widen unwiden to_float unify
+
+file types
+(* SPDX-License-Identifier: MIT *)
+(* Types: annotations read into types, unions, type parameters and their bounds, generic class instances, what may be
+   a dict key, what a value fits (assignable, expect_ty) and matching types with type parameters to infer (unify).
+
+   It is made of the files below, each of which uses only those before it; constant expressions, folded, are here. *)
+
+open Hir
+open Context
+(* opens *)
+module A = Syntax.Ast
+module W = Syntax.Ast_walk
+
+--
