@@ -152,7 +152,7 @@ l 338 341
 f 231 343 89 frozen
 346 148 def deep(seen: list[str]) -> None:
 351 149 try:
-353 150 Deep(100000) + 1
+353 150 Deep(1_000_000) + 1  # (more than any stack holds: a release build needs some 50 bytes a call)
 354 151 seen.append("after a recursion")
 l 352 355
 356 153 print("RecursionError")
