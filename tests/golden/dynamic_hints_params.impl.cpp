@@ -125,6 +125,7 @@ bool P::eq_(Any other)
     static constexpr py::Function fn_{"__eq__", snk_file_, 100};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, other, (Int) tmp_3);
     if (!py::any_is_object<P>(other)) {
         // L102: return NotImplemented
@@ -181,6 +182,7 @@ SNK_SMALL bool PP::eq_(Any o)
     static constexpr py::Function fn_{"__eq__", snk_file_, 182};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_v_1{"v"};  SNK_ROOTS(this, o);
     // L183: return isinstance(o, PP) and o.v == self.v

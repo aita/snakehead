@@ -9,7 +9,7 @@ file dynamic_generic_class.impl.cpp dynamic_generic_class.py
 26 15 def second(box: Box[Any], y: Any) -> Any:
 28 16 return y
 32 19 def inside(box: Box[Any]) -> Any:
-37 20 return box.get()
-f 33 45 19 inside
-48 23 print(second(Box(1), 2), inside(Box("text")), Box(3).get() + 1)
-f 49 66 1 <module>
+38 20 return box.get()
+f 33 46 19 inside
+49 23 print(second(Box(1), 2), inside(Box("text")), Box(3).get() + 1)
+f 50 67 1 <module>

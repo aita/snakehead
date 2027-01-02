@@ -29,6 +29,7 @@ SNK_SMALL void Holder::init_(Any v)
 {
     SNK_DEF("__init__", 96, void);
 
+    const py::call_level level_;
     this->x = 0;
     this->v = py::stored<Any>(this, v);  SNK_ROOTS(this, v);
     // L99: self.ok = type(v) is int
@@ -61,6 +62,7 @@ Any Holder::go()
     static constexpr py::Function fn_{"go", snk_file_, 101};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     if (this->ok) {  SNK_ROOTS(this, (Optional<Int>) tmp_1);
         // L103: return f(self.v)
         Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(this->v, "int | None");
@@ -95,6 +97,7 @@ Any tests(Any v)
 {
     SNK_DEF("tests", 15, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
@@ -358,6 +361,7 @@ Any flag(Any v)
 {
     SNK_DEF("flag", 46, Any);
 
+    const py::call_level level_;
     bool ok = py::any_is_int(v);
     if (ok) {  SNK_ROOTS(v, (Optional<Int>) tmp_1);
         // L49: return f(v)
@@ -373,6 +377,7 @@ Any early(Any v)
 {
     SNK_DEF("early", 53, Any);
 
+    const py::call_level level_;
     Any w = py::dyn::unbound();  SNK_ROOTS(v, w, (Optional<Int>) tmp_2);
     // L54: if type(v) is not int:
     //          return "no"
@@ -394,6 +399,7 @@ Any alias(Any raw)
 {
     SNK_DEF("alias", 60, Any);
 
+    const py::call_level level_;
     Any v = py::dyn::unbound();  SNK_ROOTS(raw, v, (Optional<Int>) tmp_2);
     // L61: if type(raw) is int:
     //          v = raw
@@ -416,6 +422,7 @@ Any guard(str v)
 {
     SNK_DEF("guard", 67, Any);
 
+    const py::call_level level_;
     Any x = py::dyn::unbound();
     bool matched = false;
     x = py::box(v);  SNK_GC_WITH(v, x);  SNK_ROOTS(v, x, (Optional<Int>) tmp_2);
@@ -443,6 +450,7 @@ Any tried(Any v)
 {
     SNK_DEF("tried", 75, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(v, result, (Optional<Int>) tmp_1);
     SNK_TRY {
@@ -478,6 +486,7 @@ SNK_SMALL Optional<Int> inner(Any x)
     static constexpr py::Function fn_{"inner", snk_file_, 83};
     SNK_FRAME(Optional<Int>);
     SNK_ENTER();
+    const py::call_level level_;
     // L84: return f(x)
     Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(x, "int | None");
             SNK_CHECK(84); SNK_GC_WITH(tmp_1);
@@ -487,8 +496,9 @@ SNK_SMALL Optional<Int> inner(Any x)
 // L87: def caller(v):
 Any caller(Any v)
 {
-    SNK_DEF("caller", 87, Any);  SNK_ROOTS(v, (Optional<Int>) inner_1);
+    SNK_DEF("caller", 87, Any);
 
+    const py::call_level level_;  SNK_ROOTS(v, (Optional<Int>) inner_1);
     // L88: if type(v) is int:
     //          return inner(v)
     bool tmp_1 =
@@ -505,8 +515,9 @@ Any caller(Any v)
 // L110: def by_name(o, v):
 SNK_SMALL std::variant<Int, str> by_name(Holder* o, Any v)
 {
-    SNK_DEF("by_name", 110, std::variant<Int, str>);  SNK_ROOTS(o, v);
+    SNK_DEF("by_name", 110, std::variant<Int, str>);
 
+    const py::call_level level_;  SNK_ROOTS(o, v);
     // L111: if type(v) is int:
     //           o.x = v
     //           return o.take(v)
@@ -544,6 +555,7 @@ SNK_SMALL Optional<Int> reads()
     static constexpr py::Function fn_{"reads", snk_file_, 120};
     SNK_FRAME(Optional<Int>);
     SNK_ENTER();
+    const py::call_level level_;
     // L121: return f(word)
     Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(dynamic_hint_guarded::word,
             "int | None");  SNK_CHECK(121); SNK_GC_WITH(tmp_1);
@@ -553,8 +565,9 @@ SNK_SMALL Optional<Int> reads()
 // L124: def asks():
 Any asks()
 {
-    SNK_DEF("asks", 124, Any);  SNK_ROOTS((Optional<Int>) reads_1);
+    SNK_DEF("asks", 124, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Optional<Int>) reads_1);
     // L125: if type(word) is int:
     //           return reads()
     bool tmp_1 =
@@ -573,6 +586,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<Holder> holder_obj;
     py::stack<Holder> holder_obj_1;
     dynamic_hint_guarded::word = py::stored_global<Any>(py::dyn::unbound());

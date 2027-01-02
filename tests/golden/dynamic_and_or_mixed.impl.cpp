@@ -35,7 +35,7 @@ Any both(Any a, Any b, Any c)
 {
     SNK_DEF("both", 11, Any);
 
-    const py::call_level level_;  SNK_ROOTS(a, c, (Any) boolop, (Any) boolops);
+    const py::call_level level_;
     // L12: return told("a", a) and told("b", b) or told("c", c)
     Any boolop = dynamic_and_or_mixed::told("a", a);  SNK_CHECK(12);
             SNK_ROOTS(b, c, boolop, (Any) boolops);
@@ -57,7 +57,7 @@ Any either(Any a, Any b, Any c)
 {
     SNK_DEF("either", 15, Any);
 
-    const py::call_level level_;  SNK_ROOTS(a, c, (Any) boolop, (Any) boolop_2);
+    const py::call_level level_;
     // L16: return (told("a", a) or told("b", b)) and told("c", c)
     Any boolop = dynamic_and_or_mixed::told("a", a);  SNK_CHECK(16);
             SNK_ROOTS(b, c, boolop, (Any) boolop_2);

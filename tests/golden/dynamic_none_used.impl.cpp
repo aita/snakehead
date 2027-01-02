@@ -182,6 +182,7 @@ SNK_SMALL void named(P* p)
 {
     SNK_DEF("named", 82, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};  SNK_ROOTS(p);
     // L83: print(p.__class__.__name__)
     Any tmp_1 = py::dyn::type_of(py::box(p));  SNK_CHECK(83); SNK_GC_WITH(tmp_1);
@@ -206,6 +207,7 @@ Optional<Int> lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 96, Optional<Int>);
 
+    const py::call_level level_;
     // L96: handled(pick(i))
     // L96: handled(pick(i))
     SNK_REQUIRE(py::var_is_set(dynamic_none_used::snk_h_set_i, py::FaultKind::NameError,
@@ -222,6 +224,7 @@ Optional<Int> lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 100, Optional<Int>);
 
+    const py::call_level level_;
     // L100: changed(pick(i))
     // L100: changed(pick(i))
     SNK_REQUIRE(py::var_is_set(dynamic_none_used::snk_h_set_i, py::FaultKind::NameError,

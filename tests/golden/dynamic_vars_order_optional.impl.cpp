@@ -54,6 +54,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
             SNK_ROOTS((Some*) some_1, (Some*) some_2, (Some*) some_3, (py::shadow::ErasedWide) held,
                     (Any) held22, (list<Any>) comp, (Any) item22_26, (py::dyn::Loop) loop_1,

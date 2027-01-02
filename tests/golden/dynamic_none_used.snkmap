@@ -106,36 +106,36 @@ f 155 161 73 drop
 177 79 print(p is None)
 f 165 178 72 changed
 181 82 def named(p: P) -> None:
-187 83 print(p.__class__.__name__)
-190 84 print(p is None)
-f 182 191 82 named
-194 87 def tried(f) -> None:
-198 88 try:
-199 89 f()
-l 199 200
-201 91 print("AttributeError", e)
-l 201 202
-f 195 203 87 tried
-205 96 tried(lambda: handled(pick(i)))
-f 206 219 96 <lambda>
-221 100 tried(lambda: changed(pick(i)))
-f 222 235 100 <lambda>
-237 103 tried(lambda: until(chain))
-f 238 245 103 <lambda>
-248 7 from contextlib import suppress
-257 94 chain = P(1, P(2, None))
-259 95 for i in (0, 3):
-264 96 tried(lambda: handled(pick(i)))
-266 97 swallowed(pick(i))
-270 98 branched(pick(i), i > 0)
-275 99 branched(pick(i), False)
-278 100 tried(lambda: changed(pick(i)))
-281 101 named(pick(i))
-287 102 print(walked(chain), walked(pick(0)))
-292 103 tried(lambda: until(chain))
-f 249 294 1 <module>
-298 7 from contextlib import suppress
-g 357
-358 7 from contextlib import suppress
-g 363
-364 7 from contextlib import suppress
+188 83 print(p.__class__.__name__)
+191 84 print(p is None)
+f 182 192 82 named
+195 87 def tried(f) -> None:
+199 88 try:
+200 89 f()
+l 200 201
+202 91 print("AttributeError", e)
+l 202 203
+f 196 204 87 tried
+206 96 tried(lambda: handled(pick(i)))
+f 207 221 96 <lambda>
+223 100 tried(lambda: changed(pick(i)))
+f 224 238 100 <lambda>
+240 103 tried(lambda: until(chain))
+f 241 248 103 <lambda>
+251 7 from contextlib import suppress
+260 94 chain = P(1, P(2, None))
+262 95 for i in (0, 3):
+267 96 tried(lambda: handled(pick(i)))
+269 97 swallowed(pick(i))
+273 98 branched(pick(i), i > 0)
+278 99 branched(pick(i), False)
+281 100 tried(lambda: changed(pick(i)))
+284 101 named(pick(i))
+290 102 print(walked(chain), walked(pick(0)))
+295 103 tried(lambda: until(chain))
+f 252 297 1 <module>
+301 7 from contextlib import suppress
+g 360
+361 7 from contextlib import suppress
+g 366
+367 7 from contextlib import suppress

@@ -36,8 +36,9 @@ SNK_SMALL void Held::init_(Any v)
 // L9: def an_int(self) -> int | None:
 SNK_SMALL Optional<Int> Held::an_int()
 {
-    SNK_DEF("an_int", 9, Optional<Int>);  SNK_ROOTS(this);
+    SNK_DEF("an_int", 9, Optional<Int>);
 
+    const py::call_level level_;  SNK_ROOTS(this);
     // L10: return self.v
     Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(this->v, "int | None");
             SNK_CHECK(10); SNK_GC_WITH(tmp_1);
@@ -47,8 +48,9 @@ SNK_SMALL Optional<Int> Held::an_int()
 // L12: def a_float(self) -> float | None:
 SNK_SMALL Optional<double> Held::a_float()
 {
-    SNK_DEF("a_float", 12, Optional<double>);  SNK_ROOTS(this);
+    SNK_DEF("a_float", 12, Optional<double>);
 
+    const py::call_level level_;  SNK_ROOTS(this);
     // L13: return self.v
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {this->v, py::box(str("float | None")), py::box(&py::float_type),
@@ -61,8 +63,9 @@ SNK_SMALL Optional<double> Held::a_float()
 // L15: def a_bool(self) -> bool | None:
 SNK_SMALL Optional<bool> Held::a_bool()
 {
-    SNK_DEF("a_bool", 15, Optional<bool>);  SNK_ROOTS(this);
+    SNK_DEF("a_bool", 15, Optional<bool>);
 
+    const py::call_level level_;  SNK_ROOTS(this);
     // L16: return self.v
     Optional<bool> tmp_1 = py::dyn::to_union<Optional<bool>>(this->v, "bool | None");
             SNK_CHECK(16); SNK_GC_WITH(tmp_1);
@@ -72,8 +75,9 @@ SNK_SMALL Optional<bool> Held::a_bool()
 // L18: def a_str(self) -> str | None:
 SNK_SMALL Optional<str> Held::a_str()
 {
-    SNK_DEF("a_str", 18, Optional<str>);  SNK_ROOTS(this);
+    SNK_DEF("a_str", 18, Optional<str>);
 
+    const py::call_level level_;  SNK_ROOTS(this);
     // L19: return self.v
     Optional<str> tmp_1 = py::dyn::to_union<Optional<str>>(this->v, "str | None");
             SNK_CHECK(19); SNK_GC_WITH(tmp_1);
@@ -105,7 +109,8 @@ SNK_SMALL Optional<Int> Held::at(Int i)
     }
     static constexpr py::Function fn_{"at", snk_file_, 21};
     SNK_FRAME(Optional<Int>);
-    SNK_ENTER();  SNK_ROOTS(this, i);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this, i);
     // L22: return self.xs[i]
     Any tmp_1 = py::dyn::getitem(this->xs, py::box(i));
             SNK_DROP(i); SNK_CHECK(22); SNK_GC_WITH(tmp_1);
@@ -119,6 +124,7 @@ void main()
 {
     SNK_DEF("main", 25, void);
 
+    const py::call_level level_;
     py::stack<Held> held_obj;
     py::stack<Held> held_obj_1;
     py::stack<Held> held_obj_2;

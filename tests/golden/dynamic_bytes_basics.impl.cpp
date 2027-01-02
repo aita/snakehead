@@ -43,6 +43,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_lower_1{"lower"};
     static constinit const py::dyn::Site site_find_1{"find"};

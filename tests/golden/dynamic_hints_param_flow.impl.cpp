@@ -73,6 +73,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_hints_param_flow::NOTHING = py::stored_global<Left*>(nullptr);
     dynamic_hints_param_flow::LATER = py::stored_global<Left*>(nullptr);
 

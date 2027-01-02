@@ -339,8 +339,9 @@ SNK_SMALL Int neg(Optional<Int> a)
 // L69: def rng(a: int) -> int:
 SNK_SMALL Int rng(Optional<Int> a)
 {
-    SNK_DEF("rng", 69, Int);  SNK_ROOTS(a);
+    SNK_DEF("rng", 69, Int);
 
+    const py::call_level level_;  SNK_ROOTS(a);
     // L70: return len(range(a))
     SNK_REQUIRE(py::not_none_or(a, "'NoneType' object cannot be interpreted as an integer"), 70);
             SNK_GC();

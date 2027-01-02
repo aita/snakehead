@@ -3568,6 +3568,7 @@ Optional<Int> total(Iterator<Any>* it)
 {
     SNK_DEF("total", 7, Optional<Int>);
 
+    const py::call_level level_;
     Any n = py::dyn::unbound();
     n = py::box(Int(0));  SNK_GC_WITH(it, n);
     Any x;
@@ -3599,6 +3600,7 @@ SNK_SMALL Int some(Iterator<Any>* it)
 {
     SNK_DEF("some", 36, Int);
 
+    const py::call_level level_;
     // L37: return 0 if it is None else len(list(it))
     Int value_1;
     if (it == none) {
@@ -3892,6 +3894,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_n_2{"n"};
     dynamic_iterator_any::u = py::stored_global<Any>(py::dyn::unbound());

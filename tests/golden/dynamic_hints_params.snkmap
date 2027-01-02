@@ -13,91 +13,91 @@ file dynamic_hints_params.cppm dynamic_hints_params.py
 165 46 def __init__(self) -> None:
 167 47 self.root: Node[K, V] | None = None
 171 49 def get(self, key: K) -> V | None:
-177 50 cur = self.root
-178 51 while cur is not None:
-180 52 c = key.compare_to(cur.key)
-195 53 if c == 0:
-196 54 return cur.value
-198 55 if c < 0:
-199 56 cur = cur.left
-201 58 cur = cur.right
-204 59 return None
-f 172 205 49 get
-208 61 def put(self, key: K, value: V) -> None:
-214 62 if self.root is None:
-215 63 self.root = Node(key, value)
-216 64 return
-220 65 cur = self.root
-222 66 while True:
-224 67 c = key.compare_to(cur.key)
-239 68 if c == 0:
-240 69 cur.value = value
-241 70 return
-243 71 if c < 0:
-244 72 if cur.left is None:
-245 73 cur.left = Node(key, value)
-246 74 return
-249 75 cur = cur.left
-252 77 if cur.right is None:
-253 78 cur.right = Node(key, value)
-254 79 return
-257 80 cur = cur.right
-f 209 261 61 put
-264 82 def first(self):
-269 83 return self.root.key
-f 265 271 82 first
-285 96 class P:
-302 108 class Q:
-312 123 return all(map(lambda y: y != x, self.items))
-325 112 class Bag[T]:
-347 113 def __init__(self) -> None:
-351 114 self.items: list[T] = []
-f 348 352 113 __init__
-355 116 def has(self, x: T) -> bool:
-359 117 for y in self.items:
-365 118 if y == x:
-367 119 return True
-371 120 return False
-f 356 372 116 has
-375 122 def lacks(self, x: T) -> bool:
-380 123 return all(map(lambda y: y != x, self.items))
-l 387 389
-l 390 391
-f 376 401 122 lacks
-404 125 def add(self, x: T) -> None:
-410 126 if not self.has(x):
-412 127 self.items.append(x)
-f 405 414 125 add
-430 170 return self.has_some(lambda it: it == x)
-443 155 class Set[T]:
-465 156 def __init__(self, n: int = 4):
-469 157 self.items: list[T] = []
-f 466 470 156 __init__
-473 159 def has_some(self, fn: Callable[[T], bool]) -> bool:
-477 160 for x in self.items:
-483 161 if fn(x):
-485 162 return True
-489 163 return False
-f 474 490 159 has_some
-493 165 def add(self, x: T) -> None:
-499 166 if not self.contains(x):
-501 167 self.items.append(x)
-f 494 503 165 add
-506 169 def contains(self, x: T) -> bool:
-511 170 return self.has_some(lambda it: it == x)
-f 507 513 169 contains
-529 175 return self.has_some(lambda it: it is x)
-542 173 class IdSet(Set):
-557 174 def contains(self, x: Any) -> bool:
-574 175 return self.has_some(lambda it: it is x)
-f 570 577 174 contains
-593 178 class PP:
-628 123 return all(map(lambda y: y != x, self.items))
-f 629 635 123 <lambda>
-637 170 return self.has_some(lambda it: it == x)
-f 638 644 170 <lambda>
-646 175 return self.has_some(lambda it: it is x)
-f 647 654 175 <lambda>
+178 50 cur = self.root
+179 51 while cur is not None:
+181 52 c = key.compare_to(cur.key)
+196 53 if c == 0:
+197 54 return cur.value
+199 55 if c < 0:
+200 56 cur = cur.left
+202 58 cur = cur.right
+205 59 return None
+f 172 206 49 get
+209 61 def put(self, key: K, value: V) -> None:
+216 62 if self.root is None:
+217 63 self.root = Node(key, value)
+218 64 return
+222 65 cur = self.root
+224 66 while True:
+226 67 c = key.compare_to(cur.key)
+241 68 if c == 0:
+242 69 cur.value = value
+243 70 return
+245 71 if c < 0:
+246 72 if cur.left is None:
+247 73 cur.left = Node(key, value)
+248 74 return
+251 75 cur = cur.left
+254 77 if cur.right is None:
+255 78 cur.right = Node(key, value)
+256 79 return
+259 80 cur = cur.right
+f 210 263 61 put
+266 82 def first(self):
+271 83 return self.root.key
+f 267 273 82 first
+287 96 class P:
+304 108 class Q:
+314 123 return all(map(lambda y: y != x, self.items))
+327 112 class Bag[T]:
+349 113 def __init__(self) -> None:
+353 114 self.items: list[T] = []
+f 350 354 113 __init__
+357 116 def has(self, x: T) -> bool:
+361 117 for y in self.items:
+367 118 if y == x:
+369 119 return True
+373 120 return False
+f 358 374 116 has
+377 122 def lacks(self, x: T) -> bool:
+382 123 return all(map(lambda y: y != x, self.items))
+l 389 391
+l 392 393
+f 378 403 122 lacks
+406 125 def add(self, x: T) -> None:
+412 126 if not self.has(x):
+414 127 self.items.append(x)
+f 407 416 125 add
+432 170 return self.has_some(lambda it: it == x)
+445 155 class Set[T]:
+467 156 def __init__(self, n: int = 4):
+471 157 self.items: list[T] = []
+f 468 472 156 __init__
+475 159 def has_some(self, fn: Callable[[T], bool]) -> bool:
+479 160 for x in self.items:
+485 161 if fn(x):
+487 162 return True
+491 163 return False
+f 476 492 159 has_some
+495 165 def add(self, x: T) -> None:
+501 166 if not self.contains(x):
+503 167 self.items.append(x)
+f 496 505 165 add
+508 169 def contains(self, x: T) -> bool:
+513 170 return self.has_some(lambda it: it == x)
+f 509 515 169 contains
+531 175 return self.has_some(lambda it: it is x)
+544 173 class IdSet(Set):
+559 174 def contains(self, x: Any) -> bool:
+576 175 return self.has_some(lambda it: it is x)
+f 572 579 174 contains
+595 178 class PP:
+630 123 return all(map(lambda y: y != x, self.items))
+f 631 637 123 <lambda>
+639 170 return self.has_some(lambda it: it == x)
+f 640 646 170 <lambda>
+648 175 return self.has_some(lambda it: it is x)
+f 649 657 175 <lambda>
 file dynamic_hints_params.impl.cpp dynamic_hints_params.py
 26 11 def __init__(self, v: int) -> None:
 28 12 self.number = v
@@ -117,80 +117,80 @@ f 43 78 23 compare_to
 96 97 def __init__(self, x: int) -> None:
 98 98 self.x = x
 102 100 def __eq__(self, other: object) -> bool:
-129 101 if not isinstance(other, P):
-131 102 return NotImplemented
-138 103 if other.x == 99:
-141 104 raise ValueError("99")
-144 105 return self.x == other.x
-f 103 149 100 __eq__
-152 179 def __init__(self, v: int) -> None:
-154 180 self.v = v
-158 182 def __eq__(self, o: object) -> bool:
-187 183 return isinstance(o, PP) and o.v == self.v
-f 159 194 182 __eq__
-197 86 t: Tree[Key, str] = Tree()
-208 87 for i in (5, 3, 8, 1, 4, 9, 5):
-214 88 t.put(Key(i) if i != 4 else Key2(i), f"n{i}")
-229 89 print([t.get(Key(i)) for i in range(10)], t.first().number)
-240 90 u: Tree[Name, float] = Tree()
-242 91 for s in "the quick brown fox jumps".split():
-248 92 u.put(Name(s), len(s) / 2)
-256 93 print(u.get(Name("fox")), u.get(Name("dog")), u.first().text)
-265 130 a: Bag[int] = Bag()
-268 131 b: Bag[float] = Bag()
-271 132 c: Bag[str] = Bag()
-275 133 d: Bag[P] = Bag()
-278 134 e: Bag[Q] = Bag()
-281 135 f: Bag[tuple[int, str]] = Bag()
-285 136 nan = float("nan")
-287 137 q = Q()
-288 138 for i in range(6):
-294 139 a.add(i % 3)
-297 140 b.add(nan if i % 2 else 1.5)
-301 141 c.add("x" * (i % 2))
-307 142 d.add(P(i % 2))
-311 143 e.add(q if i % 2 else Q())
-315 144 f.add((i % 2, "a"))
-323 145 print(
-324 146 len(a.items), len(b.items), len(c.items), len(d.items), len(e.items), len(f.items)
+130 101 if not isinstance(other, P):
+132 102 return NotImplemented
+139 103 if other.x == 99:
+142 104 raise ValueError("99")
+145 105 return self.x == other.x
+f 103 150 100 __eq__
+153 179 def __init__(self, v: int) -> None:
+155 180 self.v = v
+159 182 def __eq__(self, o: object) -> bool:
+189 183 return isinstance(o, PP) and o.v == self.v
+f 160 196 182 __eq__
+199 86 t: Tree[Key, str] = Tree()
+210 87 for i in (5, 3, 8, 1, 4, 9, 5):
+216 88 t.put(Key(i) if i != 4 else Key2(i), f"n{i}")
+231 89 print([t.get(Key(i)) for i in range(10)], t.first().number)
+242 90 u: Tree[Name, float] = Tree()
+244 91 for s in "the quick brown fox jumps".split():
+250 92 u.put(Name(s), len(s) / 2)
+258 93 print(u.get(Name("fox")), u.get(Name("dog")), u.first().text)
+267 130 a: Bag[int] = Bag()
+270 131 b: Bag[float] = Bag()
+273 132 c: Bag[str] = Bag()
+277 133 d: Bag[P] = Bag()
+280 134 e: Bag[Q] = Bag()
+283 135 f: Bag[tuple[int, str]] = Bag()
+287 136 nan = float("nan")
+289 137 q = Q()
+290 138 for i in range(6):
+296 139 a.add(i % 3)
+299 140 b.add(nan if i % 2 else 1.5)
+303 141 c.add("x" * (i % 2))
+309 142 d.add(P(i % 2))
+313 143 e.add(q if i % 2 else Q())
+317 144 f.add((i % 2, "a"))
 325 145 print(
 326 146 len(a.items), len(b.items), len(c.items), len(d.items), len(e.items), len(f.items)
-328 145 print(
-329 146 len(a.items), len(b.items), len(c.items), len(d.items), len(e.items), len(f.items)
+327 145 print(
+328 146 len(a.items), len(b.items), len(c.items), len(d.items), len(e.items), len(f.items)
 330 145 print(
 331 146 len(a.items), len(b.items), len(c.items), len(d.items), len(e.items), len(f.items)
 332 145 print(
 333 146 len(a.items), len(b.items), len(c.items), len(d.items), len(e.items), len(f.items)
-336 148 print(a.lacks(7), a.lacks(1), d.lacks(P(1)), e.lacks(q))
-341 149 try:
-342 150 d.add(P(99))
-l 342 343
-344 152 print("ValueError", x)
+334 145 print(
+335 146 len(a.items), len(b.items), len(c.items), len(d.items), len(e.items), len(f.items)
+338 148 print(a.lacks(7), a.lacks(1), d.lacks(P(1)), e.lacks(q))
+343 149 try:
+344 150 d.add(P(99))
 l 344 345
-348 186 same: Set[PP] = Set()
-351 187 very: IdSet[PP] = IdSet()
-353 188 one = PP(1)
-354 189 for it in (one, PP(1), one, PP(2)):
-361 190 same.add(it)
-364 191 very.add(it)
-369 192 print(len(same.items), len(very.items), isinstance(very, Set))
-f 198 372 1 <module>
-376 86 t: Tree[Key, str] = Tree()
-g 463
-464 86 t: Tree[Key, str] = Tree()
-g 467
-468 86 t: Tree[Key, str] = Tree()
-g 483
-484 86 t: Tree[Key, str] = Tree()
-g 505
-506 86 t: Tree[Key, str] = Tree()
-g 509
-510 86 t: Tree[Key, str] = Tree()
-g 531
-532 86 t: Tree[Key, str] = Tree()
-g 535
-536 86 t: Tree[Key, str] = Tree()
-g 563
-564 86 t: Tree[Key, str] = Tree()
-g 567
-568 86 t: Tree[Key, str] = Tree()
+346 152 print("ValueError", x)
+l 346 347
+350 186 same: Set[PP] = Set()
+353 187 very: IdSet[PP] = IdSet()
+355 188 one = PP(1)
+356 189 for it in (one, PP(1), one, PP(2)):
+363 190 same.add(it)
+366 191 very.add(it)
+371 192 print(len(same.items), len(very.items), isinstance(very, Set))
+f 200 374 1 <module>
+378 86 t: Tree[Key, str] = Tree()
+g 465
+466 86 t: Tree[Key, str] = Tree()
+g 469
+470 86 t: Tree[Key, str] = Tree()
+g 485
+486 86 t: Tree[Key, str] = Tree()
+g 507
+508 86 t: Tree[Key, str] = Tree()
+g 511
+512 86 t: Tree[Key, str] = Tree()
+g 533
+534 86 t: Tree[Key, str] = Tree()
+g 537
+538 86 t: Tree[Key, str] = Tree()
+g 565
+566 86 t: Tree[Key, str] = Tree()
+g 569
+570 86 t: Tree[Key, str] = Tree()

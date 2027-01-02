@@ -31,8 +31,9 @@ SNK_SMALL Int second(Box<Any>* box, Int y)
 // L19: def inside(box: Box[Any]) -> Any:
 SNK_SMALL std::variant<double, Int, str> inside(Box<Any>* box)
 {
-    SNK_DEF("inside", 19, std::variant<double, Int, str>);  SNK_ROOTS(box);
+    SNK_DEF("inside", 19, std::variant<double, Int, str>);
 
+    const py::call_level level_;  SNK_ROOTS(box);
     // L20: return box.get()
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {box->get(), py::box(str("float | int | str")), py::box(&py::float_type),

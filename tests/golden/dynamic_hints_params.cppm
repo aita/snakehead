@@ -172,6 +172,7 @@ template <class K, class V> Optional<V> Tree<K, V>::get(K key)
 {
     SNK_DEF("get", 49, Optional<V>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_compare_to_1{"compare_to"};
     static constinit const py::dyn::Site site_compare_to_2{"compare_to"};
     Node<K, V>* cur = this->root;  SNK_ROOTS(key, cur, (Any) tmp_2, (Any) tmp_3);
@@ -209,6 +210,7 @@ template <class K, class V> void Tree<K, V>::put(K key, V value)
 {
     SNK_DEF("put", 61, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_compare_to_1{"compare_to"};
     static constinit const py::dyn::Site site_compare_to_2{"compare_to"};
     if (this->root == none) {
@@ -647,6 +649,7 @@ template <class T_of_Set> bool lambda_closure_2<T_of_Set>::operator()(T_of_Set i
 {
     SNK_DEF("<lambda>", 175, bool);
 
+    const py::call_level level_;
     // L175: it is x
     Any tmp_1 = py::box(it);  SNK_CHECK(175); SNK_GC_WITH(tmp_1);
     bool tmp_2 = py::dyn::is_same(tmp_1, x);  SNK_CHECK_GC(175);
