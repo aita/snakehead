@@ -28,6 +28,10 @@ def kept_or_not():
     ws = json.loads("[3, 1]")
     k.lam(ws)
     t("lambda", lambda: ws.append("a"))
+    # (these two stay with typed code)
+    ws = json.loads("[3, 1]")
+    k.stays(ws)
+    t("kept lambda", lambda: ws.append("a"))
 
 
 def same_object():

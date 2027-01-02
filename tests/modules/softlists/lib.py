@@ -120,5 +120,8 @@ class K:
         ys = [xs]
         return len(ys)
 
+    def stays(self, xs: list[int]) -> None:
+        self.f = lambda: xs[0]
+
     def lam(self, xs: list[int]) -> list[int]:
         return sorted([2, 1], key=lambda i: xs[0] * i)

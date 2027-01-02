@@ -923,10 +923,10 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
         "changed\nchanged\nchanged\nTrue False None 2\ntaken\ntaken\ntaken\ntaken\n"
         "{'a': 1, 2: 3, 'x': 1, 'list': [1], 'pair': 1, 'maybe': 1}\n",
     ),
-    # an item of a container and what a closure captures are kept, whatever becomes of the two (docs/design/list-item-types.md, 2)
+    # a closure that typed code keeps keeps what it captured (docs/design/list-item-types.md, 2)
     "softlists_same": (
-        "True [1, 3]\nafter None\n[1, 3, 'a'] True\n[1, 3] 2 [1, 3]\nafter None\nitem TypeError\nlambda TypeError\nTrue\nTrue [1, 2, 3, 4]\nTrue True True True\nTrue True\n[1, 2, 3, 4, 5] [1, 2, 3, 4, 5] 5\nTrue [1, 2, 7, 'a']\nTrue [1, 2, 7, 8]\nTrue [[1, 2, 7, 8], [1, 2, 7, 8]]\n",
-        "True [1, 3]\nafter None\n[1, 3, 'a'] True\n[1, 3] 2 [1, 3]\nafter None\nitem None\nlambda None\nTrue\nTrue [1, 2, 3, 4]\nTrue True True True\nTrue True\n[1, 2, 3, 4, 5] [1, 2, 3, 4, 5] 5\nTrue [1, 2, 7, 'a']\nTrue [1, 2, 7, 8]\nTrue [[1, 2, 7, 8], [1, 2, 7, 8]]\n",
+        "True [1, 3]\nafter None\n[1, 3, 'a'] True\n[1, 3] 2 [1, 3]\nafter None\nitem None\nlambda None\nkept lambda TypeError\nTrue\nTrue [1, 2, 3, 4]\nTrue True True True\nTrue True\n[1, 2, 3, 4, 5] [1, 2, 3, 4, 5] 5\nTrue [1, 2, 7, 'a']\nTrue [1, 2, 7, 8]\nTrue [[1, 2, 7, 8], [1, 2, 7, 8]]\n",
+        "True [1, 3]\nafter None\n[1, 3, 'a'] True\n[1, 3] 2 [1, 3]\nafter None\nitem None\nlambda None\nkept lambda None\nTrue\nTrue [1, 2, 3, 4]\nTrue True True True\nTrue True\n[1, 2, 3, 4, 5] [1, 2, 3, 4, 5] 5\nTrue [1, 2, 7, 'a']\nTrue [1, 2, 7, 8]\nTrue [[1, 2, 7, 8], [1, 2, 7, 8]]\n",
     ),
     # a list that typed code changes as one of another type than its items' (docs/differences.md)
     "lentlists_refusals": (

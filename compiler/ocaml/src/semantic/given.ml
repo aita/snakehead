@@ -11,8 +11,8 @@
    taken as kept and changed: the answer may name too much, never too little.
 
    Whether a list is kept is a rule of the language, since 0.5 (docs/design/list-item-types.md, 2): dynamic code sees it, as the list takes
-   no value of another type from then on. So it says nothing that depends on how well the compiler looks: an item of any container is kept,
-   and what a closure captures, whatever becomes of the two. A list that is given back (`return xs`) is not. *)
+   no value of another type from then on. Kept: typed code may have it, or anything that is reached from it, after the call. An item of a container is
+   kept if the container is, and so is what a closure captures. A list that is given back (`return xs`) is not. *)
 
 open Hir
 
@@ -185,13 +185,16 @@ let rec of_body (body : stmt list) =
       match callee with
       | Ctor (c, _) when c.chost = None -> List.iter (use kept) args   (* (a dataclass's, an exception's: in its fields) *)
       | _ -> seen := true; List.iter (use all) args) in
-  (* a function that captures the lists of locals keeps them, and does with them what its body does *)
-  let captured (f : func) =
+  (* a function that captures the lists of locals does with them what its body does; [stays]: whether the function
+     value may be there after the expression *)
+  let captured ~stays (f : func) =
     if f.captures <> [] then begin
       let u = of_body f.body in
       if u.any_lists then anys := true;
-      List.iter (fun (v : var) -> List.iter (add (both { (u.of_var v) with returned = false } kept)) (now (Var v.vid))) f.captures
+      List.iter (fun (v : var) -> List.iter (add (both { (u.of_var v) with returned = false } (if stays || (u.of_var v).returned then kept else nothing))) (now (Var v.vid))) f.captures
     end in
+  (* the function values that a built-in calls and does not keep: the key of sorted() *)
+  let called_here = ref [] in
   let rec ex (e : expr) =
     if holds_any e.ty then anys := true;
     (match e.e with
@@ -209,7 +212,7 @@ let rec of_body (body : stmt list) =
           (* the runtime's own (the default, where nothing else is said): one without effects only reads, but
              may run the methods of the items, or a function it is given *)
           let runs = List.exists (fun (a : expr) -> match (a.e, a.ty) with
-              | Closure f, _ when not (lazy_view e.ty) -> (of_body f.body).other_code
+              | Closure f, _ when not (lazy_view e.ty) -> called_here := a :: !called_here; (of_body f.body).other_code
               | FuncRef f, _ -> (match summary (F f) with Some s -> s.seen | None -> true)
               | _, TFunc _ -> true
               | _, t -> has_objects t) args in
@@ -220,8 +223,7 @@ let rec of_body (body : stmt list) =
      | Call (callee, args, _) -> nodes callee args
      | CallValue (_, args, _) -> seen := true; List.iter (use all) args
      | Operator (_, _, m, a, b) -> nodes (Method m) [ a; b ]
-     | Closure f -> captured f
-     | ListLit xs | TupleLit xs -> List.iter (use kept) xs
+     | Closure f -> captured ~stays:(not (List.memq e !called_here)) f
      | BoundMethod (x, _) -> use all x
      | Pack items -> List.iter (fun (x, _) -> use kept x) items
      | Comp (ss, _) -> block ss
