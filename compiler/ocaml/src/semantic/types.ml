@@ -1997,7 +1997,7 @@ let rec dyn_reads_as (t : ty) =
   | TAny | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TList TAny | TTupleOf TAny | TDict (TStr, TAny) | TNone -> true
   | TOptional t -> dyn_reads_as t
   | TMaybe t -> dyn_reads_as (or_none t)
-  | TList e -> dyn_reads_as e && (match held e with TList _ | TDict _ | TOptional _ -> false | _ -> true)   (* a copy *)
+  | TList e -> dyn_reads_as e && (match held e with TDict _ | TOptional _ -> false | _ -> true)   (* (the list itself, and a list in it; a copy where it is only read) *)
   (* a function or an iterator of dynamic code takes and gives Anys, which typed code would read as
      its own types' values *)
   | TFunc (ps, r) -> List.for_all (fun p -> p = TAny) ps && (r = TAny || r = TNone)

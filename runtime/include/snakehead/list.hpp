@@ -859,6 +859,27 @@ public:
 #endif
     }
 
+    // What goes out of a list of Anys, whose kind it notes (dyn::Kinds): a list[T] of typed code takes the list only where every value that it ever
+    // held is a T. (A way out that does not say so lets a value be forgotten, and nothing worse: what is in a list is looked at where it is taken)
+    SNAKEHEAD_INLINE void leaves([[maybe_unused]] const T& was) const
+    {
+        if constexpr (may_go)
+            if (const dyn::Kinds* const before = o_->items.left(); !dyn::Went<T>::known(before, was)) [[unlikely]]
+                o_->items.set_left(dyn::Went<T>::with(before, was));
+    }
+    void leave_all([[maybe_unused]] std::size_t lo, [[maybe_unused]] std::size_t n) const
+    {
+        if constexpr (may_go)
+            for (std::size_t k = 0; k < n; ++k)
+                leaves(Slot::get(o_->items[lo + k]));
+    }
+    // (nothing is forgotten where one of the same kind comes in its place)
+    SNAKEHEAD_INLINE void overwritten([[maybe_unused]] std::size_t i, [[maybe_unused]] const T& now) const
+    {
+        if constexpr (may_go)
+            if (const T was = Slot::get(o_->items[i]); !dyn::Went<T>::same_kind(was, now)) [[unlikely]]
+                leaves(was);
+    }
     // Before a change in place, under racy (detail::marked_now)
     SNAKEHEAD_INLINE bool marked_now() const noexcept
     {
@@ -2369,27 +2390,6 @@ private:
             (void)detail::only_shaded(Slot::get(o_->items[at]));
             detail::dropping(Slot::get(o_->items[at]));
         }
-    }
-    // What goes out of a list of Anys, whose kind it notes (dyn::Kinds): a list[T] of typed code takes the list only where every value that it ever
-    // held is a T. (A way out that does not say so lets a value be forgotten, and nothing worse: what is in a list is looked at where it is taken)
-    SNAKEHEAD_INLINE void leaves([[maybe_unused]] const T& was) const
-    {
-        if constexpr (may_go)
-            if (const dyn::Kinds* const before = o_->items.left(); !dyn::Went<T>::known(before, was)) [[unlikely]]
-                o_->items.set_left(dyn::Went<T>::with(before, was));
-    }
-    void leave_all([[maybe_unused]] std::size_t lo, [[maybe_unused]] std::size_t n) const
-    {
-        if constexpr (may_go)
-            for (std::size_t k = 0; k < n; ++k)
-                leaves(Slot::get(o_->items[lo + k]));
-    }
-    // (nothing is forgotten where one of the same kind comes in its place)
-    SNAKEHEAD_INLINE void overwritten([[maybe_unused]] std::size_t i, [[maybe_unused]] const T& now) const
-    {
-        if constexpr (may_go)
-            if (const T was = Slot::get(o_->items[i]); !dyn::Went<T>::same_kind(was, now)) [[unlikely]]
-                leaves(was);
     }
     // The element at i goes out, those after it down over it.
     SNAKEHEAD_INLINE void take_out(std::size_t i) const

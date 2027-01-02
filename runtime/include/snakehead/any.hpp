@@ -209,6 +209,7 @@ struct ListKind {
     bool (*just)(Object* of, const list<Any>& was);        // whether its items are just those, each of its own type and value
     bool (*exchange)(Object* of, const list<Any>& was, const list<Any>& now);   // `now`, which all fit, for all items, where those are just `was`
     const dyn::Kinds* (*held)() = nullptr;   // what a list[T] of typed code's may have in it
+    bool lists = false;   // whether there are lists in it, each of which may be one of Anys once no typed code has it
 };
 namespace dyn {
 SNAKEHEAD_INLINE bool has_gone(const Object* l) noexcept { return static_cast<const ListObject<Any>*>(l)->items.gone(); }
@@ -259,6 +260,7 @@ struct FieldList final : ListObject<Any> {
     Plain plain = Other;   // ... while no typed code holds it, what its items are: no mark is on such a list (plain_list)
     Plain items_are = Other;   // ... and at any time
     std::uint32_t touched = 0;   // the operations of dynamic code on it since no typed code holds it (dynamic.cpp, touch)
+    Object* inside = nullptr;   // the lists in it that are held with it, each as often as it was: a list[Any] of them (dyn::held_with)
     bool loose() const { return state.load(std::memory_order_relaxed) < hold_one; }
     // Whether its list is still it
     bool now() const { return !dynamic || static_cast<const ListObject<Any>*>(of)->items.gone_to() == this; }
@@ -266,11 +268,14 @@ struct FieldList final : ListObject<Any> {
     {
         ListObject<Any>::trace_fields(t);
         t.edge(of);
+        t.edge(inside);
     }
     inline std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
     {
-        if (from == 0)
+        if (from == 0) {
             t.edge(of);
+            t.edge(inside);
+        }
         return ListObject<Any>::trace_from(t, from, max_marks);
     }
 };

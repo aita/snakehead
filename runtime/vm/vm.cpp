@@ -879,6 +879,7 @@ struct RefPart {
     const snakehead::dyn::Kinds* left = nullptr;   // (soft) what kinds of values went out of it (kinds.hpp)
     std::uint32_t holds = 0;   // the calls of typed code that have it until they end (hold_ref)
     std::uint32_t touched = 0;   // the operations of dynamic code on it since none has it (touch_ref)
+    Object* inside = nullptr;   // the lists in it that are held with it, each as often as it was: a list of them (hold_list)
 };
 struct FieldListW final : ListObject<Word> {
     static const GcType gc_type;
@@ -889,12 +890,14 @@ struct FieldListW final : ListObject<Word> {
         ListObject<Word>::trace_fields(t);
         t.edge(ref.of);
         t.edge(ref.home);
+        t.edge(ref.inside);
     }
     std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
     {
         if (from == 0) {
             t.edge(ref.of);
             t.edge(ref.home);
+            t.edge(ref.inside);
         }
         return ListObject<Word>::trace_from(t, from, max_marks);
     }

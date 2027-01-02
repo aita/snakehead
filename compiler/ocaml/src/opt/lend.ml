@@ -17,9 +17,19 @@ let conversion (x : expr) = match x.e with
   | Call (Builtin { bk = DynTo (t, LKeep); _ }, [ from ], _) when G.holds_list t && t <> TList TAny -> Some (t, from)
   | _ -> None
 
+(* a display that is made for a call, with conversions of its items in it: what becomes of those is what becomes of it *)
+let rec within (x : expr) = match x.e with
+  | ListLit xs | TupleLit xs -> List.exists (fun y -> conversion y <> None || within y) xs
+  | _ -> false
+let converts x = conversion x <> None || within x
+
 let with_lent (x : expr) l = match x.e with
   | Call (Builtin ({ bk = DynTo (t, _); _ } as b), args, order) -> { x with e = Call (Builtin { b with bk = DynTo (t, l) }, args, order) }
   | _ -> x
+let rec all_lent (x : expr) l = match x.e with
+  | ListLit xs when within x -> { x with e = ListLit (List.map (fun y -> all_lent y l) xs) }
+  | TupleLit xs when within x -> { x with e = TupleLit (List.map (fun y -> all_lent y l) xs) }
+  | _ -> with_lent x l
 
 (* a list no name holds: what makes one, and a display *)
 let rec made_here (x : expr) = match x.e with
@@ -29,12 +39,19 @@ let rec made_here (x : expr) = match x.e with
   | ListLit _ -> Semantic.Types.fresh x
   | _ -> false
 
-let of_source from l =
-  if made_here from then LRead else l
+(* (one with lists in it, which others may have: those are typed code's too) *)
+let of_source t from l =
+  let rec lists (t : ty) = match t with
+    | TList _ -> true
+    | TTuple ts | TUnion ts -> List.exists lists ts
+    | TTupleOf t | TOptional t -> lists t
+    | _ -> false in
+  let within (t : ty) = match t with TList e | TOptional (TList e) | TUnion ([ TNone; TList e ] | [ TList e; TNone ]) -> lists e | _ -> false in
+  if made_here from && not (within t) then LRead else l
 
-(* a value whose list goes back into the one it was made of: its items are no lists themselves *)
+(* a value whose list is one of dynamic code again after the call: a list, with those in it (and no dict or object that has one) *)
 let rec flat (t : ty) = match t with
-  | TList e -> not (G.holds_list e)
+  | TList _ -> true
   | TOptional t | TUnion [ TNone; t ] | TUnion [ t; TNone ] -> flat t
   | _ -> false
 
@@ -76,37 +93,34 @@ let lending (x : expr) callee args order lents (last : expr -> stmt) =
   let plain (y : expr) = match y.e with
     | Int _ | Float _ | Str _ | Bytes _ | Bool _ | None_ | Const _ | EnumMember _ | Self | FuncRef _ | TypeRef _ -> true
     | _ -> y.ty = TNone in
-  (* each argument to a local, in the order they are evaluated in *)
-  let given = Array.of_list args and before = ref [] in
+  (* each argument to a local, in the order they are evaluated in (of a display its items) *)
+  let given = Array.of_list args and before = ref [] and lent = ref [] in
+  let local role y =
+    let s, y = set role y in
+    before := s :: !before;
+    y in
+  let rec taken l (y : expr) = match conversion y, y.e with
+    | Some (_, from), Call (b, _, o) ->
+      let source = local "from" from in
+      let v = new_local y "list" y.ty in
+      lent := (l, v, with_lent { y with e = Call (b, [ source ], o) } l, source) :: !lent;
+      mk (Local v) y.ty y.loc
+    | _, ListLit xs -> { y with e = ListLit (List.map (taken l) xs) }
+    | _, TupleLit xs -> { y with e = TupleLit (List.map (taken l) xs) }
+    | _ -> if plain y then y else local "arg" y in
   let positions = List.mapi (fun i _ -> i) args in
   let positions = if List.sort compare order = positions then order else positions in
-  let from = Array.make (Array.length given) None in
-  List.iter (fun i ->
-      match List.nth lents i with
-      | Some _ ->
-        let _, y = Option.get (conversion given.(i)) in
-        let s, y = set "from" y in
-        before := s :: !before;
-        from.(i) <- Some y
-      | None -> if not (plain given.(i)) then begin
-          let s, y = set "arg" given.(i) in
-          before := s :: !before;
-          given.(i) <- y
-        end) positions;
+  List.iter (fun i -> given.(i) <- (match List.nth lents i with
+      | Some l -> taken l given.(i)
+      | None -> if plain given.(i) then given.(i) else local "arg" given.(i))) positions;
   (* then the conversions, those that change first: another of the same list is then an error *)
-  let lent = List.filter_map (fun i -> Option.map (fun l -> (i, l)) (List.nth lents i)) (List.mapi (fun i _ -> i) args) in
-  let first, rest = List.partition (fun (_, l) -> l = LBack) lent in
+  let first, rest = List.partition (fun (l, _, _, _) -> l = LBack) (List.rev !lent) in
   let rec convert = function
     | [] -> [ last { x with e = Call (callee, Array.to_list given, List.mapi (fun i _ -> i) args) } ]
-    | (i, l) :: rest ->
-      let source = Option.get from.(i) in
-      let c = match given.(i).e with
-        | Call (b, _, o) -> with_lent { (given.(i)) with e = Call (b, [ source ], o) } l
-        | _ -> assert false in
-      let s, y = set "list" c in
-      given.(i) <- y;
+    | (l, v, c, source) :: rest ->
+      let s = at (Assign (v, c)) in
       let after = convert rest in
-      if l = LBack || l = LHold then [ s; at (Try (after, [], [], [ give_back x.loc source y ])) ] else s :: after in
+      if l = LBack || l = LHold then [ s; at (Try (after, [], [], [ give_back x.loc source (mk (Local v) c.ty c.loc) ])) ] else s :: after in
   List.rev !before @ convert (first @ rest)
 
 let body (cx : Rewrite.ctx) (b : stmt list) =
@@ -120,8 +134,8 @@ let body (cx : Rewrite.ctx) (b : stmt list) =
     let changes (y : expr) = Semantic.Levels.expr_level y <> Pure || Semantic.Effects.expr_raises y <> [] in
     (* the arguments of a call as they are lent; and whether it needs statements of its own *)
     let lents ~boxed callee args = List.mapi (fun i (y : expr) -> match conversion y with
-        | None -> None
-        | Some (_, from) -> Some (of_source from (of_argument ~boxed callee i y))) args in
+        | None -> if within y then Some (of_argument ~boxed callee i y) else None
+        | Some (t, from) -> Some (of_source t from (of_argument ~boxed callee i y))) args in
     (* (one that is only read beside one that is changed may be the same list: that one is converted first, and is the typed one then) *)
     let own ~boxed callee args =
       let ls = lents ~boxed callee args in
@@ -131,15 +145,20 @@ let body (cx : Rewrite.ctx) (b : stmt list) =
         | _ -> false in
       (ls, List.exists (function Some (LBack | LHold) -> true | _ -> false) ls || changed_after (ls, args)) in
     let user = function Builtin _ -> false | _ -> true in
-    let apply ls args = List.map2 (fun l y -> match l with Some l -> with_lent y l | None -> y) ls args in
-    let rec expr (x : expr) : expr = match x.e with
+    let apply ls args = List.map2 (fun l y -> match l with Some l -> all_lent y l | None -> y) ls args in
+    (* (the conversions themselves as they are, for [apply] and [lending]) *)
+    let rec kept_children (y : expr) = match y.e with
+      | ListLit xs when within y -> { y with e = ListLit (List.map kept_children xs) }
+      | TupleLit xs when within y -> { y with e = TupleLit (List.map kept_children xs) }
+      | _ -> if conversion y <> None then Rewrite.map_children expr block y else expr y
+    and expr (x : expr) : expr = match x.e with
       | Call (Builtin { bk = AnyBox | Dyn "reflist"; _ }, [ _ ], _) -> Rewrite.map_children (call ~boxed:true) block x
       | _ -> call ~boxed:false x
     and call ~boxed (x : expr) : expr =
       match x.e with
-      | Call (callee, args, order) when user callee && List.exists (fun y -> conversion y <> None) args ->
+      | Call (callee, args, order) when user callee && List.exists converts args ->
         let ls, own = own ~boxed callee args in
-        let args = List.map2 (fun l y -> if l = None then expr y else Rewrite.map_children expr block y) ls args in
+        let args = List.map2 (fun l y -> if l = None then expr y else kept_children y) ls args in
         if not own then { x with e = Call (callee, apply ls args, order) }
         else if x.ty = TNone then
           (* (its None is used: no place for the statements) *)
@@ -154,13 +173,13 @@ let body (cx : Rewrite.ctx) (b : stmt list) =
       | _ ->
         let y = Rewrite.map_children expr block x in
         (match conversion x with
-         | Some (_, from) -> with_lent y (of_source from (G.lent ~until:false ~seen:false (uses.of_made x)))
+         | Some (t, from) -> with_lent y (of_source t from (G.lent ~until:false ~seen:false (uses.of_made x)))
          | None -> y)
     and block b = List.concat_map stmt b
     and stmt (s : stmt) = match s.s with
-      | ExprStmt ({ e = Call (callee, args, order); ty = TNone; _ } as x) when user callee && List.exists (fun y -> conversion y <> None) args && snd (own ~boxed:true callee args) ->
+      | ExprStmt ({ e = Call (callee, args, order); ty = TNone; _ } as x) when user callee && List.exists converts args && snd (own ~boxed:true callee args) ->
         let ls = lents ~boxed:true callee args in
-        let args = List.map2 (fun l y -> if l = None then expr y else Rewrite.map_children expr block y) ls args in
+        let args = List.map2 (fun l y -> if l = None then expr y else kept_children y) ls args in
         lending x callee args order ls (fun call -> Rewrite.stmt_at s.sloc (ExprStmt call))
       | ExprStmt x -> [ { s with s = ExprStmt (call ~boxed:true x) } ]   (* (nobody has what it gives) *)
       | _ -> [ Rewrite.map_stmt expr block s ] in

@@ -768,6 +768,7 @@ enum class Given : std::uint8_t {
     Refuse,   // (in a dict that typed code changes: as Keep)
     Bytes,    // no list: a standard function's `data: bytes`, which takes the bytes of what holds bytes, as they are now
     Loop,     // the copy of a loop that is written for a list of such items (Typed_loops): it reads and changes it, and none of the program's code runs meanwhile
+    Inside,   // (the runtime's own) a list in one that is given to Hold or Back: a typed one, which is held with that (hold_within)
 };
 template <class T>
 void lend_all(const Any& a, const T& typed, Given how);
@@ -938,14 +939,25 @@ struct ListOf {
         return raised() || at(of).replace_slice_if([&](const auto& items) { return just_items(items, was); }, nullptr, nullptr, 1, now);
     }
 };
+// Whether a T has lists of dynamic code's in it
+template <class T>
+inline constexpr bool has_lists = false;
+template <class T>
+inline constexpr bool has_lists<list<T>> = !std::is_same_v<T, Any>;
+template <class T>
+inline constexpr bool has_lists<tuple_of<T>> = has_lists<T>;
+template <class... Ts>
+inline constexpr bool has_lists<std::tuple<Ts...>> = (has_lists<Ts> || ...);
+template <class A, class B>
+inline constexpr bool has_lists<std::pair<A, B>> = has_lists<A> || has_lists<B>;
 template <bool OrNone, class T>
 constexpr ListKind kind_of_list()
 {
     using L = ListOf<OrNone, T>;
     if constexpr (ItemOfAny<T> || std::is_same_v<T, Any>)
-        return {&ListObject<T>::descriptor, &L::size, &L::read, &L::slice, &L::erase, &L::fits, &L::set, &L::append, &L::splice, &L::take, &L::just_one, &L::just, &L::exchange, &L::held};
+        return {&ListObject<T>::descriptor, &L::size, &L::read, &L::slice, &L::erase, &L::fits, &L::set, &L::append, &L::splice, &L::take, &L::just_one, &L::just, &L::exchange, &L::held, has_lists<T>};
     else
-        return {&ListObject<T>::descriptor, &L::size, &L::read, &L::slice, &L::erase, nullptr, nullptr, nullptr, nullptr, &L::take, nullptr, &L::just, nullptr, &L::held};
+        return {&ListObject<T>::descriptor, &L::size, &L::read, &L::slice, &L::erase, nullptr, nullptr, nullptr, nullptr, &L::take, nullptr, &L::just, nullptr, &L::held, has_lists<T>};
 }
 template <bool OrNone, class T>
 inline constexpr ListKind list_kind = kind_of_list<OrNone, T>();
@@ -1525,6 +1537,7 @@ struct HandedItems {
 };
 // Typed code holds the typed list that a has, from now on (Keep) or until release(a) (Hold, Back). False: it is a list of Anys by now
 bool held(const Any& a, Given how);
+void held_with(const Any& a, const list<Any>& lists);   // (lists that are in a, held each once more, until nobody has a any more)
 void touch(const Any& a);   // (an operation of dynamic code on a list that may be a typed one now)
 void release(const Any& a, const Object* typed);
 list<Any> own_items(const Any& a);   // (a as a list of Anys: itself, whatever it is now, or one that stands for a typed list)
@@ -1739,6 +1752,68 @@ bool just_same_list(const Any& x, const list<T>& v)
         return false;
     return ListOf<false, T>::just(v.object(), items_given(x).stable());
 }
+// Typed code has the lists that are in x, a value that is a T there, as `how` says (Hold, Back); each goes to `out`
+template <class T>
+void hold_within(const Any& x, Given how, const list<Any>& out);
+template <class T>
+void hold_items(const Any& a, Given how)
+{
+    if constexpr (has_lists<T>) {
+        const list<Any> lists;
+        for (const Any& x : items_given(a).stable())
+            hold_within<T>(x, how, lists);
+        if (lists.size().value() != 0)
+            held_with(a, lists);
+    }
+}
+template <class T>
+struct Within {
+    static void hold(const Any&, Given, const list<Any>&) {}
+};
+template <class T>
+    requires has_lists<list<T>>
+struct Within<list<T>> {
+    static void hold(const Any& x, Given how, const list<Any>& out)
+    {
+        const FieldList* const f = typed_now(x);
+        if (f == nullptr || !f->dynamic || typed_list<T>(x) == nullptr)
+            return;
+        if (how == Given::Back)
+            changed_as<T, std::is_pointer_v<T>>(x);
+        if (held(x, how)) {
+            hold_items<T>(x, how);
+            out.append(x);
+        }
+    }
+};
+template <class T>
+struct Within<tuple_of<T>> {
+    static void hold(const Any& x, Given how, const list<Any>& out)
+    {
+        if (is_any_tuple(x))
+            for (const Any& v : items_given(x))
+                hold_within<T>(v, how, out);
+    }
+};
+template <class... Ts>
+struct Within<std::tuple<Ts...>> {
+    static void hold(const Any& x, Given how, const list<Any>& out)
+    {
+        if (!is_any_tuple(x))
+            return;
+        const list<Any> items = items_given(x);
+        std::int64_t i = 0;
+        ((hold_within<Ts>(items[Int(i++)], how, out)), ...);
+    }
+};
+template <class A, class B>
+struct Within<std::pair<A, B>> : Within<std::tuple<A, B>> {};
+template <class T>
+void hold_within(const Any& x, Given how, const list<Any>& out)
+{
+    if constexpr (has_lists<T>)
+        Within<T>::hold(x, how, out);
+}
 template <class T, bool Nones>
     requires (!std::is_same_v<T, Any>)
 struct Lending<list<T>, Nones> {
@@ -1757,8 +1832,11 @@ struct Lending<list<T>, Nones> {
                 changed_as<T, Nones && std::is_pointer_v<T>>(a);
             if (!held(a, how))
                 again_ = true;
-            else if (how != Given::Read && how != Given::Hold)
+            else if (how != Given::Read && how != Given::Hold && how != Given::Inside)
                 (void)changing_typed(typed.object());
+            if (!again_ && (how == Given::Hold || how == Given::Back))
+                if (const FieldList* const f = typed_now(a); f != nullptr && f->dynamic)
+                    hold_items<T>(a, how);
             return;
         }
         const int hand = how == Given::Keep && snakehead::handed_now != 0 ? is_handed(a) : 0;
@@ -1790,7 +1868,7 @@ struct Lending<list<T>, Nones> {
         }
         // (the lists in it first, which typed code has with it)
         for (std::int64_t i = 0; i < n; i++)
-            lend_as<T, Nones>(items[Int(i)], T(typed[Int(i)]), Given::Keep);
+            lend_as<T, Nones>(items[Int(i)], T(typed[Int(i)]), how == Given::Hold || how == Given::Back ? Given::Inside : how);
         if (!raised() && !again_ && !turned_)
             become_typed(a, typed, kind, text());
     }
@@ -3137,6 +3215,7 @@ SNAKEHEAD_INLINE bool quick_owned(const list<T>& l)
 template <class T>
 SNAKEHEAD_INLINE void quick_put(const list<T>& l, std::int64_t i, std::type_identity_t<T> v)
 {
+    l.overwritten(static_cast<std::size_t>(i), v);
     l.object()->items.in_place(static_cast<std::size_t>(i)) = typename snakehead::detail::ListSlot<T>::type(l.in_place(v));
 }
 

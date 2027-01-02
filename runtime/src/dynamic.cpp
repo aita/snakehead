@@ -10672,12 +10672,35 @@ void touch(const Any& a)
     if (FieldList* const f = typed_now(a); f != nullptr && f->loose() && !detail::shared_now(f) && ++f->touched > f->kind->size(f->of)) [[unlikely]]
         (void)loosen(a);
 }
+static snakehead::os::mutex inside_guard;   // (FieldList::inside)
+void held_with(const Any& a, const list<Any>& lists)
+{
+    FieldList* const f = typed_now(a);
+    if (f == nullptr)
+        return;
+    for (;;) {   // (nothing is made while the lock is held)
+        Object* was;
+        {
+            const std::lock_guard<snakehead::os::mutex> hold(inside_guard);
+            was = f->inside;
+        }
+        const list<Any> all = lists.copy();
+        if (was != nullptr)
+            all.extend(list<Any>::of_object(static_cast<ListObject<Any>*>(was)));
+        (void)stored(f, static_cast<const Object*>(all.object()));
+        const std::lock_guard<snakehead::os::mutex> hold(inside_guard);
+        if (f->inside == was) {
+            f->inside = all.object();
+            return;
+        }
+    }
+}
 bool held(const Any& a, Given how)
 {
     FieldList* const f = typed_now(a);
     if (f == nullptr)
         return false;
-    if (how == Given::Read)
+    if (how == Given::Read || how == Given::Inside)
         return true;
     std::uint32_t was = f->state.load(std::memory_order_relaxed);
     do {
@@ -10701,8 +10724,22 @@ void release(const Any& a, const Object* typed)
         if ((was & FieldList::kept) != 0 || was < FieldList::hold_one)
             return;
     while (!f->state.compare_exchange_weak(was, was - FieldList::hold_one, std::memory_order_acq_rel, std::memory_order_relaxed));
-    if (was < 2 * FieldList::hold_one && !detail::shared_now(f))
+    if (was >= 2 * FieldList::hold_one)
+        return;
+    if (!detail::shared_now(f))
         f->plain = f->items_are;
+    const Object* lists = nullptr;
+    if (f->inside != nullptr) {
+        const std::lock_guard<snakehead::os::mutex> hold(inside_guard);
+        if (f->state.load(std::memory_order_relaxed) < FieldList::hold_one)   // (else another call has it again: at its end)
+            lists = std::exchange(f->inside, nullptr);
+    }
+    if (f->kind->lists)   // (one of them may be one of Anys by the next operation)
+        (void)loosen(a);
+    if (lists != nullptr)
+        for (const Any& x : list<Any>::of_object(static_cast<ListObject<Any>*>(const_cast<Object*>(lists))))
+            if (const FieldList* const g = typed_now(x); g != nullptr)
+                release(x, g->of);
 }
 constinit thread_local bool again_ = false, turned_ = false;
 FieldList* field_for(Object* of, const ListKind* kind, const char* text)
@@ -11046,7 +11083,7 @@ bool take_back(Object* list, const Object* typed, const GcType* plain, bool* cha
 void lend(const Any& a, const Object* typed, Given how, const char* type, bool same, std::size_t item)
 {
     if (const FieldList* const f = typed_now(a); f != nullptr) {   // (one of another type; the same: Lending)
-        if (how != Given::Read && how != Given::Hold)
+        if (how != Given::Read && how != Given::Hold)   // (Inside: as what it is in)
             type_error(std::string("a ") + f->text + " given where typed code keeps or changes a " + type);
         return;
     }

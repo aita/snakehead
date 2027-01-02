@@ -19,8 +19,9 @@ import sys
 from stored_methods_random_test import main
 
 ITEMS = {"int": ["1", "2", "30", "-7"], "str": ["'a'", "'bc'", "''"], "float": ["0.5", "2.0", "-1.5"], "bool": ["True", "False"],
-         "Node": ["lib.Node(1)", "lib.Node(5)"], "pair": ["(1, 'a')", "(2, 'b')"], "maybe": ["4", "None", "5"]}
-TYPES = {"pair": "tuple[int, str]", "maybe": "int | None"}    # (the others: themselves)
+         "Node": ["lib.Node(1)", "lib.Node(5)"], "pair": ["(1, 'a')", "(2, 'b')"], "maybe": ["4", "None", "5"],
+         "row": ["[1]", "[2, 3]", "[]"]}
+TYPES = {"pair": "tuple[int, str]", "maybe": "int | None", "row": "list[int]"}    # (the others: themselves)
 JSON = {"int": "[3, 1, 2]", "str": '["b", "a"]', "float": "[1.5, 0.25]", "bool": "[true, false]"}
 
 LIB = '''# SPDX-License-Identifier: MIT
@@ -227,7 +228,7 @@ def fits(kind, v):
     """v is a value of the kind"""
     if kind == "pair":
         return type(v) is tuple and len(v) == 2 and type(v[1]) is str
-    return type(v) in {"int": [int], "str": [str], "float": [float], "bool": [bool], "Node": [lib.Node], "maybe": [int, type(None)]}[kind]
+    return type(v) in {"int": [int], "str": [str], "float": [float], "bool": [bool], "Node": [lib.Node], "maybe": [int, type(None)], "row": [list]}[kind]
 
 
 def through(xs):
