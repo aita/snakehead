@@ -421,6 +421,7 @@ JOBS = [
         py("tests/ffi_test.py", "--cc", "msvc", "--modules"),
         py("tests/expect_test.py", "--cc", "msvc", "--modules", sharded=True),
     ]),
+    Job("probe-msvc", BY_HAND, MSVC, [py("tests/probe_msvc.py")]),
     expect("msvc", TURN[1], MSVC, "--cc", "msvc"),
     corpus("msvc", TURN[1], MSVC, "--cc", "msvc", machines=4),
     corpus("msvc-modules", TURN[2], MSVC, "--cc", "msvc", "--modules", machines=4),
