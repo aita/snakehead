@@ -241,14 +241,33 @@ let to_some_text (t : ty) (v : string) =
 
 (* The arguments [xs] of a call of a typed function from dynamic code: what converts them, each into a
    variable and tested before the call (a conversion leaves its TypeError pending), and the call's arguments *)
+let lends = ", &lends_)"
+let holds_to_end x =
+  let n = String.length lends in
+  let rec at i = i + n <= String.length x && (String.sub x i n = lends || at (i + 1)) in
+  at 0
 let held_args (xs : string list) =
   let converted x = not (String.starts_with ~prefix:"a[" x) in
-  let text = String.concat "" (List.mapi (fun i x -> if converted x then Printf.sprintf "const auto a%d_ = %s; " i x else "") xs) in
+  (* (the lists that the function has until it returns: lent_text) *)
+  let text = if List.exists (fun x -> holds_to_end x) xs then "snakehead::dyn::Lends lends_; " else "" in
+  let text = text ^ String.concat "" (List.mapi (fun i x -> if converted x then Printf.sprintf "const auto a%d_ = %s; " i x else "") xs) in
   ((if text = "" then "" else text ^ "if (snakehead::raised()) return snakehead::Any(); "),
    String.concat ", " (List.mapi (fun i x -> if converted x then Printf.sprintf "a%d_" i else x) xs))
 
-(* The same, and what becomes of the list a typed one is made of (Hir.lent) *)
-let lent_text (l : lent) (t : ty) (v : string) =
+(* Whether the lists of objects in [t] are all of a hint `C | None`: dynamic code may put None into such a one *)
+let nones (t : ty) =
+  let rec items (t : ty) = match t with
+    | TList (TOptional (TClass k)) when not k.value -> [ true ]
+    | TList (TClass k) when not k.value -> [ false ]
+    | TList t | TOptional t | TMaybe t | TTupleOf t -> items t
+    | TTuple ts | TUnion ts -> List.concat_map items ts
+    | _ -> [] in
+  match items t with [] -> false | l -> List.for_all Fun.id l
+
+(* The same, and what becomes of the list that the typed one is (Hir.lent). [until]: who says when the call ends of a function that does
+   not keep the list: held_args, or statements of the program itself (Opt.Lend); nobody, and it counts as kept *)
+type until = Lends | Give_back | Never
+let lent_text ?(until = Never) (l : lent) (t : ty) (v : string) =
   let was = !taking in
   taking := l;
   Fun.protect ~finally:(fun () -> taking := was) @@ fun () ->
@@ -256,15 +275,16 @@ let lent_text (l : lent) (t : ty) (v : string) =
   else if l = LRead && t = TDict (TStr, TAny) then Some (Printf.sprintf "snakehead::dyn::to_dict_read(%s)" v)
   else if l = LRead || l = LLoop || not (has_typed_list t) then to_text t v
   else
-    let how = match l with LKeep -> "Keep" | LRead -> "Read" | LHold -> "Hold" | LBack -> "Back" | LRefuse -> "Refuse" | LBytes | LLoop -> "Read" in
-    Option.map (Printf.sprintf "snakehead::dyn::given<snakehead::dyn::Given::%s>(%s, [](const snakehead::Any& v) -> %s { return %s; })" how v (cty t))
+    let how = match l with LHold when until <> Never -> "Hold" | LBack when until <> Never -> "Back" | LKeep | LHold | LBack -> "Keep" | LRefuse -> "Refuse" | LRead | LBytes | LLoop -> "Read" in
+    Option.map (fun x -> Printf.sprintf "snakehead::dyn::given<snakehead::dyn::Given::%s%s>(%s, [](const snakehead::Any& v) -> %s { return %s; }%s)"
+                   how (if nones t then ", true" else "") v (cty t) x (if (l = LHold || l = LBack) && until = Lends then ", &lends_" else ""))
       (to_text t "v")
 
 (* The argument [v] of a call from dynamic code: a function of its own too where a Callable is taken, as one that calls it by what it holds *)
 let argument_text (l : lent) (t : ty) (v : string) =
   match t with
   | TFunc _ | TOptional (TFunc _) -> callable_text t v
-  | _ -> lent_text l t v
+  | _ -> lent_text ~until:Lends l t v
 
 let thunk_end = ", [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {"
 

@@ -294,6 +294,8 @@ namespace detail {
 inline constexpr std::uint64_t lent_type = 0x6c656e74;
 // ... and of the type that copy has, whose changes dynamic code asks about first (dynamic.hpp, own_list)
 inline constexpr std::uint64_t copy_type = 0x636f7079;
+// ... and of the type that a list of Anys has whose items are a typed list's by now (list.hpp, went_type)
+inline constexpr std::uint64_t went_type_id = 0x77656e74;
 // ... and of the VM's own types of a list or a dict that another function traces (runtime/vm/vm.cpp)
 inline constexpr std::uint64_t variant_type = 0x76617269;
 // ... and of the box of a value class's value in an Any, a copy each time (any.hpp, ValueBox)
@@ -319,7 +321,7 @@ SNAKEHEAD_INLINE const Descriptor* descriptor_of(const Object* o)
     if (t->id == detail::variant_type)
         return d;
 #endif
-    if (d == nullptr || (!detail::describes(d, t) && t->id != detail::lent_type && t->id != detail::copy_type)) [[unlikely]]
+    if (d == nullptr || (!detail::describes(d, t) && t->id != detail::lent_type && t->id != detail::copy_type && t->id != detail::went_type_id)) [[unlikely]]
         detail::unseen_type(t);
 #endif
     return d;
@@ -2506,6 +2508,26 @@ public:
         publish_all();
         other.publish_all();
     }
+
+    // The elements let go of for one, which refers to where they are from now on (list<Any>::go): it is in the block, and is no element.
+    // The length is 0 and there is no room, so that every way that asks for one of the two first finds nothing here.
+    // (the holder's lock held; `from`: one of nobody else's, with that element)
+    void leave(HeapVec& from)
+    {
+        swap(from);
+        if constexpr (hides) {
+            if (!hidden()) {
+                block_capacity() = capacity_;
+                size_ = capacity_ = 0;
+            }
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+            word_ref(behind_).store(0, std::memory_order_release);
+#endif
+        } else {
+            size_ = capacity_ = 0;
+        }
+    }
+    const T& left() const { return data_[0]; }
 
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
     // What a read without the holder's lock loads (list::item_shared): each by itself; that they belong

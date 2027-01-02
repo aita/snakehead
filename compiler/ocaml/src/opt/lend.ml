@@ -29,14 +29,8 @@ let rec made_here (x : expr) = match x.e with
   | ListLit _ -> Semantic.Types.fresh x
   | _ -> false
 
-(* The result of a call: a list that dynamic code made for the caller, or one that it holds. A change of the new one
-   does not reach that one, and no error says so (docs/differences.md); a later change of it by dynamic code is one. *)
-let result (x : expr) = match x.e with
-  | Call (Builtin { bk = Dyn spec; _ }, _, _) -> String.starts_with ~prefix:"call" spec
-  | Call ((Func _ | Generic _ | Method _ | GenericMethod _ | Super _), _, _) | CallValue _ -> true
-  | _ -> false
 let of_source from l =
-  if made_here from then LRead else match l with (LRefuse | LBack) when result from -> LKeep | l -> l
+  if made_here from then LRead else l
 
 (* a value whose list goes back into the one it was made of: its items are no lists themselves *)
 let rec flat (t : ty) = match t with
@@ -60,13 +54,13 @@ let summaries callee =
 
 let of_argument (callee : callee) i (x : expr) =
   match summaries callee with
-  | None -> LRefuse
+  | None -> LKeep
   | Some (ss, first) ->
     let use = List.fold_left (fun u (s : G.summary) ->
         G.both u (if i + first < Array.length s.uses then s.uses.(i + first) else { kept = true; changed = true })) G.nothing ss in
-    let seen = List.exists (fun (s : G.summary) -> s.seen) ss and anys = List.exists (fun (s : G.summary) -> s.anys) ss in
-    if use.changed then (if use.kept || seen || anys || not (flat x.ty) then LRefuse else LBack)
-    else if use.kept then LKeep
+    let seen = List.exists (fun (s : G.summary) -> s.seen) ss in
+    if use.kept then LKeep
+    else if use.changed then (if flat x.ty then LBack else LKeep)
     else if seen then (if flat x.ty then LHold else LKeep)
     else LRead
 
@@ -127,12 +121,7 @@ let body (cx : Rewrite.ctx) (b : stmt list) =
     let lents callee args = List.mapi (fun i (y : expr) -> match conversion y with
         | None -> None
         | Some (_, from) -> Some (of_source from (of_argument callee i y))) args in
-    (* (beside a list that is changed: one that is only read must not be the same) *)
-    let lents callee args =
-      let ls = lents callee args in
-      if List.mem (Some LBack) ls then
-        List.map2 (fun l (y : expr) -> if l = Some LRead then Some (if flat y.ty then LHold else LKeep) else l) ls args
-      else ls in
+    (* (one that is only read beside one that is changed may be the same list: that one is converted first, and is the typed one then) *)
     let own callee args =
       let ls = lents callee args in
       let rec changed_after = function
@@ -150,7 +139,7 @@ let body (cx : Rewrite.ctx) (b : stmt list) =
         if not own then { x with e = Call (callee, apply ls args, order) }
         else if x.ty = TNone then
           (* (its None is used: no place for the statements) *)
-          { x with e = Call (callee, apply (List.map (Option.map (function LBack -> LRefuse | LHold -> LKeep | l -> l)) ls) args, order) }
+          { x with e = Call (callee, apply (List.map (Option.map (function LBack | LHold -> LKeep | l -> l)) ls) args, order) }
         else begin
           let r = new_local x "gives" x.ty in
           let ss = lending x callee args order ls (fun call -> Rewrite.stmt_at x.loc (Assign (r, call))) in
@@ -161,7 +150,7 @@ let body (cx : Rewrite.ctx) (b : stmt list) =
       | _ ->
         let y = Rewrite.map_children expr block x in
         (match conversion x with
-         | Some (_, from) -> with_lent y (of_source from (G.lent ~seen:false (uses.of_made x)))
+         | Some (_, from) -> with_lent y (of_source from (G.lent ~until:false ~seen:false (uses.of_made x)))
          | None -> y)
     and block b = List.concat_map stmt b
     and stmt (s : stmt) = match s.s with

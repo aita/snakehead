@@ -204,6 +204,10 @@ struct ListKind {
     void (*set)(Object* of, std::size_t i, const Any& x);
     void (*append)(Object* of, const Any& x);
     void (*splice)(Object* of, Bound lo, Bound hi, Int step, const list<Any>& xs);   // xs, which all fit, in place of a slice
+    bool (*take)(Object* of, std::int64_t at, Any* out);   // the item at `at` out of the list (from the end, if negative); false: none there
+    bool (*just_one)(const Any& x);                        // fits(x), and is one without a conversion (no int for a float)
+    bool (*just)(Object* of, const list<Any>& was);        // whether its items are just those, each of its own type and value
+    bool (*exchange)(Object* of, const list<Any>& was, const list<Any>& now);   // `now`, which all fit, for all items, where those are just `was`
 };
 // A typed list (list[int]) as an Any: the list itself, by reference. What dynamic code does with it
 // reads and changes that one, and storing a value of another type is a TypeError. `is`, id() and
@@ -215,23 +219,48 @@ struct FieldList final : ListObject<Any> {
     Object* of = nullptr;
     const ListKind* kind = nullptr;
     const char* text = nullptr;   // "list[int]"
-    bool loose = false;   // no typed code holds `of`: a value of another type makes it a list of Anys (dynamic.hpp, loosen)
+    // The list of Anys that it is by now, for all that have it: a value of another type went in while no typed code held `of`, or typed
+    // code took it as a list of another type (dynamic.hpp, loosen). `of` keeps what it had, for who reads it at the moment.
+    Object* next = nullptr;
+    // Who has `of`: how many operations of dynamic code are changing it (one each), how many calls of typed code it is given to (hold_one
+    // each), and whether typed code keeps it. While neither of the last two is there, a value of another type makes it a list of Anys.
+    static constexpr std::uint32_t change_one = 1, hold_one = 1u << 10, kept = 1u << 30, leaving = 1u << 31;
+    std::atomic<std::uint32_t> state{kept};
     enum Plain : std::uint8_t { Other, Ints, Floats, Strs };
-    Plain plain = Other;   // ... and what its items are: no mark is on such a list (plain_list)
+    Plain plain = Other;   // ... while no typed code holds it, what its items are: no mark is on such a list (plain_list)
+    Plain items_are = Other;   // ... and at any time
+    bool loose() const { return state.load(std::memory_order_relaxed) < hold_one; }
+    std::atomic<Object*>& next_word() const { return reinterpret_cast<std::atomic<Object*>&>(const_cast<Object*&>(next)); }
     inline void trace_fields(Tracer& t) const
     {
         ListObject<Any>::trace_fields(t);
         t.edge(of);
+        t.edge(next);
     }
     inline std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
     {
-        if (from == 0)
+        if (from == 0) {
             t.edge(of);
+            t.edge(next);
+        }
         return ListObject<Any>::trace_from(t, from, max_marks);
     }
 };
-// its items as a list of its own, for typed code that takes a list[Any]
+// What dynamic code's list a is: the typed list that its items are in, by what an Any has for it, or null, a list of Anys.
+// (by a list of Anys that typed code took, or by a typed list's Any that is a list of Anys again: dynamic.cpp)
+FieldList* typed_behind(const Any& a);
+SNAKEHEAD_INLINE FieldList* typed_now(const Any& a)
+{
+    if (a.type() == &ListObject<Any>::descriptor ? !dyn::has_gone(a.object_unchecked()) : a.type() != &FieldList::descriptor) [[likely]]
+        return nullptr;
+    return typed_behind(a);
+}
+// its items as a list of its own
 list<Any> field_list_items(const Any& a);
+namespace dyn {
+// ... and the list itself, for typed code that takes a list[Any]: one of Anys whose items are the typed list's (Went)
+list<Any> shared_list(const Any& a);
+}
 // a type object (snakehead::Any::of_type)
 inline Any box(const Descriptor* d) { return d == nullptr ? Any() : Any::of_type(d); }
 inline Any box(const dict<str, Any>& d) { return Any::of_object(&DictObject<str, Any>::descriptor, d.object()); }
@@ -444,7 +473,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE list<Any> unbox_list(const Any& a, const char*
 {
     if (a.type() != &ListObject<Any>::descriptor) [[unlikely]] {
         if (a.type() == &FieldList::descriptor)
-            return field_list_items(a);
+            return dyn::shared_list(a);
         return detail::raise_unbox(a, "list", where), list<Any>{};
     }
     return list<Any>::of_object(static_cast<ListObject<Any>*>(a.object()));
@@ -980,7 +1009,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE list<Any> narrow_any_list(const Any& a)
     if (a.type() == &ListObject<Any>::descriptor) [[likely]]
         return list<Any>::of_object(static_cast<ListObject<Any>*>(a.object()));
     if (a.type() == &FieldList::descriptor)
-        return field_list_items(a);
+        return dyn::shared_list(a);
     detail::narrow_any_failed("list", a);
     return list<Any>();
 }

@@ -254,8 +254,13 @@ let of_func (f : func) =
   let u = of_body f.body in
   if f.generator = None then u else { u with of_var = (fun v -> { (u.of_var v) with kept = true }) }
 
-(* What becomes of a list that a call converts: [seen] whether dynamic code may run meanwhile *)
-let lent ~seen (u : use) = if u.changed then LRefuse else if u.kept || seen then LKeep else LRead
+(* What becomes of a list that is converted: [seen] whether dynamic code may run meanwhile; [until]: whether it is an argument, which a
+   function that does not keep it has until it returns *)
+let lent ~until ~seen (u : use) =
+  if u.kept then LKeep
+  else if u.changed then (if until then LBack else LKeep)
+  else if seen then (if until then LHold else LKeep)
+  else LRead
 
 (* ... for each parameter, where the call does not know the function (a method's without its self) *)
 (* Of the program as it was checked, by the parameter's variable: a rewrite of the optimizer (a key's call written
@@ -268,19 +273,19 @@ let of_data home (ps : param list) lents =
   else List.map2 (fun (p : param) l -> if p.pname = "data" && p.pvar.vty = TBytes then LBytes else l) ps lents
 let func_lents (f : func) =
   of_data f.fmod f.fsig.params @@
-  if f.extern <> None then List.map (fun _ -> LRefuse) f.fsig.params
+  if f.extern <> None then List.map (fun _ -> LKeep) f.fsig.params
   else let ls = known f.fsig.params in
   if List.for_all Option.is_some ls then List.map Option.get ls
-  else let u = of_func f in List.map (fun (q : param) -> lent ~seen:u.other_code (u.of_var q.pvar)) f.fsig.params
+  else let u = of_func f in List.map (fun (q : param) -> lent ~until:true ~seen:u.other_code (u.of_var q.pvar)) f.fsig.params
 let rec meth_lents (m : meth) =
   match if Class_consts.is_adapter m.mcls.cmod then Option.bind m.mcls.base (fun b -> find_method b m.mname) else None with
   | Some of_program when List.length of_program.msig.params = List.length m.msig.params -> meth_lents of_program
   | _ ->
   of_data m.mcls.cmod m.msig.params @@
-  if m.mcls.chost <> None then List.map (fun _ -> LRefuse) m.msig.params
+  if m.mcls.chost <> None then List.map (fun _ -> LKeep) m.msig.params
   else let ls = known m.msig.params in
   if List.for_all Option.is_some ls then List.map Option.get ls
-  else let u = of_body m.mbody in List.map (fun (q : param) -> lent ~seen:u.other_code (u.of_var q.pvar)) m.msig.params
+  else let u = of_body m.mbody in List.map (fun (q : param) -> lent ~until:true ~seen:u.other_code (u.of_var q.pvar)) m.msig.params
 (* What a back end writes of a function for the calls that dynamic code makes: LKeep where no typed list is passed *)
 let rec typed_list (t : ty) = match t with
   | TDict _ | TSet _ -> true   (* (one of dynamic code stays as it is where it is only read) *)
@@ -300,7 +305,7 @@ let fix (p : program) =
   Hashtbl.reset fixed;
   let set (ps : param list) lents = List.map2 (fun (q : param) l -> (q.pvar.vid, l)) ps lents in
   (* (an instance's parameters may be the function's own variables: the one that says the most then) *)
-  let rank = function LRead -> 0 | LBytes -> 5 | LHold -> 1 | LKeep -> 2 | LBack -> 3 | LRefuse -> 4 | LLoop -> 0 in
+  let rank = function LRead -> 0 | LBytes -> 5 | LHold -> 1 | LBack -> 2 | LKeep -> 3 | LRefuse -> 4 | LLoop -> 0 in
   List.concat_map (fun (f : func) -> enter_mod f.fmod; set f.fsig.params (func_lents f)) (program_funcs p)
   @ List.concat_map (fun (m : meth) -> enter_mod m.mcls.cmod; set m.msig.params (meth_lents m)) (program_meths p)
   |> List.iter (fun (v, l) -> match Hashtbl.find_opt fixed v with
