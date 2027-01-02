@@ -12,7 +12,7 @@ __main__: a DeprecationWarning of a library is then shown rather than lost."""
 from _dyn_functools import wraps
 import _dyn_re as re
 import sys
-import threading
+from snakehead_turns import Turns
 
 __all__ = ["warn", "warn_explicit", "showwarning", "formatwarning", "filterwarnings", "simplefilter", "resetwarnings", "catch_warnings", "deprecated",
            "WarningMessage", "defaultaction", "filters", "onceregistry", "_filters_mutated"]
@@ -28,7 +28,7 @@ __all__ = ["warn", "warn_explicit", "showwarning", "formatwarning", "filterwarni
 filters = []
 defaultaction = "default"
 onceregistry = {}
-_lock = threading.RLock()
+_lock = Turns()  # (no threading: a program that warns has no threads for it)
 _version = 1
 _registries = {}  # (what has been shown, by module: CPython's __warningregistry__ of each)
 _texts = {}  # (the source line of each warning shown, by its file and number)
