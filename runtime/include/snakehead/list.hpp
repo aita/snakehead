@@ -2483,12 +2483,18 @@ public:
         snakehead::gc::replace_type(o_->type, &dyn::WentAs<U>::type);
         return true;
     }
-    // ... for the items of a typed list that is another object (went_type). (nobody else has this one yet)
-    void stand_for(const Object* to) const
+    // ... for the items of a list that is another object (went_type): a typed one that is no list of dynamic code's, or one of the VM's
+    bool stand_for(const list& were, const Object* to) const
         requires(may_go)
     {
-        o_->items.go(const_cast<Object*>(stored(o_, to)));
+        (void)stored(o_, const_cast<Object*>(to));
+        const LockedWrite hold(o_);
+        if (o_->type != &ListObject<T>::gc_type || !as_was(were))
+            return false;
+        snakehead::gc::before_move(o_);
+        o_->items.go(const_cast<Object*>(to));
         snakehead::gc::replace_type(o_->type, dyn::Went<T>::type());
+        return true;
     }
     // ... and a list of Anys again, with the elements of `now`, which nobody else has
     void come_back(const list& now) const

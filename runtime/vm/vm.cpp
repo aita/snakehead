@@ -329,6 +329,21 @@ using VDictS = DictObject<str, Word>;
 template <>
 inline constexpr bool snakehead::detail::Lendable<snakehead::vm::Word> = true;
 // (... and one whose items typed code has in a list of its type: list.hpp, Went; dynamic.inc)
+#if defined(SNAKEHEAD_VM_BORDER) && SNAKEHEAD_VM_BORDER
+// (one that goes over to the program that holds the VM becomes the runtime's in place, which has a few words more: border.inc, list_over)
+template <>
+struct snakehead::detail::HeapVecWords<snakehead::vm::Word, false> {
+protected:
+    snakehead::vm::Word* data_ = nullptr;
+    std::size_t size_ = 0;
+    std::size_t capacity_ = 0;
+    union {
+        Object* buffer_ = nullptr;
+        std::size_t behind_;
+    };
+    std::size_t room_[2] = {};
+};
+#endif
 namespace snakehead::vm {
 extern const GcType went_words;
 }
@@ -606,7 +621,8 @@ template <>
 inline snakehead::Any from_w<snakehead::Any>(Word w) { return over(w); }
 inline bool is_shared_list(const Object* o)
 {
-    return o->type == &ListObject<snakehead::Any>::gc_type || o->type == &snakehead::dyn::went_type || snakehead::dyn::is_lent(o, &ListObject<snakehead::Any>::gc_type);
+    return o->type == &ListObject<snakehead::Any>::gc_type || (o->type->id == snakehead::detail::went_type_id && o->type != &went_words)   // (a typed list now)
+        || snakehead::dyn::is_lent(o, &ListObject<snakehead::Any>::gc_type);
 }
 // A list, a dict or a set of the VM's keeps its form while C++ of the VM works on it and code of the program may run (an
 // element's __repr__, a sort's key, the iterator of an extend()): held by name it does not go over then (border.inc, can_go).
@@ -671,6 +687,7 @@ inline const snakehead::gc::Type* homed_plain(const snakehead::gc::Type* t)
         : t == &Homed<bool>::gc_type ? &ListObject<bool>::gc_type : &ListObject<Object*>::gc_type;
 }
 inline bool is_homed(const Object* o) { return o->type->id == homed_type; }
+inline void set_home(Object* o, Object* home) { static_cast<Homed<Int>*>(o)->home = snakehead::stored(o, home); }
 inline Object* home_of(const Object* o)
 {
     static_assert(offsetof(Homed<Int>, home) == offsetof(Homed<double>, home) && offsetof(Homed<Int>, home) == offsetof(Homed<bool>, home)
@@ -889,12 +906,16 @@ template <class T>
 const Descriptor LooseList<T>::descriptor = snakehead::detail::runtime_descriptor<LooseList<T>>("list", Kind::List);
 // (not sizeof(ListObject<Word>): a 32-bit machine's compiler puts the part in the padding at a list's end)
 inline constexpr std::size_t ref_at = offsetof(FieldListW, ref);
-static_assert(offsetof(LooseList<Int>, ref) == ref_at && offsetof(LooseList<double>, ref) == ref_at
-              && offsetof(LooseList<bool>, ref) == ref_at && offsetof(LooseList<Object*>, ref) == ref_at);
+inline constexpr std::size_t loose_ref_at = offsetof(LooseList<Int>, ref);   // (the same but in a program that holds the VM)
+static_assert(offsetof(LooseList<double>, ref) == loose_ref_at && offsetof(LooseList<bool>, ref) == loose_ref_at && offsetof(LooseList<Object*>, ref) == loose_ref_at);
 // (of a list of Anys that typed code took, whose header says so: the FieldListW that it refers to, in place of its items)
 inline bool is_gone(const Object* o) { return o->type == &went_words; }
 inline const Object* ref_object(const Object* o) { return is_gone(o) ? static_cast<const ListObject<Word>*>(o)->items.left().p : o; }
-inline const RefPart& ref_part(const Object* o) { return *reinterpret_cast<const RefPart*>(reinterpret_cast<const char*>(ref_object(o)) + ref_at); }
+inline const RefPart& ref_part(const Object* o)
+{
+    const Object* const r = ref_object(o);
+    return *reinterpret_cast<const RefPart*>(reinterpret_cast<const char*>(r) + (ref_at != loose_ref_at && r->type->id == loose_type ? loose_ref_at : ref_at));
+}
 inline RefPart& ref_part(Object* o) { return const_cast<RefPart&>(ref_part(static_cast<const Object*>(o))); }
 inline bool is_loose(const Object* o) { return o->type->id == loose_type; }
 // a list of Anys, lent to typed code or not (dynamic.hpp, lend)

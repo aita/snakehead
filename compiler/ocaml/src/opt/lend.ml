@@ -61,7 +61,7 @@ let of_argument ~boxed (callee : callee) i (x : expr) =
         G.both u (if i + first < Array.length s.uses then s.uses.(i + first) else { G.nothing with kept = true; changed = true })) G.nothing ss in
     let seen = List.exists (fun (s : G.summary) -> s.seen) ss in
     if use.kept || (use.returned && not boxed) then LKeep
-    else if use.changed then (if flat x.ty then LBack else LKeep)
+    else if use.changed || use.returned then (if flat x.ty then LBack else LKeep)
     else if seen then (if flat x.ty then LHold else LKeep)
     else LRead
 

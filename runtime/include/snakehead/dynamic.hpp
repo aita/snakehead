@@ -1530,6 +1530,8 @@ list<Any> own_items(const Any& a);   // (a as a list of Anys: itself, whatever i
 // What an Any has for the list `of` of dynamic code once it is a typed list
 FieldList* field_for(Object* of, const ListKind* kind, const char* text);
 bool may_become(const Any& a);   // (false, with the TypeError: typed code reads a copy of it at the moment, whose items are of another type)
+// The items of the list a of dynamic code, which are `was`, are in a list of the VM's from now on, which `typed` is an Any of (border.inc)
+bool become(const Any& a, const list<Any>& was, const Any& typed, Given how);
 // again_: another thread changed a list while it was converted. turned_: a list is a typed one by now, in place of the one that was made of it. In
 // either case the conversion is made again, and finds that
 extern constinit thread_local bool again_, turned_;

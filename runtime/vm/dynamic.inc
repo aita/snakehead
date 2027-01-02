@@ -9297,6 +9297,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         return box_bool(is_callable_value(x[0]));
     // a local of dynamic code before its first assignment: a word no Any is (Dynamic.local_declaration)
     if (name == "give_back") {   // (a list, the typed one made of it by reference): the end of the call it was made for
+        SNAKEHEAD_VM_OWN(own_behind, x[1]);
         if (is_field_list(x[1]))
             give_back_word(x[0], ref_part(x[1].p).of);
         return wp(nullptr);

@@ -10587,8 +10587,14 @@ list<Any> shared_list(const Any& a)
         return own_items(a);
     set_went_ops();
     const list<Any> out;
-    out.stand_for(a.object());
+    (void)out.stand_for(list<Any>(), a.object());
     return out;
+}
+bool become(const Any& a, const list<Any>& was, const Any& typed, Given how)
+{
+    set_went_ops();
+    static_cast<FieldList*>(typed.object())->state.store(how == Given::Hold || how == Given::Back ? FieldList::hold_one : FieldList::kept, std::memory_order_relaxed);
+    return may_become(a) && own_items(a).stand_for(was, typed.object());
 }
 bool loosen(const Any& a)
 {

@@ -286,7 +286,8 @@ let of_func (f : func) =
    function that does not keep it has until it returns *)
 let lent ~until ~seen (u : use) =
   if u.kept || (u.returned && not until) then LKeep
-  else if u.changed then (if until then LBack else LKeep)
+  (* (one that is only given back is no copy either: dynamic code has the list itself again) *)
+  else if u.changed || u.returned then (if until then LBack else LKeep)
   else if seen then (if until then LHold else LKeep)
   else LRead
 
