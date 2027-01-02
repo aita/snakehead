@@ -48,6 +48,18 @@ To start from: `Semantic.Given`, `Semantic.Border` and `compiler/ocaml/src/lower
 python mode left out; de9342971c and `tests/loading/shares_app.py` for the lists of a loaded module. The plan's 1,200 to 2,500 lines were for holding lists in another way: to be estimated
 anew. The speed of `snakehead` mode must stay as it is.
 
+**Types that have their items' types** (decided on 2027-01-02, for 0.5.1 or later): in both modes the other containers and the generic classes have them too as the program runs, as lists do, and there will be a
+way beside `isinstance` to ask whether a value is a `list[int]`. The design is `docs/design/runtime-types.md` of `claude/05-language-modes`; the form (`is_type(x, list[int])`, `narrow(list[int], x)`), the order
+and the release of each part are proposed there. What it means for the two above:
+
+- the order proposed is the types' arguments first (the `Descriptor` of C++, a type for each container's in the VM), then B6, then `is_type`: B6 cannot tell a `list[C]` or a `list[list[int]]` without them;
+- the image's version goes up once, for these types and for the mode together;
+- a list whose hint says `list[int]` and whose values are not known starts as one, and is made a `list[Any]` by a value that does not fit. `loosen` (`runtime/src/dynamic.cpp`) and the VM's `LooseList` do that
+  now, with two limits. Only a list that an `Any` holds can change so: a name that the compiler has as a `list[int]` cannot. And what typed code has been given stays strict for good (`loose` and `lent` are not
+  set back), as nothing says when typed code lets it go: "while typed code holds it" is "from then on".
+
+An error to mend with it: `xs: list[int] = []` with a value of `json.loads()` appended, which typed code keeps, is a copy in spite of its hint, and the next `append` is a `TypeError` that says to give the variable that hint.
+
 Left for 0.6, as decided: stage 4, and the other half of B2. Known and left: `tests/import_types_test.py` with all its uses finds 3 programs whose types an import changes, as before the modes (what CI asks of it
 finds none).
 
