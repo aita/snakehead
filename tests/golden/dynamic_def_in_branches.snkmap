@@ -1,59 +1,86 @@
 snakehead-sourcemap 1
 file dynamic_def_in_branches.cppm dynamic_def_in_branches.py
-29 8 def go(n: int) -> int:
-37 11 def go(n: int) -> int:
-48 22 def h(n: int) -> int:
-56 25 def h(n: int) -> int:
-66 34 def w(n: int) -> int:
-73 37 def w(n: int) -> int:
-83 43 def top(a: int) -> str:
-90 46 def top(a: int) -> str:
+32 8 def go(n: int) -> int:
+40 11 def go(n: int) -> int:
+51 22 def h(n: int) -> int:
+59 25 def h(n: int) -> int:
+70 34 def w(n: int) -> int:
+78 37 def w(n: int) -> int:
+89 43 def top(a: int) -> str:
+97 46 def top(a: int) -> str:
 file dynamic_def_in_branches.impl.cpp dynamic_def_in_branches.py
 24 8 def go(n: int) -> int:
-29 9 return 0 if n == 0 else 1 + go(n - 1)
-f 25 37 8 go
-39 11 def go(n: int) -> int:
-44 12 return 0 if n == 0 else 2 + go(n - 1)
-f 40 52 11 go
-55 6 def pick(k: int) -> int:
-60 7 if k > 1:
-61 8 def go(n: int) -> int:
-63 11 def go(n: int) -> int:
-65 13 f = go
-67 14 return go(3) + f(1)
-f 56 70 6 pick
-72 22 def h(n: int) -> int:
-74 23 return n + i
-77 25 def h(n: int) -> int:
-79 26 return n * 100
-83 17 def loop(k: int) -> list[int]:
-87 18 out: list[int] = []
-89 19 fs = []
-91 20 for i in range(k):
-96 21 if i % 2:
-97 22 def h(n: int) -> int:
-99 25 def h(n: int) -> int:
-102 27 out.append(h(1))
-104 28 fs.append(h)
-109 29 return out + [f(1) for f in fs]
-f 84 115 17 loop
-117 34 def w(n: int) -> int:
-119 35 return n
-122 37 def w(n: int) -> int:
-124 38 return -n
-128 32 def signed(k):
-133 33 if k:
-134 34 def w(n: int) -> int:
-136 37 def w(n: int) -> int:
-140 39 return w(2), w
-f 129 142 32 signed
-144 43 def top(a: int) -> str:
-146 44 return "many"
-149 46 def top(a: int) -> str:
-151 47 return "few"
-155 42 if len(sys.argv) > 5:
-160 43 def top(a: int) -> str:
-162 46 def top(a: int) -> str:
-168 49 print(pick(1), pick(2), loop(4), signed(1)[0], signed(0)[1](7), top(1))
-f 156 180 1 <module>
-184 42 if len(sys.argv) > 5:
+30 9 return 0 if n == 0 else 1 + go(n - 1)
+f 25 43 8 go
+45 11 def go(n: int) -> int:
+51 12 return 0 if n == 0 else 2 + go(n - 1)
+f 46 64 11 go
+67 6 def pick(k: int) -> int:
+73 7 if k > 1:
+78 8 def go(n: int) -> int:
+80 9 return 0 if n == 0 else 1 + go(n - 1)
+g 85
+86 9 return 0 if n == 0 else 1 + go(n - 1)
+89 11 def go(n: int) -> int:
+91 12 return 0 if n == 0 else 2 + go(n - 1)
+g 96
+97 12 return 0 if n == 0 else 2 + go(n - 1)
+101 13 f = go
+103 14 return go(3) + f(1)
+f 68 110 6 pick
+112 22 def h(n: int) -> int:
+114 23 return n + i
+117 25 def h(n: int) -> int:
+119 26 return n * 100
+123 17 def loop(k: int) -> list[int]:
+127 18 out: list[int] = []
+129 19 fs = []
+139 20 for i in range(k):
+157 21 if i % 2:
+158 22 def h(n: int) -> int:
+159 23 return n + i
+161 25 def h(n: int) -> int:
+162 26 return n * 100
+165 27 out.append(h(1))
+167 28 fs.append(h)
+174 20 for i in range(k):
+176 21 if i % 2:
+177 22 def h(n: int) -> int:
+178 23 return n + i
+180 25 def h(n: int) -> int:
+181 26 return n * 100
+184 27 out.append(h(1))
+186 28 fs.append(h)
+192 29 return out + [f(1) for f in fs]
+f 124 198 17 loop
+200 34 def w(n: int) -> int:
+202 35 return n
+205 37 def w(n: int) -> int:
+207 38 return -n
+211 32 def signed(k):
+216 33 if k:
+217 34 def w(n: int) -> int:
+219 35 return n
+221 37 def w(n: int) -> int:
+223 38 return -n
+227 39 return w(2), w
+f 212 229 32 signed
+231 43 def top(a: int) -> str:
+235 44 return "many"
+f 232 236 43 top
+238 46 def top(a: int) -> str:
+242 47 return "few"
+f 239 243 46 top
+246 0 
+256 42 if len(sys.argv) > 5:
+257 43 def top(a: int) -> str:
+262 44 return "many"
+g 267
+268 44 return "many"
+271 46 def top(a: int) -> str:
+276 47 return "few"
+g 281
+282 47 return "few"
+287 49 print(pick(1), pick(2), loop(4), signed(1)[0], signed(0)[1](7), top(1))
+f 247 307 1 <module>
+311 0 

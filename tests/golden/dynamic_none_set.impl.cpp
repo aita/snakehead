@@ -7,10 +7,7 @@
 module;
 
 #include <cstdint>
-#include <string>
-#include <type_traits>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_none_set;
@@ -20,8 +17,8 @@ import snakehead;
 namespace snk::dynamic_none_set {
 
 namespace py = snakehead;
-using py::Any, py::AttributeError, py::Exception, py::Int, py::Object, py::Optional, py::TypeError,
-        py::fn, py::list, py::str;
+using py::Any, py::AttributeError, py::Exception, py::Int, py::Object, py::TypeError, py::fn,
+        py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_none_set.py";
 
@@ -37,27 +34,27 @@ SNK_SMALL void Q::init_()
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
-            py::quick_store<P*>(this, this->p, py::quick_made<P, &P::n>(Int(1)));
-            py::quick_store<Optional<Int>>(this, this->k, Optional<Int>{py::some, Int(2)});
+            py::quick_store<Any>(this, this->p, py::box(py::quick_made<P, &P::n>(Int(1))));
+            py::quick_store<Any>(this, this->k, py::box(Int(2)));
             return;
         }
     }
     static constexpr py::Function fn_{"__init__", snk_file_, 28};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->p = py::init(py::make<P>(), 1);
-    this->k = py::stored<Optional<Int>>(this, Optional<Int>{py::some, 2});
+    this->p = py::stored<Any>(this, py::box(py::init(py::make<P>(), 1)));  SNK_GC_WITH(this);
+    this->k = py::stored<Any>(this, py::box(Int(2)));  SNK_GC_WITH(this);
 }
 
 // L32: def put(self, p: P, k: int = 1) -> None:
-SNK_SMALL void Q::put(P* p, Optional<Int> k)
+SNK_SMALL void Q::put(Any p, Any k)
 {
-    this->p = p;
-    this->k = py::stored<Optional<Int>>(this, k);
+    this->p = py::stored<Any>(this, p);
+    this->k = py::stored<Any>(this, k);
 }
 
 // L12: def pick(i: int) -> P | None:
-SNK_SMALL P* pick(Int i)
+SNK_SMALL Any pick(Int i)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(1) && !py::shadow::step_due()) {
@@ -66,21 +63,23 @@ SNK_SMALL P* pick(Int i)
             if (!py::quick_int(i, i_1))
                 break;
             if (i_1 > 0) {
-                return py::quick_made<P, &P::n>(Int(i_1));
+                return py::box(py::quick_made<P, &P::n>(Int(i_1)));
             }
-            return nullptr;
+            return Any();
         }
     }
     static constexpr py::Function fn_{"pick", snk_file_, 12};
-    SNK_FRAME(P*);
-    SNK_ENTER();
-    return i > 0 ? py::init(py::make<P>(), i) : nullptr;
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(i);
+    return i > 0 ? py::box(py::init(py::make<P>(), i)) : Any();
 }
 
 // L16: def num(i: int) -> int | None:
-SNK_SMALL Optional<Int> num(Int i)
+SNK_SMALL Any num(Int i)
 {
-    return i > 0 ? Optional<Int>{py::some, i} : Optional<Int>{py::nothing};
+    SNK_DEF("num", 16, Any);
+
+    return i > 0 ? py::box(i) : Any();
 }
 
 // L20: def tried(f: Callable[[], object]) -> None:
@@ -100,21 +99,19 @@ void tried(fn<Any()> f)
 }
 
 // L43: def use(o, i):
-P* use(Q* o, Int i)
+Any use(Q* o, Int i)
 {
-    SNK_DEF("use", 43, P*);
+    SNK_DEF("use", 43, Any);
 
     const py::call_level level_;
-    static constinit const py::dyn::Site site_put_1{"put"};
-            SNK_ROOTS(o, i, (Any) attribute_of_2, (P*) pick_1);
+    static constinit const py::dyn::Site site_put_1{"put"};  SNK_ROOTS(o, i, (Any) attribute_of_2);
     // L44: o.put(pick(i), num(i))
     Any attribute_of_2 = py::dyn::getattr(site_put_1, py::box(o));
             SNK_KEEP(attribute_of_2); SNK_CHECK_GC(44);
     // L44: o.put(pick(i), num(i))
-    P* pick_1 = dynamic_none_set::pick(i);  SNK_KEEP(pick_1); SNK_CHECK(44);
-    Any attribute_value_2 = py::dyn::call(attribute_of_2,
-            {py::box(pick_1), std::visit([](const auto& v) { return py::box(v); },
-            dynamic_none_set::num(i))});  SNK_DROP(i, pick_1, attribute_of_2); SNK_CHECK_GC(44);
+    Any pick_1 = dynamic_none_set::pick(i);  SNK_CHECK(44);
+    Any num_1 = dynamic_none_set::num(i);  SNK_DROP(i); SNK_CHECK(44);
+    Any attribute_value_2 = py::dyn::call(attribute_of_2, {pick_1, num_1});  SNK_CHECK(44);
     return o->p;
 }
 
@@ -123,18 +120,22 @@ Any lambda_closure_0::operator()()
     SNK_DEF("<lambda>", 48, Any);
 
     // L48: use(q, 0)
-    P* use_1 = dynamic_none_set::use(dynamic_none_set::q, 0);  SNK_CHECK(48); SNK_GC_WITH(use_1);
-    return py::box(use_1);
+    Any use_1 = dynamic_none_set::use(dynamic_none_set::q, 0);  SNK_CHECK(48); SNK_GC_WITH(use_1);
+    return use_1;
 }
 
 Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 50, Any);
 
+    const py::call_level level_;
+    static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS((Any) use_1);
     // L50: use(q, 3).n
-    P* use_1 = dynamic_none_set::use(dynamic_none_set::q, 3);  SNK_CHECK(50);
-    SNK_REQUIRE(py::not_none_attr_ok(use_1, "n"), 50);  SNK_GC_WITH(use_1);
-    return py::box(py::not_none(use_1)->n);
+    Any use_1 = dynamic_none_set::use(dynamic_none_set::q, 3);  SNK_KEEP(use_1); SNK_CHECK_GC(50);
+    Any tmp_1 = py::dyn::is_exactly<P>(use_1) ? py::box(py::dyn::as_a<P>(use_1)->n)
+            : py::dyn::getattr(site_n_1, use_1);
+            SNK_DROP(use_1); SNK_CHECK(50); SNK_GC_WITH(tmp_1);
+    return tmp_1;
 }
 
 // dynamic_none_set.py's top, which the initialisation runs.
@@ -144,54 +145,54 @@ void snk_h_top()
 
     const py::call_level level_;
     static constinit const py::dyn::Site site_put_1{"put"};
-            SNK_ROOTS((Q*) q_1, (Any) tmp_1, (P*) pick_1, (py::shadow::ErasedWide) held,
-                    (Any) item38_4, (std::pair<Any, Any>) values_1, (Any) snk_u, (Any) n_1,
-                    (Any) v_1, (Any) tmp_2, (Any) m_1, (P*) pick_2);
+            SNK_ROOTS((Q*) q_1, (Any) pick_1, (std::pair<str, Any>) tmp_1, (Any) num_1,
+                    (py::shadow::ErasedWide) held, (std::pair<str, Any>) item38_4,
+                    (std::pair<str, Any>) values_1, (Any) snk_u, (str) n_1, (Any) snk_u_1,
+                    (Any) v_1, (Any) m_1);
     // L37: q = Q()
 
     Q* q_1 = py::init_rooted(py::make<Q>());  SNK_KEEP(q_1); SNK_CHECK(37);
     dynamic_none_set::q = py::stored_global<Q*>(q_1);  SNK_CHECK(37);
     // L38: for n, v in [("p", pick(0)), ("k", num(0))]:
     //          setattr(q, n, v)
-    Any tmp_1 = py::box(str("p"));  SNK_KEEP(tmp_1); SNK_GC();
-    P* pick_1 = dynamic_none_set::pick(0);  SNK_KEEP(pick_1); SNK_CHECK(38);
+    Any pick_1 = dynamic_none_set::pick(0);  SNK_KEEP(pick_1); SNK_CHECK(38);
+    std::pair<str, Any> tmp_1 = std::pair<str, Any>{"p", pick_1};  SNK_KEEP(tmp_1);
+    Any num_1 = dynamic_none_set::num(0);  SNK_KEEP(num_1); SNK_CHECK(38);
     {
-        auto&& held = list<Any>{py::box(std::pair<Any, Any>{tmp_1, py::box(pick_1)}),
-                py::box(std::pair<Any, Any>{py::box(str("k")),
-                std::visit([](const auto& v) { return py::box(v); }, dynamic_none_set::num(0))})};
-                SNK_KEEP(held); SNK_GC();
-        for (Any item38_4 : held) {  SNK_KEEP(item38_4); SNK_GC_POLL(38);
+        auto&& held = list<std::pair<str, Any>>{tmp_1, std::pair<str, Any>{"k", num_1}};
+                SNK_KEEP(held);
+        for (std::pair<str, Any> item38_4 : held) {  SNK_KEEP(item38_4); SNK_GC_POLL(38);
             // L38: for n, v in [("p", pick(0)), ("k", num(0))]:
-            std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(item38_4, 2));
-                    SNK_KEEP(values_1); SNK_CHECK(38);
-            dynamic_none_set::n = py::stored_global<Any>(values_1.first);
+            std::pair<str, Any> values_1 = item38_4;  SNK_KEEP(values_1);
+            dynamic_none_set::n = py::stored_global<str>(values_1.first);
             dynamic_none_set::v = py::stored_global<Any>(values_1.second);
             dynamic_none_set::snk_h_set_n = true;
             dynamic_none_set::snk_h_set_v = true;
             // L39: setattr(q, n, v)
             Any snk_u = py::box(dynamic_none_set::q);  SNK_KEEP(snk_u);
-            Any n_1 = dynamic_none_set::n;  SNK_KEEP(n_1);
+            str n_1 = dynamic_none_set::n;  SNK_KEEP(n_1);
+            Any snk_u_1 = py::box(n_1);  SNK_KEEP(snk_u_1);
             Any v_1 = dynamic_none_set::v;  SNK_KEEP(v_1);
-            py::dyn::run(py::dyn::Op(49), "setattr", {snk_u, n_1, v_1});  SNK_CHECK(39);
+            py::dyn::run(py::dyn::Op(49), "setattr", {snk_u, snk_u_1, v_1});
+                    SNK_DROP(n_1, snk_u, snk_u_1, v_1, values_1); SNK_CHECK(39);
         }
     }
-    py::print(py::box(dynamic_none_set::q->p),
-            dynamic_none_set::union_text_(dynamic_none_set::q->k));  SNK_CHECK_GC(40);
+    py::print(dynamic_none_set::q->p, dynamic_none_set::q->k);  SNK_CHECK_GC(40);
 
     dynamic_none_set::tried(fn<Any()>::anew(lambda_closure_0{}));  SNK_CHECK_GC(48);
-    py::print(dynamic_none_set::union_text_(dynamic_none_set::q->k));  SNK_CHECK_GC(49);
-    dynamic_none_set::tried(fn<Any()>::anew(lambda_closure_1{}));  SNK_CHECK_GC(50);
+    py::print(dynamic_none_set::q->k);  SNK_CHECK_GC(49);
+    dynamic_none_set::tried(fn<Any()>::anew(lambda_closure_1{}));
+            SNK_DROP(pick_1, q_1); SNK_CHECK_GC(50);
     // L51: m = getattr(q, "put")
     Any tmp_2 = py::dyn::getattr(site_put_1, py::box(dynamic_none_set::q));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(51);
+            SNK_CHECK(51); SNK_GC_WITH(tmp_2);
     dynamic_none_set::m = py::stored_global<Any>(tmp_2);  SNK_CHECK(51);
     dynamic_none_set::snk_h_set_m = true;
     // L52: m(pick(0))
     Any m_1 = dynamic_none_set::m;  SNK_KEEP(m_1);
-    P* pick_2 = dynamic_none_set::pick(0);  SNK_KEEP(pick_2); SNK_CHECK(52);
-    py::dyn::call(m_1, {py::box(pick_2)});  SNK_CHECK_GC(52);
-    py::print(py::box(dynamic_none_set::q->p),
-            dynamic_none_set::union_text_(dynamic_none_set::q->k));  SNK_CHECK_GC(53);
+    Any pick_2 = dynamic_none_set::pick(0);  SNK_CHECK(52);
+    py::dyn::call(m_1, {pick_2});  SNK_DROP(m_1); SNK_CHECK(52);
+    py::print(dynamic_none_set::q->p, dynamic_none_set::q->k);  SNK_CHECK_GC(53);
 }
 
 // The module's initialisation (dynamic_none_set.py's top): it runs once, at the first import of the
@@ -269,13 +270,8 @@ static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1
 static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 // the names of class Q for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Q_fields_[] = {
-    {"p", [](Object* o) -> Any { return py::box(static_cast<P*>(static_cast<Q*>(o)->p)); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<P>(v, true);
-        if (py::raised()) return; static_cast<Q*>(o)->p = x; }},
-    {"k", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Q*>(o)->k); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::to_union<Optional<Int>>(v, "int | None"); if (py::raised()) return;
-        static_cast<Q*>(o)->k = py::stored<Optional<Int>>(o, x); }, true},
+    py::dyn::any_field("p", [](Object* o) -> Any* { return &static_cast<Q*>(o)->p; }),
+    py::dyn::any_field("k", [](Object* o) -> Any* { return &static_cast<Q*>(o)->k; }),
 };
 static const py::dyn::Param snk_dyn_Q_params1_[] = {{"p", 0, false}, {"k", 0, true}};
 static const py::dyn::Method snk_dyn_Q_methods_[] = {
@@ -284,11 +280,8 @@ static const py::dyn::Method snk_dyn_Q_methods_[] = {
         return Any(); }},
     {"put", snk_dyn_Q_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_object<P>(a[0], true);
-        const auto a1_ = (py::dyn::missing(a[1])
-        ? static_cast<Optional<Int>>(Optional<Int>{py::some, 1})
-        : py::dyn::to_union<Optional<Int>>(a[1], "int | None")); if (py::raised()) return Any();
-        static_cast<Q*>(o)->put(a0_, a1_); return Any(); }},
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(1))) : a[1]);
+        if (py::raised()) return Any(); static_cast<Q*>(o)->put(a[0], a1_); return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 2,
         snk_dyn_Q_methods_, 2, nullptr, 0,

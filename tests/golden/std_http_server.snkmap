@@ -2480,49 +2480,53 @@ file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
 34 8 _noted = {}
 40 6 from _dyn_class_parts import attributes
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
-44 132 class partial:
+44 136 class partial:
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
-40 137 def __init__(self, func, /, *args, **keywords):
-52 138 if not callable(func):
-61 139 raise TypeError("the first argument must be callable")
-64 140 if isinstance(func, partial):
-66 141 args = func.args + args
-69 142 merged = dict(func.keywords)
-72 143 merged.update(keywords)
-73 144 keywords = merged
-74 145 func = func.func
-76 146 self.func = func
-77 147 self.args = args
-78 148 self.keywords = keywords
-82 150 def __call__(self, /, *args, **keywords):
-92 151 if not self.keywords:
-104 152 func = self.func
-106 153 given = self.args + args if args else self.args
-117 154 if not keywords:
-120 155 return func(*given)
-127 156 return func(*given, **keywords)
-131 157 given = dict(self.keywords)
-133 158 given.update(keywords)
-135 159 return self.func(*self.args, *args, **given)
-145 161 def __repr__(self):
-156 162 args = [repr(self.func)]
-167 163 args.extend([repr(x) for x in self.args])
-180 164 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
-199 165 return f"functools.partial({', '.join(args)})"
+40 141 def __init__(self, func, /, *args, **keywords):
+52 142 if not callable(func):
+61 143 raise TypeError("the first argument must be callable")
+64 144 if isinstance(func, partial):
+66 145 args = func.args + args
+69 146 merged = dict(func.keywords)
+72 147 merged.update(keywords)
+73 148 keywords = merged
+74 149 func = func.func
+76 150 self.func = func
+77 151 self.args = args
+78 152 self.keywords = keywords
+82 154 def __call__(self, /, *args, **keywords):
+92 155 if not self.keywords:
+104 156 func = self.func
+106 157 given = self.args + args if args else self.args
+117 158 if not keywords:
+120 159 return func(*given)
+127 160 return func(*given, **keywords)
+131 161 given = dict(self.keywords)
+133 162 given.update(keywords)
+135 163 return self.func(*self.args, *args, **given)
+145 165 def __repr__(self):
+156 166 args = [repr(self.func)]
+167 167 args.extend([repr(x) for x in self.args])
+180 168 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
+199 169 return f"functools.partial({', '.join(args)})"
 205 15 from _dyn_class_parts import attributes as _attributes
 209 16 from _dyn_docs import doc_of as _doc_of
 210 0 
-217 18 _missing = object()
-220 21 def reduce(function, iterable, initial=_missing, /):
-224 38 _kwd_mark = (object(),)
-228 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
-236 15 from _dyn_class_parts import attributes as _attributes
-g 284
-285 15 from _dyn_class_parts import attributes as _attributes
-g 289
-290 15 from _dyn_class_parts import attributes as _attributes
-g 294
-295 15 from _dyn_class_parts import attributes as _attributes
+225 18 _missing = object()
+228 21 def reduce(function, iterable, /, *more, initial=_missing):
+232 42 _kwd_mark = (object(),)
+236 293 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+240 294 _NOT_SET = ("__module__", "__annotate__", "__type_params__")
+244 295 WRAPPER_ASSIGNMENTS = ("__module__", "__name__", "__qualname__", "__doc__", "__annotate__", "__type_params__")
+249 296 WRAPPER_UPDATES = ("__dict__",)
+252 299 def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
+261 15 from _dyn_class_parts import attributes as _attributes
+g 309
+310 15 from _dyn_class_parts import attributes as _attributes
+g 314
+315 15 from _dyn_class_parts import attributes as _attributes
+g 319
+320 15 from _dyn_class_parts import attributes as _attributes
 file http.cppm ../../stdlib/http/__init__.py
 238 233 def phrase(self) -> str:
 243 234 return _PHRASES[self.value]
@@ -3505,7 +3509,7 @@ file _dyn_enums_snakehead_sockets.cppm <snakehead_sockets.py> (its Enums in dyna
 26 25 
 34 32 
 file _dyn_enums_snakehead_sockets.impl.cpp <snakehead_sockets.py> (its Enums in dynamic code)
-25 1 # snakehead: dynamic
+25 1 # snakehead: mode=python
 30 0 
 44 25 
 86 26 
@@ -3524,7 +3528,7 @@ file _dyn_enums_snakehead_sockets.impl.cpp <snakehead_sockets.py> (its Enums in 
 316 310 
 338 319 
 f 26 394 1 <module>
-398 1 # snakehead: dynamic
+398 1 # snakehead: mode=python
 file gc.cppm ../../stdlib/gc.py
 file gc.impl.cpp ../../stdlib/gc.py
 32 19 def _collect() -> None: ...
@@ -4764,7 +4768,7 @@ f 853 861 282 _own_HTTPStatus
 864 291 
 870 292 
 f 865 873 291 _own_HTTPMethod
-880 1 # snakehead: dynamic
+880 1 # snakehead: mode=python
 885 0 
 989 162 
 1225 165 
@@ -4847,9 +4851,9 @@ f 865 873 291 _own_HTTPMethod
 2582 281 
 2908 290 
 f 881 3099 1 <module>
-3103 1 # snakehead: dynamic
+3103 1 # snakehead: mode=python
 g 3515
-3516 1 # snakehead: dynamic
+3516 1 # snakehead: mode=python
 file urllib.cppm ../../stdlib/urllib/__init__.py
 file urllib.impl.cpp ../../stdlib/urllib/__init__.py
 file urllib.parse.cppm ../../stdlib/urllib/parse.py

@@ -19,32 +19,44 @@ using py::Any, py::Int, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_lists_added.py";
 
-Int go_closure_0::operator()(Int n)
+Any snk_u_goZd2_closure_0::operator()(Any n)
 {
-    SNK_DEF_RECURSIVE("go", 9, Int);
+    SNK_DEF("go", 9, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n, (Any) snk_u, (Any) tmp_2);
     // L10: return 0 if n == 0 else 1 + go(n - 1)
-    Int value_1;
-    if (n == 0) {
-        value_1 = Int(0);
-    } else {  SNK_ROOTS(n);
-        Int result_1 = go->value(n - 1);  SNK_DROP(n); SNK_CHECK(10); SNK_GC_WITH(result_1);
-        value_1 = 1 + result_1;
+    bool tmp_1 = py::dyn::eq(n, py::box(Int(0)));  SNK_CHECK_GC(10);
+    Any value_1;
+    if (tmp_1) {
+        value_1 = py::box(Int(0));  SNK_GC_WITH(value_1);
+    } else {
+        Any snk_u = py::box(Int(1));  SNK_KEEP(snk_u); SNK_GC();
+        Any tmp_2 = py::dyn::free(go->value, "go");  SNK_KEEP(tmp_2); SNK_CHECK(10);
+        Any tmp_3 = py::dyn::sub(n, py::box(Int(1)));  SNK_CHECK(10); SNK_GC_WITH(tmp_3);
+        Any tmp_4 = py::dyn::call(tmp_2, {tmp_3});  SNK_DROP(tmp_2); SNK_CHECK(10);
+        Any tmp_5 = py::dyn::add(snk_u, tmp_4);  SNK_CHECK(10);
+        value_1 = tmp_5;
     }
     return value_1;
 }
 
-Int go_closure_1::operator()(Int n)
+Any snk_u_goZd1_closure_1::operator()(Any n)
 {
-    SNK_DEF_RECURSIVE("go", 12, Int);
+    SNK_DEF("go", 12, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n, (Any) snk_u, (Any) tmp_2);
     // L13: return 0 if n == 0 else 2 + go(n - 1)
-    Int value_1;
-    if (n == 0) {
-        value_1 = Int(0);
-    } else {  SNK_ROOTS(n);
-        Int result_1 = go->value(n - 1);  SNK_DROP(n); SNK_CHECK(13); SNK_GC_WITH(result_1);
-        value_1 = 2 + result_1;
+    bool tmp_1 = py::dyn::eq(n, py::box(Int(0)));  SNK_CHECK_GC(13);
+    Any value_1;
+    if (tmp_1) {
+        value_1 = py::box(Int(0));  SNK_GC_WITH(value_1);
+    } else {
+        Any snk_u = py::box(Int(2));  SNK_KEEP(snk_u); SNK_GC();
+        Any tmp_2 = py::dyn::free(go->value, "go");  SNK_KEEP(tmp_2); SNK_CHECK(13);
+        Any tmp_3 = py::dyn::sub(n, py::box(Int(1)));  SNK_CHECK(13); SNK_GC_WITH(tmp_3);
+        Any tmp_4 = py::dyn::call(tmp_2, {tmp_3});  SNK_DROP(tmp_2); SNK_CHECK(13);
+        Any tmp_5 = py::dyn::add(snk_u, tmp_4);  SNK_CHECK(13);
+        value_1 = tmp_5;
     }
     return value_1;
 }
@@ -54,16 +66,39 @@ Int itself(Int k)
 {
     SNK_DEF("itself", 7, Int);
 
-    py::Cell<fn<Int(Int)>>* go = py::make<py::Cell<fn<Int(Int)>>>();
+    const py::call_level level_;
+    py::Cell<Any>* go = py::make<py::Cell<Any>>();
+    go->value = py::stored<Any>(go, py::dyn::unbound());
+            SNK_ROOTS(k, go, (fn<Any(Any)>) snk_u_goZd2, (fn<Any(Any)>) snk_u_goZd1);
     if (k > 100) {
-        go->value = py::stored<fn<Int(Int)>>(go, go_closure_0{go});
+        fn<Any(Any)> snk_u_goZd2 = snk_u_goZd2_closure_0{go};  SNK_KEEP(snk_u_goZd2);
+        // L10:
+        Any tmp_1 = py::dyn::function(fn<Any(Any)>(snk_u_goZd2),
+                []() -> const py::dyn::FuncInfo* {
+                 static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
+                static constexpr py::dyn::FuncInfo info{"itself.<locals>.go", ps, 1}; return &info;
+                }(),
+                [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
+                });  SNK_DROP(snk_u_goZd2); SNK_CHECK(10); SNK_GC_WITH(tmp_1);
+        go->value = py::stored<Any>(go, tmp_1);  SNK_CHECK(10);
     } else {
-        go->value = py::stored<fn<Int(Int)>>(go, go_closure_1{go});
+        fn<Any(Any)> snk_u_goZd1 = snk_u_goZd1_closure_1{go};  SNK_KEEP(snk_u_goZd1);
+        // L13:
+        Any tmp_2 = py::dyn::function(fn<Any(Any)>(snk_u_goZd1),
+                []() -> const py::dyn::FuncInfo* {
+                 static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
+                static constexpr py::dyn::FuncInfo info{"itself.<locals>.go", ps, 1}; return &info;
+                }(),
+                [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
+                });  SNK_DROP(snk_u_goZd1); SNK_CHECK(13); SNK_GC_WITH(tmp_2);
+        go->value = py::stored<Any>(go, tmp_2);  SNK_CHECK(13);
     }
-            SNK_ROOTS(go);
+            SNK_DROP(k);
     // L14: return go(3)
-    Int result_1 = go->value(Int(3));  SNK_CHECK(14);
-    return result_1;
+    Any tmp_3 = py::dyn::call(go->value, {py::box(Int(3))});
+            SNK_DROP(go); SNK_CHECK(14); SNK_GC_WITH(tmp_3);
+    Int tmp_4 = py::unbox_int(tmp_3, nullptr);  SNK_CHECK(14); SNK_GC_WITH(tmp_4);
+    return tmp_4;
 }
 
 // L17: def two(a: Any) -> list[int]:
@@ -205,12 +240,12 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void go_closure_0::trace_fields(py::Tracer& t) const
+void snk_u_goZd2_closure_0::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->go);
 }
 
-void go_closure_1::trace_fields(py::Tracer& t) const
+void snk_u_goZd1_closure_1::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->go);
 }

@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dyn_typed_none_sets {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::dict, py::fn, py::str;
+using py::Any, py::Object, py::str;
 
 }  // namespace snk::dyn_typed_none_sets
 
@@ -50,7 +50,7 @@ struct Zoo : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline dict<str, fn<void(Zoo*)>> CASES = dict<str, fn<void(Zoo*)>>::of_object(nullptr);
+inline Any CASES{};
 
 // L17: def ior(s, x):
 SNK_SMALL void ior(Any s, Any x);
@@ -61,7 +61,7 @@ void main();
 // L22: lambda z:
 struct lambda_closure_0 {
     static constexpr bool made_anew = true;
-    void operator()(Zoo* z);
+    Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -69,7 +69,7 @@ struct lambda_closure_0 {
 // L23: lambda z:
 struct lambda_closure_1 {
     static constexpr bool made_anew = true;
-    void operator()(Zoo* z);
+    Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -77,7 +77,7 @@ struct lambda_closure_1 {
 // L24: lambda z:
 struct lambda_closure_2 {
     static constexpr bool made_anew = true;
-    void operator()(Zoo* z);
+    Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -85,7 +85,63 @@ struct lambda_closure_2 {
 // L25: lambda z:
 struct lambda_closure_3 {
     static constexpr bool made_anew = true;
-    void operator()(Zoo* z);
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L23: lambda z:
+struct lambda_closure_4 {
+    static constexpr bool made_anew = true;
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L24: lambda z:
+struct lambda_closure_5 {
+    static constexpr bool made_anew = true;
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L25: lambda z:
+struct lambda_closure_6 {
+    static constexpr bool made_anew = true;
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L22: lambda z:
+struct lambda_closure_7 {
+    static constexpr bool made_anew = true;
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L23: lambda z:
+struct lambda_closure_8 {
+    static constexpr bool made_anew = true;
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L24: lambda z:
+struct lambda_closure_9 {
+    static constexpr bool made_anew = true;
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L25: lambda z:
+struct lambda_closure_10 {
+    static constexpr bool made_anew = true;
+    Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };

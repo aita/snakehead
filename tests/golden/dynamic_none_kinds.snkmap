@@ -711,99 +711,87 @@ g 4519
 g 4523
 4524 184 return x is not None and not isinstance(
 file _dyn_typing.cppm ../../stdlib/_dyn_typing.py
-28 6 class TypeVar:
 file _dyn_typing.impl.cpp ../../stdlib/_dyn_typing.py
-25 7 def __init__(self, name, *constraints, bound=None, covariant=False, contravariant=False, infer_variance=False, default=None):
-29 8 self.__name__ = name
-33 10 def __repr__(self):
-39 11 return "~" + self.__name__
-g 68
-69 11 return "~" + self.__name__
-g 78
-79 11 return "~" + self.__name__
 file dynamic_none_kinds.cppm dynamic_none_kinds.py
-56 13 class Color(Enum):
-64 17 class NT(NamedTuple):
-87 22 class A:
-132 54 def gen(n: int = None) -> Iterator[int]:
-157 59 async def co(n: int = None) -> int:
+54 13 class Color(Enum):
+62 17 class NT(NamedTuple):
+85 22 class A:
+128 54 def gen(n: int = None) -> Iterator[int]:
 file dynamic_none_kinds.impl.cpp dynamic_none_kinds.py
 38 17 class NT(NamedTuple):
 f 39 49 17 __repr__
 53 23 def __init__(
-60 32 self.m = {} if m is None else m
-69 33 self.al = al
-70 34 self.a = a
-72 35 self.o = o
-75 36 self.u = u
-76 37 self.t = t
-77 38 self.e: Color = None
-78 39 self.cb: Optional[Callable[[int], None]] = None
-f 55 79 23 __init__
-82 41 def add(self, k: str = None, **more: int) -> A:
-87 42 if k is None:
-88 43 return self
-91 44 self.m[k] = more.get("v", None)
-94 45 return self
-f 83 95 41 add
-111 55 yield None
-121 56 yield n
-c 101 133 54 gen
-173 60 return None
-c 163 179 59 co
-206 48 def first(xs: list[T], default: T = None) -> T:
-214 49 for x in xs:
-216 50 return x
-219 51 return default
-f 207 220 48 first
-223 73 def rec(n: int, acc: list[int] = None) -> list[int]:
-228 74 if acc is None:
-229 75 acc = []
-231 76 if n == 0:
-232 77 return acc
-235 78 acc.append(n)
-239 79 return rec(n - 1, acc)
-f 224 241 73 rec
-244 85 def find(d: dict[str, int], k: str = None) -> int:
-248 86 for q in d:
-249 87 if q == k:
-251 88 return d[q]
-256 89 return None
-f 245 257 85 find
-260 100 def upd() -> None:
-262 102 best = None
-266 110 def take(n: int) -> int:
-268 111 return 0 if n is None else n
-272 5 from enum import Enum
-277 0 
-298 8 T = TypeVar("T")
-304 13 class Color(Enum):
-310 14 RED = 1
-322 17 class NT(NamedTuple):
-327 63 a = A()
-335 64 print(a.m, a.al, a.a, a.o, a.u, a.t, a.e, a.cb is None)
-357 65 b = A({"x": 1}, 2, "q", 3, 1.5, (1, "z"))
-366 66 print(b.m, b.al, b.a, b.o, b.u, b.t)
-383 67 print(a.add().add("k", v=3).add("j").m)
-392 68 print(first([]), first([1]), first([], 3), first(["a"], None))
-406 69 print(list(gen()), list(gen(3)))
-423 70 print(NT(1), NT(1, None))
-427 82 print(rec(4))
-432 92 print(find({"a": 1}), find({"a": 1}, "a"))
-438 93 best: int = None
-439 94 for v in [3, 1, 2]:
-446 95 if best is None or v < best:
-455 96 best = v
-462 97 print(best, best + 1)
-475 105 upd()
-476 106 print(best)
-477 107 x = None
-481 114 print(take(x), take(n=x), take(n=None))
-f 273 486 1 <module>
-490 5 from enum import Enum
-g 602
-603 5 from enum import Enum
-g 668
-669 5 from enum import Enum
-g 697
-698 5 from enum import Enum
+58 32 self.m = {} if m is None else m
+60 33 self.al = al
+61 34 self.a = a
+62 35 self.o = o
+63 36 self.u = u
+64 37 self.t = t
+65 38 self.e: Color = None
+66 39 self.cb: Optional[Callable[[int], None]] = None
+f 55 67 23 __init__
+70 41 def add(self, k: str = None, **more: int) -> A:
+74 42 if k is None:
+75 43 return self
+77 44 self.m[k] = more.get("v", None)
+78 45 return self
+f 71 79 41 add
+95 55 yield None
+105 56 yield n
+c 85 117 54 gen
+144 48 def first(xs: list[T], default: T = None) -> T:
+152 49 for x in xs:
+155 50 return x
+161 51 return default
+f 145 164 48 first
+167 73 def rec(n: int, acc: list[int] = None) -> list[int]:
+172 74 if acc is None:
+173 75 acc = []
+175 76 if n == 0:
+176 77 return acc
+179 78 acc.append(n)
+183 79 return rec(n - 1, acc)
+f 168 185 73 rec
+188 85 def find(d: dict[str, int], k: str = None) -> int:
+192 86 for q in d:
+193 87 if q == k:
+195 88 return d[q]
+200 89 return None
+f 189 201 85 find
+204 100 def upd() -> None:
+206 102 best = None
+210 110 def take(n: int) -> int:
+216 111 return 0 if n is None else n
+f 211 220 110 take
+223 5 from enum import Enum
+228 0 
+235 13 class Color(Enum):
+255 14 RED = 1
+267 17 class NT(NamedTuple):
+272 63 a = A()
+278 64 print(a.m, a.al, a.a, a.o, a.u, a.t, a.e, a.cb is None)
+292 65 b = A({"x": 1}, 2, "q", 3, 1.5, (1, "z"))
+300 66 print(b.m, b.al, b.a, b.o, b.u, b.t)
+306 67 print(a.add().add("k", v=3).add("j").m)
+314 68 print(first([]), first([1]), first([], 3), first(["a"], None))
+330 69 print(list(gen()), list(gen(3)))
+347 70 print(NT(1), NT(1, None))
+351 82 print(rec(4))
+356 92 print(find({"a": 1}), find({"a": 1}, "a"))
+362 93 best: int = None
+363 94 for v in [3, 1, 2]:
+370 95 if best is None or v < best:
+379 96 best = v
+386 97 print(best, best + 1)
+396 105 upd()
+397 106 print(best)
+398 107 x = None
+402 114 print(take(x), take(n=x), take(n=None))
+f 224 408 1 <module>
+412 5 from enum import Enum
+g 516
+517 5 from enum import Enum
+g 583
+584 5 from enum import Enum
+g 616
+617 5 from enum import Enum

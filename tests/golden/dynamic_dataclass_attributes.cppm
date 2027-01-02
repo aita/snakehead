@@ -31,15 +31,24 @@ export namespace snk::dynamic_dataclass_attributes {
 struct L : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any h{};
+    Int h{};
     Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
-    void init_(Any h = py::box(Int(0)));
-    inline void init_fresh_(Any h = py::box(Int(0)))
+    void init_(Int h = 0);
+    inline void init_fresh_(Int h = 0)
     {
-        this->h = py::stored_fresh<Any>(this, h);
+        this->h = py::stored_fresh<Int>(this, h);
     }
+
+    // (the __repr__ @dataclass generates)
+    virtual str repr_() const;
+
+    // (object.__str__: its __repr__)
+    str str_();
+
+    // (the __eq__ @dataclass generates)
+    virtual bool eq_(const L* snk_h_other) const;
 
     // L10: class L:
     bool snk_u_ZuZult_Zu(Any other);
@@ -61,15 +70,21 @@ struct L : Object {
 struct M : L {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any z{};
+    str z{};
 
     // (the __init__ @dataclass generates)
-    void init_(Any h = py::box(Int(0)), Any z = py::box(str("z")));
-    inline void init_fresh_(Any h = py::box(Int(0)), Any z = py::box(str("z")))
+    void init_(Int h = 0, str z = "z");
+    inline void init_fresh_(Int h = 0, str z = "z")
     {
-        this->h = py::stored_fresh<Any>(this, h);
-        this->z = py::stored_fresh<Any>(this, z);
+        this->h = py::stored_fresh<Int>(this, h);
+        this->z = py::stored_fresh<str>(this, z);
     }
+
+    // (the __repr__ @dataclass generates)
+    str repr_() const override;
+
+    // (the __eq__ @dataclass generates)
+    bool eq_(const L* snk_h_other_) const override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -88,12 +103,12 @@ struct P : Object {
 struct G : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any h{};
+    Int h{};
     Any xs{};
     Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
-    void init_(Any h, Any xs);
+    void init_(Int h, Any xs);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -103,11 +118,11 @@ struct G : Object {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any a{};
+    Int a{};
     Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
-    void init_(Any a);
+    void init_(Int a);
 
     // L64: def __post_init__(self):
     SNK_SMALL void post_init_();
@@ -123,14 +138,17 @@ struct A : Object {
 struct F : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any a{};
+    Int a{};
 
     // (the __init__ @dataclass generates)
-    void init_(Any a = py::box(Int(1)));
-    inline void init_fresh_(Any a = py::box(Int(1)))
+    void init_(Int a = 1);
+    inline void init_fresh_(Int a = 1)
     {
-        this->a = py::stored_fresh<Any>(this, a);
+        this->a = py::stored_fresh<Int>(this, a);
     }
+
+    // (the __repr__ @dataclass generates)
+    str repr_() const;
 
     void trace_fields(py::Tracer& t) const;
 };

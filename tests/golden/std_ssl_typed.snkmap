@@ -3113,7 +3113,7 @@ file _dyn_enums_snakehead_sockets.cppm <snakehead_sockets.py> (its Enums in dyna
 26 25 
 34 32 
 file _dyn_enums_snakehead_sockets.impl.cpp <snakehead_sockets.py> (its Enums in dynamic code)
-25 1 # snakehead: dynamic
+25 1 # snakehead: mode=python
 30 0 
 42 25 
 83 26 
@@ -3132,7 +3132,7 @@ file _dyn_enums_snakehead_sockets.impl.cpp <snakehead_sockets.py> (its Enums in 
 292 310 
 314 319 
 f 26 368 1 <module>
-372 1 # snakehead: dynamic
+372 1 # snakehead: mode=python
 file snakehead_tls.cppm ../../stdlib/snakehead_tls.py
 566 92 def method_of(number: int) -> _SSLMethod:
 571 93 return _SSLMethod(number)
@@ -3172,7 +3172,7 @@ f 122 150 88 longname
 157 218 
 163 219 
 f 158 166 218 _own_Purpose
-173 1 # snakehead: dynamic
+173 1 # snakehead: mode=python
 178 0 
 204 32 
 459 33 
@@ -3241,7 +3241,7 @@ f 158 166 218 _own_Purpose
 1725 217 
 1739 226 
 f 174 2007 1 <module>
-2011 1 # snakehead: dynamic
+2011 1 # snakehead: mode=python
 file gc.cppm ../../stdlib/gc.py
 file gc.impl.cpp ../../stdlib/gc.py
 32 19 def _collect() -> None: ...

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # a != b: each side's __ne__, or its __eq__ where it has none
 log = []
 class Base:

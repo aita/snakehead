@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # str(), repr() and ascii() of objects whose __str__ or __repr__ gives an object of a class below str
 import traceback
 class X(str):

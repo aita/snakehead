@@ -167,6 +167,7 @@ bool Q::snk_u_ZuZult_Zu(Any other)
 {
     SNK_DEF("__lt__", 14, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_k_1{"k"};
             SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u);
@@ -238,6 +239,7 @@ bool Q::snk_u_ZuZule_Zu(Any other)
 {
     SNK_DEF("__le__", 14, bool);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_k_1{"k"};
             SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u);
     // L14: class Q:
@@ -308,6 +310,7 @@ bool Q::snk_u_ZuZugt_Zu(Any other)
 {
     SNK_DEF("__gt__", 14, bool);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_k_1{"k"};
             SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u);
     // L14: class Q:
@@ -378,6 +381,7 @@ bool Q::snk_u_ZuZuge_Zu(Any other)
 {
     SNK_DEF("__ge__", 14, bool);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_k_1{"k"};
             SNK_ROOTS(this, other, (Any) tmp_1, (Any) snk_u);
     // L14: class Q:

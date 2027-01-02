@@ -746,7 +746,8 @@ void snk_h_top()
     Any iterable = py::box(list<Any>{py::box(str("it")), py::box(str("x"))});
             SNK_KEEP(iterable); SNK_GC();
     Holder* h_4 = dynamic_computed_reach::h;  SNK_KEEP(h_4);
-    Any reduce_1 = ::snk::_dyn_functools::reduce(tmp_5, iterable, py::box(h_4));
+    Any reduce_1 = ::snk::_dyn_functools::reduce(tmp_5, iterable, tuple_of<Any>{py::box(h_4)},
+            py::dyn::omitted_value());
             SNK_DROP(h_4, iterable, tmp_5); SNK_CHECK(132); SNK_GC_WITH(reduce_1);
     py::print(reduce_1);  SNK_CHECK_GC(132);
 }

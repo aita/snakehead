@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # async for over an __anext__ that gives nothing to await
 class F:
     def __init__(self, k): self.k = k

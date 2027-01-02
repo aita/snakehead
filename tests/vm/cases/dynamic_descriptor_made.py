@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Descriptors that a function of the program gives to the body of a class
 class D:
     def __init__(self, v=42): self.v = v

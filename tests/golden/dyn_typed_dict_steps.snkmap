@@ -1,65 +1,62 @@
 snakehead-sourcemap 1
 file dyn_typed_dict_steps.cppm dyn_typed_dict_steps.py
-39 31 it = iter(e)
-50 35 it = iter(s)
-60 40 it = iter(t)
+39 35 it = iter(s)
+49 40 it = iter(t)
 file dyn_typed_dict_steps.impl.cpp dyn_typed_dict_steps.py
 25 6 def keep(d: dict[str, int]) -> None:
-29 7 d["z"] = 9
-f 26 30 6 keep
-33 10 def grow(s: set[int]) -> None:
-37 11 s.add(77)
-f 34 38 10 grow
-41 14 def show(it):
-49 15 out = []
-53 16 try:
-57 17 for x in it:
-60 18 out.append(x)
-l 54 63
-65 20 out.append(str(e))
-l 64 69
-70 21 print(out)
-f 42 71 14 show
-73 31 it = iter(e)
-f 74 81 31 <lambda>
-83 35 it = iter(s)
-f 84 91 35 <lambda>
-93 40 it = iter(t)
-f 94 101 40 <lambda>
-104 24 def main():
-112 25 d = {"a": 1, "b": 2}
-120 26 it = iter(d)
-122 27 print(next(it))
-125 28 keep(d)
-131 29 show(it)
-132 30 e = {}
-134 31 it = iter(e)
-136 32 keep(e)
-137 33 show(it)
-138 34 s = {1, 2, 3}
-140 35 it = iter(s)
-143 36 print(next(it))
-145 37 grow(s)
-146 38 show(it)
-147 39 t = set()
-149 40 it = iter(t)
-151 41 grow(t)
-152 42 show(it)
-153 43 d = {1: 2, 3: 4}
-157 44 show(d.items())
-160 45 show(d.values())
-163 46 show(reversed(d))
-165 47 it = iter(d)
-166 48 next(it)
-167 49 del d[1]
-168 50 d[5] = 6
-169 51 show(it)
-170 52 it = iter(d)
-171 53 d.clear()
-172 54 show(it)
-174 55 show(frozenset({4}))
-182 56 for k in {"p": 1, 2: 3}:
-189 57 print(k)
-f 105 192 24 main
-195 60 main()
-f 196 200 1 <module>
+30 7 d["z"] = 9
+f 26 31 6 keep
+34 10 def grow(s: set[int]) -> None:
+38 11 s.add(77)
+f 35 39 10 grow
+42 14 def show(it):
+50 15 out = []
+54 16 try:
+58 17 for x in it:
+61 18 out.append(x)
+l 55 64
+66 20 out.append(str(e))
+l 65 70
+71 21 print(out)
+f 43 72 14 show
+74 35 it = iter(s)
+f 75 82 35 <lambda>
+84 40 it = iter(t)
+f 85 92 40 <lambda>
+95 24 def main():
+103 25 d = {"a": 1, "b": 2}
+111 26 it = iter(d)
+113 27 print(next(it))
+115 28 keep(d)
+116 29 show(it)
+117 30 e = {}
+118 31 it = iter(e)
+119 32 keep(e)
+120 33 show(it)
+121 34 s = {1, 2, 3}
+123 35 it = iter(s)
+126 36 print(next(it))
+128 37 grow(s)
+129 38 show(it)
+130 39 t = set()
+132 40 it = iter(t)
+134 41 grow(t)
+135 42 show(it)
+136 43 d = {1: 2, 3: 4}
+140 44 show(d.items())
+143 45 show(d.values())
+146 46 show(reversed(d))
+148 47 it = iter(d)
+149 48 next(it)
+150 49 del d[1]
+151 50 d[5] = 6
+152 51 show(it)
+153 52 it = iter(d)
+154 53 d.clear()
+155 54 show(it)
+157 55 show(frozenset({4}))
+165 56 for k in {"p": 1, 2: 3}:
+171 57 print(k)
+f 96 174 24 main
+177 60 main()
+f 178 182 1 <module>

@@ -1,23 +1,18 @@
 P.__init__: noraise; noalloc
-num: noraise; noalloc
-tried: may raise BaseException; may allocate: line 19 calls a function value, which may do anything
-Node.__init__: noraise; noalloc
+tried: may raise ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 19 runs a dynamic operation, which may do anything
+Node.__init__: may raise TypeError; noalloc
 Node.set: noraise; noalloc
 Node.make: noraise; may allocate: line 37 makes the text it prints, which allocates
 f: noraise; may allocate: line 42 makes the text it prints, which allocates
-g: may raise AttributeError; noalloc
+g: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 47 runs a dynamic operation, which may do anything
 many: noraise; may allocate: line 51 makes the text it prints, which allocates
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 55 allocates a Node object (its field v is a int | None)
 $start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 55 calls $init, which allocates a Node object (its field v is a int | None) (line 55)
 lambda (line 63): may raise TypeError; may allocate: line 63 makes an int that has no range (`n.v` is an int out of a union), which may be a big int, which allocates
 lambda (line 63): may raise TypeError; may allocate: line 63 makes an int that has no range (`n.v` is an int out of a union), which may be a big int, which allocates
 lambda (line 63): may raise TypeError; may allocate: line 63 makes an int that has no range (`n.v` is an int out of a union), which may be a big int, which allocates
-lambda (line 64): may raise TypeError, BaseException; may allocate: line 64 calls a function value, which may do anything
-lambda (line 64): may raise TypeError, BaseException; may allocate: line 64 calls a function value, which may do anything
-lambda (line 64): may raise TypeError, BaseException; may allocate: line 64 calls a function value, which may do anything
-lambda (line 65): may raise TypeError; noalloc
-lambda (line 65): may raise TypeError; noalloc
-lambda (line 65): may raise TypeError; noalloc
+lambda (line 64): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 64 runs a dynamic operation, which may do anything
+lambda (line 65): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 65 runs a dynamic operation, which may do anything
 lambda (line 66): noraise; may allocate: line 66 calls f, which makes the text it prints, which allocates (line 42)
 lambda (line 66): noraise; may allocate: line 66 calls f, which makes the text it prints, which allocates (line 42)
 lambda (line 66): noraise; may allocate: line 66 calls f, which makes the text it prints, which allocates (line 42)
@@ -27,9 +22,7 @@ lambda (line 67): noraise; may allocate: line 67 calls f, which makes the text i
 lambda (line 68): noraise; may allocate: line 68 calls f, which makes the text it prints, which allocates (line 42)
 lambda (line 68): noraise; may allocate: line 68 calls f, which makes the text it prints, which allocates (line 42)
 lambda (line 68): noraise; may allocate: line 68 calls f, which makes the text it prints, which allocates (line 42)
-lambda (line 69): may raise AttributeError; noalloc
-lambda (line 69): may raise AttributeError; noalloc
-lambda (line 69): may raise AttributeError; noalloc
+lambda (line 69): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 69 calls g, which runs a dynamic operation, which may do anything (line 47)
 lambda (line 70): noraise; may allocate: line 70 allocates a P object (it escapes: passed as *args at line 70)
 lambda (line 70): noraise; may allocate: line 70 allocates a P object (it escapes: passed as *args at line 70)
 lambda (line 70): noraise; may allocate: line 70 allocates a P object (it escapes: passed as *args at line 70)

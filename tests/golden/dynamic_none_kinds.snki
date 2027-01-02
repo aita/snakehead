@@ -8,23 +8,22 @@ class NT: heap dataclass frozen
   dataclass eq repr; init(a: int, b: str | None = <str | None>)
   def __repr__() -> str: may raise ValueError, RecursionError; may allocate
 class A: heap
-  field m: Any
+  field m: dict[str, int | None]
   field al: int | None
   field a: str | None
   field o: int | None
-  field u: float | int | None
+  field u: float | None
   field t: tuple[int, str] | None
-  field e: Color | None
-  field cb: Callable[[int], None] | None
-  def __init__(m: dict[str, int] | None, al: int | None, a: str | None, o: Any, u: float | int | None, t: tuple[int, str] | None) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes m, al, a, o, u, t
-  def add(k: str | None, more: dict[str, int]) -> A: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, k
-def first(xs: Any, default: float | int | None) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes xs, default
+  field e: Any
+  field cb: Any
+  def __init__(m: dict[str, int | None] | None, al: int | None, a: str | None, o: int | None, u: float | None, t: tuple[int, str] | None) -> None: may raise RecursionError; may allocate; escapes m, al, a, o, u, t
+  def add(k: str | None, more: dict[str, int]) -> A: may raise RecursionError; may allocate; escapes self, k
+def first(xs: Any, default: int | None) -> int | str | None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes xs, default
 def gen(n: int | None) -> Iterator[int | None]: generator; may raise RecursionError; noalloc; escapes n
-def co(n: int | None) -> Coroutine[None, None, int | None]: generator; may raise RecursionError; noalloc; escapes n
-def rec(n: int, acc: list[int] | None) -> list[int]: may raise TypeError, RecursionError, KeyboardInterrupt; may allocate; escapes n, acc
+def rec(n: int, acc: list[int] | None) -> list[int] | None: may raise TypeError, RecursionError, KeyboardInterrupt; may allocate; escapes n, acc
 def find(d: dict[str, int], k: str | None) -> int | None: may raise KeyError, KeyboardInterrupt, RecursionError; noalloc
 def upd() -> None: noalloc
-def take(n: int | None) -> int: noalloc; escapes n
+def take(n: Any) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes n
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 668e018fc2b5ede8d30f092194629405
+cpp-interface a242faeea9cd8b87435549ef9d0eff4f

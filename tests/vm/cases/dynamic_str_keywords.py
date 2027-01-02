@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # str() by its parameters' names, and a decoding of nothing, whose encoding is not looked at
 def t(f):
     try: print(repr(f()))

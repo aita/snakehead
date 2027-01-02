@@ -25,11 +25,11 @@ f 35 39 26 g
 125 18 print(name == b"POSS", name != b"x", name < b"Q", name == "POSS")
 134 19 print(name.lower(), name.find(b"S"), name.decode(), name.hex(), name + b"!", name * 2)
 150 30 print(f(name), isinstance(name, bytes), isinstance(ba, bytes), isinstance(ba, bytearray))
-163 31 g(ba)
-167 32 print(ba, type(name).__name__, type(ba) is bytearray)
-175 33 print({b"a", b"b", b"a"} == {b"b", b"a"}, hash(name) == hash(b"POSS"))
-184 34 e = b""
-186 35 print(e, len(e), bool(e), e == b"", e is None, [e, e], {e: 1})
-201 36 print("s".encode(), "é".encode("latin-1"), str(b"abc", "ascii"), list(name), sorted(name), max(name))
-f 43 217 1 <module>
-221 0 
+164 31 g(ba)
+168 32 print(ba, type(name).__name__, type(ba) is bytearray)
+176 33 print({b"a", b"b", b"a"} == {b"b", b"a"}, hash(name) == hash(b"POSS"))
+185 34 e = b""
+187 35 print(e, len(e), bool(e), e == b"", e is None, [e, e], {e: 1})
+202 36 print("s".encode(), "é".encode("latin-1"), str(b"abc", "ascii"), list(name), sorted(name), max(name))
+f 43 218 1 <module>
+222 0 

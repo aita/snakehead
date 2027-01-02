@@ -1,5 +1,10 @@
-2 programs lose every type
-dynamic_hints_param_flow: Best[Left] where Any is expected: an instance of a generic class could not be narrowed back (isinstance names no type arguments)
+7 programs lose every type
+dynamic_none_classes: expected P, got None
+log_dynamic: Out does not conform to the Protocol SupportsWrite: its method write is (?param) -> ?ret, where SupportsWrite's is (str) -> int
+std_numbers: an Any value where only T was seen
+vm_dynamic_class_defaults: field p of H gets Any here, and int from another call: Snakehead infers one type for a field, and these have no join (a common base class or T | None); add a hint, e.g. `self.p: int | Any = ...`
+vm_dynamic_dataclass_hints: expected bool, got int
 vm_dynamic_descriptor_forms: E is a type alias: it can only be used in annotations (call D itself)
+vm_dynamic_hints_say_nothing: expected int, got bool: a bool where an int is expected is not supported yet (a compiled int cannot hold a bool, which CPython keeps and prints as True); write int(x), or annotate it bool
 1 programs whose types are not followed from place to place
 vm_attribute_reader: the program is not seen whole

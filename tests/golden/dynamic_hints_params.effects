@@ -4,26 +4,52 @@ Key2.compare_to: noraise; may allocate: line 24 calls Key2.compare_to, which mak
 Name.__init__: noraise; noalloc
 Name.compare_to: noraise; noalloc
 Node.__init__: noraise; noalloc
+Node$901.__init__: noraise; noalloc
 Tree.__init__: noraise; noalloc
-Tree.get: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 52 runs a dynamic operation, which may do anything
-Tree.put: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 63 allocates a Node object (its field key is a K)
+Tree.get: noraise; may allocate: line 52 calls Key2.compare_to, which makes an int that has no range (`super().compare_to(other)` is a call's result of plain int), which may be a big int, which allocates (line 24)
+Tree.put: may raise TypeError, AttributeError; may allocate: line 63 allocates a Node object (it escapes: stored in a field at line 63)
 Tree.first: may raise AttributeError; noalloc
+Tree$901.__init__: noraise; noalloc
+Tree$901.get: noraise; noalloc
+Tree$901.put: may raise TypeError, AttributeError; may allocate: line 63 allocates a Node$901 object (it escapes: stored in a field at line 63)
+Tree$901.first: may raise AttributeError; noalloc
 P.__init__: noraise; noalloc
 P.__eq__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 102 runs a dynamic operation, which may do anything
 Bag.__init__: noraise; may allocate: line 114 allocates a list
-Bag.has: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 118 calls PP.__eq__, which runs a dynamic operation, which may do anything (line 183)
+Bag.has: noraise; noalloc
 Bag.lacks: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 123 makes a function value, which allocates
-Bag.add: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 126 calls Bag.has, which calls P.__eq__, which runs a dynamic operation, which may do anything (line 102)
+Bag.add: noraise; may allocate: line 127 appends to a list, which can allocate
+Bag$901.__init__: noraise; may allocate: line 114 allocates a list
+Bag$901.has: noraise; noalloc
+Bag$901.lacks: may raise NotImplementedError; noalloc
+Bag$901.add: noraise; may allocate: line 127 appends to a list, which can allocate
+Bag$902.__init__: noraise; may allocate: line 114 allocates a list
+Bag$902.has: noraise; noalloc
+Bag$902.lacks: may raise NotImplementedError; noalloc
+Bag$902.add: noraise; may allocate: line 127 appends to a list, which can allocate
+Bag$903.__init__: noraise; may allocate: line 114 allocates a list
+Bag$903.has: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 118 calls P.__eq__, which runs a dynamic operation, which may do anything (line 102)
+Bag$903.lacks: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 123 makes a function value, which allocates
+Bag$903.add: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 126 calls Bag$903.has, which calls P.__eq__, which runs a dynamic operation, which may do anything (line 102)
+Bag$904.__init__: noraise; may allocate: line 114 allocates a list
+Bag$904.has: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 118 runs a dynamic operation, which may do anything
+Bag$904.lacks: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 123 makes a function value, which allocates
+Bag$904.add: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 126 calls Bag$904.has, which runs a dynamic operation, which may do anything (line 118)
+Bag$905.__init__: noraise; may allocate: line 114 allocates a list
+Bag$905.has: noraise; noalloc
+Bag$905.lacks: may raise NotImplementedError; noalloc
+Bag$905.add: noraise; may allocate: line 127 appends to a list, which can allocate
 Set.__init__: noraise; may allocate: line 157 allocates a list
 Set.has_some: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 161 calls a function value, which may do anything
 Set.add: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 166 calls Set.contains, which makes a function value, which allocates (line 170)
 Set.contains: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 170 makes a function value, which allocates
-IdSet.contains: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 174 calls IdSet.$own_8_contains_IdSet, which makes a function value, which allocates (line 175)
-IdSet.$own_8_contains_IdSet: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 175 makes a function value, which allocates
+IdSet.contains: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 175 makes a function value, which allocates
 PP.__init__: noraise; noalloc
 PP.__eq__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 183 runs a dynamic operation, which may do anything
-$init: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, MemoryError, BaseException; may allocate: line 86 allocates a Tree object (it escapes: stored in a module variable at line 86)
-$start: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, MemoryError, BaseException; may allocate: line 86 calls $init, which allocates a Tree object (it escapes: stored in a module variable at line 86) (line 86)
-lambda (line 123): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 123 calls PP.__eq__, which runs a dynamic operation, which may do anything (line 183)
+$init: may raise NameError, TypeError, AttributeError, ValueError, MemoryError, OverflowError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NotImplementedError, BaseException; may allocate: line 86 allocates a Tree object (it escapes: stored in a module variable at line 86)
+$start: may raise NameError, TypeError, AttributeError, ValueError, MemoryError, OverflowError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NotImplementedError, BaseException; may allocate: line 86 calls $init, which allocates a Tree object (it escapes: stored in a module variable at line 86) (line 86)
+lambda (line 123): noraise; noalloc
+lambda (line 123): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 123 calls P.__eq__, which runs a dynamic operation, which may do anything (line 102)
+lambda (line 123): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 123 runs a dynamic operation, which may do anything
 lambda (line 170): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 170 calls PP.__eq__, which runs a dynamic operation, which may do anything (line 183)
-lambda (line 175): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 175 runs a dynamic operation, which may do anything
+lambda (line 175): noraise; noalloc

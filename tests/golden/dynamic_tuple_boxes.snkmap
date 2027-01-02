@@ -1,33 +1,32 @@
 snakehead-sourcemap 1
 file dynamic_tuple_boxes.cppm dynamic_tuple_boxes.py
-54 4 class Place:
+27 4 class Place:
 file dynamic_tuple_boxes.impl.cpp dynamic_tuple_boxes.py
-28 5 def __init__(self, pos):
-30 6 self.pos = pos
-34 5 def __init__(self, pos):
-36 6 self.pos = pos
-40 9 def pick(k, a, b):
-44 10 return a if k else b
-f 41 45 9 pick
-48 26 def rows(n: int) -> list[tuple[int, ...]]:
-52 27 return [(1, 2), (n,)]
-f 49 53 26 rows
-56 30 def same(x):
-58 31 return x
-62 0 
-71 13 p = (1, 2)
-72 14 b = Place(p)
-74 15 c = Place("s")
-76 16 xs = [p, "x"]
-87 17 nan = (float("nan"), 1)
-90 18 ys = [nan, "x"]
-93 19 print(b.pos == p, xs, pick(0, p, "z"), c.pos)
-100 20 print(pick(1, p, "z"), p in xs, xs.index(p), {p: 1}[xs[0]], nan in ys, hash(xs[0]) == hash(p))
-120 21 print(b.pos is None, xs[1] is not None)
-125 22 xs[0] += (3,)
-131 23 print(xs, p)
-135 34 print(same(rows(3)), same(None), [t for t in same(rows(4))], {"a": rows(5)}, [rows(6), "x"])
-f 63 183 1 <module>
-187 0 
-g 244
-g 270
+25 5 def __init__(self, pos):
+27 6 self.pos = pos
+31 5 def __init__(self, pos):
+33 6 self.pos = pos
+37 9 def pick(k, a, b):
+39 10 return a if k else b
+43 26 def rows(n: int) -> list[tuple[int, ...]]:
+47 27 return [(1, 2), (n,)]
+f 44 49 26 rows
+52 30 def same(x):
+54 31 return x
+58 0 
+67 13 p = (1, 2)
+68 14 b = Place(p)
+70 15 c = Place("s")
+72 16 xs = [p, "x"]
+80 17 nan = (float("nan"), 1)
+83 18 ys = [nan, "x"]
+85 19 print(b.pos == p, xs, pick(0, p, "z"), c.pos)
+90 20 print(pick(1, p, "z"), p in xs, xs.index(p), {p: 1}[xs[0]], nan in ys, hash(xs[0]) == hash(p))
+110 21 print(b.pos is None, xs[1] is not None)
+115 22 xs[0] += (3,)
+121 23 print(xs, p)
+125 34 print(same(rows(3)), same(None), [t for t in same(rows(4))], {"a": rows(5)}, [rows(6), "x"])
+f 59 158 1 <module>
+162 0 
+g 219
+g 245

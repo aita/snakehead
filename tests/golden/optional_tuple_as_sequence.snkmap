@@ -1,37 +1,37 @@
 snakehead-sourcemap 1
 file optional_tuple_as_sequence.cppm optional_tuple_as_sequence.py
-31 7 class Row:
-56 24 print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
+30 7 class Row:
+55 24 print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
 file optional_tuple_as_sequence.impl.cpp optional_tuple_as_sequence.py
-31 8 def __init__(self) -> None:
+29 8 def __init__(self) -> None:
 33 9 self.names: tuple[Any, ...] | None = None
+f 30 34 8 __init__
 37 11 def fill(self, n):
 43 12 self.names = tuple([(i, None) for i in range(n)])
-77 13 return self
-f 38 78 11 fill
-80 24 print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
-f 81 90 24 <lambda>
-f 93 102 24 <lambda>
-105 16 r = Row().fill(3)
-124 17 print(len(r.names))
-128 18 print(list(r.names), [x for x, _ in r.names], r.names[1], r.names[1:], r.names[-1])
-162 19 print((0, None) in r.names, (5, None) in r.names)
-173 20 for i, b in enumerate(r.names):
-189 21 print(i, b)
-196 22 print(tuple(r.names), r.names + (9,), r.names * 2, list(zip(r.names, "abc")), list(reversed(r.names)))
-228 23 p, q, s = r.names
-257 24 print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
+72 13 return self
+f 38 73 11 fill
+75 24 print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
+f 76 85 24 <lambda>
+88 16 r = Row().fill(3)
+106 17 print(len(r.names))
+109 18 print(list(r.names), [x for x, _ in r.names], r.names[1], r.names[1:], r.names[-1])
+130 19 print((0, None) in r.names, (5, None) in r.names)
+135 20 for i, b in enumerate(r.names):
+150 21 print(i, b)
+157 22 print(tuple(r.names), r.names + (9,), r.names * 2, list(zip(r.names, "abc")), list(reversed(r.names)))
+173 23 p, q, s = r.names
+182 24 print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
+g 190
+191 24 print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
+207 25 empty = Row()
+209 26 try:
+211 27 print(len(empty.names))
+l 210 213
+215 29 print(e)
+l 214 217
+f 89 218 1 <module>
+222 16 r = Row().fill(3)
 g 268
-269 24 print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
-293 25 empty = Row()
-294 26 try:
-296 27 print(len(empty.names))
-l 295 299
-301 29 print(e)
-l 300 303
-f 106 304 1 <module>
-308 16 r = Row().fill(3)
-g 360
-361 16 r = Row().fill(3)
-g 363
-364 16 r = Row().fill(3)
+269 16 r = Row().fill(3)
+g 271
+272 16 r = Row().fill(3)

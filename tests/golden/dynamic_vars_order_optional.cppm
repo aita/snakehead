@@ -33,8 +33,8 @@ export namespace snk::dynamic_vars_order_optional {
 struct Point : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int w{};
-    Optional<Int> y{};
+    Any w{};
+    Any y{};
     Any dyn_attrs_{};
     std::uint64_t fields_set_[2]{};  
             // a bit for each field that may be read before it is set, then its default bits
@@ -44,7 +44,7 @@ struct Point : Object {
     Point();
 
     // (the __init__ @dataclass generates)
-    void init_(Optional<Int> y);
+    void init_(Any y);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -54,8 +54,8 @@ struct Point : Object {
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
 inline constexpr py::FieldType Point_types_[] =
-        {{py::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {py::Kind::Int, 0, true, 4, nullptr, nullptr}};
+        {{py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr}};
 inline constexpr py::Member Point_members_[] =
         {{0, py::MemberKind::Field, 1165, &Point_types_[0],
         static_cast<std::uint32_t>(offsetof(Point, w) - py::object_offset_of<Point>), 0, 0, 0, 0,

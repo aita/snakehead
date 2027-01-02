@@ -7,6 +7,7 @@
 module;
 
 #include <cstdint>
+#include <type_traits>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -17,8 +18,10 @@ import snakehead;
 namespace snk::dynamic_hints_functions {
 
 namespace py = snakehead;
-using py::Any, py::AttributeError, py::Exception, py::Int, py::Object, py::Optional, py::TypeError,
-        py::dict, py::list, py::str;
+using py::Any, py::AttributeError, py::Exception, py::Int, py::Object, py::TypeError, py::dict,
+        py::list, py::str;
+
+constexpr const char* snk_file_ = "dynamic_hints_functions.py";
 
 // L9: def __init__(self, n: int) -> None:
 SNK_SMALL void A::init_(Int n)
@@ -33,10 +36,10 @@ SNK_SMALL void B::init_(str s)
 }
 
 // L19: def __init__(self, fn, data):
-SNK_SMALL void Task::init_(Any fn, Any data)
+SNK_SMALL void Task::init_(py::fn<Int(Int, std::variant<A*, B*>)> fn, std::variant<A*, B*> data)
 {
-    this->fn = py::stored<Any>(this, fn);
-    this->data = py::stored<Any>(this, data);
+    this->fn = py::stored<py::fn<Int(Int, std::variant<A*, B*>)>>(this, fn);
+    this->data = py::stored<std::variant<A*, B*>>(this, data);
 }
 
 // L23: def run(self, x: int) -> int:
@@ -44,12 +47,9 @@ SNK_SMALL Int Task::run(Int x)
 {
     SNK_DEF("run", 23, Int);
 
-    const py::call_level level_;  SNK_ROOTS(this, x);
     // L24: return self.fn(x, self.data)
-    Any tmp_1 = py::dyn::call(this->fn, {py::box(x), this->data});
-            SNK_DROP(x); SNK_CHECK(24); SNK_GC_WITH(tmp_1);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(24);
-    return tmp_2;
+    Int result_1 = this->fn(x, this->data);  SNK_CHECK(24); SNK_GC_WITH(result_1);
+    return result_1;
 }
 
 // L28: def __init__(self) -> None:
@@ -61,26 +61,23 @@ SNK_SMALL void Sched::init_()
     this->tasks = py::stored<list<Task*>>(this, list<Task*>::to_fill());
 }
 
+// L32: def make(self, data, fn) -> None:
+SNK_SMALL void Sched::make(std::variant<A*, B*> data, py::fn<Int(Int, std::variant<A*, B*>)> fn)
+{
+    SNK_DEF("make", 32, void);
+
+    this->tasks.append(py::init(py::make<Task>(), fn, data));
+}
+
 // L35: def make_a(self) -> None:
 void Sched::make_a()
 {
     SNK_DEF("make_a", 35, void);
 
-    const py::call_level level_;
-    py::fn<Int(Int, A*)> fn = fn_closure_15{this};
+    py::fn<Int(Int, std::variant<A*, B*>)> fn = fn_closure_3{this};  SNK_ROOTS(this, fn);
 
-    // L41: self.make(A(1), fn)
-    A* data = py::init(py::make<A>(), 1);  SNK_ROOTS(this, fn, data);
-    Any tmp_1 = py::dyn::function(py::fn<Int(Int, A*)>(fn),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"d", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"Sched.make_a.<locals>.fn", ps, 2};
-            return &info; }(),
-            [](const py::fn<Int(Int, A*)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_int(a[0]);
-            const auto a1_ = py::dyn::to_object<A>(a[1], false); if (py::raised()) return Any();
-            return py::box(f(a0_, a1_)); });  SNK_DROP(fn); SNK_CHECK(41); SNK_GC_WITH(tmp_1);
-    make<A*>(data, tmp_1);  SNK_CHECK(41);
+    make(std::variant<A*, B*>{std::in_place_index<0>, py::init(py::make<A>(), 1)}, fn);
+            SNK_DROP(fn); SNK_CHECK_GC(41);
 }
 
 // L43: def make_b(self) -> None:
@@ -88,21 +85,10 @@ void Sched::make_b()
 {
     SNK_DEF("make_b", 43, void);
 
-    const py::call_level level_;
-    py::fn<Int(Int, B*)> fn = fn_closure_16{this};
+    py::fn<Int(Int, std::variant<A*, B*>)> fn = fn_closure_4{this};  SNK_ROOTS(this, fn);
 
-    // L49: self.make(B("q"), fn)
-    B* data = py::init(py::make<B>(), "q");  SNK_ROOTS(this, fn, data);
-    Any tmp_1 = py::dyn::function(py::fn<Int(Int, B*)>(fn),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"d", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"Sched.make_b.<locals>.fn", ps, 2};
-            return &info; }(),
-            [](const py::fn<Int(Int, B*)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_int(a[0]);
-            const auto a1_ = py::dyn::to_object<B>(a[1], false); if (py::raised()) return Any();
-            return py::box(f(a0_, a1_)); });  SNK_DROP(fn); SNK_CHECK(49); SNK_GC_WITH(tmp_1);
-    make<B*>(data, tmp_1);  SNK_CHECK(49);
+    make(std::variant<A*, B*>{std::in_place_index<1>, py::init(py::make<B>(), "q")}, fn);
+            SNK_DROP(fn); SNK_CHECK_GC(49);
 }
 
 // L66: def __init__(self) -> None:
@@ -134,6 +120,28 @@ SNK_SMALL Int Keeper::go(Int n)
     return result_1;
 }
 
+// L122: def __init__(self) -> None:
+SNK_SMALL void Shelf::init_()
+{
+    SNK_DEF("__init__", 122, void);
+
+    this->items = py::stored<list<Int>>(this, list<Int>::to_fill());
+}
+
+// L125: def each(self, fn: Callable[[T], None]) -> None:
+void Shelf::each(py::fn<std::variant<Int, str, std::monostate>(Int)> fn)
+{
+    SNK_DEF("each", 125, void);
+
+    {
+        auto&& held = this->items;
+                SNK_ROOTS(this, fn, (py::shadow::ErasedWide) held); SNK_KEEP(held);
+        for (Int x : held) {  SNK_GC_WITH(x); SNK_POLL(126);
+            fn(x);  SNK_CHECK(127);
+        }
+    }
+}
+
 // L131: def __init__(self) -> None:
 SNK_SMALL void Table::init_()
 {
@@ -143,88 +151,157 @@ SNK_SMALL void Table::init_()
 }
 
 // L134: def remove(self, k: int) -> str | None:
-SNK_SMALL Optional<str> Table::remove(Int k)
+SNK_SMALL std::variant<Int, str, std::monostate> Table::remove(Int k)
 {
-    SNK_DEF("remove", 134, Optional<str>);  SNK_ROOTS(this);
+    SNK_DEF("remove", 134, std::variant<Int, str, std::monostate>);  SNK_ROOTS(this, k);
 
-    return this->d.pop_or_none(k);
+    return std::visit([](const auto& x) {
+             return std::variant<Int, str, std::monostate>{
+            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, this->d.pop_or_none(k));
 }
 
 // L36: def fn(x: int, d: A) -> int:
-Int fn_closure_15::operator()(Int x, A* d)
+Int fn_closure_3::operator()(Int x, std::variant<A*, B*> d)
 {
-    d->n += x;
-    self_->total += d->n;
-    return d->n;
+    SNK_DEF("fn", 36, Int);
+
+    const py::call_level level_;
+    static constinit const py::dyn::Site site_n_1{"n"};
+    static constinit const py::dyn::Site site_n_2{"n"};
+    static constinit const py::dyn::Site site_n_3{"n"};
+    static constinit const py::dyn::Site site_n_4{"n"};
+    std::variant<A*, B*> part_union_object = d;
+            SNK_ROOTS(x, d, part_union_object, (B*) part_union_member1, (Any) aug_item37_12,
+                    (Int) old_1, (Int) tmp_1);
+    if (part_union_object.index() == 0) {
+        A* part_union_member0 = *std::get_if<0>(&part_union_object);
+        part_union_member0->n += x;
+    } else {
+        B* part_union_member1 = *std::get_if<1>(&part_union_object);  SNK_KEEP(part_union_member1);
+        Any aug_item37_12 = py::dyn::getattr(site_n_1, py::box(part_union_member1));
+                SNK_KEEP(aug_item37_12); SNK_CHECK_GC(37);
+        aug_item37_12 = py::dyn::iadd(aug_item37_12, py::box(x));
+                SNK_KEEP(aug_item37_12); SNK_CHECK_GC(37);
+        py::dyn::setattr(site_n_2, py::box(part_union_member1), aug_item37_12);
+                SNK_DROP(aug_item37_12, part_union_member1); SNK_CHECK_GC(37);
+    }
+    // L38: self.total += d.n
+    Int old_1 = self_->total;  SNK_KEEP(old_1);
+    Int tmp_1 = py::dyn::attr_as<Int>(site_n_3,
+            std::visit([](const auto& v) { return py::box(v); }, d));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
+    self_->total = old_1 + tmp_1;
+    // L39: return d.n
+    Int tmp_2 = py::dyn::attr_as<Int>(site_n_4,
+            std::visit([](const auto& v) { return py::box(v); }, d));
+            SNK_DROP(d, part_union_object, x); SNK_CHECK(39); SNK_GC_WITH(tmp_2);
+    return tmp_2;
 }
 
 // L44: def fn(x: int, d: B) -> int:
-Int fn_closure_16::operator()(Int x, B* d)
+Int fn_closure_4::operator()(Int x, std::variant<A*, B*> d)
 {
-    d->s = py::stored<str>(d, d->s + "x");
-    self_->total += py::len(d->s);
-    return py::len(d->s);
+    SNK_DEF("fn", 44, Int);
+
+    const py::call_level level_;
+    static constinit const py::dyn::Site site_s_1{"s"};
+    static constinit const py::dyn::Site site_s_2{"s"};
+    static constinit const py::dyn::Site site_s_3{"s"};
+    static constinit const py::dyn::Site site_s_4{"s"};
+    std::variant<A*, B*> part_union_object = d;
+            SNK_ROOTS(x, d, part_union_object, (A*) part_union_member0, (Any) aug_item45_12,
+                    (Int) old_1, (str) tmp_1);
+    if (part_union_object.index() == 0) {
+        A* part_union_member0 = *std::get_if<0>(&part_union_object);  SNK_KEEP(part_union_member0);
+        Any aug_item45_12 = py::dyn::getattr(site_s_1, py::box(part_union_member0));
+                SNK_KEEP(aug_item45_12); SNK_CHECK_GC(45);
+        aug_item45_12 = py::dyn::iadd(aug_item45_12, py::box(str("x")));
+                SNK_KEEP(aug_item45_12); SNK_CHECK_GC(45);
+        py::dyn::setattr(site_s_2, py::box(part_union_member0), aug_item45_12);
+                SNK_DROP(aug_item45_12, part_union_member0); SNK_CHECK_GC(45);
+    } else {
+        B* part_union_member1 = *std::get_if<1>(&part_union_object);
+        part_union_member1->s = py::stored<str>(part_union_member1, part_union_member1->s + "x");
+                SNK_GC();
+    }
+    // L46: self.total += len(d.s)
+    Int old_1 = self_->total;  SNK_KEEP(old_1);
+    str tmp_1 = py::dyn::attr_as<str>(site_s_3,
+            std::visit([](const auto& v) { return py::box(v); }, d));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(46);
+    self_->total = old_1 + py::len(tmp_1);
+    // L47: return len(d.s)
+    str tmp_2 = py::dyn::attr_as<str>(site_s_4,
+            std::visit([](const auto& v) { return py::box(v); }, d));
+            SNK_DROP(d, part_union_object, tmp_1, x); SNK_CHECK(47); SNK_GC_WITH(tmp_2);
+    return py::len(tmp_2);
 }
 
 // L88: def cat(n: int, c: Cat) -> int:
-SNK_SMALL Int cat(Int n, Cat* c)
+SNK_SMALL Int cat(Int n, Base* c)
 {
-    c->lives -= n;
-    return c->lives;
+    SNK_DEF("cat", 88, Int);
+
+    const py::call_level level_;
+    static constinit const py::dyn::Site site_lives_1{"lives"};  SNK_ROOTS(n, c);
+    static_cast<void>(py::dyn::is_exactly<Cat>(py::box(c)) ? static_cast<Cat*>(c)->lives
+            : py::dyn::attr_as<Int>(site_lives_1, py::box(c)));  SNK_CHECK_GC(89);
+    static_cast<Cat*>(c)->lives -= n;
+    return static_cast<Cat*>(c)->lives;
 }
 
 // L93: def dog(n: int, d: Dog) -> int:
-SNK_SMALL Int dog(Int n, Dog* d)
+SNK_SMALL Int dog(Int n, Base* d)
 {
-    SNK_DEF_LEAF("dog", 93, Int);
+    SNK_DEF("dog", 93, Int);
 
+    const py::call_level level_;
+    static constinit const py::dyn::Site site_tail_1{"tail"};  SNK_ROOTS(n, d);
+    static_cast<void>(py::dyn::is_a<Dog>(py::box(d)) ? static_cast<Dog*>(d)->tail
+            : py::dyn::attr_as<str>(site_tail_1, py::box(d)));  SNK_CHECK_GC(94);
     // L94: d.tail += "!" * n
-    str value_1 = str("!") * n;  SNK_CHECK(94);
-    d->tail = py::stored<str>(d, d->tail + value_1);
-    return py::len(d->tail);
+    str value_1 = str("!") * n;  SNK_DROP(n); SNK_CHECK(94); SNK_GC_WITH(value_1);
+    static_cast<Dog*>(d)->tail = py::stored<str>(static_cast<Dog*>(d),
+            static_cast<Dog*>(d)->tail + value_1);  SNK_GC();
+    return py::len(static_cast<Dog*>(d)->tail);
 }
 
-Int inner_closure_12::operator()(Int n, Dog* d)
+Int inner_closure_2::operator()(Int n, Base* d)
 {
-    return py::small(-py::len(d->tail).value()) * n;
-}
+    SNK_DEF("inner", 99, Int);
 
-Int lambda_closure_13::operator()(Int snk_u_ZuZusnakehead_a0, Base* snk_u_ZuZusnakehead_a1)
-{
-    SNK_DEF("<lambda>", 102, Int);
-
-    // L102: inner
-    SNK_REQUIRE((py::narrowed_ok<Dog, Base>(snk_u_ZuZusnakehead_a1, nullptr)), 102);
-            SNK_ROOTS(snk_u_ZuZusnakehead_a0, snk_u_ZuZusnakehead_a1);
-    Int result_1 = snk_u_ZuZusnakehead_called(snk_u_ZuZusnakehead_a0,
-            py::narrowed_cast<Dog, Base>(snk_u_ZuZusnakehead_a1));
-            SNK_DROP(snk_u_ZuZusnakehead_a0, snk_u_ZuZusnakehead_a1); SNK_CHECK(102);
-            SNK_GC_WITH(result_1);
-    return result_1;
-}
-
-py::fn<Int(Int, Base*)> lambda_closure_14::operator()(
-        py::fn<Int(Int, Dog*)> snk_u_ZuZusnakehead_called)
-{
-    SNK_DEF("<lambda>", 102, py::fn<Int(Int, Base*)>);
-
-    return lambda_closure_13{snk_u_ZuZusnakehead_called};
+    const py::call_level level_;
+    static constinit const py::dyn::Site site_tail_1{"tail"};  SNK_ROOTS(n, d);
+    // L100: return -len(d.tail) * n
+    str tmp_1 = py::dyn::is_a<Dog>(py::box(d)) ? static_cast<Dog*>(d)->tail
+            : py::dyn::attr_as<str>(site_tail_1, py::box(d));
+            SNK_DROP(d); SNK_CHECK(100); SNK_GC_WITH(tmp_1);
+    return py::small(-py::len(tmp_1).value()) * n;
 }
 
 // L98: def one() -> Keeper:
 Keeper* one()
 {
-    SNK_DEF("one", 98, Keeper*);  SNK_ROOTS((py::fn<Int(Int, Dog*)>) inner, (Puppy*) animal);
+    SNK_DEF("one", 98, Keeper*);  SNK_ROOTS((py::fn<Int(Int, Base*)>) inner);
 
-    py::fn<Int(Int, Dog*)> inner = py::fn<Int(Int, Dog*)>::anew(inner_closure_12{});
+    py::fn<Int(Int, Base*)> inner = py::fn<Int(Int, Base*)>::anew(inner_closure_2{});
             SNK_KEEP(inner); SNK_GC();
 
-    // L102: return Keeper(Puppy(), inner)
-    Puppy* animal = py::init(py::make<Puppy>());  SNK_KEEP(animal);
-    py::fn<Int(Int, Base*)> result_1 =
-            py::fn<py::fn<Int(Int, Base*)>(py::fn<Int(Int, Dog*)>)>::anew(lambda_closure_14{})(
-            inner);  SNK_DROP(inner); SNK_CHECK(102); SNK_GC_WITH(result_1);
-    return py::init(py::make<Keeper>(), animal, result_1);
+    Keeper* value_1 = py::unset<Keeper*>();
+    bool quick_1 = false;
+    if (!py::shadow::step_due()) {
+        while (!quick_1) {
+            value_1 = py::quick_made<Keeper, &Keeper::animal, &Keeper::care>(
+                    py::quick_made<Puppy, &Puppy::tail>(str("wag")), inner);
+            quick_1 = true;
+            break;
+        }
+    }
+            SNK_GC_WITH(value_1);
+    if (!quick_1) {
+        value_1 = py::init(py::make<Keeper>(), py::init(py::make<Puppy>()), inner);
+    }
+    return value_1;
 }
 
 // L109: def pick(i: int) -> Base:
@@ -250,136 +327,44 @@ SNK_SMALL Base* pick(Int i)
 }
 
 // L151: def shown(x: int) -> int:
-SNK_SMALL Int shown(Int x)
+SNK_SMALL std::variant<Int, str, std::monostate> shown(Int x)
 {
-    SNK_DEF("shown", 151, Int);
+    SNK_DEF("shown", 151, std::variant<Int, str, std::monostate>);
 
     py::print("f", x);  SNK_CHECK(152);
-    return x;
+    return std::variant<Int, str, std::monostate>{std::in_place_index<0>, x};
 }
 
-Int lambda_closure_0::operator()(Int snk_u_ZuZusnakehead_a0, Base* snk_u_ZuZusnakehead_a1)
+std::variant<Int, str, std::monostate> lambda_closure_0::operator()(Int x)
 {
-    SNK_DEF("<lambda>", 105, Int);
+    SNK_DEF("<lambda>", 146, std::variant<Int, str, std::monostate>);
 
-    // L105: cat
-    SNK_REQUIRE((py::narrowed_ok<Cat, Base>(snk_u_ZuZusnakehead_a1, nullptr)), 105);
-            SNK_ROOTS(snk_u_ZuZusnakehead_a0, snk_u_ZuZusnakehead_a1);
-    Int result_1 = snk_u_ZuZusnakehead_called(snk_u_ZuZusnakehead_a0,
-            py::narrowed_cast<Cat, Base>(snk_u_ZuZusnakehead_a1));
-            SNK_DROP(snk_u_ZuZusnakehead_a0, snk_u_ZuZusnakehead_a1); SNK_CHECK(105);
-            SNK_GC_WITH(result_1);
-    return result_1;
-}
-
-py::fn<Int(Int, Base*)> lambda_closure_1::operator()(
-        py::fn<Int(Int, Cat*)> snk_u_ZuZusnakehead_called)
-{
-    SNK_DEF("<lambda>", 105, py::fn<Int(Int, Base*)>);
-
-    return lambda_closure_0{snk_u_ZuZusnakehead_called};
-}
-
-Int lambda_closure_2::operator()(Int snk_u_ZuZusnakehead_a0, Base* snk_u_ZuZusnakehead_a1)
-{
-    SNK_DEF("<lambda>", 105, Int);
-
-    // L105: dog
-    SNK_REQUIRE((py::narrowed_ok<Dog, Base>(snk_u_ZuZusnakehead_a1, nullptr)), 105);
-            SNK_ROOTS(snk_u_ZuZusnakehead_a0, snk_u_ZuZusnakehead_a1);
-    Int result_1 = snk_u_ZuZusnakehead_called(snk_u_ZuZusnakehead_a0,
-            py::narrowed_cast<Dog, Base>(snk_u_ZuZusnakehead_a1));
-            SNK_DROP(snk_u_ZuZusnakehead_a0, snk_u_ZuZusnakehead_a1); SNK_CHECK(105);
-            SNK_GC_WITH(result_1);
-    return result_1;
-}
-
-py::fn<Int(Int, Base*)> lambda_closure_3::operator()(
-        py::fn<Int(Int, Dog*)> snk_u_ZuZusnakehead_called)
-{
-    SNK_DEF("<lambda>", 105, py::fn<Int(Int, Base*)>);
-
-    return lambda_closure_2{snk_u_ZuZusnakehead_called};
-}
-
-Int lambda_closure_4::operator()(Int snk_u_ZuZusnakehead_a0, Base* snk_u_ZuZusnakehead_a1)
-{
-    SNK_DEF("<lambda>", 114, Int);
-
-    // L114: cat
-    SNK_REQUIRE((py::narrowed_ok<Cat, Base>(snk_u_ZuZusnakehead_a1, nullptr)), 114);
-            SNK_ROOTS(snk_u_ZuZusnakehead_a0, snk_u_ZuZusnakehead_a1);
-    Int result_1 = snk_u_ZuZusnakehead_called(snk_u_ZuZusnakehead_a0,
-            py::narrowed_cast<Cat, Base>(snk_u_ZuZusnakehead_a1));
-            SNK_DROP(snk_u_ZuZusnakehead_a0, snk_u_ZuZusnakehead_a1); SNK_CHECK(114);
-            SNK_GC_WITH(result_1);
-    return result_1;
-}
-
-py::fn<Int(Int, Base*)> lambda_closure_5::operator()(
-        py::fn<Int(Int, Cat*)> snk_u_ZuZusnakehead_called)
-{
-    SNK_DEF("<lambda>", 114, py::fn<Int(Int, Base*)>);
-
-    return lambda_closure_4{snk_u_ZuZusnakehead_called};
-}
-
-void lambda_closure_6::operator()(Int snk_u_ZuZusnakehead_a0)
-{
-    SNK_DEF("<lambda>", 143, void);
-
-    snk_u_ZuZusnakehead_called(snk_u_ZuZusnakehead_a0);  SNK_CHECK_GC(143);
-}
-
-py::fn<void(Int)> lambda_closure_7::operator()(
-        py::fn<Optional<str>(Int)> snk_u_ZuZusnakehead_called)
-{
-    SNK_DEF("<lambda>", 143, py::fn<void(Int)>);
-
-    return lambda_closure_6{snk_u_ZuZusnakehead_called};
-}
-
-void lambda_closure_8::operator()(Int x)
-{
+    const py::call_level level_;
+    // L146: seen.append(x)
     dynamic_hints_functions::seen.append(x);
+    Any part_none = Any();  SNK_GC_WITH(part_none);
+    std::variant<Int, str, std::monostate> tmp_1 =
+            py::dyn::to_union<std::variant<Int, str, std::monostate>>(part_none,
+            "int | str | None");  SNK_CHECK(146); SNK_GC_WITH(tmp_1);
+    return tmp_1;
 }
 
-void lambda_closure_9::operator()(Int x)
+std::variant<Int, str, std::monostate> lambda_closure_1::operator()(Int x)
 {
-    SNK_DEF("<lambda>", 147, void);
+    SNK_DEF("<lambda>", 147, std::variant<Int, str, std::monostate>);
 
-    dynamic_hints_functions::seen.pop();  SNK_CHECK(147);
-}
-
-void lambda_closure_10::operator()(Int snk_u_ZuZusnakehead_a0)
-{
-    SNK_DEF("<lambda>", 156, void);
-
-    snk_u_ZuZusnakehead_called(snk_u_ZuZusnakehead_a0);  SNK_CHECK_GC(156);
-}
-
-py::fn<void(Int)> lambda_closure_11::operator()(py::fn<Int(Int)> snk_u_ZuZusnakehead_called)
-{
-    SNK_DEF("<lambda>", 156, py::fn<void(Int)>);
-
-    return lambda_closure_10{snk_u_ZuZusnakehead_called};
+    // L147: seen.pop()
+    Int tmp_1 = dynamic_hints_functions::seen.pop();  SNK_CHECK(147);
+    return std::variant<Int, str, std::monostate>{std::in_place_index<0>, tmp_1};
 }
 
 // dynamic_hints_functions.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Sched*) sched_1, (py::shadow::ErasedWide) held, (Task*) t_1, (Cat*) animal,
-            (py::fn<py::fn<Int(Int, Base*)>(py::fn<Int(Int, Cat*)>)>) tmp_1,
-            (py::fn<Int(Int, Base*)>) result_1, (Keeper*) keeper_1, (Dog*) animal_1,
-            (py::fn<py::fn<Int(Int, Base*)>(py::fn<Int(Int, Dog*)>)>) tmp_2,
-            (py::fn<Int(Int, Base*)>) result_2, (Keeper*) keeper_2, (Keeper*) one_1,
-            (list<Int>) comp, (py::shadow::ErasedWide) held_2, (Keeper*) k, (Base*) pick_1,
-            (Int) cat_1, (Dog*) animal_2,
-            (py::fn<py::fn<Int(Int, Base*)>(py::fn<Int(Int, Cat*)>)>) tmp_3,
-            (py::fn<Int(Int, Base*)>) result_3, (Table*) table_1, (Shelf<Int>*) shelf_1,
-            (py::fn<py::fn<void(Int)>(py::fn<Optional<str>(Int)>)>) tmp_5,
-            (py::fn<void(Int)>) result_4, (py::fn<py::fn<void(Int)>(py::fn<Int(Int)>)>) tmp_6);
+    SNK_ROOTS((Sched*) sched_1, (py::shadow::ErasedWide) held, (Task*) t_1, (Keeper*) keeper_1,
+            (Keeper*) keeper_2, (Keeper*) one_1, (list<Int>) comp, (py::shadow::ErasedWide) held_2,
+            (Keeper*) k, (Base*) pick_1, (Int) cat_1, (Table*) table_1, (Shelf*) shelf_1);
 
     // L52: s = Sched()
 
@@ -409,20 +394,10 @@ void snk_h_top()
     py::print(dynamic_hints_functions::s->total);  SNK_CHECK_GC(58);
 
     // L105: ks = [Keeper(Cat(), cat), Keeper(Dog(), dog), one()]
-    Cat* animal = py::init(py::make<Cat>());  SNK_KEEP(animal);
-    py::fn<py::fn<Int(Int, Base*)>(py::fn<Int(Int, Cat*)>)> tmp_1 =
-            py::fn<py::fn<Int(Int, Base*)>(py::fn<Int(Int, Cat*)>)>::anew(lambda_closure_1{});
-            SNK_KEEP(tmp_1); SNK_GC();
-    py::fn<Int(Int, Base*)> result_1 = tmp_1(dynamic_hints_functions::cat);
-            SNK_KEEP(result_1); SNK_CHECK_GC(105);
-    Keeper* keeper_1 = py::init(py::make<Keeper>(), animal, result_1);  SNK_KEEP(keeper_1);
-    Dog* animal_1 = py::init(py::make<Dog>());  SNK_KEEP(animal_1);
-    py::fn<py::fn<Int(Int, Base*)>(py::fn<Int(Int, Dog*)>)> tmp_2 =
-            py::fn<py::fn<Int(Int, Base*)>(py::fn<Int(Int, Dog*)>)>::anew(lambda_closure_3{});
-            SNK_KEEP(tmp_2); SNK_GC();
-    py::fn<Int(Int, Base*)> result_2 = tmp_2(dynamic_hints_functions::dog);
-            SNK_KEEP(result_2); SNK_CHECK_GC(105);
-    Keeper* keeper_2 = py::init(py::make<Keeper>(), animal_1, result_2);  SNK_KEEP(keeper_2);
+    Keeper* keeper_1 = py::init(py::make<Keeper>(), py::init(py::make<Cat>()),
+            dynamic_hints_functions::cat);  SNK_KEEP(keeper_1);
+    Keeper* keeper_2 = py::init(py::make<Keeper>(), py::init(py::make<Dog>()),
+            dynamic_hints_functions::dog);  SNK_KEEP(keeper_2);
     Keeper* one_1 = dynamic_hints_functions::one();  SNK_KEEP(one_1); SNK_CHECK(105);
     dynamic_hints_functions::ks = py::stored_global<list<Keeper*>>(
             list<Keeper*>{keeper_1, keeper_2, one_1});
@@ -444,19 +419,10 @@ void snk_h_top()
 
     // L113: print(cat(1, pick(1)))
     Base* pick_1 = dynamic_hints_functions::pick(1);  SNK_KEEP(pick_1); SNK_CHECK(113);
-    SNK_REQUIRE((py::narrowed_ok<Cat, Base>(pick_1, nullptr)), 113);
-    Int cat_1 = dynamic_hints_functions::cat(1, py::narrowed_cast<Cat, Base>(pick_1));
-            SNK_KEEP(cat_1);
+    Int cat_1 = dynamic_hints_functions::cat(1, pick_1);  SNK_KEEP(cat_1); SNK_CHECK(113);
     py::print(cat_1);  SNK_CHECK_GC(113);
-    // L114: bad = Keeper(Dog(), cat)
-    Dog* animal_2 = py::init(py::make<Dog>());  SNK_KEEP(animal_2);
-    py::fn<py::fn<Int(Int, Base*)>(py::fn<Int(Int, Cat*)>)> tmp_3 =
-            py::fn<py::fn<Int(Int, Base*)>(py::fn<Int(Int, Cat*)>)>::anew(lambda_closure_5{});
-            SNK_KEEP(tmp_3); SNK_GC();
-    py::fn<Int(Int, Base*)> result_3 = tmp_3(dynamic_hints_functions::cat);
-            SNK_KEEP(result_3); SNK_CHECK_GC(114);
     dynamic_hints_functions::bad = py::stored_global<Keeper*>(
-            py::init(py::make<Keeper>(), animal_2, result_3));
+            py::init(py::make<Keeper>(), py::init(py::make<Dog>()), dynamic_hints_functions::cat));
     SNK_TRY {
         dynamic_hints_functions::bad->go(1);  SNK_CHECK(116);
     } SNK_EXCEPT_OF(Exception, (TypeError, AttributeError), e) {
@@ -471,42 +437,29 @@ void snk_h_top()
         dynamic_hints_functions::snk_h_set_i = true;
         // L140: table.d[i] = str(i)
         Int i_2 = dynamic_hints_functions::i;
-        str tmp_4 = py::to_str(i_2);  SNK_CHECK(140);
+        str tmp_1 = py::to_str(i_2);  SNK_CHECK(140);
         dict<Int, str> snk_u = dynamic_hints_functions::table->d;
         Int i_3 = dynamic_hints_functions::i;
-        snk_u.set(i_3, tmp_4);
+        snk_u.set(i_3, tmp_1);
     }
     // L141: b: Shelf[int] = Shelf()
-    Shelf<Int>* shelf_1 = py::init_rooted(py::make<Shelf<Int>>());
-            SNK_KEEP(shelf_1); SNK_CHECK(141);
-    dynamic_hints_functions::b = py::stored_global<Shelf<Int>*>(shelf_1);  SNK_CHECK(141);
+    Shelf* shelf_1 = py::init_rooted(py::make<Shelf>());  SNK_KEEP(shelf_1); SNK_CHECK(141);
+    dynamic_hints_functions::b = py::stored_global<Shelf*>(shelf_1);  SNK_CHECK(141);
     dynamic_hints_functions::b->items += list<Int>{1, 3, 9};  SNK_GC();
-    // L143: b.each(table.remove)
-    py::fn<py::fn<void(Int)>(py::fn<Optional<str>(Int)>)> tmp_5 =
-            py::fn<py::fn<void(Int)>(py::fn<Optional<str>(Int)>)>::anew(lambda_closure_7{});
-            SNK_KEEP(tmp_5); SNK_GC();
-    py::fn<void(Int)> result_4 = tmp_5(
-            py::bind_method(dynamic_hints_functions::table, &Table::remove));
-            SNK_KEEP(result_4); SNK_CHECK_GC(143);
-    dynamic_hints_functions::b->each(result_4);  SNK_CHECK(143);
+    dynamic_hints_functions::b->each(
+            py::bind_method(dynamic_hints_functions::table, &Table::remove));  SNK_CHECK_GC(143);
     py::print(dynamic_hints_functions::table->d);  SNK_CHECK_GC(144);
     dynamic_hints_functions::seen = py::stored_global<list<Int>>(list<Int>::to_fill());
-    dynamic_hints_functions::b->each(py::fn<void(Int)>::anew(lambda_closure_8{}));
+    dynamic_hints_functions::b->each(
+            py::fn<std::variant<Int, str, std::monostate>(Int)>::anew(lambda_closure_0{}));
             SNK_CHECK_GC(146);
-    dynamic_hints_functions::b->each(py::fn<void(Int)>::anew(lambda_closure_9{}));
+    dynamic_hints_functions::b->each(
+            py::fn<std::variant<Int, str, std::monostate>(Int)>::anew(lambda_closure_1{}));
+            SNK_DROP(keeper_1, keeper_2, one_1, pick_1, sched_1, shelf_1, comp, table_1);
             SNK_CHECK_GC(147);
     py::print(dynamic_hints_functions::seen);  SNK_CHECK_GC(148);
 
-    // L156: b.each(shown)
-    py::fn<py::fn<void(Int)>(py::fn<Int(Int)>)> tmp_6 =
-            py::fn<py::fn<void(Int)>(py::fn<Int(Int)>)>::anew(lambda_closure_11{});
-            SNK_KEEP(tmp_6);
-            SNK_DROP(animal, animal_1, animal_2, keeper_1, keeper_2, one_1, pick_1, result_1);
-            SNK_DROP(result_2, result_3, result_4, sched_1, shelf_1, comp, table_1, tmp_1);
-            SNK_DROP(tmp_2, tmp_3, tmp_5); SNK_GC();
-    py::fn<void(Int)> result_5 = tmp_6(dynamic_hints_functions::shown);
-            SNK_DROP(tmp_6); SNK_CHECK(156); SNK_GC_WITH(result_5);
-    dynamic_hints_functions::b->each(result_5);  SNK_CHECK(156);
+    dynamic_hints_functions::b->each(dynamic_hints_functions::shown);  SNK_CHECK(156);
 }
 
 // The module's initialisation (dynamic_hints_functions.py's top): it runs once, at the first import
@@ -542,6 +495,7 @@ void snk_h_start()
 void A::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(A, "A", "__main__");
@@ -549,6 +503,7 @@ SNK_CLASS_TABLES(A, "A", "__main__");
 void B::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->s);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(B, "B", "__main__");
@@ -561,12 +516,12 @@ void Task::trace_fields(py::Tracer& t) const
 
 SNK_CLASS_TABLES(Task, "Task", "__main__");
 
-void fn_closure_15::trace_fields(py::Tracer& t) const
+void fn_closure_3::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->self_);
 }
 
-void fn_closure_16::trace_fields(py::Tracer& t) const
+void fn_closure_4::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->self_);
 }
@@ -629,6 +584,13 @@ void Keeper::trace_fields(py::Tracer& t) const
 
 SNK_CLASS_TABLES(Keeper, "Keeper", "__main__");
 
+void Shelf::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->items);
+}
+
+SNK_CLASS_TABLES(Shelf, "Shelf", "__main__");
+
 void Table::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->d);
@@ -636,53 +598,11 @@ void Table::trace_fields(py::Tracer& t) const
 
 SNK_CLASS_TABLES(Table, "Table", "__main__");
 
-void inner_closure_12::trace_fields(py::Tracer&) const {}
+void inner_closure_2::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_13::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->snk_u_ZuZusnakehead_called);
-}
-
-void lambda_closure_14::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_0::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->snk_u_ZuZusnakehead_called);
-}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_1::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_2::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->snk_u_ZuZusnakehead_called);
-}
-
-void lambda_closure_3::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_4::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->snk_u_ZuZusnakehead_called);
-}
-
-void lambda_closure_5::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_6::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->snk_u_ZuZusnakehead_called);
-}
-
-void lambda_closure_7::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_8::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_9::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_10::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->snk_u_ZuZusnakehead_called);
-}
-
-void lambda_closure_11::trace_fields(py::Tracer&) const {}
 
 // the names of class A for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_A_fields_[] = {
@@ -699,7 +619,8 @@ static const py::dyn::Method snk_dyn_A_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_A_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, snk_dyn_A_fields_, 1,
-        snk_dyn_A_methods_, 1, nullptr, 0, nullptr, snk_dyn_A_init_, 1,
+        snk_dyn_A_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, snk_dyn_A_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<A>(), a0_))); },
@@ -720,7 +641,8 @@ static const py::dyn::Method snk_dyn_B_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_B_init_[] = {{"s", 0, false}};
 static const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, snk_dyn_B_fields_, 1,
-        snk_dyn_B_methods_, 1, nullptr, 0, nullptr, snk_dyn_B_init_, 1,
+        snk_dyn_B_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<B*>(o)->dyn_attrs_; }, snk_dyn_B_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<B>(), a0_))); },
@@ -728,15 +650,26 @@ static const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, snk_dyn_B_fields_, 1
 static const bool snk_dyn_B_registered_ = py::dyn::register_class(&snk_dyn_B_);
 // the names of class Task for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Task_fields_[] = {
-    py::dyn::any_field("fn", [](Object* o) -> Any* { return &static_cast<Task*>(o)->fn; }),
-    py::dyn::any_field("data", [](Object* o) -> Any* { return &static_cast<Task*>(o)->data; }),
+    {"fn",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'fn' of a 'Task'"), Any(); }, nullptr, true},
+    {"data", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Task*>(o)->data); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<std::variant<A*, B*>>(v, "A | B"); if (py::raised()) return;
+        static_cast<Task*>(o)->data = py::stored<std::variant<A*, B*>>(o, x); }},
 };
 static const py::dyn::Param snk_dyn_Task_params0_[] = {{"fn", 0, false}, {"data", 0, false}};
 static const py::dyn::Param snk_dyn_Task_params1_[] = {{"x", 0, false}};
 static const py::dyn::Method snk_dyn_Task_methods_[] = {
     {"__init__", snk_dyn_Task_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<Task*>(o)->init_(a[0], a[1]); return Any(); }},
+         const auto a0_ = py::dyn::to_callable<Int, Int, std::variant<A*, B*>>(a[0],
+        "Callable[[int, A | B], int]", [](const Any& f, Int a0,
+        std::variant<A*, B*> a1) -> Int {
+         const Any r = py::dyn::call(f, {py::box(a0), py::dyn::boxed(a1)});
+        if (py::raised()) return py::unfilled<Int>(); return py::dyn::to_int(r); });
+        const auto a1_ = py::dyn::to_union<std::variant<A*, B*>>(a[1], "A | B");
+        if (py::raised()) return Any(); static_cast<Task*>(o)->init_(a0_, a1_); return Any(); }},
     {"run", snk_dyn_Task_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
@@ -746,8 +679,15 @@ static const py::dyn::Param snk_dyn_Task_init_[] = {{"fn", 0, false}, {"data", 0
 static const py::dyn::ClassTable snk_dyn_Task_{&Task::descriptor, snk_dyn_Task_fields_, 2,
         snk_dyn_Task_methods_, 2, nullptr, 0, nullptr, snk_dyn_Task_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Task>(), a[0], a[1])));
-        }, "Task.__init__", 0, nullptr, 0, &py::dyn::clone_object<Task>};
+         const auto a0_ = py::dyn::to_callable<Int, Int, std::variant<A*, B*>>(a[0],
+        "Callable[[int, A | B], int]", [](const Any& f, Int a0,
+        std::variant<A*, B*> a1) -> Int {
+         const Any r = py::dyn::call(f, {py::box(a0), py::dyn::boxed(a1)});
+        if (py::raised()) return py::unfilled<Int>(); return py::dyn::to_int(r); });
+        const auto a1_ = py::dyn::to_union<std::variant<A*, B*>>(a[1], "A | B");
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Task>(), a0_, a1_))); },
+        "Task.__init__", 0, nullptr, 0, &py::dyn::clone_object<Task>};
 static const bool snk_dyn_Task_registered_ = py::dyn::register_class(&snk_dyn_Task_);
 // the names of class Sched for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Sched_fields_[] = {
@@ -765,10 +705,20 @@ static const py::dyn::Field snk_dyn_Sched_fields_[] = {
         false, [](Object* o, Object* set,
         bool fill) { return py::dyn::field_list(o, static_cast<Sched*>(o)->tasks, set, fill); }},
 };
+static const py::dyn::Param snk_dyn_Sched_params1_[] = {{"data", 0, false}, {"fn", 0, false}};
 static const py::dyn::Method snk_dyn_Sched_methods_[] = {
     {"__init__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Sched*>(o)->init_();
         return Any(); }},
+    {"make", snk_dyn_Sched_params1_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<std::variant<A*, B*>>(a[0], "A | B");
+        const auto a1_ = py::dyn::to_callable<Int, Int, std::variant<A*, B*>>(a[1],
+        "Callable[[int, A | B], int]", [](const Any& f, Int a0,
+        std::variant<A*, B*> a1) -> Int {
+         const Any r = py::dyn::call(f, {py::box(a0), py::dyn::boxed(a1)});
+        if (py::raised()) return py::unfilled<Int>(); return py::dyn::to_int(r); });
+        if (py::raised()) return Any(); static_cast<Sched*>(o)->make(a0_, a1_); return Any(); }},
     {"make_a", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Sched*>(o)->make_a();
         return Any(); }},
@@ -777,7 +727,7 @@ static const py::dyn::Method snk_dyn_Sched_methods_[] = {
         return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Sched_{&Sched::descriptor, snk_dyn_Sched_fields_, 2,
-        snk_dyn_Sched_methods_, 3, nullptr, 0, nullptr, nullptr, 0,
+        snk_dyn_Sched_methods_, 4, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Sched>()))); },
         "Sched.__init__", 0, nullptr, 0, &py::dyn::clone_object<Sched>};
@@ -869,6 +819,39 @@ static const py::dyn::ClassTable snk_dyn_Keeper_{&Keeper::descriptor, snk_dyn_Ke
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Keeper>(), a0_, a1_)));
         }, "Keeper.__init__", 0, nullptr, 0, &py::dyn::clone_object<Keeper>};
 static const bool snk_dyn_Keeper_registered_ = py::dyn::register_class(&snk_dyn_Keeper_);
+// the names of class Shelf for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Shelf_fields_[] = {
+    {"items",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Shelf*>(o)->items, "list[int]");
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return; static_cast<Shelf*>(o)->items = py::stored<list<Int>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Shelf*>(o)->items, set, fill); }},
+};
+static const py::dyn::Param snk_dyn_Shelf_params1_[] = {{"fn", 0, false}};
+static const py::dyn::Method snk_dyn_Shelf_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Shelf*>(o)->init_();
+        return Any(); }},
+    {"each", snk_dyn_Shelf_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_callable<std::variant<Int, str, std::monostate>, Int>(a[0],
+        "Callable[[int], int | str | None]",
+        [](const Any& f, Int a0) -> std::variant<Int, str, std::monostate> {
+         const Any r = py::dyn::call(f, {py::box(a0)});
+        if (py::raised()) return py::unfilled<std::variant<Int, str, std::monostate>>();
+        return py::dyn::to_union<std::variant<Int, str, std::monostate>>(r, "int | str | None"); });
+        if (py::raised()) return Any(); static_cast<Shelf*>(o)->each(a0_); return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_Shelf_{&Shelf::descriptor, snk_dyn_Shelf_fields_, 1,
+        snk_dyn_Shelf_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Shelf>()))); },
+        "Shelf.__init__", 0, nullptr, 0, &py::dyn::clone_object<Shelf>};
+static const bool snk_dyn_Shelf_registered_ = py::dyn::register_class(&snk_dyn_Shelf_);
 // the names of class Table for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Table_fields_[] = {
     {"d", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Table*>(o)->d); },

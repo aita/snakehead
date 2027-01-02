@@ -96,7 +96,7 @@ struct Box : Object {
     SNK_SMALL Box* snk_h_ov250_put(Int x);
 
     // L157: def shown(x):
-    SNK_SMALL static Any shown(Any x);
+    static Any shown(Any x);
 
     // L157: def shown(x):
     SNK_SMALL static Int snk_h_ov200_shown(Int x);

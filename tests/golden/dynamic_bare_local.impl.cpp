@@ -35,6 +35,9 @@ void never()
 
     const py::call_level level_;
     Any a = py::dyn::unbound();
+    a = Any();  SNK_GC();
+    // L13: a: int
+    a = py::dyn::unbound();
     SNK_TRY {
         // L15: print(a)
         Any tmp_1 = py::dyn::bound(a, "a");  SNK_CHECK(15);
@@ -130,12 +133,12 @@ void sometimes(bool c)
     SNK_DEF("sometimes", 20, void);
 
     const py::call_level level_;
+    std::int64_t n;
+    bool is_set_n = false;
     list<Int> l = py::unset<list<Int>>();
     bool is_set_l = false;
     str s;
     bool is_set_s = false;
-    std::int64_t n;
-    bool is_set_n = false;
     if (c) {
         n = 1;
         is_set_n = true;
@@ -222,6 +225,7 @@ SNK_SMALL Int hint_only()
 
     const py::call_level level_;
     Any x = py::dyn::unbound();
+    x = Any();  SNK_GC();
     return 1;
 }
 

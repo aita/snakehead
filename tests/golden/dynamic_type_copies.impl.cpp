@@ -78,7 +78,7 @@ SNK_SMALL Box* Box::snk_h_ov250_put(Int x)
 }
 
 // L157: def shown(x):
-SNK_SMALL Any Box::shown(Any x)
+Any Box::shown(Any x)
 {
     SNK_DEF("shown", 157, Any);
 
@@ -86,12 +86,19 @@ SNK_SMALL Any Box::shown(Any x)
     // L158: return x + 1 if isinstance(x, int) else x + "+"
     Any value_1;
     if (py::any_is_int(x)) {
-        Int tmp_1 = py::unbox_int(x, nullptr);  SNK_CHECK(158); SNK_GC_WITH(tmp_1);
-        value_1 = py::box(tmp_1 + 1);  SNK_GC_WITH(value_1);
+        Int value_2;
+        if (py::any_is_bool(x)) {
+            bool tmp_1 = py::unbox_bool(x, nullptr);  SNK_CHECK_GC(158);
+            value_2 = Int(tmp_1);
+        } else {
+            Int tmp_2 = py::unbox_int(x, nullptr);  SNK_CHECK(158); SNK_GC_WITH(tmp_2);
+            value_2 = tmp_2;
+        }
+        value_1 = py::box(value_2 + 1);  SNK_GC_WITH(value_1);
     } else {  SNK_ROOTS(x);
-        Any tmp_2 = py::dyn::add(x, py::box(str("+")));
-                SNK_DROP(x); SNK_CHECK(158); SNK_GC_WITH(tmp_2);
-        value_1 = tmp_2;
+        Any tmp_3 = py::dyn::add(x, py::box(str("+")));
+                SNK_DROP(x); SNK_CHECK(158); SNK_GC_WITH(tmp_3);
+        value_1 = tmp_3;
     }
     return value_1;
 }
@@ -642,11 +649,18 @@ Any _decorated_cached(Any x)
     // L122: return x + 1 if isinstance(x, int) else x + "1"
     Any value_1;
     if (py::any_is_int(x)) {
-        Int tmp_1 = py::unbox_int(x, nullptr);  SNK_CHECK(122); SNK_GC_WITH(tmp_1);
-        value_1 = py::box(tmp_1 + 1);  SNK_GC_WITH(value_1);
+        Int value_2;
+        if (py::any_is_bool(x)) {
+            bool tmp_1 = py::unbox_bool(x, nullptr);  SNK_CHECK_GC(122);
+            value_2 = Int(tmp_1);
+        } else {
+            Int tmp_2 = py::unbox_int(x, nullptr);  SNK_CHECK(122); SNK_GC_WITH(tmp_2);
+            value_2 = tmp_2;
+        }
+        value_1 = py::box(value_2 + 1);  SNK_GC_WITH(value_1);
     } else {
-        Any tmp_2 = py::dyn::add(x, py::box(str("1")));  SNK_CHECK(122); SNK_GC_WITH(tmp_2);
-        value_1 = tmp_2;
+        Any tmp_3 = py::dyn::add(x, py::box(str("1")));  SNK_CHECK(122); SNK_GC_WITH(tmp_3);
+        value_1 = tmp_3;
     }
     return value_1;
 }

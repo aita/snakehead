@@ -9,19 +9,19 @@ c 29 47 5 g
 c 51 93 5 g
 128 12 def says(*args):
 136 13 x = g()
-138 14 next(x)
-139 15 try:
-141 16 print(x.throw(*args))
-l 140 149
-151 18 print(type(e).__name__ + ":", e)
-l 150 153
-f 129 154 12 says
-157 21 says(NameError("Error"), "error")
-167 22 says(ValueError("a"), None)
-171 23 says(ValueError("a"), None, None)
-175 24 says(ValueError("a"))
-177 25 says(NameError("b"))
-179 26 says()
-180 27 says(1, 2, 3, 4)
-f 158 182 1 <module>
-186 21 says(NameError("Error"), "error")
+140 14 next(x)
+141 15 try:
+143 16 print(x.throw(*args))
+l 142 150
+152 18 print(type(e).__name__ + ":", e)
+l 151 154
+f 129 155 12 says
+158 21 says(NameError("Error"), "error")
+168 22 says(ValueError("a"), None)
+172 23 says(ValueError("a"), None, None)
+176 24 says(ValueError("a"))
+178 25 says(NameError("b"))
+180 26 says()
+181 27 says(1, 2, 3, 4)
+f 159 183 1 <module>
+187 21 says(NameError("Error"), "error")

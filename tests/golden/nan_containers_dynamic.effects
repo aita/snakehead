@@ -17,7 +17,6 @@ $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Ze
 decorating_function (line 125): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 126 allocates a _lru_cache_wrapper object (its __init__ keeps self)
 [nan_containers_dynamic.py]
 Vec._make: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 9 runs a dynamic operation, which may do anything
-Vec.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 9 allocates a str
 _decorated_half: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 24 appends to a list, which can allocate
 _decorated_pair: noraise; may allocate: line 30 appends to a list, which can allocate
 dicts: may raise KeyError, IndexError, ValueError, TypeError; may allocate: line 35 allocates a dict

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # str() and repr() that give an object of a class below str, in functions whose types are inferred and into fields and lists with hints
 
 

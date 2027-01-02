@@ -80,45 +80,45 @@ f 413 438 80 of_module
 f 442 512 86 swapped
 515 98 def numbers():
 527 99 print(Kind.NONE == 0, Kind.HALF + Kind.SOME, Kind.TEXT, Kind.SOME is Kind.SOME, type(Kind.HALF).__name__)
-545 100 Late.COUNT += 1
-550 101 print(Late.COUNT, Late().COUNT)
-554 102 Late.COUNT = 2.5
-556 103 print(Late.COUNT)
-557 104 Late.COUNT = "done"
-560 105 print(Late.COUNT, Late().COUNT)
-f 516 564 98 numbers
-566 115 for t in (x for x in shapes):
-f 567 571 115 <genexpr>
-574 108 def items(shapes):
-582 109 for s in shapes:
-589 110 s.grow()
-593 111 for s in list(shapes):
-598 112 print(s.name, end=" ")
-606 113 for s in dict.fromkeys(["k"]):
-612 114 print(s)
-619 115 for t in (x for x in shapes):
-630 116 t.kind += 1
-631 117 print(t.kind)
-f 575 634 108 items
-637 0 
-647 7 NONE = 0
-649 8 SOME = 1
-651 9 HALF = 0.5
-653 10 TEXT = "text"
-655 14 COUNT = 0
-659 77 top, other = None, None
-663 120 chain(0)
-664 121 chain(1)
-665 122 chain(4)
-666 123 two_types(0)
-667 124 two_types(1)
-668 125 captured()
-669 126 of_module()
-670 127 swapped()
-671 128 numbers()
-673 129 items([Shape("1"), Round("2")])
-f 638 676 1 <module>
-680 0 
-g 822
-g 826
-g 841
+553 100 Late.COUNT += 1
+558 101 print(Late.COUNT, Late().COUNT)
+562 102 Late.COUNT = 2.5
+564 103 print(Late.COUNT)
+565 104 Late.COUNT = "done"
+568 105 print(Late.COUNT, Late().COUNT)
+f 516 572 98 numbers
+574 115 for t in (x for x in shapes):
+f 575 579 115 <genexpr>
+582 108 def items(shapes):
+590 109 for s in shapes:
+597 110 s.grow()
+601 111 for s in list(shapes):
+606 112 print(s.name, end=" ")
+614 113 for s in dict.fromkeys(["k"]):
+620 114 print(s)
+627 115 for t in (x for x in shapes):
+638 116 t.kind += 1
+639 117 print(t.kind)
+f 583 642 108 items
+645 0 
+655 7 NONE = 0
+657 8 SOME = 1
+659 9 HALF = 0.5
+661 10 TEXT = "text"
+663 14 COUNT = 0
+667 77 top, other = None, None
+671 120 chain(0)
+672 121 chain(1)
+673 122 chain(4)
+674 123 two_types(0)
+675 124 two_types(1)
+676 125 captured()
+677 126 of_module()
+678 127 swapped()
+679 128 numbers()
+681 129 items([Shape("1"), Round("2")])
+f 646 684 1 <module>
+688 0 
+g 830
+g 834
+g 849

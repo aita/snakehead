@@ -6,7 +6,7 @@
 // does not read like the Python.
 module;
 
-#include <variant>
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_hints_param_flow;
@@ -17,6 +17,108 @@ namespace snk::dynamic_hints_param_flow {
 
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::list, py::none, py::str;
+
+constexpr const char* snk_file_ = "dynamic_hints_param_flow.py";
+
+// L9: def __init__(self, v: T) -> None:
+SNK_SMALL void Cell::init_(double v)
+{
+    this->v = v;
+}
+
+// L12: def get(self) -> T:
+SNK_SMALL double Cell::get()
+{
+    return this->v;
+}
+
+// L15: def swap(self, v: T) -> T:
+SNK_SMALL double Cell::swap(double v)
+{
+    double old = this->v;
+    this->v = v;
+    return old;
+}
+
+// L9: def __init__(self, v: T) -> None:
+SNK_SMALL void snk_u_CellZd901::init_(Int v)
+{
+    this->v = py::stored<Int>(this, v);
+}
+
+// L12: def get(self) -> T:
+SNK_SMALL Int snk_u_CellZd901::get()
+{
+    return this->v;
+}
+
+// L15: def swap(self, v: T) -> T:
+SNK_SMALL Int snk_u_CellZd901::swap(Int v)
+{
+    Int old = this->v;
+    this->v = py::stored<Int>(this, v);
+    return old;
+}
+
+// L9: def __init__(self, v: T) -> None:
+SNK_SMALL void snk_u_CellZd902::init_(list<Int> v)
+{
+    this->v = py::stored<list<Int>>(this, v);
+}
+
+// L12: def get(self) -> T:
+SNK_SMALL list<Int> snk_u_CellZd902::get()
+{
+    return this->v;
+}
+
+// L15: def swap(self, v: T) -> T:
+SNK_SMALL list<Int> snk_u_CellZd902::swap(list<Int> v)
+{
+    list<Int> old = this->v;
+    this->v = py::stored<list<Int>>(this, v);
+    return old;
+}
+
+// L9: def __init__(self, v: T) -> None:
+SNK_SMALL void snk_u_CellZd903::init_(str v)
+{
+    this->v = py::stored<str>(this, v);
+}
+
+// L12: def get(self) -> T:
+SNK_SMALL str snk_u_CellZd903::get()
+{
+    return this->v;
+}
+
+// L15: def swap(self, v: T) -> T:
+SNK_SMALL str snk_u_CellZd903::swap(str v)
+{
+    str old = this->v;
+    this->v = py::stored<str>(this, v);
+    return old;
+}
+
+// L9: def __init__(self, v: T) -> None:
+SNK_SMALL void snk_u_CellZd904::init_(bool v)
+{
+    this->v = v;
+}
+
+// L12: def get(self) -> T:
+SNK_SMALL bool snk_u_CellZd904::get()
+{
+    return this->v;
+}
+
+// L15: def swap(self, v: T) -> T:
+SNK_SMALL bool snk_u_CellZd904::swap(bool v)
+{
+    bool old = this->v;
+    this->v = v;
+    return old;
+}
 
 // L22: def __init__(self, n: int) -> None:
 SNK_SMALL void Left::init_(Int n)
@@ -43,9 +145,125 @@ SNK_SMALL Int Right::rank(Right* other)
 }
 
 // L38: def rank(self, other):
-SNK_SMALL str Loose::rank(std::variant<Left*, Loose*, Right*> other)
+SNK_SMALL str Loose::rank(Loose* other)
 {
     return "loose";
+}
+
+// L43: def __init__(self, first: T) -> None:
+SNK_SMALL void Best::init_(Left* first)
+{
+    this->top = first;
+}
+
+// L46: def offer(self, x: T) -> Any:
+SNK_SMALL Int Best::offer(Left* x)
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            Left* const top_1 = this->top;
+            std::int64_t n_1 = 0;
+            if (!py::quick_int(x->n, n_1))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::quick_int(top_1->n, n_2))
+                break;
+            std::int64_t n_3 = 0;
+            if (!py::quick_sub(n_1, n_2, n_3))
+                break;
+            if (n_3 > 0) {
+                py::quick_store<Left*>(this, this->top, x);
+                return Int(n_3);
+            }
+            return Int(n_3);
+        }
+    }
+    static constexpr py::Function fn_{"offer", snk_file_, 46};
+    SNK_FRAME(Int);
+    SNK_ENTER();
+    const py::call_level level_;
+    Int r = x->rank(this->top);  SNK_ROOTS(this, x, r);
+    // L48: if r == "loose":
+    //          return r
+    bool tmp_1 = py::dyn::eq(py::box(r), py::box(str("loose")));  SNK_CHECK_GC(48);
+    if (tmp_1) {
+        return r;
+    }
+    if (r > 0) {
+        this->top = x;
+    }
+    return r;
+}
+
+// L43: def __init__(self, first: T) -> None:
+SNK_SMALL void snk_u_BestZd901::init_(Right* first)
+{
+    this->top = first;
+}
+
+// L46: def offer(self, x: T) -> Any:
+Int snk_u_BestZd901::offer(Right* x)
+{
+    SNK_DEF("offer", 46, Int);
+
+    const py::call_level level_;
+    Int r = x->rank(this->top);  SNK_ROOTS(this, x, r);
+    // L48: if r == "loose":
+    //          return r
+    bool tmp_1 = py::dyn::eq(py::box(r), py::box(str("loose")));  SNK_CHECK_GC(48);
+    if (tmp_1) {
+        return r;
+    }
+    if (r > 0) {
+        this->top = x;
+    }
+    return r;
+}
+
+// L43: def __init__(self, first: T) -> None:
+SNK_SMALL void snk_u_BestZd902::init_(Loose* first)
+{
+    this->top = first;
+}
+
+// L46: def offer(self, x: T) -> Any:
+SNK_SMALL str snk_u_BestZd902::offer(Loose* x)
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            Loose* const top_1 = this->top;
+            const bool is_1 = str("loose") == "loose";
+            if (is_1) {
+                return str("loose");
+            }
+            bool is_2 = false;
+            if (!py::dyn::quick_gt(py::box(str("loose")), py::box(Int(0)), is_2))
+                break;
+            if (is_2) {
+                py::quick_store<Loose*>(this, this->top, x);
+                return str("loose");
+            }
+            return str("loose");
+        }
+    }
+    static constexpr py::Function fn_{"offer", snk_file_, 46};
+    SNK_FRAME(str);
+    SNK_ENTER();
+    const py::call_level level_;
+    str r = x->rank(this->top);
+    if (r == "loose") {
+        return r;
+    }
+            SNK_ROOTS(this, x, r);
+    // L50: if r > 0:
+    //          self.top = x
+    bool tmp_1 = py::dyn::gt(py::box(r), py::box(Int(0)));  SNK_CHECK_GC(50);
+    if (tmp_1) {
+        this->top = x;
+    }
+    return r;
 }
 
 // L59: def fill(n: int) -> None:
@@ -59,7 +277,7 @@ SNK_SMALL void fill(Int n)
 // L64: def is_nothing(x: Left | None) -> bool:
 SNK_SMALL bool is_nothing(Left* x)
 {
-    return x == none;
+    return py::same_object(static_cast<Left*>(nullptr), x);
 }
 
 // L68: def is_later(x: Left | None) -> bool:
@@ -73,19 +291,18 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    const py::call_level level_;
-    dynamic_hints_param_flow::NOTHING = py::stored_global<Left*>(nullptr);
+    dynamic_hints_param_flow::NOTHING = nullptr;
     dynamic_hints_param_flow::LATER = py::stored_global<Left*>(nullptr);
 
-    dynamic_hints_param_flow::a = py::stored_global<Cell<double>*>(
-            py::init(py::make<Cell<double>>(), 1.5));
-    dynamic_hints_param_flow::b = py::stored_global<Cell<Int>*>(py::init(py::make<Cell<Int>>(), 7));
-    dynamic_hints_param_flow::c = py::stored_global<Cell<list<Int>>*>(
-            py::init(py::make<Cell<list<Int>>>(), list<Int>{1, 2}));
-    dynamic_hints_param_flow::d = py::stored_global<Cell<str>*>(
-            py::init(py::make<Cell<str>>(), "x"));
-    dynamic_hints_param_flow::e = py::stored_global<Cell<bool>*>(
-            py::init(py::make<Cell<bool>>(), true));
+    dynamic_hints_param_flow::a = py::stored_global<Cell*>(py::init(py::make<Cell>(), 1.5));
+    dynamic_hints_param_flow::b = py::stored_global<snk_u_CellZd901*>(
+            py::init(py::make<snk_u_CellZd901>(), 7));
+    dynamic_hints_param_flow::c = py::stored_global<snk_u_CellZd902*>(
+            py::init(py::make<snk_u_CellZd902>(), list<Int>{1, 2}));
+    dynamic_hints_param_flow::d = py::stored_global<snk_u_CellZd903*>(
+            py::init(py::make<snk_u_CellZd903>(), "x"));
+    dynamic_hints_param_flow::e = py::stored_global<snk_u_CellZd904*>(
+            py::init(py::make<snk_u_CellZd904>(), true));
     // L77: print(
     //          a.swap(2.5),
     //          a.get(),
@@ -104,13 +321,12 @@ void snk_h_top()
             SNK_GC_WITH(swap_2, snk_u_1, swap_3, snk_u_2);
     bool swap_4 = dynamic_hints_param_flow::e->swap(false);
             SNK_ROOTS(swap_2, snk_u_1, snk_u_2, (list<Int>) snk_u_3, (list<Int>) swap_5,
-                    (Any) held94, (Int) held95, (Any) held96, (Any) held97, (Any) held98,
-                    (str) held99, (Any) held100);
+                    (Int) offer_1, (Int) snk_u_4, (Int) offer_2, (Int) offer_3, (Int) offer_4,
+                    (str) snk_u_5, (str) offer_5);
     py::print(swap_1, snk_u, swap_2 + 1, snk_u_1, snk_u_2, swap_4,
             dynamic_hints_param_flow::e->get());  SNK_DROP(snk_u_2); SNK_CHECK_GC(77);
     dynamic_hints_param_flow::got = py::stored_global<list<Int>>(
             dynamic_hints_param_flow::c->get());
-    py::dyn::own_list(dynamic_hints_param_flow::got);  SNK_CHECK_GC(87);
     dynamic_hints_param_flow::got.append(3);
     // L88: print(c.get(), c.swap([9]), c.get())
     list<Int> snk_u_3 = dynamic_hints_param_flow::c->get();  SNK_KEEP(snk_u_3);
@@ -118,12 +334,12 @@ void snk_h_top()
     py::print(snk_u_3, swap_5, dynamic_hints_param_flow::c->get());
             SNK_DROP(snk_u_3, swap_5); SNK_CHECK_GC(88);
 
-    dynamic_hints_param_flow::p = py::stored_global<Best<Left*>*>(
-            py::init(py::make<Best<Left*>>(), py::init(py::make<Left>(), 3)));
-    dynamic_hints_param_flow::q = py::stored_global<Best<Right*>*>(
-            py::init(py::make<Best<Right*>>(), py::init(py::make<Right>(), "abc")));
-    dynamic_hints_param_flow::r = py::stored_global<Best<Loose*>*>(
-            py::init(py::make<Best<Loose*>>(), py::make<Loose>()));
+    dynamic_hints_param_flow::p = py::stored_global<Best*>(
+            py::init(py::make<Best>(), py::init(py::make<Left>(), 3)));
+    dynamic_hints_param_flow::q = py::stored_global<snk_u_BestZd901*>(
+            py::init(py::make<snk_u_BestZd901>(), py::init(py::make<Right>(), "abc")));
+    dynamic_hints_param_flow::r = py::stored_global<snk_u_BestZd902*>(
+            py::init(py::make<snk_u_BestZd902>(), py::make<Loose>()));
     // L93: print(
     //          p.offer(Left(5)),
     //          p.top.n,
@@ -133,20 +349,26 @@ void snk_h_top()
     //          q.top.s,
     //          r.offer(Loose()),
     //      )
-    Any held94 = dynamic_hints_param_flow::p->offer(py::init(py::make<Left>(), 5));
-            SNK_KEEP(held94); SNK_CHECK(94);
-    Int held95 = dynamic_hints_param_flow::p->top->n;  SNK_KEEP(held95);
-    Any held96 = dynamic_hints_param_flow::p->offer(py::init(py::make<Left>(), 1));
-            SNK_KEEP(held96); SNK_CHECK(96);
-    Any held97 = dynamic_hints_param_flow::q->offer(py::init(py::make<Right>(), "z"));
-            SNK_KEEP(held97); SNK_CHECK(97);
-    Any held98 = dynamic_hints_param_flow::q->offer(py::init(py::make<Right>(), "long"));
-            SNK_KEEP(held98); SNK_CHECK(98);
-    str held99 = dynamic_hints_param_flow::q->top->s;  SNK_KEEP(held99);
-    Any held100 = dynamic_hints_param_flow::r->offer(py::make<Loose>());
-            SNK_KEEP(held100); SNK_CHECK(100);
-    py::print_in_turn(held94, held95, held96, held97, held98, held99, held100);
-            SNK_DROP(held100, held94, held96, held97, held98, held99); SNK_CHECK_GC(93);
+    Int offer_1 = dynamic_hints_param_flow::p->offer(py::init(py::make<Left>(), 5));
+            SNK_KEEP(offer_1); SNK_CHECK(94);
+    Int snk_u_4 =
+            dynamic_hints_param_flow::p->top->n;  SNK_KEEP(snk_u_4);
+    Int offer_2 = dynamic_hints_param_flow::p->offer(py::init(py::make<Left>(), 1));
+            SNK_KEEP(offer_2); SNK_CHECK(96);
+    Int offer_3 = dynamic_hints_param_flow::q->offer(py::init(py::make<Right>(), "z"));
+            SNK_KEEP(offer_3); SNK_CHECK(97);
+    Int offer_4 = dynamic_hints_param_flow::q->offer(py::init(py::make<Right>(), "long"));
+            SNK_KEEP(offer_4); SNK_CHECK(98);
+    str snk_u_5 =
+            dynamic_hints_param_flow::q->top->s;  SNK_KEEP(snk_u_5);
+    str offer_5 = dynamic_hints_param_flow::r->offer(py::make<Loose>());
+            SNK_KEEP(offer_5); SNK_CHECK(100);
+    py::print(
+            py::line_arg(offer_1), snk_u_4,
+            py::line_arg(offer_2),
+            py::line_arg(offer_3),
+            py::line_arg(offer_4), snk_u_5,
+            py::line_arg(offer_5));  SNK_DROP(offer_5, snk_u_5); SNK_CHECK_GC(93);
 
     dynamic_hints_param_flow::one = py::stored_global<Left*>(py::init(py::make<Left>(), 1));
     py::print(dynamic_hints_param_flow::is_nothing(dynamic_hints_param_flow::one),
@@ -190,6 +412,60 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
+void Cell::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->v);
+}
+
+const py::GcType Cell::gc_type{sizeof(Cell), nullptr, nullptr, false, 0, &Cell::descriptor};
+const py::Descriptor Cell::descriptor{"Cell", nullptr, &Cell::gc_type, "__main__",
+        py::type_id("__main__", "Cell"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Cell>};
+
+void snk_u_CellZd901::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->v);
+}
+
+const py::GcType snk_u_CellZd901::gc_type{sizeof(snk_u_CellZd901),
+        &py::trace_object<snk_u_CellZd901>, nullptr, false, 0, &snk_u_CellZd901::descriptor};
+const py::Descriptor snk_u_CellZd901::descriptor{"Cell", nullptr, &snk_u_CellZd901::gc_type,
+        "__main__", py::type_id("__main__", "Cell$901"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<snk_u_CellZd901>};
+
+void snk_u_CellZd902::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->v);
+}
+
+const py::GcType snk_u_CellZd902::gc_type{sizeof(snk_u_CellZd902),
+        &py::trace_object<snk_u_CellZd902>, nullptr, false, 0, &snk_u_CellZd902::descriptor};
+const py::Descriptor snk_u_CellZd902::descriptor{"Cell", nullptr, &snk_u_CellZd902::gc_type,
+        "__main__", py::type_id("__main__", "Cell$902"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<snk_u_CellZd902>};
+
+void snk_u_CellZd903::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->v);
+}
+
+const py::GcType snk_u_CellZd903::gc_type{sizeof(snk_u_CellZd903),
+        &py::trace_object<snk_u_CellZd903>, nullptr, false, 0, &snk_u_CellZd903::descriptor};
+const py::Descriptor snk_u_CellZd903::descriptor{"Cell", nullptr, &snk_u_CellZd903::gc_type,
+        "__main__", py::type_id("__main__", "Cell$903"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<snk_u_CellZd903>};
+
+void snk_u_CellZd904::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->v);
+}
+
+const py::GcType snk_u_CellZd904::gc_type{sizeof(snk_u_CellZd904), nullptr, nullptr, false, 0,
+        &snk_u_CellZd904::descriptor};
+const py::Descriptor snk_u_CellZd904::descriptor{"Cell", nullptr, &snk_u_CellZd904::gc_type,
+        "__main__", py::type_id("__main__", "Cell$904"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<snk_u_CellZd904>};
+
 void Left::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
@@ -210,6 +486,205 @@ const py::GcType Loose::gc_type{sizeof(Loose), nullptr, nullptr, false, 0, &Loos
 const py::Descriptor Loose::descriptor{"Loose", nullptr, &Loose::gc_type, "__main__",
         py::type_id("__main__", "Loose"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Loose>};
+
+void Best::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->top);
+}
+
+SNK_CLASS_TABLES(Best, "Best", "__main__");
+
+void snk_u_BestZd901::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->top);
+}
+
+const py::GcType snk_u_BestZd901::gc_type{sizeof(snk_u_BestZd901),
+        &py::trace_object<snk_u_BestZd901>, nullptr, false, 0, &snk_u_BestZd901::descriptor};
+const py::Descriptor snk_u_BestZd901::descriptor{"Best", nullptr, &snk_u_BestZd901::gc_type,
+        "__main__", py::type_id("__main__", "Best$901"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<snk_u_BestZd901>};
+
+void snk_u_BestZd902::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->top);
+}
+
+const py::GcType snk_u_BestZd902::gc_type{sizeof(snk_u_BestZd902),
+        &py::trace_object<snk_u_BestZd902>, nullptr, false, 0, &snk_u_BestZd902::descriptor};
+const py::Descriptor snk_u_BestZd902::descriptor{"Best", nullptr, &snk_u_BestZd902::gc_type,
+        "__main__", py::type_id("__main__", "Best$902"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<snk_u_BestZd902>};
+// the names of class Cell for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Cell_fields_[] = {
+    {"v", [](Object* o) -> Any { return py::box(static_cast<Cell*>(o)->v); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_float(v); if (py::raised()) return;
+        static_cast<Cell*>(o)->v = x; }, true},
+};
+static const py::dyn::Param snk_dyn_Cell_params0_[] = {{"v", 0, false}};
+static const py::dyn::Param snk_dyn_Cell_params2_[] = {{"v", 0, false}};
+static const py::dyn::Method snk_dyn_Cell_methods_[] = {
+    {"__init__", snk_dyn_Cell_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_float(a[0]); if (py::raised()) return Any();
+        static_cast<Cell*>(o)->init_(a0_); return Any(); }},
+    {"get", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Cell*>(o)->get()); }},
+    {"swap", snk_dyn_Cell_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_float(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Cell*>(o)->swap(a0_)); }},
+};
+static const py::dyn::Param snk_dyn_Cell_init_[] = {{"v", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Cell_{&Cell::descriptor, snk_dyn_Cell_fields_, 1,
+        snk_dyn_Cell_methods_, 3, nullptr, 0, nullptr, snk_dyn_Cell_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_float(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Cell>(), a0_))); },
+        "Cell.__init__", 0, nullptr, 0, &py::dyn::clone_object<Cell>};
+static const bool snk_dyn_Cell_registered_ = py::dyn::register_class(&snk_dyn_Cell_);
+// the names of class Cell$901 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_snk_u_CellZd901_fields_[] = {
+    {"v", [](Object* o) -> Any { return py::box(static_cast<snk_u_CellZd901*>(o)->v); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<snk_u_CellZd901*>(o)->v = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_snk_u_CellZd901_params0_[] = {{"v", 0, false}};
+static const py::dyn::Param snk_dyn_snk_u_CellZd901_params2_[] = {{"v", 0, false}};
+static const py::dyn::Method snk_dyn_snk_u_CellZd901_methods_[] = {
+    {"__init__", snk_dyn_snk_u_CellZd901_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<snk_u_CellZd901*>(o)->init_(a0_); return Any(); }},
+    {"get", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<snk_u_CellZd901*>(o)->get()); }},
+    {"swap", snk_dyn_snk_u_CellZd901_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<snk_u_CellZd901*>(o)->swap(a0_)); }},
+};
+static const py::dyn::Param snk_dyn_snk_u_CellZd901_init_[] = {{"v", 0, false}};
+static const py::dyn::ClassTable snk_dyn_snk_u_CellZd901_{&snk_u_CellZd901::descriptor,
+        snk_dyn_snk_u_CellZd901_fields_, 1, snk_dyn_snk_u_CellZd901_methods_, 3, nullptr, 0,
+        nullptr, snk_dyn_snk_u_CellZd901_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<snk_u_CellZd901>(), a0_))); }, "Cell.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<snk_u_CellZd901>};
+static const bool snk_dyn_snk_u_CellZd901_registered_ =
+        py::dyn::register_class(&snk_dyn_snk_u_CellZd901_);
+// the names of class Cell$902 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_snk_u_CellZd902_fields_[] = {
+    {"v",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<snk_u_CellZd902*>(o)->v,
+        "list[int]"); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return; static_cast<snk_u_CellZd902*>(o)->v = py::stored<list<Int>>(o, x);
+        }, false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<snk_u_CellZd902*>(o)->v, set, fill);
+        }},
+};
+static const py::dyn::Param snk_dyn_snk_u_CellZd902_params0_[] = {{"v", 0, false}};
+static const py::dyn::Param snk_dyn_snk_u_CellZd902_params2_[] = {{"v", 0, false}};
+static const py::dyn::Method snk_dyn_snk_u_CellZd902_methods_[] = {
+    {"__init__", snk_dyn_snk_u_CellZd902_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return Any(); static_cast<snk_u_CellZd902*>(o)->init_(a0_); return Any();
+        }},
+    {"get", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::box_list(static_cast<snk_u_CellZd902*>(o)->get(), "list[int]"); }},
+    {"swap", snk_dyn_snk_u_CellZd902_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return Any();
+        return py::dyn::box_list(static_cast<snk_u_CellZd902*>(o)->swap(a0_), "list[int]"); }},
+};
+static const py::dyn::Param snk_dyn_snk_u_CellZd902_init_[] = {{"v", 0, false}};
+static const py::dyn::ClassTable snk_dyn_snk_u_CellZd902_{&snk_u_CellZd902::descriptor,
+        snk_dyn_snk_u_CellZd902_fields_, 1, snk_dyn_snk_u_CellZd902_methods_, 3, nullptr, 0,
+        nullptr, snk_dyn_snk_u_CellZd902_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<snk_u_CellZd902>(), a0_))); }, "Cell.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<snk_u_CellZd902>};
+static const bool snk_dyn_snk_u_CellZd902_registered_ =
+        py::dyn::register_class(&snk_dyn_snk_u_CellZd902_);
+// the names of class Cell$903 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_snk_u_CellZd903_fields_[] = {
+    {"v", [](Object* o) -> Any { return py::box(static_cast<snk_u_CellZd903*>(o)->v); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<snk_u_CellZd903*>(o)->v = py::stored<str>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_snk_u_CellZd903_params0_[] = {{"v", 0, false}};
+static const py::dyn::Param snk_dyn_snk_u_CellZd903_params2_[] = {{"v", 0, false}};
+static const py::dyn::Method snk_dyn_snk_u_CellZd903_methods_[] = {
+    {"__init__", snk_dyn_snk_u_CellZd903_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<snk_u_CellZd903*>(o)->init_(a0_); return Any(); }},
+    {"get", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<snk_u_CellZd903*>(o)->get()); }},
+    {"swap", snk_dyn_snk_u_CellZd903_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<snk_u_CellZd903*>(o)->swap(a0_)); }},
+};
+static const py::dyn::Param snk_dyn_snk_u_CellZd903_init_[] = {{"v", 0, false}};
+static const py::dyn::ClassTable snk_dyn_snk_u_CellZd903_{&snk_u_CellZd903::descriptor,
+        snk_dyn_snk_u_CellZd903_fields_, 1, snk_dyn_snk_u_CellZd903_methods_, 3, nullptr, 0,
+        nullptr, snk_dyn_snk_u_CellZd903_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<snk_u_CellZd903>(), a0_))); }, "Cell.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<snk_u_CellZd903>};
+static const bool snk_dyn_snk_u_CellZd903_registered_ =
+        py::dyn::register_class(&snk_dyn_snk_u_CellZd903_);
+// the names of class Cell$904 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_snk_u_CellZd904_fields_[] = {
+    {"v", [](Object* o) -> Any { return py::box(static_cast<snk_u_CellZd904*>(o)->v); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<snk_u_CellZd904*>(o)->v = x; }, true},
+};
+static const py::dyn::Param snk_dyn_snk_u_CellZd904_params0_[] = {{"v", 0, false}};
+static const py::dyn::Param snk_dyn_snk_u_CellZd904_params2_[] = {{"v", 0, false}};
+static const py::dyn::Method snk_dyn_snk_u_CellZd904_methods_[] = {
+    {"__init__", snk_dyn_snk_u_CellZd904_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bool(a[0]); if (py::raised()) return Any();
+        static_cast<snk_u_CellZd904*>(o)->init_(a0_); return Any(); }},
+    {"get", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<snk_u_CellZd904*>(o)->get()); }},
+    {"swap", snk_dyn_snk_u_CellZd904_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bool(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<snk_u_CellZd904*>(o)->swap(a0_)); }},
+};
+static const py::dyn::Param snk_dyn_snk_u_CellZd904_init_[] = {{"v", 0, false}};
+static const py::dyn::ClassTable snk_dyn_snk_u_CellZd904_{&snk_u_CellZd904::descriptor,
+        snk_dyn_snk_u_CellZd904_fields_, 1, snk_dyn_snk_u_CellZd904_methods_, 3, nullptr, 0,
+        nullptr, snk_dyn_snk_u_CellZd904_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_bool(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<snk_u_CellZd904>(), a0_))); }, "Cell.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<snk_u_CellZd904>};
+static const bool snk_dyn_snk_u_CellZd904_registered_ =
+        py::dyn::register_class(&snk_dyn_snk_u_CellZd904_);
 // the names of class Left for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Left_fields_[] = {
     {"n", [](Object* o) -> Any { return py::box(static_cast<Left*>(o)->n); },
@@ -267,8 +742,7 @@ static const py::dyn::Param snk_dyn_Loose_params0_[] = {{"other", 0, false}};
 static const py::dyn::Method snk_dyn_Loose_methods_[] = {
     {"rank", snk_dyn_Loose_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_union<std::variant<Left*, Loose*, Right*>>(a[0],
-        "Left | Loose | Right"); if (py::raised()) return Any();
+         const auto a0_ = py::dyn::to_object<Loose>(a[0], false); if (py::raised()) return Any();
         return py::box(static_cast<Loose*>(o)->rank(a0_)); }},
 };
 static const py::dyn::ClassTable snk_dyn_Loose_{&Loose::descriptor, nullptr, 0,
@@ -277,5 +751,93 @@ static const py::dyn::ClassTable snk_dyn_Loose_{&Loose::descriptor, nullptr, 0,
          return py::box(static_cast<const Object*>(py::make<Loose>())); }, "Loose", 0, nullptr, 0,
         &py::dyn::clone_object<Loose>};
 static const bool snk_dyn_Loose_registered_ = py::dyn::register_class(&snk_dyn_Loose_);
+// the names of class Best for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Best_fields_[] = {
+    {"top", [](Object* o) -> Any { return py::box(static_cast<Left*>(static_cast<Best*>(o)->top));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Left>(v, false);
+        if (py::raised()) return; static_cast<Best*>(o)->top = x; }},
+};
+static const py::dyn::Param snk_dyn_Best_params0_[] = {{"first", 0, false}};
+static const py::dyn::Param snk_dyn_Best_params1_[] = {{"x", 0, false}};
+static const py::dyn::Method snk_dyn_Best_methods_[] = {
+    {"__init__", snk_dyn_Best_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Left>(a[0], false); if (py::raised()) return Any();
+        static_cast<Best*>(o)->init_(a0_); return Any(); }},
+    {"offer", snk_dyn_Best_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Left>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<Best*>(o)->offer(a0_)); }},
+};
+static const py::dyn::Param snk_dyn_Best_init_[] = {{"first", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Best_{&Best::descriptor, snk_dyn_Best_fields_, 1,
+        snk_dyn_Best_methods_, 2, nullptr, 0, nullptr, snk_dyn_Best_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Left>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Best>(), a0_))); },
+        "Best.__init__", 0, nullptr, 0, &py::dyn::clone_object<Best>};
+static const bool snk_dyn_Best_registered_ = py::dyn::register_class(&snk_dyn_Best_);
+// the names of class Best$901 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_snk_u_BestZd901_fields_[] = {
+    {"top",
+        [](Object* o) -> Any { return py::box(
+        static_cast<Right*>(static_cast<snk_u_BestZd901*>(o)->top)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Right>(v, false);
+        if (py::raised()) return; static_cast<snk_u_BestZd901*>(o)->top = x; }},
+};
+static const py::dyn::Param snk_dyn_snk_u_BestZd901_params0_[] = {{"first", 0, false}};
+static const py::dyn::Param snk_dyn_snk_u_BestZd901_params1_[] = {{"x", 0, false}};
+static const py::dyn::Method snk_dyn_snk_u_BestZd901_methods_[] = {
+    {"__init__", snk_dyn_snk_u_BestZd901_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Right>(a[0], false); if (py::raised()) return Any();
+        static_cast<snk_u_BestZd901*>(o)->init_(a0_); return Any(); }},
+    {"offer", snk_dyn_snk_u_BestZd901_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Right>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<snk_u_BestZd901*>(o)->offer(a0_)); }},
+};
+static const py::dyn::Param snk_dyn_snk_u_BestZd901_init_[] = {{"first", 0, false}};
+static const py::dyn::ClassTable snk_dyn_snk_u_BestZd901_{&snk_u_BestZd901::descriptor,
+        snk_dyn_snk_u_BestZd901_fields_, 1, snk_dyn_snk_u_BestZd901_methods_, 2, nullptr, 0,
+        nullptr, snk_dyn_snk_u_BestZd901_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Right>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<snk_u_BestZd901>(), a0_))); }, "Best.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<snk_u_BestZd901>};
+static const bool snk_dyn_snk_u_BestZd901_registered_ =
+        py::dyn::register_class(&snk_dyn_snk_u_BestZd901_);
+// the names of class Best$902 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_snk_u_BestZd902_fields_[] = {
+    {"top",
+        [](Object* o) -> Any { return py::box(
+        static_cast<Loose*>(static_cast<snk_u_BestZd902*>(o)->top)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Loose>(v, false);
+        if (py::raised()) return; static_cast<snk_u_BestZd902*>(o)->top = x; }},
+};
+static const py::dyn::Param snk_dyn_snk_u_BestZd902_params0_[] = {{"first", 0, false}};
+static const py::dyn::Param snk_dyn_snk_u_BestZd902_params1_[] = {{"x", 0, false}};
+static const py::dyn::Method snk_dyn_snk_u_BestZd902_methods_[] = {
+    {"__init__", snk_dyn_snk_u_BestZd902_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Loose>(a[0], false); if (py::raised()) return Any();
+        static_cast<snk_u_BestZd902*>(o)->init_(a0_); return Any(); }},
+    {"offer", snk_dyn_snk_u_BestZd902_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Loose>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<snk_u_BestZd902*>(o)->offer(a0_)); }},
+};
+static const py::dyn::Param snk_dyn_snk_u_BestZd902_init_[] = {{"first", 0, false}};
+static const py::dyn::ClassTable snk_dyn_snk_u_BestZd902_{&snk_u_BestZd902::descriptor,
+        snk_dyn_snk_u_BestZd902_fields_, 1, snk_dyn_snk_u_BestZd902_methods_, 2, nullptr, 0,
+        nullptr, snk_dyn_snk_u_BestZd902_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Loose>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<snk_u_BestZd902>(), a0_))); }, "Best.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<snk_u_BestZd902>};
+static const bool snk_dyn_snk_u_BestZd902_registered_ =
+        py::dyn::register_class(&snk_dyn_snk_u_BestZd902_);
 
 }  // namespace snk::dynamic_hints_param_flow

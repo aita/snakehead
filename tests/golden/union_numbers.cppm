@@ -89,8 +89,9 @@ struct Vec : Object {
 // L15: def scale(self, k: int | float) -> "Vec":
 template <> inline Vec* Vec::scale<Int>(Int k)
 {
-    SNK_DEF("scale", 15, Vec*);  SNK_ROOTS(this, k, (Any) tmp_1);
+    SNK_DEF("scale", 15, Vec*);
 
+    const py::call_level level_;  SNK_ROOTS(this, k, (Any) tmp_1);
     // L16: return Vec(self.x * k, k * self.y)
     Any tmp_1 = py::dyn::mul(this->x, py::box(k));  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
     Any tmp_2 = py::dyn::mul(py::box(k), this->y);  SNK_DROP(k); SNK_CHECK(16); SNK_GC_WITH(tmp_2);
@@ -99,8 +100,9 @@ template <> inline Vec* Vec::scale<Int>(Int k)
 // L15: def scale(self, k: int | float) -> "Vec":
 template <> inline Vec* Vec::scale<double>(double k)
 {
-    SNK_DEF("scale", 15, Vec*);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("scale", 15, Vec*);
 
+    const py::call_level level_;  SNK_ROOTS(this, (Any) tmp_1);
     // L16: return Vec(self.x * k, k * self.y)
     Any tmp_1 = py::dyn::mul(this->x, py::box(k));  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
     Any tmp_2 = py::dyn::mul(py::box(k), this->y);  SNK_CHECK(16); SNK_GC_WITH(tmp_2);

@@ -22,24 +22,24 @@ using py::Any, py::Int, py::Object, py::TypeError, py::dict, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_default_factories.py";
 
 // (the __init__ @dataclass generates)
-void T::init_(Any a, Any b, Any c, Any d, Any e, Any f)
+void T::init_(Int a, Any b, Any c, Any d, str e, Any f)
 {
-    this->a = py::stored<Any>(this, a);
+    this->a = py::stored<Int>(this, a);
     this->b = py::stored<Any>(this, b);
     this->c = py::stored<Any>(this, c);
     this->d = py::stored<Any>(this, d);
-    this->e = py::stored<Any>(this, e);
+    this->e = py::stored<str>(this, e);
     this->f = py::stored<Any>(this, f);
 }
 
 // (the __init__ @dataclass generates)
-void U::init_(Any a, Any b, Any c, Any d, Any e, Any f, Any g)
+void U::init_(Int a, Any b, Any c, Any d, str e, Any f, Any g)
 {
-    this->a = py::stored<Any>(this, a);
+    this->a = py::stored<Int>(this, a);
     this->b = py::stored<Any>(this, b);
     this->c = py::stored<Any>(this, c);
     this->d = py::stored<Any>(this, d);
-    this->e = py::stored<Any>(this, e);
+    this->e = py::stored<str>(this, e);
     this->f = py::stored<Any>(this, f);
     this->g = py::stored<Any>(this, g);
 }
@@ -111,13 +111,13 @@ void snk_h_top()
                     (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) snk_u_1, (Any) tmp_5, (Any) tmp_6,
                     (Any) tmp_7, (std::pair<Any, Any>) values_1, (Any) tmp_8, (Any) snk_u_2,
                     (Any) tmp_9, (Any) object15_29, (Any) snk_u_3, (Any) tmp_10, (Any) held16,
-                    (Any) held16_2, (Any) held16_3, (Any) held16_4, (Any) a, (Any) b,
-                    (Any) _snk_factory_T_c_1, (Any) _snk_factory_T_d_1, (Any) e_1, (Any) tmp_11,
-                    (Any) held17, (Any) a_1, (Any) e_2, (Any) b_1, (Any) _snk_factory_T_c_2,
-                    (Any) _snk_factory_T_d_2, (Any) tmp_12, (Any) held17_2, (list<Any>) comp,
-                    (Any) t, (Any) tmp_13, (py::dyn::Loop) loop_1, (Any) held17_3, (Any) snk_u_4,
-                    (Any) tmp_15, (Any) held17_4, (Any) tmp_18, (Any) held22, (Any) make_2,
-                    (Any) held22_2, (Any) make_3, (Any) held22_3, (Any) snk_u_5, (Any) tmp_19);
+                    (Any) held16_2, (Any) held16_3, (Any) held16_4, (Any) b,
+                    (Any) _snk_factory_T_c_1, (Any) _snk_factory_T_d_1, (Any) tmp_11, (Any) held17,
+                    (Any) b_1, (Any) _snk_factory_T_c_2, (Any) _snk_factory_T_d_2, (Any) tmp_12,
+                    (Any) held17_2, (list<Any>) comp, (Any) t, (Any) tmp_13, (py::dyn::Loop) loop_1,
+                    (Any) held17_3, (Any) snk_u_4, (Any) tmp_15, (Any) held17_4, (Any) tmp_18,
+                    (Any) held22, (Any) make_2, (Any) held22_2, (Any) make_3, (Any) held22_3,
+                    (Any) snk_u_5, (Any) tmp_19);
     ::snk::_dyn_collections::snk_h_init();
     dynamic_default_factories::x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_default_factories::y = py::stored_global<Any>(py::dyn::unbound());
@@ -176,19 +176,15 @@ void snk_h_top()
     py::print_in_turn(held16, held16_2, held16_3, held16_4);  SNK_CHECK_GC(16);
     // L17: print(T(*[5, "B"]), T(*(6,), e="E"), [t.a for t in map(T, [1, 2])], T(**{"a": 2, "c":
     //         0}))
-    Any a = py::box(Int(5));  SNK_KEEP(a); SNK_GC();
     Any b = py::box(str("B"));  SNK_KEEP(b); SNK_GC();
     Any _snk_factory_T_c_1 = dynamic_default_factories::_snk_factory_T_c();
             SNK_KEEP(_snk_factory_T_c_1); SNK_CHECK(17);
     Any _snk_factory_T_d_1 = dynamic_default_factories::_snk_factory_T_d();
             SNK_KEEP(_snk_factory_T_d_1); SNK_CHECK(17);
-    Any e_1 = py::box(str("e"));  SNK_KEEP(e_1); SNK_GC();
     Any tmp_11 = py::dyn::empty_dict();  SNK_KEEP(tmp_11); SNK_CHECK(17); SNK_KEEP(t_obj);
     Any held17 =
-            py::box(py::init(t_obj.make(), a, b, _snk_factory_T_c_1, _snk_factory_T_d_1, e_1,
+            py::box(py::init(t_obj.make(), 5, b, _snk_factory_T_c_1, _snk_factory_T_d_1, "e",
             tmp_11));  SNK_KEEP(held17); SNK_GC();
-    Any a_1 = py::box(Int(6));  SNK_KEEP(a_1); SNK_GC();
-    Any e_2 = py::box(str("E"));  SNK_KEEP(e_2); SNK_GC();
     Any b_1 = py::box(list<Any>::to_fill());  SNK_KEEP(b_1); SNK_GC();
     Any _snk_factory_T_c_2 = dynamic_default_factories::_snk_factory_T_c();
             SNK_KEEP(_snk_factory_T_c_2); SNK_CHECK(17);
@@ -196,7 +192,7 @@ void snk_h_top()
             SNK_KEEP(_snk_factory_T_d_2); SNK_CHECK(17);
     Any tmp_12 = py::dyn::empty_dict();  SNK_KEEP(tmp_12); SNK_CHECK(17); SNK_KEEP(t_obj_1);
     Any held17_2 =
-            py::box(py::init(t_obj_1.make(), a_1, b_1, _snk_factory_T_c_2, _snk_factory_T_d_2, e_2,
+            py::box(py::init(t_obj_1.make(), 6, b_1, _snk_factory_T_c_2, _snk_factory_T_d_2, "E",
             tmp_12));  SNK_KEEP(held17_2); SNK_GC();
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any t;  SNK_KEEP(t);
@@ -205,8 +201,8 @@ void snk_h_top()
             SNK_KEEP(tmp_13); SNK_CHECK_GC(17);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_13);  SNK_KEEP(loop_1); SNK_CHECK_GC(17);
     while (loop_1.next(t)) {  SNK_KEEP(t); SNK_GC_POLL(17);
-        Any tmp_14 = py::dyn::is_a<T>(t) ? py::dyn::as_a<T>(t)->a : py::dyn::getattr(site_a_1, t);
-                SNK_CHECK(17);
+        Any tmp_14 = py::dyn::is_a<T>(t) ? py::box(py::dyn::as_a<T>(t)->a)
+                : py::dyn::getattr(site_a_1, t);  SNK_CHECK(17);
         comp.append(tmp_14);  SNK_CHECK(17);
     }
             SNK_KEEP(t); SNK_CHECK_GC(17);
@@ -216,11 +212,10 @@ void snk_h_top()
     Any tmp_16 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(Int(2)), py::box(str("c")), py::box(Int(0))});
             SNK_DROP(_snk_factory_T_c_1, _snk_factory_T_c_2, _snk_factory_T_d_1);
-            SNK_DROP(_snk_factory_T_d_2, a_1, b_1, e_1, e_2, loop_1, comp, held16_3);
-            SNK_DROP(held16_4, held16, held16_2, object15_29, t, snk_u, snk_u_1, snk_u_2);
-            SNK_DROP(snk_u_3, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_2, tmp_3);
-            SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, values_1); SNK_CHECK(17);
-            SNK_GC_WITH(tmp_16);
+            SNK_DROP(_snk_factory_T_d_2, b_1, loop_1, comp, held16_3, held16_4, held16, held16_2);
+            SNK_DROP(object15_29, t, snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_1, tmp_10);
+            SNK_DROP(tmp_11, tmp_12, tmp_13, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
+            SNK_DROP(tmp_7, tmp_8, tmp_9, values_1); SNK_CHECK(17); SNK_GC_WITH(tmp_16);
     Any tmp_17 = py::dyn::keywords_of(tmp_16);  SNK_CHECK(17);
     Any held17_4 = py::dyn::call_spread(snk_u_4, tmp_15, tmp_17);
             SNK_KEEP(held17_4); SNK_DROP(snk_u_4, tmp_15); SNK_CHECK(17);
@@ -243,7 +238,7 @@ void snk_h_top()
             SNK_KEEP(held22_2); SNK_DROP(make_2); SNK_CHECK(22);
     Any make_3 = dynamic_default_factories::make(py::box(&T::descriptor),
             dict<str, Any>{{"a", py::box(Int(3))}, {"b", py::box(Int(1))}});
-            SNK_KEEP(make_3); SNK_DROP(a, b); SNK_CHECK_GC(22);
+            SNK_KEEP(make_3); SNK_DROP(b); SNK_CHECK_GC(22);
     Any held22_3 = py::dyn::is_a<T>(make_3) ? py::dyn::as_a<T>(make_3)->b
             : py::dyn::getattr(site_b_2, make_3);
             SNK_KEEP(held22_3); SNK_DROP(make_3); SNK_CHECK(22);
@@ -320,15 +315,19 @@ const py::Descriptor U::descriptor{"U", &T::descriptor, &U::gc_type, "__main__",
         py::ancestors<T>};
 // the names of class T for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_T_fields_[] = {
-    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<T*>(o)->a; }),
+    {"a", [](Object* o) -> Any { return py::box(static_cast<T*>(o)->a); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<T*>(o)->a = py::stored<Int>(o, x); }, true},
     py::dyn::any_field("b", [](Object* o) -> Any* { return &static_cast<T*>(o)->b; }),
     py::dyn::any_field("c", [](Object* o) -> Any* { return &static_cast<T*>(o)->c; }),
     py::dyn::any_field("d", [](Object* o) -> Any* { return &static_cast<T*>(o)->d; }),
-    py::dyn::any_field("e", [](Object* o) -> Any* { return &static_cast<T*>(o)->e; }),
+    {"e", [](Object* o) -> Any { return py::box(static_cast<T*>(o)->e); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<T*>(o)->e = py::stored<str>(o, x); }, true},
     py::dyn::any_field("f", [](Object* o) -> Any* { return &static_cast<T*>(o)->f; }),
 };
 static const py::dyn::Field snk_dyn_T_attrs_[] = {
-    {"e", [](Object*) -> Any { return Any(py::box(str("e"))); }, nullptr},
+    {"e", [](Object*) -> Any { return py::box(str("e")); }, nullptr},
 };
 static const py::dyn::Param snk_dyn_T_init_[] =
         {{"a", 0, false}, {"b", 0, true}, {"c", 0, true}, {"d", 0, true}, {"e", 0, true},
@@ -344,17 +343,18 @@ static const py::dyn::DataField snk_dyn_T_data_[] = {
 static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, snk_dyn_T_fields_, 6, nullptr, 0,
         snk_dyn_T_attrs_, 1, nullptr, snk_dyn_T_init_, 6,
         []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
+        const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(list<Any>::to_fill()))
         : a[1]);
         const auto a2_ = (py::dyn::missing(a[2])
         ? static_cast<Any>(dynamic_default_factories::_snk_factory_T_c()) : a[2]);
         const auto a3_ = (py::dyn::missing(a[3])
         ? static_cast<Any>(dynamic_default_factories::_snk_factory_T_d()) : a[3]);
-        const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Any>(py::box(str("e"))) : a[4]);
+        const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<str>("e") : py::dyn::to_str(a[4]));
         const auto a5_ = (py::dyn::missing(a[5]) ? static_cast<Any>(py::dyn::empty_dict()) : a[5]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init_rooted(py::make<T>(), a[0], a1_, a2_, a3_, a4_, a5_))); }, "T.__init__", 131,
+        py::init_rooted(py::make<T>(), a0_, a1_, a2_, a3_, a4_, a5_))); }, "T.__init__", 131,
         snk_dyn_T_data_, 6, &py::dyn::clone_object<T>};
 static const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
 // the names of class U for dynamic code (snakehead::dyn::ClassTable)
@@ -362,7 +362,7 @@ static const py::dyn::Field snk_dyn_U_fields_[] = {
     py::dyn::any_field("g", [](Object* o) -> Any* { return &static_cast<U*>(o)->g; }),
 };
 static const py::dyn::Field snk_dyn_U_attrs_[] = {
-    {"e", [](Object*) -> Any { return Any(py::box(str("e"))); }, nullptr},
+    {"e", [](Object*) -> Any { return py::box(str("e")); }, nullptr},
 };
 static const py::dyn::Param snk_dyn_U_init_[] =
         {{"a", 0, false}, {"b", 0, true}, {"c", 0, true}, {"d", 0, true}, {"e", 0, true},
@@ -379,19 +379,20 @@ static const py::dyn::DataField snk_dyn_U_data_[] = {
 static const py::dyn::ClassTable snk_dyn_U_{&U::descriptor, snk_dyn_U_fields_, 1, nullptr, 0,
         snk_dyn_U_attrs_, 1, nullptr, snk_dyn_U_init_, 7,
         []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
+        const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(list<Any>::to_fill()))
         : a[1]);
         const auto a2_ = (py::dyn::missing(a[2])
         ? static_cast<Any>(dynamic_default_factories::_snk_factory_T_c()) : a[2]);
         const auto a3_ = (py::dyn::missing(a[3])
         ? static_cast<Any>(dynamic_default_factories::_snk_factory_T_d()) : a[3]);
-        const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Any>(py::box(str("e"))) : a[4]);
+        const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<str>("e") : py::dyn::to_str(a[4]));
         const auto a5_ = (py::dyn::missing(a[5]) ? static_cast<Any>(py::dyn::empty_dict()) : a[5]);
         const auto a6_ = (py::dyn::missing(a[6])
         ? static_cast<Any>(py::dyn::run(py::dyn::Op(49), "set_of", {})) : a[6]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init_rooted(py::make<U>(), a[0], a1_, a2_, a3_, a4_, a5_, a6_))); }, "U.__init__", 131,
+        py::init_rooted(py::make<U>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_))); }, "U.__init__", 131,
         snk_dyn_U_data_, 7, &py::dyn::clone_object<U>};
 static const bool snk_dyn_U_registered_ = py::dyn::register_class(&snk_dyn_U_);
 

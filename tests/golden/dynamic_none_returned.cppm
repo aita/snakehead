@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_none_returned {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::dict, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::dict, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -56,7 +56,7 @@ struct P : Object {
     Optional<Int> n{};
 
     // L9: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(Optional<Int> n);
 
     // L8: class P:
     str repr_();
@@ -67,17 +67,16 @@ struct P : Object {
 inline Any v{};
 inline bool snk_h_set_v{};
 inline Any w{};
+inline Any t{};
 inline Optional<Int> x = Optional<Int>{std::monostate{}};
 inline list<Optional<Int>> xs = list<Optional<Int>>::of_object(nullptr);
 inline dict<str, P*> d = dict<str, P*>::of_object(nullptr);
-inline std::pair<Optional<Int>, str> t =
-        std::pair<Optional<Int>, str>{Optional<Int>{std::monostate{}}, str{}};
 
 // L13: def num(i: int) -> int | None:
-SNK_SMALL Optional<Int> num(Int i);
+SNK_SMALL Any num(Any i);
 
 // L17: def tried(f: Callable[[], object]) -> None:
-void tried(fn<Any()> f);
+void tried(Any f);
 
 // L27: def local(c: bool) -> int:
 SNK_SMALL Optional<Int> local(bool c);
@@ -86,13 +85,13 @@ SNK_SMALL Optional<Int> local(bool c);
 SNK_SMALL Optional<Int> ret(Int c);
 
 // L45: def only() -> P:
-SNK_SMALL P* only();
+SNK_SMALL Any only();
 
 // L49: def nothing(v):
 SNK_SMALL Any nothing(Any v);
 
 // L53: def use(p: P) -> bool:
-SNK_SMALL bool use(P* p);
+SNK_SMALL bool use(Any p);
 
 // L60: lambda:
 struct lambda_closure_0 {
@@ -179,10 +178,10 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, v);
     py::trace(tracer, w);
+    py::trace(tracer, t);
     py::trace(tracer, x);
     py::trace(tracer, xs);
     py::trace(tracer, d);
-    py::trace(tracer, t);
 }
 
 // dynamic_none_returned.py's top, which the initialisation runs.

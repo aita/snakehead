@@ -35,7 +35,7 @@ struct Shop : Object {
     Any pairs{};
     Any none{};
     Any frozen{};
-    Any places{};
+    dict<std::pair<Int, Int>, str> places = py::unfilled<dict<std::pair<Int, Int>, str>>();
     Any dyn_attrs_{};
 
     // L11: def __init__(self) -> None:

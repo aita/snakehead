@@ -6,7 +6,6 @@
 // does not read like the Python.
 module;
 
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_import_names;
@@ -18,7 +17,7 @@ import _enum;
 namespace snk::dynamic_import_names {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_import_names
 
@@ -140,13 +139,13 @@ SNK_SMALL list<Any> _snk_factory_In_xs();
 SNK_SMALL Any _decorated_show(Any x);
 
 // L18: @show.register def _(x: int):
-SNK_SMALL Any snk_u_Zudecorated_Zu(Optional<Int> x);
+SNK_SMALL Any snk_u_Zudecorated_Zu(Any x);
 
 // L20: @ft.singledispatch def show2(x):
 SNK_SMALL Any _decorated_show2(Any x);
 
 // L22: @show2.register def _(x: str):
-SNK_SMALL Any snk_u_Zudecorated_ZuZd_2(Optional<str> x);
+SNK_SMALL Any snk_u_Zudecorated_ZuZd_2(Any x);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

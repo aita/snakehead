@@ -144,9 +144,6 @@ SNK_SMALL bytes join_typed(list<Any> xs);
 SNK_SMALL str opt(Optional<bytes> x);
 
 // L77: def either(x: bytes | str | int) -> str:
-Any either(Any x);
-
-// L77: def either(x: bytes | str | int) -> str:
 str snk_h_ov200_either(bytes x);
 
 // L77: def either(x: bytes | str | int) -> str:

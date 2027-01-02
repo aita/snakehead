@@ -1,12 +1,12 @@
 snakehead-interface 1
 module dynamic_vars_order_quick (dynamic_vars_order_quick.py)
 imports _dyn_vars
-def _snk_factory_Point_tags() -> int: noalloc
+def _snk_factory_Point_tags() -> Any: may raise RecursionError; noalloc
 class Point: heap dataclass
-  field w: int
-  field y: int
-  field tags: int
-  dataclass eq repr; init(y: int = 2, tags: int = factory Call(func=Name(id="_snk_factory_Point_tags"), args=[], keywords=[]))
+  field w: Any
+  field y: Any
+  field tags: Any
+  dataclass eq repr; init(y: Any = call(2), tags: Any = factory Call(func=Name(id="_snk_factory_Point_tags"), args=[], keywords=[]))
 class Some(Point): heap
   field s: Any
   def __init__(go: bool, x: int) -> None: may raise RecursionError; noalloc; escapes x
@@ -14,4 +14,4 @@ def names(p: Some) -> list[Any]: may raise AttributeError, TypeError, ValueError
 def main() -> None: may raise RecursionError, AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface e3ef18607a17178b0a2c10f314f3e996
+cpp-interface ad788cf7d2e20f7e467cda6b48f36320

@@ -1,38 +1,38 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
-32 164 def delegate_(it):
+32 171 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-34 167 for value in it:
-36 168 given = yield value
-45 169 if given is not None:
-46 170 it.send(given)  # (CPython's AttributeError)
-68 188 given = yield value
-91 165 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
-101 166 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
-112 167 for value in it:
-121 171 return None
-125 172 given = None
-126 173 thrown = None
-127 174 while True:
-128 175 try:
-129 176 if thrown is not None:
-130 177 if not hasattr(it, "throw"):
-142 178 raise thrown
-152 179 value = it.throw(thrown)
-159 180 elif given is None:
-160 181 value = next(it)
-168 183 value = it.send(given)
+34 174 for value in it:
+36 175 given = yield value
+45 176 if given is not None:
+46 177 it.send(given)  # (CPython's AttributeError)
+68 195 given = yield value
+91 172 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
+101 173 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
+112 174 for value in it:
+121 178 return None
+125 179 given = None
+126 180 thrown = None
+127 181 while True:
+128 182 try:
+129 183 if thrown is not None:
+130 184 if not hasattr(it, "throw"):
+142 185 raise thrown
+152 186 value = it.throw(thrown)
+159 187 elif given is None:
+160 188 value = next(it)
+168 190 value = it.send(given)
 l 129 176
-178 185 return stop.value
+178 192 return stop.value
 l 177 180
-181 175 try:
-185 186 thrown = None
-188 187 try:
-197 190 if hasattr(it, "close"):
-200 191 it.close()
-203 192 raise
-207 187 try:
-211 194 thrown = e
+181 182 try:
+185 193 thrown = None
+188 194 try:
+197 197 if hasattr(it, "close"):
+200 198 it.close()
+203 199 raise
+207 194 try:
+211 201 thrown = e
 file dynamic_generator_methods.cppm dynamic_generator_methods.py
 0 113 main()
 30 5 def loop():
@@ -45,109 +45,109 @@ file dynamic_generator_methods.cppm dynamic_generator_methods.py
 file dynamic_generator_methods.impl.cpp dynamic_generator_methods.py
 0 113 main()
 38 8 yield 1
-c 32 50 5 loop
-63 6 while True:
-66 7 try:
-75 10 print("in", e.args)
-79 11 yield 2
-84 7 try:
-88 13 print("other", type(e).__name__)
-c 54 96 5 loop
-140 18 yield 1
-c 134 152 16 cleanup
-167 17 try:
-175 20 print("finally", name)
-181 17 try:
-c 156 190 16 cleanup
-235 25 yield from cleanup("inner")
-c 229 249 23 outer
-264 24 try:
-272 27 print("finally outer")
-273 24 try:
-c 253 282 23 outer
-327 32 yield 1
-c 321 339 30 answers
-354 31 try:
-363 34 yield 2
-c 343 378 30 answers
-422 39 x = yield 1
-c 416 435 37 catches
-448 38 try:
-462 41 got = yield str(e)
-478 42 print("got", got)
-485 43 return "returned"
-492 44 yield x
-c 439 505 37 catches
-549 49 raise KeyError("held")
-c 543 556 47 chained
-571 48 try:
-580 51 yield 1
-c 560 595 47 chained
-643 106 expr = (x * 2 for x in [1, 2, 3])
-c 637 672 106 <genexpr>
-c 676 707 106 <genexpr>
-f 745 749 106 <genexpr>
-752 54 def main():
-781 55 g = loop()
-797 56 print(next(g), g.throw(ValueError("a", 1)), next(g), g.throw(KeyError("k")), g.throw(TypeError))
-814 57 try:
-816 58 g.throw(OSError("x"))
-l 815 821
-823 60 print(repr(e), e.__context__, list(g))
-l 822 837
-838 61 c = cleanup("closed")
-839 62 next(c)
-840 63 c.close()
-841 64 c.close()
-843 65 print(list(c))
-851 66 cleanup("not started").close()
-854 67 o = outer()
-855 68 next(o)
-856 69 o.close()
-857 70 o = outer()
-858 71 next(o)
-859 72 try:
-861 73 o.throw(ValueError("q"))
-l 860 866
-868 75 print(e, e.__context__)
-l 867 873
-874 76 a = answers()
-875 77 next(a)
-876 78 try:
-877 79 a.close()
-l 877 878
-880 81 print(e)
-l 879 882
-883 82 k = catches()
-885 83 next(k)
-887 84 print(k.throw(ValueError("caught")))
-892 85 try:
-893 86 k.send("sent")
-l 893 894
-895 88 print("stop", e.value)
-l 895 896
-897 89 n = catches()
-899 90 try:
-901 91 n.throw(ValueError("before the start"))
-l 900 905
-907 93 print(e, list(n))
-l 906 911
-912 94 h = chained()
-913 95 next(h)
-914 96 try:
-916 97 h.throw(IndexError("i"))
-l 915 921
-923 99 print(repr(e), repr(e.__context__))
-l 922 927
-928 100 for bad in (3, "x"):
-931 101 try:
-934 102 next(l := loop())
-936 103 l.throw(bad)
-l 932 938
-940 105 print(e)
-l 939 942
-946 106 expr = (x * 2 for x in [1, 2, 3])
-955 107 print(next(expr))
-957 108 expr.close()
-959 109 print(list(expr))
-f 753 965 54 main
+c 32 51 5 loop
+64 6 while True:
+67 7 try:
+76 10 print("in", e.args)
+80 11 yield 2
+86 7 try:
+90 13 print("other", type(e).__name__)
+c 55 98 5 loop
+142 18 yield 1
+c 136 154 16 cleanup
+169 17 try:
+177 20 print("finally", name)
+183 17 try:
+c 158 192 16 cleanup
+237 25 yield from cleanup("inner")
+c 231 251 23 outer
+266 24 try:
+274 27 print("finally outer")
+275 24 try:
+c 255 284 23 outer
+329 32 yield 1
+c 323 341 30 answers
+356 31 try:
+365 34 yield 2
+c 345 380 30 answers
+424 39 x = yield 1
+c 418 437 37 catches
+450 38 try:
+464 41 got = yield str(e)
+480 42 print("got", got)
+487 43 return "returned"
+494 44 yield x
+c 441 507 37 catches
+551 49 raise KeyError("held")
+c 545 558 47 chained
+573 48 try:
+582 51 yield 1
+c 562 597 47 chained
+645 106 expr = (x * 2 for x in [1, 2, 3])
+c 639 674 106 <genexpr>
+c 678 709 106 <genexpr>
+f 747 751 106 <genexpr>
+754 54 def main():
+783 55 g = loop()
+804 56 print(next(g), g.throw(ValueError("a", 1)), next(g), g.throw(KeyError("k")), g.throw(TypeError))
+818 57 try:
+820 58 g.throw(OSError("x"))
+l 819 824
+826 60 print(repr(e), e.__context__, list(g))
+l 825 835
+836 61 c = cleanup("closed")
+838 62 next(c)
+839 63 c.close()
+840 64 c.close()
+842 65 print(list(c))
+844 66 cleanup("not started").close()
+847 67 o = outer()
+849 68 next(o)
+850 69 o.close()
+851 70 o = outer()
+853 71 next(o)
+854 72 try:
+856 73 o.throw(ValueError("q"))
+l 855 860
+862 75 print(e, e.__context__)
+l 861 867
+868 76 a = answers()
+870 77 next(a)
+871 78 try:
+872 79 a.close()
+l 872 873
+875 81 print(e)
+l 874 877
+878 82 k = catches()
+880 83 next(k)
+882 84 print(k.throw(ValueError("caught")))
+887 85 try:
+888 86 k.send("sent")
+l 888 889
+890 88 print("stop", e.value)
+l 890 891
+892 89 n = catches()
+894 90 try:
+896 91 n.throw(ValueError("before the start"))
+l 895 900
+902 93 print(e, list(n))
+l 901 906
+907 94 h = chained()
+909 95 next(h)
+910 96 try:
+912 97 h.throw(IndexError("i"))
+l 911 916
+918 99 print(repr(e), repr(e.__context__))
+l 917 922
+923 100 for bad in (3, "x"):
+926 101 try:
+928 102 next(l := loop())
+932 103 l.throw(bad)
+l 927 933
+935 105 print(e)
+l 934 937
+941 106 expr = (x * 2 for x in [1, 2, 3])
+950 107 print(next(expr))
+952 108 expr.close()
+954 109 print(list(expr))
+f 755 960 54 main

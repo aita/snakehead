@@ -7,8 +7,8 @@ $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Ze
 [dynamic_none_classes.py]
 P.__init__: noraise; noalloc
 P.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 9 calls module_of, which runs a dynamic operation, which may do anything (line 49)
-num: noraise; noalloc
-tried: may raise BaseException; may allocate: line 20 calls a function value, which may do anything
+num: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 runs a dynamic operation, which may do anything
+tried: may raise ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 20 runs a dynamic operation, which may do anything
 Base.run: noraise; noalloc
 Base.get: noraise; noalloc
 Below.run: noraise; may allocate: line 44 calls Below.run, which allocates a str (line 44)
@@ -17,7 +17,7 @@ Prop.__init__: noraise; noalloc
 Prop.v: noraise; noalloc
 Prop.$set_v: noraise; noalloc
 outer: may raise BaseException; may allocate: line 74 makes a function value, which allocates
-cb: may raise BaseException; may allocate: line 85 calls a function value, which may do anything
+cb: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 85 runs a dynamic operation, which may do anything
 one: noraise; noalloc
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 5 calls $init, which runs a dynamic operation, which may do anything (line 8)
 $start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 5 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 8)

@@ -34,88 +34,102 @@ file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
 179 6 from _dyn_class_parts import attributes
 file dynamic_none_returned.cppm dynamic_none_returned.py
 53 8 class P:
-98 60 tried(lambda: local(False) + 1)
-122 61 tried(lambda: local(True) + 1)
-146 62 tried(lambda: [ret(0), ret(1), ret(2)])
-154 63 tried(lambda: only())
-162 64 tried(lambda: only().n)
-170 74 tried(lambda: sum(xs))
+97 60 tried(lambda: local(False) + 1)
+121 61 tried(lambda: local(True) + 1)
+145 62 tried(lambda: [ret(0), ret(1), ret(2)])
+153 63 tried(lambda: only())
+161 64 tried(lambda: only().n)
+169 74 tried(lambda: sum(xs))
 file dynamic_none_returned.impl.cpp dynamic_none_returned.py
-30 9 def __init__(self, n: int) -> None:
-32 10 self.n = n
-36 8 class P:
-f 37 63 8 __repr__
-66 13 def num(i: int) -> int | None:
-68 14 return i if i > 0 else None
-72 17 def tried(f: Callable[[], object]) -> None:
-76 18 try:
-78 19 print("gives", f())
-l 77 80
-82 21 print(type(e).__name__, e)
-l 81 84
-f 73 85 17 tried
-88 27 def local(c: bool) -> int:
-92 28 k: int = None
-93 29 q: P = None
-94 30 if c:
-95 31 k = 4
-96 32 q = P(k)
-99 33 print(k, q is None)
-100 34 return k
-f 89 101 27 local
-104 37 def ret(c: int) -> int:
-106 38 if c == 0:
-107 39 return None
-109 40 if c == 1:
-110 41 return
-112 42 return 5
-116 45 def only() -> P:
-118 46 return None
-122 49 def nothing(v):
-124 50 return v
-128 53 def use(p: P) -> bool:
-130 54 return p is None
-133 60 tried(lambda: local(False) + 1)
-f 134 142 60 <lambda>
-f 145 153 60 <lambda>
+31 9 def __init__(self, n: int) -> None:
+33 10 self.n = n
+37 8 class P:
+f 38 64 8 __repr__
+67 13 def num(i: int) -> int | None:
+86 14 return i if i > 0 else None
+f 68 88 13 num
+91 17 def tried(f: Callable[[], object]) -> None:
+96 18 try:
+98 19 print("gives", f())
+l 97 100
+102 21 print(type(e).__name__, e)
+l 101 104
+f 92 105 17 tried
+108 27 def local(c: bool) -> int:
+112 28 k: int = None
+113 29 q: P = None
+114 30 if c:
+115 31 k = 4
+116 32 q = P(k)
+119 33 print(k, q is None)
+120 34 return k
+f 109 121 27 local
+124 37 def ret(c: int) -> int:
+126 38 if c == 0:
+127 39 return None
+129 40 if c == 1:
+130 41 return
+132 42 return 5
+136 45 def only() -> P:
+140 46 return None
+f 137 141 45 only
+144 49 def nothing(v):
+146 50 return v
+150 53 def use(p: P) -> bool:
+152 54 return p is None
+155 60 tried(lambda: local(False) + 1)
 f 156 164 60 <lambda>
-166 61 tried(lambda: local(True) + 1)
-f 167 175 61 <lambda>
-f 178 186 61 <lambda>
+f 167 175 60 <lambda>
+f 178 186 60 <lambda>
+188 61 tried(lambda: local(True) + 1)
 f 189 197 61 <lambda>
-199 62 tried(lambda: [ret(0), ret(1), ret(2)])
-f 200 208 62 <lambda>
-210 63 tried(lambda: only())
-f 211 215 63 <lambda>
-217 64 tried(lambda: only().n)
-f 218 225 64 <lambda>
-227 74 tried(lambda: sum(xs))
-f 228 238 74 <lambda>
-241 5 from typing import Callable
-251 0 
-255 5 from typing import Callable
-264 24 x: int = None
-266 57 v = None
-269 58 w = nothing(None)
-272 59 print(use(v), use(w), use(nothing(v)))
-282 60 tried(lambda: local(False) + 1)
-283 61 tried(lambda: local(True) + 1)
-284 62 tried(lambda: [ret(0), ret(1), ret(2)])
-285 63 tried(lambda: only())
-286 64 tried(lambda: only().n)
-287 65 print(x)
-288 66 x = 3
-289 67 print(x + 1)
-290 68 xs: list[int] = [1, None, 3]
-293 69 d: dict[str, P] = {"a": None, "b": P(2)}
-295 70 t: tuple[int, str] = (None, "a")
-297 71 xs.append(None)
-298 72 d["c"] = None
-300 73 print(xs, d["a"], d["b"].n, t, sorted(d))
-314 74 tried(lambda: sum(xs))
-f 242 317 1 <module>
-321 5 from typing import Callable
-g 386
-387 5 from typing import Callable
-g 390
-391 5 from typing import Callable
+f 200 208 61 <lambda>
+f 211 219 61 <lambda>
+221 62 tried(lambda: [ret(0), ret(1), ret(2)])
+f 222 230 62 <lambda>
+232 63 tried(lambda: only())
+f 233 239 63 <lambda>
+241 64 tried(lambda: only().n)
+f 242 253 64 <lambda>
+255 74 tried(lambda: sum(xs))
+f 256 266 74 <lambda>
+269 5 from typing import Callable
+279 0 
+284 5 from typing import Callable
+293 24 x: int = None
+295 57 v = None
+298 58 w = nothing(None)
+301 59 print(use(v), use(w), use(nothing(v)))
+308 60 tried(lambda: local(False) + 1)
+g 311
+312 60 tried(lambda: local(False) + 1)
+315 61 tried(lambda: local(True) + 1)
+g 318
+319 61 tried(lambda: local(True) + 1)
+322 62 tried(lambda: [ret(0), ret(1), ret(2)])
+g 325
+326 62 tried(lambda: [ret(0), ret(1), ret(2)])
+329 63 tried(lambda: only())
+g 332
+333 63 tried(lambda: only())
+336 64 tried(lambda: only().n)
+g 339
+340 64 tried(lambda: only().n)
+342 65 print(x)
+343 66 x = 3
+344 67 print(x + 1)
+345 68 xs: list[int] = [1, None, 3]
+348 69 d: dict[str, P] = {"a": None, "b": P(2)}
+351 70 t: tuple[int, str] = (None, "a")
+353 71 xs.append(None)
+354 72 d["c"] = None
+356 73 print(xs, d["a"], d["b"].n, t, sorted(d))
+372 74 tried(lambda: sum(xs))
+g 375
+376 74 tried(lambda: sum(xs))
+f 270 380 1 <module>
+384 5 from typing import Callable
+g 449
+450 5 from typing import Callable
+g 453
+454 5 from typing import Callable
