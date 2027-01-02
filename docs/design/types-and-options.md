@@ -228,6 +228,14 @@ check.**
 - **Containers are shared and never copied** (a copy is seen by `is` and by a later `append`). One made by `snakehead` code refuses, at the store, a value that a `python` module or a plug-in gives it and that
   does not fit: a `TypeError`. One made by `python` code and given to a `snakehead` `list[int]` is tested there, item by item, and refuses misfits from then on, as today's dicts do; today's lists are copied
   and "given back" at the call's end (differences.md), which is proposed to end (section 13).
+- **[Decided]** (2027-01-02, for 0.5.1 or later; it takes the place of the line above for lists) **A list goes by the type that it has as the program runs, and is never copied at this border.** The owner's words, as they were
+  passed on: 「snakeheadからpythonのデータ扱うときはtypeerrorにしてよいのでは」, 「実行時の形情報で判断するのがた出しいのでは？」 (by its type as it runs), and of a `list[Any]` that holds ints alone: 「TypeErrorでよい」.
+  - A list that is a `list[int]` as it runs is the same list in a `list[int]` of `snakehead` code. Any other, a `list[Any]` of ints alone too, is a `TypeError`. Its items are not looked at.
+  - `snakehead` code that takes lists of `python` code as they come says `list[Any]` or `Any`, and asks each item with `isinstance`.
+  - A list of `snakehead` code goes to `python` code as it is: it stays a `list[int]` whatever a hint there says, and refuses a str with a `TypeError`.
+  - A list that `python` code makes is a `list[int]` where that can be known: 「なるだけリストイントにしてほしい」, by its hint, and a passing one (`f([a, b])`) where all that goes in is proved to be ints. What the program does in `python` mode stays CPython's: where
+    another value may go in, the list is a `list[Any]` (so the coordinating session reads it).
+  - **[Proposed]**, asked of the owner: the standard library is exempt, and dicts and sets stay as they are. Both, and what each case does now, are in [language-modes-plan.md](language-modes-plan.md), 2.1.
 - **The standard library** is of both kinds: its typed modules are `snakehead`, and 49 of its modules are dynamic code today, 1,359 of their 1,809 functions without a hint (check-cache.md, measured), which
   makes them `python` modules. So a `snakehead` program that uses one of those gets `Any`s from it until its public functions have hints (today the program's own calls type them, which a unit built beforehand
   cannot have). And a `python` program meets a `TypeError` of a hint where it gives a `snakehead` module of the library a value that its hint refuses; each place where CPython's own function takes more is
