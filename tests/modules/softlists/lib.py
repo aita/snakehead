@@ -105,3 +105,20 @@ class Row:
 
     def __setitem__(self, i: int, v: list[int]) -> None:
         v.append(i)
+
+
+def sort_back(xs: list[int]) -> list[int]:
+    xs.sort()
+    return xs
+
+
+class K:
+    def __init__(self) -> None:
+        self.f: Callable[[], int] | None = None
+
+    def lit(self, xs: list[int]) -> int:
+        ys = [xs]
+        return len(ys)
+
+    def lam(self, xs: list[int]) -> list[int]:
+        return sorted([2, 1], key=lambda i: xs[0] * i)

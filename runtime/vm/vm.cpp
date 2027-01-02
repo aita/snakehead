@@ -336,6 +336,7 @@ template <>
 struct snakehead::dyn::Went<snakehead::vm::Word> {
     using Word = snakehead::vm::Word;
     static const GcType* type() { return &snakehead::vm::went_words; }
+    static bool has(const Object* l) { return l->type == &snakehead::vm::went_words; }
     static std::int64_t size(const Object* l);
     static bool item(const Object* l, std::int64_t at, Word& out);
     static void copy(const Object* l, const list<Word>& out);
@@ -632,11 +633,56 @@ struct Holding {
 template <class T>
 inline list<T> list_at(Object* o) { return list<T>::of_object(static_cast<ListObject<T>*>(o)); }
 
+// The typed list that typed code has in place of one of dynamic code (take_list). It says which one it is of: dynamic code is given that one where typed
+// code gives it this, so that there is one list for it, with one id() and one state. (Two objects, as what a list of the VM's holds is told by its type
+// alone, and the two sides have other words for an item)
+inline constexpr std::uint64_t homed_type = 0x686f6d65;
+template <class T>
+struct Homed final : ListObject<T> {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Object* home = nullptr;
+    void trace_fields(Tracer& t) const
+    {
+        ListObject<T>::trace_fields(t);
+        t.edge(home);
+    }
+    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
+    {
+        if (from == 0)
+            t.edge(home);
+        return ListObject<T>::trace_from(t, from, max_marks);
+    }
+};
+template <class T>
+constexpr GcType homed_heap_type()
+{
+    GcType t = snakehead::heap_type<Homed<T>>();
+    t.id = homed_type;
+    return t;
+}
+template <class T>
+const GcType Homed<T>::gc_type = homed_heap_type<T>();
+template <class T>
+const Descriptor Homed<T>::descriptor = snakehead::detail::runtime_descriptor<Homed<T>>("list", Kind::List);
+inline const snakehead::gc::Type* homed_plain(const snakehead::gc::Type* t)
+{
+    return t == &Homed<Int>::gc_type ? &ListObject<Int>::gc_type : t == &Homed<double>::gc_type ? &ListObject<double>::gc_type
+        : t == &Homed<bool>::gc_type ? &ListObject<bool>::gc_type : &ListObject<Object*>::gc_type;
+}
+inline bool is_homed(const Object* o) { return o->type->id == homed_type; }
+inline Object* home_of(const Object* o)
+{
+    static_assert(offsetof(Homed<Int>, home) == offsetof(Homed<double>, home) && offsetof(Homed<Int>, home) == offsetof(Homed<bool>, home)
+                  && offsetof(Homed<Int>, home) == offsetof(Homed<Object*>, home));
+    return static_cast<const Homed<Int>*>(o)->home;
+}
+
 // a list's type: of one that is typed code's copy of dynamic code's, the type it would have (dynamic.hpp, CopyType)
 inline const snakehead::gc::Type* plain_type(const Object* o)
 {
     const snakehead::gc::Type* const t = o->type;
-    return t->id == snakehead::detail::copy_type ? static_cast<const snakehead::dyn::CopyType*>(t)->plain : t;
+    return t->id == snakehead::detail::copy_type ? static_cast<const snakehead::dyn::CopyType*>(t)->plain : t->id == homed_type ? homed_plain(t) : t;
 }
 
 // f(list<T>) for the list's element type; o is no typed list held by an Any, which typed code's registers never
@@ -674,7 +720,7 @@ again:
     if (t == &ListObject<float>::gc_type)
         return f(list_at<float>(o));
 #endif
-    if (t != &ListObject<Word>::gc_type && t->id == snakehead::detail::copy_type) [[unlikely]] {
+    if (t != &ListObject<Word>::gc_type && (t->id == snakehead::detail::copy_type || t->id == homed_type)) [[unlikely]] {
         t = plain_type(o);   // (no call here: the callers stay leaves)
         goto again;
     }
@@ -3513,7 +3559,7 @@ constexpr NativeEntry native_table[] = {
     {"percent_chr", NV(x) *r = of_str(snakehead::percent_chr(iv(a[0]))); NE},
     {"exc.add_note", NV(x) snakehead::exception_add_note(static_cast<BaseException*>(a[0].p), as_str(a[1])); *r = wp(nullptr); NE},
     // id(x) of an object: its identity number (moving collectors keep it)
-    {"id", NV(x) *r = wI(snakehead::id_number(a[0].p)); NE},
+    {"id", NV(x) *r = wI(snakehead::id_number(is_homed(a[0].p) ? home_of(a[0].p) : a[0].p)); NE},
     {"math.exp", NV(x) *r = wf(snakehead::math::exp(a[0].f)); NE},
     {"math.exp2", NV(x) *r = wf(snakehead::math::exp2(a[0].f)); NE},
     {"math.expm1", NV(x) *r = wf(snakehead::math::expm1(a[0].f)); NE},
@@ -5385,7 +5431,7 @@ inline bool is_list_object(const Object* o)
         || t == &ListObject<std::int8_t>::gc_type || t == &ListObject<std::int16_t>::gc_type
         || t == &ListObject<std::uint16_t>::gc_type || t == &ListObject<std::int32_t>::gc_type
         || t == &ListObject<std::uint32_t>::gc_type || t == &ListObject<float>::gc_type || is_typed_ref(o) || is_lent_list(o)
-        || snakehead::dyn::is_copy(o);
+        || snakehead::dyn::is_copy(o) || is_homed(o);
 }
 inline bool is_dict_object(const Object* o) { return is_dict_type_s(o->type) || is_dict_type_i(o->type) || is_a_dict(o); }
 

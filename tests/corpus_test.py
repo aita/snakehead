@@ -462,6 +462,7 @@ PROGRAMS += [
     # lists of dynamic code that typed code takes: one list for both
     ("softlists", "tests/modules/softlists/softlists.py", "tests/modules/softlists/softlists.py", []),
     ("softlists_inside", "tests/modules/softlists/inside.py", "tests/modules/softlists/inside.py", []),
+    ("softlists_same", "tests/modules/softlists/same.py", "tests/modules/softlists/same.py", []),
     ("softlists_unions", "tests/modules/softlists/unions.py", "tests/modules/softlists/unions.py", []),
     ("dynlists", "tests/modules/dynlists/dynlists.py", "tests/modules/dynlists/dynlists.py", []),
     ("dynlists_tuples", "tests/modules/dynlists/dynlists_tuples.py", "tests/modules/dynlists/dynlists_tuples.py", []),
@@ -921,6 +922,11 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
         "True False None 1\nrefused\nrefused\nrefused\nrefused\n{'a': 1, 2: 3}\n",
         "changed\nchanged\nchanged\nTrue False None 2\ntaken\ntaken\ntaken\ntaken\n"
         "{'a': 1, 2: 3, 'x': 1, 'list': [1], 'pair': 1, 'maybe': 1}\n",
+    ),
+    # an item of a container and what a closure captures are kept, whatever becomes of the two (docs/design/list-item-types.md, 2)
+    "softlists_same": (
+        'True [1, 3]\nafter None\n[1, 3, "a'] True\n[1, 3] 2 [1, 3]\nafter None\nitem TypeError\nlambda TypeError\nTrue\nTrue [1, 2, 3, 4]\nTrue True True True\nTrue True\n[1, 2, 3, 4, 5] [1, 2, 3, 4, 5] 5\nTrue [1, 2, 7, 'a']\nTrue [1, 2, 7, 8]\nTrue [[1, 2, 7, 8], [1, 2, 7, 8]]\n",
+        'True [1, 3]\nafter None\n[1, 3, 'a'] True\n[1, 3] 2 [1, 3]\nafter None\nitem None\nlambda None\nTrue\nTrue [1, 2, 3, 4]\nTrue True True True\nTrue True\n[1, 2, 3, 4, 5] [1, 2, 3, 4, 5] 5\nTrue [1, 2, 7, 'a']\nTrue [1, 2, 7, 8]\nTrue [[1, 2, 7, 8], [1, 2, 7, 8]]\n",
     ),
     # a list that typed code changes as one of another type than its items' (docs/differences.md)
     "lentlists_refusals": (

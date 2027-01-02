@@ -2553,6 +2553,22 @@ public:
         other.publish_all();
     }
 
+    // The VM's lists of Anys, where typed code took one (vm.cpp): the elements let go of for one, which refers to where they are from now on. It is in the
+    // block, and is no element: the length is 0 and there is no room. (`from`: one of nobody else's, with that element)
+    void leave(HeapVec& from) requires(!Goes && !hides)
+    {
+        swap(from);
+        size_ = capacity_ = 0;
+    }
+    const T& left() const requires(!Goes) { return data_[0]; }
+    // ... and not any more: an empty one with no block
+    void come_back() requires(!Goes && !hides)
+    {
+        data_ = nullptr;
+        size_ = capacity_ = 0;
+        buffer_ = nullptr;
+    }
+
     // -- Goes (the holder's lock held, but for gone() and gone_to()) --
     SNAKEHEAD_INLINE bool gone() const requires(Goes) { return static_cast<std::ptrdiff_t>(load_word(capacity_)) < 0; }
     // What an Any has for the typed list; null: it is not gone

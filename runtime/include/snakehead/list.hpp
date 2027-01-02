@@ -250,7 +250,7 @@ namespace detail {
 // The items of dynamic code's lists, which may be lent to typed code
 template <class T>
 inline constexpr bool Lendable = std::is_same_v<T, Any>;
-// ... and that one which is a typed list shows itself empty (HeapVec). The VM's (Lendable, vm.cpp) says so by its header alone
+// ... and those that are a typed list in the same object (HeapVec). The VM's (Lendable, vm.cpp) refers to another one (HeapVec::leave)
 template <class T>
 inline constexpr bool Goes = std::is_same_v<T, Any>;
 }
@@ -448,7 +448,6 @@ class list {
     using Slot = detail::ListSlot<T>;
     using HeapItems = detail::HeapVec<typename Slot::type, true, detail::Goes<T>>;
     static constexpr bool may_go = detail::Lendable<T>;
-    static constexpr bool by_header = may_go && !detail::Goes<T>;   // (one that is a typed list does not show itself empty: asked first)
 
 public:
     list() : o_(make<ListObject<T>>()) {}
@@ -494,9 +493,6 @@ public:
     // in a program with threads; nothing otherwise), and raises only after it let go.
     Int size() const
     {
-        if constexpr (by_header)
-            if (went()) [[unlikely]]
-                return Int(dyn::Went<T>::size(o_));
         const std::size_t n = o_->items.shown_size();
         if constexpr (HeapItems::hides)
             if (n == 0) [[unlikely]]   // (shared, or empty: the read below is right of both)
@@ -613,7 +609,7 @@ public:
     {
         if (marked_now()) [[unlikely]]
             return itself().store_shared(at, std::move(value));
-        const auto n = by_header && went() ? 0 : static_cast<std::int64_t>(o_->items.shown_size());
+        const auto n = static_cast<std::int64_t>(o_->items.shown_size());
         std::int64_t i;
         if (!detail::placed(at, n, i)) [[unlikely]] {
             if constexpr (atomic_operations) {
@@ -741,7 +737,7 @@ public:
         std::int64_t at;
         if (!detail::index_fits(index, at)) [[unlikely]]
             return false;
-        const auto n = by_header && went() ? 0 : static_cast<std::int64_t>(o_->items.shown_size());
+        const auto n = static_cast<std::int64_t>(o_->items.shown_size());
         std::int64_t i;
         if (!detail::placed(at, n, i)) [[unlikely]] {
             if constexpr (atomic_operations)
@@ -907,7 +903,7 @@ public:
         if (!detail::index_fits(index, at)) [[unlikely]]
             return false;
         // (as of any list, first: one that is shared shows no elements there)
-        const auto n = by_header && went() ? 0 : static_cast<std::int64_t>(o_->items.shown_size());
+        const auto n = static_cast<std::int64_t>(o_->items.shown_size());
         std::int64_t i;
         if (!detail::placed(at, n, i)) [[unlikely]]
             return item_seen(seen, at, out);
@@ -1048,7 +1044,7 @@ public:
     {
         if (!changing()) [[unlikely]]
             return;
-        if (o_->items.shown_full() || marked_now() || (by_header && went())) [[unlikely]] {
+        if (o_->items.shown_full() || marked_now()) [[unlikely]] {
             itself().append_full(std::move(value));
             return;
         }
@@ -1097,7 +1093,7 @@ public:
     {
         if (!changing()) [[unlikely]]
             return unfilled<T>();
-        const std::size_t n = by_header && went() ? 0 : o_->items.shown_size();
+        const std::size_t n = o_->items.shown_size();
         if (n == 0 || o_->items.open_to_all() || marked_now()) [[unlikely]]
             return itself().pop_shared();   // (or it is empty)
         T v = Slot::get(o_->items[n - 1]);
@@ -2158,7 +2154,7 @@ public:
         bool operator!=(const iterator&) const
         {
             if constexpr (may_go)
-                if ((by_header || i_ >= o_->items.size()) && list(o_, detail::Adopt{}).went()) [[unlikely]]
+                if (i_ >= o_->items.size() && list(o_, detail::Adopt{}).went()) [[unlikely]]
                     return static_cast<std::int64_t>(i_) < dyn::Went<T>::size(o_);
             return i_ < o_->items.size();
         }
@@ -2462,7 +2458,7 @@ public:
         else if constexpr (detail::Goes<T>)
             return o_->items.gone();
         else
-            return false;
+            return dyn::Went<T>::has(o_);
     }
     // This object is the typed list of the items `typed`, which nobody else has, from now on, and `to` what an Any has for it: where the elements
     // are still as they `were`, and it is no typed list yet
