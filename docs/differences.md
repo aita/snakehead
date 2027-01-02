@@ -441,23 +441,23 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   name first is (`t = [1]`, `s.items = t`), though `t` is not used again.
   `s.items = [0] * x` counts as written there too: where `x` is an object whose own `__rmul__` gives back a list that it
   holds, a later change of `s.items` does not reach that list, without an error.
-- **A list in a dict of python mode that a function of snakehead mode changes: on the VM the change is lost, without an error.** The function's hint gives the
-  items' type (`x: dict[str, list[int]]`, or `list[float]`, `list[str]`), and the dict's own values are not known as that type when the program is built: they come from `json.loads()`, or are
-  ints where the hint says `float` (`{"a": [1]}` for a `dict[str, list[float]]`). Then each `x["a"]` in the function is a copy:
+- **A dict of python mode given to a function of snakehead mode that changes it is a `TypeError` where a list in it would be a copy.** The function's hint gives the
+  items' type (`x: dict[str, list[int]]`, or `list[float]`, `list[str]`), and the list is not known as one of that type when the program is built: it comes from `json.loads()`, or has
+  ints where the hint says `float` (`{"a": [1]}` for a `dict[str, list[float]]`):
 
   ```python
   def app(x: dict[str, list[int]]) -> None:   # snakehead mode
       x["a"].append(9)
-      print(x["a"])    # CPython [1, 9]; the VM [1]
 
   d = json.loads('{"a": [1]}')    # python mode
-  app(d)
-  print(d)             # CPython {'a': [1, 9]}; the VM {'a': [1]}
+  app(d)    # TypeError: typed code changes this list, which it takes as list[int]: it would change a copy
   ```
 
-  Compiled to C++ it is a `TypeError` where the dict is given (`typed code changes this list ...: it would change a copy`); on the VM some such calls are a `TypeError` too. The hint on the
-  variable in python mode (`d: dict[str, list[int]] = ...`) does not help here. What does, on both: the hint
-  `dict[str, Any]` in the function, with `xs = x["a"]` and `if isinstance(xs, list): xs.append(9)`. To be mended in 0.5.1.
+  So are a function that only adds a key (`x["b"] = [3]`) and one that puts a changed list back (`x["a"] = xs`); one that only reads the dict is not. What works: the hint
+  `dict[str, Any]` in the function, with `xs = x["a"]` and `if isinstance(xs, list): xs.append(9)`.
+
+  Two forms are left in which the change is lost without an error, to be mended in 0.5.1: a dict that an object of typed code keeps and changes in a later call, on the VM
+  (`h = Holds(d)`, then a method's `self.d["a"].append(9)`); and a list in a tuple in the dict (`x["a"][0].append(9)` of a `dict[str, tuple[list[int], int]]`), on the VM and compiled.
 - A method that an object was given itself (`a.get = f`) is called by `a.get(x)` where the class of `a` is not known (an `Any`).
   A call whose object's class is known, `self.get(x)` in a method of the class among them, calls the class's method (a
   subclass's method, but no function that an object or a subclass's `__init__` put there): give the function a name of its own.

@@ -825,6 +825,37 @@ let rec param_type loc (t : ty) =
   | _ -> type_index loc t
 let () = param_type_ref := param_type
 
+(* The type by which the VM refuses a dict of dynamic code that is given to a function that changes what it is given: the lists in it that typed code would have as
+   copies (dynamic.inc, copies_in), as a program compiled to C++ refuses it. A dict of typed code's own is none: its lists are what typed code has. In a program that
+   loads modules every such dict has its type already *)
+let refused_type loc lent (t : ty) =
+  let rec lists t = match resolve t with
+    | TList e -> base_ty e <> TAny || lists e
+    | TTuple ts | TUnion ts -> List.exists lists ts
+    | TTupleOf t | TOptional t | TDict (_, t) -> lists t
+    | _ -> false in
+  (* (any value: nothing to check) *)
+  let opaque t = match base_ty t with
+    | TAny -> not (is_adict (resolve t) && lists t)
+    | TJob _ | TExecutor | TTraceback | TArray _ | TUnion _ | TOptional _ -> true
+    | TClass c -> is_host_class c || is_protocol c
+    | _ -> false in
+  let rec go t = match resolve t with
+    | TOptional t when lists t -> let i = go t in intern !img.types (Printf.sprintf "o%d" i) (fun () -> DOpt i)
+    | TUnion ts when List.exists (fun t -> is_adict (resolve t) && lists t) ts && not (List.exists opaque ts) ->
+      let ms = List.map (fun t -> if is_adict (resolve t) && lists t then go t else member_kind loc t) ts in
+      intern !img.types ("U" ^ String.concat "," (List.map string_of_int ms)) (fun () -> DUnion ms)
+    | TDict (k, v) as t when is_adict t && lists v ->
+      let k = type_index loc k in
+      let v = go v in
+      intern !img.types (Printf.sprintf "D%d,%d" k v) (fun () -> DShared (k, v))
+    | t -> read_type loc t in
+  let held = match resolve t with
+    | TUnion ts -> List.exists (fun t -> is_adict (resolve t) && lists t) ts && not (List.exists opaque ts)
+    | TOptional t | t -> is_adict t && lists t in
+  if lent <> LRefuse || !shared_dicts || not held then None
+  else match go t with i -> Some i | exception Unsupported _ -> None
+
 (* whether a tuple holds a typed list, which dynamic code changes where it is, and no typed dict, which it does not read *)
 let shares_lists (t : ty) =
   let rec has f t = f t || match t with TTuple ts -> List.exists (has f) ts | TTupleOf t | TOptional t | TList t -> has f t | _ -> false in
@@ -2931,7 +2962,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
        abc fc "DYNTO" d r (lent_number lent); word fc (param_type loc t))
   | DynTo (t, lent) ->
     let r = expr fc (arg 0) in
-    abc fc "DYNTO" d r (lent_number lent); word fc (read_type loc t)
+    abc fc "DYNTO" d r (lent_number lent); word fc (match refused_type loc lent t with Some i -> i | None -> read_type loc t)
   | Narrow t when base_ty (arg 0).ty = TAny || union_ok (arg 0).ty || (match base_ty (arg 0).ty, base_ty t with (TClass _ | TOptional (TClass _)), TClass k -> not (is_protocol k) | _ -> false) ->
     (* (an Any, a union's Any word, or an object narrowed to a subclass: one check, UNBOX's) *)
     let c, w = any_what t in
@@ -4409,9 +4440,12 @@ and write_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ~ptys ~params ~
   let param_word = function
     | None -> 0
     | Some t -> (try 1 + param_type defloc t with Unsupported _ -> 0) in
-  let ptys = List.map Option.some ptys in
-  let ptys = List.init (nparams - List.length ptys) (fun _ -> None) @ ptys in
-  List.iter (fun t -> u32 b (param_word t)) ptys;
+  let n = List.length lents - List.length ptys in   (* (a method's self has no type) *)
+  let words = List.mapi (fun i t ->
+      match Option.bind (if i + n < 0 then None else List.nth_opt lents (i + n)) (fun l -> refused_type defloc l t) with
+      | Some i -> 1 + i
+      | None -> param_word (Some t)) ptys in
+  List.iter (u32 b) (List.init (nparams - List.length words) (fun _ -> 0) @ words);
   u32 b (ty_word ret);
   (* a generator function's: what it yields *)
   u32 b (ty_word (match ret with Some (TIter t | TGen (t, _, _)) -> Some t | _ -> None));
