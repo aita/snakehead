@@ -733,35 +733,35 @@ l 52 55
 l 56 61
 f 48 62 34 attempt
 64 46 attempt(lambda: Outer.Color(5))
-f 65 72 46 <lambda>
-74 47 attempt(lambda: color("a"))
-f 75 82 47 <lambda>
-84 48 attempt(lambda: Outer.Num(5))
-f 85 92 48 <lambda>
-95 41 def main():
-105 42 for x in [Outer.Item(1), Sub(1), Outer.Color.RED, Outer.Num.ONE, Outer.Error("q"), Outer.Item.Deep(1).v]:
-132 43 print(x, [x], f"{x!r}", type(x), type(x).__name__, type(x).__qualname__)
-149 44 print(type(Outer.Item.Deep(1)).__qualname__)
-152 45 color = [Outer.Color][0]
-154 46 attempt(lambda: Outer.Color(5))
-155 47 attempt(lambda: color("a"))
-156 48 attempt(lambda: Outer.Num(5))
-158 49 try:
-160 50 raise Outer.Error("last")
-l 159 161
-163 52 print(type(e).__name__, type(e).__qualname__, e)
-l 162 167
-f 96 168 41 main
-171 6 from enum import Enum, IntEnum
-175 0 
-189 17 self.v = v
-194 19 class Color(Enum):
-198 20 RED = 1
-214 22 class Num(IntEnum):
-218 23 ONE = 1
-230 26 pass
-239 55 main()
-f 172 240 1 <module>
-244 6 from enum import Enum, IntEnum
-g 365
-366 6 from enum import Enum, IntEnum
+f 65 73 46 <lambda>
+75 47 attempt(lambda: color("a"))
+f 76 84 47 <lambda>
+86 48 attempt(lambda: Outer.Num(5))
+f 87 95 48 <lambda>
+98 41 def main():
+109 42 for x in [Outer.Item(1), Sub(1), Outer.Color.RED, Outer.Num.ONE, Outer.Error("q"), Outer.Item.Deep(1).v]:
+136 43 print(x, [x], f"{x!r}", type(x), type(x).__name__, type(x).__qualname__)
+153 44 print(type(Outer.Item.Deep(1)).__qualname__)
+156 45 color = [Outer.Color][0]
+158 46 attempt(lambda: Outer.Color(5))
+159 47 attempt(lambda: color("a"))
+160 48 attempt(lambda: Outer.Num(5))
+162 49 try:
+164 50 raise Outer.Error("last")
+l 163 165
+167 52 print(type(e).__name__, type(e).__qualname__, e)
+l 166 171
+f 99 172 41 main
+175 6 from enum import Enum, IntEnum
+180 0 
+194 17 self.v = v
+199 19 class Color(Enum):
+203 20 RED = 1
+219 22 class Num(IntEnum):
+223 23 ONE = 1
+235 26 pass
+244 55 main()
+f 176 245 1 <module>
+249 6 from enum import Enum, IntEnum
+g 370
+371 6 from enum import Enum, IntEnum

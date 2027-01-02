@@ -25,6 +25,7 @@ Int P_0::inc()
 {
     SNK_DEF("inc", 6, Int);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_count_1{"count"};
     static constinit const py::dyn::Site site_count_2{"count"};
     static constinit const py::dyn::Site site_count_3{"count"};
@@ -48,6 +49,7 @@ SNK_SMALL void P_1::setup(Any v)
 {
     SNK_DEF("setup", 14, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_value_1{"value"};  SNK_ROOTS(this, v);
     py::dyn::setattr(site_value_1, py::box(py::type_of(this)), v);  SNK_DROP(v); SNK_CHECK_GC(14);
 }
@@ -57,6 +59,7 @@ SNK_SMALL Int M_2::go()
 {
     SNK_DEF("go", 25, Int);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_seen_1{"seen"};
     static constinit const py::dyn::Site site_seen_2{"seen"};  SNK_ROOTS(this);
     py::dyn::setattr(site_seen_1, py::box(py::type_of(this)), py::box(Int(1)));  SNK_CHECK_GC(25);
@@ -71,6 +74,7 @@ const py::Descriptor* Reg_3::add(Any k)
 {
     SNK_DEF("add", 34, const py::Descriptor*);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_total_1{"total"};
@@ -98,6 +102,7 @@ void Reg_3::bump()
 {
     SNK_DEF("bump", 35, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_total_1{"total"};
     static constinit const py::dyn::Site site_total_2{"total"};
     static constinit const py::dyn::Site site_last_1{"last"};
@@ -117,6 +122,7 @@ const py::Descriptor* Model_4::build()
 {
     SNK_DEF("build", 51, const py::Descriptor*);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_fields_1{"fields"};
     static constinit const py::dyn::Site site_make_1{"make"};
     list<Any> comp = list<Any>::to_fill();
@@ -152,6 +158,7 @@ Any P_5::inc()
 {
     SNK_DEF("inc", 63, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_n_2{"n"};
     static constinit const py::dyn::Site site_n_3{"n"};
@@ -174,6 +181,7 @@ void P_8::init_()
 {
     SNK_DEF("__init__", 83, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_n_2{"n"};
     static constinit const py::dyn::Site site_n_3{"n"};
@@ -207,8 +215,9 @@ void P_8::init_()
 // L53: lambda self, x:
 Any lambda_closure_0::operator()(Any self, Any x)
 {
-    SNK_DEF("<lambda>", 53, Any);  SNK_ROOTS(self, x);
+    SNK_DEF("<lambda>", 53, Any);
 
+    const py::call_level level_;  SNK_ROOTS(self, x);
     // L53: (type(self).__name__, x)
     str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {self}));
             SNK_DROP(self); SNK_CHECK(53); SNK_GC_WITH(tmp_1);
@@ -220,6 +229,7 @@ list<Any> each(list<const py::Descriptor*> cs)
 {
     SNK_DEF("each", 44, list<Any>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_total_1{"total"};
     list<Any> comp = list<Any>::with_room(py::room_of(cs));
             SNK_ROOTS(cs, comp, (const py::Descriptor*) c);
@@ -236,6 +246,7 @@ SNK_SMALL void f(const py::Descriptor* c)
 {
     SNK_DEF("f", 77, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};
     py::dyn::setattr(site_n_1, py::box(c), py::box(Int(9)));  SNK_CHECK_GC(77);
 }
@@ -245,6 +256,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_count_1{"count"};
     static constinit const py::dyn::Site site_count_2{"count"};
     static constinit const py::dyn::Site site_count_3{"count"};

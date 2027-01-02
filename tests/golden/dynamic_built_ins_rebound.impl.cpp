@@ -26,10 +26,11 @@ constexpr const char* snk_file_ = "dynamic_built_ins_rebound.py";
 Any kinds(Int x)
 {
     SNK_DEF("kinds", 9, Any);
-    SNK_ROOTS(x, (Any) tmp_2, (Any) snk_u, (Any) tmp_4, (py::list<Any>) comp,
-            (py::shadow::ErasedWide) held, (py::str) y, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
-            (Any) tmp_9);
 
+    const py::call_level level_;
+            SNK_ROOTS(x, (Any) tmp_2, (Any) snk_u, (Any) tmp_4, (py::list<Any>) comp,
+                    (py::shadow::ErasedWide) held, (py::str) y, (Any) tmp_6, (Any) tmp_7,
+                    (Any) tmp_8, (Any) tmp_9);
     // L10: return isinstance(x, int), isinstance(x, str), [int(y) for y in "12"], str(x),
     //         list("ab"), max(1, 2), float("1.5")
     bool tmp_1 =
@@ -73,8 +74,9 @@ Any kinds(Int x)
 Any conv(Int x)
 {
     SNK_DEF("conv", 13, Any);
-    SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) snk_u, (Any) tmp_5);
 
+    const py::call_level level_;
+            SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) snk_u, (Any) tmp_5);
     // L14: return bool(x), dict(a=1), len("abc"), sorted([2, 1]), min([3, 2])
     SNK_REQUIRE(py::var_is_set(dynamic_built_ins_rebound::snk_h_set_bool, py::FaultKind::NameError,
             "name 'bool' is not defined"), 14);  SNK_GC();
@@ -101,8 +103,9 @@ Any conv(Int x)
 // L33: def total(xs):
 SNK_SMALL Any total(Any xs)
 {
-    SNK_DEF("total", 33, Any);  SNK_ROOTS(xs, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("total", 33, Any);
 
+    const py::call_level level_;  SNK_ROOTS(xs, (Any) tmp_2, (Any) tmp_3);
     // L34: return isinstance(xs, tuple), sum(xs), str(xs)
     SNK_REQUIRE(py::var_is_set(dynamic_built_ins_rebound::snk_h_set_tuple, py::FaultKind::NameError,
             "name 'tuple' is not defined"), 34);  SNK_GC();
@@ -124,12 +127,14 @@ SNK_SMALL Any total(Any xs)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-            (Any) tmp_7, (Any) tmp_8, (Any) held17, (Any) held17_2, (py::str) held17_3, (Any) tmp_9,
-            (Any) tmp_10, (Any) kinds_1, (Any) tuple_1, (Any) list_1, (Any) tmp_11, (Any) len_1,
-            (Any) tmp_13, (Any) sum_1, (Any) len_2, (Any) tmp_14, (Any) tmp_15, (Any) total_1,
-            (Any) total_2, (Any) tmp_16, (Any) held42, (Any) held42_2, (Any) str_1, (Any) held42_3);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
+                    (Any) tmp_7, (Any) tmp_8, (Any) held17, (Any) held17_2, (py::str) held17_3,
+                    (Any) tmp_9, (Any) tmp_10, (Any) kinds_1, (Any) tuple_1, (Any) list_1,
+                    (Any) tmp_11, (Any) len_1, (Any) tmp_13, (Any) sum_1, (Any) len_2, (Any) tmp_14,
+                    (Any) tmp_15, (Any) total_1, (Any) total_2, (Any) tmp_16, (Any) held42,
+                    (Any) held42_2, (Any) str_1, (Any) held42_3);
     // L0:
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::max_>,

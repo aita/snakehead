@@ -62,6 +62,7 @@ str R::repr_()
 {
     SNK_DEF("__repr__", 12, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_items_1{"items"};
     // L13: return ", ".join(f"{k}={v}" for k, v in self.__dict__.items())
@@ -100,6 +101,7 @@ void S::init_(tuple_of<Any> _dyn_a)
 {
     SNK_DEF("__init__", 17, void);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(this, _dyn_a, a);
             SNK_ROOTS(this, _dyn_a, a, (Any) unpacked18_8, (Any) unpacked18_2, (Any) unpacked18_3);
     this->y = py::stored<Any>(this, Any());  SNK_GC();
@@ -129,9 +131,10 @@ void S::init_(tuple_of<Any> _dyn_a)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((R*) print_arg0, (R*) print_arg2, (S*) print_arg4, (S*) s_1, (Any) object_dict_1,
-            (R*) r_1, (py::dyn::Loop) loop_1);
 
+    const py::call_level level_;
+            SNK_ROOTS((R*) print_arg0, (R*) print_arg2, (S*) print_arg4, (S*) s_1,
+                    (Any) object_dict_1, (R*) r_1, (py::dyn::Loop) loop_1);
     ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
 
     // L22: print(R(1, 2), "|", R(0), "|", S(1, (2, 3), 4, 5))

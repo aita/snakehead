@@ -374,79 +374,79 @@ file dynamic_bare_hints.cppm dynamic_bare_hints.py
 81 34 class Shape:
 file dynamic_bare_hints.impl.cpp dynamic_bare_hints.py
 28 15 def __init__(self, items: list) -> None:
-32 16 self.items = items
-34 17 self.seen = {}
-37 18 self.names: set = set()
-39 19 self.one: tuple = (1, "a")
-f 29 41 15 __init__
-59 29 class Point(NamedTuple):
-f 60 72 29 __repr__
-75 40 def collect(*args: int) -> tuple:
-77 41 return args
-81 44 def total(xs: list) -> int:
-85 45 n = 0
-87 46 for x in xs:
-88 47 n += x
-91 48 return n
-f 82 93 44 total
-96 51 def pick(d: dict, k: str, q: deque, f: frozenset, t: tuple | None = None) -> list:
-103 52 return [d[k], q.popleft(), len(f), t]
-f 98 109 51 pick
-112 55 def either(flag: bool) -> list:
-116 56 if flag:
-117 57 return [1, 2]
-119 58 return ["a", None]
-f 113 120 55 either
-123 61 def pairs(xs: list[tuple], more: dict[str, list]) -> tuple:
-128 62 return xs[0], more["a"]
-f 124 134 61 pairs
-137 65 def numbered(s: set, t: "tuple") -> dict:
-141 66 out: dict = {}
-143 67 for i, x in enumerate(sorted(s)):
-155 68 out[i] = x
-158 69 out["t"] = t
-159 70 return out
-f 138 160 65 numbered
-163 98 def shown(x: dict | int | None, y: list | str = "") -> str:
-169 99 if isinstance(x, dict):
-178 100 return "dict " + str(sorted(x)) + str(y)
-188 101 return repr(x) + repr(y)
-f 164 194 98 shown
-197 5 import collections
-235 0 
-241 26 where: tuple = (0, 0)
-245 22 @dataclass
-248 29 class Point(NamedTuple):
-252 35 known: dict = {}
-256 36 weights: ClassVar[dict] = {"a": 1.0}
-260 37 order: list = [3, "b"]
-265 77 b = Bag([1, "x", 2.5])
-270 78 b.names.add("n")
-276 79 b.names.add(3)
-282 80 b.seen["a"] = 1
-288 81 b.seen[2] = "two"
-294 82 print(b.items, sorted(b.names, key=str), b.one, b.seen)
-315 83 b.items = ["other"]
-322 84 b.items.append(4)
-331 85 print(b.items, total([1, 2, 3]))
-340 86 print(pick({"a": 1}, "a", deque([1, 2]), frozenset([1])))
-352 87 print(pick({"a": 1}, "a", collections.deque([1, 2]), frozenset({1}), (1, 2, 3)))
-367 88 xs: list = []
-370 89 xs.append(1)
-373 90 xs.append("two")
-376 91 print(xs, isinstance(xs, list), either(True), either(False))
-386 92 r = Row([1, "b"], {1: "one", "k": 2})
-393 93 r.cells.append(None)
-395 94 print(r, Point((1, "p"), ["t", 5]))
-401 95 print(pairs([(1, 2), ("a", None)], {"a": [1, "z"]}), numbered({3, 1, 2}, (1,)))
-415 104 print(shown({"a": 1}, [1, "b"]), shown(3), shown(None, "s"), shown({}, []))
-431 105 Shape.known["k"] = 1
-434 106 Shape().order.append(None)
-440 107 print(Shape.known, Shape.weights, Shape().order, collect(1, 2))
-449 108 print(r == Row([1, "b", None], {1: "one", "k": 2}), r != Row([1.0, "b", None], {True: "one", "k": 2}), r in [Row([], {}), r])
-f 198 487 1 <module>
-491 5 import collections
-g 574
-575 5 import collections
-g 629
-630 5 import collections
+33 16 self.items = items
+35 17 self.seen = {}
+38 18 self.names: set = set()
+40 19 self.one: tuple = (1, "a")
+f 29 42 15 __init__
+60 29 class Point(NamedTuple):
+f 61 74 29 __repr__
+77 40 def collect(*args: int) -> tuple:
+79 41 return args
+83 44 def total(xs: list) -> int:
+88 45 n = 0
+90 46 for x in xs:
+91 47 n += x
+94 48 return n
+f 84 96 44 total
+99 51 def pick(d: dict, k: str, q: deque, f: frozenset, t: tuple | None = None) -> list:
+107 52 return [d[k], q.popleft(), len(f), t]
+f 101 113 51 pick
+116 55 def either(flag: bool) -> list:
+120 56 if flag:
+121 57 return [1, 2]
+123 58 return ["a", None]
+f 117 124 55 either
+127 61 def pairs(xs: list[tuple], more: dict[str, list]) -> tuple:
+132 62 return xs[0], more["a"]
+f 128 138 61 pairs
+141 65 def numbered(s: set, t: "tuple") -> dict:
+146 66 out: dict = {}
+148 67 for i, x in enumerate(sorted(s)):
+160 68 out[i] = x
+163 69 out["t"] = t
+164 70 return out
+f 142 165 65 numbered
+168 98 def shown(x: dict | int | None, y: list | str = "") -> str:
+175 99 if isinstance(x, dict):
+184 100 return "dict " + str(sorted(x)) + str(y)
+194 101 return repr(x) + repr(y)
+f 169 200 98 shown
+203 5 import collections
+242 0 
+248 26 where: tuple = (0, 0)
+252 22 @dataclass
+255 29 class Point(NamedTuple):
+259 35 known: dict = {}
+263 36 weights: ClassVar[dict] = {"a": 1.0}
+267 37 order: list = [3, "b"]
+272 77 b = Bag([1, "x", 2.5])
+277 78 b.names.add("n")
+283 79 b.names.add(3)
+289 80 b.seen["a"] = 1
+295 81 b.seen[2] = "two"
+301 82 print(b.items, sorted(b.names, key=str), b.one, b.seen)
+322 83 b.items = ["other"]
+329 84 b.items.append(4)
+338 85 print(b.items, total([1, 2, 3]))
+347 86 print(pick({"a": 1}, "a", deque([1, 2]), frozenset([1])))
+359 87 print(pick({"a": 1}, "a", collections.deque([1, 2]), frozenset({1}), (1, 2, 3)))
+374 88 xs: list = []
+377 89 xs.append(1)
+380 90 xs.append("two")
+383 91 print(xs, isinstance(xs, list), either(True), either(False))
+393 92 r = Row([1, "b"], {1: "one", "k": 2})
+400 93 r.cells.append(None)
+402 94 print(r, Point((1, "p"), ["t", 5]))
+408 95 print(pairs([(1, 2), ("a", None)], {"a": [1, "z"]}), numbered({3, 1, 2}, (1,)))
+422 104 print(shown({"a": 1}, [1, "b"]), shown(3), shown(None, "s"), shown({}, []))
+438 105 Shape.known["k"] = 1
+441 106 Shape().order.append(None)
+447 107 print(Shape.known, Shape.weights, Shape().order, collect(1, 2))
+456 108 print(r == Row([1, "b", None], {1: "one", "k": 2}), r != Row([1.0, "b", None], {True: "one", "k": 2}), r in [Row([], {}), r])
+f 204 494 1 <module>
+498 5 import collections
+g 581
+582 5 import collections
+g 636
+637 5 import collections

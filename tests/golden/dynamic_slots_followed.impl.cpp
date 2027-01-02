@@ -110,8 +110,9 @@ str tries(fn<Any()> f)
 
 Any lambda_closure_2::operator()(Any locals)
 {
-    SNK_DEF("<lambda>", 46, Any);  SNK_ROOTS(locals);
+    SNK_DEF("<lambda>", 46, Any);
 
+    const py::call_level level_;  SNK_ROOTS(locals);
     // L46: locals * 2
     Any tmp_1 = py::dyn::mul(locals, py::box(Int(2)));
             SNK_DROP(locals); SNK_CHECK(46); SNK_GC_WITH(tmp_1);
@@ -156,6 +157,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 59, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_zz_1{"zz"};
     // L59: c.zz
     Any tmp_1 = py::dyn::getattr(site_zz_1, py::box(dynamic_slots_followed::c));
@@ -168,6 +170,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<Point> point_obj;
     ::snk::math::snk_h_init();  SNK_CHECK(4);
     dynamic_slots_followed::snk_u_Zudyncls_PointZd_ZuZuslots_Zu =

@@ -257,6 +257,7 @@ void tries(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("tries", 18, void);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, a);
             SNK_ROOTS(f, _dyn_a, a, (Any) tmp_1, (str) print_arg0);
     SNK_TRY {
@@ -285,6 +286,7 @@ void snk_h_ov200_change(Any l, Int n)
 {
     SNK_DEF("change", 25, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_insert_1{"insert"};
     static constinit const py::dyn::Site site_insert_2{"insert"};
     static constinit const py::dyn::Site site_insert_3{"insert"};
@@ -418,6 +420,7 @@ void snk_h_ov250_change(Any l, double n)
 {
     SNK_DEF("change", 25, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_insert_1{"insert"};
     static constinit const py::dyn::Site site_insert_2{"insert"};
     static constinit const py::dyn::Site site_insert_3{"insert"};
@@ -541,8 +544,9 @@ void snk_h_ov250_change(Any l, double n)
 // L61: def steps(l):
 SNK_SMALL void steps(Any l)
 {
-    SNK_DEF("steps", 61, void);  SNK_ROOTS(l);
+    SNK_DEF("steps", 61, void);
 
+    const py::call_level level_;  SNK_ROOTS(l);
     py::dyn::setslice(l, Any(), Any(), py::box(Int(2)), py::box(list<Any>{py::box(Int(1))}));
             SNK_DROP(l); SNK_CHECK_GC(62);
 }
@@ -552,6 +556,7 @@ void ends(list<std::pair<Int, str>> l)
 {
     SNK_DEF("ends", 65, void);
 
+    const py::call_level level_;
     // L66: print(l.pop(), l)
     list<std::pair<Int, str>> own66 = l;  SNK_ROOTS(l, own66);
     py::dyn::own_list(own66);  SNK_CHECK_GC(66);
@@ -568,8 +573,9 @@ void ends(list<std::pair<Int, str>> l)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((T*) t_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
 
+    const py::call_level level_;
+            SNK_ROOTS((T*) t_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     // L73: t = T()
 
     T* t_1 = py::init_rooted(py::make<T>());  SNK_KEEP(t_1); SNK_CHECK(73);

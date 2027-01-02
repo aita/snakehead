@@ -85,6 +85,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_m_1{"m"};
     dynamic_hasattr_every::snk_u_Zudyncls_BelowZd_x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_hasattr_every::snk_u_Zudyncls_SlotsZd_ZuZuslots_Zu =

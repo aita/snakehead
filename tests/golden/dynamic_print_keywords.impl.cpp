@@ -27,6 +27,7 @@ SNK_SMALL void log(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("log", 4, void);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, _dyn_k, a);
     Any k = py::box(_dyn_k);  SNK_GC_WITH(_dyn_a, _dyn_k, a, k);
             SNK_ROOTS(_dyn_a, _dyn_k, a, k, (Any) tmp_1, (Any) tmp_2);
@@ -60,6 +61,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     ::snk::io::snk_h_init();
     dynamic_print_keywords::opts = py::stored_global<Any>(py::dyn::unbound());
     dynamic_print_keywords::p = py::stored_global<Any>(py::dyn::unbound());

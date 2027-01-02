@@ -53,6 +53,7 @@ Any nest(Int n, Any make)
 {
     SNK_DEF("nest", 17, Any);
 
+    const py::call_level level_;
     Any x = py::dyn::unbound();  SNK_ROOTS(n, make, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     x = py::dyn::call(make, {Any()});  SNK_CHECK(18); SNK_GC_WITH(x);
     // L19: for i in range(n):
@@ -88,6 +89,7 @@ Any tuple_nest(Int n)
 {
     SNK_DEF("tuple_nest", 24, Any);
 
+    const py::call_level level_;
     Any x = py::dyn::unbound();
     x = py::box(std::tuple<>{});  SNK_GC_WITH(n, x);
     // L26: for _ in range(n):
@@ -122,6 +124,7 @@ Any tried(Any f)
 {
     SNK_DEF("tried", 31, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(result);
     SNK_TRY {
@@ -144,6 +147,7 @@ SNK_SMALL Any idx(Any t, Any e)
 {
     SNK_DEF("idx", 38, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_index_1{"index"};
     // L39: return t.index(e)
     Any tmp_1 = py::dyn::callmethod(site_index_1, t, {e});  SNK_CHECK(39);
@@ -154,6 +158,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 46, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_index_1{"index"};
     // L46: a.index(e)
     Any tmp_1 = py::dyn::callmethod(site_index_1, py::box(a), {py::box(e)});
@@ -165,6 +170,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 47, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_count_1{"count"};
     // L47: a.count(e)
     Any tmp_1 = py::dyn::callmethod(site_count_1, py::box(a), {py::box(e)});
@@ -176,6 +182,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 48, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_remove_1{"remove"};
     // L48: a.remove(e)
     Any tmp_1 = py::dyn::callmethod(site_remove_1, py::box(a), {py::box(e)});
@@ -187,6 +194,7 @@ Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 49, Any);
 
+    const py::call_level level_;
     // L49: e in a
     Any tmp_1 = py::box(e);  SNK_CHECK(49); SNK_GC_WITH(tmp_1);  SNK_ROOTS(tmp_1);
     bool tmp_2 = py::dyn::is_in(tmp_1, py::box(a));  SNK_DROP(tmp_1); SNK_CHECK_GC(49);
@@ -209,6 +217,7 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 53, Any);
 
+    const py::call_level level_;
     // L53: [E(1)] < [e]
     Any tmp_1 = py::box(py::init(py::make<E>(), 1));  SNK_CHECK(53); SNK_GC_WITH(tmp_1);
     Any snk_u = py::box(list<Any>{tmp_1});  SNK_GC_WITH(snk_u);
@@ -222,6 +231,7 @@ Any lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 54, Any);
 
+    const py::call_level level_;
     // L54: {E(1), e}
     Any tmp_1 = py::box(py::init(py::make<E>(), 1));  SNK_CHECK(54); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::box(e);  SNK_CHECK(54); SNK_GC_WITH(tmp_1, tmp_2);  SNK_ROOTS(tmp_1, tmp_2);
@@ -232,8 +242,9 @@ Any lambda_closure_6::operator()()
 
 Any lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 55, Any);  SNK_ROOTS((Any) boolop, (Any) tmp_2);
+    SNK_DEF("<lambda>", 55, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) boolop, (Any) tmp_2);
     // L55: iter(a) and e in iter(a)
     Any boolop = py::dyn::iterator_of(py::box(a));  SNK_KEEP(boolop); SNK_CHECK_GC(55);
     // L55: iter(a) and e in iter(a)
@@ -282,6 +293,7 @@ Any lambda_closure_11::operator()()
 {
     SNK_DEF("<lambda>", 58, Any);
 
+    const py::call_level level_;
     // L58: [E(1)] == [e]
     Any tmp_1 = py::box(py::init(py::make<E>(), 1));  SNK_CHECK(58); SNK_GC_WITH(tmp_1);
     Any snk_u = py::box(list<Any>{tmp_1});  SNK_GC_WITH(snk_u);
@@ -307,8 +319,9 @@ Any lambda_closure_13::operator()(Any x)
 
 Any lambda_closure_14::operator()()
 {
-    SNK_DEF("<lambda>", 59, Any);  SNK_ROOTS((Any) tmp_1, (Any) nest_1);
+    SNK_DEF("<lambda>", 59, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1, (Any) nest_1);
     // L59: nest(150, lambda x: [x]) < nest(150, lambda x: [x])
     Any tmp_1 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_12{})),
             []() -> const py::dyn::FuncInfo* {
@@ -334,6 +347,7 @@ Any lambda_closure_15::operator()()
 {
     SNK_DEF("<lambda>", 62, Any);
 
+    const py::call_level level_;
     // L62: len({deep})
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {deep});  SNK_CHECK(62); SNK_GC_WITH(tmp_1);
     Int tmp_2 = py::dyn::len(tmp_1);  SNK_CHECK(62);
@@ -344,6 +358,7 @@ Any lambda_closure_16::operator()()
 {
     SNK_DEF("<lambda>", 62, Any);
 
+    const py::call_level level_;
     // L62: len({deep: 1})
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {deep, py::box(Int(1))});
             SNK_CHECK(62); SNK_GC_WITH(tmp_1);
@@ -356,6 +371,7 @@ void main()
 {
     SNK_DEF("main", 42, void);
 
+    const py::call_level level_;
     Any deep = py::dyn::unbound();
     // L43: a = [E(1), 2]
     Any tmp_1 = py::box(py::init(py::make<E>(), 1));  SNK_CHECK(43); SNK_GC_WITH(deep, tmp_1);

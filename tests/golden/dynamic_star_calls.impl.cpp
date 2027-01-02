@@ -49,6 +49,7 @@ SNK_SMALL Any C::m(tuple_of<Any> _dyn_a)
 {
     SNK_DEF("m", 23, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(this, _dyn_a, a);  SNK_ROOTS(this, a);
     // L24: return (self.x, self.y) + a
     Any tmp_1 = py::dyn::add(py::box(std::pair<Any, Any>{this->x, this->y}), a);
@@ -170,6 +171,7 @@ SNK_SMALL Any f(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("f", 10, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
 
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, _dyn_k, a);
@@ -197,6 +199,7 @@ SNK_SMALL Any grows(Any xs, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("grows", 27, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
 
     Any a = py::box(_dyn_a);  SNK_GC_WITH(xs, _dyn_a, a);  SNK_ROOTS(xs, a);
@@ -211,6 +214,7 @@ void tries(Any h, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("tries", 32, void);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(h, _dyn_a, _dyn_k, a);
 
     Any k = py::box(_dyn_k);  SNK_GC_WITH(h, _dyn_a, _dyn_k, a, k);
@@ -240,6 +244,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_m_1{"m"};
     static constinit const py::dyn::Site site_m_2{"m"};
     static constinit const py::dyn::Site site_substitute_1{"substitute"};

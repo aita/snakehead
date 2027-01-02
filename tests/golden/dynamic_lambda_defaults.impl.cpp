@@ -33,6 +33,7 @@ SNK_SMALL Any call(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("call", 5, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, _dyn_k, a);
     Any k = py::box(_dyn_k);  SNK_GC_WITH(f, _dyn_a, _dyn_k, a, k);  SNK_ROOTS(f, a);
     // L5: return f(*a, **k)
@@ -46,6 +47,7 @@ SNK_SMALL Any _snk_lambda_6_11(tuple_of<Any> _dyn_a, Any k)
 {
     SNK_DEF("<lambda>", 6, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, k, a);  SNK_ROOTS(k, a);
     // L6: t(1)
     bool tmp_1 = py::dyn::is_omitted(k);  SNK_CHECK_GC(6);
@@ -70,6 +72,7 @@ SNK_SMALL Any _snk_lambda_8_14(tuple_of<Any> _dyn_a, Any n)
 {
     SNK_DEF("<lambda>", 8, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, n, a);  SNK_ROOTS(n, a);
     // L8: t(3)
     bool tmp_1 = py::dyn::is_omitted(n);  SNK_CHECK_GC(8);
@@ -96,6 +99,7 @@ SNK_SMALL Any _snk_lambda_9_19(tuple_of<Any> _dyn_a, Any z)
 {
     SNK_DEF("<lambda>", 9, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, z, a);  SNK_ROOTS(z);
     // L9: t(4)
     bool tmp_1 = py::dyn::is_omitted(z);  SNK_CHECK_GC(9);
@@ -124,6 +128,7 @@ SNK_SMALL Any _snk_lambda_12_7(tuple_of<Any> _dyn_a, Any top)
     static constexpr py::Function fn_{"<lambda>", snk_file_, 12};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, top, a);  SNK_ROOTS(top);
     // L12: i < top
     bool tmp_1 = py::dyn::lt(py::box(dynamic_lambda_defaults::i), top);
@@ -136,6 +141,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_lambda_defaults::x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_lambda_defaults::snk_h_set_x = false;
     dynamic_lambda_defaults::log = py::stored_global<list<Int>>(list<Int>::to_fill());

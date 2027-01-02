@@ -91,7 +91,7 @@
 #define SNK_ENTER()                                                                                \
     if (!snakehead::enter()) [[unlikely]]                                                          \
         return snk_ret_();                                                                         \
-    snakehead::activation depth_
+    snakehead::entered depth_
 
 // Around the whole body of a function whose own frame may be larger than what a counted entry keeps
 // free of the stack (compiler/ocaml/src/semantic/effects.ml, frame_bytes): the function tests for the
@@ -157,7 +157,7 @@
 #define SNK_ENTER_POLL()                                                                           \
     if (!snakehead::enter_and_poll()) [[unlikely]]                                                 \
         return snk_ret_();                                                                         \
-    snakehead::activation depth_
+    snakehead::entered depth_
 #define SNK_POLLED() snakehead::safepoint()
 // (in a program with threads: with the references that are used after it and have no slot, as SNK_GC_WITH)
 #define SNK_POLLED_WITH(...) snakehead::shadow::polled_with(__VA_ARGS__)

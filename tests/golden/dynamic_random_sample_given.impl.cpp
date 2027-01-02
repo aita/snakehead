@@ -97,8 +97,9 @@ bool gen::next(Int& out)
 // L11: def f(name, xs):
 void f(str name, Any xs)
 {
-    SNK_DEF("f", 11, void);  SNK_ROOTS(name, xs, (str) print_arg1);
+    SNK_DEF("f", 11, void);
 
+    const py::call_level level_;  SNK_ROOTS(name, xs, (str) print_arg1);
     SNK_TRY {
         // L13: print(name, len(random.sample(xs, 2)))
         Any sample_1 = ::snk::_dyn_random::sample(xs, py::box(Int(2)));
@@ -116,8 +117,9 @@ void f(str name, Any xs)
 // L30: def g():
 void g()
 {
-    SNK_DEF("g", 30, void);  SNK_ROOTS((Any) population);
+    SNK_DEF("g", 30, void);
 
+    const py::call_level level_;  SNK_ROOTS((Any) population);
     SNK_TRY {
         // L32: print(random.sample(gen(), 2))
         Any population = py::dyn::from_iterator(py::make<dynamic_random_sample_given::gen>());
@@ -152,8 +154,9 @@ str lambda_closure_1::operator()(Int key)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
     ::snk::random::snk_h_init();  SNK_CHECK(0);
     ::snk::_dyn_random::snk_h_init();  SNK_CHECK(2);
 

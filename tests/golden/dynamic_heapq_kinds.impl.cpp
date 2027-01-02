@@ -61,6 +61,7 @@ SNK_SMALL bool P::snk_u_ZuZult_Zu(Any o)
     static constexpr py::Function fn_{"__lt__", snk_file_, 16};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this, o, (Any) snk_u);
     if (!this->act.is_none()) {
@@ -80,6 +81,7 @@ SNK_SMALL str P::repr_()
 {
     SNK_DEF("__repr__", 21, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L22: return f"P{self.n}"
     str tmp_1 = py::dyn::as_str(py::dyn::plain_text(this->n));  SNK_CHECK(22); SNK_GC_WITH(tmp_1);
@@ -91,6 +93,7 @@ Any order(Any items, bool most)
 {
     SNK_DEF("order", 25, Any);
 
+    const py::call_level level_;
     Any h = py::dyn::unbound();
     h = py::box(list<Any>::to_fill());  SNK_GC_WITH(items, h);
     Any x;  SNK_ROOTS(items, h, x, (py::dyn::Loop) loop_1, (Any) first, (list<Any>) out_);
@@ -201,8 +204,9 @@ Any lambda_closure_0::operator()(Any n)
 
 Any lambda_closure_1::operator()(Any shorter_arg0)
 {
-    SNK_DEF("<lambda>", 57, Any);  SNK_ROOTS(shorter_arg0);
+    SNK_DEF("<lambda>", 57, Any);
 
+    const py::call_level level_;  SNK_ROOTS(shorter_arg0);
     // L57: str
     str tmp_1 = py::dyn::as_str(py::dyn::str_text(shorter_arg0));
             SNK_DROP(shorter_arg0); SNK_CHECK(57); SNK_GC_WITH(tmp_1);
@@ -211,8 +215,9 @@ Any lambda_closure_1::operator()(Any shorter_arg0)
 
 Any lambda_closure_2::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 58, Any);  SNK_ROOTS(n);
+    SNK_DEF("<lambda>", 58, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n);
     // L58: n / 3
     Any tmp_1 = py::dyn::truediv(n, py::box(Int(3)));
             SNK_DROP(n); SNK_CHECK(58); SNK_GC_WITH(tmp_1);
@@ -221,8 +226,9 @@ Any lambda_closure_2::operator()(Any n)
 
 Any lambda_closure_3::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 59, Any);  SNK_ROOTS(n);
+    SNK_DEF("<lambda>", 59, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n);
     // L59: n if n % 2 else n / 2
     Any tmp_1 = py::dyn::mod(n, py::box(Int(2)));  SNK_CHECK(59); SNK_GC_WITH(tmp_1);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(59);
@@ -238,8 +244,9 @@ Any lambda_closure_3::operator()(Any n)
 
 Any lambda_closure_4::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 60, Any);  SNK_ROOTS(n, (Any) tmp_1);
+    SNK_DEF("<lambda>", 60, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n, (Any) tmp_1);
     // L60: (n % 3, str(n))
     Any tmp_1 = py::dyn::mod(n, py::box(Int(3)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
     str tmp_2 = py::dyn::as_str(py::dyn::str_text(n));  SNK_CHECK(60);
@@ -248,8 +255,9 @@ Any lambda_closure_4::operator()(Any n)
 
 Any lambda_closure_5::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 61, Any);  SNK_ROOTS(n, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 61, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n, (Any) tmp_1, (Any) tmp_2);
     // L61: (n % 3, (n % 2, n / 7), "x")
     Any tmp_1 = py::dyn::mod(n, py::box(Int(3)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
     Any tmp_2 = py::dyn::mod(n, py::box(Int(2)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(61);
@@ -263,6 +271,7 @@ Any lambda_closure_6::operator()(Any n)
 {
     SNK_DEF("<lambda>", 62, Any);
 
+    const py::call_level level_;
     // L62: (n,) * (n % 4)
     Any snk_u = py::box(std::tuple<Any>{n});  SNK_GC_WITH(n, snk_u);  SNK_ROOTS(n, snk_u);
     Any tmp_1 = py::dyn::mod(n, py::box(Int(4)));  SNK_DROP(n); SNK_CHECK(62); SNK_GC_WITH(tmp_1);
@@ -272,8 +281,9 @@ Any lambda_closure_6::operator()(Any n)
 
 Any lambda_closure_7::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 63, Any);  SNK_ROOTS(n);
+    SNK_DEF("<lambda>", 63, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n);
     // L63: [n % 5, n]
     Any tmp_1 = py::dyn::mod(n, py::box(Int(5)));  SNK_CHECK(63); SNK_GC_WITH(tmp_1);
     return py::box(list<Any>{tmp_1, n});
@@ -281,8 +291,9 @@ Any lambda_closure_7::operator()(Any n)
 
 Any lambda_closure_8::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 64, Any);  SNK_ROOTS(n);
+    SNK_DEF("<lambda>", 64, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n);
     // L64: n + 2**70 if n % 3 else n
     Any tmp_1 = py::dyn::mod(n, py::box(Int(3)));  SNK_CHECK(64); SNK_GC_WITH(tmp_1);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(64);
@@ -304,8 +315,9 @@ Any lambda_closure_8::operator()(Any n)
 
 Any lambda_closure_9::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 65, Any);  SNK_ROOTS(n, (Any) tmp_1);
+    SNK_DEF("<lambda>", 65, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n, (Any) tmp_1);
     // L65: n % 2 == 0
     Any tmp_1 = py::dyn::mod(n, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(65);
     bool tmp_2 = py::dyn::eq(tmp_1, py::box(Int(0)));  SNK_DROP(tmp_1); SNK_CHECK_GC(65);
@@ -316,6 +328,7 @@ Any lambda_closure_10::operator()(Any n)
 {
     SNK_DEF("<lambda>", 66, Any);
 
+    const py::call_level level_;
     // L66: "é" + chr(200 + n * 300)
     Any snk_u_1 = py::box(str("é"));  SNK_GC_WITH(n, snk_u_1);
     Any snk_u = py::box(Int(200));  SNK_GC_WITH(n, snk_u_1, snk_u);
@@ -330,8 +343,9 @@ Any lambda_closure_10::operator()(Any n)
 
 Any lambda_closure_11::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 67, Any);  SNK_ROOTS(n);
+    SNK_DEF("<lambda>", 67, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n);
     // L67: bytes([n, 3])
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes", {py::box(list<Any>{n, py::box(Int(3))})});
             SNK_DROP(n); SNK_CHECK(67); SNK_GC_WITH(tmp_1);
@@ -347,8 +361,9 @@ Any lambda_closure_12::operator()(Any shorter_arg0)
 
 Any lambda_closure_13::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 69, Any);  SNK_ROOTS(n, (Any) tmp_1);
+    SNK_DEF("<lambda>", 69, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n, (Any) tmp_1);
     // L69: (n % 2, P(n))
     Any tmp_1 = py::dyn::mod(n, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(69);
     return py::box(std::pair<Any, Any>{tmp_1, py::box(py::init(py::make<P>(), n, Any()))});
@@ -361,8 +376,9 @@ Any lambda_closure_14::operator()(Any n)
 
 Any lambda_closure_15::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 58, Any);  SNK_ROOTS(n);
+    SNK_DEF("<lambda>", 58, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n);
     // L58: n / 3
     Any tmp_1 = py::dyn::truediv(n, py::box(Int(3)));
             SNK_DROP(n); SNK_CHECK(58); SNK_GC_WITH(tmp_1);
@@ -371,8 +387,9 @@ Any lambda_closure_15::operator()(Any n)
 
 Any lambda_closure_16::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 59, Any);  SNK_ROOTS(n);
+    SNK_DEF("<lambda>", 59, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n);
     // L59: n if n % 2 else n / 2
     Any tmp_1 = py::dyn::mod(n, py::box(Int(2)));  SNK_CHECK(59); SNK_GC_WITH(tmp_1);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(59);
@@ -388,8 +405,9 @@ Any lambda_closure_16::operator()(Any n)
 
 Any lambda_closure_17::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 60, Any);  SNK_ROOTS(n, (Any) tmp_1);
+    SNK_DEF("<lambda>", 60, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n, (Any) tmp_1);
     // L60: (n % 3, str(n))
     Any tmp_1 = py::dyn::mod(n, py::box(Int(3)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
     str tmp_2 = py::dyn::as_str(py::dyn::str_text(n));  SNK_CHECK(60);
@@ -398,8 +416,9 @@ Any lambda_closure_17::operator()(Any n)
 
 Any lambda_closure_18::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 61, Any);  SNK_ROOTS(n, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 61, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n, (Any) tmp_1, (Any) tmp_2);
     // L61: (n % 3, (n % 2, n / 7), "x")
     Any tmp_1 = py::dyn::mod(n, py::box(Int(3)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
     Any tmp_2 = py::dyn::mod(n, py::box(Int(2)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(61);
@@ -413,6 +432,7 @@ Any lambda_closure_19::operator()(Any n)
 {
     SNK_DEF("<lambda>", 62, Any);
 
+    const py::call_level level_;
     // L62: (n,) * (n % 4)
     Any snk_u = py::box(std::tuple<Any>{n});  SNK_GC_WITH(n, snk_u);  SNK_ROOTS(n, snk_u);
     Any tmp_1 = py::dyn::mod(n, py::box(Int(4)));  SNK_DROP(n); SNK_CHECK(62); SNK_GC_WITH(tmp_1);
@@ -422,8 +442,9 @@ Any lambda_closure_19::operator()(Any n)
 
 Any lambda_closure_20::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 63, Any);  SNK_ROOTS(n);
+    SNK_DEF("<lambda>", 63, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n);
     // L63: [n % 5, n]
     Any tmp_1 = py::dyn::mod(n, py::box(Int(5)));  SNK_CHECK(63); SNK_GC_WITH(tmp_1);
     return py::box(list<Any>{tmp_1, n});
@@ -431,8 +452,9 @@ Any lambda_closure_20::operator()(Any n)
 
 Any lambda_closure_21::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 64, Any);  SNK_ROOTS(n);
+    SNK_DEF("<lambda>", 64, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n);
     // L64: n + 2**70 if n % 3 else n
     Any tmp_1 = py::dyn::mod(n, py::box(Int(3)));  SNK_CHECK(64); SNK_GC_WITH(tmp_1);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(64);
@@ -454,8 +476,9 @@ Any lambda_closure_21::operator()(Any n)
 
 Any lambda_closure_22::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 65, Any);  SNK_ROOTS(n, (Any) tmp_1);
+    SNK_DEF("<lambda>", 65, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n, (Any) tmp_1);
     // L65: n % 2 == 0
     Any tmp_1 = py::dyn::mod(n, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(65);
     bool tmp_2 = py::dyn::eq(tmp_1, py::box(Int(0)));  SNK_DROP(tmp_1); SNK_CHECK_GC(65);
@@ -466,6 +489,7 @@ Any lambda_closure_23::operator()(Any n)
 {
     SNK_DEF("<lambda>", 66, Any);
 
+    const py::call_level level_;
     // L66: "é" + chr(200 + n * 300)
     Any snk_u_1 = py::box(str("é"));  SNK_GC_WITH(n, snk_u_1);
     Any snk_u = py::box(Int(200));  SNK_GC_WITH(n, snk_u_1, snk_u);
@@ -480,8 +504,9 @@ Any lambda_closure_23::operator()(Any n)
 
 Any lambda_closure_24::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 67, Any);  SNK_ROOTS(n);
+    SNK_DEF("<lambda>", 67, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n);
     // L67: bytes([n, 3])
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes", {py::box(list<Any>{n, py::box(Int(3))})});
             SNK_DROP(n); SNK_CHECK(67); SNK_GC_WITH(tmp_1);
@@ -490,8 +515,9 @@ Any lambda_closure_24::operator()(Any n)
 
 Any lambda_closure_25::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 69, Any);  SNK_ROOTS(n, (Any) tmp_1);
+    SNK_DEF("<lambda>", 69, Any);
 
+    const py::call_level level_;  SNK_ROOTS(n, (Any) tmp_1);
     // L69: (n % 2, P(n))
     Any tmp_1 = py::dyn::mod(n, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(69);
     return py::box(std::pair<Any, Any>{tmp_1, py::box(py::init(py::make<P>(), n, Any()))});
@@ -501,6 +527,7 @@ Any lambda_closure_26::operator()()
 {
     SNK_DEF("<lambda>", 88, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_pop_1{"pop"};
     // L88: h.pop() if len(h) == 11 else None
     SNK_REQUIRE(py::var_is_set(dynamic_heapq_kinds::snk_h_set_h, py::FaultKind::NameError,
@@ -522,6 +549,7 @@ Any lambda_closure_27::operator()()
 {
     SNK_DEF("<lambda>", 94, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_setitem_1{"__setitem__"};
     // L94: h.__setitem__(2, 9)
     SNK_REQUIRE(py::var_is_set(dynamic_heapq_kinds::snk_h_set_h, py::FaultKind::NameError,
@@ -535,18 +563,22 @@ Any lambda_closure_27::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((::snk::random::Random*) random_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-            (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
-            (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (py::shadow::ErasedWide) held,
-            (Any) counted71_15, (std::pair<Int, Any>) values_1, (Any) _dyn_kind_71_0_1,
-            (py::shadow::ErasedWide) held_2, (Any) tmp_15, (Int) i_1, (Any) snk_u, (Any) snk_u_1,
-            (list<Any>) comp, (list<Int>) numbers_1, (Int) n_2, (Any) kind_1, (Any) items,
-            (Any) order_1, (Any) tmp_17, (list<Any>) comp_2, (py::shadow::ErasedWide) held_3,
-            (Any) kind, (list<Any>) comp_3, (list<Int>) numbers_2, (Int) n_3, (Any) order_2,
-            (Any) order_3, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25, (Any) tmp_26,
-            (py::shadow::ErasedWide) held_4, (Any) bad_item_1, (py::shadow::ErasedWide) held_5,
-            (Any) bad_1, (Any) h_3, (list<Any>) comp_4, (Any) h_4, (Any) tmp_28, (Any) h_5,
-            (Any) h_6, (Any) n, (Any) h_7, (str) held98, (Any) h_8, (Any) held98_2);
+
+    const py::call_level level_;
+            SNK_ROOTS((::snk::random::Random*) random_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
+                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
+                    (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14,
+                    (py::shadow::ErasedWide) held, (Any) counted71_15,
+                    (std::pair<Int, Any>) values_1, (Any) _dyn_kind_71_0_1,
+                    (py::shadow::ErasedWide) held_2, (Any) tmp_15, (Int) i_1, (Any) snk_u,
+                    (Any) snk_u_1, (list<Any>) comp, (list<Int>) numbers_1, (Int) n_2, (Any) kind_1,
+                    (Any) items, (Any) order_1, (Any) tmp_17, (list<Any>) comp_2,
+                    (py::shadow::ErasedWide) held_3, (Any) kind, (list<Any>) comp_3,
+                    (list<Int>) numbers_2, (Int) n_3, (Any) order_2, (Any) order_3, (Any) tmp_23,
+                    (Any) tmp_24, (Any) tmp_25, (Any) tmp_26, (py::shadow::ErasedWide) held_4,
+                    (Any) bad_item_1, (py::shadow::ErasedWide) held_5, (Any) bad_1, (Any) h_3,
+                    (list<Any>) comp_4, (Any) h_4, (Any) tmp_28, (Any) h_5, (Any) h_6, (Any) n,
+                    (Any) h_7, (str) held98, (Any) h_8, (Any) held98_2);
 
     ::snk::_dyn_heapq::snk_h_init();  SNK_CHECK(5);
     ::snk::random::snk_h_init();  SNK_CHECK(6);

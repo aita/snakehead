@@ -60,6 +60,7 @@ SNK_SMALL bool E::eq_(Any o)
     static constexpr py::Function fn_{"__eq__", snk_file_, 254};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(o);
     // L255: return o == 2
     bool tmp_1 = py::dyn::eq(o, py::box(Int(2)));  SNK_DROP(o); SNK_CHECK_GC(255);
@@ -255,6 +256,7 @@ SNK_SMALL Any A(Any c, tuple_of<Any> _dyn_r)
 {
     SNK_DEF("A", 9, Any);
 
+    const py::call_level level_;
     Any r = py::box(_dyn_r);  SNK_GC_WITH(c, _dyn_r, r);
             SNK_ROOTS(c, _dyn_r, r, (Any) value_1, (Any) tmp_2);
     // L10: return array.array(c, r[0]) if r else array.array(c)
@@ -277,6 +279,7 @@ void t(str label, Any f)
 {
     SNK_DEF("t", 23, void);
 
+    const py::call_level level_;
     Any r = py::dyn::unbound();  SNK_ROOTS(label, (Any) r, (str) print_arg2);
     SNK_TRY {
         // L25: r = f()
@@ -296,8 +299,9 @@ void t(str label, Any f)
 // L157: def mt(v):
 Any mt(Any v)
 {
-    SNK_DEF("mt", 157, Any);  SNK_ROOTS(v, (Any) x, (Any) tmp_4, (Any) tmp_5);
+    SNK_DEF("mt", 157, Any);
 
+    const py::call_level level_;  SNK_ROOTS(v, (Any) x, (Any) tmp_4, (Any) tmp_5);
     // L159: [x, *r]
     bool or_1 = py::any_is_list(v);  SNK_GC();
     if (!or_1) {
@@ -334,6 +338,7 @@ std::tuple<Any, bool, Any, Any> bx()
 {
     SNK_DEF("bx", 204, std::tuple<Any, bool, Any, Any>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_extend_1{"extend"};
     static constinit const py::dyn::Site site_find_1{"find"};
     static constinit const py::dyn::Site site_find_2{"find"};
@@ -386,8 +391,9 @@ std::tuple<Any, bool, Any, Any> bx()
 std::tuple<Any, Any, Any, Any, Any> two()
 {
     SNK_DEF("two", 215, std::tuple<Any, Any, Any, Any, Any>);
-    SNK_ROOTS((Any) tmp_1, (std::tuple<Any, Any, Any>) held, (Any) unpacked217_4);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (std::tuple<Any, Any, Any>) held, (Any) unpacked217_4);
     // L216: x, y, z = a[:3]
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 216);  SNK_GC();
@@ -415,6 +421,7 @@ std::pair<list<Any>, Any> growing()
 {
     SNK_DEF("growing", 224, std::pair<list<Any>, Any>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     Any b = py::dyn::unbound();
             SNK_ROOTS((Any) b, (list<Any>) out_, (Any) x, (py::dyn::Loop) loop_1,
@@ -460,6 +467,7 @@ Optional<std::pair<Any, KeyError*>> partial()
 {
     SNK_DEF("partial", 237, Optional<std::pair<Any, KeyError*>>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_extend_1{"extend"};
     Optional<std::pair<Any, KeyError*>> result = {};
     bool returning = false;
@@ -491,6 +499,7 @@ Any snk_u_gZd1_closure_0::operator()()
 {
     SNK_DEF("g", 34, Any);
 
+    const py::call_level level_;
     Any a = py::dyn::unbound();  SNK_ROOTS((Any) a);
     // L35: a = A(c, [0])
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_c, py::FaultKind::NameError,
@@ -508,6 +517,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 43, Any);
 
+    const py::call_level level_;
     // L43: a[k]
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 43);
@@ -521,6 +531,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 44, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_setitem_1{"__setitem__"};  SNK_ROOTS((Any) A_1);
     // L44: A("i", [1, 2, 3, 4]).__setitem__(k, 1)
     Any A_1 = dynamic_array_ops::A(py::box(str("i")),
@@ -538,6 +549,7 @@ Any d_closure_3::operator()()
 {
     SNK_DEF("d", 46, Any);
 
+    const py::call_level level_;
     Any b = py::dyn::unbound();  SNK_ROOTS((Any) b);
     b = dynamic_array_ops::A(py::box(str("i")),
             tuple_of<Any>{
@@ -554,6 +566,7 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 54, Any);
 
+    const py::call_level level_;
     // L54: a + o
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 54);
@@ -567,6 +580,7 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 55, Any);
 
+    const py::call_level level_;
     // L55: o + a
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_o, py::FaultKind::NameError,
             "name 'o' is not defined"), 55);
@@ -580,6 +594,7 @@ Any lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 56, Any);
 
+    const py::call_level level_;
     // L56: a * o
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 56);
@@ -593,6 +608,7 @@ Any lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 57, Any);
 
+    const py::call_level level_;
     // L57: o * a
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_o, py::FaultKind::NameError,
             "name 'o' is not defined"), 57);
@@ -606,6 +622,7 @@ Any ia_closure_8::operator()()
 {
     SNK_DEF("ia", 59, Any);
 
+    const py::call_level level_;
     Any b = py::dyn::unbound();  SNK_ROOTS((Any) b);
     b = dynamic_array_ops::A(py::box(str("i")),
             tuple_of<Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
@@ -621,6 +638,7 @@ Any im_closure_9::operator()()
 {
     SNK_DEF("im", 64, Any);
 
+    const py::call_level level_;
     Any b = py::dyn::unbound();  SNK_ROOTS((Any) b);
     b = dynamic_array_ops::A(py::box(str("i")),
             tuple_of<Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
@@ -636,6 +654,7 @@ Any lambda_closure_10::operator()()
 {
     SNK_DEF("<lambda>", 71, Any);
 
+    const py::call_level level_;
     // L71: a == o
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 71);
@@ -649,6 +668,7 @@ Any lambda_closure_11::operator()()
 {
     SNK_DEF("<lambda>", 72, Any);
 
+    const py::call_level level_;
     // L72: a < o
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 72);
@@ -662,6 +682,7 @@ Any lambda_closure_12::operator()()
 {
     SNK_DEF("<lambda>", 73, Any);
 
+    const py::call_level level_;
     // L73: o in a
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_o, py::FaultKind::NameError,
             "name 'o' is not defined"), 73);
@@ -675,6 +696,7 @@ Any lambda_closure_13::operator()()
 {
     SNK_DEF("<lambda>", 74, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_extend_1{"extend"};
     Any b;  SNK_ROOTS((Any) b);
     // L74: [b := A("i", [1, 2]), b.extend(o)]
@@ -691,6 +713,7 @@ Any lambda_closure_14::operator()()
 {
     SNK_DEF("<lambda>", 75, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_fromlist_1{"fromlist"};
     Any b;  SNK_ROOTS((Any) b);
     // L75: [b := A("i", [1, 2]), b.fromlist(o)]
@@ -707,6 +730,7 @@ Any lambda_closure_15::operator()()
 {
     SNK_DEF("<lambda>", 76, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_frombytes_1{"frombytes"};
     Any b;  SNK_ROOTS((Any) b);
     // L76: [b := A("i", [1, 2]), b.frombytes(o)]
@@ -723,6 +747,7 @@ Any ss_closure_16::operator()()
 {
     SNK_DEF("ss", 78, Any);
 
+    const py::call_level level_;
     Any b = py::dyn::unbound();  SNK_ROOTS((Any) b);
     b = dynamic_array_ops::A(py::box(str("i")),
             tuple_of<Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
@@ -738,6 +763,7 @@ Any s2_closure_17::operator()()
 {
     SNK_DEF("s2", 83, Any);
 
+    const py::call_level level_;
     Any b = py::dyn::unbound();  SNK_ROOTS((Any) b);
     b = dynamic_array_ops::A(py::box(str("i")),
             tuple_of<Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
@@ -789,6 +815,7 @@ Any lambda_closure_21::operator()()
 {
     SNK_DEF("<lambda>", 93, Any);
 
+    const py::call_level level_;
     // L93: a - o
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 93);
@@ -802,6 +829,7 @@ Any lambda_closure_22::operator()()
 {
     SNK_DEF("<lambda>", 94, Any);
 
+    const py::call_level level_;
     // L94: hash(a)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 94);  SNK_GC();
@@ -814,6 +842,7 @@ Any lambda_closure_23::operator()()
 {
     SNK_DEF("<lambda>", 95, Any);
 
+    const py::call_level level_;
     // L95: a()
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 95);  SNK_GC();
@@ -825,6 +854,7 @@ Any lambda_closure_24::operator()()
 {
     SNK_DEF("<lambda>", 96, Any);
 
+    const py::call_level level_;
     // L96: -a
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 96);  SNK_GC();
@@ -836,6 +866,7 @@ Any lambda_closure_25::operator()()
 {
     SNK_DEF("<lambda>", 97, Any);
 
+    const py::call_level level_;
     // L97: int(a)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 97);  SNK_GC();
@@ -847,6 +878,7 @@ Any lambda_closure_26::operator()()
 {
     SNK_DEF("<lambda>", 98, Any);
 
+    const py::call_level level_;
     // L98: float(a)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 98);  SNK_GC();
@@ -856,8 +888,9 @@ Any lambda_closure_26::operator()()
 
 Any lambda_closure_27::operator()()
 {
-    SNK_DEF("<lambda>", 99, Any);  SNK_ROOTS((Any) tmp_2);
+    SNK_DEF("<lambda>", 99, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_2);
     // L99: (bool(a), bool(A("i")))
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 99);  SNK_GC();
@@ -874,6 +907,7 @@ Any lambda_closure_28::operator()()
 {
     SNK_DEF("<lambda>", 100, Any);
 
+    const py::call_level level_;
     // L100: str(a)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 100);  SNK_GC();
@@ -883,8 +917,9 @@ Any lambda_closure_28::operator()()
 
 Any lambda_closure_29::operator()()
 {
-    SNK_DEF("<lambda>", 101, Any);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 101, Any);
 
+    const py::call_level level_;  SNK_ROOTS((str) tmp_1);
     // L101: f"{a}"
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 101);  SNK_GC();
@@ -895,8 +930,9 @@ Any lambda_closure_29::operator()()
 
 Any lambda_closure_30::operator()()
 {
-    SNK_DEF("<lambda>", 102, Any);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 102, Any);
 
+    const py::call_level level_;  SNK_ROOTS((str) tmp_1);
     // L102: f"{a:>30}"
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 102);  SNK_GC();
@@ -907,8 +943,9 @@ Any lambda_closure_30::operator()()
 
 Any lambda_closure_31::operator()()
 {
-    SNK_DEF("<lambda>", 103, Any);  SNK_ROOTS((str) tmp_1, (str) tmp_2);
+    SNK_DEF("<lambda>", 103, Any);
 
+    const py::call_level level_;  SNK_ROOTS((str) tmp_1, (str) tmp_2);
     // L103: "%s %r" % (a, a)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 103);  SNK_GC();
@@ -925,6 +962,7 @@ Any lambda_closure_32::operator()()
 {
     SNK_DEF("<lambda>", 104, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_foo_1{"foo"};
     // L104: a.foo
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
@@ -937,6 +975,7 @@ Any lambda_closure_33::operator()()
 {
     SNK_DEF("<lambda>", 105, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_typecode_1{"typecode"};
     static constinit const py::dyn::Site site_itemsize_1{"itemsize"};  SNK_ROOTS((Any) tmp_1);
     // L105: (a.typecode, a.itemsize)
@@ -954,6 +993,7 @@ Any snk_u_gZd2_closure_34::operator()()
 {
     SNK_DEF("g", 146, Any);
 
+    const py::call_level level_;
     Any b = py::dyn::unbound();  SNK_ROOTS((Any) b, (Any) tmp_1, (Any) tmp_2);
     b = dynamic_array_ops::A(py::box(str("i")),
             tuple_of<Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))})});
@@ -975,6 +1015,7 @@ Any lambda_closure_35::operator()()
 {
     SNK_DEF("<lambda>", 152, Any);
 
+    const py::call_level level_;
     // L152: a.append(x=1)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 152);  SNK_GC();
@@ -987,6 +1028,7 @@ Any lambda_closure_36::operator()()
 {
     SNK_DEF("<lambda>", 153, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_pop_1{"pop"};
     // L153: A("i").pop()
     Any A_1 = dynamic_array_ops::A(py::box(str("i")), tuple_of<Any>());
@@ -1004,6 +1046,7 @@ Any lambda_closure_38::operator()()
 {
     SNK_DEF("<lambda>", 154, Any);
 
+    const py::call_level level_;
     // L154: [1 for x in [a] if (lambda v: v)(x) is a]
     list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (Any) x, (Any) result_1);
@@ -1043,6 +1086,7 @@ Any lambda_closure_40::operator()()
 {
     SNK_DEF("<lambda>", 166, Any);
 
+    const py::call_level level_;
     // L166: bytes(a)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 166);  SNK_GC();
@@ -1055,6 +1099,7 @@ Any lambda_closure_41::operator()()
 {
     SNK_DEF("<lambda>", 167, Any);
 
+    const py::call_level level_;
     // L167: bytearray(a)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 167);  SNK_GC();
@@ -1067,6 +1112,7 @@ Any lambda_closure_42::operator()()
 {
     SNK_DEF("<lambda>", 168, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_join_1{"join"};
     // L168: b"".join([a, b"x"])
     Any snk_u = py::box(py::bytes_literal<"">());  SNK_ROOTS(snk_u);
@@ -1082,6 +1128,7 @@ Any lambda_closure_43::operator()()
 {
     SNK_DEF("<lambda>", 169, Any);
 
+    const py::call_level level_;
     // L169: sum(a)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 169);  SNK_GC();
@@ -1094,6 +1141,7 @@ Any lambda_closure_44::operator()()
 {
     SNK_DEF("<lambda>", 170, Any);
 
+    const py::call_level level_;
     // L170: max(a)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 170);  SNK_GC();
@@ -1106,6 +1154,7 @@ Any lambda_closure_45::operator()()
 {
     SNK_DEF("<lambda>", 171, Any);
 
+    const py::call_level level_;
     // L171: sorted(a, reverse=True)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 171);  SNK_GC();
@@ -1118,6 +1167,7 @@ Any lambda_closure_46::operator()()
 {
     SNK_DEF("<lambda>", 172, Any);
 
+    const py::call_level level_;
     // L172: list(a)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 172);  SNK_GC();
@@ -1128,8 +1178,9 @@ Any lambda_closure_46::operator()()
 
 Any lambda_closure_47::operator()()
 {
-    SNK_DEF("<lambda>", 173, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 173, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L173: list(reversed(a))
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 173);  SNK_GC();
@@ -1144,6 +1195,7 @@ Any lambda_closure_48::operator()()
 {
     SNK_DEF("<lambda>", 174, Any);
 
+    const py::call_level level_;
     // L174: [*a]
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 174);  SNK_GC();
@@ -1193,6 +1245,7 @@ Any lambda_closure_52::operator()()
 {
     SNK_DEF("<lambda>", 178, Any);
 
+    const py::call_level level_;
     // L178: hasattr(a, "__iadd__")
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 178);  SNK_GC();
@@ -1205,6 +1258,7 @@ Any lambda_closure_53::operator()()
 {
     SNK_DEF("<lambda>", 179, Any);
 
+    const py::call_level level_;
     // L179: next(a)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 179);  SNK_GC();
@@ -1217,6 +1271,7 @@ Any lambda_closure_54::operator()()
 {
     SNK_DEF("<lambda>", 180, Any);
 
+    const py::call_level level_;
     // L180: len(a)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 180);  SNK_GC();
@@ -1228,6 +1283,7 @@ Any lambda_closure_55::operator()()
 {
     SNK_DEF("<lambda>", 181, Any);
 
+    const py::call_level level_;
     // L181: b"x" + a
     Any snk_u = py::box(py::bytes_literal<"x">());  SNK_ROOTS(snk_u);
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
@@ -1238,8 +1294,9 @@ Any lambda_closure_55::operator()()
 
 Any lambda_closure_56::operator()()
 {
-    SNK_DEF("<lambda>", 182, Any);  SNK_ROOTS((Any) snk_u);
+    SNK_DEF("<lambda>", 182, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) snk_u);
     // L182: bytearray(b"x") + a
     Any snk_u = py::box(bytearray::of_view(py::bytes_literal<"x">()));  SNK_KEEP(snk_u);
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
@@ -1252,6 +1309,7 @@ Any lambda_closure_57::operator()()
 {
     SNK_DEF("<lambda>", 183, Any);
 
+    const py::call_level level_;
     // L183: a == b"x"
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 183);  SNK_GC();
@@ -1264,6 +1322,7 @@ Any lambda_closure_58::operator()()
 {
     SNK_DEF("<lambda>", 184, Any);
 
+    const py::call_level level_;
     // L184: round(a)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 184);  SNK_GC();
@@ -1276,6 +1335,7 @@ Any lambda_closure_59::operator()()
 {
     SNK_DEF("<lambda>", 185, Any);
 
+    const py::call_level level_;
     // L185: abs(a)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 185);  SNK_GC();
@@ -1287,6 +1347,7 @@ Any lambda_closure_60::operator()()
 {
     SNK_DEF("<lambda>", 186, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};
     static constinit const py::dyn::Site site_from_bytes_2{"from_bytes"};
             SNK_ROOTS((Any) attribute_of_0, (Any) A_1);
@@ -1310,6 +1371,7 @@ Any lambda_closure_61::operator()()
 {
     SNK_DEF("<lambda>", 187, Any);
 
+    const py::call_level level_;
     // L187: A("i", range(3))
     Any c = py::box(str("i"));  SNK_GC_WITH(c);  SNK_ROOTS(c);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(3))});
@@ -1330,6 +1392,7 @@ Any lambda_closure_63::operator()()
 {
     SNK_DEF("<lambda>", 188, Any);
 
+    const py::call_level level_;
     // L188: A("i", (i for i in range(3)))
     Any c = py::box(str("i"));  SNK_GC_WITH(c);
     fn<Iterator<Any>*(Any)> _genexpr_188_24 = _genexpr_188_24_closure_62{};
@@ -1349,6 +1412,7 @@ Any lambda_closure_64::operator()()
 {
     SNK_DEF("<lambda>", 189, Any);
 
+    const py::call_level level_;
     // L189: A("i", {1})
     Any c = py::box(str("i"));  SNK_GC_WITH(c);  SNK_ROOTS(c);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
@@ -1362,6 +1426,7 @@ Any lambda_closure_65::operator()()
 {
     SNK_DEF("<lambda>", 190, Any);
 
+    const py::call_level level_;
     // L190: A("i", {1: 2})
     Any c = py::box(str("i"));  SNK_GC_WITH(c);  SNK_ROOTS(c);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(Int(2))});
@@ -1375,6 +1440,7 @@ Any lambda_closure_66::operator()()
 {
     SNK_DEF("<lambda>", 191, Any);
 
+    const py::call_level level_;
     // L191: {a: 1}
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 191);  SNK_GC();
@@ -1386,9 +1452,10 @@ Any lambda_closure_66::operator()()
 Any lambda_closure_67::operator()()
 {
     SNK_DEF("<lambda>", 194, Any);
-    SNK_ROOTS((Any) snk_u, (Any) tmp_2, (Any) A_2, (Any) tmp_4, (Any) A_3, (Any) tmp_6,
-            (Any) snk_u_1, (Any) tmp_8, (Any) snk_u_2);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) snk_u, (Any) tmp_2, (Any) A_2, (Any) tmp_4, (Any) A_3, (Any) tmp_6,
+                    (Any) snk_u_1, (Any) tmp_8, (Any) snk_u_2);
     // L194: (
     //       bytearray(b"\1\2") == A("b", [1, 2]),
     //       A("b", [1, 2]) == bytearray(b"\1\2"),
@@ -1440,6 +1507,7 @@ Any lambda_closure_68::operator()()
 {
     SNK_DEF("<lambda>", 261, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_index_1{"index"};
     static constinit const py::dyn::Site site_index_2{"index"};
     static constinit const py::dyn::Site site_count_1{"count"};
@@ -1488,9 +1556,10 @@ Any lambda_closure_69::operator()()
 Any lambda_closure_70::operator()()
 {
     SNK_DEF("<lambda>", 265, Any);
-    SNK_ROOTS((str) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) module_of_1, (Any) tmp_4, (Any) tmp_5,
-            (Any) tmp_6, (Any) tmp_8, (Any) tmp_9, (Any) tmp_12, (Any) tmp_13);
 
+    const py::call_level level_;
+            SNK_ROOTS((str) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) module_of_1, (Any) tmp_4,
+                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_8, (Any) tmp_9, (Any) tmp_12, (Any) tmp_13);
     // L265: (
     //       type(a).__name__,
     //       type(a).__module__,
@@ -1556,6 +1625,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_pop_1{"pop"};
     static constinit const py::dyn::Site site_name_1{"__name__"};

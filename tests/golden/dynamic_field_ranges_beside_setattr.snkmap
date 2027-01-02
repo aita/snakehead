@@ -21,36 +21,36 @@ f 57 71 25 __init__
 78 30 self.jobs = min(self.jobs, 8)
 f 75 79 29 limit
 82 33 def put(names):
-88 34 o = Options()
-89 35 o.raise_level()
-92 36 o.limit()
-95 37 for n in names:
-96 38 setattr(o, n, 2**70)
-104 39 return o
-f 83 105 33 put
-108 42 def first(xs):
-113 43 return xs[0]
-f 109 118 42 first
-121 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
-141 47 c = Counter()
-143 48 for _ in range(1000):
-148 49 c.step()
-152 50 o = put(["jo" + "bs", "le" + "vel"])
-158 51 print(c.k, o.jobs, o.level)
-163 52 b = Base()
-166 53 b.raise_level()
-172 54 print(b.level, Options().jobs)
-f 122 176 1 <module>
-180 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
-g 242
-243 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
+89 34 o = Options()
+90 35 o.raise_level()
+93 36 o.limit()
+96 37 for n in names:
+97 38 setattr(o, n, 2**70)
+105 39 return o
+f 83 106 33 put
+109 42 def first(xs):
+115 43 return xs[0]
+f 110 120 42 first
+123 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
+144 47 c = Counter()
+146 48 for _ in range(1000):
+151 49 c.step()
+155 50 o = put(["jo" + "bs", "le" + "vel"])
+161 51 print(c.k, o.jobs, o.level)
+166 52 b = Base()
+169 53 b.raise_level()
+175 54 print(b.level, Options().jobs)
+f 124 179 1 <module>
+183 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
 g 245
 246 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
-g 263
-264 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
+g 248
+249 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
 g 266
 267 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
-g 284
-285 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
+g 269
+270 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
 g 287
 288 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
+g 290
+291 46 print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)

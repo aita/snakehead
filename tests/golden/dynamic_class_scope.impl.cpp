@@ -36,8 +36,9 @@ Any lambda_closure_1::operator()(Any x)
 
 Any lambda_closure_2::operator()(Any x)
 {
-    SNK_DEF_RECURSIVE("<lambda>", 15, Any);  SNK_ROOTS(x, (fn<Any(Any)>) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 15, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x, (fn<Any(Any)>) tmp_1);
     // L15: x
     fn<Any(Any)> tmp_1 = fn<Any(Any)>::anew(lambda_closure_1{});  SNK_KEEP(tmp_1); SNK_GC();
     bool tmp_2 = py::dyn::is_omitted(x);  SNK_CHECK_GC(15);
@@ -48,8 +49,9 @@ Any lambda_closure_2::operator()(Any x)
 
 Any lambda_closure_3::operator()(Any _dyn_default_15_8_0)
 {
-    SNK_DEF_RECURSIVE("<lambda>", 15, Any);  SNK_ROOTS(_dyn_default_15_8_0);
+    SNK_DEF_RECURSIVE("<lambda>", 15, Any);
 
+    const py::call_level level_;  SNK_ROOTS(_dyn_default_15_8_0);
     // L15: lambda x=x: x
     Any tmp_1 = py::dyn::function(fn<Any(Any)>(lambda_closure_2{_dyn_default_15_8_0}),
             []() -> const py::dyn::FuncInfo* {
@@ -68,6 +70,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_q_1{"q"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};

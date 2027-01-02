@@ -62,8 +62,9 @@ SNK_SMALL str Own::snk_u_ZuZutrunc_Zu()
 // L35: def show(f, v):
 void show(Any f, Any v)
 {
-    SNK_DEF("show", 35, void);  SNK_ROOTS((str) print_arg0);
+    SNK_DEF("show", 35, void);
 
+    const py::call_level level_;  SNK_ROOTS((str) print_arg0);
     SNK_TRY {
         // L37: print(f(v))
         Any tmp_1 = py::dyn::call(f, {v});  SNK_CHECK(37);
@@ -77,8 +78,9 @@ void show(Any f, Any v)
 
 Any lambda_closure_0::operator()(Any v)
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v);
+    SNK_DEF("<lambda>", 43, Any);
 
+    const py::call_level level_;  SNK_ROOTS(v);
     // L43: math.floor(v)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "floor", {v});
             SNK_DROP(v); SNK_CHECK(43); SNK_GC_WITH(tmp_1);
@@ -87,8 +89,9 @@ Any lambda_closure_0::operator()(Any v)
 
 Any lambda_closure_1::operator()(Any v)
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v);
+    SNK_DEF("<lambda>", 43, Any);
 
+    const py::call_level level_;  SNK_ROOTS(v);
     // L43: math.ceil(v)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "ceil", {v});
             SNK_DROP(v); SNK_CHECK(43); SNK_GC_WITH(tmp_1);
@@ -97,8 +100,9 @@ Any lambda_closure_1::operator()(Any v)
 
 Any lambda_closure_2::operator()(Any v)
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v);
+    SNK_DEF("<lambda>", 43, Any);
 
+    const py::call_level level_;  SNK_ROOTS(v);
     // L43: math.trunc(v)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "trunc", {v});
             SNK_DROP(v); SNK_CHECK(43); SNK_GC_WITH(tmp_1);
@@ -107,8 +111,9 @@ Any lambda_closure_2::operator()(Any v)
 
 Any lambda_closure_3::operator()(Any v)
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v);
+    SNK_DEF("<lambda>", 43, Any);
 
+    const py::call_level level_;  SNK_ROOTS(v);
     // L43: math.floor(v)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "floor", {v});
             SNK_DROP(v); SNK_CHECK(43); SNK_GC_WITH(tmp_1);
@@ -117,8 +122,9 @@ Any lambda_closure_3::operator()(Any v)
 
 Any lambda_closure_4::operator()(Any v)
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v);
+    SNK_DEF("<lambda>", 43, Any);
 
+    const py::call_level level_;  SNK_ROOTS(v);
     // L43: math.ceil(v)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "ceil", {v});
             SNK_DROP(v); SNK_CHECK(43); SNK_GC_WITH(tmp_1);
@@ -127,8 +133,9 @@ Any lambda_closure_4::operator()(Any v)
 
 Any lambda_closure_5::operator()(Any v)
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v);
+    SNK_DEF("<lambda>", 43, Any);
 
+    const py::call_level level_;  SNK_ROOTS(v);
     // L43: math.trunc(v)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "trunc", {v});
             SNK_DROP(v); SNK_CHECK(43); SNK_GC_WITH(tmp_1);
@@ -139,13 +146,14 @@ Any lambda_closure_5::operator()(Any v)
 void main()
 {
     SNK_DEF("main", 42, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (list<Any>) fs,
-            (Any) v, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
-            (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
-            (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_23,
-            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-            (py::shadow::ErasedWide) held_3);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (list<Any>) fs, (Any) v, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
+                    (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15,
+                    (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20,
+                    (Any) tmp_21, (Any) tmp_23, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3);
     // L43: fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v:
     //         math.ceil(v), lambda v: math.trunc(v)]
     Any tmp_1 =

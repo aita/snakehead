@@ -61,6 +61,7 @@ SNK_SMALL V* V::operator+(Any o)
     static constexpr py::Function fn_{"__add__", snk_file_, 15};
     SNK_FRAME(V*);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L16: return V(self.x + o)
     Any tmp_1 = py::dyn::add(this->x, o);  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
@@ -78,6 +79,7 @@ SNK_SMALL S* S::operator+(Any o)
 {
     SNK_DEF("__add__", 23, S*);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L24: return S(self.x + (o if isinstance(o, int) else len(o)))
     Any snk_u = this->x;
@@ -181,6 +183,7 @@ SNK_SMALL snk_h_type_T* snk_h_type_T::operator+(Any o)
     static constexpr py::Function fn_{"__add__", snk_file_, 50};
     SNK_FRAME(snk_h_type_T*);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L51: return T(self.x + o)
     Any tmp_1 = py::dyn::add(this->x, o);  SNK_CHECK(51); SNK_GC_WITH(tmp_1);
@@ -218,6 +221,7 @@ SNK_SMALL D* D::operator+(Any o)
     static constexpr py::Function fn_{"__add__", snk_file_, 58};
     SNK_FRAME(D*);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L59: return D(self.x + o)
     Any tmp_1 = py::dyn::add(this->x, o);  SNK_CHECK(59); SNK_GC_WITH(tmp_1);
@@ -255,6 +259,7 @@ SNK_SMALL L* L::operator+(Any o)
     static constexpr py::Function fn_{"__add__", snk_file_, 66};
     SNK_FRAME(L*);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L67: return L(self.x + o)
     Any tmp_1 = py::dyn::add(this->x, o);  SNK_CHECK(67); SNK_GC_WITH(tmp_1);
@@ -292,6 +297,7 @@ SNK_SMALL snk_h_type_A* snk_h_type_A::operator+(Any o)
     static constexpr py::Function fn_{"__add__", snk_file_, 74};
     SNK_FRAME(snk_h_type_A*);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L75: return A(self.x + o)
     Any tmp_1 = py::dyn::add(this->x, o);  SNK_CHECK(75); SNK_GC_WITH(tmp_1);
@@ -335,6 +341,7 @@ SNK_SMALL Kept* Kept::operator+(Any o)
     static constexpr py::Function fn_{"__add__", snk_file_, 116};
     SNK_FRAME(Kept*);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L117: return Kept(self.x + o)
     Any tmp_1 = py::dyn::add(this->x, o);  SNK_CHECK(117); SNK_GC_WITH(tmp_1);
@@ -346,6 +353,7 @@ SNK_SMALL void Dropper::snk_u_ZuZudelitem_Zu(Any k)
 {
     SNK_DEF("__delitem__", 121, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(k);
     // L122: print(operator.add(k, 2).x)
     Any add_1 = ::snk::_dyn_operator::add(k, py::box(Int(2)));
@@ -363,8 +371,9 @@ SNK_SMALL void Own::init_(Kept* v)
 // L83: def show(x):
 SNK_SMALL void show(Any x)
 {
-    SNK_DEF("show", 83, void);  SNK_ROOTS(x, (str) tmp_1);
+    SNK_DEF("show", 83, void);
 
+    const py::call_level level_;  SNK_ROOTS(x, (str) tmp_1);
     // L84: print(repr(x), type(x).__name__)
     str tmp_1 = py::dyn::as_str(py::dyn::repr_text(x));  SNK_KEEP(tmp_1); SNK_CHECK(84);
     str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));
@@ -377,6 +386,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<V> v_obj;
     static constinit const py::dyn::Site site_x_1{"x"};
     py::stack<S> s_obj;

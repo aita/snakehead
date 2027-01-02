@@ -83,6 +83,7 @@ Options* put(list<str> names)
 {
     SNK_DEF("put", 33, Options*);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_raise_level_1{"raise_level"};
     static constinit const py::dyn::Site site_limit_1{"limit"};
     Options* o = py::init(py::make<Options>());  SNK_CHECK(34);  SNK_ROOTS(names, o, (str) n);
@@ -107,8 +108,9 @@ Options* put(list<str> names)
 // L42: def first(xs):
 SNK_SMALL std::variant<Int, str> first(Any xs)
 {
-    SNK_DEF("first", 42, std::variant<Int, str>);  SNK_ROOTS(xs);
+    SNK_DEF("first", 42, std::variant<Int, str>);
 
+    const py::call_level level_;  SNK_ROOTS(xs);
     // L43: return xs[0]
     Any tmp_1 = py::dyn::getitem(xs, py::box(Int(0)));
             SNK_DROP(xs); SNK_CHECK(43); SNK_GC_WITH(tmp_1);
@@ -122,6 +124,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_raise_level_1{"raise_level"};
     py::stack<Options> options_obj;
             SNK_ROOTS((py::stack<Options>) options_obj, (std::variant<Int, str>) first_1,

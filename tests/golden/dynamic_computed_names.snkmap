@@ -8,39 +8,39 @@ file dynamic_computed_names.impl.cpp dynamic_computed_names.py
 29 8 self.items = [x]
 f 25 30 6 __init__
 33 9 def twice(self, n):
-58 10 return self.x * n
-f 34 60 9 twice
-63 11 def wide(self, a, b=2):
-67 12 return [a, b]
-f 64 68 11 wide
-71 14 def twice(self, n):
-73 15 return n
-77 16 def show(o, names):
-81 17 for n in names:
-83 18 print(n, getattr(o, n, None))
-f 78 87 16 show
-90 19 def call(o, n, *a):
-97 20 return getattr(o, n)(*a)
-f 91 104 19 call
-107 19 def call(o, n, *a):
-115 20 return getattr(o, n)(*a)
-f 108 121 19 call
-124 19 def call(o, n, *a):
-132 20 return getattr(o, n)(*a)
-f 125 138 19 call
-141 21 def fib(n):
-146 22 return n if n < 2 else fib(n - 1) + fib(n - 2)
-f 142 155 21 fib
-158 0 
-164 5 kind = "p"
-169 23 p = P(3)
-171 24 show(p, ["x", "items", "kind", "none"])
-175 25 print(call(p, "twice", 2), call(p, "twice", "ab"), call(p, "wide", 1), call(Q(1), "twice", None))
-186 26 getattr(p, "ite" + "ms").append("s")
-193 27 print(p.items, fib(10))
-f 159 196 1 <module>
-200 0 
-g 256
-g 259
+59 10 return self.x * n
+f 34 61 9 twice
+64 11 def wide(self, a, b=2):
+68 12 return [a, b]
+f 65 69 11 wide
+72 14 def twice(self, n):
+74 15 return n
+78 16 def show(o, names):
+83 17 for n in names:
+85 18 print(n, getattr(o, n, None))
+f 79 89 16 show
+92 19 def call(o, n, *a):
+100 20 return getattr(o, n)(*a)
+f 93 107 19 call
+110 19 def call(o, n, *a):
+119 20 return getattr(o, n)(*a)
+f 111 125 19 call
+128 19 def call(o, n, *a):
+137 20 return getattr(o, n)(*a)
+f 129 143 19 call
+146 21 def fib(n):
+151 22 return n if n < 2 else fib(n - 1) + fib(n - 2)
+f 147 160 21 fib
+163 0 
+170 5 kind = "p"
+175 23 p = P(3)
+177 24 show(p, ["x", "items", "kind", "none"])
+181 25 print(call(p, "twice", 2), call(p, "twice", "ab"), call(p, "wide", 1), call(Q(1), "twice", None))
+192 26 getattr(p, "ite" + "ms").append("s")
+199 27 print(p.items, fib(10))
+f 164 202 1 <module>
+206 0 
 g 262
-g 283
+g 265
+g 268
+g 289

@@ -52,6 +52,7 @@ Int Key::hash_()
 {
     SNK_DEF("__hash__", 12, Int);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L13: return hash(self.of)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash",
@@ -66,6 +67,7 @@ bool Key::eq_(Any other)
 {
     SNK_DEF("__eq__", 15, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, other, (Any) tmp_1, (std::variant<Int, str>) tmp_2);
     // L16: Key.calls += 1
     Any tmp_1 = py::dyn::iadd(dyn_dict_items::snk_u_Zudyncls_KeyZd_calls, py::box(Int(1)));
@@ -90,6 +92,7 @@ str lookup(Any d, Any k)
 {
     SNK_DEF("lookup", 30, str);
 
+    const py::call_level level_;
     str result = {};  SNK_ROOTS(result, (str) tmp_4);
     SNK_TRY {
         // L32: return d[k]
@@ -114,6 +117,7 @@ str snk_h_ov200_lookup(Any d, Int k)
 {
     SNK_DEF("lookup", 30, str);
 
+    const py::call_level level_;
     str result = {};  SNK_ROOTS(d, k, result, (str) tmp_4);
     SNK_TRY {
         // L32: return d[k]
@@ -138,6 +142,7 @@ str snk_h_ov250_lookup(Any d, double k)
 {
     SNK_DEF("lookup", 30, str);
 
+    const py::call_level level_;
     str result = {};  SNK_ROOTS(d, result, (str) tmp_4);
     SNK_TRY {
         // L32: return d[k]
@@ -162,6 +167,7 @@ Any snk_h_ov300_lookup(Any d, str k)
 {
     SNK_DEF("lookup", 30, Any);
 
+    const py::call_level level_;
     Any result = {};  SNK_ROOTS(d, k, result, (str) tmp_3, (str) tmp_4);
     SNK_TRY {
         // L32: return d[k]
@@ -186,6 +192,7 @@ std::variant<Int, str> snk_h_ov350_lookup(Any d, list<Int> k)
 {
     SNK_DEF("lookup", 30, std::variant<Int, str>);
 
+    const py::call_level level_;
     std::variant<Int, str> result = {};  SNK_ROOTS(d, k, result, (str) tmp_5, (str) tmp_6);
     SNK_TRY {
         // L32: return d[k]
@@ -214,6 +221,7 @@ void numbers()
 {
     SNK_DEF("numbers", 39, void);
 
+    const py::call_level level_;
     Any d = py::dyn::unbound();
     d = py::dyn::empty_dict();  SNK_CHECK(40);
     list<Int> ints{0, 1, -1, -2, 7, 8, std::int64_t{140737488355327},
@@ -285,11 +293,12 @@ void numbers()
 void objects()
 {
     SNK_DEF("objects", 53, void);
-    SNK_ROOTS((Any) d, (Int) held58, (Any) held58_2, (Any) held58_3, (Any) held58_4, (Any) held58_5,
-            (Any) held58_6, (Int) held58_7, (Int) held62, (Any) held62_2, (Any) held62_3,
-            (Any) held62_4, (Int) held62_5, (Any) held64, (std::variant<Int, str>) held64_2,
-            (Any) held64_3, (Int) print_arg2);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) d, (Int) held58, (Any) held58_2, (Any) held58_3, (Any) held58_4,
+                    (Any) held58_5, (Any) held58_6, (Int) held58_7, (Int) held62, (Any) held62_2,
+                    (Any) held62_3, (Any) held62_4, (Int) held62_5, (Any) held64,
+                    (std::variant<Int, str>) held64_2, (Any) held64_3, (Int) print_arg2);
     Any d = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(Int(1)), py::box(Int(5)), py::box(Int(2))});
             SNK_KEEP(d); SNK_CHECK_GC(54);
@@ -372,6 +381,7 @@ void mixed(Int n)
 {
     SNK_DEF("mixed", 71, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_values_1{"values"};
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_append_1{"append"};
@@ -496,6 +506,7 @@ void grown()
 {
     SNK_DEF("grown", 103, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_copy_1{"copy"};
     static constinit const py::dyn::Site site_clear_1{"clear"};
@@ -547,6 +558,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dyn_dict_items::snk_u_Zudyncls_KeyZd_calls = py::stored_global<Any>(py::dyn::unbound());
     dyn_dict_items::snk_u_Zudyncls_KeyZd_calls = py::stored_global<Any>(py::box(Int(0)));  SNK_GC();
 

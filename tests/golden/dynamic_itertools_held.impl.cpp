@@ -255,6 +255,7 @@ void show(str name, Any h, Any got)
 {
     SNK_DEF("show", 21, void);
 
+    const py::call_level level_;
     // L22: print(name, got, next(h, "ENDED"))
     Any held22 = got;  SNK_ROOTS(name, h, got, held22, (Any) held22_2);
     Any held22_2 = py::dyn::run(py::dyn::Op(42), "", {h, py::box(str("ENDED"))});
@@ -264,8 +265,9 @@ void show(str name, Any h, Any got)
 
 Any lambda_closure_0::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 35, Any);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 35, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L35: x < 2
     bool tmp_1 = py::dyn::lt(x, py::box(Int(2)));  SNK_DROP(x); SNK_CHECK_GC(35);
     return py::box(tmp_1);
@@ -273,8 +275,9 @@ Any lambda_closure_0::operator()(Any x)
 
 Any lambda_closure_1::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 35, Any);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 35, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L35: x < 2
     bool tmp_1 = py::dyn::lt(x, py::box(Int(2)));  SNK_DROP(x); SNK_CHECK_GC(35);
     return py::box(tmp_1);
@@ -282,8 +285,9 @@ Any lambda_closure_1::operator()(Any x)
 
 Any lambda_closure_2::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 35, Any);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 35, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L35: x < 2
     bool tmp_1 = py::dyn::lt(x, py::box(Int(2)));  SNK_DROP(x); SNK_CHECK_GC(35);
     return py::box(tmp_1);
@@ -291,8 +295,9 @@ Any lambda_closure_2::operator()(Any x)
 
 Any lambda_closure_3::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 35, Any);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 35, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L35: x < 2
     bool tmp_1 = py::dyn::lt(x, py::box(Int(2)));  SNK_DROP(x); SNK_CHECK_GC(35);
     return py::box(tmp_1);
@@ -300,8 +305,9 @@ Any lambda_closure_3::operator()(Any x)
 
 Any lambda_closure_4::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 35, Any);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 35, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L35: x < 2
     bool tmp_1 = py::dyn::lt(x, py::box(Int(2)));  SNK_DROP(x); SNK_CHECK_GC(35);
     return py::box(tmp_1);
@@ -309,8 +315,9 @@ Any lambda_closure_4::operator()(Any x)
 
 Any lambda_closure_5::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 37, Any);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 37, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L37: x < 2
     bool tmp_1 = py::dyn::lt(x, py::box(Int(2)));  SNK_DROP(x); SNK_CHECK_GC(37);
     return py::box(tmp_1);
@@ -318,8 +325,9 @@ Any lambda_closure_5::operator()(Any x)
 
 Any lambda_closure_6::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 49, Any);  SNK_ROOTS(x, (Any) tmp_1);
+    SNK_DEF("<lambda>", 49, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x, (Any) tmp_1);
     // L49: x % 2 == 0
     Any tmp_1 = py::dyn::mod(x, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(49);
     bool tmp_2 = py::dyn::eq(tmp_1, py::box(Int(0)));  SNK_DROP(tmp_1); SNK_CHECK_GC(49);
@@ -328,8 +336,9 @@ Any lambda_closure_6::operator()(Any x)
 
 Any lambda_closure_7::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 81, Any);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 81, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L81: x // 2
     Any tmp_1 = py::dyn::floordiv(x, py::box(Int(2)));
             SNK_DROP(x); SNK_CHECK(81); SNK_GC_WITH(tmp_1);
@@ -345,8 +354,9 @@ Iterator<Any>* _genexpr_105_13_closure_8::operator()(Any _gen_iter)
 
 Any lambda_closure_9::operator()(Any a, Any b)
 {
-    SNK_DEF("<lambda>", 116, Any);  SNK_ROOTS(a, b);
+    SNK_DEF("<lambda>", 116, Any);
 
+    const py::call_level level_;  SNK_ROOTS(a, b);
     // L116: a // (2 - b)
     Any tmp_1 = py::dyn::sub(py::box(Int(2)), b);  SNK_DROP(b); SNK_CHECK(116); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::floordiv(a, tmp_1);  SNK_CHECK(116);
@@ -355,8 +365,9 @@ Any lambda_closure_9::operator()(Any a, Any b)
 
 Any lambda_closure_10::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 126, Any);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 126, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L126: x < 6
     bool tmp_1 = py::dyn::lt(x, py::box(Int(6)));  SNK_DROP(x); SNK_CHECK_GC(126);
     return py::box(tmp_1);
@@ -364,8 +375,9 @@ Any lambda_closure_10::operator()(Any x)
 
 Any lambda_closure_11::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 126, Any);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 126, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L126: x < 6
     bool tmp_1 = py::dyn::lt(x, py::box(Int(6)));  SNK_DROP(x); SNK_CHECK_GC(126);
     return py::box(tmp_1);
@@ -373,8 +385,9 @@ Any lambda_closure_11::operator()(Any x)
 
 Any lambda_closure_12::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 126, Any);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 126, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L126: x < 6
     bool tmp_1 = py::dyn::lt(x, py::box(Int(6)));  SNK_DROP(x); SNK_CHECK_GC(126);
     return py::box(tmp_1);
@@ -382,8 +395,9 @@ Any lambda_closure_12::operator()(Any x)
 
 Any lambda_closure_13::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 126, Any);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 126, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L126: x < 6
     bool tmp_1 = py::dyn::lt(x, py::box(Int(6)));  SNK_DROP(x); SNK_CHECK_GC(126);
     return py::box(tmp_1);
@@ -391,8 +405,9 @@ Any lambda_closure_13::operator()(Any x)
 
 Any lambda_closure_14::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 126, Any);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 126, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L126: x < 6
     bool tmp_1 = py::dyn::lt(x, py::box(Int(6)));  SNK_DROP(x); SNK_CHECK_GC(126);
     return py::box(tmp_1);
@@ -403,6 +418,7 @@ void f()
 {
     SNK_DEF("f", 25, void);
 
+    const py::call_level level_;
     Any h = py::dyn::unbound();
     Any x = py::dyn::unbound();
     Any a = py::dyn::unbound();

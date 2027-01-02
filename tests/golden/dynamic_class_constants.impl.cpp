@@ -28,6 +28,7 @@ std::variant<double, Int> Below::twice()
 {
     SNK_DEF("twice", 37, std::variant<double, Int>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_unit_1{"unit"};  SNK_ROOTS(this, (Any) tmp_1);
     // L38: return self.unit * 2
     Any tmp_1 = py::dyn::getattr(site_unit_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
@@ -42,6 +43,7 @@ SNK_SMALL Int Own::get()
 {
     SNK_DEF("get", 55, Int);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_rate_1{"rate"};  SNK_ROOTS(this);
     // L56: return self.rate + 1
     Any tmp_1 = py::dyn::getattr(site_rate_1, py::box(this));  SNK_CHECK(56); SNK_GC_WITH(tmp_1);
@@ -54,6 +56,7 @@ Int Itself::spend()
 {
     SNK_DEF("spend", 85, Int);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_turns_1{"turns"};
     static constinit const py::dyn::Site site_turns_2{"turns"};
     static constinit const py::dyn::Site site_turns_3{"turns"};
@@ -74,6 +77,7 @@ SNK_SMALL std::variant<Int, str> Given::show()
 {
     SNK_DEF("show", 97, std::variant<Int, str>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_mark_1{"mark"};  SNK_ROOTS(this);
     // L98: return self.mark
     Any tmp_1 = py::dyn::getattr(site_mark_1, py::box(this));  SNK_CHECK(98); SNK_GC_WITH(tmp_1);
@@ -121,6 +125,7 @@ str Draw::text()
 {
     SNK_DEF("text", 26, str);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_label_1{"label"};
             SNK_ROOTS(this, (Any) tmp_1, (Int) tmp_2, (str) tmp_3);
     // L27: return self.label + str(self.big + 1)
@@ -139,6 +144,7 @@ void Counted::init_()
 {
     SNK_DEF("__init__", 70, void);
 
+    const py::call_level level_;
     // L71: Counted.made += 1
     Any tmp_1 = py::dyn::iadd(dynamic_class_constants::snk_u_Zudyncls_CountedZd_made,
             py::box(Int(1)));  SNK_CHECK(71); SNK_GC_WITH(tmp_1);
@@ -151,6 +157,7 @@ Int Counted::count()
 {
     SNK_DEF("count", 73, Int);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_made_1{"made"};  SNK_ROOTS(this);
     // L74: return self.made
     Any tmp_1 = py::dyn::getattr(site_made_1, py::box(this));  SNK_CHECK(74); SNK_GC_WITH(tmp_1);
@@ -163,6 +170,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_rate_1{"rate"};
     static constinit const py::dyn::Site site_rate_2{"rate"};
     py::stack<Counted> counted_obj;

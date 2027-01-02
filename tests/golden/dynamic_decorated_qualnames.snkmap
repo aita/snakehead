@@ -8,72 +8,72 @@ file dynamic_decorated_qualnames.cppm dynamic_decorated_qualnames.py
 97 41 def b(): return 1
 file dynamic_decorated_qualnames.impl.cpp dynamic_decorated_qualnames.py
 27 6 def inner(*args):
-35 7 print("call", fn.__name__)
-38 8 return fn(*args)
-f 28 44 6 inner
-47 5 def told(fn):
-51 6 def inner(*args):
-53 9 return inner
-g 58
-59 9 return inner
-f 48 62 5 told
-65 10 @told
-88 12 return w * h
-f 66 90 10 area
-92 15 @told
-94 16 def nested(x): return x
-98 14 def outer():
-103 15 @told
-g 113
-114 15 @told
-117 17 return nested(3), nested.__name__
-f 99 122 14 outer
-125 19 def plain(fn): return fn
-131 20 @plain
-133 21 def same(x): return x
-136 26 def inner(*args):
-145 27 return fn.__qualname__, fn.__name__, repr(fn).split(" at ")[0]
-f 137 150 26 inner
-153 25 def names(fn):
-157 26 def inner(*args):
-159 28 return inner
-g 164
+36 7 print("call", fn.__name__)
+39 8 return fn(*args)
+f 28 45 6 inner
+48 5 def told(fn):
+53 6 def inner(*args):
+55 9 return inner
+g 60
+61 9 return inner
+f 49 64 5 told
+67 10 @told
+91 12 return w * h
+f 68 93 10 area
+95 15 @told
+97 16 def nested(x): return x
+101 14 def outer():
+107 15 @told
+g 117
+118 15 @told
+121 17 return nested(3), nested.__name__
+f 102 126 14 outer
+129 19 def plain(fn): return fn
+135 20 @plain
+137 21 def same(x): return x
+140 26 def inner(*args):
+150 27 return fn.__qualname__, fn.__name__, repr(fn).split(" at ")[0]
+f 141 155 26 inner
+158 25 def names(fn):
+163 26 def inner(*args):
 165 28 return inner
-f 154 168 25 names
-171 29 @names
-194 30 def size(w, h): return w * h
-f 172 196 29 size
-198 33 @names
-200 34 def nested(x): return x
-204 32 def around():
-208 33 @names
-g 220
-221 33 @names
-224 35 return nested(3)
-f 205 234 32 around
-236 41 def b(): return 1
-f 237 241 41 b
-244 40 def a():
-248 41 def b(): return 1
-250 42 return b
-g 253
-254 42 return b
-f 245 256 40 a
-259 0 
-276 10 @told
-g 282
-283 10 @told
-287 13 print(area(2, 3), area.__name__)
-293 18 print(outer())
-297 20 @plain
-g 303
-304 20 @plain
-309 22 print(same.__name__, same(1), [f.__name__ for f in [area, same]])
-325 29 @names
-g 331
-332 29 @names
-338 31 print(size(2, 3))
-342 36 print(around())
-345 43 print(a().__qualname__, a().__name__, names(a())())
-f 260 354 1 <module>
-358 0 
+g 170
+171 28 return inner
+f 159 174 25 names
+177 29 @names
+201 30 def size(w, h): return w * h
+f 178 203 29 size
+205 33 @names
+207 34 def nested(x): return x
+211 32 def around():
+216 33 @names
+g 228
+229 33 @names
+232 35 return nested(3)
+f 212 242 32 around
+244 41 def b(): return 1
+f 245 249 41 b
+252 40 def a():
+257 41 def b(): return 1
+259 42 return b
+g 262
+263 42 return b
+f 253 265 40 a
+268 0 
+286 10 @told
+g 292
+293 10 @told
+297 13 print(area(2, 3), area.__name__)
+303 18 print(outer())
+307 20 @plain
+g 313
+314 20 @plain
+319 22 print(same.__name__, same(1), [f.__name__ for f in [area, same]])
+335 29 @names
+g 341
+342 29 @names
+348 31 print(size(2, 3))
+352 36 print(around())
+355 43 print(a().__qualname__, a().__name__, names(a())())
+f 269 364 1 <module>
+368 0 

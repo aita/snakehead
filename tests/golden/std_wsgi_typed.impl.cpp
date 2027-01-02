@@ -91,6 +91,7 @@ SNK_SMALL str text(dict<str, Any> environ_, str key)
 {
     SNK_DEF("text", 14, str);
 
+    const py::call_level level_;
     Any v = environ_.get(key, py::box(str("-")));
     // L16: return v if isinstance(v, str) else "?"
     str value_1;
@@ -109,6 +110,7 @@ list<bytes> app(dict<str, Any> environ_, fn<Any(str, list<std::pair<str, str>>)>
 {
     SNK_DEF("app", 19, list<bytes>);
 
+    const py::call_level level_;
     // L20: path = environ["PATH_INFO"]
     Any item_1{};
     SNK_REQUIRE(environ_.item("PATH_INFO", item_1), 20);
@@ -172,10 +174,11 @@ list<bytes> app(dict<str, Any> environ_, fn<Any(str, list<std::pair<str, str>>)>
 str ask(Int port, str method, str path, Optional<bytes> body)
 {
     SNK_DEF("ask", 38, str);
-    SNK_ROOTS(port, method, path, body, (::snk::http::client::HTTPConnection*) c,
-            (::snk::http::client::HTTPResponse*) r, (bytes) read_1, (str) text, (Int) tmp_1,
-            (str) tmp_2, (Optional<str>) tmp_3);
 
+    const py::call_level level_;
+            SNK_ROOTS(port, method, path, body, (::snk::http::client::HTTPConnection*) c,
+                    (::snk::http::client::HTTPResponse*) r, (bytes) read_1, (str) text, (Int) tmp_1,
+                    (str) tmp_2, (Optional<str>) tmp_3);
     ::snk::http::client::HTTPConnection* c =
             py::init_rooted(py::make<::snk::http::client::HTTPConnection>(), "127.0.0.1",
             Optional<Int>{py::some, port}, py::box(Int(10)), Any(), 8192);
@@ -202,6 +205,7 @@ Any start_closure_0::operator()(str status, list<std::pair<str, str>> headers)
 {
     SNK_DEF("start", 53, Any);
 
+    const py::call_level level_;
     py::stack<::snk::wsgiref::headers::Headers> headers_obj;
             SNK_ROOTS(status, headers, (py::stack<::snk::wsgiref::headers::Headers>) headers_obj,
                     (Any) tmp_1, (Optional<str>) _getitem_1);
@@ -247,6 +251,7 @@ void main()
 {
     SNK_DEF("main", 47, void);
 
+    const py::call_level level_;
     py::stack<py::fn_object<fn<Any(str, list<std::pair<str, str>>)>, start_closure_0>> start_frame;
     py::stack<::snk::http::cookies::SimpleCookie> simplecookie_obj;
     dict<str, Any> env;

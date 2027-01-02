@@ -26,48 +26,48 @@ f 48 82 18 rounds
 90 32 y = 6
 92 33 return y
 96 36 def read_after(n):
-102 37 x = n
-105 38 del x
-106 39 try:
-108 40 return x
-l 107 111
-114 42 return str(e)
-l 112 117
-118 39 try:
-f 97 121 36 read_after
-124 45 def maybe(n):
-130 46 if n:
-135 47 x = 1
-137 48 try:
-139 49 del x
-l 138 141
-143 51 return str(e)
-l 142 146
-147 48 try:
-149 52 return "gone"
-f 125 150 45 maybe
-153 55 def again(n):
-160 56 out = []
-171 57 for i in range(n):
-187 58 if i:
-188 59 try:
-190 60 out.append(x)
-l 189 192
-194 62 out.append(str(e))
-l 193 199
-201 63 x = i
-203 64 del x
-207 65 return out
-f 154 208 55 again
-211 68 def twice(n):
-217 69 x = n
-220 70 del x
-221 71 try:
-223 72 del x
-l 222 225
-227 74 return str(e)
-l 226 230
-231 71 try:
-f 212 234 68 twice
-237 77 print(f(3), last(4), rounds(3), branch(1), branch(2), read_after(1), maybe(0), maybe(1), again(3), twice(1))
-f 238 271 1 <module>
+103 37 x = n
+106 38 del x
+107 39 try:
+109 40 return x
+l 108 112
+115 42 return str(e)
+l 113 118
+119 39 try:
+f 97 122 36 read_after
+125 45 def maybe(n):
+132 46 if n:
+137 47 x = 1
+139 48 try:
+141 49 del x
+l 140 143
+145 51 return str(e)
+l 144 148
+149 48 try:
+151 52 return "gone"
+f 126 152 45 maybe
+155 55 def again(n):
+163 56 out = []
+174 57 for i in range(n):
+190 58 if i:
+191 59 try:
+193 60 out.append(x)
+l 192 195
+197 62 out.append(str(e))
+l 196 202
+204 63 x = i
+206 64 del x
+210 65 return out
+f 156 211 55 again
+214 68 def twice(n):
+221 69 x = n
+224 70 del x
+225 71 try:
+227 72 del x
+l 226 229
+231 74 return str(e)
+l 230 234
+235 71 try:
+f 215 238 68 twice
+241 77 print(f(3), last(4), rounds(3), branch(1), branch(2), read_after(1), maybe(0), maybe(1), again(3), twice(1))
+f 242 275 1 <module>

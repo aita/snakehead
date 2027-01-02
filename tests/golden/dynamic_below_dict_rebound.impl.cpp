@@ -33,6 +33,7 @@ void D::init_(tuple_of<Any> _dyn_a)
 {
     SNK_DEF("__init__", 9, void);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(this, _dyn_a, a);
             SNK_ROOTS(this, _dyn_a, a, (Any) name, (Any) names, (Any) kinds, (Any) given,
                     (Any) defaults, (Any) tmp_1, (Any) _super_args_10_8, (list<Any>) held10,
@@ -72,6 +73,7 @@ Any D::m(Any o)
 {
     SNK_DEF("m", 12, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
             SNK_ROOTS(this, o, (fn<Any(Any, str)>) h, (Any) result_1, (Any) result_2, (Any) tmp_2);
     fn<Any(Any, str)> h = fn<Any(Any, str)>::anew(h_closure_0{});  SNK_KEEP(h); SNK_GC();
@@ -93,6 +95,7 @@ SNK_SMALL Any D::r(Any o)
 {
     SNK_DEF("r", 15, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     Any self = o;
     // L17: return dict.get(self, "a")
@@ -110,6 +113,7 @@ Any D::l(Any os)
 {
     SNK_DEF("l", 18, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};
     // L18: return [dict.get(self, "a") for self in os], dict.get(self, "n")
@@ -142,6 +146,7 @@ void D::f(Any os)
 {
     SNK_DEF("f", 19, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_len_1{"__len__"};
     Any self;  SNK_ROOTS(self, (py::dyn::Loop) loop_1, (Any) tmp_1, (Any) held20, (Any) held20_2);
@@ -227,6 +232,7 @@ void X::update(Any other, dict<str, Any> _dyn_kwds)
 {
     SNK_DEF("update", 38, void);
 
+    const py::call_level level_;
     Any kwds = py::box(_dyn_kwds);  SNK_GC_WITH(this, other, _dyn_kwds, kwds);
             SNK_ROOTS(this, other, _dyn_kwds, kwds, (Any) name, (Any) names, (Any) kinds,
                     (Any) given, (Any) defaults, (Any) boolop, (Any) args, (Any) keywords,
@@ -268,6 +274,7 @@ Any h_closure_0::operator()(Any self, str k)
 {
     SNK_DEF("h", 13, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     // L13: return dict.get(self, k)
     Any tmp_1 = py::box(&py::dict_type);  SNK_CHECK(13); SNK_GC_WITH(self, k, tmp_1);
@@ -284,6 +291,7 @@ Any matched(Any x)
 {
     SNK_DEF("matched", 28, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};
     static constinit const py::dyn::Site site_get_3{"get"};
@@ -379,6 +387,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_m_1{"m"};
     static constinit const py::dyn::Site site_m_2{"m"};
     static constinit const py::dyn::Site site_r_1{"r"};

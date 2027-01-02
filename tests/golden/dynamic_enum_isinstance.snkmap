@@ -717,62 +717,62 @@ file dynamic_enum_isinstance.cppm dynamic_enum_isinstance.py
 97 41 return isinstance(n, int)
 f 94 98 40 b
 100 40 def b(n):
-104 41 return isinstance(n, int)
-f 101 105 40 b
-107 40 def b(n):
-111 41 return isinstance(n, int)
-f 108 112 40 b
+105 41 return isinstance(n, int)
+f 101 106 40 b
+108 40 def b(n):
+112 41 return isinstance(n, int)
+f 109 113 40 b
 file dynamic_enum_isinstance.impl.cpp dynamic_enum_isinstance.py
 25 12 class I(int, Enum):
-f 26 46 12 __str__
-f 50 65 12 __format__
-68 16 def i(n):
-72 17 if isinstance(n, int):
-73 18 return "int"
-75 19 return "no"
-f 69 76 16 i
-79 22 def s(n):
-85 23 if isinstance(n, str):
-87 24 return "str"
-89 25 return "no"
-f 80 90 22 s
-93 22 def s(n):
-95 24 return "str"
-99 22 def s(n):
-101 25 return "no"
-105 28 def l(n):
-107 29 return isinstance(n, list)
-111 28 def l(n):
-113 29 return isinstance(n, list)
-117 32 def d(n):
-119 33 return isinstance(n, dict)
-123 32 def d(n):
-125 33 return isinstance(n, dict)
-129 36 def f(n):
-131 37 return isinstance(n, float)
-135 36 def f(n):
-137 37 return isinstance(n, float)
-141 44 def e(n):
-145 45 return isinstance(n, (int, str))
-f 142 146 44 e
-149 3 """A member of an IntEnum is an int and one of a StrEnum a str for isinstance(), where the values are a union of them too."""
-153 0 
-162 8 class S(StrEnum):
-173 9 A = "a"
-186 12 class I(int, Enum):
-192 13 A = 1
-204 48 print(i(4), i("s"), i(3))
-209 49 print(i(I.A))
-213 50 print(s("q"), s(1), s("x"))
-217 51 print(s(S.A))
-222 52 print(l([]), l(1), l([1]))
-226 53 print(d({}), d(1), d({1: 2}))
-236 54 print(f(2.0), f(1), f(1.0))
-240 55 print(b(True), b("x"), b(1))
-245 56 print(e(S.A), e(I.A), e(1.5), e(1))
-f 150 254 1 <module>
-258 3 """A member of an IntEnum is an int and one of a StrEnum a str for isinstance(), where the values are a union of them too."""
-g 333
-334 3 """A member of an IntEnum is an int and one of a StrEnum a str for isinstance(), where the values are a union of them too."""
-g 336
-337 3 """A member of an IntEnum is an int and one of a StrEnum a str for isinstance(), where the values are a union of them too."""
+f 26 47 12 __str__
+f 51 67 12 __format__
+70 16 def i(n):
+75 17 if isinstance(n, int):
+76 18 return "int"
+78 19 return "no"
+f 71 79 16 i
+82 22 def s(n):
+89 23 if isinstance(n, str):
+91 24 return "str"
+93 25 return "no"
+f 83 94 22 s
+97 22 def s(n):
+99 24 return "str"
+103 22 def s(n):
+105 25 return "no"
+109 28 def l(n):
+111 29 return isinstance(n, list)
+115 28 def l(n):
+117 29 return isinstance(n, list)
+121 32 def d(n):
+123 33 return isinstance(n, dict)
+127 32 def d(n):
+129 33 return isinstance(n, dict)
+133 36 def f(n):
+135 37 return isinstance(n, float)
+139 36 def f(n):
+141 37 return isinstance(n, float)
+145 44 def e(n):
+150 45 return isinstance(n, (int, str))
+f 146 151 44 e
+154 3 """A member of an IntEnum is an int and one of a StrEnum a str for isinstance(), where the values are a union of them too."""
+159 0 
+168 8 class S(StrEnum):
+179 9 A = "a"
+192 12 class I(int, Enum):
+198 13 A = 1
+210 48 print(i(4), i("s"), i(3))
+215 49 print(i(I.A))
+219 50 print(s("q"), s(1), s("x"))
+223 51 print(s(S.A))
+228 52 print(l([]), l(1), l([1]))
+232 53 print(d({}), d(1), d({1: 2}))
+242 54 print(f(2.0), f(1), f(1.0))
+246 55 print(b(True), b("x"), b(1))
+251 56 print(e(S.A), e(I.A), e(1.5), e(1))
+f 155 260 1 <module>
+264 3 """A member of an IntEnum is an int and one of a StrEnum a str for isinstance(), where the values are a union of them too."""
+g 339
+340 3 """A member of an IntEnum is an int and one of a StrEnum a str for isinstance(), where the values are a union of them too."""
+g 342
+343 3 """A member of an IntEnum is an int and one of a StrEnum a str for isinstance(), where the values are a union of them too."""

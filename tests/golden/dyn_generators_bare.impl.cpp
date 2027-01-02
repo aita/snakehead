@@ -260,6 +260,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_throw_1{"throw"};
     static constinit const py::dyn::Site site_throw_2{"throw"};
     static constinit const py::dyn::Site site_send_1{"send"};

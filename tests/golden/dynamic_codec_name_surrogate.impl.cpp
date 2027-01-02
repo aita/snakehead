@@ -71,8 +71,10 @@ void main()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (py::shadow::ErasedWide) held, (Any) f_1,
-            (Any) f_2, (Any) snk_u, (str) print_arg0);
+
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (py::shadow::ErasedWide) held,
+                    (Any) f_1, (Any) f_2, (Any) snk_u, (str) print_arg0);
 
     dynamic_codec_name_surrogate::main();  SNK_CHECK(24);
 

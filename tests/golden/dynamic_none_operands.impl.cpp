@@ -61,6 +61,7 @@ SNK_SMALL Any I::operator+(Any o)
 {
     SNK_DEF("__add__", 22, Any);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, o);
     py::print("add");  SNK_GC();
     // L24: return self.v + o
@@ -112,7 +113,8 @@ SNK_SMALL Any N::get(Any x)
     }
     static constexpr py::Function fn_{"get", snk_file_, 105};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L106: return self.v + x
     Any tmp_1 = py::dyn::add(this->v, x);  SNK_CHECK(106); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -123,6 +125,7 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
 {
     SNK_DEF_RECURSIVE("_dyn_global", 86, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(name, other, has_other, there, result, (Any) tmp_75);
     SNK_TRY {
@@ -818,6 +821,7 @@ SNK_SMALL Any by_property(Any q)
 {
     SNK_DEF("by_property", 30, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_xs_1{"xs"};
     static constinit const py::dyn::Site site_at_1{"at"};  SNK_ROOTS(q, (Any) tmp_1);
     // L31: return q.xs[q.at]
@@ -857,6 +861,7 @@ SNK_SMALL Any by_sum(Any q, Any a, Any c)
     static constexpr py::Function fn_{"by_sum", snk_file_, 34};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     static constinit const py::dyn::Site site_xs_1{"xs"};  SNK_ROOTS(q, a, c, (Any) tmp_1);
     // L35: return q.xs[a + c]
     Any tmp_1 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
@@ -871,6 +876,7 @@ SNK_SMALL Any by_object(Any q)
 {
     SNK_DEF("by_object", 38, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_xs_1{"xs"};  SNK_ROOTS(q, (Any) tmp_1);
     // L39: return q.xs[ONE + 1]
     Any tmp_1 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
@@ -913,6 +919,7 @@ Any by_unset(Any q)
     static constexpr py::Function fn_{"by_unset", snk_file_, 42};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     static constinit const py::dyn::Site site_xs_1{"xs"};
     static constinit const py::dyn::Site site_xs_2{"xs"};
     static constinit const py::dyn::Site site_xs_3{"xs"};
@@ -952,6 +959,7 @@ SNK_SMALL Any by_slice(Any q, Any a, Any b)
 {
     SNK_DEF("by_slice", 48, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_xs_1{"xs"};
             SNK_ROOTS(q, a, b, (Any) tmp_1, (Any) tmp_2);
     // L49: return q.xs[a * b:b]
@@ -968,6 +976,7 @@ Any by_loop(Any q)
 {
     SNK_DEF("by_loop", 52, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_xs_1{"xs"};
     static constinit const py::dyn::Site site_xs_2{"xs"};
     // L53: return [q.xs[i] for i in range(2)], q.xs[-1]
@@ -992,6 +1001,7 @@ SNK_SMALL Any store(Any q)
 {
     SNK_DEF("store", 56, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_xs_1{"xs"};
     static constinit const py::dyn::Site site_at_1{"at"};
     static constinit const py::dyn::Site site_xs_2{"xs"};
@@ -1012,6 +1022,7 @@ SNK_SMALL void store_sum(Any q, Any a, Any c)
 {
     SNK_DEF("store_sum", 61, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_xs_1{"xs"};
     // L62: q.xs[a + c] = 1
     Any snk_u = py::box(Int(1));  SNK_GC_WITH(q, a, c, snk_u);
@@ -1027,6 +1038,7 @@ SNK_SMALL Any change(Any q)
 {
     SNK_DEF("change", 65, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_xs_1{"xs"};
     static constinit const py::dyn::Site site_at_1{"at"};
     static constinit const py::dyn::Site site_xs_2{"xs"};
@@ -1047,6 +1059,7 @@ SNK_SMALL void change_sum(Any q, Any a, Any c)
 {
     SNK_DEF("change_sum", 70, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_xs_1{"xs"};
             SNK_ROOTS(q, a, c, (Any) object71_4, (Any) key71_9);
     Any object71_4 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
@@ -1061,6 +1074,7 @@ SNK_SMALL Any remove(Any q)
 {
     SNK_DEF("remove", 74, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_xs_1{"xs"};
     static constinit const py::dyn::Site site_at_1{"at"};
     static constinit const py::dyn::Site site_xs_2{"xs"};  SNK_ROOTS(q, (Any) tmp_1);
@@ -1080,6 +1094,7 @@ SNK_SMALL void remove_sum(Any q, Any a, Any c)
 {
     SNK_DEF("remove_sum", 79, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_xs_1{"xs"};  SNK_ROOTS(q, a, c, (Any) tmp_1);
     // L80: del q.xs[a + c]
     Any tmp_1 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
@@ -1093,6 +1108,7 @@ void every()
 {
     SNK_DEF_RECURSIVE("every", 84, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_name_2{"__name__"};
     {
@@ -1214,6 +1230,7 @@ SNK_SMALL Any chain(Any a)
     static constexpr py::Function fn_{"chain", snk_file_, 118};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     static constinit const py::dyn::Site site_l_1{"l"};
     static constinit const py::dyn::Site site_l_2{"l"};
     static constinit const py::dyn::Site site_v_1{"v"};
@@ -1238,6 +1255,7 @@ Any swapped(Any q)
 {
     SNK_DEF("swapped", 122, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_xs_1{"xs"};
     static constinit const py::dyn::Site site_xs_2{"xs"};
     static constinit const py::dyn::Site site_xs_3{"xs"};
@@ -1273,6 +1291,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_l_1{"l"};
     static constinit const py::dyn::Site site_l_2{"l"};
     static constinit const py::dyn::Site site_l_3{"l"};

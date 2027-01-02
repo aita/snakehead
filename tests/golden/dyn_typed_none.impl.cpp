@@ -269,8 +269,9 @@ SNK_SMALL str keep_l(Zoo* z, list<Animal*> d)
 // L98: def put(d, k, v):
 SNK_SMALL Any put(Any d, Any k, Any v)
 {
-    SNK_DEF("put", 98, Any);  SNK_ROOTS(d, k);
+    SNK_DEF("put", 98, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d, k);
     py::dyn::setitem(d, k, v);  SNK_CHECK(99);
     // L100: return d[k]
     Any tmp_1 = py::dyn::getitem(d, k);  SNK_CHECK(100);
@@ -306,7 +307,8 @@ SNK_SMALL void ior(Any d, Any x)
     }
     static constexpr py::Function fn_{"ior", snk_file_, 111};
     SNK_FRAME(void);
-    SNK_ENTER();  SNK_ROOTS(d, x);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(d, x);
     d = py::dyn::arith(py::dyn::Op(61), d, x);  SNK_DROP(d, x); SNK_CHECK_GC(112);
 }
 
@@ -315,6 +317,7 @@ void main()
 {
     SNK_DEF("main", 183, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     Any item184_8;
             SNK_ROOTS(item184_8, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held,
@@ -346,6 +349,7 @@ Any lambda_closure_0::operator()(Any z)
 {
     SNK_DEF("<lambda>", 116, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_many_1{"many"};
     static constinit const py::dyn::Site site_many_2{"many"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) put_1);
@@ -364,6 +368,7 @@ Any lambda_closure_1::operator()(Any z)
 {
     SNK_DEF("<lambda>", 117, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_many_1{"many"};  SNK_ROOTS(z, (Any) tmp_1);
     // L117: put(z.many, "k", [1])
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->many)
@@ -377,6 +382,7 @@ Any lambda_closure_2::operator()(Any z)
 {
     SNK_DEF("<lambda>", 118, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_many_1{"many"};  SNK_ROOTS(z, (Any) tmp_1);
     // L118: put(z.many, "k", ("s",))
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->many)
@@ -391,6 +397,7 @@ Any lambda_closure_3::operator()(Any z)
 {
     SNK_DEF("<lambda>", 119, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_manys_1{"manys"};  SNK_ROOTS((Any) tmp_1);
     // L119: put(z.manys, 0, [1])
     Any tmp_1 = py::dyn::getattr(site_manys_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(119);
@@ -403,6 +410,7 @@ Any lambda_closure_4::operator()(Any z)
 {
     SNK_DEF("<lambda>", 120, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_ints_1{"ints"};  SNK_ROOTS(z, (Any) tmp_1, (Any) k);
     // L120: put(z.ints, "k", Level.HIGH)
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->ints)
@@ -421,6 +429,7 @@ Any lambda_closure_5::operator()(Any z)
 {
     SNK_DEF("<lambda>", 121, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_li_1{"li"};  SNK_ROOTS((Any) tmp_1, (Any) k);
     // L121: put(z.li, 0, Level.HIGH)
     Any tmp_1 = py::dyn::getattr(site_li_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(121);
@@ -438,6 +447,7 @@ Any lambda_closure_6::operator()(Any z)
 {
     SNK_DEF("<lambda>", 122, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_di_1{"di"};  SNK_ROOTS(z, (Any) tmp_1, (Any) k);
     // L122: put(z.di, "k", {"a": True})
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->di)
@@ -453,6 +463,7 @@ Any lambda_closure_7::operator()(Any z)
 {
     SNK_DEF("<lambda>", 123, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) put_1);
@@ -474,6 +485,7 @@ Any lambda_closure_8::operator()(Any z)
 {
     SNK_DEF("<lambda>", 124, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_update_2{"update"};
@@ -497,6 +509,7 @@ Any lambda_closure_9::operator()(Any z)
 {
     SNK_DEF("<lambda>", 125, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2);
@@ -515,6 +528,7 @@ Any lambda_closure_10::operator()(Any z)
 {
     SNK_DEF("<lambda>", 126, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) shorter_value);
@@ -535,6 +549,7 @@ Any lambda_closure_11::operator()(Any z)
 {
     SNK_DEF("<lambda>", 127, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_clear_1{"clear"};
     static constinit const py::dyn::Site site_d_2{"d"};
@@ -559,6 +574,7 @@ Any lambda_closure_12::operator()(Any z)
 {
     SNK_DEF("<lambda>", 128, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_clear_1{"clear"};
     static constinit const py::dyn::Site site_d_2{"d"};
@@ -583,6 +599,7 @@ Any lambda_closure_13::operator()(Any z)
 {
     SNK_DEF("<lambda>", 129, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_setitem_1{"__setitem__"};
     static constinit const py::dyn::Site site_read_1{"read"};
@@ -602,6 +619,7 @@ Any lambda_closure_14::operator()(Any z)
 {
     SNK_DEF("<lambda>", 130, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_keys_1{"keys"};
     static constinit const py::dyn::Site site_keys_2{"keys"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) shorter_value, (Any) put_1);
@@ -622,6 +640,7 @@ Any lambda_closure_15::operator()(Any z)
 {
     SNK_DEF("<lambda>", 131, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_l_1{"l"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) put_1);
@@ -642,6 +661,7 @@ Any lambda_closure_16::operator()(Any z)
 {
     SNK_DEF("<lambda>", 132, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_l_1{"l"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_l_2{"l"};  SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2);
@@ -658,6 +678,7 @@ Any lambda_closure_17::operator()(Any z)
 {
     SNK_DEF("<lambda>", 133, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_dl_1{"dl"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) k, (Any) put_1);
@@ -681,6 +702,7 @@ Any lambda_closure_18::operator()(Any z)
 {
     SNK_DEF("<lambda>", 134, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_dl_1{"dl"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) put_1);
@@ -703,6 +725,7 @@ Any lambda_closure_19::operator()(Any z)
 {
     SNK_DEF("<lambda>", 135, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_dl_1{"dl"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) put_1);
@@ -724,6 +747,7 @@ Any lambda_closure_20::operator()(Any z)
 {
     SNK_DEF("<lambda>", 136, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_dt_1{"dt"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) put_1);
@@ -746,6 +770,7 @@ Any lambda_closure_21::operator()(Any z)
 {
     SNK_DEF("<lambda>", 137, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_dt_1{"dt"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) put_1);
@@ -767,6 +792,7 @@ Any lambda_closure_22::operator()(Any z)
 {
     SNK_DEF("<lambda>", 138, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_dd_1{"dd"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) k, (Any) put_1);
@@ -790,6 +816,7 @@ Any lambda_closure_23::operator()(Any z)
 {
     SNK_DEF("<lambda>", 139, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_dd_1{"dd"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) snk_u, (Any) shorter_value, (Any) put_1);
@@ -814,6 +841,7 @@ Any lambda_closure_24::operator()(Any z)
 {
     SNK_DEF("<lambda>", 140, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_dd_1{"dd"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) put_1);
@@ -835,6 +863,7 @@ Any lambda_closure_25::operator()(Any z)
 {
     SNK_DEF("<lambda>", 141, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_read_1{"read"};
     // L141: (setattr(z, "a", nothing()), z.read())
     Any snk_u = py::box(str("a"));  SNK_GC_WITH(z, snk_u);
@@ -852,6 +881,7 @@ Any lambda_closure_26::operator()(Any z)
 {
     SNK_DEF("<lambda>", 142, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_read_1{"read"};
     // L142: (setattr(z, "d", {"k": nothing()}), z.read())
     Any snk_u_1 = py::box(str("d"));  SNK_GC_WITH(z, snk_u_1);
@@ -873,6 +903,7 @@ Any lambda_closure_27::operator()(Any z)
 {
     SNK_DEF("<lambda>", 143, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_read_1{"read"};
     // L143: (setattr(z, "l", [nothing()]), z.read())
     Any snk_u = py::box(str("l"));  SNK_GC_WITH(z, snk_u);
@@ -893,6 +924,7 @@ Any lambda_closure_28::operator()(Any z)
 {
     SNK_DEF("<lambda>", 144, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_read_1{"read"};
     // L144: (setattr(z, "tu", (nothing(), 1)), z.read())
     Any snk_u = py::box(str("tu"));  SNK_GC_WITH(z, snk_u);
@@ -913,6 +945,7 @@ Any lambda_closure_29::operator()(Any z)
 {
     SNK_DEF("<lambda>", 145, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_read_1{"read"};
     // L145: (setattr(z, "d", nothing()), z.read())
     Any snk_u = py::box(str("d"));  SNK_GC_WITH(z, snk_u);
@@ -930,6 +963,7 @@ Any lambda_closure_30::operator()(Any z)
 {
     SNK_DEF("<lambda>", 146, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};
     static constinit const py::dyn::Site site_ro_1{"ro"};
     static constinit const py::dyn::Site site_o_2{"o"};
@@ -968,6 +1002,7 @@ Any lambda_closure_31::operator()(Any z)
 {
     SNK_DEF("<lambda>", 147, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_ro_1{"ro"};
@@ -1011,6 +1046,7 @@ Any lambda_closure_32::operator()(Any z)
 {
     SNK_DEF("<lambda>", 148, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};  SNK_ROOTS(z, (Any) tmp_1);
     // L148: put(z.o, "k", 1)
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
@@ -1025,6 +1061,7 @@ Any lambda_closure_33::operator()(Any z)
 {
     SNK_DEF("<lambda>", 149, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_update_2{"update"};
@@ -1057,6 +1094,7 @@ Any lambda_closure_34::operator()(Any z)
 {
     SNK_DEF("<lambda>", 150, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};
     static constinit const py::dyn::Site site_setdefault_1{"setdefault"};
     static constinit const py::dyn::Site site_o_2{"o"};
@@ -1085,6 +1123,7 @@ Any lambda_closure_35::operator()(Any z)
 {
     SNK_DEF("<lambda>", 151, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_t_1{"t"};
     static constinit const py::dyn::Site site_rt_1{"rt"};
     static constinit const py::dyn::Site site_t_2{"t"};
@@ -1114,6 +1153,7 @@ Any lambda_closure_36::operator()(Any z)
 {
     SNK_DEF("<lambda>", 152, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_t_1{"t"};
     static constinit const py::dyn::Site site_rt_1{"rt"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2);
@@ -1138,6 +1178,7 @@ Any lambda_closure_37::operator()(Any z)
 {
     SNK_DEF("<lambda>", 153, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_oo_1{"oo"};
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_roo_1{"roo"};
@@ -1181,6 +1222,7 @@ Any lambda_closure_38::operator()(Any z)
 {
     SNK_DEF("<lambda>", 154, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_oo_1{"oo"};  SNK_ROOTS(z, (Any) tmp_1, (Any) k);
     // L154: put(z.oo, "k", {"k": "s"})
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
@@ -1198,6 +1240,7 @@ Any lambda_closure_39::operator()(Any z)
 {
     SNK_DEF("<lambda>", 155, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_i_1{"i"};
     static constinit const py::dyn::Site site_ri_1{"ri"};
     static constinit const py::dyn::Site site_i_2{"i"};
@@ -1228,6 +1271,7 @@ Any lambda_closure_40::operator()(Any z)
 {
     SNK_DEF("<lambda>", 156, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_i_1{"i"};
     static constinit const py::dyn::Site site_ri_1{"ri"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_3);
@@ -1250,6 +1294,7 @@ Any lambda_closure_41::operator()(Any z)
 {
     SNK_DEF("<lambda>", 157, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_i_1{"i"};  SNK_ROOTS(z, (Any) tmp_1);
     // L157: put(z.i, "k", "x")
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->i)
@@ -1263,6 +1308,7 @@ Any lambda_closure_42::operator()(Any z)
 {
     SNK_DEF("<lambda>", 158, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_i_1{"i"};
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_update_2{"update"};
@@ -1281,6 +1327,7 @@ Any lambda_closure_43::operator()(Any z)
 {
     SNK_DEF("<lambda>", 159, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_i_1{"i"};  SNK_ROOTS(z, (Any) tmp_1);
     // L159: z.i.update(k="x")
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->i)
@@ -1294,6 +1341,7 @@ Any lambda_closure_44::operator()(Any z)
 {
     SNK_DEF("<lambda>", 160, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_i_1{"i"};  SNK_ROOTS(z, (Any) tmp_1);
     // L160: ior(z.i, {"k": "x"})
     // L160: ior(z.i, {"k": "x"})
@@ -1310,6 +1358,7 @@ Any lambda_closure_45::operator()(Any z)
 {
     SNK_DEF("<lambda>", 161, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_i_1{"i"};
     static constinit const py::dyn::Site site_setdefault_1{"setdefault"};
             SNK_ROOTS(z, (Any) tmp_1);
@@ -1326,6 +1375,7 @@ Any lambda_closure_46::operator()(Any z)
 {
     SNK_DEF("<lambda>", 162, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_i_1{"i"};  SNK_ROOTS(z, (Any) tmp_1);
     // L162: put(z.i, "k", 1.5)
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->i)
@@ -1339,6 +1389,7 @@ Any lambda_closure_47::operator()(Any z)
 {
     SNK_DEF("<lambda>", 163, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_s_1{"s"};
     static constinit const py::dyn::Site site_rs_1{"rs"};
     static constinit const py::dyn::Site site_s_2{"s"};
@@ -1369,6 +1420,7 @@ Any lambda_closure_48::operator()(Any z)
 {
     SNK_DEF("<lambda>", 164, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_s_1{"s"};  SNK_ROOTS(z, (Any) tmp_1);
     // L164: put(z.s, "k", 1)
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->s)
@@ -1382,6 +1434,7 @@ Any lambda_closure_49::operator()(Any z)
 {
     SNK_DEF("<lambda>", 165, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_di_1{"di"};  SNK_ROOTS(z, (Any) tmp_1);
     // L165: put(z.di, "k", 5)
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->di)
@@ -1395,6 +1448,7 @@ Any lambda_closure_50::operator()(Any z)
 {
     SNK_DEF("<lambda>", 166, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_di_1{"di"};  SNK_ROOTS(z, (Any) tmp_1);
     // L166: put(z.di, "k", "s")
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->di)
@@ -1408,6 +1462,7 @@ Any lambda_closure_51::operator()(Any z)
 {
     SNK_DEF("<lambda>", 167, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_di_1{"di"};  SNK_ROOTS(z, (Any) tmp_1);
     // L167: put(z.di, "k", None)
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->di)
@@ -1421,6 +1476,7 @@ Any lambda_closure_52::operator()(Any z)
 {
     SNK_DEF("<lambda>", 168, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_di_1{"di"};  SNK_ROOTS(z, (Any) tmp_1);
     // L168: put(z.di, "k", [1])
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->di)
@@ -1434,6 +1490,7 @@ Any lambda_closure_53::operator()(Any z)
 {
     SNK_DEF("<lambda>", 169, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_di_1{"di"};
     static constinit const py::dyn::Site site_rdi_1{"rdi"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) put_1);
@@ -1456,6 +1513,7 @@ Any lambda_closure_54::operator()(Any z)
 {
     SNK_DEF("<lambda>", 170, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};  SNK_ROOTS(z, (Any) tmp_1, (Any) anys_1);
     // L170: take(anys(z.o))
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
@@ -1475,6 +1533,7 @@ Any lambda_closure_55::operator()(Any z)
 {
     SNK_DEF("<lambda>", 171, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};
             SNK_ROOTS(z, (Zoo*) tmp_1, (Any) tmp_2, (Any) anys_1);
     // L171: keep(z, anys(z.o))
@@ -1496,6 +1555,7 @@ Any lambda_closure_56::operator()(Any z)
 {
     SNK_DEF("<lambda>", 172, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};  SNK_ROOTS(z, (Any) tmp_1, (Any) anys_1);
     // L172: take_o(anys(z.d))
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->d)
@@ -1514,6 +1574,7 @@ Any lambda_closure_57::operator()(Any z)
 {
     SNK_DEF("<lambda>", 173, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_d_2{"d"};
             SNK_ROOTS(z, (Zoo*) tmp_1, (Any) tmp_2, (Any) anys_1, (Any) shorter_value, (Any) tmp_4);
@@ -1541,6 +1602,7 @@ Any lambda_closure_58::operator()(Any z)
 {
     SNK_DEF("<lambda>", 174, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_d_2{"d"};
             SNK_ROOTS(z, (Zoo*) tmp_1, (Any) tmp_2, (Any) anys_1, (dict<str, Animal*>) tmp_3,
@@ -1573,6 +1635,7 @@ Any lambda_closure_59::operator()(Any z)
 {
     SNK_DEF("<lambda>", 175, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_ol_1{"ol"};  SNK_ROOTS(z, (Any) tmp_1, (Any) anys_1);
     // L175: take_l(anys(z.ol))
     Any tmp_1 = py::dyn::getattr(site_ol_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(175);
@@ -1588,6 +1651,7 @@ Any lambda_closure_60::operator()(Any z)
 {
     SNK_DEF("<lambda>", 176, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_ol_1{"ol"};
             SNK_ROOTS(z, (Zoo*) tmp_1, (Any) tmp_2, (Any) anys_1);
     // L176: keep_l(z, anys(z.ol))
@@ -1607,6 +1671,7 @@ Any lambda_closure_61::operator()(Any z)
 {
     SNK_DEF("<lambda>", 177, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_ro_1{"ro"};
             SNK_ROOTS(z, (Zoo*) tmp_1, (Any) shorter_value);
     // L177: (keep_o(z, {"k": Animal("p")}), z.ro())
@@ -1625,6 +1690,7 @@ Any lambda_closure_62::operator()(Any z)
 {
     SNK_DEF("<lambda>", 178, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};
     static constinit const py::dyn::Site site_ro_1{"ro"};
             SNK_ROOTS(z, (Zoo*) tmp_1, (Any) tmp_2, (Any) anys_1, (Any) shorter_value);
@@ -1653,6 +1719,7 @@ Any lambda_closure_63::operator()(Any z)
 {
     SNK_DEF("<lambda>", 179, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};
     static constinit const py::dyn::Site site_t_1{"t"};
     static constinit const py::dyn::Site site_o_2{"o"};
@@ -1684,6 +1751,7 @@ Any lambda_closure_64::operator()(Any z)
 {
     SNK_DEF("<lambda>", 117, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_many_1{"many"};  SNK_ROOTS(z, (Any) tmp_1);
     // L117: put(z.many, "k", [1])
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->many)
@@ -1697,6 +1765,7 @@ Any lambda_closure_65::operator()(Any z)
 {
     SNK_DEF("<lambda>", 118, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_many_1{"many"};  SNK_ROOTS(z, (Any) tmp_1);
     // L118: put(z.many, "k", ("s",))
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->many)
@@ -1711,6 +1780,7 @@ Any lambda_closure_66::operator()(Any z)
 {
     SNK_DEF("<lambda>", 119, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_manys_1{"manys"};  SNK_ROOTS((Any) tmp_1);
     // L119: put(z.manys, 0, [1])
     Any tmp_1 = py::dyn::getattr(site_manys_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(119);
@@ -1723,6 +1793,7 @@ Any lambda_closure_67::operator()(Any z)
 {
     SNK_DEF("<lambda>", 120, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_ints_1{"ints"};  SNK_ROOTS(z, (Any) tmp_1, (Any) k);
     // L120: put(z.ints, "k", Level.HIGH)
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->ints)
@@ -1741,6 +1812,7 @@ Any lambda_closure_68::operator()(Any z)
 {
     SNK_DEF("<lambda>", 121, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_li_1{"li"};  SNK_ROOTS((Any) tmp_1, (Any) k);
     // L121: put(z.li, 0, Level.HIGH)
     Any tmp_1 = py::dyn::getattr(site_li_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(121);
@@ -1758,6 +1830,7 @@ Any lambda_closure_69::operator()(Any z)
 {
     SNK_DEF("<lambda>", 122, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_di_1{"di"};  SNK_ROOTS(z, (Any) tmp_1, (Any) k);
     // L122: put(z.di, "k", {"a": True})
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->di)
@@ -1773,6 +1846,7 @@ Any lambda_closure_70::operator()(Any z)
 {
     SNK_DEF("<lambda>", 123, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) put_1);
@@ -1794,6 +1868,7 @@ Any lambda_closure_71::operator()(Any z)
 {
     SNK_DEF("<lambda>", 124, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_update_2{"update"};
@@ -1817,6 +1892,7 @@ Any lambda_closure_72::operator()(Any z)
 {
     SNK_DEF("<lambda>", 125, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2);
@@ -1835,6 +1911,7 @@ Any lambda_closure_73::operator()(Any z)
 {
     SNK_DEF("<lambda>", 126, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) shorter_value);
@@ -1855,6 +1932,7 @@ Any lambda_closure_74::operator()(Any z)
 {
     SNK_DEF("<lambda>", 127, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_clear_1{"clear"};
     static constinit const py::dyn::Site site_d_2{"d"};
@@ -1879,6 +1957,7 @@ Any lambda_closure_75::operator()(Any z)
 {
     SNK_DEF("<lambda>", 128, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_clear_1{"clear"};
     static constinit const py::dyn::Site site_d_2{"d"};
@@ -1903,6 +1982,7 @@ Any lambda_closure_76::operator()(Any z)
 {
     SNK_DEF("<lambda>", 129, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_setitem_1{"__setitem__"};
     static constinit const py::dyn::Site site_read_1{"read"};
@@ -1922,6 +2002,7 @@ Any lambda_closure_77::operator()(Any z)
 {
     SNK_DEF("<lambda>", 130, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_keys_1{"keys"};
     static constinit const py::dyn::Site site_keys_2{"keys"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) shorter_value, (Any) put_1);
@@ -1942,6 +2023,7 @@ Any lambda_closure_78::operator()(Any z)
 {
     SNK_DEF("<lambda>", 131, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_l_1{"l"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) put_1);
@@ -1962,6 +2044,7 @@ Any lambda_closure_79::operator()(Any z)
 {
     SNK_DEF("<lambda>", 132, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_l_1{"l"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_l_2{"l"};  SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2);
@@ -1978,6 +2061,7 @@ Any lambda_closure_80::operator()(Any z)
 {
     SNK_DEF("<lambda>", 133, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_dl_1{"dl"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) k, (Any) put_1);
@@ -2001,6 +2085,7 @@ Any lambda_closure_81::operator()(Any z)
 {
     SNK_DEF("<lambda>", 134, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_dl_1{"dl"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) put_1);
@@ -2023,6 +2108,7 @@ Any lambda_closure_82::operator()(Any z)
 {
     SNK_DEF("<lambda>", 135, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_dl_1{"dl"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) put_1);
@@ -2044,6 +2130,7 @@ Any lambda_closure_83::operator()(Any z)
 {
     SNK_DEF("<lambda>", 136, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_dt_1{"dt"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) put_1);
@@ -2066,6 +2153,7 @@ Any lambda_closure_84::operator()(Any z)
 {
     SNK_DEF("<lambda>", 137, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_dt_1{"dt"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) put_1);
@@ -2087,6 +2175,7 @@ Any lambda_closure_85::operator()(Any z)
 {
     SNK_DEF("<lambda>", 138, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_dd_1{"dd"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) k, (Any) put_1);
@@ -2110,6 +2199,7 @@ Any lambda_closure_86::operator()(Any z)
 {
     SNK_DEF("<lambda>", 139, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_dd_1{"dd"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) snk_u, (Any) shorter_value, (Any) put_1);
@@ -2134,6 +2224,7 @@ Any lambda_closure_87::operator()(Any z)
 {
     SNK_DEF("<lambda>", 140, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_dd_1{"dd"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) put_1);
@@ -2155,6 +2246,7 @@ Any lambda_closure_88::operator()(Any z)
 {
     SNK_DEF("<lambda>", 141, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_read_1{"read"};
     // L141: (setattr(z, "a", nothing()), z.read())
     Any snk_u = py::box(str("a"));  SNK_GC_WITH(z, snk_u);
@@ -2172,6 +2264,7 @@ Any lambda_closure_89::operator()(Any z)
 {
     SNK_DEF("<lambda>", 142, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_read_1{"read"};
     // L142: (setattr(z, "d", {"k": nothing()}), z.read())
     Any snk_u_1 = py::box(str("d"));  SNK_GC_WITH(z, snk_u_1);
@@ -2193,6 +2286,7 @@ Any lambda_closure_90::operator()(Any z)
 {
     SNK_DEF("<lambda>", 143, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_read_1{"read"};
     // L143: (setattr(z, "l", [nothing()]), z.read())
     Any snk_u = py::box(str("l"));  SNK_GC_WITH(z, snk_u);
@@ -2213,6 +2307,7 @@ Any lambda_closure_91::operator()(Any z)
 {
     SNK_DEF("<lambda>", 144, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_read_1{"read"};
     // L144: (setattr(z, "tu", (nothing(), 1)), z.read())
     Any snk_u = py::box(str("tu"));  SNK_GC_WITH(z, snk_u);
@@ -2233,6 +2328,7 @@ Any lambda_closure_92::operator()(Any z)
 {
     SNK_DEF("<lambda>", 145, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_read_1{"read"};
     // L145: (setattr(z, "d", nothing()), z.read())
     Any snk_u = py::box(str("d"));  SNK_GC_WITH(z, snk_u);
@@ -2250,6 +2346,7 @@ Any lambda_closure_93::operator()(Any z)
 {
     SNK_DEF("<lambda>", 146, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};
     static constinit const py::dyn::Site site_ro_1{"ro"};
     static constinit const py::dyn::Site site_o_2{"o"};
@@ -2288,6 +2385,7 @@ Any lambda_closure_94::operator()(Any z)
 {
     SNK_DEF("<lambda>", 147, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_ro_1{"ro"};
@@ -2331,6 +2429,7 @@ Any lambda_closure_95::operator()(Any z)
 {
     SNK_DEF("<lambda>", 148, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};  SNK_ROOTS(z, (Any) tmp_1);
     // L148: put(z.o, "k", 1)
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
@@ -2345,6 +2444,7 @@ Any lambda_closure_96::operator()(Any z)
 {
     SNK_DEF("<lambda>", 149, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_update_2{"update"};
@@ -2377,6 +2477,7 @@ Any lambda_closure_97::operator()(Any z)
 {
     SNK_DEF("<lambda>", 150, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};
     static constinit const py::dyn::Site site_setdefault_1{"setdefault"};
     static constinit const py::dyn::Site site_o_2{"o"};
@@ -2405,6 +2506,7 @@ Any lambda_closure_98::operator()(Any z)
 {
     SNK_DEF("<lambda>", 151, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_t_1{"t"};
     static constinit const py::dyn::Site site_rt_1{"rt"};
     static constinit const py::dyn::Site site_t_2{"t"};
@@ -2434,6 +2536,7 @@ Any lambda_closure_99::operator()(Any z)
 {
     SNK_DEF("<lambda>", 152, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_t_1{"t"};
     static constinit const py::dyn::Site site_rt_1{"rt"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2);
@@ -2458,6 +2561,7 @@ Any lambda_closure_100::operator()(Any z)
 {
     SNK_DEF("<lambda>", 153, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_oo_1{"oo"};
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_roo_1{"roo"};
@@ -2501,6 +2605,7 @@ Any lambda_closure_101::operator()(Any z)
 {
     SNK_DEF("<lambda>", 154, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_oo_1{"oo"};  SNK_ROOTS(z, (Any) tmp_1, (Any) k);
     // L154: put(z.oo, "k", {"k": "s"})
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
@@ -2518,6 +2623,7 @@ Any lambda_closure_102::operator()(Any z)
 {
     SNK_DEF("<lambda>", 155, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_i_1{"i"};
     static constinit const py::dyn::Site site_ri_1{"ri"};
     static constinit const py::dyn::Site site_i_2{"i"};
@@ -2548,6 +2654,7 @@ Any lambda_closure_103::operator()(Any z)
 {
     SNK_DEF("<lambda>", 156, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_i_1{"i"};
     static constinit const py::dyn::Site site_ri_1{"ri"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_3);
@@ -2570,6 +2677,7 @@ Any lambda_closure_104::operator()(Any z)
 {
     SNK_DEF("<lambda>", 157, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_i_1{"i"};  SNK_ROOTS(z, (Any) tmp_1);
     // L157: put(z.i, "k", "x")
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->i)
@@ -2583,6 +2691,7 @@ Any lambda_closure_105::operator()(Any z)
 {
     SNK_DEF("<lambda>", 158, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_i_1{"i"};
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_update_2{"update"};
@@ -2601,6 +2710,7 @@ Any lambda_closure_106::operator()(Any z)
 {
     SNK_DEF("<lambda>", 159, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_i_1{"i"};  SNK_ROOTS(z, (Any) tmp_1);
     // L159: z.i.update(k="x")
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->i)
@@ -2614,6 +2724,7 @@ Any lambda_closure_107::operator()(Any z)
 {
     SNK_DEF("<lambda>", 160, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_i_1{"i"};  SNK_ROOTS(z, (Any) tmp_1);
     // L160: ior(z.i, {"k": "x"})
     // L160: ior(z.i, {"k": "x"})
@@ -2630,6 +2741,7 @@ Any lambda_closure_108::operator()(Any z)
 {
     SNK_DEF("<lambda>", 161, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_i_1{"i"};
     static constinit const py::dyn::Site site_setdefault_1{"setdefault"};
             SNK_ROOTS(z, (Any) tmp_1);
@@ -2646,6 +2758,7 @@ Any lambda_closure_109::operator()(Any z)
 {
     SNK_DEF("<lambda>", 162, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_i_1{"i"};  SNK_ROOTS(z, (Any) tmp_1);
     // L162: put(z.i, "k", 1.5)
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->i)
@@ -2659,6 +2772,7 @@ Any lambda_closure_110::operator()(Any z)
 {
     SNK_DEF("<lambda>", 163, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_s_1{"s"};
     static constinit const py::dyn::Site site_rs_1{"rs"};
     static constinit const py::dyn::Site site_s_2{"s"};
@@ -2689,6 +2803,7 @@ Any lambda_closure_111::operator()(Any z)
 {
     SNK_DEF("<lambda>", 164, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_s_1{"s"};  SNK_ROOTS(z, (Any) tmp_1);
     // L164: put(z.s, "k", 1)
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->s)
@@ -2702,6 +2817,7 @@ Any lambda_closure_112::operator()(Any z)
 {
     SNK_DEF("<lambda>", 165, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_di_1{"di"};  SNK_ROOTS(z, (Any) tmp_1);
     // L165: put(z.di, "k", 5)
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->di)
@@ -2715,6 +2831,7 @@ Any lambda_closure_113::operator()(Any z)
 {
     SNK_DEF("<lambda>", 166, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_di_1{"di"};  SNK_ROOTS(z, (Any) tmp_1);
     // L166: put(z.di, "k", "s")
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->di)
@@ -2728,6 +2845,7 @@ Any lambda_closure_114::operator()(Any z)
 {
     SNK_DEF("<lambda>", 167, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_di_1{"di"};  SNK_ROOTS(z, (Any) tmp_1);
     // L167: put(z.di, "k", None)
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->di)
@@ -2741,6 +2859,7 @@ Any lambda_closure_115::operator()(Any z)
 {
     SNK_DEF("<lambda>", 168, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_di_1{"di"};  SNK_ROOTS(z, (Any) tmp_1);
     // L168: put(z.di, "k", [1])
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->di)
@@ -2754,6 +2873,7 @@ Any lambda_closure_116::operator()(Any z)
 {
     SNK_DEF("<lambda>", 169, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_di_1{"di"};
     static constinit const py::dyn::Site site_rdi_1{"rdi"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) put_1);
@@ -2776,6 +2896,7 @@ Any lambda_closure_117::operator()(Any z)
 {
     SNK_DEF("<lambda>", 170, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};  SNK_ROOTS(z, (Any) tmp_1, (Any) anys_1);
     // L170: take(anys(z.o))
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
@@ -2795,6 +2916,7 @@ Any lambda_closure_118::operator()(Any z)
 {
     SNK_DEF("<lambda>", 171, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};
             SNK_ROOTS(z, (Zoo*) tmp_1, (Any) tmp_2, (Any) anys_1);
     // L171: keep(z, anys(z.o))
@@ -2816,6 +2938,7 @@ Any lambda_closure_119::operator()(Any z)
 {
     SNK_DEF("<lambda>", 172, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};  SNK_ROOTS(z, (Any) tmp_1, (Any) anys_1);
     // L172: take_o(anys(z.d))
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->d)
@@ -2834,6 +2957,7 @@ Any lambda_closure_120::operator()(Any z)
 {
     SNK_DEF("<lambda>", 173, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_d_2{"d"};
             SNK_ROOTS(z, (Zoo*) tmp_1, (Any) tmp_2, (Any) anys_1, (Any) shorter_value, (Any) tmp_4);
@@ -2861,6 +2985,7 @@ Any lambda_closure_121::operator()(Any z)
 {
     SNK_DEF("<lambda>", 174, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_d_2{"d"};
             SNK_ROOTS(z, (Zoo*) tmp_1, (Any) tmp_2, (Any) anys_1, (dict<str, Animal*>) tmp_3,
@@ -2893,6 +3018,7 @@ Any lambda_closure_122::operator()(Any z)
 {
     SNK_DEF("<lambda>", 175, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_ol_1{"ol"};  SNK_ROOTS(z, (Any) tmp_1, (Any) anys_1);
     // L175: take_l(anys(z.ol))
     Any tmp_1 = py::dyn::getattr(site_ol_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(175);
@@ -2908,6 +3034,7 @@ Any lambda_closure_123::operator()(Any z)
 {
     SNK_DEF("<lambda>", 176, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_ol_1{"ol"};
             SNK_ROOTS(z, (Zoo*) tmp_1, (Any) tmp_2, (Any) anys_1);
     // L176: keep_l(z, anys(z.ol))
@@ -2927,6 +3054,7 @@ Any lambda_closure_124::operator()(Any z)
 {
     SNK_DEF("<lambda>", 177, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_ro_1{"ro"};
             SNK_ROOTS(z, (Zoo*) tmp_1, (Any) shorter_value);
     // L177: (keep_o(z, {"k": Animal("p")}), z.ro())
@@ -2945,6 +3073,7 @@ Any lambda_closure_125::operator()(Any z)
 {
     SNK_DEF("<lambda>", 178, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};
     static constinit const py::dyn::Site site_ro_1{"ro"};
             SNK_ROOTS(z, (Zoo*) tmp_1, (Any) tmp_2, (Any) anys_1, (Any) shorter_value);
@@ -2973,6 +3102,7 @@ Any lambda_closure_126::operator()(Any z)
 {
     SNK_DEF("<lambda>", 179, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};
     static constinit const py::dyn::Site site_t_1{"t"};
     static constinit const py::dyn::Site site_o_2{"o"};
@@ -3004,6 +3134,7 @@ Any lambda_closure_127::operator()(Any z)
 {
     SNK_DEF("<lambda>", 116, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_many_1{"many"};
     static constinit const py::dyn::Site site_many_2{"many"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) put_1);
@@ -3022,6 +3153,7 @@ Any lambda_closure_128::operator()(Any z)
 {
     SNK_DEF("<lambda>", 117, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_many_1{"many"};  SNK_ROOTS(z, (Any) tmp_1);
     // L117: put(z.many, "k", [1])
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->many)
@@ -3035,6 +3167,7 @@ Any lambda_closure_129::operator()(Any z)
 {
     SNK_DEF("<lambda>", 118, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_many_1{"many"};  SNK_ROOTS(z, (Any) tmp_1);
     // L118: put(z.many, "k", ("s",))
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->many)
@@ -3049,6 +3182,7 @@ Any lambda_closure_130::operator()(Any z)
 {
     SNK_DEF("<lambda>", 119, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_manys_1{"manys"};  SNK_ROOTS((Any) tmp_1);
     // L119: put(z.manys, 0, [1])
     Any tmp_1 = py::dyn::getattr(site_manys_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(119);
@@ -3061,6 +3195,7 @@ Any lambda_closure_131::operator()(Any z)
 {
     SNK_DEF("<lambda>", 120, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_ints_1{"ints"};  SNK_ROOTS(z, (Any) tmp_1, (Any) k);
     // L120: put(z.ints, "k", Level.HIGH)
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->ints)
@@ -3079,6 +3214,7 @@ Any lambda_closure_132::operator()(Any z)
 {
     SNK_DEF("<lambda>", 121, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_li_1{"li"};  SNK_ROOTS((Any) tmp_1, (Any) k);
     // L121: put(z.li, 0, Level.HIGH)
     Any tmp_1 = py::dyn::getattr(site_li_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(121);
@@ -3096,6 +3232,7 @@ Any lambda_closure_133::operator()(Any z)
 {
     SNK_DEF("<lambda>", 122, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_di_1{"di"};  SNK_ROOTS(z, (Any) tmp_1, (Any) k);
     // L122: put(z.di, "k", {"a": True})
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->di)
@@ -3111,6 +3248,7 @@ Any lambda_closure_134::operator()(Any z)
 {
     SNK_DEF("<lambda>", 123, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) put_1);
@@ -3132,6 +3270,7 @@ Any lambda_closure_135::operator()(Any z)
 {
     SNK_DEF("<lambda>", 124, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_update_2{"update"};
@@ -3155,6 +3294,7 @@ Any lambda_closure_136::operator()(Any z)
 {
     SNK_DEF("<lambda>", 125, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2);
@@ -3173,6 +3313,7 @@ Any lambda_closure_137::operator()(Any z)
 {
     SNK_DEF("<lambda>", 126, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) shorter_value);
@@ -3193,6 +3334,7 @@ Any lambda_closure_138::operator()(Any z)
 {
     SNK_DEF("<lambda>", 127, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_clear_1{"clear"};
     static constinit const py::dyn::Site site_d_2{"d"};
@@ -3217,6 +3359,7 @@ Any lambda_closure_139::operator()(Any z)
 {
     SNK_DEF("<lambda>", 128, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_clear_1{"clear"};
     static constinit const py::dyn::Site site_d_2{"d"};
@@ -3241,6 +3384,7 @@ Any lambda_closure_140::operator()(Any z)
 {
     SNK_DEF("<lambda>", 129, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_setitem_1{"__setitem__"};
     static constinit const py::dyn::Site site_read_1{"read"};
@@ -3260,6 +3404,7 @@ Any lambda_closure_141::operator()(Any z)
 {
     SNK_DEF("<lambda>", 130, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_keys_1{"keys"};
     static constinit const py::dyn::Site site_keys_2{"keys"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) shorter_value, (Any) put_1);
@@ -3280,6 +3425,7 @@ Any lambda_closure_142::operator()(Any z)
 {
     SNK_DEF("<lambda>", 131, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_l_1{"l"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) put_1);
@@ -3300,6 +3446,7 @@ Any lambda_closure_143::operator()(Any z)
 {
     SNK_DEF("<lambda>", 132, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_l_1{"l"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_l_2{"l"};  SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2);
@@ -3316,6 +3463,7 @@ Any lambda_closure_144::operator()(Any z)
 {
     SNK_DEF("<lambda>", 133, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_dl_1{"dl"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) k, (Any) put_1);
@@ -3339,6 +3487,7 @@ Any lambda_closure_145::operator()(Any z)
 {
     SNK_DEF("<lambda>", 134, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_dl_1{"dl"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) put_1);
@@ -3361,6 +3510,7 @@ Any lambda_closure_146::operator()(Any z)
 {
     SNK_DEF("<lambda>", 135, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_dl_1{"dl"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) put_1);
@@ -3382,6 +3532,7 @@ Any lambda_closure_147::operator()(Any z)
 {
     SNK_DEF("<lambda>", 136, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_dt_1{"dt"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) put_1);
@@ -3404,6 +3555,7 @@ Any lambda_closure_148::operator()(Any z)
 {
     SNK_DEF("<lambda>", 137, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_dt_1{"dt"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) put_1);
@@ -3425,6 +3577,7 @@ Any lambda_closure_149::operator()(Any z)
 {
     SNK_DEF("<lambda>", 138, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_dd_1{"dd"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) k, (Any) put_1);
@@ -3448,6 +3601,7 @@ Any lambda_closure_150::operator()(Any z)
 {
     SNK_DEF("<lambda>", 139, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_dd_1{"dd"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) snk_u, (Any) shorter_value, (Any) put_1);
@@ -3472,6 +3626,7 @@ Any lambda_closure_151::operator()(Any z)
 {
     SNK_DEF("<lambda>", 140, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_dd_1{"dd"};
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) put_1);
@@ -3493,6 +3648,7 @@ Any lambda_closure_152::operator()(Any z)
 {
     SNK_DEF("<lambda>", 141, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_read_1{"read"};
     // L141: (setattr(z, "a", nothing()), z.read())
     Any snk_u = py::box(str("a"));  SNK_GC_WITH(z, snk_u);
@@ -3510,6 +3666,7 @@ Any lambda_closure_153::operator()(Any z)
 {
     SNK_DEF("<lambda>", 142, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_read_1{"read"};
     // L142: (setattr(z, "d", {"k": nothing()}), z.read())
     Any snk_u_1 = py::box(str("d"));  SNK_GC_WITH(z, snk_u_1);
@@ -3531,6 +3688,7 @@ Any lambda_closure_154::operator()(Any z)
 {
     SNK_DEF("<lambda>", 143, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_read_1{"read"};
     // L143: (setattr(z, "l", [nothing()]), z.read())
     Any snk_u = py::box(str("l"));  SNK_GC_WITH(z, snk_u);
@@ -3551,6 +3709,7 @@ Any lambda_closure_155::operator()(Any z)
 {
     SNK_DEF("<lambda>", 144, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_read_1{"read"};
     // L144: (setattr(z, "tu", (nothing(), 1)), z.read())
     Any snk_u = py::box(str("tu"));  SNK_GC_WITH(z, snk_u);
@@ -3571,6 +3730,7 @@ Any lambda_closure_156::operator()(Any z)
 {
     SNK_DEF("<lambda>", 145, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_read_1{"read"};
     // L145: (setattr(z, "d", nothing()), z.read())
     Any snk_u = py::box(str("d"));  SNK_GC_WITH(z, snk_u);
@@ -3588,6 +3748,7 @@ Any lambda_closure_157::operator()(Any z)
 {
     SNK_DEF("<lambda>", 146, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};
     static constinit const py::dyn::Site site_ro_1{"ro"};
     static constinit const py::dyn::Site site_o_2{"o"};
@@ -3626,6 +3787,7 @@ Any lambda_closure_158::operator()(Any z)
 {
     SNK_DEF("<lambda>", 147, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_ro_1{"ro"};
@@ -3669,6 +3831,7 @@ Any lambda_closure_159::operator()(Any z)
 {
     SNK_DEF("<lambda>", 148, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};  SNK_ROOTS(z, (Any) tmp_1);
     // L148: put(z.o, "k", 1)
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
@@ -3683,6 +3846,7 @@ Any lambda_closure_160::operator()(Any z)
 {
     SNK_DEF("<lambda>", 149, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_update_2{"update"};
@@ -3715,6 +3879,7 @@ Any lambda_closure_161::operator()(Any z)
 {
     SNK_DEF("<lambda>", 150, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};
     static constinit const py::dyn::Site site_setdefault_1{"setdefault"};
     static constinit const py::dyn::Site site_o_2{"o"};
@@ -3743,6 +3908,7 @@ Any lambda_closure_162::operator()(Any z)
 {
     SNK_DEF("<lambda>", 151, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_t_1{"t"};
     static constinit const py::dyn::Site site_rt_1{"rt"};
     static constinit const py::dyn::Site site_t_2{"t"};
@@ -3772,6 +3938,7 @@ Any lambda_closure_163::operator()(Any z)
 {
     SNK_DEF("<lambda>", 152, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_t_1{"t"};
     static constinit const py::dyn::Site site_rt_1{"rt"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2);
@@ -3796,6 +3963,7 @@ Any lambda_closure_164::operator()(Any z)
 {
     SNK_DEF("<lambda>", 153, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_oo_1{"oo"};
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_roo_1{"roo"};
@@ -3839,6 +4007,7 @@ Any lambda_closure_165::operator()(Any z)
 {
     SNK_DEF("<lambda>", 154, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_oo_1{"oo"};  SNK_ROOTS(z, (Any) tmp_1, (Any) k);
     // L154: put(z.oo, "k", {"k": "s"})
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
@@ -3856,6 +4025,7 @@ Any lambda_closure_166::operator()(Any z)
 {
     SNK_DEF("<lambda>", 155, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_i_1{"i"};
     static constinit const py::dyn::Site site_ri_1{"ri"};
     static constinit const py::dyn::Site site_i_2{"i"};
@@ -3886,6 +4056,7 @@ Any lambda_closure_167::operator()(Any z)
 {
     SNK_DEF("<lambda>", 156, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_i_1{"i"};
     static constinit const py::dyn::Site site_ri_1{"ri"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_3);
@@ -3908,6 +4079,7 @@ Any lambda_closure_168::operator()(Any z)
 {
     SNK_DEF("<lambda>", 157, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_i_1{"i"};  SNK_ROOTS(z, (Any) tmp_1);
     // L157: put(z.i, "k", "x")
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->i)
@@ -3921,6 +4093,7 @@ Any lambda_closure_169::operator()(Any z)
 {
     SNK_DEF("<lambda>", 158, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_i_1{"i"};
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_update_2{"update"};
@@ -3939,6 +4112,7 @@ Any lambda_closure_170::operator()(Any z)
 {
     SNK_DEF("<lambda>", 159, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_i_1{"i"};  SNK_ROOTS(z, (Any) tmp_1);
     // L159: z.i.update(k="x")
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->i)
@@ -3952,6 +4126,7 @@ Any lambda_closure_171::operator()(Any z)
 {
     SNK_DEF("<lambda>", 160, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_i_1{"i"};  SNK_ROOTS(z, (Any) tmp_1);
     // L160: ior(z.i, {"k": "x"})
     // L160: ior(z.i, {"k": "x"})
@@ -3968,6 +4143,7 @@ Any lambda_closure_172::operator()(Any z)
 {
     SNK_DEF("<lambda>", 161, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_i_1{"i"};
     static constinit const py::dyn::Site site_setdefault_1{"setdefault"};
             SNK_ROOTS(z, (Any) tmp_1);
@@ -3984,6 +4160,7 @@ Any lambda_closure_173::operator()(Any z)
 {
     SNK_DEF("<lambda>", 162, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_i_1{"i"};  SNK_ROOTS(z, (Any) tmp_1);
     // L162: put(z.i, "k", 1.5)
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->i)
@@ -3997,6 +4174,7 @@ Any lambda_closure_174::operator()(Any z)
 {
     SNK_DEF("<lambda>", 163, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_s_1{"s"};
     static constinit const py::dyn::Site site_rs_1{"rs"};
     static constinit const py::dyn::Site site_s_2{"s"};
@@ -4027,6 +4205,7 @@ Any lambda_closure_175::operator()(Any z)
 {
     SNK_DEF("<lambda>", 164, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_s_1{"s"};  SNK_ROOTS(z, (Any) tmp_1);
     // L164: put(z.s, "k", 1)
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->s)
@@ -4040,6 +4219,7 @@ Any lambda_closure_176::operator()(Any z)
 {
     SNK_DEF("<lambda>", 165, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_di_1{"di"};  SNK_ROOTS(z, (Any) tmp_1);
     // L165: put(z.di, "k", 5)
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->di)
@@ -4053,6 +4233,7 @@ Any lambda_closure_177::operator()(Any z)
 {
     SNK_DEF("<lambda>", 166, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_di_1{"di"};  SNK_ROOTS(z, (Any) tmp_1);
     // L166: put(z.di, "k", "s")
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->di)
@@ -4066,6 +4247,7 @@ Any lambda_closure_178::operator()(Any z)
 {
     SNK_DEF("<lambda>", 167, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_di_1{"di"};  SNK_ROOTS(z, (Any) tmp_1);
     // L167: put(z.di, "k", None)
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->di)
@@ -4079,6 +4261,7 @@ Any lambda_closure_179::operator()(Any z)
 {
     SNK_DEF("<lambda>", 168, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_di_1{"di"};  SNK_ROOTS(z, (Any) tmp_1);
     // L168: put(z.di, "k", [1])
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->di)
@@ -4092,6 +4275,7 @@ Any lambda_closure_180::operator()(Any z)
 {
     SNK_DEF("<lambda>", 169, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_di_1{"di"};
     static constinit const py::dyn::Site site_rdi_1{"rdi"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) put_1);
@@ -4114,6 +4298,7 @@ Any lambda_closure_181::operator()(Any z)
 {
     SNK_DEF("<lambda>", 170, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};  SNK_ROOTS(z, (Any) tmp_1, (Any) anys_1);
     // L170: take(anys(z.o))
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
@@ -4133,6 +4318,7 @@ Any lambda_closure_182::operator()(Any z)
 {
     SNK_DEF("<lambda>", 171, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};
             SNK_ROOTS(z, (Zoo*) tmp_1, (Any) tmp_2, (Any) anys_1);
     // L171: keep(z, anys(z.o))
@@ -4154,6 +4340,7 @@ Any lambda_closure_183::operator()(Any z)
 {
     SNK_DEF("<lambda>", 172, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};  SNK_ROOTS(z, (Any) tmp_1, (Any) anys_1);
     // L172: take_o(anys(z.d))
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->d)
@@ -4172,6 +4359,7 @@ Any lambda_closure_184::operator()(Any z)
 {
     SNK_DEF("<lambda>", 173, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_d_2{"d"};
             SNK_ROOTS(z, (Zoo*) tmp_1, (Any) tmp_2, (Any) anys_1, (Any) shorter_value, (Any) tmp_4);
@@ -4199,6 +4387,7 @@ Any lambda_closure_185::operator()(Any z)
 {
     SNK_DEF("<lambda>", 174, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_d_2{"d"};
             SNK_ROOTS(z, (Zoo*) tmp_1, (Any) tmp_2, (Any) anys_1, (dict<str, Animal*>) tmp_3,
@@ -4231,6 +4420,7 @@ Any lambda_closure_186::operator()(Any z)
 {
     SNK_DEF("<lambda>", 175, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_ol_1{"ol"};  SNK_ROOTS(z, (Any) tmp_1, (Any) anys_1);
     // L175: take_l(anys(z.ol))
     Any tmp_1 = py::dyn::getattr(site_ol_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(175);
@@ -4246,6 +4436,7 @@ Any lambda_closure_187::operator()(Any z)
 {
     SNK_DEF("<lambda>", 176, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_ol_1{"ol"};
             SNK_ROOTS(z, (Zoo*) tmp_1, (Any) tmp_2, (Any) anys_1);
     // L176: keep_l(z, anys(z.ol))
@@ -4265,6 +4456,7 @@ Any lambda_closure_188::operator()(Any z)
 {
     SNK_DEF("<lambda>", 177, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_ro_1{"ro"};
             SNK_ROOTS(z, (Zoo*) tmp_1, (Any) shorter_value);
     // L177: (keep_o(z, {"k": Animal("p")}), z.ro())
@@ -4283,6 +4475,7 @@ Any lambda_closure_189::operator()(Any z)
 {
     SNK_DEF("<lambda>", 178, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};
     static constinit const py::dyn::Site site_ro_1{"ro"};
             SNK_ROOTS(z, (Zoo*) tmp_1, (Any) tmp_2, (Any) anys_1, (Any) shorter_value);
@@ -4311,6 +4504,7 @@ Any lambda_closure_190::operator()(Any z)
 {
     SNK_DEF("<lambda>", 179, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_o_1{"o"};
     static constinit const py::dyn::Site site_t_1{"t"};
     static constinit const py::dyn::Site site_o_2{"o"};
@@ -4343,6 +4537,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dyn_typed_none::snk_u_Zudyncls_LevelZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dyn_typed_none::snk_h_set_Zudyncls_LevelZd_ZuZumembers_Zu = false;

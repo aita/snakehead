@@ -45,6 +45,7 @@ SNK_SMALL void Late::init_(Int x, tuple_of<Any> _dyn_more, Any key)
 {
     SNK_DEF("__init__", 39, void);
 
+    const py::call_level level_;
     Any more = py::box(_dyn_more);  SNK_GC_WITH(this, x, _dyn_more, key, more);
             SNK_ROOTS(this, x, key, more, (Any) tmp_1);
     dynamic_class_called::churn(50);  SNK_CHECK(40);
@@ -73,8 +74,9 @@ SNK_SMALL void Below::init_(Int x)
 // L53: def __init__(self, what):
 SNK_SMALL void Failed::init_(Any what)
 {
-    SNK_DEF("__init__", 53, void);  SNK_ROOTS(this, what);
+    SNK_DEF("__init__", 53, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, what);
     dynamic_class_called::churn(20);  SNK_CHECK_GC(54);
     // L55: super().__init__(what + "!")
     Any tmp_1 = py::dyn::add(what, py::box(str("!")));  SNK_CHECK(55); SNK_GC_WITH(tmp_1);
@@ -97,6 +99,7 @@ SNK_SMALL str Pair::repr_()
 {
     SNK_DEF("__repr__", 60, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L60: Pair
 
@@ -164,8 +167,9 @@ SNK_SMALL void Bare::init_(Int x)
 // L89: def __init__(self, what):
 SNK_SMALL void Quiet::init_(Any what)
 {
-    SNK_DEF("__init__", 89, void);  SNK_ROOTS(this, what);
+    SNK_DEF("__init__", 89, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, what);
     // L90: super().__init__(what + "?")
     Any tmp_1 = py::dyn::add(what, py::box(str("?")));
             SNK_DROP(what); SNK_CHECK(90); SNK_GC_WITH(tmp_1);
@@ -341,6 +345,7 @@ void main()
 {
     SNK_DEF("main", 109, void);
 
+    const py::call_level level_;
     py::stack<K> k_obj;
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_name_1{"__name__"};
@@ -554,6 +559,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     ::snk::copy::snk_h_init();
     dynamic_class_called::snk_u_Zudyncls_PairZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());

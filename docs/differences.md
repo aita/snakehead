@@ -180,8 +180,11 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   as it is in CPython; here it becomes the RuntimeError of one raised inside the generator.
 - `print("a", [x])` where the `__repr__` of an item prints or raises: the `"a "` before it is written after what the `__repr__`
   prints, and not at all where it raises; CPython has written it by then. (A value whose class has a `__str__` is as in CPython.)
-- **At the very limit of the recursion a call of a function that calls nothing, or only such functions, succeeds**, where CPython raises
-  `RecursionError`: such a function counts no depth, so the next call that counts raises (SPEC.md 4.3, 8.1 item 3).
+- **A recursion gets mostly deeper than `sys.getrecursionlimit()`** in compiled code before it raises `RecursionError`: the limit is one of the
+  stack, 8 KiB for each, not of the number of calls (SPEC.md 4.3, 8.1 item 3). An endless one always raises. A program that
+  asks how deep it is by the error gets another number, and one that lowers the limit to find a deep recursion finds it later.
+- **At the very end of it a call of a function that calls nothing, or only such functions, succeeds**, where CPython raises
+  `RecursionError`: such a function tests nothing, so the next call that does raises (SPEC.md 4.3, 8.1 item 3).
 - The repr of values nested in one another, exceptions in exceptions' args included, raises
   RecursionError where more than 2000 of them are under way (400 on WebAssembly); CPython's ends where
   its stack does, several times deeper (`tests/cases/exception_text_deep.py`).

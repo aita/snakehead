@@ -351,10 +351,12 @@ list<Any> build(Int depth)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((std::pair<Int, Int>) fill_1, (list<Optional<Int>>) snk_u,
-            (Optional<dict<str, list<Int>>>) snk_u_1, (list<Optional<str>>) table_1, (Int) snk_u_2,
-            (list<Any>) leaf_2, (Any) snk_u_3, (Int) tmp_2, (Any) item_3, (Any) tmp_3);
 
+    const py::call_level level_;
+            SNK_ROOTS((std::pair<Int, Int>) fill_1, (list<Optional<Int>>) snk_u,
+                    (Optional<dict<str, list<Int>>>) snk_u_1, (list<Optional<str>>) table_1,
+                    (Int) snk_u_2, (list<Any>) leaf_2, (Any) snk_u_3, (Int) tmp_2, (Any) item_3,
+                    (Any) tmp_3);
     // L24: print(Piles().go())
     std::pair<Int, bool> go_1 = py::init(py::make<Piles>())->go();  SNK_CHECK(24);
     py::print(go_1);  SNK_CHECK_GC(24);

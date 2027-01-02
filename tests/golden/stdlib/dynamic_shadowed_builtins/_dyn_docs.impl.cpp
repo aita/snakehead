@@ -30,6 +30,7 @@ Any doc_of(Any x)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_qualname_1{"__qualname__"};
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_module_1{"__module__"};

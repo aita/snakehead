@@ -33,11 +33,11 @@ f 107 119 22 last
 138 31 return out
 f 123 139 27 mixed
 142 33 def pairs(n, d):
-147 34 return d if n == 0 else pairs(n - 1, d | {n: n * n})
-f 143 158 33 pairs
-161 12 print(queens(6, 0, []))
-173 26 print(walk(3, set()), fill(3, {}), last(4, None))
-181 32 print(mixed(3, []), mixed(2, [None]))
-189 35 print(pairs(3, {}), pairs(1, {5: 5}))
-f 162 196 1 <module>
-200 12 print(queens(6, 0, []))
+148 34 return d if n == 0 else pairs(n - 1, d | {n: n * n})
+f 143 159 33 pairs
+162 12 print(queens(6, 0, []))
+175 26 print(walk(3, set()), fill(3, {}), last(4, None))
+183 32 print(mixed(3, []), mixed(2, [None]))
+191 35 print(pairs(3, {}), pairs(1, {5: 5}))
+f 163 198 1 <module>
+202 12 print(queens(6, 0, []))

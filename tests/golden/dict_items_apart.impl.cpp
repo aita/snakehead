@@ -166,6 +166,7 @@ list<Any> shared(Any d)
 {
     SNK_DEF("shared", 11, list<Any>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
             SNK_ROOTS(d, (Any) tmp_1, (Any) it, (list<Any>) kept, (Any) item15_8,
                     (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held);
@@ -195,6 +196,7 @@ list<Any> whole(Any d)
 {
     SNK_DEF("whole", 21, list<Any>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     list<Any> kept = list<Any>::to_fill();
     Any p;  SNK_ROOTS(kept, p, (py::dyn::Loop) loop_1);
@@ -214,6 +216,7 @@ Any pairs(Any d)
 {
     SNK_DEF("pairs", 28, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_items_2{"items"};
     list<Any> comp = list<Any>::to_fill();
@@ -250,6 +253,7 @@ Any changed(Any d, Int how)
 {
     SNK_DEF("changed", 38, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     Any result = {};
     bool returning = false;
@@ -305,6 +309,7 @@ Optional<str> torn(Any d)
 {
     SNK_DEF("torn", 55, Optional<str>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     Optional<str> result = {};
     bool returning = false;
@@ -340,6 +345,7 @@ Any lambda_closure_0::operator()(Any k)
 {
     SNK_DEF("<lambda>", 75, Any);
 
+    const py::call_level level_;
     // L75: t[k]
     Any tmp_1 = py::dyn::getitem(dict_items_apart::t, k);  SNK_CHECK(75); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -349,6 +355,7 @@ Any lambda_closure_1::operator()(Any k)
 {
     SNK_DEF("<lambda>", 75, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     // L75: t.get(k)
     Any tmp_1 = py::dyn::callmethod(site_get_1, dict_items_apart::t, {k});
@@ -360,6 +367,7 @@ Any lambda_closure_2::operator()(Any k)
 {
     SNK_DEF("<lambda>", 75, Any);
 
+    const py::call_level level_;
     // L75: k in t
     bool tmp_1 = py::dyn::is_in(k, dict_items_apart::t);  SNK_CHECK_GC(75);
     return py::box(tmp_1);
@@ -369,6 +377,7 @@ Any lambda_closure_3::operator()(Any k)
 {
     SNK_DEF("<lambda>", 75, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_pop_1{"pop"};  SNK_ROOTS(k);
     // L75: t.pop(k, 0)
     Any tmp_1 = py::dyn::callmethod(site_pop_1, dict_items_apart::t, {k, py::box(Int(0))});
@@ -380,6 +389,7 @@ Any lambda_closure_4::operator()(Any k)
 {
     SNK_DEF("<lambda>", 75, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_setdefault_1{"setdefault"};  SNK_ROOTS(k);
     // L75: t.setdefault(k, 1)
     Any tmp_1 = py::dyn::callmethod(site_setdefault_1, dict_items_apart::t, {k, py::box(Int(1))});
@@ -392,6 +402,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_items_2{"items"};
     static constinit const py::dyn::Site site_get_1{"get"};

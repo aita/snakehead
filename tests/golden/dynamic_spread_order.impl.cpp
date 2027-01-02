@@ -30,6 +30,7 @@ SNK_SMALL Any M::only(tuple_of<Any> _dyn_a, Any end)
 {
     SNK_DEF("only", 25, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_join_1{"join"};
     Any a = py::box(_dyn_a);  SNK_GC_WITH(this, _dyn_a, end, a);
     // L26: return ",".join(list(a)) + end
@@ -325,6 +326,7 @@ SNK_SMALL Any only(tuple_of<Any> _dyn_a, Any end)
 {
     SNK_DEF("only", 6, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_join_1{"join"};
 
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, end, a);
@@ -345,6 +347,7 @@ Any both(tuple_of<Any> _dyn_a, Any end, dict<str, Any> _dyn_k)
 {
     SNK_DEF("both", 10, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_join_1{"join"};
 
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, end, _dyn_k, a);
@@ -371,6 +374,7 @@ SNK_SMALL str grow(Any xs, str x)
 {
     SNK_DEF("grow", 14, str);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(xs, x);
     py::dyn::callmethod(site_append_1, xs, {py::box(x)});  SNK_DROP(xs); SNK_CHECK_GC(15);
     return "g" + x;
@@ -379,8 +383,9 @@ SNK_SMALL str grow(Any xs, str x)
 // L19: def put(d, k):
 SNK_SMALL Any put(Any d, str k)
 {
-    SNK_DEF("put", 19, Any);  SNK_ROOTS(d, k, (Any) snk_u);
+    SNK_DEF("put", 19, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d, k, (Any) snk_u);
     // L20: d[k] = len(d)
     Int tmp_1 = py::dyn::len(d);  SNK_CHECK(20);
     Any snk_u = py::box(tmp_1);  SNK_KEEP(snk_u); SNK_GC();
@@ -396,6 +401,7 @@ Any of_value(Any f)
 {
     SNK_DEF("of_value", 40, Any);
 
+    const py::call_level level_;
     // L41: return f(*names, end=grow(names, "x"))
     Any part_spread = dynamic_spread_order::names;  SNK_ROOTS(f, part_spread, (str) part_keyword_0);
     str part_keyword_0 = dynamic_spread_order::grow(dynamic_spread_order::names, "x");
@@ -412,6 +418,7 @@ Any of_object(M* o)
 {
     SNK_DEF("of_object", 44, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_only_1{"only"};
     // L45: return o.only(*names, end=grow(names, "y"))
     Any part_spread = dynamic_spread_order::names;
@@ -430,8 +437,9 @@ Any of_object(M* o)
 // L56: def say(x):
 Any say(Any x)
 {
-    SNK_DEF("say", 56, Any);  SNK_ROOTS(x, (Any) value_1);
+    SNK_DEF("say", 56, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x, (Any) value_1);
     // L57: print("say", type(x).__name__ if x != "e" else x)
     bool tmp_1 = py::dyn::ne(x, py::box(str("e")));  SNK_CHECK_GC(57);
     Any value_1;  SNK_KEEP(value_1);
@@ -449,8 +457,10 @@ Any say(Any x)
 // L61: def call(xs):
 Any call(Any xs)
 {
-    SNK_DEF("call", 61, Any);  SNK_ROOTS(xs, (Any) part_spread, (Any) part_keyword_0, (Any) tmp_1);
+    SNK_DEF("call", 61, Any);
 
+    const py::call_level level_;
+            SNK_ROOTS(xs, (Any) part_spread, (Any) part_keyword_0, (Any) tmp_1);
     // L62: return only(*say(xs), end=say("e"))
     Any part_spread = dynamic_spread_order::say(xs);  SNK_KEEP(part_spread); SNK_CHECK(62);
     Any part_keyword_0 = dynamic_spread_order::say(py::box(str("e")));
@@ -496,6 +506,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_only_1{"only"};
     static constinit const py::dyn::Site site_only_2{"only"};
     dynamic_spread_order::names = py::stored_global<Any>(py::dyn::unbound());

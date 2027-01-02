@@ -228,199 +228,199 @@ g 27
 33 15 def __init__(self, n):
 35 16 self.n = n
 39 18 def __repr__(self):
-45 19 return "N%d" % self.n
-f 40 48 18 __repr__
-51 23 def only(self):
-75 24 return self.n * 100
-f 52 77 23 only
-80 28 def only(self):
-104 29 return self.n * 1000
-f 81 106 28 only
-109 37 def append(self, x):
-113 38 print("loud", x)
-114 39 super().append(x)
-f 110 115 37 append
-118 41 def __len__(self):
-120 42 return 99
-124 44 def pop(self, i=-1):
-128 45 return "popped"
-f 125 129 44 pop
-132 47 def __getitem__(self, i):
-136 48 return "item"
-f 133 137 47 __getitem__
-140 145 def __init__(self, n):
-146 146 self.append = lambda x: print("own", x)
-g 151
-154 147 self.n = n
-f 141 156 145 __init__
-159 7 def total(self):
-163 8 t = 0
-167 9 for x in self:
-174 10 t += x.n
-178 11 return t + len(self)
-f 160 182 7 total
-185 146 self.append = lambda x: print("own", x)
-f 186 193 146 <lambda>
-196 51 def use(xs):
-204 52 xs.append(Node(1))
-213 53 print(len(xs))
-219 54 for x in xs:
-222 55 print(x)
-226 56 print(xs[0], xs.pop())
-f 197 230 51 use
-232 61 for f in (lambda: q.pop(), lambda: q.pop(0), lambda: q[0], lambda: q[-1]):
-f 233 241 61 <lambda>
-f 244 252 61 <lambda>
-f 255 264 61 <lambda>
-f 267 276 61 <lambda>
-278 67 for f in (lambda: q.pop(5), lambda: q[3]):
-f 279 287 67 <lambda>
-f 290 299 67 <lambda>
-302 59 def errors():
-311 60 q = Quiet()
-319 61 for f in (lambda: q.pop(), lambda: q.pop(0), lambda: q[0], lambda: q[-1]):
-g 323
-324 61 for f in (lambda: q.pop(), lambda: q.pop(0), lambda: q[0], lambda: q[-1]):
-g 329
-330 61 for f in (lambda: q.pop(), lambda: q.pop(0), lambda: q[0], lambda: q[-1]):
-g 335
-336 61 for f in (lambda: q.pop(), lambda: q.pop(0), lambda: q[0], lambda: q[-1]):
-g 341
-342 61 for f in (lambda: q.pop(), lambda: q.pop(0), lambda: q[0], lambda: q[-1]):
-347 62 try:
-348 63 f()
-l 348 349
-351 65 print(e)
-l 350 353
-358 66 q.append(Node(1))
-369 67 for f in (lambda: q.pop(5), lambda: q[3]):
-g 373
-374 67 for f in (lambda: q.pop(5), lambda: q[3]):
-g 379
-380 67 for f in (lambda: q.pop(5), lambda: q[3]):
-385 68 try:
-386 69 f()
-l 386 387
-389 71 print(e)
-l 388 391
-395 72 try:
-396 73 q["a"]
-l 396 397
-399 75 print(e)
-l 398 401
-f 303 402 59 errors
-405 78 def growing():
-413 79 q = Quiet()
-424 80 q.append(Node(3))
-433 81 for x in q:
-442 82 if x.n:
-446 83 q.append(Node(x.n - 1))
-458 84 print(q, x, q.total())
-472 85 while len(q):
-478 86 d = q.pop(0)
-487 87 print(d.n, end=" ")
-493 88 print()
-496 89 for y in q:
-505 91 try:
-507 92 print(y)
-l 506 517
-519 94 print(e)
-l 518 521
-f 406 522 78 growing
-525 97 def only(n):
-537 98 q = Quiet()
-539 99 r = Quiet()
-544 100 for i in range(n):
-558 101 q.append(Sub(i) if i % 2 else Sub2(i))
-567 102 r.append("s")
-578 101 q.append(Sub(i) if i % 2 else Sub2(i))
-587 102 r.append("s")
-595 103 for x in q:
-602 104 print(x.only(), end=" ")
-611 105 for s in r:
-616 106 print(s, end=" ")
-619 107 print()
-f 526 620 97 only
-623 110 def none(n):
-634 111 q = Quiet()
-637 112 q.append(None)
-641 113 q.append(Sub(n))
-649 114 q.append(Sub2(n))
-661 115 for x in q:
-667 116 if x is None:
-668 117 print("none")
-671 119 print(x.only())
-685 120 for x in q:
-691 121 try:
-693 122 print(x.only())
-l 692 697
-699 124 print(e)
-l 698 701
-f 624 704 110 none
-707 127 def reuse(q):
-715 128 for x in q:
-723 129 print(x.n)
-728 130 x = "text"
-729 131 print(x)
-730 132 for k in range(2):
-735 133 for x in q:
-743 134 print(x)
-748 135 print(x)
-f 708 749 127 reuse
-751 139 setattr(q, name, lambda x: print("mine", x))
-f 752 759 139 <lambda>
-762 138 def named(q, name):
-768 139 setattr(q, name, lambda x: print("mine", x))
-g 775
-776 139 setattr(q, name, lambda x: print("mine", x))
-780 140 q.append(3)
-784 141 print(q)
-f 763 786 138 named
-789 157 def others():
-798 158 named(Items(), "app" + "end")
-802 159 m = Own(3)
-804 160 m.append(4)
-808 161 print(m, len(m))
-810 162 n = Later()
-813 163 n.append(4)
-817 164 print(n)
-f 790 819 157 others
-821 154 Later.append = lambda self, x: print("class", x)
-f 822 833 154 <lambda>
-836 6 class Quiet(list):
-845 151 pass
-850 154 Later.append = lambda self, x: print("class", x)
-g 854
-855 154 Later.append = lambda self, x: print("class", x)
-859 168 use(Items())
-863 169 use(Loud())
-866 170 errors()
-867 171 growing()
-868 172 only(4)
-869 173 none(5)
-871 174 z = Quiet()
-877 175 z.append(Sub(4))
-885 176 reuse(z)
-887 177 others()
-f 837 888 1 <module>
-892 6 class Quiet(list):
-g 1046
-1047 6 class Quiet(list):
-g 1065
-1066 6 class Quiet(list):
-g 1068
-1069 6 class Quiet(list):
+46 19 return "N%d" % self.n
+f 40 49 18 __repr__
+52 23 def only(self):
+77 24 return self.n * 100
+f 53 79 23 only
+82 28 def only(self):
+107 29 return self.n * 1000
+f 83 109 28 only
+112 37 def append(self, x):
+116 38 print("loud", x)
+117 39 super().append(x)
+f 113 118 37 append
+121 41 def __len__(self):
+123 42 return 99
+127 44 def pop(self, i=-1):
+131 45 return "popped"
+f 128 132 44 pop
+135 47 def __getitem__(self, i):
+139 48 return "item"
+f 136 140 47 __getitem__
+143 145 def __init__(self, n):
+150 146 self.append = lambda x: print("own", x)
+g 155
+158 147 self.n = n
+f 144 160 145 __init__
+163 7 def total(self):
+168 8 t = 0
+172 9 for x in self:
+179 10 t += x.n
+183 11 return t + len(self)
+f 164 187 7 total
+190 146 self.append = lambda x: print("own", x)
+f 191 198 146 <lambda>
+201 51 def use(xs):
+210 52 xs.append(Node(1))
+219 53 print(len(xs))
+225 54 for x in xs:
+228 55 print(x)
+232 56 print(xs[0], xs.pop())
+f 202 236 51 use
+238 61 for f in (lambda: q.pop(), lambda: q.pop(0), lambda: q[0], lambda: q[-1]):
+f 239 247 61 <lambda>
+f 250 258 61 <lambda>
+f 261 270 61 <lambda>
+f 273 282 61 <lambda>
+284 67 for f in (lambda: q.pop(5), lambda: q[3]):
+f 285 293 67 <lambda>
+f 296 305 67 <lambda>
+308 59 def errors():
+318 60 q = Quiet()
+326 61 for f in (lambda: q.pop(), lambda: q.pop(0), lambda: q[0], lambda: q[-1]):
+g 330
+331 61 for f in (lambda: q.pop(), lambda: q.pop(0), lambda: q[0], lambda: q[-1]):
+g 336
+337 61 for f in (lambda: q.pop(), lambda: q.pop(0), lambda: q[0], lambda: q[-1]):
+g 342
+343 61 for f in (lambda: q.pop(), lambda: q.pop(0), lambda: q[0], lambda: q[-1]):
+g 348
+349 61 for f in (lambda: q.pop(), lambda: q.pop(0), lambda: q[0], lambda: q[-1]):
+354 62 try:
+355 63 f()
+l 355 356
+358 65 print(e)
+l 357 360
+365 66 q.append(Node(1))
+376 67 for f in (lambda: q.pop(5), lambda: q[3]):
+g 380
+381 67 for f in (lambda: q.pop(5), lambda: q[3]):
+g 386
+387 67 for f in (lambda: q.pop(5), lambda: q[3]):
+392 68 try:
+393 69 f()
+l 393 394
+396 71 print(e)
+l 395 398
+402 72 try:
+403 73 q["a"]
+l 403 404
+406 75 print(e)
+l 405 408
+f 309 409 59 errors
+412 78 def growing():
+421 79 q = Quiet()
+432 80 q.append(Node(3))
+441 81 for x in q:
+450 82 if x.n:
+454 83 q.append(Node(x.n - 1))
+466 84 print(q, x, q.total())
+480 85 while len(q):
+486 86 d = q.pop(0)
+495 87 print(d.n, end=" ")
+501 88 print()
+504 89 for y in q:
+513 91 try:
+515 92 print(y)
+l 514 525
+527 94 print(e)
+l 526 529
+f 413 530 78 growing
+533 97 def only(n):
+546 98 q = Quiet()
+548 99 r = Quiet()
+553 100 for i in range(n):
+567 101 q.append(Sub(i) if i % 2 else Sub2(i))
+576 102 r.append("s")
+587 101 q.append(Sub(i) if i % 2 else Sub2(i))
+596 102 r.append("s")
+604 103 for x in q:
+611 104 print(x.only(), end=" ")
+620 105 for s in r:
+625 106 print(s, end=" ")
+628 107 print()
+f 534 629 97 only
+632 110 def none(n):
+644 111 q = Quiet()
+647 112 q.append(None)
+651 113 q.append(Sub(n))
+659 114 q.append(Sub2(n))
+671 115 for x in q:
+677 116 if x is None:
+678 117 print("none")
+681 119 print(x.only())
+695 120 for x in q:
+701 121 try:
+703 122 print(x.only())
+l 702 707
+709 124 print(e)
+l 708 711
+f 633 714 110 none
+717 127 def reuse(q):
+726 128 for x in q:
+734 129 print(x.n)
+739 130 x = "text"
+740 131 print(x)
+741 132 for k in range(2):
+746 133 for x in q:
+754 134 print(x)
+759 135 print(x)
+f 718 760 127 reuse
+762 139 setattr(q, name, lambda x: print("mine", x))
+f 763 770 139 <lambda>
+773 138 def named(q, name):
+780 139 setattr(q, name, lambda x: print("mine", x))
+g 787
+788 139 setattr(q, name, lambda x: print("mine", x))
+792 140 q.append(3)
+796 141 print(q)
+f 774 798 138 named
+801 157 def others():
+811 158 named(Items(), "app" + "end")
+815 159 m = Own(3)
+817 160 m.append(4)
+821 161 print(m, len(m))
+823 162 n = Later()
+826 163 n.append(4)
+830 164 print(n)
+f 802 832 157 others
+834 154 Later.append = lambda self, x: print("class", x)
+f 835 846 154 <lambda>
+849 6 class Quiet(list):
+859 151 pass
+864 154 Later.append = lambda self, x: print("class", x)
+g 868
+869 154 Later.append = lambda self, x: print("class", x)
+873 168 use(Items())
+877 169 use(Loud())
+880 170 errors()
+881 171 growing()
+882 172 only(4)
+883 173 none(5)
+885 174 z = Quiet()
+891 175 z.append(Sub(4))
+899 176 reuse(z)
+901 177 others()
+f 850 902 1 <module>
+906 6 class Quiet(list):
+g 1060
+1061 6 class Quiet(list):
+g 1079
+1080 6 class Quiet(list):
 g 1082
 1083 6 class Quiet(list):
-g 1095
-1096 6 class Quiet(list):
-g 1121
-1122 6 class Quiet(list):
-g 1124
-1125 6 class Quiet(list):
-g 1127
-1128 6 class Quiet(list):
-g 1131
-1132 6 class Quiet(list):
-g 1159
-1160 6 class Quiet(list):
+g 1096
+1097 6 class Quiet(list):
+g 1109
+1110 6 class Quiet(list):
+g 1135
+1136 6 class Quiet(list):
+g 1138
+1139 6 class Quiet(list):
+g 1141
+1142 6 class Quiet(list):
+g 1145
+1146 6 class Quiet(list):
+g 1173
+1174 6 class Quiet(list):

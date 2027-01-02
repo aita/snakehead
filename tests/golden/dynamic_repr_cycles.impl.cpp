@@ -33,6 +33,7 @@ ValueError* f(Int n)
 {
     SNK_DEF("f", 7, ValueError*);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};

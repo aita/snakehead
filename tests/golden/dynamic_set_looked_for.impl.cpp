@@ -40,6 +40,7 @@ SNK_SMALL bool Same::eq_(Any other)
 {
     SNK_DEF("__eq__", 24, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, other, (str) tmp_1);
     // L25: print("asked of", type(other).__name__)
     str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {other}));
@@ -57,6 +58,7 @@ Any attempt(Any f, tuple_of<Any> _dyn_args)
 {
     SNK_DEF("attempt", 5, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;
 
@@ -85,8 +87,9 @@ Any attempt(Any f, tuple_of<Any> _dyn_args)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 15, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 15, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L15: {{1}}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
@@ -99,6 +102,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 15, Any);
 
+    const py::call_level level_;
     // L15: [1] in s
     bool tmp_1 = py::dyn::is_in(py::box(list<Any>{py::box(Int(1))}), dynamic_set_looked_for::s);
             SNK_CHECK_GC(15);
@@ -109,6 +113,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 15, Any);
 
+    const py::call_level level_;
     // L15: {} in s
     Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(15);
     bool tmp_2 = py::dyn::is_in(tmp_1, dynamic_set_looked_for::s);  SNK_CHECK_GC(15);
@@ -119,6 +124,7 @@ Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 15, Any);
 
+    const py::call_level level_;
     // L15: {1: 2}[{1}]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
             SNK_CHECK(15); SNK_GC_WITH(tmp_1);
@@ -131,6 +137,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_discard_1{"discard"};
     static constinit const py::dyn::Site site_discard_2{"discard"};
     static constinit const py::dyn::Site site_discard_3{"discard"};

@@ -38,6 +38,7 @@ Any Counting::snk_u_ZuZugetitem_Zu(Any code)
 {
     SNK_DEF("__getitem__", 10, Any);
 
+    const py::call_level level_;
     this->asked.append(code);  SNK_CHECK(11);  SNK_ROOTS(this, code);
     // L12: if code == 98:
     //          raise LookupError
@@ -56,6 +57,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_translate_1{"translate"};
     static constinit const py::dyn::Site site_translate_2{"translate"};
     static constinit const py::dyn::Site site_translate_3{"translate"};

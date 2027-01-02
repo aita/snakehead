@@ -58,14 +58,16 @@ SNK_SMALL void T::init_()
 void use(Any l, Int n)
 {
     SNK_DEF("use", 22, void);
-    SNK_ROOTS(l, n, (py::shadow::ErasedWide) held, (Any) held26, (Any) held26_2, (Any) held26_3,
-            (Any) held26_4, (Any) held26_5, (Any) held26_6, (Any) tmp_2, (str) tmp_3, (str) snk_u,
-            (str) tmp_4, (str) snk_u_1, (str) tmp_5, (Int) sum_of_comp, (Any) x,
-            (py::dyn::Loop) loop_1, (Int) held29, (Any) tmp_7, (Any) tmp_8, (Any) held30,
-            (Any) tmp_9, (Any) held31, (Any) held35, (Any) tmp_10, (Any) held38, (Any) tmp_11,
-            (Any) held39, (Any) tmp_12, (Any) tmp_13, (Any) held42, (Any) comp, (Any) x_2,
-            (py::dyn::Loop) loop_2, (str) tmp_14, (Int) tmp_15, (Int) tmp_17);
 
+    const py::call_level level_;
+            SNK_ROOTS(l, n, (py::shadow::ErasedWide) held, (Any) held26, (Any) held26_2,
+                    (Any) held26_3, (Any) held26_4, (Any) held26_5, (Any) held26_6, (Any) tmp_2,
+                    (str) tmp_3, (str) snk_u, (str) tmp_4, (str) snk_u_1, (str) tmp_5,
+                    (Int) sum_of_comp, (Any) x, (py::dyn::Loop) loop_1, (Int) held29, (Any) tmp_7,
+                    (Any) tmp_8, (Any) held30, (Any) tmp_9, (Any) held31, (Any) held35,
+                    (Any) tmp_10, (Any) held38, (Any) tmp_11, (Any) held39, (Any) tmp_12,
+                    (Any) tmp_13, (Any) held42, (Any) comp, (Any) x_2, (py::dyn::Loop) loop_2,
+                    (str) tmp_14, (Int) tmp_15, (Int) tmp_17);
     auto held = py::dyn::as_pair(py::dyn::unpacked(l, 2));  SNK_KEEP(held); SNK_GC();
     auto& [a, b] = held;  SNK_CHECK(23);
     py::print(a, b);  SNK_CHECK_GC(24);
@@ -180,6 +182,7 @@ void nums(list<Int> l)
 {
     SNK_DEF("nums", 51, void);
 
+    const py::call_level level_;
     // L52: print(bytes(l), bytearray(l), set(l), sum(l), max(l), min(l), l < [9], l + l, l * 2)
     bytes tmp_1 = bytes::of_ints(l);  SNK_CHECK(52); SNK_GC_WITH(l, tmp_1);
             SNK_ROOTS(l, tmp_1, (bytearray) tmp_2, (py::set<Int>) tmp_3, (Int) snk_u, (Int) tmp_4,
@@ -226,6 +229,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
     static constinit const py::dyn::Site site_startswith_2{"startswith"};
             SNK_ROOTS((T*) t_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,

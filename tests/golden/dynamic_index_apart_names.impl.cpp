@@ -29,6 +29,7 @@ void A::init_(Int k)
 {
     SNK_DEF("__init__", 20, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_late_1{"late"};
     this->v = py::stored<Any>(this, py::box(list<Any>{py::box(k)}));  SNK_GC_WITH(this, k);
     this->text = py::stored<std::variant<list<Int>, str>>(this,
@@ -47,6 +48,7 @@ SNK_SMALL void B::init_(Int k)
 {
     SNK_DEF("__init__", 28, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_late_1{"late"};
     this->v = py::stored<Any>(this, py::box(str("b")));  SNK_GC_WITH(this, k);
     this->text = py::stored<std::variant<list<Int>, str>>(this,
@@ -59,8 +61,9 @@ SNK_SMALL void B::init_(Int k)
 // L9: def __getitem__(self, i):
 str Own::snk_u_ZuZugetitem_Zu(Any i)
 {
-    SNK_DEF("__getitem__", 9, str);  SNK_ROOTS(this, i);
+    SNK_DEF("__getitem__", 9, str);
 
+    const py::call_level level_;  SNK_ROOTS(this, i);
     // L10: if isinstance(i, tuple):
     //          return "an int"
     SNK_REQUIRE(py::var_is_set(dynamic_index_apart_names::snk_h_set_tuple, py::FaultKind::NameError,
@@ -79,6 +82,7 @@ Any which(Any o)
 {
     SNK_DEF("which", 35, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_v_1{"v"};
     static constinit const py::dyn::Site site_v_2{"v"};
     Any x = py::dyn::unbound();  SNK_ROOTS(o, (Any) part_object);
@@ -104,6 +108,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_late_1{"late"};
     static constinit const py::dyn::Site site_late_2{"late"};
     static constinit const py::dyn::Site site_late_3{"late"};

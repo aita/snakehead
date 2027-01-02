@@ -90,6 +90,7 @@ list<Int> three(Int a)
 {
     SNK_DEF("three", 22, list<Int>);
 
+    const py::call_level level_;
     // L23: fs: list[Callable[[], int]] = [lambda: a, lambda: a * 2]
     fn<Int()> tmp_1 = lambda_closure_2{a};
     fn<Int()> tmp_2 = lambda_closure_3{a};
@@ -128,8 +129,9 @@ SNK_SMALL list<str> texts(Int a)
 // L33: def mixed(a, b):
 SNK_SMALL Any mixed(Int a, str b)
 {
-    SNK_DEF("mixed", 33, Any);  SNK_ROOTS(a, b, (Any) tmp_1);
+    SNK_DEF("mixed", 33, Any);
 
+    const py::call_level level_;  SNK_ROOTS(a, b, (Any) tmp_1);
     // L34: return [a] + [b, 1.5]
     Any tmp_1 = py::dyn::box_copy(list<Int>{a});  SNK_KEEP(tmp_1); SNK_DROP(a); SNK_CHECK_GC(34);
     Any tmp_2 = py::dyn::add(tmp_1, py::box(list<Any>{py::box(b), py::box(1.5)}));

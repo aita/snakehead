@@ -82,6 +82,7 @@ Any tried(Any f)
 {
     SNK_DEF("tried", 20, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(result);
     SNK_TRY {
@@ -106,6 +107,7 @@ Any t(Any f)
 {
     SNK_DEF("t", 71, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(result);
     SNK_TRY {
@@ -160,6 +162,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_go_1{"go"};
     static constinit const py::dyn::Site site_str_1{"__str__"};
     static constinit const py::dyn::Site site_go_2{"go"};

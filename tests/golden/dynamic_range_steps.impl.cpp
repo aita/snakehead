@@ -659,6 +659,7 @@ list<Int> order(list<Int> log)
 {
     SNK_DEF("order", 54, list<Int>);
 
+    const py::call_level level_;
     py::stack<py::fn_object<fn<Int(Int)>, say_closure_0>> say_frame;
             SNK_ROOTS(log, say_frame, (Int) result_1, (Int) part_range_start, (Int) result_2,
                     (Int) part_range_stop, (Int) result_3, (Int) part_range_step,
@@ -743,6 +744,7 @@ Any anything(std::variant<Index*, Int, str> a, Optional<Int> b, Any step)
 {
     SNK_DEF("anything", 78, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
@@ -787,15 +789,17 @@ Any anything(std::variant<Index*, Int, str> a, Optional<Int> b, Any step)
 void main()
 {
     SNK_DEF("main", 90, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-            (py::shadow::ErasedWide) held_3, (Int) step, (list<Int>) walk_1, (list<Int>) doubled_1,
-            (std::pair<str, Int>) leaves_1, (std::pair<str, Int>) leaves_2,
-            (std::pair<str, Int>) leaves_3, (std::tuple<list<Int>, Int, Int>) changed_1,
-            (list<Int>) order_1, (list<Int>) walk_2, (list<Int>) walk_3, (list<Int>) walk_4,
-            (list<Int>) back_2, (Int) i, (list<Int>) comp, (Int) elt,
-            (dynamic_range_steps::given*) given_1, (list<Int>) comp_2, (Int) sum_of_comp,
-            (py::shadow::ErasedWide) held_4, (Any) args, (Any) tmp_1, (Any) tmp_2);
 
+    const py::call_level level_;
+            SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+                    (py::shadow::ErasedWide) held_3, (Int) step, (list<Int>) walk_1,
+                    (list<Int>) doubled_1, (std::pair<str, Int>) leaves_1,
+                    (std::pair<str, Int>) leaves_2, (std::pair<str, Int>) leaves_3,
+                    (std::tuple<list<Int>, Int, Int>) changed_1, (list<Int>) order_1,
+                    (list<Int>) walk_2, (list<Int>) walk_3, (list<Int>) walk_4, (list<Int>) back_2,
+                    (Int) i, (list<Int>) comp, (Int) elt, (dynamic_range_steps::given*) given_1,
+                    (list<Int>) comp_2, (Int) sum_of_comp, (py::shadow::ErasedWide) held_4,
+                    (Any) args, (Any) tmp_1, (Any) tmp_2);
     // L91: for a, b in [(0, 10), (10, 0), (0, 0), (-5, 6), (3, 4)]:
     {
         auto&& held = list<std::pair<Int, Int>>{std::pair<Int, Int>{0, 10},

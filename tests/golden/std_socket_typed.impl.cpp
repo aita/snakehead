@@ -54,11 +54,12 @@ void serve(::snk::socket::socket* srv)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((fn<void()>) _call1_1, (Int) tmp_2, (bytes) recv_2,
-            (::snk::snakehead_sockets::AddressFamily) family_1,
-            (::snk::snakehead_sockets::AddressFamily) family_2, (str) snk_u,
-            (::snk::snakehead_sockets::SocketKind) type_1);
 
+    const py::call_level level_;
+            SNK_ROOTS((fn<void()>) _call1_1, (Int) tmp_2, (bytes) recv_2,
+                    (::snk::snakehead_sockets::AddressFamily) family_1,
+                    (::snk::snakehead_sockets::AddressFamily) family_2, (str) snk_u,
+                    (::snk::snakehead_sockets::SocketKind) type_1);
     ::snk::threading::snk_h_init();
     ::snk::socket::snk_h_init();  SNK_CHECK(2);
     ::snk::socket::_snk_on_this_system();  SNK_CHECK(2);

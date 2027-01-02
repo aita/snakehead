@@ -14,17 +14,17 @@ file dynamic_index_apart_places.impl.cpp dynamic_index_apart_places.py
 45 24 return m[1, 1]
 47 20 match x:
 50 30 print((lambda q=p[7]: q + 1)(), [p[i] + 1 for i in range(2)], f"{p[4] + 1}")
-f 51 58 30 <lambda>
-f 61 71 30 <lambda>
-g 83
-84 30 print((lambda q=p[7]: q + 1)(), [p[i] + 1 for i in range(2)], f"{p[4] + 1}")
-f 74 89 30 <lambda>
-92 0 
-101 11 p = Pair()
-102 15 x = p[2] + 1
-105 16 y = p[1, 1]
-113 27 print(Body.x, Body.y, matched(p, 1), matched(p, 2))
-123 30 print((lambda q=p[7]: q + 1)(), [p[i] + 1 for i in range(2)], f"{p[4] + 1}")
-f 93 149 1 <module>
-153 0 
-g 208
+f 51 59 30 <lambda>
+f 62 73 30 <lambda>
+g 86
+87 30 print((lambda q=p[7]: q + 1)(), [p[i] + 1 for i in range(2)], f"{p[4] + 1}")
+f 76 92 30 <lambda>
+95 0 
+105 11 p = Pair()
+106 15 x = p[2] + 1
+109 16 y = p[1, 1]
+117 27 print(Body.x, Body.y, matched(p, 1), matched(p, 2))
+127 30 print((lambda q=p[7]: q + 1)(), [p[i] + 1 for i in range(2)], f"{p[4] + 1}")
+f 96 153 1 <module>
+157 0 
+g 212

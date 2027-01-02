@@ -3,24 +3,24 @@ file dynamic_class_constant_defaults.cppm dynamic_class_constant_defaults.py
 31 5 class Search:
 file dynamic_class_constant_defaults.impl.cpp dynamic_class_constant_defaults.py
 29 10 def go(self, xs, how=FIRST, n=n):
-34 11 return xs[0] if how == Search.FIRST else xs[-1], how, n
-f 30 49 10 go
-52 15 def again(self, n=n, how=how):
-56 16 return n, how
-f 53 57 15 again
-60 19 def plain(n=n, *, how=LAST):
-62 20 return n, how
-66 0 
-79 6 FIRST, LAST = "first", "last"
-85 7 how = None
-87 8 n = 1
-90 13 n = 2
-93 23 s = Search()
-95 24 print(s.go([1, 2, 3]), s.go([1, 2, 3], Search.LAST), s.go("ab", n=5))
-108 25 print(s.again(), s.again("x"), Search.plain(), Search.n)
-116 26 Search.n = 9
-119 27 print(s.again(), Search.plain(), s.n)
-f 67 126 1 <module>
-130 0 
-g 173
-g 178
+36 11 return xs[0] if how == Search.FIRST else xs[-1], how, n
+f 30 51 10 go
+54 15 def again(self, n=n, how=how):
+58 16 return n, how
+f 55 59 15 again
+62 19 def plain(n=n, *, how=LAST):
+64 20 return n, how
+68 0 
+82 6 FIRST, LAST = "first", "last"
+88 7 how = None
+90 8 n = 1
+93 13 n = 2
+96 23 s = Search()
+98 24 print(s.go([1, 2, 3]), s.go([1, 2, 3], Search.LAST), s.go("ab", n=5))
+111 25 print(s.again(), s.again("x"), Search.plain(), Search.n)
+119 26 Search.n = 9
+122 27 print(s.again(), Search.plain(), s.n)
+f 69 129 1 <module>
+133 0 
+g 176
+g 181

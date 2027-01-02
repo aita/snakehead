@@ -11,47 +11,47 @@ f 27 32 4 __init__
 40 11 return E(m)
 f 36 42 10 error
 45 13 def go(self, x):
-49 14 if x == 0:
-51 15 raise self.error("zero")
-54 16 if x == 1:
-56 17 raise pick(x)
-66 18 raise pick(x) from pick(0)
-f 46 79 13 go
-82 21 def pick(x):
-87 22 return [KeyError("k"), E("one"), ValueError("two"), 5, None][x]
-f 83 97 21 pick
-100 32 def again(e):
-105 33 raise e
-f 101 106 32 again
-109 45 def caused(c):
-115 46 try:
-117 47 raise ValueError("v") from c
-l 116 124
-126 49 return repr(e.__cause__), e.__suppress_context__
-l 125 133
-135 51 return str(e)
-l 134 138
-139 46 try:
-f 110 142 45 caused
-145 25 for i in range(5):
-160 26 try:
-163 27 P().go(i)
-l 161 166
-168 29 print(type(e).__name__, e, repr(e.__cause__), e.__suppress_context__)
-l 167 174
-178 36 try:
-179 37 try:
-180 38 [].pop()
-l 180 181
-182 40 again(z)
+50 14 if x == 0:
+52 15 raise self.error("zero")
+55 16 if x == 1:
+57 17 raise pick(x)
+67 18 raise pick(x) from pick(0)
+f 46 80 13 go
+83 21 def pick(x):
+88 22 return [KeyError("k"), E("one"), ValueError("two"), 5, None][x]
+f 84 98 21 pick
+101 32 def again(e):
+106 33 raise e
+f 102 107 32 again
+110 45 def caused(c):
+117 46 try:
+119 47 raise ValueError("v") from c
+l 118 126
+128 49 return repr(e.__cause__), e.__suppress_context__
+l 127 135
+137 51 return str(e)
+l 136 140
+141 46 try:
+f 111 144 45 caused
+147 25 for i in range(5):
+162 26 try:
+165 27 P().go(i)
+l 163 168
+170 29 print(type(e).__name__, e, repr(e.__cause__), e.__suppress_context__)
+l 169 176
+180 36 try:
+181 37 try:
+182 38 [].pop()
 l 182 183
-l 179 184
-186 42 print(e, e.__context__)
-l 185 191
-194 54 print(caused(None), caused(KeyError(1)), caused(3))
-f 146 205 1 <module>
-209 25 for i in range(5):
-g 275
-276 25 for i in range(5):
-g 279
-280 25 for i in range(5):
+184 40 again(z)
+l 184 185
+l 181 186
+188 42 print(e, e.__context__)
+l 187 193
+196 54 print(caused(None), caused(KeyError(1)), caused(3))
+f 148 207 1 <module>
+211 25 for i in range(5):
+g 277
+278 25 for i in range(5):
+g 281
+282 25 for i in range(5):

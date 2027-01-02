@@ -40,6 +40,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     field_ranges_computed_name::b = py::stored_global<Box*>(py::init(py::make<Box>()));
     // L16: print(b.turn())
     Int turn_1 = field_ranges_computed_name::b->turn();

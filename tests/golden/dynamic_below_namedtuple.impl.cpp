@@ -35,6 +35,7 @@ SNK_SMALL Any Base_0::_make(Any iterable)
 {
     SNK_DEF("_make", 5, Any);
 
+    const py::call_level level_;
     const py::Descriptor* made = py::type_of(this);
     // L5: Base_0
     Any snk_u = py::box(made);  SNK_GC_WITH(this, iterable, made, snk_u);
@@ -51,6 +52,7 @@ SNK_SMALL str Base_0::repr_()
 {
     SNK_DEF("__repr__", 5, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L5: Base_0
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
@@ -62,8 +64,9 @@ SNK_SMALL str Base_0::repr_()
 // L7: def norm(self):
 SNK_SMALL Any P_0::norm()
 {
-    SNK_DEF("norm", 7, Any);  SNK_ROOTS(this);
+    SNK_DEF("norm", 7, Any);
 
+    const py::call_level level_;  SNK_ROOTS(this);
     // L7: return self.x + self.y
     Any tmp_1 = py::dyn::add(this->x, this->y);  SNK_CHECK(7); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -81,6 +84,7 @@ SNK_SMALL Any B_1::_make(Any iterable)
 {
     SNK_DEF("_make", 11, Any);
 
+    const py::call_level level_;
     const py::Descriptor* made = py::type_of(this);
 
     // L11: NamedTuple
@@ -111,6 +115,7 @@ SNK_SMALL str Token_2::str_()
 {
     SNK_DEF("__str__", 22, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
     // L22: return f"{self.kind}:{self.value}"
     str tmp_1 = py::dyn::as_str(py::dyn::plain_text(this->kind));
@@ -124,6 +129,7 @@ SNK_SMALL Any Token_2::_make(Any iterable)
 {
     SNK_DEF("_make", 20, Any);
 
+    const py::call_level level_;
     const py::Descriptor* made = py::type_of(this);
     // L20: namedtuple("Token_2", ["kind", "value"], defaults=[None])
     Any snk_u = py::box(made);  SNK_GC_WITH(this, iterable, made, snk_u);
@@ -140,6 +146,7 @@ SNK_SMALL str Token_2::repr_()
 {
     SNK_DEF("__repr__", 20, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L20: namedtuple("Token_2", ["kind", "value"], defaults=[None])
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
@@ -158,8 +165,9 @@ void Point_3::init_(Any x, Any y)
 // L32: def r2(self):
 SNK_SMALL Any Point_3::r2()
 {
-    SNK_DEF("r2", 32, Any);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("r2", 32, Any);
 
+    const py::call_level level_;  SNK_ROOTS(this, (Any) tmp_1);
     // L32: return self.x ** 2 + self.y ** 2
     Any tmp_1 = py::dyn::power(this->x, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
     Any tmp_2 = py::dyn::power(this->y, py::box(Int(2)));  SNK_CHECK(32); SNK_GC_WITH(tmp_2);
@@ -172,6 +180,7 @@ SNK_SMALL Point_3* Point_3::operator+(Any o)
 {
     SNK_DEF("__add__", 33, Point_3*);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_y_1{"y"};
@@ -231,6 +240,7 @@ SNK_SMALL Any Point_3::_make(Any iterable)
 {
     SNK_DEF("_make", 28, Any);
 
+    const py::call_level level_;
     Any made = py::dyn::unbound();
     made = py::box(py::type_of(this));  SNK_GC_WITH(this, iterable, made);
             SNK_ROOTS(this, iterable, made, (Any) tmp_1);
@@ -247,6 +257,7 @@ str Point_3::repr_()
 {
     SNK_DEF("__repr__", 28, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L28: namedtuple("PointBase", "x y")
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
@@ -266,6 +277,7 @@ SNK_SMALL Any Named_3::_make(Any iterable)
 {
     SNK_DEF("_make", 38, Any);
 
+    const py::call_level level_;
     const py::Descriptor* made = py::type_of(this);
     // L38: collections.namedtuple("Named_3", "name")
     Any snk_u = py::box(made);  SNK_GC_WITH(this, iterable, made, snk_u);
@@ -282,6 +294,7 @@ SNK_SMALL str Named_3::repr_()
 {
     SNK_DEF("__repr__", 38, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2);
     // L38: collections.namedtuple("Named_3", "name")
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
@@ -315,6 +328,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_norm_1{"norm"};
     py::stack<P_0> p_0_obj;
     static constinit const py::dyn::Site site_norm_2{"norm"};

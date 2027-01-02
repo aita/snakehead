@@ -605,7 +605,7 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   Not seen: what a `return` gives and a function's last statement, which the caller's test sees; and in a generator's body the
   statements from where it goes on after a `yield` to its next test, as `throw()` and `close()` deliver theirs there.
 - **No reference only in a C++ expression across a safe point.** A function with safe points
-  counts its depth, so every call of it may raise RecursionError: the lowering makes each such
+  tests the stack, so every call of it may raise RecursionError: the lowering makes each such
   call its own statement, with its test after it, and binds what the expression evaluated
   before it to a temporary of its own (`f_1`, `tmp_1`), which the liveness then puts in a slot
   (`g(f(), h())`). A function of `stdlib/` that is not on a cycle counts nothing and may be

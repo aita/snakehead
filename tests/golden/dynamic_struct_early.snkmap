@@ -373,20 +373,20 @@ g 1398
 file dynamic_struct_early.cppm dynamic_struct_early.py
 file dynamic_struct_early.impl.cpp dynamic_struct_early.py
 30 9 def field():
-38 10 return struct.Struct(LAST).unpack_from(D)
-f 31 52 9 field
-55 13 def tried(f):
-61 14 try:
-63 15 return f()
-l 62 66
-69 17 return str(e)
-l 67 72
-73 14 try:
-f 56 76 13 tried
-79 4 import struct
-85 6 D = b"\x01\x00"
-88 20 print(tried(field))
-90 21 LAST = "<h"
-93 22 print(tried(field))
-f 80 95 1 <module>
-99 4 import struct
+39 10 return struct.Struct(LAST).unpack_from(D)
+f 31 53 9 field
+56 13 def tried(f):
+62 14 try:
+64 15 return f()
+l 63 67
+70 17 return str(e)
+l 68 73
+74 14 try:
+f 57 77 13 tried
+80 4 import struct
+86 6 D = b"\x01\x00"
+89 20 print(tried(field))
+91 21 LAST = "<h"
+94 22 print(tried(field))
+f 81 96 1 <module>
+100 4 import struct

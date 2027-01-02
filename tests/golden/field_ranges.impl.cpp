@@ -528,6 +528,7 @@ void main()
 {
     SNK_DEF("main", 285, void);
 
+    const py::call_level level_;
     py::stack<Edges> edges_obj;
     py::stack<Turned> turned_obj;
     py::stack<Counter> counter_obj;

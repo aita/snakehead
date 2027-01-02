@@ -56,6 +56,7 @@ Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 40, Any);
 
+    const py::call_level level_;
     // L40: m.update({"nope": 1})
     // L40: m.update({"nope": 1})
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("nope")), py::box(Int(1))});
@@ -79,32 +80,40 @@ Any lambda_closure_4::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((::snk::http::cookies::SimpleCookie*) simplecookie_1, (Any) V,
-            (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_1, (Any) V_1,
-            (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_2, (Any) V_2,
-            (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_3, (Any) V_3,
-            (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_4, (Any) V_4,
-            (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_5, (str) _str_1,
-            (str) output_1, (str) output_2, (str) held16, (Int) held16_2, (list<str>) keys_1,
-            (list<str>) held16_4,
-            (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_6, (Any) held16_5,
-            (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_7, (Any) held16_6,
-            (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_8, (Any) held16_7,
-            (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_9, (Any) _getitem_1,
-            (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_10, (Any) _getitem_2,
-            (str) tmp_1, (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_11,
-            (str) tmp_2, (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_12,
-            (str) OutputString_1, (str) js_output_1, (py::shadow::ErasedWide) held, (str) t_1,
-            (str) held29, (str) held29_2, (list<Any>) comp,
-            (list<::snk::http::cookies::Morsel*>) values_1, (::snk::http::cookies::Morsel*) m,
-            (Any) held29_3, (str) print_arg0, (Any) tmp_3,
-            (::snk::http::cookies::BaseCookie*) basecookie_1,
-            (::snk::http::cookies::BaseCookie*) print_arg0_2, (str) print_arg1,
-            (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_13, (Any) print_arg2,
-            (::snk::http::cookies::Morsel*) morsel_1, (::snk::http::cookies::Morsel*) copy_1,
-            (str) print_text3, (Any) held39_2, (Any) held39_3, (Any) tmp_4, (Any) tmp_5,
-            (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (py::shadow::ErasedWide) held_2);
 
+    const py::call_level level_;
+            SNK_ROOTS((::snk::http::cookies::SimpleCookie*) simplecookie_1, (Any) V,
+                    (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_1, (Any) V_1,
+                    (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_2, (Any) V_2,
+                    (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_3, (Any) V_3,
+                    (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_4, (Any) V_4,
+                    (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_5,
+                    (str) _str_1, (str) output_1, (str) output_2, (str) held16, (Int) held16_2,
+                    (list<str>) keys_1, (list<str>) held16_4,
+                    (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_6,
+                    (Any) held16_5,
+                    (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_7,
+                    (Any) held16_6,
+                    (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_8,
+                    (Any) held16_7,
+                    (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_9,
+                    (Any) _getitem_1,
+                    (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_10,
+                    (Any) _getitem_2, (str) tmp_1,
+                    (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_11,
+                    (str) tmp_2,
+                    (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_12,
+                    (str) OutputString_1, (str) js_output_1, (py::shadow::ErasedWide) held,
+                    (str) t_1, (str) held29, (str) held29_2, (list<Any>) comp,
+                    (list<::snk::http::cookies::Morsel*>) values_1,
+                    (::snk::http::cookies::Morsel*) m, (Any) held29_3, (str) print_arg0,
+                    (Any) tmp_3, (::snk::http::cookies::BaseCookie*) basecookie_1,
+                    (::snk::http::cookies::BaseCookie*) print_arg0_2, (str) print_arg1,
+                    (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_13,
+                    (Any) print_arg2, (::snk::http::cookies::Morsel*) morsel_1,
+                    (::snk::http::cookies::Morsel*) copy_1, (str) print_text3, (Any) held39_2,
+                    (Any) held39_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
+                    (py::shadow::ErasedWide) held_2);
     ::snk::http::snk_h_init();
     ::snk::http::cookies::snk_h_init();  SNK_CHECK(3);
     ::snk::_dyn_enums_http::snk_h_init();  SNK_CHECK(3);

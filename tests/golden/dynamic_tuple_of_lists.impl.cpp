@@ -27,6 +27,7 @@ Any a(Any s)
 {
     SNK_DEF("a", 3, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     Any q = py::dyn::unbound();
     q =
@@ -43,6 +44,7 @@ Any b(Any s)
 {
     SNK_DEF("b", 7, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     Any q = py::dyn::unbound();
     // L8: n, q = 1, [[1, 2], [3]]
@@ -62,6 +64,7 @@ Any c(Any s)
 {
     SNK_DEF("c", 11, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     Any q = py::dyn::unbound();
@@ -92,6 +95,7 @@ Any d(Any s)
 {
     SNK_DEF("d", 16, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     Any q = py::dyn::unbound();
     // L17: n, q = 1, {"a": [1]}
@@ -114,6 +118,7 @@ Any e(Any s)
 {
     SNK_DEF("e", 21, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_add_1{"add"};
     Any q = py::dyn::unbound();
@@ -191,6 +196,7 @@ SNK_SMALL Any f(Any s)
 {
     SNK_DEF("f", 26, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     Any q = py::dyn::unbound();
     // L27: n, q = 1, [1, 2]
@@ -211,6 +217,7 @@ Any g(Any s)
 {
     SNK_DEF("g", 30, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     // L31: q = [1, {"a": [(1, 2)]}]
     Any tmp_1 = py::box(Int(1));  SNK_GC_WITH(s, tmp_1);  SNK_ROOTS(s, tmp_1, (list<Any>) q);
@@ -231,6 +238,7 @@ Any h(Any s)
 {
     SNK_DEF("h", 34, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     Any n = py::dyn::unbound();
@@ -261,6 +269,7 @@ Any i(Any s)
 {
     SNK_DEF("i", 39, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     Any n = py::dyn::unbound();  SNK_ROOTS(s, (Any) n);
     // L40: n = (1, [(1, 2)]) if s else (2, [(3, 4)])
@@ -282,6 +291,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
                     (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (py::shadow::ErasedWide) held,

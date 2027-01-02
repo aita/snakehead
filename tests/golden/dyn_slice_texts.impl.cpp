@@ -23,8 +23,9 @@ constexpr const char* snk_file_ = "dyn_slice_texts.py";
 // L7: def each(x):
 void each(Any x)
 {
-    SNK_DEF("each", 7, void);  SNK_ROOTS(x);
+    SNK_DEF("each", 7, void);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     SNK_TRY {
         // L9: print(x[1:2])
         Any tmp_1 = py::dyn::getslice(x, py::box(Int(1)), py::box(Int(2)), Any());
@@ -52,6 +53,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     // L22: for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True,
     //         frozenset({1})]:
     //          each(v)

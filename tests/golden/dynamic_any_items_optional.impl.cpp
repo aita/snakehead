@@ -37,6 +37,7 @@ Row* Row::fill(Int n)
 {
     SNK_DEF("fill", 12, Row*);
 
+    const py::call_level level_;
     // L13: self.names = list([(i, None) for i in range(n)])
     list<Any> comp = list<Any>::to_fill();
     Int i_from_1 = Int(0);

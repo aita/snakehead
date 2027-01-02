@@ -36,43 +36,43 @@ l 106 107
 108 35 try:
 f 96 109 34 tries
 111 46 return out, vars, (lambda locals: locals * 2)(4)
-f 112 119 46 <lambda>
-122 41 def walk(dirs):
-126 42 out = []
-127 43 for dir in dirs:
-128 44 out.append(dir.x + 1)
-130 45 vars = [globals for globals in (1, 2, 3)]
-139 46 return out, vars, (lambda locals: locals * 2)(4)
-f 123 144 41 walk
-146 59 print(c.a, tries(lambda: c.b), tries(lambda: c.zz))
-f 147 153 59 <lambda>
-f 156 164 59 <lambda>
-167 4 from math import sqrt
-173 0 
-179 8 __slots__ = ("x", "y")
-182 20 __slots__ = "name"
-184 28 __slots__ = ["a", "b"]
-188 49 points = [None] * 4
-190 50 for i in range(4):
-196 51 points[i] = Point(i * i)
-204 52 p = points[0]
-206 53 for q in points[1:]:
-213 54 p = p.most(q)
-221 55 print(p.x, p.y, p is points[0])
-230 56 n = Named(4, "four")
-233 57 print(n.x + 1, n.name, n.most(Point(9)).x, isinstance(n, Point))
-239 58 c = Listed()
-241 59 print(c.a, tries(lambda: c.b), tries(lambda: c.zz))
-247 60 c.b = "set"
-250 61 print(c.b, Listed.__slots__, Point.__slots__, Named.__slots__)
-256 62 print(walk([Point(4), Point(16)]))
-f 168 262 1 <module>
-266 4 from math import sqrt
-g 344
-345 4 from math import sqrt
-g 348
-349 4 from math import sqrt
-g 376
-377 4 from math import sqrt
-g 406
-407 4 from math import sqrt
+f 112 120 46 <lambda>
+123 41 def walk(dirs):
+127 42 out = []
+128 43 for dir in dirs:
+129 44 out.append(dir.x + 1)
+131 45 vars = [globals for globals in (1, 2, 3)]
+140 46 return out, vars, (lambda locals: locals * 2)(4)
+f 124 145 41 walk
+147 59 print(c.a, tries(lambda: c.b), tries(lambda: c.zz))
+f 148 154 59 <lambda>
+f 157 166 59 <lambda>
+169 4 from math import sqrt
+176 0 
+182 8 __slots__ = ("x", "y")
+185 20 __slots__ = "name"
+187 28 __slots__ = ["a", "b"]
+191 49 points = [None] * 4
+193 50 for i in range(4):
+199 51 points[i] = Point(i * i)
+207 52 p = points[0]
+209 53 for q in points[1:]:
+216 54 p = p.most(q)
+224 55 print(p.x, p.y, p is points[0])
+233 56 n = Named(4, "four")
+236 57 print(n.x + 1, n.name, n.most(Point(9)).x, isinstance(n, Point))
+242 58 c = Listed()
+244 59 print(c.a, tries(lambda: c.b), tries(lambda: c.zz))
+250 60 c.b = "set"
+253 61 print(c.b, Listed.__slots__, Point.__slots__, Named.__slots__)
+259 62 print(walk([Point(4), Point(16)]))
+f 170 265 1 <module>
+269 4 from math import sqrt
+g 347
+348 4 from math import sqrt
+g 351
+352 4 from math import sqrt
+g 379
+380 4 from math import sqrt
+g 409
+410 4 from math import sqrt

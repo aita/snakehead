@@ -69,6 +69,7 @@ Any got(Any o)
 {
     SNK_DEF("got", 15, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
             SNK_ROOTS(o, (Any) object_dict_or_1, (Any) tmp_2);
     // L16: return getattr(o, "__dict__", None), getattr(o, "__class__", None).__name__, getattr(o,
@@ -87,6 +88,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_n_2{"n"};
     static constinit const py::dyn::Site site_m_1{"m"};

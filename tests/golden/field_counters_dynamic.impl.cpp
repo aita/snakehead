@@ -45,6 +45,7 @@ str Hits::repr_()
 {
     SNK_DEF("__repr__", 8, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
 
     // L8: class Hits:
@@ -113,6 +114,7 @@ void read(Hits* o)
 {
     SNK_DEF("read", 30, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_seen_1{"seen"};
     static constinit const py::dyn::Site site_seen_2{"seen"};
     // L31: print(o.seen, o.left, o.seen + 2**63, o.left * o.left, type(o.seen).__name__, getattr(o,
@@ -162,6 +164,7 @@ void main()
 {
     SNK_DEF("main", 40, void);
 
+    const py::call_level level_;
     py::stack<Row> row_obj;
     py::stack<Row> row_obj_1;
     static constinit const py::dyn::Site site_hit_1{"hit"};
@@ -255,8 +258,9 @@ void main()
 // field_counters_dynamic.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) module_1);
+    SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;  SNK_ROOTS((Any) module_1);
     ::snk::_dyn_docs::snk_h_init();  SNK_CHECK(4);
     ::snk::copy::snk_h_init();
     // L4: import copy

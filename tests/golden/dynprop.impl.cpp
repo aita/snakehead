@@ -166,6 +166,7 @@ void main()
 {
     SNK_DEF("main", 63, void);
 
+    const py::call_level level_;
     // L64: stores(box.Box())
     ::snk::box::Box* box_1 = py::init(py::make<::snk::box::Box>());  SNK_CHECK(64);
             SNK_ROOTS(box_1, (::snk::box::Loud*) loud_1, (str) shown_1, (str) member_1,

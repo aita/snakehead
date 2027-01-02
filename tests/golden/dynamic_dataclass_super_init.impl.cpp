@@ -152,6 +152,7 @@ void Post::post_init_()
 {
     SNK_DEF("__post_init__", 17, void);
 
+    const py::call_level level_;
     // L18: Counted.made += 1
     Any tmp_1 = py::dyn::iadd(dynamic_dataclass_super_init::snk_u_Zudyncls_CountedZd_made,
             py::box(Int(1)));  SNK_CHECK(18); SNK_GC_WITH(tmp_1);
@@ -164,6 +165,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<Below> below_obj;
     py::stack<Twice> twice_obj;
     py::stack<Twice> twice_obj_1;

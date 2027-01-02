@@ -284,40 +284,40 @@ file dynamic_object_dict.impl.cpp dynamic_object_dict.py
 f 31 36 4 __init__
 g 39
 45 17 def __init__(self, **kw): self.__dict__.update(kw)
-f 46 56 17 __init__
-59 18 def __repr__(self): return "Bag(" + ", ".join(f"{k}={v!r}" for k, v in self.__dict__.items()) + ")"
-l 71 85
-l 86 92
-f 60 94 18 __repr__
-97 19 def __eq__(self, o): return isinstance(o, Bag) and self.__dict__ == o.__dict__
-f 98 125 19 __eq__
-128 5 def f(o): return o.__dict__, vars(o)
-f 129 136 5 f
-139 22 def g(**kw): return sorted(kw.items())
-f 140 150 22 g
-153 0 
-186 6 c = C(1)
-188 7 c.z = 5
-190 8 print(f(c), f(C("q"))[0]["b"], c.__dict__)
-201 9 for k, v in c.__dict__.items(): print(k, v)
-220 10 d = f(c)[0]
-226 11 d["a"] = "new"; d["w"] = 9
-234 12 print(c.a, c.w, len(d), "w" in d, sorted(d), dict(d), {**d}, list(d.values()), d == {"a": "new", "b": "x", "z": 5, "w": 9}, isinstance(d, dict), d.get("no", 3))
-277 13 print(d.setdefault("k", []), c.k)
-284 14 try: d["nope"]
-l 285 288
-289 15 except KeyError as e: print("KeyError", e)
-l 289 290
-292 20 b = Bag(x=1, y="a")
-298 21 print(b, b.x, b == Bag(x=1, y="a"), b == Bag(x=1), vars(b), len(vars(b)))
-326 23 print(g(**b.__dict__), "%(x)s" % b.__dict__, "{x}{y}".format(**vars(b)), vars(b) | {"q": 1})
-g 332
-333 23 print(g(**b.__dict__), "%(x)s" % b.__dict__, "{x}{y}".format(**vars(b)), vars(b) | {"q": 1})
-378 24 e2 = Bag(); e2.__dict__.update(b.__dict__)
-393 25 print(e2)
-f 154 396 1 <module>
-400 0 
-g 463
-g 479
-g 483
-g 486
+f 46 57 17 __init__
+60 18 def __repr__(self): return "Bag(" + ", ".join(f"{k}={v!r}" for k, v in self.__dict__.items()) + ")"
+l 73 87
+l 88 94
+f 61 96 18 __repr__
+99 19 def __eq__(self, o): return isinstance(o, Bag) and self.__dict__ == o.__dict__
+f 100 128 19 __eq__
+131 5 def f(o): return o.__dict__, vars(o)
+f 132 139 5 f
+142 22 def g(**kw): return sorted(kw.items())
+f 143 154 22 g
+157 0 
+191 6 c = C(1)
+193 7 c.z = 5
+195 8 print(f(c), f(C("q"))[0]["b"], c.__dict__)
+206 9 for k, v in c.__dict__.items(): print(k, v)
+225 10 d = f(c)[0]
+231 11 d["a"] = "new"; d["w"] = 9
+239 12 print(c.a, c.w, len(d), "w" in d, sorted(d), dict(d), {**d}, list(d.values()), d == {"a": "new", "b": "x", "z": 5, "w": 9}, isinstance(d, dict), d.get("no", 3))
+282 13 print(d.setdefault("k", []), c.k)
+289 14 try: d["nope"]
+l 290 293
+294 15 except KeyError as e: print("KeyError", e)
+l 294 295
+297 20 b = Bag(x=1, y="a")
+303 21 print(b, b.x, b == Bag(x=1, y="a"), b == Bag(x=1), vars(b), len(vars(b)))
+331 23 print(g(**b.__dict__), "%(x)s" % b.__dict__, "{x}{y}".format(**vars(b)), vars(b) | {"q": 1})
+g 337
+338 23 print(g(**b.__dict__), "%(x)s" % b.__dict__, "{x}{y}".format(**vars(b)), vars(b) | {"q": 1})
+383 24 e2 = Bag(); e2.__dict__.update(b.__dict__)
+398 25 print(e2)
+f 158 401 1 <module>
+405 0 
+g 468
+g 484
+g 488
+g 491

@@ -37,9 +37,11 @@ void boom()
 void snk_h_ov200_g(Int m)
 {
     SNK_DEF("g", 7, void);
-    SNK_ROOTS(m, (Int) tmp_1, (Any) shorter_value, (Int) tmp_3, (Int) tmp_4, (Any) shorter_value_2,
-            (str) tmp_6, (Any) shorter_value_3, (str) tmp_7, (Int) tmp_8, (Any) shorter_value_4);
 
+    const py::call_level level_;
+            SNK_ROOTS(m, (Int) tmp_1, (Any) shorter_value, (Int) tmp_3, (Int) tmp_4,
+                    (Any) shorter_value_2, (str) tmp_6, (Any) shorter_value_3, (str) tmp_7,
+                    (Int) tmp_8, (Any) shorter_value_4);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(8);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -95,9 +97,11 @@ void snk_h_ov200_g(Int m)
 void snk_h_ov250_g(double m)
 {
     SNK_DEF("g", 7, void);
-    SNK_ROOTS((Any) shorter_value, (str) tmp_1, (Any) shorter_value_2, (str) tmp_2, (str) tmp_3,
-            (Any) shorter_value_3, (str) tmp_4, (Any) shorter_value_4, (str) tmp_5);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) shorter_value, (str) tmp_1, (Any) shorter_value_2, (str) tmp_2,
+                    (str) tmp_3, (Any) shorter_value_3, (str) tmp_4, (Any) shorter_value_4,
+                    (str) tmp_5);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(8);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -145,8 +149,9 @@ void snk_h_ov250_g(double m)
 // L19: def f(x, s="a red ball"):
 SNK_SMALL void f(Any x, str s)
 {
-    SNK_DEF("f", 19, void);  SNK_ROOTS(x, s);
+    SNK_DEF("f", 19, void);
 
+    const py::call_level level_;  SNK_ROOTS(x, s);
     // L20: print(x in "a red ball", x not in s, x in str(s))
     str tmp_1 = py::dyn::str_to_find(x);  SNK_CHECK(20);
     bool snk_u = py::text_has("a red ball", tmp_1);

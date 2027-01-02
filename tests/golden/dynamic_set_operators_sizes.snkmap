@@ -5,60 +5,60 @@ file dynamic_set_operators_sizes.impl.cpp dynamic_set_operators_sizes.py
 26 18 def __init__(self, x):
 28 19 self.x = x
 32 21 def __repr__(self):
-38 22 return f"K{self.x}"
-f 33 40 21 __repr__
-43 24 def __hash__(self):
-63 25 return self.x % 7
-f 44 66 24 __hash__
-69 27 def __eq__(self, other):
-78 28 LOG.append(self.x)
-82 29 return self.x == (other.x if isinstance(other, K) else other)
-f 70 93 27 __eq__
-96 8 def mixed(text: str, total: int) -> int:
-101 9 return hash(f"{total} {text}")   # (of a seed that the tests set)
-f 97 103 8 mixed
-106 32 def make(kind, n, start, step, holes):
-119 33 out = set()
-126 34 if kind == "all":
-127 35 for x in (None, 1.5, (1, "a"), 2 ** 70, True):
-137 36 out.add(x)
-141 37 for i in range(n):
-151 38 x = start + i * step
-152 39 if kind == "str" or (kind == "all" and i % 5 == 4):
-154 40 out.add(f"w{x}")
-158 41 elif kind == "class" and i % 4 == 1:
-160 42 out.add(K(x))
-165 44 out.add(x)
-169 45 if holes:
-173 46 for x in list(out)[::3]:
-180 47 out.discard(x)
-183 48 out.add(-1)
-184 49 out.add(-2)
-186 50 return out
-f 107 187 32 make
-190 53 def main():
-199 54 for kind in ("int", "str", "all", "class"):
-212 55 sizes = SIZES[:9] if kind == "class" else SIZES
-214 56 for n in sizes:
-215 57 total = 0
-216 58 for k, m in enumerate(sizes):
-221 59 start, step = ((n // 2, 1), (4096, 1), (3, 64))[(k + n) % 3]
-227 60 holes = (k + n // 3) % 4
-229 61 a = make(kind, n, 0, 1, holes & 1)
-231 62 b = make(kind, m, start, step, holes & 2)
-236 63 total = mixed(f"{a | b}{a & b}{a - b}{a ^ b}{b & a}{b - a}{a.union(b)}{a.union(b, [1, 7])}{a.intersection(b)}{a.difference(b)}", total)
-274 64 a |= b
-280 65 total = mixed(f"{a}", total)
-286 66 print(kind, n, total, len(LOG))
-288 67 LOG.clear()
-f 191 294 53 main
-297 0 
-303 12 SIZES = [0, 1, 2, 4, 5, 6, 18, 19, 20, 51, 76, 77, 78, 307]
-323 14 LOG = []
-326 70 main()
-f 298 327 1 <module>
-331 0 
-g 375
-g 378
+39 22 return f"K{self.x}"
+f 33 41 21 __repr__
+44 24 def __hash__(self):
+65 25 return self.x % 7
+f 45 68 24 __hash__
+71 27 def __eq__(self, other):
+81 28 LOG.append(self.x)
+85 29 return self.x == (other.x if isinstance(other, K) else other)
+f 72 96 27 __eq__
+99 8 def mixed(text: str, total: int) -> int:
+104 9 return hash(f"{total} {text}")   # (of a seed that the tests set)
+f 100 106 8 mixed
+109 32 def make(kind, n, start, step, holes):
+123 33 out = set()
+130 34 if kind == "all":
+131 35 for x in (None, 1.5, (1, "a"), 2 ** 70, True):
+141 36 out.add(x)
+145 37 for i in range(n):
+155 38 x = start + i * step
+156 39 if kind == "str" or (kind == "all" and i % 5 == 4):
+158 40 out.add(f"w{x}")
+162 41 elif kind == "class" and i % 4 == 1:
+164 42 out.add(K(x))
+169 44 out.add(x)
+173 45 if holes:
+177 46 for x in list(out)[::3]:
+184 47 out.discard(x)
+187 48 out.add(-1)
+188 49 out.add(-2)
+190 50 return out
+f 110 191 32 make
+194 53 def main():
+204 54 for kind in ("int", "str", "all", "class"):
+217 55 sizes = SIZES[:9] if kind == "class" else SIZES
+219 56 for n in sizes:
+220 57 total = 0
+221 58 for k, m in enumerate(sizes):
+226 59 start, step = ((n // 2, 1), (4096, 1), (3, 64))[(k + n) % 3]
+232 60 holes = (k + n // 3) % 4
+234 61 a = make(kind, n, 0, 1, holes & 1)
+236 62 b = make(kind, m, start, step, holes & 2)
+241 63 total = mixed(f"{a | b}{a & b}{a - b}{a ^ b}{b & a}{b - a}{a.union(b)}{a.union(b, [1, 7])}{a.intersection(b)}{a.difference(b)}", total)
+279 64 a |= b
+285 65 total = mixed(f"{a}", total)
+291 66 print(kind, n, total, len(LOG))
+293 67 LOG.clear()
+f 195 299 53 main
+302 0 
+309 12 SIZES = [0, 1, 2, 4, 5, 6, 18, 19, 20, 51, 76, 77, 78, 307]
+329 14 LOG = []
+332 70 main()
+f 303 333 1 <module>
+337 0 
 g 381
 g 384
+g 387
+g 390

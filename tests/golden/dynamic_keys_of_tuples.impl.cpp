@@ -38,6 +38,7 @@ SNK_SMALL Int Loud::hash_()
 {
     SNK_DEF("__hash__", 12, Int);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (list<str>) snk_u);
     py::dyn::own_list(this->log);  SNK_CHECK_GC(13);
     // L13: self.log.append(f"hash {self.n}")
@@ -52,6 +53,7 @@ SNK_SMALL bool Loud::eq_(Any other)
 {
     SNK_DEF("__eq__", 16, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this, other, (list<str>) snk_u);
     py::dyn::own_list(this->log);  SNK_CHECK_GC(17);
@@ -74,6 +76,7 @@ void plain()
 {
     SNK_DEF("plain", 21, void);
 
+    const py::call_level level_;
     py::set<std::pair<Int, Int>> comp;
             SNK_ROOTS(comp, (py::set<std::pair<Int, Int>>) s,
                     (dict<std::pair<Int, str>, Int>) comp_2, (dict<std::pair<Int, str>, Int>) d,
@@ -235,6 +238,7 @@ void mixed()
 {
     SNK_DEF("mixed", 43, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};
     static constinit const py::dyn::Site site_get_3{"get"};
@@ -345,6 +349,7 @@ void loud()
 {
     SNK_DEF("loud", 62, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};
     Any a = py::dyn::unbound();
@@ -394,6 +399,7 @@ void pairs()
 {
     SNK_DEF("pairs", 72, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     dict<Int, Int> comp;
     for (std::int64_t i = 0; i < 12; i++) {  SNK_GC_WITH(comp);

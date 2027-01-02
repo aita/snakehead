@@ -158,6 +158,7 @@ SNK_SMALL ::snk::snakehead_tls::Purpose _own_Purpose(Any m)
 {
     SNK_DEF("_own_Purpose", 218, ::snk::snakehead_tls::Purpose);
 
+    const py::call_level level_;
     // L219:
     ::snk::snakehead_tls::Purpose tmp_1 =
             py::dyn::to_enum<::snk::snakehead_tls::Purpose>(m, "Purpose");  SNK_CHECK(219);
@@ -173,6 +174,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     _dyn_enums_snakehead_tls::snk_u_Zudyncls_ZuSSLMethodZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     _dyn_enums_snakehead_tls::snk_h_set_Zudyncls_ZuSSLMethodZd_ZuZumembers_Zu = false;

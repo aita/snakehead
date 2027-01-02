@@ -49,6 +49,7 @@ Any Odd::snk_u_ZuZumissing_Zu(Any key)
 {
     SNK_DEF("__missing__", 33, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     // L34: self.lost.append(key)
     SNK_REQUIRE(py::field_set_ok(this, &Odd::fields_set_, 1, "lost"), 34);
@@ -111,6 +112,7 @@ SNK_SMALL bool Same::eq_(Any other)
 {
     SNK_DEF("__eq__", 47, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS(this, other);
     static_cast<void>(py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(this->items)
@@ -141,6 +143,7 @@ Any Grows::snk_u_ZuZumissing_Zu(Any key)
 {
     SNK_DEF("__missing__", 83, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_list_1{"list_"};
     static constinit const py::dyn::Site site_list_2{"list_"};
     static constinit const py::dyn::Site site_append_1{"append"};
@@ -185,9 +188,10 @@ SNK_SMALL ::snk::_dyn_bases::DictObject* Grows::snk_h_new_1_DictObject_0()
 Any count(Any words)
 {
     SNK_DEF("count", 9, Any);
-    SNK_ROOTS(words, (::snk::_dyn_collections::Counter*) stats, (Any) piece, (py::dyn::Loop) loop_1,
-            (Any) pair, (py::dyn::Loop) loop_2, (Any) tmp_2);
 
+    const py::call_level level_;
+            SNK_ROOTS(words, (::snk::_dyn_collections::Counter*) stats, (Any) piece,
+                    (py::dyn::Loop) loop_1, (Any) pair, (py::dyn::Loop) loop_2, (Any) tmp_2);
     ::snk::_dyn_collections::Counter* stats =
             py::init_rooted(py::make<::snk::_dyn_collections::Counter>(), Any(), dict<str, Any>());
             SNK_KEEP(stats); SNK_CHECK_GC(10);
@@ -222,10 +226,11 @@ Any count(Any words)
 Any twice(Any words)
 {
     SNK_DEF("twice", 17, Any);
-    SNK_ROOTS(words, (Any) tmp_1, (::snk::_dyn_collections::defaultdict*) d, (Any) w,
-            (py::dyn::Loop) loop_1, (Any) p, (py::dyn::Loop) loop_2, (Any) aug_item21_12, (Any) q,
-            (py::dyn::Loop) loop_3, (Any) aug_item23_12);
 
+    const py::call_level level_;
+            SNK_ROOTS(words, (Any) tmp_1, (::snk::_dyn_collections::defaultdict*) d, (Any) w,
+                    (py::dyn::Loop) loop_1, (Any) p, (py::dyn::Loop) loop_2, (Any) aug_item21_12,
+                    (Any) q, (py::dyn::Loop) loop_3, (Any) aug_item23_12);
     // L18: d = collections.defaultdict(int)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
@@ -276,9 +281,11 @@ Any twice(Any words)
 Any odd(Any items)
 {
     SNK_DEF("odd", 58, Any);
-    SNK_ROOTS(items, (Odd*) odd_1, (Odd*) d, (Any) pair, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-            (py::dyn::Loop) loop_1, (Odd*) part_none_held_61_15, (Any) aug_item61_8, (Any) tmp_4);
 
+    const py::call_level level_;
+            SNK_ROOTS(items, (Odd*) odd_1, (Odd*) d, (Any) pair, (Any) tmp_1, (Any) tmp_2,
+                    (Any) tmp_3, (py::dyn::Loop) loop_1, (Odd*) part_none_held_61_15,
+                    (Any) aug_item61_8, (Any) tmp_4);
     // L59: d = [Odd(items), None][0]
     Odd* odd_1 = py::init_rooted(py::make<Odd>(), items);  SNK_KEEP(odd_1); SNK_CHECK_GC(59);
     Odd* d = list<Odd*>{odd_1, nullptr}.unchecked(0);  SNK_KEEP(d);
@@ -320,6 +327,7 @@ Any same(Any items)
 {
     SNK_DEF("same", 65, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_extend_1{"extend"};
     static constinit const py::dyn::Site site_extend_2{"extend"};
     Any d = py::dyn::unbound();
@@ -362,6 +370,7 @@ Any live(Any items, Any d)
 {
     SNK_DEF("live", 74, Any);
 
+    const py::call_level level_;
     Any pair;
             SNK_ROOTS(items, d, pair, (Any) tmp_1, (Any) tmp_2, (py::dyn::Loop) loop_1, (Any) other,
                     (py::dyn::Loop) loop_2);
@@ -397,6 +406,7 @@ Any growing(Any items)
 {
     SNK_DEF("growing", 89, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_list_1{"list_"};
             SNK_ROOTS(items, (Grows*) grows_1, (Grows*) d, (Any) tmp_1, (Any) pair, (Any) tmp_2,
                     (py::dyn::Loop) loop_1, (Grows*) part_none_held_93_15, (Any) aug_item93_8,
@@ -465,6 +475,7 @@ Any known(Any a, Any b, Any c)
 {
     SNK_DEF("known", 100, Any);
 
+    const py::call_level level_;
     Any n = py::dyn::unbound();
     n = py::dyn::empty_dict();  SNK_CHECK(101);
     Any x;
@@ -515,6 +526,7 @@ Any nested(Any a)
 {
     SNK_DEF("nested", 112, Any);
 
+    const py::call_level level_;
     Any d = py::dyn::unbound();
     Any first = py::dyn::unbound();
             SNK_ROOTS(a, (Any) d, first, (::snk::_dyn_collections::Counter*) counter_1, (Any) pair,
@@ -553,6 +565,7 @@ void attempt(Any f, tuple_of<Any> _dyn_args)
 {
     SNK_DEF("attempt", 121, void);
 
+    const py::call_level level_;
     Any args = py::box(_dyn_args);  SNK_GC_WITH(f, _dyn_args, args);
             SNK_ROOTS(f, _dyn_args, args, (Any) tmp_1, (str) print_arg0);
     SNK_TRY {
@@ -574,13 +587,14 @@ void attempt(Any f, tuple_of<Any> _dyn_args)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-            (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_13,
-            (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
-            (::snk::_dyn_collections::defaultdict*) defaultdict_1, (Any) tmp_18, (Any) tmp_19,
-            (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25,
-            (Any) tmp_26);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
+                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_13,
+                    (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
+                    (::snk::_dyn_collections::defaultdict*) defaultdict_1, (Any) tmp_18,
+                    (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23,
+                    (Any) tmp_24, (Any) tmp_25, (Any) tmp_26);
     ::snk::_dyn_bases::snk_h_init();  SNK_CHECK(3);
 
     ::snk::_dyn_collections::snk_h_init();

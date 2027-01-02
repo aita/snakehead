@@ -116,9 +116,10 @@ SNK_SMALL str key(str a, str b)
 ::snk::_dyn_collections::defaultdict* pairs(str a, Int b)
 {
     SNK_DEF("pairs", 32, ::snk::_dyn_collections::defaultdict*);
-    SNK_ROOTS(a, b, (Any) tmp_1, (::snk::_dyn_collections::defaultdict*) found, (Any) key35_14,
-            (Any) aug_item35_8, (Any) key36_14, (Any) aug_item36_8);
 
+    const py::call_level level_;
+            SNK_ROOTS(a, b, (Any) tmp_1, (::snk::_dyn_collections::defaultdict*) found,
+                    (Any) key35_14, (Any) aug_item35_8, (Any) key36_14, (Any) aug_item36_8);
     // L33: found = defaultdict(int)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
@@ -152,6 +153,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
             SNK_ROOTS((Any) cls, (Any) bases, (Any) tmp_1, (Any) cls_1, (Any) bases_1, (Any) tmp_2,
                     (Hit*) hit_1, (Any) held42, (Any) held42_2, (fn<void(Any, Any, Any)>) SET_1,

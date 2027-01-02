@@ -87,6 +87,7 @@ void run(fn<Any()> f, const py::Descriptor* exc)
 {
     SNK_DEF("run", 6, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
     Any e = py::dyn::unbound();  SNK_ROOTS(f, e, (Any) held10);
     SNK_TRY {
@@ -136,8 +137,9 @@ void run(fn<Any()> f, const py::Descriptor* exc)
 // L14: def p(*a, sep=None, end=None):
 void p(tuple_of<Int> a, Optional<py::str> sep, Optional<py::str> end)
 {
-    SNK_DEF("p", 14, void);  SNK_ROOTS(a, sep, end, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("p", 14, void);
 
+    const py::call_level level_;  SNK_ROOTS(a, sep, end, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L14: print(*a, sep=sep, end=end)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_>,
@@ -184,6 +186,7 @@ Any m(Any v)
 {
     SNK_DEF("m", 36, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_x_2{"x"};
     static constinit const py::dyn::Site site_x_3{"x"};
@@ -235,6 +238,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 11, Any);
 
+    const py::call_level level_;
     // L11: {}["a"]
     Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(11);  SNK_ROOTS(tmp_1);
     Any tmp_2 = py::dyn::getitem(tmp_1, py::box(py::str("a")));
@@ -274,6 +278,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_own_names::snk_u_Zudyncls_PtZd_ZuZumatch_args_Zu =
             py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((tuple_of<Any>) _dyn_args, (Any) end, (Any) sep, (list<Any>) log_1,

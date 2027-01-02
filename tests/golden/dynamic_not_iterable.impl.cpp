@@ -28,6 +28,7 @@ void t(Any g)
 {
     SNK_DEF("t", 3, void);
 
+    const py::call_level level_;
     SNK_TRY {
         // L4: print(g())
         Any tmp_1 = py::dyn::call(g, {});  SNK_CHECK(4);
@@ -52,6 +53,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 8, Any);
 
+    const py::call_level level_;
     // L8: [*x]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1",
             {std::visit([](const auto& v) { return py::box(v); }, x)});
@@ -63,6 +65,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 9, Any);
 
+    const py::call_level level_;
     // L9: (*x,)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "tuple*1",
             {std::visit([](const auto& v) { return py::box(v); }, x)});
@@ -74,6 +77,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 10, Any);
 
+    const py::call_level level_;
     // L10: {*x}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set*1",
             {std::visit([](const auto& v) { return py::box(v); }, x)});
@@ -83,8 +87,9 @@ Any lambda_closure_2::operator()()
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 11, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 11, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
     // L11: f(1, *x)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_not_iterable::f>,
@@ -107,6 +112,7 @@ void s_closure_4::operator()()
 {
     SNK_DEF("s", 12, void);
 
+    const py::call_level level_;
     py::dyn::setslice(xs->value, py::box(Int(1)), Any(), Any(),
             std::visit([](const auto& v) { return py::box(v); }, x));  SNK_CHECK_GC(12);
 }
@@ -115,6 +121,7 @@ void s2_closure_5::operator()()
 {
     SNK_DEF("s2", 14, void);
 
+    const py::call_level level_;
     py::dyn::setslice(xs->value, Any(), Any(), py::box(Int(2)),
             std::visit([](const auto& v) { return py::box(v); }, x));  SNK_CHECK_GC(14);
 }
@@ -123,6 +130,7 @@ void u_closure_6::operator()()
 {
     SNK_DEF("u", 16, void);
 
+    const py::call_level level_;
     py::dyn::unpacked(std::visit([](const auto& v) { return py::box(v); }, x), 2);
             SNK_CHECK_GC(17);
 }
@@ -131,6 +139,7 @@ void u2_closure_7::operator()()
 {
     SNK_DEF("u2", 19, void);
 
+    const py::call_level level_;
     std::variant<double, Int, std::monostate> unpacked20_8 = x;  SNK_ROOTS(unpacked20_8);
     std::pair<Any, Any> items20_8 = py::dyn::as_pair(
             py::dyn::run(py::dyn::Op(48), "1*0",
@@ -144,6 +153,7 @@ Any lambda_closure_8::operator()()
 {
     SNK_DEF("<lambda>", 22, Any);
 
+    const py::call_level level_;
     // L22: list(x)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list",
             {std::visit([](const auto& v) { return py::box(v); }, x)});
@@ -155,6 +165,7 @@ Any lambda_closure_9::operator()()
 {
     SNK_DEF("<lambda>", 23, Any);
 
+    const py::call_level level_;
     // L23: xs + x
     Any tmp_1 = py::dyn::add(xs->value, std::visit([](const auto& v) { return py::box(v); }, x));
             SNK_CHECK(23); SNK_GC_WITH(tmp_1);
@@ -165,6 +176,7 @@ void e_closure_10::operator()()
 {
     SNK_DEF("e", 24, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_extend_1{"extend"};
     py::dyn::callmethod(site_extend_1, xs->value,
             {std::visit([](const auto& v) { return py::box(v); }, x)});  SNK_CHECK_GC(24);
@@ -174,6 +186,7 @@ void e2_closure_11::operator()()
 {
     SNK_DEF("e2", 26, void);
 
+    const py::call_level level_;
     // L28: xs += x
     Any tmp_1 = py::dyn::iadd(xs->value, std::visit([](const auto& v) { return py::box(v); }, x));
             SNK_CHECK(28); SNK_GC_WITH(tmp_1);
@@ -185,6 +198,7 @@ void h(std::variant<double, Int, std::monostate> x, Any xs_arg)
 {
     SNK_DEF("h", 7, void);
 
+    const py::call_level level_;
     py::Cell<Any>* xs = py::make<py::Cell<Any>>();
     xs->value = py::shaded(xs_arg);
             SNK_ROOTS(x, xs, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (fn<void()>) s,

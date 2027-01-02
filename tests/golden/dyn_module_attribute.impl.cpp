@@ -26,6 +26,7 @@ Any f(Int k)
 {
     SNK_DEF("f", 7, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_more_1{"more"};
     Any result = {};
     bool returning = false;  SNK_ROOTS(k, result, (Any) tmp_1);
