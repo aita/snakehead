@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # The fields and the methods of a namedtuple by names that are computed: what such a name may be makes one of values of other types.
 from collections import namedtuple
 P = namedtuple("P", "x y")

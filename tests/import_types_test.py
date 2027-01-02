@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
-MARK = re.compile(r"^#\s*snakehead:.*\bdynamic\b", re.M)
+MARK = re.compile(r"^#\s*snakehead:.*\bmode=python\b", re.M)
 
 USES = {
     "argparse": """
