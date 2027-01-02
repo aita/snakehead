@@ -10,6 +10,8 @@
 // anything: nothing but the call holds the object until then.
 module;
 
+#include <string>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -21,7 +23,31 @@ import snakehead;
 namespace snk::dynamic_class_called {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::Object, py::str, py::tuple_of;
+using py::Any, py::Exception, py::Int, py::Object, py::list, py::str, py::tuple_of;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_class_called
 
@@ -98,16 +124,16 @@ struct Failed : Exception {
 struct Pair : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any a{};
-    Any b{};
+    list<Int> a{};
+    std::variant<list<Int>, str> b{};
     py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
-    void init_(Any a, Any b);
-    inline void init_fresh_(Any a, Any b)
+    void init_(list<Int> a, std::variant<list<Int>, str> b);
+    inline void init_fresh_(list<Int> a, std::variant<list<Int>, str> b)
     {
-        this->a = py::stored_fresh<Any>(this, a);
-        this->b = py::stored_fresh<Any>(this, b);
+        this->a = py::stored_fresh<list<Int>>(this, a);
+        this->b = py::stored_fresh<std::variant<list<Int>, str>>(this, b);
     }
 
     // L60: Pair = namedtuple("Pair", "a b") class Copied:
@@ -115,7 +141,8 @@ struct Pair : Object {
 
     void trace_fields(py::Tracer& t) const;
 };
-inline std::pair<Any, Any> as_tuple_(const Pair* o) { return {o->a, o->b}; }
+inline std::pair<list<Int>, std::variant<list<Int>, str>> as_tuple_(const Pair* o) {
+         return {o->a, o->b}; }
 
 // L63: class Copied:
 struct Copied : Object {

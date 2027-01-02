@@ -25,7 +25,7 @@ K.__init__: may raise TypeError, AttributeError; may allocate: line 34 calls N.m
 Late.__init__: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Failed, Quiet; may allocate: line 40 calls churn, which allocates a str (line 13)
 Below.__init__: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Failed, Quiet; may allocate: line 47 calls churn, which allocates a str (line 13)
 Failed.__init__: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Failed, Quiet; may allocate: line 54 calls churn, which allocates a str (line 13)
-Pair.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Failed, Quiet; may allocate: line 60 allocates a str
+Pair.__repr__: noraise; may allocate: line 60 allocates a str
 Copied.__init__: may raise ValueError; may allocate: line 65 calls churn, which allocates a str (line 13)
 Copied.__deepcopy__: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Failed, Quiet, BaseException; may allocate: line 69 calls churn, which allocates a str (line 13)
 First.__init__: may raise ValueError; may allocate: line 78 allocates a list

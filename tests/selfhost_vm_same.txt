@@ -1605,6 +1605,7 @@ vm_dynamic_methods_stored_order
 vm_dynamic_methods_stored_self_computed
 vm_dynamic_methods_under_vars
 vm_dynamic_namedtuple_frozen
+vm_dynamic_namedtuple_names_computed
 vm_dynamic_ne_of_both
 vm_dynamic_nested
 vm_dynamic_nested_class_bodies

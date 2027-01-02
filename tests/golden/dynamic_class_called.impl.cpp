@@ -11,6 +11,8 @@
 module;
 
 #include <cstdint>
+#include <string>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -88,10 +90,10 @@ SNK_SMALL void Failed::init_(Any what)
 }
 
 // (the __init__ @dataclass generates)
-void Pair::init_(Any a, Any b)
+void Pair::init_(list<Int> a, std::variant<list<Int>, str> b)
 {
-    this->a = py::stored<Any>(this, a);
-    this->b = py::stored<Any>(this, b);
+    this->a = py::stored<list<Int>>(this, a);
+    this->b = py::stored<std::variant<list<Int>, str>>(this, b);
 }
 
 // L60: Pair = namedtuple("Pair", "a b") class Copied:
@@ -99,13 +101,12 @@ SNK_SMALL str Pair::repr_()
 {
     SNK_DEF("__repr__", 60, str);
 
-    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L60: Pair
 
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
-    str tmp_2 = py::dyn::as_str(py::dyn::repr_text(this->a));  SNK_KEEP(tmp_2); SNK_CHECK(60);
-    str tmp_3 = py::dyn::as_str(py::dyn::repr_text(this->b));  SNK_KEEP(tmp_3); SNK_CHECK(60);
+    str tmp_2 = str(repr_text(this->a));  SNK_KEEP(tmp_2); SNK_CHECK_GC(60);
+    str tmp_3 = str(dynamic_class_called::union_repr_(this->b));  SNK_KEEP(tmp_3); SNK_CHECK_GC(60);
     return py::format(tmp_1, "(a=", tmp_2, ", b=", tmp_3, ")");
 }
 
@@ -355,8 +356,6 @@ void main()
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_x_2{"x"};
     static constinit const py::dyn::Site site_x_3{"x"};
-    py::stack<Pair> pair_obj;
-    py::stack<Pair> pair_obj_1;
     static constinit const py::dyn::Site site_x_4{"x"};
     K* tcall_value = nullptr;
     // L110: print(type(K0)([N(9)][0]).x.n)
@@ -364,12 +363,11 @@ void main()
     N* n_1 = py::init(py::make<N>(), py::box(Int(9)));
             SNK_CHECK(110); SNK_GC_WITH(tcall_value, tcall_type, n_1);
     N* tcall_arg0 = list<N*>{n_1}.unchecked(0);
-            SNK_ROOTS((py::stack<K>) k_obj, (py::stack<Bare>) bare_obj, (py::stack<Pair>) pair_obj,
-                    (py::stack<Pair>) pair_obj_1, tcall_value, tcall_type, n_1, tcall_arg0,
-                    (Int) tmp_1, (py::shadow::ErasedWide) held, (Any) make, (Any) tmp_2,
-                    (std::variant<Copied*, First*, Late*, Stored*>) made, (Any) held114,
-                    (Any) held114_2, (Any) snk_u, (Any) snk_u_1, (Any) snk_u_2, (Any) snk_u_3,
-                    (Any) tmp_4, (Any) tmp_5, (Late*) late, (Failed*) tcall_value_2,
+            SNK_ROOTS((py::stack<K>) k_obj, (py::stack<Bare>) bare_obj, tcall_value, tcall_type,
+                    n_1, tcall_arg0, (Int) tmp_1, (py::shadow::ErasedWide) held, (Any) make,
+                    (Any) tmp_2, (std::variant<Copied*, First*, Late*, Stored*>) made, (Any) tmp_4,
+                    (Any) snk_u, (Any) snk_u_1, (Any) snk_u_2, (Any) snk_u_3, (Any) tmp_5,
+                    (Any) snk_u_4, (Any) tmp_6, (Late*) late, (Failed*) tcall_value_2,
                     (const py::Descriptor*) tcall_type_2, (str) tcall_arg0_2, (Failed*) failed,
                     (str) print_arg1, (Any) print_arg2, (Bare*) tcall_value_3,
                     (const py::Descriptor*) tcall_type_3, (Bare*) bare, (list<str>) comp,
@@ -377,9 +375,8 @@ void main()
                     (str) tcall_arg0_4, (Quiet*) quiet, (Any) print_arg1_2, (Stored*) s,
                     (Any) copy_1, (Any) held126, (Any) deepcopy_1, (Any) held126_2,
                     (Stored*) tcall_value_5, (const py::Descriptor*) tcall_type_5, (Any) copy_2,
-                    (Any) held126_3, (Pair*) tcall_value_6, (const py::Descriptor*) tcall_type_6,
-                    (list<Any>) tcall_arg0_6, (str) tcall_arg1, (Pair*) pair, (Pair*) held129,
-                    (Any) x);
+                    (Any) held126_3, (const py::Descriptor*) tcall_type_6, (list<Int>) tcall_arg0_6,
+                    (str) tcall_arg1, (Pair*) pair, (Any) x);
     if (tcall_type == &K::descriptor) {  SNK_KEEP(k_obj);
         tcall_value = py::init_rooted(k_obj.make(), tcall_arg0);
                 SNK_KEEP(tcall_value); SNK_CHECK_GC(110);
@@ -408,11 +405,10 @@ void main()
             Any tmp_3 =
                     py::dyn::type_of(std::visit([](const auto& v) { return py::box(v); }, made));
                     SNK_DROP(tmp_2); SNK_CHECK(114);
-            Any held114 = py::dyn::getattr(site_name_1, tmp_3);  SNK_KEEP(held114); SNK_CHECK(114);
-            Any held114_2 = made.index() == 0 ? (*std::get_if<0>(&made))->x : made.index() == 1
+            Any tmp_4 = py::dyn::getattr(site_name_1, tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(114);
+            py::print(tmp_4, made.index() == 0 ? (*std::get_if<0>(&made))->x : made.index() == 1
                     ? (*std::get_if<1>(&made))->x : made.index() == 2 ? (*std::get_if<2>(&made))->x
-                    : (*std::get_if<3>(&made))->x;  SNK_KEEP(held114_2); SNK_DROP(made);
-            py::print_in_turn(held114, held114_2);  SNK_DROP(held114, held114_2); SNK_CHECK(114);
+                    : (*std::get_if<3>(&made))->x);  SNK_DROP(made, tmp_4); SNK_CHECK(114);
         }
     }
     // L115: late = [Late][0](1, 2, 3, key=[4])
@@ -421,10 +417,12 @@ void main()
     Any snk_u_1 = py::box(Int(1));  SNK_KEEP(snk_u_1); SNK_GC();
     Any snk_u_2 = py::box(Int(2));  SNK_KEEP(snk_u_2); SNK_GC();
     Any snk_u_3 = py::box(Int(3));  SNK_KEEP(snk_u_3); SNK_GC();
-    Any tmp_4 = py::dyn::box_copy(list<Int>{4});  SNK_KEEP(tmp_4); SNK_CHECK_GC(115);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(37), "/key", {snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_4});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(115);
-    Late* late = py::dyn::to_object<Late>(tmp_5, false);  SNK_KEEP(late); SNK_CHECK_GC(115);
+    Any tmp_5 = py::dyn::box_copy(list<Int>{4});  SNK_KEEP(tmp_5); SNK_CHECK_GC(115);
+    Any snk_u_4 = py::dyn::hand(tmp_5, 100);  SNK_KEEP(snk_u_4); SNK_GC();
+    Any tmp_6 = py::dyn::run(py::dyn::Op(37), "/key", {snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4});
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(115);
+    Late* late = py::dyn::to_object<Late>(py::dyn::handed_over(tmp_6), false);
+            SNK_KEEP(late); SNK_CHECK_GC(115);
     py::print(late->x);  SNK_CHECK_GC(116);
     Failed* tcall_value_2;
     // L117: failed = [Failed][0]("no")
@@ -520,11 +518,11 @@ void main()
     // L127: pair = [Pair][0]([1], str(2))
     const py::Descriptor* tcall_type_6 =
             list<const py::Descriptor*>{&Pair::descriptor}.unchecked(0);  SNK_KEEP(tcall_type_6);
-    list<Any> tcall_arg0_6{py::box(Int(1))};  SNK_KEEP(tcall_arg0_6); SNK_GC();
+    list<Int> tcall_arg0_6{1};  SNK_KEEP(tcall_arg0_6);
     str tcall_arg1 = py::to_str(Int(2));  SNK_KEEP(tcall_arg1); SNK_GC();
-    if (tcall_type_6 == &Pair::descriptor) {  SNK_KEEP(pair_obj);
-        tcall_value_6 = py::init_fresh(pair_obj.make(), py::box(tcall_arg0_6), py::box(tcall_arg1));
-                SNK_KEEP(tcall_value_6); SNK_GC();
+    if (tcall_type_6 == &Pair::descriptor) {
+        tcall_value_6 = py::init_fresh(py::make<Pair>(), tcall_arg0_6,
+                std::variant<list<Int>, str>{std::in_place_index<1>, tcall_arg1});
     } else {
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
@@ -537,21 +535,20 @@ void main()
             SNK_DROP(print_arg2, tcall_arg0, tcall_arg0_2, tcall_arg0_4, tcall_arg0_6, tcall_arg1);
             SNK_DROP(tcall_type, tcall_type_2, tcall_type_3, tcall_type_4, tcall_type_5);
             SNK_DROP(tcall_type_6, tcall_value, tcall_value_2, tcall_value_3, tcall_value_4);
-            SNK_DROP(tcall_value_5, snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_4, tmp_5);
-    Pair* pair = tcall_value_6;  SNK_KEEP(pair); SNK_DROP(tcall_value_6);
-    dynamic_class_called::churn(20);  SNK_CHECK(128); SNK_KEEP(pair_obj_1);
-    // L129: print(pair, pair._replace(b=[3]))
-    Pair* held129 = py::init_fresh(pair_obj_1.make(), pair->a, py::box(list<Any>{py::box(Int(3))}));
-            SNK_KEEP(held129); SNK_GC();
-    py::print_in_turn(pair, held129);  SNK_DROP(pair, held129); SNK_CHECK_GC(129);
+            SNK_DROP(tcall_value_5, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, tmp_5, tmp_6);
+    Pair* pair = tcall_value_6;  SNK_KEEP(pair);
+    dynamic_class_called::churn(20);  SNK_CHECK(128);
+    py::print(pair, py::init_fresh(py::make<Pair>(), pair->a,
+            std::variant<list<Int>, str>{std::in_place_index<0>, list<Int>{3}}));
+            SNK_DROP(pair); SNK_CHECK_GC(129);
     // L130: print(copy.deepcopy(Copied("z")).x)
     Copied* copied_1 = py::init_rooted(py::make<Copied>(), py::box(str("z")));
             SNK_CHECK(130); SNK_GC_WITH(copied_1);
     Any x = py::box(copied_1);  SNK_KEEP(x); SNK_GC();
     Any deepcopy_2 = ::snk::copy::deepcopy(x, Any());
             SNK_DROP(x); SNK_CHECK(130); SNK_GC_WITH(deepcopy_2);
-    Any tmp_6 = py::dyn::getattr(site_x_4, deepcopy_2);  SNK_CHECK(130);
-    py::print(tmp_6);  SNK_CHECK_GC(130);
+    Any tmp_7 = py::dyn::getattr(site_x_4, deepcopy_2);  SNK_CHECK(130);
+    py::print(tmp_7);  SNK_CHECK_GC(130);
 }
 
 // dynamic_class_called.py's top, which the initialisation runs.
@@ -816,8 +813,17 @@ static const py::dyn::ClassTable snk_dyn_Failed_{&Failed::descriptor, snk_dyn_Fa
 static const bool snk_dyn_Failed_registered_ = py::dyn::register_class(&snk_dyn_Failed_);
 // the names of class Pair for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Pair_fields_[] = {
-    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<Pair*>(o)->a; }),
-    py::dyn::any_field("b", [](Object* o) -> Any* { return &static_cast<Pair*>(o)->b; }),
+    {"a", [](Object* o) -> Any { return py::dyn::box_list(static_cast<Pair*>(o)->a, "list[int]"); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return; static_cast<Pair*>(o)->a = py::stored<list<Int>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<Pair*>(o)->a, set, fill); }},
+    {"b",
+        [](Object* o) -> Any { return [](const auto& snk_u) -> Any { return snk_u.index() == 0
+        ? py::dyn::box_list(std::get<0>(snk_u), "list[int]") : snk_u.index() == 1
+        ? py::box(std::get<1>(snk_u)) : Any(); }(static_cast<Pair*>(o)->b); }, nullptr},
 };
 static const py::dyn::Method snk_dyn_Pair_methods_[] = {
     {"__repr__", nullptr, 0,
@@ -837,10 +843,8 @@ static const py::dyn::DataField snk_dyn_Pair_data_[] = {
     {"b", 15},
 };
 static const py::dyn::ClassTable snk_dyn_Pair_{&Pair::descriptor, snk_dyn_Pair_fields_, 2,
-        snk_dyn_Pair_methods_, 1, snk_dyn_Pair_attrs_, 1, nullptr, snk_dyn_Pair_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Pair>(), a[0], a[1])));
-        }, "Pair.__new__", 51, snk_dyn_Pair_data_, 2, &py::dyn::clone_object<Pair>, false, nullptr,
+        snk_dyn_Pair_methods_, 1, snk_dyn_Pair_attrs_, 1, nullptr, snk_dyn_Pair_init_, 2, nullptr,
+        "Pair.__new__", 51, snk_dyn_Pair_data_, 2, &py::dyn::clone_object<Pair>, false, nullptr,
         &py::dyn::hash_kept<Pair>};
 static const bool snk_dyn_Pair_registered_ = py::dyn::register_class(&snk_dyn_Pair_);
 // the names of class Copied for dynamic code (snakehead::dyn::ClassTable)
