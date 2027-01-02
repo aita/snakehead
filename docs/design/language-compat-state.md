@@ -12,11 +12,34 @@ packages of PyPI and what stops each. This note is for whoever goes on.
 | 0: the modes by name | built: `mode=` in the comment, `[build]`, `[[overrides]]` and `--mode`, which wins where ([options.md](../options.md#the-language-mode)); an installed package is `python` by itself; `dynamic` and `repl --typed` are gone | |
 | 1: hints say nothing in `python` | in every program without a host ([no-hints.md](../no-hints.md), "Hints in dynamic code"), with typed code in it too (`Semantic.Border`); private names of other modules; `Final` and `@final`; a fixed width as a hint is an error | hosts. Where typed code needs hints to know what a name is (generic classes, decorators, class attributes, overridden methods), those of the names that cross bind (`Syntax.Crossing_names`), as decided. A program with a C++ host keeps them all. Functions that nothing calls are not compiled |
 | 2: the border | what typed code gets of a dynamic module is tested by its hint; a value known not to fit a hint of typed code is the warning `always-raises` and a `TypeError` | an int where a `float` is wanted and a bool where an `int` is are still converted there. The library's own `float` hints change nothing that a program prints (`tests/modules/std_numbers`). Where the last way is taken (every name an Any), `subprocess.run([...], timeout=1)` has no overload for its `list[Any]` |
-| 3: the VM and the prompt | the prompt is in python mode, its imports take its mode, `%mode`; `--open-exports` is gone, for `mode=python` in the module | the mode in an image, once one list is one on both sides of a loaded module (`claude/05-module-sharing`). In 0.6: a `TypeError` that names the typed module. A module that a program loads is in python mode whatever it says, with a warning; in 0.6 one that says `mode=snakehead` is held to its hints, its code dynamic code's still |
+| 3: the VM and the prompt | the prompt is in python mode, its imports take its mode, `%mode`; `--open-exports` is gone, for `mode=python` in the module | the mode in an image (below, "For 0.5.1"). In 0.6: a `TypeError` that names the typed module. A module that a program loads is in python mode whatever it says, with a warning; in 0.6 one that says `mode=snakehead` is held to its hints, its code dynamic code's still |
 | 4 (0.6) | nothing | `snakehead` mode's own rules |
-| 5: the rest | the options' names; a `Final` of constants computed as the program is compiled (`Semantic.Final_values`) | one list on both sides (B6). Hints as guesses for speed are left out: inference finds nearly all of what they say |
+| 5: the rest | the options' names; a `Final` of constants computed as the program is compiled (`Semantic.Final_values`) | one list on both sides inside one program (B6; below, "For 0.5.1"). Hints as guesses for speed are left out: inference finds nearly all of what they say |
 
 SPEC.md 3.2 has the two modes as decided, and what of them is built.
+
+## For 0.5.1
+
+Stages 0 to 3 and 5 are in `claude/05-next` since 5492c0133a, with fixes up to 96bb42e245. Two things are left, both for 0.5.1. The plan is
+`docs/design/language-modes-plan.md` of `claude/05-language-modes`: section 2, and B6 in section 1.
+
+**The mode in an image.** An image does not say which mode each of its modules is in. The plan wants it there by name and not as a bool, as in the cache's keys and in the HIR's JSON.
+It is a new version of the image, whose number (38) is in four files that change together: `write_image` of `compiler/ocaml/src/vm/vmgen.ml`, `runtime/vm/vm.hpp`,
+`compiler/python/vm/image.py`, and `backend/snkpy/image.py` (its first lines and `VERSION`). The checker knows a module's mode by `Types.dialects`. `tests/selfhost_test.py` compares the
+images of the compiler and of its port in Python. Nothing of it is written yet. What waited for it: one list on both sides of a loaded module, which is in (002816d717, 45e83f1694).
+
+**B6, one list inside one program.** A `list[Any]` of dynamic code that goes to a `list[int]` of typed code is copied where typed code keeps it. A later change of either is a `TypeError`
+and never a silent difference; CPython has one list. `tests/modules/dynkept` (`dynkept.py`, and `handed.py` for what typed code hands on) shows all such changes, and its
+comments say what each does now. To start from:
+
+- what was done for the lists of a loaded module: de9342971c (the VM's lists hold their items, `LGETV` and `LSETV` of an `Any`), `runtime/vm/dynamic.inc`, `runtime/src/dynamic.cpp`,
+  `runtime/include/snakehead/dynamic.hpp`, `compiler/ocaml/src/semantic/dropped_hints.ml` ("the lists of a program that loads modules"), `tests/loading/shares_app.py`;
+- where a value goes between the two kinds of code: `Semantic.Border`, `compiler/ocaml/src/lower/dyn_conv.ml`.
+
+The plan calls it the riskiest part (1,200 to 2,500 lines), as it changes how lists are held. The speed of `snakehead` mode must stay as it is.
+
+Left for 0.6, as decided: stage 4, and the other half of B2. Known and left: `tests/import_types_test.py` with all its uses finds 3 programs whose types an import changes, as before the modes (what CI asks of it
+finds none).
 
 ## How stage 1 works
 
