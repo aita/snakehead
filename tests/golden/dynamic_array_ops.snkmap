@@ -1298,32 +1298,34 @@ file json.impl.cpp ../../stdlib/json/__init__.py
 300 273 return loads(fp.read(),
 g 311
 312 273 return loads(fp.read(),
-369 279 def loads(s: str, *, cls: Any = None, object_hook: Any = None, parse_float: Any = None,
-376 314 if s.startswith('\ufeff'):
-381 315 raise JSONDecodeError("Unexpected UTF-8 BOM (decode using utf-8-sig)",
-389 318 if (cls is None and object_hook is None and
-392 321 return _default_decoder.decode(s)
-398 322 if cls is None:
-399 323 cls = JSONDecoder
-401 324 if object_hook is not None:
-402 325 kw['object_hook'] = object_hook
-405 326 if object_pairs_hook is not None:
-406 327 kw['object_pairs_hook'] = object_pairs_hook
-409 328 if parse_float is not None:
-410 329 kw['parse_float'] = parse_float
-413 330 if parse_int is not None:
-414 331 kw['parse_int'] = parse_int
-417 332 if parse_constant is not None:
-418 333 kw['parse_constant'] = parse_constant
-422 334 return cls(**kw).decode(s)
-433 112 from json.decoder import JSONDecodeError, JSONDecoder
-438 113 from json.encoder import JSONEncoder
-439 0 
-446 115 __version__ = '2.0.9'
-448 121 __author__ = 'Bob Ippolito <bob@redivi.com>'
-452 123 _default_encoder = JSONEncoder()
-457 124 _default_decoder = JSONDecoder()
-465 112 from json.decoder import JSONDecodeError, JSONDecoder
+g 334
+335 273 return loads(fp.read(),
+390 279 def loads(s: str, *, cls: Any = None, object_hook: Any = None, parse_float: Any = None,
+397 314 if s.startswith('\ufeff'):
+402 315 raise JSONDecodeError("Unexpected UTF-8 BOM (decode using utf-8-sig)",
+410 318 if (cls is None and object_hook is None and
+413 321 return _default_decoder.decode(s)
+419 322 if cls is None:
+420 323 cls = JSONDecoder
+422 324 if object_hook is not None:
+423 325 kw['object_hook'] = object_hook
+426 326 if object_pairs_hook is not None:
+427 327 kw['object_pairs_hook'] = object_pairs_hook
+430 328 if parse_float is not None:
+431 329 kw['parse_float'] = parse_float
+434 330 if parse_int is not None:
+435 331 kw['parse_int'] = parse_int
+438 332 if parse_constant is not None:
+439 333 kw['parse_constant'] = parse_constant
+443 334 return cls(**kw).decode(s)
+454 112 from json.decoder import JSONDecodeError, JSONDecoder
+459 113 from json.encoder import JSONEncoder
+460 0 
+467 115 __version__ = '2.0.9'
+469 121 __author__ = 'Bob Ippolito <bob@redivi.com>'
+473 123 _default_encoder = JSONEncoder()
+478 124 _default_decoder = JSONDecoder()
+486 112 from json.decoder import JSONDecodeError, JSONDecoder
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
 41 24 class _Nothing:
 65 31 class DictBase:

@@ -155,8 +155,8 @@ void dump(Any obj, Any fp, bool skipkeys, bool ensure_ascii, bool check_circular
         //           separators=separators,
         //           default=default, sort_keys=sort_keys, **kw).iterencode(obj)
         Any tmp_1 = py::dyn::no_arguments();  SNK_KEEP(tmp_1); SNK_CHECK(182);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*000000001",
-                {py::box(str("skipkeys")), py::box(skipkeys), py::box(str("ensure_ascii")),
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargsof*000000001",
+                {cls, py::box(str("skipkeys")), py::box(skipkeys), py::box(str("ensure_ascii")),
                 py::box(ensure_ascii), py::box(str("check_circular")), py::box(check_circular),
                 py::box(str("allow_nan")), py::box(allow_nan), py::box(str("indent")), indent,
                 py::box(str("separators")), separators, py::box(str("default")), default_,
@@ -248,8 +248,8 @@ str dumps(Any obj, bool skipkeys, bool ensure_ascii, bool check_circular, bool a
     //           separators=separators, default=default, sort_keys=sort_keys,
     //           **kw).encode(obj)
     Any tmp_3 = py::dyn::no_arguments();  SNK_KEEP(tmp_3); SNK_CHECK(245);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*000000001",
-            {py::box(str("skipkeys")), py::box(skipkeys), py::box(str("ensure_ascii")),
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargsof*000000001",
+            {cls, py::box(str("skipkeys")), py::box(skipkeys), py::box(str("ensure_ascii")),
             py::box(ensure_ascii), py::box(str("check_circular")), py::box(check_circular),
             py::box(str("allow_nan")), py::box(allow_nan), py::box(str("indent")), indent,
             py::box(str("separators")), separators, py::box(str("default")), default_,
@@ -290,7 +290,7 @@ Any load(Any fp, Any cls, Any object_hook, Any parse_float, Any parse_int, Any p
 
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS_IN(py::ctx(), fp, cls, object_hook, parse_float, parse_int, parse_constant,
-                    object_pairs_hook, kw, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+                    object_pairs_hook, kw, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     // L273: return loads(fp.read(),
     //           cls=cls, object_hook=object_hook,
     //           parse_float=parse_float, parse_int=parse_int,
@@ -318,13 +318,34 @@ Any load(Any fp, Any cls, Any object_hook, Any parse_float, Any parse_int, Any p
             return f(a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_); });  SNK_KEEP(tmp_1); SNK_CHECK(273);
     Any tmp_2 = py::dyn::callmethod(site_read_1, fp, {});  SNK_KEEP(tmp_2); SNK_CHECK(273);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list*0", {tmp_2});  SNK_KEEP(tmp_3); SNK_CHECK(273);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*0000001",
-            {py::box(str("cls")), cls, py::box(str("object_hook")), object_hook,
+    Any tmp_4 =
+            py::dyn::module_function<py::dyn::FunctionTag<&json::loads>,
+            fn<Any(str, Any, Any, Any, Any, Any, Any, dict<str, Any>)>>(json::loads,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] =
+            {{"s", 0, false}, {"cls", 2, true}, {"object_hook", 2, true}, {"parse_float", 2, true},
+            {"parse_int", 2, true}, {"parse_constant", 2, true}, {"object_pairs_hook", 2, true},
+            {"kw", 4, false}}; static constexpr py::dyn::FuncInfo info{"loads", ps, 8};
+            return &info; }(),
+            [](
+            const fn<Any(str, Any, Any, Any, Any, Any, Any,
+            dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_str(a[0]);
+            const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+            const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
+            const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(Any()) : a[3]);
+            const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Any>(Any()) : a[4]);
+            const auto a5_ = (py::dyn::missing(a[5]) ? static_cast<Any>(Any()) : a[5]);
+            const auto a6_ = (py::dyn::missing(a[6]) ? static_cast<Any>(Any()) : a[6]);
+            const auto a7_ = py::dyn::to_dict(a[7]); if (py::raised()) return Any();
+            return f(a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_); });  SNK_KEEP(tmp_4); SNK_CHECK(273);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "kwargsof*0000001",
+            {tmp_4, py::box(str("cls")), cls, py::box(str("object_hook")), object_hook,
             py::box(str("parse_float")), parse_float, py::box(str("parse_int")), parse_int,
             py::box(str("parse_constant")), parse_constant, py::box(str("object_pairs_hook")),
-            object_pairs_hook, py::box(kw)});  SNK_DROP(tmp_2); SNK_CHECK(273);
-    Any tmp_5 = py::dyn::call_spread(tmp_1, tmp_3, tmp_4);  SNK_CHECK(273);
-    return tmp_5;
+            object_pairs_hook, py::box(kw)});  SNK_DROP(tmp_2, tmp_4); SNK_CHECK(273);
+    Any tmp_6 = py::dyn::call_spread(tmp_1, tmp_3, tmp_5);  SNK_CHECK(273);
+    return tmp_6;
 }
 
 // L279: def loads(s: str, *, cls: Any = None, object_hook: Any = None, parse_float: Any = None,

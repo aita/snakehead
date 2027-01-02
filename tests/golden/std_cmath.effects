@@ -65,12 +65,9 @@ _real_quot: may raise ZeroDivisionError; may allocate: line 215 allocates a comp
 _raised: may raise ValueError; noalloc
 _pow: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 227 calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
 _whole_pow: noraise; may allocate: line 264 allocates a complex object (it escapes: stored in a literal at line 264)
-_number_end: may raise IndexError; may allocate: line 282 allocates a str
-_grouped: noraise; may allocate: line 313 allocates a str
-_of_text: may raise ValueError, IndexError; may allocate: line 320 allocates a str
 _formatted: may raise IndexError, ValueError, MemoryError, OverflowError; may allocate: line 359 allocates a str
 _no_zero: noraise; may allocate: line 419 allocates a str
-make: may raise ValueError, IndexError, TypeError, OverflowError; may allocate: line 426 calls _of_text, which allocates a str (line 320)
+pair: may raise OverflowError; may allocate: line 433 allocates a complex object (it escapes: returned at line 433)
 $init: may raise ValueError; may allocate: line 3 calls $init, which allocates a str (line 24)
 [../../stdlib/cmath.py]
 _kind: noraise; noalloc
@@ -104,9 +101,9 @@ isinf: noraise; noalloc
 isclose: may raise ValueError; noalloc
 $init: may raise ValueError; may allocate: line 12 calls $init, which calls $init, which allocates a str (line 24)
 [std_cmath.py]
-show: may raise IndexError, MemoryError, TypeError, ZeroDivisionError; may allocate: line 11 allocates a list
-$init: may raise ValueError, IndexError, MemoryError, TypeError, ZeroDivisionError, OverflowError; may allocate: line 2 calls $init, which calls $init, which allocates a str (line 24)
-$start: may raise ValueError, IndexError, MemoryError, TypeError, ZeroDivisionError, OverflowError; may allocate: line 2 calls $init, which calls $init, which calls $init, which allocates a str (line 24)
+show: may raise IndexError, MemoryError, ZeroDivisionError; may allocate: line 11 allocates a list
+$init: may raise ValueError, IndexError, MemoryError, ZeroDivisionError, OverflowError; may allocate: line 2 calls $init, which calls $init, which allocates a str (line 24)
+$start: may raise ValueError, IndexError, MemoryError, ZeroDivisionError, OverflowError; may allocate: line 2 calls $init, which calls $init, which calls $init, which allocates a str (line 24)
 lambda (line 20): may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate: line 20 calls acos, which calls _special, which makes an int that has no range (`_kind(z.real)` is a call's result of plain int), which may be a big int, which allocates (line 155)
 lambda (line 21): may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate: line 21 calls acosh, which calls _special, which makes an int that has no range (`_kind(z.real)` is a call's result of plain int), which may be a big int, which allocates (line 155)
 lambda (line 22): may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate: line 22 calls asin, which allocates a complex object (it escapes: returned at line 199) (line 199)

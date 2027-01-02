@@ -31,8 +31,7 @@ import snakehead_sys;
 namespace snk::snakehead_complex {
 
 namespace py = snakehead;
-using py::Int, py::OverflowError, py::TypeError, py::ValueError, py::ZeroDivisionError, py::none,
-        py::str;
+using py::Int, py::OverflowError, py::ValueError, py::ZeroDivisionError, py::str;
 
 // (the __init__ @dataclass generates)
 void complex::init_(double real, double imag)
@@ -732,219 +731,6 @@ complex* _whole_pow(complex* x, Int n)
     return r;
 }
 
-// L279: def _number_end(s: str, i: int) -> int:
-// Where the longest float that starts at s[i] ends (i: there is none): C's strtod, with nan, inf
-//         and infinity.
-Int _number_end(str s, Int i)
-{
-    SNK_LIB_FRAME(Int);
-
-    std::int64_t n = py::len(s).value();
-    // L282: j = i + 1 if i < n and s[i] in "+-" else i
-    bool and_1 = i < py::small(n);
-    if (and_1) {
-        char32_t code_1{};
-        SNK_REQUIRE(s.code(i, code_1), 282);
-        and_1 = py::text_has("+-", code_1);
-    }
-    Int j = and_1 ? py::small(i.value() + 1) : i;  SNK_ROOTS_IN(py::ctx(), s, i, j);
-    str word = s.slice(j, j + 8).lower();
-    if (word == "infinity") {
-        return j + 8;
-    }
-    if (word.slice(0, 3) == "inf" || word.slice(0, 3) == "nan") {
-        return j + 3;
-    }
-    Int digits = 0;
-    // L289: while j < n and "0" <= s[j] <= "9":
-    //           j += 1
-    //           digits += 1
-    while (true) {
-        bool and_2 = j < py::small(n);
-        if (and_2) {
-            bool chain_1 = false;
-            str item_1{};
-            SNK_REQUIRE(s.item(j, item_1), 289);
-            str tmp_1 = item_1;
-            chain_1 = "0" <= tmp_1;
-            if (chain_1) {
-                chain_1 = tmp_1 <= "9";
-            }
-            and_2 = chain_1;
-        }
-        if (!and_2)
-            break;
-        j += 1;
-        digits = py::own::add<1>(digits, Int(1));
-    }
-    // L292: if j < n and s[j] == ".":
-    //           j += 1
-    //           while j < n and "0" <= s[j] <= "9":
-    //               j += 1
-    //               digits += 1
-    if (j < py::small(n)) {
-        char32_t code_2{};
-        SNK_REQUIRE(s.code(j, code_2), 292);
-        if (code_2 == U'.') {
-            j += 1;
-            // L294: while j < n and "0" <= s[j] <= "9":
-            //           j += 1
-            //           digits += 1
-            while (true) {
-                bool and_3 = j < py::small(n);
-                if (and_3) {
-                    str tmp_2 = s[j];
-                    and_3 = "0" <= tmp_2 && tmp_2 <= "9";
-                }
-                if (!and_3)
-                    break;
-                j += 1;
-                digits = py::own::add<1>(digits, Int(1));
-            }
-        }
-    }
-    if (digits == 0) {
-        return i;
-    }
-    // L299: if j < n and s[j] in "eE":
-    //           k = j + 1
-    //           if k < n and s[k] in "+-":
-    //               k += 1
-    //           if k < n and "0" <= s[k] <= "9":
-    //               while k < n and "0" <= s[k] <= "9":
-    //                   k += 1
-    //               return k
-    if (j < py::small(n)) {
-        char32_t code_3{};
-        SNK_REQUIRE(s.code(j, code_3), 299);
-        if (py::text_has("eE", code_3)) {
-            std::int64_t k = j.value() + 1;
-            if (k < n && py::text_has("+-", s.code_at(k))) {
-                k += 1;
-            }
-            // L303: if k < n and "0" <= s[k] <= "9":
-            //           while k < n and "0" <= s[k] <= "9":
-            //               k += 1
-            //           return k
-            if (k < n) {
-                str tmp_3 = s[k];
-                if ("0" <= tmp_3 && tmp_3 <= "9") {
-                    // L304: while k < n and "0" <= s[k] <= "9":
-                    //           k += 1
-                    while (true) {
-                        bool and_4 = k < n;
-                        if (and_4) {
-                            str tmp_4 = s[k];
-                            and_4 = "0" <= tmp_4 && tmp_4 <= "9";
-                        }
-                        if (!and_4)
-                            break;
-                        k += 1;
-                    }
-                    return py::small(k);
-                }
-            }
-        }
-    }
-    return j;
-}
-
-// L310: def _grouped(s: str) -> bool:
-// Whether each _ of s stands between two digits.
-bool _grouped(str s)
-{
-    for (std::int64_t i = 0; i < py::len(s).value(); i++) {
-        // L313: if s[i] == "_" and not (0 < i < len(s) - 1 and "0" <= s[i - 1] <= "9" and "0" <=
-        //         s[i + 1] <= "9"):
-        //           return False
-        if (s.code_unchecked(i) == U'_') {
-            bool and_1 = 0 < i && i < py::len(s).value() - 1;
-            if (and_1) {
-                str tmp_1 = s.unchecked(i - 1);
-                and_1 = "0" <= tmp_1 && tmp_1 <= "9";
-            }
-            if (and_1) {
-                str tmp_2 = s.unchecked(i + 1);
-                and_1 = "0" <= tmp_2 && tmp_2 <= "9";
-            }
-            if (!and_1) {
-                return false;
-            }
-        }
-    }
-    return true;
-}
-
-// L318: def _of_text(text: str) -> complex:
-// complex(text)
-complex* _of_text(str text)
-{
-    SNK_LIB_FRAME(complex*);
-    SNK_ROOTS_IN(py::ctx(), text, (str) s, (Int) i, (str) tail, (Int) j, (char32_t) code_1);
-
-    str s = text.strip();  SNK_KEEP(s);
-    if (s.contains("_")) {
-        if (!snakehead_complex::_grouped(s)) {
-            // L323: raise ValueError(f"could not convert string to complex: {text!r}")
-            SNK_RAISE(py::exception_with<ValueError>(
-                    py::box(py::format("could not convert string to complex: ", py::repr(text)))),
-                    323);
-        }
-        s = s.replace("_", "");  SNK_KEEP(s);
-    }
-    if (s.slice(0, 1) == "(" && s.slice(-1, py::len(s)) == ")" && py::len(s) > 1) {
-        s = s.slice(1, -1).strip();  SNK_KEEP(s);
-    }
-    Int i = snakehead_complex::_number_end(s, 0);  SNK_KEEP(i); SNK_CHECK(327);
-    double x = 0.0;
-    double y = 0.0;
-    str tail = s.slice(i, py::len(s));  SNK_KEEP(tail);
-    Int j;  SNK_KEEP(j);
-    if (i > 0) {
-        double first = py::parse_float(s.slice(0, i));  SNK_CHECK(331);
-        if (tail == "") {
-            return py::init_fresh(py::make<complex>(), first, 0.0);
-        }
-        if (tail.lower() == "j") {
-            return py::init_fresh(py::make<complex>(), 0.0, first);
-        }
-        // L336: if tail[0] not in "+-":
-        //           raise ValueError("complex() arg is a malformed string")
-        char32_t code_1{};  SNK_KEEP(code_1);
-        SNK_REQUIRE(tail.code(0, code_1), 336);
-        if (!py::text_has("+-", code_1)) {
-            // L337: raise ValueError("complex() arg is a malformed string")
-            SNK_RAISE(py::exception_with<ValueError>(
-                    py::box(str("complex() arg is a malformed string"))), 337);
-        }
-                SNK_DROP(code_1);
-        x = first;
-        j = snakehead_complex::_number_end(s, i);  SNK_KEEP(j); SNK_CHECK(339);
-        if (j > i) {
-            y = py::parse_float(s.slice(i, j));  SNK_CHECK(341);
-        } else {
-            y = tail.code_unchecked(0) == U'+' ? 1.0 : -1.0;
-            j = i + 1;  SNK_KEEP(j);
-        }
-    } else {
-        j = 0;  SNK_KEEP(j);
-        y = 1.0;
-        if (tail.slice(0, 1) == "+" || tail.slice(0, 1) == "-") {
-            // L349: y = 1.0 if tail[0] == "+" else -1.0
-            char32_t code_2{};
-            SNK_REQUIRE(tail.code(0, code_2), 349);
-            y = code_2 == U'+' ? 1.0 : -1.0;
-            j = 1;  SNK_KEEP(j);
-        }
-    }
-    if (s.slice(j, py::len(s)).lower() != "j") {
-        // L352: raise ValueError("complex() arg is a malformed string")
-        SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("complex() arg is a malformed string"))), 352);
-    }
-    return py::init_fresh(py::make<complex>(), x, y);
-}
-
 // L356: def _formatted(z: complex, spec: str) -> str:
 // format(z, spec): each part as a float's, but that the alignment is of the two together
 str _formatted(complex* z, str spec)
@@ -1152,55 +938,41 @@ SNK_SMALL str _no_zero(str s, bool point)
 
 namespace snk::snakehead_complex {
 
-// L422: def make(real: complex | float | int | str = 0.0, imag: complex | float | int | None =
-//         None) -> complex:
+// L429: def pair(real: complex | float | int = 0.0, imag: complex | float | int = 0.0) -> complex:
 // complex(real, imag)
-complex* make(std::variant<complex*, double, Int, str> real,
-        std::variant<complex*, double, Int, std::monostate> imag)
+complex* pair(std::variant<complex*, double, Int> real, std::variant<complex*, double, Int> imag)
 {
     SNK_LIB_FRAME(complex*);
 
-    if (real.index() == 3) {
-        if (imag == none) {  SNK_ROOTS_IN(py::ctx(), real);
-            // L426: return _of_text(real)
-            complex* _of_text_1 = snakehead_complex::_of_text(*std::get_if<3>(&real));
-                    SNK_CHECK(426);
-            return _of_text_1;
-        }
-                SNK_ROOTS_IN(py::ctx(), real, imag);
-        // L427: raise TypeError("complex() argument 'real' must be a real number, not str")
-        SNK_RAISE(py::exception_with<TypeError>(
-                py::box(str("complex() argument 'real' must be a real number, not str"))), 427);
-    }
-    // L428: x = real if isinstance(real, complex) else complex(_float(real), 0.0)
-    complex* value_1;  SNK_ROOTS_IN(py::ctx(), real, imag, (complex*) x);
+    py::stack<complex> complex_obj;
+    // L431: x = real if isinstance(real, complex) else complex(_float(real), 0.0)
+    complex* value_1;
+            SNK_ROOTS_IN(py::ctx(), real, imag, (py::stack<complex>) complex_obj, (complex*) x);
     if (real.index() == 0) {
         value_1 = *std::get_if<0>(&real);
     } else {
         double _float_1 = snakehead_complex::_float(
-                py::union_cast<std::variant<double, Int>>(real));  SNK_CHECK(428);
-        value_1 = py::init_fresh(py::make<complex>(), _float_1, 0.0);
+                py::union_cast<std::variant<double, Int>>(real));
+                SNK_CHECK(431); SNK_KEEP(complex_obj);
+        value_1 = py::init_fresh(complex_obj.make(), _float_1, 0.0);
     }
     complex* x = value_1;  SNK_KEEP(x);
-    if (imag == none) {
-        return x;
-    }
     if (imag.index() == 0) {
         return py::init_fresh(py::make<complex>(), x->real - (*std::get_if<0>(&imag))->imag,
                 (*std::get_if<0>(&imag))->real + x->imag);
     }
-    // L433: return complex(x.real, _float(imag) + x.imag) if isinstance(real, complex) else
+    // L434: return complex(x.real, _float(imag) + x.imag) if isinstance(real, complex) else
     //         complex(x.real, _float(imag))
     complex* value_2;
     if (real.index() == 0) {
         double real_1 = x->real;
         double _float_2 = snakehead_complex::_float(
-                py::union_cast<std::variant<double, Int>>(imag));  SNK_CHECK(433);
+                py::union_cast<std::variant<double, Int>>(imag));  SNK_CHECK(434);
         value_2 = py::init_fresh(py::make<complex>(), real_1, _float_2 + x->imag);
     } else {
         double real_2 = x->real;
         double _float_3 = snakehead_complex::_float(
-                py::union_cast<std::variant<double, Int>>(imag));  SNK_CHECK(433);
+                py::union_cast<std::variant<double, Int>>(imag));  SNK_CHECK(434);
         value_2 = py::init_fresh(py::make<complex>(), real_2, _float_3);
     }
     return value_2;
