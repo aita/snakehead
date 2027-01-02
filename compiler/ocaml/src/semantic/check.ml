@@ -10747,6 +10747,29 @@ and read_call : 'a. fscope -> A.loc -> string -> (string * A.loc) list -> 'a lis
     let args' = List.mapi (fun i a -> change (List.nth_opt names i) a) args in
     let kws' = List.map (fun (k : A.keyword) -> { k with value = change k.arg k.value }) kws in
     let found = if !changed = [] then None else takes args' kws' in
+    (* ints where the parameter is of floats, as mypy has it (a list[int] is an Iterable[float], which is only read): a list of the floats
+       that they are. What was given stays as it is *)
+    let ints = ref [] in
+    let rec as_floats p (a : A.expr) = match p with
+      | Some p when (match List.assoc_opt p made.params with Some ("Iterable" | "Sequence") -> true | _ -> false) ->
+        (match (try (Syntax.Diag.quietly (fun () -> check_expr fs a)).ty with Syntax.Diag.Error _ -> TNone) with
+         | TList (TInt | TBool) | TTupleOf (TInt | TBool) -> one_by_one a
+         | TTuple (_ :: _ as ts) when List.for_all (fun t -> t = TInt || t = TBool || t = TFloat) ts && List.exists (fun t -> t <> TFloat) ts -> one_by_one a
+         | _ -> a)
+      | _ -> a
+    and one_by_one a =
+      let l = a.A.loc in
+      ints := l :: !ints;
+      let v = A.mk (A.Name (Hidden.elt, A.Made)) l in
+      A.mk (A.Comp (`List, [ a_call (own_builtin fs "float") [ v ] l ], [ { A.target = v; iter = a; ifs = [] } ])) l in
+    let found, args', kws' = match found with
+      | Some _ -> found, args', kws'
+      | None ->
+        let args'' = List.mapi (fun i a -> as_floats (List.nth_opt names i) a) args' in
+        let kws'' = List.map (fun (k : A.keyword) -> { k with value = as_floats k.arg k.value }) kws' in
+        match if !ints = [] then None else takes args'' kws'' with
+        | Some _ as found -> List.iter (fun l -> warn_int_as_float l ~hint:"give it [float(x) for x in ...]") !ints; changed := []; found, args'', kws''
+        | None -> found, args', kws' in
     (match found, List.find_opt (fun p -> not (List.mem p made.once)) !changed with
      | Some _, Some p ->
        error loc "%s reads %s more than once, or gives it on: only a list, a tuple or an iterator can be given here yet: make a list of it, list(...)" name p
