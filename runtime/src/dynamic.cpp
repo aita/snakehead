@@ -3081,7 +3081,7 @@ void install_extras(Object* o, Any* slot)
     const Any made = stored(o, box(dict<str, Any>()));
     const Locked hold(o);
     if (slot->is_none())
-        *slot = made;
+        detail::write_field(*slot, made);   // (a reader takes no lock: load_apart)
 }
 
 void raise_frozen(std::string_view name)
