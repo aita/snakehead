@@ -15,4 +15,4 @@ def val():
 
 import reads_called_mid
 
-V = 3
+V: int = 3

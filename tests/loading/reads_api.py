@@ -19,6 +19,6 @@ class Late:
 
 sys.path.insert(0, sys.argv[1])
 importlib.import_module("reads_early")
-X = 1
+X: int = 1
 Y = 2
 print("top", reader(), unseen(), Late().get())
