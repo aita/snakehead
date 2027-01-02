@@ -1181,10 +1181,10 @@ text_in_list reads (dynamic): C_text_in_list_reads: heap (it escapes: stored in 
 text_in_list reads (dynamic): C_text_in_list_reads: heap (it escapes: stored in a literal at line 50)
 text_in_dataclass keeps (dynamic): C_text_in_dataclass_keeps: heap (it escapes: passed to D_text_in_dataclass_keeps(), which keeps it at line 54)
 text_in_dataclass keeps (dynamic): C_text_in_dataclass_keeps: frame
-text_in_dataclass keeps (dynamic): D_text_in_dataclass_keeps: heap (it escapes: passed to a built-in at line 54)
+text_in_dataclass keeps (dynamic): D_text_in_dataclass_keeps: frame
 text_in_dataclass reads (dynamic): C_text_in_dataclass_reads: heap (it escapes: passed to D_text_in_dataclass_reads(), which keeps it at line 54)
 text_in_dataclass reads (dynamic): C_text_in_dataclass_reads: frame
-text_in_dataclass reads (dynamic): D_text_in_dataclass_reads: heap (it escapes: passed to a built-in at line 54)
+text_in_dataclass reads (dynamic): D_text_in_dataclass_reads: frame
 sorted_key keeps (dynamic): N: heap (it escapes: stored in a literal at line 47)
 sorted_key reads (dynamic): N: heap (it escapes: stored in a literal at line 47)
 sorted_less keeps (dynamic): C_sorted_less_keeps: heap (it escapes: stored in a literal at line 50)
@@ -1378,10 +1378,8 @@ yielded_from keeps (dynamic): N: heap (it escapes: passed to g_yielded_from_keep
 yielded_from reads (dynamic): N: heap (it escapes: passed to g_yielded_from_reads, which keeps it at line 49)
 sent keeps (dynamic): N: heap (it escapes: passed to a built-in at line 50)
 sent reads (dynamic): N: heap (it escapes: passed to a built-in at line 50)
-awaited keeps (dynamic): coroutine: heap (it escapes: returned at line 41)
 awaited keeps (dynamic): coroutine: heap (it escapes: returned at line 44)
 awaited keeps (dynamic): N: heap (in a generator)
-awaited reads (dynamic): coroutine: heap (it escapes: returned at line 41)
 awaited reads (dynamic): coroutine: heap (it escapes: returned at line 44)
 awaited reads (dynamic): N: heap (in a generator)
 loop_last_two does (dynamic): N: heap (in a loop, another local holds it too)
