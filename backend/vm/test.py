@@ -3778,10 +3778,11 @@ class Runner:
             r = subprocess.run([self.shvm, str(image)], capture_output=True, env=env, timeout=self.patience, cwd=cwd, stdin=subprocess.DEVNULL)
         except subprocess.TimeoutExpired:
             return -999, "", "", (0, 0, 0, 0)
-        err = r.stderr.decode(errors="replace")
-        m = STATS.search(err)
+        # (the statistics go where the program's errors do: to its output after sys.stderr = sys.stdout)
+        out, err = r.stdout.decode(errors="replace"), r.stderr.decode(errors="replace")
+        m = STATS.search(err) or STATS.search(out)
         # (how long something took, as a program of the corpus says it, is another number each time, or by chance the same twice)
-        return r.returncode, r.stdout.decode(errors="replace"), TOOK.sub("", STATS.sub("", err)), tuple(map(int, m.groups())) if m else (0, 0, 0, 0)
+        return r.returncode, STATS.sub("", out), TOOK.sub("", STATS.sub("", err)), tuple(map(int, m.groups())) if m else (0, 0, 0, 0)
 
 
 def one_program(t: Runner, d: Path, name: str, text: str, *more: str) -> int:
