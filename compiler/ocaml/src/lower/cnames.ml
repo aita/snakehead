@@ -378,8 +378,26 @@ let rec error_value (t : ty) : C.expr option =
 
 (* -- literals --------------------------------------------------------------------- *)
 
+(* MSVC takes a string literal of 16,380 bytes at most (C2026), and 65,535 with the ones beside it (C1091); this is less, for its lines *)
+let longest_literal = 16000
+
+(* A text past that, as unicodedata's tables are: an array of its bytes, of the type that a literal has *)
+let long_string s =
+  let n = String.length s in
+  let b = Buffer.create (4 * n + 120) in
+  Buffer.add_string b (Printf.sprintf "[]() noexcept -> const char (&)[%d] { static constexpr char text[] = {" (n + 1));
+  String.iteri (fun i c ->
+      if i mod 64 = 0 then Buffer.add_char b '\n';
+      Buffer.add_string b (match c with
+          | '\'' -> "'\\''," | '\\' -> "'\\\\',"
+          | c when Char.code c < 0x20 || Char.code c >= 0x7F -> Printf.sprintf "'\\%03o'," (Char.code c)
+          | c -> Printf.sprintf "'%c'," c)) s;
+  Buffer.add_string b "0}; return text; }()";
+  Buffer.contents b
+
 let c_string s =
   let s = Syntax.Own_member.written s in
+  if String.length s > longest_literal then long_string s else
   let b = Buffer.create (String.length s + 2) in
   Buffer.add_char b '"';
   (* a lone surrogate's 3 bytes (ED A0..BF xx, which a str may hold) as octal escapes: raw, they
