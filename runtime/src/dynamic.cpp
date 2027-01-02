@@ -253,6 +253,16 @@ std::string tp_name(const Any& a)
     return std::string(name);
 }
 
+// ... where CPython writes the class's whole name (its %T): with its module, but of builtins and the program's own first one
+std::string full_name(const Any& a)
+{
+    const Descriptor* const d = a.object() == nullptr || a.kind() == Kind::Type ? nullptr : a.type();
+    if (d == nullptr || d->module == nullptr || std::strcmp(d->module, "builtins") == 0)
+        return tp_name(a);
+    const std::string name(type_qual_name(d));
+    return std::strcmp(d->module, "__main__") == 0 ? name : std::string(d->module) + "." + name;
+}
+
 bool known(const Any& a)
 {
     const Kind k = a.kind();
@@ -3438,7 +3448,7 @@ std::int64_t py_hash(const Any& a, const char* as)
     std::int64_t h;
     const char* bad = nullptr;
     if (!hash_of(a, &h, &bad))
-        return type_error(as == nullptr ? std::string("unhashable type: '") + bad + "'" : std::string("cannot use '") + tp_name(a) + "' as a " + as + " (unhashable type: '" + bad + "')"), 0;
+        return type_error(as == nullptr ? std::string("unhashable type: '") + bad + "'" : std::string("cannot use '") + full_name(a) + "' as a " + as + " (unhashable type: '" + bad + "')"), 0;
     return h;
 }
 
@@ -3612,8 +3622,9 @@ bool typed_find(const TypedTable* t, const Any& key, Any* value, const char* as)
     if (raised())
         return false;
     Any k;
-    for (std::int64_t i = 0; i < t->kind->places(t->of); i++) {   // (as many as there are now: an __eq__ may change it)
-        if (!t->kind->entry(t->of, i, &k, value) || py_hash(k, as) != h)
+    Object* const of = t->kind->stable(t->of);
+    for (std::int64_t i = 0; i < t->kind->places(of); i++) {   // (as many as there are now: an __eq__ may change it)
+        if (!t->kind->entry(of, i, &k, value) || py_hash(k, as) != h)
             continue;
         const bool same = item_equal(key, k);
         if (same || raised())
@@ -3627,8 +3638,9 @@ bool typed_key(const TypedTable* t, const Any& key, Any& held, const char* as)
     const std::int64_t h = py_hash(key, as);
     if (raised())
         return false;
-    for (std::int64_t i = 0; i < t->kind->places(t->of); i++) {
-        if (!t->kind->entry(t->of, i, &held, nullptr) || py_hash(held, as) != h)
+    Object* const of = t->kind->stable(t->of);
+    for (std::int64_t i = 0; i < t->kind->places(of); i++) {
+        if (!t->kind->entry(of, i, &held, nullptr) || py_hash(held, as) != h)
             continue;
         const bool same = item_equal(key, held);
         if (same || raised())
@@ -4040,8 +4052,9 @@ list<Any> dict_list(const Any& d, int what)
                                          },
                                          [&](TypedTable* t) {
                                              Any k, v;
-                                             for (std::int64_t i = 0, n = t->kind->places(t->of); i < n; i++)
-                                                 if (t->kind->entry(t->of, i, &k, &v))
+                                             Object* const of = t->kind->stable(t->of);
+                                             for (std::int64_t i = 0, n = t->kind->places(of); i < n; i++)
+                                                 if (t->kind->entry(of, i, &k, &v))
                                                      add(k, v);
                                              return false;
                                          }});
@@ -4240,25 +4253,28 @@ std::int64_t set_size(const Any& a)
 {
     return on_set(a, either{[](SetObj* s) { return set_len(s); }, [](TypedTable* t) { return t->kind->size(t->of); }});
 }
+SetObj* set_of_table(const TypedTable* t, Object* of);
 SetObj* set_read(const Any& a)
 {
-    return on_set(a, either{[](SetObj* s) { return s; },
-                            [](TypedTable* t) {   // (slot for slot: its order is the typed one's)
-                                SetObj* const s = make<SetObj>();
-                                const std::int64_t n = t->kind->places(t->of);
-                                table_reset(s, static_cast<std::uint64_t>(n));
-                                for (std::int64_t i = 0; i < n; i++) {
-                                    std::int64_t h = 0;
-                                    const int state = t->kind->slot(t->of, i, &h);
-                                    Any key;
-                                    if (state == 0 || (state == 1 && !t->kind->entry(t->of, i, &key, nullptr)))
-                                        continue;
-                                    s->table.in_place(static_cast<std::size_t>(i)) = state == 1 ? SetSlot{stored(s, key), h} : SetSlot{Any(), -1};
-                                    s->fill++;
-                                    s->used += state == 1 ? 1 : 0;
-                                }
-                                return s;
-                            }});
+    return on_set(a, either{[](SetObj* s) { return s; }, [](TypedTable* t) { return set_of_table(t, t->kind->stable(t->of)); }});
+}
+// (slot for slot: its order is the typed one's; of: that one's own table, or a copy of it)
+SetObj* set_of_table(const TypedTable* t, Object* of)
+{
+    SetObj* const s = make<SetObj>();
+    const std::int64_t n = t->kind->places(of);
+    table_reset(s, static_cast<std::uint64_t>(n));
+    for (std::int64_t i = 0; i < n; i++) {
+        std::int64_t h = 0;
+        const int state = t->kind->slot(of, i, &h);
+        Any key;
+        if (state == 0 || (state == 1 && !t->kind->entry(of, i, &key, nullptr)))
+            continue;
+        s->table.in_place(static_cast<std::size_t>(i)) = state == 1 ? SetSlot{stored(s, key), h} : SetSlot{Any(), -1};
+        s->fill++;
+        s->used += state == 1 ? 1 : 0;
+    }
+    return s;
 }
 bool set_holds(const Any& a, const Any& key)
 {
@@ -4382,10 +4398,13 @@ list<Any> set_list(SetObj* s)
             if (e.live())
                 out.append(e.key);
     }
-    if (Any key; now != nullptr)
-        for (std::int64_t i = 0, n = now->kind->places(now->of); i < n; i++)
-            if (now->kind->entry(now->of, i, &key, nullptr))
+    if (now != nullptr) {
+        Object* const of = now->kind->stable(now->of);
+        Any key;
+        for (std::int64_t i = 0, n = now->kind->places(of); i < n; i++)
+            if (now->kind->entry(of, i, &key, nullptr))
                 out.append(key);
+    }
     return out;
 }
 
@@ -4394,6 +4413,7 @@ list<Any> set_list(SetObj* s)
 template <class F>
 void set_each(SetObj* s, F fn, std::uint64_t from = 0)
 {
+    Object* of = nullptr;   // (of the typed one, whose places another thread may change)
     for (std::uint64_t i = from;; i++) {
         SetSlot e;
         const TypedTable* now = nullptr;
@@ -4409,9 +4429,11 @@ void set_each(SetObj* s, F fn, std::uint64_t from = 0)
             }
         }
         if (now != nullptr) {   // (it kept the slots)
-            const auto n = static_cast<std::uint64_t>(now->kind->places(now->of));
-            while (i < n && (now->kind->slot(now->of, static_cast<std::int64_t>(i), &e.hash) != 1
-                             || !now->kind->entry(now->of, static_cast<std::int64_t>(i), &e.key, nullptr)))
+            if (of == nullptr)
+                of = now->kind->stable(now->of);
+            const auto n = static_cast<std::uint64_t>(now->kind->places(of));
+            while (i < n && (now->kind->slot(of, static_cast<std::int64_t>(i), &e.hash) != 1
+                             || !now->kind->entry(of, static_cast<std::int64_t>(i), &e.key, nullptr)))
                 i++;
             if (i >= n)
                 return;
@@ -5903,6 +5925,16 @@ void items_into(std::string& out, const list<Any>& given)
     }
 }
 
+// A dict to read an entry at a time: itself, or, where another thread may change it, a copy as it is now (a typed one's table: its kind's stable)
+Any dict_whole(const Any& a)
+{
+    if (const auto own = own_dict(a))
+        if (const Any x = box_adict(own->stable()); !meets_successor(a))
+            return x;
+    if (const auto strs = strs_of(a))
+        return box(strs->stable());
+    return a;
+}
 // a list's, a tuple's or a dict's repr
 void container_into(std::string& out, const Any& a)
 {
@@ -5920,14 +5952,16 @@ void container_into(std::string& out, const Any& a)
             return;
         out += items.size().value() == 1 ? ",)" : ")";
     } else {
-        // (an entry at a time: a __repr__ may add keys, which are shown too, as in CPython)
+        // (an entry at a time: a __repr__ may add keys, which are shown too, as in CPython; not where threads share the dict)
         out += '{';
         bool first = true;
         std::size_t at = 0;
+        const Any whole = dict_whole(a);
+        Object* of = nullptr;
         const auto entry = [&](Any& k, Any& v) {
-            return on_dict(a, either{[&](const ADict& own) {
+            return on_dict(whole, either{[&](const ADict& own) {
                                          std::pair<AnyKey, Any> e{};
-                                         const bool more = own.entry_from(at, e) || (at == 0 && meets_successor(a) && own.entry_from(at, e));
+                                         const bool more = own.entry_from(at, e) || (at == 0 && meets_successor(whole) && own.entry_from(at, e));
                                          k = e.first.a;
                                          v = e.second;
                                          return more;
@@ -5940,8 +5974,10 @@ void container_into(std::string& out, const Any& a)
                                          return more;
                                      },
                                      [&](TypedTable* t) {
-                                         const auto n = static_cast<std::size_t>(t->kind->places(t->of));
-                                         while (at < n && !t->kind->entry(t->of, static_cast<std::int64_t>(at), &k, &v))
+                                         if (of == nullptr)
+                                             of = t->kind->stable(t->of);
+                                         const auto n = static_cast<std::size_t>(t->kind->places(of));
+                                         while (at < n && !t->kind->entry(of, static_cast<std::int64_t>(at), &k, &v))
                                              at++;
                                          return at++ < n;
                                      }});
@@ -7131,6 +7167,22 @@ Any dict_method(const Any& self, std::string_view name, const Any* args, std::si
 }
 
 Any set_method(const Any& self, std::string_view name, const Any* args, std::size_t n);
+// What a method makes of a whole set that other threads may change meanwhile is put in its place if it is then as it was when it
+// was read; else it is made again, and after so many times what the method took out and put in goes out and in one by one, so that
+// nothing that others did is lost
+constexpr int most_rereads = 8;
+// The arguments, which are read once for each time: an iterator as the list of what it gives (false: an exception is pending)
+bool kept_args(const Any* args, std::size_t n, std::vector<Any>& out, const list<Any>& held)
+{
+    for (std::size_t i = 0; i < n; i++) {
+        const Any x = known(args[i]) || is_seq(args[i]) || is_set(args[i]) || is_dict(args[i]) ? args[i] : list_any(values_of(args[i]));
+        if (raised())
+            return false;
+        held.append(x);
+        out.push_back(x);
+    }
+    return true;
+}
 // A method that changes a set that typed code holds
 Any change_typed_set(const Any& self, const TypedTable* t, std::string_view name, const Any* args, std::size_t n)
 {
@@ -7154,9 +7206,37 @@ Any change_typed_set(const Any& self, const TypedTable* t, std::string_view name
     const auto refuse = [&](const Any& x) { return refuse_table(t, std::string(name) + "() with a " + type_name(x) + " of other elements"), Any(); };
     // what the method makes of a set of dynamic code with these slots, which are the typed one's then: the order is CPython's
     const auto by_copy = [&](const Any* xs, std::size_t count) {
-        const Any now = set_any(set_read(self));
-        (void)set_method(now, name, xs, count);
-        return !raised() && (t->kind->change(t->of, '=', now) || raised());
+        if (Object* const of = t->kind->stable(t->of); of == t->of) {   // (no other thread has it)
+            const Any now = set_any(set_of_table(t, of));
+            (void)set_method(now, name, xs, count);
+            return !raised() && (t->kind->change(t->of, '=', now) || raised());
+        }
+        const list<Any> held;
+        std::vector<Any> given;
+        if (!kept_args(xs, count, given, held))
+            return false;
+        for (int reads = 1;; reads++) {
+            Object* const was = t->kind->stable(t->of);
+            SetObj *const before = set_of_table(t, was), *const after = set_of_table(t, was);
+            (void)set_method(set_any(after), name, given.data(), count);
+            bool there = false;
+            if (raised() || !t->kind->replace(t->of, was, set_any(after), &there))
+                return raised();
+            if (there)
+                return true;
+            if (reads < most_rereads)
+                continue;
+            set_each(before, [&](const Any& k, std::int64_t h) {
+                if (!set_has_h(after, k, h) && !raised())
+                    (void)typed_take(t, k, nullptr, "set element");
+            });
+            if (!raised())
+                set_each(after, [&](const Any& k, std::int64_t h) {
+                    if (!set_has_h(before, k, h) && !raised())
+                        put(k);
+                });
+            return true;
+        }
     };
     if (op == '&' && (n != 1 || !is_set(args[0])))   // (unchanged where an argument raises)
         return n == 0 || by_copy(args, n) || raised() ? Any() : refuse(args[0]);
@@ -7180,6 +7260,71 @@ Any change_typed_set(const Any& self, const TypedTable* t, std::string_view name
         }
     }
     return op != 0 ? Any() : (attribute_error(self, name), Any());
+}
+
+// A copy of a set's table, slot for slot; null where typed code took the set
+SetObj* set_as_it_is(const SetObj* s)
+{
+    SetObj* const out = make<SetObj>();
+    const LockedRead hold(s);
+    if (s->gone_to() != nullptr)
+        return nullptr;
+    table_reset(out, s->mask + 1);
+    for (std::uint64_t i = 0; i <= s->mask; i++)
+        if (const SetSlot& e = s->table[static_cast<std::size_t>(i)]; !e.empty())
+            out->table.in_place(static_cast<std::size_t>(i)) = e.live() ? SetSlot{stored(out, e.key), e.hash} : e;
+    out->fill = s->fill;
+    out->used = s->used;
+    return out;
+}
+// (under the lock)
+bool set_is_still(const SetObj* s, const SetObj* was)
+{
+    if (s->mask != was->mask || s->fill != was->fill || s->used != was->used)
+        return false;
+    for (std::uint64_t i = 0; i <= s->mask; i++) {
+        const SetSlot &a = s->table[static_cast<std::size_t>(i)], &b = was->table[static_cast<std::size_t>(i)];
+        if (a.live() != b.live() || a.dummy() != b.dummy() || (a.live() && (a.hash != b.hash || a.key.type() != b.key.type() || !a.key.same_bits(b.key))))
+            return false;
+    }
+    return true;
+}
+// its table becomes the result's (set_swap_bodies)
+void set_swap(SetObj* so, SetObj* r)
+{
+    so->table.swap(r->table);
+    so->fill = r->fill;
+    so->used = r->used;
+    table_moved(so, r->mask);
+    so->mask = r->mask;
+}
+// so.intersection_update(args...) where other threads have the set too; false: typed code took it
+bool intersect_shared(SetObj* so, const Any* args, std::size_t n)
+{
+    for (int reads = 1;; reads++) {
+        SetObj* const was = set_as_it_is(so);
+        if (was == nullptr)
+            return false;
+        SetObj* r = was;
+        for (std::size_t i = 0; i < n; i++) {
+            r = set_intersection(r, args[i]);
+            if (raised())
+                return true;
+        }
+        if (reads < most_rereads) {
+            const Locked hold(so);
+            if (so->gone_to() == nullptr && set_is_still(so, was)) {
+                set_swap(so, r);
+                return true;
+            }
+            continue;
+        }
+        set_each(was, [&](const Any& k, std::int64_t h) {
+            if (!set_has_h(r, k, h) && !raised())
+                (void)set_discard_h(so, k, h);
+        });
+        return true;
+    }
 }
 
 Any set_method(const Any& self, std::string_view name, const Any* args, std::size_t n)
@@ -7252,6 +7397,13 @@ Any set_method(const Any& self, std::string_view name, const Any* args, std::siz
         const Any other = is_set(args[0]) ? args[0] : set_any(set_of(args[0]));
         return raised() ? Any() : set_like(self, set_symmetric_difference(so, other));
     }
+    if (name == "intersection_update" && n != 0 && snakehead::detail::shared_now(so)) {
+        const list<Any> held;
+        std::vector<Any> given;
+        if (!kept_args(args, n, given, held) || intersect_shared(so, given.data(), n))
+            return Any();
+        return change_typed_set(self, typed_of(self), name, given.data(), n);
+    }
     if (name == "intersection_update") {
         SetObj* r = so;
         for (std::size_t i = 0; i < n; i++) {
@@ -7261,12 +7413,8 @@ Any set_method(const Any& self, std::string_view name, const Any* args, std::siz
         }
         if (r == so)
             return Any();
-        if (const Locked hold(so); so->gone_to() == nullptr) {   // its table becomes the result's (set_swap_bodies)
-            so->table.swap(r->table);
-            so->fill = r->fill;
-            so->used = r->used;
-            table_moved(so, r->mask);
-            so->mask = r->mask;
+        if (const Locked hold(so); so->gone_to() == nullptr) {
+            set_swap(so, r);
             return Any();
         }
         return change_typed_set(self, typed_of(self), name, args, n);

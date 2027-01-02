@@ -1220,7 +1220,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
         let parsed = decided_imports st u parsed in
         if not (Stdmods.in_dir u.path) then Stdmods.check_any_size parsed.body;
         let parsed = if not (Stdmods.in_dir u.path) && (is_dynamic st.dialects ~name:u.pyname u.path src parsed)
-          then Syntax.Coroutines.module_ parsed else parsed in
+          then Syntax.Coroutines.module_ ~loaded:(in_loaded u.path) parsed else parsed in
         let ast = Syntax.Suspend.module_ parsed in
         let ast = { A.body = strip_future ast.body } in
         let ast = { A.body = heap_imports ast.body } in

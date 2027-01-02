@@ -1255,8 +1255,8 @@ let set fc d (t : ty) =
     word fc (type_index A.no_loc t);
     word fc 0
   end
-  (* (an Any may well be None) *)
-  else if !verified && kind_of t = KR && (match base_ty t with TOptional _ | TAny -> false | _ -> true) then begin
+  (* (an Any may well be None, and an int | None) *)
+  else if !verified && kind_of t = KR && (match base_ty t with TOptional _ | TAny -> false | TUnion ts -> not (List.mem TNone ts) | _ -> true) then begin
     abc fc "NOTNONE" d 3 0;
     word fc (const_index (KStr "it is used before the module has set it"))
   end

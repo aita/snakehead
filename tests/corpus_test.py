@@ -301,6 +301,8 @@ PROGRAMS += [
     ("givendicts_same", "tests/modules/givendicts/givendicts_same.py", "tests/modules/givendicts/givendicts_same.py", []),
     ("givendicts_sets", "tests/modules/givendicts/givendicts_sets.py", "tests/modules/givendicts/givendicts_sets.py", []),
     ("givendicts_sort", "tests/modules/givendicts/givendicts_sort.py", "tests/modules/givendicts/givendicts_sort.py", []),
+    ("givendicts_whole", "tests/modules/givendicts/givendicts_whole.py", "tests/modules/givendicts/givendicts_whole.py", []),
+    ("givendicts_updates", "tests/modules/givendicts/givendicts_updates.py", "tests/modules/givendicts/givendicts_updates.py", []),
     ("givendicts_raises", "tests/modules/givendicts/givendicts_raises.py", "tests/modules/givendicts/givendicts_raises.py", []),
     ("stdliblists", "tests/modules/stdliblists/stdliblists.py", "tests/modules/stdliblists/stdliblists.py", []),
     ("typesonly", "tests/modules/typesonly/typesonly.py", "tests/modules/typesonly/typesonly.py", []),
@@ -716,7 +718,7 @@ def run(cmd: list[str], env: dict[str, str] | None = None, cwd: Path | None = No
     return subprocess.run(cmd, capture_output=True, text=True, errors="replace", env=env, cwd=cwd)
 
 
-LIMIT = 600   # seconds for one run of a program: past it, it hangs (main: more under --stress, where log_limits takes seven minutes)
+LIMIT = 600   # seconds for one run of a program: past it, it hangs (main: more under --stress, where log_limits takes seven to eleven minutes, and has taken more than twenty on a slow machine)
 
 
 def run_program(cmd: list[str], env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
@@ -1455,7 +1457,7 @@ def main() -> int:
         ap.error("--stress-steps goes with --stress")
     if args.stress:
         global LIMIT
-        LIMIT = 1200
+        LIMIT = 2400
     PY_ENV["PYTHONHASHSEED"] = os.environ["SNAKEHEAD_HASH_SEED"] = args.hash_seed
     programs = [p for p in PROGRAMS if args.only is None or args.only in p[0]]
     if args.programs:

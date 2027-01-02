@@ -245,7 +245,7 @@ can check: like CPython's extension modules, they may do whatever the program ma
   - A program refuses modules by name in its project file: `modules = ["api"]` in `[exports]` and `refuse = ["subprocess", "os"]` in `[load]`. An import of one, or of what is below it, is an
     `ImportError` that says so. Each is refused by its own name alone (`shutil` still opens files), so this keeps a module honest and is no sandbox. `snakehead.ffi`
     is always refused.
-  - Not yet: `gc.collect()` gives 0;
+  - Not yet: `gc.collect()` gives 0; a slice of an object whose class is the program's or the library's (`element[1:]` of `xml.etree`'s), which is a `TypeError`;
     `pickle` of a `datetime.date` where a program compiled to C++ imports `datetime`.
 - **`from M import *`** gives the names that the module itself reads. One that would give a built-in it reads, or a name that it has bound before, another value
   (`from os import *` and `open`) is an `ImportError`. Another module does not find such a name in it.

@@ -3075,6 +3075,8 @@ public:
     {
         (void)take_out(item);
     }
+    // ... and whether it was there
+    bool discarded(const T& item) const { return take_out(item); }
 
     void clear() const
     {
@@ -3092,6 +3094,25 @@ public:
     void become(const set& other) const
     {
         change(other, [](detail::SetTable<T>& mine, const detail::SetTable<T>& now) { mine.become(now); });
+    }
+
+    // ... if this one is still as `was`, a copy of it (stable), slot for slot; false: it is not, and stays as it is
+    bool become(const set& was, const set& other) const
+    {
+        const set from = other.stable();
+        from.o_->table.each([&](const T& item, std::int64_t) { return (void)stored(o_, item), true; });
+        const LockedWrite hold(o_);
+        const auto &mine = o_->table, &then = was.o_->table;
+        if (mine.mask() != then.mask() || mine.used != then.used || mine.fill != then.fill)
+            return false;
+        for (std::size_t i = 0; i < mine.slots.size(); i++) {
+            const auto &a = mine.slots[i], &b = then.slots[i];
+            if (a.live() != b.live() || (a.at == mine.dummy) != (b.at == then.dummy)
+                || (a.live() && (a.hash != b.hash || std::memcmp(static_cast<const void*>(&mine.entries[a.position()].key), static_cast<const void*>(&then.entries[b.position()].key), sizeof(T)) != 0)))
+                return false;
+        }
+        o_->table.become(from.o_->table);
+        return true;
     }
 
     // its items as they lie in it (a set of a thread pool's Futures, whose order says nothing in CPython either)
