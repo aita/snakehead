@@ -235,6 +235,8 @@ check.**
   - A list of `snakehead` code goes to `python` code as it is: it stays a `list[int]` whatever a hint there says, and refuses a str with a `TypeError`.
   - A list that `python` code makes is a `list[int]` where that can be known: 「なるだけリストイントにしてほしい」, by its hint, and a passing one (`f([a, b])`) where all that goes in is proved to be ints. What the program does in `python` mode stays CPython's: where
     another value may go in, the list is a `list[Any]` (so the coordinating session reads it).
+  - **[Decided]** (2027-01-02) **A list written in the call itself is made with the parameter's type**: 「リテラルで渡されたら、list floatになってほしい」. `[1, 2, 3]` for a `list[float]` is `[1.0, 2.0, 3.0]` from the start, for the standard library
+    and for a user's `snakehead` function (so the coordinating session reads it). It is section 6's literal, in a list, and is so today. What counts as written in the call, and where CPython's result differs, are in language-modes-plan.md, 2.1.
   - **[Proposed]**, asked of the owner: the standard library is exempt, and dicts and sets stay as they are. Both, and what each case does now, are in [language-modes-plan.md](language-modes-plan.md), 2.1.
 - **The standard library** is of both kinds: its typed modules are `snakehead`, and 49 of its modules are dynamic code today, 1,359 of their 1,809 functions without a hint (check-cache.md, measured), which
   makes them `python` modules. So a `snakehead` program that uses one of those gets `Any`s from it until its public functions have hints (today the program's own calls type them, which a unit built beforehand
