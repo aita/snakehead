@@ -179,6 +179,7 @@ NAMES: dict[str, str] = {
         "_start_buffer _take _take_into _whole _closed _fd _file _flags _held _holder _left _name _parts _seekable "
         "_size _waiting _waits"
     ),
+    "snakehead_turns.Turns": "_depth _held _holder",
     "socket._Pair": "_check_closed _enter _own_repr _piece _closed _held _holder",
     "socketserver._SocketWriter": "_check_closed _enter _own_repr _piece _closed _held _holder",
     "string.Template": "_match _substitute",

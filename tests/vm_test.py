@@ -781,6 +781,10 @@ def main() -> int:
         image = out / "run" / "bytecode" / (case.stem + ".shbc")
         vm = subprocess.run([str(args.snakehead), "run", str(case), "--build-dir", str(out / "run")],
                             capture_output=True, text=True, cwd=CASES, env=env, timeout=300)
+        # (the mini collector's VM has no threads, and says so)
+        if not have_threads(shvm) and image.is_file() and b"threading.lock_acquire" in image.read_bytes() and "this image has threads" in vm.stderr:
+            print(f"ok   {case.name}: refused, it has threads")
+            continue
         py = subprocess.run([sys.executable, str(case)], capture_output=True, text=True, cwd=CASES, timeout=300,
                             env=dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat")))
         problems = []

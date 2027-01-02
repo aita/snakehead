@@ -321,6 +321,9 @@ let names = [
    ("_all_that_comes _check_closed _end _enter _flush_pending _gave _once _own_repr _pending _put _size_left _start_buffer \
      _take _take_into _whole",
     "_closed _fd _file _flags _held _holder _left _name _parts _seekable _size _waiting _waits"));
+  (("snakehead_turns", "Turns"),
+   ("",
+    "_depth _held _holder"));
   (("socket", "_Pair"),
    ("_check_closed _enter _own_repr _piece",
     "_closed _held _holder"));
