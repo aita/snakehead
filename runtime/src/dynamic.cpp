@@ -11255,8 +11255,17 @@ Any pairs_over(const PairSource& a, const PairSource& b, const PairBounds& bound
     const Any z = zip_of(x, y);
     return raised() ? Any() : z;   // (an iterator)
 }
+// An Any of a typed list (a field's, typed_list_of's) that is a list of Anys by now: that one in its place
+bool to_loosened(Any& a)
+{
+    if (a.type() != &FieldList::descriptor || static_cast<const FieldList*>(a.object_unchecked())->next_word().load(std::memory_order_acquire) == nullptr) [[likely]]
+        return false;
+    a = list_any(own_items(a));
+    return true;
+}
 Loop loop_other(Any v)
 {
+    (void)to_loosened(v);
     Loop l;
     if ((is_own_list(v) && !is_lent(v.object_unchecked())) || is_plain_tuple(v)) {
         l.of_ = Loop::Of::sequence;
@@ -12586,6 +12595,7 @@ static bool plain_pop(const FieldList* f, Any& out)
 }
 Any callmethod_of(const Site& s, Any o, std::initializer_list<Any> args)
 {
+    (void)to_loosened(o);
     if (o.type() == &FieldList::descriptor) {
         const auto* const f = static_cast<const FieldList*>(o.object_unchecked());
         if (args.size() == 1 && s.hash == name_hash("append") && std::string_view(s.name, s.size) == "append" && plain_append_any(f, *args.begin()))
@@ -12799,6 +12809,8 @@ static bool array_at(const Any& a, std::int64_t i, Any& out)
 }
 Any getitem_other(Any a, Any key)
 {
+    if (to_loosened(a)) [[unlikely]]
+        return getitem(a, key);
     if (two_small(key, key)) [[likely]] {
         const std::int64_t i = key.int_value().value();
         if (a.type() == &FieldList::descriptor) {   // (past its end: as the rest)
@@ -12929,6 +12941,8 @@ bool setitem_plain(Any a, Any key, Any v)
 }
 void setitem_other(Any a, Any key, Any v)
 {
+    if (to_loosened(a)) [[unlikely]]
+        return setitem(a, key, v);
     if (a.type() == &DictObject<AnyKey, Any>::descriptor) [[likely]]
         return setitem_rest(a, key, v);
     if (a.type() == &ByteArrayObject::descriptor && two_small(key, v)) [[likely]] {
