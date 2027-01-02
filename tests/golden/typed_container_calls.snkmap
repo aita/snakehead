@@ -1,0 +1,40 @@
+snakehead-sourcemap 1
+file typed_container_calls.cppm typed_container_calls.py
+file typed_container_calls.impl.cpp typed_container_calls.py
+29 7 def ints() -> list[int]:
+33 8 return [1, 2]
+f 30 34 7 ints
+37 11 def shown(xs: list[float]) -> str:
+42 12 return " ".join(f"{x:.1f}" for x in xs)
+f 38 48 11 shown
+51 15 def main() -> None:
+55 16 a = list[int]()
+56 17 a.append(1)
+57 18 b = list[float]([0, 1])
+59 19 c = list[float](ints())
+77 20 c.append(2.5)
+79 21 print(a, shown(b), shown(c))
+84 22 print(list[int](range(3)), list[str]("ab"), list[int]((4, 5)), list[int | None](ints()), list[int](x + 1 for x in ints()))
+99 23 same = ints()
+100 24 other = list[int](same)
+101 25 other.append(3)
+102 26 print(same, other)
+103 27 d = dict[str, float](a=1)
+104 28 e = dict[str, float]({"a": 1, "b": 2})
+106 29 f = dict[int, str]([(1, "a"), (2, "b")])
+116 30 small = {"z": 3}
+118 31 g = dict[str, float](small)
+130 32 g["y"] = 0.5
+132 33 print(f"{d['a']:.1f} {e['b']:.1f} {f} {g['z']:.1f} {g['y']} {small}")
+145 34 s = set[int]([1, 2, 2])
+147 35 t = set[float](ints())
+156 36 t.add(0.5)
+159 37 print(s, len(t), set[int](), frozenset[int]([3]), tuple[int, ...]([1, 2]), shown(list(tuple[float, ...](ints()))))
+176 38 nested = list[list[float]]([[0, 1], [2]])
+178 39 print([shown(x) for x in nested], [len(tuple[float, ...](ints())) for _ in range(2)])
+201 40 h = Ints()
+202 41 h.append(7)
+204 42 print(h, Ints((1, 2)), f"{Prices(a=1)['a']:.1f}")
+f 52 209 15 main
+212 45 main()
+f 213 217 1 <module>

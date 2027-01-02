@@ -1,0 +1,5 @@
+ints: noraise; may allocate: line 8 allocates a list
+shown: noraise; may allocate: line 12 allocates a list
+main: may raise OverflowError, RuntimeError, KeyError; may allocate: line 16 allocates a list
+$init: may raise OverflowError, RuntimeError, KeyError; may allocate: line 45 calls main, which allocates a list (line 16)
+$start: may raise OverflowError, RuntimeError, KeyError; may allocate: line 45 calls $init, which calls main, which allocates a list (line 16)

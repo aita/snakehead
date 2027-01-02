@@ -1,0 +1,124 @@
+snakehead-sourcemap 1
+file int_literals_as_floats.cppm int_literals_as_floats.py
+32 7 class Row:
+78 97 def add(x: float) -> None:
+86 103 read: Callable[[], float] = lambda: largest(near)
+file int_literals_as_floats.impl.cpp int_literals_as_floats.py
+32 8 def __init__(self, cells: list[float]) -> None:
+34 9 self.cells = cells
+38 12 def mean(xs: list[float]) -> float:
+43 13 return sum(xs, 0.0) / len(xs)
+f 39 46 12 mean
+49 16 def largest(xs: Iterable[float]) -> float:
+54 17 return max(xs)
+f 50 56 16 largest
+59 16 def largest(xs: Iterable[float]) -> float:
+64 17 return max(xs)
+f 60 66 16 largest
+69 16 def largest(xs: Iterable[float]) -> float:
+74 17 return max(xs)
+f 70 91 16 largest
+94 20 def corner(grid: list[list[float]]) -> float:
+99 21 return grid[0][0]
+f 95 104 20 corner
+107 24 def first(d: dict[str, float]) -> float:
+112 25 return d["a"]
+f 108 115 24 first
+118 28 def size(xs: list[float] | None) -> int:
+120 29 return 0 if xs is None else len(xs)
+124 32 def lists() -> None:
+128 33 ys = []
+129 34 ys.append(0)
+130 35 ys.append(3)
+132 36 print(f"{mean(ys):.2f}")
+135 37 zs = [0, -1, 2 * 3, 7 // 2]
+138 38 print(f"{mean(zs):.2f} {size(zs)}")
+143 39 zs[0] = 0.5
+144 40 zs.append(1)
+146 41 print([f"{z:.1f}" for z in zs])
+152 42 both = [1, 2]
+153 43 both.extend([0.5])
+154 44 both += [1]
+155 45 both.insert(0, 4)
+157 46 print([f"{z:.1f}" for z in both], f"{largest(both[:]):.1f}")
+f 125 165 32 lists
+168 49 def sums() -> None:
+172 50 total = 0
+174 51 for x in [1.5, 2.5]:
+178 52 total += x
+181 53 again = 0
+182 54 for x in [1.5, 2.5]:
+186 55 again = again + x
+189 56 print(total, again)
+190 57 a, b = 0, [0]
+192 58 a += 1.5
+193 59 b[0] = 0.25
+194 60 print(a, b)
+195 61 c = d = 0
+197 62 c += 0.5
+198 63 print(c, d)
+199 64 i = 0
+200 65 while i < 2:
+201 66 i += 0.75
+203 67 print(i)
+f 169 204 49 sums
+207 70 def others() -> None:
+211 71 d = {"a": 0}
+212 72 d["b"] = 1.5
+213 73 e = {}
+214 74 e["a"] = 7
+216 75 print(f"{first(d):.1f} {first(e):.1f} {d['b']}")
+225 76 s = {1, 2}
+226 77 s.add(2.5)
+228 78 print([f"{x:.1f}" for x in sorted(s)])
+236 79 pairs = [(0, 1)]
+237 80 pairs.append((1.5, 2.5))
+239 81 print([f"{x + y:.1f}" for x, y in pairs])
+246 82 grid = [[0] * 2 for _ in range(2)]
+251 83 grid[1][0] = 1.5
+253 84 print(f"{corner(grid):.1f} {grid[1][0]}")
+257 85 rows = []
+258 86 for k in range(2):
+261 87 row = []
+262 88 for _ in range(k + 1):
+265 89 row.append(0)
+268 90 rows.append(row)
+272 91 print(f"{corner(rows):.1f} {len(rows[1])}")
+f 208 275 70 others
+277 97 def add(x: float) -> None:
+279 99 total += x
+282 103 read: Callable[[], float] = lambda: largest(near)
+f 283 289 103 <lambda>
+292 94 def scopes(flag: bool) -> float:
+299 95 total = 0
+304 97 def add(x: float) -> None:
+306 101 add(1.5)
+307 102 near = [3, 4]
+308 103 read: Callable[[], float] = lambda: largest(near)
+309 104 picked = [5] if flag else [6, 7]
+311 105 return total + read() + mean(picked)
+f 293 315 94 scopes
+318 108 def given() -> list[float]:
+322 109 kept = [0, 1]
+323 110 return kept
+f 319 324 108 given
+327 114 def ints() -> None:
+331 115 n = 0
+332 116 print(n // 2, n, [0, 1], {"a": 0})
+f 328 334 114 ints
+337 124 def bump() -> None:
+339 126 count += 0.5
+343 119 weights = [0, 1]
+351 120 weights.extend([0.5])
+352 121 count = 0
+354 129 lists()
+355 130 sums()
+356 131 others()
+358 132 print(scopes(True), scopes(False), f"{mean(given()):.1f}")
+363 133 ints()
+364 134 bump()
+366 135 print(f"{mean(weights):.1f}", count)
+368 136 cells = [1, 2]
+370 137 print(f"{Row(cells).cells[1]:.1f}")
+f 344 374 1 <module>
+378 119 weights = [0, 1]

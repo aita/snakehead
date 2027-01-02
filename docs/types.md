@@ -997,7 +997,8 @@ that may be None" (`Hir.TMaybe`), in a standard module or in the program; it hol
 ## mypy --strict
 
 Every program Snakehead accepts passes `mypy --strict` (SPEC.md 3.1; `tests/mypy_test.py` checks
-every test program). What strict mypy rejects for implicit `Any`, Snakehead rejects too:
+every test program), but for one that leaves it to a use whether an int literal is a float ([below](#an-int-literal-without-a-hint)): mypy
+takes it as an int at once. What strict mypy rejects for implicit `Any`, Snakehead rejects too:
 
 - unannotated functions and parameters are not rejected: inference fills their hints
   (Inference, below), and what it cannot decide is rejected (`tests/rejects/infer_*.py`,

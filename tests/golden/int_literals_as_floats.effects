@@ -1,0 +1,19 @@
+Row.__init__: noraise; noalloc
+mean: may raise ZeroDivisionError; noalloc
+largest: may raise ValueError; noalloc
+$ov1_largest: may raise ValueError; noalloc
+$ov2_largest: may raise ValueError; may allocate: line 17 allocates a list
+corner: may raise IndexError; noalloc
+first: may raise KeyError; noalloc
+size: noraise; noalloc
+lists: may raise ZeroDivisionError, ValueError; may allocate: line 33 allocates a list
+sums: noraise; may allocate: line 51 allocates a list
+others: may raise KeyError, IndexError; may allocate: line 71 allocates a dict
+scopes: may raise ValueError, ZeroDivisionError; may allocate: line 97 makes a function value, which allocates
+given: noraise; may allocate: line 109 allocates a list
+ints: noraise; may allocate: line 116 allocates a list
+bump: noraise; noalloc
+$init: may raise ZeroDivisionError, ValueError, KeyError, IndexError; may allocate: line 119 allocates a list
+$start: may raise ZeroDivisionError, ValueError, KeyError, IndexError; may allocate: line 119 calls $init, which allocates a list (line 119)
+add (line 97): noraise; noalloc
+lambda (line 103): may raise ValueError; noalloc

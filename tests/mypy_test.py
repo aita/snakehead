@@ -57,8 +57,9 @@ def system_stub() -> str:
 
 
 # hasattr() of a module, whose branch that never runs uses what is not there; a class without hints in a program that has them; a
-# program without hints and without the marker, on purpose (and those named infer_*)
-NOT_MYPYS = {"hasattr_module_branches", "value_classes", "deepcopy_by_name", "with_no_hints"}
+# program without hints and without the marker, on purpose (and those named infer_*); int literals that a later use makes floats, which
+# mypy takes as ints at once (docs/types.md, "An int literal without a hint")
+NOT_MYPYS = {"int_literals_as_floats", "hasattr_module_branches", "value_classes", "deepcopy_by_name", "with_no_hints"}
 
 
 def main() -> int:
