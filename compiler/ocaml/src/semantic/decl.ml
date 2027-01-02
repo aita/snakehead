@@ -112,9 +112,6 @@ let check_default (d : A.expr) =
     error d.loc "a default value must be a constant: literals, names of constants, operators on them, or a tuple of them"
   | _ -> ()
 
-(* What a field made by default_factory takes as its default in a parameter list: a mark the
-   checker replaces at each call by a new value (Check.fill_factories), since a default is
-   otherwise one constant expression shared by every call. *)
 (* Whether the expression being checked is a dataclass field's default (dc_field), for the
    advice of Check's error on a module variable read there. *)
 let in_field_default = ref false
@@ -131,6 +128,9 @@ let at_def_time f =
   Types.scope := None;   (* (no body to hold a part of the value in) *)
   Fun.protect ~finally:(fun () -> in_def_time := saved; Types.scope := scope) f
 
+(* What a field made by default_factory takes as its default in a parameter list: a mark the
+   checker replaces at each call by a new value (Check.fill_factories), since a default is
+   otherwise one constant expression shared by every call. *)
 let factory_default : expr = { e = None_; ty = TNone; loc = A.no_loc }
 
 let is_factory_default (d : expr option) = match d with Some d -> d == factory_default | None -> false
@@ -608,12 +608,12 @@ let declare_aliases menv ~ordered (body : A.stmt list) =
     end in
   List.iter declare body
 
-(* @overload (from typing) *)
 (* the decorators apart: a standard module's @cpp(...), and the others *)
 let split_cpp (ds : A.expr list) =
   let cpp, _ = Stdmods.split_cpp (List.map A.to_syntax ds) in
   (cpp, if cpp = None then ds else List.filter (fun d -> not (Stdmods.is_cpp_decorator (A.to_syntax d))) ds)
 
+(* @overload (from typing) *)
 let is_overload_dec d = Syntax.Overloads.is_overload (A.to_syntax d)
 
 (* What CPython runs when it imports the module, of every definition (reachable or not):
@@ -1015,7 +1015,6 @@ let generic_base menv (cls : cls) loc (b : S.expr) =
    places: it has the members of all of them (protocol_members) *)
 let protocol_bases : (cls * (cls * A.loc) list) list ref = ref []
 
-(* A class's base and decorators (@dataclass, @dataclass(frozen=True, order=True, ...)). *)
 (* The Protocols that a class which is none names among its bases: the file, the place, the class and the Protocol. Lifetime: a load *)
 let named_protocols : (string * A.loc * cls * cls) list ref = ref []
 
@@ -1044,6 +1043,7 @@ let note_made loc (c : cls) =
 let named_protocol menv (b : S.expr) = match b.desc with
   | S.Name n -> Hashtbl.find_opt menv.globals n = Some (GTyping "Protocol")
   | _ -> false
+(* A class's base and decorators (@dataclass, @dataclass(frozen=True, order=True, ...)). *)
 let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
   let structural = match c.bases with
     | [ { desc = S.Name b; _ } ] -> (
@@ -2168,7 +2168,6 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
   text_defaults cls;
   gens
 
-(* What classes may derive from: not from a frozen dataclass, which is a C++ value struct. *)
 (* The members a Protocol has of the Protocols it names, the bases' in their order and then its own; one that two of them
    have, or that it writes again, is of one type *)
 let protocol_members classes =
@@ -2214,6 +2213,7 @@ let protocol_members classes =
         error cls.cloc "%s, a Protocol with Ordered among its bases, has other members too: not supported yet" cls.cname
       | _ -> ()) classes
 
+(* What classes may derive from: not from a frozen dataclass, which is a C++ value struct. *)
 let check_bases classes =
   List.iter (fun (cls, _, _) -> match cls.base with
       (* (dynamic code's NamedTuple is an object, whose subclass's is a tuple too) *)

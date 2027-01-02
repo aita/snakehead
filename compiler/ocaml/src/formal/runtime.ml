@@ -199,8 +199,6 @@ let math_1 ~overflow f x =
   else if Float.is_infinite r && Float.is_finite x then None
   else Some r
 
-(* The float operations by number (Prims.v's [float_op]): 0 //, 1 %, 2 **, 3 round(), 4
-   round(x, n), then math's functions. *)
 (* math.nextafter with steps (CPython's math_nextafter_impl): the steps as a distance in the
    floats' bit patterns, unsigned *)
 let nextafter_steps x y (steps : int64) =
@@ -343,6 +341,8 @@ let m_lgamma x =
       if Float.is_infinite r then None else Some r
     end
 
+(* The float operations by number (Prims.v's [float_op]): 0 //, 1 %, 2 **, 3 round(), 4
+   round(x, n), then math's functions. *)
 let float_op (n : int) (xs : float list) : float option =
   match (n, xs) with
   | 0, [ x; y ] -> Some (fst (float_divmod x y))

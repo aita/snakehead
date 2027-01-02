@@ -98,7 +98,6 @@ let noting f =
 
 type restart = { again : unit -> unit }   (* (a record: a function that gives a function is one of all their parameters where it is translated) *)
 let starting : (unit -> restart) ref = ref (fun () -> { again = ignore })   (* (start, and then start_again: below) *)
-(* A root checked, or put off. *)
 (* The record of the partial type that a local began with, in this run: (the instance, the name) -> its key. What is checked for itself
    (root) has no instance: its names are its own, and go with it ([root]). [top_names]: those of a module's top, by the module *)
 let partial_names : (string * string, string) Hashtbl.t = Hashtbl.create 8
@@ -109,6 +108,7 @@ let with_own_names f =
   drop ();
   Fun.protect ~finally:(fun () -> drop (); List.iter (fun (k, v) -> Hashtbl.replace partial_names k v) theirs) f
 
+(* A root checked, or put off. *)
 let root f =
   let was = !in_root in
   in_root := true;
@@ -493,7 +493,6 @@ let settled_fields key (t : ty) =
         c.fields <- List.map (fun g -> if g == f then { f with fty = now } else g) c.fields;
         waits_on now <> []) !waiting_fields
 
-(* The records, read and written through these so that the reads are tracked. *)
 (* What a record is given: a type with no end, one that holds itself and is larger in each run, stops here *)
 let unending text =
   let depth = ref 0 and deepest = ref 0 in
@@ -501,6 +500,7 @@ let unending text =
   if !deepest > 50 || String.length text > 100_000 then
     if !local then raise Endless
     else (incr Syntax.Check_counts.unsettled; failwith "type inference did not settle")
+(* The records, read and written through these so that the reads are tracked. *)
 let find_guess ?by k = note_read ?by ("r:" ^ k); Hashtbl.find_opt ret_guess k
 let set_guess k v = unending v; Hashtbl.replace writes ("r:" ^ k) (); Hashtbl.replace ret_guess k v
 let find_partial k = note_read ("p:" ^ k); Hashtbl.find_opt partial_res k

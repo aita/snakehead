@@ -812,8 +812,6 @@ let callee_fails_raw = function
 
 let callee_fails c = let r = callee_fails_raw c in Facts.note "fails" (callee_key c) (fun () -> fact_bool r); r
 
-(* A call of a built-in that cannot raise with these arguments: str.expandtabs(n) of a constant n
-   within a C int. *)
 (* Whether the ints of a host call's argument fit 64 bits, by its form, or by [known] of an int in it *)
 let rec fits_host ?(known = fun (_ : expr) -> false) (x : expr) =
   let fits = fits_host ~known in
@@ -838,6 +836,8 @@ let claimed_host (c : callee) (xs : expr list) =
   | Ctor (k, _), xs -> (match ctor_meth k with Some ({ mhost = Some _; _ } as m) -> of_ m xs | _ -> None)
   | _ -> None
 
+(* A call of a built-in that cannot raise with these arguments: str.expandtabs(n) of a constant n
+   within a C int. *)
 let call_cannot_raise (c : callee) (xs : expr list) =
   match (c, xs) with
   | _ when (match claimed_host c xs with Some (m, xs) -> m.mraises = [] && List.for_all (fun x -> fits_host x) xs | None -> false) -> true
@@ -1233,9 +1233,6 @@ let op_raises (e : expr) =
       (if !Syntax.Int_mode.bigint && shows (fun y -> int_in_text y.ty && not (is_int_result y.ty && short_text y)) then [ too_long ] else [])
   | _ -> []
 
-(* What the methods the runtime calls on the objects [x] may hold raise: __str__, __repr__ and
-   __format__ where it makes their text, __eq__ and __hash__ where it compares or hashes them
-   (the same methods Callgraph's edges name, calls_of). *)
 (* What it is made of: a class raised, or what a function or a method raises, each where it is met first *)
 type raised_by = Raised of cls | By_func of func | By_meth of meth
 let same_raised a b = match a, b with
@@ -1257,6 +1254,9 @@ let dunders_raised ?repr names (t : ty) =
           if generates c name && is_recursive_generated c name then add (Raised Exceptions.recursion_error);
           List.iter (function Callgraph.V m -> add (By_meth m) | _ -> ()) (runtime_dunder c n)) names) (classes_for names t);
   List.rev !found
+(* What the methods the runtime calls on the objects [x] may hold raise: __str__, __repr__ and
+   __format__ where it makes their text, __eq__ and __hash__ where it compares or hashes them
+   (the same methods Callgraph's edges name, calls_of). *)
 let dunders_raises ?repr names (x : expr) =
   let by =
     if !kept_answers = [] && (not !Settled.lowering || !Facts.enabled) then dunders_raised ?repr names x.ty

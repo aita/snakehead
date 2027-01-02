@@ -573,9 +573,6 @@ let attr_places : (string * string * string, A.loc) Hashtbl.t = Hashtbl.create 1
 (* ... and the value the body gives it, the attributes before it by the names of their variables *)
 let attr_values : (string * string * string, A.expr) Hashtbl.t = Hashtbl.create 16
 
-(* The class attributes of a module's classes (class C: x = 1): module variables
-   _dyncls_C$_x, assigned after the class, which the VM finds by the object's class and its bases
-   (dynamic.inc, class_attr), so that a subclass's own value is read. *)
 (* The places of the names that a value in a class body reads in the class's own scope: not those in a function, nor in a
    comprehension but in what its first `for` goes over, which see the module's *)
 let rec class_scope (e : A.expr) : A.loc list = match e.desc with
@@ -584,6 +581,9 @@ let rec class_scope (e : A.expr) : A.loc list = match e.desc with
   | A.ListComp (_, gs) | A.SetComp (_, gs) | A.GeneratorExp (_, gs) | A.DictComp (_, _, gs) -> (match gs with g :: _ -> class_scope g.iter | [] -> [])
   | _ -> List.concat_map class_scope (Ast_walk.children e)
 
+(* The class attributes of a module's classes (class C: x = 1): module variables
+   _dyncls_C$_x, assigned after the class, which the VM finds by the object's class and its bases
+   (dynamic.inc, class_attr), so that a subclass's own value is read. *)
 let class_attr_global cls n = Syntax.Made.name Syntax.Made.class_attr [ cls; n ]
 
 (* The kinds stdlib/_enum.py has *)
@@ -634,8 +634,6 @@ let rec is_enum_of kind (c : Hir.cls) =
   | Some b -> (b.cmod = enum_module && b.cname = kind) || is_enum_of kind b
   | None -> false
 
-(* The names Enum has in a module, and the module with its imports of Enum made stdlib/_enum.py's;
-   `import enum` and enum.Enum as well *)
 (* class P(enum.Flag): a class below the Flag that `from enum import Flag` gives, which is typed code's *)
 (* ... and class S(str, Enum), class N(int, Enum): StrEnum's and IntEnum's, whose text is Enum's *)
 let of_flags = [ "Flag"; "IntFlag"; "FlagBoundary"; "STRICT"; "CONFORM"; "EJECT"; "KEEP"; "EnumCheck"; "CONTINUOUS"; "NAMED_FLAGS"; "UNIQUE"; "verify"; "show_flag_values" ]   (* stdlib/_flags.py's *)
@@ -687,6 +685,8 @@ let flags_by_name (body : A.stmt list) =
   let body = if modules = [] then body else List.map (Ctxmgr.map_stmt named) body in
   List.fold_left (fun body k -> Syntax.Implicit_import.add ~m:"enum" ~as_:(hidden k) k body) body !used
 
+(* The names Enum has in a module, and the module with its imports of Enum made stdlib/_enum.py's;
+   `import enum` and enum.Enum as well *)
 let enum_imports (body : A.stmt list) =
   let body = flags_by_name body in
   let names = ref [] and modules = ref [] in
@@ -2898,7 +2898,6 @@ let built_in_values ~std ~known (body : A.stmt list) =
    @ (if !vars then [ import (A.ImportFrom (Some "_dyn_vars", alias "object_dict" (Some vars_name) :: (if !sorts then [ alias "attributes_to_sort" (Some vars_sorted_name) ] else []), 0)) ] else [])
    @ (if !delegates then [ import (A.ImportFrom (Some built_ins_module, [ alias "delegate_" (Some delegate_name) ], 0)) ] else []))
 
-(* [note] is given the tree with the rewrites above made, whose names may still be typed (Anys.trees) *)
 (* The trees that the passes which only tell something read in the last module_: note_stores, and note_module *)
 let told_of : (A.module_ * A.module_) ref = ref (A.{ body = [] }, A.{ body = [] })
 (* What the rewriting of a standard module told, told again: for a load that takes its tree from the one before (Front.take_kept) *)
@@ -2907,6 +2906,7 @@ let tell_again ~path:p (stores, named) =
   note_stores ~std:true stores.A.body;
   note_module named
 
+(* [note] is given the tree with the rewrites above made, whose names may still be typed (Anys.trees) *)
 let module_ ~path:p ?(md = "") ?package ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.module_) : A.module_ =
   path := p;
   asks_vars := (let found = ref false in
@@ -3022,8 +3022,6 @@ let ops =
       "format"; "getattr"; "setattr"; "callmethod"; "call"; "getitem"; "setitem"; "aslist"; "boxlist"; "next"; "iter"; "getslice"; "setslice"; "delitem"; "delslice"; "unpack"; "builtin";
       "iadd"; "isub"; "imul"; "imatmul"; "itruediv"; "ifloordiv"; "imod"; "ipow"; "ilshift"; "irshift"; "iand"; "ior"; "ixor" ]
 
-(* An augmented assignment's operation as a call in the syntax tree, <isub>(x, v), which the
-   checker makes of `x[k] -= v` *)
 (* an Any where an int or a float is expected (Check.overload_by_kind) *)
 let to_int_name = "<int>"
 let to_float_name = "<float>"
@@ -3036,6 +3034,8 @@ let items_name t = Option.map snd (List.find_opt (fun (u, _) -> Hir.equal_ty t u
 let chooses home name = (name = "choice" || name = "choices") && home = "random" && Stdmods.is_std_module home
 
 
+(* An augmented assignment's operation as a call in the syntax tree, <isub>(x, v), which the
+   checker makes of `x[k] -= v` *)
 let inplace_name op = "<i" ^ op ^ ">"
 let inplace_op n =
   if String.length n > 3 && String.starts_with ~prefix:"<i" n then Some (String.sub n 1 (String.length n - 2)) else None

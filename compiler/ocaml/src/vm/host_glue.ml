@@ -183,9 +183,6 @@ let native i (c : call) =
   Buffer.add_string b "}\n";
   Buffer.contents b
 
-(* The glue of [calls] for program [p]: its hosts' headers included, or their C++ modules
-   imported (the runtime then as the module snakehead too: [modules]). [abs] makes a header's
-   path absolute. *)
 (* The program's hosts: their headers (made absolute by [abs]) and their C++ modules. *)
 let host_imports ~(abs : string -> string) (p : program) =
   let headers = List.concat_map (fun (m : module_) ->
@@ -195,6 +192,9 @@ let host_imports ~(abs : string -> string) (p : program) =
   let uniq l = List.fold_left (fun acc x -> if List.mem x acc then acc else acc @ [ x ]) [] l in
   (uniq headers, uniq host_modules)
 
+(* The glue of [calls] for program [p]: its hosts' headers included, or their C++ modules
+   imported (the runtime then as the module snakehead too: [modules]). [abs] makes a header's
+   path absolute. *)
 let text ?(force_modules = false) ?runner ~(abs : string -> string) (p : program) (calls : call list) =
   let headers, host_modules = host_imports ~abs p in
   let modules = force_modules || host_modules <> [] in
@@ -299,7 +299,6 @@ let program_text (image : string) =
   Printf.bprintf b "    *size = %d;\n    return bytes;\n}\n" (String.length image);
   Buffer.contents b
 
-(* A type a driver passes to or gets from a script function through the VM (vm_host.hpp's). *)
 (* A script class a driver names (as the C++ path's pointer to snk::mod::C): in the entry module an opaque
    type, derived from snakehead::Object as the VM's objects are, which the driver holds in a
    Handle and passes back; its fields and methods are the program's, not the driver's. *)
@@ -320,6 +319,7 @@ let rec entry_field_ok (m : module_) (t : ty) =
   | TTuple ts -> List.for_all (function TInt | TFloat | TBool | TStr -> true | _ -> false) ts
   | _ -> false
 
+(* A type a driver passes to or gets from a script function through the VM (vm_host.hpp's). *)
 let entry_type_ok (m : module_) ~result (t : ty) =
   match t with
   | TInt | TFloat | TBool | TStr | TFixed _ -> true
@@ -339,16 +339,16 @@ let entry_from_word (t : ty) w =
     Printf.sprintf "snakehead::vm::host::list_from_word<%s*>(%s)" (match c.chost with Some q -> q | None -> Semantic.Names.cpp c.cname) w
   | t -> from_word t w
 
+(* a class's own __init__, written in the script *)
+let own_init (c : cls) =
+  List.find_opt (fun (x : meth) -> x.mname = "__init__" && x.mhost = None) c.methods
+
 (* The C++ module a driver imports in place of the program's first module (the C++ path's: its
    module name, and its functions under their C++ names, snk::mod::f): each function of plain
    types calls the program's function in the VM (snakehead::vm::call); each generator function is
    a class the driver makes (snakehead::make<snk::mod::g>(args...)) and resumes with next(), as
    the C++ path's generator class (vm_host.hpp's VmGenerator); each class of the module the
    driver names is an opaque type. The others are left out. *)
-(* a class's own __init__, written in the script *)
-let own_init (c : cls) =
-  List.find_opt (fun (x : meth) -> x.mname = "__init__" && x.mhost = None) c.methods
-
 let entry_module ~(abs : string -> string) (p : program) (m : module_) =
   let headers, host_modules = host_imports ~abs p in
   let b = Buffer.create 1024 in

@@ -371,11 +371,11 @@ let upgrading = ref false
 let stmt_left file l = Hashtbl.length left_stmts > 0 && match Hashtbl.find_opt left_stmts (file, at (A.written_there l)) with
     | Some names -> not (!upgrading && List.exists (fun k -> !flow_live k) names)
     | None -> false
-(* (the solver comes first: its hints are there from the first load, and names are added beside them) *)
 (* The parameters whose default no call of the program takes and whose hint it does not fit (`x=0` of an x that every call
    gives a float): by the module's C++ name and the place. They are written without it, so a call that would take it is
    an error where it is checked, and the names go back to Anys *)
 let unused_defaults : (string * Syntax.Ast.loc, unit) Hashtbl.t = Hashtbl.create 16
+(* (the solver comes first: its hints are there from the first load, and names are added beside them) *)
 let flow_first = ref false
 (* (the names that an Any reached beside their hint: without it in the next load, and tried again at the end) *)
 let flow_postponed : key list ref = ref []

@@ -657,7 +657,6 @@ let check_coding src =
                                "source encodings other than UTF-8 are not supported")))
     first
 
-(* The tokens and the comments (the trivia snakehead fmt keeps; the parser never sees them). *)
 (* A source that is not valid UTF-8, in a string, a comment or anywhere else, is an error as in CPython:
    its message names the first byte of the bad sequence and its line. A BOM is skipped. *)
 let check_utf8 src =

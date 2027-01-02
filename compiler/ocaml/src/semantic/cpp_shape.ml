@@ -94,12 +94,6 @@ let rec has_raising_call (e : expr) =
   | Comp (b, _) -> any (Hir.own_exprs b)
   | _ -> any (Hir.children e)
 
-(* Operands evaluated in Python's order (the lowering's Lexpr.seq_k): one whose evaluation could
-   be reordered against another becomes a named temporary. An operand already evaluated into a
-   temporary counts as pure there; here none is, which gives the same answer to whether there
-   are statements before the operands: an operand with statements of its own already makes
-   some, and one without is a temporary only when it is made of literals, which are pure,
-   stable and cannot fail anyway. *)
 (* A u64 (or another width whose values an int may not hold, Hir.past_int) read as an int (Hir.Widen), which a comparison or a print takes as the u64 itself
    (Lexpr.is_u64_read, u64_unread). *)
 let u64_read (x : expr) = match x.e with Widen { ty = TFixed k; _ } -> past_int k | _ -> false
@@ -137,6 +131,12 @@ let acts (callee : callee) =
    | Method { mhost = None; _ } | GenericMethod ({ mhost = None; _ }, _) | Super { mhost = None; _ } -> true
    | _ -> false) && Levels.callee_level callee = Heap
 
+(* Operands evaluated in Python's order (the lowering's Lexpr.seq_k): one whose evaluation could
+   be reordered against another becomes a named temporary. An operand already evaluated into a
+   temporary counts as pure there; here none is, which gives the same answer to whether there
+   are statements before the operands: an operand with statements of its own already makes
+   some, and one without is a temporary only when it is made of literals, which are pure,
+   stable and cannot fail anyway. *)
 let rec seq_needs_pre (xs : expr list) =
   List.exists needs_pre xs
   || begin
@@ -593,11 +593,6 @@ let generator_member_clash (f : func) =
   let gname = Context.func_cname f in
   List.find_opt (fun (v : var) -> v.cname_ = gname || List.mem v.cname_ generator_members) (locals @ pvars)
 
-(* A generator's locals become its struct's fields, where two variables of one C++ name and
-   different types (two `except E as e` of different exception classes) would be two
-   fields named alike. Give the later one a distinct C++ name; its Python name stays the same,
-   so reports and the source map do not change. Locals of one name and type stay one field, as
-   no two of them are bound at once. *)
 (* A type's key for that comparison, without looking into a class (its fields may hold a cycle):
    the name with a class's module, and every type argument. *)
 let rec ty_key = function
@@ -624,6 +619,11 @@ let rec ty_key = function
   | TType t -> "type[" ^ ty_key t ^ "]"
   | t -> ty_name t
 
+(* A generator's locals become its struct's fields, where two variables of one C++ name and
+   different types (two `except E as e` of different exception classes) would be two
+   fields named alike. Give the later one a distinct C++ name; its Python name stays the same,
+   so reports and the source map do not change. Locals of one name and type stay one field, as
+   no two of them are bound at once. *)
 let unique_generator_locals (f : func) =
   if f.generator <> None then begin
     let gname = Context.func_cname f in
@@ -656,9 +656,6 @@ let unique_generator_locals (f : func) =
 
 (* -- the order of a module's definitions ------------------------------------------ *)
 
-(* Generators in an order where one making another comes after it (its struct must be complete
-   there); one making itself (recursion) needs nothing. Error: one of two that make each
-   other. *)
 (* The generators a body makes. *)
 let gens_made_in (body : stmt list) =
   let rec made_in_expr (x : expr) =

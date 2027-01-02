@@ -20,11 +20,6 @@ let eq_other (k : cls) o =
   | Some { msig = { params = [ { pty = TAny; _ } ]; _ }; _ } -> C.Call (C.Id "snakehead::box", [ o ])
   | _ -> o
 
-(* CPython's reflected operand: a == b and a != b call b's method first where b's class
-   is a proper subclass of a's, even one it only inherits (then with the operands swapped).
-   Snakehead asks so at run time (snakehead::reflected_first: one descriptor compare) for
-   objects of a class with subclasses whose __eq__ (or __ne__) is the program's own; elsewhere
-   the left operand's is called, with nothing to ask. *)
 (* Whether the program has a record for a host (modules in [exports], Register_cpp), whose calls take and give Anys *)
 let registers = ref false
 
@@ -32,6 +27,11 @@ let registers = ref false
 let value_boxes (c : cls) =
   c.value && (Semantic.Types.unboxable (TClass c) = None || (!registers && c.tparams = [] && c.targs = [] && not c.cbuiltin && c.chost = None))
 
+(* CPython's reflected operand: a == b and a != b call b's method first where b's class
+   is a proper subclass of a's, even one it only inherits (then with the operands swapped).
+   Snakehead asks so at run time (snakehead::reflected_first: one descriptor compare) for
+   objects of a class with subclasses whose __eq__ (or __ne__) is the program's own; elsewhere
+   the left operand's is called, with nothing to ask. *)
 let reflecting (c : cls) = (not c.value) && c.chost = None && (generic_of c).subclasses <> []
 
 let own_method (c : cls) name = match find_method c name with Some m -> m.mcls.chost = None | None -> false
@@ -52,11 +52,11 @@ let reflects_ne (c : cls) = reflecting c && (own_method c "__ne__" || find_ne_de
 let includes : (string, unit) Hashtbl.t = Hashtbl.create 8
 let need h = Hashtbl.replace includes h ()
 
-(* what taking a tuple of type [t] apart needs, where the module does not name the type: another
-   module's function gave it *)
 (* The machine integer that holds an int the compiler proves a range of: a range() counter, a constant *)
 let raw_int () = need "cstdint"; if Syntax.Int_mode.narrow () then "std::int32_t" else "std::int64_t"
 
+(* what taking a tuple of type [t] apart needs, where the module does not name the type: another
+   module's function gave it *)
 let need_parts (t : ty) = match t with TTuple [ _; _ ] -> need "utility" | TTuple _ -> need "tuple" | _ -> ()
 
 (* whether the module calls fixed_overflow_ (i32(x) and the like) *)

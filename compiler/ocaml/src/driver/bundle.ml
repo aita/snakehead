@@ -76,7 +76,6 @@ let macho_open ~name s =
     set64 (linkedit + 32) (align size 0x4000) in
   (b, length, finish)
 
-(* [image] attached to the shvm file [shvm]: the program's file, and the system it is for *)
 (* The C libraries a shvm is built with (runtime/vm/build.py --native), from its slot *)
 let libraries_at s slot =
   let names = String.sub s (slot + 48) 80 in
@@ -89,6 +88,7 @@ let libraries shvm =
   | [ at ] when at + slot_size <= String.length s -> libraries_at s at
   | _ -> []
 
+(* [image] attached to the shvm file [shvm]: the program's file, and the system it is for *)
 (* [needs]: the C libraries of the image's standard modules *)
 let attach ~shvm ~needs image =
   let s = try In_channel.with_open_bin shvm In_channel.input_all with Sys_error e -> failwith e in

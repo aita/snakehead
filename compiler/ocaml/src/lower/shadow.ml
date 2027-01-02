@@ -379,7 +379,6 @@ let collects = calls_but (fun g -> match reach_of g with Quiet | Room -> true | 
    methods, which have safe points of their own or allocate a bounded amount *)
 let bulk = calls_but (fun g -> match reach_of g with Quiet | Steps -> true | Room | Bulk -> false)
 
-(* Whether the text [s] has the name [x] in it, as a whole word. *)
 (* Code as text without what is in its string literals, where a word is no name (text with a raw one, or a quote as a character, stays) *)
 let unquoted s =
   let n = String.length s in
@@ -397,6 +396,7 @@ let unquoted s =
     Buffer.contents b
   end
 
+(* Whether the text [s] has the name [x] in it, as a whole word. *)
 let mentions x s =
   let s = unquoted s in
   let n = String.length s and m = String.length x in
@@ -1367,12 +1367,6 @@ let unobserved ~(names : (int, string) Hashtbl.t) ~whole ~freed ~(after : mentio
   let ends = { none with used = of_mentions after } in
   fst (block ~leave:none ~brk:ends ~cont:ends ~thrown:None body ends)
 
-(* [params]: the parameters (and `this`) that are references, by C++ name, with their C++
-   types. [allocates]: the function may allocate (or, in a program with threads, may stop:
-   Effects.may_stop_func). [enter]: it counts its depth (its
-   snakehead::activation is depth_, unless [context] names the runtime context otherwise).
-   [always]: names that have a slot whatever the liveness says (a generator's `this`, whose fields
-   its body names without it). *)
 (* SNAKEHEAD_SHADOW_STACK=check: what is said to allocate nothing, tested. Each statement that calls something and
    of which nothing is said to allocate (own_allocates, so no_room, Effects and the facts a built-in is
    registered with) is put between two readings of the count of allocations, which end the program when it moved with no
@@ -1887,6 +1881,12 @@ let hold_still (loose : C.stmt list) (body : C.stmt list) : C.stmt list =
       | _ -> Moves.found := ("beside a call that may collect, in a statement with others in it", "(a value)") :: !Moves.found; [ inside ] in
   if loose = [] then body else go body
 
+(* [params]: the parameters (and `this`) that are references, by C++ name, with their C++
+   types. [allocates]: the function may allocate (or, in a program with threads, may stop:
+   Effects.may_stop_func). [enter]: it counts its depth (its
+   snakehead::activation is depth_, unless [context] names the runtime context otherwise).
+   [always]: names that have a slot whatever the liveness says (a generator's `this`, whose fields
+   its body names without it). *)
 let rec frame ?context ?always ?owned ?by_name ?recursive ~allocates ~enter ~params body =
   let out = frame_ ?context ?always ?owned ?by_name ?recursive ~allocates ~enter ~params body in
   (* (under one that allocates nothing but ints no collection runs: Effects.func_steps, which the stress mode tests, NoStep) *)

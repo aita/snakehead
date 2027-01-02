@@ -1127,8 +1127,6 @@ let range_step (start : expr) step =
   | Comp _
   | Bytes _ | BigInt _ -> Z.of_int64 step
 
-(* The causes `raise X from Y` gave: a dict from the exception (by identity) to its cause, a
-   hidden global the start sets. *)
 (* Tracebacks (e.__traceback__, the traceback module, an __exit__'s third argument): kept only
    by a program that reads them. As the runtime (tb_here, SNK_HERE_), each frame of the program's
    own an exception passes adds its entry, outermost first: a statement's line where it raised or
@@ -1195,6 +1193,8 @@ let count_global env = hglobal env "$hcount"   (* the objects numbered so far *)
 let unseen_global env = hglobal env "$hunseen" (* the objects whose type script code cannot see *)
 let cbexc_global env = hglobal env "$hcbexc"   (* what the script code host code called raised *)
 
+(* The causes `raise X from Y` gave: a dict from the exception (by identity) to its cause, a
+   hidden global the start sets. *)
 let causes_global env =
   global env { (Semantic.Check.new_var "$causes" (TDict (TNone, TNone))) with vglobal = Some "$" }
 (* e.__traceback__ ([e] pure): None where no frame added an entry; a stand-in where not kept *)
@@ -1902,8 +1902,6 @@ and andor_stmts env ctx pre is_and l =
   List.iter (push pre) (go l);
   F.Local t
 
-(* A call with its arguments in parameter order, evaluated in the order given (the defaults
-   left out of it after). *)
 (* replayed: a loop's safe point (SPEC.md 4.6, as the lowering places it: Effects.polls), the
    first statement of its body, a marker; a range loop's outside a generator without a break,
    strip-mined, once per block *)
@@ -1952,6 +1950,8 @@ and ordered env ctx pre (mk : F.expr list -> F.expr) (args : expr list) (order :
 and recv_targs (args : expr list) =
   match[@warning "-4"] args with { ty = TClass c | TOptional (TClass c); _ } :: _ -> c.targs | _ -> []
 
+(* A call with its arguments in parameter order, evaluated in the order given (the defaults
+   left out of it after). *)
 and call env ctx pre (x : expr) callee args order =
   let direct k = let f = fidx env k in ordered env ctx pre (fun xs -> F.Call (F.Func f, xs)) args order (Some f) in
   match callee with
@@ -3617,7 +3617,6 @@ and dc_fields_value env ctx pre (a : expr) : F.expr =
     F.Local r
   | _ -> outside "fields() of this argument"
 
-(* a type value's __name__ or __module__: by the types the program names, else a built-in's *)
 (* The exception classes a type value may name: the built-in ones and the program's, each with
    its text (a type value is its text) and its bases' texts, itself first *)
 and exc_classes env : (cls * string * string list) list =
@@ -3642,6 +3641,7 @@ and exc_subtype env ctx pre (c : F.expr) (b : F.expr) : F.expr =
       F.IfExp (xp (F.PCmp F.Eq0) [ c; str t ], xp F.PContains [ b; F.ListLit (F.TNone, List.map str ups) ], rest))
     (exc_classes env) (F.Neg (F.Bool true))
 
+(* a type value's __name__ or __module__: by the types the program names, else a built-in's *)
 and type_attr env (t : F.expr) ~(name : bool) : F.expr =
   let classes = List.filter_map (fun (c : cls) -> match class_text c with
       | x -> Some (x, if name then c.cname else py_module_of c) | exception Outside _ -> None) env.classes in

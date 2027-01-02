@@ -321,7 +321,6 @@ let told k =
 
 let touch k = Hashtbl.iter (fun id () -> enqueue id) (place k).readers
 
-(* [add k v]: the place holds [v] too. What comes into a place that holds anything has left. *)
 (* The members of a set that is over the cap, each as whichever of its kind *)
 let rec whole_atom a =
   let st = s () in
@@ -404,6 +403,7 @@ let read_by_lib c n =
   let s = s () in
   (s.lib_read_any || Hashtbl.mem s.lib_reads n) && any_lib c || List.exists (fun (x : uses) -> x.reads_any || Hashtbl.mem x.reads n) (libs_of c)
 
+(* A class in the body of the class [b] has a name of the module's top, `B.n` *)
 let nested b n =
   let k = cls_of b in
   let q = k.cdef.cname ^ "." ^ n in
@@ -411,6 +411,7 @@ let nested b n =
   | Some t when Hashtbl.mem t q -> Some (Glob (k.cu.cname, q))
   | _ -> None
 
+(* [add k v]: the place holds [v] too. What comes into a place that holds anything has left. *)
 (* ([quiet]: a container is opened, which puts no value of the program's into it) *)
 let rec add ?(def = false) ?(quiet = false) ?(by_name = false) ?(placed = false) k v =
   (* (at a place of a list that is not told: at any) *)
@@ -523,10 +524,10 @@ and is_only c only = only = "" || (let own = Syntax.Nested.own_name (cls_of c).c
 and asked_by_any () = (s ()).any_reads <> [] || (s ()).only_reads <> []
 and read_so c n = begins_so n (s ()).any_reads || List.exists (fun (only, p) -> begins_with p n && is_only c only) (s ()).only_reads
 
-(* An object of the class [c] may be anything's now: what the program does with such by names that it computes *)
 (* An object of the NamedTuple [c] may be made of anything, in code that is not followed or by a _replace() or _make() that is not seen *)
 and named_open c =
   Option.iter (fun fs -> List.iteri (fun i _ -> add ~quiet:true (Item (own_items c 0, i)) Top) fs) (named_fields c)
+(* An object of the class [c] may be anything's now: what the program does with such by names that it computes *)
 and read_computed c =
   let s = s () in
   if asked_by_any () && not (cls_of c).opaque then begin
@@ -1678,7 +1679,6 @@ and static_binding c n =
     | b :: r -> (match Hashtbl.find_all (cls_of b).methods n with [] -> if nested b n <> None then None else go r | ms -> Some ms) in
   go (cls_of c).mro
 
-(* A class in the body of the class [b] has a name of the module's top, `B.n` *)
 (* What the classes of [c]'s order hold as the attribute [n]: those down to the first whose body binds it *)
 and class_values ~through c n =
   let rec upto = function
@@ -5529,7 +5529,6 @@ let can_go id n =
     | [] -> false in
   unfit_default id n && (go 0 ps || List.exists (fun (p : A.arg) -> p.name = n) a.kwonlyargs)
 
-(* The hint for a set in the module [u]; none where no one type says it *)
 (* Classes with no class above them all: the union of the topmost of them, up to four, each the nearest to its own *)
 let classes_text u cs =
   let tops = List.filter (fun c -> not (List.exists (fun d -> d <> c && List.mem d (cls_of c).mro) cs)) (List.sort_uniq compare cs) in
@@ -5545,6 +5544,7 @@ let unions_kept = Types.numbers_kept && Sys.getenv_opt "SNAKEHEAD_UNIONS" <> Som
 (* (typed code beside dynamic code writes its unions itself: a name of an int and a str is an error there) *)
 let of_dynamic_code (u : unit_in) = Hashtbl.mem Types.marked_mods u.cname || Hashtbl.mem Types.mixed_mods u.cname || Hashtbl.mem Types.dynamic_mods u.cname
 
+(* The hint for a set in the module [u]; none where no one type says it *)
 let rec text ?(bare_none = false) (u : unit_in) depth (v : v) : string option =
   match v with
   | Top -> None
@@ -5891,8 +5891,6 @@ let never_runs s cname loc =
       table in
   Option.value (Hashtbl.find_opt table (cname, loc)) ~default:false
 
-(* Whether the expression at [loc] of the module [cname] gives values of the type [t] alone (Types.proved). [contents]: a list too,
-   where all that any list there ever holds is of its items' type, and none has gone where that is not followed (Types.contents_proved) *)
 (* Whether the field [x] of the class, as the program is solved, holds values of the type alone, what computed names store too: a number, a text and the
    like, an object of a class *)
 let holds_only path name x (t : Hir.ty) =
@@ -5915,6 +5913,8 @@ let holds_only path name x (t : Hir.ty) =
         | _ -> true) s.places true
   | _ -> false
 
+(* Whether the expression at [loc] of the module [cname] gives values of the type [t] alone (Types.proved). [contents]: a list too,
+   where all that any list there ever holds is of its items' type, and none has gone where that is not followed (Types.contents_proved) *)
 let proves ~contents = (fun cname loc t ->
     !solved && (match !full_state with
         | None -> false

@@ -1096,11 +1096,11 @@ let stated ~first ~(params : param list) (b : stmt list) =
   block st b;
   (slots, seq st.out, List.mapi (fun i c -> (first + i, c)) (List.rev st.claims))
 
-(* the functions that change no length, by the calls between them: all, but for those that may, until no more is found
-   (the walk's [closed] checks it) *)
 (* The control: each said to be one, which the walk refuses where one is not *)
 let keep_all = ref false
 
+(* the functions that change no length, by the calls between them: all, but for those that may, until no more is found
+   (the walk's [closed] checks it) *)
 let keepers (bodies : F.rstm array) =
   let keeps = Array.make (Array.length bodies) true in
   let rec go () =

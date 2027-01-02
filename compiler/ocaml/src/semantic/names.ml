@@ -58,9 +58,6 @@ let reserved name =
   let n = String.length name in
   n >= 2 && name.[0] = '_' && (name.[1] = '_' || (name.[1] >= 'A' && name.[1] <= 'Z'))
 
-(* The prefixes of the names the compiler makes (hidden_prefix) and of the escaped Python names
-   (escape_prefix), the only C++ names that begin with "snk_" but the runtime's own (snk_ret_,
-   snk_fn_ and snk_named_ of snakehead/check.hpp's macros, none beginning with these two). *)
 (* What a read of a name that a module does not have calls, in dynamic code (Semantic.Front.absent) *)
 let module_attribute = "module attribute"
 (* ... and to note what isinstance() looks for in a Protocol of dynamic code (Syntax.Dyn_protocols.noted) *)
@@ -73,6 +70,9 @@ let abstract = "abstract class of dynamic code"
 (* ... and that a class is a copy of another, one of several bases of a class (Syntax.Several_bases) *)
 let copied = "copy of a class of dynamic code"
 
+(* The prefixes of the names the compiler makes (hidden_prefix) and of the escaped Python names
+   (escape_prefix), the only C++ names that begin with "snk_" but the runtime's own (snk_ret_,
+   snk_fn_ and snk_named_ of snakehead/check.hpp's macros, none beginning with these two). *)
 let hidden_prefix = "snk_h_"
 let escape_prefix = "snk_u_"
 
@@ -176,17 +176,6 @@ let member_stems =
     "enum_name"; "enum_value"; "enum_index"; "enum_members"; "enum_missing"; "enum_name_index"; "enum_name_or_none";
     "enum_value_members"; "enum_flag_name"; "enum_invert"; "enum_contains"; "enum_bit_count"; "union_text"; "union_repr"; "as_tuple" ]
 
-(* The C++ name of a Python name, one to one. Most names keep their spelling; a
-   keyword takes a trailing underscore (type -> type_); a name with one leading underscore and a
-   capital moves it to the end (_OFFSET -> OFFSET_). The names those forms could meet, and those
-   C++ reserves, are escaped instead (escape: "snk_u_" and the name spelled without "__"): a name
-   with two leading underscores (__pin, __init__), with "__" inside (a__b) or at the end (x__,
-   _x__), of two or more underscores alone (__); a name ending in one underscore whose stem is a
-   keyword a Python name can spell or begins with a capital (type_, OFFSET_); one with a leading
-   underscore and a capital whose stem is a keyword (_NULL) or that ends in an underscore (_X_);
-   a member's name a struct the compiler writes gets (repr_, member_stems); and a name beginning
-   with "snk_", the compiler's own prefix (snk_h_, snk_u_). The result holds no "__" and never
-   begins with an underscore and a capital. *)
 (* An instance of a generic Protocol, `Source[int]` (Types.protocol_instance): Source_int_, where its parts have no underscore and it
    begins with a capital, so that no name of a program has that form (one that ends in an underscore is escaped, below) *)
 let instance name =
@@ -199,6 +188,17 @@ let instance name =
   end
   else Some (escape name)
 
+(* The C++ name of a Python name, one to one. Most names keep their spelling; a
+   keyword takes a trailing underscore (type -> type_); a name with one leading underscore and a
+   capital moves it to the end (_OFFSET -> OFFSET_). The names those forms could meet, and those
+   C++ reserves, are escaped instead (escape: "snk_u_" and the name spelled without "__"): a name
+   with two leading underscores (__pin, __init__), with "__" inside (a__b) or at the end (x__,
+   _x__), of two or more underscores alone (__); a name ending in one underscore whose stem is a
+   keyword a Python name can spell or begins with a capital (type_, OFFSET_); one with a leading
+   underscore and a capital whose stem is a keyword (_NULL) or that ends in an underscore (_X_);
+   a member's name a struct the compiler writes gets (repr_, member_stems); and a name beginning
+   with "snk_", the compiler's own prefix (snk_h_, snk_u_). The result holds no "__" and never
+   begins with an underscore and a capital. *)
 let cpp name =
   (* (a program's own name that would meet the C++ of one with the mark) *)
   if Syntax.Own_member.meets name then escape name else

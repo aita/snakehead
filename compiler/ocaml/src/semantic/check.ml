@@ -52,13 +52,13 @@ let for_combination f =
    compiled for (check_combinations). *)
 let max_combinations = 64
 
+(* The locals that hold what a generator of -> Iterable[T] gave, by id (iterable_only) *)
+let iterable_vars : (int, unit) Hashtbl.t = Hashtbl.create 8
+
 (* In an inference run, where a constrained generic class's __init__ sets each field it declares
    without a hint (`self.x = x * 2`): (class, field, statement). A field whose type names a type
    parameter is then a hint inference writes (`self.x: T = x * 2`), which mypy needs: it infers no
    one type for such a field (SPEC.md 3.1). *)
-(* The locals that hold what a generator of -> Iterable[T] gave, by id (iterable_only) *)
-let iterable_vars : (int, unit) Hashtbl.t = Hashtbl.create 8
-
 let generic_field_sites : (cls * string * A.loc) list ref = ref []
 
 (* what the lowering uses of the checker *)
@@ -66,10 +66,10 @@ let new_var = new_var
 let const_value = const_value
 let ctor_params = ctor_params
 
-(* A comprehension's kind and its element expressions (a dict's key and value). *)
 (* The hidden locals holding the defaults of nested functions computed when their def ran. *)
 let default_locals : (int, unit) Hashtbl.t = Hashtbl.create 8
 
+(* A comprehension's kind and its element expressions (a dict's key and value). *)
 let comp_form (e : A.expr) =
   match e.desc with
   | A.Comp (`List, [ x ], gens) -> Some (`List, [ x ], gens)
@@ -191,8 +191,6 @@ let value_key loc =
 
 (* -- expressions ------------------------------------------------------------------ *)
 
-(* Every value of a fixed-width type reads as an int or a float (it is one in CPython: i32
-   derives from int); check_expr_ keeps it, for assignment targets. *)
 (* The traceback module's surface narrower than CPython's (stdlib/traceback.py, SPEC.md 4.2):
    each part left out is a labelled error rather than a missing name or a type error (its missing
    names: Front.no_name). *)
@@ -538,6 +536,8 @@ and as_callable fs (x : expr) (c : cls) pts r =
 (* an expression that is a statement: a call of it may return nothing *)
 and check_statement fs ?expected (e : A.expr) : expr = Crossing.ask fs (Expr (e, expected)) Crossing.an_expr (fun () -> checked fs ?expected e)
 
+(* Every value of a fixed-width type reads as an int or a float (it is one in CPython: i32
+   derives from int); check_expr_ keeps it, for assignment targets. *)
 and checked fs ?expected (e : A.expr) : expr =
   let outer = !Types.scope in
   Types.scope := Some fs;
@@ -1175,7 +1175,6 @@ and check_display fs ?expected (e : A.expr) : expr =
   | A.Slice _ -> error loc "slices are not supported yet"
   | A.FormattedValue _ -> error loc "unexpected f-string part"
 
-(* A literal. *)
 (* Whether [n] names a class whose call makes a value: a built-in type or one of the program's *)
 and class_as_callable fs n =
   (builtin_name fs n && List.mem n [ "list"; "dict"; "set"; "int"; "float"; "str"; "bool" ])
@@ -1190,6 +1189,7 @@ and default_value loc n : A.expr_desc =
   | "int" -> A.Constant (A.Int "0") | "float" -> A.Constant (A.Float (0.0, "0.0"))
   | "str" -> A.Constant (A.Str "") | _ -> A.Constant (A.Bool false)
 
+(* A literal. *)
 and literal loc (c : A.constant) =
   match c with
   | A.Int s -> (
@@ -1457,7 +1457,6 @@ and check_unary fs loc op (a : A.expr) =
       mk (Arith (A.BitXor, bool_int a, mk (Int (-1L)) TInt loc)) TInt loc
     | t -> error loc "~ on %s is not supported" (ty_name t))
 
-(* b if t else o *)
 (* `a or b` and `a and b` as a value, where [a] is no bool: a if its truth decides, else b, as the
    conditional expression that says so (whose types join as its branches'); an [a] that is more than
    a read is held first *)
@@ -1482,6 +1481,7 @@ and operand_value fs ?expected loc op (a : A.expr) (x : expr) (b : A.expr) =
     mk (Comp ([ held; set ], r)) value.ty loc
   end
 
+(* b if t else o *)
 and check_ifexp fs ?expected loc (t : A.expr) (b : A.expr) (o : A.expr) =
   let t = check_cond fs t in
   (* each branch sees what the condition narrows, as an if statement's do:
@@ -1900,7 +1900,6 @@ and check_subscript_ fs loc (v : expr) (i : A.expr) =
     (match t with TClass c when Dynamic.is_enum_class c && not (Dynamic.is_value_enum c) -> dyn_to loc ~target:t x | _ -> x)
   | _ -> error loc "indexing a %s is not supported yet" (ty_name v.ty)
 
-(* An index: a bool is the int it is, ("no", "yes")[ok] *)
 (* A value in a hidden local of its own, and its name *)
 and held_part fs loc what (at : A.loc) (x : expr) =
   let n = Hidden.part what at in
@@ -1920,6 +1919,7 @@ and equal_key fs loc (d : A.expr) (key : A.expr) k =
   let table = dyn "builtin:dict" TAny loc [ pairs ] in
   mk (IfExp (call_builtin (AnyIs k) TBool loc [ x ], dyn_to loc ~target:k x, dyn_to loc ~target:k (dyn "getitem" TAny loc [ table; x ]))) k loc
 
+(* An index: a bool is the int it is, ("no", "yes")[ok] *)
 and check_index fs (i : A.expr) =
   let x = check_expr fs i in
   if x.ty = TBool then check_expr fs (a_call (own_builtin fs "int") [ i ] i.loc) else x
@@ -2610,8 +2610,6 @@ and check_cond_ fs (e : A.expr) : expr =
     | _ when dyn_boxable [ x ] -> dyn "truth" TBool e.loc [ x ]
     | t -> error e.loc "a %s as a condition is not supported yet" (ty_name t))
 
-(* A function as a value (a snakehead::fn, called with every parameter by position): only one
-   whose parameters a Callable[[...], R] describes. *)
 (* `lambda a0, a1...: <call>`, the call given the parameters as its arguments *)
 and host_lambda_ast loc n (call : A.expr list -> A.expr) =
   let names = List.init n (fun i -> Printf.sprintf "__snakehead_a%d" i) in
@@ -2625,6 +2623,8 @@ and host_value_lambda fs loc pts r call =
   | A.Lambda (args, body) -> check_lambda fs ~expected:(TFunc (pts, r)) loc args body
   | _ -> assert false
 
+(* A function as a value (a snakehead::fn, called with every parameter by position): only one
+   whose parameters a Callable[[...], R] describes. *)
 and plain_params ?(host = false) loc what (ps : param list) =
   (* dynamic code calls a function value by its parameters' names (the image keeps them); a host function's value is a lambda that
      gives it all of them by position, which one with others does not take: such a call, wrong itself, would be one of the value again *)
@@ -4387,7 +4387,6 @@ and identity_class (t : ty) =
    union's value, not one pointer *)
 and has_container_identity (t : ty) = match t with TList _ | TDict _ | TSet _ | TByteArray | TArray _ -> true | _ -> false
 
-(* a < b, a == b, a < b <= c...: values of one comparable type *)
 (* The operands of < <= > >= where they are of a type `T | Any` (Hir.TMaybe): Ts, None raising
    CPython's TypeError (== and != compare None too) *)
 and none_ordered ops (xs : expr list) =
@@ -4405,6 +4404,7 @@ and none_ordered ops (xs : expr list) =
     Array.to_list xs
   end
 
+(* a < b, a == b, a < b <= c...: values of one comparable type *)
 and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
   let one s = [ mk_stmt s loc ] in
   List.iter (fun op -> match op with
@@ -6543,12 +6543,12 @@ and print_to_file fs loc (f : A.expr) (args : A.expr list) (kws : A.keyword list
     mk (Comp (List.rev (last :: !pre), v)) call.ty loc
   end
 
-(* Whether [v] is a module variable: one the module's top assigns too, while the top is checked
-   (it is the module's, Hir.var.vglobal, only after: module_init) *)
 (* A local that no other function and no thread assigns: read twice, it gives the same *)
 and own_local fs (v : var) =
   not (module_var fs v) && not v.boxed && not (Hashtbl.mem fs.cells v.vname) && not (List.mem v.vname fs.nonlocals)
 
+(* Whether [v] is a module variable: one the module's top assigns too, while the top is checked
+   (it is the module's, Hir.var.vglobal, only after: module_init) *)
 and module_var fs (v : var) =
   v.vglobal <> None
   || (match !top_scope with Some t -> t == fs && Hashtbl.fold (fun _ (w : var) found -> found || w == v) t.vars false | None -> false)
@@ -6730,7 +6730,6 @@ and builtin_print fs loc args (kws : A.keyword list) =
     mk (Comp (!pre, v)) TNone loc
   end
 
-(* [float]: where a float is expected, so an int default is converted to one, as an int there is *)
 (* What a generator gives whose result is written Iterable[T], or a local that holds it: what takes an Iterator does not
    take it, though it is one as it runs *)
 and iterable_only (x : expr) =
@@ -6749,6 +6748,7 @@ and as_iterator ty (x : expr) =
    | _ -> ());
   x
 
+(* [float]: where a float is expected, so an int default is converted to one, as an int there is *)
 and builtin_next fs ?(float = false) loc args kws =
   if kws <> [] then error loc "next() takes no keyword arguments";
   let g, d = match args with
@@ -7923,11 +7923,11 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
        | Some _, _ :: _ :: _ -> error t.A.loc "isinstance() of a %s with a class derived from several of its members is not supported yet" (ty_name x.ty)
        | _ -> error t.A.loc "isinstance() with a type that is not a member of %s" (ty_name x.ty))
 
-(* type(x): an object's type from its descriptor (TypeOf); a value's of another type known
-   when compiling, which reads it only if it has no effect. *)
 (* type(x) of the object of a class method *)
 and type_of_object loc (x : expr) = mk (TypeOf x) (TType x.ty) loc
 
+(* type(x): an object's type from its descriptor (TypeOf); a value's of another type known
+   when compiling, which reads it only if it has no effect. *)
 and type_of fs loc (a : A.expr) =
   let x = as_bound (check_any fs a) in
   match x.ty with
@@ -8686,14 +8686,14 @@ and enum_class_value fs (v : expr) =
 
 (* -- struct (Struct_expand) -- *)
 
-(* Whether a call of struct's is typed code's: the module's own functions, which read a format when
-   they run, call one another, and dynamic code calls them *)
 (* the module of stdlib/'s ThreadPoolExecutor, where [c] is it or derives from it *)
 and thread_pool (c : cls) =
   let g = generic_of c in
   if g.cname = "ThreadPoolExecutor" && Hashtbl.find_opt mod_pynames g.cmod = Some pool_module && Stdmods.is_std_module g.cmod then Some g.cmod
   else Option.bind c.base thread_pool
 and struct_module m = Hashtbl.find_opt mod_pynames m = Some "struct" && Stdmods.is_std_module m
+(* Whether a call of struct's is typed code's: the module's own functions, which read a format when
+   they run, call one another, and dynamic code calls them *)
 and struct_typed m = struct_module m && !cur_mod <> m && not (dynamic_now ())
 
 (* What the module [m] assigns its variable [n], where it does once, at its top: the expression
@@ -9055,8 +9055,6 @@ and builtin_exception fs loc (c : cls) args kws =
   call_rt (runtime ~allocates:(Some (Printf.sprintf "allocates a %s" c.cname)) ~level:Heap ~escape:(ArgsStored "stored in the exception's args")
              (CFunc (Printf.sprintf "snakehead::exception_with<snakehead::%s>" c.cname))) (TClass c) loc xs
 
-(* A call of base.attr: a module's function, an Enum's static method, str.format(), a
-   method. *)
 (* The call of a function that may be None, in dynamic code: the arguments are evaluated before None raises *)
 and none_call fs loc (c : expr) args (kws : A.keyword list) =
   let none = Raises "'NoneType' object is not callable" in
@@ -9078,6 +9076,8 @@ and none_call fs loc (c : expr) args (kws : A.keyword list) =
       mk (Comp (List.rev !pre @ [ last ], res)) r.ty loc
   end
 
+(* A call of base.attr: a module's function, an Enum's static method, str.format(), a
+   method. *)
 and call_attribute fs loc (f : A.expr) (base : A.expr) attr args kws =
   (* of a generic class without its type arguments (`Box.of(1)`): from the call's arguments *)
   let generic = match base.desc with
@@ -10334,13 +10334,13 @@ and dunder_truth fs loc (b : expr) (c : cls) =
     t
   | _ -> mk (Compare (A.NotEq, dunder_len fs loc b c, mk (Int 0L) TInt loc)) TBool loc
 
-(* iter(o) and reversed(o): the iterator __iter__ (__reversed__) gives *)
 (* The generator that Iterclass gave the class of [x]; of one whose __next__ has no hint, what it yields is inferred *)
 and iterated_object fs loc (x : expr) =
   match iterate_object x with
   | Some ({ e = Call (Method m, [ _ ], _); _ } as it) when implicit_meth m -> Some { it with ty = instantiate_method fs loc m [] }
   | it -> it
 
+(* iter(o) and reversed(o): the iterator __iter__ (__reversed__) gives *)
 and dunder_iter fs ?(name = "__iter__") loc (b : expr) (c : cls) =
   (* (its class's __next__ may have no hint: Iterclass's generator then has no item type) *)
   (* (in dynamic code such an object is walked as one in an Any is) *)
@@ -10856,8 +10856,6 @@ and objects_function fs (fn : func) (args : A.expr list) =
     | _ -> None)
   | _ -> None
 
-(* A call of a generic function: its type parameters are inferred from the arguments, in
-   order, so that a lambda argument knows its parameter types from earlier arguments. *)
 (* A function of a standard module that typed code has of floats, where CPython's result takes the types of
    its data (statistics.mean([1, 2, 3]) is 2): dynamic code's own (stdlib/_dyn_*.py), so a module with the marker is not typed *)
 and result_by_values fs loc (fn : func) (args : A.expr list) =
@@ -10884,6 +10882,8 @@ and range_parts fs (args : A.expr list) = match args with
      | [ stop ] -> Some ([ int 0; stop; int 1 ] @ rest) | [ start; stop ] -> Some ([ start; stop; int 1 ] @ rest) | [ _; _; _ ] -> Some (parts @ rest) | _ -> None)
   | _ -> None
 
+(* A call of a generic function: its type parameters are inferred from the arguments, in
+   order, so that a lambda argument knows its parameter types from earlier arguments. *)
 and generic_call fs loc (fn : func) (args : A.expr list) kws =
   result_by_values fs loc fn args;
   let whole = Option.bind (Hashtbl.find_opt pctx.module_globals fn.fmod) (fun g -> Hashtbl.find_opt g ("_snk_" ^ fn.name ^ "_of_range")) in
@@ -11772,7 +11772,6 @@ and min_max_kws fs loc which (args : A.expr list) (kws : A.keyword list) =
 
 (* -- closures --------------------------------------------------------------------- *)
 
-(* The parameters of a nested function with defaults, held by local [v] here or outside. *)
 (* Whether the function [n] names has more parameters than [pts], the others with default
    values: it is a value of a Callable of [pts] through a lambda (check_expr). *)
 and with_defaults fs n (pts : ty list) =
@@ -11794,6 +11793,7 @@ and with_defaults_params fs n =
                           && f.generator = None && f.extern = None -> Some f.fsig.params
     | _ -> None)
 
+(* The parameters of a nested function with defaults, held by local [v] here or outside. *)
 and local_func fs (v : var) =
   match List.assoc_opt v.vid fs.local_funcs with
   | Some ps -> Some ps
@@ -11944,7 +11944,6 @@ and dict_lit fs loc ?first kt vt (keys : A.expr list) (vs : A.expr list) =
       [ expect_ty k.loc ~target:kt k'; expect_ty v.loc ~target:vt v' ]) (List.combine keys vs)) in
   call_builtin_ DictLit (TDict (kt, vt)) loc items (List.mapi (fun i _ -> i) items)
 
-(* A call of class [c]'s constructor (an instance of a generic class: in its type arguments). *)
 (* Whether every construction of [c] sets its args through its __init__: a super().__init__(...)
    among the __init__'s top-level statements (before any return), reaching BaseException's or a
    base __init__ that sets them in turn. Then BaseException.__new__'s args are overwritten, and
@@ -11993,12 +11992,6 @@ and exception_arg (x : expr) =
   | Some why -> error x.loc "an exception's args hold Any values: a %s cannot be one yet (%s)" (ty_name x.ty) why
   | None -> to_any x.loc x
 
-(* t(args) of a type object t, a type[C]: the class t holds made with the arguments, as CPython
-   makes it. The program's classes are all known (SPEC.md 3.6, step 2): the arguments evaluated
-   once, in order, then the class compared with C and each class derived from C, and that class's
-   constructor called (each checked as a call of it would be, so a subclass whose __init__ takes
-   other arguments is an error here, where mypy checks C's alone). A class no module the checker
-   has read yet defines is a TypeError at run time. *)
 (* typing.get_type_hints(C) of a class of the program: its annotated names, from its base's down
    (a later class's replacing an earlier's in place, as CPython's dict update does), each to its
    type: a class, an Enum, int, float, str, bool or None as the type object itself; any other
@@ -12281,6 +12274,12 @@ and reflect_find_type fs loc (n : A.expr) (base : A.expr) =
       entries [ none_ ] in
   mk (Comp (pre @ chain, res)) rty loc
 
+(* t(args) of a type object t, a type[C]: the class t holds made with the arguments, as CPython
+   makes it. The program's classes are all known (SPEC.md 3.6, step 2): the arguments evaluated
+   once, in order, then the class compared with C and each class derived from C, and that class's
+   constructor called (each checked as a call of it would be, so a subclass whose __init__ takes
+   other arguments is an error here, where mypy checks C's alone). A class no module the checker
+   has read yet defines is a TypeError at run time. *)
 and type_call fs loc (t : expr) (k : cls) (args : A.expr list) (kws : A.keyword list) =
   if is_protocol k || is_typeddict k || k.tparams <> [] then error loc "calling a type[%s] is not supported" k.cname;
   let hidden name (x : expr) =
@@ -12328,6 +12327,7 @@ and type_call fs loc (t : expr) (k : cls) (args : A.expr list) (kws : A.keyword 
 and is_value_object (c : cls) =
   dynamic_now () && Hashtbl.mem pctx.module_globals "_dyn_values" && List.exists (fun (k : cls) -> k.cmod = "_dyn_values" && k.cname <> "ValueObject") (strict_ancestors c)
 
+(* A call of class [c]'s constructor (an instance of a generic class: in its type arguments). *)
 and construct fs loc (c : cls) args kws =
   if is_protocol c then error loc "%s is a Protocol: it cannot be made" c.cname;
   if c.cbuiltin && subclass c Exceptions.base_exc then builtin_exception fs loc c args kws
@@ -13461,7 +13461,6 @@ and empty_part fs ?expected loc (shape : [ `List | `Set | `Dict ]) : expr option
       | _ -> None)
     | Some _ -> None
 
-(* `name = [[] for _ in xs]`: the hint that says the type of the empties in it, on the name. [before]: Implicit.empties before the value *)
 (* Whether a display has an empty one in it, whose type only what is expected says *)
 and holds_empty (e : A.expr) = empty_container e || (match e.desc with
     | A.List xs | A.Tuple xs | A.Dict (_, xs) -> List.exists holds_empty xs
@@ -13476,6 +13475,7 @@ and note_holder before (value : A.expr) (x : expr) who =
       Hashtbl.replace Implicit.partial_names who (own_place value.loc ^ "#" ^ (List.nth g.tparams (List.length g.tparams - 1)).tname)
     | _ -> ()
 
+(* `name = [[] for _ in xs]`: the hint that says the type of the empties in it, on the name. [before]: Implicit.empties before the value *)
 and hint_empties ?value before (stmt : A.loc) ~target (t : ty) =
   let lambda = match value with Some v -> not (runs_on ()) && W.displays_lambda v | None -> false in
   if !Implicit.active && (!Implicit.empties > before || lambda) && not (Implicit.waits_in t) then
@@ -14362,7 +14362,6 @@ and return_suspend fs (st : A.stmt) (v : A.expr) =
   let pre = check_suspend fs loc v (Some (v.loc, name, None)) in
   pre @ check_stmt fs { st with s = A.Return (Some (A.mk (A.Name (name, A.Made)) v.loc)) }
 
-(* x: T = v, and self.x: T = v in __init__ *)
 (* A script class's new field may not hide a host class's property or method: the script would
    write a field of its own where CPython sets the host's attribute or raises AttributeError. *)
 and no_host_shadow loc (c : cls) f =
@@ -14384,6 +14383,7 @@ and no_host_shadow loc (c : cls) f =
     error loc "%s is a read-only property of %s: a field cannot hide it (CPython: AttributeError: property '%s' of '%s' object has no setter)" f m.mcls.cname f c.cname
   | _ -> ()
 
+(* x: T = v, and self.x: T = v in __init__ *)
 and check_ann_assign fs loc (target : A.expr) (ann : A.hint) (value : A.expr option) =
   let one s = [ mk_stmt s loc ] in
   let ty = ann_ty fs.menv ann in
@@ -14433,7 +14433,6 @@ and check_ann_assign fs loc (target : A.expr) (ann : A.hint) (value : A.expr opt
     one (SetField (mk Self (TClass c) b.loc, c, fld, x)))
   | _ -> error loc "unsupported declaration"
 
-(* x op= v *)
 (* C.x as a target in dynamic code, x a class attribute of C's own body: its module variable. Of a base's CPython
    would give C one of its own *)
 and dyn_class_target fs (t : A.expr) =
@@ -15951,7 +15950,6 @@ and dyn_with fs loc (it : A.withitem) rest body m =
            st (A.Try ([ st (A.Try (bind @ inner, [ handler ], [], [])) ], [], [],
                       [ st (A.If (A.mk (A.UnaryOp (A.Not, left)) at, [ st (A.Expr (meth "__exit__" nones)) ], [])) ])) ])
 
-(* assert: a failed one is an error (AssertionError); the message is made only then *)
 (* -- match statements (PEP 634) ---------------------------------------------------- *)
 
 (* A match with a case for each member of the Enum of dynamic code that its subject's hint names: no value
@@ -16616,6 +16614,7 @@ and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
     out @ [ mk_stmt (ExprStmt (call_rt (runtime ~allocates:nothing ~level:Ordered (CFunc "snakehead::unreachable")) TNone loc [])) loc ]
   else out
 
+(* assert: a failed one is an error (AssertionError); the message is made only then *)
 and check_assert fs loc (test : A.expr) (msg : A.expr option) =
   let one s = [ mk_stmt s loc ] in
   (* a failed assert is an error (AssertionError); the message is made only then *)
@@ -17772,7 +17771,6 @@ and assign_slice fs loc (v : A.expr) lo hi st (value : A.expr) =
     one (ExprStmt (dunder fs loc l c "__setitem__" [ A.mk (A.Slice (lo, hi, st)) loc; value ] ~order:[ 2; 0; 1 ]))
   | t -> error loc "assigning to a slice of a %s is not supported" (ty_name t)
 
-(* d[k] = v, xs[i] = v *)
 (* What `c[k]` is of a [c] that is a `T | None` of dynamic code, in a statement that stores into it, deletes from it or
    changes it: the container held as a T, None raising [text] once the index is evaluated: the statements, and the
    place. None for another target *)
@@ -17792,6 +17790,7 @@ and none_place fs loc (target : A.expr) text =
     end
   | _ -> None
 
+(* d[k] = v, xs[i] = v *)
 and assign_item fs loc (target : A.expr) (value : A.expr) = into_none_place fs loc target value assign_item_
 and into_none_place fs loc (target : A.expr) (value : A.expr) store =
   none_or_plain (fun () -> Option.map (into_place fs loc value store) (none_place fs loc target no_item_assignment))
@@ -19073,10 +19072,6 @@ let check_type_ids () =
 
 (* -- the module's initialisation ---------------------------------------------------- *)
 
-(* What the module's initialisation runs, in source order: its variables' assignments
-   (W.is_module_var; `X: Final = v` is X inferred, `X: Final[T] = v` is X: T, since nothing
-   outside the module's top rebinds a variable) and the markers of its imports of the program's
-   modules (W.import_marker), which run theirs. *)
 (* A top-level def's, or a class's methods', default values that always raise (W.always_raises:
    `def g(x: int = 1 // 0)`): CPython evaluates a default once, when the def runs, so the
    module's initialisation evaluates each such default where the def is, as a statement, and
@@ -19096,6 +19091,10 @@ let def_time_raises (s : A.stmt) =
     | _ -> [] in
   List.map (fun (d : A.expr) -> { A.s = A.Expr d; sloc = d.loc }) raising
 
+(* What the module's initialisation runs, in source order: its variables' assignments
+   (W.is_module_var; `X: Final = v` is X inferred, `X: Final[T] = v` is X: T, since nothing
+   outside the module's top rebinds a variable) and the markers of its imports of the program's
+   modules (W.import_marker), which run theirs. *)
 let init_statements ?(type_checking = false) ~root (body : A.stmt list) =
   List.concat (List.mapi (fun i (s : A.stmt) ->
       if W.marker_module s <> None then [ s ]
@@ -19134,12 +19133,6 @@ let declare_module_vars menv mod_name (stmts : A.stmt list) =
   (* the names the top assigns without an annotation: typed by the initialisation *)
   Hashtbl.iter (fun n () -> if not (Hashtbl.mem menv.globals n) then Hashtbl.replace pending_vars n ()) (W.assigned_names stmts)
 
-(* The module's initialisation, checked as the body of a function of no parameters whose
-   locals are the module variables: the function `$init` (C++ snk_h_init), which the lowering
-   runs once (the first import of the module runs it; the generated main runs the first
-   module's). None when there is nothing to run: no variables and no import of a module
-   with an initialisation. Gives it and the closures in it. The variables become the module's
-   (Hir.var.vglobal), read as such by its functions and by other modules. *)
 (* Where the initialisation's function is: its first statement. *)
 let init_loc (stmts : A.stmt list) = match stmts with s :: _ -> s.sloc | [] -> A.no_loc
 
@@ -19213,6 +19206,12 @@ let module_init_once ?(keep = false) menv mod_name ~(loc : A.loc) (stmts : A.stm
     (Some fn, vars, closures)
   end
 
+(* The module's initialisation, checked as the body of a function of no parameters whose
+   locals are the module variables: the function `$init` (C++ snk_h_init), which the lowering
+   runs once (the first import of the module runs it; the generated main runs the first
+   module's). None when there is nothing to run: no variables and no import of a module
+   with an initialisation. Gives it and the closures in it. The variables become the module's
+   (Hir.var.vglobal), read as such by its functions and by other modules. *)
 (* ... once more where it settles a record that it read (`xs = []` at a module's top), as an instance is (Implicit.root) *)
 let module_init ?keep menv mod_name ~loc stmts =
   let once () = module_init_once ?keep menv mod_name ~loc stmts in
@@ -19230,6 +19229,26 @@ let module_init ?keep menv mod_name ~loc stmts =
         from.again (); attempt () in
     Fun.protect ~finally:(fun () -> Implicit.cur_root := root) attempt
   end
+
+(* Whether a statement of a module's top runs no code of a program's: it gives names, or imports a module of the standard library.
+   No guess about the others: any call, operator or import may come to code that loads a module *)
+let rec runs_nothing (s : stmt) =
+  let basic t = match t with TInt | TFloat | TFixed _ | TBool | TStr | TBytes | TNone -> true | _ -> false in
+  let rec quiet (x : expr) =
+    let parts () = List.for_all quiet (children x) in
+    match x.e with
+    | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Const _ | EnumMember _ | FuncRef _ | GenericRef _ | Closure _ | TypeRef _ -> true
+    | Neg y | Truth y -> basic y.ty && quiet y
+    | Arith (_, a, b) | Compare (_, a, b) -> basic a.ty && basic b.ty && quiet a && quiet b
+    | Not _ | And _ | Or _ | IfExp _ | ListLit _ | TupleLit _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | IsNone _ -> parts ()
+    | Call (Builtin { bk = AnyBox | Dyn "builtin:unbound"; _ }, _, _) -> parts ()
+    | Call (Builtin { bk = DictLit; _ }, xs, _) -> parts () && List.for_all (fun (k, (y : expr)) -> k mod 2 = 1 || basic y.ty) (List.mapi (fun k y -> (k, y)) xs)
+    | Call (Func f, [], _) -> f.name = Names.hidden "init" && f.extern = None && Stdmods.is_std_module f.fmod
+    | _ -> false in
+  match s.s with
+  | Assign (_, x) | ExprStmt x -> quiet x
+  | If (c, a, b) -> quiet c && List.for_all runs_nothing (a @ b)
+  | _ -> false
 
 (* What the module's top uses before CPython would have it, found when compiling (CPython
    raises NameError there). [stmts]: the initialisation's statements, then the main guard's
@@ -19251,26 +19270,6 @@ let module_init ?keep menv mod_name ~loc stmts =
    [cyclic]: the module is in an import cycle, where a read of this module's variable from
    another module's code is checked at run time instead (CPython's AttributeError, PR 4c:
    Front.cycle_guards). *)
-(* Whether a statement of a module's top runs no code of a program's: it gives names, or imports a module of the standard library.
-   No guess about the others: any call, operator or import may come to code that loads a module *)
-let rec runs_nothing (s : stmt) =
-  let basic t = match t with TInt | TFloat | TFixed _ | TBool | TStr | TBytes | TNone -> true | _ -> false in
-  let rec quiet (x : expr) =
-    let parts () = List.for_all quiet (children x) in
-    match x.e with
-    | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Const _ | EnumMember _ | FuncRef _ | GenericRef _ | Closure _ | TypeRef _ -> true
-    | Neg y | Truth y -> basic y.ty && quiet y
-    | Arith (_, a, b) | Compare (_, a, b) -> basic a.ty && basic b.ty && quiet a && quiet b
-    | Not _ | And _ | Or _ | IfExp _ | ListLit _ | TupleLit _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | IsNone _ -> parts ()
-    | Call (Builtin { bk = AnyBox | Dyn "builtin:unbound"; _ }, _, _) -> parts ()
-    | Call (Builtin { bk = DictLit; _ }, xs, _) -> parts () && List.for_all (fun (k, (y : expr)) -> k mod 2 = 1 || basic y.ty) (List.mapi (fun k y -> (k, y)) xs)
-    | Call (Func f, [], _) -> f.name = Names.hidden "init" && f.extern = None && Stdmods.is_std_module f.fmod
-    | _ -> false in
-  match s.s with
-  | Assign (_, x) | ExprStmt x -> quiet x
-  | If (c, a, b) -> quiet c && List.for_all runs_nothing (a @ b)
-  | _ -> false
-
 let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Hashtbl.t) ~(tops : loc list) ~mod_name ?init (stmts : stmt list) (vars : var list) =
   (* the statement of the module's top a statement of the initialisation comes from (one of a
      main block's): the scope its uses are recorded under *)

@@ -49,9 +49,6 @@ let error loc fmt = Printf.ksprintf (fun msg -> raise (Error (loc, !reword (show
    analysed and lowered); empty: the file the command was given. *)
 let file = ref ""
 
-(* How every user error prints: "WHERE: error: MESSAGE", WHERE the file, line and column
-   (file:line:col), the file alone for an error of the whole file (a no_loc one), or "snakehead"
-   for one of no file (a missing toolchain, a bad option). *)
 (* Whether what is said of errors and warnings has colours: --color, or where the standard error is a terminal (Main) *)
 let painted = ref false
 let severity s = if !painted then (if s = "error" then "\027[1;31m" else "\027[1;33m") ^ s ^ ":\027[0m" else s ^ ":"
@@ -60,6 +57,9 @@ let severity s = if !painted then (if s = "error" then "\027[1;31m" else "\027[1
 let silent = ref false
 let notice text = if not !silent then prerr_endline text
 
+(* How every user error prints: "WHERE: error: MESSAGE", WHERE the file, line and column
+   (file:line:col), the file alone for an error of the whole file (a no_loc one), or "snakehead"
+   for one of no file (a missing toolchain, a bad option). *)
 let format ~file (loc : Ast.loc) msg =
   if loc = Ast.no_loc then Printf.sprintf "%s: %s %s" file (severity "error") msg else
   let loc = Ast.written loc in
@@ -206,9 +206,6 @@ let format_warning ~severity:kind (w : warning) =
   Printf.sprintf "%s: %s %s: %s [%s]\n  hint: %s" where (severity kind)
     (kind_of w.wtag).heading w.what (tag_name w.wtag) w.hint
 
-(* The checked program's warnings, printed in the order of their files and places, after the
-   last run of the checker; those of a tag made an error are printed as errors, the last of them
-   raised. [default]: the file of a warning given while no file was set. *)
 (* What a tool shows of a warning, or None to leave it out: the REPL shows only the chunk's, at
    its own lines. *)
 let warning_view : (warning -> warning option) ref = ref (fun w -> Some w)
@@ -300,6 +297,9 @@ let already_said f =
   Fun.protect ~finally:(fun () -> said := false; warnings := warnings_before) f
 
 (* [judged]: the ignores that silence nothing unless a warning says otherwise (unused_ignores) *)
+(* The checked program's warnings, printed in the order of their files and places, after the
+   last run of the checker; those of a tag made an error are printed as errors, the last of them
+   raised. [default]: the file of a warning given while no file was set. *)
 let flush_warnings ?(judged = []) ~default () =
   if !said then warnings := [] else
   let ws = take_warnings ~judged ~default in

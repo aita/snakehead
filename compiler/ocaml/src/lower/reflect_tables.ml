@@ -204,11 +204,11 @@ let rec initvar_default (x : expr) =
   | Widen y | ToUnion (_, y) | WidenUnion y | ToFloat y -> initvar_default y
   | _ -> None
 
-(* [c]'s own members, in declaration order: its fields (a dataclass's redefined ones too, and
-   its InitVars), its ClassVars, its methods. *)
 (* The C++ name of a property's snakehead::PropertyAccess (its getter's: that and get_). *)
 let property_name (c : cls) (m : meth) = Semantic.Names.join (Semantic.Names.cpp c.cname) ("prop_" ^ Syntax.Own_member.written ~with_:"_own" m.mname ^ "_")
 
+(* [c]'s own members, in declaration order: its fields (a dataclass's redefined ones too, and
+   its InitVars), its ClassVars, its methods. *)
 let members (c : cls) =
   let cn = cls_cpp c in
   let unset = maybe_unset c in

@@ -193,7 +193,6 @@ let print_at_once (xs : C.stmt list) =
     | [] -> [] in
   go (named xs)
 
-(* A statement, its operands on its later lines placed on lines of their own (lexpr_k). *)
 (* `raise x` whose exception the try's clause cannot tell from a jump (Semantic.Quiet): the clause's flag *)
 let unseen_flag sx (x : expr) =
   match x.ty with
@@ -201,6 +200,7 @@ let unseen_flag sx (x : expr) =
     Option.bind (Semantic.Quiet.raise_unseen sx.clause x) (fun _ -> sx.miss c)
   | _ -> None
 
+(* A statement, its operands on its later lines placed on lines of their own (lexpr_k). *)
 let rec lstmt fx sx (s : stmt) : C.stmt list =
   let saved = (!stmt_lines, !cur_line) in
   stmt_lines := (s.sloc.line, s.sloc.end_line);

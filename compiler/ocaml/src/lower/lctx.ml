@@ -232,7 +232,6 @@ let rec escapes (body : stmt list) ~in_loop =
       in
       (r || r', b || b', c || c')) (false, false, false) body
 
-(* A loop's break and continue flags, declared before its body. *)
 (* Whether the module being lowered has a test: it then includes snakehead/check.hpp, whose
    macros do not cross a module boundary (in the global module fragment; the header form's header). *)
 let uses_tests = ref false
@@ -249,6 +248,7 @@ let polled fx sx (s : stmt) (body : C.stmt list) =
     { sp with C.src = Some s.id } :: body
   end
 
+(* A loop's break and continue flags, declared before its body. *)
 let loop_flags lp body =
   let flag f = C.s (C.Decl ("bool", f, C.Eq (C.Id "false"))) in
   (match lp.break_flag with Some f -> [ flag f ] | None -> [])

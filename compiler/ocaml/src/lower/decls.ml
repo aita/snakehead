@@ -298,9 +298,6 @@ let rec frame_lambdas ~lib (b : C.stmt list) : C.stmt list =
         | st -> st in
       { x with st }) b
 
-(* A body with tests under its frame: the function's constant for its traceback entries
-   (`static constexpr snakehead::Function fn_{name, snk_file_, line}`, [fn]: the Python name, file and
-   def line; none in a standard module) and SNK_FRAME([ret]) where the body itself tests. *)
 (* Whether the module being lowered has a test (Lctx.uses_tests). *)
 let uses_tests = Lctx.uses_tests
 
@@ -327,6 +324,9 @@ let of_dynamic_code (body : C.stmt list) =
     List.exists ex (Shadow.own_exprs x) || List.exists st (Shadow.sub_stmts x) in
   List.exists st body
 
+(* A body with tests under its frame: the function's constant for its traceback entries
+   (`static constexpr snakehead::Function fn_{name, snk_file_, line}`, [fn]: the Python name, file and
+   def line; none in a standard module) and SNK_FRAME([ret]) where the body itself tests. *)
 (* [enter]: the function counts its depth (Semantic.Effects.counts_func), so it has a frame and
    SNK_ENTER() under it, tests or none; SNK_ENTER_POLL() where [poll], an entry that is a safe
    point (SPEC.md 4.6, Semantic.Effects.polls_at_entry_func). [room]: what its frame may take

@@ -58,11 +58,11 @@ let defines m x =
     Error "its names differ between systems, and those of this one are not known when compiling"
   | Some names -> Ok (List.mem x (String.split_on_char ' ' names))
 
-(* Whether the C++ module [m] (Hir's module names) is a standard module. *)
 (* Library_apart.building and used, which say what they are *)
 let library_alone = ref false
 let library_shared = ref false
 
+(* Whether the C++ module [m] (Hir's module names) is a standard module. *)
 let is_std_module m = match Hashtbl.find_opt Hir.mod_files m with Some f -> in_dir f | None -> false
 
 (* The standard modules that are engines, a loop over a program of their own that everything else
@@ -169,10 +169,10 @@ let abstract_key (c : Hir.cls) m = c.cmod ^ "." ^ c.cname ^ "." ^ m
 let is_abstractmethod (g : Context.global option) =
   match g with Some (Context.GFunc f) -> f.name = "abstractmethod" && is_std_module f.fmod | _ -> false
 
-(* The abstract methods class [c] leaves without an implementation, sorted (CPython's order):
-   those whose nearest definition, from [c] up, is abstract. *)
 (* Whether a class of dynamic code has a class attribute of the name itself, as a decorated method is one (Check) *)
 let has_attribute : (Hir.cls -> string -> bool) ref = ref (fun _ _ -> false)
+(* The abstract methods class [c] leaves without an implementation, sorted (CPython's order):
+   those whose nearest definition, from [c] up, is abstract. *)
 let unimplemented (c : Hir.cls) =
   let rec walk below seen acc (k : Hir.cls) =
     let k = Hir.generic_of k in

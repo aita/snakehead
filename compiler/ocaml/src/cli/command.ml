@@ -199,7 +199,6 @@ let parse_opts (c : Commands.command) args =
 
 let gives o name = List.exists (fun ((g : Syntax.Options.t), _) -> g.name = name) o.given
 
-(* The one FILE of a command that takes one *)
 (* An error of a command, and its exit status. [file]: what an error in a source is of, where no module is known *)
 let guarded ?(explain = false) ~file f =
   try f () with
@@ -218,6 +217,7 @@ let of_bin o name =
     | None -> failwith (Printf.sprintf "--bin %s names a program of a project file, and there is none here or above" name) in
   Semantic.Front.relative_to (Sys.getcwd ()) (Semantic.Project.program project name).bpath
 
+(* The one FILE of a command that takes one *)
 let one_file ~cmd o = match o.files, o.bin with
   | [ f ], None -> f
   | [], Some name -> guarded ~file:"" (fun () -> of_bin o name)

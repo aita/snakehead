@@ -500,8 +500,6 @@ let no_name loc m x =
     error loc "from contextlib import %s is not supported yet: name the class of the objects, with its __enter__ and __exit__" x
   | _ -> error loc "module %s has no name %s" m x
 
-(* Where a module imports one of the program's modules, a marker of it in its place: the
-   module's initialisation (or the function) runs that one's there (W.import_marker). *)
 (* The packages above module [m] that have an __init__.py, outermost first: importing
    a.b.c runs a's, then a.b's, as CPython runs them. A package being loaded is left out: its
    __init__.py is running already (CPython finds it in sys.modules). *)
@@ -512,6 +510,8 @@ let parent_packages st m =
       let p = String.concat "." (List.filteri (fun j _ -> j <= i) parts) in
       if i < n - 1 && find_file st p <> None && not (List.mem p st.stack) then Some p else None) (List.init n Fun.id)
 
+(* Where a module imports one of the program's modules, a marker of it in its place: the
+   module's initialisation (or the function) runs that one's there (W.import_marker). *)
 let marker (s : A.stmt) pyname =
   let l = s.sloc in
   { A.s = A.Expr (A.mk (A.Call (A.mk (A.Name W.import_marker) l, [ A.mk (A.Constant (A.Str (cpp_module_name pyname))) l ], [])) l); sloc = l }
@@ -577,10 +577,6 @@ let top_use (u : unit_) n =
       Hashtbl.replace W.top_uses key ({ W.tu_name = n; tu_line = line; tu_import = import } :: old)
   | _ -> ()
 
-(* The unit [u] needs module [n]: load it (depth first) unless it is loaded; a module still
-   being loaded closes an import cycle, and is given as it is (partly loaded). A package's
-   __init__.py naming itself (`from . import sub`, a submodule) is no cycle: [u] is what it
-   finds. *)
 (* Whether module [m] is still being loaded by a module that [u]'s loading started (a package
    whose __init__.py imports the submodule [u]): not [u] itself. *)
 let still_loading st (u : unit_) m = m <> u.pyname && List.mem m st.stack
@@ -829,6 +825,10 @@ let key_now (u : unit_) =
                    dropped = List.sort compare (Hashtbl.fold (fun (p, at) _ l -> if p = u.path then at :: l else l) Dropped_hints.dropped []); wider = Wider_hints.in_module u.cname;
                    imports = Hashtbl.find_all Anys.type_imports u.path; patched = Syntax.Module_stores.of_module "re" @ Syntax.Module_stores.of_module "warnings" } }
 
+(* The unit [u] needs module [n]: load it (depth first) unless it is loaded; a module still
+   being loaded closes an import cycle, and is given as it is (partly loaded). A package's
+   __init__.py naming itself (`from . import sub`, a submodule) is no cycle: [u] is what it
+   finds. *)
 let rec require st (u : unit_) (n : string) (loc : A.loc) : unit_ =
   let package_self = n = u.pyname && u.package = Some u.pyname in
   if not (List.mem n u.deps) && not package_self then u.deps <- u.deps @ [ n ];
@@ -2243,8 +2243,6 @@ and rewrite_args st u env (a : A.arguments) =
            kwonlyargs = List.map arg a.kwonlyargs; kw_defaults = List.map (Option.map r) a.kw_defaults;
            kwarg = Option.map arg a.kwarg; defaults = List.map r a.defaults }
 
-(* [env]: the scope the statement is in; [fn_env]: the scope a function defined here sees
-   (in a class body, the scope around the class: a method does not see the class's names). *)
 (* A store into another module's name (`m.X = v`, `m.X += 1`, `for m.X in ...`, `del m.X`):
    not supported yet, rejected when compiling. A store into what the name holds (`m.X.f = v`,
    `m.X[i] = v`) is supported. *)
@@ -2273,7 +2271,9 @@ and no_module_store st u (env : env) ?(form = fun n -> n ^ " = ...") (t : A.expr
 
 (* [s] rewritten; of an `if` that a module's hasattr() decides (module_test), the statements that run. The
    other branch stays, and is compiled, where it decides what the rest means: a name of the module's that it
-   makes the function's, a global, a yield. *)
+   makes the function's, a global, a yield.
+   [env]: the scope the statement is in; [fn_env]: the scope a function defined here sees
+   (in a class body, the scope around the class: a method does not see the class's names). *)
 and rewrite_stmts st u (env : env) ~(fn_env : env) (s : A.stmt) : A.stmt list =
   let ordinary () = [ rewrite_stmt st u env ~fn_env s ] in
   match s.s with
@@ -2653,32 +2653,6 @@ type top_read = TRead of A.loc | TSource of A.loc | TImport of int  (** the impo
 (* a function or a method, for its body *)
 type bodied = Of_func of func | Of_meth of meth
 
-(* Which reads need a check, found by running the tops as CPython does, from the first module's
-   top (the import markers, depth first: a module not started runs its top in place, one running
-   or finished does nothing), and from each import inside a function of a module of a cycle (the
-   cycle entered there, its modules not started). At each top-level statement of a module of a
-   cycle, the modules of the cycle are running (at a statement), finished or not started, and:
-   - a read the statement makes itself of a name of a module of the cycle (`from m import x`,
-     `m.x`, at its top, in a def's decorators and defaults, a class's bases, decorators and
-     body; not in annotations, which CPython 3.14 evaluates lazily) is checked unless that
-     module is finished, or running past the statement binding the name (a def, a class, a
-     constant, an import, or an assignment outside compound statements);
-   - while another module of the cycle is not finished, the code the statement runs (the
-     functions and methods it calls or makes values of, every method of the classes whose values
-     it handles, and so on through their bodies, into every module: a function of another
-     module may call back into the cycle, a class's methods with those of its subclasses, and a
-     call of a value may run any function or class the program uses as a value) is reached: a
-     read in it of a name of a module of a cycle is checked unless that module was finished, or
-     past the statement binding it, everywhere code ran while it was still initialising. The
-     module's own names count only there (in code its own top runs, they are the checker's:
-     Check.check_init_order).
-   An import inside that code of a module of a cycle (its top may run there, in an order the
-   simulation does not follow) makes the cycle dynamic: every read of its names in its tops and
-   in the code they reach is checked. A check costs a test where it runs; code the tops do not
-   reach (main() and what it calls, usually) has none.
-
-   `from m import *` of a module still initialising stays a compile-time rejection: CPython binds
-   the names bound so far, which the program's names do not follow. *)
 (* Each such read raises CPython's NameError where it runs: the HIR expression made of it (the
    first, innermost, at its place) in a temporary after an unconditional raise (Guards); a read
    with no expression of its own left (folded, or a class's base, a decorator or a default the
@@ -2768,6 +2742,32 @@ let type_only_guards (checked : (unit_ * module_) list) =
           | Some f -> f.body <- Guards.before_lines (List.rev !top) f.body
           | None -> ()) checked
 
+(* Which reads need a check, found by running the tops as CPython does, from the first module's
+   top (the import markers, depth first: a module not started runs its top in place, one running
+   or finished does nothing), and from each import inside a function of a module of a cycle (the
+   cycle entered there, its modules not started). At each top-level statement of a module of a
+   cycle, the modules of the cycle are running (at a statement), finished or not started, and:
+   - a read the statement makes itself of a name of a module of the cycle (`from m import x`,
+     `m.x`, at its top, in a def's decorators and defaults, a class's bases, decorators and
+     body; not in annotations, which CPython 3.14 evaluates lazily) is checked unless that
+     module is finished, or running past the statement binding the name (a def, a class, a
+     constant, an import, or an assignment outside compound statements);
+   - while another module of the cycle is not finished, the code the statement runs (the
+     functions and methods it calls or makes values of, every method of the classes whose values
+     it handles, and so on through their bodies, into every module: a function of another
+     module may call back into the cycle, a class's methods with those of its subclasses, and a
+     call of a value may run any function or class the program uses as a value) is reached: a
+     read in it of a name of a module of a cycle is checked unless that module was finished, or
+     past the statement binding it, everywhere code ran while it was still initialising. The
+     module's own names count only there (in code its own top runs, they are the checker's:
+     Check.check_init_order).
+   An import inside that code of a module of a cycle (its top may run there, in an order the
+   simulation does not follow) makes the cycle dynamic: every read of its names in its tops and
+   in the code they reach is checked. A check costs a test where it runs; code the tops do not
+   reach (main() and what it calls, usually) has none.
+
+   `from m import *` of a module still initialising stays a compile-time rejection: CPython binds
+   the names bound so far, which the program's names do not follow. *)
 let cycle_guards st (cycles : unit_ list list) (checked : (unit_ * module_) list) =
   let scc = Hashtbl.create 16 in
   List.iter (fun (c : unit_ list) ->
@@ -3585,8 +3585,6 @@ let inner_overridden st =
                 Syntax.Diag.file := file;
                 error loc "%s here is a class that %s, a subclass, has another of: which one an object has is decided when the program runs, which is not supported yet (write %s.%s, or a method that subclasses override)" b y x b
               | _ -> ()) v.defs) st.order) !through_object
-(* The functions of the dynamic modules that nothing in the program can call (Unreached): of a program seen whole,
-   that runs something when it is started *)
 (* Whether all that runs of the program is in it: no host, no modules loaded as it runs, a main that runs *)
 let whole_program ~(project : Project.t) st (root : unit_) reached =
   let loads = List.exists (fun (u : unit_) ->
@@ -3620,6 +3618,8 @@ let simplify find without ~(project : Project.t) st =
 let drop_tables ~project st = simplify Unreached.tables Unreached.without_tables ~project st
 let replace_methods ~project st = simplify Unreached.replaced Unreached.without_replaced ~project st
 
+(* The functions of the dynamic modules that nothing in the program can call (Unreached): of a program seen whole,
+   that runs something when it is started *)
 let unreached_functions ~(project : Project.t) ~looked_for st (root : unit_) reached =
   if not (whole_program ~project st root reached) then Hashtbl.create 1
   else
@@ -3698,13 +3698,13 @@ let judged_ignores (p : program) =
             if i.own && known then Some (file, i) else None)
           (Option.value (Hashtbl.find_opt Syntax.Diag.ignores file) ~default:[])) p.modules
 
-(* The tables of a load that name its classes: the instances of generic Protocols, the Protocols among bases, TypeIs *)
 (* What is known of a variable or a statement by its id: ids start again *)
 let reset_by_id () =
   Hashtbl.reset Context.pctx.stmt_ids; Hashtbl.reset Defassign.covering; Hashtbl.reset Check.default_locals;
   Hashtbl.reset Check.flags; Hashtbl.reset Check.typed_lambdas; Hashtbl.reset Check.first_met; Hashtbl.reset Narrow.shared_vars; Hashtbl.reset Narrow.walrus_ends;
   Hashtbl.reset Narrow.held_reads; Hashtbl.reset Narrow.subjects; Hashtbl.reset Narrow.by_assignment
 
+(* The tables of a load that name its classes: the instances of generic Protocols, the Protocols among bases, TypeIs *)
 let reset_generic_tables () =
   Types.protocol_instances := []; Decl.named_protocols := []; Decl.made_of_named := []; Hashtbl.reset Stdmods.left_out; Hashtbl.reset Types.protocols_ready;
   Narrow.told_by := []; Narrow.told_of := []; Hashtbl.reset Decl.type_is

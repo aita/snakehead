@@ -755,7 +755,6 @@ let host_unchecked : (string, meth) Hashtbl.t = Hashtbl.create 8
    argument, under a hidden name (which a traceback shows as the property's). *)
 let setter_prefix = "$set_"
 
-(* A method's name in a traceback *)
 (* The name of a method behind a bridge (bridges, below): `$own_4_plus_B` for B's plus, the 4 its length *)
 let own_prefix = "$own_"
 
@@ -766,6 +765,7 @@ let shown_own n =
     String.sub n (u + 1) (int_of_string (String.sub n k (u - k)))
   else n
 
+(* A method's name in a traceback *)
 let shown_method (m : meth) =
   if String.starts_with ~prefix:setter_prefix m.mname then
     let k = String.length setter_prefix in String.sub m.mname k (String.length m.mname - k)
@@ -1042,12 +1042,12 @@ let or_none = function
   | TUnion ts -> TUnion (ts @ [ TNone ])
   | t -> if is_reference t then TOptional t else TUnion [ t; TNone ]
 
-(* (a `T | Any` is the type a `T | None` is: mypy takes either for the other, inside a container
-   too, and they are held alike) *)
 (* A number that no class has as its mark yet: the classes that are given it are those of one set, until the next is asked for *)
 let last_mark = ref 0
 let new_mark () = incr last_mark; !last_mark
 
+(* (a `T | Any` is the type a `T | None` is: mypy takes either for the other, inside a container
+   too, and they are held alike) *)
 let rec equal_ty a b =
   match (a, b) with
   | TMaybe x, _ -> equal_ty (or_none x) b

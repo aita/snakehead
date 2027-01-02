@@ -701,8 +701,6 @@ let chr_of loc (x : expr) =
   | TInt -> call_builtin Chr TStr loc [ x ]
   | _ -> error loc "chr() takes an int"
 
-(* i32(x), f32(x), wrap_u8(x) and the like ([n]): a store into a fixed-width type, its range
-   checked (a constant's here, as CPython would raise OverflowError), or a wrap into it. *)
 (* A constant float expression folded (+ - * / of float literals and ints): what double
    arithmetic gives, as in CPython. None for anything else, or a result that is not finite. *)
 let rec const_float (e : expr) : float option =
@@ -731,6 +729,8 @@ let float_bits (x : expr) =
     | Call (Func { fmod = "math"; name = ("floor" | "ceil" | "trunc") as name; _ }, [ { e = ToUnion (_, y); _ } ], _) when y.ty = TFloat -> bits name y
     | _ -> None
 
+(* i32(x), f32(x), wrap_u8(x) and the like ([n]): a store into a fixed-width type, its range
+   checked (a constant's here, as CPython would raise OverflowError), or a wrap into it. *)
 let fixed_cast loc n (x : expr) =
   match (fixed_of_name n, wrap_of_name n) with
   | Some k, _ when fixed_is_float k ->

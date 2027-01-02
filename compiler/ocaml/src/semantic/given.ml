@@ -257,7 +257,6 @@ let of_func (f : func) =
 (* What becomes of a list that a call converts: [seen] whether dynamic code may run meanwhile *)
 let lent ~seen (u : use) = if u.changed then LRefuse else if u.kept || seen then LKeep else LRead
 
-(* ... for each parameter, where the call does not know the function (a method's without its self) *)
 (* Of the program as it was checked, by the parameter's variable: a rewrite of the optimizer (a key's call written
    out) does the same with the list, and says less of it. Lifetime: one program, from [fix] on *)
 let fixed : (int, lent) Hashtbl.t = Hashtbl.create 32
@@ -266,6 +265,7 @@ let known (ps : param list) = List.map (fun (p : param) -> Hashtbl.find_opt fixe
 let of_data home (ps : param list) lents =
   if not (Stdmods.is_std_module home) then lents
   else List.map2 (fun (p : param) l -> if p.pname = "data" && p.pvar.vty = TBytes then LBytes else l) ps lents
+(* What becomes ([lent]) of the list given for each parameter, where the call does not know the function (a method's without its self) *)
 let func_lents (f : func) =
   of_data f.fmod f.fsig.params @@
   if f.extern <> None then List.map (fun _ -> LRefuse) f.fsig.params

@@ -181,15 +181,15 @@ type trees = {
 
 let on_trees : (trees -> unit) option ref = ref None
 
+(* What is built is the register VM's own library (Std_library): its unit of entries, by the root module's name *)
+let vm_library : (string -> string) option ref = ref None
+
 (* [split_members]: the header form moves member functions out of their classes (Split.split
    ~members), and both forms those of the generic classes (~templates); a release build without
    link-time optimisation keeps them inside, so that they are inlined into other modules, unless separate-methods
    (COMPILER.md "Build speed", S2, B4b). An import cycle's modules always move them, since
    another member's class a method uses may be defined after its own. [program]: [file]'s program,
    checked and analysed already (read back from its JSON, Hirjson.Read). *)
-(* What is built is the register VM's own library (Std_library): its unit of entries, by the root module's name *)
-let vm_library : (string -> string) option ref = ref None
-
 let generate ?program ?(loadable = false) ?(project = Semantic.Project.empty) ?(modules = false) ?(header_hosts = false) ?(split_members = true) file : generated =
   let p = match program with
     | Some (p : Hir.program) when List.exists (fun (m : Hir.module_) -> List.mem m.mod_name [ "importlib"; "_snakehead_path" ]) p.modules ->

@@ -15,8 +15,6 @@ open Hir
 let name = "_snakehead_exports"
 let path = "<exports>.py"
 
-(* What a name of an exported module is to a loaded one: 'v' a variable, read each time, 's' one that it may set too; 'f' a function, a class or a
-   constant, read once; 'm' a module, and its name; 'x' what dynamic code cannot take, and why *)
 (* A generic function for dynamic code: the instance whose type parameters are all Any, by the type of function that it is there. None: it is not
    generic; Error: it has none, and why. [other]: as Adapters.hint's *)
 let instance other (f : func) =
@@ -35,6 +33,8 @@ let instance other (f : func) =
       | None, h -> Some (Ok h)
       | exception Adapters.Cannot why -> Some (Error ("it is generic, and " ^ why))
 
+(* What a name of an exported module is to a loaded one: 'v' a variable, read each time, 's' one that it may set too; 'f' a function, a class or a
+   constant, read once; 'm' a module, and its name; 'x' what dynamic code cannot take, and why *)
 let kind (t : Front.export_target) =
   match t with
   | Module m -> ('m', m)

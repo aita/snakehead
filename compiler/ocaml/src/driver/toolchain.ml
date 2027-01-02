@@ -447,10 +447,6 @@ let msvc ~build_dir ?(profile = Dev) ?(checks = false) ~debug () =
 
 (* -- compiling and linking -------------------------------------------------------- *)
 
-(* Compile one translation unit. [interface]: a module interface unit, whose
-   BMI goes to [bmi]. *)
-(* SNAKEHEAD_CLANG_FLAGS: more clang flags for compiling and linking, for testing (the escape
-   analysis's AddressSanitizer run: SNAKEHEAD_CLANG_FLAGS="-fsanitize=address"). *)
 (* [vm_flags]: what every unit of a program that holds the register VM is compiled with, its runtime too (Build) *)
 let vm_flags : string list ref = ref []
 
@@ -467,6 +463,8 @@ let debug_info t =
     | Emscripten _ when t.debug_lines = Some true -> [ "-gline-tables-only" ]
     | _ -> [ "-g" ]
 
+(* SNAKEHEAD_CLANG_FLAGS: more clang flags for compiling and linking, for testing (the escape
+   analysis's AddressSanitizer run: SNAKEHEAD_CLANG_FLAGS="-fsanitize=address"). *)
 let extra_clang_flags () =
   !vm_flags @
   match Sys.getenv_opt "SNAKEHEAD_CLANG_FLAGS" with
@@ -497,10 +495,6 @@ let bmi_file t ~bmi src =
    compile; Emscripten keeps one too. *)
 let two_phase t ~interface ~modules = interface && modules && (match t.kind with Clang _ -> true | Gcc _ | Msvc _ | Emscripten _ -> false)
 
-(* Compile one translation unit: the steps to run, one after another. [interface]: a module
-   interface unit, whose BMI goes to [bmi]. [modules]: false in the header form (snakehead build
-   cxx-modules = false), which reads no BMI and defines SNAKEHEAD_NO_MODULES, so that a hand-written main
-   can include the generated headers instead of importing the modules. *)
 (* hash-seed in [build]: the seed of the hashes of strs and bytes, which a program else draws or reads from the
    environment (docs/design/core-tables.md) *)
 let hash_seed : int option ref = ref None
@@ -529,6 +523,10 @@ let msvc_debug t ~modules obj =
    has a unit compiled with the header is linked with it *)
 let pch_object t pch = match t.kind with Msvc _ -> Some (pch ^ ".obj") | Clang _ | Gcc _ | Emscripten _ -> None
 
+(* Compile one translation unit: the steps to run, one after another. [interface]: a module
+   interface unit, whose BMI goes to [bmi]. [modules]: false in the header form (snakehead build
+   cxx-modules = false), which reads no BMI and defines SNAKEHEAD_NO_MODULES, so that a hand-written main
+   can include the generated headers instead of importing the modules. *)
 let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~bmi ?bmi_dirs ?(interface = false) ?(modules = true)
     ?(generated = false) ?(engine = false) ?(cflags = []) ?pch src obj =
   (* the generated C++ (not the runtime's, not a host's): no warning of a comparison the Python
@@ -785,12 +783,6 @@ let stack_link_flags t =
     | Gcc _ -> [ Printf.sprintf "-Wl,--stack,%d" stack_reserve ]
     | Emscripten _ -> []
 
-(* [libraries]: the project's (libraries in [host] of snakehead.toml), after the objects: files, or names for the
-   linker (a name of a system library is passed as written: -lm, ws2_32.lib). *)
-(* The link of the [lld] found (-fuse-ld=lld), or a one-line note and the platform's linker. With
-   ThinLTO the code is generated in the link: it gets the optimisation level and, with debug
-   information, no_tail_merge, given to lld itself (clang's driver does not pass -mllvm on to
-   lld-link). *)
 (* The symbols an ar archive at [path] defines, from its symbol table (the System V / GNU form
    of ELF archives: a first member "/" or "/SYM64/", a count, the members' offsets and the names);
    none for any other file. *)
@@ -860,6 +852,12 @@ let static_cxx_flags t =
    alone. ELF only: Windows' /alternatename pulls the member from a .lib already. *)
 type output = Program | Exporting | Library of string  (** a program; one whose names a library that it opens finds; a library, and the file of its version script *)
 
+(* [libraries]: the project's (libraries in [host] of snakehead.toml), after the objects: files, or names for the
+   linker (a name of a system library is passed as written: -lm, ws2_32.lib). *)
+(* The link of the [lld] found (-fuse-ld=lld), or a one-line note and the platform's linker. With
+   ThinLTO the code is generated in the link: it gets the optimisation level and, with debug
+   information, no_tail_merge, given to lld itself (clang's driver does not pass -mllvm on to
+   lld-link). *)
 let link_command ?(note = false) ?cache ?(as_needed = []) ?(output = Program) t ~libraries ~undefined objs exe =
   let debug = if t.debug then [ "-g" ] else [] in
   match t.kind with

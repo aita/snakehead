@@ -602,10 +602,10 @@ let cpython_diffs (p : program) =
 (* The program the analyses began on last: of one they reject, all a test has of it. *)
 let given : program option ref = ref None
 
-(* [trial]: a program whose set of Anys is still being looked for (Anys.trial): what may add to it *)
 (* What an error or a warning of the effects may rest on: a proof that was left out *)
 exception Unproven
 
+(* [trial]: a program whose set of Anys is still being looked for (Anys.trial): what may add to it *)
 let analyse_once ~trial ~again ~rewritten (p : program) =
   Runtime_calls.keeping_classes @@ fun () ->
   given := Some p;

@@ -332,8 +332,6 @@ let has_annotation name j =
 
 let has_reenters_attr = has_annotation "snakehead::reenters"
 
-(* Declarations: those inside an `export` (module interface), or inside the
-   namespace given (header). *)
 (* A type with each alias of [aliases] (name, what it stands for) replaced, inside template
    arguments too, until none is left. *)
 let resolve_aliases (aliases : (string * string) list) (t : string) =
@@ -366,6 +364,8 @@ let is_export_mark j =
   let cxx x = str_field x "kind" = "LinkageSpecDecl" && str_field x "language" = "C++" in
   cxx j && not (bool_field j "hasBraces") && (match inner j with [ x ] -> cxx x | _ -> false)
 
+(* Declarations: those inside an `export` (module interface), or inside the
+   namespace given (header). *)
 let collect (root : Json.t) ~(module_mode : bool) ~(namespace : string option) : decl list =
   let out = ref [] in
   let aliases = ref [] in

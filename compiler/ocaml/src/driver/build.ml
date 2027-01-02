@@ -940,6 +940,14 @@ let lay_data ~(project : Semantic.Project.t) dir =
     List.iter (fun n -> Toolchain.mkdir_p (Filename.dirname (Filename.concat dir n))) !Syntax.Place.named
   end
 
+(* Whether this is a release build of a large program, one of so much generated C++ ([files]). It makes its objects by functions
+   of the runtime's (SNAKEHEAD_SHARED_CELLS in snakehead/core.hpp), as one built for size does, and not in the place, for its code
+   is slower for its length. *)
+let large_from = Option.value (Option.bind (Sys.getenv_opt "SNAKEHEAD_LARGE_FROM") int_of_string_opt) ~default:8_000_000   (* (the tests lower it) *)
+let is_large (t : Toolchain.t) files =
+  t.profile = Toolchain.Release
+  && List.fold_left (fun n f -> if Filename.check_suffix f ".cpp" then n + file_size f else n) 0 files > large_from
+
 (* Build FILE into DIR/<toolchain>/<program>.exe, with the source map beside it:
    the runtime module, the host's module interfaces, the program's modules (each interface
    after the ones it imports, each implementation unit after its interface), the other host
@@ -953,14 +961,6 @@ let lay_data ~(project : Semantic.Project.t) dir =
    (<toolchain>-<profile>-shipping); the generated C++, the analyses and the runtime are those of
    every other kind. [loadable]: FILE is what Cli.Vm_cmd.build_module makes of the module of that name, and the result is
    its shared library, for a program that loads it (Loadable). *)
-(* Whether this is a release build of a large program, one of so much generated C++ ([files]). It makes its objects by functions
-   of the runtime's (SNAKEHEAD_SHARED_CELLS in snakehead/core.hpp), as one built for size does, and not in the place, for its code
-   is slower for its length. *)
-let large_from = Option.value (Option.bind (Sys.getenv_opt "SNAKEHEAD_LARGE_FROM") int_of_string_opt) ~default:8_000_000   (* (the tests lower it) *)
-let is_large (t : Toolchain.t) files =
-  t.profile = Toolchain.Release
-  && List.fold_left (fun n f -> if Filename.check_suffix f ".cpp" then n + file_size f else n) 0 files > large_from
-
 let rec build (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = false) ?(shipping = false) ?(libs = Native.Auto) ?jobs ~build_dir file =
   try build_form t ?loadable ~project ?runtime ~explain ~modules ~shipping ~libs ?jobs ~build_dir file
   with Generate.Runtime_header_host why when modules ->

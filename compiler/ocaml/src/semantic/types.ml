@@ -701,7 +701,6 @@ let ffi_module menv r = match Hashtbl.find_opt menv.globals r with Some (GModule
    any length (Cdata_check) *)
 let cdata_converted : (ty -> expr -> expr option) ref = ref (fun _ _ -> None)
 
-(* The type an annotation names. *)
 (* Whether an annotation or a callee is array.array: `array` of `from array import array`, or
    `array.array` of `import array` *)
 let is_array_type menv (e : A.expr) = match e.desc with
@@ -763,6 +762,7 @@ let class_elsewhere n : ty option =
         | _ -> acc) pctx.module_globals [] in
   match found with [ t ] -> Some t | _ -> None
 
+(* The type an annotation names. *)
 let rec ann_ty menv (e : A.expr) : ty =
   let of_typing n = Hashtbl.find_opt menv.globals n = Some (GTyping n) in
   (* a Protocol says nothing in dynamic code, as in CPython (Syntax.Dyn_protocols) *)
@@ -1101,10 +1101,10 @@ and type_param_bounds ?home menv (tps : A.type_param list) =
         Some (t.tname, TConstraints ts)
       | Some b -> Some (t.tname, TBound (plain b))) tps
 
-(* Whether a value of type [t] may be stored where a [target] is expected as it is. *)
 (* A `T | Any` (TMaybe) as the `T | None` it is held as *)
 let held = function TMaybe t -> or_none t | t -> t
 
+(* Whether a value of type [t] may be stored where a [target] is expected as it is. *)
 let rec assignable ~target (t : ty) =
   equal_ty target t
   ||
@@ -1156,12 +1156,6 @@ let want_bridge (c : cls) (p : cls) (pm : meth) (cm : meth) =
     raise Class_consts.Load_again
   end
 
-(* Why class [c] does not conform to Protocol [p] (None when it does): every attribute of p is
-   one of c's of the same type (mypy's invariance), every method of p one of c's taking the same
-   types and giving the same type (or a subclass of a class). A class conforms by its members
-   alone (structural subtyping); each check that passes makes c's methods implementations of
-   p's, which a call through p may run (the effects and escape analyses read them as
-   overrides). *)
 (* Whether an object of [c] may have a value of its own, or of a class below, where [c] has the method [name] (Dynamic.given) *)
 let own_value_over ?(known = false) (c : cls) name =
   (* (a name of the compiler's: no program stores it) *)
@@ -1175,6 +1169,12 @@ let own_value_over ?(known = false) (c : cls) name =
   && not (String.starts_with ~prefix:Hir.own_prefix name)
   && Dynamic.given ~first:(above c) ~known c.cname name
 
+(* Why class [c] does not conform to Protocol [p] (None when it does): every attribute of p is
+   one of c's of the same type (mypy's invariance), every method of p one of c's taking the same
+   types and giving the same type (or a subclass of a class). A class conforms by its members
+   alone (structural subtyping); each check that passes makes c's methods implementations of
+   p's, which a call through p may run (the effects and escape analyses read them as
+   overrides). *)
 let rec conform_error (c : cls) (p : cls) : string option =
   if c == p then None
   else if c.value then Some (c.cname ^ " is a value struct (a frozen dataclass or NamedTuple of values), which cannot be used as a Protocol yet")
@@ -1477,13 +1477,13 @@ let () = any_fields_unhashed := mixed_mod
 (* Whether a run of the inference goes on past what it records there *)
 let runs_on () = !typed_only || mixed_mod ()
 
-(* In a module with the marker, whether what an expression is worth is known only when it runs ([hinted]: but
-   for operands whose types the source gives, which keep the rule of typed code): true where it is taken as
-   dynamic code; one checked as an ordinary module so far is then taken again (Front.load_program) *)
 (* A marked program that dynamic code does not compile either is typed code's, whose rules it then has (Front.load_program):
    the int converted, with its warning. [typed_takes]: whether one of the rules said otherwise. Lifetime: one program *)
 let typed_rules = ref false and typed_takes = ref false
 let as_typed () = !typed_rules || (typed_takes := true; false)
+(* In a module with the marker, whether what an expression is worth is known only when it runs ([hinted]: but
+   for operands whose types the source gives, which keep the rule of typed code): true where it is taken as
+   dynamic code; one checked as an ordinary module so far is then taken again (Front.load_program) *)
 let known_when_run ?(hinted = false) loc what =
   if !typed_only then (if hinted then false else error loc "%s is known only when it runs" what)
   else if Hashtbl.mem mixed_mods !cur_mod then true
@@ -1628,7 +1628,6 @@ let rec table (t : ty) =
   | TSet t | TFrozenSet t -> part t
   | _ -> false
 
-(* [e] stored where an Any is expected: boxed. *)
 (* Whether that makes a copy, of it or of what is taken out of it: a change of the one is then not one of the
    other. (A function has a rule of its own, to_any; one held in another value is called through it.) *)
 let rec copied (t : ty) =
@@ -1733,10 +1732,10 @@ let one_box : (var * var * int ref) option ref = ref None
 let note_temp (v : var) (from : expr) =
   (* (`_dyn_` ones are Dynamic's) *)
   if (String.starts_with ~prefix:"$" v.vname || String.starts_with ~prefix:"_dyn_" v.vname) && hinted_value from then Hashtbl.replace hinted_temps v.vid ()
-(* Whether the flow of types has proved that all that is ever put into the list which the expression at a place gives, by whatever
-   name, is of its items' type (Flow): an Any then holds that very list, by reference, and what dynamic code puts in it fits *)
 (* SNAKEHEAD_HELD_TABLES=0: a dict or a set with a type that inference found is none that an Any holds *)
 let held_tables = Sys.getenv_opt "SNAKEHEAD_HELD_TABLES" <> Some "0"
+(* Whether the flow of types has proved that all that is ever put into the list which the expression at a place gives, by whatever
+   name, is of its items' type (Flow): an Any then holds that very list, by reference, and what dynamic code puts in it fits *)
 let contents_proved : (string -> A.loc -> ty -> bool) ref = ref (fun _ _ _ -> false)
 (* (list[int] | None and list[int] | str: the member that it holds, the list by reference) *)
 let list_member = function TList t -> t <> TAny && unboxable t = None | _ -> false
@@ -1771,6 +1770,7 @@ let held_as_it_is (e : expr) = (list_member e.ty || with_lists e.ty || held_tabl
 (* Whether the flow of types has seen a key that is no str put into a dict that the expression at a place of a module gives, or looked for in it *)
 let other_keys : (string -> A.loc -> bool) ref = ref (fun _ _ -> false)
 
+(* [e] stored where an Any is expected: boxed. *)
 let rec to_any loc (e : expr) =
   (* (a number, a str, an object: the box is what an ordinary module makes too, for an exception's argument) *)
   if !typed_only && not (match e.ty with TInt | TFloat | TBool | TStr | TBytes | TNone -> true | TClass _ -> (match e.e with BoundMethod _ | TypeRef _ -> false | _ -> unboxable e.ty = None && not (Dynamic.is_enum_class (match e.ty with TClass c -> c | _ -> assert false))) | _ -> false) then
@@ -1931,10 +1931,10 @@ let dyn_cmpop : Syntax.Ast.cmpop -> string = function
 (* Whether dynamic code uses one of these values: an Any among them, in a dynamic module *)
 let dyn_any (xs : expr list) = dynamic_now () && List.exists (fun (x : expr) -> x.ty = TAny) xs
 
-(* A value of a type parameter without a bound whose attribute dynamic code reads (`self.key.compare_to(key)` of a `_Node[K, V]`):
-   an Any, as what K stands for says what it has. Passes.boxed_params looks at the types that it stands for *)
 (* Set where a module checked as an ordinary one reads such an attribute: it is taken as dynamic code, none of its names an Any for that *)
 let param_asked = ref false
+(* A value of a type parameter without a bound whose attribute dynamic code reads (`self.key.compare_to(key)` of a `_Node[K, V]`):
+   an Any, as what K stands for says what it has. Passes.boxed_params looks at the types that it stands for *)
 let param_any (x : expr) = match (match x.ty with TOptional (TVar _ as t) | TUnion [ (TVar _ as t); TNone ] -> t | t -> t) with
   | TVar n when Hashtbl.mem marked_mods !cur_mod && not (dynamic_now ()) && not !typed_only && written_param n && not (Implicit.is_placeholder x.ty) ->
     param_asked := true;
@@ -2193,8 +2193,6 @@ and settle loc (target : ty) (t : ty) =
 
 let settle_part = settle
 
-(* The value [e] where a [target] is expected: an error when it does not fit. A fixed-width
-   value read as an int (Widen) is stored as it is where the same type is expected. *)
 (* An int where a float is expected (mypy's numeric promotion): a float,
    and a warning, since CPython keeps the int (2 prints as 2, not 2.0). *)
 let int_as_float_text = "an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2)"
@@ -2353,14 +2351,14 @@ let rec items_settle ~target (t : ty) =
   | TDict (k, a), TDict (k', b) -> equal_ty k k' && (not (equal_ty a b)) && one a b
   | _ -> false
 
-(* Whether a tuple of type [t] is one of type [target] whose items are held otherwise: a tuple[int, int] where a
-   tuple[object, ...] is expected, a tuple[Dog, ...] where a tuple[Animal, ...] is. A tuple never changes, so a tuple
-   of the converted items stands for it. (Not an int's as a float: CPython keeps the int.) *)
 (* A tuple of numbers where dynamic code holds one of int | floats: each item the value it was *)
 let widens_numbers ~target (t : ty) = match target, t with
   | TTuple ts, TTuple us -> List.length ts = List.length us && List.for_all2 (fun t u -> equal_ty t u || num_union t && number u) ts us
   | _ -> false
 
+(* Whether a tuple of type [t] is one of type [target] whose items are held otherwise: a tuple[int, int] where a
+   tuple[object, ...] is expected, a tuple[Dog, ...] where a tuple[Animal, ...] is. A tuple never changes, so a tuple
+   of the converted items stands for it. (Not an int's as a float: CPython keeps the int.) *)
 let rec tuple_fits ~target (t : ty) =
   let item a b =
     equal_ty a b || assignable ~target:a b || tuple_fits ~target:a b
@@ -2543,6 +2541,8 @@ let none_where target = Printf.sprintf "expected %s, got NoneType" (ty_name targ
 let fits_but_none ~target (e : expr) =
   may_be_none e && not (takes_none target) && assignable ~target (Option.get (but_none e.ty))
 
+(* The value [e] where a [target] is expected: an error when it does not fit. A fixed-width
+   value read as an int (Widen) is stored as it is where the same type is expected. *)
 let rec expect_ty (loc : A.loc) ~target (e : expr) =
   (* (a container of dynamic code under two hints, one of which has its items None by what came to them) *)
   (match target, e.ty with

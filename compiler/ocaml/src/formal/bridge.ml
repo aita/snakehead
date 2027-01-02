@@ -354,22 +354,22 @@ let unit_tparams u : Syntax.Ast.type_param list = match u with
   | UFunc f | UVal (FClo f | FRef f) -> f.fast.type_params
   | UMeth m | UInit (m, _) -> (generic_of m.mcls).tparams @ m.mast.type_params
 
-(* run: translating for the interpreter, which also takes what the proofs do not cover yet;
-   globals: each module variable's number, by its module and name. *)
 (* What follows a match that covers every value, or a `while True` with no `break`, is not reached, as
    the compiler says: how a function is asked for whether that alone keeps the checker from accepting
    it (unseen, below) *)
 let no_way_past = ref false
 
+(* The allocation site of an object an __init__'s function makes for the heap: none of the
+   compiler's *)
+let heap_site = -1
+
+(* run: translating for the interpreter, which also takes what the proofs do not cover yet;
+   globals: each module variable's number, by its module and name. *)
 (* opq: what a construct outside the slice becomes: 0 none (the function is left out), 1 an
    opaque one with the worst case (any exception, every argument escaping), 2 an opaque one with
    the compiler's own raise set and escape summary for it (XOpaque, Syntax.v), 3 (inference's,
    which compares types only) as 1, with an exception object a value of an abstract type (see
    [exc_object]): a handler that binds one, and a raise of one, are then inside *)
-(* The allocation site of an object an __init__'s function makes for the heap: none of the
-   compiler's *)
-let heap_site = -1
-
 type env = { classes : cls list; funcs : unit_ list; run : bool; globals : (string * string, int) Hashtbl.t; opq : int }
 
 (* What only the interpreter takes: outside the slice the proofs cover. *)
@@ -672,13 +672,13 @@ and element (t : ty) = match[@warning "-4"] t with
   | TStr -> Some TStr
   | _ -> None
 
-(* Whether the slice has the type itself, not an abstract one *)
 (* Whether a test at run time tells the members of a union apart: not one of a type the slice has
    no rules for, nor of a Protocol, which may be anything there *)
 and told_apart env (t : ty) = match[@warning "-4"] sub_ty t with
   | TUnion ts -> List.for_all (fun m -> has_ty env m && (match m with TClass c -> protocol_class c = None | _ -> true)) ts
   | _ -> true
 
+(* Whether the slice has the type itself, not an abstract one *)
 and has_ty env t = not (whole_union (sub_ty t)) && match ty_in env (as_held (sub_ty t)) with _ -> true | exception Outside _ -> false
 
 and ty_in env (t : ty) : F.ty =
@@ -831,19 +831,19 @@ let cur_unit = ref ""
 (* The local a generator's yields are gathered in: a hole where its return type is *)
 let yields_name = "\000yields"
 
-(* A local the checker or the translation made, which no source could annotate: inference types
-   it, but there is nothing to compare *)
 (* A base's __init__'s parameter, in the function of a class below it *)
 let base_param = "\000base"
 
+(* A local the checker or the translation made, which no source could annotate: inference types
+   it, but there is nothing to compare *)
 let made_up n = n = yields_name || String.starts_with ~prefix:"$" n
 
-(* The last function translated: its locals' names (inference reads them) *)
 (* What the generator being translated is declared to yield; a control of the checks says that each
    yields another type (snakehead-formal check --wrong-yield) *)
 let yields : ty option ref = ref None
 let wrong_yield = ref false
 
+(* The last function translated: its locals' names (inference reads them) *)
 let last_names : (int * string) list ref = ref []
 
 (* A new local of type t (not one of the HIR's: `self`). *)
@@ -991,9 +991,6 @@ let safe_arith (op : Syntax.Ast.binop) = match[@warning "-4"] op with
 let int_arith op (b : expr) x y =
   if safe_arith op b then F.X (F.XOpaque (F.TInt, [ F.TInt; F.TInt ], [], [ true; true ]), [ x; y ]) else F.Arith (binop op, x, y)
 
-(* The compiler's raise set of a construct the slice takes as opaque: BaseException where it has
-   a class the slice does not model (RecursionError and KeyboardInterrupt the slice never
-   raises, as for a function's claim). *)
 (* An expression over exception objects only: one's attribute, `is None` of one, a new one *)
 let of_exception (x : expr) =
   let exc t = exc_object t || (match[@warning "-4"] t with TOptional t -> exc_object t | _ -> false) in
@@ -1030,6 +1027,9 @@ let rec read_again (y : expr) = match[@warning "-4"] y.e with
   | Field (o, _, _) -> read_again o
   | _ -> (match Semantic.Escape.gives_back y with [ z ] -> read_again z | [] | _ :: _ :: _ -> false)
 
+(* The compiler's raise set of a construct the slice takes as opaque: BaseException where it has
+   a class the slice does not model (RecursionError and KeyboardInterrupt the slice never
+   raises, as for a function's claim). *)
 let slice_raises cs =
   let cs = Semantic.Effects.claimed_raises cs in
   List.sort_uniq compare (List.map class_exc cs)
@@ -1242,12 +1242,12 @@ and opaque env ls (x : expr) : F.expr option =
       Some (F.X (F.XOpaque (t, List.map (fun (_, _, t) -> t) hoisted, rs, bs), List.map (fun (_, e, _) -> e) hoisted))
     with Outside _ -> None)
 
-(* An opaque part of type [t] over [parts]: they are evaluated in order, then it raises one of
-   [rs] or gives any value of its type; a part that may hold an object of a frame is kept. *)
 (* The type of an operand of an opaque part: in an instance, a value of a bounded type parameter,
    or a Protocol's, is of its own *)
 and part_ty env (y : expr) = ty env (if env.opq <> 3 && !entries = None && as_bound y then own_ty y else y.ty)
 
+(* An opaque part of type [t] over [parts]: they are evaluated in order, then it raises one of
+   [rs] or gives any value of its type; a part that may hold an object of a frame is kept. *)
 and part ?(lent = fun _ -> false) env ls (t : ty) rs (parts : expr list) : F.expr =
   let plain (y : expr) = lent y || match[@warning "-4"] y.ty with TInt | TBool | TNone | TStr | TFloat -> true | _ -> false in
   F.X (F.XOpaque (ty env t, List.map (part_ty env) parts, rs, List.map plain parts), List.map (expr env ls) parts)
@@ -2182,11 +2182,6 @@ and gen_body env ls (ret : ty) body =
 (* The unit of a method no subclass overrides, where the slice has it *)
 and own_unit env (m : meth) = if m.moverrides = [] then unit_index env (UMeth (norm_meth m [] [])) else None
 
-(* A comprehension (Comp: the statements that build its hidden local, then the local) where the
-   slice's expressions cannot have statements: run before the statement, when nothing the
-   statement evaluates before it can tell (only literals and locals: the comprehension's
-   statements assign only its own locals), so the order of effects and exceptions is CPython's.
-   The comprehensions of [x] evaluated first, and [x] with each of them its hidden local. *)
 (* The test that a condition f(x) of a TypeIs[T] ends in (Check.told: [said] is the call, [is] the test, a TypeError where the
    two differ, then [is]): asked again in the place of the hidden local that holds it, so that the condition says what the
    test does. The same value: only tests of it and raises come between, and the test reads locals and fields alone. *)
@@ -2208,6 +2203,11 @@ and told_test (ss : stmt list) (h : var) : expr option =
     | [] -> None in
   from ss
 
+(* A comprehension (Comp: the statements that build its hidden local, then the local) where the
+   slice's expressions cannot have statements: run before the statement, when nothing the
+   statement evaluates before it can tell (only literals and locals: the comprehension's
+   statements assign only its own locals), so the order of effects and exceptions is CPython's.
+   The comprehensions of [x] evaluated first, and [x] with each of them its hidden local. *)
 and hoist_expr all (x : expr) : stmt list * expr =
   let pre = ref [] and ok = ref true in
   let rec go (x : expr) : expr =
@@ -2826,7 +2826,6 @@ let unit_borrowed u =
      its parameters are the caller's to give away *)
   | UVal (FClo f | FRef f) -> true :: List.map (fun _ -> false) f.fsig.params
 
-(* The opaque constructs of a translated body. *)
 (* The compiler's side-effect level of a unit (Semantic.Levels) *)
 let unit_level u =
   let of_key k = Option.value (Hashtbl.find_opt Semantic.Levels.func_levels k) ~default:Heap in

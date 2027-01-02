@@ -2658,7 +2658,6 @@ and apply ?result env f args : block * pe =
       (pf @ pre, call (paren 14 f') vs)
     end
 
-(* some of the arguments: a function of the others *)
 (* A call of Driver.Tree_bytes' *)
 and tree_bytes env f name args : block * pe =
   codec_loc := f.exp_loc;
@@ -2670,6 +2669,7 @@ and tree_bytes env f name args : block * pe =
   | "moved", _ -> (pre, none)   (* (what of_bytes gave has the reader's paths) *)
   | _ -> unsupported f.exp_loc "Tree_bytes.%s" name
 
+(* some of the arguments: a function of the others *)
 and partial env f args ps =
   let args = args @ List.init (List.length ps - List.length args) (fun _ -> (Asttypes.Nolabel, None)) in
   let inst, res = signature f.exp_type in
@@ -2821,7 +2821,6 @@ and message env fmt vals : pe = match format_text fmt with
       | Texp_ident (Path.Pident i, _, _) when (match find_var env i with Some { kind = Message; _ } -> vals = [] | _ -> false) -> atom (Option.get (find_var env i)).py
       | _ -> unsupported fmt.exp_loc "a format that is not written out")
 
-(* a format written in a variable: the runtime reads it *)
 (* a format written in a variable, as bytes: a literal, or one of two written out *)
 and format_bytes env e : block * pe option =
   match format_text e with
@@ -2836,6 +2835,7 @@ and format_bytes env e : block * pe option =
         | _ -> ([], None))
      | _ -> ([], None))
 
+(* a format written in a variable: the runtime reads it *)
 and dynamic_message env fmt vals : block * pe = match fmt.exp_desc with
   (* (a function's own format, [let p fmt = bprintf b fmt]: its callers give the text made of it and its arguments) *)
   | Texp_ident (Path.Pident i, _, _) when (match find_var env i with Some { kind = Message; _ } -> true | _ -> false) ->
@@ -3456,7 +3456,6 @@ and irrefutable (p : pattern) = match p.pat_desc with
   | Tpat_or (a, b, _) -> irrefutable a || irrefutable b
   | _ -> false
 
-(* the values' pattern and the exceptions' *)
 (* A case of a computation: its value patterns, and its exception patterns (an or-pattern may hold both) *)
 and split_pattern (p : computation general_pattern) : (pattern option * pattern option) list = match p.pat_desc with
   | Tpat_value v -> [ (Some (v :> pattern), None) ]

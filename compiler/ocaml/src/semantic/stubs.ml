@@ -39,8 +39,6 @@ let unusable : (string, string) Hashtbl.t = Hashtbl.create 8
 (* The stubs read so far in this program, by file. *)
 let cache : (string, (string, global) Hashtbl.t * host_import) Hashtbl.t = Hashtbl.create 4
 
-(* The names a stub module defines, and where its C++ comes from ([signature]: the checker's,
-   for its functions and methods). *)
 (* Why a host function or method cannot have these parameters: *args and `T | list[T]` are a
    std::span<const T> in its C++ (Host_spans), of values that cross as themselves; `/` and **kwargs
    are not supported. *)
@@ -80,6 +78,8 @@ let annotated_cpp (ann : A.expr) =
     Some (t, q)
   | _ -> None
 
+(* The names a stub module defines, and where its C++ comes from ([signature]: the checker's,
+   for its functions and methods). *)
 let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signature) (spec : Project.stubspec) =
   let file = spec.output in
   if not (Syntax.Seen.file_exists file) then failwith (file ^ " does not exist: run snakehead stubgen");

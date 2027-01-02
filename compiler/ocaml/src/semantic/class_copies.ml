@@ -24,11 +24,11 @@ let off = Sys.getenv_opt "SNAKEHEAD_CLASS_COPIES" = Some "0"
 let most = A.most_class_copies   (* (kinds of one class) *)
 let first_number = 901
 
-(* Lifetime of these: one program. A copy: its number (0: the class itself), its name, and the bases that it derives from in place of
-   those written. By the file as errors name it, and the place of the class or the def *)
 (* What may be copied, by its number *)
 type subject = A_class of int | A_function of int
 
+(* Lifetime of these: one program. A copy: its number (0: the class itself), its name, and the bases that it derives from in place of
+   those written. By the file as errors name it, and the place of the class or the def *)
 type copy = { index : int; name : string; bases : (string * string) list }
 let copies : (string * A.loc, copy list) Hashtbl.t = Hashtbl.create 8
 (* The names that calls call instead: by the call's place and the copy that it stands in *)

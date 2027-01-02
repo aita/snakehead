@@ -240,11 +240,6 @@ type ik =
               operand of such arithmetic, never a value lexpr_k gives *)
   | KNone  (** not an int *)
 
-(* list(range(a, b, k)), checked as a comprehension whose loop appends its own variable: the body with one call of the
-   runtime in the loop's place, snakehead::dyn::range_list where dynamic code tests first that a list can hold them
-   (Check.range_room: the bounds held, then the test).
-   [None for _ in range(n)] likewise, of a constant: list<T>::same, one allocation. As the loop, it raises nothing, and a list that
-   the memory cannot hold ends the program. *)
 (* o.name(args) whose arguments may store another method (Check.stored_call): the attribute is held, then called. Where it is a method of
    the object's class, as nearly always, the object is held in its place, and the method called as in any other call; "keep:NAME" and
    "callkept:NAME" are operations of the C++ alone, made here *)
@@ -264,6 +259,11 @@ let kept_method (b : stmt list) : stmt list option =
      | _ -> None)
   | _ -> None
 
+(* list(range(a, b, k)), checked as a comprehension whose loop appends its own variable: the body with one call of the
+   runtime in the loop's place, snakehead::dyn::range_list where dynamic code tests first that a list can hold them
+   (Check.range_room: the bounds held, then the test).
+   [None for _ in range(n)] likewise, of a constant: list<T>::same, one allocation. As the loop, it raises nothing, and a list that
+   the memory cannot hold ends the program. *)
 let listed_range (b : stmt list) (into : var) : stmt list option =
   let listed ~fails name a k z =
     (* (an int past 62 bits would be written as an Int) *)
@@ -527,10 +527,6 @@ let as_str_object (h : expr) (c : C.expr) =
 (* How the C++ names of the comprehensions' results begin *)
 let made_here = Semantic.Names.cpp (Semantic.Names.hidden "comp_")
 
-(* A dynamic operation (Hir.Dyn's text: its name, and after a colon an attribute's or a built-in's,
-   with the keywords of a call) on operands boxed already: the runtime's function for it
-   (snakehead/dynamic.hpp, "the operations as compiled code calls them"), and the type of what it
-   gives. [site]: the place of a name, a constant of the function's (none in a constant expression). *)
 (* The built-in types' descriptors, by the literals of their names *)
 let known_types = List.map (fun (n, d) -> ("\"" ^ n ^ "\"", "snakehead::" ^ d))
     [ ("list", "list_type"); ("dict", "dict_type"); ("set", "set_type"); ("tuple", "tuple_type"); ("type", "type_type") ]
@@ -593,6 +589,10 @@ let number_operation (e : expr) : expr option =
   | Call (Builtin { bk = DynTo (TFloat, _); _ }, [ x ], _) -> (match bare x with Some y when T.num_union y.ty -> to_ "to_float" [ y ] | _ -> None)
   | _ -> None
 
+(* A dynamic operation (Hir.Dyn's text: its name, and after a colon an attribute's or a built-in's,
+   with the keywords of a call) on operands boxed already: the runtime's function for it
+   (snakehead/dynamic.hpp, "the operations as compiled code calls them"), and the type of what it
+   gives. [site]: the place of a name, a constant of the function's (none in a constant expression). *)
 let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = []) ~line (spec : string) (xs : C.expr list) : C.expr * ty =
   let typed = if typed = [] then List.map (fun _ -> None) xs else typed in
   let of_ = match typed with Some (t, _) :: _ -> t | _ -> TAny in
@@ -702,9 +702,6 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | "builtin", "max", [ _; _ ] -> (f "greater" xs, TAny)
   | _ -> by_eval ()
 
-(* An int compared with a float: as a snakehead::Int, which the runtime compares with a
-   double exactly (C++ would convert a std::int64_t to double, inexactly past 2^53);
-   a small literal converts exactly and stays as it is, and so does an int proven to be within 2**53. *)
 (* a < b in a chain: of two Anys (dynamic code), their dynamic comparison, as the VM's *)
 let chain_cmp op (a : expr) (b : expr) ca cb =
   if a.ty = TAny && b.ty = TAny then
@@ -712,6 +709,9 @@ let chain_cmp op (a : expr) (b : expr) ca cb =
     if given = TBool then c else C.Call (C.Id "snakehead::dyn::as_bool", [ c ])
   else C.Bin (cmp_text op, ca, cb)
 
+(* An int compared with a float: as a snakehead::Int, which the runtime compares with a
+   double exactly (C++ would convert a std::int64_t to double, inexactly past 2^53);
+   a small literal converts exactly and stays as it is, and so does an int proven to be within 2**53. *)
 let exact_cmp (place : Analysis.placement) (x : expr) k (other : expr) (c : C.expr) =
   let c, k = unconst (c, k) in
   if x.ty = TInt && other.ty = TFloat && Semantic.Types.const_value x = None && Semantic.Ranges.in_double (Semantic.Ranges.of_expr (Lazy.force place.ranges) x)
@@ -742,7 +742,6 @@ let rec residual_done fx (c : C.expr) =
 let u64_key (l : expr) (i : expr) =
   match (l.ty, i.e) with TDict _, Widen ({ ty = TFixed k; _ } as m) when i.ty = TInt && past_int k -> Some m | _ -> None
 
-(* xs[i] proven in range (Semantic.Relations) *)
 (* A value class's value goes to a function by reference (Cnames.param_ty). Where [e] runs code of the program that may store into such a place, a module variable, an object's field,
    an optional or a variable shared with a closure, the function is given a copy: in Python it holds the object, whatever the
    place holds since. A list's or dict's element is read as a copy already, and a parameter is a reference its caller made so. *)
@@ -770,6 +769,7 @@ let own_value (x : expr) c =
   | TClass k when k.value && stored_place x && (match c with C.Call (C.Id f, [ _ ]) -> f <> cty x.ty | _ -> true) -> C.Call (C.Id (cty x.ty), [ c ])
   | _ -> c
 
+(* xs[i] proven in range (Semantic.Relations) *)
 let unchecked_index (l : expr) (_ : expr) = An.unchecked l
 
 (* With -X assert-ranges, each answer of Semantic.Relations is checked where it is used (int.hpp,
@@ -875,8 +875,6 @@ let part_of_item get (x : expr) (l : expr) =
   && (match (l.ty, x.ty) with TList (TTuple _ as t), u -> equal_ty t u | _ -> false)
   && u64_key l (match x.e with Index (_, i) -> i | _ -> x) = None
 
-(* xs[i] = v as a call: containers take values, never give references into their storage
-   (SPEC.md 5.3 T7). set() and set_unchecked() run the write barrier themselves. *)
 (* T7's store entry (SPEC.md 5.3; snakehead::stored): the value cv stored into a holder, given
    by its address or the address of anything inside it; a module variable's (stored_global) is
    always a shared holder. Built without SNAKEHEAD_GC_STORE_ENTRY, both are the write barrier.
@@ -919,6 +917,8 @@ let field_holder (objh : expr) (co : C.expr) (target : C.expr) =
   | TClass c when not c.value && not (is_protocol c) -> co
   | _ -> C.Un ("&", target)
 
+(* xs[i] = v as a call: containers take values, never give references into their storage
+   (SPEC.md 5.3 T7). set() and set_unchecked() run the write barrier themselves. *)
 let set_at (cl : C.expr) (ci : C.expr) (cv : C.expr) = C.ExprS (C.Call (C.Dot (cl, "set"), [ ci; cv ]))
 (* ... and whether there is such an element (list::put); [own]: the answer asked for before the loop *)
 let put_at ?own (cl : C.expr) (ci : C.expr) (cv : C.expr) =
@@ -960,9 +960,6 @@ let method_cpp_name (m : meth) =
 
 (* -- calls ------------------------------------------------------------------------ *)
 
-(* A call of a host function: a str crosses as UTF-8 text (std::string_view), valid for the
-   call; a returned one is copied into a snakehead::str (SPEC.md 5.2 B8). A list or a function value
-   crosses as itself: the host keeps it only through a Handle, a root tracer or a traced field. *)
 (* `X | None` of a value type X (int, float, bool, a fixed-width type, str): std::optional of X's
    host form in the host's signature, std::variant<X, std::monostate> in generated code; an
    object's `T | None` is a pointer that may be null on both sides (COMPILER.md "Unions"). *)
@@ -1025,6 +1022,9 @@ let traced_via via = if via = "snakehead::host_call_allocating" then "snakehead:
    (an unsigned 64-bit result above 2**63 - 1 is that integer) *)
 let ffi_int_result (f : func) (x : extern) = !Syntax.Int_mode.bigint && f.fsig.ret = TInt && Semantic.Ffi.is_wrapper_cpp x.cpp
 
+(* A call of a host function: a str crosses as UTF-8 text (std::string_view), valid for the
+   call; a returned one is copied into a snakehead::str (SPEC.md 5.2 B8). A list or a function value
+   crosses as itself: the host keeps it only through a Handle, a root tracer or a traced field. *)
 let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) list) =
   let cargs = host_args ~ffi:(Semantic.Ffi.is_wrapper_cpp x.cpp) f.fsig.params args kargs in
   (* through snakehead::host_call: an error in script code the host function calls must not
@@ -1040,6 +1040,13 @@ let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) 
     C.Call (C.Id ("snakehead::host_unoptional<" ^ cty f.fsig.ret ^ ">"), [ call ])
   else call
 
+(* a host method's int, 64 bits, into an int of 32: OverflowError where it does not hold the value (one
+   claimed @noraise, after which nothing tests: a fatal error) *)
+let fit_result (m : meth) call =
+  if m.msig.ret = TInt && Syntax.Int_mode.narrow () then
+    C.Call (C.Id (if m.mraises = [] then "snakehead::Int::fit" else "snakehead::host_int_result"), [ call ])
+  else call
+
 (* A call of a host class's method (SPEC.md 5.2 B17, B18): a function that calls the method
    on its first argument, then the receiver and the arguments, which are evaluated before the
    call is counted, as a host function's are. A non-virtual one goes through host_call, as a
@@ -1049,13 +1056,6 @@ let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) 
    the host reported. (Not a pointer to the member: clang 18 crashes on one of a class of
    another module.) A method the stub claims @noraise (B5) is wrapped in snakehead::host_noraise:
    the caller does not test for the host's own exception, so one is the fatal error. *)
-(* a host method's int, 64 bits, into an int of 32: OverflowError where it does not hold the value (one
-   claimed @noraise, after which nothing tests: a fatal error) *)
-let fit_result (m : meth) call =
-  if m.msig.ret = TInt && Syntax.Int_mode.narrow () then
-    C.Call (C.Id (if m.mraises = [] then "snakehead::Int::fit" else "snakehead::host_int_result"), [ call ])
-  else call
-
 let host_method_call ?(super = false) (m : meth) (x : extern) recv (args : expr list) (kargs : (C.expr * ik) list) =
   (* super().m(...) of a host method: the host's own, named with its class (no override takes
      it), a host call as a non-virtual method's is *)
@@ -1707,12 +1707,12 @@ let assigned_test fx (v : var) =
     Some (C.Call (C.Id "snakehead::var_is_set", [ loaded_global (C.Id flag); C.Id ("snakehead::FaultKind::" ^ kind); C.Id (c_string message) ]))
   | _ -> None
 
-(* An expression inside another: the statements that must run first, its C++ and its int kind.
-   Whether there are statements is Semantic.Cpp_shape.needs_pre, which the restrictions read:
-   the two must agree. *)
 (* [], which is appended to soon: list<T>::to_fill *)
 let to_fill (e : expr) = e.e = ListLit [] && (match e.ty with TList _ -> true | _ -> false)
 
+(* An expression inside another: the statements that must run first, its C++ and its int kind.
+   Whether there are statements is Semantic.Cpp_shape.needs_pre, which the restrictions read:
+   the two must agree. *)
 let rec lexpr_k fx sx ?text (e : expr) : C.stmt list * C.expr * ik =
   let e = Option.value (number_operation e) ~default:e in
   let first, last = !stmt_lines in
@@ -2906,6 +2906,8 @@ and seq ?copies fx sx items : C.stmt list * C.expr list =
   let pre, xs = seq_k ?copies fx sx items in
   (pre, List.map fst xs)
 
+(* A call: its arguments in Python's order (lcall_args), the C++ call of the callee, then
+   the check of a call that can raise (checked_call). *)
 and lcall fx sx ~top (e : expr) callee args order : C.stmt list * C.expr =
   let e, callee, args, order = match number_operation e with
     | Some ({ e = Call (c, a, o); _ } as x) -> (x, c, a, o)
@@ -2956,8 +2958,6 @@ and table fx sx (e : expr) : C.expr =
     else (column xs, List.map value xs) in
   C.Rows (Printf.sprintf "snakehead::%s<%s>" make (cty e.ty), row, rows)
 
-(* A call: its arguments in Python's order (lcall_args), the C++ call of the callee, then
-   the check of a call that can raise (checked_call). *)
 (* A value boxed for a dynamic operation, of a type that a field or a parameter may have, and the value *)
 and boxed_here (x : expr) = match x.e with
   | Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> (match y.ty with TInt | TFloat | TBool | TStr | TBytes -> true | TClass c | TOptional (TClass c) -> not c.value && not c.cbuiltin && c.chost = None && not (is_protocol c) | _ -> false)
