@@ -995,48 +995,124 @@ class Front(Code):
         elif op == MOV:
             out = self.env[b]
         elif op == LOADK:
-            if self.regs_after[a] == K_ANY:
-                out = m.number(T_I64, self.image.raw[k])
-                out = self.core("reinterpret any", [out]) if self.named else out
-            elif k in self.image.raw:
-                held, n = self.inside(self.image.raw[k]) if self.guarded and self.wants_any(pc) else (K_FLOAT, self.image.raw[k])
-                out = self.small(n) if held <= K_INT else m.constant(FLOAT, T_F64, n)
-            else:
-                x = self.image.constants[k]
-                if isinstance(x, float):
-                    out = m.real(T_F64, x)
-                elif isinstance(x, int):
-                    out = self.small(x)
-                else:
-                    out = self.runtime("snk_constant", [m.number(T_I32, k)], [T_I32], [K.ref])
+            out = self.one_constant(pc, a, k)
         elif op == LOADI:
             out = self.small(k - 32768)
         elif op == LOADB:
             out = m.number(T_I8, b)
-        elif ADDI <= op <= BXOR and op != POWI:
+        elif ADDI <= op <= BXOR and op != POWI or op in [NEGI, INVI]:
+            out = self.one_int(op, b, c)
+        elif ADDF <= op <= MULF or op in [DIVF, NEGF, I2F]:
+            out = self.one_float(op, b, c)
+        elif EQI <= op <= GEI or EQF <= op <= GEF or op == NOT:
+            out = self.one_test(op, b, c)
+        elif op in [JMP, LOOP, JT, JF, FORLT, FORGT] or JFEQI <= op <= JFGEF:
+            if self.one_jump(pc, op, a, b, c, nxt):
+                return
+        elif op == CALL or op == CALLN:
+            out = self.one_call(pc, op, a, b)
+        elif op == NEW:
+            out = self.runtime("snk_new", [m.number(T_I32, k)], [T_I32], [K.ref])
+        elif op == GETF or op == SETF:
+            out = self.one_field(op, a, b, c)
+        elif op in [NEWLIST, LLEN, DLEN, STRLEN, NEWDICT, DSET, DGET] or LAPPENDI <= op <= LAPPENDR or LGETI <= op <= LGETR or LSETI <= op <= LSETR:
+            out = self.one_container(pc, op, a, b, c)
+        elif op == RET or op == RET0:
+            t2 = K.at(self.f.result)
+            back: list[int] = []
+            if t2 != K_NONE:
+                back.append(self.value(a, t2) if op == RET else self.zero(self.mir(t2)))
+            m.give(back + [m.number(T_I8, 0)])
+        elif op in [BOX, UNBOX, ANYIS, CMPIF]:
+            out = self.one_box(pc, op, a, b, c)
+        elif op == DYN:
+            out = self.one_dynamic(pc, b)
+        elif op == DYN2:
+            out = self.two(pc, b, c)
+        elif op == RAISE or op == NEWEXC:
+            out = self.one_raise(pc, op, a, b, c)
+        elif op == ABSF:
+            out = self.core("fabs", [self.read(b, T_F64)])
+        elif op == IS:
+            out = self.core("same", [self.address(b), self.address(c)])
+        elif op == GETG:
+            out = self.runtime("snk_get_global", [m.number(T_I32, k)], [T_I32], [self.mir(self.regs_after[a])], ["reads(globals)"])
+        elif op == SETG:
+            self.runtime("snk_set_global", [m.number(T_I32, k), self.value(a, self.get(a))], [T_I32, self.held(a)], [], ["writes(globals)"])
+        elif op in PLAIN:
+            out = self.one_plain(pc, op, a, c)
+        else:
+            raise Refused(f"the instruction {op}")
+        if WRITES[op]:
+            self.env[a] = out
+
+    def one_constant(self, pc: int, a: int, k: int) -> int:
+        """LOADK: a constant, as a number where the code knows it."""
+        m = self.b
+        K = self.k
+        out = -1
+        if self.regs_after[a] == K_ANY:
+            out = m.number(T_I64, self.image.raw[k])
+            out = self.core("reinterpret any", [out]) if self.named else out
+        elif k in self.image.raw:
+            held, n = self.inside(self.image.raw[k]) if self.guarded and self.wants_any(pc) else (K_FLOAT, self.image.raw[k])
+            out = self.small(n) if held <= K_INT else m.constant(FLOAT, T_F64, n)
+        else:
+            x = self.image.constants[k]
+            if isinstance(x, float):
+                out = m.real(T_F64, x)
+            elif isinstance(x, int):
+                out = self.small(x)
+            else:
+                out = self.runtime("snk_constant", [m.number(T_I32, k)], [T_I32], [K.ref])
+        return out
+
+    def one_int(self, op: int, b: int, c: int) -> int:
+        """Arithmetic of ints."""
+        K = self.k
+        out = -1
+        if ADDI <= op <= BXOR and op != POWI:
             name = "py::int::" + INT_WORDS[op]
             args = [self.read(b, K.int), self.read(c, K.int)]
             out = self.checked(name, args) if op == FDIVI or op == MODI else self.tried(name, args, op <= MULI and self.small_ones(b, c))
-        elif op == NEGI or op == INVI:  # 0 - x, and -1 - x
+        else:  # 0 - x, and -1 - x
             out = self.tried("py::int::sub", [self.small(0 if op == NEGI else -1), self.read(b, K.int)], self.small_ones(b, b))
-        elif ADDF <= op <= MULF:
+        return out
+
+    def one_float(self, op: int, b: int, c: int) -> int:
+        """Arithmetic of floats, and an int made one."""
+        K = self.k
+        out = -1
+        if ADDF <= op <= MULF:
             out = self.core("fadd" if op == ADDF else "fsub" if op == SUBF else "fmul", [self.read(b, T_F64), self.read(c, T_F64)])
         elif op == DIVF:
             out = self.checked("py::float::div", [self.read(b, T_F64), self.read(c, T_F64)])
         elif op == NEGF:
             out = self.core("fneg", [self.read(b, T_F64)])
-        elif op == I2F:
+        else:
             if self.regs[b] == K_SMALL:
                 out = self.op("py::int::fast_to_f64", [self.read(b, K.int)])[0]
             else:
                 out = self.checked("py::int::to_f64", [self.read(b, K.int)])
-        elif EQI <= op <= GEI:
+        return out
+
+    def one_test(self, op: int, b: int, c: int) -> int:
+        """A comparison, and `not`."""
+        m = self.b
+        K = self.k
+        out = -1
+        if EQI <= op <= GEI:
             out = self.compared(op - EQI, self.read(b, K.int), self.read(c, K.int), False, self.small_ones(b, c))
         elif EQF <= op <= GEF:
             out = self.compared(op - EQF, self.read(b, T_F64), self.read(c, T_F64), True)
-        elif op == NOT:
+        else:
             out = self.core("not", [self.read(b, T_I8), m.number(T_I8, 0)])
-        elif op == JMP or op == LOOP:
+        return out
+
+    def one_jump(self, pc: int, op: int, a: int, b: int, c: int, nxt: int) -> bool:
+        """Jumps, branches and the step of a loop over a range."""
+        K = self.k
+        if op == JMP or op == LOOP:
             self.go(self.jump(pc))
         elif op == JT or op == JF:
             test = self.read(a, T_I8)
@@ -1049,13 +1125,19 @@ class Front(Code):
             kind = T_F64 if floats else K.int
             test = self.compared(op - (JFEQF if floats else JFEQI), self.read(a, kind), self.read(b, kind), floats, self.small_ones(a, b))
             self.branch(test, nxt, self.jump(pc))
-        elif op == FORLT or op == FORGT:
+        else:
             i = self.tried("py::int::add", [self.read(a, K.int), self.read(c, K.int)], self.small_ones(a, c))
             test = self.compared(2 if op == FORLT else 4, i, self.read(b, K.int), False, self.small_ones(b, b))
             self.env[a] = i
             self.branch(test, self.jump(pc), nxt)
-            return
-        elif op == CALL:
+            return True
+        return False
+
+    def one_call(self, pc: int, op: int, a: int, b: int) -> int:
+        """A call of a function or of a native."""
+        K = self.k
+        out = -1
+        if op == CALL:
             callee = self.callee(pc)
             args = []
             types: list[int] = []
@@ -1066,7 +1148,7 @@ class Front(Code):
             got = self.called(callee.name, args, types, self.results(callee))
             self.leave_if(got[-1])
             out = got[0] if len(got) > 1 else -1
-        elif op == CALLN:
+        else:
             native = self.native(pc)
             name = "snk_" + self.image.natives[self.f.code[pc + 1]].replace(".", "_").replace("sys:$", "sys_").replace("sys:", "")
             raises = native.effects is None or "raises" in native.effects
@@ -1085,24 +1167,35 @@ class Front(Code):
             if raises:
                 self.leave_if(out + len(gives))
             out = -1 if nothing else out
-        elif op == NEW:
-            out = self.runtime("snk_new", [m.number(T_I32, k)], [T_I32], [K.ref])
-        elif op == GETF or op == SETF:
-            ft = self.mir(self.field(b if op == GETF else a, c if op == GETF else b))
-            p = self.pointer(self.read(b if op == GETF else a, K.ref))
-            at = self.core("ptradd", [p, m.number(T_I64, self.header + 8 * (c if op == GETF else b))])
-            if ft == T_I8:  # (the word of 0 or 1)
-                if op == GETF:
-                    out = self.core("set", [self.core("load word", [at]), m.number(T_I64, 0)])
-                else:
-                    self.core("store word", [self.core("select", [self.read(c, T_I8), m.number(T_I64, 2), m.number(T_I64, 0)]), at])
-            elif op == GETF:
-                out = self.core("load " + self.word_of(ft), [at])
-            elif ft == T_F64:
-                self.core("store float", [self.read(c, ft), at])
-            else:  # (the write barrier; an int may be a large one)
-                self.runtime("snk_store_" + ("int" if ft == K.int else "ref"), [at, self.read(c, ft)], [T_PTR, ft], [])
-        elif op == NEWLIST:
+        return out
+
+    def one_field(self, op: int, a: int, b: int, c: int) -> int:
+        """A field of an object read or written."""
+        m = self.b
+        K = self.k
+        out = -1
+        ft = self.mir(self.field(b if op == GETF else a, c if op == GETF else b))
+        p = self.pointer(self.read(b if op == GETF else a, K.ref))
+        at = self.core("ptradd", [p, m.number(T_I64, self.header + 8 * (c if op == GETF else b))])
+        if ft == T_I8:  # (the word of 0 or 1)
+            if op == GETF:
+                out = self.core("set", [self.core("load word", [at]), m.number(T_I64, 0)])
+            else:
+                self.core("store word", [self.core("select", [self.read(c, T_I8), m.number(T_I64, 2), m.number(T_I64, 0)]), at])
+        elif op == GETF:
+            out = self.core("load " + self.word_of(ft), [at])
+        elif ft == T_F64:
+            self.core("store float", [self.read(c, ft), at])
+        else:  # (the write barrier; an int may be a large one)
+            self.runtime("snk_store_" + ("int" if ft == K.int else "ref"), [at, self.read(c, ft)], [T_PTR, ft], [])
+        return out
+
+    def one_container(self, pc: int, op: int, a: int, b: int, c: int) -> int:
+        """Lists, strs and dicts."""
+        m = self.b
+        K = self.k
+        out = -1
+        if op == NEWLIST:
             out = self.runtime("snk_list_new", [m.number(T_I32, self.f.code[pc + 1])], [T_I32], [K.ref])
             for j in range(c):
                 self.append(out, self.have(b + j), self.mir(self.regs[b + j]))
@@ -1130,16 +1223,17 @@ class Front(Code):
         elif op == DSET:
             types = [K.ref, self.held(b), self.held(c)]
             self.runtime("snk_dict_set", [self.read(a, K.ref), self.have(b), self.have(c)], types, [])
-        elif op == DGET:
+        else:
             out = self.runtime("snk_dict_item", [self.read(b, K.ref), self.have(c)], [K.ref, self.held(c)], [self.mir(self.regs_after[a]), T_I8])
             self.leave_if(out + 1)
-        elif op == RET or op == RET0:
-            t2 = K.at(self.f.result)
-            back: list[int] = []
-            if t2 != K_NONE:
-                back.append(self.value(a, t2) if op == RET else self.zero(self.mir(t2)))
-            m.give(back + [m.number(T_I8, 0)])
-        elif op == BOX:
+        return out
+
+    def one_box(self, pc: int, op: int, a: int, b: int, c: int) -> int:
+        """A value made an Any and back, its type asked, and an int compared with a float."""
+        m = self.b
+        K = self.k
+        out = -1
+        if op == BOX:
             out = self.value(b, self.regs_after[a])
         elif op == UNBOX:
             t = self.opened(pc, 0, b)
@@ -1162,68 +1256,72 @@ class Front(Code):
                 out = self.core("not", [no, m.number(T_I8, 0)])
             else:
                 out = m.number(T_I8, 1 if t == K_FLOAT else 0)
-        elif op == CMPIF:
+        else:
             w1 = self.f.code[pc + 1]
             if w1 >= 8:
                 if not self.guarded:
                     raise Refused("a float compared with an int")
-                self.env[a] = self.compared(w1 - 8, self.read(b, T_F64), self.number(K_INT, self.read(c, K.int), True), True)
-                return
+                return self.compared(w1 - 8, self.read(b, T_F64), self.number(K_INT, self.read(c, K.int), True), True)
             x1, y1 = self.read(b, K.int), self.read(c, T_F64)
             if self.guarded:
                 out = self.compared(w1, self.number(K_INT, x1, True), y1, True)
             else:
                 out = self.runtime("snk_compare", [m.number(T_I32, w1), x1, y1], [T_I32, K.int, T_F64], [T_I8])
-        elif op == DYN:
-            what = self.f.code[pc + 1] & 255
-            if what == D_BUILTIN:
-                out = self.runtime("snk_dyn_builtin", [m.number(T_I32, self.f.code[pc + 1] >> 8)], [T_I32], [K.any])
+        return out
+
+    def one_dynamic(self, pc: int, b: int) -> int:
+        """A built-in function of dynamic code, and len() of an Any."""
+        m = self.b
+        K = self.k
+        out = -1
+        what = self.f.code[pc + 1] & 255
+        if what == D_BUILTIN:
+            out = self.runtime("snk_dyn_builtin", [m.number(T_I32, self.f.code[pc + 1] >> 8)], [T_I32], [K.any])
+        else:
+            t = self.opened(pc, 0, b)
+            if K.all[t][0] == im.LIST:
+                out = self.op("py::list::len", [self.env[b]])[0]
             else:
-                t = self.opened(pc, 0, b)
-                if K.all[t][0] == im.LIST:
-                    out = self.op("py::list::len", [self.env[b]])[0]
-                else:
-                    out = self.runtime("snk_dyn_len", [self.convert(self.env[b], t, K_ANY)], [K.any], [K.int, T_I8])
-                    self.leave_if(out + 1)
-        elif op == DYN2:
-            out = self.two(pc, b, c)
-        elif op == RAISE:
+                out = self.runtime("snk_dyn_len", [self.convert(self.env[b], t, K_ANY)], [K.any], [K.int, T_I8])
+                self.leave_if(out + 1)
+        return out
+
+    def one_raise(self, pc: int, op: int, a: int, b: int, c: int) -> int:
+        """RAISE and NEWEXC."""
+        m = self.b
+        K = self.k
+        out = -1
+        if op == RAISE:
             self.runtime("snk_raise", [self.value(a, K_OBJECT)], [K.ref], [])
             m.go(self.raised, [])
-        elif op == NEWEXC:
+        else:
             args = [m.number(T_I32, self.f.code[pc + 1])]
             types = [T_I32]
             if c:
                 args.append(self.value(b, self.get(b)))
                 types.append(self.held(b))
             out = self.runtime("snk_new_exception", args, types, [K.ref])
-        elif op == ABSF:
-            out = self.core("fabs", [self.read(b, T_F64)])
-        elif op == IS:
-            out = self.core("same", [self.address(b), self.address(c)])
-        elif op == GETG:
-            out = self.runtime("snk_get_global", [m.number(T_I32, k)], [T_I32], [self.mir(self.regs_after[a])], ["reads(globals)"])
-        elif op == SETG:
-            self.runtime("snk_set_global", [m.number(T_I32, k), self.value(a, self.get(a))], [T_I32, self.held(a)], [], ["writes(globals)"])
-        elif op in PLAIN:
-            word2, told = PLAIN[op]
-            args = []
-            types = []
-            for r in self.reads(pc):
-                args.append(self.value(r, self.get(r)))
-                types.append(self.held(r))
-            if told:
-                args.append(m.number(T_I32, self.f.code[pc + 1] if told == "word" else c))
-                types.append(T_I32)
-            nothing = not WRITES[op] or self.regs_after[a] == K_NONE
-            gives = [T_I8] if nothing else [self.mir(self.regs_after[a]), T_I8]
-            out = self.runtime("snk_" + word2, args, types, gives)
-            self.leave_if(out + len(gives) - 1)
-            out = -1 if nothing else out
-        else:
-            raise Refused(f"the instruction {op}")
-        if WRITES[op]:
-            self.env[a] = out
+        return out
+
+    def one_plain(self, pc: int, op: int, a: int, c: int) -> int:
+        """An instruction that a function of the runtime does as the VM does."""
+        m = self.b
+        out = -1
+        word2, told = PLAIN[op]
+        args = []
+        types = []
+        for r in self.reads(pc):
+            args.append(self.value(r, self.get(r)))
+            types.append(self.held(r))
+        if told:
+            args.append(m.number(T_I32, self.f.code[pc + 1] if told == "word" else c))
+            types.append(T_I32)
+        nothing = not WRITES[op] or self.regs_after[a] == K_NONE
+        gives = [T_I8] if nothing else [self.mir(self.regs_after[a]), T_I8]
+        out = self.runtime("snk_" + word2, args, types, gives)
+        self.leave_if(out + len(gives) - 1)
+        out = -1 if nothing else out
+        return out
 
     def small_ones(self, a: int, b: int) -> bool:
         return self.regs[a] == K_SMALL and self.regs[b] == K_SMALL
