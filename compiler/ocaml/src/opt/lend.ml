@@ -109,6 +109,34 @@ let lending (x : expr) callee args order lents (last : expr -> stmt) =
       if l = LBack || l = LHold then [ s; at (Try (after, [], [], [ give_back x.loc source y ])) ] else s :: after in
   List.rev !before @ convert (first @ rest)
 
+(* A list that is_type(x, T) or narrow(T, x) found to be a T, in a local of their own (Context.Hidden.asked): the function has it as it has an
+   argument, until it returns. Where it does not keep it,
+
+       had = False
+       try: ...; if had: give_back(from, v)
+                 v = <DynTo back>(x); from = x; had = True; ...
+       finally: if had: give_back(from, v) *)
+let given_back_at_end (b : stmt list) =
+  let asked = ref [] and steps = ref false in
+  List.iter (iter_stmt (fun (s : stmt) -> match s.s with Yield _ -> steps := true | _ -> ())) b;
+  let note (s : stmt) = match s.s with
+    | Assign (v, x) when Semantic.Context.Hidden.is_asked v.vname && conversion x <> None && flat x.ty -> asked := (v, x) :: !asked
+    | _ -> () in
+  List.iter (iter_stmt note) b;
+  Rewrite.iter_exprs (fun x -> match x.e with Comp (ss, _) -> List.iter (iter_stmt note) ss | _ -> ()) b;
+  if !asked = [] || !steps then None
+  else begin
+    let uses = G.of_body b in
+    let lent = List.filter_map (fun (v, x) ->
+        let u = uses.of_made x in
+        match (if u.returned then LKeep else G.lent ~until:true ~seen:uses.other_code u) with
+        | (LBack | LHold | LRead) as l -> Some ((v : var), (x, l))
+        | _ -> None) !asked in
+    (* (a local that one of its conversions keeps is kept) *)
+    let lent = List.filter (fun ((v : var), _) -> List.for_all (fun ((w : var), x) -> w.vid <> v.vid || List.exists (fun (_, (y, _)) -> y == x) lent) !asked) lent in
+    if lent = [] then None else Some lent
+  end
+
 let body (cx : Rewrite.ctx) (b : stmt list) =
   let any = ref false in
   Rewrite.iter_exprs (fun x -> if conversion x <> None then any := true) b;
@@ -132,6 +160,12 @@ let body (cx : Rewrite.ctx) (b : stmt list) =
       (ls, List.exists (function Some (LBack | LHold) -> true | _ -> false) ls || changed_after (ls, args)) in
     let user = function Builtin _ -> false | _ -> true in
     let apply ls args = List.map2 (fun l y -> match l with Some l -> with_lent y l | None -> y) ls args in
+    let until_end = Option.value (given_back_at_end b) ~default:[] in
+    let holders = Hashtbl.create 4 in
+    List.iter (fun ((v : var), (x, l)) ->
+        if l <> LRead && not (Hashtbl.mem holders v.vid) then Hashtbl.replace holders v.vid (v, new_local x "had" TBool, new_local x "from" TAny, x.loc)) until_end;
+    let give ((v : var), had, from, loc) =
+      Rewrite.stmt_at loc (If (mk (Local had) TBool loc, [ give_back loc (mk (Local from) TAny loc) (mk (Local v) v.vty loc) ], [])) in
     let rec expr (x : expr) : expr = match x.e with
       | Call (Builtin { bk = AnyBox | Dyn "reflist"; _ }, [ _ ], _) -> Rewrite.map_children (call ~boxed:true) block x
       | _ -> call ~boxed:false x
@@ -158,13 +192,29 @@ let body (cx : Rewrite.ctx) (b : stmt list) =
          | None -> y)
     and block b = List.concat_map stmt b
     and stmt (s : stmt) = match s.s with
+      | Assign (v, x) when Semantic.Context.Hidden.is_asked v.vname && conversion x <> None && not (List.exists (fun (_, (y, _)) -> y == x) until_end) ->
+        [ { s with s = Assign (v, Rewrite.map_children expr block x) } ]   (* (kept) *)
+      | Assign (v, x) when List.exists (fun (_, (y, l)) -> y == x && l = LRead) until_end -> [ { s with s = Assign (v, with_lent x LRead) } ]
+      | Assign (v, x) when List.exists (fun (_, (y, _)) -> y == x) until_end ->
+        let _, had, from, loc as h = Hashtbl.find holders v.vid in
+        let l = snd (snd (List.find (fun (_, (y, _)) -> y == x) until_end)) in
+        let _, source = Option.get (conversion x) in
+        let at k = Rewrite.stmt_at loc k in
+        [ give h; at (Assign (had, mk (Bool false) TBool loc)); { s with s = Assign (v, with_lent x l) }; at (Assign (from, source)); at (Assign (had, mk (Bool true) TBool loc)) ]
       | ExprStmt ({ e = Call (callee, args, order); ty = TNone; _ } as x) when user callee && List.exists (fun y -> conversion y <> None) args && snd (own ~boxed:true callee args) ->
         let ls = lents ~boxed:true callee args in
         let args = List.map2 (fun l y -> if l = None then expr y else Rewrite.map_children expr block y) ls args in
         lending x callee args order ls (fun call -> Rewrite.stmt_at s.sloc (ExprStmt call))
       | ExprStmt x -> [ { s with s = ExprStmt (call ~boxed:true x) } ]   (* (nobody has what it gives) *)
       | _ -> [ Rewrite.map_stmt expr block s ] in
-    block b
+    let b = block b in
+    if Hashtbl.length holders = 0 then b
+    else
+      let hs = Hashtbl.fold (fun _ h l -> h :: l) holders [] in
+      let hs = List.sort (fun ((v : var), _, _, _) ((w : var), _, _, _) -> compare v.vid w.vid) hs in
+      let _, _, _, loc = List.hd hs in
+      let none loc = Semantic.Builtin_facts.call AnyBox TAny loc [ mk None_ TNone loc ] in
+      List.concat_map (fun (_, had, from, loc) -> [ Rewrite.stmt_at loc (Assign (had, mk (Bool false) TBool loc)); Rewrite.stmt_at loc (Assign (from, none loc)) ]) hs @ [ Rewrite.stmt_at loc (Try (b, [], [], List.map give hs)) ]
   end
 
 (* -- the changes of typed code's list by dynamic code ------------------------------------------

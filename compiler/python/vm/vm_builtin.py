@@ -166,6 +166,7 @@ from vm.vm_types import (
     param_type,
     py_name,
     tuple_type,
+    test_type,
     type_index,
     union_boxes,
     union_ok,
@@ -495,6 +496,15 @@ def builtin(g: Gen, code: Code, x: Expr, b: Builtin, given: list[Expr], order: l
             r = expr(g, code, args[0])
             code.abc(ANYIS, d, r, c)
             code.word(w)
+        case "is_type" if b.of is not None:
+            r = expr(g, code, args[0])
+            match b.of:
+                case TClass(i):
+                    code.abc(ANYIS, d, r, 1)
+                    code.word(classref(g, g.program.classes[i]))
+                case of:
+                    code.abc(ANYIS, d, r, 2)
+                    code.word(test_type(g, of, line))
         case "any_get" if b.of is not None:
             c, w = any_what(g, line, b.of)
             place = read_place(args[0])

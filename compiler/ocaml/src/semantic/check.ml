@@ -6162,8 +6162,9 @@ and narrow_container fs loc (t : A.expr) (a : A.expr) =
   | _, TAny | _, TList TAny when (match ty with TList TAny -> x.ty = TAny | _ -> true) ->
     if not (dyn_reads_as ty) then error t.A.loc "narrow() of an Any with %s is not supported yet" (ty_name ty);
     let it, test = tested (to_any loc x) in
-    let r, last = hold_hidden fs loc "same" loc (dyn_to loc ~target:ty it) in
-    mk (Comp (test @ [ last ], r)) ty loc
+    let r = new_var (Hidden.asked loc) ty in
+    Hashtbl.replace fs.local_names r.vname (); Hashtbl.replace fs.vars r.vname r;
+    mk (Comp (test @ [ mk_stmt (Assign (r, dyn_to loc ~target:ty it)) loc ], r)) ty loc
   | _, TUnion ts when List.exists (equal_ty ty) ts ->
     let k = member_index ts ty in
     let it, test = tested_by (fun it -> mk (IsInstance (it, k)) TBool loc) x in

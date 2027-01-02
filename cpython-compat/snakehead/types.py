@@ -400,15 +400,23 @@ def _is(t: Any, x: Any) -> bool:
         return all(_is(args[0], v) for v in x)
     if args:
         made = getattr(x, "__orig_class__", None)
-        return made is not None and get_args(made) == args
+        if made is None:
+            raise TypeError(f"{type(x).__name__}(...) without its types: whether it is a {_name(t)} is not known here (write {_name(t)}(...))")
+        return get_args(made) == args
     return True
+
+
+def _asked(who: str, t: Any) -> None:
+    c = get_origin(t)
+    if c is None or len(_members(t)) > 1 or not (c in _CONTAINERS or isinstance(c, type) and getattr(c, "__parameters__", False)
+                                                 and not getattr(c, "_is_protocol", False)):
+        raise TypeError(f"{who}() takes a container's type with the types of its items, or a generic class's, not {_name(t)}: ask isinstance()")
 
 
 def is_type[T](x: object, t: TypeForm[T]) -> TypeIs[T]:
     """Whether `x` is a container of the type `t` (`list[int]`, `dict[str, int]`, `Box[int]`). Here its items are looked at; compiled,
     the type that it has tells."""
-    if get_origin(t) is None or _class(t) not in _CONTAINERS and not isinstance(_class(t), type):
-        raise TypeError(f"is_type() takes a container's type or a generic class's with its types, not {_name(t)}: ask isinstance()")
+    _asked("is_type", t)
     return _is(t, x)
 
 
@@ -420,6 +428,7 @@ def narrow(cls: Any, value: Any) -> Any:
     """`value` as a `cls`, or TypeError("expected cls, got type(value)") with the classes' names.
     `cls` is one class `isinstance` takes, or a container's type as is_type() takes it (specification 3.4)."""
     if get_origin(cls) is not None:
+        _asked("narrow", cls)
         if _is(cls, value):
             return value
         raise _wrong(cls, value)

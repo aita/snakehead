@@ -994,6 +994,45 @@ that may be None" (`Hir.TMaybe`), in a standard module or in the program; it hol
 
 `tests/cases/maybe_none.py`, `maybe_none_kinds.py` and `maybe_none_places.py`.
 
+## Containers with the types of their items
+
+Three functions of `snakehead.types` know what `isinstance()` does not say, the types in a container. They run under CPython too, and pass `mypy --strict`:
+
+```python
+from snakehead.types import is_type, make, narrow
+
+xs = make(list[float], [0, 1])      # [0.0, 1.0]: a new list[float]
+if is_type(x, list[int]):           # x is a list[int] here
+    print(sum(x))
+ys = narrow(list[int], x)           # x as a list[int], or TypeError("expected list[int], got list")
+```
+
+### make
+
+`make(T)` and `make(T, x)` give a new container of the type `T` with what `x` holds.
+
+- **`T`** is a `list`, a `dict`, a `set`, a `frozenset`, a `tuple` or a `deque` with the types of its items, in one another as deep as you like; or a generic class with its
+  types: `make(Box[float], a, n=b)` is `Box[float](a, n=b)`. A plain type is an error that says what to write (`int(x)`, `C(...)`).
+- **Numbers are converted**, in the containers inside too: an int where `T` has a float, and a bool where it has an int (or a float, where it has no int). In a union a value
+  whose type is there stays as it is. Any other value is a `TypeError`, or an error when the program is compiled if its type is known then.
+- **`x`** is any iterable (a mapping or pairs for a dict). The result is always a new container, and so are those in it.
+- **In python mode the container has its type for good**: `xs.append("a")` is a `TypeError`, where CPython appends. `make(list[int], x, fixed_type=False)` gives a list as
+  python mode makes its own, with the numbers converted. In snakehead mode each container has its type always, and `fixed_type=False` is an error.
+
+Not yet: in python mode a `deque` in another container; `*args` and `**kwargs`.
+
+### is_type and narrow
+
+`is_type(x, T)` says whether `x` could be given where a `T` is expected, and `narrow(T, x)` gives `x` itself if so. Neither copies or converts anything, and no list takes another type by being asked.
+
+- **`T`** is a container's type or a generic class's with its types. For `int`, `str` and plain classes use `isinstance()`; `narrow()` takes those too, as before.
+- **The type counts, not what `x` happens to hold**: a `list[int]` of snakehead mode is no `list[int | None]`, as it could not be given as one. An int is no float and a bool no int: `[1, True]` is no `list[int]`.
+- **In snakehead mode** `x` is a `T` where the answer is `True`, and has what an argument of that type has until the function returns: a value of another type that other code puts in
+  meanwhile is a `TypeError` there. Where the static type of `x` says that the answer is always `False`, the call is an error.
+- **Under CPython** a container does not know its type: the support package looks at every item. [Differences](differences.md) lists where the answers differ.
+
+Not yet: a `deque`; the objects of a generic class of python mode, which do not have their types.
+
 ## mypy --strict
 
 Every program Snakehead accepts passes `mypy --strict` (SPEC.md 3.1; `tests/mypy_test.py` checks

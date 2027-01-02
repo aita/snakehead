@@ -443,7 +443,7 @@ class Escape:
         return first + all_kept(why, line, [b]) if self.comparing_keeps(b, a) else first
 
     def kept_by_builtin(self, b: Builtin, x: Expr, args: list[Expr]) -> list[Kept]:
-        if b.op in ("any_box", "any_is", "any_get", "narrow"):
+        if b.op in ("any_box", "any_is", "is_type", "any_get", "narrow"):
             return []  # the object flows on with the box
         if b.op == "contains":
             why = "looked up by a __hash__ or an __eq__ that keeps it"

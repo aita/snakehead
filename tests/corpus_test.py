@@ -464,6 +464,10 @@ PROGRAMS += [
     ("softlists_inside", "tests/modules/softlists/inside.py", "tests/modules/softlists/inside.py", []),
     ("softlists_same", "tests/modules/softlists/same.py", "tests/modules/softlists/same.py", []),
     ("softlists_unions", "tests/modules/softlists/unions.py", "tests/modules/softlists/unions.py", []),
+    # make(), is_type() and narrow() of snakehead.types, of containers
+    ("makes", "tests/modules/makes/makes.py", "tests/modules/makes/makes.py", []),
+    ("makes_asks", "tests/modules/makes/asks.py", "tests/modules/makes/asks.py", []),
+    ("makes_fixed", "tests/modules/makes/fixed.py", "tests/modules/makes/fixed.py", []),
     ("dynlists", "tests/modules/dynlists/dynlists.py", "tests/modules/dynlists/dynlists.py", []),
     ("dynlists_tuples", "tests/modules/dynlists/dynlists_tuples.py", "tests/modules/dynlists/dynlists_tuples.py", []),
     ("dynvalues", "tests/modules/dynvalues/dynvalues.py", "tests/modules/dynvalues/dynvalues.py", []),
@@ -922,6 +926,21 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
         "True False None 1\nrefused\nrefused\nrefused\nrefused\n{'a': 1, 2: 3}\n",
         "changed\nchanged\nchanged\nTrue False None 2\ntaken\ntaken\ntaken\ntaken\n"
         "{'a': 1, 2: 3, 'x': 1, 'list': [1], 'pair': 1, 'maybe': 1}\n",
+    ),
+    # what make() makes takes values of its type alone (docs/differences.md)
+    "makes_fixed": (
+        "TypeError: a list[float] takes no str (typed code holds the list, whose hint gives its items' type) [1.0]\n"
+        "TypeError: a list[int] takes no str (typed code holds the list, whose hint gives its items' type) [[1]]\n"
+        "TypeError: a list[int] takes no str (typed code holds the list, whose hint gives its items' type) TypeError: a list[int] takes no NoneType (typed code holds the list, whose hint gives its items' type) deque([1])\n"
+        "TypeError: a list[int] takes no str (typed code holds the list, whose hint gives its items' type) {'a': [1]}\n"
+        "1.0\n"
+        "taken [1, 'a']\n",
+        "taken [1.0, 'a']\n"
+        "taken [[1, 'a']]\n"
+        "taken taken deque([None, 1, 'a'])\n"
+        "taken {'a': [1, 'x']}\n"
+        "1\n"
+        "taken [1, 'a']\n",
     ),
     # a closure that typed code keeps keeps what it captured (docs/design/list-item-types.md, 2)
     "softlists_same": (

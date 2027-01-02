@@ -778,6 +778,7 @@ let member_kind loc (m : ty) =
 let rec test_type loc (t : ty) =
   let it f = let d, key = f () in intern !img.types key (fun () -> d) in
   let tuple is = it (fun () -> (DTuple is, "t" ^ String.concat "," (List.map string_of_int is))) in
+  let kind k = it (fun () -> (DKind k, Printf.sprintf "k%d" k)) in
   let rec told t = match t with   (* (whether the type in the table says it all) *)
     | TList e | TTupleOf e | TOptional e | TMaybe e -> told e
     | TTuple ts -> List.for_all told ts
@@ -786,13 +787,13 @@ let rec test_type loc (t : ty) =
   let t = match t with TVar n -> Option.value (List.assoc_opt n !tsubst) ~default:t | _ -> t in
   if told t then type_index loc t
   else match t with
-    | TDict (k, v) -> tuple [ it (fun () -> (DKind 0, "k0")); test_type loc k; test_type loc v ]
-    | TSet e -> tuple [ it (fun () -> (DKind 1, "k1")); test_type loc e ]
-    | TFrozenSet e -> tuple [ it (fun () -> (DKind 2, "k2")); test_type loc e ]
+    | TDict (k, v) -> let d = kind 0 in let k = test_type loc k in let v = test_type loc v in tuple [ d; k; v ]
+    | TSet e -> let s = kind 1 in let e = test_type loc e in tuple [ s; e ]
+    | TFrozenSet e -> let s = kind 2 in let e = test_type loc e in tuple [ s; e ]
     | TList e -> let i = test_type loc e in it (fun () -> (DList (i, 0), Printf.sprintf "l%d" i))
     | TTupleOf e -> let i = test_type loc e in it (fun () -> (DTupleOf i, Printf.sprintf "T%d" i))
     | TTuple ts -> tuple (List.map (test_type loc) ts)
-    | TOptional e | TMaybe e -> let is = [ test_type loc e; type_index loc TNone ] in it (fun () -> (DUnion is, "U" ^ String.concat "," (List.map string_of_int is)))
+    | TOptional e | TMaybe e -> let e = test_type loc e in let is = [ e; type_index loc TNone ] in it (fun () -> (DUnion is, "U" ^ String.concat "," (List.map string_of_int is)))
     | TUnion ts -> let is = List.map (test_type loc) ts in it (fun () -> (DUnion is, "U" ^ String.concat "," (List.map string_of_int is)))
     | t -> type_index loc t
 

@@ -234,6 +234,7 @@ let rec of_body (body : stmt list) =
   and st (s : stmt) =
     (match s.s with
      | Assign (v, x) when v.boxed || v.vglobal <> None -> use all x
+     | Assign (v, x) when Context.Hidden.is_asked v.vname -> edge x v   (* (given back where the function ends: Opt.Lend) *)
      | Assign (v, x) -> held x; edge x v
      | SetIndex (d, k, x) -> use changed d; use kept k; use kept x
      | AugIndex (d, _, _, x) -> use changed d; use kept x

@@ -1,0 +1,16 @@
+snakehead-interface 1
+module make_containers (make_containers.py)
+imports collections
+class Box: heap
+  field v: T
+  field n: int
+  def __init__(v: T, n: int) -> None: noalloc; escapes v, n
+def counted(n: int) -> Iterator[int]: generator; may raise ValueError, KeyboardInterrupt, RecursionError; noalloc; escapes n
+def lists(n: int, ints: list[int]) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RecursionError, UnicodeEncodeError; may allocate; escapes n, ints
+def others(n: int, ints: list[int]) -> None: may raise OverflowError, KeyboardInterrupt, KeyError, ValueError, RuntimeError, RecursionError, IndexError, UnicodeEncodeError; may allocate; escapes n
+def size(x: list[int] | str | None) -> int: may raise RecursionError; may allocate; escapes x
+def first(x: list[int] | str) -> int: may raise IndexError, TypeError, RecursionError; noalloc
+def main() -> None: may raise OverflowError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, KeyError, ValueError, RuntimeError, IndexError, TypeError; may allocate
+def $init() -> None: may raise OverflowError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, KeyError, ValueError, RuntimeError, IndexError, TypeError; may allocate
+def $start() -> None: may raise OverflowError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, KeyError, ValueError, RuntimeError, IndexError, TypeError; may allocate
+cpp-interface 4976d0740c51fba05ec2c5b81d6c727d

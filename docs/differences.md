@@ -436,6 +436,14 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
     list from the start, of those types: given as a `list[int]` it is a `TypeError`, whatever it holds at that moment;
   - a typed function that takes a `list[Any]` has the same list too, and a value that it puts in is a `TypeError` in the same cases;
   - `id(xs)` may be another number after the list was given. `is` answers as in CPython.
+- **What `make()` of `snakehead.types` gives takes values of its type alone** in python mode: `make(list[int]).append("a")` is a `TypeError`. CPython's list takes it (mypy reports
+  it). `fixed_type=False` gives a list that takes any value. On the VM a dict and a set that it gives take other values still. `make(Box[float], 1)` of a generic class converts the 1, which prints as `1.0`;
+  the support package leaves it.
+- **`is_type(x, list[int])` and `narrow(list[int], x)` go by the type of the list**, where the support package looks at the items, as CPython's lists have no types:
+  - an empty list that snakehead mode made as a `list[str]` is no `list[int]`; under CPython it is;
+  - a `list[int]` that snakehead mode or `make()` made is no `list[int | None]`; under CPython it is;
+  - of `Box(1)`, made without its types, `is_type(b, Box[int])` is a `TypeError` under CPython, and `True` compiled.
+- **`narrow(int, x)` of an `Any` that holds a bool** is a `TypeError`; the support package gives the bool back, as `isinstance(True, int)` holds (SPEC.md 8, 19).
 - **A list in a dict of python mode** given to a function of snakehead mode that changes or keeps the dict (`x: dict[str, list[int]]`) is one list for both
   in the same way, for good. Where such a function only reads the dict, it has a copy. On the VM one form is left in which a change is lost without an error, to be mended in
   0.5.1: a list that dynamic code puts into the dict after typed code took that, and that typed code then changes (`h = Holds(d)`, `d["c"] = [1]`, then a method's
@@ -632,8 +640,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   and `snakehead.types.narrow(T, x)` are not. The checker makes each operation on an `Any` a node of its own, so the
   program that was checked says where they are, and nothing is checked twice. A name that `isinstance()`, a function of a `TypeIs[T]` or a pattern tested on
   every way to a place counts as tested there (`tested.ml`); the items of a tested dict or list are `Any`s again. Of `x.a.b` the first
-  operation is reported. One on a name that `untyped` reports is not, unless that tag is off. Limits: `narrow()` takes a class
-  by its name (`narrow(list, x)`, not `narrow(list[int], x)`); what a `defaultdict` or a `Counter` gives is an `Any`
+  operation is reported. One on a name that `untyped` reports is not, unless that tag is off. Limits: what a `defaultdict` or a `Counter` gives is an `Any`
   whatever hint it has.
 - `never-called`: a function or method without hints that nothing in the program calls, so that it is not compiled (types.md,
   "Inference"), at the `def` of each. Where the program has an error, it is given

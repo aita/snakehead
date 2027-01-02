@@ -2,6 +2,8 @@
 
     python -m unittest discover -s tests/cpython-compat
 """
+import collections
+import collections.abc
 import concurrent.futures
 import os
 import subprocess
@@ -23,11 +25,70 @@ class Modules(unittest.TestCase):
     def test_old_names_are_the_same_objects(self) -> None:
         for module in (pragma, runtime, types):
             for name in module.__all__:
-                if name in ("Closable", "Numeric", "Seekable"):  # (0.3's own: never at the top)
+                if name in ("Closable", "Numeric", "Seekable", "is_type", "make"):  # (0.3's own: never at the top)
                     self.assertFalse(hasattr(snakehead, name))
                     continue
                 self.assertIs(getattr(snakehead, name), getattr(module, name), name)
         self.assertEqual(snakehead.__all__, [])
+
+
+class Box[T]:
+    def __init__(self, v: T) -> None:
+        self.v = v
+
+
+class Containers(unittest.TestCase):
+    """make(), is_type() and narrow() of a container's type"""
+
+    def test_make_converts_numbers(self) -> None:
+        xs = types.make(list[float], [0, True, 2.5])
+        self.assertEqual(repr(xs), "[0.0, 1.0, 2.5]")
+        self.assertEqual(repr(types.make(dict[str, list[float]], {"a": [0, 1]})), "{'a': [0.0, 1.0]}")
+        self.assertEqual(repr(types.make(tuple[int, str], (True, "a"))), "(1, 'a')")
+        self.assertEqual(repr(types.make(collections.deque[float], [1, 2], 1)), "deque([2.0], maxlen=1)")
+        self.assertEqual(repr(types.make(list[int | None], [None, True, 2])), "[None, 1, 2]")
+        self.assertEqual(repr(types.make(list[float | str], [1, "a"])), "[1.0, 'a']")
+        self.assertEqual(types.make(Box[float], 1).v, 1)
+
+    def test_make_makes_a_new_one(self) -> None:
+        rows = [[1], [2]]
+        made = types.make(list[list[int]], rows)
+        self.assertEqual(made, rows)
+        self.assertIsNot(made, rows)
+        self.assertIsNot(made[0], rows[0])
+        self.assertEqual((types.make(list[int]), types.make(set[int]), types.make(tuple[int, ...])), ([], set(), ()))
+
+    def test_make_refuses(self) -> None:
+        for t, x, text in [(list[int], ["a"], "expected int, got str"), (list[int], [1.5], "expected int, got float"),
+                           (tuple[int, str], (1,), "expected tuple[int, str], got 1 items"),
+                           (list[int | None], ["a"], "expected int | None, got str")]:
+            with self.assertRaises(TypeError) as raised:
+                types.make(t, x)
+            self.assertEqual(str(raised.exception), text)
+        for plain in (int, list, Box):
+            with self.assertRaises(TypeError):
+                types.make(plain, 1)
+        with self.assertRaises(TypeError):
+            types.make(list[int], [1], [2])
+
+    def test_is_type(self) -> None:
+        for x, t, is_one in [([1], list[int], True), ([True], list[int], False), ([1], list[float], False), ([], list[int], True),
+                             ([1, None], list[int | None], True), ({"a": [1]}, dict[str, list[int]], True), ({1}, set[str], False),
+                             ((1, "a"), tuple[int, str], True), ((1,), tuple[int, str], False), ((1, 2), tuple[int, ...], True),
+                             (Box[int](1), Box[int], True), (Box[int](1), Box[str], False), (5, list[int], False)]:
+            self.assertEqual(types.is_type(x, t), is_one, (x, t))
+        for plain in (int, Box, int | str, list[int] | None, collections.abc.Callable[[int], int]):
+            with self.assertRaises(TypeError):
+                types.is_type(1, plain)
+        with self.assertRaises(TypeError):   # (made without its types, which CPython then does not know)
+            types.is_type(Box(1), Box[int])
+
+    def test_narrow(self) -> None:
+        xs = [1, 2]
+        self.assertIs(types.narrow(list[int], xs), xs)
+        with self.assertRaises(TypeError) as raised:
+            types.narrow(list[int], ["a"])
+        self.assertEqual(str(raised.exception), "expected list[int], got list")
 
 
 class FixedWidth(unittest.TestCase):

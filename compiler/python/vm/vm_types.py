@@ -969,6 +969,62 @@ def member_kind(g: Gen, named: Ty, line: int) -> int:
             return type_index(g, m, line)
 
 
+def told(t: Ty) -> bool:
+    """Whether the type in the image's table says all of t."""
+    match t:
+        case TList(e) | TTupleOf(e) | TOptional(e):
+            return told(e)
+        case TTuple(ts):
+            return all(told(u) for u in ts)
+        case TDict() | TSet() | TFrozenSet() | TUnion():
+            return False
+        case _:
+            return True
+
+
+def test_type(g: Gen, named: Ty, line: int) -> int:
+    """The type that is_type(x, T) asks for (ANYIS's third form): a dict and a set are a tuple of their kind and the types in them."""
+    t = named
+    match named:
+        case TVar(name):
+            t = BOUND.get(name, named)
+        case _:
+            pass
+    im = g.image
+    if told(t):
+        return type_index(g, t, line)
+    match t:
+        case TDict(k, v):
+            d = im.add_type("k0", [19], 0)
+            ki = test_type(g, k, line)
+            return tuple_desc(g, [d, ki, test_type(g, v, line)])
+        case TSet(e):
+            d = im.add_type("k1", [19], 1)
+            return tuple_desc(g, [d, test_type(g, e, line)])
+        case TFrozenSet(e):
+            d = im.add_type("k2", [19], 2)
+            return tuple_desc(g, [d, test_type(g, e, line)])
+        case TList(e):
+            i = test_type(g, e, line)
+            return im.add_type(f"l{i}", [5, i], 0)
+        case TTupleOf(e):
+            i = test_type(g, e, line)
+            return im.add_type(f"T{i}", [14, i])
+        case TTuple(ts):
+            return tuple_desc(g, [test_type(g, u, line) for u in ts])
+        case TOptional(e):
+            i = test_type(g, e, line)
+            return union_desc(g, [i, type_index(g, TNone(), line)])
+        case TUnion(ts):
+            return union_desc(g, [test_type(g, u, line) for u in ts])
+        case _:
+            return type_index(g, t, line)
+
+
+def union_desc(g: Gen, ms: list[int]) -> int:
+    return g.image.add_type("U" + commas(ms), [21, len(ms)] + ms)
+
+
 def protocol_of(g: Gen, t: Ty) -> Cls | None:
     match base_ty(t):
         case TClass(i):
