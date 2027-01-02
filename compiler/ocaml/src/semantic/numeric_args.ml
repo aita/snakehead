@@ -1,7 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
 (* The functions, the methods and the classes with a type parameter bound by snakehead.types.Numeric.
 
-   Their bodies are checked once for each of its types (Check.monomorphise), and the program keeps the instances its
+   Their bodies are checked once for each of its types (Check_bodies.monomorphise), and the program keeps the instances its
    calls ask for. One whose body does not check for its type (a fixed width where an int is wanted, say) is an
    error only at a call that gives that type. *)
 

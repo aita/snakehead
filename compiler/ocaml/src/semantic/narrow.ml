@@ -34,7 +34,7 @@ let path_id base f =
     id
 
 (* The statement that ends an assignment expression's Comp (its assignment to the name, last), by
-   its id, with the name's variable (Check.check_walrus). *)
+   its id, with the name's variable (Check_names.check_walrus). *)
 let walrus_ends : (int, stmt * var) Hashtbl.t = Hashtbl.create 16
 
 let walrus_var (x : expr) =
@@ -45,7 +45,7 @@ let walrus_var (x : expr) =
   | _ -> None
 
 (* The reads of the unit being checked that a later `:=` in it overtakes (Ast_walk.overtaken;
-   Check.check_stmt sets it): each is taken into a temporary where it stands (held_read), whatever
+   Check_base.check_stmt sets it): each is taken into a temporary where it stands (held_read), whatever
    the checker makes of the expression around it. The Comp's statement is in [held_reads], by its
    id, with the variable read. *)
 let overtaken : (A.loc * string) list ref = ref []
@@ -80,8 +80,8 @@ let rec narrow_key (x : expr) =
   | Field (b, _, f) -> Option.map (fun k -> path_id k f.fname) (base_key b)
   | Comp _ -> Option.bind (own_attribute_read x) narrow_key
   | NarrowedAs (y, _, None, _) | NotNone (y, _) -> narrow_key y   (* a narrowed field, tested again *)
-  | Call (Builtin { info = { bcall = CFunc "snakehead::free_var"; _ }; _ }, y :: _, _) -> narrow_key y   (* a closure's read of a local assigned later, tested (Check.forward_ref) *)
-  (* an exception's __cause__ and __context__ (Check.exception_attribute): as fields, which a
+  | Call (Builtin { info = { bcall = CFunc "snakehead::free_var"; _ }; _ }, y :: _, _) -> narrow_key y   (* a closure's read of a local assigned later, tested (Check_names.forward_ref) *)
+  (* an exception's __cause__ and __context__ (Check_attributes.exception_attribute): as fields, which a
      program cannot assign here *)
   | Call (Builtin { info = { bcall = CFunc ("snakehead::exception_cause" | "snakehead::exception_context" as f); _ }; _ }, [ b ], _) ->
     Option.map (fun k -> path_id k (if f = "snakehead::exception_cause" then "__cause__" else "__context__")) (base_key b)
@@ -144,7 +144,7 @@ let code_ran = ref 0
    one), to its field path's key and the count when it was made *)
 let lit_ids : (int, int * int) Hashtbl.t = Hashtbl.create 16
 
-(* the expressions of the unit being checked (Check.check_stmt sets it) *)
+(* the expressions of the unit being checked (Check_base.check_stmt sets it) *)
 let current_unit : A.expr list ref = ref []
 
 (* The key a Literal narrowing of key [key] is kept under: a local's own, or for a field a new
@@ -618,7 +618,7 @@ and quiet_loop fs (s : A.stmt) =
      | _ -> false)
   | _ -> false
 
-(* the loop about to be checked is one (Check.check_stmt sets it) *)
+(* the loop about to be checked is one (Check_base.check_stmt sets it) *)
 let loop_is_quiet = ref false
 
 (* The narrowings a loop starts with, and what to do once it has counted its passes *)
@@ -851,11 +851,11 @@ let bool_is fs (x : expr) v =
 (* Whether every object of class [c] is one isinstance(x, d) takes *)
 let all_of (c : cls) (d : cls) = List.exists (fun k -> generic_of k == d) (c :: strict_ancestors c)
 
-(* The tests isinstance() folds to True (Check.isinstance_one), with the key of what they test *)
+(* The tests isinstance() folds to True (Check_builtins.isinstance_one), with the key of what they test *)
 let always_so : (expr * int) list ref = ref []
 let always (c : expr) (x : expr) = Option.iter (fun key -> always_so := (c, key) :: !always_so) (base_key x); c
 
-(* The calls that a test of their argument's type follows (Check.told), with the test: what it narrows, they do *)
+(* The calls that a test of their argument's type follows (Check_operators.told), with the test: what it narrows, they do *)
 let told_by : (expr * expr) list ref = ref []
 (* The arguments of those calls, whose classes stay objects (Value_classes): a value has no type to test, and where the test stands for the
    call the program checked no longer shows the parameter the argument was given to *)
@@ -1055,7 +1055,7 @@ let rec exits ?(is_exit = fun (_ : A.stmt) -> false) (body : A.stmt list) =
   match List.rev body with
   | { A.s = A.Return _ | A.Raise _ | A.Break | A.Continue; _ } :: _ -> true
   | { A.s = A.Expr { desc = A.Call ({ desc = A.Name ("assert_never", _); _ }, _, _); _ }; _ } :: _ -> true
-  | s :: _ when is_exit s -> true   (* sys.exit() (Check.is_sys_exit) *)
+  | s :: _ when is_exit s -> true   (* sys.exit() (Check_tools.is_sys_exit) *)
   | { A.s = A.If (_, b, o); _ } :: _ -> exits ~is_exit b && exits ~is_exit o
   | _ -> false
 

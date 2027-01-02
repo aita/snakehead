@@ -82,7 +82,7 @@ module Hidden = struct
   let h = Names.hidden
 
   (* a built-in function or exception as the checker's own code names it: the program's names
-     cannot hide it (Check.check_call) *)
+     cannot hide it (Check_expr.check_call) *)
   let builtin n = h ("builtin_" ^ n)
 
   let builtin_named name =
@@ -97,7 +97,7 @@ module Hidden = struct
   (* the loop variable of `for a, b in ...`, unpacked at the top of the body *)
   let item (loc : A.loc) = h (Printf.sprintf "item%d_%d" loc.line loc.col)
 
-  (* a file without a name whose method's arguments may raise (Check.check_stmt) *)
+  (* a file without a name whose method's arguments may raise (Check_base.check_stmt) *)
   let file (loc : A.loc) = h (Printf.sprintf "file_%d_%d" loc.line loc.col)
 
   (* the executor of `with InterpreterPoolExecutor(...)`, shut down when the block is left *)
@@ -143,7 +143,7 @@ module Hidden = struct
   let prop_value (loc : A.loc) = h (Printf.sprintf "value%d_%d" loc.line loc.col)
 
   (* parameter [k] of the lambda that passes a function with default values where a Callable of
-     fewer parameters is expected (Check.with_defaults) *)
+     fewer parameters is expected (Check_functions.with_defaults) *)
   let shorter_arg k = h (Printf.sprintf "shorter_arg%d" k)
 
   (* the function that lambda calls, read when it is made (not the variable, which a later def
@@ -151,25 +151,25 @@ module Hidden = struct
   let shorter_fn (loc : A.loc) = h (Printf.sprintf "shorter_fn_%d_%d" loc.line loc.col)
 
   (* an Any argument of an overloaded function, its [i]th, and the result of the calls that tell its
-     type (Check.overload_by_kind); a value's call has all its arguments at one place *)
+     type (Check_expr.overload_by_kind); a value's call has all its arguments at one place *)
   let overload_arg (loc : A.loc) i = h (Printf.sprintf "overload_arg%d_%d_%d" i loc.line loc.col)
   let overload_result (loc : A.loc) i = h (Printf.sprintf "overload_result%d_%d_%d" i loc.line loc.col)
 
-  (* the default of a parameter an overloaded function's value was not given (Check.called_as_value) *)
+  (* the default of a parameter an overloaded function's value was not given (Check_expr.called_as_value) *)
   let not_given = "\x00not given"
 
-  (* a part of an augmented assignment's target, evaluated once (Check.once) *)
+  (* a part of an augmented assignment's target, evaluated once (Check_assign.once) *)
   let aug_target (loc : A.loc) = h (Printf.sprintf "aug_%d_%d" loc.line loc.col)
 
   let shorter_value (loc : A.loc) = h (Printf.sprintf "shorter_value_%d_%d" loc.line loc.col)
 
   (* what a method of a base class gives whose Self is a subclass here, before and after it is
-     read as one (Check.self_result) *)
+     read as one (Check_names.self_result) *)
   let self_result (loc : A.loc) = h (Printf.sprintf "self_result_%d_%d" loc.line loc.col)
 
   let self_narrowed (loc : A.loc) = h (Printf.sprintf "self_narrowed_%d_%d" loc.line loc.col)
 
-  (* the read of an attribute both a class and its objects have (Check.instance_attribute): its
+  (* the read of an attribute both a class and its objects have (Check_attributes.instance_attribute): its
      object and its value, [k] of the scope *)
   let attribute_of k = h (Printf.sprintf "attribute_of_%d" k)
   let attribute_value k = h (Printf.sprintf "attribute_value_%d" k)
@@ -180,14 +180,14 @@ module Hidden = struct
   (* argument [k] of a class's maker (Decl.add_makers) *)
   let maker_arg k = h (Printf.sprintf "maker_arg%d" k)
 
-  (* a call of a type object, t(args) (Check.type_call): the type, argument [k] and the object *)
+  (* a call of a type object, t(args) (Check_classes.type_call): the type, argument [k] and the object *)
   let tcall_type (loc : A.loc) = h (Printf.sprintf "tcall_type_%d_%d" loc.line loc.col)
 
   let tcall_arg k (loc : A.loc) = h (Printf.sprintf "tcall_arg%d_%d_%d" k loc.line loc.col)
 
   let tcall_value (loc : A.loc) = h (Printf.sprintf "tcall_value_%d_%d" loc.line loc.col)
 
-  (* reflect.method(o, name, ...) (Check.reflect_method): the object, the name and the method *)
+  (* reflect.method(o, name, ...) (Check_reflection.reflect_method): the object, the name and the method *)
   let rmeth_obj (loc : A.loc) = h (Printf.sprintf "rmeth_obj_%d_%d" loc.line loc.col)
 
   let rmeth_name (loc : A.loc) = h (Printf.sprintf "rmeth_name_%d_%d" loc.line loc.col)
@@ -195,7 +195,7 @@ module Hidden = struct
   let rmeth_value (loc : A.loc) = h (Printf.sprintf "rmeth_value_%d_%d" loc.line loc.col)
 
 
-  (* reflect.find_type(name, C) (Check.reflect_find_type): the name, its last part and the class *)
+  (* reflect.find_type(name, C) (Check_reflection.reflect_find_type): the name, its last part and the class *)
   let ftype_name (loc : A.loc) = h (Printf.sprintf "ftype_name_%d_%d" loc.line loc.col)
 
   let ftype_attr (loc : A.loc) = h (Printf.sprintf "ftype_attr_%d_%d" loc.line loc.col)
@@ -306,7 +306,7 @@ module Hidden = struct
   (* what a call that gives nothing gives as a value of dynamic code, where it is: a statement may hold several *)
   let none_result loc = part "none" loc
 
-  (* the StopIteration that leaves a generator expression run as a comprehension (Check.genexp_body) *)
+  (* the StopIteration that leaves a generator expression run as a comprehension (Check_tools.genexp_body) *)
   let genexp_stop loc = part "stop" loc
   let is_genexp_stop name = String.starts_with ~prefix:(h "part_stop_") name
 
@@ -354,7 +354,7 @@ type comp_state = {
   cs_any : bool;  (** a set or a dict of dynamic code: an Any *)
   cs_running : var option ref option;
       (** of a generator expression: whether its own code runs, not its consumer's (a set's hash of
-          an element, the truth any() tests), once something needs to know (Check.genexp_body) *)
+          an element, the truth any() tests), once something needs to know (Check_tools.genexp_body) *)
 }
 
 type fscope = {
@@ -472,7 +472,7 @@ let match_narrowing : (H1.Tree.expr * (int * ty) list) list ref = ref []
 let cffi_funcs : (string * string * string, func) Hashtbl.t = Hashtbl.create 8
 
 (* In an import cycle, the method closures of a class another module's check followed
-   (Check.ensure_fields) before the class's own module checked its bodies: they belong to the
+   (Check_classes.ensure_fields) before the class's own module checked its bodies: they belong to the
    class's module, which appends them when its check_bodies runs (by C++ module name). *)
 let foreign_method_closures : (string, (func * cls) list) Hashtbl.t = Hashtbl.create 4
 
@@ -503,7 +503,7 @@ let overloads : (string, (signature * A.loc) list) Hashtbl.t = Hashtbl.create 8
    first stored as a P (Types.erase). *)
 let erased : (string * string, cls) Hashtbl.t = Hashtbl.create 8
 
-(* The checker's Check.ensure_fields (a class's fields, inferred from its __init__), which a
+(* The checker's Check_classes.ensure_fields (a class's fields, inferred from its __init__), which a
    conformance check needs: set by the checker. *)
 let ensure_fields_hook : (cls -> unit) ref = ref (fun _ -> ())
 
@@ -523,7 +523,7 @@ let cycle_pending : (string, string * string * bool) Hashtbl.t = Hashtbl.create 
 
 (* Each member's cross-module imports (Check.cycle_member.cm_imports_of), by C++ module name:
    another module's check may follow one of its classes first, and a name not bound yet
-   must then get D9's hint rather than a bare "unknown name" (Check.ensure_fields). Filled by
+   must then get D9's hint rather than a bare "unknown name" (Check_classes.ensure_fields). Filled by
    Check.check_cycle. *)
 let cycle_member_imports : (string, (string * string * string * string * bool) list) Hashtbl.t =
   Hashtbl.create 4

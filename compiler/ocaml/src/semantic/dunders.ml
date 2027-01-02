@@ -295,7 +295,7 @@ let order (op : A.cmpop) =
 let mirrored (op : A.cmpop) = match op with A.Lt -> A.Gt | A.Gt -> A.Lt | A.LtE -> A.GtE | A.GtE -> A.LtE | op -> op
 
 (* The runtime function that answers whether b's class is a proper subclass of a's, so that `a < b`
-   asks b.__gt__(a) first (Check.object_order_of), and whether the program has a call of it: for objects of a class
+   asks b.__gt__(a) first (Check_comparisons.object_order_of), and whether the program has a call of it: for objects of a class
    that turns out to have none below it, Hold leaves a.__lt__(b) alone *)
 let reflected_first = "snakehead::reflected_first"
 let any_reflected = ref false
@@ -425,7 +425,7 @@ let is_constant (e : A.expr) =
   | _ -> false
 
 (* Whether [e] may give an object with an __iter__ of its class, so that its type is worth asking
-   (Check.iterator_arg): not a built-in's call, nor a display. *)
+   (Check_comprehensions.iterator_arg): not a built-in's call, nor a display. *)
 let rec may_iterate ~builtin (e : A.expr) =
   match e.desc with
   | A.Name _ | A.Attribute _ | A.Subscript _ -> true

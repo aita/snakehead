@@ -20,7 +20,7 @@ let is_ours : (string -> string -> string -> bool) ref = ref (fun _ _ _ -> false
 
 let () = Hashtbl.replace Diag.shown_names mark ""
 
-(* Names not met that a text of the program is spelled with the mark for, where the class has only the standard module's (Check.seen_of):
+(* Names not met that a text of the program is spelled with the mark for, where the class has only the standard module's (Check_tools.seen_of):
    the mark after one of them is no text of the program's either *)
 let sought : (string, unit) Hashtbl.t = Hashtbl.create 4
 let seek n = Hashtbl.replace sought n (); n ^ mark

@@ -2458,7 +2458,7 @@ let is_private_in (u : unit_) n =
 
 (* The function of bisect or heapq that the function [n] is for objects ordered by a method of their
    class (stdlib/heapq.py) *)
-let objects_variant = Check.objects_variant
+let objects_variant = Check_generics.objects_variant
 
 (* Whether modules in [exports] names the module [u]: one of the program's own *)
 let registered (r : Project.register) (u : unit_) =
@@ -2516,7 +2516,7 @@ let reach ?(register = Project.Reg_none) st (root : unit_) =
       List.iter (visit u) (Syntax.Overloads.parts n);
       (* a generic class of stdlib/ whose calls and instances are definitions beside it (Types.maker, given_class); random.choice(range(n)) *)
       if Stdmods.in_dir u.path then List.iter (visit u) [ "_snk_new_" ^ n; "_snk_class_" ^ n ^ "_str"; "_snk_class_" ^ n ^ "_bytes"; "_snk_" ^ n ^ "_of_range"; "snk_real_" ^ n ];
-      (* (and those of iterables of several types: Check.mixed_variant) *)
+      (* (and those of iterables of several types: Check_generics.mixed_variant) *)
       if Stdmods.in_dir u.path && u.pyname = "itertools" then List.iter (fun k -> visit u ("_snk_" ^ n ^ "_mixed" ^ k)) [ ""; "_2"; "_3"; "_4" ];
       let acc = Hashtbl.create 16 in
       let d = Hashtbl.find u.defs n in
@@ -2595,7 +2595,7 @@ let reach ?(register = Project.Reg_none) st (root : unit_) =
   (* pickle.loads reached, by whatever name the program calls it: a stream names a class of any module of the program *)
   if (match Hashtbl.find_opt st.units "pickle" with Some p -> Stdmods.in_dir p.path && Hashtbl.mem seen ("pickle", "loads") | None -> false) then
     List.iter (fun (u : unit_) -> if own u then Hashtbl.iter (fun k _ -> visit u k) u.defs) st.order;
-  (* bisect's and heapq's functions for objects (Check.objects_function), where the program has a class
+  (* bisect's and heapq's functions for objects (Check_generics.objects_function), where the program has a class
      whose objects are ordered *)
   let ordered (s : A.stmt) = match s.s with
     | A.ClassDef c ->
@@ -2606,7 +2606,7 @@ let reach ?(register = Project.Reg_none) st (root : unit_) =
     List.iter (fun (u : unit_) ->
         if List.mem u.pyname [ "bisect"; "heapq" ] then
           List.iter (fun n -> if Hashtbl.mem seen (u.pyname, n) then visit u (objects_variant n)) (List.of_seq (Hashtbl.to_seq_keys u.defs))) st.order;
-  (* the functions that a thread pool's submit(f, a) and map(f, xs) are calls of (Check.pool_call) *)
+  (* the functions that a thread pool's submit(f, a) and map(f, xs) are calls of (Check_library.pool_call) *)
   (match Hashtbl.find_opt st.units "concurrent.futures.thread" with
    | None -> ()
    | Some pool ->
@@ -3700,8 +3700,8 @@ let judged_ignores (p : program) =
 
 (* What is known of a variable or a statement by its id: ids start again *)
 let reset_by_id () =
-  Hashtbl.reset Context.pctx.stmt_ids; Hashtbl.reset Defassign.covering; Hashtbl.reset Check.default_locals;
-  Hashtbl.reset Check.flags; Hashtbl.reset Check.typed_lambdas; Hashtbl.reset Check.first_met; Hashtbl.reset Narrow.shared_vars; Hashtbl.reset Narrow.walrus_ends;
+  Hashtbl.reset Context.pctx.stmt_ids; Hashtbl.reset Defassign.covering; Hashtbl.reset Check_base.default_locals;
+  Hashtbl.reset Check.flags; Hashtbl.reset Check_base.typed_lambdas; Hashtbl.reset Check_base.first_met; Hashtbl.reset Narrow.shared_vars; Hashtbl.reset Narrow.walrus_ends;
   Hashtbl.reset Narrow.held_reads; Hashtbl.reset Narrow.subjects; Hashtbl.reset Narrow.by_assignment
 
 (* The tables of a load that name its classes: the instances of generic Protocols, the Protocols among bases, TypeIs *)
@@ -4418,7 +4418,7 @@ and load_program_once ~first ~again ~project source : program =
       Option.map (Option.map (fun path -> { Ffi.key; path; beside = Ffi.is_file path })) entry);
   all_classes := [];
   attr_checks := [];
-  Check.reflect_checks := [];
+  Check_base.reflect_checks := [];
   H1.Walk.var_cache := [];
   program_reflects := false; Effects.runtime_text := [];
   ne_defaults := [];
@@ -4583,7 +4583,7 @@ and load_program_once ~first ~again ~project source : program =
       Hashtbl.reset Context.overloads; Hashtbl.reset Stubs.cache; Hir.bridges := [];
       Context.match_narrowing := []; Narrow.always_so := []; reset_generic_tables (); Decl.dc_unsafe_hash := []; Decl.dc_kw_only := []; Decl.dc_no_match_args := [];
       Hashtbl.reset Decl.final_methods; Hashtbl.reset Decl.override_methods; Hashtbl.reset Decl.final_classes;
-      all_classes := []; ne_defaults := []; attr_checks := []; Check.reflect_checks := []; Check.field_defaults := []; program_reflects := false; Type_args.reset (); Numeric_args.reset (); Decl.protocol_calls := []; Eq_object.reset (); Closed_world.reset (); Hashtbl.reset exception_sites
+      all_classes := []; ne_defaults := []; attr_checks := []; Check_base.reflect_checks := []; Check_base.field_defaults := []; program_reflects := false; Type_args.reset (); Numeric_args.reset (); Decl.protocol_calls := []; Eq_object.reset (); Closed_world.reset (); Hashtbl.reset exception_sites
     end;
     fresh := false in
   (* each module's source, read once: every run of the checker takes it *)
@@ -4783,7 +4783,7 @@ and load_program_once ~first ~again ~project source : program =
     type_only_guards (List.combine st.order modules);
     if cycles <> [] then Syntax.Timing.phase "cycle guards" (fun () -> cycle_guards st cycles (List.combine st.order modules));
     let p = Real_loops.settle { name = prog_name; root = List.nth modules (List.length modules - 1); modules } in
-    Check.check_field_defaults ();
+    Check_base.check_field_defaults ();
     Hold.unseen_classes := !loaded <> None || !loads || !Library_apart.building;
     Hold.program p;
     if !Library_apart.building then Library_apart.all_traits ();

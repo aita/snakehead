@@ -1644,7 +1644,7 @@ and into fc (x : expr) d =
      into fc (if o = A.Eq then eq else { x with e = Not eq }) d
    | Compare (((A.Lt | A.LtE | A.Gt | A.GtE) as o), a, b) when (match base_ty a.ty with TClass c -> not (ordered_by_fields c) | _ -> false) ->
      (* two of a type parameter that stands for a class here: its method, the right one's mirrored first
-        where its class derives from the left's (Check.object_order_of) *)
+        where its class derives from the left's (Check_comparisons.object_order_of) *)
      let c = match base_ty a.ty with TClass c -> c | _ -> assert false in
      let meth op = Option.get (find_method c (Semantic.Dunders.order op)) in
      let held name (y : expr) = Semantic.Context.new_var (Semantic.Names.hidden (Printf.sprintf "%s%d_%d" name loc.line loc.col)) y.ty in

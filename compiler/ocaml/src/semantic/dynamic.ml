@@ -28,7 +28,7 @@ let forced : string list ref = ref []
 
 (* SNAKEHEAD_DYNAMIC_WHY=1: why a marked module is taken with its names as Anys, on standard error *)
 let why = ref (Sys.getenv_opt "SNAKEHEAD_DYNAMIC_WHY" <> None)
-(* =2: and why each expression whose operands all have types is not checked as an ordinary module has it (Check.typed_first) *)
+(* =2: and why each expression whose operands all have types is not checked as an ordinary module has it (Check_expr.typed_first) *)
 let why_ordinary = Sys.getenv_opt "SNAKEHEAD_DYNAMIC_WHY" = Some "2"
 
 (* The variables such a file has beside those it assigns: the ones the REPL's earlier chunks
@@ -127,7 +127,7 @@ and scan_stmt sc (s : A.stmt) =
   | A.Try (body, handlers, orelse, final) ->
     scan_block sc body;
     (* an except clause's `as` name is the clause's own; one the function also assigns elsewhere is
-       declared as any other, and unbound where the clause ends (Check.check_try); so is one that a
+       declared as any other, and unbound where the clause ends (Check_control.check_try); so is one that a
        clause inside this one binds again *)
     List.iter (fun (h : A.handler) ->
         Option.iter (fun n -> if Hashtbl.mem (Syntax.Ast_walk.handler_names h.hbody) n then assign [ n ]) h.hname;
@@ -272,7 +272,7 @@ let rec field_orders ?(above = false) (body : A.stmt list) =
 (* The classes vars() refuses an object of, as the order in which its attributes were first set is not known: by
    name those whose __init__ has paths that set them in different orders; as "+C" those that give some objects an
    attribute, which comes before those of a class below. With each, the attributes it is for: those that an exception holds
-   itself are none of vars()'s (Check.dyn_vars). Lifetime: one program (Front.load_program). *)
+   itself are none of vars()'s (Check_reflection.dyn_vars). Lifetime: one program (Front.load_program). *)
 let unordered : (string, string list) Hashtbl.t = Hashtbl.create 4
 let asks_vars = ref false   (* (whether the module at hand asks for the dict of an object's attributes) *)
 let not_in_order_now : (string * string list) list ref = ref []   (* those of the module being loaded, the last first (Library_store) *)
@@ -555,7 +555,7 @@ let rec has_generator (body : A.stmt list) =
       | A.With (_, a) -> has_generator a
       | _ -> false) body
 
-(* Whether a generator expression is anywhere in the module (Check.dyn_genexp annotates its generator
+(* Whether a generator expression is anywhere in the module (Check_comprehensions.dyn_genexp annotates its generator
    -> Iterator[Any] too) *)
 let has_genexp (m : A.module_) =
   let rec e (x : A.expr) = (match x.desc with A.GeneratorExp _ -> true | _ -> false) || List.exists e (Ast_walk.children x) in
@@ -2227,7 +2227,7 @@ let class_attrs (body : A.stmt list) =
 
 (* The names of attributes that dynamic code of the program stores: o.m = v of any o, m = v in a class, setattr(o, "m", v). A
    method of such a name is not known by its object's class alone: a call or a read of it goes by CPython's whole look-up
-   (Check.stored_over), and one of any other name goes to the method itself. [any_stored]: a name made as the program runs is
+   (Check_attributes.stored_over), and one of any other name goes to the method itself. [any_stored]: a name made as the program runs is
    stored, which may be any. Lifetime: a build. *)
 let stored : (string, unit) Hashtbl.t = Hashtbl.create 64
 let any_stored = ref false
@@ -2742,7 +2742,7 @@ let first_value loc n =
 
 let bind_name = "_dyn_bind"   (* its bind_, as a module that uses it imports it *)
 let bind_keyword = "<bind>"
-let delegate_name = "_dyn_delegate"   (* its delegate_, for a `yield from` (Check.delegate_any) *)
+let delegate_name = "_dyn_delegate"   (* its delegate_, for a `yield from` (Check_functions.delegate_any) *)
 let vars_name = "_dyn_vars_of"   (* vars(x) and x.__dict__: stdlib/_dyn_vars.py's object_dict *)
 let vars_sorted_name = "_dyn_vars_to_sort"
 
@@ -2872,7 +2872,7 @@ let built_in_values ~std ~known (body : A.stmt list) =
         | "sorted_", [ x ], [] -> (match vars_to_sort x with Some x -> sorts := true; [ x ] | None -> a)
         | _ -> a in
       { e with desc = A.Call ({ f with desc = A.Name (String.sub n 0 (String.length n - 1)) }, a, k) }
-    (* super().m( *args) binds its arguments with the module's bind_ (Check.bound_super), which the call
+    (* super().m( *args) binds its arguments with the module's bind_ (Check_classes.bound_super), which the call
        names in a keyword of its own *)
     | A.Call (({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, _, _); _ }, _); _ } as f), a, k)
       when List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) a || List.exists (fun (k : A.keyword) -> k.arg = None) k ->
@@ -3022,7 +3022,7 @@ let ops =
       "format"; "getattr"; "setattr"; "callmethod"; "call"; "getitem"; "setitem"; "aslist"; "boxlist"; "next"; "iter"; "getslice"; "setslice"; "delitem"; "delslice"; "unpack"; "builtin";
       "iadd"; "isub"; "imul"; "imatmul"; "itruediv"; "ifloordiv"; "imod"; "ipow"; "ilshift"; "irshift"; "iand"; "ior"; "ixor" ]
 
-(* an Any where an int or a float is expected (Check.overload_by_kind) *)
+(* an Any where an int or a float is expected (Check_expr.overload_by_kind) *)
 let to_int_name = "<int>"
 let to_float_name = "<float>"
 let to_real_name = "<real>"

@@ -1497,7 +1497,7 @@ let rec expr_raises (e : expr) =
   | Comp (b, _) -> block_raises b
   | _ -> sub (children e)
 
-(* Whether a handler never runs: the compiler's own around a generator expression (Check.genexp_body),
+(* Whether a handler never runs: the compiler's own around a generator expression (Check_tools.genexp_body),
    over a body raising ([raised]) no StopIteration. Not a program's own `except StopIteration`: what a
    yield in its body may raise (throw(), a with around a @contextmanager) is in no such set. *)
 and idle_handler raised (h : handler) =
@@ -1837,7 +1837,7 @@ let cur_tparams : Syntax.Ast.type_param list ref = ref []
 
 (* An operation on values of a constrained type parameter gives a value of it (T: (int, str):
    a + b): it does what it does for each of the constraints. The checker allows one only where
-   those are int, float, str and bool (Check.check_binop), and an int of it has no range. Read
+   those are int, float, str and bool (Check_operators.check_binop), and an int of it has no range. Read
    from the parameter as it is written, which the HIR keeps: a constraint under another name (an
    alias) is taken for a str, which always allocates. *)
 let constrained_site at (t : ty) =

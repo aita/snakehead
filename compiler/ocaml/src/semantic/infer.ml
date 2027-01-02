@@ -119,7 +119,7 @@ let own_params ~is_method (f : A.funcdef) =
 
 (* A class with a constrained type parameter (class Box[T: (int, float)]) whose __init__ sets a
    field without a hint: such a field's type may name the parameter, a hint mypy needs written
-   (`self.x: T = x * 2`; Check.generic_field_sites). *)
+   (`self.x: T = x * 2`; Check_base.generic_field_sites). *)
 let constrained_fields (c : A.classdef) =
   List.exists (fun (t : A.type_param) -> match t.tbound with Some { desc = S.Tuple _; _ } -> true | _ -> false) c.ctype_params
   && List.exists (fun (m : A.stmt) ->

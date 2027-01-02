@@ -545,7 +545,7 @@ let cpython_diffs (p : program) =
         "`in` on floats finds a nan by its bits, where CPython finds the same nan object only (SPEC.md 4.3 row 8a)"
     | Call (Builtin { bk = Runtime; info = { bcall = CFunc "snakehead::py_contains"; _ } }, [ c; _ ], _)
       when (match c.ty with TTuple ts -> List.exists holds_float ts | _ -> false) ->
-      (* x in t of a fixed tuple is a runtime call (Check.check_in), where a list's or a
+      (* x in t of a fixed tuple is a runtime call (Check_comparisons.check_in), where a list's or a
          tuple[T, ...]'s is the Contains built-in *)
       may x.loc ~hint:"compare the floats themselves, testing math.isnan() first"
         "`in` on floats finds a nan by its bits, where CPython finds the same nan object only (SPEC.md 4.3 row 8a)"
@@ -616,7 +616,7 @@ let analyse_once ~trial ~again ~rewritten (p : program) =
   compared_functions p;
   check_hashed p;
   Any_args.program p;
-  Ordered_args.program p ~order_check:Check.order_check;
+  Ordered_args.program p ~order_check:Check_comparisons.order_check;
   check_type_args p;
   definite_assignment ~again p;
   if not trial then begin

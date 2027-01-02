@@ -399,7 +399,7 @@ let protocol_bindings (p : program) =
 
 (* A class pattern on a field that may not be set tests its bit first, and does not match where
    it is not set, as CPython (item 6). The checker decides that where it
-   checks the match (Check.pattern_field_may_be_unset), which a subclass in a module it checks
+   checks the match (Check_classes.pattern_field_may_be_unset), which a subclass in a module it checks
    later can still change: a pattern it took as always set, whose field may not be set after all,
    is rejected here (the cases after it may have been narrowed on its class test failing). *)
 let pattern_reads (p : program) =

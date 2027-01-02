@@ -247,7 +247,7 @@ std::int64_t { R = 1, W = 2, X = 4, RW = 3 }`), with `operator|`, `&`, `^`, `enu
 
 ## Parameters and calls
 
-A call's arguments are bound to the parameters by the checker (`Check.bind_args`): by position,
+A call's arguments are bound to the parameters by the checker (`Check_arguments.bind_args`): by position,
 then by keyword, then defaults; the HIR call carries every parameter's value, in parameter
 order, with the order Python evaluates them in.
 
@@ -304,7 +304,7 @@ order, with the order Python evaluates them in.
   defaults, raises CPython's `TypeError` for those it has none for (positional ones reported
   first, as `missing_arguments` in Python/ceval.c does), and calls its method. A call through a
   method that leaves out a parameter whose default an override below gives otherwise calls the
-  trampoline with that mask (`Check.object_method_call`); any other call is the method's own, so
+  trampoline with that mask (`Check_expr.object_method_call`); any other call is the method's own, so
   a family that agrees costs nothing. The trampoline's frame is hidden from tracebacks (a library
   frame, `Decls.with_frame ~hidden`): CPython's `TypeError` comes from the call's frame. An
   override in another module than the family's top that changes a default is rejected (that
@@ -395,7 +395,7 @@ module is parsed, into one of two forms with the same behaviour:
   `except`. The arguments are module variables of the parameters' own types, so a test of one is
   neither decided nor warned of when compiling. Then `f` is the wrapper, a plain function
   whose calls of the decorated one are direct calls. The application is still type-checked
-  (`Check.check_stmt_`, `Decorate.checked_name`).
+  (`Check_stmt.check_stmt_`, `Decorate.checked_name`).
 
 A `ParamSpec` decorator (`def d[**P, R](f: Callable[P, R]) -> Callable[P, R]`, `*args: P.args, **kwargs:
 P.kwargs` passed on as `f(*args, **kwargs)`) has the expanded form only: the wrapper takes the
@@ -449,7 +449,7 @@ gives a base's `object` parameter None, an exception's class, an exception or a 
 **`functools.cache` and `lru_cache`** (`maxsize`, an int written there or None; `@lru_cache` alone keeps
 128) on a function of the module's top: `Syntax.Memo` writes the lookup into the module, in a dict
 keyed by the arguments and by how the call gives them, as CPython's key is (`f(1)` and `f(x=1)` are
-two entries); the checker makes each call of `f` one of that lookup (`Check.memo_call`), which has
+two entries); the checker makes each call of `f` one of that lookup (`Check_calls.memo_call`), which has
 no frame in a traceback and counts no recursion depth. Hints may be left out: the types are found from the calls. The parameters are of types a dict's key can
 have. `f.cache_info()` and `f.cache_clear()` work, from another module too. **On a method** of a class at the
 module's top `self` is the first of the arguments, as in CPython: the class needs a `__hash__`, or no
@@ -528,7 +528,7 @@ are rejected.
   In such a body `if isinstance(x, str)` (a str, a bytes or a bytearray, or a tuple of them) of a
   local of one of those types or a number is known, and only the branch that runs is checked, as
   mypy checks it: `if isinstance(s, str): return s` and then `return s.decode()`
-  (`Check.static_test`, `tests/cases/generic_constrained_branches.py`).
+  (`Check_tools.static_test`, `tests/cases/generic_constrained_branches.py`).
   An unannotated lambda whose type the constrained parameter changes needs a hint
   (`f: Callable[[T], T] = lambda ...`): inference cannot write one signature for both
   combinations (`tests/rejects/constrained_mono_closure_hint.py`).
@@ -663,7 +663,7 @@ instead, converted at the call ("The host API and the project file").
   member, the local reads as that member; narrowed to several, it is still the union, and later
   tests narrow further.
 - A call of a function or a method whose result is a `TypeIs[T]`, with a name or a path of names as its first argument,
-  narrows that one, as mypy does: a T where it holds, none where it does not (`Check.told`, `tests/cases/type_is.py`). The
+  narrows that one, as mypy does: a T where it holds, none where it does not (`Check_operators.told`, `tests/cases/type_is.py`). The
   function is not believed alone, since what it says is how the value is read. Where the body of a module's function is one `return` of the test for
   just that type (`isinstance(x, T)`, `x is None`, an `or` of them), the call is that test. Otherwise the call is followed by the test, and where
   the two differ it raises `TypeError` (`is_short() gave False for a value of its TypeIs[str]`). A call that narrows nothing
@@ -688,7 +688,7 @@ instead, converted at the call ("The host API and the project file").
   where it is only passed on or stored (`snakehead::not_none`: `field 'n' of 'C': expected T, got
   NoneType`); another member is a TypeError (`snakehead::narrowed_member`: `field 'n' of 'C':
   expected int, got str`). The HIR's `NotNone` carries the use (`Hir.none_use`), which
-  `Check.attribute_read` sets where an attribute is read; the lowering writes the field's name,
+  `Check_attributes.attribute_read` sets where an attribute is read; the lowering writes the field's name,
   its class and the members' names (CPython's `__name__`) into the call, and the runtime picks
   the member held (an object's own class), the text built by one cold function
   (`detail::narrowed_type_fault`) at the caller's line.
@@ -742,7 +742,7 @@ instead, converted at the call ("The host API and the project file").
   left, where it is narrowed): read of the member it holds, one `isinstance` test after another;
   its type is the attributes', or their union where they differ. A method call (`r.close()`), of
   classes and built-in types alike, a store (`r.line = 1`) and `r.line += 1` are of the member held
-  too (`Check.of_each_member`, `union_store`; `tests/cases/union_methods.py`): the arguments are
+  too (`Check_attributes.of_each_member`, `union_store`; `tests/cases/union_methods.py`): the arguments are
   checked against each member's method and evaluated once. A union with a member that has none, None
   among them, wants a narrowed `r`.
 - A list display added to a list, `xs + [x]` and `xs += [x]`, is a list of its type, as mypy types
@@ -757,7 +757,7 @@ instead, converted at the call ("The host API and the project file").
   item by item, an object without `__eq__` by identity). Each side may be the union, a member,
   None or a union of some of the members; both convert to the union of all
   (`Builtins.union_operands`). Where a member's class has an `__eq__` of its own, which CPython calls with a value of
-  another member, the two are compared member by member (`Check.eq_of_members`).
+  another member, the two are compared member by member (`Check_comparisons.eq_of_members`).
 - `==`, `!=` and `x in xs` of an object and a value of another type (`Decimal(1) == 1`, `1 == v`): the `__eq__(self, other: object)` of
   the left one, then of the right one where that gives NotImplemented, then False. A class whose `__eq__` may answer for a value not
   of its class has it a second time, for an `other` of any type (`Semantic.Eq_object`), kept where a comparison asks it.
@@ -981,7 +981,7 @@ that may be None" (`Hir.TMaybe`), in a standard module or in the program; it hol
   in a `NotNone` with its use, `Hir.none_use`). What it raises is what CPython does, with its text:
   an attribute or a method is AttributeError (`'NoneType' object has no attribute 'upper'`);
   arithmetic, an order, an index, `len()`, `int()`, a loop, a call and the like are TypeError
-  (`Check.none_operands`, `none_ordered`, `none_argument`); a key looked up in a dict of `T`s is
+  (`Check_operators.none_operands`, `none_ordered`, `none_argument`); a key looked up in a dict of `T`s is
   KeyError, and None is `in` no container of `T`s.
 - Passed to a parameter, returned, or assigned to a variable of type `T`, None is a TypeError of
   Snakehead's own (`expected str, got NoneType`): a `T` cannot hold it, while CPython goes on until
@@ -1032,7 +1032,7 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
 
 - **Implicit templates.** In an inference run an unannotated parameter is a placeholder type and
   an unannotated function is a template: each call checks its body once for the call's
-  argument types (`Check.template_instance`, memoised on `function(types)`), with a placeholder
+  argument types (`Check_inferred.template_instance`, memoised on `function(types)`), with a placeholder
   result that its returns bind (`Types.expect_placeholder`: `T | None` and a nominal base join;
   int and float do not). Methods (with their override family), constructors (an implicit
   `__init__` declares the fields), `super().__init__`, function values (a placeholder type per
@@ -1048,7 +1048,7 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
 - **Runs start over.** What a run cannot settle at once it records in `Implicit` and starts
   again: a recursive call before any return is known (`Implicit.Pending`: the statement is left
   out, and the next run uses the returns that did not wait, or the part of one that did not: an arm of a
-  conditional expression, an operand of `+`, `or` or `max()`, `Check.known_part`; a function with no `return x`
+  conditional expression, an operand of `+`, `or` or `max()`, `Check_inferred.known_part`; a function with no `return x`
   gives None at once), a partial type settled by its first
   use (`xs = [None] * n`: a list of `T | None`; `x = None`, `xs = []`, `{}`, `set()`, a parameter whose default is None, an empty container
   passed where another call gives the type, or to a function that calls itself, whose body does). While a partial type is unsettled, a statement
@@ -1107,11 +1107,11 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   record run n wrote (it diverges there). Each instance records the records it read (the
   `Implicit.find_*` accessors; with those of the instances checked or reused inside it) and what
   it left for the code after it: the instances it made, the functions it called, the fields it
-  declared, the classes it finished, and the checker's counters (`Check.record_instance`). Run
-  n+1 replays such an instance instead of checking its body (`Check.reuse_instance`), unless it
+  declared, the classes it finished, and the checker's counters (`Check_inferred.record_instance`). Run
+  n+1 replays such an instance instead of checking its body (`Check_inferred.reuse_instance`), unless it
   read a record run n wrote or the run has diverged; its types are carried over by name, as each
   run declares the classes again. An instance that changed anything else (a generic class's
-  instance, a closure, a function value, a class's flags: `Implicit.touch`, `Check.reuse_mark`)
+  instance, a closure, a function value, a class's flags: `Implicit.touch`, `Check_inferred.reuse_mark`)
   is not recorded. A run that reused anything and ends, or stops at an error, runs once more
   reusing nothing: the hints and the errors come from a run that checked every instance.
   `SNAKEHEAD_INFER_RESTART=1` checks the whole program in every run (the mode before), and
@@ -1147,7 +1147,7 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   the program's functions have (`Implicit.Endless`) is given up for the runs that start over at each. `tests/infer_random_test.py`
   compares the two over random programs (`SNAKEHEAD_INFER_RESTART=records` is the mode before). Starting over
   has bounds of its own, past which the error is "type inference did not settle": the calls checked (`Implicit.checks_one`), a type
-  nested fifty deep in a record, a call thirty deep in itself for types that differ only in what is unknown (`Check.endless`). A module's top is checked again as a function is (`Check.module_init`), and a field that gets the join of two
+  nested fifty deep in a record, a call thirty deep in itself for types that differ only in what is unknown (`Check_inferred.endless`). A module's top is checked again as a function is (`Check.module_init`), and a field that gets the join of two
   types from two calls has the join put in place, with those that read the field checked again (`Implicit.field_key`). Still a run
   each: a guessed result that waits for another record, and one settled after a statement elsewhere was left out for an error (starting over tells whether it is one). Modules whose names may be
   `Any`s (`Anys`) go on past what they settle instead, as before.
@@ -1331,7 +1331,7 @@ Rect(h=height):`, not `case Rect(1.0, h):` nor one with a guard (`tests/cases/ex
 names of `match a, b:`.
 
 An `if` with its `elif`s, or one `if` after another, that leaves nothing needs no `else`: the path past the last test is
-dead, as mypy finds it (`Check.check_if` notes the test in `Defassign.covering`). So the function need not return after it,
+dead, as mypy finds it (`Check_control.check_if` notes the test in `Defassign.covering`). So the function need not return after it,
 and what every branch assigns, a name or a field of `__init__`, is assigned (`tests/cases/if_covers_every_value.py`). Only
 a function that is refused without this is changed (`Passes.close_ifs`): there the last test becomes the chain's `else`
 where nothing can have changed the value since the first one, and otherwise gets an `else` that raises `AssertionError`
@@ -1475,7 +1475,7 @@ row 12): `pick() returned str, but the overload chosen for this call gives int`.
 A method's overloads (a special one's too: `date - date` and `date - timedelta`) are taken out of
 the class body before the checker (`Syntax.Overloads`) and checked where the method is declared
 (`Decl.declare_method_overloads`); a call by name, through `super()` or of an operator picks one the
-same way (`Check.overload_pick`), and the method called is the object's own class's
+same way (`Check_dunders.overload_pick`), and the method called is the object's own class's
 (`tests/cases/overload_methods.py`).
 
 Overloads of which one is generic (`def choice[T](seq: list[T]) -> T` beside `def choice(seq: str) -> str`),
@@ -1483,7 +1483,7 @@ a function's or a method's, are a def each (`Syntax.Overloads.variants`): the ov
 and the implementation's body, in which `isinstance()` and `is None` of a parameter the body does not
 assign are known from the overload's types, so that the code they rule out is left out (a type variable in
 the implementation's union, `str | list[T]`, needs no form of its own). A call takes the first def that
-takes its arguments (`Check.variant_call`); a traceback shows the name as it is written. The parameters
+takes its arguments (`Check_generics.variant_call`); a traceback shows the name as it is written. The parameters
 of each overload are named as the implementation's, all of them (`tests/modules/genericoverloads`).
 
 Not yet: overloads of `__init__`, of static and class methods and properties, an overloaded function as a value, an argument

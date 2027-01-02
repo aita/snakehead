@@ -2437,7 +2437,7 @@ and call_fn ?way ?(noted = false) id (pos : v list) (kw : (string * v) list) ~st
   if star then List.iter (fun (p : A.arg) -> give id p.name Top) (ps @ a.kwonlyargs);
   reach id;
   (* (the hint says a float, and dynamic code has another form of it, whose result takes the type of the data: the mean of
-     [1, 2, 3] is 2; Check.result_by_values) *)
+     [1, 2, 3] is 2; Check_generics.result_by_values) *)
   if f.ext && f.u.std && f.u.py = "statistics" && List.mem f.name (Option.value (List.assoc_opt f.u.py Syntax.Twins.names) ~default:[]) then
     (match pos, kw with
      | [ x ], [] when not star && f.name <> "harmonic_mean" && (match items x with Of y -> S.for_all (fun a -> a = Float) y | Top -> false) -> ret id
@@ -3836,7 +3836,7 @@ and only_value ctx n =
   | Place (Glob (m, x)) when x = n && (fn_of ctx.f).u.cname = m && empty (get (Foreign (m, n))) -> plain (fn_of ctx.f).u.ast.body
   | _ -> None
 
-(* What the format given to struct may be, as Check.struct_texts has it: each text, and whether it is that very one or has a 2 for each count that
+(* What the format given to struct may be, as Check_text.struct_texts has it: each text, and whether it is that very one or has a 2 for each count that
    is computed *)
 and format_texts ?(depth = 0) ctx (e : A.expr) : (string * bool) list option =
   let texts = format_texts ~depth:(depth + 1) ctx in

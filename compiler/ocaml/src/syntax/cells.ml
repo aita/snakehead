@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (* A variable of a function that a generator nested in it reads, or sets by `nonlocal`, in dynamic code. A nested generator takes the
-   values of what it captures when its def runs (Check.nested_generator), which is the variable itself only where nothing gives
+   values of what it captures when its def runs (Check_functions.nested_generator), which is the variable itself only where nothing gives
    that another value. Another one is kept in an object that they share:
 
        def f():                              def f():

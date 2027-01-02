@@ -35,7 +35,7 @@ let known : (string, seen list) Hashtbl.t = Hashtbl.create 16
 let last = ref 0
 
 (* The bodies checked that left nothing behind: the stamp, the name, the place. [counted]: how far each of the checker's counters went
-   (Check.reuse_counters); [made]: the classes of C types that there were. Lifetime: one program *)
+   (Check_inferred.reuse_counters); [made]: the classes of C types that there were. Lifetime: one program *)
 type pass = { counted : int array; made : string list }
 let passed : (int * string * A.loc, pass) Hashtbl.t = Hashtbl.create 256
 

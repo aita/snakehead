@@ -121,12 +121,12 @@ let root f =
   Fun.protect ~finally:(fun () -> in_root := was; cur_root := root_was) @@ fun () -> with_own_names (fun () -> noting (fun () -> try attempt () with Unfilled _ -> postponed := f :: !postponed))
 
 (* How many classes of the program name a class of this name as a base, and whether each module's are declared:
-   a method that says nothing of its result waits for those that do (Check.given_by_family) *)
+   a method that says nothing of its result waits for those that do (Check_inferred.given_by_family) *)
 let based_on : (string, int) Hashtbl.t = Hashtbl.create 16
 let all_declared = ref false
 
 (* The roots put off, until none is left or none gets further: then the first one's error, or with dynamic
-   modules ([go_on]) each one's, noted where it is met (Check.check_stmt_counted). *)
+   modules ([go_on]) each one's, noted where it is met (Check_stmt.check_stmt_counted). *)
 let last_chance = ref false
 (* Whether what is checked now is put off by an Unfilled, and not an error with it *)
 let may_wait () = !in_root && not !last_chance
@@ -293,7 +293,7 @@ let reused_total = ref 0
    A record that a run settles is one that something read before, when it was not known: the function whose
    local it is, or those that read the field. Only they, and what called them and is done, may be other than they
    would be with the record. So those that are done are forgotten (a call checks them again), and of those under way the
-   outermost is checked again from its start (Again; Check.template_instance): what comes before it
+   outermost is checked again from its start (Again; Check_inferred.template_instance): what comes before it
    does not depend on the record. A program of N functions that settle a record each takes a few runs so, not N.
    What cannot be placed so (a module's top read it, or a root that is done) starts the run over as before, and so does one
    settled after a statement elsewhere was left out for an error (left_out): the next run stops at it if it is one.
@@ -424,7 +424,7 @@ let defined_by : (string, inst) Hashtbl.t = Hashtbl.create 16
 
 (* An instance or root starts, and is checked again: the functions that it defines are others then, with the variables of
    that check, so those of the check given up go, with what was checked with them. The function values are found by
-   their place, the first of a run (Check.function_value): those of an instance that is done and stays, stay *)
+   their place, the first of a run (Check_inferred.function_value): those of an instance that is done and stays, stay *)
 let start () = (!functions, !passing, !left_out, !waiting, !waiting_made, !declared)
 let start_again (values, passed, left, waited, made, fields) =
   List.iter (fun (k, what, n) -> Hashtbl.add kept (k, what) n) (since made !waiting_made); waiting_made := made;
@@ -474,7 +474,7 @@ let waits_on (t : ty) =
       | _ -> ()); ignore (!map_ty (fun u -> go u; u) t) in
   go t; !found
 
-(* Who read each field: for one whose type becomes the join of two (Check.check_assign) *)
+(* Who read each field: for one whose type becomes the join of two (Check_assign.check_assign) *)
 let field_key (f : field) = Printf.sprintf "j:%s:%d:%d" f.fname f.floc.line f.floc.col
 let field_read (f : field) =
   if !active then note_reader (field_key f);
@@ -507,10 +507,10 @@ let find_partial k = note_read ("p:" ^ k); Hashtbl.find_opt partial_res k
 let mem_partial k = note_read ("p:" ^ k); Hashtbl.mem partial_res k
 let set_partial k v = unending v; Hashtbl.replace writes ("p:" ^ k) (); Hashtbl.replace partial_res k v
 
-(* How many empty displays without a type of their own the run has met (Check.empty_part) *)
+(* How many empty displays without a type of their own the run has met (Check_inferred.empty_part) *)
 let empties = ref 0
 
-(* The partial types whose record may say a container alone, "@list" (Check.partial_part): a local's, a field's, an empty display's, a
+(* The partial types whose record may say a container alone, "@list" (Check_inferred.partial_part): a local's, a field's, an empty display's, a
    parameter's whose default is None *)
 let nests k = List.exists (fun p -> String.starts_with ~prefix:p k) [ "local@"; "field@"; "value@"; "result@"; "param@" ]
   && List.length (List.filter (fun p -> p = "elt" || p = "value" || p = "key") (String.split_on_char '#' k)) <= 6
@@ -601,7 +601,7 @@ let rec run_unseen () =
 let partial_vars : (string, ty) Hashtbl.t = Hashtbl.create 8   (* (partial_var's) *)
 
 (* What is appended to a list (added to a set) with items of no type yet, where the value itself waits for that type and says a
-   part of it (Check.appended_part): record -> type. Taken where a run ends and nothing else settled the record (Infer.run) *)
+   part of it (Check_inferred.appended_part): record -> type. Taken where a run ends and nothing else settled the record (Infer.run) *)
 let appended : (string, ty) Hashtbl.t = Hashtbl.create 8
 
 (* Those of them that are to be assumed, now written: the next run checks each, as it does any record *)
@@ -743,7 +743,7 @@ let rec join (a : ty) (b : ty) : ty option =
       | Some k when not k.cbuiltin -> Some (opt (TClass k) (an || bn))
       | _ -> None)
     (* `Callable[[Cat], int]` and `Callable[[Dog], int]` of dynamic code: one that takes what both classes derive from. Each function is
-       given through a test of what its own hint says (Check.narrower_function) *)
+       given through a test of what its own hint says (Check_tools.narrower_function) *)
     | TFunc (ps, r), TFunc (qs, s) when !joins_hinted () && List.length ps = List.length qs ->
       let object_ t = match fst (strip t) with TClass c -> not c.cbuiltin && c.tparams = [] && c.targs = [] && c.chost = None && not c.value && c.ckind = CKPlain | _ -> false in
       let one p q = if eq p q then Some p else if object_ p && object_ q then join p q else None in

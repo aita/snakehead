@@ -16,7 +16,7 @@
    taken into a tuple of its own where it stands ([spreads]).
 
    And an order of objects (`a < b`) that asks which of the two has its method called first
-   (Check.object_order_of) asks nothing where no class derives from a's: the classes are all known here.
+   (Check_comparisons.object_order_of) asks nothing where no class derives from a's: the classes are all known here.
 
    And a NotImplemented of a __eq__ keeps to where a comparison reads it ([declining]).
 
@@ -37,7 +37,7 @@ let mk_stmt = Guards.mk_stmt
 let written (v : var) = not (String.starts_with ~prefix:(Names.hidden "") v.vname)
 
 (* a Comp's variable that is the program's name, or a temporary an assignment expression made
-   (here, or Check.check_walrus's), not a comprehension's *)
+   (here, or Check_names.check_walrus's), not a comprehension's *)
 let reads_as_local (v : var) =
   written v || Names.holds_operand v.vname
 
@@ -75,10 +75,10 @@ let to_hold (xs : expr list) =
 
 let held_in held x = if List.memq x held then hold x else x
 
-(* Whether the checker made a *args of a spread list (Check.pack_args): then the walk looks for them *)
+(* Whether the checker made a *args of a spread list (Check_arguments.pack_args): then the walk looks for them *)
 let any_spread = ref false
 
-(* ... an f-string with a value whose text may run the program's code (Check.fstring) *)
+(* ... an f-string with a value whose text may run the program's code (Check_containers.fstring) *)
 let any_text = ref false
 
 (* The arguments [xs] of a call evaluated in [order], where one after a list spread into *args may
@@ -140,7 +140,7 @@ let whole () = !any_spread || !Dunders.any_reflected || !any_text
 (* An f-string makes the text of each value before it reads the next, as CPython does: where a value's text
    runs code of the program's that may store, and what follows may read it, the text is a value of its own
    here (f"{x}"), which the lowering puts before. (The arguments of `%` and str.format(), all read
-   first, are locals by then: Check.percent_format, str_format.) *)
+   first, are locals by then: Check_text.percent_format, str_format.) *)
 let rec fixed (x : expr) = match x.e with
   | Int _ | BigInt _ | Str _ | Float _ | Bool _ | None_ | Const _ | Self | EnumMember _ -> true
   | Local v -> v.vglobal = None && not v.boxed
@@ -347,7 +347,7 @@ let once (b : stmt list) =
 let body b = once b; block b
 
 (* The body of a constrained generic function: its instances' bodies one after the other, each after its
-   parameters' assignments (Check.monomorphise), with their very statements: the analyses mark by them what the
+   parameters' assignments (Check_bodies.monomorphise), with their very statements: the analyses mark by them what the
    lowering of an instance asks. A pass that changes an instance makes it again of [gs], the instances'
    parameters and bodies. *)
 let of_instances ~at (params : param list) (gs : (param list * stmt list) list) =

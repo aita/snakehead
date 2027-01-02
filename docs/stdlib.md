@@ -307,10 +307,10 @@ module was the root.
     define (`get`, `keys`, `items`, `pop`, `setdefault`...) is called on the dict it holds, through
     its `_dict()`; `dict(d)`, `d == {...}` and a method taking a mapping read its `_as_dict()`
     (`Dunders.as_dict`). An iterable and a mapping given to a constructor, `update()` or
-    `subtract()` are typeshed's overloads: `Check.mapping_args` passes a mapping, or the
+    `subtract()` are typeshed's overloads: `Check_arguments.mapping_args` passes a mapping, or the
     keyword arguments of `Counter(a=1)`, as the parameter `_mapping`; the two in one call are
     not supported yet. A class given as the factory is shown in the repr
-    (`Check.shown_class`), also after `d.default_factory = ...`. Two of different classes
+    (`Check_arguments.shown_class`), also after `d.default_factory = ...`. Two of different classes
     compare as dicts (`OrderedDict(a=1) == Counter(a=1)`); `|` and `|=` of a `defaultdict` or an
     `OrderedDict` take a dict or one of these classes, not an iterable of pairs. `popitem()` is
     O(1) amortised (`dict.popitem()`, which plain dicts have too).
@@ -339,7 +339,7 @@ module was the root.
   [the table](#what-names-and-where-it-stands) lists. A call of one written where all its elements
   are taken at once (`list(itertools.islice(xs, 2))`, `sorted(permutations(xs))`) takes them as
   a call through a variable does: a function giving an iterator is an iterator argument
-  (`Check.iterator_arg`; `tests/cases/std_itertools_inline.py`).
+  (`Check_comprehensions.iterator_arg`; `tests/cases/std_itertools_inline.py`).
   `groupby` compares keys as CPython does, the same object first and then `==`: a key is
   the same object as the group's only while no element was read since the group began, so
   a nan key ends its group as in CPython. Known gap: a list holding one nan object several
@@ -349,7 +349,7 @@ module was the root.
   and `@wraps(f)` (the table).
 - `reduce` and `islice` count their optional arguments with `*args` (no value
   of the argument type stands for "not given"). typeshed gives them overloads, so mypy
-  rejects a call of the wrong arity; `Check.std_counted_args` rejects it too when the call
+  rejects a call of the wrong arity; `Check_generics.std_counted_args` rejects it too when the call
   writes every argument out, with CPython's TypeError text. With a `*` argument the count is
   known only when the call runs, and the function raises CPython's TypeError (mypy accepts
   such a call). `tests/cases/std_counted_args.py`, `tests/rejects/reduce_arity*.py`,
@@ -568,7 +568,7 @@ module was the root.
     keys as data; an exception as its type, message and frames; an Enum's member by its name; `datetime`'s classes as ISO 8601 (a
     `timedelta` as seconds); anything else by its `repr()`. A value under a key of the redact list (`password`, `secret`, `authorization`,
     ...) is `"***"`, at any depth.
-  - **What the compiler does** (`Log_calls`, `Check.log_call`): the arguments are evaluated as Python does, then
+  - **What the compiler does** (`Log_calls`, `Check_library.log_call`): the arguments are evaluated as Python does, then
     `if (snakehead::log::on<"app", 20>())` tests one byte, and the values are converted and written inside. So `log.info` is no function
     value (write a lambda). A call allocates and may run a sink: it is not accepted under `@noalloc`; it raises nothing, and is under
     `@noraise`.
@@ -618,7 +618,7 @@ These came with the standard modules, and your code may use them:
   an error at a call that needs it. Not yet: `__init__` with one, a default other than None, a `list[Derived]` for a `Sequence[Base]`, a
   set for an Iterable. Tests: `tests/cases/read_params.py`, `tests/modules/readmain`, `tests/rejects/read_param_*.py`.
 - `snakehead.types.Numeric`, the bound of a type parameter of a function, a method or a class (`def poly[T: Numeric](x: T) -> T`,
-  `class Vec[T: Numeric]`): int, float and `i8` ... `u64`. The body is checked once for each (`Check.monomorphise`), and the program keeps
+  `class Vec[T: Numeric]`): int, float and `i8` ... `u64`. The body is checked once for each (`Check_bodies.monomorphise`), and the program keeps
   those its calls and its instances of the class ask for (`Numeric_args`); one whose body does not check is an error at the call, or where the
   instance is named. `decimal.Decimal` and `fractions.Fraction` are of them in a program that loads their module, which is then checked before every
   module that names Numeric (`Front.numbers_first`). Not yet: a class with a type parameter that is no list of types beside it. Tests:

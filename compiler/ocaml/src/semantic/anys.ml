@@ -82,7 +82,7 @@ let unreached f =
   new_ := [];
   Fun.protect f ~finally:(fun () -> List.iter (Hashtbl.remove reached) !new_; new_ := before)
 
-(* The expressions and statements that this load checked as an ordinary module has them (Check.as_ordinary), by the file. An error
+(* The expressions and statements that this load checked as an ordinary module has them (Check_tools.as_ordinary), by the file. An error
    in one after that, that its value would be copied into an Any or one of a later pass, makes it dynamic code's from the start
    (Display) before any name becomes an Any for it *)
 let ordinary : (string, (A.loc, unit) Hashtbl.t) Hashtbl.t = Hashtbl.create 4

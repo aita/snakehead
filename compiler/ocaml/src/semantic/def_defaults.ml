@@ -8,7 +8,7 @@
 
    Whether a name is a constant is known only once the modules are checked: a default of names and
    operators is taken for a constant first, and the program loaded again where one turns out to be
-   a variable (Check.def_time_var_read, as Class_consts does for its attributes). The variable of an
+   a variable (Check_expr.def_time_var_read, as Class_consts does for its attributes). The variable of an
    unannotated parameter is one too: inference gives it the default's type, and the parameter that of its
    calls. A default of a type parameter's type stays as it is written, and dynamic code's others are Dynamic.defaults'. *)
 

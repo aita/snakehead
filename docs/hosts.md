@@ -608,7 +608,7 @@ implemented and tested.
     is written `@allocates` without being asked.
   - `a + b` is the left operand's method where it takes b's type, otherwise the right one's reflected method with a
     still evaluated first, otherwise an error that says what each takes: the rule of the program's own classes
-    (`Check.reflected_binop`), and as mypy chooses. So a class of the script's with an `__rmul__(self, v: Vec)` is
+    (`Check_operators.reflected_binop`), and as mypy chooses. So a class of the script's with an `__rmul__(self, v: Vec)` is
     `v * m` for a host's `Vec` that knows nothing of it. A host's operator is taken to answer `NotImplemented` for a type
     its C++ does not take, and its CPython twin must: `return Vec(...) if isinstance(other, Vec) else NotImplemented`.
   - `a += b` is `a = a + b`, on a name, a field, an item and a property with a setter (the getter, then b, then the
@@ -705,7 +705,7 @@ implemented and tested.
   out of range: `ValueError`, `tests/expect/setters/setter_value.py`). `obj.x op= v` is
   `obj.x = obj.x op v` (int, float, bool and str properties). The object and the value are each
   evaluated once, in CPython's order: for `obj.x = v`, v then obj (a v that runs code goes into
-  a hidden local first when obj is not a name: `Check.assign_field`); for `obj.x op= v`, obj
+  a hidden local first when obj is not a name: `Check_assign.assign_field`); for `obj.x op= v`, obj
   (into a hidden local when it is not a name), the getter, v, then the setter. A value's type is
   checked as an argument's is (an int where a float is expected is converted, with its warning). In a script subclass's
   `__init__`, `self.x = v` sets the host's property, as CPython does, and declares no field

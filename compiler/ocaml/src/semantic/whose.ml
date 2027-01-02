@@ -61,7 +61,7 @@ let by_dict = ref false
 let by_dict_std : string list ref = ref []   (* (the standard modules whose code does, by their C++ names) *)
 
 (* The names that a store may put on an object of a class that does not define them (Types.note_reach), and those whose read was
-   taken for a proof of the object's class (Check.prove), in this load; and those that were both in one, in all the loads
+   taken for a proof of the object's class (Check_attributes.prove), in this load; and those that were both in one, in all the loads
    of the program: no proof *)
 let given : (string, unit) Hashtbl.t = Hashtbl.create 64
 let proofs : (string, unit) Hashtbl.t = Hashtbl.create 64

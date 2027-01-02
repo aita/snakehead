@@ -274,7 +274,7 @@ and var = {
           some paths only, Check.check_init_order): a flag the top sets with it is tested where
           a function reads it, CPython's NameError where it is not set *)
   mutable vforward : string option;
-      (** a local of a function that a closure reads before the function assigns it (Check.forward_ref):
+      (** a local of a function that a closure reads before the function assigns it (Check_names.forward_ref):
           the hidden name of its flag, set after the assignment and tested by each such read *)
 }
 
@@ -651,7 +651,7 @@ let mod_private : (string, string list) Hashtbl.t = Hashtbl.create 8
 let rebound_vars : (string * string, unit) Hashtbl.t = Hashtbl.create 8
 let is_rebound (v : var) = match v.vglobal with Some m -> Hashtbl.mem rebound_vars (m, v.vname) | None -> false
 
-(* The read of an attribute both a class and its objects have (Check.instance_attribute): the
+(* The read of an attribute both a class and its objects have (Check_attributes.instance_attribute): the
    object's field it reads where it is set *)
 let own_attribute_read (x : expr) = match x.e with
   | Comp (b, _) -> (
@@ -1608,7 +1608,7 @@ let rec own_exprs (b : stmt list) =
   List.concat_map (fun (s : stmt) -> stmt_exprs s @ List.concat_map own_exprs (stmt_blocks s)) b
 let rec iter_own_stmt f (s : stmt) = f s; List.iter (List.iter (iter_own_stmt f)) (stmt_blocks s)
 
-(* The parameters of the lambda that Check.check_lambda puts around one with defaults that are no constants *)
+(* The parameters of the lambda that Check_functions.check_lambda puts around one with defaults that are no constants *)
 let lambda_default = "_dyn_default_"
 
 (* The names CPython gives a module's closures as values (their __qualname__): the function, the

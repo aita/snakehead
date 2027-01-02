@@ -1117,7 +1117,7 @@ NARROWER = {("any_callable_args.py", "maybe"), ("any_callable_args.py", "maybe (
             ("threads_republish.py", "Data.__init__"), ("threads_reads.py", "Lists.__init__"), ("threads_reads_dicts.py", "Dicts.__init__"), ("threads_sort.py", "Shelf.__init__"), ("threads_twice.py", "Box.__init__"),
             # called with objects of five classes, whose union only its hint names
             ("super_init_skipped_word_edges.py", "count"),
-            # a condition's call of it is the test itself (Check.told): the one call left gives a V
+            # a condition's call of it is the test itself (Check_operators.told): the one call left gives a V
             ("type_is_dynamic.py", "is_v"),
             # an instance for each call's types, whose result the compiler has as Any
             ("type_is_dynamic.py", "of_values[W]"),

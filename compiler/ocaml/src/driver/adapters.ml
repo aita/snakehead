@@ -25,7 +25,7 @@
      a NAME          a method without an implementation
      m NAME          a method, p NAME a property: asked for
      d NAME AT VALUE the default of the method's parameter AT (its place, or =ITS NAME), as derived.inc writes a value
-     v NAME          a class attribute (Check.const_getter asks for its value)
+     v NAME          a class attribute (Check_names.const_getter asks for its value)
      x NAME WHY      none that a class below may have of its own
      n NAME WHY      a class that none can derive from *)
 module A = H1.Tree
@@ -214,7 +214,7 @@ let class_ other (c : cls) =
           if Hashtbl.mem Semantic.Decl.final_methods key then cannot "it is final";
           if m.mnoalloc <> None || m.mnoraise <> None then cannot "it is claimed @noalloc or @noraise";
           if m.mast.is_async then cannot "it is a coroutine method";
-          if m.mast.type_params <> [] || m.mmono <> [] || Semantic.Decl.is_bridge m || Semantic.Check.method_overloads c m <> None then cannot "it is generic or overloaded";
+          if m.mast.type_params <> [] || m.mmono <> [] || Semantic.Decl.is_bridge m || Semantic.Check_tools.method_overloads c m <> None then cannot "it is generic or overloaded";
           if m.mhost <> None then cannot "it is the host's";
           let prop = is_user_property m in
           (* (typed code's `other: object` is the class: Decl) *)
@@ -321,7 +321,7 @@ let module_ i python (cs : cls list) =
   let head = [ "# snakehead: mode=python"; "from __future__ import annotations"; "from collections.abc import Callable, Generator, Iterable, Iterator, Mapping, Sequence"; "from typing import TYPE_CHECKING, Any";
                "from _snakehead_derive import over as _over, over_value as _over_value, plain_repr as _plain_repr"; Printf.sprintf "import %s as _m" python ]
              @ (if !others = [] then [] else "if TYPE_CHECKING:" :: List.map (fun (py, n) -> Printf.sprintf "    import %s as %s" py n) !others)
-             (* (so that the function is there for Check.asked_constant) *)
+             (* (so that the function is there for Check_names.asked_constant) *)
              @ [ ""; "_none = [0]"; ""; ""; "def asked(o):"; "    return _over_value(o, \"\", None)" ] in
   let lines = List.map (fun l -> (("", ""), l)) head @ List.concat_map (fun ((c : cls), ls) -> List.map (fun (who, l) -> ((c.cname, who), l)) ls) made in
   written { python; name = module_name i; path = Printf.sprintf "<adapters %s>.py" python; text = ""; facts = ""; classes = List.map (fun ((c : cls), _) -> c.cname) made; lines; said = !said }

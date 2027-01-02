@@ -70,7 +70,7 @@ let with_breaks f =
 let quiet = ref false
 
 (* The ifs without an else whose test cannot fail, as the tests before leave no other value (`elif c is Color.BLUE:`
-   after RED and GREEN; Check.check_if), by the statement's id, each with what may change the value between the tests, and its name.
+   after RED and GREEN; Check_control.check_if), by the statement's id, each with what may change the value between the tests, and its name.
    mypy takes
    the path past one for dead. Here it is a path of the program, as in the C++, unless a function is refused with it:
    then Passes.definite_assignment checks the function again with [close], and writes an else where one was needed
@@ -269,7 +269,7 @@ and cond (set : S.t) (e : expr) : S.t * S.t =
     let two = expr (expr set a) b in
     (List.fold_left expr two rest, two)
   | Comp (b, r) when (match List.rev b with { s = Assign (v, { ty = TBool; _ }); _ } :: _ -> v == r | _ -> false) ->
-    (* a test held in a local (Check.check_cond) *)
+    (* a test held in a local (Check_operators.check_cond) *)
     let last, first = match List.rev b with l :: before -> (l, List.rev before) | [] -> assert false in
     let set = assigned_or set (block [ (set, []) ] first) in
     (match last.s with

@@ -12,7 +12,7 @@
 
    The body may only read it: what mypy says of the parameter's own type is asked here, where a def for a list
    would take more. A def whose body does not check for its type is an error only where a call needs it
-   (Check.variant_call). A str, a dict, a range or a view for an Iterable is given as an iterator of its
+   (Check_generics.variant_call). A str, a dict, a range or a view for an Iterable is given as an iterator of its
    items, where the body reads the parameter once ([read_once]). *)
 
 module A = Ast

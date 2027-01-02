@@ -233,7 +233,7 @@ What follows is the full rules.
       cases after it do not take its class test as failed (`case Say(n=m)` then `case int()` on a
       `Say | int`: a Say without n is still a Say there), and it is never the last case that
       becomes the match's `else`. The checker decides where it checks the match
-      (`Check.pattern_field_may_be_unset`: the class that declares the field is `init_skipped`,
+      (`Check_classes.pattern_field_may_be_unset`: the class that declares the field is `init_skipped`,
       or the field is a late one, from the `__init__`s of its chain); a subclass in a module
       checked after it that makes the field possibly unset after all is rejected
       (`Unset.pattern_reads`);
@@ -390,14 +390,14 @@ What follows is the full rules.
   `tests/cases/identity_keys.py`). With `__hash__` objects are dict keys and set elements
   (`hash_key` and `key_equal` beside the class). What they raise goes on from the operation that
   called them, as from `__repr__` and `__lt__` (`tests/cases/runtime_called_raises.py`).
-- **The special methods operations call** (`semantic/dunders.ml`; `Check.dunder` and the functions
+- **The special methods operations call** (`semantic/dunders.ml`; `Check_containers.dunder` and the functions
   after it): where the class (or one above it, generic or not) defines the method, the operation
   is a call of it, so its effects, its overrides below and its errors are any call's.
   - `o[k]`, `o[k] = v`, `del o[k]`: `__getitem__`, `__setitem__`, `__delitem__`. `o[k] op= v`
     evaluates `o` and `k` once and before `v` (held in locals, but for constants and locals only
     this function assigns), gets the item into a local, changes that (a list's `+=` in place)
     and stores it, as CPython does; so does `o.f op= v` or `xs[i] op= v` of an item whose class
-    has the operator's method (`Check.aug_by_item`). `v` runs before `o` and `k` in `o[k] = v`, and `x` before `o`
+    has the operator's method (`Check_assign.aug_by_item`). `v` runs before `o` and `k` in `o[k] = v`, and `x` before `o`
     in `x in o`: a call whose receiver is not evaluated first (`Cpp_shape.receiver_late`).
   - `len(o)`: `__len__` (below 0, CPython's ValueError). `x in o`: `__contains__`.
   - A condition, `not o` and `bool(o)`: `__bool__`, else `len(o) != 0`; a `T | None` is tested for
@@ -408,7 +408,7 @@ What follows is the full rules.
     `reversed(o)`: `__reversed__`.
   - `o < p` and the other orders: `__lt__`, `__le__`, `__gt__`, `__ge__`, the left operand's, or the
     right one's mirrored method where its class derives from the left's, as CPython asks them
-    (`Check.object_order_of`, `snakehead::reflected_first`: one compare of the classes, and none for a
+    (`Check_comparisons.object_order_of`, `snakehead::reflected_first`: one compare of the classes, and none for a
     class nothing derives from). A compile-time error where a method that may be asked first declines
     and another would answer (`Dunders.check_order`). Tests: `tests/cases/order_reflected.py`.
   - The binary operators: `__add__`, `__sub__`, `__mul__`, `__truediv__`, `__floordiv__`,
@@ -419,28 +419,28 @@ What follows is the full rules.
     class is (below). `-o`, `+o`, `~o`: `__neg__`, `__pos__`, `__invert__`.
   - `abs(o)`, `round(o)`, `round(o, n)`, `int(o)`, `float(o)`, `divmod(o, p)`: `__abs__`, `__round__`,
     `__int__` (else `__index__`), `__float__` (else `__index__`), `__divmod__`, or p's `__rdivmod__`
-    (`Check.special_result`; `tests/cases/number_methods.py`, `divmod_reflected.py`). Not yet: `math.floor()`,
+    (`Check_dunders.special_result`; `tests/cases/number_methods.py`, `divmod_reflected.py`). Not yet: `math.floor()`,
     `ceil()` and `trunc()` of objects, `hex()` and the like through `__index__`.
   - `o == v` of a `v` of a type no object of o's class has (an int, a str, an object of an unrelated
     class): False, and `o != v` True, both evaluated, where each side's `__eq__` begins by answering
     NotImplemented or False for another type (`Dunders.eq_other_type` reads its isinstance() tests);
     another `__eq__` there is a compile-time error (`tests/cases/eq_other_types.py`).
     So is `a == b` of `T | None`s: the objects' `==` where neither is None, else whether both are
-    (`Check.compare_optional`, `tests/cases/eq_optional.py`).
+    (`Check_comparisons.compare_optional`, `tests/cases/eq_optional.py`).
   - `sorted()`, `list.sort()`, `min()` and `max()` of objects (a list of them, or the arguments of
     `min(a, b)`) without `key=`: `<` (`>` in `max()`) of two of them, `__lt__` or the order of
-    `@dataclass(order=True)`, made as `lambda a, b: a < b` where the call is (`Check.order_fn`) and
+    `@dataclass(order=True)`, made as `lambda a, b: a < b` where the call is (`Check_comparisons.order_fn`) and
     called by the runtime's own sort (`snakehead::list::sort_less`, `list_first`; the VM's
     `sort_less`), in CPython's order. `heapq`'s min-heap and `bisect` have functions of their own for
-    objects, which take that lambda (`Check.objects_function`). A class with `__gt__` alone is
+    objects, which take that lambda (`Check_generics.objects_function`). A class with `__gt__` alone is
     ordered through it: `a < b` is `b.__gt__(a)` (`Dunders.mirrored`). Not yet: a set of objects,
     `heapq.nsmallest`, `nlargest`, `merge` and the max-heap. Tests: `tests/cases/sorting_objects.py`,
     `std_heapq_objects.py`.
   - The reflected ones (`__radd__`...): `a op b` calls a's `__op__` where its class has one that takes
     b, else b's `__rop__` of a, as mypy chooses; a is evaluated first in both, and two objects of one
-    class have `__op__` alone (`Check.reflected_binop`, `Dunders.reflected`). `return NotImplemented` in
+    class have `__op__` alone (`Check_operators.reflected_binop`, `Dunders.reflected`). `return NotImplemented` in
     such a method, or in `__lt__` and the other orders, raises CPython's TypeError, which names the
-    operands' classes (`Check.operator_declined`). Compile-time errors where the objects or their
+    operands' classes (`Check_operators.operator_declined`). Compile-time errors where the objects or their
     values would decide the method: a class below a's with another `__rop__`, which CPython calls first;
     an `__op__` that may decline where b's `__rop__` takes a; an `__op__` that does not take b and never
     declines, which CPython calls first; `super().__lt__(other)`, or another order's, that may decline
@@ -473,13 +473,13 @@ What follows is the full rules.
     (`slice`, `int | slice`, an overload). `slice` is a class of `stdlib/snakehead_slice.py`, which a module that
     names it imports (`Syntax.Implicit_import`): its bounds are ints or None, with `start`, `stop`, `step`,
     `indices()`, `repr` and `==`. `xs[k]`, `xs[k] = ys` and `del xs[k]` of one, `xs` a list, a str, a `tuple[T, ...]`,
-    a bytes or a bytearray (`Check.sliced_by`; `tests/cases/slice_objects.py`).
+    a bytes or a bytearray (`Check_containers.sliced_by`; `tests/cases/slice_objects.py`).
   - Not yet: `in` through `__iter__` or `__getitem__`, an in-place
     operator returning NotImplemented, `__missing__`, and calling one by name (`o.__len__()`).
   - **`__call__`**: `o(...)` is a call of the method, with its defaults and keywords, and so is
     `o.__call__(...)`. Where a `Callable` is wanted (a parameter, an annotated name, `key=`, `map()`) the
     object is its bound `__call__`, or the lambda calling it where the method takes more parameters than
-    the `Callable` (`Check.callable_wanted`; `tests/cases/callable_objects.py`).
+    the `Callable` (`Check_functions.callable_wanted`; `tests/cases/callable_objects.py`).
   - Tests: `tests/cases/special_methods.py`, `special_methods_generic.py`,
     `special_methods_truth.py`, `special_methods_aug.py`, `init_dispatch_special.py`, `tests/rejects/special_*.py`.
 - A frozen dataclass without a `__hash__` of its own is a dict key and a set element by its
@@ -518,7 +518,7 @@ What follows is the full rules.
     `type(x)`, it is the value of the object's class: where some class of the program gives the name
     another value below a class (`Class_consts.maybe_overridden`, known once every module is
     parsed), the read is a call of a hidden class method that each such class overrides
-    (`Check.const_getter`), so a base class reads what a subclass of another module binds. A `Final`,
+    (`Check_names.const_getter`), so a base class reads what a subclass of another module binds. A `Final`,
     and a name bound by one class, is read directly.
   - A subclass's value has the type of the base's, or part of it (mypy's rule); a `Final` is not
     given another.
@@ -531,7 +531,7 @@ What follows is the full rules.
     `class_attribute_narrowed.py`) give
     the object one of its own: x is a field too, of the topmost class of the chain that binds it
     (`Hir.instance_attributes`), with a set bit. A read tests the bit and reads the field, or
-    else the class's as above (`Check.instance_attribute`), so a subclass's value is the default of
+    else the class's as above (`Check_attributes.instance_attribute`), so a subclass's value is the default of
     its objects; it narrows as a field does. The program is loaded again when the checker finds such an
     assignment (`Class_consts.Load_again`), so another module may be the one that assigns. The attribute
     is annotated in the class unless its value is a number, a bool, a str or a bytes. Not for a
@@ -549,7 +549,7 @@ What follows is the full rules.
   - Dynamic code reads them by the same hidden methods, which every class has in a program with a
     dynamic module (in the VM; in C++ such a read stops as not run yet).
   - `cls.x = v` in a class method assigns the class's own constant where no class of the program derives from it
-    (`Check.only_class`; `tests/cases/class_method_attributes.py`); of a class with one below it, and `D.x = v` of a constant that a base of `D` binds, an
+    (`Check_assign.only_class`; `tests/cases/class_method_attributes.py`); of a class with one below it, and `D.x = v` of a constant that a base of `D` binds, an
     error: CPython would give the class an attribute of its own.
   - A descriptor (a class with `__get__`, `__set__`, `__delete__` or `__set_name__`) is an error but in dynamic code (`syntax/descriptors.ml`,
     `stdlib/_dyn_descriptors.py`), as `__getattr__` is: nothing would call it.
@@ -823,7 +823,7 @@ a plain read. No `dynamic_cast` anywhere.
 snakehead::Descriptor*` in C++: an object's descriptor (`snakehead::type_of`, `&snakehead::none_type` for
 None); for another value one known when compiling (`&snakehead::int_type`, `&snakehead::list_type`,
 `&snakehead::StrObject::descriptor`...), so the argument must then be a plain read (a name, a field,
-a literal); `type(x).__name__` of a union asks which member it holds (`Check.union_type_name`,
+a literal); `type(x).__name__` of a union asks which member it holds (`Check_operators.union_type_name`,
 `tests/cases/type_name_union.py`). It has `__name__`, `__qualname__` (`A.B` of a class defined inside another) and `__module__`
 (`snakehead::type_attr_name`, `snakehead::type_attr_module`), prints as CPython prints it (`<class
 'int'>`, `<class '__main__.Shape'>`, `<enum 'Color'>`: `snakehead::type_repr`) in `print`, `str()`,
@@ -1053,7 +1053,7 @@ the descriptor's address in a VM register (`T_TYPE`); in an `Any`, `Any::of_type
 `type_type`, `Kind::Type`, not traced) and in the VM a small heap "typebox" holding the address. A
 class's name is a value of `type[C]` (`TypeRef`); a `type[C]` takes a subclass's (`assignable`),
 and `type[C] | None` is an optional reference. Calling a `type[C]` value constructs (closed world,
-`Check.type_call`): the value is compared with C and each subclass the program declares, and that
+`Check_classes.type_call`): the value is compared with C and each subclass the program declares, and that
 class's constructor runs with the arguments, held in hidden locals so each is evaluated once; a
 class the call does not know is a TypeError. Type objects compare by descriptor (`is`, `==`),
 print as `<class 'mod.C'>` (in containers too), and give `__name__`, `__qualname__` and
@@ -1074,7 +1074,7 @@ types; `None` for a return of None) is o's bound method `name` where its signatu
 `(A1, ..., An) -> R` (`equal_ty`: an int parameter is not a float one, no `*args` or keyword-only
 parameters), as a `reflect.MethodN[R, A1, ..., An]`, which the checker types as the function
 type `Callable[[A1, ..., An], R]` (Types.ann_ty), so it is called, stored and passed as any
-function value. `Check.reflect_method` compares the name, held in a hidden local as the object
+function value. `Check_reflection.reflect_method` compares the name, held in a hidden local as the object
 is, with each non-dunder member name of o's class and its bases, then with each of its
 subclasses' own (closed world): a method of the signature is `BoundMethod` of the object
 (narrowed to the subclass by `InstanceOf`/`NarrowedAs` for a subclass's own), another signature
@@ -1089,7 +1089,7 @@ compiling. The block's value is declared before its statement (`Cpp_shape.vars_i
 and raises the same exceptions.
 
 **Classes by name** (step 4): `reflect.find_type(name, C)` reads "module.Name" ("Name" alone:
-`__main__`'s) as CPython reads the module's attribute: `Check.reflect_find_type` compares the
+`__main__`'s) as CPython reads the module's attribute: `Check_reflection.reflect_find_type` compares the
 name with every global of every module of the program (`pctx.module_globals`, less the built-in
 exceptions each table holds), giving the class where it is C or derives from it, `TypeError:
 'name' is not a class derived from C` for any other global or a dunder name, and None otherwise

@@ -11,7 +11,7 @@
                  return
              yield value
 
-   The checker calls it where an object of the class is iterated (Check.dunder_iter, Types.expect_ty
+   The checker calls it where an object of the class is iterated (Check_dunders.dunder_iter, Types.expect_ty
    where an Iterator[T] is expected); next(o) calls __next__ itself. The method has no name a program
    may write and no frame in a traceback, as CPython's loop has none. *)
 

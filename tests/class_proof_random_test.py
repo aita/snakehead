@@ -4,7 +4,7 @@
     python tests/class_proof_random_test.py [--seeds A:B] [--cpp] [--keep DIR]
 
 Where one class of the program has an attribute, code that has read it takes the object for one of that class and uses its fields with
-no test (Check.prove): a wrong proof reads another object's memory. Here classes of other layouts below one base share functions that read
+no test (Check_attributes.prove): a wrong proof reads another object's memory. Here classes of other layouts below one base share functions that read
 such a name and then use other fields, and something of the program may give the name to an object of another class: a store by another
 function, by setattr() with the name or a computed one, into the object's __dict__, on its class, on what a copy is made of, before or after the reads were seen, in the same module, in one
 it imports or in one that imports it; a class that comes later; a class attribute or a property. The register VM runs each; with --cpp

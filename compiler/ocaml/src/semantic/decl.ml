@@ -118,7 +118,7 @@ let in_field_default = ref false
 
 (* Whether the expression being checked runs where a def, class or constant statement runs
    (a parameter's or a field's default): a read of this module's own variable is then rejected,
-   as before, even in a cycle where the variables are declared earlier (Check.check_name). *)
+   as before, even in a cycle where the variables are declared earlier (Check_expr.check_name). *)
 let in_def_time = ref false
 
 (* [f] runs with [in_def_time] set (a default, a field's default, a constant's value). *)
@@ -129,7 +129,7 @@ let at_def_time f =
   Fun.protect ~finally:(fun () -> in_def_time := saved; Types.scope := scope) f
 
 (* What a field made by default_factory takes as its default in a parameter list: a mark the
-   checker replaces at each call by a new value (Check.fill_factories), since a default is
+   checker replaces at each call by a new value (Check_classes.fill_factories), since a default is
    otherwise one constant expression shared by every call. *)
 let factory_default : expr = { e = None_; ty = TNone; loc = A.no_loc }
 
@@ -281,14 +281,14 @@ let init_shape (c : cls) (body : A.stmt list) =
   List.iteri (fun i s -> if i <= !last then step s) body
 
 (* The functions and methods whose result is Never or NoReturn, by module, name and place: a statement that calls one ends
-   its block (Check.is_sys_exit) *)
+   its block (Check_tools.is_sys_exit) *)
 let never_returns : (string * string * A.loc, unit) Hashtbl.t = Hashtbl.create 8
 
 (* The generators whose result is written Iterable[T], each by its place, as above *)
 let iterable_results : (string * string * A.loc, unit) Hashtbl.t = Hashtbl.create 8
 
 (* The functions and methods whose result is a TypeIs[T], each by its place, as above: the types T is one of, and whether the body is that
-   test of its first parameter and no more, so that a call is the test (Check.told) *)
+   test of its first parameter and no more, so that a call is the test (Check_operators.told) *)
 let type_is : (string * string * A.loc, ty list * bool) Hashtbl.t = Hashtbl.create 8
 
 (* The result TypeIs[t] of [f]: a bool, of which a condition is told more *)
@@ -351,7 +351,7 @@ let rec signature ~const ?(loc = A.no_loc) ?none_params menv (f : A.funcdef) ~is
     let constrained n = match List.assoc_opt n (type_param_bounds menv tps) with Some (TConstraints _) -> true | _ -> false in
     List.iter (fun p ->
         match p.pdefault with
-        | Some { e = (None_ | ToUnion (_, { e = None_; _ })); _ } -> ()   (* None (of `T | None`): typed at each call (Check.infer_generic) *)
+        | Some { e = (None_ | ToUnion (_, { e = None_; _ })); _ } -> ()   (* None (of `T | None`): typed at each call (Check_generics.infer_generic) *)
         | Some _ when (match p.pty with TVar n -> constrained n | _ -> false) -> ()   (* a value of each constraint (plain_signature), converted at each call *)
         | Some _ when has_type_var p.pty ->
           error loc "a default value for %s, whose type has a type parameter, is not supported yet (None is)" p.pname
@@ -432,7 +432,7 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
            | TVar _ when not (Implicit.is_placeholder ty) ->
              error d.loc "a default value computed where the def runs, for parameter %s of %s, whose type is a type parameter, is not supported yet" x.name f.fname
            | _ -> ());
-          (* (while types are looked for, the variable's is the default's: Check.implicit_args) *)
+          (* (while types are looked for, the variable's is the default's: Check_inferred.implicit_args) *)
           let v = if Implicit.is_placeholder ty then held () else match Hashtbl.find_opt menv.globals n with
             | Some (GVar v) -> v
             | _ ->
@@ -446,7 +446,7 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
           | TVar n when (match bound_of n with Some (TConstraints _) -> true | _ -> false) ->
             (* a constrained type parameter's default (`b: T = 0`, T: (int, float)): a value of
                each constraint, as mypy checks it; each call converts it to the type it gives T
-               (Check.infer_generic) *)
+               (Check_generics.infer_generic) *)
             let x = const menv d in
             let cs = match bound_of n with Some (TConstraints cs) -> cs | _ -> [] in
             List.iter (fun c ->
@@ -491,7 +491,7 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
         | _ -> List.iter (List.iter returns) (W.blocks s) in
       if not (dynamic_now ()) then List.iter returns f.body;
       Hashtbl.replace never_returns (!Hir.cur_mod, f.fname, loc) (); TNone
-    (* a generator's `-> Iterable[T]`: an Iterator[T], which next() does not take (Check.iterable_only) *)
+    (* a generator's `-> Iterable[T]`: an Iterator[T], which next() does not take (Check_tools.iterable_only) *)
     | Some { desc = S.Subscript ({ desc = S.Name "Iterable"; _ }, t); _ }
       when Hashtbl.find_opt menv.globals "Iterable" = Some (GTyping "Iterable") && (not (dynamic_now ())) && (not f.is_async) && W.contains_yield f.body ->
       Hashtbl.replace iterable_results (!Hir.cur_mod, f.fname, loc) ();
@@ -1034,7 +1034,7 @@ let leave_out (cls : cls) =
               end
             end) p.methods) (List.rev !named_protocols)
 
-(* Where an object of a class that names Protocols, or of one below it, is made (Check.construct): it must have their attributes *)
+(* Where an object of a class that names Protocols, or of one below it, is made (Check_classes.construct): it must have their attributes *)
 let made_of_named : (string * A.loc * cls) list ref = ref []
 let note_made loc (c : cls) =
   let rec named (k : cls) = List.exists (fun (_, _, x, _) -> x == generic_of k) !named_protocols || (match k.base with Some b -> named b | None -> false) in
@@ -1190,7 +1190,7 @@ let declare_constants menv ~const mod_name (ordered : A.stmt list) =
       let define n v =
         let x = at_def_time (fun () -> unwiden (const menv v)) in   (* X: Final = i32(3): an i32 *)
         (* a str constant: one literal (of literals and other str constants joined by +), which
-           each use reads as written there (Check.check_name) *)
+           each use reads as written there (Check_expr.check_name) *)
         let rec text (e : expr) = match e.e with
           | Str s -> Some s
           | Arith (A.Add, a, b) -> (match (text a, text b) with Some a, Some b -> Some (a ^ b) | _ -> None)
@@ -1498,7 +1498,7 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
   let of_self = not (is_class_level m) && signature_names_self msig in
   if is_class_method m || of_self then Hashtbl.replace class_method_calls (meth_key m) (cls_calls ~of_self whole);
   cls.methods <- cls.methods @ [ m ];
-  (* (a standard module's of dynamic code: for the typed code that calls it, Check.method_overloads) *)
+  (* (a standard module's of dynamic code: for the typed code that calls it, Check_tools.method_overloads) *)
   if not (Hashtbl.mem Types.dynamic_mods cls.cmod) || Stdmods.is_std_module cls.cmod then
     Option.iter (declare_method_overloads menv ~const m whole) (Option.map Lower.of_body (Hashtbl.find_opt Syntax.Overloads.of_methods (cls.cmod, s.sloc)));
   !gen
@@ -1619,7 +1619,7 @@ let literal_value (e : A.expr) =
   | _ -> pure e
 
 (* What a default_factory makes a new value with, as an expression checked where the value is
-   needed (Check.fill_factories): [] for list, {} for dict, an empty set for set, a call without
+   needed (Check_classes.fill_factories): [] for list, {} for dict, an empty set for set, a call without
    arguments of a class or a function, a lambda's body. *)
 let factory_expr (v : A.expr) : A.expr =
   let mk d = A.mk d v.loc in
@@ -2692,7 +2692,7 @@ let makers : (string, int * string list) Hashtbl.t = Hashtbl.create 8
    trampoline `$dflt_<name>(mask, params...)` (C++ `snk_h_dflt_<name>`, a hidden name), virtual as the method is: each class's fills
    the parameters the mask names with its own defaults (CPython's TypeError for one it has no
    default for) and calls its own method. A call that leaves out such a parameter calls the
-   trampoline (Check.object_method_call); a call that passes every argument, or leaves out only
+   trampoline (Check_expr.object_method_call); a call that passes every argument, or leaves out only
    parameters whose default the whole family shares, calls the method itself. *)
 let default_trampolines : (meth * meth) list ref = ref []
 

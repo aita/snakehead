@@ -161,7 +161,7 @@ let sort_in_place (v : var) b (rest : expr list) order ~by loc =
 let anonymous (v : var) = not (Semantic.Hold.reads_as_local v)
 
 (* A consumer's call has an order of evaluation: where the source of the elements is an iterator, its other
-   arguments run before the elements are taken (Check.taken_after). Those of [args] that [order] puts before
+   arguments run before the elements are taken (Check_comprehensions.taken_after). Those of [args] that [order] puts before
    the first, the list the statements [b] build: the statements that hold in locals what is not settled, and the
    arguments after the first with those locals. *)
 let evaluated_first (b : stmt list) (v : var) (args : expr list) order =

@@ -896,7 +896,7 @@ let rec yield_in_cleanup (body : A.stmt list) =
    operand, so what reads x there must take it before the right one runs. A `:=` whose own value
    is still wanted when its name is bound again is one of them. An operand of `and` or `or` and
    the test of a conditional expression are done with when the next part runs; a comprehension
-   when it ends (its conditions and elements are expressions of their own: Check.check_stmt). *)
+   when it ends (its conditions and elements are expressions of their own: Check_base.check_stmt). *)
 let overtaken (es : A.expr list) : (A.loc * string) list =
   let found = ref [] in
   (* what an expression leaves read but not used yet, and the names it binds *)

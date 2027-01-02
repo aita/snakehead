@@ -586,7 +586,7 @@ let hashable_kinds =
 let hashable_decl = function TVar _ -> true | t -> hashable t
 
 (* While an expression of a dynamic module with types inferred but for some names is checked as an ordinary module's
-   (Check.typed_first): nothing in it is an Any or becomes one, and an operation known only when it runs is an error, for
+   (Check_expr.typed_first): nothing in it is an Any or becomes one, and an operation known only when it runs is an error, for
    which its caller takes dynamic code's *)
 let typed_only = ref false
 
@@ -920,7 +920,7 @@ let rec ann_ty menv (e : A.expr) : ty =
     TDictView ((match n with "dict_keys" -> VKeys | "dict_values" -> VValues | _ -> VItems), ann_ty menv k, ann_ty menv v)
   | A.Subscript ({ desc = A.Name "Iterable"; _ }, t) when Stdmods.in_std_module () ->
     (* a standard module's parameter: an iterator, which a call makes of a list or a str
-       (Check.infer_generic), as CPython's C code calls iter() on what it is given *)
+       (Check_generics.infer_generic), as CPython's C code calls iter() on what it is given *)
     TIter (ann_ty menv t)
   | A.Subscript ({ desc = A.Name ("Iterable" | "Sequence" | "Mapping" as n); _ }, _) when Hashtbl.find_opt menv.globals n = Some (GTyping n) ->
     error e.loc "%s is supported as the type of a parameter of a module's function or a method, alone or with None, or as its type parameter's bound: write %s here"
@@ -1688,7 +1688,7 @@ let rec hinted_number (e : expr) = hinted_value e || match e.e with
   | Arith (_, a, b) -> hinted_number a && hinted_number b
   | _ -> false
 (* Whether a function's parameters take whatever a call of dynamic code gives, and the variables of the nested defs
-   that do (assigned once: Check.nested_def) *)
+   that do (assigned once: Check_functions.nested_def) *)
 let takes_anys (ps : param list) =
   List.for_all (fun p -> match p.pkind with VarArgs -> p.pty = TTupleOf TAny | KwArgs -> p.pty = TDict (TStr, TAny) | _ -> p.pty = TAny) ps
 let any_defs : (int, unit) Hashtbl.t = Hashtbl.create 8
@@ -2464,7 +2464,7 @@ let proved_why : (string -> A.loc -> string) ref = ref (fun _ _ -> "")   (* what
    type, which would be a fault of the proof, is a TypeError, never another value) *)
 let plain_class = function TClass c -> c.ckind = CKPlain && not c.value && c.chost = None && unboxable (TClass c) = None | _ -> false
 let plain_object = function TOptional t | t -> plain_class t
-(* The call of a function that gives nothing, of its None as a value of dynamic code (Check.none_of_call, check_expr_), for a place that
+(* The call of a function that gives nothing, of its None as a value of dynamic code (Check_names.none_of_call, check_expr_), for a place that
    wants no value: the return of another such function *)
 let call_alone (e : expr) = match e.e with
   | Comp ([ { s = ExprStmt ({ ty = TNone; _ } as x); _ }; { s = Assign (v, _); _ } ], r)

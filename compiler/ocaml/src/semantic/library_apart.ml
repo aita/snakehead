@@ -41,6 +41,6 @@ let all_traits () =
         end;
         if (not (is_protocol c)) && (try Builtins.eq_comparable t with Syntax.Diag.Error _ -> false) then quietly (fun () -> Builtins.mark_compared t);
         if c.dhash || Types.has_gen_eq c then quietly (fun () -> Types.require_hashable `Key c.cloc t);
-        if c.dorder then quietly (fun () -> Check.order_check c.cloc c)
+        if c.dorder then quietly (fun () -> Check_comparisons.order_check c.cloc c)
       end) !all_classes;
   Syntax.Diag.warnings := warnings

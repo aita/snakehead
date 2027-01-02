@@ -1,7 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
 (* snakehead.log's calls that take `**values` (docs/design/log.md, section 4): which they are, the keywords
    and the values they refuse, and what a call says of its place. stdlib/_snakehead_log.py has their names
-   only; Check.log_call writes them out, a test of the level around a call of the runtime's. *)
+   only; Check_library.log_call writes them out, a test of the level around a call of the runtime's. *)
 
 open Hir
 module A = Syntax.Ast

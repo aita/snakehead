@@ -449,7 +449,7 @@ let compared_by_identity (t : ty) (fail : unit -> unit) =
 
 (* == and != with a union that holds objects or containers on a side (`a: TInt | TList`,
    `T | None` of an object): the members of both sides, each once, where the runtime compares
-   them (snakehead::py_eq); None where another rule of Check.check_chain compares the two. *)
+   them (snakehead::py_eq); None where another rule of Check_comparisons.check_chain compares the two. *)
 let compared_as_union (a : ty) (b : ty) =
   let members = function TUnion ts -> ts | TOptional t -> [ t; TNone ] | t -> [ t ] in
   let union = function TUnion ts -> not (plain_union ts) | TOptional (TClass c) -> not (is_protocol c || is_typeddict c) | _ -> false in
@@ -484,7 +484,7 @@ let union_operands loc ~ne (a : ty) (b : ty) =
         error loc "== on %s, a dataclass with a subclass that has an __eq__ written there, is not supported yet" c.cname
       | TClass c when not (has_gen_eq c) && List.exists (fun d -> find_method d "__eq__" <> None) (subtree (generic_of c)) ->
         error loc "== on %s is not supported yet: a class derived from %s has an __eq__ of its own" (ty_name u) c.cname
-      | TVar n when types_looked_for () && written_param n -> ()   (* (dynamic code: as in Check.check_chain) *)
+      | TVar n when types_looked_for () && written_param n -> ()   (* (dynamic code: as in Check_comparisons.check_chain) *)
       | TVar n -> error loc "comparing values of the type parameter %s is not supported in a union" n
       | _ -> ()) ts;
   if not (eq_comparable u) then
@@ -513,7 +513,7 @@ let get_optional ?(what = "get() with one argument") loc (v : ty) =
     match v with
     | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TClass _ | TEnum _ | TVar _ ->
       union_ty loc [ (loc, v); (loc, TNone) ]
-    (* a union without None (one with it: Check.container_method_call gives None as the default) *)
+    (* a union without None (one with it: Check_expr.container_method_call gives None as the default) *)
     | TUnion ts when not (List.mem TNone ts) -> union_ty loc [ (loc, v); (loc, TNone) ]
     | _ ->
       error loc "%s of a dict whose values are %s is not supported yet: pass a default of the values' type"
@@ -545,7 +545,7 @@ let container_method ~loc t name nargs =
   | TDict (k, v), "keys", 0 -> Some ([], TDictView (VKeys, k, v), false, false)   (* live views *)
   | TDict (k, v), "values", 0 -> Some ([], TDictView (VValues, k, v), false, false)
   | TDict (k, v), "items", 0 -> Some ([], TDictView (VItems, k, v), false, false)
-  | TDict _, "drop_first", 0 -> Some ([], TNone, true, false)   (* Syntax.Memo's alone (Check.call_attribute) *)
+  | TDict _, "drop_first", 0 -> Some ([], TNone, true, false)   (* Syntax.Memo's alone (Check_expr.call_attribute) *)
   | TDict (k, _), "to_end", 1 -> Some ([ k ], TNone, true, false)   (* the same *)
   | TDict _, "clear", 0 -> Some ([], TNone, true, false)
   | TSet t, "add", 1 -> Some ([ t ], TNone, true, false)
@@ -585,7 +585,7 @@ let container_method ~loc t name nargs =
   | _ -> None
 
 (* Whether argument [i] of a container method is only read (compared, looked up, or an index or
-   a width), not kept or given back: Check.expect_read. *)
+   a width), not kept or given back: Check_operators.expect_read. *)
 let container_arg_read t name nargs i =
   match (t, name, nargs, i) with
   | TList _, ("pop" | "remove" | "index" | "count"), 1, 0 | TList _, "insert", 2, 0 -> true

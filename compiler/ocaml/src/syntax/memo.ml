@@ -16,7 +16,7 @@
        def $info_f() -> CacheInfo: ...
        def $clear_f() -> None: ...
 
-   and the checker (Check.memo_call) makes a call of f one of $cached_f, with how the call gives its
+   and the checker (Check_calls.memo_call) makes a call of f one of $cached_f, with how the call gives its
    arguments, which is a part of CPython's key. Functions whose names start with `$` have no frame
    and count no depth, as CPython's wrapper, which is C. *)
 

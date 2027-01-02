@@ -190,7 +190,7 @@ let take_builtin_orders (p : program) =
         m.closures <- List.filter (fun (f, _) -> not (List.memq f !gone)) m.closures;
         m.method_closures <- List.filter (fun (f, _) -> not (List.memq f !gone)) m.method_closures) p.modules
 
-(* [order_check]: Check.order_check, of the fields of an ordered dataclass *)
+(* [order_check]: Check_comparisons.order_check, of the fields of an ordered dataclass *)
 let program ~order_check (p : program) =
   uses := [];
   reached := [];

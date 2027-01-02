@@ -168,7 +168,7 @@ let note_assignments ~standard (m : A.module_) =
      | A.ClassDef c -> List.iter stmt c.cbody; List.iter (class_method c) c.cbody
      | _ -> ());
     List.iter (List.iter stmt) (W.blocks s)
-  (* cls.x = v in a class method: the class's (Check.class_attr_target) *)
+  (* cls.x = v in a class method: the class's (Check_assign.class_attr_target) *)
   and class_method (c : A.classdef) (s : A.stmt) =
     match s.s with
     | A.FunctionDef { decorators; fargs = { posonlyargs = []; args = first :: _; _ }; body; _ }
@@ -232,7 +232,7 @@ let tell t =
 let constant_of : (string, string * string) Hashtbl.t = Hashtbl.create 16
 
 (* The hidden class method that gives a constant's value for the class of the object it is called
-   on (Check.const_getter), [depth] that of the class it is made for *)
+   on (Check_names.const_getter), [depth] that of the class it is made for *)
 let getter n depth = Names.hidden (Printf.sprintf "get%d_%s" depth n)
 
 let is_getter n = String.starts_with ~prefix:(Names.hidden "get") n
@@ -366,7 +366,7 @@ let class_ ~const_shape ~md ~taken ~finals ~enum (c : A.classdef) (s : A.stmt) :
         | Some a -> A.AnnAssign (var, a, Some value, true)
         (* (not a module constant where it reads the class, whose constants are declared after those) *)
         | None when reads_class -> A.Assign ([ var ], value)
-        (* (nothing in it yet, `items = []`: what it holds is inferred, as a module variable's is: Check.partial_value) *)
+        (* (nothing in it yet, `items = []`: what it holds is inferred, as a module variable's is: Check_inferred.partial_value) *)
         | None when W.empty_holder value || W.displays_lambda value -> A.Assign ([ var ], value)
         (* (nor where it is an expression the constant declarations do not take: a name's or an
            attribute's value, None, bytes, arithmetic) *)
@@ -468,7 +468,7 @@ let single_targets (c : A.classdef) =
 (* A name of a class's body that is both a value and a method (a property): CPython keeps the later, and here each
    would live on, the value as a variable of the module. And a field that a method sets by the name of a method, which
    the field hides in CPython. (Not where the value is made of the method, `x = staticmethod(x)`, which has an error of its
-   own; a property is set by its setter; dynamic code asks as it runs, Check.stored_over; the fields of a dataclass and of a base class: Check.one_name.) *)
+   own; a property is set by its setter; dynamic code asks as it runs, Check_attributes.stored_over; the fields of a dataclass and of a base class: Check.one_name.) *)
 let one_meaning ~dynamic (m : A.module_) =
   let rec stmt (s : A.stmt) = match s.s with
     | A.ClassDef c ->

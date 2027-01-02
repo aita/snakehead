@@ -218,7 +218,7 @@ let files ~allowed (m : A.module_) : A.module_ =
     | A.Name n when Hashtbl.mem from_sys n -> { e with desc = file (Hashtbl.find from_sys n) e.loc }
     | A.Attribute ({ desc = A.Name t; _ }, f) when List.mem t typing && List.mem_assoc f typing_files ->
       let c = List.assoc f typing_files in use c; { e with desc = A.Name c }
-    (* log.Text(sys.stderr): the runtime's own stream, as print's (Check.log_std) *)
+    (* log.Text(sys.stderr): the runtime's own stream, as print's (Check_library.log_std) *)
     | A.Call (f, { desc = A.Call ({ desc = A.Name ("_sys_stdout" | "_sys_stderr" as std); loc }, [], []); _ } :: args, kws)
       when sys <> [] && (match f.desc with
           | A.Attribute ({ desc = A.Name l; _ }, ("Text" | "Json")) -> List.mem l logs

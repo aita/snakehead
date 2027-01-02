@@ -16,7 +16,7 @@ module Lower = H1.Lower
 
 let name = Dunders.eq_object
 
-(* The classes of whose family one is asked (Check.eq_asked), and the copies left out for an error in their body *)
+(* The classes of whose family one is asked (Check_comparisons.eq_asked), and the copies left out for an error in their body *)
 let asked : cls list ref = ref []
 let failed : (cls * (A.loc * string)) list ref = ref []
 let reset () = asked := []; failed := []; Dunders.eq_left_out := []

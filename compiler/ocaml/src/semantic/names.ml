@@ -118,7 +118,7 @@ let escape name = escape_prefix ^ spell name
 let hidden s = "$" ^ s
 
 (* The function a standard module's [f] is called through where dynamic code holds it as a value
-   (Check.called_as_value), and the name CPython shows for it: f's *)
+   (Check_expr.called_as_value), and the name CPython shows for it: f's *)
 let value_of ~fmod f = hidden ("called_" ^ f ^ "_of_" ^ fmod)
 let shown name =
   let prefix = hidden "called_" in
@@ -130,7 +130,7 @@ let shown name =
 
 let is_hidden name = name <> "" && name.[0] = '$'
 
-(* A temporary an assignment expression made (Hold, Narrow, Check.check_walrus): of an operand read
+(* A temporary an assignment expression made (Hold, Narrow, Check_names.check_walrus): of an operand read
    before it, or of the value it binds *)
 let holds_operand name =
   List.exists (fun what -> String.starts_with ~prefix:(hidden what) name) [ "held"; "bound_value"; "walrus" ]

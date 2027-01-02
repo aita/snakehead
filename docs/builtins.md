@@ -198,7 +198,7 @@ What follows is the detail.
 - A generator expression as the one argument of `sum`, `min`, `max`, `sorted`, `list`, `set` and
   `str.join`, which take all its elements before doing anything else, is the list (set)
   comprehension it amounts to. A StopIteration raised inside one (and inside those below) becomes
-  `RuntimeError("generator raised StopIteration")`, as in a generator (`Check.genexp_body`; where nothing
+  `RuntimeError("generator raised StopIteration")`, as in a generator (`Check_tools.genexp_body`; where nothing
   in it may raise one, the code has no trace of it: `Effects.idle_handler`). One that the consumer's
   work raises (a set's `__hash__` and `__eq__`, the `__bool__` that `any()` tests) leaves as it is.
   `any()` and `all()` (of a generator expression, a list or any
@@ -566,14 +566,14 @@ neither target.
 
 **A value whose length is known only when the program runs** (`w, h = s.split("x")`,
 `A, B, C = range(3)`; a list, a `tuple[T, ...]`, a dict, a view, an iterator) is counted before the
-first name is assigned (`Check.unpack_counted`), with CPython's ValueErrors (`too many values to
+first name is assigned (`Check_assign.unpack_counted`), with CPython's ValueErrors (`too many values to
 unpack (expected 2, got 3)`; without the count for an iterable that does not tell its length, of
 which one item past the names is taken). A str is rejected, as mypy does.
 `tests/cases/unpack_counted.py`.
 
 **Starred targets** (`first, *rest = xs`, `*init, last = xs`, `a, *mid, z = t`; in a `for`, a
 comprehension and a nested tuple too): the starred name takes the list of the items the other
-targets leave (`Check.assign_starred`). The value is held in a hidden local
+targets leave (`Check_assign.assign_starred`). The value is held in a hidden local
 (`Hidden.unpacked_whole`): a list as it is, a `tuple[T, ...]`, an iterator, a dict (its keys), a
 `range()` as the list of all its items, which CPython takes too. Fewer items than the other
 targets need are CPython's `ValueError` (`not enough values to unpack (expected at least 2, got
@@ -589,11 +589,11 @@ after). `tests/cases/star_targets.py`, `tests/cases/star_targets_module.py`,
 gives the type of a list or of a dict's values, its items' is the first's (float for ints and
 floats, of objects their nearest common base class), and a None written among the items or, for tuples
 of one length, in one of their places makes that place `T | None`, `T` the others' type, as mypy
-joins them (`Check.optional_items`; `tests/cases/none_in_displays.py`). A place that is None
+joins them (`Check_tools.optional_items`; `tests/cases/none_in_displays.py`). A place that is None
 everywhere still needs a hint.
 
 **Stars in a list display** (`[a, *xs, b]`): a new list of the first items, extended by each part where
-it is written (`Check.starred_list`): a list a star names as it is, what any other iterable a `for`
+it is written (`Check_containers.starred_list`): a list a star names as it is, what any other iterable a `for`
 loop takes gives. Without a type expected, every part must fit the element type of one of them (no int
 becomes a float: annotate the variable). A star in a set or tuple display is not supported.
 
@@ -604,7 +604,7 @@ a tuple itself (the same value, as CPython gives it); `tuple()` is `()`.
 **`list(x)`, `tuple(x)` and `set(x)` take any iterable** but a set (its order: "Dicts and sets"):
 a `range()` and an iterator the checker sees without checking the argument (a generator's call,
 `map()`, a local) by the comprehension that takes their items; an iterator any other expression
-gives, held in a hidden local first (`Check.items_taken`); a str's code points; a fixed tuple's
+gives, held in a hidden local first (`Check_comprehensions.items_taken`); a str's code points; a fixed tuple's
 items as a list display of them (evaluated once; its items need one type, as the display's).
 `sorted()`, `sum()`, `min()`, `max()` and `frozenset()` take a `range()` the same way.
 `tests/cases/from_iterables.py`.
@@ -636,7 +636,7 @@ dummies and growth, how each operator builds its result, with `hash()`'s values
 order, `set()` and `frozenset()` when empty; an element's `__hash__` runs once an operation and
 its `__eq__` only against elements of the same hash that are not the same object. A display of
 three constants or more is one frozenset constant CPython merges into a new set, another order
-than adding them gives (`Check.set_display`, `snakehead::set_constant`). Equal constants of a
+than adding them gives (`Check_containers.set_display`, `snakehead::set_constant`). Equal constants of a
 module are one object there, the first one compiled (a nested function's before those of the code
 around it), so `{1, 9, 17}` can show the order of a `{17, 9, 1}` elsewhere in the file:
 `Ast_walk.shared_sets` finds that one. Two are equal when what is left in them is: the first of
@@ -777,10 +777,10 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
 - `issubclass(C, B)` of class names (a class is not a value in compiled code) is answered when
   the program is compiled; `issubclass(C, (B, D))` too. Anything else is rejected.
 - **`next(e for x in xs if c)`**, with a default or without: the loops, left at the first element
-  (a comprehension of its own kind, `Check.next_of_genexp`), StopIteration or the default where there
+  (a comprehension of its own kind, `Check_iterators.next_of_genexp`), StopIteration or the default where there
   is none. CPython evaluates the first iterable, then the default, then runs the loops. Where the
   default is neither a constant nor a local this function alone assigns, the iterable is held in a
-  hidden local first (`Check.hold_iterable`); an iterator made in the expression (a generator's
+  hidden local first (`Check_iterators.hold_iterable`); an iterator made in the expression (a generator's
   call, an object with `__iter__`) cannot be, and is a compile-time error: assign it to a variable.
   Not in a module of dynamic code yet.
 - `iter(xs)`, `reversed(xs)`, `map(f, xs, ...)`, `filter(f, xs)`, `zip(xs, ...)` and
@@ -849,7 +849,7 @@ checks it. A value of one is stored in its width:
   parameters and results, constants, and host API parameters and results (`counter.scale`);
 - **the integer types wrap**: `+ - * // % & | ^`, unary `- + ~` and
   `<< >>` of one keep its type and wrap modulo its width, with nothing to check
-  (`Check.fixed_binop`, lowered to `snakehead::fixed_add<T>` and the rest in `core.hpp`). The
+  (`Check_operators.fixed_binop`, lowered to `snakehead::fixed_add<T>` and the rest in `core.hpp`). The
   other operand is the same type or an int, on either side; a shift takes the type of its left
   operand and an int count (`int << u8` is an int). `/`, `**` and a float operand give what the
   int they read as gives. Two widths do not mix (rejected: convert one). `x += 1` on an `i32`
@@ -873,7 +873,7 @@ checks it. A value of one is stored in its width:
   field, an element or key stored) is rejected with "write int(x)": CPython would keep the
   object there, and its arithmetic would wrap where compiled code's would not. Where it is only
   compared or taken as an index (`n in xs`, `xs.pop(n)`, `xs.insert(n, v)`, `xs.remove(n)`,
-  `d[n]`, `d.get(n, v)`, `s.discard(n)`, `s.zfill(n)`: `Check.expect_read`) nothing keeps it,
+  `d[n]`, `d.get(n, v)`, `s.discard(n)`, `s.zfill(n)`: `Check_operators.expect_read`) nothing keeps it,
   and CPython's `==` and `__index__` give an int's result, so it is accepted. A `u64` is
   compared there by its value (`snakehead::contains_u64`, `getitem_u64`, `get_u64`,
   `pop_u64`, `count_u64`, `index_u64`, `remove_u64`, `discard_u64`): above 2**63 - 1 no int

@@ -240,7 +240,7 @@ type ik =
               operand of such arithmetic, never a value lexpr_k gives *)
   | KNone  (** not an int *)
 
-(* o.name(args) whose arguments may store another method (Check.stored_call): the attribute is held, then called. Where it is a method of
+(* o.name(args) whose arguments may store another method (Check_attributes.stored_call): the attribute is held, then called. Where it is a method of
    the object's class, as nearly always, the object is held in its place, and the method called as in any other call; "keep:NAME" and
    "callkept:NAME" are operations of the C++ alone, made here *)
 let kept_method (b : stmt list) : stmt list option =
@@ -261,7 +261,7 @@ let kept_method (b : stmt list) : stmt list option =
 
 (* list(range(a, b, k)), checked as a comprehension whose loop appends its own variable: the body with one call of the
    runtime in the loop's place, snakehead::dyn::range_list where dynamic code tests first that a list can hold them
-   (Check.range_room: the bounds held, then the test).
+   (Check_control.range_room: the bounds held, then the test).
    [None for _ in range(n)] likewise, of a constant: list<T>::same, one allocation. As the loop, it raises nothing, and a list that
    the memory cannot hold ends the program. *)
 let listed_range (b : stmt list) (into : var) : stmt list option =
@@ -508,7 +508,7 @@ let fixed_arith k (op : Syntax.Ast.binop) a b =
   let f = match op with
     | Syntax.Ast.Add -> "add" | Sub -> "sub" | Mult -> "mul" | FloorDiv -> "floordiv" | Mod -> "mod"
     | BitAnd -> "and" | BitOr -> "or" | BitXor -> "xor" | LShift -> "lshift" | RShift -> "rshift"
-    | _ -> internal "a %s operator on a fixed-width integer (Check.fixed_binop gives none)" (binop_text op) in
+    | _ -> internal "a %s operator on a fixed-width integer (Check_operators.fixed_binop gives none)" (binop_text op) in
   C.Call (C.Id (Printf.sprintf "snakehead::fixed_%s<%s>" f (fixed_cty k)), [ a; b ])
 
 (* A u64 (or another of Hir.past_int) read as an int (Hir.Widen), which a comparison or a print takes as the u64 itself:
@@ -737,7 +737,7 @@ let rec residual_done fx (c : C.expr) =
                  | "static_cast<std::int64_t>" | "snakehead::own::low_bits"), xs) -> List.for_all (residual_done fx) xs
   | _ -> false
 
-(* d[m] of a dict with a u64 read as an int (Check.u64_as_int): the u64, which
+(* d[m] of a dict with a u64 read as an int (Check_operators.u64_as_int): the u64, which
    snakehead::getitem_u64 looks up by its value (a KeyError above 2**63 - 1, as CPython) *)
 let u64_key (l : expr) (i : expr) =
   match (l.ty, i.e) with TDict _, Widen ({ ty = TFixed k; _ } as m) when i.ty = TInt && past_int k -> Some m | _ -> None
@@ -1286,12 +1286,12 @@ let func_variants (f : func) =
   else match Hashtbl.find_opt Semantic.Context.pctx.module_globals f.fmod with
     | None -> []
     | Some globals -> List.filter_map (fun k -> match Hashtbl.find_opt globals (Syntax.Overloads.variant k f.name) with
-        | Some (Semantic.Context.GFunc g) when g.fmod = f.fmod && not (Hashtbl.mem Semantic.Check.read_failed (g.fmod, g.floc_)) -> Some g
+        | Some (Semantic.Context.GFunc g) when g.fmod = f.fmod && not (Hashtbl.mem Semantic.Check_base.read_failed (g.fmod, g.floc_)) -> Some g
         | _ -> None) (List.init 9 succ)
 let meth_variants (m : meth) =
   if read_kinds m.mcls.cmod m.mloc = [] || m.mname = "" || m.mname.[0] = '$' then []
   else List.filter_map (fun k -> List.find_opt (fun (o : meth) -> o.mname = Syntax.Overloads.variant k m.mname
-                                                                    && not (Hashtbl.mem Semantic.Check.read_failed (o.mcls.cmod, o.mloc))) m.mcls.methods) (List.init 9 succ)
+                                                                    && not (Hashtbl.mem Semantic.Check_base.read_failed (o.mcls.cmod, o.mloc))) m.mcls.methods) (List.init 9 succ)
 
 (* A value boxed as an Any (snakehead::box): its C++ [c] of int kind [k] *)
 let box_value (x : expr) ((c : C.expr), k) =
@@ -1528,7 +1528,7 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
       let k = match t with TClass k -> k | _ -> internal "narrow to a %s" (ty_name t) in
       C.Call (C.Id (Printf.sprintf "snakehead::narrow_object<%s, %s>" (desc_owner k) (desc_owner b)), cargs)
     | TUnion ts -> (
-      (* the member that is T, or the one class related to T's (Check.snakehead_narrow) *)
+      (* the member that is T, or the one class related to T's (Check_calls.snakehead_narrow) *)
       let rec index i f = function [] -> None | m :: rest -> if f m then Some i else index (i + 1) f rest in
       match index 0 (equal_ty t) ts with
       | Some k -> C.Call (C.Id (Printf.sprintf "snakehead::narrow_member<%d>" k), cargs)
@@ -2033,7 +2033,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
             (C.Call (C.Id "snakehead::abs_int", [ as_int_k x k ])), KRaw)
   | Call (callee, args, order) -> lcall_k fx sx ~top:false e callee args order
   | Arith (op, a, b) when fixed_int_ty e.ty ->
-    (* wraps modulo the width (Check.fixed_binop) *)
+    (* wraps modulo the width (Check_operators.fixed_binop) *)
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let (ca, _), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     (* a shift count of any size: past 64 bits it is past every width *)
@@ -3007,7 +3007,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
   (* (not where it is tested, as Cpp_shape.needs_pre has it: a loop's body lowered again for bounds past 64 bits has a counter of any size) *)
   | Builtin { info = { bcall = CFunc "snakehead::int_text"; _ }; _ }
     when machine64 fx.place (List.hd args) && Semantic.Effects.call_raises e = [] -> lexpr_k fx sx (List.hd args)
-  (* o.name of an Any, whose value has a type (Check.read_by_name) *)
+  (* o.name of an Any, whose value has a type (Check_attributes.read_by_name) *)
   | Builtin { bk = DynTo (t, _); _ } when attribute_read t args <> None ->
     let inner, o, order, name = Option.get (attribute_read t args) in
     let pre, _, kargs = lcall_args fx sx inner [ o ] order in

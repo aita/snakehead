@@ -16,7 +16,7 @@
    [read_build_file] reads the build file with literals only (the compiler runs no Python);
    Cdef parses its declarations. [scan] records which generated modules a module of the
    program imports; the checker sees `lib` as a module whose functions are host functions
-   (Check.call_module_fn, [signature_text]) and `ffi` as the operations of cdata
+   (Check_library.call_module_fn, [signature_text]) and `ffi` as the operations of cdata
    (Cdata_check); the lowering writes how each is reached and a
    wrapper per function (Lower.Ffi_cpp); the build compiles the C translation unit [c_unit],
    which includes the real header, checks every declaration against it and holds the

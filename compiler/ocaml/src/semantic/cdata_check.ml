@@ -146,7 +146,7 @@ let rt ?(fails = false) ~allocates ?waits ?(writes = false) ?(escape = in_contai
   call_rt_ (runtime ~fails ~allocates ?waits ~level:(if writes then Heap else Pure) ~writes ~escape (CFunc name)) ty loc args order
 
 let seq n = List.init n Fun.id
-(* ffi.release(x), and `with x:` (Check.check_with): its test, which gives x, and its end. The destructor
+(* ffi.release(x), and `with x:` (Check_control.check_with): its test, which gives x, and its end. The destructor
    of ffi.gc's runs, which may call the program (Effects.calls_of). *)
 let released loc (x : expr) =
   rt ~allocates:(Some "runs the destructor of ffi.gc, which may do anything") ~waits:true ~fails:true ~writes:true "release" [] TNone loc [ x ] [ 0 ]

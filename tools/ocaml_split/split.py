@@ -219,12 +219,12 @@ def main() -> None:
         out = plan.source.parent / f"{f.name}.ml"
         out.write_text(f"{header}\n{text}\n", encoding="utf-8")
         print(f"{text.count(chr(10)) + len(f.header):6} lines, {sum(d.home == f.name for d in defs):4} definitions: {out.relative_to(ROOT)}")
-    # `Check.name` of what has moved, in the other files: the compiler's, and what is written of it
+    # `Check.name` of what has moved, in the other files: the compiler's, and what is written of it. (Not stdlib/: its comments are in the C++)
     old = plan.source.stem[0].upper() + plan.source.stem[1:]
     homes = {d.key: d.home for d in defs if not d.key.startswith("`")}
     homes |= {n: plan.files[at[n]].name for n in plan.forward}
     moved = {name: home[0].upper() + home[1:] for name, home in homes.items() if home != plan.source.stem}
-    writes = [*(ROOT / "compiler" / "ocaml").rglob("*.ml"), *(ROOT / "docs").glob("*.md"), *(ROOT / "stdlib").rglob("*.py"), *(ROOT / "tests").glob("*.py")]
+    writes = [*(ROOT / "compiler" / "ocaml").rglob("*.ml"), *(ROOT / "docs").glob("*.md"), *(ROOT / "tests").glob("*.py")]
     for path in sorted(writes):
         text = path.read_text(encoding="utf-8")
         new = re.sub(rf"\b{old}\.(\w+)", lambda m: f"{moved.get(m[1], old)}.{m[1]}", text)

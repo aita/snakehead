@@ -275,7 +275,7 @@ as `threading`.
   imports another name of the package than `InterpreterPoolExecutor` and `Future`, or the package itself, makes it the
   thread pool's in all of them.
 - **`submit(f, a, b)`** is checked against `f`'s parameters: the compiler calls `_submit2`, generic in the arguments' types
-  (`Check.pool_call`); so is `map(f, xs, ys)`. Arguments are passed by position, six at most, each written at the call, and `map` takes up to three iterables. A parameter
+  (`Check_library.pool_call`); so is `map(f, xs, ys)`. Arguments are passed by position, six at most, each written at the call, and `map` takes up to three iterables. A parameter
   left to its default needs a lambda: `submit(lambda: f(a))`.
 - **A function that returns nothing** gives a `Future[None]`, which is a `Future[Any]` inside: its `result()` is None and, as any
   `Any`, is narrowed before it is printed.
@@ -318,7 +318,7 @@ a thread and a heap of its own, under CPython's own names, a subset of `concurre
   `RuntimeError("cannot schedule new futures after shutdown")`; with `wait`, the executor's jobs,
   queued ones too, are waited for and its workers joined. **`with InterpreterPoolExecutor(...) as
   ex:`** is checked as `try: ex = <it>; body finally: <it>.shutdown()`, `<it>` in a hidden local
-  (`Check.check_with`), as CPython's `Executor.__exit__` shuts it down. An executor collected
+  (`Check_control.check_with`), as CPython's `Executor.__exit__` shuts it down. An executor collected
   before its shutdown lets its workers end once its queue is empty.
 - **`executor.submit(f, *args)`** gives a `Future[R]` (`TJob`, builtin `JobSubmit` with the
   executor first; a `snakehead::Future<R>*`), `R` being what `f` returns. `f` is a

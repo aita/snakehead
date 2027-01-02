@@ -70,7 +70,7 @@ let by_module = [ "collections"; "re" ]
 (* whether its classes are generic in typed code *)
 let generic m = m = "collections" || m = "re" || m = "queue"
 
-(* The typed function that the call of the other form's is where the types of all it is given are known (Check.typed_first): the
+(* The typed function that the call of the other form's is where the types of all it is given are known (Check_expr.typed_first): the
    module and its name. Of functions alone: an object of a class has one form in the whole program. (The decorators and
    objects of functools have rules of their own.) *)
 let typed_of m n =

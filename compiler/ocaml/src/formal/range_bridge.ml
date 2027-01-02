@@ -766,7 +766,7 @@ and plain ?block:in_block st (s : stmt) : F.stm =
 
 and block st b = seq (List.map (stmt st) b)
 
-(* Whether [body] has an assignment expression: a Comp that ends in an assignment (Check.check_walrus);
+(* Whether [body] has an assignment expression: a Comp that ends in an assignment (Check_names.check_walrus);
    any other ends in its loop *)
 let assigns_inside body =
   let found = ref false in

@@ -142,7 +142,7 @@ let constraint_ty (e : Syntax.Ast.expr) =
   | _ -> None
 
 (* A constrained generic function every type parameter of which is constrained: its copies are
-   functions of concrete types, one per combination; the checker's own (Check.monomorphise), or,
+   functions of concrete types, one per combination; the checker's own (Check_bodies.monomorphise), or,
    where the checker checked the body once with the constraints, copies the slice makes, each
    translated with the type parameters read as the combination's types (tsubst) *)
 let made : (func * (ty list * func) list) list ref = ref []
@@ -1576,7 +1576,7 @@ and expr_slice env ls (x : expr) : F.expr =
   | Truth ({ ty = TOptional u; e = Local _; _ } as a) when env.opq > 0 ->
     F.And (F.IsNone (expr env ls a, false), part env ls TBool (if env.opq = 2 then opaque_raises x else [ exc_of Semantic.Exceptions.base_exc ]) [ a ])
     |> fun e -> ignore (ty env u); e
-  (* t[k] of a tuple, k a constant within it (Check.tuple_item) *)
+  (* t[k] of a tuple, k a constant within it (Check_tools.tuple_item) *)
   | Call (Builtin { bk = Runtime; info = { bcall = CFunc fn; _ }; _ }, [ ({ ty = TTuple ts; _ } as a) ], _)
     when String.length fn > 9 && String.sub fn 0 9 = "std::get<" ->
     let k = int_of_string (String.sub fn 9 (String.length fn - 10)) in
@@ -2182,7 +2182,7 @@ and gen_body env ls (ret : ty) body =
 (* The unit of a method no subclass overrides, where the slice has it *)
 and own_unit env (m : meth) = if m.moverrides = [] then unit_index env (UMeth (norm_meth m [] [])) else None
 
-(* The test that a condition f(x) of a TypeIs[T] ends in (Check.told: [said] is the call, [is] the test, a TypeError where the
+(* The test that a condition f(x) of a TypeIs[T] ends in (Check_operators.told: [said] is the call, [is] the test, a TypeError where the
    two differ, then [is]): asked again in the place of the hidden local that holds it, so that the condition says what the
    test does. The same value: only tests of it and raises come between, and the test reads locals and fields alone. *)
 and told_test (ss : stmt list) (h : var) : expr option =
