@@ -6,11 +6,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 
 > スネークヘッド、Python モードも含めて、型情報をリストだけではなくて、要素の型も持ってほしい。これはジェネリクスや他のコンテナなども同様。is インスタンスが互換性のために、リストイントを型チェックできないのであれば、他の手段で実行時にリストイントなどであることをチェックする方法を追加して、
 
-版は 0.5.1 以降で、0.5 は変えない (中央の判断) としていたが、**`is_type` は 0.5.0 に入る** (中央の中継、2027-01-02。どこまでかは中央に確認中)。総称のクラスなどの残りは 0.6-pre の後 ([提案]、[game-pre.md](game-pre.md))。モードの間のリストの規則 (B6) は [language-modes-plan.md](language-modes-plan.md) 2.1。
+版は 0.5.1 以降で、0.5 は変えない (中央の判断) としていたが、**`is_type` は 0.5.0 に入る** (オーナー、2027-01-02、中央の中継: 「アーティファクトで決めた仕様は 0.5.0 に入れたい」)。範囲は int、float、str、bool のリストと dict、set まで。クラスのリストは 0.5.1 (中央の判断)。総称のクラスなどの残りは 0.6-pre の後 ([提案]、[game-pre.md](game-pre.md))。モードの間のリストの規則 (B6) は [language-modes-plan.md](language-modes-plan.md) 2.1。
 
 印: **読んだ** は `claude/05-next` (`fd17db72ec`) のコードと文書。**動かした** は小さな例を動かしたもの。行数は**推測**。
 
-**見直し中**: リストがいつ `list[int]` になるか (3 節) と、`is_type` が CPython と違う所 (4.2) は、[list-item-types.md](list-item-types.md) の提案が決まれば変わる。
+**置き換わった所**: リストがいつ `list[int]` になるか (3 節の表) と、`is_type` の答え (4.2) は、[list-item-types.md](list-item-types.md) が新しい。柔らかいリストには中身で答えるので、CPython と同じになる。「入っているものから型を決めることはしない」(3 節) も変わり、全部 int のリストは 0.5.1 で内部で `list[int]` として持つ。
 
 ## 1. 結論
 
