@@ -441,6 +441,23 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   name first is (`t = [1]`, `s.items = t`), though `t` is not used again.
   `s.items = [0] * x` counts as written there too: where `x` is an object whose own `__rmul__` gives back a list that it
   holds, a later change of `s.items` does not reach that list, without an error.
+- **A list in a dict of python mode that a function of snakehead mode changes: on the VM the change is lost, without an error.** The function's hint gives the
+  items' type (`x: dict[str, list[int]]`, or `list[float]`, `list[str]`), and the dict's own values are not known as that type when the program is built: they come from `json.loads()`, or are
+  ints where the hint says `float` (`{"a": [1]}` for a `dict[str, list[float]]`). Then each `x["a"]` in the function is a copy:
+
+  ```python
+  def app(x: dict[str, list[int]]) -> None:   # snakehead mode
+      x["a"].append(9)
+      print(x["a"])    # CPython [1, 9]; the VM [1]
+
+  d = json.loads('{"a": [1]}')    # python mode
+  app(d)
+  print(d)             # CPython {'a': [1, 9]}; the VM {'a': [1]}
+  ```
+
+  Compiled to C++ it is a `TypeError` where the dict is given (`typed code changes this list ...: it would change a copy`); on the VM some such calls are a `TypeError` too. The hint on the
+  variable in python mode (`d: dict[str, list[int]] = ...`) does not help here. What does, on both: the hint
+  `dict[str, Any]` in the function, with `xs = x["a"]` and `if isinstance(xs, list): xs.append(9)`. To be mended in 0.5.1.
 - A method that an object was given itself (`a.get = f`) is called by `a.get(x)` where the class of `a` is not known (an `Any`).
   A call whose object's class is known, `self.get(x)` in a method of the class among them, calls the class's method (a
   subclass's method, but no function that an object or a subclass's `__init__` put there): give the function a name of its own.
