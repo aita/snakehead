@@ -472,7 +472,7 @@ class Suite:
         def plain(text: str) -> str:
             return re.sub(r"(?m)^ +[~^]+\n", "", re.sub(r'File "[^"]*?([^"/\\]+)"', r'File "\1"', text))
         through = self.program(HERE, "through", "sides.toml")
-        for what in ("through", "cause", "own") if self.stress or self.sanitized else ("depths", "through", "cause", "own"):   # (depths: each level collects, or has a sanitizer's frames, for which the C stack is short)
+        for what in ("through", "cause", "own") if self.stress or self.sanitized or self.compiled is not None else ("depths", "through", "cause", "own"):   # (depths: each level collects, or has a sanitizer's frames, for which the C stack is short; compiled code counts none, docs/differences.md)
             w = subprocess.run([sys.executable, "-B", "through.py", "plugins", what], cwd=HERE, capture_output=True, text=True, encoding="utf-8", timeout=60)
             g = subprocess.run([*through, str(images), what], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=1800)
             if (w.returncode, w.stdout, plain(w.stderr)) != (g.returncode, g.stdout, plain(g.stderr)):

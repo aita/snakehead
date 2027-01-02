@@ -229,7 +229,9 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
       | Some b -> Printf.sprintf "    {%s, [](snakehead::Object*) -> snakehead::Any { return %s; }, nullptr}," (c_string n) b
       | None -> Printf.sprintf "    {%s, [](snakehead::Object*) -> snakehead::Any { return %s, snakehead::Any(); }, nullptr}," (c_string n)
                   (not_yet (Printf.sprintf "reading '%s' of the class '%s'" n (Syntax.Nested.own_name c.cname))) in
-    let loaded = if purpose <> Dynamic_code || not (!Dyn_conv.callables || (pickled c && not (Semantic.Stdmods.is_std_module c.cmod))) then [] else
+    (* (and those of a typed class below one of dynamic code, whose methods read them by name) *)
+    let below_dynamic = not (dynamic c || Semantic.Stdmods.is_std_module c.cmod) && List.exists dynamic (strict_ancestors c) in
+    let loaded = if purpose <> Dynamic_code || not (!Dyn_conv.callables || below_dynamic || (pickled c && not (Semantic.Stdmods.is_std_module c.cmod))) then [] else
         List.map (fun (n, _) ->
             let getter = List.find_opt (fun (m : meth) -> Semantic.Class_consts.is_getter m.mname && Semantic.Class_consts.getter_of m.mname = Some n) c.methods in
             match getter with

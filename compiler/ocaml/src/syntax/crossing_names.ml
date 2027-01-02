@@ -119,3 +119,4 @@ let keep ~all =
   Hashtbl.length kept > before
 
 let keeps md n = Hashtbl.mem kept (md, n)
+let keeps_any md = Hashtbl.fold (fun (m, _) () any -> any || m = md) kept false
