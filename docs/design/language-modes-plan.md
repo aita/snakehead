@@ -166,17 +166,19 @@ TO 13 の残り (3 リリースでの最適化、6 0.5 より後のプラグイ�
 | 書き方 (引数は `list[float]` など) | 今 (**確認**) | B6 の後 |
 |---|---|---|
 | `[1, 2, 3]`、`[-1, 1 + 1]`、`[[1, 2], [3]]`、`{"a": 1}`、`(1, 2)` | float で作る | 同じ |
-| `[1, n]` (`n` は int の変数)、`[i for i in range(3)]`、`[1, 2] if c else [3]` | float で作る | 同じ ([提案]。直接書いたリストとして扱う) |
-| `[0] * 3` | `python` は動く。`snakehead` はビルドエラー。mypy は通す | 直接書いたリストとして扱い、両方で通す ([提案]) |
+| `[1, n]` (`n` は int の変数)、`[i for i in range(3)]`、`[1, 2] if c else [3]` | float で作る | 同じ ([決定]。直接書いたリストとして扱う) |
+| `[0] * 3` | `python` は動く。`snakehead` はビルドエラー。mypy は通す | 直接書いたリストとして扱い、両方で通す ([決定]) |
 | `x = [1, 2]` の後で `show(x)` | `python` は動く (コピー)。`snakehead` はビルドエラー。mypy も断る | 利用者の関数では `TypeError`。標準ライブラリは動く (下の決定) |
 | `True` を int に、`[1, True]` を `list[int]` に、`{1: True}` を `dict[float, int]` に | `python` は変換する。`snakehead` はビルドエラー。mypy は通す | 両方で変換する |
 | set、`list[tuple[str, float]]`、`list[float \| None]`、キーワード引数、メソッド、`__init__` | 両方で float で作る | 同じ |
 | `dict(a=[1])` を `dict[str, list[float]]` に | `python` は int のまま渡る。`snakehead` は `dict()` が未対応 | 直接書いたものとは見ない ([提案]) |
 
-困る点:
+表の [決定] と下の 2 は、提案への返事 (オーナー、2027-01-02、中央の中継): 「提案の2件はそのとおりでよい」。0.5 は変えない。
+
+困る点と、その扱い:
 
 1. **受けた関数が要素を返すか表示すると、CPython の `1` が `1.0` になる。** B8 と同じ違いで、もう受け入れたもの。今回の例の `correlation` と、`covariance`、`linear_regression`、`fmean` と `harmonic_mean` の重みは、結果が CPython と同じ (**確認**)。
-2. **`statistics.median([1, 2, 3])` や `mean` には当てない ([提案])。** 引数は `list[float]` でなく `Iterable[float]` で、`python` モードでは今 CPython と同じ `2` を返す。リテラルを float にすると `2.0` になり、A3 とぶつかる。
+2. **`statistics.median([1, 2, 3])` や `mean` には当てない ([決定])。** 標準ライブラリで、引数が `list` でないもの全部に言える。引数は `list[float]` でなく `Iterable[float]` で、`python` モードでは今 CPython と同じ `2` を返す。リテラルを float にすると `2.0` になり、A3 とぶつかる。
 3. **float で表せない大きな int**: `[9007199254740993]` は、今は黙って `9007199254740992.0` になる。types-and-options.md 6 の決めた規則 (表せなければビルドエラー) を、リストの中にも当てる。段階 4 (0.6)。
 4. **ビルドの時に受ける関数が分からない呼び出しには効かない。** `Any` から呼ぶと、リストは `list[int]` として作られ、B6 の後は `TypeError`。
 5. **`python` モードの関数に渡すときは変えない。** `def h(x: list[float])` が `python` モードなら `[1, 2]` のまま (**確認**)。ヒントは結果を変えないという規則のため。
