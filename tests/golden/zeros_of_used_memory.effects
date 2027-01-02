@@ -1,4 +1,4 @@
 Node.__init__: noraise; noalloc
-main: may raise IndexError, MemoryError, ValueError; may allocate: line 13 allocates a list
-$init: may raise IndexError, MemoryError, ValueError; may allocate: line 43 calls main, which allocates a list (line 13)
-$start: may raise IndexError, MemoryError, ValueError; may allocate: line 43 calls $init, which calls main, which allocates a list (line 13)
+main: may raise MemoryError, IndexError, ValueError; may allocate: line 14 allocates a list
+$init: may raise MemoryError, IndexError, ValueError; may allocate: line 36 calls main, which allocates a list (line 14)
+$start: may raise MemoryError, IndexError, ValueError; may allocate: line 36 calls $init, which calls main, which allocates a list (line 14)

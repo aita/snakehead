@@ -80,7 +80,7 @@ def main() -> int:
     p = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n", 1)[0])
     p.add_argument("--exe", type=Path, default=ROOT / "build" / "self-host" / "snakehead")
     p.add_argument("--commands", nargs="+", choices=sorted(COMMANDS), default=list(COMMANDS))
-    p.add_argument("--timeout", type=float, default=120)
+    p.add_argument("--timeout", type=float, default=900, help="seconds (the heaviest program takes some twenty alone, and more than 120 where sixteen run on four processors)")
     p.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1)
     p.add_argument("--prebuild", action="store_true", help="snakehead prebuild too, which compiles the standard library's C++ for some minutes")
     p.add_argument("programs", nargs="*", help="names of programs, without .py (all of DIRS)")
@@ -97,6 +97,7 @@ def main() -> int:
         asked += [(c, None) for c in PLAIN] + (STARTING if o.shard.k == 1 else []) + ([PREBUILD] if o.prebuild else [])
     different = 0
     spent = [0.0, 0.0]
+    slow: list[tuple[float, float, str]] = []
     width = shutil.get_terminal_size().columns
 
     def one(what: tuple[list[str], str | None]) -> tuple[list[str], dict[str, str], dict[str, str], float, float]:
@@ -110,6 +111,7 @@ def main() -> int:
         for command, a, b, ta, tb in pool.map(one, asked):
             spent[0] += ta
             spent[1] += tb
+            slow = sorted([*slow, (tb, ta, " ".join(command))], reverse=True)[:5]
             if a != b:
                 different += 1
                 print(f"DIFFERENT: snakehead {' '.join(command)}")
@@ -119,6 +121,7 @@ def main() -> int:
                         lines = next(((i, j) for i, j in zip(x.split("\n"), y.split("\n")) if i != j), (x, y))
                         print(f"  {name}: {lines[0][:max(width, 200)]}\n  {' ' * len(name)}  {lines[1][:max(width, 200)]}")
     print(f"{len(asked)} commands, {different} different; seconds: OCaml {spent[0]:.0f}, self-hosted {spent[1]:.0f}")
+    print("".join(f"  {tb:.0f} s, OCaml {ta:.0f}: {command}\n" for tb, ta, command in slow), end="")
     return 1 if different else 0
 
 
