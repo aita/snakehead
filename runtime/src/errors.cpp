@@ -2044,6 +2044,8 @@ namespace {
 #if !defined(SNAKEHEAD_COUNT_DEPTH)
 // What a stack is taken to have below the entry where its bounds are not known (a host's own, with no set_stack())
 constexpr std::uintptr_t unknown_stack = 512 << 10;
+// How far below stack_low an entry may begin there: what lies between it and the last function that tested the stack
+constexpr std::uintptr_t past_test = 32 << 10;
 
 // The bytes of its stack that the limit under way allows a thread (stack_per_activation); the register VM counts its frames
 // by the limit itself, and only a higher one gives its C++ more of the stack (sys::set_limit_at).
@@ -2067,9 +2069,10 @@ void set_stack_low(Context& c)
     follow_limit(c);
 #else
     if (!known) {
-        // (an entry inside another on the same stack has what the outer one left, not as much again)
+        // (an entry inside another on the same stack has what the outer one left, not as much again; nor where it begins a little
+        // below that, as the function that calls it passed its own test above it)
         const std::uintptr_t was = c.stack_low.load(std::memory_order_relaxed);
-        if (was == 0 || here < was || here - was > unknown_stack)
+        if (was == 0 || here + past_test < was || (here > was && here - was > unknown_stack))
             c.stack_low.store(here - (std::min)(here, unknown_stack), std::memory_order_seq_cst);
         return;
     }

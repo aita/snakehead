@@ -65,7 +65,7 @@ cost, in the checker translated from OCaml (functions that call and do little el
   free, a quarter of the stack where that is less: for what the runtime calls between two tests, the
   raise and its traceback, and host functions.
 - **A stack the host made.** An entry whose address is outside the known bounds takes 512 KiB below itself to be there; an entry inside
-  it on the same stack has what is left of them. `snakehead_set_stack(low, size)` (`host.h`) gives the bounds; the host calls it after each
+  it on the same stack has what is left of them, and one that begins at most 32 KiB below them has nothing. `snakehead_set_stack(low, size)` (`host.h`) gives the bounds; the host calls it after each
   switch. (Before, only the count guarded such a stack: 1000 activations of any size.)
 - **The runtime's recursions over nested values** (`==`, order, hash, `repr` in `dynamic.cpp`) test the
   stack alone (`nested_too_deep()`). `repr` cut what was nested deeper than 100 to `...`; it now shows it whole, and a
