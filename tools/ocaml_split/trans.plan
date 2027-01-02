@@ -1,0 +1,67 @@
+# How trans.ml is taken apart (README.md)
+source compiler/ocaml/tools/python_of_ocaml/src/trans.ml
+rest trans
+facade
+gone `open Typedtree` `open Names` `open Out` `module SS = Set.Make (String)`
+
+file trans_types
+(* SPDX-License-Identifier: MIT *)
+(* Typed trees to Python (Trans): what the module asks of others, the types, and the names of variables. *)
+
+open Typedtree
+open Names
+open Out
+(* opens *)
+module SS = Set.Make (String)
+
+--
+out_mod todos rt_used mods_used std_used rt std rt_generic module_aliases module_name qualify of_host poly poly_used poly_class union_names tv within
+local_manifest absolute `let () = everywhere := (fun m t -> within m (fun () -> let d` desc head is_unit is_format is_arrow
+`type param = { lbl : Asttypes.arg_label; pty : T.type_expr;` signature tvars occurs has_sub generic_class body_tvars given_modules never union_parts
+split_union has_union generic ty union_text ctor_types ty_res plain_key ty_arg builtin `type class_ = Number | Bytes | Bool | Pointer | Unknown`
+class_of `type fscope = { fid : int; parent : fscope option; used : (s` `type vkind = Plain | RefVar | Message | Unit`
+`type var = { py : string; owner : fscope; kind : vkind }` `type tail = { self : string; names : string list; used_ : bo`
+`type env = { f : fscope; scope : SS.t; tail : tail option }` vars lengths count new_scope module_frame fresh helper_name naming_helper fresh_temp
+enter bind find_var var_of
+
+file trans_trees
+(* SPDX-License-Identifier: MIT *)
+(* Typed trees to Python (Trans): questions about the trees, and formats. *)
+
+open Typedtree
+open Names
+open Out
+(* opens *)
+
+--
+stdname std_ident full the iter_exprs only_read_and_written small is_int int_constants const_int bits wraps_nowhere is_count all_params gives_position
+numbered find_small runs_at_once keeps_bound is_opened simple tail_calls format_text formatted
+
+file trans_made
+(* SPDX-License-Identifier: MIT *)
+(* Typed trees to Python (Trans): the functions made for a type: the order of its values, a value as bytes and back, a
+   key and a hash. *)
+
+open Typedtree
+open Names
+open Out
+(* opens *)
+
+--
+comparers comparer_list functor_defs functor_compares generic_var matches variants type_key variant several_classes starts note_start local_exns
+local_exn_count registered comparer functor_type key_text keyer codec_loc inst_of no_bytes parts_of tags_of is_record node_types is_node nodes
+node_number put_text fields_of node_writer writer nodes_name by_number take_text record_of_parts node_maker reader bytes_writer bytes_reader
+part_key_text brief_text hashable held_by_value same_object mix_name mix_body straight_mixes straight_hash same_key hasher
+
+file trans
+(* SPDX-License-Identifier: MIT *)
+(* Typed trees to Python. What each thing of OCaml becomes is in README.md.
+
+   It is made of the files below, each of which uses only those before it; expressions, calls and patterns are here. *)
+
+open Typedtree
+open Names
+open Out
+(* opens *)
+
+--

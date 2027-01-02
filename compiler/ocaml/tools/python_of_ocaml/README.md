@@ -46,7 +46,8 @@ or `all`; it lists what it could not translate (`# not translated` in the Python
 | `Format.formatter` | `Formatter`, OCaml's queue, boxes and break decisions |
 
 The translator is in `src/`: `names.ml` finds the modules and names them, `mono.ml` gives a function of any type its one
-type, `inline.ml` writes small local functions where they are called, `trans.ml` translates and `out.ml` writes.
+type, `inline.ml` writes small local functions where they are called, `trans.ml` translates (with its parts `trans_types.ml`,
+`trans_trees.ml` and `trans_made.ml`, which it includes) and `out.ml` writes.
 `runtime/ocaml_rt.py` is what is used of OCaml's library (functions come last among the arguments, so that
 a lambda's parameters have types). The arguments of a call are worked out from the last to the first, as OCaml does: a
 value that would come too late is kept in a variable first.
