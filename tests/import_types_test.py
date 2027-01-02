@@ -9,7 +9,8 @@ bring much code. Three of the uses store by computed names into a class of their
 takes them all, and is for the work on the inference (many minutes).
 
 What a program does must not change, whatever is found of its types: those of KNOWN, whose types an import does change (a name is an Any with
-it), are always asked, and run with the import and without, on the VM and compiled to C++. Their output, exit code and exception must be the same.
+it), are always asked, and run with the import and without, on the VM and compiled to C++. Their output, exit code and exception must be the same, and so
+must what the compiler says of them: whether they compile, their warnings, and what typed code that imports one is told of each of its names.
 --no-run leaves that out.
 """
 from __future__ import annotations
@@ -158,6 +159,31 @@ def run(path: Path, *how: str) -> tuple[int, str, list[str]]:
     return r.returncode, r.stdout, [x for x in r.stderr.splitlines() if re.match(r"(  )?(File |\w*(Error|Exception)\b)", x)]
 
 
+def said(path: Path, lines: int) -> list[str]:
+    """What the compiler says of the first `lines` lines of a program: its errors and its warnings."""
+    r = subprocess.run([str(SNAKEHEAD), "check", "--mode=python", path.name], capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=path.parent,
+                       timeout=300)
+    found = [(int(m[1]), m[2]) for m in re.finditer(re.escape(path.name) + r":(\d+):(.*)", r.stderr)]
+    return [f"exit {r.returncode}", *(f"{line}:{what}" for line, what in found if line <= lines)]
+
+
+def seen_by_typed_code(path: Path, text: str) -> list[str]:
+    """What typed code is told of each function and variable of the program, a module in python mode, that the top of `text` binds: the text of the
+    error where it takes one as another type."""
+    if not MARK.search(text[:2000]):
+        path.write_text("# snakehead: mode=python\n" + path.read_text(encoding="utf-8"), encoding="utf-8")
+    out = []
+    for name in sorted({m[1] for m in re.finditer(r"^(?:def )?([a-z]\w*)(?=\(.*:$| = )", text, re.M)}):
+        user = path.parent / "typed_user.py"
+        values = [f"{path.stem}.{name}", *(f"{path.stem}.{name}({', '.join(['1'] * n)})" for n in (0, 1, 2))]
+        for v in values:
+            user.write_text(f"import {path.stem}\n\nx: complex = {v}\n", encoding="utf-8")
+            r = subprocess.run([str(SNAKEHEAD), "check", user.name], capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=path.parent, timeout=300)
+            # (with its places, but for those of the module, where the statements are others)
+            out.append(f"{v}: {r.returncode} " + " ".join(x for x in r.stderr.splitlines() if x.startswith(user.name)))
+    return out
+
+
 def same_runs(name: str, use: str) -> list[str]:
     """The ways in which the program does something else with the statements of `use` than without."""
     source = next(p for p in programs(1) if p.name == name)
@@ -174,6 +200,11 @@ def same_runs(name: str, use: str) -> list[str]:
             after = run(only, *how)[1] if code == 0 else ""
             if run(beside, *how) != (code, out + after, error):
                 bad.append("native" if how else "vm")
+        lines = len(text.splitlines())
+        if said(alone, lines) != said(beside, lines):
+            bad.append("what check says")
+        if seen_by_typed_code(alone, text) != seen_by_typed_code(beside, text):
+            bad.append("its names in typed code")
     return bad
 
 
