@@ -6,7 +6,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 
 > スネークヘッド、Python モードも含めて、型情報をリストだけではなくて、要素の型も持ってほしい。これはジェネリクスや他のコンテナなども同様。is インスタンスが互換性のために、リストイントを型チェックできないのであれば、他の手段で実行時にリストイントなどであることをチェックする方法を追加して、
 
-版は 0.5.1 以降で、0.5 は変えない (中央の判断)。モードの間のリストの規則 (B6) は [language-modes-plan.md](language-modes-plan.md) 2.1。
+版は 0.5.1 以降で、0.5 は変えない (中央の判断) としていたが、**`is_type` は 0.5.0 に入る** (中央の中継、2027-01-02。どこまでかは中央に確認中)。総称のクラスなどの残りは 0.6-pre の後 ([提案]、[game-pre.md](game-pre.md))。モードの間のリストの規則 (B6) は [language-modes-plan.md](language-modes-plan.md) 2.1。
 
 印: **読んだ** は `claude/05-next` (`fd17db72ec`) のコードと文書。**動かした** は小さな例を動かしたもの。行数は**推測**。
 
