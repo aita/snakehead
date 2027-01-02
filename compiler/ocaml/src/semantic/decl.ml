@@ -2311,7 +2311,9 @@ let default_exprs (f : A.funcdef) =
 let widens ?(dynamic = false) ?(library = false) ?(stars = true) (b : signature) (m : signature) =
   (* (a list or a dict that the caller, which is typed code, gives a parameter of dynamic code: one of Anys made of it, as of any such value) *)
   let rec container = function
-    | TList t | TSet t -> held t | TDict (k, v) -> held k && held v | _ -> false
+    | TList t | TSet t -> held t | TDict (k, v) -> held k && held v
+    | TUnion ts when library -> List.for_all (fun t -> unboxable t = None || match t with TList t -> held t | _ -> false) ts   (* (configparser's read(filenames: str | list[str])) *)
+    | _ -> false
   and held t = unboxable t = None || container t in
   let n = List.length b.params in
   let fits ~target ty =
@@ -2344,6 +2346,7 @@ let default_as ty (p : param) =
   match p.pdefault with
   | Some { e = Call (Builtin { bk = AnyBox; _ }, [ d ], _); _ } when equal_ty ty d.ty -> Some d
   | Some ({ e = None_; _ } as d) when (match ty with TOptional _ -> true | _ -> false) -> Some { d with ty }
+  | Some ({ e = None_; loc; _ } | { e = Call (Builtin { bk = AnyBox; _ }, [ { e = None_; _ } ], _); loc; _ }) when (match ty with TUnion ts -> List.mem TNone ts | _ -> false) -> Some (expect_ty loc ~target:ty (mk None_ TNone loc))
   | Some ({ e = None_; _ } as d) when ty = TAny && d.ty <> TAny -> Some (to_any d.loc { d with ty = TNone })
   | d -> d
 

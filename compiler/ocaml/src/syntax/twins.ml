@@ -13,6 +13,8 @@
 module A = Ast
 
 let prefix = "_dyn_"
+(* The module of the other form of [m]: urllib.parse's is _dyn_urllib_parse *)
+let module_of m = prefix ^ String.map (fun c -> if c = '.' then '_' else c) m
 
 (* What each has (tests/vm_test.py compares this with the files) *)
 let names = [
@@ -33,7 +35,11 @@ let names = [
   ("random", [ "choice"; "choices"; "sample"; "triangular" ]);
   ("colorsys", [ "rgb_to_yiq"; "yiq_to_rgb"; "rgb_to_hls"; "hls_to_rgb"; "rgb_to_hsv"; "hsv_to_rgb" ]);
   ("statistics", [ "mean"; "harmonic_mean"; "median"; "median_low"; "median_high"; "mode"; "multimode"; "quantiles"; "variance"; "pvariance";
-                   "stdev"; "pstdev"; "fmean"; "geometric_mean"; "median_grouped" ]);
+                   "stdev"; "pstdev"; "fmean"; "geometric_mean"; "median_grouped"; "covariance"; "correlation"; "linear_regression" ]);
+  ("configparser", [ "RawConfigParser"; "ConfigParser" ]);
+  ("getopt", [ "getopt"; "gnu_getopt" ]);
+  ("subprocess", [ "Popen"; "CompletedProcess"; "run"; "call"; "check_call"; "check_output" ]);
+  ("urllib.parse", [ "urlencode"; "urlunparse"; "urlunsplit" ]);
   ("dataclasses", [ "asdict"; "astuple"; "fields"; "replace"; "is_dataclass"; "Field" ]);
   ("csv", [ "writer"; "DictReader"; "DictWriter" ]);
   ("snakehead_complex", [ "make"; "pair"; "imaginary" ]);
@@ -55,12 +61,11 @@ let home twin n = match List.assoc_opt twin second_part with Some (second, ns) w
 let python_name m =
   let m = match List.find_opt (fun (_, (second, _)) -> second = m) second_part with Some (first, _) -> first | None -> m in
   if m = "_importlib_metadata" then "importlib.metadata" else
-  let n = String.length prefix in
   if m = "_dyn_slice" || m = "_dyn_ellipsis" || m = "_dyn_coroutines" || m = "_dyn_modules" || m = "snakehead_complex" || m = "snakehead_groups" then "builtins" else   (* (the built-in slice, Ellipsis, complex and exception groups) *)
-  if String.starts_with ~prefix m && List.mem_assoc (String.sub m n (String.length m - n)) names then String.sub m n (String.length m - n) else m
+  match List.find_opt (fun (x, _) -> module_of x = m) names with Some (x, _) -> x | None -> m
 
 (* The other form of module [m] and the names that one has *)
-let of_std m = Option.map (fun ns -> (prefix ^ m, List.map Module_stores.setter (Module_stores.of_module m) @ ns)) (List.assoc_opt m names)
+let of_std m = Option.map (fun ns -> (module_of m, List.map Module_stores.setter (Module_stores.of_module m) @ ns)) (List.assoc_opt m names)
 
 (* In a module that is typed but for some names (Semantic.Anys) these are taken as typed code has them until something
    in the program needs the other form, and then everywhere at once: their objects go from place to place. A function of
@@ -177,7 +182,7 @@ let module_ ?(twin = of_std) ?(note = fun _ _ -> ()) ?(absolute = fun ~level m -
      | _ -> ());
     List.iter (List.iter imports_of) (Ast_walk.blocks s) in
   if Hashtbl.length wanted > 0 then List.iter imports_of body;
-  let typed = List.sort_uniq compare (Hashtbl.fold (fun (m, _) () acc -> if Hashtbl.mem imported (prefix ^ m) then m :: acc else acc) wanted []) in
+  let typed = List.sort_uniq compare (Hashtbl.fold (fun (m, _) () acc -> if Hashtbl.mem imported (module_of m) then m :: acc else acc) wanted []) in
   let body = match typed, body with
     | [], _ -> body
     | _ ->

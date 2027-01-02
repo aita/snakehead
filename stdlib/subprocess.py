@@ -46,6 +46,7 @@ from __future__ import annotations
 
 import io
 import os
+from collections.abc import Iterable
 from time import monotonic as _time
 from typing import IO, Any, Final, Literal, TypeAlias, overload
 
@@ -56,7 +57,7 @@ __all__ = ["Popen", "PIPE", "STDOUT", "call", "check_call", "getstatusoutput",
            "getoutput", "check_output", "run", "CalledProcessError", "DEVNULL",
            "SubprocessError", "TimeoutExpired", "CompletedProcess", "list2cmdline",
            "_snk_new_Popen", "_snk_class_Popen_bytes", "_snk_class_Popen_str", "_snk_on_this_system",
-           "_snk_given_bytes", "_snk_given_failed", "_snk_given_text"]
+           "_snk_given_bytes", "_snk_given_expired", "_snk_given_failed", "_snk_given_text"]
 
 PIPE: Final = -1
 STDOUT: Final = -2
@@ -98,6 +99,8 @@ class CalledProcessError(SubprocessError):
         super().__init__(returncode, _argument(cmd))
         self.returncode = returncode
         self.cmd = cmd
+        self._given_cmd: Any = _argument(cmd)   # (as dynamic code gave it, a tuple too: its `cmd`, and what the text shows)
+        self._shown = _shown(cmd)
         self.output = output
         self.stderr = stderr
 
@@ -105,9 +108,9 @@ class CalledProcessError(SubprocessError):
         if self.returncode < 0:
             name = taken(lib.sys_signal_name(-self.returncode)).decode()
             if name:
-                return f"Command '{_shown(self.cmd)}' died with <Signals.{name}: {-self.returncode}>."
-            return f"Command '{_shown(self.cmd)}' died with unknown signal {-self.returncode}."
-        return f"Command '{_shown(self.cmd)}' returned non-zero exit status {self.returncode}."
+                return f"Command '{self._shown}' died with <Signals.{name}: {-self.returncode}>."
+            return f"Command '{self._shown}' died with unknown signal {-self.returncode}."
+        return f"Command '{self._shown}' returned non-zero exit status {self.returncode}."
 
     @property
     def stdout(self) -> _Output:
@@ -130,13 +133,15 @@ class TimeoutExpired(SubprocessError):
     def __init__(self, cmd: _Command, timeout: int | float, output: _Output = None, stderr: _Output = None) -> None:
         super().__init__(_argument(cmd), timeout)
         self.cmd = cmd
+        self._given_cmd: Any = _argument(cmd)
+        self._shown = _shown(cmd)
         self.timeout = _float(timeout)
         self._given_timeout: int | float = timeout   # (as it was given: what the text shows, and `timeout` for dynamic code)
         self.output = output
         self.stderr = stderr
 
     def __str__(self) -> str:
-        return f"Command '{_shown(self.cmd)}' timed out after {self._given_timeout} seconds"
+        return f"Command '{self._shown}' timed out after {self._given_timeout} seconds"
 
     @property
     def stdout(self) -> _Output:
@@ -207,7 +212,7 @@ class CompletedProcess[T]:
             raise CalledProcessError(self.returncode, self.args, self._output, self._errors)
 
 
-def list2cmdline(seq: list[str]) -> str:
+def list2cmdline(seq: Iterable[str]) -> str:
     """
     Translate a sequence of arguments into a command line
     string, using the same rules as the MS C runtime:
@@ -1382,7 +1387,7 @@ def getoutput(cmd: _Command, *, encoding: str | None = None, errors: str | None 
     return getstatusoutput(cmd, encoding=encoding, errors=errors)[1]
 
 
-# (a call by dynamic code that has the class as a value, whose arguments are Anys: stdlib/_given_subprocess.py)
+# (a call by dynamic code that has the class as a value, whose arguments are Anys: stdlib/_dyn_subprocess.py)
 def _snk_given_command(args: Any) -> str | list[str]:
     if isinstance(args, str):
         return args
@@ -1437,5 +1442,14 @@ def _snk_given_output(x: Any) -> str | bytes | None:
     return None
 
 
-def _snk_given_failed(returncode: int, args: Any, stdout: Any, stderr: Any) -> CalledProcessError:
-    return CalledProcessError(returncode, _snk_given_command(args), _snk_given_output(stdout), _snk_given_output(stderr))
+# ([command], [shown]: what dynamic code gave, and its text)
+def _snk_given_failed(returncode: int, args: Any, stdout: Any, stderr: Any, command: Any, shown: str) -> CalledProcessError:
+    e = CalledProcessError(returncode, _snk_given_command(args), _snk_given_output(stdout), _snk_given_output(stderr))
+    e._given_cmd = command
+    e._shown = shown
+    return e
+
+
+def _snk_given_expired(e: TimeoutExpired, command: Any, shown: str) -> None:
+    e._given_cmd = command
+    e._shown = shown

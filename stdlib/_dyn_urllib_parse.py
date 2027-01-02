@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
 # snakehead: mode=python
-"""urllib.parse.urlencode as a value of dynamic code, for the modules that a program loads while it runs
-(compiler/ocaml/src/semantic/given_std.ml): CPython 3.14's Lib/urllib/parse.py. Copyright (c) 2001 Python Software Foundation; All
+"""urllib.parse for dynamic code (compiler/ocaml/src/syntax/twins.ml): urlencode() of any mapping or sequence of pairs, and
+urlunparse() and urlunsplit() of any sequence. CPython 3.14's Lib/urllib/parse.py. Copyright (c) 2001 Python Software Foundation; All
 Rights Reserved. Used under the PSF License Agreement (stdlib/LICENSE-CPYTHON in this repository).
 """
 
-from urllib.parse import quote_from_bytes, quote_plus
+from urllib.parse import ParseResult, SplitResult, quote_from_bytes, quote_plus
 
 
 def _quoted(x, safe, encoding, errors, quote_via):
@@ -18,7 +18,7 @@ def _quoted(x, safe, encoding, errors, quote_via):
     return quote_via(str(x), safe, encoding, errors)
 
 
-def urllib_parse_urlencode(query, doseq=False, safe="", encoding=None, errors=None, quote_via=None):
+def urlencode(query, doseq=False, safe="", encoding=None, errors=None, quote_via=None):
     """Encode a dict or sequence of two-element tuples into a URL query string."""
     if hasattr(query, "items"):
         query = query.items()
@@ -38,3 +38,15 @@ def urllib_parse_urlencode(query, doseq=False, safe="", encoding=None, errors=No
             for elt in v:
                 out.append(k + "=" + _quoted(elt, safe, encoding, errors, quote_via))
     return "&".join(out)
+
+
+def urlunparse(components):
+    """Put a parsed URL back together again."""
+    scheme, netloc, url, params, query, fragment, _ = (*components, None)  # (_coerce_args gives a seventh, which CPython's errors count)
+    return ParseResult(scheme, netloc, url, params, query, fragment).geturl()
+
+
+def urlunsplit(components):
+    """Combine the elements of a tuple as returned by urlsplit() into a complete URL as a string."""
+    scheme, netloc, url, query, fragment, _ = (*components, None)
+    return SplitResult(scheme, netloc, url, query, fragment).geturl()

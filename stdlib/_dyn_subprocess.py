@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
 # snakehead: mode=python
-"""subprocess for the modules that a program loads while it runs, as values of dynamic code (compiler/ocaml/src/semantic/given_std.ml):
-Popen and CompletedProcess are generic in typed code. run() and CompletedProcess are CPython 3.14's Lib/subprocess.py.
+"""subprocess for dynamic code (compiler/ocaml/src/syntax/twins.ml), which has no type to choose an overload by, and gives a command as
+a tuple too: Popen and CompletedProcess are generic in typed code. run() and CompletedProcess are CPython 3.14's Lib/subprocess.py.
 Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License Agreement (stdlib/LICENSE-CPYTHON in
 this repository).
 """
 
 import os
 import subprocess
-from subprocess import PIPE, SubprocessError, TimeoutExpired, _snk_given_bytes, _snk_given_failed, _snk_given_text
+from subprocess import PIPE, SubprocessError, TimeoutExpired, _snk_given_bytes, _snk_given_expired, _snk_given_failed, _snk_given_text
 
 
 def _path(x):
@@ -25,7 +25,7 @@ def _command(args, shell=False):
     return [os.fsdecode(os.fspath(a)) for a in args]
 
 
-class subprocess_Popen:
+class Popen:
     """Execute a child program in a new process."""
 
     def __init__(self, args, bufsize=-1, executable=None, stdin=None, stdout=None, stderr=None, preexec_fn=None, close_fds=True,
@@ -83,12 +83,20 @@ class subprocess_Popen:
 
     def wait(self, timeout=None):
         """Wait for child process to terminate; returns self.returncode."""
-        return self._snk_process.wait(timeout)
+        try:
+            return self._snk_process.wait(timeout)
+        except TimeoutExpired as e:
+            _snk_given_expired(e, self.args, str(self.args))
+            raise
 
     def communicate(self, input=None, timeout=None):
         """Interact with process: Send data to stdin and close it. Read data from stdout and stderr, until end-of-file is reached.
         Wait for process to terminate."""
-        out, err = self._snk_process.communicate(input, timeout)
+        try:
+            out, err = self._snk_process.communicate(input, timeout)
+        except TimeoutExpired as e:
+            _snk_given_expired(e, self.args, str(self.args))
+            raise
         return (None if self.stdout is None else out, None if self.stderr is None else err)
 
     def send_signal(self, sig):
@@ -104,7 +112,7 @@ class subprocess_Popen:
         self._snk_process.kill()
 
 
-class subprocess_CompletedProcess:
+class CompletedProcess:
     """A process that has finished running."""
 
     def __init__(self, args, returncode, stdout=None, stderr=None):
@@ -124,10 +132,10 @@ class subprocess_CompletedProcess:
     def check_returncode(self):
         """Raise CalledProcessError if the exit code is non-zero."""
         if self.returncode:
-            raise _snk_given_failed(self.returncode, _command(self.args), self.stdout, self.stderr)
+            raise _snk_given_failed(self.returncode, _command(self.args), self.stdout, self.stderr, self.args, str(self.args))
 
 
-def subprocess_run(args, bufsize=-1, executable=None, stdin=None, stdout=None, stderr=None, preexec_fn=None, close_fds=True,
+def run(args, bufsize=-1, executable=None, stdin=None, stdout=None, stderr=None, preexec_fn=None, close_fds=True,
                    shell=False, cwd=None, env=None, universal_newlines=None, startupinfo=None, creationflags=0, restore_signals=True,
                    start_new_session=False, pass_fds=(), *, input=None, capture_output=False, timeout=None, check=False, user=None,
                    group=None, extra_groups=None, encoding=None, errors=None, text=None, umask=-1, pipesize=-1, process_group=None):
@@ -141,7 +149,7 @@ def subprocess_run(args, bufsize=-1, executable=None, stdin=None, stdout=None, s
             raise ValueError("stdout and stderr arguments may not be used with capture_output.")
         stdout = PIPE
         stderr = PIPE
-    with subprocess_Popen(args, bufsize, executable, stdin, stdout, stderr, preexec_fn, close_fds, shell, cwd, env, universal_newlines,
+    with Popen(args, bufsize, executable, stdin, stdout, stderr, preexec_fn, close_fds, shell, cwd, env, universal_newlines,
                           startupinfo, creationflags, restore_signals, start_new_session, pass_fds, user=user, group=group,
                           extra_groups=extra_groups, encoding=encoding, errors=errors, text=text, umask=umask, pipesize=pipesize,
                           process_group=process_group) as process:
@@ -156,13 +164,13 @@ def subprocess_run(args, bufsize=-1, executable=None, stdin=None, stdout=None, s
             raise
         retcode = process.poll()
         if check and retcode:
-            raise _snk_given_failed(retcode, _command(args), out, err)
-    return subprocess_CompletedProcess(args, retcode, out, err)
+            raise _snk_given_failed(retcode, _command(args), out, err, args, str(args))
+    return CompletedProcess(args, retcode, out, err)
 
 
-def subprocess_call(args, bufsize=-1, executable=None, stdin=None, stdout=None, stderr=None, *, timeout=None, **kwargs):
+def call(args, bufsize=-1, executable=None, stdin=None, stdout=None, stderr=None, *, timeout=None, **kwargs):
     """Run command with arguments.  Wait for command to complete or for timeout seconds, then return the returncode attribute."""
-    with subprocess_Popen(args, bufsize, executable, stdin, stdout, stderr, **kwargs) as p:
+    with Popen(args, bufsize, executable, stdin, stdout, stderr, **kwargs) as p:
         try:
             return p.wait(timeout=timeout)
         except BaseException:   # Including KeyboardInterrupt, wait handled that.
@@ -170,16 +178,16 @@ def subprocess_call(args, bufsize=-1, executable=None, stdin=None, stdout=None, 
             raise
 
 
-def subprocess_check_call(args, *more, **kwargs):
+def check_call(args, *more, **kwargs):
     """Run command with arguments.  Wait for command to complete.  If the exit code was zero then return, otherwise raise
     CalledProcessError."""
-    retcode = subprocess_call(args, *more, **kwargs)
+    retcode = call(args, *more, **kwargs)
     if retcode:
-        raise _snk_given_failed(retcode, _command(args), None, None)
+        raise _snk_given_failed(retcode, _command(args), None, None, args, str(args))
     return 0
 
 
-def subprocess_check_output(args, *, timeout=None, **kwargs):
+def check_output(args, *, timeout=None, **kwargs):
     """Run command with arguments and return its output."""
     for name in ("stdout", "check"):
         if name in kwargs:
@@ -187,4 +195,4 @@ def subprocess_check_output(args, *, timeout=None, **kwargs):
     if "input" in kwargs and kwargs["input"] is None:
         # Explicitly passing input=None was previously equivalent to passing an empty string.
         kwargs["input"] = "" if kwargs.get("universal_newlines") or kwargs.get("text") or kwargs.get("encoding") or kwargs.get("errors") else b""
-    return subprocess_run(args, stdout=PIPE, timeout=timeout, check=True, **kwargs).stdout
+    return run(args, stdout=PIPE, timeout=timeout, check=True, **kwargs).stdout

@@ -9,7 +9,7 @@ may be used as well via an optional third argument.
 
 Snakehead: a program has no environment, so gnu_getopt() does not read POSIXLY_CORRECT (begin
 the option string with '+' for it); an option string that begins with '-' (return in order)
-raises ValueError; longopts is a list (not one str); catch GetoptError by that name (error, its
+raises ValueError; longopts is a list or a tuple (not one str); catch GetoptError by that name (error, its
 alias, is not there); the messages are not translated.
 
 Lib/getopt.py of CPython 3.14.
@@ -18,7 +18,9 @@ Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this re
 Changes: type annotations; no gettext, no environment, no return in order.
 """
 
-__all__ = ["GetoptError", "getopt", "gnu_getopt"]
+from collections.abc import Iterable
+
+__all__ = ["GetoptError", "_snk_getopt", "_snk_gnu_getopt", "getopt", "gnu_getopt"]
 
 
 class GetoptError(Exception):
@@ -29,7 +31,7 @@ class GetoptError(Exception):
         self.opt = opt
 
 
-def getopt(args: list[str], shortopts: str, longopts: list[str] | None = None) -> tuple[list[tuple[str, str]], list[str]]:
+def getopt(args: Iterable[str], shortopts: str, longopts: Iterable[str] | None = None) -> tuple[list[tuple[str, str]], list[str]]:
     """getopt(args, options[, long_options]) -> opts, args
 
     Parses command line options and parameter list.  args is the
@@ -50,23 +52,25 @@ def getopt(args: list[str], shortopts: str, longopts: list[str] | None = None) -
     (option, value) pairs; the second is the list of program arguments
     left after the option list was stripped.
     """
+    return _snk_getopt(list(args), shortopts, [] if longopts is None else list(longopts))
+
+
+# (this and _snk_gnu_getopt: dynamic code's call too, stdlib/_dyn_getopt.py)
+def _snk_getopt(given: list[str], shortopts: str, names: list[str]) -> tuple[list[tuple[str, str]], list[str]]:
     opts: list[tuple[str, str]] = []
-    names: list[str] = []
-    if longopts is not None:
-        names.extend(longopts)
     at = 0
-    while at < len(args) and args[at].startswith("-") and args[at] != "-":
-        if args[at] == "--":
+    while at < len(given) and given[at].startswith("-") and given[at] != "-":
+        if given[at] == "--":
             at += 1
             break
-        if args[at].startswith("--"):
-            at = _do_longs(opts, args[at][2:], names, args, at + 1)
+        if given[at].startswith("--"):
+            at = _do_longs(opts, given[at][2:], names, given, at + 1)
         else:
-            at = _do_shorts(opts, args[at][1:], shortopts, args, at + 1)
-    return opts, args[at:]
+            at = _do_shorts(opts, given[at][1:], shortopts, given, at + 1)
+    return opts, given[at:]
 
 
-def gnu_getopt(args: list[str], shortopts: str, longopts: list[str] | None = None) -> tuple[list[tuple[str, str]], list[str]]:
+def gnu_getopt(args: Iterable[str], shortopts: str, longopts: Iterable[str] | None = None) -> tuple[list[tuple[str, str]], list[str]]:
     """getopt(args, options[, long_options]) -> opts, args
 
     This function works like getopt(), except that GNU style scanning
@@ -76,11 +80,12 @@ def gnu_getopt(args: list[str], shortopts: str, longopts: list[str] | None = Non
     If the first character of the option string is '+', option
     processing stops as soon as a non-option argument is encountered.
     """
+    return _snk_gnu_getopt(list(args), shortopts, [] if longopts is None else list(longopts))
+
+
+def _snk_gnu_getopt(given: list[str], shortopts: str, names: list[str]) -> tuple[list[tuple[str, str]], list[str]]:
     opts: list[tuple[str, str]] = []
     prog_args: list[str] = []
-    names: list[str] = []
-    if longopts is not None:
-        names.extend(longopts)
     all_options_first = False
     if shortopts.startswith("-"):
         raise ValueError("an option string that begins with '-' is not supported")
@@ -88,17 +93,17 @@ def gnu_getopt(args: list[str], shortopts: str, longopts: list[str] | None = Non
         shortopts = shortopts[1:]
         all_options_first = True
     at = 0
-    while at < len(args):
-        arg = args[at]
+    while at < len(given):
+        arg = given[at]
         if arg == "--":
-            prog_args.extend(args[at + 1:])
+            prog_args.extend(given[at + 1:])
             break
         if arg[:2] == "--":
-            at = _do_longs(opts, arg[2:], names, args, at + 1)
+            at = _do_longs(opts, arg[2:], names, given, at + 1)
         elif arg[:1] == "-" and arg != "-":
-            at = _do_shorts(opts, arg[1:], shortopts, args, at + 1)
+            at = _do_shorts(opts, arg[1:], shortopts, given, at + 1)
         elif all_options_first:
-            prog_args.extend(args[at:])
+            prog_args.extend(given[at:])
             break
         else:
             prog_args.append(arg)

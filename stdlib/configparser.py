@@ -27,7 +27,7 @@ __all__ = ["BasicInterpolation", "ConfigParser", "DEFAULTSECT", "DuplicateOption
            "Error", "ExtendedInterpolation", "Interpolation", "InterpolationDepthError", "InterpolationError",
            "InterpolationMissingOptionError", "InterpolationSyntaxError", "InvalidWriteError",
            "MAX_INTERPOLATION_DEPTH", "MissingSectionHeaderError", "MultilineContinuationError", "NoOptionError",
-           "NoSectionError", "ParsingError", "RawConfigParser", "SectionProxy"]
+           "NoSectionError", "ParsingError", "RawConfigParser", "SectionProxy", "_snk_not_given", "_snk_texts"]
 
 DEFAULTSECT: str = "DEFAULT"
 MAX_INTERPOLATION_DEPTH: int = 10
@@ -475,6 +475,15 @@ class SectionProxy:
         return self._parser._convert_to_boolean(value)
 
 
+# (the interpolation= of a parser of dynamic code that was given none: stdlib/_dyn_configparser.py)
+def _snk_not_given() -> Interpolation:
+    return _GIVEN_NONE
+
+
+def _snk_texts(texts: list[str]) -> tuple[str, ...]:
+    return tuple(texts)
+
+
 class RawConfigParser:
     """ConfigParser that does not do interpolation."""
 
@@ -587,6 +596,16 @@ class RawConfigParser:
 
     def read_dict(self, dictionary: dict[str, dict[str, str]], source: str = "<dict>") -> None:
         """Read configuration from a dictionary."""
+        given: dict[str, dict[str, str | None]] = {}
+        for section, keys in dictionary.items():
+            texts: dict[str, str | None] = {}
+            for name, value in keys.items():
+                texts[name] = value
+            given[section] = texts
+        self._snk_read_texts(given, source)
+
+    # (a value of dynamic code may be None: stdlib/_dyn_configparser.py)
+    def _snk_read_texts(self, dictionary: dict[str, dict[str, str | None]], source: str) -> None:
         sections_added: set[str] = set()
         added: set[tuple[str, str]] = set()
         for section, keys in dictionary.items():

@@ -5,7 +5,7 @@ which may give back an argument as it got it (compiler/ocaml/src/syntax/twins.ml
 
 Adapted from CPython 3.14's Lib/random.py. Copyright (c) 2001 Python Software Foundation; All Rights Reserved.
 Used under the PSF License Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
-Changes: dynamic code; sample() has no counts.
+Changes: dynamic code.
 """
 
 import math
@@ -21,11 +21,25 @@ def choice(seq):
     return seq[random.randrange(n)]
 
 
-def sample(population, k):
-    """Chooses k unique random elements from a population sequence."""
+def sample(population, k, *, counts=None):
+    """Chooses k unique random elements from a population sequence; *counts* says how many times each of them is there."""
     if isinstance(population, (dict, set, frozenset)) or not hasattr(population, "__getitem__"):
         raise TypeError("Population must be a sequence.  For dicts or sets, use sorted(d).")
     n = len(population)
+    if counts is not None:
+        cum_counts = []
+        total = 0
+        for count in counts:
+            total += count
+            cum_counts.append(total)
+        if len(cum_counts) != n:
+            raise ValueError("The number of counts does not match the population")
+        total = cum_counts.pop() if cum_counts else 0
+        if not isinstance(total, int):
+            raise TypeError("Counts must be integers")
+        if total < 0:
+            raise ValueError("Counts must be non-negative")
+        return [population[bisect(cum_counts, s)] for s in sample(range(total), k)]
     if not 0 <= k <= n:
         raise ValueError("Sample larger than population or is negative")
     result = [None] * k

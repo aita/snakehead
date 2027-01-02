@@ -46,9 +46,7 @@ let submodules = [ ("os", [ "path" ]); ("json", [ "decoder"; "encoder" ]) ]
 (* The names whose value in dynamic code is of another module, NAME of m there as m_NAME; and re's flags *)
 let written = [
   ("_given_files", [ ("io", [ "open" ]); ("os", [ "fdopen" ]); ("shutil", [ "copyfileobj"; "copytree"; "ignore_patterns"; "rmtree" ]); ("tempfile", [ "NamedTemporaryFile"; "TemporaryFile" ]) ]);
-  ("_given_tools", [ ("gc", [ "collect" ]); ("contextlib", [ "closing"; "nullcontext"; "suppress" ]) ]);
-  ("_given_subprocess", [ ("subprocess", [ "Popen"; "run"; "call"; "check_call"; "check_output"; "CompletedProcess" ]) ]);
-  ("_given_urls", [ ("urllib.parse", [ "urlencode" ]) ]) ]
+  ("_given_tools", [ ("gc", [ "collect" ]); ("contextlib", [ "closing"; "nullcontext"; "suppress" ]) ]) ]
 let writes m n =
   if m = "re" && List.mem n Syntax.Module_stores.flags then Some (Syntax.Module_stores.re_flags, n)
   else List.find_map (fun (from, ms) -> match List.assoc_opt m ms with

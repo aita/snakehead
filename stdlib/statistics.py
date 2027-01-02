@@ -156,7 +156,7 @@ def multimode[T: (int, float, str, bool)](data: Iterable[T]) -> list[T]:
     return [x for x, n in zip(order, counts) if n == most]
 
 
-def fmean(data: Iterable[float], weights: list[float] | None = None) -> float:
+def fmean(data: Iterable[float], weights: Iterable[float] | None = None) -> float:
     """Convert data to floats and compute the arithmetic mean.
 
     This runs faster than the mean() function and it always returns a float.
@@ -171,7 +171,7 @@ def fmean(data: Iterable[float], weights: list[float] | None = None) -> float:
         if n == 0:
             raise StatisticsError("fmean requires at least one data point")
         return math.fsum(values) / n
-    ws = weights
+    ws = _floats(weights)
     if len(ws) != n:
         raise StatisticsError("data and weights must be the same length")
     num = _dot(values, ws)
@@ -349,7 +349,7 @@ def geometric_mean(data: Iterable[float]) -> float:
     return math.exp(total / n)
 
 
-def harmonic_mean(data: Iterable[float], weights: list[float] | None = None) -> float:
+def harmonic_mean(data: Iterable[float], weights: Iterable[float] | None = None) -> float:
     """Return the harmonic mean of data.
 
     The harmonic mean is the reciprocal of the arithmetic mean of the
@@ -376,7 +376,7 @@ def harmonic_mean(data: Iterable[float], weights: list[float] | None = None) -> 
     if weights is None:
         sum_weights.add(float(n))
     else:
-        ws = weights
+        ws = _floats(weights)
         if len(ws) != n:
             raise StatisticsError("Number of weights does not match data size")
         for w in ws:
@@ -517,7 +517,7 @@ def _isqrt_rto(n: int, m: int) -> int:
     return a | 1 if a * a * m != n else a
 
 
-def covariance(x: list[float], y: list[float], /) -> float:
+def covariance(x: Iterable[float], y: Iterable[float], /) -> float:
     """Covariance
 
     Return the sample covariance of two inputs *x* and *y*. Covariance
@@ -528,14 +528,16 @@ def covariance(x: list[float], y: list[float], /) -> float:
     >>> covariance(x, y)
     0.75
     """
-    n = len(x)
-    if len(y) != n:
+    xs = _floats(x)
+    ys = _floats(y)
+    n = len(xs)
+    if len(ys) != n:
         raise StatisticsError("covariance requires that both inputs have same number of data points")
     if n < 2:
         raise StatisticsError("covariance requires at least two data points")
-    xbar = math.fsum(x) / n
-    ybar = math.fsum(y) / n
-    return _dot([xi - xbar for xi in x], [yi - ybar for yi in y]) / (n - 1)
+    xbar = math.fsum(xs) / n
+    ybar = math.fsum(ys) / n
+    return _dot([xi - xbar for xi in xs], [yi - ybar for yi in ys]) / (n - 1)
 
 
 def _rank(data: list[float], start: float) -> list[float]:
@@ -574,7 +576,7 @@ def _sqrtprod(x: float, y: float) -> float:
     return h + d / (2.0 * h)
 
 
-def correlation(x: list[float], y: list[float], /, *, method: str = "linear") -> float:
+def correlation(x: Iterable[float], y: Iterable[float], /, *, method: str = "linear") -> float:
     """Pearson's correlation coefficient
 
     Return the Pearson's correlation coefficient for two inputs, or with
@@ -585,8 +587,10 @@ def correlation(x: list[float], y: list[float], /, *, method: str = "linear") ->
     >>> correlation(x, y)
     -1.0
     """
-    n = len(x)
-    if len(y) != n:
+    xs = _floats(x)
+    ys = _floats(y)
+    n = len(xs)
+    if len(ys) != n:
         raise StatisticsError("correlation requires that both inputs have same number of data points")
     if n < 2:
         raise StatisticsError("correlation requires at least two data points")
@@ -594,13 +598,13 @@ def correlation(x: list[float], y: list[float], /, *, method: str = "linear") ->
         raise ValueError(f"Unknown method: {method!r}")
     if method == "ranked":
         start = (n - 1) / -2  # Center rankings around zero
-        a = _rank(x, start)
-        b = _rank(y, start)
+        a = _rank(xs, start)
+        b = _rank(ys, start)
     else:
-        xbar = math.fsum(x) / n
-        ybar = math.fsum(y) / n
-        a = [xi - xbar for xi in x]
-        b = [yi - ybar for yi in y]
+        xbar = math.fsum(xs) / n
+        ybar = math.fsum(ys) / n
+        a = [xi - xbar for xi in xs]
+        b = [yi - ybar for yi in ys]
     sxy = _dot(a, b)
     sxx = _dot(a, a)
     syy = _dot(b, b)
@@ -615,7 +619,7 @@ class LinearRegression(NamedTuple):
     intercept: float
 
 
-def linear_regression(x: list[float], y: list[float], /, *, proportional: bool = False) -> LinearRegression:
+def linear_regression(x: Iterable[float], y: Iterable[float], /, *, proportional: bool = False) -> LinearRegression:
     """Slope and intercept for simple linear regression.
 
     Return the slope and intercept of simple linear regression
@@ -629,20 +633,22 @@ def linear_regression(x: list[float], y: list[float], /, *, proportional: bool =
 
     If *proportional* is True, the line is fitted through the origin.
     """
-    n = len(x)
-    if len(y) != n:
+    xs = _floats(x)
+    ys = _floats(y)
+    n = len(xs)
+    if len(ys) != n:
         raise StatisticsError("linear regression requires that both inputs have same number of data points")
     if n < 2:
         raise StatisticsError("linear regression requires at least two data points")
-    a = x
-    b = y
+    a = xs
+    b = ys
     xbar = 0.0
     ybar = 0.0
     if not proportional:
-        xbar = math.fsum(x) / n
-        ybar = math.fsum(y) / n
-        a = [xi - xbar for xi in x]
-        b = [yi - ybar for yi in y]
+        xbar = math.fsum(xs) / n
+        ybar = math.fsum(ys) / n
+        a = [xi - xbar for xi in xs]
+        b = [yi - ybar for yi in ys]
     sxy = _dot(a, b) + 0.0  # Add zero to coerce result to a float
     sxx = _dot(a, a)
     if not sxx:

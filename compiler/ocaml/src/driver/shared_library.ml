@@ -9,7 +9,7 @@ open Library_files
    load), are a build file, or stand for others where a target has no files *)
 let left_out n =
   List.exists (fun p -> n = p || String.starts_with ~prefix:(p ^ ".") n)
-    [ "pickle"; "importlib"; "_snakehead_derive"; "_snakehead_load"; "_snakehead_path"; "_snakehead_pickle"; "_snakehead_plain"; "_given_files"; "_given_subprocess"; "_given_tools"; "_given_urls"; "nofiles";
+    [ "pickle"; "importlib"; "_snakehead_derive"; "_snakehead_load"; "_snakehead_path"; "_snakehead_pickle"; "_snakehead_plain"; "_given_files"; "_given_tools"; "nofiles";
       "snakehead_test"; "snakehead_system_build" ]
 
 (* (each that imports threading, or comes to it by what it imports, is one of a program with threads: [modules]) *)

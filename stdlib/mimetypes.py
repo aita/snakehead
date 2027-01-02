@@ -35,7 +35,7 @@ import os
 import os.path
 import posixpath
 import urllib.parse
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from typing import TextIO
 
 __all__ = [
@@ -314,7 +314,7 @@ class MimeTypes:
     URL, and can guess a reasonable extension given a MIME type.
     """
 
-    def __init__(self, filenames: list[str] | None = None, strict: bool = True) -> None:
+    def __init__(self, filenames: Iterable[str] | None = None, strict: bool = True) -> None:
         if not inited:
             init()
         self.encodings_map = _encodings_map_default.copy()
@@ -573,23 +573,24 @@ def add_type(type: str, ext: str, strict: bool = True) -> None:
     _database().add_type(type, ext, strict)
 
 
-def init(files: list[str] | None = None) -> None:
+def init(files: Iterable[str] | None = None) -> None:
     global suffix_map, types_map, encodings_map, common_types
     global inited, _db
     inited = True    # so that MimeTypes.__init__() doesn't call us again
 
     found = _db
+    names: list[str] = [] if files is None else list(files)
     if files is None or found is None:
         db = MimeTypes()
 
         if files is None:
-            files = knownfiles
+            names = knownfiles
         else:
-            files = knownfiles + files
+            names = knownfiles + names
     else:
         db = found
 
-    for file in files:
+    for file in names:
         if os.path.isfile(file):
             db.read(file)
     encodings_map = db.encodings_map

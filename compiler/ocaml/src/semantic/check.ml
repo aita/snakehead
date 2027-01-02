@@ -4956,7 +4956,8 @@ and bind_args ?(floats = false) ?(held = fun _ -> None) ?(iters = `No) ?recv fs 
     let a = match ty with TIter _ when floats -> enum_as_list fs a | _ -> a in
     match (floats, ty, a.desc) with
     (* (random.choices' weights, which may be None) *)
-    | true, TOptional (TIter TFloat as t), _ when (match (check_expr fs a).ty with TList _ | TTuple _ | TTupleOf _ -> true | _ -> false) -> std_arg ?held t a
+    | true, TOptional (TIter _ as t), _ when (match a.desc with A.List _ -> true | _ -> match (check_expr fs a).ty with TList _ | TTuple _ | TTupleOf _ -> true | _ -> false) ->
+      expect_ty a.loc ~target:ty (std_arg ?held t a)
     | _ when iters <> `No && Dunders.iterable_param ty <> None -> iterable_arg fs ~whole:(iters = `Whole) ?held ?recv (Option.get (Dunders.iterable_param ty)) a
     | true, TIter ((TFloat | TInt) as t), A.List ((_ :: _) as elts)
       when not (List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) elts) ->
@@ -4965,9 +4966,22 @@ and bind_args ?(floats = false) ?(held = fun _ -> None) ?(iters = `No) ?recv fs 
     | true, TIter t, _ when dynamic_now () && dyn_reads_as (TList t) ->
       (* dynamic code's Any: its values, taken here, each of the type *)
       let x = check_expr fs ~expected:(guide ty) a in
-      if x.ty <> TAny && not (dyn_boxable [ x ] && (match x.ty with TList u | TIter u -> not (equal_ty u t) | _ -> true)) then conv ty x
+      if listed t x then std_arg ?held ty (listing a)
+      else if x.ty <> TAny && not (dyn_boxable [ x ] && (match x.ty with TList u | TIter u -> not (equal_ty u t) | _ -> true)) then conv ty x
       else fst (iter_source fs (dyn_to a.loc ~target:(TList t) (dyn (if t = TFloat then "builtin:reals" else "builtin:list") TAny a.loc [ to_any a.loc x ])))
-    | _ -> conv ?held ty (check_expr fs ~expected:(guide ty) a) in
+    | true, (TIter t | TOptional (TIter t)), _ ->
+      let x = check_expr fs ~expected:(guide ty) a in
+      if listed t x then std_arg ?held ty (listing a) else conv ?held ty x
+    | _ -> conv ?held ty (check_expr fs ~expected:(guide ty) a)
+  (* (what an Iterable[t] parameter takes in CPython and is no iterator here: a set, a dict's keys; or an iterator of ints
+     for one of floats: a list of its items) *)
+  and listed t (x : expr) = match x.ty with
+    | TSet _ | TFrozenSet _ | TDict _ | TDictView _ -> true
+    | TIter u | TGen (u, _, _) -> t = TFloat && (u = TInt || u = TBool)
+    | _ -> false
+  and listing (a : A.expr) =
+    let v = A.mk (A.Name (Hidden.elt, A.Made)) a.loc in
+    { a with desc = A.Comp (`List, [ v ], [ { A.target = v; iter = a; ifs = [] } ]) } in
   (* the argument of parameter p *)
   let arg (p : param) (a : A.expr) = into ?who:(param p.pvar) ?hint:(var_hint p.pvar p.pty) (Option.value (held p) ~default:(floats || hinted_var p.pvar)) @@ fun () ->
     if is_dynamic_any p && not (dynamic_now ()) then given_to_dynamic fs a
@@ -5207,6 +5221,9 @@ and iterable_arg fs ~whole ?(open_ = false) ?(held = false) ?recv t (a : A.expr)
   let x = if open_ then check_expr fs a else check_expr fs ~expected:(TList t) a in
   match x.ty with
   | TOptional (TIter _) when Stdmods.in_std_module () -> x   (* passed on as it was taken *)
+  (* dynamic code's Any: its values, taken here (std_arg) *)
+  | TAny when dynamic_now () && not open_ && not (Stdmods.in_std_module ()) && dyn_reads_as (TList t) ->
+    fst (iter_source fs (dyn_to a.loc ~target:(TList t) (dyn (if t = TFloat then "builtin:reals" else "builtin:list") TAny a.loc [ x ])))
   | TNone | TOptional _ -> error a.loc "expected an Iterable, got %s" (ty_name x.ty)
   | TIter _ | TGen _ -> x   (* itself: iter(it) is it *)
   | TDict _ -> fst (iter_source fs (dict_keys_view x))
@@ -10786,7 +10803,7 @@ and overload_pick ?(skip = 0) fs loc name ~std (sigs : signature list) (impl : s
   (* the arguments by the overload's parameters, converted to them, in source order *)
   (* (dynamic code: where another overload takes any value, one that would change the argument, or ask its type, is not the call's) *)
   let marked = Hashtbl.mem marked_mods !cur_mod in
-  let free = if dynamic_now () || marked then List.concat_map (fun (sg : signature) -> List.filter_map (fun p -> if p.pty = TAny then Some p.pname else None) sg.params) sigs else [] in
+  let free = if dynamic_now () || marked || mixed_now () || !typed_only then List.concat_map (fun (sg : signature) -> List.filter_map (fun p -> if p.pty = TAny then Some p.pname else None) sg.params) sigs else [] in
   let changes (p : param) (x : expr) =
     List.mem p.pname free && p.pty <> TAny
     && (let into = match p.pty with TOptional t -> [ t ] | TUnion ts -> ts | t -> [ t ] in
@@ -10796,10 +10813,11 @@ and overload_pick ?(skip = 0) fs loc name ~std (sigs : signature list) (impl : s
         | TBool -> not (List.mem TBool into) && (List.mem TInt into || List.mem TFloat into)
         | _ -> false) in
   (* (in a module with the marker that is checked as typed code so far, such a call makes it dynamic code) *)
-  let changes = if not marked then changes else begin
+  let changes = if dynamic_now () || not !typed_only && (mixed_now () || not marked) then changes else begin
       let changed = List.exists (fun (sg : signature) -> List.exists (fun (n, x) -> match List.find_opt (fun p -> p.pname = n) sg.params with
           | Some p -> changes p x | None -> false) (named @ List.mapi (fun i x ->
               ((match List.nth_opt sg.params i with Some p -> p.pname | None -> ""), x)) pos)) sigs in
+      if changed && !typed_only then error loc "the type of what %s() gives is known only when it runs" name;   (* (typed_first) *)
       if changed then ignore (known_when_run loc (Printf.sprintf "the type of what %s() gives" name));
       fun _ _ -> false
     end in

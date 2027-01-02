@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
 # snakehead: mode=python
 """statistics for dynamic code: the averages, the spread and quantiles() of ints, floats, Fractions and Decimals, whose types the
-results keep, and mode() of any values (compiler/ocaml/src/syntax/twins.ml).
+results keep, the relations between two inputs, and mode() of any values (compiler/ocaml/src/syntax/twins.ml).
 
 Adapted from CPython 3.14's Lib/statistics.py. Copyright (c) 2001 Python Software Foundation; All Rights Reserved.
 Used under the PSF License Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
@@ -598,3 +598,133 @@ def median_grouped(data, interval=1.0):
         raise TypeError("Value cannot be converted to a float")
     L = x - interval / 2.0  # the lower limit of the median interval
     return L + interval * (n / 2 - i) / (j - i)
+
+
+def _sumprod(p, q):
+    """math.sumprod: of ints an int, of ints and floats the exact sum rounded once, else the sum of the products"""
+    if all(isinstance(x, int) for x in p) and all(isinstance(x, int) for x in q):
+        total = 0
+        for i in range(len(p)):
+            total += p[i] * q[i]
+        return total
+    if all(isinstance(x, (int, float)) for x in p) and all(isinstance(x, (int, float)) for x in q):
+        return _dot(p, q)
+    total = 0
+    for i in range(len(p)):
+        total = total + p[i] * q[i]
+    return total
+
+
+def _mean_of(x, n):
+    return math.fsum([_real(v) for v in x]) / n
+
+
+def covariance(x, y, /):
+    """Covariance
+
+    Return the sample covariance of two inputs *x* and *y*. Covariance
+    is a measure of the joint variability of two inputs.
+    """
+    n = len(x)
+    if len(y) != n:
+        raise statistics.StatisticsError("covariance requires that both inputs have same number of data points")
+    if n < 2:
+        raise statistics.StatisticsError("covariance requires at least two data points")
+    xbar = _mean_of(x, n)
+    ybar = _mean_of(y, n)
+    return _sumprod([xi - xbar for xi in x], [yi - ybar for yi in y]) / (n - 1)
+
+
+def _rank(data, start):
+    """the ranks of the values, from start, ties averaged"""
+    val_pos = sorted([(v, i) for i, v in enumerate(data)], key=lambda pair: pair[0])
+    result = [0] * len(val_pos)
+    i = 0
+    while i < len(val_pos):
+        j = i + 1
+        while j < len(val_pos) and val_pos[j][0] == val_pos[i][0]:
+            j += 1
+        rank = start + i - 1 + (j - i + 1) / 2
+        for k in range(i, j):
+            result[val_pos[k][1]] = rank
+        i = j
+    return result
+
+
+def _sqrtprod(x, y):
+    """Return sqrt(x * y) computed with improved accuracy and without overflow/underflow."""
+    h = math.sqrt(_real(x * y))
+    if not math.isfinite(h):
+        if math.isinf(h) and not math.isinf(_real(x)) and not math.isinf(_real(y)):
+            # Finite inputs overflowed, so scale down, and recompute.
+            scale = 2.0 ** -512
+            return _sqrtprod(scale * x, scale * y) / scale
+        return h
+    if not h:
+        if x and y:
+            # Non-zero inputs underflowed, so scale up, and recompute.
+            scale = 2.0 ** 537
+            return _sqrtprod(scale * x, scale * y) / scale
+        return h
+    # Improve accuracy with a differential correction.
+    d = _sumprod((x, h), (y, -h))
+    return h + d / (2.0 * h)
+
+
+def correlation(x, y, /, *, method="linear"):
+    """Pearson's correlation coefficient
+
+    Return the Pearson's correlation coefficient for two inputs, or with
+    *method* "ranked" Spearman's rank correlation coefficient.
+    """
+    n = len(x)
+    if len(y) != n:
+        raise statistics.StatisticsError("correlation requires that both inputs have same number of data points")
+    if n < 2:
+        raise statistics.StatisticsError("correlation requires at least two data points")
+    if method not in {"linear", "ranked"}:
+        raise ValueError(f"Unknown method: {method!r}")
+    if method == "ranked":
+        start = (n - 1) / -2  # Center rankings around zero
+        x = _rank(x, start)
+        y = _rank(y, start)
+    else:
+        xbar = _mean_of(x, n)
+        ybar = _mean_of(y, n)
+        x = [xi - xbar for xi in x]
+        y = [yi - ybar for yi in y]
+    sxy = _sumprod(x, y)
+    sxx = _sumprod(x, x)
+    syy = _sumprod(y, y)
+    try:
+        return sxy / _sqrtprod(sxx, syy)
+    except ZeroDivisionError:
+        raise statistics.StatisticsError("at least one of the inputs is constant")
+
+
+def linear_regression(x, y, /, *, proportional=False):
+    """Slope and intercept for simple linear regression.
+
+    Return the slope and intercept of simple linear regression
+    parameters estimated using ordinary least squares. If
+    *proportional* is true, the line is fitted through the origin.
+    """
+    n = len(x)
+    if len(y) != n:
+        raise statistics.StatisticsError("linear regression requires that both inputs have same number of data points")
+    if n < 2:
+        raise statistics.StatisticsError("linear regression requires at least two data points")
+    xbar = ybar = 0.0
+    if not proportional:
+        xbar = _mean_of(x, n)
+        ybar = _mean_of(y, n)
+        x = [xi - xbar for xi in x]  # List because used three times below
+        y = [yi - ybar for yi in y]
+    sxy = _sumprod(x, y) + 0.0  # Add zero to coerce result to a float
+    sxx = _sumprod(x, x)
+    try:
+        slope = sxy / sxx  # equivalent to:  covariance(x, y) / variance(x)
+    except ZeroDivisionError:
+        raise statistics.StatisticsError("x is constant")
+    intercept = 0.0 if proportional else ybar - slope * xbar
+    return statistics.LinearRegression(slope, intercept)
