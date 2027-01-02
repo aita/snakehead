@@ -442,6 +442,7 @@ vm_dynamic_bigint
 vm_dynamic_bound_builtin_methods
 vm_dynamic_builtin_default
 vm_dynamic_builtins
+vm_dynamic_bytes_maketrans
 vm_dynamic_bytes_of_str_below
 vm_dynamic_cache_keys
 vm_dynamic_called_module
@@ -545,6 +546,7 @@ vm_dynamic_redefined
 vm_dynamic_reentrant
 vm_dynamic_set_name_errors
 vm_dynamic_setattr_kinds
+vm_dynamic_setattr_of_calls
 vm_dynamic_slices
 vm_dynamic_small_forms
 vm_dynamic_spread
@@ -559,6 +561,8 @@ vm_dynamic_stored_during_arguments
 vm_dynamic_str_keywords
 vm_dynamic_str_results
 vm_dynamic_str_results_functions
+vm_dynamic_str_subclass_formats
+vm_dynamic_str_subclass_inferred
 vm_dynamic_sys_values
 vm_dynamic_top_functions
 vm_dynamic_traceback_values

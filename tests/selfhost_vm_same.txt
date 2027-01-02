@@ -1527,6 +1527,7 @@ vm_dynamic_basics
 vm_dynamic_below_dict_own_len
 vm_dynamic_bits_and_bytes
 vm_dynamic_bound_names
+vm_dynamic_boxed_after_comprehension
 vm_dynamic_class_attrs_hide
 vm_dynamic_class_body_statements
 vm_dynamic_class_body_unset
