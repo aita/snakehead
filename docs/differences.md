@@ -458,6 +458,20 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 
   Two forms are left in which the change is lost without an error, to be mended in 0.5.1: a dict that an object of typed code keeps and changes in a later call, on the VM
   (`h = Holds(d)`, then a method's `self.d["a"].append(9)`); and a list in a tuple in the dict (`x["a"][0].append(9)` of a `dict[str, tuple[list[int], int]]`), on the VM and compiled.
+- **A list of python mode that threads share loses changes, without an error, where one of them gives it to a function of snakehead mode that changes it** (`xs: list[int]`, with
+  `xs.append(7)` in it), to be mended in 0.5.1. The function has a copy, which is put back into the list when it returns: an `append()` of another thread's just before the copy is marked
+  as lent, or just before it is put back, is gone. One in the middle of the call is a `TypeError` ("typed code changes a copy of this list"), and giving the list may raise an
+  `IndexError` ("list index out of range"). CPython loses nothing. Hold one `threading.Lock` for the call and for each change of the list:
+
+  ```python
+  with lock:
+      add(xs)        # snakehead mode
+  ...
+  with lock:         # in each other thread
+      xs.append(1)
+  ```
+
+  or give the function a copy, `add(list(xs))`, where the list need not have what the function changes.
 - A method that an object was given itself (`a.get = f`) is called by `a.get(x)` where the class of `a` is not known (an `Any`).
   A call whose object's class is known, `self.get(x)` in a method of the class among them, calls the class's method (a
   subclass's method, but no function that an object or a subclass's `__init__` put there): give the function a name of its own.
