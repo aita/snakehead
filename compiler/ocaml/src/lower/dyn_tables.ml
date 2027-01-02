@@ -244,6 +244,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
         (* (a class with __slots__ has that name, and a descriptor for each: refused, of the class; an object comes here where it has no
            value for the slot yet) *)
         @ List.map (fun n ->
+            if n = "__slots__" then entry n TNone None else   (* (the class's own, which its objects have too) *)
             Printf.sprintf "    {%s, [](snakehead::Object* o) -> snakehead::Any { if (o != nullptr) return snakehead::dyn::attribute_error(snakehead::box(o), %s), snakehead::Any(); return %s, snakehead::Any(); }, nullptr}," (c_string n) (c_string n)
               (not_yet (Printf.sprintf "reading '%s' of the class '%s'" n (Syntax.Nested.own_name c.cname)))) (Semantic.Decl.slot_names c) in
     (* what the class itself has of a dataclass's defaults: an object finds its field first *)
