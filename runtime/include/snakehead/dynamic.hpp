@@ -1719,9 +1719,9 @@ bool same_item(const Any& a, const T&);
 template <class K, class V, class H = dict<K, V>, class FK, class FV>
 dict<K, V> to_dict_by(const Any& a, const char* type, Given how, FK key, FV value)
 {
-    if (Object* const same = table_of_type(a, &DictObject<K, V>::descriptor, Hint<H>::nones); same != nullptr)
-        return dict<K, V>::of_object(static_cast<DictObject<K, V>*>(same));
     for (;;) {
+        if (Object* const same = table_of_type(a, &DictObject<K, V>::descriptor, Hint<H>::nones); same != nullptr)
+            return dict<K, V>::of_object(static_cast<DictObject<K, V>*>(same));
         list<Any> items;
         if (!dict_given(a, items))
             return expected(a, type), unfilled<dict<K, V>>();
@@ -1752,9 +1752,9 @@ template <class S, class T, class H = S, class F>
 S to_set_by(const Any& a, const char* type, Given how, F convert)
 {
     constexpr bool frozen = std::is_same_v<S, frozenset<T>>;
-    if (Object* const same = table_of_type(a, &SetObject<T>::descriptor, Hint<H>::nones); same != nullptr && (a.type() == &TypedTable::frozenset_type) == frozen)
-        return S::of_object(static_cast<SetObject<T>*>(same));
     for (;;) {
+        if (Object* const same = table_of_type(a, &SetObject<T>::descriptor, Hint<H>::nones); same != nullptr && (a.type() == &TypedTable::frozenset_type) == frozen)
+            return S::of_object(static_cast<SetObject<T>*>(same));
         list<Any> items;
         std::vector<SlotGiven> slots;
         if (!set_given(a, frozen, items, slots))

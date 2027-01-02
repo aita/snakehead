@@ -95,3 +95,11 @@ class Box:
 
     def put(self, k: str, v: Any) -> None:
         self.d[k] = v
+
+
+def put(d: dict[str, int], key: str) -> None:
+    d[key] = 1
+
+
+def add(s: set[int], x: int) -> None:
+    s.add(x)

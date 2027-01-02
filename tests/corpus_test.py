@@ -298,6 +298,7 @@ PROGRAMS += [
     ("givendicts", "tests/modules/givendicts/givendicts.py", "tests/modules/givendicts/givendicts.py", []),
     ("givendicts_keys", "tests/modules/givendicts/givendicts_keys.py", "tests/modules/givendicts/givendicts_keys.py", []),
     ("givendicts_threads", "tests/modules/givendicts/givendicts_threads.py", "tests/modules/givendicts/givendicts_threads.py", []),
+    ("givendicts_same", "tests/modules/givendicts/givendicts_same.py", "tests/modules/givendicts/givendicts_same.py", []),
     ("givendicts_raises", "tests/modules/givendicts/givendicts_raises.py", "tests/modules/givendicts/givendicts_raises.py", []),
     ("stdliblists", "tests/modules/stdliblists/stdliblists.py", "tests/modules/stdliblists/stdliblists.py", []),
     ("typesonly", "tests/modules/typesonly/typesonly.py", "tests/modules/typesonly/typesonly.py", []),

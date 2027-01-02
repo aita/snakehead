@@ -4471,16 +4471,18 @@ void set_update(SetObj* s, const Any& other)
     }
     if (const auto own = own_dict(other)) {   // (set_update_dict: by the hashes the dict keeps)
         const ADict from = own->stable();
-        const auto& d = from.object()->table;
-        set_expect(s, d.used);
-        for (std::size_t i = 0; i < d.entries.size() && !raised(); ++i)
-            if (d.entries[i].live) {
-                const Any k = d.entries[i].key.a;
-                set_add_h(s, k, d.entries[i].hash);
-                if (raised())
-                    return;
-            }
-        return;
+        if (!meets_successor(other)) {
+            const auto& d = from.object()->table;
+            set_expect(s, d.used);
+            for (std::size_t i = 0; i < d.entries.size() && !raised(); ++i)
+                if (d.entries[i].live) {
+                    const Any k = d.entries[i].key.a;
+                    set_add_h(s, k, d.entries[i].hash);
+                    if (raised())
+                        return;
+                }
+            return;
+        }
     }
     if (is_dict(other))
         set_expect(s, dict_len(other));
@@ -5584,19 +5586,21 @@ bool equal(const Any& a, const Any& b)
             return false;
         if (const auto own = own_dict(a), other_own = own_dict(b); own && other_own) {   // each entry of a looked up in b, by the hash a keeps, as CPython's dict_equal
             const ADict da = own->stable(), db = other_own->stable();
-            const auto &x = da.object()->table, &y = db.object()->table;
-            for (std::size_t i = 0; i < x.entries.size(); ++i) {
-                const auto e = x.entries[i];
-                if (!e.live)
-                    continue;
-                const std::int64_t at = y.find(e.key, e.hash);
-                if (at < 0)
-                    return false;
-                const Any other = y.entries[static_cast<std::size_t>(at)].value;
-                if (!item_equal(e.value, other))
-                    return false;
+            if (!meets_successor(a) && !meets_successor(b)) {
+                const auto &x = da.object()->table, &y = db.object()->table;
+                for (std::size_t i = 0; i < x.entries.size(); ++i) {
+                    const auto e = x.entries[i];
+                    if (!e.live)
+                        continue;
+                    const std::int64_t at = y.find(e.key, e.hash);
+                    if (at < 0)
+                        return false;
+                    const Any other = y.entries[static_cast<std::size_t>(at)].value;
+                    if (!item_equal(e.value, other))
+                        return false;
+                }
+                return true;
             }
-            return true;
         }
         const list<Any> keys = dict_list(a, 0);
         for (const Any& k : keys) {
@@ -6538,7 +6542,8 @@ Any spread_display(std::string_view name, const Any* x, std::size_t n)
                 own_dict(d).value().update(*own);
                 if (raised())
                     return Any();
-                continue;
+                if (!meets_successor(m))
+                    continue;
             }
             if (const auto strs = strs_of(m); strs && !call) {   // (a **kwargs, whose keys run no code)
                 for (auto [k, v] : strs->stable().items())
@@ -6979,8 +6984,14 @@ Any dict_method(const Any& self, std::string_view name, const Any* args, std::si
         strs.value().clear();
         return Any();
     }
-    if (name == "copy" && n == 0)
-        return strs ? box(strs->copy()) : box_adict(own_dict(self).value().copy());
+    if (name == "copy" && n == 0) {
+        if (strs)
+            return box(strs->copy());
+        if (const auto own = own_dict(self))
+            if (const Any made = box_adict(own->copy()); !meets_successor(self))
+                return made;
+        return dict_method(self, name, args, n);   // (typed code took it meanwhile)
+    }
     if (name == "update" && n == 1) {   // another dict, or (key, value) pairs
         if (const Any raw = plain_dict(args[0]); raised() || raw.object() != args[0].object())
             return raised() ? Any() : dict_method(self, name, &raw, 1);
@@ -7786,7 +7797,7 @@ Any arithmetic_declined(Op o, const Any& a, const Any& b, bool in)
     if (o == Op::Or && is_dict(a) && is_dict(b)) {
         const auto own = own_dict(a);
         const Any d = own ? box_adict(own->copy()) : box_adict(ADict());   // (dict_or: a copy, updated)
-        if (!own)
+        if (!own || meets_successor(a))
             (void)dict_method(d, "update", &a, 1);
         if (!raised())
             (void)dict_method(d, "update", &b, 1);
@@ -13503,10 +13514,11 @@ list<str> to_list_str(const Any& a)
 
 static dict<str, Any> strs_dict(const Any& a, bool take)
 {
-    if (const auto strs = strs_of(a))
-        return *strs;
-    if (!own_dict(a))
+    if (!own_dict(a)) {   // (asked first: another thread may make it a dict[str, Any] meanwhile, and not the other way)
+        if (const auto strs = strs_of(a))
+            return *strs;
         return expected(a, "dict[str, Any]"), unfilled<dict<str, Any>>();
+    }
     dict<str, Any> out;
     if (Any bad; !take_strs(a, take, &out, &bad))
         detail::raise_narrowed_type(detail::NarrowForm::narrowed, "a key", "str", nullptr, 0, type_name(bad));
@@ -13578,19 +13590,26 @@ bool set_given(const Any& a, bool frozen, list<Any>& out, std::vector<SlotGiven>
 {
     if (!is_set(a) || is_frozenset(a) != frozen)
         return false;
-    SetObj* const s = set_read(a);
-    const LockedRead hold(s);
-    for (const SetSlot& e : s->table) {
-        slots.push_back({e.hash, e.live() ? 1 : e.empty() ? 0 : 2});
-        if (e.live())
-            out.append(e.key);
+    for (;;) {
+        SetObj* const s = set_read(a);
+        const LockedRead hold(s);
+        if (s->now != nullptr)   // (typed code took it meanwhile)
+            continue;
+        for (const SetSlot& e : s->table) {
+            slots.push_back({e.hash, e.live() ? 1 : e.empty() ? 0 : 2});
+            if (e.live())
+                out.append(e.key);
+        }
+        return true;
     }
-    return true;
 }
 bool become(const Any& a, const Any& typed, const list<Any>& was, bool same)
 {
     auto* const t = static_cast<TypedTable*>(typed.object());
-    if (const TypedTable* const other = typed_of(a); other != nullptr || strs_of(a))
+    const TypedTable* const other = typed_of(a);
+    if (other != nullptr && other->kind->type == t->kind->type && other->kind->nones == t->kind->nones)
+        return false;   // (another thread gave it as the same type meanwhile: the caller finds that one)
+    if (other != nullptr || strs_of(a))
         return refusal(std::string("typed code takes this ") + type_name(a) + " as " + t->text + ", and other typed code holds it as " + (other != nullptr ? other->text : "dict[str, Any]")
                        + " (give one of them a copy)"), false;
     if (!same)
