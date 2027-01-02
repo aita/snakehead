@@ -299,7 +299,7 @@ template <class F>
 SNAKEHEAD_INLINE bool claim_now(const F& file)
 {
     Int is_free = 0, is_held = 1;
-    std::int64_t was = word_of(is_free).load(std::memory_order_relaxed);
+    auto was = word_of(is_free).load(std::memory_order_relaxed);
     return word_of(object_of(file)->_held).compare_exchange_strong(was, word_of(is_held).load(std::memory_order_relaxed),
                                                                    std::memory_order_acquire, std::memory_order_relaxed);
 }
