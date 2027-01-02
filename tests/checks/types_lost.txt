@@ -1,4 +1,5 @@
-1 programs lose every type
+2 programs lose every type
 dynamic_hints_param_flow: Best[Left] where Any is expected: an instance of a generic class could not be narrowed back (isinstance names no type arguments)
+vm_dynamic_descriptor_forms: E is a type alias: it can only be used in annotations (call D itself)
 1 programs whose types are not followed from place to place
 vm_attribute_reader: the program is not seen whole
