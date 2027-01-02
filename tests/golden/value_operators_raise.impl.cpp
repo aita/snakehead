@@ -350,7 +350,7 @@ void deep(list<str> seen)
     py::stack<Deep> deep_obj;  SNK_ROOTS(seen, (py::stack<Deep>) deep_obj);
     SNK_TRY {
                 SNK_KEEP(deep_obj);
-        py::init(deep_obj.make(), 100000)->operator+(1);  SNK_CHECK_GC(150);
+        py::init(deep_obj.make(), 1000000)->operator+(1);  SNK_CHECK_GC(150);
         seen.append("after a recursion");
     } SNK_EXCEPT(RecursionError) {
         py::print("RecursionError");  SNK_GC();
