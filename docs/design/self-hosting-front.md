@@ -108,22 +108,23 @@ time, by either compiler: so a release brings them.
 ### The moving collector
 
 It is built with `gc = "generational"` ([memory.md](../memory.md); `tools/self_host.py --gc incremental` has the other, which the tables above are of).
-Measured 2027-01-02 at the state that 0.5 began to freeze in, whose inference takes more than that of the day before: the 496 programs that every
-sixth is, two at once, the OCaml being 1; the peaks are of all 2,974:
+Measured 2027-01-02: every sixth program (496, then 499), two at once, the OCaml being 1; the peaks are of all of them (2,974, then 2,993). The
+first two rows are of the night before 0.5 froze, whose inference took more; the third is after the inference and the translator were made faster:
 
 | | `check` | `emit cpp` | peak, `check` | peak, `emit cpp` |
 |---|---:|---:|---:|---:|
-| incremental | 1.21 | 1.31 | 847 MiB | 1053 MiB |
-| generational | 1.18 | 1.21 | 672 MiB | 848 MiB |
+| incremental, before | 1.21 | 1.31 | 847 MiB | 1053 MiB |
+| generational, before | 1.18 | 1.21 | 672 MiB | 848 MiB |
+| generational | 1.17 | 1.20 | 564 MiB | 680 MiB |
 
-So the other collector would take one program, `std_urllib_request`, past the gigabyte. Small programs are a little slower with the moving one (those
-below 0.1 s, at the state before: 1.00 for 0.93 of the OCaml's time in `check`, 1.07 for 1.02 in `emit cpp`).
+So the other collector took one program, `std_urllib_request`, past the gigabyte. The largest is now `dynamic_paths_files`. Small
+programs are a little slower with the moving one (those below 0.1 s, at the state before: 1.00 for 0.93 of the OCaml's time in `check`, 1.07 for 1.02 in `emit cpp`).
 
 A function that `Moves` (`lower/shadow.ml`) finds a reference in that no slot holds runs without collections, with all that it calls: one that wrote
 every module's C++ took the peak from 345 to 1470 MiB. `SNAKEHEAD_MOVE_AUDIT=1` and `emit cpp` of the translated compiler list them: look there first
 when a peak has grown.
 
-The build (four processors, 16 GB): 12 to 20 minutes; 69 MB by clang 18. The OCaml compiler is 32 MB.
+The build (four processors, 16 GB): 12 to 20 minutes; 68 MB by clang 18. The OCaml compiler is 32 MB.
 
 ## What is not done
 
