@@ -328,6 +328,24 @@ using VDictS = DictObject<str, Word>;
 // (a list of Anys that dynamic code gave typed code is not changed: list.hpp, changing)
 template <>
 inline constexpr bool snakehead::detail::Lendable<snakehead::vm::Word> = true;
+// (... and one whose items typed code has in a list of its type: list.hpp, Went; dynamic.inc)
+namespace snakehead::vm {
+extern const GcType went_words;
+}
+template <>
+struct snakehead::dyn::Went<snakehead::vm::Word> {
+    using Word = snakehead::vm::Word;
+    static const GcType* type() { return &snakehead::vm::went_words; }
+    static std::int64_t size(const Object* l);
+    static bool item(const Object* l, std::int64_t at, Word& out);
+    static void copy(const Object* l, const list<Word>& out);
+    static void append(const Object* l, const Word& x);
+    static bool put(const Object* l, std::int64_t at, const Word& x);
+    static bool take(const Object* l, std::int64_t at, Word* out);
+    static bool splice(const Object* l, const Bound& lo, const Bound& hi, Int step, const list<Word>& xs, std::int64_t* given, std::int64_t* wanted);
+    static void erase(const Object* l, const Bound& lo, const Bound& hi, Int step);
+    static bool exchange(const Object* l, const list<Word>& was, const list<Word>& now);
+};
 
 namespace snakehead::vm {
 // A dict of typed code holds its values raw (ints, floats or references, by the dict's static
@@ -455,6 +473,7 @@ Word box_field(Word v, const Image* im, std::uint32_t t);
 // Anys made for it.
 bool is_typed_ref(const Object* o);
 Object* any_list_of(Object* o);
+Object* shared_words(Object* o);   // the typed list o as a list[Any] of typed code, the same list (Went)
 Object* typed_ref_of(Object* o);   // (for typed code, which may have it any time from now on)
 std::int64_t ref_size(const Object* o);
 Word typed_ref_item(Object* o, std::int64_t i);
@@ -666,6 +685,8 @@ again:
 template <class F>
 decltype(auto) visit_list(Object* o, F&& f)
 {
+    if (o->type == &went_words) [[unlikely]]   // (its operations see to where the items are)
+        return f(list_at<Word>(o));
     return visit_own_list(is_typed_ref(o) ? any_list_of(o) : o, static_cast<F&&>(f));
 }
 
@@ -769,6 +790,8 @@ struct RefPart {
     bool loose = false;   // no typed code holds the list: a value of another type makes it a list of Anys (loosen)
     bool out = true;      // `of` has the items; else this object does (LooseList)
     bool lent = false;    // ... from now on, as typed code may have `of` any time
+    bool soft = false;    // dynamic code made the list: it is loose while no typed code holds it
+    std::uint32_t holds = 0;   // the calls of typed code that have it until they end (hold_ref)
 };
 struct FieldListW final : ListObject<Word> {
     static const GcType gc_type;
@@ -821,8 +844,11 @@ const Descriptor LooseList<T>::descriptor = snakehead::detail::runtime_descripto
 inline constexpr std::size_t ref_at = offsetof(FieldListW, ref);
 static_assert(offsetof(LooseList<Int>, ref) == ref_at && offsetof(LooseList<double>, ref) == ref_at
               && offsetof(LooseList<bool>, ref) == ref_at && offsetof(LooseList<Object*>, ref) == ref_at);
-inline RefPart& ref_part(Object* o) { return *reinterpret_cast<RefPart*>(reinterpret_cast<char*>(o) + ref_at); }
-inline const RefPart& ref_part(const Object* o) { return *reinterpret_cast<const RefPart*>(reinterpret_cast<const char*>(o) + ref_at); }
+// (of a list of Anys that typed code took, whose header says so: the FieldListW that it refers to, in place of its items)
+inline bool is_gone(const Object* o) { return o->type == &went_words; }
+inline const Object* ref_object(const Object* o) { return is_gone(o) ? static_cast<const ListObject<Word>*>(o)->items.left().p : o; }
+inline const RefPart& ref_part(const Object* o) { return *reinterpret_cast<const RefPart*>(reinterpret_cast<const char*>(ref_object(o)) + ref_at); }
+inline RefPart& ref_part(Object* o) { return const_cast<RefPart&>(ref_part(static_cast<const Object*>(o))); }
 inline bool is_loose(const Object* o) { return o->type->id == loose_type; }
 // a list of Anys, lent to typed code or not (dynamic.hpp, lend)
 inline bool is_lent_list(const Object* o)
@@ -1073,6 +1099,7 @@ struct Func {
     std::string_view shown;  // as a traceback shows it
     std::string_view qualname;   // as a value's repr and the errors of a call name it (outer.<locals>.f, C.m)
     std::string_view file;
+    bool lends = false;       // a parameter's list is lent until the function returns (dynamic.inc, Lent)
     bool varied = false;      // the first of the defs that a parameter of Iterable or Sequence makes (dynamic.inc, variant_for)
     bool typed_of = false;    // what typed code has for a function of dynamic code: that one is what it captured (dynamic.inc, typed_function)
     bool uncounted = false;   // made by the compiler (its name starts with $): no level of the recursion limit
@@ -6075,8 +6102,8 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
             }
 #endif
             if (k == A_OBJ && is_typed_ref(w.p))
-                w = wp(want == &ListObject<Word>::gc_type ? any_list_of(w.p) : typed_ref_of(w.p));
-            ok = k == A_OBJ && (plain_type(w.p) == want || plain_type(w.p) == narrow || is_any_list(w.p));   // (or a list of dynamic code)
+                w = wp(e == T_ANY && ed.items.empty() ? shared_words(w.p) : want == &ListObject<Word>::gc_type ? any_list_of(w.p) : typed_ref_of(w.p));
+            ok = k == A_OBJ && ((is_gone(w.p) && e == T_ANY) || plain_type(w.p) == want || plain_type(w.p) == narrow || is_any_list(w.p));   // (or a list of dynamic code)
             *out = w;
             break;
         }
@@ -6955,6 +6982,7 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
             p.name = r.vtext();
             p.kind = r.u8();
             p.lent = p.kind >> 4;
+            f->lends = f->lends || p.lent == static_cast<std::uint8_t>(Given::Hold) || p.lent == static_cast<std::uint8_t>(Given::Back);
             p.kind &= 15;
             p.dflt = r.u8();
             p.value = r.p;

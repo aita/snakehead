@@ -204,18 +204,13 @@ bool check_change(const Object* list);
 // A list of Anys that typed code took as a list[int] (docs/design/list-item-types.md): its items are the typed list's from then on, for
 // everybody, and its header says so (went). It shows itself empty, with no room, so that what is done at the place first finds nothing there;
 // each operation then asks, a change again under the list's lock, and goes on with the typed list. These are they, by the list of Anys:
+// (T: what the list holds: an Any, or the register VM's word for one, vm.cpp)
 extern const GcType went_type;
-// (acquire: where its items are is written before)
-SNAKEHEAD_INLINE bool has_gone(const Object* l) noexcept
-{
-#if defined(SNAKEHEAD_THREADS)
-    static_assert(sizeof(std::atomic<std::uintptr_t>) == sizeof l->type);
-    return (reinterpret_cast<const std::atomic<std::uintptr_t>*>(&l->type)->load(std::memory_order_acquire) & ~std::uintptr_t{1}) == reinterpret_cast<std::uintptr_t>(&went_type);
-#else
-    return l->type == &went_type;
-#endif
-}
-struct Went {
+template <class T>
+struct Went;
+template <>
+struct Went<Any> {
+    static const GcType* type() { return &went_type; }
     static std::int64_t size(const Object* l);
     static bool item(const Object* l, std::int64_t at, Any& out);    // (from the end, if negative) false: outside
     static void copy(const Object* l, const list<Any>& out);          // all of them, as they are at one moment, into an empty list
@@ -227,6 +222,18 @@ struct Went {
     static void erase(const Object* l, const Bound& lo, const Bound& hi, Int step);
     static bool exchange(const Object* l, const list<Any>& was, const list<Any>& now);   // false: it is not as it `was`
 };
+// (acquire: where its items are is written before)
+template <class T>
+SNAKEHEAD_INLINE bool has_gone_as(const Object* l) noexcept
+{
+#if defined(SNAKEHEAD_THREADS)
+    static_assert(sizeof(std::atomic<std::uintptr_t>) == sizeof l->type);
+    return (reinterpret_cast<const std::atomic<std::uintptr_t>*>(&l->type)->load(std::memory_order_acquire) & ~std::uintptr_t{1}) == reinterpret_cast<std::uintptr_t>(Went<T>::type());
+#else
+    return l->type == Went<T>::type();
+#endif
+}
+SNAKEHEAD_INLINE bool has_gone(const Object* l) noexcept { return has_gone_as<Any>(l); }
 }
 namespace detail {
 // The items of dynamic code's lists, which may be lent to typed code
@@ -455,7 +462,7 @@ public:
                 return size_read();
         if constexpr (may_go && !HeapItems::hides)
             if (n == 0 && went()) [[unlikely]]
-                return Int(dyn::Went::size(o_));
+                return Int(dyn::Went<T>::size(o_));
         return Int::of_size(n);
     }
     // The length of a list that another thread may change: the read without the lock in place, as at_read()
@@ -478,7 +485,7 @@ public:
 #endif
         LockedRead hold(o_);
         if (went()) [[unlikely]]
-            return hold.let_go(), static_cast<std::size_t>(dyn::Went::size(o_));
+            return hold.let_go(), static_cast<std::size_t>(dyn::Went<T>::size(o_));
         return o_->items.size();
     }
 
@@ -541,7 +548,7 @@ public:
             LockedRead hold(o_);
             if constexpr (may_go)
                 if (went()) [[unlikely]]
-                    return hold.let_go(), dyn::Went::item(o_, at, out);
+                    return hold.let_go(), dyn::Went<T>::item(o_, at, out);
             n = static_cast<std::int64_t>(o_->items.size());
             std::int64_t i;
             if (!detail::placed(at, n, i)) [[unlikely]]
@@ -578,7 +585,7 @@ public:
             } else {
                 if constexpr (may_go)
                     if (went()) [[unlikely]]
-                        return dyn::Went::put(o_, at, value);
+                        return dyn::Went<T>::put(o_, at, value);
                 return false;
             }
         }
@@ -672,7 +679,7 @@ public:
         LockedElement hold(o_);
         if constexpr (may_go)
             if (went()) [[unlikely]]
-                return hold.let_go(), dyn::Went::put(o_, at, value);
+                return hold.let_go(), dyn::Went<T>::put(o_, at, value);
         const auto n = static_cast<std::int64_t>(o_->items.size());
         std::int64_t i;
         if (!detail::placed(at, n, i)) [[unlikely]]
@@ -698,7 +705,7 @@ public:
             if constexpr (atomic_operations)
                 return item_read(at, out);   // (shared, or outside)
             if constexpr (may_go)
-                if (went() && dyn::Went::item(o_, at, out)) [[unlikely]]
+                if (went() && dyn::Went<T>::item(o_, at, out)) [[unlikely]]
                     return true;
             raise_index_error();
             return false;
@@ -950,7 +957,7 @@ public:
         LockedRead hold(o_);
         if constexpr (may_go)
             if (went()) [[unlikely]]
-                return hold.let_go(), i >= 0 && dyn::Went::item(o_, i, out);
+                return hold.let_go(), i >= 0 && dyn::Went<T>::item(o_, i, out);
         if (i < 0 || static_cast<std::uint64_t>(i) >= o_->items.size())
             return false;
         out = Slot::get(o_->items[static_cast<std::size_t>(i)]);
@@ -966,7 +973,7 @@ public:
             if (went()) [[unlikely]] {
                 hold.let_go();
                 T out{};
-                return i >= 0 && dyn::Went::item(o_, i, out) ? std::optional<T>(out) : std::nullopt;
+                return i >= 0 && dyn::Went<T>::item(o_, i, out) ? std::optional<T>(out) : std::nullopt;
             }
         if (static_cast<std::uint64_t>(i) >= o_->items.size())
             return std::nullopt;
@@ -979,7 +986,7 @@ public:
         if constexpr (may_go)
             if (went()) [[unlikely]] {
                 T out{};
-                (void)dyn::Went::item(o_, i, out);
+                (void)dyn::Went<T>::item(o_, i, out);
                 return out;
             }
         return Slot::get(o_->items[static_cast<std::size_t>(i)]);
@@ -989,7 +996,7 @@ public:
     {
         if constexpr (may_go)
             if (went()) [[unlikely]] {
-                (void)dyn::Went::put(o_, i, value);
+                (void)dyn::Went<T>::put(o_, i, value);
                 return;
             }
         if (changing()) [[likely]]
@@ -1010,7 +1017,7 @@ public:
     {
         if constexpr (may_go)
             if (went()) [[unlikely]]
-                return dyn::Went::append(o_, value);
+                return dyn::Went<T>::append(o_, value);
         if constexpr (atomic_operations)
             if (detail::shared_now(o_)) {
 #if defined(SNAKEHEAD_LENDS_LOCKS)
@@ -1036,7 +1043,7 @@ public:
         Locked hold(o_);
         if constexpr (may_go)
             if (went()) [[unlikely]]
-                return hold.let_go(), dyn::Went::append(o_, value);
+                return hold.let_go(), dyn::Went<T>::append(o_, value);
         o_->items.push_back(detail::only_shaded(value));   // (published by the HeapVec)
     }
 
@@ -1059,7 +1066,7 @@ public:
     {
         if constexpr (may_go)
             if (T v{}; went()) [[unlikely]] {
-                if (!dyn::Went::take(o_, -1, &v))
+                if (!dyn::Went<T>::take(o_, -1, &v))
                     raise_kind(FaultKind::IndexError, "pop from empty list");
                 return v;
             }
@@ -1101,8 +1108,8 @@ public:
             if constexpr (may_go)
                 if (T v{}; went()) [[unlikely]] {
                     hold.let_go();
-                    if (!dyn::Went::take(o_, given, &v))
-                        raise_kind(FaultKind::IndexError, dyn::Went::size(o_) == 0 ? "pop from empty list" : "pop index out of range");
+                    if (!dyn::Went<T>::take(o_, given, &v))
+                        raise_kind(FaultKind::IndexError, dyn::Went<T>::size(o_) == 0 ? "pop from empty list" : "pop index out of range");
                     return v;
                 }
             empty = o_->items.empty();
@@ -1140,7 +1147,7 @@ public:
             if constexpr (may_go)
                 if (went()) [[unlikely]] {
                     hold.let_go();
-                    if (!dyn::Went::take(o_, given, nullptr) && !raised())
+                    if (!dyn::Went<T>::take(o_, given, nullptr) && !raised())
                         raise_store_index();
                     return;
                 }
@@ -1163,7 +1170,7 @@ public:
             if (went()) [[unlikely]] {
                 hold.let_go();
                 if (i >= 0)
-                    (void)dyn::Went::take(o_, i, nullptr);
+                    (void)dyn::Went<T>::take(o_, i, nullptr);
                 return;
             }
         if (static_cast<std::uint64_t>(i) >= o_->items.size())
@@ -1252,7 +1259,7 @@ public:
         Locked hold(o_);
         if constexpr (may_go)
             if (went()) [[unlikely]]
-                return hold.let_go(), dyn::Went::erase(o_, nullptr, nullptr, Int(1));
+                return hold.let_go(), dyn::Went<T>::erase(o_, nullptr, nullptr, Int(1));
         if (going(0, o_->items.size()) > at_once) [[unlikely]]
             set_apart([&](HeapItems& gone) { gone.swap(o_->items); });
         else
@@ -1276,7 +1283,7 @@ public:
             if (went()) [[unlikely]] {
                 hold.let_go();
                 const list out;
-                dyn::Went::copy(o_, out);
+                dyn::Went<T>::copy(o_, out);
                 return out;
             }
         list out = with_room(o_->items.size());
@@ -1532,7 +1539,7 @@ public:
         if constexpr (may_go)
             if (gone) [[unlikely]] {
                 const list now = values.copy();
-                return went() ? dyn::Went::splice(o_, start, stop, step, now, given, wanted) : replace_slice(start, stop, step, now, given, wanted);
+                return went() ? dyn::Went<T>::splice(o_, start, stop, step, now, given, wanted) : replace_slice(start, stop, step, now, given, wanted);
             }
         return done;
     }
@@ -1600,7 +1607,7 @@ public:
         Locked hold(o_);
         if constexpr (may_go)
             if (went()) [[unlikely]]
-                return hold.let_go(), dyn::Went::erase(o_, start, nullptr, Int(1));
+                return hold.let_go(), dyn::Went<T>::erase(o_, start, nullptr, Int(1));
         const std::size_t size = o_->items.size();
         const std::int64_t n = static_cast<std::int64_t>(size);
         const std::int64_t from = !start.given ? 0 : start.value < 0 ? std::max<std::int64_t>(start.value + n, 0) : start.value;
@@ -1623,7 +1630,7 @@ public:
         Locked hold(o_);
         if constexpr (may_go)
             if (went()) [[unlikely]]
-                return hold.let_go(), dyn::Went::erase(o_, start, stop, step);
+                return hold.let_go(), dyn::Went<T>::erase(o_, start, stop, step);
         const SliceRange r = slice_range(start, stop, step, static_cast<std::int64_t>(o_->items.size()));
         if (r.count == 0)
             return;
@@ -1769,7 +1776,7 @@ public:
         LockedWrite hold(o_);
         if constexpr (may_go)
             if (went()) [[unlikely]]
-                return hold.let_go(), dyn::Went::exchange(o_, was, sorted);
+                return hold.let_go(), dyn::Went<T>::exchange(o_, was, sorted);
         const std::size_t n = was.o_->items.size();
         if (o_->items.size() < n)
             return false;
@@ -2077,7 +2084,7 @@ public:
                 if (list(o, detail::Adopt{}).went()) [[unlikely]] {
                     hold.let_go();
                     T out{};
-                    if (!dyn::Went::item(o, static_cast<std::int64_t>(i), out))
+                    if (!dyn::Went<T>::item(o, static_cast<std::int64_t>(i), out))
                         return false;
                     ::new (static_cast<void*>(now)) typename Slot::type(out);
                     return true;
@@ -2110,7 +2117,7 @@ public:
         {
             if constexpr (may_go)
                 if (i_ >= o_->items.size() && list(o_, detail::Adopt{}).went()) [[unlikely]]
-                    return static_cast<std::int64_t>(i_) < dyn::Went::size(o_);
+                    return static_cast<std::int64_t>(i_) < dyn::Went<T>::size(o_);
             return i_ < o_->items.size();
         }
         void trace_fields(Tracer& t) const { t.edge(o_); }
@@ -2244,7 +2251,7 @@ private:
             for (;;) {
                 const list was = copy(), now = was.copy();
                 f(now);
-                if (raised() || dyn::Went::exchange(o_, was, now) || raised())
+                if (raised() || dyn::Went<T>::exchange(o_, was, now) || raised())
                     return;
             }
     }
@@ -2255,7 +2262,7 @@ private:
         if constexpr (may_go) {
             const list was = copy(), now = was.copy();
             f(now);
-            if (!raised() && !dyn::Went::exchange(o_, was, now) && !raised()) [[unlikely]]
+            if (!raised() && !dyn::Went<T>::exchange(o_, was, now) && !raised()) [[unlikely]]
                 raise_kind(FaultKind::ValueError, "list modified during sort");
         }
     }
@@ -2409,13 +2416,13 @@ public:
     SNAKEHEAD_INLINE bool went() const noexcept
     {
         if constexpr (may_go)
-            return dyn::has_gone(o_);
+            return dyn::has_gone_as<T>(o_);
         else
             return false;
     }
     // ... from now on those of `to`, what an Any has for a typed list: where the elements are still as they `were`, and the list is no other's yet
     bool go(const list& were, const T& to) const
-        requires(detail::Lendable<T>)
+        requires(may_go)
     {
         const list<T> one{to};
         (void)stored(o_, static_cast<Object*>(one.o_));
@@ -2424,7 +2431,7 @@ public:
             return false;
         snakehead::gc::before_move(o_);
         o_->items.leave(one.o_->items);
-        snakehead::gc::replace_type(o_->type, &dyn::went_type);
+        snakehead::gc::replace_type(o_->type, dyn::Went<T>::type());
         return true;
     }
     // Its heap object, and a list of one: how snakehead::Any holds a list[Any].

@@ -2528,6 +2528,16 @@ public:
         }
     }
     const T& left() const { return data_[0]; }
+    // ... and not any more: an empty one with no block
+    void come_back()
+    {
+        data_ = nullptr;
+        size_ = capacity_ = 0;
+        if constexpr (hides)
+            behind_ = 0;
+        else
+            buffer_ = nullptr;
+    }
 
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
     // What a read without the holder's lock loads (list::item_shared): each by itself; that they belong

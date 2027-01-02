@@ -10674,7 +10674,11 @@ void other_items(const Any& a, const char* type)
             found = "a '" + std::string(its) + "'";
             break;
         }
-    type_error(std::string("typed code keeps or changes this list as a ") + type + ", and it holds " + found
+    other_found(found, type);
+}
+void other_found(const std::string& found, const std::string& type)
+{
+    type_error("typed code keeps or changes this list as a " + type + ", and it holds " + found
                + " (typed code and dynamic code have one list then, in which no value is converted)");
 }
 Lends::~Lends()
@@ -10700,8 +10704,8 @@ Object* typed_table_in(const Any& x)
     return t != nullptr ? t->of : nullptr;
 }
 // (each again where the list is one of Anys by then)
-std::int64_t Went::size(const Object* l) { return seq_size(Any::of_object(list_desc(), const_cast<Object*>(l))); }
-bool Went::item(const Object* l, std::int64_t at, Any& out)
+std::int64_t Went<Any>::size(const Object* l) { return seq_size(Any::of_object(list_desc(), const_cast<Object*>(l))); }
+bool Went<Any>::item(const Object* l, std::int64_t at, Any& out)
 {
     const Any a = Any::of_object(list_desc(), const_cast<Object*>(l));
     const FieldList* const f = typed_now(a);
@@ -10711,16 +10715,16 @@ bool Went::item(const Object* l, std::int64_t at, Any& out)
         at += static_cast<std::int64_t>(f->kind->size(f->of));
     return at >= 0 && f->kind->read(f->of, static_cast<std::size_t>(at), out);
 }
-void Went::copy(const Object* l, const list<Any>& out)
+void Went<Any>::copy(const Object* l, const list<Any>& out)
 {
     out.extend(list_of(Any::of_object(list_desc(), const_cast<Object*>(l))));
 }
-void Went::append(const Object* l, const Any& x)
+void Went<Any>::append(const Object* l, const Any& x)
 {
     if (const Any a = Any::of_object(list_desc(), const_cast<Object*>(l)); !typed_append(a, x))
         own_items(a).append(x);
 }
-bool Went::put(const Object* l, std::int64_t at, const Any& x)
+bool Went<Any>::put(const Object* l, std::int64_t at, const Any& x)
 {
     const Any a = Any::of_object(list_desc(), const_cast<Object*>(l));
     const std::int64_t n = seq_size(a), i = at < 0 ? at + n : at;
@@ -10728,7 +10732,7 @@ bool Went::put(const Object* l, std::int64_t at, const Any& x)
         return false;
     return typed_store(a, i, x) || own_items(a).store_element(i, x);
 }
-bool Went::take(const Object* l, std::int64_t at, Any* out)
+bool Went<Any>::take(const Object* l, std::int64_t at, Any* out)
 {
     const Any a = Any::of_object(list_desc(), const_cast<Object*>(l));
     bool there = false;
@@ -10737,17 +10741,17 @@ bool Went::take(const Object* l, std::int64_t at, Any* out)
     Any was;
     return own_items(a).take_at(at, out != nullptr ? *out : was);
 }
-bool Went::splice(const Object* l, const Bound& lo, const Bound& hi, Int step, const list<Any>& xs, std::int64_t* given, std::int64_t* wanted)
+bool Went<Any>::splice(const Object* l, const Bound& lo, const Bound& hi, Int step, const list<Any>& xs, std::int64_t* given, std::int64_t* wanted)
 {
     const Any a = Any::of_object(list_desc(), const_cast<Object*>(l));
     return typed_splice(a, lo, hi, step, xs) || own_items(a).replace_slice(lo, hi, step, xs, given, wanted);
 }
-void Went::erase(const Object* l, const Bound& lo, const Bound& hi, Int step)
+void Went<Any>::erase(const Object* l, const Bound& lo, const Bound& hi, Int step)
 {
     if (const Any a = Any::of_object(list_desc(), const_cast<Object*>(l)); !typed_erase(a, lo, hi, step))
         own_items(a).erase_stepped(lo, hi, step);
 }
-bool Went::exchange(const Object* l, const list<Any>& was, const list<Any>& now)
+bool Went<Any>::exchange(const Object* l, const list<Any>& was, const list<Any>& now)
 {
     const Any a = Any::of_object(list_desc(), const_cast<Object*>(l));
     bool same = true;

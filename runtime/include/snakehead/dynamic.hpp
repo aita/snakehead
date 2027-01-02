@@ -1524,6 +1524,7 @@ void become_typed(const Any& a, Object* made, const ListKind* kind, const char* 
 extern constinit thread_local bool again_;
 // ... the TypeError where an item is of another type, which is given no other value in a list that both have
 SNAKEHEAD_COLD void other_items(const Any& a, const char* type);
+SNAKEHEAD_COLD void other_found(const std::string& found, const std::string& type);
 // What the arguments of a call hold until it ends: of a function that dynamic code calls by a value (Dyn_conv.held_args)
 class Lends {
 public:

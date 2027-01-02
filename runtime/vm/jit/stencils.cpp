@@ -1004,8 +1004,9 @@ LISTAPPEND_IF(LAPPEND_8, OTHER_KIND, reinterpret_cast<unsigned char*>(d)[n] = st
 LISTAPPEND_IF(LAPPEND_16, OTHER_KIND, reinterpret_cast<unsigned short*>(d)[n] = static_cast<unsigned short>(REG(B).i >> 1))
 LISTAPPEND_IF(LAPPEND_32, OTHER_KIND, reinterpret_cast<unsigned*>(d)[n] = static_cast<unsigned>(REG(B).i >> 1))
 LISTAPPEND_IF(LAPPEND_F32, OTHER_KIND, reinterpret_cast<float*>(d)[n] = static_cast<float>(REG(B).f))
-STENCIL(LLEN_M) { t = static_cast<i64>(static_cast<const L*>(REG(B).p)->size) * 2; REG(A).i = t; NEXT; }
-STENCIL(LLEN_T) { t = static_cast<i64>(reinterpret_cast<const L*>(t)->size) * 2; REG(A).i = t; NEXT; }
+// (none here: perhaps a list of Anys whose items typed code has, which the interpreter knows)
+STENCIL(LLEN_M) { const i64 n = static_cast<i64>(static_cast<const L*>(REG(B).p)->size); if (unlikely(n == 0)) EXIT; t = n * 2; REG(A).i = t; NEXT; }
+STENCIL(LLEN_T) { const i64 n = static_cast<i64>(reinterpret_cast<const L*>(t)->size); if (unlikely(n == 0)) EXIT; t = n * 2; REG(A).i = t; NEXT; }
 
 // -- dynamic code: Anys (vm.cpp, anyw) --------------------------------------------------------------
 
