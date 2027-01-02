@@ -83,13 +83,13 @@ test_await same
 test_await_multiple_times_same_gen same
 test_cannot_iterate rejected
 test_coroutine_capture_origin rejected
-test_cr_frame_access_before_await_no_spurious_warning rejected
+test_cr_frame_access_before_await_no_spurious_warning part
 test_for_error_cause same
 test_nested_async_with_break_non_awaitable_aexit same
 test_nested_comprehension same
 test_nested_comprehension_syntax_error_regression rejected
-test_runtime_warning rejected
-test_runtime_warning_origin_tracking rejected
+test_runtime_warning differs
+test_runtime_warning_origin_tracking differs
 [interpreter/test/apptest_descrtypecheck.py]
 test_func_code_get rejected
 test_getsetprop_get rejected
@@ -225,7 +225,7 @@ test_star_badarg same
 test_star_error same
 test_static_class_method_repr rejected
 test_subclassing rejected
-test_text_signature_set_and_clear rejected
+test_text_signature_set_and_clear same
 test_text_signature_unset_raises same
 test_underunder_attributes part
 test_unicode_docstring same
@@ -564,7 +564,7 @@ test_error_message rejected
 test_exec_with_closure part
 test_exec_with_closure_dont_overwrite_cell_vars_from_locals part
 test_exec_with_closure_errors rejected
-test_incorrect_escape_deprecation_bytes rejected
+test_incorrect_escape_deprecation_bytes part
 test_leading_newlines rejected
 test_memoryview rejected
 test_null_bytes rejected
@@ -664,7 +664,7 @@ test_tee_wrongargs same
 [module/struct/test/apptest_struct.py]
 test_1530559 same
 test___float__ same
-test_bool part
+test_bool same
 test_boundary_error_message_with_large_offset same
 test_calcsize_native same
 test_calcsize_standard same
@@ -959,7 +959,7 @@ test_encode_raw_unicode_escape rejected
 test_encode_wrong_errors rejected
 test_encoding_and_errors_cant_be_none part
 test_endswith same
-test_endswith_more part
+test_endswith_more differs
 test_endswith_tuple part
 test_expandtabs same
 test_expandtabs_0 same
@@ -997,7 +997,7 @@ test_isnumeric same
 test_isprintable same
 test_istitle same
 test_iter same
-test_join rejected
+test_join differs
 test_join_subclass same
 test_ljust same
 test_long_from_unicode same
@@ -1016,7 +1016,7 @@ test_removesuffix same
 test_replace same
 test_replace_autoconvert same
 test_replace_no_occurrence differs
-test_replace_with_buffer rejected
+test_replace_with_buffer same
 test_repr rejected
 test_repr_16bits same
 test_repr_printable same
@@ -1036,7 +1036,7 @@ test_split_nonascii_mongolian_vowel_separator_bug same
 test_splitlines part
 test_startswith same
 test_startswith_endswith_convert part
-test_startswith_more part
+test_startswith_more differs
 test_startswith_too_large same
 test_startswith_tuples part
 test_str_of_subclass_does_not_call_len same
@@ -1102,7 +1102,7 @@ test_attribute_error rejected
 test_attribute_error2 part
 test_binop_rule same
 test_bool___contains__ rejected
-test_byte_results_unicode part
+test_byte_results_unicode same
 test_class_getitem same
 test_correct_order_error_msg same
 test_data_descriptor_without_delete same

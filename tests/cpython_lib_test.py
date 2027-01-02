@@ -569,7 +569,7 @@ SUITES: dict[str, Suite] = {
         (r"\(len\(bomb\), _streams\.BUFFER_SIZE\)", "(len(bomb), DEFAULT_BUFFER_SIZE)"), (r"\bfloat\(\)", "1.5"),
         (r"(?m)^(from test|from compression).*$", ""), (r"(?m)^    @(bigmemtest|support)\b.*\n", "")], not_run={
         **{f"FileTestCase.test_{t}": WRONG_TYPE for t in (
-            "init_bad_mode init_bad_check init_bad_preset").split()},
+            "init_bad_mode").split()},
         **{f"FileTestCase.test_{t}": NOT_VALUE_ERROR for t in (
             "read_bad_args read1_bad_args peek_bad_args write_bad_args seek_bad_args").split()},
         **{f"FileTestCase.test_{t}": PRIVATE_READER for t in (
@@ -582,7 +582,6 @@ SUITES: dict[str, Suite] = {
         "FileTestCase.test_writelines": LINES_ANY,
         "OpenTestCase.test_format_and_filters": "**kwargs of a call of an overloaded function",
         "OpenTestCase.test_encoding": UTF16,
-        "CompressorDecompressorTestCase.test_simple_bad_args": "an argument of a wrong type is an error of the compiler's",
         "CompressDecompressFunctionTestCase.test_bad_args": "an argument of a wrong type is an error of the compiler's",
         "CompressorDecompressorTestCase.test_compressor_bigmem": "makes a bytes of 4 GiB",
         "CompressorDecompressorTestCase.test_decompressor_bigmem": "makes a bytes of 4 GiB",
@@ -981,9 +980,6 @@ class Pieces:
         **dict.fromkeys([
             "UrlParseTestCase.test_all",
         ], "a private function"),
-        **dict.fromkeys([
-            "UrlParseTestCase.test_urlsplit_normalization",
-        ], "needs unicodedata"),
     }),
     "csv": Suite(["test_csv.py"], changes=[
         (r"(?m)^from tempfile import TemporaryFile$", ""), (r"\bTemporaryFile\([^)]*\)", "StringIO()"),
@@ -1136,7 +1132,6 @@ class Pieces:
         "TestMain.*": "needs os and the command line",
         **dict.fromkeys(["LegacyBase64TestCase.test_encode", "LegacyBase64TestCase.test_decode"], "needs io (files)"),
         **dict.fromkeys(["BaseXYTestCase.test_b64decode_altchars", "BaseXYTestCase.test_b32decode_map01"], "bytes % args"),
-        "BaseXYTestCase.test_a85decode_errors": "a call that is an error when compiling (ignorechars given a str)",
         "BaseXYTestCase.test_ErrorHeritage": "the unittest of these tests has no assertIsSubclass"}),
     "binascii": Suite(["test_binascii.py"], changes=[
         (r"(?m)^import array$", ""), (r"(?ms)^class ArrayBinASCIITest.*?(?=^class ChecksumBigBufferTestCase)", ""),
@@ -1273,7 +1268,7 @@ class Pieces:
             "TestLocalTimeDisambiguation.test_mixed_compare_gap", "TestLocalTimeDisambiguation.test_hash_aware",
         ), "a form of the test's own code Snakehead does not take"),
         **dict.fromkeys((
-            "TestTimeZone.test_constructor", "TestTimeZone.test_fromutc", "*.test_fromtimestamp_with_none_arg", "TestDateTime.test_today", "TestDateTimeTZ.test_today", "TestSubclassDateTime.test_today", "*.test_astimezone",
+            "TestTimeZone.test_constructor", "TestTimeZone.test_fromutc", "TestDateTime.test_today", "TestDateTimeTZ.test_today", "TestSubclassDateTime.test_today", "*.test_astimezone",
         ), "a call that is an error when compiling (a wrong type on purpose, or an argument left out here)"),
         **dict.fromkeys((
             "TestTimeZone.test_copy", "TestTimeZone.test_deepcopy", "TestDate.test_replace", "TestDateTime.test_replace",
