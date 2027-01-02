@@ -316,6 +316,7 @@ dynamic_declined_by_name
 dynamic_deepcopy_fields
 dynamic_deepcopy_lists
 dynamic_deepcopy_reduce
+dynamic_def_in_branches
 dynamic_default_calls_later
 dynamic_default_factories
 dynamic_default_text_names
@@ -341,6 +342,7 @@ dynamic_enum_member_typed
 dynamic_enum_members
 dynamic_enum_mixins
 dynamic_enum_reflected
+dynamic_enum_set_member
 dynamic_eq_declined
 dynamic_eq_no_method
 dynamic_equal_raises
@@ -481,6 +483,7 @@ dynamic_program_vector
 dynamic_properties
 dynamic_property_called
 dynamic_protocol_classes
+dynamic_protocol_methods_kept
 dynamic_protocol_modules
 dynamic_protocol_none_member
 dynamic_protocol_special_inherited
@@ -504,6 +507,7 @@ dynamic_repr_cycles
 dynamic_repr_holds_itself
 dynamic_same_items
 dynamic_same_tuple
+dynamic_scalar_or_none
 dynamic_seen_dels
 dynamic_self_by_name
 dynamic_set_looked_for
@@ -556,6 +560,7 @@ dynamic_union_texts
 dynamic_unpack_texts
 dynamic_unreached_attribute
 dynamic_unread_table
+dynamic_vars_init_orders
 dynamic_vars_order
 dynamic_vars_order_optional
 dynamic_vars_order_quick
@@ -1401,6 +1406,7 @@ system_exit_alias
 system_exit_message
 system_exit_zero
 tables
+tables_on_freed_cells
 taken_after_arguments
 taken_source_first
 tee_again
@@ -1495,6 +1501,7 @@ visibility
 vm_dynamic_abc_derived
 vm_dynamic_abc_values
 vm_dynamic_ascii
+vm_dynamic_attributes_refused
 vm_dynamic_augmented
 vm_dynamic_bare_return
 vm_dynamic_bases_abc
@@ -1592,6 +1599,7 @@ vm_dynamic_methods_stored_fields
 vm_dynamic_methods_stored_kinds
 vm_dynamic_methods_stored_order
 vm_dynamic_methods_stored_self_computed
+vm_dynamic_methods_under_vars
 vm_dynamic_namedtuple_frozen
 vm_dynamic_nested
 vm_dynamic_nested_class_bodies
@@ -1599,6 +1607,7 @@ vm_dynamic_nested_classes
 vm_dynamic_nested_over_method
 vm_dynamic_new_method
 vm_dynamic_none_item_store
+vm_dynamic_object_delattr
 vm_dynamic_order
 vm_dynamic_oserror
 vm_dynamic_pickle_batches
