@@ -12573,31 +12573,6 @@ and static_test fs (test : A.expr) : bool option =
     | _ -> None)
   | _ -> None
 
-(* The locals that the statement [s] of dynamic code used as None cannot be (`packet.link = None`): none of them is None after it, as after an
-   assignment of a value that is not. Asked where hints are read with a None (Wider_hints), which was tested once before, where it came *)
-and used_as_no_none fs (s : A.stmt) =
-  let own a = not (String.starts_with ~prefix:"__" a) in   (* (None has `__class__` and the like) *)
-  let rec sure (e : A.expr) = match e.desc with
-    | A.Attribute (b, a) -> (match b.desc with A.Name (n, _) when own a -> [ n ] | _ -> sure b)
-    | A.Subscript (b, i) -> (match b.desc with A.Name (n, _) -> [ n ] | _ -> sure b) @ sure i
-    | A.Call (f, args, kws) -> sure f @ List.concat_map sure args @ List.concat_map (fun (k : A.keyword) -> sure k.value) kws
-    | A.BinOp (a, _, b) -> sure a @ sure b
-    | A.UnaryOp (_, a) | A.Starred a -> sure a
-    | A.Compare (a, _, b :: _) -> sure a @ sure b
-    | A.BoolOp (_, a :: _) | A.IfExp (a, _, _) -> sure a
-    | A.Tuple xs | A.List xs -> List.concat_map sure xs
-    | _ -> [] in
-  let names, bound = match s.s with
-    | A.Expr e -> (sure e, [])
-    | A.Assign (ts, v) -> (sure v @ List.concat_map sure ts, List.concat_map W.target_names ts)
-    | A.AnnAssign (t, _, Some v, _) | A.AugAssign (t, _, v) -> (sure v @ sure t, W.target_names t)
-    | _ -> ([], []) in
-  List.iter (fun n ->
-      if not (List.mem n bound) then
-        match lookup_local fs n with
-        | Some v when v.vglobal = None && not (Hashtbl.mem fs.cells n) && not (List.mem_assoc v.vid fs.narrowed) -> Option.iter (note_assigned fs v) (but_none v.vty)
-        | _ -> ()) (List.sort_uniq compare names)
-
 (* A statement, then the set of the flag of the local it assigns that a closure reads before
    it is assigned (forward_ref) *)
 and check_stmt_flagged fs (s : A.stmt) =
@@ -12605,7 +12580,6 @@ and check_stmt_flagged fs (s : A.stmt) =
   let see () = Option.iter (fun seen -> fs.seen <- Some (fs.narrowed :: seen)) fs.seen in
   see ();
   let out = check_stmt fs s in
-  if Wider_hints.any () && types_looked_for () then used_as_no_none fs s;
   see ();
   let bound = match s.s with
     | A.Assign ([ { desc = A.Name (n, _); _ } ], _) | A.AnnAssign ({ desc = A.Name (n, _); _ }, _, Some _, _) -> Some n

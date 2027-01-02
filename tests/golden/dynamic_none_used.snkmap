@@ -34,108 +34,108 @@ g 144
 g 147
 148 34 from snakehead_group_parts import group_size, rest_of
 file dynamic_none_used.cppm dynamic_none_used.py
-26 10 class P:
-64 73 def drop() -> None:
-81 96 tried(lambda: handled(pick(i)))
-89 100 tried(lambda: changed(pick(i)))
-97 103 tried(lambda: until(chain))
+26 9 class P:
+64 72 def drop() -> None:
+81 95 tried(lambda: handled(pick(i)))
+89 99 tried(lambda: changed(pick(i)))
+97 102 tried(lambda: until(chain))
 file dynamic_none_used.impl.cpp dynamic_none_used.py
-26 11 def __init__(self, n: int, next: P | None = None) -> None:
-28 12 self.n = n
-29 13 self.next = next
-33 15 def more(self) -> int:
-35 16 return self.n + 1
-39 19 def pick(i: int) -> P | None:
-56 20 return P(i) if i > 0 else None
-f 40 57 19 pick
-60 23 def handled(p: P) -> None:
-64 24 try:
-66 25 print(p.n)
-68 26 print(p.more(), p is None)
-l 65 69
-71 28 print(e, p is None)
-l 70 73
-74 29 print(p is None)
-75 30 try:
-77 31 print(p.n)
-l 76 79
-80 33 print("finally", p is None)
-l 80 81
-f 61 82 23 handled
-85 36 def swallowed(p: P) -> None:
-89 37 with suppress(AttributeError):
-91 38 print(p.n)
-l 90 93
-l 94 94
-95 39 print("after", p is None, p == None)  # noqa: E711
-f 86 96 36 swallowed
-99 42 def walked(p: P) -> int:
-103 43 total = 0
-104 44 for _ in range(4):
-105 45 if p is None:
-106 46 print("none in the loop")
-107 47 break
-109 48 total += p.n
-110 49 p = p.next
-112 50 print(p is None)
-113 51 return total
-f 100 114 42 walked
-117 54 def until(p: P) -> int:
-121 55 k = 0
-122 56 while k < 5:
-124 57 k += p.n
-126 58 print(p is None)
-127 59 p = p.next
-129 60 return k
-f 118 130 54 until
-133 63 def branched(p: P, flag: bool) -> None:
-137 64 if flag:
-139 65 print(p.n)
-142 66 print(p is None)
-143 67 q: P = pick(0)
-145 68 ok = flag and p.n > 0
-151 69 print(ok, p is None, q is None)
-f 134 152 63 branched
-154 73 def drop() -> None:
-159 75 p = pick(0)
-f 155 161 73 drop
-164 72 def changed(p: P) -> None:
-171 73 def drop() -> None:
-174 77 print(p.n)
-176 78 drop()
-177 79 print(p is None)
-f 165 178 72 changed
-181 82 def named(p: P) -> None:
-188 83 print(p.__class__.__name__)
-191 84 print(p is None)
-f 182 192 82 named
-195 87 def tried(f) -> None:
-199 88 try:
-200 89 f()
-l 200 201
-202 91 print("AttributeError", e)
-l 202 203
-f 196 204 87 tried
-206 96 tried(lambda: handled(pick(i)))
-f 207 221 96 <lambda>
-223 100 tried(lambda: changed(pick(i)))
-f 224 238 100 <lambda>
-240 103 tried(lambda: until(chain))
-f 241 248 103 <lambda>
-251 7 from contextlib import suppress
-260 94 chain = P(1, P(2, None))
-262 95 for i in (0, 3):
-267 96 tried(lambda: handled(pick(i)))
-269 97 swallowed(pick(i))
-273 98 branched(pick(i), i > 0)
-278 99 branched(pick(i), False)
-281 100 tried(lambda: changed(pick(i)))
-284 101 named(pick(i))
-290 102 print(walked(chain), walked(pick(0)))
-295 103 tried(lambda: until(chain))
-f 252 297 1 <module>
-301 7 from contextlib import suppress
-g 360
-361 7 from contextlib import suppress
-g 366
-367 7 from contextlib import suppress
+26 10 def __init__(self, n: int, next: P | None = None) -> None:
+28 11 self.n = n
+29 12 self.next = next
+33 14 def more(self) -> int:
+35 15 return self.n + 1
+39 18 def pick(i: int) -> P | None:
+56 19 return P(i) if i > 0 else None
+f 40 57 18 pick
+60 22 def handled(p: P) -> None:
+64 23 try:
+66 24 print(p.n)
+69 25 print(p.more(), p is None)
+l 65 71
+73 27 print(e, p is None)
+l 72 75
+76 28 print(p is None)
+77 29 try:
+79 30 print(p.n)
+l 78 81
+82 32 print("finally", p is None)
+l 82 83
+f 61 84 22 handled
+87 35 def swallowed(p: P) -> None:
+91 36 with suppress(AttributeError):
+93 37 print(p.n)
+l 92 95
+l 96 96
+97 38 print("after", p is None, p == None)  # noqa: E711
+f 88 98 35 swallowed
+101 41 def walked(p: P) -> int:
+105 42 total = 0
+106 43 for _ in range(4):
+107 44 if p is None:
+108 45 print("none in the loop")
+109 46 break
+111 47 total += p.n
+112 48 p = p.next
+114 49 print(p is None)
+115 50 return total
+f 102 116 41 walked
+119 53 def until(p: P) -> int:
+123 54 k = 0
+124 55 while k < 5:
+126 56 k += p.n
+128 57 print(p is None)
+130 58 p = p.next
+133 59 return k
+f 120 134 53 until
+137 62 def branched(p: P, flag: bool) -> None:
+141 63 if flag:
+143 64 print(p.n)
+146 65 print(p is None)
+147 66 q: P = pick(0)
+149 67 ok = flag and p.n > 0
+155 68 print(ok, p is None, q is None)
+f 138 156 62 branched
+158 72 def drop() -> None:
+163 74 p = pick(0)
+f 159 165 72 drop
+168 71 def changed(p: P) -> None:
+175 72 def drop() -> None:
+178 76 print(p.n)
+180 77 drop()
+181 78 print(p is None)
+f 169 182 71 changed
+185 81 def named(p: P) -> None:
+192 82 print(p.__class__.__name__)
+195 83 print(p is None)
+f 186 196 81 named
+199 86 def tried(f) -> None:
+203 87 try:
+204 88 f()
+l 204 205
+206 90 print("AttributeError", e)
+l 206 207
+f 200 208 86 tried
+210 95 tried(lambda: handled(pick(i)))
+f 211 225 95 <lambda>
+227 99 tried(lambda: changed(pick(i)))
+f 228 242 99 <lambda>
+244 102 tried(lambda: until(chain))
+f 245 252 102 <lambda>
+255 6 from contextlib import suppress
+264 93 chain = P(1, P(2, None))
+266 94 for i in (0, 3):
+271 95 tried(lambda: handled(pick(i)))
+273 96 swallowed(pick(i))
+277 97 branched(pick(i), i > 0)
+282 98 branched(pick(i), False)
+285 99 tried(lambda: changed(pick(i)))
+288 100 named(pick(i))
+294 101 print(walked(chain), walked(pick(0)))
+299 102 tried(lambda: until(chain))
+f 256 301 1 <module>
+305 6 from contextlib import suppress
+g 364
+365 6 from contextlib import suppress
+g 370
+371 6 from contextlib import suppress

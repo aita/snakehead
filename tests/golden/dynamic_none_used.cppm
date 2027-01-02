@@ -22,17 +22,17 @@ using py::Int, py::Object, py::Optional, py::fn;
 
 export namespace snk::dynamic_none_used {
 
-// L10: class P:
+// L9: class P:
 struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
     py::member<P> next{};
 
-    // L11: def __init__(self, n: int, next: P | None = None) -> None:
+    // L10: def __init__(self, n: int, next: P | None = None) -> None:
     SNK_SMALL void init_(Int n, P* next = nullptr);
 
-    // L15: def more(self) -> int:
+    // L14: def more(self) -> int:
     SNK_SMALL Int more();
 
     void trace_fields(py::Tracer& t) const;
@@ -42,25 +42,25 @@ inline P* chain{};
 inline Int i{};
 inline bool snk_h_set_i{};
 
-// L19: def pick(i: int) -> P | None:
+// L18: def pick(i: int) -> P | None:
 SNK_SMALL P* pick(Int i);
 
-// L23: def handled(p: P) -> None:
+// L22: def handled(p: P) -> None:
 void handled(P* p);
 
-// L36: def swallowed(p: P) -> None:
+// L35: def swallowed(p: P) -> None:
 void swallowed(P* p);
 
-// L42: def walked(p: P) -> int:
+// L41: def walked(p: P) -> int:
 Int walked(P* p);
 
-// L54: def until(p: P) -> int:
+// L53: def until(p: P) -> int:
 Int until(P* p);
 
-// L63: def branched(p: P, flag: bool) -> None:
+// L62: def branched(p: P, flag: bool) -> None:
 void branched(P* p, bool flag);
 
-// L73: def drop() -> None:
+// L72: def drop() -> None:
 struct drop_closure_3 {
     py::Cell<P*>* p;
     void operator()();
@@ -68,16 +68,16 @@ struct drop_closure_3 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L72: def changed(p: P) -> None:
+// L71: def changed(p: P) -> None:
 void changed(P* p_arg);
 
-// L82: def named(p: P) -> None:
+// L81: def named(p: P) -> None:
 SNK_SMALL void named(P* p);
 
-// L87: def tried(f) -> None:
+// L86: def tried(f) -> None:
 void tried(fn<Optional<Int>()> f);
 
-// L96: lambda:
+// L95: lambda:
 struct lambda_closure_0 {
     static constexpr bool made_anew = true;
     Optional<Int> operator()();
@@ -85,7 +85,7 @@ struct lambda_closure_0 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L100: lambda:
+// L99: lambda:
 struct lambda_closure_1 {
     static constexpr bool made_anew = true;
     Optional<Int> operator()();
@@ -93,7 +93,7 @@ struct lambda_closure_1 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L103: lambda:
+// L102: lambda:
 struct lambda_closure_2 {
     static constexpr bool made_anew = true;
     Optional<Int> operator()();
@@ -115,7 +115,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L7: from contextlib import suppress class P:
+// L6: from contextlib import suppress class P:
 void snk_h_start();
 
 }  // namespace snk::dynamic_none_used
