@@ -5,9 +5,10 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A limit that one thread lowers holds in another for the next call, whatever its depth was. (3000
-//         activations take more of
-// the stack than a limit of 20 allows, by far; the main thread's few do not.)
+// A limit that one thread lowers holds in another for the next call, whatever its depth was. (It is
+//         where a
+// limit of 100 ends a recursion, five times as deep as one of 20 allows, in any build: compiled
+//         code reckons both in bytes of the stack.)
 module;
 
 #include <variant>
@@ -45,10 +46,10 @@ SNK_SMALL Int leaf(Int n);
 // L17: def step(n: int) -> int:
 Int step(Int n);
 
-// L24: def wait_deep(n: int, deep: Event, told: Flag, out: list[str]) -> None:
-void wait_deep(Int n, ::snk::threading::Event* deep, Flag* told, list<str> out_);
+// L24: def wait_deep(deep: Event, told: Flag, out: list[str]) -> None:
+void wait_deep(::snk::threading::Event* deep, Flag* told, list<str> out_);
 
-// L39: def main() -> None:
+// L40: def main() -> None:
 void main();
 
 // threads_limit_lowered.py's top, which the initialisation runs.
@@ -59,8 +60,9 @@ void snk_h_top();
 void snk_h_init();
 
 // L2: """A limit that one thread lowers holds in another for the next call, whatever its depth was.
-//         (3000 activations take more of the stack than a limit of 20 allows, by far; the main
-//         thread's few do not.)""" import sys from threading import Event
+//         (It is where a limit of 100 ends a recursion, five times as deep as one of 20 allows, in
+//         any build: compiled code reckons both in bytes of the stack.)""" import sys from
+//         threading import Event
 void snk_h_start();
 
 }  // namespace snk::threads_limit_lowered

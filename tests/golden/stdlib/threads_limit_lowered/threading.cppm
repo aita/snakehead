@@ -376,42 +376,38 @@ str _newname(str target);
 
 export namespace snk::threading {
 
-// L676: def run() -> None:
-template <class A, class B, class C, class D>
+// L670: def run() -> None:
+template <class A, class B, class C>
 struct run_closure_0 {
-    fn<void(A, B, C, D)> function;
+    fn<void(A, B, C)> function;
     A a;
     B b;
     C c;
-    D d;
     void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-template <class A, class B, class C, class D> void run_closure_0<A, B, C, D>::operator()()
+template <class A, class B, class C> void run_closure_0<A, B, C>::operator()()
 {
     SNK_LIB_FRAME(void);
 
-    function(a, b, c, d);  SNK_CHECK(677);
+    function(a, b, c);  SNK_CHECK(671);
 }
 
-template <class A, class B, class C,
-        class D> void run_closure_0<A, B, C, D>::trace_fields(py::Tracer& t) const
+template <class A, class B, class C> void run_closure_0<A, B, C>::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->function);
     py::trace(t, this->a);
     py::trace(t, this->b);
     py::trace(t, this->c);
-    py::trace(t, this->d);
 }
 
-// L675: def _call4[A, B, C, D](function: Callable[[A, B, C, D], None], a: A, b: B, c: C, d: D) ->
-//         Callable[[], None]:
-template <class A, class B, class C,
-        class D> fn<void()> _call4(fn<void(A, B, C, D)> function, A a, B b, C c, D d)
+// L669: def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[],
+//         None]:
+template <class A, class B, class C> fn<void()> _call3(fn<void(A, B, C)> function, A a, B b, C c)
 {
-    fn<void()> run = run_closure_0<A, B, C, D>{function, a, b, c, d};
+    fn<void()> run = run_closure_0<A, B, C>{function, a, b, c};
     return run;
 }
 

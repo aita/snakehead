@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
-"""A limit that one thread lowers holds in another for the next call, whatever its depth was. (3000 activations take more of
-the stack than a limit of 20 allows, by far; the main thread's few do not.)"""
+"""A limit that one thread lowers holds in another for the next call, whatever its depth was. (It is where a
+limit of 100 ends a recursion, five times as deep as one of 20 allows, in any build: compiled code reckons both in bytes of the stack.)"""
 import sys
 from threading import Event, Thread
 
@@ -21,26 +21,27 @@ def step(n: int) -> int:
     return n
 
 
-def wait_deep(n: int, deep: Event, told: Flag, out: list[str]) -> None:
-    if n > 0:
-        wait_deep(n - 1, deep, told, out)
-        return
-    out.append(str(step(1)))
-    deep.set()
-    while not told.on:
-        pass
-    # (no other function of the program is called between the flag and this)
+def wait_deep(deep: Event, told: Flag, out: list[str]) -> None:
     try:
-        out.append(str(step(2)))
-    except RecursionError as e:
-        out.append(type(e).__name__)
+        wait_deep(deep, told, out)
+    except RecursionError:
+        sys.setrecursionlimit(1000)  # (room for the calls here)
+        out.append(str(step(1)))
+        deep.set()
+        while not told.on:
+            pass
+        # (no other function of the program is called between the flag and this)
+        try:
+            out.append(str(step(2)))
+        except RecursionError as e:
+            out.append(type(e).__name__)
 
 
 def main() -> None:
     deep, told = Event(), Flag()
     out: list[str] = []
-    sys.setrecursionlimit(5000)
-    t = Thread(target=wait_deep, args=(3000, deep, told, out))
+    sys.setrecursionlimit(100)
+    t = Thread(target=wait_deep, args=(deep, told, out))
     t.start()
     deep.wait()
     sys.setrecursionlimit(20)

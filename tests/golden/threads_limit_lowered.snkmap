@@ -6,11 +6,11 @@ file threading.cppm ../../stdlib/threading.py
 224 349 class Event:
 270 577 class Thread:
 330 34 def get_ident() -> int:
-380 676 def run() -> None:
-396 677 function(a, b, c, d)
-411 675 def _call4[A, B, C, D](function: Callable[[A, B, C, D], None], a: A, b: B, c: C, d: D) -> Callable[[], None]:
-414 676 def run() -> None:
-415 678 return run
+380 670 def run() -> None:
+395 671 function(a, b, c)
+408 669 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
+410 670 def run() -> None:
+411 672 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0
@@ -247,43 +247,45 @@ l 762 766
 791 401 _counter: int = 0
 796 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_limit_lowered.cppm threads_limit_lowered.py
-31 8 class Flag:
+32 8 class Flag:
 file threads_limit_lowered.impl.cpp threads_limit_lowered.py
-30 9 def __init__(self) -> None:
-32 10 self.on = False
-36 13 def leaf(n: int) -> int:
-38 14 return n + 1
-42 17 def step(n: int) -> int:
-46 19 for _ in range(2):
-50 20 n = leaf(n)
-53 21 return n
-f 43 54 17 step
-57 24 def wait_deep(n: int, deep: Event, told: Flag, out: list[str]) -> None:
-61 25 if n > 0:
-62 26 wait_deep(n - 1, deep, told, out)
-63 27 return
-67 28 out.append(str(step(1)))
-70 29 deep.set()
-71 30 while not told.on:
-74 33 try:
-76 34 out.append(str(step(2)))
-l 75 79
-80 36 out.append(type(e).__name__)
-l 80 81
-f 58 82 24 wait_deep
-85 39 def main() -> None:
-91 40 deep, told = Event(), Flag()
-94 41 out: list[str] = []
-95 42 sys.setrecursionlimit(5000)
-97 43 t = Thread(target=wait_deep, args=(3000, deep, told, out))
-102 44 t.start()
-103 45 deep.wait()
-104 46 sys.setrecursionlimit(20)
-105 47 told.on = True
-106 48 t.join()
-107 49 print(out, sys.getrecursionlimit())
-f 86 108 39 main
-111 2 """A limit that one thread lowers holds in another for the next call, whatever its depth was. (3000 activations take more of
-117 52 main()
+31 9 def __init__(self) -> None:
+33 10 self.on = False
+37 13 def leaf(n: int) -> int:
+39 14 return n + 1
+43 17 def step(n: int) -> int:
+47 19 for _ in range(2):
+51 20 n = leaf(n)
+54 21 return n
+f 44 55 17 step
+58 24 def wait_deep(deep: Event, told: Flag, out: list[str]) -> None:
+62 25 try:
+63 26 wait_deep(deep, told, out)
+l 63 64
+65 28 sys.setrecursionlimit(1000)  # (room for the calls here)
+67 29 out.append(str(step(1)))
+70 30 deep.set()
+71 31 while not told.on:
+73 34 try:
+75 35 out.append(str(step(2)))
+l 74 78
+79 37 out.append(type(e).__name__)
+l 79 80
+l 65 81
+f 59 82 24 wait_deep
+85 40 def main() -> None:
+91 41 deep, told = Event(), Flag()
+94 42 out: list[str] = []
+95 43 sys.setrecursionlimit(100)
+97 44 t = Thread(target=wait_deep, args=(deep, told, out))
+102 45 t.start()
+103 46 deep.wait()
+104 47 sys.setrecursionlimit(20)
+105 48 told.on = True
+106 49 t.join()
+107 50 print(out, sys.getrecursionlimit())
+f 86 108 40 main
+111 2 """A limit that one thread lowers holds in another for the next call, whatever its depth was. (It is where a
+117 53 main()
 f 112 118 1 <module>
-122 2 """A limit that one thread lowers holds in another for the next call, whatever its depth was. (3000 activations take more of
+122 2 """A limit that one thread lowers holds in another for the next call, whatever its depth was. (It is where a

@@ -5,9 +5,10 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A limit that one thread lowers holds in another for the next call, whatever its depth was. (3000
-//         activations take more of
-// the stack than a limit of 20 allows, by far; the main thread's few do not.)
+// A limit that one thread lowers holds in another for the next call, whatever its depth was. (It is
+//         where a
+// limit of 100 ends a recursion, five times as deep as one of 20 allows, in any build: compiled
+//         code reckons both in bytes of the stack.)
 module;
 
 #include <cstdint>
@@ -53,58 +54,57 @@ Int step(Int n)
     return n;
 }
 
-// L24: def wait_deep(n: int, deep: Event, told: Flag, out: list[str]) -> None:
-void wait_deep(Int n, ::snk::threading::Event* deep, Flag* told, list<str> out_)
+// L24: def wait_deep(deep: Event, told: Flag, out: list[str]) -> None:
+void wait_deep(::snk::threading::Event* deep, Flag* told, list<str> out_)
 {
-    SNK_DEF_RECURSIVE("wait_deep", 24, void);
+    SNK_DEF_RECURSIVE("wait_deep", 24, void);  SNK_ROOTS(deep, told, out_);
 
-    if (n > 0) {  SNK_ROOTS(n);
-        threads_limit_lowered::wait_deep(n - 1, deep, told, out_);  SNK_DROP(n); SNK_CHECK_GC(26);
-        return;
-    }
-            SNK_ROOTS(deep, told, out_);
-    // L28: out.append(str(step(1)))
-    Int step_1 = threads_limit_lowered::step(1);  SNK_CHECK(28); SNK_GC_WITH(step_1);
-    str tmp_1 = py::to_str(step_1);  SNK_CHECK(28); SNK_GC_WITH(tmp_1);
-    out_.append(tmp_1);
-    deep->set();  SNK_DROP(deep); SNK_CHECK(29);
-    while (!py::load(told->on)) {  SNK_POLL(30);
-    }
-            SNK_DROP(told);
     SNK_TRY {
-        // L34: out.append(str(step(2)))
-        Int step_2 = threads_limit_lowered::step(2);  SNK_CHECK(34);
-        str tmp_2 = py::to_str(step_2);  SNK_CHECK(34); SNK_GC_WITH(tmp_2);
-        out_.append(tmp_2);
-    } SNK_EXCEPT(RecursionError, e) {
-        out_.append(py::type_attr_name(py::type_of(e)));  SNK_GC();
+        threads_limit_lowered::wait_deep(deep, told, out_);  SNK_CHECK_GC(26);
+    } SNK_EXCEPT(RecursionError) {
+        py::sys::setrecursionlimit(1000);  SNK_CHECK_GC(28);
+        // L29: out.append(str(step(1)))
+        Int step_1 = threads_limit_lowered::step(1);  SNK_CHECK(29);
+        str tmp_1 = py::to_str(step_1);  SNK_CHECK(29); SNK_GC_WITH(tmp_1);
+        out_.append(tmp_1);
+        deep->set();  SNK_CHECK(30);
+        while (!py::load(told->on)) {  SNK_POLL(31);
+        }
+        SNK_TRY {
+            // L35: out.append(str(step(2)))
+            Int step_2 = threads_limit_lowered::step(2);  SNK_CHECK(35);
+            str tmp_2 = py::to_str(step_2);  SNK_CHECK(35); SNK_GC_WITH(tmp_2);
+            out_.append(tmp_2);
+        } SNK_EXCEPT(RecursionError, e) {
+            out_.append(py::type_attr_name(py::type_of(e)));  SNK_GC();
+        } SNK_END_TRY
     } SNK_END_TRY
 }
 
-// L39: def main() -> None:
+// L40: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 39, void);
+    SNK_DEF("main", 40, void);
     SNK_ROOTS((::snk::threading::Event*) deep, (Flag*) told, (list<str>) out_,
-            (fn<void()>) _call4_1, (::snk::threading::Thread*) t);
+            (fn<void()>) _call3_1, (::snk::threading::Thread*) t);
 
     ::snk::threading::Event* deep = py::init_rooted(py::make<::snk::threading::Event>());
             SNK_KEEP(deep);
     Flag* told = py::init(py::make<Flag>());  SNK_KEEP(told);
     list<str> out_ = list<str>::to_fill();  SNK_KEEP(out_);
-    py::sys::setrecursionlimit(5000);  SNK_CHECK_GC(42);
-    // L43: t = Thread(target=wait_deep, args=(3000, deep, told, out))
-    fn<void()> _call4_1 = ::snk::threading::_call4<Int, ::snk::threading::Event*, Flag*, list<str>>(
-            threads_limit_lowered::wait_deep, 3000, deep, told, out_);  SNK_KEEP(_call4_1);
-    ::snk::threading::Thread* t = py::init_rooted(py::make<::snk::threading::Thread>(), _call4_1,
+    py::sys::setrecursionlimit(100);  SNK_CHECK_GC(43);
+    // L44: t = Thread(target=wait_deep, args=(deep, told, out))
+    fn<void()> _call3_1 = ::snk::threading::_call3<::snk::threading::Event*, Flag*, list<str>>(
+            threads_limit_lowered::wait_deep, deep, told, out_);  SNK_KEEP(_call3_1);
+    ::snk::threading::Thread* t = py::init_rooted(py::make<::snk::threading::Thread>(), _call3_1,
             Optional<str>{py::nothing}, "wait_deep");
-            SNK_KEEP(t); SNK_DROP(_call4_1); SNK_CHECK(43);
-    t->start();  SNK_CHECK(44);
-    deep->wait(Optional<double>{py::nothing});  SNK_DROP(deep); SNK_CHECK(45);
-    py::sys::setrecursionlimit(20);  SNK_CHECK_GC(46);
+            SNK_KEEP(t); SNK_DROP(_call3_1); SNK_CHECK(44);
+    t->start();  SNK_CHECK(45);
+    deep->wait(Optional<double>{py::nothing});  SNK_DROP(deep); SNK_CHECK(46);
+    py::sys::setrecursionlimit(20);  SNK_CHECK_GC(47);
     py::store(told->on, true);  SNK_DROP(told);
-    t->join(Optional<double>{py::nothing});  SNK_DROP(t); SNK_CHECK(48);
-    py::print(out_, py::sys::getrecursionlimit());  SNK_DROP(out_); SNK_CHECK_GC(49);
+    t->join(Optional<double>{py::nothing});  SNK_DROP(t); SNK_CHECK(49);
+    py::print(out_, py::sys::getrecursionlimit());  SNK_DROP(out_); SNK_CHECK_GC(50);
 }
 
 // threads_limit_lowered.py's top, which the initialisation runs.
@@ -114,7 +114,7 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();
 
-    threads_limit_lowered::main();  SNK_CHECK(52);
+    threads_limit_lowered::main();  SNK_CHECK(53);
 }
 
 // The module's initialisation (threads_limit_lowered.py's top): it runs once, at the first import
@@ -130,8 +130,9 @@ void snk_h_init()
 }
 
 // L2: """A limit that one thread lowers holds in another for the next call, whatever its depth was.
-//         (3000 activations take more of the stack than a limit of 20 allows, by far; the main
-//         thread's few do not.)""" import sys from threading import Event
+//         (It is where a limit of 100 ends a recursion, five times as deep as one of 20 allows, in
+//         any build: compiled code reckons both in bytes of the stack.)""" import sys from
+//         threading import Event
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
