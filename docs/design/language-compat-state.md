@@ -14,29 +14,39 @@ packages of PyPI and what stops each. This note is for whoever goes on.
 | 2: the border | what typed code gets of a dynamic module is tested by its hint; a value known not to fit a hint of typed code is the warning `always-raises` and a `TypeError` | an int where a `float` is wanted and a bool where an `int` is are still converted there. The library's own `float` hints change nothing that a program prints (`tests/modules/std_numbers`). Where the last way is taken (every name an Any), `subprocess.run([...], timeout=1)` has no overload for its `list[Any]` |
 | 3: the VM and the prompt | the prompt is in python mode, its imports take its mode, `%mode`; `--open-exports` is gone, for `mode=python` in the module | the mode in an image (below, "For 0.5.1"). In 0.6: a `TypeError` that names the typed module. A module that a program loads is in python mode whatever it says, with a warning; in 0.6 one that says `mode=snakehead` is held to its hints, its code dynamic code's still |
 | 4 (0.6) | nothing | `snakehead` mode's own rules |
-| 5: the rest | the options' names; a `Final` of constants computed as the program is compiled (`Semantic.Final_values`) | one list on both sides inside one program (B6; below, "For 0.5.1"). Hints as guesses for speed are left out: inference finds nearly all of what they say |
+| 5: the rest | the options' names; a `Final` of constants computed as the program is compiled (`Semantic.Final_values`) | lists between the modes (B6; below, "For 0.5.1"). Hints as guesses for speed are left out: inference finds nearly all of what they say |
 
 SPEC.md 3.2 has the two modes as decided, and what of them is built.
 
 ## For 0.5.1
 
 Stages 0 to 3 and 5 are in `claude/05-next` since 5492c0133a, with fixes up to 96bb42e245. Two things are left, both for 0.5.1. The plan is
-`docs/design/language-modes-plan.md` of `claude/05-language-modes`: section 2, and B6 in section 1.
+`docs/design/language-modes-plan.md` of `claude/05-language-modes`: section 2.
 
 **The mode in an image.** An image does not say which mode each of its modules is in. The plan wants it there by name and not as a bool, as in the cache's keys and in the HIR's JSON.
 It is a new version of the image, whose number (38) is in four files that change together: `write_image` of `compiler/ocaml/src/vm/vmgen.ml`, `runtime/vm/vm.hpp`,
 `compiler/python/vm/image.py`, and `backend/snkpy/image.py` (its first lines and `VERSION`). The checker knows a module's mode by `Types.dialects`. `tests/selfhost_test.py` compares the
 images of the compiler and of its port in Python. Nothing of it is written yet. What waited for it: one list on both sides of a loaded module, which is in (002816d717, 45e83f1694).
 
-**B6, one list inside one program.** A `list[Any]` of dynamic code that goes to a `list[int]` of typed code is copied where typed code keeps it. A later change of either is a `TypeError`
-and never a silent difference; CPython has one list. `tests/modules/dynkept` (`dynkept.py`, and `handed.py` for what typed code hands on) shows all such changes, and its
-comments say what each does now. To start from:
+**B6, lists between the modes** (decided on 2027-01-02, for 0.5.1 or later; 0.5 stays as it is). The whole of it is in section 2.1 of the plan, the rules in section 8 of
+`docs/design/types-and-options.md` there. A list goes by the type that it has as the program runs, and its items are not looked at:
 
-- what was done for the lists of a loaded module: de9342971c (the VM's lists hold their items, `LGETV` and `LSETV` of an `Any`), `runtime/vm/dynamic.inc`, `runtime/src/dynamic.cpp`,
-  `runtime/include/snakehead/dynamic.hpp`, `compiler/ocaml/src/semantic/dropped_hints.ml` ("the lists of a program that loads modules"), `tests/loading/shares_app.py`;
-- where a value goes between the two kinds of code: `Semantic.Border`, `compiler/ocaml/src/lower/dyn_conv.ml`.
+- a `list[int]` is the same list on both sides. One of typed code stays a `list[int]` in python mode and refuses a str;
+- any other list, a `list[Any]` of ints alone too, is a `TypeError` where it is given to a `list[int]` of typed code. Typed code that takes such lists says `list[Any]` or `Any`;
+- a list that python mode makes is a `list[int]` as far as that can be known, by its hint or by what the flow of types proves, a passing one too. Where another value may go in it is a
+  `list[Any]`, and what python mode's own code does stays CPython's (this sentence, and that the border copies no list, are how the decision is read, not its words).
 
-The plan calls it the riskiest part (1,200 to 2,500 lines), as it changes how lists are held. The speed of `snakehead` mode must stay as it is.
+Now such a list is copied. A call that gives the list back changed writes it back at its end (`Semantic.Given`), and where typed code keeps the list, a later change of either is a `TypeError`.
+Between the program's own modules both go. So programs that run now will stop: a `list[Any]` of ints that typed code only reads, or changes and gives back, and a `list[int]` that goes to a
+`list[float]`. What `tests/modules/dynkept` (`dynkept.py`, `handed.py`) expects changes with it. Found by running small programs on the VM (89c866cfd4): a generator given to a parameter
+`Iterable[int]` is a `TypeError`, where CPython runs it, and a `list[Any]` of lists given to a `list[list[int]]` is an error of the compiler.
+
+Asked and not decided: whether the standard library's own parameters stay as they are, and whether dicts and sets do (they are not copied now). The plan proposes yes to both: otherwise
+`statistics.correlation([1, 2, 3], [2, 4, 7])`, whose parameters are `list[float]`, is a `TypeError`.
+
+To start from: `Semantic.Given`, `Semantic.Border` and `compiler/ocaml/src/lower/dyn_conv.ml` for where a value goes between the two kinds of code; `Dropped_hints` for the hints of lists that
+python mode left out; de9342971c and `tests/loading/shares_app.py` for the lists of a loaded module. The plan's 1,200 to 2,500 lines were for holding lists in another way: to be estimated
+anew. The speed of `snakehead` mode must stay as it is.
 
 Left for 0.6, as decided: stage 4, and the other half of B2. Known and left: `tests/import_types_test.py` with all its uses finds 3 programs whose types an import changes, as before the modes (what CI asks of it
 finds none).
@@ -63,7 +73,7 @@ the others at most 1.4 times, most the same. Not measured: the public benchmarks
 
 1. Typed test programs run with `--mode=python` that print something else than CPython: `genexp_stop_consumer` (a `StopIteration` from `__bool__` in `any()`),
    `yield_from_iterators` (`iter(d.keys())` held as a value is a generator) and `numeric_bound` (`i32(n)` given to a function without hints no longer wraps).
-2. A list that dynamic code made with a hint and that typed code keeps is no longer one list (`tests/modules/dynkept`), until B6.
+2. A list that dynamic code made with a hint and that typed code keeps is no longer one list (`tests/modules/dynkept`), until B6 (above), which makes it a `TypeError` where it is given unless it is a `list[int]`.
 3. A function of dynamic code with many calls in `try` needs more than the VM's 256 registers sooner than with its hints read, and is refused
    (`e` and the names that the compiler makes for a call's arguments take one each, for the whole function): names of parts that never
    run together could share one.
