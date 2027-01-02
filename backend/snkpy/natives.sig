@@ -57,7 +57,7 @@ attr.get                   ..>?
 b.add                      BBi>B
 b.append                   ..>n
 b.clear                    ..>n
-b.cmp                      ..>i
+b.cmp                      BB>i
 b.contains                 BBi>b      reads(bytes)
 b.contains_i               Bii>b      reads(bytes) raises
 b.copy                     ..>A
@@ -76,7 +76,7 @@ b.extend                   ..>n
 b.extend_ints              ..>n
 b.find                     ..>i
 b.find_i                   ..>i
-b.get                      Bii>i      reads(bytes) raises
+b.get                      Bi?i>i     reads(bytes) raises
 b.hex                      Bi>s
 b.iadd                     ..>=
 b.imul                     ..>=
@@ -84,7 +84,7 @@ b.index                    ..>i
 b.index_i                  ..>i
 b.insert                   ..>n
 b.join                     ..>B
-b.len                      Bi>i       reads(bytes)
+b.len                      B?i>i      reads(bytes)
 b.lower                    Bi>B
 b.lstrip                   ..>B
 b.mul                      Bii>B
