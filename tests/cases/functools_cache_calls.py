@@ -70,7 +70,7 @@ def fail(n: int) -> int:
 main()
 try:
     deep.cache_clear()
-    deep(5000)
+    deep(1_000_000)   # (an optimised build takes some 100000 calls)
 except RecursionError as e:
     print("RecursionError", e)
 fail(2)

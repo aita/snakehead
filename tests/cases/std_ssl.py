@@ -125,7 +125,7 @@ def show(f, *args, **kwargs):
 def contexts():
     c = ssl.create_default_context()
     print(repr(c.verify_mode), c.check_hostname, repr(c.protocol), repr(c.minimum_version), repr(c.maximum_version))
-    print(c.verify_flags == ssl.VERIFY_X509_STRICT | ssl.VERIFY_X509_PARTIAL_CHAIN | ssl.VERIFY_X509_TRUSTED_FIRST, c.options & ssl.OP_NO_SSLv3 != 0, hex(c.options))
+    print(c.verify_flags == ssl.VERIFY_X509_STRICT | ssl.VERIFY_X509_PARTIAL_CHAIN | ssl.VERIFY_X509_TRUSTED_FIRST, c.options & ssl.OP_NO_SSLv3 != 0, hex(c.options & ~0x10))   # (0x10, a padding: of SSL_OP_ALL until OpenSSL 4.1)
     show(setattr, c, "verify_mode", ssl.CERT_NONE)
     c.check_hostname = False
     c.verify_mode = ssl.CERT_NONE

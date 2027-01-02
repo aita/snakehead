@@ -718,7 +718,7 @@ void snk_h_top()
     functools_cache_calls::main();  SNK_CHECK(70);
     SNK_TRY {
         functools_cache_calls::snk_h_clear_deep();
-        functools_cache_calls::snk_h_cached_deep(2, 5000);  SNK_CHECK(73);
+        functools_cache_calls::snk_h_cached_deep(2, 1000000);  SNK_CHECK(73);
     } SNK_EXCEPT(RecursionError, e) {
         py::print("RecursionError", py::text_of_exception(e));  SNK_CHECK_GC(75);
     } SNK_END_TRY
