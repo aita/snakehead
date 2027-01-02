@@ -586,6 +586,8 @@ let module_ ~file ~twins:(wanted : bool) ~(own : string -> bool) ~(standard : st
     | A.ImportFrom (from, names, level) when not (own (absolute s from level)) ->
       let from = absolute s from level in
       outside s.sloc from;
+      (* (from http import client: a package's module) *)
+      List.iter (fun (a : A.alias) -> outside a.alias_loc (from ^ "." ^ a.aname)) names;
       if List.exists (fun (a : A.alias) -> a.aname = "*") names then begin
         used := true;
         let one n = { s with A.s = A.If (call star_has [ text from at; text n at ] at, [ assign n (call import_from [ text from at; text n at ] at) ], []) } in

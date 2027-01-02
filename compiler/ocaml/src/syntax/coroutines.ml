@@ -10,7 +10,7 @@
    nothing sees the coroutine that CPython makes there, which costs three objects a call.
 
    stdlib/_dyn_coroutines.py has the two. Taken where the module calls something's send(): in other modules an `async def` is what a host runs
-   (docs/concurrency.md).
+   (docs/concurrency.md); but in each that a program loads while it runs ([loaded]), which has no host: who imports it may send.
 
    An async generator is a generator too, whose own values are told from what an await in it passes on:
 
@@ -239,8 +239,8 @@ and stmt ~path ~cls (s : A.stmt) : A.stmt list =
   | A.ClassDef c -> [ { s with s = A.ClassDef { c with cbody = block ~path:(path ^ c.cname ^ ".") ~cls:(Some c.cname) c.cbody } } ]
   | _ -> [ W.map_blocks (block ~path ~cls) s ]
 
-let module_ (m : A.module_) : A.module_ =
-  if not (List.exists is_async m.body && sends m) then (refuse_marked m; m)
+let module_ ?(loaded = false) (m : A.module_) : A.module_ =
+  if not (List.exists is_async m.body && (loaded || sends m)) then (refuse_marked m; m)
   else begin
     let known = known m in
     let starred (e : A.expr) = match e.desc with A.Starred _ -> true | _ -> false in

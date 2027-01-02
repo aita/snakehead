@@ -1075,6 +1075,7 @@ struct Func {
     std::string_view file;
     bool varied = false;      // the first of the defs that a parameter of Iterable or Sequence makes (dynamic.inc, variant_for)
     bool typed_of = false;    // what typed code has for a function of dynamic code: that one is what it captured (dynamic.inc, typed_function)
+    bool builtin = false;     // what a built-in is as a value: of stdlib/_dyn_builtins.py, whose functions in a loaded module's image are NAME:_dyn_builtins.f
     bool uncounted = false;   // made by the compiler (its name starts with $): no level of the recursion limit
     std::uint16_t nparams = 0, nregs = 0;
     // its parameters' and its result's types in the image's table, plus 1 (0: none that dynamic
@@ -6432,7 +6433,7 @@ std::string fn_text(Object* o)
     auto* f = static_cast<FnObj*>(o);
     if (f->self_ != nullptr)   // as CPython shows it: the object's repr
         return "<bound method " + std::string(f->fn->qualname) + " of " + any_text(wp(f->self_), false) + ">";
-    if (f->fn->name.starts_with("_dyn_builtins."))   // (stdlib/_dyn_builtins.py)
+    if (f->fn->builtin)
         return "<built-in function " + std::string(f->fn->qualname) + ">";
     while (f->wraps != nullptr && f->wraps->type == &fn_class_gctype())
         f = static_cast<FnObj*>(f->wraps);
@@ -6933,6 +6934,8 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
         f->name = r.ztext();
         f->shown = r.ztext();
         f->typed_of = f->name.find("._snk_call@") != std::string_view::npos;
+        const std::size_t colon = f->name.find(':');
+        f->builtin = f->name.substr(colon == std::string_view::npos ? 0 : colon + 1).starts_with("_dyn_builtins.");
         f->uncounted = f->shown.starts_with("$cached_") || f->shown.starts_with("$value_") || f->shown.starts_with("$called_") || f->typed_of;
         f->qualname = r.ztext();
         // (a standard module's function as a value, called through one the compiler made: its own name)

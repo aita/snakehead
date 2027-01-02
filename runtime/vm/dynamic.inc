@@ -1380,7 +1380,7 @@ std::int64_t py_hash(Word w, const char* as)
     std::int64_t h;
     const char* bad = nullptr;
     if (!hash_of(w, &h, &bad))
-        return throw_text<TypeError>(as == nullptr ? std::string("unhashable type: '") + bad + "'" : std::string("cannot use '") + any_tp_name(w) + "' as a " + as + " (unhashable type: '" + bad + "')"), 0;
+        return throw_text<TypeError>(as == nullptr ? std::string("unhashable type: '") + bad + "'" : std::string("cannot use '") + snakehead::dyn::full_name(to_any(w)) + "' as a " + as + " (unhashable type: '" + bad + "')"), 0;
     return h;
 }
 
@@ -4885,7 +4885,7 @@ bool binds(Word x)
     if (any_kind(x) != A_OBJ || x.p == nullptr || x.p->type != &fn_class_gctype())
         return false;
     const auto* f = static_cast<const FnObj*>(x.p);
-    return f->self_ == nullptr && !f->fn->name.starts_with("_dyn_builtins.");
+    return f->self_ == nullptr && !f->fn->builtin;
 }
 // what o.name gives of its class's attribute x
 Word of_class(Word o, Word x)
@@ -5105,7 +5105,7 @@ const Descriptor* function_type(Word w)
         return nullptr;
     if (is_bound_method(w.p))
         return snakehead::dyn::builtin_type("method");
-    if (w.p->type == &fn_class_gctype() && static_cast<const FnObj*>(w.p)->fn->name.starts_with("_dyn_builtins."))
+    if (w.p->type == &fn_class_gctype() && static_cast<const FnObj*>(w.p)->fn->builtin)
         return snakehead::dyn::builtin_type("builtin_function_or_method");
     if (!is_native_bound(w))
         return nullptr;

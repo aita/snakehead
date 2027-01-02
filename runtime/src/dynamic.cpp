@@ -253,6 +253,16 @@ std::string tp_name(const Any& a)
     return std::string(name);
 }
 
+// ... where CPython writes the class's whole name (its %T): with its module, but of builtins and the program's own first one
+std::string full_name(const Any& a)
+{
+    const Descriptor* const d = a.object() == nullptr || a.kind() == Kind::Type ? nullptr : a.type();
+    if (d == nullptr || d->module == nullptr || std::strcmp(d->module, "builtins") == 0)
+        return tp_name(a);
+    const std::string name(type_qual_name(d));
+    return std::strcmp(d->module, "__main__") == 0 ? name : std::string(d->module) + "." + name;
+}
+
 bool known(const Any& a)
 {
     const Kind k = a.kind();
@@ -3438,7 +3448,7 @@ std::int64_t py_hash(const Any& a, const char* as)
     std::int64_t h;
     const char* bad = nullptr;
     if (!hash_of(a, &h, &bad))
-        return type_error(as == nullptr ? std::string("unhashable type: '") + bad + "'" : std::string("cannot use '") + tp_name(a) + "' as a " + as + " (unhashable type: '" + bad + "')"), 0;
+        return type_error(as == nullptr ? std::string("unhashable type: '") + bad + "'" : std::string("cannot use '") + full_name(a) + "' as a " + as + " (unhashable type: '" + bad + "')"), 0;
     return h;
 }
 

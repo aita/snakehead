@@ -54,6 +54,7 @@ enum class Op : std::uint8_t {
 const char* op_symbol(Op op);
 // type(a).__name__
 const char* type_name(const Any& a);
+std::string full_name(const Any& a);
 std::string tp_name(const Any& a);   // (with its module where CPython has it: datetime.date)
 // CPython's words for `del o[key]` of an object of this type that has no items to delete: a sequence is asked by an
 // int key, as a place in it, and any other object by its key
