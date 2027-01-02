@@ -10,7 +10,7 @@ dynamic_reach_operations.py:52: k: Keep
 ../../stdlib/_dyn_attributes.py: 3 names without hints: 3 are Any (parameters 3 of 3), 0 hold Any items
 ../../stdlib/_dyn_collections.py: 64 names without hints: 64 are Any (parameters 27 of 27, results 20 of 20, locals 13 of 13, fields 3 of 3, module variables 1 of 1), 0 hold Any items
 ../../stdlib/_dyn_vars.py: 63 names without hints: 63 are Any (parameters 24 of 24, results 19 of 19, locals 18 of 18, fields 1 of 1, module variables 1 of 1), 0 hold Any items
-../../stdlib/_dyn_classes.py: 84 names without hints: 84 are Any (parameters 32 of 32, results 14 of 14, locals 25 of 25, fields 10 of 10, module variables 3 of 3), 0 hold Any items
+../../stdlib/_dyn_classes.py: 92 names without hints: 92 are Any (parameters 33 of 33, results 15 of 15, locals 30 of 30, fields 10 of 10, module variables 4 of 4), 0 hold Any items
 ../../stdlib/_dyn_builtins.py: 7 names without hints: 7 are Any (parameters 5 of 5, results 1 of 1, locals 1 of 1), 0 hold Any items
 dynamic_reach_operations.py: 20 names without hints: 3 are Any (parameters 0 of 5, results 0 of 3, locals 1 of 5, fields 2 of 4, module variables 0 of 3), 1 hold Any items
 dynamic_reach_operations.py:41: setattr() computes a name: it reaches any attribute of Hit

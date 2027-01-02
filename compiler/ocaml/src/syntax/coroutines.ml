@@ -51,7 +51,7 @@ let refuse_marked (m : A.module_) =
                              Diag.error e.loc "`async for` and `async with` are not supported yet but in dynamic code that drives its coroutines itself, with send()"); e in
   List.iter (fun s -> ignore (Ctxmgr.map_stmt note s)) m.body
 
-let item = "_dyn_item" and async_generator = "_dyn_async_generator" and aiter = "_dyn_aiter" and aenter = "_dyn_aenter" and aexit = "_dyn_aexit"
+let item = "_dyn_item" and async_generator = "_dyn_async_generator" and aiter = "_dyn_aiter" and anext = "_dyn_anext" and aenter = "_dyn_aenter" and aexit = "_dyn_aexit"
 
 (* Whether an expression awaits, in no function inside it *)
 let rec awaits (e : A.expr) = match e.desc with
@@ -113,7 +113,7 @@ and plain_stmt (s : A.stmt) : A.stmt list =
     | A.For (t, it, body, o) when unmarked it <> None ->
       let source = expr (Option.get (unmarked it)) in
       let i = fresh "iter" and go = fresh "go" and v = fresh "value" in
-      let next = await (mk (A.Call (mk (A.Attribute (name i, "__anext__")), [], []))) in
+      let next = await (call anext [ name i ]) in
       [ assign i (call aiter [ source ]); assign go (bool true);
         st (A.While (name go,
                      [ st (A.Try ([ assign v next ], [ { A.htype = Some (name "StopAsyncIteration"); hname = None; hbody = [ assign go (bool false) ]; hloc = s.sloc } ], [], []));
@@ -248,13 +248,15 @@ let module_ (m : A.module_) : A.module_ =
       | A.Await ({ desc = A.Call (({ desc = A.Name f; _ } as callee), args, []); _ } as call)
         when Hashtbl.find_opt known f = Some (List.length args) && not (List.exists starred args) ->
         { e with desc = A.YieldFrom { call with desc = A.Call ({ callee with desc = A.Name (hidden None f) }, args, []) } }
+      (* (what a loop's next value is waited for with: made to go over already) *)
+      | A.Await ({ desc = A.Call ({ desc = A.Name n; _ }, _, _); _ } as x) when n = anext -> { e with desc = A.YieldFrom x }
       | A.Await x -> { e with desc = A.YieldFrom (A.mk (A.Call (A.mk (A.Name awaited) x.loc, [ x ], [])) x.loc) }
       | _ -> e in
     let body = List.map (Ctxmgr.map_stmt await) (block ~path:"" ~cls:None m.body) in
     let loc = { A.no_loc with line = 0 } in
     let alias aname asname = { A.aname; asname = Some asname; alias_loc = loc } in
     let import = { A.s = A.ImportFrom (Some "_dyn_coroutines", [ alias "coroutine" made; alias "awaited" awaited; alias "Item" item; alias "async_generator" async_generator;
-                                                                       alias "aiter_of" aiter; alias "aenter" aenter; alias "aexit" aexit ]
+                                                                       alias "aiter_of" aiter; alias "anext_of" anext; alias "aenter" aenter; alias "aexit" aexit ]
                                                                     @ List.filter_map (fun n -> if Implicit_import.reads n m.body && not (Implicit_import.binds n m.body) then Some (alias n n) else None) [ "aiter"; "anext" ], 0); sloc = loc } in
     let rec put = function
       | ({ A.s = A.Expr { desc = A.Constant (A.Str _); _ } | A.ImportFrom (Some "__future__", _, _); _ } as s) :: rest -> s :: put rest

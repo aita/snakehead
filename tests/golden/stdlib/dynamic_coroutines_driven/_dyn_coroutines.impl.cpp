@@ -480,9 +480,9 @@ void snk_h_top()
     _dyn_coroutines::snk_u_Zudyncls_ItemZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::box(std::tuple<Any>{py::box(str("value"))}));
 
-    // L275: _none = object()
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(275);
-    _dyn_coroutines::_none = py::stored_global<Any>(tmp_1);  SNK_CHECK(275);
+    // L286: _none = object()
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(286);
+    _dyn_coroutines::_none = py::stored_global<Any>(tmp_1);  SNK_CHECK(286);
 
     _dyn_coroutines::snk_u_Zudyndef_anextZd_default =
             py::stored_global<Any>(_dyn_coroutines::_none);

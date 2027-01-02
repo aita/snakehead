@@ -252,7 +252,7 @@ let defined md op i t ~alone others_each =
     | "seq_index" | "index_of" | "slice_bound" | "range" | "chr" | "hex" | "bin" | "oct" -> by [ "int"; "bool" ] [ "__index__" ]
     | "ord" -> by [ "str"; "bytes" ] []
     | "dict" -> by [ "dict"; "list"; "tuple" ] [ "keys" ]
-    | _ when String.starts_with ~prefix:"dict*" name || String.starts_with ~prefix:"kwargs*" name -> by [ "dict" ] [ "keys" ]
+    | _ when String.starts_with ~prefix:"dict*" name || String.starts_with ~prefix:"kwargs*" name || String.starts_with ~prefix:"kwargsof" name -> by [ "dict" ] [ "keys" ]
     | _ when String.contains name '*' -> by iterable [ "__iter__"; "keys" ]
     | _ -> true)
   | _ -> match binary head with

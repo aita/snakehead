@@ -185,6 +185,21 @@ let by_function (m : A.module_) : A.module_ =
     | _ -> e in
   { A.body = List.map (Ctxmgr.map_stmt expr) m.body }
 
+(* str(object=x, encoding=e) is str(x, encoding=e), and str(encoding=e), of nothing, the text of b"" *)
+let named_str (m : A.module_) : A.module_ =
+  if Implicit_import.binds "str" m.body then m
+  else
+    let quiet (k : A.keyword) = match k.value.desc with A.Constant _ | A.Name _ -> true | _ -> false in
+    let is n (k : A.keyword) = k.arg = Some n in
+    let expr (e : A.expr) = match e.desc with
+      | A.Call (({ desc = A.Name "str"; _ } as f), [], ((_ :: _) as kws)) when List.for_all (fun k -> List.exists (fun n -> is n k) [ "object"; "encoding"; "errors" ]) kws -> (
+        match List.partition (is "object") kws with
+        | [ x ], rest when is "object" (List.hd kws) || List.for_all quiet kws -> { e with desc = A.Call (f, [ x.value ], rest) }
+        | [], _ -> { e with desc = A.Call (f, [ A.mk (A.Constant (A.Bytes "")) e.loc ], kws) }
+        | _ -> e)
+      | _ -> e in
+    { A.body = List.map (Ctxmgr.map_stmt expr) m.body }
+
 (* ascii(x) and f"{x!a}" *)
 let ascii (m : A.module_) : A.module_ =
   let used = ref false in
@@ -203,7 +218,7 @@ let ascii (m : A.module_) : A.module_ =
   if !used then { A.body = Implicit_import.add ~m:"_dyn_ascii" ~as_:name "ascii" body } else m
 
 let module_ (m : A.module_) : A.module_ =
-  let m = ascii m in
+  let m = named_str (ascii m) in
   let m = by_function { A.body = List.map plain_targets m.body } in
   let m = { A.body = List.concat_map (fun (s : A.stmt) -> match s.s with
       | A.ClassDef c -> let before, cbody = decorated_static c in before @ [ { s with s = A.ClassDef { c with cbody } } ]

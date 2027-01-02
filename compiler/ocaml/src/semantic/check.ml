@@ -5243,11 +5243,13 @@ and dyn_items fs name loc (elts : A.expr list) =
 
 (* The built-in [name] of items, each whether it is spread, its expressions and their check. One
    that is spread is read before a later item runs code, which may change it: the items up to it
-   are then a container of their own (of the built-in [part]), spread in their place *)
-and dyn_spread name part loc (items : (bool * A.expr list * (unit -> expr list)) list) =
+   are then a container of their own (of the built-in [part]), spread in their place. [of_]: what is called, by a name that is read again
+   for the text of an error, and its method *)
+and dyn_spread ?of_ name part loc (items : (bool * A.expr list * (unit -> expr list)) list) =
   let made name items =
-    dyn (Printf.sprintf "builtin:%s*%s" name (String.concat "" (List.map (fun (s, _) -> if s then "1" else "0") items)))
-      TAny loc (List.concat_map snd items) in
+    let callee, attr = match of_ with Some (f, attr) when List.length items > 1 -> ([ f ], "of" ^ attr) | _ -> ([], "") in
+    dyn (Printf.sprintf "builtin:%s%s*%s" name attr (String.concat "" (List.map (fun (s, _) -> if s then "1" else "0") items)))
+      TAny loc (callee @ List.concat_map snd items) in
   let runs (_, es, _) = List.exists (fun (e : A.expr) -> match e.desc with A.Name _ | A.Constant _ -> false | _ -> true) es in
   let rec go before = function
     | [] -> made name (List.rev before)
@@ -5259,9 +5261,9 @@ and dyn_spread name part loc (items : (bool * A.expr list * (unit -> expr list))
 (* A dict display with `**d` among its items, or a call's keyword arguments ([name] "kwargs",
    where a name given twice is CPython's TypeError): an item is a key and a value (0) or a
    mapping (1) *)
-and dyn_dict_items fs name loc (items : (A.expr option * A.expr) list) =
+and dyn_dict_items ?of_ fs name loc (items : (A.expr option * A.expr) list) =
   let any e = as_bound (check_expr fs ~expected:TAny e) in
-  dyn_spread name name loc (List.map (fun (k, v) ->
+  dyn_spread ?of_ name name loc (List.map (fun (k, v) ->
       let es = Option.to_list k @ [ v ] in
       (k = None, es, fun () -> List.map any es)) items)
 
@@ -5272,7 +5274,12 @@ and dyn_spread_call fs loc (f : A.expr) (args : A.expr list) (kws : A.keyword li
     (* (f( *xs, k=v): xs as it is, whose items the call takes once the keywords' values are computed) *)
     | [ { desc = A.Starred x; _ } ] when kws <> [] && (check_any fs x).ty = TAny -> as_bound (check_any fs x)
     | _ -> dyn_items fs (match args with [ { desc = A.Starred _; _ } ] -> "args" | _ -> "list") loc args in
-  let named () = dyn_dict_items fs "kwargs" loc (List.map (fun (k : A.keyword) ->
+  let rec read_again (c : expr) = match c.e with Local _ | FuncRef _ -> true | Call (Builtin { bk = AnyBox; _ }, [ x ], _) -> read_again x | _ -> false in
+  let named ?of_ () =
+    let of_ = match of_ with
+      (* (a function says its module where the program gives one another) *)
+      | Some (c, attr) when Dynamic.is_stored "__module__" && read_again c && List.exists (fun (k : A.keyword) -> k.arg = None) kws -> Some (to_any loc c, attr) | _ -> None in
+    dyn_dict_items ?of_ fs "kwargs" loc (List.map (fun (k : A.keyword) ->
       (Option.map (fun n -> A.mk (A.Constant (A.Str n)) k.kloc) k.arg, k.value)) kws) in
   match f.desc with
   | A.Name (n, _) when builtin_name fs n -> (
@@ -5287,11 +5294,11 @@ and dyn_spread_call fs loc (f : A.expr) (args : A.expr list) (kws : A.keyword li
     let b = as_bound (check_any fs base) in
     let b = having_method loc b attr args kws in
     let p = pos () in
-    dyn ("callmethod:" ^ attr ^ "/*") TAny loc [ b; p; named () ]
+    dyn ("callmethod:" ^ attr ^ "/*") TAny loc [ b; p; named ~of_:(b, ":" ^ attr) () ]
   | _ ->
     let c = as_bound (check_any fs f) in
     let p = pos () in
-    dyn "call:/*" TAny loc [ c; p; named () ]
+    dyn "call:/*" TAny loc [ c; p; named ~of_:(c, "") () ]
 
 and simple_args fs loc name (args : A.expr list) (kws : A.keyword list) k =
   if kws <> [] then error loc "%s takes no keyword arguments" name;
@@ -17429,6 +17436,8 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
                                 | Some fld ->
                                   let x = unwiden (check_expr fs value) in
                                   not (Implicit.mentions_placeholder fld.fty || Implicit.mentions_placeholder x.ty)
+                                  (* (an Any given to a field with a hint is looked at where it is stored, as anywhere else) *)
+                                  && not (x.ty = TAny && dynamic_now () && hinted_field (Option.get fs.self_cls) fld)
                                   && fld.fty <> TAny && not (assignable ~target:fld.fty x.ty)
                                   && not (member_of_union ~target:fld.fty x.ty)
                                   && not (equal_ty (callable_wanted fs ~expected:fld.fty x).ty fld.fty)

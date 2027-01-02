@@ -2157,7 +2157,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/dynamic_bare_hints_inferred.py::double": DYNAMIC_MODULE,
     "tests/cases/dynamic_bare_hints_inferred.py::count": DYNAMIC_MODULE,
     "tests/cases/dynamic_bare_hints_inferred.py::count:d": DYNAMIC_MODULE,
-    "tests/cases/dynamic_bare_hints_inferred.py": DYNAMIC_MODULE,
     "tests/cases/dynamic_bool_in_union.py::after": DYNAMIC_MODULE,
     "tests/cases/dynamic_bool_in_union.py::kind": DYNAMIC_MODULE,
     "tests/cases/dynamic_coroutines_driven.py::fibonacci": DYNAMIC_MODULE,
