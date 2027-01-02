@@ -17175,9 +17175,11 @@ and dyn_genexp fs loc (x : A.expr) (gens : A.comprehension list) =
   let arg n = { A.name = n; annotation = Some any; aloc = loc } in
   let reader = S.mk (S.Subscript (S.mk (S.Name "Callable") loc, S.mk (S.Tuple [ S.mk (S.List []) loc; any ]) loc)) loc in
   let param n = if List.mem n shared then { (arg (read n)) with annotation = Some reader } else arg (held n) in
-  let given n =
+  (* (a function's place tells it from the others: each has one of its own, past the line's columns and below the next copy's) *)
+  let given i n =
     if List.mem n shared then
-      A.mk (A.Lambda ({ A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] }, name n)) loc
+      A.mk (A.Lambda ({ A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] }, name n))
+        { loc with col = loc.col + ((i mod 98) + 1) * (Syntax.Ast.copy_columns / 100) }
     else name n in
   let fname = Printf.sprintf "_genexpr_%d_%d" loc.line loc.col in
   Syntax.Ctxmgr.name_source fname loc.line "<genexpr>";
@@ -17187,7 +17189,7 @@ and dyn_genexp fs loc (x : A.expr) (gens : A.comprehension list) =
             body = nest rest; decorators = []; returns = Some (S.mk (S.Subscript (S.mk (S.Name "Iterator") loc, any)) loc); type_params = []; is_async = false } in
   let made = check_stmt fs { A.s = A.FunctionDef f; sloc = loc } in
   let first = A.mk (A.Call (name "iter", [ (List.hd gens).iter ], [])) loc in
-  let call = to_any loc (check_expr fs (A.mk (A.Call (name fname, first :: List.map given captured, [])) loc)) in
+  let call = to_any loc (check_expr fs (A.mk (A.Call (name fname, first :: List.mapi given captured, [])) loc)) in
   let res = new_var Hidden.genexpr TAny in
   res.cname_ <- Names.cpp (Printf.sprintf "genexpr_%d_%d" loc.line loc.col);
   let last = mk_stmt (Assign (res, call)) loc in
