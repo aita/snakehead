@@ -202,7 +202,12 @@ let rec load mname : modinfo =
              let k = exn_ctor c.ext_name.txt args in
              Hashtbl.replace m.exns c.ext_name.txt ({ k with cls = fresh k.cls }, args)
            | _ -> ())
-        | Tstr_include { incl_mod; _ } ->
+        | Tstr_include { incl_mod; incl_type; _ } ->
+          (* (the other names of modules that come with it, module A = Ast, have idents of their own here, which the types
+             of this module's values are written with) *)
+          List.iter (function
+              | T.Sig_module (id, _, { md_type = Mty_alias p; _ }, _, _) -> Hashtbl.replace m.aliases (Ident.unique_name id) p
+              | _ -> ()) incl_type;
           (match inside incl_mod with `Items l -> types prefix l | _ -> ())
         | Tstr_module { mb_id = Some id; mb_expr; _ } ->
           (match inside mb_expr with

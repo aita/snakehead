@@ -26,4 +26,8 @@ in the plan. A name of the plan that is gone is an error too.
 A `let rec ... and ...` becomes as many definitions as its calls make: each comes after what it uses, and only those that
 call one another stay together. `uses.ml` reads that from the `.cmt`.
 
+After it, run `python tools/self_host.py --check`, not only `--translate`. A type that OCaml infers of a whole module may come out
+narrower of its parts (a polymorphic variant's tags, each written in another file), which OCaml takes and Snakehead refuses in the
+translated compiler: write the type at the parameter.
+
 These files go once no branch is left that has the module whole.

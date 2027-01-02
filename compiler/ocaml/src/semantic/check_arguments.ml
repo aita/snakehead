@@ -70,7 +70,7 @@ let spread_literals (args : A.expr list) =
    local, whose length is known. [held]: a parameter that takes what an object of a standard generic class holds
    (deque.append's), and whether a hint gives the object's type: CPython keeps such a value as it is, no C code
    converts it, so an int among floats is as one given to a list is. *)
-let bind_args ?(floats = false) ?(held = fun _ -> None) ?(iters = `No) ?recv fs loc (params : param list) (args : A.expr list) (kws : A.keyword list) =
+let bind_args ?(floats = false) ?(held = fun _ -> None) ?(iters : [ `No | `Iter | `Whole ] = `No) ?recv fs loc (params : param list) (args : A.expr list) (kws : A.keyword list) =
   let args = spread_literals args in
   (* a standard module's float parameter takes an int ([floats]: std_float) *)
   let conv ?(held = false) target (x : expr) =

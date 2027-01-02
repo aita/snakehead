@@ -48,6 +48,23 @@ let unit_given t uses =
   (* (one whose result no parameter says never returns) *)
   generic res && List.exists (fun (p : Trans.param) -> not p.fmt && Trans.occurs res p.pty) ps && List.exists (fun u -> let l = ref [] in matches l t u; List.exists (fun (_, i) -> is_unit_type i) !l) uses
 
+(* "Module.value" of a value that [m] has: of the module that defines it, where [m] only includes that one *)
+let key_of (m : Names.modinfo) n =
+  let home = if Hashtbl.mem m.values n then m else
+      match Hashtbl.find_opt m.included_values n with
+      | Some (i, py) when Hashtbl.find_opt i.values n = Some py -> i
+      | _ -> m in
+  home.mname ^ "." ^ n
+
+(* The idents that a module's values have in one that includes it *)
+let included_idents (str : structure) =
+  let t = Hashtbl.create 64 in
+  List.iter (fun it -> match it.str_desc with
+      | Tstr_include { incl_type; _ } ->
+        List.iter (function T.Sig_value (id, _, _) -> Hashtbl.replace t (Ident.unique_name id) () | _ -> ()) incl_type
+      | _ -> ()) str.str_items;
+  t
+
 (* What the other modules use a module's values as: "Module.value", its types *)
 let elsewhere : (string, Names.modinfo * T.type_expr) Hashtbl.t Lazy.t = lazy (
   let t = Hashtbl.create 1024 in
@@ -56,10 +73,17 @@ let elsewhere : (string, Names.modinfo * T.type_expr) Hashtbl.t Lazy.t = lazy (
       if not (Hashtbl.mem Names.wrappers n || Hashtbl.mem Names.given n) then begin
         let m = Names.load n in
         Names.current := Some m;
+        let included = included_idents m.str in
         let it = { Tast_iterator.default_iterator with expr = (fun self e ->
             (match e.exp_desc with
              | Texp_ident ((Path.Pdot _ as p), _, _) ->
-               (match Names.vflat p with u :: (_ :: _ as l) when u <> "Stdlib" -> Hashtbl.add t (u ^ "." ^ String.concat "." l) (m, e.exp_type) | _ -> ())
+               (match Names.vflat p with
+                | u :: (_ :: _ as l) when u <> "Stdlib" ->
+                  let n = String.concat "." l in
+                  Hashtbl.add t (if Hashtbl.mem Names.units u then key_of (Names.load u) n else u ^ "." ^ n) (m, e.exp_type)
+                | _ -> ())
+             | Texp_ident (Path.Pident i, _, _) when Hashtbl.mem included (Ident.unique_name i) ->
+               Hashtbl.add t (key_of m (Ident.name i)) (m, e.exp_type)
              | _ -> ());
             Tast_iterator.default_iterator.expr self e) } in
         it.structure it m.str
