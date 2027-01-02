@@ -2436,7 +2436,6 @@ bool union_takes(Word w, const Image* im, const TypeDesc& d, Word* out, bool mem
             if (is_typebox(w))
                 return true;
             break;
-#if SNAKEHEAD_VM_LOADING
         case T_ANY:
             if (im->types[t].shared_dict()) {
                 if (dyn_to(w, im, t, out, member))
@@ -2446,7 +2445,6 @@ bool union_takes(Word w, const Image* im, const TypeDesc& d, Word* out, bool mem
                 break;
             }
             [[fallthrough]];
-#endif
         default:
             has_int = has_int || im->types[t].tag == T_INT;
             has_float = has_float || im->types[t].tag == T_FLOAT;
@@ -2519,6 +2517,9 @@ bool dict_is(Object* o, const Image* im, std::uint32_t t)
 {
     if (im->types[im->types[t].a].tag != T_STR || !(is_dict_type_refs(o->type) || is_dict_a_strs(o)))
         return true;
+    // (its values are Anys or objects, and those of a dict[str, int] are numbers as they are)
+    if (const TypeTag v = im->types[im->types[t].b].tag; v == T_INT || v == T_FLOAT || v == T_BOOL)
+        return false;
     if (const NotedDictType* const n = noted_dict(o); n != nullptr) {
         const TypeDesc& v = im->types[im->types[t].b];
         const bool takes_all = v.tag == T_ANY && v.a == 0 && v.items.empty();
@@ -2535,6 +2536,30 @@ bool dict_is(Object* o, const Image* im, std::uint32_t t)
         note_dict(o, im, t);
     return true;
 }
+#if !SNAKEHEAD_VM_LOADING
+// A dict of dynamic code given to typed code that changes what it is given (Vmgen.refused_type): a TypeError where a list in it would be a copy there, whose
+// change nobody would see. False: it is no dict, or that error is pending
+bool copies_in(Word w, const Image* im, std::uint32_t t)
+{
+    if (any_kind(w) != A_OBJ || w.p == nullptr || !is_dict_object(w.p))
+        return false;
+    SNAKEHEAD_VM_HOLD(w.p);
+    const std::uint32_t of = im->types[t].str_fn;
+    const bool inner = im->types[of].tag == T_ANY && im->types[of].a == 5;
+    Object* const pairs = is_a_dict(w.p) ? dict_a_list(w, 2).p : dyn_aslist(new_dview(w, 2)).p;
+    SNAKEHEAD_VM_HOLD(pairs);
+    for (std::int64_t i = 0; i < list_size(pairs) && !raised(); i++) {
+        const Word x = fields_of(any_of_element(pairs, i).p)[1];
+        if (any_kind(x) != A_OBJ || x.p == nullptr || !(is_list_object(x.p) || is_dict_object(x.p) || is_tuple_object(x.p)))
+            continue;
+        Word as;
+        // (one of another type: an error where typed code reads it)
+        if (dyn_to(x, im, of, &as) && !inner && !raised())
+            lend_word(x, im, of, as, Given::Refuse);
+    }
+    return !raised();
+}
+#endif
 // An Any word where a value of type t is expected (DYNTO, a parameter of a dynamic call): the
 // typed word, a float taking an int, an Optional taking None. False when it holds another type.
 bool only_read = false;   // whether typed code only reads what is converted (Given::Read)
@@ -2553,7 +2578,10 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
             return shared_dict_to(w, im, t, out);
         return fits_any(w, d) && (member || d.items.empty() || as_member(w, im, t, out));
 #else
-    case T_ANY: return fits_any(w, d) && (member || d.items.empty() || as_member(w, im, t, out));
+    case T_ANY:
+        if (d.a == 5) [[unlikely]]
+            return copies_in(w, im, t);
+        return fits_any(w, d) && (member || d.items.empty() || as_member(w, im, t, out));
 #endif
     case T_UNION: return union_takes(w, im, d, out, member);
     case T_PROTOCOL: return has_members(w, im, d);

@@ -448,6 +448,7 @@ PROGRAMS += [
     ("dynsigs", "tests/modules/dynsigs/dynsigs.py", "tests/modules/dynsigs/dynsigs.py", []),
     ("dynextras", "tests/modules/dynextras/dynextras.py", "tests/modules/dynextras/dynextras.py", []),
     ("dynkept", "tests/modules/dynkept/dynkept.py", "tests/modules/dynkept/dynkept.py", []),
+    ("dictlists", "tests/modules/dictlists/dictlists.py", "tests/modules/dictlists/dictlists.py", []),
     ("dynhanded", "tests/modules/dynkept/handed.py", "tests/modules/dynkept/handed.py", []),
     ("dynunions", "tests/modules/dynunions/dynunions.py", "tests/modules/dynunions/dynunions.py", []),
     ("dyntuple", "tests/modules/dyntuple/dyntuple.py", "tests/modules/dyntuple/dyntuple.py", []),
