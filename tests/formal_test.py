@@ -241,11 +241,11 @@ UNTYPED = {
     ("tests/cases/threads_key_errors.py", "main"): "a comprehension's list",
     ("tests/cases/threads_racefree.py", "main"): "a comprehension's list",
     ("tests/cases/threads_recursion_limit.py", "in_threads"): "a comprehension's list",
-    ("tests/cases/threads_recursion_limit.py", "main"): "a comprehension's list",
+    ("tests/cases/threads_recursion_limit.py", "endless_in_threads"): "a comprehension's list",
     ("tests/cases/threads_reads.py", "main"): "a comprehension's list",
     ("tests/cases/threads_reads_dicts.py", "main"): "a comprehension's list",
     ("tests/cases/threads_recursion_limit.py", "in_threads"): "a comprehension's list",
-    ("tests/cases/threads_recursion_limit.py", "main"): "a comprehension's list",
+    ("tests/cases/threads_recursion_limit.py", "endless_in_threads"): "a comprehension's list",
     ("tests/cases/list_starred.py", "main"): "the parts of a display with stars",
     ("tests/cases/next_genexp_order.py", "defaults"): "the part of a next() of a generator expression",
     ("tests/cases/none_in_displays.py", "main"): "rows, shapes: None among the items of a display's tuples",
@@ -330,7 +330,7 @@ DISPLAYS = {# (programs of 0.5, each of a kind below: a copy of a function for t
             # field that starts as None, a tuple of Anys where the compiler has an Any)
             # (the compiler has an Any, or None and a class below too, for what a lambda, a method or a field gives)
             *((f"dynamic_{f}.py", n) for f in ("early_calls", "none_hints", "none_places", "none_returned", "none_uses", "none_written") for n in ("lambda", "lambda (value)")),
-            ("dynamic_computed_reach.py", "lambda (value)"), ("dynamic_none_set.py", "lambda (value)"), ("dynamic_except_computed.py", "lambda"),
+            ("dynamic_computed_reach.py", "lambda (value)"), ("dynamic_none_set.py", "lambda (value)"), ("dynamic_none_used.py", "lambda (value)"), ("dynamic_except_computed.py", "lambda"),
             ("dynamic_none_returned.py", "P.__init__"), *(("dynamic_narrower_override.py", u) for u in ("B.fn", "Task.__init__", "Task.fn")),
             # (list displays: one whose later items are of another type, lists in a tuple, those of argparse and difflib)
             ("dynamic_call_for_none.py", "Server.__init__"), ("dynamic_tuple_of_lists.py", "h"), ("dynamic_tuple_of_lists.py", "i"),

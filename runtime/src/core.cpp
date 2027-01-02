@@ -1076,6 +1076,14 @@ void close_dropped(snakehead::gc::Object* o)
 
 }  // namespace
 
+void detail::close_kept(snakehead::gc::Object* o, bool run)
+{
+    if (run || o->type == foreign_type)
+        close_dropped(o);
+    else
+        static_cast<IteratorBase*>(static_cast<Object*>(o))->state = -1;
+}
+
 // The handed-over generators taken: each closed while `budget` lasts (counted down), then only
 // marked finished, so that they are freed. How many were taken.
 static std::size_t close_handed_over(std::size_t& budget)

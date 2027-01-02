@@ -2630,6 +2630,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
           List.map (fun (m : meth) -> (is_ m.mname, match op with
             | "hasattr" -> [ F.Assign (r, F.Bool true) ]
             | "setattr" -> [ read_only ]
+            | _ when is_property m -> [ stuck ]   (* (its getter would run: not modelled) *)
             | _ -> [ method_gap ])) c.methods
           @ List.map (fun (q : const) ->
               (is_ q.kname, match (op, q.kint) with

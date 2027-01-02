@@ -3687,7 +3687,7 @@ void retag(PageHeader *pg, std::size_t n, std::uint16_t id) noexcept
 {
     const std::size_t first = (reinterpret_cast<std::uintptr_t>(pg) - detail::space_base.load(std::memory_order_relaxed)) / page_size;
     for (std::size_t i = 0; i < n; ++i) {
-        auto&& e = side_entry(first + i);   // (a reference where there is no atomic_ref)
+        auto &&e = side_entry(first + i);
         const std::uint16_t old = e.load(std::memory_order_relaxed);
         e.store(static_cast<std::uint16_t>((old & ~id_mask) | id), std::memory_order_release);
     }

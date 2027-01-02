@@ -1542,7 +1542,9 @@ vm_dynamic_copies_compared
 vm_dynamic_dataclass_hash
 vm_dynamic_defaults_computed
 vm_dynamic_delete_attributes
+vm_dynamic_descriptor_forms
 vm_dynamic_descriptor_in_function
+vm_dynamic_descriptor_nested
 vm_dynamic_descriptor_of_class
 vm_dynamic_dict_repr_changes
 vm_dynamic_dicts
@@ -1602,6 +1604,7 @@ vm_dynamic_methods_stored_order
 vm_dynamic_methods_stored_self_computed
 vm_dynamic_methods_under_vars
 vm_dynamic_namedtuple_frozen
+vm_dynamic_ne_of_both
 vm_dynamic_nested
 vm_dynamic_nested_class_bodies
 vm_dynamic_nested_classes

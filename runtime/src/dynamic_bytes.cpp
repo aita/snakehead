@@ -564,7 +564,7 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
     const Args a{name, args, npos, kw, nkw};
     if (is_bytearray(self) && array_call(self, name, args, npos, host, r))
         return true;
-    if (name == "fromhex")
+    if (name == "fromhex" || name == "maketrans")
         return type_method(type_name(self), name, args, npos, kw, nkw, host, r.value);
     // a bytearray as it is once its arguments are read: a copy, made again after each __index__ of the program's
     bytes held;
@@ -977,6 +977,18 @@ bool type_method(std::string_view type, std::string_view name, const Any* args, 
         if (args[0].kind() != Kind::Str)
             return bad_type(std::string("fromhex() argument must be str or bytes-like, not ") + tp_name(args[0])), true;
         out = type == "bytes" ? box(bytes::fromhex(text_in(args[0]))) : box(bytearray::fromhex(text_in(args[0])));
+        return true;
+    }
+    if ((type == "bytes" || type == "bytearray") && name == "maketrans") {
+        if (nkw != 0 || npos != 2)
+            return bad_type(nkw != 0 ? std::string(type) + ".maketrans() takes no keyword arguments" : "maketrans expected 2 arguments, got " + std::to_string(npos)), true;
+        for (const Any* const x : {args, args + 1})
+            if (!is_buffer(*x))
+                return bad_type("a bytes-like object is required, not '" + tp_name(*x) + "'"), true;
+        const bytes from(byte_view(args[0])), to(byte_view(args[1]));
+        const bytes table = bytes_maketrans(ByteView(from), ByteView(to));
+        if (!raised())
+            out = box(table);
         return true;
     }
     if (type == "float" && name == "from_number") {

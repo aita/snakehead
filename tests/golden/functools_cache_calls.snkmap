@@ -72,7 +72,7 @@ f 640 646 63 fail
 718 70 main()
 719 71 try:
 720 72 deep.cache_clear()
-721 73 deep(1_000_000)   # (an optimised build takes some 100000 calls)
+721 73 deep(1_000_000)  # (more than any stack holds: a release build needs some 130 bytes a call)
 l 720 722
 723 75 print("RecursionError", e)
 l 723 724
