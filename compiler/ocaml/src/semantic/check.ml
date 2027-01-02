@@ -2027,6 +2027,9 @@ and list_lit fs ?expected loc (elts : A.expr list) =
     (* the first element checked once: its type is the list's *)
     let f = first_item fs (unwiden (check_expr fs first)) rest in   (* [i32(1), i32(2)]: a list[i32], as mypy infers *)
     if f.ty = TNone && rest = [] then error first.loc "a list of None is not supported";
+    (* ([[]] of a dynamic module, where nothing says what goes in: each item may become a list of one type, which a list[list[Any]]
+       could not hold) *)
+    if f.ty = TList TAny && mixed_now () && expected = None then list_lit fs ~expected:(TList TAny) loc elts else
     match joined_items fs first f rest with
     | Some (t, es) -> mk (ListLit es) (TList t) loc
     | None ->

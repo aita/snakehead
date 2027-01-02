@@ -952,7 +952,7 @@ Object* take_list(Object* o, Object* made, const Image* im, std::uint32_t t, Giv
         if constexpr (same) {
             const list<Word> to = list_at<Word>(o);
             (void)to.go(to, f, l);
-            if (r.plain == Other)
+            if (std::is_same_v<T, Object*> && r.plain == Other)
                 snakehead::gc::replace_type(o->type, &TakenAs<Inside>::type);
             hold_list(o, how);
             return o;
@@ -2788,7 +2788,7 @@ bool typed_function(Word w, const Image* im, std::uint32_t t, Word* out)
 const snakehead::gc::Type* list_storage(const Image* im, std::uint32_t elem)
 {
     switch (im->types[elem].tag) {
-    case T_INT: case T_ENUM: return &ListObject<Int>::gc_type;
+    case T_INT: case T_ENUM: case T_TYPE: return &ListObject<Int>::gc_type;
     case T_FLOAT: return &ListObject<double>::gc_type;
     case T_BOOL: return &ListObject<bool>::gc_type;
     case T_ANY: case T_UNION: return &ListObject<Word>::gc_type;
@@ -3090,8 +3090,8 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
         }
         // a list of other storage (a list[Any] where a list[int] is expected): a copy, each
         // element converted
-        const ListKind kind = im->types[d.a].tag == T_INT ? K_I : im->types[d.a].tag == T_FLOAT ? K_F
-                             : im->types[d.a].tag == T_BOOL ? K_B : K_R;
+        const ListKind kind = want == &ListObject<Int>::gc_type ? K_I : want == &ListObject<double>::gc_type ? K_F : want == &ListObject<bool>::gc_type ? K_B
+                             : want == &ListObject<Word>::gc_type ? K_W : K_R;
         Object* src = any_list_of(w.p);
         Object* l = new_list(kind);
         const std::int64_t n = list_size(src);

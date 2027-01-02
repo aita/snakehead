@@ -14,6 +14,7 @@ def go():
     ys = [1.5]
     ys.append("a")
     ys.pop()
+    ys = list(ys)
     f = ulib.Floats(ys)
     ys.append(2.5)
     print(f.all, ys)

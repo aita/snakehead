@@ -928,6 +928,7 @@ inline void hold_raw(list<Word>& l)
         return x;
     }();
     l.object()->type = &v;
+    l.object()->items.set_left(&snakehead::dyn::unasked);
 }
 
 inline std::int64_t own_list_size(Object* o) { return visit_own_list(o, [](auto l) { return l.size().value(); }); }

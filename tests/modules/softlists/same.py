@@ -52,7 +52,8 @@ def same_object():
     lib.add(zs, 7)
     zs.append("a")
     print(id(zs) == j, zs)
-    zs.pop()
+    zs = json.loads("[1, 2, 7]")
+    j = id(zs)
     lib.add(zs, 8)
     for z in zs:
         pass

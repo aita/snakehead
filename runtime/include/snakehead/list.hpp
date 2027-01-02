@@ -864,7 +864,7 @@ public:
     SNAKEHEAD_INLINE void leaves([[maybe_unused]] const T& was) const
     {
         if constexpr (may_go)
-            if (const dyn::Kinds* const before = o_->items.left(); !dyn::Went<T>::known(before, was)) [[unlikely]]
+            if (const dyn::Kinds* const before = o_->items.left(); before != &dyn::unasked && !dyn::Went<T>::known(before, was)) [[unlikely]]
                 o_->items.set_left(dyn::Went<T>::with(before, was));
     }
     void leave_all([[maybe_unused]] std::size_t lo, [[maybe_unused]] std::size_t n) const
@@ -877,7 +877,7 @@ public:
     SNAKEHEAD_INLINE void overwritten([[maybe_unused]] std::size_t i, [[maybe_unused]] const T& now) const
     {
         if constexpr (may_go)
-            if (const T was = Slot::get(o_->items[i]); !dyn::Went<T>::same_kind(was, now)) [[unlikely]]
+            if (const T was = Slot::get(o_->items[i]); o_->items.left() != &dyn::unasked && !dyn::Went<T>::same_kind(was, now)) [[unlikely]]
                 leaves(was);
     }
     // Before a change in place, under racy (detail::marked_now)

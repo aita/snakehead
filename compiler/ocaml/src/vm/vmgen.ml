@@ -520,6 +520,7 @@ let list_kind t =
   | TBool -> 3
   | TStr | TList _ | TTupleOf _ | TDict _ | TTuple _ | TClass _ | TDictView _ | TIter _ | TGen _ | TFunc _ -> 4
   | TOptional e when kind_of e = KR -> 4
+  | TType _ | TExcType -> 1   (* (an address that is no object's: a list of words is one of Anys, which it is none of) *)
   | _ -> 0
 
 let dict_kind loc which t =

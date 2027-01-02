@@ -37,6 +37,8 @@ struct Kinds {
         return false;
     }
 };
+// (of a list whose words are not Anys, where the register VM has one for itself: no value of it is asked)
+inline constexpr Kinds unasked{};
 // Whether a list of dynamic code that held an int is a list[float] for typed code that only reads it, which has a copy whose ints are floats (TODO: no, once
 // the standard library's functions take ints themselves; list-item-types.md)
 inline constexpr bool int_goes_as_float = true;

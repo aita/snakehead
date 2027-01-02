@@ -60,6 +60,7 @@ def soft():
     print(xs)
     print(lib.log(xs), xs)
     xs.pop()
+    xs = list(xs)  # (one that held a str is no list[int] any more: kinds.py)
     lib.add(xs, 5)
     lib.add(xs, 6)
     print(xs, lib.total(xs))
