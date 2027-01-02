@@ -103,3 +103,31 @@ def put(d: dict[str, int], key: str) -> None:
 
 def add(s: set[int], x: int) -> None:
     s.add(x)
+
+
+def first_up(xs: list[int]) -> int:
+    xs[0] += 1
+    xs.append(-1)
+    return len(xs)
+
+
+def ordered(xs: list[str]) -> None:
+    xs.sort()
+
+
+class Keeps:
+    def __init__(self, xs: list[int]) -> None:
+        self.xs = xs
+
+    def put(self, x: int) -> None:
+        self.xs.append(x)
+
+    def size(self) -> int:
+        return len(self.xs)
+
+
+def summed(xs: list[int]) -> int:
+    n = 0
+    for x in xs:
+        n += x
+    return n
