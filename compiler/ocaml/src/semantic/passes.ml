@@ -444,120 +444,144 @@ let check_type_args (p : program) =
    recursive. *)
 module W = Syntax.Ast_walk
 
+(* A warning that CPython's output may differ here *)
+let may ?once loc ~hint fmt = Syntax.Diag.warn ?once Syntax.Diag.May_diff loc ~hint fmt
+
+(* Whether a value of the type may hold a float *)
+let rec holds_float = function
+  | TFloat -> true
+  | TTuple ts -> List.exists holds_float ts
+  | TTupleOf t | TList t | TOptional t | TMaybe t | TDict (_, t) -> holds_float t
+  | TUnion ts -> List.exists holds_float ts
+  | _ -> false
+
+(* a container of floats, itself or a union's member (a float alone compares by value in CPython
+   too) *)
+let rec float_container = function
+  | (TTuple _ | TTupleOf _ | TList _) as t -> holds_float t
+  | TUnion ts -> List.exists (function TDict (_, t) -> holds_float t | t -> float_container t) ts
+  | _ -> false
+
+(* a tuple holding a float, which CPython compares with an identity test first (4.3 row 8),
+   or a NamedTuple (a tuple) or a dataclass ordered as a tuple of its fields with one *)
+let rec tuple_float = function
+  | TTuple ts -> List.exists holds_float ts || List.exists tuple_float ts
+  | TTupleOf t | TList t -> holds_float t   (* a list ordered item by item *)
+  | TClass c when is_namedtuple c -> List.exists (fun (f : field) -> holds_float f.fty || tuple_float f.fty) c.fields
+  | TClass c when c.dataclass ->
+    List.exists (fun (f : field) -> f.fopts.fcompare && (holds_float f.fty || tuple_float f.fty)) (dc_fields c)
+  | _ -> false
+
+(* A comparison of tuples of floats (SPEC.md 4.3, row 8) *)
+let row8 loc =
+  may loc ~hint:"compare the floats themselves, testing math.isnan() first"
+    "comparing tuples of floats takes nans of the same bits as equal, where CPython takes the same nan object only (SPEC.md 4.3 row 8)"
+
+(* ... and of floats (row 8a) *)
+let row8a loc =
+  may loc ~hint:"compare the floats themselves, testing math.isnan() first"
+    "comparing floats takes nans of the same bits as equal, where CPython finds the same nan object only (SPEC.md 4.3 row 8a)"
+
+(* a float base [base] (its value when constant) to the power [b]: maybe negative and fractional *)
+let frac_pow base (b : expr) =
+  b.ty = TFloat
+  && (match (b.e, Builtins.const_float b) with
+      | ToFloat _, _ -> false
+      | _, Some f -> not (Float.is_integer f)
+      | _, None -> true)
+  && (match base with Some f -> f < 0.0 | None -> true)
+
+(* A negative float to a fractional power (row 5) *)
+let row5 loc =
+  if not (Syntax.Complex_forms.in_copy loc) then may loc ~hint:"use math.sqrt() or math.pow(), which raise ValueError as CPython's do, or test the base first"
+    "a negative float to a fractional power is a nan, where CPython gives a complex number (SPEC.md 4.3 row 5)"
+
+(* Whether a value of the type has a str in it *)
+let rec has_str = function
+  | TStr -> true
+  | TTuple ts -> List.exists has_str ts
+  | TTupleOf t | TFrozenSet t -> has_str t
+  | _ -> false
+
+(* a set of strs printed (alone or in a container): 8.1 item 11, as hash() of a str *)
+let rec str_set = function
+  | TSet t | TFrozenSet t -> has_str t || str_set t
+  | TList t | TTupleOf t | TOptional t | TMaybe t | TDictView (_, _, t) -> str_set t
+  | TDict (k, v) -> str_set k || str_set v
+  | TTuple ts | TUnion ts -> List.exists str_set ts
+  | _ -> false
+
+(* str() or print() of a set whose order is its strs' hashes' *)
+let set_text (x : expr) (shown : expr list) =
+  if List.exists (fun (y : expr) -> str_set y.ty) shown then
+    may ~once:"str-set-order" x.loc ~hint:"print sorted(s); one order needs a seed: PYTHONHASHSEED=0 for CPython and SNAKEHEAD_HASH_SEED=0 for the program"
+      "a set of strs prints in an order that changes from run to run, as CPython's does"
+
+(* What an expression's value may differ in, and those of its parts *)
+let exprs (x : expr) =
+  match x.e with
+  | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, args, _) -> set_text x args
+  | Format ps -> set_text x (List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps)
+  | Call (Builtin { bk = Hash t; _ }, _, _) when has_str t ->
+    (* 8.1 item 11: once per build *)
+    may ~once:"str-hash" x.loc ~hint:"do not keep or print the hash of a str; one value needs a seed: PYTHONHASHSEED=0 for CPython and SNAKEHEAD_HASH_SEED=0 for the program"
+      "hash() of a str changes from run to run, as CPython's does"
+  | Call (Builtin { bk = Hash TFloat; _ }, [ a ], _) when Builtins.const_float a = None ->
+    may x.loc ~hint:"test math.isnan(x) first" "hash() of a nan is made of its bits, where CPython hashes the object (SPEC.md 4.3 row 7)"
+  | Call (Builtin { bk = Runtime; info = { bcall = CFunc ("snakehead::math::sin" | "snakehead::math::cos"); _ } }, _, _) ->
+    (* math.sin, math.cos: @cpp functions of stdlib/math.py *)
+    (* 8.1 item 11: once per module *)
+    may ~once:("math-ulp:" ^ !Syntax.Diag.file) x.loc ~hint:"compare the results with math.isclose(), not =="
+      "math.sin and math.cos come from the platform's libm, which can be an ulp off CPython's results"
+  | Arith (Syntax.Ast.Pow, a, b) when a.ty = TFloat && frac_pow (Builtins.const_float a) b -> row5 x.loc
+  | Compare (_, a, _) when float_container a.ty ->
+    may x.loc ~hint:"compare the floats themselves, testing math.isnan() first"
+      "comparing containers of floats takes nans of the same bits as equal, where CPython takes the same nan object only (SPEC.md 4.3 rows 8, 8a)"
+  | Chain (a :: _, _) when (match a.ty with TTuple _ | TTupleOf _ | TList _ -> holds_float a.ty | _ -> false) ->
+    may x.loc ~hint:"compare the floats themselves, testing math.isnan() first"
+      "comparing containers of floats takes nans of the same bits as equal, where CPython takes the same nan object only (SPEC.md 4.3 rows 8, 8a)"
+  | Call (Builtin { bk = Runtime; info = { bcall = (CFunc n | CMethod n); _ } }, args, _)
+    when List.mem n [ "snakehead::sorted"; "snakehead::sorted_by"; "sort"; "sort_by"; "snakehead::list_min"; "snakehead::list_max";
+                      "snakehead::list_min_or"; "snakehead::list_max_or"; "snakehead::list_min_by"; "snakehead::list_max_by";
+                      "snakehead::min_by"; "snakehead::max_by" ]
+         && List.exists (fun (a : expr) -> match a.ty with TList t -> tuple_float t | TFunc (_, r) -> tuple_float r | _ -> false) args ->
+    (* sort, sorted, min, max of tuples holding floats, or by such keys *)
+    row8 x.loc
+  | Call (Builtin { bk = Runtime; info = { bcall = (CFunc n | CMethod n); _ } }, ({ ty = TList t; _ } :: _), _)
+    when List.mem n [ "index"; "count"; "remove"; "snakehead::py_index"; "snakehead::py_count"; "snakehead::py_remove" ] && holds_float t ->
+    row8a x.loc
+  | Compare ((Syntax.Ast.Eq | NotEq), a, _) when (match a.ty with TDict (_, v) -> holds_float v | TClass c -> is_namedtuple c && tuple_float a.ty | _ -> false) ->
+    row8a x.loc
+  | Compare ((Syntax.Ast.Lt | LtE | Gt | GtE), a, _) when (match a.ty with TClass _ -> tuple_float a.ty | _ -> false) -> row8 x.loc
+  | Call (Func fn, _, _) when fn.fmod = "traceback" && List.mem fn.name [ "format_exception"; "format_exc"; "format_tb"; "extract_tb"; "print_exception"; "print_exc" ] ->
+    (* 8.1 item 4: once per module *)
+    may ~once:("traceback-text:" ^ !Syntax.Diag.file) x.loc
+      ~hint:"read a frame's name and line (extract_tb, tb_lineno), not the file's path or the whole text"
+      "the traceback module's text has no caret lines and names files as the build does, where CPython writes carets and the paths it ran (SPEC.md 8.1 item 4)"
+  | Call (Builtin { bk = Contains _; _ }, [ c; _ ], _) when (match c.ty with TList t | TTupleOf t -> holds_float t | TTuple ts -> List.exists holds_float ts | _ -> false) ->
+    may x.loc ~hint:"compare the floats themselves, testing math.isnan() first"
+      "`in` on floats finds a nan by its bits, where CPython finds the same nan object only (SPEC.md 4.3 row 8a)"
+  | Call (Builtin { bk = Runtime; info = { bcall = CFunc "snakehead::py_contains"; _ } }, [ c; _ ], _)
+    when (match c.ty with TTuple ts -> List.exists holds_float ts | _ -> false) ->
+    (* x in t of a fixed tuple is a runtime call (Check_comparisons.check_in), where a list's or a
+       tuple[T, ...]'s is the Contains built-in *)
+    may x.loc ~hint:"compare the floats themselves, testing math.isnan() first"
+      "`in` on floats finds a nan by its bits, where CPython finds the same nan object only (SPEC.md 4.3 row 8a)"
+  | _ -> ()
+
+(* ... a statement, with those inside it *)
+let stmt (st : stmt) =
+  (match st.s with
+   | AugLocal (v, Syntax.Ast.Pow, b) when v.vty = TFloat && frac_pow None b -> row5 st.sloc
+   | AugField (_, _, f, Syntax.Ast.Pow, b) when f.fty = TFloat && frac_pow None b -> row5 st.sloc
+   | AugIndex ({ ty = TList TFloat; _ }, _, Syntax.Ast.Pow, b) when frac_pow None b -> row5 st.sloc
+   | _ -> ());
+  List.iter (iter_expr exprs) (stmt_exprs st)
+
+(* ... a body *)
+let body (b : stmt list) = List.iter (iter_stmt stmt) b
+
 let cpython_diffs (p : program) =
-  let may ?once loc ~hint fmt = Syntax.Diag.warn ?once Syntax.Diag.May_diff loc ~hint fmt in
-  let rec holds_float = function
-    | TFloat -> true
-    | TTuple ts -> List.exists holds_float ts
-    | TTupleOf t | TList t | TOptional t | TMaybe t | TDict (_, t) -> holds_float t
-    | TUnion ts -> List.exists holds_float ts
-    | _ -> false in
-  (* a container of floats, itself or a union's member (a float alone compares by value in CPython
-     too) *)
-  let rec float_container = function
-    | (TTuple _ | TTupleOf _ | TList _) as t -> holds_float t
-    | TUnion ts -> List.exists (function TDict (_, t) -> holds_float t | t -> float_container t) ts
-    | _ -> false in
-  (* a tuple holding a float, which CPython compares with an identity test first (4.3 row 8),
-     or a NamedTuple (a tuple) or a dataclass ordered as a tuple of its fields with one *)
-  let rec tuple_float = function
-    | TTuple ts -> List.exists holds_float ts || List.exists tuple_float ts
-    | TTupleOf t | TList t -> holds_float t   (* a list ordered item by item *)
-    | TClass c when is_namedtuple c -> List.exists (fun (f : field) -> holds_float f.fty || tuple_float f.fty) c.fields
-    | TClass c when c.dataclass ->
-      List.exists (fun (f : field) -> f.fopts.fcompare && (holds_float f.fty || tuple_float f.fty)) (dc_fields c)
-    | _ -> false in
-  let row8 loc =
-    may loc ~hint:"compare the floats themselves, testing math.isnan() first"
-      "comparing tuples of floats takes nans of the same bits as equal, where CPython takes the same nan object only (SPEC.md 4.3 row 8)" in
-  let row8a loc =
-    may loc ~hint:"compare the floats themselves, testing math.isnan() first"
-      "comparing floats takes nans of the same bits as equal, where CPython finds the same nan object only (SPEC.md 4.3 row 8a)" in
-  (* a float base [base] (its value when constant) to the power [b]: maybe negative and fractional *)
-  let frac_pow base (b : expr) =
-    b.ty = TFloat
-    && (match (b.e, Builtins.const_float b) with
-        | ToFloat _, _ -> false
-        | _, Some f -> not (Float.is_integer f)
-        | _, None -> true)
-    && (match base with Some f -> f < 0.0 | None -> true) in
-  let row5 loc =
-    if not (Syntax.Complex_forms.in_copy loc) then may loc ~hint:"use math.sqrt() or math.pow(), which raise ValueError as CPython's do, or test the base first"
-      "a negative float to a fractional power is a nan, where CPython gives a complex number (SPEC.md 4.3 row 5)" in
-  let rec has_str = function
-    | TStr -> true
-    | TTuple ts -> List.exists has_str ts
-    | TTupleOf t | TFrozenSet t -> has_str t
-    | _ -> false in
-  (* a set of strs printed (alone or in a container): 8.1 item 11, as hash() of a str *)
-  let rec str_set = function
-    | TSet t | TFrozenSet t -> has_str t || str_set t
-    | TList t | TTupleOf t | TOptional t | TMaybe t | TDictView (_, _, t) -> str_set t
-    | TDict (k, v) -> str_set k || str_set v
-    | TTuple ts | TUnion ts -> List.exists str_set ts
-    | _ -> false in
-  let set_text (x : expr) (shown : expr list) =
-    if List.exists (fun (y : expr) -> str_set y.ty) shown then
-      may ~once:"str-set-order" x.loc ~hint:"print sorted(s); one order needs a seed: PYTHONHASHSEED=0 for CPython and SNAKEHEAD_HASH_SEED=0 for the program"
-        "a set of strs prints in an order that changes from run to run, as CPython's does" in
-  let exprs (x : expr) =
-    match x.e with
-    | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, args, _) -> set_text x args
-    | Format ps -> set_text x (List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps)
-    | Call (Builtin { bk = Hash t; _ }, _, _) when has_str t ->
-      (* 8.1 item 11: once per build *)
-      may ~once:"str-hash" x.loc ~hint:"do not keep or print the hash of a str; one value needs a seed: PYTHONHASHSEED=0 for CPython and SNAKEHEAD_HASH_SEED=0 for the program"
-        "hash() of a str changes from run to run, as CPython's does"
-    | Call (Builtin { bk = Hash TFloat; _ }, [ a ], _) when Builtins.const_float a = None ->
-      may x.loc ~hint:"test math.isnan(x) first" "hash() of a nan is made of its bits, where CPython hashes the object (SPEC.md 4.3 row 7)"
-    | Call (Builtin { bk = Runtime; info = { bcall = CFunc ("snakehead::math::sin" | "snakehead::math::cos"); _ } }, _, _) ->
-      (* math.sin, math.cos: @cpp functions of stdlib/math.py *)
-      (* 8.1 item 11: once per module *)
-      may ~once:("math-ulp:" ^ !Syntax.Diag.file) x.loc ~hint:"compare the results with math.isclose(), not =="
-        "math.sin and math.cos come from the platform's libm, which can be an ulp off CPython's results"
-    | Arith (Syntax.Ast.Pow, a, b) when a.ty = TFloat && frac_pow (Builtins.const_float a) b -> row5 x.loc
-    | Compare (_, a, _) when float_container a.ty ->
-      may x.loc ~hint:"compare the floats themselves, testing math.isnan() first"
-        "comparing containers of floats takes nans of the same bits as equal, where CPython takes the same nan object only (SPEC.md 4.3 rows 8, 8a)"
-    | Chain (a :: _, _) when (match a.ty with TTuple _ | TTupleOf _ | TList _ -> holds_float a.ty | _ -> false) ->
-      may x.loc ~hint:"compare the floats themselves, testing math.isnan() first"
-        "comparing containers of floats takes nans of the same bits as equal, where CPython takes the same nan object only (SPEC.md 4.3 rows 8, 8a)"
-    | Call (Builtin { bk = Runtime; info = { bcall = (CFunc n | CMethod n); _ } }, args, _)
-      when List.mem n [ "snakehead::sorted"; "snakehead::sorted_by"; "sort"; "sort_by"; "snakehead::list_min"; "snakehead::list_max";
-                        "snakehead::list_min_or"; "snakehead::list_max_or"; "snakehead::list_min_by"; "snakehead::list_max_by";
-                        "snakehead::min_by"; "snakehead::max_by" ]
-           && List.exists (fun (a : expr) -> match a.ty with TList t -> tuple_float t | TFunc (_, r) -> tuple_float r | _ -> false) args ->
-      (* sort, sorted, min, max of tuples holding floats, or by such keys *)
-      row8 x.loc
-    | Call (Builtin { bk = Runtime; info = { bcall = (CFunc n | CMethod n); _ } }, ({ ty = TList t; _ } :: _), _)
-      when List.mem n [ "index"; "count"; "remove"; "snakehead::py_index"; "snakehead::py_count"; "snakehead::py_remove" ] && holds_float t ->
-      row8a x.loc
-    | Compare ((Syntax.Ast.Eq | NotEq), a, _) when (match a.ty with TDict (_, v) -> holds_float v | TClass c -> is_namedtuple c && tuple_float a.ty | _ -> false) ->
-      row8a x.loc
-    | Compare ((Syntax.Ast.Lt | LtE | Gt | GtE), a, _) when (match a.ty with TClass _ -> tuple_float a.ty | _ -> false) -> row8 x.loc
-    | Call (Func fn, _, _) when fn.fmod = "traceback" && List.mem fn.name [ "format_exception"; "format_exc"; "format_tb"; "extract_tb"; "print_exception"; "print_exc" ] ->
-      (* 8.1 item 4: once per module *)
-      may ~once:("traceback-text:" ^ !Syntax.Diag.file) x.loc
-        ~hint:"read a frame's name and line (extract_tb, tb_lineno), not the file's path or the whole text"
-        "the traceback module's text has no caret lines and names files as the build does, where CPython writes carets and the paths it ran (SPEC.md 8.1 item 4)"
-    | Call (Builtin { bk = Contains _; _ }, [ c; _ ], _) when (match c.ty with TList t | TTupleOf t -> holds_float t | TTuple ts -> List.exists holds_float ts | _ -> false) ->
-      may x.loc ~hint:"compare the floats themselves, testing math.isnan() first"
-        "`in` on floats finds a nan by its bits, where CPython finds the same nan object only (SPEC.md 4.3 row 8a)"
-    | Call (Builtin { bk = Runtime; info = { bcall = CFunc "snakehead::py_contains"; _ } }, [ c; _ ], _)
-      when (match c.ty with TTuple ts -> List.exists holds_float ts | _ -> false) ->
-      (* x in t of a fixed tuple is a runtime call (Check_comparisons.check_in), where a list's or a
-         tuple[T, ...]'s is the Contains built-in *)
-      may x.loc ~hint:"compare the floats themselves, testing math.isnan() first"
-        "`in` on floats finds a nan by its bits, where CPython finds the same nan object only (SPEC.md 4.3 row 8a)"
-    | _ -> () in
-  let stmt (st : stmt) =
-    (match st.s with
-     | AugLocal (v, Syntax.Ast.Pow, b) when v.vty = TFloat && frac_pow None b -> row5 st.sloc
-     | AugField (_, _, f, Syntax.Ast.Pow, b) when f.fty = TFloat && frac_pow None b -> row5 st.sloc
-     | AugIndex ({ ty = TList TFloat; _ }, _, Syntax.Ast.Pow, b) when frac_pow None b -> row5 st.sloc
-     | _ -> ());
-    List.iter (iter_expr exprs) (stmt_exprs st) in
-  let body (b : stmt list) = List.iter (iter_stmt stmt) b in
   (* a method's warning once, under its own name: a generator method's or an Enum's method's
      function (Tree_walk) and the method itself (Tree.walk) are both on a cycle *)
   let recursion_warned = Hashtbl.create 16 in

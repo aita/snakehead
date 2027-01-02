@@ -334,6 +334,226 @@ let named_object (o : expr) = match o.e with
   | Local v when (not v.boxed) && v.vglobal = None -> Some v.vid
   | _ -> None
 
+(* The stores of a body being looked for (written) *)
+type body_walk = {
+  mark : Hir.stmt -> key -> R.range -> unit;  (** told of each store *)
+  gives : Keys.key -> Hir.expr option -> R.range lazy_t -> unit;  (** told of the place, the expression, a step of the place itself, and the range, of each store and argument *)
+  steps : Named.t;  (** the places that are stepped with a test *)
+  awaited : Named.t;  (** the parameters that no call was met of, which take what is given here *)
+  follow : bool;  (** whether nothing sees a value before the body's own next step *)
+  known : place Keys.t;  (** what each place holds before the body *)
+  found : R.result;  (** the ranges of the body's expressions *)
+  mine_returned : key option;  (** the place that the body's result is *)
+  out : place Keys.t ref;  (** what was found so far *)
+}
+
+(* The place [k] is given [r]. [settled]: where anything may see it *)
+let add (walk : body_walk) k ~settled r =
+  let { out; _ } = walk in
+  out := Keys.update k (function
+      | None -> Some { settled = (if settled then r else R.point B.zero); held = r }
+      | Some p -> Some { settled = (if settled then R.hull p.settled r else p.settled); held = R.hull p.held r }) !out
+
+(* What the objects named here hold is seen from here on *)
+let settle (walk : body_walk) env = Mine.iter (fun (_, k) r -> add walk k ~settled:true r) env.mine; { env with mine = Mine.empty }
+
+(* (the locals [ids] are given other values: what they named is so no more, and its fields are as they are) *)
+let renamed (walk : body_walk) ids env =
+  let gone, mine = Mine.partition (fun (o, _) _ -> List.mem o ids) env.mine in
+  if Mine.is_empty gone then env else (ignore (settle walk { env with mine = gone }); { env with mine })
+
+(* A field's place, where it is one that is looked at *)
+let place (walk : body_walk) c (f : field) =
+  if f.fty <> TInt then None else Option.bind (key c f) (fun k -> if Keys.mem k walk.known then Some k else None)
+
+(* the field of an object that is not known to be one of those named, which may be any of them *)
+let of_any (walk : body_walk) env k = Mine.fold (fun (_, k') r acc -> if k' = k then R.hull acc r else acc) env.mine (Keys.find k walk.known).settled
+
+(* A field's range where it is read *)
+let read (walk : body_walk) env (o : expr) k =
+  match Option.bind (named_object o) (fun n -> Mine.find_opt (n, k) env.mine) with Some r -> r | None -> of_any walk env k
+
+(* ... and where it is stored into *)
+let store (walk : body_walk) env (o : expr) k r =
+  let { follow; _ } = walk in
+  let named = if follow then named_object o else None in
+  add walk k ~settled:(named = None) r;
+  let mine = Mine.mapi (fun (_, k') m -> if k' = k then R.hull m r else m) env.mine in   (* (as above) *)
+  { env with mine = (match named with Some n -> Mine.add (n, k) r mine | None -> mine) }
+
+(* What is stored by a step that is tested: past the bound it raises *)
+let stepped_to (walk : body_walk) k x r = if Named.mem k walk.steps && (match step_of x with Some from -> Named.mem from walk.steps | None -> false) then tested r else r
+
+(* An expression's range, with what the conditions around it said *)
+let rec ev (walk : body_walk) env (x : expr) : R.range =
+  let { found; _ } = walk in
+  let r = R.of_expr found x in
+  if x.ty <> TInt then (match R.type_range x.ty with Some t -> t | None -> r)
+  else
+    let own = match x.e with
+      | Local v when R.factable v -> Vars.find_opt v.vid env.vars
+      | Field (o, c, f) -> Option.map (read walk env o) (place walk c f)
+      | Arith (op, a, b) when a.ty = TInt && b.ty = TInt ->
+        Some (R.binop op (ev walk env a) (ev walk env b) ~exponent:(if op = A.Pow then R.const_exponent b else None))
+      | Neg a when a.ty = TInt -> Some (R.neg (ev walk env a))
+      | IfExp (c, a, b) ->
+        let t, f = if quiet x then cuts walk env c else (env, env) in   (* (a call in a branch may store into what the test read) *)
+        Some (R.hull (ev walk t a) (ev walk f b))
+      | Call (Builtin { bk = Runtime; info = { bcall = CFunc "snakehead::abs_int"; _ } }, [ a ], _) -> Some (R.abs_ (ev walk env a))
+      | Call (Builtin { bk = Runtime; info = { bcall = CFunc "snakehead::min_of<snakehead::Int>"; _ } }, [ a; b ], _) -> Some (R.min_ (ev walk env a) (ev walk env b))
+      | Call (Builtin { bk = Runtime; info = { bcall = CFunc "snakehead::max_of<snakehead::Int>"; _ } }, [ a; b ], _) -> Some (R.max_ (ev walk env a) (ev walk env b))
+      | _ -> None in
+    match own with Some o -> R.meet o r | None -> r
+
+(* what is known where the condition holds, and where it does not *)
+and cuts (walk : body_walk) env (c : expr) : env * env =
+  let { follow; _ } = walk in
+  let into env (x : expr) (r : R.range) =
+    match x.e with
+    | Local v when R.factable v -> { env with vars = Vars.add v.vid r env.vars }
+    | Field (o, c, f) when follow -> (
+      match (named_object o, place walk c f) with
+      | Some n, Some k -> { env with mine = Mine.add (n, k) r env.mine }
+      | _ -> env)
+    | _ -> env in
+  let cut env (x : expr) (op : R.op) (other : R.range) =
+    into env x (R.cut_by [ { R.fv = 0; fop = op; flo = other.lo; fhi = other.hi; fvars = [] } ] 0 (ev walk env x)) in
+  (* x != n: where n is an end of what x may be, the end is the next *)
+  let apart env (x : expr) (y : expr) =
+    match Types.const_big y with
+    | Some n when x.ty = TInt ->
+      let r = ev walk env x in
+      let lo = if r.lo = Fin n then R.Fin (B.add n B.one) else r.lo and hi = if r.hi = Fin n then R.Fin (B.pred n) else r.hi in
+      if (lo == r.lo && hi == r.hi) || R.bcmp lo hi > 0 then env else into env x (R.make lo hi)
+    | _ -> env in
+  let differ env a b = if (a : expr).ty <> TInt || (b : expr).ty <> TInt then env else apart (apart env a b) b a in
+  let pair env op (a : expr) (b : expr) =
+    if a.ty <> TInt || b.ty <> TInt then env
+    else let ra = ev walk env a and rb = ev walk env b in cut (cut env a op rb) b (R.turned op) ra in
+  let rel (op : A.cmpop) = match op with Lt -> Some R.Lt | LtE -> Some R.Le | Gt -> Some R.Gt | GtE -> Some R.Ge | Eq -> Some R.Eq | _ -> None in
+  if not (quiet c) then (env, env)
+  else match c.e with
+    | Compare (NotEq, a, b) -> (differ env a b, pair env R.Eq a b)
+    | Compare (Eq, a, b) -> (pair env R.Eq a b, differ env a b)
+    | Compare (op, a, b) -> (
+      match rel op with
+      | Some o -> (pair env o a b, match R.opposite o with Some n -> pair env n a b | None -> env)
+      | None -> (env, env))
+    | Chain (xs, ops) ->
+      let rec go env = function
+        | a :: (b :: _ as rest), op :: ops -> go (match rel op with Some o -> pair env o a b | None -> env) (rest, ops)
+        | _ -> env in
+      (go env (xs, ops), env)
+    | And xs -> (List.fold_left (fun e y -> fst (cuts walk e y)) env xs, env)
+    | Or xs -> (env, List.fold_left (fun e y -> snd (cuts walk e y)) env xs)
+    | Not y -> let t, f = cuts walk env y in (f, t)
+    | _ -> (env, env)
+
+(* what the calls in the statement [s] give to parameters, whatever ran before them in it *)
+let arguments (walk : body_walk) env (s : stmt) =
+  let { gives; awaited; known; _ } = walk in
+  let at = lazy (
+    let env = settle walk env in
+    match s.s with
+    | Assign _ | AugLocal _ | Unpack _ | SetField _ | AugField _ | ExprStmt _ | If _ | Return _ | Raise _ | BaseInit _ -> env
+    | _ -> { env with vars = (let ids = R.defined_ids [ s ] in Vars.filter (fun v _ -> not (List.mem v ids)) env.vars) }) in
+  let give targets args =
+    let rec go = function
+      | Some k :: ks, (a : expr) :: xs ->
+        (if Keys.mem k known || Named.mem k awaited then
+           let r = ev walk (Lazy.force at) a in
+           add walk k ~settled:true (stepped_to walk k a r));
+        gives k (Some a) (lazy (ev walk (Lazy.force at) a));
+        go (ks, xs)
+      | None :: ks, _ :: xs -> go (ks, xs)
+      | _ -> () in
+    go (targets, args) in
+  List.iter (iter_expr (fun (x : expr) -> match x.e with Call (callee, args, _) -> give (called callee args) args | _ -> ())) (stmt_exprs s);
+  match s.s with BaseInit (m, args, _) -> give (List.map (fun p -> Some (meth_param m p)) m.msig.params) args | _ -> ()
+
+(* Nothing is known of the locals [ids] *)
+let forget ids env = { env with vars = Vars.filter (fun v _ -> not (List.mem v ids)) env.vars }
+
+(* What [v] holds from here on *)
+let give env (v : var) r = if R.factable v then { env with vars = Vars.add v.vid r env.vars } else env
+
+(* What is known where two ways meet *)
+let join (walk : body_walk) a b = match (a, b) with
+  | None, e | e, None -> e
+  | Some a, Some b ->
+    Some { vars = Vars.merge (fun _ x y -> match (x, y) with Some x, Some y -> Some (R.hull x y) | _ -> None) a.vars b.vars;
+           mine = Mine.merge (fun (_, k) x y -> match (x, y) with
+               | Some x, Some y -> Some (R.hull x y)
+               | Some x, None -> Some (R.hull x (of_any walk b k))
+               | None, Some y -> Some (R.hull (of_any walk a k) y)
+               | None, None -> None) a.mine b.mine }
+
+(* the state after a block; None: its end is not reached *)
+let rec block (walk : body_walk) env b = List.fold_left (fun env s -> match env with Some e -> stmt walk e s | None -> (* (code that does not run) *) stmt walk { vars = Vars.empty; mine = Mine.empty } s |> fun _ -> None) (Some env) b
+
+(* A body, and what it leaves *)
+and whole_body (walk : body_walk) env b = Option.iter (fun e -> ignore (settle walk e)) (block walk env b)
+
+(* A statement: what is known after it, or None where nothing runs after it *)
+and stmt (walk : body_walk) env (s : stmt) : env option =
+  let { mark; gives; steps; known; found; mine_returned; _ } = walk in
+  let comps = List.concat_map comp_blocks (stmt_exprs s) in
+  let env = if comps = [] then env else forget (List.concat_map R.defined_ids comps) env in
+  List.iter (whole_body walk { env with mine = Mine.empty }) comps;
+  arguments walk env s;
+  let after ok = if ok then env else settle walk env in
+  match s.s with
+  | Assign (v, x) -> let env = after (quiet x) in Some (renamed walk [ v.vid ] (give env v (ev walk env x)))
+  | AugLocal (v, op, x) ->
+    let env = after (v.vty = TInt && x.ty = TInt && whole_op op x && quiet x) in
+    if v.vty <> TInt || x.ty <> TInt then Some (forget [ v.vid ] env)
+    else
+      let old = ev walk env { e = Local v; ty = TInt; loc = s.sloc } in
+      let old = match R.local found v with Some i when not (Vars.mem v.vid env.vars) -> i.range | _ -> old in
+      Some (give env v (R.binop op old (ev walk env x) ~exponent:(if op = A.Pow then R.const_exponent x else None)))
+  | Unpack (vs, { e = TupleLit xs; _ }) when List.length vs = List.length xs ->
+    let env = after (List.for_all quiet xs) in
+    let rs = List.map (ev walk env) xs in
+    Some (renamed walk (List.map (fun (v : var) -> v.vid) vs) (List.fold_left2 give env vs rs))
+  | Unpack (vs, x) -> let ids = List.map (fun (v : var) -> v.vid) vs in Some (renamed walk ids (forget ids (after (quiet x))))
+  | SetField (o, c, f, x) -> (
+    let env = after (quiet x && quiet o && (match o.ty with TClass k -> not (is_protocol k) && k.chost = None | _ -> false)) in
+    (if f.fty = TInt then Option.iter (fun k -> gives k (Some x) (lazy (ev walk env x))) (key c f));
+    match place walk c f with Some k when !overlooked <> Some s.id -> let r = stepped_to walk k x (ev walk env x) in mark s k r; Some (store walk env o k r) | _ -> Some env)
+  | AugField (o, c, f, op, x) -> (
+    let env = after (f.fty = TInt && x.ty = TInt && whole_op op x && quiet x && quiet_field o c f) in
+    (if f.fty = TInt then Option.iter (fun k -> gives k (if small_step op x then None else Some x) (lazy (R.none ""))) (key c f));
+    match place walk c f with
+    | Some k when !overlooked <> Some s.id ->
+      let r = R.binop op (read walk env o k) (ev walk env x) ~exponent:(if op = A.Pow then R.const_exponent x else None) in
+      let r = if Named.mem k steps && small_step op x then tested r else r in
+      mark s k r;
+      Some (store walk env o k r)
+    | _ -> Some env)
+  | ExprStmt x -> Some (after (quiet x))
+  | If (c, a, b) ->
+    let env = after (quiet c) in
+    let t, f = cuts walk env c in
+    join walk (block walk t a) (block walk f b)
+  | Pass | SuperInit -> Some env
+  | Return (Some x) ->
+    let env = after (quiet x) in
+    Option.iter (fun k ->
+        if Keys.mem k known then add walk k ~settled:true (stepped_to walk k x (ev walk env x));
+        gives k (Some x) (lazy (ev walk env x))) mine_returned;
+    ignore (settle walk env);
+    None
+  | Return None | Raise _ | Break | Continue -> ignore (settle walk env); None
+  | While (c, b) ->
+    let env = forget (R.defined_ids [ s ]) (settle walk env) in
+    let t, f = cuts walk env c in
+    whole_body walk t b;
+    Some (if R.has_break b then env else f)
+  | _ ->
+    let env = forget (R.defined_ids [ s ]) (settle walk env) in
+    List.iter (whole_body walk env) (stmt_blocks s);
+    Some env
+
 (* The values a body gives the fields, each place's hull, when they hold what [known] says before it.
    [follow]: whether nothing sees a value before the body's own next step. [mark]: told of each store. [steps]: the places
    that are stepped with a test. [gives]: told of the place, the expression, a step of the place itself, and the range, of
@@ -345,179 +565,8 @@ let written ?(mark = fun _ _ _ -> ()) ?(gives = fun _ _ _ -> ()) ?(steps = Named
       ~result:(fun callee -> Option.bind (result_key callee) (fun k -> Option.map (fun p -> p.held) (Keys.find_opt k known))) in
   let mine_returned = returned body in
   let out = ref Keys.empty in
-  let add k ~settled r =
-    out := Keys.update k (function
-        | None -> Some { settled = (if settled then r else R.point B.zero); held = r }
-        | Some p -> Some { settled = (if settled then R.hull p.settled r else p.settled); held = R.hull p.held r }) !out in
-  let settle env = Mine.iter (fun (_, k) r -> add k ~settled:true r) env.mine; { env with mine = Mine.empty } in
-  (* (the locals [ids] are given other values: what they named is so no more, and its fields are as they are) *)
-  let renamed ids env =
-    let gone, mine = Mine.partition (fun (o, _) _ -> List.mem o ids) env.mine in
-    if Mine.is_empty gone then env else (ignore (settle { env with mine = gone }); { env with mine }) in
-  let place c (f : field) =
-    if f.fty <> TInt then None else Option.bind (key c f) (fun k -> if Keys.mem k known then Some k else None) in
-  (* the field of an object that is not known to be one of those named, which may be any of them *)
-  let of_any env k = Mine.fold (fun (_, k') r acc -> if k' = k then R.hull acc r else acc) env.mine (Keys.find k known).settled in
-  let read env (o : expr) k =
-    match Option.bind (named_object o) (fun n -> Mine.find_opt (n, k) env.mine) with Some r -> r | None -> of_any env k in
-  let store env (o : expr) k r =
-    let named = if follow then named_object o else None in
-    add k ~settled:(named = None) r;
-    let mine = Mine.mapi (fun (_, k') m -> if k' = k then R.hull m r else m) env.mine in   (* (as above) *)
-    { env with mine = (match named with Some n -> Mine.add (n, k) r mine | None -> mine) } in
-  let stepped_to k x r = if Named.mem k steps && (match step_of x with Some from -> Named.mem from steps | None -> false) then tested r else r in
-  let rec ev env (x : expr) : R.range =
-    let r = R.of_expr found x in
-    if x.ty <> TInt then (match R.type_range x.ty with Some t -> t | None -> r)
-    else
-      let own = match x.e with
-        | Local v when R.factable v -> Vars.find_opt v.vid env.vars
-        | Field (o, c, f) -> Option.map (read env o) (place c f)
-        | Arith (op, a, b) when a.ty = TInt && b.ty = TInt ->
-          Some (R.binop op (ev env a) (ev env b) ~exponent:(if op = A.Pow then R.const_exponent b else None))
-        | Neg a when a.ty = TInt -> Some (R.neg (ev env a))
-        | IfExp (c, a, b) ->
-          let t, f = if quiet x then cuts env c else (env, env) in   (* (a call in a branch may store into what the test read) *)
-          Some (R.hull (ev t a) (ev f b))
-        | Call (Builtin { bk = Runtime; info = { bcall = CFunc "snakehead::abs_int"; _ } }, [ a ], _) -> Some (R.abs_ (ev env a))
-        | Call (Builtin { bk = Runtime; info = { bcall = CFunc "snakehead::min_of<snakehead::Int>"; _ } }, [ a; b ], _) -> Some (R.min_ (ev env a) (ev env b))
-        | Call (Builtin { bk = Runtime; info = { bcall = CFunc "snakehead::max_of<snakehead::Int>"; _ } }, [ a; b ], _) -> Some (R.max_ (ev env a) (ev env b))
-        | _ -> None in
-      match own with Some o -> R.meet o r | None -> r
-  (* what is known where the condition holds, and where it does not *)
-  and cuts env (c : expr) : env * env =
-    let into env (x : expr) (r : R.range) =
-      match x.e with
-      | Local v when R.factable v -> { env with vars = Vars.add v.vid r env.vars }
-      | Field (o, c, f) when follow -> (
-        match (named_object o, place c f) with
-        | Some n, Some k -> { env with mine = Mine.add (n, k) r env.mine }
-        | _ -> env)
-      | _ -> env in
-    let cut env (x : expr) (op : R.op) (other : R.range) =
-      into env x (R.cut_by [ { R.fv = 0; fop = op; flo = other.lo; fhi = other.hi; fvars = [] } ] 0 (ev env x)) in
-    (* x != n: where n is an end of what x may be, the end is the next *)
-    let apart env (x : expr) (y : expr) =
-      match Types.const_big y with
-      | Some n when x.ty = TInt ->
-        let r = ev env x in
-        let lo = if r.lo = Fin n then R.Fin (B.add n B.one) else r.lo and hi = if r.hi = Fin n then R.Fin (B.pred n) else r.hi in
-        if (lo == r.lo && hi == r.hi) || R.bcmp lo hi > 0 then env else into env x (R.make lo hi)
-      | _ -> env in
-    let differ env a b = if (a : expr).ty <> TInt || (b : expr).ty <> TInt then env else apart (apart env a b) b a in
-    let pair env op (a : expr) (b : expr) =
-      if a.ty <> TInt || b.ty <> TInt then env
-      else let ra = ev env a and rb = ev env b in cut (cut env a op rb) b (R.turned op) ra in
-    let rel (op : A.cmpop) = match op with Lt -> Some R.Lt | LtE -> Some R.Le | Gt -> Some R.Gt | GtE -> Some R.Ge | Eq -> Some R.Eq | _ -> None in
-    if not (quiet c) then (env, env)
-    else match c.e with
-      | Compare (NotEq, a, b) -> (differ env a b, pair env R.Eq a b)
-      | Compare (Eq, a, b) -> (pair env R.Eq a b, differ env a b)
-      | Compare (op, a, b) -> (
-        match rel op with
-        | Some o -> (pair env o a b, match R.opposite o with Some n -> pair env n a b | None -> env)
-        | None -> (env, env))
-      | Chain (xs, ops) ->
-        let rec go env = function
-          | a :: (b :: _ as rest), op :: ops -> go (match rel op with Some o -> pair env o a b | None -> env) (rest, ops)
-          | _ -> env in
-        (go env (xs, ops), env)
-      | And xs -> (List.fold_left (fun e y -> fst (cuts e y)) env xs, env)
-      | Or xs -> (env, List.fold_left (fun e y -> snd (cuts e y)) env xs)
-      | Not y -> let t, f = cuts env y in (f, t)
-      | _ -> (env, env) in
-  (* what the calls in the statement [s] give to parameters, whatever ran before them in it *)
-  let arguments env (s : stmt) =
-    let at = lazy (
-      let env = settle env in
-      match s.s with
-      | Assign _ | AugLocal _ | Unpack _ | SetField _ | AugField _ | ExprStmt _ | If _ | Return _ | Raise _ | BaseInit _ -> env
-      | _ -> { env with vars = (let ids = R.defined_ids [ s ] in Vars.filter (fun v _ -> not (List.mem v ids)) env.vars) }) in
-    let give targets args =
-      let rec go = function
-        | Some k :: ks, (a : expr) :: xs ->
-          (if Keys.mem k known || Named.mem k awaited then
-             let r = ev (Lazy.force at) a in
-             add k ~settled:true (stepped_to k a r));
-          gives k (Some a) (lazy (ev (Lazy.force at) a));
-          go (ks, xs)
-        | None :: ks, _ :: xs -> go (ks, xs)
-        | _ -> () in
-      go (targets, args) in
-    List.iter (iter_expr (fun (x : expr) -> match x.e with Call (callee, args, _) -> give (called callee args) args | _ -> ())) (stmt_exprs s);
-    match s.s with BaseInit (m, args, _) -> give (List.map (fun p -> Some (meth_param m p)) m.msig.params) args | _ -> () in
-  let forget ids env = { env with vars = Vars.filter (fun v _ -> not (List.mem v ids)) env.vars } in
-  let give env (v : var) r = if R.factable v then { env with vars = Vars.add v.vid r env.vars } else env in
-  let join a b = match (a, b) with
-    | None, e | e, None -> e
-    | Some a, Some b ->
-      Some { vars = Vars.merge (fun _ x y -> match (x, y) with Some x, Some y -> Some (R.hull x y) | _ -> None) a.vars b.vars;
-             mine = Mine.merge (fun (_, k) x y -> match (x, y) with
-                 | Some x, Some y -> Some (R.hull x y)
-                 | Some x, None -> Some (R.hull x (of_any b k))
-                 | None, Some y -> Some (R.hull (of_any a k) y)
-                 | None, None -> None) a.mine b.mine } in
-  (* the state after a block; None: its end is not reached *)
-  let rec block env b = List.fold_left (fun env s -> match env with Some e -> stmt e s | None -> (* (code that does not run) *) stmt { vars = Vars.empty; mine = Mine.empty } s |> fun _ -> None) (Some env) b
-  and whole env b = Option.iter (fun e -> ignore (settle e)) (block env b)
-  and stmt env (s : stmt) : env option =
-    let comps = List.concat_map comp_blocks (stmt_exprs s) in
-    let env = if comps = [] then env else forget (List.concat_map R.defined_ids comps) env in
-    List.iter (whole { env with mine = Mine.empty }) comps;
-    arguments env s;
-    let after ok = if ok then env else settle env in
-    match s.s with
-    | Assign (v, x) -> let env = after (quiet x) in Some (renamed [ v.vid ] (give env v (ev env x)))
-    | AugLocal (v, op, x) ->
-      let env = after (v.vty = TInt && x.ty = TInt && whole_op op x && quiet x) in
-      if v.vty <> TInt || x.ty <> TInt then Some (forget [ v.vid ] env)
-      else
-        let old = ev env { e = Local v; ty = TInt; loc = s.sloc } in
-        let old = match R.local found v with Some i when not (Vars.mem v.vid env.vars) -> i.range | _ -> old in
-        Some (give env v (R.binop op old (ev env x) ~exponent:(if op = A.Pow then R.const_exponent x else None)))
-    | Unpack (vs, { e = TupleLit xs; _ }) when List.length vs = List.length xs ->
-      let env = after (List.for_all quiet xs) in
-      let rs = List.map (ev env) xs in
-      Some (renamed (List.map (fun (v : var) -> v.vid) vs) (List.fold_left2 give env vs rs))
-    | Unpack (vs, x) -> let ids = List.map (fun (v : var) -> v.vid) vs in Some (renamed ids (forget ids (after (quiet x))))
-    | SetField (o, c, f, x) -> (
-      let env = after (quiet x && quiet o && (match o.ty with TClass k -> not (is_protocol k) && k.chost = None | _ -> false)) in
-      (if f.fty = TInt then Option.iter (fun k -> gives k (Some x) (lazy (ev env x))) (key c f));
-      match place c f with Some k when !overlooked <> Some s.id -> let r = stepped_to k x (ev env x) in mark s k r; Some (store env o k r) | _ -> Some env)
-    | AugField (o, c, f, op, x) -> (
-      let env = after (f.fty = TInt && x.ty = TInt && whole_op op x && quiet x && quiet_field o c f) in
-      (if f.fty = TInt then Option.iter (fun k -> gives k (if small_step op x then None else Some x) (lazy (R.none ""))) (key c f));
-      match place c f with
-      | Some k when !overlooked <> Some s.id ->
-        let r = R.binop op (read env o k) (ev env x) ~exponent:(if op = A.Pow then R.const_exponent x else None) in
-        let r = if Named.mem k steps && small_step op x then tested r else r in
-        mark s k r;
-        Some (store env o k r)
-      | _ -> Some env)
-    | ExprStmt x -> Some (after (quiet x))
-    | If (c, a, b) ->
-      let env = after (quiet c) in
-      let t, f = cuts env c in
-      join (block t a) (block f b)
-    | Pass | SuperInit -> Some env
-    | Return (Some x) ->
-      let env = after (quiet x) in
-      Option.iter (fun k ->
-          if Keys.mem k known then add k ~settled:true (stepped_to k x (ev env x));
-          gives k (Some x) (lazy (ev env x))) mine_returned;
-      ignore (settle env);
-      None
-    | Return None | Raise _ | Break | Continue -> ignore (settle env); None
-    | While (c, b) ->
-      let env = forget (R.defined_ids [ s ]) (settle env) in
-      let t, f = cuts env c in
-      whole t b;
-      Some (if R.has_break b then env else f)
-    | _ ->
-      let env = forget (R.defined_ids [ s ]) (settle env) in
-      List.iter (whole env) (stmt_blocks s);
-      Some env in
-  whole { vars = Vars.empty; mine = Mine.empty } body;
+  let walk = { mark; gives; steps; awaited; follow; known; found; mine_returned; out } in
+  whole_body walk { vars = Vars.empty; mine = Mine.empty } body;
   !out
 
 (* -- the fixed point ---------------------------------------------------------------------- *)
