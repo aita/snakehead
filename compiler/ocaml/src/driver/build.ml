@@ -940,6 +940,83 @@ let lay_data ~(project : Semantic.Project.t) dir =
     List.iter (fun n -> Toolchain.mkdir_p (Filename.dirname (Filename.concat dir n))) !Syntax.Place.named
   end
 
+(* What every object is keyed by: the compiler, the profile and the linker (their flags, and
+   whether an object is LLVM bitcode for ThinLTO), the form and the project's options *)
+let object_options (t : Toolchain.t) ~compiler ~loadable ~modules (project : Semantic.Project.t) =
+  [ "toolchain " ^ t.name ^ " " ^ compiler;
+    "debug " ^ String.concat "," (Toolchain.debug_info t);
+    "checks " ^ string_of_bool t.checks;
+    "int " ^ (if !Syntax.Int_mode.bigint then "big" else string_of_int !Syntax.Int_mode.bits);
+    "racy " ^ string_of_bool !Syntax.Threads.racy;
+    "hash_seed " ^ (match !Toolchain.hash_seed with Some n -> string_of_int n | None -> "none");
+    "profile " ^ Toolchain.profile_name t.profile ^ " lto " ^ string_of_bool (Toolchain.lto t)
+      ^ " lld " ^ Option.value t.lld ~default:"-" ^ " " ^ String.concat " " (Toolchain.opt_flags t @ Toolchain.cpu_key t);
+    "flags " ^ String.concat " " (Toolchain.extra_clang_flags ());
+    "modules " ^ string_of_bool modules;
+    "loadable " ^ (if loadable = None then "no" else String.concat " " Loadable.flags);
+    "include_dirs " ^ String.concat " " project.include_dirs;
+    "defines " ^ String.concat " " project.defines ]
+
+(* Function values by their C++ type, a copy of code for each: where the C++ compiler optimises for speed *)
+let by_cpp_type (t : Toolchain.t) = match Sys.getenv_opt "SNAKEHEAD_BY_TYPE" with
+  | Some "0" -> false | Some "1" -> true
+  | _ -> t.profile <> Toolchain.Dev && (match t.kind with Emscripten _ -> false | Clang _ | Gcc _ | Msvc _ -> true)
+
+(* The whole build's: these, and what only the link and the generated C++ depend on. ([libs]: where the C libraries of standard modules come from) *)
+let build_options (t : Toolchain.t) ~object_opts ~by_type ~libs ~modules ~runtime ~runtime_time (project : Semantic.Project.t) file =
+  let all = object_opts @
+    [ (* (a setting of --config is in no file that is looked at) *)
+      "config " ^ String.concat " " (List.map fst !Semantic.Project.config);
+      "load_native " ^ (match project.load_native with None -> "-" | Some b -> string_of_bool b);
+      "host_threads " ^ string_of_bool !Semantic.Relations.host_threads;
+      "host_keeps " ^ string_of_bool (Semantic.Project.host_keeps project);
+      "host_enters " ^ string_of_bool (Semantic.Project.enters project);
+      "libs " ^ Native.mode_name libs;
+      "libraries " ^ String.concat " " project.libraries;
+      "link " ^ Toolchain.link_flags_key t ~libraries:project.libraries ~undefined:[];
+      "dialects " ^ Semantic.Project.dialects_key project.dialects;
+      "snakeheadpath " ^ Option.value (Sys.getenv_opt "SNAKEHEADPATH") ~default:"";
+      "assert_ranges " ^ string_of_bool !Syntax.Int_mode.assert_ranges;
+      "eager_free " ^ string_of_bool !Syntax.Int_mode.eager_free;
+      "warnings " ^ String.concat " " (List.map (fun (k : Syntax.Diag.kind) -> Syntax.Diag.(mode_name (mode_of k.tag))) Syntax.Diag.kinds);
+      "record " ^ Option.value !Semantic.Infer.record_file ~default:"";
+      "stdlib " ^ String.concat " " (Semantic.Stdmods.search_dirs ());
+      "shadow_stack " ^ Option.value (Sys.getenv_opt "SNAKEHEAD_SHADOW_STACK") ~default:"" ^ (if List.mem "-DSNAKEHEAD_GC_GENERATIONAL" (Toolchain.extra_clang_flags ()) then " moving" else "");
+      "by_type " ^ string_of_bool by_type;
+      "value_classes " ^ Option.value (Semantic.Value_classes.setting ()) ~default:"";
+      "snakehead " ^ Lazy.force Cache.compiler;
+      (* which runtime, not its newest file alone: another checkout's may be as new to the second *)
+      Printf.sprintf "runtime %s newest %.6f" (norm_path runtime) runtime_time;
+      (* (what __file__ is: Syntax.Place) *)
+      "place " ^ (if !Syntax.Place.moved then "moved" else Sys.getcwd ());
+      "source " ^ file;
+      (* (what a runner of tests is, which is in no file, and the private names that it keeps: Tests) *)
+      "tests " ^ (match !Semantic.Context.test_names with
+          | None -> ""
+          | Some names -> String.concat " " (Digest.to_hex (Digest.string (Option.fold ~none:"" ~some:fst (!Semantic.Front_units.given file))) :: List.sort_uniq compare names));
+      "library " ^ (if t.profile = Toolchain.Dev && may_share ~modules project then Lazy.force Library_files.key else "its own");
+      Opt.key () ]
+  in
+  List.map (fun o -> String.concat "\\n" (String.split_on_char '\n' o)) all   (* (link_flags_key's has several) *)
+
+(* The modules that [n] depends on by [imports], directly or not, kept in [cache]. The units' import graph is acyclic
+   (import cycles are merged into one unit), so a memo is safe; a cycle is guarded anyway: a back edge keeps the
+   module itself, as a walk without the memo would: a superset of the modules, never a stale object. *)
+let import_closure (cache : (string, string list) Hashtbl.t) (imports : (string * string list) list) n =
+  let visiting : (string, unit) Hashtbl.t = Hashtbl.create 8 in
+  let rec closure n =
+    match Hashtbl.find_opt cache n with
+    | Some l -> l
+    | None ->
+      Hashtbl.replace visiting n ();
+      let direct = Option.value (List.assoc_opt n imports) ~default:[] in
+      let acc = List.concat_map (fun d -> if Hashtbl.mem visiting d then [ d ] else d :: closure d) direct in
+      Hashtbl.remove visiting n;
+      let acc = List.sort_uniq compare acc in
+      Hashtbl.replace cache n acc;
+      acc in
+  closure n
+
 (* Whether this is a release build of a large program, one of so much generated C++ ([files]). It makes its objects by functions
    of the runtime's (SNAKEHEAD_SHARED_CELLS in snakehead/core.hpp), as one built for size does, and not in the place, for its code
    is slower for its length. *)
@@ -1007,57 +1084,11 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
   (* --timings: the previous report goes first, so a build that fails leaves none *)
   if !Syntax.Timing.enabled then (try Sys.remove (Filename.concat dir (prog_name ^ ".timings.json")) with Sys_error _ -> ());
   let compiler = match t.kind with Toolchain.Clang c | Toolchain.Gcc c -> c | Toolchain.Emscripten e -> e | Toolchain.Msvc { cl; _ } -> cl in
-  (* what every object is keyed by: the compiler, the profile and the linker (their flags, and
-     whether an object is LLVM bitcode for ThinLTO), the form and the project's options *)
   Toolchain.vm_flags := [];   (* (known once the program is loaded) *)
   if loadable <> None || project.load_native = Some true then Loadable.check t ~modules;
-  let object_opts = [ "toolchain " ^ t.name ^ " " ^ compiler; "debug " ^ String.concat "," (Toolchain.debug_info t); "checks " ^ string_of_bool t.checks; "int " ^ (if !Syntax.Int_mode.bigint then "big" else string_of_int !Syntax.Int_mode.bits); "racy " ^ string_of_bool !Syntax.Threads.racy;
-               "hash_seed " ^ (match !Toolchain.hash_seed with Some n -> string_of_int n | None -> "none");
-               "profile " ^ Toolchain.profile_name t.profile ^ " lto " ^ string_of_bool (Toolchain.lto t)
-               ^ " lld " ^ Option.value t.lld ~default:"-" ^ " " ^ String.concat " " (Toolchain.opt_flags t @ Toolchain.cpu_key t);
-               "flags " ^ String.concat " " (Toolchain.extra_clang_flags ());
-               "modules " ^ string_of_bool modules;
-               "loadable " ^ (if loadable = None then "no" else String.concat " " Loadable.flags);
-               "include_dirs " ^ String.concat " " project.include_dirs;
-               "defines " ^ String.concat " " project.defines ] in
-  (* function values by their C++ type, a copy of code for each: where the C++ compiler optimises for speed *)
-  let by_type = match Sys.getenv_opt "SNAKEHEAD_BY_TYPE" with
-    | Some "0" -> false | Some "1" -> true
-    | _ -> t.profile <> Toolchain.Dev && (match t.kind with Emscripten _ -> false | Clang _ | Gcc _ | Msvc _ -> true) in
-  (* the whole build's: these, and what only the link and the generated C++ depend on *)
-  let opts = object_opts @
-             [ (* (a setting of --config is in no file that is looked at) *)
-               "config " ^ String.concat " " (List.map fst !Semantic.Project.config);
-               "load_native " ^ (match project.load_native with None -> "-" | Some b -> string_of_bool b);
-               "host_threads " ^ string_of_bool !Semantic.Relations.host_threads;
-               "host_keeps " ^ string_of_bool (Semantic.Project.host_keeps project);
-               "host_enters " ^ string_of_bool (Semantic.Project.enters project);
-               "libs " ^ Native.mode_name libs;
-               "libraries " ^ String.concat " " project.libraries;
-               "link " ^ Toolchain.link_flags_key t ~libraries:project.libraries ~undefined:[];
-               "dialects " ^ Semantic.Project.dialects_key project.dialects;
-               "snakeheadpath " ^ Option.value (Sys.getenv_opt "SNAKEHEADPATH") ~default:"";
-               "assert_ranges " ^ string_of_bool !Syntax.Int_mode.assert_ranges;
-               "eager_free " ^ string_of_bool !Syntax.Int_mode.eager_free;
-               "warnings " ^ String.concat " " (List.map (fun (k : Syntax.Diag.kind) -> Syntax.Diag.(mode_name (mode_of k.tag))) Syntax.Diag.kinds);
-               "record " ^ Option.value !Semantic.Infer.record_file ~default:"";
-               "stdlib " ^ String.concat " " (Semantic.Stdmods.search_dirs ());
-               "shadow_stack " ^ Option.value (Sys.getenv_opt "SNAKEHEAD_SHADOW_STACK") ~default:"" ^ (if List.mem "-DSNAKEHEAD_GC_GENERATIONAL" (Toolchain.extra_clang_flags ()) then " moving" else "");
-               "by_type " ^ string_of_bool by_type;
-               "value_classes " ^ Option.value (Semantic.Value_classes.setting ()) ~default:"";
-               "snakehead " ^ Lazy.force Cache.compiler;
-               (* which runtime, not its newest file alone: another checkout's may be as new to the second *)
-               Printf.sprintf "runtime %s newest %.6f" (norm_path runtime) runtime_time;
-               (* (what __file__ is: Syntax.Place) *)
-               "place " ^ (if !Syntax.Place.moved then "moved" else Sys.getcwd ());
-               "source " ^ file;
-               (* (what a runner of tests is, which is in no file, and the private names that it keeps: Tests) *)
-               "tests " ^ (match !Semantic.Context.test_names with
-                   | None -> ""
-                   | Some names -> String.concat " " (Digest.to_hex (Digest.string (Option.fold ~none:"" ~some:fst (!Semantic.Front_units.given file))) :: List.sort_uniq compare names));
-               "library " ^ (if t.profile = Toolchain.Dev && may_share ~modules project then Lazy.force Library_files.key else "its own");
-               Opt.key () ] in
-  let opts = List.map (fun o -> String.concat "\\n" (String.split_on_char '\n' o)) opts in   (* (link_flags_key's has several) *)
+  let object_opts = object_options t ~compiler ~loadable ~modules project in
+  let by_type = by_cpp_type t in
+  let opts = build_options t ~object_opts ~by_type ~libs ~modules ~runtime ~runtime_time project file in
   let keyed = Sys.getenv_opt "SNAKEHEAD_GENERATED_KEY" <> None in   (* (below, before the compiles) *)
   let unchanged = Syntax.Timing.phase "inputs" (fun () ->
       match previous_inputs inputs_file with
@@ -1243,42 +1274,15 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
        unit's digest, computed once per build: both are pure functions of the generated units.
        Recomputing a unit's whole closure for every unit and every interface digest for every
        (unit, imported unit) pair made the plan O(N^2) at 400 modules, its largest part after
-       the runtime's time (B6). The units' import graph is acyclic (import cycles are
-       merged into one unit), so a memo is safe; [visiting] guards a cycle anyway. *)
-    let closure_cache : (string, string list) Hashtbl.t = Hashtbl.create 64 in
-    let visiting : (string, unit) Hashtbl.t = Hashtbl.create 8 in
-    let rec closure n =
-      match Hashtbl.find_opt closure_cache n with
-      | Some l -> l
-      | None ->
-        Hashtbl.replace visiting n ();
-        let acc = List.concat_map (fun d ->
-            (* a back edge (no unit's import graph has one: cycles are merged into one unit)
-               keeps [d] itself, as the unmemoized walk did: a superset of the deps, never a
-               stale object *)
-            if Hashtbl.mem visiting d then [ d ] else d :: closure d)
-            (Option.value (List.assoc_opt n g.imports) ~default:[]) in
-        Hashtbl.remove visiting n;
-        let acc = List.sort_uniq compare acc in
-        Hashtbl.replace closure_cache n acc;
-        acc in
+       the runtime's time (B6). *)
+    let closure_cache = Hashtbl.create 64 in
+    let closure = import_closure closure_cache g.imports in
     (* The BMIs an interface unit's BMI needs: its interface's imports (generate's
        interface_imports: the program's modules its declarations name) and theirs, directly or
        not. An interface whose bodies alone use another module does not wait for its BMI, so a
        chain's interfaces compile in parallel. *)
-    let interface_closure_cache : (string, string list) Hashtbl.t = Hashtbl.create 64 in
-    let rec interface_closure n =
-      match Hashtbl.find_opt interface_closure_cache n with
-      | Some l -> l
-      | None ->
-        Hashtbl.replace visiting n ();
-        let direct = Option.value (List.assoc_opt n g.interface_imports) ~default:[] in
-        let acc = List.concat_map (fun d ->
-            if Hashtbl.mem visiting d then [ d ] else d :: interface_closure d) direct in
-        Hashtbl.remove visiting n;
-        let acc = List.sort_uniq compare acc in
-        Hashtbl.replace interface_closure_cache n acc;
-        acc in
+    let interface_closure_cache = Hashtbl.create 64 in
+    let interface_closure = import_closure interface_closure_cache g.interface_imports in
     (* what an object reads of the modules it imports: their interface units, or in the header
        form their headers (comments blanked, Summary.interface_digest). An object is a function
        of its own text and of what it reads; a fact of the whole program that changes an
