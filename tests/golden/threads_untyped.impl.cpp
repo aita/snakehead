@@ -39,6 +39,7 @@ Any Box::step(Any k)
 {
     SNK_DEF("step", 14, Any);
 
+    const py::call_level level_;
     py::store(this, this->v, py::stored<Any>(this, k));
             SNK_ROOTS(this, k, (Any) tmp_1, (Any) value_1, (list<Any>) tmp_4, (Any) part_index,
                     (Int) value_2, (Int) part_index_result, (list<Any>) tmp_8, (Any) tmp_9,
@@ -93,6 +94,7 @@ SNK_SMALL str Named::repr_()
 {
     SNK_DEF("__repr__", 21, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
     // L22: return "Named(" + str(self.v) + ")"
     str tmp_1 = py::dyn::as_str(py::dyn::str_text(py::load(this->v)));
@@ -103,8 +105,9 @@ SNK_SMALL str Named::repr_()
 // L25: def pick(table, key, other=None):
 SNK_SMALL Any pick(Any table, str key, Optional<Int> other)
 {
-    SNK_DEF("pick", 25, Any);  SNK_ROOTS(table, key, other, (Any) value_1);
+    SNK_DEF("pick", 25, Any);
 
+    const py::call_level level_;  SNK_ROOTS(table, key, other, (Any) value_1);
     // L26: return table[key] if key in table else other
     bool tmp_1 = py::dyn::is_in(py::box(key), table);  SNK_CHECK_GC(26);
     Any value_1;  SNK_KEEP(value_1);
@@ -123,6 +126,7 @@ Any work(Int n)
 {
     SNK_DEF("work", 38, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_step_1{"step"};
     static constinit const py::dyn::Site site_v_1{"v"};
     static constinit const py::dyn::Site site_kind_1{"kind"};
@@ -264,6 +268,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_v_1{"v"};
     static constinit const py::dyn::Site site_items_1{"items"};
             SNK_ROOTS((Box*) box_1, (Any) tmp_1, (Named*) named_1, (Any) tmp_2,

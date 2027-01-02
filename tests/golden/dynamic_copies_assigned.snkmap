@@ -5,207 +5,207 @@ file dynamic_copies_assigned.impl.cpp dynamic_copies_assigned.py
 33 64 def __init__(self, v):
 35 65 self.v = v
 39 67 def scaled(self, k):
-73 68 k = k + 1
-75 69 return self.v * k
-f 40 77 67 scaled
-80 67 def scaled(self, k):
-82 68 k = k + 1
-83 69 return self.v * k
-87 67 def scaled(self, k):
-91 68 k = k + 1
-93 69 return self.v * k
-f 88 96 67 scaled
-99 7 def collatz(a, n):
-103 8 steps = 0
-114 9 while a < n:
-118 10 b = a
-125 11 while b > 1:
-129 12 if b % 2 == 0:
-148 13 b = b // 2
-150 15 b = b * 3 + 1
-181 16 steps = steps + 1
-183 17 a = a + 1
-185 18 return steps, a
-f 100 186 7 collatz
-189 7 def collatz(a, n):
-294 8 steps = 0
-295 9 while a < n:
-296 10 b = a
-297 11 while b > 1:
-298 12 if b % 2 == 0:
-299 13 b = b // 2
-301 15 b = b * 3 + 1
-303 16 steps = steps + 1
-305 17 a = a + 1
-307 18 return steps, a
-f 190 308 7 collatz
-311 7 def collatz(a, n):
-315 8 steps = 0
-316 9 while a < n:
-317 10 b = a
-318 11 while b > 1:
-319 12 if b % 2 == 0:
-320 13 b = b // 2
-322 15 b = b * 3 + 1
-324 16 steps = steps + 1
-326 17 a = a + 1
-328 18 return steps, a
-f 312 329 7 collatz
-332 7 def collatz(a, n):
-336 8 steps = 0
-347 9 while a < n:
-351 10 b = a
-358 11 while b > 1:
-362 12 if b % 2 == 0:
-381 13 b = b // 2
-383 15 b = b * 3 + 1
-414 16 steps = steps + 1
-416 17 a = a + 1
-420 18 return steps, a
-f 333 422 7 collatz
-425 21 def becomes(x, n):
-429 23 kinds = []
-434 24 for _ in range(n):
-450 25 kinds.append("int" if isinstance(x, int) else "float" if isinstance(x, float) else "other")
-452 26 x = x / 2
-459 25 kinds.append("int" if isinstance(x, int) else "float" if isinstance(x, float) else "other")
-461 26 x = x / 2
-466 27 return kinds, x
-f 426 469 21 becomes
-472 21 def becomes(x, n):
-476 23 kinds = []
-481 24 for _ in range(n):
-495 25 kinds.append("int" if isinstance(x, int) else "float" if isinstance(x, float) else "other")
-497 26 x = x / 2
-505 25 kinds.append("int" if isinstance(x, int) else "float" if isinstance(x, float) else "other")
-507 26 x = x / 2
-513 27 return kinds, x
-f 473 516 21 becomes
-519 21 def becomes(x, n):
-523 23 kinds = []
-528 24 for _ in range(n):
-540 25 kinds.append("int" if isinstance(x, int) else "float" if isinstance(x, float) else "other")
-541 26 x = x / 2
-549 25 kinds.append("int" if isinstance(x, int) else "float" if isinstance(x, float) else "other")
-550 26 x = x / 2
-556 27 return kinds, x
-f 520 559 21 becomes
-562 30 def texts(x):
-566 31 if isinstance(x, int):
-568 32 x = str(x) + "!"
-571 33 if isinstance(x, str):
-573 34 return x * 2
-576 35 return x
-f 563 577 30 texts
-580 30 def texts(x):
-584 31 if isinstance(x, int):
-586 32 x = str(x) + "!"
-589 33 if isinstance(x, str):
-591 34 return x * 2
-594 35 return x
-f 581 595 30 texts
-598 30 def texts(x):
-603 31 if isinstance(x, int):
-604 32 x = str(x) + "!"
-608 34 return x * 2
-f 599 610 30 texts
-613 30 def texts(x):
-617 31 if isinstance(x, int):
-618 32 x = str(x) + "!"
-622 33 if isinstance(x, str):
-624 34 return x * 2
-627 35 return x
-f 614 628 30 texts
-631 38 def passes(x, n):
-638 40 x = x * 0.5 if n else x
-648 41 return texts(x)
-f 632 657 38 passes
-660 38 def passes(x, n):
-665 40 x = x * 0.5 if n else x
-676 41 return texts(x)
-f 661 682 38 passes
-685 38 def passes(x, n):
-689 40 x = x * 0.5 if n else x
-691 41 return texts(x)
-f 686 695 38 passes
-698 44 def halves(x, k):
-718 45 x += k
-719 46 x //= 2
-721 47 return x
-f 699 722 44 halves
-725 44 def halves(x, k):
-748 45 x += k
-749 46 x //= 2
-751 47 return x
-f 726 752 44 halves
-755 44 def halves(x, k):
-760 45 x += k
-762 46 x //= 2
-763 47 return x
-f 756 764 44 halves
-767 50 def mandel(w, h, top):
-771 51 count = 0
-773 52 y = 0
-781 53 while y < h:
-785 54 x = 0
-786 55 while x < w:
-803 56 if x * 3.0 / w - top < y * 2.0 / h - 1:
-808 57 count = count + 1
-810 58 x = x + 1
-812 55 while x < w:
-823 56 if x * 3.0 / w - top < y * 2.0 / h - 1:
-870 57 count = count + 1
-872 58 x = x + 1
-875 59 y = y + 1
-877 60 return count
-f 768 878 50 mandel
-881 50 def mandel(w, h, top):
-988 51 count = 0
-989 52 y = 0
-990 53 while y < h:
-991 54 x = 0
-992 55 while x < w:
-995 56 if x * 3.0 / w - top < y * 2.0 / h - 1:
-1005 57 count = count + 1
-1007 58 x = x + 1
-1009 59 y = y + 1
-1011 60 return count
-f 882 1012 50 mandel
-1015 50 def mandel(w, h, top):
-1127 51 count = 0
-1128 52 y = 0
-1129 53 while y < h:
-1130 54 x = 0
-1131 55 while x < w:
-1134 56 if x * 3.0 / w - top < y * 2.0 / h - 1:
-1146 57 count = count + 1
-1148 58 x = x + 1
-1150 59 y = y + 1
-1152 60 return count
-f 1016 1153 50 mandel
-1156 72 def told(name, x):
-1160 73 print(name, x)
-f 1157 1161 72 told
-1164 76 def main():
-1180 77 told("collatz", collatz(1, 30))
-1184 78 told("collatz", collatz(1.0, 6))
-1188 79 told("becomes", becomes(7, 3))
-1193 80 told("becomes", becomes(1.5, 2))
-1197 81 told("texts", [texts(3), texts("ab"), texts(2.5)])
-1215 82 told("passes", [passes(3, 0), passes(3, 1), passes(2.5, 0)])
-1234 83 told("halves", [halves(7, 2), halves(7.5, 2), halves(7, 0.5), halves(True, 1)])
-1254 84 told("mandel", [mandel(8, 6, 2.0), mandel(4, 4.0, 2)])
-1260 85 b = Box(3)
-1262 86 told("scaled", [b.scaled(2), b.scaled(0.5)])
-1266 87 try:
-1268 88 told("mixed", collatz("a", 3))
-l 1267 1273
-1275 90 print(type(e).__name__, e)
-l 1274 1277
-f 1165 1278 76 main
-1281 93 main()
-f 1282 1286 1 <module>
-g 1329
-1330 93 main()
-g 1333
-1334 93 main()
+74 68 k = k + 1
+76 69 return self.v * k
+f 40 78 67 scaled
+81 67 def scaled(self, k):
+83 68 k = k + 1
+84 69 return self.v * k
+88 67 def scaled(self, k):
+92 68 k = k + 1
+94 69 return self.v * k
+f 89 97 67 scaled
+100 7 def collatz(a, n):
+105 8 steps = 0
+116 9 while a < n:
+120 10 b = a
+127 11 while b > 1:
+131 12 if b % 2 == 0:
+150 13 b = b // 2
+152 15 b = b * 3 + 1
+183 16 steps = steps + 1
+185 17 a = a + 1
+187 18 return steps, a
+f 101 188 7 collatz
+191 7 def collatz(a, n):
+296 8 steps = 0
+297 9 while a < n:
+298 10 b = a
+299 11 while b > 1:
+300 12 if b % 2 == 0:
+301 13 b = b // 2
+303 15 b = b * 3 + 1
+305 16 steps = steps + 1
+307 17 a = a + 1
+309 18 return steps, a
+f 192 310 7 collatz
+313 7 def collatz(a, n):
+317 8 steps = 0
+318 9 while a < n:
+319 10 b = a
+320 11 while b > 1:
+321 12 if b % 2 == 0:
+322 13 b = b // 2
+324 15 b = b * 3 + 1
+326 16 steps = steps + 1
+328 17 a = a + 1
+330 18 return steps, a
+f 314 331 7 collatz
+334 7 def collatz(a, n):
+339 8 steps = 0
+350 9 while a < n:
+354 10 b = a
+361 11 while b > 1:
+365 12 if b % 2 == 0:
+384 13 b = b // 2
+386 15 b = b * 3 + 1
+417 16 steps = steps + 1
+419 17 a = a + 1
+423 18 return steps, a
+f 335 425 7 collatz
+428 21 def becomes(x, n):
+433 23 kinds = []
+438 24 for _ in range(n):
+454 25 kinds.append("int" if isinstance(x, int) else "float" if isinstance(x, float) else "other")
+456 26 x = x / 2
+463 25 kinds.append("int" if isinstance(x, int) else "float" if isinstance(x, float) else "other")
+465 26 x = x / 2
+470 27 return kinds, x
+f 429 473 21 becomes
+476 21 def becomes(x, n):
+481 23 kinds = []
+486 24 for _ in range(n):
+500 25 kinds.append("int" if isinstance(x, int) else "float" if isinstance(x, float) else "other")
+502 26 x = x / 2
+510 25 kinds.append("int" if isinstance(x, int) else "float" if isinstance(x, float) else "other")
+512 26 x = x / 2
+518 27 return kinds, x
+f 477 521 21 becomes
+524 21 def becomes(x, n):
+529 23 kinds = []
+534 24 for _ in range(n):
+546 25 kinds.append("int" if isinstance(x, int) else "float" if isinstance(x, float) else "other")
+547 26 x = x / 2
+555 25 kinds.append("int" if isinstance(x, int) else "float" if isinstance(x, float) else "other")
+556 26 x = x / 2
+562 27 return kinds, x
+f 525 565 21 becomes
+568 30 def texts(x):
+572 31 if isinstance(x, int):
+574 32 x = str(x) + "!"
+577 33 if isinstance(x, str):
+579 34 return x * 2
+582 35 return x
+f 569 583 30 texts
+586 30 def texts(x):
+590 31 if isinstance(x, int):
+592 32 x = str(x) + "!"
+595 33 if isinstance(x, str):
+597 34 return x * 2
+600 35 return x
+f 587 601 30 texts
+604 30 def texts(x):
+609 31 if isinstance(x, int):
+610 32 x = str(x) + "!"
+614 34 return x * 2
+f 605 616 30 texts
+619 30 def texts(x):
+623 31 if isinstance(x, int):
+624 32 x = str(x) + "!"
+628 33 if isinstance(x, str):
+630 34 return x * 2
+633 35 return x
+f 620 634 30 texts
+637 38 def passes(x, n):
+645 40 x = x * 0.5 if n else x
+655 41 return texts(x)
+f 638 664 38 passes
+667 38 def passes(x, n):
+672 40 x = x * 0.5 if n else x
+683 41 return texts(x)
+f 668 689 38 passes
+692 38 def passes(x, n):
+696 40 x = x * 0.5 if n else x
+698 41 return texts(x)
+f 693 702 38 passes
+705 44 def halves(x, k):
+726 45 x += k
+727 46 x //= 2
+729 47 return x
+f 706 730 44 halves
+733 44 def halves(x, k):
+757 45 x += k
+758 46 x //= 2
+760 47 return x
+f 734 761 44 halves
+764 44 def halves(x, k):
+769 45 x += k
+771 46 x //= 2
+772 47 return x
+f 765 773 44 halves
+776 50 def mandel(w, h, top):
+781 51 count = 0
+783 52 y = 0
+791 53 while y < h:
+795 54 x = 0
+796 55 while x < w:
+813 56 if x * 3.0 / w - top < y * 2.0 / h - 1:
+818 57 count = count + 1
+820 58 x = x + 1
+822 55 while x < w:
+833 56 if x * 3.0 / w - top < y * 2.0 / h - 1:
+880 57 count = count + 1
+882 58 x = x + 1
+885 59 y = y + 1
+887 60 return count
+f 777 888 50 mandel
+891 50 def mandel(w, h, top):
+998 51 count = 0
+999 52 y = 0
+1000 53 while y < h:
+1001 54 x = 0
+1002 55 while x < w:
+1005 56 if x * 3.0 / w - top < y * 2.0 / h - 1:
+1015 57 count = count + 1
+1017 58 x = x + 1
+1019 59 y = y + 1
+1021 60 return count
+f 892 1022 50 mandel
+1025 50 def mandel(w, h, top):
+1137 51 count = 0
+1138 52 y = 0
+1139 53 while y < h:
+1140 54 x = 0
+1141 55 while x < w:
+1144 56 if x * 3.0 / w - top < y * 2.0 / h - 1:
+1156 57 count = count + 1
+1158 58 x = x + 1
+1160 59 y = y + 1
+1162 60 return count
+f 1026 1163 50 mandel
+1166 72 def told(name, x):
+1170 73 print(name, x)
+f 1167 1171 72 told
+1174 76 def main():
+1190 77 told("collatz", collatz(1, 30))
+1194 78 told("collatz", collatz(1.0, 6))
+1198 79 told("becomes", becomes(7, 3))
+1203 80 told("becomes", becomes(1.5, 2))
+1207 81 told("texts", [texts(3), texts("ab"), texts(2.5)])
+1225 82 told("passes", [passes(3, 0), passes(3, 1), passes(2.5, 0)])
+1244 83 told("halves", [halves(7, 2), halves(7.5, 2), halves(7, 0.5), halves(True, 1)])
+1264 84 told("mandel", [mandel(8, 6, 2.0), mandel(4, 4.0, 2)])
+1270 85 b = Box(3)
+1272 86 told("scaled", [b.scaled(2), b.scaled(0.5)])
+1276 87 try:
+1278 88 told("mixed", collatz("a", 3))
+l 1277 1283
+1285 90 print(type(e).__name__, e)
+l 1284 1287
+f 1175 1288 76 main
+1291 93 main()
+f 1292 1296 1 <module>
+g 1339
+1340 93 main()
+g 1343
+1344 93 main()

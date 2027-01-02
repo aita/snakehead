@@ -29,8 +29,9 @@ SNK_SMALL void C::init_(Int n)
 // L13: def f(self):
 SNK_SMALL Any C::f()
 {
-    SNK_DEF("f", 13, Any);  SNK_ROOTS(this);
+    SNK_DEF("f", 13, Any);
 
+    const py::call_level level_;  SNK_ROOTS(this);
     // L14: return add
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_property_called::add>,
@@ -48,8 +49,9 @@ SNK_SMALL Any C::f()
 // L17: def g(self):
 Any C::g()
 {
-    SNK_DEF("g", 17, Any);  SNK_ROOTS(this);
+    SNK_DEF("g", 17, Any);
 
+    const py::call_level level_;  SNK_ROOTS(this);
     // L18: return lambda x: x * self.n
     Any tmp_1 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{this}),
             []() -> const py::dyn::FuncInfo* {
@@ -63,8 +65,9 @@ Any C::g()
 // L18: lambda x:
 Any lambda_closure_0::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 18, Any);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 18, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L18: x * self.n
     Any tmp_1 = py::dyn::mul(x, py::box(self_->n));  SNK_DROP(x); SNK_CHECK(18); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -93,6 +96,7 @@ SNK_SMALL Any add(Any x, Any y)
     static constexpr py::Function fn_{"add", snk_file_, 4};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     // L5: return x + y
     Any tmp_1 = py::dyn::add(x, y);  SNK_CHECK(5); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -103,6 +107,7 @@ void main()
 {
     SNK_DEF("main", 25, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_f_1{"f"};
     static constinit const py::dyn::Site site_f_2{"f"};
     static constinit const py::dyn::Site site_g_1{"g"};

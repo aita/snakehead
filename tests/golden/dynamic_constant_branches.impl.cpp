@@ -34,8 +34,9 @@ SNK_SMALL void P::init_()
 // L6: def get(o, key):
 SNK_SMALL Any get(P* o, Any key)
 {
-    SNK_DEF("get", 6, Any);  SNK_ROOTS(o, key, (Any) tmp_1);
+    SNK_DEF("get", 6, Any);
 
+    const py::call_level level_;  SNK_ROOTS(o, key, (Any) tmp_1);
     // L7: if callable(key): return key(o)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "callable", {key});  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(7);
@@ -54,6 +55,7 @@ SNK_SMALL str text(Any fmt)
 {
     SNK_DEF("text", 10, str);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_decode_1{"decode"};  SNK_ROOTS(fmt);
     // L11: if isinstance(fmt, bytes): fmt = fmt.decode()
     bool tmp_1 =
@@ -74,6 +76,7 @@ Any text2(Any fmt)
 {
     SNK_DEF("text2", 14, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_decode_1{"decode"};  SNK_ROOTS(fmt);
     SNK_TRY {
         // L15: fmt = fmt.decode()
@@ -89,6 +92,7 @@ SNK_SMALL Any items(str fmt)
 {
     SNK_DEF("items", 19, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};  SNK_ROOTS(fmt, (Any) tmp_1);
     if (py::any_is_dict(py::box(fmt))) {
         // L20: return list(fmt.items())
@@ -105,8 +109,9 @@ SNK_SMALL Any items(str fmt)
 // L23: def order(fmt):
 Any order(Any fmt)
 {
-    SNK_DEF("order", 23, Any);  SNK_ROOTS(fmt, (Any) tmp_2);
+    SNK_DEF("order", 23, Any);
 
+    const py::call_level level_;  SNK_ROOTS(fmt, (Any) tmp_2);
     if (py::any_is_str(fmt)) {
         // L24: return fmt[0] in "<>"
         str tmp_1 = py::unbox_str(fmt, nullptr);  SNK_CHECK(24); SNK_GC_WITH(tmp_1);
@@ -128,6 +133,7 @@ Any read(Any data, Any fmt)
 {
     SNK_DEF("read", 29, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_decode_1{"decode"};
             SNK_ROOTS(data, fmt, (std::variant<bytes, str>) tmp_2);
     // L30: if isinstance(fmt, bytes): fmt = fmt.decode()
@@ -157,6 +163,7 @@ Any snk_h_ov200_read(bytes data, Any fmt)
 {
     SNK_DEF("read", 29, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_decode_1{"decode"};  SNK_ROOTS(data, fmt);
     // L30: if isinstance(fmt, bytes): fmt = fmt.decode()
     bool tmp_1 =
@@ -193,8 +200,9 @@ Any snk_h_ov250_read(bytes data, std::variant<bytes, str> fmt)
 // L33: def bad(data, fmt):
 Any bad(Any data, Any fmt)
 {
-    SNK_DEF("bad", 33, Any);  SNK_ROOTS(data, fmt, (std::variant<bytes, str>) tmp_1);
+    SNK_DEF("bad", 33, Any);
 
+    const py::call_level level_;  SNK_ROOTS(data, fmt, (std::variant<bytes, str>) tmp_1);
     // L34: return struct.unpack(fmt, data)
     std::variant<bytes, str> tmp_1 =
             py::dyn::to_union<std::variant<bytes, str>>(fmt, "bytes | str");
@@ -259,6 +267,7 @@ SNK_SMALL Any pick(Any o, Any name)
     static constexpr py::Function fn_{"pick", snk_file_, 41};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
             SNK_ROOTS(o, name, (Any) tmp_1);
     if (name.is_none()) {
@@ -283,6 +292,7 @@ std::variant<C*, Int, str> snk_h_ov200_pick(C* o, str name)
 {
     SNK_DEF("pick", 41, std::variant<C*, Int, str>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(o);
     if (py::box(str("x")).is_none()) {
         return std::variant<C*, Int, str>{std::in_place_index<0>, o};
@@ -304,6 +314,7 @@ std::variant<C*, Int, str> snk_h_ov250_pick(C* o, str name)
 {
     SNK_DEF("pick", 41, std::variant<C*, Int, str>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_y_1{"_y"};  SNK_ROOTS(o);
     if (py::box(str("_y")).is_none()) {
         return std::variant<C*, Int, str>{std::in_place_index<0>, o};
@@ -345,7 +356,8 @@ SNK_SMALL Any conv(Int v, Any how)
     }
     static constexpr py::Function fn_{"conv", snk_file_, 49};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(v, how);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(v, how);
     // L50: if how == "int": return int(v)
     bool tmp_1 = py::dyn::eq(how, py::box(str("int")));  SNK_CHECK_GC(50);
     if (tmp_1) {
@@ -364,10 +376,11 @@ SNK_SMALL Any conv(Int v, Any how)
 Any rd(Any d, Any f, Any how)
 {
     SNK_DEF("rd", 53, Any);
-    SNK_ROOTS(d, f, how, (std::variant<bytes, str>) tmp_1, (Any) tmp_2,
-            (std::variant<bytearray, bytes>) tmp_3, (tuple_of<Any>) unpack_1,
-            (py::shadow::ErasedWide) held);
 
+    const py::call_level level_;
+            SNK_ROOTS(d, f, how, (std::variant<bytes, str>) tmp_1, (Any) tmp_2,
+                    (std::variant<bytearray, bytes>) tmp_3, (tuple_of<Any>) unpack_1,
+                    (py::shadow::ErasedWide) held);
     // L54: a, = struct.unpack(f, d)
     std::variant<bytes, str> tmp_1 = py::dyn::to_union<std::variant<bytes, str>>(f, "bytes | str");
             SNK_KEEP(tmp_1); SNK_CHECK_GC(54);
@@ -410,6 +423,7 @@ Any lambda_closure_0::operator()(Any p)
 {
     SNK_DEF("<lambda>", 9, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_v_1{"v"};  SNK_ROOTS(p);
     // L9: p.v + 1
     Int tmp_1 = py::dyn::is_exactly<P>(p) ? Int(py::dyn::as_a<P>(p)->v)
@@ -422,6 +436,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_constant_branches::snk_u_Zudyncls_CZd_x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_constant_branches::snk_h_set_Zudyncls_CZd_x = false;
     dynamic_constant_branches::snk_u_Zudyncls_CZd_Zuy = py::stored_global<Any>(py::dyn::unbound());

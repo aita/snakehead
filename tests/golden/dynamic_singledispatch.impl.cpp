@@ -153,8 +153,9 @@ namespace snk::dynamic_singledispatch {
 // generic
 SNK_SMALL Any _decorated_show(Any x, Any sep)
 {
-    SNK_DEF("show", 5, Any);  SNK_ROOTS(x, (str) tmp_1);
+    SNK_DEF("show", 5, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x, (str) tmp_1);
     // L8: return f"obj {x}"
     str tmp_1 = py::dyn::as_str(py::dyn::plain_text(x));
             SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(8);
@@ -164,8 +165,9 @@ SNK_SMALL Any _decorated_show(Any x, Any sep)
 // L9: @show.register(int) def _(x, sep=","):
 SNK_SMALL Any snk_u_Zudecorated_Zu(Any x, Any sep)
 {
-    SNK_DEF("_", 9, Any);  SNK_ROOTS(x, (str) tmp_1);
+    SNK_DEF("_", 9, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x, (str) tmp_1);
     // L10: return f"int {x}"
     str tmp_1 = py::dyn::as_str(py::dyn::plain_text(x));
             SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(10);
@@ -192,6 +194,7 @@ Any _decorated_show_seq(Any x, Any sep)
 {
     SNK_DEF("show_seq", 13, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_join_1{"join"};
     static constinit const py::dyn::Site site_join_2{"join"};
     // L15: return "seq " + sep.join(show(i) for i in x)
@@ -228,8 +231,9 @@ SNK_SMALL Any snk_u_Zudecorated_ZuZd_4(Any x, Any sep)
 // L31: @functools.singledispatch def area(s):
 void _decorated_area(Any s)
 {
-    SNK_DEF("area", 31, void);  SNK_ROOTS(s);
+    SNK_DEF("area", 31, void);
 
+    const py::call_level level_;  SNK_ROOTS(s);
     // L32: raise NotImplementedError(type(s).__name__)
     str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {s}));
             SNK_DROP(s); SNK_CHECK(32); SNK_GC_WITH(tmp_1);
@@ -266,6 +270,7 @@ SNK_SMALL Any snk_u_Zudecorated_ZuZd_5(Sq* s)
     static constexpr py::Function fn_{"_", snk_file_, 35};
     SNK_FRAME(Any);
     SNK_ENTER();
+    const py::call_level level_;
     // L36: return s.a ** 2
     SNK_REQUIRE(py::not_none_attr_ok(s, "a"), 36);  SNK_ROOTS(s);
     Any tmp_1 = py::dyn::power(py::not_none(s)->a, py::box(Int(2)));
@@ -284,18 +289,20 @@ Any lambda_closure_0::operator()(Any x, Any sep)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (::snk::_dyn_functools::singledispatch*) singledispatch_1, (Any) tmp_2,
-            (Any) register_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) register_2, (Any) tmp_6,
-            (Any) tmp_7, (Any) tmp_8, (Any) register_3, (Any) tmp_9, (Any) register_4,
-            (Any) _decorated_show_seq_3_1, (Any) tmp_10, (Any) tmp_11,
-            (Any) _decorated_show_seq_2_1, (Any) _decorated_show_seq_4_1, (Any) tmp_12,
-            (Any) register_5, (Any) tmp_13, (Any) tmp_14, (Any) held21, (Any) held21_2,
-            (Any) held21_3, (Any) held21_4, (Any) held21_5, (Any) held21_6, (Any) register_6,
-            (Any) tmp_15, (Any) tmp_16, (Any) held24, (Any) held24_2, (Any) tmp_17,
-            (Any) dispatch_1, (Any) tmp_18, (Any) dispatch_2, (Int) held24_4, (Any) held24_5,
-            (Any) tmp_19, (Any) held24_6, (Any) cls, (Any) tmp_20, (Any) tmp_21, (Any) tmp_24,
-            (::snk::_dyn_functools::singledispatch*) singledispatch_2, (Any) register_7);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (::snk::_dyn_functools::singledispatch*) singledispatch_1,
+                    (Any) tmp_2, (Any) register_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (Any) register_2, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) register_3,
+                    (Any) tmp_9, (Any) register_4, (Any) _decorated_show_seq_3_1, (Any) tmp_10,
+                    (Any) tmp_11, (Any) _decorated_show_seq_2_1, (Any) _decorated_show_seq_4_1,
+                    (Any) tmp_12, (Any) register_5, (Any) tmp_13, (Any) tmp_14, (Any) held21,
+                    (Any) held21_2, (Any) held21_3, (Any) held21_4, (Any) held21_5, (Any) held21_6,
+                    (Any) register_6, (Any) tmp_15, (Any) tmp_16, (Any) held24, (Any) held24_2,
+                    (Any) tmp_17, (Any) dispatch_1, (Any) tmp_18, (Any) dispatch_2, (Int) held24_4,
+                    (Any) held24_5, (Any) tmp_19, (Any) held24_6, (Any) cls, (Any) tmp_20,
+                    (Any) tmp_21, (Any) tmp_24,
+                    (::snk::_dyn_functools::singledispatch*) singledispatch_2, (Any) register_7);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(3);
     // L5: singledispatch
     Any tmp_1 =

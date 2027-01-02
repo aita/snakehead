@@ -104,9 +104,10 @@ Any Q::go()
 void W::init_(list<str> fmts)
 {
     SNK_DEF("__init__", 56, void);
-    SNK_ROOTS(this, fmts, (str) F, (Any) snk_u, (Any) snk_u_1, (::snk::struct_::Struct*) struct_1,
-            (Any) snk_u_2);
 
+    const py::call_level level_;
+            SNK_ROOTS(this, fmts, (str) F, (Any) snk_u, (Any) snk_u_1,
+                    (::snk::struct_::Struct*) struct_1, (Any) snk_u_2);
     for (str F : fmts) {  SNK_KEEP(F); SNK_GC_POLL(57);
         // L57: self.w = struct.Struct(F)
         Any snk_u = py::box(this);  SNK_KEEP(snk_u);
@@ -126,6 +127,7 @@ Any W::go()
 {
     SNK_DEF("go", 58, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_w_1{"w"};
     static constinit const py::dyn::Site site_unpack_from_1{"unpack_from"};
             SNK_ROOTS(this, (Any) tmp_1);
@@ -139,8 +141,9 @@ Any W::go()
 // L6: def rd(d, fmt):
 SNK_SMALL Any rd(bytes d, Any fmt)
 {
-    SNK_DEF("rd", 6, Any);  SNK_ROOTS(d, (std::variant<bytes, str>) tmp_1);
+    SNK_DEF("rd", 6, Any);
 
+    const py::call_level level_;  SNK_ROOTS(d, (std::variant<bytes, str>) tmp_1);
     // L6: return struct.unpack_from(fmt, d)
     std::variant<bytes, str> tmp_1 =
             py::dyn::to_union<std::variant<bytes, str>>(fmt, "bytes | str");
@@ -208,6 +211,7 @@ Any j()
 {
     SNK_DEF("j", 18, Any);
 
+    const py::call_level level_;
     // L18: return [rd(D, F) for F in ("<b", "<i")], (lambda F: rd(D, F))("<I"), list(rd(D, F) for F
     //         in ["<b"])
     list<Any> comp = list<Any>::to_fill();
@@ -313,6 +317,7 @@ Any n(Any x)
 {
     SNK_DEF("n", 28, Any);
 
+    const py::call_level level_;
     Any F;  SNK_ROOTS(x, F);
     // L30: [F, _]
     bool or_1 = py::any_is_list(x);  SNK_GC();
@@ -349,6 +354,7 @@ Any o()
 {
     SNK_DEF("o", 32, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_exit_1{"__exit__"};
     static constinit const py::dyn::Site site_exit_2{"__exit__"};
@@ -416,6 +422,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<C> c_obj;
     py::stack<R> r_obj;
     py::stack<R> r_obj_1;

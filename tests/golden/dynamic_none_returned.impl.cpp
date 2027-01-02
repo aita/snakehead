@@ -37,6 +37,7 @@ str P::repr_()
 {
     SNK_DEF("__repr__", 8, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
 
     // L8: class P:
@@ -225,8 +226,9 @@ Any lambda_closure_8::operator()()
 
 Any lambda_closure_9::operator()()
 {
-    SNK_DEF("<lambda>", 74, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 74, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1);
     // L74: sum(xs)
     Any tmp_1 = py::dyn::box_list(dynamic_none_returned::xs, "list[int | None]");
             SNK_KEEP(tmp_1); SNK_CHECK_GC(74);
@@ -239,11 +241,12 @@ Any lambda_closure_9::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) module_1, (Any) tmp_1, (Any) v_1, (P*) tmp_2, (P*) tmp_3, (Any) v_2, (P*) tmp_4,
-            (list<Optional<Int>>) held73, (P*) item_1, (Any) held73_2, (P*) item_2,
-            (Optional<Int>) held73_3, (std::pair<Optional<Int>, str>) held73_4,
-            (list<str>) held73_5);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) module_1, (Any) tmp_1, (Any) v_1, (P*) tmp_2, (P*) tmp_3, (Any) v_2,
+                    (P*) tmp_4, (list<Optional<Int>>) held73, (P*) item_1, (Any) held73_2,
+                    (P*) item_2, (Optional<Int>) held73_3, (std::pair<Optional<Int>, str>) held73_4,
+                    (list<str>) held73_5);
     ::snk::_dyn_docs::snk_h_init();  SNK_CHECK(5);
     dynamic_none_returned::v = py::stored_global<Any>(py::dyn::unbound());
     dynamic_none_returned::snk_h_set_v = false;

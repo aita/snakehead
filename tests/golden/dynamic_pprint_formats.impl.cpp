@@ -64,6 +64,7 @@ SNK_SMALL bool bad(Any x, Any c)
     static constexpr py::Function fn_{"bad", snk_file_, 29};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     // L30: return x in c
     bool tmp_1 = py::dyn::is_in(x, c);  SNK_CHECK_GC(30);
     return tmp_1;
@@ -84,6 +85,7 @@ SNK_SMALL bool bad_not(Any x, Any c)
     static constexpr py::Function fn_{"bad_not", snk_file_, 33};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     // L34: return x not in c
     bool tmp_1 = py::dyn::is_not_in(x, c);  SNK_CHECK_GC(34);
     return tmp_1;
@@ -93,6 +95,7 @@ Any lambda_closure_0::operator()(Any object, Any context, Any maxlevels, Any lev
 {
     SNK_DEF("<lambda>", 46, Any);
 
+    const py::call_level level_;
     // L46: ("X" if level else "XX", True, False)
     bool tmp_1 = py::dyn::truth(level);  SNK_CHECK_GC(46);
     Any tmp_2 = py::box(tmp_1 ? str("X") : str("XX"));  SNK_GC_WITH(tmp_2);
@@ -104,6 +107,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_format_1{"format"};
             SNK_ROOTS_GROUPS(((Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,

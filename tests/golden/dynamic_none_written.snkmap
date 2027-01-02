@@ -84,30 +84,30 @@ f 371 378 71 <lambda>
 380 72 tried(lambda: Node.make(None, flag=None))
 f 381 388 72 <lambda>
 391 55 n = Node()
-399 56 print(n.v, n.next, n.name, n.kids, n.f is None)
-410 57 n.set(Node(1))
-412 58 n.set(None)
-413 59 n.next = Node(2)
-415 60 n.next = None
-416 61 n.kids = [Node(3), None]
-421 62 print(n.next, len(n.kids), n.kids[1])
-430 63 tried(lambda: n.v + 1)
-431 64 tried(lambda: n.f(1))
-432 65 tried(lambda: len(n.name))
-433 66 tried(lambda: f())
-434 67 tried(lambda: f(None, None, None))
-435 68 tried(lambda: f(P(1), s=None))
-436 69 tried(lambda: g(None))
-437 70 tried(lambda: many(None, P(1), None, a=None))
-438 71 tried(lambda: Node.make())
-439 72 tried(lambda: Node.make(None, flag=None))
-f 392 441 1 <module>
-445 55 n = Node()
-g 557
-558 55 n = Node()
-g 605
-606 55 n = Node()
-g 616
-617 55 n = Node()
-g 620
-621 55 n = Node()
+400 56 print(n.v, n.next, n.name, n.kids, n.f is None)
+411 57 n.set(Node(1))
+413 58 n.set(None)
+414 59 n.next = Node(2)
+416 60 n.next = None
+417 61 n.kids = [Node(3), None]
+422 62 print(n.next, len(n.kids), n.kids[1])
+431 63 tried(lambda: n.v + 1)
+432 64 tried(lambda: n.f(1))
+433 65 tried(lambda: len(n.name))
+434 66 tried(lambda: f())
+435 67 tried(lambda: f(None, None, None))
+436 68 tried(lambda: f(P(1), s=None))
+437 69 tried(lambda: g(None))
+438 70 tried(lambda: many(None, P(1), None, a=None))
+439 71 tried(lambda: Node.make())
+440 72 tried(lambda: Node.make(None, flag=None))
+f 392 442 1 <module>
+446 55 n = Node()
+g 558
+559 55 n = Node()
+g 606
+607 55 n = Node()
+g 617
+618 55 n = Node()
+g 621
+622 55 n = Node()

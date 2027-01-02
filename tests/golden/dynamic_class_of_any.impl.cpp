@@ -41,6 +41,7 @@ bool other_way(Any a, Num* b)
 {
     SNK_DEF("other_way", 12, bool);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_n_2{"n"};
             SNK_ROOTS(a, b, (Any) tmp_1, (str) tmp_2, (Any) made, (Any) tmp_3, (Any) tmp_4,
@@ -107,6 +108,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<Num> num_obj;
 
     // L17: print([q.n for q in sorted([Num(3), Num(1), Num(2)])])

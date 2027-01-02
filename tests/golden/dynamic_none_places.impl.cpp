@@ -46,6 +46,7 @@ str P::repr_()
 {
     SNK_DEF("__repr__", 11, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
 
     // L11: class P:
@@ -85,8 +86,9 @@ SNK_SMALL void Held::init_()
 // L53: def put(self, p: P) -> None:
 SNK_SMALL void Held::put(P* p)
 {
-    SNK_DEF("put", 53, void);  SNK_ROOTS(this, p);
+    SNK_DEF("put", 53, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, p);
     py::dyn::own_list(this->items);  SNK_CHECK_GC(54);
     this->items.append(p);
     this->by.set("a", p);
@@ -396,6 +398,7 @@ SNK_SMALL Optional<Int> app(Any f, Any x)
 {
     SNK_DEF("app", 120, Optional<Int>);
 
+    const py::call_level level_;
     // L121: return f(x)
     Any tmp_1 = py::dyn::call(f, {x});  SNK_CHECK(121);
     Optional<Int> tmp_2 = py::dyn::to_union<Optional<Int>>(tmp_1, "int | None");
@@ -733,8 +736,9 @@ Any lambda_closure_26::operator()()
 
 Any lambda_closure_27::operator()()
 {
-    SNK_DEF("<lambda>", 130, Any);  SNK_ROOTS((Any) tmp_1, (P*) pick_1, (Optional<Int>) app_1);
+    SNK_DEF("<lambda>", 130, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1, (P*) pick_1, (Optional<Int>) app_1);
     // L130: app(get, pick(0))
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_places::get>, fn<Int(P*)>>(
@@ -753,8 +757,9 @@ Any lambda_closure_27::operator()()
 
 Any lambda_closure_28::operator()()
 {
-    SNK_DEF("<lambda>", 131, Any);  SNK_ROOTS((Any) tmp_1, (P*) pick_1, (Optional<Int>) app_1);
+    SNK_DEF("<lambda>", 131, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1, (P*) pick_1, (Optional<Int>) app_1);
     // L131: app(get, pick(5))
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_places::get>, fn<Int(P*)>>(
@@ -844,9 +849,10 @@ Any lambda_closure_33::operator()()
 Any lambda_closure_34::operator()()
 {
     SNK_DEF("<lambda>", 150, Any);
-    SNK_ROOTS((Any) tmp_1, (std::tuple<P*>) taken150_22, (list<P*>) taken_items150_22, (Any) tmp_2,
-            (Any) tmp_3);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (std::tuple<P*>) taken150_22, (list<P*>) taken_items150_22,
+                    (Any) tmp_2, (Any) tmp_3);
     // L150: either(*args)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_places::either>,
@@ -871,8 +877,9 @@ Any lambda_closure_34::operator()()
 
 Any lambda_closure_35::operator()()
 {
-    SNK_DEF("<lambda>", 152, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 152, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
     // L152: either(**kw)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_none_places::either>,
@@ -1014,14 +1021,17 @@ Any lambda_closure_45::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) module_1, (Any) tmp_1, (Held*) held_1, (Held*) held_2, (P*) pick_1,
-            (Held*) held_3, (P*) pick_2, (Held*) held_4, (std::pair<P*, Optional<Int>>) values_1,
-            (P*) a_1, (Any) held82, (Optional<Int>) b_1, (Optional<Int>) held82_2, (R*) r_1,
-            (R*) r_2, (P*) value_1, (P*) pick_3, (R*) r_3, (R*) r_4, (R*) r_5, (Any) snk_u,
-            (Any) snk_u_1, (P*) pick_4, (R*) r_6, (P*) value_2, (dict<str, fn<str(P*)>>) tmp_2,
-            (dict<str, fn<str(P*)>>) table_1, (str) k_value, (py::shadow::ErasedWide) held,
-            (fn<str(P*)>) f_value, (P*) pick_5, (Any) snk_u_2, (P*) pick_6, (Any) tmp_3,
-            (list<A*>) xs_1, (A*) x_value);
+
+    const py::call_level level_;
+            SNK_ROOTS((Any) module_1, (Any) tmp_1, (Held*) held_1, (Held*) held_2, (P*) pick_1,
+                    (Held*) held_3, (P*) pick_2, (Held*) held_4,
+                    (std::pair<P*, Optional<Int>>) values_1, (P*) a_1, (Any) held82,
+                    (Optional<Int>) b_1, (Optional<Int>) held82_2, (R*) r_1, (R*) r_2, (P*) value_1,
+                    (P*) pick_3, (R*) r_3, (R*) r_4, (R*) r_5, (Any) snk_u, (Any) snk_u_1,
+                    (P*) pick_4, (R*) r_6, (P*) value_2, (dict<str, fn<str(P*)>>) tmp_2,
+                    (dict<str, fn<str(P*)>>) table_1, (str) k_value, (py::shadow::ErasedWide) held,
+                    (fn<str(P*)>) f_value, (P*) pick_5, (Any) snk_u_2, (P*) pick_6, (Any) tmp_3,
+                    (list<A*>) xs_1, (A*) x_value);
 
     py::dyn::run(py::dyn::Op(49), "abstract",
             {py::box(&A::descriptor),

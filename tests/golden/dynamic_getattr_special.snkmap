@@ -294,26 +294,26 @@ f 30 34 7 __init__
 50 34 return self.__class__(self.x + by, y=self.y)
 f 45 65 33 moved
 68 15 def got(o):
-76 16 return getattr(o, "__dict__", None), getattr(o, "__class__", None).__name__, getattr(o, "__dict__", {})
-f 69 83 15 got
-86 3 """getattr() of __dict__ and __class__, which every object with fields, and every object, has."""
-107 0 
-110 12 __slots__ = ("a",)
-115 19 for v in [V(3), 3, "a", None, [1], Slots()]:
-130 20 print(got(v))
-135 21 v = V(4)
-139 22 print(getattr(v, "__class__") is V, getattr(v, "__class__")(5).n, getattr(v, "__dict__"))
-149 23 getattr(v, "__dict__")["m"] = 1
-154 24 getattr(v, "__dict__", None)["n"] = 7
-159 25 print(v.n, getattr(v, "m", None), sorted(getattr(v, "__dict__", None).items()))
-173 41 for p in (Point(1, 2), Named(3)):
-183 42 q = p.moved(1)
-188 43 print(type(q).__name__, q.x, q.y, p.__class__(9).x, p.__class__.__name__)
-f 87 218 1 <module>
-222 3 """getattr() of __dict__ and __class__, which every object with fields, and every object, has."""
-g 307
-308 3 """getattr() of __dict__ and __class__, which every object with fields, and every object, has."""
-g 356
-357 3 """getattr() of __dict__ and __class__, which every object with fields, and every object, has."""
-g 361
-362 3 """getattr() of __dict__ and __class__, which every object with fields, and every object, has."""
+77 16 return getattr(o, "__dict__", None), getattr(o, "__class__", None).__name__, getattr(o, "__dict__", {})
+f 69 84 15 got
+87 3 """getattr() of __dict__ and __class__, which every object with fields, and every object, has."""
+109 0 
+112 12 __slots__ = ("a",)
+117 19 for v in [V(3), 3, "a", None, [1], Slots()]:
+132 20 print(got(v))
+137 21 v = V(4)
+141 22 print(getattr(v, "__class__") is V, getattr(v, "__class__")(5).n, getattr(v, "__dict__"))
+151 23 getattr(v, "__dict__")["m"] = 1
+156 24 getattr(v, "__dict__", None)["n"] = 7
+161 25 print(v.n, getattr(v, "m", None), sorted(getattr(v, "__dict__", None).items()))
+175 41 for p in (Point(1, 2), Named(3)):
+185 42 q = p.moved(1)
+190 43 print(type(q).__name__, q.x, q.y, p.__class__(9).x, p.__class__.__name__)
+f 88 220 1 <module>
+224 3 """getattr() of __dict__ and __class__, which every object with fields, and every object, has."""
+g 309
+310 3 """getattr() of __dict__ and __class__, which every object with fields, and every object, has."""
+g 358
+359 3 """getattr() of __dict__ and __class__, which every object with fields, and every object, has."""
+g 363
+364 3 """getattr() of __dict__ and __class__, which every object with fields, and every object, has."""

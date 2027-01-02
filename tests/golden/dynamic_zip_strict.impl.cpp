@@ -120,6 +120,7 @@ Any walk(Any it)
 {
     SNK_DEF("walk", 12, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
@@ -152,6 +153,7 @@ SNK_SMALL Any total(tuple_of<Any> _dyn_a)
 {
     SNK_DEF("total", 22, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, a);  SNK_ROOTS(_dyn_a, a);
     // L23: return sum(a)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum", {a});
@@ -164,6 +166,7 @@ SNK_SMALL Any count(tuple_of<Any> _dyn_a)
 {
     SNK_DEF("count", 26, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(a);
     // L27: return len(a)
     Int tmp_1 = py::dyn::len(a);  SNK_CHECK(27);
@@ -174,6 +177,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 50, Any);
 
+    const py::call_level level_;
     // L50: next(z)
     Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {dynamic_zip_strict::z});
             SNK_CHECK(50); SNK_GC_WITH(tmp_1);
@@ -184,6 +188,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 50, Any);
 
+    const py::call_level level_;
     // L50: next(z, "over")
     Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {dynamic_zip_strict::z, py::box(str("over"))});
             SNK_CHECK(50); SNK_GC_WITH(tmp_1);
@@ -194,6 +199,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 56, Any);
 
+    const py::call_level level_;
     // L56: [a for a, b in zip([1, 2], [3], strict=True)]
     list<Any> comp = list<Any>::to_fill();
     Any item56_83;  SNK_ROOTS(comp, item56_83, (py::dyn::Loop) loop_1);
@@ -216,22 +222,26 @@ Any lambda_closure_2::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS_GROUPS(((py::shadow::ErasedWide) held, (Any) sizes_item_1, (Any) sizes_1,
-            (Any) held44, (list<Any>) comp, (Any) n, (Any) sizes_2, (py::dyn::Loop) loop_1,
-            (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) held44_2, (list<Any>) comp_2, (Any) n_2,
-            (Any) sizes_3, (py::dyn::Loop) loop_2, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
-            (Any) held44_3, (Any) sizes_4, (Any) tmp_10, (list<Any>) comp_3, (Any) n_3,
-            (Any) sizes_5, (py::dyn::Loop) loop_3, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14,
-            (Any) held46, (Any) tmp_15, (list<Any>) comp_4, (Any) n_4, (Any) sizes_6,
-            (py::dyn::Loop) loop_4, (Any) tmp_17, (Any) tmp_18, (Any) held46_2, (Any) snk_u,
-            (Any) tmp_20, (Any) held47, (Any) snk_u_1, (Any) snk_u_2, (Any) tmp_21, (Any) held47_2,
-            (Any) snk_u_3, (Any) snk_u_4, (Any) tmp_22, (Any) held47_3, (Any) tmp_23, (Any) held48,
-            (Any) tmp_24, (Any) held48_2, (Any) tmp_25, (Any) held48_3, (Any) tmp_26, (Any) held50,
-            (Any) held50_2, (Any) held50_3, (Any) tmp_27, (Any) held53, (Any) held53_2,
-            (list<Int>) comp_5, (Int) elt),
-            ((Iterator<Int>*) generator_1, (list<Int>) held53_3, (Any) item54_4, (Any) tmp_28,
-            (py::dyn::Loop) loop_5, (list<Any>) comp_6, (Any) item56_17, (Any) tmp_29,
-            (py::dyn::Loop) loop_6, (py::shadow::ErasedWide) held_2, (Any) held56, (Any) held56_2));
+
+    const py::call_level level_;
+            SNK_ROOTS_GROUPS(((py::shadow::ErasedWide) held, (Any) sizes_item_1, (Any) sizes_1,
+                    (Any) held44, (list<Any>) comp, (Any) n, (Any) sizes_2, (py::dyn::Loop) loop_1,
+                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) held44_2, (list<Any>) comp_2,
+                    (Any) n_2, (Any) sizes_3, (py::dyn::Loop) loop_2, (Any) tmp_6, (Any) tmp_7,
+                    (Any) tmp_8, (Any) held44_3, (Any) sizes_4, (Any) tmp_10, (list<Any>) comp_3,
+                    (Any) n_3, (Any) sizes_5, (py::dyn::Loop) loop_3, (Any) tmp_12, (Any) tmp_13,
+                    (Any) tmp_14, (Any) held46, (Any) tmp_15, (list<Any>) comp_4, (Any) n_4,
+                    (Any) sizes_6, (py::dyn::Loop) loop_4, (Any) tmp_17, (Any) tmp_18,
+                    (Any) held46_2, (Any) snk_u, (Any) tmp_20, (Any) held47, (Any) snk_u_1,
+                    (Any) snk_u_2, (Any) tmp_21, (Any) held47_2, (Any) snk_u_3, (Any) snk_u_4,
+                    (Any) tmp_22, (Any) held47_3, (Any) tmp_23, (Any) held48, (Any) tmp_24,
+                    (Any) held48_2, (Any) tmp_25, (Any) held48_3, (Any) tmp_26, (Any) held50,
+                    (Any) held50_2, (Any) held50_3, (Any) tmp_27, (Any) held53, (Any) held53_2,
+                    (list<Int>) comp_5, (Int) elt),
+                    ((Iterator<Int>*) generator_1, (list<Int>) held53_3, (Any) item54_4,
+                    (Any) tmp_28, (py::dyn::Loop) loop_5, (list<Any>) comp_6, (Any) item56_17,
+                    (Any) tmp_29, (py::dyn::Loop) loop_6, (py::shadow::ErasedWide) held_2,
+                    (Any) held56, (Any) held56_2));
 
     {
         auto&& held = list<Any>{py::box(std::tuple<>{}), py::box(std::tuple<Any>{py::box(Int(2))}),

@@ -5,19 +5,19 @@ file dynamic_percent_plain.impl.cpp dynamic_percent_plain.py
 30 7 def __str__(self):
 32 8 return "shown"
 36 11 def of(text, args):
-41 12 try:
-43 13 return text % args
-l 42 46
-48 15 return type(e).__name__ + ": " + str(e)
-l 47 51
-52 12 try:
-f 37 53 11 of
-56 18 big = 2**70
-70 19 for text in ("%s", "%d", "%s-%d", "%d%%", "%%", "", "plain", "a%sb%sc", "%", "%s %", "%x", "%5d", "%s\u00e9%s", "%-3s|"):
-96 20 print(repr(text), [of(text, a) for a in (1, "x", (1,), ("x",), (1, 2), ("x", 2), (), 1.5, True, None, big, (big, "\u4e2d"), [1], {"a": 1}, Shown(), ("%s", "%d"), (-5, -(2**62)))])
-137 21 print(len("%s,%s" % ("a" * 300, "b" * 300)), "%s" % ("c" * 511,) == "c" * 511, "%s" % ("d" * 512,) == "d" * 512, len("%s" % "e" * 600))
-145 22 print("%(a)s %(b)d" % {"a": "x", "b": 2}, "100%%" % (), ("%s" % "\ud800").encode("utf-8", "surrogatepass"))
-f 57 154 1 <module>
-158 18 big = 2**70
-g 196
-197 18 big = 2**70
+42 12 try:
+44 13 return text % args
+l 43 47
+49 15 return type(e).__name__ + ": " + str(e)
+l 48 52
+53 12 try:
+f 37 54 11 of
+57 18 big = 2**70
+72 19 for text in ("%s", "%d", "%s-%d", "%d%%", "%%", "", "plain", "a%sb%sc", "%", "%s %", "%x", "%5d", "%s\u00e9%s", "%-3s|"):
+98 20 print(repr(text), [of(text, a) for a in (1, "x", (1,), ("x",), (1, 2), ("x", 2), (), 1.5, True, None, big, (big, "\u4e2d"), [1], {"a": 1}, Shown(), ("%s", "%d"), (-5, -(2**62)))])
+139 21 print(len("%s,%s" % ("a" * 300, "b" * 300)), "%s" % ("c" * 511,) == "c" * 511, "%s" % ("d" * 512,) == "d" * 512, len("%s" % "e" * 600))
+147 22 print("%(a)s %(b)d" % {"a": "x", "b": 2}, "100%%" % (), ("%s" % "\ud800").encode("utf-8", "surrogatepass"))
+f 58 156 1 <module>
+160 18 big = 2**70
+g 198
+199 18 big = 2**70

@@ -51,24 +51,24 @@ c 85 112 14 hinted
 154 35 got = (yield got) or "none"
 c 142 164 32 names
 191 38 def shown(x):
-200 39 return [next(x), x.send("a"), x.send(None), x.send("b")]
-f 192 207 38 shown
-210 0 
-221 18 g = acc()
-228 19 print(next(g), g.send(5))
-233 20 xs = [g, "a"]
-239 21 h = xs[0]
-242 22 print(h.send(None), h.send(2))
-248 23 k = [hinted(), 1][0]
-255 24 print(next(k), k.send(None), k.send(3))
-263 25 print(k.send(4), next(k))
-268 26 try:
-270 27 [hinted(), 1][0].send(3)
-l 269 276
-278 29 print(e)
-l 277 280
-282 42 n = names()
-286 43 print(next(n), n.send("q"))
-292 44 print(shown([names(), 2][0]))
-f 211 302 1 <module>
-306 0 
+201 39 return [next(x), x.send("a"), x.send(None), x.send("b")]
+f 192 208 38 shown
+211 0 
+223 18 g = acc()
+230 19 print(next(g), g.send(5))
+235 20 xs = [g, "a"]
+241 21 h = xs[0]
+244 22 print(h.send(None), h.send(2))
+250 23 k = [hinted(), 1][0]
+257 24 print(next(k), k.send(None), k.send(3))
+265 25 print(k.send(4), next(k))
+270 26 try:
+272 27 [hinted(), 1][0].send(3)
+l 271 278
+280 29 print(e)
+l 279 282
+284 42 n = names()
+288 43 print(next(n), n.send("q"))
+294 44 print(shown([names(), 2][0]))
+f 212 304 1 <module>
+308 0 

@@ -7,36 +7,36 @@ file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
 file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
 file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
 29 18 def doc_of(x):
-38 19 if isinstance(x, type):
-59 20 name = x.__qualname__
-64 21 for module, doc in _noted.get(name, []):
-74 22 if module == x.__module__:
-77 23 return doc
-84 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
-85 24 raise TypeError(
-86 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
-88 27 own = attributes(x)
-91 28 if own is not None and "__doc__" in own:
-95 29 return own["__doc__"]
-101 30 name = getattr(x, "__qualname__", None)
-103 31 if name is None:
-105 32 return doc_of(type(x))
-112 33 if name.endswith("<lambda>"):
-116 34 return None
-118 35 docs = _noted.get(name)
-120 36 if docs is None:
-122 37 raise TypeError(f"the __doc__ of '{name}' is not supported by Snakehead yet")
-128 38 doc = docs[0][1]
-164 39 for other in docs:
-167 40 if other[1] != doc:
-194 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
-196 41 raise TypeError(
-197 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
-203 44 return doc
-207 6 from _dyn_class_parts import attributes
-211 0 
-214 8 _noted = {}
-220 6 from _dyn_class_parts import attributes
+39 19 if isinstance(x, type):
+60 20 name = x.__qualname__
+65 21 for module, doc in _noted.get(name, []):
+75 22 if module == x.__module__:
+78 23 return doc
+85 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
+86 24 raise TypeError(
+87 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
+89 27 own = attributes(x)
+92 28 if own is not None and "__doc__" in own:
+96 29 return own["__doc__"]
+102 30 name = getattr(x, "__qualname__", None)
+104 31 if name is None:
+106 32 return doc_of(type(x))
+113 33 if name.endswith("<lambda>"):
+117 34 return None
+119 35 docs = _noted.get(name)
+121 36 if docs is None:
+123 37 raise TypeError(f"the __doc__ of '{name}' is not supported by Snakehead yet")
+129 38 doc = docs[0][1]
+165 39 for other in docs:
+168 40 if other[1] != doc:
+195 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+197 41 raise TypeError(
+198 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+204 44 return doc
+208 6 from _dyn_class_parts import attributes
+212 0 
+215 8 _noted = {}
+221 6 from _dyn_class_parts import attributes
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
 62 288 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
@@ -74,50 +74,50 @@ l 118 118
 198 279 for name in theirs:
 206 288 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
 218 286 def wraps(wrapped, assigned=None, updated=None):
-223 288 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
-g 227
-228 288 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
-233 15 from _dyn_class_parts import attributes as _attributes
-237 16 from _dyn_docs import doc_of as _doc_of
-238 0 
-244 18 _missing = object()
-247 21 def reduce(function, iterable, initial=_missing, /):
-251 38 _kwd_mark = (object(),)
-254 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
-261 15 from _dyn_class_parts import attributes as _attributes
+224 288 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
+g 228
+229 288 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
+234 15 from _dyn_class_parts import attributes as _attributes
+238 16 from _dyn_docs import doc_of as _doc_of
+239 0 
+245 18 _missing = object()
+248 21 def reduce(function, iterable, initial=_missing, /):
+252 38 _kwd_mark = (object(),)
+255 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+262 15 from _dyn_class_parts import attributes as _attributes
 file dynamic_wraps_names_read.cppm dynamic_wraps_names_read.py
 26 11 class C: pass
 37 6 @functools.wraps(f)
 48 13 @functools.wraps(f)
 file dynamic_wraps_names_read.impl.cpp dynamic_wraps_names_read.py
 25 6 @functools.wraps(f)
-29 7 def inner(*a, **k):
-32 9 return f(*a, **k)
-f 26 35 6 inner
-38 5 def log(f):
-42 6 @functools.wraps(f)
-g 53
-54 6 @functools.wraps(f)
-58 10 return inner
-f 39 59 5 log
-61 13 @functools.wraps(f)
-66 14 def w(*a): return f.__name__, f(*a)
-f 62 75 13 w
-78 12 def pr(f):
-82 13 @functools.wraps(f)
-g 92
-93 13 @functools.wraps(f)
-96 15 return w
-f 79 97 12 pr
-100 16 @pr
-102 17 def one(x): return x
-106 4 import functools
-116 0 
-118 16 @pr
-g 124
-125 16 @pr
-131 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
-g 143
-144 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
-f 107 160 1 <module>
-164 4 import functools
+30 7 def inner(*a, **k):
+33 9 return f(*a, **k)
+f 26 36 6 inner
+39 5 def log(f):
+44 6 @functools.wraps(f)
+g 55
+56 6 @functools.wraps(f)
+60 10 return inner
+f 40 61 5 log
+63 13 @functools.wraps(f)
+69 14 def w(*a): return f.__name__, f(*a)
+f 64 78 13 w
+81 12 def pr(f):
+86 13 @functools.wraps(f)
+g 96
+97 13 @functools.wraps(f)
+100 15 return w
+f 82 101 12 pr
+104 16 @pr
+106 17 def one(x): return x
+110 4 import functools
+121 0 
+123 16 @pr
+g 129
+130 16 @pr
+136 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
+g 148
+149 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
+f 111 165 1 <module>
+169 4 import functools

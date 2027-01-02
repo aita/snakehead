@@ -293,83 +293,83 @@ f 32 37 9 __init__
 44 14 return self.title, self.jobs
 f 41 45 13 describe
 48 16 def apply(self, changes):
-55 17 for key in changes:
-58 18 setattr(self, key, changes[key])
-64 19 return self
-f 49 65 16 apply
-75 47 def __init__(self):
-77 48 self.seen = 0
-81 50 def of_node(self, node):
-85 51 self.seen += 1
-86 52 total = node.value
-87 53 for kid in node.kids:
-92 54 total += kid.weigh(self)
-96 55 return total
-f 82 97 50 of_node
-100 57 def of_leaf(self, leaf):
-102 58 return leaf.value * 2
-106 62 def __init__(self, name):
-108 63 self.name = name
-112 65 def do_first(self, n):
-116 66 return self.name, n
-f 113 117 65 do_first
-120 68 def do_second(self, n):
-124 69 return n, self.name
-f 121 125 68 do_second
-128 29 def __init__(self, value):
-132 30 self.value = value
-133 31 self.kids = []
-f 129 134 29 __init__
-137 33 def add(self, kid):
-141 34 self.kids.append(kid)
-143 35 return self
-f 138 144 33 add
-147 37 def weigh(self, scale):
-152 38 return scale.of_node(self)
-f 148 154 37 weigh
-157 42 def weigh(self, scale):
-169 43 return scale.of_leaf(self)
-173 72 def flags(p: Point, names):
-177 73 for name in names:
-178 74 setattr(p, name, True)
-f 174 181 72 flags
-183 83 setattr(options, "desc" + "ribe", lambda: "stored")
-f 184 188 83 <lambda>
-191 0 
-222 77 options = Options()
-225 78 print(options.describe())
-230 79 for key, value in [("jobs", 4), ("ti" + "tle", None), ("ex" + "tra", 2.5)]:
-244 80 setattr(options, key, value)
-252 81 print(options.describe(), options.extra)
-261 82 print(options.apply({"jobs": "many"}).describe(), Options().describe())
-283 83 setattr(options, "desc" + "ribe", lambda: "stored")
-g 288
-289 83 setattr(options, "desc" + "ribe", lambda: "stored")
-292 84 print(options.describe(), Options().describe())
-304 86 p = Point()
-310 87 flags(p, ["x", "la" + "ter"])
-314 88 print(p, p.later, sorted(vars(p)))
-325 89 q = Point(3, 4)
-330 90 q.__dict__["y" * 1] = "text"
-336 91 print(q.x, q.y)
-343 93 tree = Node(1).add(Leaf(2)).add(Node(3).add(Leaf(4)))
-356 94 scale = Scale()
-360 95 print(tree.weigh(scale), scale.seen, hasattr(tree, "val" + "ue"), hasattr(scale, "val" + "ue"))
-375 97 for which in ["first", "second", "third"]:
-384 98 f = getattr(Command("c"), "do_" + which, None)
-393 99 print(f(1) if f is not None else "none")
-f 192 406 1 <module>
-410 0 
-g 530
+56 17 for key in changes:
+59 18 setattr(self, key, changes[key])
+65 19 return self
+f 49 66 16 apply
+76 47 def __init__(self):
+78 48 self.seen = 0
+82 50 def of_node(self, node):
+86 51 self.seen += 1
+87 52 total = node.value
+88 53 for kid in node.kids:
+93 54 total += kid.weigh(self)
+97 55 return total
+f 83 98 50 of_node
+101 57 def of_leaf(self, leaf):
+103 58 return leaf.value * 2
+107 62 def __init__(self, name):
+109 63 self.name = name
+113 65 def do_first(self, n):
+117 66 return self.name, n
+f 114 118 65 do_first
+121 68 def do_second(self, n):
+125 69 return n, self.name
+f 122 126 68 do_second
+129 29 def __init__(self, value):
+133 30 self.value = value
+134 31 self.kids = []
+f 130 135 29 __init__
+138 33 def add(self, kid):
+142 34 self.kids.append(kid)
+144 35 return self
+f 139 145 33 add
+148 37 def weigh(self, scale):
+153 38 return scale.of_node(self)
+f 149 155 37 weigh
+158 42 def weigh(self, scale):
+170 43 return scale.of_leaf(self)
+174 72 def flags(p: Point, names):
+179 73 for name in names:
+180 74 setattr(p, name, True)
+f 175 183 72 flags
+185 83 setattr(options, "desc" + "ribe", lambda: "stored")
+f 186 190 83 <lambda>
+193 0 
+225 77 options = Options()
+228 78 print(options.describe())
+233 79 for key, value in [("jobs", 4), ("ti" + "tle", None), ("ex" + "tra", 2.5)]:
+247 80 setattr(options, key, value)
+255 81 print(options.describe(), options.extra)
+264 82 print(options.apply({"jobs": "many"}).describe(), Options().describe())
+286 83 setattr(options, "desc" + "ribe", lambda: "stored")
+g 291
+292 83 setattr(options, "desc" + "ribe", lambda: "stored")
+295 84 print(options.describe(), Options().describe())
+307 86 p = Point()
+313 87 flags(p, ["x", "la" + "ter"])
+317 88 print(p, p.later, sorted(vars(p)))
+328 89 q = Point(3, 4)
+333 90 q.__dict__["y" * 1] = "text"
+339 91 print(q.x, q.y)
+346 93 tree = Node(1).add(Leaf(2)).add(Node(3).add(Leaf(4)))
+359 94 scale = Scale()
+363 95 print(tree.weigh(scale), scale.seen, hasattr(tree, "val" + "ue"), hasattr(scale, "val" + "ue"))
+378 97 for which in ["first", "second", "third"]:
+387 98 f = getattr(Command("c"), "do_" + which, None)
+396 99 print(f(1) if f is not None else "none")
+f 194 409 1 <module>
+413 0 
 g 533
 g 536
-g 593
-g 597
-g 601
-g 618
-g 640
+g 539
+g 596
+g 600
+g 604
+g 621
 g 643
-g 647
-g 667
+g 646
+g 650
 g 670
 g 673
+g 676

@@ -193,9 +193,61 @@ let specialize (str : structure) : structure =
   let m = { Tast_mapper.default with expr } in
   m.structure m str
 
+(* List.iter (walk (f x)) l: what some of a function's arguments are is worked out once, after the list, and has a name;
+   then the call can be written as a loop (Trans.opened) *)
+let named_arguments (str : structure) : structure =
+  let bind name (a : expression) rest =
+    let id = Ident.create_local name in
+    let p = { pat_desc = Tpat_var (id, Location.mknoloc name, Types.Uid.internal_not_actually_unique); pat_loc = a.exp_loc; pat_extra = []; pat_type = a.exp_type; pat_env = a.exp_env; pat_attributes = [] } in
+    let e = { a with exp_extra = []; exp_attributes = [];
+                     exp_desc = Texp_ident (Path.Pident id, Location.mknoloc (Longident.Lident name),
+                                            { Types.val_type = a.exp_type; val_kind = Types.Val_reg; val_loc = a.exp_loc; val_attributes = []; val_uid = Types.Uid.internal_not_actually_unique }) } in
+    let body = rest e in
+    { body with exp_desc = Texp_let (Nonrecursive, [ { vb_pat = p; vb_expr = a; vb_rec_kind = Value_rec_types.Dynamic; vb_attributes = []; vb_loc = a.exp_loc } ], body) } in
+  let rec named e = match e.exp_desc with
+    | Texp_apply (f, args) when Trans.full args ->
+      (match Option.bind (Trans.std_ident f) (fun n -> List.assoc_opt n Trans.as_loops) with
+       | Some (count, at, all) when List.length args = all ->
+         (match Trans.some_given (Trans.plain_call (List.nth (Trans.the args) at)) with
+          | Some (_, _, _, given, missing) when List.length missing = count && List.for_all (fun (p : Trans.param) -> p.lbl = Asttypes.Nolabel) missing
+                                             && List.exists (fun a -> not (Trans.stays a)) (Trans.the given)
+                                             && List.for_all (fun a -> Trans.stays a || match a.exp_desc with Texp_function _ -> false | _ -> not (Trans.is_arrow a.exp_type) && not (Trans.is_unit a.exp_type)) (Trans.the given) ->
+            named_ e args at
+          | _ -> e)
+       | _ -> e)
+    | _ -> e
+  (* (the arguments beside the function first, from the last, where they come after it) *)
+  and named_ e args at =
+    let f = match e.exp_desc with Texp_apply (f, _) -> f | _ -> assert false in
+    let rec others i done_ = if i < 0 then func done_ else
+        let l, a = List.nth args i in
+        let a = Option.get a in
+        if i = at then others (i - 1) done_
+        else if Trans.stays a then others (i - 1) ((i, (l, Some a)) :: done_)
+        else bind "given" a (fun x -> others (i - 1) ((i, (l, Some x)) :: done_))
+    and func done_ =
+      let g = Trans.plain_call (Option.get (snd (List.nth args at))) in
+      match g.exp_desc with
+      | Texp_apply (h, given) ->
+        let rec go i done' = if i < 0 then
+            let g = { g with exp_desc = Texp_apply (h, done') } in
+            { e with exp_desc = Texp_apply (f, List.mapi (fun i (l, _) -> if i = at then (l, Some g) else List.assoc i done_) args) }
+          else match List.nth given i with
+            | (_, None) as a -> go (i - 1) (a :: done')
+            | (_, Some a) as x when Trans.stays a -> go (i - 1) (x :: done')
+            | l, Some a -> bind "given" a (fun x -> go (i - 1) ((l, Some x) :: done')) in
+        go (List.length given - 1) []
+      | _ -> e in
+    if at = 0 then others (List.length args - 1) [] else func (List.mapi (fun i a -> (i, a)) args) in
+  (* (not in a case's condition, where no statement goes) *)
+  let case : type k. Tast_mapper.mapper -> k case -> k case = fun self c -> { c with c_rhs = self.expr self c.c_rhs } in
+  let expr self e = named (Tast_mapper.default.expr self e) in
+  let m = { Tast_mapper.default with expr; case } in
+  m.structure m str
+
 let run (str : structure) : structure =
   let expr self e =
     let e = Tast_mapper.default.expr self e in
     Option.value (expand e) ~default:e in
   let m = { Tast_mapper.default with expr } in
-  m.structure m str
+  named_arguments (m.structure m str)

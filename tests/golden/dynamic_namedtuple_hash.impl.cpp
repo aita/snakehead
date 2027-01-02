@@ -38,6 +38,7 @@ SNK_SMALL str Point::repr_()
 {
     SNK_DEF("__repr__", 7, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L7: Point
 
@@ -66,6 +67,7 @@ SNK_SMALL str Many::repr_()
 {
     SNK_DEF("__repr__", 9, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
             SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4, (str) tmp_5,
                     (str) tmp_6);
@@ -122,6 +124,7 @@ Int Key::hash_()
 {
     SNK_DEF("__hash__", 38, Int);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     if (this->n < 0) {
         // L40: raise ValueError("no hash of a negative key")
@@ -163,6 +166,7 @@ SNK_SMALL bool Key::eq_(Any other)
     static constexpr py::Function fn_{"__eq__", snk_file_, 43};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this, other, (Any) snk_u);
     // L44: return isinstance(other, Key) and self.n == other.n
@@ -182,6 +186,7 @@ str refused(Point* x)
 {
     SNK_DEF("refused", 51, str);
 
+    const py::call_level level_;
     str result = {};
     bool returning = false;  SNK_ROOTS(x, result, (str) tmp_1);
     SNK_TRY {
@@ -203,6 +208,7 @@ void main()
 {
     SNK_DEF("main", 59, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_values_1{"values"};
     Any counts = py::dyn::unbound();
@@ -343,6 +349,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_namedtuple_hash::snk_u_Zudyncls_PointZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_namedtuple_hash::snk_u_Zudyncls_NothingZd_Zufields =

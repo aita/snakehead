@@ -28,23 +28,23 @@ l 88 91
 92 51 try:
 f 78 93 50 raises
 95 57 print(raises(1), eval("lambda q: q + offset")(1))
-f 96 104 57 <lambda>
-107 0 
-116 14 offset = 10
-117 15 p = Point(3)
-120 16 print(eval("p.x + 1"), eval("  1 + " + "2"), eval("[k * 2 for k in range(3)]"), eval(f"p.double(2)"))
-129 17 FORMULA = "p.x ** 2 + offset"
-130 18 print(eval(FORMULA) + 1)
-134 20 exec("total = 0\nfor i in range(5):\n    total += i")
-154 21 print(total, i)
-159 29 print(area(4), Box(5).half(), eval("area(w=3)"))
-164 38 print(scaled(2, 5))
-167 47 print(steps(4))
-170 57 print(raises(1), eval("lambda q: q + offset")(1))
-182 58 if eval("offset > 5"):
-183 59 print("more", eval("'yes' if p.x == 3 else 'no'"))
-f 108 185 1 <module>
-189 0 
-g 248
-g 252
-g 267
+f 96 105 57 <lambda>
+108 0 
+118 14 offset = 10
+119 15 p = Point(3)
+122 16 print(eval("p.x + 1"), eval("  1 + " + "2"), eval("[k * 2 for k in range(3)]"), eval(f"p.double(2)"))
+131 17 FORMULA = "p.x ** 2 + offset"
+132 18 print(eval(FORMULA) + 1)
+136 20 exec("total = 0\nfor i in range(5):\n    total += i")
+156 21 print(total, i)
+161 29 print(area(4), Box(5).half(), eval("area(w=3)"))
+166 38 print(scaled(2, 5))
+169 47 print(steps(4))
+172 57 print(raises(1), eval("lambda q: q + offset")(1))
+184 58 if eval("offset > 5"):
+185 59 print("more", eval("'yes' if p.x == 3 else 'no'"))
+f 109 187 1 <module>
+191 0 
+g 250
+g 254
+g 269

@@ -5,65 +5,65 @@ file dynamic_list_items_stored.impl.cpp dynamic_list_items_stored.py
 33 8 def __init__(self, k):
 35 9 self.k = k
 39 12 def fill(xs, n):
-45 13 for i in range(n):
-58 14 xs[i] = Node(i)
-71 15 xs[-1] = "last"
-72 16 xs[0] = [1, 2]
-74 17 xs[1] = None
-75 18 xs[2] = 2 ** 80
-80 19 xs[3] = 1.5
-81 20 xs[4] = (1, 2)
-84 21 return len(xs)
-f 40 86 12 fill
-89 24 def bad(xs):
-93 25 try:
-94 26 xs[99] = Node(0)
-l 94 96
-97 28 print("IndexError:", e)
-l 97 98
-99 29 try:
-100 30 xs[-99] = Node(0)
-l 100 102
-103 32 print("IndexError:", e)
-l 103 104
-105 33 try:
-106 34 xs["a"] = Node(0)
-l 106 108
-109 36 print("TypeError:", e)
-l 109 110
-f 90 111 24 bad
-114 39 def tree(depth):
-118 41 if depth == 0:
-120 42 return [depth]
-123 43 kids = [None] * 3
-124 44 for i in range(3):
-128 45 kids[i] = tree(depth - 1)
-133 46 return kids
-f 115 134 39 tree
-137 49 def count(t):
-141 50 n = 0
-145 51 for x in t:
-148 52 n += count(x) if isinstance(x, list) else 1
-158 53 return n
-f 138 159 49 count
-162 56 def main():
-166 57 xs = [None] * 8
-173 58 print(fill(xs, 8))
-176 59 print([x.k if isinstance(x, Node) else x for x in xs])
-191 60 bad(xs)
-192 61 t = (1, 2, 3)
-195 62 print(len(t), len(xs), len("abc"), len({1: 2}), len({1, 2}), len(b"ab"), len(range(5)), len([]), len(()))
-204 63 try:
-206 64 print(len(5))
-l 205 208
-209 66 print("TypeError:", e)
-l 209 210
-212 67 print(count(tree(5)), len(tree(2)))
-217 68 same = xs
-218 69 same[5] = xs
-220 70 print(same[5] is xs, len(same[5]))
-f 163 226 56 main
-229 73 main()
-f 230 234 1 <module>
-g 276
-277 73 main()
+46 13 for i in range(n):
+59 14 xs[i] = Node(i)
+72 15 xs[-1] = "last"
+73 16 xs[0] = [1, 2]
+75 17 xs[1] = None
+76 18 xs[2] = 2 ** 80
+81 19 xs[3] = 1.5
+82 20 xs[4] = (1, 2)
+85 21 return len(xs)
+f 40 87 12 fill
+90 24 def bad(xs):
+95 25 try:
+96 26 xs[99] = Node(0)
+l 96 98
+99 28 print("IndexError:", e)
+l 99 100
+101 29 try:
+102 30 xs[-99] = Node(0)
+l 102 104
+105 32 print("IndexError:", e)
+l 105 106
+107 33 try:
+108 34 xs["a"] = Node(0)
+l 108 110
+111 36 print("TypeError:", e)
+l 111 112
+f 91 113 24 bad
+116 39 def tree(depth):
+121 41 if depth == 0:
+123 42 return [depth]
+126 43 kids = [None] * 3
+127 44 for i in range(3):
+131 45 kids[i] = tree(depth - 1)
+136 46 return kids
+f 117 137 39 tree
+140 49 def count(t):
+145 50 n = 0
+149 51 for x in t:
+152 52 n += count(x) if isinstance(x, list) else 1
+162 53 return n
+f 141 163 49 count
+166 56 def main():
+171 57 xs = [None] * 8
+178 58 print(fill(xs, 8))
+181 59 print([x.k if isinstance(x, Node) else x for x in xs])
+196 60 bad(xs)
+197 61 t = (1, 2, 3)
+200 62 print(len(t), len(xs), len("abc"), len({1: 2}), len({1, 2}), len(b"ab"), len(range(5)), len([]), len(()))
+209 63 try:
+211 64 print(len(5))
+l 210 213
+214 66 print("TypeError:", e)
+l 214 215
+217 67 print(count(tree(5)), len(tree(2)))
+222 68 same = xs
+223 69 same[5] = xs
+225 70 print(same[5] is xs, len(same[5]))
+f 167 231 56 main
+234 73 main()
+f 235 239 1 <module>
+g 281
+282 73 main()

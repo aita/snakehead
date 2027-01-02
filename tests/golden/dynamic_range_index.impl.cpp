@@ -26,6 +26,7 @@ Any index(Any r, Any x)
 {
     SNK_DEF("index", 6, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_index_1{"index"};
     Any result = {};  SNK_ROOTS(result);
     SNK_TRY {
@@ -45,6 +46,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_count_1{"count"};
             SNK_ROOTS((py::shadow::ErasedWide) held, (Any) x_item_1, (Any) tmp_1, (Any) x_1,
                     (Any) held14, (Any) held14_2, (py::shadow::ErasedWide) held_2, (Int) k_item_1,

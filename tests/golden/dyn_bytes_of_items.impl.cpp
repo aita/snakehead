@@ -25,10 +25,11 @@ constexpr const char* snk_file_ = "dyn_bytes_of_items.py";
 void f(Any row)
 {
     SNK_DEF("f", 3, void);
-    SNK_ROOTS(row, (Any) tmp_1, (Any) tmp_2, (bytes) a, (Any) tmp_3, (Any) tmp_4, (bytes) b,
-            (Any) tmp_5, (Any) tmp_6, (bytearray) c, (Any) held7, (list<Any>) comp, (Any) x,
-            (py::dyn::Loop) loop_1, (Any) held7_2);
 
+    const py::call_level level_;
+            SNK_ROOTS(row, (Any) tmp_1, (Any) tmp_2, (bytes) a, (Any) tmp_3, (Any) tmp_4, (bytes) b,
+                    (Any) tmp_5, (Any) tmp_6, (bytearray) c, (Any) held7, (list<Any>) comp, (Any) x,
+                    (py::dyn::Loop) loop_1, (Any) held7_2);
     // L4: a = bytes((row[0], 66))
     Any tmp_1 = py::dyn::getitem(row, py::box(Int(0)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "bytes",
@@ -77,7 +78,9 @@ void f(Any row)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held, (str) print_arg0);
+
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held, (str) print_arg0);
 
     dyn_bytes_of_items::f(py::box(list<Any>{py::box(Int(65)), py::box(Int(66))}));
             SNK_CHECK_GC(10);

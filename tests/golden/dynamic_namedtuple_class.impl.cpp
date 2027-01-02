@@ -34,6 +34,7 @@ SNK_SMALL Any Q::_make(Any iterable)
 {
     SNK_DEF("_make", 8, Any);
 
+    const py::call_level level_;
     const py::Descriptor* made = py::type_of(this);
 
     // L8: NamedTuple
@@ -57,6 +58,7 @@ void t(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("t", 18, void);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, _dyn_k, a);
 
     Any k = py::box(_dyn_k);  SNK_GC_WITH(f, _dyn_a, _dyn_k, a, k);
@@ -77,6 +79,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 29, Any);
 
+    const py::call_level level_;
     // L29: q._replace(1, a=2)
     Any tmp_1 = py::dyn::run(py::dyn::Op(36), "_replace/a", {q, py::box(Int(1)), py::box(Int(2))});
             SNK_CHECK(29); SNK_GC_WITH(tmp_1);
@@ -87,6 +90,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 30, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_nope_1{"nope"};
     // L30: setattr(f, "nope", 1)
     Any tmp_1 = py::dyn::setattr_value(site_nope_1, f, py::box(Int(1)));
@@ -98,6 +102,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 31, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_nope_1{"nope"};
     // L31: setattr(q, "nope", 1)
     Any tmp_1 = py::dyn::setattr_value(site_nope_1, q, py::box(Int(1)));
@@ -109,6 +114,7 @@ void d1_closure_3::operator()()
 {
     SNK_DEF("d1", 33, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_zz_1{"zz"};
     py::dyn::setattr(site_zz_1, f, py::box(Int(1)));  SNK_CHECK_GC(34);
 }
@@ -117,6 +123,7 @@ void d2_closure_4::operator()()
 {
     SNK_DEF("d2", 36, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_zz_1{"zz"};
     py::dyn::setattr(site_zz_1, q, py::box(Int(1)));  SNK_CHECK_GC(37);
 }
@@ -125,6 +132,7 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 45, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_fields_1{"_fields"};
     // L45: mk._fields
     Any tmp_1 = py::dyn::getattr(site_fields_1, mk);  SNK_CHECK(45); SNK_GC_WITH(tmp_1);
@@ -140,6 +148,7 @@ Any lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 47, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_make_1{"_make"};
     // L47: mk._make([1, "c"])
     Any tmp_1 = py::dyn::callmethod(site_make_1, mk,
@@ -163,6 +172,7 @@ Any lambda_closure_9::operator()()
 {
     SNK_DEF("<lambda>", 49, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_make_1{"_make"};
     // L49: mk._make([1])
     Any tmp_1 = py::dyn::callmethod(site_make_1, mk, {py::box(list<Any>{py::box(Int(1))})});
@@ -174,6 +184,7 @@ Any lambda_closure_10::operator()()
 {
     SNK_DEF("<lambda>", 50, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_make_1{"_make"};
     // L50: mk._make([1, 2, 3])
     Any tmp_1 = py::dyn::callmethod(site_make_1, mk,
@@ -184,8 +195,9 @@ Any lambda_closure_10::operator()()
 
 Any lambda_closure_11::operator()()
 {
-    SNK_DEF("<lambda>", 51, Any);  SNK_ROOTS((Any) _make_1);
+    SNK_DEF("<lambda>", 51, Any);
 
+    const py::call_level level_;  SNK_ROOTS((Any) _make_1);
     // L51: Q._make((5, "z"))._replace(a=6)
     Any _make_1 = py::class_object<Q>()->_make(
             py::box(std::pair<Any, Any>{py::box(Int(5)), py::box(str("z"))}));
@@ -200,6 +212,7 @@ void main()
 {
     SNK_DEF("main", 25, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_replace_1{"_replace"};
             SNK_ROOTS((py::shadow::ErasedWide) held, (Any) q, (Any) f, (Any) tmp_1, (Any) tmp_2,
                     (Any) tmp_3, (Any) tmp_4, (fn<void()>) d1, (fn<void()>) d2, (Any) tmp_5,
@@ -341,6 +354,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_namedtuple_class::snk_u_Zudyncls_QZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());
 

@@ -39,6 +39,7 @@ void show(std::variant<Int, str> x)
 {
     SNK_DEF("show", 7, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
             SNK_ROOTS(x, (str) held8, (Any) held8_2);
     // L8: print(repr(x), type(x).__name__)
@@ -54,8 +55,8 @@ void show(std::variant<Int, str> x)
 ::snk::argparse::ArgumentParser* parser()
 {
     SNK_DEF("parser", 17, ::snk::argparse::ArgumentParser*);
-    SNK_ROOTS((::snk::argparse::ArgumentParser*) p);
 
+    const py::call_level level_;  SNK_ROOTS((::snk::argparse::ArgumentParser*) p);
     ::snk::argparse::ArgumentParser* p =
             py::init_rooted(py::make<::snk::argparse::ArgumentParser>(), py::box(str("x")), Any(),
             Any(), Any(), py::dyn::omitted_value(), py::dyn::omitted_value(), py::box(str("-")),
@@ -70,6 +71,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_parse_args_1{"parse_args"};
             SNK_ROOTS((Any) tmp_1, (Any) snk_u_1);
     ::snk::argparse::snk_h_init();  SNK_CHECK(4);

@@ -91,6 +91,7 @@ void go(Any a, Int k)
 {
     SNK_DEF("go", 16, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_insert_1{"insert"};
             SNK_ROOTS(a, (Any) snk_u, (Any) snk_u_1, (str) print_arg0);
     SNK_TRY {
@@ -128,8 +129,9 @@ void go(Any a, Int k)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((T*) t_1, (py::shadow::ErasedWide) held, (Int) k_item_1);
 
+    const py::call_level level_;
+            SNK_ROOTS((T*) t_1, (py::shadow::ErasedWide) held, (Int) k_item_1);
     // L30: t = T()
 
     T* t_1 = py::init_rooted(py::make<T>());  SNK_KEEP(t_1); SNK_CHECK(30);

@@ -38,6 +38,7 @@ SNK_SMALL bool Same::eq_(Any other)
 {
     SNK_DEF("__eq__", 43, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this, other, (Int) tmp_1);
     // L44: return isinstance(other, Same) and self.n == other.n
@@ -55,6 +56,7 @@ str Same::repr_()
 {
     SNK_DEF("__repr__", 39, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
 
     // L39: class Same:
@@ -363,8 +365,9 @@ SNK_SMALL void work(Int k)
 
 Int lambda_closure_0::operator()(std::variant<Int, str> x)
 {
-    SNK_DEF("<lambda>", 73, Int);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 73, Int);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L73: int(x)
     Int tmp_1 = py::dyn::whole_of(std::visit([](const auto& v) { return py::box(v); }, x));
             SNK_DROP(x); SNK_CHECK(73); SNK_GC_WITH(tmp_1);
@@ -484,9 +487,10 @@ void main()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) module_1, (list<std::variant<Int, str>>) comp,
-            (list<std::variant<Int, str>>) ALL_1);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) module_1, (list<std::variant<Int, str>>) comp,
+                    (list<std::variant<Int, str>>) ALL_1);
     ::snk::_dyn_docs::snk_h_init();  SNK_CHECK(3);
     ::snk::threading::snk_h_init();
     // L3: """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(),

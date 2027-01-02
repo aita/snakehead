@@ -753,6 +753,7 @@ void main()
 {
     SNK_DEF("main", 54, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_throw_1{"throw"};
     static constinit const py::dyn::Site site_throw_2{"throw"};
     static constinit const py::dyn::Site site_throw_3{"throw"};

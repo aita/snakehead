@@ -27,8 +27,9 @@ constexpr const char* snk_file_ = "dynamic_print_starred.py";
 void f(Any p, Any q)
 {
     SNK_DEF("f", 12, void);
-    SNK_ROOTS(p, q, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
 
+    const py::call_level level_;
+            SNK_ROOTS(p, q, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
     // L12: print(p, *q); print(*p, *q, sep="|")
 
     Any tmp_1 =
@@ -84,6 +85,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_print_starred::xs = py::stored_global<Any>(py::dyn::unbound());
     dynamic_print_starred::xs = py::stored_global<Any>(
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));  SNK_GC();

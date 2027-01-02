@@ -148,49 +148,49 @@ f 48 52 23 keys
 57 29 return i
 g 61
 67 33 def __getitem__(self, i):
-89 34 return i + 1
-f 68 91 33 __getitem__
-94 36 def __repr__(self):
-96 37 return "Shown"
-100 40 def put(text, o):
-105 41 return text % o
-f 101 109 40 put
-112 40 def put(text, o):
-117 41 return text % o
-f 113 121 40 put
-124 40 def put(text, o):
-129 41 return text % o
-f 125 135 40 put
-138 5 import string
-149 0 
-151 44 k = Key()
-153 45 print(k[1] + 1, "%(a)s and %(b)r" % k)
-158 46 c = Counted()
-159 47 text = "<%(k)s>"
-161 48 text %= c
-165 49 print(c[1], text, c.asked)
-170 50 n = Named()
-172 51 print(n[2] + 1, string.Template("$a").substitute(n))
-180 52 late = Later()
-182 53 print(late[3] + 1, put("%(key)s", late), put("%d", 3), put("%s", [1]))
-191 54 s = Shown()
-193 55 print(s[4] + 1, "%s" % s, "%r!" % (s,))
-199 56 made = "{0[a]}".format
-203 57 print(k[5] + 1, made({"a": "of a dict"}))
-213 58 print(k[6] + 1, made(k))
-f 139 218 1 <module>
-222 5 import string
-g 295
-296 5 import string
-g 312
-313 5 import string
-g 315
-316 5 import string
-g 327
-328 5 import string
-g 340
-341 5 import string
-g 353
-354 5 import string
-g 356
-357 5 import string
+90 34 return i + 1
+f 68 92 33 __getitem__
+95 36 def __repr__(self):
+97 37 return "Shown"
+101 40 def put(text, o):
+107 41 return text % o
+f 102 111 40 put
+114 40 def put(text, o):
+120 41 return text % o
+f 115 124 40 put
+127 40 def put(text, o):
+133 41 return text % o
+f 128 139 40 put
+142 5 import string
+154 0 
+156 44 k = Key()
+158 45 print(k[1] + 1, "%(a)s and %(b)r" % k)
+163 46 c = Counted()
+164 47 text = "<%(k)s>"
+166 48 text %= c
+170 49 print(c[1], text, c.asked)
+175 50 n = Named()
+177 51 print(n[2] + 1, string.Template("$a").substitute(n))
+185 52 late = Later()
+187 53 print(late[3] + 1, put("%(key)s", late), put("%d", 3), put("%s", [1]))
+196 54 s = Shown()
+198 55 print(s[4] + 1, "%s" % s, "%r!" % (s,))
+204 56 made = "{0[a]}".format
+208 57 print(k[5] + 1, made({"a": "of a dict"}))
+218 58 print(k[6] + 1, made(k))
+f 143 223 1 <module>
+227 5 import string
+g 300
+301 5 import string
+g 317
+318 5 import string
+g 320
+321 5 import string
+g 332
+333 5 import string
+g 345
+346 5 import string
+g 358
+359 5 import string
+g 361
+362 5 import string

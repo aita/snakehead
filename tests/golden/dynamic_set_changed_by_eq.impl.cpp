@@ -49,6 +49,7 @@ bool K::eq_(Any other)
 {
     SNK_DEF_RECURSIVE("__eq__", 14, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(this, other, (Int) tmp_1);
     if (py::len(dynamic_set_changed_by_eq::ACT) != 0) {
@@ -66,6 +67,7 @@ void lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 25, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_clear_1{"clear"};
     py::dyn::callmethod(site_clear_1, big, {});  SNK_CHECK_GC(25);
 }
@@ -74,6 +76,7 @@ void lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 33, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_clear_1{"clear"};
     py::dyn::callmethod(site_clear_1, s->value, {});  SNK_CHECK_GC(33);
 }
@@ -82,6 +85,7 @@ void lambda_closure_2::operator()()
 {
     SNK_DEF_RECURSIVE("<lambda>", 33, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_add_2{"add"};  SNK_ROOTS((Any) tmp_1);
     // L33: s.add(K(50, 1))
@@ -94,6 +98,7 @@ void lambda_closure_3::operator()()
 {
     SNK_DEF_RECURSIVE("<lambda>", 33, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_discard_1{"discard"};
     static constinit const py::dyn::Site site_discard_2{"discard"};  SNK_ROOTS((Any) tmp_1);
     // L33: s.discard(K(1, 1))
@@ -106,6 +111,7 @@ void lambda_closure_4::operator()()
 {
     SNK_DEF_RECURSIVE("<lambda>", 33, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_add_2{"add"};
     // L33: [s.add(K(100 + i, i)) for i in range(20)]
@@ -129,6 +135,7 @@ void main()
 {
     SNK_DEF("main", 23, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_add_2{"add"};
     static constinit const py::dyn::Site site_add_3{"add"};

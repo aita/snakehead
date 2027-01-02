@@ -122,7 +122,8 @@ SNAKEHEAD_COLD void tb_here(const Function* f, const TakenIn* at);
 struct Recovery {
     std::jmp_buf jump;
     Recovery* outer = nullptr;
-    std::uint32_t depth = 0;          // the recursion depth to go back to
+    std::uint32_t depth = 0;          // the recursion depth to go back to, where it is counted
+    std::int32_t level = 0;           // Context::level, to go back to
     std::uint32_t script_depth = 0;   // the host entries under way, to go back to
     std::uint64_t host_calls = 0;     // the host calls under way when it was pushed
     BaseException* handling = nullptr;   // the exception being handled, to go back to
@@ -144,14 +145,18 @@ struct Context {
     BaseException* handling;
     // The exception that left the last host entry (a root, until the next entry starts): its Outcome.
     BaseException* fault_object;
+#if defined(SNAKEHEAD_COUNT_DEPTH)
     // The activations that may still begin under `limit` (count_in()): it counts down, so that one
     // instruction counts and tests. Negative only after a limit set below the depth under way.
     std::int32_t depth_left;
-    std::uint32_t limit;   // the recursion limit this thread counts from (follow_limit())
+#endif
+    // How many calls of dynamic code are under way inside one another (call_level): which of them an operation is in
+    std::int32_t level;
+    std::uint32_t limit;   // the recursion limit this thread last saw (follow_limit())
     // The lowest address the native stack may reach at a counted activation (stack_short()), set
-    // at each host entry (detail::enter_stack()); 0: not known, only the depth is tested.
-    // The thread's own, but that sys.setrecursionlimit() on another thread writes the highest
-    // address here: every count then looks at the limit (detail::count_slow()).
+    // at each host entry (detail::enter_stack()) from the limit and the stack's end; 0: no entry yet, or not known where
+    // the depth is counted. The thread's own, but that sys.setrecursionlimit() on another thread writes the highest
+    // address here: every test then looks at the limit (detail::count_slow()).
     snakehead::gc::detail::ThreadAtomic<std::uintptr_t> stack_low;
     Fatal stopped;         // a fatal error stopped script code (until restart())
     std::uint64_t allocations;   // objects allocated so far, with the mini collector (detail::allocation_mark())
@@ -205,14 +210,20 @@ inline constexpr std::uint32_t default_depth_limit = 200;
 #else
 inline constexpr std::uint32_t default_depth_limit = 1000;
 #endif
-// The limit under way, the process's as CPython's is: every thread's depth is compared with this
-// one value (sys::setrecursionlimit(), which on WebAssembly never raises it past the default).
-// Each thread counts its own depth, down from the limit it last saw (Context::limit).
+// What guards a recursion (SPEC.md 4.3). Where the native stack can be read, the stack alone: the limit n allows the thread
+// n times stack_per_activation bytes of it, and never more than it has. Nothing is counted: a function's entry is one
+// comparison. On WebAssembly, whose stack is the JavaScript engine's, and on a microcontroller the activations are counted.
+#if defined(__EMSCRIPTEN__) || defined(SNAKEHEAD_MCU)
+#define SNAKEHEAD_COUNT_DEPTH 1
+#endif
+// (the default's 1000 are the 8 MiB that a program's first thread has; the largest activations of the tests take 3 KB in dev)
+inline constexpr std::uintptr_t stack_per_activation = 8 << 10;
+// The limit under way, the process's as CPython's is (sys::setrecursionlimit(), which on WebAssembly never raises it past the
+// default). Where it is counted, each thread counts its own depth, down from the limit it last saw (Context::limit).
 inline constinit std::atomic<std::uint32_t> depth_limit{default_depth_limit};
 
-// The limit bounds the depth, and the native stack may hold less (SPEC.md 4.3): beside the depth,
-// each place that counts it compares the stack's address with Context::stack_low, and the runtime's
-// own recursions over nested values test it alone. The frame's address, not a local's, which
+// Each function's entry (but of those that call nothing) compares the stack's address with Context::stack_low, and so do
+// the runtime's own recursions over nested values. The frame's address, not a local's, which
 // AddressSanitizer may keep in a stack of its own.
 SNAKEHEAD_INLINE std::uintptr_t stack_address()
 {
@@ -248,7 +259,10 @@ inline constinit thread_local Context context = {
     .raised = nullptr,
     .handling = nullptr,
     .fault_object = nullptr,
+#if defined(SNAKEHEAD_COUNT_DEPTH)
     .depth_left = static_cast<std::int32_t>(default_depth_limit),
+#endif
+    .level = 0,
     .limit = default_depth_limit,
     .stack_low = {0},
     .stopped = Fatal::none,
@@ -323,9 +337,15 @@ void trace_context(gc::Tracer& t, const Context& c) noexcept;
 #endif
 SNAKEHEAD_INLINE const Context& roots_context() { return ctx(); }
 #endif
+#if defined(SNAKEHEAD_COUNT_DEPTH)
 // The activations under way (enter(), recursion_guard).
 SNAKEHEAD_INLINE std::uint32_t depth_of(const Context& c) { return c.limit - static_cast<std::uint32_t>(c.depth_left); }
 SNAKEHEAD_INLINE void set_depth(Context& c, std::uint32_t depth) { c.depth_left = static_cast<std::int32_t>(c.limit - depth); }
+#else
+// The same by the stack in use since the thread's first entry: as many as the limit reckons for it. Nothing to put back.
+std::uint32_t depth_of(const Context& c);
+SNAKEHEAD_INLINE void set_depth(Context&, std::uint32_t) {}
+#endif
 
 namespace detail {
 // Out of line: whether the stack is short in fact, not only by a stack_low another thread wrote.
@@ -350,28 +370,47 @@ SNAKEHEAD_INLINE bool stack_short(Context& c)
 {
     return below_stack_low(c) && detail::stack_short_slow(c);
 }
-// Counts an activation: false, with nothing counted, where it is one too many, past the limit or
-// past the stack.
+// Whether one more activation has room (where they are counted, it is): false past the limit or past the stack.
 [[nodiscard]] SNAKEHEAD_INLINE bool count_in(Context& c)
 {
-#if defined(__x86_64__) && defined(__GNUC__) && !defined(_MSC_VER)
-    // Each function of a program does this. In C++ it is nine instructions, and __builtin_frame_address()
-    // keeps a frame pointer in the function; these are four, and none.
-    __asm__ goto("decl %c[left](%[c])\n\tjs %l[slow]\n\tcmpq %%rsp, %c[low](%[c])\n\tja %l[slow]"
-                 : : [c] "r"(&c), [left] "i"(__builtin_offsetof(Context, depth_left)), [low] "i"(__builtin_offsetof(Context, stack_low))
-                 : "cc", "memory" : slow);
-    return true;
-slow:
-    return detail::count_slow(c);
-#else
+#if defined(SNAKEHEAD_COUNT_DEPTH)
     if (--c.depth_left < 0) [[unlikely]]   // (tested alone, so that it is the decrement's own flag)
         return detail::count_slow(c);
     if (below_stack_low(c)) [[unlikely]]
         return detail::count_slow(c);
     return true;
+#elif defined(__x86_64__) && defined(__GNUC__) && !defined(_MSC_VER)
+    // Each function of a program does this. __builtin_frame_address() keeps a frame pointer in the function; this does not.
+    __asm__ goto("cmpq %%rsp, %c[low](%[c])\n\tja %l[slow]"
+                 : : [c] "r"(&c), [low] "i"(__builtin_offsetof(Context, stack_low))
+                 : "cc", "memory" : slow);
+    return true;
+slow:
+    return detail::count_slow(c);
+#else
+    if (below_stack_low(c)) [[unlikely]]
+        return detail::count_slow(c);
+    return true;
 #endif
 }
-SNAKEHEAD_INLINE void count_out(Context& c) { ++c.depth_left; }
+SNAKEHEAD_INLINE void count_out([[maybe_unused]] Context& c)
+{
+#if defined(SNAKEHEAD_COUNT_DEPTH)
+    ++c.depth_left;
+#endif
+}
+// A call of dynamic code under way, or of what converts its values: what a list is handed for (dynamic.hpp, hand) is asked
+// at the level of the operation alone.
+class call_level {
+public:
+    SNAKEHEAD_INLINE call_level() : c_(ctx()) { ++c_.level; }
+    SNAKEHEAD_INLINE ~call_level() { --c_.level; }
+    call_level(const call_level&) = delete;
+    call_level& operator=(const call_level&) = delete;
+
+private:
+    Context& c_;
+};
 
 namespace detail {
 // At a host entry: stack_low from the bounds of the stack the thread runs on, found once for
@@ -384,15 +423,18 @@ void leave_stack(std::uintptr_t was);
 
 // For a host that runs script code on a stack it made (a fiber's): the calling thread's stack is
 // now the `size` bytes from `low` up. Called after each switch, before script code runs on the
-// new stack; low null: the thread's own again. Without it such a stack is guarded by the depth
-// alone. (C: snakehead_set_stack.)
+// new stack; low null: the thread's own again. Without it such a stack is taken to have 512 KiB
+// below the entry (where the activations are counted, they alone guard it). (C: snakehead_set_stack.)
 void set_stack(void* low, std::size_t size);
 
 inline void push_recovery(Recovery* r)
 {
     Context& c = ctx();
     r->outer = c.recovery;
+    r->level = c.level;
+#if defined(SNAKEHEAD_COUNT_DEPTH)
     r->depth = depth_of(c);
+#endif
     r->script_depth = snakehead::gc::unrooted_frames();
     r->host_calls = c.host_calls;
     r->handling = c.handling;
@@ -578,7 +620,7 @@ inline void pop_recovery(Recovery* r)
 }
 
 // The compiler declares one at the entry of each function on a recursive cycle
-// (`snakehead::recursion_guard depth;`): past depth_limit nested calls, or
+// (`snakehead::recursion_guard depth;`): past the recursion limit, or
 // where the native stack is nearly used up, it is false with a RecursionError pending, and the function
 // returns at once. (A fatal error runs no destructor; the host entry it lands on puts the depth back.)
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_recursion();
@@ -586,11 +628,13 @@ class recursion_guard {
 public:
     SNAKEHEAD_INLINE recursion_guard() : c_(ctx()), in_(count_in(c_))
     {
+        ++c_.level;
         if (!in_) [[unlikely]]
             raise_recursion();
     }
     SNAKEHEAD_INLINE ~recursion_guard()
     {
+        --c_.level;
         if (in_) [[likely]]
             count_out(c_);
     }
@@ -632,18 +676,16 @@ private:
     std::int64_t at_;
 };
 
-// -- the depth count (specification 4.3; COMPILER.md "Exceptions", question 4) ------------------
+// -- a function's entry (specification 4.3; COMPILER.md "Exceptions", question 4) ----------------
 //
-// One count per activation of a user function and per resumption of a generator or coroutine,
-// in the same counter as recursion_guard (which the compiler still writes on call-graph cycles
-// until C1 writes these instead):
+// One test per activation of a user function and per resumption of a generator or coroutine, the one of recursion_guard:
 //
-//     if (!snakehead::enter()) [[unlikely]]   // count_in(): nothing is counted and
-//         return {};                         // RecursionError is pending; the caller's test adds
-//     snakehead::activation depth_;          // its line. The destructor is count_out().
+//     if (!snakehead::enter()) [[unlikely]]   // count_in(): no room, and RecursionError is
+//         return {};                         // pending; the caller's test adds its line.
+//     snakehead::activation depth_;          // The destructor is count_out().
 //
-// Nothing jumps over an activation's destructor but a fatal error, whose host entry puts the
-// depth back from its record. Each thread counts its own (a job's starts at 0).
+// Where the activations are counted nothing jumps over a destructor but a fatal error, whose host entry puts the
+// depth back from its record, and each thread counts its own (a job's starts at 0).
 
 namespace detail {
 // Something was left pending where nothing may be (a test left out, question 1 rule 2): a fatal
@@ -703,20 +745,32 @@ using ResultOf = T;
 [[nodiscard]] SNAKEHEAD_INLINE bool quick_room(int n)
 {
     const Context& c = ctx();
-    return c.depth_left >= n && !below_stack_low(c);
+#if defined(SNAKEHEAD_COUNT_DEPTH)
+    if (c.depth_left < n)
+        return false;
+#else
+    (void)n;   // (they take no frame of their own, and what every entry keeps free is far more)
+#endif
+    return !below_stack_low(c);
 }
 
-class activation {
+class entered {
 public:
     // the context kept, as recursion_guard keeps it: the destructor looks up no thread-local
-    SNAKEHEAD_INLINE activation() : c_(ctx()) {}
-    SNAKEHEAD_INLINE ~activation() { count_out(c_); }
+    SNAKEHEAD_INLINE entered() : c_(ctx()) {}
+    SNAKEHEAD_INLINE ~entered() { count_out(c_); }
     SNAKEHEAD_INLINE Context& context() const { return c_; }
-    activation(const activation&) = delete;
-    activation& operator=(const activation&) = delete;
+    entered(const entered&) = delete;
+    entered& operator=(const entered&) = delete;
 
 private:
     Context& c_;
+};
+// The same, with a level of its own (call_level): a generator's resumption, and what C++ declares after enter()
+class activation : public entered {
+public:
+    SNAKEHEAD_INLINE activation() { ++context().level; }
+    SNAKEHEAD_INLINE ~activation() { --context().level; }
 };
 
 // CPython's report of the exception that left the last host entry (fault_exception()).

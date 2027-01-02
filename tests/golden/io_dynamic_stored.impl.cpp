@@ -34,6 +34,7 @@ SNK_SMALL void Out::init_(Any s)
 {
     SNK_DEF("__init__", 9, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_pop_1{"pop"};  SNK_ROOTS(this, s);
     // L10: self.write = s.append
@@ -68,8 +69,9 @@ Int write(str p, str text)
 // L19: def put(o, n):
 SNK_SMALL void put(Out* o, str n)
 {
-    SNK_DEF("put", 19, void);  SNK_ROOTS(o, n);
+    SNK_DEF("put", 19, void);
 
+    const py::call_level level_;  SNK_ROOTS(o, n);
     py::dyn::run(py::dyn::Op(49), "setattr", {py::box(o), py::box(n), py::box(Int(1))});
             SNK_DROP(n); SNK_CHECK_GC(20);
 }
@@ -79,6 +81,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
     static constinit const py::dyn::Site site_size_1{"size"};
     ::snk::io::snk_h_init();

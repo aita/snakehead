@@ -102,6 +102,7 @@ std::pair<tuple_of<Int>, Int> many(bytes data, Int n)
 {
     SNK_DEF("many", 24, std::pair<tuple_of<Int>, Int>);
 
+    const py::call_level level_;
     // L25: xs = struct.unpack("<%dH" % n, data[: 2 * n])
     str tmp_1 = py::format_int(n, "d");  SNK_CHECK(25); SNK_GC_WITH(data, n, tmp_1);
             SNK_ROOTS(data, n, tmp_1, (tuple_of<Int>) xs, (str) value_1, (tuple_of<Int>) ys);
@@ -209,9 +210,10 @@ list<Int> each(bytes data)
 std::pair<double, bool> loose(Any data, Int off)
 {
     SNK_DEF("loose", 43, std::pair<double, bool>);
-    SNK_ROOTS(data, off, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2,
-            (tuple_of<Any>) unpack_from_1);
 
+    const py::call_level level_;
+            SNK_ROOTS(data, off, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2,
+                    (tuple_of<Any>) unpack_from_1);
     // L44: f, flag = struct.unpack_from("<f?", data, off)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {data, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
@@ -236,6 +238,7 @@ bytes packed(Any xs)
 {
     SNK_DEF("packed", 72, bytes);
 
+    const py::call_level level_;
     // L73: return struct.pack("<%dh" % len(xs), *xs)
     Any snk_u = py::box(str("<%dh"));  SNK_GC_WITH(xs, snk_u);
             SNK_ROOTS(xs, snk_u, (Int) tmp_1, (Any) snk_u_1, (Any) tmp_2,
@@ -291,6 +294,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 57, Any);
 
+    const py::call_level level_;
     // L57: struct.unpack("<%dH" % 3, data)
     tuple_of<Any> part_settled = ::snk::struct_::unpack(
             std::variant<bytes, str>{std::in_place_index<1>,
@@ -324,17 +328,21 @@ Any lambda_closure_3::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((::snk::struct_::Struct*) struct_1, (bytearray) part_struct_out, (Int) _int_1,
-            (Int) _int_2, (Int) _int_3, (Int) _int_4, (Int) _int_5, (Int) _int_6,
-            (bytes) part_struct_struct, (std::pair<bytes, Int>) head_1,
-            (list<std::pair<Int, Int>>) pairs_1, (std::pair<tuple_of<Int>, Int>) many_1,
-            (list<Int>) each_1, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-            (Any) d_item_1, (Any) d_1, (std::pair<double, bool>) loose_1, (Any) d_2, (Any) tmp_2,
-            (std::variant<bytearray, bytes>) tmp_3, (tuple_of<Any>) unpack_from_1,
-            (std::tuple<Int>) tmp_4, (Any) d_3, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
-            (tuple_of<Any>) unpack_from_2, (std::tuple<Int>) tmp_7, (Any) tmp_8, (Any) tmp_9,
-            (Any) tmp_10, (Any) tmp_11, (py::shadow::ErasedWide) held_3, (str) print_arg0,
-            (bytes) join_1, (bytes) packed_1);
+
+    const py::call_level level_;
+            SNK_ROOTS((::snk::struct_::Struct*) struct_1, (bytearray) part_struct_out, (Int) _int_1,
+                    (Int) _int_2, (Int) _int_3, (Int) _int_4, (Int) _int_5, (Int) _int_6,
+                    (bytes) part_struct_struct, (std::pair<bytes, Int>) head_1,
+                    (list<std::pair<Int, Int>>) pairs_1, (std::pair<tuple_of<Int>, Int>) many_1,
+                    (list<Int>) each_1, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (Any) d_item_1, (Any) d_1,
+                    (std::pair<double, bool>) loose_1, (Any) d_2, (Any) tmp_2,
+                    (std::variant<bytearray, bytes>) tmp_3, (tuple_of<Any>) unpack_from_1,
+                    (std::tuple<Int>) tmp_4, (Any) d_3, (Any) tmp_5,
+                    (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_2,
+                    (std::tuple<Int>) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (py::shadow::ErasedWide) held_3, (str) print_arg0, (bytes) join_1,
+                    (bytes) packed_1);
 
     ::snk::struct_::snk_h_init();
 

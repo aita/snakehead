@@ -252,6 +252,7 @@ void run(Any x, tuple_of<Any> _dyn_vs)
 {
     SNK_DEF("run", 24, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_send_1{"send"};
 
     Any vs = py::box(_dyn_vs);  SNK_GC_WITH(x, _dyn_vs, vs);
@@ -288,6 +289,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_send_1{"send"};
     dynamic_generator_sent_through::w = py::stored_global<Any>(py::dyn::unbound());
     dynamic_generator_sent_through::t = py::stored_global<Any>(py::dyn::unbound());

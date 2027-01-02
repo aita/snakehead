@@ -215,39 +215,39 @@ f 33 38 12 __repr__
 46 18 raise ValueError("no text")
 f 42 47 17 __repr__
 50 21 def values(last):
-55 22 return [1, {1, 2}, {"k": {3}}, {1: 2}, [{"a": 1}, {4}], last]
-f 51 73 21 values
-76 25 def after() -> str:
-80 26 print("after")
-81 27 return "x"
-f 77 82 25 after
-85 30 def one(k: int, held) -> None:
-96 31 try:
-97 32 if k == 0:
-98 33 log.info("typed", first=[1, 2], held=held, last=Fails())
-112 34 elif k == 1:
-114 35 log.bind(held=held).info("bound", n=1)
-131 36 elif k == 2:
-132 37 log.info("inside", held={"a": [1, held]})
-148 39 log.info("leaves", items=[Fails(), Leaves(), Fails()], held=held)
-164 40 print(k, "written", after())
-l 97 166
-167 42 print(k, "TypeError", e)
-l 167 168
-170 44 print(k, "SystemExit", e.code)
-l 169 172
-f 86 173 30 one
-176 47 def main() -> None:
-181 48 log.configure(sink=log.Text(sys.stdout, time=False))
-188 49 for k in range(4):
-194 50 for v in values(Leaves()):
-197 51 one(k, v)
-f 177 202 47 main
-205 8 from snakehead import log
-f 206 210 1 <module>
-228 47 def main() -> None:
-233 55 main()
-g 260
-261 55 main()
-g 272
-273 55 main()
+56 22 return [1, {1, 2}, {"k": {3}}, {1: 2}, [{"a": 1}, {4}], last]
+f 51 74 21 values
+77 25 def after() -> str:
+81 26 print("after")
+82 27 return "x"
+f 78 83 25 after
+86 30 def one(k: int, held) -> None:
+98 31 try:
+99 32 if k == 0:
+100 33 log.info("typed", first=[1, 2], held=held, last=Fails())
+114 34 elif k == 1:
+116 35 log.bind(held=held).info("bound", n=1)
+133 36 elif k == 2:
+134 37 log.info("inside", held={"a": [1, held]})
+150 39 log.info("leaves", items=[Fails(), Leaves(), Fails()], held=held)
+166 40 print(k, "written", after())
+l 99 168
+169 42 print(k, "TypeError", e)
+l 169 170
+172 44 print(k, "SystemExit", e.code)
+l 171 174
+f 87 175 30 one
+178 47 def main() -> None:
+184 48 log.configure(sink=log.Text(sys.stdout, time=False))
+191 49 for k in range(4):
+197 50 for v in values(Leaves()):
+200 51 one(k, v)
+f 179 205 47 main
+208 8 from snakehead import log
+f 209 213 1 <module>
+231 47 def main() -> None:
+236 55 main()
+g 263
+264 55 main()
+g 275
+276 55 main()

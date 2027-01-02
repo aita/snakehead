@@ -149,8 +149,10 @@ Vec* Vec::operator-(Vec* o)
 // L18: def scale(self, k):
 Any Vec::scale(Any k)
 {
-    SNK_DEF("scale", 18, Any);  SNK_ROOTS(this, k, (Any) tmp_1, (std::variant<double, Int>) tmp_2);
+    SNK_DEF("scale", 18, Any);
 
+    const py::call_level level_;
+            SNK_ROOTS(this, k, (Any) tmp_1, (std::variant<double, Int>) tmp_2);
     // L19: return Vec(self.x * k, k * self.y)
     Any tmp_1 = py::dyn::mul(std::visit([](const auto& v) { return py::box(v); }, this->x), k);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
@@ -324,6 +326,7 @@ Any tried(Any f, std::variant<double, Int> a, std::variant<double, Int> b)
 {
     SNK_DEF("tried", 28, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
     Any result = {};
     bool returning = false;
@@ -375,6 +378,7 @@ Any snk_h_ov200_tried(
 {
     SNK_DEF("tried", 28, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
     Any result = {};
     bool returning = false;
@@ -570,7 +574,8 @@ SNK_SMALL std::variant<double, Int> floordiv(std::variant<double, Int> a,
     }
     static constexpr py::Function fn_{"floordiv", snk_file_, 55};
     SNK_FRAME(std::variant<double, Int>);
-    SNK_ENTER();  SNK_ROOTS(a, b);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(a, b);
     // L56: return a // b
     Any tmp_1 = py::dyn::floordiv(std::visit([](const auto& v) { return py::box(v); }, a),
             std::visit([](const auto& v) { return py::box(v); }, b));
@@ -603,7 +608,8 @@ SNK_SMALL std::variant<double, Int> mod(std::variant<double, Int> a, std::varian
     }
     static constexpr py::Function fn_{"mod", snk_file_, 59};
     SNK_FRAME(std::variant<double, Int>);
-    SNK_ENTER();  SNK_ROOTS(a, b);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(a, b);
     // L60: return a % b
     Any tmp_1 = py::dyn::mod(std::visit([](const auto& v) { return py::box(v); }, a),
             std::visit([](const auto& v) { return py::box(v); }, b));
@@ -789,6 +795,7 @@ std::tuple<std::variant<double, Int>, std::variant<double, Int>, std::variant<do
             std::tuple<std::variant<double, Int>, std::variant<double, Int>,
             std::variant<double, Int>, double, double, double, bool, bool, bool, bool, bool>);
     SNK_ENTER();
+    const py::call_level level_;
             SNK_ROOTS(a, b, (std::variant<double, Int>) tmp_1, (std::variant<double, Int>) tmp_2,
                     (std::variant<double, Int>) tmp_3, (Any) part_chained_1);
     // L68: return (1 - a, a - 1, 2 * a, a * 2.0, a + 0.5, 3 / (b * b + 1), a < 1, 1 < a, a == 0,
@@ -826,11 +833,12 @@ std::tuple<std::variant<double, Int>, std::variant<double, Int>, std::variant<do
             std::tuple<std::variant<double, Int>, std::variant<double, Int>,
             std::variant<double, Int>, bool, bool, std::variant<double, Int>,
             std::variant<double, Int>, Optional<Int>, Any, str, str, str, bool>);
-    SNK_ROOTS(a, b, (std::variant<double, Int>) tmp_1, (std::variant<double, Int>) tmp_2,
-            (std::variant<double, Int>) tmp_5, (std::variant<double, Int>) tmp_6,
-            (Optional<Int>) value_2, (Any) tmp_10, (str) tmp_11, (str) tmp_12, (str) value_3,
-            (Any) tmp_13);
 
+    const py::call_level level_;
+            SNK_ROOTS(a, b, (std::variant<double, Int>) tmp_1, (std::variant<double, Int>) tmp_2,
+                    (std::variant<double, Int>) tmp_5, (std::variant<double, Int>) tmp_6,
+                    (Optional<Int>) value_2, (Any) tmp_10, (str) tmp_11, (str) tmp_12,
+                    (str) value_3, (Any) tmp_13);
     // L72: return (-a, +a, abs(a), bool(a), not a, a ** 2, a ** 0, int(a) if a == a and abs(a) <
     //         1e300 else None, "%.3g" % b, str(a), repr(b), f"{a}", hash(a) == hash(b))
     std::variant<double, Int> tmp_1 = py::num::neg(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(72);
@@ -1028,6 +1036,7 @@ std::pair<std::variant<double, Int>, Int> big_kept(Int n)
 {
     SNK_DEF("big_kept", 94, std::pair<std::variant<double, Int>, Int>);
 
+    const py::call_level level_;
     std::variant<double, Int> held = static_cast<std::int64_t>(n.low_bits() & 1ULL) == 0
             ? std::variant<double, Int>{std::in_place_index<1>,
             (
@@ -1066,9 +1075,10 @@ std::pair<std::variant<double, Int>, Int> big_kept(Int n)
 Any least(Any xs)
 {
     SNK_DEF("least", 103, Any);
-    SNK_ROOTS(xs, (Any) tmp_1, (std::variant<double, Int>) best, (Any) x, (py::dyn::Loop) loop_1,
-            (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
 
+    const py::call_level level_;
+            SNK_ROOTS(xs, (Any) tmp_1, (std::variant<double, Int>) best, (Any) x,
+                    (py::dyn::Loop) loop_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
     // L104: best = xs[0]
     Any tmp_1 = py::dyn::getitem(xs, py::box(Int(0)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(104);
     std::variant<double, Int> best = py::num::read(tmp_1);  SNK_KEEP(best); SNK_CHECK(104);
@@ -1103,6 +1113,7 @@ void main()
 {
     SNK_DEF("main", 111, void);
 
+    const py::call_level level_;
     Any x = py::dyn::unbound();
     Vec* a = py::init(py::make<Vec>(), std::variant<double, Int>{std::in_place_index<1>, 1},
             std::variant<double, Int>{std::in_place_index<1>, 2});

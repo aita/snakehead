@@ -16,13 +16,13 @@ file dynamic_hints_param_flow.cppm dynamic_hints_param_flow.py
 135 43 def __init__(self, first: T) -> None:
 137 44 self.top = first
 141 46 def offer(self, x: T) -> Any:
-149 47 r = x.rank(self.top)
-162 48 if r == "loose":
-164 49 return r
-168 50 if r > 0:
-170 51 self.top = x
-172 52 return r
-f 142 173 46 offer
+150 47 r = x.rank(self.top)
+163 48 if r == "loose":
+165 49 return r
+169 50 if r > 0:
+171 51 self.top = x
+173 52 return r
+f 142 174 46 offer
 file dynamic_hints_param_flow.impl.cpp dynamic_hints_param_flow.py
 22 22 def __init__(self, n: int) -> None:
 24 23 self.n = n
@@ -42,40 +42,40 @@ f 53 57 59 fill
 66 68 def is_later(x: Left | None) -> bool:
 68 69 return LATER == x
 72 55 NOTHING: Left | None = None
-77 56 LATER: Left | None = None
-79 72 a: Cell[float] = Cell(1.5)
-81 73 b: Cell[int] = Cell(7)
-82 74 c: Cell[list[int]] = Cell([1, 2])
-84 75 d: Cell[str] = Cell("x")
-86 76 e: Cell[bool] = Cell(True)
-97 77 print(
-110 86 got = c.get()
-112 87 got.append(3)
-115 88 print(c.get(), c.swap([9]), c.get())
-120 90 p = Best(Left(3))
-122 91 q = Best(Right("abc"))
-124 92 r = Best(Loose())
-135 94 p.offer(Left(5)),
-137 95 p.top.n,
-138 96 p.offer(Left(1)),
-140 97 q.offer(Right("z")),
-142 98 q.offer(Right("long")),
-144 99 q.top.s,
-145 100 r.offer(Loose()),
-147 93 print(
-150 103 one = Left(1)
-151 104 print(is_nothing(one), is_nothing(None), is_later(None), is_later(one))
-155 105 fill(4)
-156 106 print(is_nothing(None), is_later(None), is_later(LATER), LATER is not None)
-f 73 160 1 <module>
-164 55 NOTHING: Left | None = None
-g 222
-223 55 NOTHING: Left | None = None
-g 226
-227 55 NOTHING: Left | None = None
-g 248
-249 55 NOTHING: Left | None = None
-g 252
-253 55 NOTHING: Left | None = None
-g 268
-269 55 NOTHING: Left | None = None
+78 56 LATER: Left | None = None
+80 72 a: Cell[float] = Cell(1.5)
+82 73 b: Cell[int] = Cell(7)
+83 74 c: Cell[list[int]] = Cell([1, 2])
+85 75 d: Cell[str] = Cell("x")
+87 76 e: Cell[bool] = Cell(True)
+98 77 print(
+111 86 got = c.get()
+113 87 got.append(3)
+116 88 print(c.get(), c.swap([9]), c.get())
+121 90 p = Best(Left(3))
+123 91 q = Best(Right("abc"))
+125 92 r = Best(Loose())
+136 94 p.offer(Left(5)),
+138 95 p.top.n,
+139 96 p.offer(Left(1)),
+141 97 q.offer(Right("z")),
+143 98 q.offer(Right("long")),
+145 99 q.top.s,
+146 100 r.offer(Loose()),
+148 93 print(
+151 103 one = Left(1)
+152 104 print(is_nothing(one), is_nothing(None), is_later(None), is_later(one))
+156 105 fill(4)
+157 106 print(is_nothing(None), is_later(None), is_later(LATER), LATER is not None)
+f 73 161 1 <module>
+165 55 NOTHING: Left | None = None
+g 223
+224 55 NOTHING: Left | None = None
+g 227
+228 55 NOTHING: Left | None = None
+g 249
+250 55 NOTHING: Left | None = None
+g 253
+254 55 NOTHING: Left | None = None
+g 269
+270 55 NOTHING: Left | None = None

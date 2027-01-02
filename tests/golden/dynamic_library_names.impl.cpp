@@ -31,9 +31,10 @@ constexpr const char* snk_file_ = "dynamic_library_names.py";
 SNK_SMALL Any first(Int n)
 {
     SNK_DEF("first", 14, Any);
-    SNK_ROOTS(n, (::snk::_dyn_itertools::snk_h_type_count*) count_1, (Any) iterable,
-            (Any) islice_1);
 
+    const py::call_level level_;
+            SNK_ROOTS(n, (::snk::_dyn_itertools::snk_h_type_count*) count_1, (Any) iterable,
+                    (Any) islice_1);
     // L15: return list(islice(icount(3), n))
     ::snk::_dyn_itertools::snk_h_type_count* count_1 =
             py::init_rooted(py::make<::snk::_dyn_itertools::snk_h_type_count>(), py::box(Int(3)),
@@ -75,12 +76,15 @@ Int lambda_closure_0::operator()(Int a, Int b)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) first_1, (list<Int>) comp, (list<Int>) from1_elt,
-            (list<str>) comp_2, (list<str>) from2_elt, (::snk::_dyn_itertools::chain*) chain_1,
-            (Any) held19, (Any) held19_2, (list<Int>) from3_reduced, (Int) value_1,
-            (fn<Int(Int, Int)>) function, (Int) total3_reduced, (Int) held19_3,
-            (::snk::_dyn_itertools::snk_h_type_count*) count_1, (Any) iterable, (Any) islice_1);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (Any) first_1, (list<Int>) comp, (list<Int>) from1_elt,
+                    (list<str>) comp_2, (list<str>) from2_elt,
+                    (::snk::_dyn_itertools::chain*) chain_1, (Any) held19, (Any) held19_2,
+                    (list<Int>) from3_reduced, (Int) value_1, (fn<Int(Int, Int)>) function,
+                    (Int) total3_reduced, (Int) held19_3,
+                    (::snk::_dyn_itertools::snk_h_type_count*) count_1, (Any) iterable,
+                    (Any) islice_1);
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(4);
     ::snk::math::snk_h_init();  SNK_CHECK(5);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(10);

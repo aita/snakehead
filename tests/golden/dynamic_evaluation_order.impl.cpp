@@ -96,6 +96,7 @@ SNK_SMALL void Row::init_(tuple_of<Any> _dyn_cells, Any last)
 {
     SNK_DEF("__init__", 47, void);
 
+    const py::call_level level_;
     Any cells = py::box(_dyn_cells);  SNK_GC_WITH(this, _dyn_cells, last, cells);
             SNK_ROOTS(this, _dyn_cells, last, cells, (Any) tmp_1);
     // L48: self.cells = list(cells) + [last]
@@ -111,6 +112,7 @@ void Wide::init_(Any names)
 {
     SNK_DEF("__init__", 52, void);
 
+    const py::call_level level_;
     Any part_spread = names;
             SNK_ROOTS(this, names, part_spread, (str) part_keyword_0, (Any) name, (Any) names_1,
                     (Any) kinds, (Any) given, (Any) defaults, (Any) tmp_1, (Any) tmp_2,
@@ -280,6 +282,7 @@ SNK_SMALL str grow(Any xs, str x)
 {
     SNK_DEF("grow", 27, str);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(xs, x);
     py::dyn::callmethod(site_append_1, xs, {py::box(x)});  SNK_DROP(xs); SNK_CHECK_GC(28);
     return "g" + x;
@@ -290,6 +293,7 @@ SNK_SMALL Any only(tuple_of<Any> _dyn_a, Any start, Any end)
 {
     SNK_DEF("only", 32, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_join_1{"join"};
 
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, start, end, a);
@@ -308,6 +312,7 @@ SNK_SMALL Any ended(Any first, tuple_of<Any> _dyn_a, Any end)
 {
     SNK_DEF("ended", 36, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_join_1{"join"};
 
     Any a = py::box(_dyn_a);  SNK_GC_WITH(first, _dyn_a, end, a);
@@ -355,6 +360,7 @@ Any lambda_closure_3::operator()(Any x)
 {
     SNK_DEF("<lambda>", 83, Any);
 
+    const py::call_level level_;
     // L83: -x
     Any tmp_1 = py::dyn::neg(x);  SNK_CHECK(83); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -364,6 +370,7 @@ Any lambda_closure_4::operator()(Any x)
 {
     SNK_DEF("<lambda>", 83, Any);
 
+    const py::call_level level_;
     // L83: -x
     Any tmp_1 = py::dyn::neg(x);  SNK_CHECK(83); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -374,6 +381,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<Wide> wide_obj;
     static constinit const py::dyn::Site site_cells_1{"cells"};
     dynamic_evaluation_order::names = py::stored_global<Any>(py::dyn::unbound());

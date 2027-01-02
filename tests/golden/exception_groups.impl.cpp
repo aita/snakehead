@@ -40,6 +40,7 @@ void collect(list<Exception*> errors)
 {
     SNK_DEF("collect", 9, void);
 
+    const py::call_level level_;
     if (py::len(errors) != 0) {
         // L11: raise ExceptionGroup("several", errors)
         Any message = py::box(str("several"));  SNK_GC_WITH(errors, message);
@@ -73,6 +74,7 @@ Int work(list<Exception*> errors)
 {
     SNK_DEF("work", 12, Int);
 
+    const py::call_level level_;
     py::stack<::snk::snakehead_groups::Star> star_obj;
     Int n = 0;
             SNK_ROOTS(errors, (py::stack<::snk::snakehead_groups::Star>) star_obj, n, (Any) tmp_1,
@@ -226,24 +228,25 @@ Any lambda_closure_1::operator()(Any _snk_x_2)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Int) work_1, (Bad*) bad_1, (Bad*) bad_2, (Int) work_2, (Bad*) bad_3,
-            (ValueError*) tmp_1, (Any) message, (Bad*) bad_4, (Any) tmp_2, (Any) tmp_3,
-            (Any) exceptions, (::snk::snakehead_groups::ExceptionGroup*) exceptiongroup_1,
-            (Int) work_3, (Bad*) bad_5, (str) _repr_1,
-            (
-            std::pair<::snk::snakehead_groups::BaseExceptionGroup*,
-            ::snk::snakehead_groups::BaseExceptionGroup*>) values_1,
-            (::snk::snakehead_groups::BaseExceptionGroup*) a_1,
-            (::snk::snakehead_groups::BaseExceptionGroup*) a_2, (str) print_arg0,
-            (::snk::snakehead_groups::BaseExceptionGroup*) print_arg1, (str) print_arg2,
-            (BaseException*) first_2, (str) f_1, (Any) message_1, (Any) exceptions_2,
-            (::snk::snakehead_groups::ExceptionGroup*) exceptiongroup_2, (str) f_2, (Any) message_2,
-            (Any) exceptions_3, (Mine*) mine_1, (str) f_3,
-            (::snk::snakehead_groups::Star*) _snk_star_2_1,
-            (::snk::snakehead_groups::Star*) _snk_star_2_2,
-            (::snk::snakehead_groups::Star*) _snk_star_2_3, (BaseException*) w_3, (Any) message_3,
-            (Any) exceptions_4);
 
+    const py::call_level level_;
+            SNK_ROOTS((Int) work_1, (Bad*) bad_1, (Bad*) bad_2, (Int) work_2, (Bad*) bad_3,
+                    (ValueError*) tmp_1, (Any) message, (Bad*) bad_4, (Any) tmp_2, (Any) tmp_3,
+                    (Any) exceptions, (::snk::snakehead_groups::ExceptionGroup*) exceptiongroup_1,
+                    (Int) work_3, (Bad*) bad_5, (str) _repr_1,
+                    (
+                    std::pair<::snk::snakehead_groups::BaseExceptionGroup*,
+                    ::snk::snakehead_groups::BaseExceptionGroup*>) values_1,
+                    (::snk::snakehead_groups::BaseExceptionGroup*) a_1,
+                    (::snk::snakehead_groups::BaseExceptionGroup*) a_2, (str) print_arg0,
+                    (::snk::snakehead_groups::BaseExceptionGroup*) print_arg1, (str) print_arg2,
+                    (BaseException*) first_2, (str) f_1, (Any) message_1, (Any) exceptions_2,
+                    (::snk::snakehead_groups::ExceptionGroup*) exceptiongroup_2, (str) f_2,
+                    (Any) message_2, (Any) exceptions_3, (Mine*) mine_1, (str) f_3,
+                    (::snk::snakehead_groups::Star*) _snk_star_2_1,
+                    (::snk::snakehead_groups::Star*) _snk_star_2_2,
+                    (::snk::snakehead_groups::Star*) _snk_star_2_3, (BaseException*) w_3,
+                    (Any) message_3, (Any) exceptions_4);
     ::snk::snakehead_groups::snk_h_init();
     ::snk::traceback::snk_h_init();
     // L26: print(work([]), work([Bad(1), Bad(2)]), work([Bad(1), ValueError("v"),

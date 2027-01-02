@@ -129,6 +129,7 @@ void says(tuple_of<Any> _dyn_args)
 {
     SNK_DEF("says", 12, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_throw_1{"throw"};
 
     Any args = py::box(_dyn_args);  SNK_GC_WITH(_dyn_args, args);

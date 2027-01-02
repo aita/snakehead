@@ -30,6 +30,7 @@ SNK_SMALL void Inner::init_(Int n)
 {
     SNK_DEF("__init__", 9, void);
 
+    const py::call_level level_;
     this->seen = py::stored<Any>(this, py::box(list<Any>{py::box(n)}));  SNK_GC_WITH(this, n);
             SNK_ROOTS(this, n);
     // L11: self.by_name = {"n": n}
@@ -41,8 +42,9 @@ SNK_SMALL void Inner::init_(Int n)
 // L15: def __init__(self, names, pairs):
 void Settings::init_(list<str> names, dict<str, Int> pairs)
 {
-    SNK_DEF("__init__", 15, void);  SNK_ROOTS(this, names, pairs, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("__init__", 15, void);
 
+    const py::call_level level_;  SNK_ROOTS(this, names, pairs, (Any) tmp_1, (Any) tmp_2);
     // L16: self.names = names
     Any tmp_1 = py::dyn::box_list(names, "list[str]");  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
     this->names = py::stored<Any>(this, tmp_1);
@@ -67,6 +69,7 @@ Int Settings::total()
 {
     SNK_DEF("total", 22, Int);
 
+    const py::call_level level_;
     Any n = py::dyn::unbound();
     n = py::box(Int(0));  SNK_GC_WITH(this, n);
     Any name;  SNK_ROOTS(this, n, name, (py::dyn::Loop) loop_1, (Any) snk_u);
@@ -182,6 +185,7 @@ void main()
 {
     SNK_DEF("main", 41, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_add_1{"add"};

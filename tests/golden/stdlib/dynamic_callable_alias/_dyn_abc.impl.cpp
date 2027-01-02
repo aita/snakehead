@@ -619,6 +619,7 @@ Any Mapping::items()
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     // L239: return dict([(k, self[k]) for k in self]).items()
     list<Any> comp = list<Any>::to_fill();
@@ -674,6 +675,7 @@ bool Mapping::eq_(Any other)
 {
     SNK_LIB_DEF_RECURSIVE(bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_items_1{"items"};
             SNK_ROOTS(this, other, (Any) items_1, (Any) tmp_3, (Any) tmp_4);
@@ -860,6 +862,7 @@ bool Set::eq_(Any other)
 {
     SNK_LIB_DEF_RECURSIVE(bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, other, (Int) tmp_4);
     // L375: if not isinstance(other, Set):
     //           return NotImplemented
@@ -1060,6 +1063,7 @@ Any MutableMapping::items()
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     // L277: return dict([(k, self[k]) for k in self]).items()
     list<Any> comp = list<Any>::to_fill();
@@ -1115,6 +1119,7 @@ bool MutableMapping::eq_(Any other)
 {
     SNK_LIB_DEF_RECURSIVE(bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_items_1{"items"};
             SNK_ROOTS(this, other, (Any) items_1, (Any) tmp_3, (Any) tmp_4);

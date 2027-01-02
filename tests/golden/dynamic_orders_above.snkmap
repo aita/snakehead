@@ -13,47 +13,47 @@ file dynamic_orders_above.cppm dynamic_orders_above.py
 file dynamic_orders_above.impl.cpp dynamic_orders_above.py
 27 6 def __init__(self, v): self.v = v
 33 7 def __eq__(self, o): return self.v == o.v
-f 34 60 7 __eq__
-63 9 def __le__(self, o): return self.v <= o.v
-f 64 89 9 __le__
-92 11 class A(M):
-f 93 126 11 __ge__
-f 130 166 11 __lt__
-f 170 197 11 __gt__
-200 14 def __lt__(self, o): print("B.lt"); return self.v < o.v
-f 201 212 14 __lt__
-221 20 def __ge__(self, o): return self.x >= o.x
-f 222 248 20 __ge__
-251 18 class P:
-f 252 286 18 __le__
-f 290 327 18 __gt__
-f 331 361 18 __lt__
-364 3 import functools, dataclasses
-369 0 
-371 12 __slots__ = ()
-374 15 print(A(1) < A(2), A(2) >= A(2), A(1) > A(2), B(1) < B(2), B(3) >= B(2), B(1) > B(2))
-396 21 print(P(1) < P(2), P(2) <= P(2))
-f 365 401 1 <module>
-405 3 import functools, dataclasses
-g 497
-498 3 import functools, dataclasses
-g 501
-502 3 import functools, dataclasses
-g 517
-518 3 import functools, dataclasses
-g 534
-535 3 import functools, dataclasses
-g 537
-538 3 import functools, dataclasses
-g 540
-541 3 import functools, dataclasses
-g 562
-563 3 import functools, dataclasses
-g 585
-586 3 import functools, dataclasses
-g 588
-589 3 import functools, dataclasses
-g 591
-592 3 import functools, dataclasses
-g 594
-595 3 import functools, dataclasses
+f 34 61 7 __eq__
+64 9 def __le__(self, o): return self.v <= o.v
+f 65 91 9 __le__
+94 11 class A(M):
+f 95 129 11 __ge__
+f 133 170 11 __lt__
+f 174 202 11 __gt__
+205 14 def __lt__(self, o): print("B.lt"); return self.v < o.v
+f 206 218 14 __lt__
+227 20 def __ge__(self, o): return self.x >= o.x
+f 228 255 20 __ge__
+258 18 class P:
+f 259 294 18 __le__
+f 298 336 18 __gt__
+f 340 371 18 __lt__
+374 3 import functools, dataclasses
+380 0 
+382 12 __slots__ = ()
+385 15 print(A(1) < A(2), A(2) >= A(2), A(1) > A(2), B(1) < B(2), B(3) >= B(2), B(1) > B(2))
+407 21 print(P(1) < P(2), P(2) <= P(2))
+f 375 412 1 <module>
+416 3 import functools, dataclasses
+g 508
+509 3 import functools, dataclasses
+g 512
+513 3 import functools, dataclasses
+g 528
+529 3 import functools, dataclasses
+g 545
+546 3 import functools, dataclasses
+g 548
+549 3 import functools, dataclasses
+g 551
+552 3 import functools, dataclasses
+g 573
+574 3 import functools, dataclasses
+g 596
+597 3 import functools, dataclasses
+g 599
+600 3 import functools, dataclasses
+g 602
+603 3 import functools, dataclasses
+g 605
+606 3 import functools, dataclasses

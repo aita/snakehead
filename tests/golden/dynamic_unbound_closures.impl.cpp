@@ -25,6 +25,7 @@ Any g_closure_0::operator()()
 {
     SNK_DEF("g", 9, Any);
 
+    const py::call_level level_;
     // L10: return n + 1
     Any tmp_1 = py::dyn::free(n->value, "n");  SNK_CHECK(10);  SNK_ROOTS(tmp_1);
     Any tmp_2 = py::dyn::add(tmp_1, py::box(Int(1)));
@@ -37,6 +38,7 @@ list<Int> f()
 {
     SNK_DEF("f", 8, list<Int>);
 
+    const py::call_level level_;
     py::stack<py::fn_object<py::fn<Any()>, g_closure_0>> g_frame;
     py::Cell<Any>* n = py::make<py::Cell<Any>>();
     n->value = py::stored<Any>(n, py::dyn::unbound());  SNK_ROOTS(g_frame, n, (list<Int>) r);
@@ -70,6 +72,7 @@ Int g(Int q)
 {
     SNK_DEF("g", 18, Int);
 
+    const py::call_level level_;
     py::stack<py::fn_object<py::fn<Int()>, lambda_closure_1>> lambda_frame;
     py::Cell<Any>* n = py::make<py::Cell<Any>>();
     n->value = py::stored<Any>(n, py::dyn::unbound());  SNK_ROOTS(lambda_frame);
@@ -86,6 +89,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 26, Any);
 
+    const py::call_level level_;
     // L26: len(z)
     Any tmp_1 = py::dyn::free(len->value, "len");  SNK_CHECK(26);
     Any tmp_2 = py::dyn::free(z->value, "z");  SNK_CHECK(26);
@@ -98,6 +102,7 @@ Any h()
 {
     SNK_DEF("h", 25, Any);
 
+    const py::call_level level_;
     py::Cell<Any>* len = py::make<py::Cell<Any>>();
     len->value = py::stored<Any>(len, py::dyn::unbound());
     py::Cell<Any>* z = py::make<py::Cell<Any>>();
@@ -172,8 +177,9 @@ std::pair<list<Int>, list<Int>> comp()
 
 Any n_closure_5::operator()(Any k)
 {
-    SNK_DEF_RECURSIVE("n", 55, Any);  SNK_ROOTS(k, (py::fn<Any(Any)>) read58);
+    SNK_DEF_RECURSIVE("n", 55, Any);
 
+    const py::call_level level_;  SNK_ROOTS(k, (py::fn<Any(Any)>) read58);
     // L56: if k == 0:
     //          raise ValueError(k)
     bool tmp_1 = py::dyn::eq(k, py::box(Int(0)));  SNK_CHECK_GC(56);
@@ -200,6 +206,7 @@ Any counted(Int i)
 {
     SNK_DEF("counted", 53, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_qualname_1{"__qualname__"};
     py::Cell<bool>* is_set_n = py::make<py::Cell<bool>>();
@@ -315,6 +322,7 @@ std::pair<Int, Int> loop(Any xs)
 {
     SNK_DEF("loop", 82, std::pair<Int, Int>);
 
+    const py::call_level level_;
     Int t;
     bool is_set_t = false;
     Int u;
@@ -424,6 +432,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_unbound_closures::n = 7;
             SNK_ROOTS((list<Int>) held45, (str) held45_2,
                     (std::pair<list<Int>, list<Int>>) held45_3, (Any) held45_4,

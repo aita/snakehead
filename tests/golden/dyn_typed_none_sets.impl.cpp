@@ -32,8 +32,9 @@ SNK_SMALL void Animal::init_(str n)
 // L13: def __init__(self) -> None:
 SNK_SMALL void Zoo::init_()
 {
-    SNK_DEF("__init__", 13, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 13, void);
 
+    const py::call_level level_;  SNK_ROOTS(this);
     // L14: self.some: set[Animal] = {Animal("a")}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of",
             {py::box(py::init(py::make<Animal>(), "a"))});  SNK_CHECK(14); SNK_GC_WITH(tmp_1);
@@ -58,7 +59,8 @@ SNK_SMALL void ior(Any s, Any x)
     }
     static constexpr py::Function fn_{"ior", snk_file_, 17};
     SNK_FRAME(void);
-    SNK_ENTER();  SNK_ROOTS(s, x);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(s, x);
     s = py::dyn::arith(py::dyn::Op(61), s, x);  SNK_DROP(s, x); SNK_CHECK_GC(18);
 }
 
@@ -67,6 +69,7 @@ void main()
 {
     SNK_DEF("main", 29, void);
 
+    const py::call_level level_;
     // L30: for name, f in CASES.items():
     {  SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Zoo*) z);
         auto&& held = dyn_typed_none_sets::CASES.items();  SNK_KEEP(held); SNK_GC();
@@ -90,6 +93,7 @@ void lambda_closure_0::operator()(Zoo* z)
 {
     SNK_DEF("<lambda>", 22, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_add_1{"add"};  SNK_ROOTS(z);
     py::dyn::callmethod(site_add_1, z->some, {Any()});  SNK_DROP(z); SNK_CHECK_GC(22);
 }
@@ -98,6 +102,7 @@ void lambda_closure_1::operator()(Zoo* z)
 {
     SNK_DEF("<lambda>", 23, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_update_1{"update"};  SNK_ROOTS(z);
     py::dyn::callmethod(site_update_1, z->some, {py::box(list<Any>{Any()})});
             SNK_DROP(z); SNK_CHECK_GC(23);
@@ -107,6 +112,7 @@ void lambda_closure_2::operator()(Zoo* z)
 {
     SNK_DEF("<lambda>", 24, void);
 
+    const py::call_level level_;
     // L24: ior(z.some, {None})
     Any s = z->some;  SNK_ROOTS(z, s);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {Any()});
@@ -118,6 +124,7 @@ void lambda_closure_3::operator()(Zoo* z)
 {
     SNK_DEF("<lambda>", 25, void);
 
+    const py::call_level level_;
     // L25: setattr(z, "some", {None})
     Any snk_u = py::box(z);  SNK_GC_WITH(z, snk_u);
     Any snk_u_1 = py::box(str("some"));  SNK_GC_WITH(z, snk_u, snk_u_1);

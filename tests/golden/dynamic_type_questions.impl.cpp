@@ -42,6 +42,7 @@ SNK_SMALL str Two::repr_()
 {
     SNK_DEF("__repr__", 12, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L12: Two
 
@@ -466,6 +467,7 @@ str asked(Any x)
 {
     SNK_DEF("asked", 41, str);
 
+    const py::call_level level_;
     // L42: answers = [isinstance(x, tuple), isinstance(x, dict), isinstance(x, list), isinstance(x,
     //         set), isinstance(x, frozenset)]
     bool tmp_1 = py::dyn::is_tuple_value(x);  SNK_CHECK(42);
@@ -522,6 +524,7 @@ Any exactly(Any x)
 {
     SNK_DEF("exactly", 48, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
             SNK_ROOTS(x, (Any) t, (list<Any>) comp, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
                     (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
@@ -633,6 +636,7 @@ void main()
 {
     SNK_DEF("main", 56, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};
     Any x = py::dyn::unbound();
@@ -730,8 +734,9 @@ void main()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) _dyncls_Colour_members_1, (Any) _dyncls_Word_members_1);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) _dyncls_Colour_members_1, (Any) _dyncls_Word_members_1);
     ::snk::_dyn_collections::snk_h_init();
     dynamic_type_questions::snk_u_Zudyncls_TwoZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());

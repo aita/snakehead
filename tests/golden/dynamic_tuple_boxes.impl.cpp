@@ -63,6 +63,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_index_1{"index"};
     dynamic_tuple_boxes::xs = py::stored_global<Any>(py::dyn::unbound());
     dynamic_tuple_boxes::ys = py::stored_global<Any>(py::dyn::unbound());

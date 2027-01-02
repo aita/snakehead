@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 HERE = Path(__file__).resolve().parent
-COMMIT = "4ed954715d63ebb3d66d17743b1a10b94095b4a4"  # of https://github.com/aita/polypact
+COMMIT = "b60068aa2cda937d33249fe0af66775eccea9af1"  # of https://github.com/aita/polypact
 SPEC = HERE / "python.polypact"
 TYPES = HERE / "ast.types"  # the types of ast.ml that the OCaml one uses
 RECORD = HERE / "generated.txt"

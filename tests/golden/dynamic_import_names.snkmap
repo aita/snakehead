@@ -741,42 +741,42 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 134 189 self._snk_found[cls] = self.registry[best]
 137 190 return self.registry[best]
 143 192 def register(self, cls, func=None):
-155 194 if not isinstance(cls, type):
-159 195 if func is None:
-162 196 raise TypeError(f"Invalid first argument to `register()`: {cls!r}. Use either `@register(some_class)` or plain `@register` on an annotated function.")
-171 197 raise TypeError(f"Invalid first argument to `register()`. {cls!r} is not a class or union type.")
-176 198 if func is None:
-178 199 return lambda f: self.register(cls, f)
-g 183
-184 199 return lambda f: self.register(cls, f)
-188 200 self.registry[cls] = func
-189 201 self._snk_found.clear()
-190 202 return func
-194 204 def __call__(self, *args, **kw):
-204 205 if not args:
-207 206 raise TypeError(f"{self.__name__} requires at least 1 positional argument")
-213 207 return self.dispatch(type(args[0]))(*args, **kw)
-222 209 def __repr__(self):
-228 210 return repr(self.__wrapped__)
-233 199 return lambda f: self.register(cls, f)
-243 15 from _dyn_class_parts import attributes as _attributes
-247 16 from _dyn_docs import doc_of as _doc_of
-248 0 
-254 18 _missing = object()
-257 21 def reduce(function, iterable, initial=_missing, /):
-261 38 _kwd_mark = (object(),)
-264 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
-271 15 from _dyn_class_parts import attributes as _attributes
-g 330
-331 15 from _dyn_class_parts import attributes as _attributes
-g 333
-334 15 from _dyn_class_parts import attributes as _attributes
-g 336
-337 15 from _dyn_class_parts import attributes as _attributes
-g 341
-342 15 from _dyn_class_parts import attributes as _attributes
-g 346
-347 15 from _dyn_class_parts import attributes as _attributes
+156 194 if not isinstance(cls, type):
+160 195 if func is None:
+163 196 raise TypeError(f"Invalid first argument to `register()`: {cls!r}. Use either `@register(some_class)` or plain `@register` on an annotated function.")
+172 197 raise TypeError(f"Invalid first argument to `register()`. {cls!r} is not a class or union type.")
+177 198 if func is None:
+179 199 return lambda f: self.register(cls, f)
+g 184
+185 199 return lambda f: self.register(cls, f)
+189 200 self.registry[cls] = func
+190 201 self._snk_found.clear()
+191 202 return func
+195 204 def __call__(self, *args, **kw):
+205 205 if not args:
+208 206 raise TypeError(f"{self.__name__} requires at least 1 positional argument")
+214 207 return self.dispatch(type(args[0]))(*args, **kw)
+223 209 def __repr__(self):
+229 210 return repr(self.__wrapped__)
+234 199 return lambda f: self.register(cls, f)
+244 15 from _dyn_class_parts import attributes as _attributes
+248 16 from _dyn_docs import doc_of as _doc_of
+249 0 
+255 18 _missing = object()
+258 21 def reduce(function, iterable, initial=_missing, /):
+262 38 _kwd_mark = (object(),)
+265 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+272 15 from _dyn_class_parts import attributes as _attributes
+g 331
+332 15 from _dyn_class_parts import attributes as _attributes
+g 334
+335 15 from _dyn_class_parts import attributes as _attributes
+g 337
+338 15 from _dyn_class_parts import attributes as _attributes
+g 342
+343 15 from _dyn_class_parts import attributes as _attributes
+g 347
+348 15 from _dyn_class_parts import attributes as _attributes
 file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
 file dynamic_import_names.cppm dynamic_import_names.py
@@ -789,84 +789,84 @@ file dynamic_import_names.cppm dynamic_import_names.py
 file dynamic_import_names.impl.cpp dynamic_import_names.py
 41 27 def __init__(self, v): self.v = v
 47 28 def __eq__(self, o): return self.v == o.v
-f 48 74 28 __eq__
-77 29 def __lt__(self, o): return self.v < o.v
-f 78 104 29 __lt__
-107 26 class V:
-f 108 149 26 __gt__
-f 153 197 26 __le__
-f 201 236 26 __ge__
-239 33 def up(self): return self.value.upper()
-f 240 250 33 up
-253 31 class S(str, enum.Enum):
-f 254 277 31 __str__
-f 281 296 31 __format__
-299 34 class N(int, enum.Enum):
-f 300 322 34 __str__
-f 326 340 34 __format__
-343 9 class In:
-347 10 xs: list = field(default_factory=lambda: [1])
-f 344 348 9 <lambda>
-351 13 class In:
-355 14 xs: list = field(default_factory=lambda: [2])
-f 352 356 13 <lambda>
-359 16 @sd
-363 17 def show(x): return "any"
-f 360 364 16 show
-367 18 @show.register
-371 19 def _(x: int): return "int"
-f 368 372 18 _
-375 20 @ft.singledispatch
-379 21 def show2(x): return "any"
-f 376 380 20 show2
-383 22 @show2.register
-387 23 def _(x: str): return "str"
-f 384 388 22 _
-391 3 import enum
-396 0 
-413 5 from functools import singledispatch as sd, total_ordering as to
-414 11 n: int = 0
-417 15 print(Out.In(), In(), Out.In(n=3))
-431 16 @sd
-g 437
-438 16 @sd
-445 18 @show.register
-g 455
+f 48 75 28 __eq__
+78 29 def __lt__(self, o): return self.v < o.v
+f 79 106 29 __lt__
+109 26 class V:
+f 110 152 26 __gt__
+f 156 201 26 __le__
+f 205 241 26 __ge__
+244 33 def up(self): return self.value.upper()
+f 245 256 33 up
+259 31 class S(str, enum.Enum):
+f 260 284 31 __str__
+f 288 304 31 __format__
+307 34 class N(int, enum.Enum):
+f 308 331 34 __str__
+f 335 350 34 __format__
+353 9 class In:
+357 10 xs: list = field(default_factory=lambda: [1])
+f 354 358 9 <lambda>
+361 13 class In:
+365 14 xs: list = field(default_factory=lambda: [2])
+f 362 366 13 <lambda>
+369 16 @sd
+373 17 def show(x): return "any"
+f 370 374 16 show
+377 18 @show.register
+381 19 def _(x: int): return "int"
+f 378 382 18 _
+385 20 @ft.singledispatch
+389 21 def show2(x): return "any"
+f 386 390 20 show2
+393 22 @show2.register
+397 23 def _(x: str): return "str"
+f 394 398 22 _
+401 3 import enum
+407 0 
+424 5 from functools import singledispatch as sd, total_ordering as to
+425 11 n: int = 0
+428 15 print(Out.In(), In(), Out.In(n=3))
+442 16 @sd
+g 448
+449 16 @sd
 456 18 @show.register
-461 20 @ft.singledispatch
-g 467
-468 20 @ft.singledispatch
-475 22 @show2.register
-g 485
+g 466
+467 18 @show.register
+472 20 @ft.singledispatch
+g 478
+479 20 @ft.singledispatch
 486 22 @show2.register
-494 24 print(show(1), show("a"), show2("a"), show2(1))
-505 30 print(V(1) >= V(1), V(2) > V(1))
-519 31 class S(str, enum.Enum):
-524 32 A = "a"
-537 34 class N(int, enum.Enum):
-542 35 ONE = 1
-554 36 print(S.A.up(), S.A == "a", N.ONE + 1, str(S.A), f"{N.ONE}")
-f 392 576 1 <module>
-580 3 import enum
-g 741
-742 3 import enum
-g 744
-745 3 import enum
-g 747
-748 3 import enum
-g 750
-751 3 import enum
-g 753
-754 3 import enum
-g 756
-757 3 import enum
-g 770
-771 3 import enum
-g 772
-773 3 import enum
-g 775
-776 3 import enum
-g 803
-804 3 import enum
-g 806
-807 3 import enum
+g 496
+497 22 @show2.register
+505 24 print(show(1), show("a"), show2("a"), show2(1))
+516 30 print(V(1) >= V(1), V(2) > V(1))
+530 31 class S(str, enum.Enum):
+535 32 A = "a"
+548 34 class N(int, enum.Enum):
+553 35 ONE = 1
+565 36 print(S.A.up(), S.A == "a", N.ONE + 1, str(S.A), f"{N.ONE}")
+f 402 587 1 <module>
+591 3 import enum
+g 752
+753 3 import enum
+g 755
+756 3 import enum
+g 758
+759 3 import enum
+g 761
+762 3 import enum
+g 764
+765 3 import enum
+g 767
+768 3 import enum
+g 781
+782 3 import enum
+g 783
+784 3 import enum
+g 786
+787 3 import enum
+g 814
+815 3 import enum
+g 817
+818 3 import enum

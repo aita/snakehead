@@ -33,6 +33,7 @@ SNK_SMALL void Rec::init_(dict<str, Any> _dyn_k)
 {
     SNK_DEF("__init__", 9, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_update_1{"update"};
     Any k = py::box(_dyn_k);  SNK_GC_WITH(this, _dyn_k, k);  SNK_ROOTS(this, k);
     // L10: self.__dict__.update(k)
@@ -46,6 +47,7 @@ void Told::init_(Any k)
 {
     SNK_DEF("__init__", 16, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_update_1{"update"};
     this->held = py::stored<Any>(this, k);
     Any name;
@@ -84,6 +86,7 @@ Any Told::level()
 {
     SNK_DEF("level", 23, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_level_1{"_level"};  SNK_ROOTS(this);
     // L24: return self._level
     Any tmp_1 = py::dyn::getattr(site_level_1, py::box(this));  SNK_CHECK(24); SNK_GC_WITH(tmp_1);
@@ -95,6 +98,7 @@ void Told::snk_h_set_level(Any v)
 {
     SNK_DEF("level", 27, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_level_1{"_level"};
             SNK_ROOTS(this, v, (Any) attribute_of_1);
@@ -113,6 +117,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_b_1{"b"};
     static constinit const py::dyn::Site site_c_1{"c"};

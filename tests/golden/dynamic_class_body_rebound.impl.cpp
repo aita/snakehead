@@ -29,6 +29,7 @@ SNK_SMALL Any Shop::total(Any n)
 {
     SNK_DEF("total", 18, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_rate_1{"rate"};  SNK_ROOTS(this, n);
     // L19: return self.rate * n
     Any tmp_1 = py::dyn::getattr(site_rate_1, py::box(this));  SNK_CHECK(19); SNK_GC_WITH(tmp_1);
@@ -41,6 +42,7 @@ Any Shop::what()
 {
     SNK_DEF("what", 21, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_kind_1{"kind"};
     static constinit const py::dyn::Site site_size_1{"size"};
     static constinit const py::dyn::Site site_mode_1{"mode"};
@@ -65,6 +67,7 @@ SNK_SMALL Any of(Any x)
 {
     SNK_DEF("of", 30, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_rate_1{"rate"};
     Any r = py::dyn::unbound();
     r = py::dyn::getattr(site_rate_1, x);  SNK_CHECK(31);
@@ -75,6 +78,7 @@ Any lambda_closure_0::operator()(Any self, Any n)
 {
     SNK_DEF("<lambda>", 16, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_rate_1{"rate"};  SNK_ROOTS(n);
     // L16: [self.rate, n]
     Any tmp_1 = py::dyn::getattr(site_rate_1, self);  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
@@ -86,6 +90,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_size_1{"size"};
     static constinit const py::dyn::Site site_rate_1{"rate"};
     dynamic_class_body_rebound::snk_u_Zudyncls_ShopZd_rate =

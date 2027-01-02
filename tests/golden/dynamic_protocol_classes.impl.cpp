@@ -112,8 +112,9 @@ std::pair<bool, bool> snk_h_ov250_either(str x)
 // dynamic_protocol_classes.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) total_1);
+    SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;  SNK_ROOTS((Int) total_1);
     py::dyn::run(py::dyn::Op(49), "protocol",
             {py::box(&HasArea::descriptor), py::box(str("area")), py::box(str("")),
             py::box(false)});  SNK_CHECK_GC(7);

@@ -40,6 +40,7 @@ SNK_SMALL str Point::repr_()
 {
     SNK_DEF("__repr__", 7, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L7: Point
 
@@ -61,6 +62,7 @@ SNK_SMALL str Other::repr_()
 {
     SNK_DEF("__repr__", 8, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     // L8: Other
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
@@ -132,6 +134,7 @@ SNK_SMALL bool Key::eq_(Any other)
     static constexpr py::Function fn_{"__eq__", snk_file_, 36};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this, other, (Int) tmp_1);
     // L37: return isinstance(other, Key) and self.n == other.n
@@ -193,6 +196,7 @@ Int Counted::hash_()
 {
     SNK_DEF("__hash__", 21, Int);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L22: Counted.asked += 1
     Any tmp_1 = py::dyn::iadd(dynamic_namedtuple_hash_kept::snk_u_Zudyncls_CountedZd_asked,
@@ -232,6 +236,7 @@ bool Counted::eq_(Any other)
     static constexpr py::Function fn_{"__eq__", snk_file_, 25};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};
     // L26: return self.n == other.n
@@ -263,6 +268,7 @@ Int Late::hash_()
     static constexpr py::Function fn_{"__hash__", snk_file_, 46};
     SNK_FRAME(Int);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     // L47: if not Late.ready:
     //          raise ValueError("not yet")
@@ -280,6 +286,7 @@ void main()
 {
     SNK_DEF("main", 52, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_get_1{"get"};
@@ -517,6 +524,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     ::snk::copy::snk_h_init();
     dynamic_namedtuple_hash_kept::snk_u_Zudyncls_PointZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());

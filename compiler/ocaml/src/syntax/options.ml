@@ -72,6 +72,7 @@ let table =
     valued Machine "cc" (Text "a C++ compiler") ~cpp:true;
     valued Machine "device" (Text "a command");
     flag Machine "pgo" ~cpp:true;
+    flag Machine "bolt" ~cpp:true;
     valued Machine "pgo-generate" (Flag_or "a file");
     valued Machine "jobs" (Text "a number");
     flag Machine "verbose";

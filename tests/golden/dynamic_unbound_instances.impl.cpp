@@ -26,6 +26,7 @@ Any Box::pick(Any x, Any bind)
 {
     SNK_DEF("pick", 24, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;
     list<Any> y = py::unset<list<Any>>();
@@ -65,6 +66,7 @@ Any Box::snk_h_ov200_pick(Int x, bool bind)
 {
     SNK_DEF("pick", 24, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;
     list<Int> y = py::unset<list<Int>>();
@@ -103,6 +105,7 @@ Any Box::snk_h_ov250_pick(str x, bool bind)
 {
     SNK_DEF("pick", 24, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;
     list<str> y = py::unset<list<str>>();

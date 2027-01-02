@@ -78,6 +78,7 @@ SNK_SMALL void Q::add(Int x)
 {
     SNK_DEF("add", 127, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(this, x);
     py::dyn::callmethod(site_append_1, this->items, {py::box(x)});  SNK_DROP(x); SNK_CHECK_GC(128);
 }
@@ -106,8 +107,9 @@ list<Int> snk_h_ov200_grow(list<Int> l, Int v)
 void all_ways(list<C*> l, C* v)
 {
     SNK_DEF("all_ways", 29, void);
-    SNK_ROOTS(l, v, (C*) print_arg1, (C*) print_arg2, (Int) print_arg4, (Int) print_arg5);
 
+    const py::call_level level_;
+            SNK_ROOTS(l, v, (C*) print_arg1, (C*) print_arg2, (Int) print_arg4, (Int) print_arg5);
     py::dyn::own_list(l);  SNK_CHECK(30);
     SNK_REQUIRE(l.put(0, v), 30);  SNK_GC();
     l.insert(1, v);  SNK_GC();
@@ -137,8 +139,9 @@ void all_ways(list<C*> l, C* v)
 void snk_h_ov200_all_ways(list<Int> l, Int v)
 {
     SNK_DEF("all_ways", 29, void);
-    SNK_ROOTS(l, v, (Int) snk_u, (Int) item_1, (Int) snk_u_1, (Int) snk_u_3, (Int) tmp_1);
 
+    const py::call_level level_;
+            SNK_ROOTS(l, v, (Int) snk_u, (Int) item_1, (Int) snk_u_1, (Int) snk_u_3, (Int) tmp_1);
     py::dyn::own_list(l);  SNK_CHECK(30);
     SNK_REQUIRE(l.put(0, v), 30);  SNK_GC();
     l.insert(1, v);  SNK_GC();
@@ -164,8 +167,9 @@ void snk_h_ov200_all_ways(list<Int> l, Int v)
 // L29: def all_ways(l, v):
 void snk_h_ov250_all_ways(list<double> l, double v)
 {
-    SNK_DEF("all_ways", 29, void);  SNK_ROOTS(l, (Int) snk_u, (Int) snk_u_3, (Int) tmp_1);
+    SNK_DEF("all_ways", 29, void);
 
+    const py::call_level level_;  SNK_ROOTS(l, (Int) snk_u, (Int) snk_u_3, (Int) tmp_1);
     py::dyn::own_list(l);  SNK_CHECK(30);
     SNK_REQUIRE(l.put(0, v), 30);  SNK_GC();
     l.insert(1, v);  SNK_GC();
@@ -192,8 +196,9 @@ void snk_h_ov250_all_ways(list<double> l, double v)
 void snk_h_ov300_all_ways(list<str> l, str v)
 {
     SNK_DEF("all_ways", 29, void);
-    SNK_ROOTS(l, v, (Int) snk_u, (str) item_1, (str) snk_u_1, (Int) snk_u_3, (Int) tmp_1);
 
+    const py::call_level level_;
+            SNK_ROOTS(l, v, (Int) snk_u, (str) item_1, (str) snk_u_1, (Int) snk_u_3, (Int) tmp_1);
     py::dyn::own_list(l);  SNK_CHECK(30);
     SNK_REQUIRE(l.put(0, v), 30);  SNK_GC();
     l.insert(1, v);  SNK_GC();
@@ -223,8 +228,9 @@ Int lambda_closure_0::operator()(Int v)
 
 void srt_closure_1::operator()(list<Int> l)
 {
-    SNK_DEF("srt", 70, void);  SNK_ROOTS(l);
+    SNK_DEF("srt", 70, void);
 
+    const py::call_level level_;  SNK_ROOTS(l);
     py::dyn::own_list(l);  SNK_CHECK_GC(71);
     l.sort(false);  SNK_GC();
     l.sort_by(fn<Int(Int)>::anew(lambda_closure_0{}), false);  SNK_DROP(l); SNK_CHECK_GC(72);
@@ -234,6 +240,7 @@ Int walk_closure_2::operator()(list<Int> l)
 {
     SNK_DEF("walk", 77, Int);
 
+    const py::call_level level_;
     Int n = 0;
     {
         auto&& held = l;  SNK_ROOTS(l, n, (py::shadow::ErasedWide) held); SNK_KEEP(held);
@@ -303,8 +310,9 @@ std::tuple<list<Int>, Int, Int, list<Int>, list<Int>, list<Int>, list<Int>, list
 
 void clear_closure_4::operator()(list<Int> l)
 {
-    SNK_DEF("clear", 103, void);  SNK_ROOTS(l);
+    SNK_DEF("clear", 103, void);
 
+    const py::call_level level_;  SNK_ROOTS(l);
     py::dyn::own_list(l);  SNK_CHECK_GC(104);
     l.clear();  SNK_GC();
     l *= 2;  SNK_DROP(l); SNK_CHECK_GC(105);
@@ -435,6 +443,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     dynamic_lists_by_reference::p = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Q*) q_2, (Any) snk_u, (Q*) q_3, (Q*) q_4);

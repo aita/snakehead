@@ -1745,11 +1745,15 @@ def _p_loc_Expr(x: Expr) -> Loc:
 
 
 def _fn_flat(rev: list[list[Stmt]], acc: list[Stmt]) -> list[Stmt]:
+    _i = 0  # where the rest of rev starts
+    _new: list[Stmt] = []  # what comes before acc, backwards
     while True:
-        if len(rev) == 0:
+        if len(rev) == _i:
+            if len(_new) > 0:
+                acc = [*_new[::-1], *acc]
             return acc
-        acc = [*rev[0], *acc]
-        rev = rev[1:]
+        _new.extend(rev[_i][::-1])
+        _i = _i + 1
         continue
 
 
@@ -1771,37 +1775,40 @@ def _fn_join_strings(__loc: Loc, l: Loc, ps: list[Part]) -> Expr:
 
 
 def _fn_has_f(ps: list[Part]) -> bool:
+    _i = 0  # where the rest of ps starts
     while True:
-        if len(ps) == 0:
+        if len(ps) == _i:
             return False
-        if len(ps) > 0 and isinstance(ps[0], F):
+        if len(ps) > _i and isinstance(ps[_i], F):
             return True
-        ps = ps[1:]
+        _i = _i + 1
         continue
 
 
 def _fn_has_bytes(ps: list[Part]) -> bool:
+    _i = 0  # where the rest of ps starts
     while True:
-        if len(ps) == 0:
+        if len(ps) == _i:
             return False
-        if len(ps) > 0 and isinstance(ps[0], S) and isinstance(_p_as_S(ps[0])._0, Constant_) and isinstance(_p_as_Constant_(_p_as_S(ps[0])._0)._0, Bytes):
+        if len(ps) > _i and isinstance(ps[_i], S) and isinstance(_p_as_S(ps[_i])._0, Constant_) and isinstance(_p_as_Constant_(_p_as_S(ps[_i])._0)._0, Bytes):
             return True
-        ps = ps[1:]
+        _i = _i + 1
         continue
 
 
 def _fn_has_str(ps: list[Part]) -> bool:
+    _i = 0  # where the rest of ps starts
     while True:
-        if len(ps) == 0:
+        if len(ps) == _i:
             return False
-        if len(ps) > 0 and isinstance(ps[0], S) and isinstance(_p_as_S(ps[0])._0, Constant_) and isinstance(_p_as_Constant_(_p_as_S(ps[0])._0)._0, Str):
+        if len(ps) > _i and isinstance(ps[_i], S) and isinstance(_p_as_S(ps[_i])._0, Constant_) and isinstance(_p_as_Constant_(_p_as_S(ps[_i])._0)._0, Str):
             return True
-        ps = ps[1:]
+        _i = _i + 1
         continue
 
 
 def _fn_texts(ps: list[Part]) -> list[str]:
-    return _fn_each_1(ps, [])[::-1]
+    return _fn_each_1(ps, [])
 
 
 def _fn_text_of(c: Constant) -> str:
@@ -1812,26 +1819,28 @@ def _fn_text_of(c: Constant) -> str:
 
 
 def _fn_pieces(__loc: Loc, l: Loc, ps: list[Part], acc: list[Expr]) -> list[Expr]:
+    _i = 0  # where the rest of ps starts
     while True:
-        if len(ps) == 0:
+        if len(ps) == _i:
             return acc
-        if len(ps) > 0 and isinstance(ps[0], S) and isinstance(_p_as_S(ps[0])._0, Constant_) and isinstance(_p_as_Constant_(_p_as_S(ps[0])._0)._0, Str):
-            acc = _fn_push(__loc, _p_as_S(ps[0])._0, acc)
-            ps = ps[1:]
+        if len(ps) > _i and isinstance(ps[_i], S) and isinstance(_p_as_S(ps[_i])._0, Constant_) and isinstance(_p_as_Constant_(_p_as_S(ps[_i])._0)._0, Str):
+            acc = _fn_push(__loc, _p_as_S(ps[_i])._0, acc)
+            _i = _i + 1
             continue
-        if len(ps) > 0 and isinstance(ps[0], S):
+        if len(ps) > _i and isinstance(ps[_i], S):
             raise _ActionError("cannot mix bytes and nonbytes literals", l)
-        acc = _fn_push_all(__loc, _p_as_F(ps[0])._0, acc)
-        ps = ps[1:]
+        acc = _fn_push_all(__loc, _p_as_F(ps[_i])._0, acc)
+        _i = _i + 1
         continue
 
 
 def _fn_push_all(__loc: Loc, xs: list[Expr], acc: list[Expr]) -> list[Expr]:
+    _i = 0  # where the rest of xs starts
     while True:
-        if len(xs) == 0:
+        if len(xs) == _i:
             return acc
-        acc = _fn_push(__loc, xs[0], acc)
-        xs = xs[1:]
+        acc = _fn_push(__loc, xs[_i], acc)
+        _i = _i + 1
         continue
 
 
@@ -1842,14 +1851,18 @@ def _fn_push(__loc: Loc, x: Expr, acc: list[Expr]) -> list[Expr]:
 
 
 def _fn_drop_empty(rev: list[Expr], acc: list[Expr]) -> list[Expr]:
+    _i = 0  # where the rest of rev starts
+    _new: list[Expr] = []  # what comes before acc, backwards
     while True:
-        if len(rev) == 0:
+        if len(rev) == _i:
+            if len(_new) > 0:
+                acc = [*_new[::-1], *acc]
             return acc
-        if len(rev) > 0 and isinstance(rev[0], Constant_) and isinstance(_p_as_Constant_(rev[0])._0, Str) and _p_as_Str(_p_as_Constant_(rev[0])._0)._0 == "":
-            rev = rev[1:]
+        if len(rev) > _i and isinstance(rev[_i], Constant_) and isinstance(_p_as_Constant_(rev[_i])._0, Str) and _p_as_Str(_p_as_Constant_(rev[_i])._0)._0 == "":
+            _i = _i + 1
             continue
-        acc = [rev[0], *acc]
-        rev = rev[1:]
+        _new.append(rev[_i])
+        _i = _i + 1
         continue
 
 
@@ -1867,14 +1880,15 @@ def _fn_lone_star(s: Seen) -> bool:
 
 
 def _fn_add_params(l: Loc, ps: list[Param], s: Seen) -> Seen:
+    _i = 0  # where the rest of ps starts
     while True:
-        if len(ps) == 0:
+        if len(ps) == _i:
             return s
         t: Seen
         if s.kw is not None:
             raise _ActionError("arguments cannot follow var-keyword argument", l)
-        t = _fn_add_param(l, ps[0], s)
-        ps = ps[1:]
+        t = _fn_add_param(l, ps[_i], s)
+        _i = _i + 1
         s = t
         continue
 
@@ -1910,11 +1924,12 @@ def _fn_bad(l: Loc) -> Seen:
 
 
 def _fn_check_order(xs: list[CallArg], seen_kw: bool, seen_dstar: bool) -> tuple[()]:
+    _i = 0  # where the rest of xs starts
     while True:
-        if len(xs) == 0:
+        if len(xs) == _i:
             return ()
-        if len(xs) > 0 and isinstance(xs[0], A_pos):
-            e: Expr = _p_as_A_pos(xs[0])._0
+        if len(xs) > _i and isinstance(xs[_i], A_pos):
+            e: Expr = _p_as_A_pos(xs[_i])._0
             if seen_dstar:
                 t: str
                 if isinstance(e, Starred):
@@ -1924,14 +1939,14 @@ def _fn_check_order(xs: list[CallArg], seen_kw: bool, seen_dstar: bool) -> tuple
                 raise _ActionError(t, _p_loc_Expr(e))
             if seen_kw and not _fn_is_starred(e):
                 raise _ActionError("positional argument follows keyword argument", _p_loc_Expr(e))
-            xs = xs[1:]
+            _i = _i + 1
             continue
-        r: list[CallArg] = xs[1:]
-        if _p_as_A_kw(xs[0])._0.arg is None:
-            xs = r
+        _i_2 = _i + 1
+        if _p_as_A_kw(xs[_i])._0.arg is None:
+            _i = _i_2
             seen_dstar = True
             continue
-        xs = r
+        _i = _i_2
         seen_kw = True
         continue
 
@@ -1967,12 +1982,13 @@ def _fn_is_star_handler(h: Handler) -> bool:
 
 
 def _fn_check_handlers(hs: list[Handler], star: bool) -> tuple[()]:
+    _i = 0  # where the rest of hs starts
     while True:
-        if len(hs) > 0:
-            h: Handler = hs[0]
+        if len(hs) > _i:
+            h: Handler = hs[_i]
             if _fn_is_star_handler(h) != star:
                 raise _ActionError("cannot have both 'except' and 'except*' on the same 'try'", h.hloc)
-            hs = hs[1:]
+            _i = _i + 1
             continue
         return ()
 
@@ -1984,11 +2000,11 @@ def _fn_is_starred(e: Expr) -> bool:
 
 
 def _fn_positional(xs: list[CallArg]) -> list[Expr]:
-    return _fn_each_2(xs, [])[::-1]
+    return _fn_each_2(xs, [])
 
 
 def _fn_keywords_of(xs: list[CallArg]) -> list[Keyword]:
-    return _fn_each_3(xs, [])[::-1]
+    return _fn_each_3(xs, [])
 
 
 def _fn_call(__loc: Loc, f: Expr, xs: list[CallArg]) -> Expr:
@@ -2067,11 +2083,12 @@ def _fn_check_assign(e: Expr) -> tuple[()]:
 
 
 def _fn_check_assigns(es: list[Expr]) -> tuple[()]:
+    _i = 0  # where the rest of es starts
     while True:
-        if len(es) == 0:
+        if len(es) == _i:
             return ()
-        _fn_check_assign(es[0])
-        es = es[1:]
+        _fn_check_assign(es[_i])
+        _i = _i + 1
         continue
 
 
@@ -2086,11 +2103,12 @@ def _fn_check_delete(e: Expr) -> tuple[()]:
 
 
 def _fn_check_deletes(es: list[Expr]) -> tuple[()]:
+    _i = 0  # where the rest of es starts
     while True:
-        if len(es) == 0:
+        if len(es) == _i:
             return ()
-        _fn_check_delete(es[0])
-        es = es[1:]
+        _fn_check_delete(es[_i])
+        _i = _i + 1
         continue
 
 
@@ -2129,147 +2147,162 @@ def _fn_bound(l: Loc, n: str) -> str:
 
 
 def _fn_each_1(xs: list[Part], done: list[str]) -> list[str]:
+    _i = 0  # where the rest of xs starts
     while True:
-        if len(xs) == 0:
+        if len(xs) == _i:
             return done
-        if len(xs) > 0 and isinstance(xs[0], S) and isinstance(_p_as_S(xs[0])._0, Constant_):
-            done = [_fn_text_of(_p_as_Constant_(_p_as_S(xs[0])._0)._0), *done]
-            xs = xs[1:]
+        if len(xs) > _i and isinstance(xs[_i], S) and isinstance(_p_as_S(xs[_i])._0, Constant_):
+            done.append(_fn_text_of(_p_as_Constant_(_p_as_S(xs[_i])._0)._0))
+            _i = _i + 1
             continue
-        xs = xs[1:]
+        _i = _i + 1
         continue
 
 
 def _fn_each_2(xs: list[CallArg], done: list[Expr]) -> list[Expr]:
+    _i = 0  # where the rest of xs starts
     while True:
-        if len(xs) == 0:
+        if len(xs) == _i:
             return done
-        if len(xs) > 0 and isinstance(xs[0], A_pos):
-            done = [_p_as_A_pos(xs[0])._0, *done]
-            xs = xs[1:]
+        if len(xs) > _i and isinstance(xs[_i], A_pos):
+            done.append(_p_as_A_pos(xs[_i])._0)
+            _i = _i + 1
             continue
-        xs = xs[1:]
+        _i = _i + 1
         continue
 
 
 def _fn_each_3(xs: list[CallArg], done: list[Keyword]) -> list[Keyword]:
+    _i = 0  # where the rest of xs starts
     while True:
-        if len(xs) == 0:
+        if len(xs) == _i:
             return done
-        if len(xs) > 0 and isinstance(xs[0], A_kw):
-            done = [_p_as_A_kw(xs[0])._0, *done]
-            xs = xs[1:]
+        if len(xs) > _i and isinstance(xs[_i], A_kw):
+            done.append(_p_as_A_kw(xs[_i])._0)
+            _i = _i + 1
             continue
-        xs = xs[1:]
+        _i = _i + 1
         continue
 
 
 def _fn_each_4(xs: list[Withitem], done: list[Withitem]) -> list[Withitem]:
+    _i = 0  # where the rest of xs starts
     while True:
-        if len(xs) == 0:
+        if len(xs) == _i:
             return done
-        w: Withitem = xs[0]
-        xs = xs[1:]
-        done = [Withitem(_fn_asynced(w.context_expr), w.optional_vars), *done]
+        w: Withitem = xs[_i]
+        _i = _i + 1
+        done.append(Withitem(_fn_asynced(w.context_expr), w.optional_vars))
         continue
 
 
 def _fn_each_5(xs: list[Expr], done: list[Withitem]) -> list[Withitem]:
+    _i = 0  # where the rest of xs starts
     while True:
-        if len(xs) == 0:
+        if len(xs) == _i:
             return done
-        done = [Withitem(xs[0], None), *done]
-        xs = xs[1:]
+        done.append(Withitem(xs[_i], None))
+        _i = _i + 1
         continue
 
 
 def _fn_each_6(xs: list[tuple[Expr, Pattern]], done: list[Expr]) -> list[Expr]:
+    _i = 0  # where the rest of xs starts
     while True:
-        if len(xs) == 0:
+        if len(xs) == _i:
             return done
-        done = [xs[0][0], *done]
-        xs = xs[1:]
+        done.append(xs[_i][0])
+        _i = _i + 1
         continue
 
 
 def _fn_each_7(xs: list[tuple[Expr, Pattern]], done: list[Pattern]) -> list[Pattern]:
+    _i = 0  # where the rest of xs starts
     while True:
-        if len(xs) == 0:
+        if len(xs) == _i:
             return done
-        done = [xs[0][1], *done]
-        xs = xs[1:]
+        done.append(xs[_i][1])
+        _i = _i + 1
         continue
 
 
 def _fn_each_8(xs: list[tuple[Expr, Pattern]], done: list[Expr]) -> list[Expr]:
+    _i = 0  # where the rest of xs starts
     while True:
-        if len(xs) == 0:
+        if len(xs) == _i:
             return done
-        done = [xs[0][0], *done]
-        xs = xs[1:]
+        done.append(xs[_i][0])
+        _i = _i + 1
         continue
 
 
 def _fn_each_9(xs: list[tuple[Expr, Pattern]], done: list[Pattern]) -> list[Pattern]:
+    _i = 0  # where the rest of xs starts
     while True:
-        if len(xs) == 0:
+        if len(xs) == _i:
             return done
-        done = [xs[0][1], *done]
-        xs = xs[1:]
+        done.append(xs[_i][1])
+        _i = _i + 1
         continue
 
 
 def _fn_each_10(xs: list[tuple[str, Pattern]], done: list[str]) -> list[str]:
+    _i = 0  # where the rest of xs starts
     while True:
-        if len(xs) == 0:
+        if len(xs) == _i:
             return done
-        done = [xs[0][0], *done]
-        xs = xs[1:]
+        done.append(xs[_i][0])
+        _i = _i + 1
         continue
 
 
 def _fn_each_11(xs: list[tuple[str, Pattern]], done: list[Pattern]) -> list[Pattern]:
+    _i = 0  # where the rest of xs starts
     while True:
-        if len(xs) == 0:
+        if len(xs) == _i:
             return done
-        done = [xs[0][1], *done]
-        xs = xs[1:]
+        done.append(xs[_i][1])
+        _i = _i + 1
         continue
 
 
 def _fn_each_12(xs: list[tuple[Cmpop, Expr]], done: list[Cmpop]) -> list[Cmpop]:
+    _i = 0  # where the rest of xs starts
     while True:
-        if len(xs) == 0:
+        if len(xs) == _i:
             return done
-        done = [xs[0][0], *done]
-        xs = xs[1:]
+        done.append(xs[_i][0])
+        _i = _i + 1
         continue
 
 
 def _fn_each_13(xs: list[tuple[Cmpop, Expr]], done: list[Expr]) -> list[Expr]:
+    _i = 0  # where the rest of xs starts
     while True:
-        if len(xs) == 0:
+        if len(xs) == _i:
             return done
-        done = [xs[0][1], *done]
-        xs = xs[1:]
+        done.append(xs[_i][1])
+        _i = _i + 1
         continue
 
 
 def _fn_each_14(xs: list[tuple[Expr | None, Expr]], done: list[Expr | None]) -> list[Expr | None]:
+    _i = 0  # where the rest of xs starts
     while True:
-        if len(xs) == 0:
+        if len(xs) == _i:
             return done
-        done = [xs[0][0], *done]
-        xs = xs[1:]
+        done.append(xs[_i][0])
+        _i = _i + 1
         continue
 
 
 def _fn_each_15(xs: list[tuple[Expr | None, Expr]], done: list[Expr]) -> list[Expr]:
+    _i = 0  # where the rest of xs starts
     while True:
-        if len(xs) == 0:
+        if len(xs) == _i:
             return done
-        done = [xs[0][1], *done]
-        xs = xs[1:]
+        done.append(xs[_i][1])
+        _i = _i + 1
         continue
 
 
@@ -2298,7 +2331,7 @@ def _p_action_9(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> V
 
 def _p_action_10(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # simple_stmts -> small_stmt simple_tail
-    return V_list_Stmt([_p_get_Stmt(__v[0]), *_p_get_list_Stmt(__v[1])])
+    return V_list_Stmt([_p_get_Stmt(__v[0]), *_p_get_list_Stmt(__v[1])[::-1]])
 
 
 def _p_action_11(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
@@ -2308,7 +2341,8 @@ def _p_action_11(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> 
 
 def _p_action_13(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # simple_tail -> ";" small_stmt simple_tail
-    return V_list_Stmt([_p_get_Stmt(__v[1]), *_p_get_list_Stmt(__v[2])])
+    _p_get_list_Stmt(__v[2]).append(_p_get_Stmt(__v[1]))
+    return __v[2]
 
 
 def _p_single_list_list_Stmt(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
@@ -2520,8 +2554,8 @@ def _p_action_69(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> 
     return V_list_Alias([Alias("*", None, __loc)])
 
 
-def _p_pick_1(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
-    return __v[1]
+def _p_turn_1_list_Alias(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
+    return V_list_Alias(_p_get_list_Alias(__v[1])[::-1])
 
 
 def _p_action_75(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
@@ -2531,7 +2565,8 @@ def _p_action_75(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> 
 
 def _p_action_77(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # import_as_names -> import_as_name "," import_as_names
-    return V_list_Alias([_p_get_Alias(__v[0]), *_p_get_list_Alias(__v[2])])
+    _p_get_list_Alias(__v[2]).append(_p_get_Alias(__v[0]))
+    return __v[2]
 
 
 def _p_pick_2(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
@@ -2610,7 +2645,7 @@ def _p_action_96(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> 
 
 def _p_action_97(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # compound_stmt -> "async" "with" with_items ":" block
-    return V_Stmt(With(_fn_each_4(_p_get_list_Withitem(__v[2]), [])[::-1], _p_get_list_Stmt(__v[4]), __loc))
+    return V_Stmt(With(_fn_each_4(_p_get_list_Withitem(__v[2]), []), _p_get_list_Stmt(__v[4]), __loc))
 
 
 def _p_action_98(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
@@ -2651,6 +2686,10 @@ def _p_push_0_2_list_TypeParam(__v: list[Value], __l: list[Loc], __loc: Loc, __x
     return __v[0]
 
 
+def _p_pick_1(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
+    return __v[1]
+
+
 def _p_action_112(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # function_def -> "def" NAME loption(type_params) "(" params ")" option(preceded("->", test)) ":" block
     return V_Def(Def(_p_get_str(__v[1]), _p_get_list_TypeParam(__v[2]), _p_get_list_Param(__v[4]), _p_get_opt_Expr(__v[6]), _p_get_list_Stmt(__v[8]), False, __loc))
@@ -2674,6 +2713,11 @@ def _p_action_115(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) ->
 def _p_action_119(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # if_stmt -> "if" namedexpr_test ":" block elif_chain
     return V_Stmt(If(_p_get_Expr(__v[1]), _p_get_list_Stmt(__v[3]), _p_get_list_Stmt(__v[4]), __loc))
+
+
+def _p_action_120(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
+    # elif_chain -> ε
+    return V_list_Stmt([])
 
 
 def _p_action_122(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
@@ -2715,7 +2759,7 @@ def _p_action_128(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) ->
 
 def _p_action_129(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # except_types -> test "," comma_list(test)
-    return V_tuple2_Expr_bool((Tuple([_p_get_Expr(__v[0]), *_p_get_list_Expr(__v[2])], __loc), True))
+    return V_tuple2_Expr_bool((Tuple([_p_get_Expr(__v[0]), *_p_get_list_Expr(__v[2])[::-1]], __loc), True))
 
 
 def _p_action_132(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
@@ -2751,8 +2795,12 @@ def _p_action_139(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) ->
     # with_items -> separated_nonempty_list(",", with_item)
     items: list[Withitem] = _p_get_list_Withitem(__v[0])
     if len(items) == 1 and isinstance(items[0].context_expr, Tuple) and len(_p_as_Tuple(items[0].context_expr)._0) > 0 and items[0].optional_vars is None and _p_loc_Expr(items[0].context_expr).start == __loc.start:
-        return V_list_Withitem(_fn_each_5(_p_as_Tuple(items[0].context_expr)._0, [])[::-1])
+        return V_list_Withitem(_fn_each_5(_p_as_Tuple(items[0].context_expr)._0, []))
     return V_list_Withitem(items)
+
+
+def _p_turn_1_list_Withitem(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
+    return V_list_Withitem(_p_get_list_Withitem(__v[1])[::-1])
 
 
 def _p_action_143(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
@@ -2770,12 +2818,13 @@ def _p_action_144(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) ->
 
 def _p_action_146(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # as_items -> as_item "," paren_items
-    return V_list_Withitem([_p_get_Withitem(__v[0]), *_p_get_list_Withitem(__v[2])])
+    return V_list_Withitem([_p_get_Withitem(__v[0]), *_p_get_list_Withitem(__v[2])[::-1]][::-1])
 
 
 def _p_action_147(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # as_items -> list_elem "," as_items
-    return V_list_Withitem([Withitem(_p_get_Expr(__v[0]), None), *_p_get_list_Withitem(__v[2])])
+    _p_get_list_Withitem(__v[2]).append(Withitem(_p_get_Expr(__v[0]), None))
+    return __v[2]
 
 
 def _p_action_148(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
@@ -2795,6 +2844,10 @@ def _p_action_154(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) ->
     return V_list_Param([])
 
 
+def _p_turn_0_list_Param(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
+    return V_list_Param(_p_get_list_Param(__v[0])[::-1])
+
+
 def _p_action_156(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # typed_arg -> NAME option(preceded(":", test))
     return V_Arg(Arg(_p_get_str(__v[0]), _p_get_opt_Expr(__v[1]), __loc))
@@ -2812,7 +2865,7 @@ def _p_action_159(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) ->
 
 def _p_action_160(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # match_subject -> list_elem "," comma_list(list_elem)
-    return V_Expr(Tuple([_p_get_Expr(__v[0]), *_p_get_list_Expr(__v[2])], __loc))
+    return V_Expr(Tuple([_p_get_Expr(__v[0]), *_p_get_list_Expr(__v[2])[::-1]], __loc))
 
 
 def _p_action_163(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
@@ -2894,21 +2947,21 @@ def _p_action_183(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) ->
 
 def _p_action_184(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # closed_pattern -> "{" key_value_patterns_rev option(",") "}"
-    kvs: list[tuple[Expr, Pattern]] = _p_get_list_tuple2_Expr_Pattern(__v[1])
-    return V_Pattern(MatchMapping(_fn_each_6(kvs[::-1], [])[::-1], _fn_each_7(kvs[::-1], [])[::-1], None, __loc))
+    kvs: list[tuple[Expr, Pattern]] = _p_get_list_tuple2_Expr_Pattern(__v[1])[::-1]
+    return V_Pattern(MatchMapping(_fn_each_6(kvs[::-1], []), _fn_each_7(kvs[::-1], []), None, __loc))
 
 
 def _p_action_185(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # closed_pattern -> "{" key_value_patterns_rev "," double_star_pattern option(",") "}"
-    kvs: list[tuple[Expr, Pattern]] = _p_get_list_tuple2_Expr_Pattern(__v[1])
-    return V_Pattern(MatchMapping(_fn_each_8(kvs[::-1], [])[::-1], _fn_each_9(kvs[::-1], [])[::-1], _p_get_str(__v[3]), __loc))
+    kvs: list[tuple[Expr, Pattern]] = _p_get_list_tuple2_Expr_Pattern(__v[1])[::-1]
+    return V_Pattern(MatchMapping(_fn_each_8(kvs[::-1], []), _fn_each_9(kvs[::-1], []), _p_get_str(__v[3]), __loc))
 
 
 def _p_action_186(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # closed_pattern -> name_or_attr "(" class_args_pattern ")"
     a: tuple[list[Pattern], list[tuple[str, Pattern]]] = _p_get_tuple2_list_Pattern_list_tuple2_str_Pattern(__v[2])
     kws: list[tuple[str, Pattern]] = a[1]
-    return V_Pattern(MatchClass(_p_get_Expr(__v[0]), a[0], _fn_each_10(kws[::-1], [])[::-1], _fn_each_11(kws[::-1], [])[::-1], __loc))
+    return V_Pattern(MatchClass(_p_get_Expr(__v[0]), a[0], _fn_each_10(kws[::-1], []), _fn_each_11(kws[::-1], []), __loc))
 
 
 def _p_action_187(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
@@ -2995,7 +3048,8 @@ def _p_action_207(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) ->
 
 def _p_action_208(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # key_value_patterns_rev -> key_value_patterns_rev "," key_value_pattern
-    return V_list_tuple2_Expr_Pattern([_p_get_tuple2_Expr_Pattern(__v[2]), *_p_get_list_tuple2_Expr_Pattern(__v[0])])
+    _p_get_list_tuple2_Expr_Pattern(__v[0]).append(_p_get_tuple2_Expr_Pattern(__v[2]))
+    return __v[0]
 
 
 def _p_action_209(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
@@ -3010,17 +3064,17 @@ def _p_action_211(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) ->
 
 def _p_action_212(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # class_args_pattern -> positional_patterns_rev option(",")
-    return V_tuple2_list_Pattern_list_tuple2_str_Pattern((_p_get_list_Pattern(__v[0])[::-1], []))
+    return V_tuple2_list_Pattern_list_tuple2_str_Pattern((_p_get_list_Pattern(__v[0]), []))
 
 
 def _p_action_213(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # class_args_pattern -> keyword_patterns_rev option(",")
-    return V_tuple2_list_Pattern_list_tuple2_str_Pattern(([], _p_get_list_tuple2_str_Pattern(__v[0])))
+    return V_tuple2_list_Pattern_list_tuple2_str_Pattern(([], _p_get_list_tuple2_str_Pattern(__v[0])[::-1]))
 
 
 def _p_action_214(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # class_args_pattern -> positional_patterns_rev "," keyword_patterns_rev option(",")
-    return V_tuple2_list_Pattern_list_tuple2_str_Pattern((_p_get_list_Pattern(__v[0])[::-1], _p_get_list_tuple2_str_Pattern(__v[2])))
+    return V_tuple2_list_Pattern_list_tuple2_str_Pattern((_p_get_list_Pattern(__v[0]), _p_get_list_tuple2_str_Pattern(__v[2])[::-1]))
 
 
 def _p_action_215(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
@@ -3030,7 +3084,8 @@ def _p_action_215(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) ->
 
 def _p_action_216(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # positional_patterns_rev -> positional_patterns_rev "," pattern
-    return V_list_Pattern([_p_get_Pattern(__v[2]), *_p_get_list_Pattern(__v[0])])
+    _p_get_list_Pattern(__v[0]).append(_p_get_Pattern(__v[2]))
+    return __v[0]
 
 
 def _p_action_217(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
@@ -3040,7 +3095,8 @@ def _p_action_217(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) ->
 
 def _p_action_218(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # keyword_patterns_rev -> keyword_patterns_rev "," keyword_pattern
-    return V_list_tuple2_str_Pattern([_p_get_tuple2_str_Pattern(__v[2]), *_p_get_list_tuple2_str_Pattern(__v[0])])
+    _p_get_list_tuple2_str_Pattern(__v[0]).append(_p_get_tuple2_str_Pattern(__v[2]))
+    return __v[0]
 
 
 def _p_action_219(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
@@ -3051,6 +3107,10 @@ def _p_action_219(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) ->
 def _p_action_225(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # star_expr -> "*" expr
     return V_Expr(Starred(_p_get_Expr(__v[1]), __loc))
+
+
+def _p_turn_0_list_Expr(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
+    return V_list_Expr(_p_get_list_Expr(__v[0])[::-1])
 
 
 def _p_action_232(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
@@ -3110,7 +3170,7 @@ def _p_push_0_1_list_tuple2_Cmpop_Expr(__v: list[Value], __l: list[Loc], __loc: 
 def _p_action_257(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # comparison -> expr nonempty_list(pair(comp_op, expr))
     rest: list[tuple[Cmpop, Expr]] = _p_get_list_tuple2_Cmpop_Expr(__v[1])
-    return V_Expr(Compare(_p_get_Expr(__v[0]), _fn_each_12(rest, [])[::-1], _fn_each_13(rest, [])[::-1], __loc))
+    return V_Expr(Compare(_p_get_Expr(__v[0]), _fn_each_12(rest, []), _fn_each_13(rest, []), __loc))
 
 
 def _p_action_258(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
@@ -3268,6 +3328,10 @@ def _p_action_291(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) ->
     return V_Expr(GeneratorExp(_p_get_Expr(__v[1]), _p_get_list_Comprehension(__v[2]), __loc))
 
 
+def _p_turn_0_list_CallArg(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
+    return V_list_CallArg(_p_get_list_CallArg(__v[0])[::-1])
+
+
 def _p_action_293(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # argument -> test
     return V_CallArg(A_pos(_p_get_Expr(__v[0]), __loc))
@@ -3356,7 +3420,7 @@ def _p_action_322(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) ->
 
 def _p_action_323(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # atom -> "(" list_elem "," comma_list(list_elem) ")"
-    return V_Expr(Tuple([_p_get_Expr(__v[1]), *_p_get_list_Expr(__v[3])], __loc))
+    return V_Expr(Tuple([_p_get_Expr(__v[1]), *_p_get_list_Expr(__v[3])[::-1]], __loc))
 
 
 def _p_action_325(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
@@ -3366,7 +3430,7 @@ def _p_action_325(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) ->
 
 def _p_action_326(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # atom -> "[" comma_list(list_elem) "]"
-    return V_Expr(List(_p_get_list_Expr(__v[1]), __loc))
+    return V_Expr(List(_p_get_list_Expr(__v[1])[::-1], __loc))
 
 
 def _p_action_327(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
@@ -3381,7 +3445,7 @@ def _p_action_328(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) ->
 
 def _p_action_329(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # atom -> "{" comma_list(list_elem) "}"
-    return V_Expr(Set(_p_get_list_Expr(__v[1]), __loc))
+    return V_Expr(Set(_p_get_list_Expr(__v[1])[::-1], __loc))
 
 
 def _p_action_330(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
@@ -3391,8 +3455,8 @@ def _p_action_330(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) ->
 
 def _p_action_331(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # atom -> "{" comma_list(dict_item) "}"
-    kvs: list[tuple[Expr | None, Expr]] = _p_get_list_tuple2_opt_Expr_Expr(__v[1])
-    return V_Expr(Dict(_fn_each_14(kvs, [])[::-1], _fn_each_15(kvs, [])[::-1], __loc))
+    kvs: list[tuple[Expr | None, Expr]] = _p_get_list_tuple2_opt_Expr_Expr(__v[1])[::-1]
+    return V_Expr(Dict(_fn_each_14(kvs, []), _fn_each_15(kvs, []), __loc))
 
 
 def _p_action_332(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
@@ -3450,7 +3514,8 @@ def _p_action_351(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) ->
 
 def _p_action_353(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # comma_list(test) -> test "," comma_list(test)
-    return V_list_Expr([_p_get_Expr(__v[0]), *_p_get_list_Expr(__v[2])])
+    _p_get_list_Expr(__v[2]).append(_p_get_Expr(__v[0]))
+    return __v[2]
 
 
 def _p_action_356(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
@@ -3460,12 +3525,23 @@ def _p_action_356(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) ->
 
 def _p_action_358(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # param_list(typed_arg) -> param(typed_arg) "," param_list(typed_arg)
-    return V_list_Param([_p_get_Param(__v[0]), *_p_get_list_Param(__v[2])])
+    _p_get_list_Param(__v[2]).append(_p_get_Param(__v[0]))
+    return __v[2]
+
+
+def _p_action_366(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
+    # comma_list(maybe_star_pattern) -> maybe_star_pattern "," comma_list(maybe_star_pattern)
+    _p_get_list_Pattern(__v[2]).append(_p_get_Pattern(__v[0]))
+    return __v[2]
 
 
 def _p_action_367(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # loption(comma_list(maybe_star_pattern)) -> ε
     return V_list_Pattern([])
+
+
+def _p_turn_0_list_Pattern(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
+    return V_list_Pattern(_p_get_list_Pattern(__v[0])[::-1])
 
 
 def _p_action_382(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
@@ -3480,7 +3556,8 @@ def _p_action_385(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) ->
 
 def _p_action_387(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # comma_list(argument) -> argument "," comma_list(argument)
-    return V_list_CallArg([_p_get_CallArg(__v[0]), *_p_get_list_CallArg(__v[2])])
+    _p_get_list_CallArg(__v[2]).append(_p_get_CallArg(__v[0]))
+    return __v[2]
 
 
 def _p_action_391(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
@@ -3490,7 +3567,8 @@ def _p_action_391(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) ->
 
 def _p_action_393(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
     # comma_list(dict_item) -> dict_item "," comma_list(dict_item)
-    return V_list_tuple2_opt_Expr_Expr([_p_get_tuple2_opt_Expr_Expr(__v[0]), *_p_get_list_tuple2_opt_Expr_Expr(__v[2])])
+    _p_get_list_tuple2_opt_Expr_Expr(__v[2]).append(_p_get_tuple2_opt_Expr_Expr(__v[0]))
+    return __v[2]
 
 
 def _p_action_395(__v: list[Value], __l: list[Loc], __loc: Loc, __x: Externs) -> Value:
@@ -3639,6 +3717,35 @@ _PROD_NESTED: list[list[int]] = [
     [-3, -1], [], [-1], [-1], [-1], [-1], [], [-1], [-1], [-2], [-3, -1], [-1], [-2], [-3, -1], [-1], [-2],
     [-3, -1], [-1], [], [-1], [], [-1], [-2, -1], [-1], [-1], [-1], [-1], [-1], [-1], [-1], [], [], [-1],
 ]
+# Whether it is that of its only symbol, with the same depth
+_PROD_SAME: list[bool] = [
+    False, False, False, False, True, False, True, True, True, False, False, False, False, False, False, False,
+    True, False, True, False, False, False, False, False, False, False, False, False, False, False, False, False,
+    False, False, False, False, False, False, False, False, True, False, False, False, False, False, False, False,
+    False, True, False, False, True, True, False, False, True, False, False, False, False, False, False, False,
+    False, False, False, False, False, False, False, False, True, True, False, False, False, False, False, True,
+    False, False, True, False, False, False, False, False, False, False, False, True, False, False, False, False,
+    False, False, False, False, False, True, False, False, False, False, False, False, True, False, False, False,
+    False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False,
+    False, False, False, False, False, False, False, False, False, False, True, False, False, False, False, False,
+    False, False, False, False, False, False, False, False, False, True, False, False, False, False, True, False,
+    False, False, False, False, False, True, True, False, True, False, False, True, False, False, False, False,
+    False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False,
+    False, False, True, False, False, False, False, False, False, False, False, False, True, False, False, False,
+    False, False, False, False, False, False, False, False, False, False, False, False, True, True, True, False,
+    False, False, True, True, False, True, False, False, False, False, False, True, True, False, True, False,
+    False, True, False, False, True, False, True, False, False, True, False, False, True, True, False, False, True,
+    False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False,
+    False, False, False, False, False, False, False, False, False, False, False, False, True, True, False, False,
+    False, False, False, False, False, False, False, False, False, False, False, False, True, True, False, False,
+    False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False,
+    False, False, False, False, False, False, False, False, False, False, False, False, True, True, False, False,
+    False, False, False, False, True, False, False, False, False, False, False, False, True, False, False, False,
+    False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False,
+    False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, True,
+    False, False, False, False, False, False, False, False, False, False, False, True, False, False, False, False,
+    False, False, False, False, False, False, False, False, False,
+]
 _ACTION_FNS: list[_abc.Callable[[list[Value], list[Loc], Loc, Externs], Value]] = [
     _p_pick_0, _p_pick_0, _p_empty_list_list_Stmt, _p_push_0_1_list_list_Stmt, _p_pick_0, _p_action_5, _p_pick_0,
     _p_pick_0, _p_pick_0, _p_action_9, _p_action_10, _p_action_11, _p_action_11, _p_action_13,
@@ -3650,54 +3757,55 @@ _ACTION_FNS: list[_abc.Callable[[list[Value], list[Loc], Loc, Externs], Value]] 
     _p_pick_0, _p_action_50, _p_action_51, _p_pick_0, _p_pick_0, _p_action_54, _p_action_55, _p_pick_0,
     _p_action_57, _p_action_58, _p_action_59, _p_action_60, _p_action_60, _p_action_62, _p_action_63, _p_action_64,
     _p_action_65, _p_action_66, _p_action_67, _p_action_68, _p_action_69, _p_single_list_Alias,
-    _p_push_0_2_list_Alias, _p_pick_0, _p_pick_0, _p_pick_1, _p_action_75, _p_action_75, _p_action_77, _p_pick_2,
-    _p_pick_0, _p_single_list_Case, _p_push_0_1_list_Case, _p_pick_0, _p_action_83, _p_action_84, _p_action_85,
-    _p_action_86, _p_action_87, _p_action_88, _p_single_list_Handler, _p_push_0_1_list_Handler, _p_pick_0,
-    _p_action_84, _p_action_85, _p_action_94, _p_action_95, _p_action_96, _p_action_97, _p_action_98,
+    _p_push_0_2_list_Alias, _p_pick_0, _p_pick_0, _p_turn_1_list_Alias, _p_action_75, _p_action_75, _p_action_77,
+    _p_pick_2, _p_pick_0, _p_single_list_Case, _p_push_0_1_list_Case, _p_pick_0, _p_action_83, _p_action_84,
+    _p_action_85, _p_action_86, _p_action_87, _p_action_88, _p_single_list_Handler, _p_push_0_1_list_Handler,
+    _p_pick_0, _p_action_84, _p_action_85, _p_action_94, _p_action_95, _p_action_96, _p_action_97, _p_action_98,
     _p_single_list_Expr, _p_push_0_1_list_Expr, _p_pick_0, _p_action_102, _p_action_103, _p_action_104, _p_pick_2,
     _p_single_list_TypeParam, _p_push_0_2_list_TypeParam, _p_pick_0, _p_pick_1, _p_action_21, _p_action_22,
     _p_action_112, _p_action_113, _p_action_114, _p_action_115, _p_action_115, _p_pick_1, _p_pick_1, _p_action_119,
-    _p_action_11, _p_pick_2, _p_action_122, _p_action_123, _p_action_124, _p_action_125, _p_action_126,
+    _p_action_120, _p_pick_2, _p_action_122, _p_action_123, _p_action_124, _p_action_125, _p_action_126,
     _p_action_127, _p_action_128, _p_action_129, _p_action_21, _p_action_22, _p_action_132, _p_action_133,
     _p_action_134, _p_action_135, _p_single_list_Withitem, _p_push_0_2_list_Withitem, _p_pick_0, _p_action_139,
-    _p_pick_1, _p_action_21, _p_action_22, _p_action_143, _p_action_144, _p_action_144, _p_action_146,
-    _p_action_147, _p_action_148, _p_action_144, _p_action_144, _p_action_146, _p_action_152, _p_pick_0,
-    _p_action_154, _p_pick_0, _p_action_156, _p_action_157, _p_pick_0, _p_action_159, _p_action_160, _p_action_21,
-    _p_action_22, _p_action_163, _p_action_164, _p_pick_0, _p_pick_0, _p_action_167, _p_pick_0,
-    _p_single_list_Pattern, _p_push_0_1_list_Pattern, _p_pick_0, _p_action_172, _p_action_173, _p_action_174,
-    _p_action_175, _p_pick_1, _p_action_177, _p_action_178, _p_action_178, _p_action_180, _p_action_181,
-    _p_action_182, _p_action_183, _p_action_184, _p_action_185, _p_action_186, _p_action_187, _p_action_188,
-    _p_action_189, _p_action_190, _p_action_191, _p_single_list_Part, _p_push_0_1_list_Part, _p_pick_0,
-    _p_action_195, _p_action_196, _p_action_197, _p_action_198, _p_action_188, _p_action_189, _p_action_201,
-    _p_action_187, _p_action_203, _p_pick_0, _p_action_205, _p_action_206, _p_action_207, _p_action_208,
-    _p_action_209, _p_action_209, _p_action_211, _p_action_212, _p_action_213, _p_action_214, _p_action_215,
-    _p_action_216, _p_action_217, _p_action_218, _p_action_219, _p_pick_0, _p_pick_0, _p_pick_0, _p_action_159,
-    _p_action_160, _p_action_225, _p_pick_0, _p_pick_0, _p_pick_0, _p_pick_0, _p_action_159, _p_action_160,
-    _p_action_232, _p_action_233, _p_action_234, _p_pick_0, _p_pick_0, _p_action_237, _p_pick_0, _p_action_239,
-    _p_action_240, _p_pick_0, _p_single_list_Expr, _p_push_0_1_list_Expr, _p_pick_0, _p_action_245, _p_pick_0,
-    _p_single_list_Expr, _p_push_0_1_list_Expr, _p_pick_0, _p_action_250, _p_action_251, _p_pick_0, _p_pick_0,
-    _p_single_list_tuple2_Cmpop_Expr, _p_push_0_1_list_tuple2_Cmpop_Expr, _p_pick_0, _p_action_257, _p_action_258,
-    _p_action_259, _p_action_260, _p_action_261, _p_action_262, _p_action_263, _p_action_264, _p_action_265,
-    _p_action_266, _p_action_267, _p_action_268, _p_action_269, _p_action_270, _p_action_271, _p_action_272,
-    _p_action_273, _p_action_274, _p_action_275, _p_action_276, _p_action_277, _p_action_278, _p_action_279,
-    _p_action_280, _p_action_281, _p_action_282, _p_action_283, _p_action_284, _p_pick_0, _p_pick_0, _p_action_287,
-    _p_action_288, _p_action_289, _p_action_187, _p_action_291, _p_pick_0, _p_action_293, _p_action_294,
-    _p_action_295, _p_action_296, _p_action_293, _p_action_298, _p_action_159, _p_action_160, _p_pick_0, _p_pick_0,
-    _p_action_303, _p_action_304, _p_action_305, _p_action_306, _p_action_305, _p_action_306, _p_action_309,
-    _p_action_310, _p_action_201, _p_action_188, _p_action_313, _p_action_314, _p_action_196, _p_action_197,
-    _p_action_198, _p_action_318, _p_pick_1, _p_pick_1, _p_action_321, _p_action_322, _p_action_323, _p_action_291,
-    _p_action_325, _p_action_326, _p_action_327, _p_action_328, _p_action_329, _p_action_330, _p_action_331,
-    _p_action_332, _p_pick_0, _p_pick_0, _p_action_335, _p_action_336, _p_action_337, _p_action_338,
-    _p_empty_list_Expr, _p_push_0_1_list_Expr, _p_pick_0, _p_action_342, _p_action_343, _p_pick_1, _p_pick_1,
-    _p_pick_1, _p_pick_1, _p_action_348, _p_pick_0, _p_pick_1, _p_action_351, _p_action_351, _p_action_353,
-    _p_pick_1, _p_pick_1, _p_action_356, _p_action_356, _p_action_358, _p_action_351, _p_action_351, _p_action_353,
-    _p_pick_1, _p_pick_1, _p_action_215, _p_action_215, _p_action_203, _p_action_367, _p_pick_0, _p_action_351,
-    _p_action_351, _p_action_353, _p_action_351, _p_action_351, _p_action_353, _p_action_356, _p_action_356,
-    _p_action_358, _p_action_154, _p_pick_0, _p_pick_1, _p_pick_1, _p_action_382, _p_action_115, _p_pick_0,
-    _p_action_385, _p_action_385, _p_action_387, _p_action_351, _p_action_351, _p_action_353, _p_action_391,
-    _p_action_391, _p_action_393, _p_pick_1, _p_action_395, _p_pick_0, _p_action_21, _p_action_22, _p_action_399,
-    _p_action_400, _p_action_401, _p_action_402, _p_action_403, _p_action_399, _p_action_400, _p_action_401,
-    _p_action_402, _p_action_403, _p_pick_1,
+    _p_turn_1_list_Withitem, _p_action_21, _p_action_22, _p_action_143, _p_action_144, _p_action_144,
+    _p_action_146, _p_action_147, _p_action_148, _p_action_144, _p_action_144, _p_action_146, _p_action_152,
+    _p_pick_0, _p_action_154, _p_turn_0_list_Param, _p_action_156, _p_action_157, _p_pick_0, _p_action_159,
+    _p_action_160, _p_action_21, _p_action_22, _p_action_163, _p_action_164, _p_pick_0, _p_pick_0, _p_action_167,
+    _p_pick_0, _p_single_list_Pattern, _p_push_0_1_list_Pattern, _p_pick_0, _p_action_172, _p_action_173,
+    _p_action_174, _p_action_175, _p_pick_1, _p_action_177, _p_action_178, _p_action_178, _p_action_180,
+    _p_action_181, _p_action_182, _p_action_183, _p_action_184, _p_action_185, _p_action_186, _p_action_187,
+    _p_action_188, _p_action_189, _p_action_190, _p_action_191, _p_single_list_Part, _p_push_0_1_list_Part,
+    _p_pick_0, _p_action_195, _p_action_196, _p_action_197, _p_action_198, _p_action_188, _p_action_189,
+    _p_action_201, _p_action_187, _p_action_203, _p_pick_0, _p_action_205, _p_action_206, _p_action_207,
+    _p_action_208, _p_action_209, _p_action_209, _p_action_211, _p_action_212, _p_action_213, _p_action_214,
+    _p_action_215, _p_action_216, _p_action_217, _p_action_218, _p_action_219, _p_pick_0, _p_pick_0, _p_pick_0,
+    _p_action_159, _p_action_160, _p_action_225, _p_pick_0, _p_pick_0, _p_turn_0_list_Expr, _p_pick_0,
+    _p_action_159, _p_action_160, _p_action_232, _p_action_233, _p_action_234, _p_pick_0, _p_pick_0, _p_action_237,
+    _p_pick_0, _p_action_239, _p_action_240, _p_pick_0, _p_single_list_Expr, _p_push_0_1_list_Expr, _p_pick_0,
+    _p_action_245, _p_pick_0, _p_single_list_Expr, _p_push_0_1_list_Expr, _p_pick_0, _p_action_250, _p_action_251,
+    _p_pick_0, _p_pick_0, _p_single_list_tuple2_Cmpop_Expr, _p_push_0_1_list_tuple2_Cmpop_Expr, _p_pick_0,
+    _p_action_257, _p_action_258, _p_action_259, _p_action_260, _p_action_261, _p_action_262, _p_action_263,
+    _p_action_264, _p_action_265, _p_action_266, _p_action_267, _p_action_268, _p_action_269, _p_action_270,
+    _p_action_271, _p_action_272, _p_action_273, _p_action_274, _p_action_275, _p_action_276, _p_action_277,
+    _p_action_278, _p_action_279, _p_action_280, _p_action_281, _p_action_282, _p_action_283, _p_action_284,
+    _p_pick_0, _p_pick_0, _p_action_287, _p_action_288, _p_action_289, _p_action_187, _p_action_291,
+    _p_turn_0_list_CallArg, _p_action_293, _p_action_294, _p_action_295, _p_action_296, _p_action_293,
+    _p_action_298, _p_action_159, _p_action_160, _p_pick_0, _p_pick_0, _p_action_303, _p_action_304, _p_action_305,
+    _p_action_306, _p_action_305, _p_action_306, _p_action_309, _p_action_310, _p_action_201, _p_action_188,
+    _p_action_313, _p_action_314, _p_action_196, _p_action_197, _p_action_198, _p_action_318, _p_pick_1, _p_pick_1,
+    _p_action_321, _p_action_322, _p_action_323, _p_action_291, _p_action_325, _p_action_326, _p_action_327,
+    _p_action_328, _p_action_329, _p_action_330, _p_action_331, _p_action_332, _p_pick_0, _p_pick_0, _p_action_335,
+    _p_action_336, _p_action_337, _p_action_338, _p_empty_list_Expr, _p_push_0_1_list_Expr, _p_pick_0,
+    _p_action_342, _p_action_343, _p_pick_1, _p_pick_1, _p_pick_1, _p_pick_1, _p_action_348, _p_pick_0, _p_pick_1,
+    _p_action_351, _p_action_351, _p_action_353, _p_pick_1, _p_pick_1, _p_action_356, _p_action_356, _p_action_358,
+    _p_action_351, _p_action_351, _p_action_353, _p_pick_1, _p_pick_1, _p_action_215, _p_action_215, _p_action_366,
+    _p_action_367, _p_turn_0_list_Pattern, _p_action_351, _p_action_351, _p_action_353, _p_action_351,
+    _p_action_351, _p_action_353, _p_action_356, _p_action_356, _p_action_358, _p_action_154, _p_turn_0_list_Param,
+    _p_pick_1, _p_pick_1, _p_action_382, _p_action_115, _p_pick_0, _p_action_385, _p_action_385, _p_action_387,
+    _p_action_351, _p_action_351, _p_action_353, _p_action_391, _p_action_391, _p_action_393, _p_pick_1,
+    _p_action_395, _p_pick_0, _p_action_21, _p_action_22, _p_action_399, _p_action_400, _p_action_401,
+    _p_action_402, _p_action_403, _p_action_399, _p_action_400, _p_action_401, _p_action_402, _p_action_403,
+    _p_pick_1,
 ]
 # The distinct rows of the tables, and the row of each state. Actions: >= 0 shift, -1 accept, <= -2 reduce
 # (production = -code - 2)
@@ -4634,6 +4742,35 @@ def _advance(data: bytes, pos: Pos, start: int, end: int) -> Pos:
     return Pos(offset, line, col)
 
 
+def _match(data: bytes, start: int, seen: set[int]) -> tuple[int, int]:
+    """The longest token from start on, as in _lex: its end, and its kind or 0. The scan may look far ahead for
+    nothing: a comment that is never closed is known to be none only at the end of the input. So that the next one
+    does not do this again, what such a scan came through (every 32 bytes, a position and state after which no token
+    ended) is in seen, and a scan that comes there stops."""
+    n = len(data)
+    states = len(_LEX_ACCEPT)
+    end = i = start
+    state = last = _LEX_START
+    kind = 0
+    while i < n:
+        state = _LEX_TRANS[state][_LEX_CLASS[data[i]]]
+        if state == 0:
+            break
+        i += 1
+        if _LEX_ACCEPT[state] != 0:
+            kind = _LEX_ACCEPT[state]
+            end = i
+            last = state
+        elif i & 31 == 0 and i * states + state in seen:
+            break
+    if i - end > 64:
+        for j in range(end + 1, i):
+            last = _LEX_TRANS[last][_LEX_CLASS[data[j - 1]]]
+            if j & 31 == 0:
+                seen.add(j * states + last)
+    return end, kind
+
+
 def _lex(text: str, externs: Externs) -> list[Token]:
     """The tokens of text. The last one is EOF."""
     data, raw = _encode(text)
@@ -4641,11 +4778,14 @@ def _lex(text: str, externs: Externs) -> list[Token]:
     out: list[Token] = []
     pos = START_POS
     end = 0
+    # What _match remembers, which scans before far_end need
+    seen: set[int] = set()
+    far_end = 0
     while end < n:
         start = i = end
         state = _LEX_START
         kind = 0
-        while i < n:
+        while i < n and start >= far_end:
             state = _LEX_TRANS[state][_LEX_CLASS[data[i]]]
             if state == 0:
                 break
@@ -4653,6 +4793,9 @@ def _lex(text: str, externs: Externs) -> list[Token]:
             if _LEX_ACCEPT[state] != 0:
                 kind = _LEX_ACCEPT[state]
                 end = i
+        if i - end > 64 or start < far_end:
+            end, kind = _match(data, start, seen)
+            far_end = max(far_end, i)
         if kind == 0:
             # Lexical error: skip one character and hand an error token to the parser
             ch, width = _bad_char(raw, start)
@@ -4792,6 +4935,12 @@ def _parse(tokens: list[Token], state: int, max_depth: int, externs: Externs) ->
             if code == -1:
                 return values[-1]
             p = -code - 2
+        if _PROD_SAME[p]:
+            # The value, the location and the depth are those of the only symbol
+            del states[-1]
+            state = _GOTOS[_GOTO_ROW[states[-1]]][_PROD_LHS[p]]
+            states.append(state)
+            continue
         n = _PROD_LEN[p]
         base = len(states) - n
         if n > 0:

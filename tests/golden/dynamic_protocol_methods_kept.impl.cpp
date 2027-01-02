@@ -50,9 +50,10 @@ SNK_SMALL Int Half::go()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held, (Any) v_item_1,
-            (list<Any>) comp, (py::shadow::ErasedWide) held_2, (Any) p, (Any) v_1);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held, (Any) v_item_1,
+                    (list<Any>) comp, (py::shadow::ErasedWide) held_2, (Any) p, (Any) v_1);
     py::dyn::run(py::dyn::Op(49), "protocol",
             {py::box(&Goes::descriptor), py::box(str("go stop")), py::box(str("")), py::box(true)});
             SNK_CHECK_GC(10);

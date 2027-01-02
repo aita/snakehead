@@ -454,6 +454,7 @@ Any JSONObject(Any decoder, Any s, Any end)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_object_hook_1{"object_hook"};
     static constinit const py::dyn::Site site_object_pairs_hook_1{"object_pairs_hook"};
     static constinit const py::dyn::Site site_strict_1{"strict"};
@@ -794,6 +795,7 @@ Any JSONArray(Any decoder, Any s, Any end)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     Any _ws = py::dyn::unbound();
     Any values = py::dyn::unbound();
@@ -1231,6 +1233,7 @@ Any _scan_once(Any decoder, Any string, Any idx)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_strict_1{"strict"};
     static constinit const py::dyn::Site site_parse_float_1{"parse_float"};
     static constinit const py::dyn::Site site_parse_int_1{"parse_int"};

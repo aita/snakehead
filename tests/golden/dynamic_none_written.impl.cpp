@@ -392,6 +392,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_none_written::n = py::stored_global<Node*>(
             py::init(py::make<Node>(), Optional<Int>{py::nothing}, nullptr,
             Optional<str>{py::nothing}));

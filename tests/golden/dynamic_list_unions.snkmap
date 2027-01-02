@@ -15,41 +15,41 @@ f 37 44 9 __repr__
 54 16 return x
 f 48 55 13 flat
 58 19 def names(x=None):
-62 20 if x is None:
-63 21 x = []
-65 22 elif isinstance(x, str):
-66 23 x = [x]
-70 24 x.append("end")
-73 25 return x
-f 59 74 19 names
-77 28 def pick(k):
-81 29 if k == 0:
-82 30 return T(1, [])
-85 31 if k == 1:
-86 32 return "text"
-88 33 return [1, 2, 3]
-f 78 89 28 pick
-91 45 print(len(p))
-f 92 98 45 <lambda>
-101 36 keep = ["a"]
-110 37 print(flat([1, 2]), flat(3), names(), names("q"), names(keep), keep)
-138 38 for i in range(3):
-144 39 p = pick(i)
-151 40 print(p, repr(p), f"{p}", isinstance(p, T), type(p).__name__)
-171 41 if isinstance(p, list):
-174 42 p.append(4)
-179 43 print(p, len(p), p[0] + 1)
-186 44 try:
-188 45 print(len(p))
-l 187 192
-194 47 print(e)
-l 193 196
-202 48 vals = [1, "a", [1, 2]]
-205 49 vals[2].append(3)
-207 50 print(vals)
-f 102 208 1 <module>
-212 36 keep = ["a"]
-g 261
-262 36 keep = ["a"]
-g 265
-266 36 keep = ["a"]
+63 20 if x is None:
+64 21 x = []
+66 22 elif isinstance(x, str):
+67 23 x = [x]
+71 24 x.append("end")
+74 25 return x
+f 59 75 19 names
+78 28 def pick(k):
+82 29 if k == 0:
+83 30 return T(1, [])
+86 31 if k == 1:
+87 32 return "text"
+89 33 return [1, 2, 3]
+f 79 90 28 pick
+92 45 print(len(p))
+f 93 100 45 <lambda>
+103 36 keep = ["a"]
+113 37 print(flat([1, 2]), flat(3), names(), names("q"), names(keep), keep)
+141 38 for i in range(3):
+147 39 p = pick(i)
+154 40 print(p, repr(p), f"{p}", isinstance(p, T), type(p).__name__)
+174 41 if isinstance(p, list):
+177 42 p.append(4)
+182 43 print(p, len(p), p[0] + 1)
+189 44 try:
+191 45 print(len(p))
+l 190 195
+197 47 print(e)
+l 196 199
+205 48 vals = [1, "a", [1, 2]]
+208 49 vals[2].append(3)
+210 50 print(vals)
+f 104 211 1 <module>
+215 36 keep = ["a"]
+g 264
+265 36 keep = ["a"]
+g 268
+269 36 keep = ["a"]

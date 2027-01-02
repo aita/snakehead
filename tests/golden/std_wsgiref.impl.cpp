@@ -159,6 +159,7 @@ void Quiet::snk_h_own_11_log_message_Quiet(Any format, tuple_of<Any> _dyn_args)
 {
     SNK_DEF("log_message", 15, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_logged_1{"logged"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
@@ -210,6 +211,7 @@ Any app(Any environ_, Any start_response)
 {
     SNK_DEF("app", 37, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_read_1{"read"};
     static constinit const py::dyn::Site site_read_2{"read"};
             SNK_ROOTS(environ_, start_response, (Any) path, (Any) write, (Any) tmp_8, (Int) tmp_10,
@@ -331,10 +333,12 @@ Any app(Any environ_, Any start_response)
 void ask(Int port, str method, str path, Optional<bytes> body, Any headers)
 {
     SNK_DEF("ask", 57, void);
-    SNK_ROOTS(port, method, path, body, headers, (::snk::http::client::HTTPConnection*) c,
-            (Any) body_1, (Any) boolop, (::snk::http::client::HTTPResponse*) r, (Int) held61,
-            (str) held61_2, (list<Any>) comp, (Any) held61_3, (bytes) held61_4);
 
+    const py::call_level level_;
+            SNK_ROOTS(port, method, path, body, headers, (::snk::http::client::HTTPConnection*) c,
+                    (Any) body_1, (Any) boolop, (::snk::http::client::HTTPResponse*) r,
+                    (Int) held61, (str) held61_2, (list<Any>) comp, (Any) held61_3,
+                    (bytes) held61_4);
     ::snk::http::client::HTTPConnection* c =
             py::init_rooted(py::make<::snk::http::client::HTTPConnection>(), "127.0.0.1",
             Optional<Int>{py::some, port},
@@ -377,6 +381,7 @@ void server()
 {
     SNK_DEF("server", 65, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_serve_forever_1{"serve_forever"};
     static constinit const py::dyn::Site site_server_port_1{"server_port"};
     static constinit const py::dyn::Site site_server_port_2{"server_port"};
@@ -549,6 +554,7 @@ Any lambda_closure_0::operator()(Any e, Any start)
 {
     SNK_DEF("<lambda>", 93, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_read_1{"read"};
             SNK_ROOTS(e, start, (Any) boolop, (Any) boolops, (Any) tmp_4, (Any) tmp_5);
     // L93: [start("200 OK", [("A", "b")]) and b"" or b"", b"x", e["wsgi.input"].read(2)]
@@ -579,6 +585,7 @@ void handler()
 {
     SNK_DEF("handler", 86, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_origin_server_1{"origin_server"};
     Any environ_ = py::dyn::unbound();
     Any e = py::dyn::unbound();
@@ -703,6 +710,7 @@ void headers()
 {
     SNK_DEF("headers", 103, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_bytes_1{"__bytes__"};
             SNK_ROOTS((::snk::wsgiref::headers::Headers*) h, (Int) tmp_1,
                     (Optional<str>) _getitem_1, (Optional<str>) _getitem_2, (list<str>) get_all_1,
@@ -755,6 +763,7 @@ void helpers()
 {
     SNK_DEF("helpers", 112, void);
 
+    const py::call_level level_;
     Any env = py::dyn::unbound();
             SNK_ROOTS(env, (str) application_uri_1, (str) request_uri_1, (str) request_uri_2,
                     (Any) name, (str) held117, (Any) held117_2, (Any) held117_3,
@@ -822,8 +831,9 @@ void helpers()
 
 Any answer_closure_1::operator()(Any environ_, Any start_response)
 {
-    SNK_DEF("answer", 125, Any);  SNK_ROOTS(environ_, start_response);
+    SNK_DEF("answer", 125, Any);
 
+    const py::call_level level_;  SNK_ROOTS(environ_, start_response);
     py::dyn::call(start_response, {py::box(status), given});  SNK_CHECK_GC(126);
     return result;
 }
@@ -833,6 +843,7 @@ Any answering(str status, Any given, Any result)
 {
     SNK_DEF("answering", 124, Any);
 
+    const py::call_level level_;
     fn<Any(Any, Any)> answer = answer_closure_1{status, given, result};
             SNK_ROOTS(status, given, result, answer);
     // L129: return answer
@@ -850,8 +861,9 @@ Any answering(str status, Any given, Any result)
 
 Any start_closure_2::operator()(Any status, Any headers, Any exc_info)
 {
-    SNK_DEF("start", 136, Any);  SNK_ROOTS(status, headers, exc_info);
+    SNK_DEF("start", 136, Any);
 
+    const py::call_level level_;  SNK_ROOTS(status, headers, exc_info);
     // L137: return print
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_>,
@@ -879,6 +891,7 @@ void invalid()
 {
     SNK_DEF("invalid", 132, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_close_1{"close"};
     Any env = py::dyn::unbound();
     Any given = py::dyn::unbound();
@@ -980,6 +993,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     ::snk::threading::snk_h_init();
     ::snk::http::snk_h_init();
     ::snk::http::client::snk_h_init();  SNK_CHECK(3);

@@ -38,6 +38,7 @@ Any f(Any x)
 {
     SNK_DEF("f", 14, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_c_1{"c"};
     static constinit const py::dyn::Site site_c_2{"c"};
     bool matched = false;  SNK_ROOTS(x, (Any) part_object);
@@ -68,6 +69,7 @@ Any g(E* x)
 {
     SNK_DEF("g", 18, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_a_2{"a"};
     bool matched = false;
@@ -93,6 +95,7 @@ Any h(G* x)
 {
     SNK_DEF("h", 22, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_b_1{"b"};
     static constinit const py::dyn::Site site_b_2{"b"};
     bool matched = false;
@@ -118,6 +121,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_match_args_dataclass::snk_u_Zudyncls_BaseZd_ZuZumatch_args_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_match_args_dataclass::snk_u_Zudyncls_BaseZd_a =

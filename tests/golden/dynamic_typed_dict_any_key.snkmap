@@ -8,82 +8,82 @@ file dynamic_typed_dict_any_key.impl.cpp dynamic_typed_dict_any_key.py
 43 12 return hash(self.name)
 f 40 44 11 __hash__
 47 14 def __eq__(self, other):
-64 15 return self.name == other
-f 48 66 14 __eq__
-69 17 def __repr__(self):
-74 18 return f"Same({self.name})"
-f 70 75 17 __repr__
-78 26 def name_of(key):
-83 27 return NAMES[key]
-f 79 115 26 name_of
-118 30 def count_of(key):
-123 31 return COUNTS[key]
-f 119 149 30 count_of
-152 34 def row_of(key):
-175 35 return GRID[key]
-f 153 178 34 row_of
-181 38 def tried(f, key):
-185 39 try:
-187 40 print(f(key), end=" ")
-l 186 189
-191 42 print(type(e).__name__, e, end=" ")
-l 190 194
-f 182 195 38 tried
-198 45 def made(log):
-203 46 log.append("dict")
-205 47 return NAMES
-f 199 206 45 made
-209 50 def key(log):
-213 51 log.append("key")
-215 52 return "none"
-f 210 216 50 key
-219 55 def main():
-224 56 given = {"color": "red", "count": 1, "rest": [Same("red"), 2.5], "call": name_of}
-g 261
-262 56 given = {"color": "red", "count": 1, "rest": [Same("red"), 2.5], "call": name_of}
-266 57 color, count = given["color"], given["count"]
-269 58 row = NAMES[color]
-296 59 row[0] += 1.0
-303 60 print(NAMES, COUNTS[count])
-332 61 for k in [color, "none", "blue", 1, None, 2.5, [1], Same("red"), Same("x"), b"red", ("red",)]:
-347 62 tried(name_of, k)
-g 353
-354 62 tried(name_of, k)
-358 63 print()
-361 64 for k in [count, True, False, 1.0, 1.5, 10 ** 30, 1e30, "1", None, {}, 7, -1]:
-381 65 tried(count_of, k)
-g 387
-388 65 tried(count_of, k)
-392 66 print()
-393 67 for k in [(0, 1), (0, 2), "a", count]:
-400 68 tried(row_of, k)
-g 406
-407 68 tried(row_of, k)
-411 69 print()
-412 70 for k in [(0, 1), color]:
-417 71 try:
-419 72 r = row_of(k) if isinstance(k, tuple) else name_of(k)
-429 73 r[0] += 10
-431 74 r.append(7)
-432 75 print(r, GRID, NAMES)
-l 418 434
-436 77 print(e)
-l 435 438
-441 78 log = []
-442 79 try:
-444 80 made(log)[key(log) if count else color]
-l 443 480
-481 82 print(log, e)
-l 481 482
-f 220 483 55 main
-486 0 
-492 21 NAMES = {"red": [1.5], "blue": [2.5]}
-501 22 COUNTS = {1: "one", 0: "zero", 10 ** 30: "big"}
-510 23 GRID = {(0, 1): [1, 2], (1, 1): [3, 4]}
-518 85 main()
-f 487 519 1 <module>
-523 0 
-g 571
-g 575
+65 15 return self.name == other
+f 48 67 14 __eq__
+70 17 def __repr__(self):
+75 18 return f"Same({self.name})"
+f 71 76 17 __repr__
+79 26 def name_of(key):
+85 27 return NAMES[key]
+f 80 117 26 name_of
+120 30 def count_of(key):
+126 31 return COUNTS[key]
+f 121 152 30 count_of
+155 34 def row_of(key):
+179 35 return GRID[key]
+f 156 182 34 row_of
+185 38 def tried(f, key):
+190 39 try:
+192 40 print(f(key), end=" ")
+l 191 194
+196 42 print(type(e).__name__, e, end=" ")
+l 195 199
+f 186 200 38 tried
+203 45 def made(log):
+208 46 log.append("dict")
+210 47 return NAMES
+f 204 211 45 made
+214 50 def key(log):
+218 51 log.append("key")
+220 52 return "none"
+f 215 221 50 key
+224 55 def main():
+230 56 given = {"color": "red", "count": 1, "rest": [Same("red"), 2.5], "call": name_of}
+g 267
+268 56 given = {"color": "red", "count": 1, "rest": [Same("red"), 2.5], "call": name_of}
+272 57 color, count = given["color"], given["count"]
+275 58 row = NAMES[color]
+302 59 row[0] += 1.0
+309 60 print(NAMES, COUNTS[count])
+338 61 for k in [color, "none", "blue", 1, None, 2.5, [1], Same("red"), Same("x"), b"red", ("red",)]:
+353 62 tried(name_of, k)
+g 359
+360 62 tried(name_of, k)
+364 63 print()
+367 64 for k in [count, True, False, 1.0, 1.5, 10 ** 30, 1e30, "1", None, {}, 7, -1]:
+387 65 tried(count_of, k)
+g 393
+394 65 tried(count_of, k)
+398 66 print()
+399 67 for k in [(0, 1), (0, 2), "a", count]:
+406 68 tried(row_of, k)
+g 412
+413 68 tried(row_of, k)
+417 69 print()
+418 70 for k in [(0, 1), color]:
+423 71 try:
+425 72 r = row_of(k) if isinstance(k, tuple) else name_of(k)
+435 73 r[0] += 10
+437 74 r.append(7)
+438 75 print(r, GRID, NAMES)
+l 424 440
+442 77 print(e)
+l 441 444
+447 78 log = []
+448 79 try:
+450 80 made(log)[key(log) if count else color]
+l 449 486
+487 82 print(log, e)
+l 487 488
+f 225 489 55 main
+492 0 
+499 21 NAMES = {"red": [1.5], "blue": [2.5]}
+508 22 COUNTS = {1: "one", 0: "zero", 10 ** 30: "big"}
+517 23 GRID = {(0, 1): [1, 2], (1, 1): [3, 4]}
+525 85 main()
+f 493 526 1 <module>
+530 0 
 g 578
-g 581
+g 582
+g 585
+g 588

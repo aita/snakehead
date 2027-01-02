@@ -1015,169 +1015,169 @@ c 93 114 13 endless
 c 148 183 104 <genexpr>
 c 187 218 104 <genexpr>
 256 20 def show(name, h, got):
-261 21 print(name, got, next(h, "ENDED"))
-f 257 265 20 show
-267 34 show("takewhile", h, list(itertools.takewhile(lambda x: x < 2, h)))
-f 268 274 34 <lambda>
-f 277 283 34 <lambda>
-f 286 292 34 <lambda>
-f 295 301 34 <lambda>
-f 304 310 34 <lambda>
-312 36 for x in itertools.dropwhile(lambda x: x < 2, h):
-f 313 319 36 <lambda>
-321 48 for x in itertools.filterfalse(lambda x: x % 2 == 0, h):
-f 322 329 48 <lambda>
-331 80 for k, g in itertools.groupby(h, lambda x: x // 2):
-f 332 339 80 <lambda>
-341 104 for x in (y + 1 for y in h):
-f 342 346 104 <genexpr>
-348 115 functools.reduce(lambda a, b: a // (2 - b), h)
-f 349 356 115 <lambda>
-358 123 print(list(itertools.islice(endless(), 3)), list(itertools.takewhile(lambda x: x < 3, endless())), heapq.nsmallest(2, gen()))
-f 359 365 123 <lambda>
-f 368 374 123 <lambda>
-f 377 383 123 <lambda>
-f 386 392 123 <lambda>
-f 395 401 123 <lambda>
-403 126 show("endless takewhile", h, list(itertools.takewhile(lambda x: x < 6, h)))
-f 404 410 126 <lambda>
-f 413 419 126 <lambda>
-f 422 428 126 <lambda>
-f 431 437 126 <lambda>
-f 440 446 126 <lambda>
-449 24 def f():
-453 25 h = gen()
-502 26 for x in itertools.islice(h, 3):
-507 27 break
-511 28 show("islice break", h, x)
-513 29 h = gen()
-516 30 show("islice", h, list(itertools.islice(h, 3)))
-521 31 h = gen()
-524 32 show("islice step", h, list(itertools.islice(h, 0, 4, 2)))
-530 33 h = gen()
-533 34 show("takewhile", h, list(itertools.takewhile(lambda x: x < 2, h)))
-g 537
-538 34 show("takewhile", h, list(itertools.takewhile(lambda x: x < 2, h)))
-545 35 h = gen()
-550 36 for x in itertools.dropwhile(lambda x: x < 2, h):
-g 554
-555 36 for x in itertools.dropwhile(lambda x: x < 2, h):
-562 37 break
-566 38 show("dropwhile", h, x)
-568 39 h = gen()
-573 40 for x in itertools.pairwise(h):
-577 41 break
-581 42 show("pairwise", h, x)
-583 43 h = gen()
-588 44 for x in itertools.batched(h, 2):
-596 45 break
-l 594 599
-l 600 601
-603 46 show("batched", h, x)
-605 47 h = gen()
-610 48 for x in itertools.filterfalse(lambda x: x % 2 == 0, h):
-g 614
-615 48 for x in itertools.filterfalse(lambda x: x % 2 == 0, h):
-623 49 break
-627 50 show("filterfalse", h, x)
-629 51 h = gen()
-634 52 for x in itertools.cycle(h):
-640 53 break
-644 54 show("cycle", h, x)
-646 55 h = gen()
-651 56 for x in itertools.chain(h, [9]):
-658 57 break
-662 58 show("chain", h, x)
-664 59 h = gen()
-669 60 for x in itertools.chain.from_iterable([h, [9]]):
-675 61 break
-679 62 show("from_iterable", h, x)
-681 63 h = gen()
-687 64 for x in itertools.accumulate(h):
-696 65 if x == 1:
-698 66 break
-703 67 show("accumulate", h, x)
-705 68 h = gen()
-710 69 for x in itertools.zip_longest(h, [1]):
-718 70 break
-722 71 show("zip_longest", h, x)
-724 72 h = gen()
-729 73 for x in itertools.starmap(operator.add, zip(h, h)):
-g 735
-736 73 for x in itertools.starmap(operator.add, zip(h, h)):
-744 74 break
-748 75 show("starmap", h, x)
-750 76 h = gen()
-753 77 a, b = itertools.tee(h)
-759 78 show("tee", h, (next(a), next(a), next(b)))
-764 79 h = gen()
-769 80 for k, g in itertools.groupby(h, lambda x: x // 2):
-g 773
-774 80 for k, g in itertools.groupby(h, lambda x: x // 2):
-785 81 break
-789 82 show("groupby", h, (k, list(g)))
-795 83 h = gen()
-798 84 for x in heapq.merge(h, [3]):
-804 85 break
-808 86 show("merge", h, x)
-810 87 h = gen()
-815 88 for x in zip(h, [1, 2]):
-823 90 show("zip", h, x)
-825 91 h = gen()
-830 92 for x in map(str, h):
-837 93 break
-841 94 show("map", h, x)
-843 95 h = gen()
-848 96 for x in filter(None, h):
-853 97 break
-857 98 show("filter", h, x)
-859 99 h = gen()
-861 100 for x in enumerate(h):
-870 101 break
-874 102 show("enumerate", h, x)
-876 103 h = gen()
-881 104 for x in (y + 1 for y in h):
-889 105 break
-893 106 show("genexp", h, x)
-895 107 h = gen()
-898 108 show("any", h, any(x == 2 for x in h))
-l 901 912
-l 913 919
-921 109 h = gen()
-924 110 show("all", h, all(x < 2 for x in h))
-l 927 938
-l 939 945
-947 111 h = gen()
-950 112 show("in", h, 2 in h)
-952 113 h = gen()
-954 114 try:
-956 115 functools.reduce(lambda a, b: a // (2 - b), h)
-g 962
-963 115 functools.reduce(lambda a, b: a // (2 - b), h)
-l 955 966
-967 117 show("reduce", h, None)
-l 967 968
-969 118 h = gen()
-971 119 try:
-973 120 a, b = h
-l 972 977
-978 122 show("unpack", h, None)
-l 978 979
-982 123 print(list(itertools.islice(endless(), 3)), list(itertools.takewhile(lambda x: x < 3, endless())), heapq.nsmallest(2, gen()))
-l 991 995
-l 996 997
-g 1003
-1004 123 print(list(itertools.islice(endless(), 3)), list(itertools.takewhile(lambda x: x < 3, endless())), heapq.nsmallest(2, gen()))
-1015 124 h = endless()
-1018 125 show("endless", h, list(itertools.islice(h, 3)))
-1024 126 show("endless takewhile", h, list(itertools.takewhile(lambda x: x < 6, h)))
-g 1028
-1029 126 show("endless takewhile", h, list(itertools.takewhile(lambda x: x < 6, h)))
-f 450 1051 24 f
-1054 0 
-1058 2 import functools
-1059 3 import heapq
-1060 4 import itertools
-1062 129 f()
-f 1055 1063 1 <module>
-1067 0 
+262 21 print(name, got, next(h, "ENDED"))
+f 257 266 20 show
+268 34 show("takewhile", h, list(itertools.takewhile(lambda x: x < 2, h)))
+f 269 276 34 <lambda>
+f 279 286 34 <lambda>
+f 289 296 34 <lambda>
+f 299 306 34 <lambda>
+f 309 316 34 <lambda>
+318 36 for x in itertools.dropwhile(lambda x: x < 2, h):
+f 319 326 36 <lambda>
+328 48 for x in itertools.filterfalse(lambda x: x % 2 == 0, h):
+f 329 337 48 <lambda>
+339 80 for k, g in itertools.groupby(h, lambda x: x // 2):
+f 340 348 80 <lambda>
+350 104 for x in (y + 1 for y in h):
+f 351 355 104 <genexpr>
+357 115 functools.reduce(lambda a, b: a // (2 - b), h)
+f 358 366 115 <lambda>
+368 123 print(list(itertools.islice(endless(), 3)), list(itertools.takewhile(lambda x: x < 3, endless())), heapq.nsmallest(2, gen()))
+f 369 376 123 <lambda>
+f 379 386 123 <lambda>
+f 389 396 123 <lambda>
+f 399 406 123 <lambda>
+f 409 416 123 <lambda>
+418 126 show("endless takewhile", h, list(itertools.takewhile(lambda x: x < 6, h)))
+f 419 426 126 <lambda>
+f 429 436 126 <lambda>
+f 439 446 126 <lambda>
+f 449 456 126 <lambda>
+f 459 466 126 <lambda>
+469 24 def f():
+474 25 h = gen()
+523 26 for x in itertools.islice(h, 3):
+528 27 break
+532 28 show("islice break", h, x)
+534 29 h = gen()
+537 30 show("islice", h, list(itertools.islice(h, 3)))
+542 31 h = gen()
+545 32 show("islice step", h, list(itertools.islice(h, 0, 4, 2)))
+551 33 h = gen()
+554 34 show("takewhile", h, list(itertools.takewhile(lambda x: x < 2, h)))
+g 558
+559 34 show("takewhile", h, list(itertools.takewhile(lambda x: x < 2, h)))
+566 35 h = gen()
+571 36 for x in itertools.dropwhile(lambda x: x < 2, h):
+g 575
+576 36 for x in itertools.dropwhile(lambda x: x < 2, h):
+583 37 break
+587 38 show("dropwhile", h, x)
+589 39 h = gen()
+594 40 for x in itertools.pairwise(h):
+598 41 break
+602 42 show("pairwise", h, x)
+604 43 h = gen()
+609 44 for x in itertools.batched(h, 2):
+617 45 break
+l 615 620
+l 621 622
+624 46 show("batched", h, x)
+626 47 h = gen()
+631 48 for x in itertools.filterfalse(lambda x: x % 2 == 0, h):
+g 635
+636 48 for x in itertools.filterfalse(lambda x: x % 2 == 0, h):
+644 49 break
+648 50 show("filterfalse", h, x)
+650 51 h = gen()
+655 52 for x in itertools.cycle(h):
+661 53 break
+665 54 show("cycle", h, x)
+667 55 h = gen()
+672 56 for x in itertools.chain(h, [9]):
+679 57 break
+683 58 show("chain", h, x)
+685 59 h = gen()
+690 60 for x in itertools.chain.from_iterable([h, [9]]):
+696 61 break
+700 62 show("from_iterable", h, x)
+702 63 h = gen()
+708 64 for x in itertools.accumulate(h):
+717 65 if x == 1:
+719 66 break
+724 67 show("accumulate", h, x)
+726 68 h = gen()
+731 69 for x in itertools.zip_longest(h, [1]):
+739 70 break
+743 71 show("zip_longest", h, x)
+745 72 h = gen()
+750 73 for x in itertools.starmap(operator.add, zip(h, h)):
+g 756
+757 73 for x in itertools.starmap(operator.add, zip(h, h)):
+765 74 break
+769 75 show("starmap", h, x)
+771 76 h = gen()
+774 77 a, b = itertools.tee(h)
+780 78 show("tee", h, (next(a), next(a), next(b)))
+785 79 h = gen()
+790 80 for k, g in itertools.groupby(h, lambda x: x // 2):
+g 794
+795 80 for k, g in itertools.groupby(h, lambda x: x // 2):
+806 81 break
+810 82 show("groupby", h, (k, list(g)))
+816 83 h = gen()
+819 84 for x in heapq.merge(h, [3]):
+825 85 break
+829 86 show("merge", h, x)
+831 87 h = gen()
+836 88 for x in zip(h, [1, 2]):
+844 90 show("zip", h, x)
+846 91 h = gen()
+851 92 for x in map(str, h):
+858 93 break
+862 94 show("map", h, x)
+864 95 h = gen()
+869 96 for x in filter(None, h):
+874 97 break
+878 98 show("filter", h, x)
+880 99 h = gen()
+882 100 for x in enumerate(h):
+891 101 break
+895 102 show("enumerate", h, x)
+897 103 h = gen()
+902 104 for x in (y + 1 for y in h):
+910 105 break
+914 106 show("genexp", h, x)
+916 107 h = gen()
+919 108 show("any", h, any(x == 2 for x in h))
+l 922 933
+l 934 940
+942 109 h = gen()
+945 110 show("all", h, all(x < 2 for x in h))
+l 948 959
+l 960 966
+968 111 h = gen()
+971 112 show("in", h, 2 in h)
+973 113 h = gen()
+975 114 try:
+977 115 functools.reduce(lambda a, b: a // (2 - b), h)
+g 983
+984 115 functools.reduce(lambda a, b: a // (2 - b), h)
+l 976 987
+988 117 show("reduce", h, None)
+l 988 989
+990 118 h = gen()
+992 119 try:
+994 120 a, b = h
+l 993 998
+999 122 show("unpack", h, None)
+l 999 1000
+1003 123 print(list(itertools.islice(endless(), 3)), list(itertools.takewhile(lambda x: x < 3, endless())), heapq.nsmallest(2, gen()))
+l 1012 1016
+l 1017 1018
+g 1024
+1025 123 print(list(itertools.islice(endless(), 3)), list(itertools.takewhile(lambda x: x < 3, endless())), heapq.nsmallest(2, gen()))
+1036 124 h = endless()
+1039 125 show("endless", h, list(itertools.islice(h, 3)))
+1045 126 show("endless takewhile", h, list(itertools.takewhile(lambda x: x < 6, h)))
+g 1049
+1050 126 show("endless takewhile", h, list(itertools.takewhile(lambda x: x < 6, h)))
+f 470 1072 24 f
+1075 0 
+1079 2 import functools
+1080 3 import heapq
+1081 4 import itertools
+1083 129 f()
+f 1076 1084 1 <module>
+1088 0 

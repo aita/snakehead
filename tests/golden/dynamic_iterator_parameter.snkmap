@@ -7,13 +7,13 @@ file dynamic_iterator_parameter.impl.cpp dynamic_iterator_parameter.py
 47 10 yield "six"
 c 27 59 8 numbers
 85 14 ys = sorted(xs, key=lambda q: -q)
-f 86 92 14 <lambda>
-f 95 101 14 <lambda>
-104 13 def f(xs: list[Any], it: Iterator[Any]) -> Any:
-109 14 ys = sorted(xs, key=lambda q: -q)
-g 115
-116 14 ys = sorted(xs, key=lambda q: -q)
-120 15 return ys, next(it), xs
-f 105 122 13 f
-125 18 print(f([1, 2], numbers()))
-f 126 134 1 <module>
+f 86 93 14 <lambda>
+f 96 103 14 <lambda>
+106 13 def f(xs: list[Any], it: Iterator[Any]) -> Any:
+112 14 ys = sorted(xs, key=lambda q: -q)
+g 118
+119 14 ys = sorted(xs, key=lambda q: -q)
+123 15 return ys, next(it), xs
+f 107 125 13 f
+128 18 print(f([1, 2], numbers()))
+f 129 137 1 <module>

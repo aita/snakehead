@@ -47,8 +47,9 @@ SNK_SMALL Int twice(fn<Int(Int)> f, Int x)
 // L18: def kind(x):
 str snk_h_ov200_kind(list<Int> x)
 {
-    SNK_DEF("kind", 18, str);  SNK_ROOTS(x, (Any) tmp_1);
+    SNK_DEF("kind", 18, str);
 
+    const py::call_level level_;  SNK_ROOTS(x, (Any) tmp_1);
     // L19: return "sequence" if isinstance(x, Sequence) else "other"
     Any tmp_1 = py::dyn::box_list(x, "list[int]");  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
     bool tmp_2 =
@@ -61,8 +62,9 @@ str snk_h_ov200_kind(list<Int> x)
 // L18: def kind(x):
 str snk_h_ov250_kind(Int x)
 {
-    SNK_DEF("kind", 18, str);  SNK_ROOTS(x);
+    SNK_DEF("kind", 18, str);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L19: return "sequence" if isinstance(x, Sequence) else "other"
     bool tmp_1 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance",

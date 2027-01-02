@@ -45,6 +45,7 @@ void Row::fill(Int n)
 {
     SNK_DEF("fill", 19, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_KIND_1{"KIND"};
     static constinit const py::dyn::Site site_kind_1{"kind"};
             SNK_ROOTS(this, n, (list<Int>) comp, (py::array<Int>) tmp_1, (Any) tmp_2, (Any) tmp_3,
@@ -97,6 +98,7 @@ Any snk_h_ov200_grow(Any a, Any x)
 {
     SNK_DEF("grow", 32, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_extend_1{"extend"};
     static constinit const py::dyn::Site site_insert_1{"insert"};
@@ -161,6 +163,7 @@ Any through(Any xs)
 {
     SNK_DEF("through", 41, Any);
 
+    const py::call_level level_;
     list<std::variant<double, Int>> out_ = list<std::variant<double, Int>>::to_fill();
     Any x;
             SNK_ROOTS(xs, out_, x, (py::dyn::Loop) loop_1, (Any) unpacked45_4,
@@ -214,6 +217,7 @@ Any mixed(bool k)
 {
     SNK_DEF("mixed", 49, Any);
 
+    const py::call_level level_;
     Any a = py::dyn::unbound();
     Any b = py::dyn::unbound();
             SNK_ROOTS((Any) a, (Any) b, (py::array<double>) tmp_1, (py::array<Int>) tmp_2, (Any) c,
@@ -273,8 +277,9 @@ Any mixed(bool k)
 // L59: def later(code):
 SNK_SMALL Any later(Any code)
 {
-    SNK_DEF("later", 59, Any);  SNK_ROOTS(code, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("later", 59, Any);
 
+    const py::call_level level_;  SNK_ROOTS(code, (Any) tmp_1, (Any) tmp_2);
     // L60: return array(code, [1, 2])[0]
     Any tmp_1 = py::dyn::box_copy(list<Int>{1, 2});  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "array", {code, tmp_1});
@@ -311,6 +316,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_kind_1{"kind"};
     dynamic_array_types::snk_u_Zudyncls_RowZd_KIND = py::stored_global<Any>(py::dyn::unbound());
     dynamic_array_types::snk_u_Zudyncls_RowZd_WIDE = py::stored_global<Any>(py::dyn::unbound());

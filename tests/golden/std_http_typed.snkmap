@@ -3452,25 +3452,25 @@ file _dyn_enums_snakehead_sockets.cppm <snakehead_sockets.py> (its Enums in dyna
 34 32 
 file _dyn_enums_snakehead_sockets.impl.cpp <snakehead_sockets.py> (its Enums in dynamic code)
 25 1 # snakehead: dynamic
-29 0 
-43 25 
-85 26 
-105 27 
-125 28 
-145 29 
-172 32 
-180 33 
-199 34 
-218 35 
-236 36 
-254 37 
-274 38 
-294 39 
-312 315 
-315 310 
-337 319 
-f 26 393 1 <module>
-397 1 # snakehead: dynamic
+30 0 
+44 25 
+86 26 
+106 27 
+126 28 
+146 29 
+173 32 
+181 33 
+200 34 
+219 35 
+237 36 
+255 37 
+275 38 
+295 39 
+313 315 
+316 310 
+338 319 
+f 26 394 1 <module>
+398 1 # snakehead: dynamic
 file gc.cppm ../../stdlib/gc.py
 file gc.impl.cpp ../../stdlib/gc.py
 32 19 def _collect() -> None: ...
@@ -4705,97 +4705,97 @@ f 785 813 274 __repr__
 839 261 
 f 817 845 278 description
 852 282 
-857 283 
-f 853 860 282 _own_HTTPStatus
-863 291 
-868 292 
-f 864 871 291 _own_HTTPMethod
-878 1 # snakehead: dynamic
-882 0 
-986 162 
-1222 165 
-1239 166 
-1257 167 
-1274 168 
-1291 169 
-1308 170 
-1325 171 
-1342 172 
-1361 173 
-1378 174 
-1396 175 
-1414 176 
-1432 177 
-1450 178 
-1467 179 
-1485 180 
-1503 181 
-1520 182 
-1537 183 
-1555 184 
-1572 185 
-1590 186 
-1608 187 
-1625 188 
-1643 189 
-1661 190 
-1678 191 
-1695 192 
-1713 193 
-1731 194 
-1750 195 
-1768 196 
-1785 197 
-1802 198 
-1820 199 
-1838 200 
-1856 201 
-1874 202 
-1892 203 
-1910 204 
-1928 205 
-1945 206 
-1963 207 
-1981 208 
-1998 209 
-2016 210 
-2033 211 
-2051 212 
-2069 213 
-2087 214 
-2106 215 
-2125 216 
-2143 217 
-2161 218 
-2178 219 
-2196 220 
-2214 221 
-2233 222 
-2252 223 
-2270 224 
-2288 225 
-2306 226 
-2325 227 
-2344 228 
-2362 229 
-2381 230 
-2417 261 
-2424 264 
-2441 265 
-2458 266 
-2475 267 
-2492 268 
-2509 269 
-2526 270 
-2543 271 
-2560 272 
-2576 286 
-2579 281 
-2905 290 
-f 879 3096 1 <module>
-3100 1 # snakehead: dynamic
-g 3512
-3513 1 # snakehead: dynamic
+858 283 
+f 853 861 282 _own_HTTPStatus
+864 291 
+870 292 
+f 865 873 291 _own_HTTPMethod
+880 1 # snakehead: dynamic
+885 0 
+989 162 
+1225 165 
+1242 166 
+1260 167 
+1277 168 
+1294 169 
+1311 170 
+1328 171 
+1345 172 
+1364 173 
+1381 174 
+1399 175 
+1417 176 
+1435 177 
+1453 178 
+1470 179 
+1488 180 
+1506 181 
+1523 182 
+1540 183 
+1558 184 
+1575 185 
+1593 186 
+1611 187 
+1628 188 
+1646 189 
+1664 190 
+1681 191 
+1698 192 
+1716 193 
+1734 194 
+1753 195 
+1771 196 
+1788 197 
+1805 198 
+1823 199 
+1841 200 
+1859 201 
+1877 202 
+1895 203 
+1913 204 
+1931 205 
+1948 206 
+1966 207 
+1984 208 
+2001 209 
+2019 210 
+2036 211 
+2054 212 
+2072 213 
+2090 214 
+2109 215 
+2128 216 
+2146 217 
+2164 218 
+2181 219 
+2199 220 
+2217 221 
+2236 222 
+2255 223 
+2273 224 
+2291 225 
+2309 226 
+2328 227 
+2347 228 
+2365 229 
+2384 230 
+2420 261 
+2427 264 
+2444 265 
+2461 266 
+2478 267 
+2495 268 
+2512 269 
+2529 270 
+2546 271 
+2563 272 
+2579 286 
+2582 281 
+2908 290 
+f 881 3099 1 <module>
+3103 1 # snakehead: dynamic
+g 3515
+3516 1 # snakehead: dynamic
 file urllib.cppm ../../stdlib/urllib/__init__.py
 file urllib.impl.cpp ../../stdlib/urllib/__init__.py
 file urllib.parse.cppm ../../stdlib/urllib/parse.py
@@ -7343,838 +7343,838 @@ l 890 891
 896 541 self._close_conn()
 l 892 898
 902 548 def flush(self) -> None:
-907 549 super().flush()
-910 550 if self.fp:
-912 551 self.fp.flush()
-918 553 def readable(self) -> bool:
-920 555 return True
-925 559 def isclosed(self) -> bool:
-927 567 return self.fp is None
-931 569 def read(self, amt: int | None = -1, /) -> bytes:
-937 570 """Read and return the response body, or up to the next amt bytes."""
-939 571 if self.fp is None:
-940 572 return b""
-946 574 if self._method == "HEAD":
-948 575 self._close_conn()
-949 576 return b""
-954 578 if self.chunked:
-957 579 return self._read_chunked(amt)
-963 581 if amt is not None and amt >= 0:
-967 582 if self.length is not None and amt > self.length:
-970 584 amt = self.length
-974 585 s = self.fp.read(amt)
-985 586 if not s and amt:
-987 589 self._close_conn()
-988 590 elif self.length is not None:
-989 591 self.length -= len(s)
-997 592 if not self.length:
-999 593 self._close_conn()
-1003 594 return s
-1006 597 if self.length is None:
-1007 598 s = self.fp.read()
-1010 600 try:
-1012 601 s = self._safe_read(self.length)
-l 1011 1014
-1015 603 self._close_conn()
-1017 604 raise
-l 1015 1018
-1019 605 self.length = 0
-1021 606 self._close_conn()        # we read everything
-1023 607 return s
-1029 609 def readinto(self, b: bytearray, /) -> int:
-1033 610 """Read up to len(b) bytes into bytearray b and return the number
-1037 614 data = self.read(len(b))
-1040 615 b[: len(data)] = data
-1047 616 return len(data)
-1052 618 def _read_next_chunk_size(self):
-1061 620 line = self.fp.readline(_MAXLINE + 1)
-1072 621 if len(line) > _MAXLINE:
-1076 622 raise LineTooLong("chunk size")
-1080 623 i = line.find(b";")
-1084 624 if i >= 0:
-1086 625 line = line[:i] # strip chunk-extensions
-1088 626 try:
-1090 627 return int(line, 16)
-l 1089 1095
-1097 631 self._close_conn()
-1099 632 raise
-l 1096 1100
-1101 626 try:
-1107 634 def _read_and_discard_trailer(self):
-1113 637 while True:
-1116 638 line = self.fp.readline(_MAXLINE + 1)
-1124 639 if len(line) > _MAXLINE:
-1129 640 raise LineTooLong("trailer line")
-1137 641 if not line:
-1139 644 break
-1143 645 if line in (b'\r\n', b'\n', b''):
-1154 646 break
-1160 648 def _get_chunk_left(self):
-1164 654 chunk_left = self.chunk_left
-1181 655 if not chunk_left: # Can be 0 or None
-1183 656 if chunk_left is not None:
-1184 658 self._safe_read(2)  # toss the CRLF at the end of the chunk
-1186 659 try:
-1188 660 chunk_left = self._read_next_chunk_size()
-l 1187 1190
-1192 662 raise IncompleteRead(b'')
-l 1191 1194
-1201 663 if chunk_left == 0:
-1203 665 self._read_and_discard_trailer()
-1204 667 self._close_conn()
-1205 668 chunk_left = None
-1207 669 self.chunk_left = chunk_left
-1209 670 return chunk_left
-1213 672 def _read_chunked(self, amt=None):
-1225 673 assert self.chunked != _UNKNOWN
-1237 674 if amt is not None and amt < 0:
-1240 675 amt = None
-1243 676 value = []
-1244 677 try:
-1255 678 while (chunk_left := self._get_chunk_left()) is not None:
-1264 679 if amt is not None and amt <= chunk_left:
-1268 680 value.append(self._safe_read(amt))
-1274 681 self.chunk_left = chunk_left - amt
-1276 682 break
-1281 684 value.append(self._safe_read(chunk_left))
-1286 685 if amt is not None:
-1288 686 amt -= chunk_left
-1291 687 self.chunk_left = 0
-1294 688 return b''.join(value)
-l 1245 1298
-1301 690 raise IncompleteRead(b''.join(value)) from None
-l 1299 1305
-1306 677 try:
-1312 692 def _safe_read(self, amt):
-1326 693 """Read the number of bytes requested.
-1332 699 cursize = min(amt, _MIN_READ_BUF_SIZE)
-1334 700 data = self.fp.read(cursize)
-1338 701 if len(data) >= amt:
-1341 702 return data
-1345 703 if len(data) < cursize:
-1349 704 raise IncompleteRead(data, amt - len(data))
-1355 706 data = io.BytesIO(data)
-1358 707 data.seek(0, 2)
-1359 708 while True:
-1361 711 delta = min(cursize, amt - cursize)
-1364 712 data.write(self.fp.read(delta))
-1369 713 if data.tell() >= amt:
-1373 714 return data.getvalue()
-1376 715 cursize += delta
-1379 716 if data.tell() < cursize:
-1383 717 raise IncompleteRead(data.getvalue(), amt - data.tell())
-1390 708 while True:
-1394 719 def read1(self, n: int | None = -1, /) -> bytes:
-1399 720 """Read with at most one underlying system call.  If at least one
-1403 723 if self.fp is None or self._method == "HEAD":
-1409 724 return b""
-1411 725 if n is None:
-1412 726 n = -1
-1416 727 if self.chunked:
-1419 728 return self._read1_chunked(n)
-1425 729 if self.length is not None and (n < 0 or n > self.length):
-1432 730 n = self.length
-1436 731 result = self.fp.read1(n)
-1445 732 if not result and n:
-1447 733 self._close_conn()
-1448 734 elif self.length is not None:
-1449 735 self.length -= len(result)
-1457 736 if not self.length:
-1459 737 self._close_conn()
-1464 738 return result
-1469 740 def peek(self, n: int = -1) -> bytes:
-1476 743 if self.fp is None or self._method == "HEAD":
-1482 744 return b""
-1486 745 if self.chunked:
-1489 746 return self._peek_chunked(n)
-1494 747 return self.fp.peek(n)
-1501 749 def readline(self, limit: int | None = -1, /) -> bytes:
-1506 750 if self.fp is None or self._method == "HEAD":
-1516 751 return b""
-1518 752 if limit is None:
-1519 753 limit = -1
-1523 754 if self.chunked:
-1526 755 return self._snk_line(limit)
-1532 756 if self.length is not None and (limit < 0 or limit > self.length):
-1539 757 limit = self.length
-1543 758 result = self.fp.readline(limit)
-1552 759 if not result and limit:
-1554 760 self._close_conn()
-1555 761 elif self.length is not None:
-1556 762 self.length -= len(result)
-1564 763 if not self.length:
-1566 764 self._close_conn()
-1571 765 return result
-1576 767 def _snk_line(self, limit):
-1584 768 """readline() of a chunked body: up to the end of a line, by what is there already."""
-1588 769 parts = []
-1604 770 while limit != 0:
-1608 771 ahead = self._peek_chunked(-1)
-1611 772 if not ahead:
-1613 773 ahead = b" "
-1616 774 n = ahead.find(b"\n") + 1 or len(ahead)
-1627 775 data = self.read(n if limit < 0 else min(n, limit))
-1641 776 if not data:
-1643 777 break
-1645 778 parts.append(data)
-1648 779 if limit > 0:
-1651 780 limit -= len(data)
-1656 781 if data.endswith(b"\n"):
-1660 782 break
-1664 783 return b"".join(parts)
-1670 785 def _read1_chunked(self, n):
-1675 788 chunk_left = self._get_chunk_left()
-1681 789 if chunk_left is None or n == 0:
-1687 790 return b''
-1691 791 if not (0 <= n <= chunk_left):
-1698 792 n = chunk_left # if n is negative or larger than chunk_left
-1700 793 read = self.fp.read1(n)
-1702 794 self.chunk_left -= len(read)
-1710 795 if not read:
-1713 796 raise IncompleteRead(b"")
-1716 797 return read
-1720 799 def _peek_chunked(self, n):
-1727 802 try:
-1731 803 chunk_left = self._get_chunk_left()
-l 1730 1733
-1734 805 return b'' # peek doesn't worry about protocol
-l 1734 1736
-1737 802 try:
-1739 806 if chunk_left is None:
-1740 807 return b'' # eof
-1743 810 return self.fp.peek(chunk_left)[:chunk_left]
-1750 812 def fileno(self) -> int:
-1756 813 return self.fp.fileno()
-1762 821 def getheader(self, name: str, default: Any = None) -> Any:
-1768 822 '''Returns the value of the header matching *name*.
-1770 833 if self.headers is None:
-1772 834 raise ResponseNotReady()
-1775 835 headers = self.headers.get_all(name) or default
-1784 836 if isinstance(headers, (list, tuple)):
-1791 837 return ', '.join(headers)
-1796 838 return headers
-1801 840 def getheaders(self) -> list[tuple[str, str]]:
-1807 842 if self.headers is None:
-1809 843 raise ResponseNotReady()
-1812 844 return self.headers.items()
-1826 848 def __iter__(self) -> Iterator[bytes]:
-1850 857 def info(self) -> Any:
-1852 878 return self.headers
-1863 880 def geturl(self) -> str:
-1865 890 return self.url
-1871 892 def getcode(self) -> int:
-1873 897 return self.status
-1878 911 def _is_textIO(stream):
-1880 914 return isinstance(stream, io.TextIOBase)
-1889 917 def _get_content_length(body, method):
-1898 924 if body is None:
-1903 927 if method.upper() in _METHODS_EXPECTING_BODY:
-1907 928 return 0
-1909 930 return None
-1916 932 if hasattr(body, 'read'):
-1919 934 return None
-1924 936 if isinstance(body, (bytes, bytearray, str)):
-1940 937 return len(body)
-1945 939 if hasattr(body, 'tobytes'):
-1949 940 return len(body.tobytes())
-1954 942 return None
-1960 944 def __init__(self, host: str, port: int | None = None, timeout: Any = socket._GLOBAL_DEFAULT_TIMEOUT,
-1965 946 self.timeout = timeout
-1969 947 self.source_address = source_address
-1971 948 self.blocksize = blocksize
-1976 949 self.sock: Any = None
-1978 950 self._buffer: Any = []
-1980 951 self.__response: Any = None
-1982 952 self.__state: Any = _CS_IDLE
-1984 953 self._method: Any = None
-1986 954 self._tunnel_host: Any = None
-1988 955 self._tunnel_port: Any = None
-1991 956 self._tunnel_headers: Any = {}
-1994 957 self._raw_proxy_headers: Any = None
-1998 959 name, number = self._get_hostport(host, port)
-2006 960 self.host: str = name
-2010 961 self.port: int = number
-2015 963 self._validate_host(self.host)
-2022 967 self._create_connection: Any = socket.create_connection
-g 2033
-2034 967 self._create_connection: Any = socket.create_connection
-2065 969 def set_tunnel(self, host: str, port: int | None = None, headers: Any = None) -> None:
-2075 991 if self.sock:
-2085 992 raise RuntimeError("Can't set up tunnel for established connection")
-2090 994 self._tunnel_host, self._tunnel_port = self._get_hostport(host, port)
-2105 995 if headers:
-2108 996 self._tunnel_headers = headers.copy()
-2113 998 self._tunnel_headers.clear()
-2122 1000 if "host" not in [header.lower() for header in self._tunnel_headers]:
-2142 1001 self._tunnel_headers["Host"] = "%s:%d" % (self._tunnel_host, self._tunnel_port)
-2163 1003 def _get_hostport(self, host, port):
-2171 1004 if port is None:
-2176 1005 i = host.rfind(':')
-2178 1006 j = host.rfind(']')         # ipv6 addresses have [...]
-2191 1007 if i > j:
-2193 1008 try:
-2195 1009 port = int(host[i+1:])
-l 2194 2200
-2205 1011 if host[i+1:] == "": # http://foo.com:/ == http://foo.com/
-2212 1012 port = self.default_port
-2217 1014 raise InvalidURL("nonnumeric port: '%s'" % host[i+1:])
-l 2201 2224
-2225 1015 host = host[:i]
-2227 1017 port = self.default_port
-2233 1018 if host and host[0] == '[' and host[-1] == ']':
-2243 1019 host = host[1:-1]
-2249 1021 return (host, port)
-2253 1023 def set_debuglevel(self, level: int) -> None:
-2259 1024 self.debuglevel = level
-2263 1026 def _wrap_ipv6(self, ip):
-2269 1027 if b':' in ip and ip[0] != b'['[0]:
-2277 1028 return b"[" + ip + b"]"
-2283 1029 return ip
-2287 1031 def _tunnel(self):
-2308 1032 if _disallowed_in_url(self._tunnel_host) is not None:
-2338 1034 % (self._tunnel_host,))
-2344 1033 raise ValueError('Tunnel host can\'t contain control characters %r'
-2346 1034 % (self._tunnel_host,))
-2351 1035 connect = (b"CONNECT " + self._wrap_ipv6(self._tunnel_host.encode("ascii"))
-2360 1036 + (":%d %s\r\n" % (self._tunnel_port, self._http_vsn_str)).encode("ascii"))
-2372 1035 connect = (b"CONNECT " + self._wrap_ipv6(self._tunnel_host.encode("ascii"))
-2373 1036 + (":%d %s\r\n" % (self._tunnel_port, self._http_vsn_str)).encode("ascii"))
-2374 1037 headers = [connect]
-2384 1038 for header, value in self._tunnel_headers.items():
-2395 1039 header_bytes = header.encode("latin-1")
-2397 1040 value_bytes = value.encode("latin-1")
-2401 1041 if not _is_legal_header_name(header_bytes):
-2405 1042 raise ValueError('Invalid header name %r' % (header_bytes,))
-2412 1043 if _is_illegal_header_value(value_bytes):
-2417 1044 raise ValueError('Invalid header value %r' % (value_bytes,))
-2423 1045 headers.append(header_bytes + b": " + value_bytes + b"\r\n")
-2433 1046 headers.append(b"\r\n")
-2436 1050 self.send(b"".join(headers))
-2441 1052 response = self.response_class(self.sock, method=self._method)
-2455 1053 try:
-2457 1054 _, code, message = response._read_status()
-2468 1056 self._raw_proxy_headers = _read_headers(response.fp)
-2476 1058 if self.debuglevel > 0:
-2483 1059 for header in self._raw_proxy_headers:
-2493 1060 print('header:', header.decode())
-2503 1062 if code != 200:
-2505 1063 self.close()
-2507 1064 raise OSError(f"Tunnel connection failed: {code} {message.strip()}")
-l 2456 2516
-2517 1067 response.close()
-l 2517 2518
-2527 1069 def get_proxy_response_headers(self) -> Any:
-2536 1079 if self._raw_proxy_headers is not None
-2538 1077 return (
-2540 1079 if self._raw_proxy_headers is not None
-2542 1078 _parse_header_lines(self._raw_proxy_headers)
-2553 1077 return (
-2558 1083 def connect(self) -> None:
-2568 1085 self.sock = self._create_connection(
-2573 1086 (self.host,self.port), self.timeout, self.source_address)
-2574 1085 self.sock = self._create_connection(
-2575 1086 (self.host,self.port), self.timeout, self.source_address)
-2580 1085 self.sock = self._create_connection(
-2581 1086 (self.host,self.port), self.timeout, self.source_address)
-2586 1085 self.sock = self._create_connection(
-2587 1086 (self.host,self.port), self.timeout, self.source_address)
-2591 1085 self.sock = self._create_connection(
-2592 1086 (self.host,self.port), self.timeout, self.source_address)
+908 549 super().flush()
+911 550 if self.fp:
+913 551 self.fp.flush()
+919 553 def readable(self) -> bool:
+921 555 return True
+926 559 def isclosed(self) -> bool:
+928 567 return self.fp is None
+932 569 def read(self, amt: int | None = -1, /) -> bytes:
+938 570 """Read and return the response body, or up to the next amt bytes."""
+940 571 if self.fp is None:
+941 572 return b""
+947 574 if self._method == "HEAD":
+949 575 self._close_conn()
+950 576 return b""
+955 578 if self.chunked:
+958 579 return self._read_chunked(amt)
+964 581 if amt is not None and amt >= 0:
+968 582 if self.length is not None and amt > self.length:
+971 584 amt = self.length
+975 585 s = self.fp.read(amt)
+986 586 if not s and amt:
+988 589 self._close_conn()
+989 590 elif self.length is not None:
+990 591 self.length -= len(s)
+998 592 if not self.length:
+1000 593 self._close_conn()
+1004 594 return s
+1007 597 if self.length is None:
+1008 598 s = self.fp.read()
+1011 600 try:
+1013 601 s = self._safe_read(self.length)
+l 1012 1015
+1016 603 self._close_conn()
+1018 604 raise
+l 1016 1019
+1020 605 self.length = 0
+1022 606 self._close_conn()        # we read everything
+1024 607 return s
+1030 609 def readinto(self, b: bytearray, /) -> int:
+1034 610 """Read up to len(b) bytes into bytearray b and return the number
+1038 614 data = self.read(len(b))
+1041 615 b[: len(data)] = data
+1048 616 return len(data)
+1053 618 def _read_next_chunk_size(self):
+1062 620 line = self.fp.readline(_MAXLINE + 1)
+1073 621 if len(line) > _MAXLINE:
+1077 622 raise LineTooLong("chunk size")
+1081 623 i = line.find(b";")
+1085 624 if i >= 0:
+1087 625 line = line[:i] # strip chunk-extensions
+1089 626 try:
+1091 627 return int(line, 16)
+l 1090 1096
+1098 631 self._close_conn()
+1100 632 raise
+l 1097 1101
+1102 626 try:
+1108 634 def _read_and_discard_trailer(self):
+1114 637 while True:
+1117 638 line = self.fp.readline(_MAXLINE + 1)
+1125 639 if len(line) > _MAXLINE:
+1130 640 raise LineTooLong("trailer line")
+1138 641 if not line:
+1140 644 break
+1144 645 if line in (b'\r\n', b'\n', b''):
+1155 646 break
+1161 648 def _get_chunk_left(self):
+1165 654 chunk_left = self.chunk_left
+1182 655 if not chunk_left: # Can be 0 or None
+1184 656 if chunk_left is not None:
+1185 658 self._safe_read(2)  # toss the CRLF at the end of the chunk
+1187 659 try:
+1189 660 chunk_left = self._read_next_chunk_size()
+l 1188 1191
+1193 662 raise IncompleteRead(b'')
+l 1192 1195
+1202 663 if chunk_left == 0:
+1204 665 self._read_and_discard_trailer()
+1205 667 self._close_conn()
+1206 668 chunk_left = None
+1208 669 self.chunk_left = chunk_left
+1210 670 return chunk_left
+1214 672 def _read_chunked(self, amt=None):
+1226 673 assert self.chunked != _UNKNOWN
+1238 674 if amt is not None and amt < 0:
+1241 675 amt = None
+1244 676 value = []
+1245 677 try:
+1256 678 while (chunk_left := self._get_chunk_left()) is not None:
+1265 679 if amt is not None and amt <= chunk_left:
+1269 680 value.append(self._safe_read(amt))
+1275 681 self.chunk_left = chunk_left - amt
+1277 682 break
+1282 684 value.append(self._safe_read(chunk_left))
+1287 685 if amt is not None:
+1289 686 amt -= chunk_left
+1292 687 self.chunk_left = 0
+1295 688 return b''.join(value)
+l 1246 1299
+1302 690 raise IncompleteRead(b''.join(value)) from None
+l 1300 1306
+1307 677 try:
+1313 692 def _safe_read(self, amt):
+1327 693 """Read the number of bytes requested.
+1333 699 cursize = min(amt, _MIN_READ_BUF_SIZE)
+1335 700 data = self.fp.read(cursize)
+1339 701 if len(data) >= amt:
+1342 702 return data
+1346 703 if len(data) < cursize:
+1350 704 raise IncompleteRead(data, amt - len(data))
+1356 706 data = io.BytesIO(data)
+1359 707 data.seek(0, 2)
+1360 708 while True:
+1362 711 delta = min(cursize, amt - cursize)
+1365 712 data.write(self.fp.read(delta))
+1370 713 if data.tell() >= amt:
+1374 714 return data.getvalue()
+1377 715 cursize += delta
+1380 716 if data.tell() < cursize:
+1384 717 raise IncompleteRead(data.getvalue(), amt - data.tell())
+1391 708 while True:
+1395 719 def read1(self, n: int | None = -1, /) -> bytes:
+1400 720 """Read with at most one underlying system call.  If at least one
+1404 723 if self.fp is None or self._method == "HEAD":
+1410 724 return b""
+1412 725 if n is None:
+1413 726 n = -1
+1417 727 if self.chunked:
+1420 728 return self._read1_chunked(n)
+1426 729 if self.length is not None and (n < 0 or n > self.length):
+1433 730 n = self.length
+1437 731 result = self.fp.read1(n)
+1446 732 if not result and n:
+1448 733 self._close_conn()
+1449 734 elif self.length is not None:
+1450 735 self.length -= len(result)
+1458 736 if not self.length:
+1460 737 self._close_conn()
+1465 738 return result
+1470 740 def peek(self, n: int = -1) -> bytes:
+1477 743 if self.fp is None or self._method == "HEAD":
+1483 744 return b""
+1487 745 if self.chunked:
+1490 746 return self._peek_chunked(n)
+1495 747 return self.fp.peek(n)
+1502 749 def readline(self, limit: int | None = -1, /) -> bytes:
+1507 750 if self.fp is None or self._method == "HEAD":
+1517 751 return b""
+1519 752 if limit is None:
+1520 753 limit = -1
+1524 754 if self.chunked:
+1527 755 return self._snk_line(limit)
+1533 756 if self.length is not None and (limit < 0 or limit > self.length):
+1540 757 limit = self.length
+1544 758 result = self.fp.readline(limit)
+1553 759 if not result and limit:
+1555 760 self._close_conn()
+1556 761 elif self.length is not None:
+1557 762 self.length -= len(result)
+1565 763 if not self.length:
+1567 764 self._close_conn()
+1572 765 return result
+1577 767 def _snk_line(self, limit):
+1585 768 """readline() of a chunked body: up to the end of a line, by what is there already."""
+1589 769 parts = []
+1605 770 while limit != 0:
+1609 771 ahead = self._peek_chunked(-1)
+1612 772 if not ahead:
+1614 773 ahead = b" "
+1617 774 n = ahead.find(b"\n") + 1 or len(ahead)
+1628 775 data = self.read(n if limit < 0 else min(n, limit))
+1642 776 if not data:
+1644 777 break
+1646 778 parts.append(data)
+1649 779 if limit > 0:
+1652 780 limit -= len(data)
+1657 781 if data.endswith(b"\n"):
+1661 782 break
+1665 783 return b"".join(parts)
+1671 785 def _read1_chunked(self, n):
+1676 788 chunk_left = self._get_chunk_left()
+1682 789 if chunk_left is None or n == 0:
+1688 790 return b''
+1692 791 if not (0 <= n <= chunk_left):
+1699 792 n = chunk_left # if n is negative or larger than chunk_left
+1701 793 read = self.fp.read1(n)
+1703 794 self.chunk_left -= len(read)
+1711 795 if not read:
+1714 796 raise IncompleteRead(b"")
+1717 797 return read
+1721 799 def _peek_chunked(self, n):
+1728 802 try:
+1732 803 chunk_left = self._get_chunk_left()
+l 1731 1734
+1735 805 return b'' # peek doesn't worry about protocol
+l 1735 1737
+1738 802 try:
+1740 806 if chunk_left is None:
+1741 807 return b'' # eof
+1744 810 return self.fp.peek(chunk_left)[:chunk_left]
+1751 812 def fileno(self) -> int:
+1757 813 return self.fp.fileno()
+1763 821 def getheader(self, name: str, default: Any = None) -> Any:
+1769 822 '''Returns the value of the header matching *name*.
+1771 833 if self.headers is None:
+1773 834 raise ResponseNotReady()
+1776 835 headers = self.headers.get_all(name) or default
+1785 836 if isinstance(headers, (list, tuple)):
+1792 837 return ', '.join(headers)
+1797 838 return headers
+1802 840 def getheaders(self) -> list[tuple[str, str]]:
+1808 842 if self.headers is None:
+1810 843 raise ResponseNotReady()
+1813 844 return self.headers.items()
+1827 848 def __iter__(self) -> Iterator[bytes]:
+1851 857 def info(self) -> Any:
+1853 878 return self.headers
+1864 880 def geturl(self) -> str:
+1866 890 return self.url
+1872 892 def getcode(self) -> int:
+1874 897 return self.status
+1879 911 def _is_textIO(stream):
+1881 914 return isinstance(stream, io.TextIOBase)
+1890 917 def _get_content_length(body, method):
+1899 924 if body is None:
+1904 927 if method.upper() in _METHODS_EXPECTING_BODY:
+1908 928 return 0
+1910 930 return None
+1917 932 if hasattr(body, 'read'):
+1920 934 return None
+1925 936 if isinstance(body, (bytes, bytearray, str)):
+1941 937 return len(body)
+1946 939 if hasattr(body, 'tobytes'):
+1950 940 return len(body.tobytes())
+1955 942 return None
+1961 944 def __init__(self, host: str, port: int | None = None, timeout: Any = socket._GLOBAL_DEFAULT_TIMEOUT,
+1966 946 self.timeout = timeout
+1970 947 self.source_address = source_address
+1972 948 self.blocksize = blocksize
+1977 949 self.sock: Any = None
+1979 950 self._buffer: Any = []
+1981 951 self.__response: Any = None
+1983 952 self.__state: Any = _CS_IDLE
+1985 953 self._method: Any = None
+1987 954 self._tunnel_host: Any = None
+1989 955 self._tunnel_port: Any = None
+1992 956 self._tunnel_headers: Any = {}
+1995 957 self._raw_proxy_headers: Any = None
+1999 959 name, number = self._get_hostport(host, port)
+2007 960 self.host: str = name
+2011 961 self.port: int = number
+2016 963 self._validate_host(self.host)
+2023 967 self._create_connection: Any = socket.create_connection
+g 2034
+2035 967 self._create_connection: Any = socket.create_connection
+2066 969 def set_tunnel(self, host: str, port: int | None = None, headers: Any = None) -> None:
+2076 991 if self.sock:
+2086 992 raise RuntimeError("Can't set up tunnel for established connection")
+2091 994 self._tunnel_host, self._tunnel_port = self._get_hostport(host, port)
+2106 995 if headers:
+2109 996 self._tunnel_headers = headers.copy()
+2114 998 self._tunnel_headers.clear()
+2123 1000 if "host" not in [header.lower() for header in self._tunnel_headers]:
+2143 1001 self._tunnel_headers["Host"] = "%s:%d" % (self._tunnel_host, self._tunnel_port)
+2164 1003 def _get_hostport(self, host, port):
+2172 1004 if port is None:
+2177 1005 i = host.rfind(':')
+2179 1006 j = host.rfind(']')         # ipv6 addresses have [...]
+2192 1007 if i > j:
+2194 1008 try:
+2196 1009 port = int(host[i+1:])
+l 2195 2201
+2206 1011 if host[i+1:] == "": # http://foo.com:/ == http://foo.com/
+2213 1012 port = self.default_port
+2218 1014 raise InvalidURL("nonnumeric port: '%s'" % host[i+1:])
+l 2202 2225
+2226 1015 host = host[:i]
+2228 1017 port = self.default_port
+2234 1018 if host and host[0] == '[' and host[-1] == ']':
+2244 1019 host = host[1:-1]
+2250 1021 return (host, port)
+2254 1023 def set_debuglevel(self, level: int) -> None:
+2260 1024 self.debuglevel = level
+2264 1026 def _wrap_ipv6(self, ip):
+2270 1027 if b':' in ip and ip[0] != b'['[0]:
+2278 1028 return b"[" + ip + b"]"
+2284 1029 return ip
+2288 1031 def _tunnel(self):
+2310 1032 if _disallowed_in_url(self._tunnel_host) is not None:
+2340 1034 % (self._tunnel_host,))
+2346 1033 raise ValueError('Tunnel host can\'t contain control characters %r'
+2348 1034 % (self._tunnel_host,))
+2353 1035 connect = (b"CONNECT " + self._wrap_ipv6(self._tunnel_host.encode("ascii"))
+2362 1036 + (":%d %s\r\n" % (self._tunnel_port, self._http_vsn_str)).encode("ascii"))
+2374 1035 connect = (b"CONNECT " + self._wrap_ipv6(self._tunnel_host.encode("ascii"))
+2375 1036 + (":%d %s\r\n" % (self._tunnel_port, self._http_vsn_str)).encode("ascii"))
+2376 1037 headers = [connect]
+2386 1038 for header, value in self._tunnel_headers.items():
+2397 1039 header_bytes = header.encode("latin-1")
+2399 1040 value_bytes = value.encode("latin-1")
+2403 1041 if not _is_legal_header_name(header_bytes):
+2407 1042 raise ValueError('Invalid header name %r' % (header_bytes,))
+2414 1043 if _is_illegal_header_value(value_bytes):
+2419 1044 raise ValueError('Invalid header value %r' % (value_bytes,))
+2425 1045 headers.append(header_bytes + b": " + value_bytes + b"\r\n")
+2435 1046 headers.append(b"\r\n")
+2438 1050 self.send(b"".join(headers))
+2443 1052 response = self.response_class(self.sock, method=self._method)
+2457 1053 try:
+2459 1054 _, code, message = response._read_status()
+2470 1056 self._raw_proxy_headers = _read_headers(response.fp)
+2478 1058 if self.debuglevel > 0:
+2485 1059 for header in self._raw_proxy_headers:
+2495 1060 print('header:', header.decode())
+2505 1062 if code != 200:
+2507 1063 self.close()
+2509 1064 raise OSError(f"Tunnel connection failed: {code} {message.strip()}")
+l 2458 2518
+2519 1067 response.close()
+l 2519 2520
+2529 1069 def get_proxy_response_headers(self) -> Any:
+2538 1079 if self._raw_proxy_headers is not None
+2540 1077 return (
+2542 1079 if self._raw_proxy_headers is not None
+2544 1078 _parse_header_lines(self._raw_proxy_headers)
+2555 1077 return (
+2560 1083 def connect(self) -> None:
+2571 1085 self.sock = self._create_connection(
+2576 1086 (self.host,self.port), self.timeout, self.source_address)
+2577 1085 self.sock = self._create_connection(
+2578 1086 (self.host,self.port), self.timeout, self.source_address)
+2583 1085 self.sock = self._create_connection(
+2584 1086 (self.host,self.port), self.timeout, self.source_address)
+2589 1085 self.sock = self._create_connection(
+2590 1086 (self.host,self.port), self.timeout, self.source_address)
 2594 1085 self.sock = self._create_connection(
-2596 1088 try:
-2598 1089 self.sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-l 2597 2604
-2607 1091 if e.errno not in (92, 42, 10042):   # ENOPROTOOPT
-2621 1092 raise
-l 2605 2625
-2629 1094 if self._tunnel_host:
-2635 1095 self._tunnel()
-2640 1097 def close(self) -> None:
-2646 1098 """Close the connection to the HTTP server."""
-2648 1099 self.__state = _CS_IDLE
-2651 1100 try:
-2653 1101 sock = self.sock
-2660 1102 if sock:
-2662 1103 self.sock = None
-2664 1104 sock.close()   # close it manually... there may be other refs
-l 2652 2666
-2668 1106 response = self.__response
-2676 1107 if response:
-2678 1108 self.__response = None
-2681 1109 response.close()
-l 2667 2683
-2687 1111 def send(self, data: Any) -> None:
-2701 1112 """Send 'data' to the server.
-2710 1117 if self.sock is None:
-2717 1118 if self.auto_open:
-2718 1119 self.connect()
-2721 1121 raise NotConnected()
-2728 1123 if self.debuglevel > 0:
-2733 1124 print("send:", repr(data))
-2750 1125 if hasattr(data, "read") :
-2756 1126 if self.debuglevel > 0:
-2760 1127 print("sending a readable")
-2762 1128 encode = self._is_textIO(data)
-2765 1129 if encode and self.debuglevel > 0:
-2771 1130 print("encoding file using iso-8859-1")
-2774 1131 while True:
-2776 1132 datablock = data.read(self.blocksize)
-2785 1133 if not datablock:
-2787 1134 break
-2791 1135 if encode:
-2793 1136 datablock = datablock.encode("iso-8859-1")
-2797 1137 self.sock.sendall(datablock)
-2802 1138 return
-2812 1139 if _is_buffer(data):
-2816 1140 self.sock.sendall(data)
-2827 1141 elif hasattr(data, "__iter__") and not isinstance(data, str):
-2834 1142 for d in data:
-2838 1143 self.sock.sendall(d)
-2847 1145 raise TypeError("data should be a bytes-like object "
-2849 1146 "or an iterable, got %r" % type(data))
-2850 1145 raise TypeError("data should be a bytes-like object "
-2851 1146 "or an iterable, got %r" % type(data))
-2852 1145 raise TypeError("data should be a bytes-like object "
-2862 1148 def _output(self, s):
-2868 1153 self._buffer.append(s)
-2876 1155 def _read_readable(self, readable):
-2882 1169 def _send_output(self, message_body=None, encode_chunked=False):
-2891 1170 """Send the currently buffered request and clear the buffer.
-2899 1175 msg = b"\r\n".join(self._buffer + [b"", b""])
-2909 1176 self._buffer = []
-2911 1177 self.send(msg)
-2913 1179 if message_body is not None:
-2930 1182 if hasattr(message_body, 'read'):
-2935 1186 chunks = self._read_readable(message_body)
-2948 1188 if _is_buffer(message_body):
-2952 1191 chunks = (message_body,)
-2960 1192 elif hasattr(message_body, "__iter__"):
-2964 1193 chunks = message_body
-2969 1195 raise TypeError("message_body should be a bytes-like "
-2974 1197 % type(message_body))
-2975 1195 raise TypeError("message_body should be a bytes-like "
-2976 1197 % type(message_body))
-2977 1195 raise TypeError("message_body should be a bytes-like "
-2995 1199 for chunk in chunks:
-3003 1200 if not chunk:
-3007 1201 if self.debuglevel > 0:
-3012 1202 print('Zero length chunk ignored')
-3014 1203 continue
-3020 1205 if encode_chunked and self._http_vsn == 11:
-3023 1207 chunk = ("%X\r\n" % len(chunk)).encode('ascii') + chunk + b'\r\n'
-3034 1208 self.send(chunk)
-3041 1210 if encode_chunked and self._http_vsn == 11:
-3043 1212 self.send(b'0\r\n\r\n')
-3050 1214 def putrequest(self, method: str, url: str, skip_host: bool = False,
-3060 1216 """Send a request to the server.
-3069 1226 if self.__response and self.__response.isclosed():
-3087 1227 self.__response = None
-3097 1248 if self.__state == _CS_IDLE:
-3105 1249 self.__state = _CS_REQ_STARTED
-3109 1251 raise CannotSendRequest(self.__state)
-3116 1253 self._validate_method(method)
-3118 1256 self._method = method
-3122 1258 url = url or '/'
-3130 1259 self._validate_path(url)
-3133 1261 request = '%s %s %s' % (method, url, self._http_vsn_str)
-3141 1263 self._output(self._encode_request(request))
-3144 1265 if self._http_vsn == 11:
-3145 1268 if not skip_host:
-3146 1283 netloc = ''
-3147 1284 if url.startswith('http'):
-3149 1285 netloc = urlsplit(url).netloc
-3178 1287 if netloc:
-3180 1288 netloc_enc = netloc.encode("ascii")
-3183 1289 self.putheader('Host', _strip_ipv6_iface(netloc_enc))
-3195 1291 if self._tunnel_host:
-3202 1292 host = self._tunnel_host
-3208 1293 port = self._tunnel_port
-3215 1295 host = self.host
-3222 1296 port = self.port
-3230 1298 host_enc = host.encode("ascii")
-3233 1302 host_enc = self._wrap_ipv6(host_enc)
-3236 1303 if ":" in host:
-3239 1304 host_enc = _strip_ipv6_iface(host_enc)
-3249 1306 if port == self.default_port:
-3252 1307 self.putheader('Host', host_enc)
-3254 1309 host_enc = host_enc.decode("ascii")
-3257 1310 self.putheader('Host', "%s:%s" % (host_enc, port))
-3269 1320 if not skip_accept_encoding:
-3270 1321 self.putheader('Accept-Encoding', 'identity')
-3277 1335 def _encode_request(self, request):
-3284 1337 return request.encode('ascii')
-3290 1339 def _validate_method(self, method):
-3294 1340 """Validate a method name for putrequest."""
-3296 1342 match = _disallowed_in_method(method)
-3297 1343 if match is not None:
-3301 1345 f"method can't contain control characters. {method!r} "
-3302 1346 f"(found at least {match!r})")
-3303 1344 raise ValueError(
+2595 1086 (self.host,self.port), self.timeout, self.source_address)
+2597 1085 self.sock = self._create_connection(
+2599 1088 try:
+2601 1089 self.sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+l 2600 2607
+2610 1091 if e.errno not in (92, 42, 10042):   # ENOPROTOOPT
+2624 1092 raise
+l 2608 2628
+2632 1094 if self._tunnel_host:
+2638 1095 self._tunnel()
+2643 1097 def close(self) -> None:
+2649 1098 """Close the connection to the HTTP server."""
+2651 1099 self.__state = _CS_IDLE
+2654 1100 try:
+2656 1101 sock = self.sock
+2663 1102 if sock:
+2665 1103 self.sock = None
+2667 1104 sock.close()   # close it manually... there may be other refs
+l 2655 2669
+2671 1106 response = self.__response
+2679 1107 if response:
+2681 1108 self.__response = None
+2684 1109 response.close()
+l 2670 2686
+2690 1111 def send(self, data: Any) -> None:
+2705 1112 """Send 'data' to the server.
+2714 1117 if self.sock is None:
+2721 1118 if self.auto_open:
+2722 1119 self.connect()
+2725 1121 raise NotConnected()
+2732 1123 if self.debuglevel > 0:
+2737 1124 print("send:", repr(data))
+2754 1125 if hasattr(data, "read") :
+2760 1126 if self.debuglevel > 0:
+2764 1127 print("sending a readable")
+2766 1128 encode = self._is_textIO(data)
+2769 1129 if encode and self.debuglevel > 0:
+2775 1130 print("encoding file using iso-8859-1")
+2778 1131 while True:
+2780 1132 datablock = data.read(self.blocksize)
+2789 1133 if not datablock:
+2791 1134 break
+2795 1135 if encode:
+2797 1136 datablock = datablock.encode("iso-8859-1")
+2801 1137 self.sock.sendall(datablock)
+2806 1138 return
+2816 1139 if _is_buffer(data):
+2820 1140 self.sock.sendall(data)
+2831 1141 elif hasattr(data, "__iter__") and not isinstance(data, str):
+2838 1142 for d in data:
+2842 1143 self.sock.sendall(d)
+2851 1145 raise TypeError("data should be a bytes-like object "
+2853 1146 "or an iterable, got %r" % type(data))
+2854 1145 raise TypeError("data should be a bytes-like object "
+2855 1146 "or an iterable, got %r" % type(data))
+2856 1145 raise TypeError("data should be a bytes-like object "
+2866 1148 def _output(self, s):
+2872 1153 self._buffer.append(s)
+2880 1155 def _read_readable(self, readable):
+2886 1169 def _send_output(self, message_body=None, encode_chunked=False):
+2895 1170 """Send the currently buffered request and clear the buffer.
+2903 1175 msg = b"\r\n".join(self._buffer + [b"", b""])
+2913 1176 self._buffer = []
+2915 1177 self.send(msg)
+2917 1179 if message_body is not None:
+2934 1182 if hasattr(message_body, 'read'):
+2939 1186 chunks = self._read_readable(message_body)
+2952 1188 if _is_buffer(message_body):
+2956 1191 chunks = (message_body,)
+2964 1192 elif hasattr(message_body, "__iter__"):
+2968 1193 chunks = message_body
+2973 1195 raise TypeError("message_body should be a bytes-like "
+2978 1197 % type(message_body))
+2979 1195 raise TypeError("message_body should be a bytes-like "
+2980 1197 % type(message_body))
+2981 1195 raise TypeError("message_body should be a bytes-like "
+2999 1199 for chunk in chunks:
+3007 1200 if not chunk:
+3011 1201 if self.debuglevel > 0:
+3016 1202 print('Zero length chunk ignored')
+3018 1203 continue
+3024 1205 if encode_chunked and self._http_vsn == 11:
+3027 1207 chunk = ("%X\r\n" % len(chunk)).encode('ascii') + chunk + b'\r\n'
+3038 1208 self.send(chunk)
+3045 1210 if encode_chunked and self._http_vsn == 11:
+3047 1212 self.send(b'0\r\n\r\n')
+3054 1214 def putrequest(self, method: str, url: str, skip_host: bool = False,
+3064 1216 """Send a request to the server.
+3073 1226 if self.__response and self.__response.isclosed():
+3091 1227 self.__response = None
+3101 1248 if self.__state == _CS_IDLE:
+3109 1249 self.__state = _CS_REQ_STARTED
+3113 1251 raise CannotSendRequest(self.__state)
+3120 1253 self._validate_method(method)
+3122 1256 self._method = method
+3126 1258 url = url or '/'
+3134 1259 self._validate_path(url)
+3137 1261 request = '%s %s %s' % (method, url, self._http_vsn_str)
+3145 1263 self._output(self._encode_request(request))
+3148 1265 if self._http_vsn == 11:
+3149 1268 if not skip_host:
+3150 1283 netloc = ''
+3151 1284 if url.startswith('http'):
+3153 1285 netloc = urlsplit(url).netloc
+3182 1287 if netloc:
+3184 1288 netloc_enc = netloc.encode("ascii")
+3187 1289 self.putheader('Host', _strip_ipv6_iface(netloc_enc))
+3199 1291 if self._tunnel_host:
+3206 1292 host = self._tunnel_host
+3212 1293 port = self._tunnel_port
+3219 1295 host = self.host
+3226 1296 port = self.port
+3234 1298 host_enc = host.encode("ascii")
+3237 1302 host_enc = self._wrap_ipv6(host_enc)
+3240 1303 if ":" in host:
+3243 1304 host_enc = _strip_ipv6_iface(host_enc)
+3253 1306 if port == self.default_port:
+3256 1307 self.putheader('Host', host_enc)
+3258 1309 host_enc = host_enc.decode("ascii")
+3261 1310 self.putheader('Host', "%s:%s" % (host_enc, port))
+3273 1320 if not skip_accept_encoding:
+3274 1321 self.putheader('Accept-Encoding', 'identity')
+3281 1335 def _encode_request(self, request):
+3288 1337 return request.encode('ascii')
+3294 1339 def _validate_method(self, method):
+3298 1340 """Validate a method name for putrequest."""
+3300 1342 match = _disallowed_in_method(method)
+3301 1343 if match is not None:
 3305 1345 f"method can't contain control characters. {method!r} "
 3306 1346 f"(found at least {match!r})")
-3311 1348 def _validate_path(self, url):
-3315 1349 """Validate a url for putrequest."""
-3317 1351 match = _disallowed_in_url(url)
-3318 1352 if match is not None:
-3321 1353 raise InvalidURL(f"URL can't contain control characters. {url!r} "
-3322 1354 f"(found at least {match!r})")
-3323 1353 raise InvalidURL(f"URL can't contain control characters. {url!r} "
+3307 1344 raise ValueError(
+3309 1345 f"method can't contain control characters. {method!r} "
+3310 1346 f"(found at least {match!r})")
+3315 1348 def _validate_path(self, url):
+3319 1349 """Validate a url for putrequest."""
+3321 1351 match = _disallowed_in_url(url)
+3322 1352 if match is not None:
+3325 1353 raise InvalidURL(f"URL can't contain control characters. {url!r} "
 3326 1354 f"(found at least {match!r})")
-3331 1356 def _validate_host(self, host):
-3335 1357 """Validate a host so it doesn't contain control characters."""
-3337 1359 match = _disallowed_in_url(host)
-3338 1360 if match is not None:
-3341 1361 raise InvalidURL(f"URL can't contain control characters. {host!r} "
-3342 1362 f"(found at least {match!r})")
-3343 1361 raise InvalidURL(f"URL can't contain control characters. {host!r} "
+3327 1353 raise InvalidURL(f"URL can't contain control characters. {url!r} "
+3330 1354 f"(found at least {match!r})")
+3335 1356 def _validate_host(self, host):
+3339 1357 """Validate a host so it doesn't contain control characters."""
+3341 1359 match = _disallowed_in_url(host)
+3342 1360 if match is not None:
+3345 1361 raise InvalidURL(f"URL can't contain control characters. {host!r} "
 3346 1362 f"(found at least {match!r})")
-3351 1364 def putheader(self, header: Any, *values: Any) -> None:
-3356 1365 """Send a request header line to the server.
-3362 1369 if self.__state != _CS_REQ_STARTED:
-3375 1370 raise CannotSendHeader()
-3378 1372 if isinstance(header, str):
-3380 1373 header = header.encode('ascii')
-3387 1375 if not _is_legal_header_name(header):
-3392 1376 raise ValueError('Invalid header name %r' % (header,))
-3397 1378 words = list(values)
-3399 1379 for i, one_value in enumerate(values):
-3406 1380 if isinstance(one_value, str):
-3408 1381 words[i] = one_value.encode('latin-1')
-3411 1382 elif isinstance(one_value, int):
-3413 1383 words[i] = str(one_value).encode('ascii')
-3421 1385 if _is_illegal_header_value(words[i]):
-3426 1386 raise ValueError('Invalid header value %r' % (words[i],))
-3434 1388 value = b'\r\n\t'.join(words)
-3437 1389 header = header + b': ' + value
-3439 1390 self._output(header)
-3448 1392 def endheaders(self, message_body: Any = None, *, encode_chunked: bool = False) -> None:
-3456 1399 if self.__state == _CS_REQ_STARTED:
-3464 1400 self.__state = _CS_REQ_SENT
-3468 1402 raise CannotSendHeader()
-3470 1403 self._send_output(message_body, encode_chunked=encode_chunked)
-3476 1405 def request(self, method: str, url: str, body: Any = None, headers: Any = None, *,
-3482 1408 self._send_request(method, url, body, {} if headers is None else headers, encode_chunked)
-3495 1410 def _send_request(self, method, url, body, headers, encode_chunked):
-3502 1412 header_names = [k.lower() for k in headers]
-3523 1413 self.putrequest(method, url, 'host' in header_names, 'accept-encoding' in header_names)
-3548 1422 if 'content-length' not in header_names:
-3563 1426 if 'transfer-encoding' not in header_names:
-3566 1429 encode_chunked = False
-3567 1430 content_length = self._get_content_length(body, method)
-3569 1431 if content_length is None:
-3570 1432 if body is not None:
-3573 1433 if self.debuglevel > 0:
-3579 1434 print('Unable to determine size of %r' % body)
-3583 1435 encode_chunked = True
-3584 1436 self.putheader('Transfer-Encoding', 'chunked')
-3589 1438 self.putheader('Content-Length', str(content_length))
-3596 1440 encode_chunked = False
-3602 1442 for hdr, value in headers.items():
-3612 1443 self.putheader(hdr, value)
-3615 1444 if isinstance(body, str):
-3616 1447 body = _encode(body, 'body')
-3619 1448 self.endheaders(body, encode_chunked=encode_chunked)
-3624 1450 def getresponse(self) -> HTTPResponse:
-3637 1451 """Get the response from the server.
-3641 1465 if self.__response and self.__response.isclosed():
-3658 1466 self.__response = None
-3666 1483 if self.__state != _CS_REQ_SENT or self.__response:
-3685 1484 raise ResponseNotReady(self.__state)
-3697 1486 if self.debuglevel > 0:
-3703 1487 response = self.response_class(self.sock, self.debuglevel,
-3711 1488 method=self._method)
-3712 1487 response = self.response_class(self.sock, self.debuglevel,
-3714 1488 method=self._method)
+3347 1361 raise InvalidURL(f"URL can't contain control characters. {host!r} "
+3350 1362 f"(found at least {match!r})")
+3355 1364 def putheader(self, header: Any, *values: Any) -> None:
+3360 1365 """Send a request header line to the server.
+3366 1369 if self.__state != _CS_REQ_STARTED:
+3379 1370 raise CannotSendHeader()
+3382 1372 if isinstance(header, str):
+3384 1373 header = header.encode('ascii')
+3391 1375 if not _is_legal_header_name(header):
+3396 1376 raise ValueError('Invalid header name %r' % (header,))
+3401 1378 words = list(values)
+3403 1379 for i, one_value in enumerate(values):
+3410 1380 if isinstance(one_value, str):
+3412 1381 words[i] = one_value.encode('latin-1')
+3415 1382 elif isinstance(one_value, int):
+3417 1383 words[i] = str(one_value).encode('ascii')
+3425 1385 if _is_illegal_header_value(words[i]):
+3430 1386 raise ValueError('Invalid header value %r' % (words[i],))
+3438 1388 value = b'\r\n\t'.join(words)
+3441 1389 header = header + b': ' + value
+3443 1390 self._output(header)
+3452 1392 def endheaders(self, message_body: Any = None, *, encode_chunked: bool = False) -> None:
+3460 1399 if self.__state == _CS_REQ_STARTED:
+3468 1400 self.__state = _CS_REQ_SENT
+3472 1402 raise CannotSendHeader()
+3474 1403 self._send_output(message_body, encode_chunked=encode_chunked)
+3480 1405 def request(self, method: str, url: str, body: Any = None, headers: Any = None, *,
+3486 1408 self._send_request(method, url, body, {} if headers is None else headers, encode_chunked)
+3499 1410 def _send_request(self, method, url, body, headers, encode_chunked):
+3506 1412 header_names = [k.lower() for k in headers]
+3527 1413 self.putrequest(method, url, 'host' in header_names, 'accept-encoding' in header_names)
+3552 1422 if 'content-length' not in header_names:
+3567 1426 if 'transfer-encoding' not in header_names:
+3570 1429 encode_chunked = False
+3571 1430 content_length = self._get_content_length(body, method)
+3573 1431 if content_length is None:
+3574 1432 if body is not None:
+3577 1433 if self.debuglevel > 0:
+3583 1434 print('Unable to determine size of %r' % body)
+3587 1435 encode_chunked = True
+3588 1436 self.putheader('Transfer-Encoding', 'chunked')
+3593 1438 self.putheader('Content-Length', str(content_length))
+3600 1440 encode_chunked = False
+3606 1442 for hdr, value in headers.items():
+3616 1443 self.putheader(hdr, value)
+3619 1444 if isinstance(body, str):
+3620 1447 body = _encode(body, 'body')
+3623 1448 self.endheaders(body, encode_chunked=encode_chunked)
+3628 1450 def getresponse(self) -> HTTPResponse:
+3641 1451 """Get the response from the server.
+3645 1465 if self.__response and self.__response.isclosed():
+3662 1466 self.__response = None
+3670 1483 if self.__state != _CS_REQ_SENT or self.__response:
+3689 1484 raise ResponseNotReady(self.__state)
+3701 1486 if self.debuglevel > 0:
+3707 1487 response = self.response_class(self.sock, self.debuglevel,
+3715 1488 method=self._method)
 3716 1487 response = self.response_class(self.sock, self.debuglevel,
-3719 1490 response = self.response_class(self.sock, method=self._method)
-3734 1492 try:
-3735 1493 try:
-3736 1494 response.begin()
-l 3736 3737
-3738 1496 self.close()
-3740 1497 raise
-l 3738 3741
-3742 1498 self.__state = _CS_IDLE
-3751 1500 if response.will_close:
-3754 1502 self.close()
-3756 1505 self.__response = response
-3762 1507 return response
-l 3735 3764
-3765 1509 response.close()
-3767 1510 raise
-l 3765 3768
-3769 1492 try:
-3773 1569 def __init__(self, line_type):
-3779 1570 super().__init__("got more than %d bytes when reading %s"
-3790 228 def _is_legal_header_name(name):   # [^:\s][^:\r\n]*
-3796 229 return len(name) > 0 and name[:1] not in b": \t\r\n\v\f" and b":" not in name and b"\r" not in name and b"\n" not in name
-3824 232 def _is_illegal_header_value(value):   # \n(?![ \t])|\r(?![ \t\n])
-3828 233 if b"\n" not in value and b"\r" not in value:
-3841 234 return False
-3850 235 for i in range(len(value)):
-3867 236 c = value[i : i + 1]
-3871 237 after = value[i + 1 : i + 2]
-3878 238 if (c == b"\n" and after not in (b" ", b"\t")) or (c == b"\r" and after not in (b" ", b"\t", b"\n")):
-3913 239 return True
-3917 240 return False
-3921 248 def _disallowed_in_url(text):
-3925 249 """The first such character, or None."""
-3930 250 for c in text:
-3935 251 if c <= " " or c == "\x7f":
-3942 252 return c
-3946 253 return None
-3950 258 def _disallowed_in_method(text):
-3954 259 for c in text:
-3964 260 if c < " ":
-3966 261 return c
-3970 262 return None
-3975 270 def _encode(data, name='data'):
-3982 272 return data.encode("latin-1")
-3988 274 def _is_buffer(data):
-3995 275 return isinstance(data, (bytes, bytearray)) or hasattr(data, 'tobytes')
-4014 277 def _strip_ipv6_iface(enc_name: bytes) -> bytes:
-4019 278 """Remove interface scope from IPv6 address."""
-4022 279 enc_name, percent, _ = enc_name.partition(b"%")
-4035 280 if percent:
-4037 281 assert enc_name.startswith(b'['), enc_name
-4041 282 enc_name += b']'
-4043 283 return enc_name
-4047 315 def _read_headers(fp):
-4054 316 """Reads potential header lines into a list from a file pointer.
-4056 321 headers = []
-4058 322 while True:
-4060 323 line = fp.readline(_MAXLINE + 1)
-4067 324 if len(line) > _MAXLINE:
-4072 325 raise LineTooLong("header line")
-4076 326 headers.append(line)
-4079 327 if len(headers) > _MAXHEADERS:
-4084 328 raise HTTPException("got more than %d headers" % _MAXHEADERS)
-4090 329 if line in (b'\r\n', b'\n', b''):
-4101 330 break
-4104 331 return headers
-4108 333 def _parse_header_lines(header_lines, _class=HTTPMessage):
-4114 334 """
-4118 333 def _parse_header_lines(header_lines, _class=HTTPMessage):
-4124 344 hstring = b''.join(header_lines).decode('iso-8859-1')
-4129 345 return parse(_class(), hstring)
-4140 347 def parse_headers(fp, _class=HTTPMessage):
-4144 348 """Parses only RFC 5322 headers from a file pointer."""
-4147 347 def parse_headers(fp, _class=HTTPMessage):
-4152 350 headers = _read_headers(fp)
-4154 351 return _parse_header_lines(headers, _class)
-4159 81 import io
-4199 82 import socket
-4200 84 from http import HTTPStatus
-4202 86 from urllib.parse import urlsplit
-4204 88 from _http_codes import member_of, phrase_of
-4205 89 from _http_message import Message, parse
-4206 0 
-4309 110 HTTP_PORT: int = 80
-4310 111 HTTPS_PORT: int = 443
-4312 113 _UNKNOWN = 'UNKNOWN'
-4314 116 _CS_IDLE = 'Idle'
-4315 117 _CS_REQ_STARTED = 'Request-started'
-4317 118 _CS_REQ_SENT = 'Request-sent'
-4320 122 CONTINUE = member_of(100)
-4324 123 SWITCHING_PROTOCOLS = member_of(101)
-4328 124 PROCESSING = member_of(102)
-4332 125 EARLY_HINTS = member_of(103)
-4336 126 OK = member_of(200)
-4340 127 CREATED = member_of(201)
-4344 128 ACCEPTED = member_of(202)
-4348 129 NON_AUTHORITATIVE_INFORMATION = member_of(203)
-4353 130 NO_CONTENT = member_of(204)
-4357 131 RESET_CONTENT = member_of(205)
-4361 132 PARTIAL_CONTENT = member_of(206)
-4365 133 MULTI_STATUS = member_of(207)
-4369 134 ALREADY_REPORTED = member_of(208)
-4373 135 IM_USED = member_of(226)
-4377 136 MULTIPLE_CHOICES = member_of(300)
-4381 137 MOVED_PERMANENTLY = member_of(301)
-4385 138 FOUND = member_of(302)
-4389 139 SEE_OTHER = member_of(303)
-4393 140 NOT_MODIFIED = member_of(304)
-4397 141 USE_PROXY = member_of(305)
-4401 142 TEMPORARY_REDIRECT = member_of(307)
-4405 143 PERMANENT_REDIRECT = member_of(308)
-4409 144 BAD_REQUEST = member_of(400)
-4413 145 UNAUTHORIZED = member_of(401)
-4417 146 PAYMENT_REQUIRED = member_of(402)
-4421 147 FORBIDDEN = member_of(403)
-4425 148 NOT_FOUND = member_of(404)
-4429 149 METHOD_NOT_ALLOWED = member_of(405)
-4433 150 NOT_ACCEPTABLE = member_of(406)
-4437 151 PROXY_AUTHENTICATION_REQUIRED = member_of(407)
-4442 152 REQUEST_TIMEOUT = member_of(408)
-4446 153 CONFLICT = member_of(409)
-4450 154 GONE = member_of(410)
-4454 155 LENGTH_REQUIRED = member_of(411)
-4458 156 PRECONDITION_FAILED = member_of(412)
-4462 157 CONTENT_TOO_LARGE = member_of(413)
-4466 158 REQUEST_ENTITY_TOO_LARGE = member_of(413)
-4471 159 URI_TOO_LONG = member_of(414)
-4475 160 REQUEST_URI_TOO_LONG = member_of(414)
-4479 161 UNSUPPORTED_MEDIA_TYPE = member_of(415)
-4483 162 RANGE_NOT_SATISFIABLE = member_of(416)
-4487 163 REQUESTED_RANGE_NOT_SATISFIABLE = member_of(416)
-4492 164 EXPECTATION_FAILED = member_of(417)
-4496 165 IM_A_TEAPOT = member_of(418)
-4500 166 MISDIRECTED_REQUEST = member_of(421)
-4504 167 UNPROCESSABLE_CONTENT = member_of(422)
-4508 168 UNPROCESSABLE_ENTITY = member_of(422)
-4512 169 LOCKED = member_of(423)
-4516 170 FAILED_DEPENDENCY = member_of(424)
-4520 171 TOO_EARLY = member_of(425)
-4524 172 UPGRADE_REQUIRED = member_of(426)
-4528 173 PRECONDITION_REQUIRED = member_of(428)
-4532 174 TOO_MANY_REQUESTS = member_of(429)
-4536 175 REQUEST_HEADER_FIELDS_TOO_LARGE = member_of(431)
-4541 176 UNAVAILABLE_FOR_LEGAL_REASONS = member_of(451)
-4546 177 INTERNAL_SERVER_ERROR = member_of(500)
-4550 178 NOT_IMPLEMENTED = member_of(501)
-4554 179 BAD_GATEWAY = member_of(502)
-4558 180 SERVICE_UNAVAILABLE = member_of(503)
-4562 181 GATEWAY_TIMEOUT = member_of(504)
-4566 182 HTTP_VERSION_NOT_SUPPORTED = member_of(505)
-4571 183 VARIANT_ALSO_NEGOTIATES = member_of(506)
-4576 184 INSUFFICIENT_STORAGE = member_of(507)
-4580 185 LOOP_DETECTED = member_of(508)
-4584 186 NOT_EXTENDED = member_of(510)
-4588 187 NETWORK_AUTHENTICATION_REQUIRED = member_of(511)
-4594 190 responses: Any = {}
-4596 191 for _code in (100, 101, 102, 103, 200, 201, 202, 203, 204, 205, 206, 207, 208, 226, 300, 301, 302, 303, 304, 305, 307, 308, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 421, 422, 423, 424, 425, 426, 428, 429, 431, 451, 500, 501, 502, 503, 504, 505, 506, 507, 508, 510, 511):
-4673 192 responses[_code] = phrase_of(_code)
-4683 195 _MAXLINE = 65536
-4684 196 _MAXHEADERS = 100
-4686 200 _MIN_READ_BUF_SIZE = 1 << 20
-4689 267 _METHODS_EXPECTING_BODY = {'PATCH', 'POST', 'PUT'}
-4694 333 def _parse_header_lines(header_lines, _class=HTTPMessage):
-4697 347 def parse_headers(fp, _class=HTTPMessage):
-4700 944 def __init__(self, host: str, port: int | None = None, timeout: Any = socket._GLOBAL_DEFAULT_TIMEOUT,
-4703 902 _http_vsn = 11
-4705 903 _http_vsn_str = 'HTTP/1.1'
-4708 905 response_class = HTTPResponse
-4710 906 default_port = HTTP_PORT
-4712 907 auto_open = 1
-4714 908 debuglevel = 0
-4717 1577 error = HTTPException
-4722 81 import io
-g 5038
-5039 81 import io
-g 5102
-5103 81 import io
-g 5109
-5110 81 import io
-g 5112
-5113 81 import io
-g 5115
-5116 81 import io
-g 5118
-5119 81 import io
-g 5121
-5122 81 import io
-g 5124
-5125 81 import io
-g 5127
-5128 81 import io
-g 5130
-5131 81 import io
-g 5133
-5134 81 import io
-g 5136
-5137 81 import io
-g 5142
-5143 81 import io
+3718 1488 method=self._method)
+3720 1487 response = self.response_class(self.sock, self.debuglevel,
+3723 1490 response = self.response_class(self.sock, method=self._method)
+3738 1492 try:
+3739 1493 try:
+3740 1494 response.begin()
+l 3740 3741
+3742 1496 self.close()
+3744 1497 raise
+l 3742 3745
+3746 1498 self.__state = _CS_IDLE
+3755 1500 if response.will_close:
+3758 1502 self.close()
+3760 1505 self.__response = response
+3766 1507 return response
+l 3739 3768
+3769 1509 response.close()
+3771 1510 raise
+l 3769 3772
+3773 1492 try:
+3777 1569 def __init__(self, line_type):
+3783 1570 super().__init__("got more than %d bytes when reading %s"
+3794 228 def _is_legal_header_name(name):   # [^:\s][^:\r\n]*
+3800 229 return len(name) > 0 and name[:1] not in b": \t\r\n\v\f" and b":" not in name and b"\r" not in name and b"\n" not in name
+3828 232 def _is_illegal_header_value(value):   # \n(?![ \t])|\r(?![ \t\n])
+3832 233 if b"\n" not in value and b"\r" not in value:
+3845 234 return False
+3854 235 for i in range(len(value)):
+3871 236 c = value[i : i + 1]
+3875 237 after = value[i + 1 : i + 2]
+3882 238 if (c == b"\n" and after not in (b" ", b"\t")) or (c == b"\r" and after not in (b" ", b"\t", b"\n")):
+3917 239 return True
+3921 240 return False
+3925 248 def _disallowed_in_url(text):
+3929 249 """The first such character, or None."""
+3934 250 for c in text:
+3939 251 if c <= " " or c == "\x7f":
+3946 252 return c
+3950 253 return None
+3954 258 def _disallowed_in_method(text):
+3958 259 for c in text:
+3968 260 if c < " ":
+3970 261 return c
+3974 262 return None
+3979 270 def _encode(data, name='data'):
+3986 272 return data.encode("latin-1")
+3992 274 def _is_buffer(data):
+3999 275 return isinstance(data, (bytes, bytearray)) or hasattr(data, 'tobytes')
+4018 277 def _strip_ipv6_iface(enc_name: bytes) -> bytes:
+4023 278 """Remove interface scope from IPv6 address."""
+4026 279 enc_name, percent, _ = enc_name.partition(b"%")
+4039 280 if percent:
+4041 281 assert enc_name.startswith(b'['), enc_name
+4045 282 enc_name += b']'
+4047 283 return enc_name
+4051 315 def _read_headers(fp):
+4058 316 """Reads potential header lines into a list from a file pointer.
+4060 321 headers = []
+4062 322 while True:
+4064 323 line = fp.readline(_MAXLINE + 1)
+4071 324 if len(line) > _MAXLINE:
+4076 325 raise LineTooLong("header line")
+4080 326 headers.append(line)
+4083 327 if len(headers) > _MAXHEADERS:
+4088 328 raise HTTPException("got more than %d headers" % _MAXHEADERS)
+4094 329 if line in (b'\r\n', b'\n', b''):
+4105 330 break
+4108 331 return headers
+4112 333 def _parse_header_lines(header_lines, _class=HTTPMessage):
+4118 334 """
+4122 333 def _parse_header_lines(header_lines, _class=HTTPMessage):
+4128 344 hstring = b''.join(header_lines).decode('iso-8859-1')
+4133 345 return parse(_class(), hstring)
+4144 347 def parse_headers(fp, _class=HTTPMessage):
+4148 348 """Parses only RFC 5322 headers from a file pointer."""
+4151 347 def parse_headers(fp, _class=HTTPMessage):
+4156 350 headers = _read_headers(fp)
+4158 351 return _parse_header_lines(headers, _class)
+4163 81 import io
+4203 82 import socket
+4204 84 from http import HTTPStatus
+4206 86 from urllib.parse import urlsplit
+4208 88 from _http_codes import member_of, phrase_of
+4209 89 from _http_message import Message, parse
+4210 0 
+4313 110 HTTP_PORT: int = 80
+4314 111 HTTPS_PORT: int = 443
+4316 113 _UNKNOWN = 'UNKNOWN'
+4318 116 _CS_IDLE = 'Idle'
+4319 117 _CS_REQ_STARTED = 'Request-started'
+4321 118 _CS_REQ_SENT = 'Request-sent'
+4324 122 CONTINUE = member_of(100)
+4328 123 SWITCHING_PROTOCOLS = member_of(101)
+4332 124 PROCESSING = member_of(102)
+4336 125 EARLY_HINTS = member_of(103)
+4340 126 OK = member_of(200)
+4344 127 CREATED = member_of(201)
+4348 128 ACCEPTED = member_of(202)
+4352 129 NON_AUTHORITATIVE_INFORMATION = member_of(203)
+4357 130 NO_CONTENT = member_of(204)
+4361 131 RESET_CONTENT = member_of(205)
+4365 132 PARTIAL_CONTENT = member_of(206)
+4369 133 MULTI_STATUS = member_of(207)
+4373 134 ALREADY_REPORTED = member_of(208)
+4377 135 IM_USED = member_of(226)
+4381 136 MULTIPLE_CHOICES = member_of(300)
+4385 137 MOVED_PERMANENTLY = member_of(301)
+4389 138 FOUND = member_of(302)
+4393 139 SEE_OTHER = member_of(303)
+4397 140 NOT_MODIFIED = member_of(304)
+4401 141 USE_PROXY = member_of(305)
+4405 142 TEMPORARY_REDIRECT = member_of(307)
+4409 143 PERMANENT_REDIRECT = member_of(308)
+4413 144 BAD_REQUEST = member_of(400)
+4417 145 UNAUTHORIZED = member_of(401)
+4421 146 PAYMENT_REQUIRED = member_of(402)
+4425 147 FORBIDDEN = member_of(403)
+4429 148 NOT_FOUND = member_of(404)
+4433 149 METHOD_NOT_ALLOWED = member_of(405)
+4437 150 NOT_ACCEPTABLE = member_of(406)
+4441 151 PROXY_AUTHENTICATION_REQUIRED = member_of(407)
+4446 152 REQUEST_TIMEOUT = member_of(408)
+4450 153 CONFLICT = member_of(409)
+4454 154 GONE = member_of(410)
+4458 155 LENGTH_REQUIRED = member_of(411)
+4462 156 PRECONDITION_FAILED = member_of(412)
+4466 157 CONTENT_TOO_LARGE = member_of(413)
+4470 158 REQUEST_ENTITY_TOO_LARGE = member_of(413)
+4475 159 URI_TOO_LONG = member_of(414)
+4479 160 REQUEST_URI_TOO_LONG = member_of(414)
+4483 161 UNSUPPORTED_MEDIA_TYPE = member_of(415)
+4487 162 RANGE_NOT_SATISFIABLE = member_of(416)
+4491 163 REQUESTED_RANGE_NOT_SATISFIABLE = member_of(416)
+4496 164 EXPECTATION_FAILED = member_of(417)
+4500 165 IM_A_TEAPOT = member_of(418)
+4504 166 MISDIRECTED_REQUEST = member_of(421)
+4508 167 UNPROCESSABLE_CONTENT = member_of(422)
+4512 168 UNPROCESSABLE_ENTITY = member_of(422)
+4516 169 LOCKED = member_of(423)
+4520 170 FAILED_DEPENDENCY = member_of(424)
+4524 171 TOO_EARLY = member_of(425)
+4528 172 UPGRADE_REQUIRED = member_of(426)
+4532 173 PRECONDITION_REQUIRED = member_of(428)
+4536 174 TOO_MANY_REQUESTS = member_of(429)
+4540 175 REQUEST_HEADER_FIELDS_TOO_LARGE = member_of(431)
+4545 176 UNAVAILABLE_FOR_LEGAL_REASONS = member_of(451)
+4550 177 INTERNAL_SERVER_ERROR = member_of(500)
+4554 178 NOT_IMPLEMENTED = member_of(501)
+4558 179 BAD_GATEWAY = member_of(502)
+4562 180 SERVICE_UNAVAILABLE = member_of(503)
+4566 181 GATEWAY_TIMEOUT = member_of(504)
+4570 182 HTTP_VERSION_NOT_SUPPORTED = member_of(505)
+4575 183 VARIANT_ALSO_NEGOTIATES = member_of(506)
+4580 184 INSUFFICIENT_STORAGE = member_of(507)
+4584 185 LOOP_DETECTED = member_of(508)
+4588 186 NOT_EXTENDED = member_of(510)
+4592 187 NETWORK_AUTHENTICATION_REQUIRED = member_of(511)
+4598 190 responses: Any = {}
+4600 191 for _code in (100, 101, 102, 103, 200, 201, 202, 203, 204, 205, 206, 207, 208, 226, 300, 301, 302, 303, 304, 305, 307, 308, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 421, 422, 423, 424, 425, 426, 428, 429, 431, 451, 500, 501, 502, 503, 504, 505, 506, 507, 508, 510, 511):
+4677 192 responses[_code] = phrase_of(_code)
+4687 195 _MAXLINE = 65536
+4688 196 _MAXHEADERS = 100
+4690 200 _MIN_READ_BUF_SIZE = 1 << 20
+4693 267 _METHODS_EXPECTING_BODY = {'PATCH', 'POST', 'PUT'}
+4698 333 def _parse_header_lines(header_lines, _class=HTTPMessage):
+4701 347 def parse_headers(fp, _class=HTTPMessage):
+4704 944 def __init__(self, host: str, port: int | None = None, timeout: Any = socket._GLOBAL_DEFAULT_TIMEOUT,
+4707 902 _http_vsn = 11
+4709 903 _http_vsn_str = 'HTTP/1.1'
+4712 905 response_class = HTTPResponse
+4714 906 default_port = HTTP_PORT
+4716 907 auto_open = 1
+4718 908 debuglevel = 0
+4721 1577 error = HTTPException
+4726 81 import io
+g 5042
+5043 81 import io
+g 5106
+5107 81 import io
+g 5113
+5114 81 import io
+g 5116
+5117 81 import io
+g 5119
+5120 81 import io
+g 5122
+5123 81 import io
+g 5125
+5126 81 import io
+g 5128
+5129 81 import io
+g 5131
+5132 81 import io
+g 5134
+5135 81 import io
+g 5137
+5138 81 import io
+g 5140
+5141 81 import io
 g 5146
 5147 81 import io
-g 5149
-5150 81 import io
-g 5152
-5153 81 import io
-g 5155
-5156 81 import io
-g 5160
-5161 81 import io
-g 5163
-5164 81 import io
-g 5169
-5170 81 import io
-g 5174
-5175 81 import io
-g 5180
-5181 81 import io
-g 5183
-5184 81 import io
-g 5186
-5187 81 import io
-g 5189
-5190 81 import io
-g 5192
-5193 81 import io
-g 5198
-5199 81 import io
+g 5150
+5151 81 import io
+g 5153
+5154 81 import io
+g 5156
+5157 81 import io
+g 5159
+5160 81 import io
+g 5164
+5165 81 import io
+g 5167
+5168 81 import io
+g 5173
+5174 81 import io
+g 5178
+5179 81 import io
+g 5184
+5185 81 import io
+g 5187
+5188 81 import io
+g 5190
+5191 81 import io
+g 5193
+5194 81 import io
+g 5196
+5197 81 import io
 g 5202
 5203 81 import io
-g 5205
-5206 81 import io
-g 5208
-5209 81 import io
-g 5211
-5212 81 import io
-g 5374
-5375 81 import io
-g 5377
-5378 81 import io
-g 5380
-5381 81 import io
-g 5393
-5394 81 import io
-g 5402
-5403 81 import io
-g 5405
-5406 81 import io
+g 5206
+5207 81 import io
+g 5209
+5210 81 import io
+g 5212
+5213 81 import io
+g 5215
+5216 81 import io
+g 5378
+5379 81 import io
+g 5381
+5382 81 import io
+g 5384
+5385 81 import io
+g 5397
+5398 81 import io
+g 5406
+5407 81 import io
 g 5409
 5410 81 import io
-g 5412
-5413 81 import io
-g 5415
-5416 81 import io
-g 5418
-5419 81 import io
-g 5421
-5422 81 import io
-g 5424
-5425 81 import io
-g 5427
-5428 81 import io
-g 5430
-5431 81 import io
-g 5433
-5434 81 import io
-g 5439
-5440 81 import io
-g 5447
-5448 81 import io
-g 5450
-5451 81 import io
-g 5453
-5454 81 import io
-g 5456
-5457 81 import io
-g 5459
-5460 81 import io
+g 5413
+5414 81 import io
+g 5416
+5417 81 import io
+g 5419
+5420 81 import io
+g 5422
+5423 81 import io
+g 5425
+5426 81 import io
+g 5428
+5429 81 import io
+g 5431
+5432 81 import io
+g 5434
+5435 81 import io
+g 5437
+5438 81 import io
+g 5443
+5444 81 import io
+g 5451
+5452 81 import io
+g 5454
+5455 81 import io
+g 5457
+5458 81 import io
+g 5460
+5461 81 import io
 g 5463
 5464 81 import io
-g 5469
-5470 81 import io
-g 5477
-5478 81 import io
+g 5467
+5468 81 import io
+g 5473
+5474 81 import io
 g 5481
 5482 81 import io
-g 5617
-5618 81 import io
-g 5620
-5621 81 import io
+g 5485
+5486 81 import io
+g 5621
+5622 81 import io
+g 5624
+5625 81 import io
 file html.entities.cppm ../../stdlib/html/entities.py
 file html.entities.impl.cpp ../../stdlib/html/entities.py
 30 14 name2codepoint: dict[str, int] = {

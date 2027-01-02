@@ -72,6 +72,7 @@ SNK_SMALL bool U::eq_(Any o)
     static constexpr py::Function fn_{"__eq__", snk_file_, 11};
     SNK_FRAME(bool);
     SNK_ENTER();
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_b_1{"b"};
@@ -110,6 +111,7 @@ void main()
 {
     SNK_DEF("main", 23, void);
 
+    const py::call_level level_;
     py::stack<U> u_obj;
     py::stack<W> w_obj;
             SNK_ROOTS(u_obj, (py::stack<W>) w_obj, (Int) _hash_1, (Int) held24, (Any) tmp_1,

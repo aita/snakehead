@@ -66,7 +66,8 @@ SNK_SMALL Any W::add(Any k)
     }
     static constexpr py::Function fn_{"add", snk_file_, 15};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L16: return self.n + k
     Any tmp_1 = py::dyn::add(this->n, k);  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -77,6 +78,7 @@ void run()
 {
     SNK_DEF("run", 19, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_items_1{"items"};

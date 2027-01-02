@@ -109,6 +109,7 @@ void says(Any f, dict<str, Any> _dyn_kw)
 {
     SNK_DEF("says", 41, void);
 
+    const py::call_level level_;
     Any kw = py::box(_dyn_kw);  SNK_GC_WITH(f, _dyn_kw, kw);  SNK_ROOTS(f, (Any) tmp_1);
     SNK_TRY {
         // L43: print(f(**kw))
@@ -125,6 +126,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 57, Any);
 
+    const py::call_level level_;
     // L57: f(self=23)
     SNK_REQUIRE(py::var_is_set(dynamic_self_by_name::snk_h_set_f, py::FaultKind::NameError,
             "name 'f' is not defined"), 57);  SNK_GC();
@@ -137,6 +139,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 57, Any);
 
+    const py::call_level level_;
     // L57: a.func(self=23)
     Any tmp_1 = py::dyn::run(py::dyn::Op(36), "func/self",
             {dynamic_self_by_name::a, py::box(Int(23))});  SNK_CHECK(57); SNK_GC_WITH(tmp_1);
@@ -147,6 +150,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 57, Any);
 
+    const py::call_level level_;
     // L57: a(self=1)
     Any tmp_1 = py::dyn::run(py::dyn::Op(37), "/self", {dynamic_self_by_name::a, py::box(Int(1))});
             SNK_CHECK(57); SNK_GC_WITH(tmp_1);
@@ -157,6 +161,7 @@ Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 57, Any);
 
+    const py::call_level level_;
     // L57: f(self=23)
     SNK_REQUIRE(py::var_is_set(dynamic_self_by_name::snk_h_set_f, py::FaultKind::NameError,
             "name 'f' is not defined"), 57);  SNK_GC();
@@ -169,6 +174,7 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 57, Any);
 
+    const py::call_level level_;
     // L57: a.func(self=23)
     Any tmp_1 = py::dyn::run(py::dyn::Op(36), "func/self",
             {dynamic_self_by_name::a, py::box(Int(23))});  SNK_CHECK(57); SNK_GC_WITH(tmp_1);
@@ -179,6 +185,7 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 57, Any);
 
+    const py::call_level level_;
     // L57: a(self=1)
     Any tmp_1 = py::dyn::run(py::dyn::Op(37), "/self", {dynamic_self_by_name::a, py::box(Int(1))});
             SNK_CHECK(57); SNK_GC_WITH(tmp_1);
@@ -190,6 +197,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_func_1{"func"};
     static constinit const py::dyn::Site site_two_1{"two"};
     static constinit const py::dyn::Site site_made_1{"made"};

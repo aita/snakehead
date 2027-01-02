@@ -3068,29 +3068,29 @@ file io_dynamic_stored.cppm io_dynamic_stored.py
 29 8 class Out:
 file io_dynamic_stored.impl.cpp io_dynamic_stored.py
 33 9 def __init__(self, s):
-40 10 self.write = s.append
-43 11 self.read = s.pop
-45 12 self.close = 3
-f 34 46 9 __init__
-49 15 def write(p, text):
-54 16 return open(p, "w").write(text)
-f 50 66 15 write
-69 19 def put(o, n):
-73 20 setattr(o, n, 1)
-f 70 75 19 put
-78 3 """A file without a name is closed when the call ends, also where the program stores the names of a file's methods."""
-90 4 import os
-91 5 import tempfile
-101 23 with tempfile.TemporaryDirectory() as d:
-112 24 p = os.path.join(d, "t.txt")
-121 25 print(write(p, "one\ntwo\n"), os.path.getsize(p))
-130 26 print(open(p).read(), open(p).readlines())
-162 27 o = Out([4, 5])
-168 28 o.write(6)
-171 29 put(o, "size")
-174 30 print(o.read(), o.size, o.close)
-l 106 183
-f 79 184 1 <module>
-188 3 """A file without a name is closed when the call ends, also where the program stores the names of a file's methods."""
-g 237
-238 3 """A file without a name is closed when the call ends, also where the program stores the names of a file's methods."""
+41 10 self.write = s.append
+44 11 self.read = s.pop
+46 12 self.close = 3
+f 34 47 9 __init__
+50 15 def write(p, text):
+55 16 return open(p, "w").write(text)
+f 51 67 15 write
+70 19 def put(o, n):
+75 20 setattr(o, n, 1)
+f 71 77 19 put
+80 3 """A file without a name is closed when the call ends, also where the program stores the names of a file's methods."""
+93 4 import os
+94 5 import tempfile
+104 23 with tempfile.TemporaryDirectory() as d:
+115 24 p = os.path.join(d, "t.txt")
+124 25 print(write(p, "one\ntwo\n"), os.path.getsize(p))
+133 26 print(open(p).read(), open(p).readlines())
+165 27 o = Out([4, 5])
+171 28 o.write(6)
+174 29 put(o, "size")
+177 30 print(o.read(), o.size, o.close)
+l 109 186
+f 81 187 1 <module>
+191 3 """A file without a name is closed when the call ends, also where the program stores the names of a file's methods."""
+g 240
+241 3 """A file without a name is closed when the call ends, also where the program stores the names of a file's methods."""

@@ -49,8 +49,9 @@ SNK_SMALL Optional<str> matched(Pair* m, Int x)
 
 Any lambda_closure_0::operator()(Any q)
 {
-    SNK_DEF("<lambda>", 30, Any);  SNK_ROOTS(q);
+    SNK_DEF("<lambda>", 30, Any);
 
+    const py::call_level level_;  SNK_ROOTS(q);
     // L30: q + 1
 
     Any tmp_1 = py::dyn::add(q, py::box(Int(1)));  SNK_DROP(q); SNK_CHECK(30); SNK_GC_WITH(tmp_1);
@@ -59,8 +60,9 @@ Any lambda_closure_0::operator()(Any q)
 
 Any lambda_closure_1::operator()(Any q)
 {
-    SNK_DEF_RECURSIVE("<lambda>", 30, Any);  SNK_ROOTS(q, (fn<Any(Any)>) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 30, Any);
 
+    const py::call_level level_;  SNK_ROOTS(q, (fn<Any(Any)>) tmp_1);
     // L30: q + 1
 
     fn<Any(Any)> tmp_1 = fn<Any(Any)>::anew(lambda_closure_0{});  SNK_KEEP(tmp_1); SNK_GC();
@@ -72,8 +74,9 @@ Any lambda_closure_1::operator()(Any q)
 
 Any lambda_closure_2::operator()(Any _dyn_default_30_7_0)
 {
-    SNK_DEF_RECURSIVE("<lambda>", 30, Any);  SNK_ROOTS(_dyn_default_30_7_0);
+    SNK_DEF_RECURSIVE("<lambda>", 30, Any);
 
+    const py::call_level level_;  SNK_ROOTS(_dyn_default_30_7_0);
     // L30: lambda q=p[7]: q + 1
 
     Any tmp_1 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{_dyn_default_30_7_0}),
@@ -93,6 +96,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_index_apart_places::snk_u_Zudyncls_BodyZd_x =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_index_apart_places::snk_u_Zudyncls_BodyZd_y =

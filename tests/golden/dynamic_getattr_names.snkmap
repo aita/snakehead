@@ -14,19 +14,19 @@ f 32 39 7 f
 54 11 return getattr(o, name)
 f 48 57 9 g
 60 13 def h(o, name): return getattr(o, name)
-f 61 68 13 h
-f 78 87 13 h
-89 15 def k(o, name): return [getattr(o, name) for getattr in (lambda o, n: n,)]
-g 107
-108 15 def k(o, name): return [getattr(o, name) for getattr in (lambda o, n: n,)]
-f 96 119 15 k
-121 8 print(f(O(), "a", lambda o, n: (n, 0)))
-142 0 
-148 5 x = 1
-151 8 print(f(O(), "a", lambda o, n: (n, 0)))
-157 12 print(g(O(), "a"))
-160 14 print(h(O(), "a"), h(O(), "x"))
-166 16 print(k(O(), "a"))
-f 143 168 1 <module>
-172 0 
-g 225
+f 61 69 13 h
+f 79 89 13 h
+91 15 def k(o, name): return [getattr(o, name) for getattr in (lambda o, n: n,)]
+g 110
+111 15 def k(o, name): return [getattr(o, name) for getattr in (lambda o, n: n,)]
+f 98 122 15 k
+124 8 print(f(O(), "a", lambda o, n: (n, 0)))
+145 0 
+152 5 x = 1
+155 8 print(f(O(), "a", lambda o, n: (n, 0)))
+161 12 print(g(O(), "a"))
+164 14 print(h(O(), "a"), h(O(), "x"))
+170 16 print(k(O(), "a"))
+f 146 172 1 <module>
+176 0 
+g 229

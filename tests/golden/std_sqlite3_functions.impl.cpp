@@ -46,6 +46,7 @@ void S::step(tuple_of<Any> _dyn_a)
 {
     SNK_DEF("step", 40, void);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(this, _dyn_a, a);
             SNK_ROOTS(this, a, (Any) aug_item40_42, (Any) boolop);
     py::print("step", a);  SNK_CHECK_GC(40);
@@ -123,6 +124,7 @@ void Joined::step(Any x)
 {
     SNK_DEF("step", 110, void);
 
+    const py::call_level level_;
     // L111: self.parts.append(str(x))
     list<str> snk_u = this->parts;  SNK_ROOTS(x, snk_u);
     str tmp_1 = py::dyn::as_str(py::dyn::str_text(x));
@@ -135,6 +137,7 @@ str Joined::finalize()
 {
     SNK_DEF("finalize", 113, str);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_execute_1{"execute"};
     static constinit const py::dyn::Site site_fetchone_1{"fetchone"};
             SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) inner, (str) tmp_3);
@@ -173,6 +176,7 @@ Any lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 16, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_execute_1{"execute"};
     static constinit const py::dyn::Site site_fetchall_1{"fetchall"};  SNK_ROOTS((Any) tmp_1);
     // L16: con.execute(s, p).fetchall()
@@ -210,6 +214,7 @@ SNK_SMALL Any many(tuple_of<Any> _dyn_a)
 {
     SNK_DEF("many", 19, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(a);
     // L19: return len(a)
     Int tmp_1 = py::dyn::len(a);  SNK_CHECK(19);
@@ -260,8 +265,9 @@ Any lambda_closure_8::operator()()
 // L31: def giver(v):
 Any giver(Any v)
 {
-    SNK_DEF("giver", 31, Any);  SNK_ROOTS(v);
+    SNK_DEF("giver", 31, Any);
 
+    const py::call_level level_;  SNK_ROOTS(v);
     // L32: return lambda: v
     Any tmp_1 = py::dyn::function(fn<Any()>(lambda_closure_8{v}),
             []() -> const py::dyn::FuncInfo* {
@@ -277,6 +283,7 @@ SNK_SMALL Any nested(Any x)
 {
     SNK_DEF("nested", 60, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_execute_1{"execute"};
     static constinit const py::dyn::Site site_fetchone_1{"fetchone"};
             SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2);
@@ -297,6 +304,7 @@ Any lambda_closure_9::operator()()
 {
     SNK_DEF("<lambda>", 71, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_create_function_1{"create_function"};
             SNK_ROOTS((Any) tmp_1);
     // L71: con.create_function("typ", 1, bad)
@@ -329,6 +337,7 @@ Any busy(Any x)
 {
     SNK_DEF("busy", 82, Any);
 
+    const py::call_level level_;
     // L84: kept.append([str(x) * 3 for _ in range(50)])
     list<Any> comp = list<Any>::to_fill();  SNK_ROOTS(x, comp, (Any) tmp_2);
     for (std::int64_t ZuZu84_16 = 0; ZuZu84_16 < 50; ZuZu84_16++) {  SNK_GC();
@@ -369,6 +378,7 @@ Any adds(Any x)
 {
     SNK_DEF("adds", 95, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_execute_1{"execute"};
     static constinit const py::dyn::Site site_execute_2{"execute"};
     static constinit const py::dyn::Site site_execute_3{"execute"};
@@ -402,8 +412,9 @@ Any adds(Any x)
 
 Any lambda_closure_0::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 17, Any);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 17, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L17: type(x).__name__
     str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));
             SNK_DROP(x); SNK_CHECK(17); SNK_GC_WITH(tmp_1);
@@ -412,8 +423,9 @@ Any lambda_closure_0::operator()(Any x)
 
 Any lambda_closure_1::operator()(Any x)
 {
-    SNK_DEF("<lambda>", 36, Any);  SNK_ROOTS(x);
+    SNK_DEF("<lambda>", 36, Any);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L36: x * 2
     Any tmp_1 = py::dyn::mul(x, py::box(Int(2)));  SNK_DROP(x); SNK_CHECK(36); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -423,6 +435,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 37, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_create_function_1{"create_function"};
     static constinit const py::dyn::Site site_create_function_2{"create_function"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
@@ -457,6 +470,7 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 74, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_create_function_1{"create_function"};
             SNK_ROOTS((Any) tmp_1);
     // L74: con.create_function("x", 1, bad)
@@ -478,6 +492,7 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 74, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_create_aggregate_1{"create_aggregate"};
     // L74: con.create_aggregate("x", 1, S)
     Any tmp_1 = py::dyn::is_exactly_plainly<::snk::sqlite3::Connection>(std_sqlite3_functions::con)
@@ -494,6 +509,7 @@ Any lambda_closure_6::operator()(Any x)
 {
     SNK_DEF("<lambda>", 121, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_execute_1{"execute"};
     static constinit const py::dyn::Site site_fetchone_1{"fetchone"};
             SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2);
@@ -521,6 +537,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_execute_1{"execute"};
     static constinit const py::dyn::Site site_executemany_1{"executemany"};
     static constinit const py::dyn::Site site_create_function_1{"create_function"};

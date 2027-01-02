@@ -53,7 +53,8 @@ Any P::twice(Any n)
     }
     static constexpr py::Function fn_{"twice", snk_file_, 9};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this);
+    SNK_ENTER();
+    const py::call_level level_;  SNK_ROOTS(this);
     // L10: return self.x * n
     Any tmp_1 = py::dyn::mul(this->x, n);  SNK_CHECK(10); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -76,8 +77,9 @@ SNK_SMALL Any Q::twice(Any n)
 // L16: def show(o, names):
 void show(Any o, list<str> names)
 {
-    SNK_DEF("show", 16, void);  SNK_ROOTS(o, names, (str) n, (Any) held18);
+    SNK_DEF("show", 16, void);
 
+    const py::call_level level_;  SNK_ROOTS(o, names, (str) n, (Any) held18);
     for (str n : names) {  SNK_KEEP(n); SNK_GC_POLL(17);
         // L18: print(n, getattr(o, n, None))
         Any held18 = py::dyn::run(py::dyn::Op(49), "getattr", {o, py::box(n), Any()});
@@ -91,6 +93,7 @@ SNK_SMALL Any call(Any o, Any n, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("call", 19, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(o, n, _dyn_a, a);
             SNK_ROOTS(o, n, _dyn_a, a, (Any) tmp_1, (Any) tmp_2);
     // L20: return getattr(o, n)(*a)
@@ -108,6 +111,7 @@ Any snk_h_ov200_call(Any o, str n, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("call", 19, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_twice_1{"twice"};
     Any a = py::box(_dyn_a);  SNK_GC_WITH(o, n, _dyn_a, a);
             SNK_ROOTS(o, n, _dyn_a, a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
@@ -125,6 +129,7 @@ Any snk_h_ov250_call(Any o, str n, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("call", 19, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_wide_1{"wide"};
     Any a = py::box(_dyn_a);  SNK_GC_WITH(o, n, _dyn_a, a);
             SNK_ROOTS(o, n, _dyn_a, a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
@@ -159,6 +164,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     dynamic_computed_names::snk_u_Zudyncls_PZd_kind = py::stored_global<Any>(py::dyn::unbound());
     dynamic_computed_names::snk_u_Zudyncls_PZd_kind = py::stored_global<Any>(py::box(str("p")));

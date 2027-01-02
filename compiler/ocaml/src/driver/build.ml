@@ -1556,22 +1556,25 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
   exe
 
 (* snakehead build --pgo FILE -- ARGS: the program is built so that it counts what it does, run with ARGS, and built
-   again with the counts ([build]: the build of a toolchain, giving the executable). The run is in the current
+   again with the counts; [bolt] (--bolt): then the executable counts once more, and is laid out by that ([build]: the build of a toolchain, giving the executable). The run is in the current
    directory, its output on standard error, so that the command's own still is the executable's path. *)
-let with_profile (t : Toolchain.t) ~build_dir ~args build =
+let with_profile (t : Toolchain.t) ~bolt ~build_dir ~args build =
   let absolute p = if Filename.is_relative p then Filename.concat (Sys.getcwd ()) p else p in
   let dir = absolute (Filename.concat build_dir (Toolchain.dir_name { t with pgo = Counting } ^ "-counts")) in
   let tool = Toolchain.profdata t ~dir in
+  let bolt = if bolt then Some (Toolchain.bolt t) else None in
   let files ext = List.filter_map (fun f -> if Filename.check_suffix f ext then Some (Filename.concat dir f) else None) (Array.to_list (Sys.readdir dir)) in
   let exe = build { t with pgo = Counting } in
   List.iter Sys.remove (files ".profraw");
-  Syntax.Diag.notice ("note: --pgo: the training run: " ^ String.concat " " (exe :: args));
   (* (%p, %m: a file for each process and each program, where it starts others) *)
   let env = Array.append [| "LLVM_PROFILE_FILE=" ^ Filename.concat dir "%p-%m.profraw" |]
       (Array.of_list (List.filter (fun v -> not (String.starts_with ~prefix:"LLVM_PROFILE_FILE=" v)) (Array.to_list (Unix.environment ())))) in
-  (match Toolchain.run ~env ~program:true ~stdout:Unix.stderr exe args with
-   | 0 -> ()
-   | n -> failwith (Printf.sprintf "--pgo: the training run ended with exit status %d: nothing is built from its profile" n));
+  let train exe =
+    Syntax.Diag.notice ("note: --pgo: the training run: " ^ String.concat " " (exe :: args));
+    match Toolchain.run ~env ~program:true ~stdout:Unix.stderr exe args with
+    | 0 -> ()
+    | n -> failwith (Printf.sprintf "--pgo: the training run ended with exit status %d: nothing is built from its profile" n) in
+  train exe;
   match files ".profraw" with
   | [] -> failwith "--pgo: the training run left no profile: the program must end by itself, not by os._exit() or a signal"
   | raw ->
@@ -1582,4 +1585,9 @@ let with_profile (t : Toolchain.t) ~build_dir ~args build =
     let profile = Filename.concat dir (Digest.to_hex (Digest.file merged) ^ ".profdata") in
     List.iter Sys.remove (files ".profdata");
     Sys.rename merged profile;
-    build { t with pgo = Profile profile }
+    let exe = build { t with pgo = Profile { counts = profile; relocs = bolt <> None } } in
+    Option.iter (fun b ->
+        (* (what the next build finds is not what was linked) *)
+        unmark exe;
+        Toolchain.lay_out t b ~dir ~train exe) bolt;
+    exe

@@ -46,6 +46,7 @@ SNK_SMALL void Bag::init_(dict<str, Any> _dyn_kw)
 {
     SNK_DEF("__init__", 17, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_update_1{"update"};
     Any kw = py::box(_dyn_kw);  SNK_GC_WITH(this, _dyn_kw, kw);
     // L17: self.__dict__.update(kw)
@@ -60,6 +61,7 @@ str Bag::repr_()
 {
     SNK_DEF("__repr__", 18, str);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_items_1{"items"};
     // L18: return "Bag(" + ", ".join(f"{k}={v!r}" for k, v in self.__dict__.items()) + ")"
@@ -98,6 +100,7 @@ bool Bag::eq_(Any o)
 {
     SNK_DEF_RECURSIVE("__eq__", 19, bool);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
     bool value_1;
     bool quick_1 = false;  SNK_ROOTS(this, o, (Any) object_dict_1);
@@ -140,6 +143,7 @@ SNK_SMALL Any g(dict<str, Any> _dyn_kw)
 {
     SNK_DEF("g", 22, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     Any kw = py::box(_dyn_kw);  SNK_GC_WITH(_dyn_kw, kw);  SNK_ROOTS(_dyn_kw, kw, (Any) tmp_1);
     // L22: return sorted(kw.items())
@@ -154,6 +158,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_z_1{"z"};
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_w_1{"w"};

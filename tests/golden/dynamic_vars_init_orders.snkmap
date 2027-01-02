@@ -287,25 +287,25 @@ file dynamic_vars_init_orders.impl.cpp dynamic_vars_init_orders.py
 34 7 self.y = 0
 f 27 36 4 __init__
 39 11 def __init__(self, k):
-45 12 self.k = k
-47 13 if k == 0:
-48 14 self.y = 0
-49 15 super().__init__(5)
-51 17 super().__init__(6)
-52 18 self.y = 1
-f 40 54 11 __init__
-57 23 def __init__(self, k):
-62 24 self.k = k
-64 25 if k > 1:
-65 26 self.y = 5
-66 27 super().__init__(k)
-68 29 super().__init__(k)
-f 58 70 23 __init__
-73 0 
-83 21 print(list(vars(Twice(0))), list(vars(Twice(1))))
-98 32 print(list(vars(Other(1))), list(vars(Other(2))))
-f 74 113 1 <module>
-117 0 
-g 204
-g 224
-g 243
+46 12 self.k = k
+48 13 if k == 0:
+49 14 self.y = 0
+50 15 super().__init__(5)
+52 17 super().__init__(6)
+53 18 self.y = 1
+f 40 55 11 __init__
+58 23 def __init__(self, k):
+64 24 self.k = k
+66 25 if k > 1:
+67 26 self.y = 5
+68 27 super().__init__(k)
+70 29 super().__init__(k)
+f 59 72 23 __init__
+75 0 
+86 21 print(list(vars(Twice(0))), list(vars(Twice(1))))
+101 32 print(list(vars(Other(1))), list(vars(Other(2))))
+f 76 116 1 <module>
+120 0 
+g 207
+g 227
+g 246

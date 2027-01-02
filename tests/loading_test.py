@@ -271,6 +271,7 @@ LIED: list[tuple[str, str, list[str]]] = [
     ("the functions' end", "MOV 8 0\nMOV 9 0\nCALL 8 2 | {F=lies.second;F=+;F=+90000}\nRET 8", ["a function out of range", "a function out of range"]),
     ("the natives' end", "LOADK 8 K=abc\nLOADI 1 2\nI2F 8 1\nCALLN 8 1 | {N=math.sqrt;N=+;N=+90000}\nRET 0", ["a native out of range", "a native out of range"]),
     ("the classes' end", "NEW 7 {C=lies.Thing;C=+;C=+9000}\nRET 0", ["a class out of range", "a class out of range"]),
+    ("the type of a class made for the module itself", "TOSTR 1 0 | {T=Any;T=lies._snk_own_Thing}\nRET 0", ["the type of a class that a loaded module made for itself"]),
     ("the types' end", "LOADI 1 1\nBOX 2 1 | {T=int;T=+;T=+90000}\nRET 2", ["a type out of range", "a type out of range"]),
     ("the methods' end", "NEW 7 C=lies.Thing\nMOV 8 7\nMOV 9 0\nCALL 8 2 | F=lies.Thing.__init__\nMOV 8 7\nCALLV 8 1 | {1;2;-1}\nRET 0", ["a method out of range", "a method out of range"]),
     ("the registers' end", "MOV {8;16;255} 0\nRET 0", ["a register out of range"] * 2),

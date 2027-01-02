@@ -58,6 +58,7 @@ Any w_closure_0::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("w", 7, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, _dyn_k, a);
     Any k = py::box(_dyn_k);  SNK_GC_WITH(_dyn_a, _dyn_k, a, k);  SNK_ROOTS(a);
     // L8: return f(*a, **k)
@@ -71,6 +72,7 @@ Any deco(Any f)
 {
     SNK_DEF("deco", 6, Any);
 
+    const py::call_level level_;
     fn<Any(tuple_of<Any>, dict<str, Any>)> w = w_closure_0{f};  SNK_ROOTS(f, w);
     // L10: return w
 
@@ -126,6 +128,7 @@ void show(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("show", 43, void);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, _dyn_k, a);
 
     Any k = py::box(_dyn_k);  SNK_GC_WITH(f, _dyn_a, _dyn_k, a, k);  SNK_ROOTS(f, a);
@@ -142,8 +145,9 @@ void show(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 // L80: def bad(m):
 void bad(Any m)
 {
-    SNK_DEF("bad", 80, void);  SNK_ROOTS(m, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("bad", 80, void);
 
+    const py::call_level level_;  SNK_ROOTS(m, (Any) tmp_1, (Any) tmp_2);
     SNK_TRY {
         // L82: print(two(**m))
         Any tmp_1 =
@@ -169,6 +173,7 @@ SNK_SMALL Any grow(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("grow", 92, Any);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, _dyn_k, a);
 
     Any k = py::box(_dyn_k);  SNK_GC_WITH(_dyn_a, _dyn_k, a, k);  SNK_ROOTS(k);
@@ -181,6 +186,7 @@ SNK_SMALL Any clear(Any a, Any b)
 {
     SNK_DEF("clear", 102, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS(a, b);
     py::dyn::callmethod(site_clear_1, dynamic_calls_handed_on::l, {});  SNK_CHECK_GC(103);
     return py::box(std::pair<Any, Any>{a, b});
@@ -191,6 +197,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_m_1{"m"};
     static constinit const py::dyn::Site site_m_2{"m"};
     static constinit const py::dyn::Site site_name_1{"__name__"};

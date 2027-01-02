@@ -41,6 +41,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
             SNK_ROOTS((py::shadow::ErasedWide) held, (Any) v_item_1, (Any) v_1, (str) tmp_1,
                     (Any) v_2, (Any) v_3, (Any) v_4, (Any) v_5, (py::shadow::ErasedWide) held_2,

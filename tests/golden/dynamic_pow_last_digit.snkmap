@@ -391,30 +391,30 @@ f 65 72 22 power_of_two
 80 27 return math.pow(x, 2.0)
 f 76 82 26 by_math
 85 30 def by_name(x, n):
-90 31 return x**n
-f 86 92 30 by_name
-95 3 """x ** 2.0, x ** -1.0, 2.0 ** x and math.pow() are what the C library's pow() gives, to the last digit, and not x * x, 1.0 / x or exp2(x),
-103 6 import math
-105 35 if sys.platform != "win32":
-114 37 square(-1.3e11),
-115 38 square(1.3e11),
-116 39 1.3e11 * 1.3e11,
-117 40 square_by_float(1.3e11),
-118 41 by_math(1.3e11),
-119 42 by_name(1.3e11, 2.0),
-120 36 print(
-123 44 unlike = 0
-124 45 for i in range(1, 4000):
-130 46 x = i * 1e9 + 1e5
-136 47 a = square(x)
-142 48 if a != x * x:
-146 49 unlike += 1
-152 50 if a != by_name(x, 2.0) or a != by_math(x) or a != square_by_float(x):
-173 51 print("another square", x)
-177 52 y = i / 7.0
-185 53 if inverse(y) != by_name(y, -1.0) or power_of_two(y / 9.0) != by_name(2.0, y / 9.0):
-204 54 print("another power", y)
-209 55 if sys.platform != "win32":
-210 56 print(unlike)
-f 96 212 1 <module>
-216 3 """x ** 2.0, x ** -1.0, 2.0 ** x and math.pow() are what the C library's pow() gives, to the last digit, and not x * x, 1.0 / x or exp2(x),
+91 31 return x**n
+f 86 93 30 by_name
+96 3 """x ** 2.0, x ** -1.0, 2.0 ** x and math.pow() are what the C library's pow() gives, to the last digit, and not x * x, 1.0 / x or exp2(x),
+105 6 import math
+107 35 if sys.platform != "win32":
+116 37 square(-1.3e11),
+117 38 square(1.3e11),
+118 39 1.3e11 * 1.3e11,
+119 40 square_by_float(1.3e11),
+120 41 by_math(1.3e11),
+121 42 by_name(1.3e11, 2.0),
+122 36 print(
+125 44 unlike = 0
+126 45 for i in range(1, 4000):
+132 46 x = i * 1e9 + 1e5
+138 47 a = square(x)
+144 48 if a != x * x:
+148 49 unlike += 1
+154 50 if a != by_name(x, 2.0) or a != by_math(x) or a != square_by_float(x):
+175 51 print("another square", x)
+179 52 y = i / 7.0
+187 53 if inverse(y) != by_name(y, -1.0) or power_of_two(y / 9.0) != by_name(2.0, y / 9.0):
+206 54 print("another power", y)
+211 55 if sys.platform != "win32":
+212 56 print(unlike)
+f 97 214 1 <module>
+218 3 """x ** 2.0, x ** -1.0, 2.0 ** x and math.pow() are what the C library's pow() gives, to the last digit, and not x * x, 1.0 / x or exp2(x),

@@ -364,8 +364,9 @@ SNK_SMALL void SnkWriter_::init_(Any qnames, Any short_empty_elements)
 void SnkWriter_::write(Any elem, Any namespaces)
 {
     SNK_LIB_DEF_RECURSIVE(void);
-    SNK_ROOTS(this, elem, namespaces, (Any) tmp_1, (Any) out_, (Any) tmp_4);
 
+    const py::call_level level_;
+            SNK_ROOTS(this, elem, namespaces, (Any) tmp_1, (Any) out_, (Any) tmp_4);
     // L995: if type(elem) is Element:
     //           self.write_plain(elem, namespaces)
     //       else:   # (its class may answer for itself)
@@ -586,6 +587,7 @@ void SnkWriter_::write_plain(Element* elem, Any namespaces)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
+    const py::call_level level_;
     Any tag = py::dyn::unbound();
     Any text = py::dyn::unbound();
     Any attrib = py::dyn::unbound();
@@ -6024,6 +6026,7 @@ Any Comment(Any text)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_text_1{"text"};
     Any element = py::dyn::unbound();  SNK_ROOTS(text, element, (Any) tmp_1);
     // L538: element = Element(Comment)
@@ -6048,6 +6051,7 @@ Any ProcessingInstruction(Any target, Any text)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_text_1{"text"};
     static constinit const py::dyn::Site site_text_2{"text"};
     static constinit const py::dyn::Site site_text_3{"text"};
@@ -6181,6 +6185,7 @@ void _serialize_xml(Any write, Any elem, Any qnames, Any namespaces, Any short_e
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_tag_1{"tag"};
     static constinit const py::dyn::Site site_text_1{"text"};
     static constinit const py::dyn::Site site_items_1{"items"};
@@ -6590,6 +6595,7 @@ void _serialize_html(Any write, Any elem, Any qnames, Any namespaces, dict<str, 
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_tag_1{"tag"};
     static constinit const py::dyn::Site site_text_1{"text"};
     static constinit const py::dyn::Site site_items_1{"items"};
@@ -7444,6 +7450,7 @@ void _indent_children_closure_5::operator()(Any elem, Any level)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_text_1{"text"};
     static constinit const py::dyn::Site site_text_2{"text"};

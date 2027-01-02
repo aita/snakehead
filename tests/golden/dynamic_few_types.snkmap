@@ -18,98 +18,98 @@ file dynamic_few_types.impl.cpp dynamic_few_types.py
 58 22 return q
 f 52 59 18 reuse
 62 30 def show(x):
-66 31 y = x
-69 32 print(y, [y], y == 1)
-72 33 return y
-f 63 73 30 show
-76 30 def show(x):
-80 31 y = x
-81 32 print(y, [y], y == 1)
-82 33 return y
-f 77 83 30 show
-86 30 def show(x):
-90 31 y = x
-92 32 print(y, [y], y == 1)
-95 33 return y
-f 87 96 30 show
-99 36 def conf(name):
-103 37 if name == "size":
-104 38 return 3
-106 39 if name == "ratio":
-107 40 return 0.5
-109 41 if name == "on":
-110 42 return True
-112 43 return "x"
-f 100 113 36 conf
-116 46 def mix():
-122 47 xs = [1, "a", 2.5]
-126 48 xs.append("z")
-130 49 for x in xs:
-132 50 print(x, x * 2)
-137 51 d = {"a": 1, "b": "two", "c": 3.5}
-143 52 for k, v in d.items():
-148 53 print(k, v)
-151 54 d["a"] += 1
-154 55 print(d["a"] + 1, d["b"].upper(), d)
-160 56 return xs
-f 117 161 46 mix
-163 80 print(len(x))
-f 164 170 80 <lambda>
-173 69 def poly(x):
-186 70 print(x, repr(x), str(x), f"{x}", x == 1, x == "a", x != 2, hash(x) == hash(x), bool(x))
-204 71 print(x + x, x * 2)
-210 72 print([x], (x, 1), {x: 1})
-212 73 d = {}
-213 74 d[x] = 2
-215 75 print(d, x in d, type(x), type(x).__name__)
-222 76 xs = [x]
-223 77 xs.append(3)
-224 78 print(xs)
-225 79 try:
-227 80 print(len(x))
-l 226 230
-232 82 print(e)
-l 231 234
-235 83 try:
-237 84 print(x.upper())
-l 236 246
-248 86 print(e)
-l 247 250
-251 87 try:
-253 88 print(x < 3)
-l 252 256
-258 90 print(e)
-l 257 260
-261 91 try:
-265 92 for c in x:
-269 93 print(c)
-l 262 272
-274 95 print(e)
-l 273 276
-277 96 try:
-279 97 print(x[0], x[0:1])
-l 278 284
-286 99 print(e)
-l 285 288
-290 100 print(str(x) + "z")
-294 101 if x:
-297 102 print("true")
-299 103 y = x
-300 104 y = 5
-301 105 print(y, x is None)
-306 106 print("%s %r" % (x, x), max([1, 2]), sorted([str(x)]))
-f 174 314 69 poly
-317 59 print(f(1), f(0))
-326 60 r = f(2)
-328 61 print(r + 1)
-332 62 print(use(1), use("abc"))
-335 63 print(reuse())
-338 64 print(show(1), show("ab"), show(None))
-343 65 print(conf("size") * 2, conf("ratio") + 1, conf("on"), conf("q") + "y", conf("on") + 1)
-359 66 print(len(mix()))
-363 110 poly(f(3))
-364 111 poly(f(-1))
-365 112 g = [1, "a", 2.5, None]
-371 113 print(g)
-f 318 372 1 <module>
-376 59 print(f(1), f(0))
+67 31 y = x
+70 32 print(y, [y], y == 1)
+73 33 return y
+f 63 74 30 show
+77 30 def show(x):
+81 31 y = x
+82 32 print(y, [y], y == 1)
+83 33 return y
+f 78 84 30 show
+87 30 def show(x):
+92 31 y = x
+94 32 print(y, [y], y == 1)
+97 33 return y
+f 88 98 30 show
+101 36 def conf(name):
+105 37 if name == "size":
+106 38 return 3
+108 39 if name == "ratio":
+109 40 return 0.5
+111 41 if name == "on":
+112 42 return True
+114 43 return "x"
+f 102 115 36 conf
+118 46 def mix():
+125 47 xs = [1, "a", 2.5]
+129 48 xs.append("z")
+133 49 for x in xs:
+135 50 print(x, x * 2)
+140 51 d = {"a": 1, "b": "two", "c": 3.5}
+146 52 for k, v in d.items():
+151 53 print(k, v)
+154 54 d["a"] += 1
+157 55 print(d["a"] + 1, d["b"].upper(), d)
+163 56 return xs
+f 119 164 46 mix
+166 80 print(len(x))
+f 167 174 80 <lambda>
+177 69 def poly(x):
+191 70 print(x, repr(x), str(x), f"{x}", x == 1, x == "a", x != 2, hash(x) == hash(x), bool(x))
+209 71 print(x + x, x * 2)
+215 72 print([x], (x, 1), {x: 1})
+217 73 d = {}
+218 74 d[x] = 2
+220 75 print(d, x in d, type(x), type(x).__name__)
+227 76 xs = [x]
+228 77 xs.append(3)
+229 78 print(xs)
+230 79 try:
+232 80 print(len(x))
+l 231 235
+237 82 print(e)
+l 236 239
+240 83 try:
+242 84 print(x.upper())
+l 241 251
+253 86 print(e)
+l 252 255
+256 87 try:
+258 88 print(x < 3)
+l 257 261
+263 90 print(e)
+l 262 265
+266 91 try:
+270 92 for c in x:
+274 93 print(c)
+l 267 277
+279 95 print(e)
+l 278 281
+282 96 try:
+284 97 print(x[0], x[0:1])
+l 283 289
+291 99 print(e)
+l 290 293
+295 100 print(str(x) + "z")
+299 101 if x:
+302 102 print("true")
+304 103 y = x
+305 104 y = 5
+306 105 print(y, x is None)
+311 106 print("%s %r" % (x, x), max([1, 2]), sorted([str(x)]))
+f 178 319 69 poly
+322 59 print(f(1), f(0))
+333 60 r = f(2)
+335 61 print(r + 1)
+339 62 print(use(1), use("abc"))
+342 63 print(reuse())
+345 64 print(show(1), show("ab"), show(None))
+350 65 print(conf("size") * 2, conf("ratio") + 1, conf("on"), conf("q") + "y", conf("on") + 1)
+366 66 print(len(mix()))
+370 110 poly(f(3))
+371 111 poly(f(-1))
+372 112 g = [1, "a", 2.5, None]
+378 113 print(g)
+f 323 379 1 <module>
+383 59 print(f(1), f(0))

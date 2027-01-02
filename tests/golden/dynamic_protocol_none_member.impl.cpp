@@ -37,6 +37,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_go_1{"go"};
     static constinit const py::dyn::Site site_go_2{"go"};
     static constinit const py::dyn::Site site_go_3{"go"};

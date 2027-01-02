@@ -65,6 +65,7 @@ template <> inline bytes join<std::pair<Int, Int>>(list<std::pair<Int, Int>> poi
 {
     SNK_DEF("join", 66, bytes);
 
+    const py::call_level level_;
     // L67: return b"".join(struct.pack("<hh", *p) for p in points) + b"".join(
     //          [struct.pack("<HH", *l) for l in lines]
     //      )
@@ -105,6 +106,7 @@ template <> inline bytes join<std::tuple<Int, Int, Int>>(list<std::tuple<Int, In
 {
     SNK_DEF("join", 66, bytes);
 
+    const py::call_level level_;
     // L67: return b"".join(struct.pack("<hh", *p) for p in points) + b"".join(
     //          [struct.pack("<HH", *l) for l in lines]
     //      )

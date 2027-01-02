@@ -27,8 +27,9 @@ constexpr const char* snk_file_ = "dynamic_exception_args.py";
 // L6: def f(x):
 Int f(std::variant<Int, str> x)
 {
-    SNK_DEF("f", 6, Int);  SNK_ROOTS(x);
+    SNK_DEF("f", 6, Int);
 
+    const py::call_level level_;  SNK_ROOTS(x);
     // L7: if x:
     //         raise ValueError("a", x)
     bool tmp_1 = py::dyn::truth(std::visit([](const auto& v) { return py::box(v); }, x));
@@ -109,6 +110,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_args_1{"args"};
     static constinit const py::dyn::Site site_args_2{"args"};
     static constinit const py::dyn::Site site_args_3{"args"};

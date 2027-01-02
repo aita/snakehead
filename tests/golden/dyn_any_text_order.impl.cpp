@@ -51,6 +51,7 @@ void show(Any x, A* y)
 {
     SNK_DEF("show", 18, void);
 
+    const py::call_level level_;
     // L19: print(x, g, y)
     Any held19 = py::box(dyn_any_text_order::g);  SNK_GC_WITH(x, y, held19);
     Any held19_2 = py::box(y);  SNK_GC_WITH(x, y, held19, held19_2);
@@ -88,6 +89,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_append_1{"append"};
     dyn_any_text_order::g = py::stored_global<A*>(nullptr);
     dyn_any_text_order::seen = py::stored_global<list<std::variant<A*, str, std::monostate>>>(

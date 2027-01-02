@@ -30,6 +30,7 @@ void show(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("show", 7, void);
 
+    const py::call_level level_;
     Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, a);
             SNK_ROOTS(f, _dyn_a, a, (Any) held9, (Any) tmp_1, (Any) held9_2);
     SNK_TRY {
@@ -50,6 +51,7 @@ void main()
 {
     SNK_DEF("main", 14, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (std::tuple<Any, Any, Any>) held,
                     (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,

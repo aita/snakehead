@@ -39,45 +39,45 @@ file dynamic_same_items.impl.cpp dynamic_same_items.py
 31 8 self.children: list[Node | None] = [None for _ in range(size)]
 f 28 33 7 __init__
 36 6 class Node:
-f 37 62 6 __repr__
-66 11 def typed(n: int) -> tuple[list[int], list[float], list[bool], list[int | None], list[Node | None]]:
-75 12 return ([7 for _ in range(n)], [0.5 for _ in range(n)], [True for _ in range(0, n)], [None for _ in range(n)], [None for _ in range(n)])
-f 67 82 11 typed
-85 15 def loose(n):
-93 16 return [None for _ in range(n)], [2**70 for _ in range(n)], ["ab" for _ in range(n)], [-1 for _ in range(n)]
-f 86 172 15 loose
-175 19 def others(n: int) -> list[list[int]]:
-179 20 rows = [[0 for _ in range(n)] for _ in range(2)]   # two lists, not one twice
-190 21 rows[0][1] = 5
-195 22 return rows + [[3 for _ in range(1, n)], [3 for _ in range(0, n, 2)], [3 for i in range(n) if i != 1]]
-f 176 281 19 others
-284 6 class Node:
-307 25 print(typed(3))
-311 26 print(typed(0), typed(-4))
-317 27 print(loose(3))
-320 28 print(loose(-1))
-323 29 print(others(4))
-327 31 root = Node(3)
-330 32 root.children[1] = Node(2)
-333 33 print(len(root.children), [c is None for c in root.children])
-342 34 root.children.append(None)
-343 35 print(len(root.children))
-345 37 a = [0 for _ in range(100)]
-348 38 b = [0 for _ in range(100)]
-350 39 a[99] = 1
-351 40 a.append(2)
-352 41 print(sum(a), len(a), sum(b), len(b))
-355 42 print(len([None for _ in range(5)]), sum([4 for _ in range(6)]))
-365 44 for bad in ("3", None, 2.0):
-374 45 try:
-376 46 loose(bad)
-l 375 378
-379 48 print("TypeError:", e)
-l 379 380
-384 49 print(loose(True)[0])
-f 285 388 1 <module>
-392 6 class Node:
-g 442
-443 6 class Node:
-g 446
-447 6 class Node:
+f 37 63 6 __repr__
+67 11 def typed(n: int) -> tuple[list[int], list[float], list[bool], list[int | None], list[Node | None]]:
+76 12 return ([7 for _ in range(n)], [0.5 for _ in range(n)], [True for _ in range(0, n)], [None for _ in range(n)], [None for _ in range(n)])
+f 68 83 11 typed
+86 15 def loose(n):
+96 16 return [None for _ in range(n)], [2**70 for _ in range(n)], ["ab" for _ in range(n)], [-1 for _ in range(n)]
+f 87 175 15 loose
+178 19 def others(n: int) -> list[list[int]]:
+183 20 rows = [[0 for _ in range(n)] for _ in range(2)]   # two lists, not one twice
+194 21 rows[0][1] = 5
+199 22 return rows + [[3 for _ in range(1, n)], [3 for _ in range(0, n, 2)], [3 for i in range(n) if i != 1]]
+f 179 285 19 others
+288 6 class Node:
+313 25 print(typed(3))
+317 26 print(typed(0), typed(-4))
+323 27 print(loose(3))
+326 28 print(loose(-1))
+329 29 print(others(4))
+333 31 root = Node(3)
+336 32 root.children[1] = Node(2)
+339 33 print(len(root.children), [c is None for c in root.children])
+348 34 root.children.append(None)
+349 35 print(len(root.children))
+351 37 a = [0 for _ in range(100)]
+354 38 b = [0 for _ in range(100)]
+356 39 a[99] = 1
+357 40 a.append(2)
+358 41 print(sum(a), len(a), sum(b), len(b))
+361 42 print(len([None for _ in range(5)]), sum([4 for _ in range(6)]))
+371 44 for bad in ("3", None, 2.0):
+380 45 try:
+382 46 loose(bad)
+l 381 384
+385 48 print("TypeError:", e)
+l 385 386
+390 49 print(loose(True)[0])
+f 289 394 1 <module>
+398 6 class Node:
+g 448
+449 6 class Node:
+g 452
+453 6 class Node:

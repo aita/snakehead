@@ -60,67 +60,67 @@ file dynamic_reached_end.impl.cpp dynamic_reached_end.py
 48 32 while at is not None:
 f 38 49 30 find
 52 25 class Node:
-f 53 86 25 __repr__
-89 39 def __init__(self, text):
-91 40 self.text = text
-95 42 def number(self):
-101 43 try:
-103 44 return int(self.text)
-l 102 106
-108 46 print("no number", self.text)
-l 107 109
-110 43 try:
-f 96 113 42 number
-116 48 def __bool__(self):
-118 49 return self.text != ""
-122 6 def name(n):
-126 7 if n > 0:
-128 8 return "a" * n
-131 7 if n > 0:
-f 123 132 6 name
-135 17 def early(n):
-139 18 if n == 0:
-140 19 return
-142 20 if n == 1:
-143 21 return "one"
-145 22 print("other", n)
-f 136 147 17 early
-150 52 def always(n):
-154 53 while 1:
-155 54 n += 1
-156 55 if n > 5:
-157 56 return n
-f 151 161 52 always
-164 3 """A function that gives a value on some paths and reaches its end on another gives None there."""
-192 59 print(name(2), name(0), name(1) is None)
-198 60 print(first([3, 4, 5], 4), first([3, 4, 5], 9))
-205 61 i = first(["a", "b"], "b")
-211 62 if i is not None:
-214 63 print(i + 1)
-218 64 print(early(0), early(1), early(2))
-223 65 n = Node(1, Node(2, None))
-227 66 m = n.find(2)
-230 67 if m:
-232 68 print(m.key, m.next)
-237 69 print(n.find(3))
-241 70 print(Reader("12").number(), Reader("x").number())
-248 71 print(always(2) + 1)
-250 72 try:
-252 73 print(first([1], 2) + 1)
-l 251 258
-260 75 print(e)
-l 259 262
-f 165 263 1 <module>
-267 3 """A function that gives a value on some paths and reaches its end on another gives None there."""
-g 323
-324 3 """A function that gives a value on some paths and reaches its end on another gives None there."""
-g 328
-329 3 """A function that gives a value on some paths and reaches its end on another gives None there."""
-g 332
-333 3 """A function that gives a value on some paths and reaches its end on another gives None there."""
-g 352
-353 3 """A function that gives a value on some paths and reaches its end on another gives None there."""
-g 356
-357 3 """A function that gives a value on some paths and reaches its end on another gives None there."""
-g 359
-360 3 """A function that gives a value on some paths and reaches its end on another gives None there."""
+f 53 87 25 __repr__
+90 39 def __init__(self, text):
+92 40 self.text = text
+96 42 def number(self):
+102 43 try:
+104 44 return int(self.text)
+l 103 107
+109 46 print("no number", self.text)
+l 108 110
+111 43 try:
+f 97 114 42 number
+117 48 def __bool__(self):
+119 49 return self.text != ""
+123 6 def name(n):
+127 7 if n > 0:
+129 8 return "a" * n
+132 7 if n > 0:
+f 124 133 6 name
+136 17 def early(n):
+140 18 if n == 0:
+141 19 return
+143 20 if n == 1:
+144 21 return "one"
+146 22 print("other", n)
+f 137 148 17 early
+151 52 def always(n):
+155 53 while 1:
+156 54 n += 1
+157 55 if n > 5:
+158 56 return n
+f 152 162 52 always
+165 3 """A function that gives a value on some paths and reaches its end on another gives None there."""
+194 59 print(name(2), name(0), name(1) is None)
+200 60 print(first([3, 4, 5], 4), first([3, 4, 5], 9))
+207 61 i = first(["a", "b"], "b")
+213 62 if i is not None:
+216 63 print(i + 1)
+220 64 print(early(0), early(1), early(2))
+225 65 n = Node(1, Node(2, None))
+229 66 m = n.find(2)
+232 67 if m:
+234 68 print(m.key, m.next)
+239 69 print(n.find(3))
+243 70 print(Reader("12").number(), Reader("x").number())
+250 71 print(always(2) + 1)
+252 72 try:
+254 73 print(first([1], 2) + 1)
+l 253 260
+262 75 print(e)
+l 261 264
+f 166 265 1 <module>
+269 3 """A function that gives a value on some paths and reaches its end on another gives None there."""
+g 325
+326 3 """A function that gives a value on some paths and reaches its end on another gives None there."""
+g 330
+331 3 """A function that gives a value on some paths and reaches its end on another gives None there."""
+g 334
+335 3 """A function that gives a value on some paths and reaches its end on another gives None there."""
+g 354
+355 3 """A function that gives a value on some paths and reaches its end on another gives None there."""
+g 358
+359 3 """A function that gives a value on some paths and reaches its end on another gives None there."""
+g 361
+362 3 """A function that gives a value on some paths and reaches its end on another gives None there."""

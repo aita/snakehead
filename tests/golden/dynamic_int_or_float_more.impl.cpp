@@ -38,6 +38,7 @@ Any Node::total()
 {
     SNK_DEF("total", 13, Any);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_value_1{"value"};
     static constinit const py::dyn::Site site_value_2{"value"};
     static constinit const py::dyn::Site site_next_1{"next"};
@@ -189,6 +190,7 @@ Any with_none(Any x)
 {
     SNK_DEF("with_none", 35, Any);
 
+    const py::call_level level_;
     Any result = {};  SNK_ROOTS(x, result);
     SNK_TRY {
         // L37: return x + 1
@@ -239,6 +241,7 @@ Any spread(Any x)
 {
     SNK_DEF("spread", 42, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;
     Any a = py::dyn::unbound();
@@ -269,6 +272,7 @@ Any snk_h_ov200_spread(Int x)
 {
     SNK_DEF("spread", 42, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(x, result, (Int) unpacked44_20000008);
     SNK_TRY {
@@ -297,6 +301,7 @@ Any snk_h_ov250_spread(double x)
 {
     SNK_DEF("spread", 42, Any);
 
+    const py::call_level level_;
     Any result = {};
     bool returning = false;  SNK_ROOTS(result);
     SNK_TRY {
@@ -388,6 +393,7 @@ void work(list<Any> out_, Int i)
 {
     SNK_DEF("work", 75, void);
 
+    const py::call_level level_;
     py::stack<Node> node_obj;
             SNK_ROOTS(out_, i, (py::stack<Node>) node_obj, (list<Any>) kept, (str) tmp_3);
     // L76: kept = [2 ** (70 + i), i + 0.5, i]
@@ -417,26 +423,29 @@ void work(list<Any> out_, Int i)
 void main()
 {
     SNK_DEF("main", 84, void);
-    SNK_ROOTS((Any) held85, (Any) held85_2, (Any) held85_3, (list<Any>) comp,
-            (py::shadow::ErasedWide) held, (Any) x, (Any) tmp_1,
-            (std::variant<double, Int, std::monostate>) tmp_2,
-            (std::variant<double, Int, std::monostate>) half_1,
-            (std::variant<double, Int, std::monostate>) ov200_first_over_1,
-            (std::variant<double, Int, std::monostate>) ov200_first_over_2,
-            (Optional<Int>) ov250_first_over_1, (std::variant<Int, str>) held88,
-            (std::variant<double, str>) held88_2, (Any) held88_3, (Any) held89, (Any) held89_2,
-            (Any) held89_3, (std::pair<str, Int>) snk_u, (std::pair<str, double>) ov250_kind_1,
-            (Any) kind_1, (py::shadow::ErasedWide) held_2, (fn<std::variant<double, Int>()>) c,
-            (std::variant<double, Int>) result_1, (std::variant<double, Int>) result_2,
-            (list<std::variant<double, Int>>) comp_2, (std::variant<double, Int>) elt,
-            (dynamic_int_or_float_more::steps*) steps_1, (list<std::variant<double, Int>>) comp_3,
-            (std::variant<double, Int>) elt_2, (dynamic_int_or_float_more::steps*) steps_2,
-            (std::pair<Int, double>) t, (dict<str, std::variant<double, Int>>) d,
-            (std::variant<double, Int>) item_1, (std::variant<double, Int>) item_2,
-            (std::variant<double, Int>) held98_2, (Any) tmp_4, (Any) held98_3, (list<Any>) out_,
-            (list<::snk::threading::Thread*>) comp_4, (fn<void()>) _call2_1,
-            (list<::snk::threading::Thread*>) threads);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) held85, (Any) held85_2, (Any) held85_3, (list<Any>) comp,
+                    (py::shadow::ErasedWide) held, (Any) x, (Any) tmp_1,
+                    (std::variant<double, Int, std::monostate>) tmp_2,
+                    (std::variant<double, Int, std::monostate>) half_1,
+                    (std::variant<double, Int, std::monostate>) ov200_first_over_1,
+                    (std::variant<double, Int, std::monostate>) ov200_first_over_2,
+                    (Optional<Int>) ov250_first_over_1, (std::variant<Int, str>) held88,
+                    (std::variant<double, str>) held88_2, (Any) held88_3, (Any) held89,
+                    (Any) held89_2, (Any) held89_3, (std::pair<str, Int>) snk_u,
+                    (std::pair<str, double>) ov250_kind_1, (Any) kind_1,
+                    (py::shadow::ErasedWide) held_2, (fn<std::variant<double, Int>()>) c,
+                    (std::variant<double, Int>) result_1, (std::variant<double, Int>) result_2,
+                    (list<std::variant<double, Int>>) comp_2, (std::variant<double, Int>) elt,
+                    (dynamic_int_or_float_more::steps*) steps_1,
+                    (list<std::variant<double, Int>>) comp_3, (std::variant<double, Int>) elt_2,
+                    (dynamic_int_or_float_more::steps*) steps_2, (std::pair<Int, double>) t,
+                    (dict<str, std::variant<double, Int>>) d, (std::variant<double, Int>) item_1,
+                    (std::variant<double, Int>) item_2, (std::variant<double, Int>) held98_2,
+                    (Any) tmp_4, (Any) held98_3, (list<Any>) out_,
+                    (list<::snk::threading::Thread*>) comp_4, (fn<void()>) _call2_1,
+                    (list<::snk::threading::Thread*>) threads);
     // L85: print(Node(1, Node(2.5, Node(None, Node(2**70)))).total(), Node(None).total(), Node(1,
     //         Node(2)).total())
     Any held85 = py::init(py::make<Node>(), py::box(Int(1)),

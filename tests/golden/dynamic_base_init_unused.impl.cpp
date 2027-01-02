@@ -74,8 +74,10 @@ SNK_SMALL Int Grid::at(Int x, Int y)
 Any Grid::snk_u_ZuZugetitem_Zu(Any xy)
 {
     SNK_DEF("__getitem__", 18, Any);
-    SNK_ROOTS(this, xy, (py::shadow::ErasedWide) held, (py::array<double>) tmp_1, (Int) tmp_2);
 
+    const py::call_level level_;
+            SNK_ROOTS(this, xy, (py::shadow::ErasedWide) held, (py::array<double>) tmp_1,
+                    (Int) tmp_2);
     auto held = py::dyn::as_pair(py::dyn::unpacked(xy, 2));  SNK_KEEP(held); SNK_DROP(xy); SNK_GC();
     auto& [x, y] = held;  SNK_CHECK(19);
     // L20: return self.data[self.at(x, y)]
@@ -223,6 +225,7 @@ SNK_SMALL Any Rows::snk_u_ZuZugetitem_Zu(Any y)
 {
     SNK_DEF("__getitem__", 42, Any);
 
+    const py::call_level level_;
     // L43: return self.data[y]
     list<py::array<double>> tmp_1 = this->snk_h_own0_data;
     Int value_1;
@@ -313,6 +316,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<Rows> rows_obj;
     py::stack<Rows> rows_obj_1;
     py::stack<Shape> shape_obj;

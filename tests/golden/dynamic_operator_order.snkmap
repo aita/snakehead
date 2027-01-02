@@ -9,65 +9,65 @@ file dynamic_operator_order.cppm dynamic_operator_order.py
 128 58 tried(names + " -", lambda: a - b)
 file dynamic_operator_order.impl.cpp dynamic_operator_order.py
 26 6 def __add__(self, other):
-31 7 print("A.add", end=" ")
-33 8 return NotImplemented
-f 27 36 6 __add__
-39 10 def __radd__(self, other):
-43 11 print("A.radd", end=" ")
-44 12 return "A.radd"
-f 40 45 10 __radd__
-48 14 def __sub__(self, other):
-50 15 return "A.sub"
-54 23 def __radd__(self, other):
-58 24 print("Own.radd", end=" ")
-59 25 return "Own.radd"
-f 55 60 23 __radd__
-63 27 def __rsub__(self, other):
-65 28 return "Own.rsub"
-69 32 def __radd__(self, other):
-73 33 print("Shy.radd", end=" ")
-75 34 return NotImplemented
-f 70 78 32 __radd__
-81 36 def __rsub__(self, other):
-86 37 return NotImplemented
-f 82 89 36 __rsub__
-92 41 def __radd__(self, other):
-96 42 return "Other.radd"
-f 93 97 41 __radd__
-100 45 def tried(what, f):
-104 46 try:
-106 47 print(what, f())
-l 105 109
-110 49 print(what, "TypeError", e)
-l 110 111
-f 101 112 45 tried
-114 57 tried(names + " +", lambda: a + b)
-f 115 123 57 <lambda>
-125 58 tried(names + " -", lambda: a - b)
-f 126 134 58 <lambda>
-137 52 def main():
-144 53 vs = [A(), Same(), Own(), Shy(), Other(), 3]
-158 54 for a in vs:
-160 55 for b in vs:
-163 56 names = type(a).__name__ + " " + type(b).__name__
-169 57 tried(names + " +", lambda: a + b)
-172 58 tried(names + " -", lambda: a - b)
-f 138 177 52 main
-180 61 main()
-f 181 185 1 <module>
-g 277
-278 61 main()
-g 280
-281 61 main()
+32 7 print("A.add", end=" ")
+34 8 return NotImplemented
+f 27 37 6 __add__
+40 10 def __radd__(self, other):
+44 11 print("A.radd", end=" ")
+45 12 return "A.radd"
+f 41 46 10 __radd__
+49 14 def __sub__(self, other):
+51 15 return "A.sub"
+55 23 def __radd__(self, other):
+59 24 print("Own.radd", end=" ")
+60 25 return "Own.radd"
+f 56 61 23 __radd__
+64 27 def __rsub__(self, other):
+66 28 return "Own.rsub"
+70 32 def __radd__(self, other):
+75 33 print("Shy.radd", end=" ")
+77 34 return NotImplemented
+f 71 80 32 __radd__
+83 36 def __rsub__(self, other):
+89 37 return NotImplemented
+f 84 92 36 __rsub__
+95 41 def __radd__(self, other):
+99 42 return "Other.radd"
+f 96 100 41 __radd__
+103 45 def tried(what, f):
+107 46 try:
+109 47 print(what, f())
+l 108 112
+113 49 print(what, "TypeError", e)
+l 113 114
+f 104 115 45 tried
+117 57 tried(names + " +", lambda: a + b)
+f 118 127 57 <lambda>
+129 58 tried(names + " -", lambda: a - b)
+f 130 139 58 <lambda>
+142 52 def main():
+150 53 vs = [A(), Same(), Own(), Shy(), Other(), 3]
+164 54 for a in vs:
+166 55 for b in vs:
+169 56 names = type(a).__name__ + " " + type(b).__name__
+175 57 tried(names + " +", lambda: a + b)
+178 58 tried(names + " -", lambda: a - b)
+f 143 183 52 main
+186 61 main()
+f 187 191 1 <module>
 g 283
 284 61 main()
-g 304
-305 61 main()
-g 307
-308 61 main()
-g 321
-322 61 main()
-g 324
-325 61 main()
-g 337
-338 61 main()
+g 286
+287 61 main()
+g 289
+290 61 main()
+g 310
+311 61 main()
+g 313
+314 61 main()
+g 327
+328 61 main()
+g 330
+331 61 main()
+g 343
+344 61 main()

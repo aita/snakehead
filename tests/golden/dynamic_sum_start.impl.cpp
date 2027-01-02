@@ -26,6 +26,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     dynamic_sum_start::xs = py::stored_global<list<double>>(list<double>::filled(10, 0.1));
             SNK_GC();
             SNK_ROOTS((Any) held10, (Any) held10_2, (Any) held10_3, (Any) held10_4, (Any) held10_5,

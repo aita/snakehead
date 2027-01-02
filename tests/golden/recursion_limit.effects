@@ -1,3 +1,7 @@
-down: noraise; may allocate: line 8 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
-lowered: may raise ValueError, OverflowError; may allocate: line 13 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
-main: may raise ValueError, OverflowError; may allocate: line 23 allocates a list
+down: noraise; may allocate: line 9 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+lowered: may raise ValueError, OverflowError; may allocate: line 14 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+endless: noraise; may allocate: line 28 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+deepest: noraise; may allocate: line 34 calls endless, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 28)
+main: may raise ValueError, OverflowError; may allocate: line 42 allocates a list
+$init: noraise; noalloc
+$start: may raise ValueError, OverflowError; may allocate: line 60 calls main, which allocates a list (line 42)

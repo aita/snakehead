@@ -94,8 +94,9 @@ std::variant<double, str> raises(Int x)
 
 Any lambda_closure_0::operator()(Any q)
 {
-    SNK_DEF("<lambda>", 57, Any);  SNK_ROOTS(q);
+    SNK_DEF("<lambda>", 57, Any);
 
+    const py::call_level level_;  SNK_ROOTS(q);
     // L57:
 
     Any tmp_1 = py::dyn::add(q, py::box(dynamic_const_eval::offset));
@@ -108,6 +109,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    const py::call_level level_;
     py::stack<Box> box_obj;
     dynamic_const_eval::total = py::stored_global<Any>(py::dyn::unbound());
     dynamic_const_eval::i = py::stored_global<Any>(py::dyn::unbound());

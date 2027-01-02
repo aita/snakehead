@@ -29,12 +29,14 @@ constexpr const char* snk_file_ = "std_sqlite3_many.py";
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((::snk::sqlite3::Connection*) connect_1, (list<std::pair<Int, str>>) comp,
-            (list<std::pair<Int, str>>) comp_2, (Any) tmp_1,
-            (list<std::pair<Int, Optional<str>>>) comp_3, (Any) tmp_2,
-            (::snk::sqlite3::Cursor*) execute_1,
-            (::snk::sqlite3::Cursor_ZuZuiter_Zu*) Cursor_iter_1, (Any) row_1, (Any) row_2,
-            (tuple_of<Any>) unpacked14_8, (Int) tmp_3);
+
+    const py::call_level level_;
+            SNK_ROOTS((::snk::sqlite3::Connection*) connect_1, (list<std::pair<Int, str>>) comp,
+                    (list<std::pair<Int, str>>) comp_2, (Any) tmp_1,
+                    (list<std::pair<Int, Optional<str>>>) comp_3, (Any) tmp_2,
+                    (::snk::sqlite3::Cursor*) execute_1,
+                    (::snk::sqlite3::Cursor_ZuZuiter_Zu*) Cursor_iter_1, (Any) row_1, (Any) row_2,
+                    (tuple_of<Any>) unpacked14_8, (Int) tmp_3);
 
     ::snk::sqlite3::snk_h_init();  SNK_CHECK(3);
 

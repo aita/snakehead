@@ -59,6 +59,7 @@ SNK_SMALL Any Money::snk_u_ZuZutruediv_Zu(Any o, tuple_of<Any> _dyn_rest, dict<s
 {
     SNK_DEF("__truediv__", 20, Any);
 
+    const py::call_level level_;
     py::Unrooted unrooted_;
 
     Any rest = py::box(_dyn_rest);  SNK_GC_WITH(this, o, _dyn_rest, _dyn_named, rest);
@@ -326,6 +327,7 @@ void main()
 {
     SNK_DEF("main", 40, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_add_1{"__add__"};
     static constinit const py::dyn::Site site_add_2{"__add__"};
     static constinit const py::dyn::Site site_sub_1{"__sub__"};

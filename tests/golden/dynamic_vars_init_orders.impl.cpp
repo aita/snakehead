@@ -40,6 +40,7 @@ void Twice::init_(Int k)
 {
     SNK_DEF("__init__", 11, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_y_1{"y"};
     static constinit const py::dyn::Site site_y_2{"y"};
     py::stamp_field(this->k, this->fields_order_, 3) = py::stored<Any>(this, py::box(k));
@@ -58,6 +59,7 @@ SNK_SMALL void Other::init_(Int k)
 {
     SNK_DEF("__init__", 23, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_y_1{"y"};
     py::stamp_field(this->k, this->fields_order_, 3) = py::stored<Any>(this, py::box(k));
             SNK_GC_WITH(this, k);
@@ -73,10 +75,11 @@ SNK_SMALL void Other::init_(Int k)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Twice*) twice_1, (Any) object_dict_1, (Any) held21, (Twice*) twice_2,
-            (Any) object_dict_2, (Any) held21_2, (Other*) other_1, (Any) object_dict_3,
-            (Any) held32, (Other*) other_2, (Any) object_dict_4, (Any) held32_2);
 
+    const py::call_level level_;
+            SNK_ROOTS((Twice*) twice_1, (Any) object_dict_1, (Any) held21, (Twice*) twice_2,
+                    (Any) object_dict_2, (Any) held21_2, (Other*) other_1, (Any) object_dict_3,
+                    (Any) held32, (Other*) other_2, (Any) object_dict_4, (Any) held32_2);
     ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
 
     // L21: print(list(vars(Twice(0))), list(vars(Twice(1))))

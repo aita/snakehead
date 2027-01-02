@@ -66,6 +66,7 @@ list<Any> names(Some* p)
 {
     SNK_DEF("names", 23, list<Any>);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_items_1{"items"};
     list<Any> out_ = list<Any>::to_fill();
     Any item25_8;
@@ -90,6 +91,7 @@ void main()
 {
     SNK_DEF("main", 30, void);
 
+    const py::call_level level_;
     static constinit const py::dyn::Site site_y_1{"y"};
     Some* b = py::init(py::make<Some>(), true, 3);  SNK_CHECK(31);
     Some* e = py::init(py::make<Some>(), false, 0);  SNK_CHECK(32);

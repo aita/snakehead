@@ -25,9 +25,10 @@ constexpr const char* snk_file_ = "std_difflib_bytes.py";
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (::snk::difflib::diff_bytes*) diff_bytes_1,
-            (::snk::difflib::diff_bytes*) diff_bytes_2);
 
+    const py::call_level level_;
+            SNK_ROOTS((Any) tmp_1, (::snk::difflib::diff_bytes*) diff_bytes_1,
+                    (::snk::difflib::diff_bytes*) diff_bytes_2);
     ::snk::difflib::snk_h_init();  SNK_CHECK(3);
     std_difflib_bytes::A = py::stored_global<Any>(py::dyn::unbound());
     std_difflib_bytes::B = py::stored_global<Any>(py::dyn::unbound());

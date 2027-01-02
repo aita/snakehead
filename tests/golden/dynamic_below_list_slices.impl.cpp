@@ -107,22 +107,24 @@ Any lambda_closure_3::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Stack*) stack_1, (::snk::_dyn_slice::slice*) slice_1, (Any) tmp_1, (Any) held23,
-            (::snk::_dyn_slice::slice*) slice_2, (Any) tmp_2, (Any) held23_2,
-            (::snk::_dyn_slice::slice*) slice_3, (Any) tmp_3, (Any) held23_3,
-            (::snk::_dyn_slice::slice*) slice_4, (Any) tmp_4, (Any) held23_4,
-            (::snk::_dyn_slice::slice*) slice_5, (Any) tmp_5, (Any) held23_5,
-            (::snk::_dyn_slice::slice*) slice_6, (Any) tmp_6, (Any) _getitem_1, (str) held23_6,
-            (Any) held23_7, (::snk::_dyn_slice::slice*) slice_7, (Any) tmp_7, (Any) held24,
-            (Any) held24_2, (::snk::_dyn_slice::slice*) slice_8, (Any) tmp_8, (Any) held24_3,
-            (Any) held24_4, (Any) value, (::snk::_dyn_slice::slice*) slice_9, (Any) tmp_9,
-            (Stack*) print_arg0, (Int) _len_1, (Int) print_arg1, (Any) value_1,
-            (::snk::_dyn_slice::slice*) slice_10, (Any) tmp_10, (str) _str_1,
-            (::snk::_dyn_slice::slice*) slice_11, (Any) tmp_11, (Stack*) print_arg0_2,
-            (Any) print_arg1_2, (str) _str_2, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14,
-            (Any) tmp_15, (py::shadow::ErasedWide) held, (str) print_arg0_3, (Any) value_2,
-            (Any) held43, (Any) held43_2, (Any) _getitem_2, (Any) held43_3);
 
+    const py::call_level level_;
+            SNK_ROOTS((Stack*) stack_1, (::snk::_dyn_slice::slice*) slice_1, (Any) tmp_1,
+                    (Any) held23, (::snk::_dyn_slice::slice*) slice_2, (Any) tmp_2, (Any) held23_2,
+                    (::snk::_dyn_slice::slice*) slice_3, (Any) tmp_3, (Any) held23_3,
+                    (::snk::_dyn_slice::slice*) slice_4, (Any) tmp_4, (Any) held23_4,
+                    (::snk::_dyn_slice::slice*) slice_5, (Any) tmp_5, (Any) held23_5,
+                    (::snk::_dyn_slice::slice*) slice_6, (Any) tmp_6, (Any) _getitem_1,
+                    (str) held23_6, (Any) held23_7, (::snk::_dyn_slice::slice*) slice_7,
+                    (Any) tmp_7, (Any) held24, (Any) held24_2, (::snk::_dyn_slice::slice*) slice_8,
+                    (Any) tmp_8, (Any) held24_3, (Any) held24_4, (Any) value,
+                    (::snk::_dyn_slice::slice*) slice_9, (Any) tmp_9, (Stack*) print_arg0,
+                    (Int) _len_1, (Int) print_arg1, (Any) value_1,
+                    (::snk::_dyn_slice::slice*) slice_10, (Any) tmp_10, (str) _str_1,
+                    (::snk::_dyn_slice::slice*) slice_11, (Any) tmp_11, (Stack*) print_arg0_2,
+                    (Any) print_arg1_2, (str) _str_2, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14,
+                    (Any) tmp_15, (py::shadow::ErasedWide) held, (str) print_arg0_3, (Any) value_2,
+                    (Any) held43, (Any) held43_2, (Any) _getitem_2, (Any) held43_3);
     ::snk::_dyn_bases::snk_h_init();  SNK_CHECK(3);
     ::snk::_dyn_slice::snk_h_init();  SNK_CHECK(3);
 
