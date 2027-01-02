@@ -180,7 +180,7 @@ def read_class(r: Reader) -> tuple[str, str, list[tuple[str, int]], int, list[st
         if r.u8() in (2, 3):
             r.take("Q")
     for _ in range(r.u32()):
-        r.take("Q")
+        r.raw(12)   # (a field, its default and, where that is a constant as an Any, its type)
     vtable = [r.text() for _ in range(r.u32())]
     r.text()
     r.text()
