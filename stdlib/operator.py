@@ -130,9 +130,9 @@ def pos[T: (int, float)](a: T, /) -> T:
 
 def abs[T: (int, float)](a: T, /) -> T:
     """Same as abs(a)."""
-    # abs(a) (the builtin is this function's name here). 0 - a, not -a: abs(0.0) is 0.0, as
-    # CPython's, where -a would give -0.0.
-    return a if a > 0 else 0 - a
+    # abs(a) (the builtin is this function's name here). a + 0: abs(-0.0) is 0.0. (Not `a if a > 0 else 0 - a`, which
+    # MSVC, optimizing, works out as -0.0 of a constant -0.0)
+    return -a if a < 0 else a + 0
 
 
 def contains[T: Ordered](a: list[T], b: T, /) -> bool:
