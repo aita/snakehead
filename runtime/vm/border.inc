@@ -651,6 +651,13 @@ bool can_go(Word w)
         Object* const o = x.p;
         if (any_kind(x) != A_OBJ || o == nullptr || foreign(x) || is_typebox(x) || typed_codes_dict(o))
             continue;
+        if (is_field_list(x) && ref_part(o).loose) {   // (no typed code of the module's holds it: a list of Anys, which typed code of the program's may take)
+            const Holding* h = Holding::innermost;
+            while (h != nullptr && h->o != o && h->o != nullptr)
+                h = h->outer;
+            if (h == nullptr)
+                loosen(o);
+        }
         const bool l = o->type == &ListObject<Word>::gc_type, d = is_a_dict(o), s = is_dict_type_refs(o->type), set = is_set_object(o);
         if (dview_kind(o) >= 0) {
             on(fields_of(o)[0]);
@@ -700,7 +707,7 @@ bool typed_fits(const Any&) { return true; }   // (any item goes on, and the VM 
 // (one that is a list of Anys by now, loosen: as any other that the program is given)
 bool loosened(const Object* of) { return !is_typed_ref(of); }
 const snakehead::ListKind typed_kind{
-    &FieldListW::descriptor,   // (no list of the program's: typed code of its own that takes one has a copy)
+    &FieldListW::descriptor,   // (no list of the program's typed code)
     [](Object* of) {
         const Entered entered;
         return static_cast<std::size_t>(loosened(of) ? snakehead::dyn::len(over(wp(of))).value() : list_size(of));
@@ -766,6 +773,57 @@ Any typed_over(Word w)
     f->kind = &typed_kind;
     f->text = texts.insert(type_text(typed->im, typed->t)).first->c_str();
     return Any::of_object(&snakehead::FieldList::descriptor, f);
+}
+// A list of the program's whose items are a typed list's of the VM's by now: that one; else w
+Word own_behind(Word w)
+{
+    while (foreign_list(w)) {
+        const snakehead::FieldList* const f = snakehead::typed_now(to_any(w));
+        if (f == nullptr || f->kind != &typed_kind)
+            break;
+        w = wp(f->of);
+    }
+    return w;
+}
+// ... and one of the program's typed code, for typed code of the VM's that takes a list[Any]: the same list
+Word list_of_any_foreign(Word w) { return wp(snakehead::dyn::shared_list(to_any(w)).object()); }
+void loosen_foreign(Word w) { (void)snakehead::dyn::loosen(to_any(w)); }
+// lend_word, of a list of the program's: its items go to a list of the VM's, which typed code takes as any other, and the program's refers to that one
+// from then on, for all that have it. (`out` was converted from its items. Should another thread of the program change it just now, that is an error)
+Word lend_foreign(Word w, const Image* im, std::uint32_t t, Word out, Given how)
+{
+    const Any a = to_any(w);
+    if (const Word own = own_behind(w); own.p != w.p) {
+        const Word made = lend_word(own, im, t, out, how);
+        if (!raised() && how != Given::Read)
+            (void)snakehead::dyn::held(a, how);
+        return made;
+    }
+    if (how == Given::Hold)   // (a copy)
+        return out;
+    if (snakehead::typed_now(a) != nullptr)
+        return throw_text<TypeError>("a list of the program's typed code given where typed code keeps or changes a " + type_text(im, t)), out;
+    const list<Any> was = snakehead::dyn::own_items(a).copy();
+    const Word own = list_of_foreign(w);
+    if (raised())
+        return out;
+    const Word made = lend_word(own, im, t, out, how);
+    if (!raised() && is_typed_ref(own.p) && !snakehead::dyn::become(a, was, typed_over(own), how) && !raised())
+        throw_text<TypeError>("another thread changed a list while typed code of a loaded module took it as a " + type_text(im, t));
+    return made;
+}
+// The end of the call that such a list was given to: a list of Anys again, if no typed code holds it
+void give_back_foreign(Word w, const Object* of)
+{
+    const Word own = own_behind(w);
+    if (own.p == w.p)
+        return;
+    give_back_word(own, of);
+    const Any a = to_any(w);
+    const snakehead::FieldList* const f = snakehead::typed_now(a);
+    snakehead::dyn::release(a, f->of);
+    if (f->loose())
+        (void)snakehead::dyn::loosen(a);
 }
 
 #if SNAKEHEAD_VM_LOADING

@@ -605,7 +605,7 @@ template <>
 inline snakehead::Any from_w<snakehead::Any>(Word w) { return over(w); }
 inline bool is_shared_list(const Object* o)
 {
-    return o->type == &ListObject<snakehead::Any>::gc_type || snakehead::dyn::is_lent(o, &ListObject<snakehead::Any>::gc_type);
+    return o->type == &ListObject<snakehead::Any>::gc_type || o->type == &snakehead::dyn::went_type || snakehead::dyn::is_lent(o, &ListObject<snakehead::Any>::gc_type);
 }
 // A list, a dict or a set of the VM's keeps its form while C++ of the VM works on it and code of the program may run (an
 // element's __repr__, a sort's key, the iterator of an extend()): held by name it does not go over then (border.inc, can_go).
@@ -4125,6 +4125,11 @@ Word builtin_foreign(std::string_view spec, const Word* x, std::uint32_t n);
 Word own_mapping(Word m);
 Word own_container(Word w);
 bool foreign_list(Word w);
+Word own_behind(Word w);
+Word list_of_any_foreign(Word w);
+void loosen_foreign(Word w);
+Word lend_foreign(Word w, const struct Image* im, std::uint32_t t, Word out, snakehead::dyn::Given how);
+void give_back_foreign(Word w, const Object* of);
 #if SNAKEHEAD_VM_LOADING
 bool foreign_dict(Word w);
 #else

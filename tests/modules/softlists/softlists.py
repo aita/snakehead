@@ -128,8 +128,23 @@ def anys():
     print(k.text(), ys)
 
 
+def put(r, xs):
+    r.xs = xs
+
+
+# a setter and a method of two underscores have the list until they return
+def setters():
+    r = [lib.Row(), json.loads("1")][0]
+    for f in [put, lambda r, xs: setattr(r, "xs", xs), lambda r, xs: r.__setitem__(7, xs)]:
+        xs = json.loads("[1, 2]")
+        f(r, xs)
+        print(r.xs, xs)
+        xs.append("any")
+        print(xs)
+
+
 def main():
-    for f in [kept, soft, during, walk, kinds, anys]:
+    for f in [kept, soft, during, walk, kinds, anys, setters]:
         f()
     xs = [1]
     print(lib.back(xs) is xs)

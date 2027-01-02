@@ -88,3 +88,20 @@ def log(xs: list[Any]) -> int:
 
 def back(xs: list[int]) -> list[int]:
     return xs
+
+
+class Row:
+    def __init__(self) -> None:
+        self.n = 0
+
+    @property
+    def xs(self) -> list[int]:
+        return [self.n]
+
+    @xs.setter
+    def xs(self, v: list[int]) -> None:
+        v.append(len(v))
+        self.n = sum(v)
+
+    def __setitem__(self, i: int, v: list[int]) -> None:
+        v.append(i)

@@ -1521,6 +1521,7 @@ void release(const Any& a, const Object* typed);
 list<Any> own_items(const Any& a);   // (the list of Anys that a is, itself or by what it was)
 // The list a of dynamic code, each of whose items is just that of the typed list `made`, is that one from now on, for all that have it, and
 // typed code has it as `how` says. Where another thread changed a meanwhile nothing is done, and the conversion is to be made again (again_)
+bool become(const Any& a, const list<Any>& was, const Any& typed, Given how);
 void become_typed(const Any& a, Object* made, const ListKind* kind, const char* text, Given how);
 extern constinit thread_local bool again_;
 // ... the TypeError where an item is of another type, which is given no other value in a list that both have; false: none is

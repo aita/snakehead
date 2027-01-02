@@ -2777,7 +2777,16 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
             *out = w;
             return true;
         }
-        if (k == A_OBJ && w.p != nullptr && foreign_list(w)) {   // (the program's: a copy, which lend_word tells the program of)
+        if (k == A_OBJ && w.p != nullptr && foreign_list(w)) {
+            if (const Word own = own_behind(w); own.p != w.p)
+                return dyn_to(own, im, t, out, member);
+            if (!only_read && im->types[d.a].any_value() && im->types[d.a].items.empty()) {
+                *out = list_of_any_foreign(w);
+                return true;
+            }
+            if (!only_read)
+                loosen_foreign(w);
+            // (the program's: its items, and lend_word makes them the program's list's)
             const Word own = list_of_foreign(w);
             return !raised() && dyn_to(own, im, t, out, member);
         }
@@ -2957,23 +2966,12 @@ Word lend_word(Word w, const Image* im, std::uint32_t t, Word out, Given how)
             }
             return out;
         }
-        const Word lent = w;
-        // (before the items are read: the runtime reads a list of its own, at another level of calls)
-        const int hand = how == Given::Keep && snakehead::handed_now != 0 ? snakehead::dyn::is_handed(lent.p, nframes) : 0;
 #if SNAKEHEAD_VM_BORDER
-        if (foreign(w)) {
-            if (how == Given::Hold)
-                return out;
-            if (!is_shared_list(w.p))
-                return throw_text<TypeError>("a list of the program's typed code given where typed code keeps or changes a " + type), out;
-            w = list_of_foreign(w);   // (its items, as the VM reads them)
-            if (raised())
-                return out;
-        }
-        const bool own = lent.p == w.p;
-#else
-        constexpr bool own = true;
+        if (foreign(w))
+            return lend_foreign(w, im, t, out, how);
 #endif
+        // (before the items are read: the runtime reads a list of its own, at another level of calls)
+        const int hand = how == Given::Keep && snakehead::handed_now != 0 ? snakehead::dyn::is_handed(w.p, nframes) : 0;
         const std::int64_t n = list_size(out.p);
         const bool inside = e == T_LIST || e == T_OPT || e == T_TUPLE || e == T_TUPOF;
         const auto items = [&](Given each) {
@@ -2990,8 +2988,8 @@ Word lend_word(Word w, const Image* im, std::uint32_t t, Word out, Given how)
             return out;
         }
         const bool just = just_word(w, im, t, out);
-        if (!own || (how == Given::Hold && !just)) {   // (a copy, whose items typed code reads as other values)
-            snakehead::dyn::lend_list(lent.p, out.p, how, type.c_str(), just, visit_own_list(out.p, [](auto l) { return sizeof(l.object()->items[0]); }));
+        if (how == Given::Hold && !just) {   // (a copy, whose items typed code reads as other values)
+            snakehead::dyn::lend_list(w.p, out.p, how, type.c_str(), just, visit_own_list(out.p, [](auto l) { return sizeof(l.object()->items[0]); }));
             if (inside && !raised())
                 items(how);
             return out;
@@ -3129,6 +3127,10 @@ bool as_member(Word w, const Image* im, std::uint32_t t, Word* out)
 void give_back_word(Word w, const Object* of)
 {
     bool changed = false;
+#if SNAKEHEAD_VM_BORDER
+    if (any_kind(w) == A_OBJ && w.p != nullptr && foreign_list(w))
+        return give_back_foreign(w, of);
+#endif
     if (any_kind(w) != A_OBJ || w.p == nullptr || !is_list_object(w.p))
         return;
     if (!is_typed_ref(w.p))   // (a copy: Hold)
@@ -3408,7 +3410,7 @@ public:
     {
         const Given how = lent_to(f_, i);
         const Word out = dyn_convert(w, f_->image, f_->ptypes[i] - 1, nullptr, how);
-        if ((how == Given::Hold || how == Given::Back) && !raised() && any_kind(w) == A_OBJ && w.p != nullptr && is_list_object(w.p) && out.p != w.p) {
+        if ((how == Given::Hold || how == Given::Back) && !raised() && any_kind(w) == A_OBJ && w.p != nullptr && (is_list_object(w.p) || foreign_list(w)) && out.p != w.p) {
             all_.push_back(w);
             all_.push_back(out);
             kept_.append(w);
@@ -4234,6 +4236,10 @@ bool same_watched(Word a, Word b)
 
 bool dyn_compare(DOp op, Word a, Word b)
 {
+#if SNAKEHEAD_VM_BORDER
+    if (op == DOp::Is || op == DOp::IsNot)   // (a list of the program's that typed code here took is the typed one)
+        a = own_behind(a), b = own_behind(b);
+#endif
     SNAKEHEAD_VM_DEFER((foreign(a) || foreign(b)) && op != DOp::Is && op != DOp::IsNot, defer_truth(op, {a, b}))
     if ((op == DOp::Is || op == DOp::IsNot) && is_field_list(a) != is_field_list(b)) {
         const Word typed = is_field_list(a) ? a : b, other = is_field_list(a) ? b : a;
@@ -5888,7 +5894,8 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
             const Func* f = find_method(c, "$set_" + std::string(name));
             if (f == nullptr)
                 return snakehead::dyn::no_setter(to_any(v), name);
-            Word a[2] = {v, f->ptypes[1] == 0 ? x : dyn_convert(x, f->image, f->ptypes[1] - 1, nullptr, lent_to(f, 1))};
+            Lent lent(f);
+            Word a[2] = {v, f->ptypes[1] == 0 ? x : lent.convert(x, 1)};
             if (!snakehead::raised())
                 (void)call_function(f, a, 2);
             return;
@@ -6090,7 +6097,8 @@ SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, Fiel
                 *out = f->rtype == 0 ? wp(nullptr) : box_dynamic(r, f->image, f->rtype - 1);
             return true;
         }
-        Word a[2] = {x[0], f->ptypes[1] == 0 ? x[1] : dyn_convert(x[1], f->image, f->ptypes[1] - 1, nullptr, lent_to(f, 1))};
+        Lent lent(f);
+        Word a[2] = {x[0], f->ptypes[1] == 0 ? x[1] : lent.convert(x[1], 1)};
         if (!raised())
             (void)call_function(f, a, 2);
         if (!raised())
@@ -8492,7 +8500,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
 Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
 {
     // (a long display is made here: a dict or a set of the VM's holds the program's values too)
-    SNAKEHEAD_VM_DEFER(any_foreign(x, n) && !(n > 15 && (spec == "dict_of" || spec == "set_of")), builtin_foreign(spec, x, n))
+    SNAKEHEAD_VM_DEFER(any_foreign(x, n) && !(n > 15 && (spec == "dict_of" || spec == "set_of")) && spec != "give_back", builtin_foreign(spec, x, n))
     if (n == 2 && (spec == "min" || spec == "max")) {   // of two ints or two floats
         const bool less = spec == "min";
         if (anyw::is_int48(x[0]) && anyw::is_int48(x[1])) {

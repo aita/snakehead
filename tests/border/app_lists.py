@@ -1,0 +1,75 @@
+# snakehead: mode=python
+import json
+import app_typed
+
+
+def put(ys):
+    ys[0].append(5)
+    ys.append("seen")
+
+
+def put1(xs):
+    xs.append(6)
+    xs[0] = 100
+
+
+# lists that typed code on either side changes or keeps
+def run(exports):
+    own_kept, own_grown, own_both, loose_then, touch, add, took, grows, keeps, tried, same_kept, typed_any, nest = exports()
+    a = own_kept()
+    a.append(5)
+    print("kept", a, len(a), a[3], [x for x in a])
+    b = own_grown()
+    print("grown", b)
+    b.append("s")
+    print("grown", b)
+    tried("both", lambda: own_both(put))
+    tried("loose", lambda: loose_then(put1))
+    xs = json.loads("[1, 2, 3]")
+    app_typed.grow(xs)
+    tried("touch", lambda: touch(xs))
+    tried("add", lambda: add(xs, 8))
+    print(xs)
+    tried("took", lambda: took(xs))
+    ks = json.loads("[1, 2, 3]")
+    app_typed.keep(ks)
+    tried("touch", lambda: touch(ks))
+    tried("add", lambda: add(ks, 8))
+    print(ks, app_typed.last(), app_typed.last() is ks)
+    tried("took", lambda: took(ks))
+    tried("grows", lambda: grows(ks))
+    ms = json.loads("[1, 2, 3]")
+    tried("grows", lambda: grows(ms))
+    print(ms)
+    tried("keeps", lambda: keeps(ms))
+    print(ms)
+    tried("both keep", lambda: app_typed.keep(own_kept()))
+    c = own_grown()
+    app_typed.grow(c)
+    app_typed.keep(c)
+    app_typed.more(12)
+    print(c, app_typed.last())
+    ps = json.loads("[1, 2, 3]")
+    tried("same", lambda: same_kept(ps))
+    ps.append(4)
+    tried("same", lambda: same_kept(ps))
+    qs = json.loads("[1, 2, 3]")
+    tried("any", lambda: typed_any(qs))
+    app_typed.keep(qs[:3])
+    print(qs)
+    rs = json.loads("[1, 2, 3]")
+    app_typed.keep(rs)
+    tried("any", lambda: typed_any(rs))
+    print(rs)
+    inner = json.loads("[1]")
+    ts = (inner, 2)
+    tried("nest", lambda: nest(ts))
+    inner.append(7)
+    print(ts, inner, inner is ts[0])
+    tried("nest", lambda: nest(ts))
+    us = json.loads("[1, 2, 3]")
+    grows(us)
+    app_typed.grow(us)
+    us.append("s")
+    tried("bad", lambda: grows(us))
+    print(us)

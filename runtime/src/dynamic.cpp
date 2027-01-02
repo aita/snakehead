@@ -10662,9 +10662,18 @@ void release(const Any& a, const Object* typed)
         f->plain = f->items_are;
 }
 constinit thread_local bool again_ = false;
-void become_typed(const Any& a, Object* made, const ListKind* kind, const char* text, Given how)
+// The items of the list of Anys a, which are `was`, are those of the typed list `typed` from now on, for all that have a. False: it has others by now
+bool become(const Any& a, const list<Any>& was, const Any& typed, Given how)
 {
     set_went_ops();
+    static_cast<FieldList*>(typed.object())->state.store(how == Given::Hold || how == Given::Back ? FieldList::hold_one : FieldList::kept, std::memory_order_relaxed);
+    ListObject<Any>* const l = last_of_anys(a);
+    if (l != nullptr && is_lent(l))   // (typed code reads a copy of it at the moment, whose items are of another type: the TypeError)
+        return check_change(l), false;
+    return l != nullptr && list<Any>::of_object(l).go(was, typed);
+}
+void become_typed(const Any& a, Object* made, const ListKind* kind, const char* text, Given how)
+{
     ListObject<Any>* const l = last_of_anys(a);
     FieldList* const f = make<FieldList>();
     f->of = stored_new(f, made);
@@ -10672,11 +10681,8 @@ void become_typed(const Any& a, Object* made, const ListKind* kind, const char* 
     f->text = text;
     f->items_are = kind == &list_kind<false, Int> ? FieldList::Ints : kind == &list_kind<false, double> ? FieldList::Floats
         : kind == &list_kind<false, str> ? FieldList::Strs : FieldList::Other;
-    f->state.store(how == Given::Hold || how == Given::Back ? FieldList::hold_one : FieldList::kept, std::memory_order_relaxed);
-    if (l != nullptr && is_lent(l))   // (typed code reads a copy of it at the moment, whose items are of another type: the TypeError)
-        return (void)check_change(l);
     const list<Any> was = l == nullptr ? list<Any>() : list<Any>::of_object(l).copy();
-    again_ = l == nullptr || !kind->just(made, was) || !list<Any>::of_object(l).go(was, Any::of_object(&FieldList::descriptor, f));
+    again_ = l == nullptr || !kind->just(made, was) || (!become(a, was, Any::of_object(&FieldList::descriptor, f), how) && !raised());
 }
 bool other_items(const list<Any>& items, const ListKind* kind, const char* type)
 {

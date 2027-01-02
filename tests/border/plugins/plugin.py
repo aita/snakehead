@@ -1,5 +1,6 @@
 # snakehead: mode=python
 from dataclasses import dataclass
+import plugin_lists
 from typing import NamedTuple
 class Shape:
     def __init__(self, name, sides=4):
@@ -205,6 +206,6 @@ def append_while(xs, n):
 
 
 def more():
-    return (walk_own, append_while, lists, Limits, Point, Frozen, Pair, make_dict, make_set, walk_dict, walk_set, change, look, numbers, total, kwargs, closing, frozen, bad_eq)
+    return (walk_own, append_while, lists, Limits, Point, Frozen, Pair, make_dict, make_set, walk_dict, walk_set, change, look, numbers, total, kwargs, closing, frozen, bad_eq, plugin_lists.exports)
 def exports():
     return (add, fill, same, Shape("sq"), use, walk, fail, catch, call_back, cycle, keep, rec, compare, Shape, churn, more)
