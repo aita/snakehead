@@ -1829,6 +1829,9 @@ let rec to_any loc (e : expr) =
   (* (1, [2, 3]) written in dynamic code: each part as it would be alone, a list made there a list[Any] and not one that holds ints alone *)
   | TupleLit xs, TTuple _ when mixed_mod () && List.exists (fun (x : expr) -> copied x.ty) xs ->
     to_any loc { e with e = TupleLit (List.map (to_any loc) xs); ty = TTuple (List.map (fun _ -> TAny) xs) }
+  (* (... and a list with lists in it) *)
+  | ListLit xs, TList _ when mixed_mod () && List.exists (fun (x : expr) -> copied x.ty) xs ->
+    { e with e = ListLit (List.map (to_any loc) xs); ty = TList TAny } |> to_any loc
   (* a typed list in dynamic code: one made here (str.split()'s) as a list[Any] of its elements, one that
      something else holds by reference *)
   | _, TList (TTuple ts) when dynamic_now () && List.for_all dyn_tuple_item ts && not (fresh e) -> Builtin_facts.call (Dyn "reflist") TAny loc [ e ]

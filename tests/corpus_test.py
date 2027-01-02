@@ -463,6 +463,8 @@ PROGRAMS += [
     ("softlists", "tests/modules/softlists/softlists.py", "tests/modules/softlists/softlists.py", []),
     ("softlists_inside", "tests/modules/softlists/inside.py", "tests/modules/softlists/inside.py", []),
     ("softlists_same", "tests/modules/softlists/same.py", "tests/modules/softlists/same.py", []),
+    ("softlists_kinds", "tests/modules/softlists/kinds.py", "tests/modules/softlists/kinds.py", []),
+    ("softlists_nested", "tests/modules/softlists/nested.py", "tests/modules/softlists/nested.py", []),
     ("softlists_unions", "tests/modules/softlists/unions.py", "tests/modules/softlists/unions.py", []),
     ("dynlists", "tests/modules/dynlists/dynlists.py", "tests/modules/dynlists/dynlists.py", []),
     ("dynlists_tuples", "tests/modules/dynlists/dynlists_tuples.py", "tests/modules/dynlists/dynlists_tuples.py", []),

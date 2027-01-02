@@ -3933,7 +3933,7 @@ inline void setitem(Any a, Any key, Any v)
     if (a.type() == &FieldList::descriptor && setitem_plain(a, key, v)) [[unlikely]]
         return;
     if (v.type() == &int_type || v.type() == &float_type) {   // (no object of the heap goes in but a big int)
-        if (Any* const p = item_of<true>(a, key); p != nullptr && (v.type() == &float_type || two_small(v, v))) [[likely]] {
+        if (Any* const p = item_of<true>(a, key); p != nullptr && p->type() == v.type() && (v.type() == &float_type || two_small(v, v))) [[likely]] {
             *p = v;
             return;
         }
