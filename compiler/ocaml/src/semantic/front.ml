@@ -3815,7 +3815,7 @@ let path_of_module md = Option.map (fun (_, _, path) -> path) (Hashtbl.find_opt 
 let rec load_program ?(project : Project.t = Project.empty) source : program =
   Wider_hints.told := false;
   Hashtbl.reset Whose.no_proof; Types.Later_none.reset (); Types.param_asked := false;
-  Anys.reset (); Hashtbl.reset Context.wanted_names; Hashtbl.reset Types.wanted_bridges; Late_fields.reset (); Dropped_hints.reset (); Module_values.reset (); Syntax.Memo.reset (); Syntax.Module_stores.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false; Types.identity_solved := false;
+  Anys.reset (); Hashtbl.reset Context.wanted_names; Hashtbl.reset Types.wanted_bridges; Late_fields.reset (); Dropped_hints.reset (); Module_values.reset (); Int_literals.reset (); Syntax.Memo.reset (); Syntax.Module_stores.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false; Types.identity_solved := false;
   Check.same_name := None;
   Flow.reset (); Anys.upgrading := false; Flow.every_load := !extra_loads; extra_loads := 0;
   Flow.all_names := false; Anys.flow_first := false; Flow.own_load := false; Flow.had_turn := false;
@@ -3911,7 +3911,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     incr runs;
     (* (with the solver's hints an error seldom spreads further than its own names) *)
     Anys.coarse := !runs > (if !Flow.all_names then 60 else 30);
-    Typed_loops.dropped := false; Module_values.start_load ();
+    Typed_loops.dropped := false; Module_values.start_load (); Int_literals.start_load ();
     Late_fields.start_run (); absent_read := None; absent_ended := false;
     let as_before = Anys.kept () in
     let once_more () = as_before (); last_reach := None; last_unreached := None in
@@ -3947,6 +3947,9 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       end;
       once_more ();
       go false
+    (* (int literals that are floats by what is asked of their names) *)
+    | exception ((Syntax.Diag.Error _ | Failure _ | Anys.Widened | Int_literals.Again) as e)
+      when Int_literals.again (match e with Syntax.Diag.Error (l, _) -> Some (!Syntax.Diag.file, l) | _ -> None) -> once_more (); go again
     (* (what was one name for a field and a method are two in the next) *)
     (* (a class of several bases that another module may read: Syntax.Several_bases) *)
     | exception Syntax.Several_bases.Load_again -> go again
@@ -4692,6 +4695,7 @@ and load_program_once ~first ~again ~project source : program =
     if not (!Implicit.active && !Implicit.settled_some) then Std_uses.check modules;
     if not (!Implicit.active && !Implicit.settled_some) || Hashtbl.length Anys.added > 0 then Anys.finish_run ();
     if !making_units && !Implicit.active then List.iter (record_bodies ~state) st.order;
+    if !Int_literals.taken <> [] then raise Int_literals.Again;
     modules in
   (* the flow of types over the program (Flow, by flow_units above): its sets are found in the first load, on the trees of ordinary
      modules; its hints go to the inference in the loads that try them (load_program). Not where functions are kept
@@ -4742,7 +4746,7 @@ and load_program_once ~first ~again ~project source : program =
   List.iter (fun (u : unit_) -> Hashtbl.replace source_trees u.cname (Infer.Record.strip record u.path u.ast)) st.order;
   let source_tree (u : unit_) = Hashtbl.find source_trees u.cname in
   let units = List.map (fun (u : unit_) ->
-      { Infer.py = u.pyname; cname = u.cname; display = u.display; path = u.path; ast = H1.Lower.module_ (source_tree u); reachable = reached u; root = u == root; registered = (if registered project.register u then List.filter (fun n -> not (is_private_in u n)) (reached u) else []);
+      { Infer.py = u.pyname; cname = u.cname; display = u.display; path = u.path; ast = Int_literals.apply u.cname (H1.Lower.module_ (source_tree u)); reachable = reached u; root = u == root; registered = (if registered project.register u then List.filter (fun n -> not (is_private_in u n)) (reached u) else []);
         imports = imports_of u }) st.order in
   let flow () =
     if not (!Anys.upgrading || !Flow.all_names) then ([], [])

@@ -912,6 +912,7 @@ and check_display fs ?expected (e : A.expr) : expr =
   (* functools.wraps (stdlib/_dyn_functools.py) *)
   | A.Call ({ desc = A.Name ("_function_wraps", _); _ }, [ f; of_ ], []) when dynamic_now () && Stdmods.in_std_module () ->
     dyn "builtin:wraps" TAny loc [ as_bound (check_any fs f); as_bound (check_any fs of_) ]
+  | A.Call ({ desc = A.Name (n, _); _ }, [ x ], []) when n = literal_float -> int_as_float (check_expr fs x)
   | A.Call ({ desc = A.Name ("<len>", _); _ }, [ a ], []) -> dyn "len" TInt loc [ check_expr fs a ]
   | A.Call ({ desc = A.Name ("<at>", _); _ }, [ a; i ], []) -> dyn "getitem" TAny loc [ check_expr fs a; to_any loc (check_expr fs i) ]
   | A.Call ({ desc = A.Name ("_complex_zero", _); _ }, [ a ], []) when dynamic_now () && Stdmods.in_std_module () ->   (* (stdlib/_dyn_snakehead_complex.py) *)
@@ -13673,7 +13674,7 @@ and all_bound (es : A.expr list) (ss : stmt list) =
     (List.concat_map find es)
 
 and check_stmt_counted fs (st : A.stmt) : stmt list =
-  if not (mixed_mod () && fs.comp_state = None) || !Anys.trying then check_stmt_settled fs st
+  if not (mixed_mod () && fs.comp_state = None) || !Anys.trying then check_stmt_typed fs st
   else
     (* a dynamic module with types inferred: the error makes one of the names Anys in the next run (Anys),
        and this one goes on without the statement, to find others *)
@@ -13789,6 +13790,15 @@ and widen_settled fs (st : A.stmt) =
     | A.Assign ([ { desc = A.Subscript (into, _); _ } ], x) -> put into x
     | _ -> ()
   with Syntax.Diag.Error _ | Implicit.Unfilled _ | Implicit.Pending _ -> ()
+
+(* ... of typed code, where an int literal may be a float by what is asked of the name that holds it (Int_literals) *)
+and check_stmt_typed ?(tries = 8) fs (st : A.stmt) : stmt list =
+  try check_stmt_settled fs st with
+  | Syntax.Diag.Error (l, msg) as ex when !mismatch <> None && not (dynamic_now () || types_looked_for () || runs_on ()) ->
+    if tries > 0 && Int_literals.on_error fs st l msg then check_stmt_typed ~tries:(tries - 1) fs st
+    else match Int_literals.why fs st l with
+      | "" -> raise ex
+      | why -> raise (Syntax.Diag.Error (l, msg ^ why))
 
 and check_stmt_settled fs (st : A.stmt) : stmt list =
   if not !Implicit.active then check_stmt_ fs st
@@ -14746,8 +14756,10 @@ and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
     let flag = match (op, t.ty) with (A.BitOr | A.BitAnd | A.BitXor), TEnum en -> is_flag en | _ -> false in
     (* x |= F.A of a Flag value combines Flag values, as x | F.A does *)
     let r = if flag then flag_binop loc op t v else check_binop ~aug:true fs loc op t v in
-    if not (equal_ty r.ty t.ty) then
-      error loc "this would change the type of the target from %s to %s" (ty_name t.ty) (ty_name r.ty);
+    if not (equal_ty r.ty t.ty) then begin
+      mismatch := Some (loc, t.ty, r);
+      error loc "this would change the type of the target from %s to %s" (ty_name t.ty) (ty_name r.ty)
+    end;
     match r.e with
     | Arith (_, _, v') -> v'
     | Operator (_, _, _, _, v') -> v'

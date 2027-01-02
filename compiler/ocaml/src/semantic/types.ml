@@ -2214,6 +2214,14 @@ let to_c_double (a : A.expr) f =
       List.memq w before || not (w.what = int_as_float_text && List.mem w.wloc places)) !Syntax.Diag.warnings;
   r
 
+(* Where a value of one type was last found where another is expected, that type and the value: what Int_literals asks of an error *)
+let mismatch : (A.loc * ty * expr) option ref = ref None
+(* What the names whose int literals are floats (Int_literals) are given beside them: an int there is the error that it was before they
+   were, its file, place and text. By the module and the place *)
+let only_literals : (string * A.loc, string * A.loc * string) Hashtbl.t = Hashtbl.create 8
+(* The built-in, by a name no program has, that a literal decided to be a float is written in *)
+let literal_float = "<literal float>"
+
 let warn_int_as_float ~hint loc =
   if !into_hinted <> Hinted && (Hashtbl.mem marked_mods !cur_mod || !typed_only || mixed_mod ()) && not (as_typed ()) then begin
     suspect ();
@@ -2226,6 +2234,8 @@ let int_as_float (e : expr) =
     | Int n -> Printf.sprintf "write %Ld.0 (a float literal)" n
     | Neg { e = Int n; _ } -> Printf.sprintf "write -%Ld.0 (a float literal)" n
     | _ -> "write float(x) where the int becomes a float" in
+  if Hashtbl.length only_literals > 0 then
+    Option.iter (fun (file, l, msg) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, msg))) (Hashtbl.find_opt only_literals (!cur_mod, e.loc));
   warn_int_as_float ~hint e.loc;
   mk (ToFloat e) TFloat e.loc
 
@@ -2772,12 +2782,13 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
       let k = Option.get (List.find_index (fun t -> as_complex t e <> None) ts) in
       mk (ToUnion (k, Option.get (real_as_complex (List.nth ts k) e))) target e.loc
     | None when tested_misfit ~target e -> dyn_to loc ~target (in_any loc e)
-    | None -> error loc "expected %s, got %s%s" (ty_name target) (ty_name e.ty) (bool_as_int_hint target e.ty))
+    | None -> mismatch := Some (loc, target, e); error loc "expected %s, got %s%s" (ty_name target) (ty_name e.ty) (bool_as_int_hint target e.ty))
   | TClass _, _ when as_complex target e <> None -> Option.get (real_as_complex target e)
   | TOptional t, _ when as_complex t e <> None -> expect_ty loc ~target (Option.get (real_as_complex t e))
   | _ when not (assignable ~target e.ty) && not (target = TFloat && e.ty = TInt) && tested_misfit ~target e -> dyn_to loc ~target (in_any loc e)
   | _ ->
     if not (assignable ~target e.ty) then begin
+      if not (target = TFloat && e.ty = TInt) then mismatch := Some (loc, target, e);
       match target with
       | TInt when e.ty = TFloat && !Implicit.active ->
         error loc "a float where an int is expected: int and float do not join; if it holds both, write its first value as a float (0.0) or float(x)"
