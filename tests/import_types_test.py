@@ -7,6 +7,10 @@ statements at its end that import a module of the standard library and use it, a
 The modules are those whose code names attributes that it computes (argparse, copy, pickle, pprint, dataclasses ...), and some that
 bring much code. Three of the uses store by computed names into a class of their own: into what parse_args() fills, by an action, into the class. Of the dynamic programs of tests/cases, tests/flow, tests/corpus and tests/vm/cases a part is asked; --every 1
 takes them all, and is for the work on the inference (many minutes).
+
+What a program does must not change, whatever is found of its types: those of KNOWN, whose types an import does change (a name is an Any with
+it), are always asked, and run with the import and without, on the VM and compiled to C++. Their output, exit code and exception must be the same.
+--no-run leaves that out.
 """
 from __future__ import annotations
 
@@ -125,7 +129,9 @@ print(_use_base.loads("3").n)
 SHARE = ("pickle", "dataclasses", "namespace", "action", "class attribute")
 # (the order in which names become Anys: with the import the functions that list(map(f, ...)) is given lose a hint one load later, and a class's with them)
 # (shape_bound_builtin_methods: a list whose append is a value keeps its class with the import, copy alone does it, and is an Any without)
-KNOWN = {("collected_beneath_dynamic.py", "argparse"), ("dynamic_enum_flow.py", "argparse"), ("shape_bound_builtin_methods.py", "argparse")}
+# (dynamic_enum_flow: the same with copy and with pprint, which brings it)
+KNOWN = {("collected_beneath_dynamic.py", "argparse"), ("dynamic_enum_flow.py", "argparse"), ("dynamic_enum_flow.py", "copy"), ("dynamic_enum_flow.py", "pprint"),
+         ("shape_bound_builtin_methods.py", "argparse")}
 
 
 def types(path: Path, lines: int) -> tuple[bool, list[str]]:
@@ -143,6 +149,32 @@ def types(path: Path, lines: int) -> tuple[bool, list[str]]:
         if m and int(m[1]) <= lines and "_use_" not in line and "computes a name" not in line:
             out.append(f"{m[1]}: {m[2]}")
     return r.returncode == 0, out if r.returncode == 0 else [x for x in (r.stdout + r.stderr).splitlines() if "error" in x][:3]
+
+
+def run(path: Path, *how: str) -> tuple[int, str, list[str]]:
+    """What a program does: its exit code, its output, and its error without the places, which the statements at its end do not change."""
+    r = subprocess.run([str(SNAKEHEAD), "run", *how, "--mode=python", path.name], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       cwd=path.parent, timeout=600)
+    return r.returncode, r.stdout, [x for x in r.stderr.splitlines() if re.match(r"(  )?(File |\w*(Error|Exception)\b)", x)]
+
+
+def same_runs(name: str, use: str) -> list[str]:
+    """The ways in which the program does something else with the statements of `use` than without."""
+    source = next(p for p in programs(1) if p.name == name)
+    text = source.read_text(encoding="utf-8")
+    bad = []
+    with tempfile.TemporaryDirectory() as t:
+        alone, beside, only = Path(t) / "alone" / name, Path(t) / "beside" / name, Path(t) / "only" / name
+        for p, content in ((alone, text), (beside, text.rstrip("\n") + "\n" + USES[use]), (only, USES[use])):
+            p.parent.mkdir()
+            p.write_text(content, encoding="utf-8")
+        for how in ((), ("--native",)):
+            code, out, error = run(alone, *how)
+            # (a program that ends with an error does not come to the statements)
+            after = run(only, *how)[1] if code == 0 else ""
+            if run(beside, *how) != (code, out + after, error):
+                bad.append("native" if how else "vm")
+    return bad
 
 
 def programs(step: int) -> list[Path]:
@@ -166,6 +198,7 @@ def main() -> int:
     ap.add_argument("--only")
     ap.add_argument("--jobs", type=int, default=os.cpu_count())
     ap.add_argument("--show", action="store_true", help="what differs, and not only how much")
+    ap.add_argument("--no-run", action="store_true", help="the programs of KNOWN are not run")
     a = ap.parse_args()
     todo = [p for p in programs(1 if a.only else a.every) if a.only is None or a.only in p.name]
     bad = refused = 0
@@ -218,6 +251,14 @@ def main() -> int:
                     print(f"{name} with {use}: {len(diff)} lines differ")
                     if a.show:
                         print("    " + "\n    ".join(diff[:40]))
+    known = [] if a.no_run else sorted(k for k in KNOWN if (a.only is None or a.only in k[0]) and k[1] in a.use)
+    with ThreadPoolExecutor(a.jobs) as pool:
+        for (name, use), ways in zip(known, pool.map(lambda k: same_runs(*k), known), strict=True):
+            for way in ways:
+                bad += 1
+                print(f"{name} with {use}: does something else ({way})")
+    if known:
+        print(f"{len(known)} whose types an import changes: run with it and without")
     print(f"{len(todo)} programs, {len(a.use)} uses: {bad} differ, {refused} not taken")
     return bad != 0
 
