@@ -201,13 +201,18 @@ template <class T>
 class list;
 namespace dyn {
 bool check_change(const Object* list);
-// A list of Anys that typed code took as a list[int] (docs/design/list-item-types.md): its items are the typed list's from then on, for
-// everybody, and its header says so (went). It shows itself empty, with no room, so that what is done at the place first finds nothing there;
-// each operation then asks, a change again under the list's lock, and goes on with the typed list. These are they, by the list of Anys:
+// A list of Anys that typed code took as a list[int] (docs/design/list-item-types.md): the same object, a list of ints from then on for everybody,
+// at the same address. Its header says so, and its words are those of a typed list (HeapVec, Goes). What an operation on Anys looks at first shows it
+// empty, with no room; it then asks, a change again under the list's lock, and goes on with the typed list. These are they, by the list of Anys:
 // (T: what the list holds: an Any, or the register VM's word for one, vm.cpp)
+// went_type: the header of one whose items are another object's, a list that typed code made and another typed code takes as a list[Any]
 extern const GcType went_type;
+bool has_gone(const Object* l) noexcept;   // (any.hpp)
 template <class T>
 struct Went;
+// The header of one that is a list<U> now: traced as that one is, and with what an Any has for it
+template <class U>
+extern const GcType went_as;
 struct WentOps {
     std::int64_t (*size)(const Object* l);
     bool (*item)(const Object* l, std::int64_t at, Any& out);    // (from the end, if negative) false: outside
@@ -225,6 +230,7 @@ extern std::atomic<const WentOps*> went_ops;
 template <>
 struct Went<Any> {
     static const GcType* type() { return &went_type; }
+    static bool has(const Object* l) { return has_gone(l); }
     static const WentOps& ops() { return *went_ops.load(std::memory_order_acquire); }
     static std::int64_t size(const Object* l) { return ops().size(l); }
     static bool item(const Object* l, std::int64_t at, Any& out) { return ops().item(l, at, out); }
@@ -239,23 +245,14 @@ struct Went<Any> {
     static void erase(const Object* l, const Bound& lo, const Bound& hi, Int step) { ops().erase(l, lo, hi, step); }
     static bool exchange(const Object* l, const list<Any>& was, const list<Any>& now) { return ops().exchange(l, was, now); }
 };
-// (acquire: where its items are is written before)
-template <class T>
-SNAKEHEAD_INLINE bool has_gone_as(const Object* l) noexcept
-{
-#if defined(SNAKEHEAD_THREADS)
-    static_assert(sizeof(std::atomic<std::uintptr_t>) == sizeof l->type);
-    return (reinterpret_cast<const std::atomic<std::uintptr_t>*>(&l->type)->load(std::memory_order_acquire) & ~std::uintptr_t{1}) == reinterpret_cast<std::uintptr_t>(Went<T>::type());
-#else
-    return l->type == Went<T>::type();
-#endif
-}
-SNAKEHEAD_INLINE bool has_gone(const Object* l) noexcept { return has_gone_as<Any>(l); }
 }
 namespace detail {
 // The items of dynamic code's lists, which may be lent to typed code
 template <class T>
 inline constexpr bool Lendable = std::is_same_v<T, Any>;
+// ... and that one which is a typed list shows itself empty (HeapVec). The VM's (Lendable, vm.cpp) says so by its header alone
+template <class T>
+inline constexpr bool Goes = std::is_same_v<T, Any>;
 }
 
 template <class T>
@@ -264,7 +261,7 @@ struct ListObject : ContainerObject {
     static const GcType gc_type;
     static constexpr bool made_of_zeros = true;   // (make_larger)
     static const Descriptor descriptor;
-    detail::HeapVec<typename detail::ListSlot<T>::type, true> items;
+    detail::HeapVec<typename detail::ListSlot<T>::type, true, detail::Goes<T>> items;
     void relocated(std::ptrdiff_t by) noexcept { items.relocated(by); }
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
     void hide() noexcept { items.hide(); }   // (promoted: HeapVec, Hides)
@@ -343,6 +340,29 @@ template <class T>
 const GcType ListObject<T>::gc_type = heap_type<ListObject<T>>();
 template <class T>
 const Descriptor ListObject<T>::descriptor = detail::runtime_descriptor<ListObject<T>>("list", Kind::List);
+namespace dyn {
+template <class U, class A = Any>   // (A: that class is not whole yet here)
+constexpr GcType went_heap_type()
+{
+    GcType t = heap_type<ListObject<U>>();
+    t.size = sizeof(ListObject<A>);
+    t.extension = &ListObject<A>::descriptor;
+    t.id = detail::went_type_id;
+    t.trace = [](snakehead::gc::Object* g, Tracer& tr) noexcept {
+        static_cast<const ListObject<U>*>(static_cast<Object*>(g))->trace_fields(tr);
+        static_cast<const ListObject<A>*>(static_cast<Object*>(g))->items.trace_gone_to(tr);
+    };
+    if (t.trace_range != nullptr)
+        t.trace_range = [](snakehead::gc::Object* g, Tracer& tr, std::size_t from, std::uint64_t max_marks) noexcept -> std::size_t {
+            if (from == 0)
+                static_cast<const ListObject<A>*>(static_cast<Object*>(g))->items.trace_gone_to(tr);
+            return static_cast<const ListObject<U>*>(static_cast<Object*>(g))->trace_from(tr, from, max_marks);
+        };
+    return t;
+}
+template <class U>
+const GcType went_as = went_heap_type<U>();
+}
 
 namespace detail {
 // list.sort(key=)'s scratch: the elements set aside and their keys, in a heap object of their
@@ -353,7 +373,7 @@ template <class T, class K>
 struct SortScratch final : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
-    HeapVec<typename ListSlot<T>::type, true> items;
+    HeapVec<typename ListSlot<T>::type, true, Goes<T>> items;
     HeapVec<K, true> keys;   // (one kind of storage for both, as a sort without a key swaps either into the list)
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
     void hide() noexcept
@@ -426,8 +446,9 @@ inline constexpr bool key_kept = shadow::rooted<F> || std::is_empty_v<F> || std:
 template <class T>
 class list {
     using Slot = detail::ListSlot<T>;
-    using HeapItems = detail::HeapVec<typename Slot::type, true>;
+    using HeapItems = detail::HeapVec<typename Slot::type, true, detail::Goes<T>>;
     static constexpr bool may_go = detail::Lendable<T>;
+    static constexpr bool by_header = may_go && !detail::Goes<T>;   // (one that is a typed list does not show itself empty: asked first)
 
 public:
     list() : o_(make<ListObject<T>>()) {}
@@ -473,6 +494,9 @@ public:
     // in a program with threads; nothing otherwise), and raises only after it let go.
     Int size() const
     {
+        if constexpr (by_header)
+            if (went()) [[unlikely]]
+                return Int(dyn::Went<T>::size(o_));
         const std::size_t n = o_->items.shown_size();
         if constexpr (HeapItems::hides)
             if (n == 0) [[unlikely]]   // (shared, or empty: the read below is right of both)
@@ -589,7 +613,7 @@ public:
     {
         if (marked_now()) [[unlikely]]
             return itself().store_shared(at, std::move(value));
-        const auto n = static_cast<std::int64_t>(o_->items.shown_size());
+        const auto n = by_header && went() ? 0 : static_cast<std::int64_t>(o_->items.shown_size());
         std::int64_t i;
         if (!detail::placed(at, n, i)) [[unlikely]] {
             if constexpr (atomic_operations) {
@@ -717,7 +741,7 @@ public:
         std::int64_t at;
         if (!detail::index_fits(index, at)) [[unlikely]]
             return false;
-        const auto n = static_cast<std::int64_t>(o_->items.shown_size());
+        const auto n = by_header && went() ? 0 : static_cast<std::int64_t>(o_->items.shown_size());
         std::int64_t i;
         if (!detail::placed(at, n, i)) [[unlikely]] {
             if constexpr (atomic_operations)
@@ -883,7 +907,7 @@ public:
         if (!detail::index_fits(index, at)) [[unlikely]]
             return false;
         // (as of any list, first: one that is shared shows no elements there)
-        const auto n = static_cast<std::int64_t>(o_->items.shown_size());
+        const auto n = by_header && went() ? 0 : static_cast<std::int64_t>(o_->items.shown_size());
         std::int64_t i;
         if (!detail::placed(at, n, i)) [[unlikely]]
             return item_seen(seen, at, out);
@@ -1024,7 +1048,7 @@ public:
     {
         if (!changing()) [[unlikely]]
             return;
-        if (o_->items.shown_full() || marked_now()) [[unlikely]] {
+        if (o_->items.shown_full() || marked_now() || (by_header && went())) [[unlikely]] {
             itself().append_full(std::move(value));
             return;
         }
@@ -1073,7 +1097,7 @@ public:
     {
         if (!changing()) [[unlikely]]
             return unfilled<T>();
-        const std::size_t n = o_->items.shown_size();
+        const std::size_t n = by_header && went() ? 0 : o_->items.shown_size();
         if (n == 0 || o_->items.open_to_all() || marked_now()) [[unlikely]]
             return itself().pop_shared();   // (or it is empty)
         T v = Slot::get(o_->items[n - 1]);
@@ -2134,7 +2158,7 @@ public:
         bool operator!=(const iterator&) const
         {
             if constexpr (may_go)
-                if (i_ >= o_->items.size() && list(o_, detail::Adopt{}).went()) [[unlikely]]
+                if ((by_header || i_ >= o_->items.size()) && list(o_, detail::Adopt{}).went()) [[unlikely]]
                     return static_cast<std::int64_t>(i_) < dyn::Went<T>::size(o_);
             return i_ < o_->items.size();
         }
@@ -2433,24 +2457,43 @@ public:
     // Whether its items are a typed list's by now (dyn::Went)
     SNAKEHEAD_INLINE bool went() const noexcept
     {
-        if constexpr (may_go)
-            return dyn::has_gone_as<T>(o_);
+        if constexpr (!may_go)
+            return false;
+        else if constexpr (detail::Goes<T>)
+            return o_->items.gone();
         else
             return false;
     }
-    // ... from now on those of `to`, what an Any has for a typed list: where the elements are still as they `were`, and the list is no other's yet
-    bool go(const list& were, const T& to) const
+    // This object is the typed list of the items `typed`, which nobody else has, from now on, and `to` what an Any has for it: where the elements
+    // are still as they `were`, and it is no typed list yet
+    template <class U>
+    bool go(const list& were, const Object* to, const list<U>& typed) const
         requires(may_go)
     {
-        const list<T> one{to};
-        (void)stored(o_, static_cast<Object*>(one.o_));
-        const LockedPairWrite hold(o_, one.o_);
+        (void)stored(o_, const_cast<Object*>(to));
+        const LockedWrite hold(o_);
         if (o_->type != &ListObject<T>::gc_type || !as_was(were))
             return false;
         snakehead::gc::before_move(o_);
-        o_->items.leave(one.o_->items);
-        snakehead::gc::replace_type(o_->type, dyn::Went<T>::type());
+        to_typed(o_, const_cast<Object*>(to), typed.object());
+        snakehead::gc::replace_type(o_->type, &dyn::went_as<U>);
         return true;
+    }
+    // ... for the items of a typed list that is another object (went_type). (nobody else has this one yet)
+    void stand_for(const Object* to) const
+        requires(may_go)
+    {
+        o_->items.go(const_cast<Object*>(stored(o_, to)));
+        snakehead::gc::replace_type(o_->type, dyn::Went<T>::type());
+    }
+    // ... and a list of Anys again, with the elements of `now`, which nobody else has
+    void come_back(const list& now) const
+        requires(may_go)
+    {
+        const LockedWrite hold(o_);
+        snakehead::gc::before_move(o_);
+        to_anys(o_, now.o_);
+        snakehead::gc::replace_type(o_->type, &ListObject<T>::gc_type);
     }
     // Its heap object, and a list of one: how snakehead::Any holds a list[Any].
     ListObject<T>* object() const { return o_; }
@@ -2459,6 +2502,22 @@ public:
     static constexpr list of_object(ListObject<T>* o) { return list(o, detail::Adopt{}); }
 
 private:
+    // (apart, and with nothing moved over it: the same words are another class's before and after)
+    template <class U>
+    SNAKEHEAD_COLD static void to_typed(ListObject<T>* o, Object* to, ListObject<U>* from)
+    {
+        o->items.go(to);
+        std::atomic_signal_fence(std::memory_order_seq_cst);
+        static_cast<ListObject<U>*>(static_cast<Object*>(o))->items.swap(from->items);
+        std::atomic_signal_fence(std::memory_order_seq_cst);
+    }
+    SNAKEHEAD_COLD static void to_anys(ListObject<T>* o, ListObject<T>* from)
+    {
+        std::atomic_signal_fence(std::memory_order_seq_cst);
+        o->items.come_back();
+        o->items.swap(from->items);
+        std::atomic_signal_fence(std::memory_order_seq_cst);
+    }
     constexpr list(ListObject<T>* o, detail::Adopt) : o_(o) {}
     ListObject<T>* o_;
 };

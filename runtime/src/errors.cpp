@@ -583,14 +583,12 @@ std::atomic<Any (*)(const Object* o, const str* name, bool* found)> dyn_extras_h
 // -- a list of Anys whose items typed code has (list.hpp, Went)
 namespace snakehead::dyn {
 std::atomic<const WentOps*> went_ops{nullptr};
-// A list of Anys' header while its items are a typed list's: the one element left in its block says which
+// A list of Anys' header while its items are another object's, a typed list
 const GcType went_type = [] {
     GcType t = ListObject<Any>::gc_type;
     t.id = detail::went_type_id;
     t.trace = [](snakehead::gc::Object* g, Tracer& tr) noexcept {
-        const auto& items = static_cast<const ListObject<Any>*>(static_cast<Object*>(g))->items;
-        trace(tr, items.left());
-        items.trace_buffer(tr);
+        static_cast<const ListObject<Any>*>(static_cast<Object*>(g))->items.trace_gone_to(tr);
     };
     t.trace_range = nullptr;
     return t;

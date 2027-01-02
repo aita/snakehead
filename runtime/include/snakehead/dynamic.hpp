@@ -979,11 +979,19 @@ SNAKEHEAD_INLINE Any plain_part(const FieldList* f, std::int64_t i)
         return Any::of_float(static_cast<const ListObject<double>*>(f->of)->items.begin()[i]);
     return Any::of_object(&StrObject::descriptor, static_cast<const ListObject<str>*>(f->of)->items.begin()[i].object());
 }
+// Whether a list that typed code has is one that dynamic code made (and may be one of Anys again by now, where the call that had it is over)
+inline bool made_by_dynamic(const Object* l)
+{
+    const GcType* const t = l->type;
+    return t->id == snakehead::detail::went_type_id || t->size == ListObject<Any>::gc_type.size;
+}
 // ... a typed list that typed code holds too: the list itself (OrNone: its items may be None), its
 // type as it is written
 template <bool OrNone, class T>
 Any box_list(const list<T>& xs, const char* text)
 {
+    if (made_by_dynamic(xs.object()))   // (itself)
+        return Any::of_object(&ListObject<Any>::descriptor, static_cast<Object*>(xs.object()));
     FieldList* out = make<FieldList>();
     out->of = stored_new(out, xs.object());
     out->kind = &list_kind<OrNone, T>;
@@ -1516,14 +1524,28 @@ struct HandedItems {
 };
 // Typed code holds the typed list that a has, from now on (Keep) or until release(a) (Hold, Back). False: it is a list of Anys by now
 bool held(const Any& a, Given how);
-void touch(const Any& a, FieldList* f);   // (an operation of dynamic code on the typed list f that a is now)
+void touch(const Any& a);   // (an operation of dynamic code on a list that may be a typed one now)
 void release(const Any& a, const Object* typed);
-list<Any> own_items(const Any& a);   // (the list of Anys that a is, itself or by what it was)
-// The list a of dynamic code, each of whose items is just that of the typed list `made`, is that one from now on, for all that have it, and
-// typed code has it as `how` says. Where another thread changed a meanwhile nothing is done, and the conversion is to be made again (again_)
-bool become(const Any& a, const list<Any>& was, const Any& typed, Given how);
-void become_typed(const Any& a, Object* made, const ListKind* kind, const char* text, Given how);
-extern constinit thread_local bool again_;
+list<Any> own_items(const Any& a);   // (a as a list of Anys: itself, whatever it is now, or one that stands for a typed list)
+// What an Any has for the list `of` of dynamic code once it is a typed list
+FieldList* field_for(Object* of, const ListKind* kind, const char* text);
+bool may_become(const Any& a);   // (false, with the TypeError: typed code reads a copy of it at the moment, whose items are of another type)
+// again_: another thread changed a list while it was converted. turned_: a list is a typed one by now, in place of the one that was made of it. In
+// either case the conversion is made again, and finds that
+extern constinit thread_local bool again_, turned_;
+// The list a of dynamic code, each of whose items is just that of `made`, is a typed list from now on, for all that have it: the same object, which
+// takes the items of `made`
+template <class T>
+void become_typed(const Any& a, const list<T>& made, const ListKind* kind, const char* text)
+{
+    if (!may_become(a))
+        return;
+    const list<Any> l = own_items(a), was = l.copy();
+    if (kind->just(made.object(), was) && l.go(was, field_for(l.object(), kind, text), made))
+        turned_ = true;
+    else
+        again_ = true;
+}
 // ... the TypeError where an item is of another type, which is given no other value in a list that both have; false: none is
 SNAKEHEAD_COLD bool other_items(const list<Any>& items, const ListKind* kind, const char* type);
 SNAKEHEAD_COLD void other_found(const std::string& found, const std::string& type);
@@ -1614,6 +1636,10 @@ struct Lending<list<T>, Nones> {
                 lend_as<T, Nones>(items[Int(i)], T(typed[Int(i)]), how);
             return;
         }
+        if (typed_list<T>(a) != nullptr) {   // (it became that one since it was converted)
+            turned_ = true;
+            return;
+        }
         if (typed_now(a) != nullptr || (how == Given::Hold && !kind->just(typed.object(), items))) {
             // (one that is a list of another type; or whose items typed code reads as other values, as a copy)
             lend(a, typed.object(), how, text(), true, sizeof(typename snakehead::detail::ListSlot<T>::type));
@@ -1631,8 +1657,8 @@ struct Lending<list<T>, Nones> {
         // (the lists in it first, which typed code has with it)
         for (std::int64_t i = 0; i < n; i++)
             lend_as<T, Nones>(items[Int(i)], T(typed[Int(i)]), Given::Keep);
-        if (!raised() && !again_)
-            become_typed(a, typed.object(), kind, text(), how);
+        if (!raised() && !again_ && !turned_)
+            become_typed(a, typed, kind, text());
     }
 };
 template <class T, bool Nones>
@@ -1698,8 +1724,8 @@ auto given(const Any& a, F&& f, Lends* lends = nullptr)
             loosen_for(a, std::type_identity<std::remove_cvref_t<decltype(f(a))>>{});
         const auto typed = f(a);
         lend_as<std::remove_cvref_t<decltype(typed)>, Nones>(a, typed, How);
-        if (again_) [[unlikely]] {
-            again_ = false;
+        if (again_ || turned_) [[unlikely]] {
+            again_ = turned_ = false;
             if (!raised())
                 continue;
         }

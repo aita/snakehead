@@ -1578,12 +1578,14 @@ constexpr std::uint32_t owners = 256;
 static_assert(owners <= lock_open >> 2);
 // How often a list was closed, and how often a thread came to open one
 std::atomic<std::uint64_t> times_closed{0}, times_asked{0};
-// An open list hidden again. (Its elements' type is not known here: every list has its length at the same place.)
-using AnyList = ListObject<Int>;
+// An open list hidden again. (Its elements' type is not known here: every list has its length at the same place, but dynamic code's while it is no typed one)
 void hide_again(std::atomic<LockWord>& b) noexcept
 {
     char* const list = reinterpret_cast<char*>(&b) - offsetof(ContainerObject, lock_word);
-    word_ref(*reinterpret_cast<std::size_t*>(list + offsetof(AnyList, items) + decltype(AnyList::items)::shown_at())).exchange(0, std::memory_order_seq_cst);
+    const snakehead::gc::Type* const t = reinterpret_cast<const Object*>(list)->type;
+    const auto at = [&]<class T>(std::type_identity<T>) { return list + offsetof(ListObject<T>, items) + decltype(ListObject<T>::items)::shown_at(); };
+    char* const size = t->size == sizeof(ListObject<Any>) && t->id != went_type_id ? at(std::type_identity<Any>{}) : at(std::type_identity<Int>{});
+    word_ref(*reinterpret_cast<std::size_t*>(size)).exchange(0, std::memory_order_seq_cst);
 }
 LockOwner all_owners[owners];
 struct OwnerNumbers {

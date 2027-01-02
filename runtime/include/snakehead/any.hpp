@@ -209,6 +209,9 @@ struct ListKind {
     bool (*just)(Object* of, const list<Any>& was);        // whether its items are just those, each of its own type and value
     bool (*exchange)(Object* of, const list<Any>& was, const list<Any>& now);   // `now`, which all fit, for all items, where those are just `was`
 };
+namespace dyn {
+SNAKEHEAD_INLINE bool has_gone(const Object* l) noexcept { return static_cast<const ListObject<Any>*>(l)->items.gone(); }
+}
 // A typed list (list[int]) as an Any: the list itself, by reference. What dynamic code does with it
 // reads and changes that one, and storing a value of another type is a TypeError. `is`, id() and
 // copy.deepcopy tell it by `of`.
@@ -239,11 +242,11 @@ struct FieldList final : ListObject<Any> {
     Object* of = nullptr;
     const ListKind* kind = nullptr;
     const char* text = nullptr;   // "list[int]"
-    // The list of Anys that it is by now, for all that have it: a value of another type went in while no typed code held `of`, or typed
-    // code took it as a list of another type (dynamic.hpp, loosen). `of` keeps what it had, for who reads it at the moment.
-    Object* next = nullptr;
-    // Who has `of`: how many operations of dynamic code are changing it (one each), how many calls of typed code it is given to (hold_one
-    // each), and whether typed code keeps it. While neither of the last two is there, a value of another type makes it a list of Anys.
+    // Whether `of` is a list that dynamic code made, which is this typed one now (list<Any>::go). Once it is one of Anys again (dynamic.hpp, loosen), or
+    // of another type, this says nothing any more, and who has an Any of it finds the list by `of`.
+    bool dynamic = false;
+    // Who has it: how many operations of dynamic code are at it (one each, where threads share it), how many calls of typed code it is given to
+    // (hold_one each), and whether typed code keeps it. While neither of the last two is there, a value of another type makes it a list of Anys.
     static constexpr std::uint32_t change_one = 1, hold_one = 1u << 10, kept = 1u << 30, leaving = 1u << 31;
     Counted state{kept};
     enum Plain : std::uint8_t { Other, Ints, Floats, Strs };
@@ -251,30 +254,34 @@ struct FieldList final : ListObject<Any> {
     Plain items_are = Other;   // ... and at any time
     std::uint32_t touched = 0;   // the operations of dynamic code on it since no typed code holds it (dynamic.cpp, touch)
     bool loose() const { return state.load(std::memory_order_relaxed) < hold_one; }
-    std::atomic<Object*>& next_word() const { return reinterpret_cast<std::atomic<Object*>&>(const_cast<Object*&>(next)); }
+    // Whether its list is still it
+    bool now() const { return !dynamic || static_cast<const ListObject<Any>*>(of)->items.gone_to() == this; }
     inline void trace_fields(Tracer& t) const
     {
         ListObject<Any>::trace_fields(t);
         t.edge(of);
-        t.edge(next);
     }
     inline std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
     {
-        if (from == 0) {
+        if (from == 0)
             t.edge(of);
-            t.edge(next);
-        }
         return ListObject<Any>::trace_from(t, from, max_marks);
     }
 };
 // What dynamic code's list a is: the typed list that its items are in, by what an Any has for it, or null, a list of Anys.
-// (by a list of Anys that typed code took, or by a typed list's Any that is a list of Anys again: dynamic.cpp)
-FieldList* typed_behind(const Any& a);
+// (Where threads share it, another one may make it a list of Anys again at any time, unless typed code has it: ChangingTyped, dynamic.cpp)
 SNAKEHEAD_INLINE FieldList* typed_now(const Any& a)
 {
-    if (a.type() == &ListObject<Any>::descriptor ? !dyn::has_gone(a.object_unchecked()) : a.type() != &FieldList::descriptor) [[likely]]
+    const Object* o = a.object_unchecked();
+    if (a.type() == &FieldList::descriptor) {
+        const auto* const f = static_cast<const FieldList*>(o);
+        if (!f->dynamic)
+            return const_cast<FieldList*>(f);
+        o = f->of;
+    } else if (a.type() != &ListObject<Any>::descriptor) [[likely]] {
         return nullptr;
-    return typed_behind(a);
+    }
+    return static_cast<FieldList*>(static_cast<const ListObject<Any>*>(o)->items.gone_to());
 }
 // its items as a list of its own
 list<Any> field_list_items(const Any& a);

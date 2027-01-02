@@ -2163,9 +2163,44 @@ SNAKEHEAD_INLINE void write_whole(T& at, const T& v) noexcept
 // writes size_ and capacity_ after the promotion, which the list's one thread does before another can reach it.
 // But for an open one (docs/design/threads-gc.md section 17): it shows its length again, in size_ and behind_ both, and capacity_ is
 // still 0, which says that it is shared.
-template <class T, bool Hides = false>
-class HeapVec {
+//
+// Goes (the items of dynamic code's lists): one that may become a typed list's in the same object (list<Any>::go). Its first words are the typed
+// one's then, and its own length, 0 then, and its capacity come after those: so each side finds what it looks for at its place, with no test. The
+// capacity says that it is so, and for whom: less than 0, it is the address of what an Any has for the typed list.
+template <class T, bool Goes>
+struct HeapVecWords {
+protected:
+    T* data_ = nullptr;
+    std::size_t size_ = 0;
+    std::size_t capacity_ = 0;
+    // (hides: the block is where data_ is less its header, as nothing moves in a program with threads)
+    union {
+        Object* buffer_ = nullptr;
+        std::size_t behind_;
+    };
+};
+template <class T>
+struct HeapVecWords<T, true> {
+protected:
+    T* data_ = nullptr;
+    std::size_t typed_size_ = 0;
+    std::size_t typed_capacity_ = 0;
+    union {
+        Object* buffer_ = nullptr;
+        std::size_t behind_;
+    };
+    std::size_t size_ = 0;
+    std::size_t capacity_ = 0;
+};
+template <class T, bool Hides = false, bool Goes = false>
+class HeapVec : HeapVecWords<T, Goes> {
     static_assert(std::is_trivially_destructible_v<T>, "a container element has no destructor");
+    using Words = HeapVecWords<T, Goes>;
+    using Words::behind_;
+    using Words::buffer_;
+    using Words::capacity_;
+    using Words::data_;
+    using Words::size_;
 
 public:
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
@@ -2200,12 +2235,18 @@ public:
 #endif
         return size_;
     }
-    SNAKEHEAD_INLINE bool shown_full() const { return shown_size() >= capacity_; }
+    SNAKEHEAD_INLINE bool shown_full() const
+    {
+        if constexpr (Goes)
+            return static_cast<std::ptrdiff_t>(shown_size()) >= static_cast<std::ptrdiff_t>(load_word(capacity_));
+        else
+            return shown_size() >= capacity_;
+    }
     // Whether one that shows a length does so because it is open
     SNAKEHEAD_INLINE bool open_to_all() const
     {
         if constexpr (hides)
-            return capacity_ == 0;
+            return load_word(capacity_) == 0;
         else
             return false;
     }
@@ -2218,7 +2259,7 @@ public:
             word_ref(size_).store(behind_, std::memory_order_release);
     }
     // Where size_ is, for the function that closes a list and knows its elements' type no more (threads.cpp)
-    static constexpr std::size_t shown_at() { return offsetof(HeapVec, size_); }
+    static std::size_t shown_at() { return static_cast<std::size_t>(reinterpret_cast<const char*>(&reinterpret_cast<const HeapVec*>(64)->size_) - reinterpret_cast<const char*>(64)); }
 #endif
     void hide() noexcept
     {
@@ -2236,6 +2277,9 @@ public:
         if constexpr (hides)
             if (hidden())
                 return block_capacity();
+        if constexpr (Goes)
+            if (gone()) [[unlikely]]
+                return 0;
         return capacity_;
     }
     // An element, to read; with threads no way to store one that refers to something, as whoever does has
@@ -2509,34 +2553,34 @@ public:
         other.publish_all();
     }
 
-    // The elements let go of for one, which refers to where they are from now on (list<Any>::go): it is in the block, and is no element.
-    // The length is 0 and there is no room, so that every way that asks for one of the two first finds nothing here.
-    // (the holder's lock held; `from`: one of nobody else's, with that element)
-    void leave(HeapVec& from)
+    // -- Goes (the holder's lock held, but for gone() and gone_to()) --
+    SNAKEHEAD_INLINE bool gone() const requires(Goes) { return static_cast<std::ptrdiff_t>(load_word(capacity_)) < 0; }
+    // What an Any has for the typed list; null: it is not gone
+    SNAKEHEAD_INLINE Object* gone_to() const requires(Goes)
     {
-        swap(from);
-        if constexpr (hides) {
-            if (!hidden()) {
-                block_capacity() = capacity_;
-                size_ = capacity_ = 0;
-            }
-#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
-            word_ref(behind_).store(0, std::memory_order_release);
-#endif
-        } else {
-            size_ = capacity_ = 0;
-        }
+        const std::size_t w = load_word(capacity_);
+        return static_cast<std::ptrdiff_t>(w) < 0 ? reinterpret_cast<Object*>(static_cast<std::uintptr_t>(w << 1)) : nullptr;
     }
-    const T& left() const { return data_[0]; }
-    // ... and not any more: an empty one with no block
-    void come_back()
+    // No elements and no block, and the words that a typed list has are empty too
+    void go(Object* to) requires(Goes)
     {
-        data_ = nullptr;
-        size_ = capacity_ = 0;
-        if constexpr (hides)
-            behind_ = 0;
-        else
-            buffer_ = nullptr;
+        empty_words();
+        write_word(capacity_, static_cast<std::size_t>(reinterpret_cast<std::uintptr_t>(to)) >> 1 | ~(SIZE_MAX >> 1));
+    }
+    void come_back() requires(Goes)
+    {
+        write_word(capacity_, 0);
+        empty_words();
+    }
+    void trace_gone_to(Tracer& t) const requires(Goes)
+    {
+        Object* const before = gone_to();
+        Object* now = before;
+        if (now == nullptr)
+            return;
+        t.edge(now);
+        if (now != before)   // (moved)
+            const_cast<HeapVec*>(this)->capacity_ = static_cast<std::size_t>(reinterpret_cast<std::uintptr_t>(now)) >> 1 | ~(SIZE_MAX >> 1);
     }
 
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
@@ -2545,6 +2589,9 @@ public:
     const T* data_now() const { return reinterpret_cast<const T*>(word_ref(const_cast<std::uintptr_t&>(reinterpret_cast<const std::uintptr_t&>(data_))).load(std::memory_order_acquire)); }
     std::size_t size_now() const
     {
+        if constexpr (Goes)
+            if (gone()) [[unlikely]]   // (the word is the typed list's)
+                return 0;
         if constexpr (hides)   // (of a shared one: size_ stays 0)
             return word_ref(const_cast<std::size_t&>(behind_)).load(std::memory_order_acquire);
         else
@@ -2585,6 +2632,34 @@ public:
     }
 
 private:
+    // (a word that is read with no lock while another thread may write it)
+    static SNAKEHEAD_INLINE std::size_t load_word(const std::size_t& w)
+    {
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        if constexpr (Goes)
+            return word_ref(const_cast<std::size_t&>(w)).load(std::memory_order_acquire);
+#endif
+        return w;
+    }
+    static void write_word(std::size_t& w, std::size_t v)
+    {
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        word_ref(w).store(v, std::memory_order_release);
+#else
+        w = v;
+#endif
+    }
+    void empty_words() requires(Goes)
+    {
+        write_word(size_, 0);
+        write_data(nullptr);
+        write_word(this->typed_size_, 0);
+        this->typed_capacity_ = 0;
+        if constexpr (hides)
+            write_word(behind_, 0);
+        else
+            buffer_ = nullptr;
+    }
     // hides: whether it is a shared container's that has a block
     bool hidden() const { return capacity_ == 0 && data_ != nullptr; }
     std::size_t& block_capacity() const { return *reinterpret_cast<std::size_t*>(reinterpret_cast<char*>(data_) - buffer_header + sizeof(Object)); }
@@ -2721,14 +2796,6 @@ private:
             capacity_ = room;
         }
     }
-    T* data_ = nullptr;
-    std::size_t size_ = 0;
-    std::size_t capacity_ = 0;
-    // (hides: the block is where data_ is less its header, as nothing moves in a program with threads)
-    union {
-        Object* buffer_ = nullptr;
-        std::size_t behind_;
-    };
 };
 
 }  // namespace detail
