@@ -580,6 +580,7 @@ vm_dynamic_unbound_forms
 vm_dynamic_unset_hints
 vm_dynamic_unset_in_loops
 vm_dynamic_values
+vm_dynamic_warnings
 vm_dynamic_whose_inplace
 vm_dynamic_wrong_arguments
 with_narrowing_kept
