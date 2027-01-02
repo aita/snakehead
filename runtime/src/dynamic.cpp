@@ -3612,8 +3612,9 @@ bool typed_find(const TypedTable* t, const Any& key, Any* value, const char* as)
     if (raised())
         return false;
     Any k;
-    for (std::int64_t i = 0; i < t->kind->places(t->of); i++) {   // (as many as there are now: an __eq__ may change it)
-        if (!t->kind->entry(t->of, i, &k, value) || py_hash(k, as) != h)
+    Object* const of = t->kind->stable(t->of);
+    for (std::int64_t i = 0; i < t->kind->places(of); i++) {   // (as many as there are now: an __eq__ may change it)
+        if (!t->kind->entry(of, i, &k, value) || py_hash(k, as) != h)
             continue;
         const bool same = item_equal(key, k);
         if (same || raised())
@@ -3627,8 +3628,9 @@ bool typed_key(const TypedTable* t, const Any& key, Any& held, const char* as)
     const std::int64_t h = py_hash(key, as);
     if (raised())
         return false;
-    for (std::int64_t i = 0; i < t->kind->places(t->of); i++) {
-        if (!t->kind->entry(t->of, i, &held, nullptr) || py_hash(held, as) != h)
+    Object* const of = t->kind->stable(t->of);
+    for (std::int64_t i = 0; i < t->kind->places(of); i++) {
+        if (!t->kind->entry(of, i, &held, nullptr) || py_hash(held, as) != h)
             continue;
         const bool same = item_equal(key, held);
         if (same || raised())
@@ -4040,8 +4042,9 @@ list<Any> dict_list(const Any& d, int what)
                                          },
                                          [&](TypedTable* t) {
                                              Any k, v;
-                                             for (std::int64_t i = 0, n = t->kind->places(t->of); i < n; i++)
-                                                 if (t->kind->entry(t->of, i, &k, &v))
+                                             Object* const of = t->kind->stable(t->of);
+                                             for (std::int64_t i = 0, n = t->kind->places(of); i < n; i++)
+                                                 if (t->kind->entry(of, i, &k, &v))
                                                      add(k, v);
                                              return false;
                                          }});
@@ -4245,13 +4248,14 @@ SetObj* set_read(const Any& a)
     return on_set(a, either{[](SetObj* s) { return s; },
                             [](TypedTable* t) {   // (slot for slot: its order is the typed one's)
                                 SetObj* const s = make<SetObj>();
-                                const std::int64_t n = t->kind->places(t->of);
+                                Object* const of = t->kind->stable(t->of);
+                                const std::int64_t n = t->kind->places(of);
                                 table_reset(s, static_cast<std::uint64_t>(n));
                                 for (std::int64_t i = 0; i < n; i++) {
                                     std::int64_t h = 0;
-                                    const int state = t->kind->slot(t->of, i, &h);
+                                    const int state = t->kind->slot(of, i, &h);
                                     Any key;
-                                    if (state == 0 || (state == 1 && !t->kind->entry(t->of, i, &key, nullptr)))
+                                    if (state == 0 || (state == 1 && !t->kind->entry(of, i, &key, nullptr)))
                                         continue;
                                     s->table.in_place(static_cast<std::size_t>(i)) = state == 1 ? SetSlot{stored(s, key), h} : SetSlot{Any(), -1};
                                     s->fill++;
@@ -4382,10 +4386,13 @@ list<Any> set_list(SetObj* s)
             if (e.live())
                 out.append(e.key);
     }
-    if (Any key; now != nullptr)
-        for (std::int64_t i = 0, n = now->kind->places(now->of); i < n; i++)
-            if (now->kind->entry(now->of, i, &key, nullptr))
+    if (now != nullptr) {
+        Object* const of = now->kind->stable(now->of);
+        Any key;
+        for (std::int64_t i = 0, n = now->kind->places(of); i < n; i++)
+            if (now->kind->entry(of, i, &key, nullptr))
                 out.append(key);
+    }
     return out;
 }
 
@@ -4394,6 +4401,7 @@ list<Any> set_list(SetObj* s)
 template <class F>
 void set_each(SetObj* s, F fn, std::uint64_t from = 0)
 {
+    Object* of = nullptr;   // (of the typed one, whose places another thread may change)
     for (std::uint64_t i = from;; i++) {
         SetSlot e;
         const TypedTable* now = nullptr;
@@ -4409,9 +4417,11 @@ void set_each(SetObj* s, F fn, std::uint64_t from = 0)
             }
         }
         if (now != nullptr) {   // (it kept the slots)
-            const auto n = static_cast<std::uint64_t>(now->kind->places(now->of));
-            while (i < n && (now->kind->slot(now->of, static_cast<std::int64_t>(i), &e.hash) != 1
-                             || !now->kind->entry(now->of, static_cast<std::int64_t>(i), &e.key, nullptr)))
+            if (of == nullptr)
+                of = now->kind->stable(now->of);
+            const auto n = static_cast<std::uint64_t>(now->kind->places(of));
+            while (i < n && (now->kind->slot(of, static_cast<std::int64_t>(i), &e.hash) != 1
+                             || !now->kind->entry(of, static_cast<std::int64_t>(i), &e.key, nullptr)))
                 i++;
             if (i >= n)
                 return;

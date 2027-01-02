@@ -986,6 +986,7 @@ struct TableKind {
     bool (*change)(Object* of, char op, const Any& other);              // of a set: s |= other (&, -, ^), or = for the elements of `other` in its own's place, slot for slot; false: `other` is no set of its type
     bool (*pop)(Object* of, Any* key);                                  // of a set: false where it is empty
     std::uint32_t* (*finger)(Object* of);                               // of a set: where its next pop() begins to look
+    Object* (*stable)(Object* of);                                      // itself, or, when another thread may change it, a copy as it is now, place for place: to read all of it
 };
 enum class TableOf : std::uint8_t { Dict, Set, Frozenset };
 struct TypedTable final : Object {
@@ -1180,6 +1181,7 @@ struct TableAs<dict<HK, HV>> {
     static constexpr bool (*change)(Object*, char, const Any&) = nullptr;
     static constexpr bool (*pop)(Object*, Any*) = nullptr;
     static constexpr std::uint32_t* (*finger)(Object*) = nullptr;
+    static Object* stable(Object* of) { return dict<K, V>::of_object(at(of)).stable().object(); }
 };
 template <class S, class H>
 struct SetAs {
@@ -1187,7 +1189,11 @@ struct SetAs {
     using Object_ = SetObject<T>;
     static Object_* at(Object* of) { return static_cast<Object_*>(of); }
     static std::int64_t size(Object* of) { return S::of_object(at(of)).size().value(); }
-    static std::int64_t places(Object* of) { return static_cast<std::int64_t>(at(of)->table.mask()) + 1; }
+    static std::int64_t places(Object* of)
+    {
+        const LockedRead hold(at(of));
+        return static_cast<std::int64_t>(at(of)->table.mask()) + 1;
+    }
     static bool entry(Object* of, std::int64_t i, Any* key, Any*)
     {
         std::optional<T> x;
@@ -1234,11 +1240,7 @@ struct SetAs {
         T k{};
         if (key_as(key, k) != 1)
             return false;
-        const set<T> s = set<T>::of_object(at(of));
-        if (!s.contains(k) || raised())
-            return false;
-        s.discard(k);
-        return true;
+        return set<T>::of_object(at(of)).discarded(k) && !raised();
     }
     static void clear(Object* of) { set<T>::of_object(at(of)).clear(); }
     static bool change(Object* of, char op, const Any& other);
@@ -1250,6 +1252,7 @@ struct SetAs {
         return x.has_value();
     }
     static std::uint32_t* finger(Object* of) { return &at(of)->table.finger; }
+    static Object* stable(Object* of) { return set<T>::of_object(at(of)).stable().object(); }
 };
 template <class T>
 struct TableAs<set<T>> : SetAs<set<Stored<T>>, T> {
@@ -1262,7 +1265,7 @@ struct TableAs<frozenset<T>> : SetAs<frozenset<Stored<T>>, T> {
 template <class C>
 inline constexpr TableKind table_kind = {&TableAs<C>::Object_::descriptor, Hint<C>::nones, &TableAs<C>::size, &TableAs<C>::places, &TableAs<C>::entry, &TableAs<C>::find, TableAs<C>::slot,
                                          &TableAs<C>::fits, &TableAs<C>::put, &TableAs<C>::take, &TableAs<C>::clear, TableAs<C>::change,
-                                         TableAs<C>::pop, TableAs<C>::finger};
+                                         TableAs<C>::pop, TableAs<C>::finger, &TableAs<C>::stable};
 template <class C>
 Any box_table(Object* of)
 {

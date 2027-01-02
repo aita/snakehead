@@ -3075,6 +3075,8 @@ public:
     {
         (void)take_out(item);
     }
+    // ... and whether it was there
+    bool discarded(const T& item) const { return take_out(item); }
 
     void clear() const
     {
