@@ -100,6 +100,8 @@ shadow_roots: ints past 64 bits
 slice_big: indexes past 64 bits
 star_args_order: ints past 64 bits
 std_array: ints past 64 bits
+std_calls_numbers: statistics needs ints of any size
+std_calls_texts: ipaddress needs ints of any size
 std_datetime: timedelta's limits pass 64 bits (an OverflowError)
 std_datetime_sums: timedelta's limits pass 64 bits (an OverflowError)
 std_decimal: decimal needs ints of any size

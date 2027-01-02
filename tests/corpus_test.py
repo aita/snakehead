@@ -496,6 +496,9 @@ PROGRAMS += [
     ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),
     ("typevars", "tests/modules/typevars/typevars.py", "tests/modules/typevars/typevars.py", []),
     ("std_numbers", "tests/modules/std_numbers/std_numbers.py", "tests/modules/std_numbers/std_numbers.py", []),
+    ("std_calls_numbers", "tests/modules/std_calls/std_calls_numbers.py", "tests/modules/std_calls/std_calls_numbers.py", []),
+    ("std_calls_texts", "tests/modules/std_calls/std_calls_texts.py", "tests/modules/std_calls/std_calls_texts.py", []),
+    ("std_calls_commands", "tests/modules/std_calls/std_calls_commands.py", "tests/modules/std_calls/std_calls_commands.py", []),
     ("crossing", "tests/modules/crossing/crossing.py", "tests/modules/crossing/crossing.py", []),
     ("typedbelow", "tests/modules/typedbelow/typedbelow.py", "tests/modules/typedbelow/typedbelow.py", []),
     ("modeborder", "tests/modules/modeborder/modeborder.py", "tests/modules/modeborder/modeborder.py", []),
@@ -1173,7 +1176,7 @@ WASM_NOT_RUN = {
 
 # Programs that start child processes, which Snakehead does not on Windows and WebAssembly yet (some_systems.py
 # runs there: `import subprocess` itself is the ImportError)
-CHILDREN = {"std_subprocess", "std_subprocess_types", "std_subprocess_failed", "std_subprocess_timeout", "dynamic_paths_files", "threads_children", "os_putenv", "std_numbers"}
+CHILDREN = {"std_subprocess", "std_subprocess_types", "std_subprocess_failed", "std_subprocess_timeout", "dynamic_paths_files", "threads_children", "os_putenv", "std_numbers", "std_calls_commands"}
 # (ssl without threads: a program for WebAssembly has no OpenSSL)
 NEEDS_OPENSSL = {"std_ssl_typed"}
 

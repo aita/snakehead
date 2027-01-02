@@ -154,6 +154,8 @@ std_array: ints past 32 bits
 std_base64: binascii, which base64 uses, computes past 32 bits
 std_binascii: binascii computes past 32 bits
 std_calendar_dates: datetime computes past 32 bits
+std_calls_numbers: statistics needs ints of any size
+std_calls_texts: ipaddress needs ints of any size
 std_datetime: datetime computes past 32 bits
 std_datetime_sums: datetime computes past 32 bits
 std_decimal: decimal needs ints of any size
