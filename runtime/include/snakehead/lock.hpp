@@ -385,6 +385,13 @@ public:
 
     // Whether it is held here: the object is shared, and more than one thread may be there
     SNAKEHEAD_INLINE bool taken() const noexcept { return held_.b != nullptr; }
+    // ... and let go before its end (the last one taken): the operation goes another way
+    SNAKEHEAD_INLINE void let_go() noexcept
+    {
+        if (held_.b != nullptr)
+            detail::lock_drop(held_);
+        held_.b = nullptr;
+    }
 
 private:
     detail::HeldLock held_;
@@ -394,6 +401,7 @@ private:
 class LockedRead {
 public:
     SNAKEHEAD_INLINE explicit LockedRead(const void*, Asked = {}) noexcept {}
+    SNAKEHEAD_INLINE void let_go() noexcept {}
 };
 #else
 class LockedRead {
@@ -411,6 +419,12 @@ public:
     }
     LockedRead(const LockedRead&) = delete;
     LockedRead& operator=(const LockedRead&) = delete;
+    SNAKEHEAD_INLINE void let_go() noexcept
+    {
+        if (held_.b != nullptr)
+            detail::lock_drop_unchanged(held_);
+        held_.b = nullptr;
+    }
 
 private:
     detail::HeldLock held_;
@@ -434,6 +448,12 @@ public:
     }
     LockedElement(const LockedElement&) = delete;
     LockedElement& operator=(const LockedElement&) = delete;
+    SNAKEHEAD_INLINE void let_go() noexcept
+    {
+        if (held_.b != nullptr)
+            detail::lock_drop(held_, 0);
+        held_.b = nullptr;
+    }
 
 private:
     detail::HeldLock held_;
@@ -454,12 +474,14 @@ public:
         if (b_.b != nullptr)
             detail::lock_take(b_);
     }
-    SNAKEHEAD_INLINE ~LockedPair()
+    SNAKEHEAD_INLINE ~LockedPair() { let_go(); }
+    SNAKEHEAD_INLINE void let_go() noexcept
     {
         if (b_.b != nullptr)
             detail::lock_drop(b_);
         if (a_.b != nullptr)
             detail::lock_drop(a_);
+        a_.b = b_.b = nullptr;
     }
     LockedPair(const LockedPair&) = delete;
     LockedPair& operator=(const LockedPair&) = delete;
@@ -512,10 +534,12 @@ inline constexpr bool marked_now(const void*) noexcept { return false; }
 class Locked {
 public:
     SNAKEHEAD_INLINE explicit Locked(const void*, Asked = {}) noexcept {}
+    SNAKEHEAD_INLINE void let_go() noexcept {}
 };
 class LockedPair {
 public:
     SNAKEHEAD_INLINE LockedPair(const void*, const void*) noexcept {}
+    SNAKEHEAD_INLINE void let_go() noexcept {}
 };
 using LockedWrite = Locked;
 using LockedRead = Locked;

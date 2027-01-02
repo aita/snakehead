@@ -166,6 +166,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Standard modules that the register VM has compiled to C++ (`libsnakehead_std.so`, Linux) | built | [docs/design/stdlib-so.md](docs/design/stdlib-so.md) |
 | Threads on the register VM, which take turns | built | [docs/design/vm-threads.md](docs/design/vm-threads.md) |
 | A compiled program that holds the VM: the border between the two, the VM on the incremental collector | built in part | [docs/design/vm-in-programs.md](docs/design/vm-in-programs.md) |
+| One list for typed code and dynamic code | built | [docs/design/list-item-types.md](docs/design/list-item-types.md) |
 | Typed dicts and sets in dynamic code, by reference | built in part (not the VM's dicts) | [docs/design/typed-tables.md](docs/design/typed-tables.md) |
 | `snakehead test`: tests on the register VM, against the release build's C++ with `--native` | built in part | [docs/design/test-native.md](docs/design/test-native.md) |
 | Standard modules over C libraries: zlib, sqlite3, hashlib, bz2, lzma, zstd | built in part | [docs/design/native-libs.md](docs/design/native-libs.md) |

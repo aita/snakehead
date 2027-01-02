@@ -296,6 +296,7 @@ list.sort_i
 list.sort_less
 list.sort_s
 list.sort_t
+list.words
 log.clean = snakehead::log::clean
 log.complain = snakehead::log::complain
 log.converted

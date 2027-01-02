@@ -202,7 +202,7 @@ private:
                 return false;
             fields.emplace_back(of->fields[i], w = box_field(w, of->image, of->field_types[i]));
             // (another object than the field's was made here, and has no address that lasts: pickle.py's)
-            if (raised() || (any_kind(w) == A_OBJ && w.u != fields_of(o)[i].u && !(is_field_list(w) && !is_loose(w.p) && ref_part(w.p).of == fields_of(o)[i].p)))
+            if (raised() || (any_kind(w) == A_OBJ && w.u != fields_of(o)[i].u && !(is_field_list(w) && ref_part(w.p).of == fields_of(o)[i].p)))
                 return false;
         }
         if (fields.empty())

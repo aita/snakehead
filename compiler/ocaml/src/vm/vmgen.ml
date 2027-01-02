@@ -825,10 +825,10 @@ let rec param_type loc (t : ty) =
   | _ -> type_index loc t
 let () = param_type_ref := param_type
 
-(* The type by which the VM refuses a dict of dynamic code that is given to a function that changes what it is given: the lists in it that typed code would have as
-   copies (dynamic.inc, copies_in), as a program compiled to C++ refuses it. A dict of typed code's own is none: its lists are what typed code has. In a program that
-   loads modules every such dict has its type already *)
-let refused_type loc lent (t : ty) =
+(* The type by which the VM takes a dict of dynamic code that is given to a function that changes or keeps what it is given: the lists in it, which the function's
+   hint gives a type, are typed code's too from then on (dynamic.inc, lists_in), as in a program compiled to C++. A dict of typed code's own is none: its lists are
+   what typed code has. In a program that loads modules every such dict has its type already *)
+let taking_type loc lent (t : ty) =
   let rec lists t = match resolve t with
     | TList e -> base_ty e <> TAny || lists e
     | TTuple ts | TUnion ts -> List.exists lists ts
@@ -853,7 +853,7 @@ let refused_type loc lent (t : ty) =
   let held = match resolve t with
     | TUnion ts -> List.exists (fun t -> is_adict (resolve t) && lists t) ts && not (List.exists opaque ts)
     | TOptional t | t -> is_adict t && lists t in
-  if lent <> LRefuse || !shared_dicts || not held then None
+  if (match lent with LRefuse | LKeep | LBack -> false | _ -> true) || !shared_dicts || not held then None
   else match go t with i -> Some i | exception Unsupported _ -> None
 
 (* whether a tuple holds a typed list, which dynamic code changes where it is, and no typed dict, which it does not read *)
@@ -2267,6 +2267,22 @@ and index fc loc (a : expr) (i : expr) d =
    result *)
 (* the image's types of the tuples a host call's signature names (Host_glue.tuple_types), in
    the registers after its n arguments: how many *)
+(* Before a native that goes by the type of the list it is given (vm.cpp, visit_list): a list[Any] in register r may be one that typed code took, a
+   typed list for that code, and is given as one of Anys *)
+and list_words fc (ty : ty) r =
+  match base_ty ty with
+  | TList TAny -> abx fc "CALLN" r 1; word fc (native "list.words")
+  | _ -> ()
+
+and lslice fc loc ty d r base =
+  match base_ty ty with
+  | TList TAny ->
+    let t = temp loc fc in
+    abc fc "MOV" t r 0;
+    list_words fc ty t;
+    abc fc "LSLICE" d t base
+  | _ -> abc fc "LSLICE" d r base
+
 and tuple_args fc loc base n (ts : ty list) =
   let tts = Host_glue.tuple_types ts in
   List.iteri (fun i t ->
@@ -2685,6 +2701,10 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   let one name = let r = expr fc (arg 0) in abc fc name d r 0 in
   (* (the element type of a native ending in _t: its type index the last argument) *)
   let ord_elt = ref None in
+  let words base name =
+    let starts p = String.starts_with ~prefix:p name in
+    if List.exists starts [ "list."; "sorted"; "min_"; "max_"; "sum_" ] && args <> [] then list_words fc (arg 0).ty base;
+    if name = "list.extend" then list_words fc (arg 1).ty (base + 1) in
   let native_call name =
     if not (Natives.known name) then unsupported loc "the built-in %s in the VM" name;
     match !ord_elt with
@@ -2693,12 +2713,14 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       let base = temps loc fc (n + 1) in
       let arr = Array.of_list args in
       List.iter (fun i -> into fc arr.(i) (base + i)) (full_order n order);
+      words base name;
       abx fc "LOADI" (base + n) (type_index loc t + 32768);
       abx fc "CALLN" base (n + 1);
       word fc (native name);
       if base <> d then abc fc "MOV" d base 0
     | _ ->
       let base = window fc loc args order in
+      words base name;
       abx fc "CALLN" base (List.length args);
       word fc (native name);
       if base <> d then abc fc "MOV" d base 0 in
@@ -2962,7 +2984,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
        abc fc "DYNTO" d r (lent_number lent); word fc (param_type loc t))
   | DynTo (t, lent) ->
     let r = expr fc (arg 0) in
-    abc fc "DYNTO" d r (lent_number lent); word fc (match refused_type loc lent t with Some i -> i | None -> read_type loc t)
+    abc fc "DYNTO" d r (lent_number lent); word fc (match taking_type loc lent t with Some i -> i | None -> read_type loc t)
   | Narrow t when base_ty (arg 0).ty = TAny || union_ok (arg 0).ty || (match base_ty (arg 0).ty, base_ty t with (TClass _ | TOptional (TClass _)), TClass k -> not (is_protocol k) | _ -> false) ->
     (* (an Any, a union's Any word, or an object narrowed to a subclass: one check, UNBOX's) *)
     let c, w = any_what t in
@@ -3090,6 +3112,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       let base = temps loc fc 2 in
       abc fc "MOV" base rd 0;
       abc fc "MOV" (base + 1) rk 0;
+      list_words fc (arg 0).ty base;
       abx fc "CALLN" base 2;
       word fc (native "list.erase")
     | t -> unsupported loc "del of a %s item in the VM" (ty_name t))
@@ -3102,7 +3125,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     into fc (arg 2) (base + 1);
     match base_ty (arg 0).ty with
     | TStr -> abc fc "SLICE" d rs base
-    | _ -> abc fc "LSLICE" d rs base)
+    | _ -> lslice fc loc (arg 0).ty d rs base)
   | AssertFail -> (
     let t = temp loc fc in
     abc fc "LOADB" t 0 0;
@@ -3186,6 +3209,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
             | _ -> into fc x (base + 1 + i)) [ arg 1; arg 2 ];
         into fc (arg 3) (base + 3);
         abx fc "LOADI" (base + 4) (!flags + 32768);
+        list_words fc recv base;
         abx fc "CALLN" base 5;
         word fc (native "slice3");
         if base <> d then abc fc "MOV" d base 0
@@ -3205,6 +3229,8 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
               | _ -> into fc x (base + 1 + i)) bounds;
         (match bounds with [ _; _; st ] -> into fc st (base + 3) | _ -> abx fc "LOADI" (base + 3) (1 + 32768));
         abx fc "LOADI" (base + 5) (!flags + 32768);
+        list_words fc recv base;
+        if set then list_words fc (List.nth args (List.length args - 1)).ty (base + 4);
         abx fc "CALLN" base 6;
         word fc (native ("list." ^ n));
         if base <> d then abc fc "MOV" d base 0
@@ -3236,7 +3262,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
         let base = temps loc fc 2 in
         into fc (arg 1) base;
         into fc (arg 2) (base + 1);
-        abc fc "LSLICE" d rl base
+        lslice fc loc (arg 0).ty d rl base
       | TDictView _, "list" -> native_call "list.copy"
       | TList _, "list" when (match (arg 0).e with Call (Builtin { bk = DictView _; _ }, _, _) -> true | _ -> false) -> into fc (arg 0) d
       | TDict _, ("keys" | "keys_view" | "values" | "values_view" | "items" | "items_view") when live_view ty -> native_call "view.new"
@@ -4442,7 +4468,7 @@ and write_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ~ptys ~params ~
     | Some t -> (try 1 + param_type defloc t with Unsupported _ -> 0) in
   let n = List.length lents - List.length ptys in   (* (a method's self has no type) *)
   let words = List.mapi (fun i t ->
-      match Option.bind (if i + n < 0 then None else List.nth_opt lents (i + n)) (fun l -> refused_type defloc l t) with
+      match Option.bind (if i + n < 0 then None else List.nth_opt lents (i + n)) (fun l -> taking_type defloc l t) with
       | Some i -> 1 + i
       | None -> param_word (Some t)) ptys in
   List.iter (u32 b) (List.init (nparams - List.length words) (fun _ -> 0) @ words);

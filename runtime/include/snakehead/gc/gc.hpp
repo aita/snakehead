@@ -817,6 +817,13 @@ SNAKEHEAD_GC_INLINE void log_store(Heap &h, const Object *o) noexcept
  * reads it set with no order of its own, and an object whose bit is clear is no other thread's to touch. It
  * stays set when a shared cycle gives the object back to its region: the page's bitmap says what is, the
  * bit only what cannot be. */
+#if defined(__SANITIZE_THREAD__)
+#define SNAKEHEAD_GC_TSAN 1
+#elif defined(__has_feature)
+#if __has_feature(thread_sanitizer)
+#define SNAKEHEAD_GC_TSAN 1
+#endif
+#endif
 class TypeWord {
 public:
     constexpr TypeWord(const Type *t) noexcept : word_(t) {}
@@ -827,10 +834,17 @@ public:
     TypeWord &operator=(const TypeWord &) noexcept { return *this; }
     ~TypeWord() = default;
 
+    /* (The type of a shared object may be replaced beside this read: a list of Anys that typed code takes. Either type is right for
+     * who reads it here, as what it goes on with is asked again under the object's lock. The read is one of a whole word on every
+     * machine; written as an atomic one it could not be joined with the next, so that only ThreadSanitizer is told so.) */
+#if defined(SNAKEHEAD_GC_TSAN)
+    SNAKEHEAD_GC_INLINE const Type *get() const noexcept { return get_beside(); }
+#else
     SNAKEHEAD_GC_INLINE const Type *get() const noexcept
     {
         return reinterpret_cast<const Type *>(reinterpret_cast<std::uintptr_t>(word_) & ~std::uintptr_t{1});
     }
+#endif
     /* get() of an object that another region's thread may be promoting (set_shared()) */
     const Type *get_beside() const noexcept
     {
@@ -838,7 +852,11 @@ public:
     }
     SNAKEHEAD_GC_INLINE operator const Type *() const noexcept { return get(); }
     SNAKEHEAD_GC_INLINE const Type *operator->() const noexcept { return get(); }
+#if defined(SNAKEHEAD_GC_TSAN)
+    bool may_be_shared() const noexcept { return (reinterpret_cast<const std::atomic<std::uintptr_t> *>(&word_)->load(std::memory_order_relaxed) & 1) != 0; }
+#else
     SNAKEHEAD_GC_INLINE bool may_be_shared() const noexcept { return (reinterpret_cast<std::uintptr_t>(word_) & 1) != 0; }
+#endif
     void replace(const Type *t) noexcept   /* (a shared object's beside readers: hence the atomic store) */
     {
         if (!may_be_shared())

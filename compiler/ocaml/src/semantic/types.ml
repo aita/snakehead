@@ -2049,6 +2049,12 @@ let any_place_text target = Printf.sprintf "an Any value where %s is expected" (
 let any_test target =
   Printf.sprintf "isinstance(x, %s)" (match target with TList _ -> "list" | TDict _ -> "dict" | TClass c -> c.cname | t -> ty_name t)
 
+(* Whether some value may be an item of a list[t] and of a list[u]: they have a member in common, or one of them is a class below the other's *)
+let may_hold_alike t u =
+  let members (t : ty) = match t with TUnion ts -> ts | TOptional t -> [ t; TNone ] | t -> [ t ] in
+  let alike a b = equal_ty a b || match a, b with TClass a, TClass b -> subclass a b || subclass b a | _ -> false in
+  List.exists (fun a -> List.exists (alike a) (members u)) (members t)
+
 let dyn_to loc ~target (e : expr) =
   (* a union: the value checked to be of one of its members' types first *)
   let e = match target with
@@ -2056,6 +2062,13 @@ let dyn_to loc ~target (e : expr) =
       let type_of t = mk (TypeRef (match t with TTupleOf _ -> TTuple [] | TEnum en -> TClass (Option.get (twin_class en)) | t -> t)) (TType t) loc in
       dyn "builtin:union" TAny loc (e :: mk (Str (ty_name target)) TStr loc :: List.map type_of ts)
     | _ -> e in
+  (* (a list that the flow of types gave several types, where typed code takes one of them: what it holds when it is given says whether it goes,
+     as of a list of any values, which its name is made then) *)
+  (match target, e.e with
+   | (TList t | TOptional (TList t)), Call (Builtin { bk = AnyBox | Dyn "reflist"; _ }, [ { ty = TList u | TOptional (TList u); _ } as x ], _)
+     when dynamic_now () && not (equal_ty t u) && may_hold_alike t u && not (fresh x || hinted_value x) ->
+     error loc "a %s made into an Any would be copied" (ty_name x.ty)
+   | _ -> ());
   if dyn_reads_as target then Builtin_facts.call (DynTo (target, if Syntax.Ast.in_loop_copy loc then LLoop else LKeep)) target loc [ e ]
   else if (match target with TFunc _ | TOptional (TFunc _) -> true | _ -> false) then
     error loc "a function held in an untyped name of dynamic code where %s is expected is not supported yet: it takes and gives Anys (write it there, as a lambda or as the name of a def with hints)" (ty_name target)

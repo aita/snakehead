@@ -563,7 +563,24 @@ and none_of_call ?expected (x : expr) =
   | (Call _ | CallValue _ | Comp _) when x.ty = TNone && expected <> Some TNone && dynamic_now () ->
     let res = new_var (Hidden.none_result x.loc) TAny in
     mk (Comp ([ mk_stmt (ExprStmt x) x.loc; mk_stmt (Assign (res, to_any x.loc (mk None_ TNone x.loc))) x.loc ], res)) TAny x.loc
-  | _ -> twinned ?expected x
+  | _ -> twinned ?expected (given_back x)
+
+(* What a typed function gives dynamic code may be a list of dynamic code that it was given (`ys = sort_it(xs)`). That one is a list[int] only
+   until the call ends, so no name is a list[int] for it: an Any *)
+and given_back (x : expr) =
+  let rec lists (t : ty) = match t with
+    | TList TAny -> []
+    | TList _ -> [ t ]
+    | TOptional t | TMaybe t | TTupleOf t | TDict (_, t) -> lists t
+    | TTuple ts | TUnion ts -> List.concat_map lists ts
+    | _ -> [] in
+  match x.e with
+  | Call ((Func _ | Generic _ | Method _ | GenericMethod _ | Super _), args, _) when dynamic_now () && lists x.ty <> [] ->
+    let given = List.concat_map (fun (a : expr) -> match a.e with Call (Builtin { bk = DynTo (t, _); _ }, _, _) -> lists t | _ -> []) args in
+    let gives = lists x.ty in
+    let rec within (t : ty) = t :: (match t with TList e -> List.concat_map within (lists e) | _ -> []) in
+    if List.exists (fun g -> List.exists (equal_ty g) gives) (List.concat_map within given) then to_any x.loc x else x
+  | _ -> x
 
 (* A typed module's Enum member that typed code gives dynamic code is its twin's there (Enum_twins),
    whatever is done with it; and the twin's class, which a function of dynamic code may give, is the

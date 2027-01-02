@@ -294,6 +294,8 @@ namespace detail {
 inline constexpr std::uint64_t lent_type = 0x6c656e74;
 // ... and of the type that copy has, whose changes dynamic code asks about first (dynamic.hpp, own_list)
 inline constexpr std::uint64_t copy_type = 0x636f7079;
+// ... and of the type that a list of Anys has whose items are a typed list's by now (list.hpp, went_type)
+inline constexpr std::uint64_t went_type_id = 0x77656e74;
 // ... and of the VM's own types of a list or a dict that another function traces (runtime/vm/vm.cpp)
 inline constexpr std::uint64_t variant_type = 0x76617269;
 // ... and of the box of a value class's value in an Any, a copy each time (any.hpp, ValueBox)
@@ -319,7 +321,7 @@ SNAKEHEAD_INLINE const Descriptor* descriptor_of(const Object* o)
     if (t->id == detail::variant_type)
         return d;
 #endif
-    if (d == nullptr || (!detail::describes(d, t) && t->id != detail::lent_type && t->id != detail::copy_type)) [[unlikely]]
+    if (d == nullptr || (!detail::describes(d, t) && t->id != detail::lent_type && t->id != detail::copy_type && t->id != detail::went_type_id)) [[unlikely]]
         detail::unseen_type(t);
 #endif
     return d;
@@ -2161,9 +2163,49 @@ SNAKEHEAD_INLINE void write_whole(T& at, const T& v) noexcept
 // writes size_ and capacity_ after the promotion, which the list's one thread does before another can reach it.
 // But for an open one (docs/design/threads-gc.md section 17): it shows its length again, in size_ and behind_ both, and capacity_ is
 // still 0, which says that it is shared.
-template <class T, bool Hides = false>
-class HeapVec {
+//
+// Goes (the items of dynamic code's lists): one that may become a typed list's in the same object (list<Any>::go). Its first words are the typed
+// one's then, and its own length, 0 then, and its capacity come after those: so each side finds what it looks for at its place, with no test. The
+// capacity says that it is so, and for whom: less than 0, it is the address of what an Any has for the typed list.
+// The VM's (vm.cpp, `aside`): the same words for both, and one more, which says what the capacity says here. Its length, as this class gives it, is 0
+// then, so that what reads it as a list of Anys and does not ask finds it empty. (What writes it in place and is no method of this asks for its type)
+template <class T, bool Goes>
+struct HeapVecWords {
+protected:
+    static constexpr bool aside = false;
+    T* data_ = nullptr;
+    std::size_t size_ = 0;
+    std::size_t capacity_ = 0;
+    // (hides: the block is where data_ is less its header, as nothing moves in a program with threads)
+    union {
+        Object* buffer_ = nullptr;
+        std::size_t behind_;
+    };
+};
+template <class T>
+struct HeapVecWords<T, true> {
+protected:
+    static constexpr bool aside = false;
+    T* data_ = nullptr;
+    std::size_t typed_size_ = 0;
+    std::size_t typed_capacity_ = 0;
+    union {
+        Object* buffer_ = nullptr;
+        std::size_t behind_;
+    };
+    std::size_t size_ = 0;
+    std::size_t capacity_ = 0;
+};
+template <class T, bool Hides = false, bool Goes = false>
+class HeapVec : HeapVecWords<T, Goes> {
     static_assert(std::is_trivially_destructible_v<T>, "a container element has no destructor");
+    using Words = HeapVecWords<T, Goes>;
+    using Words::behind_;
+    using Words::buffer_;
+    using Words::capacity_;
+    using Words::data_;
+    using Words::size_;
+    using Words::aside;
 
 public:
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
@@ -2184,6 +2226,8 @@ public:
     {
         if constexpr (hides)
             return capacity_ != 0 ? size_ : behind_;   // (a tracer asks while another thread hides the length that an open one shows)
+        else if constexpr (aside)
+            return gone() ? 0 : size_;
         else
             return size_;
     }
@@ -2196,14 +2240,24 @@ public:
         if constexpr (hides)
             return word_ref(const_cast<std::size_t&>(size_)).load(std::memory_order_acquire);
 #endif
+        if constexpr (aside)
+            return gone() ? 0 : size_;
         return size_;
     }
-    SNAKEHEAD_INLINE bool shown_full() const { return shown_size() >= capacity_; }
+    SNAKEHEAD_INLINE bool shown_full() const
+    {
+        if constexpr (Goes)
+            return static_cast<std::ptrdiff_t>(shown_size()) >= static_cast<std::ptrdiff_t>(load_word(capacity_));
+        else if constexpr (aside)
+            return gone() || size_ >= capacity_;
+        else
+            return shown_size() >= capacity_;
+    }
     // Whether one that shows a length does so because it is open
     SNAKEHEAD_INLINE bool open_to_all() const
     {
         if constexpr (hides)
-            return capacity_ == 0;
+            return load_word(capacity_) == 0;
         else
             return false;
     }
@@ -2216,7 +2270,7 @@ public:
             word_ref(size_).store(behind_, std::memory_order_release);
     }
     // Where size_ is, for the function that closes a list and knows its elements' type no more (threads.cpp)
-    static constexpr std::size_t shown_at() { return offsetof(HeapVec, size_); }
+    static std::size_t shown_at() { return static_cast<std::size_t>(reinterpret_cast<const char*>(&reinterpret_cast<const HeapVec*>(64)->size_) - reinterpret_cast<const char*>(64)); }
 #endif
     void hide() noexcept
     {
@@ -2234,6 +2288,9 @@ public:
         if constexpr (hides)
             if (hidden())
                 return block_capacity();
+        if constexpr (Goes || aside)
+            if (gone()) [[unlikely]]
+                return 0;
         return capacity_;
     }
     // An element, to read; with threads no way to store one that refers to something, as whoever does has
@@ -2507,12 +2564,45 @@ public:
         other.publish_all();
     }
 
+    // -- Goes, or aside (the holder's lock held, but for gone() and gone_to()) --
+    SNAKEHEAD_INLINE bool gone() const requires(Goes || aside) { return static_cast<std::ptrdiff_t>(load_word(gone_word())) < 0; }
+    // What an Any has for the typed list; null: it is not gone
+    SNAKEHEAD_INLINE Object* gone_to() const requires(Goes || aside)
+    {
+        const std::size_t w = load_word(gone_word());
+        return static_cast<std::ptrdiff_t>(w) < 0 ? reinterpret_cast<Object*>(static_cast<std::uintptr_t>(w << 1)) : nullptr;
+    }
+    // No elements and no block, and the words that a typed list has are empty too
+    void go(Object* to) requires(Goes || aside)
+    {
+        empty_words();
+        write_word(gone_word(), static_cast<std::size_t>(reinterpret_cast<std::uintptr_t>(to)) >> 1 | ~(SIZE_MAX >> 1));
+    }
+    void come_back() requires(Goes || aside)
+    {
+        write_word(gone_word(), 0);
+        empty_words();
+    }
+    void trace_gone_to(Tracer& t) const requires(Goes || aside)
+    {
+        Object* const before = gone_to();
+        Object* now = before;
+        if (now == nullptr)
+            return;
+        t.edge(now);
+        if (now != before)   // (moved)
+            const_cast<HeapVec*>(this)->gone_word() = static_cast<std::size_t>(reinterpret_cast<std::uintptr_t>(now)) >> 1 | ~(SIZE_MAX >> 1);
+    }
+
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
     // What a read without the holder's lock loads (list::item_shared): each by itself; that they belong
     // together the count beside the lock says.
     const T* data_now() const { return reinterpret_cast<const T*>(word_ref(const_cast<std::uintptr_t&>(reinterpret_cast<const std::uintptr_t&>(data_))).load(std::memory_order_acquire)); }
     std::size_t size_now() const
     {
+        if constexpr (Goes)
+            if (gone()) [[unlikely]]   // (the word is the typed list's)
+                return 0;
         if constexpr (hides)   // (of a shared one: size_ stays 0)
             return word_ref(const_cast<std::size_t&>(behind_)).load(std::memory_order_acquire);
         else
@@ -2553,6 +2643,46 @@ public:
     }
 
 private:
+    // (a word that is read with no lock while another thread may write it)
+    static SNAKEHEAD_INLINE std::size_t load_word(const std::size_t& w)
+    {
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        if constexpr (Goes)
+            return word_ref(const_cast<std::size_t&>(w)).load(std::memory_order_acquire);
+#endif
+        return w;
+    }
+    static void write_word(std::size_t& w, std::size_t v)
+    {
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        word_ref(w).store(v, std::memory_order_release);
+#else
+        w = v;
+#endif
+    }
+    std::size_t& gone_word() requires(Goes || aside)
+    {
+        if constexpr (Goes)
+            return capacity_;
+        else
+            return this->aside_;
+    }
+    const std::size_t& gone_word() const requires(Goes || aside) { return const_cast<HeapVec*>(this)->gone_word(); }
+    void empty_words() requires(Goes || aside)
+    {
+        write_word(size_, 0);
+        write_data(nullptr);
+        if constexpr (Goes) {
+            write_word(this->typed_size_, 0);
+            this->typed_capacity_ = 0;
+        } else {
+            capacity_ = 0;
+        }
+        if constexpr (hides)
+            write_word(behind_, 0);
+        else
+            buffer_ = nullptr;
+    }
     // hides: whether it is a shared container's that has a block
     bool hidden() const { return capacity_ == 0 && data_ != nullptr; }
     std::size_t& block_capacity() const { return *reinterpret_cast<std::size_t*>(reinterpret_cast<char*>(data_) - buffer_header + sizeof(Object)); }
@@ -2689,14 +2819,6 @@ private:
             capacity_ = room;
         }
     }
-    T* data_ = nullptr;
-    std::size_t size_ = 0;
-    std::size_t capacity_ = 0;
-    // (hides: the block is where data_ is less its header, as nothing moves in a program with threads)
-    union {
-        Object* buffer_ = nullptr;
-        std::size_t behind_;
-    };
 };
 
 }  // namespace detail

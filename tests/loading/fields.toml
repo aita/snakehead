@@ -1,0 +1,4 @@
+# The program of tests/loading/fields_app.py.
+
+[exports]
+modules = ["shares_api"]

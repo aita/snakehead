@@ -579,6 +579,22 @@ std::string any_repr_alone(const Any& a)
 std::atomic<bool (*)(const Any& a, dict<str, Any>& out)> dyn_dict_hook{nullptr};
 std::atomic<char (*)(const Any& a, DynPair pair, void* data)> dyn_pairs_hook{nullptr};
 std::atomic<Any (*)(const Object* o, const str* name, bool* found)> dyn_extras_hook{nullptr};
+}  // namespace snakehead
+// -- a list of Anys whose items typed code has (list.hpp, Went)
+namespace snakehead::dyn {
+std::atomic<const WentOps*> went_ops{nullptr};
+// A list of Anys' header while its items are another object's, a typed list
+const GcType went_type = [] {
+    GcType t = ListObject<Any>::gc_type;
+    t.id = detail::went_type_id;
+    t.trace = [](snakehead::gc::Object* g, Tracer& tr) noexcept {
+        static_cast<const ListObject<Any>*>(static_cast<Object*>(g))->items.trace_gone_to(tr);
+    };
+    t.trace_range = nullptr;
+    return t;
+}();
+}  // namespace snakehead::dyn
+namespace snakehead {
 
 // The text of an exception by its class's own __str__ or __repr__ (report.cpp's, set once a class
 // of the program registers one): false where it has none

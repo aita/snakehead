@@ -841,16 +841,19 @@ and special_call st env (o : value) (c : cls) name args k =
   if not (match o with Ref { exact; _ } -> exact | _ -> true) && not (List.for_all (fun d -> method_of d name == m) (below c)) then raise No;
   call st env m o args k
 
+(* (a list[Any] whose items typed code has in a list of their type shows none at the place: dynamic.hpp, Went) *)
+and untaken st env c t k = if t = TList TAny then test st env (C.Un ("!", dyn "quick_owned" [ c ])) k else k env
+
 (* a[i], [t] the type that it is given as *)
 and item st env (a : value) (i : value) (t : ty) k =
   no_puts env;
   match known env a, known env i with
   | Tup vs, Num (C.Id n) when (match int_of_string_opt n with Some n -> n >= 0 && n < List.length vs | None -> false) -> k env (List.nth vs (int_of_string n))
   | a, Dyn i -> st.worth <- true; int_given st env "n" (id "snakehead::dyn::quick_small") [ i ] (fun env n -> item st (learn env i n) a n t k)
-  | As_is (c, TList e), Num i ->
-    int_given st env "at" (rt "quick_index") [ i; dyn "quick_size" [ c ] ] (fun env at -> match at with
+  | As_is (c, (TList e as l)), Num i ->
+    untaken st env c l (fun env -> int_given st env "at" (rt "quick_index") [ i; dyn "quick_size" [ c ] ] (fun env at -> match at with
         | Num at -> of_type st env "item" e (dyn "quick_item" [ c; at ]) k
-        | _ -> raise No)
+        | _ -> raise No))
   | Dyn c, Num i ->
     st.worth <- true;
     int_given st env "size" (id "snakehead::dyn::quick_length") [ c ] (fun env size -> match size with
@@ -889,7 +892,7 @@ and builtin st env (x : expr) (b : builtin) args k =
       | _ -> raise No)
   | Abs, [ a ] -> eval st env a (fun env a -> magnitude st env a k)
   | Len, [ a ] -> eval st env a (fun env v -> match v with
-      | As_is (c, TList _) -> hold st env "std::int64_t" "size" (dyn "quick_size" [ c ]) (fun env c -> k env (Num c))
+      | As_is (c, (TList _ as l)) -> untaken st env c l (fun env -> hold st env "std::int64_t" "size" (dyn "quick_size" [ c ]) (fun env c -> k env (Num c)))
       | Tup vs -> k env (Num (id (string_of_int (List.length vs))))
       | _ -> raise No)
   | Dyn spec, _ ->
@@ -911,7 +914,7 @@ and builtin st env (x : expr) (b : builtin) args k =
      | "getitem", "", [ a; i ] -> eval st env a (fun env a -> eval st env i (fun env i -> item st env a i TAny k))
      | "len", "", [ a ] -> eval st env a (fun env a -> match known env a with
          | Dyn c -> st.worth <- true; int_given st env "size" (id "snakehead::dyn::quick_length") [ c ] k
-         | As_is (c, TList _) -> hold st env "std::int64_t" "size" (dyn "quick_size" [ c ]) (fun env c -> k env (Num c))
+         | As_is (c, (TList _ as l)) -> untaken st env c l (fun env -> hold st env "std::int64_t" "size" (dyn "quick_size" [ c ]) (fun env c -> k env (Num c)))
          | Tup vs -> k env (Num (id (string_of_int (List.length vs))))
          | (Made (_, c) | Ref { cls = c; _ }) as o -> special_call st env o c "__len__" [] k
          | _ -> raise No)
@@ -1092,7 +1095,7 @@ and run st env (body : stmt list) : C.stmt list =
     | ForList (v, xs, body) when not v.boxed && v.vglobal = None -> eval st env xs (fun env list ->
         let element = match xs.ty with TList t -> t | _ -> raise No in
         match list with
-        | As_is (c, _) -> over st env v (dyn "quick_size" [ c ]) (fun env i k -> of_type st env v.vname element (dyn "quick_item" [ c; i ]) k) body go
+        | As_is (c, l) -> untaken st env c l @@ fun env -> over st env v (dyn "quick_size" [ c ]) (fun env i k -> of_type st env v.vname element (dyn "quick_item" [ c; i ]) k) body go
         | _ -> raise No)
     | ForIter (v, xs, body) when not v.boxed && v.vglobal = None && v.vty = TAny ->
       let xs = match xs.e with Call (Builtin { bk = AnyBox | Dyn "iter"; _ }, [ a ], _) -> a | _ -> xs in
@@ -1103,7 +1106,7 @@ and run st env (body : stmt list) : C.stmt list =
             int_given st env "size" (id "snakehead::dyn::quick_length") [ c ] (fun env size -> match size with
                 | Num size -> over st env v size (fun env i k -> of_type st env v.vname TAny (dyn "quick_part" [ c; i ]) k) body go
                 | _ -> raise No)
-          | As_is (c, TList TAny) -> over st env v (dyn "quick_size" [ c ]) (fun env i k -> of_type st env v.vname TAny (dyn "quick_item" [ c; i ]) k) body go
+          | As_is (c, (TList TAny as l)) -> untaken st env c l @@ fun env -> over st env v (dyn "quick_size" [ c ]) (fun env i k -> of_type st env v.vname TAny (dyn "quick_item" [ c; i ]) k) body go
           | _ -> raise No)
     | ForRange (v, a, b, step, body) when not v.boxed && v.vglobal = None && step <> 0L && Int64.compare (Int64.abs step) 0x40000000L < 0 ->
       eval st env a (fun env a -> eval st env b (fun env b -> match known env a, known env b with

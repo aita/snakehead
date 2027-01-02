@@ -424,7 +424,7 @@ The module's mode decides ([types-and-options.md](types-and-options.md), 8), on 
 ## 14. Lists that both sides hold
 
 **Decided** by the owner (2026-12-31): in dynamic code (mode `python`) a list that the program and a loaded module both hold is changed by either, with no `TypeError`, as in CPython. Typed modules
-(the mode `snakehead`) stay as they are: a list is converted at their border, and a change that would not reach the other side is a `TypeError`.
+(the mode `snakehead`) have one list with the other side too, since 0.5, while it holds just the values of their hint ([list-item-types.md](list-item-types.md)).
 
 A `list[int]` and a list of dynamic code have different layouts ([dynamic-speed.md](dynamic-speed.md), 4), so what a `dict[int, list[str]]` of the program's was given by a module was a copy. The compiler makes no typed list
 where a module may have it too, and leaves all others as they are:

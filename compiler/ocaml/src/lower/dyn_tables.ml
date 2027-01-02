@@ -211,8 +211,8 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
             | Some s ->
               match s.msig.params with
               | [ p ] ->
-                (match lent_text (match Semantic.Given.meth_lents s with [ l ] when purpose = Dynamic_code -> l | _ -> LRead) p.pty "v" with
-                 | Some x -> Printf.sprintf ", false, nullptr, nullptr, [](snakehead::Object* o, const snakehead::Any& v) { const auto x_ = %s; if (!snakehead::raised()) %s->%s(x_); }" x cast (cpp_name s)
+                (match lent_text ~until:Dyn_conv.Lends (match Semantic.Given.meth_lents s with [ l ] when purpose = Dynamic_code -> l | _ -> LRead) p.pty "v" with
+                 | Some x -> Printf.sprintf ", false, nullptr, nullptr, [](snakehead::Object* o, const snakehead::Any& v) { %sconst auto x_ = %s; if (!snakehead::raised()) %s->%s(x_); }" (if Dyn_conv.holds_to_end x then "snakehead::dyn::Lends lends_; " else "") x cast (cpp_name s)
                  | None -> "")
               | _ -> "" in
           Some (Printf.sprintf "    {%s, %s, &snakehead::dyn::property_set%s}," (c_string me.mname) get put)) c.methods in

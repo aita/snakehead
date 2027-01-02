@@ -2199,7 +2199,7 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
         emit(now.in_t(b) ? ST_DGETITEM_TM : now.in_t(c) ? ST_DGETITEM_MT : ST_DGETITEM_MM, pc).v[H_C] = reg(c);
         pieces.back().v[H_OFS] = align8(sizeof(VTuple));   // (tuple_class's field_offset, which the first tuple sets)
         by_dyn(pieces.back());
-        pieces.back().more = ST_LOOSE_GET;
+        pieces.back().more = ST_TAKEN_GET;
         wrote_t(a);
         return true;
     case DOp::SetItem:
@@ -2208,7 +2208,7 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
             return true;
         }
         by_dyn(emit(ST_DSETITEM, pc));   // (a store while the collector marks too)
-        pieces.back().more = ST_LOOSE_SET;
+        pieces.back().more = ST_TAKEN_SET;
         wrote_t(a);
         return true;
     case DOp::GetAttr:
@@ -2533,11 +2533,7 @@ void Compiler::instruction(std::uint32_t pc)
             emit(now.in_f(c) ? ST_SETF_F : now.in_t(c) ? ST_SETF_T : ST_SETF_M, pc).v[H_OFS] = reg(b);
         SNAKEHEAD_VM_STORES(pieces.back(), ST_STORE);
         break;
-#if SNAKEHEAD_VM_BORDER
     case LGET: { static constexpr StencilId t[] = T6(LGETW); binary(pc, t, b, c); wrote_t(a); break; }
-#else
-    case LGET:
-#endif
     case LGETI: case LGETR: { static constexpr StencilId t[] = T6(LGET); binary(pc, t, b, c); wrote_t(a); break; }
     case LGETF: { static constexpr StencilId t[] = T6(LGETF); binary(pc, t, b, c); wrote_f(a); break; }
     case LGETB: { static constexpr StencilId t[] = T6(LGETB); binary(pc, t, b, c); wrote_t(a); break; }
@@ -2925,9 +2921,9 @@ bool Compiler::run(FnCode* out)
 #endif
         case H_new: v = reinterpret_cast<std::uint64_t>(&h_new); break;
         case H_arith: v = reinterpret_cast<std::uint64_t>(&h_arith); break;
-        case H_loose_ints: v = reinterpret_cast<std::uint64_t>(&LooseList<Int>::gc_type); break;
-        case H_loose_floats: v = reinterpret_cast<std::uint64_t>(&LooseList<double>::gc_type); break;
-        case H_loose_refs: v = reinterpret_cast<std::uint64_t>(&LooseList<Object*>::gc_type); break;
+        case H_taken_ints: v = reinterpret_cast<std::uint64_t>(&TakenAs<Int>::type); break;
+        case H_taken_floats: v = reinterpret_cast<std::uint64_t>(&TakenAs<double>::type); break;
+        case H_taken_refs: v = reinterpret_cast<std::uint64_t>(&TakenAs<Object*>::type); break;
         case H_holds: v = reinterpret_cast<std::uint64_t>(&h_holds); break;
         case H_resume: v = reinterpret_cast<std::uint64_t>(&h_resume); break;
         case H_suspend: v = reinterpret_cast<std::uint64_t>(&h_suspend); break;

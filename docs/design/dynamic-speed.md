@@ -335,8 +335,7 @@ give a name to an object of another class wherever a proof may be thought of it.
 
 ## 4. Containers
 
-A `list[int]` and a `list[Any]` have different layouts, on both back ends, and one becomes the other
-by copying. A copy that anything else can see is a wrong program. So:
+A `list[int]` and a `list[Any]` have different layouts, on both back ends. A copy that anything else can see is a wrong program. So:
 
 1. **Between inferred names there is no copy.** Lists are invariant: a `list[int]` that reaches an `Any`, or
    a name that is a `list[Any]`, is a conflict of its element type, which becomes `Any`. The
@@ -349,14 +348,11 @@ by copying. A copy that anything else can see is a wrong program. So:
    A slice, an insertion or a removal touches its own items only. `buf = self.buf`, the only thing `buf` is, counts as
    written too.
    About 70 places of `dynamic.cpp`, and those of the VM, take a list's items; they go through one accessor.
-4. **A list of dynamic code given where a hint says `list[int]`** is converted to a new one. What typed code does with that one
+4. **A list of dynamic code given where a hint says `list[int]`** is that list for typed code too ([list-item-types.md](list-item-types.md), 0.5). What typed code does with it
    is known before (`Semantic.Given`, over the calls: a parameter is read, changed or kept, and whether dynamic code may run
-   meanwhile), and says what becomes of the old one (`Hir.lent`, written into each conversion by `Opt.Lend`): nothing; no
-   change by dynamic code from then on; its items put back when the call ends (a `try` around the call, whose `finally` is
-   `give_back`); or a TypeError at once. What the analysis does not understand counts as kept and changed.
-   A list that takes no change has a header type of its own, which each change compares (`list<T>::changing`), and
-   no read does. On the C++ path that is 1% of the instructions of the engine of section 9, none of section 9's programs,
-   4% of a loop of nothing but `append` and `pop`, and 12% of one of nothing but `xs[i] = k`. The VM tests the type there anyway.
+   meanwhile), and says how long it takes no other value (`Hir.lent`, written into each conversion by `Opt.Lend`). What the analysis does not understand counts as kept and changed.
+   Only code that reads has a copy. One of values that are converted for a call (ints for a `list[float]`) takes no change until that ends: it has a header type of its own, which each change compares
+   (`list<T>::changing`), and no read does.
    The new list has a header type of its own as well (`CopyType`; no list has a word more), and dynamic code asks for it before it
    changes a typed list: the runtime where the list is in an `Any`, else a call that `Opt.Lend` writes before the change
    (`own_list`). Not for a list that the function made, nor for a field or a module variable that only such lists are stored in, and once

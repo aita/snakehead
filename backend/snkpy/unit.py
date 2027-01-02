@@ -2544,11 +2544,12 @@ class Unit(Front):
                 return False
             words = self.item_words([b + i for i in range(c)], kind)
             self.may_make(slow)
-            p = self.cell(self.class_of(40), 40, slow)
+            size = 40 if kind else 48  # (one of Anys has a word more: vm.cpp, HeapVecWords)
+            p = self.cell(self.class_of(size), size, slow)
             self.put_made([self.core("word of", [self.need(MADE_LIST, kind)])], p, 0)
             for at in [8, 16, 24]:
                 self.core("store word in size", [zero, self.offset(p, at)])
-            self.put_made([zero], p, 32)
+            self.put_made([zero] * ((size - 32) // 8), p, 32)
             if c:
                 self.new_items(p, words, slow)
         done = [m.go(-1, [p])]

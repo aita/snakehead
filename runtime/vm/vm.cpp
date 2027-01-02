@@ -328,6 +328,48 @@ using VDictS = DictObject<str, Word>;
 // (a list of Anys that dynamic code gave typed code is not changed: list.hpp, changing)
 template <>
 inline constexpr bool snakehead::detail::Lendable<snakehead::vm::Word> = true;
+// ... and one that typed code took is that code's in place (list.hpp, Went; dynamic.inc, take_list): a typed list, whose words these are, with the
+// word aside for what an Any has for it
+template <>
+struct snakehead::detail::HeapVecWords<snakehead::vm::Word, false> {
+protected:
+    static constexpr bool aside = true;
+    snakehead::vm::Word* data_ = nullptr;
+    std::size_t size_ = 0;
+    std::size_t capacity_ = 0;
+    union {
+        Object* buffer_ = nullptr;
+        std::size_t behind_;
+    };
+    std::size_t aside_ = 0;
+#if defined(SNAKEHEAD_VM_BORDER) && SNAKEHEAD_VM_BORDER
+    std::size_t room_ = 0;   // (one that goes over to the program that holds the VM becomes the runtime's in place, which has so many words: border.inc, list_over)
+#endif
+};
+namespace snakehead::vm {
+extern const GcType went_words;
+// The header of a list of dynamic code that typed code took as a list[T] (take_list)
+template <class T>
+struct TakenAs {
+    static const GcType type;
+};
+}
+template <>
+struct snakehead::dyn::Went<snakehead::vm::Word> {
+    using Word = snakehead::vm::Word;
+    static const GcType* type() { return &snakehead::vm::went_words; }
+    template <class U>
+    static const GcType* as() { return &snakehead::vm::TakenAs<U>::type; }
+    static std::int64_t size(const Object* l);
+    static bool item(const Object* l, std::int64_t at, Word& out);
+    static void copy(const Object* l, const list<Word>& out);
+    static void append(const Object* l, const Word& x);
+    static bool put(const Object* l, std::int64_t at, const Word& x);
+    static bool take(const Object* l, std::int64_t at, Word* out);
+    static bool splice(const Object* l, const Bound& lo, const Bound& hi, Int step, const list<Word>& xs, std::int64_t* given, std::int64_t* wanted);
+    static void erase(const Object* l, const Bound& lo, const Bound& hi, Int step);
+    static bool exchange(const Object* l, const list<Word>& was, const list<Word>& now);
+};
 
 namespace snakehead::vm {
 // A dict of typed code holds its values raw (ints, floats or references, by the dict's static
@@ -455,9 +497,13 @@ Word box_field(Word v, const Image* im, std::uint32_t t);
 // Anys made for it.
 bool is_typed_ref(const Object* o);
 Object* any_list_of(Object* o);
+Object* shared_words(Object* o);   // the typed list o as a list[Any] of typed code, the same list (Went)
 Object* typed_ref_of(Object* o);   // (for typed code, which may have it any time from now on)
 std::int64_t ref_size(const Object* o);
 Word typed_ref_item(Object* o, std::int64_t i);
+Word given_back(Object* o);
+const Object* object_of_list(const Object* o);
+Object* as_words(Object* o);
 // w, an Any, as a value of type t; member: a union's member (of a tuple too), whose dict may be a
 // typed one, held as it is
 // The attributes dynamic code gave o after its __init__, a dict[str, Any], or null (dynamic.inc)
@@ -586,7 +632,8 @@ template <>
 inline snakehead::Any from_w<snakehead::Any>(Word w) { return over(w); }
 inline bool is_shared_list(const Object* o)
 {
-    return o->type == &ListObject<snakehead::Any>::gc_type || snakehead::dyn::is_lent(o, &ListObject<snakehead::Any>::gc_type);
+    return o->type == &ListObject<snakehead::Any>::gc_type || (o->type->id == snakehead::detail::went_type_id && o->type != &went_words)   // (a typed list now)
+        || snakehead::dyn::is_lent(o, &ListObject<snakehead::Any>::gc_type);
 }
 // A list, a dict or a set of the VM's keeps its form while C++ of the VM works on it and code of the program may run (an
 // element's __repr__, a sort's key, the iterator of an extend()): held by name it does not go over then (border.inc, can_go).
@@ -613,11 +660,50 @@ struct Holding {
 template <class T>
 inline list<T> list_at(Object* o) { return list<T>::of_object(static_cast<ListObject<T>*>(o)); }
 
+// A list of dynamic code that typed code took (dynamic.inc, take_list): the same object, a typed list for that code from then on. Here it is one of T
+// where nothing else is said (visit_own_list, list_get), as typed code's registers of a list[T] have it; the operations of a list[Any] (list<Word>) and
+// those of an Any (is_typed_ref) go by its word aside, which has what dynamic code reads and changes it through (FieldListW)
+inline constexpr std::uint64_t taken_type = 0x74616b65;
+template <class T>
+constexpr GcType taken_heap_type()
+{
+    GcType t = snakehead::heap_type<ListObject<T>>();
+    t.size = sizeof(ListObject<Word>);
+    t.extension = &ListObject<Word>::descriptor;
+    t.id = taken_type;
+    t.trace = [](snakehead::gc::Object* g, Tracer& tr) noexcept {
+        static_cast<const ListObject<T>*>(static_cast<Object*>(g))->trace_fields(tr);
+        static_cast<const ListObject<Word>*>(static_cast<Object*>(g))->items.trace_gone_to(tr);
+    };
+    if (t.trace_range != nullptr)
+        t.trace_range = [](snakehead::gc::Object* g, Tracer& tr, std::size_t from, std::uint64_t max_marks) noexcept -> std::size_t {
+            if (from == 0)
+                static_cast<const ListObject<Word>*>(static_cast<Object*>(g))->items.trace_gone_to(tr);
+            return static_cast<const ListObject<T>*>(static_cast<Object*>(g))->trace_from(tr, from, max_marks);
+        };
+    return t;
+}
+template <class T>
+const GcType TakenAs<T>::type = taken_heap_type<T>();
+// (objects that an Any does not hold as they are: a list, a tuple)
+struct Inside;
+template <>
+struct TakenAs<Inside> {
+    static const GcType type;
+};
+const GcType TakenAs<Inside>::type = taken_heap_type<Object*>();
+inline const snakehead::gc::Type* taken_plain(const snakehead::gc::Type* t)
+{
+    return t == &TakenAs<Int>::type ? &ListObject<Int>::gc_type : t == &TakenAs<double>::type ? &ListObject<double>::gc_type
+        : t == &TakenAs<bool>::type ? &ListObject<bool>::gc_type : &ListObject<Object*>::gc_type;
+}
+inline bool is_taken(const Object* o) { return o->type->id == taken_type; }
+
 // a list's type: of one that is typed code's copy of dynamic code's, the type it would have (dynamic.hpp, CopyType)
 inline const snakehead::gc::Type* plain_type(const Object* o)
 {
     const snakehead::gc::Type* const t = o->type;
-    return t->id == snakehead::detail::copy_type ? static_cast<const snakehead::dyn::CopyType*>(t)->plain : t;
+    return t->id == snakehead::detail::copy_type ? static_cast<const snakehead::dyn::CopyType*>(t)->plain : t->id == taken_type ? taken_plain(t) : t;
 }
 
 // f(list<T>) for the list's element type; o is no typed list held by an Any, which typed code's registers never
@@ -655,7 +741,7 @@ again:
     if (t == &ListObject<float>::gc_type)
         return f(list_at<float>(o));
 #endif
-    if (t != &ListObject<Word>::gc_type && t->id == snakehead::detail::copy_type) [[unlikely]] {
+    if (t != &ListObject<Word>::gc_type && (t->id == snakehead::detail::copy_type || t->id == taken_type)) [[unlikely]] {
         t = plain_type(o);   // (no call here: the callers stay leaves)
         goto again;
     }
@@ -666,7 +752,9 @@ again:
 template <class F>
 decltype(auto) visit_list(Object* o, F&& f)
 {
-    return visit_own_list(is_typed_ref(o) ? any_list_of(o) : o, static_cast<F&&>(f));
+    if (o->type == &went_words) [[unlikely]]   // (its operations see to where the items are)
+        return f(list_at<Word>(o));
+    return visit_own_list(!is_taken(o) && is_typed_ref(o) ? any_list_of(o) : o, static_cast<F&&>(f));
 }
 
 // the kind a list of kind `kind` is kept as: with SNAKEHEAD_VM_NARROW_LISTS 0, a list of a
@@ -758,17 +846,20 @@ void trace_raw_list(snakehead::gc::Object* g, Tracer& t) noexcept
         mark_raw(t, x);
     o->items.trace_buffer(t);
 }
-// What an Any's reference to a typed list says of it: at one place in each of the objects that are one (ref_part)
+// What an Any's reference to a typed list says of it
 enum Plain : std::uint32_t { Other, Ints, Floats, Strs, Bools, Objects };   // (what the items are; strs and objects: an Any's as they are)
 struct RefPart {
-    Object* of = nullptr;          // the list, for typed code
-    const GcType* own = nullptr;   // ... its type while no mark is on it
+    Object* of = nullptr;          // the list, as typed code has it: one that typed code made, or one of dynamic code's (is_taken)
+    Object* home = nullptr;        // what dynamic code is given for it, where that is another: a list of the program's that holds the VM (border.inc)
+    const GcType* own = nullptr;   // its type while no mark is on it
     const Image* im = nullptr;     // ... whose type t the list is of
     std::uint32_t t = 0;
     Plain plain = Other;
     bool loose = false;   // no typed code holds the list: a value of another type makes it a list of Anys (loosen)
-    bool out = true;      // `of` has the items; else this object does (LooseList)
-    bool lent = false;    // ... from now on, as typed code may have `of` any time
+    bool soft = false;    // dynamic code made the list: it is loose while no typed code holds it
+    bool back = false;    // it is a list of Anys again, and this says nothing any more
+    std::uint32_t holds = 0;   // the calls of typed code that have it until they end (hold_ref)
+    std::uint32_t touched = 0;   // the operations of dynamic code on it since none has it (touch_ref)
 };
 struct FieldListW final : ListObject<Word> {
     static const GcType gc_type;
@@ -778,52 +869,22 @@ struct FieldListW final : ListObject<Word> {
     {
         ListObject<Word>::trace_fields(t);
         t.edge(ref.of);
+        t.edge(ref.home);
     }
     std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
     {
-        if (from == 0)
+        if (from == 0) {
             t.edge(ref.of);
+            t.edge(ref.home);
+        }
         return ListObject<Word>::trace_from(t, from, max_marks);
     }
 };
-// A list that dynamic code made where a hint says its items (typed_list_of), ints, floats, bools or strs: it has them itself, as a typed list has,
-// and a loop that is written for them gets a list of theirs, the blocks exchanged (ref_list, and back: ref_own)
-template <class T>
-struct LooseList final : ListObject<T> {
-    static const GcType gc_type;
-    static const Descriptor descriptor;
-    RefPart ref;
-    void trace_fields(Tracer& t) const
-    {
-        ListObject<T>::trace_fields(t);
-        t.edge(ref.of);
-    }
-    std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
-    {
-        if (from == 0)
-            t.edge(ref.of);
-        return ListObject<T>::trace_from(t, from, max_marks);
-    }
-};
-inline constexpr std::uint64_t loose_type = 0x6c6f6f73;
-template <class T>
-constexpr GcType loose_heap_type()
-{
-    GcType t = snakehead::heap_type<LooseList<T>>();
-    t.id = loose_type;
-    return t;
-}
-template <class T>
-const GcType LooseList<T>::gc_type = loose_heap_type<T>();
-template <class T>
-const Descriptor LooseList<T>::descriptor = snakehead::detail::runtime_descriptor<LooseList<T>>("list", Kind::List);
-// (not sizeof(ListObject<Word>): a 32-bit machine's compiler puts the part in the padding at a list's end)
-inline constexpr std::size_t ref_at = offsetof(FieldListW, ref);
-static_assert(offsetof(LooseList<Int>, ref) == ref_at && offsetof(LooseList<double>, ref) == ref_at
-              && offsetof(LooseList<bool>, ref) == ref_at && offsetof(LooseList<Object*>, ref) == ref_at);
-inline RefPart& ref_part(Object* o) { return *reinterpret_cast<RefPart*>(reinterpret_cast<char*>(o) + ref_at); }
-inline const RefPart& ref_part(const Object* o) { return *reinterpret_cast<const RefPart*>(reinterpret_cast<const char*>(o) + ref_at); }
-inline bool is_loose(const Object* o) { return o->type->id == loose_type; }
+// (one whose items are not its own words as Anys: taken, or one that stands for a list of typed code's, went_words; its word aside says through what)
+inline bool is_gone(const Object* o) { return is_taken(o) || o->type == &went_words; }
+inline const Object* ref_object(const Object* o) { return is_gone(o) ? static_cast<const ListObject<Word>*>(o)->items.gone_to() : o; }
+inline const RefPart& ref_part(const Object* o) { return static_cast<const FieldListW*>(ref_object(o))->ref; }
+inline RefPart& ref_part(Object* o) { return const_cast<RefPart&>(ref_part(static_cast<const Object*>(o))); }
 // a list of Anys, lent to typed code or not (dynamic.hpp, lend)
 inline bool is_lent_list(const Object* o)
 {
@@ -879,6 +940,22 @@ inline void list_set_checked(Object* o, Int i, Word w)
         using T = std::remove_cvref_t<decltype(l.pop())>;
         l.set(i, from_w<T>(w));
     });
+}
+// Whether the list o is one of Anys to who has it so, as a list[Any] or as what a native was given for one (list.words). What typed code makes of it
+// while a native calls back does not change that: the native goes on with visit_kept and list_get_kept
+inline bool has_words(const Object* o) { return plain_type(o) == &ListObject<Word>::gc_type || o->type == &went_words; }
+template <class F>
+decltype(auto) visit_kept(Object* o, bool words, F&& f)
+{
+    if (words && is_taken(o)) [[unlikely]]
+        return f(list_at<Word>(o));
+    return visit_list(o, static_cast<F&&>(f));
+}
+inline Word list_get_kept(Object* o, bool words, std::int64_t i)
+{
+    if (words && is_taken(o)) [[unlikely]]
+        return list_at<Word>(o)[Int(i)];
+    return list_get(o, i);
 }
 // The elements, each as a Word.
 template <class F>
@@ -1073,6 +1150,7 @@ struct Func {
     std::string_view shown;  // as a traceback shows it
     std::string_view qualname;   // as a value's repr and the errors of a call name it (outer.<locals>.f, C.m)
     std::string_view file;
+    bool lends = false;       // a parameter's list is lent until the function returns (dynamic.inc, Lent)
     bool varied = false;      // the first of the defs that a parameter of Iterable or Sequence makes (dynamic.inc, variant_for)
     bool typed_of = false;    // what typed code has for a function of dynamic code: that one is what it captured (dynamic.inc, typed_function)
     bool uncounted = false;   // made by the compiler (its name starts with $): no level of the recursion limit
@@ -2248,14 +2326,28 @@ Word call_typed(Word fn, const Word* args, std::uint32_t n);
 #define call_typed call_value
 #endif
 
+// The elements of a list that a sort sets aside, and whether the program changed the empty one since (CPython tests its allocated size). One that is a
+// typed list for whoever has it so (Went) has no block that is its own to ask
+template <class T>
+void set_empty(const list<T>& l)
+{
+    if (l.went())
+        l.clear();
+    else
+        std::remove_cvref_t<decltype(l.object()->items)>().swap(l.object()->items);
+}
+template <class T>
+bool changed_meanwhile(const list<T>& l) { return l.went() ? l.size().value() != 0 : l.object()->items.capacity() != 0; }
+
 // The keys of a list's elements, key(x) for each, until one raises (pending). The list is walked an element at a
 // time, as CPython walks it: a key that makes it longer or shorter is asked of what is there then (list.hpp's
 // list_max_by_ does the same on the C++ path)
 void keys_of(Object* o, Word key, list<Word>& elems, list<Word>& keys)
 {
+    const bool words = has_words(o);
     for (std::int64_t i = 0; !raised(); i++) {
         Word x = wi(0);
-        const bool there = visit_list(o, [&](auto l) {
+        const bool there = visit_kept(o, words, [&](auto l) {
             const auto at = l.at_now(i);
             if (at)
                 x = to_w(*at);
@@ -2280,11 +2372,12 @@ void sort_by(Object* o, Word key, Less less, bool reverse)
     list_each(o, [&](Word w) { elems.append(w); });
     if (!snakehead::dyn::check_change(o))
         return;
-    visit_list(o, [&](auto l) { decltype(l.object()->items)().swap(l.object()->items); });
+    const bool words = has_words(o);
+    visit_kept(o, words, [](auto l) { set_empty(l); });
     auto put_back = [&](const std::uint32_t* idx) {
-        visit_list(o, [&](auto l) {
+        visit_kept(o, words, [&](auto l) {
             using T = std::remove_cvref_t<decltype(l.pop())>;
-            decltype(l.object()->items)().swap(l.object()->items);
+            set_empty(l);
             for (std::int64_t i = 0; i < elems.size().value(); i++)
                 l.append(from_w<T>(elems.unchecked(idx != nullptr ? idx[i] : static_cast<std::uint32_t>(i))));
         });
@@ -2298,7 +2391,7 @@ void sort_by(Object* o, Word key, Less less, bool reverse)
         }
         keys.append(k);
     }
-    const bool modified = visit_list(o, [&](auto l) { return l.object()->items.capacity() != 0; });
+    const bool modified = visit_kept(o, words, [](auto l) { return changed_meanwhile(l); });
     const std::size_t n = static_cast<std::size_t>(elems.size().value());
     std::vector<std::uint32_t> idx(n);
     for (std::size_t i = 0; i < n; i++)
@@ -2326,7 +2419,8 @@ void sort_less(Object* o, Word less, bool reverse)
     list_each(o, [&](Word w) { elems.append(w); });
     if (!snakehead::dyn::check_change(o))
         return;
-    visit_list(o, [&](auto l) { decltype(l.object()->items)().swap(l.object()->items); });
+    const bool words = has_words(o);
+    visit_kept(o, words, [](auto l) { set_empty(l); });
     bool modified = false;
     {
         const std::size_t n = static_cast<std::size_t>(elems.size().value());
@@ -2344,10 +2438,10 @@ void sort_less(Object* o, Word less, bool reverse)
         const bool failed = raised();
         if (reverse && !failed)
             std::reverse(idx.begin(), idx.end());
-        modified = !failed && visit_list(o, [&](auto l) { return l.object()->items.capacity() != 0; });
-        visit_list(o, [&](auto l) {
+        modified = !failed && visit_kept(o, words, [](auto l) { return changed_meanwhile(l); });
+        visit_kept(o, words, [&](auto l) {
             using T = std::remove_cvref_t<decltype(l.pop())>;
-            decltype(l.object()->items)().swap(l.object()->items);
+            set_empty(l);
             for (std::size_t i = 0; i < n; i++)
                 l.append(from_w<T>(elems.unchecked(failed ? static_cast<std::int64_t>(i) : idx[i])));
         });
@@ -2368,9 +2462,10 @@ Word extreme_less(Object* o, Word first, bool max, const Word* dflt)
     }
     list<Word> best;   // (rooted: first() may change the list)
     hold_raw(best);
-    best.append(list_get(o, 0));
+    const bool words = has_words(o);
+    best.append(list_get_kept(o, words, 0));
     for (std::int64_t i = 1; i < list_size(o) && !raised(); i++) {
-        const Word two[2] = {list_get(o, i), best.unchecked(0)};
+        const Word two[2] = {list_get_kept(o, words, i), best.unchecked(0)};
         if (call_typed(first, two, 2).i != 0 && !raised())
             best.set_unchecked(0, two[0]);
     }
@@ -3049,6 +3144,7 @@ constexpr NativeEntry native_table[] = {
     {"dyn.zip_longest", NV(x) *r = wp(nullptr); NE},
     {"dyn.holds_list", NV(x) *r = to_w(holds_list_word(a[0], iv(a[1]))); NE},
     {"dyn.typed_list_of", NV(x) *r = typed_list_word(a[0], iv(a[1])); NE},
+    {"list.words", NV(x) *r = wp(as_words(a[0].p)); NE},   // (a list[Any], for the native called next)
     {"dyn.hand", NV(x) *r = hand_word(a[0], iv(a[1])); NE},
     {"dyn.handed", NV(x) snakehead::handed_now = 0; *r = a[0]; NE},
     {"list.own", NV(x) if (a[0].p != nullptr) (void)snakehead::dyn::changing_typed(a[0].p); *r = wi(0); NE},
@@ -3485,7 +3581,7 @@ constexpr NativeEntry native_table[] = {
     {"percent_chr", NV(x) *r = of_str(snakehead::percent_chr(iv(a[0]))); NE},
     {"exc.add_note", NV(x) snakehead::exception_add_note(static_cast<BaseException*>(a[0].p), as_str(a[1])); *r = wp(nullptr); NE},
     // id(x) of an object: its identity number (moving collectors keep it)
-    {"id", NV(x) *r = wI(snakehead::id_number(a[0].p)); NE},
+    {"id", NV(x) *r = wI(snakehead::id_number(object_of_list(a[0].p))); NE},
     {"math.exp", NV(x) *r = wf(snakehead::math::exp(a[0].f)); NE},
     {"math.exp2", NV(x) *r = wf(snakehead::math::exp2(a[0].f)); NE},
     {"math.expm1", NV(x) *r = wf(snakehead::math::expm1(a[0].f)); NE},
@@ -4038,6 +4134,8 @@ Native native_named(const std::string& n)
 
 struct Vm;
 std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str);
+// Whether the items of a list whose type says t for them are Anys: what reads such a list by its type reads Anys, whatever typed code took it as
+inline bool any_items(const Image* im, std::uint32_t t) { return im->types[t].any_value() && im->types[t].items.empty(); }
 
 std::string gen_text(Object* o);
 std::string fn_text(Object* o);
@@ -4097,6 +4195,11 @@ Word builtin_foreign(std::string_view spec, const Word* x, std::uint32_t n);
 Word own_mapping(Word m);
 Word own_container(Word w);
 bool foreign_list(Word w);
+Word own_behind(Word w);
+Word list_of_any_foreign(Word w);
+void loosen_foreign(Word w);
+Word lend_foreign(Word w, const struct Image* im, std::uint32_t t, Word out, snakehead::dyn::Given how);
+void give_back_foreign(Word w, const Object* of);
 #if SNAKEHEAD_VM_LOADING
 bool foreign_dict(Word w);
 #else
@@ -4412,7 +4515,7 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str_)
             return d.tag == T_LIST ? "[...]" : "(...)";
         std::string s = d.tag == T_LIST ? "[" : "(";
         std::int64_t n = 0;
-        list_each(w.p, [&](Word x) {
+        list_each(any_items(im, d.a) ? as_words(w.p) : w.p, [&](Word x) {
             if (n++ > 0)
                 s += ", ";
             s += text_of(x, im, d.a, false);
@@ -4655,9 +4758,10 @@ bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct)
     case T_TUPOF: {
         if (list_size(a.p) != list_size(b.p))
             return false;
+        const bool words = any_items(im, d.a);
         // (an element's __eq__ may change the lengths: read again, as CPython)
         for (std::int64_t i = 0; i < list_size(a.p) && i < list_size(b.p); i++)
-            if (!equal(list_get(a.p, i), list_get(b.p, i), im, d.a))
+            if (!equal(list_get_kept(a.p, words, i), list_get_kept(b.p, words, i), im, d.a))
                 return false;
         return list_size(a.p) == list_size(b.p);
     }
@@ -4804,8 +4908,9 @@ int compare3(Word a, Word b, const Image* im, std::uint32_t t)
     case T_LIST:
     case T_TUPOF: {
         const std::int64_t n = list_size(a.p), m = list_size(b.p);
+        const bool words = any_items(im, d.a);
         for (std::int64_t i = 0; i < n && i < m; i++) {
-            const Word x = list_get(a.p, i), y = list_get(b.p, i);
+            const Word x = list_get_kept(a.p, words, i), y = list_get_kept(b.p, words, i);
             if (equal(x, y, im, d.a))
                 continue;
             return compare3(x, y, im, d.a);
@@ -5352,7 +5457,7 @@ inline bool is_list_object(const Object* o)
         || t == &ListObject<std::int8_t>::gc_type || t == &ListObject<std::int16_t>::gc_type
         || t == &ListObject<std::uint16_t>::gc_type || t == &ListObject<std::int32_t>::gc_type
         || t == &ListObject<std::uint32_t>::gc_type || t == &ListObject<float>::gc_type || is_typed_ref(o) || is_lent_list(o)
-        || snakehead::dyn::is_copy(o);
+        || snakehead::dyn::is_copy(o) || is_taken(o);
 }
 inline bool is_dict_object(const Object* o) { return is_dict_type_s(o->type) || is_dict_type_i(o->type) || is_a_dict(o); }
 
@@ -5374,19 +5479,10 @@ std::int64_t any_member(Word w, const Image* im, const TypeDesc& d)
     return -1;
 }
 
-// a list's element i as an Any
-Word any_of_element(Object* o, std::int64_t i)
+// The element i of a list that is no reference to one, as an Any
+Word any_of_item(Object* o, std::int64_t i)
 {
-    if (is_typed_ref(o)) [[unlikely]]
-        return typed_ref_item(o, i);
-#if !defined(SNAKEHEAD_THREADS)   // (else under its lock)
-    if (o->type == &ListObject<Word>::gc_type) {   // (what a loop walks)
-        const auto& items = static_cast<ListObject<Word>*>(o)->items;
-        if (static_cast<std::uint64_t>(i) < items.size()) [[likely]]
-            return items[static_cast<std::size_t>(i)];
-    }
-#endif
-    return visit_list(o, [&](auto l) -> Word {
+    return visit_own_list(o, [&](auto l) -> Word {
         using T = std::remove_cvref_t<decltype(l.pop())>;
         const auto x = l[Int(i)];
         if constexpr (std::is_same_v<T, Word>)
@@ -5404,6 +5500,20 @@ Word any_of_element(Object* o, std::int64_t i)
         else
             return to_w(x);
     });
+}
+// ... and of any list
+Word any_of_element(Object* o, std::int64_t i)
+{
+    if (is_typed_ref(o)) [[unlikely]]
+        return typed_ref_item(o, i);
+#if !defined(SNAKEHEAD_THREADS)   // (else under its lock)
+    if (o->type == &ListObject<Word>::gc_type) {   // (what a loop walks)
+        const auto& items = static_cast<ListObject<Word>*>(o)->items;
+        if (static_cast<std::uint64_t>(i) < items.size()) [[likely]]
+            return items[static_cast<std::size_t>(i)];
+    }
+#endif
+    return any_of_item(o, i);
 }
 
 // The text of what an Any holds: its str() (as_str) or its repr(). A list's elements are read
@@ -5462,7 +5572,7 @@ std::string any_text(Word w, bool as_str_)
             return "[...]";
         std::string s = "[";
         bool first = true;
-        visit_list(o, [&](auto l) {
+        visit_list(as_words(o), [&](auto l) {
             using T = std::remove_cvref_t<decltype(l.pop())>;
             for (const auto& x : l) {
                 if (!first)
@@ -5611,7 +5721,7 @@ slog::Value log_typed(slog::Convert& c, Word w, const Image* im, std::uint32_t t
     case T_LIST:
     case T_TUPOF:
         return log_items(c, w.p, slog::Value::Kind::list, [&](slog::Items& items) {
-            list_each(w.p, [&](Word x) { items.add(log_typed(c, x, im, d.a)); });
+            list_each(any_items(im, d.a) ? as_words(w.p) : w.p, [&](Word x) { items.add(log_typed(c, x, im, d.a)); });
         });
     case T_TUPLE:
         return log_items(c, w.p, slog::Value::Kind::list, [&](slog::Items& items) {
@@ -6075,8 +6185,8 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
             }
 #endif
             if (k == A_OBJ && is_typed_ref(w.p))
-                w = wp(want == &ListObject<Word>::gc_type ? any_list_of(w.p) : typed_ref_of(w.p));
-            ok = k == A_OBJ && (plain_type(w.p) == want || plain_type(w.p) == narrow || is_any_list(w.p));   // (or a list of dynamic code)
+                w = wp(e == T_ANY && ed.items.empty() ? shared_words(w.p) : want == &ListObject<Word>::gc_type ? any_list_of(w.p) : typed_ref_of(w.p));
+            ok = k == A_OBJ && ((is_gone(w.p) && e == T_ANY) || plain_type(w.p) == want || plain_type(w.p) == narrow || is_any_list(w.p));   // (or a list of dynamic code)
             *out = w;
             break;
         }
@@ -6955,6 +7065,7 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
             p.name = r.vtext();
             p.kind = r.u8();
             p.lent = p.kind >> 4;
+            f->lends = f->lends || p.lent == static_cast<std::uint8_t>(Given::Hold) || p.lent == static_cast<std::uint8_t>(Given::Back);
             p.kind &= 15;
             p.dflt = r.u8();
             p.value = r.p;
@@ -8193,9 +8304,10 @@ bool op_lin(Word* R, std::uint32_t ins, [[maybe_unused]] const std::uint32_t* at
     const std::uint32_t t = *at;
     const Word x = R[opB(ins)];
     // (an __eq__ it calls may change the list: its length read at each step)
+    const bool words = any_items(im, t);
     bool found = false;
     for (std::int64_t i = 0; !found && i < own_list_size(R[opC(ins)].p); i++) {
-        found = equal(own_list_get(R[opC(ins)].p, i), x, im, t);   // (the element's __eq__ first)
+        found = equal(list_get_kept(R[opC(ins)].p, words, i), x, im, t);   // (the element's __eq__ first)
         if (raised())
             return false;
     }
@@ -8269,9 +8381,10 @@ bool op_lfind(Word* R, std::uint32_t ins, [[maybe_unused]] const std::uint32_t* 
     const std::uint32_t w = *at;
     const std::uint32_t t = w & 0x3fffffffu, mode = w >> 30;
     const Word x = R[opB(ins)];
+    const bool words = any_items(im, t);
     std::int64_t found = -1, count = 0;
     for (std::int64_t i = 0; i < own_list_size(R[opC(ins)].p); i++) {
-        const bool eq = equal(own_list_get(R[opC(ins)].p, i), x, im, t);   // (the element's __eq__ first)
+        const bool eq = equal(list_get_kept(R[opC(ins)].p, words, i), x, im, t);   // (the element's __eq__ first)
         if (raised())
             return false;
         if (eq) {
@@ -8291,7 +8404,7 @@ bool op_lfind(Word* R, std::uint32_t ins, [[maybe_unused]] const std::uint32_t* 
         return false;
     }
     if (mode == 2) {
-        visit_own_list(R[opC(ins)].p, [&](auto l) { (void)l.pop(Int(found)); });
+        visit_kept(R[opC(ins)].p, words, [&](auto l) { (void)l.pop(Int(found)); });
         if (raised())   // (a list that typed code holds a copy of)
             return false;
         R[opA(ins)].u = 0;

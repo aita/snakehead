@@ -260,6 +260,7 @@ struct WordList {
     std::uint64_t* data;
     std::int64_t size, room;
     Object* block;
+    std::uint64_t aside;   // (0: no typed code took it)
 };
 static_assert(sizeof(ListObject<Word>) == sizeof(WordList) || sizeof(void*) != 8);
 // A list that is only read by the next operations, all in one block: a slice that is stored into another list, or added to one. No object
@@ -1465,7 +1466,7 @@ const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
     using List = ListObject<Word>;
     static_assert(sizeof(gd::SizeClass) == 24 && offsetof(gd::SizeClass, cursor) == 0 && offsetof(gd::SizeClass, limit) == 8);
     static_assert(snakehead::gc::alignment == 8 && snakehead::gc::class_of(24) == 24 / 8 - 1);   // (unit.py, class_of)
-    static_assert(sizeof(List) == 40 && snakehead::detail::buffer_header == 16 && align8(sizeof(VObj)) == 16);
+    static_assert(sizeof(List) == 48 && sizeof(ListObject<Int>) == 40 && snakehead::detail::buffer_header == 16 && align8(sizeof(VObj)) == 16);
     gd::SizeClass* const classes = snakehead::gc::current_heap().state.classes;
 #endif
     static const std::uint64_t none[3] = {};   // (a run at its end: the VM makes it)
