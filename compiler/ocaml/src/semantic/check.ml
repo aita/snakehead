@@ -1019,7 +1019,10 @@ and check_display fs ?expected (e : A.expr) : expr =
   | A.Call ({ desc = A.Subscript (({ desc = A.Name (("list" | "dict" | "set" | "frozenset" | "tuple" as n), _); _ } as t), _); _ } as f, [], [])
     when builtin_name fs n && not (dynamic_now ()) -> typed_container fs loc n t (written_type fs.menv f) [] []
   | A.Call ({ desc = A.Subscript (({ desc = A.Name (("list" | "dict" | "set" | "frozenset" | "tuple" as n), _); _ } as t), _); _ } as f, args, kws)
-    when builtin_name fs n && not (dynamic_now ()) -> typed_container fs loc n t (written_type fs.menv f) args kws
+    when builtin_name fs n && not (dynamic_now ()) ->
+    (* (of dynamic code whose types are looked for: what is in the brackets says nothing, as in CPython) *)
+    if types_looked_for () then check_expr fs ?expected (A.mk (A.Call (t, args, kws)) loc)
+    else typed_container fs loc n t (written_type fs.menv f) args kws
   | A.Call (f, args, kws) -> check_call fs ?expected loc f args kws
   (* dynamic code's "%s: %r" % (a, b), an f-string for CPython (of typed values: percent_format; %a is the
      runtime's, which reads every value first) *)
