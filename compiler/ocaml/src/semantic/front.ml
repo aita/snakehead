@@ -1197,6 +1197,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
             (* (and so does what the compiler writes for the modules that the program loads: Driver.Exports, Driver.Adapters) *)
             let plain = !Syntax.Plain_hints.on && dynamic && not (Enum_twins.is_twin u.pyname || made u) in
             if !Syntax.Plain_hints.on && not dynamic then Syntax.Plain_hints.typed_code := true;
+            if not dynamic then Dynamic.note_typed_stores parsed;
             if !Syntax.Plain_hints.on && not (in_loaded u.path) then
               (if dynamic then Syntax.Crossing_names.note_python u.pyname else Syntax.Crossing_names.note_typed) ~absolute:(from_module u) parsed;
             if !Syntax.Plain_hints.on && dynamic && !Syntax.Plain_hints.found = None && List.exists Syntax.Diag.anywhere Syntax.Plain_hints.of_hints then raise Syntax.Plain_hints.Hints_looked_at;
@@ -1291,7 +1292,9 @@ and load_unit_anew ~again ~may st (u : unit_) =
             (Syntax.Module_stores.settable ~md:u.pyname ~apart:false (Syntax.Coroutines.by_name ~names:(Syntax.Module_stores.of_module u.pyname) ast)) in
       if not dynamic then Syntax.Final_names.module_ ast;
       let ast = if dynamic || Stdmods.in_dir u.path then ast else Final_values.module_ ast in
-      let ast = Syntax.New_types.module_ (if dynamic then ast else Syntax.Old_generics.module_ ast) in
+      (* (of a module in python mode only what typed code goes by has its hints: Crossing_names) *)
+      let generics = not dynamic || !Syntax.Plain_hints.on && Syntax.Crossing_names.keeps_any u.pyname in
+      let ast = Syntax.New_types.module_ (if generics then Syntax.Old_generics.module_ ast else ast) in
       let ast = Syntax.Typing_forms.module_ ~dynamic ast in
       let ast = if Stdmods.in_dir u.path then ast else Syntax.Split_empties.module_ ~dynamic ast in
       let ast = if (marked || dynamic) && not (Stdmods.in_dir u.path) then Syntax.Held_ranges.module_ (Syntax.Seen_dels.module_ ast) else ast in
@@ -4918,6 +4921,7 @@ let load_as_hinted ?(project : Project.t = Project.empty) source : program =
 
 (* ... and without the hints of its modules, where all of them are in python mode and nothing but they calls them (Syntax.Plain_hints) *)
 let load_program ?(project : Project.t = Project.empty) source : program =
+  if !loaded = None then Hashtbl.reset Dynamic.typed_stores;
   let alone = Syntax.Plain_hints.allowed && not (Project.has_host project) && !loaded = None
               && not !making_units
               && Filename.basename source <> "<standard>.py" (* (the library's modules for a program that loads: what it writes itself has the hints it needs) *) in

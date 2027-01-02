@@ -2311,9 +2311,36 @@ let given ~first ~known cname n =
 (* The statements that store a name, the first two, by their places: a module is read again by each load of the program *)
 let store_places : (string, string * A.loc option) Hashtbl.t = Hashtbl.create 64
 
+(* The attributes that the program's typed modules give a value, which are read by another way: what a class's body binds, `o.x = v`; "*": any,
+   by setattr(). Lifetime: one program *)
+let typed_stores : (string, unit) Hashtbl.t = Hashtbl.create 16
+let note_typed_stores (m : A.module_) =
+  let store n = Hashtbl.replace typed_stores n () in
+  let rec target (t : A.expr) = match t.desc with
+    | A.Attribute (_, n) -> store n
+    | A.Tuple ts | A.List ts -> List.iter target ts
+    | A.Starred t -> target t
+    | _ -> () in
+  let expr (e : A.expr) = (match e.desc with A.Name "setattr" | A.Attribute (_, "__setattr__") -> store "*" | _ -> ()); e in
+  let rec stmt ~in_class (s : A.stmt) =
+    let bind (t : A.expr) = if in_class then List.iter store (Ast_walk.target_names t); target t in
+    match s.s with
+    | A.ClassDef c -> if in_class then store c.cname; List.iter (stmt ~in_class:true) c.cbody
+    | A.FunctionDef f -> if in_class then store f.fname; List.iter (stmt ~in_class:false) f.body
+    | _ ->
+      (match s.s with
+       | A.Assign (ts, _) -> List.iter bind ts
+       | A.AnnAssign (t, _, _, _) | A.AugAssign (t, _, _) | A.For (t, _, _, _) -> bind t
+       | A.With (items, _) -> List.iter (fun (i : A.withitem) -> Option.iter bind i.optional_vars) items
+       | _ -> ());
+      List.iter (List.iter (stmt ~in_class)) (Ast_walk.blocks s) in
+  List.iter (stmt ~in_class:false) m.body;
+  List.iter (fun s -> ignore (Syntax.Ctxmgr.map_stmt expr s)) m.body
+
 (* Whether one statement of the program alone stores the name [n], in the body of a class *)
 let bound_once ~cls n =
-  not (may_store ~cname:(Syntax.Nested.own_name cls) n || !late_names || Hashtbl.mem loose n)
+  not (Hashtbl.mem typed_stores n || Hashtbl.mem typed_stores "*")
+  && not (may_store ~cname:(Syntax.Nested.own_name cls) n || !late_names || Hashtbl.mem loose n)
   && Hashtbl.mem class_stored n && List.compare_length_with (Hashtbl.find_all store_places n) 1 = 0
 
 (* argparse sets its results by computed names, on the object the caller gives it if one is given *)
