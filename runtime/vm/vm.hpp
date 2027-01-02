@@ -8,13 +8,16 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <string_view>
 
 namespace snakehead::vm {
 
 struct Image;
 
 // The version of the images this VM runs, and no other (compiler/ocaml/src/vm/vmgen.ml writes it).
-constexpr std::uint16_t image_version = 38;
+constexpr std::uint16_t image_version = 39;
+// Whether a module of an image may be written in this (Syntax.Dialect.table): an image that says another is refused.
+constexpr bool known_mode(std::string_view name) noexcept { return name == "snakehead" || name == "python"; }
 
 // Loads an image (its bytes must stay where they are while it is loaded: in flash, or a
 // buffer the caller keeps) and links it to what earlier images defined (the REPL's

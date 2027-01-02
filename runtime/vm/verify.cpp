@@ -995,6 +995,12 @@ struct Verifier {
             (void)r.u32();
             (void)text();
         }
+        const std::uint32_t nm = count(8);
+        for (std::uint32_t i = 0; i < nm; i++) {
+            const std::string_view module = text(), mode = text();
+            if (!known_mode(mode))
+                refuse("the module " + std::string(module) + " is in a mode that is not known: " + std::string(mode));
+        }
         ok();
     }
 

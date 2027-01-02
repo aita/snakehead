@@ -405,7 +405,7 @@ def generated(g: Gen, p: Program) -> bytearray:
     entry = f"{root.name}.$start"
     if root.main is not None and not any(f.name == "$start" for f in root.funcs):
         entry = f"{root.main.module}.{root.main.name}"
-    return g.image.write(entry)
+    return g.image.write(entry, [(m.name, m.mode) for m in p.modules])
 
 
 def file_of(p: Program, is_root: bool, file: str) -> str:

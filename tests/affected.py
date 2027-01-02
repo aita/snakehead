@@ -114,6 +114,7 @@ SUITES = [
     # the front end: records of what `snakehead check` says
     suite("cli", 2, FRONT, DRIVER),
     suite("warnings", 3, FRONT, STDLIB, r"tests/warnings/"),
+    suite("image_modes", 5, VMGEN, r"runtime/vm/", r"tests/image_listing"),
     suite("pedantic", 5, CPP, STDLIB, r"tests/pedantic/"),
     suite("source_options", 40, CPP, STDLIB, r"compiler/ocaml/src/(cli|vm)/"),
     suite("toml", 5, r"compiler/ocaml/src/syntax/toml\.ml", r"compiler/ocaml/tests/toml/"),

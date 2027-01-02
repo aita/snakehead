@@ -409,6 +409,7 @@ python tests/re_test.py [--vm] [--random N]         # stdlib/re against CPython'
 python tests/mypy_test.py                           # mypy --strict: support package, stdlib/, corpus, cases, modules, expect, host tests
 python tests/demos_test.py                          # demos/: snakehead check and mypy --strict (nothing is run)
 python tests/cycles_test.py                         # tests/cycles: import cycles, by check, by cpp and by CPython
+python tests/image_modes_test.py                    # each module's mode in a VM image
 python tests/warnings_test.py                       # tests/warnings: exactly the warnings expected
 python tests/toml_test.py [--random N]              # the compiler's reader of TOML against CPython's tomllib
 python tests/project_file_test.py                 # snakehead.toml and [tool.snakehead]: what each table says, which file is read, the errors

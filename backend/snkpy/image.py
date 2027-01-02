@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Reads the register VM's image (compiler/ocaml/src/vm/vmgen.ml, write_image; version 38)."""
+"""Reads the register VM's image (compiler/ocaml/src/vm/vmgen.ml, write_image; version 39)."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from snkbe.bits import bits_float
 from snkpy.natives import Signature
 
-VERSION = 38
+VERSION = 39
 # a type's tag (runtime/vm/image_format.hpp)
 INT, FLOAT, BOOL, NONE, STR, LIST, DICT, CLASS, OPT, TUPLE = range(10)
 ENUM = 15

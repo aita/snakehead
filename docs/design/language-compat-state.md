@@ -12,7 +12,7 @@ packages of PyPI and what stops each. This note is for whoever goes on.
 | 0: the modes by name | built: `mode=` in the comment, `[build]`, `[[overrides]]` and `--mode`, which wins where ([options.md](../options.md#the-language-mode)); an installed package is `python` by itself; `dynamic` and `repl --typed` are gone | |
 | 1: hints say nothing in `python` | in every program without a host ([no-hints.md](../no-hints.md), "Hints in dynamic code"), with typed code in it too (`Semantic.Border`); private names of other modules; `Final` and `@final`; a fixed width as a hint is an error | hosts. Where typed code needs hints to know what a name is (generic classes, decorators, class attributes, overridden methods), those of the names that cross bind (`Syntax.Crossing_names`), as decided. A program with a C++ host keeps them all. Functions that nothing calls are not compiled |
 | 2: the border | what typed code gets of a dynamic module is tested by its hint; a value known not to fit a hint of typed code is the warning `always-raises` and a `TypeError` | an int where a `float` is wanted and a bool where an `int` is are still converted there. The library's own `float` hints change nothing that a program prints (`tests/modules/std_numbers`). Where the last way is taken (every name an Any), `subprocess.run([...], timeout=1)` has no overload for its `list[Any]` |
-| 3: the VM and the prompt | the prompt is in python mode, its imports take its mode, `%mode`; `--open-exports` is gone, for `mode=python` in the module | the mode in an image (below, "For 0.5.1"). In 0.6: a `TypeError` that names the typed module. A module that a program loads is in python mode whatever it says, with a warning; in 0.6 one that says `mode=snakehead` is held to its hints, its code dynamic code's still |
+| 3: the VM and the prompt | the prompt is in python mode, its imports take its mode, `%mode`; `--open-exports` is gone, for `mode=python` in the module | In 0.6: a `TypeError` that names the typed module. A module that a program loads is in python mode whatever it says, with a warning; in 0.6 one that says `mode=snakehead` is held to its hints, its code dynamic code's still |
 | 4 (0.6) | nothing | `snakehead` mode's own rules |
 | 5: the rest | the options' names; a `Final` of constants computed as the program is compiled (`Semantic.Final_values`) | lists between the modes (B6; below, "For 0.5.1"). Hints as guesses for speed are left out: inference finds nearly all of what they say |
 
@@ -23,10 +23,10 @@ SPEC.md 3.2 has the two modes as decided, and what of them is built.
 Stages 0 to 3 and 5 are in `claude/05-next` since 5492c0133a, with fixes up to 96bb42e245. Two things are left, both for 0.5.1. The plan is
 `docs/design/language-modes-plan.md` of `claude/05-language-modes`: section 2.
 
-**The mode in an image.** An image does not say which mode each of its modules is in. The plan wants it there by name and not as a bool, as in the cache's keys and in the HIR's JSON.
-It is a new version of the image, whose number (38) is in four files that change together: `write_image` of `compiler/ocaml/src/vm/vmgen.ml`, `runtime/vm/vm.hpp`,
-`compiler/python/vm/image.py`, and `backend/snkpy/image.py` (its first lines and `VERSION`). The checker knows a module's mode by `Types.dialects`. `tests/selfhost_test.py` compares the
-images of the compiler and of its port in Python. Nothing of it is written yet. What waited for it: one list on both sides of a loaded module, which is in (002816d717, 45e83f1694).
+**The mode in an image** (done, for 0.5.0: image version 39). After the lines of source an image has each of its modules by name and the name of its mode (`put_modes` of
+`compiler/ocaml/src/vm/vmgen.ml`), as the cache's keys and the HIR's JSON have it. What a mode changes in the code is in the code, also of a function that stands in another
+module's. A VM refuses an image of another version, and a mode that it does not know (`known_mode`, `runtime/vm/vm.hpp`: another one is a name more there). A module that a program
+loads while it runs is in python mode whatever it says, and its image says so. `tests/image_modes_test.py`.
 
 **B6, lists between the modes** (decided on 2027-01-02, for 0.5.1 or later; 0.5 stays as it is). The whole of it is in section 2.1 of the plan, the rules in section 8 of
 `docs/design/types-and-options.md` there. A list goes by the type that it has as the program runs, and its items are not looked at:

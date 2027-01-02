@@ -201,8 +201,8 @@ builtins and the C++ code compiled ahead of time.
 - **Position independent.** Every reference inside the image is a u32 offset, so one image runs
   from flash (in place, XIP) or from RAM.
 - **Contents:** a header, the function table, the code, a constant pool, a table of native names, a
-  table of global names, exception handler tables, and the debug information (line table, register
-  types).
+  table of global names, exception handler tables, the debug information (line table, register
+  types), and the mode of each module by its name (image version 39).
 - **Constants.** Strings and other heap constants are built in RAM the first time they are used,
   then cached in a per-image table. The image itself stays read-only.
 - **Exceptions.** Each function has a table of handlers, each covering a pc range. A raise sets the

@@ -50,6 +50,7 @@ class Image:
     globals: list[tuple[str, int]] = field(default_factory=list)
     natives: list[str] = field(default_factory=list)
     entry: str = ""
+    modes: dict[str, str] = field(default_factory=dict)  # by the module: what it is written in
     # (name, start, end) of each part of the file
     parts: list[tuple[str, int, int]] = field(default_factory=list)
 
@@ -235,6 +236,9 @@ def read_image(data: bytes) -> Image:
         r.u32()
         r.text()
     part("source", at)
+    at = r.at
+    im.modes = {r.text(): r.text() for _ in range(r.u32())}
+    part("modes", at)
     return im
 
 

@@ -7321,6 +7321,15 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
         r.skip_text();
     }
     im->src_end = r.p;
+    // its modules, each with the name of what it is written in
+    const std::uint32_t nmodules = r.u32();
+    for (std::uint32_t i = 0; i < nmodules && r.error == nullptr; i++) {
+        const std::string_view module = r.vtext(), mode = r.vtext();
+        if (r.error == nullptr && !known_mode(mode)) {
+            load_error = "the module " + std::string(module) + " is in a mode that this VM does not know: " + std::string(mode);
+            return load_error.c_str();
+        }
+    }
 #if SNAKEHEAD_VM_LOADING
     if (form != 0) {
         im->table = r.p;

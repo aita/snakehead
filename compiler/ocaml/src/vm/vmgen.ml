@@ -5428,7 +5428,17 @@ let add_beside b =
 (* The last image's table of places, where one is wanted (Places) *)
 let places = ref ""
 
-let write_image ?exports ~entry () =
+(* What each module of an image is written in, by the name of it that its functions' names begin with: the mode's name, and no number or flag, so that
+   another one (Syntax.Dialect) is no new form of the image. What a mode changes in the code is in the code already, also where a function is in
+   another's (image version 39) *)
+let put_modes b (modules : module_ list) =
+  u32 b (List.length modules);
+  List.iter (fun (m : module_) ->
+      let link = !private_link (m.mod_name ^ ".") in
+      str b (String.sub link 0 (String.length link - 1));
+      str b (Syntax.Dialect.name (Semantic.Types.dialect_of m.mod_name))) modules
+
+let write_image ?exports ~modules ~entry () =
   let how = Option.value (Sys.getenv_opt "SNAKEHEAD_VM_INLINE") ~default:"" in
   (* (a module loaded can put another function in one's place; what a loaded module's own code does is proved before it runs, but for a str that grows) *)
   let calls = how <> "0" && exports = None && not (loads_modules ()) in
@@ -5436,7 +5446,7 @@ let write_image ?exports ~entry () =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 38;
+  u16 b 39;
   u16 b (match exports with None -> 0 | Some _ -> if !verified then 1 else 2);   (* (1 a module's, 2 a program's with its table of modules) *)
   let consts = items im.consts in
   u32 b (List.length consts);
@@ -5501,6 +5511,7 @@ let write_image ?exports ~entry () =
   let srcs = List.sort Stdlib.compare (Hashtbl.fold (fun (f, l) t acc -> (f, l, t) :: acc) src_lines []) in
   u32 b (List.length srcs);
   List.iter (fun (f, l, t) -> str b f; u32 b l; str b t) srcs;
+  put_modes b modules;
   Option.iter (fun table -> Buffer.add_buffer b table; if not !verified then add_beside b) exports;
   let image = Buffer.contents b in
   if !Places.wanted then begin
@@ -5677,13 +5688,14 @@ let compile_program ~(leave_out : module_ -> bool) ~entry:(entry_of : unit -> st
   (* reflect.FieldInfo and dataclasses.Field, where reflection lists fields *)
   if !reflect_records then List.iter emit_class [ Semantic.Reflect_types.field_info; Semantic.Reflect_types.dc_field ];
   (* (of a loaded module: Compile_loaded) *)
-  match entry_of () with Some name -> write_image ~exports:(exports_table ~name p) ~entry:"" () | None ->
+  let modules = List.filter (fun m -> not (leave_out m)) p.modules in
+  match entry_of () with Some name -> write_image ~modules ~exports:(exports_table ~name p) ~entry:"" () | None ->
   (* the first module's start, or with no initialisation the function its main guard calls *)
   let has_start = List.exists (function IFunc f -> f.name = "$start" | _ -> false) p.root.items in
   let entry = match p.root.main with
     | Some f when not has_start -> fn_link f
     | _ -> !private_link (p.root.mod_name ^ ".$start") in
-  write_image ?exports:(if loads_modules () then Some (exports_table ~name:"" p) else None) ~entry ()
+  write_image ?exports:(if loads_modules () then Some (exports_table ~name:"" p) else None) ~modules ~entry ()
 
 (* The types of dicts that an Any is made of somewhere in the program (Types.to_any) *)
 let dicts_shared (p : program) =

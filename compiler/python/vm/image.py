@@ -9,7 +9,7 @@ from vm.inline import Inliner, Raw
 from vm.vm_natives import OP_CODES
 
 IMAGE_MAGIC = 0x43424853
-IMAGE_VERSION = 38
+IMAGE_VERSION = 39
 
 
 class Unsupported(Exception):
@@ -231,7 +231,8 @@ class Image:
         calls = {OP_CODES["call"], OP_CODES["callmethod"]}
         return Inliner(list(self.funcrefs.index), natives, plain, calls).run(funcs, not loads)
 
-    def write(self, entry: str) -> bytearray:
+    def write(self, entry: str, modes: list[tuple[str, str]]) -> bytearray:
+        """modes: each module's name, and the name of what it is written in."""
         funcs = self.inline_small()
         b = bytearray()
         u32(b, IMAGE_MAGIC)
@@ -262,6 +263,10 @@ class Image:
             text(b, file.encode("utf-8"))
             u32(b, line)
             text(b, self.src_lines[(file, line)].encode("utf-8"))
+        u32(b, len(modes))
+        for module, mode in modes:
+            text(b, module.encode("utf-8"))
+            text(b, mode.encode("utf-8"))
         return b
 
     def put_classes(self, b: bytearray) -> None:
