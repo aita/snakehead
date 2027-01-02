@@ -1543,6 +1543,24 @@ public:
         return modified;
     }
 
+    // ... of elements whose comparisons run no code of the program's, where other threads have the list too: it stays as it
+    // is while `was`, a copy of it, is sorted, and gets the elements of `sorted` at once. What others put behind them meanwhile
+    // stays there, as if it came after the sort; false where they changed something else: the list is as they left it.
+    bool put_sorted(const list& was, const list& sorted) const
+    {
+        const LockedWrite hold(o_);
+        const std::size_t n = was.o_->items.size();
+        if (o_->items.size() < n)
+            return false;
+        for (std::size_t k = 0; k < n; ++k)
+            if (std::memcmp(static_cast<const void*>(&o_->items[k]), static_cast<const void*>(&was.o_->items[k]), sizeof(typename Slot::type)) != 0)
+                return false;
+        detail::rearranging(o_);
+        for (std::size_t k = 0; k < n; ++k)
+            o_->items.write_item(o_->items.begin() + k, sorted.o_->items[k]);
+        return true;
+    }
+
     // sort_by's work: null, or the text of its ValueError.
     //
     // The list's elements are set aside while the keys are computed: its block is swapped into a

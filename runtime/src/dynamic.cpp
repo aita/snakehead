@@ -6381,7 +6381,7 @@ void sort_list(list<Any> l, bool reverse, const Any& key = Any())
 bool sorted_short(const list<Any>& l, bool reverse)
 {
     ListObject<Any>* const o = static_cast<ListObject<Any>*>(l.object());
-    if (o->items.size() > 16 || is_lent(o) || watching_lists || snakehead::detail::shared_now(o))
+    if (snakehead::detail::shared_now(o) || o->items.size() > 16 || is_lent(o) || watching_lists)   // (the lock is for the size of a shared one)
         return false;
     const std::size_t n = o->items.size();
     if (n != 0 && two_small(o->items[0], o->items[0])) {
@@ -6421,11 +6421,44 @@ bool sorted_short(const list<Any>& l, bool reverse)
     return true;
 }
 
+// Whether comparing it with another such value runs no code of the program's
+bool compares_alone(const Any& a, int deep = 20)
+{
+    switch (a.kind()) {
+    case Kind::None: case Kind::Bool: case Kind::Int: case Kind::Float: case Kind::Str: return true;
+    default: break;
+    }
+    if (is_bytes(a))
+        return true;
+    if (!is_plain_tuple(a) || deep == 0)
+        return false;
+    const auto& items = static_cast<const ListObject<Any>*>(a.object_unchecked())->items;
+    return std::all_of(items.begin(), items.end(), [&](const Any& x) { return compares_alone(x, deep - 1); });
+}
+// The sort without a key of a list that other threads have too: CPython's is one step for them where no comparison runs code of
+// the program's. False: one may, or the others change the list again and again
+bool sorted_shared(const list<Any>& l, bool reverse)
+{
+    if (!snakehead::detail::shared_now(l.object()))
+        return false;
+    for (int tries = 0; tries < 100; tries++) {
+        const list<Any> was = l.copy();
+        for (const Any& x : was)
+            if (!compares_alone(x))
+                return false;
+        const list<Any> sorted_l = was.copy();
+        sort_list(sorted_l, reverse);
+        if (raised() || !check_change(l.object()) || l.put_sorted(was, sorted_l))
+            return true;
+    }
+    return false;
+}
+
 // list.sort, as CPython's: the list is empty while its keys are computed and compared, and gets its
 // items back in their order where one raises; one that changed the list is a ValueError after it
 void sort_in_place(const list<Any>& l, bool reverse, const Any& key)
 {
-    if (key.is_none() && sorted_short(l, reverse))
+    if (key.is_none() && (sorted_short(l, reverse) || sorted_shared(l, reverse)))
         return;
     const list<Any> items = l.set_aside(), sorted_l = items.copy();
     if (raised() || items.size() == 0)   // (a list that typed code holds a copy of; one empty because another thread sorts it)
