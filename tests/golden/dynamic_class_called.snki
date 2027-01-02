@@ -19,10 +19,10 @@ class Failed(Exception): heap
   field what: str
   def __init__(what: Any) -> None: may raise KeyboardInterrupt, ValueError, RecursionError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet; may allocate; escapes what
 class Pair: heap dataclass frozen
-  field a: Any
-  field b: Any
-  dataclass eq repr; init(a: Any, b: Any)
-  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet; may allocate
+  field a: list[int]
+  field b: list[int] | str
+  dataclass eq repr; init(a: list[int], b: list[int] | str)
+  def __repr__() -> str: may raise ValueError, RecursionError; may allocate
 class Copied: heap
   field x: Any
   def __init__(x: Any) -> None: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate; escapes x
@@ -42,4 +42,4 @@ class Stored: heap
 def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt, UnicodeEncodeError, BaseException; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt, UnicodeEncodeError, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt, UnicodeEncodeError, BaseException; may allocate
-cpp-interface 12a9374dc161b84c02265ece7bfe51ee
+cpp-interface 7cb47138b31eb3d6b523f555fccb7073

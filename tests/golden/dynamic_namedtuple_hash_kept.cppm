@@ -10,8 +10,11 @@
 module;
 
 #include <cstdint>
+#include <string>
 #include <tuple>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_namedtuple_hash_kept;
@@ -22,6 +25,30 @@ namespace snk::dynamic_namedtuple_hash_kept {
 
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::str;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_namedtuple_hash_kept
 
@@ -56,24 +83,24 @@ inline std::pair<Any, Any> as_tuple_(const Point* o) { return {o->x, o->y}; }
 struct Other : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any x{};
-    Any y{};
+    Int x{};
+    std::variant<Other*, Int> y{};
     py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
-    void init_(Any x, Any y);
-    inline void init_fresh_(Any x, Any y)
+    void init_(Int x, std::variant<Other*, Int> y);
+    inline void init_fresh_(Int x, std::variant<Other*, Int> y)
     {
-        this->x = py::stored_fresh<Any>(this, x);
-        this->y = py::stored_fresh<Any>(this, y);
+        this->x = py::stored_fresh<Int>(this, x);
+        this->y = py::stored_fresh<std::variant<Other*, Int>>(this, y);
     }
 
     // L8: Other = collections.namedtuple("Other", "x y") class Below(Point):
-    SNK_SMALL str repr_();
+    str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
-inline std::pair<Any, Any> as_tuple_(const Other* o) { return {o->x, o->y}; }
+inline std::pair<Int, std::variant<Other*, Int>> as_tuple_(const Other* o) { return {o->x, o->y}; }
 
 // L11: class Below(Point):
 struct Below : Point {

@@ -7,10 +7,10 @@ class Point: heap dataclass frozen
   dataclass eq repr; init(x: Any, y: Any)
   def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate
 class Other: heap dataclass frozen
-  field x: Any
-  field y: Any
-  dataclass eq repr; init(x: Any, y: Any)
-  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate
+  field x: int
+  field y: Other | int
+  dataclass eq repr; init(x: int, y: Other | int)
+  def __repr__() -> str: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
 class Below(Point): heap
 class Counted: heap
   field n: int
@@ -28,4 +28,4 @@ class Late: heap
 def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, BaseException, KeyboardInterrupt; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, BaseException, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, BaseException, KeyboardInterrupt; may allocate
-cpp-interface 675d6e654565a1788b652803142fc792
+cpp-interface a3ae58480a06850cb5808a47f0813af7

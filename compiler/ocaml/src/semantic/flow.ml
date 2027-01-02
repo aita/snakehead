@@ -170,6 +170,7 @@ type state = {
   left : (int, unit) Hashtbl.t;   (** the classes of which an object has gone where it is not followed *)
   lib_reads : (string, unit) Hashtbl.t; lib_stores : (string, unit) Hashtbl.t;   (** the attributes that the standard modules' code names, of what may be an object given to it *)
   mutable deep_copies : bool;   (** copy.deepcopy is called *)
+  mutable replaces : bool;   (** copy.replace is called, or may be *)
   mutable copied : bool;   (** a function of copy is given something of the program's: it reads and stores every field of what it copies *)
   copies_plainly : bool;   (** no class of the program says how it is copied: copy.copy and copy.deepcopy give what they are given *)
   mixed : (int, unit) Hashtbl.t;   (** the classes of which an object is in a place that holds anything, and none is known to have left *)
@@ -671,13 +672,18 @@ and items_leave g =
         from 0) all
   end
 
+(* copy.replace() is called, or may be: it makes an object of a NamedTuple of anything *)
+and any_replaced () =
+  let s = s () in
+  if not s.replaces then (s.replaces <- true; for c = 0 to s.ncls - 1 do named_open c done)
+
 (* A function that anything may call: its parameters hold anything ([self]: the first too) *)
 and open_fn ~self id =
   let f = fn_of id in
   (* (one of a standard module, or in C++: its body is not looked at, and what it is given has left) *)
   if f.ext then begin
     f.opened <- true;
-    if f.u.std && f.u.py = "copy" then ((s ()).copied <- true; if f.name = "deepcopy" then ((s ()).deep_copies <- true; given_to deep_copied Top))
+    if f.u.std && f.u.py = "copy" then ((s ()).copied <- true; if f.name = "deepcopy" then ((s ()).deep_copies <- true; given_to deep_copied Top); if f.name = "replace" then any_replaced ())
   end
   else if not f.opened || self then begin
     let first = not f.opened in
@@ -2277,6 +2283,8 @@ and read_named v only prefixes =
       List.iter (fun b -> let k = cls_of b in
                   Hashtbl.iter (fun n _ -> note n) k.methods; Hashtbl.iter (fun n () -> note n) k.binds) k.mro;
       Hashtbl.iter (fun n keys -> match keys with Field (d, _, _) when d = c -> note n | _ -> ()) s.named;
+      (* (a NamedTuple's fields, and what every one has: `getattr(P, "_ma" + "ke")` makes one of anything) *)
+      Option.iter (fun fs -> List.iter note (fs @ named_own)) (named_fields c);
       let star = Option.value (Hashtbl.find_opt s.stars c) ~default:[] in
       let stored = joins (List.map (fun p -> if List.exists (meet p) prefixes then get (Field (c, 0, "*" ^ p)) else none) star) in
       joins (stored :: (if (k.outside || k.action) then Top else none) :: Hashtbl.fold (fun n () l -> if String.starts_with ~prefix:"*" n then l else attribute (one a) n :: l) names [])
@@ -2381,7 +2389,7 @@ and names_of ctx (e : A.expr) : names_known =
    the tuples that meet in a call `f( *args)`, only those that fit are followed *)
 and call_fn ?way ?(noted = false) id (pos : v list) (kw : (string * v) list) ~star =
   let f = fn_of id in
-  if f.ext && f.u.std && f.u.py = "copy" then ((s ()).copied <- true; if f.name = "deepcopy" then ((s ()).deep_copies <- true; List.iter (given_to deep_copied) (pos @ List.map snd kw)));
+  if f.ext && f.u.std && f.u.py = "copy" then ((s ()).copied <- true; if f.name = "deepcopy" then ((s ()).deep_copies <- true; List.iter (given_to deep_copied) (pos @ List.map snd kw)); if f.name = "replace" then any_replaced ());
   let copyable = function Top -> false | Of x -> S.for_all (function Bound _ | Bound_cls _ | Iter _ -> false | _ -> true) x in
   match pos with
   (* (a copy holds what the thing itself holds: the same place) *)
@@ -4375,7 +4383,7 @@ and named_body ~fs (c : A.classdef) =
 
 and class_def ctx (st : A.stmt) (c : A.classdef) =
   let s = s () in
-  let maker_read () = List.exists (Hashtbl.mem s.wild_read) named_makers in
+  let maker_read () = s.replaces || List.exists (Hashtbl.mem s.wild_read) named_makers in
   let f = fn_of ctx.f in
   let u = f.u in
   let cid = match Hashtbl.find_opt s.cls_at (u.cname, st.sloc) with
@@ -4443,8 +4451,7 @@ and class_def ctx (st : A.stmt) (c : A.classdef) =
         if not (named_body ~fs c) || List.length (List.sort_uniq compare fs) <> List.length fs || not (List.for_all any c.cbody) then opaque := true
         else begin
           k.tuple_of <- Some fs;
-          if not !opaque && (maker_read ()
-                             || Hashtbl.fold (fun _ (v : unit_in) any -> any || v.std && v.py = "copy" && List.mem "replace" v.reachable) s.units false) then named_open cid
+          if not !opaque && maker_read () then named_open cid
         end
       | A.Name n, Top when (match global u n 0 with
           | Place (Glob (m, x)) -> List.mem x [ "Enum"; "IntEnum"; "StrEnum"; "Flag"; "IntFlag" ]
@@ -5047,7 +5054,7 @@ let solve1 ?(limit = max_int) (units : unit_in list) =
   let lib_reads = Hashtbl.create 64 and lib_stores = Hashtbl.create 16 in
   let s = { uses; feeders = feeders units uses; given = Hashtbl.create 8; outs = Hashtbl.create 8; parsed_out = false; parser_out = false; parsed_to = Hashtbl.create 4; dests = Hashtbl.create 8; parse_out = false; filled = Hashtbl.create 2; act_dests = Hashtbl.create 2; class_stars = Hashtbl.create 2; made_bare = lazy (List.exists (fun (u : unit_in) -> not u.std && begin let found = ref false in exprs_in (fun e -> match e.desc with A.Attribute (_, "__new__") | A.Constant (A.Str "__new__") -> found := true | _ -> ()) u.ast.body; !found end) units); to_any = { what = S.empty; any = false }; to_named = Hashtbl.create 32; raised = { what = S.empty; any = false }; put = Hashtbl.create 64; aliased = Hashtbl.create 16;
             active = Hashtbl.create 8; lib_of = Hashtbl.create 8; lib_read_any = false; lib_store_any = false; inert = Hashtbl.create 32; stars = Hashtbl.create 4; named_reads = Hashtbl.create 4; computed_at = Hashtbl.create 4; any_reads = []; any_dict = Hashtbl.create 4; only_reads = []; only_stores = []; only_dicts = []; globals_out = Hashtbl.create 2; catches = false;
-            deep_copies = false; copied = false; lib_reads; lib_stores; copies_plainly = not (List.exists (fun (u : unit_in) -> not u.std && says_copies u) units); units = Hashtbl.create 16; by_cname = Hashtbl.create 16; tops = Hashtbl.create 16; places = Hashtbl.create 1024;
+            deep_copies = false; replaces = false; copied = false; lib_reads; lib_stores; copies_plainly = not (List.exists (fun (u : unit_in) -> not u.std && says_copies u) units); units = Hashtbl.create 16; by_cname = Hashtbl.create 16; tops = Hashtbl.create 16; places = Hashtbl.create 1024;
             fns = [||]; nfns = 0; fn_at = Hashtbl.create 256; classes = [||]; ncls = 0; cls_at = Hashtbl.create 64;
             sites = Hashtbl.create 256; nsites = 0; todo = Queue.create (); wild_read = Hashtbl.create 16; wild_stored = Hashtbl.create 16;
             made_as = Hashtbl.create 8; site_orig = Hashtbl.create 64; site_insts = Hashtbl.create 64; ctxs = Hashtbl.create 64; ctx_site = Hashtbl.create 64;
