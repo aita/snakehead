@@ -53,6 +53,7 @@ arr.slice                  ..>=
 arr.tobytes                ..>M
 arr.tolist                 ..>r
 arr.typecode               ..>s
+at_exit                    ..>n
 attr.get                   ..>?
 b.add                      BBi>B
 b.append                   ..>n
