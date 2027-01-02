@@ -87,8 +87,9 @@ let text_of (e : A.expr) = match one_field e, e.desc with
   | None, A.Call ({ desc = A.Name n; _ }, x :: _, []) when List.mem_assoc n calls && not (plain x) -> Some x
   | _ -> None
 
-(* The classes below str of a module, and whether a method of it may give an object of one *)
-let note (m : A.module_) =
+(* What of it [m] has, which the solver of the flow of types asks too (Flow.builtin) *)
+let look (m : A.module_) =
+  let was = active () in
   let rec note (s : A.stmt) =
     (match s.s with
      | A.ClassDef c ->
@@ -98,12 +99,11 @@ let note (m : A.module_) =
      | A.FunctionDef f -> List.iter note f.body
      | _ -> ());
     List.iter (List.iter note) (W.blocks s) in
-  List.iter note m.body
+  List.iter note m.body;
+  active () && not was
 
 let module_ (m : A.module_) : A.module_ =
-  let was = active () in
-  note m;
-  if active () && not was then Several_bases.found := true;
+  if look m then Several_bases.found := true;
   if not (active ()) then m
   else begin
     let used = Hashtbl.create 4 in

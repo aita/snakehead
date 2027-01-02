@@ -17436,6 +17436,8 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
                                 | Some fld ->
                                   let x = unwiden (check_expr fs value) in
                                   not (Implicit.mentions_placeholder fld.fty || Implicit.mentions_placeholder x.ty)
+                                  (* (an Any given to a field with a hint is looked at where it is stored, as anywhere else) *)
+                                  && not (x.ty = TAny && dynamic_now () && hinted_field (Option.get fs.self_cls) fld)
                                   && fld.fty <> TAny && not (assignable ~target:fld.fty x.ty)
                                   && not (member_of_union ~target:fld.fty x.ty)
                                   && not (equal_ty (callable_wanted fs ~expected:fld.fty x).ty fld.fty)

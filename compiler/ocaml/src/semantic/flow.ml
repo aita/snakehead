@@ -2673,6 +2673,9 @@ and builtin ctx (e : A.expr) n (pos : v list) (kw : (string * v) list) =
   | "isinstance" | "issubclass" | "callable" | "bool" -> one Bool
   | "int" -> one Int
   | "float" -> one Float
+  (* (an object's own __str__ or __repr__ may give one of a class below str: Syntax.Str_results) *)
+  | "str" | "repr" | "ascii" when Syntax.Str_results.active ()
+                                  && (match arg 0 with Of s -> S.exists (function Int | Float | Bool | Str | Bytes | None_ -> false | _ -> true) s | Top -> true) -> Top
   | "str" | "repr" | "chr" | "hex" | "bin" | "oct" | "ascii" | "format" | "input" -> one Str
   | "bytes" -> List.iter walked pos; one Bytes
   | "bytearray" -> List.iter leave pos; List.iter (fun (_, x) -> leave x) kw; one Barr

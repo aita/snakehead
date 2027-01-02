@@ -1251,8 +1251,8 @@ and load_unit_anew ~again ~may st (u : unit_) =
       let ast = if Stdmods.in_dir u.path then ast else Syntax.Docs.module_ ~name:(if u.pyname = st.root_py then "__main__" else u.pyname) ~dynamic ast in
       let ast = if formed && not (Stdmods.in_dir u.path) then Syntax.Abcs.module_ ast else ast in
       let ast = if formed && (u.pyname = Syntax.Abcs.own_module || not (Stdmods.in_dir u.path)) then Syntax.Dyn_protocols.module_ ~md:u.cname ast else ast in
-      if (dynamic || marked) && not formed && not (Stdmods.in_dir u.path) then Syntax.Str_results.note ast;
       let ast = if formed && not (Stdmods.in_dir u.path) then Syntax.Str_results.module_ ast else ast in
+      if (marked || dynamic) && not (formed || Stdmods.in_dir u.path) then ignore (Syntax.Str_results.look ast);
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Method_forms.module_ ast else ast in
       let ast = if formed && not (Stdmods.in_dir u.path) then Syntax.Small_forms.module_ (Syntax.Attribute_hooks.module_ (Syntax.Class_forms.module_ (Syntax.Descriptors.module_ ast))) else ast in
       let ast = if formed && not (Stdmods.in_dir u.path) then Syntax.Globals_read.module_ @@ Syntax.Locals_read.module_ (Syntax.Function_attrs.module_ ~main:(u.pyname = st.root_py) ast) else ast in
