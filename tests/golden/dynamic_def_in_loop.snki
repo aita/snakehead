@@ -1,0 +1,10 @@
+snakehead-interface 1
+module dynamic_def_in_loop (dynamic_def_in_loop.py)
+imports _dyn_docs functools _dyn_functools
+def outer(n: int) -> tuple[list[Any], Any]: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnboundLocalError; may allocate
+def counters() -> list[Any]: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+def twice(f: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt; may allocate; escapes f
+def told(x: Any) -> Any: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError; may allocate; escapes x
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, UnicodeEncodeError, UnboundLocalError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, UnicodeEncodeError, UnboundLocalError; may allocate
+cpp-interface 676733638635cf4991d61a690bac718f

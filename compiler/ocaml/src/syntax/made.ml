@@ -15,6 +15,7 @@
 
 let decorated = "_decorated_"        (* Decorate *)
 let of_class = "<class>"             (* what stands for a class: a function that makes one of its methods (Hir.closure_qualnames) *)
+let in_loop = "_dyneach_"            (* what begins the name of a function that makes one def of a loop (Dynamic.defaults, Hir.closure_qualnames) *)
 let class_attr = "_dyncls_"          (* Dynamic.class_attrs, Dynamic.enums *)
 let dyn_default = "_dyndef_"         (* Dynamic.defaults *)
 let default = "$default_"            (* Def_defaults *)

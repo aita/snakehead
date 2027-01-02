@@ -1,0 +1,282 @@
+snakehead-sourcemap 1
+file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+29 18 def attributes(f: Any, /) -> Any:
+file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
+file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
+file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
+29 11 def note(module, docs):
+36 12 for name in docs:
+48 13 held = _noted.setdefault(name, [])
+52 14 if (module, docs[name]) not in held:  # (each line of the prompt says it again)
+57 15 held.append((module, docs[name]))
+64 12 for name in docs:
+68 18 def doc_of(x):
+78 19 if isinstance(x, type):
+99 20 name = x.__qualname__
+104 21 for module, doc in _noted.get(name, []):
+114 22 if module == x.__module__:
+117 23 return doc
+124 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
+125 24 raise TypeError(
+126 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
+128 27 own = attributes(x)
+131 28 if own is not None and "__doc__" in own:
+135 29 return own["__doc__"]
+141 30 name = getattr(x, "__qualname__", None)
+143 31 if name is None:
+145 32 return doc_of(type(x))
+152 33 if name.endswith("<lambda>"):
+156 34 return None
+158 35 docs = _noted.get(name)
+160 36 if docs is None:
+162 37 raise TypeError(f"the __doc__ of '{name}' is not supported by Snakehead yet")
+168 38 doc = docs[0][1]
+204 39 for other in docs:
+207 40 if other[1] != doc:
+234 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+236 41 raise TypeError(
+237 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+243 44 return doc
+247 6 from _dyn_class_parts import attributes
+251 0 
+254 8 _noted = {}
+260 6 from _dyn_class_parts import attributes
+file functools.cppm ../../stdlib/functools.py
+file functools.impl.cpp ../../stdlib/functools.py
+file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
+67 301 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
+file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
+39 248 def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
+46 249 """Update a wrapper function to look like the wrapped function
+53 253 if assigned is WRAPPER_ASSIGNMENTS:
+55 254 assigned = None
+59 255 if updated is WRAPPER_UPDATES:
+61 256 updated = None
+83 257 if (
+85 259 and type(wrapper).__name__ == "function"
+90 257 if (
+91 260 and hasattr(wrapped, "__name__")
+97 257 if (
+98 262 _function_wraps(wrapper, wrapped)
+99 263 if updated is None:
+100 264 return wrapper
+114 266 for attr in _ASSIGNED if assigned is None else assigned:
+127 267 if attr == "__doc__":
+129 268 try:
+131 269 setattr(wrapper, attr, _doc_of(wrapped))
+l 130 135
+l 136 136
+142 272 elif attr in _NOT_SET:
+147 274 elif hasattr(wrapped, attr):
+152 275 setattr(wrapper, attr, getattr(wrapped, attr))
+162 276 wrapper.__wrapped__ = wrapped
+170 277 for attr in ("__dict__",) if updated is None else updated:
+179 278 if attr == "__dict__":
+181 279 _copy_attributes(wrapper, wrapped)
+184 281 getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
+194 277 for attr in ("__dict__",) if updated is None else updated:
+195 282 return wrapper
+203 285 def _copy_attributes(wrapper, wrapped):
+207 286 """wrapper.__dict__.update(wrapped.__dict__), of a function's attributes"""
+211 287 theirs = _attributes(wrapped)
+212 288 if theirs is not None:
+216 289 for name in theirs:
+220 290 setattr(wrapper, name, theirs[name])
+224 289 for name in theirs:
+232 301 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
+244 299 def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
+261 301 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
+g 265
+266 301 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
+271 15 from _dyn_class_parts import attributes as _attributes
+275 16 from _dyn_docs import doc_of as _doc_of
+276 0 
+287 18 _missing = object()
+290 21 def reduce(function, iterable, /, *more, initial=_missing):
+294 42 _kwd_mark = (object(),)
+297 293 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+300 294 _NOT_SET = ("__module__", "__annotate__", "__type_params__")
+303 295 WRAPPER_ASSIGNMENTS = ("__module__", "__name__", "__qualname__", "__doc__", "__annotate__", "__type_params__")
+308 296 WRAPPER_UPDATES = ("__dict__",)
+311 299 def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
+320 15 from _dyn_class_parts import attributes as _attributes
+file dynamic_def_in_loop.cppm dynamic_def_in_loop.py
+94 26 def one(a, b: int = k, c=[]):
+115 42 def bump(step=step):
+135 55 @functools.wraps(f)
+149 8 def get(i=i):
+165 15 def show(x, *rest, name=name, size=size * 10, plain=3):
+183 63 @twice
+199 78 def many(a=told(("a", t)), *, c=told(("c", t)), b=told(("b", t))):
+219 84 def chosen(k=k):
+235 87 def chosen(k=k):
+251 93 def inner(w=v + 1):
+260 92 def nested(v=v):
+276 106 def fails(q=q):
+file dynamic_def_in_loop.impl.cpp dynamic_def_in_loop.py
+32 26 def one(a, b: int = k, c=[]):
+48 27 c.append(a)
+50 28 return a + b, list(c)
+f 33 54 26 one
+56 26 def one(a, b: int = k, c=[]):
+g 73
+74 26 def one(a, b: int = k, c=[]):
+f 58 80 26 _dyneach_one_26_8
+83 22 def outer(n):
+88 23 made = []
+90 24 k = 0
+91 25 while k < n:
+92 26 def one(a, b: int = k, c=[]):
+101 29 made.append(one)
+102 30 k += 1
+105 31 return made, one
+f 84 107 22 outer
+109 42 def bump(step=step):
+120 44 total += step
+122 45 return total
+f 110 123 42 bump
+125 42 def bump(step=step):
+g 140
+141 42 def bump(step=step):
+f 126 145 42 _dyneach_bump_42_8
+148 38 def counters():
+155 39 total = 0
+157 40 out = []
+158 41 for step in (1, 10):
+168 42 def bump(step=step):
+177 46 out.append(bump)
+180 47 return out
+f 149 181 38 counters
+183 55 @functools.wraps(f)
+188 56 def call(*args, **kwargs):
+192 57 return f(*args, **kwargs), f(*args, **kwargs)
+f 184 197 55 call
+200 54 def twice(f):
+205 55 @functools.wraps(f)
+g 218
+219 55 @functools.wraps(f)
+223 58 return call
+f 201 224 54 twice
+227 72 def told(x):
+234 73 order.append(x)
+237 74 return x
+f 228 238 72 told
+240 8 def get(i=i):
+250 9 return i
+f 241 251 8 get
+253 8 def get(i=i):
+g 265
+266 8 def get(i=i):
+f 254 270 8 _dyneach_get_8_4
+272 15 def show(x, *rest, name=name, size=size * 10, plain=3):
+289 17 return name, size, plain, x, rest
+f 273 290 15 show
+292 15 def show(x, *rest, name=name, size=size * 10, plain=3):
+g 311
+312 15 def show(x, *rest, name=name, size=size * 10, plain=3):
+f 294 320 15 _dyneach_show_15_4
+322 63 @twice
+328 64 def say(mark="!", word=word):
+333 65 return word + mark
+f 323 335 63 say
+337 63 @twice
+g 352
+353 63 @twice
+f 339 358 63 _dyneach__decorated_say_63_4
+360 78 def many(a=told(("a", t)), *, c=told(("c", t)), b=told(("b", t))):
+380 79 return a, b, c
+f 361 381 78 many
+383 78 def many(a=told(("a", t)), *, c=told(("c", t)), b=told(("b", t))):
+g 399
+400 78 def many(a=told(("a", t)), *, c=told(("c", t)), b=told(("b", t))):
+f 385 408 78 _dyneach_many_78_4
+410 84 def chosen(k=k):
+420 85 return "odd", k
+f 411 421 84 chosen
+423 84 def chosen(k=k):
+g 435
+436 84 def chosen(k=k):
+f 424 440 84 _dyneach_chosen_84_8
+442 87 def chosen(k=k):
+452 88 return "even", k
+f 443 453 87 chosen
+455 87 def chosen(k=k):
+g 467
+468 87 def chosen(k=k):
+f 456 472 87 _dyneach_chosen_87_8
+474 93 def inner(w=v + 1):
+484 94 return v, w
+f 475 485 93 inner
+487 92 def nested(v=v):
+499 93 def inner(w=v + 1):
+503 95 return inner
+g 508
+509 95 return inner
+f 488 515 92 nested
+517 92 def nested(v=v):
+g 531
+532 92 def nested(v=v):
+f 518 536 92 _dyneach_nested_92_4
+538 106 def fails(q=q):
+549 107 raise ValueError(q)
+f 539 550 106 fails
+552 106 def fails(q=q):
+g 564
+565 106 def fails(q=q):
+f 553 569 106 _dyneach_fails_106_4
+572 3 """A def in a loop whose parameters have defaults that the loop computes: each function made has the values of its own turn."""
+610 4 import functools
+611 0 
+625 3 """A def in a loop whose parameters have defaults that the loop computes: each function made has the values of its own turn."""
+637 6 fs = []
+638 7 for i in range(3):
+643 8 def get(i=i):
+657 10 fs.append(get)
+662 11 print([f() for f in fs], fs[0](5), fs[1](i=7), get(), get.__name__, get.__qualname__)
+692 13 shown = {}
+693 14 for name, size in [("a", 1), ("b", 2)]:
+703 15 def show(x, *rest, name=name, size=size * 10, plain=3):
+720 18 shown[name] = show
+726 19 print(shown["a"](1), shown["b"](2, 3, size=0), shown["a"](0, plain=4), show.__doc__)
+745 34 made, last = outer(3)
+753 35 print(made[0](1), made[0](2), made[2](1), last(5, 6), last is made[2], one_name := last.__qualname__)
+779 50 b1, b10 = counters()
+785 51 print(b1(), b10(), b1(), b1(5))
+792 61 both = []
+793 62 for word in ("x", "y"):
+798 63 @twice
+818 66 both.append(say)
+823 67 print([f() for f in both], both[0]("?"), say.__name__)
+843 69 order = []
+847 77 for t in range(2):
+854 78 def many(a=told(("a", t)), *, c=told(("c", t)), b=told(("b", t))):
+884 80 print(order, many(), many(1, b=2))
+897 82 for k in range(2):
+910 83 if k:
+912 84 def chosen(k=k):
+926 85 return "odd", k
+930 87 def chosen(k=k):
+944 88 return "even", k
+949 89 print(chosen(), chosen(9))
+958 91 for v in range(2):
+965 92 def nested(v=v):
+981 96 print(nested()(), nested(5)(), nested(5)(6))
+997 97 try:
+999 98 get(1, 2)
+l 998 1004
+1006 100 print(e)
+l 1005 1008
+1009 101 try:
+1011 102 show()
+l 1010 1015
+1017 104 print(e)
+l 1016 1019
+1020 105 for q in range(2):
+1025 106 def fails(q=q):
+1049 108 try:
+1051 109 fails()
+l 1050 1055
+1056 111 print("ValueError", e)
+l 1056 1057
+f 573 1058 1 <module>
+1062 3 """A def in a loop whose parameters have defaults that the loop computes: each function made has the values of its own turn."""

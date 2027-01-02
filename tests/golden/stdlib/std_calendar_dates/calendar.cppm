@@ -333,10 +333,7 @@ struct _genexpr_433_20_closure_0 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L433: (self.formatmonthname(theyear, k, colwidth, False) for k in months) a(formatstring(names,
-//         colwidth, c).rstrip()) a('\n'*l) headers = (header for k in months)
-//         a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height = max(len(cal) for cal in
-//         row) for j in range(height):
+// L433: for k in months
 struct lambda_closure_1 {
     Any colwidth;
     Any operator()();
@@ -351,8 +348,8 @@ struct _genexpr_437_22_closure_2 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L437: (header for k in months) a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height =
-//         max(len(cal) for cal in row) for j in range(height):
+// L437: a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height = max(len(cal) for cal in
+//         row) for j in range(height):
 struct lambda_closure_3 {
     Any header;
     Any operator()();

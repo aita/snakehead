@@ -1675,6 +1675,12 @@ let closure_qualnames (m : module_) : (func * string) list =
           (* (a decorated method's, which a function of the module makes: by its class. Dynamic.decorated_methods) *)
           | Some p when String.starts_with ~prefix:Syntax.Made.of_class p ->
             let n = String.length Syntax.Made.of_class in String.sub p n (String.length p - n) ^ "." ^ own c
+          (* (one of a loop's, which a function there makes: as if that were not there. Dynamic.defaults) *)
+          | Some _ when (match Lazy.force around with Some g -> String.starts_with ~prefix:Syntax.Made.in_loop g.name | None -> false) ->
+            let q = qual (Option.get (Lazy.force around)) and mark = Syntax.Made.in_loop in
+            let rec at i = if String.sub q i (String.length mark) = mark then i else at (i - 1) in
+            String.sub q 0 (at (String.length q - String.length mark)) ^ own c
+          | Some p when String.starts_with ~prefix:Syntax.Made.in_loop p -> own c
           | Some p when p <> "$init" -> p ^ ".<locals>." ^ own c
           | _ -> (match of_class () with Some k -> k ^ "." ^ own c | None -> own c) in
         let q = Syntax.Redefined.written_name q in

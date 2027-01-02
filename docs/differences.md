@@ -767,8 +767,9 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   are not written in the call, or assigned to another name than its own.
 - `del x` of a function's local unbinds it in dynamic code, as in CPython. Of a module's variable, of a name with a hint, of a
   `nonlocal` one and in other code it is refused.
-- In dynamic code a parameter's default is made when the `def` runs, as in CPython (`def f(x=[])`), but
-  for a `def` in a loop, a lambda, a parameter with a hint of a `def` within a function, and a default
+- In dynamic code a parameter's default is made when the `def` runs, as in CPython (`def f(x=[])`, and in a loop `def f(i=i)`, each
+  function with its own), but for a `def` in a loop that is a generator or `async`, that reads its own name, or that is a method of a class in the loop; for
+  a parameter with a hint of a `def` within a function of a typed module; and for a default
   that reads a name of the method's own class, other than one of its number, str, bool or None constants: there it must be a constant, or the call that leaves the
   argument out raises a `TypeError`. A method may take other parameters than the one it
   overrides, but not a special method, nor one of another module's class (at the REPL's prompt it may).

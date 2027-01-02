@@ -190,7 +190,6 @@ NOT_THE_SAME = {   # (dynamic code's limits, which `--mode=python` has too: X | 
     "std_subprocess_types",   # (Popen[str](...))
     "struct_size_unset",   # (what a class above has, before super().__init__())
     "generic_generator_methods",   # (a generator that a loop left is closed by the collector, later)
-    "hunt_accepts",   # (the default of a def in a loop that reads the loop's variable: docs/differences.md, and in a program in python mode too)
     "enum_isinstance_union",   # (a bool that isinstance(x, int) took: docs/differences.md, and in a program in python mode too)
     "dynamic_xml_children",   # (a slice of an object of the program's or the library's class: docs/usage.md)
 }

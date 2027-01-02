@@ -1682,10 +1682,7 @@ Iterator<Any>* _genexpr_433_20_closure_0::operator()(Any _gen_iter, fn<Any()> _g
             theyear);
 }
 
-// L433: (self.formatmonthname(theyear, k, colwidth, False) for k in months) a(formatstring(names,
-//         colwidth, c).rstrip()) a('\n'*l) headers = (header for k in months)
-//         a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height = max(len(cal) for cal in
-//         row) for j in range(height):
+// L433: for k in months
 Any lambda_closure_1::operator()()
 {
     return colwidth;
@@ -1698,8 +1695,8 @@ Iterator<Any>* _genexpr_437_22_closure_2::operator()(Any _gen_iter, fn<Any()> _g
     return py::make<calendar::_genexpr_437_22_gen>(_gen_iter, _gen_read_header);
 }
 
-// L437: (header for k in months) a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height =
-//         max(len(cal) for cal in row) for j in range(height):
+// L437: a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height = max(len(cal) for cal in
+//         row) for j in range(height):
 Any lambda_closure_3::operator()()
 {
     return header;

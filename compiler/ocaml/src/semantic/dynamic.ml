@@ -2485,8 +2485,18 @@ let note_stores ~std (body : A.stmt list) =
                                      def f(x=$omitted):
                                          if x is $omitted: x = _dyndef_f$_x
 
-   the variable beside the function, a method's (_dyndef_C$_m$_x) beside its class. Not in a loop, where each function
-   made has a value of its own, nor where the parameter has a hint: those stay errors. *)
+   the variable beside the function, a method's (_dyndef_C$_m$_x) beside its class. In a loop each function made has a value of
+   its own, the parameter of a function that makes it:
+
+       for i in r:                    for i in r:
+           def f(x=i): ...    -->         def _dyneach_f(_dyndef_f$_x):
+                                              def f(x=$omitted): ...
+                                              return f
+                                          f = _dyneach_f(i)
+
+   not where its body reads its own name, which is the last one made in CPython, nor of a generator, whose def in a function has no
+   defaults yet, or a method of a class in the loop; nor is there
+   one where the parameter has a hint: those stay errors. *)
 let default_var path f x = Syntax.Made.name Syntax.Made.dyn_default (List.rev_append path [ f; x ])
 
 (* What stands for such a default in the def: an object no program can name, so that a NotImplemented given
@@ -2512,7 +2522,7 @@ let rec defaults ?(path = []) ~loop (body : A.stmt list) : A.stmt list =
   let block ?(loop = loop) b = defaults ~path ~loop b in
   (* f with the variables its defaults are held in, [class_names]: those a method's class body binds,
      which a default would read there *)
-  let func ?(path = path) ?(class_names = []) (f : A.funcdef) =
+  let func ?(path = path) ?(loop = loop) ?(class_names = []) (f : A.funcdef) =
     let made = ref [] in
     let one (x : A.arg) (d : A.expr) =
       let reads (e : A.expr) = match e.desc with A.Name n -> List.mem n class_names | _ -> false in
@@ -2539,6 +2549,21 @@ let rec defaults ?(path = []) ~loop (body : A.stmt list) : A.stmt list =
      { f with fargs = { a with defaults = ds; kw_defaults = kds }; body = doc @ List.map fill made @ defaults ~path:(f.fname :: path) ~loop:false rest }) in
   List.concat_map (fun (s : A.stmt) ->
       match s.s with
+      | A.FunctionDef f when loop && not (f.is_async || Ast_walk.contains_yield f.body) && not (let used = Hashtbl.create 16 in List.iter (Ast_walk.names_in_stmt used) f.body; Hashtbl.mem used f.fname) ->
+        let before, made = func ~loop:false f in
+        let def = { s with s = A.FunctionDef made } in
+        if before = [] then [ def ]
+        else begin
+          let at = s.sloc in
+          let name n = A.mk (A.Name n) at in
+          let held = List.map (fun (b : A.stmt) -> match b.s with A.Assign ([ { desc = A.Name n; _ } ], v) -> (n, v) | _ -> assert false) before in
+          let maker = Printf.sprintf "%s%s_%d_%d" Syntax.Made.in_loop f.fname at.line at.col in
+          let fargs = { A.posonlyargs = []; args = List.map (fun (n, _) -> { A.name = n; annotation = None; aloc = at }) held; vararg = None; kwonlyargs = [];
+                        kw_defaults = []; kwarg = None; defaults = [] } in
+          [ { s with s = A.FunctionDef { A.fname = maker; fargs; body = [ def; { A.s = A.Return (Some (name f.fname)); sloc = at } ]; decorators = []; returns = None;
+                                         type_params = []; is_async = false } };
+            { s with s = A.Assign ([ name f.fname ], A.mk (A.Call (name maker, List.map snd held, [])) at) } ]
+        end
       | A.FunctionDef f -> let before, f = func f in before @ [ { s with s = A.FunctionDef f } ]
       | A.ClassDef c ->
         let class_names = List.concat_map (fun (b : A.stmt) -> match b.s with

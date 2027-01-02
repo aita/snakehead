@@ -137,7 +137,7 @@ let holds_operand name =
 
 (* Whether a function of this name is the compiler's own: not the def of a generic overload, the
    program's code under a hidden name (Syntax.Overloads.variants) *)
-let is_made name = is_hidden name && not (String.starts_with ~prefix:"$ov" name)
+let is_made name = (is_hidden name && not (String.starts_with ~prefix:"$ov" name)) || String.starts_with ~prefix:Syntax.Made.in_loop name
 
 (* A C++ name the compiler composes: [a], an underscore and [b], where a run of underscores at
    the joint (a keyword's int_ and _set_, a class Node_ from _Node and _hooks_) keeps its first

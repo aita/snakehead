@@ -1,0 +1,38 @@
+before_and_after: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 11 makes a function value, which allocates
+$ov200_three: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 18 makes a function value, which allocates
+nested: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 26 makes a function value, which allocates
+two_on_a_line: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 34 makes a function value, which allocates
+in_a_loop: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 40 allocates a list
+C.__init__: noraise; noalloc
+C.go: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 57 makes a function value, which allocates
+_genexpr_57_12_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 57 is a generator, whose call allocates its frame
+_genexpr_11_8_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 11 is a generator, whose call allocates its frame
+_genexpr_18_20000008_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 18 is a generator, whose call allocates its frame
+_genexpr_26_8_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 26 is a generator, whose call allocates its frame
+_genexpr_34_11_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 34 is a generator, whose call allocates its frame
+_genexpr_34_37_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 34 is a generator, whose call allocates its frame
+_genexpr_45_12_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 45 is a generator, whose call allocates its frame
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 63 calls before_and_after, which makes a function value, which allocates (line 11)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 63 calls $init, which calls before_and_after, which makes a function value, which allocates (line 11)
+_genexpr_11_8 (line 11): noraise; may allocate: line 11 creates a generator, which allocates its frame
+lambda (line 11): noraise; noalloc
+lambda (line 11): noraise; noalloc
+_genexpr_18_20000008 (line 18): noraise; may allocate: line 18 creates a generator, which allocates its frame
+lambda (line 18): noraise; noalloc
+lambda (line 18): noraise; noalloc
+_genexpr_26_8 (line 26): noraise; may allocate: line 26 creates a generator, which allocates its frame
+lambda (line 26): noraise; noalloc
+lambda (line 26): noraise; noalloc
+_genexpr_34_11 (line 34): noraise; may allocate: line 34 creates a generator, which allocates its frame
+lambda (line 34): noraise; noalloc
+lambda (line 34): noraise; noalloc
+_genexpr_34_37 (line 34): noraise; may allocate: line 34 creates a generator, which allocates its frame
+lambda (line 34): noraise; noalloc
+lambda (line 34): noraise; noalloc
+_genexpr_45_12 (line 45): noraise; may allocate: line 45 creates a generator, which allocates its frame
+lambda (line 45): noraise; noalloc
+lambda (line 45): noraise; noalloc
+lambda (line 45): noraise; noalloc
+_genexpr_57_12 (line 57): noraise; may allocate: line 57 creates a generator, which allocates its frame
+lambda (line 57): noraise; noalloc
+lambda (line 57): noraise; noalloc

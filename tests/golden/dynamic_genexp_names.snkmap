@@ -1,0 +1,125 @@
+snakehead-sourcemap 1
+file dynamic_genexp_names.cppm dynamic_genexp_names.py
+37 57 g = (x + self.n + k + a * 1000 for x in [1, 2])
+63 51 class C:
+85 57 g = (x + self.n + k + a * 1000 for x in [1, 2])
+132 11 g = (x + a * 100 + n for x in [1, 2])
+175 18 g = ((c, a, b, x) for x in "xy" if a != b)
+220 26 g = ((a, n, tuple((n, a, x, y) for y in range(n))) for x in [1, 2])
+265 34 g, h = ((a, n, x) for x in [1]), ((n, a, x) for x in [2])
+345 45 g = ((n, a, k, x) for x in [1])
+391 11 g = (x + a * 100 + n for x in [1, 2])
+418 18 g = ((c, a, b, x) for x in "xy" if a != b)
+446 26 g = ((a, n, tuple((n, a, x, y) for y in range(n))) for x in [1, 2])
+473 34 g, h = ((a, n, x) for x in [1]), ((n, a, x) for x in [2])
+524 45 g = ((n, a, k, x) for x in [1])
+file dynamic_genexp_names.impl.cpp dynamic_genexp_names.py
+33 52 def __init__(self, n):
+35 53 self.n = n
+39 55 def go(self, k, a=None):
+46 56 a = a or 7
+48 57 g = (x + self.n + k + a * 1000 for x in [1, 2])
+59 58 self.n = 50
+60 59 k = 500
+62 60 return list(g)
+f 40 66 55 go
+71 57 g = (x + self.n + k + a * 1000 for x in [1, 2])
+f 73 78 57 <genexpr>
+f 84 88 57 <lambda>
+f 94 98 57 <lambda>
+c 115 187 57 <genexpr>
+c 191 222 57 <genexpr>
+270 11 g = (x + a * 100 + n for x in [1, 2])
+c 264 323 11 <genexpr>
+c 327 358 11 <genexpr>
+408 18 g = ((c, a, b, x) for x in "xy" if a != b)
+c 402 464 18 <genexpr>
+c 468 499 18 <genexpr>
+547 26 g = ((a, n, tuple((n, a, x, y) for y in range(n))) for x in [1, 2])
+l 567 609
+l 610 618
+c 541 647 26 <genexpr>
+c 651 682 26 <genexpr>
+730 34 g, h = ((a, n, x) for x in [1]), ((n, a, x) for x in [2])
+c 724 765 34 <genexpr>
+c 769 800 34 <genexpr>
+c 842 883 34 <genexpr>
+c 887 918 34 <genexpr>
+968 45 g = ((n, a, k, x) for x in [1])
+c 962 1009 45 <genexpr>
+c 1013 1044 45 <genexpr>
+1081 11 g = (x + a * 100 + n for x in [1, 2])
+f 1083 1087 11 <genexpr>
+f 1090 1094 11 <lambda>
+f 1097 1101 11 <lambda>
+1104 7 def before_and_after(a=None):
+1109 8 if a is None:
+1110 9 a = 5
+1113 10 n = 1
+1115 11 g = (x + a * 100 + n for x in [1, 2])
+1126 12 n = 3
+1128 13 return list(g)
+f 1105 1132 7 before_and_after
+1134 18 g = ((c, a, b, x) for x in "xy" if a != b)
+f 1136 1141 18 <genexpr>
+f 1144 1148 18 <lambda>
+f 1151 1155 18 <lambda>
+1158 16 def three(a, b, c):
+1165 17 a = a or 5
+1167 18 g = ((c, a, b, x) for x in "xy" if a != b)
+1180 19 b = "B"
+1183 20 return list(g)
+f 1159 1187 16 three
+1189 26 g = ((a, n, tuple((n, a, x, y) for y in range(n))) for x in [1, 2])
+f 1191 1195 26 <genexpr>
+f 1198 1202 26 <lambda>
+f 1205 1209 26 <lambda>
+1212 23 def nested(a=None):
+1217 24 a = a or 5
+1219 25 n = 1
+1221 26 g = ((a, n, tuple((n, a, x, y) for y in range(n))) for x in [1, 2])
+1232 27 n = 2
+1234 28 return list(g)
+f 1213 1238 23 nested
+1240 34 g, h = ((a, n, x) for x in [1]), ((n, a, x) for x in [2])
+f 1242 1246 34 <genexpr>
+f 1249 1253 34 <lambda>
+f 1256 1260 34 <lambda>
+f 1264 1268 34 <genexpr>
+f 1271 1275 34 <lambda>
+f 1278 1282 34 <lambda>
+1285 31 def two_on_a_line(a=None):
+1290 32 a = a or 5
+1292 33 n = 1
+1294 34 g, h = ((a, n, x) for x in [1]), ((n, a, x) for x in [2])
+1319 35 n = 3
+1321 36 return list(g), list(h)
+f 1286 1327 31 two_on_a_line
+1329 45 g = ((n, a, k, x) for x in [1])
+f 1331 1336 45 <genexpr>
+f 1339 1343 45 <lambda>
+f 1346 1350 45 <lambda>
+f 1353 1357 45 <lambda>
+1360 39 def in_a_loop():
+1367 40 out = []
+1371 41 a = 0
+1378 42 for k in range(3):
+1382 43 a += k
+1383 44 n = k
+1385 45 g = ((n, a, k, x) for x in [1])
+1396 46 n = -k
+1398 47 out.append(list(g))
+1405 48 return out
+f 1361 1406 39 in_a_loop
+1409 63 print(before_and_after(), before_and_after(7))
+1423 64 print(three(0, 2, 3))
+1427 65 print(nested())
+1430 66 print(two_on_a_line())
+1434 67 print(in_a_loop())
+1437 68 print(C(3).go(4))
+f 1410 1439 1 <module>
+1443 63 print(before_and_after(), before_and_after(7))
+g 1748
+1749 63 print(before_and_after(), before_and_after(7))
+g 1752
+1753 63 print(before_and_after(), before_and_after(7))

@@ -1,0 +1,38 @@
+snakehead-sourcemap 1
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+33 11 def abs_(x, /):
+45 12 return abs(x)
+50 69 def len_(obj, /):
+61 70 return len(obj)
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+file dynamic_none_at_top.cppm dynamic_none_at_top.py
+56 22 class Counts:
+file dynamic_none_at_top.impl.cpp dynamic_none_at_top.py
+31 26 def both(self):
+40 27 return self.size([1, 2]), self.magnitude(-3)
+f 32 46 26 both
+49 8 def f(): return x, y
+55 15 def g():
+57 17 x = None
+61 0 
+70 5 x = 5 if len(sys.argv) > 1 else None
+72 6 y = None if len(sys.argv) > 1 else 5
+77 7 print(x, y)
+79 9 print(f())
+80 10 z = [1, None, 2.5]
+85 11 for q in z:
+91 12 print(q)
+95 13 for a, b in ((1, None), (None, "b")):
+106 14 print(a, b)
+111 18 g()
+112 19 print(x is None, x)
+115 23 size = len
+g 121
+122 23 size = len
+126 24 magnitude = abs
+g 132
+133 24 magnitude = abs
+138 30 print(Counts().both(), Counts.size("abc"))
+f 62 144 1 <module>
+148 0 
+g 187

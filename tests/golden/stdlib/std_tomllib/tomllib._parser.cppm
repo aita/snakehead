@@ -232,7 +232,7 @@ struct _genexpr_379_30_closure_0 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L379: (header + key[:i] for i in range(1, len(key))) for cont_key in relative_path_cont_keys:
+// L379: for cont_key in relative_path_cont_keys:
 struct lambda_closure_1 {
     Any key;
     Any operator()();

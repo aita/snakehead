@@ -68,7 +68,7 @@ Iterator<Any>* _genexpr_112_12_closure_44::operator()(Any _gen_iter, fn<Any()> _
     return py::make<dynamic_genexp_reads::_genexpr_112_12_gen>(_gen_iter, _gen_read_k, _gen_self);
 }
 
-// L112: (x + self.n + k for x in [1, 2]) self.n = 50 k = 500 return list(g) def exhausted():
+// L112: self.n = 50 k = 500 return list(g) def exhausted():
 Any lambda_closure_45::operator()()
 {
     SNK_DEF("<lambda>", 112, Any);

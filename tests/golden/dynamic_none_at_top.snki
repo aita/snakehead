@@ -1,0 +1,10 @@
+snakehead-interface 1
+module dynamic_none_at_top (dynamic_none_at_top.py)
+imports _dyn_builtins
+def f() -> tuple[int | None, int | None]: noalloc
+def g() -> None: noalloc
+class Counts: heap
+  def both() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
+def $init() -> None: may raise NameError, KeyboardInterrupt, UnicodeEncodeError, BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError; may allocate
+def $start() -> None: may raise NameError, KeyboardInterrupt, UnicodeEncodeError, BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError; may allocate
+cpp-interface 506113a4da430931ef66c7278228e5bd
