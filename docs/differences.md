@@ -348,6 +348,12 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   the same seed too. CPython interns the strs of such a constant, and where one is there before, it builds the set anew from the first one's order.
   Which strs those are depends on the interpreter and on what it has imported: `"date"` is one from the start, so `{"apple", "banana", "cherry", "date"}`
   differs, and with `"datum"` it does not. Sets of ints are not concerned.
+- In a release build by MSVC the sign of a zero may be lost where a conditional chooses between a float and another or its negative
+  (the compiler's own optimisation, seen with cl 19.44; the value is a zero either way, and the dev profile, clang and gcc have CPython's):
+  - An `abs()` written by hand: `x if x > 0 else -x` of 0.0 is 0.0, where CPython has -0.0; so are the forms with `<`, `<=` and `>=`, of the zero
+    that they hand on with a minus, and the negative one, `-x if x > 0 else x`, has -0.0. `/fp:strict` does not change it. `abs(x)` is right.
+  - `x if x > y else y` and `x if x > 0 else 0.0 - x`, where `x` is a -0.0 that the compiler knows as it compiles (`f(-0.0)`), give -0.0 for 0.0. Of a value
+    that the program computes as it runs they are right.
 - A nan is found by its bits, as in PyPy, where CPython asks for the same float object: as a key of a dict, in a set, and in a list,
   a tuple or a deque (`in`, `index()`, `count()`, `remove()`, `==` and the order of two containers), as a key of `itertools.groupby()`, and `hash()` of one is made of its bits. One nan gives
   CPython's results (`x` in `[x]`, `{x: 1}[x]`). Two nans made apart with the same bits count as one: `float("nan") in [float("nan")]` and
