@@ -214,7 +214,7 @@ def compile_one(args: tuple[list[str], pathlib.Path, pathlib.Path]) -> str:
     return ""
 
 
-def main() -> int:
+def argument_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("program", nargs="?")
     ap.add_argument("--vm", action="store_true",
@@ -249,19 +249,163 @@ def main() -> int:
     ap.add_argument("--freertos", default=os.environ.get("FREERTOS_KERNEL_PATH"))
     ap.add_argument("--snakehead", default=str(ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"))
     profiles.add_arguments(ap, "mcu")
-    a = ap.parse_args()
+    return ap
+
+
+def check_options(a: argparse.Namespace) -> None:
+    """Refuses the options that do not go together, and fills in those that others decide (a.libstdcxx, a.lto)."""
     bare = a.board in BARE
     if bare and a.hot_sram is None:
         a.hot_sram = "off"   # (the dispatch loop is larger than the fast RAM these boards have to spare)
-    libstdcxx = not bare if a.libstdcxx is None else a.libstdcxx
-    # (the VM is one source, kept out of it: the rest of the runtime is then smaller without)
-    lto = bare and not a.vm if a.lto is None else a.lto
-    if lto and not bare:
+    if a.libstdcxx is None:
+        a.libstdcxx = not bare
+    if a.lto is None:   # (the VM is one source, kept out of it: the rest of the runtime is then smaller without)
+        a.lto = bare and not a.vm
+    if a.lto and not bare:
         raise SystemExit("build.py: --lto is for a board without FreeRTOS")
-    if not bare and not libstdcxx:
+    if not bare and not a.libstdcxx:
         # (the library's guards of a static's start and of thread_local, which one thread needs none of)
         raise SystemExit("build.py: --no-libstdcxx is for a board without FreeRTOS")
+
+
+def int_mode(a: argparse.Namespace) -> list[str]:
+    """The options of `snakehead emit cpp` for the size of int."""
+    if a.no_bigint and a.int not in (None, "native"):
+        raise SystemExit("build.py: --no-bigint is --int native")
+    size = "native" if a.no_bigint else a.int
+    if a.vm and size not in (None, "big"):
+        raise SystemExit("build.py: --int and --no-bigint are of programs compiled to C++, not of --vm")
+    return ["-X", "native-bits=" + ("64" if a.board == "posix" else "32")] + (["--config", f"build.int={size if size in ('64', '32') else repr(size)}"] if size else [])
+
+
+def emit_program(a: argparse.Namespace, gen: pathlib.Path, options: list[str]) -> bool:
+    """The program's C++ in [gen]; False where it cannot be built, which is said."""
+    program = pathlib.Path(a.program).resolve()
+    r = subprocess.run([a.snakehead, "emit", "cpp", str(program), "-o", str(gen), *options], capture_output=True, text=True)
+    if r.returncode != 0:
+        sys.stderr.write(r.stderr)
+        return False
+    # (docs/design/native-libs.md: the C libraries are linked by snakehead build alone)
+    for made in gen.glob("*.cpp"):
+        if made.stem in profiles.NATIVE and f"snakehead::{made.stem}::" in made.read_text():
+            sys.stderr.write(f"{program}: the standard module {made.stem} is over a C library, which the board builds do not have\n")
+            return False
+    return True
+
+
+def emit_image(a: argparse.Namespace, gen: pathlib.Path) -> bool:
+    """--vm PROGRAM: the program's image as a constant in [gen]/program_image.cpp, which the firmware links in (in flash) and
+    vm_main.cpp runs, and in [gen]/vm_uses.hpp what it uses of the VM; False where the program does not build."""
+    program = pathlib.Path(a.program).resolve()
+    image = gen / "program.shbc"
+    r = subprocess.run([a.snakehead, "build", "--vm", str(program), "-o", str(image), "-X", f"uses={gen / 'vm_uses.hpp.new'}"], capture_output=True, text=True)
+    if r.returncode != 0:
+        sys.stderr.write(r.stderr)
+        return False
+    # the instructions and natives it uses: the firmware has no others (a header kept when it says
+    # the same, as the VM takes a minute to compile)
+    uses = gen / "vm_uses.hpp"
+    new = (gen / "vm_uses.hpp.new").read_text()
+    (gen / "vm_uses.hpp.new").unlink()
+    if not uses.exists() or uses.read_text() != new:
+        uses.write_text(new)
+    data = image.read_bytes()
+    rows = ",\n".join(", ".join(str(b) for b in data[i:i + 24]) for i in range(0, len(data), 24))
+    text = ("// SPDX-License-Identifier: MIT\n// the program's image (runtime/mcu/build.py --vm PROGRAM)\n#include <cstdint>\n"
+            f"extern \"C\" alignas(4) const std::uint8_t snakehead_vm_image[] = {{\n{rows}\n}};\n"
+            f"extern \"C\" const std::uint32_t snakehead_vm_image_size = {len(data)};\n")
+    src = gen / "program_image.cpp"
+    if not src.exists() or src.read_text() != text:
+        src.write_text(text)
+    return True
+
+
+Job = tuple[list[str], pathlib.Path, pathlib.Path]   # (a compiler's command, the source, the object)
+
+
+def vm_jobs(a: argparse.Namespace, cxx: list[str], vm_options: dict[str, str], gen: pathlib.Path, objdir: pathlib.Path) -> list[Job]:
+    """--vm: the VM's sources, and the program's image."""
+    jobs: list[Job] = []
+    # (a source of its own size, whose parts link.ld places by its object's name)
+    vm_flags = cxx + [f"-I{RUNTIME / 'vm'}", "-Wno-psabi", "-fno-lto"] + profiles.defines(vm_options, board=True)
+    if a.program is not None:
+        vm_flags.append("-DSNAKEHEAD_VM_PROGRAM")
+        if a.vm_uses:
+            # (its content in the flags: another program's is another object)
+            digest = hashlib.sha1((gen / "vm_uses.hpp").read_bytes()).hexdigest()[:8]
+            vm_flags += ["-DSNAKEHEAD_VM_USES=\"vm_uses.hpp\"", f"-DSNAKEHEAD_VM_USES_ID=0x{digest}"]
+        jobs.append((cxx, gen / "program_image.cpp", objdir / "program_image.gen.o"))
+    # (every board's port has snakehead_stack_left)
+    vm_flags.append("-DSNAKEHEAD_VM_LINKED_STACK_LEFT")
+    for src in (RUNTIME / "vm" / "vm.cpp", RUNTIME / "vm" / "linked.cpp", HERE / "vm_main.cpp"):
+        jobs.append((vm_flags, src, objdir / (src.stem + ".vm.o")))
+    return jobs
+
+
+def program_jobs(a: argparse.Namespace, cxx: list[str], gen: pathlib.Path, objdir: pathlib.Path) -> list[Job]:
+    """The program's C++: for speed, unless size comes first (the runtime is for size always)."""
+    small = a.size == "small" or (a.size is None and any("\n// size: small" in f.read_text(encoding="utf-8") for f in gen.glob("*_main.cpp")))
+    program_flags = [] if small or a.board == "posix" else ["-O2"]
+    # (-Dmain in every source: the program's own main() is declared in a header that _main.cpp includes)
+    return [(cxx + program_flags + ["-Dmain=snakehead_program_main"], src, objdir / (src.stem + ".gen.o")) for src in sorted(gen.glob("*.cpp"))]
+
+
+def compile_jobs(a: argparse.Namespace, b: dict[str, Any], vm_options: dict[str, str], gen: pathlib.Path, objdir: pathlib.Path) -> list[Job]:
+    """Every unit of the firmware: the board's C, the runtime's C++, and the VM or the program."""
+    cflags: list[str] = b["cflags"]
+    jobs: list[Job] = []
+    for src in b["c_sources"]:
+        jobs.append(([b["cc"]] + cflags, src, objdir / (src.stem + ".c.o")))
+    # the size of int the program was compiled for (the option's or its project file's), which its C++ says
+    said = None if a.vm else next(filter(None, (re.search(r"int_bits == (\d+)", f.read_text(encoding="utf-8"))
+                                                for f in gen.glob("*_main.cpp"))), None)
+    if said:
+        cflags = cflags + [f"-DSNAKEHEAD_INT_BITS={said[1]}"]
+    cxx = [b["cxx"]] + COMMON_CXX + cflags + b["cxxflags"] + [f"-I{gen}"] + (["-flto"] if a.lto else [])
+    rt = sorted((RUNTIME / "src").glob("*.cpp")) + [
+        RUNTIME / "src" / "gc" / "mini.cpp", b.get("port", HERE / "freertos" / "snakehead_freertos.cpp")]
+    for src in rt:
+        extra = b.get("port_flags" if src == b.get("port") else "gc_flags" if src.stem == "mini" else "", [])
+        jobs.append((cxx + ["-Wno-psabi"] + extra, src, objdir / (src.stem + ".rt.o")))
+    if not a.libstdcxx:
+        jobs.append((cxx, HERE / "bare" / "libstdcxx.cpp", objdir / "libstdcxx.rt.o"))
+    jobs += vm_jobs(a, cxx, vm_options, gen, objdir) if a.vm else program_jobs(a, cxx, gen, objdir)
+    # (each object named by its command too: other flags, such as another profile, rebuild it)
+    return [(cmd, src, obj.with_name(f"{obj.stem}-{hashlib.sha1(' '.join(cmd).encode()).hexdigest()[:8]}{obj.suffix}"))
+            for cmd, src, obj in jobs]
+
+
+def link(a: argparse.Namespace, b: dict[str, Any], out: pathlib.Path, objs: list[str]) -> pathlib.Path | None:
+    """program.elf, or None where the linker failed (which is said)."""
+    exe = out / "program.elf"
+    # (the C compiler's driver links no C++ library, so a function that bare/libstdcxx.cpp lacks is an error here)
+    cmd = ([b["cxx" if a.libstdcxx else "cc"]] + b["ldflags"] + (["-Os", "-flto=auto", "-fconserve-stack"] if a.lto else []) + [f"-Wl,-Map={out / 'program.map'}"] + objs
+           + (["-lstdc++"] if a.libstdcxx and a.board == "ps1" else []) + b["libs"] + ["-o", str(exe)])
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:
+        sys.stderr.write(r.stderr)
+        return None
+    return exe
+
+
+def run_command(a: argparse.Namespace, out: pathlib.Path, exe: pathlib.Path, rom: pathlib.Path) -> list[str]:
+    """What --run runs the built program with ([rom]: what an emulator takes)."""
+    if a.board == "qemu-mps2":
+        return ["qemu-system-arm", "-M", "mps2-an385", "-nographic", "-monitor", "none", "-serial", "stdio",
+                "-semihosting-config", "enable=on,target=native", "-kernel", str(exe)]
+    if a.board == "gba":
+        return [str(gba_runner(out)), str(rom)]
+    if a.board == "ps1":
+        return ps1_command(out, rom)
+    return [str(exe)]
+
+
+def main() -> int:
+    ap = argument_parser()
+    a = ap.parse_args()
+    check_options(a)
     vm_options = profiles.options(a)
+    bare = a.board in BARE
     if not a.freertos and not bare:
         raise SystemExit("build.py: give FreeRTOS's kernel (FREERTOS_KERNEL_PATH or --freertos)")
     freertos = pathlib.Path(a.freertos or ".").resolve()
@@ -273,109 +417,29 @@ def main() -> int:
     gen.mkdir(parents=True, exist_ok=True)
     objdir.mkdir(parents=True, exist_ok=True)
 
-    if a.no_bigint and a.int not in (None, "native"):
-        raise SystemExit("build.py: --no-bigint is --int native")
-    size = "native" if a.no_bigint else a.int
-    if a.vm and size not in (None, "big"):
-        raise SystemExit("build.py: --int and --no-bigint are of programs compiled to C++, not of --vm")
-    int_mode = ["-X", "native-bits=" + ("64" if a.board == "posix" else "32")] + (["--config", f"build.int={size if size in ('64', '32') else repr(size)}"] if size else [])
-    vm_program = a.vm and a.program is not None
+    options = int_mode(a)
     if not a.vm:
-        program = pathlib.Path(a.program).resolve()
-        r = subprocess.run([a.snakehead, "emit", "cpp", str(program), "-o", str(gen), *int_mode], capture_output=True, text=True)
-        if r.returncode != 0:
-            sys.stderr.write(r.stderr)
+        if not emit_program(a, gen, options):
             return 1
-        # (docs/design/freeze.md: what a program that calls it needs of the runtime, and no other has)
-        freezes = any(re.search(r"\bheap::freeze\(", f.read_text(encoding="utf-8")) for f in gen.glob("*.cpp"))
-        # (docs/design/native-libs.md: the C libraries are linked by snakehead build alone)
-        for made in gen.glob("*.cpp"):
-            if made.stem in profiles.NATIVE and f"snakehead::{made.stem}::" in made.read_text():
-                sys.stderr.write(f"{program}: the standard module {made.stem} is over a C library, which the board builds do not have\n")
-                return 1
-    elif vm_program:
-        # the program's image, as a constant the firmware links in (in flash): vm_main.cpp runs it
-        program = pathlib.Path(a.program).resolve()
-        image = gen / "program.shbc"
-        r = subprocess.run([a.snakehead, "build", "--vm", str(program), "-o", str(image), "-X", f"uses={gen / 'vm_uses.hpp.new'}"], capture_output=True, text=True)
-        if r.returncode != 0:
-            sys.stderr.write(r.stderr)
+    elif a.program is not None:
+        if not emit_image(a, gen):
             return 1
-        # the instructions and natives it uses: the firmware has no others (a header kept when it says
-        # the same, as the VM takes a minute to compile)
-        uses = gen / "vm_uses.hpp"
-        new = (gen / "vm_uses.hpp.new").read_text()
-        (gen / "vm_uses.hpp.new").unlink()
-        if not uses.exists() or uses.read_text() != new:
-            uses.write_text(new)
-        data = image.read_bytes()
-        rows = ",\n".join(", ".join(str(b) for b in data[i:i + 24]) for i in range(0, len(data), 24))
-        text = ("// SPDX-License-Identifier: MIT\n// the program's image (runtime/mcu/build.py --vm PROGRAM)\n#include <cstdint>\n"
-                f"extern \"C\" alignas(4) const std::uint8_t snakehead_vm_image[] = {{\n{rows}\n}};\n"
-                f"extern \"C\" const std::uint32_t snakehead_vm_image_size = {len(data)};\n")
-        src = gen / "program_image.cpp"
-        if not src.exists() or src.read_text() != text:
-            src.write_text(text)
 
-    b = (bare_setup(a.board, a.arena, a.gc_measure, a.stats, a.vm, libstdcxx) if bare
+    b = (bare_setup(a.board, a.arena, a.gc_measure, a.stats, a.vm, a.libstdcxx) if bare
          else board_setup(a.board, freertos, a.arena, a.gc_measure, a.cpu))
-    if not a.vm and freezes:
+    # (docs/design/freeze.md: what a program that calls it needs of the runtime, and no other has)
+    if not a.vm and any(re.search(r"\bheap::freeze\(", f.read_text(encoding="utf-8")) for f in gen.glob("*.cpp")):
         b["cflags"].append("-DSNAKEHEAD_GC_FREEZE")
     if a.gc_steps:
         b["cflags"].append("-DSNAKEHEAD_GC_MINI_STEPS")
-    cflags: list[str] = b["cflags"]
-    jobs: list[tuple[list[str], pathlib.Path, pathlib.Path]] = []
-    for src in b["c_sources"]:
-        jobs.append(([b["cc"]] + cflags, src, objdir / (src.stem + ".c.o")))
-    # the size of int the program was compiled for (the option's or its project file's), which its C++ says
-    said = None if a.vm else next(filter(None, (re.search(r"int_bits == (\d+)", f.read_text(encoding="utf-8"))
-                                                for f in gen.glob("*_main.cpp"))), None)
-    if said:
-        cflags = cflags + [f"-DSNAKEHEAD_INT_BITS={said[1]}"]
-    cxx = [b["cxx"]] + COMMON_CXX + cflags + b["cxxflags"] + [f"-I{gen}"] + (["-flto"] if lto else [])
-    rt = sorted((RUNTIME / "src").glob("*.cpp")) + [
-        RUNTIME / "src" / "gc" / "mini.cpp", b.get("port", HERE / "freertos" / "snakehead_freertos.cpp")]
-    for src in rt:
-        extra = b.get("port_flags" if src == b.get("port") else "gc_flags" if src.stem == "mini" else "", [])
-        jobs.append((cxx + ["-Wno-psabi"] + extra, src, objdir / (src.stem + ".rt.o")))
-    if not libstdcxx:
-        jobs.append((cxx, HERE / "bare" / "libstdcxx.cpp", objdir / "libstdcxx.rt.o"))
-    if a.vm:
-        # (a source of its own size, whose parts link.ld places by its object's name)
-        vm_flags = cxx + [f"-I{RUNTIME / 'vm'}", "-Wno-psabi", "-fno-lto"] + profiles.defines(vm_options, board=True)
-        if vm_program:
-            vm_flags.append("-DSNAKEHEAD_VM_PROGRAM")
-            if a.vm_uses:
-                # (its content in the flags: another program's is another object)
-                digest = hashlib.sha1(uses.read_bytes()).hexdigest()[:8]
-                vm_flags += ["-DSNAKEHEAD_VM_USES=\"vm_uses.hpp\"", f"-DSNAKEHEAD_VM_USES_ID=0x{digest}"]
-            jobs.append((cxx, gen / "program_image.cpp", objdir / "program_image.gen.o"))
-        # (every board's port has snakehead_stack_left)
-        vm_flags.append("-DSNAKEHEAD_VM_LINKED_STACK_LEFT")
-        for src in (RUNTIME / "vm" / "vm.cpp", RUNTIME / "vm" / "linked.cpp", HERE / "vm_main.cpp"):
-            jobs.append((vm_flags, src, objdir / (src.stem + ".vm.o")))
-    # the program's C++ for speed, unless size comes first (the runtime is for size always)
-    small = a.size == "small" or (a.size is None and not a.vm and any("\n// size: small" in f.read_text(encoding="utf-8") for f in gen.glob("*_main.cpp")))
-    program_flags = [] if small or a.board == "posix" else ["-O2"]
-    for src in sorted(gen.glob("*.cpp")) if not a.vm else []:
-        # (in every source: the program's own main() is declared in a header that _main.cpp includes)
-        jobs.append((cxx + program_flags + ["-Dmain=snakehead_program_main"], src, objdir / (src.stem + ".gen.o")))
-    # (each object named by its command too: other flags, such as another profile, rebuild it)
-    jobs = [(cmd, src, obj.with_name(f"{obj.stem}-{hashlib.sha1(' '.join(cmd).encode()).hexdigest()[:8]}{obj.suffix}"))
-            for cmd, src, obj in jobs]
+    jobs = compile_jobs(a, b, vm_options, gen, objdir)
     with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as ex:
         errors = [e for e in ex.map(compile_one, jobs) if e]
     if errors:
         sys.stderr.write("\n".join(errors))
         return 1
-    exe = out / "program.elf"
-    objs = [str(o) for _, _, o in jobs]
-    # (the C compiler's driver links no C++ library, so a function that bare/libstdcxx.cpp lacks is an error here)
-    r = subprocess.run([b["cxx" if libstdcxx else "cc"]] + b["ldflags"] + (["-Os", "-flto=auto", "-fconserve-stack"] if lto else []) + [f"-Wl,-Map={out / 'program.map'}"] + objs
-                       + (["-lstdc++"] if libstdcxx and a.board == "ps1" else []) + b["libs"] + ["-o", str(exe)],
-                       capture_output=True, text=True)
-    if r.returncode != 0:
-        sys.stderr.write(r.stderr)
+    exe = link(a, b, out, [str(o) for _, _, o in jobs])
+    if exe is None:
         return 1
     print(exe)
     if a.vm:
@@ -387,16 +451,7 @@ def main() -> int:
             subprocess.run([size, str(exe)], stdout=sys.stderr)
     if not a.run:
         return 0
-    if a.board == "qemu-mps2":
-        cmd = ["qemu-system-arm", "-M", "mps2-an385", "-nographic", "-monitor", "none", "-serial", "stdio",
-               "-semihosting-config", "enable=on,target=native", "-kernel", str(exe)]
-    elif a.board == "gba":
-        cmd = [str(gba_runner(out)), str(rom)]
-    elif a.board == "ps1":
-        cmd = ps1_command(out, rom)
-    else:
-        cmd = [str(exe)]
-    return subprocess.run(cmd).returncode
+    return subprocess.run(run_command(a, out, exe, rom)).returncode
 
 
 if __name__ == "__main__":
