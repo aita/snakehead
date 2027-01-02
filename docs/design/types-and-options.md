@@ -237,7 +237,11 @@ check.**
     another value may go in, the list is a `list[Any]` (so the coordinating session reads it).
   - **[Decided]** (2027-01-02) **A list written in the call itself is made with the parameter's type**: 「リテラルで渡されたら、list floatになってほしい」. `[1, 2, 3]` for a `list[float]` is `[1.0, 2.0, 3.0]` from the start, for the standard library
     and for a user's `snakehead` function (so the coordinating session reads it). It is section 6's literal, in a list, and is so today. What counts as written in the call, and where CPython's result differs, are in language-modes-plan.md, 2.1.
-  - **[Proposed]**, asked of the owner: the standard library is exempt, and dicts and sets stay as they are. Both, and what each case does now, are in [language-modes-plan.md](language-modes-plan.md), 2.1.
+  - **[Decided]** (the same day) **So is every literal**: 「リテラルは自動で型変換して」. A dict, a set, a tuple, a nested one and a value by itself are made with the type of the place that takes them, by the conversions decided
+    before (int to float, bool to int; `pedantic` as it was); a value that a variable holds is not (so the coordinating session reads it). For 0.5.1 or later.
+  - **[Decided]** **The standard library works from both modes**: 「標準ライブラリはどちらのモードでも動くようにして」. What CPython runs runs from `python`, and what mypy `--strict` passes runs from `snakehead`; no misfit of a list's type stops such a call. What
+    fails today and how it is to be mended are in [language-modes-plan.md](language-modes-plan.md), 2.1.
+  - **[Decided]** **Dicts and sets stay as they are**: shared, and tested as they are read. A list that is read out of a shared dict is copied today, and a change to the copy is lost in silence; **[Proposed]** the rule for lists holds there too.
 - **The standard library** is of both kinds: its typed modules are `snakehead`, and 49 of its modules are dynamic code today, 1,359 of their 1,809 functions without a hint (check-cache.md, measured), which
   makes them `python` modules. So a `snakehead` program that uses one of those gets `Any`s from it until its public functions have hints (today the program's own calls type them, which a unit built beforehand
   cannot have). And a `python` program meets a `TypeError` of a hint where it gives a `snakehead` module of the library a value that its hint refuses; each place where CPython's own function takes more is

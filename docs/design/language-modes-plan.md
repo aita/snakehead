@@ -148,7 +148,7 @@ TO 13 の残り (3 リリースでの最適化、6 0.5 より後のプラグイ�
 
 | 種類 | 今 (**確認**) | 提案 |
 |---|---|---|
-| **dict、set** | 渡すと、同じ一つのものが `dict[str, int]` になり、両側で使える。コピーしない | **今のまま。** リストを変える理由 (二つに分かれること) がない。リストと規則が違うのが弱点。そろえて `TypeError` にすると、今動くものが止まる |
+| **dict、set** ([決定]) | 渡すと、同じ一つのものが `dict[str, int]` になり、両側で使える。コピーしない | **今のまま。** リストを変える理由 (二つに分かれること) がない。リストと規則が違うのが弱点。そろえて `TypeError` にすると、今動くものが止まる |
 | **tuple、frozenset** | 要素ごとに確かめて渡る | **今のまま。** 変えられないので、写しても違いが見えない |
 | **bytearray** | 同じもの | 同じ |
 | **`Sequence[int]` の引数** | 動く (読むだけなので写す) | リストなら、リストの規則 |
@@ -157,7 +157,9 @@ TO 13 の残り (3 リリースでの最適化、6 0.5 より後のプラグイ�
 
 **呼び出しに直接書いたリスト ([決定])** (オーナー、2027-01-02、中央の中継。`statistics.correlation([1, 2, 3], [2, 4, 7])` の例への返事): 「リテラルで渡されたら、list floatになってほしい」
 
-呼び出しに書いたリストは、初めから引数の型で作る。`list[float]` の引数なら `[1, 2, 3]` は `[1.0, 2.0, 3.0]`。標準ライブラリにも、利用者の型付きの関数にも同じ (後の文は中央の解釈)。B8 をリストに広げたもので、作った後に写すのではないから、B6 とぶつからない。
+呼び出しに書いたリストは、初めから引数の型で作る。`list[float]` の引数なら `[1, 2, 3]` は `[1.0, 2.0, 3.0]`。標準ライブラリにも、利用者の型付きの関数にも同じ (この文は中央の解釈)。
+
+**続く決定** (同じ日): 「リテラルは自動で型変換して」。中央の解釈: dict、set、tuple、入れ子、単独の値も、受ける型で作る。変換は前の決定の範囲 (int → float、bool → int) で、`pedantic` の扱いも前のまま。変数に入れた値には当てない。0.5.1 以降で、0.5 は変えない。B8 を広げたもので、作った後に写すのではないから、B6 とぶつからない。
 
 **今もこう動く** (`89c866cfd4`、VM、両方のモードで 17 通りずつ)。B6 でコピーをやめるときに、これを残す。
 
@@ -166,7 +168,10 @@ TO 13 の残り (3 リリースでの最適化、6 0.5 より後のプラグイ�
 | `[1, 2, 3]`、`[-1, 1 + 1]`、`[[1, 2], [3]]`、`{"a": 1}`、`(1, 2)` | float で作る | 同じ |
 | `[1, n]` (`n` は int の変数)、`[i for i in range(3)]`、`[1, 2] if c else [3]` | float で作る | 同じ ([提案]。直接書いたリストとして扱う) |
 | `[0] * 3` | `python` は動く。`snakehead` はビルドエラー。mypy は通す | 直接書いたリストとして扱い、両方で通す ([提案]) |
-| `x = [1, 2]` の後で `show(x)` | `python` は動く (コピー)。`snakehead` はビルドエラー。mypy も断る | 利用者の関数では `TypeError`。標準ライブラリは下の質問の答えによる |
+| `x = [1, 2]` の後で `show(x)` | `python` は動く (コピー)。`snakehead` はビルドエラー。mypy も断る | 利用者の関数では `TypeError`。標準ライブラリは動く (下の決定) |
+| `True` を int に、`[1, True]` を `list[int]` に、`{1: True}` を `dict[float, int]` に | `python` は変換する。`snakehead` はビルドエラー。mypy は通す | 両方で変換する |
+| set、`list[tuple[str, float]]`、`list[float \| None]`、キーワード引数、メソッド、`__init__` | 両方で float で作る | 同じ |
+| `dict(a=[1])` を `dict[str, list[float]]` に | `python` は int のまま渡る。`snakehead` は `dict()` が未対応 | 直接書いたものとは見ない ([提案]) |
 
 困る点:
 
@@ -176,18 +181,56 @@ TO 13 の残り (3 リリースでの最適化、6 0.5 より後のプラグイ�
 4. **ビルドの時に受ける関数が分からない呼び出しには効かない。** `Any` から呼ぶと、リストは `list[int]` として作られ、B6 の後は `TypeError`。
 5. **`python` モードの関数に渡すときは変えない。** `def h(x: list[float])` が `python` モードなら `[1, 2]` のまま (**確認**)。ヒントは結果を変えないという規則のため。
 
-**標準ライブラリ: 例外にすることを勧める ([提案])**
+**標準ライブラリ: どちらのモードからも動く ([決定])** (オーナー、2027-01-02、中央の中継): 「標準ライブラリはどちらのモードでも動くようにして」
 
-型付きの標準モジュールにも `list[str]` や `list[float]` を受ける引数がある。公開の関数で、型の決まったリストを受ける引数を**数えると 50** (`subprocess`、`statistics`、`configparser`、`getopt`、`csv` など。dict は 64、`Iterable` は 30)。
+中央の解釈: 型の不一致で標準ライブラリの呼び出しが止まらないようにする。`python` モードでは CPython で動くもの、`snakehead` モードでは mypy `--strict` が通すものが動く。実現の仕方は任された。
 
-- **今は動く。** `python` モードから `list[Any]` を渡す 19 本を CPython と比べ、16 本が同じ (`statistics.correlation`、`csv.DictWriter`、`os.path.commonprefix`、`heapq`、`random.shuffle` など)。違う 3 本 (`getopt`、`subprocess.run`、`configparser.read_dict`) は、前からの制限。
-- **同じ規則を当てると止まる。** 直接書いたリストは上の決定で通るが、`x = [1, 2, 3]` と変数に入れてから `statistics.correlation(x, y)` と渡すと、実行時の型は `list[int]` で、受ける側は `list[float]`。CPython で動くものが `TypeError` になり、「`python` から標準ライブラリに int を渡したら、CPython と同じ結果にする」という決定 (A3) とぶつかる。
-- **だから、標準ライブラリだけは今の扱いを残す**: 読むだけなら写し、変えるものは書き戻す。取っておくもの (`csv.DictWriter` の `fieldnames` など) は、一つずつ見て、受ける型を `list[Any]` に広げる。利用者から見ると、標準ライブラリは `python` モードの言語の一部として働く。
-- 弱点: コピーの仕組みが、標準ライブラリのために残る。
+**今どこまで動くか** (`89c866cfd4`、VM。よく使う呼び出しを 111 通り書き、両方のモードで CPython 3.13 と比べた。111 通りとも mypy `--strict` を通る。選んだのはこちらなので、割合は全体の目安にならない):
 
-**決めてもらうこと**: (1) 標準ライブラリを例外にするか、(2) dict と set は今のままでよいか。どちらも「はい」を勧める。
+| | 同じ | 型の不一致で止まる | float の表示だけ違う | ほか (ない関数やモジュール、言語の未対応、結果の違い) |
+|---|---|---|---|---|
+| `python` | 91 | **13** | 0 | 7 |
+| `snakehead` | 55 | **28** | 5 | 23 |
 
-**続く決定** (オーナー、同じ日): リストだけでなく、ほかのコンテナと総称のクラスも、実行時の型に要素の型を持つ。`isinstance` とは別に、`list[int]` であることを実行時に確かめる手段を足す。設計は [runtime-types.md](runtime-types.md)。B6 はその上に作る。
+型の不一致で止まるもの:
+
+| 呼び出し | `python` | `snakehead` |
+|---|---|---|
+| `statistics` の `correlation`、`covariance`、`linear_regression`、`fmean` と `harmonic_mean` の重みに、`list[int]` の変数 | 動く | 止まる |
+| `correlation` に tuple | 止まる | 止まる |
+| `correlation` に `range` | 止まる | 止まる (`range()` が `for` の外で未対応なので、「ほか」に数えた) |
+| `subprocess.run`、`check_output` に tuple | 止まる | 止まる |
+| `getopt.getopt`、`ConfigParser.read` に tuple | 止まる | 止まる |
+| `ConfigParser.read_dict` に int の値 | 止まる | 止まる |
+| `string.Template.substitute({"a": 1})` (`safe_substitute` は `python` では動く) | 止まる | 止まる |
+| `urllib.parse.urlencode` に変数の dict、組のリスト、リストの値。`urlunsplit` にリスト | 止まる | 止まる |
+| `csv` の `writerow` に `list[int]` の変数、`DictWriter` に tuple | 動く | 止まる |
+| `bisect` に tuple、`list[int]` と float。`heapq.merge` に int と float のリスト。`zip_longest` に違う型。`random.choices` の重みに tuple。`array.array` に `list[int]` の変数か tuple。`Path(*tuple)` | 動く | 止まる |
+
+**直し方 ([提案])**
+
+1. **引数の型を typeshed に合わせて広げる。** `list[str]` は `Sequence[str]` か `Iterable[str]`、`dict[str, str]` は `Mapping[str, object]` など。モードによらず効き、上の多くがこれで直る。
+2. **読むだけの引数は、`list[int]` を `Sequence[float]` や `Iterable[float]` に渡せるようにする。** mypy もこれを許す。ライブラリの中では float に写して使ってよい。読むだけなので、写しても違いは見えない。長いリストでは写す時間がかかる (測っていない)。
+3. **変える引数 (`random.shuffle`、`heapq.heappush` など) は、今の総称の形か、書き戻しを残す。** 取っておく引数 (`DictWriter` の `fieldnames` など) は 1 で広げる。
+4. **テスト**: 上の 111 通り ([stdlib-calls.txt](stdlib-calls.txt)。1 行に一つ、`import` と本体を `|` で区切る) を試験にし、リストを受ける引数 50、dict 64、`Iterable` 30 を一つずつ見る。見つかった関数は、その場で足す。
+5. 版は 0.5.1 以降 ([提案])。0.5 でも今の 91 と 55 は動いたまま。
+
+利用者の関数の B6 の規則 (違えば `TypeError`) は変わらない。標準ライブラリだけの扱い。
+
+**dict と set: 今のまま ([決定])** (オーナー、同じ日: 「残り3件は推奨どおりでよい」)
+
+**ただし、dict の中のリストへの変更が黙って消える形が見つかった** (**確認**、`python` モードから):
+
+```python
+# 受ける側 (snakehead): def app(x: dict[str, list[float]]) -> None: x["a"].append(9.0)
+d = {"a": [1]}
+app(d)
+print(d)        # CPython: {'a': [1, 9.0]}   Snakehead: {'a': [1]}
+```
+
+dict は同じものを共有するが、中のリストは取り出すときに写すため。`dict[str, list[int]]` でも、中身の型がビルドの時に分からない dict なら同じことが起きる。B6 のリストの規則を**取り出すときにも**当てれば `TypeError` になり、黙った違いはなくなる ([提案]、0.5.1。「dict は今のまま」とはぶつからない)。0.5 でどうするかは未定。
+
+**続く決定** (オーナー、同じ日): リストだけでなく、ほかのコンテナと総称のクラスも、実行時の型に要素の型を持つ。`isinstance` とは別に、`list[int]` であることを実行時に確かめる手段を足す (`is_type` と `narrow` に決定)。設計は [runtime-types.md](runtime-types.md)。B6 はその上に作る。
 
 ## 3. A3: 標準ライブラリで int を int のまま扱う
 
