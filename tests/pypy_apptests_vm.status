@@ -772,10 +772,10 @@ test_ast_lineno_and_col_offset_unicode part
 test_ast_mutiline_lineno_and_col_offset rejected
 test_crash_debugging rejected
 test_debug_conversion part
-test_double_braces rejected
+test_double_braces same
 test_error_unknown_code rejected
 test_fstring_escape_N_bug rejected
-test_fstring_triple_bug rejected
+test_fstring_triple_bug same
 test_joined_positions rejected
 test_lookeahed_cases same
 test_negative_zero same
@@ -1092,7 +1092,7 @@ test_hash part
 test_issue3255 rejected
 test_member part
 test_non_data_descr same
-test_set_without_get same
+test_set_without_get rejected
 test_special_methods_returning_strings part
 [objspace/test/apptest_descroperation.py]
 test_64bit_hash same
