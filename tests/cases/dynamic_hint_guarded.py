@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A value that never fits a hint, under a test that keeps the place from running: no error (Flow.doubt_names). Tests that the
 # flow of types does not read, here, in a caller, through a flag, a field, a global, a try whose handler leaves.
 

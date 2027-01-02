@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Long displays of dynamic code: a function has 256 registers."""
 
 

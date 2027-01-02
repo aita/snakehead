@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A property that __init__ sets, and attributes that a decorator gives a class
 class P:
     @property

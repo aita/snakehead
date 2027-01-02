@@ -12,4 +12,4 @@ class singledispatch: heap
   def __call__(_dyn_args: tuple[Any, ...], _dyn_kw: dict[str, Any]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes _dyn_args, _dyn_kw
   def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface 8f9a3ce32e2a110f36835772b8368f60
+cpp-interface cefa3c10901cc52780ce3d9e8c6d7d74

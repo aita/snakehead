@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A module variable read before it has a value is CPython's NameError, wherever it is read.
 import sys
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # __getattribute__, with a __getattr__ and without
 class G:
     count = 0

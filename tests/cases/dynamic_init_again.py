@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # __init__ called again on an object that is made
 class A:
     def __init__(self, x, y=2):

@@ -36,6 +36,8 @@ let names = [
     _validate_month c calendar datetime day_abbr day_name different_locale error firstweekday format formatstring \
     global_enum isleap leapdays main mdays month month_abbr month_name monthcalendar monthrange prcal prmonth \
     prweek repeat setfirstweekday sys timegm week weekday weekheader");
+  ("cmath", "__doc__ __loader__ __name__ __package__ __spec__ acos acosh asin asinh atan atanh cos cosh e exp inf infj \
+    isclose isfinite isinf isnan log log10 nan nanj phase pi polar rect sin sinh sqrt tan tanh tau");
   ("collections", "ChainMap Counter OrderedDict UserDict UserList UserString _Link _OrderedDictItemsView _OrderedDictKeysView \
     _OrderedDictValuesView __all__ __builtins__ __doc__ __file__ __loader__ __name__ __package__ __path__ __spec__ \
     _chain _collections_abc _count_elements _deque_iterator _eq _iskeyword _itemgetter _proxy _recursive_repr \
@@ -628,6 +630,9 @@ let names = [
     defaultdict evaluate_forward_ref final functools get_args get_origin get_overloads get_protocol_members \
     get_type_hints is_protocol is_typeddict no_type_check no_type_check_decorator operator overload override \
     reveal_type runtime_checkable sys types");
+  ("unicodedata", "UCD __doc__ __loader__ __name__ __package__ __spec__ _ucnhash_CAPI bidirectional category combining decimal \
+    decomposition digit east_asian_width is_normalized lookup mirrored name normalize numeric ucd_3_2_0 \
+    unidata_version");
   ("urllib", "__builtins__ __doc__ __file__ __loader__ __name__ __package__ __path__ __spec__");
   ("urllib.error", "ContentTooShortError HTTPError URLError __all__ __builtins__ __doc__ __file__ __loader__ __name__ __package__ \
     __spec__ io urllib");

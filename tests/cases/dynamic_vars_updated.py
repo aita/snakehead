@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """obj.__dict__.update() with the dicts there are: **kwargs, a dict[str, Any] that typed code has, one of its own; setters that
 collect, or that change the dict on the way."""
 import gc

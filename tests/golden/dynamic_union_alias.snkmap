@@ -23,11 +23,12 @@ f 69 76 10 h
 79 18 def g(x): return isinstance(x, AB)
 f 86 90 18 g
 93 20 def k(x: T, y): return x, y
-100 6 for x in [1, "a", None, 1.5, [1], True]: print(f(x))
-122 13 print(h(1), h("a"), h(None), h(1.5))
-129 19 print(g(B()), g(D()), g(3))
-135 21 print(k(1, 2), k("a", None))
-139 22 FLAGS = 1 | 2
-140 23 print(FLAGS)
-f 101 141 1 <module>
-145 6 for x in [1, "a", None, 1.5, [1], True]: print(f(x))
+f 100 104 20 k
+107 6 for x in [1, "a", None, 1.5, [1], True]: print(f(x))
+129 13 print(h(1), h("a"), h(None), h(1.5))
+136 19 print(g(B()), g(D()), g(3))
+143 21 print(k(1, 2), k("a", None))
+147 22 FLAGS = 1 | 2
+148 23 print(FLAGS)
+f 108 149 1 <module>
+153 6 for x in [1, "a", None, 1.5, [1], True]: print(f(x))

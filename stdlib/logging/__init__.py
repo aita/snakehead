@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """Logging package for Python.
 
 Snakehead: the loggers, levels, handlers that write to a stream and %-style formatters, to

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A local's hint without a value: `a: int` leaves it unbound, `(a): int` declares nothing."""
 
 a = 5

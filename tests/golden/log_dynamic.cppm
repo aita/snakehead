@@ -22,7 +22,7 @@ import _snakehead_log;
 namespace snk::log_dynamic {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::str;
+using py::Any, py::Int, py::Object, py::str;
 
 }  // namespace snk::log_dynamic
 
@@ -32,10 +32,10 @@ export namespace snk::log_dynamic {
 struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    Any x{};
 
     // L9: def __init__(self, x):
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(Any x);
 
     // L12: def __repr__(self):
     SNK_SMALL str repr_();
@@ -51,20 +51,17 @@ struct Out : Object {
     // L17: def write(self, s: str, /) -> int:
     SNK_SMALL Int write(str s);
 
+    // L17: def write(self, s: str, /) -> int:
+    Any snk_h_own_5_write_Out(Any s);
+
     void trace_fields(py::Tracer&) const;
 };
 
 // L22: def keep(r: log.Record) -> None:
-SNK_SMALL void keep(::snk::_snakehead_log::Record* r);
+void keep(::snk::_snakehead_log::Record* r);
 
 // L26: def work(a, b):
 Any work(Any a, Any b);
-
-// L26: def work(a, b):
-Optional<double> snk_h_ov200_work(Int a, Int b);
-
-// L26: def work(a, b):
-Optional<double> snk_h_ov250_work(Int a, double b);
 
 // L34: def main():
 void main();

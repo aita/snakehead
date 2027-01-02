@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # mypy: ignore-errors
 # Comments that mypy reads are comments in dynamic code.
 import os  # type: ignore

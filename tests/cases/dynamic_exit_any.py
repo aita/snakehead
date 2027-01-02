@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """An __exit__ of dynamic code that takes *args, or hints some parameters, called by a with on a known class or\nby one on an object known when it runs."""
 
 

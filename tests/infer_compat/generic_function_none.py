@@ -1,4 +1,4 @@
-# differs: typed dynamic
+# differs: typed
 # ... a bool, then an int; an error (with TypeVar it is none)
 def pick[T](a: T, b: T) -> T: return a
 print(pick(True, 2))

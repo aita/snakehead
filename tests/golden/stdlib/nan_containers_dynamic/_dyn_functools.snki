@@ -25,4 +25,4 @@ def lru_cache(maxsize: Any, typed: Any) -> Any: may raise TypeError, AttributeEr
 def cache(user_function: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes user_function
 def _copy_attributes(wrapper: Any, wrapped: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes wrapper, wrapped
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface 424dbb660ec265acab3f2d6e3ef8c434
+cpp-interface 511f3bc438a9928e69cfe11815895e13

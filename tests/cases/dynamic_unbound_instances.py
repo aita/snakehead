@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A local that may be unbound, in functions called with values of two types: each call raises UnboundLocalError."""
 
 

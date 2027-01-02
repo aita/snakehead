@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A subclass whose __init__ does not call its base's: it assigns the fields itself, first, late or never.
 from array import array
 

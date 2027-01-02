@@ -23,6 +23,7 @@ let reset () = Hashtbl.reset stored
 
 (* (no private name of the module's: another module calls it) *)
 let setter n = n ^ "$set"
+let is_setter n = String.ends_with ~suffix:"$set" n
 let first n = "_dyn_def_" ^ n
 
 (* re's flags as objects that an Any holds (stdlib/_re_flags.py), and what reads one of them in a module whose re has other functions *)

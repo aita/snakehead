@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A method of an object by its name where the method and the one that overrides it give and take objects."""
 
 

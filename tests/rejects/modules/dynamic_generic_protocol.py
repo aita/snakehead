@@ -1,5 +1,5 @@
 # error: 11:7: Mine does not conform to the Protocol Source[int]: it has no method next
-# snakehead: dynamic
+# snakehead: mode=python
 from lib import generic_source
 
 

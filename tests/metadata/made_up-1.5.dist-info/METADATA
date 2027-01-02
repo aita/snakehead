@@ -1,0 +1,12 @@
+Metadata-Version: 2.1
+Name: Made.Up
+Version: 1.5
+Summary: two
+        lines
+Classifier: One
+Classifier: Two
+Requires-Dist: other>=1
+Keywords: a b
+
+The text
+of it.

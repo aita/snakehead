@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-HEAD = '''# snakehead: dynamic
+HEAD = '''# snakehead: mode=python
 import copy
 import functools
 import itertools
@@ -256,7 +256,7 @@ def show(x):
 '''
 
 
-SMALL = '''# snakehead: dynamic
+SMALL = '''# snakehead: mode=python
 import functools
 import itertools
 import json

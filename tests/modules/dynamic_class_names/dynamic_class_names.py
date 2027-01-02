@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # What the errors call a standard class (datetime.date, collections.deque), and values that standard functions take of any type.
 import statistics, copy, dataclasses
 from datetime import date, datetime, timedelta

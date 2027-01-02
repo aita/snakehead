@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What pickle.loads() makes of each stream of a file whose objects are of shapes' classes: a line for each, the text of the
 value, which the classes' own methods give, or the exception (tests/pickle_test.py).
 """

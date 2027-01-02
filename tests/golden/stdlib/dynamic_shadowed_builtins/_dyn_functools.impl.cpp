@@ -35,7 +35,7 @@ namespace snk::_dyn_functools {
 namespace py = snakehead;
 using py::Any, py::TypeError, py::fn, py::str;
 
-// L244: def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
+// L248: def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
 Any update_wrapper(Any wrapper, Any wrapped, Any assigned, Any updated)
 {
     SNK_LIB_FRAME(Any);
@@ -45,10 +45,22 @@ Any update_wrapper(Any wrapper, Any wrapped, Any assigned, Any updated)
     static constinit const py::dyn::Site site_update_2{"update"};
     Any attr = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), wrapper, wrapped, assigned, updated, attr,
-                    (Any) _dyn_attr_258_8, (py::dyn::Loop) loop_1, (Any) doc_of_1, (Any) tmp_5,
-                    (Any) tmp_7, (Any) _dyn_attr_267_4, (py::dyn::Loop) loop_2, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11);
-    // L249: if (
+                    (Any) _dyn_attr_266_8, (py::dyn::Loop) loop_1, (Any) doc_of_1, (Any) tmp_8,
+                    (Any) tmp_10, (Any) _dyn_attr_277_4, (py::dyn::Loop) loop_2, (Any) tmp_12,
+                    (Any) tmp_13, (Any) tmp_14);
+    // L253: if assigned is WRAPPER_ASSIGNMENTS:
+    //           assigned = None
+    bool tmp_1 = py::dyn::is_same(assigned, _dyn_functools::WRAPPER_ASSIGNMENTS);  SNK_CHECK(253);
+    if (tmp_1) {
+        assigned = Any();  SNK_KEEP(assigned);
+    }
+    // L255: if updated is WRAPPER_UPDATES:
+    //           updated = None
+    bool tmp_2 = py::dyn::is_same(updated, _dyn_functools::WRAPPER_UPDATES);  SNK_CHECK(255);
+    if (tmp_2) {
+        updated = Any();  SNK_KEEP(updated);
+    }
+    // L257: if (
     //           assigned is None
     //           and type(wrapper).__name__ == "function"
     //           and hasattr(wrapped, "__name__")
@@ -63,109 +75,123 @@ Any update_wrapper(Any wrapper, Any wrapped, Any assigned, Any updated)
     //                       setattr(wrapper, attr, _doc_of(wrapped))
     //                   except TypeError:
     //                       pass  # (nothing of the program reads a __doc__)
+    //               elif attr in _NOT_SET:
+    //                   pass  # (a function's own here)
     //               elif hasattr(wrapped, attr):
     //                   setattr(wrapper, attr, getattr(wrapped, attr))
     //           wrapper.__wrapped__ = wrapped
     bool and_1 = assigned.is_none();
     if (and_1) {
-        str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {wrapper}));
-                SNK_CHECK(251);
+        str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {wrapper}));
+                SNK_CHECK(259);
         and_1 =
-                tmp_1 == "function";
+                tmp_3 == "function";
     }
     if (and_1) {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "hasattr", {wrapped, py::box(str("__name__"))});
-                SNK_CHECK(252);
-        bool tmp_3 = py::dyn::truth(tmp_2);  SNK_CHECK(252);
+        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "hasattr", {wrapped, py::box(str("__name__"))});
+                SNK_CHECK(260);
+        bool tmp_5 = py::dyn::truth(tmp_4);  SNK_CHECK(260);
         and_1 =
-                tmp_3;
+                tmp_5;
     }
     if (and_1) {
-        py::dyn::run(py::dyn::Op(49), "wraps", {wrapper, wrapped});  SNK_CHECK(254);
+        py::dyn::run(py::dyn::Op(49), "wraps", {wrapper, wrapped});  SNK_CHECK(262);
         if (updated.is_none()) {
             return wrapper;
         }
     } else {
-        Any _dyn_attr_258_8;  SNK_KEEP(_dyn_attr_258_8);
-        // L258: for attr in _ASSIGNED if assigned is None else assigned:
+        Any _dyn_attr_266_8;  SNK_KEEP(_dyn_attr_266_8);
+        // L266: for attr in _ASSIGNED if assigned is None else assigned:
         //           if attr == "__doc__":
         //               try:
         //                   setattr(wrapper, attr, _doc_of(wrapped))
         //               except TypeError:
         //                   pass  # (nothing of the program reads a __doc__)
+        //           elif attr in _NOT_SET:
+        //               pass  # (a function's own here)
         //           elif hasattr(wrapped, attr):
         //               setattr(wrapper, attr, getattr(wrapped, attr))
         py::dyn::Loop loop_1 = py::dyn::loop(assigned.is_none() ? _dyn_functools::ASSIGNED_
-                : assigned);  SNK_KEEP(loop_1); SNK_CHECK(258);
-        while (loop_1.next(_dyn_attr_258_8)) {  SNK_KEEP(_dyn_attr_258_8);
-            attr = _dyn_attr_258_8;  SNK_KEEP(attr);
-            // L259: if attr == "__doc__":
+                : assigned);  SNK_KEEP(loop_1); SNK_CHECK(266);
+        while (loop_1.next(_dyn_attr_266_8)) {  SNK_KEEP(_dyn_attr_266_8);
+            attr = _dyn_attr_266_8;  SNK_KEEP(attr);
+            // L267: if attr == "__doc__":
             //           try:
             //               setattr(wrapper, attr, _doc_of(wrapped))
             //           except TypeError:
             //               pass  # (nothing of the program reads a __doc__)
+            //       elif attr in _NOT_SET:
+            //           pass  # (a function's own here)
             //       elif hasattr(wrapped, attr):
             //           setattr(wrapper, attr, getattr(wrapped, attr))
-            bool tmp_4 = py::dyn::eq(attr, py::box(str("__doc__")));  SNK_CHECK(259);
-            if (tmp_4) {
+            bool tmp_6 = py::dyn::eq(attr, py::box(str("__doc__")));  SNK_CHECK(267);
+            if (tmp_6) {
                 SNK_TRY {
-                    // L261: setattr(wrapper, attr, _doc_of(wrapped))
+                    // L269: setattr(wrapper, attr, _doc_of(wrapped))
                     Any doc_of_1 = ::snk::_dyn_docs::doc_of(wrapped);
-                            SNK_KEEP(doc_of_1); SNK_CHECK(261);
+                            SNK_KEEP(doc_of_1); SNK_CHECK(269);
                     py::dyn::run(py::dyn::Op(49), "setattr", {wrapper, attr, doc_of_1});
-                            SNK_DROP(doc_of_1); SNK_CHECK(261);
+                            SNK_DROP(doc_of_1); SNK_CHECK(269);
                 } SNK_EXCEPT(TypeError) {
                 } SNK_END_TRY
             } else {
-                // L264: elif hasattr(wrapped, attr):
+                // L272: elif attr in _NOT_SET:
+                //           pass  # (a function's own here)
+                //       elif hasattr(wrapped, attr):
                 //           setattr(wrapper, attr, getattr(wrapped, attr))
-                Any tmp_5 = py::dyn::run(py::dyn::Op(49), "hasattr", {wrapped, attr});
-                        SNK_KEEP(tmp_5); SNK_CHECK(264);
-                bool tmp_6 = py::dyn::truth(tmp_5);  SNK_CHECK(264);
-                if (tmp_6) {
-                    // L265: setattr(wrapper, attr, getattr(wrapped, attr))
-                    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "getattr", {wrapped, attr});
-                            SNK_KEEP(tmp_7); SNK_CHECK(265);
-                    py::dyn::run(py::dyn::Op(49), "setattr", {wrapper, attr, tmp_7});
-                            SNK_DROP(tmp_7); SNK_CHECK(265);
+                bool tmp_7 = py::dyn::is_in(attr, _dyn_functools::NOT_SET_);  SNK_CHECK(272);
+                if (tmp_7) {
+                } else {
+                    // L274: elif hasattr(wrapped, attr):
+                    //           setattr(wrapper, attr, getattr(wrapped, attr))
+                    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "hasattr", {wrapped, attr});
+                            SNK_KEEP(tmp_8); SNK_CHECK(274);
+                    bool tmp_9 = py::dyn::truth(tmp_8);  SNK_CHECK(274);
+                    if (tmp_9) {
+                        // L275: setattr(wrapper, attr, getattr(wrapped, attr))
+                        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "getattr", {wrapped, attr});
+                                SNK_KEEP(tmp_10); SNK_CHECK(275);
+                        py::dyn::run(py::dyn::Op(49), "setattr", {wrapper, attr, tmp_10});
+                                SNK_DROP(tmp_10); SNK_CHECK(275);
+                    }
+                            SNK_DROP(tmp_8);
                 }
-                        SNK_DROP(tmp_5);
             }
         }
-                SNK_KEEP(_dyn_attr_258_8); SNK_DROP(loop_1); SNK_CHECK(258);
-        py::dyn::setattr(site_wrapped_1, wrapper, wrapped);  SNK_CHECK(266);
+                SNK_KEEP(_dyn_attr_266_8); SNK_DROP(loop_1); SNK_CHECK(266);
+        py::dyn::setattr(site_wrapped_1, wrapper, wrapped);  SNK_CHECK(276);
     }
-    Any _dyn_attr_267_4;  SNK_KEEP(_dyn_attr_267_4);
-    // L267: for attr in ("__dict__",) if updated is None else updated:
+    Any _dyn_attr_277_4;  SNK_KEEP(_dyn_attr_277_4);
+    // L277: for attr in ("__dict__",) if updated is None else updated:
     //           if attr == "__dict__":
     //               _copy_attributes(wrapper, wrapped)
     //           else:
     //               getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
     py::dyn::Loop loop_2 = py::dyn::loop(updated.is_none()
             ? py::box(std::tuple<Any>{py::box(str("__dict__"))}) : updated);
-            SNK_KEEP(loop_2); SNK_CHECK(267);
-    while (loop_2.next(_dyn_attr_267_4)) {  SNK_KEEP(_dyn_attr_267_4);
-        attr = _dyn_attr_267_4;  SNK_KEEP(attr);
-        // L268: if attr == "__dict__":
+            SNK_KEEP(loop_2); SNK_CHECK(277);
+    while (loop_2.next(_dyn_attr_277_4)) {  SNK_KEEP(_dyn_attr_277_4);
+        attr = _dyn_attr_277_4;  SNK_KEEP(attr);
+        // L278: if attr == "__dict__":
         //           _copy_attributes(wrapper, wrapped)
         //       else:
         //           getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
-        bool tmp_8 = py::dyn::eq(attr, py::box(str("__dict__")));  SNK_CHECK(268);
-        if (tmp_8) {
-            _dyn_functools::_copy_attributes(wrapper, wrapped);  SNK_CHECK(269);
+        bool tmp_11 = py::dyn::eq(attr, py::box(str("__dict__")));  SNK_CHECK(278);
+        if (tmp_11) {
+            _dyn_functools::_copy_attributes(wrapper, wrapped);  SNK_CHECK(279);
         } else {
-            // L271: getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
-            Any tmp_9 = py::dyn::run(py::dyn::Op(49), "getattr", {wrapper, attr});
-                    SNK_KEEP(tmp_9); SNK_CHECK(271);
-            Any tmp_10 = py::dyn::method_there(site_update_1, tmp_9);
-                    SNK_KEEP(tmp_10); SNK_CHECK(271);
-            Any tmp_11 = py::dyn::empty_dict();  SNK_KEEP(tmp_11); SNK_CHECK(271);
-            Any tmp_12 = py::dyn::run(py::dyn::Op(49), "getattr", {wrapped, attr, tmp_11});
-                    SNK_DROP(tmp_11, tmp_9); SNK_CHECK(271);
-            py::dyn::callmethod(site_update_2, tmp_10, {tmp_12});  SNK_DROP(tmp_10); SNK_CHECK(271);
+            // L281: getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
+            Any tmp_12 = py::dyn::run(py::dyn::Op(49), "getattr", {wrapper, attr});
+                    SNK_KEEP(tmp_12); SNK_CHECK(281);
+            Any tmp_13 = py::dyn::method_there(site_update_1, tmp_12);
+                    SNK_KEEP(tmp_13); SNK_CHECK(281);
+            Any tmp_14 = py::dyn::empty_dict();  SNK_KEEP(tmp_14); SNK_CHECK(281);
+            Any tmp_15 = py::dyn::run(py::dyn::Op(49), "getattr", {wrapped, attr, tmp_14});
+                    SNK_DROP(tmp_12, tmp_14); SNK_CHECK(281);
+            py::dyn::callmethod(site_update_2, tmp_13, {tmp_15});  SNK_DROP(tmp_13); SNK_CHECK(281);
         }
     }
-            SNK_CHECK(267);
+            SNK_CHECK(277);
     return wrapper;
 }
 
@@ -173,29 +199,29 @@ Any update_wrapper(Any wrapper, Any wrapped, Any assigned, Any updated)
 
 namespace snk::_dyn_functools {
 
-// L275: def _copy_attributes(wrapper, wrapped):
+// L285: def _copy_attributes(wrapper, wrapped):
 void _copy_attributes(Any wrapper, Any wrapped)
 {
     SNK_LIB_FRAME(void);
 
     Any theirs = py::dyn::unbound();
     Any name = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), wrapper, wrapped, theirs, name, (Any) _dyn_name_279_8,
+            SNK_ROOTS_IN(py::ctx(), wrapper, wrapped, theirs, name, (Any) _dyn_name_289_8,
                     (py::dyn::Loop) loop_1, (Any) tmp_1);
     theirs = py::dyn::function_attributes(wrapped);  SNK_KEEP(theirs);
     if (!theirs.is_none()) {
-        Any _dyn_name_279_8;  SNK_KEEP(_dyn_name_279_8);
-        // L279: for name in theirs:
+        Any _dyn_name_289_8;  SNK_KEEP(_dyn_name_289_8);
+        // L289: for name in theirs:
         //           setattr(wrapper, name, theirs[name])
-        py::dyn::Loop loop_1 = py::dyn::loop(theirs);  SNK_KEEP(loop_1); SNK_CHECK(279);
-        while (loop_1.next(_dyn_name_279_8)) {  SNK_KEEP(_dyn_name_279_8);
-            name = _dyn_name_279_8;  SNK_KEEP(name);
-            // L280: setattr(wrapper, name, theirs[name])
-            Any tmp_1 = py::dyn::getitem(theirs, name);  SNK_KEEP(tmp_1); SNK_CHECK(280);
+        py::dyn::Loop loop_1 = py::dyn::loop(theirs);  SNK_KEEP(loop_1); SNK_CHECK(289);
+        while (loop_1.next(_dyn_name_289_8)) {  SNK_KEEP(_dyn_name_289_8);
+            name = _dyn_name_289_8;  SNK_KEEP(name);
+            // L290: setattr(wrapper, name, theirs[name])
+            Any tmp_1 = py::dyn::getitem(theirs, name);  SNK_KEEP(tmp_1); SNK_CHECK(290);
             py::dyn::run(py::dyn::Op(49), "setattr", {wrapper, name, tmp_1});
-                    SNK_DROP(tmp_1); SNK_CHECK(280);
+                    SNK_DROP(tmp_1); SNK_CHECK(290);
         }
-                SNK_CHECK(279);
+                SNK_CHECK(289);
     }
 }
 
@@ -207,26 +233,38 @@ Any lambda_closure_0::operator()(Any wrapper)
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), wrapper);
 
-    // L288: update_wrapper(wrapper, wrapped, assigned, updated)
+    // L301: update_wrapper(wrapper, wrapped, assigned, updated)
     Any update_wrapper_1 = _dyn_functools::update_wrapper(wrapper, wrapped, assigned, updated);
-            SNK_CHECK(288);
+            SNK_CHECK(301);
     return update_wrapper_1;
 }
 
-// L286: def wraps(wrapped, assigned=None, updated=None):
+// L299: def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
 // Decorator factory to apply update_wrapper() to a wrapper function
 Any wraps(Any wrapped, Any assigned, Any updated)
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), wrapped, assigned, updated);
 
-    // L288: return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
-    Any tmp_1 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{wrapped, assigned, updated}),
+    // L299: WRAPPER_ASSIGNMENTS
+
+    bool tmp_1 = py::dyn::is_omitted(assigned);  SNK_CHECK(299);
+    if (tmp_1) {
+        assigned = _dyn_functools::snk_u_Zudyndef_wrapsZd_assigned;  SNK_KEEP(assigned);
+    }
+
+    // L299: WRAPPER_UPDATES
+    bool tmp_2 = py::dyn::is_omitted(updated);  SNK_CHECK(299);
+    if (tmp_2) {
+        updated = _dyn_functools::snk_u_Zudyndef_wrapsZd_updated;  SNK_KEEP(updated);
+    }
+    // L301: return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
+    Any tmp_3 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{wrapped, assigned, updated}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"wrapper", 0, false}};
             static constexpr py::dyn::FuncInfo info{"wraps.<locals>.<lambda>", ps, 1}; return &info;
             }(), [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-            });  SNK_CHECK(288);
-    return tmp_1;
+            });  SNK_CHECK(301);
+    return tmp_3;
 }
 
 // ../../stdlib/_dyn_functools.py's top, which the initialisation runs.
@@ -239,6 +277,11 @@ void snk_h_top()
     _dyn_functools::snk_u_Zudyndef_reduceZd_initial = py::stored_global<Any>(py::dyn::unbound());
     _dyn_functools::_kwd_mark = py::stored_global<Any>(py::dyn::unbound());
     _dyn_functools::ASSIGNED_ = py::stored_global<Any>(py::dyn::unbound());
+    _dyn_functools::NOT_SET_ = py::stored_global<Any>(py::dyn::unbound());
+    _dyn_functools::WRAPPER_ASSIGNMENTS = py::stored_global<Any>(py::dyn::unbound());
+    _dyn_functools::WRAPPER_UPDATES = py::stored_global<Any>(py::dyn::unbound());
+    _dyn_functools::snk_u_Zudyndef_wrapsZd_assigned = py::stored_global<Any>(py::dyn::unbound());
+    _dyn_functools::snk_u_Zudyndef_wrapsZd_updated = py::stored_global<Any>(py::dyn::unbound());
 
     // L18: _missing = object()
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_KEEP(tmp_1); SNK_CHECK(18);
@@ -247,13 +290,29 @@ void snk_h_top()
     _dyn_functools::snk_u_Zudyndef_reduceZd_initial =
             py::stored_global<Any>(_dyn_functools::_missing);
 
-    // L38: _kwd_mark = (object(),)
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(38);
+    // L42: _kwd_mark = (object(),)
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(42);
     _dyn_functools::_kwd_mark = py::stored_global<Any>(py::box(std::tuple<Any>{tmp_2}));
 
     _dyn_functools::ASSIGNED_ = py::stored_global<Any>(
             py::box(std::tuple<Any, Any, Any>{py::box(str("__name__")),
             py::box(str("__qualname__")), py::box(str("__doc__"))}));
+    _dyn_functools::NOT_SET_ = py::stored_global<Any>(
+            py::box(std::tuple<Any, Any, Any>{py::box(str("__module__")),
+            py::box(str("__annotate__")), py::box(str("__type_params__"))}));
+    _dyn_functools::WRAPPER_ASSIGNMENTS =
+            py::stored_global<Any>(py::box(
+            std::tuple<Any, Any, Any, Any, Any, Any>{py::box(str("__module__")),
+            py::box(str("__name__")), py::box(str("__qualname__")), py::box(str("__doc__")),
+            py::box(str("__annotate__")), py::box(str("__type_params__"))}));
+    _dyn_functools::WRAPPER_UPDATES =
+            py::stored_global<Any>(py::box(std::tuple<Any>{py::box(str("__dict__"))}));
+
+    _dyn_functools::snk_u_Zudyndef_wrapsZd_assigned =
+            py::stored_global<Any>(_dyn_functools::WRAPPER_ASSIGNMENTS);
+
+    _dyn_functools::snk_u_Zudyndef_wrapsZd_updated =
+            py::stored_global<Any>(_dyn_functools::WRAPPER_UPDATES);
 }
 
 // The module's initialisation (../../stdlib/_dyn_functools.py's top): it runs once, at the first

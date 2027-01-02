@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A class of a function below one with an __init_subclass__, which runs each time the function does.
 class P:
     seen = []

@@ -662,7 +662,7 @@ struct gen_closure_5 {
 };
 
 // L82: def closed(log):
-std::tuple<Int, Int, std::variant<Int, str>> closed(list<Int> log);
+Any closed(list<Int> log);
 
 // L98: def gen():
 struct gen_closure_6 {

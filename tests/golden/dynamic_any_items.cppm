@@ -9,6 +9,7 @@
 //         one it is.
 module;
 
+#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -19,7 +20,7 @@ import snakehead;
 namespace snk::dynamic_any_items {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::dict, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::Optional, py::dict, py::list, py::str;
 
 }  // namespace snk::dynamic_any_items
 
@@ -29,44 +30,45 @@ export namespace snk::dynamic_any_items {
 struct Bag : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Any> items = py::unfilled<list<Any>>();
-    dict<str, Any> named = py::unfilled<dict<str, Any>>();
+    list<Int> items = py::unfilled<list<Int>>();
+    dict<str, Int> named = py::unfilled<dict<str, Int>>();
 
     // L8: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L12: def get(self) -> list[Any]:
-    SNK_SMALL list<Any> get();
+    SNK_SMALL list<Int> get();
 
     // L15: def names(self) -> dict[str, Any]:
-    SNK_SMALL dict<str, Any> names();
+    SNK_SMALL dict<str, Int> names();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 inline Bag* b{};
-inline list<Any> ys = list<Any>::of_object(nullptr);
-inline dict<str, Any> d = dict<str, Any>::of_object(nullptr);
-inline list<Any> zs = list<Any>::of_object(nullptr);
-inline list<Any> alias = list<Any>::of_object(nullptr);
-inline Any e{};
-inline tuple_of<Any> t = tuple_of<Any>(list<Any>::of_object(nullptr));
+inline list<Int> ys = list<Int>::of_object(nullptr);
+inline dict<str, Int> d = dict<str, Int>::of_object(nullptr);
+inline list<std::variant<Int, str>> zs = list<std::variant<Int, str>>::of_object(nullptr);
+inline list<std::variant<Int, str>> alias = list<std::variant<Int, str>>::of_object(nullptr);
+inline dict<std::variant<Int, str>, std::variant<Int, str>> e =
+        dict<std::variant<Int, str>, std::variant<Int, str>>::of_object(nullptr);
+inline std::pair<Int, Int> t{};
 inline bool snk_h_set_t{};
 
 // L19: def fill(xs: list[Any], n: int) -> list[Any]:
-list<Any> fill(list<Any> xs, Int n);
+list<Int> fill(list<Int> xs, Int n);
 
 // L25: def mixed(xs: list[Any]) -> int:
-SNK_SMALL Int mixed(list<Any> xs);
+SNK_SMALL Int mixed(list<std::variant<Int, str>> xs);
 
 // L30: def maybe(xs: Optional[list[Any]] = None) -> list[Any]:
-SNK_SMALL list<Any> maybe(Optional<list<Any>> xs = Optional<list<Any>>{py::nothing});
+SNK_SMALL list<double> maybe(Optional<list<double>> xs = Optional<list<double>>{py::nothing});
 
 // L37: def total(xs: list[Any]) -> Any:
-Any total(list<Any> xs);
+Int total(list<Int> xs);
 
 // L44: def never(xs: list[Any]) -> int:
-SNK_SMALL Int never(list<Any> xs);
+SNK_SMALL Int never(Any xs);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

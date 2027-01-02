@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """The text of an f-string's piece is made before the next piece runs, whatever its type; `in` on a str."""
 
 

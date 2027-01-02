@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Classes below list and dict: what they have of them, and what CPython reads past the class's own methods."""
 class L(list):
     pass

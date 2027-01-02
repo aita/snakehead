@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 class I(int): pass
 class J(I):
     def twice(self): return self * 2

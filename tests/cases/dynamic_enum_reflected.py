@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # An IntEnum's or a StrEnum's member beside an object with a reflected operator: that gets the member, not its value.
 import functools
 import operator

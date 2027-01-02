@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # functools.singledispatch: register(cls), register on a def with a hint, dispatch by the nearest class.
 import functools
 from functools import singledispatch

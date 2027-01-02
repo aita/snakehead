@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A recursive function whose result holds its own: the type gains a level with each guess, so it is given up.
 
 

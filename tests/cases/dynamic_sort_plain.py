@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Lists of Any sorted by keys of one plain type and of several: ints of a small range and of a large one, floats with a nan,
 strs, and the order of equal keys, forwards and in reverse."""
 

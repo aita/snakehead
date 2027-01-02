@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What has no slices says so before its bounds are looked at, or asked for an __index__
 
 

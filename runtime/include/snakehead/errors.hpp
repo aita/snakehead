@@ -1549,6 +1549,10 @@ int run_main(void (*body)(), int argc, char** argv);
 // The same, for a program whose main guard (`if __name__ == "__main__": main()`) calls body: an
 // exception body leaves gets the guard's <module> frame at [line] as its outermost (E3).
 int run_main(void (*body)(), int argc, char** argv, const Function* top, std::int32_t line);
+// What run_main runs once the program and its threads ended (stdlib/atexit.py): one function, a module's own
+template <class>
+class fn;
+void at_exit(fn<void()> run) noexcept;
 
 // The entry of a host's own program (a driver): sys.argv is set and body runs at script depth
 // 0, so it may collect between the host entries it makes (guarded_call, guarded_loop).

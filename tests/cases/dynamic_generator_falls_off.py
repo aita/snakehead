@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A generator that returns a value on one path and reaches its end on another: what `yield from` gives is None there."""
 
 

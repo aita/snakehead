@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Type parameters without a bound in dynamic code: the attributes and methods of their values, == and !=, and a class that names a generic
 # class of the program as its base without type arguments.
 from __future__ import annotations

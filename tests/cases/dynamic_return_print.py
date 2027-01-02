@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """return print(a, b): None, whatever the values printed are."""
 
 

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # setattr(), delattr(), o.x = v and del o.x of values that take no attributes: CPython's AttributeErrors
 def tries(what, *args):
     try:

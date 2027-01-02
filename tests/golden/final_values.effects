@@ -1,0 +1,4 @@
+f: noraise; may allocate: line 20 makes the text it prints, which allocates
+g: noraise; may allocate: line 35 makes the text it prints, which allocates
+$init: noraise; may allocate: line 21 calls f, which makes the text it prints, which allocates (line 20)
+$start: noraise; may allocate: line 8 calls $init, which calls f, which makes the text it prints, which allocates (line 20)

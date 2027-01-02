@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """id() of objects of every kind: one for an object as long as it lives, another for each that lives beside it."""
 
 

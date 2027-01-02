@@ -6,19 +6,19 @@ class Item: heap dataclass
   field n: int
   dataclass eq repr; init(name: str, n: int)
 class Shop: heap
-  field words: dict[str, int]
-  field names: dict[int, str]
-  field costs: dict[str, float]
-  field lists: dict[str, list[int]]
-  field places: dict[tuple[int, int], str]
-  field nested: dict[str, dict[str, int]]
-  field items: dict[str, Item]
-  field flags: dict[int, bool]
-  field empty: dict[str, int]
-  field nums: set[int]
-  def __init__() -> None: may raise RecursionError; may allocate
-  def grow() -> None: may raise RecursionError; may allocate
-  def same(d: dict[str, int]) -> bool: noalloc
+  field words: Any
+  field names: Any
+  field costs: Any
+  field lists: Any
+  field places: Any
+  field nested: Any
+  field items: Any
+  field flags: Any
+  field empty: Any
+  field nums: Any
+  def __init__() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate
+  def grow() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate
+  def same(d: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes d
 def result(f: Any, _dyn_args: tuple[Any, ...]) -> str: may raise ValueError, RecursionError; may allocate; escapes f, _dyn_args
 def both(name: str, typed: Any, plain: Any, ops: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes typed, plain, ops
 def loop(d: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate; escapes d
@@ -31,4 +31,4 @@ def popped(d: Any) -> Any: may raise TypeError, AttributeError, ValueError, Inde
 def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
 def $init() -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate
 def $start() -> None: may raise BaseException, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 45223ee4a1859554571022dd367ee9fd
+cpp-interface 3c4779bef4df969eea352a483df24f60

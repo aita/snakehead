@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # An empty list, set or dict handed to a function that calls itself: its type is what the function puts into it.
 def queens(n, row, cols):
     if row == n:

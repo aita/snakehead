@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # ssl over the loopback: contexts, the handshake, what is refused, ALPN, certificates asked of a client, files and sessions, against CPython. The
 # certificates are the test's own (made for it with openssl, good for 100 years).
 import os

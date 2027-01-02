@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Attributes that no __init__ sets: fields of the class where every value stored has one type (semantic/late_fields.ml)
 import copy
 

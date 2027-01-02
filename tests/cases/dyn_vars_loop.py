@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # vars(obj), as a loop walks it, in dynamic code: with the attributes set after __init__ and by setattr().
 from dataclasses import dataclass
 

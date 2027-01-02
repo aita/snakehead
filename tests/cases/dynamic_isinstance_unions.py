@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """isinstance() with int | str and with a tuple: what it asks about is computed once."""
 
 n = 0

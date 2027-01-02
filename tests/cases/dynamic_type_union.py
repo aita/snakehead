@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """int | None and list[int] as values: their text, ==, hash(), isinstance() and issubclass()."""
 
 from typing import TypeVar

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A frozen dataclass whose __post_init__ sets a field by object.__setattr__
 from dataclasses import dataclass, InitVar, field
 @dataclass(frozen=True)

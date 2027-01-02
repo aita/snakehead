@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Typed sets, and typed dicts of keys that are no strs and no ints, in dynamic code: the rest of dyn_typed_dict_reads and
 dyn_typed_dict_changes, whose dicts the register VM does not have there yet. These it has."""
 from __future__ import annotations

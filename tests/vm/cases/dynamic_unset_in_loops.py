@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A local with a hint, or a def's, that one pass of a loop sets and a later one reads: one variable all through the function
 # (Semantic.Unset_locals, Cpp_shape.place), also where nothing outside the loop names it.
 from collections.abc import Callable

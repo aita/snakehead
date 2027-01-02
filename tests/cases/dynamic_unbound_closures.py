@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What a function within reads is the variable of the function around it, assigned below the def that reads it or not at all;
 # and a hinted name or a def in a branch.
 n = 7

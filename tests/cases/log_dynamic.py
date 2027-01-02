@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """snakehead.log in dynamic code: the values are what they are when the program runs. A dict's secrets are masked
 there too, a set or a key that is no str is CPython's TypeError, and a Logger needs its type written."""
 from snakehead import log

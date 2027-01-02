@@ -1,4 +1,4 @@
-"""The member an importer gives is the class's own there: Entry takes it (dynamic = true in [build], no marker in a file)."""
+"""The member an importer gives is the class's own there: Entry takes it (mode = "python" in [build], no marker in a file)."""
 
 from kinds import Entry, Kind, entry
 

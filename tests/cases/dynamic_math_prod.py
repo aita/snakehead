@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """math.prod of numbers of several types."""
 import math
 def p(xs): return math.prod(xs)

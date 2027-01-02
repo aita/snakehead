@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Numbers that a class's body computes of constants alone, read by self: the values that CPython computes, and what is none."""
 
 

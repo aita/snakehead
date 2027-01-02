@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # a @contextmanager method in a program that stores attributes by names it makes as it runs
 from collections.abc import Iterator
 from contextlib import contextmanager

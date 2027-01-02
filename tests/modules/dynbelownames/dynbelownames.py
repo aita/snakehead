@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Classes below dict and list, and plain ones of the same names in other modules; bases by import, alias, package, nested class."""
 import shop
 import inner

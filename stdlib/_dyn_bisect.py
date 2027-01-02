@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """bisect for dynamic code: any sequence < compares the elements of, and key=
 (compiler/ocaml/src/syntax/twins.ml).
 

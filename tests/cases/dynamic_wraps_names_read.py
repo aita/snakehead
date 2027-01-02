@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Under functools.wraps(), the names that are right are read as before.
 import functools
 def log(f):

@@ -1,5 +1,7 @@
 Box.__init__: noraise; noalloc
 Box.get: noraise; noalloc
+Box$901.__init__: noraise; noalloc
+Box$901.get: noraise; noalloc
 second: noraise; noalloc
 inside: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 20 runs a dynamic operation, which may do anything
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 23 calls inside, which runs a dynamic operation, which may do anything (line 20)

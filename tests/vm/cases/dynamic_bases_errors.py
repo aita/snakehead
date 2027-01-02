@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A mixin before an exception class, and bases with special methods."""
 class Mixin:
     def text(self):

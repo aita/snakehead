@@ -1,20 +1,20 @@
 Names.__init__: noraise; noalloc
 Names.add: noraise; may allocate: line 14 stores into a dict, which can allocate
 Names.total: noraise; may allocate: line 18 allocates a list
-total: may raise KeyError; may allocate: line 24 makes an int that has no range (`n` has no range), which may be a big int, which allocates
+total: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 23 runs a dynamic operation, which may do anything
 order: noraise; may allocate: line 29 allocates a str
 order_strs: noraise; may allocate: line 33 allocates a str
 fill: noraise; may allocate: line 38 allocates a str
-drop: may raise IndexError, KeyError; noalloc
+drop: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 42 runs a dynamic operation, which may do anything
 grow: noraise; may allocate: line 47 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
-mean: may raise ZeroDivisionError; may allocate: line 51 allocates a list
+mean: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 51 runs a dynamic operation, which may do anything
 longest: may raise ValueError; may allocate: line 55 allocates a list
 corner: may raise KeyError; may allocate: line 59 allocates a str
 depth: noraise; may allocate: line 63 allocates a list
 maybe: noraise; noalloc
-frozen: noraise; noalloc
+frozen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 71 runs a dynamic operation, which may do anything
 given_back: noraise; noalloc
 failed: may raise TypeError, AttributeError, ValueError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 80 runs a dynamic operation, which may do anything
-main: may raise KeyError, TypeError, AttributeError, ValueError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception, BaseException; may allocate: line 86 allocates a dict
+main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception, BaseException; may allocate: line 86 allocates a dict
 lambda (line 105): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 105 runs a dynamic operation, which may do anything
 lambda (line 132): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 132 runs a dynamic operation, which may do anything

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """An Enum made by a call, Enum("E", names), and the values that auto() gives a StrEnum."""
 
 import enum

@@ -18,7 +18,6 @@
 // Changes: type annotations; each class written out.
 module;
 
-#include <variant>
 #include "snakehead/check.hpp"
 
 module queue;

@@ -8,7 +8,6 @@
 // A bool that dynamic code gives where a union with int is expected, narrowed to int there.
 module;
 
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_bool_in_union;
@@ -28,10 +27,13 @@ inline Any x{};
 inline bool snk_h_set_x{};
 
 // L5: def after(v: int | str) -> int:
-SNK_SMALL Int after(std::variant<Int, str> v);
+SNK_SMALL Int after(Any v);
 
 // L11: def kind(v: int | float | None) -> str:
-SNK_SMALL str kind(std::variant<double, Int, std::monostate> v);
+SNK_SMALL str kind(Any v);
+
+// L11: def kind(v: int | float | None) -> str:
+str snk_h_ov200_kind(double v);
 
 // L19: def many(vs, n):
 Int many(list<Any> vs, Int n);

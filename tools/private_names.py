@@ -77,7 +77,7 @@ class Library:
             package = parts[:-1]
             module = ".".join(package if parts[-1] == "__init__" else parts)
             source_text = p.read_text(encoding="utf-8")
-            if "\n# snakehead: dynamic" in source_text:
+            if "\n# snakehead: mode=python" in source_text:
                 self.dynamic.add(module)
             for s in ast.walk(ast.parse(source_text)):
                 if isinstance(s, ast.ImportFrom):

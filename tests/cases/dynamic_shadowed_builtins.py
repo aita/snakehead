@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # Definitions of the program's own named len, list, tuple, getattr, hasattr, format and dict: what the compiler makes of a
 # redirect_stdout, a total_ordering, a pattern or a cached_property calls the built-in ones.
 import contextlib as cl, io, functools as ft, itertools as it, sys as system, enum as en

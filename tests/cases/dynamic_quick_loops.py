@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # The quick copy of a loop (docs/design/quick-loops.md) in code without hints: a store that takes any value, a class below that has
 # a store of its own, and one that leaves out its base's __init__.
 from array import array

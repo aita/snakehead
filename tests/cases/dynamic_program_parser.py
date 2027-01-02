@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A lexer and a precedence parser without hints: re, a deque, a table of lambdas."""
 import sys, re, collections, itertools, functools
 class Token:

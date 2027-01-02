@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """An __exit__ of dynamic code swallows the exception by the truth of what it returns."""
 class CM:
     def __init__(self, r):

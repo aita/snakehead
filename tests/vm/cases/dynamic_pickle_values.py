@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # pickle of the built-in types: the bytes of each protocol, which are those of the C pickler, and what is read back
 import binascii
 import pickle

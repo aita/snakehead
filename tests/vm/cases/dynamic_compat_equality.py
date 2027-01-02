@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # An object equal to None, an int or a str by its own __eq__, alone and inside containers
 class A:
     def __init__(self, v):

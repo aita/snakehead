@@ -25,7 +25,7 @@ import flow_random_test as flow
 
 ROOT = Path(__file__).resolve().parent.parent
 
-HEAD = '''# snakehead: dynamic
+HEAD = '''# snakehead: mode=python
 class A:
     def __init__(self, v):
         self.v = v

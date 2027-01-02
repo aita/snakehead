@@ -44,16 +44,17 @@ let table = [
              One process runs all the files, as with pytest.\n";
     takes = [ "vm"; "native"; "k"; "x" ] @ compiling @ reading };
   { name = "repl"; args = "[FILE [-- ARGS]]"; summary = "the prompt, after FILE has run if one is given"; sources = false;
-    about = "Each chunk typed is compiled here and runs on the VM. %reload MODULE loads a changed module again.\n\
-             What is typed is dynamic code (names without a hint take anything), or with --typed a typed module.\n";
-    takes = [ "typed"; "device"; "dynamic"; "pedantic" ] @ reading };
+    about = "Each chunk typed is compiled here and runs on the VM. %reload MODULE loads a changed module again,\n\
+      %mode MODULE says what it is written in.\n\
+             What is typed is in python mode (names take anything), or with --mode=snakehead checked as a typed module.\n";
+    takes = [ "device"; "mode"; "pedantic" ] @ reading };
   { name = "fmt"; args = "FILE..."; summary = "format files in place, as ruff format does"; sources = false;
     about = "--check and --diff change nothing, and exit with 1 where a file would change.\n";
     takes = [ "check"; "diff" ] };
   { name = "annotate"; args = "FILE..."; summary = "write the inferred type hints into the source"; sources = false;
     about = "The record of the hints written is snakehead.hints beside the project file.\n\
              --check and --diff change nothing, and exit with 1 where a file lacks hints.\n";
-    takes = [ "check"; "diff"; "dynamic"; "manifest-path"; "config"; "record" ] };
+    takes = [ "check"; "diff"; "mode"; "manifest-path"; "config"; "record" ] };
   { name = "stubgen"; args = "[NAME.stubgen.py ...]"; summary = "write the stubs (.pyi) of a C++ host's API"; sources = false;
     about = "Without files: those of stubs in [host] of snakehead.toml. --check writes nothing, and exits with 1 where a\n\
              stub is out of date.\n";
@@ -124,12 +125,11 @@ let options = [
   ("pgo-generate", "--pgo-generate[=PATH]", "run: also write to PATH what types came to each place of the source, on\nthe VM; for you to read: the compiler does not use it yet\nbuild --vm: also write IMAGE.places, which snakehead merge-pgo needs");
   ("cc", "--cc NAME[=PATH]", "the C++ compiler: clang (the default), gcc or msvc");
   ("device", "--device CMD", "the machine that runs what is typed: a command that speaks shvm --repl's\nprotocol");
-  ("typed", "--typed", "what is typed is checked as a typed module");
   ("k", "-k EXPR", "the tests whose names match (\"cart and not slow\")");
   ("x", "-x", "stop at the first failure");
   ("check", "--check", "change nothing; list the files that would change");
   ("diff", "--diff", "change nothing; print the change");
-  ("dynamic", "--dynamic[=NAME,...]", "the program's modules, or those named, are dynamic code");
+  ("mode", "--mode=python|snakehead", "what modules are written in that do not say so, nor\nthe project file for them (docs/options.md)");
   ("pedantic", "--pedantic[=off]", "code that is likely broken is an error");
   ("verbose", "-v, --verbose", "print also each file compiled again");
   ("quiet", "-q, --quiet", "print the errors and warnings alone: no notes, and not where the result is");
@@ -147,7 +147,7 @@ let options = [
 let headings = [
   ("What is made", [ "vm"; "native"; "standalone"; "target"; "lib"; "against"; "pack"; "o" ]);
   ("How it is optimised", [ "profile"; "release"; "pgo"; "pgo-generate" ]);
-  ("What the program is", [ "dynamic"; "pedantic"; "typed" ]);
+  ("What the program is", [ "mode"; "pedantic" ]);
   ("Which tests", [ "k"; "x" ]);
   ("The work", [ "check"; "diff"; "cc"; "objects"; "jobs"; "build-dir"; "device" ]);
   ("What is printed", [ "report"; "verbose"; "quiet"; "timings"; "color" ]);
@@ -199,7 +199,7 @@ let general () =
   "usage: snakehead COMMAND FILE [options]\n\n"
   ^ listed (List.filter (fun c -> List.mem c.name everyday) table)
   ^ "\nsnakehead --list has the other commands. snakehead COMMAND --help says more, with the command's options.\n\
-     How a program is built is written in snakehead.toml, or in a comment at a file's top (# snakehead: dynamic):\n\
+     How a program is built is written in snakehead.toml, or in a comment at a file's top (# snakehead: mode=python):\n\
      docs/options.md. What follows -- is the program's.\n\
      snakehead --version prints the version; snakehead --help internal the options for work on the compiler.\n"
 

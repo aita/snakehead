@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Documents that are JSON and that are not, deep ones and great values, through json's scanner."""
 import json
 import sys

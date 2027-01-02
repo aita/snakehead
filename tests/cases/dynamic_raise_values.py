@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """`raise` of what is no exception: a TypeError where it runs, as in CPython."""
 
 

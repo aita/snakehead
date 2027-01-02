@@ -54,7 +54,7 @@ struct Prop : Object {
 
     SNK_SMALL Int p();
 
-    SNK_SMALL Int zz();
+    SNK_SMALL Any zz();
 
     SNK_SMALL bool eq_(Any o);
 

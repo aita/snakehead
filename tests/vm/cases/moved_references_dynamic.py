@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """moved_references.py's in dynamic code: fields, attributes set later, items, cells, iterators and tuples."""
 
 

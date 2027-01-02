@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """The short ways of the runtime that dynamic code takes, beside the cases that are not theirs."""
 
 import collections

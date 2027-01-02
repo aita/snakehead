@@ -378,8 +378,8 @@ void snk_h_top()
              return f(a[0], a[1]); });  SNK_KEEP(tmp_13); SNK_CHECK_GC(19);
     Any tmp_14 = py::dyn::box_copy(list<Vec*>{dynamic_program_vector::v} * 3);
             SNK_KEEP(tmp_14); SNK_CHECK_GC(19);
-    Any print_arg9 = ::snk::_dyn_functools::reduce(tmp_13, tmp_14, py::dyn::omitted_value());
-            SNK_KEEP(print_arg9); SNK_CHECK_GC(19);
+    Any print_arg9 = ::snk::_dyn_functools::reduce(tmp_13, tmp_14, tuple_of<Any>(),
+            py::dyn::omitted_value());  SNK_KEEP(print_arg9); SNK_CHECK_GC(19);
     py::print_in_turn(print_arg0, print_arg1, print_arg2, py::text_of(print_arg3),
             py::text_of(print_arg4), print_arg5, print_arg6, print_arg7, print_arg8, print_arg9);
             SNK_CHECK_GC(19);

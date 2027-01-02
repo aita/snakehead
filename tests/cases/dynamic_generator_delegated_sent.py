@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What is sent to a generator goes to the one it yields from, also where the value of the `yield from` is not used."""
 
 

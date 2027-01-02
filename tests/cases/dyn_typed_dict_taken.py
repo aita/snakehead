@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Dicts and sets of dynamic code that typed code takes: where it only reads one, where it keeps one, and where it changes one,
 both have one object, as in CPython."""
 from __future__ import annotations

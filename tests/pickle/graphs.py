@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Graphs of objects (tests/pickle_test.py): each stream of a file is read, written again, so that what is one object there is seen, then
 every object is changed through its typed fields and it is written once more. A line for each: the two streams, or the exception."""
 import pickle

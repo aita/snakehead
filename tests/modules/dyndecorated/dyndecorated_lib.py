@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # Classes whose methods have a decorator, for dyndecorated.py.
 def log(f):
     def w(*a, **k):

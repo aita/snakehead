@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Threads that share places of the program and meet objects of other classes there: a place never pairs one class with what
 # it learnt of another
 import threading

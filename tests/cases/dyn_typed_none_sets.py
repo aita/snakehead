@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """None put into a set that a hint says holds objects: taken, as in CPython"""
 from __future__ import annotations
 

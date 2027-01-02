@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """yield from an object whose class has a typed __iter__(): of a class below it, one that raises, one closed and thrown into
 half way, sent values, and None in its place."""
 

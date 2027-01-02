@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """graphlib: CPython 3.14's topological sort, as dynamic code (SPEC.md 3.2).
 
 A node is any hashable value: the methods take and give Anys, so a typed caller narrows what

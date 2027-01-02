@@ -267,11 +267,29 @@ let take_warnings ~judged ~default =
         | _ -> None) ws in
   ws
 
+(* What is printed of warnings, kept back while a program is compiled in a way that may be given up for another (held_back) *)
+let back : string list option ref = ref None
+let shown text = said_texts := text :: !said_texts; prerr_endline text
+let say text = match !back with None -> shown text | Some l -> back := Some (text :: l)
+(* [f ()]: its warnings are printed once it is done, or once it failed for good ([again]: an error for which another way is tried, which has its own) *)
+let held_back ~again f =
+  let outer = !back in   (* (one of a way that is itself kept back is said where that one is) *)
+  back := Some [];
+  let out () = let l = Option.value !back ~default:[] in back := outer; l in
+  match f () with
+  | r -> List.iter say (List.rev (out ())); r
+  | exception e -> let l = out () in if not (again e) then List.iter say (List.rev l); raise e
+(* What [f ()] gives, and its warnings only where [keep] says that it is not given up for another way *)
+let said_if keep f =
+  let before = !back in
+  let r = f () in
+  if before <> None && not (keep r) then back := before;
+  r
+
 let print_text text =
-  said_texts := text :: !said_texts;
   match !printed with
-  | Some seen when Hashtbl.mem seen text -> ()
-  | seen -> Option.iter (fun seen -> Hashtbl.replace seen text ()) seen; prerr_endline text
+  | Some seen when Hashtbl.mem seen text -> if !back = None then said_texts := text :: !said_texts
+  | seen -> Option.iter (fun seen -> Hashtbl.replace seen text ()) seen; say text
 let print_warning w = print_text (format_warning ~severity:"warning" w)
 
 (* Whether the program is one that was loaded before (Front.load_program): what is to be said of it has been *)
@@ -290,7 +308,7 @@ let flush_warnings ?(judged = []) ~default () =
   match List.rev errors with
   | [] -> ()
   | first :: earlier ->
-    List.iter (fun w -> prerr_endline (format_warning ~severity:"error" w)) (List.rev earlier);
+    List.iter (fun w -> say (format_warning ~severity:"error" w)) (List.rev earlier);
     file := first.wfile;
     let msg = format_warning ~severity:"error" first in
     (* as an Error: "WHERE: error: " is printed before the rest *)
@@ -303,11 +321,13 @@ let warn_before_error ~default f =
   warnings := [];
   f ();
   if not !said then
-  List.iter (fun w -> if mode_in w.wfile w.wtag = Warn then print_warning w else prerr_endline (format_warning ~severity:"error" w))
+  List.iter (fun w -> if mode_in w.wfile w.wtag = Warn then print_warning w else say (format_warning ~severity:"error" w))
     (take_warnings ~judged:[] ~default);
   file := saved
 
 (* [f ()] without the warnings it gives: a probe whose code is not compiled. *)
+let probing = ref false   (* (while it goes on: an error is the answer) *)
 let quietly f =
-  let saved = !warnings in
-  Fun.protect ~finally:(fun () -> warnings := saved) f
+  let saved = !warnings and was = !probing in
+  probing := true;
+  Fun.protect ~finally:(fun () -> warnings := saved; probing := was) f

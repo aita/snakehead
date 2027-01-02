@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Calls with fewer, more or other arguments than the function takes: a TypeError where they run
 import math, dataclasses, collections
 def t(g):

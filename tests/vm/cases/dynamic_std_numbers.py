@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Standard functions' numbers, of values that dynamic code has
 import time, random, math, string, textwrap, statistics
 def t(f, *a, **k):

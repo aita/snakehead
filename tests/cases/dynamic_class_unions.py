@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Names that hold objects of two classes with no base of their own, tuples whose items are ints here and floats there, and
 # the operators of objects whose class is known (docs/design/flow-types.md, 13).
 

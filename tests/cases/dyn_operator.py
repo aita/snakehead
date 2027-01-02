@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # operator and functools.reduce in dynamic code: functions of any values, and values themselves.
 import functools
 import functools as ft

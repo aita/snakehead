@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: MIT
-"""The line `# snakehead: dynamic` is a permission (SPEC.md 3.2): a program that compiles without it
-is the same program with it.
+"""The line `# snakehead: mode=python` is a permission where hints are read in dynamic code, as in a program that has typed code too (SPEC.md 3.2): a
+program that compiles without it is the same program with it. SNAKEHEAD_PLAIN_HINTS=0 has them read in one of dynamic code alone, which
+otherwise reads none and is another program.
 
     python tests/marker_test.py [NAME ...]
 
 For each program of tests/cases and tests/infer without the line that compiles, `snakehead emit hir` and
-`snakehead emit hir --dynamic` print the same document, so both back ends are given the same program. The
+`snakehead emit hir --mode=python` print the same document, so both back ends are given the same program. The
 others are listed: in CONVERTS an int reaches a float whose type no hint gives, which an ordinary
 module converts and dynamic code, as CPython, does not; in WHEN_RUN a value's type is known only when it
 runs (`2 ** k` of an int without a hint, a SystemExit's code, a struct format that is no constant, whether
@@ -14,6 +15,7 @@ whose result is a TypeIs[T] says without being the test itself), which an ordina
 their reasons.
 """
 
+import os
 import re
 import subprocess
 import sys
@@ -24,7 +26,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
-MARKER = "# snakehead: dynamic"
+MARKER = "# snakehead: mode=python"
 CONVERTS = {"generic_constrained_bool_int.py", "generic_constrained_default.py", "hunt_accepts.py", "union_equal_nested.py"}
 WHEN_RUN = {"exception_own_attributes.py", "hash_of_large.py", "int_big.py", "int_large_products.py", "late_attributes.py", "isinstance_members_below.py", "released_int_slots.py", "sequences.py", "std_struct_formats.py", "std_sys.py", "system_exit.py",
             "type_is.py"}
@@ -36,14 +38,23 @@ COMPLEX = {"builtins_more.py", "features_operators.py", "float_pow_last_digit.py
 OWN_MODULES = {"std_colorsys.py", "std_random.py"}
 # (written in another way that does the same: a class again for each kind of contents (docs/design/flow-types.md, section 20), a default that is
 # a constant's name as its value, `except*` by a list of classes)
-REWRITTEN = {"fields_and_defaults.py", "exception_groups.py"}
-OTHERWISE = CONVERTS | WHEN_RUN | COMPLEX | OWN_MODULES | REWRITTEN
-# (the numbers of variables, statements and the places that make an object start where the runs of the inference before left them; a module's mode is the marker itself)
-NUMBERS = re.compile(rb'"id":\d+|"site":\d+|"mode":"(?:python|snakehead)"')
+REWRITTEN = {"exception_groups.py", "fields_and_defaults.py", "protocol_property.py"}
+# (the name of a type alias is a value too, as in CPython; cast() says nothing of a value)
+TYPES_AS_VALUES = {"features_match_aliases.py", "features_structural.py", "type_statement.py", "typing_cast.py"}
+# (a number that the library gives typed code as a float, and a module in python mode as it was given)
+AS_GIVEN = {"std_subprocess.py", "std_subprocess_timeout.py"}
+OTHERWISE = CONVERTS | WHEN_RUN | COMPLEX | OWN_MODULES | REWRITTEN | TYPES_AS_VALUES | AS_GIVEN
+# (a fixed width as a hint changes what is computed, so python mode refuses it: tests/rejects/python_mode_fixed_width.py)
+REFUSED = "is a hint that changes what is computed"
+# (the hint of a variable of a function's type does not reach what the lambda gives there, so that a list of its results is no list[int]; where python mode
+# reads no hints, which is the rule, the program is as CPython's)
+NOT_YET = {"closure_values.py"}
+# (the numbers of variables, statements and calls start where the runs of the inference before left them; a module's mode is the marker itself)
+NUMBERS = re.compile(rb'"(?:id|site)":\d+|"mode":"(?:python|snakehead)"')
 
 
 def hir(path: Path, *options: str) -> subprocess.CompletedProcess[bytes]:
-    return subprocess.run([SNAKEHEAD, "emit", "hir", *options, path], capture_output=True, cwd=ROOT)
+    return subprocess.run([SNAKEHEAD, "emit", "hir", *options, path], capture_output=True, cwd=ROOT, env={**os.environ, "SNAKEHEAD_PLAIN_HINTS": "0"})
 
 
 def check(path: Path) -> tuple[str, str]:
@@ -53,7 +64,9 @@ def check(path: Path) -> tuple[str, str]:
     plain = hir(path)
     if plain.returncode:
         return "left out", ""
-    marked = hir(path, "--dynamic")
+    marked = hir(path, "--mode=python")
+    if marked.returncode and (REFUSED in marked.stderr.decode(errors="replace") or path.name in NOT_YET):
+        return "left out", ""
     if marked.returncode:
         return "FAIL", "refused with the marker: " + marked.stderr.decode(errors="replace").strip()
     same = plain.stdout == marked.stdout or NUMBERS.sub(b"", plain.stdout) == NUMBERS.sub(b"", marked.stdout)

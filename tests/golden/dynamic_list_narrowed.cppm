@@ -9,6 +9,8 @@
 // element type is written, nor are heapq's and bisect's changes.
 module;
 
+#include <string>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -20,17 +22,41 @@ import snakehead;
 namespace snk::dynamic_list_narrowed {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Optional;
+using py::Int, py::Optional, py::list;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_list_narrowed
 
 export namespace snk::dynamic_list_narrowed {
 
 // L11: def change(xs: Any, v: Any) -> None:
-void change(Any xs, Int v);
+void change(list<std::variant<double, Int, std::monostate>> xs, Int v);
 
 // L24: def refuses(xs, v):
-Int snk_h_ov200_refuses(Any xs, Optional<Int> v);
+Int snk_h_ov200_refuses(list<std::variant<double, Int, std::monostate>> xs, Optional<Int> v);
 
 // L24: def refuses(xs, v):
 void snk_h_ov250_refuses(std::pair<Int, Int> xs, Int v);

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 class T:
     def __bool__(self):
         raise KeyError("b")

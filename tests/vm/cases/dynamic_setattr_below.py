@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A __setattr__ below a base that knows nothing of it; an object that cannot change
 class Base:
     kind = "base"

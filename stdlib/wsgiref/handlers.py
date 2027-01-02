@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """Base classes for server/gateway implementations
 
 Snakehead: CPython 3.14's Lib/wsgiref/handlers.py. Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF

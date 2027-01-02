@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A function imported inside another, and a method of an object that may be None: no copies' names are seen.
 import struct
 D = b"\x01\x00\xfe\xff"

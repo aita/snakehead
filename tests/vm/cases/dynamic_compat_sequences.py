@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # index() and find() with bounds, __index__, the __getitem__ protocol, reversed(), dict views as sets,
 # dict | and |=, ranges' attributes: found by running CPython's own tests (tests/cpython_survey.py)
 import math

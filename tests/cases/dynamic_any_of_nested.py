@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """any() and all() over two loops, of lists whose items have no type when the call is first read."""
 
 ROWS = []

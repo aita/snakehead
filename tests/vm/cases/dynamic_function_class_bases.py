@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Bases, hooks, __new__, classes in classes and iterators of classes in functions."""
 class Base:
     subs = []

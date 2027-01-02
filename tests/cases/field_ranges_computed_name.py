@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A name that is known only when the program runs may be any field's: none is a machine integer (Semantic.Field_ranges).
 
 

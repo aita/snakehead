@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """zip() of two and of more, of lists, tuples and iterators that end apart, that raise and that a loop changes; and a pair
 compared with values of every kind."""
 from collections import namedtuple

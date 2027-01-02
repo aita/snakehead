@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What may give an object an attribute, or a value of another type, costs the objects that it is used on alone (docs/design/flow-types.md, 22):
 Keep has its types in spite of all that is done to a Hit (tests/checks/inferred has them)."""
 from collections import defaultdict

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """An Any as an index, a slice's bound, a byte stored or an operand: that operation alone converts it, or
 raises CPython's error, and the container keeps its type."""
 import json

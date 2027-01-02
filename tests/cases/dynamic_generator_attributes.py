@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A generator's send(), throw() and close() as attributes, and send() where no yield's value is read."""
 
 

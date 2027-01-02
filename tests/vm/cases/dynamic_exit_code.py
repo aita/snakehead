@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """SystemExit.code and StopIteration.value of any type, read of a known exception and of an Any."""
 
 

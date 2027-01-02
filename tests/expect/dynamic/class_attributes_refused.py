@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # expect: setting 'b' of the class 'Q' over a cached_property is not supported in dynamic code yet
 # expect-line: 34
 """What a class cannot be given as the program runs is an error there, not another result than CPython's."""

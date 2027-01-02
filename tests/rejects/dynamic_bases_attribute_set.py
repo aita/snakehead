@@ -1,6 +1,6 @@
 # error: 16:1: setting A.n so is not supported yet: A is one of several bases of a class (write A.n = ...)
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 class A:
     n = 1
 

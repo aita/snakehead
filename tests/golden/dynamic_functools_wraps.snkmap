@@ -38,53 +38,62 @@ file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
 215 8 _noted = {}
 221 6 from _dyn_class_parts import attributes
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
-62 288 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
+67 301 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
-39 244 def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
-46 245 """Update a wrapper function to look like the wrapped function
-69 249 if (
-71 251 and type(wrapper).__name__ == "function"
-76 249 if (
-77 252 and hasattr(wrapped, "__name__")
-83 249 if (
-84 254 _function_wraps(wrapper, wrapped)
-85 255 if updated is None:
-86 256 return wrapper
-98 258 for attr in _ASSIGNED if assigned is None else assigned:
-109 259 if attr == "__doc__":
-111 260 try:
-113 261 setattr(wrapper, attr, _doc_of(wrapped))
-l 112 117
-l 118 118
-122 264 elif hasattr(wrapped, attr):
-127 265 setattr(wrapper, attr, getattr(wrapped, attr))
-136 266 wrapper.__wrapped__ = wrapped
-144 267 for attr in ("__dict__",) if updated is None else updated:
-153 268 if attr == "__dict__":
-155 269 _copy_attributes(wrapper, wrapped)
-158 271 getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
-168 267 for attr in ("__dict__",) if updated is None else updated:
-169 272 return wrapper
-177 275 def _copy_attributes(wrapper, wrapped):
-181 276 """wrapper.__dict__.update(wrapped.__dict__), of a function's attributes"""
-185 277 theirs = _attributes(wrapped)
-186 278 if theirs is not None:
-190 279 for name in theirs:
-194 280 setattr(wrapper, name, theirs[name])
-198 279 for name in theirs:
-206 288 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
-218 286 def wraps(wrapped, assigned=None, updated=None):
-223 288 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
-g 227
-228 288 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
-233 15 from _dyn_class_parts import attributes as _attributes
-237 16 from _dyn_docs import doc_of as _doc_of
-238 0 
-244 18 _missing = object()
-247 21 def reduce(function, iterable, initial=_missing, /):
-251 38 _kwd_mark = (object(),)
-254 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
-261 15 from _dyn_class_parts import attributes as _attributes
+39 248 def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
+46 249 """Update a wrapper function to look like the wrapped function
+53 253 if assigned is WRAPPER_ASSIGNMENTS:
+55 254 assigned = None
+59 255 if updated is WRAPPER_UPDATES:
+61 256 updated = None
+83 257 if (
+85 259 and type(wrapper).__name__ == "function"
+90 257 if (
+91 260 and hasattr(wrapped, "__name__")
+97 257 if (
+98 262 _function_wraps(wrapper, wrapped)
+99 263 if updated is None:
+100 264 return wrapper
+114 266 for attr in _ASSIGNED if assigned is None else assigned:
+127 267 if attr == "__doc__":
+129 268 try:
+131 269 setattr(wrapper, attr, _doc_of(wrapped))
+l 130 135
+l 136 136
+142 272 elif attr in _NOT_SET:
+147 274 elif hasattr(wrapped, attr):
+152 275 setattr(wrapper, attr, getattr(wrapped, attr))
+162 276 wrapper.__wrapped__ = wrapped
+170 277 for attr in ("__dict__",) if updated is None else updated:
+179 278 if attr == "__dict__":
+181 279 _copy_attributes(wrapper, wrapped)
+184 281 getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
+194 277 for attr in ("__dict__",) if updated is None else updated:
+195 282 return wrapper
+203 285 def _copy_attributes(wrapper, wrapped):
+207 286 """wrapper.__dict__.update(wrapped.__dict__), of a function's attributes"""
+211 287 theirs = _attributes(wrapped)
+212 288 if theirs is not None:
+216 289 for name in theirs:
+220 290 setattr(wrapper, name, theirs[name])
+224 289 for name in theirs:
+232 301 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
+244 299 def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
+261 301 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
+g 265
+266 301 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
+271 15 from _dyn_class_parts import attributes as _attributes
+275 16 from _dyn_docs import doc_of as _doc_of
+276 0 
+287 18 _missing = object()
+290 21 def reduce(function, iterable, /, *more, initial=_missing):
+294 42 _kwd_mark = (object(),)
+297 293 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+300 294 _NOT_SET = ("__module__", "__annotate__", "__type_params__")
+303 295 WRAPPER_ASSIGNMENTS = ("__module__", "__name__", "__qualname__", "__doc__", "__annotate__", "__type_params__")
+308 296 WRAPPER_UPDATES = ("__dict__",)
+311 299 def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
+320 15 from _dyn_class_parts import attributes as _attributes
 file dynamic_functools_wraps.cppm dynamic_functools_wraps.py
 26 13 class M:
 47 5 @functools.wraps(f)

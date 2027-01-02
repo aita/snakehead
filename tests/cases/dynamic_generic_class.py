@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A generic class in dynamic code: it is a template, and only its uses are classes.
 from typing import Any
 

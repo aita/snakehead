@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Dynamic code with ints past 64 bits as positions, bounds, counts, hashes and pow() operands.
 
 

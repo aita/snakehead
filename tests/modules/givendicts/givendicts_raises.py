@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Dynamic code's operations that run methods of the program's, once for each such call, which raises: no exception is
 lost and nothing runs after it. And a key whose __eq__ gives the dict it is looked up in to typed code, meanwhile."""
 

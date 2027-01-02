@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 def f(row):
     a = bytes((row[0], 66))
     b = bytes([row[0], 1])

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Containers that hold themselves, compared: CPython's RecursionError (its text tells the C stack
 # used, so only the class is printed), and the program goes on; an item that is the same object
 # is equal without being compared.

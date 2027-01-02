@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """A lexical analyzer class for simple shell-like syntaxes.
 
 Snakehead: a shlex reads a str or an object with read(n), readline() and close(); there is no

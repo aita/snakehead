@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """heapq of dynamic code over items of every kind, and comparisons that raise or change the heap."""
 
 import heapq

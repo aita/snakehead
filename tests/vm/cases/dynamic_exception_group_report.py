@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 import traceback, sys
 def f():
     raise ValueError("deep\nline")

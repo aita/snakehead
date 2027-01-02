@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 import itertools as it
 
 print([x for x in it.product([1, 2], [3, 4], [5, 6])])

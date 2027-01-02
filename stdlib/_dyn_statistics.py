@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """statistics for dynamic code: the averages, the spread and quantiles() of ints, floats, Fractions and Decimals, whose types the
 results keep, and mode() of any values (compiler/ocaml/src/syntax/twins.ml).
 

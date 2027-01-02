@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dyn_vars_loop {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::dict, py::str;
+using py::Any, py::Object, py::dict, py::str;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "a\000xs\000late\000shown\000x\000y\000";
@@ -120,16 +120,16 @@ inline constexpr py::TypeTable K_table_{reflect_pool_, K_members_, K_by_name_, 2
 struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
-    str y{};
+    Any x{};
+    Any y{};
     Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int x, str y = "y");
-    inline void init_fresh_(Int x, str y = "y")
+    void init_(Any x, Any y = py::box(str("y")));
+    inline void init_fresh_(Any x, Any y = py::box(str("y")))
     {
-        this->x = py::stored_fresh<Int>(this, x);
-        this->y = py::stored_fresh<str>(this, y);
+        this->x = py::stored_fresh<Any>(this, x);
+        this->y = py::stored_fresh<Any>(this, y);
     }
 
     void trace_fields(py::Tracer& t) const;
@@ -140,8 +140,8 @@ struct P : Object {
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
 inline constexpr py::FieldType P_types_[] =
-        {{py::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {py::Kind::Str, 0, false, 0, nullptr, nullptr}};
+        {{py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr}};
 inline constexpr py::Member P_members_[] =
         {{16, py::MemberKind::Field, 1039, &P_types_[0],
         static_cast<std::uint32_t>(offsetof(P, x) - py::object_offset_of<P>), 0, 0, 0, 0, nullptr},

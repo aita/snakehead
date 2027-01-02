@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Int arithmetic on locals: s = (s + i * 3) % 1000003, n times."""
 import sys
 import time

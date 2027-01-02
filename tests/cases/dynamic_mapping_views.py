@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """ChainMap and OrderedDict without hints: their live views with the operators of a set, and what a mapping has."""
 import collections
 from collections import ChainMap, OrderedDict

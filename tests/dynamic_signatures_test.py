@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Every signature a typed module exports, called from dynamic code (`# snakehead: dynamic`): for each
+"""Every signature a typed module exports, called from dynamic code (`# snakehead: mode=python`): for each
 type below, a function that takes it, gives it, takes it as *args, after *, with a default..., a
 method, a property, a field, a generator and a module variable, called by name and as a value
 (`[m.f][0](x)`); and a standard module's functions of an Iterable[T] parameter, given each kind of iterable. Each is a program of its own, run by CPython, on the register VM (--shvm) and as C++:
@@ -284,7 +284,7 @@ def check(args: argparse.Namespace, work: Path, form: Form, t: str, v: str) -> t
     shown = {"Callable": "{}(4)", "Iterator": "list({})"}.get(t.split("[")[0], "[{}][0]")
     lines = [f"    print({shown.format(in_dynamic(x))})" for x in values] + ([f"    print({in_dynamic(plain)})"] if plain else [])
     head = "import math\nimport statistics\n\n\ndef tried(f):\n    try:\n        return f()\n    except TypeError:\n        return 'TypeError'\n" if form is iterable else "import m\n"
-    (d / "a.py").write_text("# snakehead: dynamic\n" + head + "\n\ndef main():\n" + "\n".join(lines) + "\n\n\nmain()\n", encoding="utf-8")
+    (d / "a.py").write_text("# snakehead: mode=python\n" + head + "\n\ndef main():\n" + "\n".join(lines) + "\n\n\nmain()\n", encoding="utf-8")
     want = run([sys.executable, "-B", "a.py"], d)
     if want.returncode != 0:
         return "FAIL", "CPython: " + want.stderr[-500:]

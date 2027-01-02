@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """Support to pretty-print lists, tuples, & dictionaries recursively.
 
 Very simple, but useful, especially in debugging data structures.

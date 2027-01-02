@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A class that is only a base, whose methods every class below has anew (Unreached.replaced), and those that are called all the same."""
 from array import array
 

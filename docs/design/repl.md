@@ -19,14 +19,11 @@ The host keeps **cells**, a top-level statement each, as syntax trees:
 - a statement that ran is done with: it leaves the names of its variables. It is kept only where it
   made a function value (a lambda, a generator expression), whose code may be compiled again.
 
-**What is typed code and what is dynamic.** The prompt is dynamic code (section 9.8 of the VM's
-note). Unannotated names are `Any`: `x = 5`, then `x = "s"`. Annotated names keep their types and are
-checked, so a typed function can be tried at the prompt as it is in its file, fixed widths
-included; that is what this prompt has and CPython's has not, and it is why annotations are
-not simply dropped. A container's are, though (`Dynamic.erase_hints`): an untyped list given for a
-`list[int]` is converted, which is a copy, and `def add(xs: list[int]): xs.append(1)` would leave its
-caller's list as it was. With them go the type parameters: `class Box[T]` is `Box`. An imported module is typed or dynamic by its own file. `--typed` makes the
-prompt typed as well.
+**The modes.** The prompt is in python mode unless `--mode=snakehead` is given ([types-and-options.md](types-and-options.md), 9). Its names are `Any`:
+`x = 5`, then `x = "s"`; a hint there is a comment, as in any module of that mode (`Syntax.Plain_hints`), and type parameters go (`class Box[T]` is `Box`). A module
+keeps its own mode: what its text says, else the project file, else, for one that the prompt imports itself (`Dynamic.at_prompt`), the prompt's, else snakehead.
+It is the one the module had when it was first compiled (`Dynamic.session_modes`), as the device has its code. What goes between the two is tested as in a program
+(SPEC.md 3.2): `mod.f("a")` of a snakehead module's `def f(n: int)` is a `TypeError`. `%mode mod` says which it is.
 
 **A name bound again** means the new thing everywhere, as in CPython, where a function looks a
 global up when it runs. Here code names a function directly, so:
@@ -155,15 +152,15 @@ address of CPython's documentation, whose texts are not copied.
 - `snakehead repl FILE ARGS` (and `-i FILE`, CPython's spelling) runs the file, then prompts. Its
   directory is where imports look, and `sys.argv` is its name and arguments. One that raises or exits
   leaves the names it had bound.
-  - A file of dynamic code (it says `# snakehead: dynamic`, or a function of it has a parameter without a
-    hint) becomes cells, as if typed, so its definitions can be typed again. The statements go to the
+  - A file in python mode by its text, or one of which a function has a parameter without a
+    hint, becomes cells, as if typed, so its definitions can be typed again. The statements go to the
     device many at a time, up to one that binds a definition's name again.
-  - A file with hints is typed code, which its author wrote to be checked as such: a module of its own,
+  - Another is a module of its own,
     named `__main__`, whose public names the prompt imports. There a name bound again at the prompt
     does not change what the file's functions call.
 - `import mod` finds the program's modules beside the file, or in the current directory, as `python`
   does. Each is what its file was at its first import, whatever is written to the file since: the
-  device has that code. One without hints is dynamic code, since inference would take the types from
+  device has that code. One without hints is in python mode, whoever imports it, since inference would take the types from
   the calls typed so far, others at each line.
 - `%reload mod`, or `importlib.reload(mod)`, reads the file again. All the module defines gets a new
   name on the device (`mod$2.f`), its top runs, and the session's functions that mention it are compiled

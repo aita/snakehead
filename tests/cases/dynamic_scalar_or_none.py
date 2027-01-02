@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # An int, a float, a bool or a str of dynamic code where a hint says it or None: often enough for compiled code, then ints past 48 bits
 class Held:
     def __init__(self, v):

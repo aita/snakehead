@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Keys of bytes and of tuples of plain values, in dicts and Counters, beside keys that are equal to them without being of
 their type: floats, bools, big ints, named tuples, objects with an __eq__ of their own; and == of such tuples."""
 from collections import Counter, namedtuple

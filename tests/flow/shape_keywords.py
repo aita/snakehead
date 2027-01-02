@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # `**kwargs` by its names, a call that passes it on, f(*t) of a tuple, an object that is called, and the
 # default that no call takes.
 

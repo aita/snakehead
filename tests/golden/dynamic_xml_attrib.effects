@@ -309,7 +309,7 @@ TextIOWrapper___iter__: may raise ValueError, UnsupportedOperation, RuntimeError
 TextIOWrapper__snk_iterate: may raise ValueError, UnsupportedOperation, RuntimeError, ZeroDivisionError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate: line 2308 is a generator, whose call allocates its frame
 $init: noraise; noalloc
 [../../stdlib/_dyn_builtins.py]
-delegate_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, Error, UnsupportedOperation, PatternError, XMLError, _Wrong, _Cut, ParseError, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, SyntaxError; may allocate: line 164 is a generator, whose call allocates its frame
+delegate_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, Error, UnsupportedOperation, PatternError, XMLError, _Wrong, _Cut, ParseError, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, SyntaxError; may allocate: line 171 is a generator, whose call allocates its frame
 [../../stdlib/re/_casefix.py]
 $init: noraise; may allocate: line 16 allocates the tuple of *args
 [../../stdlib/re/_constants.py]

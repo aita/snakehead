@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """heapq's functions given what is no list: CPython's TypeError, before anything is changed."""
 import heapq
 

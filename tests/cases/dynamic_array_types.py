@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """array.array: its items are ints or floats as its typecode says, wherever it is held and whatever is done to it."""
 import array as arrays
 from array import array

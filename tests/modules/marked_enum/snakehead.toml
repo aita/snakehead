@@ -1,2 +1,2 @@
 [build]
-dynamic = true
+mode = "python"

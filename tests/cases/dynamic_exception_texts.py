@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # The texts of exceptions with one of their own: OSError's, KeyError's, a class's __str__ or __repr__, an exception in an exception's args.
 # Imported by a program too (tests/loading_test.py --corpus 1, and --compiled).
 def show(e):

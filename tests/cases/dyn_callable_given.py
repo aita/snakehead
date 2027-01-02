@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A typed function called through an Any with a function given as its Callable: a typed one, a value that holds it, a bound
 # method, one without hints (which then has values of the hint's types, and gives one), a lambda, an object with __call__
 from collections.abc import Callable

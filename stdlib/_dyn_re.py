@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """re for dynamic code: the functions, Pattern and Match (compiler/ocaml/src/syntax/twins.ml).
 
 A Pattern of stdlib/re is one of str or one of bytes, which the program's types say. Here each holds one or the

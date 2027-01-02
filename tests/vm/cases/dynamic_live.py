@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Built-ins that walk what the program changes on the way: a step at a time, as CPython walks it."""
 
 

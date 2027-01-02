@@ -1,5 +1,5 @@
 # error: 15:7: D.__match_args__ of a dataclass below a class with one of its own is not supported yet
-# snakehead: dynamic
+# snakehead: mode=python
 from dataclasses import dataclass
 
 

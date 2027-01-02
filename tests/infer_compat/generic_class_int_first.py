@@ -1,4 +1,4 @@
-# differs: typed dynamic
+# differs: typed
 # ... that held an int first: an error
 class Box[T]:
     def __init__(self, v: T): self.v = v

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """@contextmanager functions and methods without hints."""
 import contextlib, time
 @contextlib.contextmanager

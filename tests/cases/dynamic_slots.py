@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """__slots__ in dynamic code: an object has those attributes alone, unless a class above it or its own has none; a slot that is
 not set yet; a __dict__ among them."""
 class S:

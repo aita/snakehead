@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Descriptors: __get__, __set__, __delete__, __set_name__ (Syntax.Descriptors, stdlib/_dyn_descriptors.py)
 import functools
 class Field:

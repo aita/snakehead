@@ -4,7 +4,7 @@
    object, one for each, of a class like any other. So a typed module that dynamic code imports has a
    twin beside it, a module of dynamic code made here with a class for each of its Enums:
 
-       class Color(Enum):                 # snakehead: dynamic
+       class Color(Enum):                 # snakehead: mode=python
            RED = 1                        class Color(Enum):
            def shout(self) -> str: ...        RED = 1
                                               def shout(self): return _own_Color(self).shout()

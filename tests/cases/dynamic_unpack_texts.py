@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # What unpacking the wrong number of values says: only a list, a tuple and a dict tell how many they had.
 from collections import deque
 

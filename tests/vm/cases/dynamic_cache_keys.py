@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """functools.cache's keys, as CPython's _make_key, and == of dicts' classes and of objects of two classes"""
 from functools import cache, lru_cache
 from collections import Counter, OrderedDict, defaultdict

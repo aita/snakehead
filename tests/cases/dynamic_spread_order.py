@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """f(*xs, k=v): v is computed before the call takes the items of xs; with other arguments beside *xs, after."""
 
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A StopIteration that the function of a map() or a filter() raises ends the loop over it; its
 # next() goes on with the next element (dynamic code's: f and p take and give Anys).
 from typing import Any

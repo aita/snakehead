@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """** of ints with a negative exponent and a SystemExit's code, in a module of which other names are Anys."""
 
 import sys

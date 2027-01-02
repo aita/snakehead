@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A range held in a local that one loop reads (Syntax.Held_ranges): what it raises where it stands, and the forms that stay."""
 import time
 def a(n):

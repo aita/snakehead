@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """fmean, geometric_mean and median_grouped of what dynamic code gives them: ints, floats, Fractions and Decimals, mixed too."""
 
 from decimal import Decimal

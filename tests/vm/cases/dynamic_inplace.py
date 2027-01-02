@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """An operator that assigns: what it changes for another name of the object, and what it makes anew."""
 
 

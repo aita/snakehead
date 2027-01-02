@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Calls with *args and **kwargs handed on: their order, their errors and what the callee may change."""
 
 

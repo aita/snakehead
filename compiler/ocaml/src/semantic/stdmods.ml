@@ -73,6 +73,20 @@ let is_engine m = List.mem m engines && is_std_module m
 (* Whether the module being checked is a standard module: it may take Iterable[T] parameters. *)
 let in_std_module () = is_std_module !Hir.cur_mod
 
+(* A field of a class of the library that typed code reads as a float, and dynamic code as it was given (an int stays one, as in CPython):
+   the class has both, x and _given_x. The name by which dynamic code finds the field [name] of [c] *)
+let given_prefix = "_given_"
+let given_as (c : Hir.cls) name = if is_std_module c.cmod && Hir.find_field c (given_prefix ^ name) <> None then given_prefix ^ name else name
+let name_in_dynamic_code (c : Hir.cls) name =
+  let has n = List.exists (fun (f : Hir.field) -> f.fname = n) c.fields in
+  if not (is_std_module c.cmod) then name
+  else if String.starts_with ~prefix:given_prefix name then
+    let n = String.length given_prefix in
+    let rest = String.sub name n (String.length name - n) in
+    if has rest then rest else name
+  else if has (given_prefix ^ name) then "_snk_typed_" ^ name
+  else name
+
 (* -- functions of the runtime's --------------------------------------------------------- *)
 
 (* A standard module's function whose body is C++ of the runtime's (math through libm,
@@ -157,14 +171,16 @@ let is_abstractmethod (g : Context.global option) =
 
 (* The abstract methods class [c] leaves without an implementation, sorted (CPython's order):
    those whose nearest definition, from [c] up, is abstract. *)
+(* Whether a class of dynamic code has a class attribute of the name itself, as a decorated method is one (Check) *)
+let has_attribute : (Hir.cls -> string -> bool) ref = ref (fun _ _ -> false)
 let unimplemented (c : Hir.cls) =
-  let rec walk seen acc (k : Hir.cls) =
+  let rec walk below seen acc (k : Hir.cls) =
     let k = Hir.generic_of k in
     let own = List.map (fun (m : Hir.meth) -> m.mname) k.methods in
-    let acc = acc @ List.filter (fun n -> not (List.mem n seen) && Hashtbl.mem abstract (abstract_key k n)) own in
+    let acc = acc @ List.filter (fun n -> not (List.mem n seen || List.exists (fun d -> !has_attribute d n) below) && Hashtbl.mem abstract (abstract_key k n)) own in
     let seen = seen @ own in
-    match k.base with Some b -> walk seen acc b | None -> acc in
-  List.sort_uniq compare (walk [] [] c)
+    match k.base with Some b -> walk (k :: below) seen acc b | None -> acc in
+  List.sort_uniq compare (walk [] [] [] c)
 
 (* Instantiating class [c] at [loc]: CPython's TypeError when it is abstract, at compile time.
    As mypy, whether or not it derives from ABC (CPython checks only under ABCMeta). *)

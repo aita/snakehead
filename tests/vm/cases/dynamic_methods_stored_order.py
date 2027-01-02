@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """o.step(f(o)) has looked step up before f runs, which stores another."""
 
 

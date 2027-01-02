@@ -5,13 +5,13 @@ class Node: heap
   field v: Any
   field name: Any
   field next: Any
-  field n: int
+  field n: Any
   field f: float
   field s: str
-  field xs: list[int]
+  field xs: Any
   def __init__(v: Any) -> None: may raise RecursionError; may allocate; escapes v
 def work(o: Any, k: Any, bad: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate; escapes o, k, bad
 def main() -> None: may raise RecursionError, IndexError, KeyboardInterrupt, RuntimeError, BaseException, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError, MemoryError; may allocate
 def $init() -> None: may raise RecursionError, IndexError, KeyboardInterrupt, RuntimeError, BaseException, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError, MemoryError; may allocate
 def $start() -> None: may raise RecursionError, IndexError, KeyboardInterrupt, RuntimeError, BaseException, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError, MemoryError; may allocate
-cpp-interface 8607f0005973fced1c3600b5db92e72f
+cpp-interface e7014eb4b36b6795ec183618fc065aff

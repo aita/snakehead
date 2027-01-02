@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # CPython's TypeErrors of a class called as a value with wrong arguments: whose __init__ or __new__ they
 # name, and which of several errors comes first
 from typing import Any, NamedTuple

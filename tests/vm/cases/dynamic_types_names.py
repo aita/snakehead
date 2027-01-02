@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 import types
 from types import SimpleNamespace, MappingProxyType, GeneratorType
 def g(): yield 1

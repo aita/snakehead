@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # An index of two kinds whose branches say more than what they do: a name, a `global` or a yield that stands in one alone holds
 # for the whole method, so none of these is made two (Semantic.Apart).
 n = "the module's"

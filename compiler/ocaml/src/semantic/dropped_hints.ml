@@ -31,7 +31,11 @@ let of_function : (string * (int * int), string) Hashtbl.t = Hashtbl.create 4   
 let callables : (string * (int * int), A.expr) Hashtbl.t = Hashtbl.create 4   (* those of Callables, and what stands for one *)
 (* Those of class attributes with a value (`kinds: list[str] = ["k"]` in a class whose hints are not its fields): no class has one with such a hint *)
 let class_values : (string * (int * int), unit) Hashtbl.t = Hashtbl.create 4
-let reset () = Hashtbl.reset dropped; Hashtbl.reset trees; Hashtbl.reset in_place; Hashtbl.reset kept; Hashtbl.reset owners; Hashtbl.reset callables; Hashtbl.reset items; Typed_loops.forget_expected (); Hashtbl.reset of_function; Hashtbl.reset class_values
+(* What the hints of lists say that python mode leaves out itself (Syntax.Plain_hints), by the module's path; and whether the program loads modules, where
+   the lists made for these names are stored as ones of such items, so that typed code which is given one and the module have it both. Lifetime: one program *)
+let said : (string, (owner * Typed_loops.kind) list) Hashtbl.t = Hashtbl.create 4
+let expecting = ref false
+let reset () = Hashtbl.reset dropped; Hashtbl.reset said; expecting := false; Hashtbl.reset trees; Hashtbl.reset in_place; Hashtbl.reset kept; Hashtbl.reset owners; Hashtbl.reset callables; Hashtbl.reset items; Typed_loops.forget_expected (); Hashtbl.reset of_function; Hashtbl.reset class_values
 
 (* what a wrapper holds: `ClassVar[T]` *)
 let inner (h : A.expr) = match h.desc with
@@ -42,15 +46,6 @@ let inner (h : A.expr) = match h.desc with
 let key path (h : A.expr) = (path, Anys.at (A.written h.loc))
 let gone path h = Hashtbl.mem dropped (key path h)
 
-(* Whether the statements of a function give [n] a hint and never a value *)
-let only_declared (f : A.funcdef) n =
-  let rec bare (s : A.stmt) = match s.s with
-    | A.AnnAssign ({ desc = A.Name x; _ }, _, None, _) when x = n -> 1
-    | A.FunctionDef _ | A.ClassDef _ -> 0
-    | _ -> List.fold_left (List.fold_left (fun k s -> k + bare s)) 0 (W.blocks s) in
-  let a = f.fargs in
-  not (List.exists (fun (x : A.arg) -> x.name = n) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg))
-  && W.binding_sites f.body n = List.fold_left (fun k s -> k + bare s) 0 f.body
 
 (* The hints of a module, each with whose it is *)
 let hints (m : A.module_) =
@@ -79,14 +74,17 @@ let by_hints (c : A.classdef) =
 
 (* The module without them *)
 let without path (m : A.module_) : A.module_ =
-  if not (Hashtbl.fold (fun (p, _) _ any -> any || p = path) dropped false) then m
+  let said = if !expecting then Option.value (Hashtbl.find_opt said path) ~default:[] else [] in
+  if said = [] && not (Hashtbl.fold (fun (p, _) _ any -> any || p = path) dropped false) then m
   else begin
+    let expect kind = function
+      | Attribute n -> Hashtbl.replace Typed_loops.expected_attrs (path, n) kind
+      | Variable (n, _) -> Hashtbl.replace Typed_loops.expected_names (path, n) kind
+      | Gives _ -> () in
+    List.iter (fun (o, kind) -> expect kind o) said;
     let other h = Hashtbl.find_opt in_place (key path h) in
     Hashtbl.iter (fun ((q, _) as k) kind ->
-        if q = path && Hashtbl.mem dropped k then match Hashtbl.find_opt owners k with
-          | Some (Attribute n) -> Hashtbl.replace Typed_loops.expected_attrs (path, n) kind
-          | Some (Variable (n, _)) -> Hashtbl.replace Typed_loops.expected_names (path, n) kind
-          | _ -> ()) items;
+        if q = path && Hashtbl.mem dropped k then Option.iter (expect kind) (Hashtbl.find_opt owners k)) items;
     (* (a list made where its name gets it: one of such items, for the loops that are written for them. Typed_loops) *)
     let typed (t : A.expr) (v : A.expr) =
       let kind = match t.desc with
@@ -117,7 +115,7 @@ let without path (m : A.module_) : A.module_ =
     (* (within: the function around, none in a class or at the top) *)
     let rec stmts ?within ~in_class ss = List.concat_map (fun (s : A.stmt) -> match s.s with
         (* (`y: range` alone makes y the function's own, which a read before a value finds unbound) *)
-        | A.AnnAssign (({ desc = A.Name n; _ } as t), h, None, _) when gone path h && Option.fold ~none:false ~some:(fun f -> only_declared f n) within ->
+        | A.AnnAssign (({ desc = A.Name n; _ } as t), h, None, _) when gone path h && Option.fold ~none:false ~some:(fun f -> W.only_declared f n) within ->
           [ { s with s = A.Assign ([ t ], { h with desc = A.Constant A.None_ }) }; { s with s = A.Delete [ t ] } ]
         | _ -> [ stmt ?within ~in_class s ]) ss
     and stmt ?within ~in_class (s : A.stmt) : A.stmt =
@@ -282,6 +280,17 @@ let owned path (m : A.module_) =
     | _ -> List.iter (List.iter (stmt ~fn ~in_class)) (W.blocks s) in
   List.iter (stmt ~fn:None ~in_class:false) m.body;
   (!out, !values)
+
+(* Keeps what the hints of a module say of its lists' items, as it is written *)
+let note_said path (m : A.module_) =
+  let rec plain (h : A.expr) = match h.desc with
+    | A.Subscript ({ desc = A.Name ("list" | "List"); _ }, { desc = A.Name n; _ }) -> List.assoc_opt n Typed_loops.item_kinds
+    | A.BinOp (a, A.BitOr, { desc = A.Constant A.None_; _ }) | A.Subscript ({ desc = A.Name "Optional"; _ }, a) -> plain a
+    | A.Constant (A.Str s) -> (match W.parse_string_annotation h.loc s with e -> plain e | exception Diag.Error _ -> None)
+    | _ -> None in
+  match List.filter_map (fun (h, o) -> Option.map (fun k -> (o, k)) (plain h)) (fst (owned path m)) with
+  | [] -> Hashtbl.remove said path
+  | l -> Hashtbl.replace said path l
 
 (* Drops those of a module; whether there was one that had not been *)
 let without_lists path ~alias ~goes (m : A.module_) =

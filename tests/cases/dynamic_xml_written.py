@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """xml.etree.ElementTree.tostring() of trees with everything that is written in a way of its own: comments, instructions,
 qualified names, elements without a tag, tails, escapes, and what is no text."""
 import xml.etree.ElementTree as ET

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What is read through such an attribute is the object that was stored, a bool stays a bool, and a class below its class has it."""
 
 

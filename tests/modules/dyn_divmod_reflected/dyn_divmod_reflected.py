@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # divmod() of dynamic code: a Decimal's and a Fraction's method on either side, and the operands that both decline
 from datetime import timedelta
 from decimal import Decimal

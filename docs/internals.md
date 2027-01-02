@@ -7,7 +7,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | Path | What |
 |---|---|
 | `compiler/ocaml/src/syntax/` | hand-written lexer (indentation, f-strings), the parser polypact makes from `compiler/polypact/python.polypact` (`pygram.ml`, not to be edited), syntax tree, normalised dump; `ast_walk.ml`: the children of every node and the walkers on them (names a body assigns, what a definition refers to, the main guard, `__all__`, docstrings); `bigint.ml`: exact integers of any size, Python's rules (design note "Integers", task I3); `threads.ml`: the mode of a program that imports `threading`, and its `Thread(...)` calls made typed |
-| the other files of `compiler/ocaml/src/syntax/` | mostly rewrites of the tree right after the parse, one a file, explained at its top (`suspend.ml`, `ctxmgr.ml`, `iterclass.ml`, `nested.ml`, `local_classes.ml`, `class_scopes.ml`, `function_attrs.ml`, `dialect.ml` (what a module is written in: the one table of the names), `type_comments.ml`, `globals_read.ml`, `dyn_protocols.ml`, `coroutines.ml`, `module_stores.ml`, `mangle.ml`, `new_types.ml`, `old_generics.ml`, `overloads.ml`, `typing_forms.ml`, `exit_args.ml`, `implicit_import.ml`, `place.ml`); `cpython_warnings.ml`: what CPython reports as a SyntaxWarning, rejected; `ignores.ml`: the comments `# snakehead: ignore[TAG]`; `options.ml`: the table of the compiler's options, and the comment `# snakehead: OPTION, ...`; `int_mode.ml`: the size of `int`; `diag.ml`: errors with their places; `timing.ml`: the clock of `--timings` |
+| the other files of `compiler/ocaml/src/syntax/` | mostly rewrites of the tree right after the parse, one a file, explained at its top (`suspend.ml`, `ctxmgr.ml`, `iterclass.ml`, `nested.ml`, `local_classes.ml`, `class_scopes.ml`, `function_attrs.ml`, `dialect.ml` (what a module is written in: the one table of the names), `type_comments.ml`, `plain_hints.ml` (a program of dynamic code alone without its hints), `type_aliases.ml` (aliases of typing's forms in dynamic code), `decided_ifs.ml` (imports in an if), `std_names.ml` (`builtins` and `importlib.metadata`), `warn_places.ml` (the place of a `warnings.warn()`), `globals_read.ml`, `dyn_protocols.ml`, `coroutines.ml`, `module_stores.ml`, `mangle.ml`, `new_types.ml`, `old_generics.ml`, `overloads.ml`, `typing_forms.ml`, `exit_args.ml`, `implicit_import.ml`, `place.ml`); `cpython_warnings.ml`: what CPython reports as a SyntaxWarning, rejected; `ignores.ml`: the comments `# snakehead: ignore[TAG]`; `options.ml`: the table of the compiler's options, and the comment `# snakehead: OPTION, ...`; `int_mode.ml`: the size of `int`; `diag.ml`: errors with their places; `timing.ml`: the clock of `--timings` |
 | `compiler/ocaml/src/syntax/walrus.ml` | where an assignment expression may stand: CPython's errors of its scopes, and the places not supported yet |
 | `compiler/ocaml/src/syntax/read_params.ml` | parameters of `Iterable`, `Sequence` and `Mapping`: the function written once for each type they may be |
 | `compiler/ocaml/src/syntax/decorate.ml` | the program's own decorators, rewritten on the tree: as values, or written into the functions they decorate (types.md, "Decorators") |
@@ -105,6 +105,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `runtime/vm/`, `runtime/mcu/` | the register VM and `shvm` with its build; the boards: their builds and their checks |
 | `runtime/debug/`, `runtime/pack/` | the debuggers' views of an `int`; the notices of an AppImage's own runtime |
 | `tools/unicode_tables.py` | writes the Unicode tables of str's case and class methods from CPython 3.14 |
+| `tools/unicodedata_tables.py` | writes the tables of `stdlib/unicodedata.py`, the names of the characters too |
 | `tools/number_tables.py` | writes the powers of ten the float conversions use |
 | `tools/module_names.py` | writes the names of the standard modules (`semantic/module_names.ml`), for `hasattr()` of a module, from CPython 3.14 on Linux; on Windows, those of the modules that differ there (`module_names_windows.ml`) |
 | `tools/private_names.py` | writes which private methods and fields of `stdlib/`'s classes CPython 3.14's classes have not (`semantic/private_names.ml`, and its port): a program's member of such a name is one of its own (`syntax/own_member.ml`); refuses one in a dynamic module that is not spelled `_snk_x` |
@@ -308,7 +309,7 @@ python tests/check_counts_test.py [--update]        # how often a check loads a 
 python tests/opts_test.py [--update]                # tests/opts: each rewrite of the HIR, and each candidate left and why (--report=rewrites);
                                                     # -X no-opt and its other forms; no verdict depends on them
 python tests/ranges_test.py [--update]              # tests/ranges: each int local's and expression's range, or why it has none (--report=ranges)
-python tests/marker_test.py [NAME ...]              # `# snakehead: dynamic` changes nothing in a program that compiles without it
+python tests/marker_test.py [NAME ...]              # `# snakehead: mode=python` changes nothing in a program that compiles without it
 python tests/flow_test.py [--awfy] [NAME ...]       # the flow of types: no type that a name holds under CPython is outside the solver's set for it;
                                                     # the definitions shuffled give the same sets; the sets a program of tests/flow says it has
                                                     # (design/flow-types.md)
@@ -435,6 +436,7 @@ python tests/vm_record_test.py [--shvm SHVM]        # what types came, recorded 
 python tests/vm_fixed_test.py [--shvm SHVM]         # ... on fixed widths and strs compared, random programs against CPython
 python -m unittest discover -s tests/cpython-compat         # the support package
 python tools/unicode_tables.py --check              # the Unicode tables are what CPython 3.14 gives
+python tools/unicodedata_tables.py --check          # ... and unicodedata's
 python tools/module_names.py --check                # the modules' names are what CPython 3.14 on Linux (or Windows, for its own) gives
 python tools/private_names.py --check               # the private names that only our standard library has are listed
 ```

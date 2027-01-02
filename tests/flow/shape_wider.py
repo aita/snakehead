@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Generators, objects that iterate, operators' own methods, an exception that a clause names, bytearray, a parser and a copy: their
 # types are followed (docs/design/flow-types.md, 9).
 # holds: V x = float

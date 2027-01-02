@@ -42,6 +42,7 @@ KNOWN = {
     "arr.tobytes": True,
     "arr.tolist": True,
     "arr.typecode": True,
+    "at_exit": True,
     "attr.get": True,
     "attr.set": True,
     "b.add": True,
@@ -651,6 +652,7 @@ KNOWN = {
 CALLS = {
     "enum_bit_count_": "bit_count",
     "enum_contains_": "flag.contains",
+    "snakehead::at_exit": "at_exit",
     "snakehead::binascii::base64_data": "binascii.base64_data",
     "snakehead::binascii::base64_text": "binascii.base64_text",
     "snakehead::binascii::hex_data": "binascii.hex_data",

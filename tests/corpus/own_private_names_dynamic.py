@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # own_private_names.py in dynamic code, which finds members by their text when it runs
 import copy
 import gzip

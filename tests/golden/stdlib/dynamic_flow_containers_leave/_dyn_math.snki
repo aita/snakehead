@@ -1,5 +1,6 @@
 snakehead-interface 1
 module _dyn_math (../../stdlib/_dyn_math.py)
-imports 
+imports math
 def prod(iterable: Any, start: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own, BaseException; may allocate; escapes iterable, start
-cpp-interface 1f5319dc35c1995494ba7db8d467fe87
+def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own; may allocate
+cpp-interface 20ce8bacd0744801f1d3a856b0ad2385

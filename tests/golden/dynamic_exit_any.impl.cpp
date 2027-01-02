@@ -62,14 +62,14 @@ SNK_SMALL M* M::enter_()
 }
 
 // L18: def __exit__(self, t, v: BaseException | None, tb):
-SNK_SMALL str M::exit_(const py::Descriptor* t_given, BaseException* v, py::Traceback*)
+SNK_SMALL str M::exit_(Any t, Any v, Any tb)
 {
     SNK_DEF("__exit__", 18, str);
 
-    py::Unrooted unrooted_;
-    Any t = py::box(t_given);  SNK_ROOTS(t);
+    py::Unrooted unrooted_;  SNK_ROOTS(t, v);
     // L19: print(t, repr(v))
-    str tmp_1 = py::exception_repr_or_none(v);  SNK_CHECK(19); SNK_GC_WITH(tmp_1);
+    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(v));
+            SNK_DROP(v); SNK_CHECK(19); SNK_GC_WITH(tmp_1);
     py::print(t, tmp_1);  SNK_DROP(t); SNK_CHECK_GC(19);
     return "yes";
 }
@@ -81,15 +81,15 @@ SNK_SMALL T* T::enter_()
 }
 
 // L27: def __exit__(self, t, v: BaseException | None, tb: object) -> None:
-SNK_SMALL bool T::exit_(BaseException* v)
+SNK_SMALL void T::exit_(Any t, Any v, Any tb)
 {
-    SNK_DEF("__exit__", 27, bool);
+    SNK_DEF("__exit__", 27, void);
 
-    py::Unrooted unrooted_;
+    py::Unrooted unrooted_;  SNK_ROOTS(v);
     // L28: print("T", repr(v))
-    str tmp_1 = py::exception_repr_or_none(v);  SNK_CHECK(28); SNK_GC_WITH(tmp_1);
+    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(v));
+            SNK_DROP(v); SNK_CHECK(28); SNK_GC_WITH(tmp_1);
     py::print("T", tmp_1);  SNK_CHECK_GC(28);
-    return false;
 }
 
 // dynamic_exit_any.py's top, which the initialisation runs.
@@ -258,8 +258,7 @@ static const py::dyn::Method snk_dyn_M_methods_[] = {
          return py::box(static_cast<M*>(o)->enter_()); }},
     {"__exit__", snk_dyn_M_params1_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(py::detail::run_exit(static_cast<M*>(o),
-        py::dyn::to_object<BaseException>(a[1], true))); }},
+         return py::box(static_cast<M*>(o)->exit_(a[0], a[1], a[2])); }},
 };
 static const py::dyn::ClassTable snk_dyn_M_{&M::descriptor, nullptr, 0, snk_dyn_M_methods_, 2,
         nullptr, 0, nullptr, nullptr, 0,
@@ -276,8 +275,7 @@ static const py::dyn::Method snk_dyn_T_methods_[] = {
          return py::box(static_cast<T*>(o)->enter_()); }},
     {"__exit__", snk_dyn_T_params1_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         py::detail::run_exit(static_cast<T*>(o), py::dyn::to_object<BaseException>(a[1], true));
-        return Any(); }},
+         static_cast<T*>(o)->exit_(a[0], a[1], a[2]); return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, snk_dyn_T_methods_, 2,
         nullptr, 0, nullptr, nullptr, 0,

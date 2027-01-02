@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # `and` and `or` mixed in dynamic code give an operand, each evaluated only where it is asked for
 
 

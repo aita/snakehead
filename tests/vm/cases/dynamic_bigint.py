@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # ints beyond 64 bits as text and through the built-ins: print, str, repr, f-strings, %, format,
 # containers, an exception's args, hex/oct/bin, round, truth and arithmetic
 

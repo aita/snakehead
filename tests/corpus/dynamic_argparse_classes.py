@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Classes of a program that imports argparse, whose code stores and reads attributes by names that it computes: those of
 objects that it is never given keep their types, and those of the objects that it is given stay right."""
 import argparse

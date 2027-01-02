@@ -198,7 +198,7 @@ def main() -> int:
     failed: dict[tuple[str, str, str], str] = {}
 
     def build(main: Path, form: str, out: Path) -> str:
-        output(compiler.spelled([str(compiler.exe), "build", str(main), *(["--dynamic"] if main.name == "harness.py" else []), *(['--config=build.int="native"'] if form in NATIVE else []), "-X",
+        output(compiler.spelled([str(compiler.exe), "build", str(main), *(["--mode=python"] if main.name == "harness.py" else []), *(['--config=build.int="native"'] if form in NATIVE else []), "-X",
                 f"runtime={runtimes.get(form, tree / 'runtime')}", "--cc", "clang", "--release", *([] if a.symbols else ['--config=profile.release.debug="none"']), "--build-dir", str(out)]), dict(os.environ))
         return str(next(out.glob(f"*-release/{main.stem}.exe")))
 

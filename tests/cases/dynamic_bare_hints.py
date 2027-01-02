@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # `list`, `dict`, `set`, `tuple`, `frozenset`, `deque` as hints with no arguments: ones of Anys, or of the type that
 # every use agrees on.
 import collections

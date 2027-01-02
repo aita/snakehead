@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """__getitem__ and __setitem__ of a class: called where an index is, with ints by what goes through an object that has no
 __iter__, and with anything where the object has gone into what is not followed."""
 import operator

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A list of one type unpacked into names, in a module that has a value of no known type as well
 
 

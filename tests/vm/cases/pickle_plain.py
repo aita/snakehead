@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """pickle.dumps() and loads() on the VM's quick way (runtime/vm/pickle.inc) and off it: tuples, what is shared, what holds itself, objects."""
 import binascii
 import pickle

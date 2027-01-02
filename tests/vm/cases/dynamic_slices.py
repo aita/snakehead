@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A slice replaced by a list, a tuple, a str and the list itself."""
 
 import random

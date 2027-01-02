@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Threads that store and read the attributes of one object through Anys: each read is a value some thread
 # stored, whole (an Any is two words, its type and what it holds)
 import threading

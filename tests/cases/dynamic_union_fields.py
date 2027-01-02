@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Fields of a class with hints that dynamic code reads: unions of classes, tuples of objects."""
 
 from dataclasses import dataclass

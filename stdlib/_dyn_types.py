@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """types for dynamic code: the types of its functions and generators as values, SimpleNamespace and MappingProxyType
 (compiler/ocaml/src/syntax/twins.ml)."""
 

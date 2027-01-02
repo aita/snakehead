@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # SPDX-License-Identifier: MIT
 """int(x), -x, len(x), == and != of values of no known type at the limits of their fast paths, and the builtins that
 compiled code asks by a function of their own, beside a module's own of the same names."""

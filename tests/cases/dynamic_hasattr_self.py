@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """hasattr(self, "f") of a field that an object may not have yet, and of what else may answer for it."""
 
 

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # issubclass() of classes known when the program runs.
 import collections
 import enum

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # Attributes that no __init__ sets, given values of more types than the first: each stays the value it was given
 class A:
     def __init__(self, x):

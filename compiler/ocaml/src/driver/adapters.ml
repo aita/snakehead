@@ -318,7 +318,7 @@ let module_ i python (cs : cls list) =
       with
       | lines, fs -> say c fs; Some (c, lines)
       | exception Cannot why -> say c [ Printf.sprintf "n %s %s" c.cname why ]; None) cs in
-  let head = [ "# snakehead: dynamic"; "from __future__ import annotations"; "from collections.abc import Callable, Generator, Iterable, Iterator, Mapping, Sequence"; "from typing import TYPE_CHECKING, Any";
+  let head = [ "# snakehead: mode=python"; "from __future__ import annotations"; "from collections.abc import Callable, Generator, Iterable, Iterator, Mapping, Sequence"; "from typing import TYPE_CHECKING, Any";
                "from _snakehead_derive import over as _over, over_value as _over_value, plain_repr as _plain_repr"; Printf.sprintf "import %s as _m" python ]
              @ (if !others = [] then [] else "if TYPE_CHECKING:" :: List.map (fun (py, n) -> Printf.sprintf "    import %s as %s" py n) !others)
              (* (so that the function is there for Check.asked_constant) *)

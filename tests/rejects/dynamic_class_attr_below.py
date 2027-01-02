@@ -1,5 +1,5 @@
 # error: 11:20: A.sm, which B gives another value of as a class attribute, looked up on a class that may be any of them is not supported yet
-# snakehead: dynamic
+# snakehead: mode=python
 class A:
     @staticmethod
     def sm():

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # d | e of two dicts, and the number of __hash__ calls of a dict's and a set's methods.
 from dataclasses import dataclass
 

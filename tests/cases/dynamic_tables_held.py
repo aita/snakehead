@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Dicts and sets whose types the inference finds, held by names of other types too: the very one."""
 import json
 

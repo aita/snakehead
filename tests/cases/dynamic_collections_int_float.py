@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """An int or a bool given to an object of collections that held floats, or ints, first: it stays what it is."""
 from collections import ChainMap, Counter, OrderedDict, defaultdict, deque
 

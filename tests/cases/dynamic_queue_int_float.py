@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """An int or a bool put into a queue that held floats, or ints, first: it stays what it is."""
 import queue
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Loops that add up in a local, index by an array of ints or store into a row of a list of arrays (docs/design/quick-loops.md)."""
 from array import array
 

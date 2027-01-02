@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Loops of code without hints that are written a second time for ints within a bound
 (compiler/ocaml/src/opt/bounds.ml), with ints at the bounds and past them: what is read
 after the loop, by a handler around it, of a module variable."""

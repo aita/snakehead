@@ -6736,12 +6736,11 @@ void Reader_::note(Any plan, Any held, Any x, Any name)
             }
                     SNK_DROP(tmp_16, tmp_6, tmp_7);
             // L1042: self.copied[id(value)] = [value, x, name, 1]
-            Any snk_u = py::dyn::hand(py::box(list<Any>{value, x, name, py::box(Int(1))}), 1);
+            Any snk_u = py::box(list<Any>{value, x, name, py::box(Int(1))});
                     SNK_KEEP(snk_u); SNK_GC();
             Any snk_u_1 = this->copied;  SNK_KEEP(snk_u_1);
             Any tmp_20 = py::dyn::id_of(value);  SNK_CHECK(1042);
             py::dyn::setitem(snk_u_1, tmp_20, snk_u);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK(1042);
-            py::dyn::handed_over(Any());  SNK_GC();
         }
     }
     // L1043: if type(value) is not tuple:
@@ -6854,11 +6853,10 @@ void Reader_::count(Any x, Any n)
     known = py::dyn::callmethod(site_get_2, tmp_1, {tmp_2});  SNK_KEEP(known); SNK_CHECK(1066);
     if (known.is_none()) {
         // L1068: self.again[id(x)] = [x, n]
-        Any snk_u = py::dyn::hand(py::box(list<Any>{x, n}), 1);  SNK_KEEP(snk_u);
+        Any snk_u = py::box(list<Any>{x, n});  SNK_KEEP(snk_u);
         Any snk_u_1 = this->again;  SNK_KEEP(snk_u_1);
         Any tmp_3 = py::dyn::id_of(x);  SNK_CHECK(1068);
-        py::dyn::setitem(snk_u_1, tmp_3, snk_u);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK(1068);
-        py::dyn::handed_over(Any());
+        py::dyn::setitem(snk_u_1, tmp_3, snk_u);  SNK_CHECK(1068);
     } else {
         py::dyn::aug_item(py::dyn::Op(50), known, py::box(Int(1)), n);  SNK_CHECK(1070);
     }
@@ -8465,10 +8463,8 @@ void Reader_::load_empty_list()
     SNK_LIB_FRAME(void);
 
     static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS_IN(py::ctx(), this);
-    // L1315: self.stack.append([])
-    Any tmp_1 = py::dyn::callmethod(site_append_1, this->stack,
-            {py::dyn::hand(py::box(list<Any>::to_fill()), 100)});  SNK_CHECK(1315);
-    py::dyn::handed_over(tmp_1);
+    py::dyn::callmethod(site_append_1, this->stack, {py::box(list<Any>::to_fill())});
+            SNK_CHECK(1315);
 }
 
 // L1317: def load_list(self):

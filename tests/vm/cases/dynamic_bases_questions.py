@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Every question whether an object is of a class that is one of several bases."""
 class A:
     n = 1

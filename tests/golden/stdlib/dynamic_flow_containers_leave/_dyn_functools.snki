@@ -1,6 +1,6 @@
 snakehead-interface 1
 module _dyn_functools (../../stdlib/_dyn_functools.py)
 imports _dyn_class_parts _dyn_docs
-def reduce(function: Any, iterable: Any, initial: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own, BaseException; may allocate; escapes function, iterable, initial
+def reduce(function: Any, iterable: Any, _dyn_more: tuple[Any, ...], initial: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own, BaseException; may allocate; escapes function, iterable, _dyn_more, initial
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own; may allocate
-cpp-interface c80b5aac3edca4faa6cb054a16abfce5
+cpp-interface 675afca6e1b0b70c37fcc5850a6a19e7

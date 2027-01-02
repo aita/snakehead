@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A function value whose defaults its type does not say, called with fewer arguments
 def outer(k):
     def inner(a=k + 1):

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A class in a class's body under the name of a base's method, and a method under the name of a base's such class, in a file without an Any."""
 
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """One name without a type (noise's q) beside code whose names all have types: what an ordinary module does with them, and dynamic code
 where a value goes to an Any after that."""
 import heapq

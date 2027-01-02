@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What a place that reads or stores an attribute keeps of a class whose property it is (dyn_attr_fast, setattr_of), in loops long
 # enough to be compiled: getters and setters that raise, those of classes below, and other classes at the same place
 class P:

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What one operation on values of no known type costs: `ops.py NAME N` runs it N times.
 
 Each function's loop does the same work beside the operation as `empty`'s, whose cost

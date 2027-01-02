@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Calls that give nothing, several in one place, as values
 class B:
     def bench(self):

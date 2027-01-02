@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What only dynamic code has: functools.partial, operator's getters, bisect with a key, asdict() of a class whose fields have two types."""
 import bisect
 import dataclasses

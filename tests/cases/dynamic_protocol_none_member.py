@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """isinstance() with a @runtime_checkable Protocol: a method that is None there is none, a field that is None is one."""
 from typing import Protocol, runtime_checkable
 

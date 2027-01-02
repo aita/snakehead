@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A descriptor read from a class that a variable holds
 class T:
     def __get__(self, o, c=None): return ("got", o is None, c.__name__)

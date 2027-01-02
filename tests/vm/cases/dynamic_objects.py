@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Dynamic code (docs/design/microcontroller.md, 9.8): objects, dunder methods, inheritance,
 # generators, and the boundary with annotated (typed) functions in the same module.
 

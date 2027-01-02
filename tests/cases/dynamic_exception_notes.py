@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """An exception's notes read and added by dynamic code."""
 
 

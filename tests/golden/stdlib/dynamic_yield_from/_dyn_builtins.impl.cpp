@@ -25,14 +25,14 @@ using py::Any, py::BaseException, py::Generator, py::GeneratorExit, py::StopIter
 
 delegate_::delegate_(Any it) : it(it) {}
 
-// L167: for: the body, to its next yield (false when it ends)
+// L174: for: the body, to its next yield (false when it ends)
 bool delegate_::body_1(Any& out)
 {
     switch (tstate_1) {
     case 0:
-        while (generator_1->next(_dyn_value_167_8)) {
-            value = _dyn_value_167_8;
-            // L168: given = yield value
+        while (generator_1->next(_dyn_value_174_8)) {
+            value = _dyn_value_174_8;
+            // L175: given = yield value
             out = value;
             tstate_1 = 1;
             return true;
@@ -59,12 +59,12 @@ bool delegate_::body_1(Any& out)
     return false;
 }
 
-// L187: try (except): the body, to its next yield (false when it ends)
+// L194: try (except): the body, to its next yield (false when it ends)
 bool delegate_::body_2(Any& out)
 {
     switch (tstate_2) {
     case 0:
-        // L188: given = yield value
+        // L195: given = yield value
         out = value;
         tstate_2 = 1;
         return true;
@@ -91,7 +91,7 @@ bool delegate_::snk_h_step(Any& out)
         value = py::dyn::unbound();
         given = py::dyn::unbound();
         thrown = py::dyn::unbound();
-        // L166: if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of
+        // L173: if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of
         //         the program's may end with a value)
         //           for value in it:
         //               given = yield value
@@ -108,7 +108,7 @@ bool delegate_::snk_h_step(Any& out)
             and_1 = !tmp_5;
         }
         if (and_1) {
-            // L167: for value in it:
+            // L174: for value in it:
             tmp_6 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {it}));  SNK_LEAVE_PASS();
             generator_1 = tmp_6;
         case 1:;
@@ -117,7 +117,7 @@ bool delegate_::snk_h_step(Any& out)
                 return true;
             }
                     SNK_LEAVE_PASS();
-            // L171: return None
+            // L178: return None
             returned = Any();
             state = -1;
             return false;
@@ -128,7 +128,7 @@ bool delegate_::snk_h_step(Any& out)
             SNK_TRY {
                 if (!thrown.is_none()) {
                     {
-                        // L177: if not hasattr(it, "throw"):
+                        // L184: if not hasattr(it, "throw"):
                         //           raise thrown
                         Any tmp_7 = py::box(py::dyn::hasattr_of(site_throw_1, it));
                                 SNK_KEEP(tmp_7);
@@ -138,7 +138,7 @@ bool delegate_::snk_h_step(Any& out)
                         if (py::raised())
                             return;
                         if (!tmp_8) {
-                            // L178: raise thrown
+                            // L185: raise thrown
                             Any tmp_9 = py::dyn::run(py::dyn::Op(49), "to_raise", {thrown});
                             if (py::raised())
                                 return;
@@ -150,7 +150,7 @@ bool delegate_::snk_h_step(Any& out)
                         }
                     }
                     {
-                        // L179: value = it.throw(thrown)
+                        // L186: value = it.throw(thrown)
                         Any tmp_11 = py::dyn::callmethod(site_throw_2, it, {thrown});
                         if (py::raised())
                             return;
@@ -158,7 +158,7 @@ bool delegate_::snk_h_step(Any& out)
                     }
                 } else if (given.is_none()) {
                     {
-                        // L181: value = next(it)
+                        // L188: value = next(it)
                         Any tmp_12 = py::dyn::run(py::dyn::Op(42), "", {it});
                         if (py::raised())
                             return;
@@ -166,7 +166,7 @@ bool delegate_::snk_h_step(Any& out)
                     }
                 } else {
                     {
-                        // L183: value = it.send(given)
+                        // L190: value = it.send(given)
                         Any tmp_13 = py::dyn::callmethod(site_send_3, it, {given});
                         if (py::raised())
                             return;
@@ -174,7 +174,7 @@ bool delegate_::snk_h_step(Any& out)
                     }
                 }
             } SNK_EXCEPT(StopIteration, stop) {
-                // L185: return stop.value
+                // L192: return stop.value
                 returned = py::exception_value(stop);
                 returning = true;
             } SNK_END_GUARD  SNK_LEAVE_PASS();
@@ -183,29 +183,29 @@ bool delegate_::snk_h_step(Any& out)
                 return false;
             }
             thrown = Any();
-            // L187: try:
+            // L194: try:
         case 2:;
             if (py::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
                 state = 2;
                 return true;
             }
             if (py::raised_is<GeneratorExit>()) {
-                // L189: except GeneratorExit:
+                // L196: except GeneratorExit:
                 py::generator_handle(this, py::take_raised(), hprev_2);
-                // L190: if hasattr(it, "close"):
+                // L197: if hasattr(it, "close"):
                 //           it.close()
                 tmp_14 = py::box(py::dyn::hasattr_of(site_close_1, it));  SNK_LEAVE_PASS();
                 tmp_15 = py::dyn::truth(tmp_14);  SNK_LEAVE_PASS();
                 if (tmp_15) {
                     py::dyn::callmethod(site_close_2, it, {});  SNK_LEAVE_PASS();
                 }
-                // L192: raise
+                // L199: raise
                 py::reraise();
                 state = -1;
                 return py::raised_out(this);
                 py::generator_unhandle(this, hprev_2);
             } else if (py::raised_is<BaseException>()) {
-                // L193: except BaseException as e:
+                // L200: except BaseException as e:
                 e = py::take_raised<BaseException>();
                 py::generator_handle(this, e, hprev_2);
                 thrown = py::box(e);
@@ -254,7 +254,7 @@ void delegate_::trace_fields(py::Tracer& t) const
     py::trace(t, this->value);
     py::trace(t, this->given);
     py::trace(t, this->thrown);
-    py::trace(t, this->_dyn_value_167_8);
+    py::trace(t, this->_dyn_value_174_8);
     py::trace(t, this->stop);
     py::trace(t, this->e);
     py::trace(t, this->tmp_1);

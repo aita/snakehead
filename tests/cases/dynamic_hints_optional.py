@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Hints in dynamic code that a `T | None` meets: given where a hint says T (None is found as the program runs), [None] * n where a list or
 # None is expected, a local that is a T first and None later.
 

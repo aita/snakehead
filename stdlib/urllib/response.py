@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """Response classes used by urllib.
 
 The base class, addbase, defines a minimal file-like interface,

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # (never imports the module of the Enums)
 from sub import mid
 import sub.dyn1 as d1

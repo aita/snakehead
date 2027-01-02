@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Reads dyna.X through its functions and by its name, while dyna is still initialising."""
 import dyna
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # holds: same_kind r = Vec
 # Classes that say what they are by a method, and an `if` that asks: the side that no object comes to gives nothing.
 

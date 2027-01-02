@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A function with a default held in a variable, whose body calls one that is defined after it."""
 def a(x, f=[]):
     return inner(x, f)

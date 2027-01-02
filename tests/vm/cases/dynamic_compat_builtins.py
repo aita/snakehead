@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # math functions, format specs, slices, dicts, sets and big ints of dynamic code: found as
 # dynamic_compat_sequences.py's
 import math

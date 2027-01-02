@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::dynamic_union_alias {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::str;
+using py::Any, py::Int, py::Object, py::str;
 
 }  // namespace snk::dynamic_union_alias
 
@@ -76,8 +76,10 @@ SNK_SMALL bool g(std::variant<B*, D*> x);
 bool snk_h_ov200_g(Int x);
 
 // L20: def k(x: T, y):
-SNK_SMALL std::pair<std::variant<Int, str>, Optional<Int>> k(std::variant<Int, str> x,
-        Optional<Int> y);
+std::pair<Int, Int> snk_h_ov200_k(Int x, Int y);
+
+// L20: def k(x: T, y):
+Any snk_h_ov250_k(str x, Any y);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

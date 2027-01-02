@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """An Element's attrib, a dict that is made once it is asked for: read, changed, given, copied and written."""
 import copy
 import xml.etree.ElementTree as ET

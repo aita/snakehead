@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A frozen dataclass of dynamic code: an object an untyped name holds, compared and hashed by its fields.
 import copy
 from dataclasses import FrozenInstanceError, dataclass

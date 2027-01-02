@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """dict.m(self, ...) in a class below dict where self is another object, a mapping pattern with a __len__ of the class's own, and an
 update() in a class below defaultdict."""
 from collections import defaultdict

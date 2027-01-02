@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # expect: ValueError: mutable default <class '__main__.NoHash'> for field a is not allowed: use default_factory
 # expect-cpython: ValueError
 """A computed default value of a dataclass whose class has no hash: the class statement is an error, as in CPython."""

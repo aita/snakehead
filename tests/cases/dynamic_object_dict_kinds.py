@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """vars(x) of objects of several kinds, and of what has none."""
 class P: pass
 def f(x):

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A module of dynamic code whose hints say the items of lists, which a loaded module imports (shares_app.py, plugins/shares.py)."""
 from dataclasses import dataclass, field
 

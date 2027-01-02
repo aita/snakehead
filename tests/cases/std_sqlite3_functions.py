@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """sqlite3's create_function() and create_aggregate(): functions of the program's that SQLite calls while a statement
 runs, what they raise, and a connection used in one."""
 import gc

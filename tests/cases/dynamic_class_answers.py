@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # An `if` that asks an object what it is, by a method that each class answers with True or False
 # (docs/design/flow-types.md, 16).
 

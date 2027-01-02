@@ -1,0 +1,5 @@
+C.__init__: noraise; noalloc
+D.m: noraise; noalloc
+E.m: noraise; may allocate: line 28 calls E.m, which makes an int that has no range (`super().m()` is a call's result of plain int), which may be a big int, which allocates (line 28)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 8 makes an int that has no range (`LIMIT` is a module variable), which may be a big int, which allocates
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which makes an int that has no range (`LIMIT` is a module variable), which may be a big int, which allocates (line 8)

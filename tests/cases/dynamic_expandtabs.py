@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The size expandtabs() takes is a C int, which its OverflowError says."""
 
 

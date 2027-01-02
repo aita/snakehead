@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Special methods called by their names; an exception's context that may be None
 class C:
     def __enter__(self): return 1

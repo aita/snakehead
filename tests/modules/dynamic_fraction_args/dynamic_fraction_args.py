@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Values of dynamic code given to Fraction()."""
 from fractions import Fraction
 

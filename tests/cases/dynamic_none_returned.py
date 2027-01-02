@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A None that is written where a hint of dynamic code says another type: variables, results, the items of displays; names that are never anything else.
 from __future__ import annotations
 from typing import Callable

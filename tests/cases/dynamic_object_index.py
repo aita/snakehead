@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A list, a tuple and a str of dynamic code indexed by an object with an __index__, read and written, and
 # CPython's errors for what is no index.
 class At:

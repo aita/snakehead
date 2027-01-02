@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A method that is found by its name is the one written, and has no copies for types (docs/design/dynamic-speed.md, 2)."""
 import operator
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """setattr() with a name made as the program runs: it may be any method's."""
 
 

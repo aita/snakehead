@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Typed fields and results read by dynamic code: each value as CPython
 shows it."""
 

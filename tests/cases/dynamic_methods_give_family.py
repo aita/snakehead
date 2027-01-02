@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A method called by its name on a value of unknown type, whose overriding methods give an object of a class of the family
 class Value:
     def __init__(self):

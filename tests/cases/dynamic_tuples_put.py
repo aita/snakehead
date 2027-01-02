@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Dynamic code changes lists whose hints say their items are tuples: the items are converted
 to the hint's types."""
 

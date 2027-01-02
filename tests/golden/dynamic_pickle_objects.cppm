@@ -26,7 +26,7 @@ namespace snk::dynamic_pickle_objects {
 
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::dict,
-        py::list, py::str;
+        py::str;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] =
@@ -44,12 +44,12 @@ struct Point : Object {
     Int x{};
     double y{};
     str name{};
-    list<str> tags{};
+    Any tags{};
     dict<str, Any> more{};
     Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int x, double y, str name, list<str> tags, dict<str, Any> more);
+    void init_(Int x, double y, str name, Any tags, dict<str, Any> more);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -62,7 +62,7 @@ inline constexpr py::FieldType Point_types_[] =
         {{py::Kind::Int, 0, false, 0, nullptr, nullptr},
         {py::Kind::Float, 0, false, 0, nullptr, nullptr},
         {py::Kind::Str, 0, false, 0, nullptr, nullptr},
-        {py::Kind::List, 0, false, 4, py::reflect::container_descriptor<list<str>>(), nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr},
         {py::Kind::Dict, 0, false, 1, py::reflect::container_descriptor<dict<str, Any>>(),
         nullptr}};
 inline constexpr py::Member Point_members_[] =
@@ -314,21 +314,19 @@ inline bool key_equal(const Named* a,
 struct Table : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> ints{};
-    list<list<Int>> rows{};
-    list<std::pair<Int, str>> pairs{};
+    Any ints{};
+    Any rows{};
+    Any pairs{};
     dict<str, Any> table{};
     Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
-    void init_(list<Int> ints, list<list<Int>> rows, list<std::pair<Int, str>> pairs,
-            dict<str, Any> table);
-    inline void init_fresh_(list<Int> ints, list<list<Int>> rows, list<std::pair<Int, str>> pairs,
-            dict<str, Any> table)
+    void init_(Any ints, Any rows, Any pairs, dict<str, Any> table);
+    inline void init_fresh_(Any ints, Any rows, Any pairs, dict<str, Any> table)
     {
-        this->ints = py::stored_fresh<list<Int>>(this, ints);
-        this->rows = py::stored_fresh<list<list<Int>>>(this, rows);
-        this->pairs = py::stored_fresh<list<std::pair<Int, str>>>(this, pairs);
+        this->ints = py::stored_fresh<Any>(this, ints);
+        this->rows = py::stored_fresh<Any>(this, rows);
+        this->pairs = py::stored_fresh<Any>(this, pairs);
         this->table = py::stored_fresh<dict<str, Any>>(this, table);
     }
 
@@ -340,10 +338,9 @@ struct Table : Object {
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
 inline constexpr py::FieldType Table_types_[] =
-        {{py::Kind::List, 0, false, 4, py::reflect::container_descriptor<list<Int>>(), nullptr},
-        {py::Kind::List, 0, false, 4, py::reflect::container_descriptor<list<list<Int>>>(),
-        nullptr}, {py::Kind::List, 0, false, 4,
-        py::reflect::container_descriptor<list<std::pair<Int, str>>>(), nullptr},
+        {{py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr},
         {py::Kind::Dict, 0, false, 1, py::reflect::container_descriptor<dict<str, Any>>(),
         nullptr}};
 inline constexpr py::Member Table_members_[] =

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """asynccontextmanager and aclosing of contextlib for dynamic code (compiler/ocaml/src/syntax/twins.ml, second_part): apart from _dyn_contextlib,
 as they want the coroutines.
 

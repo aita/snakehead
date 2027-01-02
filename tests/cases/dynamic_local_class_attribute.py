@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A class attribute of a class defined inside a function, held in a local of the C++ while it is compared."""
 
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # *args and **kwargs of a function whose other names have no hint: the call packs them.
 
 

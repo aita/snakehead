@@ -27,7 +27,7 @@ SNAKEHEAD = (
     ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
 )
 
-HEAD = """# snakehead: dynamic
+HEAD = """# snakehead: mode=python
 def function(self, x=1):
     return "function", type(self).__name__, x
 

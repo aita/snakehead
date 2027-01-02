@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""... and into one that has a hint, with open in [exports]."""
+"""... and into one that has a hint; and hints of parameters, results and fields, which say nothing in python mode."""
 import open_api as api
 
 
@@ -16,3 +16,8 @@ def main():
     attempt("row names", lambda: api.row.names.__setitem__(1, 1))
     attempt("row", lambda: print(api.Row(["z"], {2: 3})))
     print(api.rows(), api.hinted)
+    attempt("register", lambda: api.register(5, "v"))
+    attempt("total", lambda: print(api.total("abc"), api.total(["x", None])))
+    attempt("add", lambda: api.Store().add(1, None))
+    attempt("result", lambda: print(api.doubled(2), api.doubled("ab"), api.doubled(1.5), api.Later(n="n").n))
+    print(api.registry)

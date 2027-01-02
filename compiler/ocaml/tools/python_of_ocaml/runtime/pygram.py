@@ -162,6 +162,11 @@ def text(s: str) -> bytes:
     return s.encode("latin-1")
 
 
+def ty_float_repr(f: float) -> bytes:
+    """The text of a float as a constant's"""
+    return text(repr(f))
+
+
 def optional_text(s: str | None) -> Some[bytes] | None:
     return None if s is None else Some(text(s))
 

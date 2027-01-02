@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Four threads store objects into the items of one list of no known type, each into its own places, while all
 of them read its length: every store is there at the end, and the collector saw each object."""
 import threading

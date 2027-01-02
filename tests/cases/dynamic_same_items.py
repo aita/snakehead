@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A list of n times one constant, written as a comprehension: one allocation (Lexpr.listed_range, list<T>::same)
 from __future__ import annotations
 

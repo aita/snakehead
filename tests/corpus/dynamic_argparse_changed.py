@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A program that changes what its parser's arguments say, where the compiler does not follow it: what parse_args() gives is what CPython's gives."""
 import argparse
 

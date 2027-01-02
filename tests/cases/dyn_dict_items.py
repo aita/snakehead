@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # d[k] and d[k] = x of dicts whose keys have no known type: strs and ints are found at once, all others by
 # their __hash__ and __eq__, and both kinds meet in one table.
 

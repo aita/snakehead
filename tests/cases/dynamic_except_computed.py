@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # except clauses whose classes only the run knows: a parameter, a variable, an attribute.
 def attempt(f, exc=Exception, log=print, **kw):
     try:

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """Lightweight XML support for Python.
 
  XML is an inherently hierarchical data format, and the most natural way to

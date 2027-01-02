@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # Decorators of dynamic code: functions of any type, as values
 import functools
 

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # The results of operators on sets of dynamic code, made in one allocation, have CPython's order, and elements of a class
 # are compared in its order.
 # a | b, a & b, a - b and a ^ b of sets of many sizes, whose elements lie as in CPython: in tables that grew one element at a

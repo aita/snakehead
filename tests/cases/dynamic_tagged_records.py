@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Records in lists, told apart by a constant in them or read by their places: what each item holds is one type where it is read,
 and the values are still CPython's where it is not."""
 import sys

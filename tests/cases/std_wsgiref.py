@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # wsgiref: a server with applications of the program's, handlers, headers, the helpers and the validator, against CPython.
 import http.client
 import io

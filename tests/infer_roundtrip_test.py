@@ -112,7 +112,7 @@ NE_OBJECT = "__ne__'s other: inference writes object (object.__ne__'s), which on
 OVERRIDE_DEFAULTS_UNHINTED = "an override family whose default values differ: its methods' trampolines copy their signatures, so Snakehead needs the hints (rejected without them, labelled not supported yet)"
 ALIASED_IMPORT = "a hint naming a type imported `as` another name (Future as F): inference writes the type's own name, which the module does not bind"
 DEF_IN_BRANCHES = "a function that an if and its else each define: with its hints it is one function of two bodies, without them two functions and a variable (Syntax.Redefined), an Any"
-DYNAMIC_MODULE = "by design: a module of dynamic code (`# snakehead: dynamic`, SPEC.md 3.2): a name left unannotated there is an Any, so a stripped hint gives an Any, never an inferred type"
+DYNAMIC_MODULE = "by design: a module of dynamic code (`# snakehead: mode=python`, SPEC.md 3.2): a name left unannotated there is an Any, so a stripped hint gives an Any, never an inferred type"
 BOOL_INT_JOIN = "a bool and an int meeting in a function without its hints (a parameter inferred from call sites that give a bool and an int): inference does not join them as a constrained type parameter does, so the comparison or the operation is rejected"
 REFLECTION_ONLY = "a method reached only by name through reflection (reflect.method, getattr, a name list), never called directly: it is not inferred"
 BY_DESIGN_RAISE_ONLY = "by design: a body that only raises gives no result type (inference writes None); its hint declares what a caller reads"
@@ -2742,6 +2742,7 @@ def main() -> int:
     # (what is compared is the hints of the source's one def, as `snakehead annotate` writes them: not those of its copies
     # for the types that calls pass, docs/design/dynamic-speed.md, 2)
     os.environ["SNAKEHEAD_TYPE_COPIES"] = "off"
+    os.environ["SNAKEHEAD_PLAIN_HINTS"] = "0"   # (a program of dynamic code alone reads no hints otherwise)
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     ap.add_argument("--cc", default="clang", help="the toolchain that builds a program whose hints came back equivalent")

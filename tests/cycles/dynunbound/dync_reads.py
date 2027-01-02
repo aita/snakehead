@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Reads dync.X through its functions and by its name, while dync is still initialising."""
 import dync
 

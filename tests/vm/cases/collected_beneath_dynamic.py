@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """collected_beneath.py's in dynamic code: with __iter__ beneath zip(), map() and filter(), sets, unpacking and calls."""
 
 

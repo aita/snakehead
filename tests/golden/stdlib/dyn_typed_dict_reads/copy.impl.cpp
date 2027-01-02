@@ -981,10 +981,9 @@ void _keep_alive(Any x, Any memo)
         py::dyn::callmethod(site_append_1, kept, {x});  SNK_CHECK(278);
     } else {
         // L281: memo[id(memo)]=[x]
-        Any snk_u = py::dyn::hand(py::box(list<Any>{x}), 1);  SNK_KEEP(snk_u);
+        Any snk_u = py::box(list<Any>{x});  SNK_KEEP(snk_u);
         Any tmp_4 = py::dyn::id_of(memo);  SNK_CHECK(281);
-        py::dyn::setitem(memo, tmp_4, snk_u);  SNK_DROP(snk_u); SNK_CHECK(281);
-        py::dyn::handed_over(Any());
+        py::dyn::setitem(memo, tmp_4, snk_u);  SNK_CHECK(281);
     }
 }
 

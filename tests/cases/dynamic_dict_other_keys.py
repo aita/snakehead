@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """An empty dict first asked for a str: a key of another type is looked for in it, and put into it, by dynamic code."""
 from typing import Any
 

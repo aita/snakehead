@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Slices of lists and tuples of dynamic code by every kind of bound and step, and append, pop and insert of a list held as values."""
 
 

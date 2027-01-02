@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A list of tuples that a name of other types holds too: the very list, whose tuples keep their types."""
 
 

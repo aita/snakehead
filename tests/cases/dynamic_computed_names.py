@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A name computed when the program runs may reach any attribute, and nothing but attributes.
 class P:
     kind = "p"

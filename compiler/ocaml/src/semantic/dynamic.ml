@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(* Dynamic code (docs/design/microcontroller.md, 9.8). A module that says `# snakehead: dynamic`
+(* Dynamic code (docs/design/microcontroller.md, 9.8). A module that says `# snakehead: mode=python`
    on a line of its own near its top, or the REPL's program, is rewritten before it is checked so
    that every name it leaves unannotated is an Any; the checker then lets an Any of such a module
    be used without narrowing, each use a dynamic operation (Hir.Dyn) that only the register VM
@@ -38,6 +38,10 @@ let known : string list ref = ref []
 (* Whether a name nothing binds is left to the run in such a file, where reading it raises
    NameError: at the REPL's prompt, where a function is often typed before the ones it calls *)
 let late_names = ref false
+(* The modules that the prompt imports itself, by Python's names: one that says no mode is taken in the prompt's. And the mode of each that
+   the session has, by its file, which it keeps, as the device has its code *)
+let at_prompt : string list ref = ref []
+let session_modes : (string, Syntax.Dialect.t) Hashtbl.t = Hashtbl.create 8
 (* the names so left, since it was emptied *)
 let late : string list ref = ref []
 
@@ -1476,7 +1480,7 @@ let decorated_methods (body : A.stmt list) =
       | A.Attribute (_, ("setter" | "getter" | "deleter" as n)) -> n
       | _ -> "" in
     List.mem name [ "property"; "staticmethod"; "classmethod"; "abstractmethod"; "abstractproperty"; "setter"; "getter"; "deleter"; "override"; "final"; "overload";
-                    "cache"; "lru_cache"; "cached_property"; "contextmanager"; "asynccontextmanager"; "no_type_check"; "deprecated"; "noraise"; "noalloc"; "tag" ] in
+                    "cache"; "lru_cache"; "cached_property"; "contextmanager"; "asynccontextmanager"; "no_type_check"; "noraise"; "noalloc"; "tag" ] in
   let file = word (Filename.remove_extension (Filename.basename !path)) in
   let rec stmt (s : A.stmt) = match s.s with
     | A.ClassDef c ->

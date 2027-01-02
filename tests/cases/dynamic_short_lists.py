@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """getattr with a default, hasattr, all, any, set, sorted, bytes and {k: v for ...} of short lists and of what changes them."""
 
 from typing import NamedTuple

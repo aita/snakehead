@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # tests/cases/percent_order.py without hints
 g = 65
 shown = 0

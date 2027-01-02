@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """An object made by calling a class that is a value, whose __init__ makes garbage and collects before it keeps
 anything: nothing but the call holds the object until then."""
 import copy

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Locals without a hint that may be read before they are assigned: each keeps its type, and the read is the UnboundLocalError.
 
 

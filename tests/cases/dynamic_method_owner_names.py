@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # C.m of a method that a class above C has: the function of that class.
 class A:
     def g(self): pass

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """An object with a __next__ of the program's given to itertools."""
 from itertools import islice, chain, pairwise, batched, product, repeat, tee
 class It:

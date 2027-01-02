@@ -267,40 +267,40 @@ void snk_h_top()
     static constinit const py::dyn::Site site_throw_3{"throw"};
     static constinit const py::dyn::Site site_throw_4{"throw"};
     static constinit const py::dyn::Site site_close_1{"close"};
+    dyn_generators_bare::g = py::stored_global<Any>(py::dyn::unbound());
     dyn_generators_bare::n = py::stored_global<Any>(py::dyn::unbound());
-
-    dyn_generators_bare::g = py::stored_global<Iterator<py::NoneType>*>(
-            py::make<dyn_generators_bare::waits>());
-            SNK_ROOTS((Any) part_none, (Any) tmp_1, (Any) tmp_2, (Any) tmp_5, (list<Any>) comp,
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_6, (list<Any>) comp,
                     (py::shadow::ErasedWide) held, (Iterator<py::NoneType>*) item_1);
+
+    dyn_generators_bare::g = py::stored_global<Any>(
+            py::dyn::from_iterator(py::make<dyn_generators_bare::waits>()));  SNK_GC();
     // L27: print(next(g))
-    py::next_or_stop(dyn_generators_bare::g);  SNK_CHECK_GC(27);
-    Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
-    py::print(part_none);  SNK_CHECK_GC(27);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {dyn_generators_bare::g});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
+    py::print(tmp_1);  SNK_CHECK_GC(27);
     // L28: print(g.throw(ValueError("v")))
-    Any tmp_1 = py::dyn::method_there(site_throw_1, py::dyn::from_iterator(dyn_generators_bare::g));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
-    Any tmp_2 = py::dyn::callmethod(site_throw_2, tmp_1,
+    Any tmp_2 = py::dyn::method_there(site_throw_1, dyn_generators_bare::g);
+            SNK_KEEP(tmp_2); SNK_CHECK(28);
+    Any tmp_3 = py::dyn::callmethod(site_throw_2, tmp_2,
             {py::box(py::exception_with<ValueError>(py::box(str("v"))))});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
-    py::print(tmp_2);  SNK_CHECK_GC(28);
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(28);
+    py::print(tmp_3);  SNK_CHECK_GC(28);
     // L29: print(list(g))
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list",
-            {py::dyn::from_iterator(dyn_generators_bare::g)});
-            SNK_DROP(part_none, tmp_1, tmp_2); SNK_CHECK(29); SNK_GC_WITH(tmp_3);
-    py::print(tmp_3);  SNK_CHECK_GC(29);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list", {dyn_generators_bare::g});
+            SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK(29); SNK_GC_WITH(tmp_4);
+    py::print(tmp_4);  SNK_CHECK_GC(29);
     dyn_generators_bare::n = py::stored_global<Any>(
             py::dyn::from_iterator(py::make<dyn_generators_bare::nested>()));  SNK_GC();
     // L31: print(n.send(None))
-    Any tmp_4 = py::dyn::callmethod(site_send_1, dyn_generators_bare::n, {Any()});
-            SNK_CHECK(31); SNK_GC_WITH(tmp_4);
-    py::print(tmp_4);  SNK_CHECK_GC(31);
+    Any tmp_5 = py::dyn::callmethod(site_send_1, dyn_generators_bare::n, {Any()});
+            SNK_CHECK(31); SNK_GC_WITH(tmp_5);
+    py::print(tmp_5);  SNK_CHECK_GC(31);
     SNK_TRY {
         // L33: n.throw(ValueError())
-        Any tmp_5 = py::dyn::method_there(site_throw_3, dyn_generators_bare::n);
-                SNK_KEEP(tmp_5); SNK_CHECK(33);
-        py::dyn::callmethod(site_throw_4, tmp_5, {py::box(py::exception_with<ValueError>())});
-                SNK_DROP(tmp_5); SNK_CHECK_GC(33);
+        Any tmp_6 = py::dyn::method_there(site_throw_3, dyn_generators_bare::n);
+                SNK_KEEP(tmp_6); SNK_CHECK(33);
+        py::dyn::callmethod(site_throw_4, tmp_6, {py::box(py::exception_with<ValueError>())});
+                SNK_DROP(tmp_6); SNK_CHECK_GC(33);
     } SNK_EXCEPT(KeyError, e) {
         py::print("KeyError", py::text_of_exception(e));  SNK_CHECK_GC(35);
     } SNK_END_TRY
@@ -315,8 +315,8 @@ void snk_h_top()
         auto&& held = dyn_generators_bare::held;  SNK_KEEP(held);
         for (Iterator<py::NoneType>* x : held) {  SNK_GC_WITH(x); SNK_POLL(37);
             py::next_or_stop(x);  SNK_CHECK(37);
-            Any part_none_2 = Any();
-            comp.append(part_none_2);  SNK_CHECK(37);
+            Any part_none = Any();
+            comp.append(part_none);  SNK_CHECK(37);
         }
     }
     py::print(py::box(comp));  SNK_DROP(comp); SNK_CHECK_GC(37);

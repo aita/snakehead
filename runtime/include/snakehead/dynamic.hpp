@@ -476,12 +476,12 @@ template <class V, std::size_t I = 0>
 V to_union(const Any& a, const char* type)
 {
     if constexpr (I == std::variant_size_v<V>) {
-        // a bool where an int is a member, an int where a float is one
+        // a bool where an int is a member, an int or a bool where a float is one
         if constexpr (requires { V(std::in_place_type<Int>, Int()); })
             if (a.kind() == Kind::Bool)
                 return V(std::in_place_type<Int>, to_int(a));
         if constexpr (requires { V(std::in_place_type<double>, 0.0); })
-            if (a.kind() == Kind::Int)
+            if (a.kind() == Kind::Int || a.kind() == Kind::Bool)
                 return V(std::in_place_type<double>, to_float(a));
         if (Any x; plain_value(a, x))
             return to_union<V>(x, type);

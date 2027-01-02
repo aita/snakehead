@@ -6,7 +6,7 @@
 
 The programs are https://github.com/python/pyperformance at a pinned commit, fetched into a cache
 outside the repository (bench/fetch.py). Every engine runs them as they are, byte for byte. pyperf, which they import, is
-the one beside this script: a loop that times each call and prints its result. Snakehead builds them with --dynamic; PyPy is
+the one beside this script: a loop that times each call and prints its result. Snakehead builds them with --mode=python; PyPy is
 PYPY, or pypy3 on PATH; CPython is the interpreter that runs this script. Three of the programs print no result: check.py asks
 their functions for one, in a program of its own that is not timed.
 
@@ -119,7 +119,7 @@ def main() -> int:
         if engine in builds:
             out = OUT / engine.lower().replace(" ", "-") / name
             try:
-                run(builds[engine].build(sources[name], out, "--dynamic"), "does not build")
+                run(builds[engine].build(sources[name], out, "--mode=python"), "does not build")
                 commands[cell] = builds[engine].command(sources[name], out)
             except Failed as problem:
                 failed[cell] = problem

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # bytes and bytearray held as Anys: operators, items and slices, as keys, in loops, and where typed
 # code takes and gives them.
 import copy

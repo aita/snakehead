@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A bool that dynamic code gives where a union with int is expected, narrowed to int there."""
 
 

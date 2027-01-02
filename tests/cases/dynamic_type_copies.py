@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A function that some calls give an int and others a str: a copy for each type that a call's argument has."""
 import functools
 import traceback

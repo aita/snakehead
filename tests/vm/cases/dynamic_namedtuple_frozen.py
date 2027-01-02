@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A named tuple's fields cannot be set, whether its type is known or not; % takes it as the tuple it is"""
 from typing import NamedTuple
 from collections import namedtuple

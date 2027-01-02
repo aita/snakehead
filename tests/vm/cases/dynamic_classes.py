@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # More of dynamic code as CPython runs it: `and`/`or` giving an operand, class attributes (read
 # through the object's class, a subclass's own first, and assigned as C.x), round, divmod, pow,
 # hex, chr, ord, getattr, hasattr, setattr, isinstance with tuple and type(x).__name__.

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # As dynamic_index_apart, where every place says which kind of index it has: each class's method is apart for the two, and the
 # field that two classes use for values of two types is two fields, so that nothing here is an Any (tests/checks/inferred).
 from array import array

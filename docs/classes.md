@@ -183,7 +183,7 @@ What follows is the full rules.
   defaults differ. Not yet: static and class methods, generic classes, signatures that name Self, and
   an override of an overloaded method. Tests: `tests/cases/override_wider.py`,
   `override_more_forms.py`.
-  A method of dynamic code (`# snakehead: dynamic`), whose parameters and result have no hints,
+  A method of dynamic code (`# snakehead: mode=python`), whose parameters and result have no hints,
   overrides a typed one the same way: the bridge boxes the arguments and reads the result as the
   typed method's (a value of another type is a TypeError there); dynamic code's own calls, found by
   name, reach the method behind it (`tests/modules/dynoverride`).

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Dynamic code holds, reads and makes a typed module's NamedTuples, whose fields are all values
 import spm
 

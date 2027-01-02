@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Enum members set again, __missing__ and __setitem__ of the collections' subclasses, defaults of
 functions of one name, and operator.abs"""
 from enum import Enum

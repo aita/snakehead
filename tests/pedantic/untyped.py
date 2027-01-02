@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # pedantic_test: --config=lints.untyped="warn"
 # pedantic_test: --config=lints.untyped="off"
 # The names of dynamic code that inference finds no type for: one report for a cause, at the first of its names

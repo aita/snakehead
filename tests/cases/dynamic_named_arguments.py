@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """enumerate(), pow() and round() with their arguments given by name."""
 
 

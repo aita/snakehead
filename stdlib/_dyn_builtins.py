@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The built-in functions as values in dynamic code: `f = max` is this module's max_, a function like
 any other (Dynamic.built_ins), shown as <built-in function max>. A call that names one, max(a, b), is
 the compiler's.
@@ -159,6 +159,13 @@ def sorted_(iterable, /, *, key=None, reverse=False):
 
 def sum_(iterable, /, start=0):
     return sum(iterable, start)
+
+
+def missing_(name, imported):
+    """A name that CPython's builtins do not have (compiler/ocaml/src/syntax/std_names.ml)."""
+    if imported:
+        raise ImportError(f"cannot import name {name!r} from 'builtins' (unknown location)")
+    raise AttributeError(f"module 'builtins' has no attribute {name!r}")
 
 
 def delegate_(it):

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """An attribute and a method that only classes below a value's class have, read, stored and called on objects of each, and of the class itself."""
 
 

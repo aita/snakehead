@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A loop whose copy for ints within a bound stops before its end: what is left goes on from the names as they are, those that
 # nothing reads after the loop too. And names of the program's that are also what the compiler calls its temporaries
 def rounds(b, n, k, t):

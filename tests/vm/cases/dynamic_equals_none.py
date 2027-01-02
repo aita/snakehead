@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """== and != of an object and None in untyped code call the object's own __eq__ and __ne__, on
 either side of the operator."""
 from typing import Any

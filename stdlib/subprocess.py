@@ -131,12 +131,12 @@ class TimeoutExpired(SubprocessError):
         super().__init__(_argument(cmd), timeout)
         self.cmd = cmd
         self.timeout = _float(timeout)
-        self._seconds: int | float = timeout   # (as it was given: what the text shows)
+        self._given_timeout: int | float = timeout   # (as it was given: what the text shows, and `timeout` for dynamic code)
         self.output = output
         self.stderr = stderr
 
     def __str__(self) -> str:
-        return f"Command '{_shown(self.cmd)}' timed out after {self._seconds} seconds"
+        return f"Command '{_shown(self.cmd)}' timed out after {self._given_timeout} seconds"
 
     @property
     def stdout(self) -> _Output:

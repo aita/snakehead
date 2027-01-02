@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A typed module's functions, methods, properties and generators from dynamic code, called by name
 # and as values: *args, lists of lists and of tuples, tuples of any length, optional ones
 import sigs

@@ -5,9 +5,16 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// math for dynamic code: prod, of numbers of any types (compiler/ocaml/src/syntax/twins.ml).
+// math for dynamic code: prod and sumprod, of numbers of any types
+//         (compiler/ocaml/src/syntax/twins.ml).
+//
+// sumprod is CPython 3.14's Modules/mathmodule.c in Python. Copyright (c) 2001 Python Software
+//         Foundation; All Rights Reserved. Used under the PSF
+// License Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this
+//         repository).
 module;
 
+#include <tuple>
 #include "snakehead/check.hpp"
 
 export module _dyn_math;
@@ -23,7 +30,24 @@ using py::Any, py::Int;
 
 export namespace snk::_dyn_math {
 
-// L6: def prod(iterable, /, *, start=1):
+inline Any _end{};
+inline Any _numbers{};
+
+// L13: def prod(iterable, /, *, start=1):
 Any prod(Any iterable, Any start = py::box(Int(1)));
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, _end);
+    py::trace(tracer, _numbers);
+}
+
+// ../../stdlib/_dyn_math.py's top, which the initialisation runs.
+void snk_h_top();
+
+// The module's initialisation (../../stdlib/_dyn_math.py's top): it runs once, at the first import
+//         of the module (again after one that raised).
+void snk_h_init();
 
 }  // namespace snk::_dyn_math

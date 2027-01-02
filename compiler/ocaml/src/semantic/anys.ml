@@ -96,6 +96,7 @@ let ordinary_of file = match Hashtbl.find_opt ordinary file with Some ls -> Hash
 (* What stopped the checker in the last run, in order: the file, the place, the text *)
 (* ... and the name to blame, where the checker knows it: a parameter by its file and place, a field *)
 type blamed = Param_at of string * A.loc | Attr of string
+            | Result_at of string * A.loc | Name_at of string * string  (* of a module by its file: what typed code gets of it (Border) *)
 let suspect : blamed option ref = ref None
 (* (of a copy of a function for a constant, which the next load is without: Const_params, sets it) *)
 let of_copy : (string -> A.loc -> string -> bool) ref = ref (fun _ _ _ -> false)
@@ -754,11 +755,15 @@ let std_error ?(every = false) path (m : A.module_) (l : A.loc) msg =
    what the statement reads; the results and parameters of the functions it names; every name of the
    function; the module's. An error deeper in the statement is about an operand: those come first. False
    where the place is of no module of the second kind. *)
+let paths_of file = Hashtbl.fold (fun path (d, _) l -> if d = file then path :: l else l) trees []
+
 let rec widen (file, (l : A.loc), (msg : string), blamed) =
   cause := Stopped (file, A.written l, msg);
   let of_blamed = match blamed with
     | None -> []
     | Some (Attr f) -> [ Field f ]
+    | Some (Result_at (file, l)) -> List.map (fun path -> Result (path, at l)) (paths_of file)
+    | Some (Name_at (file, n)) -> List.map (fun path -> Global (path, n)) (paths_of file)
     | Some (Param_at (file, l)) ->
       List.filter_map (fun fn -> match Hashtbl.find_opt trees fn.path with
           | Some (d, _) when d = file ->

@@ -1,5 +1,5 @@
 # error: 10:5: a NamedTuple's own __getitem__ is not supported yet: its length, items and truth are the tuple's it is
-# snakehead: dynamic
+# snakehead: mode=python
 from typing import NamedTuple
 
 

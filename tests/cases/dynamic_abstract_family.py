@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A method that its base declares with @abstractmethod, called on values of no known type: the class below has
 the one that runs, a class in between may leave it to the one above, and an abstract method with a body is still
 reached through super()."""

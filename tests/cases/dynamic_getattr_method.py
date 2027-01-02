@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # __getattr__: asked for what an object does not have, by reads, calls, getattr() and hasattr().
 class Proxy:
     def __init__(self, target): self._t = target

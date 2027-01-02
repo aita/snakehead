@@ -69,6 +69,18 @@ struct Q : Object {
     // L28: def __len__(self):
     SNK_SMALL Int snk_u_ZuZulen_Zu();
 
+    // L14: class Q:
+    bool snk_u_ZuZult_Zu(Any other);
+
+    // L14: class Q:
+    bool snk_u_ZuZule_Zu(Any other);
+
+    // L14: class Q:
+    bool snk_u_ZuZugt_Zu(Any other);
+
+    // L14: class Q:
+    bool snk_u_ZuZuge_Zu(Any other);
+
     void trace_fields(py::Tracer& t) const;
 };
 

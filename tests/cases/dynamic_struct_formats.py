@@ -1,7 +1,7 @@
 """struct with formats known when compiling, and with counts alone computed, in dynamic code: what unpack()
 gives has the types that the format says."""
 
-# snakehead: dynamic
+# snakehead: mode=python
 import struct
 
 HEAD = struct.Struct("<4sHH")

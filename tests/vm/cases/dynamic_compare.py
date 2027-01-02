@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # ints against floats, compared exactly: small ints, ints beyond the 48 bits an Any keeps in its
 # word, big ones, negative ones, on either side; infinities and a nan
 

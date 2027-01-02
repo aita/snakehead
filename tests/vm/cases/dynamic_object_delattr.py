@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # object.__delattr__(o, "x") and o.__delattr__("x") take away what __init__ set, as del o.x does
 class Told:
     def __init__(self):

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Classes of dynamic code through the C++ path (docs/design/microcontroller.md 9.8, stage 3):
 # fields, methods and class attributes by name, attributes set after __init__, bound methods,
 # keyword arguments and defaults, the operators' dunder methods, and CPython's errors.

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """The text of an object whose class has no __repr__, without hints: its class and its address, in a dataclass and in a list too."""
 from dataclasses import dataclass
 class V:

@@ -8,8 +8,6 @@
 // Fields of a class with hints that dynamic code reads: unions of classes, tuples of objects.
 module;
 
-#include <string>
-#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -21,31 +19,7 @@ import snakehead;
 namespace snk::dynamic_union_fields {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::str, py::tuple_of;
-
-template <class... Ts>
-std::string union_text_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return str_text(x);
-    }, v);
-}
-
-template <class... Ts>
-std::string union_repr_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return repr_text(x);
-    }, v);
-}
+using py::Any, py::Object, py::Optional, py::tuple_of;
 
 }  // namespace snk::dynamic_union_fields
 
@@ -56,24 +30,15 @@ export namespace snk::dynamic_union_fields {
 struct Num : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int value{};
+    Any value{};
     Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int value);
-    inline void init_fresh_(Int value)
+    void init_(Any value);
+    inline void init_fresh_(Any value)
     {
-        this->value = py::stored_fresh<Int>(this, value);
+        this->value = py::stored_fresh<Any>(this, value);
     }
-
-    // (the __repr__ @dataclass generates)
-    str repr_() const;
-
-    // (object.__str__: its __repr__)
-    str str_();
-
-    // (the __eq__ @dataclass generates)
-    bool eq_(const Num* snk_h_other) const;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -83,38 +48,26 @@ struct Num : Object {
 struct Neg : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    std::variant<Neg*, Num*, std::monostate> of{};
-    tuple_of<std::variant<Neg*, Num*>> more{};
-    std::pair<Num*, Int> pair{};
-    tuple_of<Int> plain{};
+    Any of{};
+    Any more{};
+    Any pair{};
+    Any plain{};
     Optional<tuple_of<Num*>> maybe{};
-    std::variant<Num*, Int, str, std::monostate> mixed{};
+    Any mixed{};
     Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<Neg*, Num*, std::monostate> of, tuple_of<std::variant<Neg*, Num*>> more,
-            std::pair<Num*, Int> pair, tuple_of<Int> plain, Optional<tuple_of<Num*>> maybe,
-            std::variant<Num*, Int, str, std::monostate> mixed);
-    inline void init_fresh_(std::variant<Neg*, Num*, std::monostate> of,
-            tuple_of<std::variant<Neg*, Num*>> more, std::pair<Num*, Int> pair, tuple_of<Int> plain,
-            Optional<tuple_of<Num*>> maybe, std::variant<Num*, Int, str, std::monostate> mixed)
+    void init_(Any of, Any more, Any pair, Any plain, Optional<tuple_of<Num*>> maybe, Any mixed);
+    inline void init_fresh_(Any of, Any more, Any pair, Any plain, Optional<tuple_of<Num*>> maybe,
+            Any mixed)
     {
-        this->of = py::stored_fresh<std::variant<Neg*, Num*, std::monostate>>(this, of);
-        this->more = py::stored_fresh<tuple_of<std::variant<Neg*, Num*>>>(this, more);
-        this->pair = py::stored_fresh<std::pair<Num*, Int>>(this, pair);
-        this->plain = py::stored_fresh<tuple_of<Int>>(this, plain);
+        this->of = py::stored_fresh<Any>(this, of);
+        this->more = py::stored_fresh<Any>(this, more);
+        this->pair = py::stored_fresh<Any>(this, pair);
+        this->plain = py::stored_fresh<Any>(this, plain);
         this->maybe = py::stored_fresh<Optional<tuple_of<Num*>>>(this, maybe);
-        this->mixed = py::stored_fresh<std::variant<Num*, Int, str, std::monostate>>(this, mixed);
+        this->mixed = py::stored_fresh<Any>(this, mixed);
     }
-
-    // (the __repr__ @dataclass generates)
-    str repr_() const;
-
-    // (object.__str__: its __repr__)
-    str str_();
-
-    // (the __eq__ @dataclass generates)
-    bool eq_(const Neg* snk_h_other) const;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -124,7 +77,7 @@ inline Neg* g{};
 inline Neg* a{};
 
 // L23: def look(x):
-void look(Neg* x);
+void look(Any x);
 
 // L39: def put(x, v):
 SNK_SMALL void put(Any x, Any v);

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # pickle of values nested deeper than the recursion limit of 1000, and the errors of dumps() and loads()
 import pickle
 

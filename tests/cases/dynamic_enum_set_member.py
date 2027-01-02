@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Storing over a member of an Enum by its name: the AttributeError, and the member stays."""
 
 from enum import Enum

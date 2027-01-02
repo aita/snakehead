@@ -2275,11 +2275,11 @@ file subprocess.impl.cpp ../../stdlib/subprocess.py
 1698 131 super().__init__(_argument(cmd), timeout)
 1701 132 self.cmd = cmd
 1703 133 self.timeout = _float(timeout)
-1705 134 self._seconds: int | float = timeout   # (as it was given: what the text shows)
+1705 134 self._given_timeout: int | float = timeout   # (as it was given: what the text shows, and `timeout` for dynamic code)
 1706 135 self.output = output
 1707 136 self.stderr = stderr
 1711 138 def __str__(self) -> str:
-1717 139 return f"Command '{_shown(self.cmd)}' timed out after {self._seconds} seconds"
+1717 139 return f"Command '{_shown(self.cmd)}' timed out after {self._given_timeout} seconds"
 1723 142 def stdout(self) -> _Output:
 1725 143 return self.output
 1733 287 def __init__(self) -> None:

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # contextlib.redirect_stdout and redirect_stderr: to a StringIO, to a file, to the other output, one in another.
 import io, contextlib, sys
 buf = io.StringIO()

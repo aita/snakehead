@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # CPython's TypeErrors of functions and methods called as values with wrong arguments: positional-only ones
 # by keyword, a name near a parameter's, too many with keyword-only ones given
 def f0():

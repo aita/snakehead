@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The untyped classes of tests/pickle_test.py's random graphs (tangles.py)"""
 
 

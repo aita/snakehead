@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Dataclasses, local and nested classes as several bases; a hint that names one."""
 from dataclasses import dataclass
 

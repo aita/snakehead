@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # ... and by its own name.
 from dyntextnames_lib import id
 

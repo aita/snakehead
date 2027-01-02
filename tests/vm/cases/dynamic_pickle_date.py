@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # pickle of datetime.date, as its __reduce__() has it in CPython
 import datetime
 import pickle

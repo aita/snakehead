@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # sys.stdout and sys.stderr assigned: an io.StringIO, one another, and back.
 import sys, io
 old = sys.stdout

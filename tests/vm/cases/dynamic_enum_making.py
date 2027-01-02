@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # How the members of an Enum of dynamic code are made: __new__, __init__, _generate_next_value_, _missing_, nonmember(), a value that is no literal (stdlib/_enum.py)
 from enum import Enum, IntEnum, auto
 from collections import namedtuple

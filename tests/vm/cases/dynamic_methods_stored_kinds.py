@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The same of properties, static and class methods, generators and spread arguments; and a field with a method's name."""
 
 

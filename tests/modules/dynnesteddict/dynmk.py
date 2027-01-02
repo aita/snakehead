@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 from typing import Any
 
 

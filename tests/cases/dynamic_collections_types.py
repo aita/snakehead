@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What Counter, defaultdict, OrderedDict and deque give back has the types that were put in (docs/design/flow-types.md)."""
 import collections
 from collections import OrderedDict, defaultdict, deque

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Parameters with defaults in dynamic code: an argument left out takes the default, and None, 0, False and an
 empty tuple given are themselves; through a class, a method, a function and a function taken as a value."""
 class Vec:

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Functions and classes defined more than once: the name is what was defined last when it is read."""
 
 

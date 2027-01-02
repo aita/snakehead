@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # None that setattr() of a computed name, or a method of an object of no known class, gives where a hint of dynamic code says another type.
 from typing import Callable
 

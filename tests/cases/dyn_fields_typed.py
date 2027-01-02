@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # An error in one class (loop and ok, which a base only raises in) leaves the fields of the others typed: the golden files
 # have `double x` and `list<Body*> bodies`
 class Body:

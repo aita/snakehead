@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 class A:
     def run(self) -> str:
         return "A.run"

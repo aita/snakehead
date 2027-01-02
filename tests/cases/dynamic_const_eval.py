@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """eval() and exec() whose text is written in the program (Syntax.Const_eval): the expression or the statements stand in their place."""
 
 

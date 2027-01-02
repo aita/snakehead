@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # type(x) is T, T a variable that holds a type or a class of the program: the types compared, not
 # their names.
 class P:

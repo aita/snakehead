@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """__init_subclass__ of a class above one of several bases runs for the program's classes alone."""
 class R:
     subs = []

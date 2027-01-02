@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 class S(set): pass
 class F(frozenset): pass
 s=S([1,2]); f=F([1,2])

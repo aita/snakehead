@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 import math
 class F(float): pass
 class Celsius(float):

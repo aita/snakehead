@@ -20,7 +20,7 @@ VALUES = {"int": ["1", "7"], "str": ["'s'", "'tt'"], "float": ["1.5", "3.0"], "t
           "inner": ["{1: 2}", "{3: 4}"], "list": ["[1, 2]", "[3]"]}
 OTHER = ["None", "7", "'a'", "2.0", "True", "(1, 'a')", "b'x'", "1"]
 
-HEAD = """# snakehead: dynamic
+HEAD = """# snakehead: mode=python
 class Cell:
     def __init__(self, n):
         self.n = n

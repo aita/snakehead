@@ -110,6 +110,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Microcontrollers: FreeRTOS, mini collector, register VM, tethered REPL | built in part | [docs/design/microcontroller.md](docs/design/microcontroller.md) |
 | Game consoles without an operating system: Game Boy Advance, PlayStation | experiment | [docs/design/consoles.md](docs/design/consoles.md) |
 | Language features CPython has and Snakehead lacks, by what they stop in CPython's own tests | a list | [docs/design/language-gaps.md](docs/design/language-gaps.md) |
+| Compatibility with CPython: where the work stands, the language modes, what to do first | stopped at a good place | [docs/design/language-compat-state.md](docs/design/language-compat-state.md) |
 | Several base classes (0.5) | built in part | [docs/design/multiple-inheritance.md](docs/design/multiple-inheritance.md) |
 | mypy compiled with Snakehead: what is missing, what speed to expect | a study | [docs/design/mypy-study.md](docs/design/mypy-study.md) |
 | A baseline JIT for the register VM (on by default on x86-64 Linux, arm64 Linux and arm64 macOS) | built | [docs/design/jit.md](docs/design/jit.md) |

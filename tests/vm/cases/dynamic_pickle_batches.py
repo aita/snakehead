@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # pickle of containers of about a thousand items, which are written in batches, and of what fills the frames of protocol 4
 import binascii
 import pickle

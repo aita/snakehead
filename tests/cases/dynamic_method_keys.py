@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Methods of built-in values, of objects and of classes compared, and as keys: by whose they are and their names."""
 
 

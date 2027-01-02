@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What stands in a class's body: `...`, a first parameter of any name, staticmethod() and classmethod() called, a function that the body calls, s = super() (Syntax.Class_forms)
 class E1(Exception): ...
 class A:

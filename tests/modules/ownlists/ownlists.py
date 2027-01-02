@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A change of a list that a typed object holds, however dynamic code came to it, is one of the object's."""
 
 import copy

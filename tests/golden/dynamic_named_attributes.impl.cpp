@@ -80,9 +80,9 @@ void P::none()
 }
 
 // (the __init__ @dataclass generates)
-void F::init_(Int x)
+void F::init_(Any x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::stored<Any>(this, x);
 }
 
 // L34: def __init__(self, x):
@@ -349,7 +349,7 @@ void snk_h_top()
             // L66: for o in (P(1), F(2), S(3), P("t")):
             //          print(look(o))
             Any tmp_1 = py::box(py::init(py::make<P>(), py::box(Int(1))));  SNK_KEEP(tmp_1);
-            Any tmp_2 = py::box(py::init_fresh(py::make<F>(), 2));  SNK_KEEP(tmp_2);
+            Any tmp_2 = py::box(py::init_fresh(py::make<F>(), py::box(Int(2))));  SNK_KEEP(tmp_2);
             S* s_1 = py::init(py::make<S>(), 3);  SNK_KEEP(s_1); SNK_CHECK(66);
             {
                 auto&& held = list<Any>{tmp_1, tmp_2, py::box(s_1),
@@ -628,9 +628,7 @@ static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1
 static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 // the names of class F for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_F_fields_[] = {
-    {"x", [](Object* o) -> Any { return py::box(static_cast<F*>(o)->x); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<F*>(o)->x = py::stored<Int>(o, x); }, true},
+    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<F*>(o)->x; }),
 };
 static const py::dyn::Param snk_dyn_F_init_[] = {{"x", 0, false}};
 static const py::dyn::DataField snk_dyn_F_data_[] = {
@@ -638,9 +636,8 @@ static const py::dyn::DataField snk_dyn_F_data_[] = {
 };
 static const py::dyn::ClassTable snk_dyn_F_{&F::descriptor, snk_dyn_F_fields_, 1, nullptr, 0,
         nullptr, 0, nullptr, snk_dyn_F_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<F>(), a0_))); },
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<F>(), a[0]))); },
         "F.__init__", 167, snk_dyn_F_data_, 1, &py::dyn::clone_object<F>};
 static const bool snk_dyn_F_registered_ = py::dyn::register_class(&snk_dyn_F_);
 // the names of class S for dynamic code (snakehead::dyn::ClassTable)

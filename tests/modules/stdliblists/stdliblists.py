@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Lists of dynamic code given to the standard library's functions: they stay the caller's, to change afterwards."""
 
 import bisect

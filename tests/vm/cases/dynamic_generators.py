@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A for over an Any is lazy: a generator gives one value per step, so an endless one can be
 # left with break, and a list being appended to is read up to its current end each step.
 def naturals():

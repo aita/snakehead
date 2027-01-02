@@ -79,7 +79,7 @@ class Untyped(ast.NodeTransformer):
 
 
 def dynamic(text: str) -> str:
-    return "# snakehead: dynamic\n" + ast.unparse(ast.fix_missing_locations(Untyped().visit(ast.parse(text)))) + "\n"
+    return "# snakehead: mode=python\n" + ast.unparse(ast.fix_missing_locations(Untyped().visit(ast.parse(text)))) + "\n"
 
 
 def program(name: str, act: str) -> str:

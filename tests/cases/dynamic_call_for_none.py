@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What gives a value nobody asked for, called where a typed function wants one that gives None: a lambda's body
 import threading
 

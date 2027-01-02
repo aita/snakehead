@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """The built-in BaseExceptionGroup and ExceptionGroup, and what a try with except* asks: a module that has one of them imports it from
 here (compiler/ocaml/src/syntax/except_star.ml). Dynamic code, as an exception's class and a condition are any value; a typed module
 uses the same classes.

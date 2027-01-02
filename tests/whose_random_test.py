@@ -28,7 +28,7 @@ KINDS = {
 }
 OTHER = ["None", "'other'", "1.25", "[1]", "(1, 2)", "True", "10 ** 20"]
 
-HEAD = """# snakehead: dynamic
+HEAD = """# snakehead: mode=python
 class Holder:
     def __init__(self, link, data, fn):
         self.next_one = link

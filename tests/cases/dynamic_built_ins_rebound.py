@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A built-in's name that the module's top gives another value: until then a function that reads it finds the built-in.
 import sys
 sys.setrecursionlimit(5000)

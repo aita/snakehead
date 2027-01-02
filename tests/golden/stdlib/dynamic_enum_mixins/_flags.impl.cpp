@@ -221,9 +221,9 @@ Any Flag::_add_flag_(Any members, Any flags, Any member)
     Any single = py::dyn::unbound();
     Any found = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), members, flags, member, (Any) value, (Any) single, found,
-                    (Any) aug_item91_12, (Int) tmp_1, (Any) aug_item94_16, (Any) snk_u, (Any) tmp_5,
-                    (Any) tmp_7, (Any) tmp_8, (Int) value_1, (Int) len_of_comp, (Any) m,
-                    (py::dyn::Loop) loop_1, (Any) tmp_13);
+                    (Any) aug_item91_12, (Int) tmp_1, (Int) tmp_2, (Any) aug_item94_16, (Any) snk_u,
+                    (Any) tmp_6, (Any) tmp_8, (Any) tmp_9, (Int) value_2, (Int) len_of_comp,
+                    (Any) m, (py::dyn::Loop) loop_1, (Any) tmp_14);
     value = py::dyn::getattr(site_value_1, member);  SNK_KEEP(value); SNK_CHECK(88);
     single = py::box(false);  SNK_KEEP(single);
     if (py::dyn::is_int(value)) {
@@ -239,15 +239,22 @@ Any Flag::_add_flag_(Any members, Any flags, Any member)
         Int tmp_1 = py::dyn::to_int(value);  SNK_KEEP(tmp_1); SNK_CHECK(92);
         bool and_1 = tmp_1 > 0;
         if (and_1) {
-            Int tmp_2 = py::dyn::to_int(value);  SNK_CHECK(92);
-            Int tmp_3 = py::dyn::to_int(value);  SNK_CHECK(92);
-            and_1 = py::own::and_<2>(tmp_2, tmp_3 - 1) == 0;
+            Int tmp_2 = py::dyn::to_int(value);  SNK_KEEP(tmp_2); SNK_CHECK(92);
+            Int value_1;
+            if (py::any_is_bool(value)) {
+                bool tmp_3 = py::unbox_bool(value, nullptr);  SNK_CHECK(92);
+                value_1 = Int(tmp_3);
+            } else {
+                Int tmp_4 = py::dyn::to_int(value);  SNK_CHECK(92);
+                value_1 = tmp_4;
+            }
+            and_1 = py::own::and_<2>(tmp_2, value_1 - 1) == 0;
         }
         single = py::box(and_1);  SNK_KEEP(single);
         // L93: if single:
         //          flags.singles |= value
-        bool tmp_4 = py::dyn::truth(single);  SNK_CHECK(93);
-        if (tmp_4) {
+        bool tmp_5 = py::dyn::truth(single);  SNK_CHECK(93);
+        if (tmp_5) {
             Any aug_item94_16 = py::dyn::is_exactly<Flags>(flags)
                     ? py::dyn::as_a<Flags>(flags)->singles
                     : py::dyn::getattr(site_singles_1, flags);
@@ -264,62 +271,62 @@ Any Flag::_add_flag_(Any members, Any flags, Any member)
     }
     // L95: flags.bits = 2 ** flags.mask.bit_length() - 1
     Any snk_u = py::box(Int(2));  SNK_KEEP(snk_u);
-    Any tmp_5 = py::dyn::is_exactly<Flags>(flags) ? py::dyn::as_a<Flags>(flags)->mask
-            : py::dyn::getattr(site_mask_3, flags);  SNK_KEEP(tmp_5); SNK_CHECK(95);
-    Any tmp_6 = py::dyn::is_a_plainly<::snk::_enum::IntEnum>(tmp_5)
-            ? py::dyn::as_a<::snk::_enum::IntEnum>(tmp_5)->bit_length()
-            : py::dyn::is_a_plainly<IntFlag>(tmp_5) ? py::dyn::as_a<IntFlag>(tmp_5)->bit_length()
-            : py::dyn::callmethod(site_bit_length_1, tmp_5, {});  SNK_DROP(tmp_5); SNK_CHECK(95);
-    Any tmp_7 = py::dyn::power(snk_u, tmp_6);  SNK_KEEP(tmp_7); SNK_DROP(snk_u); SNK_CHECK(95);
-    Any tmp_8 = py::dyn::sub(tmp_7, py::box(Int(1)));
-            SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK(95);
+    Any tmp_6 = py::dyn::is_exactly<Flags>(flags) ? py::dyn::as_a<Flags>(flags)->mask
+            : py::dyn::getattr(site_mask_3, flags);  SNK_KEEP(tmp_6); SNK_CHECK(95);
+    Any tmp_7 = py::dyn::is_a_plainly<::snk::_enum::IntEnum>(tmp_6)
+            ? py::dyn::as_a<::snk::_enum::IntEnum>(tmp_6)->bit_length()
+            : py::dyn::is_a_plainly<IntFlag>(tmp_6) ? py::dyn::as_a<IntFlag>(tmp_6)->bit_length()
+            : py::dyn::callmethod(site_bit_length_1, tmp_6, {});  SNK_DROP(tmp_6); SNK_CHECK(95);
+    Any tmp_8 = py::dyn::power(snk_u, tmp_7);  SNK_KEEP(tmp_8); SNK_DROP(snk_u); SNK_CHECK(95);
+    Any tmp_9 = py::dyn::sub(tmp_8, py::box(Int(1)));
+            SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK(95);
     static_cast<void>(py::dyn::is_exactly<Flags>(flags)
             ? static_cast<void>(py::dyn::as_a<Flags>(flags)->bits =
-            py::stored<Any>(py::dyn::as_a<Flags>(flags), tmp_8))
-            : py::dyn::setattr(site_bits_1, flags, tmp_8));  SNK_DROP(tmp_8); SNK_CHECK(95);
+            py::stored<Any>(py::dyn::as_a<Flags>(flags), tmp_9))
+            : py::dyn::setattr(site_bits_1, flags, tmp_9));  SNK_DROP(tmp_9); SNK_CHECK(95);
     // L96: found = flags.by_value.get(value)
-    Any tmp_9 = py::dyn::is_exactly<Flags>(flags) ? py::dyn::as_a<Flags>(flags)->by_value
+    Any tmp_10 = py::dyn::is_exactly<Flags>(flags) ? py::dyn::as_a<Flags>(flags)->by_value
             : py::dyn::getattr(site_by_value_1, flags);  SNK_CHECK(96);
-    found = py::dyn::callmethod(site_get_1, tmp_9, {value});  SNK_KEEP(found); SNK_CHECK(96);
+    found = py::dyn::callmethod(site_get_1, tmp_10, {value});  SNK_KEEP(found); SNK_CHECK(96);
     if (found.is_none()) {
         found = member;  SNK_KEEP(found);
         // L99: flags.by_value[value] = member
-        Any tmp_10 = py::dyn::is_exactly<Flags>(flags) ? py::dyn::as_a<Flags>(flags)->by_value
+        Any tmp_11 = py::dyn::is_exactly<Flags>(flags) ? py::dyn::as_a<Flags>(flags)->by_value
                 : py::dyn::getattr(site_by_value_2, flags);  SNK_CHECK(99);
-        py::dyn::setitem(tmp_10, value, member);  SNK_CHECK(99);
+        py::dyn::setitem(tmp_11, value, member);  SNK_CHECK(99);
         // L100: member._sort_order_ = (
         //           len([m for m in members.values() if m._sort_order_ >= 0])
         //           if single
         //           else -1
         //       )
-        bool tmp_11 = py::dyn::truth(single);  SNK_CHECK(102);
-        Int value_1;  SNK_KEEP(value_1);
+        bool tmp_12 = py::dyn::truth(single);  SNK_CHECK(102);
+        Int value_2;  SNK_KEEP(value_2);
         if (
-                tmp_11) {
+                tmp_12) {
             Int len_of_comp = 0;  SNK_KEEP(len_of_comp);
             Any m;  SNK_KEEP(m);
-            Any tmp_12 = py::dyn::callmethod(site_values_1, members, {});  SNK_CHECK(101);
-            py::dyn::Loop loop_1 = py::dyn::loop(tmp_12);  SNK_KEEP(loop_1); SNK_CHECK(101);
+            Any tmp_13 = py::dyn::callmethod(site_values_1, members, {});  SNK_CHECK(101);
+            py::dyn::Loop loop_1 = py::dyn::loop(tmp_13);  SNK_KEEP(loop_1); SNK_CHECK(101);
             while (loop_1.next(m)) {  SNK_KEEP(m);
-                Any tmp_13 = py::dyn::getattr(site_sort_order_1, m);
-                        SNK_KEEP(tmp_13); SNK_CHECK(101);
-                bool tmp_14 = py::dyn::ge(tmp_13, py::box(Int(0)));
-                        SNK_DROP(tmp_13); SNK_CHECK(101);
-                if (tmp_14) {
+                Any tmp_14 = py::dyn::getattr(site_sort_order_1, m);
+                        SNK_KEEP(tmp_14); SNK_CHECK(101);
+                bool tmp_15 = py::dyn::ge(tmp_14, py::box(Int(0)));
+                        SNK_DROP(tmp_14); SNK_CHECK(101);
+                if (tmp_15) {
                     len_of_comp += 1;  SNK_KEEP(len_of_comp);
                 }
             }
                     SNK_DROP(loop_1, m); SNK_CHECK(101);
-            value_1 = len_of_comp;  SNK_KEEP(value_1);
+            value_2 = len_of_comp;  SNK_KEEP(value_2);
         } else {
-            value_1 = Int(-1);  SNK_KEEP(value_1);
+            value_2 = Int(-1);  SNK_KEEP(value_2);
         }
-        py::dyn::setattr(site_sort_order_2, member, py::box(value_1));  SNK_CHECK(100);
+        py::dyn::setattr(site_sort_order_2, member, py::box(value_2));  SNK_CHECK(100);
     }
             SNK_DROP(flags, single, value);
     // L105: members[member._name_] = found
-    Any tmp_15 = py::dyn::getattr(site_name_1, member);  SNK_DROP(member); SNK_CHECK(105);
-    py::dyn::setitem(members, tmp_15, found);  SNK_CHECK(105);
+    Any tmp_16 = py::dyn::getattr(site_name_1, member);  SNK_DROP(member); SNK_CHECK(105);
+    py::dyn::setitem(members, tmp_16, found);  SNK_CHECK(105);
     return found;
 }
 

@@ -1,5 +1,5 @@
 # error: 10:9: <enum 'B'> cannot extend <enum 'A'>
-# snakehead: dynamic
+# snakehead: mode=python
 from enum import Enum
 
 

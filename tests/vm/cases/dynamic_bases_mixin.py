@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A class of dynamic code with several bases: methods of each, isinstance() and match on each."""
 class Named:
     label = "named"

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """isinstance() with a union that has one of several bases in it."""
 class A:
     n = 1

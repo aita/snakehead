@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # contextlib.ExitStack
 from contextlib import ExitStack, closing, suppress
 class CM:

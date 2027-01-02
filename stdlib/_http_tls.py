@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """HTTPSConnection of http.client, and the servers of http.server over TLS: apart from those modules, so that only a program that names one of them
 is linked with OpenSSL (Syntax.Network_names). Not a module of CPython's.
 

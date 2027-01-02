@@ -1,6 +1,9 @@
 Base.__init__: noraise; may allocate: line 9 allocates a list
 Base._put: noraise; may allocate: line 12 appends to a list, which can allocate
 Base.put: noraise; may allocate: line 15 calls Base._put, which appends to a list, which can allocate (line 12)
+Base$901.__init__: noraise; may allocate: line 9 allocates a list
+Base$901._put: noraise; may allocate: line 12 appends to a list, which can allocate
+Base$901.put: noraise; may allocate: line 15 calls Base$901._put, which appends to a list, which can allocate (line 12)
 Numbers._put: noraise; may allocate: line 24 makes an int that has no range (`item` is a parameter of plain int), which may be a big int, which allocates
 Texts._put: noraise; may allocate: line 29 allocates a str
 Pairs.shown: noraise; noalloc

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 import os
 # locals(), globals()[...] = v, and a variable that only functions bind
 def f(a, b=2):

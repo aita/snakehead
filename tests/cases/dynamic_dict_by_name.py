@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """getattr(o, "__dict__") gives the object's own attributes to change, as o.__dict__ does: they hold what is put there."""
 
 class V:

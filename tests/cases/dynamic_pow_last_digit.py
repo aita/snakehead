@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """x ** 2.0, x ** -1.0, 2.0 ** x and math.pow() are what the C library's pow() gives, to the last digit, and not x * x, 1.0 / x or exp2(x),
 which the C++ compiler takes them for where it knows an operand."""
 

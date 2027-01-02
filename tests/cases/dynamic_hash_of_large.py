@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # An object's __hash__ is taken as it is in 64 bits, reduced above them.
 class U:
     def __init__(self, a, b):

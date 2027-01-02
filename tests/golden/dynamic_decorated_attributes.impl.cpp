@@ -657,8 +657,8 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"reg", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_7); SNK_CHECK_GC(37);
-    Any wraps_1 = ::snk::_dyn_functools::wraps(tmp_7, Any(), Any());
-            SNK_KEEP(wraps_1); SNK_CHECK_GC(37);
+    Any wraps_1 = ::snk::_dyn_functools::wraps(tmp_7, py::dyn::omitted_value(),
+            py::dyn::omitted_value());  SNK_KEEP(wraps_1); SNK_CHECK_GC(37);
     Any _snk_function_dynamic_decorated_attributes_K_snk_as_w_1 =
             dynamic_decorated_attributes::_snk_function_dynamic_decorated_attributes_K_snk_as_w();
             SNK_KEEP(_snk_function_dynamic_decorated_attributes_K_snk_as_w_1); SNK_CHECK(37);

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # print(*xs, file=sys.stderr) and file=sys.stdout.
 import sys
 def f(*a, **k): print(*a, file=sys.stderr, **k)

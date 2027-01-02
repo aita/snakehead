@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """operator for dynamic code: the operators as functions of any values, itemgetter, attrgetter and
 methodcaller (compiler/ocaml/src/syntax/twins.ml).
 

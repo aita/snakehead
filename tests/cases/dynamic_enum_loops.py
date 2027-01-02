@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Loops over an Enum of dynamic code: statements, comprehensions, generators, inside its own method."""
 
 from enum import Enum

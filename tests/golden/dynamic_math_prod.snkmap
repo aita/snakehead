@@ -115,19 +115,25 @@ file math.impl.cpp ../../stdlib/math.py
 374 46 inf: Final = float("inf")
 file _dyn_math.cppm ../../stdlib/_dyn_math.py
 file _dyn_math.impl.cpp ../../stdlib/_dyn_math.py
-23 6 def prod(iterable, /, *, start=1):
-27 7 """Calculate the product of all the elements in the input iterable.
-31 14 for x in iterable:
-34 15 start = start * x
-36 14 for x in iterable:
-37 16 return start
+31 13 def prod(iterable, /, *, start=1):
+35 14 """Calculate the product of all the elements in the input iterable.
+39 21 for x in iterable:
+42 22 start = start * x
+44 21 for x in iterable:
+45 23 return start
+49 9 import math
+54 0 
+59 32 _end = object()
+63 94 _numbers = (float, int, bool)
+74 9 import math
 file dynamic_math_prod.cppm dynamic_math_prod.py
 file dynamic_math_prod.impl.cpp dynamic_math_prod.py
 28 4 def p(xs): return math.prod(xs)
 f 29 36 4 p
 39 0 
-47 5 print(p([1, 2.5]), p([]), p([2, 3]), math.prod([1, 2, 3]), math.prod([2.0], start=3), math.perm(5, 2), math.dist([0, 0], [3, 4]), math.fsum([.1] * 10))
-55 598 
-56 5 print(p([1, 2.5]), p([]), p([2, 3]), math.prod([1, 2, 3]), math.prod([2.0], start=3), math.perm(5, 2), math.dist([0, 0], [3, 4]), math.fsum([.1] * 10))
-f 40 75 1 <module>
-79 0 
+45 3 import math
+48 5 print(p([1, 2.5]), p([]), p([2, 3]), math.prod([1, 2, 3]), math.prod([2.0], start=3), math.perm(5, 2), math.dist([0, 0], [3, 4]), math.fsum([.1] * 10))
+56 598 
+57 5 print(p([1, 2.5]), p([]), p([2, 3]), math.prod([1, 2, 3]), math.prod([2.0], start=3), math.perm(5, 2), math.dist([0, 0], [3, 4]), math.fsum([.1] * 10))
+f 40 76 1 <module>
+80 0 

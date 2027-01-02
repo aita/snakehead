@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # lists of classes: what is read of one is the class, wherever the list was made
 class A:
     def __init__(self, n): self.n = n

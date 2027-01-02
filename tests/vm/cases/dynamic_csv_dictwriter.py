@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """csv.DictWriter called from dynamic code, with values of several types in a row."""
 
 import csv

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A local that names an attribute a built-in type has not: the AttributeError comes where it is read, called or not
 text = "bc"
 

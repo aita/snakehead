@@ -20,9 +20,8 @@ import snakehead;
 namespace snk::dynamic_exit {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Exception, py::Generator, py::IndexError, py::Int,
-        py::KeyError, py::OSError, py::Object, py::RuntimeError, py::UnboundLocalError,
-        py::ValueError, py::list, py::none, py::str;
+using py::Any, py::Exception, py::Generator, py::IndexError, py::Int, py::KeyError, py::OSError,
+        py::Object, py::RuntimeError, py::UnboundLocalError, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_exit.py";
 
@@ -81,13 +80,11 @@ SNK_SMALL Int Mixed::enter_()
 }
 
 // L92: def __exit__(self, t, v: BaseException | None, tb):
-SNK_SMALL Any Mixed::exit_(const py::Descriptor* t_given, BaseException* v, py::Traceback* tb_given)
+SNK_SMALL Any Mixed::exit_(Any t, Any v, Any tb)
 {
     SNK_DEF("__exit__", 92, Any);
 
-    Any t = py::box(t_given);
-    Any tb = py::box(static_cast<const Object*>(tb_given));
-    py::print(t.is_none(), v == none, tb.is_none());
+    py::print(t.is_none(), v.is_none(), tb.is_none());
     t = py::box(Int(5));
     return t;
 }
@@ -99,14 +96,14 @@ SNK_SMALL Bools* Bools::enter_()
 }
 
 // L102: def __exit__(self, t, v, tb) -> bool:
-SNK_SMALL bool Bools::exit_(Any t, Any v, Any tb)
+SNK_SMALL Any Bools::exit_(Any t, Any v, Any tb)
 {
-    SNK_DEF("__exit__", 102, bool);
+    SNK_DEF("__exit__", 102, Any);
 
     if (!v.is_none()) {
-        return py::any_is_object<KeyError>(v);
+        return py::box(py::any_is_object<KeyError>(v));
     }
-    return false;
+    return py::box(false);
 }
 
 // L109: def __enter__(self):
@@ -727,8 +724,7 @@ static const py::dyn::Method snk_dyn_Mixed_methods_[] = {
          return py::box(static_cast<Mixed*>(o)->enter_()); }},
     {"__exit__", snk_dyn_Mixed_params1_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::detail::run_exit(static_cast<Mixed*>(o),
-        py::dyn::to_object<BaseException>(a[1], true)); }},
+         return static_cast<Mixed*>(o)->exit_(a[0], a[1], a[2]); }},
 };
 static const py::dyn::ClassTable snk_dyn_Mixed_{&Mixed::descriptor, nullptr, 0,
         snk_dyn_Mixed_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
@@ -745,7 +741,7 @@ static const py::dyn::Method snk_dyn_Bools_methods_[] = {
          return py::box(static_cast<Bools*>(o)->enter_()); }},
     {"__exit__", snk_dyn_Bools_params1_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Bools*>(o)->exit_(a[0], a[1], a[2])); }},
+         return static_cast<Bools*>(o)->exit_(a[0], a[1], a[2]); }},
 };
 static const py::dyn::ClassTable snk_dyn_Bools_{&Bools::descriptor, nullptr, 0,
         snk_dyn_Bools_methods_, 2, nullptr, 0, nullptr, nullptr, 0,

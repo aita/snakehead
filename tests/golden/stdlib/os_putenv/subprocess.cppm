@@ -602,7 +602,7 @@ struct TimeoutExpired : SubprocessError {
     static const py::Descriptor descriptor;
     std::variant<list<str>, str> cmd{};
     double timeout{};
-    std::variant<double, Int> _seconds{};
+    std::variant<double, Int> _given_timeout{};
     std::variant<bytes, str, std::monostate> output{};
     std::variant<bytes, str, std::monostate> stderr_{};
 

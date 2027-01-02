@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The variables the compiler makes beside a definition (syntax/made.ml): defaults and class attributes
 whose names join alike, a tuple as a default, NotImplemented given as an argument; the collections'
 subclasses, copied; a match over an Enum with aliases."""

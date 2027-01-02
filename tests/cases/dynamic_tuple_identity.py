@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """`is` of objects says nothing of the program's tuples, which keep their types; one of tuples does."""
 import json
 

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """a < b < c of values of any types: what a comparison raises, the order, and each operand evaluated once."""
 class V:
     def __init__(self, n): self.n = n

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Reads dynb.X through its functions and by its name, while dynb is still initialising."""
 import dynb
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Loops written twice (docs/design/dynamic-speed.md, 5): who else reads a loop's names: what swallows an exception, del, closures two levels
 # down, a target used again; a built-in's name that an enclosing function has; a loop that has to be written once
 import enum

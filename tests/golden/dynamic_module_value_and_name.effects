@@ -102,8 +102,9 @@ $init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, Ze
 sqrt: may raise ValueError, OverflowError; noalloc
 $init: may raise ValueError; noalloc
 [../../stdlib/_dyn_math.py]
+$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 32 runs a dynamic operation, which may do anything
 [dynamic_module_value_and_name.py]
-_snk_module_math: may raise ValueError, BaseException, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 10000001 makes a function value, which allocates
+_snk_module_math: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, BaseException; may allocate: line 4 calls $init, which runs a dynamic operation, which may do anything (line 32)
 _snk_module_json: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, BaseException; may allocate: line 4 calls $init, which calls $init, which calls $init, which allocates a list (line 68)
 f: noraise; noalloc
 names: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 15 calls module_of, which runs a dynamic operation, which may do anything (line 49)

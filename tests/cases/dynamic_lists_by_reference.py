@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Lists whose element type is written, held by dynamic code by reference: a change through any name
 reaches the one list."""
 

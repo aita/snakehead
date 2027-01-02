@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The docstrings of dynamic code's functions and classes held as values: g.__doc__ (compiler/ocaml/src/syntax/docs.ml). Each module
 of the program notes what it defines, by the names that a function value and a class know: their __qualname__."""
 

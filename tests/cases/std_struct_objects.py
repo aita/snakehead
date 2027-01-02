@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What pack() and the offsets take from objects of the program (__index__, __float__, __bool__), offsets past 64
 # bits, and a buffer that such a method resizes
 import struct

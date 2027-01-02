@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Every operation of an array.array whose type is known only as the program runs, on values of every kind."""
 
 import array

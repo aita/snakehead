@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # staticmethod(f) and classmethod(f) as values of a class's body, and functions that the body itself calls
 def f(x): return x + 1
 def g(cls, y): return (cls.__name__, y)

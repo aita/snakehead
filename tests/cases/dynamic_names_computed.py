@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Names made when the program runs: every function may be reached by one, and what each stores counts."""
 
 

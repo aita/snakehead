@@ -501,305 +501,273 @@ file collections.impl.cpp ../../stdlib/collections.py
 70 45 fits = -sys.maxsize - 1 <= i <= sys.maxsize
 72 46 return IndexError("deque index out of range" if fits else "cannot fit 'int' into an index-sized integer")
 file queue.cppm ../../stdlib/queue.py
-42 23 class Empty(Exception):
-51 27 class Full(Exception):
-60 31 class ShutDown(Exception):
-71 35 class Queue[T]:
-175 41 def __init__(self, maxsize: int = 0) -> None:
-179 42 self.maxsize = maxsize
-181 43 self.queue: deque[T] = deque()
-185 44 self.mutex = threading.Lock()
-186 45 self.not_empty = threading.Condition(self.mutex)
-190 46 self.not_full = threading.Condition(self.mutex)
-193 47 self.all_tasks_done = threading.Condition(self.mutex)
-197 48 self.unfinished_tasks = 0
-198 49 self.is_shutdown = False
-202 51 def _qsize(self) -> int:
-204 52 return len(self.queue)
-208 54 def _put(self, item: T) -> None:
-212 55 self.queue.append(item)
-216 57 def _get(self) -> T:
-221 58 return self.queue.popleft()
-234 60 def task_done(self) -> None:
-238 70 with self.all_tasks_done:
-243 71 unfinished = self.unfinished_tasks - 1
-244 72 if unfinished <= 0:
-245 73 if unfinished < 0:
-247 74 raise ValueError("task_done() called too many times")
-250 75 self.all_tasks_done.notify_all()
-252 76 self.unfinished_tasks = unfinished
-l 242 253
-255 70 with self.all_tasks_done:
-260 78 def join(self) -> None:
-264 80 with self.all_tasks_done:
-268 81 while self.unfinished_tasks:
-269 82 self.all_tasks_done.wait()
-l 267 271
-273 80 with self.all_tasks_done:
-278 84 def qsize(self) -> int:
-283 86 with self.mutex:
-288 87 return self._qsize()
-l 287 289
-291 86 with self.mutex:
-297 89 def empty(self) -> bool:
-302 91 with self.mutex:
-306 92 return not self._qsize()
-l 305 307
-309 91 with self.mutex:
-315 94 def full(self) -> bool:
-320 96 with self.mutex:
-325 97 return 0 < self.maxsize <= self._qsize()
-l 323 327
-329 96 with self.mutex:
-345 99 def put(self, item: T, block: bool = True, timeout: float | None = None) -> None:
-349 112 with self.not_full:
-353 113 if self.is_shutdown:
-355 114 raise ShutDown
-357 115 if self.maxsize > 0:
-358 116 if not block:
-359 117 if self._qsize() >= self.maxsize:
-361 118 raise Full
-363 119 elif timeout is None:
-364 120 while self._qsize() >= self.maxsize:
-365 121 self.not_full.wait()
-367 122 if self.is_shutdown:
-369 123 raise ShutDown
-372 124 elif timeout < 0:
-374 125 raise ValueError("'timeout' must be a non-negative number")
-377 127 endtime = time.monotonic() + timeout
-378 128 while self._qsize() >= self.maxsize:
-379 129 remaining = endtime - time.monotonic()
-380 130 if remaining <= 0.0:
-382 131 raise Full
-384 132 self.not_full.wait(remaining)
-386 133 if self.is_shutdown:
-388 134 raise ShutDown
-393 135 self._put(item)
-394 136 self.unfinished_tasks += 1
-396 137 self.not_empty.notify()
-l 352 397
-399 112 with self.not_full:
-415 139 def get(self, block: bool = True, timeout: float | None = None) -> T:
-420 153 with self.not_empty:
-425 154 if self.is_shutdown and not self._qsize():
-427 155 raise ShutDown
-429 156 if not block:
-430 157 if not self._qsize():
-432 158 raise Empty
-434 159 elif timeout is None:
-435 160 while not self._qsize():
-436 161 self.not_empty.wait()
-437 162 if self.is_shutdown and not self._qsize():
-439 163 raise ShutDown
-442 164 elif timeout < 0:
-444 165 raise ValueError("'timeout' must be a non-negative number")
-447 167 endtime = time.monotonic() + timeout
-448 168 while not self._qsize():
-449 169 remaining = endtime - time.monotonic()
-450 170 if remaining <= 0.0:
-452 171 raise Empty
-454 172 self.not_empty.wait(remaining)
-456 173 if self.is_shutdown and not self._qsize():
-458 174 raise ShutDown
-462 175 item = self._get()
-463 176 self.not_full.notify()
-464 177 return item
-l 424 465
-467 153 with self.not_empty:
-473 179 def put_nowait(self, item: T) -> None:
-477 181 self.put(item, False)
-482 183 def get_nowait(self) -> T:
-487 185 return self.get(False)
-498 187 def shutdown(self, immediate: bool = False) -> None:
-502 195 with self.mutex:
-506 196 self.is_shutdown = True
-507 197 if immediate:
-508 198 while self._qsize():
-509 199 self._get()
-510 200 if self.unfinished_tasks > 0:
-511 201 self.unfinished_tasks -= 1
-515 202 self.all_tasks_done.notify_all()
-517 203 self.not_empty.notify_all()
-518 204 self.not_full.notify_all()
-l 505 519
-521 195 with self.mutex:
-545 207 class LifoQueue[T]:
-649 210 def __init__(self, maxsize: int = 0) -> None:
-651 211 self.maxsize = maxsize
-652 212 self.queue: list[T] = []
-653 213 self.mutex = threading.Lock()
-655 214 self.not_empty = threading.Condition(self.mutex)
-659 215 self.not_full = threading.Condition(self.mutex)
-662 216 self.all_tasks_done = threading.Condition(self.mutex)
-666 217 self.unfinished_tasks = 0
-667 218 self.is_shutdown = False
-671 220 def _qsize(self) -> int:
-673 221 return len(self.queue)
-677 223 def _put(self, item: T) -> None:
-681 224 self.queue.append(item)
-685 226 def _get(self) -> T:
-690 227 return self.queue.pop()
-703 229 def task_done(self) -> None:
-707 239 with self.all_tasks_done:
-712 240 unfinished = self.unfinished_tasks - 1
-713 241 if unfinished <= 0:
-714 242 if unfinished < 0:
-716 243 raise ValueError("task_done() called too many times")
-719 244 self.all_tasks_done.notify_all()
-721 245 self.unfinished_tasks = unfinished
-l 711 722
-724 239 with self.all_tasks_done:
-729 247 def join(self) -> None:
-733 249 with self.all_tasks_done:
-737 250 while self.unfinished_tasks:
-738 251 self.all_tasks_done.wait()
-l 736 741
-743 249 with self.all_tasks_done:
-748 253 def qsize(self) -> int:
-753 255 with self.mutex:
-758 256 return self._qsize()
-l 757 759
-761 255 with self.mutex:
-767 258 def empty(self) -> bool:
-772 260 with self.mutex:
-776 261 return not self._qsize()
-l 775 777
-779 260 with self.mutex:
-785 263 def full(self) -> bool:
-790 265 with self.mutex:
-795 266 return 0 < self.maxsize <= self._qsize()
-l 793 797
-799 265 with self.mutex:
-815 268 def put(self, item: T, block: bool = True, timeout: float | None = None) -> None:
-819 281 with self.not_full:
-823 282 if self.is_shutdown:
-825 283 raise ShutDown
-827 284 if self.maxsize > 0:
-828 285 if not block:
-829 286 if self._qsize() >= self.maxsize:
-831 287 raise Full
-833 288 elif timeout is None:
-834 289 while self._qsize() >= self.maxsize:
-835 290 self.not_full.wait()
-837 291 if self.is_shutdown:
-839 292 raise ShutDown
-842 293 elif timeout < 0:
-844 294 raise ValueError("'timeout' must be a non-negative number")
-847 296 endtime = time.monotonic() + timeout
-848 297 while self._qsize() >= self.maxsize:
-849 298 remaining = endtime - time.monotonic()
-850 299 if remaining <= 0.0:
-852 300 raise Full
-854 301 self.not_full.wait(remaining)
-856 302 if self.is_shutdown:
-858 303 raise ShutDown
-863 304 self._put(item)
-864 305 self.unfinished_tasks += 1
-866 306 self.not_empty.notify()
-l 822 867
-869 281 with self.not_full:
-885 308 def get(self, block: bool = True, timeout: float | None = None) -> T:
-890 322 with self.not_empty:
-895 323 if self.is_shutdown and not self._qsize():
-897 324 raise ShutDown
-899 325 if not block:
-900 326 if not self._qsize():
-902 327 raise Empty
-904 328 elif timeout is None:
-905 329 while not self._qsize():
-906 330 self.not_empty.wait()
-907 331 if self.is_shutdown and not self._qsize():
-909 332 raise ShutDown
-912 333 elif timeout < 0:
-914 334 raise ValueError("'timeout' must be a non-negative number")
-917 336 endtime = time.monotonic() + timeout
-918 337 while not self._qsize():
-919 338 remaining = endtime - time.monotonic()
-920 339 if remaining <= 0.0:
-922 340 raise Empty
-924 341 self.not_empty.wait(remaining)
-926 342 if self.is_shutdown and not self._qsize():
-928 343 raise ShutDown
-932 344 item = self._get()
-933 345 self.not_full.notify()
-934 346 return item
-l 894 935
-937 322 with self.not_empty:
-943 348 def put_nowait(self, item: T) -> None:
-947 350 self.put(item, False)
-952 352 def get_nowait(self) -> T:
-957 354 return self.get(False)
-968 356 def shutdown(self, immediate: bool = False) -> None:
-972 364 with self.mutex:
-976 365 self.is_shutdown = True
-977 366 if immediate:
-978 367 while self._qsize():
-979 368 self._get()
-980 369 if self.unfinished_tasks > 0:
-981 370 self.unfinished_tasks -= 1
-985 371 self.all_tasks_done.notify_all()
-987 372 self.not_empty.notify_all()
-988 373 self.not_full.notify_all()
-l 975 989
-991 364 with self.mutex:
-1015 376 class SimpleQueue[T]:
-1066 379 def __init__(self) -> None:
-1071 380 self._queue: deque[T] = deque()
-1075 381 self._ready = threading.Condition(threading.Lock())
-1085 383 def put(self, item: T, block: bool = True, timeout: float | None = None) -> None:
-1089 389 with self._ready:
-1093 390 self._queue.append(item)
-1094 391 self._ready.notify()
-l 1092 1095
-1097 389 with self._ready:
-1110 393 def get(self, block: bool = True, timeout: float | None = None) -> T:
-1115 405 if block and timeout is not None and timeout < 0:
-1117 406 raise ValueError("'timeout' must be a non-negative number")
-1120 407 with self._ready:
-1125 408 if block:
-1126 409 if timeout is None:
-1127 410 while not self._queue:
-1128 411 self._ready.wait()
-1132 413 endtime = time.monotonic() + timeout
-1133 414 while not self._queue:
-1134 415 remaining = endtime - time.monotonic()
-1135 416 if remaining <= 0.0:
-1136 417 break
-1138 418 self._ready.wait(remaining)
-1143 419 if not self._queue:
-1145 420 raise Empty
-1148 421 return self._queue.popleft()
-l 1124 1150
-1152 407 with self._ready:
-1158 423 def put_nowait(self, item: T) -> None:
-1162 425 self.put(item, False)
-1167 427 def get_nowait(self) -> T:
-1172 429 return self.get(False)
-1178 431 def empty(self) -> bool:
-1180 433 return len(self._queue) == 0
-1185 435 def qsize(self) -> int:
-1187 437 return len(self._queue)
+38 23 class Empty(Exception):
+47 27 class Full(Exception):
+56 31 class ShutDown(Exception):
 file queue.impl.cpp ../../stdlib/queue.py
-37 15 import threading
+36 15 import threading
+file _dyn_queue.cppm ../../stdlib/_dyn_queue.py
+38 15 class Queue:
+145 299 class LifoQueue(Queue):
+157 306 class SimpleQueue:
+file _dyn_queue.impl.cpp ../../stdlib/_dyn_queue.py
+34 21 def __init__(self, maxsize=0):
+38 22 self.maxsize = maxsize
+51 23 self.queue: deque[Any] = deque()
+55 24 self._init(maxsize)
+57 30 self.mutex = threading.Lock()
+62 34 self.not_empty = threading.Condition(self.mutex)
+73 38 self.not_full = threading.Condition(self.mutex)
+84 42 self.all_tasks_done = threading.Condition(self.mutex)
+93 43 self.unfinished_tasks = 0
+96 46 self.is_shutdown = False
+101 48 def task_done(self):
+110 49 '''Indicate that a formerly enqueued task is complete.
+118 62 with self.all_tasks_done:
+128 63 unfinished = self.unfinished_tasks - 1
+138 64 if unfinished <= 0:
+142 65 if unfinished < 0:
+145 66 raise ValueError('task_done() called too many times')
+149 67 self.all_tasks_done.notify_all()
+154 68 self.unfinished_tasks = unfinished
+l 127 156
+157 62 with self.all_tasks_done:
+l 157 181
+l 126 182
+l 183 187
+198 70 def join(self):
+210 79 with self.all_tasks_done:
+220 80 while self.unfinished_tasks:
+228 81 self.all_tasks_done.wait()
+l 218 233
+234 79 with self.all_tasks_done:
+l 234 250
+l 217 251
+l 252 256
+261 83 def qsize(self):
+273 85 with self.mutex:
+282 86 return self._qsize()
+l 281 285
+287 85 with self.mutex:
+l 286 301
+l 280 304
+l 305 309
+325 88 def empty(self):
+337 99 with self.mutex:
+346 100 return not self._qsize()
+l 345 350
+352 99 with self.mutex:
+l 351 366
+l 344 369
+l 370 374
+387 102 def full(self):
+399 110 with self.mutex:
+409 111 return 0 < self.maxsize <= self._qsize()
+l 408 426
+428 110 with self.mutex:
+l 427 442
+l 407 445
+l 446 450
+457 113 def put(self, item, block=True, timeout=None):
+468 114 '''Put an item into the queue.
+496 126 with self.not_full:
+507 127 if self.is_shutdown:
+514 128 raise ShutDown
+536 129 if self.maxsize > 0:
+561 130 if not block:
+565 131 if self._qsize() >= self.maxsize:
+572 132 raise Full
+574 133 elif timeout is None:
+579 134 while self._qsize() >= self.maxsize:
+588 135 self.not_full.wait()
+595 136 if self.is_shutdown:
+602 137 raise ShutDown
+617 138 elif timeout < 0:
+620 139 raise ValueError("'timeout' must be a non-negative number")
+624 141 endtime = time() + timeout
+634 142 while self._qsize() >= self.maxsize:
+644 143 remaining = endtime - time()
+649 144 if remaining <= 0.0:
+652 145 raise Full
+655 146 self.not_full.wait(remaining)
+663 147 if self.is_shutdown:
+670 148 raise ShutDown
+676 149 self._put(item)
+678 150 self.unfinished_tasks += 1
+688 151 self.not_empty.notify()
+l 505 692
+693 126 with self.not_full:
+l 693 755
+l 504 756
+l 757 761
+765 153 def get(self, block=True, timeout=None):
+778 154 '''Remove and return an item from the queue.
+806 167 with self.not_empty:
+817 168 if self.is_shutdown and not self._qsize():
+827 169 raise ShutDown
+849 170 if not block:
+853 171 if not self._qsize():
+857 172 raise Empty
+859 173 elif timeout is None:
+864 174 while not self._qsize():
+870 175 self.not_empty.wait()
+876 176 if self.is_shutdown and not self._qsize():
+885 177 raise ShutDown
+901 178 elif timeout < 0:
+904 179 raise ValueError("'timeout' must be a non-negative number")
+908 181 endtime = time() + timeout
+918 182 while not self._qsize():
+924 183 remaining = endtime - time()
+929 184 if remaining <= 0.0:
+932 185 raise Empty
+935 186 self.not_empty.wait(remaining)
+942 187 if self.is_shutdown and not self._qsize():
+952 188 raise ShutDown
+959 189 item = self._get()
+962 190 self.not_full.notify()
+966 191 return item
+l 815 968
+970 167 with self.not_empty:
+l 969 1030
+l 814 1033
+l 1034 1038
+1050 193 def put_nowait(self, item):
+1055 199 return self.put(item, block=False)
+1065 201 def get_nowait(self):
+1070 207 return self.get(block=False)
+1085 209 def shutdown(self, immediate=False):
+1108 221 with self.mutex:
+1117 222 self.is_shutdown = True
+1126 223 if immediate:
+1132 224 while self._qsize():
+1137 225 self._get()
+1140 226 if self.unfinished_tasks > 0:
+1149 227 self.unfinished_tasks -= 1
+1163 229 self.all_tasks_done.notify_all()
+1169 231 self.not_empty.notify_all()
+1174 232 self.not_full.notify_all()
+l 1117 1178
+1179 221 with self.mutex:
+l 1179 1213
+l 1116 1214
+l 1215 1219
+1223 239 def _init(self, maxsize):
+1226 242 def _qsize(self):
+1231 243 return len(self.queue)
+1238 246 def _put(self, item):
+1243 247 self.queue.append(item)
+1250 250 def _get(self):
+1255 251 return self.queue.popleft()
+1264 302 def _get(self):
+1269 303 return self.queue.pop()
+1277 309 def __init__(self):
+1282 310 self._snk_queue: deque[Any] = deque()
+1286 311 self._snk_some = threading.Condition()
+1298 313 def put(self, item, block=True, timeout=None):
+1307 319 with self._snk_some:
+1313 320 self._snk_queue.append(item)
+1314 321 self._snk_some.notify()
+l 1313 1315
+1316 319 with self._snk_some:
+l 1316 1332
+l 1312 1333
+l 1334 1338
+1342 323 def get(self, block=True, timeout=None):
+1353 324 '''Remove and return an item from the queue.
+1359 334 if block and timeout is not None and timeout < 0:
+1364 335 raise ValueError("'timeout' must be a non-negative number")
+1368 336 with self._snk_some:
+1380 337 if block:
+1383 338 end = None if timeout is None else time() + timeout
+1392 339 while not self._snk_queue:
+1394 340 left = None if end is None else end - time()
+1405 341 if left is not None and left <= 0:
+1408 342 break
+1411 343 self._snk_some.wait(left)
+1415 344 if not self._snk_queue:
+1417 345 raise Empty
+1420 346 return self._snk_queue.popleft()
+l 1373 1423
+1425 336 with self._snk_some:
+l 1424 1457
+l 1372 1460
+l 1461 1465
+1476 348 def put_nowait(self, item):
+1480 354 self.put(item, block=False)
+1488 356 def get_nowait(self):
+1493 362 return self.get(block=False)
+1499 364 def empty(self):
+1501 366 return len(self._snk_queue) == 0
+1506 368 def qsize(self):
+1508 370 return len(self._snk_queue)
+1512 8 import threading
+1515 10 from queue import Empty, Full, ShutDown
+1520 8 import threading
+g 1634
+1635 8 import threading
+g 1638
+1639 8 import threading
+g 1641
+1642 8 import threading
+g 1644
+1645 8 import threading
+g 1647
+1648 8 import threading
+g 1650
+1651 8 import threading
+g 1653
+1654 8 import threading
+g 1659
+1660 8 import threading
+g 1664
+1665 8 import threading
+g 1667
+1668 8 import threading
+g 1670
+1671 8 import threading
+g 1674
+1675 8 import threading
+g 1677
+1678 8 import threading
+g 1680
+1681 8 import threading
+g 1683
+1684 8 import threading
+g 1700
+1701 8 import threading
+g 1731
+1732 8 import threading
+g 1734
+1735 8 import threading
+g 1740
+1741 8 import threading
+g 1745
+1746 8 import threading
+g 1748
+1749 8 import threading
+g 1751
+1752 8 import threading
+g 1754
+1755 8 import threading
 file dynamic_queue_int_float.cppm dynamic_queue_int_float.py
 file dynamic_queue_int_float.impl.cpp dynamic_queue_int_float.py
 28 3 import queue
-37 5 q = queue.Queue()
-41 6 q.put(0.5)
-43 7 q.put(2**60 + 1)
-46 8 q.put(True)
-49 9 print(q.get(), q.get(), q.get())
-57 10 n = queue.Queue()
-61 11 n.put(1)
-63 12 n.put(True)
-66 13 print(n.get(), n.get())
-71 14 s = queue.LifoQueue()
-74 15 s.put(0.5)
-76 16 s.put_nowait(2)
-78 17 print(s.get(), s.get())
-84 18 t = queue.SimpleQueue()
-88 19 t.put(0.5)
-90 20 t.put(3)
-93 21 print(t.get(), t.get())
-f 29 98 1 <module>
-102 3 import queue
+38 5 q = queue.Queue()
+43 6 q.put(0.5)
+45 7 q.put(2**60 + 1)
+48 8 q.put(True)
+51 9 print(q.get(), q.get(), q.get())
+59 10 n = queue.Queue()
+64 11 n.put(1)
+66 12 n.put(True)
+69 13 print(n.get(), n.get())
+75 14 s = queue.LifoQueue()
+80 15 s.put(0.5)
+82 16 s.put_nowait(2)
+84 17 print(s.get(), s.get())
+90 18 t = queue.SimpleQueue()
+94 19 t.put(0.5)
+96 20 t.put(3)
+99 21 print(t.get(), t.get())
+f 29 104 1 <module>
+108 3 import queue

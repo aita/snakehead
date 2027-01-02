@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """The == of a dataclass asks its fields one by one, an object that both hold too; containers and
 NamedTuples take the same object as equal."""
 from typing import Any, NamedTuple

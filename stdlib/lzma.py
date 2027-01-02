@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
-# snakehead: dynamic
+# snakehead: mode=python
 """Interface to the liblzma compression library.
 
 This module provides a class for reading and writing compressed files,

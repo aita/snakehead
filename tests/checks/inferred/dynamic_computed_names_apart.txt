@@ -21,6 +21,8 @@ dynamic_computed_names_apart.py:72: def flags(p: Point, names: list[str]) -> Non
 dynamic_computed_names_apart.py:77: options: Options
 dynamic_computed_names_apart.py:93: tree: Node
 dynamic_computed_names_apart.py:94: scale: Scale
+dynamic_computed_names_apart.py:24:8: hint dropped: of x, because it is given a value that is not shown to be of that type
+dynamic_computed_names_apart.py:25:8: hint dropped: of y, because it is given a value that is not shown to be of that type
 ../../stdlib/_dyn_collections.py: 38 names without hints: 38 are Any (parameters 18 of 18, results 12 of 12, locals 6 of 6, fields 1 of 1, module variables 1 of 1), 0 hold Any items
 ../../stdlib/_dyn_vars.py: 63 names without hints: 63 are Any (parameters 24 of 24, results 19 of 19, locals 18 of 18, fields 1 of 1, module variables 1 of 1), 0 hold Any items
 dynamic_computed_names_apart.py: 41 names without hints: 15 are Any (parameters 4 of 11, results 4 of 11, locals 1 of 4, fields 5 of 8, module variables 1 of 7), 0 hold Any items

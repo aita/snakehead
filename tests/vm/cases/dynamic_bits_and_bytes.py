@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # SPDX-License-Identifier: MIT
 """Bit operations of values of no known type at the limits of a word, and the items of a bytes and a bytearray, each many times (compiled code)."""
 

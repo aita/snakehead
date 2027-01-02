@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A None that is written for hints of other kinds: an alias, a union, a tuple, an Enum, a type parameter, a generator, a coroutine, a NamedTuple.
 from __future__ import annotations
 from enum import Enum

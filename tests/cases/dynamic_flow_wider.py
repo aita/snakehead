@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What the flow of types follows since argparse and copy, generators, exceptions, operators' methods and what a library calls: each
 # value here reaches its place in a way that a rule could forget (docs/design/flow-types.md, 9).
 import copy

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A hint without a value makes the name the function's own, also where the hint counts as none (range is no type here)."""
 y: range = range(2)
 

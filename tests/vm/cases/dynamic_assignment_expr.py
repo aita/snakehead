@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 def f(x):
     if (n := len(x)) > 2 and (m := n + 1):
         return [n, m, n + (n := 1) + n]

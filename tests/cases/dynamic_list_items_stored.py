@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """An item of a list of no known type is given an object, a list, None, a str, a tuple, a big int, by an index
 from either end; an index outside it and one that is no int are CPython's errors; and len() of what has one."""
 

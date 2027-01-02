@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """The iterators of itertools: an exception of what they walk leaves them as they were, and what is no iterable is refused when they are made."""
 from itertools import accumulate, chain, compress, count, cycle, dropwhile, filterfalse, groupby, starmap, takewhile, zip_longest
 import itertools

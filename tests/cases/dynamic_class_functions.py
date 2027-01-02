@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """A method read from its class: a function that takes the object, C's own even for an object of a class below."""
 
 from typing import NamedTuple

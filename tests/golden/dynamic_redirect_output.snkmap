@@ -2234,11 +2234,15 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 39 15 from _dyn_class_parts import attributes as _attributes
 43 16 from _dyn_docs import doc_of as _doc_of
 44 0 
-50 18 _missing = object()
-53 21 def reduce(function, iterable, initial=_missing, /):
-57 38 _kwd_mark = (object(),)
-60 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
-67 15 from _dyn_class_parts import attributes as _attributes
+55 18 _missing = object()
+58 21 def reduce(function, iterable, /, *more, initial=_missing):
+62 42 _kwd_mark = (object(),)
+65 293 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+68 294 _NOT_SET = ("__module__", "__annotate__", "__type_params__")
+71 295 WRAPPER_ASSIGNMENTS = ("__module__", "__name__", "__qualname__", "__doc__", "__annotate__", "__type_params__")
+76 296 WRAPPER_UPDATES = ("__dict__",)
+79 299 def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
+88 15 from _dyn_class_parts import attributes as _attributes
 file _dyn_contextlib.cppm ../../stdlib/_dyn_contextlib.py
 36 205 class RedirectStream:
 65 221 class redirect_stdout(RedirectStream):

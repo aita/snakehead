@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Statements of the bodies of several bases run once; what they give is the class's own in a copy too."""
 class B:
     table = {}

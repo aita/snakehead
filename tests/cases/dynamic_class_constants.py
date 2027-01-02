@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A number that a class's body alone gives its objects, and the ways another value can hide it.
 
 

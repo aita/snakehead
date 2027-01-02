@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What is done with a None that came where a hint of dynamic code says another type: CPython's own error, or its value.
 from typing import Callable
 

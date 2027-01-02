@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Functions that no call by name reaches, but something else does: a str, a property, a special method, a
 callback, a pattern, a base class. Those that nothing names do not run, here or in CPython."""
 import operator

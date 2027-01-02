@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """x.f += v and x[k] += v: the object changed in place where it is a list, x and k evaluated once."""
 
 

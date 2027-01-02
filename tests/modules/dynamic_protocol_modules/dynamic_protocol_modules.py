@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A Protocol of another module, dynamic or typed, as a hint of dynamic code.
 import areas
 from areas import HasArea

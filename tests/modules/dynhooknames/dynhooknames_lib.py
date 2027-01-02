@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 class Plug:
     seen = []
     def __init_subclass__(cls, **k): Plug.seen.append((cls.__name__, k))

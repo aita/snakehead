@@ -30,12 +30,12 @@ export namespace snk::dynamic_typed_list_changes {
 struct T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> xs = py::unfilled<list<Int>>();
-    list<double> fs = py::unfilled<list<double>>();
+    Any xs{};
+    Any fs{};
     list<std::pair<Int, str>> ps = py::unfilled<list<std::pair<Int, str>>>();
 
     // L7: def __init__(self):
-    SNK_SMALL void init_();
+    void init_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -51,8 +51,8 @@ struct I : Object {
     void trace_fields(py::Tracer&) const;
 };
 
+inline Any xs{};
 inline T* t{};
-inline list<Int> xs = list<Int>::of_object(nullptr);
 
 }  // namespace snk::dynamic_typed_list_changes
 
@@ -176,8 +176,8 @@ void ends(list<std::pair<Int, str>> l);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, t);
     py::trace(tracer, xs);
+    py::trace(tracer, t);
 }
 
 // dynamic_typed_list_changes.py's top, which the initialisation runs.
@@ -187,8 +187,8 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L73: t = T() xs = t.xs change(t.xs, 7) change(t.fs, 2.5) print(t.xs is xs) t.xs.extend([1, 2, 3,
-//         4]) tries(steps, t.xs) ends(t.ps) print(t.ps, t.xs)
+// L0: """Slices, insertions and removals of lists whose element type is written, by dynamic
+//         code.""" class T:
 void snk_h_start();
 
 }  // namespace snk::dynamic_typed_list_changes

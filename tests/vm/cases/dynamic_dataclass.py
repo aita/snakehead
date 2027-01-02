@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What @dataclass generates, on objects held as Anys: the repr, ==, the hash of a dict
 # key and a set element; and the repr of an object whose class has none.
 from dataclasses import dataclass, field

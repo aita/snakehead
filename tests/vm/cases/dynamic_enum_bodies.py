@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What stands in an Enum's body beside its members, and Enums of strs and ints (Dynamic.enum_class)
 import enum
 from enum import Enum, IntEnum, StrEnum, auto, nonmember, member

@@ -63,7 +63,7 @@ struct Draw : Object {
 
     SNK_SMALL double step();
 
-    SNK_SMALL str text();
+    str text();
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """An override that takes more, in a *args without a hint that no call fills, is the method that a call finds."""
 
 

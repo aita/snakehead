@@ -1,5 +1,5 @@
 # error: 12:1: assigning __class__ is not supported
-# snakehead: dynamic
+# snakehead: mode=python
 class A:
     pass
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """isinstance() and issubclass() of another module's classes with several bases."""
 import shapes
 from asks import by_module, in_function

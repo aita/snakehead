@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Variables of dynamic modules of import cycles, read before they are bound: CPython's NameError and AttributeError."""
 import dyna
 import dynb

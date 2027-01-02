@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A class with an __eq__ and no __hash__ is unhashable, though a class above it has a __hash__; one below it that writes
 one is hashable again. Dataclasses the same."""
 from dataclasses import dataclass

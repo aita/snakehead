@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A list that gets objects of two classes, the one below the other or both below a third: a list of the class
 # they share, whichever comes first, not of the last one's.
 class Item:

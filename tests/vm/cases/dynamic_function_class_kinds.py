@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Enums, NamedTuples, Protocols, dataclasses and decorated classes in functions."""
 import enum
 from enum import Enum, IntEnum, auto

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What the values of a type parameter are, by what comes to them: numbers, objects of several classes, containers, None; and a
 # variable of a module whose hint says `C | None` that only ever is None, beside one that a function sets later.
 from typing import Any

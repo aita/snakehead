@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """One nan in containers of dynamic code is found where it was put, as CPython finds the same float
 object (SPEC.md 4.3 rows 7 to 8a)."""
 from dataclasses import dataclass

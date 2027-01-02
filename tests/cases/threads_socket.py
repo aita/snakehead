@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A thread that waits in accept(), recv(), recvfrom() or connect holds up neither the others nor a collection.
 import gc
 import socket

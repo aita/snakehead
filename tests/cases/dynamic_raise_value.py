@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # `raise x` and `raise x from y` of values whose types only the run knows
 class E(Exception):
     def __init__(self, m="d"):

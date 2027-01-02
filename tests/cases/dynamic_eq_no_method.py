@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """`==` and `!=` of objects of no known type: of two whose classes have no __eq__ it is `is`; a class that has
 one, or inherits one, or gets one from @dataclass, is asked, from either side, as CPython asks."""
 from dataclasses import dataclass

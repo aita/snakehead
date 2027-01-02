@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # argparse stores into the program's own object, by a method that is asked for by its name (docs/design/flow-types.md, 3).
 import argparse
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Built-in functions given an iterable, a key or a value that raises; any() and all() stop at the
 # first answer; iter(f, sentinel) ends at f's StopIteration
 def bad(n):

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # An object with an __eq__ among numbers, and identity before == in a container.
 from dataclasses import dataclass
 

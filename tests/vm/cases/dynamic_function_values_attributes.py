@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # The same of a module's function that is also a value, and __module__, __func__, __self__
 def f(x):
     "doc"

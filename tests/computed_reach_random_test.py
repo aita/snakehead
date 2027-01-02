@@ -29,7 +29,7 @@ IMPORTS = ["import functools", "import copy", "import argparse", "import pprint"
 
 def program(seed: int) -> str:
     r = random.Random(seed)
-    out = ["# snakehead: dynamic", *r.sample(IMPORTS, r.randint(0, 2)), ""]
+    out = ["# snakehead: mode=python", *r.sample(IMPORTS, r.randint(0, 2)), ""]
     used = set("\n".join(out).split())
     names = ["a_one", "a_two", "b_one", "b_two", "name", "default"]
     classes: list[str] = []

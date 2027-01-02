@@ -44,8 +44,8 @@ struct Item : Object {
 struct Shop : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<str, Int> words = py::unfilled<dict<str, Int>>();
-    dict<Int, str> names = py::unfilled<dict<Int, str>>();
+    Any words{};
+    Any names{};
     dict<str, double> costs = py::unfilled<dict<str, double>>();
     dict<str, list<Int>> lists = py::unfilled<dict<str, list<Int>>>();
     dict<std::pair<Int, Int>, str> places = py::unfilled<dict<std::pair<Int, Int>, str>>();

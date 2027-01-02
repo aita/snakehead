@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """Classes in functions that run more than once: each object has the variables of the run that it was made in (compiler/ocaml/src/syntax/class_scopes.ml)."""
 import copy
 def deco(f):

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # A slice read, assigned and deleted of a value that takes none: CPython's texts.
 class Plain:
     pass

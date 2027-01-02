@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Objects unpacked with a starred target, sets of |, and what a KeyError holds, in dynamic code."""
 from __future__ import annotations
 

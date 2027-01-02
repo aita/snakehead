@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 """A module whose top makes tuples and nothing else: its import allocates."""
 
 SHORT = ("a", "bc")

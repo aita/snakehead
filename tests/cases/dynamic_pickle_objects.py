@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """pickle of objects, typed containers and sets, whose streams the runtime writes at once: the bytes are CPython's, and what it
 leaves to pickle.py (a NamedTuple, an attribute of no field, a class in a function) is written or refused as before."""
 

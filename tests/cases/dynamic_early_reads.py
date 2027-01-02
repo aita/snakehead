@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What a function called while the module's top still runs reads: a variable that has no value yet is a NameError.
 
 

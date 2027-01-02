@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # x op= v changing a list, a set or a dict in place, its target evaluated once; __iter__ and __next__,
 # __int__, __float__, __round__, __reversed__; % formatting; str methods: found as dynamic_compat_sequences.py's
 def a(x):

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # SPDX-License-Identifier: MIT
 # int-size: 64
 """Fractions whose numerators and denominators fit: the arithmetic, the rounding and the texts are CPython's."""

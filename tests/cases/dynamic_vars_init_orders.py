@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # vars() of objects whose __init__ sets a field before that of the class above on one path, and after it on another.
 class Point:
     def __init__(self, x):

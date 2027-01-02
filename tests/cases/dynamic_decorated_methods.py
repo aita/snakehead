@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # Decorators on methods, cls(**d), and the characters of a str unpacked.
 import functools
 

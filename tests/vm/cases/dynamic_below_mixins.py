@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 class Mix:
     def hello(self): return "hi " + str(self)
 class A(Mix, int): pass

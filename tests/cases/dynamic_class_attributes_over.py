@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
 import sys
 

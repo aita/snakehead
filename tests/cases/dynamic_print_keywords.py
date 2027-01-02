@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # print(*a, **k).
 import sys, io
 def log(*a, **k): print("LOG", *a, **k)

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Each base's __init__ called by the base's name; private names, class attributes, a property and class methods of the second base."""
 class P:
     def __init__(self, x):

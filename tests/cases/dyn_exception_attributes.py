@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # An object of a program's exception class takes attributes after __init__, by a name written or made as it runs
 
 

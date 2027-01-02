@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # Untyped floats and ints compared, negative and past 53 bits too, a nan and the infinities
 def a(x):
     return x

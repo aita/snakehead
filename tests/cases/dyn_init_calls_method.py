@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # An __init__ that calls a method before it has assigned each field: only a read of one that is not there raises
 
 

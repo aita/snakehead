@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # __slots__ after a docstring, and of a field that the class's body declares
 
 

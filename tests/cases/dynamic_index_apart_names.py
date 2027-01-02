@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # What may not be put apart for a name: a `tuple` of the module's own, and fields that a class pattern, a text or an error
 # names, which stay one field (Semantic.Apart).
 tuple = int

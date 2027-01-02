@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Names of methods that lists, dicts, strs and generators have, stored in a class: a value of theirs is called as before."""
 
 class S:

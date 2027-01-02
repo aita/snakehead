@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 # A NamedTuple and a dataclass made through values of their classes; a NamedTuple's own methods as values
 from dataclasses import dataclass, field
 from typing import Any, NamedTuple

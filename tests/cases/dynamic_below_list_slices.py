@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """Slices of an object whose class is below list: read, stored and deleted, by the class's own methods and by the list's."""
 
 

@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # class S(str, Enum), class N(int, enum.Enum), class P(enum.IntFlag), and cls[name] in a class method of an Enum.
 from enum import Enum
 import enum, json

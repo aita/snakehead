@@ -23,7 +23,6 @@ using py::Int, py::Object;
 export namespace snk::dynamic_generic_base {
 
 // L5: class A[T]:
-template <class T>
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -37,28 +36,8 @@ struct A : Object {
     void trace_fields(py::Tracer&) const;
 };
 
-// L6: def v(self) -> int:
-template <class T> Int A<T>::v()
-{
-    return 5;
-}
-
-// L9: def w(self):
-template <class T> SNK_SMALL Int A<T>::w()
-{
-    return v();
-}
-
-template <class T> void A<T>::trace_fields(py::Tracer&) const {}
-
-template <class T> const py::GcType A<T>::gc_type{sizeof(A<T>), &py::trace_object<A<T>>, nullptr,
-        false, 0, &A<T>::descriptor};
-template <class T> const py::Descriptor A<T>::descriptor{"A", nullptr, &A<T>::gc_type, "__main__",
-        py::type_id("__main__", "A"), py::Kind::Class, py::DescFlags::identity_eq,
-        py::object_offset_of<A<T>>};
-
 // L13: class B(A[int]):
-struct B : A<Int> {
+struct B : A {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 

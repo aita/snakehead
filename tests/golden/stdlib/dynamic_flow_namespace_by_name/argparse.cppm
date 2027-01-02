@@ -8,7 +8,8 @@
 // Command-line parsing library.
 //
 // CPython 3.14's Lib/argparse.py, compiled as dynamic code. Call it from dynamic code (a module
-// with `# snakehead: dynamic` that returns the values): typed code cannot read the attributes of
+// with `# snakehead: mode=python` that returns the values): typed code cannot read the attributes
+//         of
 // the Namespace (and its vars() there gives none of them). What differs from CPython: no colour,
 // no gettext (the messages are English), the program's name is that of sys.argv[0].
 //

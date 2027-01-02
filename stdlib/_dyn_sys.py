@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What dynamic code asks of sys beside what the compiler knows, and sys itself as a value
 (compiler/ocaml/src/syntax/sys_forms.ml). The version is that of the CPython whose behaviour is Snakehead's.
 """

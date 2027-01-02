@@ -1,4 +1,4 @@
-# snakehead: dynamic
+# snakehead: mode=python
 # SPDX-License-Identifier: MIT
 """isinstance() of values and types of no known type, many times (compiled code asks a function of its own)."""
 from collections import namedtuple
