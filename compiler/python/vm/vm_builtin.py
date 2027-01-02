@@ -498,13 +498,12 @@ def builtin(g: Gen, code: Code, x: Expr, b: Builtin, given: list[Expr], order: l
             code.word(w)
         case "is_type" if b.of is not None:
             r = expr(g, code, args[0])
-            match b.of:
-                case TClass(i):
-                    code.abc(ANYIS, d, r, 1)
-                    code.word(classref(g, g.program.classes[i]))
-                case of:
-                    code.abc(ANYIS, d, r, 2)
-                    code.word(test_type(g, of, line))
+            if isinstance(b.of, TClass):
+                code.abc(ANYIS, d, r, 1)
+                code.word(classref(g, g.program.classes[b.of.cls]))
+            else:
+                code.abc(ANYIS, d, r, 2)
+                code.word(test_type(g, b.of, line))
         case "any_get" if b.of is not None:
             c, w = any_what(g, line, b.of)
             place = read_place(args[0])
