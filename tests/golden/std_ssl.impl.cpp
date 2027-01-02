@@ -240,13 +240,14 @@ void contexts()
             SNK_KEEP(tmp_4); SNK_CHECK_GC(127);
     py::print(tmp_1, check_hostname_1, tmp_2, tmp_3, tmp_4);  SNK_CHECK_GC(127);
     // L128: print(c.verify_flags == ssl.VERIFY_X509_STRICT | ssl.VERIFY_X509_PARTIAL_CHAIN |
-    //         ssl.VERIFY_X509_TRUSTED_FIRST, c.options & ssl.OP_NO_SSLv3 != 0, hex(c.options))
+    //         ssl.VERIFY_X509_TRUSTED_FIRST, c.options & ssl.OP_NO_SSLv3 != 0, hex(c.options &
+    //         ~0x10))   # (0x10, a padding: of SSL_OP_ALL until OpenSSL 4.1)
     Int verify_flags_1 = c->verify_flags();  SNK_KEEP(verify_flags_1); SNK_CHECK(128);
     bool snk_u = verify_flags_1 == (
             ::snk::ssl::VERIFY_X509_STRICT | ::snk::ssl::VERIFY_X509_PARTIAL_CHAIN | ::snk::ssl::VERIFY_X509_TRUSTED_FIRST);
     Int options_1 = c->options();  SNK_KEEP(options_1); SNK_CHECK(128);
     Int options_2 = c->options();  SNK_KEEP(options_2); SNK_CHECK(128);
-    str snk_u_1 = py::format_int(options_2, "#x");  SNK_KEEP(snk_u_1); SNK_GC();
+    str snk_u_1 = py::format_int(options_2 & (16 ^ -1), "#x");  SNK_KEEP(snk_u_1); SNK_GC();
     py::print(snk_u, static_cast<std::int64_t>(options_1.low_bits() & 33554432ULL) != 0, snk_u_1);
             SNK_CHECK_GC(128);
     // L129: show(setattr, c, "verify_mode", ssl.CERT_NONE)

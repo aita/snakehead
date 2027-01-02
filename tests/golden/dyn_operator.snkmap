@@ -42,9 +42,9 @@ file operator_.cppm ../../stdlib/operator.py
 113 121 def index(a: int, /) -> int:
 115 123 return a
 120 131 def abs[T: (int, float)](a: T, /) -> T:
-122 135 return a if a > 0 else 0 - a
+122 135 return -a if a < 0 else a + 0
 125 131 def abs[T: (int, float)](a: T, /) -> T:
-127 135 return a if a > 0 else 0 - a
+127 135 return -a if a < 0 else a + 0
 132 138 def contains[T: Ordered](a: list[T], b: T, /) -> bool:
 134 140 return b in a
 139 143 def countOf[T: Ordered](a: list[T], b: T, /) -> int:

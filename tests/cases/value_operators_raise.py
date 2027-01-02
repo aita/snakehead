@@ -147,7 +147,7 @@ class Deep:
 
 def deep(seen: list[str]) -> None:
     try:
-        Deep(100000) + 1
+        Deep(1_000_000) + 1  # (more than any stack holds: a release build needs some 50 bytes a call)
         seen.append("after a recursion")
     except RecursionError:
         print("RecursionError")
