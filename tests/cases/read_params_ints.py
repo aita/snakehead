@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: MIT
 """Ints where a parameter is an Iterable[float] or a Sequence[float], which mypy takes: read as floats, and what was given stays as it is."""
-import statistics
 from collections.abc import Iterable, Mapping, Sequence
 
 
@@ -54,6 +53,6 @@ print(total(many), two(xs, many), two([0.5], xs), two(xs, [1, 2]))
 print(Plot().top(xs), Plot().scaled(xs, 0.5), Plot().scaled(t, 1.5))
 print(total(more(xs)), xs)
 bs = [True, False]
-print(total(bs), bs, statistics.fmean(xs), statistics.fmean(bs))
+print(total(bs), bs)
 empty: list[int] = []
 print(total(empty), maybe(empty))

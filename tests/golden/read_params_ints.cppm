@@ -27,24 +27,24 @@ using py::Int, py::Iterator, py::Object, py::Optional, py::list, py::tuple_of;
 
 export namespace snk::read_params_ints {
 
-// L32: class Plot:
+// L31: class Plot:
 struct Plot : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L33: def top(self, ys: Sequence[float]) -> float:
+    // L32: def top(self, ys: Sequence[float]) -> float:
     SNK_SMALL double top(list<double> ys);
 
-    // L33: def top(self, ys: Sequence[float]) -> float:
+    // L32: def top(self, ys: Sequence[float]) -> float:
     SNK_SMALL double snk_h_ov1_top(tuple_of<double> ys);
 
-    // L36: def scaled(self, xs: Iterable[float], by: float) -> list[float]:
+    // L35: def scaled(self, xs: Iterable[float], by: float) -> list[float]:
     list<double> scaled(list<double> xs, double by);
 
-    // L36: def scaled(self, xs: Iterable[float], by: float) -> list[float]:
+    // L35: def scaled(self, xs: Iterable[float], by: float) -> list[float]:
     list<double> snk_h_ov1_scaled(tuple_of<double> xs, double by);
 
-    // L36: def scaled(self, xs: Iterable[float], by: float) -> list[float]:
+    // L35: def scaled(self, xs: Iterable[float], by: float) -> list[float]:
     list<double> snk_h_ov2_scaled(Iterator<double>* xs, double by);
 
     void trace_fields(py::Tracer&) const;
@@ -57,52 +57,52 @@ inline tuple_of<Int> many = tuple_of<Int>(list<Int>::of_object(nullptr));
 inline list<bool> bs = list<bool>::of_object(nullptr);
 inline list<Int> empty = list<Int>::of_object(nullptr);
 
-// L7: def total(a: Iterable[float]) -> float:
+// L6: def total(a: Iterable[float]) -> float:
 double total(list<double> a);
 
-// L7: def total(a: Iterable[float]) -> float:
+// L6: def total(a: Iterable[float]) -> float:
 double snk_h_ov1_total(tuple_of<double> a);
 
-// L7: def total(a: Iterable[float]) -> float:
+// L6: def total(a: Iterable[float]) -> float:
 double snk_h_ov2_total(Iterator<double>* a);
 
-// L14: def first(a: Sequence[float], n: int = 0) -> float:
+// L13: def first(a: Sequence[float], n: int = 0) -> float:
 SNK_SMALL double first(list<double> a, std::int64_t n = 0);
 
-// L14: def first(a: Sequence[float], n: int = 0) -> float:
+// L13: def first(a: Sequence[float], n: int = 0) -> float:
 double snk_h_ov1_first(tuple_of<double> a, std::int64_t n = 0);
 
-// L18: def maybe(a: Sequence[float] | None = None) -> int:
+// L17: def maybe(a: Sequence[float] | None = None) -> int:
 SNK_SMALL std::int64_t maybe(Optional<list<double>> a = Optional<list<double>>{py::nothing});
 
-// L18: def maybe(a: Sequence[float] | None = None) -> int:
+// L17: def maybe(a: Sequence[float] | None = None) -> int:
 std::int64_t snk_h_ov1_maybe(tuple_of<double> a);
 
-// L22: def kept(a: Sequence[float]) -> list[float]:
+// L21: def kept(a: Sequence[float]) -> list[float]:
 SNK_SMALL list<double> kept(list<double> a);
 
-// L22: def kept(a: Sequence[float]) -> list[float]:
+// L21: def kept(a: Sequence[float]) -> list[float]:
 list<double> snk_h_ov1_kept(tuple_of<double> a);
 
-// L28: def two(a: Iterable[float], b: Sequence[float]) -> float:
+// L27: def two(a: Iterable[float], b: Sequence[float]) -> float:
 SNK_SMALL double two(list<double> a, list<double> b);
 
-// L28: def two(a: Iterable[float], b: Sequence[float]) -> float:
+// L27: def two(a: Iterable[float], b: Sequence[float]) -> float:
 double snk_h_ov1_two(list<double> a, tuple_of<double> b);
 
-// L28: def two(a: Iterable[float], b: Sequence[float]) -> float:
+// L27: def two(a: Iterable[float], b: Sequence[float]) -> float:
 double snk_h_ov2_two(tuple_of<double> a, list<double> b);
 
-// L28: def two(a: Iterable[float], b: Sequence[float]) -> float:
+// L27: def two(a: Iterable[float], b: Sequence[float]) -> float:
 double snk_h_ov3_two(tuple_of<double> a, tuple_of<double> b);
 
-// L28: def two(a: Iterable[float], b: Sequence[float]) -> float:
+// L27: def two(a: Iterable[float], b: Sequence[float]) -> float:
 double snk_h_ov4_two(Iterator<double>* a, list<double> b);
 
-// L28: def two(a: Iterable[float], b: Sequence[float]) -> float:
+// L27: def two(a: Iterable[float], b: Sequence[float]) -> float:
 double snk_h_ov5_two(Iterator<double>* a, tuple_of<double> b);
 
-// L40: def more(ns: list[int]) -> list[int]:
+// L39: def more(ns: list[int]) -> list[int]:
 SNK_SMALL list<Int> more(list<Int> ns);
 
 // The module variables that hold references: roots of the collector.
@@ -123,7 +123,9 @@ void snk_h_top();
 //         module (again after one that raised).
 void snk_h_init();
 
-// L3: import statistics from collections.abc import Iterable
+// L45: xs = [1, 2, 3] print(total(xs), first(xs), first(xs, n=2), first(a=xs), maybe(xs), maybe())
+//         ys = kept(xs) print(len(ys), ys[3], xs, sum(ys, 0.0)) t = (1, 2) print(total(t),
+//         first(t), maybe(t), total((1, 2.5))) many:
 void snk_h_start();
 
 }  // namespace snk::read_params_ints

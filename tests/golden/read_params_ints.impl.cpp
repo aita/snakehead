@@ -17,7 +17,6 @@ module;
 module read_params_ints;
 
 import snakehead;
-import statistics;
 
 namespace snk::read_params_ints {
 
@@ -27,231 +26,231 @@ using py::operator*;
 
 constexpr const char* snk_file_ = "read_params_ints.py";
 
-// L33: def top(self, ys: Sequence[float]) -> float:
+// L32: def top(self, ys: Sequence[float]) -> float:
 SNK_SMALL double Plot::top(list<double> ys)
 {
-    SNK_DEF("top", 33, double);
+    SNK_DEF("top", 32, double);
 
-    // L34: return max(ys) + 0.5
-    double tmp_1 = py::list_max(ys);  SNK_CHECK(34);
+    // L33: return max(ys) + 0.5
+    double tmp_1 = py::list_max(ys);  SNK_CHECK(33);
     return tmp_1 + 0.5;
 }
 
-// L33: def top(self, ys: Sequence[float]) -> float:
+// L32: def top(self, ys: Sequence[float]) -> float:
 SNK_SMALL double Plot::snk_h_ov1_top(tuple_of<double> ys)
 {
-    SNK_DEF("top", 33, double);
+    SNK_DEF("top", 32, double);
 
-    // L34: return max(ys) + 0.5
-    double tmp_1 = py::list_max(ys);  SNK_CHECK(34);
+    // L33: return max(ys) + 0.5
+    double tmp_1 = py::list_max(ys);  SNK_CHECK(33);
     return tmp_1 + 0.5;
 }
 
-// L36: def scaled(self, xs: Iterable[float], by: float) -> list[float]:
+// L35: def scaled(self, xs: Iterable[float], by: float) -> list[float]:
 list<double> Plot::scaled(list<double> xs, double by)
 {
-    SNK_DEF("scaled", 36, list<double>);
+    SNK_DEF("scaled", 35, list<double>);
 
     list<double> comp = list<double>::with_room(py::room_of(xs));
-    for (double x : xs) {  SNK_GC_WITH(this, xs, comp); SNK_POLL(37);
+    for (double x : xs) {  SNK_GC_WITH(this, xs, comp); SNK_POLL(36);
         comp.append(x * by + 0.5);
     }
     return comp;
 }
 
-// L36: def scaled(self, xs: Iterable[float], by: float) -> list[float]:
+// L35: def scaled(self, xs: Iterable[float], by: float) -> list[float]:
 list<double> Plot::snk_h_ov1_scaled(tuple_of<double> xs, double by)
 {
-    SNK_DEF("scaled", 36, list<double>);
+    SNK_DEF("scaled", 35, list<double>);
 
     list<double> comp = list<double>::with_room(py::room_of(xs));
-    for (double x : xs) {  SNK_GC_WITH(this, xs, comp); SNK_POLL(37);
+    for (double x : xs) {  SNK_GC_WITH(this, xs, comp); SNK_POLL(36);
         comp.append(x * by + 0.5);
     }
     return comp;
 }
 
-// L36: def scaled(self, xs: Iterable[float], by: float) -> list[float]:
+// L35: def scaled(self, xs: Iterable[float], by: float) -> list[float]:
 list<double> Plot::snk_h_ov2_scaled(Iterator<double>* xs, double by)
 {
-    SNK_DEF("scaled", 36, list<double>);
+    SNK_DEF("scaled", 35, list<double>);
 
     list<double> comp = list<double>::to_fill();
     double x;
-    // L37: [x * by + 0.5 for x in xs]
+    // L36: [x * by + 0.5 for x in xs]
     Iterator<double>* generator_1 = xs;  SNK_ROOTS(comp, generator_1);
-    while (generator_1->next(x)) {  SNK_GC_POLL(37);
+    while (generator_1->next(x)) {  SNK_GC_POLL(36);
         comp.append(x * by + 0.5);
     }
-            SNK_DROP(generator_1); SNK_CHECK_GC(37);
+            SNK_DROP(generator_1); SNK_CHECK_GC(36);
     return comp;
 }
 
-// L7: def total(a: Iterable[float]) -> float:
+// L6: def total(a: Iterable[float]) -> float:
 double total(list<double> a)
 {
-    SNK_DEF("total", 7, double);
+    SNK_DEF("total", 6, double);
 
     double t = 0.0;
-    for (double x : a) {  SNK_POLL(9);
+    for (double x : a) {  SNK_POLL(8);
         t += x;
     }
     return t;
 }
 
-// L7: def total(a: Iterable[float]) -> float:
+// L6: def total(a: Iterable[float]) -> float:
 double snk_h_ov1_total(tuple_of<double> a)
 {
-    SNK_DEF("total", 7, double);
+    SNK_DEF("total", 6, double);
 
     double t = 0.0;
-    for (double x : a) {  SNK_POLL(9);
+    for (double x : a) {  SNK_POLL(8);
         t += x;
     }
     return t;
 }
 
-// L7: def total(a: Iterable[float]) -> float:
+// L6: def total(a: Iterable[float]) -> float:
 double snk_h_ov2_total(Iterator<double>* a)
 {
-    SNK_DEF("total", 7, double);
+    SNK_DEF("total", 6, double);
 
     double t = 0.0;
     double x;
-    // L9: for x in a:
+    // L8: for x in a:
     //         t += x
     Iterator<double>* generator_1 = a;  SNK_ROOTS(generator_1);
-    while (generator_1->next(x)) {  SNK_GC_POLL(9);
+    while (generator_1->next(x)) {  SNK_GC_POLL(8);
         t += x;
     }
-            SNK_CHECK(9);
+            SNK_CHECK(8);
     return t;
 }
 
-// L14: def first(a: Sequence[float], n: int = 0) -> float:
+// L13: def first(a: Sequence[float], n: int = 0) -> float:
 SNK_SMALL double first(list<double> a, std::int64_t n)
 {
-    SNK_DEF_LEAF("first", 14, double);
+    SNK_DEF_LEAF("first", 13, double);
 
-    // L15: return a[n] / 2
+    // L14: return a[n] / 2
     double item_1{};
-    SNK_REQUIRE(a.item(n, item_1), 15);
+    SNK_REQUIRE(a.item(n, item_1), 14);
     return item_1 / 2.0;
 }
 
-// L14: def first(a: Sequence[float], n: int = 0) -> float:
+// L13: def first(a: Sequence[float], n: int = 0) -> float:
 double snk_h_ov1_first(tuple_of<double> a, std::int64_t n)
 {
-    SNK_DEF_LEAF("first", 14, double);
+    SNK_DEF_LEAF("first", 13, double);
 
-    // L15: return a[n] / 2
+    // L14: return a[n] / 2
     double item_1{};
-    SNK_REQUIRE(a.item(n, item_1), 15);
+    SNK_REQUIRE(a.item(n, item_1), 14);
     return item_1 / 2.0;
 }
 
-// L18: def maybe(a: Sequence[float] | None = None) -> int:
+// L17: def maybe(a: Sequence[float] | None = None) -> int:
 SNK_SMALL std::int64_t maybe(Optional<list<double>> a)
 {
     return (a == none ? Int(-1) : py::len(*a)).value();
 }
 
-// L18: def maybe(a: Sequence[float] | None = None) -> int:
+// L17: def maybe(a: Sequence[float] | None = None) -> int:
 std::int64_t snk_h_ov1_maybe(tuple_of<double> a)
 {
     return py::len(a).value();
 }
 
-// L22: def kept(a: Sequence[float]) -> list[float]:
+// L21: def kept(a: Sequence[float]) -> list[float]:
 SNK_SMALL list<double> kept(list<double> a)
 {
-    SNK_DEF("kept", 22, list<double>);  SNK_ROOTS(a);
+    SNK_DEF("kept", 21, list<double>);  SNK_ROOTS(a);
 
     list<double> found = a.copy();  SNK_DROP(a); SNK_GC_WITH(found);
     found.append(0.5);
     return found;
 }
 
-// L22: def kept(a: Sequence[float]) -> list[float]:
+// L21: def kept(a: Sequence[float]) -> list[float]:
 list<double> snk_h_ov1_kept(tuple_of<double> a)
 {
-    SNK_DEF("kept", 22, list<double>);  SNK_ROOTS(a);
+    SNK_DEF("kept", 21, list<double>);  SNK_ROOTS(a);
 
     list<double> found = a.copy();  SNK_DROP(a); SNK_GC_WITH(found);
     found.append(0.5);
     return found;
 }
 
-// L28: def two(a: Iterable[float], b: Sequence[float]) -> float:
+// L27: def two(a: Iterable[float], b: Sequence[float]) -> float:
 SNK_SMALL double two(list<double> a, list<double> b)
 {
-    SNK_DEF("two", 28, double);
+    SNK_DEF("two", 27, double);
 
-    // L29: return total(a) + total(b) + 0.5
-    double total_1 = read_params_ints::total(a);  SNK_CHECK(29);
-    double total_2 = read_params_ints::total(b);  SNK_CHECK(29);
+    // L28: return total(a) + total(b) + 0.5
+    double total_1 = read_params_ints::total(a);  SNK_CHECK(28);
+    double total_2 = read_params_ints::total(b);  SNK_CHECK(28);
     return total_1 + total_2 + 0.5;
 }
 
-// L28: def two(a: Iterable[float], b: Sequence[float]) -> float:
+// L27: def two(a: Iterable[float], b: Sequence[float]) -> float:
 double snk_h_ov1_two(list<double> a, tuple_of<double> b)
 {
-    SNK_DEF("two", 28, double);
+    SNK_DEF("two", 27, double);
 
-    // L29: return total(a) + total(b) + 0.5
-    double total_1 = read_params_ints::total(a);  SNK_CHECK(29);
-    double ov1_total_1 = read_params_ints::snk_h_ov1_total(b);  SNK_CHECK(29);
+    // L28: return total(a) + total(b) + 0.5
+    double total_1 = read_params_ints::total(a);  SNK_CHECK(28);
+    double ov1_total_1 = read_params_ints::snk_h_ov1_total(b);  SNK_CHECK(28);
     return total_1 + ov1_total_1 + 0.5;
 }
 
-// L28: def two(a: Iterable[float], b: Sequence[float]) -> float:
+// L27: def two(a: Iterable[float], b: Sequence[float]) -> float:
 double snk_h_ov2_two(tuple_of<double> a, list<double> b)
 {
-    SNK_DEF("two", 28, double);
+    SNK_DEF("two", 27, double);
 
-    // L29: return total(a) + total(b) + 0.5
-    double ov1_total_1 = read_params_ints::snk_h_ov1_total(a);  SNK_CHECK(29);
-    double total_1 = read_params_ints::total(b);  SNK_CHECK(29);
+    // L28: return total(a) + total(b) + 0.5
+    double ov1_total_1 = read_params_ints::snk_h_ov1_total(a);  SNK_CHECK(28);
+    double total_1 = read_params_ints::total(b);  SNK_CHECK(28);
     return ov1_total_1 + total_1 + 0.5;
 }
 
-// L28: def two(a: Iterable[float], b: Sequence[float]) -> float:
+// L27: def two(a: Iterable[float], b: Sequence[float]) -> float:
 double snk_h_ov3_two(tuple_of<double> a, tuple_of<double> b)
 {
-    SNK_DEF("two", 28, double);
+    SNK_DEF("two", 27, double);
 
-    // L29: return total(a) + total(b) + 0.5
-    double ov1_total_1 = read_params_ints::snk_h_ov1_total(a);  SNK_CHECK(29);
-    double ov1_total_2 = read_params_ints::snk_h_ov1_total(b);  SNK_CHECK(29);
+    // L28: return total(a) + total(b) + 0.5
+    double ov1_total_1 = read_params_ints::snk_h_ov1_total(a);  SNK_CHECK(28);
+    double ov1_total_2 = read_params_ints::snk_h_ov1_total(b);  SNK_CHECK(28);
     return ov1_total_1 + ov1_total_2 + 0.5;
 }
 
-// L28: def two(a: Iterable[float], b: Sequence[float]) -> float:
+// L27: def two(a: Iterable[float], b: Sequence[float]) -> float:
 double snk_h_ov4_two(Iterator<double>* a, list<double> b)
 {
-    SNK_DEF("two", 28, double);  SNK_ROOTS(b);
+    SNK_DEF("two", 27, double);  SNK_ROOTS(b);
 
-    // L29: return total(a) + total(b) + 0.5
-    double ov2_total_1 = read_params_ints::snk_h_ov2_total(a);  SNK_CHECK(29);
-    double total_1 = read_params_ints::total(b);  SNK_CHECK(29);
+    // L28: return total(a) + total(b) + 0.5
+    double ov2_total_1 = read_params_ints::snk_h_ov2_total(a);  SNK_CHECK(28);
+    double total_1 = read_params_ints::total(b);  SNK_CHECK(28);
     return ov2_total_1 + total_1 + 0.5;
 }
 
-// L28: def two(a: Iterable[float], b: Sequence[float]) -> float:
+// L27: def two(a: Iterable[float], b: Sequence[float]) -> float:
 double snk_h_ov5_two(Iterator<double>* a, tuple_of<double> b)
 {
-    SNK_DEF("two", 28, double);  SNK_ROOTS(b);
+    SNK_DEF("two", 27, double);  SNK_ROOTS(b);
 
-    // L29: return total(a) + total(b) + 0.5
-    double ov2_total_1 = read_params_ints::snk_h_ov2_total(a);  SNK_CHECK(29);
-    double ov1_total_1 = read_params_ints::snk_h_ov1_total(b);  SNK_CHECK(29);
+    // L28: return total(a) + total(b) + 0.5
+    double ov2_total_1 = read_params_ints::snk_h_ov2_total(a);  SNK_CHECK(28);
+    double ov1_total_1 = read_params_ints::snk_h_ov1_total(b);  SNK_CHECK(28);
     return ov2_total_1 + ov1_total_1 + 0.5;
 }
 
-// L40: def more(ns: list[int]) -> list[int]:
+// L39: def more(ns: list[int]) -> list[int]:
 SNK_SMALL list<Int> more(list<Int> ns)
 {
-    SNK_DEF("more", 40, list<Int>);  SNK_ROOTS(ns);
+    SNK_DEF("more", 39, list<Int>);  SNK_ROOTS(ns);
 
     py::print("more");  SNK_GC();
     ns.append(py::len(ns));
@@ -266,265 +265,262 @@ void snk_h_top()
     py::stack<Plot> plot_obj;
     py::stack<Plot> plot_obj_1;
     py::stack<Plot> plot_obj_2;
-            SNK_ROOTS((py::stack<Plot>) plot_obj, (py::stack<Plot>) plot_obj_1,
-                    (py::stack<Plot>) plot_obj_2, (Int) snk_u_1, (list<double>) scaled_1,
-                    (list<double>) comp_19, (list<double>) comp_22);
-    ::snk::statistics::snk_h_init();  SNK_CHECK(3);
 
     read_params_ints::xs = py::stored_global<list<Int>>(list<Int>{1, 2, 3});
-    // L47: print(total(xs), first(xs), first(xs, n=2), first(a=xs), maybe(xs), maybe())
+    // L46: print(total(xs), first(xs), first(xs, n=2), first(a=xs), maybe(xs), maybe())
     list<double> comp = list<double>::with_room(py::room_of(read_params_ints::xs));
     {
         auto held = read_params_ints::xs;
-        for (Int elt : held) {  SNK_GC_WITH(comp, held, elt); SNK_POLL(47);
+        for (Int elt : held) {  SNK_GC_WITH(comp, held, elt); SNK_POLL(46);
             double value_1{};
-            SNK_REQUIRE(py::to_float(elt, value_1), 47);
+            SNK_REQUIRE(py::to_float(elt, value_1), 46);
             comp.append(value_1);
         }
     }
-    double total_1 = read_params_ints::total(comp);  SNK_CHECK(47);
+    double total_1 = read_params_ints::total(comp);  SNK_CHECK(46);
     list<double> comp_2 = list<double>::with_room(py::room_of(read_params_ints::xs));
     {
         auto held_2 = read_params_ints::xs;
-        for (Int elt_2 : held_2) {  SNK_GC_WITH(comp_2, held_2, elt_2); SNK_POLL(47);
+        for (Int elt_2 : held_2) {  SNK_GC_WITH(comp, comp_2, held_2, elt_2); SNK_POLL(46);
             double value_2{};
-            SNK_REQUIRE(py::to_float(elt_2, value_2), 47);
+            SNK_REQUIRE(py::to_float(elt_2, value_2), 46);
             comp_2.append(value_2);
         }
     }
-    double first_1 = read_params_ints::first(comp_2, 0);  SNK_CHECK(47);
+    double first_1 = read_params_ints::first(comp_2, 0);  SNK_CHECK(46);
     list<double> comp_3 = list<double>::with_room(py::room_of(read_params_ints::xs));
     {
         auto held_3 = read_params_ints::xs;
-        for (Int elt_3 : held_3) {  SNK_GC_WITH(comp_3, held_3, elt_3); SNK_POLL(47);
+        for (Int elt_3 : held_3) {  SNK_GC_WITH(comp, comp_2, comp_3, held_3, elt_3); SNK_POLL(46);
             double value_3{};
-            SNK_REQUIRE(py::to_float(elt_3, value_3), 47);
+            SNK_REQUIRE(py::to_float(elt_3, value_3), 46);
             comp_3.append(value_3);
         }
     }
-    double first_2 = read_params_ints::first(comp_3, 2);  SNK_CHECK(47);
+    double first_2 = read_params_ints::first(comp_3, 2);  SNK_CHECK(46);
     list<double> comp_4 = list<double>::with_room(py::room_of(read_params_ints::xs));
     {
         auto held_4 = read_params_ints::xs;
-        for (Int elt_4 : held_4) {  SNK_GC_WITH(comp_4, held_4, elt_4); SNK_POLL(47);
+        for (Int elt_4 : held_4) {
+                    SNK_GC_WITH(comp, comp_2, comp_3, comp_4, held_4, elt_4); SNK_POLL(46);
             double value_4{};
-            SNK_REQUIRE(py::to_float(elt_4, value_4), 47);
+            SNK_REQUIRE(py::to_float(elt_4, value_4), 46);
             comp_4.append(value_4);
         }
     }
-    double first_3 = read_params_ints::first(comp_4, 0);  SNK_CHECK(47);
+    double first_3 = read_params_ints::first(comp_4, 0);  SNK_CHECK(46);
     list<double> comp_5 = list<double>::with_room(py::room_of(read_params_ints::xs));
     {
         auto held_5 = read_params_ints::xs;
-        for (Int elt_5 : held_5) {  SNK_GC_WITH(comp_5, held_5, elt_5); SNK_POLL(47);
+        for (Int elt_5 : held_5) {
+                    SNK_GC_WITH(comp, comp_2, comp_3, comp_4, comp_5, held_5, elt_5); SNK_POLL(46);
             double value_5{};
-            SNK_REQUIRE(py::to_float(elt_5, value_5), 47);
+            SNK_REQUIRE(py::to_float(elt_5, value_5), 46);
             comp_5.append(value_5);
         }
     }
     std::int64_t snk_u = read_params_ints::maybe(Optional<list<double>>{py::some, comp_5});
+            SNK_ROOTS((py::stack<Plot>) plot_obj, (py::stack<Plot>) plot_obj_1,
+                    (py::stack<Plot>) plot_obj_2, (Int) snk_u_1, (list<double>) scaled_1,
+                    (list<double>) comp_19, (list<double>) comp_22);
     py::print(total_1, first_1, first_2, first_3, snk_u,
-            read_params_ints::maybe(Optional<list<double>>{py::nothing}));  SNK_CHECK_GC(47);
-    // L48: ys = kept(xs)
+            read_params_ints::maybe(Optional<list<double>>{py::nothing}));  SNK_CHECK_GC(46);
+    // L47: ys = kept(xs)
     list<double> comp_6 = list<double>::with_room(py::room_of(read_params_ints::xs));
     {
         auto held_6 = read_params_ints::xs;
-        for (Int elt_6 : held_6) {  SNK_GC_WITH(comp_6, held_6, elt_6); SNK_POLL(48);
+        for (Int elt_6 : held_6) {  SNK_GC_WITH(comp_6, held_6, elt_6); SNK_POLL(47);
             double value_6{};
-            SNK_REQUIRE(py::to_float(elt_6, value_6), 48);
+            SNK_REQUIRE(py::to_float(elt_6, value_6), 47);
             comp_6.append(value_6);
         }
     }
-    list<double> kept_1 = read_params_ints::kept(comp_6);  SNK_CHECK(48);
-    read_params_ints::ys = py::stored_global<list<double>>(kept_1);  SNK_CHECK(48);
-    // L49: print(len(ys), ys[3], xs, sum(ys, 0.0))
+    list<double> kept_1 = read_params_ints::kept(comp_6);  SNK_CHECK(47);
+    read_params_ints::ys = py::stored_global<list<double>>(kept_1);  SNK_CHECK(47);
+    // L48: print(len(ys), ys[3], xs, sum(ys, 0.0))
     Int snk_u_1 = py::len(read_params_ints::ys);  SNK_KEEP(snk_u_1);
     double item_1{};
-    SNK_REQUIRE(read_params_ints::ys.item(3, item_1), 49);
+    SNK_REQUIRE(read_params_ints::ys.item(3, item_1), 48);
     py::print(snk_u_1, item_1, read_params_ints::xs, py::list_fsum(read_params_ints::ys, 0.0));
-            SNK_CHECK_GC(49);
+            SNK_CHECK_GC(48);
     read_params_ints::t = py::stored_global<std::pair<Int, Int>>(std::pair<Int, Int>{1, 2});
-    // L51: print(total(t), first(t), maybe(t), total((1, 2.5)))
+    // L50: print(total(t), first(t), maybe(t), total((1, 2.5)))
     list<double> comp_7 = list<double>::to_fill();
-    std::pair<Int, Int> taken51_12 = read_params_ints::t;
-    list<Int> taken_items51_12{std::get<0>(taken51_12), std::get<1>(taken51_12)};
-    for (Int elt_7 : taken_items51_12) {
-                SNK_GC_WITH(comp_7, taken_items51_12, elt_7); SNK_POLL(51);
+    std::pair<Int, Int> taken50_12 = read_params_ints::t;
+    list<Int> taken_items50_12{std::get<0>(taken50_12), std::get<1>(taken50_12)};
+    for (Int elt_7 : taken_items50_12) {
+                SNK_GC_WITH(comp_7, taken_items50_12, elt_7); SNK_POLL(50);
         double value_7{};
-        SNK_REQUIRE(py::to_float(elt_7, value_7), 51);
+        SNK_REQUIRE(py::to_float(elt_7, value_7), 50);
         comp_7.append(value_7);
     }
-    double total_2 = read_params_ints::total(comp_7);  SNK_CHECK(51);
+    double total_2 = read_params_ints::total(comp_7);  SNK_CHECK(50);
     list<double> comp_8 = list<double>::to_fill();
-    std::pair<Int, Int> taken51_22 = read_params_ints::t;
-    list<Int> taken_items51_22{std::get<0>(taken51_22), std::get<1>(taken51_22)};
-    for (Int elt_8 : taken_items51_22) {
-                SNK_GC_WITH(comp_8, taken_items51_22, elt_8); SNK_POLL(51);
+    std::pair<Int, Int> taken50_22 = read_params_ints::t;
+    list<Int> taken_items50_22{std::get<0>(taken50_22), std::get<1>(taken50_22)};
+    for (Int elt_8 : taken_items50_22) {
+                SNK_GC_WITH(comp_8, taken_items50_22, elt_8); SNK_POLL(50);
         double value_8{};
-        SNK_REQUIRE(py::to_float(elt_8, value_8), 51);
+        SNK_REQUIRE(py::to_float(elt_8, value_8), 50);
         comp_8.append(value_8);
     }
-    double first_4 = read_params_ints::first(comp_8, 0);  SNK_CHECK(51);
+    double first_4 = read_params_ints::first(comp_8, 0);  SNK_CHECK(50);
     list<double> comp_9 = list<double>::to_fill();
-    std::pair<Int, Int> taken51_32 = read_params_ints::t;
-    list<Int> taken_items51_32{std::get<0>(taken51_32), std::get<1>(taken51_32)};
-    for (Int elt_9 : taken_items51_32) {
-                SNK_GC_WITH(comp_9, taken_items51_32, elt_9); SNK_POLL(51);
+    std::pair<Int, Int> taken50_32 = read_params_ints::t;
+    list<Int> taken_items50_32{std::get<0>(taken50_32), std::get<1>(taken50_32)};
+    for (Int elt_9 : taken_items50_32) {
+                SNK_GC_WITH(comp_9, taken_items50_32, elt_9); SNK_POLL(50);
         double value_9{};
-        SNK_REQUIRE(py::to_float(elt_9, value_9), 51);
+        SNK_REQUIRE(py::to_float(elt_9, value_9), 50);
         comp_9.append(value_9);
     }
     std::int64_t snk_u_2 = read_params_ints::maybe(Optional<list<double>>{py::some, comp_9});
     double ov1_total_1 = read_params_ints::snk_h_ov1_total(tuple_of<double>{1.0, 2.5});
-            SNK_CHECK(51);
-    py::print(total_2, first_4, snk_u_2, ov1_total_1);  SNK_CHECK_GC(51);
+            SNK_CHECK(50);
+    py::print(total_2, first_4, snk_u_2, ov1_total_1);  SNK_CHECK_GC(50);
     read_params_ints::many = py::stored_global<tuple_of<Int>>(tuple_of<Int>{4, 5});
-    // L53: print(total(many), two(xs, many), two([0.5], xs), two(xs, [1, 2]))
+    // L52: print(total(many), two(xs, many), two([0.5], xs), two(xs, [1, 2]))
     list<double> comp_10 = list<double>::with_room(py::room_of(read_params_ints::many));
     {
         auto held_7 = read_params_ints::many;
-        for (Int elt_10 : held_7) {  SNK_GC_WITH(comp_10, held_7, elt_10); SNK_POLL(53);
+        for (Int elt_10 : held_7) {  SNK_GC_WITH(comp_10, held_7, elt_10); SNK_POLL(52);
             double value_10{};
-            SNK_REQUIRE(py::to_float(elt_10, value_10), 53);
+            SNK_REQUIRE(py::to_float(elt_10, value_10), 52);
             comp_10.append(value_10);
         }
     }
-    double total_3 = read_params_ints::total(comp_10);  SNK_CHECK(53);
+    double total_3 = read_params_ints::total(comp_10);  SNK_CHECK(52);
     list<double> comp_11 = list<double>::with_room(py::room_of(read_params_ints::xs));
     {
         auto held_8 = read_params_ints::xs;
-        for (Int elt_11 : held_8) {  SNK_GC_WITH(comp_11, held_8, elt_11); SNK_POLL(53);
+        for (Int elt_11 : held_8) {  SNK_GC_WITH(comp_11, held_8, elt_11); SNK_POLL(52);
             double value_11{};
-            SNK_REQUIRE(py::to_float(elt_11, value_11), 53);
+            SNK_REQUIRE(py::to_float(elt_11, value_11), 52);
             comp_11.append(value_11);
         }
     }
     list<double> comp_12 = list<double>::with_room(py::room_of(read_params_ints::many));
     {
         auto held_9 = read_params_ints::many;
-        for (Int elt_12 : held_9) {  SNK_GC_WITH(comp_11, comp_12, held_9, elt_12); SNK_POLL(53);
+        for (Int elt_12 : held_9) {  SNK_GC_WITH(comp_11, comp_12, held_9, elt_12); SNK_POLL(52);
             double value_12{};
-            SNK_REQUIRE(py::to_float(elt_12, value_12), 53);
+            SNK_REQUIRE(py::to_float(elt_12, value_12), 52);
             comp_12.append(value_12);
         }
     }
-    double two_1 = read_params_ints::two(comp_11, comp_12);  SNK_CHECK(53);
+    double two_1 = read_params_ints::two(comp_11, comp_12);  SNK_CHECK(52);
     list<double> a = list<double>{0.5};
     list<double> comp_13 = list<double>::with_room(py::room_of(read_params_ints::xs));
     {
         auto held_10 = read_params_ints::xs;
-        for (Int elt_13 : held_10) {  SNK_GC_WITH(a, comp_13, held_10, elt_13); SNK_POLL(53);
+        for (Int elt_13 : held_10) {  SNK_GC_WITH(a, comp_13, held_10, elt_13); SNK_POLL(52);
             double value_13{};
-            SNK_REQUIRE(py::to_float(elt_13, value_13), 53);
+            SNK_REQUIRE(py::to_float(elt_13, value_13), 52);
             comp_13.append(value_13);
         }
     }
-    double two_2 = read_params_ints::two(a, comp_13);  SNK_CHECK(53);
+    double two_2 = read_params_ints::two(a, comp_13);  SNK_CHECK(52);
     list<double> comp_14 = list<double>::with_room(py::room_of(read_params_ints::xs));
     {
         auto held_11 = read_params_ints::xs;
-        for (Int elt_14 : held_11) {  SNK_GC_WITH(comp_14, held_11, elt_14); SNK_POLL(53);
+        for (Int elt_14 : held_11) {  SNK_GC_WITH(comp_14, held_11, elt_14); SNK_POLL(52);
             double value_14{};
-            SNK_REQUIRE(py::to_float(elt_14, value_14), 53);
+            SNK_REQUIRE(py::to_float(elt_14, value_14), 52);
             comp_14.append(value_14);
         }
     }
     list<double> comp_15 = list<double>::to_fill();
     {
         auto held_12 = list<Int>{1, 2};
-        for (Int elt_15 : held_12) {  SNK_GC_WITH(comp_14, comp_15, held_12, elt_15); SNK_POLL(53);
+        for (Int elt_15 : held_12) {  SNK_GC_WITH(comp_14, comp_15, held_12, elt_15); SNK_POLL(52);
             double value_15{};
-            SNK_REQUIRE(py::to_float(elt_15, value_15), 53);
+            SNK_REQUIRE(py::to_float(elt_15, value_15), 52);
             comp_15.append(value_15);
         }
     }
-    double two_3 = read_params_ints::two(comp_14, comp_15);  SNK_CHECK(53);
+    double two_3 = read_params_ints::two(comp_14, comp_15);  SNK_CHECK(52);
     py::print(total_3, two_1, two_2, two_3);  SNK_GC(); SNK_KEEP(plot_obj);
-    // L54: print(Plot().top(xs), Plot().scaled(xs, 0.5), Plot().scaled(t, 1.5))
+    // L53: print(Plot().top(xs), Plot().scaled(xs, 0.5), Plot().scaled(t, 1.5))
     Plot* self_1 = plot_obj.make();  SNK_GC();
     list<double> comp_16 = list<double>::with_room(py::room_of(read_params_ints::xs));
     {
         auto held_13 = read_params_ints::xs;
-        for (Int elt_16 : held_13) {  SNK_GC_WITH(comp_16, held_13, elt_16); SNK_POLL(54);
+        for (Int elt_16 : held_13) {  SNK_GC_WITH(comp_16, held_13, elt_16); SNK_POLL(53);
             double value_16{};
-            SNK_REQUIRE(py::to_float(elt_16, value_16), 54);
+            SNK_REQUIRE(py::to_float(elt_16, value_16), 53);
             comp_16.append(value_16);
         }
     }
-    double top_1 = self_1->top(comp_16);  SNK_CHECK(54); SNK_KEEP(plot_obj_1);
+    double top_1 = self_1->top(comp_16);  SNK_CHECK(53); SNK_KEEP(plot_obj_1);
     Plot* self_2 = plot_obj_1.make();  SNK_GC();
     list<double> comp_17 = list<double>::with_room(py::room_of(read_params_ints::xs));
     {
         auto held_14 = read_params_ints::xs;
-        for (Int elt_17 : held_14) {  SNK_GC_WITH(comp_17, held_14, elt_17); SNK_POLL(54);
+        for (Int elt_17 : held_14) {  SNK_GC_WITH(comp_17, held_14, elt_17); SNK_POLL(53);
             double value_17{};
-            SNK_REQUIRE(py::to_float(elt_17, value_17), 54);
+            SNK_REQUIRE(py::to_float(elt_17, value_17), 53);
             comp_17.append(value_17);
         }
     }
     list<double> scaled_1 = self_2->scaled(comp_17, 0.5);
-            SNK_KEEP(scaled_1); SNK_CHECK(54); SNK_KEEP(plot_obj_2);
+            SNK_KEEP(scaled_1); SNK_CHECK(53); SNK_KEEP(plot_obj_2);
     Plot* self_3 = plot_obj_2.make();  SNK_GC();
     list<double> comp_18 = list<double>::to_fill();
-    std::pair<Int, Int> taken54_60 = read_params_ints::t;
-    list<Int> taken_items54_60{std::get<0>(taken54_60), std::get<1>(taken54_60)};
-    for (Int elt_18 : taken_items54_60) {
-                SNK_GC_WITH(comp_18, taken_items54_60, elt_18); SNK_POLL(54);
+    std::pair<Int, Int> taken53_60 = read_params_ints::t;
+    list<Int> taken_items53_60{std::get<0>(taken53_60), std::get<1>(taken53_60)};
+    for (Int elt_18 : taken_items53_60) {
+                SNK_GC_WITH(comp_18, taken_items53_60, elt_18); SNK_POLL(53);
         double value_18{};
-        SNK_REQUIRE(py::to_float(elt_18, value_18), 54);
+        SNK_REQUIRE(py::to_float(elt_18, value_18), 53);
         comp_18.append(value_18);
     }
-    list<double> scaled_2 = self_3->scaled(comp_18, 1.5);  SNK_CHECK(54);
+    list<double> scaled_2 = self_3->scaled(comp_18, 1.5);  SNK_CHECK(53);
     py::print(top_1, scaled_1, scaled_2);  SNK_DROP(scaled_1); SNK_GC();
-    // L55: print(total(more(xs)), xs)
+    // L54: print(total(more(xs)), xs)
     list<double> comp_19 = list<double>::to_fill();  SNK_KEEP(comp_19);
-    list<Int> more_1 = read_params_ints::more(read_params_ints::xs);  SNK_CHECK(55);
-    for (Int elt_19 : more_1) {  SNK_GC_WITH(more_1, elt_19); SNK_POLL(55);
+    list<Int> more_1 = read_params_ints::more(read_params_ints::xs);  SNK_CHECK(54);
+    for (Int elt_19 : more_1) {  SNK_GC_WITH(more_1, elt_19); SNK_POLL(54);
         double value_19{};
-        SNK_REQUIRE(py::to_float(elt_19, value_19), 55);
+        SNK_REQUIRE(py::to_float(elt_19, value_19), 54);
         comp_19.append(value_19);
     }
-    double total_4 = read_params_ints::total(comp_19);  SNK_DROP(comp_19); SNK_CHECK(55);
-    py::print(total_4, read_params_ints::xs);  SNK_CHECK_GC(55);
+    double total_4 = read_params_ints::total(comp_19);  SNK_DROP(comp_19); SNK_CHECK(54);
+    py::print(total_4, read_params_ints::xs);  SNK_CHECK_GC(54);
     read_params_ints::bs = py::stored_global<list<bool>>(list<bool>{true, false});
-    // L57: print(total(bs), bs, statistics.fmean(xs), statistics.fmean(bs))
+    // L56: print(total(bs), bs)
     list<double> comp_20 = list<double>::with_room(py::room_of(read_params_ints::bs));
     {
         auto held_15 = read_params_ints::bs;
-        for (bool elt_20 : held_15) {  SNK_GC_WITH(comp_20, held_15); SNK_POLL(57);
+        for (bool elt_20 : held_15) {  SNK_GC_WITH(comp_20, held_15); SNK_POLL(56);
             comp_20.append(py::to_float(Int(elt_20)));
         }
     }
-    double total_5 = read_params_ints::total(comp_20);  SNK_CHECK(57);
-    double fmean_1 = ::snk::statistics::fmean(
-            py::iter_list(py::list_as_floats(read_params_ints::xs)), nullptr);  SNK_CHECK_GC(57);
-    double fmean_2 = ::snk::statistics::fmean(
-            py::iter_list(py::list_as_floats(read_params_ints::bs)), nullptr);  SNK_CHECK_GC(57);
-    py::print(total_5, read_params_ints::bs, fmean_1, fmean_2);  SNK_GC();
+    double total_5 = read_params_ints::total(comp_20);  SNK_CHECK(56);
+    py::print(total_5, read_params_ints::bs);  SNK_GC();
     read_params_ints::empty = py::stored_global<list<Int>>(list<Int>::to_fill());
-    // L59: print(total(empty), maybe(empty))
+    // L58: print(total(empty), maybe(empty))
     list<double> comp_21 = list<double>::with_room(py::room_of(read_params_ints::empty));
     {
         auto held_16 = read_params_ints::empty;
-        for (Int elt_21 : held_16) {  SNK_GC_WITH(comp_21, held_16, elt_21); SNK_POLL(59);
+        for (Int elt_21 : held_16) {  SNK_GC_WITH(comp_21, held_16, elt_21); SNK_POLL(58);
             double value_20{};
-            SNK_REQUIRE(py::to_float(elt_21, value_20), 59);
+            SNK_REQUIRE(py::to_float(elt_21, value_20), 58);
             comp_21.append(value_20);
         }
     }
-    double total_6 = read_params_ints::total(comp_21);  SNK_CHECK(59);
+    double total_6 = read_params_ints::total(comp_21);  SNK_CHECK(58);
     list<double> comp_22 = list<double>::with_room(py::room_of(read_params_ints::empty));
             SNK_KEEP(comp_22);
     {
         auto held_17 = read_params_ints::empty;
-        for (Int elt_22 : held_17) {  SNK_GC_WITH(held_17, elt_22); SNK_POLL(59);
+        for (Int elt_22 : held_17) {  SNK_GC_WITH(held_17, elt_22); SNK_POLL(58);
             double value_21{};
-            SNK_REQUIRE(py::to_float(elt_22, value_21), 59);
+            SNK_REQUIRE(py::to_float(elt_22, value_21), 58);
             comp_22.append(value_21);
         }
     }
     py::print(total_6, read_params_ints::maybe(Optional<list<double>>{py::some, comp_22}));
-            SNK_DROP(comp_22); SNK_CHECK_GC(59);
+            SNK_DROP(comp_22); SNK_CHECK_GC(58);
 }
 
 // The module's initialisation (read_params_ints.py's top): it runs once, at the first import of the
@@ -547,12 +543,14 @@ void snk_h_init()
     }
 }
 
-// L3: import statistics from collections.abc import Iterable
+// L45: xs = [1, 2, 3] print(total(xs), first(xs), first(xs, n=2), first(a=xs), maybe(xs), maybe())
+//         ys = kept(xs) print(len(ys), ys[3], xs, sum(ys, 0.0)) t = (1, 2) print(total(t),
+//         first(t), maybe(t), total((1, 2.5))) many:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    read_params_ints::snk_h_init();  SNK_CHECK(3);
+    read_params_ints::snk_h_init();  SNK_CHECK(45);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
