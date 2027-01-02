@@ -72,6 +72,8 @@ let of_std m = Option.map (fun ns -> (module_of m, List.map Module_stores.setter
    another module is asked for call by call ([typed_of]). *)
 let by_module = [ "collections"; "re" ]
 
+(* Those whose other form has classes below the typed ones *)
+let below_typed = [ "configparser"; "subprocess" ]
 (* whether its classes are generic in typed code *)
 let generic m = m = "collections" || m = "re" || m = "queue"
 

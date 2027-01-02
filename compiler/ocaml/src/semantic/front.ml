@@ -1313,7 +1313,9 @@ and load_unit_anew ~again ~may st (u : unit_) =
       (* (a module that a program loads may not copy objects, as asdict() of any object does: the compiler's own there) *)
       (* (typed code's form, until something wants the other: Anys.std_other) *)
       let late m = not whole && Syntax.Module_stores.of_module m = [] && List.mem m Syntax.Twins.by_module && not (Hashtbl.mem Anys.std_modules m) in
-      let twin m = match Syntax.Twins.of_std m with Some _ when late m -> None | Some t -> Some t | None -> enum_twin st m in
+      (* (the classes that loaded modules derive from stand below the typed ones, and their methods take those: Driver.Adapters) *)
+      let as_typed m = Class_consts.is_adapter u.pyname && List.mem m Syntax.Twins.below_typed in
+      let twin m = match Syntax.Twins.of_std m with Some _ when late m || as_typed m -> None | Some t -> Some t | None -> enum_twin st m in
       let absolute ~level m = if level = 0 then m else
           (match u.package with Some _ -> Some (from_module u { A.s = A.Pass; sloc = A.no_loc } m level) | None -> None) in
       let ast = if dynamic && not (Stdmods.in_dir u.path) && not (Enum_twins.is_twin u.pyname)
