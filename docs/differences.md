@@ -19,7 +19,8 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 
 - An int where a float is expected is converted to a float (SPEC.md 8.1 item 14), with a
   `cpython-diff` warning at the site (Warnings): `x: float = 2; print(x)` prints `2.0` where
-  CPython prints `2`; an int above 2**53 loses its low digits, which CPython keeps (a literal that no float is, is an error).
+  CPython prints `2`; an int above 2**53 loses its low digits, which CPython keeps (in typed code an int literal, or
+  an operation of literals alone, that no float is, `2**53 + 1`, is an error; an int that a name holds, a constant's too, is converted).
   In typed code it is so for the int literals of a name without a hint too, where a use of the name needs floats: after `ys = [0]` and
   `ys.append(1.5)` the list prints as `[0.0, 1.5]` ([An int literal without a hint](types.md#an-int-literal-without-a-hint)).
   So is one given to a `deque`, `defaultdict`, `Queue` or another object of the library that holds floats
