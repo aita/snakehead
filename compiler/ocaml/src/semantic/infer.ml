@@ -1289,7 +1289,7 @@ let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : 
         Implicit.active := false;
         let name = match String.index_opt k '(' with Some i -> String.sub k 0 i | None -> k in
         raise (Syntax.Diag.Error (A.no_loc, "cannot infer the result of " ^ Implicit.short name ^ ": add a hint"))
-      | exception ((Class_consts.Load_again | Class_consts.Together | Anys.Widened | Implicit.Endless) as e) -> Implicit.active := false; raise e   (* (the program is loaded anew) *)
+      | exception ((Class_consts.Load_again | Syntax.Make_forms.Load_again | Class_consts.Together | Anys.Widened | Implicit.Endless) as e) -> Implicit.active := false; raise e   (* (the program is loaded anew) *)
       | exception e -> Implicit.active := false; if again () then (settled n; loop (n + 1) false) else raise e in
     Implicit.starts_over := false; Implicit.runs_checked := 0;
     Unchanged.order_too := false; Unchanged.complete_too := false;

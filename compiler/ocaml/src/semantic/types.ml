@@ -1468,7 +1468,10 @@ let suspect () = match !into_hinted with
   | Inferred (Some (Param (m, l))) -> Anys.suspect := Option.map (fun f -> Anys.Param_at (f, l)) (Hashtbl.find_opt mod_files m)
   | Inferred (Some (Attr f)) -> Anys.suspect := Some (Anys.Attr f)
   | _ -> ()
-let mixed_mod () = Hashtbl.length mixed_mods > 0 && not !typed_only && Hashtbl.mem mixed_mods !cur_mod
+(* Set while the container is checked that make() gives dynamic code (Check.snakehead_make): typed code in a module of dynamic code *)
+let made_here = ref false
+let as_made_here f = let was = !made_here in made_here := true; Fun.protect ~finally:(fun () -> made_here := was) f
+let mixed_mod () = Hashtbl.length mixed_mods > 0 && not !typed_only && not !made_here && Hashtbl.mem mixed_mods !cur_mod
 (* ... and the statement being checked is none that is left to dynamic code's ways (Anys.left_stmts) *)
 let left_now = ref false
 let mixed_now () = not !left_now && mixed_mod ()
@@ -1598,7 +1601,7 @@ let is_dyn_exit (m : meth) =
 (* Set while a typed module's argument is boxed for a function of dynamic code *)
 let boxing_for_dynamic = ref false
 
-let dynamic_now () = Hashtbl.length dynamic_mods > 0 && not !typed_only && (!boxing_for_dynamic || Hashtbl.mem dynamic_mods !cur_mod)
+let dynamic_now () = Hashtbl.length dynamic_mods > 0 && not !typed_only && not !made_here && (!boxing_for_dynamic || Hashtbl.mem dynamic_mods !cur_mod)
 
 (* The parameters of dynamic modules' functions (their variables): an Any one takes what dynamic code
    boxes, a tuple or a function too, from a typed caller *)

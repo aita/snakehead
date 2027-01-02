@@ -166,7 +166,7 @@ let candidates st pyname = candidates_in (search_path st) pyname
    whether the program or a standard module imports it; it is ignored, as CPython ignores it.
    Every other standard module stays shadowable, as CPython's sys.path[0] shadows it (a
    random.py), with a warning (shadow_warning). *)
-let unshadowable = [ "sys"; "math"; "time"; "itertools"; "abc"; "gc"; "_snakehead_heap"; "_snakehead_protocols"; "_snakehead_log"; "snakehead_rational" ]
+let unshadowable = [ "sys"; "math"; "time"; "itertools"; "abc"; "gc"; "_snakehead_heap"; "_snakehead_protocols"; "_snakehead_log"; "snakehead_rational"; "_dyn_make" ]
 
 (* The names of snakehead.runtime (and of snakehead, where 0.2 had them) that are a standard module's, written in Python: importing them imports
    that module (rewritten where imports are read). *)
@@ -1187,6 +1187,8 @@ and load_unit_anew ~again ~may st (u : unit_) =
         Syntax.Scope_errors.check parsed;
         type_statements ~top:true parsed.body;
         if not (Stdmods.in_dir u.path) then Stdmods.check_files parsed.body;
+        (* (before the types in python mode's expressions go: Plain_hints) *)
+        let parsed = Syntax.Make_forms.module_ ~dynamic:(is_dynamic st.dialects ~name:u.pyname u.path src parsed) parsed in
         (* open(), input() and sys.stdin, which every module sees, are io's *)
         let parsed = if u.pyname <> "io" && u.pyname <> "snakehead_sys" then Syntax.Implicit_import.files ~allowed:!Stdmods.files_allowed parsed else parsed in
         let parsed = if Stdmods.in_dir u.path then parsed else
@@ -2620,6 +2622,8 @@ let reach ?(register = Project.Reg_none) st (root : unit_) =
        List.iter (List.iter look) (W.blocks s);
        match s.s with A.FunctionDef f -> List.iter look f.body | A.ClassDef c -> List.iter look c.cbody | _ -> () in
      List.iter (fun (u : unit_) -> if not (Stdmods.in_dir u.path) then List.iter look u.ast.body) st.order);
+  (* what make() is written with (Check.made_as) *)
+  Option.iter (fun u -> List.iter (visit u) Syntax.Make_forms.names) (Hashtbl.find_opt st.units Syntax.Make_forms.source);
   let of_module = Hashtbl.create 64 in
   Hashtbl.iter (fun (m, n) () -> Hashtbl.replace of_module m (n :: Option.value (Hashtbl.find_opt of_module m) ~default:[])) seen;
   Hashtbl.filter_map_inplace (fun _ l -> Some (List.sort compare l)) of_module;
@@ -3813,7 +3817,7 @@ let path_of_module md = Option.map (fun (_, _, path) -> path) (Hashtbl.find_opt 
    concerned as Anys, more of them until it does, at last all of them (Anys). The error of a program that does
    not pass so either is that of all of them taken as Anys. *)
 let rec load_program ?(project : Project.t = Project.empty) source : program =
-  Wider_hints.told := false;
+  Wider_hints.told := false; Syntax.Make_forms.asked := !Dynamic.late_names;
   Hashtbl.reset Whose.no_proof; Types.Later_none.reset (); Types.param_asked := false;
   Anys.reset (); Hashtbl.reset Context.wanted_names; Hashtbl.reset Types.wanted_bridges; Late_fields.reset (); Dropped_hints.reset (); Module_values.reset (); Int_literals.reset (); Syntax.Memo.reset (); Syntax.Module_stores.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false; Types.identity_solved := false;
   Check.same_name := None;
@@ -3953,6 +3957,8 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     (* (what was one name for a field and a method are two in the next) *)
     (* (a class of several bases that another module may read: Syntax.Several_bases) *)
     | exception Syntax.Several_bases.Load_again -> go again
+    (* (a value of any type that make() is given in typed code) *)
+    | exception Syntax.Make_forms.Load_again -> Hashtbl.reset parsed_files; once_more (); go again
     | _ when !Syntax.Own_member.found -> Check.same_name := None; go true
     | exception (Syntax.Diag.Error _ | Failure _) when !Syntax.Own_member.found -> Check.same_name := None; go true
     | exception (Module_values.Load_again | Syntax.Diag.Error _ | Failure _ | Anys.Widened) when Module_values.again () -> go true

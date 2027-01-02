@@ -5737,6 +5737,11 @@ and check_call_ fs ?expected loc (f : A.expr) args kws : expr =
   | A.Name (n, _) when global_of fs n = Some (GTyping "Future") ->
     error loc "Future() is not supported: a Future comes from InterpreterPoolExecutor.submit()"
   | A.Name (n, _) when global_of fs n = Some (GTyping "narrow") -> snakehead_narrow fs loc args kws
+  | A.Name (n, _) when global_of fs n = Some (GTyping "make") -> snakehead_make fs loc args kws
+  | A.Name (n, _) when n = made_by "arg" -> (match args with [ t; at; x ] -> made_argument fs loc t at x | _ -> assert false)
+  | A.Name (n, _) when n = Hidden.made -> (match args with
+      | [ { desc = A.Constant (A.Int k); _ }; x ] -> made_as fs loc (Hashtbl.find made_types (int_of_string k)) x
+      | _ -> assert false)
   | A.Name (n, _) when global_of fs n = Some (GTyping "third_party_notices") ->
     (* the text of THIRD-PARTY-NOTICES.txt, with what the hosts added (runtime/src/notices.cpp) *)
     call_builtin ThirdPartyNotices TStr loc (simple_args fs loc n args kws 0)
@@ -5823,6 +5828,251 @@ and typing_cast fs loc args kws =
        (ty_name target) (ty_name src) narrow);
   let x = expect_ty loc ~target x in
   { x with ty = target }
+
+(* snakehead.types.make(T, x) (docs/types.md, "make"): a new container of the type T, of what x holds, an int where T has a float
+   a float, and a bool where it has an int an int. Written as the displays and comprehensions of typed code that a program would
+   write, each item by made_as; what x is where that is known only when the program runs, stdlib/_dyn_make.py reads. In dynamic
+   code x is evaluated as that code does, and the rest as typed code is (Types.made_here): the container has its type for good, as
+   one that typed code gives to dynamic code has, or is one of dynamic code's own again (fixed_type=False). *)
+and snakehead_make fs loc args kws =
+  let dynamic = dynamic_now () in
+  let fixed = List.filter (fun (k : A.keyword) -> k.arg = Some "fixed_type") kws and kws = List.filter (fun (k : A.keyword) -> k.arg <> Some "fixed_type") kws in
+  let fixed_type = match fixed with
+    | [] -> true
+    | { value = { desc = A.Constant (A.Bool b); _ }; _ } :: _ -> b
+    | k :: _ -> error k.kloc "fixed_type of make() is written as True or False: what it makes is known when the program is compiled" in
+  let t, args = match args with
+    | t :: args -> (t, args)
+    | [] -> error loc "make() takes a type, and what the new container is to hold" in
+  if not fixed_type && not dynamic then
+    error (List.hd fixed).kloc "make() with fixed_type=False is for python mode: a container of snakehead mode has its type always (take it out)";
+  List.iter (fun (a : A.expr) -> match a.desc with A.Starred _ -> error a.loc "make() with *args is not supported yet" | _ -> ()) args;
+  List.iter (fun (k : A.keyword) -> if k.arg = None then error k.kloc "make() with **kwargs is not supported yet") kws;
+  (* what dynamic code gives: each value once, in order, as an Any *)
+  let held = ref [] in
+  let given (a : A.expr) =
+    if not dynamic then a
+    else begin
+      let v, s = hold_hidden fs loc (Printf.sprintf "given_%d" (List.length !held)) a.loc (to_any a.loc (check_any fs a)) in
+      held := s :: !held;
+      a_name v.vname a.loc
+    end in
+  let args = List.map given args in
+  let kws = List.map (fun (k : A.keyword) -> { k with value = given k.value }) kws in
+  let made = as_made_here (fun () ->
+      let ty = type_argument fs t in
+      let rec with_deque t = match t with
+        | TClass c -> made_of_one c
+        | TList t | TSet t | TFrozenSet t | TTupleOf t | TOptional t | TMaybe t -> with_deque t
+        | TDict (k, t) -> with_deque k || with_deque t
+        | TTuple ts | TUnion ts -> List.exists with_deque ts
+        | _ -> false in
+      if dynamic && with_deque ty then error t.A.loc "make(%s, ...) in python mode: a deque in another container is not supported yet (make(deque[int], ...) is)" (ty_name ty);
+      match ty, args with
+      | (TList _ | TDict _ | TSet _ | TFrozenSet _ | TTupleOf _ | TTuple _), _ when kws <> [] -> error loc "make(%s, ...) takes one value, what it is to hold" (ty_name ty)
+      | TTuple _, [] -> error loc "make(%s) needs the items" (ty_name ty)
+      | (TList _ | TDict _ | TSet _), [] -> expect_ty loc ~target:ty (check_expr fs ~expected:ty (match ty with
+          | TList _ -> A.mk (A.List []) loc | TDict _ -> A.mk (A.Dict ([], [])) loc | _ -> a_call (own_builtin fs "set") [] loc))
+      | (TFrozenSet _ | TTupleOf _), [] -> typed_container fs loc (match ty with TFrozenSet _ -> "frozenset" | _ -> "tuple") (a_name (own_builtin fs (match ty with TFrozenSet _ -> "frozenset" | _ -> "tuple")) loc) ty [] []
+      | (TList _ | TDict _ | TSet _ | TFrozenSet _ | TTupleOf _ | TTuple _), [ x ] -> made_as fs loc ty x
+      | (TList _ | TDict _ | TSet _ | TFrozenSet _ | TTupleOf _ | TTuple _), _ -> error loc "make(%s, ...) takes one value, what it is to hold" (ty_name ty)
+      | TClass c, _ when c.targs <> [] -> made_object fs loc c args kws
+      | TClass c, _ when c.tparams <> [] -> error t.A.loc "make() takes a generic class with its types, as in %s[int]" c.cname
+      | _ -> error t.A.loc "make() takes a container's type or a generic class's with its types (list[int], dict[str, float], Box[int]): write %s" 
+               (match ty with TInt | TFloat | TBool | TStr -> ty_name ty ^ "(x)" | TClass c -> c.cname ^ "(...)" | _ -> "the value itself")) in
+  if not dynamic then made
+  else begin
+    let rec rows = function TList (TList t) -> boxed_in_dynamic (TList t) || rows (TList t) | _ -> false in
+    (* (the container itself, and no list of dynamic code's own with its items, which to_any makes of one that nothing else holds) *)
+    let x = match made.ty with
+      | TList TAny | TDict (TStr, TAny) -> to_any loc made
+      | TList _ | TDict _ | TSet _ | TFrozenSet _ when boxed_in_dynamic made.ty || rows made.ty -> Builtin_facts.call (Dyn "reflist") TAny loc [ made ]
+      | _ -> to_any loc made in
+    let x = if fixed_type then x else
+        let v, s = hold_hidden fs loc "fixed" loc x in
+        held := s :: !held;
+        to_any loc (as_made_here (fun () -> check_expr fs (a_call (made_by "loose") [ a_name v.vname loc ] loc))) in
+    if !held = [] then x
+    else
+      let v, s = hold_hidden fs loc "made" loc x in
+      mk (Comp (List.rev (s :: !held), v)) TAny loc
+  end
+
+and made_by n = Syntax.Make_forms.bound n
+
+(* An argument of make(Box[float], ...) in dynamic code (Syntax.Make_forms), as the parameter that it is for has it: of a class of dynamic code's,
+   whose hints say nothing, as it is *)
+and made_argument fs loc (t : A.expr) (at : A.expr) (x : A.expr) =
+  let given = to_any x.loc (check_any fs x) in
+  match as_made_here (fun () -> type_argument fs t) with
+  | TClass c when c.targs <> [] -> (
+    let params = as_made_here (fun () -> ensure_fields fs.menv c ~reader:fs; ctor_params c) in
+    let p = match at.desc with
+      | A.Constant (A.Int i) -> List.nth_opt params (int_of_string i)
+      | A.Constant (A.Str n) -> List.find_opt (fun (p : param) -> p.pname = n) params
+      | _ -> None in
+    match p with
+    | Some p when p.pkind <> VarArgs && not (has_type_var p.pty) ->
+      let v, s = hold_hidden fs loc "given" x.loc given in
+      let r, last = hold_hidden fs loc "argument" x.loc (as_made_here (fun () -> made_as fs loc p.pty (a_name v.vname x.loc))) in
+      mk (Comp ([ s; last ], r)) r.vty loc
+    | _ -> given)
+  | _ -> given
+
+(* A standard class whose objects are made of their items: a deque *)
+and made_of_one (c : cls) = (generic_of c).cname = "deque" && Stdmods.is_std_module (generic_of c).cmod
+
+(* Whether the two are containers of one kind, or objects of one generic class *)
+and same_container a b = match a, b with
+  | TList _, TList _ | TDict _, TDict _ | TSet _, TSet _ | TFrozenSet _, TFrozenSet _ | (TTuple _ | TTupleOf _), (TTuple _ | TTupleOf _) -> true
+  | TClass c, TClass d -> c.targs <> [] && generic_of c == generic_of d
+  | _ -> false
+and holds_container = function
+  | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTupleOf _ | TTuple _ -> true
+  | TClass c -> made_of_one c
+  | TOptional t | TMaybe t -> holds_container t
+  | TUnion ts -> List.exists holds_container ts
+  | _ -> false
+
+(* An object of the generic class [c]: each argument as its parameter's type has it *)
+and made_object fs loc (c : cls) args kws =
+  ensure_fields fs.menv c ~reader:fs;
+  match c.targs, args with
+  | [ t ], x :: rest when made_of_one c -> construct fs loc c (made_call (TList t) x :: rest) kws
+  | _ ->
+    let params = ctor_params c in
+    let as_param (p : param option) (x : A.expr) = match p with
+      | Some p when p.pkind <> VarArgs && not (has_type_var p.pty) -> made_call p.pty x
+      | _ -> x in
+    construct fs loc c (List.mapi (fun i x -> as_param (List.nth_opt params i) x) args)
+      (List.map (fun (k : A.keyword) -> { k with value = as_param (List.find_opt (fun (p : param) -> Some p.pname = k.arg) params) k.value }) kws)
+
+(* ... [x] as a [ty], for a place in a tree *)
+and made_call ty (x : A.expr) =
+  let k = match Hashtbl.fold (fun k t at -> if equal_ty t ty then Some k else at) made_types None with
+    | Some k -> k
+    | None -> let k = Hashtbl.length made_types in Hashtbl.replace made_types k ty; k in
+  a_call Hidden.made [ A.mk (A.Constant (A.Int (string_of_int k))) x.loc; x ] x.loc
+
+and made_as fs loc ty (x : A.expr) : expr =
+  let e desc = A.mk desc x.loc in
+  let typed (a : A.expr) = expect_ty loc ~target:ty (check_expr fs ~expected:ty a) in
+  let elt k = Printf.sprintf "%s%d" (Hidden.part "made" x.loc) k in
+  let depth = (incr made_depth; !made_depth) in
+  Fun.protect ~finally:(fun () -> decr made_depth) @@ fun () ->
+  try made_as_ fs loc ty x ~depth ~e ~typed ~elt with
+  | Syntax.Diag.Error (l, why) when l.col >= 10000 -> raise (Syntax.Diag.Error (x.loc, why))
+
+and made_as_ fs loc ty (x : A.expr) ~depth ~e ~typed ~elt : expr =
+  let item = e (A.Name (elt depth, A.Made)) in
+  (* (what a comprehension builds is named by its place (Hidden.comp): one in another has another) *)
+  let over kind xs target iter = A.mk (A.Comp (kind, xs, [ { A.target; iter; ifs = [] } ])) { x.loc with col = x.loc.col + 10000 * depth } in
+  let starred = List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) in
+  (* the value once, under a name, and what is made of it *)
+  let hold (v : expr) f =
+    let v, s = hold_hidden fs loc (Printf.sprintf "source%d" depth) x.loc v in
+    let r, last = hold_hidden fs loc (Printf.sprintf "result%d" depth) x.loc (f (a_name v.vname x.loc) v.vty) in
+    mk (Comp ([ s; last ], r)) r.vty loc in
+  let wrong (t : ty) = error x.loc "make(): a %s where %s is expected" (ty_name t) (ty_name ty) in
+  let reads name args = a_call name args x.loc in
+  let any_read name args = if global_of fs name = None then Syntax.Make_forms.ask (); a_call name args x.loc in
+  match ty, x.desc with
+  (* (a list, for a deque in another container) *)
+  | TClass c, _ when made_of_one c && (match x.desc with A.List _ | A.Tuple _ | A.Comp _ -> true | _ -> false) -> made_object fs loc c [ x ] []
+  (* what is written there: each item as the type has it *)
+  | TList t, (A.List xs | A.Tuple xs) when not (starred xs) -> typed (e (A.List (List.map (made_call t) xs)))
+  | TSet t, (A.List (_ :: _ as xs) | A.Tuple (_ :: _ as xs) | A.Set xs) when not (starred xs) -> typed (e (A.Set (List.map (made_call t) xs)))
+  | TList t, A.Comp ((`List | `Gen), [ y ], gs) -> typed (e (A.Comp (`List, [ made_call t y ], gs)))
+  | TSet t, A.Comp ((`List | `Gen | `Set), [ y ], gs) -> typed (e (A.Comp (`Set, [ made_call t y ], gs)))
+  | TDict (k, v), A.Dict (ks, vs) when List.for_all Option.is_some ks ->
+    typed (e (A.Dict (List.map (Option.map (made_call k)) ks, List.map (made_call v) vs)))
+  | TDict (k, v), A.Comp (`Dict, [ a; b ], gs) -> typed (e (A.Comp (`Dict, [ made_call k a; made_call v b ], gs)))
+  | TTuple ts, (A.Tuple xs | A.List xs) when List.length ts = List.length xs && not (starred xs) -> typed (e (A.Tuple (List.map2 made_call ts xs)))
+  | (TFrozenSet _ | TTupleOf _), _ ->
+    hold (check_expr fs (made_call (match ty with TFrozenSet t -> TSet t | TTupleOf t -> TList t | t -> t) x)) (fun v _ ->
+        typed (reads (own_builtin fs (match ty with TFrozenSet _ -> "frozenset" | _ -> "tuple")) [ v ]))
+  (* (what only a loop takes: a range, enumerate()) *)
+  | (TList t | TSet t), _ when only_iterated fs x -> typed (over (match ty with TList _ -> `List | _ -> `Set) [ made_call t item ] item x)
+  | _ ->
+    let v = check_expr fs x in
+    match ty, v.ty with
+    | TAny, _ -> to_any loc v
+    | TFloat, TFloat | TInt, TInt -> v
+    | TInt, TBool -> check_expr fs (reads (own_builtin fs "int") [ x ])
+    | TFloat, (TInt | TBool) -> check_expr fs (reads (own_builtin fs "float") [ x ])
+    | TInt, TAny -> check_expr fs (any_read (made_by "whole") [ x ])
+    | TFloat, TAny -> check_expr fs (any_read (made_by "real") [ x ])
+    | TList t, TAny -> typed (over `List [ made_call t item ] item (any_read (made_by "items") [ x ]))
+    | TSet t, TAny -> typed (over `Set [ made_call t item ] item (any_read (made_by "items") [ x ]))
+    | TList t, _ -> typed (over `List [ made_call t item ] item x)
+    | TSet t, _ -> typed (over `Set [ made_call t item ] item x)
+    | TDict (k, t), TAny ->
+      hold (check_expr fs (any_read (made_by "pairs") [ x ])) (fun v _ ->
+          let at i = e (A.Subscript (v, i)) in
+          typed (over `Dict [ made_call k (at item); made_call t (at (e (A.BinOp (item, A.Add, a_int 1 x.loc)))) ] item
+                   (reads (own_builtin fs "range") [ a_int 0 x.loc; reads (own_builtin fs "len") [ v ]; a_int 2 x.loc ])))
+    | TDict (k, t), from ->
+      let key = e (A.Name (elt depth ^ "k", A.Made)) in
+      let pairs = match from with TDict _ -> e (A.Call (e (A.Attribute (x, "items")), [], [])) | _ -> x in
+      typed (over `Dict [ made_call k key; made_call t item ] (e (A.Tuple [ key; item ])) pairs)
+    | TTuple ts, TAny ->
+      hold (check_expr fs (any_read (made_by "fields") [ x; a_int (List.length ts) x.loc; e (A.Constant (A.Str (ty_name ty))) ])) (fun v _ ->
+          typed (e (A.Tuple (List.mapi (fun i t -> made_call t (e (A.Subscript (v, a_int i x.loc)))) ts))))
+    | TTuple ts, TTuple us when List.length ts = List.length us ->
+      hold v (fun v _ -> typed (e (A.Tuple (List.mapi (fun i t -> made_call t (e (A.Subscript (v, a_int i x.loc)))) ts))))
+    | _, TAny -> made_of_any fs loc ty v
+    | _, from when equal_ty from ty && not (holds_container ty) -> v
+    | (TOptional _ | TUnion [ _; TNone ]), TNone -> typed x
+    | (TOptional t | TUnion [ t; TNone ]), _ when not (match v.ty with TOptional _ | TUnion _ -> true | _ -> false) -> expect_ty loc ~target:ty (made_as fs loc t x)
+    | TUnion ts, from when not (List.exists (equal_ty from) ts) && not (match from with TUnion _ | TOptional _ -> true | _ -> false) -> (
+        match from with
+        | TBool when List.mem TInt ts -> expect_ty loc ~target:ty (made_as fs loc TInt x)
+        | (TBool | TInt) when List.mem TFloat ts -> expect_ty loc ~target:ty (made_as fs loc TFloat x)
+        | _ -> (match List.filter (same_container from) ts with
+            | [ t ] -> expect_ty loc ~target:ty (made_as fs loc t x)
+            | _ -> wrong from))
+    | TClass c, t when made_of_one c && t <> TAny -> made_object fs loc c [ x ] []
+    | _ -> typed x
+
+(* A type that is an argument, as it was written: `...` is a value of dynamic code (Syntax.Small_forms) *)
+and type_argument fs (t : A.expr) =
+  ann_ty fs.menv (Syntax.Ctxmgr.map_expr (fun (e : Syntax.Ast.expr) -> match e.desc with
+      | Syntax.Ast.Name n when n = Syntax.Small_forms.ellipsis_name -> { e with desc = Syntax.Ast.Constant Syntax.Ast.Ellipsis }
+      | _ -> e) (A.as_hint t))
+
+and only_iterated fs (x : A.expr) =
+  let warnings = !Syntax.Diag.warnings in
+  let none = (match check_expr fs x with _ -> false | exception Syntax.Diag.Error _ -> true) in
+  Syntax.Diag.warnings := warnings;
+  none
+
+(* ... of an Any [v], which is tested as the program runs: of a union the containers are told by their kind, the numbers by what it has of them *)
+and made_of_any fs loc ty (v : expr) =
+  let members = match ty with TUnion ts -> ts | TOptional t | TMaybe t -> [ t; TNone ] | _ -> [] in
+  let has t = List.exists (equal_ty t) members in
+  let kind = function
+    | TList _ -> Some "list" | TDict _ -> Some "dict" | TSet _ -> Some "set" | TFrozenSet _ -> Some "frozenset" | TTuple _ | TTupleOf _ -> Some "tuple" | _ -> None in
+  let containers = List.filter_map (fun t -> Option.map (fun k -> (k, t)) (kind t)) members in
+  let numbers = (has TInt && not (has TBool)) || (has TFloat && not (has TInt)) in
+  let tested (v : expr) = if dyn_reads_as ty then dyn_to v.loc ~target:ty v else expect_ty loc ~target:ty v in
+  if containers = [] && not numbers then tested v
+  else begin
+    List.iter (fun (k, _) -> if List.length (List.filter (fun (k', _) -> k = k') containers) > 1 then
+                  error loc "make(): a value whose type is known only when it runs, where %s is expected: which %s it is meant to be is not known" (ty_name ty) k) containers;
+    let held, set = hold_hidden fs loc "any" v.loc v in
+    let x = a_name held.vname v.loc in
+    let e desc = A.mk desc v.loc in
+    let flag b = e (A.Constant (A.Bool b)) in
+    if numbers && global_of fs (made_by "number") = None then Syntax.Make_forms.ask ();
+    let rest = if not numbers then mk (Local held) held.vty v.loc else check_expr fs (a_call (made_by "number") [ x; flag (has TBool); flag (has TInt); flag (has TFloat) ] v.loc) in
+    let rest () = tested rest in
+    let value = List.fold_right (fun (k, t) rest () ->
+        let test = check_expr fs (a_call (own_builtin fs "isinstance") [ x; a_name (own_builtin fs k) v.loc ] v.loc) in
+        let yes = expect_ty loc ~target:ty (made_as fs loc t x) in
+        mk (IfExp (test, yes, rest ())) ty loc) containers rest () in
+    let out, last = hold_hidden fs loc "chosen" v.loc value in
+    mk (Comp ([ set; last ], out)) ty loc
+  end
 
 (* snakehead.narrow(T, x) (SPEC.md 3.4): x as a T, or TypeError("expected T, got U"), the same
    under CPython (the support package) and compiled. T is one class isinstance takes; the result
@@ -18795,7 +19045,7 @@ let import_names menv modname (names : A.alias list) =
         | ("collections.abc" | "typing"), ("Iterable" | "Sequence" | "Mapping") -> true   (* (a parameter's: Syntax.Read_params) *)
         | "_collections_abc", ("dict_keys" | "dict_values" | "dict_items") when Stdmods.in_std_module () -> true
         (* (what stands in annotations; `from snakehead import` gives the same) *)
-        | "snakehead.types", n -> n = "Ordered" || n = "Numeric" || n = "narrow" || fixed_of_name n <> None
+        | "snakehead.types", n -> n = "Ordered" || n = "Numeric" || n = "narrow" || n = "make" || fixed_of_name n <> None
         | "snakehead.runtime", n -> n = "third_party_notices"
         | "snakehead.pragma", ("noalloc" | "noraise") -> true
         | "snakehead.pragma", "cpp" when Stdmods.in_std_module () -> true
@@ -18817,7 +19067,7 @@ let import_names menv modname (names : A.alias list) =
           else if modname = "snakehead" then error a.alias_loc "from snakehead import %s: the support package has no %s" a.aname a.aname
           else error a.alias_loc "from snakehead.pragma import %s: the module has no %s (it has noalloc and noraise)" a.aname a.aname
         else if modname = "snakehead.types" && not ok then
-          error a.alias_loc "from snakehead.types import %s: the module has no %s (it has the fixed-width types i8 ... u64, f32, f64, Ordered, Numeric, Closable, Seekable and narrow)" a.aname a.aname
+          error a.alias_loc "from snakehead.types import %s: the module has no %s (it has the fixed-width types i8 ... u64, f32, f64, Ordered, Numeric, Closable, Seekable, narrow and make)" a.aname a.aname
         else if modname = "snakehead.runtime" && not ok then
           error a.alias_loc "from snakehead.runtime import %s: the module has no %s (it has heap_info, HeapInfo, collect_for and third_party_notices)" a.aname a.aname
         else if not !Stdmods.files_allowed

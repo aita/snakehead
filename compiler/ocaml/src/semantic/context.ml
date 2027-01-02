@@ -89,6 +89,9 @@ module Hidden = struct
     let p = h "builtin_" in
     if String.starts_with ~prefix:p name then Some (String.sub name (String.length p) (String.length name - String.length p)) else None
 
+  (* `made k x` in a tree: x as the k-th of made_types has it (Check.made_as) *)
+  let made = h "made"
+
   (* the list (set, dict, answer) a comprehension builds *)
   let comp (loc : A.loc) = h (Printf.sprintf "comp_%d_%d" loc.line loc.col)
 
@@ -331,6 +334,10 @@ module Hidden = struct
     if Names.is_hidden name then Names.cpp (Printf.sprintf "%s_%d_%d" name loc.line loc.col)
     else Names.cpp (h (Printf.sprintf "v_%s_%d_%d" (Names.cpp name) loc.line loc.col))
 end
+
+(* The types that Hidden.made names by their number. Lifetime: one program *)
+let made_types : (int, ty) Hashtbl.t = Hashtbl.create 8
+let made_depth = ref 0
 
 (* -- function scope --------------------------------------------------------------- *)
 
