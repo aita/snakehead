@@ -72,8 +72,6 @@ let cmp_text = function
 
 (* -- expressions ------------------------------------------------------------------ *)
 
-let member_name fx (n : string) = if Hashtbl.mem fx.shadow n then C.Arrow (C.Id "this", n) else C.Id n
-
 let self_expr fx =
   match (fx.self_via, fx.self_cls) with
   | Some n, _ -> C.Id n

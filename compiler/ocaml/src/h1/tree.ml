@@ -161,13 +161,10 @@ type module_ = { body : stmt list }
 let no_loc = S.no_loc
 let type_statement = S.type_statement
 let copied = S.copied
-let copy_columns = S.copy_columns
-let loop_copies = S.loop_copies
 let in_loop_copy = S.in_loop_copy
 let constant_copy = S.constant_copy
 let written = S.written
 let written_there = S.written_there
-let span = S.span
 
 let mk desc loc = { desc; loc }
 

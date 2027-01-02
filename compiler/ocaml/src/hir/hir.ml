@@ -1020,14 +1020,6 @@ let fixed_of_name = function
 
 let fixed_is_float = function F32 | F64 -> true | _ -> false
 
-(* The range of a fixed-width integer type. *)
-let fixed_range = function
-  | I8 -> (-128L, 127L) | I16 -> (-32768L, 32767L) | I32 -> (-2147483648L, 2147483647L)
-  | I64 -> (Syntax.Int_mode.min_value (), Syntax.Int_mode.max_value ())
-  | U8 -> (0L, 255L) | U16 -> (0L, 65535L) | U32 -> (0L, Int64.min 4294967295L (Syntax.Int_mode.max_value ()))
-  | U64 -> (0L, Syntax.Int_mode.max_value ())   (* what an int can hold; a u64 itself goes up to 2**64 - 1 *)
-  | F32 | F64 -> (0L, 0L)
-
 (* Whether a value of the width may be none an int holds (SPEC.md 3.3): a u64; with an int of 32 bits an i64 and a u32
    too. A comparison, a print or a division then takes the fixed-width value itself, and any other
    read as an int is tested where an int has a fixed size (OverflowError). *)

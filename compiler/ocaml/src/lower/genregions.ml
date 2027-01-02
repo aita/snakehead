@@ -16,7 +16,6 @@ let lblock fx sx (b : stmt list) = !lblock_ref fx sx b
 (* The generator a call makes, whether a block suspends, whether closing a generator runs
    code: Semantic.Cpp_shape, which the restrictions read too. *)
 let direct_gen = Semantic.Cpp_shape.direct_gen
-let all_stmts = Semantic.Cpp_shape.all_stmts
 let has_yield = Semantic.Cpp_shape.has_yield
 let gen_closes = Semantic.Cpp_shape.gen_closes
 

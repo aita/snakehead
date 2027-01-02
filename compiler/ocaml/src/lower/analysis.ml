@@ -16,8 +16,6 @@ let stable = Semantic.Cpp_shape.stable
 
 let callee_raises = Semantic.Effects.callee_raises
 
-let has_raising_call = Semantic.Cpp_shape.has_raising_call
-
 (* -- always returns --------------------------------------------------------------- *)
 
 let rec always_returns (body : stmt list) = List.exists stmt_returns body
@@ -36,7 +34,6 @@ and stmt_returns (s : stmt) =
    too. *)
 
 let blocks_of = Semantic.Cpp_shape.blocks_of
-let own_vars = Semantic.Cpp_shape.own_vars
 
 type decision = Semantic.Cpp_shape.decision =
   | Init of int  (** declared by the assignment with this id *)

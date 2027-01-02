@@ -173,8 +173,6 @@ let on_cycle_of (succ : int array array) =
       | vs -> List.iter (fun v -> cyc.(v) <- true) vs) (sccs_of succ);
   cyc
 
-let on_cycle g = on_cycle_of g.succ
-
 (* A fixed point over numbered nodes, evaluated as a global one would be: in rounds, each in
    increasing order, until a round changes nothing. Only the nodes marked dirty are evaluated
    again: an evaluation whose inputs have not changed since the last one gives what that gave,

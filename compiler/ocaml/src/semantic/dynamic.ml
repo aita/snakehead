@@ -3034,7 +3034,6 @@ let items_name t = Option.map snd (List.find_opt (fun (u, _) -> Hir.equal_ty t u
 
 (* random.choice() and choices(), a function or a method of Random, whose first argument is any value with an item at each index *)
 let chooses home name = (name = "choice" || name = "choices") && home = "random" && Stdmods.is_std_module home
-let of_sequence (a : A.expr) = A.mk (A.Call (A.mk (A.Name "<sequence>") a.loc, [ a ], [])) a.loc
 
 
 let inplace_name op = "<i" ^ op ^ ">"

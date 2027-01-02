@@ -211,24 +211,6 @@ let check_instantiable loc (c : Hir.cls) =
 let rec checks_abstract (c : Hir.cls) =
   (c.cname = "ABC" && is_std_module c.cmod) || (match c.base with Some b -> checks_abstract b | None -> false)
 
-(* An abstract method's body that only says it is abstract: docstring, `...`, pass or raise
-   NotImplementedError[(message)]. Gives the message the error reports when it runs. *)
-let trivial_abstract_body (body : A.stmt list) =
-  let msg = ref "" in
-  let ok = List.for_all (fun (s : A.stmt) ->
-      match s.s with
-      | A.Expr { desc = A.Constant (A.Str _ | A.Ellipsis); _ } | A.Pass -> true
-      | A.Raise (Some { desc = A.Name "NotImplementedError"; _ }, None) -> true
-      | A.Raise (Some { desc = A.Call ({ desc = A.Name "NotImplementedError"; _ }, [], []); _ }, None) -> true
-      | A.Raise (Some { desc = A.Call ({ desc = A.Name "NotImplementedError"; _ }, [ { desc = A.Constant (A.Str m); _ } ], []); _ }, None) ->
-        msg := m; true
-      | _ -> false) body in
-  if ok then Some !msg else None
-
-(* Whether it only returns None, as CPython runs it: docstring, `...` and pass *)
-let gives_none (body : A.stmt list) =
-  List.for_all (fun (s : A.stmt) -> match s.s with A.Expr { desc = A.Constant (A.Str _ | A.Ellipsis); _ } | A.Pass -> true | _ -> false) body
-
 (* -- modules Snakehead does not support -------------------------------------------------- *)
 
 (* The CPython modules Snakehead does not support, with what to use instead (no OS, file

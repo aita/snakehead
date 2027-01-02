@@ -88,7 +88,6 @@ let rec breaks = function
 let group ?id ?(expand = false) body = Group { id; body; expand = expand || breaks body }
 let if_break ?id brk flat = If_break (id, brk, flat)
 let soft_block_indent d = concat [ indent (concat [ soft; d ]); soft ]
-let block_indent d = concat [ indent (concat [ hard; d ]); hard ]
 
 let counter = ref 0
 let new_id () = incr counter; !counter

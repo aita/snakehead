@@ -63,7 +63,6 @@ let keep = ref false   (* the program is loaded from the start with the copies t
 let reset () = if not !keep then (Hashtbl.reset defaults; Hashtbl.reset copies; Hashtbl.reset calls; Hashtbl.reset imports; round := 0; made := 0; Hashtbl.reset general; Hashtbl.reset barred; Hashtbl.reset met; forgotten := false)
 
 let written n = match O.variant_of n with Some (k, name) when k >= first -> Some name | _ -> None
-let is_copy n = written n <> None
 
 (* The method [n] is called as written by dynamic code: no copies of it in the next load *)
 let keep_general n =

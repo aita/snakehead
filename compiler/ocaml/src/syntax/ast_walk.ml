@@ -470,14 +470,6 @@ let module_var_names () =
     var_cache := ((!module_body, !module_foreign), t) :: !var_cache;
     t
 
-(* Whether the module's top binds [n] by `n: Final = ...` (a variable all the same when its value
-   is not a constant of literals, names and operators: a call, a list). *)
-let final_value n =
-  List.find_map (fun (s : A.stmt) ->
-      match s.s with
-      | A.AnnAssign ({ desc = A.Name m; _ }, { desc = A.Name "Final" | A.Subscript ({ desc = A.Name "Final"; _ }, _); _ }, Some v, _) when m = n -> Some v
-      | _ -> None) !module_body
-
 let with_module_body ?(foreign = no_foreign) body f =
   let saved = !module_body and saved_foreign = !module_foreign in
   module_body := body;
@@ -877,44 +869,6 @@ let docstring (body : A.stmt list) =
   | { s = A.Expr { desc = A.Constant (A.Str s); _ }; _ } :: _ -> Some s
   | _ -> None
 
-(* `super().__init__(args)` as a statement: its arguments. *)
-let super_init (s : A.stmt) =
-  match s.s with
-  | A.Expr { desc = A.Call ({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, "__init__"); _ }, args, kws); _ } ->
-    Some (args, kws)
-  | _ -> None
-
-let is_super_init s = super_init s <> None
-
-(* What CPython runs when it imports the module, of every definition (reachable or not):
-   module-level statements, class bodies, decorators, defaults. Only definitions, constants
-   and pure values are allowed there: these ([cast n]: n(x) is a checked cast, as i32(3)). *)
-(* float("inf"), float("-inf"), float("nan") (any case, "infinity" too): the value, which a module
-   constant may be (math.inf, math.nan; a program's own INF: Final = float("inf")). *)
-let float_special (e : A.expr) =
-  match e.desc with
-  | A.Call ({ desc = A.Name "float"; _ }, [ { desc = A.Constant (A.Str s); _ } ], []) -> (
-    match String.lowercase_ascii (String.trim s) with
-    | "inf" | "+inf" | "infinity" | "+infinity" -> Some Float.infinity
-    | "-inf" | "-infinity" -> Some Float.neg_infinity
-    | "nan" | "+nan" -> Some Float.nan
-    | "-nan" -> Some (-.Float.nan)
-    | _ -> None)
-  | _ -> None
-
-let rec pure_expr ~cast (e : A.expr) =
-  let pure_expr = pure_expr ~cast in
-  match e.desc with
-  | A.Constant _ | A.Name _ -> true
-  | A.BinOp (a, _, b) -> pure_expr a && pure_expr b
-  | A.UnaryOp (_, a) -> pure_expr a
-  | A.Call ({ desc = A.Name n; _ }, [ a ], []) when cast n -> pure_expr a   (* i32(3): checked *)
-  | A.List xs | A.Tuple xs -> List.for_all pure_expr xs
-  | A.Attribute (a, _) -> pure_expr a
-  | A.Subscript (a, b) -> pure_expr a && pure_expr b
-  | A.BoolOp (_, xs) -> List.for_all pure_expr xs
-  | _ -> false
-
 (* -- bodies ----------------------------------------------------------------------- *)
 
 (* Whether a body yields (a generator's), not counting nested definitions. *)
@@ -936,31 +890,6 @@ let rec yield_in_cleanup (body : A.stmt list) =
         || List.exists yield_in_cleanup (blocks s)
       | A.With (_, b) -> contains_yield b
       | _ -> List.exists yield_in_cleanup (blocks s)) body
-
-(* The value of the one `:=` of [n] in the expressions [es], none in a comprehension or a lambda. *)
-let walrus_value n (es : A.expr list) =
-  let rec find (e : A.expr) =
-    match e.desc with
-    | A.NamedExpr ({ desc = A.Name m; _ }, v) when m = n -> [ v ]
-    | A.Lambda _ | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ -> []
-    | _ -> List.concat_map find (children e) in
-  if not !any_walrus then None else match List.concat_map find es with v :: _ -> Some v | [] -> None
-
-(* Whether every read of [n] in [es] is in the value of its only `:=` there, not in a
-   comprehension (`node := node.next`): each is then evaluated before n is bound again. *)
-let reads_before_walrus n (es : A.expr list) =
-  let bound = ref 0 and ok = ref true in
-  let rec walk repeated in_value (e : A.expr) =
-    match e.desc with
-    | A.NamedExpr ({ desc = A.Name m; _ }, v) when m = n ->
-      incr bound;
-      if repeated then ok := false;
-      walk repeated true v
-    | A.Name m when m = n -> if not in_value then ok := false
-    | A.Lambda _ | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ -> List.iter (walk true in_value) (children e)
-    | _ -> List.iter (walk repeated in_value) (children e) in
-  List.iter (walk false false) es;
-  !ok && !bound = 1
 
 (* The reads of names, by their places, that a `:=` evaluated later in the same expressions [es]
    (in the order CPython evaluates them) overtakes: `x + (x := 2)` has the old x as its left
@@ -1029,23 +958,6 @@ let rec deleted_names (body : A.stmt list) =
       | A.Delete ts -> List.concat_map target_names ts
       | _ -> List.concat_map deleted_names (blocks s)) body
 
-(* A body without its statements that assign one name, `x = v`, `x: T = v` and `x += v` (their
-   values stay): the names left in it are assigned in some other way. *)
-let rec without_plain_assignments (body : A.stmt list) : A.stmt list =
-  let block = without_plain_assignments in
-  List.map (fun (s : A.stmt) ->
-      match s.s with
-      | A.Assign ([ { desc = A.Name _; _ } ], v) | A.AnnAssign ({ desc = A.Name _; _ }, _, Some v, _)
-      | A.AugAssign ({ desc = A.Name _; _ }, _, v) -> { s with s = A.Expr v }
-      | A.If (c, a, b) -> { s with s = A.If (c, block a, block b) }
-      | A.While (c, a, b) -> { s with s = A.While (c, block a, block b) }
-      | A.For (t, it, a, b) -> { s with s = A.For (t, it, block a, block b) }
-      | A.With (items, a) -> { s with s = A.With (items, block a) }
-      | A.Try (a, hs, b, f) ->
-        { s with s = A.Try (block a, List.map (fun (h : A.handler) -> { h with hbody = block h.hbody }) hs, block b, block f) }
-      | A.Match (x, cases) -> { s with s = A.Match (x, List.map (fun (c : A.match_case) -> { c with mbody = block c.mbody }) cases) }
-      | _ -> s) body
-
 (* The names an except clause binds with `as` in a function's own body (a nested def's or
    class's body is a scope of its own, as for assigned_names). *)
 let handler_names (body : A.stmt list) =
@@ -1060,17 +972,6 @@ let handler_names (body : A.stmt list) =
   List.iter stmt body;
   names
 
-(* The field names a body assigns (self.x = ..., p.y += ...). *)
-let rec assigned_fields (body : A.stmt list) =
-  let rec target (e : A.expr) =
-    match e.desc with A.Attribute (_, f) -> [ f ] | A.Tuple es | A.List es -> List.concat_map target es | A.Starred t -> target t | _ -> [] in
-  List.concat_map (fun (s : A.stmt) ->
-      let own = match s.s with
-        | A.Assign (ts, _) -> List.concat_map target ts
-        | A.AnnAssign (t, _, _, _) | A.AugAssign (t, _, _) | A.For (t, _, _, _) -> target t
-        | _ -> [] in
-      own @ List.concat_map assigned_fields (blocks s)) body
-
 (* How often `:=` binds a name in an expression's own scope: one in a comprehension counts twice. *)
 let rec walrus_count name (e : A.expr) =
   let sum = List.fold_left (fun a e -> a + walrus_count name e) 0 in
@@ -1082,38 +983,7 @@ let rec walrus_count name (e : A.expr) =
     | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ -> 2 * sum (children e)
     | _ -> sum (children e)
 
-(* How often a name is assigned in a body: a loop counts twice. *)
-let assignments (body : A.stmt list) name =
-  let rec target (e : A.expr) =
-    match e.desc with
-    | A.Name n -> if n = name then 1 else 0
-    | A.Tuple es | A.List es -> List.fold_left (fun a e -> a + target e) 0 es
-    | A.Starred t -> target t
-    | _ -> 0 in
-  let rec stmt (s : A.stmt) =
-    let inner () = List.fold_left (fun a b -> a + block b) 0 (blocks s) in
-    let own = List.fold_left (fun a e -> a + walrus_count name e) 0 (own_exprs s) in
-    (match s.s with
-     | A.While _ -> own   (* its test runs again *)
-     | _ -> 0)
-    + own +
-    match s.s with
-    | A.Assign (ts, _) -> List.fold_left (fun a t -> a + target t) 0 ts
-    | A.AnnAssign (t, _, _, _) | A.AugAssign (t, _, _) -> target t
-    | A.FunctionDef f -> if f.fname = name then 1 else 0
-    | A.For (t, _, _, _) -> 2 * (target t + inner ())
-    | A.While _ -> 2 * inner ()
-    | A.If _ -> inner ()
-    | A.With (items, _) ->
-      List.fold_left (fun a (it : A.withitem) -> a + match it.optional_vars with Some t -> target t | None -> 0) 0 items + inner ()
-    | A.Try (_, hs, _, _) -> inner () + List.length (List.filter (fun (h : A.handler) -> h.hname = Some name) hs)
-    | A.Match (_, cases) ->
-      inner () + List.length (List.filter (fun (c : A.match_case) -> List.mem name (pattern_names c.pattern)) cases)
-    | _ -> 0
-  and block b = List.fold_left (fun a s -> a + stmt s) 0 b in
-  block body
-
-(* The statements binding a name (a loop counts once, unlike [assignments]): a nested function
+(* The statements binding a name (a loop counts once): a nested function
    defined once, even in a loop, has one signature. *)
 let binding_sites (body : A.stmt list) name =
   let rec target (e : A.expr) =
@@ -1241,22 +1111,6 @@ let scope_bindings (f : A.funcdef) =
   List.iter (fun (n, _) -> Hashtbl.remove s n) (global_decls f.body);
   s
 
-(* The `nonlocal` names nested functions of [body] declare that belong to [body]'s own function
-   scope. A name a function between binds (or declares nonlocal, so that it is the same outer
-   binding) belongs to that function; a class body is not such a scope. *)
-let nested_nonlocals (body : A.stmt list) =
-  let rec walk (bound : (string, unit) Hashtbl.t) (body : A.stmt list) =
-    List.concat_map (fun (s : A.stmt) ->
-        match s.s with
-        | A.FunctionDef f ->
-          let here = List.filter (fun n -> not (Hashtbl.mem bound n)) (nonlocal_names f.body) in
-          let inner = Hashtbl.copy bound in
-          Hashtbl.iter (fun n () -> Hashtbl.replace inner n ()) (scope_bindings f);
-          here @ walk inner f.body
-        | A.ClassDef c -> walk bound c.cbody
-        | _ -> List.concat_map (walk bound) (blocks s)) body in
-  walk (Hashtbl.create 8) body
-
 (* -- what definitions refer to (reachability) ------------------------------------- *)
 
 (* The names an expression refers to, into [acc]: names, module.name chains (what an import
@@ -1316,13 +1170,6 @@ let rec names_in_stmt acc (s : A.stmt) =
     e x;
     List.iter (fun (c : A.match_case) -> List.iter e (pattern_exprs c.pattern); Option.iter e c.guard; b c.mbody) cases
   | _ -> ()
-
-(* `m.exit(...)` as a statement: m, which the checker resolves (the module sys, or an alias of
-   it, makes it a raise of SystemExit, so the block ends there) *)
-let exit_call_module (s : A.stmt) =
-  match s.s with
-  | A.Expr { desc = A.Call ({ desc = A.Attribute ({ desc = A.Name m; _ }, "exit"); _ }, _, _); _ } -> Some m
-  | _ -> None
 
 (* -- names imported for type checking only ------------------------------- *)
 

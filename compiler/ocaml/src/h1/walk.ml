@@ -792,13 +792,6 @@ let assigned_names (body : A.stmt list) =
   List.iter stmt body;
   names
 
-(* The names that `del n` unbinds in a body, its blocks included *)
-let rec deleted_names (body : A.stmt list) =
-  List.concat_map (fun (s : A.stmt) ->
-      match s.s with
-      | A.Delete ts -> List.concat_map target_names ts
-      | _ -> List.concat_map deleted_names (blocks s)) body
-
 (* A body without its statements that assign one name, `x = v`, `x: T = v` and `x += v` (their
    values stay): the names left in it are assigned in some other way. *)
 let rec without_plain_assignments (body : A.stmt list) : A.stmt list =

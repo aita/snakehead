@@ -63,9 +63,6 @@ let is_dunder n = String.length n > 4 && String.sub n 0 2 = "__" && String.sub n
 let has_table = Semantic.Unset.has_table
 let closed = Semantic.Unset.closed
 
-let own_init = Semantic.Unset.own_init
-let is_base_init = Semantic.Unset.is_base_init
-
 (* The fields of [c]'s own that an instance may lack when reflection reads them (4.4). *)
 let maybe_unset (c : cls) = List.filter (fun (f : field) -> List.mem f.fname (generic_of c).maybe_unset) c.fields
 

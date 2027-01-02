@@ -154,7 +154,6 @@ let of_syntax e = expr unknown e
 let of_stmt s = stmt unknown s
 let of_body b = block unknown b
 let of_def f = funcdef unknown f
-let of_class c = classdef unknown c
 
 (* -- back: for the few rewrites that are of the syntax tree and are asked while checking (Mangle, Decorate, Overloads) -- *)
 

@@ -3597,9 +3597,6 @@ and attribute_read (b : expr) attr =
     { b with e = NotNone ({ b with ty = t }, Attr attr) }
   | _ -> b
 
-(* Whether the function being checked is a generator (its body yields) *)
-and generator_body fs = W.contains_yield fs.body_ast
-
 (* e.add_note(note) and e.with_traceback(tb) (SPEC.md 4.2): tb a traceback (__exit__'s) or None *)
 and as_traceback (x : expr) = if x.ty = TAny && dynamic_now () then dyn_to x.loc ~target:(TOptional TTraceback) x else x
 
@@ -3838,22 +3835,6 @@ and none_checked fs loc ~texts (a : expr) (b : expr) k =
                 let twice = mk (IfExp (mk (IsNone ({ b with ty = b.ty }, true)) TBool loc, settle (Raises both) { a with ty = a.ty }, left a)) (own a.ty) loc in
                 k twice (right b)))
   end
-
-(* Whether a op b is a call of the reflected method of b's class, a host's (as mypy chooses: the left
-   operand's method where it takes the right one, else the right one's) *)
-and reflects fs loc op (a : expr) (b : expr) =
-  match Option.bind (Dunders.binop op) (fun n -> List.assoc_opt n Dunders.host_reflected) with
-  | Some r when Dunders.host_special b.ty r <> None -> (
-    let takes (t : ty) name (x : expr) =
-      match (t, Dunders.find t name) with
-      | TClass c, Some ({ msig = { params = [ p ]; _ }; _ } as m) when not (implicit_meth m) ->
-        let target = member_ty c p.pty in
-        assignable ~target x.ty || (target = TFloat && x.ty = TInt)
-      | _, Some _ -> true
-      | _, None -> false in
-    ignore (fs, loc);
-    not (takes a.ty (Option.get (Dunders.binop op)) (unwiden b)))
-  | _ -> false
 
 (* In dynamic code, whether `a op b` is a call of a's method and nothing else: its class is one of the program's with the method,
    none of the methods an object of it may have says NotImplemented, and no class that b may be of has the reflected one *)

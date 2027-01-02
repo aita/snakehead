@@ -127,8 +127,6 @@ let trailing_comma_before s close = kind s (close - 1) = Some Token.COMMA
 (* The text of a token, as written. *)
 let tok_text s i = let a = tok_start s i and b = tok_end s i in String.sub s.text a (b - a)
 
-let slice s a b = String.sub s.text a (b - a)
-
 (* -- comments ----------------------------------------------------------------------- *)
 
 (* The comments not yet printed that start in [a, b), marked printed. *)

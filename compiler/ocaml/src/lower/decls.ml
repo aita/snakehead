@@ -856,19 +856,8 @@ let lower_mono_generator ?(deferred = false) (m : module_) src (f : func) : C.de
 
 (* -- classes ---------------------------------------------------------------------- *)
 
-(* A constructor with member initialisers: Semantic.Cpp_shape, which the restrictions read too
-   (a member initialiser, or a base initialiser's argument, cannot have statements before it). *)
-let constant_init = Semantic.Cpp_shape.constant_init
-let reads_self = Semantic.Cpp_shape.reads_self
-let checked_in_place = Semantic.Cpp_shape.checked_in_place
-
 let no_pre (x : expr) what pre =
   if pre <> [] then internal "line %d: statements before %s (Restrictions rejects them)" x.loc.line what
-
-let init_of fx (x : expr) : C.init =
-  let pre, init = lvalue_init fx top_sx x ~decl:true in
-  no_pre x "a member initialiser" pre;
-  init
 
 (* A method overriding a virtual function of a base (a host class's or the program's), or the
    default ne_, str_ or format_ of a class above (Hir.ne_defaults, cls.dstr, cls.dfmt), which C++ wants marked so once any member of
@@ -1068,16 +1057,6 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
   end
 
 (* -- dataclasses ------------------------------------------------------------------ *)
-
-(* The nearest dataclass above [c] (through ordinary classes, which have no __init__ then):
-   its fields come first in [c]'s. *)
-let dc_base (c : cls) =
-  let rec up = function
-    | Some b when b.cbuiltin || b.chost <> None -> None
-    | Some b when b.dataclass -> Some b
-    | Some b -> up b.base
-    | None -> None in
-  up c.base
 
 (* The C++ members of [c] and of the classes above it, the topmost first. *)
 let rec chain_members (c : cls) =
@@ -1947,11 +1926,6 @@ type output = {
       (** B6: the whole-program facts lowering read, by the function, method or class whose
           lowering read them (Semantic.Facts); empty unless the build is timed. *)
 }
-
-let split_cpp_name s =
-  match String.rindex_opt s ':' with
-  | Some k when k > 0 && s.[k - 1] = ':' -> (Some (String.sub s 0 (k - 1)), String.sub s (k + 1) (String.length s - k - 1))
-  | _ -> (None, s)
 
 (* The line of the main guard's call (`if __name__ == "__main__": main()`): the generated main
    gives run_main a <module> frame at it (E3), CPython's outermost frame of an exception

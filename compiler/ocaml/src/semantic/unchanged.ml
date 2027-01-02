@@ -63,7 +63,6 @@ let from_store : (string * bool list, int) Hashtbl.t = Hashtbl.create 16
    the order is wrong in may come first ([order_too], Infer.run). *)
 let order_too = ref false
 let order_left_out = ref false
-let leaves_order ~typed = Lazy.force enabled && not (Lazy.force verified) && typed && not !order_too && (order_left_out := true; true)
 
 let start_check () = so_far := []; Hashtbl.reset stamps; Hashtbl.reset waiting; Hashtbl.reset complete
 let reset () = start_check (); Hashtbl.reset complete_of; Hashtbl.reset known; Hashtbl.reset passed; Hashtbl.reset from_store

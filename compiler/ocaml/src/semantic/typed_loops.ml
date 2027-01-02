@@ -81,10 +81,6 @@ let refuse (l : A.loc) =
    once all of it was looked at *)
 let dropped = ref false
 let is_refused (loop : A.stmt) = Hashtbl.fold (fun (_, a, b) () any -> any || (a = loop.sloc.line && b = loop.sloc.end_line)) refused false
-(* the statement that chooses between a copy and its loop *)
-let choice (s : A.stmt) = match s.s with
-  | A.If (_, _, [ loop ]) when A.in_loop_copy s.sloc && not (A.in_loop_copy loop.sloc) -> Some loop
-  | _ -> None
 
 exception Not_here
 
@@ -241,20 +237,6 @@ let live_in ~target (test : A.expr option) (body : A.stmt list) orelse =
   ignore (block [] orelse);
   live
 
-(* The kind of the items of a list that [e] makes: Some None, of any, as there are none; None, it is not known, or it makes none *)
-let made_items (e : A.expr) =
-  let plain _ = true in
-  let rec kind env (x : A.expr) = match x.desc with A.Constant (A.Str _) | A.JoinedStr _ -> Some Text | A.IfExp (_, a, b) when kind env a = kind env b -> kind env a | _ -> kind_of ~plain env x in
-  let same env xs = match xs with
-    | [] -> Some None
-    | x :: rest -> (match kind env x with Some (Int | Float | Bool | Text) as k when List.for_all (fun y -> kind env y = k) rest -> Some k | _ -> None) in
-  let none _ = None in
-  match e.desc with
-  | A.List xs -> same none xs
-  | A.BinOp ({ desc = A.List xs; _ }, A.Mult, _) | A.BinOp (_, A.Mult, { desc = A.List xs; _ }) -> same none xs
-  | A.Call ({ desc = A.Name "list"; _ }, [], []) -> Some None
-  | A.Call ({ desc = A.Name "list"; _ }, [ { desc = A.Call ({ desc = A.Name "range"; _ }, _, _); _ } ], []) -> Some (Some Int)
-  | _ -> None
 (* Whether it makes a list, which nothing else has *)
 let makes_list (e : A.expr) = match e.desc with
   | A.List _ | A.ListComp _ | A.BinOp ({ desc = A.List _; _ }, A.Mult, _) | A.BinOp (_, A.Mult, { desc = A.List _; _ })
