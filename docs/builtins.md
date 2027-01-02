@@ -114,6 +114,10 @@ What follows is the detail.
 - A built-in type called with nothing gives its empty value: `str()`, `int()`, `float()`, `bool()`, `bytes()`, `list()`,
   `dict()`, `set()`, `tuple()`..., and so does one with its type written, `list[int]()`, `dict[str, int]()`
   (`tests/cases/empty_constructors.py`).
+- `list[float](xs)`, `dict[K, V](d)`, `set[T](xs)`, `frozenset[T](xs)` and `tuple[T, ...](xs)` in typed code give a new container of the
+  type written, its ints converted where that says float; `T = list[int]` can be called as `T()` too. In dynamic code the type in the
+  brackets says nothing, as in CPython: `list[float]([0, 0])` is `[0, 0]`, and takes a str later (`tests/cases/typed_container_calls.py`,
+  `tests/cases/dyn_called_type_forms.py`).
 - `int(s)` and `float(s)` of a str take Python's syntax (surrounding whitespace, a sign,
   underscores between digits); another str is a ValueError with CPython's message, and
   with `int = 64` so is an int beyond 64 bits ("int() result does not fit in 64 bits ..."

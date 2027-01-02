@@ -1,0 +1,10 @@
+tests/warnings/int_literals.py:3:7: warning: differs from CPython: an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2) [cpython-diff]
+  hint: write 0.0 (a float literal)
+tests/warnings/int_literals.py:3:10: warning: differs from CPython: an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2) [cpython-diff]
+  hint: write 1.0 (a float literal)
+tests/warnings/int_literals.py:6:10: warning: differs from CPython: an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2) [cpython-diff]
+  hint: write 0.0 (a float literal)
+tests/warnings/int_literals.py:13:13: warning: differs from CPython: an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2) [cpython-diff]
+  hint: write 0.0 (a float literal)
+tests/warnings/int_literals.py:21:32: warning: differs from CPython: an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2) [cpython-diff]
+  hint: write 3.0 (a float literal)

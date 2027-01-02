@@ -9655,6 +9655,8 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
             const Descriptor* d = reinterpret_cast<const Descriptor*>(fields_of(x[0].p)[0].p);
             if (const std::string_view of = snakehead::type_short_name(d); snakehead::dyn::builtin_type(of) == d)
                 return dyn_builtin_kw(of, x + 1, n - 1, kws);
+            if (const std::string_view made = snakehead::dyn::container_made(d); !made.empty())   // list[int]()
+                return dyn_builtin_kw(made, x + 1, n - 1, kws);
             if (snakehead::dyn::is_protocol(d))
                 return throw_text<TypeError>("Protocols cannot be instantiated"), Word();
             if (const std::string* const text = snakehead::dyn::abstract_text(d)) [[unlikely]]

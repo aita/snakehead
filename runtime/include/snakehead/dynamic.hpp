@@ -3678,6 +3678,9 @@ SNAKEHEAD_INLINE void trace(Tracer& t, const Loop& l) { l.trace_words(t); }
 
 // The type object of a built-in type by its name (int, frozenset, generator...), null for another
 const Descriptor* builtin_type(std::string_view name);
+// The name of the built-in container that a call of the value t makes, as CPython's does: "list" for list[int], which says
+// nothing of what goes into it. Empty for list itself and for any other type.
+std::string_view container_made(const Descriptor* t);
 // type(a): a class's own type object, a built-in type's by its name
 const Descriptor* type_of_value(const Any& a);
 // int | None and list[int] as values: a type object of the text, a type form (str.hpp). type_union: a | b, null where one

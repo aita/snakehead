@@ -2229,7 +2229,16 @@ let warn_int_as_float ~hint loc =
   end;
   Syntax.Diag.warn Syntax.Diag.Diff loc ~hint "%s" int_as_float_text
 
+(* An int literal that no float is (2**53 + 1) has no conversion in typed code: the float would be another number *)
+let no_such_float (e : expr) =
+  let other n = Int64.of_float (Int64.to_float n) <> n || n = Int64.max_int in
+  match e.e with
+  | Int n | Neg { e = Int n; _ } when other n && not (dynamic_now () || !typed_only || mixed_mod () || Hashtbl.mem marked_mods !cur_mod) ->
+    error e.loc "this int is no float: the nearest is %.1f. Write that, or keep it an int" (match e.e with Neg _ -> -. Int64.to_float n | _ -> Int64.to_float n)
+  | _ -> ()
+
 let int_as_float (e : expr) =
+  no_such_float e;
   let hint = match e.e with
     | Int n -> Printf.sprintf "write %Ld.0 (a float literal)" n
     | Neg { e = Int n; _ } -> Printf.sprintf "write -%Ld.0 (a float literal)" n

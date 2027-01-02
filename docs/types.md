@@ -1167,6 +1167,35 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   20,000 the runs came to their bound, and the program was loaded three times more as dynamic
   code, with the solver's hints (`Flow.hints`, quadratic there).
 
+### An int literal without a hint
+
+In typed code an int literal is an int or a float by where it goes. A hint says it at once (`x: float = 0` is `0.0`,
+`xs: list[float] = [0, 0]` holds floats). A name without one is taken to hold ints, until something that is asked of it needs floats:
+
+```python
+def mean(xs: list[float]) -> float:
+    return sum(xs, 0.0) / len(xs)
+
+ys = []
+ys.append(0)
+mean(ys)              # ys is a list[float]: [0.0]
+total = 0
+for y in ys:
+    total += y        # total is a float
+```
+
+- It holds for a name whose int literals are all that it is given: `0`, `-1`, `2 * 3`, in a list, a dict's keys and values, a set, a tuple, a
+  comprehension, and in what is appended or stored later. With an int that is no literal (`ys.append(n)`) the name holds ints, and the use is
+  an error; so is one that needs ints and another that needs floats, which says where the other is. Write the hint then.
+- It is decided within the function, or within the module for what is written at its top. What a function without hints returns, and a
+  field, have the types that they have there: `return [0, 0]` is a `list[int]`. At the prompt it is decided in each input.
+- A literal that nothing needs as a float is an int, and so is `n` in `n = 0; f(n)` where `f` takes a float: the value is converted.
+- Each such literal has the warning `cpython-diff`, as CPython keeps the int; not where the name is read beside a float only
+  (`low = 0`, then `x < low` or `x - low`), which shows no int.
+- A literal that no float is (`2**53 + 1` written out) is an error where a float is expected.
+
+In dynamic code an int literal is an int, always.
+
 ## Structural types
 
 Protocols, NamedTuples, TypedDicts, Literal types and overloads (SPEC.md 3.2).

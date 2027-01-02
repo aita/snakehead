@@ -557,7 +557,45 @@ let cpython_diffs (p : program) =
      | AugIndex ({ ty = TList TFloat; _ }, _, Syntax.Ast.Pow, b) when frac_pow None b -> row5 st.sloc
      | _ -> ());
     List.iter (iter_expr exprs) (stmt_exprs st) in
-  let body (b : stmt list) = List.iter (iter_stmt stmt) b in
+  (* `low = 0`, a float by what it is given later, and read only beside a float (`low + x`, `x < low`): CPython has the same
+     float there, so what was said of the literal (Types.int_as_float) is taken back *)
+  let unseen_ints (b : stmt list) =
+    let literal (x : expr) = match x.e with ToFloat { e = Int _ | Neg { e = Int _; _ }; _ } -> true | _ -> false in
+    let given = Hashtbl.create 4 in
+    List.iter (iter_stmt (fun st -> match st.s with
+        | Assign (v, x) when literal x && not v.boxed && v.vglobal = None -> Hashtbl.add given v.vid x.loc
+        | _ -> ())) b;
+    if Hashtbl.length given > 0 then begin
+      let an_int (v : var) = Hashtbl.mem given v.vid in
+      (* (a float in CPython too: one that is no such name's) *)
+      let rec float (x : expr) = x.ty = TFloat && match x.e with
+        | ToFloat _ -> false
+        | Local v -> not (an_int v)
+        | Neg x -> float x
+        | IfExp (_, a, b) -> float a && float b
+        | Arith (Syntax.Ast.Div, _, _) -> true
+        | Arith (_, a, b) -> float a || float b
+        | _ -> true in
+      let reads = Hashtbl.create 4 in   (* (how often each is read where the int may show) *)
+      let count d (x : expr) = match x.e with
+        | Local v when an_int v -> Hashtbl.replace reads v.vid (d + Option.value (Hashtbl.find_opt reads v.vid) ~default:0)
+        | _ -> () in
+      let look (x : expr) =
+        count 1 x;
+        match x.e with
+        | Arith (op, a, b) -> if op = Syntax.Ast.Div || float b then count (-1) a; if op = Syntax.Ast.Div || float a then count (-1) b
+        | Compare (_, a, b) when a.ty = TFloat && b.ty = TFloat -> count (-1) a; count (-1) b
+        | Closure f -> List.iter (fun (v : var) -> if an_int v then Hashtbl.replace reads v.vid 1_000_000) f.captures
+        | _ -> () in
+      List.iter (iter_stmt (fun st ->
+          (match st.s with AugLocal (v, _, x) when v.vty = TFloat && not (an_int v) -> count (-1) x | _ -> ());
+          List.iter (iter_expr look) (stmt_exprs st))) b;
+      let quiet = Hashtbl.fold (fun id loc l -> if Option.value (Hashtbl.find_opt reads id) ~default:0 = 0 then loc :: l else l) given [] in
+      if quiet <> [] then
+        Syntax.Diag.warnings := List.filter (fun (w : Syntax.Diag.warning) ->
+            not (w.what = Types.int_as_float_text && List.mem w.wloc quiet && w.wfile = !Syntax.Diag.file)) !Syntax.Diag.warnings
+    end in
+  let body (b : stmt list) = unseen_ints b; List.iter (iter_stmt stmt) b in
   (* a method's warning once, under its own name: a generator method's or an Enum's method's
      function (Tree_walk) and the method itself (Tree.walk) are both on a cycle *)
   let recursion_warned = Hashtbl.create 16 in

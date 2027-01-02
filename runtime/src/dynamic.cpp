@@ -7481,9 +7481,9 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
             return type_error(*text), Any();
         const ClassTable* t = table_of(f.type_value());
         if (t == nullptr)
-            if (const std::string_view of = type_short_name(f.type_value()); builtin_type(of) == f.type_value()) {
+            if (const std::string_view of = type_short_name(f.type_value()), made = container_made(f.type_value()); !made.empty() || builtin_type(of) == f.type_value()) {
                 Spec b = s;
-                b.name = of;
+                b.name = made.empty() ? of : made;
                 return builtin(b, args, s.npos + s.nkw);
             }
         if (Any members, m; enum_members(f, members)) {   // an Enum: the member with that value
@@ -9654,6 +9654,18 @@ std::string type_argument_text(const Descriptor* d)
 }
 
 }  // namespace
+
+std::string_view container_made(const Descriptor* t)
+{
+    const std::string_view name = t->name;
+    const std::string_view made = name.substr(0, name.find('['));
+    if (made.size() == name.size() || (t->flags & DescFlags::type_form) == 0 || union_of(t) != nullptr)
+        return {};
+    for (const std::string_view c : {"list", "dict", "set", "frozenset", "tuple"})
+        if (made == c)
+            return c;
+    return {};
+}
 
 std::string native_method_qualname(const Any& self, std::string_view name)
 {

@@ -1017,9 +1017,9 @@ and check_display fs ?expected (e : A.expr) : expr =
         | "bool" -> A.Constant (A.Bool false)
         | _ -> A.List []) loc)
   | A.Call ({ desc = A.Subscript (({ desc = A.Name (("list" | "dict" | "set" | "frozenset" | "tuple" as n), _); _ } as t), _); _ } as f, [], [])
-    when builtin_name fs n && not (dynamic_now ()) ->
-    let ty = written_type fs.menv f in
-    expect_ty loc ~target:ty (check_expr fs ~expected:ty (A.mk (A.Call (t, [], [])) loc))
+    when builtin_name fs n && not (dynamic_now ()) -> typed_container fs loc n t (written_type fs.menv f) [] []
+  | A.Call ({ desc = A.Subscript (({ desc = A.Name (("list" | "dict" | "set" | "frozenset" | "tuple" as n), _); _ } as t), _); _ } as f, args, kws)
+    when builtin_name fs n && not (dynamic_now ()) -> typed_container fs loc n t (written_type fs.menv f) args kws
   | A.Call (f, args, kws) -> check_call fs ?expected loc f args kws
   (* dynamic code's "%s: %r" % (a, b), an f-string for CPython (of typed values: percent_format; %a is the
      runtime's, which reads every value first) *)
@@ -9064,6 +9064,9 @@ and call_global fs ?expected loc n args kws =
        let held = new_var (Hidden.taken loc) t in
        Hashtbl.replace fs.local_names held.vname (); Hashtbl.replace fs.vars held.vname held;
        mk (Comp ([ mk_stmt (Assign (held, x)) loc ], held)) t loc)
+  | Some (GAlias (TList _ | TDict _ | TSet _ | TFrozenSet _ | TTupleOf _ as t)) when not (dynamic_now ()) ->   (* (T = list[int]; T()) *)
+    let maker = match t with TList _ -> "list" | TDict _ -> "dict" | TSet _ -> "set" | TFrozenSet _ -> "frozenset" | _ -> "tuple" in
+    typed_container fs loc maker (a_name (own_builtin fs maker) loc) t args kws
   | Some (GAlias t) -> error loc "%s is a type alias: it can only be used in annotations (call %s itself)" n (ty_name t)
   | None -> cycle_not_ready loc n; error loc "%s is not callable" n
   | _ -> error loc "%s is not callable" n
@@ -13383,6 +13386,53 @@ and nones (v : A.expr) = match v.desc with
   | A.BinOp (a, A.Mult, b) -> nones a || nones b
   | A.Comp (`List, [ { desc = A.Constant A.None_; _ } ], _) -> true
   | _ -> false
+
+(* list[T](a), dict[K, V](a), set[T](a), frozenset[T](a) and tuple[T, ...](a) of typed code: a new container of that type [ty], of the items
+   of [a] as the type has them, an int among the floats of a list[float] a float. [maker]: the class's name, without the types *)
+and typed_container fs loc n (maker : A.expr) ty (args : A.expr list) (kws : A.keyword list) =
+  let call args kws = A.mk (A.Call (maker, args, kws)) loc in
+  let typed (e : A.expr) = expect_ty loc ~target:ty (check_expr fs ~expected:ty e) in
+  let item = A.mk (A.Name (Hidden.elt, A.Made)) loc in
+  let each kind xs target iter = A.mk (A.Comp (kind, xs, [ { A.target = target; iter; ifs = [] } ])) loc in
+  (* (what the built-in gives, where that is of the type already; else its items one by one) *)
+  let made_or others =
+    let warnings = !Syntax.Diag.warnings in
+    match check_expr fs (call args kws) with
+    | x when equal_ty x.ty ty -> x
+    | _ -> Syntax.Diag.warnings := warnings; others ()
+    | exception Syntax.Diag.Error _ -> Syntax.Diag.warnings := warnings; others () in
+  let name n = A.mk (A.Name (n, A.Made)) loc in
+  (* (a generator expression that nothing else reads is the comprehension of its items) *)
+  let args = match n, args with
+    | ("list" | "tuple"), [ { desc = A.Comp (`Gen, xs, gs); _ } as a ] -> [ { a with desc = A.Comp (`List, xs, gs) } ]
+    | "set", [ { desc = A.Comp (`Gen, xs, gs); _ } as a ] -> [ { a with desc = A.Comp (`Set, xs, gs) } ]
+    | "dict", [ { desc = A.Comp (`Gen, [ { desc = A.Tuple [ k; v ]; _ } ], gs); _ } as a ] -> [ { a with desc = A.Comp (`Dict, [ k; v ], gs) } ]
+    | _ -> args in
+  match n, args, kws with
+  | "list", [ ({ desc = A.List _ | A.Comp (`List, _, _); _ } as a) ], [] | "dict", [ ({ desc = A.Dict _ | A.Comp (`Dict, _, _); _ } as a) ], []
+  | "set", [ ({ desc = A.Set _ | A.Comp (`Set, _, _); _ } as a) ], [] -> typed a
+  | "list", [ { desc = A.Tuple xs; _ } as a ], [] -> typed { a with desc = A.List xs }
+  | "set", [ { desc = A.List (_ :: _ as xs) | A.Tuple (_ :: _ as xs); _ } as a ], [] -> typed { a with desc = A.Set xs }
+  | "list", [ a ], [] -> made_or (fun () -> typed (each `List [ item ] item a))
+  | "set", [ a ], [] -> made_or (fun () -> typed (each `Set [ item ] item a))
+  | "frozenset", [ { desc = A.Comp (`Gen, _, _); _ } ], [] -> typed (call args [])
+  | "frozenset", [ a ], [] -> made_or (fun () -> typed (call [ each `Gen [ item ] item a ] []))
+  | "tuple", [ a ], [] when (match ty with TTupleOf _ -> true | _ -> false) ->
+    made_or (fun () ->
+        (* (the items as a list of the type first, which the tuple is made of) *)
+        let t = TList (match ty with TTupleOf t -> t | t -> t) in
+        let hold h (x : expr) = let v = new_var h x.ty in Hashtbl.replace fs.local_names h (); Hashtbl.replace fs.vars h v; (mk_stmt (Assign (v, x)) loc, v) in
+        let items, held = hold (Hidden.taken loc) (expect_ty loc ~target:t (check_expr fs ~expected:t (each `List [ item ] item a))) in
+        let made, v = hold (Hidden.part "tuple" loc) (expect_ty loc ~target:ty (check_expr fs (call [ name held.vname ] []))) in
+        mk (Comp ([ items; made ], v)) ty loc)
+  | "dict", [], _ :: _ when List.for_all (fun (k : A.keyword) -> k.arg <> None) kws ->
+    typed (A.mk (A.Dict (List.map (fun (k : A.keyword) -> Some (A.mk (A.Constant (A.Str (Option.get k.arg))) k.kloc)) kws, List.map (fun (k : A.keyword) -> k.value) kws)) loc)
+  | "dict", [ a ], [] ->
+    made_or (fun () ->
+        let pairs = match (check_expr fs a).ty with TDict _ -> A.mk (A.Call (A.mk (A.Attribute (a, "items")) a.loc, [], [])) a.loc | _ -> a in
+        let key = Hidden.part "key" loc and value = Hidden.part "value" loc in
+        typed (each `Dict [ name key; name value ] (A.mk (A.Tuple [ name key; name value ]) loc) pairs))
+  | _ -> typed (call args kws)
 
 and empty_container (v : A.expr) = match v.desc with
   | A.List [] | A.Dict ([], []) | A.Call ({ desc = A.Name (("list" | "dict" | "set"), _); _ }, [], []) -> true
