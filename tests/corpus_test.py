@@ -460,6 +460,8 @@ PROGRAMS += [
     # typed lists as dynamic code reaches them: a change is seen by typed code or refused
     # lists of dynamic code that typed code takes: one list for both
     ("softlists", "tests/modules/softlists/softlists.py", "tests/modules/softlists/softlists.py", []),
+    ("softlists_inside", "tests/modules/softlists/inside.py", "tests/modules/softlists/inside.py", []),
+    ("softlists_unions", "tests/modules/softlists/unions.py", "tests/modules/softlists/unions.py", []),
     ("dynlists", "tests/modules/dynlists/dynlists.py", "tests/modules/dynlists/dynlists.py", []),
     ("dynlists_tuples", "tests/modules/dynlists/dynlists_tuples.py", "tests/modules/dynlists/dynlists_tuples.py", []),
     ("dynvalues", "tests/modules/dynvalues/dynvalues.py", "tests/modules/dynvalues/dynvalues.py", []),
