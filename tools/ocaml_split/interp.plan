@@ -1,0 +1,215 @@
+# How interp.ml is taken apart (README.md)
+source compiler/ocaml/src/formal/interp.ml
+rest interp
+facade
+forward expr
+edit expr
+let rec expr env ctx (pre : pre) (x : expr) : F.expr =
+==
+let rec any_expr env ctx (pre : pre) (x : expr) : F.expr =
+--
+gone `[@@@warning "@4@8@11@12"]` `module F = Formal_hir` `open Hir`
+
+file interp_tables
+(* SPDX-License-Identifier: MIT *)
+(* The HIR for the interpreter (Interp): the tables of the program that is translated. *)
+
+(* Every match here is exhaustive with no catch-all over a variant (warnings 4 and 8 are
+   errors): a constructor added to the HIR stops the build until this file decides about it.
+   A match marked [@warning "-4"] keeps only wildcards inside constructor arguments (any value
+   there). *)
+[@@@warning "@4@8@11@12"]
+
+open Hir
+(* opens *)
+module F = Formal_hir
+
+--
+`exception Outside of string` outside cps zint program_path notices_text erange_text canon exc_index exc_no xb host_on
+`type key = | KFunc of func | KMeth of meth | KCtor of cls *` same_tys same_key `type env = { classes : cls list; (* the user classes, by ind`
+index_of enum_index cls_index user_mro builtin_base is_exc_class layout declaring may_be_unset hierarchy_unset track_order fields_ok dc_attrs meta_ok
+is_dc_field is_field_info fi_attrs rf_ok tb_slot order_slot field_offset keys_slot slots field_index mname fidx global subtree user_eq nests_itself
+data_eq_custom constrained_args inst_binds cur_binds func_binds key_names subst_binds resolve_targs method_copies constrained_method method_instance
+method_by_args func_copies func_instance mono mono_m find_method `type fctx = { tbl : (int, int) Hashtbl.t; mutable n : int; s`
+`type pre = F.stmt list ref` recv_targs sized_source
+
+file interp_func
+(* SPDX-License-Identifier: MIT *)
+(* The HIR for the interpreter (Interp): the function that is being translated, its locals, and small pieces of code. *)
+
+(* Every match here is exhaustive with no catch-all over a variant (warnings 4 and 8 are
+   errors): a constructor added to the HIR stops the build until this file decides about it.
+   A match marked [@warning "-4"] keeps only wildcards inside constructor arguments (any value
+   there). *)
+[@@@warning "@4@8@11@12"]
+
+open Hir
+(* opens *)
+module F = Formal_hir
+
+(* The translation of an expression, any of whose parts may be any other: Interp sets it, to Interp_code.any_expr *)
+let translate_expr : (env -> fctx -> pre -> expr -> F.expr) ref = ref (fun _ _ _ _ -> assert false)
+
+(* The expression [x]; what must run before it is put at the end of [pre] *)
+let expr env ctx (pre : pre) (x : expr) : F.expr = !translate_expr env ctx pre x
+
+--
+fresh local xp truth str int raise_ new_exc binop arith wrap_fixed keep_fixed cmpop sort_watch sorting_global grown_global grow_note list_repeat_check
+in_place view_list view_val nested_view has_frozen view_text compare pure type_test class_test exc_of_cls push stmts_of is_gen resume_mode resume
+gen_try_states gen_try_table has_yield body_yields fresh_gen_body gen_locals fresh_gen_call owned_gens closes_visibly call_closes_visibly visible_gens
+first_ref note_ref owned_globals scan_gen_locals gen_store_mark tb_mark_text tb_mark spill fixed_arith short_int float_of hold generated unset_mark
+declined has_declined pub set_field int_lit const_value classes_below default_for checked_field protocol_classes protocol_read protocol_field
+protocol_store store_field range_step tb_watch mod_files `type host_event = { hkind : string; hname : string; hraw : s` host_events host_funcs_of
+host_classes_of host_rooted unescape_field parse_host_trace safe_id block_safe_id breaks_out sp_global hglobal trace_global tpos_global objs_global
+count_global unseen_global cbexc_global causes_global tb_value clock_global band bxor shr shl addi subi muli zi notes_global htab_global track_context
+uses_jobs jobs_inline depth_global injob_global handling_global contexts_global note_context handling reprs_global enum_global flags_global flag_value
+flag_mask class_text enum_module enum_text builtin_text static_type_text canonical_index py_type_name plain_class exprs unseen_check host_called
+ordered dict_iter_init
+
+file interp_random
+(* SPDX-License-Identifier: MIT AND PSF-2.0 *)
+(* The HIR for the interpreter (Interp): random's generator, CPython's MT19937 (Modules/_randommodule.c). *)
+
+(* Every match here is exhaustive with no catch-all over a variant (warnings 4 and 8 are
+   errors): a constructor added to the HIR stops the build until this file decides about it.
+   A match marked [@warning "-4"] keeps only wildcards inside constructor arguments (any value
+   there). *)
+[@@@warning "@4@8@11@12"]
+
+open Hir
+(* opens *)
+module F = Formal_hir
+
+--
+mt_global mti_global mt_mask mt_init_genrand mt_seed mt_next
+
+file interp_objects
+(* SPDX-License-Identifier: MIT *)
+(* The HIR for the interpreter (Interp): equality, hashes and order of objects, by the methods that the program gives
+   their classes, and the dicts and sets whose keys are such. *)
+
+(* Every match here is exhaustive with no catch-all over a variant (warnings 4 and 8 are
+   errors): a constructor added to the HIR stops the build until this file decides about it.
+   A match marked [@warning "-4"] keeps only wildcards inside constructor arguments (any value
+   there). *)
+[@@@warning "@4@8@11@12"]
+
+open Hir
+(* opens *)
+module F = Formal_hir
+
+--
+bk_name may_grow_lists user_search same_item deep_eq rich_eq ukey own_meth user_hash_cls hash_proxy user_hash user_tab user_lookup user_keyed str_find
+gen_close keyed type_text tag_key
+
+file interp_runtime
+(* SPDX-License-Identifier: MIT *)
+(* The HIR for the interpreter (Interp): the calls of the runtime's functions (Hir.Runtime), by their C++ names. *)
+
+(* Every match here is exhaustive with no catch-all over a variant (warnings 4 and 8 are
+   errors): a constructor added to the HIR stops the build until this file decides about it.
+   A match marked [@warning "-4"] keeps only wildcards inside constructor arguments (any value
+   there). *)
+[@@@warning "@4@8@11@12"]
+
+open Hir
+(* opens *)
+module F = Formal_hir
+
+--
+rf_fields_value dc_fields_value exc_classes exc_class_text exc_subtype type_attr runtime
+
+file interp_builtins
+(* SPDX-License-Identifier: MIT AND PSF-2.0 *)
+(* The HIR for the interpreter (Interp): the calls of built-in functions and methods. *)
+
+(* Every match here is exhaustive with no catch-all over a variant (warnings 4 and 8 are
+   errors): a constructor added to the HIR stops the build until this file decides about it.
+   A match marked [@warning "-4"] keeps only wildcards inside constructor arguments (any value
+   there). *)
+[@@@warning "@4@8@11@12"]
+
+open Hir
+(* opens *)
+module F = Formal_hir
+
+--
+call builtin
+
+file interp_code
+(* SPDX-License-Identifier: MIT *)
+(* The HIR for the interpreter (Interp): expressions, statements, and the bodies of generators, as state machines. *)
+
+(* Every match here is exhaustive with no catch-all over a variant (warnings 4 and 8 are
+   errors): a constructor added to the HIR stops the build until this file decides about it.
+   A match marked [@warning "-4"] keeps only wildcards inside constructor arguments (any value
+   there). *)
+[@@@warning "@4@8@11@12"]
+
+open Hir
+(* opens *)
+module F = Formal_hir
+
+--
+expr flag_arith read_var two cond andor andor_stmts safe_marked exit_args_only_tested assign loop_var stmt stmt_ fresh_gen_meth loop_closers block
+sized_keys sized_step dict_iter_step is_dict_source sized_elem drain gen_body init_fn
+
+file interp_units
+(* SPDX-License-Identifier: MIT *)
+(* The HIR for the interpreter (Interp): a program's functions and methods, numbered. *)
+
+(* Every match here is exhaustive with no catch-all over a variant (warnings 4 and 8 are
+   errors): a constructor added to the HIR stops the build until this file decides about it.
+   A match marked [@warning "-4"] keeps only wildcards inside constructor arguments (any value
+   there). *)
+[@@@warning "@4@8@11@12"]
+
+open Hir
+(* opens *)
+module F = Formal_hir
+
+--
+frame_of new_ctx boxed_locals owned_of gen_live on_owned close_if_live pending_global func_body gen_func generated_body param_vars varargs_of
+recursion_limit counted guarded
+
+file interp_host
+(* SPDX-License-Identifier: MIT *)
+(* The HIR for the interpreter (Interp): a host's calls replayed from a trace, and the whole program's translation. *)
+
+(* Every match here is exhaustive with no catch-all over a variant (warnings 4 and 8 are
+   errors): a constructor added to the HIR stops the build until this file decides about it.
+   A match marked [@warning "-4"] keeps only wildcards inside constructor arguments (any value
+   there). *)
+[@@@warning "@4@8@11@12"]
+
+open Hir
+(* opens *)
+module F = Formal_hir
+
+--
+host_value host_event_expr host_callee host_func entry_safe translate translate_plain
+
+file interp
+(* SPDX-License-Identifier: MIT *)
+(* The whole program in the terms of the Rocq HIR, for the verified interpreter only (`snakehead-formal interp`):
+   every function and method, with what the typed slice leaves out (floats, containers, exceptions as objects,
+   closures, comprehensions...) as the interpreter-only node X (Syntax.v). Nothing here is checked: the interpreter's
+   definition (Semantics.v, Prims.v) is what runs, and the corpus test compares its output with CPython's. A program
+   using something this translation does not cover is not run. Generators are state machines: a resume function over
+   the generator object, a list of its state and its saved locals.
+
+   It is made of the files below, each of which uses only those before it; what runs the program is here. *)
+
+(* Every match here is exhaustive with no catch-all over a variant (warnings 4 and 8 are
+   errors): a constructor added to the HIR stops the build until this file decides about it.
+   A match marked [@warning "-4"] keeps only wildcards inside constructor arguments (any value
+   there). *)
+[@@@warning "@4@8@11@12"]
+
+open Hir
+(* opens *)
+module F = Formal_hir
+
+let () = Interp_func.translate_expr := Interp_code.any_expr
+
+--

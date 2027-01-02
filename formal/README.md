@@ -210,7 +210,7 @@ inference's: its hints are inferred per instantiation.
 `extraction/Extract.v` extracts the checker and the interpreter to OCaml (`Z` as zarith's big
 integers, as Python's `int`; `nat` as OCaml's `int`). The extracted `formal_hir.ml` and `.mli`
 are kept, generated, in `compiler/ocaml/src/formal/extracted/`, so `snakehead-formal` builds without Rocq.
-`compiler/ocaml/src/formal/bridge.ml` translates the compiler's HIR into the Rocq HIR, and
+`compiler/ocaml/src/formal/bridge.ml` (with the `bridge_*.ml` that it includes) translates the compiler's HIR into the Rocq HIR, and
 `snakehead-formal check FILE` runs the extracted checker on it:
 
 ```
@@ -612,7 +612,7 @@ By sorting the cases and looking at samples:
 `RecursionError` and `KeyboardInterrupt`, which no statement of the slice raises, are not tried.
 
 `snakehead-formal interp FILE` runs the whole program (its initialisation and `main`) through the
-extracted interpreter. `compiler/ocaml/src/formal/interp.ml` translates every function and method the
+extracted interpreter. `compiler/ocaml/src/formal/interp.ml` (with its `interp_*.ml`) translates every function and method the
 program reaches into the Rocq HIR; what the typed slice leaves out (float operations, containers,
 exceptions as objects, closures, generators, `with`, enums, reflection...) becomes the
 interpreter-only node `X` (`Syntax.v`), whose operations `Prims.v` defines. That translation is

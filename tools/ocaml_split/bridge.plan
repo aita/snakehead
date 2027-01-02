@@ -1,0 +1,167 @@
+# How bridge.ml is taken apart (README.md)
+source compiler/ocaml/src/formal/bridge.ml
+rest bridge
+facade
+gone `[@@@warning "@4@8@11@12"]` `module F = Formal_hir` `open Hir`
+
+file bridge_base
+(* SPDX-License-Identifier: MIT *)
+(* The HIR for the proofs (Bridge): types, classes, the built-ins that the slice has, and the function that is being
+   translated. *)
+
+(* Every match here is exhaustive with no catch-all over a variant (warnings 4 and 8 are
+   errors): a constructor added to the HIR stops the build until this file decides about it.
+   A match marked [@warning "-4"] keeps only wildcards inside constructor arguments (any value
+   there). *)
+[@@@warning "@4@8@11@12"]
+
+open Hir
+(* opens *)
+module F = Formal_hir
+
+--
+`exception Outside of string` outside excs bases exc_of user_excs user_exc class_exc index_of own_method inherited_inits inherited_init init_of
+class_fits `type unit_ = UFunc of func | UMeth of meth | UInit of meth *` fv_list same_fv mono_copies mono_binding constraint_ty made not_constrained
+insts insts_found insts_beyond beyond mono_of mono_new mono_copy base_func class_copies meth_copies meth_binding base_meth base_cls same_tys
+own_tparams copy_meth class_copy unit_qual class_text unit_name same_unit `type own = { derived : (string * ty) list; (* each with its`
+`type entries = { gens : unit_ list; before : int; before_cla` entries is_generator generic_index concrete whole_union known_own class_args
+unit_tparams no_way_past heap_site `type env = { classes : cls list; funcs : unit_ list; run : b` only_run global unit_index layout subtree tsubst
+sub_ty norm_cls own_ty as_bound recv_cls made_cls norm_meth own_class own_row generic_fits cls_index tvar_names tvar_index abstract_from abs_index
+derived_index bounded tvar_ty protocol_class member_kinds init_site_fv cell_list cell_owner cell_index exc_object as_held as_tuple fv_kinds fv_fields
+ty abstract tagged tag_index tag_of element told_apart has_ty ty_in field_index builtin_name
+`type locals = { tbl : (int, int) Hashtbl.t; mutable tys : ty` cur_unit yields_name base_param made_up yields wrong_yield last_names fresh_local
+fresh_flocal plain_local cell_local local binop cmpop code_points utf_8 printable in_order safe safely is_safe safe_index safe_arith int_arith
+of_exception same no_object lent_by passes_on read_again slice_raises any_value opaque_raises part_raises map_children narrowed_class
+
+file bridge_expr
+(* SPDX-License-Identifier: MIT *)
+(* The HIR for the proofs (Bridge): expressions, and those outside the slice as opaque constructs (XOpaque). *)
+
+(* Every match here is exhaustive with no catch-all over a variant (warnings 4 and 8 are
+   errors): a constructor added to the HIR stops the build until this file decides about it.
+   A match marked [@warning "-4"] keeps only wildcards inside constructor arguments (any value
+   there). *)
+[@@@warning "@4@8@11@12"]
+
+open Hir
+(* opens *)
+module F = Formal_hir
+
+--
+expr opaque part_ty part strict_parts any_bool tag zero item tagged_lit row_ty beside elem typed_builtin fv_table expr_in expr_slice made_by init_unit
+maker_site fv_new call generic_meth generic_init type_args generic_call chain target
+
+file bridge_stmt
+(* SPDX-License-Identifier: MIT *)
+(* The HIR for the proofs (Bridge): statements. *)
+
+(* Every match here is exhaustive with no catch-all over a variant (warnings 4 and 8 are
+   errors): a constructor added to the HIR stops the build until this file decides about it.
+   A match marked [@warning "-4"] keeps only wildcards inside constructor arguments (any value
+   there). *)
+[@@@warning "@4@8@11@12"]
+
+open Hir
+(* opens *)
+module F = Formal_hir
+
+--
+stmt bool_cases stmts stmts_of block at_breaks yielded gen_body own_unit told_test hoist_expr hoist_stmt params finish field_inits sub_expr sub_stmt
+new_locals init_fn in_ranges compares_functions
+
+file bridge_program
+(* SPDX-License-Identifier: MIT *)
+(* The HIR for the proofs (Bridge): a program's functions translated, checked by the verified checker, and the report
+   of it. *)
+
+(* Every match here is exhaustive with no catch-all over a variant (warnings 4 and 8 are
+   errors): a constructor added to the HIR stops the build until this file decides about it.
+   A match marked [@warning "-4"] keeps only wildcards inside constructor arguments (any value
+   there). *)
+[@@@warning "@4@8@11@12"]
+
+open Hir
+(* opens *)
+module F = Formal_hir
+
+--
+unit_fn exc_name sites_e sites_s tag_name count_e count_s opaques_s given_types_s loop_sites `type partial = Worst | Trusted | Unverified`
+`type raises = Raises of partial | Raises_beyond of string li` `type frame = Frame of partial | Frame_escapes`
+`type reuse = No_loop | Reuse_verified of int | Reuse_trusted` `type verdict = Accepted of int * raises * frame * reuse | Re`
+`type effects = { level : (level * partial) option; no_alloc` `type sliced = { all : unit_ list; env : env; inside : unit_` find_insts slice_classes
+class_meths program_units `type mutation = No_raise of int * int | Other_return of int` mutation another number_in mutated_func slice unit_body
+forget_raise lend_all unit_raises unit_borrowed unit_level unit_no_alloc side_effects map_e map_s has_opaque with_exprs same_values scalar_arguments
+lending opaques_of unseen checked_slice settle_raises settle_frames check
+
+file bridge_checks
+(* SPDX-License-Identifier: MIT *)
+(* The HIR for the proofs (Bridge): generic functions (Generic.v), fields read before they are set (Unset.v), and
+   integers given back early (Owner.v). *)
+
+(* Every match here is exhaustive with no catch-all over a variant (warnings 4 and 8 are
+   errors): a constructor added to the HIR stops the build until this file decides about it.
+   A match marked [@warning "-4"] keeps only wildcards inside constructor arguments (any value
+   there). *)
+[@@@warning "@4@8@11@12"]
+
+open Hir
+(* opens *)
+module F = Formal_hir
+
+--
+`type generic_verdict = | Once of int * int * int (* well typ` generics generic_report construction unset unset_report `module Eager = Lowering.Eager`
+ownership owners owner_report report mutate
+
+file bridge_inference
+(* SPDX-License-Identifier: MIT *)
+(* The HIR for the proofs (Bridge): the verified type inference, against the compiler's. *)
+
+(* Every match here is exhaustive with no catch-all over a variant (warnings 4 and 8 are
+   errors): a constructor added to the HIR stops the build until this file decides about it.
+   A match marked [@warning "-4"] keeps only wildcards inside constructor arguments (any value
+   there). *)
+[@@@warning "@4@8@11@12"]
+
+open Hir
+(* opens *)
+module F = Formal_hir
+
+--
+`type culprit = Local_hole | Unseen_param` `type inferred = | Infer_same of int * int (* the same types;` is_tag ty_text annotated unit_ast
+source_fill source_def source_params given_union sig_holes same_ty has_param unit_binding given_calls unit_module inference fills unit_fill_key
+unverified_fills inference_report def_loc name_loc verified_inference
+
+file bridge
+(* SPDX-License-Identifier: MIT *)
+(* The compiler's HIR in the terms of the HIR the Rocq proofs are about (formal/theories), and the
+   verified checker and interpreter run on it: `snakehead-formal check` and `interp`.
+
+   The Rocq HIR is a slice of the compiler's: int, bool, None, str, plain classes of those fields with
+   `C | None` and their methods, module functions, if / while / try and the built-in exceptions it models. A
+   function wholly inside the slice is translated, its locals numbered as the proofs number them
+   (its parameters, then the other locals in the order they appear); one that uses anything
+   else, or calls a function outside the slice, is left out with the reason. The translated
+   functions are checked together: a function the verified checker rejects is one the
+   compiler accepted that the proofs do not cover (the checker is stricter in places, e.g. a
+   handler starts with no narrowing).
+
+   For `check`, a call the slice cannot express whose arguments it can is taken as an
+   opaque construct (XOpaque, Syntax.v): the proofs take on trust only what the construct
+   promises (what it may raise, which arguments it keeps), and check the rest of the function.
+   Each function with such parts is checked twice: with their worst case (anything raised, every
+   argument that may hold a reference kept), and with the compiler's own raise sets and escape
+   summaries for them; the report says which held.
+
+   It is made of the files below, each of which uses only those before it; what runs the interpreter is here. *)
+
+(* Every match here is exhaustive with no catch-all over a variant (warnings 4 and 8 are
+   errors): a constructor added to the HIR stops the build until this file decides about it.
+   A match marked [@warning "-4"] keeps only wildcards inside constructor arguments (any value
+   there). *)
+[@@@warning "@4@8@11@12"]
+
+open Hir
+(* opens *)
+module F = Formal_hir
+
+--

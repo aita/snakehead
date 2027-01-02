@@ -17,7 +17,7 @@ What is used, from where, and what was changed:
 - snakehead/formal/theories/Listsort.v: Objects/listobject.c of CPython 3.14.0, through snakehead/runtime/include/snakehead/listsort.hpp (the list sort). Changes: pure functions over lists in Rocq.
 - snakehead/formal/theories/Prims.v: Python/pyhash.c (_Py_HashDouble, siphash13), Objects/tupleobject.c (tuple_hash), Objects/setobject.c (frozenset_hash), Objects/longobject.c (long_hash). Changes: functions over integers in Rocq.
 - snakehead/compiler/ocaml/src/formal/extracted/formal_hir.ml: the two files above, extracted to OCaml by Rocq. Changes: none by hand.
-- snakehead/compiler/ocaml/src/formal/interp.ml: Modules/_randommodule.c (random_seed, and MT19937 below). Changes: written as statements of the core HIR.
+- snakehead/compiler/ocaml/src/formal/interp_random.ml: Modules/_randommodule.c (random_seed, and MT19937 below). Changes: written as statements of the core HIR.
 - snakehead/compiler/ocaml/src/formal/runtime.ml: Modules/mathmodule.c (math_1, vector_norm with DoubleLength, dl_mul and dl_fast_sum, m_lgamma and m_tgamma with their Lanczos sums, math_nextafter_impl, math_ulp, math_fmod). Changes: OCaml.
 
 ==============================================================================
@@ -28,7 +28,8 @@ http://www.math.sci.hiroshima-u.ac.jp/~m-mat/MT/emt.html
 Copyright (C) 1997 - 2002, Makoto Matsumoto and Takuji Nishimura, All rights reserved.
 
 What is used, from where, and what was changed:
-- snakehead/compiler/ocaml/src/formal/interp.ml: init_genrand, init_by_array, genrand_uint32 and genrand_res53, as CPython carries them. Changes: written as statements of the core HIR.
+- snakehead/compiler/ocaml/src/formal/interp_random.ml: init_genrand, init_by_array and genrand_uint32, as CPython carries them. Changes: written as statements of the core HIR.
+- snakehead/compiler/ocaml/src/formal/interp_builtins.ml: genrand_res53, as CPython carries it. Changes: the same.
 
 ==============================================================================
 csiphash (Marek Majkowski)
