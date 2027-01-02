@@ -42,7 +42,7 @@ extern W* J_regs_used;
 extern const void* J_native_image;
 extern void* const* J_raised_here;   // (the pending exception of the thread that runs: compiled code is of no one thread)
 void J_native(W* a, u32 n, W* r);
-extern char J_regs_end[], J_list_word_type[], J_str_type[], J_bytes_type[], J_bytearray_type[], J_tuple_type[], J_dyniter_type[], J_loose_ints[], J_loose_floats[], J_loose_refs[];
+extern char J_regs_end[], J_list_word_type[], J_str_type[], J_bytes_type[], J_bytearray_type[], J_tuple_type[], J_dyniter_type[], J_taken_ints[], J_taken_floats[], J_taken_refs[];
 extern F* J_frames_last;
 u64 J_helper(W* R, u32 ins, const void* im, const u32* ip, Cell* cell);
 u64 J_RETRY(W*, F*, i64, double);    // from the second stencil back to the instruction's first
@@ -921,9 +921,8 @@ VARIANTS_BC(LISTGET, LGETB, t = i64{*reinterpret_cast<const std::uint8_t*>(d + (
 // R[A][R[B]] = R[C] (the holes: list J_A, index J_B, value J_C)
 // (LSETW, LAPPENDW: a list of Anys, which the interpreter refuses to change while typed code holds a copy of it)
 #define ANY_CHANGE unlikely(reinterpret_cast<u64>(l->type) != NEAR(J_list_word_type))
-#if SNAKEHEAD_VM_BORDER   // (a list of Anys that has gone to the program is the runtime's: the interpreter asks there)
+// (one that typed code took has other words for its items, and in a program that holds the VM it may be the runtime's: the interpreter asks)
 VARIANTS_BC(LISTGET_IF, LGETW, ANY_CHANGE, t = *reinterpret_cast<const i64*>(d + at * 4); REG(A).i = t)
-#endif
 #define LISTSET(NAME, INDEX, STORE) LISTSET_IF(NAME, false, INDEX, STORE)
 #define LISTSET_IF(NAME, REFUSED, INDEX, STORE) \
     STENCIL(NAME) \
@@ -1257,7 +1256,7 @@ STENCIL(DINT)
     REG(A).i = t;
     NEXT;
 }
-// len(x) of a list of Anys or of a LooseList
+// len(x) of a list of Anys or of a TakenAs
 #define DLEN(B_) \
     STENCIL(DLEN_##B_) \
     { \
@@ -1268,7 +1267,7 @@ STENCIL(DINT)
         if (likely(reinterpret_cast<u64>(l->type) == NEAR(J_list_word_type))) { \
             t = static_cast<i64>(l->size) * 2; \
         } else { \
-            if (reinterpret_cast<u64>(l->type) != NEAR(J_loose_ints) && reinterpret_cast<u64>(l->type) != NEAR(J_loose_floats) && reinterpret_cast<u64>(l->type) != NEAR(J_loose_refs)) \
+            if (reinterpret_cast<u64>(l->type) != NEAR(J_taken_ints) && reinterpret_cast<u64>(l->type) != NEAR(J_taken_floats) && reinterpret_cast<u64>(l->type) != NEAR(J_taken_refs)) \
                 SLOW; \
             t = static_cast<i64>(l->size) * 2; \
             if (unlikely(t == 0))   /* (the list that it refers to has them, perhaps) */ \
@@ -1408,23 +1407,23 @@ STENCIL(DSETITEM)
     REG(A).i = 0;
     NEXT;
 }
-// A LooseList (vm.cpp) has its items itself, ints, floats or strs, as a typed list has them. Where it has none, or too few for the index, the
+// A TakenAs (vm.cpp) has its items itself, ints, floats or strs, as a typed list has them. Where it has none, or too few for the index, the
 // runtime looks whether the list that it refers to has them
-constexpr u32 loose_none = 0, loose_int = 1, loose_float = 2, loose_ref = 3;
-AI u32 loose_kind(const L* l)
+constexpr u32 taken_none = 0, taken_int = 1, taken_float = 2, taken_ref = 3;
+AI u32 taken_kind(const L* l)
 {
     const u64 type = reinterpret_cast<u64>(l->type);
-    return type == NEAR(J_loose_ints) ? loose_int : type == NEAR(J_loose_floats) ? loose_float : type == NEAR(J_loose_refs) ? loose_ref : loose_none;
+    return type == NEAR(J_taken_ints) ? taken_int : type == NEAR(J_taken_floats) ? taken_float : type == NEAR(J_taken_refs) ? taken_ref : taken_none;
 }
 // (an item as an Any's word; 0: the next stencil's)
-AI u64 loose_item(const L* l, i64 at, u32 kind)
+AI u64 taken_item(const L* l, i64 at, u32 kind)
 {
     const W x = static_cast<const W*>(l->data)[at];
-    if (kind == loose_int) {
+    if (kind == taken_int) {
         i64 h;
         return likely((x.i & 1) == 0 && !__builtin_mul_overflow(x.i, i64{1} << 15, &h)) ? int_word(h) : 0;
     }
-    return kind == loose_float ? float_word(x.f) : x.u;
+    return kind == taken_float ? float_word(x.f) : x.u;
 }
 AI bool place_in(const L* l, i64 k, i64* at)
 {
@@ -1434,37 +1433,37 @@ AI bool place_in(const L* l, i64 k, i64* at)
     return likely(static_cast<u64>(k) < static_cast<u64>(l->size));
 }
 // DGETITEM's and DSETITEM's second stencils, in the cold code
-STENCIL(LOOSE_GET)
+STENCIL(TAKEN_GET)
 {
     const u64 b = REG(B).u, i = REG(C).u;
     if (!is_ref(b) || !is_int48(i))
         SLOW;
     const L* const l = reinterpret_cast<const L*>(b);
-    const u32 kind = loose_kind(l);
+    const u32 kind = taken_kind(l);
     i64 at;
-    if (kind == loose_none || !place_in(l, payload(i), &at))
+    if (kind == taken_none || !place_in(l, payload(i), &at))
         SLOW;
-    const u64 v = loose_item(l, at, kind);
+    const u64 v = taken_item(l, at, kind);
     if (unlikely(v == 0))
         SLOW;
     t = static_cast<i64>(v);
     REG(A).i = t;
     NEXT;
 }
-STENCIL(LOOSE_SET)
+STENCIL(TAKEN_SET)
 {
     const W* const x = &REG(B);
     if (!is_ref(x[0].u) || !is_int48(x[1].u))
         SLOW;
     const L* const l = reinterpret_cast<const L*>(x[0].u);
-    const u32 kind = loose_kind(l);
+    const u32 kind = taken_kind(l);
     i64 at;
-    if (kind == loose_none || !place_in(l, payload(x[1].u), &at))
+    if (kind == taken_none || !place_in(l, payload(x[1].u), &at))
         SLOW;
     W* const to = static_cast<W*>(l->data) + at;
-    if (kind == loose_int && likely(is_int48(x[2].u)))
+    if (kind == taken_int && likely(is_int48(x[2].u)))
         to->i = payload(x[2].u) * 2;
-    else if (kind == loose_float && likely(is_float(x[2].u)))
+    else if (kind == taken_float && likely(is_float(x[2].u)))
         to->f = as_double(x[2].u);
     else
         SLOW;
@@ -1472,7 +1471,7 @@ STENCIL(LOOSE_SET)
     REG(A).i = 0;
     NEXT;
 }
-// RESUME of a for loop, by an iterator that dynamic code made of a value it does not know: over a list of Anys or a LooseList the step is here
+// RESUME of a for loop, by an iterator that dynamic code made of a value it does not know: over a list of Anys or a TakenAs the step is here
 // (its length and its items as they are now, as CPython's); the last step and every other iterator are RESUME's
 STENCIL(RESUME_FOR)
 {
@@ -1486,10 +1485,10 @@ STENCIL(RESUME_FOR)
                 SLOW;
             t = static_cast<const i64*>(l->data)[at];
         } else {
-            const u32 kind = loose_kind(l);
-            if (kind == loose_none || unlikely(static_cast<u64>(at) >= static_cast<u64>(l->size)))
+            const u32 kind = taken_kind(l);
+            if (kind == taken_none || unlikely(static_cast<u64>(at) >= static_cast<u64>(l->size)))
                 SLOW;
-            const u64 v = loose_item(l, at, kind);
+            const u64 v = taken_item(l, at, kind);
             if (unlikely(v == 0))
                 SLOW;
             t = static_cast<i64>(v);
@@ -1501,9 +1500,9 @@ STENCIL(RESUME_FOR)
     }
     SLOW;
 }
-// x[i] of an Any x, i an int that typed code has and the item one that it takes as an int or a float (LGETV), where x is a LooseList of those or a
+// x[i] of an Any x, i an int that typed code has and the item one that it takes as an int or a float (LGETV), where x is a TakenAs of those or a
 // list of Anys and the item is one; all else is the helper's
-#define ITEM_OF(THE, LOOSE, IS, RAW, GIVE) \
+#define ITEM_OF(THE, TAKEN, IS, RAW, GIVE) \
     { \
         const u64 b = THE; \
         const i64 i = REG(C).i; \
@@ -1513,7 +1512,7 @@ STENCIL(RESUME_FOR)
         const u64 type = reinterpret_cast<u64>(l->type); \
         i64 at; \
         W x; \
-        if (type == NEAR(LOOSE)) { \
+        if (type == NEAR(TAKEN)) { \
             if (unlikely(!place_in(l, i >> 1, &at))) \
                 SLOW; \
             x = static_cast<const W*>(l->data)[at]; \
@@ -1529,8 +1528,8 @@ STENCIL(RESUME_FOR)
         NEXT; \
     }
 #define ITEM(B_) \
-    STENCIL(ITEM_INT_##B_) ITEM_OF(U_##B_(B), J_loose_ints, is_int48, x.i = payload(v) * 2, t = x.i; REG(A).i = t) \
-    STENCIL(ITEM_FLOAT_##B_) ITEM_OF(U_##B_(B), J_loose_floats, is_float, x.f = as_double(v), f = x.f; REG(A).f = f)
+    STENCIL(ITEM_INT_##B_) ITEM_OF(U_##B_(B), J_taken_ints, is_int48, x.i = payload(v) * 2, t = x.i; REG(A).i = t) \
+    STENCIL(ITEM_FLOAT_##B_) ITEM_OF(U_##B_(B), J_taken_floats, is_float, x.f = as_double(v), f = x.f; REG(A).f = f)
 ITEM(M) ITEM(T)
 // ... as an `int | None`: an Any's word, of a list of ints made here
 #define ITEM_NUM(B_) \
@@ -1544,7 +1543,7 @@ ITEM(M) ITEM(T)
         const u64 type = reinterpret_cast<u64>(l->type); \
         i64 at; \
         u64 v; \
-        if (type == NEAR(J_loose_ints)) { \
+        if (type == NEAR(J_taken_ints)) { \
             if (unlikely(!place_in(l, i >> 1, &at))) \
                 SLOW; \
             const i64 x = static_cast<const W*>(l->data)[at].i; \
@@ -1565,7 +1564,7 @@ ITEM(M) ITEM(T)
     }
 ITEM_NUM(M) ITEM_NUM(T)
 // ... and x[i] = v (LSETV: the list R[A], the index R[B], the value R[C], an int or a float)
-#define ITEM_SET_OF(THE, LOOSE, RAW, WORD) \
+#define ITEM_SET_OF(THE, TAKEN, RAW, WORD) \
     { \
         const u64 b = THE; \
         const i64 i = REG(B).i; \
@@ -1577,7 +1576,7 @@ ITEM_NUM(M) ITEM_NUM(T)
         if (unlikely(!place_in(l, i >> 1, &at))) \
             SLOW; \
         W* const to = static_cast<W*>(l->data) + at; \
-        if (type == NEAR(LOOSE)) { \
+        if (type == NEAR(TAKEN)) { \
             RAW; \
         } else { \
             if (type != NEAR(J_list_word_type)) \
@@ -1587,9 +1586,9 @@ ITEM_NUM(M) ITEM_NUM(T)
         NEXT; \
     }
 #define ITEM_SET(B_) \
-    STENCIL(ITEM_SET_INT_##B_) ITEM_SET_OF(U_##B_(A), J_loose_ints, const i64 v = REG(C).i; if (unlikely((v & 1) != 0)) SLOW; to->i = v, \
+    STENCIL(ITEM_SET_INT_##B_) ITEM_SET_OF(U_##B_(A), J_taken_ints, const i64 v = REG(C).i; if (unlikely((v & 1) != 0)) SLOW; to->i = v, \
                                            const i64 v = REG(C).i; i64 h; if (unlikely((v & 1) != 0 || __builtin_mul_overflow(v, i64{1} << 15, &h))) SLOW; to->u = int_word(h)) \
-    STENCIL(ITEM_SET_FLOAT_##B_) ITEM_SET_OF(U_##B_(A), J_loose_floats, to->f = REG(C).f, to->u = float_word(REG(C).f))
+    STENCIL(ITEM_SET_FLOAT_##B_) ITEM_SET_OF(U_##B_(A), J_taken_floats, to->f = REG(C).f, to->u = float_word(REG(C).f))
 ITEM_SET(M) ITEM_SET(T)
 // xs.append(v) of a list of Anys with room (a window: the list, the value)
 STENCIL(DAPPEND)
@@ -1600,14 +1599,14 @@ STENCIL(DAPPEND)
     L* const l = static_cast<L*>(x[0].p);
     const std::size_t n = l->size;
     if (unlikely(reinterpret_cast<u64>(l->type) != NEAR(J_list_word_type))) {
-        const u32 kind = loose_kind(l);
-        if (kind == loose_none || unlikely(n == l->capacity))
+        const u32 kind = taken_kind(l);
+        if (kind == taken_none || unlikely(n == l->capacity))
             SLOW;
         W* const to = static_cast<W*>(l->data) + n;
         const u64 v = x[1].u;
-        if (kind == loose_int && likely(is_int48(v)))
+        if (kind == taken_int && likely(is_int48(v)))
             to->i = payload(v) * 2;
-        else if (kind == loose_float && likely(is_float(v)))
+        else if (kind == taken_float && likely(is_float(v)))
             to->f = as_double(v);
         else
             SLOW;
@@ -1625,19 +1624,19 @@ STENCIL(DAPPEND)
     REG(A).i = 0;
     NEXT;
 }
-// xs.pop() of a list of Anys or a LooseList (an item that is None is the general way's)
+// xs.pop() of a list of Anys or a TakenAs (an item that is None is the general way's)
 STENCIL(DPOP)
 {
     const u64 b = REG(B).u;
     if (unlikely(!is_ref(b)))
         SLOW;
     L* const l = reinterpret_cast<L*>(b);
-    const u32 kind = reinterpret_cast<u64>(l->type) == NEAR(J_list_word_type) ? loose_ref : loose_kind(l);
+    const u32 kind = reinterpret_cast<u64>(l->type) == NEAR(J_list_word_type) ? taken_ref : taken_kind(l);
     const std::size_t n = l->size;
-    if (unlikely(kind == loose_none || n == 0))
+    if (unlikely(kind == taken_none || n == 0))
         SLOW;
     BARRIER;
-    const u64 v = loose_item(l, static_cast<i64>(n - 1), kind);
+    const u64 v = taken_item(l, static_cast<i64>(n - 1), kind);
     if (unlikely(v == 0))
         SLOW;
     l->size = n - 1;

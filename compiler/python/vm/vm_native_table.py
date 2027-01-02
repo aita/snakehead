@@ -291,6 +291,7 @@ KNOWN = {
     "list.sort_less": True,
     "list.sort_s": True,
     "list.sort_t": True,
+    "list.words": True,
     "log.clean": True,
     "log.complain": True,
     "log.converted": True,

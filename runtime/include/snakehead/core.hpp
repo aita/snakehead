@@ -2167,9 +2167,12 @@ SNAKEHEAD_INLINE void write_whole(T& at, const T& v) noexcept
 // Goes (the items of dynamic code's lists): one that may become a typed list's in the same object (list<Any>::go). Its first words are the typed
 // one's then, and its own length, 0 then, and its capacity come after those: so each side finds what it looks for at its place, with no test. The
 // capacity says that it is so, and for whom: less than 0, it is the address of what an Any has for the typed list.
+// The VM's (vm.cpp, `aside`): the same words for both, and one more, which says what the capacity says here. Its length, as this class gives it, is 0
+// then, so that what reads it as a list of Anys and does not ask finds it empty. (What writes it in place and is no method of this asks for its type)
 template <class T, bool Goes>
 struct HeapVecWords {
 protected:
+    static constexpr bool aside = false;
     T* data_ = nullptr;
     std::size_t size_ = 0;
     std::size_t capacity_ = 0;
@@ -2182,6 +2185,7 @@ protected:
 template <class T>
 struct HeapVecWords<T, true> {
 protected:
+    static constexpr bool aside = false;
     T* data_ = nullptr;
     std::size_t typed_size_ = 0;
     std::size_t typed_capacity_ = 0;
@@ -2201,6 +2205,7 @@ class HeapVec : HeapVecWords<T, Goes> {
     using Words::capacity_;
     using Words::data_;
     using Words::size_;
+    using Words::aside;
 
 public:
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
@@ -2221,6 +2226,8 @@ public:
     {
         if constexpr (hides)
             return capacity_ != 0 ? size_ : behind_;   // (a tracer asks while another thread hides the length that an open one shows)
+        else if constexpr (aside)
+            return gone() ? 0 : size_;
         else
             return size_;
     }
@@ -2233,12 +2240,16 @@ public:
         if constexpr (hides)
             return word_ref(const_cast<std::size_t&>(size_)).load(std::memory_order_acquire);
 #endif
+        if constexpr (aside)
+            return gone() ? 0 : size_;
         return size_;
     }
     SNAKEHEAD_INLINE bool shown_full() const
     {
         if constexpr (Goes)
             return static_cast<std::ptrdiff_t>(shown_size()) >= static_cast<std::ptrdiff_t>(load_word(capacity_));
+        else if constexpr (aside)
+            return gone() || size_ >= capacity_;
         else
             return shown_size() >= capacity_;
     }
@@ -2277,7 +2288,7 @@ public:
         if constexpr (hides)
             if (hidden())
                 return block_capacity();
-        if constexpr (Goes)
+        if constexpr (Goes || aside)
             if (gone()) [[unlikely]]
                 return 0;
         return capacity_;
@@ -2553,42 +2564,26 @@ public:
         other.publish_all();
     }
 
-    // The VM's lists of Anys, where typed code took one (vm.cpp): the elements let go of for one, which refers to where they are from now on. It is in the
-    // block, and is no element: the length is 0 and there is no room. (`from`: one of nobody else's, with that element)
-    void leave(HeapVec& from) requires(!Goes && !hides)
-    {
-        swap(from);
-        size_ = capacity_ = 0;
-    }
-    const T& left() const requires(!Goes) { return data_[0]; }
-    // ... and not any more: an empty one with no block
-    void come_back() requires(!Goes && !hides)
-    {
-        data_ = nullptr;
-        size_ = capacity_ = 0;
-        buffer_ = nullptr;
-    }
-
-    // -- Goes (the holder's lock held, but for gone() and gone_to()) --
-    SNAKEHEAD_INLINE bool gone() const requires(Goes) { return static_cast<std::ptrdiff_t>(load_word(capacity_)) < 0; }
+    // -- Goes, or aside (the holder's lock held, but for gone() and gone_to()) --
+    SNAKEHEAD_INLINE bool gone() const requires(Goes || aside) { return static_cast<std::ptrdiff_t>(load_word(gone_word())) < 0; }
     // What an Any has for the typed list; null: it is not gone
-    SNAKEHEAD_INLINE Object* gone_to() const requires(Goes)
+    SNAKEHEAD_INLINE Object* gone_to() const requires(Goes || aside)
     {
-        const std::size_t w = load_word(capacity_);
+        const std::size_t w = load_word(gone_word());
         return static_cast<std::ptrdiff_t>(w) < 0 ? reinterpret_cast<Object*>(static_cast<std::uintptr_t>(w << 1)) : nullptr;
     }
     // No elements and no block, and the words that a typed list has are empty too
-    void go(Object* to) requires(Goes)
+    void go(Object* to) requires(Goes || aside)
     {
         empty_words();
-        write_word(capacity_, static_cast<std::size_t>(reinterpret_cast<std::uintptr_t>(to)) >> 1 | ~(SIZE_MAX >> 1));
+        write_word(gone_word(), static_cast<std::size_t>(reinterpret_cast<std::uintptr_t>(to)) >> 1 | ~(SIZE_MAX >> 1));
     }
-    void come_back() requires(Goes)
+    void come_back() requires(Goes || aside)
     {
-        write_word(capacity_, 0);
+        write_word(gone_word(), 0);
         empty_words();
     }
-    void trace_gone_to(Tracer& t) const requires(Goes)
+    void trace_gone_to(Tracer& t) const requires(Goes || aside)
     {
         Object* const before = gone_to();
         Object* now = before;
@@ -2596,7 +2591,7 @@ public:
             return;
         t.edge(now);
         if (now != before)   // (moved)
-            const_cast<HeapVec*>(this)->capacity_ = static_cast<std::size_t>(reinterpret_cast<std::uintptr_t>(now)) >> 1 | ~(SIZE_MAX >> 1);
+            const_cast<HeapVec*>(this)->gone_word() = static_cast<std::size_t>(reinterpret_cast<std::uintptr_t>(now)) >> 1 | ~(SIZE_MAX >> 1);
     }
 
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
@@ -2665,12 +2660,24 @@ private:
         w = v;
 #endif
     }
-    void empty_words() requires(Goes)
+    std::size_t& gone_word() requires(Goes || aside)
+    {
+        if constexpr (Goes)
+            return capacity_;
+        else
+            return this->aside_;
+    }
+    const std::size_t& gone_word() const requires(Goes || aside) { return const_cast<HeapVec*>(this)->gone_word(); }
+    void empty_words() requires(Goes || aside)
     {
         write_word(size_, 0);
         write_data(nullptr);
-        write_word(this->typed_size_, 0);
-        this->typed_capacity_ = 0;
+        if constexpr (Goes) {
+            write_word(this->typed_size_, 0);
+            this->typed_capacity_ = 0;
+        } else {
+            capacity_ = 0;
+        }
         if constexpr (hides)
             write_word(behind_, 0);
         else

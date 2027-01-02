@@ -232,6 +232,8 @@ extern std::atomic<const WentOps*> went_ops;
 template <>
 struct Went<Any> {
     static const GcType* type() { return &went_type; }
+    template <class U>
+    static const GcType* as() { return &WentAs<U>::type; }
     static bool has(const Object* l) { return has_gone(l); }
     static const WentOps& ops() { return *went_ops.load(std::memory_order_acquire); }
     static std::int64_t size(const Object* l) { return ops().size(l); }
@@ -252,7 +254,7 @@ namespace detail {
 // The items of dynamic code's lists, which may be lent to typed code
 template <class T>
 inline constexpr bool Lendable = std::is_same_v<T, Any>;
-// ... and those that are a typed list in the same object (HeapVec). The VM's (Lendable, vm.cpp) refers to another one (HeapVec::leave)
+// ... and those that keep the words of Anys and of a typed list apart in the object (HeapVec). The VM's (Lendable, vm.cpp) has the same ones for both
 template <class T>
 inline constexpr bool Goes = std::is_same_v<T, Any>;
 }
@@ -2463,10 +2465,8 @@ public:
     {
         if constexpr (!may_go)
             return false;
-        else if constexpr (detail::Goes<T>)
-            return o_->items.gone();
         else
-            return dyn::Went<T>::has(o_);
+            return o_->items.gone();
     }
     // This object is the typed list of the items `typed`, which nobody else has, from now on, and `to` what an Any has for it: where the elements
     // are still as they `were`, and it is no typed list yet
@@ -2480,7 +2480,7 @@ public:
             return false;
         snakehead::gc::before_move(o_);
         to_typed(o_, const_cast<Object*>(to), typed.object());
-        snakehead::gc::replace_type(o_->type, &dyn::WentAs<U>::type);
+        snakehead::gc::replace_type(o_->type, dyn::Went<T>::template as<U>());
         return true;
     }
     // ... for the items of a list that is another object (went_type): a typed one that is no list of dynamic code's, or one of the VM's

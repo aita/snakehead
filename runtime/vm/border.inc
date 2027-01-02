@@ -810,8 +810,8 @@ Word lend_foreign(Word w, const Image* im, std::uint32_t t, Word out, Given how)
     const Word made = lend_word(own, im, t, out, how);
     if (!raised() && is_typed_ref(own.p) && !snakehead::dyn::become(a, was, typed_over(own), how) && !raised())
         throw_text<TypeError>("another thread changed a list while typed code of a loaded module took it as a " + type_text(im, t));
-    if (!raised() && is_homed(made.p))   // (what dynamic code is given back where typed code gives it this: the program's)
-        set_home(made.p, w.p);
+    if (!raised() && is_taken(made.p))   // (what dynamic code is given back where typed code gives it this: the program's)
+        ref_part(made.p).home = snakehead::stored(const_cast<Object*>(ref_object(made.p)), w.p);
     return made;
 }
 // The end of the call that such a list was given to: a list of Anys again, if no typed code holds it

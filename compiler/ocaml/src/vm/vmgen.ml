@@ -2267,6 +2267,22 @@ and index fc loc (a : expr) (i : expr) d =
    result *)
 (* the image's types of the tuples a host call's signature names (Host_glue.tuple_types), in
    the registers after its n arguments: how many *)
+(* Before a native that goes by the type of the list it is given (vm.cpp, visit_list): a list[Any] in register r may be one that typed code took, a
+   typed list for that code, and is given as one of Anys *)
+and list_words fc (ty : ty) r =
+  match base_ty ty with
+  | TList TAny -> abx fc "CALLN" r 1; word fc (native "list.words")
+  | _ -> ()
+
+and lslice fc loc ty d r base =
+  match base_ty ty with
+  | TList TAny ->
+    let t = temp loc fc in
+    abc fc "MOV" t r 0;
+    list_words fc ty t;
+    abc fc "LSLICE" d t base
+  | _ -> abc fc "LSLICE" d r base
+
 and tuple_args fc loc base n (ts : ty list) =
   let tts = Host_glue.tuple_types ts in
   List.iteri (fun i t ->
@@ -2685,6 +2701,10 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   let one name = let r = expr fc (arg 0) in abc fc name d r 0 in
   (* (the element type of a native ending in _t: its type index the last argument) *)
   let ord_elt = ref None in
+  let words base name =
+    let starts p = String.starts_with ~prefix:p name in
+    if List.exists starts [ "list."; "sorted"; "min_"; "max_"; "sum_" ] && args <> [] then list_words fc (arg 0).ty base;
+    if name = "list.extend" then list_words fc (arg 1).ty (base + 1) in
   let native_call name =
     if not (Natives.known name) then unsupported loc "the built-in %s in the VM" name;
     match !ord_elt with
@@ -2693,12 +2713,14 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       let base = temps loc fc (n + 1) in
       let arr = Array.of_list args in
       List.iter (fun i -> into fc arr.(i) (base + i)) (full_order n order);
+      words base name;
       abx fc "LOADI" (base + n) (type_index loc t + 32768);
       abx fc "CALLN" base (n + 1);
       word fc (native name);
       if base <> d then abc fc "MOV" d base 0
     | _ ->
       let base = window fc loc args order in
+      words base name;
       abx fc "CALLN" base (List.length args);
       word fc (native name);
       if base <> d then abc fc "MOV" d base 0 in
@@ -3090,6 +3112,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       let base = temps loc fc 2 in
       abc fc "MOV" base rd 0;
       abc fc "MOV" (base + 1) rk 0;
+      list_words fc (arg 0).ty base;
       abx fc "CALLN" base 2;
       word fc (native "list.erase")
     | t -> unsupported loc "del of a %s item in the VM" (ty_name t))
@@ -3102,7 +3125,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     into fc (arg 2) (base + 1);
     match base_ty (arg 0).ty with
     | TStr -> abc fc "SLICE" d rs base
-    | _ -> abc fc "LSLICE" d rs base)
+    | _ -> lslice fc loc (arg 0).ty d rs base)
   | AssertFail -> (
     let t = temp loc fc in
     abc fc "LOADB" t 0 0;
@@ -3186,6 +3209,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
             | _ -> into fc x (base + 1 + i)) [ arg 1; arg 2 ];
         into fc (arg 3) (base + 3);
         abx fc "LOADI" (base + 4) (!flags + 32768);
+        list_words fc recv base;
         abx fc "CALLN" base 5;
         word fc (native "slice3");
         if base <> d then abc fc "MOV" d base 0
@@ -3205,6 +3229,8 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
               | _ -> into fc x (base + 1 + i)) bounds;
         (match bounds with [ _; _; st ] -> into fc st (base + 3) | _ -> abx fc "LOADI" (base + 3) (1 + 32768));
         abx fc "LOADI" (base + 5) (!flags + 32768);
+        list_words fc recv base;
+        if set then list_words fc (List.nth args (List.length args - 1)).ty (base + 4);
         abx fc "CALLN" base 6;
         word fc (native ("list." ^ n));
         if base <> d then abc fc "MOV" d base 0
@@ -3236,7 +3262,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
         let base = temps loc fc 2 in
         into fc (arg 1) base;
         into fc (arg 2) (base + 1);
-        abc fc "LSLICE" d rl base
+        lslice fc loc (arg 0).ty d rl base
       | TDictView _, "list" -> native_call "list.copy"
       | TList _, "list" when (match (arg 0).e with Call (Builtin { bk = DictView _; _ }, _, _) -> true | _ -> false) -> into fc (arg 0) d
       | TDict _, ("keys" | "keys_view" | "values" | "values_view" | "items" | "items_view") when live_view ty -> native_call "view.new"
