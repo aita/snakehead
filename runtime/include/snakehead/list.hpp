@@ -212,7 +212,9 @@ template <class T>
 struct Went;
 // The header of one that is a list<U> now: traced as that one is, and with what an Any has for it
 template <class U>
-extern const GcType went_as;
+struct WentAs {
+    static const GcType type;
+};
 struct WentOps {
     std::int64_t (*size)(const Object* l);
     bool (*item)(const Object* l, std::int64_t at, Any& out);    // (from the end, if negative) false: outside
@@ -361,7 +363,7 @@ constexpr GcType went_heap_type()
     return t;
 }
 template <class U>
-const GcType went_as = went_heap_type<U>();
+const GcType WentAs<U>::type = went_heap_type<U>();
 }
 
 namespace detail {
@@ -1905,13 +1907,19 @@ public:
         return put_back() ? "list modified during sort" : nullptr;
     }
 
+    // (a + b where one of them is a typed list now)
+    SNAKEHEAD_NOINLINE list joined_apart(const list& b) const
+    {
+        const list a = copy(), other = b.copy();
+        return a.joined(other);
+    }
     // xs + ys and xs * n (n < 0 gives an empty list): the operators are after the class for MSVC, whose module form
     // loses the class of a friend that another module's template is the first to need (error C2028, then a crash)
     SNAKEHEAD_INLINE list joined(const list& b) const
     {
         LockedPair hold(o_, b.o_);
         if (went() || b.went()) [[unlikely]]
-            return hold.let_go(), copy().joined(b.copy());
+            return hold.let_go(), itself().joined_apart(b);
         list out = with_room(o_->items.size() + b.o_->items.size());
         out.o_->items.insert(out.o_->items.end(), o_->items.begin(), o_->items.end());
         out.o_->items.insert(out.o_->items.end(), b.o_->items.begin(), b.o_->items.end());
@@ -2472,7 +2480,7 @@ public:
             return false;
         snakehead::gc::before_move(o_);
         to_typed(o_, const_cast<Object*>(to), typed.object());
-        snakehead::gc::replace_type(o_->type, &dyn::went_as<U>);
+        snakehead::gc::replace_type(o_->type, &dyn::WentAs<U>::type);
         return true;
     }
     // ... for the items of a typed list that is another object (went_type). (nobody else has this one yet)
